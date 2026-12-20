@@ -50,7 +50,7 @@ const PIN_ROOM = 12;
 const PANEL_PAD = 16;
 const GAP = 8;
 const CARDS = 200;
-const CARD_PEEK = 22;
+const CARD_PEEK = 30;
 const MOST_ZOOM = 8;
 const PIN_BEFORE_TAP = 600;
 const STILL: Camera = { s: 1, x: 0, y: 0 };
@@ -98,10 +98,10 @@ function AtlasBattle({ battle, here, onSpot, palette }: { battle: AppBattle; her
   );
 }
 
-function BattleCard({ battle, height, inset, palette }: { battle: AppBattle; height: number; inset: number; palette: Palette }) {
+function BattleCard({ battle, height, peeks, palette }: { battle: AppBattle; height: number; peeks: boolean; palette: Palette }) {
   const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
   return (
-    <Card palette={palette} gap={6} style={{ maxHeight: height, marginHorizontal: inset, marginTop: 'auto' }}>
+    <Card palette={palette} gap={6} style={{ maxHeight: height, marginStart: 16, marginEnd: peeks ? 6 : 16, marginTop: 'auto' }}>
       <View style={{ flexShrink: 1, overflow: 'hidden' }}>
         <CutWindow most={height - 92} fade={36} palette={palette} gap={6}>
           <TapRow hint="يفتح المعركة" onPress={() => openBattle(battle.slug)} style={{ flexDirection: 'column', gap: 4 }}>
@@ -297,7 +297,7 @@ export default function AtlasScreen() {
         </Animated.View>
         <Animated.View {...hiddenProps(bare || searching, 'box-none')} style={[{ position: 'absolute', left: 0, right: 0, top: cardsTop, height: CARDS }, cardSlide.content]}>
           {battles.length > 0 && <Pager key={String(stop)} peek={battles.length > 1 ? CARD_PEEK : 0} data={battles} index={Math.min(at, battles.length - 1)} onIndex={setAt} keyOf={battle => battle.slug}
-            renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} inset={battles.length > 1 ? 6 : 16} palette={palette} />} />}
+            renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} peeks={battles.length > 1} palette={palette} />} />}
         </Animated.View>
         {searching && <View style={{ position: 'absolute', top: barsEnd, left: 0, right: 0, bottom: 0, backgroundColor: palette.paper }}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: tabBar + 12 }}>{results}</ScrollView>
