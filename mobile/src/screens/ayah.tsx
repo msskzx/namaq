@@ -31,7 +31,7 @@ import { plainName } from '@shared/quran/balaghaTerms';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { words } from '@/lib/words';
 import { citeSource, mushafSource } from '@shared/quiz/sources';
-import { eventSources, oathSources, openingSources } from '@shared/drawingCards';
+import { eventSources, oathSources, openingSources, quoteSources } from '@shared/drawingCards';
 import type { AyahSection } from '@/lib/ayahPage';
 import { useAyahSections } from '@/lib/ayahFeatures';
 import { PREVIEW_MAX, treePiecesOfAyah } from '@/lib/ayahPreview';
@@ -48,6 +48,8 @@ import { openBookAt, openIntent, openMushaf, openProphetStory, openSahih, openTr
 import { usePalette, type Palette } from '@/lib/theme';
 import LitAyat from '@/components/quran/text/LitAyat';
 import OathWords from '@/components/OathWords';
+import { OathScholarWords, readingOf } from '@/components/OathScholars';
+import { isOathScholar, type OathScholar } from '@shared/quran/oathReadings';
 import StoryMap from '@/components/StoryMap';
 import { OpeningRows } from '@/components/OpeningRows';
 import { savable, SiraBody, storyHead } from '@/components/HomeFeed';
@@ -70,7 +72,7 @@ type Icon = React.ComponentProps<typeof PostHead>['Icon'];
 
 export default function AyahScreen() {
   const palette = usePalette();
-  const params = useLocalSearchParams<{ key?: string; at?: string; word?: string }>();
+  const params = useLocalSearchParams<{ key?: string; at?: string; word?: string; scholar?: string }>();
   const key = params.key ?? '1:1';
   const [noting, setNoting] = useState<string | null>(null);
   const [topic, setTopic] = useState<TopicOpen | null>(null);
@@ -78,9 +80,9 @@ export default function AyahScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} />
       <Pager data={AYAH_ORDER} index={AYAH_INDEX.get(key) ?? 0} keyOf={each => each}
-        onIndex={i => router.setParams({ key: AYAH_ORDER[i], at: undefined, word: undefined })}
+        onIndex={i => router.setParams({ key: AYAH_ORDER[i], at: undefined, word: undefined, scholar: undefined })}
         renderPage={ayah => (
-          <AyahPage ayah={ayah} at={ayah === key ? params.at : undefined} word={ayah === key ? params.word : undefined} palette={palette} onNote={setNoting} onTopic={setTopic} />
+          <AyahPage ayah={ayah} at={ayah === key ? params.at : undefined} word={ayah === key ? params.word : undefined} scholar={ayah === key && isOathScholar(params.scholar) ? params.scholar : undefined} palette={palette} onNote={setNoting} onTopic={setTopic} />
         )} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
       <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, from, to) => openMushaf(`${s}:${from}`, undefined, `${s}:${to}`)} palette={palette} />
@@ -88,7 +90,7 @@ export default function AyahScreen() {
   );
 }
 
-const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, palette, onNote, onTopic }: { ayah: string; at?: string; word?: string; palette: Palette;
+const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, scholar, palette, onNote, onTopic }: { ayah: string; at?: string; word?: string; scholar?: OathScholar; palette: Palette;
   onNote: (ayah: string) => void; onTopic: (open: TopicOpen) => void }) {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
@@ -136,7 +138,7 @@ const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, palett
       ) : null}
       {sections.map((section, i) => (
         <SidewaysSection key={`${key}/${section.id}/${sections.slice(0, i).filter(each => each.id === section.id).length}`} id={section.id}>
-          <SectionPart section={section} ayah={key} word={word} tapped={wordParam === undefined ? undefined : word} palette={palette} onAt={reachAt(section.id)} onTopic={onTopic} />
+          <SectionPart section={section} ayah={key} word={word} scholar={scholar} tapped={wordParam === undefined ? undefined : word} palette={palette} onAt={reachAt(section.id)} onTopic={onTopic} />
         </SidewaysSection>
       ))}
     </ScrollView>
@@ -173,8 +175,8 @@ function TreesPart({ ayah, count, palette, onAt }: { ayah: string; count: number
   );
 }
 
-const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, palette, onTopic, onAt }: {
-  section: AyahSection; ayah: string; word: number; tapped?: number; palette: Palette; onTopic: (open: TopicOpen) => void; onAt?: (y: number) => void;
+const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, scholar, palette, onTopic, onAt }: {
+  section: AyahSection; ayah: string; word: number; tapped?: number; scholar?: OathScholar; palette: Palette; onTopic: (open: TopicOpen) => void; onAt?: (y: number) => void;
 }) {
   const [surah] = ayah.split(':').map(Number);
   const common = { palette, onAt };
@@ -224,17 +226,8 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
         </Part>
       );
     }
-    case 'oath': {
-      const place = `${surahName(surah)} ${num(section.range[0])}${section.range[1] > section.range[0] ? `–${num(section.range[1])}` : ''}`;
-      const oath = oathList().find(each => each.id === section.oath);
-      return (
-        <Part {...common} Icon={FEATURE_ICON.oaths} title="القسم" sub={[place, oath?.who].filter(Boolean).join(' · ')} label={`افتح ${place} في الأقسام`}
-          open={() => goTo({ pathname: '/oaths', params: { at: section.oath } })} source={sourcesOf(oathSources(section.oath))}
-          saves={{ kind: 'oath', item: section.oath, text: `القسم: ${place}` }}>
-          {oath ? <OathWords oath={oath} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`المُقسَم به: ${section.by.join('، ')}`}</Text>}
-        </Part>
-      );
-    }
+    case 'oath':
+      return <OathPart {...common} section={section} surah={surah} scholar={scholar} />;
     case 'prophet':
       return <ProphetPart {...common} section={section} surah={surah} />;
     case 'sira': {
@@ -291,6 +284,21 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
     }
   }
 });
+
+function OathPart({ section, surah, scholar, palette, onAt }: { section: Extract<AyahSection, { id: 'oath' }>; surah: number; scholar?: OathScholar; palette: Palette; onAt?: (y: number) => void }) {
+  const [picked, setPicked] = useState<OathScholar>(scholar ?? 'suyuti');
+  const place = `${surahName(surah)} ${num(section.range[0])}${section.range[1] > section.range[0] ? `–${num(section.range[1])}` : ''}`;
+  const oath = oathList().find(each => each.id === section.oath);
+  const reading = section.oath === `${surah}:1` ? readingOf(surah, picked) : undefined;
+  return (
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.oaths} title="القسم" sub={[place, oath?.who].filter(Boolean).join(' · ')} label={`افتح ${place} في الأقسام`}
+      open={() => goTo({ pathname: '/oaths', params: { at: section.oath } })} source={sourcesOf(reading ? quoteSources(reading.quotes) : oathSources(section.oath))}
+      saves={{ kind: 'oath', item: section.oath, text: `القسم: ${place}` }}>
+      {oath ? <OathWords oath={oath} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`المُقسَم به: ${section.by.join('، ')}`}</Text>}
+      {reading ? <OathScholarWords surah={surah} scholar={reading.scholar} onScholar={setPicked} palette={palette} /> : null}
+    </Part>
+  );
+}
 
 const stay = () => {};
 

@@ -7,7 +7,8 @@ import { irabWordsAt } from '@shared/quran/irabData';
 import { ukbariAt, type BookPassage, type UkbariData } from '@shared/quran/irab';
 import { OATHS, type OathKind } from '@shared/quran/oaths';
 import { nowPage } from './later';
-import { openingKeys, openingLike, OPENING_CARDS } from '@shared/quran/openingKinds';
+import { kindOf, openingKeys, openingLike, OPENING_CARDS } from '@shared/quran/openingKinds';
+import { OATH_ALL } from '@shared/quran/oathReadings';
 import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
 import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
 import type { StoryEvent } from '@shared/quran/prophets/story';
@@ -82,10 +83,9 @@ function scan(key: string): AyahSection[] {
   if (trees) sections.push({ id: 'trees', count: trees });
   const pairs = compareTargetsOfAyah(key).length;
   if (pairs) sections.push({ id: 'compare', count: pairs });
-  const opening = openingLike(surah);
-  if (opening && openingKeys(surah, k => ayahOf(k)?.words ?? []).includes(key)) {
-    sections.push({ id: 'opening', card: opening.card, title: OPENING_CARDS.find(card => card.id === opening.card)?.title ?? '' });
-  }
+  const like = openingLike(surah);
+  const opening = kindOf(surah) === 'oath' ? OATH_ALL : like && OPENING_CARDS.find(card => card.id === like.card);
+  if (opening && openingKeys(surah, k => ayahOf(k)?.words ?? []).includes(key)) sections.push({ id: 'opening', card: opening.id, title: opening.title });
   for (const kind of ['allah', 'others'] as const) {
     for (const oath of OATHS[kind]) {
       if (holds(surah, ayah, oath)) sections.push({ id: 'oath', oath: `${oath.surah}:${oath.range[0]}`, kind, by: oath.by, range: oath.range });

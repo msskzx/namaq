@@ -23,6 +23,16 @@ document.addEventListener('visibilitychange', function () {
 });
 `;
 
+export const PROGRESS = String.raw`
+var sentTenth = -1;
+function progress(t, total) {
+  var tenth = Math.floor(Math.max(0, Math.min(t, total)) / 100);
+  if (tenth === sentTenth) return;
+  sentTenth = tenth;
+  send({ type: 'progress', at: tenth / 10, total: total / 1000 });
+}
+`;
+
 export const READY = String.raw`
 function ready(logo, fonts, go) {
   fonts = [].concat(fonts);
