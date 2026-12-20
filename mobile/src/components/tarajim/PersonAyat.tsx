@@ -7,7 +7,8 @@ import { num } from '@shared/quran/arabicNumber';
 import { citeSource, type QuizSource } from '@shared/quiz/sources';
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
-import TapRow from '@/ui/TapRow';
+import SwipeCards from '@/ui/SwipeCards';
+import { CARD_PAD } from '@/ui/Card';
 import QuoteBar from '@/ui/QuoteBar';
 import { SharedCard } from '@/ui/CardShare';
 import { sourcesOf } from '@/ui/SourceLine';
@@ -19,7 +20,7 @@ import { ayahRuns } from '@shared/quran/ayahRuns';
 import { storyAyatOf } from '@/lib/links';
 import { openAyahPage } from '@/lib/ways';
 import { personName } from '@/lib/tarajim';
-import type { Palette } from '@/lib/theme';
+import { washOf, type Palette } from '@/lib/theme';
 
 type Told = ReturnType<typeof storyAyatOf>[number];
 export type PersonAyahItem = AyahGroup & { told?: Told };
@@ -54,32 +55,41 @@ const runName = (run: string[], before?: string[]) => `${before && surahOf(befor
 
 export const ayatName = (keys: string[]) => runsOf(keys).map((run, i, runs) => runName(run, runs[i - 1])).join('، ');
 
-const itemLine = (item: PersonAyahItem, mark?: string) => [ayatName(item.keys), item.told?.story.name, mark].filter(Boolean).join(' · ');
+const ayahWord = (count: number) => (count === 1 ? 'الآية' : count === 2 ? 'الآيتان' : 'الآيات');
 
-export function AyatIndex({ items, palette, revealedMark, onOpen }: { items: PersonAyahItem[]; palette: Palette;
-  revealedMark: (item: PersonAyahItem) => string | undefined; onOpen?: (key: string) => void }) {
-  return <>{items.map((item, i) => {
-    const key = item.keys[0];
-    const id = [item.told?.story.slug, ...item.keys].join(' ');
-    const tag = [item.told?.story.name, revealedMark(item)].filter(Boolean).join(' · ');
-    const cells = runsOf(item.keys).map((keys, r) => {
-      return (
-        <View key={keys[0]} style={{ gap: 2, paddingTop: r ? 10 : 0 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{runName(keys)}</Text>
-            <View style={{ flex: 1, height: 1, backgroundColor: palette.rule }} />
-            {tag && !r ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'left' }}>{tag}</Text> : null}
+const itemLine = (item: PersonAyahItem, lead: string) => [ayatName(item.keys), lead].join(' · ');
+
+export const cardLead = (item: PersonAyahItem, mark?: string) =>
+  [item.told?.story.name ?? sourcesOf(itemSources(item))[0]?.line, mark].filter(Boolean).join(' · ');
+
+const cardKey = (item: PersonAyahItem) => [item.told?.story.slug, ...item.keys].join(' ');
+
+export function AyatCards({ items, palette, revealedMark, onIndex, onOpen }: { items: PersonAyahItem[]; palette: Palette;
+  revealedMark: (item: PersonAyahItem) => string | undefined; onIndex: (index: number) => void; onOpen?: (key: string) => void }) {
+  return (
+    <SwipeCards data={items} keyOf={cardKey} palette={palette} onIndex={onIndex} onPress={onOpen && (item => onOpen(item.keys[0]))}
+      label={item => itemLine(item, cardLead(item, revealedMark(item)))}
+      renderCard={item => {
+        const runs = runsOf(item.keys);
+        return <>
+          <View style={{ backgroundColor: washOf(palette, 'cardHead'), borderBottomWidth: 1, borderColor: washOf(palette, 'rule'), flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: CARD_PAD, paddingVertical: 10 }}>
+            <View style={{ gap: 4 }}>
+              {runs.map(run => (
+                <View key={run[0]}>
+                  <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right' }}>{surahName(surahOf(run[0]))}</Text>
+                  <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayahWord(run.length)} {span(run)}</Text>
+                </View>
+              ))}
+            </View>
+            <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: palette.rule }} />
+            <Text style={{ flex: 1, color: palette.ink, fontSize: 14, textAlign: 'right' }}>{cardLead(item, revealedMark(item))}</Text>
           </View>
-          <LitAyat ayat={keys.map(each => ({ key: each, words: ayahMushafWords(each), lit: [], number: Number(each.split(':')[1]) }))} menu={keys} palette={palette} />
-        </View>
-      );
-    });
-    const style = { flexDirection: 'column' as const, alignItems: 'stretch' as const, gap: 2, paddingTop: i ? 14 : 6, paddingBottom: 6 };
-    const label = itemLine(item, revealedMark(item));
-    return onOpen
-      ? <TapRow key={id} role="link" label={label} onPress={() => onOpen(key)} style={style}>{cells}</TapRow>
-      : <View key={id} style={style}>{cells}</View>;
-  })}</>;
+          <View style={{ flex: 1, justifyContent: 'center', padding: CARD_PAD, gap: 10 }}>
+            {runs.map(run => <LitAyat key={run[0]} ayat={run.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={run} palette={palette} />)}
+          </View>
+        </>;
+      }} />
+  );
 }
 
 export function AyahCard({ item, names, palette, linked, mark }: { item: PersonAyahItem; names: string[]; palette: Palette; linked: boolean; mark?: string }) {

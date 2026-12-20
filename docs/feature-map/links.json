@@ -2918,7 +2918,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 152,
+  "line": 155,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2936,7 +2936,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 260,
+  "line": 263,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2955,7 +2955,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 290,
+  "line": 293,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -2974,7 +2974,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 326,
+  "line": 330,
   "owner": "PersonPage",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -2992,7 +2992,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 327,
+  "line": 331,
   "owner": "PersonPage",
   "key": "openAyat",
   "label": null,
@@ -3010,7 +3010,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 354,
+  "line": 358,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح مناقبه",
@@ -3028,7 +3028,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 368,
+  "line": 372,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3046,7 +3046,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 376,
+  "line": 380,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -3064,7 +3064,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 378,
+  "line": 382,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3082,7 +3082,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 387,
+  "line": 391,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3924,7 +3924,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonAyat.tsx",
-  "line": 91,
+  "line": 101,
   "owner": "AyahCard",
   "key": "onPress",
   "label": null,

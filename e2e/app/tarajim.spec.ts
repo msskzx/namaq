@@ -443,10 +443,17 @@ test.describe('with al-Dhahabi\'s Siyar on the phone', () => {
 
 // «آيات فيه» (owner, 2026-12-18): the person's card only lists the ayat, one row each, and the reports wait on the page
 // «افتح» opens, where each ayah is its own card with its reports under a line. An ayah two reports name shows once.
-test('the ayat card lists each ayah once and opens the page at the tapped ayah', async ({ page }) => {
+// Owner 2026-12-20: a section listing separate items shows them as swipe cards of one height, the place over the ayah, «١ من ٣» by the title.
+test('the ayat section lists each ayah once as a card of one height and opens the page at the tapped ayah', async ({ page }) => {
   await open(page, '/person?slug=saad-ibn-abi-waqqas');
   const report = loose(/قاتل أمه/);
   await expect(page.getByRole('link', { name: loose(/الأنعام ٥٢–٥٣/) })).toHaveCount(1);
+  const cards = page.getByRole('link', { name: loose(/(الأنعام|الأنفال|العنكبوت) .* · /) });
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(1);
+  await expect(page.getByText(`١ من ${count.toLocaleString('ar-EG')}`)).toBeVisible();
+  const heights = () => Promise.all(Array.from({ length: count }, async (_, i) => Math.round((await cards.nth(i).boundingBox())!.height)));
+  await expect.poll(async () => new Set(await heights()).size).toBe(1);
   await expect(page.getByText(report)).toHaveCount(0);
   await page.getByRole('link', { name: loose(/العنكبوت ٨/) }).click();
   await expect(page).toHaveURL(/\/person-ayat\?slug=saad-ibn-abi-waqqas&at=29%3A8/);
