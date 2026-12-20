@@ -58,7 +58,7 @@ import { settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
 import { usePalette } from '@/lib/theme';
 import { hintsSeen, mushafSpread, penRule } from '@/lib/settings';
-import { isWide } from '@/ui/column';
+import { showsSpread } from '@/ui/column';
 import { surahName, SURAH_TITLES } from '@shared/quran/surahNames';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useBeforePaint } from '@/lib/hooks/useBeforePaint';
@@ -304,7 +304,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   }, [actionsRef]);
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
   const [spreadOn] = mushafSpread.use();
-  const spread = spreadOn && !!size && isWide(size.width, size.height) && !flowing && !reciting;
+  const spread = spreadOn && !!size && showsSpread(size.width, size.height) && !flowing && !reciting;
   const markFor = (gesture: Touching, key: string | null, word?: number) =>
     setMark(current => (key && !(gesture === 'tap' && current?.key === key) ? { key, page: pageOfAyah(key) ?? page, ...(gesture === 'long' && word !== undefined ? { words: { from: word, to: word } } : {}) } : null));
   const touches = usePageTouch((gesture, key, x, y, word) => {

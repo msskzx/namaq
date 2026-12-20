@@ -61,6 +61,9 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
       <Animated.View {...hiddenProps(folded)} style={[floating ? { position: 'absolute', top: insets.top + FLOAT_DROP, left: 12, right: 12, height: HEIGHT, borderRadius: HEIGHT / 2, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge } : { position: 'absolute', top: insets.top, left: 0, right: 0, height: HEIGHT }, row.content]}>
       {glass}
       <View style={{ height: HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }}>
+        {withSettings && <Tap onPress={() => goTo('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
+          <Logo size={34} />
+        </Tap>}
         {back && <Tap onPress={back} accessibilityRole="button" accessibilityLabel="رجوع" hitSlop={10} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
           <ChevronRight size={28} color={palette.ink} />
         </Tap>}
@@ -70,7 +73,6 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
         {center && <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: 0, left: side, right: side, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>{children}</View>}
         <View pointerEvents="box-none" style={[{ flexGrow: middle ? 0 : 1, flexShrink: 0, minWidth: 0, flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', gap: 4 },
           search ? { flexGrow: 1, flexShrink: 1, flexBasis: 0 } : null]}>
-          {withSettings && <IconButton name="الإعدادات" Icon={Settings} label="الإعدادات" onPress={onSettings} />}
           {search && <View style={{ flex: 1, minWidth: 0, maxWidth: TOP_BAR_SEARCH_MAX }}>
             {typeof search === 'function'
               ? <SearchOpener palette={palette} label="البحث" hint="ابحث في كل شيء" onPress={search} />
@@ -81,9 +83,7 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
         {end}
         {quiz && <IconButton name="الاختبار" Icon={Feather} label="عُد إلى الاختبار" tone="ink" onPress={() => goTo(quiz)} />}
         {help && <IconButton name="مساعدة" Icon={CircleHelp} label="مساعدة" onPress={help} />}
-        {withSettings && <Tap onPress={() => goTo('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
-          <Logo size={34} />
-        </Tap>}
+        {withSettings && <IconButton name="الإعدادات" Icon={Settings} label="الإعدادات" onPress={onSettings} />}
       </View>
       {below && <View pointerEvents="box-none" style={{ position: 'absolute', top: HEIGHT + 8, left: 0, right: 0, alignItems: 'center' }}>{below}</View>}
       </Animated.View>

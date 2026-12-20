@@ -1,6 +1,6 @@
 import { num } from './arabicNumber';
 import { ITQAN_BOOK, ITQAN_EDITION, itqanCredit, itqanPage, itqanPassage, type ItqanData } from './itqanBalagha';
-import { openingOf, passage, piecesOf, type BookPiece, type Hidden, type Passage } from '../bookText';
+import { closingOf, openingOf, passage, piecesOf, type BookPiece, type Hidden, type Passage } from '../bookText';
 import type { QuizSource } from '../quiz/sources';
 
 
@@ -49,9 +49,18 @@ export const termPieces = (quotes: readonly Pick<TermQuote, 'book' | 'id' | 'tex
 
 export const examplePassage = (example: Pick<TermExample, 'id' | 'text'>): Passage => itqanPassage(example);
 
+const QUOTED = /﴿[^﴾]*﴾/g;
+const OWN_WORDS = /[\p{L}]/u;
+
 export function exampleLead(example: Pick<TermExample, 'id' | 'text'>): Passage | undefined {
   const lead = example.text.slice(0, Math.max(example.text.indexOf('﴿'), 0)).trimEnd();
   return lead ? openingOf(examplePassage(example), lead) : undefined;
+}
+
+export function exampleRest(example: Pick<TermExample, 'id' | 'text' | 'undrawn'>): Passage | undefined {
+  const from = example.text.indexOf('﴿');
+  const rest = from >= 0 ? example.text.slice(from) : '';
+  return rest && (example.undrawn || OWN_WORDS.test(rest.replace(QUOTED, ''))) ? closingOf(examplePassage(example), rest) : undefined;
 }
 
 export const termPage = (quote: TermQuote) => quote.book === 'itqan' ? itqanPage(quote) : `https://shamela.ws/book/11151/${quote.id}`;
@@ -63,7 +72,7 @@ export const exampleSource = (example: Pick<TermExample, 'part' | 'pages' | 'id'
 
 export const chapterTitle = (itqan: ItqanData, kind: number) => plainName(itqan.kinds[kind] ?? '');
 
-export type TermExample = { entry: number; text: string; part: number; pages: [number, number]; id: number; ayat: string[] };
+export type TermExample = { entry: number; text: string; part: number; pages: [number, number]; id: number; ayat: string[]; undrawn: boolean };
 
 export function itqanExample(itqan: ItqanData, entry: number): (TermExample & { term: string }) | undefined {
   const found = itqan.entries[entry];
@@ -71,7 +80,9 @@ export function itqanExample(itqan: ItqanData, entry: number): (TermExample & { 
   const [kind, heading, part, first, last, id, text, places] = found;
   const term = termOf(kind, heading);
   const ayat = [...new Set(places.filter(place => place[4] === 1).map(([surah, ayah]) => `${surah}:${ayah}`))];
-  return term && ayat.length ? { term, entry, text, part, pages: [first, last], id, ayat } : undefined;
+  const drawn = new Set(places.filter(place => place[4] === 1).map(place => place[5]));
+  const undrawn = Array.from({ length: text.split('﴿').length - 1 }, (_, quote) => quote).some(quote => !drawn.has(quote));
+  return term && ayat.length ? { term, entry, text, part, pages: [first, last], id, ayat, undrawn } : undefined;
 }
 
 const examples = new WeakMap<ItqanData, Map<string, TermExample[]>>();

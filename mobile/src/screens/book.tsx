@@ -40,7 +40,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { hereRow } from '@/ui/hereRow';
 import { useRecentSearches } from '@/lib/recentSearches';
 import RecentSearches from '@/components/RecentSearches';
-import { isWide, spreadStart } from '@/ui/column';
+import { showsSpread, spreadStart } from '@/ui/column';
 import { mushafSpread } from '@/lib/settings';
 import { useReaderOrientation } from '@/lib/hooks/useReaderOrientation';
 import { plainKey, useKeys } from '@/lib/hooks/useKeys';
@@ -105,7 +105,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
   const [sheet, setSheet] = useState<'contents' | 'saved' | 'search' | null>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [spreadOn] = mushafSpread.use();
-  const spread = spreadOn && !!size && isWide(size.width, size.height);
+  const spread = spreadOn && !!size && showsSpread(size.width, size.height);
   const [heights, setHeights] = useState<Record<number, number>>({});
   const onHeight = useCallback((at: number, h: number) => setHeights(prev => (Math.abs((prev[at] ?? 0) - h) < 1 ? prev : { ...prev, [at]: h })), []);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
