@@ -110,8 +110,8 @@ record, so the line measured habit, not use. Older PRs still say `none`.
 To count how often each record was used across merged PRs, run
 `npm run records:used` (needs the `gh` CLI signed in). Both commands read the
 line the same way (`scripts/records/usage.ts`): only `R` ids count, wherever
-they stand on the line, so mention new records elsewhere in the description. Lines written before the `R` ids (no `R` id on
-the line) are read the old way: bare numbers before the first full stop,
+they stand on the line, so mention new records elsewhere in the description.
+Lines written before the `R` ids (no `R` id on the line) are read the old way: bare numbers before the first full stop,
 outside parentheses, not after an ADR item, and a number two records shared
 counts for neither.
 
