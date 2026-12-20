@@ -13,15 +13,16 @@ export function HoldPagerWhileTouched({ children }: { children: ReactNode }) {
   return <View onTouchStart={() => hold(true)} onTouchEnd={() => hold(false)} onTouchCancel={() => hold(false)}>{children}</View>;
 }
 
-export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, locked, progress }: {
+export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, locked, progress, peek = 0 }: {
   data: readonly T[]; index: number; onIndex: (index: number) => void; keyOf: (item: T) => string; locked?: boolean;
+  peek?: number;
   progress?: SharedValue<number>;
   renderPage: (item: T, size: { width: number; height: number }) => ReactNode;
 }) {
   const list = useRef<FlatList<T>>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [held, setHeld] = useState(false);
-  const { width } = size;
+  const width = size.width > 0 ? size.width - 2 * peek : 0;
   const shown = useRef(index);
   const resized = useRef(0);
   const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -50,15 +51,16 @@ export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, lock
   return (
     <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => {
       const next = event.nativeEvent.layout;
-      if (width && next.width !== width) resized.current = Date.now();
+      if (size.width && next.width !== size.width) resized.current = Date.now();
       setSize({ width: next.width, height: next.height });
     }}>
-      {width > 0 && <Hold.Provider value={setHeld}><FlatList ref={list} data={data} horizontal inverted pagingEnabled scrollEnabled={!held && !locked} showsHorizontalScrollIndicator={false}
+      {width > 0 && <Hold.Provider value={setHeld}><FlatList ref={list} data={data} horizontal inverted pagingEnabled={!peek} snapToInterval={peek ? width : undefined} decelerationRate={peek ? 'fast' : undefined}
+        contentContainerStyle={peek ? { paddingHorizontal: peek } : undefined} scrollEnabled={!held && !locked} showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         keyExtractor={keyOf} getItemLayout={layout} initialScrollIndex={Math.min(index, data.length - 1)}
         initialNumToRender={1} maxToRenderPerBatch={2} windowSize={3} extraData={size}
         onMomentumScrollEnd={settle} onScroll={progress ? event => { progress.set(Math.abs(event.nativeEvent.contentOffset.x) / width); web.scrolled(event); } : web.scrolled} scrollEventThrottle={progress ? 16 : 32} onTouchMove={() => { resized.current = 0; }} onScrollToIndexFailed={() => {}}
-        renderItem={({ item, index: at }) => <View aria-hidden={at !== index} style={{ width: size.width, height: size.height, direction: 'rtl' }}>{renderPage(item, size)}</View>} /></Hold.Provider>}
+        renderItem={({ item, index: at }) => <View aria-hidden={at !== index} style={{ width, height: size.height, direction: 'rtl' }}>{renderPage(item, { width, height: size.height })}</View>} /></Hold.Provider>}
     </View>
   );
 }

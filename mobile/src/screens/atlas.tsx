@@ -12,7 +12,7 @@ import { yearPlaceSources } from '@shared/drawingCards';
 import { num } from '@shared/quran/arabicNumber';
 import { holdsTerms } from '@shared/quran/searchAll';
 import { Text } from '@/ui/Text';
-import TopBar, { TOP_BAR } from '@/ui/TopBar';
+import TopBar, { FLOAT_DROP, TOP_BAR } from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
 import TapRow from '@/ui/TapRow';
 import QuoteBar from '@/ui/QuoteBar';
@@ -23,6 +23,8 @@ import Card from '@/ui/Card';
 import Pager from '@/ui/Pager';
 import StepDots from '@/ui/StepDots';
 import ZoomPan from '@/ui/ZoomPan';
+import IconButton from '@/ui/IconButton';
+import { Palette as PaletteIcon } from 'lucide-react-native';
 import type { Camera, Rect } from '@/lib/camera';
 import { CutWindow } from '@/ui/FadeCut';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
@@ -47,7 +49,8 @@ import { ArmyNumbers, isBigBattle, KindDot, Legend as KindLegend } from '@/compo
 const PIN_ROOM = 12;
 const PANEL_PAD = 16;
 const GAP = 8;
-const CARDS = 236;
+const CARDS = 200;
+const CARD_PEEK = 22;
 const MOST_ZOOM = 8;
 const PIN_BEFORE_TAP = 600;
 const STILL: Camera = { s: 1, x: 0, y: 0 };
@@ -95,10 +98,10 @@ function AtlasBattle({ battle, here, onSpot, palette }: { battle: AppBattle; her
   );
 }
 
-function BattleCard({ battle, height, palette }: { battle: AppBattle; height: number; palette: Palette }) {
+function BattleCard({ battle, height, inset, palette }: { battle: AppBattle; height: number; inset: number; palette: Palette }) {
   const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
   return (
-    <Card palette={palette} gap={6} style={{ maxHeight: height, marginHorizontal: 16, marginTop: 'auto' }}>
+    <Card palette={palette} gap={6} style={{ maxHeight: height, marginHorizontal: inset, marginTop: 'auto' }}>
       <View style={{ flexShrink: 1, overflow: 'hidden' }}>
         <CutWindow most={height - 92} fade={36} palette={palette} gap={6}>
           <TapRow hint="يفتح المعركة" onPress={() => openBattle(battle.slug)} style={{ flexDirection: 'column', gap: 4 }}>
@@ -148,6 +151,7 @@ export default function AtlasScreen() {
   const [at, setAt] = useState(0);
   const [zoom, setZoom] = useState<Box>();
   const [bare, setBare] = useState(false);
+  const [keyOpen, setKeyOpen] = useState(false);
   const pinTapped = useRef(0);
   const wide = isWide(size.width, size.height);
   const panelW = wide ? Math.min(400, Math.round(size.width * 0.36)) : 0;
@@ -255,6 +259,20 @@ export default function AtlasScreen() {
         : wide && battles.some(battle => !battle.place) ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`«${NO_PLACE}»: لم يعيّن كتاب موضعها، فلا دبوس لها`}</Text> : null}
     </>
   );
+  const yearRow = (
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, flexShrink: 0 }}>{stopTitle(stop)}</Text>
+        <View style={{ flex: 1, minWidth: 0 }}><YearRuler marks={marks} picked={stop} onPick={pickStop} palette={palette} /></View>
+        <IconButton Icon={PaletteIcon} name="مفتاح الألوان" onPress={() => setKeyOpen(open => !open)} expanded={keyOpen} on={keyOpen} />
+      </View>
+      {keyOpen && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 }}>
+        <KindLegend kinds={KINDS} palette={palette} />
+        <Legend palette={palette} />
+      </View>}
+      {unplaced ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text> : null}
+    </>
+  );
   const map = box && (
     <ZoomPan width={mapW} height={size.height} most={most} room={room} settled={box} onSettle={settle} onTap={() => tapMap.current()}>
       <BattleMap places={pins} box={box} squeeze={squeeze} room={bare ? { top: insets.top + 52, bottom: size.height - insets.bottom } : band} palette={palette} onPin={names => tapPin.current(names)} />
@@ -273,21 +291,21 @@ export default function AtlasScreen() {
           </ScrollView>
         </View>
       ) : <>
-        <Animated.View {...hiddenProps(bare || searching, 'box-none')} style={[{ position: 'absolute', top: barsEnd + GAP, left: 12, right: 12 }, topSlide.content]}
-          onLayout={event => setPanelEnd(Math.round(barsEnd + GAP + event.nativeEvent.layout.height))}>
-          <GlassBar label="السنة" plain panel>{yearHead}</GlassBar>
+        <Animated.View {...hiddenProps(bare || searching, 'box-none')} style={[{ position: 'absolute', top: barsEnd + GAP + FLOAT_DROP, left: 12, right: 12 }, topSlide.content]}
+          onLayout={event => { if (!keyOpen) setPanelEnd(Math.round(barsEnd + GAP + FLOAT_DROP + event.nativeEvent.layout.height)); }}>
+          <GlassBar label="السنة" plain panel>{yearRow}</GlassBar>
         </Animated.View>
         <Animated.View {...hiddenProps(bare || searching, 'box-none')} style={[{ position: 'absolute', left: 0, right: 0, top: cardsTop, height: CARDS }, cardSlide.content]}>
-          {battles.length > 0 && <Pager key={String(stop)} data={battles} index={Math.min(at, battles.length - 1)} onIndex={setAt} keyOf={battle => battle.slug}
-            renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} palette={palette} />} />}
+          {battles.length > 0 && <Pager key={String(stop)} peek={battles.length > 1 ? CARD_PEEK : 0} data={battles} index={Math.min(at, battles.length - 1)} onIndex={setAt} keyOf={battle => battle.slug}
+            renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} inset={battles.length > 1 ? 6 : 16} palette={palette} />} />}
         </Animated.View>
         {searching && <View style={{ position: 'absolute', top: barsEnd, left: 0, right: 0, bottom: 0, backgroundColor: palette.paper }}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: tabBar + 12 }}>{results}</ScrollView>
         </View>}
-        {bare && <GlassPill small label={`${stopTitle(stop)}، أظهر الأدوات`} text={stopTitle(stop)} onPress={() => setBare(false)} style={{ top: insets.top + 8 }} />}
+        {bare && <GlassPill small label={`${stopTitle(stop)}، أظهر الأدوات`} text={stopTitle(stop)} onPress={() => setBare(false)} style={{ top: insets.top + 12, right: 16, alignSelf: 'auto' }} />}
       </>}
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-        <TopBar pinned away={bare} back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الغزوات والمعارك', label: 'ابحث في الغزوات والمعارك' }} />
+        <TopBar pinned floating away={bare} back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الغزوات والمعارك', label: 'ابحث في الغزوات والمعارك' }} />
       </View>
     </View>
   );

@@ -3,7 +3,7 @@ import numpy as np
 from PIL import Image
 
 PIXELS_PER_DEGREE = 45
-WEST, SOUTH, EAST, NORTH = 20, -2, 58, 48
+WEST, SOUTH, EAST, NORTH = 20, -2, 58, 58
 LAND_SHADE = np.array([0.60, 0.53, 0.44])
 DEEP_SEA = np.array([18, 32, 44])
 SHALLOW_SEA = np.array([34, 58, 74])

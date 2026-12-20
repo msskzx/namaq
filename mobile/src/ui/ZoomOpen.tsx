@@ -10,7 +10,7 @@ function Opener({ onPress, children }: { onPress?: () => void; children: Opens }
   return children(() => onPress?.());
 }
 
-export default function ZoomOpen({ way, children }: { way: Way; children: Opens }) {
+export default function ZoomOpen({ way, fill = false, children }: { way: Way; fill?: boolean; children: Opens }) {
   const href = useWayHref(way);
   const reduced = useReducedMotion();
   if (Platform.OS !== 'ios' || !href || reduced) return children(() => openWay(way));
@@ -18,7 +18,7 @@ export default function ZoomOpen({ way, children }: { way: Way; children: Opens 
     <Link href={href} push asChild>
       <Opener>{open => (
         <Link.AppleZoom>
-          <View collapsable={false}>{children(open)}</View>
+          <View collapsable={false} style={fill ? { flexGrow: 1 } : undefined}>{children(open)}</View>
         </Link.AppleZoom>
       )}</Opener>
     </Link>

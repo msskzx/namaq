@@ -6,7 +6,7 @@ export type LonLat = readonly [number, number];
 export type Box = readonly [number, number, number, number];
 
 export const MAP_EXTENT: Box = [20, 6, 58, 48];
-export const RELIEF_EXTENT: Box = [20, -2, 58, 48];
+export const RELIEF_EXTENT: Box = [20, -2, 58, 58];
 
 export function clipRing(ring: readonly LonLat[], [west, south, east, north]: Box): LonLat[] {
   const edges: [(p: LonLat) => boolean, (a: LonLat, b: LonLat) => LonLat][] = [

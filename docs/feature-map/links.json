@@ -3951,7 +3951,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 65,
+  "line": 68,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3964,7 +3964,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 82,
+  "line": 85,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -3977,7 +3977,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 104,
+  "line": 107,
   "owner": "BattleCard",
   "key": "onPress",
   "label": null,
@@ -5437,7 +5437,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 65,
+  "line": 67,
   "owner": "TopBar",
   "key": "onPress",
   "label": "أدوات القرآن",
@@ -5508,7 +5508,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 66,
+  "line": 68,
   "owner": "TopBar",
   "key": "onPress",
   "label": "المكتبة",
@@ -5579,7 +5579,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 82,
+  "line": 84,
   "owner": "TopBar",
   "key": "onPress",
   "label": "الصفحة الرئيسية",
