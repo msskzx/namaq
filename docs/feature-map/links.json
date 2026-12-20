@@ -424,7 +424,25 @@
  },
  {
   "file": "mobile/src/components/FortyHadith.tsx",
-  "line": 121,
+  "line": 57,
+  "owner": "BookRecords",
+  "key": "onPress",
+  "label": "افتح ‹›",
+  "how": "inTab",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": [
+   "الرئيسية",
+   "حديث الأربعين",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/FortyHadith.tsx",
+  "line": 138,
   "owner": "FortyHadith",
   "key": "onOpen",
   "label": null,
@@ -3662,7 +3680,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 70,
+  "line": 73,
   "owner": "StoryView",
   "key": "onPress",
   "label": null,
@@ -3680,7 +3698,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 81,
+  "line": 84,
   "owner": "HadithOpen",
   "key": "onPress",
   "label": "افتح ‹›",

@@ -1,4 +1,5 @@
-import { expect, open, shown, tab, test } from './fixtures';
+import { expect, innerHeight, open, shown, tab, test } from './fixtures';
+import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import stories from '../../shared/data/events/stories.json';
 import type { AppStory } from '../../shared/stories/story';
 import { storyOrder, storyPages } from '../../shared/stories/pages';
@@ -79,4 +80,16 @@ test('a story saved from its page comes up in «مدونتي»', async ({ page }
   await expect(page.getByRole('button', { name: 'أزلها من المحفوظات' }).first()).toBeVisible();
   await open(page, '/library');
   await expect(page.getByText('إسلام ضماد الأزدي').first()).toBeVisible();
+});
+
+// One home per content (owner, 2026-12-18; go 2026-12-20): a story told by a Sahih report stops at the card cap, and «افتح» goes to the report's home, the Sahih hadith page.
+test('a story\'s Sahih report is capped and opens the Sahih page', async ({ page }) => {
+  const report = (stories as AppStory[]).find(story => story.slug === 'islam-of-dimad')!.reports[0];
+  await open(page, '/story?slug=islam-of-dimad');
+  const go = page.getByRole('button', { name: `افتح ${report.cite}`, exact: true }).first();
+  await go.scrollIntoViewIfNeeded();
+  const card = page.getByTestId('feed-card').first();
+  expect(await innerHeight(card)).toBeLessThanOrEqual(Math.round(page.viewportSize()!.height * CARD_CAP_SHARE));
+  await go.click();
+  await expect(page).toHaveURL(/\/hadith-sahih\?book=muslim&n=/);
 });
