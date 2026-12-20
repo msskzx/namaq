@@ -76,8 +76,9 @@ A few short paragraphs: what happened, what surprised us, why the fix works.
 - Links to repo files are relative (`../../src/…`); the export turns them into
   Distillate's `RepoLink`. Some paths in older records have since moved.
 - Write one when a real challenge was solved in a way the code alone does not
-  show. Skip routine work, and update an existing record rather than writing a
-  second one about the same finding.
+  show, and only for judgment a test cannot check. Skip routine work, and
+  update an existing record rather than writing a second one about the same
+  finding.
 
 Records R0001 to R0027 came from the Distillate project (2026-09 to 2026-11).
 
@@ -99,12 +100,17 @@ full git history; `--no-usage` skips it.
 
 ## Usage
 
-Every PR description has a `Records used:` line (see the PR template). To count
-how often each record was used across merged PRs, run `npm run records:used`
-(needs the `gh` CLI signed in). Both commands read the line the same way
-(`scripts/records/usage.ts`). Write `Records used: R0019, R0021` or `none`:
-only `R` ids count, wherever they stand on the line, so mention new records
-elsewhere in the description. Lines written before the `R` ids (no `R` id on
+A PR names a record on a `Records used: R0019, R0021` line only when that
+record changed a decision in the work. When none did, leave the line out; do
+not write `Records used: none` (owner, 2026-12-20). The count that day showed
+why: 863 of 876 PRs merged since mid-November carried the line, 740 of them
+said `none`, and about 40% of the citations came from the PR that wrote the
+record, so the line measured habit, not use. Older PRs still say `none`.
+
+To count how often each record was used across merged PRs, run
+`npm run records:used` (needs the `gh` CLI signed in). Both commands read the
+line the same way (`scripts/records/usage.ts`): only `R` ids count, wherever
+they stand on the line, so mention new records elsewhere in the description. Lines written before the `R` ids (no `R` id on
 the line) are read the old way: bare numbers before the first full stop,
 outside parentheses, not after an ADR item, and a number two records shared
 counts for neither.
