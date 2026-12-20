@@ -488,7 +488,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
   const film = !isTree(question) && !isCompare(question) && filmable(question) ? question : null;
   return (
     <>
-    {film && <QuizVideo question={film} open={filming} onClose={() => setFilming(false)} palette={palette} />}
+    {film && filming && <QuizVideo question={film} open onClose={() => setFilming(false)} palette={palette} />}
     <Post palette={palette} head={<PostHead Icon={QUIZ_ICON[kind as FeedKind]} title={FEED_QUIZ_NAMES[kind]} sub={sub} open={home ? topic('/quizzes', 'افتح الاختبارات') : undefined} palette={palette} />} whole
       video={film ? () => setFilming(true) : undefined}
       open={answered ? <OpenButton label="افتح ما يشرح الجواب" onPress={() => openAnswer(question)} palette={palette} />
