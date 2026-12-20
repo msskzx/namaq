@@ -18,7 +18,7 @@ import type { AppBattle } from '@shared/battles/battle';
 import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
-import { personName, sentenceName, unvowelled } from '@/lib/tarajim';
+import { pageTitle, personName, sentenceName, unvowelled } from '@/lib/tarajim';
 import { bareName } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLifeAndStories } from '@/lib/life';
@@ -249,7 +249,7 @@ export function PersonNames({ person, palette, others = true, line: lined = true
   if (headed && !(lined && nameLine(person)) && !(others && otherNames.length)) return null;
   return (
     <View style={{ gap: 2 }}>
-      {!headed && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{personName(person)}</Text>}
+      {!headed && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{pageTitle(person)}</Text>}
       {lined && nameLine(person) && <Text style={line}>{nameLine(person)}</Text>}
       {others && otherNames.map(name => (
         <Text key={name} style={line}>{BOOK_SAYS.test(unvowelled(name)) ? name : <><Text style={{ color: palette.muted, fontSize: 14 }}>وقيل </Text>{name}</>}</Text>
@@ -263,7 +263,7 @@ export function PersonHero({ person, palette, linked: asked, onOpen, headed = fa
   const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug } });
   const kunya = either(person.kunya.map(fact => kunyaName(fact.text)));
   const f = person.sex === 'FEMALE';
-  const head = <ShareHead title={personName(person)} palette={palette} />;
+  const head = <ShareHead title={pageTitle(person)} palette={palette} />;
   return (
     <SharedCard palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
       saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}
@@ -331,7 +331,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const openAyat = (at?: string) => goTo({ pathname: '/person-ayat', params: at ? { slug: person.slug, at } : { slug: person.slug } });
   const hasLife = life.length > 0 || lifeItems.length > 0 || undated.length > 0;
   const tieList = ties(person);
-  const head = <ShareHead title={personName(person)} palette={palette} />;
+  const head = <ShareHead title={pageTitle(person)} palette={palette} />;
   const spots = useRef(new Map<string, PartSpot>());
   const page = useRef<PartSpot>(null);
   const onSpot = jump && ((title: string, view: PartSpot | null) => { if (view) spots.current.set(title, view); });

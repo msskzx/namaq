@@ -1,5 +1,5 @@
 import type { Beat } from './growth';
-import { OUTRO, PAUSE, READY } from '@shared/video/recorder';
+import { OUTRO, PAUSE, PROGRESS, READY } from '@shared/video/recorder';
 import { FLOW_LINE } from '@shared/quran/quranText/flow';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
 import { BAND_RUNS } from '@shared/quran/quranText/bands';
@@ -54,12 +54,13 @@ export type VideoAyah = { key: string; chip: string; name: string; label: string
 export type VideoInput = { scene: TreeScene; beats: Beat[]; look: Look; speed: number; ask: boolean; timer: number; types: string[]; ayat: VideoAyah[] };
 
 
-export type RecorderMessage = { type: 'video'; data: string; mime: string } | { type: 'error' | 'warning'; reason: string };
+export type RecorderMessage = { type: 'video'; data: string; mime: string } | { type: 'error' | 'warning'; reason: string } | { type: 'progress'; at: number; total: number };
 export function readRecorderMessage(text: string): RecorderMessage | null {
   let parsed: unknown;
   try { parsed = JSON.parse(text); } catch { return null; }
   if (!parsed || typeof parsed !== 'object') return null;
-  const { type, data, mime, message } = parsed as { type?: unknown; data?: unknown; mime?: unknown; message?: unknown };
+  const { type, data, mime, message, at, total } = parsed as { type?: unknown; data?: unknown; mime?: unknown; message?: unknown; at?: unknown; total?: unknown };
+  if (type === 'progress' && typeof at === 'number' && typeof total === 'number' && total > 0) return { type, at: Math.min(at, total), total };
   if (type === 'error') return { type: 'error', reason: typeof message === 'string' && message ? message : 'the recorder failed without a message' };
   if (type === 'video' && data === '') return { type: 'error', reason: 'the recording is empty' };
   if (type === 'warning' && typeof message === 'string') return { type, reason: message };
@@ -75,6 +76,7 @@ var INPUT = ${mushafMarkOrder(JSON.stringify(input)).replace(/</g, '\\u003c')};
 ${GEOMETRY}
 ${BAND_RUNS}
 ${READY}
+${PROGRESS}
 ${OUTRO}
 ${RECORDER}
 </script></body></html>`;
@@ -451,6 +453,7 @@ else {
     var current = INPUT.beats[index];
     return current.ask ? (INPUT.timer || 3) * 1000 : current.ms / INPUT.speed;
   }
+  var runTime = INPUT.beats.reduce(function (sum, _, index) { return sum + length(index); }, 0) + HOLD + OUTRO;
   function tick() {
     if (pausedAt) { requestAnimationFrame(tick); return; }
     var t = performance.now() - start;
@@ -462,7 +465,7 @@ else {
     }
     if (ask && !done) ask.left = Math.max(0, 1 - (t - beatStart) / length(beat));
     if (done && t - finishedAt > HOLD) drawOutro((t - finishedAt - HOLD) / 600); else draw(t);
-    send({ type: 'progress', at: done ? total : step, total: total });
+    progress(t, runTime);
     if (done && t - finishedAt > HOLD + OUTRO) { recorder.stop(); stream.getTracks().forEach(function (track) { track.stop(); }); return; }
     requestAnimationFrame(tick);
   }

@@ -58,7 +58,7 @@ export const ITQAN_KIND_NOTES: Partial<Record<OpeningKindId, Quote[]>> = {
 
 const tanasuq = (page: string, sh: number) => ({ cite: `السيوطي، تناسق الدرر ص ${page}`, url: `https://shamela.ws/book/9992/${sh}` });
 
-type CardDef = { id: string; kind: OpeningKindId; title: string; surahs: number[]; alone?: true; parts?: { label: string; surahs: number[] }[]; refs?: Quote[] };
+export type CardDef = { id: string; kind: OpeningKindId; title: string; surahs: number[]; alone?: true; parts?: { label: string; surahs: number[] }[]; refs?: Quote[] };
 
 export const OPENING_CARDS: CardDef[] = [
   { id: 'hamd', kind: 'praise', title: 'الحمد لله', surahs: [1, 6, 18, 34, 35], refs: [
@@ -144,29 +144,31 @@ export type OpeningRow = { surah: number; words: OpeningWord[] };
 export type OpeningCard = { id: string; kind: OpeningKindId; title: string; alone: boolean; rows: OpeningRow[]; parts?: { label: string; surahs: number[] }[]; refs?: Quote[] };
 
 export function openingCards(ayahOf: (key: string) => BranchAyah | undefined): OpeningCard[] {
+  return OPENING_CARDS.map(card => openingCardOf(card, ayahOf));
+}
+
+export function openingCardOf(card: CardDef, ayahOf: (key: string) => BranchAyah | undefined): OpeningCard {
   const words = (key: string) => ayahOf(key)?.words ?? [];
-  return OPENING_CARDS.map(card => {
-    const parts = card.surahs.map(surah => openingKeys(surah, words).map(key => ({ key, words: words(key) })));
-    const marks = card.alone ? null : sharedByAll(parts.map((ayat, r) => {
-      const known = ayat.map(ayah => ayahOf(ayah.key));
-      const each = (pick: 'roots' | 'lemmas') => known.flatMap((ayah, n) => ayah?.[pick] ?? ayat[n].words.map(() => null));
-      return { ayah: { key: `${card.surahs[r]}:1`, page: 0, words: ayat.flatMap(ayah => ayah.words), roots: each('roots'), lemmas: each('lemmas') }, before: null, after: null };
-    }));
-    const rows = parts.map((ayat, r): OpeningRow => {
-      const surah = card.surahs[r];
-      let at = 0;
-      const all: OpeningWord[] = ayat.flatMap(ayah => [
-        ...ayah.words.map(text => {
-          const link = marks?.[r].match?.links?.[at];
-          at++;
-          return link ? { text, mark: { kind: link.kind, some: link.rows < card.surahs.length, link: link.link } } : { text };
-        }),
-        { end: Number(ayah.key.split(':')[1]) },
-      ]);
-      return { surah, words: all };
-    });
-    return { id: card.id, kind: card.kind, title: card.title, alone: !!card.alone, rows, ...(card.parts ? { parts: card.parts } : {}), ...(card.refs ? { refs: card.refs } : {}) };
+  const parts = card.surahs.map(surah => openingKeys(surah, words).map(key => ({ key, words: words(key) })));
+  const marks = card.alone ? null : sharedByAll(parts.map((ayat, r) => {
+    const known = ayat.map(ayah => ayahOf(ayah.key));
+    const each = (pick: 'roots' | 'lemmas') => known.flatMap((ayah, n) => ayah?.[pick] ?? ayat[n].words.map(() => null));
+    return { ayah: { key: `${card.surahs[r]}:1`, page: 0, words: ayat.flatMap(ayah => ayah.words), roots: each('roots'), lemmas: each('lemmas') }, before: null, after: null };
+  }));
+  const rows = parts.map((ayat, r): OpeningRow => {
+    const surah = card.surahs[r];
+    let at = 0;
+    const all: OpeningWord[] = ayat.flatMap(ayah => [
+      ...ayah.words.map(text => {
+        const link = marks?.[r].match?.links?.[at];
+        at++;
+        return link ? { text, mark: { kind: link.kind, some: link.rows < card.surahs.length, link: link.link } } : { text };
+      }),
+      { end: Number(ayah.key.split(':')[1]) },
+    ]);
+    return { surah, words: all };
   });
+  return { id: card.id, kind: card.kind, title: card.title, alone: !!card.alone, rows, ...(card.parts ? { parts: card.parts } : {}), ...(card.refs ? { refs: card.refs } : {}) };
 }
 
 

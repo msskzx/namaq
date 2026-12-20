@@ -149,7 +149,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] Look in `mobile/src/ui/` and `src/components/common/` before building any control or box. A missing variant is a prop, and every existing caller still looks the same. A new piece is built there first and listed in the README. (owner 11-17, AGENTS)
 - [ ] Shared feature components (TiesRing, the tree, the recite pieces, the Quran module) are never copied to change them. Add a prop instead. (owner 11-19)
 - [ ] Word matching goes through `shared/quran` (`likeness` in `wordMatch.ts`, `ayahContexts` and `sharedByAll` in `ayahContext.ts`), called with the feature's own criteria. No new matcher module, threshold dashboard or second engine. Curation is a layer after it. (owner 11-07)
-- [ ] The PR body has `Shared pieces: used ...; added ...` (or `none`) before `Records used:`. (AGENTS)
+- [ ] The PR body has `Shared pieces: used ...; added ...` (or `none`) near the end (before any `Records used:` line). (AGENTS)
 
 ## 9. Tests
 
@@ -182,7 +182,7 @@ What counts as a meaningful test (proposal for the owner):
 ## 10. Process and handoffs
 
 - [ ] Plan and sketch first. Visual changes get a sketch in one theme (dark) and wait for the owner's go. Ask before the PR, not through it. Discuss before building a new system, and do not invent a redesign the owner has not settled (for example, do not propose merging the branches and compare pages). (owner 11-11, 11-13, 11-17, AGENTS)
-- [ ] You searched [records](records/README.md) before starting and again after a first fix failed. The PR ends with `Records used: R00xx` (or `none`). (AGENTS)
+- [ ] You searched [records](records/README.md) before starting and again after a first fix failed. If a record changed a decision, the PR ends with `Records used: R00xx`; otherwise the line is left out, never `none`. (AGENTS)
 - [ ] A reviewer who did not write the PR reviews it on GitHub (two for source text, text pipelines or guard tests); the last one to approve merges, never the writer. (AGENTS)
 - [ ] For a bug that came back: say why it happened and what stops it recurring. If the fix would repeat in another feature, bring a one-entry proposal, not a new record. Tell the coordinator about similar places. (R0054, AGENTS)
 - [ ] Before resolving: every piece of the approved sketch you handed to another thread was built, and every data piece you built reaches its screen. (owner 11-19)

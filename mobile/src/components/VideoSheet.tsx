@@ -3,7 +3,8 @@ import { Pressable, View } from 'react-native';
 import { FullScreen } from '@/ui/Sheet';
 import { Text } from '@/ui/Text';
 import { ChevronLeft, Pause, Play, RotateCcw, Send } from 'lucide-react-native';
-import LoadingDots from '@/ui/LoadingDots';
+import ProgressBar from '@/ui/ProgressBar';
+import { num } from '@shared/quran/arabicNumber';
 import VideoFrame, { type FrameHandle } from './VideoFrame';
 import { readRecorderMessage, recorderPage, type VideoInput } from '@/lib/scene';
 import { fontFace, shareVideo } from '@/lib/shareVideo';
@@ -22,6 +23,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
   const [paused, setPaused] = useState(false);
   const [shareFailed, setShareFailed] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [made, setMade] = useState<{ at: number; total: number } | null>(null);
   const frame = useRef<FrameHandle>(null);
   const request = useRef(0);
   const [own, setOwn] = useState(0);
@@ -32,6 +34,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
     setFailed(false);
     setPaused(false);
     setShareFailed(false);
+    setMade(null);
     setFont(null);
     if (!open) return;
     fontFace().then(face => { if (request.current === own) setFont(face); }, error => { reportError('video: load font', error); if (request.current === own) setFont(''); });
@@ -40,10 +43,11 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
     if (request.current !== own) return;
     const said = readRecorderMessage(data);
     if (said?.type === 'video') setVideo({ data: said.data, mime: said.mime });
+    if (said?.type === 'progress') setMade({ at: said.at, total: said.total });
     if (said?.type === 'error') { reportError('video: record', said.reason); setFailed(true); }
     if (said?.type === 'warning') reportError('video: recorder', said.reason);
   }, []);
-  const again = () => { begin(); setVideo(null); setFailed(false); setPaused(false); setShareFailed(false); };
+  const again = () => { begin(); setVideo(null); setFailed(false); setPaused(false); setShareFailed(false); setMade(null); };
   const share = (made: Video) => {
     setSharing(true);
     setShareFailed(false);
@@ -56,7 +60,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
         <View style={{ flex: 1, marginHorizontal: 12, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule }}>
           {open && font !== null && <VideoFrame ref={frame} key={own} html={page ? page(font) : recorderPage(input!, font)} onMessage={data => message(own, data)} />}
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 64 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 64, paddingHorizontal: 20 }}>
           {failed ? <Text style={{ color: palette.miss }}>لا يمكن تسجيل الفيديو على هذا الجهاز.</Text>
             : video ? <>
               <IconButton centre={roundCentre(true)} name="أعِد" label="إعادة" onPress={again} Icon={RotateCcw} tone="ink" />
@@ -69,7 +73,13 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
               {shareFailed && <Text style={{ color: palette.miss }}>تعذّرت المشاركة.</Text>}
             </> : <>
               {font !== null && <IconButton name={paused ? 'تابع' : 'أوقف'} label={paused ? 'متابعة' : 'إيقاف مؤقت'} onPress={toggle} Icon={paused ? Play : Pause} tone="ink" />}
-              <LoadingDots label="جارٍ تجهيز الفيديو" />
+              <View style={{ flex: 1, maxWidth: 320, gap: 6 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text style={{ color: palette.ink, fontSize: 15 }}>{paused ? 'الفيديو متوقف' : 'جارٍ صنع الفيديو'}</Text>
+                  {made && <Text style={{ color: palette.muted, fontSize: 15 }}>{`${num(Math.floor(made.at))} من ${num(Math.ceil(made.total))} ثانية`}</Text>}
+                </View>
+                <ProgressBar share={made ? made.at / made.total : 0} label="صنع الفيديو" palette={palette} />
+              </View>
             </>}
         </View>
       </View>
