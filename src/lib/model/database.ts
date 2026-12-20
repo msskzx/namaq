@@ -60,8 +60,8 @@ CREATE TABLE identification_basis (unit TEXT NOT NULL, identification TEXT NOT N
   role TEXT NOT NULL ${among('role', basisRoles)}, ${inUnit('identification', 'identification')},
   FOREIGN KEY (span_unit, span) REFERENCES span (unit, id));
 CREATE TABLE assertion (unit TEXT NOT NULL, id TEXT NOT NULL, subject TEXT NOT NULL, predicate TEXT NOT NULL ${among('predicate', predicates)},
-  object TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
-  ${inUnit('subject', 'mention')}, ${inUnit('object', 'mention')});
+  object TEXT, beside TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
+  ${inUnit('subject', 'mention')}, ${inUnit('object', 'mention')}, ${inUnit('beside', 'mention')});
 CREATE TABLE assertion_ayah (unit TEXT NOT NULL, assertion TEXT NOT NULL, ayah TEXT NOT NULL REFERENCES ayah, ${inUnit('assertion', 'assertion')});
 CREATE TABLE title_holding (unit TEXT NOT NULL, assertion TEXT NOT NULL, title TEXT NOT NULL REFERENCES title, ${inUnit('assertion', 'assertion')});
 CREATE TABLE agent_name (agent TEXT NOT NULL REFERENCES agent, unit TEXT NOT NULL, mention TEXT NOT NULL, ${inUnit('mention', 'mention')});
@@ -88,9 +88,14 @@ CREATE VIEW roster_source AS
   UNION ALL SELECT event, agent, 'assertion', unit || '#' || assertion FROM model_attendance
   UNION ALL SELECT event, agent, 'list', source || ': ' || entry FROM named_in
   UNION ALL SELECT event, agent, 'disputed', unit || '#' || assertion FROM model_event_tie WHERE predicate = 'PARTICIPATED_IN' AND status = 'DISPUTED';
+CREATE VIEW attendance_side AS SELECT DISTINCT t.event, t.agent, w.agent AS side FROM model_event_tie t
+  JOIN assertion a ON a.unit = t.unit AND a.id = t.assertion JOIN mention_agent w ON w.unit = a.unit AND w.mention = a.beside
+  WHERE t.predicate = 'PARTICIPATED_IN';
 CREATE VIEW battle_roster AS SELECT event, agent,
-    CASE WHEN SUM(kind = 'disputed') > 0 OR (event, agent) IN (SELECT event, agent FROM roster_absence) THEN 1 ELSE 0 END AS disputed
-  FROM roster_source GROUP BY event, agent
+    CASE WHEN SUM(kind = 'disputed') > 0 OR (event, agent) IN (SELECT event, agent FROM roster_absence) THEN 1 ELSE 0 END AS disputed,
+    COALESCE((SELECT side FROM attendance_side s WHERE s.event = r.event AND s.agent = r.agent),
+      (SELECT DISTINCT side FROM attendance_side s WHERE s.event = r.event AND s.side = r.agent)) AS side
+  FROM roster_source r GROUP BY event, agent
   HAVING (event, agent) NOT IN (SELECT event, agent FROM roster_absence) OR SUM(kind IN ('claim', 'assertion', 'disputed')) > 0;
 CREATE VIEW mention_agent AS
   SELECT unit, mention, agent FROM identification WHERE status <> 'REJECTED' AND agent IS NOT NULL
@@ -216,7 +221,7 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
       }
       for (const assertion of file.assertions) {
         const { id, subject, predicate, value, status } = assertion;
-        add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, status });
+        add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, beside: 'object' in value ? value.with : undefined, status });
         const spans = 'spans' in value ? [...value.spans, ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : [])] : value.word ? [value.word.span] : [];
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
@@ -260,6 +265,8 @@ export function openDatabase(folders: WorkFolder[], entities: Entities): { db: D
   const unnamed = db.prepare(`SELECT * FROM agent_name n WHERE NOT EXISTS (SELECT 1 FROM identification i
     WHERE i.unit = n.unit AND i.mention = n.mention AND i.agent = n.agent AND i.status <> 'REJECTED')`).all() as Row[];
   for (const row of unnamed) problems.push(`${described('agent_name', row)}: the mention is not identified as ${String(row.agent)}`);
+  for (const { event, agent } of db.prepare('SELECT event, agent FROM attendance_side GROUP BY event, agent HAVING COUNT(*) > 1').all() as { event: string; agent: string }[])
+    problems.push(`attendance_side ${event} ${agent}: his quotes put him on two sides`);
   for (const { shown, row } of db.prepare('SELECT shown, row FROM unquoted').all() as { shown: string; row: string }[]) problems.push(`${shown} ${row}: shown with no source text to open (docs/data-pipelines.md)`);
   const failed = db.prepare('PRAGMA foreign_key_check').all() as { table: string; rowid: number; parent: string; fkid: number }[];
   for (const { table, rowid, parent, fkid } of failed) {

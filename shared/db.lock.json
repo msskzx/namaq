@@ -12,8 +12,8 @@
   },
   "assertion": {
    "rows": 4001,
-   "sha256": "06acd7eeb62e2803c4a58fc375da700a9f71a753a321b6c7135f6d54296a3f9f",
-   "schema": "9b713bb032f6c079d815874a4e71ead49c690e871baac1c8da536792c1a9315d"
+   "sha256": "1dcfb51b12339170cbc0e48d9dc544590da0be8a63c6e4572e0745c1ad661623",
+   "schema": "c199d09c464171f6bbc202168362c4bf8a81f7a650d6fb5d834897dcbd374771"
   },
   "assertion_ayah": {
    "rows": 54,
@@ -30,6 +30,11 @@
    "sha256": "6be36a5f243ebfc18ba9ff2b1fc193aee216877df18a854b7e8606a992a0862a",
    "schema": "d2cabae47edbfffca7db2e2f70fcedae4c5f6705fb372fbb274531b1f940ea96"
   },
+  "attendance_side": {
+   "rows": 12,
+   "sha256": "1945ea10928062ba1e483365e9a02f8855edd7b95e711960620814fb7c3151de",
+   "schema": "b5aa37576c94f0355f4eb6b9f667107bb995f5419785664dd23c7bcb7269cca9"
+  },
   "ayah": {
    "rows": 6236,
    "sha256": "7ad4053be77b11f4314ca533504480ee043c234c41197f2db4795121214082a1",
@@ -37,8 +42,8 @@
   },
   "battle_roster": {
    "rows": 362,
-   "sha256": "e4b85dfc873f16a72357023110ba8c316ddc1176928e177b10efa7c25102dd9d",
-   "schema": "a0afd5fa6d41a2fec156c67682d3a3253ae9e6ecdb25b9b135394296784122a0"
+   "sha256": "3289c6bd97f628074cf968d04723e192bf190a24e433d9abbcea95f389ee204e",
+   "schema": "9a59fe6ae7a2b3a6381df65c4bffb363a5300b0512bd643a24305ea7e9035b31"
   },
   "claim": {
    "rows": 1276,
@@ -91,13 +96,13 @@
    "schema": "18244ecaaf55a78242288aa98823f1e843505c3bb51b3b3ad843553c7d7b01cd"
   },
   "identification": {
-   "rows": 3173,
-   "sha256": "5cf15ddc62236579d63b4e5b3705c39bbb72dd4769aa106b0a1f4fd2a2b15f41",
+   "rows": 3185,
+   "sha256": "c11bc2f146b5476fe06c19c81cf3a946ca065ab4687acd03ca6afff4c201210e",
    "schema": "784cb04b1a70993a18660cd0d6bb2d62c618e057eb59bf7922ba378fc2b99657"
   },
   "identification_basis": {
-   "rows": 3190,
-   "sha256": "59524acfb4d4599b22464bb3413015ac785064e95c49a32e002f8d62b6834a81",
+   "rows": 3202,
+   "sha256": "531ed5065c907dd26d457f485586c58abd2624a2944ec376456241fd3be32bc7",
    "schema": "be753a3f97e03ea1cf0be3c28dde0c64ee6be9a0a835b2a02faaa46bfd3ddce7"
   },
   "link_end": {
@@ -106,13 +111,13 @@
    "schema": "0a5dbbe7dcf7f380156044919d9b647eefa162cda4a8198c46930d3011b246a4"
   },
   "mention": {
-   "rows": 4346,
-   "sha256": "e18cba0e7a9ea469aeafa1c90543c20b1f926e622b6c3cc8dd09bfcf9c76e268",
+   "rows": 4358,
+   "sha256": "918bc443967b9f1e402b6a1b3eb6683829707f9b8fb4a41dc180729fe3ca0140",
    "schema": "2038928ec39192c6f17b1fae3785c7a459eafbc170225d07ca80bce4e1d94281"
   },
   "mention_agent": {
-   "rows": 2996,
-   "sha256": "3903d30af2027267f9729dee351e15556bb535692e28a3d76c627a79d298349e",
+   "rows": 3008,
+   "sha256": "e0d7a397cd6314acd14457b45d67b27285f38a26ccae0231c56c9e0db4a90da8",
    "schema": "d62800b14ac9d87e3d7ce97b3f7f6ec42205a8d2acb207a47d831b355b9eef90"
   },
   "model_attendance": {

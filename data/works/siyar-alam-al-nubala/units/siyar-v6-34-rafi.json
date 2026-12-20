@@ -356,6 +356,13 @@
       "exact": "صِفِّيْنَ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_a_rk59_with",
+      "parent": "sp_rk54",
+      "exact": "عَلِيٍّ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -451,6 +458,18 @@
         {
           "span": "sp_rk55",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_a_rk59_with",
+      "mention": "m_a_rk59_with",
+      "agent": "ali-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "siyar-v3-ali#sp_l_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -612,7 +631,8 @@
       "subject": "m_rk2",
       "predicate": "PARTICIPATED_IN",
       "value": {
-        "object": "m_rk56"
+        "object": "m_rk56",
+        "with": "m_a_rk59_with"
       },
       "restsOn": [
         "st_rk58"

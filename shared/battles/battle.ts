@@ -29,7 +29,10 @@ export type AppBattle = {
   counts: { muslims?: AppCited<number>; others?: AppCited<number>; muslimsKilled?: AppCited<number>; othersKilled?: AppCited<number> };
   moments: AppMoment[];
   martyrs: AppPersonLink[];
+  /** Everyone shown as present whose own quote puts him on no side: with `sides`, only those. */
   present: AppPersonLink[];
+  /** A battle between two Muslim armies (Siffin, the Camel): those whose own quote says whom they fought beside, by that person. */
+  sides?: { beside: AppPersonLink; present: AppPersonLink[] }[];
 };
 
 export const KIND_NAMES: Record<string, string> = { GHAZWAH: 'غزوة', SARIYYAH: 'سرية', BATTLE: 'معركة' };

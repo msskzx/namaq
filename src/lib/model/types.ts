@@ -177,7 +177,8 @@ export const KinWordSchema = z.strictObject({
 export const AssertionValueSchema = z.xor(
   [
     z.strictObject({ spans: ids }),
-    z.strictObject({ object: z.string(), word: KinWordSchema.optional() }),
+    /** `with`: on PARTICIPATED_IN, the mention in its own quote of whom he fought beside («مع علي», «ميمنة معاوية»). */
+    z.strictObject({ object: z.string(), word: KinWordSchema.optional(), with: z.string().optional() }),
     /**
      * A number read from its quote. `decadeFrom` is for a year printed without its decade («ثم سنة ثمان» after «سنة سبع
      * وستين»): the units come from the quote, the decade from that other span, and the print stays as it is.
@@ -185,7 +186,7 @@ export const AssertionValueSchema = z.xor(
     z.strictObject({ parsed: z.number(), spans: ids, decadeFrom: z.string().optional() }),
     z.strictObject({ classified: z.string(), spans: ids }),
   ],
-  { error: 'a value is one of { spans }, { object, word? }, { parsed, spans, decadeFrom? } or { classified, spans }' },
+  { error: 'a value is one of { spans }, { object, word?, with? }, { parsed, spans, decadeFrom? } or { classified, spans }' },
 );
 
 export const AssertionSchema = z.strictObject({

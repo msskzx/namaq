@@ -413,6 +413,14 @@ function checkUnit(
     }
     if ('object' in value) {
       if (!mentionIds.has(value.object)) fail(`${owner}: unknown object mention`);
+      if (value.with !== undefined) {
+        const beside = file.mentions.find((m) => m.id === value.with);
+        const quoted = file.statements.filter((st) => assertion.restsOn.includes(st.id)).flatMap((st) => st.spans);
+        if (assertion.predicate !== 'PARTICIPATED_IN') fail(`${owner}: only an attendance names whom he fought beside`);
+        if (!beside) fail(`${owner}: unknown mention ${value.with} for with`);
+        else if (!quoted.includes(beside.parent)) fail(`${owner}: «${beside.exact}» (with) is not in the quote the attendance rests on`);
+        if (!file.identifications.some((i) => i.mention === value.with && i.agent !== undefined && i.status !== 'REJECTED')) fail(`${owner}: with must be identified as an agent`);
+      }
       if (value.word) {
         const { word } = value;
         if (assertion.predicate !== 'PATERNAL_COUSIN') fail(`${owner}: only a cousin tie keeps its word`);

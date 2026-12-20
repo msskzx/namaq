@@ -359,6 +359,13 @@
       "exact": "وَقِيْلَ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "m_a_ya41_with",
+      "parent": "sp_ya36",
+      "exact": "عَائِشَةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -505,6 +512,18 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_a_ya41_with",
+      "mention": "m_a_ya41_with",
+      "agent": "aisha-bint-abi-bakr",
+      "basis": [
+        {
+          "span": "siyar-v5-19-aisha#sp_a_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -616,7 +635,8 @@
       "subject": "m_ya2",
       "predicate": "PARTICIPATED_IN",
       "value": {
-        "object": "m_ya39"
+        "object": "m_ya39",
+        "with": "m_a_ya41_with"
       },
       "restsOn": [
         "st_ya37"

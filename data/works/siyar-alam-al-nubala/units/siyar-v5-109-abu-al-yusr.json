@@ -264,6 +264,13 @@
       "exact": "صِفِّيْنَ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_a_ys_siffin_with",
+      "parent": "sp_ys_siffin",
+      "exact": "عَلِيٍّ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -323,6 +330,18 @@
         {
           "span": "sp_ys_siffin_w",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_a_ys_siffin_with",
+      "mention": "m_a_ys_siffin_with",
+      "agent": "ali-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "siyar-v3-ali#sp_l_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -443,7 +462,8 @@
       "subject": "m_ys",
       "predicate": "PARTICIPATED_IN",
       "value": {
-        "object": "m_ys_siffin"
+        "object": "m_ys_siffin",
+        "with": "m_a_ys_siffin_with"
       },
       "restsOn": [
         "st_ys_siffin"

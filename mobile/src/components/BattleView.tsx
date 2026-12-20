@@ -17,6 +17,7 @@ import { num } from '@shared/quran/arabicNumber';
 import BattleMap, { MAP_ASPECT } from '@/components/battles/BattleMap';
 import { Counts, People, Readings, Refs } from '@/components/battles/BattleParts';
 import { BattleHero } from '@/components/Hero';
+import { personName } from '@/lib/tarajim';
 
 function HeadBody({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
@@ -104,6 +105,7 @@ export function BattleView({ battle, palette, page = false, brief = false }: { b
     </> : null}
     {!brief && Object.values(battle.counts).some(Boolean) ? <Section title="العدد" palette={palette} share={{ head }}><Counts battle={battle} palette={palette} /></Section> : null}
     {!brief && battle.martyrs.length ? <Section title="من استشهد يومئذ" palette={palette} share={{ head }}><People people={battle.martyrs} roster palette={palette} /></Section> : null}
+    {!brief ? battle.sides?.map(side => <Section key={side.beside.slug} title={`ممن شهدها مع ${personName(side.beside)}`} palette={palette} share={{ head }}><People people={side.present} roster palette={palette} /></Section>) : null}
     {!brief && battle.present.length ? <Section title="ممن شهدها" palette={palette} share={{ head }}><People people={battle.present} roster palette={palette} /></Section> : null}
   </>;
 }

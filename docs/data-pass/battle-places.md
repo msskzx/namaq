@@ -69,3 +69,16 @@ source for it is al-Bukhari's list, which counts those given a share, against th
 - معركة اليرموك: أبان بن سعيد
 - معركة اليرموك: عكرمة بن أبي جهل
 - معركة صفين: أبو الهيثم بن التيهان
+
+## Siffin and the Camel by side (owner card 2026-12-20: split by side, from each source; no side named → third list)
+
+Each person's side is the person his own quote says he fought beside (`with` on the attendance: «مع علي», «ميمنة
+معاوية», «جيش علي», «مع عائشة وطلحة والزبير»); the one named heads his own side. People whose quotes name no side
+are listed under «ممن شهدها» with no side, waiting for a sentence that says it:
+
+- معركة صفين: عمار بن ياسر، حجر بن عدي، سليمان بن صرد، عبد الله بن جعفر، أبو الهيثم بن التيهان
+- معركة صفين: الضحاك بن قيس: «وكان على عسكر دمشق يوم صفين» names the army, not whom he fought beside
+- معركة الجمل: مروان بن الحكم، زيد بن صوحان
+- Ali is not on the Siffin roster: his battle-file entry is `legacy-unreviewed` and no model sentence places him there.
+- The Camel's «من استشهد يومئذ» lists Talhah and al-Zubayr from the battle file; no quote there says which side.
+- Wa'il ibn Hujr's side rests on «وَيُقَالُ» (no named sayer): shown with Ali, as the book gives it.
