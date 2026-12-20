@@ -38,14 +38,22 @@ export function useSahihTexts(wanted: boolean): { texts: Partial<Record<SahihSlu
 
 type Linked = Record<SahihSlug, { hadith: SahihHadith[] }>;
 
-export const linkedHadith = async (slug: SahihSlug, n: number) => (await lazyData<Linked>(linkedFile))[slug].hadith.find(hadith => holdsNumber(hadith, n));
+let linkedRead: Linked | undefined;
+
+const readLinked = () => lazyData<Linked>(linkedFile).then(linked => (linkedRead = linked));
+
+const findLinked = (linked: Linked, slug: SahihSlug, n: number) => linked[slug].hadith.find(hadith => holdsNumber(hadith, n));
+
+export const linkedHadith = async (slug: SahihSlug, n: number) => findLinked(await readLinked(), slug, n);
 
 export function useLinkedHadith(slug: SahihSlug | undefined, n: number, wanted: boolean): { hadith: SahihHadith | undefined; reading: boolean } {
-  const found = useLoaded(slug && wanted ? `${slug}:${n}` : null, () => linkedHadith(slug!, n).then(hadith => ({ hadith }), (error: unknown) => {
+  const ready = slug && wanted && linkedRead ? { hadith: findLinked(linkedRead, slug, n) } : null;
+  const found = useLoaded(slug && wanted && !ready ? `${slug}:${n}` : null, () => linkedHadith(slug!, n).then(hadith => ({ hadith }), (error: unknown) => {
     reportError('sahih: read linked hadith', error);
     return { hadith: undefined };
   }));
-  return { hadith: found?.hadith, reading: wanted && !!slug && !found };
+  const got = ready ?? found;
+  return { hadith: got?.hadith, reading: wanted && !!slug && !got };
 }
 
 const LAST = 'sahih-last';
