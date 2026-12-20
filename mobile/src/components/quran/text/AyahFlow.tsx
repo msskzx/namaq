@@ -22,6 +22,10 @@ const HoldWord = createContext<ReturnType<typeof useWordViews>['hold'] | null>(n
 
 export const useAyahSize = () => useContext(FlowSize).size;
 
+export const flowLine = (width: number) => flowFontSize(width) * FLOW_LINE;
+
+export const cardFlowWidth = (screen: number) => screen - CARD_MARGINS;
+
 export default function AyahFlow({ children, color, menu, row = false, center = false, screen: fromScreen = false, lines, zoom = 1, style }: { children: ReactNode; color: string;
   menu: AyahMenuKeys;
   row?: boolean;

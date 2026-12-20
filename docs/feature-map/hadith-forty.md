@@ -6,7 +6,7 @@
 flowchart RL
   me["حديث الأربعين"]
   style me stroke-width:3px
-  me -- "…" --> out0["حديث الصحيح"]
+  me -- "افتح ‹›" --> out0["حديث الصحيح"]
   me -- "…" --> out1["رواية الصحيح"]
   me -- "…" --> out2["الحديث"]
 ```
@@ -27,7 +27,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `FortyHadith` | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [components/FortyHadith.tsx:121](../../mobile/src/components/FortyHadith.tsx#L121) |
+| `BookRecords` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/FortyHadith.tsx:57](../../mobile/src/components/FortyHadith.tsx#L57) |
+| `FortyHadith` | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [components/FortyHadith.tsx:138](../../mobile/src/components/FortyHadith.tsx#L138) |
 | `FortyPage` | (unit) | [رواية الصحيح](hadith-unit.md) | [screens/hadithForty.tsx:23](../../mobile/src/screens/hadithForty.tsx#L23) |
 | `HadithFortyScreen` | (back) | [الحديث](hadith.md) | [screens/hadithForty.tsx:46](../../mobile/src/screens/hadithForty.tsx#L46) |
 

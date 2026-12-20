@@ -15,6 +15,9 @@ import IbnRajab from '@/components/IbnRajab';
 import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import Card from '@/ui/Card';
 import { useLinked } from '@/lib/linksOff';
+import OpenButton from '@/ui/OpenButton';
+import { isSahihSlug } from '@/lib/sahih';
+import { openSahih } from '@/lib/ways';
 
 
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right' as const });
@@ -42,14 +45,28 @@ function Record({ record, palette }: { record: FortyRecord; palette: Palette }) 
 }
 
 function BookRecords({ title, records, head, palette }: { title: string; records: FortyRecord[]; head: React.ReactNode; palette: Palette }) {
+  const linked = useLinked();
   const [first, ...rest] = records;
+  const book = first.book;
+  if (isSahihSlug(book)) {
+    const name = recordName({ book, number: first.number }, num, FORTY.books);
+    return (
+      <>
+      <Text accessibilityRole="header" style={sectionHead(palette)}>{title}</Text>
+      <SharedCard palette={palette} gap={10} shareHead={head} shareLabel={`شارك ما ${title}`} cap
+        lead={linked ? <OpenButton label={`افتح ${name}`} onPress={() => openSahih(book, first.number)} /> : undefined}>
+        <Record record={first} palette={palette} />
+      </SharedCard>
+      </>
+    );
+  }
   return (
     <>
     <Text accessibilityRole="header" style={sectionHead(palette)}>{title}</Text>
     <SharedCard palette={palette} gap={10} shareHead={head} shareLabel={`شارك ما ${title}`}>
       <Record record={first} palette={palette} />
       {rest.length > 0 && (
-        <Folded credit={first.book === 'muslim' ? `طرق أخرى عند مسلم (${num(rest.length)})` : `مواضع أخرى في ${FORTY.books[first.book].title} (${num(rest.length)})`} palette={palette}>
+        <Folded credit={`مواضع أخرى في ${FORTY.books[first.book].title} (${num(rest.length)})`} palette={palette}>
           {rest.map((record, i) => (
             <View key={`${record.number}-${i}`} style={{ gap: 6, marginTop: 6 }}>
               <Record record={record} palette={palette} />

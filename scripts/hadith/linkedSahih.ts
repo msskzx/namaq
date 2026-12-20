@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { SahihHadith, SahihSlug, SahihText } from '../../shared/sahih';
 import { reportHadith } from '../../shared/stories/story';
 import { SCENE_HADITH_BY_ID } from '../../shared/quran/scenes/rahman';
-import { KAHF_HADITH } from '../../shared/homeFeed';
+import { KAHF_HADITH, QURAN_VIRTUES } from '../../shared/homeFeed';
 
 export const LINKED_FILE = 'shared/data/hadith/sahihLinked.json';
 
@@ -35,6 +35,7 @@ export function linkedNumbers(): Record<SahihSlug, Set<number>> {
   });
   for (const hadith of Object.values(SCENE_HADITH_BY_ID)) add(hadith.book, hadith.n);
   add(KAHF_HADITH.book, KAHF_HADITH.n);
+  for (const virtue of QURAN_VIRTUES) add(virtue.book, virtue.n);
   return linked;
 }
 

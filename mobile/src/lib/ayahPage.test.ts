@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
 import { OATHS } from '@shared/quran/oaths';
 import { OPENING_CARDS } from '@shared/quran/openingKinds';
+import { OATH_ALL, SUYUTI_OATH_CARDS } from '@shared/quran/oathReadings';
 import { ayahSections, ORDER, type AyahSection } from './ayahPage';
 import { STORIES as SIRA_STORIES } from './stories';
 import { PEOPLE } from './tarajim';
@@ -44,7 +45,7 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
   });
 
   it('lists an opening only on a surah\'s opening ayah, never on the next ayah of a long one', () => {
-    const shared = OPENING_CARDS.filter(card => !card.alone && card.surahs.length > 1);
+    const shared = [...OPENING_CARDS.filter(card => !card.alone && card.surahs.length > 1 && !SUYUTI_OATH_CARDS.has(card.id)), OATH_ALL];
     expect(shared.length).toBeGreaterThan(0);
     for (const card of shared) {
       for (const surah of card.surahs.filter(each => each !== 1)) {

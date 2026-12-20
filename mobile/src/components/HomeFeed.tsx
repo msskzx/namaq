@@ -22,7 +22,7 @@ import feedItemLists from '@shared/feedLists.json';
 import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
-import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_HADITH, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
+import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_HADITH, KAHF_SLOT, virtueOfDay, prayerSoon, type FeedSlot } from '@shared/homeFeed';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
@@ -67,6 +67,8 @@ import { BattleHero, StoryHero } from './Hero';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import FadeCut from '@/ui/FadeCut';
+import StepDots from '@/ui/StepDots';
+import { cardFlowWidth, flowLine } from '@/components/quran/text/AyahFlow';
 import { momentWords } from '@shared/hadith/reportText';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
@@ -113,7 +115,7 @@ import { shownCut } from '@shared/quran/writeAyah';
 import QiraatPlace from './QiraatPlace';
 import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys, sideLabel } from '@/lib/compare';
-import { ayahMushafWords, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
+import { ayahMushafWords, PAGES as MUSHAF_PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
 import { openIntent, openTreesOf, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih, openMushaf, personWay, ayahWay, battleWay, storyWay, type Way } from '@/lib/ways';
 import ZoomOpen from '@/ui/ZoomOpen';
@@ -125,7 +127,7 @@ import { timesFor, useMinute } from '@/lib/prayer';
 import { bookState, useBooks } from '@/lib/books';
 import { SAHIH, isSahihSlug, useLinkedHadith, useSahihText } from '@/lib/sahih';
 import { sahihPage, SahihHadithView, SahihRouteView } from '@/components/Sahih';
-import { findHadith, placeOf, sahihName, type SahihSlug } from '@shared/sahih';
+import { findHadith, placeOf, sahihName, type SahihHadith, type SahihSlug } from '@shared/sahih';
 import type { BookId } from '@shared/books';
 import { BookCard, Shelf, TUHFA } from '@/components/BookShelf';
 import { DarkSeaActions, DarkSeaCard, darkSeaName, darkSeaSourceList, openDarkSea } from './DarkSea';
@@ -1041,28 +1043,73 @@ const StoryPost = memo(function StoryPost({ slug, phase, palette }: { slug: stri
 const JUZ_READ = 'juz-read';
 const juzRead = (day: number) => readJson(JUZ_READ, isNumberIn(0, Infinity)) === day;
 
+const routeSources = (slug: SahihSlug, hadith: SahihHadith | undefined) => (hadith?.routes ?? []).map(route => ({
+  book: SAHIH[slug].title, author: slug === 'bukhari' ? 'البخاري' : 'مسلم', edition: SAHIH[slug].edition, url: sahihPage(SAHIH[slug], route.shamela),
+  at: `${sahihName(SAHIH[slug], hadith!.n, num, route.route)}، ج ${num(route.volume)}، ص ${route.pages.map(num).join('-')}`,
+}));
+
+function HadithRoutes({ slug, hadith, palette }: { slug: SahihSlug; hadith: SahihHadith; palette: Palette }) {
+  const book = SAHIH[slug];
+  return (
+    <OpenPart onPress={() => openSahih(slug, hadith.n)} hint={`يفتح ${book.title} ${num(hadith.n)}`} style={{ borderTopWidth: 1, borderColor: palette.rule, paddingTop: 12, gap: 12 }}>
+      {hadith.routes.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} palette={palette} big={i === 0} selectable={false} />)}
+    </OpenPart>
+  );
+}
+
+const JUZ_OPENING_AYAT = 3;
+const JUZ_OPENING_WORDS = 25;
+const JUZ_AYAH_LINES = 3;
+
+function juzOpeningEnd(surah: number, ayah: number) {
+  let end = ayah;
+  let words = ayahMushafWords(`${surah}:${end}`).length;
+  while (end - ayah + 1 < JUZ_OPENING_AYAT && words < JUZ_OPENING_WORDS && ayahMushafWords(`${surah}:${end + 1}`).length) {
+    end += 1;
+    words += ayahMushafWords(`${surah}:${end}`).length;
+  }
+  return end;
+}
+
 function JuzPost({ palette }: { palette: Palette }) {
   const { day, date, juz } = useToday();
   const [read, setRead] = useState(() => juzRead(day));
+  const virtue = virtueOfDay(day);
+  const { hadith } = useLinkedHadith(virtue.book, virtue.n, true);
+  const screen = usePageWidth();
+  const [ayatWidth, setAyatWidth] = useState(0);
   if (!juz) return null;
   const start = JUZ_INDEX[juz[0] - 1];
+  const after = JUZ_INDEX[juz[juz.length - 1]];
   const page = pageOfAyah(`${start.surah}:${start.ayah}`) ?? 1;
+  const last = after ? (pageOfAyah(`${after.surah}:${after.ayah}`) ?? MUSHAF_PAGES + 1) - 1 : MUSHAF_PAGES;
+  const end = juzOpeningEnd(start.surah, start.ayah);
   const open = () => openJuz(juz[0]);
   const toggle = () => setRead(on => { writeJson(JUZ_READ, on ? 0 : day); return !on; });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mushaf} title="جزء اليوم" open={topic('/quran', 'افتح القرآن')} palette={palette} />}
-      open={<OpenButton label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette} />} press={{ onPress: open, label: `أول ${juzLabel(juz)}، الصفحة ${num(page)} من المصحف` }}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mushaf} title="جزء اليوم" sub={date?.replace(/ هـ$/, '')} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
+      open={<OpenButton label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette} />}
       actions={<Action Icon={read ? CircleCheck : Check} name="قرأته" label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />}
-      source={sourcesOf([mushafPage(start.surah, page)])}>
-      <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 14, gap: 8, alignItems: 'center' }}>
-        {date ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'center' }}>{date.replace(/ هـ$/, '')}</Text> : null}
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, fontWeight: '700', textAlign: 'center' }}>
-          {juz.length > 1 ? juzLabel(juz) : `الجزء ${juzName(juz[0])}`}
-        </Text>
-        <View pointerEvents="none" style={{ alignSelf: 'stretch' }}>
-          <AyatRange from={`${start.surah}:${start.ayah}`} to={`${start.surah}:${start.ayah}`} palette={palette} />
-        </View>
-        <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'center' }}>{`${SURAH_NAMES[start.surah]} ${num(start.ayah)}`}</Text>
+      source={sourcesOf([mushafPage(start.surah, page), ...routeSources(virtue.book, hadith)])}>
+      <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
+        <OpenPart onPress={open} hint={`يقرأ ${juzLabel(juz)} من الصفحة ${num(page)}`} style={{ gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <Text accessibilityRole="header" style={{ flexShrink: 1, color: palette.ink, fontSize: 20, fontWeight: '700', textAlign: 'right' }}>
+              {juz.length > 1 ? juzLabel(juz) : `الجزء ${juzName(juz[0])}`}
+            </Text>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'left' }}>{`من ${SURAH_NAMES[start.surah]} ${num(start.ayah)}`}</Text>
+              <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'left' }}>{`ص ${num(page)} – ${num(last)}`}</Text>
+            </View>
+          </View>
+          <StepDots names={JUZ_INDEX.map((_, i) => juzLabel([i + 1]))} at={juz[0] - 1} palette={palette} spread label={`${juzLabel(juz)} من ${num(JUZ_INDEX.length)}`} />
+          <FadeCut lines={JUZ_AYAH_LINES} lineHeight={flowLine(ayatWidth || cardFlowWidth(screen))} palette={palette}>
+            <View pointerEvents="none" onLayout={event => setAyatWidth(event.nativeEvent.layout.width)}>
+              <AyatRange from={`${start.surah}:${start.ayah}`} to={`${start.surah}:${end}`} palette={palette} />
+            </View>
+          </FadeCut>
+        </OpenPart>
+        {hadith && <HadithRoutes slug={virtue.book} hadith={hadith} palette={palette} />}
       </View>
     </Post>
   );
@@ -1071,16 +1118,11 @@ function JuzPost({ palette }: { palette: Palette }) {
 function KahfPost({ palette }: { palette: Palette }) {
   const { date } = useToday();
   const { hadith } = useLinkedHadith(KAHF_HADITH.book, KAHF_HADITH.n, true);
-  const book = SAHIH[KAHF_HADITH.book];
   const page = pageOfAyah('18:1') ?? 293;
   const read = () => openIntent({ tab: 'read', at: '18:1' });
-  const hadithSources = (hadith?.routes ?? []).map(route => ({
-    book: book.title, author: 'مسلم', edition: book.edition, url: sahihPage(book, route.shamela),
-    at: `${sahihName(book, hadith!.n, num, route.route)}، ج ${num(route.volume)}، ص ${route.pages.map(num).join('-')}`,
-  }));
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mushaf} title="سورة الكهف" sub={date?.replace(/ هـ$/, '') ?? 'يوم الجمعة'} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
-      open={<OpenButton label="اقرأ سورة الكهف" onPress={read} palette={palette} />} source={sourcesOf([mushafPage(18, page), ...hadithSources])}>
+      open={<OpenButton label="اقرأ سورة الكهف" onPress={read} palette={palette} />} source={sourcesOf([mushafPage(18, page), ...routeSources(KAHF_HADITH.book, hadith)])}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
         <OpenPart onPress={read} hint="يقرأ سورة الكهف" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <Text style={{ flexShrink: 1, color: palette.ink, fontSize: 40, lineHeight: 68, textAlign: 'right' }}>{surahName(18)}</Text>
@@ -1089,11 +1131,7 @@ function KahfPost({ palette }: { palette: Palette }) {
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'left' }}>{`الجزء ${juzName(pageData(page).juz)} · ص ${num(page)}`}</Text>
           </View>
         </OpenPart>
-        {hadith && (
-          <OpenPart onPress={() => openSahih(KAHF_HADITH.book, hadith.n)} hint={`يفتح ${book.title} ${num(hadith.n)}`} style={{ borderTopWidth: 1, borderColor: palette.rule, paddingTop: 12, gap: 12 }}>
-            {hadith.routes.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} palette={palette} big={i === 0} selectable={false} />)}
-          </OpenPart>
-        )}
+        {hadith && <HadithRoutes slug={KAHF_HADITH.book} hadith={hadith} palette={palette} />}
       </View>
     </Post>
   );

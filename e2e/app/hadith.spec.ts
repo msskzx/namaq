@@ -2,7 +2,9 @@ import forty from '../../shared/data/hadith/forty.json';
 import units from '../../shared/data/hadith/units.json';
 import { bookUrl } from '../../shared/books';
 import { termNamed, verseOf } from '../../shared/hadith/bayquniyya';
-import { expect, open, tab, test } from './fixtures';
+import { expect, innerHeight, open, tab, test } from './fixtures';
+import { CARD_CAP_SHARE } from '../../shared/homeFeed';
+import { num } from '../../shared/quran/arabicNumber';
 
 const CHAIN_START = 30;
 
@@ -230,4 +232,15 @@ test('a hadith saved on its unit page comes up in «مدونتي» under «أح�
   await open(page, '/library');
   await expect(page.getByText(/^حديث · محفوظ /)).toBeVisible();
   await expect(page.getByRole('button', { name: 'افتح الحديث في صحيح مسلم' })).toBeVisible();
+});
+
+// One home per content (owner, 2026-12-18; go 2026-12-20): Muslim's wording on a Forty page stops at the card cap, and «افتح» goes to its home, the Sahih hadith page.
+test('Muslim\'s wording on a Forty page is capped and opens Muslim\'s own page', async ({ page }) => {
+  await open(page, '/hadith-forty?n=2');
+  const go = page.getByRole('button', { name: new RegExp(`^افتح .*مسلم ${num(8)}$`) });
+  await go.scrollIntoViewIfNeeded();
+  const card = page.getByTestId('feed-card').filter({ hasText: 'أَبُو خَيْثَمَةَ' }).first();
+  expect(await innerHeight(card)).toBeLessThanOrEqual(Math.round(page.viewportSize()!.height * CARD_CAP_SHARE));
+  await go.click();
+  await expect(page).toHaveURL(/\/hadith-sahih\?book=muslim&n=8/);
 });
