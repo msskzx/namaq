@@ -98,7 +98,7 @@ const countSize = (at: number, total: number) => {
   return digits <= 4 ? 12 : digits <= 6 ? 10 : 9;
 };
 
-export type ReaderStart = { at: string; word?: number; through?: string };
+export type ReaderStart = { at: string; words?: { from: number; to: number }; through?: string };
 
 // see docs/plans/links-stay-in-tab.md
 export default function Reader({ start }: { start?: ReaderStart } = {}) {
@@ -117,7 +117,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [reviewScope, setReviewScope] = useState<ReviewScope>(place?.reviewScope ?? ALL_FORGOTTEN);
   useOnChange([reviewing], () => { if (!reviewing) { setReviewFrom(null); setReviewScope(ALL_FORGOTTEN); } });
   const [reciteSheet, setReciteSheet] = useState<'page' | 'forgotten' | null>(null);
-  const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number }; through?: string } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.word !== undefined ? { words: { from: start.word, to: start.word } } : {}), ...(start.through ? { through: start.through } : {}) } : null));
+  const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number }; through?: string } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.words ? { words: start.words } : {}), ...(start.through ? { through: start.through } : {}) } : null));
   const [ayahSheet, setAyahSheet] = useState<AyahSheetOpen | null>(null);
   const [tools, setTools] = useState(!own);
   const [activity, setActivity] = useState(0);

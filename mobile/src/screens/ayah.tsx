@@ -121,7 +121,7 @@ const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, schola
           <IconButton name={note ? 'تدوينتك' : 'دوّن'} Icon={NotebookPen} label={note ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} on={!!note} onPress={() => onNote(key)} />
           <IconButton name="شارك" Icon={Send} label="شارك" onPress={() => shareAyah(key, palette, note)} />
         </>}>
-        <View style={{ padding: 14 }}><LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [], number, forgot: at => forgotWord(due, key, at), saved }]} menu={key} palette={palette} /></View>
+        <OpenPart onPress={() => openMushaf(key)} hint={`يفتح ${title} في المصحف`} style={{ padding: 14 }}><LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [], number, forgot: at => forgotWord(due, key, at), saved }]} menu={key} palette={palette} /></OpenPart>
         <OpenPart onPress={() => openMushaf(key)} hint={`يفتح ${title} في المصحف`}>
           <FactCells palette={palette} bottom={false} cells={[
             { key: 'surah', label: 'السورة', readings: [{ value: surahName(surah) }] },

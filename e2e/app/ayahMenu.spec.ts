@@ -209,3 +209,16 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await expect(strip.getByRole('tab', { name: 'الإعراب', exact: true })).toHaveAttribute('aria-selected', 'true');
   });
 });
+
+// Owner, 2026-12-20: a tap on a card's part that has no tap of its own opens what its «افتح» opens; ayah words keep only
+// their long press.
+test('on the ayah page, a held word opens its menu and stays, and a short tap on the ayah opens the mushaf at it', async ({ page }) => {
+  await open(page, '/ayah?key=93:3');
+  await longPress(page, firstWord(page));
+  await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
+  await expect(page).toHaveURL(/\/ayah\?key=93(%3A|:)3/);
+  await tapOutside(page);
+  await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toHaveCount(0);
+  await firstWord(page).click();
+  await expect(page).toHaveURL(/\/mushaf\?at=93(%3A|:)3/);
+});

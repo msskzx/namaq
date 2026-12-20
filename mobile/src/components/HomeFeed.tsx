@@ -1003,9 +1003,11 @@ function SavedAyahPost({ ayah, palette }: { ayah: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={Bookmark} title="من المحفوظات" sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={{ onPress: () => goTo('/library'), label: 'افتح المحفوظات' }} palette={palette} />}
       opens={{ label: 'افتح صفحة الآية', way: ayahWay(ayah) }} source={mushafOf(ayah)}>
-      <View style={{ paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
-        <LitAyat ayat={[{ key: ayah, words: ayahMushafWords(ayah), lit: [], number }]} menu={ayah} palette={palette} />
-      </View>
+      {open => (
+        <OpenPart onPress={open} hint="يفتح صفحة الآية" style={{ paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
+          <LitAyat ayat={[{ key: ayah, words: ayahMushafWords(ayah), lit: [], number }]} menu={ayah} palette={palette} />
+        </OpenPart>
+      )}
     </Post>
   );
 }
@@ -1091,8 +1093,8 @@ function JuzPost({ palette }: { palette: Palette }) {
       open={<OpenButton label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette} />}
       actions={<Action Icon={read ? CircleCheck : Check} name="قرأته" label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />}
       source={sourcesOf([mushafPage(start.surah, page), ...routeSources(virtue.book, hadith)])}>
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
-        <OpenPart onPress={open} hint={`يقرأ ${juzLabel(juz)} من الصفحة ${num(page)}`} style={{ gap: 12 }}>
+      <View style={{ paddingBottom: 12, gap: 12 }}>
+        <OpenPart onPress={open} hint={`يقرأ ${juzLabel(juz)} من الصفحة ${num(page)}`} style={{ paddingHorizontal: 16, paddingTop: 12, gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <Text accessibilityRole="header" style={{ flexShrink: 1, color: palette.ink, fontSize: 20, fontWeight: '700', textAlign: 'right' }}>
               {juz.length > 1 ? juzLabel(juz) : `الجزء ${juzName(juz[0])}`}
@@ -1109,7 +1111,7 @@ function JuzPost({ palette }: { palette: Palette }) {
             </View>
           </FadeCut>
         </OpenPart>
-        {hadith && <HadithRoutes slug={virtue.book} hadith={hadith} palette={palette} />}
+        {hadith && <View style={{ paddingHorizontal: 16 }}><HadithRoutes slug={virtue.book} hadith={hadith} palette={palette} /></View>}
       </View>
     </Post>
   );
@@ -1382,13 +1384,13 @@ function GharibPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.words} title="من غريب القرآن" sub={`${shortNames[surah] ?? ''} ${num(ayah)}`} open={topic('/words', 'افتح غريب القرآن')} palette={palette} />}
       open={<OpenButton label={lemmas.length ? 'افتح صفحة الكلمة' : 'افتح صفحة الآية'} onPress={open} palette={palette} />}
       source={gharibSource({ page, id: shamelaId })}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 8 }}>
+      <OpenPart onPress={open} hint={lemmas.length ? 'يفتح صفحة الكلمة' : 'يفتح صفحة الآية'} style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 8 }}>
         <LitAyat ayat={[{ key, words, lit: place.lit(ayah), number: ayah }]} menu={key} palette={palette} />
         <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6 }} />
-        <OpenPart onPress={open} hint={lemmas.length ? 'يفتح صفحة الكلمة' : 'يفتح صفحة الآية'}>
+        <View>
           <Preserved passage={gharibWordsAt(Number(id))} quran={palette.quote} selectable={false} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
-        </OpenPart>
-      </View>
+        </View>
+      </OpenPart>
     </Post>
   );
 }
@@ -1405,9 +1407,9 @@ function LexiconPost({ id, palette }: { id: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.lexicon} title="من المعجم" sub={`${shortNames[surah] ?? ''} ${num(ayah)}`} open={topic('/lexicon', 'افتح المعجم')} palette={palette} />}
       open={<OpenButton label="افتح المادة" onPress={read} palette={palette} />} source={mukhtarSource(found)}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 18 }}>
+      <OpenPart onPress={read} hint="يفتح المادة" style={{ paddingHorizontal: 14, paddingVertical: 18 }}>
         <LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [spanOf(mushafWords(key, word))], number: ayah }]} menu={key} palette={palette} />
-      </View>
+      </OpenPart>
       <View style={{ height: 1, marginHorizontal: 14, backgroundColor: palette.rule, opacity: 0.6 }} />
       <OpenPart onPress={read} hint="يفتح المادة" style={{ paddingHorizontal: 14, paddingVertical: 12 }}>
         <RootLetters heading={mukhtarHeading(found.at)} palette={palette} />
@@ -1520,9 +1522,9 @@ const AyahNotePost = memo(function AyahNotePost({ kind, id, day, word: kept, pal
           {word !== undefined ? <IrabBody inline target={{ key: note.key, word }} palette={palette} />
             : tafsir ? <>
               {!sadiQuotesWhole(note.key, ayahMushafWords(note.key)) && (
-                <View style={{ borderBottomWidth: 1, borderBottomColor: palette.rule, paddingBottom: 10 }}>
+                <OpenPart onPress={show} hint={`يفتح صفحة الآية، ${head.open}`} style={{ borderBottomWidth: 1, borderBottomColor: palette.rule, paddingBottom: 10 }}>
                   <LitAyat ayat={[{ key: note.key, words: ayahMushafWords(note.key), lit: [], number }]} menu={note.key} palette={palette} />
-                </View>
+                </OpenPart>
               )}
               <OpenPart onPress={show} hint={`يفتح صفحة الآية، ${head.open}`}><TafsirPassage inline ayah={note.key} palette={palette} selectable={false} /></OpenPart>
             </> : null}

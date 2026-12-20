@@ -9,7 +9,7 @@ import { HoldTabSwipe } from '@/ui/TabSwipe';
 const PILL = 260;
 const LIFT_SLOP = 10;
 
-export default function BarStrip({ counts, tone, picked, onPick, onLift, onSliding, name, under, mark, ends, height = 96, holdScroll = true, pill: withPill = true, label, palette }: {
+export default function BarStrip({ counts, tone, picked, onPick, onLift, onSliding, name, under, mark, ends, height: full = 96, folded, holdScroll = true, pill: withPill = true, label, palette }: {
   counts: number[];
   tone?: string;
   picked: number | null; onPick: (index: number) => void;
@@ -19,10 +19,12 @@ export default function BarStrip({ counts, tone, picked, onPick, onLift, onSlidi
   under?: boolean;
   mark?: number;
   ends?: [string, string];
-  height?: number; holdScroll?: boolean; pill?: boolean; label: string; palette: Palette;
+  height?: number; folded?: number; holdScroll?: boolean; pill?: boolean; label: string; palette: Palette;
 }) {
   const [width, setWidth] = useState(0);
   const [sliding, setSlidingState] = useState(false);
+  const [unfolded, setUnfolded] = useState(false);
+  const height = folded !== undefined && !unfolded ? folded : full;
   const grantY = useRef(0);
   const setSliding = (now: boolean) => { setSlidingState(now); onSliding?.(now); };
   const max = Math.max(1, ...counts);
@@ -47,7 +49,7 @@ export default function BarStrip({ counts, tone, picked, onPick, onLift, onSlidi
           else step(event.nativeEvent.actionName === 'increment' ? 1 : -1);
         }}
         onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => !holdScroll}
-        onResponderGrant={event => { grantY.current = event.nativeEvent.pageY; setSliding(true); pick(event); }} onResponderMove={pick}
+        onResponderGrant={event => { grantY.current = event.nativeEvent.pageY; setUnfolded(true); setSliding(true); pick(event); }} onResponderMove={pick}
         onResponderRelease={event => {
           setSliding(false);
           if (onLift && width && Math.abs(event.nativeEvent.pageY - grantY.current) <= LIFT_SLOP) onLift(at(event));
