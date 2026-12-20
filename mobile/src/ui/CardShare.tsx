@@ -86,7 +86,7 @@ export function SharedCard({ shareHead, shareLabel, saves, row, children, ...car
   shareHead?: React.ReactNode; shareLabel?: string; saves?: Saves }) {
   const inside = useInsideCard();
   const quiet = useContext(NoShare);
-  const share = !inside && !quiet && <CardShare label={shareLabel} head={shareHead} sources={card.source} palette={card.palette}
+  const share = !inside && !quiet && !card.bare && <CardShare label={shareLabel} head={shareHead} sources={card.source} palette={card.palette}
     pad={card.pad ?? CARD_PAD} gap={card.gap}>{children}</CardShare>;
   const save = !inside && !quiet && saves && <SaveButton saves={saves} />;
   return <CardWithRow {...card} row={row || share || save ? <>{row}{save}{share}</> : undefined}>{children}</CardWithRow>;
