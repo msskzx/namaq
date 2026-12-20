@@ -267,7 +267,7 @@ test.describe('a new user', () => {
     const opened = await readerPage(page);
     // A tap on the card's page opens the same place as «اقرأ» (owner, 2026-11-23).
     await open(page, '/');
-    const card = page.getByRole('button', { name: /^أول الجزءا?ن? .*، الصفحة .* من المصحف$/ });
+    const card = page.getByRole('button').filter({ has: page.getByRole('heading', { name: /^الجزء/ }) }).filter({ hasText: /ص [٠-٩]+ – [٠-٩]+/ });
     await card.scrollIntoViewIfNeeded();
     await card.click();
     await expect(page).toHaveURL(/\/read/);
