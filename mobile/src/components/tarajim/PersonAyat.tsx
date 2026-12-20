@@ -69,9 +69,9 @@ export function AyatCards({ items, palette, revealedMark, onIndex, onOpen }: { i
   return (
     <SwipeCards data={items} keyOf={cardKey} palette={palette} onIndex={onIndex} onPress={onOpen && (item => onOpen(item.keys[0]))}
       label={item => itemLine(item, cardLead(item, revealedMark(item)))}
-      renderCard={item => {
+      head={item => {
         const runs = runsOf(item.keys);
-        return <>
+        return (
           <View style={{ backgroundColor: washOf(palette, 'cardHead'), borderBottomWidth: 1, borderColor: washOf(palette, 'rule'), flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: CARD_PAD, paddingVertical: 10 }}>
             <View style={{ gap: 4 }}>
               {runs.map(run => (
@@ -84,11 +84,13 @@ export function AyatCards({ items, palette, revealedMark, onIndex, onOpen }: { i
             <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: palette.rule }} />
             <Text style={{ flex: 1, color: palette.ink, fontSize: 14, textAlign: 'right' }}>{cardLead(item, revealedMark(item))}</Text>
           </View>
-          <View style={{ flex: 1, justifyContent: 'center', padding: CARD_PAD, gap: 10 }}>
-            {runs.map(run => <LitAyat key={run[0]} ayat={run.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={run} palette={palette} />)}
-          </View>
-        </>;
-      }} />
+        );
+      }}
+      body={item => (
+        <View style={{ gap: 10 }}>
+          {runsOf(item.keys).map(run => <LitAyat key={run[0]} ayat={run.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={run} palette={palette} />)}
+        </View>
+      )} />
   );
 }
 

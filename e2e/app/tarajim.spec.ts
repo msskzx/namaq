@@ -444,19 +444,24 @@ test.describe('with al-Dhahabi\'s Siyar on the phone', () => {
 // «آيات فيه» (owner, 2026-12-18): the person's card only lists the ayat, one row each, and the reports wait on the page
 // «افتح» opens, where each ayah is its own card with its reports under a line. An ayah two reports name shows once.
 // Owner 2026-12-20: a section listing separate items shows them as swipe cards of one height, the place over the ayah, «١ من ٣» by the title.
-test('the ayat section lists each ayah once as a card of one height and opens the page at the tapped ayah', async ({ page }) => {
+test('the ayat section shows each ayah once as a swipe card of one height, counts the shown card and opens the page at it', async ({ page }) => {
   await open(page, '/person?slug=saad-ibn-abi-waqqas');
-  const report = loose(/قاتل أمه/);
-  await expect(page.getByRole('link', { name: loose(/الأنعام ٥٢–٥٣/) })).toHaveCount(1);
-  const cards = page.getByRole('link', { name: loose(/(الأنعام|الأنفال|العنكبوت) .* · /) });
-  const count = await cards.count();
-  expect(count).toBeGreaterThan(1);
-  await expect(page.getByText(`١ من ${count.toLocaleString('ar-EG')}`)).toBeVisible();
-  const heights = () => Promise.all(Array.from({ length: count }, async (_, i) => Math.round((await cards.nth(i).boundingBox())!.height)));
-  await expect.poll(async () => new Set(await heights()).size).toBe(1);
-  await expect(page.getByText(report)).toHaveCount(0);
-  await page.getByRole('link', { name: loose(/العنكبوت ٨/) }).click();
-  await expect(page).toHaveURL(/\/person-ayat\?slug=saad-ibn-abi-waqqas&at=29%3A8/);
-  await expect(page.getByText(report).first()).toBeVisible();
+  await expect(page.getByText(loose(/قاتل أمه/))).toHaveCount(0);
+  const card = page.getByRole('link', { name: loose(/^(الأنعام|الأنفال|العنكبوت) .* · /) });
+  const first = card.filter({ hasText: loose(/الآيتان ٥٢–٥٣/) });
+  await expect(first).toHaveCount(1);
+  await first.scrollIntoViewIfNeeded();
+  const total = page.getByText(/^١ من [٢-٩]$/);
+  await expect(total).toBeVisible();
+  const count = (await total.textContent())!.split(' ').pop()!;
+  const box = (await first.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(-box.width, 0);
+  await expect(page.getByText(`٢ من ${count}`)).toBeVisible();
+  const second = card.filter({ hasNotText: loose(/الآيتان ٥٢–٥٣/) });
+  await expect.poll(async () => Math.round((await second.boundingBox())?.height ?? 0)).toBe(Math.round(box.height));
+  await second.click();
+  await expect(page).toHaveURL(/\/person-ayat\?slug=saad-ibn-abi-waqqas&at=8%3A1/);
+  await expect(page.getByText(loose(/قاتل أمه/)).first()).toBeAttached();
   await expect(page.getByRole('button', { name: loose(/^الأنعام/) })).toHaveCount(1);
 });

@@ -14,7 +14,7 @@ export const TO_MOVE: Record<string, Allowed> = {
 };
 
 export const STAYS: Record<string, Allowed> = {
-  [PAGER]: { counts: { pagingEnabled: 1, onTouchMove: 1, onTouchEnd: 1 }, reason: 'the one entry for a page-to-page swipe; a part that swipes itself holds it while touched' },
+  [PAGER]: { counts: { pagingEnabled: 1, snapToInterval: 1, onTouchMove: 1, onTouchEnd: 1 }, reason: 'the one entry for a page-to-page swipe, with `peek` for cards that show the next one\'s edge; a part that swipes itself holds it while touched' },
   'mobile/src/ui/TabSwipe.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'slides the five main tabs from their first pages; the tabs are the navigator\'s screens, not a list of pages' },
   'mobile/src/components/RahmanScene.tsx': { counts: { pagingEnabled: 1 }, reason: 'vertical scene steps, not a sideways page turn; Pager is horizontal' },
   'mobile/src/components/ReaderPager.tsx': { counts: { 'Gesture.Pan(': 3 }, reason: 'the mushaf: page turn with pinch, zoom and the pull for the index in one gesture set (R0058)' },
@@ -22,7 +22,6 @@ export const STAYS: Record<string, Allowed> = {
   'mobile/src/components/TreeCard.tsx': { counts: { 'Gesture.Pan(': 2, onResponderRelease: 1 }, reason: 'pans a zoomed tree, and a tap on its empty part clears the pick; its lane swipe serves TreePager only (see LANE)' },
   'mobile/src/components/MatrixCard.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'slides a matrix\'s columns; its lane swipe serves TreePager only (see LANE)' },
   'mobile/src/components/DarkSea.tsx': { counts: { snapToOffsets: 1 }, reason: 'the an-Nur sea scene scrolls down through its stops of darkness, each a full screen; not a sideways page turn' },
-  'mobile/src/ui/SwipeCards.tsx': { counts: { snapToInterval: 1 }, reason: 'a section that lists separate items shows them as cards side by side, the next card\'s edge in view; each card is part of one page, not a page of its own' },
   'mobile/src/ui/Sheet.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a swipe down closes the sheet' },
   'mobile/src/ui/FloatingBar.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a floating bar to where the reader wants it' },
   'mobile/src/ui/OrderTray.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a surah to its place in the list' },

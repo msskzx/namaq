@@ -1,42 +1,41 @@
-import { useCallback, useState, type ReactNode } from 'react';
-import { FlatList, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { View } from 'react-native';
 import Card, { CARD_PAD } from '@/ui/Card';
-import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
+import Pager from '@/ui/Pager';
+import { CARD_EDGE } from '@/ui/cardLook';
 import type { Palette } from '@/lib/theme';
 
 export const SWIPE_GAP = 8;
 export const SWIPE_PEEK = CARD_PAD - 2;
 
-export default function SwipeCards<T>({ data, keyOf, label, palette, onIndex, onPress, renderCard }: {
+type Sizes = { head?: number; body?: number };
+
+export default function SwipeCards<T>({ data, keyOf, label, palette, onIndex, onPress, head, body }: {
   data: readonly T[]; keyOf: (item: T) => string; label: (item: T) => string; palette: Palette;
   onIndex?: (index: number) => void; onPress?: (item: T) => void;
-  renderCard: (item: T) => ReactNode;
+  head: (item: T) => ReactNode; body: (item: T) => ReactNode;
 }) {
-  const [width, setWidth] = useState(0);
-  const [heights, setHeights] = useState<Record<string, number>>({});
-  const card = Math.max(0, width - SWIPE_PEEK - SWIPE_GAP);
-  const step = card + SWIPE_GAP;
-  const tallest = Math.max(0, ...Object.values(heights));
-  const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (step > 0) onIndex?.(Math.round(Math.abs(event.nativeEvent.contentOffset.x) / step));
-  }, [step, onIndex]);
-  const web = useWebScrollEnd(settle, step);
-  const measured = (key: string, height: number) => setHeights(now => (now[key] === height ? now : { ...now, [key]: height }));
+  const [at, setAt] = useState(0);
+  const [sizes, setSizes] = useState<Record<string, Sizes>>({});
+  const measured = (key: string, part: keyof Sizes, height: number) =>
+    setSizes(now => (now[key]?.[part] === height ? now : { ...now, [key]: { ...now[key], [part]: height } }));
+  const known = data.map(item => sizes[keyOf(item)]).filter((one): one is Required<Sizes> => one?.head !== undefined && one.body !== undefined);
+  const tallest = known.length === data.length ? Math.max(...known.map(one => one.head + one.body)) + 2 * CARD_PAD + 2 * CARD_EDGE : 0;
+  const turn = (next: number) => { setAt(next); onIndex?.(next); };
   return (
-    <View style={{ direction: 'ltr' }} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
-      {width > 0 && <FlatList data={data} horizontal inverted showsHorizontalScrollIndicator={false}
-        snapToInterval={step} decelerationRate="fast" disableIntervalMomentum
-        keyExtractor={keyOf} initialNumToRender={data.length} extraData={tallest}
-        ItemSeparatorComponent={() => <View style={{ width: SWIPE_GAP }} />}
-        onMomentumScrollEnd={settle} onScroll={web.scrolled} scrollEventThrottle={32}
-        renderItem={({ item }) => (
-          <View style={{ width: card, direction: 'rtl' }}>
-            <Card palette={palette} pad={0} clip style={{ minHeight: tallest || undefined }} onLayout={event => measured(keyOf(item), event.nativeEvent.layout.height)} onPress={onPress && (() => onPress(item))}
+    <View style={{ height: tallest || undefined }}>
+      <Pager data={data} index={at} onIndex={turn} keyOf={keyOf} peek={SWIPE_PEEK + SWIPE_GAP}
+        renderPage={item => (
+          <View style={{ flex: 1, paddingLeft: SWIPE_GAP }}>
+            <Card palette={palette} pad={0} clip style={{ flex: tallest ? 1 : undefined }} onPress={onPress && (() => onPress(item))}
               accessibilityRole={onPress ? 'link' : undefined} accessibilityLabel={label(item)}>
-              <View style={{ flex: 1 }}>{renderCard(item)}</View>
+              <View onLayout={event => measured(keyOf(item), 'head', event.nativeEvent.layout.height)}>{head(item)}</View>
+              <View style={{ flex: tallest ? 1 : undefined, justifyContent: 'center', padding: CARD_PAD }}>
+                <View onLayout={event => measured(keyOf(item), 'body', event.nativeEvent.layout.height)}>{body(item)}</View>
+              </View>
             </Card>
           </View>
-        )} />}
+        )} />
     </View>
   );
 }
