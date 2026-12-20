@@ -7,6 +7,7 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import { type Palette } from '@/lib/theme';
 import { openSahih } from '@/lib/ways';
+import { useLinked } from '@/lib/linksOff';
 import type { AppReport, AppStory } from '@shared/stories/story';
 import { People } from '@/components/battles/BattleParts';
 import PostHead from '@/ui/PostHead';
@@ -33,14 +34,16 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
   const more = [...new Set(lines.flatMap(line => (line.kind === 'turn' && line.speaker && !line.agent ? [line.speaker] : [])))]
     .map(name => ({ name: speakerChip(main, name), tint: colour(name) }));
   const drawing = drawn && mode === 'drawing';
+  const linked = useLinked();
   const hadith = main ? reportHadith(main) : undefined;
+  const opens = !!hadith && linked;
   const saves = { kind: 'sira', item: story.slug, text: story.name } as const;
   const card = main && (drawn ? (
-    <CardWithRow palette={palette} pad={16} gap={0} cap={!!hadith} lead={hadith ? <HadithOpen report={main} /> : undefined} source={reportSource(main, drawing, placeRefs)} row={<><PassageSave saves={saves} /><StoryShare story={story} report={main} palette={palette} /></>}>
+    <CardWithRow palette={palette} pad={16} gap={0} cap={opens} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, drawing, placeRefs)} row={<><PassageSave saves={saves} /><StoryShare story={story} report={main} palette={palette} /></>}>
       {drawing ? <ReportScene report={main} slots={slots} palette={palette} /> : <Report report={main} palette={palette} plain />}
     </CardWithRow>
   ) : (
-    <SharedCard palette={palette} pad={16} gap={0} cap={!!hadith} lead={hadith ? <HadithOpen report={main} /> : undefined} source={reportSource(main, false, placeRefs)}
+    <SharedCard palette={palette} pad={16} gap={0} cap={opens} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, false, placeRefs)}
       shareLabel={`شارك ${story.name}`} saves={saves} shareHead={<ShareHead title={story.name} sub={main.cite} palette={palette} />}>
       <Report report={main} palette={palette} plain />
     </SharedCard>
