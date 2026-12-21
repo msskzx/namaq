@@ -9,6 +9,7 @@ flowchart RL
   me -- "…" --> out0["أبواب الكتاب"]
   me -- "افتح ‹›" --> out1["حديث الصحيح"]
   me -- "…" --> out2["الترجمة"]
+  me -.-> sheet0{{"VideoSheet"}}
 ```
 
 ## Ways in
@@ -40,4 +41,4 @@ flowchart RL
 
 ## Sheets
 
-None of its own.
+- `VideoSheet`

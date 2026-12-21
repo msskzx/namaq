@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { FullScreen } from '@/ui/Sheet';
 import { Text } from '@/ui/Text';
@@ -15,7 +15,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 
 type Video = { data: string; mime: string };
 
-export default function VideoSheet({ input, page, onClose, palette, part, onNext }: { input?: VideoInput | null; page?: ((font: string) => string) | null; onClose: () => void; palette: Palette; part?: string; onNext?: () => void }) {
+export default function VideoSheet({ input, page, onClose, palette, part, onNext, top }: { input?: VideoInput | null; page?: ((font: string) => string) | null; onClose: () => void; palette: Palette; part?: string; onNext?: () => void; top?: ReactNode }) {
   const open = !!input || !!page;
   const [font, setFont] = useState<string | null>(null);
   const [video, setVideo] = useState<Video | null>(null);
@@ -57,6 +57,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
   return (
     <FullScreen open={open} onClose={onClose} end="إلغاء" title={part ? `مشاركة كفيديو · ${part}` : 'مشاركة كفيديو'} palette={palette}>
       <View style={{ flex: 1 }}>
+        {top ? <View style={{ marginHorizontal: 12, marginBottom: 10 }}>{top}</View> : null}
         <View style={{ flex: 1, marginHorizontal: 12, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule }}>
           {open && font !== null && <VideoFrame ref={frame} key={own} html={page ? page(font) : recorderPage(input!, font)} onMessage={data => message(own, data)} />}
         </View>

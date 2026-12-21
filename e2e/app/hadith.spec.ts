@@ -207,6 +207,37 @@ test('a Sahih hadith told in a sira story is drawn with its speakers on its own 
   await expect(page.getByText(/الكوكب الوهاج/).filter({ visible: true })).toHaveCount(0);
 });
 
+test('a hadith told with speakers shares as a video: every word once, inside the safe band, at the pace picked (owner, 2026-12-21)', async ({ page }) => {
+  await page.route(bookUrl('muslim'), route => route.abort());
+  await open(page, '/hadith-sahih?book=muslim&n=868');
+  await page.getByRole('button', { name: 'شارك صحيح مسلم ٨٦٨' }).click();
+  await page.getByRole('button', { name: 'شارك كفيديو' }).click();
+  await expect(page.getByRole('progressbar', { name: 'صنع الفيديو' })).toBeVisible({ timeout: 15_000 });
+  type Word = { x: number; width: number; y: number };
+  type Seen = { speed: number; cast: string[]; words: number; drawn: Word[]; safe: { left: number; right: number; bottom: number }; top: number };
+  const seen = async () => {
+    await expect.poll(() => page.frames().length).toBeGreaterThan(1);
+    const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
+    await expect.poll(() => recorder.evaluate(() => typeof (window as unknown as { pages?: unknown }).pages)).toBe('object');
+    return recorder.evaluate((): Seen => {
+      const live = window as unknown as { INPUT: { speed: number; safe: Seen['safe']; layout: { textTop: number }; film: { cast: { label: string }[]; blocks: { words: string[]; lead?: string[] }[] } }; pages: { words: Word[] }[] };
+      return { speed: live.INPUT.speed, cast: live.INPUT.film.cast.map(one => one.label), words: live.INPUT.film.blocks.reduce((sum, block) => sum + block.words.length + (block.lead?.length ?? 0), 0),
+        drawn: live.pages.flatMap(one => one.words), safe: live.INPUT.safe, top: live.INPUT.layout.textTop };
+    });
+  };
+  const first = await seen();
+  expect(first.cast[0]).toBe('رسول الله ﷺ');
+  expect(first.drawn).toHaveLength(first.words);
+  for (const word of first.drawn) {
+    expect(word.x).toBeLessThanOrEqual(first.safe.right + 0.5);
+    expect(word.x - word.width).toBeGreaterThanOrEqual(first.safe.left - 0.5);
+    expect(word.y).toBeGreaterThanOrEqual(first.top);
+    expect(word.y).toBeLessThanOrEqual(first.safe.bottom);
+  }
+  await page.getByRole('tab', { name: `${num(2)}×` }).click();
+  await expect.poll(async () => (await seen()).speed).toBe(2);
+});
+
 test.describe('the «من أخرجه» card', () => {
   test.use({ seed: { bookmarks: [{ id: 'hadith:nawawi:15#recorded', text: '', href: '', savedAt: Date.now() }] } });
 

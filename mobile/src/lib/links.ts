@@ -22,11 +22,13 @@ export function storiesOfPerson(slug: string): AppStory[] {
 export const storiesOfHadith = (book: string, n: number): AppStory[] =>
   linksOf(`hadith:${book}:${n}`).filter(link => link.t === 'TOLD_IN').flatMap(link => storyOf(idKey(link.to)) ?? []);
 
-export function drawnTelling(book: string, hadith: { n: number; routes: readonly { text: string }[] }): { route: number; report: AppReport } | undefined {
-  for (const report of storiesOfHadith(book, hadith.n).flatMap(story => story.reports)) {
-    const cited = reportHadith(report);
-    const route = cited?.book === book && cited.n === hadith.n ? drawnRoute(report, hadith.routes) : -1;
-    if (route >= 0) return { route, report };
+export function drawnTelling(book: string, hadith: { n: number; routes: readonly { text: string }[] }): { route: number; report: AppReport; story: AppStory } | undefined {
+  for (const story of storiesOfHadith(book, hadith.n)) {
+    for (const report of story.reports) {
+      const cited = reportHadith(report);
+      const route = cited?.book === book && cited.n === hadith.n ? drawnRoute(report, hadith.routes) : -1;
+      if (route >= 0) return { route, report, story };
+    }
   }
   return undefined;
 }

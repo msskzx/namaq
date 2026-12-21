@@ -15,6 +15,7 @@ flowchart RL
   me -.-> sheet3{{"NameSheet"}}
   me -.-> sheet4{{"NoteSheet"}}
   me -.-> sheet5{{"TieSheet"}}
+  me -.-> sheet6{{"VideoSheet"}}
 ```
 
 ## Ways in
@@ -177,3 +178,4 @@ flowchart RL
 - `NameSheet`
 - `NoteSheet`
 - `TieSheet`
+- `VideoSheet`

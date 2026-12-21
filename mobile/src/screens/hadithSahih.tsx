@@ -28,6 +28,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { openAyahPage, goTo } from '@/lib/ways';
 import { SAHIH, fortyOf, isSahihSlug, rememberOpened, useLinkedHadith, useSahihText } from '@/lib/sahih';
 import { SahihDownload, SahihHadithView, SahihHead } from '@/components/Sahih';
+import HadithVideo from '@/components/HadithVideo';
 import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import OpenButton from '@/ui/OpenButton';
 import PrevNext, { type Step } from '@/ui/PrevNext';
@@ -44,6 +45,7 @@ function SahihPage({ book, hadith, width, above, steps, palette }: { book: Sahih
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(each => num(each)).join(' - ');
   const telling = drawnTelling(book.slug, hadith);
   const [mode, setMode] = useState<DrawMode>('drawing');
+  const [filming, setFilming] = useState(false);
   const saves = { kind: book.slug, item: String(hadith.n), text: `${book.title} ${num(hadith.n)}` };
   const shareLabel = `شارك ${book.title} ${num(hadith.n)}`;
   const shareHead = <ShareHead title={`${book.title} ${numbers}`} sub={place ? `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}` : undefined} palette={palette} />;
@@ -56,8 +58,9 @@ function SahihPage({ book, hadith, width, above, steps, palette }: { book: Sahih
       {drawn && telling ? (
         <CardWithRow palette={palette} source={sourcesOf(uniqueSources(witnessSources(telling.report)))} row={<><SaveButton saves={saves} /><IconButton name="شارك" Icon={Send} label={shareLabel} onPress={() => shareCard({ content: () => null, paged: () => scenePictures({
           report: telling.report, palette, head: shareHead, foot: <PictureRefs sources={reportSource(telling.report, true)} palette={palette} />,
-        }) })} /></>}>
+        }), onVideo: () => setFilming(true) })} /></>}>
           <SahihHadithView book={book} hadith={hadith} palette={palette} drawn={drawn} />
+          <HadithVideo told={telling.report} title={telling.story.name} source={`${book.title} ${numbers}`} open={filming} onClose={() => setFilming(false)} palette={palette} />
         </CardWithRow>
       ) : (
         <SharedCard palette={palette} shareLabel={shareLabel} saves={saves} shareHead={shareHead}>

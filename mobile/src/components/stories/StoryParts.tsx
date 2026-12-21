@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { View } from 'react-native';
-import { rangeName, whenName, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
+import { drawnReport, rangeName, whenName, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
 import { DrawnReport, scenePictures } from '@/components/HadithScene';
+import HadithVideo from '@/components/HadithVideo';
 import { SahihWords } from '@/components/Sahih';
 import { reportWords } from '@shared/hadith/reportText';
 import { ChevronLeft, Send } from 'lucide-react-native';
@@ -77,7 +79,15 @@ function storyPictures(story: AppStory, report: AppReport, palette: Palette): Sh
 }
 
 export function StoryShare({ story, report, palette }: { story: AppStory; report: AppReport; palette: Palette }) {
-  return <IconButton name="شارك" Icon={Send} label={`شارك ${story.name}`} onPress={() => shareCard({ content: () => null, paged: () => storyPictures(story, report, palette) })} />;
+  const [filming, setFilming] = useState(false);
+  const filmable = drawnReport(report);
+  return (
+    <>
+      <IconButton name="شارك" Icon={Send} label={`شارك ${story.name}`} onPress={() => shareCard({ content: () => null, paged: () => storyPictures(story, report, palette),
+        ...(filmable ? { onVideo: () => setFilming(true) } : {}) })} />
+      {filmable ? <HadithVideo told={report} title={story.name} source={report.cite} open={filming} onClose={() => setFilming(false)} palette={palette} /> : null}
+    </>
+  );
 }
 
 export function StoryLinkRow({ story, palette, first = false }: { story: AppStory; palette: Palette;
