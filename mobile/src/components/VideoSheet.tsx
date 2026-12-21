@@ -15,7 +15,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 
 type Video = { data: string; mime: string };
 
-export default function VideoSheet({ input, page, onClose, palette, part, onNext, top }: { input?: VideoInput | null; page?: ((font: string) => string) | null; onClose: () => void; palette: Palette; part?: string; onNext?: () => void; top?: ReactNode }) {
+export default function VideoSheet({ input, page, onClose, palette, part, onNext, tools }: { input?: VideoInput | null; page?: ((font: string) => string) | null; onClose: () => void; palette: Palette; part?: string; onNext?: () => void; tools?: ReactNode }) {
   const open = !!input || !!page;
   const [font, setFont] = useState<string | null>(null);
   const [video, setVideo] = useState<Video | null>(null);
@@ -57,13 +57,13 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
   return (
     <FullScreen open={open} onClose={onClose} end="إلغاء" title={part ? `مشاركة كفيديو · ${part}` : 'مشاركة كفيديو'} palette={palette}>
       <View style={{ flex: 1 }}>
-        {top ? <View style={{ marginHorizontal: 12, marginBottom: 10 }}>{top}</View> : null}
         <View style={{ flex: 1, marginHorizontal: 12, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule }}>
           {open && font !== null && <VideoFrame ref={frame} key={own} html={page ? page(font) : recorderPage(input!, font)} onMessage={data => message(own, data)} />}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 64, paddingHorizontal: 20 }}>
           {failed ? <Text style={{ color: palette.miss }}>لا يمكن تسجيل الفيديو على هذا الجهاز.</Text>
             : video ? <>
+              {tools}
               <IconButton centre={roundCentre(true)} name="أعِد" label="إعادة" onPress={again} Icon={RotateCcw} tone="ink" />
               <IconButton name="شارك" Icon={Send} label="شارك الفيديو" onPress={() => { if (!sharing) share(video); }} round big />
               {onNext && <Pressable onPress={onNext} accessibilityRole="button" accessibilityLabel="الجزء التالي"
@@ -73,7 +73,9 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
               </Pressable>}
               {shareFailed && <Text style={{ color: palette.miss }}>تعذّرت المشاركة.</Text>}
             </> : <>
+              {tools}
               {font !== null && <IconButton name={paused ? 'تابع' : 'أوقف'} label={paused ? 'متابعة' : 'إيقاف مؤقت'} onPress={toggle} Icon={paused ? Play : Pause} tone="ink" />}
+              {made && <IconButton name="أعِد" label="ابدأ من جديد" onPress={again} Icon={RotateCcw} tone="ink" />}
               <View style={{ flex: 1, maxWidth: 320, gap: 6 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <Text style={{ color: palette.ink, fontSize: 15 }}>{paused ? 'الفيديو متوقف' : 'جارٍ صنع الفيديو'}</Text>

@@ -11,7 +11,8 @@ import IconButton from '@/ui/IconButton';
 import SaveButton from '@/ui/SaveButton';
 import { shareCard } from '@/lib/shareImage';
 import Tabs from '@/ui/Tabs';
-import { DRAW_MODES, type DrawMode } from '@shared/hadith';
+import { STORY_MODES, type StoryMode } from '@shared/hadith';
+import HadithStudio from '@/components/HadithStudio';
 import { People } from '@/components/battles/BattleParts';
 import { reportSource, StoryLinkRow, witnessSources } from '@/components/stories/StoryParts';
 import { rangeName, reportHadith } from '@shared/stories/story';
@@ -44,7 +45,7 @@ function SahihPage({ book, hadith, width, above, steps, palette }: { book: Sahih
   const forty = fortyOf(book.slug, hadith.n);
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(each => num(each)).join(' - ');
   const telling = drawnTelling(book.slug, hadith);
-  const [mode, setMode] = useState<DrawMode>('drawing');
+  const [mode, setMode] = useState<StoryMode>('drawing');
   const [filming, setFilming] = useState(false);
   const saves = { kind: book.slug, item: String(hadith.n), text: `${book.title} ${num(hadith.n)}` };
   const shareLabel = `شارك ${book.title} ${num(hadith.n)}`;
@@ -54,7 +55,12 @@ function SahihPage({ book, hadith, width, above, steps, palette }: { book: Sahih
     <ScrollView style={width ? { width, direction: 'rtl' } : { flex: 1, direction: 'rtl' }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
       {above}
       <SahihHead book={book} n={hadith.n} also={hadith.also} palette={palette} />
-      {telling ? <Tabs label="طريقة العرض" options={DRAW_MODES} value={mode} onChange={setMode} palette={palette} /> : null}
+      {telling ? <Tabs label="طريقة العرض" options={STORY_MODES} value={mode} onChange={setMode} palette={palette} fill /> : null}
+      {telling && mode === 'studio' ? (
+        <CardWithRow palette={palette} source={sourcesOf(uniqueSources(witnessSources(telling.report)))}>
+          <HadithStudio told={telling.report} title={telling.story.name} source={`${book.title} ${numbers}`} palette={palette} />
+        </CardWithRow>
+      ) : null}
       {drawn && telling ? (
         <CardWithRow palette={palette} source={sourcesOf(uniqueSources(witnessSources(telling.report)))} row={<><SaveButton saves={saves} /><IconButton name="شارك" Icon={Send} label={shareLabel} onPress={() => shareCard({ content: () => null, paged: () => scenePictures({
           report: telling.report, palette, head: shareHead, foot: <PictureRefs sources={reportSource(telling.report, true)} palette={palette} />,
@@ -62,7 +68,7 @@ function SahihPage({ book, hadith, width, above, steps, palette }: { book: Sahih
           <SahihHadithView book={book} hadith={hadith} palette={palette} drawn={drawn} />
           <HadithVideo told={telling.report} title={telling.story.name} source={`${book.title} ${numbers}`} open={filming} onClose={() => setFilming(false)} palette={palette} />
         </CardWithRow>
-      ) : (
+      ) : telling && mode === 'studio' ? null : (
         <SharedCard palette={palette} shareLabel={shareLabel} saves={saves} shareHead={shareHead}>
           <SahihHadithView book={book} hadith={hadith} palette={palette} />
         </SharedCard>
