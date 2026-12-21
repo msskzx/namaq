@@ -26,7 +26,7 @@ export const QUIZ_READ = { least: 1500, perWord: 250, most: 3600 };
 export const QUIZ_STUDY = { least: 800, perWord: 120, most: 5000 };
 export const QUIZ_FADE = 400;
 export const QUIZ_TYPES = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
-export const QUIZ_SOUND = { notes: [660, 880], apart: 0.12, decay: 5, gain: 0.22, after: 200, bed: { gain: 0.32, pitch: 380, width: 0.6, swell: 2.4, fade: 0.6 } };
+export const QUIZ_SOUND = { notes: [660, 880], apart: 0.12, decay: 5, gain: 0.22, after: 200, bed: { gain: 0.32, pitch: 380, width: 0.6, swell: 2.4, fade: 0.6, sand: { gain: 0.045, pitch: 2700, width: 1 } } };
 
 export function readWords(film: QuizFilm) {
   return film.choices[film.right].filter(word => !word.br).length * (film.order ? film.choices.length : 1);
@@ -558,7 +558,10 @@ function sandOn() {
   var src = audio.createBufferSource(), band = audio.createBiquadFilter(), g = audio.createGain();
   src.buffer = buffer; src.loop = true; band.type = 'bandpass'; band.frequency.value = S.pitch; band.Q.value = S.width;
   g.gain.setValueAtTime(0, audio.currentTime); g.gain.linearRampToValueAtTime(S.gain, audio.currentTime + S.fade);
-  src.connect(band); band.connect(g); g.connect(audio.out); src.start();
+  src.connect(band); band.connect(g);
+  var grain = audio.createBiquadFilter(), low = audio.createGain();
+  grain.type = 'bandpass'; grain.frequency.value = S.sand.pitch; grain.Q.value = S.sand.width; low.gain.value = S.sand.gain / S.gain;
+  src.connect(grain); grain.connect(low); low.connect(g); g.connect(audio.out); src.start();
   sand = { src: src, gain: g };
 }
 function sandOff() {
