@@ -17,14 +17,22 @@ export const QUIZ_PHASES = [
   { id: 'expand', ms: 1300 },
   { id: 'band', ms: 600 },
   { id: 'read', ms: 3600, paced: true },
-  { id: 'outro', ms: 2100 },
+  { id: 'outro', ms: 1500 },
 ] as const;
 
-export function quizTimeline(speed = 1) {
+export const QUIZ_READ = { least: 1500, perWord: 250, most: 3600 };
+export const QUIZ_FADE = 400;
+
+export function readWords(film: QuizFilm) {
+  return film.choices[film.right].filter(word => !word.br).length * (film.order ? film.choices.length : 1);
+}
+
+export function quizTimeline(speed = 1, words?: number) {
   let at = 0;
   const phases = {} as Record<(typeof QUIZ_PHASES)[number]['id'], { start: number; end: number; ms: number }>;
   for (const phase of QUIZ_PHASES) {
-    const ms = 'paced' in phase ? phase.ms / speed : phase.ms;
+    const base = phase.id === 'read' && words !== undefined ? Math.min(QUIZ_READ.most, QUIZ_READ.least + QUIZ_READ.perWord * words) : phase.ms;
+    const ms = 'paced' in phase ? base / speed : base;
     phases[phase.id] = { start: at, end: at + ms, ms };
     at += ms;
   }
@@ -34,7 +42,7 @@ export function quizTimeline(speed = 1) {
 export type QuizVideoInput = { film: QuizFilm; look: QuizLook; speed: number; types?: string[] };
 
 export function quizVideoPage(input: QuizVideoInput) {
-  const data = { film: input.film, pairs: pairs(input.film), look: input.look, types: input.types ?? VIDEO_TYPES, frame: QUIZ_FRAME, points: QUIZ_POINTS, safe: QUIZ_SAFE, sizes: QUIZ_SIZES, timeline: quizTimeline(input.speed), speed: input.speed };
+  const data = { film: input.film, pairs: pairs(input.film), look: input.look, types: input.types ?? VIDEO_TYPES, frame: QUIZ_FRAME, points: QUIZ_POINTS, safe: QUIZ_SAFE, sizes: QUIZ_SIZES, timeline: quizTimeline(input.speed, readWords(input.film)), fade: QUIZ_FADE, speed: input.speed };
   return (fontFace = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${input.look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
 <body><canvas width="${QUIZ_FRAME.width}" height="${QUIZ_FRAME.height}"></canvas><script>
@@ -474,7 +482,7 @@ function drawScene(t) {
 function draw(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.fillStyle = look.paper; ctx.fillRect(0, 0, F.width, F.height);
-  var closing = ease.inOut(part(t, T.outro.start, 600));
+  var closing = ease.inOut(part(t, T.outro.start, INPUT.fade));
   if (closing < 1) { ctx.setTransform(K, 0, 0, K, 0, 0); drawScene(t); ctx.setTransform(1, 0, 0, 1, 0, 0); }
   if (closing > 0) outro(ctx, logo, { width: F.width, height: F.height, k: F.width / 390, alpha: closing, paper: look.paper, ink: look.ink, muted: look.muted, ui: UI });
 }

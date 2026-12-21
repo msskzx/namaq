@@ -4,7 +4,7 @@ import { seededRandom } from '../quiz/feedQuiz';
 import { CHOICE_KINDS } from '../quiz/kinds';
 import { num } from '../quran/arabicNumber';
 import { filmable, quizFilm, type QuizFilm } from './quizFilm';
-import { QUIZ_PHASES, quizTimeline, quizVideoPage } from './quizVideo';
+import { QUIZ_PHASES, quizTimeline, quizVideoPage, readWords } from './quizVideo';
 
 const asked = CHOICE_KINDS.flatMap(kind => kind.questions({ range: null, filters: {} }, 'medium', seededRandom(5), 20).map(question => ({ kind, question })));
 const filmed = asked.flatMap(({ kind, question }) => {
@@ -94,13 +94,16 @@ describe('the video draws the question\'s own words (never drop or add a word)',
 });
 
 describe('the video\'s timing', () => {
-  it('slows only the waits at a slower pace, so moves keep their calm speed', () => {
+  it('slows only the waits at a slower pace, gives a longer answer longer to read, and keeps the logo short at every pace (owner, 2026-12-21)', () => {
     const at = (speed: number) => quizTimeline(speed).phases;
     for (const phase of QUIZ_PHASES) {
       if ('paced' in phase) expect(at(0.5)[phase.id].ms).toBeGreaterThan(at(1)[phase.id].ms);
       else expect(at(0.5)[phase.id].ms).toBe(at(1)[phase.id].ms);
     }
     const order = Object.values(at(1));
+    const film = filmed[0].film;
+    expect(quizTimeline(1, 1).phases.read.ms).toBeLessThan(quizTimeline(1, 6).phases.read.ms);
+    expect(quizTimeline(0.5, readWords(film)).phases.outro.ms).toBe(quizTimeline(2, readWords(film)).phases.outro.ms);
     order.slice(1).forEach((phase, i) => expect(phase.start).toBe(order[i].end));
   });
 });
