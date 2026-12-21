@@ -7,7 +7,7 @@ import { atlasStops, atStop, battlesAt, rulerMarks, screenBox, stopPins, type At
 import { dotKind, yearTitle, type DotKind } from '@shared/battles/timeline';
 import { courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
 import { quotedPlace } from '@shared/battles/places';
-import { projector, squeezeOf, zoomedBox, zoomLimit, type Box } from '@shared/battles/map';
+import { homeView, squeezeOf, worldOf } from '@shared/battles/map';
 import { yearPlaceSources } from '@shared/drawingCards';
 import { num } from '@shared/quran/arabicNumber';
 import { holdsTerms } from '@shared/quran/searchAll';
@@ -25,7 +25,7 @@ import StepDots from '@/ui/StepDots';
 import ZoomPan from '@/ui/ZoomPan';
 import IconButton from '@/ui/IconButton';
 import { Palette as PaletteIcon } from 'lucide-react-native';
-import type { Camera, Rect } from '@/lib/camera';
+import type { Camera } from '@/lib/camera';
 import { CutWindow } from '@/ui/FadeCut';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
 import Animated from 'react-native-reanimated';
@@ -42,7 +42,8 @@ import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, openBattle } from '@/lib/ways';
 import { BATTLES } from '@/lib/battles';
-import BattleMap from '@/components/battles/BattleMap';
+import { MapFrame, Relief } from '@/components/battles/BattleMap';
+import MapMarks, { placeMarks, useNearCities } from '@/components/battles/MapMarks';
 import YearRuler, { stopTitle } from '@/components/battles/YearRuler';
 import { ArmyNumbers, isBigBattle, KindDot, Legend as KindLegend } from '@/components/battles/BattleTimeline';
 
@@ -53,7 +54,6 @@ const CARDS = 200;
 const CARD_PEEK = 30;
 const MOST_ZOOM = 8;
 const PIN_BEFORE_TAP = 600;
-const STILL: Camera = { s: 1, x: 0, y: 0 };
 const KINDS = (['ghazwah', 'sariyyah', 'battle'] as const).filter((kind: DotKind) => BATTLES.some(battle => dotKind(battle.kind?.value) === kind));
 
 type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
@@ -149,7 +149,8 @@ export default function AtlasScreen() {
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<Found>();
   const [at, setAt] = useState(0);
-  const [zoom, setZoom] = useState<Box>();
+  const [view, setView] = useState<Camera>();
+  const [homeTurn, setHomeTurn] = useState(0);
   const [bare, setBare] = useState(false);
   const [keyOpen, setKeyOpen] = useState(false);
   const pinTapped = useRef(0);
@@ -163,8 +164,9 @@ export default function AtlasScreen() {
   const framed = useMemo(() => (mapW > 0 && band.bottom > band.top ? screenBox(BATTLES, { width: mapW, height: size.height, top: band.top, bottom: band.bottom }) : undefined),
     [mapW, size.height, band.top, band.bottom]);
   const squeeze = framed ? squeezeOf(framed) : 1;
-  const year = useMemo(() => (framed ? zoomedBox(framed, { width: mapW, height: size.height }, STILL, framed, squeeze) : undefined), [framed, mapW, size.height, squeeze]);
-  const box = zoom ?? year;
+  const world = useMemo(() => (framed ? worldOf(framed, mapW, squeeze) : undefined), [framed, mapW, squeeze]);
+  const home = useMemo(() => (world && framed ? homeView(world, framed) : undefined), [world, framed]);
+  const goHome = () => { setView(undefined); setHomeTurn(turn => turn + 1); };
   const battles = BATTLES.filter(battle => atStop(battle, stop));
   const current = wide ? undefined : battles[Math.min(at, battles.length - 1)];
   const unplaced = stop !== 'undated' && battles.every(battle => !battle.place);
@@ -180,7 +182,7 @@ export default function AtlasScreen() {
     const typed = Number(query.trim().replace(/^السنة\s*/, '').replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)));
     return query.trim() && stops.includes(typed) ? typed : undefined;
   }, [query, stops]);
-  const pickStop = (to: AtlasStop) => { setStop(to); setAt(0); setZoom(undefined); setFound(undefined); };
+  const pickStop = (to: AtlasStop) => { setStop(to); setAt(0); goHome(); setFound(undefined); };
   const spots = useRef(new Map<string, number>());
   const panel = useRef<ComponentRef<typeof ScrollView>>(null);
   const [spot, setSpot] = useState<{ y: number }>();
@@ -188,7 +190,7 @@ export default function AtlasScreen() {
   const find = (to: AtlasStop, here: AppBattle[]) => {
     setQuery('');
     setStop(to);
-    setZoom(undefined);
+    goHome();
     setBare(false);
     const there = BATTLES.filter(battle => atStop(battle, to));
     setAt(Math.max(0, there.findIndex(battle => battle === here[0])));
@@ -206,16 +208,6 @@ export default function AtlasScreen() {
   const ringed = (current?.place ? [current.place.name] : shown?.places ?? []).join('|');
   const pins = useMemo(() => stopPins(BATTLES, stop).map(pin => (ringed.split('|').includes(pin.name) ? { ...pin, look: 'found' as const } : pin)), [stop, ringed]);
   const firstFound = battles.find(battle => shown?.slugs.includes(battle.slug));
-  const room = useMemo((): Rect => {
-    if (!box || !year) return { x: 0, y: 0, width: mapW, height: size.height };
-    const limit = zoomLimit(year);
-    const { at } = projector(box, mapW, squeeze);
-    const [left, top] = at([limit[0], limit[3]]);
-    const [right, bottom] = at([limit[2], limit[1]]);
-    return { x: left, y: top, width: right - left, height: bottom - top };
-  }, [box, year, mapW, size.height, squeeze]);
-  const most = box && year ? Math.max(1, (MOST_ZOOM * (box[2] - box[0])) / (year[2] - year[0])) : 1;
-  const settle = (view: Camera) => { if (box && year) setZoom(zoomedBox(box, { width: mapW, height: size.height }, view, year, squeeze)); };
   const tapMap = useLatest(() => { if (!wide && !searching && Date.now() - pinTapped.current > PIN_BEFORE_TAP) setBare(was => !was); });
   useWhileOpen(() => (focused && bare ? holdImmersive() : undefined), [focused, bare]);
   useAdjustOn([params.year, params.place, params.at, stops], () => {
@@ -273,10 +265,18 @@ export default function AtlasScreen() {
       {unplaced ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text> : null}
     </>
   );
-  const map = box && (
-    <ZoomPan width={mapW} height={size.height} most={most} room={room} settled={box} onSettle={settle} onTap={() => tapMap.current()}>
-      <BattleMap places={pins} box={box} squeeze={squeeze} room={bare ? { top: insets.top + 52, bottom: size.height - insets.bottom } : band} palette={palette} onPin={names => tapPin.current(names)} />
-    </ZoomPan>
+  const cities = useNearCities(pins);
+  const labelRoom = bare ? { top: insets.top + 52, bottom: size.height - insets.bottom } : band;
+  const settled = view ?? home;
+  const mapMarks = useMemo(() => (world && settled ? placeMarks({ places: pins, cities, world, view: settled, width: mapW, height: size.height, room: labelRoom }) : []),
+    [world, settled, pins, cities, mapW, size.height, labelRoom.top, labelRoom.bottom]); // eslint-disable-line react-hooks/exhaustive-deps
+  const map = world && home && (
+    <MapFrame places={pins}>
+      <ZoomPan width={mapW} height={size.height} content={world} home={home} homeTurn={homeTurn} most={MOST_ZOOM} onSettle={setView} onTap={() => tapMap.current()}
+        over={camera => <MapMarks marks={mapMarks} camera={camera} palette={palette} onPin={names => tapPin.current(names)} places={pins} />}>
+        <Relief world={world} palette={palette} />
+      </ZoomPan>
+    </MapFrame>
   );
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper, overflow: 'hidden' }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>

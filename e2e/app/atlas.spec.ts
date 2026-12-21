@@ -96,44 +96,48 @@ test('the maps have at least one year with places', () => {
 for (const year of MAP_YEARS) test(`no name on the map of year ${year} sits on a pin, a city or another name, and every lit pin is named`, async ({ page }) => {
   await open(page, `/atlas?year=${year}`);
   await expect(page.getByRole('heading', { name: new RegExp(`^السنة ${num(year)}`) })).toBeVisible();
-  const map = page.getByRole('img', { name: /^خريطة: / }).locator('svg');
-  const { clashes, lit, named } = await map.evaluate(async (svg, mark) => {
+  const map = page.getByRole('img', { name: /^خريطة: / });
+  const { clashes, lit, named } = await map.evaluate(async (frame, mark) => {
     await document.fonts.load(`${mark.pinName}px Amiri`);
     const pen = document.createElement('canvas').getContext('2d')!;
     pen.direction = 'ltr';
-    const texts = [...svg.querySelectorAll('text')].filter(text => text.getAttribute('stroke') === null);
+    const shift = (node: Element) => { const svg = node.closest('svg')!.getBoundingClientRect(); return [svg.left, svg.top]; };
+    const texts = [...frame.querySelectorAll('svg text')].filter(text => text.getAttribute('stroke') === null);
     const names = texts.map(text => {
+      const [dx, dy] = shift(text);
       const size = parseFloat(getComputedStyle(text).fontSize);
       const halo = parseFloat(text.previousElementSibling?.getAttribute('stroke-width') ?? '0') / 2;
       const anchor = text.getAttribute('text-anchor');
       pen.font = `${size}px Amiri`;
       pen.textAlign = anchor === 'start' ? 'left' : anchor === 'end' ? 'right' : 'center';
       const ink = pen.measureText(text.textContent ?? '');
-      const x = Number(text.getAttribute('x')), y = Number(text.getAttribute('y'));
+      const x = Number(text.getAttribute('x')) + dx, y = Number(text.getAttribute('y')) + dy;
       return { name: text.textContent, size, box: [x - ink.actualBoundingBoxLeft - halo, y - ink.actualBoundingBoxAscent - halo, x + ink.actualBoundingBoxRight + halo, y + ink.actualBoundingBoxDescent + halo] };
     });
-    const circles = [...svg.querySelectorAll('circle')];
-    const marks = [
-      ...circles.map(dot => {
-        const x = Number(dot.getAttribute('cx')), y = Number(dot.getAttribute('cy'));
-        const r = Number(dot.getAttribute('r')) + Number(dot.getAttribute('stroke-width') ?? 0) / 2;
-        return { what: 'pin', box: [x - r, y - r, x + r, y + r] };
-      }),
-      ...[...svg.querySelectorAll('rect')].filter(square => Number(square.getAttribute('width')) === mark.city).map(square => {
-        const x = Number(square.getAttribute('x')), y = Number(square.getAttribute('y'));
-        return { what: 'city', box: [x, y, x + mark.city, y + mark.city] };
-      }),
-    ];
+    const circles = [...frame.querySelectorAll('svg circle')].map(dot => {
+      const [dx, dy] = shift(dot);
+      return { x: Number(dot.getAttribute('cx')) + dx, y: Number(dot.getAttribute('cy')) + dy, r: Number(dot.getAttribute('r')), edge: dot.getAttribute('stroke-width'), glow: dot.getAttribute('fill-opacity') !== null };
+    });
+    const pins = circles.filter(dot => dot.edge === '2').map(dot => {
+      const r = dot.r + 1;
+      return { what: 'pin', box: [dot.x - r, dot.y - r, dot.x + r, dot.y + r] };
+    });
+    const cities = [...frame.querySelectorAll('svg rect')].filter(square => Number(square.getAttribute('width')) === mark.city).map(square => {
+      const [dx, dy] = shift(square);
+      const x = Number(square.getAttribute('x')) + dx, y = Number(square.getAttribute('y')) + dy;
+      return { what: 'city', box: [x, y, x + mark.city, y + mark.city] };
+    });
+    const marks = [...circles.map(dot => {
+      const r = dot.r + (dot.edge ? Number(dot.edge) / 2 : 0);
+      return { what: 'pin', box: [dot.x - r, dot.y - r, dot.x + r, dot.y + r] };
+    }), ...cities];
     const meet = (a: number[], b: number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-    const dots = marks.filter(each => each.what === 'pin' && circles.some(dot => dot.getAttribute('stroke-width') === '2'
-      && Number(dot.getAttribute('cx')) === (each.box[0] + each.box[2]) / 2 && Number(dot.getAttribute('cy')) === (each.box[1] + each.box[3]) / 2
-      && Number(dot.getAttribute('r')) + 1 === (each.box[2] - each.box[0]) / 2));
     return {
-      clashes: [...marks.filter(each => each.what === 'city').flatMap(city => dots.filter(dot => meet(city.box, dot.box)).map(() => 'a city under a pin')), ...names.flatMap((label, i) => [
+      clashes: [...cities.flatMap(city => pins.filter(dot => meet(city.box, dot.box)).map(() => 'a city under a pin')), ...names.flatMap((label, i) => [
         ...marks.filter(each => meet(label.box, each.box)).map(each => `${label.name} on a ${each.what}`),
         ...names.slice(i + 1).filter(other => meet(label.box, other.box)).map(other => `${label.name} on ${other.name}`),
       ])],
-      lit: circles.filter(dot => Number(dot.getAttribute('r')) === mark.litGlow && dot.getAttribute('fill-opacity') !== null).length,
+      lit: circles.filter(dot => dot.r === mark.litGlow && dot.glow).length,
       named: names.filter(label => label.size === mark.pinName).length,
     };
   }, MAP_MARK);
