@@ -201,7 +201,7 @@ function drawWords(page, p, t, dx) {
     ctx.translate(ox, oy); ctx.scale(scale, scale); ctx.translate(-ox, -oy);
     var r = b.size * L.radius, small = b.size * 0.15;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(b.x + dx, b.y, b.width, b.height, b.start ? [r, r, r, small] : [r, r, small, r]); else ctx.rect(b.x + dx, b.y, b.width, b.height);
+    if (ctx.roundRect) ctx.roundRect(b.x + dx, b.y, b.width, b.height, b.start ? [r, r, small, r] : [r, r, r, small]); else ctx.rect(b.x + dx, b.y, b.width, b.height);
     ctx.fillStyle = look.paper; ctx.fill();
     ctx.lineWidth = L.border; ctx.strokeStyle = b.colour; ctx.stroke();
     ctx.restore();
