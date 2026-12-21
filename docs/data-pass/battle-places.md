@@ -81,4 +81,9 @@ are listed under «ممن شهدها» with no side, waiting for a sentence that
 - معركة الجمل: مروان بن الحكم، زيد بن صوحان
 - Ali is not on the Siffin roster: his battle-file entry is `legacy-unreviewed` and no model sentence places him there.
 - The Camel's «من استشهد يومئذ» lists Talhah and al-Zubayr from the battle file; no quote there says which side.
-- Wa'il ibn Hujr's side rests on «وَيُقَالُ» (no named sayer): shown with Ali, as the book gives it.
+- OPEN: Wa'il ibn Hujr's side rests on «وَيُقَالُ» (no named sayer). The roster shows him with Ali with no mark of the
+  book's hedge; how to carry a report's voice onto a roster chip is open.
+- A side's heading names the first person the quote names (Ya'la: «مع عائشة، وطلحة، والزبير» → «مع عائشة»).
+- Hashim ibn Utbah's quote says «فَقُتِلَ يَوْمَئِذٍ» at Siffin, and Khuzaymah's «فَاسْتُشْهِدَ مَعَهُ», yet both are under
+  «ممن شهدها», not with the martyrs (the open question above, until a book decides). Ammar ibn Yasir, the first name
+  people will look for, is under «ممن شهدها» with no side: his roster quote is «رأيت عمارا يوم صفين».

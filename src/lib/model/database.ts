@@ -81,7 +81,7 @@ CREATE VIEW model_event_tie AS SELECT DISTINCT a.predicate, a.status, event_id.e
   JOIN identification event_id ON event_id.unit = a.unit AND event_id.mention = a.object AND event_id.status <> 'REJECTED' AND event_id.event IS NOT NULL
   WHERE a.predicate IN ('PARTICIPATED_IN', 'ABSENT_FROM') AND a.status <> 'REJECTED';
 CREATE VIEW model_attendance AS SELECT event, agent, unit, assertion FROM model_event_tie WHERE predicate = 'PARTICIPATED_IN' AND status <> 'DISPUTED';
-CREATE VIEW roster_absence AS SELECT event, agent FROM event_person_claim WHERE role NOT IN ('PARTICIPATED_IN', 'STORY')
+CREATE VIEW roster_absence AS SELECT event, agent FROM event_person_claim WHERE role = 'ABSENT_FROM'
   UNION SELECT event, agent FROM model_event_tie WHERE predicate = 'ABSENT_FROM';
 CREATE VIEW roster_source AS
   SELECT event, agent, 'claim' AS kind, claim AS ref FROM event_person_claim WHERE role = 'PARTICIPATED_IN'
