@@ -113,4 +113,12 @@ export function fits(film: QuizFilm) {
   return height <= QUIZ_SAFE.bottom - QUIZ_SAFE.top;
 }
 
-export const filmable = (question: ChoiceQuestion) => quizFilm(question, '') !== null;
+const judged = new WeakMap<ChoiceQuestion, boolean>();
+
+export function filmable(question: ChoiceQuestion) {
+  const known = judged.get(question);
+  if (known !== undefined) return known;
+  const film = quizFilm(question, '') !== null;
+  judged.set(question, film);
+  return film;
+}
