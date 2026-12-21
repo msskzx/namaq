@@ -1,8 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Image, View } from 'react-native';
+import { Image, PixelRatio, View } from 'react-native';
 import { useDerivedValue } from 'react-native-reanimated';
 import land from '@shared/data/battles/land.json';
-import { coastFrame, homeView, projector, worldOf, type Box, type LonLat, type MapView, type MapWorld } from '@shared/battles/map';
+import { coastFrame, homeView, projector, worldOf, type Box, type LonLat, type MapSize, type MapView, type MapWorld } from '@shared/battles/map';
+import { tileRect, tilesToDraw } from '@shared/battles/reliefTiles';
+import { RELIEF_TILE_FILES } from './reliefTileFiles';
 import type { Palette } from '@/lib/theme';
 import MapMarks, { placeMarks, useNearCities, type MapPlace } from './MapMarks';
 
@@ -16,9 +18,18 @@ const RELIEF: Record<Palette['scheme'], number> = {
   light: require('../../../assets/maps/relief-light.webp'),
 };
 
-export function Relief({ world, palette }: { world: MapWorld; palette: Palette }) {
-  return <Image source={RELIEF[palette.scheme]} resizeMode="stretch" fadeDuration={0} accessible={false}
-    style={{ position: 'absolute', left: 0, top: 0, width: world.width, height: world.height }} />;
+export function Relief({ world, view, size, palette }: { world: MapWorld; view: MapView; size: MapSize; palette: Palette }) {
+  const tiles = tilesToDraw(world, view, size, PixelRatio.get());
+  return (
+    <>
+      <Image source={RELIEF[palette.scheme]} resizeMode="stretch" fadeDuration={0} accessible={false}
+        style={{ position: 'absolute', left: 0, top: 0, width: world.width, height: world.height }} />
+      {tiles.map(tile => (
+        <Image key={tile.key} source={RELIEF_TILE_FILES[tile.key][palette.scheme]} resizeMode="stretch" fadeDuration={0} accessible={false}
+          style={{ position: 'absolute', ...tileRect(tile, world) }} />
+      ))}
+    </>
+  );
 }
 
 export const mapLabel = (places: readonly MapPlace[]) => `خريطة: ${places.filter(place => place.look !== 'choice' && place.look !== 'selected').map(place => place.name).join('، ')}`;
@@ -52,7 +63,7 @@ export default function BattleMap({ places: given, palette, box: fixed, squeeze,
         {drawing && (
           <View style={{ width, height: drawing.height, overflow: 'hidden', backgroundColor: palette.paper, direction: 'ltr' }}>
             <View style={{ position: 'absolute', left: still.x, top: still.y, width: drawing.world.width, height: drawing.world.height }}>
-              <Relief world={drawing.world} palette={palette} />
+              <Relief world={drawing.world} view={still} size={{ width, height: drawing.height }} palette={palette} />
             </View>
             <MapMarks marks={drawing.marks} camera={camera} palette={palette} onPin={onPin} places={places} />
           </View>
