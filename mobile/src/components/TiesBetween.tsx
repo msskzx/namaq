@@ -73,7 +73,7 @@ export function TiesBetween({ picked }: { picked: string[] }) {
           )}
           {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => { setOn([...on, 'الصحبة']); setLit([]); }} />}
           {clauses.length === 0 && <Button variant="plain" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />}
-          {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} />}
+          {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} fill />}
           {clauses.length > 0 && <CardWithRow palette={palette} bleed={shown === 'drawing'} row={<>
             <IconButton name="الصلات" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />
             {one && shown === 'drawing' && <IconButton name={GRAPH.nodes.get(one)!.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={`افتح ترجمة ${plain(one)}`} onPress={() => openPerson(one)} />}

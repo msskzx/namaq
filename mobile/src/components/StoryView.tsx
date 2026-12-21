@@ -18,7 +18,8 @@ import { drawnReport, reportHadith, reportLines, reportSlots, speakerChip } from
 import OpenButton from '@/ui/OpenButton';
 import { SahihHead } from '@/components/Sahih';
 import { SAHIH } from '@/lib/sahih';
-import { DRAW_MODES, type DrawMode } from '@shared/hadith';
+import { STORY_MODES, type StoryMode } from '@shared/hadith';
+import HadithStudio from '@/components/HadithStudio';
 import { StoryHero } from '@/components/Hero';
 
 export function StoryView({ story, palette, textOnly }: { story: AppStory; palette: Palette; textOnly?: boolean }) {
@@ -26,7 +27,7 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
   const placeRefs = story.place ? story.place.refs.map(citeSource) : [];
   const place = sourcesOf(uniqueSources(placeRefs));
   const drawn = !textOnly && !!main && drawnReport(main);
-  const [mode, setMode] = useState<DrawMode>('drawing');
+  const [mode, setMode] = useState<StoryMode>('drawing');
   const lines = drawn ? reportLines(main) : [];
   const slots = reportSlots(lines, palette.slots.length);
   const colour = (speaker: string) => palette.slots[slots.get(speaker) ?? 0];
@@ -34,13 +35,14 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
   const more = [...new Set(lines.flatMap(line => (line.kind === 'turn' && line.speaker && !line.agent ? [line.speaker] : [])))]
     .map(name => ({ name: speakerChip(main, name), tint: colour(name) }));
   const drawing = drawn && mode === 'drawing';
+  const studio = drawn && mode === 'studio';
   const linked = useLinked();
   const hadith = main ? reportHadith(main) : undefined;
   const opens = !!hadith && linked;
   const saves = { kind: 'sira', item: story.slug, text: story.name } as const;
   const card = main && (drawn ? (
     <CardWithRow palette={palette} pad={16} gap={0} cap={opens} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, drawing, placeRefs)} row={<><PassageSave saves={saves} /><StoryShare story={story} report={main} palette={palette} /></>}>
-      {drawing ? <ReportScene report={main} slots={slots} palette={palette} /> : <Report report={main} palette={palette} plain />}
+      {studio ? <HadithStudio told={main} title={story.name} source={main.cite} palette={palette} /> : drawing ? <ReportScene report={main} slots={slots} palette={palette} /> : <Report report={main} palette={palette} plain />}
     </CardWithRow>
   ) : (
     <SharedCard palette={palette} pad={16} gap={0} cap={opens} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, false, placeRefs)}
@@ -54,8 +56,8 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{story.name}</Text>
       {story.place ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{story.place.value}</Text> : null}
       {!main && place.length ? <SourceLine named={place} sources={place} palette={palette} /> : null}
-      {drawing ? <People people={story.people} tints={tints} more={more} palette={palette} /> : <People people={story.people} palette={palette} />}
-      {drawn ? <Tabs label="طريقة العرض" options={DRAW_MODES} value={mode} onChange={setMode} palette={palette} /> : null}
+      {drawing || studio ? <People people={story.people} tints={tints} more={more} palette={palette} /> : <People people={story.people} palette={palette} />}
+      {drawn ? <Tabs label="طريقة العرض" options={STORY_MODES} value={mode} onChange={setMode} palette={palette} fill /> : null}
     </View>
     {hadith ? <View style={{ gap: 14, marginTop: 10 }}><SahihHead book={SAHIH[hadith.book]} n={hadith.n} palette={palette} />{card}</View> : card}
     {story.ayat.map(ayat => (

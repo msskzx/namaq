@@ -236,6 +236,9 @@ function drawnWell(seen: Filmed) {
     expect(word.y).toBeLessThanOrEqual(seen.safe.bottom);
   }
   for (const chip of seen.cover) expect(chip.y + chip.size * 1.5).toBeLessThanOrEqual(seen.safe.bottom);
+  // Owner, 2026-12-21: «ﷺ» never starts a line on its own; it stays with the name before it.
+  const alone = seen.drawn.filter((word, i) => i > 0 && word.text.startsWith('ﷺ') && seen.drawn[i - 1].y !== word.y && seen.drawn[i - 1].size === word.size);
+  expect(alone.map(word => word.text)).toEqual([]);
 }
 
 test('a hadith told with speakers shares as a video: every word once, inside the safe band, at the pace picked (owner, 2026-12-21)', async ({ page }) => {

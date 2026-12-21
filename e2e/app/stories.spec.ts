@@ -51,6 +51,30 @@ test('Dimad\'s story is drawn by speaker under its whole chain, and «النص»
 
 // Owner, 2026-11-21: a drawn story is shared as several pictures of one size (an Instagram post of several), not one tall
 // image; the preview steps through them and the button saves them all.
+// Owner, 2026-12-21: the hadith film plays in the story itself, as a third way to read it; it runs on its own at the pace
+// picked, a tap on it moves to the next turn, and the bar over it goes to any page.
+test('the studio plays a drawn story, a tap moves to the next turn and the bar to a page', async ({ page }) => {
+  await open(page, '/story?slug=islam-of-dimad');
+  await page.getByRole('tab', { name: 'الاستوديو' }).click();
+  await expect.poll(() => page.frames().length).toBeGreaterThan(1);
+  const film = page.frames().find(frame => frame !== page.mainFrame())!;
+  await expect.poll(() => film.evaluate(() => typeof (window as unknown as { pages?: unknown }).pages), { timeout: 20_000 }).toBe('object');
+  const now = () => film.evaluate(() => { const live = window as unknown as { pausedAt: number; start: number; total: number }; return Math.min((live.pausedAt || performance.now()) - live.start, live.total); });
+  await page.getByRole('button', { name: 'إيقاف مؤقت' }).click();
+  const held = await now();
+  await expect.poll(now).toBe(held);
+  await page.getByRole('button', { name: 'الدور التالي' }).click();
+  await expect.poll(now).toBeGreaterThan(held);
+  const pages = page.getByRole('button', { name: /^الصفحة / });
+  const count = await pages.count();
+  expect(count).toBeGreaterThan(1);
+  await pages.last().click();
+  const last = await film.evaluate(() => (window as unknown as { starts: number[] }).starts.at(-1)!);
+  await expect.poll(now).toBeGreaterThanOrEqual(last);
+  await page.getByRole('button', { name: 'ابدأ من جديد' }).click();
+  await expect.poll(now).toBeLessThan(last);
+});
+
 test('a drawn story is shared as several pictures', async ({ page }) => {
   await open(page, '/story?slug=islam-of-dimad');
   await page.getByRole('button', { name: 'شارك إسلام ضماد الأزدي' }).click();

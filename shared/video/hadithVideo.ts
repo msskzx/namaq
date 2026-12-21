@@ -39,10 +39,10 @@ export const HADITH_MOTION = {
   chips: 450,
 };
 
-export type HadithVideoInput = { film: HadithFilm; look: HadithLook; speed: number; types?: string[] };
+export type HadithVideoInput = { film: HadithFilm; look: HadithLook; speed: number; types?: string[]; live?: boolean };
 
 export function hadithVideoPage(input: HadithVideoInput) {
-  const data = { film: input.film, look: input.look, speed: input.speed, types: input.types ?? VIDEO_TYPES, frame: HADITH_FRAME, safe: HADITH_SAFE, layout: HADITH_LAYOUT, motion: HADITH_MOTION };
+  const data = { film: input.film, look: input.look, speed: input.speed, types: input.types ?? VIDEO_TYPES, frame: HADITH_FRAME, safe: HADITH_SAFE, layout: HADITH_LAYOUT, motion: HADITH_MOTION, live: !!input.live };
   return (fontFace = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${input.look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
 <body><canvas width="${HADITH_FRAME.width}" height="${HADITH_FRAME.height}"></canvas><script>
@@ -52,6 +52,8 @@ ${PROGRESS}
 ${RECORD}
 ${FILM}
 ${PAUSE}
+${input.live ? PLAY : ''}
+${START}
 </script></body></html>`;
 }
 
@@ -65,14 +67,18 @@ var ease = function (v) { v = clamp(v); return v < 0.5 ? 4 * v * v * v : 1 - Mat
 var back = function (v, s) { v = clamp(v) - 1; return 1 + (s + 1) * v * v * v + s * v * v; };
 var lerp = function (a, b, v) { return a + (b - a) * v; };
 var colourOf = function (who) { var one = film.cast.filter(function (c) { return c.who === who; })[0]; return look.slots[one ? one.slot % look.slots.length : 0]; };
+var GLUED = /^[ﷺ.,:;!?،؛؟)»"']/;
 function font(size, bold) { ctx.font = (bold ? 'bold ' : '') + size + 'px ' + look.ui; }
 function measure(word, size) { font(size); return ctx.measureText(word).width; }
 
 function wrap(words, size, width) {
   var space = measure(' ', size), lines = [], line = [], used = 0;
   words.forEach(function (word) {
-    var w = measure(word, size);
-    if (line.length && used + space + w > width) { lines.push({ words: line, width: used }); line = []; used = 0; }
+    var w = measure(word, size), carried = [];
+    if (line.length && used + space + w > width) {
+      if (GLUED.test(word) && line.length > 1) { carried = line.splice(-1); used -= space + carried[0].width; }
+      lines.push({ words: line, width: used }); line = carried; used = carried.length ? carried[0].width : 0;
+    }
     line.push({ text: word, width: w }); used += (line.length > 1 ? space : 0) + w;
   });
   if (line.length) lines.push({ words: line, width: used });
@@ -133,8 +139,10 @@ function place(blocks, size) {
     var x = right, space = measure(' ', size);
     line.words.forEach(function (word) { words.push({ text: word.text, x: x, width: word.width, y: top + lh / 2, size: size, colour: colour }); x -= word.width + space; });
   }
+  var firsts = [];
   blocks.forEach(function (block, i) {
     if (i) y += size * L.gap;
+    firsts.push(words.length);
     var box = blockBox(block, size);
     if (block.kind === 'narration') { box.lines.forEach(function (line) { setLine(line, S.right, y, look.muted); y += lh; }); return; }
     box.lead.forEach(function (line) { setLine(line, block.start ? S.right : S.left + line.width, y, look.muted); y += lh; });
@@ -149,7 +157,7 @@ function place(blocks, size) {
     y += box.bubble.height;
   });
   var speakers = blocks.filter(function (b) { return b.kind === 'turn'; }).map(function (b) { return b.who; });
-  return { words: words, bubbles: bubbles, speakers: film.cast.map(function (c) { return c.who; }).filter(function (s) { return speakers.indexOf(s) >= 0; }) };
+  return { words: words, bubbles: bubbles, firsts: firsts, speakers: film.cast.map(function (c) { return c.who; }).filter(function (s) { return speakers.indexOf(s) >= 0; }) };
 }
 
 function chipWidth(c, size) { font(size); return size * 0.94 + ctx.measureText(c.label).width; }
@@ -325,6 +333,56 @@ function draw(t) {
   drawHead(t);
 }
 
-var holder = { complete: true };
-record(canvas, INPUT.types, draw, function (go) { ready(holder, [look.ui], function () { schedule(); draw(0); go(total); }); });
 `;
+
+const START = String.raw`
+var holder = { complete: true };
+(INPUT.live ? play : function (draw, when) { record(canvas, INPUT.types, draw, when); })(draw, function (go) { ready(holder, [look.ui], function () { schedule(); draw(0); go(total); }); });
+`;
+
+const PLAY = String.raw`
+function stops() {
+  var all = [];
+  pages.forEach(function (page, p) {
+    all.push(starts[p]);
+    page.firsts.forEach(function (i) { if (wordAt[p][i] !== undefined) all.push(wordAt[p][i]); });
+    bubbleAt[p].forEach(function (t) { all.push(t); });
+  });
+  return all.sort(function (a, b) { return a - b; });
+}
+function seek(to) { var now = performance.now(); start = now - Math.max(0, Math.min(to, total)); if (pausedAt) pausedAt = now; }
+function play(draw, when) {
+  var page = -1, ended = false;
+  function frame() {
+    var t = Math.min((pausedAt || performance.now()) - start, total), p = current(t);
+    draw(t);
+    progress(t, total);
+    if (p !== page) { page = p; send({ type: 'page', at: p, count: pages.length }); }
+    if (t >= total && !ended) { ended = true; hold(); send({ type: 'done' }); }
+    if (t < total) ended = false;
+    requestAnimationFrame(frame);
+  }
+  function steer(event) {
+    var data; try { data = JSON.parse(event.data); } catch (e) { return; }
+    var t = Math.min((pausedAt || performance.now()) - start, total);
+    if (data.type === 'restart') { seek(0); go(); }
+    if (data.type === 'page' && typeof data.at === 'number' && starts[data.at] !== undefined) seek(starts[data.at] + (data.at ? M.swipe : 0));
+    if (data.type === 'next') { var later = stops().filter(function (s) { return s > t + 60; })[0]; seek(later === undefined ? total : later); }
+  }
+  window.addEventListener('message', steer); document.addEventListener('message', steer);
+  when(function (length) { total = length; start = performance.now(); started(); requestAnimationFrame(frame); });
+}
+`;
+
+export type StudioMessage = { type: 'progress'; at: number; total: number } | { type: 'page'; at: number; count: number } | { type: 'done' };
+
+export function readStudioMessage(text: string): StudioMessage | null {
+  let parsed: unknown;
+  try { parsed = JSON.parse(text); } catch { return null; }
+  if (!parsed || typeof parsed !== 'object') return null;
+  const { type, at, total, count } = parsed as { type?: unknown; at?: unknown; total?: unknown; count?: unknown };
+  if (type === 'done') return { type };
+  if (type === 'progress' && typeof at === 'number' && typeof total === 'number' && total > 0) return { type, at: Math.min(at, total), total };
+  if (type === 'page' && typeof at === 'number' && typeof count === 'number' && count > 0 && at >= 0 && at < count) return { type, at, count };
+  return null;
+}

@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Clapperboard, Pause, Play, RotateCcw, Send, Timer } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { closeStudio, openStudio, pause, play, setPrefs, SPEEDS, stop, TIMERS, useGrowth } from '@/lib/growPlayer';
@@ -6,6 +6,7 @@ import type { StudioKind } from '@/lib/growPlayer';
 import type { Palette } from '@/lib/theme';
 import IconButton, { StandardButton } from '@/ui/IconButton';
 import CycleChip from '@/ui/CycleChip';
+import StepBar from '@/ui/StepBar';
 
 const next = <T,>(list: T[], value: T) => list[(list.indexOf(value) + 1) % list.length];
 
@@ -46,15 +47,9 @@ export function StudioProgress({ palette }: { palette: Palette }) {
   const growth = useGrowth();
   if (!growth.studio || !growth.total) return null;
   return (
-    <View style={{ direction: 'rtl', flexDirection: 'row', gap: 4, paddingHorizontal: 12, paddingTop: 6 }}>
-      {Array.from({ length: growth.total }, (_, i) => {
-        const done = growth.status === 'done' || (growth.status !== 'idle' && i <= growth.at);
-        return (
-          <Pressable key={i} onPress={() => void play(i)} hitSlop={{ top: 12, bottom: 12, left: 2, right: 2 }} accessibilityRole="button" accessibilityLabel={`${LABELS[growth.kind].from} ${num(i + 1)}`} style={{ flex: 1, height: 20, justifyContent: 'center' }}>
-            <View style={{ height: 4, borderRadius: 2, backgroundColor: done ? palette.green : palette.rule }} />
-          </Pressable>
-        );
-      })}
+    <View style={{ paddingHorizontal: 12, paddingTop: 6 }}>
+      <StepBar count={growth.total} done={i => growth.status === 'done' || (growth.status !== 'idle' && i <= growth.at)} onStep={i => void play(i)}
+        label={i => `${LABELS[growth.kind].from} ${num(i + 1)}`} palette={palette} />
     </View>
   );
 }

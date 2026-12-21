@@ -9,8 +9,8 @@ import VideoSheet from './VideoSheet';
 
 type Speed = (typeof FILM_SPEEDS)[number];
 
-export default function HadithVideo({ told, title, source, open, onClose, palette }: { told: Told; title: string; source: string; open: boolean; onClose: () => void; palette: Palette }) {
-  const [speed, setSpeed] = useState<Speed>(1);
+export default function HadithVideo({ told, title, source, open, onClose, palette, speed: from = 1 }: { told: Told; title: string; source: string; open: boolean; onClose: () => void; palette: Palette; speed?: Speed }) {
+  const [speed, setSpeed] = useState<Speed>(from);
   const page = useMemo(() => (!open ? null : hadithVideoPage({
     film: hadithFilm(told, title, source, palette.slots.length),
     look: { paper: palette.paper, ink: palette.ink, muted: palette.muted, slots: palette.slots, ui: `"${UI_FONT}"` },

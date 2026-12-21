@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, Send } from 'lucide-react-native';
-import { DRAW_MODES, type DrawMode } from '@shared/hadith';
+import { STORY_MODES, type StoryMode } from '@shared/hadith';
+import HadithStudio from '@/components/HadithStudio';
 import { unitSharh, unitWords, type UnitReport, type UnitSharh } from '@shared/hadith/reportText';
 import Preserved from '@/ui/Preserved';
 import { Text } from '@/ui/Text';
@@ -61,7 +62,7 @@ export default function HadithUnitScreen() {
   const topSpace = useTopBarSpace();
   const { unit: id = '' } = useLocalSearchParams<{ unit?: string }>();
   const view = hadithUnit(id);
-  const [mode, setMode] = useState<DrawMode>('drawing');
+  const [mode, setMode] = useState<StoryMode>('drawing');
   const hadith = useMemo(() => view?.reports.filter(report => report.voice !== 'AUTHOR') ?? [], [view]);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   if (!view) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
@@ -86,13 +87,13 @@ export default function HadithUnitScreen() {
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, textAlign: 'right' }}>{view.book}</Text>
         {view.kitab ? <Text style={{ color: palette.muted, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{view.kitab}، {view.bab}</Text> : null}
         {!isSharh && hadith.some(report => report.scenes.length > 0) && (
-          <Tabs label="طريقة العرض" options={DRAW_MODES} value={mode} onChange={setMode} palette={palette} />
+          <Tabs label="طريقة العرض" options={STORY_MODES} value={mode} onChange={setMode} palette={palette} fill />
         )}
         {!isSharh && hadith.map(report => {
-          const drawing = mode === 'drawing' && report.scenes.length > 0;
+          const drawing = mode !== 'text' && report.scenes.length > 0;
           const scene = reportSceneItem(HADITH.units, view.id, report.id);
           const saves = scene ? { kind: 'hadith-scene' as const, item: scene, text: `${view.book}: ${view.bab ?? view.kitab ?? ''}` } : undefined;
-          const words = drawing ? <DrawnReport report={{ unit: view, report }} chips={false} palette={palette} /> : <UnitWords unit={view} report={report} palette={palette} />;
+          const words = drawing && mode === 'studio' ? <HadithStudio told={{ unit: view, report }} title={view.bab || view.book} source={view.book} palette={palette} /> : drawing ? <DrawnReport report={{ unit: view, report }} chips={false} palette={palette} /> : <UnitWords unit={view} report={report} palette={palette} />;
           return (
             <View key={report.id} style={{ gap: 10 }}>
               {drawing ? <ReportChips report={{ unit: view, report }} palette={palette} /> : null}
