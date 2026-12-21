@@ -211,7 +211,7 @@ function addChips(A, grid) {
   });
 }
 
-function thinkLine(A, y) { A.think = Object.assign(rect(CX - 100, y, 200, 4, 2, null, null), { kind: 'think' }); }
+function thinkLine(A, y) { A.think = Object.assign(rect(SAFE.left + 28, y, W - 56, 4, 2, null, null), { kind: 'think' }); }
 
 function fitted(names, room) {
   var all = names.join('، ');
@@ -414,6 +414,7 @@ function drawScene(t) {
   var under = function (k) { var p = S.B[k] || S.A[k]; return p.kind === 'rect' && (p.under || /^chip|^slot|^mark|^rrow/.test(k)); };
   var order = S.revealIsMove ? pairOrder(S, ids) : ['card'].concat(ids.filter(function (k) { return k !== 'card' && under(k); }), ids.filter(function (k) { return k !== 'card' && !under(k); }));
   var now = S.moves ? movesAt(S, t) : null;
+  var linked = !S.moves && !film.gap && film.body.some(function (w) { return w.marked; }) ? ease.inOut(part(t, T.reveal.start + 250, 500)) : 0;
   if (now) {
     drawHole(S, now);
     if (now.active) { var lifted = ['chip' + now.active.move.chip, 'label' + now.active.move.chip]; order = order.filter(function (k) { return lifted.indexOf(k) < 0; }).concat(lifted); }
@@ -439,7 +440,11 @@ function drawScene(t) {
         var rp = ease.inOut(clamp(reveal / 0.75));
         if (a.role === 'right' && a.kind === 'rect') { q.fill = look.right; q.fillA = rp > 0 ? 1 : 0; sweep = rp; var bump = reveal > 0.6 ? 0.04 * Math.sin(Math.PI * clamp((reveal - 0.6) / 0.4)) : 0; q.w *= 1 + bump; q.h *= 1 + bump; }
         if (a.role === 'right' && a.kind === 'text') { q.colour = mix(look.ink, look.onRight, rp); q.bold = q.font === UI && reveal > 0.4; }
-        if (a.role === 'wrong') alpha *= lerp(1, 0.4, dim);
+        if (a.role === 'wrong') {
+          var wi = +(id.match(/\d+$/) || [0])[0], fold = ease.inOut(part(t, T.hold.start + (wi - (wi > film.right ? 1 : 0)) * 140, 360));
+          alpha *= lerp(1, 0.4, dim) * (1 - fold);
+          if (q.kind === 'rect') { q.w *= 1 - 0.08 * fold; q.h *= 1 - 0.08 * fold; } else q.size *= 1 - 0.08 * fold;
+        }
       }
       if (id === 'think') { alpha *= ease.out(part(t, T.choices.start, T.choices.ms)) * (1 - ease.out(part(t, T.reveal.start, 250))); q.left = 1 - part(t, T.think.start, T.think.ms); }
       p = q;
@@ -480,6 +485,7 @@ function drawScene(t) {
       p = Object.assign({}, b);
       if (b.band) { var s2 = ease.inOut(part(t, T.band.start + (b.row || 0) * 200, T.band.ms)); alpha = s2 > 0 ? 1 : 0; sweep = s2; }
       else if (b.lateAt != null) { var la = ease.out(part(t, T.band.start + b.lateAt * 150, 380)); alpha = la; p.x -= (1 - la) * 10; }
+      else if (id === 'ref' && S.B['chip' + film.right]) { var rf = ease.out(part(t, T.band.start, 500)); alpha = clamp((rf - 0.3) / 0.7); p.y = lerp(S.B['chip' + film.right].y, p.y, rf); }
       else { var fi = ease.out(part(t, exStart + exMs * 0.62 + n * 16, 460)); alpha = fi; p.y += (1 - fi) * 10; }
     }
 
@@ -487,9 +493,11 @@ function drawScene(t) {
       if (alpha <= 0) return;
       var x0 = p.x - p.w / 2, y0 = p.y - p.h / 2;
       ctx.save(); ctx.globalAlpha = 0.4 * alpha; ctx.fillStyle = look.rule; roundRect(x0, y0, p.w, p.h, 2); ctx.fill();
-      ctx.globalAlpha = alpha; ctx.fillStyle = look.muted; roundRect(x0 + p.w * (1 - p.left), y0, Math.max(p.w * p.left, 0.01), p.h, 2); ctx.fill(); ctx.restore();
+      ctx.globalAlpha = alpha; ctx.fillStyle = look.muted; roundRect(x0, y0, Math.max(p.w * p.left, 0.01), p.h, 2); ctx.fill(); ctx.restore();
       return;
     }
+    if (linked && /^mark\d/.test(id)) p = Object.assign({}, p, { fill: mix(look.band, look.right, linked) });
+    if (linked && /^w\d+$/.test(id) && film.body[+id.slice(1)] && film.body[+id.slice(1)].marked) p = Object.assign({}, p, { colour: mix(p.colour, look.onRight, linked) });
     paint(p, alpha, sweep);
   });
 }
@@ -497,8 +505,12 @@ function drawScene(t) {
 function draw(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.fillStyle = look.paper; ctx.fillRect(0, 0, F.width, F.height);
-  var closing = ease.inOut(part(t, T.outro.start, INPUT.fade));
-  if (closing < 1) { ctx.setTransform(K, 0, 0, K, 0, 0); drawScene(t); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+  var leaving = ease.inOut(part(t, T.outro.start, INPUT.fade * 0.6)), closing = ease.inOut(part(t, T.outro.start + INPUT.fade * 0.4, INPUT.fade * 0.6));
+  if (leaving < 1) {
+    var sc = K * (1 - 0.06 * leaving), cy = (SAFE.top + SAFE.bottom) / 2;
+    ctx.setTransform(sc, 0, 0, sc, (K - sc) * CX, (K - sc) * cy); drawScene(t); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (leaving > 0) { ctx.globalAlpha = leaving; ctx.fillStyle = look.paper; ctx.fillRect(0, 0, F.width, F.height); ctx.globalAlpha = 1; }
+  }
   if (closing > 0) outro(ctx, logo, { width: F.width, height: F.height, k: F.width / 390, alpha: closing, paper: look.paper, ink: look.ink, muted: look.muted, ui: UI });
 }
 
