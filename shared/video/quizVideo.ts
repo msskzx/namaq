@@ -26,7 +26,7 @@ export const QUIZ_READ = { least: 1500, perWord: 250, most: 3600 };
 export const QUIZ_STUDY = { least: 800, perWord: 120, most: 5000 };
 export const QUIZ_FADE = 400;
 export const QUIZ_TYPES = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
-export const QUIZ_SOUND = { notes: [660, 880], apart: 0.12, decay: 5, gain: 0.22, after: 200, bed: null as null | { gain: number; pitch: number; grains: number; fade: number } };
+export const QUIZ_SOUND = { notes: [660, 880], apart: 0.12, decay: 5, gain: 0.22, after: 200, bed: { gain: 0.32, pitch: 380, width: 0.6, swell: 2.4, fade: 0.6 } };
 
 export function readWords(film: QuizFilm) {
   return film.choices[film.right].filter(word => !word.br).length * (film.order ? film.choices.length : 1);
@@ -553,10 +553,10 @@ function ding() {
 var sand = null;
 function sandOn() {
   if (!audio || sand) return;
-  var S = INPUT.sound.bed, n = audio.sampleRate * 2, buffer = audio.createBuffer(1, n, audio.sampleRate), d = buffer.getChannelData(0);
-  for (var i = 0; i < n; i++) { var grain = Math.max(0, Math.sin(i / audio.sampleRate * S.grains * 2 * Math.PI + Math.sin(i / 997) * 3)); d[i] = (Math.random() * 2 - 1) * (0.35 + 0.65 * grain * grain); }
+  var S = INPUT.sound.bed, rate = audio.sampleRate, n = Math.round(rate * S.swell * 2), buffer = audio.createBuffer(1, n, rate), d = buffer.getChannelData(0);
+  for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (0.55 + 0.45 * Math.sin(2 * Math.PI * i / rate / S.swell - 1.2));
   var src = audio.createBufferSource(), band = audio.createBiquadFilter(), g = audio.createGain();
-  src.buffer = buffer; src.loop = true; band.type = 'bandpass'; band.frequency.value = S.pitch; band.Q.value = 0.7;
+  src.buffer = buffer; src.loop = true; band.type = 'bandpass'; band.frequency.value = S.pitch; band.Q.value = S.width;
   g.gain.setValueAtTime(0, audio.currentTime); g.gain.linearRampToValueAtTime(S.gain, audio.currentTime + S.fade);
   src.connect(band); band.connect(g); g.connect(audio.out); src.start();
   sand = { src: src, gain: g };
