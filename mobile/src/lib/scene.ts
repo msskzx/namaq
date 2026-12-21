@@ -54,13 +54,14 @@ export type VideoAyah = { key: string; chip: string; name: string; label: string
 export type VideoInput = { scene: TreeScene; beats: Beat[]; look: Look; speed: number; ask: boolean; timer: number; types: string[]; ayat: VideoAyah[] };
 
 
-export type RecorderMessage = { type: 'video'; data: string; mime: string } | { type: 'error' | 'warning'; reason: string } | { type: 'progress'; at: number; total: number };
+export type RecorderMessage = { type: 'video'; data: string; mime: string } | { type: 'error' | 'warning'; reason: string } | { type: 'progress'; at: number; total: number } | { type: 'long' };
 export function readRecorderMessage(text: string): RecorderMessage | null {
   let parsed: unknown;
   try { parsed = JSON.parse(text); } catch { return null; }
   if (!parsed || typeof parsed !== 'object') return null;
   const { type, data, mime, message, at, total } = parsed as { type?: unknown; data?: unknown; mime?: unknown; message?: unknown; at?: unknown; total?: unknown };
   if (type === 'progress' && typeof at === 'number' && typeof total === 'number' && total > 0) return { type, at: Math.min(at, total), total };
+  if (type === 'long') return { type };
   if (type === 'error') return { type: 'error', reason: typeof message === 'string' && message ? message : 'the recorder failed without a message' };
   if (type === 'video' && data === '') return { type: 'error', reason: 'the recording is empty' };
   if (type === 'warning' && typeof message === 'string') return { type, reason: message };

@@ -20,6 +20,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
   const [font, setFont] = useState<string | null>(null);
   const [video, setVideo] = useState<Video | null>(null);
   const [failed, setFailed] = useState(false);
+  const [long, setLong] = useState(false);
   const [paused, setPaused] = useState(false);
   const [shareFailed, setShareFailed] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -32,6 +33,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
     const own = begin();
     setVideo(null);
     setFailed(false);
+    setLong(false);
     setPaused(false);
     setShareFailed(false);
     setMade(null);
@@ -44,6 +46,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
     const said = readRecorderMessage(data);
     if (said?.type === 'video') setVideo({ data: said.data, mime: said.mime });
     if (said?.type === 'progress') setMade({ at: said.at, total: said.total });
+    if (said?.type === 'long') setLong(true);
     if (said?.type === 'error') { reportError('video: record', said.reason); setFailed(true); }
     if (said?.type === 'warning') reportError('video: recorder', said.reason);
   }, []);
@@ -61,7 +64,8 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
           {open && font !== null && <VideoFrame ref={frame} key={own} html={page ? page(font) : recorderPage(input!, font)} onMessage={data => message(own, data)} />}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 64, paddingHorizontal: 20 }}>
-          {failed ? <Text style={{ color: palette.miss }}>لا يمكن تسجيل الفيديو على هذا الجهاز.</Text>
+          {long ? <Text style={{ color: palette.muted }}>هذا السؤال أطول من أن يتّسع له الفيديو.</Text>
+            : failed ? <Text style={{ color: palette.miss }}>لا يمكن تسجيل الفيديو على هذا الجهاز.</Text>
             : video ? <>
               {tools}
               <IconButton centre={roundCentre(true)} name="أعِد" label="إعادة" onPress={again} Icon={RotateCcw} tone="ink" />

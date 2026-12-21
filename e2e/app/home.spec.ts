@@ -216,24 +216,29 @@ test.describe('a new user', () => {
   test('an ayah saved in the mushaf adds no card to the feed of this visit, and the cards on screen stay where they were', async ({ page }) => {
     await open(page, '/');
     const saved = page.getByRole('heading', { name: 'من المحفوظات', exact: true });
-    await page.mouse.move(220, 500);
-    await page.mouse.wheel(0, 1200);
     const height = page.viewportSize()!.height;
     const onScreenHeads = async () => (await page.getByRole('heading').evaluateAll((heads, bottom) => heads.flatMap(head => {
       const box = head.getBoundingClientRect();
-      return box.top > 120 && box.bottom < bottom - 120 ? [`${head.textContent}@${Math.round(box.top)}`] : [];
+      return box.bottom > -bottom && box.top < 2 * bottom ? [`${head.textContent}@${Math.round(box.top)}`] : [];
     }), height));
-    await expect.poll(async () => (await onScreenHeads()).length).toBeGreaterThan(0);
-    // «ابدأ القراءة» grows once its mushaf page draws and pushes the cards under it down, so measure after it has drawn.
+    // A wheel sent before the feed has drawn is lost, and on a busy machine (CI, #1699) one can land after the first
+    // measure: scroll only once «ابدأ القراءة» has drawn its mushaf page, then measure once two reads half a second apart agree.
     await expect(page.getByText('ٱلۡحَمۡدُ', { exact: true }).first()).toBeVisible();
-    // The cards under it come in a moment later on a busy machine (CI, #1699): measure once two reads in a row agree.
-    let before: string[] = [];
-    await expect.poll(async () => {
-      const now = await onScreenHeads();
-      const settled = now.join('|') === before.join('|');
-      before = now;
-      return settled;
-    }, { intervals: [500] }).toBe(true);
+    const settledHeads = async () => {
+      let last: string[] = [];
+      await expect.poll(async () => {
+        const now = await onScreenHeads();
+        const same = now.length > 0 && now.join('|') === last.join('|');
+        last = now;
+        return same;
+      }, { intervals: [500] }).toBe(true);
+      return last;
+    };
+    const top = await settledHeads();
+    await page.mouse.move(220, 500);
+    await page.mouse.wheel(0, 1200);
+    await expect.poll(onScreenHeads).not.toEqual(top);
+    const before = await settledHeads();
     await expect(saved).toHaveCount(0);
     await page.getByRole('tab', { name: 'القرآن', exact: true }).click();
     await page.getByRole('link', { name: 'المصحف', exact: true }).click();
@@ -246,7 +251,7 @@ test.describe('a new user', () => {
     await page.getByRole('button', { name: 'احفظ الآية', exact: true }).click();
     await page.goBack();
     await page.getByRole('tab', { name: 'الرئيسية', exact: true }).click();
-    expect(await onScreenHeads()).toEqual(before);
+    expect(await settledHeads()).toEqual(before);
     await page.mouse.wheel(0, 3000);
     await expect(saved).toHaveCount(0);
   });

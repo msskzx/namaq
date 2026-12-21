@@ -1099,13 +1099,13 @@
  "quran:topics": {
   "command": "npm run quran:topics",
   "pinned": {
-   "quranpedia-surahs": "301f93c2c9b9a27387e1dde2cbc3f1104bd419679ea07b3e893ea898f19c5703"
+   "quranpedia-surahs": "d6012f37c6cf1f1c4006f6b41305fe2d5a330367e7eb51e605cefb4b842f9704"
   },
   "files": {
    "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696"
   },
   "outputs": {
-   "shared/data/quran/surahTopics.json": "9df7c8beb24a6bbd822b9d70ba3691e1e8589a1ac8e2a1612a2c24b00c979a35"
+   "shared/data/quran/surahTopics.json": "a019810750791e699d7c13c02f9d2c44014900fef79e161d0ba9b1332f528461"
   }
  },
  "scenes:umar": {
