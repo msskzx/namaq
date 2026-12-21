@@ -26,7 +26,7 @@ export const QUIZ_READ = { least: 1500, perWord: 250, most: 3600 };
 export const QUIZ_STUDY = { least: 800, perWord: 120, most: 5000 };
 export const QUIZ_FADE = 400;
 export const QUIZ_TYPES = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
-export const QUIZ_SOUND = { notes: [660, 880], apart: 0.12, decay: 5, gain: 0.22, after: 200, sand: { gain: 0.05, pitch: 2600, grains: 38, fade: 0.3 } };
+export const QUIZ_SOUND = { notes: [660, 880], apart: 0.12, decay: 5, gain: 0.22, after: 200, bed: null as null | { gain: number; pitch: number; grains: number; fade: number } };
 
 export function readWords(film: QuizFilm) {
   return film.choices[film.right].filter(word => !word.br).length * (film.order ? film.choices.length : 1);
@@ -553,7 +553,7 @@ function ding() {
 var sand = null;
 function sandOn() {
   if (!audio || sand) return;
-  var S = INPUT.sound.sand, n = audio.sampleRate * 2, buffer = audio.createBuffer(1, n, audio.sampleRate), d = buffer.getChannelData(0);
+  var S = INPUT.sound.bed, n = audio.sampleRate * 2, buffer = audio.createBuffer(1, n, audio.sampleRate), d = buffer.getChannelData(0);
   for (var i = 0; i < n; i++) { var grain = Math.max(0, Math.sin(i / audio.sampleRate * S.grains * 2 * Math.PI + Math.sin(i / 997) * 3)); d[i] = (Math.random() * 2 - 1) * (0.35 + 0.65 * grain * grain); }
   var src = audio.createBufferSource(), band = audio.createBiquadFilter(), g = audio.createGain();
   src.buffer = buffer; src.loop = true; band.type = 'bandpass'; band.frequency.value = S.pitch; band.Q.value = 0.7;
@@ -563,7 +563,7 @@ function sandOn() {
 }
 function sandOff() {
   if (!sand) return;
-  var now = audio.currentTime, fade = INPUT.sound.sand.fade;
+  var now = audio.currentTime, fade = INPUT.sound.bed.fade;
   sand.gain.gain.cancelScheduledValues(now); sand.gain.gain.setValueAtTime(sand.gain.gain.value, now); sand.gain.gain.linearRampToValueAtTime(0, now + fade);
   sand.src.stop(now + fade + 0.05); sand = 'done';
 }
@@ -577,7 +577,7 @@ window.addEventListener('message', hush); document.addEventListener('message', h
 
 function draw(t) {
   if (audio && audio.state === 'suspended' && !pausedAt) audio.resume();
-  if (!sand && t >= T.think.start && t < T.reveal.start) sandOn();
+  if (INPUT.sound.bed && !sand && t >= T.think.start && t < T.reveal.start) sandOn();
   if (sand && sand !== 'done' && t >= T.reveal.start) sandOff();
   if (!rang && t >= (scene && scene.moves ? T.band.start : T.reveal.start) + INPUT.sound.after) { rang = true; ding(); }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
