@@ -1099,7 +1099,7 @@
  "quran:topics": {
   "command": "npm run quran:topics",
   "pinned": {
-   "quranpedia-surahs": "d6012f37c6cf1f1c4006f6b41305fe2d5a330367e7eb51e605cefb4b842f9704"
+   "quranpedia-surahs": "7633f18b61b2f4d5736cb0499041174170d3e54fa7469bb490484db70fbcbc47"
   },
   "files": {
    "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696"
