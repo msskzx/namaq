@@ -2,6 +2,9 @@ import forty from '../../shared/data/hadith/forty.json';
 import units from '../../shared/data/hadith/units.json';
 import { bookUrl } from '../../shared/books';
 import { termNamed, verseOf } from '../../shared/hadith/bayquniyya';
+import type { Page } from '@playwright/test';
+import stories from '../../shared/data/events/stories.json';
+import type { AppStory } from '../../shared/stories/story';
 import { expect, innerHeight, open, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { num } from '../../shared/quran/arabicNumber';
@@ -205,6 +208,59 @@ test('a Sahih hadith told in a sira story is drawn with its speakers on its own 
   await page.getByRole('tab', { name: 'النص' }).click();
   await expect(page.getByText('صاحب السرية', { exact: true }).filter({ visible: true })).toHaveCount(0);
   await expect(page.getByText(/الكوكب الوهاج/).filter({ visible: true })).toHaveCount(0);
+});
+
+type FilmWord = { text: string; x: number; width: number; y: number; size: number };
+type Chip = { x: number; y: number; size: number };
+type Filmed = { speed: number; cast: string[]; words: string[]; drawn: FilmWord[]; cover: Chip[]; safe: { left: number; right: number; bottom: number }; top: number; smallest: number };
+
+async function filmed(page: Page): Promise<Filmed> {
+  await expect.poll(() => page.frames().length).toBeGreaterThan(1);
+  const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
+  await expect.poll(() => recorder.evaluate(() => typeof (window as unknown as { pages?: unknown }).pages), { timeout: 20_000 }).toBe('object');
+  return recorder.evaluate((): Filmed => {
+    type Block = { kind: string; words: string[]; lead?: string[] };
+    const live = window as unknown as { INPUT: { speed: number; safe: Filmed['safe']; layout: { textTop: number; smallest: number }; film: { cast: { label: string }[]; blocks: Block[] } }; pages: { words: FilmWord[] }[]; cover: { chips: Record<string, Chip> } };
+    return { speed: live.INPUT.speed, cast: live.INPUT.film.cast.map(one => one.label), words: live.INPUT.film.blocks.flatMap(block => [...(block.lead ?? []), ...block.words]),
+      drawn: live.pages.flatMap(one => one.words), cover: Object.values(live.cover.chips), safe: live.INPUT.safe, top: live.INPUT.layout.textTop, smallest: live.INPUT.layout.smallest };
+  });
+}
+
+function drawnWell(seen: Filmed) {
+  expect(seen.drawn.map(word => word.text)).toEqual(seen.words);
+  for (const word of seen.drawn) {
+    expect(word.size).toBeGreaterThanOrEqual(seen.smallest);
+    expect(word.x).toBeLessThanOrEqual(seen.safe.right + 0.5);
+    expect(word.x - word.width).toBeGreaterThanOrEqual(seen.safe.left - 0.5);
+    expect(word.y).toBeGreaterThanOrEqual(seen.top);
+    expect(word.y).toBeLessThanOrEqual(seen.safe.bottom);
+  }
+  for (const chip of seen.cover) expect(chip.y + chip.size * 1.5).toBeLessThanOrEqual(seen.safe.bottom);
+}
+
+test('a hadith told with speakers shares as a video: every word once, inside the safe band, at the pace picked (owner, 2026-12-21)', async ({ page }) => {
+  await page.route(bookUrl('muslim'), route => route.abort());
+  await open(page, '/hadith-sahih?book=muslim&n=868');
+  await page.getByRole('button', { name: 'شارك صحيح مسلم ٨٦٨' }).click();
+  await page.getByRole('button', { name: 'شارك كفيديو' }).click();
+  await expect(page.getByRole('progressbar', { name: 'صنع الفيديو' })).toBeVisible({ timeout: 15_000 });
+  const first = await filmed(page);
+  expect(first.cast[0]).toBe('رسول الله ﷺ');
+  drawnWell(first);
+  await page.getByRole('tab', { name: `${num(2)}×` }).click();
+  await expect.poll(async () => (await filmed(page)).speed).toBe(2);
+});
+
+// Hudaybiyyah is the longest drawn story: twenty speakers on its cover and passages too long for one page, which carry on
+// to the next page rather than shrink below the smallest size (review of the video, 2026-12-21).
+test('the longest story films with its whole cast inside the frame and no word below the smallest size', async ({ page }) => {
+  const story = (stories as AppStory[]).find(one => one.slug === 'treaty-of-hudaybiyyah')!;
+  await open(page, `/story?slug=${story.slug}`);
+  await page.getByRole('button', { name: `شارك ${story.name}` }).click();
+  await page.getByRole('button', { name: 'شارك كفيديو' }).click();
+  const seen = await filmed(page);
+  expect(seen.cover.length).toBeGreaterThan(10);
+  drawnWell(seen);
 });
 
 test.describe('the «من أخرجه» card', () => {

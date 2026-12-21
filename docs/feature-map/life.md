@@ -46,7 +46,7 @@ flowchart RL
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:128](../../mobile/src/components/LifeTimeline.tsx#L128) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:128](../../mobile/src/components/LifeTimeline.tsx#L128) |
 | `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:293](../../mobile/src/components/PersonView.tsx#L293) |
-| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:94](../../mobile/src/components/stories/StoryParts.tsx#L94) |
+| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
 | `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:41](../../mobile/src/screens/life.tsx#L41) |
 |  | (onPerson) | [الترجمة](person.md) | [screens/life.tsx:62](../../mobile/src/screens/life.tsx#L62) |
 

@@ -3900,7 +3900,7 @@
  },
  {
   "file": "mobile/src/components/stories/StoryParts.tsx",
-  "line": 94,
+  "line": 104,
   "owner": "StoryLinkRow",
   "key": "onPress",
   "label": null,
@@ -4710,7 +4710,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 74,
+  "line": 77,
   "owner": "SahihPage",
   "key": "onOpen",
   "label": null,
@@ -4723,7 +4723,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 76,
+  "line": 79,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "افتح ‹› ‹›",
@@ -4736,7 +4736,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 100,
+  "line": 103,
   "owner": "InHadith",
   "key": "onPress",
   "label": "‹› · ‹›",
@@ -4749,7 +4749,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 132,
+  "line": 135,
   "owner": "HadithSahihScreen",
   "key": "back",
   "label": null,

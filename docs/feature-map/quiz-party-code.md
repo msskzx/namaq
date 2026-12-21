@@ -12,6 +12,7 @@ flowchart RL
   me -.-> sheet2{{"PageSheet"}}
   me -.-> sheet3{{"SurahSheet"}}
   me -.-> sheet4{{"TieSheet"}}
+  me -.-> sheet5{{"VideoSheet"}}
 ```
 
 ## Ways in
@@ -49,7 +50,7 @@ flowchart RL
 | `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:84](../../mobile/src/components/StoryView.tsx#L84) |
 | `TermChips` | أمثلته في مصطلحات البلاغة | [المصطلح](term.md) | [components/TermSheet.tsx:34](../../mobile/src/components/TermSheet.tsx#L34) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:120](../../mobile/src/components/battles/BattleParts.tsx#L120) |
-| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:94](../../mobile/src/components/stories/StoryParts.tsx#L94) |
+| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
 | `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:23](../../mobile/src/components/tarajim/NameChips.tsx#L23) |
 
 ## Sheets
@@ -59,3 +60,4 @@ flowchart RL
 - `PageSheet`
 - `SurahSheet`
 - `TieSheet`
+- `VideoSheet`

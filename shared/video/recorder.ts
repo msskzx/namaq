@@ -23,6 +23,38 @@ document.addEventListener('visibilitychange', function () {
 });
 `;
 
+export const RECORD = String.raw`
+function send(message) {
+  var text = JSON.stringify(message);
+  if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(text);
+  else if (window.parent !== window) window.parent.postMessage(text, '*');
+}
+window.onerror = function (message) { send({ type: 'error', message: String(message) }); };
+var recorder = { state: 'inactive', pause: function () {}, resume: function () {} }, start = 0;
+function record(canvas, wanted, draw, when) {
+  var types = wanted.filter(function (type) { return window.MediaRecorder && MediaRecorder.isTypeSupported(type); });
+  if (!types.length || !canvas.captureStream) { send({ type: 'error', message: 'unsupported' }); return; }
+  var stream = canvas.captureStream(30), chunks = [], total = 0;
+  recorder = new MediaRecorder(stream, { mimeType: types[0], videoBitsPerSecond: 6000000 });
+  recorder.ondataavailable = function (event) { if (event.data.size) chunks.push(event.data); };
+  recorder.onstop = function () {
+    var blob = new Blob(chunks, { type: types[0].split(';')[0] });
+    var reader = new FileReader();
+    reader.onload = function () { send({ type: 'video', mime: blob.type, data: String(reader.result).split(',')[1] }); };
+    reader.readAsDataURL(blob);
+  };
+  function tick() {
+    if (pausedAt) { requestAnimationFrame(tick); return; }
+    var t = performance.now() - start;
+    draw(Math.min(t, total));
+    progress(t, total);
+    if (t >= total) { recorder.stop(); stream.getTracks().forEach(function (track) { track.stop(); }); return; }
+    requestAnimationFrame(tick);
+  }
+  when(function (length) { total = length; recorder.start(); start = performance.now(); started(); requestAnimationFrame(tick); });
+}
+`;
+
 export const PROGRESS = String.raw`
 var sentTenth = -1;
 function progress(t, total) {
