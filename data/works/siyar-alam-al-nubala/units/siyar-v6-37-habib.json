@@ -310,6 +310,13 @@
       "exact": "وَقِيْلَ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "m_a_hb30_with",
+      "parent": "sp_hb21",
+      "exact": "مُعَاوِيَةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -357,6 +364,18 @@
         {
           "span": "sp_hb27",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_a_hb30_with",
+      "mention": "m_a_hb30_with",
+      "agent": "muawiyah-ibn-abi-sufyan",
+      "basis": [
+        {
+          "span": "siyar-v6-25-muawiyah#sp_mw_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -449,7 +468,8 @@
       "subject": "m_hb2",
       "predicate": "PARTICIPATED_IN",
       "value": {
-        "object": "m_hb28"
+        "object": "m_hb28",
+        "with": "m_a_hb30_with"
       },
       "restsOn": [
         "st_hb22"

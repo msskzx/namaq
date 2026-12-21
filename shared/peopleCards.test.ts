@@ -28,6 +28,13 @@ describe('the «صلة بينهم» cards', () => {
     }
   });
 
+  it('leave out of «ممن شهد» anyone the sources disagree was there', () => {
+    const badr = (battlesJson as AppBattle[]).find(battle => battle.slug === 'badr')!;
+    const disputed = badr.present.filter(person => person.disputed).map(person => person.slug);
+    expect(disputed.length).toBeGreaterThan(0);
+    expect(sources.find(source => source.id === 'present:badr')!.slugs.filter(slug => disputed.includes(slug))).toEqual([]);
+  });
+
   it("name a story's group by the story's own name, never «من» before it, which would break its case («من القينتان يوم العيد»)", () => {
     const qaynatan = sources.find(source => source.id === 'story:' + (storiesJson as { slug: string; name: string }[]).find(story => story.name === 'القينتان يوم العيد')!.slug)!;
     expect(qaynatan.name).toBe('القينتان يوم العيد');

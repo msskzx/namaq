@@ -38,15 +38,19 @@ The five sourced ties reuse the old location claims. Their refs are the same as 
   year need a named source (or a split into two entities).
 - `amr-ibn-awf-ibn-mabdhul` joins Badr from al-Bukhari's entry «عمرو بن عوف حليف بني عامر بن لؤي». The record has no
   source of its own; check that it is the same man (the halif of Banu Amir ibn Lu'ayy) or add the right record.
-- Martyrdom has no model predicate. A model person whose sentence says he was killed at a battle is listed under «ممن
-  شهدها», not with the martyrs, until it has one.
+- OPEN QUESTION, waiting for a book: is a person killed at a battle named under «ممن شهدها» or under «الشهداء»? The
+  owner is not the one to decide it (2026-12-20); a book that lists a battle's people this way decides. Until then a model
+  person whose sentence says he was killed there is listed under «ممن شهدها», since martyrdom has no model predicate.
 - al-Bukhari's chapter entries left unmatched: «حارثة بن الربيع» (the entry's own alias «حارثة بن سراقة» matches),
   سعد بن خولة، ظهير بن رافع، عاصم بن ثابت، عتبان بن مالك، مالك بن ربيعة أبو أسيد (split by our comma rule)، مرارة بن
   الربيع، هلال بن أمية: no record, or a record the entry can't be told apart from.
 
-## Disputed attendances kept off the rosters (owner card, 2026-12-19: keep off and list)
+## Disputed attendances shown «على خلاف» (owner 2026-12-20: state both reports, favour neither)
 
-The person page shows each with its dispute; the battle roster does not. The model marks these `DISPUTED`:
+Was: kept off and listed (owner card, 2026-12-19). Now each is on the roster with «على خلاف», and the person's page shows
+every report with its own quote. Sa'd ibn Ubadah at Badr joins them (Urwah and al-Bukhari say he was there, Ibn Sa'd that
+he was not), and Abu Mas'ud al-Badri at Badr is marked. Uthman and Sa'id ibn Zayd stay off Badr's roster: their only
+source for it is al-Bukhari's list, which counts those given a share, against their cited absence. The model marks these `DISPUTED`:
 
 - غزوة بدر: خزيمة بن ثابت
 - غزوة بدر: معيقيب بن أبي فاطمة الدوسي
@@ -65,3 +69,21 @@ The person page shows each with its dispute; the battle roster does not. The mod
 - معركة اليرموك: أبان بن سعيد
 - معركة اليرموك: عكرمة بن أبي جهل
 - معركة صفين: أبو الهيثم بن التيهان
+
+## Siffin and the Camel by side (owner card 2026-12-20: split by side, from each source; no side named → third list)
+
+Each person's side is the person his own quote says he fought beside (`with` on the attendance: «مع علي», «ميمنة
+معاوية», «جيش علي», «مع عائشة وطلحة والزبير»); the one named is listed first in his own side. Quotes that put one person on two sides leave him on neither, «على خلاف». People whose quotes name no side
+are listed under «ممن شهدها» with no side, waiting for a sentence that says it:
+
+- معركة صفين: عمار بن ياسر، حجر بن عدي، سليمان بن صرد، عبد الله بن جعفر، أبو الهيثم بن التيهان
+- معركة صفين: الضحاك بن قيس: «وكان على عسكر دمشق يوم صفين» names the army, not whom he fought beside
+- معركة الجمل: مروان بن الحكم، زيد بن صوحان
+- Ali is not on the Siffin roster: his battle-file entry is `legacy-unreviewed` and no model sentence places him there.
+- The Camel's «من استشهد يومئذ» lists Talhah and al-Zubayr from the battle file; no quote there says which side.
+- OPEN: Wa'il ibn Hujr's side rests on «وَيُقَالُ» (no named sayer). The roster shows him with Ali with no mark of the
+  book's hedge; how to carry a report's voice onto a roster chip is open.
+- A side's heading names the first person the quote names (Ya'la: «مع عائشة، وطلحة، والزبير» → «مع عائشة»).
+- Hashim ibn Utbah's quote says «فَقُتِلَ يَوْمَئِذٍ» at Siffin, and Khuzaymah's «فَاسْتُشْهِدَ مَعَهُ», yet both are under
+  «ممن شهدها», not with the martyrs (the open question above, until a book decides). Ammar ibn Yasir, the first name
+  people will look for, is under «ممن شهدها» with no side: his roster quote is «رأيت عمارا يوم صفين».

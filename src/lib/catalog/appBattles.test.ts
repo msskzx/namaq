@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { appBattles, appMoments, batchClaims, citeOf } from './appBattles';
 import { legacyUnreviewed } from './types';
+import type { RosterEntry } from '../model/buildDatabase';
 import { appPlaces } from './appPlaces';
 import { loadCatalog } from './loadCatalog';
 
@@ -58,17 +59,29 @@ describe('the app battles', () => {
     expect(roster).not.toContain('uthman-ibn-affan');
   });
 
-  it('keeps a disputed attendance off the roster', () => {
-    const roster = (slug: string) => built.find(battle => battle.slug === slug)!.present.map(person => person.slug);
-    expect(roster('ajnadayn')).not.toContain('ikrimah-ibn-abi-jahl');
-    expect(roster('yarmuk')).not.toContain('ikrimah-ibn-abi-jahl');
+  it('shows an attendance the sources disagree on as «على خلاف», favouring neither report', () => {
+    const disputed = (slug: string) => built.find(battle => battle.slug === slug)!.present.filter(person => person.disputed).map(person => person.slug);
+    expect(disputed('ajnadayn')).toContain('ikrimah-ibn-abi-jahl');
+    expect(disputed('yarmuk')).toContain('ikrimah-ibn-abi-jahl');
+    expect(disputed('badr')).toContain('saad-ibn-ubadah');
+    expect(disputed('badr')).not.toContain('umar-ibn-al-khattab');
+  });
+
+  it("splits Siffin and the Camel by whom each person's own quote puts him beside, the rest on no side", () => {
+    const battle = (slug: string) => built.find(each => each.slug === slug)!;
+    const beside = (slug: string, leader: string) => battle(slug).sides!.find(side => side.beside.slug === leader)!.present.map(person => person.slug);
+    expect(beside('siffin', 'ali-ibn-abi-talib')).toContain('adi-ibn-hatim');
+    expect(beside('siffin', 'muawiyah-ibn-abi-sufyan')).toEqual(expect.arrayContaining(['muawiyah-ibn-abi-sufyan', 'habib-ibn-maslamah']));
+    expect(battle('siffin').present.map(person => person.slug)).toContain('ammar-ibn-yasir');
+    expect(beside('jamal', 'aisha-bint-abi-bakr')).toEqual(['yala-ibn-umayyah']);
+    expect(battle('badr').sides).toBeUndefined();
   });
 
   it("adds a name the model's quotes place at a battle, and drops one owed a quote", () => {
     const legacy = catalog.battles.flatMap(battle => battle.participants.filter(p => p.claims === legacyUnreviewed && p.isMuslim).map(p => ({ battle: battle.slug, person: p.person })))[0];
-    const roster = (rosters: Map<string, Set<string>>) => appBattles(catalog, undefined, undefined, undefined, rosters).find(battle => battle.slug === legacy.battle)!.present.map(person => person.slug);
+    const roster = (rosters: Map<string, Map<string, RosterEntry>>) => appBattles(catalog, undefined, undefined, undefined, rosters).find(battle => battle.slug === legacy.battle)!.present.map(person => person.slug);
     expect(roster(new Map())).not.toContain(legacy.person);
-    expect(roster(new Map([[legacy.battle, new Set([legacy.person])]]))).toContain(legacy.person);
+    expect(roster(new Map([[legacy.battle, new Map([[legacy.person, { disputed: false }]])]]))).toContain(legacy.person);
   });
 
   it('writes a citation the way the app shows it', () => {

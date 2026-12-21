@@ -17,7 +17,7 @@ export function groupSources(stories: readonly { slug: string; name: string; peo
     ...stories.map(story => ({ id: `story:${story.slug}`, name: story.name, slugs: story.people.map(person => person.slug) })),
     ...battles.flatMap(battle => [
       { id: `martyrs:${battle.slug}`, name: `من شهداء ${battle.name}`, slugs: battle.martyrs.map(person => person.slug) },
-      { id: `present:${battle.slug}`, name: `ممن شهد ${battle.name}`, slugs: battle.present.map(person => person.slug) },
+      { id: `present:${battle.slug}`, name: `ممن شهد ${battle.name}`, slugs: battle.present.filter(person => !person.disputed).map(person => person.slug) },
     ]),
   ];
 }

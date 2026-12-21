@@ -293,6 +293,13 @@
       "exact": "النَّبِيِّ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_a_hu_siffin_with",
+      "parent": "sp_hu_siffin",
+      "exact": "عَلِيٍّ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -415,6 +422,18 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_a_hu_siffin_with",
+      "mention": "m_a_hu_siffin_with",
+      "agent": "ali-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "siyar-v3-ali#sp_l_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -502,7 +521,8 @@
       "subject": "m_hu_sf",
       "predicate": "PARTICIPATED_IN",
       "value": {
-        "object": "m_hu_siffin"
+        "object": "m_hu_siffin",
+        "with": "m_a_hu_siffin_with"
       },
       "restsOn": [
         "st_hu_siffin"

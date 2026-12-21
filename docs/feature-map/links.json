@@ -3862,7 +3862,7 @@
  },
  {
   "file": "mobile/src/components/battles/BattleParts.tsx",
-  "line": 116,
+  "line": 120,
   "owner": "People",
   "key": "onPress",
   "label": null,

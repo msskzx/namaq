@@ -7,7 +7,7 @@ export type AppCite = { text: string; cite: string; url?: string };
 export type AppReading = { text: string; refs: AppCite[] };
 export type AppCited<T> = { value: T; refs: AppCite[]; others?: AppReading[] };
 
-export type AppPersonLink = { slug: string; name: string; bukhari?: RosterPlace };
+export type AppPersonLink = { slug: string; name: string; bukhari?: RosterPlace; disputed?: true };
 
 export type AppMoment = {
   title: string;
@@ -29,6 +29,7 @@ export type AppBattle = {
   moments: AppMoment[];
   martyrs: AppPersonLink[];
   present: AppPersonLink[];
+  sides?: { beside: AppPersonLink; present: AppPersonLink[] }[];
 };
 
 export const KIND_NAMES: Record<string, string> = { GHAZWAH: 'غزوة', SARIYYAH: 'سرية', BATTLE: 'معركة' };

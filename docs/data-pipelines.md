@@ -393,19 +393,29 @@ first in `place.refs`; the quiz asks «أين كانت ...؟» only for a tied p
 build database decides who: `openDatabase` (`src/lib/model/database.ts`) is the same database `data:check` fills, and
 its view `model_attendance` holds every `PARTICIPATED_IN` assertion in `data/works` whose subject and object are
 identified (al-Dhahabi's «شهد بدرًا» and the like), leaving out `DISPUTED` and `REJECTED` ones. The view `battle_roster`
-is that, plus cited battle-file entries (`event_person.sourced`) and named lists (`named_in`), minus anyone a cited
-entry says was absent. `battleRosters` (`src/lib/model/rosters.ts`) reads it, and refuses to build while `data:check`
+is that, plus cited battle-file entries and named lists (`named_in`), plus `DISPUTED` attendances. When the sources disagree, the roster
+states both and favours neither (owner, 2026-12-20). A pair is `disputed` («على خلاف» on its chip; each report shows on the person's page)
+when it has a `DISPUTED` attendance, or when a report places the person there and a cited battle-file entry or a model
+`ABSENT_FROM` (`roster_absence`) says he was not. A pair whose only source is a named list, against a cited absence, stays
+off: al-Bukhari's list counts Uthman, who stayed behind with his wife and was given his share, among Badr's people, and
+that says nothing against his absence. Anyone disputed is left out of the «ممن شهد» group cards (`groupSources`). At Siffin and the Camel an attendance's
+`with` names the mention in its own quote of whom he fought beside (model check: only on `PARTICIPATED_IN`, identified as
+an agent, inside a span the attendance rests on); the view `attendance_side` turns it into a side, and the one named is listed first
+in his own side. A person whose quotes put him on two sides is on neither: he goes to the no-side list marked «على خلاف»,
+so both reports stay (owner, 2026-12-20: state both). `appBattles` gives `sides` (one list per person named),
+and `present` keeps those whose quotes name no side (owner card, 2026-12-20).
+`battleRosters` (`src/lib/model/buildDatabase.ts`) reads it, and refuses to build while `data:check`
 has any failing row, even one far from battles or parked in `data/known-failures.json` (a refused row can stay in
 its table and reach a view). A mention
 has at most one live identification (index `one_reading`), so an ambiguous name is never two attendances. `appBattles` keeps only the order: battle-file people first, then the others in Arabic order. A battle-file person with only `legacy-unreviewed` and no model sentence is hidden and stays on the
 unsourced list (owner card, 2026-12-19). Martyrs come from cited battle-file entries only, since martyrdom has no model
-predicate yet; a model person the book says was killed there is listed as present until it has one.
+predicate yet; a model person the book says was killed there is listed under «ممن شهدها». Whether such a person belongs
+under «ممن شهدها» or with the martyrs is an open question until a book settles it (docs/data-pass/battle-places.md).
 For Badr, al-Bukhari's «تسمية من سمي من أهل بدر» in our edition is a source too (its names are the `named_in` rows): `bukhariNamed` in
 `shared/battles/roster.ts` splits the chapter into its entries and takes a person only where an entry starts with one of
 their two-word namings, so a name inside a nasab («أبو حذيفة بن عتبة بن ربيعة») or a bare first name never counts; an
-entry two records could be is left unmatched unless the battle file names one of them. A cited absence in the battle
-file (`ABSENT_FROM`) keeps a person off, whatever the other sources say. Two reports of where a person was killed are
-marked `DISPUTED` in the model and follow the disputed rule.
+entry two records could be is left unmatched unless the battle file names one of them. Two reports of where a person
+was killed (Ikrimah at Ajnadayn or al-Yarmuk) are marked `DISPUTED` in the model, so both rosters show him «على خلاف».
 
 **Story links** (data plan step 6, PR 2) are rows too: `story_source` (each report of a story, `hadith = 1` for a numbered
 Sahih report, whose number a CHECK holds), `story_person` (a person the story names, on a claim or on the report whose
@@ -424,11 +434,29 @@ were (`cousinSide`, `peopleGraph`), so `people.json` and `tarajimTiePairs.json` 
 and the profiles to the same ties. A mention has at most one live reading (the unique index `one_reading`), so no tie or
 roster row is doubled. The people build opens the whole build database, so a row `data:check` refuses anywhere stops it too.
 
+**Every shown row keeps its source text** (owner, 2026-12-20: a fact with no reference is the gap he warned against).
+The batches' claims load as `claim` with their quoted citations in `claim_quote`; a battle-file entry's claims are
+`event_person_claim`; al-Bukhari's list keeps the words that name each person (`named_in.entry`). The view
+`roster_source` gives each roster name with every source that puts it there (a claim, a model assertion, a list
+entry), and `assertion_quote` gives each assertion's spans, its own or its statements'. The view `unquoted` lists
+every shown row with no source text it can open: a roster name whose claims have no quoted citation and no other
+source, a person tie no sentence states (for a marriage, sibling or cousin tie the other side's sentence counts), a
+story person whose only claims have no quoted citation. A list entry, a report and a hadith count as text we hold.
+`data:check` refuses each one, and so does every build that opens the database. The check asks that a text exists,
+not that it supports the row; reading that is the data pass.
+
+A catalog entry marked `legacy-unreviewed` is no source. `storyPersonSources` (`src/lib/model/checkInputs.ts`) is the
+one rule for a story's people: the build database's `story_person` rows and the story's people list in
+`stories.json` both come from it, so a person with only the marker is in neither (owner card, 2026-12-20). The marker
+itself is listed in `data/unsourced-values.json`, which fails CI when it grows, so a new one is never dropped unseen.
+
 **The phone database** (data plan step 8, PR 1): `npm run phone:db`, the last builder of `data:build`, writes
 `.cache/phone/namaq.db` (not committed) from the build database: the same schema with its keys and checks, the views
-turned into plain tables (`battle_roster`, `link_end`, `person_tie` and the views they read), and the check-only tables
-(`record`, `standing_referent`) left out. Its committed record is `shared/db.lock.json`: each table's row count and a
-hash of its rows in key order. It hashes rows, not the file's bytes, which change with the SQLite inside Node. The
+turned into plain tables with declared types (`battle_roster`, `link_end`, `person_tie` and the views they read; `link_end`
+holds each link once), indexes on the columns readers look up by, and the check-only tables (`record`,
+`standing_referent`, `unquoted`) left out. Its committed record is `shared/db.lock.json`: each table's row count, a hash
+of its rows sorted by every column, and a hash of its schema and indexes, so a renamed column or a dropped index shows
+in the diff too. It hashes rows, not the file's bytes, which change with the SQLite inside Node. The
 manifest's stale test rebuilds it, so a pull request that changes any table shows which ones. Nothing in the app reads
 the file yet. The app's content tables, shipping it with an update, and opening it on the phone come next (step 8 work
 plan, /mnt/project-files/data-plan/step8/plan.md).

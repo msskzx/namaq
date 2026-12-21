@@ -565,6 +565,13 @@
       "exact": "مُحَمَّدُ بنُ سَعْدٍ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "m_a_as_siffin_with",
+      "parent": "sp_as_siffin",
+      "exact": "عَلِيٍّ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -699,6 +706,18 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_a_as_siffin_with",
+      "mention": "m_a_as_siffin_with",
+      "agent": "ali-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "siyar-v3-ali#sp_l_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -789,7 +808,8 @@
       "subject": "m_as",
       "predicate": "PARTICIPATED_IN",
       "value": {
-        "object": "m_as_siffin"
+        "object": "m_as_siffin",
+        "with": "m_a_as_siffin_with"
       },
       "restsOn": [
         "st_as_siffin"

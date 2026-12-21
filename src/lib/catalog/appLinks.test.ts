@@ -62,12 +62,14 @@ describe('every story link, both ways (owner, 2026-11-24)', async () => {
     expect(one['person:saad']).toEqual([{ t: 'IN_EVENT', to: 'event:a-story', src: ['hadith:muslim:1779'], at: ['event:a-story'] }]);
   });
 
-  it('refuses a link to a person with no record, or one with no source', () => {
+  it('refuses a link to a person with no record, one with no source, and one whose claim no batch holds', () => {
     expect(built({ events: [story([{ person: 'umar', claims: [] as unknown as Provenance }])] }, ['umar']).problems).toEqual([
       'story_person event=a-story agent=umar source= speaks=0: CHECK constraint failed: source <> \'\'',
     ]);
     expect(built({ events: [story([{ person: 'nobody', claims: ['k'] }])] }).problems.toSorted()).toEqual([
-      'event_person event=a-story agent=nobody role=STORY sourced=1: no agent row for agent=nobody',
+      'event_person event=a-story agent=nobody role=STORY: no agent row for agent=nobody',
+      'event_person_claim event=a-story agent=nobody role=STORY claim=k: no claim row for claim=k',
+      'story_person a-story nobody: shown with no source text to open (docs/data-pipelines.md)',
       'story_person event=a-story agent=nobody source=claim:k speaks=0: no agent row for agent=nobody',
     ]);
   });
