@@ -39,10 +39,12 @@ export const HADITH_MOTION = {
   chips: 450,
 };
 
-export type HadithVideoInput = { film: HadithFilm; look: HadithLook; speed: number; types?: string[]; live?: boolean };
+const STILL_MOTION = { ...HADITH_MOTION, shrink: 1, word: { ...HADITH_MOTION.word, fade: 1, punch: 1 }, bubble: { ...HADITH_MOTION.bubble, pop: 1, fade: 1 }, swipe: 1, chips: 1 };
+
+export type HadithVideoInput = { film: HadithFilm; look: HadithLook; speed: number; types?: string[]; live?: boolean; still?: boolean };
 
 export function hadithVideoPage(input: HadithVideoInput) {
-  const data = { film: input.film, look: input.look, speed: input.speed, types: input.types ?? VIDEO_TYPES, frame: HADITH_FRAME, safe: HADITH_SAFE, layout: HADITH_LAYOUT, motion: HADITH_MOTION, live: !!input.live };
+  const data = { film: input.film, look: input.look, speed: input.speed, types: input.types ?? VIDEO_TYPES, frame: HADITH_FRAME, safe: HADITH_SAFE, layout: HADITH_LAYOUT, motion: input.still ? STILL_MOTION : HADITH_MOTION, live: !!input.live, still: !!input.still };
   return (fontFace = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${input.look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
 <body><canvas width="${HADITH_FRAME.width}" height="${HADITH_FRAME.height}"></canvas><script>
@@ -67,7 +69,7 @@ var ease = function (v) { v = clamp(v); return v < 0.5 ? 4 * v * v * v : 1 - Mat
 var back = function (v, s) { v = clamp(v) - 1; return 1 + (s + 1) * v * v * v + s * v * v; };
 var lerp = function (a, b, v) { return a + (b - a) * v; };
 var colourOf = function (who) { var one = film.cast.filter(function (c) { return c.who === who; })[0]; return look.slots[one ? one.slot % look.slots.length : 0]; };
-var GLUED = /^[ﷺ.,:;!?،؛؟)»"']/;
+var GLUED = /^ﷺ/;
 function font(size, bold) { ctx.font = (bold ? 'bold ' : '') + size + 'px ' + look.ui; }
 function measure(word, size) { font(size); return ctx.measureText(word).width; }
 
@@ -226,6 +228,7 @@ function schedule() {
       times.push(t); t += M.word.step / speed;
     });
     while (pops.length < page.bubbles.length) pops.push(t);
+    if (INPUT.still) { var shown = Math.min.apply(null, times.concat(pops, [t])); times = times.map(function () { return shown; }); pops = pops.map(function () { return shown; }); }
     wordAt.push(times); bubbleAt.push(pops);
     t += M.pageHold / speed;
   });

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { Pause, Play, RotateCcw, Send } from 'lucide-react-native';
 import type { Told } from '@shared/hadith/reportText';
 import { num } from '@shared/quran/arabicNumber';
@@ -27,13 +28,15 @@ export default function HadithStudio({ told, title, source, palette }: { told: T
   const [page, setPage] = useState({ at: 0, count: 0 });
   const [filming, setFilming] = useState(false);
   const frame = useRef<FrameHandle>(null);
+  const still = useReducedMotion();
   useOnChange([], () => { fontFace().then(setFont, error => { reportError('studio: load font', error); setFont(''); }); });
   const html = useMemo(() => (font === null ? null : hadithVideoPage({
     film: hadithFilm(told, title, source, palette.slots.length),
     look: { paper: palette.paper, ink: palette.ink, muted: palette.muted, slots: palette.slots, ui: `"${UI_FONT}"` },
     speed,
     live: true,
-  })(font)), [font, told, title, source, palette, speed]);
+    still,
+  })(font)), [font, told, title, source, palette, speed, still]);
   const send = (message: object) => frame.current?.send(message);
   const heard = (text: string) => {
     const said = readStudioMessage(text);
@@ -57,7 +60,7 @@ export default function HadithStudio({ told, title, source, palette }: { told: T
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         <CycleChip label={`سرعة الكلمات ${num(speed)}×`} text={`${num(speed)}×`} onPress={changeSpeed} palette={palette} />
-        <IconButton name={done ? 'أعِد' : paused ? 'تابع' : 'أوقف'} label={done ? 'إعادة' : paused ? 'متابعة' : 'إيقاف مؤقت'} onPress={toggle} Icon={paused ? Play : Pause} tone="ink" />
+        <IconButton name={done ? 'شاهد' : paused ? 'تابع' : 'أوقف'} label={done ? 'شاهد من البداية' : paused ? 'متابعة' : 'إيقاف مؤقت'} onPress={toggle} Icon={paused ? Play : Pause} tone="ink" />
         <IconButton name="أعِد" label="ابدأ من جديد" onPress={restart} Icon={RotateCcw} tone="ink" />
         <IconButton name="فيديو" label="شارك كفيديو" onPress={() => { send({ type: 'pause' }); setPaused(true); setFilming(true); }} Icon={Send} tone="ink" />
       </View>

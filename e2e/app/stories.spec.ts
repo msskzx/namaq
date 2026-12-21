@@ -75,6 +75,22 @@ test('the studio plays a drawn story, a tap moves to the next turn and the bar t
   await expect.poll(now).toBeLessThan(last);
 });
 
+test.describe('with Reduce Motion on', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  // Review of #1700, 2026-12-21 (Apple HIG, Reduce Motion): the studio shows each page whole, not word by word.
+  test('the studio shows each page of the story at once', async ({ page }) => {
+    await open(page, '/story?slug=islam-of-dimad');
+    await page.getByRole('tab', { name: 'الاستوديو' }).click();
+    await expect.poll(() => page.frames().length).toBeGreaterThan(1);
+    const film = page.frames().find(frame => frame !== page.mainFrame())!;
+    await expect.poll(() => film.evaluate(() => typeof (window as unknown as { pages?: unknown }).pages), { timeout: 20_000 }).toBe('object');
+    const times = await film.evaluate(() => (window as unknown as { wordAt: number[][] }).wordAt.map(page => new Set(page).size));
+    expect(times.length).toBeGreaterThan(1);
+    for (const kinds of times) expect(kinds).toBe(1);
+  });
+});
+
 test('a drawn story is shared as several pictures', async ({ page }) => {
   await open(page, '/story?slug=islam-of-dimad');
   await page.getByRole('button', { name: 'شارك إسلام ضماد الأزدي' }).click();
