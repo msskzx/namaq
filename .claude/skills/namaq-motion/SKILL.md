@@ -11,7 +11,7 @@ No glow, neon, glitch or particles. No big or repeated bounce; a small settle is
 ## Text rules
 - Smallest moving piece = a whole word, marks included. Never letters (Arabic joining).
 - Book text exact: never add, drop or repeat a word. Each word drawn once, in source order (guard: shared/preserved.test.ts).
-- Ayat in Hafs through AyahFlow. Names vowelled from Siyar.
+- Ayat in Hafs through AyahFlow in the app; on a canvas, the Hafs font with the same words (the oneQuranText `DRAWN` list). Names vowelled from Siyar.
 - The Prophet ﷺ always comes first in any list of speakers or names.
 - No people drawn. Every drawn element comes from a word in the text, with a reference.
 
