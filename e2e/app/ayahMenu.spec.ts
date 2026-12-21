@@ -1,13 +1,20 @@
 import { expect, longPress, open, mushafAt, readerPage, stored, swipePager, tapOutside, test } from './fixtures';
+import type { Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 
 // The reader's long-press menu on every ayah view (owner, 2026-11-22; /mnt/project-files/ayah-page/agreed.md part 4):
 // the same buttons as the mushaf's, with the mushaf first and the ayah's page first of the tools (owner, 2026-11-28).
+// The ayah page's own card, not a neighbour ayah's page the pager keeps drawn beside it (its opening card can hold «مَا» too).
+const firstWord = (page: Page) => page.locator('div')
+  .filter({ has: page.getByRole('button', { name: `افتح ${S(93)} ٣ في المصحف` }) })
+  .filter({ has: page.getByText('مَا', { exact: true }) }).last()
+  .getByText('مَا', { exact: true }).first();
+
 test.describe('a long press on an ayah off the mushaf', () => {
   test('on the ayah page, opens the reader\'s menu: its sheets, its marks, and the mushaf at the ayah', async ({ page }) => {
     await open(page, '/ayah?key=93:3');
     // The ayah's first word, in the card above its row of buttons (each word is its own run).
-    const ayah = page.getByText('مَا', { exact: true }).first();
+    const ayah = firstWord(page);
     await longPress(page, ayah);
     await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
     // On its own page, the menu does not offer the page again.
@@ -45,7 +52,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
 
   test('opens the mushaf at the ayah from the menu', async ({ page }) => {
     await open(page, '/ayah?key=93:3');
-    await longPress(page, page.getByText('مَا', { exact: true }).first());
+    await longPress(page, firstWord(page));
     await page.getByRole('button', { name: 'في المصحف', exact: true }).last().click();
     await mushafAt(page, '93:3', 596);
   });
@@ -100,7 +107,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     const held = { ayah: 'rgb(246, 220, 154)', word: 'rgb(230, 177, 62)' };
     expect(await banded(held.ayah)).toBe(0);
     expect(await banded(held.word)).toBe(0);
-    await longPress(page, page.getByText('مَا', { exact: true }).first());
+    await longPress(page, firstWord(page));
     await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
     await expect.poll(() => banded(held.ayah)).toBeGreaterThan(0);
     await expect.poll(() => banded(held.word)).toBeGreaterThan(0);
@@ -111,7 +118,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
 
   test('holding a word and dragging selects words, as in the mushaf: they turn yellow and the menu acts on them (owner, 2026-12-03)', async ({ page }) => {
     await open(page, '/ayah?key=93:3');
-    const first = page.getByText('مَا', { exact: true }).first();
+    const first = firstWord(page);
     const box = (await expect.poll(() => first.boundingBox()).not.toBeNull().then(() => first.boundingBox()))!;
     const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     await page.mouse.move(start.x, start.y);
@@ -131,7 +138,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
 
   test('a drag that comes back to the first word leaves that word selected, and «نسيت» still offers it', async ({ page }) => {
     await open(page, '/ayah?key=93:3');
-    const first = page.getByText('مَا', { exact: true }).first();
+    const first = firstWord(page);
     const box = (await expect.poll(() => first.boundingBox()).not.toBeNull().then(() => first.boundingBox()))!;
     const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     await page.mouse.move(start.x, start.y);
@@ -150,7 +157,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     const silence = await import('node:fs').then(fs => fs.readFileSync('mobile/assets/silence.mp3'));
     await page.route(/\.mp3($|\?)/, route => route.fulfill({ body: silence, contentType: 'audio/mpeg' }));
     await open(page, '/ayah?key=93:3');
-    await longPress(page, page.getByText('مَا', { exact: true }).first());
+    await longPress(page, firstWord(page));
     await page.getByRole('button', { name: 'استمع من هذه الآية' }).click();
     const bar = page.getByRole('toolbar', { name: 'الاستماع' });
     await expect(bar).toBeVisible();
@@ -172,7 +179,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     const silence = await import('node:fs').then(fs => fs.readFileSync('mobile/assets/silence.mp3'));
     await page.route(/\.mp3($|\?)/, route => route.fulfill({ body: silence, contentType: 'audio/mpeg' }));
     await open(page, '/ayah?key=93:3');
-    await longPress(page, page.getByText('مَا', { exact: true }).first());
+    await longPress(page, firstWord(page));
     await page.getByRole('button', { name: 'استمع من هذه الآية' }).click();
     await page.getByRole('tab', { name: 'القرآن' }).click();
     await page.getByRole('link', { name: 'المصحف', exact: true }).click();
@@ -201,4 +208,17 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await swipePager(page, -2);
     await expect(strip.getByRole('tab', { name: 'الإعراب', exact: true })).toHaveAttribute('aria-selected', 'true');
   });
+});
+
+// Owner, 2026-12-20: a tap on a card's part that has no tap of its own opens what its «افتح» opens; ayah words keep only
+// their long press.
+test('on the ayah page, a held word opens its menu and stays, and a short tap on the ayah opens the mushaf at it', async ({ page }) => {
+  await open(page, '/ayah?key=93:3');
+  await longPress(page, firstWord(page));
+  await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
+  await expect(page).toHaveURL(/\/ayah\?key=93(%3A|:)3/);
+  await tapOutside(page);
+  await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toHaveCount(0);
+  await firstWord(page).click();
+  await expect(page).toHaveURL(/\/mushaf\?at=93(%3A|:)3/);
 });

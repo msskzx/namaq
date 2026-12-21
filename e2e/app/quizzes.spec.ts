@@ -78,6 +78,18 @@ test("the quizzes tab: a science's tree puts the tapped kind's question on the p
 
 // Owner, 2026-12-16: choice rows sat against the outer card's border. They keep an inset inside it, with a
 // smaller corner than the card's, and the strip stays full-bleed at its foot.
+// Owner, 2026-12-20 (screenshot): two tiles side by side have one height, whatever the length of their lines.
+test('the quizzes tab sets each row of tiles to one height', async ({ page }) => {
+  await open(page, '/quizzes');
+  const sciences = ['علوم القرآن', 'علوم اللغة العربية', 'علوم الحديث', 'السيرة والتاريخ'];
+  await expect(page.getByRole('link', { name: sciences[0], exact: true })).toBeVisible();
+  const boxes = await Promise.all(sciences.map(name => page.getByRole('link', { name, exact: true }).boundingBox()));
+  const rows = new Map<number, number[]>();
+  for (const box of boxes) rows.set(Math.round(box!.y), [...(rows.get(Math.round(box!.y)) ?? []), Math.round(box!.height)]);
+  expect([...rows.values()].some(heights => heights.length > 1)).toBe(true);
+  for (const heights of rows.values()) expect(new Set(heights).size).toBe(1);
+});
+
 test('quiz choices sit inside the card with an inset, and the strip stays full-bleed', async ({ page }) => {
   await open(page, '/quiz/science?id=history');
   await page.getByRole('radio', { name: 'ما الكنية؟', exact: true }).click();
@@ -571,4 +583,26 @@ test.describe('«رتّب سور الجزء» in a long juz', () => {
     await drag(page, row(78), { x: first.x + first.width / 2, y: check.y - 30 }, 6000);
     await expect(row(114)).toHaveAccessibleName(`${num(114)}، ${lifted}`);
   });
+});
+
+test('a quiz card shares as a video: the question, then its answer, inside the safe band, with a progress bar while it records (owner, 2026-12-20)', async ({ page }) => {
+  await open(page, '/quizzes');
+  await page.getByRole('link', { name: 'علوم القرآن' }).click();
+  await page.getByRole('radio', { name: 'ما المعنى؟', exact: true }).click();
+  await page.getByRole('button', { name: 'شارك البطاقة' }).click();
+  await page.getByRole('button', { name: 'شارك كفيديو' }).click();
+  await expect(page.getByRole('progressbar', { name: 'صنع الفيديو' })).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => page.frames().length).toBeGreaterThan(1);
+  const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
+  type Shot = { uri: string; width: number; height: number };
+  type Input = { question: Shot; answer: Shot; layout: { x: number; scale: number; shotY: number; lineY: number }; safe: { left: number; right: number; top: number; bottom: number } };
+  await expect.poll(() => recorder.evaluate(() => typeof (window as unknown as { INPUT?: unknown }).INPUT)).toBe('object');
+  const input = await recorder.evaluate(() => (window as unknown as { INPUT: Input }).INPUT);
+  expect(input.question.uri).not.toBe(input.answer.uri);
+  const { layout, safe } = input;
+  expect(layout.x).toBeGreaterThanOrEqual(safe.left - 0.5);
+  expect(layout.x + input.question.width * layout.scale).toBeLessThanOrEqual(safe.right + 0.5);
+  expect(layout.shotY).toBeGreaterThanOrEqual(safe.top - 0.5);
+  expect(layout.shotY + Math.max(input.question.height, input.answer.height) * layout.scale).toBeLessThanOrEqual(safe.bottom + 0.5);
+  await expect(page.getByRole('button', { name: 'شارك الفيديو' })).toBeVisible({ timeout: 30_000 });
 });

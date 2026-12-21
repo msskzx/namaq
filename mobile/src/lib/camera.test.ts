@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampCamera, fitCamera, pickDirection, settleCamera, zoomAt } from './camera';
+import { clampCamera, coverCamera, coverScale, fitCamera, pickDirection, settleCamera, zoomAt } from './camera';
 
 const view = { width: 400, height: 600 };
 const wide = { width: 1600, height: 600 };
@@ -31,6 +31,36 @@ describe('tree camera', () => {
     const camera = clampCamera({ s: 1, x: 200, y: -5000 }, wide, view);
     expect(camera).toEqual({ s: 1, x: 0, y: 0 });
     expect(clampCamera({ s: 1, x: -5000, y: 0 }, wide, view).x).toBe(400 - 1600);
+  });
+});
+
+describe('a map camera over a picture larger than the screen', () => {
+  const picture = { width: 800, height: 1200 };
+  const covers = (camera: { s: number; x: number; y: number }) => {
+    expect(camera.x).toBeLessThanOrEqual(0);
+    expect(camera.y).toBeLessThanOrEqual(0);
+    expect(camera.x + picture.width * camera.s).toBeGreaterThanOrEqual(view.width - 1e-9);
+    expect(camera.y + picture.height * camera.s).toBeGreaterThanOrEqual(view.height - 1e-9);
+  };
+
+  it('never shows past the picture edge, however far a drag or a pinch goes (owner, 2026-12-21: black spots while moving)', () => {
+    for (const s of [0.05, 0.3, 0.5, 1, 2, 7.9]) {
+      for (const x of [-9000, -500, 0, 300, 9000]) {
+        for (const y of [-9000, -700, 0, 400, 9000]) covers(coverCamera({ s, x, y }, picture, view, 8));
+      }
+    }
+  });
+
+  it('stops a pinch out where the picture just fills the screen, and leaves a camera already inside alone', () => {
+    const start = { s: 1, x: -200, y: -300 };
+    const held = coverCamera({ s: 0.1, x: 0, y: 0 }, picture, view, 8);
+    expect(held.s).toBe(coverScale(picture, view));
+    covers(held);
+    expect(coverCamera(start, picture, view, 8)).toEqual(start);
+  });
+
+  it('never zooms past the most it is given', () => {
+    expect(coverCamera({ s: 20, x: 0, y: 0 }, picture, view, 5).s).toBe(5);
   });
 });
 

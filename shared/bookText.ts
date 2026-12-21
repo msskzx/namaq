@@ -2,7 +2,7 @@
 const BOOK = Symbol('bookText');
 
 export type BookText = { readonly [BOOK]: string };
-export type BookId = 'gharib' | 'mufradat' | 'adhkar' | 'bayquniyya' | 'mukhtar' | 'maqayis' | 'itqan' | 'talkhis' | 'iskafi' | 'kirmani' | 'zubayr' | 'sadi' | 'ukbari' | 'bukhari' | 'muslim' | 'siyar' | 'fath' | 'kashshaf' | 'tirmidhi' | 'abudawud' | 'nasai' | 'ibnmajah' | 'ahmad' | 'darimi' | 'muwatta' | 'daraqutni' | 'bayhaqi' | 'abd' | 'nawawi' | 'ibnrajab' | 'tuhfa' | 'nataij' | 'mustu';
+export type BookId = 'gharib' | 'mufradat' | 'adhkar' | 'bayquniyya' | 'mukhtar' | 'maqayis' | 'itqan' | 'talkhis' | 'iskafi' | 'kirmani' | 'zubayr' | 'sadi' | 'ukbari' | 'bukhari' | 'muslim' | 'siyar' | 'fath' | 'kashshaf' | 'tirmidhi' | 'abudawud' | 'nasai' | 'ibnmajah' | 'ahmad' | 'darimi' | 'muwatta' | 'daraqutni' | 'bayhaqi' | 'abd' | 'nawawi' | 'ibnrajab' | 'tuhfa' | 'nataij' | 'mustu' | 'tibyan';
 export type Passage = { readonly book: BookId; readonly at: number; readonly text: BookText; readonly cut?: boolean };
 
 const SAVED = '§bookText';
@@ -19,6 +19,12 @@ export const bookText = (text: BookText): string => text[BOOK];
 export function openingOf(words: Passage, text: string): Passage {
   const whole = words.text[BOOK];
   if (!whole.startsWith(text)) throw new Error(`«${text.slice(0, 30)}» does not open the passage`);
+  return passage(words.book, words.at, text, !!words.cut || text !== whole);
+}
+
+export function closingOf(words: Passage, text: string): Passage {
+  const whole = words.text[BOOK];
+  if (!text || !whole.endsWith(text)) throw new Error(`«${text.slice(0, 30)}» does not close the passage`);
   return passage(words.book, words.at, text, !!words.cut || text !== whole);
 }
 

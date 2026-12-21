@@ -175,6 +175,8 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 
 ## Order of work
 
+**Where we are (owner, 2026-12-20): the data pass is underway.** The pipeline steps below and the data pass run side by side. Work written as "data-pass work", "in the data pass" or "waits for the data pass", here or in docs/release-plan.md, can be done now.
+
 ### First order (owner, 2026-12-01): steps 1 to 5 done
 
 1. **Main green** (#1301): one `checkCatalog` function for the CLI and the test; a stale approval reads "not reviewed at this revision".
@@ -213,6 +215,7 @@ One plan across the threads «Keep only facts in the data files» (D) and «Desi
 | 10 | **JSON leaves the phone** once nothing in the app reads it. The website (frozen) keeps the JSON files the build writes beside the database until its own move in release 2. | D | No | Not started |
 | 11 | **Ibn Kathir's tafsir in full, then its «نزلت في» relations** (owner, 2026-12-12). Text from Shamela 8473 (Dar Tayba edition, ed. Sami Salamah; printed volume and page kept; the author's words only, without the editor's footnotes). The split by ayah from the Quranpedia dump, checked against Ibn Kathir's own ayah headings in the Shamela text; every disagreement is listed for the owner, never settled silently. The book appears in the library. Each «نزلت في» becomes a `REVEALED_ABOUT` assertion from the ayah to the person, resting on its span; each «قيل» or narrator is its own attributed assertion, and the author's preference is a separate statement. Ayah↔event ties wait for step 5. Al-Tabari comes later. Not Quran Foundation: its terms forbid keeping the text, and its edition is not named. | D, after 7 | Book list shown first | Not started |
 | 12 | **Quran quotes inside book text link to their ayah** (owner, 2026-12-12): every ayah a book quotes in its own text, the tanasub books first (al-Biqa'i's «نظم الدرر», al-Suyuti's «تناسق الدرر»), becomes a tie from that span to the ayah entity, and the reader opens it in the mushaf. All books, in the data pass. | D, after 7 | Matching list shown first | Not started |
+| 13 | **Family ties from nasab books, the companions first** (owner, 2026-12-20), last, after steps 1 to 12 and the data fixes. Siyar stays the source for entries, virtues and deaths; family ties get books written to record them. Release 1 covers the companions only (senior, junior and women companions), the same people our Siyar data covers, so the data work for R1 stays bounded. The Tabi'un, the other layers and the other books come after R1. Goal: a complete graph of family ties, layer by layer. See "Nasab books" below. | D (pipeline), R (assertions) | Yes: ties and person sex gain sources, relatives named in companions' entries get records; match report shown first | Not started |
 
 **Run order (owner, 2026-12-15, after a review of the plan):** step 7 runs before step 5, and step 2 before step 5. Step 7 is a schema step that changes nothing in the app, and steps 11, 12 and saved-ayah keys wait on it; every ayah tie added before it has to be moved a second time (P2's were). Step 5 counts unsourced participants and places, which needs step 2's counts. So after 1b: 2, 7, 5, 6, then 8 to 12.
 
@@ -227,6 +230,30 @@ One plan across the threads «Keep only facts in the data files» (D) and «Desi
 **Done alongside the plan:** the scripts that wrote the website's databases (Postgres, Neo4j) and the old quiz bank `data/quiz/questions.json` were removed (#1533, owner 2026-12-12: website-only data the app does not use can go). The last version of all removed code is commit 2e85fa70 (#1530), named in #1533 as the `pre-model` point; there is no tag. The website code that reads those databases stays, frozen, until its move in release 2.
 
 **Data-pass items outside the steps:** after the owner picks which mutashabih and compare cards stay, every ayah link on both kinds of card is reviewed; the word-matching rule skips function words (لا، من، prepositions and the like) so they are never matched or coloured across ayat (docs/release-plan.md).
+
+### Nasab books (step 13)
+
+**Why.** Siyar is a biography book and states family ties only in passing. Today's ties (730 `CHILD_OF`, 141 `MARRIED`, 116 `SIBLING_OF`) come almost all from it, so 122 children stand as a neutral «ولده», 536 people have no sourced sex (`data/unsourced-values.json`), and some ties are missing. Nasab books exist to state exactly these ties.
+
+**Scope (owner, 2026-12-20).** Release 1 covers the companions only, to keep R1's data work bounded (owner, 2026-12-20): the senior companions (Ibn Sa'd's first layers: the people of Badr, the early Muslims, those who came at the Trench and after), the junior companions (those who were young when the Prophet ﷺ died) and the women companions. This matches the data we hold, since our Siyar data covers the companions only. The Tabi'un, the other layers and the other books come after R1. The goal is a complete graph of family ties, filled one layer at a time.
+
+**Books for R1** (each on Shamela, page numbers matching the print):
+
+1. **Ibn Sa'd (d. 230), «الطبقات الكبرى»**, Maktabat al-Khanji edition, ed. Ali Muhammad Umar, 1421/2001, 11 volumes (Shamela 146). The main book: it is itself arranged by layers (companions, Tabi'un, women), and each entry opens with the man's children by each mother («فولد فلان: فلانًا وفلانة، وأمهم فلانة بنت ...»), so a child's sex and mother come with the tie. Not the Dar Sadir (1968) or Dar al-Kutub al-Ilmiyya copies.
+2. **Mus'ab al-Zubayri (d. 236), «نسب قريش»**, ed. E. Lévi-Provençal, Dar al-Ma'arif, 3rd printing (Shamela 2922). Clan by clan for Quraysh, which most of the senior companions belong to: sons, daughters, wives and mothers.
+3. **Ibn Hazm (d. 456), «جمهرة أنساب العرب»**, ed. Abd al-Salam Harun, Dar al-Ma'arif 1962 (Shamela 9793). All Arab tribes, so it covers the Aws and Khazraj lines of the Ansar and cross-checks Quraysh. Not the Dar al-Kutub al-Ilmiyya reprint (1983), whose editor's notes were altered.
+
+**After R1:** al-Baladhuri's «أنساب الأشراف», al-Zubayr ibn Bakkar's «جمهرة نسب قريش» (only part survives, ed. Mahmud Shakir), Ibn al-Kalbi's «جمهرة النسب», and the companion dictionaries «الاستيعاب», «أسد الغابة» and «الإصابة»; editions are picked when each pass starts, under the same edition rule.
+
+**How each book goes in** (the same layers as every book):
+
+- L0/L1: a pinned copy with our own raw snapshot, frozen as the witness, printed volume and page kept.
+- Edition rule: editor's insertions in parentheses or brackets inside the text (the Khanji edition has some, e.g. «(من)») are listed per book, not stripped by us.
+- L2: each tie is an assertion resting on its span: `CHILD_OF` with the child's sex where the sentence gives it (a son or daughter named, a mother named «وأمهم»), `MARRIED`, `SIBLING_OF`. A person's sex becomes a sourced value when a sentence names it.
+- **Read only the companions' entries** (owner, 2026-12-20), as we did with Siyar, whose first volumes up to the companions are all we read. Everything a companion's entry says about his family is taken: his fathers, mother, wives, children and siblings, each with a record if they have none, even when they are not companions (a father who died before Islam, a son who is a Tabi'i). We do not open those relatives' own entries to learn more about them; that waits for their layer, after R1. In each book this means only its companion sections (Ibn Sa'd's companion layers and women's volume; in Mus'ab and Ibn Hazm, which go clan by clan, a companion's passage runs from his name to the next person the book turns to).
+- **The model grows to fit the books** (owner, 2026-12-20). When a sentence states something the model can't hold, we add the entity kind or predicate instead of dropping the fact or forcing it into a near kind. Expected ones: a **clan** entity (قبيلة، بطن، such as «بنو مخزوم»), with a person's membership and a clan's descent from its parent clan, so a nisba like «القرشي» becomes a tie instead of text; **alliance** («حليف بني فلان») and **clientage** («مولى فلان»). Each new kind lands with its zod schema and its `data:check` table in the same PR, and is listed in the match report.
+- When two books (Siyar included) state a tie differently, both are shown, each attributed; we never pick one.
+- Before any import, a **match report** per book: how many of today's ties it confirms, how many «ولده» and unsourced sex values it fills, how many ties and new person records it adds, and where it disagrees. First run: Ibn Sa'd on the people of Badr, then Mus'ab on the same men.
 
 **Points for the owner:**
 

@@ -9,7 +9,7 @@ import { SourceSlotContext, type Source } from '@/ui/sourceSlot';
 import SourceLine from '@/ui/SourceLine';
 import Reference from '@/ui/Reference';
 import { CutWindow } from '@/ui/FadeCut';
-import { InsideCard, OuterCardContext, RowSlot, type OuterCard, type Slot } from '@/ui/cardContext';
+import { InCardRow, InsideCard, OuterCardContext, RowSlot, type OuterCard, type Slot } from '@/ui/cardContext';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLiftInto } from '@/lib/hooks/useLiftInto';
 
@@ -29,8 +29,9 @@ function useLifted() {
 
 export const CARD_FADE = 72;
 
-export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, foot, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
+export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, foot, bare = false, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
   lead?: React.ReactNode;
+  bare?: boolean;
   row?: React.ReactNode;
   menu?: MoreItem[];
   cap?: boolean;
@@ -52,10 +53,12 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
   const { palette } = card;
   const inside = useContext(InsideCard);
   const buttonRow = (handedUp: [string, React.ReactNode][], more?: MoreItem[], first: React.ReactNode = lead) => (first || row || handedUp.length > 0 || !!more?.length) && (<>
-    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
-      {first}{handedUp.map(([id, node]) => <View key={id} style={{ flexDirection: 'row', alignItems: 'center' }}>{node}</View>)}{row}
-      {more?.length ? <><View style={{ flex: 1 }} /><MoreMenu items={more} /></> : null}
-    </View>
+    <InCardRow.Provider value>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
+        {first}{handedUp.map(([id, node]) => <View key={id} style={{ flexDirection: 'row', alignItems: 'center' }}>{node}</View>)}{row}
+        {more?.length ? <><View style={{ flex: 1 }} /><MoreMenu items={more} /></> : null}
+      </View>
+    </InCardRow.Provider>
   </>);
   const named = own.length ? own : inner;
   if (inside) return <>{children}{(lead || row) && <UnderCard>{lead}{row}</UnderCard>}<Reference sources={own} palette={palette} /></>;
@@ -64,12 +67,12 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
     <View style={{ gap: 4 }}>
       <SourceSlotContext.Provider value={sourceSlot}>
         <RowSlot.Provider value={slot}>
-          <Card testID="feed-card" {...card}>
+          {bare ? children : <Card testID="feed-card" {...card}>
             {cuts ? (
               <CutWindow most={most} fade={CARD_FADE} palette={palette} gap={card.gap} onTall={setTall}>{children}</CutWindow>
             ) : children}
             {foot}
-          </Card>
+          </Card>}
         </RowSlot.Provider>
       </SourceSlotContext.Provider>
       {buttonRow(lifted, menu, capped && !lead ? cut : lead)}

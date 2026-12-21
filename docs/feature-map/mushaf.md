@@ -12,7 +12,8 @@ flowchart RL
   me -.-> sheet2{{"IndexSheet"}}
   me -.-> sheet3{{"ListenSheet"}}
   me -.-> sheet4{{"NoteSheet"}}
-  me -.-> sheet5{{"TopicSheet"}}
+  me -.-> sheet5{{"ReciteSheet"}}
+  me -.-> sheet6{{"TopicSheet"}}
 ```
 
 ## Ways in
@@ -35,7 +36,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:513](../../mobile/src/components/Reader.tsx#L513) |
+| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:517](../../mobile/src/components/Reader.tsx#L517) |
 
 ## Sheets
 
@@ -44,4 +45,5 @@ flowchart RL
 - `IndexSheet`
 - `ListenSheet`
 - `NoteSheet`
+- `ReciteSheet`
 - `TopicSheet`

@@ -1,0 +1,121 @@
+import { useMemo, useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import { EyeOff, History, LightbulbOff, Pointer, type LucideProps } from 'lucide-react-native';
+import { Text } from '@/ui/Text';
+import Sheet from '@/ui/Sheet';
+import Chip from '@/ui/Chip';
+import Button from '@/ui/Button';
+import CheckRow from '@/ui/CheckRow';
+import { Group } from '../FilterFields';
+import { penRule } from '@/lib/settings';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+import { PEN_NAMES } from './PenSetting';
+import { counted, num } from '@shared/quran/arabicNumber';
+import { surahName } from '@shared/quran/surahNames';
+import { juzOf } from '@shared/quran/juz';
+import { juzName } from '@shared/quran/mushafMarks';
+import { ALL_FORGOTTEN, forgottenBySurah, parseKey, reviewAyatIn, type AyahKey, type ReviewScope } from '@shared/quran/recite';
+import type { PenRule } from '@shared/quran/writeAyah';
+import type { Palette } from '@/lib/theme';
+
+export type ReciteStart =
+  | { kind: 'page' }
+  | { kind: 'ayah' }
+  | { kind: 'continue' }
+  | { kind: 'forgotten'; scope: ReviewScope; fromPage: boolean };
+
+type Choice = ReciteStart['kind'];
+type Which = 'all' | 'surah' | 'juz' | 'pick';
+
+const forgottenLine = (n: number) => counted(n, ['آية منسية واحدة', 'آيتان منسيتان', 'آيات منسية', 'آية منسية']);
+const reviewLabel = (n: number) => `راجع ${counted(n, ['آية واحدة', 'آيتين', 'آيات', 'آية'])}`;
+const ayahLine = (key: AyahKey) => { const { surah, ayah } = parseKey(key); return `الآية ${num(ayah)} من سورة ${surahName(surah)}`; };
+
+function scopeOf(which: Which, here: AyahKey, picked: readonly number[]): ReviewScope | null {
+  if (which === 'all') return ALL_FORGOTTEN;
+  if (which === 'juz') return { kind: 'juz', juz: juzOf(here) };
+  if (which === 'surah') return { kind: 'surahs', surahs: [parseKey(here).surah] };
+  return picked.length ? { kind: 'surahs', surahs: [...picked] } : null;
+}
+
+function StartRow({ on, onPress, Icon, title, line, palette }: { on: boolean; onPress: () => void; Icon: (props: LucideProps) => React.ReactNode; title: string; line: string; palette: Palette }) {
+  return (
+    <CheckRow radio on={on} onToggle={onPress} label={`${title}، ${line}`} tint={palette.accent} palette={palette}>
+      <Icon size={20} color={palette.ink} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{title}</Text>
+        <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{line}</Text>
+      </View>
+    </CheckRow>
+  );
+}
+
+export default function ReciteSheet({ open, first, page, here, picked, last, forgotten, writing, onWriting, onStart, onClose, palette }: {
+  open: boolean; first: 'page' | 'forgotten'; page: number; here: AyahKey; picked: AyahKey | null; last: AyahKey | null; forgotten: readonly AyahKey[];
+  writing: boolean; onWriting: (on: boolean) => void; onStart: (start: ReciteStart) => void; onClose: () => void; palette: Palette;
+}) {
+  const [choice, setChoice] = useState<Choice>(first);
+  const [which, setWhich] = useState<Which>('all');
+  const [surahs, setSurahs] = useState<number[]>([]);
+  const [fromPage, setFromPage] = useState(first === 'page');
+  const [rule, setRule] = penRule.use();
+  useOnChange([open], () => {
+    if (!open) return;
+    setChoice(first === 'forgotten' && forgotten.length ? 'forgotten' : 'page');
+    setFromPage(first === 'page');
+  });
+
+  const counts = useMemo(() => forgottenBySurah(forgotten), [forgotten]);
+  const hereSurah = parseKey(here).surah;
+  const inSurah = reviewAyatIn(forgotten, { kind: 'surahs', surahs: [hereSurah] }).length;
+  const inJuz = reviewAyatIn(forgotten, { kind: 'juz', juz: juzOf(here) }).length;
+  const shownWhich: Which = (which === 'surah' && !inSurah) || (which === 'juz' && !inJuz) ? 'all' : which;
+  const scope = scopeOf(shownWhich, here, surahs.filter(surah => counts.some(row => row.surah === surah)));
+  const chosen = scope ? reviewAyatIn(forgotten, scope).length : 0;
+  const reviewing = choice === 'forgotten';
+  const toggleSurah = (surah: number) => setSurahs(was => (was.includes(surah) ? was.filter(n => n !== surah) : [...was, surah].sort((a, b) => a - b)));
+  const start = () => {
+    if (!reviewing) return onStart({ kind: choice });
+    if (scope && chosen) onStart({ kind: 'forgotten', scope, fromPage });
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} palette={palette} title="التسميع">
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: 14 }}>
+        <View accessibilityRole="radiogroup" accessibilityLabel="من أين تبدأ؟" style={{ gap: 2 }}>
+          <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right', marginBottom: 4 }}>من أين تبدأ؟</Text>
+          <StartRow on={choice === 'page'} onPress={() => setChoice('page')} Icon={EyeOff} title="من أول الصفحة" line={`الصفحة ${num(page)}، سورة ${surahName(hereSurah)}`} palette={palette} />
+          {picked && <StartRow on={choice === 'ayah'} onPress={() => setChoice('ayah')} Icon={Pointer} title="من الآية المختارة" line={ayahLine(picked)} palette={palette} />}
+          {last && <StartRow on={choice === 'continue'} onPress={() => setChoice('continue')} Icon={History} title="تابع من حيث توقفت" line={ayahLine(last)} palette={palette} />}
+          {forgotten.length > 0 && <StartRow on={reviewing} onPress={() => setChoice('forgotten')} Icon={LightbulbOff} title="ما نسيت" line={forgottenLine(forgotten.length)} palette={palette} />}
+        </View>
+        {reviewing && (
+          <View style={{ gap: 14 }}>
+            <Group title="أي المنسي؟" palette={palette}>
+              <Chip check role="radio" label="كله" count={forgotten.length} on={shownWhich === 'all'} onPress={() => setWhich('all')} palette={palette} />
+              {inSurah > 0 && <Chip check role="radio" label={`سورة ${surahName(hereSurah)}`} count={inSurah} on={shownWhich === 'surah'} onPress={() => setWhich('surah')} palette={palette} />}
+              {inJuz > 0 && <Chip check role="radio" label={`الجزء ${juzName(juzOf(here))}`} count={inJuz} on={shownWhich === 'juz'} onPress={() => setWhich('juz')} palette={palette} />}
+              {counts.length > 1 && <Chip check role="radio" label="سور أختارها" on={shownWhich === 'pick'} onPress={() => setWhich('pick')} palette={palette} />}
+            </Group>
+            {shownWhich === 'pick' && (
+              <Group title="السور التي فيها منسي" palette={palette}>
+                {counts.map(row => <Chip check role="checkbox" key={row.surah} label={surahName(row.surah)} count={row.count} on={surahs.includes(row.surah)} onPress={() => toggleSurah(row.surah)} palette={palette} />)}
+              </Group>
+            )}
+            <Group title="الترتيب" palette={palette}>
+              <Chip check role="radio" label="من هذه الصفحة" on={fromPage} onPress={() => setFromPage(true)} palette={palette} />
+              <Chip check role="radio" label="من أول المصحف" on={!fromPage} onPress={() => setFromPage(false)} palette={palette} />
+            </Group>
+          </View>
+        )}
+        <Group title="الكتابة بالقلم" palette={palette}>
+          <Chip check role="radio" label="بلا قلم" on={!writing} onPress={() => onWriting(false)} palette={palette} />
+          {(Object.keys(PEN_NAMES) as PenRule[]).map(value => (
+            <Chip check role="radio" key={value} label={PEN_NAMES[value]} on={writing && rule === value} onPress={() => { setRule(value); onWriting(true); }} palette={palette} />
+          ))}
+        </Group>
+        <Button variant="primary" big pill label={reviewing ? reviewLabel(chosen) : 'ابدأ التسميع'} disabled={reviewing && !chosen} onPress={start} />
+      </ScrollView>
+    </Sheet>
+  );
+}

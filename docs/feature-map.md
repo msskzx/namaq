@@ -312,9 +312,9 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TreePost` | (open) | [متشابهات القرآن](feature-map/branches.md) | [components/TreePost.tsx:26](../mobile/src/components/TreePost.tsx#L26) |
 | `WordView` | (open) | [المصحف عند آية](feature-map/mushaf.md) | [components/WordSheet.tsx:126](../mobile/src/components/WordSheet.tsx#L126) |
 | `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [ui/OpenInBook.tsx:12](../mobile/src/ui/OpenInBook.tsx#L12) |
-| `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:65](../mobile/src/ui/TopBar.tsx#L65) |
-| `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:66](../mobile/src/ui/TopBar.tsx#L66) |
-| `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:82](../mobile/src/ui/TopBar.tsx#L82) |
+| `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:64](../mobile/src/ui/TopBar.tsx#L64) |
+| `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:70](../mobile/src/ui/TopBar.tsx#L70) |
+| `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:71](../mobile/src/ui/TopBar.tsx#L71) |
 | `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:48](../mobile/src/components/AppShell.tsx#L48) |
 | `PartChoice` |  | sheet `FloatingMenu` | [components/AyahMenu.tsx:39](../mobile/src/components/AyahMenu.tsx#L39) |
 | `AyahMenuHost` | الآية ‹› من السورة ‹› | sheet `FloatingMenu` | [components/AyahMenuHost.tsx:89](../mobile/src/components/AyahMenuHost.tsx#L89) |
@@ -329,7 +329,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `PathAyat` |  | sheet `CompareTargetsSheet` | [components/PathAyat.tsx:80](../mobile/src/components/PathAyat.tsx#L80) |
 | `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:342](../mobile/src/components/TreePager.tsx#L342) |
 | `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:343](../mobile/src/components/TreePager.tsx#L343) |
-| `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:57](../mobile/src/ui/Card.tsx#L57) |
+| `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:59](../mobile/src/ui/Card.tsx#L59) |
 | `useAsk` |  | sheet `AskSheet` | [ui/ModalBar.tsx:18](../mobile/src/ui/ModalBar.tsx#L18) |
 | `MoreMenu` |  | sheet `FloatingMenu` | [ui/MoreMenu.tsx:21](../mobile/src/ui/MoreMenu.tsx#L21) |
 

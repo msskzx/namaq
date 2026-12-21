@@ -5,7 +5,7 @@ import { ayahStarts, stepTime, type ReadStep } from '../quran/readPlan';
 import { BAND_RUNS } from '../quran/quranText/bands';
 import { COMPARE_CARD, markColour, sideView, UI_SCALE, writtenLinks, type CardPiece, type MarkColours, type SideName } from '../quran/compareCardLook';
 import { stepEnds, videoParts, videoTimeline, type Segment } from './pageVideo';
-import { OUTRO, PAUSE, READY, VIDEO_TYPES } from './recorder';
+import { OUTRO, PAUSE, PROGRESS, READY, VIDEO_TYPES } from './recorder';
 
 export type VideoWord = { text: string; ayah: number; word: number; kind?: MarkKind | 'written'; link?: string; seal?: boolean };
 export type VideoPiece =
@@ -107,6 +107,7 @@ export function compareRecorderPage(input: CompareVideoInput, fontFace = '') {
 <body><canvas width="1080" height="1920"></canvas><script>
 var INPUT = ${JSON.stringify(input).replace(/</g, '\\u003c')};
 ${READY}
+${PROGRESS}
 ${OUTRO}
 ${BAND_RUNS}
 ${RECORDER}
@@ -374,11 +375,12 @@ else {
     reader.onload = function () { send({ type: 'video', mime: blob.type, data: String(reader.result).split(',')[1] }); };
     reader.readAsDataURL(blob);
   };
-  var total = INPUT.timeline[INPUT.timeline.length - 1].end, start = 0, lastCard = -1;
+  var total = INPUT.timeline[INPUT.timeline.length - 1].end, start = 0;
   function tick() {
     if (pausedAt) { requestAnimationFrame(tick); return; }
-    var t = performance.now() - start, shown = draw(Math.min(t, total));
-    if (shown.card !== lastCard) { lastCard = shown.card; send({ type: 'progress', card: shown.card, total: INPUT.cards.length }); }
+    var t = performance.now() - start;
+    draw(Math.min(t, total));
+    progress(t, total);
     if (t >= total) { recorder.stop(); stream.getTracks().forEach(function (track) { track.stop(); }); return; }
     requestAnimationFrame(tick);
   }

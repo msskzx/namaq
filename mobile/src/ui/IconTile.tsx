@@ -28,7 +28,7 @@ export default function IconTile({ label, Icon, onPress, palette, wide = false, 
   );
   return (
     <Card palette={palette} gap={third ? 6 : 10} onPress={onPress} accessibilityRole="link" accessibilityLabel={label}
-      style={{ ...(cell ? {} : third ? TILE_THIRD : TILE_CELL), ...(line ? { minHeight: 132 } : { height: third ? 92 : 112 }), alignItems: 'center', justifyContent: 'center', ...(third ? { paddingHorizontal: 4 } : {}) }}>
+      style={{ ...(cell ? { flexGrow: 1 } : third ? TILE_THIRD : TILE_CELL), ...(line ? { minHeight: 132 } : { height: third ? 92 : 112 }), alignItems: 'center', justifyContent: 'center', ...(third ? { paddingHorizontal: 4 } : {}) }}>
       <Icon size={third ? 26 : 30} color={palette.ink} strokeWidth={1.75} />
       <View style={{ gap: 2 }}>
         <Text style={{ color: palette.ink, fontSize: third ? 15 : 17, textAlign: 'center' }}>{label}</Text>
@@ -41,7 +41,7 @@ export default function IconTile({ label, Icon, onPress, palette, wide = false, 
 export function ZoomTile({ way, ...tile }: { way: Way } & Omit<Parameters<typeof IconTile>[0], 'onPress' | 'cell'>) {
   return (
     <View style={tile.wide ? { width: '100%' } : tile.third ? TILE_THIRD : TILE_CELL}>
-      <ZoomOpen way={way}>{open => <IconTile {...tile} cell onPress={open} />}</ZoomOpen>
+      <ZoomOpen way={way} fill>{open => <IconTile {...tile} cell onPress={open} />}</ZoomOpen>
     </View>
   );
 }

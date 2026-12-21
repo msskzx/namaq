@@ -268,7 +268,7 @@ test.describe('a new user', () => {
     const opened = await readerPage(page);
     // A tap on the card's page opens the same place as «اقرأ» (owner, 2026-11-23).
     await open(page, '/');
-    const card = page.getByRole('button', { name: /^أول الجزءا?ن? .*، الصفحة .* من المصحف$/ });
+    const card = page.getByRole('button').filter({ has: page.getByRole('heading', { name: /^الجزء/ }) }).filter({ hasText: /ص [٠-٩]+ – [٠-٩]+/ });
     await card.scrollIntoViewIfNeeded();
     await card.click();
     await expect(page).toHaveURL(/\/read/);
@@ -871,9 +871,11 @@ test.describe('a returning user', () => {
     await expect(page.getByRole('button', { name: 'تذكّرتها', exact: true }).first()).toBeVisible();
   });
 
-  test('the forgotten review opens the mushaf in recite mode', async ({ page }) => {
+  test('the forgotten review opens the recite sheet with what was forgotten picked, then the mushaf in recite mode', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('button', { name: 'راجع ما نسيت' }).click();
+    await expect(page.getByRole('radio', { name: /^ما نسيت/ })).toBeChecked();
+    await page.getByRole('button', { name: /^راجع / }).click();
     await expect.poll(() => readerPage(page)).toBe(294);
     await reciteBarsHidden(page);
   });

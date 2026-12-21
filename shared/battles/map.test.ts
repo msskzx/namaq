@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import land from '../data/battles/land.json';
-import { clearOfPins, clipRing, coastFrame, frameOf, landPath, landShare, MOST_LAND, pinLabel, pinsOf, placeLabels, projector, type LonLat } from './map';
+import { clearOfPins, clipRing, coastFrame, frameOf, homeView, landPath, landShare, MOST_LAND, onScreen, RELIEF_EXTENT, pinLabel, pinsOf, placeLabels, projector, squeezeOf, worldOf, type LonLat } from './map';
 import { PLACES } from './places';
 
 const square: LonLat[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
@@ -129,5 +131,51 @@ describe('the names on a map', () => {
     expect(clear).toEqual({ x: 140, y: 100, name: 'b' });
     expect(same.x).toBe(100);
     expect(same.y).toBeLessThan(100 - reach);
+  });
+});
+
+describe('the map as one world under a moving camera (owner, 2026-12-21: no black while moving)', () => {
+  const width = 400;
+  const frame = frameOf([PLACES.madinah.at, PLACES.makkah.at, PLACES.tabuk.at], 2);
+  const world = worldOf(frame, width);
+  const home = homeView(world, frame);
+  const near = (a: readonly number[], b: readonly number[]) => a.forEach((value, i) => expect(value).toBeCloseTo(b[i], 6));
+
+  it('opens on the frame it was given, filling the width, with every place where the flat projection puts it', () => {
+    const flat = projector(frame, width);
+    near(onScreen(home, world.at([frame[0], frame[3]])), [0, 0]);
+    near(onScreen(home, world.at([frame[2], frame[1]])), [width, flat.height]);
+    for (const place of [PLACES.madinah.at, PLACES.makkah.at, PLACES.tabuk.at]) near(onScreen(home, world.at(place)), flat.at(place));
+  });
+
+  it('is exactly as big as the relief picture, so the picture is laid on it without stretching one way', () => {
+    near(world.at([RELIEF_EXTENT[0], RELIEF_EXTENT[3]]), [0, 0]);
+    near(world.at([RELIEF_EXTENT[2], RELIEF_EXTENT[1]]), [world.width, world.height]);
+    const [west, south, east, north] = RELIEF_EXTENT;
+    expect(world.width / world.height).toBeCloseTo(((east - west) * squeezeOf(frame)) / (north - south), 9);
+  });
+
+  it('keeps a place under the fingers when the camera zooms about them', () => {
+    const under = onScreen(home, world.at(PLACES.madinah.at));
+    const s = 2.5;
+    const zoomed = { s, x: under[0] - (under[0] - home.x) * s, y: under[1] - (under[1] - home.y) * s };
+    near(onScreen(zoomed, world.at(PLACES.madinah.at)), under);
+  });
+});
+
+describe('the relief picture under the map', () => {
+  const root = join(__dirname, '../..');
+  const script = readFileSync(join(root, 'scripts/battles/relief.py'), 'utf8');
+  const perDegree = Number(script.match(/^PIXELS_PER_DEGREE = (\d+)$/m)![1]);
+  const [west, south, east, north] = script.match(/^WEST, SOUTH, EAST, NORTH = (.+)$/m)![1].split(',').map(Number);
+  const sizeOf = (file: string) => {
+    const bytes = readFileSync(join(root, 'mobile/assets/maps', file));
+    expect(bytes.toString('ascii', 12, 16)).toBe('VP8 ');
+    return [bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff];
+  };
+
+  it('is cut from the same box the map places it on, so coasts meet the pins', () => {
+    expect([west, south, east, north]).toEqual([...RELIEF_EXTENT]);
+    for (const file of ['relief-dark.webp', 'relief-light.webp']) expect(sizeOf(file), file).toEqual([(east - west) * perDegree, (north - south) * perDegree]);
   });
 });

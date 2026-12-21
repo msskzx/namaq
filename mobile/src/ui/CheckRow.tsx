@@ -10,11 +10,11 @@ import type { Palette } from '@/lib/theme';
 
 const CIRCLE = 22;
 
-export default function CheckRow({ on, onToggle, label, tint, rule, palette, children }: {
-  on: boolean; onToggle: () => void; label: string; tint: string; rule?: boolean; palette: Palette; children: ReactNode;
+export default function CheckRow({ on, onToggle, label, tint, rule, radio = false, palette, children }: {
+  on: boolean; onToggle: () => void; label: string; tint: string; rule?: boolean; radio?: boolean; palette: Palette; children: ReactNode;
 }) {
   return (
-    <Tap accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={label} onPress={onToggle}
+    <Tap accessibilityRole={radio ? 'radio' : 'checkbox'} accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={label} onPress={onToggle}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TAP, paddingVertical: 6, paddingEnd: 12, paddingStart: 12 - HERE_EDGE,
         borderStartWidth: HERE_EDGE, borderStartColor: on ? tint : 'transparent', backgroundColor: on ? hereTones(palette).band : 'transparent',
         borderTopWidth: rule ? 1 : 0, borderTopColor: washOf(palette, 'rule'), opacity: pressed ? 0.7 : 1 })}>

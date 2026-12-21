@@ -28,7 +28,7 @@ import { shareCard } from '@/lib/shareImage';
 import { ForcePalette, PAGE_GUTTER, RAHMAN_PAPER, type Palette } from '@/lib/theme';
 import { BLOCK_GAP, BLOCK_W, hadithRef, PAGE_H, PAGE_ROOM, PAGE_W, rahmanAyat, RahmanBlockView, RahmanPage, ScaledPage } from './scenes/RahmanPage';
 import { reportRahmanHeights, shippedRahmanHeights } from '@/lib/rahmanSizes';
-import { isWide, spreadPairs, spreadStart } from '@/ui/column';
+import { showsSpread, spreadPairs, spreadStart } from '@/ui/column';
 
 let sections: RahmanSection[] | null = null;
 const SECTIONS = () => (sections ??= rahmanSections(rahmanAyat(), rahmanHadithParts));
@@ -136,7 +136,7 @@ export default function RahmanScene() {
     if (measuring) reportRahmanHeights(heights.current);
   }, [all, measuring]);
   const [listHeight, setListHeight] = useState(height);
-  const wide = isWide(width, height);
+  const wide = showsSpread(width, height);
   const scale = Math.min(width / (wide ? 2 : 1) / PAGE_W, height / PAGE_H);
   const list = useRef<FlatList<Laid[]>>(null);
   const scrolled = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {

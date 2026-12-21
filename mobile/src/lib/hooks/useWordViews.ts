@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { wordAtPoint } from '@shared/quran/selection';
+import { heldLines, wordAtPoint, type HeldLines } from '@shared/quran/selection';
 
 export type WordBox = { x: number; y: number; w: number; h: number };
 export type WordAddress = { key: string; word: number };
@@ -49,5 +49,13 @@ function wordViews() {
       resolve(at === null || !inside(boxes[at], x, y) ? undefined : places[at]);
     });
   });
-  return { hold, boxesOf, wordAt };
+  const linesOf = (key: string, from: number, to: number) => new Promise<HeldLines | undefined>(resolve => {
+    const boxes: (WordBox | null)[] = [];
+    const late = setTimeout(() => resolve(heldLines(boxes, from, to)), MEASURE_WAIT_MS);
+    measureAll(place => place.key === key && place.word >= from && place.word <= to, (place, box) => { boxes[place.word] = box; }, () => {
+      clearTimeout(late);
+      resolve(heldLines(boxes, from, to));
+    });
+  });
+  return { hold, boxesOf, wordAt, linesOf };
 }

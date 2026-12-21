@@ -42,3 +42,24 @@ export function wordAtPoint(boxes: ({ x: number; y: number; w: number; h: number
   });
   return best < 0 ? null : best;
 }
+
+export type HeldLines = { top: number; height: number };
+
+export function heldLines(boxes: readonly ({ y: number; h: number } | null | undefined)[], from: number, to: number): HeldLines | undefined {
+  const held = boxes.slice(from, to + 1).filter((box): box is { y: number; h: number } => !!box);
+  if (!held.length) return undefined;
+  const top = Math.min(...held.map(box => box.y));
+  return { top, height: Math.max(...held.map(box => box.y + box.h)) - top };
+}
+
+export type WordSpan = { from: number; to: number };
+
+export const wordSpanParam = (word: number | WordSpan) => (typeof word === 'number' ? String(word) : word.from === word.to ? String(word.from) : `${word.from}-${word.to}`);
+
+export function parseWordSpan(param: string | undefined): WordSpan | undefined {
+  const match = param?.match(/^(\d+)(?:-(\d+))?$/);
+  if (!match) return undefined;
+  const from = Number(match[1]);
+  const to = match[2] === undefined ? from : Number(match[2]);
+  return to >= from ? { from, to } : undefined;
+}

@@ -5,7 +5,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
-import { ArrowLeft, EyeOff, LightbulbOff, History, List, Pointer, Settings } from 'lucide-react-native';
+import { ArrowLeft, EyeOff, List, Settings } from 'lucide-react-native';
 import Sheet from '@/ui/Sheet';
 import { MushafSettings } from './Settings';
 import { num } from '@shared/quran/arabicNumber';
@@ -14,8 +14,9 @@ import { ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememb
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { readFasilas, serverFasilas, setQuranFasila, subscribeFasilas, type QuranFasila } from '@shared/readingMarks';
 import { liftMark, readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
-import { forgotToggle, inSelection, isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type Selection } from '@shared/quran/selection';
-import { forgottenAyat, isKey, nextInReview, reviewedBefore, reviewPosition, type RecitePosition } from '@shared/quran/recite';
+import { forgotToggle, inSelection, isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type HeldLines, type Selection } from '@shared/quran/selection';
+import { ALL_FORGOTTEN, forgottenAyat, isKey, isReviewScope, nextInReview, reviewAyatIn, reviewedBefore, reviewPosition, reviewStart, type RecitePosition, type ReviewScope } from '@shared/quran/recite';
+import ReciteSheet, { type ReciteStart } from './recite/ReciteSheet';
 import TabHint from './TabHint';
 import TopBar, { TOP_BAR } from '@/ui/TopBar';
 import { LISTEN_BAR, tabBarBottom, tabBarTop } from '@/ui/tabBarSpace';
@@ -27,7 +28,7 @@ import GlassPill from '@/ui/GlassPill';
 import AyahSheet, { type AyahPart, type AyahSheetOpen } from './AyahSheet';
 import TopicSheet, { type TopicOpen } from './TopicSheet';
 import NoteSheet from './NoteSheet';
-import ActButton, { type ButtonBox } from '@/ui/ActButton';
+import type { ButtonBox } from '@/ui/ActButton';
 import FloatingMenu from '@/ui/FloatingMenu';
 import { ayahMenuGroups, PartChoice, useAyahMenuFacts, type PartBubble, type PartKind } from './AyahMenu';
 import { isPartSaved, savedMarks, toggleAyahBookmark, togglePartBookmark } from '@shared/ayahBookmarks';
@@ -58,7 +59,7 @@ import { settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
 import { usePalette } from '@/lib/theme';
 import { hintsSeen, mushafSpread, penRule } from '@/lib/settings';
-import { isWide } from '@/ui/column';
+import { showsSpread } from '@/ui/column';
 import { surahName, SURAH_TITLES } from '@shared/quran/surahNames';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useBeforePaint } from '@/lib/hooks/useBeforePaint';
@@ -75,11 +76,11 @@ const UNDO_FASILA = 5000;
 const FASILA_PILL = 44;
 const LAST_RECITE = 'reader-recite-last';
 const BARS_IDLE = 4000;
-type Place = { page: number; position?: RecitePosition | null; reviewing?: boolean; reviewFrom?: string; y?: number };
+type Place = { page: number; position?: RecitePosition | null; reviewing?: boolean; reviewFrom?: string; reviewScope?: ReviewScope; y?: number };
 const isPosition = (value: unknown): value is RecitePosition =>
   isRecord(value) && isKey(value.start as string) && (value.shown === null || isKey(value.shown as string)) && isNumberIn(0, Infinity)(value.words) && (value.gaps === undefined || (Array.isArray(value.gaps) && value.gaps.every(isNumberIn(0, Infinity))));
 const isPlace = (value: unknown): value is Place =>
-  isRecord(value) && isNumberIn(1, PAGES)(value.page) && (value.position == null || isPosition(value.position)) && (value.reviewing === undefined || isBoolean(value.reviewing)) && (value.reviewFrom === undefined || isKey(value.reviewFrom as string)) && (value.y === undefined || isNumberIn(-Infinity, Infinity)(value.y));
+  isRecord(value) && isNumberIn(1, PAGES)(value.page) && (value.position == null || isPosition(value.position)) && (value.reviewing === undefined || isBoolean(value.reviewing)) && (value.reviewFrom === undefined || isKey(value.reviewFrom as string)) && (value.reviewScope === undefined || isReviewScope(value.reviewScope)) && (value.y === undefined || isNumberIn(-Infinity, Infinity)(value.y));
 const ZOOM = 'reader-zoom';
 const WRITE = 'reader-write';
 
@@ -97,7 +98,7 @@ const countSize = (at: number, total: number) => {
   return digits <= 4 ? 12 : digits <= 6 ? 10 : 9;
 };
 
-export type ReaderStart = { at: string; word?: number; through?: string };
+export type ReaderStart = { at: string; words?: { from: number; to: number }; through?: string };
 
 // see docs/plans/links-stay-in-tab.md
 export default function Reader({ start }: { start?: ReaderStart } = {}) {
@@ -113,15 +114,16 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [position, setPosition] = useState<RecitePosition | null>(place?.position ?? null);
   const [reviewing, setReviewing] = useState(!!place?.reviewing && !!place?.position);
   const [reviewFrom, setReviewFrom] = useState(place?.reviewFrom ?? null);
-  useOnChange([reviewing], () => { if (!reviewing) setReviewFrom(null); });
-  const [reciteMenu, setReciteMenu] = useState<{ x: number; y: number } | null>(null);
-  const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number }; through?: string } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.word !== undefined ? { words: { from: start.word, to: start.word } } : {}), ...(start.through ? { through: start.through } : {}) } : null));
+  const [reviewScope, setReviewScope] = useState<ReviewScope>(place?.reviewScope ?? ALL_FORGOTTEN);
+  useOnChange([reviewing], () => { if (!reviewing) { setReviewFrom(null); setReviewScope(ALL_FORGOTTEN); } });
+  const [reciteSheet, setReciteSheet] = useState<'page' | 'forgotten' | null>(null);
+  const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number }; through?: string } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.words ? { words: start.words } : {}), ...(start.through ? { through: start.through } : {}) } : null));
   const [ayahSheet, setAyahSheet] = useState<AyahSheetOpen | null>(null);
   const [tools, setTools] = useState(!own);
   const [activity, setActivity] = useState(0);
   const wakeBars = useCallback(() => setActivity(was => was + 1), []);
   const [sheet, setSheet] = useState<'index' | 'settings' | null>(null);
-  const [actions, setActions] = useState<{ key: string; x: number; y: number; lemmas: number[]; words?: Selection; holding?: boolean; dragging?: boolean;
+  const [actions, setActions] = useState<{ key: string; x: number; y: number; lines?: HeldLines; lemmas: number[]; words?: Selection; holding?: boolean; dragging?: boolean;
     bubble?: PartBubble } | null>(null);
   const [phrase, setPhrase] = useState<string | null>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -148,6 +150,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const marks = useMemo(() => savedMarks(bookmarks), [bookmarks]);
   const { ayat: saved, words: savedWords } = marks;
   const forgotten = useMemo(() => forgottenAyat(Object.keys(forgot)), [forgot]);
+  const reviewAyat = useMemo(() => reviewAyatIn(forgotten, reviewScope), [forgotten, reviewScope]);
   const last = useMemo(() => (focused && own ? readJson(LAST_RECITE, isPlace) : undefined), [focused, position]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const reciting = !!position;
@@ -195,8 +198,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const scrollY = useRef(place?.y ?? 0);
   const scrolled = useRef(0);
   const [scrollTop, setScrollTop] = useState(0);
-  const keep = () => own && writeJson(PLACE, { page, position, reviewing, ...(reviewFrom ? { reviewFrom } : {}), y: flowing ? Math.round(scrollY.current) : 0 } satisfies Place);
-  useOnChange([page, position, reviewing, reviewFrom], () => {
+  const keep = () => own && writeJson(PLACE, { page, position, reviewing, ...(reviewFrom ? { reviewFrom } : {}), ...(reviewScope.kind !== 'all' ? { reviewScope } : {}), y: flowing ? Math.round(scrollY.current) : 0 } satisfies Place);
+  useOnChange([page, position, reviewing, reviewFrom, reviewScope], () => {
     if (!own) return;
     keep();
     if (position && !reviewing) writeJson(LAST_RECITE, { page, position } satisfies Place);
@@ -204,15 +207,14 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
 
   useIntent('read', own, intent => {
     setFollowing(false);
-    const to = (intent.at && pageOfAyah(intent.at)) || intent.page || page;
-    setPage(to);
     setActions(null);
     setTools(false);
-    setReviewing(!!intent.recite && !!intent.review);
+    if (intent.setup) { setReciteSheet(intent.setup); return; }
+    const to = (intent.at && pageOfAyah(intent.at)) || intent.page || page;
+    setPage(to);
+    setReviewing(false);
     setMark(intent.at && !intent.recite ? { key: intent.at, page: to } : null);
-    setPosition(!intent.recite ? null : intent.at
-      ? reviewPosition(intent.word !== undefined ? wordMarkKey(intent.at, intent.word) : intent.at, intent.review ? readAyahMarks() : {})
-      : { start: modelOf(to).order[0], shown: null, words: 0 });
+    setPosition(!intent.recite ? null : intent.at ? reviewPosition(intent.at) : { start: modelOf(to).order[0], shown: null, words: 0 });
   });
 
   const startRecite = (from: string = model.order[0]) => {
@@ -225,10 +227,24 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const restartPage = () => { setActions(null); setReviewing(false); setChecked(null); setPosition({ start: model.order[0], shown: null, words: 0 }); };
   const stopRecite = () => { setActions(null); setReviewing(false); setPosition(null); setChecked(null); boxes.blur(); };
   const reviewKey = position?.start ?? '';
-  const from = reviewFrom ?? forgotten[0] ?? reviewKey;
-  const reviewNext = reviewing && position ? nextInReview(forgotten, reviewKey, from) : null;
-  const reviewAt = position ? reviewedBefore(forgotten, reviewKey, from) + 1 : 1;
-  const reviewTotal = forgotten.length + (position && !forgotten.includes(reviewKey) ? 1 : 0);
+  const from = reviewFrom ?? reviewAyat[0] ?? reviewKey;
+  const reviewNext = reviewing && position ? nextInReview(reviewAyat, reviewKey, from) : null;
+  const reviewAt = position ? reviewedBefore(reviewAyat, reviewKey, from) + 1 : 1;
+  const reviewTotal = reviewAyat.length + (position && !reviewAyat.includes(reviewKey) ? 1 : 0);
+  const beginReview = (scope: ReviewScope, fromPage: boolean) => {
+    const first = reviewStart(reviewAyatIn(forgotten, scope), fromPage ? firstAyahOfPage(page) : null);
+    if (!first) return;
+    jump({ page: pageOfAyah(first) ?? page, key: first, mark: false }, 'review');
+    setReviewScope(scope);
+    setReviewFrom(first);
+  };
+  const startFrom = (start: ReciteStart) => {
+    setReciteSheet(null);
+    if (start.kind === 'page') startRecite();
+    else if (start.kind === 'ayah' && mark) startRecite(mark.key);
+    else if (start.kind === 'continue' && last?.position) { setReviewing(false); setPosition(last.position); setPage(last.page); }
+    else if (start.kind === 'forgotten') beginReview(start.scope, start.fromPage);
+  };
 
   const revealNextAyah = recite.nextAyah;
   const revealNextWord = recite.nextWord;
@@ -276,14 +292,14 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setActions(null);
     setMark(null);
   };
-  const run = (action: GestureAction, key: string | null, x: number, y: number, word?: number, gesture?: Touching) => {
+  const run = (action: GestureAction, key: string | null, x: number, y: number, word?: number, gesture?: Touching, lines?: HeldLines) => {
     if (action === 'tools') setTools(on => !on);
     else if (action === 'next-ayah') revealNextAyah();
     else if (action === 'next-word') revealNextWord();
     else if (action === 'back') stepBackOne();
     else if (key && action === 'actions') {
       buzz();
-      setActions({ key, x, y, holding: gesture === 'long' && word !== undefined, ...(word === undefined ? { lemmas: [] } : { words: selectionOf(key, word), lemmas: lemmasAtMushafWord(words, key, word) }) });
+      setActions({ key, x, y, lines, holding: gesture === 'long' && word !== undefined, ...(word === undefined ? { lemmas: [] } : { words: selectionOf(key, word), lemmas: lemmasAtMushafWord(words, key, word) }) });
     }
     else if (key && action === 'forgot') popAt(x, y, 'forgot', toggleForgotten(position?.start === key && position.gaps ? position.gaps.map(word => wordMarkKey(key, word)) : key));
     else if (key && action === 'save') popAt(x, y, 'save', toggleSaved(key));
@@ -291,23 +307,23 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
 
   const moved = useRef(0);
   const actionsRef = useLatest(actions);
-  const onSelect = useCallback((key: string, anchor: number, now: number, x: number, y: number, done: boolean) => {
+  const onSelect = useCallback((key: string, anchor: number, now: number, x: number, y: number, done: boolean, lines?: HeldLines) => {
     const current = actionsRef.current;
     if (!current || current.key !== key || !current.holding) return;
     const picked = selectionOf(key, anchor, now);
     const dragged = !!current.dragging || picked.to > picked.from;
     const lemmas = picked.to > picked.from ? [] : lemmasAtMushafWord(words, key, picked.from);
     setActions(done
-      ? { ...current, words: picked, lemmas, holding: false, dragging: false, ...(dragged ? { x, y } : {}) }
+      ? { ...current, words: picked, lemmas, holding: false, dragging: false, ...(dragged ? { x, y, lines } : {}) }
       : { ...current, words: picked, lemmas, dragging: dragged });
     setMark(was => (was?.key === key ? { ...was, words: { from: picked.from, to: picked.to } } : was));
   }, [actionsRef]);
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
   const [spreadOn] = mushafSpread.use();
-  const spread = spreadOn && !!size && isWide(size.width, size.height) && !flowing && !reciting;
+  const spread = spreadOn && !!size && showsSpread(size.width, size.height) && !flowing && !reciting;
   const markFor = (gesture: Touching, key: string | null, word?: number) =>
     setMark(current => (key && !(gesture === 'tap' && current?.key === key) ? { key, page: pageOfAyah(key) ?? page, ...(gesture === 'long' && word !== undefined ? { words: { from: word, to: word } } : {}) } : null));
-  const touches = usePageTouch((gesture, key, x, y, word) => {
+  const touches = usePageTouch((gesture, key, x, y, word, lines) => {
     const open = actions;
     if (open?.words && inSelection(open.words, key, word)) {
       setActions(null);
@@ -322,7 +338,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     if (mode === 'read' && gesture === 'tap' && !tools) { setTools(true); wakeBars(); return; }
     wakeBars();
     if (mode === 'read' && gesture !== 'tap') markFor(gesture, key, word);
-    run(readGestures()[mode][gesture], key, x, y, word, gesture);
+    run(readGestures()[mode][gesture], key, x, y, word, gesture, lines);
   }, () => readGestures()[mode].double !== 'none', (key, word) => { if (mode === 'read' && !actions) markFor('tap', key, word); });
   const cancelTouch = touches.cancel;
   const onMove = useCallback(() => {
@@ -331,13 +347,13 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     cancelTouch();
     wakeBars();
   }, [cancelTouch, setScrollTop, wakeBars]);
-  const touchRef = useLatest((touch: Touch, key: string | null, x: number, y: number, word?: number) => {
+  const touchRef = useLatest((touch: Touch, key: string | null, x: number, y: number, word?: number, lines?: HeldLines) => {
     if (Date.now() - moved.current < 350) return;
     if (writeKey) { boxes.focus(); return; }
     if (actions && !(touch !== 'long' && inSelection(actions.words, key, word) && readGestures()[mode].double !== 'none')) { setActions(null); return; }
-    touches.touch(touch, key, x, y, word);
+    touches.touch(touch, key, x, y, word, lines);
   });
-  const onTouch = useCallback((touch: Touch, key: string | null, x: number, y: number, word?: number) => touchRef.current(touch, key, x, y, word), [touchRef]);
+  const onTouch = useCallback((touch: Touch, key: string | null, x: number, y: number, word?: number, lines?: HeldLines) => touchRef.current(touch, key, x, y, word, lines), [touchRef]);
 
   const pageInsets = { top: insets.top, bottom: Platform.OS === 'ios' ? Math.max(0, insets.bottom - INDICATOR) : insets.bottom };
   const barClear = { top: insets.top + (tools ? TOP_BAR : 0) + 8, bottom: keyboard ? keyboard + 8 : tools ? tabBarTop(insets.bottom) + 8 : tabBarBottom(insets.bottom) };
@@ -400,7 +416,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const write: Write | null = recite.write ? { ...recite.write, onActive: onFocus } : null;
   const [topic, setTopic] = useState<TopicOpen | null>(null);
   const barsLater = useLater();
-  const barsBusy = !!sheet || !!reciteMenu || !!actions || !!ayahSheet || !!topic || !!noting || listenOpen || !!keyboard || reciting;
+  const barsBusy = !!sheet || !!reciteSheet || !!actions || !!ayahSheet || !!topic || !!noting || listenOpen || !!keyboard || reciting;
   useKeys(press => {
     if (!focused || barsBusy || !plainKey(press)) return false;
     if (press.key === 'ArrowLeft') { turnByHand(turn(page, spread, 1)); return true; }
@@ -464,7 +480,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const part = (to: AyahPart) => () => { const key = actions!.key; setActions(null); setAyahSheet({ key, part: to, word: lit?.from }); };
   const [actionSurah, actionAyah] = (actionKey ?? '0:0').split(':').map(Number);
   const topics = !!actionKey && !position && !!surahTopicsOf(actionSurah);
-  const actionsAt = actions && !actions.dragging ? { x: actions.x, y: actions.y } : null;
+  const actionsAt = actions && !actions.dragging ? { x: actions.x, y: actions.lines?.top ?? actions.y } : null;
   return (
     <View ref={root} style={{ flex: 1, backgroundColor: palette.card }} onLayout={event => { setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height }); root.current?.measureInWindow((_x: number, y: number) => { origin.current = y; }); }}>
       <GestureDetector gesture={scrollGesture}>
@@ -488,26 +504,14 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="ink"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
               onPress={() => { wakeBars(); setFasilaHint(true); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
-            <IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteMenu({ x: (size?.width ?? 390) - 122, y: insets.top + 26 }); }} />
+            <IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} />
           </TopBar>
       </View>
-      {reciteMenu && (
-        <FloatingMenu at={reciteMenu} label="ابدأ التسميع" onClose={() => setReciteMenu(null)} palette={palette} overlay>
-          <ActButton Icon={EyeOff} label="سمّع من أول الصفحة" name="هذه الصفحة" palette={palette} onPress={() => { setReciteMenu(null); startRecite(); }} />
-          {mark?.page === page && <ActButton Icon={Pointer} label="سمّع من الآية المختارة" name="الآية المختارة" palette={palette} onPress={() => { setReciteMenu(null); startRecite(mark!.key); }} />}
-          {last?.position && <ActButton Icon={History} label="تابع التسميع من حيث توقفت" name="تابع" palette={palette}
-            onPress={() => { setReciteMenu(null); setReviewing(false); setPosition(last.position!); setPage(last.page); }} />}
-          {forgotten.length > 0 && <ActButton Icon={LightbulbOff} label="راجع ما نسيت" name="ما نسيت" palette={palette}
-            onPress={() => {
-              setReciteMenu(null);
-              const first = forgotten.find(key => (pageOfAyah(key) ?? 0) >= page) ?? forgotten[0];
-              jump({ page: pageOfAyah(first) ?? page, key: first, mark: false }, 'review');
-              setReviewFrom(first);
-            }} />}
-        </FloatingMenu>
-      )}
+      <ReciteSheet open={!!reciteSheet} first={reciteSheet ?? 'page'} page={page} here={firstAyahOfPage(page)} picked={mark?.page === page ? mark.key : null}
+        last={last?.position?.start ?? null} forgotten={forgotten} writing={writing} onWriting={on => { if (on !== writing) toggleWriting(); }}
+        onStart={startFrom} onClose={() => setReciteSheet(null)} palette={palette} />
       {actions && (
-        <FloatingMenu at={actionsAt} label={`الآية ${num(actionAyah)} من السورة ${num(actionSurah)}`} onClose={() => setActions(null)} top={pageInsets.top} palette={palette}
+        <FloatingMenu at={actionsAt} span={actions?.lines?.height ?? 0} label={`الآية ${num(actionAyah)} من السورة ${num(actionSurah)}`} onClose={() => setActions(null)} top={pageInsets.top} palette={palette}
           groups={ayahMenuGroups(facts, {
             listen: () => { const key = actions.key; setActions(null); setStartedHere(true); listen(key); },
             page: () => { const key = actions.key; setActions(null); openAyahPage(key); },

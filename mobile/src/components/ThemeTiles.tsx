@@ -3,12 +3,15 @@ import { Text } from '@/ui/Text';
 import { Check } from 'lucide-react-native';
 import { MODE_PREVIEW, THEME_TILES, cardColour, currentTile, tintSurfaces, type CardMode } from '@shared/cardTint';
 import { cardTints, markMode, themeChoice } from '@/lib/settings';
-import { MARK_LEGEND, MARK_MODE_NAMES, MARK_MODES, MARK_SETTING_LABEL, type Likeness } from '@shared/quran/wordMatch';
+import { MARK_MODE_NAMES, MARK_MODES, MARK_SETTING_LABEL, type Likeness } from '@shared/quran/wordMatch';
+import { markSampleKinds } from '@shared/markSample';
+import { surahName } from '@shared/quran/surahNames';
+import { num } from '@shared/quran/arabicNumber';
 import type { Palette } from '@/lib/theme';
 import { modeTones } from '@/lib/marks';
 import Card from '@/ui/Card';
 import { MiniQuran } from './quran/text/AyahFlow';
-import { SAMPLE_AYAH, TILE_SHARE } from '@shared/viewPreview';
+import { MARK_SAMPLE, SAMPLE_AYAH, TILE_SHARE } from '@shared/viewPreview';
 import { fillStyle } from '@/ui/fillStyle';
 
 function Mini({ mode, tint, small }: { mode: CardMode; tint: string; small?: boolean }) {
@@ -67,23 +70,31 @@ export default function ThemeTiles({ palette }: { palette: Palette }) {
   );
 }
 
+function MarkedAyah({ share, tones, lines, palette }: { share: number; tones: Partial<Record<Likeness, string>>; lines?: number; palette: Palette }) {
+  const kinds = markSampleKinds();
+  return (
+    <MiniQuran share={share} lines={lines} look={{ color: palette.ink }}>
+      {MARK_SAMPLE.words.map((word, at) => {
+        const tone = kinds[at] && tones[kinds[at]!];
+        return <Text key={at} style={tone ? { backgroundColor: tone } : undefined}>{at ? ' ' : ''}{word}</Text>;
+      })}
+    </MiniQuran>
+  );
+}
+
 export function MarkTiles({ palette }: { palette: Palette }) {
   const [mode, setMode] = markMode.use();
-  const words = MARK_LEGEND.filter((item): item is typeof item & { kind: Likeness } => item.kind !== 'plain');
   return (
     <View style={{ gap: 8 }}>
       <Text style={{ color: palette.muted, fontSize: 14 }}>{MARK_SETTING_LABEL.ar}</Text>
       <View accessibilityRole="radiogroup" accessibilityLabel={MARK_SETTING_LABEL.ar} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
-        {MARK_MODES.map(option => {
-          const shown = modeTones(palette, option);
-          return (
-            <Tile key={option} name={MARK_MODE_NAMES[option].ar} on={mode === option} onPress={() => setMode(option)} palette={palette}>
-              <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card }}>
-                {words.map(item => <MiniQuran key={item.kind} share={TILE_SHARE.words} look={{ color: palette.ink, backgroundColor: shown[item.kind] }}>{item.word}</MiniQuran>)}
-              </View>
-            </Tile>
-          );
-        })}
+        {MARK_MODES.map(option => (
+          <Tile key={option} name={MARK_MODE_NAMES[option].ar} on={mode === option} onPress={() => setMode(option)} palette={palette}>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, backgroundColor: palette.card }}>
+              <MarkedAyah share={TILE_SHARE.words} lines={2} tones={modeTones(palette, option)} palette={palette} />
+            </View>
+          </Tile>
+        ))}
       </View>
     </View>
   );
@@ -91,16 +102,12 @@ export function MarkTiles({ palette }: { palette: Palette }) {
 
 export function LookPreview({ palette }: { palette: Palette }) {
   const [mode] = markMode.use();
-  const shown = modeTones(palette, mode);
-  const words = MARK_LEGEND.filter((item): item is typeof item & { kind: Likeness } => item.kind !== 'plain');
+  const [surah, ayah] = MARK_SAMPLE.key.split(':').map(Number);
   return (
     <Card palette={palette} pad={[10, 14]} gap={4} node>
       <Text style={{ color: palette.muted, fontSize: 13 }}>هكذا تبدو البطاقات الآن</Text>
-      <MiniQuran share={0.9} look={{ color: palette.ink }}>{SAMPLE_AYAH.start} {SAMPLE_AYAH.end} <Text style={{ color: palette.ink }}>{SAMPLE_AYAH.ending}</Text></MiniQuran>
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14 }}>
-        {words.map(item => <MiniQuran key={item.kind} share={0.6} look={{ color: palette.ink, backgroundColor: shown[item.kind] }}>{item.word}</MiniQuran>)}
-      </View>
-      <Text style={{ color: palette.muted, fontSize: 12 }}>الطور ١٧</Text>
+      <MarkedAyah share={0.8} tones={modeTones(palette, mode)} palette={palette} />
+      <Text style={{ color: palette.muted, fontSize: 12 }}>{`${surahName(surah)} ${num(ayah)}`}</Text>
     </Card>
   );
 }

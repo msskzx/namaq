@@ -7,6 +7,7 @@ import type { CardWay } from './home';
 import { setIntent, type Intent } from './intent';
 import { utilityView, type UtilityView } from './settings';
 import { hasPagesAbove, type TabsState } from './tabGroups';
+import { wordSpanParam, type WordSpan } from '@shared/quran/selection';
 
 const TAB_OF: Record<Intent['tab'], Href> = { branches: '/branches', compare: '/compare', read: '/read' };
 
@@ -109,8 +110,8 @@ export const openUtility = (view: UtilityView, spot?: 'qibla') => {
 
 export type Way = { pathname: string; params: Record<string, string> };
 
-export const ayahWay = (key: string, at?: string, word?: number): Way =>
-  ({ pathname: '/ayah', params: { key, ...(at ? { at } : {}), ...(word !== undefined ? { word: String(word) } : {}) } });
+export const ayahWay = (key: string, at?: string, word?: number, scholar?: string): Way =>
+  ({ pathname: '/ayah', params: { key, ...(at ? { at } : {}), ...(word !== undefined ? { word: String(word) } : {}), ...(scholar ? { scholar } : {}) } });
 export const personWay = (slug: string): Way => ({ pathname: '/person', params: { slug } });
 export const battleWay = (slug: string): Way => ({ pathname: '/battle', params: { slug } });
 export const storyWay = (slug: string): Way => ({ pathname: '/story', params: { slug } });
@@ -125,10 +126,10 @@ export function useWayHref(way: Way): Href | null {
   return root === '(tabs)' && tab ? { pathname: `/(tabs)/${tab}${way.pathname}`, params: way.params } as Href : null;
 }
 
-export const openAyahPage = (key: string, at?: string, word?: number) => openWay(ayahWay(key, at, word));
+export const openAyahPage = (key: string, at?: string, word?: number, scholar?: string) => openWay(ayahWay(key, at, word, scholar));
 
-export const openMushaf = (at: string, word?: number, through?: string) =>
-  openInTab('/mushaf', { at, ...(word !== undefined ? { word: String(word) } : {}), ...(through && through !== at ? { through } : {}) });
+export const openMushaf = (at: string, word?: number | WordSpan, through?: string) =>
+  openInTab('/mushaf', { at, ...(word !== undefined ? { word: wordSpanParam(word) } : {}), ...(through && through !== at ? { through } : {}) });
 
 export const openProphetStory = (slug: string, event?: number) =>
   openInTab('/prophets/[slug]', { slug, ...(event !== undefined ? { event: String(event) } : {}) });

@@ -2,7 +2,10 @@ import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from '
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Send } from 'lucide-react-native';
-import { ITQAN_KIND_NOTES, ITQAN_QUOTES, OPENING_KINDS, inKind, openingFound, soleCard, openingCards, type OpeningCard, type OpeningKindId } from '@shared/quran/openingKinds';
+import { ITQAN_KIND_NOTES, ITQAN_QUOTES, OPENING_KINDS, inKind, openingCardOf, openingFound, type OpeningCard, type OpeningKindId } from '@shared/quran/openingKinds';
+import { OATH_SCHOLARS, SUYUTI_OATH_CARDS, oathGroups, scholarName, type OathScholar } from '@shared/quran/oathReadings';
+import { OathScholarChips } from '@/components/OathScholars';
+import { openingList } from '@/lib/quranViews';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -28,8 +31,8 @@ const FIRST_CARDS = 3;
 
 const quoted = (quotes: readonly Quote[]): Source[] => quotes.map(quote => ({ line: quote.cite ?? '', quotes: [quote], editions: editionsOf([quote]) }));
 
-function Opening({ card, palette, onLayout }: { card: OpeningCard; palette: Palette; onLayout?: (y: number) => void }) {
-  const kindQuote = ITQAN_QUOTES.find(quote => quote.kind === card.kind);
+function Opening({ card, sole, by, palette, onLayout }: { card: OpeningCard; sole: boolean; by: OathScholar | null; palette: Palette; onLayout?: (y: number) => void }) {
+  const kindQuote = by === 'ibn-qayyim' && card.kind === 'oath' ? undefined : ITQAN_QUOTES.find(quote => quote.kind === card.kind);
   const sources = quoted([...(kindQuote ? [kindQuote] : []), ...(card.refs ?? [])]);
   const kindSource: Source[] = kindQuote ? [{ line: kindQuote.cite, quotes: [kindQuote, ...(ITQAN_KIND_NOTES[card.kind] ?? [])] }] : [];
   const cardSource: Source[] = card.refs ? [{ line: card.refs[0].cite!, quotes: card.refs }] : [];
@@ -42,13 +45,15 @@ function Opening({ card, palette, onLayout }: { card: OpeningCard; palette: Pale
   ) });
   return (
     <View style={{ marginBottom: 20, gap: 2 }} onLayout={onLayout && (e => onLayout(e.nativeEvent.layout.y))}>
-      {!soleCard(card) && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right', paddingHorizontal: 4, paddingBottom: 4 }}>{card.title}</Text>}
+      {!sole && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right', paddingHorizontal: 4, paddingBottom: 4 }}>
+        {card.title}{by && card.kind === 'oath' ? <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '400' }}>{` · عند ${scholarName(by)}`}</Text> : null}
+      </Text>}
       <CardWithRow palette={palette} pad={[9, 16]} source={[...kindSource, ...cardSource]}
         foot={<MarkLegend kinds={marks} palette={palette} />} row={<>
-        <SaveButton saves={{ kind: 'opening', item: card.id, text: card.title }} />
+        {openingList().some(each => each.id === card.id) && <SaveButton saves={{ kind: 'opening', item: card.id, text: card.title }} />}
         <IconButton name="شارك" Icon={Send} label={`شارك ${card.title}`} onPress={share} />
       </>}>
-        <OpeningRows card={card} palette={palette} conditions />
+        <OpeningRows card={card} palette={palette} conditions under={card.kind === 'oath' ? surah => <OathScholarChips surah={surah} palette={palette} /> : undefined} />
       </CardWithRow>
     </View>
   );
@@ -61,12 +66,14 @@ export default function OpeningsScreen() {
   const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [kind, setKind] = useState<OpeningKindId | null>(null);
-  const cards = useMemo(() => openingCards(ayahOf), []);
+  const { at } = useLocalSearchParams<{ at?: string }>();
+  const [by, setBy] = useState<OathScholar | null>(at && SUYUTI_OATH_CARDS.has(at) ? 'suyuti' : null);
+  const others = useMemo(() => openingList().filter(card => card.kind !== 'oath'), []);
+  const cards = useMemo(() => [...others, ...oathGroups(by).map(group => openingCardOf(group, ayahOf))], [others, by]);
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
   const shown = (k: OpeningKindId) => cards.filter(card => (kind ? inKind(card, k) : card.kind === k) && openingFound(card, typed, surah => surahNames[surah]));
   const kinds = OPENING_KINDS.filter(k => (!kind || k.id === kind) && shown(k.id).length > 0);
-  const { at } = useLocalSearchParams<{ at?: string }>();
   const atKind = cards.find(card => card.id === at)?.kind;
   const later = useLater();
   const place = useRef<{ kind?: number; card?: number; done?: boolean }>({});
@@ -95,10 +102,17 @@ export default function OpeningsScreen() {
             <View key={k.id} onLayout={k.id === atKind ? e => placed('kind', e.nativeEvent.layout.y) : undefined}>
               <View style={{ gap: 4, paddingTop: 8, marginBottom: 10 }}>
                 <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, fontWeight: '700', textAlign: 'right' }}>{k.label}</Text>
+                {k.id === 'oath' && <>
+                  <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right', paddingTop: 4 }}>جمّعها على قول</Text>
+                  <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    <Chip role="radio" label="بلا تجميع" on={!by} onPress={() => setBy(null)} palette={palette} />
+                    {OATH_SCHOLARS.map(scholar => <Chip key={scholar.id} role="radio" label={scholar.name} on={by === scholar.id} onPress={() => setBy(scholar.id)} palette={palette} />)}
+                  </View>
+                </>}
               </View>
               {shown(k.id).map(card => (
                 <InTurn key={card.id} now={!!at || first.has(card.id)}>
-                  <Opening card={card} palette={palette} onLayout={card.id === at && !kind ? y => placed('card', y) : undefined} />
+                  <Opening card={card} sole={cards.filter(each => each.kind === k.id).length === 1} by={by} palette={palette} onLayout={card.id === at && !kind ? y => placed('card', y) : undefined} />
                 </InTurn>
               ))}
             </View>

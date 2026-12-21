@@ -5,6 +5,9 @@ export const PIN_JOIN = 24;
 export type LonLat = readonly [number, number];
 export type Box = readonly [number, number, number, number];
 
+export const MAP_EXTENT: Box = [20, 6, 58, 48];
+export const RELIEF_EXTENT: Box = [20, -2, 58, 58];
+
 export function clipRing(ring: readonly LonLat[], [west, south, east, north]: Box): LonLat[] {
   const edges: [(p: LonLat) => boolean, (a: LonLat, b: LonLat) => LonLat][] = [
     [p => p[0] >= west, (a, b) => [west, a[1] + ((b[1] - a[1]) * (west - a[0])) / (b[0] - a[0])]],
@@ -79,8 +82,10 @@ export function coastFrame(places: readonly LonLat[], aspect: number, land: read
   return box;
 }
 
-export function projector([west, south, east, north]: Box, width: number) {
-  const squeeze = Math.cos((((south + north) / 2) * Math.PI) / 180);
+export const squeezeOf = ([, south, , north]: Box) => Math.cos((((south + north) / 2) * Math.PI) / 180);
+
+export function projector(box: Box, width: number, squeeze = squeezeOf(box)) {
+  const [west, south, east, north] = box;
   const scale = width / ((east - west) * squeeze);
   return {
     height: (north - south) * scale,
@@ -88,8 +93,32 @@ export function projector([west, south, east, north]: Box, width: number) {
   };
 }
 
-export function landPath(land: readonly (readonly LonLat[])[], box: Box, width: number): string {
-  const { at } = projector(box, width);
+export type MapView = { s: number; x: number; y: number };
+export type MapSize = { width: number; height: number };
+export type MapWorld = MapSize & { at: (place: LonLat) => [number, number] };
+
+export function worldOf(frame: Box, width: number, squeeze = squeezeOf(frame), extent: Box = RELIEF_EXTENT): MapWorld {
+  const scale = width / ((frame[2] - frame[0]) * squeeze);
+  const [west, south, east, north] = extent;
+  return {
+    width: (east - west) * squeeze * scale,
+    height: (north - south) * scale,
+    at: ([lon, lat]) => [(lon - west) * squeeze * scale, (north - lat) * scale],
+  };
+}
+
+export function homeView(world: MapWorld, frame: Box): MapView {
+  const [x, y] = world.at([frame[0], frame[3]]);
+  return { s: 1, x: -x, y: -y };
+}
+
+export function onScreen({ s, x, y }: MapView, [wx, wy]: readonly [number, number]): [number, number] {
+  'worklet';
+  return [x + wx * s, y + wy * s];
+}
+
+export function landPath(land: readonly (readonly LonLat[])[], box: Box, width: number, squeeze?: number): string {
+  const { at } = projector(box, width, squeeze);
   const margin = 0.2;
   const outer: Box = [box[0] - margin, box[1] - margin, box[2] + margin, box[3] + margin];
   return land

@@ -12,11 +12,20 @@ export function fitCamera(content: Size, view: Size): Camera {
   return { s, x: (view.width - content.width * s) / 2, y: (view.height - content.height * s) / 2 };
 }
 
-export function zoomAt(camera: Camera, factor: number, fx: number, fy: number, min: number): Camera {
+export function scaleAbout(camera: Camera, s: number, fx: number, fy: number): Camera {
   'worklet';
-  const s = Math.min(MAX_SCALE, Math.max(min * 0.6, camera.s * factor));
   const k = s / camera.s;
   return { s, x: fx - (fx - camera.x) * k, y: fy - (fy - camera.y) * k };
+}
+
+export function zoomAt(camera: Camera, factor: number, fx: number, fy: number, min: number, max = MAX_SCALE): Camera {
+  'worklet';
+  return scaleAbout(camera, Math.min(max, Math.max(min * 0.6, camera.s * factor)), fx, fy);
+}
+
+export function coverScale(content: Size, view: Size): number {
+  'worklet';
+  return Math.max(view.width / content.width, view.height / content.height);
 }
 
 export function clampCamera(camera: Camera, content: Size, view: Size): Camera {
@@ -27,6 +36,13 @@ export function clampCamera(camera: Camera, content: Size, view: Size): Camera {
     return Math.min(0, Math.max(room - drawn, offset));
   };
   return { s: camera.s, x: axis(camera.x, content.width, view.width), y: axis(camera.y, content.height, view.height) };
+}
+
+export function coverCamera(camera: Camera, content: Size, view: Size, most: number, fx = view.width / 2, fy = view.height / 2): Camera {
+  'worklet';
+  const least = coverScale(content, view);
+  const s = Math.min(Math.max(least, most), Math.max(least, camera.s));
+  return clampCamera(s === camera.s ? camera : scaleAbout(camera, s, fx, fy), content, view);
 }
 
 export function settleCamera(camera: Camera, content: Size, view: Size): Camera {

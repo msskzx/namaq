@@ -15,21 +15,45 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('heading', { name: /^السنة ٩/ })).toBeVisible();
   await expect(page.getByRole('img', { name: /^خريطة: .*تبوك/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^غزوة تبوك/ })).toBeVisible();
+  // The colour key waits behind its button so the year row stays one line, as in a maps app (owner, 2026-12-20).
+  await expect(page.getByText('مواضع السنة المختارة')).toHaveCount(0);
+  await page.getByRole('button', { name: 'مفتاح الألوان' }).click();
+  await expect(page.getByText('مواضع السنة المختارة')).toBeVisible();
   await page.getByRole('button', { name: 'السنة ١٥' }).click();
   await expect(page.getByRole('button', { name: /^معركة القادسية/ })).toBeVisible();
 
-  // The sheet comes up while a search is typed, so its results stay above the keyboard, and goes back down to show the pick.
+  // A search covers the map with its results, as in a maps app, and a pick goes back to the map (owner, 2026-12-20).
   await page.getByLabel('ابحث في الغزوات والمعارك').fill('اليرموك');
-  await expect(page.getByRole('button', { name: 'أنزل اللوح' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'الغزوات والمعارك' })).toBeVisible();
   await page.getByRole('button', { name: 'معركة اليرموك' }).click();
-  await expect(page.getByRole('button', { name: 'ارفع اللوح' })).toBeVisible();
-  // A pick finds its battle in place (owner, 2026-12-04): no second sheet; its year stays, its card is marked and its pin ringed.
+  await expect(page.getByRole('heading', { name: 'الغزوات والمعارك' })).toHaveCount(0);
+  // A pick finds its battle in place (owner, 2026-12-04): no second sheet; its year opens on its card and its pin is ringed.
   await expect(page.getByRole('dialog')).toHaveCount(0);
   // The whole card is its battle's button (owner, 2026-12-04: a tap on a card opens it), named by its own words so the quote is read out.
   await expect(page.getByRole('button', { name: /^معركة اليرموك.+/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^(?!افتح ).*اليرموك، أنت هنا$/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^المصدر: .*معجم البلدان.*GeoNames/ }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' })).toBeVisible();
+
+  // The map's one-finger drag leaves the back edge free (skeptic, PR 1684): the way back from the map still works.
+  await page.getByRole('button', { name: 'رجوع' }).last().click();
+  await expect(page.getByRole('link', { name: 'الغزوات والمعارك' })).toBeVisible();
+});
+
+// Owner, 2026-12-20 (sketch /mnt/project-files/battles-map-redesign/gmaps-dark.png): a tap on the map hides the search,
+// the ruler, the cards and the tab bar so the map fills the screen; the year's pill, or another tap, brings them back.
+test('a tap on the map shows the map alone with its year, and the year pill brings the bars back', async ({ page }) => {
+  await open(page, '/atlas?year=8');
+  await expect(page.getByRole('heading', { name: /^السنة ٨/ })).toBeVisible();
+  const map = page.getByRole('img', { name: /^خريطة: / });
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.click(width * 0.7, height * 0.62);
+  const pill = page.getByRole('button', { name: 'السنة ٨، أظهر الأدوات' });
+  await expect(pill).toBeVisible();
+  await expect(map).toBeVisible();
+  await pill.click();
+  await expect(pill).toHaveCount(0);
+  await expect(page.getByLabel('ابحث في الغزوات والمعارك')).toBeVisible();
 });
 
 test.describe('the year card', () => {
@@ -72,44 +96,48 @@ test('the maps have at least one year with places', () => {
 for (const year of MAP_YEARS) test(`no name on the map of year ${year} sits on a pin, a city or another name, and every lit pin is named`, async ({ page }) => {
   await open(page, `/atlas?year=${year}`);
   await expect(page.getByRole('heading', { name: new RegExp(`^السنة ${num(year)}`) })).toBeVisible();
-  const map = page.getByRole('img', { name: /^خريطة: / }).locator('svg');
-  const { clashes, lit, named } = await map.evaluate(async (svg, mark) => {
+  const map = page.getByRole('img', { name: /^خريطة: / });
+  const { clashes, lit, named } = await map.evaluate(async (frame, mark) => {
     await document.fonts.load(`${mark.pinName}px Amiri`);
     const pen = document.createElement('canvas').getContext('2d')!;
     pen.direction = 'ltr';
-    const texts = [...svg.querySelectorAll('text')].filter(text => text.getAttribute('stroke') === null);
+    const shift = (node: Element) => { const svg = node.closest('svg')!.getBoundingClientRect(); return [svg.left, svg.top]; };
+    const texts = [...frame.querySelectorAll('svg text')].filter(text => text.getAttribute('stroke') === null);
     const names = texts.map(text => {
+      const [dx, dy] = shift(text);
       const size = parseFloat(getComputedStyle(text).fontSize);
       const halo = parseFloat(text.previousElementSibling?.getAttribute('stroke-width') ?? '0') / 2;
       const anchor = text.getAttribute('text-anchor');
       pen.font = `${size}px Amiri`;
       pen.textAlign = anchor === 'start' ? 'left' : anchor === 'end' ? 'right' : 'center';
       const ink = pen.measureText(text.textContent ?? '');
-      const x = Number(text.getAttribute('x')), y = Number(text.getAttribute('y'));
+      const x = Number(text.getAttribute('x')) + dx, y = Number(text.getAttribute('y')) + dy;
       return { name: text.textContent, size, box: [x - ink.actualBoundingBoxLeft - halo, y - ink.actualBoundingBoxAscent - halo, x + ink.actualBoundingBoxRight + halo, y + ink.actualBoundingBoxDescent + halo] };
     });
-    const circles = [...svg.querySelectorAll('circle')];
-    const marks = [
-      ...circles.map(dot => {
-        const x = Number(dot.getAttribute('cx')), y = Number(dot.getAttribute('cy'));
-        const r = Number(dot.getAttribute('r')) + Number(dot.getAttribute('stroke-width') ?? 0) / 2;
-        return { what: 'pin', box: [x - r, y - r, x + r, y + r] };
-      }),
-      ...[...svg.querySelectorAll('rect')].filter(square => Number(square.getAttribute('width')) === mark.city).map(square => {
-        const x = Number(square.getAttribute('x')), y = Number(square.getAttribute('y'));
-        return { what: 'city', box: [x, y, x + mark.city, y + mark.city] };
-      }),
-    ];
+    const circles = [...frame.querySelectorAll('svg circle')].map(dot => {
+      const [dx, dy] = shift(dot);
+      return { x: Number(dot.getAttribute('cx')) + dx, y: Number(dot.getAttribute('cy')) + dy, r: Number(dot.getAttribute('r')), edge: dot.getAttribute('stroke-width'), glow: dot.getAttribute('fill-opacity') !== null };
+    });
+    const pins = circles.filter(dot => dot.edge === '2').map(dot => {
+      const r = dot.r + 1;
+      return { what: 'pin', box: [dot.x - r, dot.y - r, dot.x + r, dot.y + r] };
+    });
+    const cities = [...frame.querySelectorAll('svg rect')].filter(square => Number(square.getAttribute('width')) === mark.city).map(square => {
+      const [dx, dy] = shift(square);
+      const x = Number(square.getAttribute('x')) + dx, y = Number(square.getAttribute('y')) + dy;
+      return { what: 'city', box: [x, y, x + mark.city, y + mark.city] };
+    });
+    const marks = [...circles.map(dot => {
+      const r = dot.r + (dot.edge ? Number(dot.edge) / 2 : 0);
+      return { what: 'pin', box: [dot.x - r, dot.y - r, dot.x + r, dot.y + r] };
+    }), ...cities];
     const meet = (a: number[], b: number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-    const dots = marks.filter(each => each.what === 'pin' && circles.some(dot => dot.getAttribute('stroke-width') === '2'
-      && Number(dot.getAttribute('cx')) === (each.box[0] + each.box[2]) / 2 && Number(dot.getAttribute('cy')) === (each.box[1] + each.box[3]) / 2
-      && Number(dot.getAttribute('r')) + 1 === (each.box[2] - each.box[0]) / 2));
     return {
-      clashes: [...marks.filter(each => each.what === 'city').flatMap(city => dots.filter(dot => meet(city.box, dot.box)).map(() => 'a city under a pin')), ...names.flatMap((label, i) => [
+      clashes: [...cities.flatMap(city => pins.filter(dot => meet(city.box, dot.box)).map(() => 'a city under a pin')), ...names.flatMap((label, i) => [
         ...marks.filter(each => meet(label.box, each.box)).map(each => `${label.name} on a ${each.what}`),
         ...names.slice(i + 1).filter(other => meet(label.box, other.box)).map(other => `${label.name} on ${other.name}`),
       ])],
-      lit: circles.filter(dot => Number(dot.getAttribute('r')) === mark.litGlow && dot.getAttribute('fill-opacity') !== null).length,
+      lit: circles.filter(dot => dot.r === mark.litGlow && dot.glow).length,
       named: names.filter(label => label.size === mark.pinName).length,
     };
   }, MAP_MARK);

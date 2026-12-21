@@ -61,9 +61,15 @@ describe('what the recorder says back', () => {
     expect(readRecorderMessage(JSON.stringify({ type: 'error', message: 'unsupported' }))).toEqual({ type: 'error', reason: 'unsupported' });
     expect(readRecorderMessage(JSON.stringify({ type: 'video', mime: 'text/html', data: 'AAAA' }))).toBeNull();
     expect(readRecorderMessage(JSON.stringify({ type: 'video', mime: 'video/webm' }))).toBeNull();
-    expect(readRecorderMessage(JSON.stringify({ type: 'progress', at: 1, total: 2 }))).toBeNull();
     expect(readRecorderMessage('{not json')).toBeNull();
     expect(readRecorderMessage('null')).toBeNull();
     expect(readRecorderMessage(JSON.stringify({ type: 'video', mime: 'video/mp4', data: '' }))).toEqual({ type: 'error', reason: 'the recording is empty' });
+  });
+
+  it('reads how far the recording has got, in seconds of the video, never past its end', () => {
+    expect(readRecorderMessage(JSON.stringify({ type: 'progress', at: 9, total: 15 }))).toEqual({ type: 'progress', at: 9, total: 15 });
+    expect(readRecorderMessage(JSON.stringify({ type: 'progress', at: 16, total: 15 }))).toEqual({ type: 'progress', at: 15, total: 15 });
+    expect(readRecorderMessage(JSON.stringify({ type: 'progress', at: 1, total: 0 }))).toBeNull();
+    expect(readRecorderMessage(JSON.stringify({ type: 'progress', card: 1, total: 2 }))).toBeNull();
   });
 });
