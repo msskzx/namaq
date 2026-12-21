@@ -62,24 +62,37 @@ function blank(body: FilmWord[], box: boolean): FilmGap | undefined {
 
 const sourceNames = (question: ChoiceQuestion) => [...new Set(sourceEntries(question.sources ?? []).flatMap(entry => entry.fit ?? [entry.line]))].filter(Boolean);
 
+export type FilmRefusal = 'kind' | 'choices' | 'long';
+
 export function quizFilm(question: ChoiceQuestion, title: string): QuizFilm | null {
+  const made = filmOrRefusal(question, title);
+  return typeof made === 'string' ? null : made;
+}
+
+export function whyNotFilmed(question: ChoiceQuestion): FilmRefusal | null {
+  const made = filmOrRefusal(question, '');
+  return typeof made === 'string' ? made : null;
+}
+
+function filmOrRefusal(question: ChoiceQuestion, title: string): QuizFilm | FilmRefusal {
   const order = question.order;
   const right = question.choices.findIndex(choice => choice.value === question.correctAnswer);
-  if (ticks(question) || recited(question) || question.map || question.ways || question.compare) return null;
-  if (!question.choices.length || question.choices.length > FILM_FIT.choices || (!order && right < 0)) return null;
-  if (question.choices.some(choice => letters(choice.labelArabic) > FILM_FIT.rowLetters)) return null;
-  if (order && question.choices.some(choice => !order.includes(choice.value))) return null;
+  if (ticks(question) || recited(question) || question.map || question.ways || question.compare) return 'kind';
+  if (!question.choices.length || (!order && right < 0)) return 'kind';
+  if (question.choices.length > FILM_FIT.choices) return 'choices';
+  if (question.choices.some(choice => letters(choice.labelArabic) > FILM_FIT.rowLetters)) return 'long';
+  if (order && question.choices.some(choice => !order.includes(choice.value))) return 'kind';
 
   const text = question.promptArabic;
   const cut = text.lastIndexOf('\n');
   const about = cut > 0 ? text.slice(0, cut) : '';
   const askLine = cut > 0 ? text.slice(cut + 1) : text;
   const said = question.quran?.length ? ayahWords(question) : question.nasabLine ? nasabWords(question.nasabLine) : question.passage ? filmWords(question.passage) : about ? filmWords(about) : [];
-  if (said.length && about && (question.quran?.length || question.passage || question.nasabLine)) return null;
+  if (said.length && about && (question.quran?.length || question.passage || question.nasabLine)) return 'kind';
   const whole = !said.length && !order && askLine.includes(GAP);
   const body = whole ? filmWords(askLine) : said;
   const gap = order ? undefined : question.nasabLine ? blank(body, true) : (whole || askLine.includes(`«${GAP}»`)) && !question.quran?.length ? blank(body, false) : undefined;
-  if ((question.nasabLine || whole) && !gap) return null;
+  if ((question.nasabLine || whole) && !gap) return 'kind';
   const choices = question.choices.map(choice => (question.quranChoices ? split(choice.labelArabic, { quran: true }) : filmWords(choice.labelArabic)));
   const film: QuizFilm = {
     ask: whole ? filmWords(title) : filmWords(askLine),
@@ -93,7 +106,7 @@ export function quizFilm(question: ChoiceQuestion, title: string): QuizFilm | nu
     ...(gap && { gap }),
     source: sourceNames(question),
   };
-  return fits(film) ? film : null;
+  return fits(film) ? film : 'long';
 }
 
 export const pairs = (film: QuizFilm) => !film.order && film.choices.every(words => letters(words.map(word => word.text).join(' ')) <= FILM_FIT.pairLetters);

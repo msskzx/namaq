@@ -3,7 +3,7 @@ import { PICKS, type ChoiceQuestion } from '../quiz/choiceKinds';
 import { seededRandom } from '../quiz/feedQuiz';
 import { CHOICE_KINDS } from '../quiz/kinds';
 import { num } from '../quran/arabicNumber';
-import { filmable, quizFilm, type QuizFilm } from './quizFilm';
+import { filmable, quizFilm, whyNotFilmed, type QuizFilm } from './quizFilm';
 import { QUIZ_PHASES, quizTimeline, quizVideoPage, readWords } from './quizVideo';
 
 const asked = CHOICE_KINDS.flatMap(kind => kind.questions({ range: null, filters: {} }, 'medium', seededRandom(5), 20).map(question => ({ kind, question })));
@@ -29,6 +29,13 @@ describe('which quiz questions become a video (owner, 2026-12-20)', () => {
     expect(filmable({ ...base, map: { layer: 'life' } })).toBe(false);
     expect(filmable({ ...base, ways: { texts: ['a', 'b'], asked: 0 } })).toBe(false);
     expect(filmable({ ...base, choices: [base.choices[0], { value: 'b', labelArabic: base.promptArabic.repeat(5) }] })).toBe(false);
+  });
+
+  it('says why a question is not filmed, so the quiz page can show one line (owner, 2026-12-21)', () => {
+    expect(whyNotFilmed(base)).toBeNull();
+    expect(whyNotFilmed({ ...base, page: { recite: true } })).toBe('kind');
+    expect(whyNotFilmed({ ...base, choices: Array.from({ length: 5 }, (_, i) => ({ value: `${i}`, labelArabic: `اسم ${i}` })), correctAnswer: '0' })).toBe('choices');
+    expect(whyNotFilmed({ ...base, choices: [base.choices[0], { value: 'b', labelArabic: base.promptArabic.repeat(5) }] })).toBe('long');
   });
 
   it('leaves out a text too long for the frame\'s safe band rather than shrink it past reading', () => {
@@ -94,13 +101,16 @@ describe('the video draws the question\'s own words (never drop or add a word)',
 });
 
 describe('the video\'s timing', () => {
-  it('slows only the waits at a slower pace, gives a longer answer longer to read, and keeps the logo short at every pace (owner, 2026-12-21)', () => {
+  it('slows only the waits at a slower pace, gives a longer text or answer longer to read, skips the card wait when there is no card, and keeps the logo short at every pace (owner, 2026-12-21)', () => {
     const at = (speed: number) => quizTimeline(speed).phases;
     for (const phase of QUIZ_PHASES) {
       if ('paced' in phase) expect(at(0.5)[phase.id].ms).toBeGreaterThan(at(1)[phase.id].ms);
       else expect(at(0.5)[phase.id].ms).toBe(at(1)[phase.id].ms);
     }
     const order = Object.values(at(1));
+    expect(quizTimeline(1, 1, 0).phases.study.ms).toBe(0);
+    expect(quizTimeline(1, 1, 5).phases.study.ms).toBeLessThan(quizTimeline(1, 1, 30).phases.study.ms);
+    expect(quizTimeline(0.5, 1, 30).phases.study.ms).toBeGreaterThan(quizTimeline(1, 1, 30).phases.study.ms);
     const film = filmed[0].film;
     expect(quizTimeline(1, 1).phases.read.ms).toBeLessThan(quizTimeline(1, 6).phases.read.ms);
     expect(quizTimeline(0.5, readWords(film)).phases.outro.ms).toBe(quizTimeline(2, readWords(film)).phases.outro.ms);

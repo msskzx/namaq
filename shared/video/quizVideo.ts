@@ -10,6 +10,8 @@ export const QUIZ_POINTS = { width: 405, height: 720 };
 
 export const QUIZ_PHASES = [
   { id: 'lead', ms: 300 },
+  { id: 'card', ms: 450 },
+  { id: 'study', ms: 1500, paced: true },
   { id: 'choices', ms: 800 },
   { id: 'think', ms: 2800, paced: true },
   { id: 'reveal', ms: 600 },
@@ -21,17 +23,24 @@ export const QUIZ_PHASES = [
 ] as const;
 
 export const QUIZ_READ = { least: 1500, perWord: 250, most: 3600 };
+export const QUIZ_STUDY = { least: 800, perWord: 120, most: 5000 };
 export const QUIZ_FADE = 400;
 
 export function readWords(film: QuizFilm) {
   return film.choices[film.right].filter(word => !word.br).length * (film.order ? film.choices.length : 1);
 }
 
-export function quizTimeline(speed = 1, words?: number) {
+export function studyWords(film: QuizFilm) {
+  return film.body.filter(word => !word.br).length;
+}
+
+export function quizTimeline(speed = 1, words?: number, study?: number) {
   let at = 0;
   const phases = {} as Record<(typeof QUIZ_PHASES)[number]['id'], { start: number; end: number; ms: number }>;
   for (const phase of QUIZ_PHASES) {
-    const base = phase.id === 'read' && words !== undefined ? Math.min(QUIZ_READ.most, QUIZ_READ.least + QUIZ_READ.perWord * words) : phase.ms;
+    const base = phase.id === 'read' && words !== undefined ? Math.min(QUIZ_READ.most, QUIZ_READ.least + QUIZ_READ.perWord * words)
+      : (phase.id === 'study' || phase.id === 'card') && study === 0 ? 0
+        : phase.id === 'study' && study !== undefined ? Math.min(QUIZ_STUDY.most, QUIZ_STUDY.least + QUIZ_STUDY.perWord * study) : phase.ms;
     const ms = 'paced' in phase ? base / speed : base;
     phases[phase.id] = { start: at, end: at + ms, ms };
     at += ms;
@@ -42,7 +51,7 @@ export function quizTimeline(speed = 1, words?: number) {
 export type QuizVideoInput = { film: QuizFilm; look: QuizLook; speed: number; types?: string[] };
 
 export function quizVideoPage(input: QuizVideoInput) {
-  const data = { film: input.film, pairs: pairs(input.film), look: input.look, types: input.types ?? VIDEO_TYPES, frame: QUIZ_FRAME, points: QUIZ_POINTS, safe: QUIZ_SAFE, sizes: QUIZ_SIZES, timeline: quizTimeline(input.speed, readWords(input.film)), fade: QUIZ_FADE, speed: input.speed };
+  const data = { film: input.film, pairs: pairs(input.film), look: input.look, types: input.types ?? VIDEO_TYPES, frame: QUIZ_FRAME, points: QUIZ_POINTS, safe: QUIZ_SAFE, sizes: QUIZ_SIZES, timeline: quizTimeline(input.speed, readWords(input.film), studyWords(input.film)), fade: QUIZ_FADE, speed: input.speed };
   return (fontFace = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${input.look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
 <body><canvas width="${QUIZ_FRAME.width}" height="${QUIZ_FRAME.height}"></canvas><script>
@@ -245,6 +254,7 @@ function build() {
       A.slot = Object.assign(rect(g.x - boxW / 2, g.y - size * 0.85, boxW, size * 1.7, 10, null, look.rule), { under: true });
       A.slotMark = textPiece('؟', g.x, g.y, size, UI, look.muted);
     }
+    for (var key in A) if (!A[key].ask) A[key].body = true;
   }
   addChips(A, chipLayout(hasBody ? y[4] : y[2]));
   thinkLine(A, hasBody ? y[6] : y[4]);
@@ -416,6 +426,11 @@ function drawScene(t) {
 
     if (a) {
       var q = Object.assign({}, a);
+      if (a.body) {
+        var cb = ease.out(part(t, T.card.start, T.card.ms));
+        alpha *= cb; q.y += (1 - cb) * 10;
+        if (/^mark\d/.test(id)) { var mk = ease.inOut(part(t, T.card.end + 150 + (+id.slice(4)) * 180, 450)); q.fillA = mk > 0 ? 1 : 0; sweep = mk; }
+      }
       if (a.enter != null) {
         var e = ease.out(part(t, T.choices.start + a.enter * 120, Math.max(1, T.choices.ms - 360)));
         alpha *= e; q.y += (1 - e) * 14;
