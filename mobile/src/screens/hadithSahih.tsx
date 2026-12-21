@@ -13,7 +13,7 @@ import { shareCard } from '@/lib/shareImage';
 import Tabs from '@/ui/Tabs';
 import { DRAW_MODES, type DrawMode } from '@shared/hadith';
 import { People } from '@/components/battles/BattleParts';
-import { reportSource, StoryLinkRow } from '@/components/stories/StoryParts';
+import { reportSource, StoryLinkRow, witnessSources } from '@/components/stories/StoryParts';
 import { rangeName, reportHadith } from '@shared/stories/story';
 import { findHadith, placeOf, type SahihHadith, type SahihIndex } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
@@ -54,7 +54,7 @@ function SahihPage({ book, hadith, width, above, steps, palette }: { book: Sahih
       <SahihHead book={book} n={hadith.n} also={hadith.also} palette={palette} />
       {telling ? <Tabs label="طريقة العرض" options={DRAW_MODES} value={mode} onChange={setMode} palette={palette} /> : null}
       {drawn && telling ? (
-        <CardWithRow palette={palette} row={<><SaveButton saves={saves} /><IconButton name="شارك" Icon={Send} label={shareLabel} onPress={() => shareCard({ content: () => null, paged: () => scenePictures({
+        <CardWithRow palette={palette} source={sourcesOf(uniqueSources(witnessSources(telling.report)))} row={<><SaveButton saves={saves} /><IconButton name="شارك" Icon={Send} label={shareLabel} onPress={() => shareCard({ content: () => null, paged: () => scenePictures({
           report: telling.report, palette, head: shareHead, foot: <PictureRefs sources={reportSource(telling.report, true)} palette={palette} />,
         }) })} /></>}>
           <SahihHadithView book={book} hadith={hadith} palette={palette} drawn={drawn} />

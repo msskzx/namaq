@@ -52,8 +52,11 @@ export const reportSource = (report: AppReport, drawing = false, also: QuizSourc
   sourcesOf(uniqueSources([
     citeSource({ text: '', cite: report.cite, url: report.url }),
     ...also,
-    ...(drawing ? report.moments.flatMap(moment => moment.turns ?? []).flatMap(turn => (turn.witness ? [citeSource(turn.witness)] : [])) : []),
+    ...(drawing ? witnessSources(report) : []),
   ]));
+
+export const witnessSources = (report: AppReport): QuizSource[] =>
+  report.moments.flatMap(moment => moment.turns ?? []).flatMap(turn => (turn.witness ? [citeSource(turn.witness)] : []));
 
 export function ReportScene({ report, slots, palette, selectable = true }: { report: AppReport; slots?: Map<string, number>; palette: Palette; selectable?: boolean }) {
   return (
