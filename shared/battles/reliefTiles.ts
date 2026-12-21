@@ -48,12 +48,12 @@ export function seenBox(world: MapWorld, view: MapView, { width, height }: MapSi
   return [lonAt(0), latAt(height), lonAt(width), latAt(0)];
 }
 
-export function tilesToDraw(world: MapWorld, view: MapView, size: MapSize, pixelRatio: number): ReliefTile[] {
+export function tilesToDraw(world: MapWorld, view: MapView, size: MapSize, pixelRatio: number, moves: boolean): ReliefTile[] {
   const deepest = levelFor(world, view, pixelRatio);
   const seen = seenBox(world, view, size);
   const tiles: ReliefTile[] = [];
   for (let level = 1; level <= deepest; level++) {
-    const ring = tileDegrees(level);
+    const ring = moves && level === deepest ? tileDegrees(level) : 0;
     const near: Box = [seen[0] - ring, seen[1] - ring, seen[2] + ring, seen[3] + ring];
     tiles.push(...detailTiles(level).filter(tile => meets(tile.box, near)));
   }

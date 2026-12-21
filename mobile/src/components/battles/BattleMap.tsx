@@ -18,8 +18,8 @@ const RELIEF: Record<Palette['scheme'], number> = {
   light: require('../../../assets/maps/relief-light.webp'),
 };
 
-export function Relief({ world, view, size, palette }: { world: MapWorld; view: MapView; size: MapSize; palette: Palette }) {
-  const tiles = tilesToDraw(world, view, size, PixelRatio.get());
+export function Relief({ world, view, size, moves = false, palette }: { world: MapWorld; view: MapView; size: MapSize; moves?: boolean; palette: Palette }) {
+  const tiles = tilesToDraw(world, view, size, PixelRatio.get(), moves);
   return (
     <>
       <Image source={RELIEF[palette.scheme]} resizeMode="stretch" fadeDuration={0} accessible={false}

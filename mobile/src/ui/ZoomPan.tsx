@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
@@ -31,8 +31,16 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
     'worklet';
     camera.set(withTiming(to, GLIDE, done => { if (done) scheduleOnRN(onSettle, to); }));
   };
-  useOnChange([homeTurn, home.s, home.x, home.y, width, height, content.width, content.height], () => {
+  const laidOn = useRef(content.width);
+  useOnChange([homeTurn], () => {
     glideTo(coverCamera(home, content, view, most));
+  });
+  useOnChange([width, height, content.width, content.height], () => {
+    const now = camera.get();
+    const held = coverCamera({ ...now, s: (now.s * laidOn.current) / content.width }, content, view, most);
+    laidOn.current = content.width;
+    camera.set(held);
+    onSettle(held);
   });
   const begin = () => {
     'worklet';

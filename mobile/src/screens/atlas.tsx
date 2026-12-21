@@ -274,7 +274,7 @@ export default function AtlasScreen() {
     <MapFrame places={pins}>
       <ZoomPan width={mapW} height={size.height} content={world} home={home} homeTurn={homeTurn} most={MOST_ZOOM} onSettle={setView} onTap={() => tapMap.current()}
         over={camera => <MapMarks marks={mapMarks} camera={camera} palette={palette} onPin={names => tapPin.current(names)} places={pins} />}>
-        <Relief world={world} view={view ?? home} size={{ width: mapW, height: size.height }} palette={palette} />
+        <Relief world={world} view={view ?? home} size={{ width: mapW, height: size.height }} moves palette={palette} />
       </ZoomPan>
     </MapFrame>
   );

@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { frameOf, homeView, worldOf, type Box } from './map';
+import { frameOf, homeView, onScreen, worldOf, type Box } from './map';
 import { PLACES } from './places';
-import { BASE_PER_DEGREE, DEEPEST, DETAIL_EXTENT, detailTiles, levelFor, seenBox, STRETCH, TILE_PIXELS, tilesToDraw } from './reliefTiles';
+import { BASE_PER_DEGREE, DEEPEST, DETAIL_EXTENT, detailTiles, levelFor, seenBox, STRETCH, TILE_PIXELS, tileDegrees, tilesToDraw } from './reliefTiles';
 
 const root = join(__dirname, '../..');
 const inside = (inner: Box, outer: Box) => inner[0] >= outer[0] - 1e-9 && inner[1] >= outer[1] - 1e-9 && inner[2] <= outer[2] + 1e-9 && inner[3] <= outer[3] + 1e-9;
@@ -59,12 +59,43 @@ describe('the sharp relief tiles (owner, 2026-12-21: zoomed places looked low qu
         const view = { s, x: homeView(world, frame).x * s + shift, y: homeView(world, frame).y * s + shift };
         const seen = seenBox(world, view, size);
         const clipped: Box = [Math.max(seen[0], DETAIL_EXTENT[0]), Math.max(seen[1], DETAIL_EXTENT[1]), Math.min(seen[2], DETAIL_EXTENT[2]), Math.min(seen[3], DETAIL_EXTENT[3])];
-        const tiles = tilesToDraw(world, view, size, 3);
+        const tiles = tilesToDraw(world, view, size, 3, true);
         for (let level = 1; level <= levelFor(world, view, 3); level++) {
           expect(covered(clipped, tiles.filter(tile => tile.level === level)), `zoom ${s}, shift ${shift}, level ${level}`).toBe(true);
         }
       }
     }
+  });
+
+  it('decode only the tiles the screen shows, with one ring around it only at the deepest level of a map that moves (reviewer, PR 1694: a still map held 48 to 74 tiles)', () => {
+    const most = (box: Box, level: number, ring: number) => {
+      const size = tileDegrees(level);
+      return (Math.ceil((box[2] - box[0]) / size) + 1 + 2 * ring) * (Math.ceil((box[3] - box[1]) / size) + 1 + 2 * ring);
+    };
+    const check = (world: ReturnType<typeof worldOf>, view: { s: number; x: number; y: number }, size: { width: number; height: number }, moves: boolean, what: string) => {
+      const tiles = tilesToDraw(world, view, size, 3, moves);
+      const deepest = levelFor(world, view, 3);
+      expect(deepest, what).toBeGreaterThan(0);
+      const seen = seenBox(world, view, size);
+      for (let level = 1; level <= deepest; level++) {
+        const count = tiles.filter(tile => tile.level === level).length;
+        expect(count, `${what}, level ${level}`).toBeGreaterThan(0);
+        expect(count, `${what}, level ${level}`).toBeLessThanOrEqual(most(seen, level, moves && level === deepest ? 1 : 0));
+      }
+    };
+    const card = { width: 400, height: 340 };
+    for (const [name, at, aspect] of [['Badr', PLACES.badr.at, 0.85], ['Makkah', PLACES.makkah.at, 0.85], ['Madinah', PLACES.madinah.at, 0.6]] as const) {
+      const frame = frameOf([at], aspect);
+      const world = worldOf(frame, card.width);
+      check(world, homeView(world, frame), { width: card.width, height: card.width * aspect }, false, name);
+    }
+    const phone = { width: 440, height: 956 };
+    const frame = frameOf([PLACES.makkah.at, PLACES.madinah.at, PLACES.tabuk.at], phone.height / phone.width);
+    const world = worldOf(frame, phone.width);
+    const home = homeView(world, frame);
+    const s = 8;
+    const under = onScreen(home, world.at(PLACES.makkah.at));
+    check(world, { s, x: under[0] - (under[0] - home.x) * s, y: under[1] - (under[1] - home.y) * s }, phone, true, 'the year map at its most zoom');
   });
 
   it('ship as a picture for each tile in both themes, each its full size, and the app lists every one', () => {
