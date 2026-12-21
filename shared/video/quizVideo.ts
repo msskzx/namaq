@@ -2,7 +2,7 @@ import { pairs, QUIZ_SAFE, QUIZ_SIZES, type QuizFilm } from './quizFilm';
 import { BAND_RUNS } from '../quran/quranText/bands';
 import { OUTRO, PAUSE, PROGRESS, READY, RECORD, VIDEO_TYPES } from './recorder';
 
-export type QuizLook = { paper: string; card: string; ink: string; muted: string; rule: string; quote: string; right: string; onRight: string; band: string; ui: string; quran: string; logo: string };
+export type QuizLook = { paper: string; card: string; ink: string; muted: string; rule: string; quote: string; accent: string; right: string; onRight: string; band: string; ui: string; quran: string; logo: string };
 
 export const QUIZ_FRAME = { width: 1080, height: 1920 };
 
@@ -276,7 +276,14 @@ function buildOrder() {
   });
   thinkLine(A, y[4] + 11);
   if (ref) B.ref = Object.assign(textPiece(ref, CX, y[4] + 13, Z.ref, UI, look.muted), { lateAt: n });
-  return { A: A, B: B, revealIsMove: true };
+  var list = film.choices.map(function (w, i) { return i; }), moves = [];
+  for (var k = 0; k < n; k++) {
+    var c = film.order.indexOf(k), from = list.indexOf(c);
+    if (from === k) continue;
+    moves.push({ chip: c, from: from, to: k, before: list.slice() });
+    list.splice(from, 1); list.splice(k, 0, c);
+  }
+  return { A: A, B: B, revealIsMove: true, moves: moves, step: h + gap, top: y[2], rowH: h };
 }
 
 function pairOrder(S, ids) {
@@ -332,6 +339,53 @@ function between(a, b, px, py, ps) {
 var scene, logo = new Image();
 logo.src = look.logo;
 
+var MOVE = { most: 900, lift: 0.18, open: [0.18, 0.5], fly: [0.3, 0.75], land: 0.75, aside: 18, grow: 0.04, settle: 0.015, glide: 300 };
+function moveTimes(S) {
+  var start = T.reveal.start, room = T.reveal.ms + T.hold.ms + T.expand.ms - MOVE.glide;
+  return { start: start, each: Math.min(MOVE.most, room / Math.max(1, S.moves.length)), room: room };
+}
+function movesAt(S, t) {
+  var m = moveTimes(S), places = {}, active = null;
+  S.moves.forEach(function (mv, j) {
+    var pj = part(t, m.start + j * m.each, m.each);
+    if (pj <= 0) return;
+    if (pj < 1) active = { move: mv, p: pj };
+    var list = mv.before, opened = ease.inOut(clamp((pj - MOVE.open[0]) / (MOVE.open[1] - MOVE.open[0]))), flown = ease.inOut(clamp((pj - MOVE.fly[0]) / (MOVE.fly[1] - MOVE.fly[0])));
+    list.forEach(function (c, at) {
+      if (c === mv.chip) return;
+      var shift = mv.from < mv.to && at > mv.from && at <= mv.to ? -1 : mv.to < mv.from && at >= mv.to && at < mv.from ? 1 : 0;
+      places[c] = at + shift * opened;
+    });
+    places[mv.chip] = lerp(mv.from, mv.to, flown);
+  });
+  return { places: places, active: active, glide: ease.inOut(part(t, m.start + m.room, MOVE.glide)) };
+}
+function movedPiece(S, id, a, b, now) {
+  var i = +id.match(/\d+$/)[0], at = i in now.places ? now.places[i] : i;
+  var lift = 0, settle = 0, act = now.active;
+  if (act && act.move.chip === i) {
+    var snap = clamp((act.p - MOVE.land) / (1 - MOVE.land));
+    lift = ease.out(clamp(act.p / MOVE.lift)) * (1 - ease.out(snap));
+    settle = Math.sin(Math.PI * snap);
+  }
+  var chipA = S.A['chip' + i], chipB = S.B['chip' + i], g = now.glide;
+  var cy = S.top + at * S.step + S.rowH / 2, scale = 1 + MOVE.grow * lift - MOVE.settle * settle;
+  var p = Object.assign({}, a);
+  p.y = cy; p.x = lerp(a.x, b.x, g) - MOVE.aside * lift;
+  if (p.kind === 'rect') { p.w = lerp(chipA.w, chipB.w, g) * scale; p.h = chipA.h * scale; p.base = mix(look.paper, look.card, lift); p.edge = look.rule; p.edgeA = 1; }
+  else { p.size = a.size * scale; }
+  return p;
+}
+function drawHole(S, now) {
+  var act = now.active;
+  if (!act) return;
+  var c = S.A['chip' + act.move.chip], seen = ease.out(clamp((act.p - MOVE.fly[0]) / 0.15)) * (1 - clamp((act.p - MOVE.land) / (1 - MOVE.land)));
+  if (seen <= 0) return;
+  var y = S.top + act.move.to * S.step;
+  ctx.save(); ctx.globalAlpha = seen; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = look.accent;
+  roundRect(c.x - c.w / 2 + 0.75, y + 0.75, c.w - 1.5, S.rowH - 1.5, S.rowH / 2); ctx.stroke(); ctx.restore();
+}
+
 function drawScene(t) {
   var S = scene;
   var reveal = part(t, T.reveal.start, T.reveal.ms), dim = ease.out(clamp(reveal * 1.6));
@@ -341,6 +395,11 @@ function drawScene(t) {
   var ids = Object.keys(S.A).concat(Object.keys(S.B).filter(function (k) { return !(k in S.A); }));
   var under = function (k) { var p = S.B[k] || S.A[k]; return p.kind === 'rect' && (p.under || /^chip|^slot|^mark|^rrow/.test(k)); };
   var order = S.revealIsMove ? pairOrder(S, ids) : ['card'].concat(ids.filter(function (k) { return k !== 'card' && under(k); }), ids.filter(function (k) { return k !== 'card' && !under(k); }));
+  var now = S.moves ? movesAt(S, t) : null;
+  if (now) {
+    drawHole(S, now);
+    if (now.active) { var lifted = ['chip' + now.active.move.chip, 'label' + now.active.move.chip]; order = order.filter(function (k) { return lifted.indexOf(k) < 0; }).concat(lifted); }
+  }
 
   order.forEach(function (id, n) {
     var a = S.A[id] && prep(S.A[id]), b = S.B[id] && prep(S.B[id]);
@@ -363,7 +422,14 @@ function drawScene(t) {
       p = q;
     }
 
-    if (a && b) {
+    if (a && b && now && /^(chip|label)\d+$/.test(id)) {
+      p = movedPiece(S, id, a, b, now);
+      if (b.fillAt != null && ex >= 1) {
+        var fo = ease.inOut(part(t, T.band.start + b.fillAt * 150, 340));
+        if (b.kind === 'rect') { p.fill = b.fill; p.fillA = fo > 0 ? 1 : 0; sweep = fo; p.edgeA = 1 - fo; }
+        else { p.colour = mix(look.ink, look.onRight, fo); p.bold = fo > 0.5; }
+      }
+    } else if (a && b) {
       var exP = ex;
       if (b.lane) { var d0 = b.lane > 0 ? 0 : 0.25; exP = clamp((ex - d0) / 0.75); }
       if (exP > 0) {

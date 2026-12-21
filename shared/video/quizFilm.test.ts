@@ -108,7 +108,7 @@ describe('the video\'s timing', () => {
 describe('the recorder page', () => {
   it('keeps the question inside its script, so no text in it can end the script early', () => {
     const film = filmed[0].film;
-    const html = quizVideoPage({ film: { ...film, ask: [{ text: '</script><b>' }] }, speed: 1, look: { paper: '#000000', card: '#111111', ink: '#ffffff', muted: '#cccccc', rule: '#888888', quote: '#eeeeee', right: '#00ff00', onRight: '#ffffff', band: '#ffff00', ui: 'serif', quran: 'serif', logo: '' } })('');
+    const html = quizVideoPage({ film: { ...film, ask: [{ text: '</script><b>' }] }, speed: 1, look: { paper: '#000000', card: '#111111', ink: '#ffffff', muted: '#cccccc', rule: '#888888', quote: '#eeeeee', accent: '#ff00ff', right: '#00ff00', onRight: '#ffffff', band: '#ffff00', ui: 'serif', quran: 'serif', logo: '' } })('');
     expect(html.match(/<\/script>/g)).toHaveLength(1);
   });
 });
