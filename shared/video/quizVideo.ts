@@ -256,7 +256,7 @@ function build() {
     for (var k in inner) { inner[k].colour = look.onRight; B[k] = inner[k]; }
   }
   if (ref) B.ref = textPiece(ref, CX, z[z.length - 1] + 12, Z.ref, UI, look.muted);
-  return { A: A, B: B, arcs: true };
+  return { A: A, B: B, arcs: true, long: Math.max(planA.total, planB.total) > SAFE.bottom - SAFE.top };
 }
 
 function buildOrder() {
@@ -413,5 +413,5 @@ function draw(t) {
   if (closing > 0) outro(ctx, logo, { width: F.width, height: F.height, k: F.width / 390, alpha: closing, paper: look.paper, ink: look.ink, muted: look.muted, ui: UI });
 }
 
-record(canvas, INPUT.types, draw, function (go) { ready(logo, [UI, HAFS], function () { scene = build(); window.scene = scene; draw(0); go(INPUT.timeline.total); }); });
+record(canvas, INPUT.types, draw, function (go) { ready(logo, [UI, HAFS], function () { scene = build(); window.scene = scene; if (scene.long) { send({ type: 'long' }); return; } draw(0); go(INPUT.timeline.total); }); });
 `;

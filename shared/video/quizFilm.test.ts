@@ -36,6 +36,13 @@ describe('which quiz questions become a video (owner, 2026-12-20)', () => {
     expect(filmable({ ...base, promptArabic: long })).toBe(false);
   });
 
+  it('films «في أي سورة؟» on the whole of al-Fath 29, which the drawn page measures as fitting (owner, 2026-12-21)', () => {
+    const surah = CHOICE_KINDS.find(kind => kind.id === 'SURAH')!;
+    const question = [1, 2, 3, 4, 5, 6, 7, 8].flatMap(seed => surah.questions({ range: null, filters: {} }, 'medium', seededRandom(seed), 400)).find(asked => asked.ayahKey === '48:29')!;
+    expect(question).toBeDefined();
+    expect(filmable(question)).toBe(true);
+  });
+
   it('films most kinds of the feed, the ordering and nasab questions included', () => {
     const kinds = new Set(filmed.map(({ kind }) => kind.id));
     expect(kinds.has('ORDER')).toBe(true);
