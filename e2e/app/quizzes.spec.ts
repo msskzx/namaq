@@ -606,7 +606,10 @@ test('a quiz card shares as a video drawn on canvas: its words, then the answer,
       expect(piece.bottom).toBeLessThanOrEqual(first.safe.bottom + 0.5);
     }
   }
-  await page.getByRole('tab', { name: `${num(2)}×` }).click();
+  for (const speed of [1.25, 1.5, 2]) {
+    await page.getByRole('button', { name: /^سرعة الفيديو/ }).click();
+    await expect(page.getByRole('button', { name: `سرعة الفيديو ${num(speed)}×` })).toBeVisible();
+  }
   await expect.poll(async () => (await quizFilmed(page)).speed).toBe(2);
   await expect(page.getByRole('button', { name: 'شارك الفيديو' })).toBeVisible({ timeout: 30_000 });
 });

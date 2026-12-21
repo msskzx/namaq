@@ -69,16 +69,19 @@ var ease = function (v) { v = clamp(v); return v < 0.5 ? 4 * v * v * v : 1 - Mat
 var back = function (v, s) { v = clamp(v) - 1; return 1 + (s + 1) * v * v * v + s * v * v; };
 var lerp = function (a, b, v) { return a + (b - a) * v; };
 var colourOf = function (who) { var one = film.cast.filter(function (c) { return c.who === who; })[0]; return look.slots[one ? one.slot % look.slots.length : 0]; };
-var GLUED = /^ﷺ/;
+var GLUED = /^ﷺ/, CLOSING = /^["».),،؛:!?؟…]+$/;
+var quotes = function (word) { return (word.match(/"/g) || []).length; };
 function font(size, bold) { ctx.font = (bold ? 'bold ' : '') + size + 'px ' + look.ui; }
 function measure(word, size) { font(size); return ctx.measureText(word).width; }
 
-function wrap(words, size, width) {
-  var space = measure(' ', size), lines = [], line = [], used = 0;
+function wrap(words, size, width, opened) {
+  var space = measure(' ', size), lines = [], line = [], used = 0, open = (opened || 0) % 2;
   words.forEach(function (word) {
     var w = measure(word, size), carried = [];
+    var glued = GLUED.test(word) || (CLOSING.test(word) && (!quotes(word) || open === 1));
+    open = (open + quotes(word)) % 2;
     if (line.length && used + space + w > width) {
-      if (GLUED.test(word) && line.length > 1) { carried = line.splice(-1); used -= space + carried[0].width; }
+      if (glued && line.length > 1) { carried = line.splice(-1); used -= space + carried[0].width; }
       lines.push({ words: line, width: used }); line = carried; used = carried.length ? carried[0].width : 0;
     }
     line.push({ text: word, width: w }); used += (line.length > 1 ? space : 0) + w;
@@ -89,10 +92,10 @@ function wrap(words, size, width) {
 
 function blockBox(block, size) {
   var lh = size * L.line;
-  if (block.kind === 'narration') { var lines = wrap(block.words, size, W); return { block: block, lines: lines, height: lines.length * lh }; }
+  if (block.kind === 'narration') { var lines = wrap(block.words, size, W, block.opened); return { block: block, lines: lines, height: lines.length * lh }; }
   var lead = block.lead.length ? wrap(block.lead, size, W) : [];
   var padX = size * L.pad.x, padY = size * L.pad.y;
-  var inner = wrap(block.words, size, W - 2 * padX);
+  var inner = wrap(block.words, size, W - 2 * padX, block.opened);
   var wide = Math.max.apply(null, inner.map(function (l) { return l.width; }));
   var bubble = { width: wide + 2 * padX, height: inner.length * lh + 2 * padY };
   return { block: block, lead: lead, lines: inner, bubble: bubble, height: lead.length * lh + (lead.length ? size * L.gap * 0.4 : 0) + bubble.height };
@@ -102,8 +105,8 @@ function pageHeight(blocks, size) {
   return blocks.reduce(function (sum, block, i) { return sum + blockBox(block, size).height + (i ? size * L.gap : 0); }, 0);
 }
 
-function piece(block, words, i) {
-  var one = Object.assign({}, block, { words: words });
+function piece(block, words, i, opened) {
+  var one = Object.assign({}, block, { words: words, opened: opened });
   if (i) { delete one.tail; if (one.kind === 'turn') one.lead = []; }
   return one;
 }
@@ -113,12 +116,13 @@ function piecesOf(block) {
   if (blockBox(block, size).height <= region) return [block];
   var width = block.kind === 'narration' ? W : W - 2 * size * L.pad.x;
   var lines = wrap(block.words, size, width).map(function (line) { return line.words.map(function (w) { return w.text; }); });
+  var before = function (at) { return [].concat.apply([], lines.slice(0, at)).reduce(function (sum, word) { return sum + quotes(word); }, 0); };
   for (var n = 2; n <= lines.length; n++) {
     var per = Math.ceil(lines.length / n), pieces = [];
-    for (var at = 0; at < lines.length; at += per) pieces.push(piece(block, [].concat.apply([], lines.slice(at, at + per)), pieces.length));
+    for (var at = 0; at < lines.length; at += per) pieces.push(piece(block, [].concat.apply([], lines.slice(at, at + per)), pieces.length, before(at)));
     if (pieces.every(function (one) { return blockBox(one, size).height <= region; })) return pieces;
   }
-  return lines.map(function (words, i) { return piece(block, words, i); });
+  return lines.map(function (words, i) { return piece(block, words, i, before(i)); });
 }
 
 function pack() {

@@ -214,10 +214,20 @@ type FilmWord = { text: string; x: number; width: number; y: number; size: numbe
 type Chip = { x: number; y: number; size: number };
 type Filmed = { speed: number; firstWord: number; titleLines: number; cast: string[]; words: string[]; drawn: FilmWord[]; cover: Chip[]; safe: { left: number; right: number; bottom: number }; top: number; smallest: number };
 
+// A long story draws its share pictures in passing frames first, so the film is whichever frame holds its pages.
+async function filmFrame(page: Page) {
+  const film = async () => {
+    for (const frame of page.frames().filter(one => one !== page.mainFrame())) {
+      if (await frame.evaluate(() => typeof (window as unknown as { pages?: unknown }).pages === 'object').catch(() => false)) return frame;
+    }
+    return null;
+  };
+  await expect.poll(async () => Boolean(await film()), { timeout: 30_000 }).toBe(true);
+  return (await film())!;
+}
+
 async function filmed(page: Page): Promise<Filmed> {
-  await expect.poll(() => page.frames().length).toBeGreaterThan(1);
-  const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
-  await expect.poll(() => recorder.evaluate(() => typeof (window as unknown as { pages?: unknown }).pages), { timeout: 20_000 }).toBe('object');
+  const recorder = await filmFrame(page);
   return recorder.evaluate((): Filmed => {
     type Block = { kind: string; words: string[]; lead?: string[] };
     const live = window as unknown as { INPUT: { speed: number; safe: Filmed['safe']; layout: { textTop: number; smallest: number }; film: { cast: { label: string }[]; blocks: Block[] } }; pages: { words: FilmWord[] }[]; wordAt: number[][]; cover: { chips: Record<string, Chip>; title: { lines: unknown[] } } };
@@ -237,7 +247,15 @@ function drawnWell(seen: Filmed) {
   }
   for (const chip of seen.cover) expect(chip.y + chip.size * 1.5).toBeLessThanOrEqual(seen.safe.bottom);
   // Owner, 2026-12-21: «ﷺ» never starts a line on its own; it stays with the name before it.
-  const alone = seen.drawn.filter((word, i) => i > 0 && word.text.startsWith('ﷺ') && seen.drawn[i - 1].y !== word.y && seen.drawn[i - 1].size === word.size);
+  // A closing mark, or a quote that closes, stays with the word before it too (review of #1700); an opening quote goes with the next.
+  let open = false;
+  const closes = seen.drawn.map(word => {
+    const marks = (word.text.match(/"/g) ?? []).length;
+    const closing = /^["».),،؛:!?؟…]+$/.test(word.text) && (!marks || open);
+    if (marks % 2) open = !open;
+    return closing;
+  });
+  const alone = seen.drawn.filter((word, i) => i > 0 && (word.text.startsWith('ﷺ') || closes[i]) && seen.drawn[i - 1].y !== word.y && seen.drawn[i - 1].size === word.size);
   expect(alone.map(word => word.text)).toEqual([]);
 }
 
@@ -271,6 +289,44 @@ test('the longest story films with its whole cast inside the frame and no word b
   expect(seen.cover.length).toBeGreaterThan(10);
   drawnWell(seen);
 });
+
+for (const slug of ['islam-of-abu-dharr', 'islam-of-amr-ibn-absah', 'islam-of-amr-ibn-al-as']) {
+  test(`${slug} films its closing quotes beside the words they close`, async ({ page }) => {
+    const story = (stories as AppStory[]).find(one => one.slug === slug)!;
+    await open(page, `/story?slug=${story.slug}`);
+    await page.getByRole('button', { name: `شارك ${story.name}` }).click();
+    await page.getByRole('button', { name: 'شارك كفيديو' }).click();
+    drawnWell(await filmed(page));
+    const starts = await (await filmFrame(page)).evaluate(() => {
+      type Line = { words: { text: string }[] };
+      const live = window as unknown as { INPUT: { frame: { width: number }; film: { blocks: { words: string[] }[] } }; wrap: (words: string[], size: number, width: number) => Line[] };
+      const closing = (words: string[]) => {
+        let open = false;
+        return words.map(word => {
+          const marks = (word.match(/"/g) ?? []).length;
+          const closes = /^["».),،؛:!?؟…]+$/.test(word) && (!marks || open);
+          if (marks % 2) open = !open;
+          return closes;
+        });
+      };
+      const found = { closing: 0, alone: [] as string[] };
+      for (const block of live.INPUT.film.blocks) {
+        const closes = closing(block.words);
+        found.closing += closes.filter(Boolean).length;
+        for (let width = live.INPUT.frame.width * 0.25; width <= live.INPUT.frame.width; width += 7) {
+          let at = 0;
+          for (const line of live.wrap(block.words, 40, width)) {
+            if (at > 0 && closes[at]) found.alone.push(line.words[0].text);
+            at += line.words.length;
+          }
+        }
+      }
+      return found;
+    });
+    expect(starts.closing).toBeGreaterThan(0);
+    expect(starts.alone).toEqual([]);
+  });
+}
 
 test.describe('the «من أخرجه» card', () => {
   test.use({ seed: { bookmarks: [{ id: 'hadith:nawawi:15#recorded', text: '', href: '', savedAt: Date.now() }] } });
