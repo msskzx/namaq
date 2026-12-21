@@ -226,6 +226,13 @@
       "exact": "صِفِّيْنَ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_a_wl_siffin_with",
+      "parent": "sp_wl_yuqal",
+      "exact": "عَلِيٍّ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -297,6 +304,18 @@
         {
           "span": "sp_wl_siffin_w",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_a_wl_siffin_with",
+      "mention": "m_a_wl_siffin_with",
+      "agent": "ali-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "siyar-v3-ali#sp_l_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -402,7 +421,8 @@
       "subject": "m_wl",
       "predicate": "PARTICIPATED_IN",
       "value": {
-        "object": "m_wl_siffin"
+        "object": "m_wl_siffin",
+        "with": "m_a_wl_siffin_with"
       },
       "restsOn": [
         "st_wl_yuqal"

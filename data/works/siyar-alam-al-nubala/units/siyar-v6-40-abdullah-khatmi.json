@@ -192,6 +192,13 @@
       "exact": "وَالنَّهْرَوَانَ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_a_kt26_with",
+      "parent": "sp_kt19",
+      "exact": "عَلِيٍّ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -251,6 +258,18 @@
         {
           "span": "sp_kt27",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_a_kt26_with",
+      "mention": "m_a_kt26_with",
+      "agent": "ali-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "siyar-v3-ali#sp_l_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -331,7 +350,8 @@
       "subject": "m_kt21",
       "predicate": "PARTICIPATED_IN",
       "value": {
-        "object": "m_kt24"
+        "object": "m_kt24",
+        "with": "m_a_kt26_with"
       },
       "restsOn": [
         "st_kt20"

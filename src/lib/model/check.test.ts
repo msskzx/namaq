@@ -304,6 +304,20 @@ describe('checkModel', () => {
     expect(issuesFor(cousin({ span: 'sp1', exact: 'بنُ العَوَّامِ', of: 'subject', kind: 'IBN_AMM' })).join()).toMatch(/reads no tie, not IBN_AMM/);
   });
 
+  it('names whom an attendance fought beside only by an agent mention inside its own quote', () => {
+    const beside = (parent: string, predicate: 'PARTICIPATED_IN' | 'PATERNAL_COUSIN', identified = true) => (f: UnitFile) => {
+      f.mentions.push({ id: 'm2', parent: 'sp1', exact: 'العَوَّامِ', occurrence: 1, role: 'REFERENT' });
+      f.mentions.push({ id: 'm3', parent, exact: 'الزُّبَيْرُ', occurrence: 1, role: 'REFERENT' });
+      if (identified) f.identifications.push({ id: 'i3', mention: 'm3', agent: 'az-zubayr', basis: [{ span: 'sp2', role: 'SAME_WORK_EXPLICIT' }], status: 'PROPOSED' });
+      f.assertions.push({ id: 'a2', subject: 'm1', predicate, value: { object: 'm2', with: 'm3' }, restsOn: ['st1'], status: 'PROPOSED' });
+    };
+    const about = (issues: string[]) => issues.filter(issue => /\bwith\b|fought beside/.test(issue));
+    expect(about(issuesFor(beside('sp1', 'PARTICIPATED_IN')))).toEqual([]);
+    expect(about(issuesFor(beside('sp2', 'PARTICIPATED_IN'))).join()).toMatch(/not in the quote the attendance rests on/);
+    expect(about(issuesFor(beside('sp1', 'PARTICIPATED_IN', false))).join()).toMatch(/with must be identified as an agent/);
+    expect(about(issuesFor(beside('sp1', 'PATERNAL_COUSIN'))).join()).toMatch(/only an attendance names whom he fought beside/);
+  });
+
   it('accepts an office of a known kind and fails an unknown or missing kind', () => {
     const office = (value: object) => (f: UnitFile) => {
       f.assertions.push({

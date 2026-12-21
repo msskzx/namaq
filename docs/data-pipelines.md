@@ -393,19 +393,29 @@ first in `place.refs`; the quiz asks «أين كانت ...؟» only for a tied p
 build database decides who: `openDatabase` (`src/lib/model/database.ts`) is the same database `data:check` fills, and
 its view `model_attendance` holds every `PARTICIPATED_IN` assertion in `data/works` whose subject and object are
 identified (al-Dhahabi's «شهد بدرًا» and the like), leaving out `DISPUTED` and `REJECTED` ones. The view `battle_roster`
-is that, plus cited battle-file entries (`event_person.sourced`) and named lists (`named_in`), minus anyone a cited
-entry says was absent. `battleRosters` (`src/lib/model/rosters.ts`) reads it, and refuses to build while `data:check`
+is that, plus cited battle-file entries and named lists (`named_in`), plus `DISPUTED` attendances. When the sources disagree, the roster
+states both and favours neither (owner, 2026-12-20). A pair is `disputed` («على خلاف» on its chip; each report shows on the person's page)
+when it has a `DISPUTED` attendance, or when a report places the person there and a cited battle-file entry or a model
+`ABSENT_FROM` (`roster_absence`) says he was not. A pair whose only source is a named list, against a cited absence, stays
+off: al-Bukhari's list counts Uthman, who stayed behind with his wife and was given his share, among Badr's people, and
+that says nothing against his absence. Anyone disputed is left out of the «ممن شهد» group cards (`groupSources`). At Siffin and the Camel an attendance's
+`with` names the mention in its own quote of whom he fought beside (model check: only on `PARTICIPATED_IN`, identified as
+an agent, inside a span the attendance rests on); the view `attendance_side` turns it into a side, and the one named is listed first
+in his own side. A person whose quotes put him on two sides is on neither: he goes to the no-side list marked «على خلاف»,
+so both reports stay (owner, 2026-12-20: state both). `appBattles` gives `sides` (one list per person named),
+and `present` keeps those whose quotes name no side (owner card, 2026-12-20).
+`battleRosters` (`src/lib/model/buildDatabase.ts`) reads it, and refuses to build while `data:check`
 has any failing row, even one far from battles or parked in `data/known-failures.json` (a refused row can stay in
 its table and reach a view). A mention
 has at most one live identification (index `one_reading`), so an ambiguous name is never two attendances. `appBattles` keeps only the order: battle-file people first, then the others in Arabic order. A battle-file person with only `legacy-unreviewed` and no model sentence is hidden and stays on the
 unsourced list (owner card, 2026-12-19). Martyrs come from cited battle-file entries only, since martyrdom has no model
-predicate yet; a model person the book says was killed there is listed as present until it has one.
+predicate yet; a model person the book says was killed there is listed under «ممن شهدها». Whether such a person belongs
+under «ممن شهدها» or with the martyrs is an open question until a book settles it (docs/data-pass/battle-places.md).
 For Badr, al-Bukhari's «تسمية من سمي من أهل بدر» in our edition is a source too (its names are the `named_in` rows): `bukhariNamed` in
 `shared/battles/roster.ts` splits the chapter into its entries and takes a person only where an entry starts with one of
 their two-word namings, so a name inside a nasab («أبو حذيفة بن عتبة بن ربيعة») or a bare first name never counts; an
-entry two records could be is left unmatched unless the battle file names one of them. A cited absence in the battle
-file (`ABSENT_FROM`) keeps a person off, whatever the other sources say. Two reports of where a person was killed are
-marked `DISPUTED` in the model and follow the disputed rule.
+entry two records could be is left unmatched unless the battle file names one of them. Two reports of where a person
+was killed (Ikrimah at Ajnadayn or al-Yarmuk) are marked `DISPUTED` in the model, so both rosters show him «على خلاف».
 
 **Story links** (data plan step 6, PR 2) are rows too: `story_source` (each report of a story, `hadith = 1` for a numbered
 Sahih report, whose number a CHECK holds), `story_person` (a person the story names, on a claim or on the report whose

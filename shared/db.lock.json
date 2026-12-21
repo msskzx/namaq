@@ -12,8 +12,8 @@
   },
   "assertion": {
    "rows": 4001,
-   "sha256": "06acd7eeb62e2803c4a58fc375da700a9f71a753a321b6c7135f6d54296a3f9f",
-   "schema": "9b713bb032f6c079d815874a4e71ead49c690e871baac1c8da536792c1a9315d"
+   "sha256": "1dcfb51b12339170cbc0e48d9dc544590da0be8a63c6e4572e0745c1ad661623",
+   "schema": "c199d09c464171f6bbc202168362c4bf8a81f7a650d6fb5d834897dcbd374771"
   },
   "assertion_ayah": {
    "rows": 54,
@@ -30,15 +30,20 @@
    "sha256": "6be36a5f243ebfc18ba9ff2b1fc193aee216877df18a854b7e8606a992a0862a",
    "schema": "d2cabae47edbfffca7db2e2f70fcedae4c5f6705fb372fbb274531b1f940ea96"
   },
+  "attendance_side": {
+   "rows": 12,
+   "sha256": "1945ea10928062ba1e483365e9a02f8855edd7b95e711960620814fb7c3151de",
+   "schema": "b5aa37576c94f0355f4eb6b9f667107bb995f5419785664dd23c7bcb7269cca9"
+  },
   "ayah": {
    "rows": 6236,
    "sha256": "7ad4053be77b11f4314ca533504480ee043c234c41197f2db4795121214082a1",
    "schema": "fb60a4ea803c5ecbf946d8a609db3aa8926251976014beb70b4b70df75bdde20"
   },
   "battle_roster": {
-   "rows": 344,
-   "sha256": "3dcd187a904b185859cae4b38b474b2a836ed648b15b7bfa870e79660d8ca636",
-   "schema": "67b47e62b5da89f2087621054faef57809273491b669d045ee316b37be6959f0"
+   "rows": 362,
+   "sha256": "3289c6bd97f628074cf968d04723e192bf190a24e433d9abbcea95f389ee204e",
+   "schema": "9a59fe6ae7a2b3a6381df65c4bffb363a5300b0512bd643a24305ea7e9035b31"
   },
   "claim": {
    "rows": 1276,
@@ -91,13 +96,13 @@
    "schema": "18244ecaaf55a78242288aa98823f1e843505c3bb51b3b3ad843553c7d7b01cd"
   },
   "identification": {
-   "rows": 3173,
-   "sha256": "5cf15ddc62236579d63b4e5b3705c39bbb72dd4769aa106b0a1f4fd2a2b15f41",
+   "rows": 3185,
+   "sha256": "c11bc2f146b5476fe06c19c81cf3a946ca065ab4687acd03ca6afff4c201210e",
    "schema": "784cb04b1a70993a18660cd0d6bb2d62c618e057eb59bf7922ba378fc2b99657"
   },
   "identification_basis": {
-   "rows": 3190,
-   "sha256": "59524acfb4d4599b22464bb3413015ac785064e95c49a32e002f8d62b6834a81",
+   "rows": 3202,
+   "sha256": "531ed5065c907dd26d457f485586c58abd2624a2944ec376456241fd3be32bc7",
    "schema": "be753a3f97e03ea1cf0be3c28dde0c64ee6be9a0a835b2a02faaa46bfd3ddce7"
   },
   "link_end": {
@@ -106,19 +111,24 @@
    "schema": "0a5dbbe7dcf7f380156044919d9b647eefa162cda4a8198c46930d3011b246a4"
   },
   "mention": {
-   "rows": 4346,
-   "sha256": "e18cba0e7a9ea469aeafa1c90543c20b1f926e622b6c3cc8dd09bfcf9c76e268",
+   "rows": 4358,
+   "sha256": "918bc443967b9f1e402b6a1b3eb6683829707f9b8fb4a41dc180729fe3ca0140",
    "schema": "2038928ec39192c6f17b1fae3785c7a459eafbc170225d07ca80bce4e1d94281"
   },
   "mention_agent": {
-   "rows": 2996,
-   "sha256": "3903d30af2027267f9729dee351e15556bb535692e28a3d76c627a79d298349e",
+   "rows": 3008,
+   "sha256": "e0d7a397cd6314acd14457b45d67b27285f38a26ccae0231c56c9e0db4a90da8",
    "schema": "d62800b14ac9d87e3d7ce97b3f7f6ec42205a8d2acb207a47d831b355b9eef90"
   },
   "model_attendance": {
    "rows": 286,
    "sha256": "b4808982044977a8d4be4188a502622d733c0253142aadd7b7f4f246075a1258",
    "schema": "ad372e08f3a4ce738433aa7c60ea006446a27d0b7e08b2d42e02c9245c77b0df"
+  },
+  "model_event_tie": {
+   "rows": 330,
+   "sha256": "db01d1c2f6753a88108ae6063472457169b888220b10c9e141498b3b346c5297",
+   "schema": "ddd31c0446070824317828c7d36a53c82f6fa5168c92d7b2ed87ccc2e59e6d01"
   },
   "named_in": {
    "rows": 36,
@@ -129,6 +139,11 @@
    "rows": 0,
    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "schema": "c047aee9ec56ddb9aac67410384b4d1939511f8785ebda413aebefa25fc922d1"
+  },
+  "one_side": {
+   "rows": 12,
+   "sha256": "1945ea10928062ba1e483365e9a02f8855edd7b95e711960620814fb7c3151de",
+   "schema": "397b6bc0c3b83bae328f9f9c5247530ae844668bbfbb0373eff7943874f2d32c"
   },
   "person_tie": {
    "rows": 999,
@@ -160,9 +175,14 @@
    "sha256": "b4897905cc8ea3c05d0693930302db5da2aa7ba31573a9fc8135bdf86d3f0f68",
    "schema": "8bfd552c80eaf6ab5fafc7873f0bd2fb4cfe9dc5beeb19c1b6ad9c9f852a9a1c"
   },
+  "roster_absence": {
+   "rows": 28,
+   "sha256": "832497b8c2ef24a0c627cc498462a40559a3ee0bb48c469bb17d01f264bab71a",
+   "schema": "b8b2ee8b8890297af264e09212c7493975a965be27baad84daf3df90e0e7331d"
+  },
   "roster_source": {
-   "rows": 508,
-   "sha256": "e9b19db4f045f2c07beb71922d9a6da35d8da4392ffe0ef80bff084ddc669ee6",
+   "rows": 528,
+   "sha256": "700b575192a1ec25ae02d59b3015d4b5596ab29d3a39b1d727e9d511219a3aba",
    "schema": "0d4a48aa2e6dc41bfb6b7c96f9006adeaf55151312401cdc222e0d1608d22f12"
   },
   "sharh_basis": {

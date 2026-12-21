@@ -410,6 +410,13 @@
       "exact": "خُزَيْمَةَ بنِ ثَابِتٍ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_a_25_with",
+      "parent": "sf",
+      "exact": "عَلِيٍّ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -580,6 +587,18 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_a_25_with",
+      "mention": "m_a_25_with",
+      "agent": "ali-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "siyar-v3-ali#sp_l_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -684,7 +703,8 @@
       "subject": "m_s23",
       "predicate": "PARTICIPATED_IN",
       "value": {
-        "object": "m_e24"
+        "object": "m_e24",
+        "with": "m_a_25_with"
       },
       "restsOn": [
         "st_22"

@@ -14,6 +14,7 @@ import SplitBar from '@/ui/SplitBar';
 import UnitDots from '@/ui/UnitDots';
 import type { Palette } from '@/lib/theme';
 import { useLinked } from '@/lib/linksOff';
+import { DOUBT } from '@/components/TiesChain';
 
 export { battleLine } from '@shared/battles/battle';
 
@@ -102,17 +103,20 @@ export function Counts({ battle, palette }: { battle: AppBattle; palette: Palett
   );
 }
 
-export function People({ people, palette, tints, more = [], roster = false }: { people: AppPersonLink[]; palette: Palette; roster?: boolean;
+const chipLabel = (person: AppPersonLink) =>
+  person.slug === PROPHET_AGENT ? PROPHET_LABEL : person.disputed ? `${personName(person)} (${DOUBT})` : personName(person);
+
+export function People({ people, palette, tints, more = [], roster = false, first = PROPHET_AGENT }: { people: AppPersonLink[]; palette: Palette; roster?: boolean; first?: string;
   tints?: Map<string, string>;
   more?: { name: string; tint: string }[] }) {
   const linked = useLinked();
-  const shown = roster ? bukhariOrder(people, slug => findPerson(slug)?.nasab?.[0], PROPHET_AGENT) : people;
+  const shown = roster ? bukhariOrder(people, slug => findPerson(slug)?.nasab?.[0], first) : people;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {shown.map(person => {
         const tint = tints?.get(person.slug);
         const page = linked && !!findPerson(person.slug);
-        return <Chip key={person.slug} label={person.slug === PROPHET_AGENT ? PROPHET_LABEL : personName(person)} on={!!tint} lit={!!tint} tint={tint} small grow={roster} palette={palette}
+        return <Chip key={person.slug} label={chipLabel(person)} on={!!tint} lit={!!tint} tint={tint} small grow={roster} palette={palette}
           role={page ? 'button' : 'text'} onPress={page ? () => openPerson(person.slug) : undefined} />;
       })}
       {more.map(one => <Chip key={one.name} label={one.name} on lit tint={one.tint} role="text" small palette={palette} />)}

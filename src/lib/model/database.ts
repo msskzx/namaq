@@ -60,8 +60,8 @@ CREATE TABLE identification_basis (unit TEXT NOT NULL, identification TEXT NOT N
   role TEXT NOT NULL ${among('role', basisRoles)}, ${inUnit('identification', 'identification')},
   FOREIGN KEY (span_unit, span) REFERENCES span (unit, id));
 CREATE TABLE assertion (unit TEXT NOT NULL, id TEXT NOT NULL, subject TEXT NOT NULL, predicate TEXT NOT NULL ${among('predicate', predicates)},
-  object TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
-  ${inUnit('subject', 'mention')}, ${inUnit('object', 'mention')});
+  object TEXT, beside TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
+  ${inUnit('subject', 'mention')}, ${inUnit('object', 'mention')}, ${inUnit('beside', 'mention')});
 CREATE TABLE assertion_ayah (unit TEXT NOT NULL, assertion TEXT NOT NULL, ayah TEXT NOT NULL REFERENCES ayah, ${inUnit('assertion', 'assertion')});
 CREATE TABLE title_holding (unit TEXT NOT NULL, assertion TEXT NOT NULL, title TEXT NOT NULL REFERENCES title, ${inUnit('assertion', 'assertion')});
 CREATE TABLE agent_name (agent TEXT NOT NULL REFERENCES agent, unit TEXT NOT NULL, mention TEXT NOT NULL, ${inUnit('mention', 'mention')});
@@ -76,16 +76,29 @@ CREATE TABLE event_link_unit (unit TEXT NOT NULL, link TEXT NOT NULL, target TEX
   ${inUnit('link', 'event_link')});
 CREATE TABLE event_basis (unit TEXT NOT NULL, link TEXT NOT NULL, span TEXT NOT NULL, ${inUnit('link', 'event_link')}, ${inUnit('span', 'span')});
 CREATE UNIQUE INDEX one_reading ON identification (unit, mention) WHERE status <> 'REJECTED';
-CREATE VIEW model_attendance AS SELECT DISTINCT event_id.event, agent_id.agent, a.unit, a.id AS assertion FROM assertion a
+CREATE VIEW model_event_tie AS SELECT DISTINCT a.predicate, a.status, event_id.event, agent_id.agent, a.unit, a.id AS assertion FROM assertion a
   JOIN identification agent_id ON agent_id.unit = a.unit AND agent_id.mention = a.subject AND agent_id.status <> 'REJECTED' AND agent_id.agent IS NOT NULL
   JOIN identification event_id ON event_id.unit = a.unit AND event_id.mention = a.object AND event_id.status <> 'REJECTED' AND event_id.event IS NOT NULL
-  WHERE a.predicate = 'PARTICIPATED_IN' AND a.status NOT IN ('REJECTED', 'DISPUTED');
+  WHERE a.predicate IN ('PARTICIPATED_IN', 'ABSENT_FROM') AND a.status <> 'REJECTED';
+CREATE VIEW model_attendance AS SELECT event, agent, unit, assertion FROM model_event_tie WHERE predicate = 'PARTICIPATED_IN' AND status <> 'DISPUTED';
+CREATE VIEW roster_absence AS SELECT event, agent FROM event_person_claim WHERE role = 'ABSENT_FROM'
+  UNION SELECT event, agent FROM model_event_tie WHERE predicate = 'ABSENT_FROM';
 CREATE VIEW roster_source AS
   SELECT event, agent, 'claim' AS kind, claim AS ref FROM event_person_claim WHERE role = 'PARTICIPATED_IN'
   UNION ALL SELECT event, agent, 'assertion', unit || '#' || assertion FROM model_attendance
-  UNION ALL SELECT event, agent, 'list', source || ': ' || entry FROM named_in;
-CREATE VIEW battle_roster AS SELECT DISTINCT event, agent FROM roster_source
-  WHERE (event, agent) NOT IN (SELECT event, agent FROM event_person_claim WHERE role NOT IN ('PARTICIPATED_IN', 'STORY'));
+  UNION ALL SELECT event, agent, 'list', source || ': ' || entry FROM named_in
+  UNION ALL SELECT event, agent, 'disputed', unit || '#' || assertion FROM model_event_tie WHERE predicate = 'PARTICIPATED_IN' AND status = 'DISPUTED';
+CREATE VIEW attendance_side AS SELECT DISTINCT t.event, t.agent, w.agent AS side FROM model_event_tie t
+  JOIN assertion a ON a.unit = t.unit AND a.id = t.assertion JOIN mention_agent w ON w.unit = a.unit AND w.mention = a.beside
+  WHERE t.predicate = 'PARTICIPATED_IN';
+CREATE VIEW one_side AS SELECT event, agent, MAX(side) AS side FROM attendance_side GROUP BY event, agent HAVING COUNT(*) = 1;
+CREATE VIEW battle_roster AS SELECT event, agent,
+    CASE WHEN SUM(kind = 'disputed') > 0 OR (event, agent) IN (SELECT event, agent FROM roster_absence)
+      OR (SELECT COUNT(*) FROM attendance_side s WHERE s.event = r.event AND s.agent = r.agent) > 1 THEN 1 ELSE 0 END AS disputed,
+    COALESCE((SELECT side FROM one_side s WHERE s.event = r.event AND s.agent = r.agent),
+      (SELECT DISTINCT side FROM one_side s WHERE s.event = r.event AND s.side = r.agent)) AS side
+  FROM roster_source r GROUP BY event, agent
+  HAVING (event, agent) NOT IN (SELECT event, agent FROM roster_absence) OR SUM(kind IN ('claim', 'assertion', 'disputed')) > 0;
 CREATE VIEW mention_agent AS
   SELECT unit, mention, agent FROM identification WHERE status <> 'REJECTED' AND agent IS NOT NULL
   UNION ALL SELECT unit, mention, agent FROM standing_referent;
@@ -100,7 +113,7 @@ CREATE VIEW unquoted AS
   SELECT 'battle_roster' AS shown, event || ' ' || agent AS row FROM battle_roster b WHERE NOT EXISTS (
     SELECT 1 FROM roster_source s WHERE s.event = b.event AND s.agent = b.agent AND (
       (s.kind = 'claim' AND EXISTS (SELECT 1 FROM claim_quote q WHERE q.claim = s.ref))
-      OR (s.kind = 'assertion' AND EXISTS (SELECT 1 FROM assertion_quote q WHERE q.unit || '#' || q.assertion = s.ref))
+      OR (s.kind IN ('assertion', 'disputed') AND EXISTS (SELECT 1 FROM assertion_quote q WHERE q.unit || '#' || q.assertion = s.ref))
       OR s.kind = 'list'))
   UNION ALL SELECT 'person_tie', unit || '#' || assertion FROM person_tie t WHERE NOT EXISTS (
     SELECT 1 FROM person_tie same JOIN assertion_quote q ON q.unit = same.unit AND q.assertion = same.assertion
@@ -210,7 +223,7 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
       }
       for (const assertion of file.assertions) {
         const { id, subject, predicate, value, status } = assertion;
-        add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, status });
+        add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, beside: 'object' in value ? value.with : undefined, status });
         const spans = 'spans' in value ? [...value.spans, ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : [])] : value.word ? [value.word.span] : [];
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });

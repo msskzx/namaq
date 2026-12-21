@@ -1002,6 +1002,13 @@
       "exact": "وَيُقَالُ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "m_a_aa_siffin_with",
+      "parent": "sp_aa_ubayd",
+      "exact": "مُعَاوِيَةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -1169,6 +1176,18 @@
         {
           "span": "sp_aa_heading",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_a_aa_siffin_with",
+      "mention": "m_a_aa_siffin_with",
+      "agent": "muawiyah-ibn-abi-sufyan",
+      "basis": [
+        {
+          "span": "siyar-v6-25-muawiyah#sp_mw_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -1384,7 +1403,8 @@
       "subject": "m_aa_sf",
       "predicate": "PARTICIPATED_IN",
       "value": {
-        "object": "m_aa_siffin"
+        "object": "m_aa_siffin",
+        "with": "m_a_aa_siffin_with"
       },
       "restsOn": [
         "st_aa_ubayd",

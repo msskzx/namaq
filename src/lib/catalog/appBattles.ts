@@ -8,7 +8,7 @@ import type { Catalog, Cited } from './types';
 import { legacyUnreviewed } from './types';
 import { loadIdentities } from './identity';
 import { badrPlaces } from './badr';
-import { battleRosters, withDatabase } from '../model/buildDatabase';
+import { battleRosters, type RosterEntry, withDatabase } from '../model/buildDatabase';
 
 type Citation = { volume?: string; pageReference?: string; excerptArabic?: string; extractionUrl?: string; sourceSlug?: string; passageAnchor?: string;
   /** The edition's volume, from the account the batch read (batchClaims): see citationVolume. */
@@ -90,20 +90,25 @@ export function citing(claims: Map<string, Claim>) {
 
 export function appBattles(catalog: Catalog, claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()]), rosters = withDatabase(catalog, battleRosters)): AppBattle[] {
   const link = (slug: string): AppPersonLink => ({ slug, name: identities.get(slug)?.name ?? slug });
-  const named = (slug: string): AppPersonLink => ({ ...link(slug), ...(badr[slug] ? { bukhari: badr[slug] } : {}) });
+  const named = (slug: string, disputed = false): AppPersonLink => ({ ...link(slug), ...(badr[slug] ? { bukhari: badr[slug] } : {}), ...(disputed && { disputed: true as const }) });
   const { cited, refs } = citing(claims);
   const places = appPlaces(catalog);
+  const sided = (people: { link: AppPersonLink; side?: string }[]): Pick<AppBattle, 'present' | 'sides'> => {
+    const sides = [...new Set(people.flatMap(person => (person.side ? [person.side] : [])))].sort((a, b) => link(a).name.localeCompare(link(b).name, 'ar'));
+    const on = (side: string) => people.filter(person => person.side === side).map(person => person.link);
+    return { present: people.filter(person => !person.side).map(person => person.link), ...(sides.length && { sides: sides.map(side => ({ beside: link(side), present: on(side) })) }) };
+  };
   return catalog.battles
     .map(battle => {
       const fields = battle.fields ?? {};
       const pinned = battle.place && places[battle.place.value];
       const tie = battle.place ? refs(battle.place.claims) : [];
       const place = pinned ? { ...pinned, refs: [...tie, ...pinned.refs], tied: tie.length > 0 } : undefined;
-      const roster = rosters.get(battle.slug) ?? new Set<string>();
+      const roster = rosters.get(battle.slug) ?? new Map<string, RosterEntry>();
       const muslims = battle.participants.filter(p => p.isMuslim && (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN');
       const martyred = new Set(muslims.filter(p => p.claims !== legacyUnreviewed && p.status?.includes('MARTYRED')).map(p => p.person));
       const inFile = new Set(battle.participants.filter(p => (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN').map(p => p.person));
-      const fromModel = [...roster].filter(person => !inFile.has(person)).sort((a, b) => link(a).name.localeCompare(link(b).name, 'ar'));
+      const fromModel = [...roster.keys()].filter(person => !inFile.has(person)).sort((a, b) => link(a).name.localeCompare(link(b).name, 'ar'));
       const present = [...muslims.map(p => p.person).filter(person => roster.has(person)), ...fromModel].filter(person => !martyred.has(person));
       return {
         slug: battle.slug,
@@ -128,8 +133,8 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
           url: moment.source.url,
           people: moment.people.map(link),
         })),
-        martyrs: [...martyred].map(named),
-        present: present.map(named),
+        martyrs: [...martyred].map(person => named(person)),
+        ...sided(present.map(person => ({ link: named(person, roster.get(person)?.disputed), side: roster.get(person)?.side }))),
       };
     })
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'ar'))

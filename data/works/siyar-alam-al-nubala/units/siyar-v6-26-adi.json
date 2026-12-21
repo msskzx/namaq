@@ -547,6 +547,13 @@
       "exact": "وَقِيْلَ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "m_a_ad37_with",
+      "parent": "sp_ad30",
+      "exact": "عَلِيٍّ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -630,6 +637,18 @@
         {
           "span": "sp_ad_heading",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_a_ad37_with",
+      "mention": "m_a_ad37_with",
+      "agent": "ali-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "siyar-v3-ali#sp_l_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -737,7 +756,8 @@
       "subject": "m_ad31",
       "predicate": "PARTICIPATED_IN",
       "value": {
-        "object": "m_ad34"
+        "object": "m_ad34",
+        "with": "m_a_ad37_with"
       },
       "restsOn": [
         "st_ad36"
