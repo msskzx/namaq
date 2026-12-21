@@ -1,32 +1,47 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { clampToRect, zoomAt, type Camera, type Rect } from '@/lib/camera';
+import { coverCamera, scaleAbout, type Camera, type Size } from '@/lib/camera';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 
-const STILL: Camera = { s: 1, x: 0, y: 0 };
 const DOUBLE_TAP_ZOOM = 2;
-const LEAST = 1;
 const GLIDE = { duration: 220 };
 
-export default function ZoomPan({ width, height, most, room, settled, onSettle, onTap, children }: {
+export default function ZoomPan({ width, height, content, home, homeTurn, most, onSettle, onTap, children, over }: {
   width: number; height: number;
+  content: Size;
+  home: Camera;
+  homeTurn: unknown;
   most: number;
-  room: Rect;
-  settled: unknown;
   onSettle: (camera: Camera) => void;
   onTap?: () => void;
   children: ReactNode;
+  over?: (camera: SharedValue<Camera>) => ReactNode;
 }) {
-  const camera = useSharedValue<Camera>(STILL);
-  const pinchStart = useSharedValue<Camera>(STILL);
-  const panStart = useSharedValue<Camera>(STILL);
+  const view = { width, height };
+  const camera = useSharedValue<Camera>(coverCamera(home, content, view, most));
+  const pinchStart = useSharedValue<Camera>(home);
+  const panStart = useSharedValue<Camera>(home);
   const focal = useSharedValue({ x: 0, y: 0 });
   const active = useSharedValue(0);
-  useOnChange([settled], () => { camera.set(STILL); });
-  const view = { width, height };
+  const glideTo = (to: Camera) => {
+    'worklet';
+    camera.set(withTiming(to, GLIDE, done => { if (done) scheduleOnRN(onSettle, to); }));
+  };
+  const laidOn = useRef(content.width);
+  useOnChange([homeTurn], () => {
+    glideTo(coverCamera(home, content, view, most));
+  });
+  useOnChange([width, height, content.width, content.height], () => {
+    const now = camera.get();
+    const held = coverCamera({ ...now, s: (now.s * laidOn.current) / content.width }, content, view, most);
+    laidOn.current = content.width;
+    camera.set(held);
+    onSettle(held);
+  });
   const begin = () => {
     'worklet';
     active.set(active.get() + 1);
@@ -34,7 +49,7 @@ export default function ZoomPan({ width, height, most, room, settled, onSettle, 
   const finish = () => {
     'worklet';
     active.set(Math.max(0, active.get() - 1));
-    if (active.get() === 0) scheduleOnRN(onSettle, clampToRect(camera.get(), room, view));
+    if (active.get() === 0) scheduleOnRN(onSettle, camera.get());
   };
   const pinch = Gesture.Pinch()
     .onStart(event => {
@@ -43,9 +58,11 @@ export default function ZoomPan({ width, height, most, room, settled, onSettle, 
       focal.set({ x: event.focalX, y: event.focalY });
     })
     .onUpdate(event => {
+      const from = pinchStart.get();
       const was = focal.get();
-      const zoomed = zoomAt(pinchStart.get(), event.scale, was.x, was.y, LEAST, most);
-      camera.set(clampToRect({ s: zoomed.s, x: zoomed.x + event.focalX - was.x, y: zoomed.y + event.focalY - was.y }, room, view));
+      const zoomed = scaleAbout(from, from.s * event.scale, was.x, was.y);
+      const moved = { s: zoomed.s, x: zoomed.x + event.focalX - was.x, y: zoomed.y + event.focalY - was.y };
+      camera.set(coverCamera(moved, content, view, most, event.focalX, event.focalY));
     })
     .onEnd(finish);
   const pan = Gesture.Pan()
@@ -57,15 +74,15 @@ export default function ZoomPan({ width, height, most, room, settled, onSettle, 
     })
     .onUpdate(event => {
       const from = panStart.get();
-      camera.set(clampToRect({ s: from.s, x: from.x + event.translationX, y: from.y + event.translationY }, room, view));
+      camera.set(coverCamera({ s: from.s, x: from.x + event.translationX, y: from.y + event.translationY }, content, view, most));
     })
     .onEnd(finish);
   const doubleTap = Gesture.Tap()
     .numberOfTaps(2)
     .onEnd(event => {
       if (active.get() > 0) return;
-      const to = clampToRect(zoomAt(camera.get(), DOUBLE_TAP_ZOOM, event.x, event.y, LEAST, most), room, view);
-      camera.set(withTiming(to, GLIDE, done => { if (done) scheduleOnRN(onSettle, to); }));
+      const now = camera.get();
+      glideTo(coverCamera(scaleAbout(now, now.s * DOUBLE_TAP_ZOOM, event.x, event.y), content, view, most, event.x, event.y));
     });
   const tap = Gesture.Tap().onEnd(() => { if (onTap) scheduleOnRN(onTap); });
   const style = useAnimatedStyle(() => {
@@ -74,7 +91,10 @@ export default function ZoomPan({ width, height, most, room, settled, onSettle, 
   });
   return (
     <GestureDetector gesture={Gesture.Simultaneous(pinch, pan, Gesture.Exclusive(doubleTap, tap))}>
-      <Animated.View style={[{ width, height, transformOrigin: 'left top' }, style]}>{children}</Animated.View>
+      <View style={{ width, height, overflow: 'hidden', direction: 'ltr' }}>
+        <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: content.width, height: content.height, transformOrigin: 'left top' }, style]}>{children}</Animated.View>
+        {over?.(camera)}
+      </View>
     </GestureDetector>
   );
 }

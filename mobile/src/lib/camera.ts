@@ -12,11 +12,20 @@ export function fitCamera(content: Size, view: Size): Camera {
   return { s, x: (view.width - content.width * s) / 2, y: (view.height - content.height * s) / 2 };
 }
 
-export function zoomAt(camera: Camera, factor: number, fx: number, fy: number, min: number, max = MAX_SCALE): Camera {
+export function scaleAbout(camera: Camera, s: number, fx: number, fy: number): Camera {
   'worklet';
-  const s = Math.min(max, Math.max(min * 0.6, camera.s * factor));
   const k = s / camera.s;
   return { s, x: fx - (fx - camera.x) * k, y: fy - (fy - camera.y) * k };
+}
+
+export function zoomAt(camera: Camera, factor: number, fx: number, fy: number, min: number, max = MAX_SCALE): Camera {
+  'worklet';
+  return scaleAbout(camera, Math.min(max, Math.max(min * 0.6, camera.s * factor)), fx, fy);
+}
+
+export function coverScale(content: Size, view: Size): number {
+  'worklet';
+  return Math.max(view.width / content.width, view.height / content.height);
 }
 
 export function clampCamera(camera: Camera, content: Size, view: Size): Camera {
@@ -29,12 +38,11 @@ export function clampCamera(camera: Camera, content: Size, view: Size): Camera {
   return { s: camera.s, x: axis(camera.x, content.width, view.width), y: axis(camera.y, content.height, view.height) };
 }
 
-export type Rect = Size & { x: number; y: number };
-
-export function clampToRect(camera: Camera, rect: Rect, view: Size): Camera {
+export function coverCamera(camera: Camera, content: Size, view: Size, most: number, fx = view.width / 2, fy = view.height / 2): Camera {
   'worklet';
-  const held = clampCamera({ s: camera.s, x: camera.x + rect.x * camera.s, y: camera.y + rect.y * camera.s }, rect, view);
-  return { s: camera.s, x: held.x - rect.x * camera.s, y: held.y - rect.y * camera.s };
+  const least = coverScale(content, view);
+  const s = Math.min(Math.max(least, most), Math.max(least, camera.s));
+  return clampCamera(s === camera.s ? camera : scaleAbout(camera, s, fx, fy), content, view);
 }
 
 export function settleCamera(camera: Camera, content: Size, view: Size): Camera {
