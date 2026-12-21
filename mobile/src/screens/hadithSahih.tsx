@@ -5,7 +5,10 @@ import { ChevronLeft } from 'lucide-react-native';
 import Card, { CardWithRow } from '@/ui/Card';
 import { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
-import { storiesOfHadith } from '@/lib/links';
+import { drawnTelling, storiesOfHadith } from '@/lib/links';
+import { DrawnReport } from '@/components/HadithScene';
+import Tabs from '@/ui/Tabs';
+import { DRAW_MODES, type DrawMode } from '@shared/hadith';
 import { People } from '@/components/battles/BattleParts';
 import { StoryLinkRow } from '@/components/stories/StoryParts';
 import { rangeName, reportHadith } from '@shared/stories/story';
@@ -36,13 +39,17 @@ function SahihPage({ book, hadith, width, above, steps, palette }: { book: Sahih
   const place = placeOf(book, hadith.n);
   const forty = fortyOf(book.slug, hadith.n);
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(each => num(each)).join(' - ');
+  const telling = drawnTelling(book.slug, hadith);
+  const [mode, setMode] = useState<DrawMode>('drawing');
+  const drawn = telling && mode === 'drawing' ? { route: telling.route, node: <DrawnReport report={telling.report} palette={palette} /> } : undefined;
   return (
     <ScrollView style={width ? { width, direction: 'rtl' } : { flex: 1, direction: 'rtl' }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
       {above}
       <SahihHead book={book} n={hadith.n} also={hadith.also} palette={palette} />
+      {telling ? <Tabs label="طريقة العرض" options={DRAW_MODES} value={mode} onChange={setMode} palette={palette} /> : null}
       <SharedCard palette={palette} shareLabel={`شارك ${book.title} ${num(hadith.n)}`} saves={{ kind: book.slug, item: String(hadith.n), text: `${book.title} ${num(hadith.n)}` }}
         shareHead={<ShareHead title={`${book.title} ${numbers}`} sub={place ? `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}` : undefined} palette={palette} />}>
-        <SahihHadithView book={book} hadith={hadith} palette={palette} />
+        <SahihHadithView book={book} hadith={hadith} palette={palette} {...(drawn ? { drawn } : {})} />
       </SharedCard>
       <InHadith book={book.slug} n={hadith.n} palette={palette} />
       {forty.length > 0 && (

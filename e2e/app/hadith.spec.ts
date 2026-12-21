@@ -192,6 +192,18 @@ test('a linked Sahih hadith opens in full before its book is downloaded', async 
   await expect(page.getByRole('heading', { name: 'صحيح البخاري ٢' })).toHaveCount(0);
 });
 
+// Owner, 2026-12-21: Dimad's story drew Muslim 868 as speaker bubbles while the hadith's own page showed only text. The
+// Sahih page now draws the same telling from the story's speaker split, with «النص» to read it plain.
+test('a Sahih hadith told in a sira story is drawn with its speakers on its own page', async ({ page }) => {
+  await page.route(bookUrl('muslim'), route => route.abort());
+  await open(page, '/hadith-sahih?book=muslim&n=868');
+  await expect(page.getByRole('heading', { name: 'صحيح مسلم ٨٦٨' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('صاحب السرية', { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await page.getByRole('tab', { name: 'النص' }).click();
+  await expect(page.getByText('صاحب السرية', { exact: true }).filter({ visible: true })).toHaveCount(0);
+});
+
 test.describe('the «من أخرجه» card', () => {
   test.use({ seed: { bookmarks: [{ id: 'hadith:nawawi:15#recorded', text: '', href: '', savedAt: Date.now() }] } });
 
