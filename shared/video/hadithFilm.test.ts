@@ -32,4 +32,13 @@ describe('a hadith video', () => {
     expect(tails.length).toBeGreaterThan(0);
     for (const one of tails) expect(one.blocks.filter(block => block.tail)).toHaveLength(1);
   });
+
+  it('gives each speaker one chip and one colour under every printed name, never the Prophet\'s ﷺ colour to another (owner, 2026-12-21)', () => {
+    const wrong = drawn.flatMap((one) => {
+      const { cast, blocks } = film(one);
+      return blocks.flatMap(block => (block.kind !== 'turn' ? [] : [cast.find(member => member.who === block.who)]))
+        .filter(member => !member || (member.slot === 0 && member.label !== PROPHET_LABEL)).map(() => one.story.slug);
+    });
+    expect([...new Set(wrong)]).toEqual([]);
+  });
 });

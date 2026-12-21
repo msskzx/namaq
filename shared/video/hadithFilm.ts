@@ -5,9 +5,9 @@ import { reportSlots } from '../stories/story';
 
 export type FilmBlock =
   | { kind: 'narration'; words: string[]; tail?: true }
-  | { kind: 'turn'; lead: string[]; words: string[]; speaker: string; start: boolean; tail?: true };
+  | { kind: 'turn'; lead: string[]; words: string[]; who: string; start: boolean; tail?: true };
 
-export type FilmCast = { speaker: string; label: string; slot: number };
+export type FilmCast = { who: string; label: string; slot: number };
 
 export type HadithFilm = { title: string; source: string; cast: FilmCast[]; blocks: FilmBlock[] };
 
@@ -20,13 +20,13 @@ export function hadithFilm(told: Told, title: string, source: string, slotCount:
   const slots = reportSlots(lines, slotCount);
   const sides = bubbleSides(lines);
   const agents = new Map(lines.filter(line => line.kind === 'turn' && line.speaker).map(line => [line.speaker!, line.agent]));
-  const cast = sceneSpeakers(lines).map(({ speaker }) => ({ speaker, label: speakerLabel(speaker, agents.get(speaker)), slot: slots.get(speaker) ?? 0 }));
+  const cast = sceneSpeakers(lines).map(({ who, speaker }) => ({ who, label: speakerLabel(speaker, agents.get(speaker)), slot: slots.get(speaker) ?? 0 }));
   const tailAt = tailLine ? blocks.findIndex(block => block.line >= tailLine) : -1;
   const film: FilmBlock[] = blocks.map((block, i) => {
     const tail = i > 0 && i === tailAt ? { tail: true as const } : {};
     return block.kind === 'narration'
       ? { kind: 'narration', words: wordsOf(bookText(block.text.text)), ...tail }
-      : { kind: 'turn', lead: block.lead ? wordsOf(bookText(block.lead.text)) : [], words: wordsOf(bookText(block.text.text)), speaker: block.speaker ?? '', start: !sides[block.line], ...tail };
+      : { kind: 'turn', lead: block.lead ? wordsOf(bookText(block.lead.text)) : [], words: wordsOf(bookText(block.text.text)), who: lines[block.line]?.agent ?? block.speaker ?? '', start: !sides[block.line], ...tail };
   });
   const chain = isnad ? wordsOf(bookText(isnad.text)) : [];
   const [first, ...rest] = film;

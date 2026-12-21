@@ -64,7 +64,7 @@ var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
 var ease = function (v) { v = clamp(v); return v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
 var back = function (v, s) { v = clamp(v) - 1; return 1 + (s + 1) * v * v * v + s * v * v; };
 var lerp = function (a, b, v) { return a + (b - a) * v; };
-var colourOf = function (speaker) { var one = film.cast.filter(function (c) { return c.speaker === speaker; })[0]; return look.slots[one ? one.slot % look.slots.length : 0]; };
+var colourOf = function (who) { var one = film.cast.filter(function (c) { return c.who === who; })[0]; return look.slots[one ? one.slot % look.slots.length : 0]; };
 function font(size, bold) { ctx.font = (bold ? 'bold ' : '') + size + 'px ' + look.ui; }
 function measure(word, size) { font(size); return ctx.measureText(word).width; }
 
@@ -94,9 +94,28 @@ function pageHeight(blocks, size) {
   return blocks.reduce(function (sum, block, i) { return sum + blockBox(block, size).height + (i ? size * L.gap : 0); }, 0);
 }
 
+function piece(block, words, i) {
+  var one = Object.assign({}, block, { words: words });
+  if (i) { delete one.tail; if (one.kind === 'turn') one.lead = []; }
+  return one;
+}
+
+function piecesOf(block) {
+  var size = L.smallest;
+  if (blockBox(block, size).height <= region) return [block];
+  var width = block.kind === 'narration' ? W : W - 2 * size * L.pad.x;
+  var lines = wrap(block.words, size, width).map(function (line) { return line.words.map(function (w) { return w.text; }); });
+  for (var n = 2; n <= lines.length; n++) {
+    var per = Math.ceil(lines.length / n), pieces = [];
+    for (var at = 0; at < lines.length; at += per) pieces.push(piece(block, [].concat.apply([], lines.slice(at, at + per)), pieces.length));
+    if (pieces.every(function (one) { return blockBox(one, size).height <= region; })) return pieces;
+  }
+  return lines.map(function (words, i) { return piece(block, words, i); });
+}
+
 function pack() {
   var pages = [], current = [];
-  film.blocks.forEach(function (block) {
+  [].concat.apply([], film.blocks.map(piecesOf)).forEach(function (block) {
     if (current.length && (block.tail || pageHeight(current.concat([block]), L.smallest) > region)) { pages.push(current); current = []; }
     current.push(block);
   });
@@ -122,28 +141,48 @@ function place(blocks, size) {
     if (box.lead.length) y += size * L.gap * 0.4;
     var padX = size * L.pad.x, padY = size * L.pad.y;
     var right = block.start ? S.right : S.left + box.bubble.width;
-    var bubble = { x: right - box.bubble.width, y: y, width: box.bubble.width, height: box.bubble.height, speaker: block.speaker, colour: colourOf(block.speaker), start: block.start, first: words.length, size: size };
+    var bubble = { x: right - box.bubble.width, y: y, width: box.bubble.width, height: box.bubble.height, who: block.who, colour: colourOf(block.who), start: block.start, first: words.length, size: size };
     var top = y + padY;
     box.lines.forEach(function (line) { setLine(line, right - padX, top, look.ink); top += lh; });
     bubble.last = words.length;
     bubbles.push(bubble);
     y += box.bubble.height;
   });
-  var speakers = blocks.filter(function (b) { return b.kind === 'turn'; }).map(function (b) { return b.speaker; });
-  return { words: words, bubbles: bubbles, speakers: film.cast.map(function (c) { return c.speaker; }).filter(function (s) { return speakers.indexOf(s) >= 0; }) };
+  var speakers = blocks.filter(function (b) { return b.kind === 'turn'; }).map(function (b) { return b.who; });
+  return { words: words, bubbles: bubbles, speakers: film.cast.map(function (c) { return c.who; }).filter(function (s) { return speakers.indexOf(s) >= 0; }) };
 }
 
+function chipWidth(c, size) { font(size); return size * 0.94 + ctx.measureText(c.label).width; }
+
 function chipRow(speakers, size, top, column) {
-  font(size);
-  var dot = size * 0.32, gap = size * 0.3, between = size * 0.8, x = S.right, y = top, row = {};
-  film.cast.forEach(function (c) {
-    if (speakers.indexOf(c.speaker) < 0) return;
-    var w = 2 * dot + gap + ctx.measureText(c.label).width;
-    if (!column && x - w < S.left) { x = S.right; y += size * 1.5; }
-    row[c.speaker] = { x: x, y: y, size: size };
-    if (column) y += size * 1.6; else x -= w + between;
-  });
-  return { chips: row, bottom: y };
+  var shown = film.cast.filter(function (c) { return speakers.indexOf(c.who) >= 0; });
+  return column ? chipColumns(shown, size, top) : chipLines(shown, size, top);
+}
+
+function chipLines(shown, size, top) {
+  for (;;) {
+    var x = S.right, y = top, row = {};
+    shown.forEach(function (c) {
+      var w = chipWidth(c, size);
+      if (x < S.right && x - w < S.left) { x = S.right; y += size * 1.5; }
+      row[c.who] = { x: x, y: y, size: size };
+      x -= w + size * 0.8;
+    });
+    if (y + size * 1.5 <= L.textTop || size <= 12) return { chips: row, bottom: y + size * 1.5 };
+    size -= 1;
+  }
+}
+
+function chipColumns(shown, size, top) {
+  var room = S.bottom - top, best = { size: 0, columns: 1 };
+  for (var k = 1; k <= 4; k++) {
+    var rows = Math.ceil(shown.length / k), fit = Math.min(size, room / (rows * 1.6));
+    shown.forEach(function (c) { fit = Math.min(fit, (W / k - size * 0.8) * size / chipWidth(c, size)); });
+    if (fit > best.size) best = { size: fit, columns: k };
+  }
+  var per = Math.ceil(shown.length / best.columns), row = {};
+  shown.forEach(function (c, i) { row[c.who] = { x: S.right - Math.floor(i / per) * (W / best.columns), y: top + (i % per) * best.size * 1.6, size: best.size }; });
+  return { chips: row, bottom: top + per * best.size * 1.6 };
 }
 
 function drawChip(c, at, alpha, scale) {
@@ -171,7 +210,7 @@ function schedule() {
     page.words.forEach(function (word, i) {
       var bubble = page.bubbles[nextBubble];
       if (bubble && i === bubble.first) {
-        var who = bubble.speaker;
+        var who = bubble.who;
         if (last !== null && last !== who) t += M.turnPause / speed;
         last = who; pops.push(t); t += M.bubble.words / speed; nextBubble++;
       }
@@ -187,7 +226,7 @@ function schedule() {
   var y = L.coverTop;
   cover.lines = titleLines.map(function (line) { var top = y; y += L.title * 1.25; return { line: line, y: top }; });
   cover.source = y + L.source * 0.2; y += L.source * 1.6;
-  cover.chips = chipRow(film.cast.map(function (c) { return c.speaker; }), L.coverName, y + L.coverName * 0.4, true).chips;
+  cover.chips = chipRow(film.cast.map(function (c) { return c.who; }), L.coverName, y + L.coverName * 0.4, true).chips;
   strips = pages.map(function (page) { return chipRow(page.speakers, L.stripName, L.stripTop, false).chips; });
 }
 
@@ -230,12 +269,12 @@ function drawHead(t) {
   var p = current(t), swap = p > 0 ? ease((t - starts[p]) / M.chips) : 1;
   film.cast.forEach(function (c) {
     if (t < M.coverHold + M.shrink) {
-      var from = cover.chips[c.speaker], to = strips[0][c.speaker];
+      var from = cover.chips[c.who], to = strips[0][c.who];
       if (to) drawChip(c, { x: lerp(from.x, to.x, shrink), y: lerp(from.y, to.y, shrink), size: lerp(from.size, to.size, shrink) }, 1, 1);
       else drawChip(c, from, fade, lerp(0.6, 1, fade));
       return;
     }
-    var now = strips[p][c.speaker], before = p > 0 ? strips[p - 1][c.speaker] : now;
+    var now = strips[p][c.who], before = p > 0 ? strips[p - 1][c.who] : now;
     if (now && before) drawChip(c, { x: lerp(before.x, now.x, swap), y: lerp(before.y, now.y, swap), size: now.size }, 1, 1);
     else if (now) drawChip(c, now, swap, back(swap, 1.7) * 0.4 + 0.6);
     else if (before) drawChip(c, before, 1 - swap, lerp(1, 0.6, swap));
