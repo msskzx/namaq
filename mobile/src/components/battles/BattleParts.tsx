@@ -103,6 +103,9 @@ export function Counts({ battle, palette }: { battle: AppBattle; palette: Palett
   );
 }
 
+const chipLabel = (person: AppPersonLink) =>
+  person.slug === PROPHET_AGENT ? PROPHET_LABEL : person.disputed ? `${personName(person)} (${DOUBT})` : personName(person);
+
 export function People({ people, palette, tints, more = [], roster = false, first = PROPHET_AGENT }: { people: AppPersonLink[]; palette: Palette; roster?: boolean; first?: string;
   tints?: Map<string, string>;
   more?: { name: string; tint: string }[] }) {
@@ -113,7 +116,7 @@ export function People({ people, palette, tints, more = [], roster = false, firs
       {shown.map(person => {
         const tint = tints?.get(person.slug);
         const page = linked && !!findPerson(person.slug);
-        return <Chip key={person.slug} label={person.slug === PROPHET_AGENT ? PROPHET_LABEL : person.disputed ? `${personName(person)} (${DOUBT})` : personName(person)} on={!!tint} lit={!!tint} tint={tint} small grow={roster} palette={palette}
+        return <Chip key={person.slug} label={chipLabel(person)} on={!!tint} lit={!!tint} tint={tint} small grow={roster} palette={palette}
           role={page ? 'button' : 'text'} onPress={page ? () => openPerson(person.slug) : undefined} />;
       })}
       {more.map(one => <Chip key={one.name} label={one.name} on lit tint={one.tint} role="text" small palette={palette} />)}
