@@ -574,6 +574,16 @@ export const SOURCES: Source[] = [
     licence: { ar: 'ملك عام.', en: 'Public domain.' }, uses: [USE.battles],
   },
   {
+    id: 'terrain-tiles', group: 'data', files: ['mobile/assets/maps/tiles/', 'scripts/battles/relief_tiles.py', 'scripts/battles/buildReliefTiles.ts'],
+    title: { ar: 'بلاطات الارتفاع (Terrain Tiles) على AWS: SRTM وGMTED2010 وETOPO1', en: 'Terrain Tiles on AWS: SRTM, GMTED2010 and ETOPO1' },
+    edition: 'terrarium، المستوى ٩، لما بين مصر وفارس؛ منها ظلال التضاريس الدقيقة عند التكبير', link: { url: 'https://registry.opendata.aws/terrain-tiles/', label: 'registry.opendata.aws' },
+    licence: {
+      ar: 'ملك عام: بيانات SRTM وGMTED2010 بإذن هيئة المساحة الجيولوجية الأمريكية (USGS)، وETOPO1 من الإدارة الوطنية للمحيطات والغلاف الجوي (NOAA).',
+      en: 'Public domain: SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; ETOPO1 from the U.S. National Oceanic and Atmospheric Administration.',
+    },
+    uses: [USE.battles],
+  },
+  {
     id: 'geonames', group: 'data', files: ['data/entities/places/', 'shared/data/places.json'],
     title: { ar: 'GeoNames: معجم الأماكن الجغرافية', en: 'GeoNames geographical database' },
     edition: 'ملفات البلدان من download.geonames.org، ٢٠٢٦-١١-٢٣؛ لكل موضع رقم سجله', link: { url: 'https://www.geonames.org', label: 'geonames.org' },
