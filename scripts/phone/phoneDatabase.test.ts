@@ -8,7 +8,7 @@ import { buildDatabase } from '../../src/lib/model/buildDatabase';
 import { CHECK_ONLY, lockOf, writePhoneDatabase } from './phoneDatabase';
 
 describe('the phone database', () => {
-  it('holds every derived view as a table with the same rows, keeps every key, and leaves the check-only tables out', async () => {
+  it('holds every derived view as a typed, indexed table with the same rows, keeps every key, and leaves the check-only tables out', async () => {
     const folder = mkdtempSync(join(tmpdir(), 'phone-db-'));
     try {
       const catalog = await loadCatalog();
@@ -28,6 +28,14 @@ describe('the phone database', () => {
         expect(phone.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
         expect((phone.prepare('PRAGMA foreign_key_list(identification)').all() as { table: string }[]).map(key => key.table)).toEqual(expect.arrayContaining(['agent', 'mention']));
         expect(lockOf(phone)).toEqual(lock);
+        for (const view of views.filter(name => !CHECK_ONLY.includes(name))) {
+          const types = (phone.prepare(`PRAGMA table_info("${view}")`).all() as { name: string; type: string }[]).map(column => column.type);
+          expect(types.every(type => type === 'TEXT' || type === 'INTEGER'), `${view}: ${types.join(', ')}`).toBe(true);
+        }
+        const indexed = (table: string) => (phone.prepare(`PRAGMA index_list("${table}")`).all() as { name: string }[]).map(index => index.name);
+        expect(indexed('person_tie')).toEqual(expect.arrayContaining(['person_tie_by_subject', 'person_tie_by_object']));
+        expect(indexed('battle_roster')).toContain('battle_roster_by_event');
+        expect(phone.prepare('SELECT count(*) AS n FROM (SELECT DISTINCT * FROM link_end)').get()).toEqual(phone.prepare('SELECT count(*) AS n FROM link_end').get());
       } finally {
         phone.close();
         build.close();
