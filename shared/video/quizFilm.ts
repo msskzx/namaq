@@ -16,6 +16,7 @@ export type QuizFilm = {
   tags?: string[];
   gap?: FilmGap;
   source: string[];
+  heading?: boolean;
 };
 
 export const FILM_FIT = { rowLetters: 34, pairLetters: 14, choices: 4, letterWidth: 0.38 };
@@ -62,6 +63,8 @@ function blank(body: FilmWord[], box: boolean): FilmGap | undefined {
 
 const sourceNames = (question: ChoiceQuestion) => [...new Set(sourceEntries(question.sources ?? []).flatMap(entry => entry.fit ?? [entry.line]))].filter(Boolean);
 
+const HEADED = new Set(['SURAH', 'HADITH_NARRATOR']);
+
 export type FilmRefusal = 'kind' | 'choices' | 'long';
 
 export function quizFilm(question: ChoiceQuestion, title: string): QuizFilm | null {
@@ -105,6 +108,7 @@ function filmOrRefusal(question: ChoiceQuestion, title: string): QuizFilm | Film
     }),
     ...(gap && { gap }),
     source: sourceNames(question),
+    ...(HEADED.has(question.family) && body.length && { heading: true }),
   };
   return fits(film) ? film : 'long';
 }

@@ -230,24 +230,24 @@ function build() {
   var ask = flow(film.ask.map(function (w, i) { return { id: 'q' + i, text: w.text, quran: w.quran, colour: w.quran ? look.quote : look.ink }; }), askSize, W, askSize * Z.askLine);
   var grid = chipLayout(0), boxW = 0;
   if (film.gap && film.gap.box) boxW = Math.max.apply(null, film.choices.map(function (c) { return measure(joined(c), allQuran ? Z.quran : Z.text, UI, true); })) + 24;
-  var size = allQuran ? Z.quran : Z.text, lh = allQuran ? Z.quranLine : Z.textLine, bodyA, bodyB, planA, planB, ref = fitted(film.source, W), answer = !film.gap;
+  var heading = !!film.heading && hasBody && !film.gap, size = allQuran ? Z.quran : Z.text, lh = allQuran ? Z.quranLine : Z.textLine, bodyA, bodyB, planA, planB, ref = fitted(film.source, W), answer = !film.gap;
   for (;;) {
     sizes.body = size;
     bodyA = hasBody ? flow(bodyTokens(false, boxW), size, W - PAD * 2, size * lh) : null;
     bodyB = hasBody ? flow(bodyTokens(true, boxW), size, W - PAD * 2, size * lh) : null;
     planA = stack(hasBody ? [ask.height, 12, bodyA.height + PAD * 2, 18, grid.height, 18, 4] : [ask.height, 22, grid.height, 18, 4]);
-    planB = stack(hasBody ? [ask.height, 12, bodyB.height + PAD * 2, 16].concat(answer ? [40, 14] : []).concat(ref ? [24] : []) : [ask.height, 22, 40, 14].concat(ref ? [24] : []));
+    planB = stack(hasBody && heading ? [ask.height, 12, 40, 10, bodyB.height + PAD * 2, 16].concat(ref ? [24] : []) : hasBody ? [ask.height, 12, bodyB.height + PAD * 2, 16].concat(answer ? [40, 14] : []).concat(ref ? [24] : []) : [ask.height, 22, 40, 14].concat(ref ? [24] : []));
     if (Math.max(planA.total, planB.total) <= SAFE.bottom - SAFE.top || size <= Z.smallest) break;
     size -= 1;
   }
-  var y = planA.at, z = planB.at;
+  var y = planA.at, z = planB.at, cardAt = heading ? z[4] : z[2];
   shiftInto(A, ask.pieces, y[0]); shiftInto(B, ask.pieces, z[0]);
   for (var q in A) if (/^q/.test(q)) A[q].ask = B[q].ask = true;
   if (hasBody) {
     A.card = rect(SAFE.left, y[2], W, bodyA.height + PAD * 2, 14, look.card, look.rule);
     shiftInto(A, bodyA.pieces, y[2] + PAD);
-    B.card = rect(SAFE.left, z[2], W, bodyB.height + PAD * 2, 14, look.card, look.rule);
-    shiftInto(B, bodyB.pieces, z[2] + PAD);
+    B.card = rect(SAFE.left, cardAt, W, bodyB.height + PAD * 2, 14, look.card, look.rule);
+    shiftInto(B, bodyB.pieces, cardAt + PAD);
     markBands(A); markBands(B);
     if (film.gap && film.gap.box) {
       var g = A.gap; delete A.gap;
@@ -266,7 +266,7 @@ function build() {
       B[i ? 'rrow' + i : 'chip' + film.right] = Object.assign(rect(b.left, b.top, b.right - b.left, b.bottom - b.top, 8, look.right, null), { under: true, band: i > 0, row: i });
     });
   } else {
-    var at = hasBody ? z[4] : z[2], words = film.choices[film.right], font = labelFont(words);
+    var at = hasBody && !heading ? z[4] : z[2], words = film.choices[film.right], font = labelFont(words);
     var lsize = fitSize(joined(words), Z.label, font, W - 36, Z.labelSmallest), cw = Math.min(W, measure(joined(words), lsize, font, font === UI) + 36);
     var chip = { x: CX - cw / 2, y: at, w: cw, h: 40 };
     B['chip' + film.right] = rect(chip.x, chip.y, chip.w, chip.h, 20, look.right, null);
@@ -404,6 +404,21 @@ function drawHole(S, now) {
   roundRect(c.x - c.w / 2 + 0.75, y + 0.75, c.w - 1.5, S.rowH - 1.5, S.rowH / 2); ctx.stroke(); ctx.restore();
 }
 
+function drawChain(S, t) {
+  if (!film.gap || !film.gap.box) return;
+  var start = T.band.end;
+  if (t <= start) return;
+  var ids = Object.keys(S.B).filter(function (k) { return /^(w|r)\d+$/.test(k) && S.B[k].text && S.B[k].colour !== look.muted; });
+  ids.sort(function (a, b) { var p = S.B[a], q = S.B[b]; return Math.abs(p.y - q.y) > 4 ? p.y - q.y : q.x - p.x; });
+  ctx.save(); ctx.fillStyle = look.right;
+  ids.forEach(function (k, i) {
+    var w = S.B[k], g = ease.out(part(t, start + i * 110, 240));
+    if (g <= 0) return;
+    ctx.globalAlpha = g; ctx.fillRect(w.x + w.w / 2 - w.w * g, w.y + w.size * 0.8, w.w * g, 2);
+  });
+  ctx.restore();
+}
+
 function drawScene(t) {
   var S = scene;
   var reveal = part(t, T.reveal.start, T.reveal.ms), dim = ease.out(clamp(reveal * 1.6));
@@ -485,7 +500,7 @@ function drawScene(t) {
       p = Object.assign({}, b);
       if (b.band) { var s2 = ease.inOut(part(t, T.band.start + (b.row || 0) * 200, T.band.ms)); alpha = s2 > 0 ? 1 : 0; sweep = s2; }
       else if (b.lateAt != null) { var la = ease.out(part(t, T.band.start + b.lateAt * 150, 380)); alpha = la; p.x -= (1 - la) * 10; }
-      else if (id === 'ref' && S.B['chip' + film.right]) { var rf = ease.out(part(t, T.band.start, 500)); alpha = clamp((rf - 0.3) / 0.7); p.y = lerp(S.B['chip' + film.right].y, p.y, rf); }
+      else if (id === 'ref' && S.B['chip' + film.right] && !film.heading) { var rf = ease.out(part(t, T.band.start, 500)); alpha = clamp((rf - 0.3) / 0.7); p.y = lerp(S.B['chip' + film.right].y, p.y, rf); }
       else { var fi = ease.out(part(t, exStart + exMs * 0.62 + n * 16, 460)); alpha = fi; p.y += (1 - fi) * 10; }
     }
 
@@ -500,6 +515,7 @@ function drawScene(t) {
     if (linked && /^w\d+$/.test(id) && film.body[+id.slice(1)] && film.body[+id.slice(1)].marked) p = Object.assign({}, p, { colour: mix(p.colour, look.onRight, linked) });
     paint(p, alpha, sweep);
   });
+  drawChain(S, t);
 }
 
 function draw(t) {
