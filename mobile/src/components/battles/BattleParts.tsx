@@ -103,11 +103,11 @@ export function Counts({ battle, palette }: { battle: AppBattle; palette: Palett
   );
 }
 
-export function People({ people, palette, tints, more = [], roster = false }: { people: AppPersonLink[]; palette: Palette; roster?: boolean;
+export function People({ people, palette, tints, more = [], roster = false, first = PROPHET_AGENT }: { people: AppPersonLink[]; palette: Palette; roster?: boolean; first?: string;
   tints?: Map<string, string>;
   more?: { name: string; tint: string }[] }) {
   const linked = useLinked();
-  const shown = roster ? bukhariOrder(people, slug => findPerson(slug)?.nasab?.[0], PROPHET_AGENT) : people;
+  const shown = roster ? bukhariOrder(people, slug => findPerson(slug)?.nasab?.[0], first) : people;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {shown.map(person => {

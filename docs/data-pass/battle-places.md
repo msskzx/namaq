@@ -73,7 +73,7 @@ source for it is al-Bukhari's list, which counts those given a share, against th
 ## Siffin and the Camel by side (owner card 2026-12-20: split by side, from each source; no side named → third list)
 
 Each person's side is the person his own quote says he fought beside (`with` on the attendance: «مع علي», «ميمنة
-معاوية», «جيش علي», «مع عائشة وطلحة والزبير»); the one named heads his own side. People whose quotes name no side
+معاوية», «جيش علي», «مع عائشة وطلحة والزبير»); the one named is listed first in his own side. Quotes that put one person on two sides leave him on neither, «على خلاف». People whose quotes name no side
 are listed under «ممن شهدها» with no side, waiting for a sentence that says it:
 
 - معركة صفين: عمار بن ياسر، حجر بن عدي، سليمان بن صرد، عبد الله بن جعفر، أبو الهيثم بن التيهان

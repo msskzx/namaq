@@ -187,7 +187,7 @@ describe('the battle roster view', () => {
       eventPeople: [{ event: 'badr', agent: 'uthman', role: 'ABSENT_FROM', claims: ['c'] }] })).toEqual([]);
   });
 
-  it("gives each attendance the side its own quote names, the one named heads his own side, and refuses two sides", () => {
+  it("gives each attendance the side its own quote names, the one named heads his own side, and two sides go to no side «على خلاف»", () => {
     const sided = (withs: string[]) => folder(file => {
       file.mentions.push({ id: 'm2', parent: 's1', exact: 'بدر', occurrence: 1, role: 'REFERENT' });
       file.identifications.push({ id: 'i2', mention: 'm2', event: 'badr', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' });
@@ -200,12 +200,13 @@ describe('the battle roster view', () => {
     const sides = (folders: WorkFolder[]) => {
       const { db, problems } = openDatabase(folders, { ...none, agents: [{ slug: 'umar' }, { slug: 'ali' }, { slug: 'uthman' }], events: ['badr'],
         eventPeople: [{ event: 'badr', agent: 'ali', role: 'PARTICIPATED_IN', claims: ['c'] }] });
-      const rows = db.prepare('SELECT agent, side FROM battle_roster ORDER BY agent').all().map(row => `${(row as { agent: string }).agent}:${(row as { side: string | null }).side}`);
+      const rows = db.prepare('SELECT agent, side, disputed FROM battle_roster ORDER BY agent').all().map(row => row as { agent: string; side: string | null; disputed: number })
+        .map(row => `${row.agent}:${row.side}${row.disputed ? ' على خلاف' : ''}`);
       db.close();
       return { rows, problems };
     };
     expect(sides(sided(['m3']))).toEqual({ rows: ['ali:ali', 'umar:ali'], problems: [] });
-    expect(sides(sided(['m3', 'm4'])).problems).toEqual(['attendance_side badr umar: his quotes put him on two sides']);
+    expect(sides(sided(['m3', 'm4']))).toEqual({ rows: ['ali:null', 'umar:null على خلاف'], problems: [] });
   });
 
   it('refuses a second live reading of one mention, so an ambiguous name never becomes two attendances', () => {

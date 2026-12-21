@@ -140,6 +140,11 @@
    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "schema": "c047aee9ec56ddb9aac67410384b4d1939511f8785ebda413aebefa25fc922d1"
   },
+  "one_side": {
+   "rows": 12,
+   "sha256": "1945ea10928062ba1e483365e9a02f8855edd7b95e711960620814fb7c3151de",
+   "schema": "397b6bc0c3b83bae328f9f9c5247530ae844668bbfbb0373eff7943874f2d32c"
+  },
   "person_tie": {
    "rows": 999,
    "sha256": "c85819b8c663ee4855507e0ebbd8e81887c6fe7d3cca16c816b51f2bf88b6f29",

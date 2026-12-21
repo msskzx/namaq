@@ -400,8 +400,9 @@ when it has a `DISPUTED` attendance, or when a report places the person there an
 off: al-Bukhari's list counts Uthman, who stayed behind with his wife and was given his share, among Badr's people, and
 that says nothing against his absence. Anyone disputed is left out of the «ممن شهد» group cards (`groupSources`). At Siffin and the Camel an attendance's
 `with` names the mention in its own quote of whom he fought beside (model check: only on `PARTICIPATED_IN`, identified as
-an agent, inside a span the attendance rests on); the view `attendance_side` turns it into a side, the one named heads
-his own side, and two sides for one person is a refused row. `appBattles` gives `sides` (one list per person named),
+an agent, inside a span the attendance rests on); the view `attendance_side` turns it into a side, and the one named is listed first
+in his own side. A person whose quotes put him on two sides is on neither: he goes to the no-side list marked «على خلاف»,
+so both reports stay (owner, 2026-12-20: state both). `appBattles` gives `sides` (one list per person named),
 and `present` keeps those whose quotes name no side (owner card, 2026-12-20).
 `battleRosters` (`src/lib/model/buildDatabase.ts`) reads it, and refuses to build while `data:check`
 has any failing row, even one far from battles or parked in `data/known-failures.json` (a refused row can stay in

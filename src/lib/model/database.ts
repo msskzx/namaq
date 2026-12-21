@@ -91,10 +91,12 @@ CREATE VIEW roster_source AS
 CREATE VIEW attendance_side AS SELECT DISTINCT t.event, t.agent, w.agent AS side FROM model_event_tie t
   JOIN assertion a ON a.unit = t.unit AND a.id = t.assertion JOIN mention_agent w ON w.unit = a.unit AND w.mention = a.beside
   WHERE t.predicate = 'PARTICIPATED_IN';
+CREATE VIEW one_side AS SELECT event, agent, MAX(side) AS side FROM attendance_side GROUP BY event, agent HAVING COUNT(*) = 1;
 CREATE VIEW battle_roster AS SELECT event, agent,
-    CASE WHEN SUM(kind = 'disputed') > 0 OR (event, agent) IN (SELECT event, agent FROM roster_absence) THEN 1 ELSE 0 END AS disputed,
-    COALESCE((SELECT side FROM attendance_side s WHERE s.event = r.event AND s.agent = r.agent),
-      (SELECT DISTINCT side FROM attendance_side s WHERE s.event = r.event AND s.side = r.agent)) AS side
+    CASE WHEN SUM(kind = 'disputed') > 0 OR (event, agent) IN (SELECT event, agent FROM roster_absence)
+      OR (SELECT COUNT(*) FROM attendance_side s WHERE s.event = r.event AND s.agent = r.agent) > 1 THEN 1 ELSE 0 END AS disputed,
+    COALESCE((SELECT side FROM one_side s WHERE s.event = r.event AND s.agent = r.agent),
+      (SELECT DISTINCT side FROM one_side s WHERE s.event = r.event AND s.side = r.agent)) AS side
   FROM roster_source r GROUP BY event, agent
   HAVING (event, agent) NOT IN (SELECT event, agent FROM roster_absence) OR SUM(kind IN ('claim', 'assertion', 'disputed')) > 0;
 CREATE VIEW mention_agent AS
@@ -265,8 +267,6 @@ export function openDatabase(folders: WorkFolder[], entities: Entities): { db: D
   const unnamed = db.prepare(`SELECT * FROM agent_name n WHERE NOT EXISTS (SELECT 1 FROM identification i
     WHERE i.unit = n.unit AND i.mention = n.mention AND i.agent = n.agent AND i.status <> 'REJECTED')`).all() as Row[];
   for (const row of unnamed) problems.push(`${described('agent_name', row)}: the mention is not identified as ${String(row.agent)}`);
-  for (const { event, agent } of db.prepare('SELECT event, agent FROM attendance_side GROUP BY event, agent HAVING COUNT(*) > 1').all() as { event: string; agent: string }[])
-    problems.push(`attendance_side ${event} ${agent}: his quotes put him on two sides`);
   for (const { shown, row } of db.prepare('SELECT shown, row FROM unquoted').all() as { shown: string; row: string }[]) problems.push(`${shown} ${row}: shown with no source text to open (docs/data-pipelines.md)`);
   const failed = db.prepare('PRAGMA foreign_key_check').all() as { table: string; rowid: number; parent: string; fkid: number }[];
   for (const { table, rowid, parent, fkid } of failed) {
