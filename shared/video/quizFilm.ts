@@ -24,7 +24,7 @@ export const FILM_FIT = { rowLetters: 34, pairLetters: 14, choices: 4, letterWid
 export const QUIZ_SAFE = { left: 24, right: 333, top: 86, bottom: 560 };
 
 export const QUIZ_SIZES = { ask: 21, lone: 24, quran: 24, text: 22, smallest: 16, label: 20, labelSmallest: 14, ref: 16, rest: 'وغيرها',
-  askLine: 1.75, quranLine: 2, textLine: 1.9, pad: 14, chip: 48, row: 44, gap: 10, think: 4 };
+  askLine: 1.75, quranLine: 2, textLine: 1.9, pad: 14, chip: 48, row: 44, gap: 10, think: 30 };
 
 export const letters = (text: string) => plainName(text).replace(/\s+/g, '').length;
 

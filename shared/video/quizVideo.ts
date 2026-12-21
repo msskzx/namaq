@@ -1,6 +1,6 @@
 import { pairs, QUIZ_SAFE, QUIZ_SIZES, type QuizFilm } from './quizFilm';
 import { BAND_RUNS } from '../quran/quranText/bands';
-import { OUTRO, PAUSE, PROGRESS, READY, RECORD, VIDEO_TYPES } from './recorder';
+import { OUTRO, PAUSE, PROGRESS, READY, RECORD } from './recorder';
 
 export type QuizLook = { paper: string; card: string; ink: string; muted: string; rule: string; quote: string; accent: string; right: string; onRight: string; band: string; ui: string; quran: string; logo: string };
 
@@ -25,6 +25,8 @@ export const QUIZ_PHASES = [
 export const QUIZ_READ = { least: 1500, perWord: 250, most: 3600 };
 export const QUIZ_STUDY = { least: 800, perWord: 120, most: 5000 };
 export const QUIZ_FADE = 400;
+export const QUIZ_TYPES = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+export const QUIZ_SOUND = { notes: [660, 880], apart: 0.12, decay: 5, gain: 0.22, after: 200, sand: { gain: 0.05, pitch: 2600, grains: 38, fade: 0.3 } };
 
 export function readWords(film: QuizFilm) {
   return film.choices[film.right].filter(word => !word.br).length * (film.order ? film.choices.length : 1);
@@ -51,7 +53,7 @@ export function quizTimeline(speed = 1, words?: number, study?: number) {
 export type QuizVideoInput = { film: QuizFilm; look: QuizLook; speed: number; types?: string[] };
 
 export function quizVideoPage(input: QuizVideoInput) {
-  const data = { film: input.film, pairs: pairs(input.film), look: input.look, types: input.types ?? VIDEO_TYPES, frame: QUIZ_FRAME, points: QUIZ_POINTS, safe: QUIZ_SAFE, sizes: QUIZ_SIZES, timeline: quizTimeline(input.speed, readWords(input.film), studyWords(input.film)), fade: QUIZ_FADE, speed: input.speed };
+  const data = { film: input.film, pairs: pairs(input.film), look: input.look, types: input.types ?? QUIZ_TYPES, sound: QUIZ_SOUND, frame: QUIZ_FRAME, points: QUIZ_POINTS, safe: QUIZ_SAFE, sizes: QUIZ_SIZES, timeline: quizTimeline(input.speed, readWords(input.film), studyWords(input.film)), fade: QUIZ_FADE, speed: input.speed };
   return (fontFace = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${input.look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
 <body><canvas width="${QUIZ_FRAME.width}" height="${QUIZ_FRAME.height}"></canvas><script>
@@ -211,7 +213,8 @@ function addChips(A, grid) {
   });
 }
 
-function thinkLine(A, y) { A.think = Object.assign(rect(SAFE.left + 28, y, W - 56, 4, 2, null, null), { kind: 'think' }); }
+var GLASS = { w: 22, h: 30 };
+function thinkLine(A, y) { A.think = Object.assign(rect(CX - GLASS.w / 2, y, GLASS.w, GLASS.h, 0, null, null), { kind: 'think' }); }
 
 function fitted(names, room) {
   var all = names.join('، ');
@@ -235,7 +238,7 @@ function build() {
     sizes.body = size;
     bodyA = hasBody ? flow(bodyTokens(false, boxW), size, W - PAD * 2, size * lh) : null;
     bodyB = hasBody ? flow(bodyTokens(true, boxW), size, W - PAD * 2, size * lh) : null;
-    planA = stack(hasBody ? [ask.height, 12, bodyA.height + PAD * 2, 18, grid.height, 18, 4] : [ask.height, 22, grid.height, 18, 4]);
+    planA = stack(hasBody ? [ask.height, 12, bodyA.height + PAD * 2, 18, grid.height, 14, GLASS.h] : [ask.height, 22, grid.height, 14, GLASS.h]);
     planB = stack(hasBody && heading ? [ask.height, 12, 40, 10, bodyB.height + PAD * 2, 16].concat(ref ? [24] : []) : hasBody ? [ask.height, 12, bodyB.height + PAD * 2, 16].concat(answer ? [40, 14] : []).concat(ref ? [24] : []) : [ask.height, 22, 40, 14].concat(ref ? [24] : []));
     if (Math.max(planA.total, planB.total) <= SAFE.bottom - SAFE.top || size <= Z.smallest) break;
     size -= 1;
@@ -281,7 +284,7 @@ function buildOrder() {
   var A = {}, B = {}, n = film.choices.length, h = 46, gap = 10, listH = n * h + (n - 1) * gap;
   var ask = flow(film.ask.map(function (w, i) { return { id: 'q' + i, text: w.text }; }), Z.ask, W, Z.ask * Z.askLine);
   var ref = fitted(film.source, W);
-  var y = stack([ask.height, 22, listH, 22, 26]).at;
+  var y = stack([ask.height, 22, listH, 14, GLASS.h]).at;
   shiftInto(A, ask.pieces, y[0]); shiftInto(B, ask.pieces, y[0]);
   film.choices.forEach(function (words, i) {
     var at = film.order[i], ay = y[2] + i * (h + gap), by = y[2] + at * (h + gap), lane = at === i ? 0 : at < i ? 1 : -1;
@@ -292,7 +295,7 @@ function buildOrder() {
     B['label' + i] = Object.assign(textPiece(text, SAFE.left + 14 + (W - 62) / 2, by + h / 2, size, font, look.onRight, true), { fillAt: at, lane: lane });
     if (film.tags) B['num' + i] = Object.assign(textPiece(film.tags[i], SAFE.right - 22, by + h / 2, 18, UI, look.muted), { lateAt: at });
   });
-  thinkLine(A, y[4] + 11);
+  thinkLine(A, y[4]);
   if (ref) B.ref = Object.assign(textPiece(ref, CX, y[4] + 13, Z.ref, UI, look.muted), { lateAt: n });
   var list = film.choices.map(function (w, i) { return i; }), moves = [];
   for (var k = 0; k < n; k++) {
@@ -419,6 +422,20 @@ function drawChain(S, t) {
   ctx.restore();
 }
 
+function drawGlass(p, alpha) {
+  var x0 = p.x - p.w / 2, x1 = p.x + p.w / 2, y0 = p.y - p.h / 2, y1 = p.y + p.h / 2, mid = p.y, half = p.h / 2 - 2, left = clamp(p.left);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.lineWidth = 1.5; ctx.strokeStyle = look.rule; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x0 - 2, y0); ctx.lineTo(x1 + 2, y0); ctx.moveTo(x0 - 2, y1); ctx.lineTo(x1 + 2, y1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x0 + 1, y0 + 2); ctx.lineTo(p.x, mid); ctx.lineTo(x1 - 1, y0 + 2); ctx.moveTo(x0 + 1, y1 - 2); ctx.lineTo(p.x, mid); ctx.lineTo(x1 - 1, y1 - 2); ctx.stroke();
+  ctx.fillStyle = look.muted;
+  var top = half * left * 0.8, k = (p.w / 2 - 2) / half;
+  if (top > 0.3) { ctx.beginPath(); ctx.moveTo(p.x - top * k, mid - top); ctx.lineTo(p.x + top * k, mid - top); ctx.lineTo(p.x, mid); ctx.closePath(); ctx.fill(); }
+  var pile = half * 0.8 * (1 - left);
+  if (pile > 0.3) { ctx.beginPath(); ctx.moveTo(x0 + 3, y1 - 2); ctx.lineTo(x1 - 3, y1 - 2); ctx.lineTo(p.x, y1 - 2 - pile); ctx.closePath(); ctx.fill(); }
+  if (left > 0 && left < 1) { ctx.fillRect(p.x - 0.5, mid, 1, half - pile * 0.5); }
+  ctx.restore();
+}
+
 function drawScene(t) {
   var S = scene;
   var reveal = part(t, T.reveal.start, T.reveal.ms), dim = ease.out(clamp(reveal * 1.6));
@@ -506,9 +523,7 @@ function drawScene(t) {
 
     if (p.kind === 'think') {
       if (alpha <= 0) return;
-      var x0 = p.x - p.w / 2, y0 = p.y - p.h / 2;
-      ctx.save(); ctx.globalAlpha = 0.4 * alpha; ctx.fillStyle = look.rule; roundRect(x0, y0, p.w, p.h, 2); ctx.fill();
-      ctx.globalAlpha = alpha; ctx.fillStyle = look.muted; roundRect(x0, y0, Math.max(p.w * p.left, 0.01), p.h, 2); ctx.fill(); ctx.restore();
+      drawGlass(p, alpha);
       return;
     }
     if (linked && /^mark\d/.test(id)) p = Object.assign({}, p, { fill: mix(look.band, look.right, linked) });
@@ -518,7 +533,53 @@ function drawScene(t) {
   drawChain(S, t);
 }
 
+var audio = null, rang = false;
+try {
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  var out = audio.createMediaStreamDestination();
+  window.soundTrack = out.stream.getAudioTracks()[0];
+  audio.out = out;
+} catch (e) { audio = null; }
+function ding() {
+  if (!audio) return;
+  var S = INPUT.sound, now = audio.currentTime;
+  S.notes.forEach(function (f, i) {
+    var o = audio.createOscillator(), g = audio.createGain(), at = now + i * S.apart;
+    o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(S.gain, at + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, at + 1.2);
+    o.connect(g); g.connect(audio.out); o.start(at); o.stop(at + 1.3);
+  });
+}
+
+var sand = null;
+function sandOn() {
+  if (!audio || sand) return;
+  var S = INPUT.sound.sand, n = audio.sampleRate * 2, buffer = audio.createBuffer(1, n, audio.sampleRate), d = buffer.getChannelData(0);
+  for (var i = 0; i < n; i++) { var grain = Math.max(0, Math.sin(i / audio.sampleRate * S.grains * 2 * Math.PI + Math.sin(i / 997) * 3)); d[i] = (Math.random() * 2 - 1) * (0.35 + 0.65 * grain * grain); }
+  var src = audio.createBufferSource(), band = audio.createBiquadFilter(), g = audio.createGain();
+  src.buffer = buffer; src.loop = true; band.type = 'bandpass'; band.frequency.value = S.pitch; band.Q.value = 0.7;
+  g.gain.setValueAtTime(0, audio.currentTime); g.gain.linearRampToValueAtTime(S.gain, audio.currentTime + S.fade);
+  src.connect(band); band.connect(g); g.connect(audio.out); src.start();
+  sand = { src: src, gain: g };
+}
+function sandOff() {
+  if (!sand) return;
+  var now = audio.currentTime, fade = INPUT.sound.sand.fade;
+  sand.gain.gain.cancelScheduledValues(now); sand.gain.gain.setValueAtTime(sand.gain.gain.value, now); sand.gain.gain.linearRampToValueAtTime(0, now + fade);
+  sand.src.stop(now + fade + 0.05); sand = 'done';
+}
+function hush(event) {
+  if (!audio) return;
+  var data; try { data = JSON.parse(event.data); } catch (e) { return; }
+  if (data.type === 'pause') audio.suspend();
+  if (data.type === 'resume') audio.resume();
+}
+window.addEventListener('message', hush); document.addEventListener('message', hush);
+
 function draw(t) {
+  if (audio && audio.state === 'suspended' && !pausedAt) audio.resume();
+  if (!sand && t >= T.think.start && t < T.reveal.start) sandOn();
+  if (sand && sand !== 'done' && t >= T.reveal.start) sandOff();
+  if (!rang && t >= (scene && scene.moves ? T.band.start : T.reveal.start) + INPUT.sound.after) { rang = true; ding(); }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.fillStyle = look.paper; ctx.fillRect(0, 0, F.width, F.height);
   var leaving = ease.inOut(part(t, T.outro.start, INPUT.fade * 0.6)), closing = ease.inOut(part(t, T.outro.start + INPUT.fade * 0.4, INPUT.fade * 0.6));
