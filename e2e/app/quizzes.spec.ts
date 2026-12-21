@@ -585,24 +585,41 @@ test.describe('«رتّب سور الجزء» in a long juz', () => {
   });
 });
 
-test('a quiz card shares as a video: the question, then its answer, inside the safe band, with a progress bar while it records (owner, 2026-12-20)', async ({ page }) => {
+test('a quiz card shares as a video drawn on canvas: its words, then the answer, inside the safe band, at the pace picked (owner, 2026-12-21)', async ({ page }) => {
   await open(page, '/quizzes');
   await page.getByRole('link', { name: 'علوم القرآن' }).click();
   await page.getByRole('radio', { name: 'ما المعنى؟', exact: true }).click();
   await page.getByRole('button', { name: 'شارك البطاقة' }).click();
   await page.getByRole('button', { name: 'شارك كفيديو' }).click();
   await expect(page.getByRole('progressbar', { name: 'صنع الفيديو' })).toBeVisible({ timeout: 15_000 });
-  await expect.poll(() => page.frames().length).toBeGreaterThan(1);
-  const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
-  type Shot = { uri: string; width: number; height: number };
-  type Input = { question: Shot; answer: Shot; layout: { x: number; scale: number; shotY: number; lineY: number }; safe: { left: number; right: number; top: number; bottom: number } };
-  await expect.poll(() => recorder.evaluate(() => typeof (window as unknown as { INPUT?: unknown }).INPUT)).toBe('object');
-  const input = await recorder.evaluate(() => (window as unknown as { INPUT: Input }).INPUT);
-  expect(input.question.uri).not.toBe(input.answer.uri);
-  const { layout, safe } = input;
-  expect(layout.x).toBeGreaterThanOrEqual(safe.left - 0.5);
-  expect(layout.x + input.question.width * layout.scale).toBeLessThanOrEqual(safe.right + 0.5);
-  expect(layout.shotY).toBeGreaterThanOrEqual(safe.top - 0.5);
-  expect(layout.shotY + Math.max(input.question.height, input.answer.height) * layout.scale).toBeLessThanOrEqual(safe.bottom + 0.5);
+  const first = await quizFilmed(page);
+  expect(first.words.length).toBeGreaterThan(0);
+  for (const state of [first.asked, first.answered]) {
+    expect(state.filter(piece => piece.text).map(piece => piece.text)).toEqual(expect.arrayContaining(first.words));
+    for (const piece of state) {
+      expect(piece.left).toBeGreaterThanOrEqual(first.safe.left - 0.5);
+      expect(piece.right).toBeLessThanOrEqual(first.safe.right + 0.5);
+      expect(piece.top).toBeGreaterThanOrEqual(first.safe.top - 0.5);
+      expect(piece.bottom).toBeLessThanOrEqual(first.safe.bottom + 0.5);
+    }
+  }
+  await page.getByRole('tab', { name: `${num(2)}×` }).click();
+  await expect.poll(async () => (await quizFilmed(page)).speed).toBe(2);
   await expect(page.getByRole('button', { name: 'شارك الفيديو' })).toBeVisible({ timeout: 30_000 });
 });
+
+type Piece = { text?: string; left: number; right: number; top: number; bottom: number };
+type QuizFilmed = { speed: number; words: string[]; asked: Piece[]; answered: Piece[]; safe: { left: number; right: number; top: number; bottom: number } };
+
+async function quizFilmed(page: Page): Promise<QuizFilmed> {
+  await expect.poll(() => page.frames().length).toBeGreaterThan(1);
+  const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
+  await expect.poll(() => recorder.evaluate(() => typeof (window as unknown as { scene?: unknown }).scene), { timeout: 20_000 }).toBe('object');
+  return recorder.evaluate((): QuizFilmed => {
+    type Drawn = { kind: string; text?: string; x: number; y: number; w: number; h?: number; size?: number };
+    const live = window as unknown as { INPUT: { speed: number; safe: QuizFilmed['safe']; film: { body: { text: string; br?: boolean }[] } }; scene: { A: Record<string, Drawn>; B: Record<string, Drawn> } };
+    const box = (piece: Drawn): Piece => ({ text: piece.kind === 'text' ? piece.text : undefined, left: piece.x - piece.w / 2, right: piece.x + piece.w / 2, top: piece.y - (piece.h ?? piece.size ?? 0) / 2, bottom: piece.y + (piece.h ?? piece.size ?? 0) / 2 });
+    return { speed: live.INPUT.speed, safe: live.INPUT.safe, words: live.INPUT.film.body.filter(word => !word.br).map(word => word.text),
+      asked: Object.values(live.scene.A).map(box), answered: Object.values(live.scene.B).map(box) };
+  });
+}
