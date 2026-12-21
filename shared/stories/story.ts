@@ -42,6 +42,14 @@ export const storySearchText = (story: AppStory) => [story.name, story.chapter, 
 
 export const drawnReport = (report: AppReport) => report.moments.every(moment => moment.turns?.length);
 
+const spaced = (text: string) => text.split(/\s+/u).filter(Boolean).join(' ');
+
+export function drawnRoute(report: AppReport, routes: readonly { text: string }[]): number {
+  if (!drawnReport(report)) return -1;
+  const told = spaced([report.isnad ?? '', ...report.moments.map(moment => moment.text)].join(' '));
+  return routes.findIndex(route => spaced(route.text) === told);
+}
+
 export const speakerChip = (report: AppReport, name: string) => {
   const who = report.moments.flatMap(moment => moment.turns ?? []).find(turn => turn.speaker?.name === name && turn.speaker.who)?.speaker!.who;
   return who ? `${speakerLabel(name)} · ${who}` : speakerLabel(name);

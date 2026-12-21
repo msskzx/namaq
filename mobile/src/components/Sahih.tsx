@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Check, CircleStop, Download } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
@@ -37,12 +37,12 @@ const pagesName = (pages: number[]) => (pages.length > 1 ? `ص ${num(pages[0])}�
 
 export const sahihPage = (book: SahihIndex, shamela: number) => `https://shamela.ws/book/${book.shamela}/${shamela}`;
 
-export function SahihRouteView({ book, n, route, palette, big, selectable = true }: { book: SahihIndex; n: number; route: SahihRoute; palette: Palette; big?: boolean; selectable?: boolean }) {
+export function SahihRouteView({ book, n, route, palette, big, selectable = true, drawn }: { book: SahihIndex; n: number; route: SahihRoute; palette: Palette; big?: boolean; selectable?: boolean; drawn?: ReactNode }) {
   const { chain, words } = routeWords(book.slug, n, route);
   const place = `${sahihName(book, n, num, route.route)}، ج ${num(route.volume)}، ${pagesName(route.pages)}`;
   return (
     <View style={{ gap: 10 }}>
-      <SahihWords chain={chain} words={words} touching palette={palette} big={big} selectable={selectable} />
+      {drawn ?? <SahihWords chain={chain} words={words} touching palette={palette} big={big} selectable={selectable} />}
       <Reference sources={[{ line: book.title, places: [place], editions: [book.edition], quotes: [{ text: '', cite: place, url: sahihPage(book, route.shamela) }] }]} palette={palette} />
     </View>
   );
@@ -72,15 +72,16 @@ export function SahihHead({ book, n, also = [], palette }: { book: SahihIndex; n
   </>;
 }
 
-export function SahihHadithView({ book, hadith, palette, onOpen, hint }: { book: SahihIndex; hadith: SahihHadith; palette: Palette; onOpen?: () => void; hint?: string }) {
+export function SahihHadithView({ book, hadith, palette, onOpen, hint, drawn }: { book: SahihIndex; hadith: SahihHadith; palette: Palette; onOpen?: () => void; hint?: string; drawn?: { route: number; node: ReactNode } }) {
   const [first, ...rest] = hadith.routes;
+  const drawnAt = (at: number) => (drawn?.route === at ? drawn.node : undefined);
   return (
     <View style={{ gap: 12 }}>
       {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح الحديث'}><SahihRouteView book={book} n={hadith.n} route={first} palette={palette} big selectable={false} /></OpenPart>
-        : <SahihRouteView book={book} n={hadith.n} route={first} palette={palette} big />}
+        : <SahihRouteView book={book} n={hadith.n} route={first} palette={palette} big drawn={drawnAt(0)} />}
       {rest.length > 0 && (
         <Folded credit={`طرق أخرى عند ${book.slug === 'muslim' ? 'مسلم' : 'البخاري'} (${num(rest.length)})`} palette={palette}>
-          {rest.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} palette={palette} />)}
+          {rest.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} palette={palette} drawn={drawnAt(i + 1)} />)}
         </Folded>
       )}
     </View>
