@@ -166,7 +166,7 @@ import { check, DEFAULT_LIST, DEFAULT_SOLO, isCompare, isTree, pick, questionSta
 import { readAyah } from '@/lib/openReader';
 import QuizChoice, { QuizPrompt } from './QuizChoice';
 import QuizVideo from './QuizVideo';
-import { filmable } from '@/lib/quizVideo';
+import { filmable } from '@shared/video/quizFilm';
 import { orderJuz } from '@shared/quiz/orderAnswer';
 import { aimItems, aimSources, linkItems, linkSources, type OrderSurah } from '@shared/quran/surahOrder';
 import { BookWords as OrderWords, LinkWords, orderSurahList, SurahCard } from '@/components/OrderSurah';

@@ -226,7 +226,14 @@ test.describe('a new user', () => {
     await expect.poll(async () => (await onScreenHeads()).length).toBeGreaterThan(0);
     // «ابدأ القراءة» grows once its mushaf page draws and pushes the cards under it down, so measure after it has drawn.
     await expect(page.getByText('ٱلۡحَمۡدُ', { exact: true }).first()).toBeVisible();
-    const before = await onScreenHeads();
+    // The cards under it come in a moment later on a busy machine (CI, #1699): measure once two reads in a row agree.
+    let before: string[] = [];
+    await expect.poll(async () => {
+      const now = await onScreenHeads();
+      const settled = now.join('|') === before.join('|');
+      before = now;
+      return settled;
+    }, { intervals: [500] }).toBe(true);
     await expect(saved).toHaveCount(0);
     await page.getByRole('tab', { name: 'القرآن', exact: true }).click();
     await page.getByRole('link', { name: 'المصحف', exact: true }).click();
