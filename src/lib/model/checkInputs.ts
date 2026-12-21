@@ -1,9 +1,11 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import surahs from '@shared/data/quran/surahs.json';
 import { badrNamed } from '../catalog/badr';
 import { loadIdentities, loadTitles } from '../catalog/identity';
 import { loadCatalog } from '../catalog/loadCatalog';
 import { HADITH_BOOKS } from '@shared/links';
-import { isHadithSource, legacyUnreviewed, type Catalog, type CatalogReportSource, type CatalogStoryEvidence, type Provenance } from '../catalog/types';
+import { isHadithSource, legacyUnreviewed, type Catalog, type CatalogEvent, type CatalogReportSource, type CatalogStoryEvidence, type Provenance } from '../catalog/types';
 import type { Entities } from './database';
 
 export const mushafAyat = (): string[] => surahs.flatMap(surah => Array.from({ length: surah.numberOfAyat }, (_, k) => `${surah.number}:${k + 1}`));
@@ -12,7 +14,7 @@ const hadithId = (book: string, number: number) => `hadith:${HADITH_BOOKS[book] 
 const reportSource = (source: CatalogReportSource) => (isHadithSource(source) ? hadithId(source.slug, source.hadith) : `${source.slug}:${source.volume}:${source.page}`);
 const evidenceSource = (evidence: CatalogStoryEvidence) =>
   'hadith' in evidence ? hadithId(evidence.source, evidence.hadith) : [evidence.source, ...(evidence.volume === undefined ? [] : [evidence.volume]), evidence.page].join(':');
-const claimSources = (claims: Provenance) => (claims === legacyUnreviewed ? [legacyUnreviewed] : claims.length ? claims.map(key => `claim:${key}`) : ['']);
+const claimSources = (claims: Provenance) => (claims === legacyUnreviewed ? [] : claims.length ? claims.map(key => `claim:${key}`) : ['']);
 
 function ayahRange(order: readonly string[], from: string, to: string): string[] {
   const first = order.indexOf(from);
@@ -20,11 +22,29 @@ function ayahRange(order: readonly string[], from: string, to: string): string[]
   return first < 0 || last < first ? [`${from}..${to}`] : order.slice(first, last + 1);
 }
 
-export const BUKHARI_BADR = 'bukhari:tasmiyat-ahl-badr';
+// see docs/data-pipelines.md
+export const storyPersonSources = (event: CatalogEvent) => [
+  ...event.people.flatMap(({ person, claims }) => (claims ? claimSources(claims).map(source => ({ event: event.slug, agent: person, source, speaks: false })) : [])),
+  ...(event.reports ?? []).flatMap(report => report.moments.flatMap(moment => [
+    ...moment.people.map(person => ({ event: event.slug, agent: person, source: reportSource(report.source), speaks: false })),
+    ...(moment.turns ?? []).flatMap(turn => (turn.speaker?.person ? [{ event: event.slug, agent: turn.speaker.person, source: reportSource(report.source), speaks: true }] : [])),
+  ])),
+];
 
-export function entitiesOf(catalog: Catalog, identities = loadIdentities()): Entities {
+export const BUKHARI_BADR = 'bukhari:tasmiyat-ahl-badr';
+const BATCHES = 'data/history/batches';
+const cited = (claims: Provenance | undefined) => (claims === undefined || claims === legacyUnreviewed ? [] : claims);
+
+interface BatchCitation { readonly sourceSlug?: string; readonly volume?: string; readonly pageReference?: string; readonly excerptArabic?: string }
+
+export function claimQuotes(root = BATCHES) {
+  return readdirSync(root).sort().flatMap(dir => (JSON.parse(readFileSync(join(root, dir, 'batch.json'), 'utf8')) as { claims: { key: string; citations?: BatchCitation[] }[] }).claims
+    .map(claim => ({ key: claim.key, quotes: (claim.citations ?? []).filter(cite => cite.excerptArabic?.trim()).map(cite => ({ source: cite.sourceSlug ?? '', volume: cite.volume, page: cite.pageReference, quote: cite.excerptArabic! })) })));
+}
+
+export function entitiesOf(catalog: Catalog, identities = loadIdentities(), batchesRoot = BATCHES): Entities {
   const badr = catalog.battles.find(battle => battle.slug === 'badr');
-  const { named } = badrNamed([...identities.values()], new Set(badr?.participants.map(entry => entry.person)));
+  const { named, entries } = badrNamed([...identities.values()], new Set(badr?.participants.map(entry => entry.person)));
   const order = mushafAyat();
   return {
     agents: identities.values(),
@@ -32,22 +52,17 @@ export function entitiesOf(catalog: Catalog, identities = loadIdentities()): Ent
     titles: loadTitles().keys(),
     ayat: order,
     storySources: catalog.events.flatMap(event => (event.reports ?? []).map(report => ({ event: event.slug, source: reportSource(report.source), hadith: isHadithSource(report.source) }))),
-    storyPeople: catalog.events.flatMap(event => [
-      ...event.people.flatMap(({ person, claims }) => (claims ? claimSources(claims).map(source => ({ event: event.slug, agent: person, source, speaks: false })) : [])),
-      ...(event.reports ?? []).flatMap(report => report.moments.flatMap(moment => [
-        ...moment.people.map(person => ({ event: event.slug, agent: person, source: reportSource(report.source), speaks: false })),
-        ...(moment.turns ?? []).flatMap(turn => (turn.speaker?.person ? [{ event: event.slug, agent: turn.speaker.person, source: reportSource(report.source), speaks: true }] : [])),
-      ])),
-    ]),
+    storyPeople: catalog.events.flatMap(storyPersonSources),
     storyAyat: catalog.events.flatMap(event => (event.ayat ?? []).flatMap(range => ayahRange(order, range.from, range.to).flatMap(ayah =>
       (range.evidence.length ? range.evidence.map(evidenceSource) : ['']).map(source => ({ event: event.slug, kind: range.kind, ayah, about: range.about, source }))))),
     places: (catalog.places ?? []).map(place => place.slug),
     eventPlaces: catalog.battles.flatMap(battle => (battle.place ? [{ event: battle.slug, place: battle.place.value }] : [])),
     eventPeople: [
-      ...catalog.battles.flatMap(battle => battle.participants.map(entry => ({ event: battle.slug, agent: entry.person, role: entry.relation ?? 'PARTICIPATED_IN', sourced: entry.claims !== legacyUnreviewed }))),
-      ...catalog.events.flatMap(event => event.people.map(entry => ({ event: event.slug, agent: entry.person, role: 'STORY' as const, sourced: entry.claims !== legacyUnreviewed }))),
+      ...catalog.battles.flatMap(battle => battle.participants.map(entry => ({ event: battle.slug, agent: entry.person, role: entry.relation ?? 'PARTICIPATED_IN', claims: cited(entry.claims) }))),
+      ...catalog.events.flatMap(event => event.people.map(entry => ({ event: event.slug, agent: entry.person, role: 'STORY' as const, claims: cited(entry.claims) }))),
     ],
-    namedIn: badr ? [...named].map(agent => ({ event: badr.slug, agent, source: BUKHARI_BADR })) : [],
+    namedIn: badr ? [...named].map(agent => ({ event: badr.slug, agent, source: BUKHARI_BADR, entry: entries.get(agent)! })) : [],
+    claims: claimQuotes(batchesRoot),
   };
 }
 

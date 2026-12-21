@@ -16,6 +16,10 @@
    "rows": 54,
    "sha256": "c456637f392a40c5c68969fe9a20aab2bb4b3f4717d8fcb5eb46a4ec2cd30ebf"
   },
+  "assertion_quote": {
+   "rows": 6436,
+   "sha256": "6947b67a0e195a815899c23828776ac9897694db82b3ac88aaf322887d1cb8bd"
+  },
   "assertion_span": {
    "rows": 2788,
    "sha256": "6be36a5f243ebfc18ba9ff2b1fc193aee216877df18a854b7e8606a992a0862a"
@@ -27,6 +31,14 @@
   "battle_roster": {
    "rows": 344,
    "sha256": "3dcd187a904b185859cae4b38b474b2a836ed648b15b7bfa870e79660d8ca636"
+  },
+  "claim": {
+   "rows": 1276,
+   "sha256": "a458a9f5200e7028a32b61223f76f693df6593f071792a74f8222b91509c3b06"
+  },
+  "claim_quote": {
+   "rows": 1957,
+   "sha256": "d0a149111571ac5a9a72c00419a16b72abd4797bdacb20bf0ad2d847a0cd72f8"
   },
   "edition": {
    "rows": 3,
@@ -50,7 +62,11 @@
   },
   "event_person": {
    "rows": 887,
-   "sha256": "f0a3e432a1a10334c455ba517185d8d239eabae16ef152b3d2e402f565f88732"
+   "sha256": "90e7c8be1827c0319ef9d7d82d0f5904cb9eb4d46d7710471b89deefa4fb7aba"
+  },
+  "event_person_claim": {
+   "rows": 314,
+   "sha256": "0af01e15caa14667a7d268e23994bdaa7b2baab710ed745bf2a042a4bccc105d"
   },
   "event_place": {
    "rows": 25,
@@ -65,8 +81,8 @@
    "sha256": "59524acfb4d4599b22464bb3413015ac785064e95c49a32e002f8d62b6834a81"
   },
   "link_end": {
-   "rows": 5710,
-   "sha256": "fcf366708bbd8d19e19192a3962192fbbf34c9f67286d482c8959ce116ca4bb0"
+   "rows": 5688,
+   "sha256": "161bcddef36185674b070ce561312819c3b1730f2fe7470712764bbb127a5e0f"
   },
   "mention": {
    "rows": 4346,
@@ -77,12 +93,12 @@
    "sha256": "3903d30af2027267f9729dee351e15556bb535692e28a3d76c627a79d298349e"
   },
   "model_attendance": {
-   "rows": 271,
-   "sha256": "f67de9ed5e173cede2cec0430108c10dafc61ef0fc6de5b79bcb8ff62affecd1"
+   "rows": 286,
+   "sha256": "b4808982044977a8d4be4188a502622d733c0253142aadd7b7f4f246075a1258"
   },
   "named_in": {
    "rows": 36,
-   "sha256": "cacb30ee55e0712ecc41987e6dc7f2106f2a1fa352462df75d03ead06e11e7a0"
+   "sha256": "729eca6b5d23604f2792f7a0ad93759147a6f8b4823dcecd0366f0f4c6453d72"
   },
   "narrator": {
    "rows": 0,
@@ -112,6 +128,10 @@
    "rows": 4262,
    "sha256": "b4897905cc8ea3c05d0693930302db5da2aa7ba31573a9fc8135bdf86d3f0f68"
   },
+  "roster_source": {
+   "rows": 508,
+   "sha256": "e9b19db4f045f2c07beb71922d9a6da35d8da4392ffe0ef80bff084ddc669ee6"
+  },
   "sharh_basis": {
    "rows": 0,
    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -137,12 +157,12 @@
    "sha256": "aca532dcaf45a4a1cfba5927f584418dcea6f71f85cd79c3242e5e3b28307220"
   },
   "story_link": {
-   "rows": 2855,
-   "sha256": "9a67e7d4195a507505d9be46f0bc1bcab872b23e9c27b43e8f7ae6f5f119bdea"
+   "rows": 2844,
+   "sha256": "0fdb5ad5a0e37c81d59c155db32e585cb62f7cd87f7509c0dce08ea1b4b0f4ba"
   },
   "story_person": {
-   "rows": 2295,
-   "sha256": "3e1cf63a7f146201a9d8517a21d9732479b74c4384b0f000bf238237285f60ec"
+   "rows": 2284,
+   "sha256": "95f2f8f18c1c4cc6301a08bca91f376685a10afd079422da2101fb67c75df3b3"
   },
   "story_source": {
    "rows": 375,
