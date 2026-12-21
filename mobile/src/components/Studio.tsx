@@ -1,21 +1,11 @@
 import { Pressable, View } from 'react-native';
-import { Text } from '@/ui/Text';
 import { Clapperboard, Pause, Play, RotateCcw, Send, Timer } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { closeStudio, openStudio, pause, play, setPrefs, SPEEDS, stop, TIMERS, useGrowth } from '@/lib/growPlayer';
 import type { StudioKind } from '@/lib/growPlayer';
 import type { Palette } from '@/lib/theme';
 import IconButton, { StandardButton } from '@/ui/IconButton';
-import { Tap } from '@/ui/Tap';
-
-function Chip({ label, text, onPress, palette, active }: { label: string; text: string; onPress: () => void; palette: Palette; active?: boolean }) {
-  return (
-    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
-      style={{ minWidth: 44, height: 36, paddingHorizontal: 8, borderRadius: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: active ? palette.accent : palette.rule }}>
-      <Text style={{ color: palette.ink, fontWeight: active ? '700' : 'normal', fontSize: 14, fontVariant: ['tabular-nums'], writingDirection: 'ltr' }}>{text}</Text>
-    </Tap>
-  );
-}
+import CycleChip from '@/ui/CycleChip';
 
 const next = <T,>(list: T[], value: T) => list[(list.indexOf(value) + 1) % list.length];
 
@@ -40,8 +30,8 @@ export function StudioControls({ palette, onVideo }: { palette: Palette; onVideo
   const ask = askable && growth.mode === 'ask';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8 }}>
-      <Chip label={`السرعة ${growth.speed}×`} text={`${growth.speed}×`} onPress={() => setPrefs({ speed: next(SPEEDS, growth.speed) })} palette={palette} />
-      {ask && <Chip label={`مهلة السؤال ${growth.timer ? num(growth.timer) : '∞'}`} text={growth.timer ? `${growth.timer}s` : '∞'} onPress={() => setPrefs({ timer: next(TIMERS, growth.timer) })} palette={palette} active={!!growth.timer} />}
+      <CycleChip label={`السرعة ${growth.speed}×`} text={`${growth.speed}×`} onPress={() => setPrefs({ speed: next(SPEEDS, growth.speed) })} palette={palette} />
+      {ask && <CycleChip label={`مهلة السؤال ${growth.timer ? num(growth.timer) : '∞'}`} text={growth.timer ? `${growth.timer}s` : '∞'} onPress={() => setPrefs({ timer: next(TIMERS, growth.timer) })} palette={palette} active={!!growth.timer} />}
       {askable && <IconButton name={labels.askName} label={labels.ask} onPress={() => setPrefs({ mode: ask ? 'watch' : 'ask' })} Icon={Timer} on={ask} tone="ink" />}
       <IconButton name={playing ? 'أوقف' : growth.status === 'paused' ? 'تابع' : growth.status === 'done' ? 'أعِد' : 'شاهد'} label={label} onPress={() => (active ? pause(playing) : void play())} Icon={playing ? Pause : Play} on={active} tone="ink" />
       <IconButton name="أعِد" label="إعادة ضبط" onPress={stop} Icon={RotateCcw} tone="ink" />
