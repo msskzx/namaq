@@ -18,7 +18,7 @@ export type QuizFilm = {
   source: string[];
 };
 
-export const FILM_FIT = { rowLetters: 34, pairLetters: 14, choices: 4, letterWidth: 0.5 };
+export const FILM_FIT = { rowLetters: 34, pairLetters: 14, choices: 4, letterWidth: 0.38 };
 
 export const QUIZ_SAFE = { left: 24, right: 333, top: 86, bottom: 560 };
 

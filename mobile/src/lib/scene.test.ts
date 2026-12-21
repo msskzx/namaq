@@ -61,6 +61,7 @@ describe('what the recorder says back', () => {
     expect(readRecorderMessage(JSON.stringify({ type: 'error', message: 'unsupported' }))).toEqual({ type: 'error', reason: 'unsupported' });
     expect(readRecorderMessage(JSON.stringify({ type: 'video', mime: 'text/html', data: 'AAAA' }))).toBeNull();
     expect(readRecorderMessage(JSON.stringify({ type: 'video', mime: 'video/webm' }))).toBeNull();
+    expect(readRecorderMessage(JSON.stringify({ type: 'long' }))).toEqual({ type: 'long' });
     expect(readRecorderMessage('{not json')).toBeNull();
     expect(readRecorderMessage('null')).toBeNull();
     expect(readRecorderMessage(JSON.stringify({ type: 'video', mime: 'video/mp4', data: '' }))).toEqual({ type: 'error', reason: 'the recording is empty' });

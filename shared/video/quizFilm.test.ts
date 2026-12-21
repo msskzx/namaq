@@ -4,7 +4,7 @@ import { seededRandom } from '../quiz/feedQuiz';
 import { CHOICE_KINDS } from '../quiz/kinds';
 import { num } from '../quran/arabicNumber';
 import { filmable, quizFilm, type QuizFilm } from './quizFilm';
-import { QUIZ_PHASES, quizTimeline, quizVideoPage } from './quizVideo';
+import { QUIZ_PHASES, quizTimeline, quizVideoPage, readWords } from './quizVideo';
 
 const asked = CHOICE_KINDS.flatMap(kind => kind.questions({ range: null, filters: {} }, 'medium', seededRandom(5), 20).map(question => ({ kind, question })));
 const filmed = asked.flatMap(({ kind, question }) => {
@@ -34,6 +34,13 @@ describe('which quiz questions become a video (owner, 2026-12-20)', () => {
   it('leaves out a text too long for the frame\'s safe band rather than shrink it past reading', () => {
     const long = `${Array.from({ length: 200 }, () => 'حدثنا').join(' ')}\nمن الراوي؟`;
     expect(filmable({ ...base, promptArabic: long })).toBe(false);
+  });
+
+  it('films «في أي سورة؟» on the whole of al-Fath 29, which the drawn page measures as fitting (owner, 2026-12-21)', () => {
+    const surah = CHOICE_KINDS.find(kind => kind.id === 'SURAH')!;
+    const question = [1, 2, 3, 4, 5, 6, 7, 8].flatMap(seed => surah.questions({ range: null, filters: {} }, 'medium', seededRandom(seed), 400)).find(asked => asked.ayahKey === '48:29')!;
+    expect(question).toBeDefined();
+    expect(filmable(question)).toBe(true);
   });
 
   it('films most kinds of the feed, the ordering and nasab questions included', () => {
@@ -87,13 +94,16 @@ describe('the video draws the question\'s own words (never drop or add a word)',
 });
 
 describe('the video\'s timing', () => {
-  it('slows only the waits at a slower pace, so moves keep their calm speed', () => {
+  it('slows only the waits at a slower pace, gives a longer answer longer to read, and keeps the logo short at every pace (owner, 2026-12-21)', () => {
     const at = (speed: number) => quizTimeline(speed).phases;
     for (const phase of QUIZ_PHASES) {
       if ('paced' in phase) expect(at(0.5)[phase.id].ms).toBeGreaterThan(at(1)[phase.id].ms);
       else expect(at(0.5)[phase.id].ms).toBe(at(1)[phase.id].ms);
     }
     const order = Object.values(at(1));
+    const film = filmed[0].film;
+    expect(quizTimeline(1, 1).phases.read.ms).toBeLessThan(quizTimeline(1, 6).phases.read.ms);
+    expect(quizTimeline(0.5, readWords(film)).phases.outro.ms).toBe(quizTimeline(2, readWords(film)).phases.outro.ms);
     order.slice(1).forEach((phase, i) => expect(phase.start).toBe(order[i].end));
   });
 });
@@ -101,7 +111,7 @@ describe('the video\'s timing', () => {
 describe('the recorder page', () => {
   it('keeps the question inside its script, so no text in it can end the script early', () => {
     const film = filmed[0].film;
-    const html = quizVideoPage({ film: { ...film, ask: [{ text: '</script><b>' }] }, speed: 1, look: { paper: '#000000', card: '#111111', ink: '#ffffff', muted: '#cccccc', rule: '#888888', quote: '#eeeeee', right: '#00ff00', onRight: '#ffffff', band: '#ffff00', ui: 'serif', quran: 'serif', logo: '' } })('');
+    const html = quizVideoPage({ film: { ...film, ask: [{ text: '</script><b>' }] }, speed: 1, look: { paper: '#000000', card: '#111111', ink: '#ffffff', muted: '#cccccc', rule: '#888888', quote: '#eeeeee', accent: '#ff00ff', right: '#00ff00', onRight: '#ffffff', band: '#ffff00', ui: 'serif', quran: 'serif', logo: '' } })('');
     expect(html.match(/<\/script>/g)).toHaveLength(1);
   });
 });
