@@ -1,0 +1,34 @@
+# see docs/plans/data-pipeline/plan.md, "CI"
+name: Pinned inputs cache
+
+on:
+  push:
+    branches: [main]
+    paths: [data/inputs.lock.json, scripts/inputs/**]
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+jobs:
+  inputs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - uses: actions/cache/restore@v4
+        id: inputs
+        with:
+          path: .cache/inputs
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}
+          restore-keys: pinned-inputs-
+      - run: npm run inputs:fetch
+      - if: steps.inputs.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/inputs
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}

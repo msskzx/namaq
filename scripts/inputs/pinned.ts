@@ -31,13 +31,24 @@ export function download(url: string): Buffer {
 }
 
 export const readInputs = new Set<string>();
+const verified = new Map<string, Buffer>();
+
+export function intactCopy(path: string, sha: string): Buffer | undefined {
+  if (!existsSync(path)) return undefined;
+  const bytes = readFileSync(path);
+  return sha256(bytes) === sha ? bytes : undefined;
+}
 
 export function servedBytes(name: string): Buffer {
   const input = readLock()[name];
   if (!input) throw new Error(`no input named ${name} in data/inputs.lock.json`);
   readInputs.add(name);
   const cached = join(CACHE, input.sha256);
-  if (existsSync(cached)) return readFileSync(cached);
+  const kept = verified.get(input.sha256) ?? intactCopy(cached, input.sha256);
+  if (kept) {
+    verified.set(input.sha256, kept);
+    return kept;
+  }
   const bytes = download(input.url);
   const got = sha256(bytes);
   if (got !== input.sha256)
