@@ -4,7 +4,7 @@ The owner asked for this on 2026-11-16 and agreed to the sketch at `/mnt/project
 
 ## What it does
 
-- The Quran hub has a «الكتب» tile. It opens a shelf of every book the app reads: al-Sa'di (comes with the app), al-'Ukbari and al-Kashshaf (downloads), the mutashabih books, al-Dhahabi's Siyar (a download whose contents are its own headings, `docs/person-tarjama.md`), and Tuhfat al-Atfal, which opens its own poem page. A book that is not on the phone shows its download button. Under a book the shelf shows only the reader's فاصلة, never a count of pages read.
+- The Quran hub has a «الكتب» tile. It opens a shelf of every book the app reads: al-Sa'di (comes with the app), al-'Ukbari and al-Kashshaf (downloads), the mutashabih books, al-Dhahabi's Siyar (a download whose contents are its own headings, `docs/person-tarjama.md`), al-Suyuti's al-Itqan (below), and Tuhfat al-Atfal, which opens its own poem page. A book that is not on the phone shows its download button. Under a book the shelf shows only the reader's فاصلة, never a count of pages read.
 - A book turns page by page as its printed edition runs. One screen is one printed page with its page number at the bottom. A swipe turns it, following the finger, with the mushaf's pager (`ReaderPager.tsx`). A long page scrolls down.
 - Each passage opens with a pill naming its surah and ayat. The pill, and any Quran quote in the text, opens the mushaf at the passage's first ayah.
 - A long press on a paragraph lights it and shows four buttons: save, فاصلة, open in the mushaf, and share.
@@ -27,6 +27,12 @@ The marks are in `shared/readingMarks.ts`, and the website keeps them the same w
 
 The books' data keeps passages, not pages. `npm run quran:book-pages` reads the same Quranpedia dumps again and finds where each printed page starts inside the passages by its first letters (record R0052). It writes `shared/data/quran/bookPages.json`. Run it after rebuilding any of the three books. `shared/bookReader.ts` lays the pages out, finds a page by place, splits paragraphs and searches.
 
+## Al-Itqan
+
+The owner put it in the reader for release 1 on 2026-12-22. It is a download (`data/books/itqan.json`, 4 MB) in the shape of the Siyar: one entry for the preface and one for each title of al-Suyuti's kinds (one title covers kinds 22 to 27), so the contents list his own titles. The text is Turath's export of Shamela 11728 (ed. Muhammad Abu al-Fadl Ibrahim, 1974), pinned by hash and already the source of the balagha paragraphs. `scripts/quran/itqanBook.ts` puts the served pages in printed order for both, and the build stops if a printed page is missing or out of place. Honorific signs other than ﷺ are spelled out. The numbers and square brackets in the text stay as the copy has them.
+
+The balagha paragraphs stay in the app, so the balagha sheet, quizzes and feed cards work without the download.
+
 ## Website
 
 `/quran/books` is the shelf and `/quran/books/<book>/<page>` is one printed page, counted from the book's first. The server builds the page (`src/lib/books/`) and reads the books from disk, so `next.config.ts` lists them for file tracing. `/quran/books/<book>?ayah=2:5` opens the page of the passage on an ayah (the tafsir, i'rab and balagha panels link there), and `?spot=entry:at` opens a فاصلة or saved paragraph, lit. A click on a paragraph shows its buttons. Search goes through `/api/books/<book>/search`. The mushaf's فاصلة is set from an ayah's buttons, and its pill shows on any other page.
@@ -35,4 +41,3 @@ The books' data keeps passages, not pages. `npm run quran:book-pages` reads the 
 
 - The library as its own tab, with book management moved there from settings (owner, 2026-11-16, sketches in the project files).
 
-- Al-Itqan joins the shelf once its thread adds the book.

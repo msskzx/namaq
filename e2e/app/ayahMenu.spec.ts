@@ -222,3 +222,19 @@ test('on the ayah page, a held word opens its menu and stays, and a short tap on
   await firstWord(page).click();
   await expect(page).toHaveURL(/\/mushaf\?at=93(%3A|:)3/);
 });
+
+test('on the ayah page, a tap on a book\'s words on a word opens the word\'s page, and the section is saved', async ({ page }) => {
+  await open(page, '/ayah?key=43:79');
+  const words = page.getByRole('button', { name: /^(غريب القرآن لابن قتيبة|المفردات للراغب)/ }).first();
+  const section = page.getByTestId('feed-card').filter({ has: words }).first().locator('xpath=..');
+  await section.getByRole('button', { name: /^احفظ/ }).click();
+  await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.length).toBe(1);
+  await words.click();
+  await expect(page).toHaveURL(/\/word\?ids=/);
+});
+
+test('on a Forty hadith\'s page, a tap on al-Bukhari\'s words opens the hadith in his book', async ({ page }) => {
+  await open(page, '/hadith-forty?n=1');
+  await page.getByRole('button', { name: /^١ - / }).first().click();
+  await expect(page).toHaveURL(/\/hadith-sahih\?/);
+});

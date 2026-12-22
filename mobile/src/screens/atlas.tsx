@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Keyboard, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
@@ -31,6 +31,7 @@ import { hiddenProps, useSlideAway } from '@/ui/motion';
 import Animated from 'react-native-reanimated';
 import { HERE_SAID, hereRow } from '@/ui/hereRow';
 import Reference from '@/ui/Reference';
+import { useBackButton } from '@/lib/hooks/useBackButton';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
@@ -63,13 +64,14 @@ const stopOf = (battle: Pick<AppBattle, 'year'>): AtlasStop => (typeof battle.ye
 
 const NO_PLACE = 'لا موضع';
 
-function BattleRow({ battle, onPress, palette }: { battle: AppBattle; onPress?: () => void; palette: Palette }) {
+function BattleRow({ battle, onPress, grouped = false, palette }: { battle: AppBattle; onPress?: () => void; grouped?: boolean; palette: Palette }) {
   return (
     <TapRow role={onPress ? 'button' : 'link'} label={onPress ? battle.name : `افتح ${battle.name}`} onPress={onPress ?? (() => openBattle(battle.slug))}
       style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-      <View style={{ flexShrink: 1 }}>
+      {grouped && <KindDot battle={battle} palette={palette} />}
+      <View style={{ flexShrink: 1, flexGrow: 1 }}>
         <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{battle.name}</Text>
-        {yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
+        {!grouped && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
       </View>
       {!battle.place && <Text style={{ color: palette.muted, fontSize: 13 }}>{NO_PLACE}</Text>}
     </TapRow>
@@ -149,6 +151,8 @@ export default function AtlasScreen() {
   const marks = useMemo(() => rulerMarks(stops), [stops]);
   const [stop, setStop] = useState<AtlasStop>(stops.find(each => each !== 'all') ?? 'all');
   const [query, setQuery] = useState('');
+  const [listing, setListing] = useState(false);
+  const closeList = () => { setQuery(''); setListing(false); Keyboard.dismiss(); };
   const [found, setFound] = useState<Found>();
   const [at, setAt] = useState(0);
   const [view, setView] = useState<Camera>();
@@ -160,7 +164,7 @@ export default function AtlasScreen() {
   const panelW = wide ? Math.min(400, Math.round(size.width * 0.36)) : 0;
   const mapW = size.width - panelW;
   const barsEnd = insets.top + TOP_BAR;
-  const searching = query.trim() !== '';
+  const searching = query.trim() !== '' || listing;
   const cardsTop = size.height - tabBar - CARDS;
   const band = wide ? { top: barsEnd, bottom: size.height - insets.bottom - PIN_ROOM } : { top: panelEnd + GAP, bottom: cardsTop - GAP - PIN_ROOM };
   const framed = useMemo(() => (mapW > 0 && band.bottom > band.top ? screenBox(BATTLES, { width: mapW, height: size.height, top: band.top, bottom: band.bottom }) : undefined),
@@ -190,7 +194,7 @@ export default function AtlasScreen() {
   const [spot, setSpot] = useState<{ y: number }>();
   useOnChange([spot], () => { if (wide && spot) panel.current?.scrollTo({ y: Math.max(0, spot.y - 12), animated: true }); });
   const find = (to: AtlasStop, here: AppBattle[]) => {
-    setQuery('');
+    closeList();
     setStop(to);
     goHome();
     setBare(false);
@@ -214,16 +218,28 @@ export default function AtlasScreen() {
   useWhileOpen(() => (focused && bare ? holdImmersive() : undefined), [focused, bare]);
   useAdjustOn([params.year, params.place, params.at, stops], () => {
     setQuery('');
+    setListing(false);
     const there = params.place ? BATTLES.find(battle => battle.place?.name === params.place) : undefined;
     const to = there ? stopOf(there) : params.year && stops.includes(Number(params.year)) ? Number(params.year) : undefined;
     if (there) findPlaces([there.place!.name]);
     else if (to !== undefined) pickStop(to);
   });
+  useBackButton(searching ? closeList : back);
   const topSlide = useSlideAway(bare || searching, 'top', panelEnd + GAP);
   const cardSlide = useSlideAway(bare || searching, 'bottom', CARDS + tabBar);
-  const results = matches.length || foundPlaces.length || foundYear
+  const byYear = (
+    <View style={{ gap: 6 }}>
+      {stops.filter(each => each !== 'all').map(each => (
+        <View key={String(each)} style={{ gap: 2 }}>
+          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 20, textAlign: 'right', paddingTop: 14, paddingBottom: 4 }}>{stopTitle(each)}</Text>
+          {stopBattles(BATTLES, each).map(battle => <BattleRow key={battle.slug} battle={battle} grouped onPress={() => pickFound(battle)} palette={palette} />)}
+        </View>
+      ))}
+    </View>
+  );
+  const results = !query.trim() ? byYear : matches.length || foundPlaces.length || foundYear
     ? <View style={{ gap: 6 }}>
-      {foundYear ? <TapRow role="button" label={`السنة ${num(foundYear)} للهجرة`} onPress={() => { setQuery(''); pickStop(foundYear); }}>
+      {foundYear ? <TapRow role="button" label={`السنة ${num(foundYear)} للهجرة`} onPress={() => { closeList(); pickStop(foundYear); }}>
         <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{`السنة ${num(foundYear)}`}<Text style={{ color: palette.muted, fontSize: 14 }}> للهجرة</Text></Text>
       </TapRow> : null}
       {foundPlaces.length > 0 && <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>المواضع</Text>}
@@ -301,13 +317,13 @@ export default function AtlasScreen() {
           {battles.length > 0 && <Pager key={String(stop)} peek={battles.length > 1 ? CARD_PEEK : 0} data={battles} index={Math.min(at, battles.length - 1)} onIndex={setAt} keyOf={battle => battle.slug}
             renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} peeks={battles.length > 1} dated={stop === 'all'} palette={palette} />} />}
         </Animated.View>
-        {searching && <View style={{ position: 'absolute', top: barsEnd, left: 0, right: 0, bottom: 0, backgroundColor: palette.paper }}>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: tabBar + 12 }}>{results}</ScrollView>
+        {searching && <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: palette.paper }}>
+          <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: barsEnd + FLOAT_DROP + GAP, paddingBottom: tabBar + 12 }}>{results}</ScrollView>
         </View>}
         {bare && <GlassPill small label={`${stopTitle(stop)}، أظهر الأدوات`} text={stopTitle(stop)} onPress={() => setBare(false)} style={{ top: insets.top + 12, right: 16, alignSelf: 'auto' }} />}
       </>}
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-        <TopBar pinned floating away={bare} back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الغزوات والمعارك', label: 'ابحث في الغزوات والمعارك' }} />
+        <TopBar pinned floating away={bare} back={searching ? closeList : back} search={{ value: query, onChangeText: setQuery, onFocus: () => setListing(true), placeholder: 'ابحث في الغزوات والمعارك', label: 'ابحث في الغزوات والمعارك' }} />
       </View>
     </View>
   );

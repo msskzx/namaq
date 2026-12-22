@@ -2,6 +2,7 @@ import { type Outputs, writeBuild } from '../build/manifest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pinnedJson, readLock } from '../inputs/pinned';
+import { itqanPages } from './itqanBook';
 import { readParagraphs, type TurathPage } from './itqanBalagha';
 import itqan from '../../shared/data/quran/itqanBalagha';
 import { termOf, type BalaghaTerm, type BalaghaTermsData, type TermQuote } from '../../shared/quran/balaghaTerms';
@@ -10,7 +11,6 @@ const ITQAN = { book: 11728 };
 const TALKHIS = { book: 11151 };
 const FIRST = 884;
 const LAST = 1095;
-const STRAY = 942;
 
 function turath({ book }: { book: number }): { pages: TurathPage[]; sha: string } {
   return { pages: pinnedJson<{ pages: TurathPage[] }>(`turath-${book}`).pages, sha: readLock()[`turath-${book}`].sha256 };
@@ -23,7 +23,7 @@ export function balaghaTermsOutputs(): Outputs {
   delete (definitions as Record<string, unknown>)._note;
 
   const itqanBook = turath(ITQAN);
-  const { paragraphs } = readParagraphs(itqanBook.pages.map((page, i) => ({ ...page, id: i + 1 })).filter(page => page.id >= FIRST && page.id <= LAST && page.id !== STRAY));
+  const { paragraphs } = readParagraphs(itqanPages(itqanBook.pages).filter(page => page.id >= FIRST && page.id <= LAST));
   const talkhisBook = turath(TALKHIS);
   const matn = (id: number) => talkhisBook.pages[id - 1].text.split('ــ')[0].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
 

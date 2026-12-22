@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { bookPagesOf, type BookEntry, type BookPage, type PageBreak, type ReaderBookId } from '@shared/bookReader';
-import { kashshafEntries, mutashabihEntries, sadiEntries, siyarEntries, ukbariEntries, type MutashabihBookData, type SiyarBookData } from '@shared/readerBooks';
+import { headedEntries, kashshafEntries, mutashabihEntries, sadiEntries, ukbariEntries, type ItqanBookData, type MutashabihBookData, type SiyarBookData } from '@shared/readerBooks';
 import type { KashshafData } from '@shared/quran/kashshaf';
 import type { UkbariData } from '@shared/quran/irab';
 import breaks from '@shared/data/quran/bookPages.json';
@@ -24,6 +24,11 @@ const mutashabih = (file: string) => async () => {
   return { entries: mutashabihEntries(data), breaks: data.breaks };
 };
 
+const headed = <T extends SiyarBookData | ItqanBookData>(id: string) => async () => {
+  const data = JSON.parse(await readFile(path.join(process.cwd(), 'data', 'books', `${id}.json`), 'utf8')) as T;
+  return { entries: headedEntries(data), breaks: data.breaks };
+};
+
 const LOADERS: Record<ReaderBookId, () => Promise<{ entries: BookEntry[]; breaks: PageBreak[] }>> = {
   sadi: async () => ({ entries: sadiEntries((await json<{ passages: unknown[] }>('tafsirSadi.json')).passages), breaks: bookPages('sadi') }),
   kashshaf: async () => ({ entries: kashshafEntries(await generated<KashshafData>('kashshaf.js')), breaks: bookPages('kashshaf') }),
@@ -31,10 +36,8 @@ const LOADERS: Record<ReaderBookId, () => Promise<{ entries: BookEntry[]; breaks
   kirmani: mutashabih('mutashabihKirmani.js'),
   iskafi: mutashabih('mutashabihIskafi.js'),
   zubayr: mutashabih('mutashabihZubayr.js'),
-  siyar: async () => {
-    const data = JSON.parse(await readFile(path.join(process.cwd(), 'data', 'books', 'siyar.json'), 'utf8')) as SiyarBookData;
-    return { entries: siyarEntries(data), breaks: data.breaks };
-  },
+  siyar: headed<SiyarBookData>('siyar'),
+  itqan: headed<ItqanBookData>('itqan'),
 };
 
 const cache = new Map<ReaderBookId, Promise<ReaderBook>>();
