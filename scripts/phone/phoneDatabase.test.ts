@@ -48,7 +48,7 @@ describe('the phone database', () => {
     }
   }, 120_000);
 
-  it('holds every data file the app bundles', () => {
+  it('holds every file appData loads at start-up', () => {
     const bundled = [...readFileSync('mobile/src/lib/appData.ts', 'utf8').matchAll(/require\('@shared\/(data\/[^']+\.json)'\)/g)].map(([, path]) => `shared/${path}`);
     expect(bundled.length).toBeGreaterThan(0);
     expect([...CONTENT_FILES].sort()).toEqual(bundled.sort());

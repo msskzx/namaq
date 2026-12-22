@@ -47,8 +47,8 @@
   },
   "branch_verdict": {
    "rows": 9067,
-   "sha256": "784467a32b9af4572a68aaa255fc4b9f7e8be1db1f599110878c024ae7f4f801",
-   "schema": "0a76c1dcaf498400508bea75f5bbdc5fe3a05e465609514de33d71d498857db7"
+   "sha256": "606d0110c004aa2b7c72a3fdf910643d065c5a79a07433f1ee0dde47ea6aa64d",
+   "schema": "83e46a0d5753bf68b646b94d5a0669a135652a369643c3df8aef7630748813d6"
   },
   "claim": {
    "rows": 1276,
@@ -107,8 +107,8 @@
   },
   "ibn_rajab": {
    "rows": 50,
-   "sha256": "5dde62d31cd633148220a73567b3ca7e8f7e3579ed3fce731c259c10c19301aa",
-   "schema": "46eb7d3d4e57e0d7caae9820e10c638c3e10bd882204e34e96b499b663aa31e9"
+   "sha256": "0902313ef80754999adf0276769b2158fa27e0253679ba3ba3fcf4a5ff398178",
+   "schema": "edd09e0fff56a16cf1e69c4e964017ab08ffcbfb20fe59cc5e72aa1da30c9f52"
   },
   "identification": {
    "rows": 3185,
@@ -122,13 +122,13 @@
   },
   "life": {
    "rows": 172,
-   "sha256": "43dd09bc5ca14fd70a29aa0ef93963a7e868fa99eb211899d4e374ca92af722a",
-   "schema": "3a7e633f97ee821d8bab330eea8bd898d99efd6d8610f49b1124503b5fa6658b"
+   "sha256": "90040714f38ffaab4f2b5555d0be1ebb1fa2df9dfb7be1a3ed577cef396a9415",
+   "schema": "74793b809107344134393224d9f458ae29d7661858f2b42d2e1e045a5248df44"
   },
   "link": {
    "rows": 809,
-   "sha256": "60cab9ee630b84d001e5a6b262bcf5a52d65951a51ed07b8bd067717b4876f29",
-   "schema": "894ba645f3af88fa5909e583ad387f89425106fbe12d283f5322b60244f836e2"
+   "sha256": "323133c28ad7dffe638ebd003c35877d5d29e7560accddec7303f2895d012b73",
+   "schema": "398dbd9c0dfe759da856b34a2e842e497108cf9dddfc06b4089cadafdb5743fe"
   },
   "link_end": {
    "rows": 3326,
@@ -157,8 +157,8 @@
   },
   "mutashabih": {
    "rows": 2153,
-   "sha256": "3e7b94a124312b59f95c79b6cbf1ebf3259ee07c4ee41ac21fe5193ca1675f0b",
-   "schema": "90ae6de903d6fbbc930568e4570b6443d1ad29ba084d06409d7ef320f9e21749"
+   "sha256": "eedb99cb1e568cb5fcc4ed0eb688c5cfd02cc5b4a2b54eb5c1dd7c06223b20c7",
+   "schema": "75151ba9c74a44bf58aa80463fe463e7c053bc14c906ac794edb319b5d328555"
   },
   "named_in": {
    "rows": 36,
@@ -177,8 +177,8 @@
   },
   "person": {
    "rows": 341,
-   "sha256": "7bf6d2e8cc72b8cb7c21f45a9a385c328026492628a21d9b2106f506a6d1dc26",
-   "schema": "7806b2a8968381adbda5fc1a5ee0eb1e49b7ba2c503b137fe69c0ae2962b2154"
+   "sha256": "d5c1e971e7320f13e95642b0ea400d28ca58b72aee690a81c592572c69f5a2f0",
+   "schema": "de16e09788b8fc897fc2ac848624abe45a4de009488e203e02ef73f0a5ac7e3e"
   },
   "person_tie": {
    "rows": 999,
@@ -247,8 +247,8 @@
   },
   "story": {
    "rows": 194,
-   "sha256": "a0cf21520449c39e5c10267038e3ef6d448ff99ba5658f8288ca678354efd4f2",
-   "schema": "405090ba29c807c4151d6cb6346799ec32ea26a5b7ed67c6d2e00caab0cb48bd"
+   "sha256": "36cc9ae79fd6b7782d3335ec15f04d9c5c10922689239a562cc65a754b06311a",
+   "schema": "da277639f92bd9abb5ab7090d92470d95a18e69e99b9ab44b51123e9d3467121"
   },
   "story_ayah": {
    "rows": 137,
@@ -272,13 +272,13 @@
   },
   "subtree": {
    "rows": 4869,
-   "sha256": "4df5754d292062722158fc468f5a442a36de479d654b8461c8702a172f3d4fb2",
-   "schema": "e100471f134d5214f3ccc20944e4b8beb92708d26a6091d49340830a90b06c97"
+   "sha256": "f4e978b679da053b72a4c891186629d55aa124d4be80ab1075cd1b750b0a03ad",
+   "schema": "4c2ed766c67ce38cd5ed08b94a44a65066a7d2308bd2070c705a3029f0454fc2"
   },
   "tafsir_passage": {
    "rows": 1793,
-   "sha256": "8031646cb5fe46edcb8fbee388c7855dc7928c27738ef1b427f2df7ffa766b1f",
-   "schema": "6a3ebc6b083df3e6c9d98d48a1af5c7a09ddc8ba0140dc61fe0bdfff8b4dc3b3"
+   "sha256": "61c513eb40817ca994144d7e3455ab9f5a69db7fdd67e3583d3743f75d511f04",
+   "schema": "a26ed9801a4a78cfdbaa7e39d4bf9ac7ebf3fdc77a110b5e98d9ca90e24a23e6"
   },
   "title": {
    "rows": 27,
@@ -292,13 +292,13 @@
   },
   "tree": {
    "rows": 5171,
-   "sha256": "49d26954d243e55accc27ad043e765585a9196cbecd928783810267dbcc1483e",
-   "schema": "b0a1553eb9d4e8ec121ce0464b33662ac67bd1aaec04fb5a431f78c86ca13f22"
+   "sha256": "a8e704ee6f0928537017f212ea56d496ebcb48f7e88bc87c7b8b8c3a58a30e74",
+   "schema": "6654dc648617cdffb489a3ad6187270b1506be66f30ab759d6830a90a21604fe"
   },
   "tree_ayah": {
    "rows": 6236,
-   "sha256": "62b28d9cbc237f3ee5fb38f133123f0c92f15eff03ea0a7fc68a83c96722c848",
-   "schema": "67ea5bce3bf2fc077b9113980764bf8c5503754a01fe8e845fab0d05c0e6fd57"
+   "sha256": "8a14b3d998999889d8e5ecfe96749043dabf8239c4ebc973439cd3eeb6400f9a",
+   "schema": "b6d06d8d83272d1a57c45855536a658681cee2edaa9abc25cf74adbd3a7825f2"
   },
   "turn": {
    "rows": 0,

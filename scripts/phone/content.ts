@@ -63,7 +63,7 @@ export function writeContent(db: DatabaseSync) {
     for (const { table, at, key } of parts) {
       const collection = get(rest, at);
       const shape = Array.isArray(collection) ? 'array' : 'map';
-      db.exec(`CREATE TABLE "${table}" (key TEXT PRIMARY KEY, ord INTEGER NOT NULL UNIQUE, body TEXT NOT NULL) STRICT`);
+      db.exec(`CREATE TABLE "${table}" (ord INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE, body TEXT NOT NULL) STRICT`);
       const row = db.prepare(`INSERT INTO "${table}" (key, ord, body) VALUES (?, ?, ?)`);
       entries(collection).forEach(([name, item], ord) => row.run(key(item, name), ord, JSON.stringify(item)));
       rest = put(rest, at, shape);
