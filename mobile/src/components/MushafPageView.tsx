@@ -1,7 +1,6 @@
-import { bandRuns, mushafBand, type MushafBand } from '@shared/quran/quranText/bands';
+import { mushafBand } from '@shared/quran/quranText/bands';
 import { keptSign } from '@shared/quran/quranText/ayahWords';
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { bandTone } from '@/lib/marks';
 import Svg, { Ellipse } from 'react-native-svg';
 import { Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import { Text } from '@/ui/Text';
@@ -9,13 +8,15 @@ import type { MushafPage, WordGroup } from '@shared/quran/readerPage';
 import { hizbLabel, isSajda, juzName } from '@shared/quran/mushafMarks';
 import { num } from '@shared/quran/arabicNumber';
 import { heldLines, inAyahRun, wordAtPoint, type HeldLines } from '@shared/quran/selection';
-import { useWordViews } from '@/lib/hooks/useWordViews';
+import { useWordViews, type WordBox } from '@/lib/hooks/useWordViews';
 import type { PageModel, reciteView } from '@shared/quran/recitePage';
 import { Mistyped, tint, Veil, WriteBox } from './quran/text/WriteBoxes';
 import { QURAN_FONT, type Palette } from '@/lib/theme';
 import { breakLines, FLOW_LINE, flowSize } from '@/lib/pageZoom';
 import { WORD_GAP } from '@shared/quran/quranText/flow';
 import { QuranLine } from './quran/text/QuranLines';
+import MushafBands from './MushafBands';
+import { wordBoxes } from '@/lib/wordBoxes';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { forgotWord, wordMarkKey } from '@shared/ayahMarks';
 import { RevealVeil } from '@/ui/Reveal';
@@ -57,6 +58,7 @@ type Props = {
   checked?: Checked | null;
   zoom?: number;
   onHeight?: (page: number, height: number) => void;
+  onDrawn?: (page: number) => void;
   focus?: string | null;
   onFocus?: (y: number, height: number) => void;
   slice?: { from: number; to: number };
@@ -78,7 +80,6 @@ const veilLook = (look: string, text: string, size: number, palette: Palette) =>
   ? <WriteBox text={text} size={size} palette={palette} typed={look.slice(4)} active={false} onPress={() => {}} />
   : <Veil text={text} size={size} palette={palette} faint={look === 'faint'} next={look === 'next'} />);
 
-type Box = { x: number; y: number; w: number; h: number };
 type Body = { width: number; height: number; of?: string };
 
 const smallOf = (width: number) => Math.max(11, width * 0.026);
@@ -90,9 +91,7 @@ const bodyOf = (width: number, height: number): Body => ({
   width: width * (1 - 0.04 - 0.025) - 8,
   height: height - width * (0.03 + 0.02 + 0.015) - headerOf(width) - footerOf(width) - 8,
 });
-type Band = MushafBand | null;
 const NO_WORDS: ReadonlySet<string> = new Set();
-type Cell = { band: Band; word?: boolean };
 
 const groupText = (word: string, marks: number[]) => `${word}${marks.map(end => `${word ? ' ' : ''}${num(end)}`).join('')}`;
 
@@ -107,7 +106,7 @@ function SurahNumber({ surah, ring, palette }: { surah: number; ring: number; pa
   );
 }
 
-function MushafPageView({ page, data, model, palette, width, height, top, names, mark, markThrough = null, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, zoom = 1, onHeight, focus, onFocus, slice, anonymous = false }: Props) {
+function MushafPageView({ page, data, model, palette, width, height, top, names, mark, markThrough = null, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, zoom = 1, onHeight, onDrawn, focus, onFocus, slice, anonymous = false }: Props) {
   const flowing = zoom > 1;
   // see R0058
   const [bodies, setBodies] = useState<{ page?: Body; flow?: Body }>({});
@@ -128,6 +127,8 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
       setMeasured(naturals.get(page));
     }
   }, [page, pending, groupCount]);
+
+  useOnChange([measured, onDrawn, page], () => { if (measured) onDrawn?.(page); });
 
   const itemCount = data.items.length;
   const oneLine = body ? body.height / 15 : 0;
@@ -222,11 +223,11 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   const upcoming = { backgroundColor: palette.paper } as const;
   const small = smallOf(width);
   const { hold: holdWord, boxesOf, linesOf } = useWordViews();
-  const dragging = useRef<{ key: string; anchor: number; now: number; boxes: (Box | null)[] } | null>(null);
+  const dragging = useRef<{ key: string; anchor: number; now: number; boxes: (WordBox | null)[] } | null>(null);
   const [selecting, setSelecting] = useState<string | null>(null);
   const startDrag = (key: string, anchor: number) => {
     setSelecting(key);
-    const session = { key, anchor, now: anchor, boxes: [] as (Box | null)[] };
+    const session = { key, anchor, now: anchor, boxes: [] as (WordBox | null)[] };
     dragging.current = session;
     boxesOf(key, session.boxes);
   };
@@ -257,28 +258,10 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
     ...(key && selecting === key ? { pressRetentionOffset: HOLD } : {}),
   });
 
-  const [boxes, setBoxes] = useState<Record<string, Box>>({});
-  const place = (id: string) => (event: LayoutChangeEvent) => {
+  const [boxes] = useState(wordBoxes);
+  const place = (line: string, at: number) => (event: LayoutChangeEvent) => {
     const { x, y, width: w, height: h } = event.nativeEvent.layout;
-    setBoxes(prev => {
-      const old = prev[id];
-      return old && old.x === x && old.y === y && old.w === w && old.h === h ? prev : { ...prev, [id]: { x, y, w, h } };
-    });
-  };
-  const bands = (line: string, cells: Cell[]) => {
-    const layer = (key: string, tones: (string | undefined)[]) => bandRuns(tones).filter(run => run.tone).map(run => {
-      const found = cells.slice(run.from, run.to).map((_, i) => boxes[`${line}:${run.from + i}`]).filter(Boolean);
-      if (!found.length) return null;
-      const before = run.before ? boxes[`${line}:${run.from - 1}`] : undefined;
-      const after = run.after ? boxes[`${line}:${run.to}`] : undefined;
-      const edge = Math.max(...found.map(box => box.x + box.w)), end = Math.min(...found.map(box => box.x));
-      const right = before ? (edge + before.x) / 2 : edge, left = after ? (end + after.x + after.w) / 2 : end;
-      const top = Math.min(...found.map(box => box.y)), bottom = Math.max(...found.map(box => box.y + box.h));
-      const r = before ? 0 : 4, l = after ? 0 : 4;
-      return <View key={`${key}${run.from}`} pointerEvents="none" style={{ position: 'absolute', left, top, width: right - left, height: bottom - top,
-        borderTopRightRadius: r, borderBottomRightRadius: r, borderTopLeftRadius: l, borderBottomLeftRadius: l, backgroundColor: run.tone }} />;
-    });
-    return [...layer('b', cells.map(cell => (cell.band ? bandTone(palette, cell.band) : undefined))), ...layer('w', cells.map(cell => (cell.word ? bandTone(palette, 'word') : undefined)))];
+    boxes.place(line, at, { x, y, w, h });
   };
 
   const counts: Record<string, number> = {};
@@ -367,7 +350,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                 <View key={row.id} ref={holdsFocus ? focusRow : undefined} onLayout={holdsFocus ? findFocus : undefined}
                   style={[{ height: flowing ? size * FLOW_LINE : oval ? oneLine : lineHeight, flexDirection: 'row', alignItems: 'center', justifyContent: (centred && !flowing) || oval || (flowing && opening) ? 'center' : 'flex-start' }, inBlock]}>
                   <QuranLine spread={!centred} width={width} scale={scale} gap={GAP * size} origin={oval ? 'center' : 'right'}>
-                    {bands(row.id, cells)}
+                    {cells.some(cell => cell.band || cell.word) && <MushafBands line={row.id} cells={cells} boxes={boxes} palette={palette} />}
                     {cells.map(({ group, key, wordHidden, rel, at: wordAt, band }, at) => {
                       const endHidden = (end: number) => !!hidden?.(`${group.surah}:${end}`, Number.MAX_SAFE_INTEGER);
                       const tone = (end: number) => (!band && !endHidden(end) && forgot[`${group.surah}:${end}`] ? palette.miss : palette.ink);
@@ -379,7 +362,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                       const kept = keptSign(group.word ?? '');
                       const look = boxed ? `box:${write.typed[rel] ?? ''}` : writing ? 'faint' : veilNext ? 'next' : 'plain';
                       return (
-                        <Word key={group.word ? `${key}:${rel}` : `${row.id}:${at}`} press={wordHidden ? undefined : press(key, wordAt)} hold={wordHidden || wordAt === undefined ? undefined : holdWord(key, wordAt)} onLayout={place(`${row.id}:${at}`)}
+                        <Word key={group.word ? `${key}:${rel}` : `${row.id}:${at}`} press={wordHidden ? undefined : press(key, wordAt)} hold={wordHidden || wordAt === undefined ? undefined : holdWord(key, wordAt)} onLayout={place(row.id, at)}
                           over={recite && group.word ? <RevealVeil hidden={wordHidden} start={recite.start} look={look} under={palette.card} draw={was => veilLook(was, kept.word, size, palette)} /> : null}>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         {boxed
