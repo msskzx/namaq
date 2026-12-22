@@ -10,8 +10,7 @@ const ghazwahBaniSulaym = {
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/bani-sulaym'] },
   },
-  participants: [
-    { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/bani-sulaym'] },],
+  participants: [],
 } satisfies CatalogBattle;
 
 export default ghazwahBaniSulaym;

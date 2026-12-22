@@ -24,7 +24,6 @@ const khaybar = {
   participants: [
     { person: 'abu-bakr-as-siddiq', isMuslim: true, claims: legacyUnreviewed },
     { person: 'ali-ibn-abi-talib', isMuslim: true, claims: legacyUnreviewed },
-    { person: 'prophet-muhammad', isMuslim: true, claims: ['prophet/khaybar'] },
     { person: 'umar-ibn-al-khattab', isMuslim: true, claims: legacyUnreviewed },
   ],
 } satisfies CatalogBattle;

@@ -128,11 +128,7 @@ export function appBattles(catalog: Catalog, facts = catalogFacts(catalog), clai
       const kind = stated<Engagement>(battle, 'kind') ?? (fields.engagement && { value: fields.engagement.value, refs: refs(fields.engagement.claims) });
       const place = pinned ? { ...pinned, refs: [...tie, ...pinned.refs], tied: tie.length > 0 } : undefined;
       const roster = rosters.get(battle.slug) ?? new Map<string, RosterEntry>();
-      const muslims = battle.participants.filter(p => p.isMuslim && (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN');
-      const martyred = new Set(muslims.filter(p => p.claims !== legacyUnreviewed && p.status?.includes('MARTYRED')).map(p => p.person));
-      const inFile = new Set(battle.participants.filter(p => (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN').map(p => p.person));
-      const fromModel = [...roster.keys()].filter(person => !inFile.has(person)).sort((a, b) => link(a).name.localeCompare(link(b).name, 'ar'));
-      const present = [...muslims.map(p => p.person).filter(person => roster.has(person)), ...fromModel].filter(person => !martyred.has(person));
+      const people = [...roster].map(([person, entry]) => ({ link: named(person, entry.disputed), side: entry.side, killed: entry.killed })).sort((a, b) => a.link.name.localeCompare(b.link.name, 'ar'));
       return {
         slug: battle.slug,
         name: battle.name,
@@ -156,8 +152,8 @@ export function appBattles(catalog: Catalog, facts = catalogFacts(catalog), clai
           url: moment.source.url,
           people: moment.people.map(link),
         })),
-        martyrs: [...martyred].map(person => named(person)),
-        ...sided(present.map(person => ({ link: named(person, roster.get(person)?.disputed), side: roster.get(person)?.side }))),
+        martyrs: people.filter(person => person.killed).map(person => person.link),
+        ...sided(people.filter(person => !person.killed)),
       };
     })
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'ar'))

@@ -20,7 +20,7 @@ export async function appBattlesOutputs(): Promise<Outputs> {
     'shared/data/battles/battles.json': json(battles),
     'shared/data/battles/moments.json': json(appMoments(battles)),
     'shared/data/events/stories.json': json(appStories(catalog, facts)),
-    'shared/data/events/life.json': json(appLife(catalog, facts)),
+    'shared/data/events/life.json': json(appLife(catalog, facts, undefined, rosters)),
     'shared/data/links.json': linksFile(links),
   };
 }

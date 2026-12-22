@@ -49,6 +49,15 @@ describe("a person's «حياته»", async () => {
     expect(life['hamzah-ibn-abd-al-muttalib'].find(entry => entry.slug === 'uhud')?.role).toBe('استشهد فيها');
   });
 
+  it('counts a man killed at a battle only where the book says he was killed there', () => {
+    expect(life['saad-ibn-muadh'].find(entry => entry.slug === 'banu-qurayzah')?.role).toBe('شهدها');
+  });
+
+  it('marks an attendance the reports disagree on, and leaves out one whose book says he stayed behind', () => {
+    expect(life['jabir-ibn-abdullah'].find(entry => entry.slug === 'badr')?.disputed).toBe(true);
+    expect(life['uthman-ibn-affan'].map(entry => entry.slug)).not.toContain('ghazwah-dhi-amar');
+  });
+
   it('puts the people of a sira story in it', () => {
     expect(life['utbah-ibn-rabiah'].map(entry => entry.slug)).toContain('utbah-offers-and-hears-fussilat');
   });

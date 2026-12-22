@@ -10,9 +10,7 @@ const sariyyahUbaydah = {
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['ubaydah/sariyyah'] },
   },
-  participants: [
-    { person: 'ubaydah-ibn-al-harith', isMuslim: true, claims: ['ubaydah/sariyyah'] },
-    { person: 'saad-ibn-abi-waqqas', isMuslim: true, claims: ['saad/sariyyah-ubaydah'] },],
+  participants: [],
 } satisfies CatalogBattle;
 
 export default sariyyahUbaydah;

@@ -68,6 +68,15 @@
       "layer": "MAIN",
       "exact": "يَوْمَ أُحُدٍ.",
       "prefix": "وَاسْتُشْهِدَ "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "252",
+      "layer": "MAIN",
+      "exact": "وَاسْتُشْهِدَ",
+      "prefix": "َدْراً، "
     }
   ],
   "reports": [
@@ -260,6 +269,19 @@
       "predicate": "PARTICIPATED_IN",
       "value": {
         "object": "m_kl_uhud"
+      },
+      "restsOn": [
+        "st_kl_badr"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_kl",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "m_kl_uhud",
+        "said": "at_sp1"
       },
       "restsOn": [
         "st_kl_badr"

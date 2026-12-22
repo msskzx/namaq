@@ -92,7 +92,7 @@ describe("the battles a person's own entry says he attended", () => {
     const uhud = items.find(item => item.key === 'battle:uhud')!;
     expect([badr.year, badr.disputed]).toEqual([byslug.get('badr')!.year!.value, true]);
     expect([uhud.year, uhud.disputed]).toEqual([byslug.get('uhud')!.year!.value, undefined]);
-    expect(uhud.refs[0].text).toContain('أحدي');
+    expect(uhud.refs[0].text).toContain('أُحُدِيٌّ');
     for (const person of battles) {
       for (const link of person.battles.filter(each => each.disputed && byslug.get(each.slug)?.year)) {
         expect(life(person).find(item => item.key === `battle:${link.slug}`)?.disputed, `${person.slug} ${link.slug}`).toBe(true);
@@ -100,14 +100,10 @@ describe("the battles a person's own entry says he attended", () => {
     }
   });
 
-  it('leaves off a battle with no cited year, and adds the entry\'s sentence to a battle the battle page already lists him in', () => {
-    const person = { ...(peopleData as AppPerson[])[0], battles: [
-      { id: 'x', text: 'شهد بدرا', refs: [{ volume: 1, page: '1' }], by: [], slug: 'badr', name: 'بدر', inApp: false },
-      { id: 'y', text: 'شهد القادسية', refs: [{ volume: 1, page: '2' }], by: [], slug: 'nowhen', name: 'لا سنة', inApp: false },
-    ], died: { year: [], month: [], age: [], place: [] } } as AppPerson;
-    const badrPage = { name: 'غزوة بدر', kind: { value: 'غزوة', refs: [] }, year: { value: 2, refs: [] } };
-    const items = personLifeItems(person, [{ ...entry('badr', 'battle', 2), refs: [{ text: 'من الكتالوج', cite: '١' }] }], slug => (slug === 'badr' ? badrPage : { name: 'لا سنة' }));
-    expect(items.map(item => [item.key, item.kind, item.year])).toEqual([['battle:badr', 'ghazwah', 2]]);
-    expect(items[0].refs.map(ref => ref.text)).toEqual(['من الكتالوج', 'شهد بدرا']);
+  it('says each sentence of a battle once', () => {
+    for (const person of battles) for (const item of life(person)) {
+      const texts = item.refs.map(ref => `${ref.cite} ${ref.text}`);
+      expect(new Set(texts).size, `${person.slug} ${item.key}`).toBe(texts.length);
+    }
   });
 });

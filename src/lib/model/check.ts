@@ -14,7 +14,7 @@ import { eventKinds, isFate, ofBattle, officeKinds, type Chain, type StatementRo
 type Placed = ReturnType<typeof locateSpanRecord>;
 const holds = (outer: Placed, inner: Placed) => outer.key === inner.key && outer.start <= inner.start && inner.end <= outer.end;
 const OPPONENTS = /مشرك|قريش|قومه/;
-const KILLED = /قتل|استشهد|شهيد/;
+const KILLED = /قتل|قتيل|استشهد|شهيد/;
 
 const rolesByVoice: Record<Voice, StatementRole[]> = {
   AUTHOR: ['AUTHOR_REPORT', 'AUTHOR_SYNTHESIS'],

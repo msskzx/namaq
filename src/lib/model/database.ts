@@ -94,6 +94,7 @@ CREATE VIEW roster_absence AS SELECT event, agent FROM event_person_claim WHERE 
 CREATE VIEW roster_source AS
   SELECT event, agent, 'claim' AS kind, claim AS ref FROM event_person_claim WHERE role = 'PARTICIPATED_IN'
   UNION ALL SELECT event, agent, 'assertion', unit || '#' || assertion FROM model_attendance
+  UNION ALL SELECT event, agent, CASE status WHEN 'DISPUTED' THEN 'disputed' ELSE 'assertion' END, unit || '#' || assertion FROM battle_fate WHERE fate = 'KILLED_IN'
   UNION ALL SELECT event, agent, 'list', source || ': ' || entry FROM named_in
   UNION ALL SELECT event, agent, 'disputed', unit || '#' || assertion FROM model_event_tie WHERE predicate = 'PARTICIPATED_IN' AND status = 'DISPUTED'
     AND (unit, assertion) NOT IN (SELECT unit, assertion FROM opponent);
@@ -107,9 +108,12 @@ CREATE VIEW battle_roster AS WITH beside AS MATERIALIZED (SELECT * FROM attendan
     CASE WHEN SUM(kind = 'disputed') > 0 OR (event, agent) IN (SELECT event, agent FROM absent)
       OR (SELECT COUNT(*) FROM beside s WHERE s.event = r.event AND s.agent = r.agent) > 1 THEN 1 ELSE 0 END AS disputed,
     COALESCE((SELECT side FROM sole s WHERE s.event = r.event AND s.agent = r.agent),
-      (SELECT DISTINCT side FROM sole s WHERE s.event = r.event AND s.side = r.agent)) AS side
+      (SELECT DISTINCT side FROM sole s WHERE s.event = r.event AND s.side = r.agent)) AS side,
+    (event, agent) IN (SELECT event, agent FROM battle_fate WHERE fate = 'KILLED_IN') AS killed
   FROM roster_source r GROUP BY event, agent
   HAVING (event, agent) NOT IN (SELECT event, agent FROM absent) OR SUM(kind IN ('claim', 'assertion', 'disputed')) > 0;
+CREATE VIEW roster_quote AS SELECT s.event, s.agent, a.predicate = 'PARTICIPATED_IN' AS n, r.rowid AS ord, r.unit, r.statement FROM roster_source s
+  JOIN assertion a ON a.unit || '#' || a.id = s.ref AND s.kind IN ('assertion', 'disputed') JOIN rests_on r ON r.unit = a.unit AND r.assertion = a.id;
 CREATE VIEW event_fact AS SELECT a.rowid AS n, a.unit, a.id AS assertion, subject.event, substr(a.predicate, 7) AS fact, a.status, a.number, a.kind, object.place,
     (a.unit, a.id) IN (SELECT unit, assertion FROM set_aside) AS set_aside FROM assertion a
   JOIN identification subject ON subject.unit = a.unit AND subject.mention = a.subject AND subject.status <> 'REJECTED' AND subject.event IS NOT NULL

@@ -189,6 +189,99 @@
       "layer": "MAIN",
       "exact": "وَثَلاَثِيْنَ",
       "prefix": "سَنَةَ إِحْدَى "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "لَكِنْ تَدَارَكَهُ اللهُ بِالإِسْلاَمِ يَوْمَ الفَتْحِ، فَأَسْلَمَ شِبْهَ مُكْرَهٍ خَائِفٍ."
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "ثُمَّ بَعْدَ أَيَّامٍ صَلُحَ إِسْلاَمُهُ."
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "وَكَانَ مِنْ دُهَاةِ العَرَبِ، وَمِنْ أَهْلِ الرَّأْيِ وَالشَّرَفِ فِيْهِمْ، فَشَهِدَ حُنَيْناً، وَأَعْطَاهُ صِهْرُهُ رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- مِنَ الغَنَائِمِ مائَةً مِنَ الإِبِلِ، وَأَرْبَعِيْنَ أُوْقِيَّةً مِنَ الدَّرَاهِمِ يَتَأَلَّفُهُ بِذَلِكَ"
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "رَأْسُ قُرَيْشٍ، وَقَائِدُهُمْ يَوْمَ أُحُدٍ، وَيَوْمَ الخَنْدَقِ."
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "أُحُدٍ",
+      "prefix": "يَوْمَ "
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "الخَنْدَقِ",
+      "prefix": "َيَوْمَ "
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "وَشَهِدَ قِتَالَ الطَّائِفِ، فَقُلِعَتْ عَيْنُهُ حِيْنَئِذٍ، ثُمَّ قُلِعَتِ الأُخْرَى يَوْمَ اليَرْمُوْكِ، وَكَانَ يَوْمَئِذٍ قَدْ حَسُنَ - إِنْ شَاءَ اللهُ - إِيْمَانُهُ، فَإِنَّهُ كَانَ يَوْمَئِذٍ يُحَرِّضُ عَلَى الجِهَادِ."
+    },
+    {
+      "id": "at_sp8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "الطَّائِفِ",
+      "prefix": "قِتَالَ "
+    },
+    {
+      "id": "at_sp9",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "فَقُلِعَتْ عَيْنُهُ",
+      "prefix": "ّائِفِ، "
+    },
+    {
+      "id": "at_sp10",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "اليَرْمُوْكِ",
+      "prefix": "يَوْمَ "
+    },
+    {
+      "id": "at_sp11",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "ثُمَّ قُلِعَتِ الأُخْرَى"
     }
   ],
   "reports": [
@@ -272,6 +365,46 @@
         "sp_af_d32"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "r_af0",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st2",
+      "report": "r_af0",
+      "spans": [
+        "at_sp2"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st3",
+      "report": "r_af0",
+      "spans": [
+        "at_sp3"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st4",
+      "report": "r_af0",
+      "spans": [
+        "at_sp4"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st5",
+      "report": "r_af0",
+      "spans": [
+        "at_sp7"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -337,6 +470,48 @@
       "exact": "وَقِيْلَ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp4",
+      "exact": "أُحُدٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp4",
+      "exact": "قُرَيْشٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp4",
+      "exact": "الخَنْدَقِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m4",
+      "parent": "at_sp4",
+      "exact": "قُرَيْشٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m5",
+      "parent": "at_sp7",
+      "exact": "الطَّائِفِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m6",
+      "parent": "at_sp7",
+      "exact": "اليَرْمُوْكِ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -435,6 +610,54 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "uhud",
+      "basis": [
+        {
+          "span": "at_sp5",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m3",
+      "event": "khandaq",
+      "basis": [
+        {
+          "span": "at_sp6",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i3",
+      "mention": "at_m5",
+      "event": "taif",
+      "basis": [
+        {
+          "span": "at_sp8",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i4",
+      "mention": "at_m6",
+      "event": "yarmuk",
+      "basis": [
+        {
+          "span": "at_sp10",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -503,7 +726,8 @@
         "object": "m_af_hunayn"
       },
       "restsOn": [
-        "st_af_hunayn"
+        "st_af_hunayn",
+        "at_st3"
       ],
       "status": "PROPOSED"
     },
@@ -515,7 +739,8 @@
         "object": "m_af_taif"
       },
       "restsOn": [
-        "st_af_taif"
+        "st_af_taif",
+        "at_st5"
       ],
       "status": "PROPOSED"
     },
@@ -527,7 +752,8 @@
         "object": "m_af_yarmuk"
       },
       "restsOn": [
-        "st_af_taif"
+        "st_af_taif",
+        "at_st5"
       ],
       "status": "PROPOSED"
     },
@@ -611,6 +837,58 @@
       },
       "restsOn": [
         "st_af_d32"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_af",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m1",
+        "with": "at_m2"
+      },
+      "restsOn": [
+        "at_st4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "m_af",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m3",
+        "with": "at_m4"
+      },
+      "restsOn": [
+        "at_st4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a3",
+      "subject": "m_af",
+      "predicate": "INJURED_IN",
+      "value": {
+        "object": "at_m5",
+        "said": "at_sp9"
+      },
+      "restsOn": [
+        "at_st5"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a4",
+      "subject": "m_af",
+      "predicate": "INJURED_IN",
+      "value": {
+        "object": "at_m6",
+        "said": "at_sp11"
+      },
+      "restsOn": [
+        "at_st5"
       ],
       "status": "PROPOSED"
     }

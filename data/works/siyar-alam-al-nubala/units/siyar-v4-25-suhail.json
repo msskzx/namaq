@@ -100,6 +100,56 @@
       "layer": "MAIN",
       "exact": "يَوْم اليَرْمُوْكِ",
       "prefix": "كُرْدُوْسٍ (١) "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "وَكَانَ قَدْ أُسِرَ يَوْم بَدْرٍ، وَتَخَلَّصَ."
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "بَدْرٍ",
+      "prefix": "َ يَوْم "
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "أُسِرَ",
+      "prefix": "نَ قَدْ "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "تَأَخَّرَ إِسْلاَمُهُ إِلَى يَوْمِ الفَتْحِ، ثُمَّ حَسُنَ إِسْلاَمُهُ."
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "لَمَّا أَقْبَلَ فِي شَأْنِ الصُّلْحِ"
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "قَالَ النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ-: (سَهُلَ أَمْرُكُم"
     }
   ],
   "reports": [
@@ -176,6 +226,31 @@
         "sp_su_v3"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "r_su0",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st2",
+      "report": "r_su0",
+      "spans": [
+        "at_sp4"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st3",
+      "report": "r_su0",
+      "spans": [
+        "at_sp5",
+        "at_sp6"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -211,6 +286,13 @@
       "id": "m_su_yarmuk",
       "parent": "sp_su_yarmuk",
       "exact": "اليَرْمُوْكِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp1",
+      "exact": "بَدْرٍ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -259,6 +341,18 @@
       "basis": [
         {
           "span": "sp_su_yarmuk_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp2",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -372,6 +466,19 @@
       },
       "restsOn": [
         "st_su_yarmuk"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_su",
+      "predicate": "CAPTURED_IN",
+      "value": {
+        "object": "at_m1",
+        "said": "at_sp3"
+      },
+      "restsOn": [
+        "at_st1"
       ],
       "status": "PROPOSED"
     }

@@ -21,33 +21,6 @@ const jamal = {
     // them here yet.
     { person: 'ali-ibn-abi-talib', isMuslim: true, claims: legacyUnreviewed },
     { person: 'aisha-bint-abi-bakr', isMuslim: true, claims: legacyUnreviewed },
-    {
-      person: 'saad-ibn-abi-waqqas',
-      isMuslim: true,
-      relation: 'ABSENT_FROM',
-      summary: {
-        value: 'اعْتَزَلَ سَعْدٌ الفِتْنَةَ، فَلاَ حَضَرَ الجَمَلَ، وَلاَ صِفِّيْنَ، وَلاَ التَّحْكِيْمَ',
-        claims: ['saad/jamal'],
-      },
-      claims: ['saad/jamal'],
-    },
-    {
-      person: 'talhah-ibn-ubaydullah',
-      isMuslim: true,
-      status: ['MARTYRED'],
-      summary: { value: 'وَكَانَ طَلْحَةُ مِنْ أَوَّلِ قَتِيْلٍ', claims: ['talhah/jamal'] },
-      claims: ['talhah/jamal'],
-    },
-    {
-      person: 'az-zubayr-ibn-al-awwam',
-      isMuslim: true,
-      status: ['MARTYRED'],
-      summary: {
-        value: 'فَطَعَنَهُ ابْنُ جُرْمُوْزٍ ثَانِياً، فَأَثْبَتَهُ، فَوَقَعَ، وَدُفِنَ بِوَادِي السِّبَاعِ',
-        claims: ['zubayr/jamal'],
-      },
-      claims: ['zubayr/jamal'],
-    },
   ],
 } satisfies CatalogBattle;
 

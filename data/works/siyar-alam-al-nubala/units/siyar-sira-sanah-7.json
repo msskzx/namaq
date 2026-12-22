@@ -133,6 +133,24 @@
       "layer": "MAIN",
       "exact": "وخيبر",
       "prefix": "المدينة. والله أعلم. "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "خيبر",
+      "prefix": "خروج النبي -صلى الله عليه وسلم- إلى "
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "النبي -صلى الله عليه وسلم",
+      "prefix": "في خروج "
     }
   ],
   "reports": [
@@ -264,6 +282,20 @@
       "exact": "وخيبر",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "sp_3",
+      "exact": "خيبر",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m2",
+      "parent": "sp_3",
+      "exact": "النبي -صلى الله عليه وسلم",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -286,6 +318,30 @@
       "basis": [
         {
           "span": "sp_7",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "khaybar",
+      "basis": [
+        {
+          "span": "at_sp1",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m2",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "at_sp2",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -335,6 +391,18 @@
       },
       "restsOn": [
         "st_4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m2",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m1"
+      },
+      "restsOn": [
+        "st_2"
       ],
       "status": "PROPOSED"
     }

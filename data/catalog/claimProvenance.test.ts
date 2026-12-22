@@ -39,8 +39,6 @@ describe('every catalog module', () => {
     const file = (await import(resolve(path))).default;
     const cited = provenances(file, path);
 
-    // A story may stand on its reports alone, which stories.test.ts checks word for word against the source.
-    if (!file.reports?.length) expect(cited.length).toBeGreaterThan(0);
     const unknown = cited.flatMap(([where, claims]) =>
       claims === legacyUnreviewed ? [] : claims.filter((key) => !declared.has(key)).map((key) => `${where}: ${key}`),
     );

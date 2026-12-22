@@ -164,6 +164,33 @@
       "layer": "MAIN",
       "exact": "الحديبية",
       "prefix": "والله أعلم. [قصة غزوة "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "بني المصطلق",
+      "prefix": "ه وسلم- "
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "رسول الله -صلى الله عليه وسلم",
+      "prefix": "اق: غزا "
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "28",
+      "layer": "MAIN",
+      "exact": "رسول الله -صلى الله عليه وسلم",
+      "prefix": "ج إليها "
     }
   ],
   "reports": [
@@ -470,6 +497,27 @@
       "exact": "الحديبية",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "sp_1",
+      "exact": "بني المصطلق",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m2",
+      "parent": "sp_1",
+      "exact": "رسول الله -صلى الله عليه وسلم",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "sp_9",
+      "exact": "رسول الله -صلى الله عليه وسلم",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -504,6 +552,42 @@
       "basis": [
         {
           "span": "sp_8",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "banu-al-mustaliq",
+      "basis": [
+        {
+          "span": "at_sp1",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m2",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "at_sp2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i3",
+      "mention": "at_m3",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "at_sp3",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -601,6 +685,34 @@
       },
       "restsOn": [
         "st_6"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m2",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m1"
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "at_m3",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_hudaybiyyah"
+      },
+      "restsOn": [
+        "st_7",
+        "st_8",
+        "st_9",
+        "st_10",
+        "st_11"
       ],
       "status": "PROPOSED"
     }

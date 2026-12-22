@@ -12,8 +12,7 @@ const sariyyahNakhlah = {
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['sira/nakhlah'] },
   },
-  participants: [
-    { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/nakhlah'] },],
+  participants: [],
 } satisfies CatalogBattle;
 
 export default sariyyahNakhlah;

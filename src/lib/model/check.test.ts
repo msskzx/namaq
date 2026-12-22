@@ -220,7 +220,7 @@ describe('checkModel', () => {
     const folders = loadModel('.');
     const year = folders.flatMap((folder) => folder.units).find((file) => file.unit.id === 'siyar-sira-sanah-3')!;
     const heading = year.reports.find((report) => report.voice === 'EDITOR_NOTE')!;
-    const asked = () => checkModel([{ ...folders.find((folder) => folder.units.includes(year))!, units: [year] }], '.', events, places).join('\n');
+    const asked = () => checkModel(folders, '.', events, places).join('\n');
     expect(asked()).toBe('');
     heading.origin = { workAuthor: true };
     expect(asked()).toMatch(/only it, has the work's editor as origin/);
