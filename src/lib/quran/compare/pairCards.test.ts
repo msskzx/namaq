@@ -8,6 +8,8 @@ import generated from '@shared/data/quran/compareCards';
 import { buildCompareCards } from './buildCards';
 import treeData from '@shared/quran/quranText/corpus';
 import { normalizeWord } from '@shared/quran/normalize';
+import { isContent } from '@shared/quran/phraseLinks';
+import type { BranchAyah } from '@shared/quran/branches';
 import { compareLinkFor, compareLinksFor, engineCards, listedPairs, pairCards, reviewPairs, reviewStates, stepsBack, storyCards, timelineParts } from './pairCards';
 import { shownCards, type PairCard, type StoredCards } from '@shared/quran/compareCards';
 import { STORIES } from '@shared/quran/prophets/stories';
@@ -17,6 +19,30 @@ describe('compare pair cards', () => {
     const cards = pairCards(68, 52);
     expect(cards.map(card => card.id)).toEqual(['52:17|68:34', '52:25|68:30', '52:29|68:2', '52:34|68:41', '52:40-41|68:46-47']);
     for (const ayah of cards.flatMap(card => card.sides).flatMap(side => side.ayat)) for (const index of Object.keys(ayah.marks ?? {})) expect(Number(index)).toBeLessThan(ayah.words.length);
+  });
+
+  it('marks no small word that only lines up, by the rule the trees use: «لا يؤمنون» and «لا يعلمون» in 6:109 and 16:38', () => {
+    const { sides } = pairCards(6, 16).find(card => card.id === '6:109|16:38')!;
+    for (const [ayah] of sides.map(side => side.ayat)) {
+      const marked = Object.keys(ayah.marks ?? {}).map(i => normalizeWord(ayah.words[Number(i)]));
+      expect(marked.slice(0, 4)).toEqual(['واقسموا', 'بالله', 'جهد', 'ايمنهم']);
+      expect(marked).not.toContain('لا');
+    }
+  });
+
+  it('keeps a mark on every rooted word and name the engine links, on every card of two ayat: the small-word rule never drops one', () => {
+    const ayat = new Map((treeData.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah]));
+    const removed = new Map((curatedLinks.links as { pair: string; remove?: number[][] }[]).map(item => [item.pair, new Set(item.remove?.map(String))]));
+    const cards = new Map([...new Set(data.pairs.map(pair => `${pair.a.split(':')[0]}|${pair.b.split(':')[0]}`))]
+      .flatMap(id => engineCards(Number(id.split('|')[0]), Number(id.split('|')[1]))).filter(card => !card.many).map(card => [card.id, card]));
+    const checked = data.pairs.filter(pair => cards.has(`${pair.a}|${pair.b}`));
+    expect(checked.length).toBeGreaterThan(0);
+    const unmarked = checked.flatMap(({ a, b, columns }) => {
+      const sides = cards.get(`${a}|${b}`)!.sides.map(side => side.ayat[0]);
+      return (columns as [number, number, string][]).filter(([i, j]) => isContent(ayat.get(a)!, i) && !removed.get(`${a}|${b}`)?.has(`${i},${j}`) && !(sides[0].marks?.[i] && sides[1].marks?.[j]))
+        .map(([i]) => `${a}|${b} ${ayat.get(a)!.words[i]}`);
+    });
+    expect(unmarked).toEqual([]);
   });
 
   it('merges the Moses and the magicians passage into one range card and leaves far pairs apart', () => {

@@ -4,7 +4,9 @@ import type { BranchAyah } from './branches';
 import { likeness, type Likeness } from './wordMatch';
 import { wordTokens } from './compare';
 import { normalizeWord } from './normalize';
+import { isContent, phraseLinks } from './phraseLinks';
 
+type Match = { exact: number[]; written: number[]; rooted: number[]; links: Record<number, WordLink> };
 export type AyahContext = { ayah: BranchAyah; before: BranchAyah | null; after: BranchAyah | null; match?: { exact: number[]; written?: number[]; rooted: number[]; links?: Record<number, WordLink> } };
 
 export function isAyahKey(key: string) {
@@ -30,8 +32,15 @@ const tokens = (ayah: BranchAyah) => {
   const [surah, number] = ayah.key.split(':').map(Number);
   const norm = ayah.words.map(normalizeWord);
   const fallback = wordTokens(norm, wordKeys.surahs[surah - 1]?.[number - 1]);
-  return { norm, keys: norm.map((_, i) => ayah.roots?.[i] ? `r:${ayah.roots[i]}` : ayah.lemmas?.[i] ? `p:${ayah.lemmas[i]!.replace(/\d+$/, '')}` : fallback[i]) };
+  return norm.map((_, i) => ayah.roots?.[i] ? `r:${ayah.roots[i]}` : ayah.lemmas?.[i] ? `p:${ayah.lemmas[i]!.replace(/\d+$/, '')}` : fallback[i]);
 };
+
+type Row = { words: string[]; keys: string[]; content: boolean[] };
+const rowOf = (passage: BranchAyah[]): Row => ({
+  words: passage.flatMap(ayah => ayah.words),
+  keys: passage.flatMap(tokens),
+  content: passage.flatMap(ayah => ayah.words.map((_, i) => isContent(ayah, i))),
+});
 
 function lcsPairs(a: string[], b: string[], ai: number, aj: number, bi: number, bj: number, pairs: Map<number, number>) {
   const n = aj - ai, m = bj - bi;
@@ -62,17 +71,16 @@ function alignedPairs(a: string[], b: string[]) {
   return pairs;
 }
 
-type Lined = { forms: string[]; lined: Map<number, number>[] };
-type Match = { indices: (number | undefined)[]; rows: number; kind: Likeness };
+type Shared = { indices: (number | undefined)[]; rows: number; kind: Likeness };
 
-function particleMatches(lists: number[][], all: Lined[]): Match[] {
+function particleMatches(lists: number[][], all: { forms: string[] }[], phrases: Map<number, number>[][]): Shared[] {
   const used = lists.map(() => new Set<number>());
-  const matches: Match[] = [];
+  const matches: Shared[] = [];
   lists.forEach((list, pivot) => list.forEach(i => {
     if (used[pivot].has(i)) return;
     const indices = lists.map((other, m) => {
       if (m === pivot) return i;
-      const j = all[pivot].lined[m].get(i);
+      const j = phrases[pivot][m].get(i);
       return j !== undefined && other.includes(j) && !used[m].has(j) ? j : undefined;
     });
     const forms = indices.flatMap((at, n) => at === undefined ? [] : [all[n].forms[at]]);
@@ -87,69 +95,101 @@ export type WordLink = { link: string; rows: number; exact: boolean; kind: Liken
 
 export function sharedByAll(contexts: AyahContext[]): AyahContext[] {
   if (contexts.length < 2) return contexts;
-  const raw = contexts.map(context => tokens(context.ayah).keys);
+  const matches = sharedRows(contexts.map(context => rowOf([context.ayah])));
+  return contexts.map((context, n) => ({ ...context, match: matches[n] }));
+}
+
+function sharedRows(rows: Row[]): Match[] {
+  const raw = rows.map(row => row.keys);
   const sets = raw.map(keys => new Set(keys));
   const tokenised = raw.map((keys, n) => keys.map(key => {
     if (!/^[وف]./.test(key) || sets.every((set, m) => m === n || set.has(key))) return key;
     const bare = key.slice(1);
     return sets.every((set, m) => m === n || set.has(bare)) ? bare : key;
   }));
-  const all = contexts.map((context, n) => {
+  const all = rows.map((row, n) => {
     const keys = tokenised[n];
-    const forms = context.ayah.words;
+    const forms = row.words;
     const byKey = new Map<string, number[]>();
     keys.forEach((key, i) => byKey.set(key, [...(byKey.get(key) ?? []), i]));
     const lined = tokenised.map((other, m) => m === n ? new Map<number, number>() : alignedPairs(keys, other));
     const rank = (i: number) => -lined.filter(pairs => pairs.has(i)).length;
     return { forms, byKey, rank, lined };
   });
-  const shared = [...new Set(all.flatMap(ayah => [...ayah.byKey.keys()]))].flatMap(key => {
-    const lists = all.map(ayah => ayah.byKey.get(key) ?? []);
+  const listsOf = (key: string) => all.map(ayah => ayah.byKey.get(key) ?? []);
+  const keys = [...new Set(all.flatMap(ayah => [...ayah.byKey.keys()]))];
+  const rooted = keys.filter(key => key.startsWith('r:')).flatMap(key => {
+    const lists = listsOf(key);
     const count = Math.min(...lists.map(list => list.length));
     const alike = (n: number, i: number) => -lists.filter((other, m) => m !== n && other.some(j => likeness([all[n].forms[i], all[m].forms[j]]) === 'exact')).length;
     const ordered = lists.map((list, n) => {
       const ranked = [...list].sort((x, y) => alike(n, x) - alike(n, y) || all[n].rank(x) - all[n].rank(y) || x - y);
       return [...ranked.slice(0, count).sort((x, y) => x - y), ...ranked.slice(count)];
     });
-    if (!key.startsWith('r:')) return particleMatches(lists, all);
     return Array.from({ length: Math.max(...lists.map(list => list.length)) }, (_, at) => {
       const indices = ordered.map(list => list[at]);
       const forms = indices.flatMap((i, n) => i === undefined ? [] : [all[n].forms[i]]);
       return { indices, rows: forms.length, kind: likeness(forms) };
     }).filter(match => match.rows > 1);
   });
-  return contexts.map((context, n) => {
+  const phrases = all.map(({ lined }, n) => lined.map((aligned, m) => {
+    const small = [...aligned].filter(([i]) => !tokenised[n][i].startsWith('r:'));
+    const linked = rooted.flatMap(({ indices }) => m === n || indices[n] === undefined || indices[m] === undefined ? [] : [[indices[n], indices[m]] as const]);
+    const inPhrases = (pairs: Map<number, number>) => phraseLinks(pairs, i => rows[n].content[i], [rows[n].words.length, rows[m].words.length]);
+    return new Map([...inPhrases(aligned), ...inPhrases(new Map([...small, ...linked]))]);
+  }));
+  const shared = [...rooted, ...keys.filter(key => !key.startsWith('r:')).flatMap(key => particleMatches(listsOf(key), all, phrases))];
+  return rows.map((_, n) => {
     const lists: Record<Likeness, number[]> = { exact: [], written: [], root: [] };
     const links: Record<number, WordLink> = {};
     shared.forEach((match, link) => {
       const i = match.indices[n];
       if (i === undefined) return;
       links[i] = { link: String(link), rows: match.rows, exact: match.kind === 'exact', kind: match.kind };
-      if (match.rows === contexts.length) lists[match.kind].push(i);
+      if (match.rows === rows.length) lists[match.kind].push(i);
     });
     const sorted = (list: number[]) => list.sort((x, y) => x - y);
-    return { ...context, match: { exact: sorted(lists.exact), written: sorted(lists.written), rooted: sorted(lists.root), links } };
+    return { exact: sorted(lists.exact), written: sorted(lists.written), rooted: sorted(lists.root), links };
   });
 }
 
-export function treeContexts(ayat: BranchAyah[]): AyahContext[] {
-  const contexts = ayat.map(ayah => ({ ayah, before: null, after: null, match: { exact: [] as number[], written: [] as number[], rooted: [] as number[] } }));
-  const runs = ayat.map(ayah => {
-    const boundaries = [-1, ...ayah.words.flatMap((word, i) => word === '۝' || word.startsWith('﴿') ? [i] : []), ayah.words.length];
-    return boundaries.slice(1).flatMap((end, i) => {
-      const start = boundaries[i] + 1;
-      return start === end ? [] : [{ start, ayah: { ...ayah, words: ayah.words.slice(start, end), roots: ayah.roots?.slice(start, end), lemmas: ayah.lemmas?.slice(start, end) } }];
+type Passage = { ayah: BranchAyah; at: number }[];
+
+function passagesOf(row: BranchAyah): Passage {
+  const boundaries = [-1, ...row.words.flatMap((word, i) => word === '۝' || word.startsWith('﴿') ? [i] : []), row.words.length];
+  return boundaries.slice(1).flatMap((end, i) => {
+    const at = boundaries[i] + 1;
+    return at === end ? [] : [{ at, ayah: { ...row, words: row.words.slice(at, end), roots: row.roots?.slice(at, end), lemmas: row.lemmas?.slice(at, end) } }];
+  });
+}
+
+export function sharedByPassages(passages: BranchAyah[][]): Match[][] {
+  const matches = sharedRows(passages.map(rowOf));
+  return passages.map((passage, n) => {
+    let from = 0;
+    return passage.map(ayah => {
+      const start = from;
+      from += ayah.words.length;
+      const own = (list: number[]) => list.filter(i => i >= start && i < from).map(i => i - start);
+      const { exact, written, rooted, links } = matches[n];
+      return { exact: own(exact), written: own(written), rooted: own(rooted), links: Object.fromEntries(own(Object.keys(links).map(Number)).map(i => [i, links[start + i]])) };
     });
   });
-  for (let step = 0; step < Math.max(0, ...runs.map(run => run.length)); step++) {
-    const selected = runs.flatMap((run, index) => run[step] ? [{ ...run[step], index }] : []);
-    const matches = sharedByAll(selected.map(({ ayah }) => ({ ayah, before: null, after: null })));
-    matches.forEach((context, i) => {
-      const { index, start } = selected[i];
-      for (const kind of ['exact', 'written', 'rooted'] as const) {
-        contexts[index].match[kind].push(...(context.match?.[kind] ?? []).map(at => start + at));
-      }
-    });
+}
+
+export function treeContexts(ayat: BranchAyah[], wholePassages = false): AyahContext[] {
+  const contexts = ayat.map(ayah => ({ ayah, before: null, after: null, match: { exact: [] as number[], written: [] as number[], rooted: [] as number[] } }));
+  const passages = ayat.map(passagesOf);
+  const add = (row: number, at: number, match: AyahContext['match']) => {
+    for (const kind of ['exact', 'written', 'rooted'] as const) contexts[row].match[kind].push(...(match?.[kind] ?? []).map(i => at + i));
+  };
+  if (wholePassages) {
+    sharedByPassages(passages.map(passage => passage.map(item => item.ayah))).forEach((matches, row) => matches.forEach((match, i) => add(row, passages[row][i].at, match)));
+    return contexts;
+  }
+  for (let step = 0; step < Math.max(0, ...passages.map(passage => passage.length)); step++) {
+    const selected = passages.flatMap((passage, row) => passage[step] ? [{ ...passage[step], row }] : []);
+    sharedByAll(selected.map(({ ayah }) => ({ ayah, before: null, after: null }))).forEach((context, i) => add(selected[i].row, selected[i].at, context.match));
   }
   return contexts;
 }

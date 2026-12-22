@@ -100,6 +100,9 @@ export function deduplicateGroups(groups: Group[]): Group[] {
   return retained.map(group => evidenceGroup(group));
 }
 
+const ayahNumber = (key: string) => Number(key.split(':')[1]);
+export const unevenPassages = (group: Group) => new Set(group.places.map(place => place.through ? ayahNumber(place.through) - ayahNumber(place.key) : 0)).size > 1;
+
 export function groupAyat(group: Group, ayat: Map<string, BranchAyah>): BranchAyah[] {
   return group.places.map(place => {
     const first = ayat.get(place.key)!;
