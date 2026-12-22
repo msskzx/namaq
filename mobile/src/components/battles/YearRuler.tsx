@@ -14,14 +14,14 @@ const HIGH = 46;
 const AXIS = 30;
 const YEAR = MIN_TAP;
 const FOLD = 30;
-const UNDATED = 164;
-const BEFORE = 96;
+const NAMED = 96;
 const BEFORE_TITLE = 'قبل الهجرة';
+const UNDATED_SHORT = 'بلا سنة';
 
-const widthOf = (mark: RulerMark<RulerStop>) => ('fold' in mark ? FOLD : !('stop' in mark) ? YEAR : mark.stop === 'undated' ? UNDATED : mark.stop === 'before' || mark.stop === 'all' ? BEFORE : YEAR);
+const widthOf = (mark: RulerMark<RulerStop>) => ('fold' in mark ? FOLD : 'stop' in mark && typeof mark.stop !== 'number' ? NAMED : YEAR);
 
 export const stopTitle = (stop: RulerStop) => (stop === 'all' ? 'الكل' : stop === 'undated' ? UNDATED_TITLE : stop === 'before' ? BEFORE_TITLE : yearTitle(stop));
-const stopLabel = (stop: RulerStop) => (stop === 'all' ? 'الكل' : stop === 'undated' ? UNDATED_TITLE : stop === 'before' ? BEFORE_TITLE : num(stop));
+const stopLabel = (stop: RulerStop) => (stop === 'all' ? 'الكل' : stop === 'undated' ? UNDATED_SHORT : stop === 'before' ? BEFORE_TITLE : num(stop));
 
 function Year({ width, picked, months, palette }: { width: number; picked: boolean; months: boolean; palette: Palette }) {
   const step = width / MONTHS;
@@ -48,7 +48,7 @@ const label = (text: string, picked: boolean, palette: Palette) => (
   <Text numberOfLines={1} style={{ color: picked ? palette.ink : palette.muted, fontSize: picked ? 16 : 13, fontWeight: picked ? '700' : '400', textAlign: 'center' }}>{text}</Text>
 );
 
-export default function YearRuler<S extends RulerStop>({ marks, picked, onPick, palette }: { marks: RulerMark<S>[]; picked: S; onPick: (stop: S) => void; palette: Palette }) {
+export default function YearRuler<S extends RulerStop>({ marks, picked, onPick, titled = false, palette }: { marks: RulerMark<S>[]; picked: S; onPick: (stop: S) => void; titled?: boolean; palette: Palette }) {
   const at = marks.findIndex(mark => 'stop' in mark && mark.stop === picked);
   const keep = at < 0 ? undefined : { from: marks.slice(0, at).reduce((sum, mark) => sum + widthOf(mark), 0), width: widthOf(marks[at]) };
   return (
@@ -76,7 +76,7 @@ export default function YearRuler<S extends RulerStop>({ marks, picked, onPick, 
         return (
           <TapRow key={String(mark.stop)} label={name} selected={on} onPress={() => onPick(mark.stop)} style={{ flexDirection: 'column', alignItems: 'center', width }}>
             <Year width={width} picked={on} months={typeof mark.stop === 'number'} palette={palette} />
-            {label(stopLabel(mark.stop), on, palette)}
+            <View style={{ width: NAMED, marginHorizontal: (width - NAMED) / 2 }}>{label(titled && on && typeof mark.stop === 'number' ? name : stopLabel(mark.stop), on, palette)}</View>
           </TapRow>
         );
       })}
