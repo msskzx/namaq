@@ -45,6 +45,11 @@
    "sha256": "3289c6bd97f628074cf968d04723e192bf190a24e433d9abbcea95f389ee204e",
    "schema": "9a59fe6ae7a2b3a6381df65c4bffb363a5300b0512bd643a24305ea7e9035b31"
   },
+  "branch_verdict": {
+   "rows": 9067,
+   "sha256": "784467a32b9af4572a68aaa255fc4b9f7e8be1db1f599110878c024ae7f4f801",
+   "schema": "0a76c1dcaf498400508bea75f5bbdc5fe3a05e465609514de33d71d498857db7"
+  },
   "claim": {
    "rows": 1276,
    "sha256": "a458a9f5200e7028a32b61223f76f693df6593f071792a74f8222b91509c3b06",
@@ -54,6 +59,11 @@
    "rows": 1957,
    "sha256": "d0a149111571ac5a9a72c00419a16b72abd4797bdacb20bf0ad2d847a0cd72f8",
    "schema": "b235a53bb00044c2e4022ef583054d83cfa5d56d98b02f0bd662425109d6f309"
+  },
+  "content_file": {
+   "rows": 9,
+   "sha256": "b43efd8357280dadc3c4edc4b48156c126df3caa45db4ddc565fa57cbe78512b",
+   "schema": "a118b2591822b9875a5a916d889b3d0989d2958094a8e8f201a25503f41dce5a"
   },
   "edition": {
    "rows": 3,
@@ -95,6 +105,11 @@
    "sha256": "2773e84b8714b89fd4f10aa968c4167de0edf7fe57589ff78ca11c72eaeee355",
    "schema": "18244ecaaf55a78242288aa98823f1e843505c3bb51b3b3ad843553c7d7b01cd"
   },
+  "ibn_rajab": {
+   "rows": 50,
+   "sha256": "5dde62d31cd633148220a73567b3ca7e8f7e3579ed3fce731c259c10c19301aa",
+   "schema": "46eb7d3d4e57e0d7caae9820e10c638c3e10bd882204e34e96b499b663aa31e9"
+  },
   "identification": {
    "rows": 3185,
    "sha256": "c11bc2f146b5476fe06c19c81cf3a946ca065ab4687acd03ca6afff4c201210e",
@@ -104,6 +119,16 @@
    "rows": 3202,
    "sha256": "531ed5065c907dd26d457f485586c58abd2624a2944ec376456241fd3be32bc7",
    "schema": "be753a3f97e03ea1cf0be3c28dde0c64ee6be9a0a835b2a02faaa46bfd3ddce7"
+  },
+  "life": {
+   "rows": 172,
+   "sha256": "43dd09bc5ca14fd70a29aa0ef93963a7e868fa99eb211899d4e374ca92af722a",
+   "schema": "3a7e633f97ee821d8bab330eea8bd898d99efd6d8610f49b1124503b5fa6658b"
+  },
+  "link": {
+   "rows": 809,
+   "sha256": "60cab9ee630b84d001e5a6b262bcf5a52d65951a51ed07b8bd067717b4876f29",
+   "schema": "894ba645f3af88fa5909e583ad387f89425106fbe12d283f5322b60244f836e2"
   },
   "link_end": {
    "rows": 3326,
@@ -130,6 +155,11 @@
    "sha256": "db01d1c2f6753a88108ae6063472457169b888220b10c9e141498b3b346c5297",
    "schema": "ddd31c0446070824317828c7d36a53c82f6fa5168c92d7b2ed87ccc2e59e6d01"
   },
+  "mutashabih": {
+   "rows": 2153,
+   "sha256": "3e7b94a124312b59f95c79b6cbf1ebf3259ee07c4ee41ac21fe5193ca1675f0b",
+   "schema": "90ae6de903d6fbbc930568e4570b6443d1ad29ba084d06409d7ef320f9e21749"
+  },
   "named_in": {
    "rows": 36,
    "sha256": "729eca6b5d23604f2792f7a0ad93759147a6f8b4823dcecd0366f0f4c6453d72",
@@ -144,6 +174,11 @@
    "rows": 12,
    "sha256": "1945ea10928062ba1e483365e9a02f8855edd7b95e711960620814fb7c3151de",
    "schema": "397b6bc0c3b83bae328f9f9c5247530ae844668bbfbb0373eff7943874f2d32c"
+  },
+  "person": {
+   "rows": 341,
+   "sha256": "7bf6d2e8cc72b8cb7c21f45a9a385c328026492628a21d9b2106f506a6d1dc26",
+   "schema": "7806b2a8968381adbda5fc1a5ee0eb1e49b7ba2c503b137fe69c0ae2962b2154"
   },
   "person_tie": {
    "rows": 999,
@@ -210,6 +245,11 @@
    "sha256": "20fdff84d7f149f23b8cf94445f7488286173f3750d3ca8de19a90b3aba0bc3d",
    "schema": "c1109944c293eeeefbd52b678181c2ac7b2a73517ca210b91c20f96ad8e034b8"
   },
+  "story": {
+   "rows": 194,
+   "sha256": "a0cf21520449c39e5c10267038e3ef6d448ff99ba5658f8288ca678354efd4f2",
+   "schema": "405090ba29c807c4151d6cb6346799ec32ea26a5b7ed67c6d2e00caab0cb48bd"
+  },
   "story_ayah": {
    "rows": 137,
    "sha256": "aca532dcaf45a4a1cfba5927f584418dcea6f71f85cd79c3242e5e3b28307220",
@@ -230,6 +270,16 @@
    "sha256": "b7bb006d0941c2db1f0e0132816ae6ae58079dd0fd838b5925494474f7252f51",
    "schema": "8c6df57e59797e6d199424a19c6cdede3eb9ec76377654f9d0d26f848423a4fd"
   },
+  "subtree": {
+   "rows": 4869,
+   "sha256": "4df5754d292062722158fc468f5a442a36de479d654b8461c8702a172f3d4fb2",
+   "schema": "e100471f134d5214f3ccc20944e4b8beb92708d26a6091d49340830a90b06c97"
+  },
+  "tafsir_passage": {
+   "rows": 1793,
+   "sha256": "8031646cb5fe46edcb8fbee388c7855dc7928c27738ef1b427f2df7ffa766b1f",
+   "schema": "6a3ebc6b083df3e6c9d98d48a1af5c7a09ddc8ba0140dc61fe0bdfff8b4dc3b3"
+  },
   "title": {
    "rows": 27,
    "sha256": "84117aff58e89e0e5ed9de8d00b53769c0aff9a9152b10ee1b4c45334188ec69",
@@ -239,6 +289,16 @@
    "rows": 106,
    "sha256": "0e39c6a377e5a6fef54a429bd483f5e1a1ed76bbdbf3434741bb14a5975697f3",
    "schema": "110ad3457735c2f8a870764412a7fde4634eb8624a3e45a26b7030fc9321aa12"
+  },
+  "tree": {
+   "rows": 5171,
+   "sha256": "49d26954d243e55accc27ad043e765585a9196cbecd928783810267dbcc1483e",
+   "schema": "b0a1553eb9d4e8ec121ce0464b33662ac67bd1aaec04fb5a431f78c86ca13f22"
+  },
+  "tree_ayah": {
+   "rows": 6236,
+   "sha256": "62b28d9cbc237f3ee5fb38f133123f0c92f15eff03ea0a7fc68a83c96722c848",
+   "schema": "67ea5bce3bf2fc077b9113980764bf8c5503754a01fe8e845fab0d05c0e6fd57"
   },
   "turn": {
    "rows": 0,
