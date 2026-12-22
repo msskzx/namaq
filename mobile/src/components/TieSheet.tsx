@@ -5,7 +5,7 @@ import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import Saying from '@/ui/Saying';
 import type { Palette } from '@/lib/theme';
-import { GRAPH, personName } from '@/lib/tarajim';
+import { tiesGraph, personName } from '@/lib/tarajim';
 
 type ShownTie = Pick<Tie, 'to' | 'link' | 'reversed'>;
 
@@ -13,7 +13,7 @@ export function TieSaying({ tie, palette }: { tie: ShownTie; palette: Palette })
   return (
     <View style={{ gap: 8 }}>
       <Saying by={tie.link.text ? saidBy(tie.link) : undefined} palette={palette}>
-        <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{tie.link.text || personName(GRAPH.nodes.get(tie.to) ?? tie.link)}</Text>
+        <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{tie.link.text || personName(tiesGraph().nodes.get(tie.to) ?? tie.link)}</Text>
       </Saying>
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
         {tie.link.refs.length ? pageLabel(tie.link.refs) : ''}{tie.reversed ? ' · من ترجمة الآخر' : ''}

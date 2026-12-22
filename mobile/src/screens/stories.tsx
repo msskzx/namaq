@@ -20,7 +20,7 @@ import { usePalette, type Palette } from '@/lib/theme';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, openBattle, openStory } from '@/lib/ways';
-import { STORIES, STORY_CHAPTERS, STORY_PAGES } from '@/lib/stories';
+import { allStories, storyChapterList, storyPageList } from '@/lib/stories';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
@@ -115,7 +115,7 @@ function Contents({ open, onClose, startAt, palette }: { open: boolean; onClose:
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>الفهرس</Text>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>أبواب صحيح البخاري، بترتيبه</Text>
         </View>
-        {STORY_CHAPTERS.map(chapter => (chapter.name === startAt
+        {storyChapterList().map(chapter => (chapter.name === startAt
           ? <View key={`${chapter.name}*`} onLayout={event => sheet.current?.scrollTo({ y: event.nativeEvent.layout.y, animated: false })}>
             <FoldedChapterCard chapter={chapter} palette={palette} startOpen onLeave={onClose} />
           </View>
@@ -129,8 +129,8 @@ const STORY_TEXT = new Map<string, string>();
 const textOf = (story: AppStory) => { let text = STORY_TEXT.get(story.slug); if (text === undefined) STORY_TEXT.set(story.slug, text = storySearchText(story)); return text; };
 
 function Found({ query, palette }: { query: string; palette: Palette }) {
-  const chapters = STORY_CHAPTERS.filter(chapter => holdsTerms(chapter.name, query));
-  const stories = STORIES.filter(story => holdsTerms(textOf(story), query));
+  const chapters = storyChapterList().filter(chapter => holdsTerms(chapter.name, query));
+  const stories = allStories().filter(story => holdsTerms(textOf(story), query));
   if (!chapters.length && !stories.length) return <Empty text="لا قصة ولا باب فيه هذه الكلمات" palette={palette} />;
   return (
     <>
@@ -158,7 +158,7 @@ export default function StoriesScreen() {
   useOnChange([chapter], () => { if (chapter) router.setParams({ chapter: undefined }); });
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
-  const pages = STORY_PAGES;
+  const pages = storyPageList();
   const [at, setAt] = useState(0);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const list = useRef<FlatList<StoriesPage>>(null);

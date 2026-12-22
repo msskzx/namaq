@@ -7,7 +7,6 @@ import { BOX_ASKED as ASKED, type ChoiceKind, type ChoiceQuestion } from './choi
 import { dataOf } from '../appData';
 import { POOLS } from './poolData';
 
-const peopleJson = dataOf(peopleJsonFile);
 
 export const TARAJIM_NASAB_FILL = 'TARAJIM_NASAB_FILL';
 export const TARAJIM_NASAB_FILL_NAME = 'أكمل النسب';
@@ -15,7 +14,7 @@ const BOXES = 8;
 const FEWEST = 4;
 const CHOICES = 4;
 
-const PEOPLE = peopleJson as AppPerson[];
+const allPeople = () => dataOf(peopleJsonFile) as AppPerson[];
 const PROPHET = 'prophet-muhammad';
 const nameOf = (person: AppPerson) => (person.slug === PROPHET && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name);
 export const ownName = (name: string) => name.split(/\s+(?:بن|بنت|ابن|ابنة)\s+/u)[0].trim();
@@ -60,7 +59,7 @@ function bySlugOf(people: AppPerson[]) {
 }
 
 const fathersFor = new WeakMap<AppPerson[], Father[]>();
-export function nasabFathers(people: AppPerson[] = PEOPLE): Father[] {
+export function nasabFathers(people: AppPerson[] = allPeople()): Father[] {
   let found = fathersFor.get(people);
   if (!found) fathersFor.set(people, (found = fathersOf(new Map(people.map(person => [person.slug, lineOf(person, people)])))));
   return found;
@@ -100,7 +99,7 @@ function wrongOf({ names, others }: Fill, k: number) {
   return distinct;
 }
 
-export function nasabFillIds(people: AppPerson[] = PEOPLE): string[] {
+export function nasabFillIds(people: AppPerson[] = allPeople()): string[] {
   const fathers = nasabFathers(people);
   const fills = people.flatMap(person => fillOf(person, people, fathers) ?? []);
   const bares = new Map(fills.map(fill => [fill.person.slug, fill.whole]));
@@ -114,14 +113,14 @@ export function nasabFillIds(people: AppPerson[] = PEOPLE): string[] {
 const storedFills = new Map<string, Fill>();
 function storedFill(slug: string) {
   let fill = storedFills.get(slug);
-  if (!fill) storedFills.set(slug, (fill = fillOf(bySlugOf(PEOPLE).get(slug)!, PEOPLE, POOLS.nasabFathers)!));
+  if (!fill) storedFills.set(slug, (fill = fillOf(bySlugOf(allPeople()).get(slug)!, allPeople(), POOLS.nasabFathers)!));
   return fill;
 }
 
-export function nasabFillQuestion(id: string, people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion {
+export function nasabFillQuestion(id: string, people: AppPerson[] = allPeople(), random: Random = Math.random): ChoiceQuestion {
   const [slug, at] = id.split(':');
   const k = Number(at);
-  const fill = people === PEOPLE ? storedFill(slug) : fillOf(bySlugOf(people).get(slug)!, people, nasabFathers(people))!;
+  const fill = people === allPeople() ? storedFill(slug) : fillOf(bySlugOf(people).get(slug)!, people, nasabFathers(people))!;
   const answer = fill.names[k];
   const distinct = wrongOf(fill, k);
   const nears = [...new Set(distinct.map(each => each.near))];
@@ -140,7 +139,7 @@ export function nasabFillQuestion(id: string, people: AppPerson[] = PEOPLE, rand
   };
 }
 
-export function nasabFillQuestions(people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion[] {
+export function nasabFillQuestions(people: AppPerson[] = allPeople(), random: Random = Math.random): ChoiceQuestion[] {
   return nasabFillIds(people).map(id => nasabFillQuestion(id, people, random));
 }
 
@@ -148,6 +147,6 @@ export const tarajimNasabFill: ChoiceKind = {
   id: TARAJIM_NASAB_FILL,
   name: TARAJIM_NASAB_FILL_NAME,
   party: true,
-  questions: (_scope, _difficulty, random, limit = Infinity) => shuffle(POOLS.nasabFill, random).slice(0, limit).map(id => nasabFillQuestion(id, PEOPLE, random)),
+  questions: (_scope, _difficulty, random, limit = Infinity) => shuffle(POOLS.nasabFill, random).slice(0, limit).map(id => nasabFillQuestion(id, allPeople(), random)),
   count: () => POOLS.nasabFill.length,
 };

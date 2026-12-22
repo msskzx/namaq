@@ -19,7 +19,7 @@ import { GroupDetails } from './GroupDetails';
 import { browseGroups, filteredAyat, groupFilters, hasGroupFilters } from '@shared/quran/mutashabih/browse';
 import type { Group } from '@shared/quran/mutashabih/types';
 import { groupPresentation } from '@shared/quran/mutashabih/presentation';
-import { groups } from '@shared/quran/mutashabih/data';
+import { mutashabihGroups } from '@shared/quran/mutashabih/data';
 import { phraseTreeId, groupHasId } from '@shared/quran/mutashabih/identity';
 import Link from 'next/link';
 import { PAGE_DEFAULT_KIND, PAGE_KINDS, searchSharedPhrases } from '@shared/quran/branchSearch';
@@ -39,6 +39,8 @@ import TreeReview from './TreeReview';
 import { branchReviewState, branchVerdictFor, droppedBranch, matrixOnly, ownAyatOnly, twoAyat, withoutLeftOut } from '@shared/quran/branchVerdicts';
 import PreloadQuranText from '@/components/quran/PreloadQuranText';
 import styles from '@/components/common/PaperPage.module.css';
+
+const groups = mutashabihGroups();
 
 const SEARCHES = 50;
 

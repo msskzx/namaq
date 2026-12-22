@@ -3,19 +3,19 @@ import { meetSuggestions, type MeetSuggestion } from '@shared/peopleCards';
 import { groupWord, tieWord } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
-import { findPerson, GRAPH, ofName, PEOPLE, personName } from '@/lib/tarajim';
+import { findPerson, tiesGraph, ofName, allPeople, personName } from '@/lib/tarajim';
 import type { Palette } from '@/lib/theme';
 import { HoldTabSwipe } from '@/ui/TabSwipe';
 
 function kindWord(slug: string, kind: MeetSuggestion['kind'], group: MeetSuggestion[]) {
-  const sex = GRAPH.nodes.get(slug)?.sex;
-  if (kind === 'accompanied') return tieWord(kind, GRAPH.nodes.get(group[0].to)?.sex, sex);
+  const sex = tiesGraph().nodes.get(slug)?.sex;
+  if (kind === 'accompanied') return tieWord(kind, tiesGraph().nodes.get(group[0].to)?.sex, sex);
   return groupWord(kind, sex, group.length, group.map(each => each.step.kin));
 }
 
 export default function NasabSuggestions({ drawn, palette, onPick }: { drawn: string[]; palette: Palette; onPick: (slugs: [string, string]) => void }) {
   const rows = drawn.map(slug => {
-    const offered = meetSuggestions(PEOPLE, GRAPH, slug, drawn);
+    const offered = meetSuggestions(allPeople(), tiesGraph(), slug, drawn);
     const kinds = [...new Set(offered.map(each => each.kind))];
     return { slug, groups: kinds.map(kind => ({ kind, people: offered.filter(each => each.kind === kind) })) };
   }).filter(row => row.groups.length > 0);

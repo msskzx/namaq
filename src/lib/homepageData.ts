@@ -3,8 +3,10 @@ import { surahLabel } from './quran/surahLabel';
 import treeData from '@shared/quran/quranText/corpus';
 import { buildPhraseGroups } from '@shared/quran/phraseTrees';
 import { tourRecitePage, tourStory, tourTree, TOUR_RECITE } from './tourTree';
-import { groups } from '@shared/quran/mutashabih/data';
+import { mutashabihGroups } from '@shared/quran/mutashabih/data';
 import { SURAH_TITLES } from '@shared/quran/surahNames';
+
+const groups = mutashabihGroups();
 
 const phrases = buildPhraseGroups(treeData.ayat);
 

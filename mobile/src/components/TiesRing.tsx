@@ -10,7 +10,7 @@ import Card, { useInsideCard } from '@/ui/Card';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import type { Palette } from '@/lib/theme';
-import { findPerson, GRAPH, nameCut, personName } from '@/lib/tarajim';
+import { findPerson, tiesGraph, nameCut, personName } from '@/lib/tarajim';
 import { unvowelled } from '@shared/tarajimGroups';
 import { arrowHead, DOUBT, DOUBT_DASH, DoubtKey, edge, kindColor } from './TiesChain';
 
@@ -22,7 +22,7 @@ const LABEL_H = 18;
 const LABEL_W = 70;
 const firstName = (name: string) => unvowelled(name.replace(/\s*ﷺ/u, '')).split(/\s+(?:بن|بنت)\s+/u)[0].trim().split(/\s+/u);
 const fatherNames = (slug: string) => {
-  const shown = GRAPH.nodes.get(slug)?.name;
+  const shown = tiesGraph().nodes.get(slug)?.name;
   const own = findPerson(slug)?.nasab?.[0];
   return [shown, own].filter((name): name is string => !!name).map(firstName);
 };
@@ -131,17 +131,17 @@ export function RoundRing({ middle, nodes, width, palette }: { middle: string; n
   );
 }
 
-export const ringName = (slug: string, middle?: string) => nodeName(GRAPH.nodes.get(slug)!, middle);
+export const ringName = (slug: string, middle?: string) => nodeName(tiesGraph().nodes.get(slug)!, middle);
 
 export function personNode(slug: string, colour: string, go: ((slug: string) => void) | undefined, show?: () => void, middle?: string): RoundNode {
-  const node = GRAPH.nodes.get(slug)!;
+  const node = tiesGraph().nodes.get(slug)!;
   const inApp = node.inApp && !!go;
   return { key: slug, label: nodeName(node, middle), colour, inApp, onPress: inApp ? () => go!(slug) : () => show?.(), onLongPress: show };
 }
 
 export function tiesOf(slug: string): TieGroup[] {
   const seen = new Set<string>();
-  return tieGroups(GRAPH, slug)
+  return tieGroups(tiesGraph(), slug)
     .map(g => ({ ...g, ties: settledTies(slug, g.kind, g.ties).filter(tie => !seen.has(tie.to) && seen.add(tie.to)) }))
     .filter(g => g.ties.length > 0);
 }
@@ -217,7 +217,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
               const o = mid(other);
               return Math.abs(o.y - m.y) < LABEL_H ? Math.abs(o.x - m.x) - 4 : Infinity;
             }));
-            const node = GRAPH.nodes.get(spot.tie.to)!;
+            const node = tiesGraph().nodes.get(spot.tie.to)!;
             return (
               <View key={`w${spot.key}`} pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, Math.min(drawW - room, m.x - room / 2)), top: m.y - LABEL_H / 2, width: room, height: LABEL_H, alignItems: 'center' }}>
                 <Text numberOfLines={1} style={{ color: kindColor(palette, spot.kind), fontSize: 12, lineHeight: LABEL_H, paddingHorizontal: 3, backgroundColor: ground }}>{lineWord(spot.kind, node.sex, person.sex, spot.tie.kin)}</Text>
@@ -246,7 +246,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
                 </View>
               );
             }
-            const node = GRAPH.nodes.get(spot.tie.to)!;
+            const node = tiesGraph().nodes.get(spot.tie.to)!;
             const label = `${tieWord(spot.kind, node.sex, person.sex, spot.tie.kin)}: ${personName(node)}${spot.tie.link.disputed ? ` ${DOUBT}` : ''}`;
             return (
               <View key={spot.key} style={style}>
@@ -273,7 +273,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
         {listed.length > 0 && (
           <Card palette={palette} pad={[4, 14]}>
             {listed.map(tie => {
-              const node = GRAPH.nodes.get(tie.to)!;
+              const node = tiesGraph().nodes.get(tie.to)!;
               return <Button key={tie.to} variant="plain" label={personName(node)} Icon={tie.to === marked ? Check : undefined} onPress={go && node.inApp ? () => go(node.slug) : () => setShown(tie)} />;
             })}
           </Card>
