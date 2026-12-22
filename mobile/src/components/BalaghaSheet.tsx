@@ -6,7 +6,6 @@ import { Text } from '@/ui/Text';
 import { num } from '@shared/quran/arabicNumber';
 import { partLit } from '@shared/quran/quranText/bands';
 import { ITQAN_BOOK, ITQAN_EDITION, itqanCredit, itqanInBook, itqanPage, itqanPassage, type ItqanParagraph } from '@shared/quran/itqanBalagha';
-import { openingOf } from '@shared/bookText';
 import { quotedUpTo } from '@shared/quran/quotedUpTo';
 import Preserved from '@/ui/Preserved';
 import { KASHSHAF_BOOK, KASHSHAF_EDITION, kashshafAt, kashshafCredit, kashshafPage, kashshafSentences, litWords, type KashshafData } from '@shared/quran/kashshaf';
@@ -81,7 +80,7 @@ function Itqan({ paragraphs, words, palette, onSpan, onTerm, onClose, inline }: 
   const cards = shown.map((paragraph, at) => {
     const i = inline ? picked : at;
     const name = `${paragraph.id}/${i}`;
-    const quoted = inline || !onClose ? undefined : quotedUpTo(paragraph.text, words, paragraph.words);
+    const quoted = inline || !onClose ? undefined : quotedUpTo(paragraph, words);
     return (
     <CardWithRow key={name} uncapped={quoted === null || under[name] ? 'opened' : undefined} palette={palette} pad={[10, 14]} picked={!inline && picked === i && paragraphs.length > 1} lead={inline || !onClose ? undefined : <OpenInBook lead book="itqan" printed={itqanInBook(paragraph).printed} words={itqanInBook(paragraph).words} onClose={onClose} palette={palette} />} row={inline ? undefined : <TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
       source={[{ line: ITQAN_BOOK, quotes: [{ text: '', cite: itqanCredit(paragraph), url: itqanPage(paragraph), read: itqanInBook(paragraph) },
@@ -89,7 +88,7 @@ function Itqan({ paragraphs, words, palette, onSpan, onTerm, onClose, inline }: 
       <Pickable picked={picked === i} onPick={() => setPicked(i)}>
         <ItqanText paragraph={paragraph} palette={palette} />
       </Pickable>
-      {quoted && under[name] === undefined && <QuoteReach paragraph={paragraph} upTo={quoted} palette={palette} onReach={hidden => setUnder(now => ({ ...now, [name]: hidden }))} />}
+      {quoted && under[name] === undefined && <QuoteReach paragraph={quoted} palette={palette} onReach={hidden => setUnder(now => ({ ...now, [name]: hidden }))} />}
       {paragraph.matches.length > 0 && (
         <Folded credit={`مواضع الشاهد في القرآن: ${num(paragraph.matches.length)}، ولم يعيّن السيوطي أحدها`} palette={palette}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingTop: 4 }}>
@@ -118,21 +117,21 @@ function Itqan({ paragraphs, words, palette, onSpan, onTerm, onClose, inline }: 
   );
 }
 
-function ItqanText({ paragraph, upTo = paragraph.text, palette }: { paragraph: ItqanParagraph; upTo?: string; palette: Palette }) {
+function ItqanText({ paragraph, palette }: { paragraph: ItqanParagraph; palette: Palette }) {
   return (
     <>
       <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22, textAlign: 'right' }}>{paragraph.heading ? `«${paragraph.heading}» · ${paragraph.kind}` : paragraph.kind}</Text>
-      <Preserved passage={openingOf(itqanPassage(paragraph), upTo)} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+      <Preserved passage={itqanPassage(paragraph)} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
     </>
   );
 }
 
-function QuoteReach({ paragraph, upTo, palette, onReach }: { paragraph: ItqanParagraph; upTo: string; palette: Palette; onReach: (hidden: boolean) => void }) {
+function QuoteReach({ paragraph, palette, onReach }: { paragraph: ItqanParagraph; palette: Palette; onReach: (hidden: boolean) => void }) {
   const seen = useCardCap() - CARD_FADE;
   return (
     <View pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 }}
       onLayout={(event: LayoutChangeEvent) => onReach(event.nativeEvent.layout.height > seen)}>
-      <ItqanText paragraph={paragraph} upTo={upTo} palette={palette} />
+      <ItqanText paragraph={paragraph} palette={palette} />
     </View>
   );
 }
