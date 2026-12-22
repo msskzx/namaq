@@ -274,7 +274,11 @@ export function hadithView(unitId: string, root = fixturesRoot): HadithUnitView 
   if (!folder || !file) return null;
   const mentionText = (id: string) => file.mentions.find((m) => m.id === id)!.exact;
   const originText = (report: UnitFile['reports'][number]) =>
-    'workAuthor' in report.origin ? folder.work.author : mentionText(report.origin.mention);
+    'workAuthor' in report.origin
+      ? folder.work.author
+      : 'workEditor' in report.origin
+        ? folder.editions.flatMap((edition) => edition.editors).join('، ')
+        : mentionText(report.origin.mention);
   const spanText = (id: string) => renderSpanRecord(folder, file.spans.find((s) => s.id === id)!, root);
   return {
     id: file.unit.id,

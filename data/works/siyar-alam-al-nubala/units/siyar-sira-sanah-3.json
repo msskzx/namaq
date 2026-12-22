@@ -346,15 +346,33 @@
       "page": "438",
       "layer": "MAIN",
       "exact": "وقال ابن إسحاق: حدثني عبد الله بن خارجة"
+    },
+    {
+      "id": "sp_42",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "421",
+      "layer": "MAIN",
+      "exact": "قلت: قول من قال سبعين أصح"
     }
   ],
   "reports": [
     {
-      "id": "r_author",
+      "id": "r_editor",
       "unit": "siyar-sira-sanah-3",
       "ordinal": 1,
+      "voice": "EDITOR_NOTE",
+      "origin": {
+        "workEditor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_author",
+      "unit": "siyar-sira-sanah-3",
+      "ordinal": 2,
       "voice": "AUTHOR",
-      "voiceBasis": "sp_1",
+      "voiceBasis": "sp_42",
       "origin": {
         "workAuthor": true
       },
@@ -363,7 +381,7 @@
     {
       "id": "r_2",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 2,
+      "ordinal": 3,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_3"
@@ -376,7 +394,7 @@
     {
       "id": "r_3",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 3,
+      "ordinal": 4,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_5"
@@ -389,7 +407,7 @@
     {
       "id": "r_4",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 4,
+      "ordinal": 5,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_7"
@@ -402,7 +420,7 @@
     {
       "id": "r_5",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 5,
+      "ordinal": 6,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_10"
@@ -415,7 +433,7 @@
     {
       "id": "r_6",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 6,
+      "ordinal": 7,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_12"
@@ -428,7 +446,7 @@
     {
       "id": "r_7",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 7,
+      "ordinal": 8,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_14"
@@ -441,7 +459,7 @@
     {
       "id": "r_8",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 8,
+      "ordinal": 9,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_16"
@@ -454,7 +472,7 @@
     {
       "id": "r_9",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 9,
+      "ordinal": 10,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_18"
@@ -467,7 +485,7 @@
     {
       "id": "r_10",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 10,
+      "ordinal": 11,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_20"
@@ -480,7 +498,7 @@
     {
       "id": "r_11",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 11,
+      "ordinal": 12,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_20"
@@ -493,7 +511,7 @@
     {
       "id": "r_12",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 12,
+      "ordinal": 13,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_22"
@@ -506,7 +524,7 @@
     {
       "id": "r_13",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 13,
+      "ordinal": 14,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_24"
@@ -519,7 +537,7 @@
     {
       "id": "r_14",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 14,
+      "ordinal": 15,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_28"
@@ -532,7 +550,7 @@
     {
       "id": "r_15",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 15,
+      "ordinal": 16,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_31"
@@ -545,7 +563,7 @@
     {
       "id": "r_16",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 16,
+      "ordinal": 17,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_34"
@@ -558,7 +576,7 @@
     {
       "id": "r_17",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 17,
+      "ordinal": 18,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_36"
@@ -571,7 +589,7 @@
     {
       "id": "r_18",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 18,
+      "ordinal": 19,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_39"
@@ -584,7 +602,7 @@
     {
       "id": "r_19",
       "unit": "siyar-sira-sanah-3",
-      "ordinal": 19,
+      "ordinal": 20,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_41"
@@ -598,11 +616,11 @@
   "statements": [
     {
       "id": "st_1",
-      "report": "r_author",
+      "report": "r_editor",
       "spans": [
         "sp_1"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "EDITOR_ANALYSIS"
     },
     {
       "id": "st_2",
@@ -718,11 +736,11 @@
     },
     {
       "id": "st_16",
-      "report": "r_author",
+      "report": "r_editor",
       "spans": [
         "sp_26"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "EDITOR_ANALYSIS"
     },
     {
       "id": "st_17",

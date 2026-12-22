@@ -105,14 +105,6 @@
       "exact": "وكذا قال عروة في حديث"
     },
     {
-      "id": "sp_12",
-      "edition": "siyar-risalah-1405-arnaut",
-      "volume": 1,
-      "page": "498",
-      "layer": "MAIN",
-      "exact": "وقال قتادة من رواية شيبان عنه: كان يوم الأحزاب بعد أحد بسنتين، فهذا هو المقطوع به وقول موسى وعروة إنها في سنة أربع وهم بين، ويشبهه قول عبيد الله، عن نافع، عن ابن عمر: \"عرضني"
-    },
-    {
       "id": "sp_13",
       "edition": "siyar-risalah-1405-arnaut",
       "volume": 1,
@@ -143,15 +135,65 @@
       "page": "506",
       "layer": "MAIN",
       "exact": "وقال جويرية، عن نافع، عن ابن عمر، قال"
+    },
+    {
+      "id": "sp_17",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "498",
+      "layer": "MAIN",
+      "exact": "فهذا هو المقطوع به وقول موسى وعروة إنها في سنة أربع وهم بين"
+    },
+    {
+      "id": "sp_18",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "498",
+      "layer": "MAIN",
+      "exact": "وقال قتادة من رواية شيبان عنه: كان يوم الأحزاب بعد أحد بسنتين،"
+    },
+    {
+      "id": "sp_19",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "498",
+      "layer": "MAIN",
+      "exact": "عن نافع، عن ابن عمر"
+    },
+    {
+      "id": "sp_20",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "498",
+      "layer": "MAIN",
+      "exact": "ويشبهه قول عبيد الله، عن نافع، عن ابن عمر: \"عرضني"
+    },
+    {
+      "id": "sp_21",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "499",
+      "layer": "MAIN",
+      "exact": "رسول الله صلى الله عليه وسلم يوم أحد، وأنا ابن أربع عشرة فلم يجزني. فلما كان يوم الخندق عرضت عليه وأنا ابن خمس عشرة فأجازني\"."
     }
   ],
   "reports": [
     {
-      "id": "r_author",
+      "id": "r_editor",
       "unit": "siyar-sira-sanah-5",
       "ordinal": 1,
+      "voice": "EDITOR_NOTE",
+      "origin": {
+        "workEditor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_author",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 2,
       "voice": "AUTHOR",
-      "voiceBasis": "sp_1",
+      "voiceBasis": "sp_17",
       "origin": {
         "workAuthor": true
       },
@@ -160,7 +202,7 @@
     {
       "id": "r_2",
       "unit": "siyar-sira-sanah-5",
-      "ordinal": 2,
+      "ordinal": 3,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_3"
@@ -173,7 +215,7 @@
     {
       "id": "r_3",
       "unit": "siyar-sira-sanah-5",
-      "ordinal": 3,
+      "ordinal": 4,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_5"
@@ -186,7 +228,7 @@
     {
       "id": "r_4",
       "unit": "siyar-sira-sanah-5",
-      "ordinal": 4,
+      "ordinal": 5,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_7"
@@ -199,7 +241,7 @@
     {
       "id": "r_5",
       "unit": "siyar-sira-sanah-5",
-      "ordinal": 5,
+      "ordinal": 6,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_9"
@@ -212,7 +254,7 @@
     {
       "id": "r_6",
       "unit": "siyar-sira-sanah-5",
-      "ordinal": 6,
+      "ordinal": 7,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_11"
@@ -225,7 +267,7 @@
     {
       "id": "r_7",
       "unit": "siyar-sira-sanah-5",
-      "ordinal": 7,
+      "ordinal": 8,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_13"
@@ -238,7 +280,7 @@
     {
       "id": "r_8",
       "unit": "siyar-sira-sanah-5",
-      "ordinal": 8,
+      "ordinal": 9,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_16"
@@ -247,16 +289,29 @@
         "mention": "m_7"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_9",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 10,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_19"
+      ],
+      "origin": {
+        "mention": "m_8"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
     {
       "id": "st_1",
-      "report": "r_author",
+      "report": "r_editor",
       "spans": [
         "sp_1"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "EDITOR_ANALYSIS"
     },
     {
       "id": "st_2",
@@ -310,17 +365,34 @@
       "id": "st_8",
       "report": "r_7",
       "spans": [
-        "sp_12"
+        "sp_18"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_11",
+      "report": "r_author",
+      "spans": [
+        "sp_17"
+      ],
+      "role": "AUTHOR_SYNTHESIS"
+    },
+    {
+      "id": "st_12",
+      "report": "r_9",
+      "spans": [
+        "sp_20",
+        "sp_21"
       ],
       "role": "TRANSMITTED"
     },
     {
       "id": "st_9",
-      "report": "r_author",
+      "report": "r_editor",
       "spans": [
         "sp_14"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "EDITOR_ANALYSIS"
     },
     {
       "id": "st_10",
@@ -377,6 +449,13 @@
     {
       "id": "m_7",
       "parent": "sp_16",
+      "exact": "ابن عمر",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_8",
+      "parent": "sp_19",
       "exact": "ابن عمر",
       "occurrence": 1,
       "role": "NARRATOR"

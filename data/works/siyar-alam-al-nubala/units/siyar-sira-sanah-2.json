@@ -140,14 +140,6 @@
       "exact": "قال ابن إسحاق: سمع النبي"
     },
     {
-      "id": "sp_16",
-      "edition": "siyar-risalah-1405-arnaut",
-      "volume": 1,
-      "page": "307",
-      "layer": "MAIN",
-      "exact": "إن وقعة بدر صبيحة يوم الجمعة سابع عشر رمضان. وقال قرة بن خالد: سألت عبد الرحمن بن القاسم عن ليلة القدر، فقال: كان زيد بن ثابت يعظم سابع عشرة ويقول: هي وقعة بدر. وكذلك قال إسماعيل السدي وغيره في تاريخ يوم بدر، وقاله عروة بن الزبير، ورواه خالد بن عبد الله الواسطي عن عمرو بن يحيى عن عامر بن عبد الله بن الزبير عن أبيه عن عامر بن ربيعة قال: كانت صبيحة بدر سبع عشرة من رمضان؛ لكن روى قتيبة عن جرير عن الأعمش عن إبراهيم عن الأسود عن ابن مسعود في ليلة القدر قال: تحروها لإحدى عشرة بقين، صبيحتها يوم بدر، كذا قال ابن مسعود والمشهور ما قبله."
-    },
-    {
       "id": "sp_17",
       "edition": "siyar-risalah-1405-arnaut",
       "volume": 1,
@@ -434,15 +426,97 @@
       "page": "373",
       "layer": "MAIN",
       "exact": "عن مجاهد، عن علي -رضي الله عنه- قال"
+    },
+    {
+      "id": "sp_53",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "343",
+      "layer": "MAIN",
+      "exact": "هكذا ذكره ابن إسحاق بلا سند."
+    },
+    {
+      "id": "sp_54",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "إن وقعة بدر صبيحة يوم الجمعة سابع عشر رمضان."
+    },
+    {
+      "id": "sp_55",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "وقال قرة بن خالد: سألت عبد الرحمن بن القاسم عن ليلة القدر، فقال: كان زيد بن ثابت يعظم سابع عشرة ويقول: هي وقعة بدر."
+    },
+    {
+      "id": "sp_56",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "وكذلك قال إسماعيل السدي وغيره في تاريخ يوم بدر، وقاله عروة بن الزبير،"
+    },
+    {
+      "id": "sp_57",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "ورواه خالد بن عبد الله الواسطي عن عمرو بن يحيى عن عامر بن عبد الله بن الزبير عن أبيه عن عامر بن ربيعة قال: كانت صبيحة بدر سبع عشرة من رمضان؛"
+    },
+    {
+      "id": "sp_58",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "لكن روى قتيبة عن جرير عن الأعمش عن إبراهيم عن الأسود عن ابن مسعود في ليلة القدر قال: تحروها لإحدى عشرة بقين، صبيحتها يوم بدر، كذا قال ابن مسعود"
+    },
+    {
+      "id": "sp_59",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "عن أبيه عن عامر بن ربيعة قال"
+    },
+    {
+      "id": "sp_60",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "عن الأسود عن ابن مسعود في ليلة القدر قال"
+    },
+    {
+      "id": "sp_61",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "والمشهور ما قبله."
     }
   ],
   "reports": [
     {
-      "id": "r_author",
+      "id": "r_editor",
       "unit": "siyar-sira-sanah-2",
       "ordinal": 1,
+      "voice": "EDITOR_NOTE",
+      "origin": {
+        "workEditor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_author",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 2,
       "voice": "AUTHOR",
-      "voiceBasis": "sp_1",
+      "voiceBasis": "sp_53",
       "origin": {
         "workAuthor": true
       },
@@ -451,7 +525,7 @@
     {
       "id": "r_2",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 2,
+      "ordinal": 3,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_10"
@@ -464,7 +538,7 @@
     {
       "id": "r_3",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 3,
+      "ordinal": 4,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_15"
@@ -477,7 +551,7 @@
     {
       "id": "r_4",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 4,
+      "ordinal": 5,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_17"
@@ -490,7 +564,7 @@
     {
       "id": "r_5",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 5,
+      "ordinal": 6,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_18"
@@ -503,7 +577,7 @@
     {
       "id": "r_6",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 6,
+      "ordinal": 7,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_19"
@@ -516,7 +590,7 @@
     {
       "id": "r_7",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 7,
+      "ordinal": 8,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_20"
@@ -529,7 +603,7 @@
     {
       "id": "r_8",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 8,
+      "ordinal": 9,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_22"
@@ -542,7 +616,7 @@
     {
       "id": "r_9",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 9,
+      "ordinal": 10,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_24"
@@ -555,7 +629,7 @@
     {
       "id": "r_10",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 10,
+      "ordinal": 11,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_26"
@@ -568,7 +642,7 @@
     {
       "id": "r_11",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 11,
+      "ordinal": 12,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_28"
@@ -581,7 +655,7 @@
     {
       "id": "r_12",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 12,
+      "ordinal": 13,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_30"
@@ -594,7 +668,7 @@
     {
       "id": "r_13",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 13,
+      "ordinal": 14,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_32"
@@ -607,7 +681,7 @@
     {
       "id": "r_14",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 14,
+      "ordinal": 15,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_35"
@@ -620,7 +694,7 @@
     {
       "id": "r_15",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 15,
+      "ordinal": 16,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_35"
@@ -633,7 +707,7 @@
     {
       "id": "r_16",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 16,
+      "ordinal": 17,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_37"
@@ -646,7 +720,7 @@
     {
       "id": "r_17",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 17,
+      "ordinal": 18,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_39"
@@ -659,7 +733,7 @@
     {
       "id": "r_18",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 18,
+      "ordinal": 19,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_45"
@@ -672,7 +746,7 @@
     {
       "id": "r_19",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 19,
+      "ordinal": 20,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_47"
@@ -685,7 +759,7 @@
     {
       "id": "r_20",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 20,
+      "ordinal": 21,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_49"
@@ -698,7 +772,7 @@
     {
       "id": "r_21",
       "unit": "siyar-sira-sanah-2",
-      "ordinal": 21,
+      "ordinal": 22,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_52"
@@ -707,16 +781,42 @@
         "mention": "m_20"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_22",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 23,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_59"
+      ],
+      "origin": {
+        "mention": "m_21"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_23",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 24,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_60"
+      ],
+      "origin": {
+        "mention": "m_22"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
     {
       "id": "st_1",
-      "report": "r_author",
+      "report": "r_editor",
       "spans": [
         "sp_1"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "EDITOR_ANALYSIS"
     },
     {
       "id": "st_2",
@@ -800,11 +900,11 @@
     },
     {
       "id": "st_12",
-      "report": "r_author",
+      "report": "r_editor",
       "spans": [
         "sp_13"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "EDITOR_ANALYSIS"
     },
     {
       "id": "st_13",
@@ -818,7 +918,7 @@
       "id": "st_14",
       "report": "r_4",
       "spans": [
-        "sp_16"
+        "sp_54"
       ],
       "role": "TRANSMITTED"
     },
@@ -826,7 +926,7 @@
       "id": "st_15",
       "report": "r_5",
       "spans": [
-        "sp_16"
+        "sp_55"
       ],
       "role": "TRANSMITTED"
     },
@@ -834,7 +934,8 @@
       "id": "st_16",
       "report": "r_6",
       "spans": [
-        "sp_16"
+        "sp_54",
+        "sp_56"
       ],
       "role": "TRANSMITTED"
     },
@@ -842,9 +943,34 @@
       "id": "st_17",
       "report": "r_7",
       "spans": [
-        "sp_16"
+        "sp_54",
+        "sp_56"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_38",
+      "report": "r_22",
+      "spans": [
+        "sp_57"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_39",
+      "report": "r_23",
+      "spans": [
+        "sp_58"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_40",
+      "report": "r_author",
+      "spans": [
+        "sp_61"
+      ],
+      "role": "AUTHOR_SYNTHESIS"
     },
     {
       "id": "st_18",
@@ -1145,6 +1271,20 @@
       "id": "m_20",
       "parent": "sp_52",
       "exact": "علي",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_21",
+      "parent": "sp_59",
+      "exact": "عامر بن ربيعة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_22",
+      "parent": "sp_60",
+      "exact": "ابن مسعود",
       "occurrence": 1,
       "role": "NARRATOR"
     }

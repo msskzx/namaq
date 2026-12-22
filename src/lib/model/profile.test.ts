@@ -107,7 +107,7 @@ describe('profilesFromModel on the al-Zubayr entry', () => {
     expect(battles.map((b) => b.object).sort()).toEqual(['badr', 'badr', 'fath-makkah', 'khandaq', 'yarmuk']);
     const origins = battles
       .flatMap((b) => b.origins)
-      .map((o) => ('mention' in o ? o.mention : o.author));
+      .map((o) => ('mention' in o ? o.mention : 'author' in o ? o.author : ''));
     expect(origins).toEqual(
       expect.arrayContaining(['البَهِيِّ', 'عُرْوَةَ', 'ابْنُ أَبِي الزِّنَادِ', 'الزُّبَيْرِ']),
     );

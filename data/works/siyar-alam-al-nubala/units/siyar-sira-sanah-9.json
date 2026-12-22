@@ -54,13 +54,12 @@
   ],
   "reports": [
     {
-      "id": "r_author",
+      "id": "r_editor",
       "unit": "siyar-sira-sanah-9",
       "ordinal": 1,
-      "voice": "AUTHOR",
-      "voiceBasis": "sp_1",
+      "voice": "EDITOR_NOTE",
       "origin": {
-        "workAuthor": true
+        "workEditor": true
       },
       "chainState": "COMPLETE"
     },
@@ -81,19 +80,19 @@
   "statements": [
     {
       "id": "st_1",
-      "report": "r_author",
+      "report": "r_editor",
       "spans": [
         "sp_1"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "EDITOR_ANALYSIS"
     },
     {
       "id": "st_2",
-      "report": "r_author",
+      "report": "r_editor",
       "spans": [
         "sp_2"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "EDITOR_ANALYSIS"
     },
     {
       "id": "st_3",

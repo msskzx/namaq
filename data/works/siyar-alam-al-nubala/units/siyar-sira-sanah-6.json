@@ -98,6 +98,14 @@
       "page": "28",
       "layer": "MAIN",
       "exact": "قاله نافع، وقتادة، والزهري، وابن إسحاق، وغيرهم، وعروة"
+    },
+    {
+      "id": "sp_11",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "قلت: وفيها حديث الإفك"
     }
   ],
   "reports": [
@@ -158,7 +166,7 @@
       "unit": "siyar-sira-sanah-6",
       "ordinal": 5,
       "voice": "AUTHOR",
-      "voiceBasis": "sp_7",
+      "voiceBasis": "sp_11",
       "origin": {
         "workAuthor": true
       },

@@ -60,14 +60,6 @@
       "exact": "وشذ الزهري فقال"
     },
     {
-      "id": "sp_6",
-      "edition": "siyar-risalah-1405-arnaut",
-      "volume": 2,
-      "page": "61",
-      "layer": "MAIN",
-      "exact": "ثم قاتل رسول الله -صلى الله عليه وسلم- يوم خيبر من سنة ست. وهذا لا يصح"
-    },
-    {
       "id": "sp_7",
       "edition": "siyar-risalah-1405-arnaut",
       "volume": 2,
@@ -82,6 +74,30 @@
       "page": "61",
       "layer": "MAIN",
       "exact": "[السنة السابعة:]"
+    },
+    {
+      "id": "sp_9",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "قلت: وكذا رواه ابن إسحاق عن غير عبد الله بن أبي بكر."
+    },
+    {
+      "id": "sp_10",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "وشذ الزهري فقال، فيما رواه عنه موسى بن عقبة في مغازيه، قال: ثم قاتل رسول الله -صلى الله عليه وسلم- يوم خيبر من سنة ست."
+    },
+    {
+      "id": "sp_11",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "وهذا لا يصح إلا إذا جعلنا ذلك في السنة السادسة من ساعة قدومه المدينة. والله أعلم."
     }
   ],
   "reports": [
@@ -129,7 +145,7 @@
       "unit": "siyar-sira-sanah-7",
       "ordinal": 4,
       "voice": "AUTHOR",
-      "voiceBasis": "sp_8",
+      "voiceBasis": "sp_9",
       "origin": {
         "workAuthor": true
       },
@@ -157,10 +173,17 @@
       "id": "st_3",
       "report": "r_3",
       "spans": [
-        "sp_5",
-        "sp_6"
+        "sp_10"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_5",
+      "report": "r_author",
+      "spans": [
+        "sp_11"
+      ],
+      "role": "AUTHOR_SYNTHESIS"
     },
     {
       "id": "st_4",
