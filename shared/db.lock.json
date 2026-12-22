@@ -11,8 +11,8 @@
    "schema": "03f219a7e2c0489f928dde3363f10ca771b159798afce37dd492ebf24f853720"
   },
   "assertion": {
-   "rows": 4098,
-   "sha256": "56e0add383b163591969081b5b49d307cf514862ff2dc551c01854949406fa57",
+   "rows": 4099,
+   "sha256": "bf37f93f259c62ad6b94db01ab1b3660ea7f6aacca06f191d6c1be40405b7070",
    "schema": "122985e7a1f59e1d6b597795199662e1c34bf38e40ce177a3dcff9eea99678cb"
   },
   "assertion_ayah": {
@@ -21,13 +21,13 @@
    "schema": "9ce33480eb6563421cde30e3ceaa4aeeee76f41bcc7094233b574609caeada30"
   },
   "assertion_quote": {
-   "rows": 6670,
-   "sha256": "66999dcc62f42f0a134c4be65c0f1bfae561ce7d85b4ce9bff975849727a76a2",
+   "rows": 6664,
+   "sha256": "18bcc00d104cc4b706b9c7c9936b1012597aaf7fba924ebcc22d238f4f77f947",
    "schema": "29092e6434832b32cb962425ecf088e091cfe0d0f5edf64a57e4aca0af185349"
   },
   "assertion_span": {
-   "rows": 2946,
-   "sha256": "054b3ab222789074750050e77a5f2b2b2b3dcc113bd17f248a1fd59544d4680e",
+   "rows": 2949,
+   "sha256": "c3460302c2ced2e4bf78899b10e1720a7ab7cf0e2f8d2df3823ec30af80d06ed",
    "schema": "d2cabae47edbfffca7db2e2f70fcedae4c5f6705fb372fbb274531b1f940ea96"
   },
   "attendance_side": {
@@ -81,13 +81,13 @@
    "schema": "27939e4ea44279e3b9e0e74b6adb563717bc2b2eb1fa35ad7194756689fd9e74"
   },
   "event_fact": {
-   "rows": 97,
-   "sha256": "35d091a20a16b8eff9ae1385f1b0553d637f58e3e19f64377835005d95b8e145",
+   "rows": 98,
+   "sha256": "55fdb881295cec60d096d7d850a4471ceadcb9d950fe69323321864d12d10468",
    "schema": "5dfe1d517492b39ea9ebe33ad78a94b7a5496a379b4f1f8a711cf71f1533d3be"
   },
   "event_fact_quote": {
-   "rows": 188,
-   "sha256": "ea7d116ee7ed4d6c1952e372600ec80077b789b41e6674c386bb38451e954bb7",
+   "rows": 177,
+   "sha256": "2fe1c7b3b3a131ee338e4c423efc80abcd625eb9279824abf62328a73cd425de",
    "schema": "1d78fc46172f8b446455cca06985d36b9942838a1e86f3d71f1417634f10d494"
   },
   "event_link": {
@@ -132,7 +132,7 @@
   },
   "life": {
    "rows": 172,
-   "sha256": "79b208eab52a2fe0ef92d1510a2d14e7bd807ad3c72acdd08d2fe43897bd7200",
+   "sha256": "530c612622a7d319a6f0e7b05d0acf92e426137fdfc0b7fe9d29dff8c08a54b1",
    "schema": "74793b809107344134393224d9f458ae29d7661858f2b42d2e1e045a5248df44"
   },
   "link": {
@@ -192,7 +192,7 @@
   },
   "person_tie": {
    "rows": 999,
-   "sha256": "3cf303fcd96b80263d5c96804fdcbd31e830a7722074a09dd331783d2647ab4e",
+   "sha256": "526bdce11452e70f66306475b1c57831adbc0dfbdbe42834629d2cf127c1695c",
    "schema": "1bbd0a9cbc5234fbefee05c2b5edce85663c765259fa6dbba73ea491c985ccd1"
   },
   "place": {
@@ -216,8 +216,8 @@
    "schema": "e173cf6b74c9091f69eb178d8231696afacb9b25b2030f7500879393f3f54bcb"
   },
   "rests_on": {
-   "rows": 4447,
-   "sha256": "48a8d80c919b81e381af40e98c4b7b1a0765509cd6c62eb6f7d690fe00de6c88",
+   "rows": 4436,
+   "sha256": "34f8b9957f55630855e7737aeef35199ba8b406d09766485e37e5ab33fe52c15",
    "schema": "8bfd552c80eaf6ab5fafc7873f0bd2fb4cfe9dc5beeb19c1b6ad9c9f852a9a1c"
   },
   "roster_absence": {
@@ -232,7 +232,7 @@
   },
   "set_aside": {
    "rows": 3,
-   "sha256": "f3c942f2ec68065b321aa66116bdd3686698d43acafd25bdcdd286bfd44f313e",
+   "sha256": "a6bba62818b5d2458efe60bf463485a942638fcea81f4edb0a4d634de7e1814f",
    "schema": "2fc12bd0c83d9aef38d837a2c514aa2400a2271165b13869db2cb6486bf3031a"
   },
   "sharh_basis": {
@@ -246,8 +246,8 @@
    "schema": "3eabf7945db5e8a54096761ec079ffdfd3e3ed1d8d804f7991a8a9c1724d7753"
   },
   "span": {
-   "rows": 7217,
-   "sha256": "1b062851f306092e42c85dafbdf0e73d321ef6a021ff3050cee280932192c775",
+   "rows": 7218,
+   "sha256": "63945b358f7d1b88568e4bc15fd27203ef75696caf19d1ecbc19c106edc9adbc",
    "schema": "ed71b147e7dee22605feead95607294af02df7eac06d15ff2fd106ed71e24f04"
   },
   "statement": {
@@ -262,7 +262,7 @@
   },
   "story": {
    "rows": 194,
-   "sha256": "e9be56e95225fcebf72f817eb48e62222698e765f7cab81a0154dbd4a44be74c",
+   "sha256": "7d4e4dfc801571f49a133bc711b5a1be0eb467b0106ce31c9cd186b5fe1e36c2",
    "schema": "da277639f92bd9abb5ab7090d92470d95a18e69e99b9ab44b51123e9d3467121"
   },
   "story_ayah": {

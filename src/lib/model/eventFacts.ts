@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { AppCite } from '@shared/battles/battle';
 import { isEditorsHeading, siyarQuoteCite, siyarUrl } from '../catalog/siyarPages';
 import type { Engagement } from '../catalog/types';
-import { locateSpanRecord } from './render';
+import { locateSpanRecord, runsOn, type Place } from './render';
 import type { WorkFolder } from './types';
 
 export interface Reading {
@@ -24,21 +24,15 @@ export interface EventFact {
 
 export type EventFacts = ReadonlyMap<string, ReadonlyMap<string, EventFact>>;
 
-interface Piece { readonly source: string; readonly unit: string; readonly statement: string; readonly page: number; readonly volume: number; readonly body: string; readonly start: number; readonly end: number }
+interface Piece extends Place { readonly source: string; readonly unit: string; readonly statement: string }
 
-const PUNCTUATION_ONLY = /^[\s\p{P}]*$/u;
 const digits = (text: string) => text.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 const oneLine = (text: string) =>
   text.replace(/\s*\(\s*[٠-٩0-9]+\s*\)\s*(?=[،.؛:])/g, '').replace(/\(\s*[٠-٩0-9]+\s*\)/g, ' ').replace(/[،؛]\s*$/, '').replace(/\s+/g, ' ').trim();
 
 const wordsOf = (piece: Piece) => piece.body.slice(piece.start, piece.end);
 
-function runsOn(before: Piece, after: Piece): boolean {
-  if (isEditorsHeading(wordsOf(before)) !== isEditorsHeading(wordsOf(after))) return false;
-  if (before.volume !== after.volume) return false;
-  if (before.page === after.page) return after.start >= before.start && (after.start < before.end || PUNCTUATION_ONLY.test(before.body.slice(before.end, after.start)));
-  return after.page === before.page + 1 && PUNCTUATION_ONLY.test(before.body.slice(before.end)) && PUNCTUATION_ONLY.test(after.body.slice(0, after.start));
-}
+const joins = (before: Piece, after: Piece) => isEditorsHeading(wordsOf(before)) === isEditorsHeading(wordsOf(after)) && runsOn(before, after);
 
 const siyarCite = ([first, last]: [Piece, Piece]) =>
   digits(`سير أعلام النبلاء، ${first.volume <= 2 ? `السيرة ${first.volume}` : first.volume === 3 ? 'سيرة الخلفاء الراشدين' : `ج ${first.volume - 3}`}، ص ${first.page}${last.page > first.page ? `-${last.page}` : ''}`);
@@ -55,7 +49,7 @@ export function quotesOf(pieces: readonly Piece[]): AppCite[] {
     const before = quote?.pieces.at(-1);
     const words = wordsOf(piece);
     if (!quote || !before) quotes.push({ pieces: [piece], text: words });
-    else if (runsOn(before, piece)) {
+    else if (joins(before, piece)) {
       quote.text += before.page === piece.page ? piece.body.slice(before.end, Math.max(before.end, piece.end)) : `${before.body.slice(before.end)} ${piece.body.slice(0, piece.end)}`;
       quote.pieces.push(piece.page === before.page && piece.end < before.end ? before : piece);
     } else if (before.unit === piece.unit && before.statement === piece.statement) {

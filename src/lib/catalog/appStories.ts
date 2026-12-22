@@ -80,7 +80,7 @@ export function storyYears(catalog: Catalog, facts = catalogFacts(catalog), clai
         // A story goes on one year only where the book itself rejects every other reading; the rejected quotes still show.
         const open = facts.get(when.slug)?.get('year')?.rivals.filter(rival => !rival.setAside) ?? [];
         if (open.length) fail(slug, `${when.slug}'s year has a reading the book does not reject: ${open[0].ref}`);
-        return { pages: [year.value], refs: [...year.refs, ...(year.others ?? []).flatMap(other => other.refs)] };
+        return { pages: [year.value], refs: [...year.refs, ...(year.others ?? []).flatMap(other => other.refs).filter(({ text }) => !year.refs.some(ref => ref.text.includes(text)))] };
       }
       case 'event': {
         const event = catalog.events.find(each => each.slug === when.slug);

@@ -528,7 +528,7 @@
       "page": "438",
       "layer": "MAIN",
       "exact": "حمراء الأسد",
-      "prefix": "الله عليه وسلم حتى بلغ "
+      "prefix": "حتى انتهى إلى "
     }
   ],
   "reports": [
@@ -1434,8 +1434,7 @@
         ]
       },
       "restsOn": [
-        "st_16",
-        "st_17"
+        "st_16"
       ],
       "status": "PROPOSED"
     },
@@ -1605,10 +1604,8 @@
         ]
       },
       "restsOn": [
-        "st_10",
         "st_11",
-        "st_12",
-        "st_1"
+        "st_12"
       ],
       "status": "PROPOSED"
     },
@@ -1620,8 +1617,6 @@
         "object": "m_bani_qaynuqa_place"
       },
       "restsOn": [
-        "st_7",
-        "st_8",
         "st_9"
       ],
       "status": "PROPOSED"
@@ -1634,7 +1629,6 @@
         "object": "m_hamra_al_asad_place"
       },
       "restsOn": [
-        "st_24",
         "st_25"
       ],
       "status": "PROPOSED"

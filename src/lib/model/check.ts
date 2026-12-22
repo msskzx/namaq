@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
 import { dateParts, dateReaders, isCount, readYearHeading } from './dateReader';
 import { kinKindOf } from './kin';
-import { locateSpanRecord } from './render';
+import { locateSpanRecord, runsOn } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
 import { splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
@@ -57,7 +57,7 @@ function checkUnit(
 
   const declaredVolumes = new Map<string, number[] | undefined>();
   const rendered = new Map<string, string>();
-  const placed = new Map<string, { key: string; start: number; end: number }>();
+  const placed = new Map<string, ReturnType<typeof locateSpanRecord>>();
   const layerOf = new Map(file.spans.map((s) => [s.id, s.layer]));
   for (const span of file.spans) {
     const witness = folder.witnesses.find((w) => w.edition === span.edition);
@@ -389,6 +389,31 @@ function checkUnit(
     }
   }
 
+  const placesOf = (ids: readonly string[]) =>
+    ids.flatMap((id) => {
+      const span = file.spans.find((each) => each.id === id);
+      const found = placed.get(id);
+      return span && found ? [{ ...found, volume: span.volume, page: Number(span.page) }] : [];
+    });
+  /** The statements an event fact rests on that say none of it, alone or run on with one of the same report. */
+  const silentOn = (assertion: UnitFile['assertions'][number]) => {
+    const { value } = assertion;
+    const said = placesOf([
+      ...('spans' in value ? value.spans : []),
+      ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : []),
+      ...('object' in value ? file.mentions.filter((each) => each.id === value.object).map((each) => each.parent) : []),
+    ]);
+    const held = file.statements
+      .filter((statement) => assertion.restsOn.includes(statement.id))
+      .map((statement) => {
+        const places = placesOf(statement.spans);
+        return { statement, places, says: said.some((part) => places.some((place) => place.key === part.key && place.start <= part.start && part.end <= place.end)) };
+      });
+    const oneSaying = (a: (typeof held)[number], b: (typeof held)[number]) =>
+      a.statement.report === b.statement.report && a.places.some((x) => b.places.some((y) => runsOn(x, y) || runsOn(y, x)));
+    return held.filter((each) => !each.says && !held.some((other) => other.says && oneSaying(each, other))).map(({ statement }) => statement.id);
+  };
+
   for (const assertion of file.assertions) {
     const owner = `assertion ${assertion.id}`;
     if (!mentionIds.has(assertion.subject)) fail(`${owner}: unknown subject`);
@@ -426,6 +451,7 @@ function checkUnit(
     if (subjects.some((i) => i.place !== undefined)) fail(`${owner}: the subject is identified as a place`);
     if (!ofEvent && subjects.some((i) => i.event !== undefined)) fail(`${owner}: the subject is identified as an event`);
     if (ofEvent && !subjects.some((i) => i.event !== undefined)) fail(`${owner}: ${assertion.predicate} needs a subject identified as an event`);
+    if (ofEvent) for (const id of silentOn(assertion)) fail(`${owner}: it rests on ${id}, which does not say it`);
     if (assertion.predicate === 'event.place' && !('object' in value)) fail(`${owner}: event.place needs its place as an identified mention`);
     if (assertion.predicate === 'event.kind') {
       const word = 'classified' in value ? eventKinds[value.classified as keyof typeof eventKinds] : undefined;

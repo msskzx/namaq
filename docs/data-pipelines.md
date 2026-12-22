@@ -386,6 +386,8 @@ model participation naming no battle or event already fails through `identificat
 `event.day`, `event.kind`, `event.place`, `event.force.*`, `event.killed.*` and `event.captives.others`, each resting on
 statements that name who said it. The rules `model:check` holds:
 
+- Each statement a fact rests on says it: the fact's own words (or its place, or its year's heading) stand inside the
+  statement, or inside one of the same report that it runs on with. So no one is credited with what he did not say.
 - A number is read from its quote. A count printed in parts adds up («ستة من قريش» + «وثمانية من الأنصار» = 14); a
   rounded one («بضعة وأربعون») is quoted with no number.
 - A year may come from the heading its chapter opens with (`yearFrom`), and then the fact also rests on that heading.

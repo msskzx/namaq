@@ -218,6 +218,14 @@
       "layer": "MAIN",
       "exact": "عشرة آلاف",
       "prefix": "أثبت، فكان جميع الأحزاب "
+    },
+    {
+      "id": "sp_27",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "498",
+      "layer": "MAIN",
+      "exact": "فهذا هو المقطوع به"
     }
   ],
   "reports": [
@@ -573,8 +581,7 @@
         ]
       },
       "restsOn": [
-        "st_9",
-        "st_10"
+        "st_9"
       ],
       "status": "PROPOSED"
     },
@@ -595,7 +602,6 @@
       ],
       "status": "DISPUTED",
       "rejectedBy": [
-        "st_8",
         "st_11"
       ]
     },
@@ -607,13 +613,17 @@
         "parsed": 5,
         "spans": [
           "sp_2",
-          "sp_6"
+          "sp_6",
+          "sp_18",
+          "sp_27"
         ],
         "yearFrom": "sp_1"
       },
       "restsOn": [
         "st_2",
         "st_4",
+        "st_8",
+        "st_11",
         "st_1"
       ],
       "status": "PROPOSED"
@@ -662,6 +672,26 @@
         "st_3"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_khandaq_year_2",
+      "subject": "m_khandaq",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 4,
+        "spans": [
+          "sp_24"
+        ]
+      },
+      "restsOn": [
+        "st_5",
+        "st_6",
+        "st_7"
+      ],
+      "status": "DISPUTED",
+      "rejectedBy": [
+        "st_11"
+      ]
     }
   ]
 }

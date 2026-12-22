@@ -24,12 +24,13 @@ function issues(change: (file: UnitFile) => void) {
     { id: 't_i_event', mention: 't_event', event: 'khandaq', basis: [{ span: 't_year_six', role: 'SAME_WORK_EXPLICIT' }], status: 'PROPOSED' },
     { id: 't_i_person', mention: 't_person', agent: 'someone', basis: [{ span: 't_army', role: 'SAME_WORK_EXPLICIT' }], status: 'PROPOSED' },
   );
+  file.statements.push({ id: 't_says', report: file.statements.find((each) => each.id === 'st_3')!.report, spans: ['t_year_six', 't_army'], role: 'TRANSMITTED' });
   change(file);
   return checkModel(copy, '.', events, places).join('\n');
 }
 const [events, places] = await Promise.all([eventSlugs(), placeSlugs()]);
 
-const fact = (over: Partial<Assertion>): Assertion => ({ id: 't_fact', subject: 't_event', predicate: 'event.force.others', value: { parsed: 10000, spans: ['t_army'] }, restsOn: ['st_1'], status: 'PROPOSED', ...over });
+const fact = (over: Partial<Assertion>): Assertion => ({ id: 't_fact', subject: 't_event', predicate: 'event.force.others', value: { parsed: 10000, spans: ['t_army'] }, restsOn: ['t_says'], status: 'PROPOSED', ...over });
 const add = (over: Partial<Assertion>) => issues((file) => file.assertions.push(fact(over)));
 
 describe('facts about an event', () => {
@@ -45,11 +46,18 @@ describe('facts about an event', () => {
   });
 
   it('takes a year from the heading its own chapter opens with, and from nowhere else', () => {
-    const year = (parsed: number, yearFrom: string, restsOn = ['st_1']) => add({ predicate: 'event.year', value: { parsed, spans: ['t_army'], yearFrom }, restsOn });
+    const year = (parsed: number, yearFrom: string, restsOn = ['t_says', 'st_1']) => add({ predicate: 'event.year', value: { parsed, spans: ['t_army'], yearFrom }, restsOn });
     expect(year(5, 'sp_1')).toBe('');
     expect(year(4, 'sp_1')).toMatch(/heading does not read 4/);
-    expect(year(5, 'sp_1', ['st_2'])).toMatch(/does not rest on the heading/);
+    expect(year(5, 'sp_1', ['t_says'])).toMatch(/does not rest on the heading/);
     expect(year(5, 't_year_six')).toMatch(/yearFrom must be the heading/);
+  });
+
+  it('rests only on statements that say the fact, alone or run on within one report', () => {
+    expect(add({ restsOn: ['t_says', 'st_2'] })).toMatch(/rests on st_2, which does not say it/);
+    const rival = (restsOn: string[]) => issues((file) => Object.assign(file.assertions.find((a) => a.id === 'a_khandaq_year_2')!, { restsOn }));
+    expect(rival(['st_5', 'st_6'])).toBe('');
+    expect(rival(['st_5', 'st_7'])).toMatch(/rests on st_5, which does not say it/);
   });
 
   it('takes a kind only where the book says the word', () => {
@@ -102,12 +110,20 @@ describe('the event facts the app reads', async () => {
     expect(khaybar.rivals[0].refs[0].text).toMatch(/سنة ست\. وهذا لا يصح إلا إذا/);
   });
 
+  it("shows the Khandaq's other year beside the one the author decides for", () => {
+    const year = facts.get('khandaq')!.get('year')!;
+    expect(year.value).toBe(5);
+    expect(year.refs.some((ref) => ref.text.includes('فهذا هو المقطوع به'))).toBe(true);
+    expect(year.rivals).toEqual([expect.objectContaining({ ref: 'siyar-sira-sanah-5#a_khandaq_year_2', setAside: true })]);
+  });
+
   it('reads neighbouring statements as one quote', () => {
     const quoted = (event: string, fact: string) => facts.get(event)!.get(fact)!;
     expect(quoted('ghazwah-bahran', 'year').refs).toHaveLength(2);
     const rival = quoted('banu-qurayzah', 'year').rivals[0].refs;
-    expect(rival).toHaveLength(1);
+    expect(rival).toHaveLength(2);
     expect(rival[0].text).toContain('وبني قريظة، في شوال سنة أربع');
+    expect(rival[1].text).toContain('وهم بين');
   });
 
   it("names a bracketed heading as the editors' and never runs it into the author's words", () => {
