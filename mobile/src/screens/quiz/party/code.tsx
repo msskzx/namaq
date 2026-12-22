@@ -90,7 +90,7 @@ function NameForm({ initial, error, onSubmit, palette }: { initial: string; erro
   const submit = () => { if (name.trim()) { setSent(name.trim()); onSubmit(name.trim()); } };
   return (
     <View style={{ padding: 16 }}>
-      <Section title="اسمك" palette={palette}>
+      <Section uncapped="task" title="اسمك" palette={palette}>
         <Field value={name} onChangeText={setName} onSubmitEditing={submit} maxLength={NAME_MAX} autoFocus label="اسمك" palette={palette} />
         {error && name.trim() === sent ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right' }}>{error}</Text> : null}
         <View style={{ alignItems: 'flex-start' }}><Button variant="primary" label="انضم" disabled={!name.trim()} onPress={submit} /></View>
@@ -135,7 +135,7 @@ function Leaderboard({ players, you, palette, final, answering }: { players: Pla
   const ranked = leaderboard(players);
   const top = Math.max(1, ...ranked.map(player => player.score));
   return (
-    <Section title={final ? 'الترتيب النهائي' : 'الترتيب'} palette={palette}>
+    <Section uncapped="task" title={final ? 'الترتيب النهائي' : 'الترتيب'} palette={palette}>
       {ranked.map(player => {
         const rank = ranked.findIndex(other => other.score === player.score) + 1;
         const earlier = player.score - (final ? 0 : player.earned ?? 0);
@@ -167,7 +167,7 @@ function Leaderboard({ players, you, palette, final, answering }: { players: Pla
 function Invite({ code, palette }: { code: string; palette: Palette }) {
   const link = `${WEBSITE}/quizzes/party/${code}`;
   return (
-    <Section title="رقم الاختبار" palette={palette}>
+    <Section uncapped="task" title="رقم الاختبار" palette={palette}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <QrCode value={link} size={128} ink={palette.ink} paper={palette.card} />
         <View style={{ flex: 1, gap: 10, alignItems: 'flex-start' }}>
@@ -221,7 +221,7 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
       ...(others ? [['وقت السؤال', duration(settings.seconds)]] as [string, string][] : []),
     ];
     return (
-      <Section title="إعدادات الاختبار" palette={palette}>
+      <Section uncapped="task" title="إعدادات الاختبار" palette={palette}>
         <Label palette={palette} muted>يختارها المضيف.</Label>
         <Label palette={palette}>أنواع الأسئلة</Label>
         <KindPicker kinds={PARTY_KINDS.filter(kind => settings.topics.includes(kind))} chosen={settings.topics} palette={palette} />
@@ -235,7 +235,7 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
     );
   }
   return (
-    <Section title="إعدادات الاختبار" palette={palette}>
+    <Section uncapped="task" title="إعدادات الاختبار" palette={palette}>
       <Label palette={palette}>أنواع الأسئلة</Label>
       <KindPicker kinds={PARTY_KINDS} chosen={settings.topics} palette={palette}
         onToggle={kind => change({ topics: settings.topics.includes(kind) ? settings.topics.filter(topic => topic !== kind) : [...settings.topics, kind] })} />
@@ -299,7 +299,7 @@ function Lobby({ view, send, error, palette }: { view: PartyView; send: SendActi
   return (
     <>
       <Invite code={view.code} palette={palette} />
-      <Section title={`اللاعبون (${num(view.players.length)})`} palette={palette}>
+      <Section uncapped="task" title={`اللاعبون (${num(view.players.length)})`} palette={palette}>
         {view.players.map(player => (
           <View key={player.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, opacity: player.connected ? 1 : 0.5 }}>
             {player.id === view.hostId ? <Crown size={18} color={palette.ink} /> : player.ready ? <CircleCheck size={18} color={palette.green} /> : <Circle size={18} color={palette.rule} />}
@@ -312,7 +312,7 @@ function Lobby({ view, send, error, palette }: { view: PartyView; send: SendActi
       <Settings settings={view.settings} editable={isHost} send={send} palette={palette} />
       {problem ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right' }}>{problem === 'short' ? 'لا توجد أسئلة كافية لهذه الإعدادات.' : 'تعذر إنشاء الاختبار.'}</Text> : null}
       {isHost ? (confirming ? (
-        <Section title="تأكيد البدء" palette={palette}>
+        <Section uncapped="task" title="تأكيد البدء" palette={palette}>
           <Label palette={palette}>{`استعد ${num(readyCount)} من ${num(others.length)}. أتبدأ الآن؟`}</Label>
           <Row>
             <Button variant="primary" Icon={Play} label="ابدأ الآن" onPress={() => { setConfirming(false); begin(true); }} />
@@ -330,7 +330,7 @@ function Lobby({ view, send, error, palette }: { view: PartyView; send: SendActi
           <Label palette={palette} muted>{me?.ready ? 'ينتظر المضيف ليبدأ.' : 'اضغط حين تستعد.'}</Label>
         </Row>
       )}
-      {view.settings.topics.includes('BRANCHES') && <Section title="مثال على سؤال المتشابهات" palette={palette}>
+      {view.settings.topics.includes('BRANCHES') && <Section uncapped="task" title="مثال على سؤال المتشابهات" palette={palette}>
         <QuizExplainer leaves={view.settings.leaves} palette={palette} />
       </Section>}
     </>

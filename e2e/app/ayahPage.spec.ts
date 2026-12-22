@@ -2,6 +2,7 @@ import { expect, innerHeight, open, scrollersIn, shown, swipePager, test } from 
 import { dark, light } from '../../mobile/src/lib/palette';
 import { nowPage } from '../../mobile/src/lib/later';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
+import { tallCards } from '../longCards.mjs';
 import { num } from '../../shared/quran/arabicNumber';
 import { bookUrl } from '../../shared/books';
 import { surahName as S } from '../../shared/quran/surahNames';
@@ -301,4 +302,13 @@ test('a compare card whose two sides say the same words draws them once, naming 
   await expect(page.getByText(new RegExp(`^\\S+ ${num(13)} · ${num(16)} · `)).filter({ visible: true })).toHaveCount(1);
   await expect(page.getByText(new RegExp(`^\\S+ ${num(16)} · `))).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'استوديو القراءة' }).filter({ visible: true })).toHaveCount(0);
+});
+
+// Every card stops at the cap (owner, 2026-12-18). The walk over the screens opens a short ayah, so the i'rab's chips ran
+// to 1434pt on the longest one unseen.
+test('every section of the longest ayah stops at the cap or says why it is drawn whole', async ({ page }) => {
+  await open(page, '/ayah?key=2:282');
+  await expect(shown(page.getByRole('heading', { name: 'مسار السورة', exact: true }))).toBeVisible();
+  await expect(shown(page.getByRole('heading', { name: 'الإعراب', exact: true }))).toBeVisible();
+  await expect.poll(() => tallCards(page, Math.round(page.viewportSize()!.height * CARD_CAP_SHARE))).toEqual([]);
 });

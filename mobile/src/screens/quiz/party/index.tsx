@@ -50,17 +50,17 @@ export default function PartyStart() {
         <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>
           يبدأ أحدكم الاختبار ويشارك رقمه، ويدخل الباقون من أجهزتهم. يجيب الجميع السؤال نفسه، وتظهر الإجابة والترتيب بعد أن يجيب الكل.
         </Text>
-        <Section title="اسمك" palette={palette}>
+        <Section uncapped="task" title="اسمك" palette={palette}>
           <Field value={name} onChangeText={setName} maxLength={NAME_MAX} autoComplete="nickname" label="اسمك" placeholder="اكتب اسمك" palette={palette} />
         </Section>
-        <Section title="ابدأ اختبارًا" palette={palette}>
+        <Section uncapped="task" title="ابدأ اختبارًا" palette={palette}>
           {error ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right' }}>{error}</Text> : null}
           {!name.trim() ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>اكتب اسمك أولًا.</Text> : null}
           <View style={{ alignItems: 'flex-start' }}>
             <Button variant="primary" Icon={ArrowLeft} label={busy ? 'يبدأ…' : 'ابدأ'} disabled={!name.trim() || busy} onPress={start} />
           </View>
         </Section>
-        <Section title="انضم إلى اختبار" palette={palette}>
+        <Section uncapped="task" title="انضم إلى اختبار" palette={palette}>
           <Field code value={code} onChangeText={text => setCode(toLatin(text).slice(0, 6))} keyboardType="number-pad" maxLength={6} placeholder="رقم الاختبار" label="رقم الاختبار" palette={palette} />
           <View style={{ alignItems: 'flex-start' }}>
             <Button variant="primary" Icon={ArrowLeft} label="انضم" disabled={code.length !== 6} onPress={join} />

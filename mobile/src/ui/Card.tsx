@@ -1,4 +1,4 @@
-import { useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useContext, useId, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View, useWindowDimensions, type AccessibilityRole, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { CARD_CAP_SHARE } from '@shared/homeFeed';
 import { type Palette } from '@/lib/theme';
@@ -12,6 +12,7 @@ import { CutWindow } from '@/ui/FadeCut';
 import { InCardRow, InsideCard, OuterCardContext, RowSlot, type OuterCard, type Slot } from '@/ui/cardContext';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLiftInto } from '@/lib/hooks/useLiftInto';
+import { useLinked } from '@/lib/linksOff';
 
 export { OutsideCard, useCardRow, useInsideCard } from '@/ui/cardContext';
 
@@ -29,13 +30,17 @@ function useLifted() {
 
 export const CARD_FADE = 72;
 
-export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, foot, bare = false, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
-  lead?: React.ReactNode;
-  bare?: boolean;
+export type Uncapped = 'home' | 'task' | 'short' | 'opened' | 'later';
+
+export type CardEnd =
+  | { uncapped: Uncapped; lead?: React.ReactNode; whole?: React.ReactNode; bare?: false }
+  | { uncapped?: Uncapped; lead: React.ReactNode; whole?: React.ReactNode; bare?: false }
+  | { uncapped?: Uncapped; lead?: React.ReactNode; whole: React.ReactNode; bare?: false }
+  | { uncapped?: undefined; lead?: React.ReactNode; whole?: React.ReactNode; bare: true };
+
+export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sourceLine, foot, bare = false, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & CardEnd & {
   row?: React.ReactNode;
   menu?: MoreItem[];
-  cap?: boolean;
-  whole?: React.ReactNode;
   source?: Source[];
   sourceLine?: (named: Source[], all: Source[]) => React.ReactNode;
   foot?: React.ReactNode;
@@ -48,7 +53,9 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
   const { height: screen } = useWindowDimensions();
   const most = Math.round(screen * CARD_CAP_SHARE);
   const [tall, setTall] = useState(0);
-  const cuts = cap && (!!lead || !!cut);
+  const linked = useLinked();
+  const id = useId();
+  const cuts = linked && !uncapped && (!!lead || !!cut);
   const capped = cuts && tall > most + 1;
   const { palette } = card;
   const inside = useContext(InsideCard);
@@ -67,7 +74,7 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
     <View style={{ gap: 4 }}>
       <SourceSlotContext.Provider value={sourceSlot}>
         <RowSlot.Provider value={slot}>
-          {bare ? children : <Card testID="feed-card" {...card}>
+          {bare ? children : <Card testID="feed-card" id={uncapped && `${uncapped}-${id}`} {...card}>
             {cuts ? (
               <CutWindow most={most} fade={CARD_FADE} palette={palette} gap={card.gap} onTall={setTall}>{children}</CutWindow>
             ) : children}
@@ -90,7 +97,7 @@ function keyed<T>(now: [string, T][], id: string, value: T | null): [string, T][
 
 export const CARD_PAD = 14;
 
-export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, bleed = false, style, children, testID,
+export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, bleed = false, style, children, testID, id,
   onPress, onLongPress, onLayout, ref, accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState }: {
   palette: Palette;
   pad?: number | [number, number];
@@ -106,6 +113,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
   testID?: string;
+  id?: string;
   onPress?: (event: GestureResponderEvent) => void;
   onLongPress?: (event: GestureResponderEvent) => void;
   onLayout?: (event: LayoutChangeEvent) => void;
@@ -134,7 +142,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
     onLayout?.(event);
   };
   const look = cardLook(palette, { nested, bleed, atTop, pad, gap, spine, picked, dashed, outline, faded, clip });
-  const a11y = { accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card') };
+  const a11y = { accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card'), id };
   const both = (view: ComponentRef<typeof View> | null) => {
     own.current = view;
     if (typeof ref === 'function') ref(view);

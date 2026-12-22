@@ -6,6 +6,7 @@ import { factSources, kunyaName, namePieces, onePerHadith, pageLabel, pageSource
 import { num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
 import { Text } from '@/ui/Text';
+import type { CardEnd } from '@/ui/Card';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
@@ -57,8 +58,8 @@ const siyar = sourceById('siyar')!;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
 const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textAlign: 'right' as const });
 
-function Part({ n, title, palette, children, above, row, lead, cap = false, source, head, pad, gap = 10, saves, bleed = false, bare = false, aside, onSpot, press }: { n: number; title: string; palette: Palette; children: React.ReactNode;
-  lead?: React.ReactNode; cap?: boolean; bare?: boolean; aside?: string;
+function Part({ n, title, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false, aside, onSpot, press, ...end }: CardEnd & { n: number; title: string; palette: Palette; children: React.ReactNode;
+  aside?: string;
   pad?: number; gap?: number; saves?: Saves; bleed?: boolean; onSpot?: (title: string, view: PartSpot | null) => void;
   press?: { onPress: () => void; hint: string };
   head: React.ReactNode;
@@ -72,7 +73,7 @@ function Part({ n, title, palette, children, above, row, lead, cap = false, sour
         {aside ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'left' }}>{aside}</Text> : null}
       </View>
       {above}
-      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} bare={bare} row={row} lead={lead} cap={cap} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
+      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} {...end} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
         shareHead={<>{head}<Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
     </View>
   );
@@ -265,7 +266,7 @@ export function PersonHero({ person, palette, linked: asked, onOpen, headed = fa
   const f = person.sex === 'FEMALE';
   const head = <ShareHead title={pageTitle(person)} palette={palette} />;
   return (
-    <SharedCard palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
+    <SharedCard uncapped="short" palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
       saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}
       row={linked && person.fullName && <IconButton name="النسب" Icon={FEATURE_ICON.nasab} label={f ? 'شجرة نسبها، وقارنها بغيرها' : 'شجرة نسبه، وقارنه بغيره'} onPress={tree} />}>
       <View style={{ padding: 14, gap: 10 }}>
@@ -354,20 +355,20 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
 
     {person.virtues.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0} onSpot={onSpot} cap={marked?.virtue === undefined}
+      <Part head={head} n={++n} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0} onSpot={onSpot} uncapped={marked?.virtue === undefined ? undefined : 'opened'}
         lead={linked && <OpenButton label={f ? 'افتح مناقبها' : 'افتح مناقبه'} onPress={() => goTo({ pathname: '/virtues', params: { slug: person.slug } })} />}>
         <Virtues person={person} palette={palette} marked={marked?.virtue} />
       </Part>
     )}
 
     {person.appearance.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'صفتها' : 'صفته'} palette={palette} pad={0} gap={0} onSpot={onSpot}>
+      <Part head={head} n={++n} title={f ? 'صفتها' : 'صفته'} uncapped="home" palette={palette} pad={0} gap={0} onSpot={onSpot}>
         <Looks person={person} palette={palette} />
       </Part>
     )}
 
     {hasLife && (
-      <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)} onSpot={onSpot} cap={marked?.life === undefined}
+      <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)} onSpot={onSpot} uncapped={marked?.life === undefined ? undefined : 'opened'}
         saves={lifeItems.length > 0 ? { kind: 'life', item: person.slug, text: `${f ? 'حياتها' : 'حياته'}: ${sentenceName(person)}` } : undefined}
         lead={linked && <OpenButton label={f ? 'افتح حياتها' : 'افتح حياته'} onPress={() => goTo({ pathname: '/life', params: { slugs: person.slug } })} />}>
         <PersonLife person={person} palette={palette} linked={linked} marked={marked?.life} onPerson={onPerson} />
@@ -375,7 +376,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
 
     {places.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'أماكنها' : 'أماكنه'} palette={palette} pad={0} gap={0} bleed onSpot={onSpot} source={placesSources(places, person, lifeItems)}>
+      <Part head={head} n={++n} title={f ? 'أماكنها' : 'أماكنه'} uncapped="home" palette={palette} pad={0} gap={0} bleed onSpot={onSpot} source={placesSources(places, person, lifeItems)}>
         <BattleMap places={places.map(battle => ({ name: battle.place!.name, at: battle.place!.at }))} palette={palette}
           onPin={names => { const at = places.find(battle => names.includes(battle.place!.name)); if (at && linked) openBattle(at.slug); }} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
@@ -385,11 +386,9 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
 
     {tieList.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette} bleed={tiesView === 'drawing'} onSpot={onSpot} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
+      <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette} bleed={tiesView === 'drawing'} uncapped={marked?.tie === undefined ? undefined : 'opened'} onSpot={onSpot} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
         above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} fill />}
-        row={linked && <>
-          <OpenButton label={f ? 'افتح صلاتها' : 'افتح صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />
-        </>}>
+        lead={linked && <OpenButton label={f ? 'افتح صلاتها' : 'افتح صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />}>
         {tiesView === 'drawing'
           ? <TiesRing slug={person.slug} width={width - 2 * PAGE_GUTTER} palette={palette} onPick={onPerson} onShow={setTie} marked={marked?.tie} />
           : tieList.map(tie => <Line key={tie.label} label={tie.label} palette={palette}><Names links={tie.links} palette={palette} onPerson={onPerson} onShow={showLink} /></Line>)}
@@ -407,7 +406,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     {hasTarjama(person.entry) && (
       <Part head={head} n={++n} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry)]} onSpot={onSpot}
         press={{ onPress: openTarjama, hint: f ? 'يفتح ترجمتها في سير أعلام النبلاء' : 'يفتح ترجمته في سير أعلام النبلاء' }}
-        row={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={openTarjama} />}>
+        lead={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={openTarjama} />}>
         <TarjamaCard slug={person.slug} palette={palette} />
       </Part>
     )}

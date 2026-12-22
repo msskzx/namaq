@@ -67,7 +67,7 @@ export function TafsirPassage({ ayah, palette, onClose, inline = false, selectab
   if (!passage) return null;
   if (inline) return <SadiText ayah={ayah} palette={palette} selectable={selectable} />;
   return (
-    <CardWithRow palette={palette} pad={[10, 14]} lead={<OpenInBook lead book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
+    <CardWithRow palette={palette} pad={[10, 14]} lead={onClose && <OpenInBook lead book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
       onPress={onClose ? () => { onClose(); openBookAt('sadi', ayah); } : undefined} accessibilityHint={onClose ? 'يقرأ التفسير في الكتاب' : undefined}
       source={tafsirSources(passage)}>
       <QuoteBar palette={palette}><SadiText ayah={ayah} palette={palette} selectable={!onClose} /></QuoteBar>

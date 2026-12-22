@@ -174,7 +174,7 @@ export function SahihKitabList({ book, onOpen, onOpenBab, mark, open, found, her
   const longest = Math.max(1, ...book.kitabs.map(sizeOf));
   const last = showHere ? lastOpened(book.slug) : undefined;
   return (
-    <CardWithRow palette={palette} pad={[8, 14]} source={source}>
+    <CardWithRow uncapped="later" palette={palette} pad={[8, 14]} source={source}>
       <View>
         <View style={{ position: 'absolute', right: 13.5, top: 20, bottom: 20, width: 1, backgroundColor: palette.rule }} />
         {book.kitabs.filter(kitab => !found || found.has(kitab.n)).map(kitab => {

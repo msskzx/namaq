@@ -244,7 +244,7 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
     pad={18} gap={12} palette={palette}><DhikrBody item={item} virtue={false} palette={palette} /></PassageShare>;
   return (
     <View style={{ gap: 16 }}>
-      <CardWithRow palette={palette} pad={18} gap={12} outline={done ? palette.green : undefined} source={[source]}
+      <CardWithRow uncapped="home" palette={palette} pad={18} gap={12} outline={done ? palette.green : undefined} source={[source]}
         onPress={counting?.onTap} onLongPress={counting && quran ? holdOpensAyahMenu : undefined}
         accessibilityRole={counting ? 'button' : undefined} accessibilityLabel={counting ? `${countLabel(item, count)}${item.steps ? '' : `، ${dhikrLabel(item)}`}` : undefined}
         lead={quran ? meter : undefined}
@@ -252,7 +252,7 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
         <DhikrBody item={item} lit={now?.step.quote} virtue={false} onTap={counting?.onTap} palette={palette} />
         {!quran && meter ? <View style={{ paddingTop: 10, borderTopWidth: 1, borderColor: `${palette.rule}66` }}>{meter}</View> : null}
       </CardWithRow>
-      <SharedCard palette={palette} pad={18} source={[adhkarReportSource(item)]} shareLabel="شارك الحديث">
+      <SharedCard uncapped="home" palette={palette} pad={18} source={[adhkarReportSource(item)]} shareLabel="شارك الحديث">
         <Preserved passage={dhikrReport(item)} quran={palette.quote} lit={dhikrSayingParts(item)} band={bandTone(palette, 'mark')}
           style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right' }} />
       </SharedCard>
