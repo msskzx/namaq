@@ -23,7 +23,7 @@ type Row = (open: () => void) => ReactNode;
 
 function Rows({ people, palette, line, role, each }: Required<RowsProps> & { role: 'button' | 'link'; each: (person: AppPerson, row: Row) => ReactNode }) {
   return (
-    <Card palette={palette} pad={[0, 14]}>
+    <Card uncapped="later" palette={palette} pad={[0, 14]}>
       {people.map((person, i) => {
         const muted = line(person);
         const row: Row = open => (

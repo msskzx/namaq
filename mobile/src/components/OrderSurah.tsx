@@ -140,7 +140,7 @@ export function SurahCard({ surah, palette, joined = true, hint = false }: { sur
   const opening = orderSurahList()[surah - 1].opening.length;
   const skipped = Math.max(0, count - opening - 1);
   return (
-    <Card palette={palette} gap={6}>
+    <Card uncapped="later" palette={palette} gap={6}>
       {joined && surah > 1 && <EndingHead surah={surah - 1} palette={palette} hint={hint} />}
       {joined && surah > 1 && <FlowAyat keys={[`${surah - 1}:${lastOf(surah - 1)}`]} palette={palette} color={palette.muted} />}
       <FlowHead surah={surah} joined={joined && surah > 1} palette={palette} hint={hint} />

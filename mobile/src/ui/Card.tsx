@@ -29,6 +29,7 @@ function useLifted() {
 }
 
 export const CARD_FADE = 72;
+export const useCardCap = () => Math.round(useWindowDimensions().height * CARD_CAP_SHARE);
 
 export type Uncapped = 'home' | 'task' | 'short' | 'opened' | 'later';
 
@@ -38,7 +39,7 @@ export type CardEnd =
   | { uncapped?: Uncapped; lead?: React.ReactNode; whole: React.ReactNode; bare?: false }
   | { uncapped?: undefined; lead?: React.ReactNode; whole?: React.ReactNode; bare: true };
 
-export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sourceLine, foot, bare = false, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & CardEnd & {
+export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sourceLine, foot, bare = false, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children' | 'uncapped'> & CardEnd & {
   row?: React.ReactNode;
   menu?: MoreItem[];
   source?: Source[];
@@ -50,11 +51,9 @@ export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sou
   const sourceSlot = useMemo(() => ({ set: (id: string, given: Source[] | null) => setHanded(now => keyed(now, id, given)) }), []);
   const inner = handed.flatMap(([, given]) => given);
   const own = source ?? [];
-  const { height: screen } = useWindowDimensions();
-  const most = Math.round(screen * CARD_CAP_SHARE);
+  const most = useCardCap();
   const [tall, setTall] = useState(0);
   const linked = useLinked();
-  const id = useId();
   const cuts = linked && !uncapped && (!!lead || !!cut);
   const capped = cuts && tall > most + 1;
   const { palette } = card;
@@ -74,7 +73,7 @@ export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sou
     <View style={{ gap: 4 }}>
       <SourceSlotContext.Provider value={sourceSlot}>
         <RowSlot.Provider value={slot}>
-          {bare ? children : <Card testID="feed-card" id={uncapped && `${uncapped}-${id}`} {...card}>
+          {bare ? children : <Card testID="feed-card" uncapped={uncapped} {...card}>
             {cuts ? (
               <CutWindow most={most} fade={CARD_FADE} palette={palette} gap={card.gap} onTall={setTall}>{children}</CutWindow>
             ) : children}
@@ -97,7 +96,7 @@ function keyed<T>(now: [string, T][], id: string, value: T | null): [string, T][
 
 export const CARD_PAD = 14;
 
-export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, bleed = false, style, children, testID, id,
+export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, bleed = false, style, children, testID, uncapped,
   onPress, onLongPress, onLayout, ref, accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState }: {
   palette: Palette;
   pad?: number | [number, number];
@@ -113,7 +112,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
   testID?: string;
-  id?: string;
+  uncapped?: Uncapped;
   onPress?: (event: GestureResponderEvent) => void;
   onLongPress?: (event: GestureResponderEvent) => void;
   onLayout?: (event: LayoutChangeEvent) => void;
@@ -123,6 +122,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   accessibilityHint?: string;
   accessibilityState?: { selected?: boolean; disabled?: boolean; expanded?: boolean };
 }) {
+  const id = useId();
   const inside = useContext(InsideCard);
   const outer = useContext(OuterCardContext);
   const own = useRef<ComponentRef<typeof View>>(null);
@@ -142,7 +142,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
     onLayout?.(event);
   };
   const look = cardLook(palette, { nested, bleed, atTop, pad, gap, spine, picked, dashed, outline, faded, clip });
-  const a11y = { accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card'), id };
+  const a11y = { accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card'), id: uncapped && `${uncapped}-${id}` };
   const both = (view: ComponentRef<typeof View> | null) => {
     own.current = view;
     if (typeof ref === 'function') ref(view);

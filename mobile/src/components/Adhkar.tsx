@@ -143,7 +143,7 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
   return (
     <View style={{ gap: GAP }}>
       {found
-        ? <Card palette={palette} pad={[4, 14]} gap={0}>
+        ? <Card uncapped="later" palette={palette} pad={[4, 14]} gap={0}>
           {found.length
             ? found.map((item, i) => {
               const occasion = ADHKAR_TABS.find(tab => item.occasions.includes(tab))!;
@@ -151,7 +151,7 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
             })
             : <Text style={{ color: palette.muted, fontSize: 15, paddingVertical: 12 }}>لا ذكر بهذه الكلمات.</Text>}
         </Card>
-        : <Card palette={palette} pad={[4, 14]} gap={0}>
+        : <Card uncapped="later" palette={palette} pad={[4, 14]} gap={0}>
           {ADHKAR_TABS.map((occasion, i) => {
             const Icon = ADHKAR_ICONS[occasion];
             const all = adhkarFor(occasion).length;
@@ -194,7 +194,7 @@ function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; pa
         {reminder && <IconButton name="ذكّرني" Icon={bell.on ? Bell : BellOff} label={reminder.label} onPress={bell.toggle} on={bell.on} />}
       </View>
       {bell.blocked && <Button variant="plain" Icon={BellOff} label="التنبيهات موقوفة، فاسمح بها من إعدادات الجوال" onPress={openPhoneSettings} />}
-      <Card palette={palette} pad={[0, 16]} gap={0}>
+      <Card uncapped="later" palette={palette} pad={[0, 16]} gap={0}>
         {items.map((item, i) => <DhikrRow key={item.id} item={item} occasion={occasion} said={saidCount(count, saidKey(occasion, item.id))} first={i === 0} palette={palette} />)}
       </Card>
       <Text style={{ color: palette.muted, fontSize: 13 }}>{BOOK_NOTE}</Text>

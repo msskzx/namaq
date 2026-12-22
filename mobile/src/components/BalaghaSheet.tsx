@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { bandTone } from '@/lib/marks';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { num } from '@shared/quran/arabicNumber';
 import { partLit } from '@shared/quran/quranText/bands';
 import { ITQAN_BOOK, ITQAN_EDITION, itqanCredit, itqanInBook, itqanPage, itqanPassage, type ItqanParagraph } from '@shared/quran/itqanBalagha';
+import { openingOf } from '@shared/bookText';
+import { quotedUpTo } from '@shared/quran/quotedUpTo';
 import Preserved from '@/ui/Preserved';
 import { KASHSHAF_BOOK, KASHSHAF_EDITION, kashshafAt, kashshafCredit, kashshafPage, kashshafSentences, litWords, type KashshafData } from '@shared/quran/kashshaf';
 import { bookState, readBook, useBooks } from '@/lib/books';
@@ -16,7 +18,7 @@ import { BookList } from './Books';
 import LoadingDots from '@/ui/LoadingDots';
 import OpenInBook from '@/ui/OpenInBook';
 import LitAyat from './quran/text/LitAyat';
-import Card, { CardWithRow } from '@/ui/Card';
+import Card, { CARD_FADE, CardWithRow, useCardCap } from '@/ui/Card';
 import Tabs from '@/ui/Tabs';
 import Folded from '@/ui/Folded';
 import Pickable from '@/ui/Pickable';
@@ -53,7 +55,7 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
       </Card>
       {tabs && <Tabs options={(['itqan', 'kashshaf'] as const).map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setSpan([]); onShown?.(book); }} palette={palette} />}
       {book === 'itqan'
-        ? <Itqan paragraphs={paragraphs} palette={palette} onSpan={setSpan} onTerm={onTerm} onClose={onClose} inline={inline} />
+        ? <Itqan paragraphs={paragraphs} words={words} palette={palette} onSpan={setSpan} onTerm={onTerm} onClose={onClose} inline={inline} />
         : <Kashshaf ayah={ayah} palette={palette} onSpan={setSpan} onClose={onClose} inline={inline} />}
     </>
   );
@@ -69,22 +71,25 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
   );
 }
 
-function Itqan({ paragraphs, palette, onSpan, onTerm, onClose, inline }: { paragraphs: ItqanParagraph[]; palette: Palette; onSpan: (span: [number, number][]) => void; onTerm?: (term: string | null) => void; onClose?: () => void; inline: boolean }) {
+function Itqan({ paragraphs, words, palette, onSpan, onTerm, onClose, inline }: { paragraphs: ItqanParagraph[]; words: string[]; palette: Palette; onSpan: (span: [number, number][]) => void; onTerm?: (term: string | null) => void; onClose?: () => void; inline: boolean }) {
   const [picked, setPicked] = useState(0);
+  const [under, setUnder] = useState<Record<string, boolean>>({});
   useOnChange([paragraphs, picked, onSpan], () => onSpan(paragraphs[picked]?.words ?? []));
   useOnChange([paragraphs, picked, onTerm], () => { const paragraph = paragraphs[picked]; onTerm?.(paragraph ? itqanParagraphTerm(paragraph) : null); });
   if (!paragraphs.length) return <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 16 }}>لم يستشهد السيوطي بهذه الآية في أنواع البلاغة.</Text>;
   const shown = inline ? [paragraphs[picked] ?? paragraphs[0]] : paragraphs;
   const cards = shown.map((paragraph, at) => {
     const i = inline ? picked : at;
+    const name = `${paragraph.id}/${i}`;
+    const quoted = inline || !onClose ? undefined : quotedUpTo(paragraph.text, words, paragraph.words);
     return (
-    <CardWithRow key={`${paragraph.id}/${i}`} palette={palette} pad={[10, 14]} picked={!inline && picked === i && paragraphs.length > 1} lead={inline || !onClose ? undefined : <OpenInBook lead book="itqan" printed={itqanInBook(paragraph).printed} words={itqanInBook(paragraph).words} onClose={onClose} palette={palette} />} row={inline ? undefined : <TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
+    <CardWithRow key={name} uncapped={quoted === null || under[name] ? 'opened' : undefined} palette={palette} pad={[10, 14]} picked={!inline && picked === i && paragraphs.length > 1} lead={inline || !onClose ? undefined : <OpenInBook lead book="itqan" printed={itqanInBook(paragraph).printed} words={itqanInBook(paragraph).words} onClose={onClose} palette={palette} />} row={inline ? undefined : <TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
       source={[{ line: ITQAN_BOOK, quotes: [{ text: '', cite: itqanCredit(paragraph), url: itqanPage(paragraph), read: itqanInBook(paragraph) },
         { text: `${ITQAN_BOOK}، ${ITQAN_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث. الفقرة كاملة كما في الكتاب، والعنوان عنوانه.` }] }]}>
       <Pickable picked={picked === i} onPick={() => setPicked(i)}>
-      <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22, textAlign: 'right' }}>{paragraph.heading ? `«${paragraph.heading}» · ${paragraph.kind}` : paragraph.kind}</Text>
-      <Preserved passage={itqanPassage(paragraph)} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+        <ItqanText paragraph={paragraph} palette={palette} />
       </Pickable>
+      {quoted && under[name] === undefined && <QuoteReach paragraph={paragraph} upTo={quoted} palette={palette} onReach={hidden => setUnder(now => ({ ...now, [name]: hidden }))} />}
       {paragraph.matches.length > 0 && (
         <Folded credit={`مواضع الشاهد في القرآن: ${num(paragraph.matches.length)}، ولم يعيّن السيوطي أحدها`} palette={palette}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingTop: 4 }}>
@@ -110,6 +115,25 @@ function Itqan({ paragraphs, palette, onSpan, onTerm, onClose, inline }: { parag
       </View>
       {cards}
     </>
+  );
+}
+
+function ItqanText({ paragraph, upTo = paragraph.text, palette }: { paragraph: ItqanParagraph; upTo?: string; palette: Palette }) {
+  return (
+    <>
+      <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22, textAlign: 'right' }}>{paragraph.heading ? `«${paragraph.heading}» · ${paragraph.kind}` : paragraph.kind}</Text>
+      <Preserved passage={openingOf(itqanPassage(paragraph), upTo)} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+    </>
+  );
+}
+
+function QuoteReach({ paragraph, upTo, palette, onReach }: { paragraph: ItqanParagraph; upTo: string; palette: Palette; onReach: (hidden: boolean) => void }) {
+  const seen = useCardCap() - CARD_FADE;
+  return (
+    <View pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 }}
+      onLayout={(event: LayoutChangeEvent) => onReach(event.nativeEvent.layout.height > seen)}>
+      <ItqanText paragraph={paragraph} upTo={upTo} palette={palette} />
+    </View>
   );
 }
 
