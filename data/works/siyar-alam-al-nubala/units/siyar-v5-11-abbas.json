@@ -369,6 +369,98 @@
       "page": "90",
       "layer": "MAIN",
       "exact": "فَهَذَا خَيْرٌ مِمَّا أُخِذَ مِنِّي، وَلاَ أَدْرِي مَا يُصْنَعُ فِي الآخِرَةِ"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "قِيْلَ: إِنَّهُ أَسْلَمَ قَبْلَ الهِجْرَةِ، وَكَتَمَ إِسْلاَمَهُ، وَخَرَجَ مَعَ قَوْمِهِ إِلَى بَدْرٍ، فَأُسِرَ يَوْمَئِذٍ، فَادَّعَى أَنَّهُ مُسْلِمٌ، فَاللهُ أَعْلَمُ."
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "قِيْلَ",
+      "suffix": ": إِنَّه"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "بَدْرٍ",
+      "prefix": "ِ إِلَى "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "فَأُسِرَ",
+      "prefix": "بَدْرٍ، "
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "83",
+      "layer": "MAIN",
+      "exact": "قَالَ ابْنُ إِسْحَاقَ: وَكَانَ أَكْثَرُ الأُسَارَى فِدَاءً يَوْمَ بَدْرٍ العَبَّاسُ، افْتَدَى نَفْسَهُ بِمائَةِ أُوْقِيَّةٍ مِنْ ذَهَبٍ."
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "83",
+      "layer": "MAIN",
+      "exact": "قَالَ ابْنُ إِسْحَاقَ: وَكَانَ أَكْثَرُ"
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "وَلَيْسَ هُوَ فِي عِدَادِ الطُّلَقَاءِ؛ فَإِنَّهُ كَانَ قَدْ قَدِمَ إِلَى النَّبِيِّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- قَبْلَ الفَتْحِ؛ أَلاَ تَرَاهُ أَجَارَ أَبَا سُفْيَانَ بنَ حَرْبٍ."
+    },
+    {
+      "id": "at_sp8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "87",
+      "layer": "MAIN",
+      "exact": "ثُمَّ خَرَجَ العَبَّاسُ بَعْدَ ذَلِكَ، فَلَحِقَ بِالنَّبِيِّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- فَأَطْعَمَهُ بِخَيْبَرَ مائَتَيْ وَسْقٍ كُلَّ سَنَةٍ، ثُمَّ خَرَجَ مَعَهُ إِلَى فَتْحِ مَكَّةَ"
+    },
+    {
+      "id": "at_sp9",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "87",
+      "layer": "MAIN",
+      "exact": "قَالَ ابْنُ سَعْدٍ: فَقَالَ لِي مُحَمَّدُ بنُ عُمَرَ: هَذَا وَهْمٌ"
+    },
+    {
+      "id": "at_sp10",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "87",
+      "layer": "MAIN",
+      "exact": "فَتْحِ مَكَّةَ",
+      "prefix": "ُ إِلَى "
+    },
+    {
+      "id": "at_sp11",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "95",
+      "layer": "MAIN",
+      "exact": "وَهُوَ الَّذِي أَمَرَهُ النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- أَن يَهْتِفَ يَوْمَ حُنَيْنٍ: يَا أَصْحَابَ الشَّجَرَةِ"
     }
   ],
   "reports": [
@@ -497,6 +589,45 @@
       ],
       "origin": {
         "mention": "p2asr2_o"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v5-11-abbas",
+      "ordinal": 11,
+      "voice": "REPORTED_ANONYMOUS",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r2",
+      "unit": "siyar-v5-11-abbas",
+      "ordinal": 12,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp6"
+      ],
+      "origin": {
+        "mention": "at_m4"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r3",
+      "unit": "siyar-v5-11-abbas",
+      "ordinal": 13,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp9"
+      ],
+      "origin": {
+        "mention": "at_m5"
       },
       "chainState": "DEFERRED"
     }
@@ -648,6 +779,46 @@
         "p2asr2_w3"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st2",
+      "report": "at_r2",
+      "spans": [
+        "at_sp5"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st3",
+      "report": "r_ab0",
+      "spans": [
+        "at_sp7"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st4",
+      "report": "at_r3",
+      "spans": [
+        "at_sp8"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st5",
+      "report": "r_ab0",
+      "spans": [
+        "at_sp11"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -853,6 +1024,55 @@
       "exact": "العَبَّاسُ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "قِيْلَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "بَدْرٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp1",
+      "exact": "قَوْمِهِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m4",
+      "parent": "at_sp6",
+      "exact": "ابْنُ إِسْحَاقَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m5",
+      "parent": "at_sp9",
+      "exact": "مُحَمَّدُ بنُ عُمَرَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m6",
+      "parent": "at_sp8",
+      "exact": "فَتْحِ مَكَّةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m7",
+      "parent": "at_sp8",
+      "exact": "العَبَّاسُ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -1099,6 +1319,42 @@
     {
       "id": "p2asr2_i_s0",
       "mention": "p2asr2_o",
+      "agent": "al-abbas-ibn-abd-al-muttalib",
+      "basis": [
+        {
+          "span": "sp_ab_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m6",
+      "event": "fath-makkah",
+      "basis": [
+        {
+          "span": "at_sp10",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i3",
+      "mention": "at_m7",
       "agent": "al-abbas-ibn-abd-al-muttalib",
       "basis": [
         {
@@ -1368,7 +1624,8 @@
         "object": "m_ab_hunayn"
       },
       "restsOn": [
-        "st_ab_hunayn"
+        "st_ab_hunayn",
+        "at_st5"
       ],
       "status": "PROPOSED"
     },
@@ -1544,6 +1801,45 @@
       },
       "restsOn": [
         "p2asr2_st"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_ab",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m2",
+        "with": "at_m3"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "m_ab",
+      "predicate": "CAPTURED_IN",
+      "value": {
+        "object": "at_m2",
+        "said": "at_sp4"
+      },
+      "restsOn": [
+        "at_st1",
+        "at_st2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a3",
+      "subject": "at_m7",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m6"
+      },
+      "restsOn": [
+        "at_st4"
       ],
       "status": "PROPOSED"
     }

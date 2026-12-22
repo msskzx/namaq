@@ -1,0 +1,264 @@
+{
+  "unit": {
+    "id": "siyar-sira-qissat-salman",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "83",
+        "heading": "[قصة سلمان الفارسي:]"
+      },
+      "to": {
+        "page": "95",
+        "heading": "[ذكر مبعثه صلى الله عليه وسلم:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "86",
+      "layer": "MAIN",
+      "exact": "وحبسني الرق حتى فاتتني بدر وأحد، ثم شهدت الخندق، ثم لم يفتني معه مشهد."
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "83",
+      "layer": "MAIN",
+      "exact": "قال: حدثني سلمان الفارسي، قال: كنت رجلا"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "86",
+      "layer": "MAIN",
+      "exact": "بدر",
+      "prefix": "فاتتني "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "86",
+      "layer": "MAIN",
+      "exact": "وحبسني الرق",
+      "prefix": "سلمان. "
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "86",
+      "layer": "MAIN",
+      "exact": "فاتتني",
+      "prefix": "لرق حتى "
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "86",
+      "layer": "MAIN",
+      "exact": "وأحد",
+      "prefix": "تني بدر "
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "86",
+      "layer": "MAIN",
+      "exact": "الخندق",
+      "prefix": "ثم شهدت "
+    },
+    {
+      "id": "at_sp8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "86",
+      "layer": "MAIN",
+      "exact": "شهدت",
+      "prefix": "أحد، ثم "
+    }
+  ],
+  "reports": [
+    {
+      "id": "at_r1",
+      "unit": "siyar-sira-qissat-salman",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "سلمان الفارسي",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "بدر",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp1",
+      "exact": "فاتتني",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m4",
+      "parent": "at_sp1",
+      "exact": "وأحد",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m5",
+      "parent": "at_sp1",
+      "exact": "الخندق",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m6",
+      "parent": "at_sp1",
+      "exact": "شهدت",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m3",
+      "agent": "salman-al-farisi",
+      "basis": [
+        {
+          "span": "at_sp5",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i3",
+      "mention": "at_m4",
+      "event": "uhud",
+      "basis": [
+        {
+          "span": "at_sp6",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i4",
+      "mention": "at_m5",
+      "event": "khandaq",
+      "basis": [
+        {
+          "span": "at_sp7",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i5",
+      "mention": "at_m6",
+      "agent": "salman-al-farisi",
+      "basis": [
+        {
+          "span": "at_sp8",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "at_a1",
+      "subject": "at_m3",
+      "predicate": "ABSENT_FROM",
+      "value": {
+        "object": "at_m2",
+        "said": "at_sp4"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "at_m3",
+      "predicate": "ABSENT_FROM",
+      "value": {
+        "object": "at_m4",
+        "said": "at_sp4"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a3",
+      "subject": "at_m6",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m5"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}

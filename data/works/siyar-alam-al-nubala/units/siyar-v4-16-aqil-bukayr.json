@@ -135,6 +135,23 @@
       "layer": "MAIN",
       "exact": "وَهُوَ ابْنُ أَرْبَعٍ وَثَلاَثِيْنَ سَنَةً",
       "prefix": "شَهِيْداً، "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "186",
+      "layer": "MAIN",
+      "exact": "قَتَلَهُ مَالِكُ بنُ زُهَيْرٍ الجُشَمِيُّ"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "186",
+      "layer": "MAIN",
+      "exact": "قَتَلَهُ",
+      "suffix": " مَالِكُ"
     }
   ],
   "reports": [
@@ -228,6 +245,14 @@
         "sp_aq_badr"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "r_aq0",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -570,6 +595,20 @@
         ]
       },
       "restsOn": [
+        "st_aq_badr"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_aq",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "m_aq_badr",
+        "said": "at_sp2"
+      },
+      "restsOn": [
+        "at_st1",
         "st_aq_badr"
       ],
       "status": "PROPOSED"

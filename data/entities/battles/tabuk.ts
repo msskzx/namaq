@@ -23,34 +23,8 @@ const tabuk = {
   nameTransliterated: 'Expedition of Tabuk',
   participants: [
     { person: 'abu-bakr-as-siddiq', isMuslim: true, claims: legacyUnreviewed },
-    { person: 'prophet-muhammad', isMuslim: true, claims: ['prophet/tabuk'] },
     { person: 'umar-ibn-al-khattab', isMuslim: true, claims: legacyUnreviewed },
     { person: 'uthman-ibn-affan', isMuslim: true, claims: legacyUnreviewed },
-    {
-      person: 'ali-ibn-abi-talib',
-      isMuslim: true,
-      relation: 'ABSENT_FROM',
-      status: ['ABSENT_EXCUSED'],
-      claims: ['ali/tabuk-absence'],
-    },
-    {
-      person: 'abu-dharr-al-ghifari',
-      isMuslim: true,
-      summary: {
-        value: 'أَبْطَأْتُ فِي غَزْوَةِ تَبُوْكٍ، مِنْ عَجَفِ بَعِيْرِي. وَتَلَوَّمَ بَعِيْرُ أَبِي ذَرٍّ، فَلَمَّا أَبْطَأَ عَلَيْهِ أَخَذَ مَتَاعَهُ، فَجَعَلَهُ عَلَى ظَهْرِهِ، وَخَرَجَ يَتْبَعُ رَسُوْلَ اللهِ',
-        claims: ['abu-dharr-al-ghifari-siyar10/tabuk'],
-      },
-      claims: ['abu-dharr-al-ghifari-siyar10/tabuk'],
-    },
-    {
-      person: 'abbad-ibn-bishr',
-      isMuslim: true,
-      summary: {
-        value: 'وَجَعَلَهُ عَلَى حَرَسِهِ فِي غَزْوَةِ تَبُوْكٍ،',
-        claims: ['abbad-ibn-bishr-siyar73/tabuk'],
-      },
-      claims: ['abbad-ibn-bishr-siyar73/tabuk'],
-    },
   ],
 } satisfies CatalogBattle;
 

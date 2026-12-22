@@ -20,13 +20,14 @@ export function citesOf(value: unknown, found: Cite[] = []): Cite[] {
 const DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const number = (digits: string) => Number([...digits].map(digit => DIGITS.includes(digit) ? DIGITS.indexOf(digit) : digit).join(''));
 export const EDITORS_HEADING = 'من عناوين المحققين';
-const LABEL = new RegExp(`^سير أعلام النبلاء، (السيرة|ج) ([٠-٩0-9]+)، ص (.+?)(?:، ${EDITORS_HEADING})?$`);
+const LABEL = new RegExp(`^سير أعلام النبلاء، (?:(السيرة|ج) ([٠-٩0-9]+)|سيرة الخلفاء الراشدين)، ص (.+?)(?:، ${EDITORS_HEADING})?$`);
 const SHAMELA_PARTS_BEFORE = 3;
+const CALIPHS_VOLUME = 3;
 
 export function citedPages(cite: string): CitedPages {
   const label = LABEL.exec(cite);
   if (!label) throw new Error(`not a Siyar page label: ${cite}`);
-  const volume = number(label[2]) + (label[1] === 'ج' ? SHAMELA_PARTS_BEFORE : 0);
+  const volume = label[1] ? number(label[2]) + (label[1] === 'ج' ? SHAMELA_PARTS_BEFORE : 0) : CALIPHS_VOLUME;
   const pages = label[3].split(/,\s*/).flatMap(part => {
     const [from, to = from] = part.split(/[-–]/).map(each => number(each.trim()));
     if (!(from > 0) || to < from) throw new Error(`bad pages in ${cite}`);

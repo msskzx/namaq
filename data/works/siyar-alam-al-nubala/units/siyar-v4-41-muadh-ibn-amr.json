@@ -152,6 +152,39 @@
       "page": "250",
       "layer": "MAIN",
       "exact": "إِنِّي لَوَاقِفٌ يَوْمَ بَدْرٍ فِي الصَّفِّ"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "250",
+      "layer": "MAIN",
+      "exact": "جَعَلْتُ أَبَا جَهْلٍ يَوْمَ بَدْرٍ مِنْ شَأْنِي، فَلَمَّا أَمْكَنَنِي، حَمَلْتُ عَلَيْهِ، فَضَرَبْتُهُ، فَقَطَعْتُ قَدَمَهُ بِنِصْفِ سَاقِهِ.\n\nوَضَرَبَنِي ابْنُهُ عِكْرِمَةُ بنُ أَبِي جَهْلٍ عَلَى عَاتِقِي، فَطَرَحَ يَدِي"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "250",
+      "layer": "MAIN",
+      "exact": "وَعَنْ مُعَاذِ بنِ عَمْرٍو، قَالَ"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "250",
+      "layer": "MAIN",
+      "exact": "بَدْرٍ",
+      "prefix": "هْلٍ يَوْمَ "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "250",
+      "layer": "MAIN",
+      "exact": "وَضَرَبَنِي ابْنُهُ عِكْرِمَةُ بنُ أَبِي جَهْلٍ عَلَى عَاتِقِي، فَطَرَحَ يَدِي"
     }
   ],
   "reports": [
@@ -191,6 +224,19 @@
       "isnadSpan": "sp_ma_sahih_isnad",
       "origin": {
         "mention": "m_ma_awf"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v4-41-muadh-ibn-amr",
+      "ordinal": 4,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
       },
       "chainState": "DEFERRED"
     }
@@ -236,6 +282,14 @@
         "sp_ma_salab_badr",
         "sp_ma_both",
         "sp_ma_salab"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
       ],
       "role": "TRANSMITTED"
     }
@@ -296,6 +350,27 @@
       "exact": "مُعَاذِ بنِ عَمْرٍو",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "مُعَاذِ بنِ عَمْرٍو",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "بَدْرٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp1",
+      "exact": "جَعَلْتُ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -382,6 +457,30 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m3",
+      "agent": "muadh-ibn-amr-ibn-al-jumuh",
+      "basis": [
+        {
+          "span": "sp_ma_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -463,7 +562,8 @@
         "object": "m_ma_badr"
       },
       "restsOn": [
-        "st_ma_ishaq_badr"
+        "st_ma_ishaq_badr",
+        "at_st1"
       ],
       "status": "PROPOSED"
     },
@@ -479,6 +579,19 @@
       },
       "restsOn": [
         "st_ma_salab"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m3",
+      "predicate": "INJURED_IN",
+      "value": {
+        "object": "at_m2",
+        "said": "at_sp4"
+      },
+      "restsOn": [
+        "at_st1"
       ],
       "status": "PROPOSED"
     }

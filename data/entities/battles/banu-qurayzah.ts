@@ -21,18 +21,11 @@ const banuQurayzah = {
     },
   ],
   participants: [
-    { person: 'saad-ibn-muadh', isMuslim: true, status: ['MARTYRED'], claims: ['saad-muadh/qurayzah-judgement'] },
     // Carried from the old seed when these people left it; no batch places
     // them here yet.
     { person: 'ali-ibn-abi-talib', isMuslim: true, claims: legacyUnreviewed },
     { person: 'prophet-muhammad', isMuslim: true, claims: legacyUnreviewed },
     { person: 'al-abbas-ibn-abd-al-muttalib', isMuslim: true, claims: legacyUnreviewed },
-    {
-      person: 'az-zubayr-ibn-al-awwam',
-      isMuslim: true,
-      summary: { value: 'يَمُرُّ إِلَى بَنِي قُرَيْظَةَ، فَيُقَاتِلُهُمْ', claims: ['zubayr/banu-qurayzah'] },
-      claims: ['zubayr/banu-qurayzah'],
-    },
   ],
 } satisfies CatalogBattle;
 

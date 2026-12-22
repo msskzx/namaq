@@ -279,6 +279,31 @@
       "layer": "MAIN",
       "exact": "أَبَا المَسَاكِيْنِ",
       "prefix": "جَعْفَراً "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "209",
+      "layer": "MAIN",
+      "exact": "ثُمَّ أَخَذَ اللِّوَاءَ جَعْفَرٌ، فَشَدَّ عَلَى النَّاسِ حَتَّى قُتِلَ"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "208",
+      "layer": "MAIN",
+      "exact": "حَدَّثَنَا أَبُو قَتَادَةَ، قَالَ:\n\nبَعَثَ"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "209",
+      "layer": "MAIN",
+      "exact": "حَتَّى قُتِلَ",
+      "prefix": "لنَّاسِ "
     }
   ],
   "reports": [
@@ -370,6 +395,19 @@
         "mention": "m_j_ibnumar"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v4-34-jaafar",
+      "ordinal": 8,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -451,6 +489,14 @@
       "report": "r_j_wings",
       "spans": [
         "sp_j_wings"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
       ],
       "role": "TRANSMITTED"
     }
@@ -621,6 +667,20 @@
       "id": "m_j_wings",
       "parent": "sp_j_wings",
       "exact": "ذِي الجَنَاحَيْنِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "أَبُو قَتَادَةَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "جَعْفَرٌ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -838,6 +898,18 @@
         {
           "span": "sp_j_abd_ibn_j",
           "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "agent": "jaafar-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "sp_j_heading",
+          "role": "SAME_WORK_EXPLICIT"
         }
       ],
       "status": "PROPOSED"
@@ -1085,6 +1157,20 @@
       },
       "restsOn": [
         "st_j_wings"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m2",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "m_j_mutah",
+        "said": "at_sp3"
+      },
+      "restsOn": [
+        "at_st1",
+        "st_j_mutah"
       ],
       "status": "PROPOSED"
     }

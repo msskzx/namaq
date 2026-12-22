@@ -29,7 +29,7 @@ const banuAlMustaliq = {
       of: ['siyar-sira-sanah-6#a_banu_al_mustaliq_year_3'],
     },
   ],
-  participants: [{ person: 'prophet-muhammad', isMuslim: true, claims: ['prophet/mustaliq'] }],
+  participants: [],
 } satisfies CatalogBattle;
 
 export default banuAlMustaliq;

@@ -154,6 +154,74 @@
       "layer": "MAIN",
       "exact": "مؤتة",
       "prefix": "حتى بعث إلى "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "173",
+      "layer": "MAIN",
+      "exact": "فذكر فتح مكة.",
+      "prefix": "لأنصار؟ "
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "173",
+      "layer": "MAIN",
+      "exact": "وجاء أبو سفيان، فقال: يا رسول الله: أبيدت خضراء قريش لا قريش بعد اليوم."
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "173",
+      "layer": "MAIN",
+      "exact": "إذ قال أبو هريرة"
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "173",
+      "layer": "MAIN",
+      "exact": "فتح مكة",
+      "prefix": "ر؟ فذكر "
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "192",
+      "layer": "MAIN",
+      "exact": "حديث حنين، حين سار إليهم رسول الله صلى الله عليه وسلم، وساروا إليه."
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "192",
+      "layer": "MAIN",
+      "exact": "قال يونس، عن ابن إسحاق"
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "192",
+      "layer": "MAIN",
+      "exact": "حنين",
+      "prefix": "عن حديث "
+    },
+    {
+      "id": "at_sp8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "192",
+      "layer": "MAIN",
+      "exact": "رسول الله صلى الله عليه وسلم",
+      "prefix": "ر إليهم "
     }
   ],
   "reports": [
@@ -201,6 +269,32 @@
       ],
       "origin": {
         "mention": "m_2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-sira-sanah-8",
+      "ordinal": 5,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp3"
+      ],
+      "origin": {
+        "mention": "at_m1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r2",
+      "unit": "siyar-sira-sanah-8",
+      "ordinal": 6,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp6"
+      ],
+      "origin": {
+        "mention": "at_m4"
       },
       "chainState": "DEFERRED"
     }
@@ -261,6 +355,23 @@
         "sp_9"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1",
+        "at_sp2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st2",
+      "report": "at_r2",
+      "spans": [
+        "at_sp5"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -310,6 +421,48 @@
       "id": "m_mutah_place",
       "parent": "sp_16",
       "exact": "مؤتة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp3",
+      "exact": "أبو هريرة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "فتح مكة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp2",
+      "exact": "أبو سفيان",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m4",
+      "parent": "at_sp6",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m5",
+      "parent": "at_sp5",
+      "exact": "حنين",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m6",
+      "parent": "at_sp5",
+      "exact": "رسول الله صلى الله عليه وسلم",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -370,6 +523,54 @@
       "basis": [
         {
           "span": "sp_2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "event": "fath-makkah",
+      "basis": [
+        {
+          "span": "at_sp4",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m3",
+      "agent": "abu-sufyan-ibn-harb",
+      "basis": [
+        {
+          "span": "siyar-v5-13-abu-sufyan#sp_af_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i3",
+      "mention": "at_m5",
+      "event": "hunayn",
+      "basis": [
+        {
+          "span": "at_sp7",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i4",
+      "mention": "at_m6",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "at_sp8",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -486,6 +687,30 @@
       },
       "restsOn": [
         "st_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m3",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m2"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "at_m6",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m5"
+      },
+      "restsOn": [
+        "at_st2"
       ],
       "status": "PROPOSED"
     }

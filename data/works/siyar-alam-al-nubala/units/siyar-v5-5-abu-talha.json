@@ -416,6 +416,79 @@
       "page": "34",
       "layer": "MAIN",
       "exact": "اسْتَنْفَرَنَا اللهُ وَأَمَرَنَا، شُيُوْخَنَا وَشَبَابَنَا، جَهِّزُوْنِي."
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "30",
+      "layer": "MAIN",
+      "exact": "قَالَ أَبُو طَلْحَةَ: لَقَدْ سَقَطَ السَّيْفُ مِنِّي يَوْمَ بَدْرٍ، لِمَا غَشِيَنَا مِنَ النُّعَاسِ"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "30",
+      "layer": "MAIN",
+      "exact": "قَالَ أَنَسٌ:\n\nقَالَ أَبُو طَلْحَةَ"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "32",
+      "layer": "MAIN",
+      "exact": "أَنَّ رَسُوْلَ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- قَالَ يَوْمَ حُنَيْنٍ: (مَنْ قَتَلَ قَتِيْلاً فَلَهُ سَلَبُهُ) .\n\nفَقَتَلَ أَبُو طَلْحَةَ يَوْمَئِذٍ عِشْرِيْنَ رَجُلاً، وَأَخَذَ أَسْلاَبَهُمْ"
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "32",
+      "layer": "MAIN",
+      "exact": "عَنْ أَنَسٍ:\n\nأَنَّ رَسُوْلَ اللهِ"
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "31",
+      "layer": "MAIN",
+      "exact": "أَنَّ أَبَا طَلْحَةَ كَانَ يَرْمِي بَيْنَ يَدَيْ رَسُوْلِ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- يَوْمَ أُحُدٍ، وَكَانَ رَجُلاً رَامِياً."
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "31",
+      "layer": "MAIN",
+      "exact": "ثَابِتٌ: عَنْ أَنَسٍ",
+      "suffix": ":"
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "31",
+      "layer": "MAIN",
+      "exact": "وَكَانَ رَامِياً شَدِيْدَ النَّزْعِ، كَسَرَ يَوْمَئِذٍ قَوْسَيْنِ أَوْ ثَلاَثَةً."
+    },
+    {
+      "id": "at_sp8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "31",
+      "layer": "MAIN",
+      "exact": "عَنْ أَنَسٍ، قَالَ:\n\nلَمَّا كَانَ يَوْمُ أُحُدٍ"
+    },
+    {
+      "id": "at_sp9",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "31",
+      "layer": "MAIN",
+      "exact": "ثُمَّ يُشْرِفُ إِلَى القَوْمِ، فَيَقُوْلُ أَبُو طَلْحَةَ: يَا نَبِيَّ اللهِ، بِأَبِي أَنْتَ، لاَ تُشْرِفْ، لاَ يُصِيْبُكَ سَهْمٌ، نَحْرِي دُوْنَ نَحْرِكَ."
     }
   ],
   "reports": [
@@ -608,6 +681,58 @@
         "mention": "p2nf_o"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v5-5-abu-talha",
+      "ordinal": 17,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r2",
+      "unit": "siyar-v5-5-abu-talha",
+      "ordinal": 18,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp4"
+      ],
+      "origin": {
+        "mention": "at_m2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r3",
+      "unit": "siyar-v5-5-abu-talha",
+      "ordinal": 19,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp6"
+      ],
+      "origin": {
+        "mention": "at_m3"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r4",
+      "unit": "siyar-v5-5-abu-talha",
+      "ordinal": 20,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp8"
+      ],
+      "origin": {
+        "mention": "at_m4"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -788,6 +913,46 @@
       "spans": [
         "p2nf_q",
         "p2nf_q2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st2",
+      "report": "at_r2",
+      "spans": [
+        "at_sp3"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st3",
+      "report": "at_r3",
+      "spans": [
+        "at_sp5"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st4",
+      "report": "at_r4",
+      "spans": [
+        "at_sp7"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st5",
+      "report": "at_r4",
+      "spans": [
+        "at_sp9"
       ],
       "role": "TRANSMITTED"
     }
@@ -1016,6 +1181,34 @@
       "exact": "أَبَا طَلْحَةَ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "أَبُو طَلْحَةَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp4",
+      "exact": "أَنَسٍ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp6",
+      "exact": "أَنَسٍ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m4",
+      "parent": "at_sp8",
+      "exact": "أَنَسٍ",
+      "occurrence": 1,
+      "role": "NARRATOR"
     }
   ],
   "identifications": [
@@ -1305,7 +1498,8 @@
         "st_at_ayan",
         "st_at_badr_urwa",
         "st_at_badr_musa",
-        "st_at_badr_ishaq"
+        "st_at_badr_ishaq",
+        "at_st1"
       ],
       "status": "PROPOSED"
     },
@@ -1345,7 +1539,10 @@
         "object": "m_at_uhud"
       },
       "restsOn": [
-        "st_at_uhud"
+        "st_at_uhud",
+        "at_st3",
+        "at_st4",
+        "at_st5"
       ],
       "status": "PROPOSED"
     },
@@ -1371,7 +1568,8 @@
         "object": "m_at_hunayn"
       },
       "restsOn": [
-        "st_at_hunayn"
+        "st_at_hunayn",
+        "at_st2"
       ],
       "status": "PROPOSED"
     },

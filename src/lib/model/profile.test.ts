@@ -102,9 +102,9 @@ describe('profilesFromModel on the al-Zubayr entry', () => {
   it('records each battle he is stated to have been in, with who reports it', () => {
     const battles = of('PARTICIPATED_IN');
     expect(battles.map((b) => b.objectMention).sort()).toEqual(
-      ['بَدْرٍ', 'بَدْرٍ', 'اليَرْمُوْكِ', 'الخَنْدَقِ', 'فَتْحِ مَكَّةَ'].sort(),
+      ['بَدْرٍ', 'بَدْرٍ', 'أحد', 'انتهى إلى حمراء الأسد', 'بَنِي قُرَيْظَةَ', 'الجَمَلِ', 'اليَرْمُوْكِ', 'الخَنْدَقِ', 'فَتْحِ مَكَّةَ'].sort(),
     );
-    expect(battles.map((b) => b.object).sort()).toEqual(['badr', 'badr', 'fath-makkah', 'khandaq', 'yarmuk']);
+    expect(battles.map((b) => b.object).sort()).toEqual(['badr', 'badr', 'banu-qurayzah', 'fath-makkah', 'ghazwah-hamra-al-asad', 'jamal', 'khandaq', 'uhud', 'yarmuk']);
     const origins = battles
       .flatMap((b) => b.origins)
       .map((o) => ('mention' in o ? o.mention : 'author' in o ? o.author : ''));

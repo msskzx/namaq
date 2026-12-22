@@ -374,6 +374,14 @@
       "page": "309",
       "layer": "MAIN",
       "exact": "وَكَانَ جَهِيْرَ الصَّوْتِ، خَطِيْباً بَلِيْغاً"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "309",
+      "layer": "MAIN",
+      "exact": "وَبَيْعَةَ الرُّضْوَانِ"
     }
   ],
   "reports": [
@@ -809,6 +817,13 @@
       "exact": "عَبْدُ اللهِ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "sp_th_life",
+      "exact": "وَبَيْعَةَ الرُّضْوَانِ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -1107,6 +1122,18 @@
       "basis": [
         {
           "span": "sp_th_son_born",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "hudaybiyyah",
+      "basis": [
+        {
+          "span": "at_sp1",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -1464,6 +1491,18 @@
       },
       "restsOn": [
         "st_th_hakim"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_th",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m1"
+      },
+      "restsOn": [
+        "st_th_life"
       ],
       "status": "PROPOSED"
     }

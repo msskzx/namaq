@@ -112,6 +112,24 @@
       "layer": "MAIN",
       "exact": "قَالُوا",
       "suffix": ": وَكَانَ أَحَدَ النُّقَبَاءِ"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "266",
+      "layer": "MAIN",
+      "exact": "بِبَدْرٍ",
+      "prefix": "ُشْهِدَ "
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "266",
+      "layer": "MAIN",
+      "exact": "وَاسْتُشْهِدَ",
+      "prefix": "خَرَجَ، "
     }
   ],
   "reports": [
@@ -206,6 +224,13 @@
       "exact": "بَدْرٍ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "sp_sk_badr",
+      "exact": "بِبَدْرٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -264,6 +289,18 @@
       "basis": [
         {
           "span": "sp_sk_day_badr",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp1",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -362,6 +399,19 @@
         "spans": [
           "sp_sk_place"
         ]
+      },
+      "restsOn": [
+        "st_sk_badr"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_sk",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m1",
+        "said": "at_sp2"
       },
       "restsOn": [
         "st_sk_badr"
