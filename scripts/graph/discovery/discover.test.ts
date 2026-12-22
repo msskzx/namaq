@@ -1,0 +1,36 @@
+import { expect,it } from 'vitest';
+import { scanner } from './discover';
+
+const {scan}=scanner();
+
+it('preserves source offsets and distinguishes negated attendance from participation',()=>{
+  const text='وَلَمْ يَشْهَدْ بَدْرًا، وَشَهِدَ أُحُدًا';
+  const hits=scan(text);
+  const quotes=(predicate:string,kind:string)=>hits.filter(h=>h.predicate===predicate&&h.kind===kind).map(h=>text.slice(h.start,h.end));
+  expect(quotes('ABSENT_FROM','include')).toEqual(['وَلَمْ يَشْهَدْ']);
+  expect(quotes('PARTICIPATED_IN','exclude')).toEqual(['وَلَمْ يَشْهَدْ']);
+  expect(quotes('PARTICIPATED_IN','include')).toEqual(['وَشَهِدَ']);
+});
+
+it('finds alternative revelation wording once per position without matching parts of words',()=>{
+  const text='فَنَزَلَ فِي ذَلِكَ، فَأَنْزَلَ اللهُ، فنزلتهم';
+  expect(scan(text).filter(h=>h.predicate==='REVEALED_ABOUT_EVENT').map(h=>text.slice(h.start,h.end)))
+    .toEqual(['فَنَزَلَ فِي ذَلِكَ','فَأَنْزَلَ اللهُ']);
+});
+
+it('keeps explicit doubts and marriage denials visible to the reader',()=>{
+  const text='مُخْتَلَفٌ فِي صُحْبَتِهِ، وَلَمْ يَتَزَوَّجْهَا';
+  const exclusions=scan(text).filter(h=>h.kind==='exclude').map(h=>h.predicate);
+  expect(exclusions).toEqual(expect.arrayContaining(['is-sahabi','MARRIED']));
+});
+
+it('finds personal revelation wording without classifying a recitation as revelation',()=>{
+  const hits=scan('فِيَّ نَزَلَتْ هَذِهِ الآيَةُ، ثُمَّ تَلَاهَا');
+  const cues=hits.filter(h=>h.predicate==='REVEALED_ABOUT');
+  expect(cues.map(h=>h.kind)).toEqual(['include','exclude']);
+});
+
+it('finds attendance candidates in an unnumbered roster through its heading',()=>{
+  const text='بَابُ: تَسْمِيَةُِ مَنْ سُمِّيَ مِنْ أَهْلِ بَدْرٍ\nأسماء القوم';
+  expect(scan(text)).toContainEqual(expect.objectContaining({predicate:'PARTICIPATED_IN',kind:'include'}));
+});
