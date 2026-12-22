@@ -22,8 +22,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `About` | (onPress) | [المصادر والتراخيص](attributions.md) | [screens/info.tsx:33](../../mobile/src/screens/info.tsx#L33) |
-| `InfoScreen` | (back) | [الرئيسية](home.md) | [screens/info.tsx:108](../../mobile/src/screens/info.tsx#L108) |
+| `About` | (onPress) | [المصادر والتراخيص](attributions.md) | [screens/info.tsx:34](../../mobile/src/screens/info.tsx#L34) |
+| `InfoScreen` | (back) | [الرئيسية](home.md) | [screens/info.tsx:115](../../mobile/src/screens/info.tsx#L115) |
 
 ## Sheets
 

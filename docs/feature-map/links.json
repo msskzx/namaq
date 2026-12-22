@@ -4869,7 +4869,7 @@
  },
  {
   "file": "mobile/src/screens/info.tsx",
-  "line": 33,
+  "line": 34,
   "owner": "About",
   "key": "onPress",
   "label": null,
@@ -4884,7 +4884,7 @@
  },
  {
   "file": "mobile/src/screens/info.tsx",
-  "line": 108,
+  "line": 115,
   "owner": "InfoScreen",
   "key": "back",
   "label": null,
