@@ -2,7 +2,6 @@ import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Image, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { sharePages } from '@shared/sharePages';
-import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Logo from '@/ui/Logo';
 import { CAPTURE_RESULT } from '@/lib/shareFile';
@@ -47,9 +46,9 @@ export default function SharePages({ paged, width, palette, onShots, onFail }: {
   const ready = sizes.head !== undefined && (!paged.foot || sizes.foot !== undefined) && paged.blocks.every((_, i) => sizes[i] !== undefined);
   const pages = useMemo(() => {
     if (!ready) return null;
-    const room = height - TOP - BOTTOM - FOOT - GAP;
+    const room = height - TOP - BOTTOM;
     return sharePages({ heights: paged.blocks.map((_, i) => sizes[i]), room, firstRoom: room - sizes.head - GAP, gap: GAP,
-      tailFrom: paged.tailFrom, foot: paged.foot ? sizes.foot + GAP : 0 });
+      tailFrom: paged.tailFrom, foot: (paged.foot ? sizes.foot + GAP : 0) + FOOT + GAP });
   }, [ready, sizes, height, paged]);
   const refs = useRef<(ComponentRef<typeof View> | null)[]>([]);
   const pictureCount = drawn ? drawn.length : pages?.length;
@@ -87,11 +86,12 @@ export default function SharePages({ paged, width, palette, onShots, onFail }: {
           <View style={{ flex: 1, gap: GAP }}>
             {p === 0 ? paged.head : null}
             {page.map(i => <View key={i}>{paged.blocks[i]}</View>)}
-            {p === total - 1 && paged.foot ? <View style={{ marginTop: 'auto' }}><Foot palette={palette}>{paged.foot}</Foot></View> : null}
-          </View>
-          <View style={{ height: FOOT, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <ShareBrand small palette={palette} />
-            <Text style={{ color: palette.muted, fontSize: 14 }}>{`${num(p + 1)} من ${num(total)}`}</Text>
+            {p === total - 1 ? (
+              <View style={{ marginTop: 'auto', gap: GAP }}>
+                {paged.foot ? <Foot palette={palette}>{paged.foot}</Foot> : null}
+                <View style={{ height: FOOT, justifyContent: 'center' }}><ShareBrand small palette={palette} /></View>
+              </View>
+            ) : null}
           </View>
         </View>
       ))}
