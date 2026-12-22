@@ -25,9 +25,13 @@ for (const name of [...require('../shared/appDataFiles.json'), ...require('../sh
   if (!fs.existsSync(stub) || fs.readFileSync(stub, 'utf8') !== code) fs.writeFileSync(stub, code);
   stubs.set(source, stub);
 }
-config.resolver.assetExts = [...config.resolver.assetExts, 'jdata'];
+const phoneDb = path.resolve(__dirname, '../.cache/phone/namaq.db');
+const shippedDb = path.join(out, 'namaq.db');
+if (fs.existsSync(phoneDb) && (!fs.existsSync(shippedDb) || !fs.readFileSync(shippedDb).equals(fs.readFileSync(phoneDb)))) fs.copyFileSync(phoneDb, shippedDb);
+config.resolver.assetExts = [...config.resolver.assetExts, 'jdata', 'db'];
 const upstream = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (moduleName.endsWith('.appdata/namaq.db') && !fs.existsSync(shippedDb)) throw new Error('The phone database is missing: run npm run phone:db in the repository root, then restart Metro.');
   const resolved = (upstream ?? context.resolveRequest)(context, moduleName, platform);
   return resolved.type === 'sourceFile' && stubs.has(resolved.filePath) ? { type: 'sourceFile', filePath: stubs.get(resolved.filePath) } : resolved;
 };

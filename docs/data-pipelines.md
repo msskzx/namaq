@@ -472,8 +472,20 @@ database with its area's reader. Typed columns arrive area by area as step 9 swi
 
 A body table copies facts the model tables also hold (`link` beside `link_end`, `person` beside `person_tie`), so each
 one ends: when step 9 switches its area's reader to typed columns built from the model tables, the body table goes in
-the same PR, and step 10 removes the JSON file. Until then the stale test keeps both built from the same data. Shipping the file with an update and opening it on the phone come next (step 8
-work plan, /mnt/project-files/data-plan/step8/plan.md).
+the same PR, and step 10 removes the JSON file. Until then the stale test keeps both built from the same data. **Shipping it** (step 8, PR 3): the `expo update` workflow runs `npm run phone:db` before it publishes, and Metro
+copies `.cache/phone/namaq.db` into `mobile/.appdata/` as an asset (`mobile/metro.config.js`). Only the native bundle
+requires it (`mobile/src/lib/phoneDb.native.ts`), so the web build and its UI tests never need the file. A native
+`expo start` needs `npm run phone:db` once first; Metro says so when the file is missing. After the bundled JSON loads, the app copies the asset to
+`namaq-<asset md5>.db.part`, checks its size against the asset and only then renames it to `namaq-<asset md5>.db`, so a
+copy cut off by a kill or a full disk never takes the real name (expo-sqlite's own import copies in place and skips a
+file that exists). It deletes every other `namaq-*.db` copy and leftover part (`staleDatabases` in `shared/phoneDb.ts`),
+so an update never reads an older database, opens it with `PRAGMA query_only = ON`, and reads one count of people.
+When that open fails it reports it, copies again once, and reports a second failure («phone database: open»). Nothing reads it yet; step 9's first reader, tarajim, does. An update downloads
+the file only when its bytes change (about 7.5 MB compressed), and the JSON it repeats stays until step 10.
+
+Readers must not trust `NOT NULL` on the derived tables: it is observed from today's rows, not declared. A known
+failure parked in `data/known-failures.json` still ships its row. The manifest's stale test rebuilds
+`.cache/phone/namaq.db` in place.
 
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
