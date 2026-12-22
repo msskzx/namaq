@@ -61,5 +61,6 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'about', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/about.tsx'], web: ['about'] },
   { id: 'attributions', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/attributions.tsx'], web: ['attributions'] },
   { id: 'privacy', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/privacy.tsx'], web: ['privacy'] },
+  { id: 'startup', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/startup.tsx'], only: { side: 'app', why: 'review-tool', note: 'times the phone\'s own start-up so the owner can send the numbers (step 9 of docs/plans/data-pipeline/plan.md); a browser start says nothing about the phone' } },
   { id: 'settings', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/settings.tsx'], only: { side: 'app', why: 'other-form', note: 'the phone\'s own settings (what it shows, what is memorized, the mushaf, haptics); the website keeps its theme and language in its top bar' } },
 ];

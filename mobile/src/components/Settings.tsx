@@ -1,6 +1,6 @@
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/Text';
-import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Play, ShieldCheck } from 'lucide-react-native';
+import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Play, ShieldCheck, Timer } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
 import Logo from '@/ui/Logo';
 import ThemeTiles, { LookPreview, MarkTiles } from './ThemeTiles';
@@ -62,6 +62,7 @@ const LINKS = [
   { href: '/about' as const, label: 'عن نمق', Icon: null },
   { href: '/attributions' as const, label: 'المصادر والتراخيص', Icon: BookOpen },
   { href: '/privacy' as const, label: 'سياسة الخصوصية', Icon: ShieldCheck },
+  { href: '/startup' as const, label: 'زمن الفتح', Icon: Timer },
 ];
 
 export default function SettingsList({ palette }: { palette: Palette }) {

@@ -4,6 +4,7 @@ import { feedColumn, usePageWidth } from '@/ui/column';
 import type { Href } from 'expo-router';
 import { useReadingPlace } from '@/components/MushafCard';
 import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, Scale, TextAlignEnd, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
+import { markOnce } from '@shared/startupTiming';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
 import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, rememberAyah, restoreMark, subscribeAyahMarks, type AyahMark } from '@shared/ayahMarks';
@@ -2032,7 +2033,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   };
   return (
     <FeedMemorized.Provider value={memorized}>
-      <View style={{ gap: 14 }} onLayout={event => { top.current = event.nativeEvent.layout.y; }}>
+      <View style={{ gap: 14 }} onLayout={event => { top.current = event.nativeEvent.layout.y; markOnce('home feed laid out'); }}>
         {posts.map((_post, i) => placed(i))}
       </View>
     </FeedMemorized.Provider>

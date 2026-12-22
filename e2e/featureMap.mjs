@@ -72,6 +72,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/about`, name: 'عن نمق', section: 'الرئيسية', from: [['الإعدادات', 'عن نمق']] },
   { file: `${IN_EVERY_TAB}/privacy`, name: 'سياسة الخصوصية', section: 'الرئيسية', from: [['الإعدادات', 'سياسة الخصوصية']] },
   { file: `${IN_EVERY_TAB}/attributions`, name: 'المصادر والتراخيص', section: 'الرئيسية', from: [['الإعدادات', 'المصادر والتراخيص']] },
+  { file: `${IN_EVERY_TAB}/startup`, name: 'زمن الفتح', section: 'الرئيسية', from: [['الإعدادات', 'زمن الفتح']] },
   { file: 'tree-sizes', name: 'مقاسات الأشجار', section: 'خارج الشريط', covers: 'a tool for measuring the trees, not a page of the app', unlinked: 'npm run tree-sizes opens it to measure every tree' },
 ];
 

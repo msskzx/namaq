@@ -130,6 +130,7 @@ flowchart TB
   s60["عن نمق"]
   s61["سياسة الخصوصية"]
   s62["المصادر والتراخيص"]
+  s63["زمن الفتح"]
   bars31{{"شريط التبويب: الرئيسية"}} --> s31
   s31 -- "البحث" --> s32
   s31 -- "القبلة" --> s33
@@ -144,6 +145,7 @@ flowchart TB
   s59 -- "عن نمق" --> s60
   s59 -- "سياسة الخصوصية" --> s61
   s59 -- "المصادر والتراخيص" --> s62
+  s59 -- "زمن الفتح" --> s63
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -210,7 +212,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s63["مقاسات الأشجار"]
+  s64["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -281,6 +283,7 @@ flowchart TB
 | [عن نمق](feature-map/about.md) | `/about` | shown | الإعدادات ← عن نمق | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/about.tsx` |
 | [سياسة الخصوصية](feature-map/privacy.md) | `/privacy` | shown | الإعدادات ← سياسة الخصوصية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/privacy.tsx` |
 | [المصادر والتراخيص](feature-map/attributions.md) | `/attributions` | shown | الإعدادات ← المصادر والتراخيص | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/attributions.tsx` |
+| [زمن الفتح](feature-map/startup.md) | `/startup` | shown | الإعدادات ← زمن الفتح | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/startup.tsx` |
 | [مقاسات الأشجار](feature-map/tree-sizes.md) | `/tree-sizes` | covered: a tool for measuring the trees, not a page of the app | لا يُفتح من التطبيق (npm run tree-sizes opens it to measure every tree) | `mobile/src/app/tree-sizes.tsx` |
 
 ## On almost every screen

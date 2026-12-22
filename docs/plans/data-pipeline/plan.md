@@ -102,7 +102,7 @@ Today about 70 non-test files in `mobile/src` and `shared` import from `shared/d
 
 - **One module per domain** (tarajim, hadith, quran, events, quiz), not one class for everything. Each exposes the questions the app asks (`personCard(slug)`, `tiesOf(slug)`, `searchPeople(q)`) and returns view types, not rows. This is the [repository pattern](https://martinfowler.com/eaaCatalog/repository.html) and the repo's own "one entry for each shared thing" rule.
 - **A guard:** only the domain modules may import `shared/data`. A shrink-only list starts with every file that imports from `shared/data` when the guard is built.
-- **Sync stays sync.** JSON and on-phone SQLite (expo-sqlite has `openDatabaseSync`) both answer synchronously. Only questions answered by the cloud are async, with a loading and an offline state.
+- **Sync stays sync.** JSON and on-phone SQLite (expo-sqlite has `openDatabaseSync`) both answer synchronously. Only questions answered by the cloud are async, with a loading and an offline state. One exception (2026-12-22, step 9): opening the phone database is async, because the first launch after a data update copies the file. Only the screens that read the database wait for it, behind their own loading state, and a failed copy shows that page's error with a retry, never the whole app's; their reads are sync.
 - **"Still works after a switch"** means every storage behind a module passes the same contract tests: the same question gives the same answer. Queries themselves are rewritten per storage.
 
 ## Cloud services and the offline floor
