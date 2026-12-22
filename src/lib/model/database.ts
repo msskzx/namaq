@@ -92,13 +92,15 @@ CREATE VIEW attendance_side AS SELECT DISTINCT t.event, t.agent, w.agent AS side
   JOIN assertion a ON a.unit = t.unit AND a.id = t.assertion JOIN mention_agent w ON w.unit = a.unit AND w.mention = a.beside
   WHERE t.predicate = 'PARTICIPATED_IN';
 CREATE VIEW one_side AS SELECT event, agent, MAX(side) AS side FROM attendance_side GROUP BY event, agent HAVING COUNT(*) = 1;
-CREATE VIEW battle_roster AS SELECT event, agent,
-    CASE WHEN SUM(kind = 'disputed') > 0 OR (event, agent) IN (SELECT event, agent FROM roster_absence)
-      OR (SELECT COUNT(*) FROM attendance_side s WHERE s.event = r.event AND s.agent = r.agent) > 1 THEN 1 ELSE 0 END AS disputed,
-    COALESCE((SELECT side FROM one_side s WHERE s.event = r.event AND s.agent = r.agent),
-      (SELECT DISTINCT side FROM one_side s WHERE s.event = r.event AND s.side = r.agent)) AS side
+CREATE VIEW battle_roster AS WITH beside AS MATERIALIZED (SELECT * FROM attendance_side), sole AS MATERIALIZED (SELECT * FROM one_side),
+    absent AS MATERIALIZED (SELECT * FROM roster_absence)
+  SELECT event, agent,
+    CASE WHEN SUM(kind = 'disputed') > 0 OR (event, agent) IN (SELECT event, agent FROM absent)
+      OR (SELECT COUNT(*) FROM beside s WHERE s.event = r.event AND s.agent = r.agent) > 1 THEN 1 ELSE 0 END AS disputed,
+    COALESCE((SELECT side FROM sole s WHERE s.event = r.event AND s.agent = r.agent),
+      (SELECT DISTINCT side FROM sole s WHERE s.event = r.event AND s.side = r.agent)) AS side
   FROM roster_source r GROUP BY event, agent
-  HAVING (event, agent) NOT IN (SELECT event, agent FROM roster_absence) OR SUM(kind IN ('claim', 'assertion', 'disputed')) > 0;
+  HAVING (event, agent) NOT IN (SELECT event, agent FROM absent) OR SUM(kind IN ('claim', 'assertion', 'disputed')) > 0;
 CREATE VIEW mention_agent AS
   SELECT unit, mention, agent FROM identification WHERE status <> 'REJECTED' AND agent IS NOT NULL
   UNION ALL SELECT unit, mention, agent FROM standing_referent;
