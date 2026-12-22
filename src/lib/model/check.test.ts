@@ -381,8 +381,8 @@ describe('checkModel', () => {
       f.assertions[f.assertions.length - 1].predicate = 'CHILD_OF';
     };
     expect(run(relation, ['badr']).join()).toMatch(/object of CHILD_OF must be identified as agent, not event/);
-    expect(run(participation({ agent: 'badr', event: 'badr' })).join()).toMatch(/both an agent and an event/);
-    expect(run(participation({})).join()).toMatch(/no agent or event/);
+    expect(run(participation({ agent: 'badr', event: 'badr' })).join()).toMatch(/more than one of an agent, an event and a place/);
+    expect(run(participation({})).join()).toMatch(/no agent, event or place/);
   });
 
   it('fails a parsed value different from the reader result', () => {

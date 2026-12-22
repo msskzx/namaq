@@ -3,13 +3,13 @@ import { existsSync } from 'node:fs';
 import surahs from '@shared/data/quran/surahs.json';
 import { join } from 'node:path';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
-import { dateParts, dateReaders } from './dateReader';
+import { dateParts, dateReaders, isCount, readYearHeading } from './dateReader';
 import { kinKindOf } from './kin';
 import { locateSpanRecord } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
 import { splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
-import { officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
+import { eventKinds, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
 
 const rolesByVoice: Record<Voice, StatementRole[]> = {
   AUTHOR: ['AUTHOR_REPORT', 'AUTHOR_SYNTHESIS'],
@@ -27,6 +27,7 @@ function checkUnit(
   issues: string[],
   units: Map<string, { folder: WorkFolder; file: UnitFile }>,
   events?: ReadonlySet<string>,
+  places?: ReadonlySet<string>,
 ) {
   const where = `${folder.work.slug}/${file.unit.id}`;
   const fail = (message: string) => issues.push(`${where}: ${message}`);
@@ -340,11 +341,12 @@ function checkUnit(
     const owner = `identification ${identification.id}`;
     const mention = file.mentions.find((m) => m.id === identification.mention);
     if (!mention) fail(`${owner}: unknown mention`);
-    const target = identification.agent ?? identification.event;
-    if (identification.agent !== undefined && identification.event !== undefined) {
-      fail(`${owner}: names both an agent and an event`);
-    } else if (!target?.trim()) {
-      fail(`${owner}: no agent or event`);
+    const targets = [identification.agent, identification.event, identification.place].filter((t) => t !== undefined);
+    const target = targets[0];
+    if (targets.length > 1) fail(`${owner}: names more than one of an agent, an event and a place`);
+    else if (!target?.trim()) fail(`${owner}: no agent, event or place`);
+    if (identification.place !== undefined && !places?.has(identification.place)) {
+      fail(`${owner}: no place "${identification.place}" in the catalog`);
     }
     if (identification.event !== undefined && !events?.has(identification.event)) {
       fail(`${owner}: no battle or event "${identification.event}" in the catalog`);
@@ -355,6 +357,7 @@ function checkUnit(
         i.mention === identification.mention &&
         i.agent === identification.agent &&
         i.event === identification.event &&
+        i.place === identification.place &&
         i.status !== 'REJECTED' &&
         identification.status !== 'REJECTED',
     );
@@ -399,16 +402,29 @@ function checkUnit(
       else oneOf(`${owner} office kind`, value.classified, officeKinds);
     }
     if ('object' in value) {
-      const takes = assertion.predicate === 'PARTICIPATED_IN' || assertion.predicate === 'ABSENT_FROM' ? 'event' : 'agent';
-      const wrong = takes === 'event' ? 'agent' : 'event';
-      if (file.identifications.some((i) => i.mention === value.object && i[wrong] !== undefined && i.status !== 'REJECTED')) {
-        fail(`${owner}: the object of ${assertion.predicate} must be identified as ${takes}, not ${wrong}`);
-      }
+      const takes =
+        assertion.predicate === 'event.place' ? 'place' : assertion.predicate === 'PARTICIPATED_IN' || assertion.predicate === 'ABSENT_FROM' ? 'event' : 'agent';
+      const named = file.identifications.filter((i) => i.mention === value.object && i.status !== 'REJECTED');
+      const wrong = (['agent', 'event', 'place'] as const).find((kind) => kind !== takes && named.some((i) => i[kind] !== undefined));
+      if (wrong) fail(`${owner}: the object of ${assertion.predicate} must be identified as ${takes}, not ${wrong}`);
+      if (takes === 'place' && !named.some((i) => i.place !== undefined)) fail(`${owner}: its object is not identified as a place`);
     }
-    if (file.identifications.some((i) => i.mention === assertion.subject && i.event !== undefined && i.status !== 'REJECTED')) {
-      fail(`${owner}: the subject is identified as an event`);
+    const ofEvent = assertion.predicate.startsWith('event.');
+    const subjects = file.identifications.filter((i) => i.mention === assertion.subject && i.status !== 'REJECTED');
+    if (subjects.some((i) => i.place !== undefined)) fail(`${owner}: the subject is identified as a place`);
+    if (!ofEvent && subjects.some((i) => i.event !== undefined)) fail(`${owner}: the subject is identified as an event`);
+    if (ofEvent && !subjects.some((i) => i.event !== undefined)) fail(`${owner}: ${assertion.predicate} needs a subject identified as an event`);
+    if (assertion.predicate === 'event.place' && !('object' in value)) fail(`${owner}: event.place needs its place as an identified mention`);
+    if (assertion.predicate === 'event.kind') {
+      const word = 'classified' in value ? eventKinds[value.classified as keyof typeof eventKinds] : undefined;
+      const quote = 'classified' in value ? matchForm(value.spans.map((id) => rendered.get(id) ?? '').join(' ')).replace(HARAKAT, '') : '';
+      if (!word) fail(`${owner}: event.kind needs one of ${Object.keys(eventKinds).join(', ')}`);
+      else if (!new RegExp(`(^|[^\\p{L}])(ال)?${word}(?!\\p{L})`, 'u').test(quote)) fail(`${owner}: its quote does not say «${word}»`);
     }
-    if (dateReaders[assertion.predicate] && !('parsed' in value)) {
+    if (isCount(assertion.predicate) && 'spans' in value && !('parsed' in value) && !('classified' in value)) {
+      const read = dateReaders[assertion.predicate]?.(value.spans.map((id) => rendered.get(id) ?? '').join(' '));
+      if (read !== undefined) fail(`${owner}: the quote gives the exact number ${read}, so the value is parsed`);
+    } else if (dateReaders[assertion.predicate] && !('parsed' in value)) {
       fail(`${owner}: ${assertion.predicate} needs a parsed number`);
     }
     if ('object' in value) {
@@ -436,7 +452,16 @@ function checkUnit(
         const read = dateReaders[assertion.predicate];
         const quote = value.spans.map((id) => rendered.get(id) ?? '').join(' ');
         if (!read) fail(`${owner}: ${assertion.predicate} has no date reader`);
-        else if (value.decadeFrom !== undefined) {
+        else if (value.yearFrom !== undefined) {
+          needSpan(owner, value.yearFrom);
+          const heading = file.spans.find((s) => s.id === value.yearFrom);
+          const from = file.unit.bounds?.from;
+          if (assertion.predicate !== 'event.year') fail(`${owner}: only an event's year may come from a heading`);
+          if (!from || heading?.exact !== from.heading || heading.page !== from.page) fail(`${owner}: yearFrom must be the heading its own chapter opens with`);
+          const said = /(^|[^\p{L}])سنة(?!\p{L})/u.test(quote.replace(HARAKAT, '')) ? read(quote) : undefined;
+          if (said !== undefined && said !== value.parsed) fail(`${owner}: the quote itself says the year ${said}`);
+          if (readYearHeading(rendered.get(value.yearFrom) ?? '') !== value.parsed) fail(`${owner}: the heading does not read ${value.parsed}`);
+        } else if (value.decadeFrom !== undefined) {
           needSpan(owner, value.decadeFrom);
           const units = read(quote);
           const context = read(rendered.get(value.decadeFrom) ?? '');
@@ -521,7 +546,7 @@ const isAyah = (key: string) => {
   return surah >= 1 && ayah >= 1 && ayah <= (surahs[surah - 1]?.numberOfAyat ?? 0);
 };
 
-export function checkModel(folders: WorkFolder[], root: string, events?: ReadonlySet<string>) {
+export function checkModel(folders: WorkFolder[], root: string, events?: ReadonlySet<string>, places?: ReadonlySet<string>) {
   const issues: string[] = [];
   const units = new Map(
     folders.flatMap((folder) =>
@@ -536,7 +561,7 @@ export function checkModel(folders: WorkFolder[], root: string, events?: Readonl
     if (new Set(editions).size !== editions.length) {
       issues.push(`${slug}: an edition has more than one witness`);
     }
-    for (const file of folder.units) checkUnit(folder, file, root, issues, units, events);
+    for (const file of folder.units) checkUnit(folder, file, root, issues, units, events, places);
   }
   return issues;
 }

@@ -43,7 +43,7 @@ const HUNDRED_STEMS: Record<string, number> = { ثلاث: 3, اربع: 4, خمس
 const UNSUPPORTED = new Set(['الف', 'الفا', 'الفين', 'الاف', 'مليون', 'ملايين']);
 const QUALIFIERS = new Set([
   'بضع', 'بضعه', 'نيف', 'نحو', 'قريبا', 'تقريبا', 'نصف', 'نصفا', 'ربع', 'ثلث', 'مئين', 'مئات',
-  'اشهر', 'شهر', 'شهرين', 'اشهرا', 'ايام', 'اياما', 'يوما', 'يومين',
+  'اشهر', 'شهر', 'شهرا', 'شهرين', 'اشهرا', 'ايام', 'اياما', 'يوما', 'يومين',
 ]);
 const qualified = (word: string) => QUALIFIERS.has(word) || QUALIFIERS.has(word.replace(/^[وب]/, ''));
 
@@ -103,6 +103,36 @@ export function readNumber(text: string): number | undefined {
   });
   if (current.length > 0) found.push(current);
   return found.length === 1 ? total(found[0]) : undefined;
+}
+
+const THOUSANDS: Record<string, number> = { الف: 1000, الفا: 1000, الفان: 2000, الفين: 2000 };
+
+/** A count of people, which may run into the thousands («ثلاثة آلاف»); a rounded one («بضعة وأربعون») reads as nothing. */
+export function readCount(text: string): number | undefined {
+  const words = tokens(text).map((w) => {
+    const bare = w.replace(/^[وف]?[بل]?/, '');
+    return bare !== w && (bare in THOUSANDS || (!pieceOf(w) && lookup(bare))) ? bare : w;
+  });
+  const at = words.findIndex((w) => w in THOUSANDS || w === 'الاف');
+  if (at < 0) return readNumber(words.join(' '));
+  if (words.some(qualified) || words.some((w, i) => i !== at && (w in THOUSANDS || w === 'الاف'))) return undefined;
+  const numbered = (part: string[]) => pieces(part).some(Boolean);
+  const [before, after] = [words.slice(0, at), words.slice(at + 1)];
+  if (numbered(after)) return undefined;
+  if (words[at] !== 'الاف') return numbered(before) ? undefined : THOUSANDS[words[at]];
+  const n = readNumber(before.join(' '));
+  return n !== undefined && n >= 3 && n <= 10 ? n * 1000 : undefined;
+}
+
+const HEADING_ORDINALS: Record<string, number> = {
+  الاولي: 1, الثانيه: 2, الثالثه: 3, الرابعه: 4, الخامسه: 5, السادسه: 6, السابعه: 7, الثامنه: 8, التاسعه: 9, العاشره: 10,
+};
+
+/** The year a chapter's own heading names: «سنة اثنتين من الهجرة», «السنة الخامسة». */
+export function readYearHeading(text: string): number | undefined {
+  const words = tokens(text);
+  const at = words.indexOf('السنه');
+  return at >= 0 ? HEADING_ORDINALS[words[at + 1]] : words.includes('سنه') ? readYear(text) : undefined;
 }
 
 export function readYear(text: string): number | undefined {
@@ -188,13 +218,26 @@ export const dateReaders: Partial<Record<Predicate, (text: string) => number | u
   'died.month': readMonth,
   'born.day': readDay,
   'died.day': readDay,
+  'event.year': readYear,
+  'event.month': readMonth,
+  'event.day': readDay,
+  'event.force.muslims': readCount,
+  'event.force.others': readCount,
+  'event.killed.muslims': readCount,
+  'event.killed.others': readCount,
+  'event.captives.others': readCount,
 };
+
+/** Counts a book may give only roughly, kept then as its words. */
+export const isCount = (predicate: Predicate) => /^event\.(force|killed|captives)\./.test(predicate);
 
 export const dateParts: Partial<Record<Predicate, Predicate>> = {
   'died.day': 'died.month',
   'died.month': 'died.year',
   'born.day': 'born.month',
   'born.month': 'born.year',
+  'event.day': 'event.month',
+  'event.month': 'event.year',
 };
 
 const DATE_WORDS = new Set(['سنه', 'عام', 'سنين', 'سنتين', 'عامين']);
