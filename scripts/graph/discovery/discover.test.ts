@@ -34,3 +34,11 @@ it('finds attendance candidates in an unnumbered roster through its heading',()=
   const text='بَابُ: تَسْمِيَةُِ مَنْ سُمِّيَ مِنْ أَهْلِ بَدْرٍ\nأسماء القوم';
   expect(scan(text)).toContainEqual(expect.objectContaining({predicate:'PARTICIPATED_IN',kind:'include'}));
 });
+
+it('keeps an address separate from an independent statement of kinship',()=>{
+  const address='يَا ابْنَ عَمِّي';
+  const cues=(text:string)=>scan(text).filter(hit=>hit.predicate==='PATERNAL_COUSIN')
+    .map(hit=>[hit.kind,text.slice(hit.start,hit.end)]);
+  expect(cues(address)).toEqual([['exclude',address]]);
+  expect(cues(address+'، وزيد ابن عم خالد')).toEqual([['exclude',address],['include','ابن عم']]);
+});
