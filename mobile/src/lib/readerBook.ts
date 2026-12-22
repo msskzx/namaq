@@ -8,8 +8,6 @@ import { bookRevision, bookState, readBook, useBooks } from './books';
 import { dataOf } from '@shared/appData';
 import { useLoaded } from './hooks/useLoaded';
 
-const sadi = dataOf(sadiFile);
-
 export type ReaderBook = { entries: BookEntry[]; pages: BookPage[] };
 
 const made = new Map<ReaderBookId, { revision: number; book: ReaderBook }>();
@@ -30,7 +28,7 @@ async function load(id: ReaderBookId): Promise<ReaderBook | null> {
   const known = madeOf(id);
   if (known) return known;
   const revision = bookRevision(id);
-  if (id === 'sadi') return make(id, sadiEntries(sadi.passages), revision);
+  if (id === 'sadi') return make(id, sadiEntries(dataOf(sadiFile).passages), revision);
   if (id === 'kashshaf') { const data = await readBook<KashshafData>(id); return data && make(id, kashshafEntries(data), revision); }
   if (id === 'kirmani' || id === 'iskafi' || id === 'zubayr') { const data = await readBook<MutashabihBookData>(id); return data && make(id, mutashabihEntries(data), revision, data.breaks); }
   if (id === 'siyar' || id === 'itqan') { const data = await readBook<SiyarBookData | ItqanBookData>(id); return data && make(id, headedEntries(data), revision, data.breaks); }

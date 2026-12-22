@@ -1,3 +1,4 @@
+import { once } from '@shared/once';
 import { notesByDate, readAyahNotes } from '@shared/ayahNotes';
 import { searchAll, SEARCH_ORDER, type SearchHit, type SearchSources } from '@shared/quran/searchAll';
 import { ADHKAR_ITEMS, bundledSources, GROUP_MAX } from '@shared/quran/searchSources';
@@ -9,7 +10,7 @@ import { fortyOpening } from '@shared/hadith/fortyText';
 import { babWords } from '@shared/hadith/reportText';
 import type { Passage } from '@shared/bookText';
 import { listedPairs } from './compare';
-import { STORIES, STORY_CHAPTERS } from './stories';
+import { allStories, storyChapterList } from './stories';
 import { personLine, personName, searchPeople } from './tarajim';
 import { BATTLES } from './battles';
 import { FORTY } from './hadith';
@@ -31,7 +32,7 @@ import { plainSpelling } from '@shared/quran/searchText';
 import muslim from '@shared/data/hadith/muslim.json';
 import { balaghaTermsFound } from '@shared/quran/balaghaBooks';
 
-const SIRA_ITEMS = [...STORY_CHAPTERS.map(chapter => ({ title: chapter.name, chapter: chapter.name })), ...STORIES.map(story => ({ title: story.name, slug: story.slug }))];
+const siraItems = once(() => [...storyChapterList().map(chapter => ({ title: chapter.name, chapter: chapter.name })), ...allStories().map(story => ({ title: story.name, slug: story.slug }))]);
 
 export { GROUP_MAX, warmSearch } from '@shared/quran/searchSources';
 
@@ -40,7 +41,7 @@ let bundled: SearchSources | undefined;
 
 export function appSources(): SearchSources {
   const notes = readAyahNotes();
-  return { ...(bundled ??= bundledSources(listedPairs)), adhkar: ADHKAR_ITEMS, sira: SIRA_ITEMS, notes: notesByDate(notes).map(key => ({ key, text: notes[key].text })) };
+  return { ...(bundled ??= bundledSources(listedPairs)), adhkar: ADHKAR_ITEMS, sira: siraItems(), notes: notesByDate(notes).map(key => ({ key, text: notes[key].text })) };
 }
 
 export type AppHit = SearchHit

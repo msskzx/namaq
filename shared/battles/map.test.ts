@@ -101,6 +101,19 @@ describe('the names on a map', () => {
     expect(overlap(town!.box, [184, 84, 216, 116])).toBe(false);
   });
 
+  it('keeps each name nearest its own pin where pins crowd, by the first name alone when the whole name has no room', () => {
+    const lit = { size: 16, r: 16 };
+    const pins = [
+      { x: 159, y: 352, text: 'بيت المقدس وموضع آخر', short: 'بيت المقدس', ...lit }, { x: 175, y: 405, text: 'تبوك', ...lit }, { x: 158, y: 326, text: 'دمشق وموضعان', short: 'دمشق', ...lit },
+      { x: 313, y: 343, text: 'القادسية', ...lit }, { x: 316, y: 314, text: 'المدائن', ...lit }, { x: 57, y: 350, text: 'الإسكندرية', ...lit }, { x: 371, y: 366, text: 'البصرة القديمة', ...lit },
+    ];
+    const away = ([left, top, right, bottom]: number[], { x, y }: { x: number; y: number }) =>
+      Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+    const labels = placeLabels(pins, 440, 956, { top: 164, bottom: 720 });
+    expect(labels.map(label => label?.text)).toEqual(['بيت المقدس', 'تبوك', 'دمشق وموضعان', 'القادسية', 'المدائن', 'الإسكندرية', 'البصرة القديمة']);
+    labels.forEach((label, own) => pins.forEach((pin, i) => { if (i !== own) expect(away(label!.box, pin)).toBeGreaterThan(away(label!.box, pins[own])); }));
+  });
+
   it('names a lone pin beside it', () => {
     expect(placeLabels([{ x: 100, y: 100, text: 'تبوك', size: 16 }], 400, 300)[0]?.anchor).toBe('start');
   });

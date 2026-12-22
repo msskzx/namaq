@@ -9,7 +9,7 @@ import Chip from '@/ui/Chip';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, GRAPH, personName, PROPHET } from '@/lib/tarajim';
+import { findPerson, tiesGraph, personName, PROPHET } from '@/lib/tarajim';
 import { NasabTree } from '@/components/NasabTree';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
 import NasabSuggestions from '@/components/NasabSuggestions';
@@ -31,7 +31,7 @@ export default function NasabScreen() {
   const [adding, setAdding] = useState(!!pick);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const pair = picked.length === 2;
-  const ties = pair ? meetTies(GRAPH, picked[0], picked[1]) : [];
+  const ties = pair ? meetTies(tiesGraph(), picked[0], picked[1]) : [];
   const swap = (slugs: [string, string]) => { setPicked(slugs); scroll.current?.scrollTo({ y: 0, animated: true }); };
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   return (

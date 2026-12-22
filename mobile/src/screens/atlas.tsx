@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
-import { atlasStops, atStop, battlesAt, rulerMarks, screenBox, stopPins, type AtlasStop } from '@shared/battles/atlas';
+import { atlasStops, atStop, battlesAt, stopBattles, rulerMarks, screenBox, stopPins, type AtlasStop } from '@shared/battles/atlas';
 import { dotKind, yearTitle, type DotKind } from '@shared/battles/timeline';
 import { courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
 import { quotedPlace } from '@shared/battles/places';
@@ -76,7 +76,7 @@ function BattleRow({ battle, onPress, palette }: { battle: AppBattle; onPress?: 
   );
 }
 
-function AtlasBattle({ battle, here, onSpot, palette }: { battle: AppBattle; here: boolean; onSpot: (y: number) => void; palette: Palette }) {
+function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBattle; here: boolean; dated: boolean; onSpot: (y: number) => void; palette: Palette }) {
   const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
   const mark = hereRow(palette, here, { padding: PANEL_PAD, label: battle.name });
   return (
@@ -88,6 +88,7 @@ function AtlasBattle({ battle, here, onSpot, palette }: { battle: AppBattle; her
           <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
           {!battle.place && <Text style={{ color: palette.muted, fontSize: 13 }}>{NO_PLACE}</Text>}
         </View>
+        {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
         {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
         {battle.moments.length ? <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{courseLine(battle)}</Text> : null}
       </TapRow>
@@ -98,7 +99,7 @@ function AtlasBattle({ battle, here, onSpot, palette }: { battle: AppBattle; her
   );
 }
 
-function BattleCard({ battle, height, peeks, palette }: { battle: AppBattle; height: number; peeks: boolean; palette: Palette }) {
+function BattleCard({ battle, height, peeks, dated, palette }: { battle: AppBattle; height: number; peeks: boolean; dated: boolean; palette: Palette }) {
   const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
   return (
     <Card palette={palette} gap={6} style={{ maxHeight: height, marginStart: 16, marginEnd: peeks ? 6 : 16, marginTop: 'auto' }}>
@@ -110,6 +111,7 @@ function BattleCard({ battle, height, peeks, palette }: { battle: AppBattle; hei
               <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
               {!battle.place && <Text style={{ color: palette.muted, fontSize: 13 }}>{NO_PLACE}</Text>}
             </View>
+            {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
             {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
             {battle.moments.length ? <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{courseLine(battle)}</Text> : null}
           </TapRow>
@@ -145,7 +147,7 @@ export default function AtlasScreen() {
   const params = useLocalSearchParams<{ year?: string; place?: string; at?: string }>();
   const stops = useMemo(() => atlasStops(BATTLES), []);
   const marks = useMemo(() => rulerMarks(stops), [stops]);
-  const [stop, setStop] = useState<AtlasStop>(stops[0]);
+  const [stop, setStop] = useState<AtlasStop>(stops.find(each => each !== 'all') ?? 'all');
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<Found>();
   const [at, setAt] = useState(0);
@@ -167,7 +169,7 @@ export default function AtlasScreen() {
   const world = useMemo(() => (framed ? worldOf(framed, mapW, squeeze) : undefined), [framed, mapW, squeeze]);
   const home = useMemo(() => (world && framed ? homeView(world, framed) : undefined), [world, framed]);
   const goHome = () => { setView(undefined); setHomeTurn(turn => turn + 1); };
-  const battles = BATTLES.filter(battle => atStop(battle, stop));
+  const battles = stopBattles(BATTLES, stop);
   const current = wide ? undefined : battles[Math.min(at, battles.length - 1)];
   const unplaced = stop !== 'undated' && battles.every(battle => !battle.place);
   const matches = useMemo(() => searchBattles(BATTLES, query), [query]);
@@ -192,14 +194,14 @@ export default function AtlasScreen() {
     setStop(to);
     goHome();
     setBare(false);
-    const there = BATTLES.filter(battle => atStop(battle, to));
+    const there = stopBattles(BATTLES, to);
     setAt(Math.max(0, there.findIndex(battle => battle === here[0])));
     const y = wide && to === stop && here.length ? (here[0] === battles[0] ? 0 : spots.current.get(here[0].slug)) : undefined;
     if (y !== undefined) setSpot({ y });
     setFound({ stop: to, slugs: here.map(battle => battle.slug), places: [...new Set(here.flatMap(battle => (battle.place ? [battle.place.name] : [])))] });
   };
   const findPlaces = (names: string[]) => {
-    const to = stopOf(battlesAt(BATTLES, names, stop)[0]);
+    const to = stop === 'all' ? stop : stopOf(battlesAt(BATTLES, names, stop)[0]);
     find(to, battlesAt(BATTLES, names, to).filter(battle => atStop(battle, to)));
   };
   const tapPin = useLatest((names: string[]) => { pinTapped.current = Date.now(); findPlaces(names); });
@@ -238,7 +240,7 @@ export default function AtlasScreen() {
     <>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: wide ? 28 : 20, textAlign: 'right' }}>
-          {stopTitle(stop)}{stop !== 'undated' && <Text style={{ color: palette.muted, fontSize: 14 }}> للهجرة</Text>}
+          {stopTitle(stop)}{typeof stop === 'number' && <Text style={{ color: palette.muted, fontSize: 14 }}> للهجرة</Text>}
         </Text>
         {!wide && battles.length > 1 && <View style={{ flexShrink: 0 }}><StepDots names={battles.map(battle => battle.name)} at={Math.min(at, battles.length - 1)} palette={palette} label={`${num(Math.min(at, battles.length - 1) + 1)} من ${num(battles.length)}`} /></View>}
       </View>
@@ -253,7 +255,7 @@ export default function AtlasScreen() {
   );
   const yearRow = (
     <>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, flexShrink: 0 }}>{stopTitle(stop)}</Text>
         <View style={{ flex: 1, minWidth: 0 }}><YearRuler marks={marks} picked={stop} onPick={pickStop} palette={palette} /></View>
         <IconButton Icon={PaletteIcon} name="مفتاح الألوان" onPress={() => setKeyOpen(open => !open)} expanded={keyOpen} on={keyOpen} />
@@ -286,7 +288,7 @@ export default function AtlasScreen() {
           <ScrollView ref={panel} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 12, gap: 12 }}>
             {searching ? results : <>
               {yearHead}
-              {battles.map(battle => <AtlasBattle key={battle.slug} battle={battle} here={!!shown?.slugs.includes(battle.slug)} onSpot={y => { spots.current.set(battle.slug, y); if (battle === firstFound) setSpot({ y: battle === battles[0] ? 0 : y }); }} palette={palette} />)}
+              {battles.map(battle => <AtlasBattle key={battle.slug} battle={battle} here={!!shown?.slugs.includes(battle.slug)} dated={stop === 'all'} onSpot={y => { spots.current.set(battle.slug, y); if (battle === firstFound) setSpot({ y: battle === battles[0] ? 0 : y }); }} palette={palette} />)}
             </>}
           </ScrollView>
         </View>
@@ -297,7 +299,7 @@ export default function AtlasScreen() {
         </Animated.View>
         <Animated.View {...hiddenProps(bare || searching, 'box-none')} style={[{ position: 'absolute', left: 0, right: 0, top: cardsTop, height: CARDS }, cardSlide.content]}>
           {battles.length > 0 && <Pager key={String(stop)} peek={battles.length > 1 ? CARD_PEEK : 0} data={battles} index={Math.min(at, battles.length - 1)} onIndex={setAt} keyOf={battle => battle.slug}
-            renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} peeks={battles.length > 1} palette={palette} />} />}
+            renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} peeks={battles.length > 1} dated={stop === 'all'} palette={palette} />} />}
         </Animated.View>
         {searching && <View style={{ position: 'absolute', top: barsEnd, left: 0, right: 0, bottom: 0, backgroundColor: palette.paper }}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: tabBar + 12 }}>{results}</ScrollView>

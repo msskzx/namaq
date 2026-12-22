@@ -18,7 +18,7 @@ import { compareTargetsOfAyah } from './compare';
 import { BOTH_KINDS_LIST, branchList } from './branchList';
 import { storyOf } from './stories';
 import { idKey, inAyat, linksOf } from './links';
-import { PEOPLE } from './tarajim';
+import { allPeople } from './tarajim';
 import { bookState } from './books';
 import { itqanParagraphsAt } from '@shared/quran/balaghaBooks';
 import { gharibOfAyah, mufradatOfAyah } from '@shared/quran/wordBooks';
@@ -53,7 +53,7 @@ let byAyah: Map<string, { slug: string; kind: string }[]> | undefined;
 function personAyat() {
   if (byAyah) return byAyah;
   byAyah = new Map();
-  for (const person of PEOPLE) {
+  for (const person of allPeople()) {
     for (const fact of person.ayat) {
       if (typeof fact.value !== 'string') continue;
       const here = byAyah.get(fact.value) ?? [];

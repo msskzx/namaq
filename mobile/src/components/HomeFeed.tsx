@@ -1,3 +1,4 @@
+import { once } from '@shared/once';
 import { createContext, isValidElement, memo, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
 import { feedColumn, usePageWidth } from '@/ui/column';
@@ -28,7 +29,7 @@ import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim'
 import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import Chip from '@/ui/Chip';
-import { findPerson, GRAPH, ofName, PEOPLE, personName, sentenceName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
+import { findPerson, tiesGraph, ofName, allPeople, personName, sentenceName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
 import TieLine from './TieLine';
 import { kunyaFacts, kunyasOf, laqabFacts, laqabsOf, namePassages, quotesFullName, type NameFact } from '@shared/tarajimNames';
@@ -58,8 +59,8 @@ import { BattleYears } from './battles/BattleTimeline';
 import { yearTitle } from '@shared/battles/timeline';
 import TapRow from '@/ui/TapRow';
 import OpenPart from '@/ui/OpenPart';
-import { STORIES } from '@/lib/stories';
-import { FORTY, fortyEntry, HADITH, RAJAB } from '@/lib/hadith';
+import { allStories } from '@/lib/stories';
+import { FORTY, fortyEntry, HADITH, rajabChapters } from '@/lib/hadith';
 import { bookRecords, compilerOf, fromSahihayn, rajabFeedPassages, recordName } from '@shared/hadith';
 import { RecordText } from '@/components/FortyHadith';
 import IbnRajab from '@/components/IbnRajab';
@@ -286,7 +287,7 @@ function NotMineMenu() {
 const sourceLine = (palette: Palette) => function SourceLineOf(named: Source[], all: Source[]) { return <SourceLine named={named} sources={all} palette={palette} />; };
 
 const topic = (href: Href, label: string) => ({ onPress: () => goTo(href), label });
-const personTopic = (slug: string) => ({ onPress: () => openPerson(slug), label: `افتح ترجمة ${ofName(GRAPH.nodes.get(slug)!)}` });
+const personTopic = (slug: string) => ({ onPress: () => openPerson(slug), label: `افتح ترجمة ${ofName(tiesGraph().nodes.get(slug)!)}` });
 const fortyTopic = () => topic({ pathname: '/hadith-book', params: { book: 'forty' } }, 'افتح الأربعين النووية');
 
 const placesOf = (keys: string[]) => ayahPlaces(keys, shortNames);
@@ -548,7 +549,7 @@ function TiePost({ id, palette }: { id: string; palette: Palette }) {
   const pair = useMemo(() => tiePair(id), [id]);
   if (!pair) return null;
   const nodes = [...new Set(pair.steps.flatMap(step => [step.from, step.to]))];
-  const name = (slug: string) => personName(GRAPH.nodes.get(slug)!);
+  const name = (slug: string) => personName(tiesGraph().nodes.get(slug)!);
   const open = () => goTo({ pathname: '/between', params: { slugs: `${pair.a},${pair.b}` } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} title="صلة" sub={`${name(pair.a)} و${name(pair.b)}`} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
@@ -559,7 +560,7 @@ function TiePost({ id, palette }: { id: string; palette: Palette }) {
       <View style={{ paddingVertical: 14, paddingHorizontal: shown === 'drawing' ? PAGE_GUTTER : 14, gap: 6 }}>
         {shown === 'drawing'
           ? <TiesChain nodes={nodes} steps={pair.steps} first={pair.a} picked={[pair.a, pair.b]} width={width - 2 * PAGE_GUTTER} palette={palette} inCard />
-          : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(GRAPH, pair.steps, sentenceName)}.</Text>}
+          : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(tiesGraph(), pair.steps, sentenceName)}.</Text>}
       </View>
     </Post>
   );
@@ -631,7 +632,7 @@ function NasabPost({ slug, palette }: { slug: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={herOrHis(slug, 'نسبه', 'نسبها')} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
       open={<OpenButton label={`افتح نسب ${ofName(person)}`} onPress={open} palette={palette} />}
-      source={withNote(sourcesOf(nasabSources(person, PEOPLE)), NASAB_NOTE)} bleed>
+      source={withNote(sourcesOf(nasabSources(person, allPeople())), NASAB_NOTE)} bleed>
       <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER, gap: 10 }}><NasabTree slugs={[slug]} palette={palette} meetings={false} text={false} inCard /></View>
     </Post>
   );
@@ -647,7 +648,7 @@ function TiesPost({ slug, palette }: { slug: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} title={title} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
       open={<OpenButton label={`افتح ${title}: ${sentenceName(person)}`} onPress={open} palette={palette} />}
-      source={sourcesOf(tiesSources(GRAPH, slug))} bleed>
+      source={sourcesOf(tiesSources(tiesGraph(), slug))} bleed>
       <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER }}>
         <TiesRing slug={slug} width={width - 2 * PAGE_GUTTER} palette={palette} onPick={to => openPerson(to)} onShow={setTie} />
       </View>
@@ -657,17 +658,17 @@ function TiesPost({ slug, palette }: { slug: string; palette: Palette }) {
 }
 
 let groups: GroupSource[] | undefined;
-const groupList = () => (groups ??= groupSources(STORIES, BATTLES));
+const groupList = () => (groups ??= groupSources(allStories(), BATTLES));
 
 function GroupPost({ id, palette }: { id: string; palette: Palette }) {
   const width = usePageWidth();
   const [shown, setShown] = useState<DrawingOrText>('drawing');
-  const group = useMemo(() => groupOf(GRAPH, groupList(), id), [id]);
+  const group = useMemo(() => groupOf(tiesGraph(), groupList(), id), [id]);
   if (!group) return null;
-  const picked = group.id.startsWith('inlaws:') ? group.nodes : group.slugs.filter(slug => GRAPH.nodes.has(slug));
+  const picked = group.id.startsWith('inlaws:') ? group.nodes : group.slugs.filter(slug => tiesGraph().nodes.has(slug));
   const inLaws = group.id.startsWith('inlaws:');
   const title = inLaws ? herOrHis(group.slugs[0], 'أصهاره', 'أصهارها') : 'صلة بينهم';
-  const sub = inLaws ? personName(GRAPH.nodes.get(group.slugs[0])!) : group.name;
+  const sub = inLaws ? personName(tiesGraph().nodes.get(group.slugs[0])!) : group.name;
   const open = () => goTo({ pathname: '/between', params: { slugs: picked.join(',') } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} title={title} sub={sub} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
@@ -678,7 +679,7 @@ function GroupPost({ id, palette }: { id: string; palette: Palette }) {
       <View style={{ paddingVertical: 14, paddingHorizontal: shown === 'drawing' ? PAGE_GUTTER : 14, gap: 6 }}>
         {shown === 'drawing'
           ? <TiesChain nodes={group.nodes} steps={group.steps} first={group.nodes[0]} picked={group.id.startsWith('inlaws:') ? [group.nodes[0]] : picked} width={width - 2 * PAGE_GUTTER} palette={palette} inCard />
-          : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(GRAPH, group.steps, sentenceName)}.</Text>}
+          : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(tiesGraph(), group.steps, sentenceName)}.</Text>}
       </View>
     </Post>
   );
@@ -712,13 +713,13 @@ function MeetPost({ id, palette }: { id: string; palette: Palette }) {
   const caliphs = id === CALIPHS_MEET.join(',');
   const names = slugs.map(slug => personName(findPerson(slug)!));
   const open = () => goTo({ pathname: '/nasab', params: { slug: slugs.join(',') } });
-  const ties = caliphs ? [] : meetTies(GRAPH, slugs[0], slugs[1]);
+  const ties = caliphs ? [] : meetTies(tiesGraph(), slugs[0], slugs[1]);
   const sub = caliphs ? names.slice(1).join('، ') : `${names[0]} و${names[1]}`;
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={caliphs ? 'ملتقى نسبه ﷺ بأنساب الخلفاء الأربعة' : 'ملتقى نسبيهما'}
       sub={sub} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label="افتح النسب" onPress={open} palette={palette} />}
-      source={withNote(sourcesOf(uniqueSources([...stepSources(ties), ...meetSources(PEOPLE, slugs)])), NASAB_NOTE)} bleed>
+      source={withNote(sourcesOf(uniqueSources([...stepSources(ties), ...meetSources(allPeople(), slugs)])), NASAB_NOTE)} bleed>
       <View style={{ paddingVertical: MEET_PAD, paddingHorizontal: PAGE_GUTTER, gap: MEET_GAP }}>
         <TieLine ties={ties} palette={palette} onLayout={event => setTieRow(event.nativeEvent.layout.height)} />
         <NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard
@@ -733,7 +734,7 @@ const ringList_ = () => {
   const window = Dimensions.get('window');
   const width = feedColumn(window.width, window.height) - 2 * PAGE_GUTTER;
   if (rings?.width !== width) {
-    rings = { width, list: ringList(GRAPH, PEOPLE, slug => foldedKinds(tiesOf(slug), ringRoom(width)), slugs => roundLayout(slugs.map(slug => ringName(slug)), width) !== null) };
+    rings = { width, list: ringList(tiesGraph(), allPeople(), slug => foldedKinds(tiesOf(slug), ringRoom(width)), slugs => roundLayout(slugs.map(slug => ringName(slug)), width) !== null) };
   }
   return rings.list;
 };
@@ -746,7 +747,7 @@ function RingPost({ id, palette }: { id: string; palette: Palette }) {
   if (!ring) return null;
   const go = (slug: string) => openPerson(slug);
   const drawW = width - 2 * PAGE_GUTTER;
-  const kin = ring.by === 'kin' ? kinOf(GRAPH, ring.slug, ring.kind) : undefined;
+  const kin = ring.by === 'kin' ? kinOf(tiesGraph(), ring.slug, ring.kind) : undefined;
   const nodes = ring.people.map(slug => {
     const own = kin?.sure.find(each => each.to === slug);
     return personNode(slug, ring.by === 'kin' ? kindColor(palette, ring.kind) : palette.rule, go, own ? () => setTie(own) : undefined, ring.by === 'kin' ? ring.slug : undefined);
@@ -754,7 +755,7 @@ function RingPost({ id, palette }: { id: string; palette: Palette }) {
   const doubted = ring.note ? [] : ring.doubted;
   const withDoubted = [...nodes, ...doubted.map(each => ({ ...personNode(each.to, ring.by === 'kin' ? kindColor(palette, ring.kind) : palette.rule, go, () => setTie(each), ring.by === 'kin' ? ring.slug : undefined), dashed: true }))];
   const drawn = doubted.length && roundLayout(withDoubted.map(node => node.label), drawW) ? withDoubted : nodes;
-  const owner = ring.by === 'title' ? undefined : GRAPH.nodes.get(ring.slug)!;
+  const owner = ring.by === 'title' ? undefined : tiesGraph().nodes.get(ring.slug)!;
   const middle = ring.by === 'title' ? ring.name : personName(owner!);
   const title = ring.by === 'kin' ? groupWord(ring.kind, owner!.sex, ring.people.length, kin?.sure.map(each => each.kin)) : ring.name;
   const head = ring.by === 'kin'
@@ -982,7 +983,7 @@ function EventPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-const lifePeople = () => PEOPLE.filter(person => drawsLine(personLife(person))).map(person => person.slug);
+const lifePeople = () => allPeople().filter(person => drawsLine(personLife(person))).map(person => person.slug);
 
 const QUIZ_BOOKS: Partial<Record<FeedQuizKind, BookId>> = { TAFSIR: 'sadi', IRAB: 'irab-words' };
 
@@ -1241,7 +1242,7 @@ const ScenePost = memo(function ScenePost({ id, palette }: { id: string; palette
 });
 
 function SiraPost({ id, palette }: { id: string; palette: Palette }) {
-  const story = STORIES.find(each => each.slug === id);
+  const story = allStories().find(each => each.slug === id);
   if (!story?.reports[0]) return null;
   const report = story.reports[0];
   const drawn = drawnReport(report);
@@ -1273,11 +1274,11 @@ export function SiraBody({ story, palette, inset = 14, onOpen }: { story: AppSto
 
 const FEED_FORTY = FORTY.entries.filter(fromSahihayn);
 
-const RAJAB_PASSAGES = rajabFeedPassages(RAJAB, FORTY.entries);
-const rajabId = ({ chapter, passage }: (typeof RAJAB_PASSAGES)[number]) => rajabItem(chapter.n, chapter.paragraphs.indexOf(passage[0]));
+const rajabPassages = once(() => rajabFeedPassages(rajabChapters(), FORTY.entries));
+const rajabId = ({ chapter, passage }: ReturnType<typeof rajabPassages>[number]) => rajabItem(chapter.n, chapter.paragraphs.indexOf(passage[0]));
 
 function RajabPost({ id, palette }: { id: string; palette: Palette }) {
-  const picked = RAJAB_PASSAGES.find(each => rajabId(each) === id);
+  const picked = rajabPassages().find(each => rajabId(each) === id);
   if (!picked) return null;
   const entry = fortyEntry(picked.chapter.n);
   if (!entry) return null;
@@ -1540,11 +1541,11 @@ const AyahNotePost = memo(function AyahNotePost({ kind, id, day, word: kept, pal
   );
 });
 
-let virtues: { person: (typeof PEOPLE)[number]; index: number }[] | undefined;
-const virtueList = () => (virtues ??= allVirtues(PEOPLE));
+let virtues: { person: ReturnType<typeof allPeople>[number]; index: number }[] | undefined;
+const virtueList = () => (virtues ??= allVirtues(allPeople()));
 const virtueOf = (id: string) => virtueList().find(each => virtueItem(each.person.slug, each.index) === id);
 const nameLists: Partial<Record<'laqab' | 'kunya', NameFact[]>> = {};
-const nameList = (kind: 'laqab' | 'kunya') => (nameLists[kind] ??= kind === 'laqab' ? laqabFacts(PEOPLE) : kunyaFacts(PEOPLE));
+const nameList = (kind: 'laqab' | 'kunya') => (nameLists[kind] ??= kind === 'laqab' ? laqabFacts(allPeople()) : kunyaFacts(allPeople()));
 const nameId = (each: NameFact) => nameItem(each.person.slug, each.name);
 
 function HadithTermPost({ id, palette }: { id: string; palette: Palette }) {
@@ -1588,11 +1589,11 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   hadith: () => FEED_FORTY.map(entry => String(entry.n)),
   bukhari: () => sahihNumbers('bukhari'),
   muslim: () => sahihNumbers('muslim'),
-  rajab: () => RAJAB_PASSAGES.map(rajabId),
+  rajab: () => rajabPassages().map(rajabId),
   recorded: () => FEED_FORTY.map(entry => String(entry.n)),
   isnad: () => [],
   prophets: () => STORY_GROUPS.map(group => storyItem(group.slug, group.phase)),
-  sira: () => STORIES.filter(story => story.reports[0]).map(story => story.slug),
+  sira: () => allStories().filter(story => story.reports[0]).map(story => story.slug),
   moment: () => MOMENTS.map(momentId),
   tarajim: () => virtueList().filter(each => each.index === 0).map(each => virtueItem(each.person.slug, each.index)),
   tie: () => TIE_PAIRS,
@@ -1600,7 +1601,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   kunya: () => nameList('kunya').map(nameId),
   life: lifePeople,
   nasab: () => [],
-  ties: () => tiesPeople(PEOPLE, GRAPH),
+  ties: () => tiesPeople(allPeople(), tiesGraph()),
   battle: () => battleItems(BATTLES),
   'battle-year': () => battleYearItems(BATTLES),
   'battle-armies': () => armiesItems(BATTLES),
@@ -1611,7 +1612,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   'surah-aim': aimItems,
   'surah-link': linkItems,
   'surah-topics': () => topicSurahs().filter(surah => (surahTopicsOf(Number(surah))?.sections.length ?? 0) > 1),
-  group: () => groupItems(GRAPH, groupList(), PEOPLE),
+  group: () => groupItems(tiesGraph(), groupList(), allPeople()),
   lives: () => peoplePairs.lives,
   meet: () => peoplePairs.meet,
   ring: () => ringList_().map(ring => ring.id),

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { groups } from './data';
+import { mutashabihGroups } from './data';
 import { wordConnections } from './connections';
+
+const groups = mutashabihGroups();
 
 const group = groups.find(group => group.citations.some(citation => citation.id === 'K02'))!;
 

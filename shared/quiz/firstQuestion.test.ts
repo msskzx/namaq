@@ -47,7 +47,7 @@ async function freshKinds() {
   vi.resetModules();
   const mukhtar = (await import('../data/lexicon/mukhtar')).default;
   const corpus = (await import('../quran/quranText/corpus')).default;
-  const { groups } = await import('../quran/mutashabih/data');
+  const groups = (await import('../quran/mutashabih/data')).mutashabihGroups();
   const people = (await import('../data/tarajim/people.json')).default as unknown[];
   const counts = { whole: [counted('Mukhtar entries', mukhtar.entries), countedWords('ayah words', corpus.ayat), counted('mutashabih groups', groups)], people: counted('people', people) };
   counting = true;

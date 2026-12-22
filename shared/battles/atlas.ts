@@ -35,17 +35,23 @@ export function lonePlaces(battles: readonly AppBattle[], layer: AtlasLayer): st
   return places.filter(([name, [x, y]]) => places.every(([other, [ox, oy]]) => other === name || Math.hypot(x - ox, y - oy) >= PIN_JOIN)).map(([name]) => name);
 }
 
-export type AtlasStop = number | 'undated';
-export type RulerStop = number | 'before' | 'undated';
+export type AtlasStop = number | 'undated' | 'all';
+export type RulerStop = number | 'before' | 'undated' | 'all';
 export type RulerMark<S extends RulerStop = AtlasStop> = { stop: S } | { empty: number } | { fold: readonly [number, number] };
 
 const yearOf = (battle: Pick<AppBattle, 'year'>) => (typeof battle.year?.value === 'number' ? battle.year.value : undefined);
 
-export const atStop = (battle: Pick<AppBattle, 'year'>, stop: AtlasStop) => (stop === 'undated' ? yearOf(battle) === undefined : yearOf(battle) === stop);
+export const atStop = (battle: Pick<AppBattle, 'year'>, stop: AtlasStop) => (stop === 'all' ? true : stop === 'undated' ? yearOf(battle) === undefined : yearOf(battle) === stop);
+
+export function stopBattles<B extends Pick<AppBattle, 'year'>>(battles: readonly B[], stop: AtlasStop): B[] {
+  const here = battles.filter(battle => atStop(battle, stop));
+  const order = (battle: B) => yearOf(battle) ?? Number.MAX_SAFE_INTEGER;
+  return stop === 'all' ? here.sort((a, b) => order(a) - order(b)) : here;
+}
 
 export function atlasStops(battles: readonly Pick<AppBattle, 'year'>[]): AtlasStop[] {
   const years = [...new Set(battles.flatMap(battle => yearOf(battle) ?? []))].sort((a, b) => a - b);
-  return battles.some(battle => yearOf(battle) === undefined) ? [...years, 'undated'] : years;
+  return ['all', ...years, ...(battles.some(battle => yearOf(battle) === undefined) ? ['undated' as const] : [])];
 }
 
 export function rulerMarks<S extends RulerStop>(stops: readonly S[]): RulerMark<S>[] {
@@ -65,8 +71,8 @@ export function stopPins(battles: readonly AppBattle[], stop: AtlasStop): AtlasP
 }
 
 export function battlesAt<B extends Pick<AppBattle, 'year' | 'place'>>(battles: readonly B[], names: readonly string[], stop: AtlasStop): B[] {
-  const rank = (battle: B) => (atStop(battle, stop) ? -Infinity : yearOf(battle) ?? Infinity);
-  return battles.filter(battle => battle.place && names.includes(battle.place.name)).sort((a, b) => rank(a) - rank(b));
+  const first = (battle: B) => (stop !== 'all' && atStop(battle, stop) ? 0 : 1);
+  return stopBattles(battles, 'all').filter(battle => battle.place && names.includes(battle.place.name)).sort((a, b) => first(a) - first(b));
 }
 
 export type AtlasScreen = { width: number; height: number; top: number; bottom: number };

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { groups } from './data';
+import { mutashabihGroups } from './data';
 import { evidenceGroup, SUPPORTED_TAGS } from './evidence';
+
+const groups = mutashabihGroups();
 
 const cited = (id: string) => groups.find(group => group.citations.some(citation => citation.id === id))!;
 

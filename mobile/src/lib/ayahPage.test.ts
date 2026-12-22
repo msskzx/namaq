@@ -4,8 +4,8 @@ import { OATHS } from '@shared/quran/oaths';
 import { OPENING_CARDS } from '@shared/quran/openingKinds';
 import { OATH_ALL, SUYUTI_OATH_CARDS } from '@shared/quran/oathReadings';
 import { ayahSections, ORDER, type AyahSection } from './ayahPage';
-import { STORIES as SIRA_STORIES } from './stories';
-import { PEOPLE } from './tarajim';
+import { allStories } from './stories';
+import { allPeople } from './tarajim';
 import { inAyat } from './links';
 import { revealedIn } from '@shared/stories/story';
 import gharib from '@shared/data/quran/gharib';
@@ -69,7 +69,7 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
   });
 
   it('lists every sira story on the first and last ayah of each set it gives, with that set', () => {
-    const told = SIRA_STORIES.flatMap(story => story.ayat.map(ayat => ({ slug: story.slug, ayat })));
+    const told = allStories().flatMap(story => story.ayat.map(ayat => ({ slug: story.slug, ayat })));
     expect(told.length).toBeGreaterThan(0);
     for (const { slug, ayat } of told) {
       for (const key of [ayat.from, ayat.to]) {
@@ -80,7 +80,7 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
   });
 
   it("shows on an ayah's page every person whose entry ties him to it", () => {
-    const tied = PEOPLE.flatMap(person => person.ayat.flatMap(fact => (typeof fact.value === 'string' ? [{ slug: person.slug, key: fact.value }] : [])));
+    const tied = allPeople().flatMap(person => person.ayat.flatMap(fact => (typeof fact.value === 'string' ? [{ slug: person.slug, key: fact.value }] : [])));
     expect(tied.length).toBeGreaterThan(0);
     const named = (key: string, slug: string) => has(key, section => section.id === 'sira' && revealedIn(section.ayat) && section.ayat.about?.slug === slug);
     const own = (key: string, slug: string) => has(key, section => section.id === 'person' && section.slug === slug);

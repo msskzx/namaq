@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { branchesHref, type BranchAyah } from '../branches';
 import { browseGroups, deduplicateGroups, filteredAyat, groupFilters, toggleFilter, type GroupFilters } from './browse';
 import type { Group } from './types';
-import { builtGroups as artifact } from './data';
+import { builtGroups } from './data';
 import treeData from '../quranText/corpus';
 import { canonicalGroups, groupHasId } from './identity';
+
+const artifact = builtGroups();
 
 function group(id: string, keys: string[], options: Partial<Pick<Group, 'kind' | 'score' | 'tags' | 'citations' | 'differences'>> = {}): Group {
   const places = keys.map(key => ({ key, start: 0, end: 1 }));
