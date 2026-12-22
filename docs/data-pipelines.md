@@ -425,6 +425,11 @@ an agent, inside a span the attendance rests on); the view `attendance_side` tur
 in his own side. A person whose quotes put him on two sides is on neither: he goes to the no-side list marked «على خلاف»,
 so both reports stay (owner, 2026-12-20: state both). `appBattles` gives `sides` (one list per person named),
 and `present` keeps those whose quotes name no side (owner card, 2026-12-20).
+When the quote puts a man with the enemy («مع المشركين», «مع قومه»), `with` names that side in the book's word, with no
+person behind it, and the view `opponent` keeps him off the roster. What befell a man is its own fact, never a mark on his
+attendance, since one book may say he was there and another that he fell: `KILLED_IN`, `INJURED_IN` and `CAPTURED_IN`,
+each with the book's own word in `said` («استشهد» and «قتل» are not the same). An absence keeps its reason there in the
+book's words, if the book gives one. The view `battle_fate` holds them.
 `battleRosters` (`src/lib/model/buildDatabase.ts`) reads it, and refuses to build while `data:check`
 has any failing row, even one far from battles or parked in `data/known-failures.json` (a refused row can stay in
 its table and reach a view). A mention

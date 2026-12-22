@@ -209,6 +209,25 @@ describe('the battle roster view', () => {
     expect(sides(sided(['m3', 'm4']))).toEqual({ rows: ['ali:null', 'umar:null على خلاف'], problems: [] });
   });
 
+  it("leaves out a man whose own quote puts him with the enemy, and his fate with him", () => {
+    const fought = (against: boolean) => folder(file => {
+      file.mentions.push({ id: 'm2', parent: 's1', exact: 'بدر', occurrence: 1, role: 'REFERENT' }, { id: 'm3', parent: 's1', exact: 'المشركين', occurrence: 1, role: 'REFERENT' });
+      file.identifications.push({ id: 'i2', mention: 'm2', event: 'badr', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' });
+      file.assertions.push({ id: 'a2', subject: 'm1', predicate: 'PARTICIPATED_IN', value: { object: 'm2', ...(against && { with: 'm3' }) }, restsOn: ['st1'], status: 'PROPOSED' });
+      file.assertions.push({ id: 'a3', subject: 'm1', predicate: 'KILLED_IN', value: { object: 'm2', said: 's1' }, restsOn: ['st1'], status: 'PROPOSED' });
+    });
+    const fates = (folders: WorkFolder[]) => {
+      const { db } = openDatabase(folders, { ...none, agents: [{ slug: 'umar' }], events: ['badr'] });
+      const rows = db.prepare('SELECT agent, fate FROM battle_fate').all().map(row => ({ ...row }));
+      db.close();
+      return rows;
+    };
+    expect(roster(fought(true))).toEqual([]);
+    expect(fates(fought(true))).toEqual([]);
+    expect(roster(fought(false))).toEqual(['umar']);
+    expect(fates(fought(false))).toEqual([{ agent: 'umar', fate: 'KILLED_IN' }]);
+  });
+
   it('refuses a second live reading of one mention, so an ambiguous name never becomes two attendances', () => {
     const failing = check(file => {
       file.identifications.push({ id: 'i2', mention: 'm1', agent: 'umar', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' });

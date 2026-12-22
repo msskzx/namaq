@@ -9,7 +9,12 @@ import { locateSpanRecord, runsOn } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
 import { splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
-import { eventKinds, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
+import { eventKinds, isFate, ofBattle, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
+
+type Placed = ReturnType<typeof locateSpanRecord>;
+const holds = (outer: Placed, inner: Placed) => outer.key === inner.key && outer.start <= inner.start && inner.end <= outer.end;
+const OPPONENTS = /مشرك|قريش|قومه/;
+const KILLED = /قتل|استشهد|شهيد/;
 
 const rolesByVoice: Record<Voice, StatementRole[]> = {
   AUTHOR: ['AUTHOR_REPORT', 'AUTHOR_SYNTHESIS'],
@@ -57,7 +62,7 @@ function checkUnit(
 
   const declaredVolumes = new Map<string, number[] | undefined>();
   const rendered = new Map<string, string>();
-  const placed = new Map<string, ReturnType<typeof locateSpanRecord>>();
+  const placed = new Map<string, Placed>();
   const layerOf = new Map(file.spans.map((s) => [s.id, s.layer]));
   for (const span of file.spans) {
     const witness = folder.witnesses.find((w) => w.edition === span.edition);
@@ -407,7 +412,7 @@ function checkUnit(
       .filter((statement) => assertion.restsOn.includes(statement.id))
       .map((statement) => {
         const places = placesOf(statement.spans);
-        return { statement, places, says: said.some((part) => places.some((place) => place.key === part.key && place.start <= part.start && part.end <= place.end)) };
+        return { statement, places, says: said.some((part) => places.some((place) => holds(place, part))) };
       });
     const oneSaying = (a: (typeof held)[number], b: (typeof held)[number]) =>
       a.statement.report === b.statement.report && a.places.some((x) => b.places.some((y) => runsOn(x, y) || runsOn(y, x)));
@@ -430,6 +435,15 @@ function checkUnit(
       if (!setAside.some((s) => s?.role === 'AUTHOR_SYNTHESIS')) fail(`${owner}: rejectedBy needs the author's own judgment`);
     }
     const { value } = assertion;
+    if (isFate(assertion.predicate) && !('object' in value && value.said)) fail(`${owner}: ${assertion.predicate} keeps the book's word for it (said)`);
+    if ('object' in value && value.said !== undefined) {
+      needSpan(owner, value.said);
+      const [word] = placesOf([value.said]);
+      const quoted = placesOf(file.statements.filter((statement) => assertion.restsOn.includes(statement.id)).flatMap((statement) => statement.spans));
+      if (!isFate(assertion.predicate) && assertion.predicate !== 'ABSENT_FROM') fail(`${owner}: only a fate or an absence keeps a word (said)`);
+      if (word && !quoted.some((place) => holds(place, word))) fail(`${owner}: its word (said) is not in a statement it rests on`);
+      if (word && assertion.predicate === 'KILLED_IN' && !KILLED.test(word.text.replace(HARAKAT, ''))) fail(`${owner}: «${word.text}» does not say he was killed`);
+    }
     if (assertion.predicate === 'REVEALED_ABOUT' || assertion.predicate === 'ABOUT_AYAH') {
       if (!('classified' in value)) fail(`${owner}: ${assertion.predicate} needs its ayah as classified surah:ayah`);
       else if (!isAyah(value.classified)) fail(`${owner}: ${value.classified} is not an ayah of the mushaf`);
@@ -440,7 +454,7 @@ function checkUnit(
     }
     if ('object' in value) {
       const takes =
-        assertion.predicate === 'event.place' ? 'place' : assertion.predicate === 'PARTICIPATED_IN' || assertion.predicate === 'ABSENT_FROM' ? 'event' : 'agent';
+        assertion.predicate === 'event.place' ? 'place' : ofBattle(assertion.predicate) ? 'event' : 'agent';
       const named = file.identifications.filter((i) => i.mention === value.object && i.status !== 'REJECTED');
       const wrong = (['agent', 'event', 'place'] as const).find((kind) => kind !== takes && named.some((i) => i[kind] !== undefined));
       if (wrong) fail(`${owner}: the object of ${assertion.predicate} must be identified as ${takes}, not ${wrong}`);
@@ -473,7 +487,8 @@ function checkUnit(
         if (assertion.predicate !== 'PARTICIPATED_IN') fail(`${owner}: only an attendance names whom he fought beside`);
         if (!beside) fail(`${owner}: unknown mention ${value.with} for with`);
         else if (!quoted.includes(beside.parent)) fail(`${owner}: «${beside.exact}» (with) is not in the quote the attendance rests on`);
-        if (!file.identifications.some((i) => i.mention === value.with && i.agent !== undefined && i.status !== 'REJECTED')) fail(`${owner}: with must be identified as an agent`);
+        const group = OPPONENTS.test(matchForm(beside?.exact ?? '').replace(HARAKAT, ''));
+        if (!group && !file.identifications.some((i) => i.mention === value.with && i.agent !== undefined && i.status !== 'REJECTED')) fail(`${owner}: with must be identified as an agent, or name the side that fought the Muslims`);
       }
       if (value.word) {
         const { word } = value;
