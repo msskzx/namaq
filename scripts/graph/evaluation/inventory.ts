@@ -1,17 +1,17 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { TIE_KINDS } from '../../shared/tarajimGraph';
-import { loadIdentities, loadTitles } from '../../src/lib/catalog/identity';
-import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
-import { awaitingEvidence } from '../../src/lib/catalog/provenance';
-import { ENGAGEMENTS, STORY_TAGS, UTTERANCE_KINDS, STATUSES_BY_RELATION } from '../../src/lib/catalog/types';
-import type { HistoryBatch } from '../../src/lib/history/batchSchema';
-import { loadModel } from '../../src/lib/model/load';
-import { KIN_KINDS, officeKinds, predicates } from '../../src/lib/model/types';
-import { predicateMetadata } from '../../src/lib/glossary/generated';
-import { RELATION_ORDER } from '../../src/lib/relationship/categories';
-import { APP_FILES, entryFor } from '../build/appFiles';
-import { readManifest } from '../build/manifest';
+import { TIE_KINDS } from '../../../shared/tarajimGraph';
+import { loadIdentities, loadTitles } from '../../../src/lib/catalog/identity';
+import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
+import { awaitingEvidence } from '../../../src/lib/catalog/provenance';
+import { ENGAGEMENTS, STORY_TAGS, UTTERANCE_KINDS, STATUSES_BY_RELATION } from '../../../src/lib/catalog/types';
+import type { HistoryBatch } from '../../../src/lib/history/batchSchema';
+import { loadModel } from '../../../src/lib/model/load';
+import { KIN_KINDS, officeKinds, predicates } from '../../../src/lib/model/types';
+import { predicateMetadata } from '../../../src/lib/glossary/generated';
+import { RELATION_ORDER } from '../../../src/lib/relationship/categories';
+import { APP_FILES, entryFor } from '../../build/appFiles';
+import { readManifest } from '../../build/manifest';
 
 const auxiliaryOutputs = new Map([
   ['phone:db', /^shared\/db\.lock\.json$/],
@@ -143,7 +143,7 @@ export async function inventory() {
     ['INTERPRETATION','tafsir','scripts/quran/buildTafsirSadi.ts'],
   ]) add(id,'domain input',domain,source,null,'needs adapter','witness address','0039');
   const outputs = Object.entries(builds).flatMap(([builder,b]) => Object.keys(b.outputs).map(path => ({builder,path,owner:entryFor(path) ?? (auxiliaryOutputs.get(builder)?.test(path) ? 'auxiliary' : 'unknown')})));
-  const { BUILDERS } = await import('../build/builders');
+  const { BUILDERS } = await import('../../build/builders');
   return { rows, relationships, summary, outputs, appFiles:APP_FILES, witnesses, missingAttestations, legacy: awaitingEvidence(data), issues:audit(predicates,builds,Object.keys(BUILDERS)) };
 }
 

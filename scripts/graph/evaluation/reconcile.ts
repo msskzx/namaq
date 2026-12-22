@@ -14,7 +14,7 @@ import { routeReview } from '../extraction/routeReview';
 export { routeReview } from '../extraction/routeReview';
 import { unitLookup } from '../../../src/lib/model/review';
 import type { WorkFolder } from '../../../src/lib/model/types';
-import { fields,guideFor } from '../../glossary/compatibility';
+import { fields,guideFor } from './compatibility';
 import type { Graph } from '../assembly/records';
 
 const endpoint = (kind:string,slug:string)=>keyOf(kind==='BATTLE'?'EVENT':kind,slug);

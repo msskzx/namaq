@@ -1,6 +1,6 @@
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { loadModel } from '../../../src/lib/model/load';
-import { inventory } from '../../data/inventory';
+import { inventory } from './inventory';
 import { library } from '../assembly/library';
 import { expect,it } from 'vitest';
 import { loadGlossary } from '../../../src/lib/glossary/registry';

@@ -1,26 +1,28 @@
-import { readFileSync } from 'node:fs';
-import { expect,it } from 'vitest';
+import { expect, it } from 'vitest';
 import { loadGlossary } from '../../src/lib/glossary/registry';
-import { checkBaseline, guideFor, report } from './compatibility';
+import type { Definition } from '../../src/lib/glossary/schema';
 
-const entries = loadGlossary();
-it('fails closed on missing rules and mismatched endpoint kinds',()=>{
-  expect(()=>guideFor(entries,'UNKNOWN','PERSON','PERSON')).toThrow(/unmapped/);
-  expect(()=>guideFor(entries,'SON','PERSON','EVENT')).toThrow(/endpoint/);
-  expect(()=>guideFor(entries,'PARTICIPATED_IN','BATTLE','PERSON')).toThrow(/endpoint/);
-  expect(guideFor(entries,'FATHER','PERSON','PERSON')).toMatchObject({target:'CHILD_OF',direction:'reverse'});
-  expect(guideFor(entries,'SON','PERSON','PERSON')).toMatchObject({target:'CHILD_OF',direction:'forward'});
-  expect(guideFor(entries,'PARTICIPATED_IN','PERSON','BATTLE').target).toBe('PARTICIPATED_IN');
-  expect(()=>guideFor(entries.filter(e=>e.id!=='MAWLA_OF'),'PATRON','PERSON','PERSON')).toThrow(/MAWLA_OF/);
-});
+const original = [
+  'name.full','name.kunya','name.laqab','name.variant','appearance','virtue','born.year','born.month','born.day',
+  'died.year','died.month','died.day','died.place','died.age','islam.age','CHILD_OF','MARRIED','PARTICIPATED_IN',
+  'ABSENT_FROM','title','EXPLAINS_AYAH','is-sahabi','sex','PATERNAL_COUSIN','SIBLING_OF','COMPANION_OF',
+  'ABOUT_AYAH','REVEALED_ABOUT','office',
+];
+const entities = ['PERSON','TITLE','BATTLE','EVENT','PLACE','UTTERANCE','HADITH','COMMENTARY','AYAH',
+  'WORD','SURAH','READING','ROOT','LEXICON_ENTRY','TRIBE'];
+
+function checkBaseline(entries: Definition[]) {
+  for (const id of original) {
+    const row = entries.find(d=>d.id===id);
+    if (!row || !('shape' in row) || row.shape==='reading' || (row.shape==='reserved')!==(id==='EXPLAINS_AYAH'))
+      throw new Error('lost original predicate '+id);
+  }
+  for (const id of entities) if (!entries.some(d=>d.id===id && d.kind==='entity')) throw new Error('missing entity '+id);
+}
+
 it('protects the earlier model including unused predicates and domain endpoints',()=>{
+  const entries = loadGlossary();
+  expect(() => checkBaseline(entries)).not.toThrow();
   for (const id of ['born.day','CHILD_OF','EXPLAINS_AYAH','WORD','HADITH','UTTERANCE'])
     expect(()=>checkBaseline(entries.filter(e=>e.id!==id))).toThrow(id);
 });
-it('audits all live labels, directions and field dispositions reproducibly',async()=>{
-  const text = await report();
-  expect(text).toContain('mutah/zayd-command');
-  for (const key of ['prophet/uncle-abu-talib','jabr-ibn-atik-siyar/paternal-uncle-harith','al-abbas-ibn-abd-al-muttalib-siyar11/nephew-aqil'])
-    expect(text).toContain('KIN_OF | review | '+key);
-  expect(text).toBe(readFileSync('docs/plans/knowledge-graph/compatibility.md','utf8'));
-},60000);

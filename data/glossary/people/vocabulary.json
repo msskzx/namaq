@@ -28,7 +28,7 @@
     "label": "لفظ القرابة",
     "definition": "Manual reading cues only",
     "adr": "0022",
-    "revision": 1,
+    "revision": 2,
     "status": "active",
     "handler": "manual",
     "predicate": "PATERNAL_COUSIN",
@@ -38,9 +38,10 @@
       "ابن عمة"
     ],
     "exclude": [
-      "من رهطه"
+      "من رهطه",
+      "يا ابن عمي"
     ],
-    "context": "Record the exact term and whose relative it describes."
+    "context": "An address such as «يا ابن عمي» alone does not establish kinship. Require an independent statement of the tie and record the exact term and direction."
   },
   {
     "id": "prompt.SIBLING_OF",

@@ -57,3 +57,14 @@ it('activates a new predicate without changing unrelated work and ignores propos
   expect(plan(active,units,'CHILD_OF','v1')).toEqual(work);
   expect(coverage(plan(active,units,'FIXTURE_ONLY','v1'),[]).counts.pending).toBe(3);
 });
+
+it('plans reading-only relations and invalidates jobs when their meaning changes', () => {
+  for (const row of glossary) {
+    if (row.kind !== 'relation' || row.shape !== 'reading') continue;
+    const scope = [units[0]];
+    const jobs = plan(glossary, scope, row.id, 'v1');
+    expect(jobs).toHaveLength(1);
+    const changed = glossary.map(d => d === row ? { ...row, definition: 'Changed meaning' } : d);
+    expect(plan(changed, scope, row.id, 'v1')[0].id).not.toBe(jobs[0].id);
+  }
+});
