@@ -87,7 +87,7 @@ export const tafsirQuiz = bankKind(TAFSIR_QUIZ, () => data.tafsir, ([key, ...res
 export const balaghaQuiz = bankKind(BALAGHA_QUIZ, () => data.balagha.questions, ([key, ...rest], random): ChoiceQuestion => {
   const [through, entry, right, ...wrong] = rest as number[];
   const [surah, from] = key.split(':').map(Number);
-  const [, , part, firstPage, lastPage, id, , places] = (itqan as ItqanData).entries[entry];
+  const [, , part, firstPage, lastPage, id, text, places] = (itqan as ItqanData).entries[entry];
   const quran: string[] = [];
   const marked: number[] = [];
   for (let ayah = from; ayah <= through; ayah++) {
@@ -108,7 +108,7 @@ export const balaghaQuiz = bankKind(BALAGHA_QUIZ, () => data.balagha.questions, 
     terms: Object.fromEntries([right, ...wrong].map(label => [String(label), data.balagha.labels[label]])),
     ayahKey: key,
     look: { view: 'balagha', key },
-    sources: [itqanSource({ part, pages: [firstPage, lastPage], id })],
+    sources: [itqanSource({ part, pages: [firstPage, lastPage], id, text })],
     evidence: { claimKeys: [] },
   };
 });

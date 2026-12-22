@@ -326,7 +326,7 @@ function ProphetPart({ section, surah, palette, onAt }: { section: Extract<AyahS
 }
 
 function BalaghaPart({ section, ayah, palette, onAt }: { section: Extract<AyahSection, { id: 'balagha' }>; ayah: string; palette: Palette; onAt?: (y: number) => void }) {
-  const itqanOn = section.itqan.length > 0 && bookState('itqan') === 'on';
+  const itqanOn = section.itqan.length > 0;
   const kashshafOn = !!section.kashshaf && bookState('kashshaf') === 'on';
   const [shown, setShown] = useState<BalaghaBook>(itqanOn ? 'itqan' : 'kashshaf');
   const [term, setTerm] = useState<string | null>(null);

@@ -133,5 +133,5 @@ export const sectionOn = (section: AyahSection) =>
   section.id === 'tafsir' ? bookState('sadi') === 'on'
     : section.id === 'gharib' ? (section.entries.length > 0 && bookState('gharib') === 'on') || (section.articles.length > 0 && bookState('mufradat') === 'on')
     : section.id === 'irab' ? (section.short && bookState('irab-words') === 'on') || (section.ukbari.length > 0 && bookState('ukbari') === 'on')
-    : section.id === 'balagha' ? (section.itqan.length > 0 && bookState('itqan') === 'on') || (!!section.kashshaf && bookState('kashshaf') === 'on')
+    : section.id === 'balagha' ? section.itqan.length > 0 || (!!section.kashshaf && bookState('kashshaf') === 'on')
     : true;

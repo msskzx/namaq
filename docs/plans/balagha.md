@@ -58,13 +58,13 @@ On the phone without the book, the sheet says what it holds and offers the downl
 
 ## Al-Itqan (owner, 2026-11-16)
 
-Al-Suyuti's al-Itqan, kinds 52 to 58 (al-haqiqa wa-l-majaz to al-bada'i'), built into the app and shown first. Built by `npm run quran:itqan-balagha` (`scripts/quran/buildItqanBalagha.ts`) from Turath's export of Shamela 11728, pinned by hash; pages 884 to 1095, less page 942 (a stray cut piece numbered 3/68).
+Al-Suyuti's al-Itqan, kinds 52 to 58 (al-haqiqa wa-l-majaz to al-bada'i'), built into the app and shown first. Built by `npm run quran:itqan-balagha` (`scripts/quran/buildItqanBalagha.ts`) from Turath's export of Shamela 11728, pinned by hash; pages 884 to 1095, page 942 read in its printed place, 3/168 (`docs/records/R0050-a-book-export-writes-marks-out-of-canonical-order.md`).
 
 - **Paragraphs.** Each line of the export is one of his paragraphs; a page's first line carries on the paragraph before unless a heading came between. Marks are compared after NFC: the export writes shadda before fatha.
 - **Headings.** His own: a short line with no short line beside it. Short lines in a row are verse. A note, a rule or a closing word («تنبيه», «قاعدة», «خاتمة») names no device, so the heading before it holds. Kinds 52 to 55 have no device headings: the kind's title stands alone.
 - **Quotes.** Each ﴿…﴾ is matched on the mushaf's words by consonant skeleton. A quote that fits one place goes there. One that fits several goes on the place nearest the paragraph's other surely placed quotes in the same surah; failing that, on every one of them, however many (owner, 2026-11-18: quote him as he wrote, never pin his words on an ayah he did not name, hide no place). Under such a paragraph a folded line says so («مواضع الشاهد في القرآن: ٣، ولم يعيّن السيوطي أحدها») and opens to every ayah the quote fits, each a chip that opens it in the mushaf.
 - **Sheet.** Pills pick the book: «الإتقان للسيوطي» (built in) and «الكشاف للزمخشري» (download). Each paragraph is whole, under «heading · kind», with a folded reference «الإتقان للسيوطي ج/ص» linking Shamela's page. A tap on a paragraph lights the ayah words it quotes.
-- **Next.** The rest of the book in a later iteration.
+- **Whole book.** The library downloads the whole of al-Itqan (`docs/plans/book-reader.md`). «في الكتاب» on a paragraph, and beside its page in the reference sheet, opens the reader at that paragraph. These paragraphs stay in the app without the download.
 
 ## The lata'if page (owner, 2026-11-16)
 

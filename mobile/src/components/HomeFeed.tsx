@@ -985,7 +985,7 @@ function EventPost({ id, palette }: { id: string; palette: Palette }) {
 
 const lifePeople = () => allPeople().filter(person => drawsLine(personLife(person))).map(person => person.slug);
 
-const QUIZ_BOOKS: Partial<Record<FeedQuizKind, BookId>> = { TAFSIR: 'sadi', BALAGHA: 'itqan', TERM: 'itqan', IRAB: 'irab-words' };
+const QUIZ_BOOKS: Partial<Record<FeedQuizKind, BookId>> = { TAFSIR: 'sadi', IRAB: 'irab-words' };
 
 export function FeedQuiz({ kind, seed, palette, sub, home = true }: { kind: FeedQuizKind; seed: number; palette: Palette; sub?: string; home?: boolean }) {
   useBooks();
@@ -1507,7 +1507,7 @@ const NOTE_TOPICS: Record<AyahNote, { onPress: () => void; label: string }> = {
   qiraat: topic('/qiraat', 'افتح القراءات'),
 };
 
-const noteBookOn = (kind: AyahNote) => (kind === 'tafsir' ? bookState('sadi') === 'on' : kind === 'balagha' ? bookState('itqan') === 'on' : kind === 'irab' ? bookState('irab-words') === 'on' : true);
+const noteBookOn = (kind: AyahNote) => (kind === 'tafsir' ? bookState('sadi') === 'on' : kind === 'irab' ? bookState('irab-words') === 'on' : true);
 
 const AyahNotePost = memo(function AyahNotePost({ kind, id, day, word: kept, palette }: { kind: AyahNote; id: string; day: number; word?: number; palette: Palette }) {
   useBooks();

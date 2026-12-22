@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pinnedJson, readLock } from '../inputs/pinned';
 import { skeleton } from './irabUkbari';
+import { itqanPages } from './itqanBook';
 import { entryOf, firstWords, placeQuotes, readParagraphs, type MushafWord, type TurathPage } from './itqanBalagha';
 import type { ItqanData } from '../../shared/quran/itqanBalagha';
 
@@ -11,14 +12,13 @@ const BOOK = 11728;
 const OUT = join(__dirname, '../../shared/data/quran');
 const FIRST = 884;
 const LAST = 1095;
-const STRAY = 942;
 
 export function itqanBalaghaOutputs(): Outputs {
   const outputs: Outputs = {};
   const book = pinnedJson<{ pages: TurathPage[] }>(`turath-${BOOK}`);
   const sha = readLock()[`turath-${BOOK}`].sha256;
 
-  const pages = book.pages.map((page, i) => ({ ...page, id: i + 1 })).filter(page => page.id >= FIRST && page.id <= LAST && page.id !== STRAY);
+  const pages = itqanPages(book.pages).filter(page => page.id >= FIRST && page.id <= LAST);
   const { paragraphs, kinds } = readParagraphs(pages);
   if (Object.keys(kinds).length !== 7) throw new Error(`kinds found: ${Object.keys(kinds).join(', ')}`);
 
