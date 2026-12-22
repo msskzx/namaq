@@ -238,11 +238,19 @@
    "data/hadith/sahih": "4c93f3d9464d91d7b0094229c58cdf04f77a8a17cc80b2e23673ab6d662c7e84",
    "data/history/batches": "47b684a929693088f69112e570eb960bc0dca0390d2338ca78726e47939bd038",
    "data/works": "15061aef99726bcbf3ac7ec269a60efde5b5860fc0e34bef03280ea30bd2b4d0",
+   "shared/data/events/life.json": "5a1193c3e54030a6d5d603de2a5b5812464b9343b891e47e6a47302e6c8129bd",
+   "shared/data/events/stories.json": "3464cca26c64523f6da10f11912eabe2883add27d4c38e899e0140ebba212239",
+   "shared/data/hadith/ibnRajab.json": "7e7d6ad2f3675d9a7a5f17dc06887596edd7088aff317b2a25804122b515de37",
+   "shared/data/links.json": "d6d2dd053b3e905c2b955a049415e6be7b626816c39747f2b8ecb14c69c26096",
+   "shared/data/quran/branchVerdicts.json": "80f5d7dd5fbf75d28c075aa1dc716754abebdcbe8a143e35c9da34e62322b2a2",
+   "shared/data/quran/mutashabih.json": "b6095441517183fdc986ab7c82c239546dfc1a463b446e1118427e1cc7934a1e",
    "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696",
+   "shared/data/quran/tafsirSadi.json": "5112abac781fce282bff52ec828559f4b755a794e41989cacfe253414495ab3b",
+   "shared/data/quran/trees.json": "01f1713695097fb0cb730d716e00271d043cba21d57b85eb2b9c50c93a800b79",
    "shared/data/tarajim/people.json": "f4f6d7abb83d5e19f7bd8a9dce9b5b1efe73b956b026516ca5fb0fc26ccdd724"
   },
   "outputs": {
-   "shared/db.lock.json": "8706c8d2192f381aa94d3ec01fcabe8423abae88f6c9efbefac10b898cb48279"
+   "shared/db.lock.json": "6822089ebefafd014f222cb84dc28036183e1c68766bdff5f353eb79fc5f05e8"
   }
  },
  "quran:balagha-terms": {
