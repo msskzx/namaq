@@ -15,7 +15,7 @@ import { emptyBranchAnswers, type QuestionAnswer } from '@shared/quiz/score';
 import { QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
 import type { ChoiceQuestion, QuizLook } from '@shared/quiz/choiceKinds';
-import QuizChoice, { QuizPrompt } from '@/components/QuizChoice';
+import QuizChoice, { choiceSaid, QuizPrompt } from '@/components/QuizChoice';
 import { LookButton, LookedNote, LookSpot, PageSheet, PlaceButton, usePageSheet } from '@/components/QuizLook';
 import ModalBar, { useLeave } from '@/ui/ModalBar';
 import { LinksOff } from '@/lib/linksOff';
@@ -345,7 +345,7 @@ function Choices({ question, answer, revealed, onPick, palette }: { question: Qu
         const right = revealed && choice.value === question.correctAnswer;
         const wrong = revealed && given && !right;
         return (
-          <Pressable key={choice.value} onPress={() => { if (answer === null && !revealed) onPick(choice.value); }} accessibilityRole="button" accessibilityState={{ selected: given }}
+          <Pressable key={choice.value} onPress={() => { if (answer === null && !revealed) onPick(choice.value); }} accessibilityRole="button" accessibilityLabel={choiceSaid(choice.labelArabic, { right, wrong })} accessibilityState={{ selected: given }}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 10, borderWidth: right ? 2 : 1, borderColor: right ? palette.green : wrong ? palette.miss : given ? bandTone(palette, 'mark') : palette.rule, backgroundColor: given && !revealed ? bandTone(palette, 'mark') : 'transparent' }}>
             {right ? <CircleCheck size={20} color={palette.green} /> : wrong ? <X size={20} color={palette.miss} /> : given ? <Check size={20} color={palette.ink} /> : <Circle size={20} color={palette.rule} />}
             <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{choice.labelArabic}</Text>
@@ -372,16 +372,17 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
   const isHost = view.you === view.hostId;
   const last = view.index + 1 >= view.total;
   const total = (question.tree || question.compare || question.write ? view.settings.treeSeconds : view.settings.seconds) * 1000;
-  const finished = useRef<string[] | null>(null);
+  const finished = useRef<QuestionAnswer | null>(null);
   useOnChange([view, send], () => {
-    if (finished.current && view.phase === 'question' && view.answer === null) send({ type: 'submit', answer: finished.current });
+    if (finished.current !== null && view.phase === 'question' && view.answer === null) send({ type: 'submit', answer: finished.current });
   });
-  const write = (answer: string[], done: boolean) => {
-    if (done) finished.current = answer;
-    send({ type: done ? 'submit' : 'draft', answer });
+  const submit = (answer: QuestionAnswer) => {
+    finished.current = answer;
+    send({ type: 'submit', answer });
   };
+  const write = (answer: string[], done: boolean) => (done ? submit(answer) : send({ type: 'draft', answer }));
   const look = () => { if (!view.looked) send({ type: 'look' }); };
-  const submitTyped = () => send({ type: 'submit', answer: typed });
+  const submitTyped = () => submit(typed);
 
   if (!revealed && sent) return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
@@ -418,7 +419,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
       </View>
     </ScrollView>
   );
-  const skip = <View style={{ paddingHorizontal: 16, paddingTop: 8, alignItems: 'flex-start' }}><Button Icon={Send} label="أرسل بلا إجابة" onPress={() => send({ type: 'submit', answer: SKIPPED })} /></View>;
+  const skip = <View style={{ paddingHorizontal: 16, paddingTop: 8, alignItems: 'flex-start' }}><Button Icon={Send} label="أرسل بلا إجابة" onPress={() => submit(SKIPPED)} /></View>;
   const clock = view.deadline !== null ? <Countdown deadline={view.deadline} total={total} offset={offset} palette={palette} /> : undefined;
   return (
     <View style={{ flex: 1 }}>
@@ -435,12 +436,12 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
           </View>
         </>
       ) : isAyahChoice(question)
-        ? <View style={{ flex: 1 }}><RoomChoice question={question} shown palette={palette} onPick={value => send({ type: 'submit', answer: value })}
+        ? <View style={{ flex: 1 }}><RoomChoice question={question} shown palette={palette} onPick={submit}
           pen={view.settings.pen} onWrite={write} onLook={look} costs={!view.looked} lookTop={clock} onTicks={answer => send({ type: 'draft', answer })}
           header={view.looked ? <View style={{ paddingHorizontal: 16 }}><LookedNote palette={palette} /></View> : undefined} />
           {!question.write && skip}</View>
         : <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-          <Choices question={question} answer={view.answer} revealed={false} onPick={value => send({ type: 'submit', answer: value })} palette={palette} />
+          <Choices question={question} answer={view.answer} revealed={false} onPick={submit} palette={palette} />
           {skip}
           {question.look && (
             <View style={{ paddingHorizontal: 16, gap: 8 }}>

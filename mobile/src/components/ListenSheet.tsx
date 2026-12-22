@@ -150,7 +150,7 @@ export default function ListenSheet({ open, start, onClose, palette }: { open: b
               {SPEEDS.map(speed => <Chip check key={speed} label={speedLabel(speed)} on={plan.speed === speed} onPress={() => change({ speed })} palette={palette} />)}
             </Group>
             <View style={{ height: 1, backgroundColor: palette.glassEdge }} />
-            <Pressable onPress={() => setView('reciters')} accessibilityRole="button" accessibilityLabel="القارئ والتنزيل" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}>
+            <Pressable onPress={() => setView('reciters')} accessibilityRole="button" accessibilityLabel={`القارئ والتنزيل: ${reciterName(RECITERS.find(r => r.id === reciter) ?? RECITERS[0])}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}>
               <Mic size={20} color={palette.muted} />
               <View style={{ flex: 1 }}>
                 <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{reciterName(RECITERS.find(r => r.id === reciter) ?? RECITERS[0])}</Text>
