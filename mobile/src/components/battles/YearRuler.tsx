@@ -18,10 +18,10 @@ const UNDATED = 164;
 const BEFORE = 96;
 const BEFORE_TITLE = 'قبل الهجرة';
 
-const widthOf = (mark: RulerMark<RulerStop>) => ('fold' in mark ? FOLD : !('stop' in mark) ? YEAR : mark.stop === 'undated' ? UNDATED : mark.stop === 'before' ? BEFORE : YEAR);
+const widthOf = (mark: RulerMark<RulerStop>) => ('fold' in mark ? FOLD : !('stop' in mark) ? YEAR : mark.stop === 'undated' ? UNDATED : mark.stop === 'before' || mark.stop === 'all' ? BEFORE : YEAR);
 
-export const stopTitle = (stop: RulerStop) => (stop === 'undated' ? UNDATED_TITLE : stop === 'before' ? BEFORE_TITLE : yearTitle(stop));
-const stopLabel = (stop: RulerStop) => (stop === 'undated' ? UNDATED_TITLE : stop === 'before' ? BEFORE_TITLE : num(stop));
+export const stopTitle = (stop: RulerStop) => (stop === 'all' ? 'الكل' : stop === 'undated' ? UNDATED_TITLE : stop === 'before' ? BEFORE_TITLE : yearTitle(stop));
+const stopLabel = (stop: RulerStop) => (stop === 'all' ? 'الكل' : stop === 'undated' ? UNDATED_TITLE : stop === 'before' ? BEFORE_TITLE : num(stop));
 
 function Year({ width, picked, months, palette }: { width: number; picked: boolean; months: boolean; palette: Palette }) {
   const step = width / MONTHS;

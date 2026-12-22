@@ -1,5 +1,5 @@
 import treeData from '@shared/quran/quranText/corpus';
-import { groups } from '@shared/quran/mutashabih/data';
+import { mutashabihGroups } from '@shared/quran/mutashabih/data';
 import { ayahOf, ayahPairs, keyOrder, pairChains, pairsBySurah, pairsFor, surahPairs, surahOf, type AyahPair } from '@/lib/quran/mutashabih/pairs';
 import { pairColumns, withAliases, type CompactColumn, type SimilarAyahPair } from '@/lib/quran/mutashabih/similar';
 import type { PhraseOccurrence } from '@shared/quran/phraseTrees';
@@ -12,6 +12,8 @@ import links from '@/lib/quran/curation/compareLinks.json';
 import data from './pairs.json';
 import passage from './passagePairs.json';
 import within from './withinPairs.json';
+
+const groups = mutashabihGroups();
 
 const words = new Map((treeData.ayat as { key: string; words: string[] }[]).map(ayah => [ayah.key, ayah.words]));
 const corpusAyat = new Map((treeData.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah]));

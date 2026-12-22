@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Animated, { useAnimatedStyle, type DerivedValue } from 'react-native-reanimated';
 import Svg, { Circle, G, Rect, Text as SvgText } from 'react-native-svg';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
-import { clearOfPins, LABEL_HALO, MAP_MARK, onScreen, PIN_JOIN, pinLabel, pinsOf, placeLabels, type LonLat, type MapView, type MapWorld, type PlacedLabel } from '@shared/battles/map';
+import { clearOfPins, LABEL_HALO, leadName, MAP_MARK, onScreen, PIN_JOIN, pinLabel, pinsOf, placeLabels, type LonLat, type MapView, type MapWorld, type PlacedLabel } from '@shared/battles/map';
 import { LANDMARKS, PLACES } from '@shared/battles/places';
 import { num } from '@shared/quran/arabicNumber';
 import type { Palette } from '@/lib/theme';
@@ -51,7 +51,7 @@ export function placeMarks({ places, cities, world, view, width, height, room }:
   const shown = clearOfPins(cities.map(city => { const [x, y] = onScreen(view, toWorld(city.at)); return { name: city.name, x, y }; }),
     pins.map(pin => ({ x: pin.x, y: pin.y, r: DOT[pin.look] + DOT_EDGE / 2 })), MAP_MARK.city / 2);
   const labels = placeLabels([
-    ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), KNOWN) : '', size: MAP_MARK.pinName, r: HALO[pin.look] })),
+    ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), KNOWN) : '', short: leadName(pin.name.split('، '), KNOWN), size: MAP_MARK.pinName, r: HALO[pin.look] })),
     ...shown.map(city => ({ x: city.x, y: city.y, text: city.name, size: MAP_MARK.cityName, r: MAP_MARK.city / 2 })),
   ], width, height, room);
   return [
@@ -133,7 +133,7 @@ function OneMark({ mark, camera, palette, onPin, places }: {
         {look === 'city'
           ? <Rect x={sx + dx - MAP_MARK.city / 2} y={sy + dy - MAP_MARK.city / 2} width={MAP_MARK.city} height={MAP_MARK.city} fill={palette.ink} />
           : <Dot look={look} x={sx + dx} y={sy + dy} palette={palette} />}
-        {mark.label && <Label at={mark.label} dx={dx} dy={dy} text={mark.text} size={look === 'city' ? MAP_MARK.cityName : MAP_MARK.pinName} palette={palette} />}
+        {mark.label && <Label at={mark.label} dx={dx} dy={dy} text={mark.label.text} size={look === 'city' ? MAP_MARK.cityName : MAP_MARK.pinName} palette={palette} />}
       </Svg>
       {onPin && look !== 'city' && (
         <TapRow onPress={() => onPin(mark.name.split('، '))}

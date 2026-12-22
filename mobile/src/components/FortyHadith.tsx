@@ -10,7 +10,7 @@ import Button from '@/ui/Button';
 import Folded from '@/ui/Folded';
 import Reference from '@/ui/Reference';
 import { type Palette } from '@/lib/theme';
-import { FORTY, RAJAB, shamelaPage } from '@/lib/hadith';
+import { FORTY, rajabChapters, shamelaPage } from '@/lib/hadith';
 import IbnRajab from '@/components/IbnRajab';
 import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import Card from '@/ui/Card';
@@ -127,7 +127,7 @@ function Compiled({ entry, head, palette }: { entry: FortyEntry; head: React.Rea
 export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; palette: Palette; jibril?: React.ReactNode }) {
   const linked = useLinked();
   const books = bookRecords(entry);
-  const chapter = RAJAB.find(item => item.n === entry.n);
+  const chapter = rajabChapters().find(item => item.n === entry.n);
   const head = <ShareHead title={entry.heading} sub={fromCompanion(entry.companion)} palette={palette} />;
   return <>
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, textAlign: 'right' }}>{entry.heading}</Text>

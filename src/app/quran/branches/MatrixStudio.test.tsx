@@ -2,11 +2,13 @@
 import { useRef } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { groups } from '@shared/quran/mutashabih/data';
+import { mutashabihGroups } from '@shared/quran/mutashabih/data';
 import { ConnectionLines, GroupConnections } from './GroupConnections';
 import { GroupDetails } from './GroupDetails';
 import { CardActions } from './Filters';
 import { play, setPrefs } from './Grow';
+
+const groups = mutashabihGroups();
 
 let language = 'ar';
 vi.mock('@/components/language/LanguageContext', () => ({ useLanguage: () => ({ language }) }));

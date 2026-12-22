@@ -20,7 +20,7 @@ import { comparisonId } from '@shared/quran/mutashabih/identity';
 import { resolveTree } from '@/lib/quran/branchTreeLinks';
 import { inJuzRange } from '@shared/quran/juz';
 import data from '@shared/quran/quranText/corpus';
-import { groups as groupData } from '@shared/quran/mutashabih/data';
+import { mutashabihGroups } from '@shared/quran/mutashabih/data';
 import { browseGroups } from '@shared/quran/mutashabih/browse';
 import { branchInventory, reviewPool } from '@shared/quran/branchInventory';
 import { branchVerdictFor, matrixOnly } from '@shared/quran/branchVerdicts';
@@ -28,6 +28,8 @@ import { NextRequest } from 'next/server';
 import { GET as phrasesRoute } from '@/app/api/quran/branch-phrases/route';
 import { ALL_KINDS, PAGE_DEFAULT_KIND } from '@shared/quran/branchSearch';
 import { surahList } from '@/lib/quran/surahList';
+
+const groupData = mutashabihGroups();
 
 // Most tests read the tree, so they run as a reader who picked it; the matrix is the default for everyone else.
 const preference = vi.hoisted(() => ({ value: 'tree' as string | undefined, connectors: undefined as string | undefined }));

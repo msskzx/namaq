@@ -18,7 +18,7 @@ import { PAGE_GUTTER, usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson, openBattle } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
-import { findPerson, GRAPH, ofName, personName, sentenceName, unvowelled } from '@/lib/tarajim';
+import { findPerson, tiesGraph, ofName, personName, sentenceName, unvowelled } from '@/lib/tarajim';
 import TiesRing, { TieSheet, tiesOf } from '@/components/TiesRing';
 import { Credit } from '@/components/Credit';
 import NameChips from '@/components/tarajim/NameChips';
@@ -43,7 +43,7 @@ export default function TiesScreen() {
   const pick = (next: string[]) => { setPicked(next); setTrail(next.length === 1 ? next : []); };
   const back = () => (at && trail.length > 1 ? walk(trail.slice(0, -1)) : router.canGoBack() ? router.back() : goTo('/tarajim'));
   const go = (to: string) => walk([...trail, to]);
-  const name = (s: string) => personName(GRAPH.nodes.get(s)!);
+  const name = (s: string) => personName(tiesGraph().nodes.get(s)!);
   const drawW = width - 2 * PAGE_GUTTER;
   const battles = person ? [...new Map(person.battles.map(b => [b.slug, b])).values()] : [];
 

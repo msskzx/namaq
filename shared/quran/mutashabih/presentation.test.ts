@@ -2,9 +2,11 @@ import { expect, it } from 'vitest';
 import { groupPresentation } from './presentation';
 import { phrasePresentation } from '../phraseTrees';
 import { ayahEnds, type BranchAyah } from '../branches';
-import { groups } from './data';
+import { mutashabihGroups } from './data';
 import { num } from '../arabicNumber';
 import data from '../quranText/corpus';
+
+const groups = mutashabihGroups();
 
 const ayat = new Map<string, BranchAyah>(data.ayat.map(ayah => [ayah.key, ayah]));
 

@@ -11,7 +11,7 @@ export const hadithUnit = (id: string): AppHadithUnit | undefined => HADITH.unit
 
 export const FORTY: AppForty = { ...(forty as AppForty), entries: (forty as AppForty).entries.filter(entry => !entry.source) };
 
-export const RAJAB = dataOf(rajabFile) as RajabChapter[];
+export const rajabChapters = () => dataOf(rajabFile) as RajabChapter[];
 
 export const fortyEntry = (n: number): FortyEntry | undefined => FORTY.entries.find(entry => entry.n === n);
 

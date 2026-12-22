@@ -1,22 +1,18 @@
 import dataFile from '@shared/data/links.json';
 import type { Link, LinkIndex } from '@shared/links';
 import { ayatOf, drawnRoute, reportHadith, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
-import { STORIES, storyOf } from './stories';
+import { allStories, storyOf } from './stories';
 import { dataOf } from '@shared/appData';
 
 export { ayatOf };
 
-const data = dataOf(dataFile);
-
-const LINKS = data as unknown as LinkIndex;
-
-export const linksOf = (id: string): readonly Link[] => LINKS[id] ?? [];
+export const linksOf = (id: string): readonly Link[] => (dataOf(dataFile) as unknown as LinkIndex)[id] ?? [];
 
 export const idKey = (id: string) => id.slice(id.indexOf(':') + 1);
 
 export function storiesOfPerson(slug: string): AppStory[] {
   const linked = new Set(linksOf(`person:${slug}`).filter(link => link.t === 'IN_EVENT' || link.t === 'SPEAKS_IN').map(link => idKey(link.to)));
-  return STORIES.filter(story => linked.has(story.slug));
+  return allStories().filter(story => linked.has(story.slug));
 }
 
 export const storiesOfHadith = (book: string, n: number): AppStory[] =>
