@@ -68,27 +68,27 @@
   },
   "quranpedia-morphology": {
     "url": "https://quranpedia.net/dumps/morphology.json.gz",
-    "sha256": "6f49a0410e31136089e561e9412b5753d156a393890868ea5d533f45fe9139ce",
+    "sha256": "375e84a39d0010eb0d7aa408f1a6a804723dea9d1e226f1836ab47e4fa3f8f7a",
     "gzip": true,
-    "what": "morphology, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; this 2026-11-28 copy prints more untranslated labels (morphology.tags.V ...) than the old one, which already had 14, so scripts/quran/buildIrab.ts refuses it until it is reviewed"
+    "what": "morphology, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; the 2026-11-28 copy printed more untranslated labels (morphology.tags.V ...) than the old one, which already had 14; the pin now holds the 2026-12-21 copy, and scripts/quran/buildIrab.ts refuses every copy but 2026-11-14 until one is reviewed"
   },
   "quranpedia-qiraat": {
     "url": "https://quranpedia.net/dumps/qiraat.json.gz",
-    "sha256": "98d1ceb8be20fcbda3160107fa34f5c3c6446c4f597156ee023614b1f630d395",
+    "sha256": "4ee58d898117dacfea4210677ffb170a83147a989c2054a9d91f05e5b71af8ba",
     "gzip": true,
     "what": "qiraat, quranpedia dump. The host replaced the 2026-11-28 copy with 2026-12-12, then 2026-12-19; rebuilt shared/data/quran/qiraat.json is the same apart from the version each time"
   },
   "quranpedia-surahs": {
     "url": "https://quranpedia.net/dumps/surahs.json.gz",
-    "sha256": "301f93c2c9b9a27387e1dde2cbc3f1104bd419679ea07b3e893ea898f19c5703",
+    "sha256": "7633f18b61b2f4d5736cb0499041174170d3e54fa7469bb490484db70fbcbc47",
     "gzip": true,
-    "what": "surah data, quranpedia dump. The host replaced the 2026-11-28 copy with 2026-12-12, then 2026-12-19; rebuilt shared/data/quran/surahTopics.json is the same apart from the version each time"
+    "what": "surah data, quranpedia dump. The host replaced the 2026-11-28 copy with 2026-12-12, then 2026-12-19, then twice on 2026-12-21 (the second changed two revelation-order numbers and surah 102 to مكية, fields the builder does not read); rebuilt shared/data/quran/surahTopics.json is the same apart from the version each time"
   },
   "quranpedia-syntax": {
     "url": "https://quranpedia.net/dumps/syntax.json.gz",
-    "sha256": "85172934ea363eb56da0d35f7cb8a1e66b92b9cdf778ba87640687be1ccffd59",
+    "sha256": "274fff28425c3b6bae44b891e1afd81aabae29ca83a44ac31bbaf3f2062c41ca",
     "gzip": true,
-    "what": "syntax, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; this 2026-11-28 copy carries the same two untranslated labels (root, NonRel) the old one had. scripts/quran/buildIrab.ts refuses it together with morphology until both are reviewed"
+    "what": "syntax, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; the 2026-11-28 copy carried the same two untranslated labels (root, NonRel) the old one had; the pin now holds the 2026-12-21 copy. scripts/quran/buildIrab.ts refuses it together with morphology until both are reviewed"
   },
   "quranpedia-tafsir-book-3": {
     "url": "https://quranpedia.net/dumps/tafsir-book-3.json.gz",

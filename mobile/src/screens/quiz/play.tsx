@@ -5,9 +5,9 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, ArrowRight, ChevronLeft, Eraser, RotateCcw, Send } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, ChevronLeft, Clapperboard, Eraser, RotateCcw, Send } from 'lucide-react-native';
 import { counted, num } from '@shared/quran/arabicNumber';
-import { feelAnswer } from '@/lib/haptics';
+import { answerFeedback } from '@/lib/hooks/useAnswerFeel';
 import { emptyBranchAnswers } from '@shared/quiz/score';
 import ModalBar, { useAsk, useLeave } from '@/ui/ModalBar';
 import { LinksOff } from '@/lib/linksOff';
@@ -29,6 +29,9 @@ import Empty from '@/ui/Empty';
 import Card from '@/ui/Card';
 import TapRow from '@/ui/TapRow';
 import { FEED_QUIZ_NAMES } from '@shared/quiz/feedQuiz';
+import { whyNotFilmed, type FilmRefusal } from '@shared/video/quizFilm';
+import IconButton from '@/ui/IconButton';
+import QuizVideo from '@/components/QuizVideo';
 
 const blanksCount = (n: number) => counted(n, ['سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا']);
 
@@ -87,6 +90,8 @@ function Results({ run, palette, onOpen }: { run: SoloRun; palette: Palette; onO
   );
 }
 
+const REFUSED: Record<FilmRefusal, string> = { kind: 'لا يُصنع فيديو لهذا النوع من الأسئلة بعد.', choices: 'الفيديو يتّسع لأربعة اختيارات فقط.', long: 'هذا السؤال أطول من أن يتّسع له الفيديو.' };
+
 const STATE_LINE: Record<Exclude<QuestionState, 'correct'>, string> = { partial: 'صحيح جزئيًا', incorrect: 'خطأ', unanswered: 'بلا إجابة' };
 
 function MissedRow({ run, at, palette, onPress }: { run: SoloRun; at: number; palette: Palette; onPress: () => void }) {
@@ -112,7 +117,7 @@ function QuestionPage({ run, at, palette, onOpen }: { run: SoloRun; at: number; 
   const checked = run.checked[at];
   const act = (step: (here: SoloRun) => SoloRun) => { const latest = getRun(); if (latest && !latest.submitted) setRun(step(goTo(latest, at))); };
   const top = <QuizPrompt question={question} palette={palette} />;
-  const checkHere = () => act(here => { const next = check(here); feelAnswer(questionState(next, at) === 'correct'); return next; });
+  const checkHere = () => act(here => { const next = check(here); answerFeedback(questionState(next, at) === 'correct'); return next; });
   const clear = <Button Icon={Eraser} label="امسح" accessibilityLabel="مسح الإجابات" disabled={!hasTyped(run, at)} onPress={() => act(clearAnswers)} />;
   if (isCompare(question)) {
     return checked
@@ -147,6 +152,8 @@ export default function QuizPlay() {
     () => { const latest = getRun(); if (latest && blanks.length) setRun(goTo(latest, blanks[0])); });
   const mushaf = usePageSheet();
   const position = useSharedValue(run?.current ?? 0);
+  const [filming, setFilming] = useState(false);
+  const [refused, setRefused] = useState<{ key: string; why: FilmRefusal } | null>(null);
   useBackButton(leaving.ask);
   if (!run || run.questions.length === 0) {
     return (
@@ -161,6 +168,12 @@ export default function QuizPlay() {
   }
   const { current } = run;
   const last = current === run.questions.length - 1;
+  const asked = run.questions[current];
+  const film = () => {
+    const why = isTree(asked) || isCompare(asked) ? 'kind' : whyNotFilmed(asked);
+    if (why) setRefused({ key: asked.key, why });
+    else setFilming(true);
+  };
   const update = (next: SoloRun) => setRun(next);
   const dots = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -179,8 +192,10 @@ export default function QuizPlay() {
           <Pager data={run.questions.map((_, i) => i)} index={current} onIndex={i => { const latest = getRun(); if (latest && !latest.submitted) setRun(goTo(latest, i)); }} keyOf={String}
             renderPage={i => <QuestionPage run={run} at={i} palette={palette} onOpen={mushaf.show} />} progress={position} />
           {!typing && <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: insets.bottom + 10, gap: 10, borderTopWidth: 1, borderColor: palette.rule }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {refused?.key === asked.key && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center' }}>{REFUSED[refused.why]}</Text>}
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Button Icon={ArrowRight} label="السابق" disabled={current === 0} onPress={() => update(goTo(run, current - 1))} />
+              <IconButton name="فيديو" label="شارك السؤال كفيديو" Icon={Clapperboard} tone="ink" onPress={film} />
               {last
                 ? <Button variant="primary" Icon={Send} label="إرسال" onPress={sending.ask} />
                 : <Button Icon={ArrowLeft} label="التالي" onPress={() => update(goTo(run, current + 1))} />}
@@ -189,6 +204,7 @@ export default function QuizPlay() {
         </>
       )}
       <PageSheet sheet={mushaf} palette={palette} />
+      {filming && !run.submitted && !isTree(asked) && !isCompare(asked) && <QuizVideo question={asked} open onClose={() => setFilming(false)} palette={palette} />}
       {leaving.prompt}
       {sending.prompt}
     </KeyboardAvoidingView>

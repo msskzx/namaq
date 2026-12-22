@@ -244,11 +244,22 @@ export async function tapOutside(page: Page) {
   await expect(modals).toHaveCount(open - 1);
 }
 
-/** The hint sheet slides away before the question takes taps again; its shade catches a tap until then. */
+/** The hint sheet slides away before the question takes taps again; its shade catches a tap until then.
+ * The button sits at the end of the sheet's scroll: a tap while that scroll still moves only stops it, as on a phone,
+ * so tap once the button has stayed in one place (party.spec on a busy runner, #1701). */
 export async function backToQuestion(page: Page) {
   const modals = page.locator('[aria-modal]');
   const open = await modals.count();
-  await page.getByRole('button', { name: 'رجوع إلى السؤال' }).click();
+  const back = page.getByRole('button', { name: 'رجوع إلى السؤال' });
+  await back.scrollIntoViewIfNeeded();
+  let last = '';
+  await expect.poll(async () => {
+    const now = JSON.stringify(await back.boundingBox());
+    const still = now === last;
+    last = now;
+    return still;
+  }, { intervals: [300] }).toBe(true);
+  await back.click();
   await expect(modals).toHaveCount(open - 1);
 }
 

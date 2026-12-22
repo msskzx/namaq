@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
@@ -31,13 +31,26 @@ export function download(url: string): Buffer {
 }
 
 export const readInputs = new Set<string>();
+const verified = new Set<string>();
+const extracted = new Set<string>();
+
+export function intactCopy(path: string, sha: string): Buffer | undefined {
+  if (!existsSync(path)) return undefined;
+  const bytes = readFileSync(path);
+  return sha256(bytes) === sha ? bytes : undefined;
+}
 
 export function servedBytes(name: string): Buffer {
   const input = readLock()[name];
   if (!input) throw new Error(`no input named ${name} in data/inputs.lock.json`);
   readInputs.add(name);
   const cached = join(CACHE, input.sha256);
-  if (existsSync(cached)) return readFileSync(cached);
+  if (verified.has(input.sha256)) return readFileSync(cached);
+  const kept = intactCopy(cached, input.sha256);
+  if (kept) {
+    verified.add(input.sha256);
+    return kept;
+  }
   const bytes = download(input.url);
   const got = sha256(bytes);
   if (got !== input.sha256)
@@ -45,6 +58,7 @@ export function servedBytes(name: string): Buffer {
   mkdirSync(CACHE, { recursive: true });
   writeFileSync(`${cached}.part`, bytes);
   renameSync(`${cached}.part`, cached);
+  verified.add(input.sha256);
   return bytes;
 }
 
@@ -66,10 +80,20 @@ export function pinnedFolder(name: string): string {
   servedBytes(name);
   const sha = readLock()[name].sha256;
   const folder = join(CACHE, `${sha}.d`);
-  if (!existsSync(folder)) {
+  if (!extracted.has(sha)) {
+    rmSync(folder, { recursive: true, force: true });
+    rmSync(`${folder}.part`, { recursive: true, force: true });
     mkdirSync(`${folder}.part`, { recursive: true });
     execFileSync('tar', ['xzf', join(CACHE, sha), '-C', `${folder}.part`]);
     renameSync(`${folder}.part`, folder);
+    extracted.add(sha);
   }
   return folder;
+}
+
+export function pruneCache(keep: ReadonlySet<string>): string[] {
+  if (!existsSync(CACHE)) return [];
+  const stale = readdirSync(CACHE).filter(name => !keep.has(name));
+  for (const name of stale) rmSync(join(CACHE, name), { recursive: true, force: true });
+  return stale;
 }

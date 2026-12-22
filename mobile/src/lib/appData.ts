@@ -3,6 +3,8 @@ import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
 import { readAsStringAsync } from 'expo-file-system/legacy';
 import { provideAppData } from '@shared/appData';
+import { reportError } from '@shared/errors';
+import { openPhoneDb } from './phoneDb';
 
 const FILES: (number | string | { uri: string })[] = [
   require('@shared/data/quran/tafsirSadi.json'),
@@ -48,7 +50,9 @@ async function readAll() {
 }
 
 export function loadAppData(): Promise<void> {
-  loading ??= readAll().catch((error: unknown) => {
+  loading ??= readAll().then(() => {
+    openPhoneDb().catch((error: unknown) => reportError('phone database: open', error));
+  }).catch((error: unknown) => {
     loading = undefined;
     throw error;
   });

@@ -45,6 +45,10 @@ const title = (key: string) => {
 };
 const sourceOf = (reciter: number, key: string) => localAyah(reciter, key) ?? streamUrl(reciter, key);
 
+export function reciting() {
+  return state?.playing === true;
+}
+
 export function setAppAudioMode() {
   Promise.resolve(setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix', allowsRecording: false })).catch(error => reportError('listen: audio mode', error));
 }

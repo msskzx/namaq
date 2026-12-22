@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { gzipSync } from 'node:zlib';
 import type { Catalog } from '../../src/lib/catalog/types';
 import { buildDatabase } from '../../src/lib/model/buildDatabase';
+import { writeContent } from './content';
 
 // see docs/data-pipelines.md
 
@@ -14,7 +15,7 @@ export const CHECK_ONLY = ['record', 'standing_referent', 'unquoted'];
 
 export interface TableLock { readonly rows: number; readonly sha256: string; readonly schema: string }
 
-const LOOKUPS: Record<string, readonly string[]> = {
+export const LOOKUPS: Record<string, readonly string[]> = {
   battle_roster: ['event'],
   roster_source: ['event, agent'],
   person_tie: ['subject', 'object'],
@@ -25,6 +26,7 @@ function materialize(db: DatabaseSync, view: string) {
   const columns = (db.prepare(`PRAGMA table_info("${view}")`).all() as { name: string; type: string }[]).map(({ name, type }) => {
     const kinds = (db.prepare(`SELECT DISTINCT typeof("${name}") AS kind FROM "${view}"`).all() as { kind: string }[]).map(row => row.kind);
     const values = kinds.filter(kind => kind !== 'null');
+    if (new Set(values).size > 1) throw new Error(`${view}.${name} holds ${values.join(' and ')} values`);
     const declared = ['TEXT', 'INTEGER', 'REAL'].includes(type.toUpperCase()) ? type.toUpperCase() : values.length && values.every(kind => kind === 'integer') ? 'INTEGER' : 'TEXT';
     return `"${name}" ${declared}${kinds.includes('null') ? '' : ' NOT NULL'}`;
   });
@@ -51,6 +53,7 @@ export function writePhoneDatabase(catalog: Catalog, path = PHONE_DB) {
     for (const view of [...views].reverse()) db.exec(`DROP VIEW "${view}"`);
     for (const view of views) db.exec(`ALTER TABLE "derived_${view}" RENAME TO "${view}"`);
     for (const table of CHECK_ONLY) db.exec(`DROP TABLE "${table}"`);
+    writeContent(db);
     for (const [table, keys] of Object.entries(LOOKUPS)) for (const key of keys) db.exec(`CREATE INDEX "${table}_by_${key.replace(/\W+/g, '_')}" ON "${table}" (${key})`);
     db.exec('VACUUM');
     return lockOf(db);

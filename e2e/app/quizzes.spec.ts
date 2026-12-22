@@ -79,6 +79,26 @@ test("the quizzes tab: a science's tree puts the tapped kind's question on the p
 // Owner, 2026-12-16: choice rows sat against the outer card's border. They keep an inset inside it, with a
 // smaller corner than the card's, and the strip stays full-bleed at its foot.
 // Owner, 2026-12-20 (screenshot): two tiles side by side have one height, whatever the length of their lines.
+test('the quizzes search finds questions by their words, narrows them by kind, and opens one alone to share (owner, 2026-12-22)', async ({ page }) => {
+  await open(page, '/quizzes');
+  await page.getByPlaceholder('ابحث في الاختبارات').fill('صفية');
+  await expect(page.getByRole('heading', { name: 'أسئلة فيها «صفية»' })).toBeVisible();
+  const all = page.getByRole('radio', { name: 'الكل' });
+  await expect(all).toBeChecked({ timeout: 60_000 });
+  const cards = page.getByRole('button', { name: /: افتح السؤال$/ });
+  await expect(cards.first()).toBeVisible();
+  const kinds = page.getByRole('radiogroup', { name: 'نوع السؤال' }).getByRole('radio');
+  const kind = kinds.nth(1);
+  const name = (await kind.getAttribute('aria-label'))!;
+  await kind.click();
+  await expect(kind).toBeChecked();
+  await expect(cards).not.toHaveCount(0);
+  for (const label of await cards.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')))) expect(label).toBe(`${name}: افتح السؤال`);
+  await cards.first().click();
+  await expect(page).toHaveURL(/\/quiz\/found\?/);
+  await expect(page.getByRole('button', { name: /شارك/ }).first()).toBeVisible();
+});
+
 test('the quizzes tab sets each row of tiles to one height', async ({ page }) => {
   await open(page, '/quizzes');
   const sciences = ['علوم القرآن', 'علوم اللغة العربية', 'علوم الحديث', 'السيرة والتاريخ'];

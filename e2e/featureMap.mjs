@@ -62,6 +62,7 @@ export const SCREENS = [
   { file: '(tabs)/(quizzes)/quizzes', name: 'الاختبارات', section: 'الاختبارات', tabBar: 'الاختبارات' },
   { file: '(tabs)/(quizzes)/quiz/science', name: 'العلم', section: 'الاختبارات', from: [['الاختبارات', '‹اسم العلم›']], sample: '?id=history' },
   { file: '(tabs)/(quizzes)/quiz/missed', name: 'عادت إليك', section: 'الاختبارات', from: [['الاختبارات', 'عادت إليك']] },
+  { file: '(tabs)/(quizzes)/quiz/found', name: 'سؤال من البحث', section: 'الاختبارات', from: [['الاختبارات', 'ابحث في الاختبارات', '‹سؤال›']], sample: '?kind=TARAJIM_KUNYA&at=0' },
   { file: '(tabs)/(quizzes)/quiz/solo', name: 'اختبار فردي', section: 'الاختبارات', from: [['الاختبارات', 'اختبار فردي']] },
   { file: '(tabs)/(quizzes)/quiz/play', name: 'الاختبار', section: 'الاختبارات', covers: 'a quiz in progress is left only on purpose', from: [['اختبار فردي', 'ابدأ الاختبار']] },
   { file: '(tabs)/(quizzes)/quiz/party/index', name: 'اختبار جماعي', section: 'الاختبارات', from: [['الاختبارات', 'اختبار جماعي']] },

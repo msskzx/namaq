@@ -1,8 +1,8 @@
 import { pairs, QUIZ_SAFE, QUIZ_SIZES, type QuizFilm } from './quizFilm';
 import { BAND_RUNS } from '../quran/quranText/bands';
-import { OUTRO, PAUSE, PROGRESS, READY, RECORD, VIDEO_TYPES } from './recorder';
+import { OUTRO, PAUSE, PROGRESS, READY, RECORD } from './recorder';
 
-export type QuizLook = { paper: string; card: string; ink: string; muted: string; rule: string; quote: string; right: string; onRight: string; band: string; ui: string; quran: string; logo: string };
+export type QuizLook = { paper: string; card: string; ink: string; muted: string; rule: string; quote: string; accent: string; right: string; onRight: string; band: string; ui: string; quran: string; logo: string };
 
 export const QUIZ_FRAME = { width: 1080, height: 1920 };
 
@@ -10,6 +10,8 @@ export const QUIZ_POINTS = { width: 405, height: 720 };
 
 export const QUIZ_PHASES = [
   { id: 'lead', ms: 300 },
+  { id: 'card', ms: 450 },
+  { id: 'study', ms: 1500, paced: true },
   { id: 'choices', ms: 800 },
   { id: 'think', ms: 2800, paced: true },
   { id: 'reveal', ms: 600 },
@@ -17,14 +19,31 @@ export const QUIZ_PHASES = [
   { id: 'expand', ms: 1300 },
   { id: 'band', ms: 600 },
   { id: 'read', ms: 3600, paced: true },
-  { id: 'outro', ms: 2100 },
+  { id: 'outro', ms: 1500 },
 ] as const;
 
-export function quizTimeline(speed = 1) {
+export const QUIZ_READ = { least: 1500, perWord: 250, most: 3600 };
+export const QUIZ_STUDY = { least: 800, perWord: 120, most: 5000 };
+export const QUIZ_FADE = 400;
+export const QUIZ_TYPES = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+export const QUIZ_SOUND = { notes: [660, 880], apart: 0.12, decay: 5, gain: 0.22, after: 200, bed: { gain: 0.32, pitch: 380, width: 0.6, swell: 2.4, fade: 0.6, sand: { gain: 0.045, pitch: 2700, width: 1 } } };
+
+export function readWords(film: QuizFilm) {
+  return film.choices[film.right].filter(word => !word.br).length * (film.order ? film.choices.length : 1);
+}
+
+export function studyWords(film: QuizFilm) {
+  return film.body.filter(word => !word.br).length;
+}
+
+export function quizTimeline(speed = 1, words?: number, study?: number) {
   let at = 0;
   const phases = {} as Record<(typeof QUIZ_PHASES)[number]['id'], { start: number; end: number; ms: number }>;
   for (const phase of QUIZ_PHASES) {
-    const ms = 'paced' in phase ? phase.ms / speed : phase.ms;
+    const base = phase.id === 'read' && words !== undefined ? Math.min(QUIZ_READ.most, QUIZ_READ.least + QUIZ_READ.perWord * words)
+      : (phase.id === 'study' || phase.id === 'card') && study === 0 ? 0
+        : phase.id === 'study' && study !== undefined ? Math.min(QUIZ_STUDY.most, QUIZ_STUDY.least + QUIZ_STUDY.perWord * study) : phase.ms;
+    const ms = 'paced' in phase ? base / speed : base;
     phases[phase.id] = { start: at, end: at + ms, ms };
     at += ms;
   }
@@ -34,7 +53,7 @@ export function quizTimeline(speed = 1) {
 export type QuizVideoInput = { film: QuizFilm; look: QuizLook; speed: number; types?: string[] };
 
 export function quizVideoPage(input: QuizVideoInput) {
-  const data = { film: input.film, pairs: pairs(input.film), look: input.look, types: input.types ?? VIDEO_TYPES, frame: QUIZ_FRAME, points: QUIZ_POINTS, safe: QUIZ_SAFE, sizes: QUIZ_SIZES, timeline: quizTimeline(input.speed), speed: input.speed };
+  const data = { film: input.film, pairs: pairs(input.film), look: input.look, types: input.types ?? QUIZ_TYPES, sound: QUIZ_SOUND, frame: QUIZ_FRAME, points: QUIZ_POINTS, safe: QUIZ_SAFE, sizes: QUIZ_SIZES, timeline: quizTimeline(input.speed, readWords(input.film), studyWords(input.film)), fade: QUIZ_FADE, speed: input.speed };
   return (fontFace = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${input.look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
 <body><canvas width="${QUIZ_FRAME.width}" height="${QUIZ_FRAME.height}"></canvas><script>
@@ -194,7 +213,8 @@ function addChips(A, grid) {
   });
 }
 
-function thinkLine(A, y) { A.think = Object.assign(rect(CX - 100, y, 200, 4, 2, null, null), { kind: 'think' }); }
+var GLASS = { w: 22, h: 30 };
+function thinkLine(A, y) { A.think = Object.assign(rect(CX - GLASS.w / 2, y, GLASS.w, GLASS.h, 0, null, null), { kind: 'think' }); }
 
 function fitted(names, room) {
   var all = names.join('، ');
@@ -213,30 +233,31 @@ function build() {
   var ask = flow(film.ask.map(function (w, i) { return { id: 'q' + i, text: w.text, quran: w.quran, colour: w.quran ? look.quote : look.ink }; }), askSize, W, askSize * Z.askLine);
   var grid = chipLayout(0), boxW = 0;
   if (film.gap && film.gap.box) boxW = Math.max.apply(null, film.choices.map(function (c) { return measure(joined(c), allQuran ? Z.quran : Z.text, UI, true); })) + 24;
-  var size = allQuran ? Z.quran : Z.text, lh = allQuran ? Z.quranLine : Z.textLine, bodyA, bodyB, planA, planB, ref = fitted(film.source, W), answer = !film.gap;
+  var heading = !!film.heading && hasBody && !film.gap, size = allQuran ? Z.quran : Z.text, lh = allQuran ? Z.quranLine : Z.textLine, bodyA, bodyB, planA, planB, ref = fitted(film.source, W), answer = !film.gap;
   for (;;) {
     sizes.body = size;
     bodyA = hasBody ? flow(bodyTokens(false, boxW), size, W - PAD * 2, size * lh) : null;
     bodyB = hasBody ? flow(bodyTokens(true, boxW), size, W - PAD * 2, size * lh) : null;
-    planA = stack(hasBody ? [ask.height, 12, bodyA.height + PAD * 2, 18, grid.height, 18, 4] : [ask.height, 22, grid.height, 18, 4]);
-    planB = stack(hasBody ? [ask.height, 12, bodyB.height + PAD * 2, 16].concat(answer ? [40, 14] : []).concat(ref ? [24] : []) : [ask.height, 22, 40, 14].concat(ref ? [24] : []));
+    planA = stack(hasBody ? [ask.height, 12, bodyA.height + PAD * 2, 18, grid.height, 14, GLASS.h] : [ask.height, 22, grid.height, 14, GLASS.h]);
+    planB = stack(hasBody && heading ? [ask.height, 12, 40, 10, bodyB.height + PAD * 2, 16].concat(ref ? [24] : []) : hasBody ? [ask.height, 12, bodyB.height + PAD * 2, 16].concat(answer ? [40, 14] : []).concat(ref ? [24] : []) : [ask.height, 22, 40, 14].concat(ref ? [24] : []));
     if (Math.max(planA.total, planB.total) <= SAFE.bottom - SAFE.top || size <= Z.smallest) break;
     size -= 1;
   }
-  var y = planA.at, z = planB.at;
+  var y = planA.at, z = planB.at, cardAt = heading ? z[4] : z[2];
   shiftInto(A, ask.pieces, y[0]); shiftInto(B, ask.pieces, z[0]);
   for (var q in A) if (/^q/.test(q)) A[q].ask = B[q].ask = true;
   if (hasBody) {
     A.card = rect(SAFE.left, y[2], W, bodyA.height + PAD * 2, 14, look.card, look.rule);
     shiftInto(A, bodyA.pieces, y[2] + PAD);
-    B.card = rect(SAFE.left, z[2], W, bodyB.height + PAD * 2, 14, look.card, look.rule);
-    shiftInto(B, bodyB.pieces, z[2] + PAD);
+    B.card = rect(SAFE.left, cardAt, W, bodyB.height + PAD * 2, 14, look.card, look.rule);
+    shiftInto(B, bodyB.pieces, cardAt + PAD);
     markBands(A); markBands(B);
     if (film.gap && film.gap.box) {
       var g = A.gap; delete A.gap;
       A.slot = Object.assign(rect(g.x - boxW / 2, g.y - size * 0.85, boxW, size * 1.7, 10, null, look.rule), { under: true });
       A.slotMark = textPiece('؟', g.x, g.y, size, UI, look.muted);
     }
+    for (var key in A) if (!A[key].ask) A[key].body = true;
   }
   addChips(A, chipLayout(hasBody ? y[4] : y[2]));
   thinkLine(A, hasBody ? y[6] : y[4]);
@@ -248,7 +269,7 @@ function build() {
       B[i ? 'rrow' + i : 'chip' + film.right] = Object.assign(rect(b.left, b.top, b.right - b.left, b.bottom - b.top, 8, look.right, null), { under: true, band: i > 0, row: i });
     });
   } else {
-    var at = hasBody ? z[4] : z[2], words = film.choices[film.right], font = labelFont(words);
+    var at = hasBody && !heading ? z[4] : z[2], words = film.choices[film.right], font = labelFont(words);
     var lsize = fitSize(joined(words), Z.label, font, W - 36, Z.labelSmallest), cw = Math.min(W, measure(joined(words), lsize, font, font === UI) + 36);
     var chip = { x: CX - cw / 2, y: at, w: cw, h: 40 };
     B['chip' + film.right] = rect(chip.x, chip.y, chip.w, chip.h, 20, look.right, null);
@@ -256,14 +277,14 @@ function build() {
     for (var k in inner) { inner[k].colour = look.onRight; B[k] = inner[k]; }
   }
   if (ref) B.ref = textPiece(ref, CX, z[z.length - 1] + 12, Z.ref, UI, look.muted);
-  return { A: A, B: B, arcs: true };
+  return { A: A, B: B, arcs: true, long: Math.max(planA.total, planB.total) > SAFE.bottom - SAFE.top };
 }
 
 function buildOrder() {
   var A = {}, B = {}, n = film.choices.length, h = 46, gap = 10, listH = n * h + (n - 1) * gap;
   var ask = flow(film.ask.map(function (w, i) { return { id: 'q' + i, text: w.text }; }), Z.ask, W, Z.ask * Z.askLine);
   var ref = fitted(film.source, W);
-  var y = stack([ask.height, 22, listH, 22, 26]).at;
+  var y = stack([ask.height, 22, listH, 14, GLASS.h]).at;
   shiftInto(A, ask.pieces, y[0]); shiftInto(B, ask.pieces, y[0]);
   film.choices.forEach(function (words, i) {
     var at = film.order[i], ay = y[2] + i * (h + gap), by = y[2] + at * (h + gap), lane = at === i ? 0 : at < i ? 1 : -1;
@@ -274,9 +295,16 @@ function buildOrder() {
     B['label' + i] = Object.assign(textPiece(text, SAFE.left + 14 + (W - 62) / 2, by + h / 2, size, font, look.onRight, true), { fillAt: at, lane: lane });
     if (film.tags) B['num' + i] = Object.assign(textPiece(film.tags[i], SAFE.right - 22, by + h / 2, 18, UI, look.muted), { lateAt: at });
   });
-  thinkLine(A, y[4] + 11);
+  thinkLine(A, y[4]);
   if (ref) B.ref = Object.assign(textPiece(ref, CX, y[4] + 13, Z.ref, UI, look.muted), { lateAt: n });
-  return { A: A, B: B, revealIsMove: true };
+  var list = film.choices.map(function (w, i) { return i; }), moves = [];
+  for (var k = 0; k < n; k++) {
+    var c = film.order.indexOf(k), from = list.indexOf(c);
+    if (from === k) continue;
+    moves.push({ chip: c, from: from, to: k, before: list.slice() });
+    list.splice(from, 1); list.splice(k, 0, c);
+  }
+  return { A: A, B: B, revealIsMove: true, moves: moves, step: h + gap, top: y[2], rowH: h };
 }
 
 function pairOrder(S, ids) {
@@ -332,6 +360,82 @@ function between(a, b, px, py, ps) {
 var scene, logo = new Image();
 logo.src = look.logo;
 
+var MOVE = { most: 900, lift: 0.18, open: [0.18, 0.5], fly: [0.3, 0.75], land: 0.75, aside: 18, grow: 0.04, settle: 0.015, glide: 300 };
+function moveTimes(S) {
+  var start = T.reveal.start, room = T.reveal.ms + T.hold.ms + T.expand.ms - MOVE.glide;
+  return { start: start, each: Math.min(MOVE.most, room / Math.max(1, S.moves.length)), room: room };
+}
+function movesAt(S, t) {
+  var m = moveTimes(S), places = {}, active = null;
+  S.moves.forEach(function (mv, j) {
+    var pj = part(t, m.start + j * m.each, m.each);
+    if (pj <= 0) return;
+    if (pj < 1) active = { move: mv, p: pj };
+    var list = mv.before, opened = ease.inOut(clamp((pj - MOVE.open[0]) / (MOVE.open[1] - MOVE.open[0]))), flown = ease.inOut(clamp((pj - MOVE.fly[0]) / (MOVE.fly[1] - MOVE.fly[0])));
+    list.forEach(function (c, at) {
+      if (c === mv.chip) return;
+      var shift = mv.from < mv.to && at > mv.from && at <= mv.to ? -1 : mv.to < mv.from && at >= mv.to && at < mv.from ? 1 : 0;
+      places[c] = at + shift * opened;
+    });
+    places[mv.chip] = lerp(mv.from, mv.to, flown);
+  });
+  return { places: places, active: active, glide: ease.inOut(part(t, m.start + m.room, MOVE.glide)) };
+}
+function movedPiece(S, id, a, b, now) {
+  var i = +id.match(/\d+$/)[0], at = i in now.places ? now.places[i] : i;
+  var lift = 0, settle = 0, act = now.active;
+  if (act && act.move.chip === i) {
+    var snap = clamp((act.p - MOVE.land) / (1 - MOVE.land));
+    lift = ease.out(clamp(act.p / MOVE.lift)) * (1 - ease.out(snap));
+    settle = Math.sin(Math.PI * snap);
+  }
+  var chipA = S.A['chip' + i], chipB = S.B['chip' + i], g = now.glide;
+  var cy = S.top + at * S.step + S.rowH / 2, scale = 1 + MOVE.grow * lift - MOVE.settle * settle;
+  var p = Object.assign({}, a);
+  p.y = cy; p.x = lerp(a.x, b.x, g) - MOVE.aside * lift;
+  if (p.kind === 'rect') { p.w = lerp(chipA.w, chipB.w, g) * scale; p.h = chipA.h * scale; p.base = mix(look.paper, look.card, lift); p.edge = look.rule; p.edgeA = 1; }
+  else { p.size = a.size * scale; }
+  return p;
+}
+function drawHole(S, now) {
+  var act = now.active;
+  if (!act) return;
+  var c = S.A['chip' + act.move.chip], seen = ease.out(clamp((act.p - MOVE.fly[0]) / 0.15)) * (1 - clamp((act.p - MOVE.land) / (1 - MOVE.land)));
+  if (seen <= 0) return;
+  var y = S.top + act.move.to * S.step;
+  ctx.save(); ctx.globalAlpha = seen; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = look.accent;
+  roundRect(c.x - c.w / 2 + 0.75, y + 0.75, c.w - 1.5, S.rowH - 1.5, S.rowH / 2); ctx.stroke(); ctx.restore();
+}
+
+function drawChain(S, t) {
+  if (!film.gap || !film.gap.box) return;
+  var start = T.band.end;
+  if (t <= start) return;
+  var ids = Object.keys(S.B).filter(function (k) { return /^(w|r)\d+$/.test(k) && S.B[k].text && S.B[k].colour !== look.muted; });
+  ids.sort(function (a, b) { var p = S.B[a], q = S.B[b]; return Math.abs(p.y - q.y) > 4 ? p.y - q.y : q.x - p.x; });
+  ctx.save(); ctx.fillStyle = look.right;
+  ids.forEach(function (k, i) {
+    var w = S.B[k], g = ease.out(part(t, start + i * 110, 240));
+    if (g <= 0) return;
+    ctx.globalAlpha = g; ctx.fillRect(w.x + w.w / 2 - w.w * g, w.y + w.size * 0.8, w.w * g, 2);
+  });
+  ctx.restore();
+}
+
+function drawGlass(p, alpha) {
+  var x0 = p.x - p.w / 2, x1 = p.x + p.w / 2, y0 = p.y - p.h / 2, y1 = p.y + p.h / 2, mid = p.y, half = p.h / 2 - 2, left = clamp(p.left);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.lineWidth = 1.5; ctx.strokeStyle = look.rule; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x0 - 2, y0); ctx.lineTo(x1 + 2, y0); ctx.moveTo(x0 - 2, y1); ctx.lineTo(x1 + 2, y1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x0 + 1, y0 + 2); ctx.lineTo(p.x, mid); ctx.lineTo(x1 - 1, y0 + 2); ctx.moveTo(x0 + 1, y1 - 2); ctx.lineTo(p.x, mid); ctx.lineTo(x1 - 1, y1 - 2); ctx.stroke();
+  ctx.fillStyle = look.muted;
+  var top = half * left * 0.8, k = (p.w / 2 - 2) / half;
+  if (top > 0.3) { ctx.beginPath(); ctx.moveTo(p.x - top * k, mid - top); ctx.lineTo(p.x + top * k, mid - top); ctx.lineTo(p.x, mid); ctx.closePath(); ctx.fill(); }
+  var pile = half * 0.8 * (1 - left);
+  if (pile > 0.3) { ctx.beginPath(); ctx.moveTo(x0 + 3, y1 - 2); ctx.lineTo(x1 - 3, y1 - 2); ctx.lineTo(p.x, y1 - 2 - pile); ctx.closePath(); ctx.fill(); }
+  if (left > 0 && left < 1) { ctx.fillRect(p.x - 0.5, mid, 1, half - pile * 0.5); }
+  ctx.restore();
+}
+
 function drawScene(t) {
   var S = scene;
   var reveal = part(t, T.reveal.start, T.reveal.ms), dim = ease.out(clamp(reveal * 1.6));
@@ -341,6 +445,12 @@ function drawScene(t) {
   var ids = Object.keys(S.A).concat(Object.keys(S.B).filter(function (k) { return !(k in S.A); }));
   var under = function (k) { var p = S.B[k] || S.A[k]; return p.kind === 'rect' && (p.under || /^chip|^slot|^mark|^rrow/.test(k)); };
   var order = S.revealIsMove ? pairOrder(S, ids) : ['card'].concat(ids.filter(function (k) { return k !== 'card' && under(k); }), ids.filter(function (k) { return k !== 'card' && !under(k); }));
+  var now = S.moves ? movesAt(S, t) : null;
+  var linked = !S.moves && !film.gap && film.body.some(function (w) { return w.marked; }) ? ease.inOut(part(t, T.reveal.start + 250, 500)) : 0;
+  if (now) {
+    drawHole(S, now);
+    if (now.active) { var lifted = ['chip' + now.active.move.chip, 'label' + now.active.move.chip]; order = order.filter(function (k) { return lifted.indexOf(k) < 0; }).concat(lifted); }
+  }
 
   order.forEach(function (id, n) {
     var a = S.A[id] && prep(S.A[id]), b = S.B[id] && prep(S.B[id]);
@@ -349,6 +459,11 @@ function drawScene(t) {
 
     if (a) {
       var q = Object.assign({}, a);
+      if (a.body) {
+        var cb = ease.out(part(t, T.card.start, T.card.ms));
+        alpha *= cb; q.y += (1 - cb) * 10;
+        if (/^mark\d/.test(id)) { var mk = ease.inOut(part(t, T.card.end + 150 + (+id.slice(4)) * 180, 450)); q.fillA = mk > 0 ? 1 : 0; sweep = mk; }
+      }
       if (a.enter != null) {
         var e = ease.out(part(t, T.choices.start + a.enter * 120, Math.max(1, T.choices.ms - 360)));
         alpha *= e; q.y += (1 - e) * 14;
@@ -357,13 +472,24 @@ function drawScene(t) {
         var rp = ease.inOut(clamp(reveal / 0.75));
         if (a.role === 'right' && a.kind === 'rect') { q.fill = look.right; q.fillA = rp > 0 ? 1 : 0; sweep = rp; var bump = reveal > 0.6 ? 0.04 * Math.sin(Math.PI * clamp((reveal - 0.6) / 0.4)) : 0; q.w *= 1 + bump; q.h *= 1 + bump; }
         if (a.role === 'right' && a.kind === 'text') { q.colour = mix(look.ink, look.onRight, rp); q.bold = q.font === UI && reveal > 0.4; }
-        if (a.role === 'wrong') alpha *= lerp(1, 0.4, dim);
+        if (a.role === 'wrong') {
+          var wi = +(id.match(/\d+$/) || [0])[0], fold = ease.inOut(part(t, T.hold.start + (wi - (wi > film.right ? 1 : 0)) * 140, 360));
+          alpha *= lerp(1, 0.4, dim) * (1 - fold);
+          if (q.kind === 'rect') { q.w *= 1 - 0.08 * fold; q.h *= 1 - 0.08 * fold; } else q.size *= 1 - 0.08 * fold;
+        }
       }
       if (id === 'think') { alpha *= ease.out(part(t, T.choices.start, T.choices.ms)) * (1 - ease.out(part(t, T.reveal.start, 250))); q.left = 1 - part(t, T.think.start, T.think.ms); }
       p = q;
     }
 
-    if (a && b) {
+    if (a && b && now && /^(chip|label)\d+$/.test(id)) {
+      p = movedPiece(S, id, a, b, now);
+      if (b.fillAt != null && ex >= 1) {
+        var fo = ease.inOut(part(t, T.band.start + b.fillAt * 150, 340));
+        if (b.kind === 'rect') { p.fill = b.fill; p.fillA = fo > 0 ? 1 : 0; sweep = fo; p.edgeA = 1 - fo; }
+        else { p.colour = mix(look.ink, look.onRight, fo); p.bold = fo > 0.5; }
+      }
+    } else if (a && b) {
       var exP = ex;
       if (b.lane) { var d0 = b.lane > 0 ? 0 : 0.25; exP = clamp((ex - d0) / 0.75); }
       if (exP > 0) {
@@ -391,27 +517,82 @@ function drawScene(t) {
       p = Object.assign({}, b);
       if (b.band) { var s2 = ease.inOut(part(t, T.band.start + (b.row || 0) * 200, T.band.ms)); alpha = s2 > 0 ? 1 : 0; sweep = s2; }
       else if (b.lateAt != null) { var la = ease.out(part(t, T.band.start + b.lateAt * 150, 380)); alpha = la; p.x -= (1 - la) * 10; }
+      else if (id === 'ref' && S.B['chip' + film.right] && !film.heading) { var rf = ease.out(part(t, T.band.start, 500)); alpha = clamp((rf - 0.3) / 0.7); p.y = lerp(S.B['chip' + film.right].y, p.y, rf); }
       else { var fi = ease.out(part(t, exStart + exMs * 0.62 + n * 16, 460)); alpha = fi; p.y += (1 - fi) * 10; }
     }
 
     if (p.kind === 'think') {
       if (alpha <= 0) return;
-      var x0 = p.x - p.w / 2, y0 = p.y - p.h / 2;
-      ctx.save(); ctx.globalAlpha = 0.4 * alpha; ctx.fillStyle = look.rule; roundRect(x0, y0, p.w, p.h, 2); ctx.fill();
-      ctx.globalAlpha = alpha; ctx.fillStyle = look.muted; roundRect(x0 + p.w * (1 - p.left), y0, Math.max(p.w * p.left, 0.01), p.h, 2); ctx.fill(); ctx.restore();
+      drawGlass(p, alpha);
       return;
     }
+    if (linked && /^mark\d/.test(id)) p = Object.assign({}, p, { fill: mix(look.band, look.right, linked) });
+    if (linked && /^w\d+$/.test(id) && film.body[+id.slice(1)] && film.body[+id.slice(1)].marked) p = Object.assign({}, p, { colour: mix(p.colour, look.onRight, linked) });
     paint(p, alpha, sweep);
+  });
+  drawChain(S, t);
+}
+
+var audio = null, rang = false;
+try {
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  var out = audio.createMediaStreamDestination();
+  window.soundTrack = out.stream.getAudioTracks()[0];
+  audio.out = out;
+} catch (e) { audio = null; }
+function ding() {
+  if (!audio) return;
+  var S = INPUT.sound, now = audio.currentTime;
+  S.notes.forEach(function (f, i) {
+    var o = audio.createOscillator(), g = audio.createGain(), at = now + i * S.apart;
+    o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(S.gain, at + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, at + 1.2);
+    o.connect(g); g.connect(audio.out); o.start(at); o.stop(at + 1.3);
   });
 }
 
+var sand = null;
+function sandOn() {
+  if (!audio || sand) return;
+  var S = INPUT.sound.bed, rate = audio.sampleRate, n = Math.round(rate * S.swell * 2), buffer = audio.createBuffer(1, n, rate), d = buffer.getChannelData(0);
+  for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (0.55 + 0.45 * Math.sin(2 * Math.PI * i / rate / S.swell - 1.2));
+  var src = audio.createBufferSource(), band = audio.createBiquadFilter(), g = audio.createGain();
+  src.buffer = buffer; src.loop = true; band.type = 'bandpass'; band.frequency.value = S.pitch; band.Q.value = S.width;
+  g.gain.setValueAtTime(0, audio.currentTime); g.gain.linearRampToValueAtTime(S.gain, audio.currentTime + S.fade);
+  src.connect(band); band.connect(g);
+  var grain = audio.createBiquadFilter(), low = audio.createGain();
+  grain.type = 'bandpass'; grain.frequency.value = S.sand.pitch; grain.Q.value = S.sand.width; low.gain.value = S.sand.gain / S.gain;
+  src.connect(grain); grain.connect(low); low.connect(g); g.connect(audio.out); src.start();
+  sand = { src: src, gain: g };
+}
+function sandOff() {
+  if (!sand) return;
+  var now = audio.currentTime, fade = INPUT.sound.bed.fade;
+  sand.gain.gain.cancelScheduledValues(now); sand.gain.gain.setValueAtTime(sand.gain.gain.value, now); sand.gain.gain.linearRampToValueAtTime(0, now + fade);
+  sand.src.stop(now + fade + 0.05); sand = 'done';
+}
+function hush(event) {
+  if (!audio) return;
+  var data; try { data = JSON.parse(event.data); } catch (e) { return; }
+  if (data.type === 'pause') audio.suspend();
+  if (data.type === 'resume') audio.resume();
+}
+window.addEventListener('message', hush); document.addEventListener('message', hush);
+
 function draw(t) {
+  if (audio && audio.state === 'suspended' && !pausedAt) audio.resume();
+  if (INPUT.sound.bed && !sand && t >= T.think.start && t < T.reveal.start) sandOn();
+  if (sand && sand !== 'done' && t >= T.reveal.start) sandOff();
+  if (!rang && t >= (scene && scene.moves ? T.band.start : T.reveal.start) + INPUT.sound.after) { rang = true; ding(); }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.fillStyle = look.paper; ctx.fillRect(0, 0, F.width, F.height);
-  var closing = ease.inOut(part(t, T.outro.start, 600));
-  if (closing < 1) { ctx.setTransform(K, 0, 0, K, 0, 0); drawScene(t); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+  var leaving = ease.inOut(part(t, T.outro.start, INPUT.fade * 0.6)), closing = ease.inOut(part(t, T.outro.start + INPUT.fade * 0.4, INPUT.fade * 0.6));
+  if (leaving < 1) {
+    var sc = K * (1 - 0.06 * leaving), cy = (SAFE.top + SAFE.bottom) / 2;
+    ctx.setTransform(sc, 0, 0, sc, (K - sc) * CX, (K - sc) * cy); drawScene(t); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (leaving > 0) { ctx.globalAlpha = leaving; ctx.fillStyle = look.paper; ctx.fillRect(0, 0, F.width, F.height); ctx.globalAlpha = 1; }
+  }
   if (closing > 0) outro(ctx, logo, { width: F.width, height: F.height, k: F.width / 390, alpha: closing, paper: look.paper, ink: look.ink, muted: look.muted, ui: UI });
 }
 
-record(canvas, INPUT.types, draw, function (go) { ready(logo, [UI, HAFS], function () { scene = build(); window.scene = scene; draw(0); go(INPUT.timeline.total); }); });
+record(canvas, INPUT.types, draw, function (go) { ready(logo, [UI, HAFS], function () { scene = build(); window.scene = scene; if (scene.long) { send({ type: 'long' }); return; } draw(0); go(INPUT.timeline.total); }); });
 `;

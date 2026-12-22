@@ -17,6 +17,7 @@ flowchart RL
 - [بين عدة أشخاص](between.md)
 - [الترجمة](person.md)
 - [الصلات](ties.md)
+- [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)

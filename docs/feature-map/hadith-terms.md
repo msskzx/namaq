@@ -6,19 +6,12 @@
 flowchart RL
   me["مصطلحات الحديث"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
-  in1(["عادت إليك"]) --> me
-  in2(["العلم"]) --> me
-  in3(["مدونتي"]) --> me
-  in4(["البحث"]) --> me
-  in5(["القرآن"]) --> me
-  in6(["منظومة البيقوني"]) --> me
-  in7(["الحديث"]) --> me
 ```
 
 ## Ways in
 
 - [الرئيسية](home.md)
+- [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)

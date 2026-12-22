@@ -31,6 +31,8 @@ Written once, tested, reused. Each video type has its own values table (duration
 - speaker bar shows only who speaks on this page; leaving names exit, new ones enter
 - speed picker 0.5×–2×
 New move (arc, page turn): build once, owner sees it, then add one line here.
+- ordering: one item at a time; it lifts, the others slide to open a dashed place (the app's lifted-row border), it flies in and snaps with a small settle (owner, 2026-12-21)
+- pace stretches only reading waits; the answer's wait grows with its words; the logo ending is short and the same at every pace (owner, 2026-12-21)
 
 ## Social frame (9:16)
 Safe band: right ≥72, top ≥86, nothing below 560 (of 405×720). Logo only on the closing frame. No recitation until the owner records it; the scene's own sounds are fine.
