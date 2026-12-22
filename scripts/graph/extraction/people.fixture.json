@@ -1,0 +1,19 @@
+{
+  "scope": "research-only",
+  "unit": "siyar-v6-114-umm-kulthum-bint-ali",
+  "assertion": "a_ku_m_awn",
+  "predicate": "MARRIED",
+  "from": "awn-ibn-jaafar",
+  "to": "umm-kulthum-bint-ali",
+  "statement": "st_ku_ishaq",
+  "report": "r_ku_ishaq",
+  "speaker": "m_ku_ishaq_by",
+  "frame": "sp_ku_ishaq_frame",
+  "chain": "DEFERRED",
+  "voice": "TRANSMITTED",
+  "heading": "sp_ku_heading",
+  "quote": "sp_ku_ishaq",
+  "volume": 6,
+  "headingPage": "500",
+  "quotePage": "501"
+}

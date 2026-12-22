@@ -1,0 +1,84 @@
+import type { UnitFile,WorkFolder } from '../../../src/lib/model/types';
+import { unitLookup } from '../../../src/lib/model/review';
+import { predicateMetadata } from '../../../src/lib/glossary/generated';
+import { historyAdapter } from '../../../src/lib/knowledge/domains/history';
+import { peopleAdapter,project,unitScope,type DomainAdapter } from '../../../src/lib/knowledge/domains/registry';
+import { ayahIndex,canonicalAyah } from '../../../src/lib/knowledge/domains/quran';
+import { keyOf,resolveEvidence,UnresolvedMention } from '../../../src/lib/knowledge/evidence';
+import { revision } from '../../../src/lib/knowledge/closure';
+import { select,type Policy } from '../../../src/lib/knowledge/publication';
+import type { Entity,Relation } from '../../../src/lib/knowledge/types';
+import { canonical,digest,type Graph } from './records';
+import { bookFixture } from './books';
+
+export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
+  const lookup = unitLookup(folders);
+  const excluded:{unit:string;assertion:string;reason:string}[] = [];
+  const entities = new Map<string,Entity>();
+  const relations:Relation[] = [];
+  const evidence:Graph['evidence'] = [];
+  const index = policy ? undefined : ayahIndex();
+  const books = index && bookFixture(index);
+  for (const entity of books?.entities??[]) entities.set(entity.id,entity);
+  const quran:DomainAdapter = {
+    id:'quran',applies:()=>['ABOUT_AYAH','REVEALED_ABOUT'],
+    extract:()=>({suggestions:[],proposals:[],unresolved:[]}),
+    *project({records}) {
+      for (const {evidence:e} of records) {
+        const {predicate,value} = e.assertion;
+        if (!index || !books || !('classified' in value) || !(e.subject.standing??e.subject.identification?.agent))
+          throw new Error('unsupported verse endpoint '+e.id);
+        const verse = canonicalAyah(index,value.classified);
+        if (!entities.has(verse.id)) {
+          const id = keyOf('canonical',verse.id);
+          books.witnesses.push({id,payload:verse,hash:digest(canonical(verse))});
+          entities.set(verse.id,{id:verse.id,kind:'AYAH',attestations:[id],facts:[]});
+        }
+        yield {id:e.subject.key,kind:'PERSON',attestations:[e.id],facts:[]} satisfies Entity;
+        yield {id:keyOf('edge',e.id),kind:predicate,from:e.subject.key,to:verse.id,evidence:[e.id],qualifiers:[]} satisfies Relation;
+        yield e;
+      }
+    },
+  };
+  for (const file of files) {
+    const unit = file.unit.id;
+    const records = file.assertions.flatMap(a=>{
+      const skip = (reason:string)=>{excluded.push({unit,assertion:a.id,reason});return [];};
+      if (a.status==='LEGACY' || a.status==='REJECTED') return skip(a.status);
+      const definition = predicateMetadata[a.predicate];
+      if (definition.shape==='reserved') return skip('reserved');
+      if (policy && definition.domain==='quran') return skip('canonical witness research only');
+      try {
+        const claim = resolveEvidence({unit,assertion:a.id,predicate:a.predicate},lookup);
+        if (!policy) return [{evidence:claim,hash:revision(claim)}];
+        const result = select([claim],policy);
+        if (!result.selected.length) return skip(result.excluded[0].reason);
+        return result.selected;
+      } catch (err) {
+        if (err instanceof UnresolvedMention) return skip(err.reason);
+        throw err;
+      }
+    });
+    if (!records.length) continue;
+    const output = project({file,scope:unitScope(file),records},[peopleAdapter,historyAdapter,quran]);
+    const emitted = new Set<string>();
+    for (const record of output.records) {
+      if ('assertion' in record) emitted.add(record.id);
+      else if ('from' in record) relations.push(record);
+      else {
+        const prior = entities.get(record.id);
+        if (!prior) entities.set(record.id,record);
+        else {
+          if (prior.kind!==record.kind) throw new Error('identity collision '+record.id);
+          prior.attestations = [...prior.attestations,...record.attestations];
+          prior.facts.push(...record.facts);
+        }
+      }
+    }
+    if (records.some(r=>!emitted.has(r.evidence.id))) throw new Error('unmapped record '+unit);
+    evidence.push(...records);
+  }
+  const graph:Graph = {schema:1,target:policy?.target??'research',projection:'corpus',entities:[...entities.values()],
+    relations,evidence,...(books && {witnesses:books.witnesses})};
+  return {graph,excluded};
+}
