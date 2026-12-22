@@ -588,12 +588,11 @@ function NamePost({ kind, id, palette }: { kind: 'laqab' | 'kunya'; id: string; 
       source={sourcesOf([...pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }), ...factSources(person.fullName && saidBy(person.fullName) ? [person.fullName] : [], true)])}>
       {openIt => <View style={{ padding: 16, gap: 12 }}>
         <OpenPart onPress={openIt} hint={`يفتح ترجمة ${who}`}><PersonNames person={person} palette={palette} others={false} line={!quotesFullName(person, fact)} /></OpenPart>
-        <View accessibilityRole={many ? 'radiogroup' : undefined} accessibilityLabel={many ? `${card.group} ${who}` : undefined} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {names.map(each => (
-            <Chip key={nameId(each)} label={each.name} on={!many || nameId(each) === shown} role={many ? 'radio' : 'text'} palette={palette}
-              onPress={many ? () => setShown(nameId(each)) : undefined} />
-          ))}
-        </View>
+        {many ? (
+          <View accessibilityRole="radiogroup" accessibilityLabel={`${card.group} ${who}`} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {names.map(each => <Chip key={nameId(each)} label={each.name} on={nameId(each) === shown} role="radio" palette={palette} onPress={() => setShown(nameId(each))} />)}
+          </View>
+        ) : <OpenPart onPress={openIt} hint={`يفتح ترجمة ${who}`} style={{ flexDirection: 'row' }}><Chip label={name} on role="text" palette={palette} /></OpenPart>}
         {passages.length > 0 && (
           <OpenPart onPress={openIt} hint={`يفتح ترجمة ${who}`} style={{ borderTopWidth: 1, borderColor: `${palette.rule}55`, paddingTop: 12, gap: 10 }}>
             {passages.map((said, at) => (
@@ -923,7 +922,7 @@ function SurahAimPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.order} title="مقصود السورة" open={topic('/order', 'افتح ترتيب السور')} palette={palette} />}
       open={<OpenButton label={`افتح سورة ${s.name} في ترتيب السور`} onPress={() => openOrder(s)} palette={palette} />}
       source={sourcesOf(aimSources(id))}>
-      <SurahCard surah={s.surah} joined={false} palette={palette} />
+      <OpenPart onPress={() => openOrder(s)} hint={`يفتح سورة ${s.name} في ترتيب السور`}><SurahCard surah={s.surah} joined={false} palette={palette} /></OpenPart>
       <View style={{ paddingHorizontal: 14, paddingBottom: 8 }}><OpenPart onPress={() => openOrder(s)} hint={`يفتح سورة ${s.name} في ترتيب السور`}><OrderWords runs={s.aim.runs} palette={palette} /></OpenPart></View>
     </Post>
   );
@@ -1563,6 +1562,8 @@ function HadithTermPost({ id, palette }: { id: string; palette: Palette }) {
 
 const openDhikrCard = (item: Dhikr) => openDhikr(ADHKAR_TABS.find(tab => item.occasions.includes(tab))!, item.id);
 
+const DHIKR_PAD = { paddingHorizontal: 18, paddingVertical: 14, gap: 14 };
+
 function DhikrPost({ id, palette }: { id: string; palette: Palette }) {
   const item = ADHKAR.find(each => each.id === id);
   if (!item) return null;
@@ -1572,9 +1573,9 @@ function DhikrPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} press={item.content.kind === 'text' ? { onPress: open, hint: 'يفتح الذكر في الأذكار' } : undefined} head={<PostHead Icon={FEATURE_ICON.adhkar} title="من الأذكار" sub={`${adhkarTimes(item)}${often}`} open={{ onPress: () => openUtility('adhkar'), label: 'افتح الأذكار' }} palette={palette} />}
       open={<OpenButton label="افتح الذكر في الأذكار" onPress={open} palette={palette} />}
       source={[adhkarSource(item)]}>
-      <View style={{ paddingHorizontal: 18, paddingVertical: 14, gap: 14 }}>
-        <DhikrBody item={item} palette={palette} onTap={item.content.kind === 'text' ? open : undefined} />
-      </View>
+      {item.content.kind === 'text'
+        ? <View style={DHIKR_PAD}><DhikrBody item={item} palette={palette} onTap={open} /></View>
+        : <OpenPart onPress={open} hint="يفتح الذكر في الأذكار" style={DHIKR_PAD}><DhikrBody item={item} palette={palette} /></OpenPart>}
     </Post>
   );
 }

@@ -33,9 +33,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:38](../../mobile/src/components/SahihSaying.tsx#L38) |
+| `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:36](../../mobile/src/components/SahihSaying.tsx#L36) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
-| `AyahCard` | (onPress) | [صفحة الآية](ayah.md) | [components/tarajim/PersonAyat.tsx:103](../../mobile/src/components/tarajim/PersonAyat.tsx#L103) |
+| `AyahCard` | (openAyah) | [صفحة الآية](ayah.md) | [components/tarajim/PersonAyat.tsx:100](../../mobile/src/components/tarajim/PersonAyat.tsx#L100) |
 | `PersonAyatScreen` | (back) | [التراجم](tarajim.md) | [screens/personAyat.tsx:23](../../mobile/src/screens/personAyat.tsx#L23) |
 
 ## Sheets
