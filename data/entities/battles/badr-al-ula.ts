@@ -10,7 +10,6 @@ const badrAlUla = {
   nameTransliterated: 'The First Badr',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/badr-ula'] },
-    hijriYear: { value: 2, claims: ['sira/badr-ula'] },
   },
   participants: [
     { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/badr-ula'] },],

@@ -9,7 +9,6 @@ const ghazwahBaniSulaym = {
   nameTransliterated: 'The Expedition against Banu Sulaym',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/bani-sulaym'] },
-    hijriYear: { value: 2, claims: ['sira/bani-sulaym'] },
   },
   participants: [
     { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/bani-sulaym'] },],

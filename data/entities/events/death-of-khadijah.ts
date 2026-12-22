@@ -15,7 +15,6 @@ const deathOfKhadijah = {
   nameTransliterated: 'The Death of Khadijah bint Khuwaylid',
   type: 'DEATH',
   fields: {
-    hijriYear: { value: -3, claims: ['sira/shib-exit-year'] },
     description: {
       value:
         'ماتت خديجة وأبو طالب في عام واحد، فتتابعت على رسول الله صلى الله عليه وسلم المصائب بهلاكهما. قال الواقدي: توفيت قبل أبي طالب بخمسة وثلاثين يوما، وقال الحاكم: بل كان موتها بعد موته بثلاثة أيام.',

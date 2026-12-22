@@ -20,7 +20,6 @@ const deathOfAbuTalib = {
   nameTransliterated: 'The Death of Abu Talib',
   type: 'DEATH',
   fields: {
-    hijriYear: { value: -3, claims: ['sira/shib-exit-year'] },
     description: {
       value:
         'لما حضرته الوفاة دخل عليه النبي صلى الله عليه وسلم وعنده أبو جهل وعبد الله بن أبي أمية، فقال: يا عم قل لا إله إلا الله أحاج لك بها عند الله، فكان آخر كلمة أن قال: على ملة عبد المطلب. ومات هو وخديجة في عام واحد.',

@@ -9,7 +9,6 @@ const deathOfAlBaraaIbnMarur = {
   nameTransliterated: 'The Death of al-Baraa ibn Marur',
   type: 'DEATH',
   fields: {
-    hijriYear: { value: 1, claims: ['al-baraa/death'] },
     description: {
       value: 'مات البراء بن معرور السلمي، أحد نقباء العقبة، وهو أول من بايع النبي صلى الله عليه وسلم ليلة العقبة، وكان كبير الشأن.',
       claims: ['al-baraa/death', 'al-baraa/first-to-pledge'],

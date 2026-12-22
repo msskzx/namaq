@@ -47,7 +47,20 @@ export const predicates = [
   'ABOUT_AYAH',
   'REVEALED_ABOUT',
   'office',
+  'event.year',
+  'event.month',
+  'event.day',
+  'event.kind',
+  'event.place',
+  'event.force.muslims',
+  'event.force.others',
+  'event.killed.muslims',
+  'event.killed.others',
+  'event.captives.others',
 ] as const;
+
+/** The book's word for each kind of engagement. */
+export const eventKinds = { GHAZWAH: 'غزوة', SARIYYAH: 'سرية' } as const;
 
 export const officeKinds = ['caliph', 'amir'] as const;
 
@@ -172,6 +185,7 @@ export const IdentificationSchema = z.strictObject({
   mention: z.string(),
   agent: z.string().optional(),
   event: z.string().optional(),
+  place: z.string().optional(),
   basis: z.array(z.strictObject({ span: z.string(), role: z.enum(basisRoles) })),
   status: z.enum(identificationStatuses),
 });
@@ -192,11 +206,14 @@ export const AssertionValueSchema = z.xor(
     /**
      * A number read from its quote. `decadeFrom` is for a year printed without its decade («ثم سنة ثمان» after «سنة سبع
      * وستين»): the units come from the quote, the decade from that other span, and the print stays as it is.
+     * `yearFrom` is for an event the book dates only by placing it under a year's heading: `spans` are the event's own
+     * words and the heading gives the year, so the date is the chapter's and not the narrator's. A count printed in parts
+     * («ستة من قريش، وثمانية من الأنصار») has one span for each part, and `parsed` is their sum.
      */
-    z.strictObject({ parsed: z.number(), spans: ids, decadeFrom: z.string().optional() }),
+    z.strictObject({ parsed: z.number(), spans: ids, decadeFrom: z.string().optional(), yearFrom: z.string().optional() }),
     z.strictObject({ classified: z.string(), spans: ids }),
   ],
-  { error: 'a value is one of { spans }, { object, word?, with? }, { parsed, spans, decadeFrom? } or { classified, spans }' },
+  { error: 'a value is one of { spans }, { object, word?, with? }, { parsed, spans, decadeFrom?, yearFrom? } or { classified, spans }' },
 );
 
 export const AssertionSchema = z.strictObject({
@@ -206,6 +223,8 @@ export const AssertionSchema = z.strictObject({
   value: AssertionValueSchema,
   restsOn: ids,
   status: z.enum(assertionStatuses),
+  /** The statements in which the book's author sets this reading aside («وهذا لا يصح»): it stays shown, with his words. */
+  rejectedBy: ids.optional(),
 });
 
 export const SharhLinkSchema = z.strictObject({ id: z.string(), explains: z.string(), basis: ids });

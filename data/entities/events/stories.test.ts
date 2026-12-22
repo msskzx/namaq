@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { siyarSiraUrl } from '@/lib/catalog/siyarPages';
+import { siyarUrl } from '@/lib/catalog/siyarPages';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '@/lib/catalog/loadCatalog';
 import { plainName } from '@shared/quran/normalize';
@@ -54,14 +54,14 @@ describe('sira stories', () => {
   it('links each report to its page', () => {
     for (const report of stories.flatMap(story => story.reports!)) {
       const { source } = report;
-      expect(source.url).toBe(isHadithSource(source) ? HADITH_URL[source.slug](source.hadith) : siyarSiraUrl(source.volume, source.page));
+      expect(source.url).toBe(isHadithSource(source) ? HADITH_URL[source.slug](source.hadith) : siyarUrl(source.volume, source.page));
     }
   });
 
   it('links the evidence for its ayat to its page', () => {
     for (const evidence of stories.flatMap(story => story.ayat ?? []).flatMap(ayat => [...ayat.evidence, ...(ayat.others ?? []).flatMap(other => other.evidence)])) {
       if ('hadith' in evidence) expect(evidence.url).toBe(HADITH_URL[evidence.source](evidence.hadith));
-      else if (evidence.source === 'siyar-alam-al-nubala-risalah') expect(evidence.url).toBe(siyarSiraUrl(evidence.volume!, evidence.page));
+      else if (evidence.source === 'siyar-alam-al-nubala-risalah') expect(evidence.url).toBe(siyarUrl(evidence.volume!, evidence.page));
     }
   });
 
@@ -137,7 +137,7 @@ describe('sira stories by year and chapter', () => {
     expect(built.filter(story => story.when?.pages.some(page => page !== 'before') && !story.when.refs.length).map(story => story.slug)).toEqual([]);
   });
 
-  it('quotes a year heading of al-Dhahabi only where his page prints it', () => {
+  it('quotes a year heading of the Siyar only where its page prints it', () => {
     for (const when of Object.values(STORY_WHEN)) {
       if (when.kind !== 'siyar') continue;
       expect(readFileSync(`${SOURCES}/siyar-alam-al-nubala-risalah/v${when.volume}/${when.page}.md`, 'utf8')).toContain(when.quote);

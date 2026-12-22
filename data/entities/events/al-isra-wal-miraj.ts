@@ -26,7 +26,6 @@ const alIsraWalMiraj = {
   nameTransliterated: "Al-Isra' wal-Mi'raj",
   type: 'TRAVEL',
   fields: {
-    hijriYear: { value: -1, claims: ['sira/isra-year'] },
     // Carried from the retired seed entry. The chapter names المسجد الحرام and
     // بيت المقدس in the description, but not as a field the batch cites.
     location: { value: 'من مكة إلى القدس ثم السماوات العلى', claims: legacyUnreviewed },
@@ -36,6 +35,12 @@ const alIsraWalMiraj = {
       claims: ['sira/isra', 'sira/miraj-salah'],
     },
   },
+  readings: [
+    {
+      text: 'وقال ابن سعد: كان المعراج قبل الهجرة بثمانية عشر شهرا، ليلة السبت لسبع عشرة خلت من رمضان.',
+      of: ['siyar-sira-miraj#a_al_isra_wal_miraj_year'],
+    },
+  ],
   people: [{ person: 'prophet-muhammad', claims: ['sira/isra'] }, { person: 'anas-ibn-malik' }, { person: 'jabir-ibn-abdullah' }],
   tags: ['HIS_WORDS'],
   reports: [

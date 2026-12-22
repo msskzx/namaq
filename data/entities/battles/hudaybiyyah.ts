@@ -17,12 +17,7 @@ const hudaybiyyah = {
   kind: 'BATTLE',
   slug: 'hudaybiyyah',
   name: 'صلح الحديبية',
-  place: { value: 'hudaybiyyah', claims: ['hudaybiyyah/location'] },
   nameTransliterated: 'Treaty of Hudaybiyyah',
-  fields: {
-    engagement: { value: 'GHAZWAH', claims: ['hudaybiyyah/engagement'] },
-    hijriYear: { value: 6, claims: ['hudaybiyyah/year'] },
-  },
   participants: [
     { person: 'abu-bakr-as-siddiq', isMuslim: true, claims: legacyUnreviewed },
     { person: 'prophet-muhammad', isMuslim: true, claims: ['prophet/hudaybiyyah'] },

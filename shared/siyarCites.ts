@@ -19,7 +19,8 @@ export function citesOf(value: unknown, found: Cite[] = []): Cite[] {
 
 const DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const number = (digits: string) => Number([...digits].map(digit => DIGITS.includes(digit) ? DIGITS.indexOf(digit) : digit).join(''));
-const LABEL = /^سير أعلام النبلاء، (السيرة|ج) ([٠-٩0-9]+)، ص (.+)$/;
+export const EDITORS_HEADING = 'من عناوين المحققين';
+const LABEL = new RegExp(`^سير أعلام النبلاء، (السيرة|ج) ([٠-٩0-9]+)، ص (.+?)(?:، ${EDITORS_HEADING})?$`);
 const SHAMELA_PARTS_BEFORE = 3;
 
 export function citedPages(cite: string): CitedPages {

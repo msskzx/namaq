@@ -2,23 +2,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '@/lib/catalog/loadCatalog';
-import { legacyUnreviewed, type Cited, type Provenance } from '@/lib/catalog/types';
 import { checkCatalog } from '@/lib/catalog/catalogCheck';
-import { loadBatch } from '@/lib/history/loadBatch';
 import { ANCHORED, hadithText, type SahihBook } from '@/lib/catalog/sahihText';
 import { createHash } from 'node:crypto';
 
 // Rules every person, battle, event and ordering must keep, checked over the whole catalog
-// rather than one subject at a time. Every declared claim counts: whether a batch is reviewed is a status that
-// npm run catalog:validate reports, not a rule (review and publish are two gates, owner 2026-12-01).
+// rather than one subject at a time.
 
 const catalog = await loadCatalog();
-const claims = readdirSync('data/history/batches').flatMap((dir) => loadBatch(join('data/history/batches', dir)).batch.claims);
-const claimByKey = new Map(claims.map((claim) => [claim.key, claim]));
-const keysOf = (provenance: Provenance | undefined): readonly string[] =>
-  provenance === undefined || provenance === legacyUnreviewed ? [] : provenance;
-
-const COUNTS = ['muslimForceCount', 'nonMuslimForceCount', 'muslimDeathCount', 'nonMuslimDeathCount'];
 
 describe('the whole catalog', () => {
   // One hadith text (owner, 2026-11-24): data/hadith/sahih holds a Sahih hadith's words, and a catalog file names only
@@ -60,33 +51,5 @@ describe('the whole catalog', () => {
 
   it('passes the catalog validator', async () => {
     expect((await checkCatalog(catalog)).issues).toEqual([]);
-  });
-
-  // A claim may back a whole sentence (no field) or one value; a count never rests on a claim stating another value.
-  it('never cites a battle count with a claim about a different value', () => {
-    const counted = catalog.battles.flatMap((battle) =>
-      COUNTS.flatMap((column) =>
-        keysOf((battle.fields as Record<string, Cited<number> | undefined> | undefined)?.[column]?.claims).map((key) => ({
-          at: `battles/${battle.slug}.${column}`, column, key,
-        })),
-      ),
-    );
-
-    expect(counted.length).toBeGreaterThan(0);
-    expect(counted.filter(({ column, key }) => { const field = claimByKey.get(key)?.field; return field && field !== column; })).toEqual([]);
-  });
-
-  // A competing figure is evidence, not noise: it stays in its batch, marked
-  // DISPUTED, and no count takes it.
-  it('keeps every count figure no battle takes as a DISPUTED claim', () => {
-    const taken = new Set(
-      catalog.battles.flatMap((battle) =>
-        COUNTS.flatMap((column) => keysOf((battle.fields as Record<string, Cited<number> | undefined> | undefined)?.[column]?.claims)),
-      ),
-    );
-    const untaken = claims.filter((claim) => claim.field && COUNTS.includes(claim.field) && !taken.has(claim.key));
-
-    expect(untaken.length).toBeGreaterThan(0);
-    expect(untaken.filter((claim) => claim.confidence !== 'DISPUTED').map((claim) => claim.key)).toEqual([]);
   });
 });

@@ -18,7 +18,6 @@ const buildingOfTheProphetsMosque = {
   nameTransliterated: "Building of the Prophet's Mosque",
   type: 'OTHER',
   fields: {
-    hijriYear: { value: 1, claims: ['sira/masjid-an-nabawi'] },
     location: { value: 'المدينة، في بني مالك بن النجار', claims: ['sira/masjid-an-nabawi'] },
     description: {
       value:

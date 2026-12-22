@@ -9,7 +9,6 @@ const obligationOfFastingRamadan = {
   nameTransliterated: 'The Obligation of Fasting Ramadan',
   type: 'OTHER',
   fields: {
-    hijriYear: { value: 2, claims: ['sira/fasting-ramadan'] },
     description: {
       value: 'وفي رمضان: فرض الله صوم رمضان، ونسخ فرضية يوم عاشوراء. وفي آخره: فرضت الفطرة.',
       claims: ['sira/fasting-ramadan'],

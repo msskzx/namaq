@@ -13,11 +13,6 @@ const sariyyahAbiSalamahQatan = {
   slug: 'sariyyah-abi-salamah-qatan',
   name: 'سرية أبي سلمة إلى قطن',
   nameTransliterated: "Expedition of Abu Salamah to Qatan",
-  fields: {
-    engagement: { value: 'SARIYYAH', claims: ['abu-salamah/sariyyah-qatan'] },
-    hijriYear: { value: 4, claims: ['abu-salamah/sariyyah-qatan'] },
-    muslimForceCount: { value: 150, claims: ['abu-salamah/sariyyah-qatan'] },
-  },
   participants: [{ person: 'abu-salamah', isMuslim: true, claims: ['abu-salamah/sariyyah-qatan'] }],
 } satisfies CatalogBattle;
 

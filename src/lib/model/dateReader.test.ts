@@ -1,6 +1,6 @@
 // docs/adr/0027-a-date-is-read-from-its-quote-and-the-number-is-checked.md
 import { describe, it, expect } from 'vitest';
-import { readNumber, readYear, readMonth, readDay, dateReaders, dateParts, dateTag } from './dateReader';
+import { readCount, readNumber, readYear, readYearHeading, readMonth, readDay, dateReaders, dateParts, dateTag } from './dateReader';
 
 describe('readNumber', () => {
   const cases: Array<[string, number | undefined]> = [
@@ -129,6 +129,14 @@ describe('dateReaders registry', () => {
       'died.month',
       'born.day',
       'died.day',
+      'event.year',
+      'event.month',
+      'event.day',
+      'event.force.muslims',
+      'event.force.others',
+      'event.killed.muslims',
+      'event.killed.others',
+      'event.captives.others',
     ]);
     const actual = new Set(Object.keys(dateReaders));
     expect(actual).toEqual(expected);
@@ -215,3 +223,37 @@ describe('dateTag', () => {
   });
 });
 
+
+describe('readCount', () => {
+  it.each([
+    ['فلقي بها ثلاثمائة وثلاثة عشر رجلا', 313],
+    ['فخرجوا بخمسين وتسعمائة مقاتل', 950],
+    ['وكان المسلمون في ثلاثة آلاف', 3000],
+    ['فكان جميع الأحزاب عشرة آلاف', 10000],
+    ['وهم ألف', 1000],
+    ['والمشركون ألفين', 2000],
+  ])('reads «%s»', (text, count) => expect(readCount(text)).toBe(count));
+
+  it.each(['ثلاثمائة وبضعة عشر', 'بضعة وأربعون', 'نحو ألف', 'ألف وثلاثمائة', 'مائة ألف', 'سبعمائة والمشركون ألفين'])('reads nothing exact from «%s»', (text) =>
+    expect(readCount(text)).toBeUndefined());
+});
+
+describe('a time before the Hijra', () => {
+  it('reads years, and never turns months into years', () => {
+    expect(readYear('قبل الهجرة بسنة')).toBe(-1);
+    expect(readYear('قبل الهجرة بثلاث سنين')).toBe(-3);
+    expect(readYear('قبل الهجرة بثمانية عشر شهرا')).toBeUndefined();
+  });
+});
+
+describe('readYearHeading', () => {
+  it.each([
+    ['[سنة اثنتين من الهجرة:]', 2],
+    ['[السنة الأولى من الهجرة:]', 1],
+    ['[السنة الخامسة من الهجرة:]', 5],
+    ['[ثم دخلت سنة ثمان من الهجرة:]', 8],
+    ['[السنة التاسعة:]', 9],
+    ['[سنة إحدى عشرة:]', 11],
+    ['[غزوة حنين:]', undefined],
+  ])('«%s»', (heading, year) => expect(readYearHeading(heading)).toBe(year));
+});

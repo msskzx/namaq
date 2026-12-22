@@ -11,7 +11,6 @@ const deathOfUthmanIbnMazun = {
   nameTransliterated: 'The Death of Uthman ibn Mazun',
   type: 'DEATH',
   fields: {
-    hijriYear: { value: 2, claims: ['ibn-mazun/death'] },
     description: {
       value:
         'توفي بعد بدر بيسير، وهو أحد السابقين، أسلم بعد ثلاثة عشر رجلا، وهاجر إلى الحبشة الهجرة الأولى، وكان صواما قواما قانتا لله.',

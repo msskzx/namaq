@@ -4,11 +4,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import type { AppBattle, AppCite, AppCited, AppMomentBattle, AppPersonLink, AppReading } from '@shared/battles/battle';
 import { KIND_NAMES } from '@shared/battles/battle';
 import { appPlaces } from './appPlaces';
-import type { Catalog, Cited } from './types';
+import type { Catalog, CatalogBattle, CatalogEvent, Cited, Engagement } from './types';
 import { legacyUnreviewed } from './types';
 import { loadIdentities } from './identity';
 import { badrPlaces } from './badr';
-import { battleRosters, type RosterEntry, withDatabase } from '../model/buildDatabase';
+import { battleRosters, catalogFacts, type RosterEntry, withDatabase } from '../model/buildDatabase';
+import { siyarQuoteCite } from './siyarPages';
+import type { EventFacts } from '../model/eventFacts';
 
 type Citation = { volume?: string; pageReference?: string; excerptArabic?: string; extractionUrl?: string; sourceSlug?: string; passageAnchor?: string;
   /** The edition's volume, from the account the batch read (batchClaims): see citationVolume. */
@@ -72,7 +74,7 @@ export function citing(claims: Map<string, Claim>) {
   const refs = (keys: Cited<unknown>['claims']): AppCite[] =>
     keys === legacyUnreviewed
       ? []
-      : keys.flatMap(key => (claims.get(key)?.citations ?? []).filter(c => c.excerptArabic).map(c => ({ text: c.excerptArabic!, cite: citeOf(c), url: c.extractionUrl })));
+      : keys.flatMap(key => (claims.get(key)?.citations ?? []).filter(c => c.excerptArabic).map(c => ({ text: c.excerptArabic!, cite: siyarQuoteCite(citeOf(c), c.excerptArabic!), url: c.extractionUrl })));
   const rivals = (keys: Cited<unknown>['claims']): AppReading[] =>
     keys === legacyUnreviewed
       ? []
@@ -88,10 +90,28 @@ export function citing(claims: Map<string, Claim>) {
   return { refs, cited };
 }
 
-export function appBattles(catalog: Catalog, claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()]), rosters = withDatabase(catalog, battleRosters)): AppBattle[] {
+/** What the model holds on a battle or event, as the app shows it; its rivals carry our summary, or else the book's words. */
+export function statedFacts(facts: EventFacts) {
+  return <T extends number | string>(item: Pick<CatalogBattle | CatalogEvent, 'slug' | 'readings'>, name: string): AppCited<T> | undefined => {
+    const fact = facts.get(item.slug)?.get(name);
+    if (!fact) return undefined;
+    const summaries = item.readings ?? [];
+    const others = [
+      ...summaries.flatMap(({ text, of }) => {
+        const said = fact.rivals.filter(rival => of.includes(rival.ref));
+        return said.length ? [{ text, refs: of.flatMap(ref => said.find(rival => rival.ref === ref)?.refs ?? []) }] : [];
+      }),
+      ...fact.rivals.filter(rival => !summaries.some(({ of }) => of.includes(rival.ref))).map(({ refs }) => ({ text: refs.map(ref => ref.text).join(' '), refs: [...refs] })),
+    ];
+    return { value: fact.value as T, refs: [...fact.refs], ...(others.length ? { others } : {}) };
+  };
+}
+
+export function appBattles(catalog: Catalog, facts = catalogFacts(catalog), claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()]), rosters = withDatabase(catalog, battleRosters)): AppBattle[] {
   const link = (slug: string): AppPersonLink => ({ slug, name: identities.get(slug)?.name ?? slug });
   const named = (slug: string, disputed = false): AppPersonLink => ({ ...link(slug), ...(badr[slug] ? { bukhari: badr[slug] } : {}), ...(disputed && { disputed: true as const }) });
   const { cited, refs } = citing(claims);
+  const stated = statedFacts(facts);
   const places = appPlaces(catalog);
   const sided = (people: { link: AppPersonLink; side?: string }[]): Pick<AppBattle, 'present' | 'sides'> => {
     const sides = [...new Set(people.flatMap(person => (person.side ? [person.side] : [])))].sort((a, b) => link(a).name.localeCompare(link(b).name, 'ar'));
@@ -101,8 +121,11 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
   return catalog.battles
     .map(battle => {
       const fields = battle.fields ?? {};
-      const pinned = battle.place && places[battle.place.value];
-      const tie = battle.place ? refs(battle.place.claims) : [];
+      const at = stated<string>(battle, 'place') ?? (battle.place && { value: battle.place.value, refs: refs(battle.place.claims) });
+      const pinned = at && places[at.value];
+      const tie = at?.refs ?? [];
+      const year = stated<number>(battle, 'year') ?? cited(fields.hijriYear);
+      const kind = stated<Engagement>(battle, 'kind') ?? (fields.engagement && { value: fields.engagement.value, refs: refs(fields.engagement.claims) });
       const place = pinned ? { ...pinned, refs: [...tie, ...pinned.refs], tied: tie.length > 0 } : undefined;
       const roster = rosters.get(battle.slug) ?? new Map<string, RosterEntry>();
       const muslims = battle.participants.filter(p => p.isMuslim && (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN');
@@ -113,16 +136,16 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
       return {
         slug: battle.slug,
         name: battle.name,
-        order: fields.hijriYear?.value ?? 99,
+        order: year?.value ?? fields.hijriYear?.value ?? 99,
         // غزوة, سرية or معركة is our grouping of the catalog's rows, so it shows with or without a quote.
-        kind: fields.engagement && { value: KIND_NAMES[fields.engagement.value], refs: refs(fields.engagement.claims) },
-        year: cited(fields.hijriYear),
+        kind: kind && { ...kind, value: KIND_NAMES[kind.value] },
+        year,
         place,
         counts: {
-          muslims: cited(fields.muslimForceCount),
-          others: cited(fields.nonMuslimForceCount),
-          muslimsKilled: cited(fields.muslimDeathCount),
-          othersKilled: cited(fields.nonMuslimDeathCount),
+          muslims: stated<number>(battle, 'force.muslims'),
+          others: stated<number>(battle, 'force.others'),
+          muslimsKilled: stated<number>(battle, 'killed.muslims'),
+          othersKilled: stated<number>(battle, 'killed.others'),
         },
         moments: (battle.moments ?? []).map(moment => ({
           title: moment.title,

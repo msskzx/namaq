@@ -1,4 +1,5 @@
 import { SOURCES } from '@shared/sources';
+import type { EventFacts } from '../model/eventFacts';
 import { orderingProblems } from './ordering';
 import {
   legacyUnreviewed,
@@ -23,6 +24,21 @@ export interface KnownSlugs {
   readonly claims: ReadonlySet<string>;
   readonly spans?: ReadonlySet<string>;
   readonly claimSources?: ReadonlyMap<string, readonly string[]>;
+  readonly facts?: EventFacts;
+}
+
+const FACT_OF: Record<string, string> = {
+  hijriYear: 'year',
+  engagement: 'kind',
+};
+
+/** A fact the model states stands there alone, and each summary of a rival names readings the model holds. */
+function checkStated(item: Catalog['battles'][number] | Catalog['events'][number], at: string, facts: EventFacts, issues: CatalogIssue[]) {
+  const held = facts.get(item.slug);
+  const own = [...Object.keys(item.fields ?? {}).map((field) => FACT_OF[field]), ...('place' in item && item.place ? ['place'] : [])];
+  own.filter((fact) => fact && held?.has(fact)).forEach((fact) => issues.push({ path: at, message: `the model already states its ${fact}` }));
+  const rivals = new Set([...(held?.values() ?? [])].flatMap((fact) => fact.rivals.map((rival) => rival.ref)));
+  (item.readings ?? []).flatMap((reading) => reading.of).filter((ref) => !rivals.has(ref)).forEach((ref) => issues.push({ path: at, message: `no rival reading ${ref} in the model` }));
 }
 
 /**
@@ -113,7 +129,16 @@ export function validateCatalog(catalog: Catalog, known: KnownSlugs): CatalogIss
       if (!found) issues.push({ path: at, message: ref.includes('#') ? `no model span ${ref}` : `no batch declares claim ${ref}` });
     });
   });
-  issues.push(...orderingProblems(catalog, known.claimSources).errors);
+  const { facts } = known;
+  if (facts) {
+    catalog.battles.forEach((battle) => checkStated(battle, `battles/${battle.slug}`, facts, issues));
+    catalog.events.forEach((event) => checkStated(event, `events/${event.slug}`, facts, issues));
+  }
+  const years = new Map([...(facts ?? [])].flatMap(([slug, held]) => {
+    const year = held.get('year');
+    return year ? [[slug, { value: Number(year.value), sources: year.sources }] as const] : [];
+  }));
+  issues.push(...orderingProblems(catalog, known.claimSources, years).errors);
 
   const events = new Set(catalog.events.map((event) => event.slug));
   const battles = new Set(catalog.battles.map((battle) => battle.slug));

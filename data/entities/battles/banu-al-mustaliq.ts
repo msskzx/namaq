@@ -22,8 +22,13 @@ const banuAlMustaliq = {
   nameTransliterated: 'Expedition against Banu al-Mustaliq',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['mustaliq/engagement'] },
-    hijriYear: { value: 5, claims: ['mustaliq/year'] },
   },
+  readings: [
+    {
+      text: 'قال ابن إسحاق: غزاهم في شعبان سنة ست.',
+      of: ['siyar-sira-sanah-6#a_banu_al_mustaliq_year_3'],
+    },
+  ],
   participants: [{ person: 'prophet-muhammad', isMuslim: true, claims: ['prophet/mustaliq'] }],
 } satisfies CatalogBattle;
 

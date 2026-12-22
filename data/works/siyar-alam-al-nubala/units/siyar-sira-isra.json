@@ -34,6 +34,22 @@
       "page": "197",
       "layer": "MAIN",
       "exact": "قال موسى بن عقبة، عن الزهري"
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "197",
+      "layer": "MAIN",
+      "exact": "أسري برسول الله"
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "197",
+      "layer": "MAIN",
+      "exact": "قبل الهجرة بسنة"
     }
   ],
   "reports": [
@@ -68,8 +84,44 @@
       "exact": "الزهري",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_al_isra_wal_miraj",
+      "parent": "sp_3",
+      "exact": "أسري برسول الله",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
-  "identifications": [],
-  "assertions": []
+  "identifications": [
+    {
+      "id": "i_al_isra_wal_miraj",
+      "mention": "m_al_isra_wal_miraj",
+      "event": "al-isra-wal-miraj",
+      "basis": [
+        {
+          "span": "sp_1",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_al_isra_wal_miraj_year",
+      "subject": "m_al_isra_wal_miraj",
+      "predicate": "event.year",
+      "value": {
+        "parsed": -1,
+        "spans": [
+          "sp_4"
+        ]
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
 }

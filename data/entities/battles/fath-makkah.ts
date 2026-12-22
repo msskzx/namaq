@@ -10,7 +10,6 @@ const fathMakkah = {
   nameTransliterated: 'Conquest of Mecca',
   fields: {
     engagement: { value: 'GHAZWAH', claims: legacyUnreviewed },
-    hijriYear: { value: 8, claims: ['fath-makkah/year'] },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
   },
   participants: [

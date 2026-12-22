@@ -52,21 +52,23 @@ CREATE TABLE statement_span (unit TEXT NOT NULL, statement TEXT NOT NULL, span T
   ${inUnit('statement', 'statement')}, ${inUnit('span', 'span')});
 CREATE TABLE mention (unit TEXT NOT NULL, id TEXT NOT NULL, parent TEXT NOT NULL, role TEXT NOT NULL ${among('role', mentionRoles)},
   PRIMARY KEY (unit, id), ${inUnit('parent', 'span')});
-CREATE TABLE identification (unit TEXT NOT NULL, id TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT REFERENCES agent, event TEXT REFERENCES event,
+CREATE TABLE identification (unit TEXT NOT NULL, id TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT REFERENCES agent, event TEXT REFERENCES event, place TEXT REFERENCES place,
   status TEXT NOT NULL ${among('status', identificationStatuses)}, PRIMARY KEY (unit, id), ${inUnit('mention', 'mention')},
-  CHECK ((agent IS NULL) <> (event IS NULL)));
+  CHECK ((agent IS NOT NULL) + (event IS NOT NULL) + (place IS NOT NULL) = 1));
 CREATE TABLE standing_referent (unit TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT NOT NULL REFERENCES agent, UNIQUE (unit, mention), ${inUnit('mention', 'mention')});
 CREATE TABLE identification_basis (unit TEXT NOT NULL, identification TEXT NOT NULL, span_unit TEXT NOT NULL, span TEXT NOT NULL,
   role TEXT NOT NULL ${among('role', basisRoles)}, ${inUnit('identification', 'identification')},
   FOREIGN KEY (span_unit, span) REFERENCES span (unit, id));
 CREATE TABLE assertion (unit TEXT NOT NULL, id TEXT NOT NULL, subject TEXT NOT NULL, predicate TEXT NOT NULL ${among('predicate', predicates)},
-  object TEXT, beside TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
+  object TEXT, beside TEXT, number INTEGER, kind TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
   ${inUnit('subject', 'mention')}, ${inUnit('object', 'mention')}, ${inUnit('beside', 'mention')});
 CREATE TABLE assertion_ayah (unit TEXT NOT NULL, assertion TEXT NOT NULL, ayah TEXT NOT NULL REFERENCES ayah, ${inUnit('assertion', 'assertion')});
 CREATE TABLE title_holding (unit TEXT NOT NULL, assertion TEXT NOT NULL, title TEXT NOT NULL REFERENCES title, ${inUnit('assertion', 'assertion')});
 CREATE TABLE agent_name (agent TEXT NOT NULL REFERENCES agent, unit TEXT NOT NULL, mention TEXT NOT NULL, ${inUnit('mention', 'mention')});
 CREATE TABLE assertion_span (unit TEXT NOT NULL, assertion TEXT NOT NULL, span TEXT NOT NULL, ${inUnit('assertion', 'assertion')}, ${inUnit('span', 'span')});
 CREATE TABLE rests_on (unit TEXT NOT NULL, assertion TEXT NOT NULL, statement TEXT NOT NULL, UNIQUE (unit, assertion, statement),
+  ${inUnit('assertion', 'assertion')}, ${inUnit('statement', 'statement')});
+CREATE TABLE set_aside (unit TEXT NOT NULL, assertion TEXT NOT NULL, statement TEXT NOT NULL, UNIQUE (unit, assertion, statement),
   ${inUnit('assertion', 'assertion')}, ${inUnit('statement', 'statement')});
 CREATE TABLE sharh_link (unit TEXT NOT NULL REFERENCES unit, id TEXT NOT NULL, explains TEXT NOT NULL REFERENCES unit,
   PRIMARY KEY (unit, id), UNIQUE (unit, explains));
@@ -101,6 +103,16 @@ CREATE VIEW battle_roster AS WITH beside AS MATERIALIZED (SELECT * FROM attendan
       (SELECT DISTINCT side FROM sole s WHERE s.event = r.event AND s.side = r.agent)) AS side
   FROM roster_source r GROUP BY event, agent
   HAVING (event, agent) NOT IN (SELECT event, agent FROM absent) OR SUM(kind IN ('claim', 'assertion', 'disputed')) > 0;
+CREATE VIEW event_fact AS SELECT a.rowid AS n, a.unit, a.id AS assertion, subject.event, substr(a.predicate, 7) AS fact, a.status, a.number, a.kind, object.place,
+    (a.unit, a.id) IN (SELECT unit, assertion FROM set_aside) AS set_aside FROM assertion a
+  JOIN identification subject ON subject.unit = a.unit AND subject.mention = a.subject AND subject.status <> 'REJECTED' AND subject.event IS NOT NULL
+  LEFT JOIN identification object ON object.unit = a.unit AND object.mention = a.object AND object.status <> 'REJECTED'
+  WHERE a.predicate GLOB 'event.*' AND a.status <> 'REJECTED';
+CREATE VIEW event_fact_quote AS
+  SELECT f.n, r.rowid AS ord, f.unit, r.statement FROM event_fact f JOIN rests_on r ON r.unit = f.unit AND r.assertion = f.assertion
+  UNION ALL SELECT f.n, 1000000000 + s.rowid, f.unit, s.statement FROM event_fact f JOIN set_aside s ON s.unit = f.unit AND s.assertion = f.assertion;
+CREATE VIEW undecided_fact AS SELECT event, fact, COUNT(DISTINCT CASE WHEN status <> 'DISPUTED' THEN COALESCE(number, kind, place) END) AS accepted
+  FROM event_fact GROUP BY event, fact HAVING accepted <> 1;
 CREATE VIEW mention_agent AS
   SELECT unit, mention, agent FROM identification WHERE status <> 'REJECTED' AND agent IS NOT NULL
   UNION ALL SELECT unit, mention, agent FROM standing_referent;
@@ -216,8 +228,8 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
         if (agent) add('standing_referent', { unit, mention: mention.id, agent });
       }
       for (const identification of file.identifications) {
-        const { id, mention, agent, event, status } = identification;
-        add('identification', { unit, id, mention, agent, event, status });
+        const { id, mention, agent, event, place, status } = identification;
+        add('identification', { unit, id, mention, agent, event, place, status });
         for (const basis of identification.basis) {
           const ref = splitRef(basis.span);
           add('identification_basis', { unit, identification: id, span_unit: ref.unit ?? unit, span: ref.span, role: basis.role });
@@ -225,10 +237,11 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
       }
       for (const assertion of file.assertions) {
         const { id, subject, predicate, value, status } = assertion;
-        add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, beside: 'object' in value ? value.with : undefined, status });
-        const spans = 'spans' in value ? [...value.spans, ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : [])] : value.word ? [value.word.span] : [];
+        add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, beside: 'object' in value ? value.with : undefined, number: 'parsed' in value ? value.parsed : undefined, kind: predicate === 'event.kind' && 'classified' in value ? value.classified : undefined, status });
+        const spans = 'spans' in value ? [...value.spans, ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : []), ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : [])] : value.word ? [value.word.span] : [];
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
+        for (const statement of assertion.rejectedBy ?? []) add('set_aside', { unit, assertion: id, statement });
         if ((predicate === 'REVEALED_ABOUT' || predicate === 'ABOUT_AYAH') && 'classified' in value) add('assertion_ayah', { unit, assertion: id, ayah: value.classified });
         if (predicate === 'title') add('title_holding', { unit, assertion: id, title: 'classified' in value ? value.classified : undefined });
       }
@@ -270,6 +283,8 @@ export function openDatabase(folders: WorkFolder[], entities: Entities): { db: D
     WHERE i.unit = n.unit AND i.mention = n.mention AND i.agent = n.agent AND i.status <> 'REJECTED')`).all() as Row[];
   for (const row of unnamed) problems.push(`${described('agent_name', row)}: the mention is not identified as ${String(row.agent)}`);
   for (const { shown, row } of db.prepare('SELECT shown, row FROM unquoted').all() as { shown: string; row: string }[]) problems.push(`${shown} ${row}: shown with no source text to open (docs/data-pipelines.md)`);
+  for (const { event, fact, accepted } of db.prepare('SELECT * FROM undecided_fact').all() as { event: string; fact: string; accepted: number }[])
+    problems.push(`event_fact ${event} ${fact}: ${accepted} accepted values; one is accepted and every other reading is DISPUTED`);
   const failed = db.prepare('PRAGMA foreign_key_check').all() as { table: string; rowid: number; parent: string; fkid: number }[];
   for (const { table, rowid, parent, fkid } of failed) {
     const key = (db.prepare(`PRAGMA foreign_key_list(${table})`).all() as { id: number; from: string }[]).filter((each) => each.id === fkid).map((each) => each.from);

@@ -9,11 +9,6 @@ const hunayn = {
   name: 'غزوة حنين',
   place: { value: 'hunayn', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Hunayn',
-  fields: {
-    engagement: { value: 'GHAZWAH', claims: legacyUnreviewed },
-    hijriYear: { value: 8, claims: ['hunayn/year'] },
-    // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-  },
   participants: [
     {
       person: 'yazid-ibn-abi-sufyan',

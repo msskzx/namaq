@@ -15,7 +15,6 @@ const legislationOfTheAdhan = {
   nameTransliterated: 'The Legislation of the Adhan',
   type: 'OTHER',
   fields: {
-    hijriYear: { value: 1, claims: ['sira/adhan'] },
     description: {
       value: 'أرِيَ الأذان عبد الله بن زيد، وعمر بن الخطاب، فشرع الأذان على ما رأيا.',
       claims: ['sira/adhan'],

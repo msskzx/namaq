@@ -22,3 +22,14 @@ export function locateSpanRecord(folder: WorkFolder, span: SpanRecord, root: str
 export function renderSpanRecord(folder: WorkFolder, span: SpanRecord, root: string) {
   return locateSpanRecord(folder, span, root).text;
 }
+
+export interface Place { readonly volume: number; readonly page: number; readonly body: string; readonly start: number; readonly end: number }
+
+const PUNCTUATION_ONLY = /^[\s\p{P}]*$/u;
+
+/** The second quote goes on from the first, with nothing but punctuation between them, on one page or across a clean page break. */
+export function runsOn(before: Place, after: Place): boolean {
+  if (before.volume !== after.volume) return false;
+  if (before.page === after.page) return after.start >= before.start && (after.start < before.end || PUNCTUATION_ONLY.test(before.body.slice(before.end, after.start)));
+  return after.page === before.page + 1 && PUNCTUATION_ONLY.test(before.body.slice(before.end)) && PUNCTUATION_ONLY.test(after.body.slice(0, after.start));
+}

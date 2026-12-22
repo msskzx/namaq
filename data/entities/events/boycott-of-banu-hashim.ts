@@ -14,7 +14,6 @@ const boycottOfBanuHashim = {
   nameTransliterated: 'The Boycott of Banu Hashim',
   type: 'OTHER',
   fields: {
-    hijriYear: { value: -3, claims: ['sira/shib-exit-year'] },
     location: { value: 'شعب أبي طالب بمكة', claims: ['sira/shib-abi-talib'] },
     description: {
       value:
