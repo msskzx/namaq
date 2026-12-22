@@ -133,3 +133,14 @@ test('a story\'s Sahih report is capped and opens the Sahih page', async ({ page
   await go.click();
   await expect(page).toHaveURL(/\/hadith-sahih\?book=muslim&n=/);
 });
+
+// Owner, 2026-12-22: «Clicking does not open», on the hadith of «جرير وذو عمرو». A card opens from its words, not only from «افتح».
+for (const slug of ['jarir-and-dhu-amr', 'islam-of-dimad']) {
+  test(`a tap on the words of the hadith in ${slug} opens its page`, async ({ page }) => {
+    const report = (stories as AppStory[]).find(story => story.slug === slug)!.reports[0];
+    const [, book, n] = /sunnah\.com\/(\w+):(\d+)$/.exec(report.url)!;
+    await open(page, `/story?slug=${slug}`);
+    await page.getByText(report.isnad!.slice(0, 25)).filter({ visible: true }).first().click();
+    await expect(page).toHaveURL(new RegExp(`/hadith-sahih\\?(?=.*book=${book})(?=.*n=${n}(&|$))`));
+  });
+}

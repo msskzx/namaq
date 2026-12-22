@@ -39,15 +39,16 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
   const linked = useLinked();
   const hadith = main ? reportHadith(main) : undefined;
   const opens = !!hadith && linked;
+  const press = opens && !studio ? { onPress: () => openSahih(hadith.book, hadith.n), accessibilityHint: `يفتح ${main.cite}` } : {};
   const saves = { kind: 'sira', item: story.slug, text: story.name } as const;
   const card = main && (drawn ? (
-    <CardWithRow palette={palette} pad={16} gap={0} cap={opens} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, drawing, placeRefs)} row={<><PassageSave saves={saves} /><StoryShare story={story} report={main} palette={palette} /></>}>
-      {studio ? <HadithStudio told={main} title={story.name} source={main.cite} palette={palette} /> : drawing ? <ReportScene report={main} slots={slots} palette={palette} /> : <Report report={main} palette={palette} plain />}
+    <CardWithRow {...press} palette={palette} pad={16} gap={0} cap={opens} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, drawing, placeRefs)} row={<><PassageSave saves={saves} /><StoryShare story={story} report={main} palette={palette} /></>}>
+      {studio ? <HadithStudio told={main} title={story.name} source={main.cite} palette={palette} /> : drawing ? <ReportScene report={main} slots={slots} palette={palette} selectable={!opens} /> : <Report report={main} palette={palette} plain selectable={!opens} />}
     </CardWithRow>
   ) : (
-    <SharedCard palette={palette} pad={16} gap={0} cap={opens} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, false, placeRefs)}
+    <SharedCard {...press} palette={palette} pad={16} gap={0} cap={opens} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, false, placeRefs)}
       shareLabel={`شارك ${story.name}`} saves={saves} shareHead={<ShareHead title={story.name} sub={main.cite} palette={palette} />}>
-      <Report report={main} palette={palette} plain />
+      <Report report={main} palette={palette} plain selectable={!opens} />
     </SharedCard>
   ));
   return <>
