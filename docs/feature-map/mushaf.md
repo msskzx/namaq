@@ -23,6 +23,7 @@ flowchart RL
 - [مدونتي](library.md)
 - [قصص الأنبياء](prophets.md)
 - [قصة النبي](prophets-slug.md)
+- [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [صفحة الآية](ayah.md)

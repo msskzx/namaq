@@ -90,10 +90,13 @@ function fillOf(person: AppPerson, people: AppPerson[], fathers: Father[]): Fill
 function wrongOf({ names, others }: Fill, k: number) {
   const answer = names[k];
   const ranked = others.filter(father => shape(father.name) === shape(answer))
-    .map(father => ({ name: father.name, near: Math.min(...father.depths.map(depth => Math.abs(depth - k))) }))
+    .map(father => ({ name: father.name, bare: bareName(father.name), near: Math.min(...father.depths.map(depth => Math.abs(depth - k))) }))
     .sort((a, b) => a.near - b.near);
   const distinct: typeof ranked = [];
-  for (const each of ranked) if (!distinct.some(other => same(bareName(other.name), bareName(each.name)))) distinct.push(each);
+  for (const each of ranked) {
+    if (distinct.length >= CHOICES - 1 && each.near > distinct[distinct.length - 1].near) break;
+    if (!distinct.some(other => same(other.bare, each.bare))) distinct.push(each);
+  }
   return distinct;
 }
 
@@ -108,10 +111,17 @@ export function nasabFillIds(people: AppPerson[] = PEOPLE): string[] {
   });
 }
 
+const storedFills = new Map<string, Fill>();
+function storedFill(slug: string) {
+  let fill = storedFills.get(slug);
+  if (!fill) storedFills.set(slug, (fill = fillOf(bySlugOf(PEOPLE).get(slug)!, PEOPLE, POOLS.nasabFathers)!));
+  return fill;
+}
+
 export function nasabFillQuestion(id: string, people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion {
   const [slug, at] = id.split(':');
   const k = Number(at);
-  const fill = fillOf(bySlugOf(people).get(slug)!, people, people === PEOPLE ? POOLS.nasabFathers : nasabFathers(people))!;
+  const fill = people === PEOPLE ? storedFill(slug) : fillOf(bySlugOf(people).get(slug)!, people, nasabFathers(people))!;
   const answer = fill.names[k];
   const distinct = wrongOf(fill, k);
   const nears = [...new Set(distinct.map(each => each.near))];

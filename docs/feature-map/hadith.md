@@ -19,6 +19,7 @@ flowchart RL
 
 - The tab bar's «الحديث».
 - [الرئيسية](home.md)
+- [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
