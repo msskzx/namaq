@@ -11,8 +11,7 @@ const badrAlUla = {
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/badr-ula'] },
   },
-  participants: [
-    { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/badr-ula'] },],
+  participants: [],
 } satisfies CatalogBattle;
 
 export default badrAlUla;

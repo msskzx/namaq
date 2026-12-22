@@ -155,6 +155,41 @@
       "page": "199",
       "layer": "MAIN",
       "exact": "وَكَانَ أَسَنَّ بَنِي هَاشِمٍ فِي زَمَانِهِ"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "199",
+      "layer": "MAIN",
+      "exact": "حَضَرَ بَدْراً مَعَ المُشْرِكِيْنَ، فَأُسِرَ"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "199",
+      "layer": "MAIN",
+      "exact": "بَدْراً",
+      "prefix": "حَضَرَ "
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "199",
+      "layer": "MAIN",
+      "exact": "فَأُسِرَ",
+      "prefix": "كِيْنَ، "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "199",
+      "layer": "MAIN",
+      "exact": "بَيْعَةَ الرّضْوَانِ",
+      "prefix": "َوْفَلُ "
     }
   ],
   "reports": [
@@ -252,6 +287,14 @@
         "sp_nf_q2"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "r_nf0",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -331,6 +374,27 @@
       "exact": "قِيْلَ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp1",
+      "exact": "بَدْراً",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "المُشْرِكِيْنَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "sp_nf_ridwan",
+      "exact": "بَيْعَةَ الرّضْوَانِ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -417,6 +481,30 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m3",
+      "event": "hudaybiyyah",
+      "basis": [
+        {
+          "span": "at_sp4",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -481,7 +569,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_nf_prophet",
-        "word": { "span": "sp_nf_line", "exact": "ابْنُ عَمِّ", "of": "subject", "kind": "IBN_AMM" }
+        "word": {
+          "span": "sp_nf_line",
+          "exact": "ابْنُ عَمِّ",
+          "of": "subject",
+          "kind": "IBN_AMM"
+        }
       },
       "restsOn": [
         "st_nf_line"
@@ -565,6 +658,44 @@
       },
       "restsOn": [
         "st_nf_q2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_nf",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m1",
+        "with": "at_m2"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "m_nf",
+      "predicate": "CAPTURED_IN",
+      "value": {
+        "object": "at_m1",
+        "said": "at_sp3"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a3",
+      "subject": "m_nf_r",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m3"
+      },
+      "restsOn": [
+        "st_nf_ridwan"
       ],
       "status": "PROPOSED"
     }

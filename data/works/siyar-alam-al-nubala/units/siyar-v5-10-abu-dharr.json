@@ -441,6 +441,64 @@
       "layer": "MAIN",
       "exact": "بِالرَّبَذَةِ",
       "prefix": "حَضَرَهُ المَوْتُ "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "56",
+      "layer": "MAIN",
+      "exact": "وَكَانَ يَقُوْلُ: أَبْطَأْتُ فِي غَزْوَةِ تَبُوْكٍ، مِنْ عَجَفِ (٢) بَعِيْرِي."
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "56",
+      "layer": "MAIN",
+      "exact": "قَالَ الوَاقِدِيُّ",
+      "suffix": ": كَانَ"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "56",
+      "layer": "MAIN",
+      "exact": "تَبُوْكٍ",
+      "prefix": "َزْوَةِ "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "56",
+      "layer": "MAIN",
+      "exact": "حَتَّى قِيْلَ: يَا رَسُوْلَ اللهِ، تَخَلَّفَ أَبُو ذَرٍّ، وَأَبْطَأَ بِهِ بَعِيْرُهُ."
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "56",
+      "layer": "MAIN",
+      "exact": "عَنِ ابْنِ مَسْعُوْدٍ، قَالَ"
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "56",
+      "layer": "MAIN",
+      "exact": "فَلَمَّا أَبْطَأَ عَلَيْهِ أَخَذَ مَتَاعَهُ، فَجَعَلَهُ عَلَى ظَهْرِهِ، وَخَرَجَ يَتْبَعُ رَسُوْلَ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ"
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "56",
+      "layer": "MAIN",
+      "exact": "فَقَالَ رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ-: (رَحِمَ اللهُ أَبَا ذَرٍّ، يَمْشِي وَحْدَهُ، وَيَمُوْتُ وَحْدَهُ، وَيُبْعَثُ وَحَدَهُ"
     }
   ],
   "reports": [
@@ -637,6 +695,32 @@
         "mention": "m_ad_rabadha_by"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v5-10-abu-dharr",
+      "ordinal": 17,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r2",
+      "unit": "siyar-v5-10-abu-dharr",
+      "ordinal": 18,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp5"
+      ],
+      "origin": {
+        "mention": "at_m4"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -823,6 +907,38 @@
         "sp_ad_rabadha"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st2",
+      "report": "at_r2",
+      "spans": [
+        "at_sp4"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st3",
+      "report": "at_r2",
+      "spans": [
+        "at_sp6"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st4",
+      "report": "at_r2",
+      "spans": [
+        "at_sp7"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -1000,6 +1116,34 @@
       "exact": "أَبَا ذَرٍّ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "الوَاقِدِيُّ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "تَبُوْكٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp1",
+      "exact": "أَبْطَأْتُ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m4",
+      "parent": "at_sp5",
+      "exact": "ابْنِ مَسْعُوْدٍ",
+      "occurrence": 1,
+      "role": "NARRATOR"
     }
   ],
   "identifications": [
@@ -1126,6 +1270,30 @@
     {
       "id": "i_ad_rb",
       "mention": "m_ad_rb",
+      "agent": "abu-dharr-al-ghifari",
+      "basis": [
+        {
+          "span": "sp_ad_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "event": "tabuk",
+      "basis": [
+        {
+          "span": "at_sp3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m3",
       "agent": "abu-dharr-al-ghifari",
       "basis": [
         {
@@ -1479,6 +1647,20 @@
       },
       "restsOn": [
         "st_ad_rabadha"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m3",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m2"
+      },
+      "restsOn": [
+        "at_st1",
+        "at_st2",
+        "at_st3"
       ],
       "status": "PROPOSED"
     }

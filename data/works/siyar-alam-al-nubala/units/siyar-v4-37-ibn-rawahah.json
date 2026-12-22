@@ -235,6 +235,66 @@
       "layer": "MAIN",
       "exact": "يَوْمَ مُؤْتَةَ",
       "prefix": "قُتِلَ "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "233",
+      "layer": "MAIN",
+      "exact": "الأَمِيْرُ زَيْدٌ",
+      "prefix": "قَالَ: ("
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "234",
+      "layer": "MAIN",
+      "exact": "فَإِنْ أُصِيْبَ فَجَعْفَرٌ، فَإِنْ أُصِيْبَ فَابْنُ رَوَاحَةَ"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "233",
+      "layer": "MAIN",
+      "exact": "قِيْلَ",
+      "suffix": ": لَمَّا"
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "234",
+      "layer": "MAIN",
+      "exact": "فَقَاتَلَ حَتَّى قُتِلَ.",
+      "prefix": "هْ (١)\n\n"
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "239",
+      "layer": "MAIN",
+      "exact": "ثُمَّ نَزَلَ، فَقَاتَلَ حَتَّى قُتِلَ."
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "239",
+      "layer": "MAIN",
+      "exact": "وَحَدَّثَنِي عَبْدُ اللهِ بنُ أَبِي بَكْرٍ بنِ حَزْمٍ:\n\nأَنَّهُ قَالَ"
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "239",
+      "layer": "MAIN",
+      "exact": "حَتَّى قُتِلَ",
+      "prefix": "قَاتَلَ "
     }
   ],
   "reports": [
@@ -299,6 +359,32 @@
       ],
       "origin": {
         "mention": "m_r_tirmidhi"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v4-37-ibn-rawahah",
+      "ordinal": 6,
+      "voice": "REPORTED_ANONYMOUS",
+      "frame": [
+        "at_sp3"
+      ],
+      "origin": {
+        "mention": "at_m1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r2",
+      "unit": "siyar-v4-37-ibn-rawahah",
+      "ordinal": 7,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp6"
+      ],
+      "origin": {
+        "mention": "at_m2"
       },
       "chainState": "DEFERRED"
     }
@@ -393,6 +479,31 @@
         "sp_r_mutah_dh"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1",
+        "at_sp2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st2",
+      "report": "at_r1",
+      "spans": [
+        "at_sp4"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st3",
+      "report": "at_r2",
+      "spans": [
+        "at_sp5"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -500,6 +611,20 @@
       "exact": "مُؤْتَةَ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp3",
+      "exact": "قِيْلَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp6",
+      "exact": "عَبْدُ اللهِ بنُ أَبِي بَكْرٍ بنِ حَزْمٍ",
+      "occurrence": 1,
+      "role": "NARRATOR"
     }
   ],
   "identifications": [
@@ -824,6 +949,20 @@
       "restsOn": [
         "st_r_mutah",
         "st_r_mutah_dh"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_r",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "m_r_mutah",
+        "said": "at_sp7"
+      },
+      "restsOn": [
+        "at_st3",
+        "at_st2"
       ],
       "status": "PROPOSED"
     }

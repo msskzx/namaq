@@ -151,6 +151,15 @@
       "layer": "MAIN",
       "exact": "سَنَةَ عِشْرِيْنَ",
       "prefix": "تُسْتَرَ، "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "195",
+      "layer": "MAIN",
+      "exact": "الشَّجَرَةِ",
+      "prefix": "تَحْتَ "
     }
   ],
   "reports": [
@@ -294,6 +303,13 @@
       "exact": "البَرَاءُ بنُ مَالِكٍ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "sp_br_uhud",
+      "exact": "الشَّجَرَةِ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -376,6 +392,18 @@
       "basis": [
         {
           "span": "sp_br_aqsam_prophet",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "hudaybiyyah",
+      "basis": [
+        {
+          "span": "at_sp1",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -527,6 +555,18 @@
       },
       "restsOn": [
         "st_br_death"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_br",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m1"
+      },
+      "restsOn": [
+        "st_br_uhud"
       ],
       "status": "PROPOSED"
     }

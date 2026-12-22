@@ -7,8 +7,7 @@ const ghazwahAlAbwa = {
   slug: 'ghazwah-al-abwa',
   name: 'غزوة الأبواء',
   nameTransliterated: 'The Expedition of al-Abwa',
-  participants: [
-    { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/abwa'] },],
+  participants: [],
 } satisfies CatalogBattle;
 
 export default ghazwahAlAbwa;

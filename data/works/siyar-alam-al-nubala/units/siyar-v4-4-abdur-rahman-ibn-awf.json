@@ -359,6 +359,31 @@
       "page": "87",
       "layer": "MAIN",
       "exact": "فِي سَنَةِ ثَلاَثَ عَشْرَةَ"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "83",
+      "layer": "MAIN",
+      "exact": "فَقَالَ: (يَا خَالِدُ! لاَ تُؤْذِ رَجُلاً مِنْ أَهْلِ بَدْرٍ، فَلَوْ أَنْفَقْتَ مِثْلَ أُحُدٍ ذَهَباً لَمْ تُدْرِكْ عَمَلَهُ"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "83",
+      "layer": "MAIN",
+      "exact": "عَنِ ابْنِ أَبِي أَوْفَى، قَالَ"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "أُصِيْبَ",
+      "prefix": "، كَانَ "
     }
   ],
   "reports": [
@@ -501,6 +526,19 @@
       ],
       "origin": {
         "mention": "m_ev_teller"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v4-4-abdur-rahman-ibn-awf",
+      "ordinal": 13,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
       },
       "chainState": "DEFERRED"
     }
@@ -648,6 +686,14 @@
       "report": "r_ev",
       "spans": [
         "sp_ev_1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
       ],
       "role": "TRANSMITTED"
     }
@@ -876,6 +922,13 @@
       "exact": "حَجَّ بِالمُسْلِمِيْنَ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "ابْنِ أَبِي أَوْفَى",
+      "occurrence": 1,
+      "role": "NARRATOR"
     }
   ],
   "identifications": [
@@ -1298,7 +1351,8 @@
         "object": "m_aw_badr"
       },
       "restsOn": [
-        "st_aw_manaqib"
+        "st_aw_manaqib",
+        "at_st1"
       ],
       "status": "PROPOSED"
     },
@@ -1429,6 +1483,19 @@
       },
       "restsOn": [
         "st_ev_hajj"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_aw",
+      "predicate": "INJURED_IN",
+      "value": {
+        "object": "m_aw_uhud",
+        "said": "at_sp3"
+      },
+      "restsOn": [
+        "st_aw_app2"
       ],
       "status": "PROPOSED"
     }

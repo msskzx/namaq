@@ -425,17 +425,26 @@ an agent, inside a span the attendance rests on); the view `attendance_side` tur
 in his own side. A person whose quotes put him on two sides is on neither: he goes to the no-side list marked «على خلاف»,
 so both reports stay (owner, 2026-12-20: state both). `appBattles` gives `sides` (one list per person named),
 and `present` keeps those whose quotes name no side (owner card, 2026-12-20).
+When the quote puts a man with the enemy («مع المشركين», «مع قومه»), `with` names that side in the book's word, with no
+person behind it, and the view `opponent` keeps him off the roster. What befell a man is its own fact, never a mark on his
+attendance, since one book may say he was there and another that he fell: `KILLED_IN`, `INJURED_IN` and `CAPTURED_IN`,
+each with the book's own word in `said` («استشهد» and «قتل» are not the same). An absence keeps its reason there in the
+book's words, if the book gives one. The view `battle_fate` holds them.
 `battleRosters` (`src/lib/model/buildDatabase.ts`) reads it, and refuses to build while `data:check`
 has any failing row, even one far from battles or parked in `data/known-failures.json` (a refused row can stay in
 its table and reach a view). A mention
-has at most one live identification (index `one_reading`), so an ambiguous name is never two attendances. `appBattles` keeps only the order: battle-file people first, then the others in Arabic order. A battle-file person with only `legacy-unreviewed` and no model sentence is hidden and stays on the
-unsourced list (owner card, 2026-12-19). Martyrs come from cited battle-file entries only, since martyrdom has no model
-predicate yet; a model person the book says was killed there is listed under «ممن شهدها». Whether such a person belongs
-under «ممن شهدها» or with the martyrs is an open question until a book settles it (docs/data-pass/battle-places.md).
+has at most one live identification (index `one_reading`), so an ambiguous name is never two attendances. `appBattles` lists them by name; the phone puts
+them in its own order. A battle file holds no attendance any more: its `participants` are only the people still owed a quote
+(`legacy-unreviewed`, on the unsourced list, never shown; owner card, 2026-12-19). A man goes under «الشهداء» when a
+`KILLED_IN` assertion says so in the book's word, and `KILLED_IN` alone is enough to put him on the roster. A man whose unit so far
+only says he was there stays under «ممن شهدها» until the word for his death is entered (docs/data-pass/battle-places.md).
+«حياته» (`appLife`) reads the same roster with the same quotes (view `roster_quote`), so a battle and a person's page never
+disagree. The person page's «شهد» line (`appPeople`) leaves out whom his quote puts with the enemy, and a quote held inside a
+longer one is not repeated. A person only al-Bukhari's list names has no line there, since the list is not a quote about him.
 For Badr, al-Bukhari's «تسمية من سمي من أهل بدر» in our edition is a source too (its names are the `named_in` rows): `bukhariNamed` in
 `shared/battles/roster.ts` splits the chapter into its entries and takes a person only where an entry starts with one of
 their two-word namings, so a name inside a nasab («أبو حذيفة بن عتبة بن ربيعة») or a bare first name never counts; an
-entry two records could be is left unmatched unless the battle file names one of them. Two reports of where a person
+entry two records could be is left unmatched unless a book unit puts one of them at Badr. Two reports of where a person
 was killed (Ikrimah at Ajnadayn or al-Yarmuk) are marked `DISPUTED` in the model, so both rosters show him «على خلاف».
 
 **Story links** (data plan step 6, PR 2) are rows too: `story_source` (each report of a story, `hadith = 1` for a numbered

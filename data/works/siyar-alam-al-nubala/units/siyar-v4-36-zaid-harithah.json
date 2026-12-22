@@ -409,6 +409,14 @@
       "layer": "MAIN",
       "exact": "إِسْنَادُهُ حَسَنٌ",
       "suffix": " (٣) . ٣٧"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "229",
+      "layer": "MAIN",
+      "exact": "حَتَّى قُتِلَ طَعْناً بِالرِّمَاحِ"
     }
   ],
   "reports": [
@@ -1358,6 +1366,19 @@
       "restsOn": [
         "st_z_jariyah",
         "st_z_hasan"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_z_mz",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "m_z_mutah",
+        "said": "at_sp1"
+      },
+      "restsOn": [
+        "st_z_mutah"
       ],
       "status": "PROPOSED"
     }

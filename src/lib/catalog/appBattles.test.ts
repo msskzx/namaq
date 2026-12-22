@@ -51,6 +51,9 @@ describe('the app battles', () => {
   it('lists the martyrs apart from the others present', () => {
     expect(badr.martyrs.length).toBeGreaterThan(0);
     expect(badr.present.some(person => badr.martyrs.some(martyr => martyr.slug === person.slug))).toBe(false);
+    const martyrs = (slug: string) => built.find(battle => battle.slug === slug)!.martyrs;
+    expect(martyrs('banu-qurayzah').map(person => person.slug)).not.toContain('saad-ibn-muadh');
+    expect(martyrs('ajnadayn').filter(person => person.disputed).map(person => person.slug)).toEqual(['amr-ibn-said-al-umawi']);
   });
 
   it("counts al-Bukhari's names of the people of Badr as a source, but not over a cited absence", () => {
@@ -81,7 +84,7 @@ describe('the app battles', () => {
     const legacy = catalog.battles.flatMap(battle => battle.participants.filter(p => p.claims === legacyUnreviewed && p.isMuslim).map(p => ({ battle: battle.slug, person: p.person })))[0];
     const roster = (rosters: Map<string, Map<string, RosterEntry>>) => appBattles(catalog, undefined, undefined, undefined, undefined, rosters).find(battle => battle.slug === legacy.battle)!.present.map(person => person.slug);
     expect(roster(new Map())).not.toContain(legacy.person);
-    expect(roster(new Map([[legacy.battle, new Map([[legacy.person, { disputed: false }]])]]))).toContain(legacy.person);
+    expect(roster(new Map([[legacy.battle, new Map([[legacy.person, { disputed: false, refs: [] }]])]]))).toContain(legacy.person);
   });
 
   it('writes a citation the way the app shows it', () => {

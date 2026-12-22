@@ -220,7 +220,7 @@ describe('checkModel', () => {
     const folders = loadModel('.');
     const year = folders.flatMap((folder) => folder.units).find((file) => file.unit.id === 'siyar-sira-sanah-3')!;
     const heading = year.reports.find((report) => report.voice === 'EDITOR_NOTE')!;
-    const asked = () => checkModel([{ ...folders.find((folder) => folder.units.includes(year))!, units: [year] }], '.', events, places).join('\n');
+    const asked = () => checkModel(folders, '.', events, places).join('\n');
     expect(asked()).toBe('');
     heading.origin = { workAuthor: true };
     expect(asked()).toMatch(/only it, has the work's editor as origin/);
@@ -330,6 +330,27 @@ describe('checkModel', () => {
     expect(about(issuesFor(beside('sp2', 'PARTICIPATED_IN'))).join()).toMatch(/not in the quote the attendance rests on/);
     expect(about(issuesFor(beside('sp1', 'PARTICIPATED_IN', false))).join()).toMatch(/with must be identified as an agent/);
     expect(about(issuesFor(beside('sp1', 'PATERNAL_COUSIN'))).join()).toMatch(/only an attendance names whom he fought beside/);
+  });
+
+  it("takes the enemy's side as the book names it, with no person behind it", () => {
+    const issues = issuesFor((f) => {
+      f.mentions.push({ id: 'm3', parent: 'sp1', exact: 'العَوَّامِ', occurrence: 1, role: 'REFERENT' });
+      f.assertions.push({ id: 'a2', subject: 'm1', predicate: 'PARTICIPATED_IN', value: { object: 'm3', with: 'm3' }, restsOn: ['st1'], status: 'PROPOSED' });
+    });
+    expect(issues.join()).toMatch(/or name the side that fought the Muslims/);
+  });
+
+  it("keeps a fate in the book's own word, inside a statement it rests on", () => {
+    const fate = (predicate: 'KILLED_IN' | 'INJURED_IN' | 'PARTICIPATED_IN', said?: string) => (f: UnitFile) => {
+      f.mentions.push({ id: 'm2', parent: 'sp1', exact: 'العَوَّامِ', occurrence: 1, role: 'REFERENT' });
+      f.assertions.push({ id: 'a2', subject: 'm1', predicate, value: { object: 'm2', said }, restsOn: ['st1'], status: 'PROPOSED' });
+    };
+    const about = (issues: string[]) => issues.filter((issue) => /said|killed/.test(issue)).join();
+    expect(about(issuesFor(fate('INJURED_IN')))).toMatch(/keeps the book's word/);
+    expect(about(issuesFor(fate('INJURED_IN', 'sp1')))).toBe('');
+    expect(about(issuesFor(fate('INJURED_IN', 'sp2')))).toMatch(/not in a statement it rests on/);
+    expect(about(issuesFor(fate('KILLED_IN', 'sp1')))).toMatch(/does not say he was killed/);
+    expect(about(issuesFor(fate('PARTICIPATED_IN', 'sp1')))).toMatch(/only a fate or an absence/);
   });
 
   it('accepts an office of a known kind and fails an unknown or missing kind', () => {

@@ -18,7 +18,6 @@ const zatAsSalasil = {
     // Carried from the old seed when these people left it; no batch places
     // them here yet.
     { person: 'abu-bakr-as-siddiq', isMuslim: true, claims: legacyUnreviewed },
-    { person: 'abu-ubaydah-ibn-al-jarrah', isMuslim: true, claims: ['abu-ubaydah/dhat-al-salasil-command'] },
   ],
 } satisfies CatalogBattle;
 

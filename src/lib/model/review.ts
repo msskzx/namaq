@@ -82,7 +82,8 @@ export function closureOf(
   const mentions = (ids: (string | undefined)[]) => ids.forEach((id) => id && mentionIds.add(id));
 
   if ('spans' in assertion.value) spans(assertion.value.spans);
-  if ('object' in assertion.value) mentions([assertion.value.object]);
+  if ('said' in assertion.value) spans([assertion.value.said]);
+  if ('object' in assertion.value) mentions([assertion.value.object, assertion.value.with]);
   for (const statement of statements) spans(statement.spans);
   for (const report of reports) {
     spans([report.voiceBasis, report.isnadSpan, ...(report.frame ?? [])]);
