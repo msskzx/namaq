@@ -15,7 +15,6 @@ import { readManifest } from '../build/manifest';
 
 const auxiliaryOutputs = new Map([
   ['phone:db', /^shared\/db\.lock\.json$/],
-  ['graph:fixture', /^data\/graph\/people\.json$/],
   ['hadith:forty', /^data\/hadith\/forty\.json$/],
   ['lexicon:maqayis', /^shared\/data\/lexicon\/maqayis\.(js|d\.ts)$/],
   ['quran:kashshaf', /^shared\/data\/quran\/kashshaf\.(js|d\.ts)$/],

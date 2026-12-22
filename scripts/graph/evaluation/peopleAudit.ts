@@ -1,4 +1,4 @@
-import { selectedViews } from '../../../src/lib/model/views';
+import { selectedViews } from '../../../src/lib/knowledge/views';
 import { readFileSync } from 'node:fs';
 import type { AppPerson } from '../../../shared/tarajim';
 import { peopleGraph, type TieKind } from '../../../shared/tarajimGraph';

@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { Evidence } from '../knowledge/evidence';
-import { cousinSide } from './appPeople';
+import type { Evidence } from './evidence';
+import { cousinSide } from '../model/appPeople';
 
 const selected = `
 WITH selected AS (

@@ -73,7 +73,6 @@
     "extraction:discover": "node --import tsx scripts/graph/discovery/discover.ts",
     "extraction:coverage": "node --import tsx scripts/graph/discovery/coverage.ts",
     "glossary:generate": "node --import tsx scripts/glossary/generate.ts",
-    "graph:phone": "node --import tsx scripts/build/buildPhoneDatabase.ts",
     "graph:fixture": "node --import tsx scripts/graph/buildFixture.ts",
     "graph:build": "node --max-old-space-size=8192 --import tsx scripts/graph/assembly/build.ts",
     "graph:discover": "npm run extraction:discover --",

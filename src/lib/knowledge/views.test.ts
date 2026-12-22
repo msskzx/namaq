@@ -1,10 +1,10 @@
 import { expect,it } from 'vitest';
 import { selectedViews } from './views';
-import { validated } from '../knowledge/snapshot';
-import { historyRefs } from '../knowledge/domains/history';
-import { peopleRefs } from '../knowledge/domains/people';
-import { resolveEvidence, UnresolvedMention } from '../knowledge/evidence';
-import { unitLookup } from './review';
+import { validated } from './snapshot';
+import { historyRefs } from './domains/history';
+import { peopleRefs } from './domains/people';
+import { resolveEvidence, UnresolvedMention } from './evidence';
+import { unitLookup } from '../model/review';
 
 it('preserves both directions and the original assertion for each selected tie',async()=>{
   await validated((folders,db)=>{

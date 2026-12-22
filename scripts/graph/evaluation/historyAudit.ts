@@ -1,4 +1,4 @@
-import { selectedViews } from '../../../src/lib/model/views';
+import { selectedViews } from '../../../src/lib/knowledge/views';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { unitLookup } from '../../../src/lib/model/review';
 import { historyRecords,historyRefs,location } from '../../../src/lib/knowledge/domains/history';

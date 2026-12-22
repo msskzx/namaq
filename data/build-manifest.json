@@ -37,26 +37,6 @@
    "shared/data/battles/land.json": "006ce2078750c7d9d630ea0affead9fc11089ee66b8dfdcddda1ea1890abf426"
   }
  },
- "graph:fixture": {
-  "command": "npm run graph:fixture",
-  "pinned": {},
-  "files": {
-   "data/glossary": "ea16df1c254c5987aa256e655a7336af11882fa81f562adb9a435cfeba363a70",
-   "data/graph/decisions/people-work.json": "295a712be211ee675b34b9fd238a68b08b6a80673cc2f058510227d5af470d2f",
-   "data/graph/readings/event-readings.json": "b6f9486219ed364181d35f3fae299f0bf082f6de5c3f03f21cf3be64cf88ef53",
-   "data/graph/vocabulary/title-names.json": "b144bc01a742b2a79e149f912460ce3ffa90625dd4663911d6dda9aab94d6e8d",
-   "data/history/sources/siyar-alam-al-nubala-risalah": "f19e08aa04899eb20901c9839000fc569c4039ef858f67865f12343ee0dd4d4c",
-   "data/works": "15061aef99726bcbf3ac7ec269a60efde5b5860fc0e34bef03280ea30bd2b4d0",
-   "scripts/graph/extraction/people.fixture.json": "724e331fec369a771952a103897ac29b33f8803d6f403450fc2368e83596af95",
-   "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696",
-   "src/lib/knowledge/domains/people.ts": "2dd8058fb40e00ff36707c5365a0929313fa09a94d25bafa6e764cfa0de2e56d",
-   "src/lib/model/render.ts": "b345551ee0ec255b550855e38984ed21595f16398a3cf9d853dda0d7e5f8b6bd",
-   "src/lib/model/span.ts": "c38c74271e59b0d7f6661ffca1406d19ed14b66d3dd488b76fd2048e9a25a7b7"
-  },
-  "outputs": {
-   "data/graph/people.json": "ea400fbc5b09e406b91cec0b3ce34417693d5b89e158f9bede5cb9a988fe956a"
-  }
- },
  "hadith:bayquniyya": {
   "command": "npm run hadith:bayquniyya",
   "pinned": {

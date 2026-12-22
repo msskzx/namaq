@@ -2,7 +2,8 @@ import { corpus } from './assembly/corpus';
 import { bookFixture } from './assembly/books';
 import { validated } from '../../src/lib/knowledge/snapshot';
 import { glossaryHashes } from '../../src/lib/glossary/generated';
-import receipt from '../../data/graph/people.json';
+import { existsSync, readFileSync } from 'node:fs';
+import { fixturePath } from './buildFixture';
 import { canonical, digest, ordered, openPackage, packageGraph, type Writer } from './assembly/package';
 import { checkPilot, peopleFixture } from './experiments/pilot';
 import { writers } from './writers';
@@ -47,9 +48,11 @@ async function run(args:string[]) {
     console.log(report.summary,root+'/'+build);
     return;
   }
+  if (!existsSync(fixturePath)) throw new Error('missing receipt, run npm run graph:fixture');
+  const receipt = JSON.parse(readFileSync(fixturePath, 'utf8'));
   const graph = await validated(peopleFixture);
   checkPilot(graph);
-  if (canonical(glossaryHashes) !== canonical(receipt.glossaryHashes) || receipt.graphHash !== digest(canonical(ordered(graph)))) throw new Error('stale receipt, run npm run graph:fixture');
+  if (!receipt?.glossaryHashes || canonical(glossaryHashes) !== canonical(receipt.glossaryHashes) || receipt.graphHash !== digest(canonical(ordered(graph)))) throw new Error('stale receipt, run npm run graph:fixture');
   const root = '.cache/graph/research/people';
   const build = await packageGraph(root,graph,selected);
   console.log(root+'/'+build);
