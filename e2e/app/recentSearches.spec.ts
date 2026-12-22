@@ -9,14 +9,14 @@ test('the main search opens on recent searches and pages to browse, with no keyb
   await expect(field).not.toBeFocused();
 
   await field.fill('غزوة أحد');
-  await page.getByRole('link', { name: 'غزوة أحد', exact: true }).first().click();
+  await page.getByRole('link', { name: /^غزوة أحد/ }).first().click();
   await expect(page).toHaveURL(/\/battle\?slug=/);
 
   await open(page, '/search');
   await expect(field).not.toBeFocused();
   await page.getByRole('button', { name: 'ابحث عن غزوة أحد' }).click();
   await expect(field).toHaveValue('غزوة أحد');
-  await expect(page.getByRole('link', { name: 'غزوة أحد', exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /^غزوة أحد/ }).first()).toBeVisible();
 
   await field.fill('');
   await page.getByRole('button', { name: 'احذف «غزوة أحد»' }).click();

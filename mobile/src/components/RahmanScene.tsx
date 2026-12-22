@@ -1,5 +1,5 @@
 import { memo, useCallback, useRef, useState } from 'react';
-import { FlatList, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { FlatList, ScrollView, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { List, Send } from 'lucide-react-native';
@@ -88,14 +88,16 @@ function Contents({ open, onClose, pages, at, onJump }: { open: boolean; onClose
   );
   return (
     <Sheet open={open} onClose={onClose} palette={RAHMAN_PAPER} title="الفهرس" tall>
-      <ThreadList palette={RAHMAN_PAPER}>
-        {parts.map((part, i) => (
-          <View key={i}>
-            {i === firstHadith ? row('hadith', HADITH_PART, part.page, numbers[i] - (part.hadith ? 0 : 1), false) : null}
-            {row(String(i), part.title, part.page, part.hadith ? undefined : numbers[i], i === here)}
-          </View>
-        ))}
-      </ThreadList>
+      <ScrollView style={{ flex: 1 }}>
+        <ThreadList palette={RAHMAN_PAPER}>
+          {parts.map((part, i) => (
+            <View key={i}>
+              {i === firstHadith ? row('hadith', HADITH_PART, part.page, numbers[i] - (part.hadith ? 0 : 1), false) : null}
+              {row(String(i), part.title, part.page, part.hadith ? undefined : numbers[i], i === here)}
+            </View>
+          ))}
+        </ThreadList>
+      </ScrollView>
     </Sheet>
   );
 }

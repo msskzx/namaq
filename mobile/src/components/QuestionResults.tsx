@@ -24,7 +24,7 @@ function QuestionCard({ entry, palette }: { entry: QuestionEntry; palette: Palet
   if (!question) return null;
   const answer = rightLabels(question).join('، ');
   return (
-    <Card palette={palette} pad={[10, 0]} gap={4} accessibilityRole="button" accessibilityLabel={`${nameOf(entry.kind)}: افتح السؤال`}
+    <Card palette={palette} pad={[10, 0]} gap={4} accessibilityRole="button" accessibilityHint="يفتح السؤال"
       onPress={() => goTo({ pathname: '/quiz/found', params: { kind: entry.kind, at: String(entry.at) } })}>
       <Text style={{ color: palette.muted, fontSize: 13, paddingHorizontal: 16 }}>{nameOf(entry.kind)}</Text>
       <QuizPrompt question={question} palette={palette} />

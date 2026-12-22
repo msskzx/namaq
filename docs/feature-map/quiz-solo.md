@@ -7,7 +7,8 @@ flowchart RL
   me["اختبار فردي"]
   style me stroke-width:3px
   in0(["الاختبارات"]) --> me
-  me -- "ابدأ الاختبار" --> out0["الاختبار"]
+  me -- "أكمله" --> out0["الاختبار"]
+  me -.-> sheet0{{"AskSheet"}}
 ```
 
 ## Ways in
@@ -18,9 +19,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SoloSetup` | ابدأ الاختبار | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:68](../../mobile/src/screens/quiz/solo.tsx#L68) |
-|  | أكمله | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:84](../../mobile/src/screens/quiz/solo.tsx#L84) |
+| `SoloSetup` | (start) | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:69](../../mobile/src/screens/quiz/solo.tsx#L69) |
+|  | أكمله | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:86](../../mobile/src/screens/quiz/solo.tsx#L86) |
 
 ## Sheets
 
-None of its own.
+- `AskSheet`

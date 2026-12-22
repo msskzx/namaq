@@ -65,7 +65,7 @@ function HitRow({ hit, palette, onPick }: { hit: SearchHit; palette: Palette; on
       );
     case 'ayah':
       return (
-        <Card palette={palette} pad={[8, 12]} onPress={act(() => openMushaf(hit.key, { from: hit.from, to: hit.to }))} accessibilityRole="link" accessibilityLabel={ayahLabel(hit.key)} style={{ marginBottom: 8 }}>
+        <Card palette={palette} pad={[8, 12]} onPress={act(() => openMushaf(hit.key, { from: hit.from, to: hit.to }))} accessibilityRole="link" accessibilityHint="يفتح المصحف" style={{ marginBottom: 8 }}>
           <LitAyat ayat={[{ key: hit.key, words: hit.words, lit: [[hit.from, hit.to]], number: Number(hit.key.split(':')[1]) }]} menu={hit.key} palette={palette} />
           <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayahLabel(hit.key)}</Text>
         </Card>
@@ -100,7 +100,7 @@ function HitRow({ hit, palette, onPick }: { hit: SearchHit; palette: Palette; on
       );
     case 'person': case 'battle':
       return (
-        <TapRow role="link" label={hit.name} style={row} onPress={act(() => (hit.kind === 'person' ? openPerson(hit.slug) : openBattle(hit.slug)))}>
+        <TapRow role="link" style={row} onPress={act(() => (hit.kind === 'person' ? openPerson(hit.slug) : openBattle(hit.slug)))}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{hit.name}</Text>
           {hit.line ? <Text numberOfLines={1} style={{ flexShrink: 1, maxWidth: '50%', color: palette.muted, fontSize: 13, textAlign: 'left' }}>{hit.line}</Text> : null}
         </TapRow>
@@ -145,7 +145,7 @@ function HitRow({ hit, palette, onPick }: { hit: SearchHit; palette: Palette; on
             : hit.kind === 'oath' ? [hit.place, hit.by, () => goTo({ pathname: '/oaths', params: { at: hit.id } })]
               : [hit.name, '', () => router.push({ pathname: '/scene', params: { id: hit.id } })];
       return (
-        <TapRow role="link" label={title} style={row} onPress={act(open)}>
+        <TapRow role="link" style={row} onPress={act(open)}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{title}</Text>
           {line ? <Text numberOfLines={1} style={{ flexShrink: 1, maxWidth: '50%', color: palette.muted, fontSize: 13, textAlign: 'left' }}>{line}</Text> : null}
         </TapRow>
