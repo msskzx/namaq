@@ -106,7 +106,12 @@ export function attendanceCandidates(graph:Graph,lookup=identityIndex(graph)){
 
 export function checkNames(graph:Graph){
   const lookup=identityIndex(graph);
+  const candidates=attendanceCandidates(graph,lookup);
   for(const {payload:p} of graph.witnesses??[]){
+    if('participantName' in p&&p.participantName){
+      const matches=candidates(p.participantName,p.event);
+      if(matches.size!==1||!matches.has(JSON.parse(p.person)[1]))throw Error('review participant identity '+p.id);
+    }
     if(!('paragraphHash' in p)||p.status!=='accepted'||p.resolution!=='name')continue;
     const matches=new Set([...lookup(p.name),...(p.reportedVariant?lookup(p.reportedVariant):[])]);
     if([...matches].some(slug=>slug!==p.person))

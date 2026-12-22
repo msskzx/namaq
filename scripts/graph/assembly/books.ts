@@ -1,3 +1,5 @@
+import type { EventSupport } from '../extraction/eventLinks';
+import type { Transmission } from '../extraction/isnad';
 import { ayahIndex,canonicalAyah,type readingAt } from '../../../src/lib/knowledge/domains/quran';
 import { sahih } from '../../../src/lib/knowledge/domains/hadith';
 import { tafsir } from '../../../src/lib/knowledge/domains/tafsir';
@@ -6,8 +8,15 @@ import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { canonical,digest,type Graph } from './records';
 import type { Entity } from '../../../src/lib/knowledge/types';
 
+import type { CatalogStory } from '../extraction/catalogStories';
+import type { EventRole } from '../extraction/eventRoles';
+import type { Speech } from '../extraction/speech';
 import type { PersonMention } from '../extraction/people';
-export type Payload = PersonMention | ReturnType<typeof readingAt> | ReturnType<typeof canonicalAyah> | ReturnType<typeof sahih> | ReturnType<typeof tafsir>[number] |
+import type { Utterance } from '../extraction/utterances';
+import type { PlaceEvidence } from '../extraction/places';
+import type { EventReading } from '../extraction/eventReadings';
+import type { HistoryLink } from '../extraction/historyLinks';
+export type Payload = HistoryLink | EventReading | PlaceEvidence | Utterance | PersonMention | EventRole | Speech | CatalogStory | EventSupport | Transmission | ReturnType<typeof readingAt> | ReturnType<typeof canonicalAyah> | ReturnType<typeof sahih> | ReturnType<typeof tafsir>[number] |
   ReturnType<typeof lexicon>['entries'][number];
 export type Witness = {id:string;hash:string;payload:Payload};
 

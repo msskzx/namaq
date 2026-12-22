@@ -48,7 +48,7 @@ export function currentPlan(predicate?:string) {
   const entries = researchGlossary();
   const units = scopes();
   const predicates = predicate ? [predicate] : entries.filter(e=>'shape' in e && e.shape!=='reserved').map(e=>e.id);
-  const extractor = hash([tree('src/lib/knowledge/domains'),tree('src/lib/model')]);
+  const extractor = hash([tree('src/lib/knowledge/domains'),tree('src/lib/model'),digest(readFileSync('scripts/graph/extraction/historyRecovery.ts')),digest(readFileSync('scripts/graph/extraction/eventLinks.ts'))]);
   return predicates.flatMap(p=>plan(entries,units,p,extractor));
 }
 

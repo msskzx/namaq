@@ -69,14 +69,17 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
 }
 
 async function reportCoverage() {
+  const research=process.argv.includes('--research');
   const folders=loadModel('.');
+  const {readAnnotations,researchReading}=await import('../extraction/historyRecovery');
+  const overlay=research?await researchReading(folders,readAnnotations()):undefined;
   const path = process.argv.slice(2).find(arg=>arg.startsWith('--ledger='))?.slice(9);
   const log = readingLog(path ? JSON.parse(readFileSync(path,'utf8')) : {runs:[],intervals:[]});
   const work = currentPlan();
   const excluded = researchGlossary().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
   const {pages,missing,unmapped,...scope} = inventory();
   const details = process.argv.includes('--details');
-  console.log(JSON.stringify({...coverage(work,confirmedRuns(work,log,pages,folders)),excluded,pages:progress(pages,log.intervals),...(details && {pageIndex:pages}),...scope,
+  console.log(JSON.stringify({...coverage(work,confirmedRuns(work,log,pages,overlay?.folders??folders)),researchFindings:overlay?.added.size,excluded,pages:progress(pages,log.intervals),...(details && {pageIndex:pages}),...scope,
     missing:details?missing:missing.length,unmapped:details?unmapped:unmapped.length},null,2));
 }
 
