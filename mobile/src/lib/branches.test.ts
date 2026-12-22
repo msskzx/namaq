@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { keys } from '@shared/quran/branches';
+import { normalizeWord } from '@shared/quran/normalize';
 import { ayahOf, cardOf, evidenceOf, matrixOf, matrixReading, readId, rowOf, searchLit, treeList } from './branches';
 
 const order = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return surah * 1000 + ayah; };
@@ -56,6 +57,22 @@ describe('the matrix read-along', () => {
         expect(beat.reveal).toEqual([]);
       }
     }
+  });
+});
+
+describe('a card whose places cover different numbers of ayat', () => {
+  it('links «وملإيه» in Hud 97 with al-A\'raf 103 and Yunus 75, though Hud says it an ayah later (owner 2026-12-12)', () => {
+    const piece = treeList().find(item => item.group?.places.some(place => place.key === '11:96' && place.through === '11:97'))!;
+    const { presentation, matches } = cardOf(piece);
+    const rows = matrixOf(presentation, false).rows;
+    const linkOf = (key: string) => {
+      const ayah = rows.flatMap(row => row.ayah!.ayat).find(item => item.key === key)!;
+      return ayah.links?.get(ayah.words.findIndex(word => normalizeWord(word).startsWith('ومل')))?.link;
+    };
+    const link = linkOf('7:103');
+    expect(link).toBeDefined();
+    expect([linkOf('10:75'), linkOf('11:97')]).toEqual([link, link]);
+    expect(Object.keys(matches)).toEqual(presentation.ayat.map(ayah => ayah.key));
   });
 });
 

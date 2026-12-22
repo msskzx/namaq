@@ -10,6 +10,18 @@ The owner chose (2026-11-14) one rule for every view, in `likeness` in `shared/q
 
 `sharedByAll` returns `written` beside `exact` and `rooted`, and each link carries its `kind`. Compare cards keep their stored marks and find written pairs when they draw, with `writtenLinks`, partners of a one-to-many card included, so `compareCards.js` is not regenerated.
 
+A small word («من», «لا», a preposition, a pronoun) says nothing about two ayat because it lines up. The owner asked (2026-12-12) that such words are not matched on their own. `phraseLinks` in `shared/quran/phraseLinks.ts` decides it once, for the trees, the matrix, the openings and the compare cards. It splits the aligned words of two ayat into runs that stand side by side in both, and keeps a run if one of these holds:
+
+- it has a word with a root, or a rootless name or noun («موسى», «سندس»);
+- it has three words or more;
+- it opens both ayat;
+- it is one of the two ayat whole;
+- it comes after a kept run with at most one other word between them in each ayah, so «ومن شر حاسد إذا» still links «إذا» in al-Falaq 3 and 5.
+
+If no run is kept, two small words side by side are what the ayat share («في ذلك» in Qaf 37 and al-Fajr 5), so those runs stay. A rooted word still matches anywhere in the ayah. A small word that differs inside a phrase, «من كل أمة» in al-Nahl 84 against «في كل أمة» in al-Nahl 89, stays unmarked between marked words, and the gap shows the difference. Links a reader added by hand in `compareLinks.json` skip this rule. `compareCards.js` stores the marks after the rule, so it is regenerated when the rule changes.
+
+A book card can name one ayah in one surah and two in another. Those cards compare whole passages, not the first ayah with the first and the second with the second. Without that, «وملإيه» was linked in al-A'raf 103 and Yunus 75 and not in Hud 97, where it falls in the second ayah.
+
 The colours follow a setting, by kind (the default), one colour, or none. The app's `usePalette` puts them in `palette.marks`; the website sets `<html data-marks>`, which `theme.css` reads into `--mark-exact`, `--mark-written` and `--mark-root`. With none, a word keeps its text's colour.
 
 The legend names each colour with the kind of difference al-Zarkashi gives in al-Burhan: «الإدغام وتركه» for written differently, «الجمع والإفراد» and «إبدال كلمة بأخرى» for a shared root, «الزيادة والنقصان» for a word only some ayat have. Labelling each difference on a card, with the books' own cases, is later work.

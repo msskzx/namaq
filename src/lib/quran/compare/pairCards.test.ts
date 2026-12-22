@@ -19,6 +19,15 @@ describe('compare pair cards', () => {
     for (const ayah of cards.flatMap(card => card.sides).flatMap(side => side.ayat)) for (const index of Object.keys(ayah.marks ?? {})) expect(Number(index)).toBeLessThan(ayah.words.length);
   });
 
+  it('marks no small word that only lines up, by the rule the trees use: «لا يؤمنون» and «لا يعلمون» in 6:109 and 16:38', () => {
+    const { sides } = pairCards(6, 16).find(card => card.id === '6:109|16:38')!;
+    for (const [ayah] of sides.map(side => side.ayat)) {
+      const marked = Object.keys(ayah.marks ?? {}).map(i => normalizeWord(ayah.words[Number(i)]));
+      expect(marked.slice(0, 4)).toEqual(['واقسموا', 'بالله', 'جهد', 'ايمنهم']);
+      expect(marked).not.toContain('لا');
+    }
+  });
+
   it('merges the Moses and the magicians passage into one range card and leaves far pairs apart', () => {
     const cards = engineCards(7, 26);
     const moses = cards.find(card => card.id === '7:106-125|26:31-50')!;

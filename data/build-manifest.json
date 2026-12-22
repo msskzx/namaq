@@ -290,7 +290,7 @@
    "src/lib/quran/curation/comparePairs.json": "67c8a0908b170d3424eb8066857ed0774d89fbd2addaa299287cb5e2efccf7c4"
   },
   "outputs": {
-   "shared/data/quran/compareCards.js": "8391a16895e418a1e174efb58a26c59dc3caa211c05fc4c4994587d4d46dee11",
+   "shared/data/quran/compareCards.js": "9fc6d8db8b635ab357e6c05221bdd4ac5f8d347a7570f84fe3f2c8b3965b4486",
    "shared/data/quran/tanasubTrees.json": "790b9d27031596065ff1667723f5f7e19100b1a17b0310a0edefc0136ab4c15e",
    "shared/data/quran/twinVerdicts.json": "d006d2637265d2e50d9140921b2842715ef37995b5a2a7bb64cbeda771253eff"
   }
