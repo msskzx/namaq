@@ -6,6 +6,8 @@ import { bookUrl } from '../../shared/books';
 import { dark, light } from '../../mobile/src/lib/palette';
 import itqan from '../../shared/data/quran/itqanBalagha';
 import { num } from '../../shared/quran/arabicNumber';
+import page50 from '../../shared/data/quran/mushaf/50.json';
+import page51 from '../../shared/data/quran/mushaf/51.json';
 import { itqanAt, itqanCredit } from '../../shared/quran/itqanBalagha';
 
 // Words are matched as the mushaf data writes them (shared/data/quran/mushaf/1.json).
@@ -46,6 +48,28 @@ const bubble = async (page: import('@playwright/test').Page, button: string, cho
   await page.getByRole('button', { name: button, exact: true }).click();
   await page.getByRole('button', { name: choice, exact: true }).click();
 };
+
+// 2026-12-22: the pages either side were measured and drawn with the open page, so it waited for all three.
+test.describe('opening at a page in the middle of the mushaf', () => {
+  test.use({ seed: { 'reader-place': { page: 50 } } });
+  test('the open page is drawn before the pages beside it are begun', async ({ page }) => {
+    const tokens = (data: { items: object[] }) => data.items.flatMap(item => ('line' in item ? (item.line as (string | number)[]) : []));
+    const onlyOn = (data: { items: object[] }, other: { items: object[] }) =>
+      drawn(tokens(data).find((token, at, all) => typeof token === 'string' && typeof all[at + 1] === 'string' && !tokens(other).includes(token)) as string);
+    const here = onlyOn(page50, page51);
+    const beside = onlyOn(page51, page50);
+    await page.addInitScript(([here, beside]) => {
+      const seen = window as unknown as { openPageFirst?: boolean };
+      const holding = (word: string) => [...document.querySelectorAll('div')].filter(box => !box.childElementCount && box.textContent === word);
+      const isDrawn = (box: Element | null): boolean => !box || (getComputedStyle(box).opacity !== '0' && isDrawn(box.parentElement));
+      new MutationObserver(() => {
+        if (seen.openPageFirst === undefined && holding(beside).length) seen.openPageFirst = holding(here).some(isDrawn);
+      }).observe(document, { subtree: true, childList: true });
+    }, [here, beside]);
+    await open(page, '/read');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { openPageFirst?: boolean }).openPageFirst)).toBe(true);
+  });
+});
 
 test('a tap on an ayah shows the bars, the index finds a surah', async ({ page }) => {
   await open(page, '/read');
