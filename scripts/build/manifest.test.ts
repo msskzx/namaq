@@ -89,3 +89,17 @@ describe('the built files', () => {
     expect(unwritten).toEqual([]);
   });
 });
+
+it('compares binary artifacts without decoding invalid UTF-8', async () => {
+  const { mkdtempSync, rmSync, writeFileSync } = await import('node:fs');
+  const dir = mkdtempSync('.binary-');
+  try {
+    const file = join(dir,'content.sqlite');
+    const build = {command:'test',files:{},pinned:{},outputs:{[file]:'hash'}};
+    writeFileSync(file,Buffer.from([0,255]));
+    expect(rebuilt('binary',build,{[file]:Buffer.from([0,255])})).toEqual([]);
+    expect(rebuilt('binary',build,{[file]:Buffer.from([0,254])})).toHaveLength(1);
+  } finally {
+    rmSync(dir,{recursive:true,force:true});
+  }
+});
