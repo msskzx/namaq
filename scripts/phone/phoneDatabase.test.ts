@@ -6,10 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
 import { buildDatabase } from '../../src/lib/model/buildDatabase';
 import { CONTENT, CONTENT_FILES, readContent } from './content';
-import { CHECK_ONLY, lockOf, writePhoneDatabase } from './phoneDatabase';
+import { CHECK_ONLY, LOOKUPS, lockOf, writePhoneDatabase } from './phoneDatabase';
 
 describe('the phone database', () => {
-  it('holds every derived view as a typed, indexed table with the same rows, keeps every key, and leaves the check-only tables out, and gives every bundled file back unchanged from its item rows', async () => {
+  it('holds every derived view as a typed, indexed table with the same rows, keeps every key, and leaves the check-only tables out, and gives every file appData loads back unchanged from its item rows', async () => {
     const folder = mkdtempSync(join(tmpdir(), 'phone-db-'));
     try {
       const catalog = await loadCatalog();
@@ -31,11 +31,10 @@ describe('the phone database', () => {
         expect(lockOf(phone)).toEqual(lock);
         for (const view of views.filter(name => !CHECK_ONLY.includes(name))) {
           const types = (phone.prepare(`PRAGMA table_info("${view}")`).all() as { name: string; type: string }[]).map(column => column.type);
-          expect(types.every(type => type === 'TEXT' || type === 'INTEGER'), `${view}: ${types.join(', ')}`).toBe(true);
+          expect(types.every(type => ['TEXT', 'INTEGER', 'REAL'].includes(type)), `${view}: ${types.join(', ')}`).toBe(true);
         }
         const indexed = (table: string) => (phone.prepare(`PRAGMA index_list("${table}")`).all() as { name: string }[]).map(index => index.name);
-        expect(indexed('person_tie')).toEqual(expect.arrayContaining(['person_tie_by_subject', 'person_tie_by_object']));
-        expect(indexed('battle_roster')).toContain('battle_roster_by_event');
+        for (const [table, keys] of Object.entries(LOOKUPS)) for (const key of keys) expect(indexed(table)).toContain(`${table}_by_${key.replace(/\W+/g, '_')}`);
         expect(phone.prepare('SELECT count(*) AS n FROM (SELECT DISTINCT * FROM link_end)').get()).toEqual(phone.prepare('SELECT count(*) AS n FROM link_end').get());
         for (const file of CONTENT_FILES) expect(JSON.stringify(readContent(phone, file)), file).toBe(JSON.stringify(JSON.parse(readFileSync(file, 'utf8'))));
         for (const { parts } of CONTENT) for (const { table } of parts) expect(lock[table]?.rows, table).toBeGreaterThan(0);
