@@ -10,6 +10,7 @@ import Button from '@/ui/Button';
 import SwipeCards from '@/ui/SwipeCards';
 import { CARD_PAD } from '@/ui/Card';
 import QuoteBar from '@/ui/QuoteBar';
+import OpenPart from '@/ui/OpenPart';
 import { SharedCard } from '@/ui/CardShare';
 import { sourcesOf } from '@/ui/SourceLine';
 import SahihSaying from '@/components/SahihSaying';
@@ -96,11 +97,13 @@ export function AyatCards({ items, palette, revealedMark, onIndex, onOpen }: { i
 
 export function AyahCard({ item, names, palette, linked, mark }: { item: PersonAyahItem; names: string[]; palette: Palette; linked: boolean; mark?: string }) {
   const place = [ayatName(item.keys), mark].filter(Boolean).join(' · ');
+  const openAyah = () => openAyahPage(item.keys[0]);
+  const ayat = <LitAyat ayat={item.keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={item.keys} palette={palette} />;
   return (
     <SharedCard uncapped="home" palette={palette} gap={12} source={sourcesOf(itemSources(item))} shareLabel={`شارك ${place}`}>
-      <LitAyat ayat={item.keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={item.keys} palette={palette} />
+      {linked ? <OpenPart onPress={openAyah} hint="يفتح صفحة الآية">{ayat}</OpenPart> : ayat}
       {linked
-        ? <Button variant="plain" label={place} Icon={ChevronLeft} onPress={() => openAyahPage(item.keys[0])} />
+        ? <Button variant="plain" label={place} Icon={ChevronLeft} onPress={openAyah} />
         : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{place}</Text>}
       <View accessibilityElementsHidden importantForAccessibility="no" style={{ height: 1, backgroundColor: palette.rule, marginVertical: 2 }} />
       {item.told && <StoryLinkRow story={item.told.story} palette={palette} first />}

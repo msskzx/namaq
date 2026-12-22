@@ -11,6 +11,7 @@ import OpenButton from '@/ui/OpenButton';
 import OpenPart from '@/ui/OpenPart';
 import type { Palette } from '@/lib/theme';
 import { openSahih } from '@/lib/ways';
+import { useLinked } from '@/lib/linksOff';
 
 function Route({ quote, names, palette, size, tone, marked, selectable = true }: { quote: SahihQuote; names: readonly string[]; palette: Palette; size: number; tone?: string; marked?: boolean; selectable?: boolean }) {
   const { isnad, lead, words } = sahihQuoteWords(quote, names);
@@ -30,12 +31,16 @@ function Route({ quote, names, palette, size, tone, marked, selectable = true }:
 export default function SahihSaying({ fact, names, palette, tone, marked, onOpen, hint }: { fact: PersonFact; names: readonly string[]; palette: Palette; tone?: string; marked?: boolean; onOpen?: () => void; hint?: string }) {
   const [first, ...rest] = fact.sahih!;
   const books = sourcesOf(sahihSources(fact));
+  const linked = useLinked();
+  const place = sahihPlace(first);
+  const openHadith = () => openSahih(first.book, first.n);
+  const open = onOpen ? { onPress: onOpen, hint: hint ?? 'يفتح الترجمة' } : linked ? { onPress: openHadith, hint: `يفتح ${place}` } : undefined;
   return (
     <View style={{ gap: 4 }}>
-      {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح الترجمة'}><Route quote={first} names={names} palette={palette} size={18} tone={tone} marked={marked} selectable={false} /></OpenPart>
+      {open ? <OpenPart {...open}><Route quote={first} names={names} palette={palette} size={18} tone={tone} marked={marked} selectable={false} /></OpenPart>
         : <Route quote={first} names={names} palette={palette} size={18} tone={tone} marked={marked} />}
       <View style={{ flexDirection: 'row' }}>
-        <OpenButton what="الحديث" label={`افتح ${sahihPlace(first)}`} onPress={() => openSahih(first.book, first.n)} />
+        <OpenButton what="الحديث" label={`افتح ${place}`} onPress={openHadith} />
       </View>
       <SourceLine label={sahihLabel(fact)} sources={books} named={books} palette={palette} small />
       {rest.length > 0 && (

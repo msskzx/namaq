@@ -56,12 +56,13 @@ function QiraatPlace({ ayah, words, mark, bare = false, named = true, palette, o
       ))}
     </>
   );
+  const text = <LitAyat ayat={[{ key: ayah, words: tokens.filter(word => word !== '۞'), lit, number }]} menu={ayah} palette={palette} />;
   const body = (
     <View style={{ gap: 4 }}>
       {named && (onOpen
         ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القراءات'}><Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`${surahName(surah)} ${num(number)}`}</Text></OpenPart>
         : <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`${surahName(surah)} ${num(number)}`}</Text>)}
-      <LitAyat ayat={[{ key: ayah, words: tokens.filter(word => word !== '۞'), lit, number }]} menu={ayah} palette={palette} />
+      {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القراءات'}>{text}</OpenPart> : text}
       {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القراءات'} style={{ gap: 4 }}>{readings}</OpenPart> : readings}
     </View>
   );

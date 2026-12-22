@@ -87,7 +87,9 @@ function PageOf({ fact, palette }: { fact: PersonFact; palette: Palette }) {
   return <SourceLine named={books} sources={books} label={pageLabel(fact.refs)} palette={palette} small />;
 }
 
-function VirtueList({ person, palette, marked, only = false }: { person: AppPerson; palette: Palette; marked?: number; only?: boolean }) {
+type Opens = { onPress: () => void; hint: string };
+
+function VirtueList({ person, palette, marked, only = false, open }: { person: AppPerson; palette: Palette; marked?: number; only?: boolean; open?: Opens }) {
   const names = namesOf(person);
   const kept = (at: number) => !only || at === marked;
   const groups = virtueGroups(person.virtues).map(group => ({ ...group, items: group.items.filter(({ fact, at }) => !fact.sahih && kept(at)) })).filter(group => group.items.length);
@@ -98,7 +100,7 @@ function VirtueList({ person, palette, marked, only = false }: { person: AppPers
     {prophet && (
       <SayingBand by={PROPHET_SAYS} tone={palette.amber} palette={palette}>
         {prophet.items.map(({ fact, at }) => (
-          <QuoteBar key={at} quoted tone={palette.amber} isnad={fact.isnad} pieces={namePieces(fact.text, names)} palette={palette} marked={at === marked}
+          <QuoteBar key={at} open={open} quoted tone={palette.amber} isnad={fact.isnad} pieces={namePieces(fact.text, names)} palette={palette} marked={at === marked}
             foot={<PageOf fact={fact} palette={palette} />} />
         ))}
       </SayingBand>
@@ -109,7 +111,7 @@ function VirtueList({ person, palette, marked, only = false }: { person: AppPers
           <SahihSaying key={at} fact={fact} names={names} palette={palette} tone={his ? palette.amber : undefined} marked={at === marked || also.includes(marked ?? -1)} />
         ))}
         {groups.filter(group => group !== prophet).flatMap(group => group.items.map(({ fact, at }) => (
-          <QuoteBar key={at} isnad={fact.isnad} pieces={namePieces(fact.text, names)} palette={palette}
+          <QuoteBar key={at} open={open} isnad={fact.isnad} pieces={namePieces(fact.text, names)} palette={palette}
             marked={at === marked} foot={<PageOf fact={fact} palette={palette} />} />
         )))}
       </View>
@@ -117,9 +119,9 @@ function VirtueList({ person, palette, marked, only = false }: { person: AppPers
   </>;
 }
 
-export function Virtues({ person, palette, marked, only = false }: { person: AppPerson; palette: Palette; marked?: number; only?: boolean }) {
+export function Virtues({ person, palette, marked, only = false, open }: { person: AppPerson; palette: Palette; marked?: number; only?: boolean; open?: Opens }) {
   return <>
-    <VirtueList person={person} palette={palette} marked={marked} only={only} />
+    <VirtueList person={person} palette={palette} marked={marked} only={only} open={open} />
     <Credit facts={only && marked !== undefined ? [person.virtues[marked]] : person.virtues} palette={palette} />
   </>;
 }
@@ -329,6 +331,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const places = mapBattles(person, lifeItems);
   const ayahItems = personAyat(person);
   const openTarjama = () => openBookPage('siyar', siyarPlace(person.entry.volume, Number(person.entry.from)), person.entry.number ? { head: `${person.entry.number} - ` } : {});
+  const openVirtues = () => goTo({ pathname: '/virtues', params: { slug: person.slug } });
   const openAyat = (at?: string) => goTo({ pathname: '/person-ayat', params: at ? { slug: person.slug, at } : { slug: person.slug } });
   const hasLife = life.length > 0 || lifeItems.length > 0 || undated.length > 0;
   const tieList = ties(person);
@@ -356,8 +359,8 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
 
     {person.virtues.length > 0 && (
       <Part head={head} n={++n} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0} onSpot={onSpot} uncapped={marked?.virtue === undefined ? undefined : 'opened'}
-        lead={linked && <OpenButton label={f ? 'افتح مناقبها' : 'افتح مناقبه'} onPress={() => goTo({ pathname: '/virtues', params: { slug: person.slug } })} />}>
-        <Virtues person={person} palette={palette} marked={marked?.virtue} />
+        lead={linked && <OpenButton label={f ? 'افتح مناقبها' : 'افتح مناقبه'} onPress={openVirtues} />}>
+        <Virtues person={person} palette={palette} marked={marked?.virtue} open={linked ? { onPress: openVirtues, hint: f ? 'يفتح مناقبها' : 'يفتح مناقبه' } : undefined} />
       </Part>
     )}
 
