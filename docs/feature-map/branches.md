@@ -14,6 +14,7 @@ flowchart RL
 
 - [مدونتي](library.md)
 - [الرئيسية](home.md)
+- [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)

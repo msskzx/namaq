@@ -126,10 +126,10 @@ flowchart TB
   s35["مدونتي"]
   s36["المكتبة"]
   s37["الكتاب"]
-  s58["الإعدادات"]
-  s59["عن نمق"]
-  s60["سياسة الخصوصية"]
-  s61["المصادر والتراخيص"]
+  s59["الإعدادات"]
+  s60["عن نمق"]
+  s61["سياسة الخصوصية"]
+  s62["المصادر والتراخيص"]
   bars31{{"شريط التبويب: الرئيسية"}} --> s31
   s31 -- "البحث" --> s32
   s31 -- "القبلة" --> s33
@@ -140,10 +140,10 @@ flowchart TB
   s31 -- "المكتبة" --> s36
   s36 -- "‹اسم الكتاب›" --> s37
   s31 -- "افتح تفسير السعدي" --> s37
-  s31 -- "الإعدادات" --> s58
-  s58 -- "عن نمق" --> s59
-  s58 -- "سياسة الخصوصية" --> s60
-  s58 -- "المصادر والتراخيص" --> s61
+  s31 -- "الإعدادات" --> s59
+  s59 -- "عن نمق" --> s60
+  s59 -- "سياسة الخصوصية" --> s61
+  s59 -- "المصادر والتراخيص" --> s62
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -189,18 +189,20 @@ flowchart TB
   s51["الاختبارات"]
   s52["العلم"]
   s53["عادت إليك"]
-  s54["اختبار فردي"]
-  s55["الاختبار"]
-  s56["اختبار جماعي"]
-  s57["غرفة الاختبار الجماعي"]
+  s54["سؤال من البحث"]
+  s55["اختبار فردي"]
+  s56["الاختبار"]
+  s57["اختبار جماعي"]
+  s58["غرفة الاختبار الجماعي"]
   bars51{{"شريط التبويب: الاختبارات"}} --> s51
   s51 -- "‹اسم العلم›" --> s52
   s51 -- "عادت إليك" --> s53
-  s51 -- "اختبار فردي" --> s54
-  s54 -- "ابدأ الاختبار" --> s55
-  s51 -- "اختبار جماعي" --> s56
-  s56 -- "ابدأ" --> s57
-  s56 -- "انضم" --> s57
+  s51 -- "ابحث في الاختبارات ← ‹سؤال›" --> s54
+  s51 -- "اختبار فردي" --> s55
+  s55 -- "ابدأ الاختبار" --> s56
+  s51 -- "اختبار جماعي" --> s57
+  s57 -- "ابدأ" --> s58
+  s57 -- "انضم" --> s58
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -208,7 +210,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s62["مقاسات الأشجار"]
+  s63["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -270,6 +272,7 @@ flowchart TB
 | [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | شريط التبويب: الاختبارات | `mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` |
 | [العلم](feature-map/quiz-science.md) | `/quiz/science?id=history` | shown | الاختبارات ← ‹اسم العلم› | `mobile/src/app/(tabs)/(quizzes)/quiz/science.tsx` |
 | [عادت إليك](feature-map/quiz-missed.md) | `/quiz/missed` | shown | الاختبارات ← عادت إليك | `mobile/src/app/(tabs)/(quizzes)/quiz/missed.tsx` |
+| [سؤال من البحث](feature-map/quiz-found.md) | `/quiz/found?kind=TARAJIM_KUNYA&at=0` | shown | الاختبارات ← ابحث في الاختبارات ← ‹سؤال› | `mobile/src/app/(tabs)/(quizzes)/quiz/found.tsx` |
 | [اختبار فردي](feature-map/quiz-solo.md) | `/quiz/solo` | shown | الاختبارات ← اختبار فردي | `mobile/src/app/(tabs)/(quizzes)/quiz/solo.tsx` |
 | [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered: a quiz in progress is left only on purpose | اختبار فردي ← ابدأ الاختبار | `mobile/src/app/(tabs)/(quizzes)/quiz/play.tsx` |
 | [اختبار جماعي](feature-map/quiz-party.md) | `/quiz/party` | shown | الاختبارات ← اختبار جماعي | `mobile/src/app/(tabs)/(quizzes)/quiz/party/index.tsx` |

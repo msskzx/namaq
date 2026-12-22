@@ -14,7 +14,7 @@ import { answerFeedback } from '@/lib/hooks/useAnswerFeel';
 import { answeredQuestion, dueSeeds, readMissed } from '@shared/quiz/missedQuestions';
 import { INTERESTS, interestById, interestOf, itemsOfInterest, narrowedInterests, pickedItems, surpriseMe, withItems, withoutItems, dailyOn, type DailyKind, type FeedCardKind, type ItemKind } from '@shared/interests';
 import { bookmarkKind, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKind';
-import { FORGOT, questionAyat, recited, RECITED, RECITE_SNIPPET } from '@shared/quiz/choiceKinds';
+import { FORGOT, questionAyat, recited, RECITED, RECITE_SNIPPET, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import { PROPHET_NAMES } from '@shared/quiz/tarajim';
 import InTurn from '@/ui/InTurn';
 import peoplePairs from '@shared/peoplePairs.json';
@@ -459,20 +459,21 @@ function useFeedMemorized() {
   return fromFeed === undefined ? settled : fromFeed;
 }
 
-const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true }: { kind: QuizTopic; seed: number; palette: Palette;
+const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true, given }: { kind: QuizTopic; seed: number; palette: Palette;
  sub?: string;
- home?: boolean }) {
+ home?: boolean;
+ given?: SoloRun }) {
   const [roomHeight, onFit] = useFitHeight(QUIZ_TREE_HEIGHT);
   const memorized = useFeedMemorized();
   const questions = useSyncExternalStore(memorizedQuestions.subscribe, memorizedQuestions.read);
-  const asked = feedRun(kind, seed, memorized && questions ? memorized : null);
+  const asked = given ?? feedRun(kind, seed, memorized && questions ? memorized : null);
   const [run, setRun] = useState<SoloRun | null>(asked);
   const [runOf, setRunOf] = useState(asked);
   if (runOf !== asked) { setRunOf(asked); setRun(asked); }
   const reported = useRef<string | null>(null);
   const [filming, setFilming] = useState(false);
   useOnChange([run, kind, seed], () => {
-    if (!run?.checked[0] || reported.current === `${kind}:${seed}`) return;
+    if (given || !run?.checked[0] || reported.current === `${kind}:${seed}`) return;
     reported.current = `${kind}:${seed}`;
     answeredQuestion(kind, seed, questionState(run, 0) === 'correct');
   });
@@ -988,6 +989,11 @@ export function FeedQuiz({ kind, seed, palette, sub, home = true }: { kind: Feed
   useBooks();
   if (!quizBookOn(kind)) return null;
   return kind === OPENINGS ? <OpeningPost seed={seed} palette={palette} /> : <QuizPost kind={kind} seed={seed} palette={palette} sub={sub} home={home} />;
+}
+
+export function FoundQuiz({ kind, question, palette }: { kind: QuizTopic; question: ChoiceQuestion; palette: Palette }) {
+  const given = useMemo<SoloRun>(() => ({ settings: { ...DEFAULT_SOLO, kinds: [kind], length: 1 }, questions: [question], typed: [[]], checked: [false], current: 0, submitted: false }), [kind, question]);
+  return <QuizPost kind={kind} seed={0} given={given} home={false} palette={palette} />;
 }
 
 export const quizBookOn = (kind: FeedQuizKind) => { const book = QUIZ_BOOKS[kind]; return !book || bookState(book) === 'on'; };
