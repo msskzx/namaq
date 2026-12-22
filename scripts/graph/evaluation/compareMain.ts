@@ -1,3 +1,4 @@
+import { ofBattle } from '../../../src/lib/model/types';
 import { readFileSync,writeFileSync,mkdirSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import { dirname,join } from 'node:path';
@@ -20,8 +21,20 @@ export function statedPlaces(db:DatabaseSync,battles:Set<string>):Written[]{
 
 export type Written={from:string;t:string;to:string;src:readonly string[];at?:string;range?:readonly [string,string]};
 
-export function battleParticipants(battle:Pick<AppBattle,'present'|'martyrs'|'sides'>){
-  return [...battle.present,...battle.martyrs,...(battle.sides??[]).flatMap(side=>side.present)];
+export function battleAssertions(db:DatabaseSync,battles:Set<string>):Written[]{
+  return db.prepare("SELECT * FROM model_event_tie WHERE status <> 'LEGACY' ORDER BY unit, assertion").all().map(row=>({
+    from:(battles.has(String(row.event))?'battle:':'event:')+row.event,
+    t:String(row.predicate),to:'person:'+row.agent,src:[row.unit+'#'+row.assertion],
+  }));
+}
+
+export function rosterLinks(battle:Pick<AppBattle,'slug'|'present'|'martyrs'|'sides'>):Written[]{
+  const from='battle:'+battle.slug,src=['battles.json#'+battle.slug];
+  const present=[...battle.present,...(battle.sides??[]).flatMap(side=>side.present)];
+  return [
+    ...present.map(p=>({from,t:'PARTICIPATED_IN',to:'person:'+p.slug,src})),
+    ...battle.martyrs.map(p=>({from,t:'KILLED_IN',to:'person:'+p.slug,src})),
+  ];
 }
 
 const files=['data/links','data/events/stories','data/battles/battles','data/tarajim/people','tarajimTiePairs','data/hadith/bukhari','data/hadith/muslim','data/quran/qiraat','data/quran/tafsirSadi'];
@@ -53,13 +66,12 @@ async function freeze(root:string) {
     const rows:Written[]=db.prepare('SELECT one,t,other,src,at FROM story_link').all().map(r=>({
       from:String(r.one),t:String(r.t),to:String(r.other),src:[String(r.src)],at:String(r.at),
     }));
-    rows.push(...statedPlaces(db,new Set(catalog.battles.map(b=>b.slug))));
+    const ids=new Set(catalog.battles.map(b=>b.slug));
+    rows.push(...statedPlaces(db,ids),...battleAssertions(db,ids));
     return {links,rows};
   });
   const battles:AppBattle[]=JSON.parse(readFileSync(join(dir,'battles.json'),'utf8'));
-  for(const battle of battles) for(const person of battleParticipants(battle)) {
-    rows.push({from:'battle:'+battle.slug,t:'PARTICIPATED_IN',to:'person:'+person.slug,src:['battles.json#'+battle.slug]});
-  }
+  rows.push(...battles.flatMap(rosterLinks));
   const people:AppPerson[]=JSON.parse(readFileSync(join(dir,'people.json'),'utf8'));
   for(const person of people) for(const absence of person.absentFrom) {
     if(!absence.slug) continue;
@@ -84,7 +96,7 @@ export function triple(row:Written) {
   if (t==='SPEAKS_IN') return [t,id(to),id(from)];
   if (t==='IN_EVENT') return ['INVOLVED_IN',id(to),id(from)];
   if (t==='REVEALED_ABOUT' && from.startsWith('event:')) return ['REVEALED_ABOUT_EVENT',id(to),id(from)];
-  if (t==='PARTICIPATED_IN'||t==='ABSENT_FROM') return [t,id(to),id(from)];
+  if (ofBattle(t)) return [t,id(to),id(from)];
   if (t==='RECITED') return ['RECITED_IN',id(to),id(from)];
   return [t,id(from),id(to)];
 }

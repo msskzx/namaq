@@ -1,3 +1,4 @@
+import { fates } from '../../../src/lib/model/types';
 import type { Definition } from '../../../src/lib/glossary/schema';
 
 const rules = new Map<string,{target:string;direction:'forward'|'reverse'|'review';note:string}>();
@@ -15,7 +16,7 @@ map('PATRON','MAWLA_OF','Confirm the client independently','reverse');
 map('ANSWERED_CALL_OF','CALLED_TO_ISLAM','Require a stated invitation and preserve the response','reverse');
 map('FATHER_IN_LAW GRANDSON MATERNAL_UNCLE PATERNAL_NEPHEW PATERNAL_UNCLE','KIN_OF','Check who bears the term in each passage. Preserve the wording without inventing intermediate ties','review');
 map('HOLDS_TITLE','title','Classified title reference on the person');
-for (const id of ['ABSENT_FROM','PARTICIPATED_IN','INVOLVED_IN','COMPANION_OF','PACT_BROTHER','PATERNAL_COUSIN']) map(id,id);
+for (const id of [...fates,'ABSENT_FROM','PARTICIPATED_IN','INVOLVED_IN','COMPANION_OF','PACT_BROTHER','PATERNAL_COUSIN']) map(id,id);
 
 export function guideFor(entries:Definition[],label:string,subject:string,object:string) {
   const rule = rules.get(label);

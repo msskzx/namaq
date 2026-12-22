@@ -1,3 +1,4 @@
+import { ofBattle } from '../../../src/lib/model/types';
 import { attendanceConflict,attendanceKinds,historical } from '../extraction/historyLinks';
 import { vocabularyReview } from '../vocabularyReview';
 import { relationshipNames } from '../resolution/relationshipNames';
@@ -24,7 +25,7 @@ import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { researchGlossary } from '../extraction/glossary';
 import { titleCoverage } from './titleCoverage';
 import { withDatabase } from '../../../src/lib/model/buildDatabase';
-import { battleParticipants,id,triple,verifyMain,relationKind,statedPlaces,type Written } from './compareMain';
+import { battleAssertions,rosterLinks,id,triple,verifyMain,relationKind,statedPlaces,type Written } from './compareMain';
 import { canonical,digest,openPackage,type Graph } from '../assembly/package';
 import { holds,roleIndex } from '../extraction/eventRoles';
 import { storyReferences } from '../extraction/catalogStories';
@@ -50,12 +51,11 @@ function current(people:AppPerson[],battles:AppBattle[],catalog:Awaited<ReturnTy
   const eventIds=new Set(catalog.events.map(e=>e.slug));
   const battleIds=new Set(catalog.battles.map(b=>b.slug));
   const links:LinkIndex=read('shared/data/links.json');
-  const rows=withDatabase(catalog,db=>statedPlaces(db,battleIds));
+  const rows=withDatabase(catalog,db=>[...statedPlaces(db,battleIds),...battleAssertions(db,battleIds)]);
   for(const [from,items] of Object.entries(links)) for(const {t,to,src,at} of items)
     if(from.startsWith('event:')||from.startsWith('person:')&&to.startsWith('ayah:'))
       rows.push({from,t,to,src,at:at?.join(', ')});
-  for(const b of battles) for(const p of battleParticipants(b))
-    rows.push({from:'battle:'+b.slug,t:'PARTICIPATED_IN',to:'person:'+p.slug,src:['battles.json#'+b.slug]});
+  rows.push(...battles.flatMap(rosterLinks));
   for(const p of people) {
     for(const [t,list] of [['PARTICIPATED_IN',p.battles],['ABSENT_FROM',p.absentFrom]] as const)
       for(const b of list) if(b.slug) rows.push({from:profileEvent(b.slug,eventIds,battleIds),t,to:'person:'+p.slug,src:[b.id??'people.json#'+p.slug]});
@@ -102,15 +102,15 @@ export function index(graph:Graph) {
     linkReadings.set(k,[...linkReadings.get(k)??[],reading]);
   }
 
-  for(const {kind,from,to,evidence} of graph.relations){
-    if(kind!=='event.place' && (!attendanceKinds.includes(kind)||!attendanceConflict(p=>edges.has(key(p,from,to)))))continue;
+  for(const {kind,from,to,evidence,qualifiers} of graph.relations){
+    if(kind!=='event.place' && !ofBattle(kind))continue;
     for(const ref of evidence){
       const record=claims.get(ref);
       if(!record)continue;
       for(const {report,quotes} of record.statements){
         const frame=record.citations.filter(c=>report.frame?.includes(c.selector.id)).map(c=>c.raw);
         for(const q of quotes)append(key(kind,from,to),{
-          predicate:kind,basis:frame.join(' '),
+          predicate:kind,basis:[...frame,...(ofBattle(kind)?[record.assertion.status,...qualifiers.map(q=>q.predicate+' «'+q.value+'»')]:[])].join(' '),
           citation:(sourceOf(q.witness.slug)==='siyar'?'Siyar':q.witness.slug)+' '+q.volume+'/'+q.page,
           passage:q.raw
         });

@@ -1,5 +1,5 @@
 import { expect,it } from 'vitest';
-import { battleParticipants,compare } from './compareMain';
+import { rosterLinks,compare } from './compareMain';
 
 it('keeps conflicting claims, provenance pairs and direction when navigation merges them',()=>{
   const row={from:'battle:badr',to:'person:p',t:'ABSENT_FROM',src:['one'],at:'a'};
@@ -18,8 +18,9 @@ it('never credits a person reading to an event at the same verse',()=>{
 it('counts participants grouped by side without treating a side label as evidence of attendance',()=>{
   const link=(slug:string)=>({slug,name:slug});
   const sides=['left','right'].map(slug=>({beside:link(slug),present:[link(slug+'-member')]}));
-  const roster=battleParticipants({present:[link('other')],martyrs:[link('martyr')],sides});
-  expect(roster.map(p=>p.slug)).toEqual(['other','martyr','left-member','right-member']);
+  const roster=rosterLinks({slug:'battle',present:[link('other')],martyrs:[link('martyr')],sides});
+  expect(roster.filter(r=>r.t==='PARTICIPATED_IN').map(r=>r.to)).toEqual(['person:other','person:left-member','person:right-member']);
+  expect(roster.filter(r=>r.t==='KILLED_IN').map(r=>r.to)).toEqual(['person:martyr']);
 });
 
 it('counts one event location while retaining each source and its original label',()=>{

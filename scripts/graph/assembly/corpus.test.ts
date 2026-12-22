@@ -89,3 +89,16 @@ it('projects every event assertion with its own evidence and keeps judgments sep
   edge.kind='FOUGHT_AT';
   expect(()=>verify(graph,graph)).toThrow();
 });
+
+it('rejects a dropped battle outcome or altered wording before export',()=>{
+  const folders=loadModel('.');
+  const file=folders.flatMap(f=>f.units).find(f=>f.assertions.some(a=>a.predicate==='KILLED_IN'))!;
+  const {graph}=corpus(folders,[file]);
+  verify(graph,graph);
+  const edge=graph.relations.find(r=>r.kind==='KILLED_IN')!;
+  const [word]=edge.qualifiers;
+  word.value='changed';
+  expect(()=>verify(graph,graph)).toThrow(/invalid battle projection/);
+  graph.relations=graph.relations.filter(r=>r!==edge);
+  expect(()=>verify(graph,graph)).toThrow(/missing battle projection/);
+});
