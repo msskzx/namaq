@@ -62,6 +62,7 @@ export function writeContent(db: DatabaseSync) {
     let rest: unknown = JSON.parse(readFileSync(path, 'utf8'));
     for (const { table, at, key } of parts) {
       const collection = get(rest, at);
+      if (typeof collection !== 'object' || collection === null) throw new Error(`${path}: ${at.join('.') || 'the file'} is not a list or a map`);
       const shape = Array.isArray(collection) ? 'array' : 'map';
       db.exec(`CREATE TABLE "${table}" (ord INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE, body TEXT NOT NULL) STRICT`);
       const row = db.prepare(`INSERT INTO "${table}" (key, ord, body) VALUES (?, ?, ?)`);
