@@ -1,0 +1,70 @@
+[
+  {
+    "id": "1",
+    "question": "هل شهد طلحة بدرًا؟",
+    "kind": "attendance",
+    "person": "talhah-ibn-ubaydullah",
+    "event": "badr"
+  },
+  {
+    "id": "2",
+    "question": "ما الذي جرى لعقيل بن أبي طالب في بدر؟",
+    "kind": "attendance",
+    "person": "aqil-ibn-abi-talib",
+    "event": "badr"
+  },
+  {
+    "id": "3",
+    "question": "هل شهد أبو مسعود البدري بدرًا؟",
+    "kind": "attendance",
+    "person": "abu-masud-al-badri",
+    "event": "badr"
+  },
+  {
+    "id": "4",
+    "question": "ما دليل مشاركة أبي بكر في أجنادين؟",
+    "kind": "attendance",
+    "person": "abu-bakr-as-siddiq",
+    "event": "ajnadayn"
+  },
+  {
+    "id": "5",
+    "question": "ما قصة الفدية في البقرة ١٩٦؟",
+    "kind": "story",
+    "ayah": "2:196"
+  },
+  {
+    "id": "6",
+    "question": "كيف قرأ هشام اسم إبراهيم في النساء ١٦٣؟",
+    "kind": "reading",
+    "ayah": "4:163",
+    "rawi": "hisham"
+  },
+  {
+    "id": "7",
+    "question": "أين أجد تفسير السعدي للبقرة ٢؟",
+    "kind": "tafsir",
+    "ayah": "2:2"
+  },
+  {
+    "id": "8",
+    "question": "هل روت أم كلثوم بنت علي عن النبي ﷺ في هذا النص؟",
+    "kind": "transmission", "witness": "siyar-alam-al-nubala-risalah", "volume": 6, "page": "500",
+    "person": "umm-kulthum-bint-ali",
+    "event": "prophet-muhammad"
+  },
+  {
+    "id": "9",
+    "question": "ما الروايات في ريحانة في زاد المعاد؟",
+    "kind": "unresolved",
+    "person": "rayhanah-bint-zayd",
+    "event": "prophet-muhammad"
+  },
+  {
+    "id": "10",
+    "question": "ما نص البخاري ٥٠٩٧ في النسخة المتاحة؟",
+    "kind": "hadith",
+    "book": "bukhari",
+    "report": 5097
+  }
+]
