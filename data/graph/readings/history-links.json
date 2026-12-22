@@ -1,0 +1,2412 @@
+[
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr-al-ula",
+    "person": "prophet-muhammad",
+    "basis": "Led the pursuit as far as Safwan.",
+    "passages": [
+      {
+        "anchor": "1/299-p3",
+        "hash": "48fa050fd9037abdb0604c3f41e645bd1307ecd1274dde6f7cf2a8dcff3608aa"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "sariyyah-hamzah",
+    "person": "hamzah-ibn-abd-al-muttalib",
+    "basis": "Led the party sent to the coast.",
+    "passages": [
+      {
+        "anchor": "1/297-p5",
+        "hash": "37cded9141cbd9e4832ad270348fff9e07079c88b7574369b1bb9778f79aca70"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "sariyyah-ubaydah",
+    "person": "ubaydah-ibn-al-harith",
+    "basis": "Led the dispatched party.",
+    "passages": [
+      {
+        "anchor": "1/297-p7",
+        "hash": "43b76dfb26d376bc576a81da5a77c75159dae062ddee4f21ba0fd8c8dad3bed9"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "sariyyah-ubaydah",
+    "person": "saad-ibn-abi-waqqas",
+    "basis": "Named across the page break as an archer in the party.",
+    "passages": [
+      {
+        "anchor": "1/297-p7",
+        "hash": "43b76dfb26d376bc576a81da5a77c75159dae062ddee4f21ba0fd8c8dad3bed9"
+      },
+      {
+        "anchor": "1/298-p1",
+        "hash": "6e28e523aacbea9e665e3a8f9102f3d6f697b452c13a9cf50a28bc2ea36b8572"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "sariyyah-saad-ibn-abi-waqqas",
+    "person": "saad-ibn-abi-waqqas",
+    "basis": "Led the eight emigrants sent out.",
+    "passages": [
+      {
+        "anchor": "1/299-p5",
+        "hash": "c9a18c3af86f584607bc0a9fa0dbf24c25f7f8490a8c20bd44351ee7a8bec9c1"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "sariyyah-nakhlah",
+    "person": "prophet-muhammad",
+    "basis": "Issued the orders to Abdullah ibn Jahsh. The account does not place him on the expedition.",
+    "passages": [
+      {
+        "anchor": "1/299-p7",
+        "hash": "7c5046bcaca1ef381d7d6727652d0451a60fbc54e20a57395e9dc70f51f576ce"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-al-abwa",
+    "person": "prophet-muhammad",
+    "basis": "Went out to al-Abwa and reached Waddan.",
+    "passages": [
+      {
+        "anchor": "1/297-p3",
+        "hash": "279085723ec5a0a895b8423de97a838662626f4704362904d0209614b8186641"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-as-sawiq",
+    "person": "prophet-muhammad",
+    "basis": "Led the pursuit of Abu Sufyan.",
+    "passages": [
+      {
+        "anchor": "1/372-p4",
+        "hash": "8a5b0c33db9ab194587c55515b9787633cc8d3fe520e10be9e45e87b5a4b31f8"
+      },
+      {
+        "anchor": "1/372-p5",
+        "hash": "c521127b529369592297a065e265cb92f4755677ab0a1ca7c3de095e400b8a2d"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-al-ushayrah",
+    "person": "prophet-muhammad",
+    "basis": "Reached al-Ushayrah and concluded a truce there.",
+    "passages": [
+      {
+        "anchor": "1/298-p7",
+        "hash": "eae9ee5f8ff1fe14cb035e83fb60e044e8f9eb18922610464faed06230ac1538"
+      },
+      {
+        "anchor": "1/298-p8",
+        "hash": "4a486d2289fc68d2fe811c97ead94466abc3ff63f15911476df9f3f4eb9cbcab"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-al-ushayrah",
+    "person": "ali-ibn-abi-talib",
+    "basis": "Ammar names himself and Ali as companions on the expedition.",
+    "passages": [
+      {
+        "anchor": "1/298-p8",
+        "hash": "4a486d2289fc68d2fe811c97ead94466abc3ff63f15911476df9f3f4eb9cbcab"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-al-ushayrah",
+    "person": "ammar-ibn-yasir",
+    "basis": "Ammar names himself and Ali as companions on the expedition.",
+    "passages": [
+      {
+        "anchor": "1/298-p8",
+        "hash": "4a486d2289fc68d2fe811c97ead94466abc3ff63f15911476df9f3f4eb9cbcab"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "umar-ibn-al-khattab",
+    "basis": "Took part in the discussion of the prisoners on the day of Badr.",
+    "passages": [
+      {
+        "anchor": "1/354-p2",
+        "hash": "015aeeeb78bab0553a7a91338e7a65ef50d2683b46d403e356daa9319129d102"
+      },
+      {
+        "anchor": "1/357-p6",
+        "hash": "2f704de43fea166fa2863e2933e5a234105dc34c69dae6fb14dec1999dfa1def"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "prophet-muhammad",
+    "basis": "The account places the Prophet and Abu Bakr together in the shelter at Badr.",
+    "passages": [
+      {
+        "anchor": "1/307-p1",
+        "hash": "c0ec556020825f850e3b5628ad0eb0016ae10ec84036bb49f4636d915b66dcfd"
+      },
+      {
+        "anchor": "1/307-p2",
+        "hash": "faf207f6ee2c8526ae42cdcae8e090f0e37b174500c2c683e226e4e3dd5e6656"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "abu-bakr-as-siddiq",
+    "basis": "The account places the Prophet and Abu Bakr together in the shelter at Badr.",
+    "passages": [
+      {
+        "anchor": "1/307-p1",
+        "hash": "c0ec556020825f850e3b5628ad0eb0016ae10ec84036bb49f4636d915b66dcfd"
+      },
+      {
+        "anchor": "1/307-p2",
+        "hash": "faf207f6ee2c8526ae42cdcae8e090f0e37b174500c2c683e226e4e3dd5e6656"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "khunays-ibn-hudhafah",
+    "basis": "The death notice for Khunays, husband of Hafsah, explicitly records attendance at Badr.",
+    "passages": [
+      {
+        "anchor": "1/374-p3",
+        "hash": "a4357fda7b3a814ca79748b6e4cd8d26cf6581c7eedaf3f28874e01c3db0ec45"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "mihja-mawla-umar",
+    "basis": "Named in the list of those killed at Badr.",
+    "passages": [
+      {
+        "anchor": "1/313-p5",
+        "hash": "84fd7cb1c16242c688214095ee86addf5e98a588bd7852500bceaffcd823c7f4"
+      },
+      {
+        "anchor": "1/313-p6",
+        "hash": "44a17d8c92e6525f7f969a9abc2823b1a406c95aea8c2a31620f188a7a8f5e40"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "dhu-ash-shimalayn",
+    "basis": "Named in the list of those killed at Badr.",
+    "passages": [
+      {
+        "anchor": "1/313-p5",
+        "hash": "84fd7cb1c16242c688214095ee86addf5e98a588bd7852500bceaffcd823c7f4"
+      },
+      {
+        "anchor": "1/313-p6",
+        "hash": "44a17d8c92e6525f7f969a9abc2823b1a406c95aea8c2a31620f188a7a8f5e40"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "umayr-ibn-abi-waqqas",
+    "basis": "Named in the list of those killed at Badr.",
+    "passages": [
+      {
+        "anchor": "1/313-p5",
+        "hash": "84fd7cb1c16242c688214095ee86addf5e98a588bd7852500bceaffcd823c7f4"
+      },
+      {
+        "anchor": "1/313-p6",
+        "hash": "44a17d8c92e6525f7f969a9abc2823b1a406c95aea8c2a31620f188a7a8f5e40"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "harithah-ibn-suraqah",
+    "basis": "Named in the continuation of the list of those killed at Badr.",
+    "passages": [
+      {
+        "anchor": "1/313-p5",
+        "hash": "84fd7cb1c16242c688214095ee86addf5e98a588bd7852500bceaffcd823c7f4"
+      },
+      {
+        "anchor": "1/313-p6",
+        "hash": "44a17d8c92e6525f7f969a9abc2823b1a406c95aea8c2a31620f188a7a8f5e40"
+      },
+      {
+        "anchor": "1/314-p1",
+        "hash": "ac14a877344c35ba33e324a244fcd7f45a42ce2cc4688c8fe537d935b8d9c4e9"
+      },
+      {
+        "anchor": "1/314-p2",
+        "hash": "efb14235fda8e85bcbcfc52b7c6fa3a1b0d3e9d74fba28e4195b51a7b9fbd3f5"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "umayr-ibn-al-humam",
+    "basis": "Named in the continuation of the list of those killed at Badr.",
+    "passages": [
+      {
+        "anchor": "1/313-p5",
+        "hash": "84fd7cb1c16242c688214095ee86addf5e98a588bd7852500bceaffcd823c7f4"
+      },
+      {
+        "anchor": "1/313-p6",
+        "hash": "44a17d8c92e6525f7f969a9abc2823b1a406c95aea8c2a31620f188a7a8f5e40"
+      },
+      {
+        "anchor": "1/314-p1",
+        "hash": "ac14a877344c35ba33e324a244fcd7f45a42ce2cc4688c8fe537d935b8d9c4e9"
+      },
+      {
+        "anchor": "1/314-p2",
+        "hash": "efb14235fda8e85bcbcfc52b7c6fa3a1b0d3e9d74fba28e4195b51a7b9fbd3f5"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "yazid-ibn-al-harith",
+    "basis": "Named in the continuation of the list of those killed at Badr.",
+    "passages": [
+      {
+        "anchor": "1/313-p5",
+        "hash": "84fd7cb1c16242c688214095ee86addf5e98a588bd7852500bceaffcd823c7f4"
+      },
+      {
+        "anchor": "1/313-p6",
+        "hash": "44a17d8c92e6525f7f969a9abc2823b1a406c95aea8c2a31620f188a7a8f5e40"
+      },
+      {
+        "anchor": "1/314-p1",
+        "hash": "ac14a877344c35ba33e324a244fcd7f45a42ce2cc4688c8fe537d935b8d9c4e9"
+      },
+      {
+        "anchor": "1/314-p2",
+        "hash": "efb14235fda8e85bcbcfc52b7c6fa3a1b0d3e9d74fba28e4195b51a7b9fbd3f5"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "rafi-ibn-al-mualla",
+    "basis": "Named in the continuation of the list of those killed at Badr.",
+    "passages": [
+      {
+        "anchor": "1/313-p5",
+        "hash": "84fd7cb1c16242c688214095ee86addf5e98a588bd7852500bceaffcd823c7f4"
+      },
+      {
+        "anchor": "1/313-p6",
+        "hash": "44a17d8c92e6525f7f969a9abc2823b1a406c95aea8c2a31620f188a7a8f5e40"
+      },
+      {
+        "anchor": "1/314-p1",
+        "hash": "ac14a877344c35ba33e324a244fcd7f45a42ce2cc4688c8fe537d935b8d9c4e9"
+      },
+      {
+        "anchor": "1/314-p2",
+        "hash": "efb14235fda8e85bcbcfc52b7c6fa3a1b0d3e9d74fba28e4195b51a7b9fbd3f5"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "mubashshir-ibn-abd-al-mundhir",
+    "basis": "Named in the continuation of the list of those killed at Badr.",
+    "passages": [
+      {
+        "anchor": "1/313-p5",
+        "hash": "84fd7cb1c16242c688214095ee86addf5e98a588bd7852500bceaffcd823c7f4"
+      },
+      {
+        "anchor": "1/313-p6",
+        "hash": "44a17d8c92e6525f7f969a9abc2823b1a406c95aea8c2a31620f188a7a8f5e40"
+      },
+      {
+        "anchor": "1/314-p1",
+        "hash": "ac14a877344c35ba33e324a244fcd7f45a42ce2cc4688c8fe537d935b8d9c4e9"
+      },
+      {
+        "anchor": "1/314-p2",
+        "hash": "efb14235fda8e85bcbcfc52b7c6fa3a1b0d3e9d74fba28e4195b51a7b9fbd3f5"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "muawwidh-ibn-afra",
+    "basis": "The account names Muawwidh in the attack on Abu Jahl. The list includes both sons of Afra.",
+    "passages": [
+      {
+        "anchor": "1/310-p8",
+        "hash": "9ae288efc2c2bbaaf437fbc7b7e68323741c8bbab22b3e6fc3c0e772538fa27e"
+      },
+      {
+        "anchor": "1/313-p5",
+        "hash": "84fd7cb1c16242c688214095ee86addf5e98a588bd7852500bceaffcd823c7f4"
+      },
+      {
+        "anchor": "1/314-p2",
+        "hash": "efb14235fda8e85bcbcfc52b7c6fa3a1b0d3e9d74fba28e4195b51a7b9fbd3f5"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-bani-sulaym",
+    "person": "prophet-muhammad",
+    "basis": "Personally led the expedition against Banu Sulaym.",
+    "passages": [
+      {
+        "anchor": "1/370-p7",
+        "hash": "a187d4fda5ec2e89c3998528a235f61b9487b7fbb268f34456e31a3d406b7239"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-buwat",
+    "person": "prophet-muhammad",
+    "basis": "Reached Buwat and returned without fighting.",
+    "passages": [
+      {
+        "anchor": "1/298-p5",
+        "hash": "53ccc52002e2fa133f86cb6d695c5e87419f7e879c5e27b8dc1a71cc34c36078"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "uhud",
+    "person": "abdullah-ibn-abdullah-ibn-ubayy",
+    "basis": "The biography records attendance and an injury at Uhud. The precise injury is left open.",
+    "passages": [
+      {
+        "anchor": "4/322-p2",
+        "hash": "7cff1a5f7d31bf5d56f2a58c17e0340a75de35a08adfc07c0c106e57ae1b8028"
+      },
+      {
+        "anchor": "4/322-p3",
+        "hash": "ed51d767df6ac05551b09a9a511f617174a305f69b6022f9c7138afbc0a2005a"
+      },
+      {
+        "anchor": "4/322-p4",
+        "hash": "b3af7280b7a67ae46c757fe8b2ab63e3409f32edb183c7b90eb87569a5124918"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "uhud",
+    "person": "az-zubayr-ibn-al-awwam",
+    "basis": "Answered a challenge to single combat at Uhud.",
+    "passages": [
+      {
+        "anchor": "1/397-p3",
+        "hash": "9947774ca89d77537c91dfedc9c92547e729700115f2eca2a1e06def7ec0f251"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "uhud",
+    "person": "prophet-muhammad",
+    "basis": "Fought at Uhud and was wounded.",
+    "passages": [
+      {
+        "anchor": "1/391-p2",
+        "hash": "110c870a48be6e1812ade5b497f4f76cb401483c74869b0e3123109078eecbd7"
+      },
+      {
+        "anchor": "1/412-p2",
+        "hash": "ac6e8e48909b9cbcbbd3317a5653ec296fd32f7fda66808165359e11369b3f46"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "uhud",
+    "person": "qatadah-ibn-al-numan",
+    "basis": "The Uhud account names Qatadah taking the Prophet’s bow.",
+    "passages": [
+      {
+        "anchor": "1/391-p1",
+        "hash": "3a655802ebbf3ecd23bed9cb438af3523d9776dc4ed05f3eb4a78d274e631354"
+      },
+      {
+        "anchor": "1/415-p2",
+        "hash": "5a302a83c3299b05e6883d22e388cb6308d4951fe3532162bfb22cd538b905ff"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "uhud",
+    "person": "ali-ibn-abi-talib",
+    "basis": "Received the standard after Musab was killed.",
+    "passages": [
+      {
+        "anchor": "1/391-p1",
+        "hash": "3a655802ebbf3ecd23bed9cb438af3523d9776dc4ed05f3eb4a78d274e631354"
+      },
+      {
+        "anchor": "1/401-p4",
+        "hash": "b2b44a706e545762ebf4d214a1b8fe6120f57c92699d5f4b23ea76054f3ca83d"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "uhud",
+    "person": "hatib-ibn-abi-baltaah",
+    "basis": "Hatib reports his encounter with the wounded Prophet at Uhud.",
+    "passages": [
+      {
+        "anchor": "5/44-p1",
+        "hash": "29032a61bf2eb66887688e610425fe351db3cafce609902f44192caab4f258f4"
+      },
+      {
+        "anchor": "5/44-p2",
+        "hash": "86eb78262a9244a743fb379585adb1f3dcb2c3e969512aa48ab16d8ea958b311"
+      },
+      {
+        "anchor": "5/44-p5",
+        "hash": "a1a89865eb35ae69ff4a53f306b95f4214b46dee447fb7667912b55b156998a9"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "uhud",
+    "person": "hanzalah-ibn-abi-amir",
+    "basis": "The Uhud account describes Hanzalah fighting Abu Sufyan.",
+    "passages": [
+      {
+        "anchor": "1/391-p1",
+        "hash": "3a655802ebbf3ecd23bed9cb438af3523d9776dc4ed05f3eb4a78d274e631354"
+      },
+      {
+        "anchor": "1/411-p4",
+        "hash": "466d8943000a625845213737b55433948d50cae653ad1b523a57f4d30d53c11d"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "uhud",
+    "person": "anas-ibn-an-nadr",
+    "basis": "The report contrasts absence at Badr with fighting at Uhud.",
+    "passages": [
+      {
+        "anchor": "1/407-p2",
+        "hash": "d150afbc8222fe164066e2c08723859a5fb2febafdf8ac29a00cf3dd5ae5839d"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-bahran",
+    "person": "prophet-muhammad",
+    "basis": "Led the expedition that reached Bahran.",
+    "passages": [
+      {
+        "anchor": "1/375-p7",
+        "hash": "0d4af7ecd90a4bfa3a9a607a312bb4ca91b8ccae84057735cc8baa87865b5e40"
+      },
+      {
+        "anchor": "1/375-p8",
+        "hash": "5b00984984768529aa93827305c6a1bfcb869996d8c2db74df10510dbfb0d629"
+      },
+      {
+        "anchor": "1/375-p9",
+        "hash": "f9633647f84ef2b801c8866694d09f8a81a03bff98a1e3f13c4a2abd1cdd3739"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-bani-qaynuqa",
+    "person": "prophet-muhammad",
+    "basis": "Besieged Banu Qaynuqa.",
+    "passages": [
+      {
+        "anchor": "1/377-p2",
+        "hash": "c055447647ef8fc6096ecbf72b73b7d6580e40856feb37390861a1f989c8b74f"
+      },
+      {
+        "anchor": "1/377-p4",
+        "hash": "64968be649aa2581f400682719e04d1f6f2f14607c331da91eb6ba9174755801"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-hamra-al-asad",
+    "person": "prophet-muhammad",
+    "basis": "Led the pursuit to Hamra al-Asad.",
+    "passages": [
+      {
+        "anchor": "1/437-p7",
+        "hash": "9a8a04a6ff8d2f7f5620fb5b650df7ed0579eaabc68bc55ac142c07f9494a3a9"
+      },
+      {
+        "anchor": "1/438-p2",
+        "hash": "3f4f27efe6b4729d046769b498300506bef2369383b560157989472f9ef1dcdd"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-hamra-al-asad",
+    "person": "abu-bakr-as-siddiq",
+    "basis": "Aisha identifies Abu Bakr and al-Zubayr among those who went after the retreating force.",
+    "passages": [
+      {
+        "anchor": "1/437-p7",
+        "hash": "9a8a04a6ff8d2f7f5620fb5b650df7ed0579eaabc68bc55ac142c07f9494a3a9"
+      },
+      {
+        "anchor": "1/438-p2",
+        "hash": "3f4f27efe6b4729d046769b498300506bef2369383b560157989472f9ef1dcdd"
+      },
+      {
+        "anchor": "1/438-p3",
+        "hash": "9e382c8bc33b963f2a1f02327e5dff2de5a329f24f145427910f609cac58cf6f"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-hamra-al-asad",
+    "person": "az-zubayr-ibn-al-awwam",
+    "basis": "Aisha identifies Abu Bakr and al-Zubayr among those who went after the retreating force.",
+    "passages": [
+      {
+        "anchor": "1/437-p7",
+        "hash": "9a8a04a6ff8d2f7f5620fb5b650df7ed0579eaabc68bc55ac142c07f9494a3a9"
+      },
+      {
+        "anchor": "1/438-p2",
+        "hash": "3f4f27efe6b4729d046769b498300506bef2369383b560157989472f9ef1dcdd"
+      },
+      {
+        "anchor": "1/438-p3",
+        "hash": "9e382c8bc33b963f2a1f02327e5dff2de5a329f24f145427910f609cac58cf6f"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-dhi-amar",
+    "person": "prophet-muhammad",
+    "basis": "Led the expedition into Najd.",
+    "passages": [
+      {
+        "anchor": "1/375-p3",
+        "hash": "2dc2a883f6494480c725778826a8519d50c9a1ce172b3a1d6a8d6dd3274e1eb7"
+      },
+      {
+        "anchor": "1/375-p4",
+        "hash": "892a910d3917d8dc1367ec9c97be6eafd29ea727c6ee5398975f377d102dc208"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "ghazwah-dhi-amar",
+    "person": "uthman-ibn-affan",
+    "basis": "Appointed to govern Medina during the expedition. This does not establish attendance.",
+    "passages": [
+      {
+        "anchor": "1/375-p3",
+        "hash": "2dc2a883f6494480c725778826a8519d50c9a1ce172b3a1d6a8d6dd3274e1eb7"
+      },
+      {
+        "anchor": "1/375-p4",
+        "hash": "892a910d3917d8dc1367ec9c97be6eafd29ea727c6ee5398975f377d102dc208"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "khandaq",
+    "person": "saad-ibn-abi-waqqas",
+    "basis": "Sad describes seeing the Prophet on the day of the Trench.",
+    "passages": [
+      {
+        "anchor": "4/102-p14",
+        "hash": "bbb7a9585378e64244030ef888946b5b8c0f2c483c8e005053133543e7b7b563"
+      },
+      {
+        "anchor": "4/102-p15",
+        "hash": "286fd5ed292251c9e8aadd649e36d3c711f197ac8046cffa4f5736c854fb8a7c"
+      },
+      {
+        "anchor": "4/103-p1",
+        "hash": "f281d397f28d4b9a1f14555e6947b0783f9dd2011c95daf7f1ed141950555f66"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "khandaq",
+    "person": "salman-al-farisi",
+    "basis": "Salman explicitly reports witnessing the Trench after missing Badr and Uhud.",
+    "passages": [
+      {
+        "anchor": "1/83-p2",
+        "hash": "698660359575c294c42b5ff91a1fd4d993cc7f35e3118f48594b64569e07bfda"
+      },
+      {
+        "anchor": "1/86-p2",
+        "hash": "a75a35d6fab7b96f542b3e40e411f67b6d5952c95eb4ebaa458a1cdbfd646a68"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "banu-al-mustaliq",
+    "person": "prophet-muhammad",
+    "basis": "Led the expedition. The accounts differ over the year.",
+    "passages": [
+      {
+        "anchor": "2/18-p2",
+        "hash": "289ffbb244ef6536acc0b409b62c3663c89c317ad3c9519ca8634dc73035cc08"
+      },
+      {
+        "anchor": "2/18-p3",
+        "hash": "5dd73ad226c8e265305efcf5a3ec74a08f1e92347a0468eac87d3b7d4a4273bb"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "banu-qurayzah",
+    "person": "az-zubayr-ibn-al-awwam",
+    "basis": "Abdullah ibn al-Zubayr reports seeing his father go to fight Banu Qurayzah.",
+    "passages": [
+      {
+        "anchor": "4/50-p7",
+        "hash": "ea1de781e2e8df3af381bbe10646266f96fe397c487dc15b92e0b4b288a004de"
+      },
+      {
+        "anchor": "4/50-p8",
+        "hash": "8ae28438f1d20f050b16f769d357225c249ad4019d8dd4f1f1ebc7336039172d"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "hudaybiyyah",
+    "person": "prophet-muhammad",
+    "basis": "Went out to Hudaybiyyah.",
+    "passages": [
+      {
+        "anchor": "2/28-p3",
+        "hash": "faaa4135750eb5d05fc7632e345c54a7a9388bbb131c672b6a5b6b71da0c3e37"
+      },
+      {
+        "anchor": "2/28-p4",
+        "hash": "c9d9689a72394c20ef9a9c71300af7f5636f9f42f76883b8713df0a81807aa03"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "hudaybiyyah",
+    "person": "abu-jandal",
+    "basis": "Arrived in chains during the negotiations. No combat is inferred.",
+    "passages": [
+      {
+        "anchor": "4/192-p1",
+        "hash": "928111ac492ddeecd5c50c4fdf6754d593c90028188effb9e7aafd3d13e2a402"
+      },
+      {
+        "anchor": "4/192-p4",
+        "hash": "9f8b39929887ef9cd23d3701247eed5db3d405777e2b2f5d0f79eaf8a4e1604e"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "hudaybiyyah",
+    "person": "al-baraa-ibn-malik",
+    "basis": "Pledged under the tree at Hudaybiyyah.",
+    "passages": [
+      {
+        "anchor": "4/195-p7",
+        "hash": "fbed60e8e3b96451b67a6d236caf2c5d1ee4c76cd5f2d6240c6cf07bf6ca63a2"
+      },
+      {
+        "anchor": "4/195-p10",
+        "hash": "02c9deda9ca03ce15192cb2ab8d8c85b4eb5bfff28a1670ad7945b2c0a3e1f77"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "hudaybiyyah",
+    "person": "nawfal-ibn-al-harith",
+    "basis": "The biography explicitly records the pledge of Ridwan.",
+    "passages": [
+      {
+        "anchor": "4/199-p6",
+        "hash": "3dda364709c2b3cc32f22c52f90c3b9d7155d98d12f5f074bdcd4d385fd43577"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "hudaybiyyah",
+    "person": "thabit-ibn-qais",
+    "basis": "The biography records attendance at the pledge of Ridwan.",
+    "passages": [
+      {
+        "anchor": "4/308-p7",
+        "hash": "f4148a54b1035e9e3f3bcb104dc88f568e9c53ddf0e839b4f6eb75b30f405bb8"
+      },
+      {
+        "anchor": "4/309-p3",
+        "hash": "653a40a9efa822f7efe3221c6ffb3d4973d27c30bf2afd0d335ba1438de21846"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "khaybar",
+    "person": "prophet-muhammad",
+    "basis": "The account describes his departure for Khaybar.",
+    "passages": [
+      {
+        "anchor": "2/61-p5",
+        "hash": "6ecbfdc39719f6538c308b4856a0e69b8a6b8e59a2d3e074344a719584ec65d1"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "hunayn",
+    "person": "prophet-muhammad",
+    "basis": "The report describes his march to Hunayn.",
+    "passages": [
+      {
+        "anchor": "2/192-p2",
+        "hash": "1f025c576de2fbd5bfc4a0f22583d6ad86adf3aa90a1c4f7e3df655e8a80bc70"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "fath-makkah",
+    "person": "al-abbas-ibn-abd-al-muttalib",
+    "basis": "The biography explicitly says al-Abbas went with the Prophet to the conquest of Mecca.",
+    "passages": [
+      {
+        "anchor": "5/87-p9",
+        "hash": "99308b1d1a3a93f017c7468cfaedccb0392f7e805c904c2366dc5f20745b86ff"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "tabuk",
+    "person": "prophet-muhammad",
+    "basis": "Led the march to Tabuk.",
+    "passages": [
+      {
+        "anchor": "2/236-p4",
+        "hash": "5824028f4ef51c4edd28ecafb269c475c3c914ad234ca7a609e91a94e969ede6"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "tabuk",
+    "person": "abu-dharr-al-ghifari",
+    "basis": "Abu Dharr followed the expedition on foot when his mount slowed.",
+    "passages": [
+      {
+        "anchor": "5/56-p4",
+        "hash": "5c01a89a38965ebd547ddc4ac57dc03cda0a822fb711fefe239d69c0adeda2b7"
+      },
+      {
+        "anchor": "5/56-p9",
+        "hash": "9b81706a33199bbd0913055dbb0e3765bb1af87a82b3466cef31f94ecc9ff334"
+      },
+      {
+        "anchor": "5/56-p10",
+        "hash": "3a9306af86b5ad9614069c224ea2a38ca3549b3a42024d9f1c6696fbfc8c0712"
+      },
+      {
+        "anchor": "5/56-p14",
+        "hash": "8dd4707b33f730b292055da79e9e40d135089a03d5737024b048c466faca54d3"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "zat-as-salasil",
+    "person": "abu-ubaydah-ibn-al-jarrah",
+    "basis": "Commanded the reinforcements sent to Amr ibn al-As.",
+    "passages": [
+      {
+        "anchor": "4/8-p9",
+        "hash": "efaa4a810d91d9e8cc1cfd91d4b120f7e596362ede497ac53db4a7c9aef562e7"
+      },
+      {
+        "anchor": "4/9-p1",
+        "hash": "f8fcedcab28dc4637d95c009c87281ee16ba0dac12eb5223bfaf7bef57f116d8"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "jamal",
+    "person": "az-zubayr-ibn-al-awwam",
+    "basis": "Present at the encounter and withdrew. This records attendance without asserting that he fought.",
+    "passages": [
+      {
+        "anchor": "4/60-p3",
+        "hash": "11f9e888efd00cd025dc6e3f6a30529e9d75bb162470945f53334e6df6bcf374"
+      },
+      {
+        "anchor": "4/60-p4",
+        "hash": "4b46db4fb30b5df530c7c1c6041a2c7f4b7b53b26fc9bd2e6d7f0b7d14f5dc87"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "birth-fatimah",
+    "person": "fatimah-bint-muhammad",
+    "basis": "Subject of the birth notice.",
+    "passages": [
+      {
+        "anchor": "5/118-p11",
+        "hash": "ca43f2806b0852c2d9dbe17bdd854413ed91f487a1735486431dbd1314ae1b9e"
+      },
+      {
+        "anchor": "5/119-p2",
+        "hash": "94a6edcb070c3025a1a9cbdb642de233628557fa02ebb8f5056c43d18b8a31c9"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "birth-of-al-hasan",
+    "person": "al-hasan-ibn-ali",
+    "basis": "Subject of the birth notice.",
+    "passages": [
+      {
+        "anchor": "1/390-p3",
+        "hash": "f2377910821c3f0bd368c195b48e2e3b3413d4eb091d50a76f646cce3a127376"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "birth-prophet-muhammad",
+    "person": "prophet-muhammad",
+    "basis": "Subject of the birth account. No disputed date selected.",
+    "passages": [
+      {
+        "anchor": "1/35-p3",
+        "hash": "86813e06ad51eeee27a4d32dbf660275416944797ff2f2cd0ff5cc035733a18c"
+      },
+      {
+        "anchor": "1/36-p2",
+        "hash": "efb998df9f0c1fd473076461a670c662e00809049761ef22ec80e9c747fd3f95"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "boycott-of-banu-hashim",
+    "person": "abu-talib",
+    "basis": "Gathered his family and arranged protection in the pass.",
+    "passages": [
+      {
+        "anchor": "1/179-p2",
+        "hash": "6eb4e104b4837f844b46b4f70e154ae5957afe1fbd7ce6c64bd74c95903d5930"
+      },
+      {
+        "anchor": "1/179-p3",
+        "hash": "0da5d6c53f4cea3a329ab1f272aaa998c2c1bfa9d3aafd8e9e4c9b03b819fb5d"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "boycott-of-banu-hashim",
+    "person": "prophet-muhammad",
+    "basis": "Sheltered in the pass under the protection of Abu Talib and his family.",
+    "passages": [
+      {
+        "anchor": "1/179-p2",
+        "hash": "6eb4e104b4837f844b46b4f70e154ae5957afe1fbd7ce6c64bd74c95903d5930"
+      },
+      {
+        "anchor": "1/179-p3",
+        "hash": "0da5d6c53f4cea3a329ab1f272aaa998c2c1bfa9d3aafd8e9e4c9b03b819fb5d"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "building-of-the-prophets-mosque",
+    "person": "ammar-ibn-yasir",
+    "basis": "Carried two bricks at a time during construction.",
+    "passages": [
+      {
+        "anchor": "1/292-p2",
+        "hash": "54822ea509329d95ce4787e8b82aba94c88ac8bc1cc79e89d560055abe4f9e03"
+      },
+      {
+        "anchor": "1/292-p3",
+        "hash": "120e8b93e0ce86d81f5228be67699ba617630a458043778da166477943781f6f"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "campaign-of-az-zubayr-to-egypt",
+    "person": "az-zubayr-ibn-al-awwam",
+    "basis": "Set out towards Egypt.",
+    "passages": [
+      {
+        "anchor": "4/55-p4",
+        "hash": "7eaa4a14749cf862bf4fe32b512a8170a26c84a73e5e3c58613a8d591c2e94a7"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "death-of-al-baraa-ibn-marur",
+    "person": "al-baraa-ibn-marur",
+    "basis": "Subject of the death notice.",
+    "passages": [
+      {
+        "anchor": "1/293-p3",
+        "hash": "8b5abb4a99b5467021a1c9f8523500ea0afb73ed6bb92481a481567572030056"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "death-of-asad-ibn-zurarah",
+    "person": "asad-ibn-zurarah",
+    "basis": "Subject of the death notice.",
+    "passages": [
+      {
+        "anchor": "1/286-p2",
+        "hash": "16775cc8849bca4eabeac57474d201a67191e57291b12ba77824104e132a6636"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "death-of-khadijah",
+    "person": "khadijah-bint-khuwaylid",
+    "basis": "Subject of the death notice.",
+    "passages": [
+      {
+        "anchor": "1/194-p3",
+        "hash": "2db294d1103094b28e78d5e5a0d9788af58f5e01961c901996e41f44a3e25da1"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "death-of-ruqayyah",
+    "person": "ruqayyah-bint-muhammad",
+    "basis": "Subject of the death notice spanning the page break.",
+    "passages": [
+      {
+        "anchor": "1/360-p6",
+        "hash": "e49a7356e5c0ae19b4d818f8ff4cb2c45700a8ff9b0636600c39f78c961896e9"
+      },
+      {
+        "anchor": "1/361-p1",
+        "hash": "60f498fda0a5fcee4a8e432986e7f6984758a5c380491d47c83252baabe4a693"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "death-of-zayd-ibn-amr",
+    "person": "zayd-ibn-amr-ibn-nufayl",
+    "basis": "Subject of the death notice.",
+    "passages": [
+      {
+        "anchor": "1/77-p3",
+        "hash": "823f6c8d022f81deca76a2d5acf31f90e5f4c3ede120311a17623448cadb0a29"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-hijra-to-abyssinia",
+    "person": "abdur-rahman-ibn-awf",
+    "basis": "Named in Ibn Ishaq’s first party of emigrants to Abyssinia.",
+    "passages": [
+      {
+        "anchor": "1/147-p3",
+        "hash": "1c4d46a7d1f98711c0f4c1bd8ef1a9416c03f383a4a4556c84e478a930bc8e4f"
+      },
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-hijra-to-abyssinia",
+    "person": "abu-hudhayfah",
+    "basis": "Named in Ibn Ishaq’s first party of emigrants to Abyssinia.",
+    "passages": [
+      {
+        "anchor": "1/147-p3",
+        "hash": "1c4d46a7d1f98711c0f4c1bd8ef1a9416c03f383a4a4556c84e478a930bc8e4f"
+      },
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-hijra-to-abyssinia",
+    "person": "abu-salamah",
+    "basis": "Named in Ibn Ishaq’s first party of emigrants to Abyssinia.",
+    "passages": [
+      {
+        "anchor": "1/147-p3",
+        "hash": "1c4d46a7d1f98711c0f4c1bd8ef1a9416c03f383a4a4556c84e478a930bc8e4f"
+      },
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-hijra-to-abyssinia",
+    "person": "amir-ibn-rabiah",
+    "basis": "Named in Ibn Ishaq’s first party of emigrants to Abyssinia.",
+    "passages": [
+      {
+        "anchor": "1/147-p3",
+        "hash": "1c4d46a7d1f98711c0f4c1bd8ef1a9416c03f383a4a4556c84e478a930bc8e4f"
+      },
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-hijra-to-abyssinia",
+    "person": "az-zubayr-ibn-al-awwam",
+    "basis": "Named in Ibn Ishaq’s first party of emigrants to Abyssinia.",
+    "passages": [
+      {
+        "anchor": "1/147-p3",
+        "hash": "1c4d46a7d1f98711c0f4c1bd8ef1a9416c03f383a4a4556c84e478a930bc8e4f"
+      },
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-hijra-to-abyssinia",
+    "person": "musab-ibn-umayr",
+    "basis": "Named in Ibn Ishaq’s first party of emigrants to Abyssinia.",
+    "passages": [
+      {
+        "anchor": "1/147-p3",
+        "hash": "1c4d46a7d1f98711c0f4c1bd8ef1a9416c03f383a4a4556c84e478a930bc8e4f"
+      },
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-hijra-to-abyssinia",
+    "person": "suhail-ibn-bayda",
+    "basis": "Named in Ibn Ishaq’s first party of emigrants to Abyssinia.",
+    "passages": [
+      {
+        "anchor": "1/147-p3",
+        "hash": "1c4d46a7d1f98711c0f4c1bd8ef1a9416c03f383a4a4556c84e478a930bc8e4f"
+      },
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-hijra-to-abyssinia",
+    "person": "umm-salamah",
+    "basis": "Named in Ibn Ishaq’s first party of emigrants to Abyssinia.",
+    "passages": [
+      {
+        "anchor": "1/147-p3",
+        "hash": "1c4d46a7d1f98711c0f4c1bd8ef1a9416c03f383a4a4556c84e478a930bc8e4f"
+      },
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-hijra-to-abyssinia",
+    "person": "uthman-ibn-affan",
+    "basis": "Named in Ibn Ishaq’s first party of emigrants to Abyssinia.",
+    "passages": [
+      {
+        "anchor": "1/147-p3",
+        "hash": "1c4d46a7d1f98711c0f4c1bd8ef1a9416c03f383a4a4556c84e478a930bc8e4f"
+      },
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-hijra-to-abyssinia",
+    "person": "uthman-ibn-mazun",
+    "basis": "Named in Ibn Ishaq’s first party of emigrants to Abyssinia.",
+    "passages": [
+      {
+        "anchor": "1/147-p3",
+        "hash": "1c4d46a7d1f98711c0f4c1bd8ef1a9416c03f383a4a4556c84e478a930bc8e4f"
+      },
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-hijra-to-abyssinia",
+    "person": "ruqayyah-bint-muhammad",
+    "basis": "The report names Ruqayyah as the wife who emigrated with Uthman.",
+    "passages": [
+      {
+        "anchor": "1/146-p2",
+        "hash": "0fc7f293353bd58f6232d297a300135ef9c516af389428d1bf67c6cb3b3d77ad"
+      },
+      {
+        "anchor": "1/147-p3",
+        "hash": "1c4d46a7d1f98711c0f4c1bd8ef1a9416c03f383a4a4556c84e478a930bc8e4f"
+      },
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-pledge-of-aqaba",
+    "person": "abu-al-haytham-ibn-at-tayyihan",
+    "basis": "Named among the twelve who pledged at Aqaba.",
+    "passages": [
+      {
+        "anchor": "1/240-p4",
+        "hash": "6818bce0e0eacf4404962ecab3d22ad84dfb6ee12de064976790cf68914d039e"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-pledge-of-aqaba",
+    "person": "asad-ibn-zurarah",
+    "basis": "Named among the twelve who pledged at Aqaba.",
+    "passages": [
+      {
+        "anchor": "1/240-p4",
+        "hash": "6818bce0e0eacf4404962ecab3d22ad84dfb6ee12de064976790cf68914d039e"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-pledge-of-aqaba",
+    "person": "uwaym-ibn-saidah",
+    "basis": "Named among the twelve who pledged at Aqaba.",
+    "passages": [
+      {
+        "anchor": "1/240-p4",
+        "hash": "6818bce0e0eacf4404962ecab3d22ad84dfb6ee12de064976790cf68914d039e"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-revelation-of-the-quran",
+    "person": "prophet-muhammad",
+    "basis": "Received the first revelation in Aisha’s account.",
+    "passages": [
+      {
+        "anchor": "1/95-p2",
+        "hash": "d3f90d5cf8d580964f65d71b83c132418347ec1fcdf97e0158199296e83dbe2f"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "founding-of-masjid-quba",
+    "person": "prophet-muhammad",
+    "basis": "Founded the mosque at Quba.",
+    "passages": [
+      {
+        "anchor": "1/285-p4",
+        "hash": "79cd5274142c9579c4c5a4a95c05360ca15a3098ca4206cfc1433039c6ae3056"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "hajj-of-thirteen",
+    "person": "abdur-rahman-ibn-awf",
+    "basis": "Led the pilgrimage in year thirteen.",
+    "passages": [
+      {
+        "anchor": "4/87-p4",
+        "hash": "4b8d0853265902f23eb8cf8b634e4aead48c633e06fc5c4f4dc68fdeccd919a6"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "hajjat-al-wada",
+    "person": "asma-bint-umays",
+    "basis": "Gave birth at Dhu al-Hulayfah during the pilgrimage and sent a question.",
+    "passages": [
+      {
+        "anchor": "2/289-p1",
+        "hash": "479efe6c110589cabdc7adb126edae58e4a3e081a5e9a4199c13f098e43cc12f"
+      },
+      {
+        "anchor": "2/289-p2",
+        "hash": "3199d62c7ee651b65441075eb3dd95f2a963891464dd4ae6dd425db0710934cc"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "hajjat-al-wada",
+    "person": "prophet-muhammad",
+    "basis": "Announced the Farewell Pilgrimage and set out.",
+    "passages": [
+      {
+        "anchor": "2/289-p1",
+        "hash": "479efe6c110589cabdc7adb126edae58e4a3e081a5e9a4199c13f098e43cc12f"
+      },
+      {
+        "anchor": "2/289-p2",
+        "hash": "3199d62c7ee651b65441075eb3dd95f2a963891464dd4ae6dd425db0710934cc"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "hijra-to-medina",
+    "person": "abdur-rahman-ibn-awf",
+    "basis": "The biography describes Abd al-Rahman’s migration to Medina.",
+    "passages": [
+      {
+        "anchor": "4/91-p4",
+        "hash": "1e2e78038253f648e4a14a68496a75602564c1cc9d109ebbf3d5c171c8c1e0d8"
+      },
+      {
+        "anchor": "4/91-p5",
+        "hash": "b9fbaa93234dca59966a790f8039da6bdec01118d77f6093481323305969a94a"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "hijra-to-medina",
+    "person": "abu-salamah",
+    "basis": "Named as an emigrant to Medina.",
+    "passages": [
+      {
+        "anchor": "1/258-p3",
+        "hash": "80257a4886793bb33841f9a97ddcb2d9418774fc34acdff932cd42589b080b9d"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "islam-of-az-zubayr",
+    "person": "az-zubayr-ibn-al-awwam",
+    "basis": "Embraced Islam.",
+    "passages": [
+      {
+        "anchor": "4/41-p1",
+        "hash": "6f0e268305de0ba2a44f7dc300cd7738b4bc19473e11b7c79b383481d6d73f24"
+      },
+      {
+        "anchor": "4/41-p3",
+        "hash": "e8eeb50baae9adc4ee76d4dc21f92ff9ff1e2543075da6cdec051ed1fbecf6c2"
+      },
+      {
+        "anchor": "4/45-p14",
+        "hash": "30e8f43b4c00a7f8ecf779a85971968c226fbb217a3b6b3a7c515536afec5c67"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "islam-of-hamzah",
+    "person": "hamzah-ibn-abd-al-muttalib",
+    "basis": "Declared his faith when confronting Abu Jahl.",
+    "passages": [
+      {
+        "anchor": "1/137-p2",
+        "hash": "571a4d71cad67e9caef664fad0ff0861fd126e225d77599ee1379cad50564853"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "islam-of-hamzah",
+    "person": "prophet-muhammad",
+    "basis": "The abuse directed at him prompted Hamzah’s intervention.",
+    "passages": [
+      {
+        "anchor": "1/137-p2",
+        "hash": "571a4d71cad67e9caef664fad0ff0861fd126e225d77599ee1379cad50564853"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "islam-of-khadijah",
+    "person": "khadijah-bint-khuwaylid",
+    "basis": "Embraced Islam. No priority claim is made.",
+    "passages": [
+      {
+        "anchor": "1/102-p2",
+        "hash": "7e859a5562cc9a29c106d39b62201f1592abe150ab4d46732a4d30915713cdc7"
+      },
+      {
+        "anchor": "1/102-p3",
+        "hash": "4b89cf78a6e644b1dcd085d1bfdb318b6c07f9e5ca617ad3dbfc6cb903d11f92"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "islam-of-umar",
+    "person": "prophet-muhammad",
+    "basis": "Received Umar when he came to declare his faith.",
+    "passages": [
+      {
+        "anchor": "1/139-p4",
+        "hash": "15f67df0480bb1cda905e80d09a54861f175fb431e2c146f46d4661c3a663fd0"
+      },
+      {
+        "anchor": "1/140-p1",
+        "hash": "0df8c40605e70fc14feecfa3902548f8d6793a9e5f7795e61ade3e82c47ea4fc"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "islam-of-umar",
+    "person": "saeed-ibn-zaid",
+    "basis": "The account identifies the husband confronted by Umar as Said ibn Zayd.",
+    "passages": [
+      {
+        "anchor": "1/139-p4",
+        "hash": "15f67df0480bb1cda905e80d09a54861f175fb431e2c146f46d4661c3a663fd0"
+      },
+      {
+        "anchor": "1/140-p2",
+        "hash": "a346483094c3581b4bd02a8b11e78bb86b0e76843e2471aa6286d805033aaab7"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "istisqa-by-abu-talib",
+    "person": "abu-talib",
+    "basis": "In Julhumah’s account Abu Talib responded to the request to seek rain.",
+    "passages": [
+      {
+        "anchor": "1/54-p8",
+        "hash": "2bf024c325a91169cc2772e61ba6d3a396af3115947f3ebf3ab6d25fe20f232f"
+      },
+      {
+        "anchor": "1/55-p1",
+        "hash": "a3abc34e791a31754801740cdc0ccf65a78f5bc9da08c6a7c98e79c0d2cd1300"
+      },
+      {
+        "anchor": "1/56-p1",
+        "hash": "ad3de2a96e06aedb518760ad46d3b250e5b1001e49a1d1af7d9a47a2cff37b9a"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "istisqa-by-abu-talib",
+    "person": "prophet-muhammad",
+    "criterion": "attributed",
+    "basis": "Inferred identification. Julhumah describes an unnamed boy whom Abu Talib brought to the Kaaba to seek rain. The reading identifies him as the Prophet from the surrounding biography and the verse attributed to Abu Talib immediately after the account. Al-Dhahabi gives no explicit grading here.",
+    "passages": [
+      {
+        "anchor": "1/54-p8",
+        "hash": "2bf024c325a91169cc2772e61ba6d3a396af3115947f3ebf3ab6d25fe20f232f"
+      },
+      {
+        "anchor": "1/55-p1",
+        "hash": "a3abc34e791a31754801740cdc0ccf65a78f5bc9da08c6a7c98e79c0d2cd1300"
+      },
+      {
+        "anchor": "1/56-p1",
+        "hash": "ad3de2a96e06aedb518760ad46d3b250e5b1001e49a1d1af7d9a47a2cff37b9a"
+      },
+      {
+        "anchor": "1/56-p2",
+        "hash": "20e73f8495ed715827e935149ab610619ebefd15af17f2f64cc9c87a2018dd89"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "legislation-of-the-adhan",
+    "person": "umar-ibn-al-khattab",
+    "basis": "Named among those shown the call to prayer.",
+    "passages": [
+      {
+        "anchor": "1/293-p8",
+        "hash": "47a9ebf539766230b938d9723d1e708ab4ea7e9dd832c44430dcdde688fc3aca"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "marriage-of-ali-and-fatimah",
+    "person": "ali-ibn-abi-talib",
+    "basis": "One of the spouses named in the marriage.",
+    "passages": [
+      {
+        "anchor": "1/372-p7",
+        "hash": "ba8a60794e57b2db489f91b258a0dd32902990d63a286f59ca2feb20ea465fcf"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "marriage-of-ali-and-fatimah",
+    "person": "fatimah-bint-muhammad",
+    "basis": "One of the spouses named in the marriage.",
+    "passages": [
+      {
+        "anchor": "1/372-p7",
+        "hash": "ba8a60794e57b2db489f91b258a0dd32902990d63a286f59ca2feb20ea465fcf"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "meeting-of-the-prophet-and-zayd-ibn-amr",
+    "person": "prophet-muhammad",
+    "basis": "One of the two people who met at Baldah.",
+    "passages": [
+      {
+        "anchor": "1/76-p2",
+        "hash": "ac3b68a97ce32ab34fcbda5d2a1b1d02516874d45e0ad9af871c827c1a04b032"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "meeting-of-the-prophet-and-zayd-ibn-amr",
+    "person": "zayd-ibn-amr-ibn-nufayl",
+    "basis": "One of the two people who met at Baldah.",
+    "passages": [
+      {
+        "anchor": "1/76-p2",
+        "hash": "ac3b68a97ce32ab34fcbda5d2a1b1d02516874d45e0ad9af871c827c1a04b032"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "persecution-of-the-early-muslims",
+    "person": "abu-bakr-as-siddiq",
+    "basis": "Named among those who openly professed Islam and received protection.",
+    "passages": [
+      {
+        "anchor": "1/176-p3",
+        "hash": "8d45b5de3c3909426bbd9f66c97b586bdacc4c02d0bb5a4ce8604a545316881b"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "persecution-of-the-early-muslims",
+    "person": "prophet-muhammad",
+    "basis": "Named among those who openly professed Islam and received protection.",
+    "passages": [
+      {
+        "anchor": "1/176-p3",
+        "hash": "8d45b5de3c3909426bbd9f66c97b586bdacc4c02d0bb5a4ce8604a545316881b"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "persecution-of-the-early-muslims",
+    "person": "al-miqdad-ibn-amr",
+    "basis": "Named among the early Muslims subjected to persecution.",
+    "passages": [
+      {
+        "anchor": "1/176-p3",
+        "hash": "8d45b5de3c3909426bbd9f66c97b586bdacc4c02d0bb5a4ce8604a545316881b"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "persecution-of-the-early-muslims",
+    "person": "ammar-ibn-yasir",
+    "basis": "Named among the early Muslims subjected to persecution.",
+    "passages": [
+      {
+        "anchor": "1/176-p3",
+        "hash": "8d45b5de3c3909426bbd9f66c97b586bdacc4c02d0bb5a4ce8604a545316881b"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "persecution-of-the-early-muslims",
+    "person": "bilal-ibn-rabah",
+    "basis": "Named among the early Muslims subjected to persecution.",
+    "passages": [
+      {
+        "anchor": "1/176-p3",
+        "hash": "8d45b5de3c3909426bbd9f66c97b586bdacc4c02d0bb5a4ce8604a545316881b"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "persecution-of-the-early-muslims",
+    "person": "suhaib-ibn-sinan",
+    "basis": "Named among the early Muslims subjected to persecution.",
+    "passages": [
+      {
+        "anchor": "1/176-p3",
+        "hash": "8d45b5de3c3909426bbd9f66c97b586bdacc4c02d0bb5a4ce8604a545316881b"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "persecution-of-the-early-muslims",
+    "person": "sumayyah-bint-khayyat",
+    "basis": "Named among the early Muslims subjected to persecution.",
+    "passages": [
+      {
+        "anchor": "1/176-p3",
+        "hash": "8d45b5de3c3909426bbd9f66c97b586bdacc4c02d0bb5a4ce8604a545316881b"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "plague-of-amwas",
+    "person": "abu-ubaydah-ibn-al-jarrah",
+    "basis": "Received Umar’s letter during the plague and is named in the Amwas account.",
+    "passages": [
+      {
+        "anchor": "4/18-p10",
+        "hash": "f43de986c4dab7a870e34f0b677325ddd35501979745e11b2a8acd1dd96461e1"
+      },
+      {
+        "anchor": "4/22-p8",
+        "hash": "a20a02379fbd4057e88bd861a6aef46a48607170adb6cf317c32592df9ee743c"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "rebuilding-of-the-kaaba",
+    "person": "prophet-muhammad",
+    "basis": "Carried stones during rebuilding.",
+    "passages": [
+      {
+        "anchor": "1/65-p3",
+        "hash": "67151b76874b1a456d430860de96fa1811371da3362578ba3f0398220f29bbb0"
+      },
+      {
+        "anchor": "1/66-p4",
+        "hash": "cdf5b63eb53e40da0bd749b0019cb746a403c96d415078a6e21f205adbf3f0ef"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-hijra-to-abyssinia",
+    "person": "abdullah-ibn-mazun-al-jumahi",
+    "basis": "The biography explicitly identifies the second migration.",
+    "passages": [
+      {
+        "anchor": "4/163-p1",
+        "hash": "2124b272e5a75ea693149a50f4e437eea1a2c1a2311eadf295864389d526277b"
+      },
+      {
+        "anchor": "4/163-p2",
+        "hash": "c91c094c5e36bad779a0e235c272113a034487abdddc6d6b25978bbd2fa1d6b0"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-hijra-to-abyssinia",
+    "person": "abu-hudhayfah",
+    "basis": "The biography records both migrations to Abyssinia.",
+    "passages": [
+      {
+        "anchor": "4/164-p7",
+        "hash": "b0dc4febcf54cd002d5dc76cf4f23f0ab61733e35329d7cd222b729433346a76"
+      },
+      {
+        "anchor": "4/165-p3",
+        "hash": "12fbe889a80b73d424df8ba7227d953d702e560710240b523b38d4917a663824"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-hijra-to-abyssinia",
+    "person": "jaafar-ibn-abi-talib",
+    "basis": "Left after the first party and spoke for the emigrants.",
+    "passages": [
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      },
+      {
+        "anchor": "1/147-p5",
+        "hash": "9c364b83493eee4aeb7b87cd9f712cf1a7a0d1acb991a57a61cf745d35961c60"
+      },
+      {
+        "anchor": "1/154-p1",
+        "hash": "cfe747ba6f80b55f60bb33a86a9f0d75b499154f14ff0ed42a68f43e0d2d6e20"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-hijra-to-abyssinia",
+    "person": "qudamah-ibn-mazun",
+    "basis": "The biography explicitly records the second migration.",
+    "passages": [
+      {
+        "anchor": "4/161-p1",
+        "hash": "807244301a41158101527895a91ed5d147017961cfcdfd9bf737723ebe7e1a86"
+      },
+      {
+        "anchor": "4/162-p4",
+        "hash": "e73d25854b75ec856a775027b78e2d2f61a4bbc749ed513d049acaab3beef0e8"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-pledge-of-aqaba",
+    "person": "abu-al-haytham-ibn-at-tayyihan",
+    "basis": "Asked about the consequences of cutting earlier ties during the pledge.",
+    "passages": [
+      {
+        "anchor": "1/252-p1",
+        "hash": "2010bf2e0117bbab27b2f75d6e08028e608669d05b50d794551d914f17f42892"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-pledge-of-aqaba",
+    "person": "abu-talha-al-ansari",
+    "basis": "Named as a representative at Aqaba.",
+    "passages": [
+      {
+        "anchor": "5/27-p2",
+        "hash": "bfaa99663793f5dbf81037cc43bb054f5e7db0e9f49969e5805e5a7cec4b9085"
+      },
+      {
+        "anchor": "5/28-p9",
+        "hash": "f909f9f7fd5ec32bf142851c785dd7c4f7d2655f15b7fc32b626907742b6bcd0"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-pledge-of-aqaba",
+    "person": "al-abbas-ibn-abd-al-muttalib",
+    "basis": "Accompanied the Prophet and supported the pledge.",
+    "passages": [
+      {
+        "anchor": "5/85-p10",
+        "hash": "6d4193758fafbe31dde21f2e6e83f5a2df1927b77bc3613a74ffd085e98e5a26"
+      },
+      {
+        "anchor": "5/85-p12",
+        "hash": "7ed7491bd999aaa88c55ed01b9bfa6a6725b67c18d505478be9680daaaf29c5c"
+      },
+      {
+        "anchor": "5/86-p8",
+        "hash": "7c627a514cdb1ff793c997fa48f4823c56d47acff59db9556be7d267c41e5f52"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-pledge-of-aqaba",
+    "person": "al-baraa-ibn-marur",
+    "basis": "Spoke and took the Prophet’s hand to pledge.",
+    "passages": [
+      {
+        "anchor": "1/252-p1",
+        "hash": "2010bf2e0117bbab27b2f75d6e08028e608669d05b50d794551d914f17f42892"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-pledge-of-aqaba",
+    "person": "asad-ibn-zurarah",
+    "basis": "Named in the pledge and chosen as a representative.",
+    "passages": [
+      {
+        "anchor": "1/247-p2",
+        "hash": "3478feae213fa9bb4e18c687b5fa499c7a4c97753b630fb9f8fc5e3d3a6cd01c"
+      },
+      {
+        "anchor": "1/252-p1",
+        "hash": "2010bf2e0117bbab27b2f75d6e08028e608669d05b50d794551d914f17f42892"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-pledge-of-aqaba",
+    "person": "prophet-muhammad",
+    "basis": "Received the pledge.",
+    "passages": [
+      {
+        "anchor": "1/247-p2",
+        "hash": "3478feae213fa9bb4e18c687b5fa499c7a4c97753b630fb9f8fc5e3d3a6cd01c"
+      },
+      {
+        "anchor": "1/252-p1",
+        "hash": "2010bf2e0117bbab27b2f75d6e08028e608669d05b50d794551d914f17f42892"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-pledge-of-aqaba",
+    "person": "saad-ibn-ubadah",
+    "basis": "Named among the representatives chosen during the pledge.",
+    "passages": [
+      {
+        "anchor": "1/252-p1",
+        "hash": "2010bf2e0117bbab27b2f75d6e08028e608669d05b50d794551d914f17f42892"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-pledge-of-aqaba",
+    "person": "usayd-ibn-al-hudayr",
+    "basis": "Named among the representatives chosen during the pledge.",
+    "passages": [
+      {
+        "anchor": "1/252-p1",
+        "hash": "2010bf2e0117bbab27b2f75d6e08028e608669d05b50d794551d914f17f42892"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "shura-after-umar",
+    "person": "abdur-rahman-ibn-awf",
+    "basis": "Withdrew his own candidacy and offered to select a candidate.",
+    "passages": [
+      {
+        "anchor": "4/86-p8",
+        "hash": "1c7499c3938ef9d32766411fa185a5715e67f899198eed76fa4d59aaba54113c"
+      },
+      {
+        "anchor": "4/87-p1",
+        "hash": "68447bab18703ae375e91b875ed594a2f4286cebb03f99b94a05a263e875db05"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "saqifah-bani-saidah",
+    "person": "abu-ubaydah-ibn-al-jarrah",
+    "basis": "Umar describes Abu Bakr taking his hand and the hand of Abu Ubaydah ibn al-Jarrah at the gathering.",
+    "passages": [
+      {
+        "anchor": "3/22-p1",
+        "hash": "7ed81bba8c4051423324da978b1101900eb0265c11960a54197ceb1d8984bd02"
+      },
+      {
+        "anchor": "3/22-p2",
+        "hash": "bafe6a080616f3d324fcba4a89c287a7bc1ede16892cd3d69328eafcdd36acbd"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "khubayb-ibn-adi",
+    "basis": "Al-Bukhari names Khubayb ibn Adi al-Ansari among the people of Badr.",
+    "passages": {
+      "book": "bukhari",
+      "kitab": 64,
+      "bab": 12,
+      "entry": "خُبَيْبُ بْنُ عَدِيٍّ الْأَنْصَارِيُّ",
+      "hash": "6ccc807ac21eb7eb89423161dd6284a3fb9bb1c0da2d64650a6209a5a4d31d91"
+    }
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "khubayb-ibn-adi",
+    "basis": "Ibn Ishaq reports through Khubayb ibn Abd al-Rahman that Khubayb ibn Adi was wounded at Badr.",
+    "passages": [
+      {
+        "anchor": "1/342-p2",
+        "hash": "cd07271875e2cec2a5655137fad0a6560af66c3fd7380c7ec9d3d8cee6d326c7"
+      }
+    ]
+  },
+  {
+    "predicate": "ABSENT_FROM",
+    "event": "badr",
+    "person": "khubayb-ibn-adi",
+    "basis": "Al-Dimyati denies that Khubayb ibn Adi attended Badr. He attributes the action in the preceding report to Khubayb ibn Isaf.",
+    "passages": [
+      {
+        "anchor": "1/445-p2",
+        "hash": "b95d53ff87c07ce6320dd5d1149e53ab0c13c856fbc1f054e6168c11c1193f31"
+      },
+      {
+        "anchor": "1/445-p4",
+        "hash": "d4f8205bc08355adb9d52b173eda954630888c012f8e7c6b58270ef91916ae75"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "fath-makkah",
+    "person": "suhail-ibn-amr",
+    "basis": "Siyar dates Suhayl’s conversion to the day of the conquest. It does not say he took part in the expedition.",
+    "criterion": "contextual",
+    "passages": [
+      {
+        "anchor": "4/194-p3",
+        "hash": "87a7567871dbc7218d278a9caa0555d1538d57ebb3fdf09fd15fc86ecc7decea"
+      },
+      {
+        "anchor": "4/194-p8",
+        "hash": "e99acde01f7fc9b3f018c0c017626e8c0652143c9d1ae1f28fbc34bf3e485cab"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "fath-makkah",
+    "person": "at-tufayl-ibn-amr-ad-dawsi",
+    "basis": "Al-Tufayl reports accompanying the Prophet until the conquest. The wording leaves his presence at the conquest open.",
+    "criterion": "contextual",
+    "passages": [
+      {
+        "anchor": "4/345-p1",
+        "hash": "372a50fabcacb242a87c04ed9ecd11a2a6e84f780fdb6abe133b3e55ca071ed2"
+      },
+      {
+        "anchor": "4/346-p11",
+        "hash": "f3f2d269b177322381d41a91de29b6bc4c08446b5a976decd7a6b07d51feaeb9"
+      },
+      {
+        "anchor": "4/346-p12",
+        "hash": "3b5373bec11c17604a3d5a8af96da9309bbe6e66a382bf8a606cd5ab6fb075e9"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "fath-makkah",
+    "person": "abu-sufyan-ibn-harb",
+    "basis": "Abu Sufyan called on the people of Mecca to accept Islam and appealed to the Prophet on behalf of Quraysh during the conquest.",
+    "passages": [
+      {
+        "anchor": "5/105-p9",
+        "hash": "b4282d952b8ffadd980df10159a62b397f156dbda7c23628cbb4e950f19fdc69"
+      },
+      {
+        "anchor": "5/106-p3",
+        "hash": "b0da394dae770a65f84ad5e67a38423605e813ad5da73ad9d60a18971bad9ab0"
+      },
+      {
+        "anchor": "2/167-p5",
+        "hash": "be59d6a40d86a8feec534ae38d44f96095e3601d6ad3dfcbbcb0eadc9c4169ae"
+      },
+      {
+        "anchor": "2/163-p6",
+        "hash": "d7b1451183cd452be7ce588997c715e1eb61bf0433204c73a156cb82b6d37384"
+      },
+      {
+        "anchor": "2/173-p3",
+        "hash": "7706078bb24976ea0112407d56c8aac746eb7e375f039dbb7b97ed72a3479836"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "birth-fatimah",
+    "person": "khadijah-bint-khuwaylid",
+    "basis": "Siyar lists Fatimah among the children Khadijah bore the Prophet and dates her birth shortly before his mission.",
+    "criterion": "contextual",
+    "passages": [
+      {
+        "anchor": "5/114-p6",
+        "hash": "766e201b383709a39252fca12059905f37907394d7f22c1309b5d56d85df90e0"
+      },
+      {
+        "anchor": "5/114-p7",
+        "hash": "4d57174a83a2f1742c52435449283d9c03515bcde6463f2c662ce64b3bc2532a"
+      },
+      {
+        "anchor": "5/114-p8",
+        "hash": "5455bbc244d1065e378236250a367578508e3bc4a035f6f6510c44939c3da65d"
+      },
+      {
+        "anchor": "5/118-p11",
+        "hash": "ca43f2806b0852c2d9dbe17bdd854413ed91f487a1735486431dbd1314ae1b9e"
+      },
+      {
+        "anchor": "5/119-p2",
+        "hash": "94a6edcb070c3025a1a9cbdb642de233628557fa02ebb8f5056c43d18b8a31c9"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "birth-fatimah",
+    "person": "prophet-muhammad",
+    "basis": "The birth notice identifies the Prophet as Fatimah’s father. It gives no account of his presence at the birth.",
+    "criterion": "contextual",
+    "passages": [
+      {
+        "anchor": "5/118-p11",
+        "hash": "ca43f2806b0852c2d9dbe17bdd854413ed91f487a1735486431dbd1314ae1b9e"
+      },
+      {
+        "anchor": "5/119-p1",
+        "hash": "97ec8f598fb1391455165ea89480b00f9681309d089e33b5bed80b267412e2af"
+      },
+      {
+        "anchor": "5/119-p2",
+        "hash": "94a6edcb070c3025a1a9cbdb642de233628557fa02ebb8f5056c43d18b8a31c9"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "death-of-zayd-ibn-amr",
+    "person": "prophet-muhammad",
+    "basis": "Usamah reports through his father what the Prophet said about Zayd ibn Amr after Zayd’s death.",
+    "criterion": "followup",
+    "passages": [
+      {
+        "anchor": "1/77-p3",
+        "hash": "823f6c8d022f81deca76a2d5acf31f90e5f4c3ede120311a17623448cadb0a29"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "first-hijra-to-abyssinia",
+    "person": "jaafar-ibn-abi-talib",
+    "basis": "Ibn Ishaq places Jafar’s departure after the first group left for Abyssinia. He describes Jafar as following them.",
+    "criterion": "followup",
+    "passages": [
+      {
+        "anchor": "1/147-p3",
+        "hash": "1c4d46a7d1f98711c0f4c1bd8ef1a9416c03f383a4a4556c84e478a930bc8e4f"
+      },
+      {
+        "anchor": "1/147-p4",
+        "hash": "e6e330a2e6c6e83e2c637fa0e20969b88f3859a8e84bab170a3b1ab1d6223914"
+      },
+      {
+        "anchor": "1/147-p5",
+        "hash": "9c364b83493eee4aeb7b87cd9f712cf1a7a0d1acb991a57a61cf745d35961c60"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "islam-of-khadijah",
+    "person": "prophet-muhammad",
+    "basis": "Al-Zuhri describes the Prophet telling Khadijah about the revelation and her response.",
+    "criterion": "contextual",
+    "passages": [
+      {
+        "anchor": "1/102-p2",
+        "hash": "7e859a5562cc9a29c106d39b62201f1592abe150ab4d46732a4d30915713cdc7"
+      },
+      {
+        "anchor": "1/102-p3",
+        "hash": "4b89cf78a6e644b1dcd085d1bfdb318b6c07f9e5ca617ad3dbfc6cb903d11f92"
+      },
+      {
+        "anchor": "1/102-p8",
+        "hash": "bc3b1d6bfbfc8f4666e14c056d0edf2660126ad263f12ad03feab0574832d30b"
+      },
+      {
+        "anchor": "1/103-p1",
+        "hash": "71f70f71d40813d52651f4c799af0359a89d2783c465685ec8daffc25257783d"
+      },
+      {
+        "anchor": "5/109-p6",
+        "hash": "d1719fd9b8da9baf26872275bbd8752abff41264f2c3c7b5ce6e25de6e322207"
+      },
+      {
+        "anchor": "5/109-p9",
+        "hash": "f328d9cee63ffa7744d9436defacf63b2c10bd3e5a2af00adff05910c7665d20"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "passing-of-the-prophet-muhammad",
+    "person": "ali-ibn-abi-talib",
+    "basis": "Ali describes washing the Prophet’s body after his death. Other accounts also name Ali.",
+    "criterion": "followup",
+    "passages": [
+      {
+        "anchor": "2/477-p4",
+        "hash": "793df8eec19dba3f18e01254f5a11381310047497fc8814b38e86b7cd6a58ecc"
+      },
+      {
+        "anchor": "2/477-p5",
+        "hash": "3aff43e4c174d696d70a1bf8b04cbd14bd7aead959db1e97ff6f314adf51d1f8"
+      },
+      {
+        "anchor": "2/478-p1",
+        "hash": "6859e9fc9788378ce28a38f0bd08612e1e7243cfa32445e96b6e12bf286c070e"
+      },
+      {
+        "anchor": "2/478-p3",
+        "hash": "eec68beb7d9e79186fdd55a2644aa790db4a383884dd3daa2eb3370d23cfad87"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-pledge-of-aqaba",
+    "person": "ubadah-ibn-al-samit",
+    "basis": "The list of representatives at the second pledge names Ubadah ibn al-Samit for Banu Awf. The same passage records an alternative naming Kharijah ibn Zayd.",
+    "criterion": "attributed",
+    "passages": [
+      {
+        "anchor": "1/247-p2",
+        "hash": "3478feae213fa9bb4e18c687b5fa499c7a4c97753b630fb9f8fc5e3d3a6cd01c"
+      },
+      {
+        "anchor": "1/252-p1",
+        "hash": "2010bf2e0117bbab27b2f75d6e08028e608669d05b50d794551d914f17f42892"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "utbah-ibn-masud-al-hudhali",
+    "basis": "Al-Bukhari lists Utbah ibn Masud al-Hudhali among the people of Badr under his full name. This records roster membership without specifying his actions.",
+    "passages": {
+      "book": "bukhari",
+      "kitab": 64,
+      "bab": 12,
+      "entry": "عُتْبَةُ بْنُ مَسْعُودٍ الْهُذَلِيُّ",
+      "hash": "6ccc807ac21eb7eb89423161dd6284a3fb9bb1c0da2d64650a6209a5a4d31d91"
+    }
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "legislation-of-the-adhan",
+    "person": "prophet-muhammad",
+    "basis": "When the companions discussed how to call people to prayer, the Prophet instructed Bilal to make the call.",
+    "passages": {
+      "book": "bukhari",
+      "n": 604,
+      "route": 0,
+      "hash": "979793e6b307bd7fde71a2192ccb5837441315afa48f7dca8089bd8b11a13435"
+    }
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "obligation-of-fasting-ramadan",
+    "person": "prophet-muhammad",
+    "basis": "After Ramadan fasting became obligatory, the Prophet explained that fasting on Ashura was optional.",
+    "criterion": "followup",
+    "passages": {
+      "book": "bukhari",
+      "n": 1893,
+      "route": 0,
+      "hash": "9ac25fb544f9b0b9363d5c753252459463a577e6609691ee8f0e7ccf238043bf"
+    }
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "second-hijra-to-abyssinia",
+    "person": "az-zubayr-ibn-al-awwam",
+    "basis": "In Umm Salama’s account of the emigrants in Abyssinia, al-Zubayr crossed the Nile and brought them news of the Negus. This places him with the community without dating his departure.",
+    "criterion": "contextual",
+    "passages": [
+      {
+        "anchor": "1/152-p2",
+        "hash": "13095e08c4604f801ce4d672946e709aa821ee4441d8e2174f427aead02b140d"
+      },
+      {
+        "anchor": "1/152-p3",
+        "hash": "1470731e071d47d6e383cd4f7327e1608ed803ca5381c0dee01959c0cb703637"
+      },
+      {
+        "anchor": "1/153-p5",
+        "hash": "c2c64b941dced80fd5d55ab456e4aa8c58fe5ec06e3b0a9227c9c4d54019376e"
+      },
+      {
+        "anchor": "1/155-p1",
+        "hash": "d416b5b5da1d4da9ecbbc0757be6d24e165c56c33923b61bef280e4bd669f2c8"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "qays-ibn-al-sakan",
+    "basis": "Siyar names Qays ibn al-Sakan, Abu Zayd al-Ansari al-Najjari, and explicitly states that he witnessed Badr.",
+    "passages": [
+      {
+        "anchor": "3/104-p12",
+        "hash": "46910f79ad9fae15bf1087744d5f045266ade968258debbfdc67aba21ab13d7a"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "rifaah-ibn-rafi-ibn-malik",
+    "participantName": "رفاعة بن رافع",
+    "basis": "Siyar names Rifaah ibn Rafi ibn Malik, Abu Muadh al-Zuraqi, and says he and his brother Khallad attended Badr. His sons include Muadh.",
+    "passages": [
+      {
+        "anchor": "3/288-p3",
+        "hash": "0655ff224cb2bb8aeeb8cfc23feac6cc58b5f7ec77c0cc6913275eebfffaf362"
+      },
+      {
+        "anchor": "3/288-p4",
+        "hash": "63ea42fc4bd0f06f1e8fd64eb327ed122ebc2224711c70fb5eee6627d6e8c90e"
+      },
+      {
+        "anchor": "1/360-p4",
+        "hash": "2a4ffcfa2e34f6096acfff0234a2b3132dd14bb8155b292edfd7f34c1876c1a1"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "rifaah-ibn-rafi-ibn-malik",
+    "participantName": "رفاعة بن رافع",
+    "basis": "Muadh reports from his father Rifaah ibn Rafi al-Zuraqi. The report explicitly identifies his father as one of the people of Badr.",
+    "passages": {
+      "book": "bukhari",
+      "n": 3992,
+      "route": 0,
+      "hash": "d87f8adf4a1d00e30eede954ac32a865c96f8667afb27d82a0a0e8266706aade"
+    }
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "rifaah-ibn-rafi-ibn-malik",
+    "participantName": "رفاعة بن رافع",
+    "basis": "Al-Bukhari lists Rifaah ibn Rafi al-Ansari. Report 3992 identifies the participant through his son Muadh and the affiliation al-Zuraqi.",
+    "passages": {
+      "book": "bukhari",
+      "kitab": 64,
+      "bab": 12,
+      "entry": "رِفَاعَةُ بْنُ رَافِعٍ الْأَنْصَارِيُّ",
+      "hash": "6ccc807ac21eb7eb89423161dd6284a3fb9bb1c0da2d64650a6209a5a4d31d91"
+    }
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "rifaah-ibn-abd-al-mundhir",
+    "basis": "Siyar lists Mubashshir and his brother Rifaah among the participants and distinguishes their brother Abu Lubabah, who returned to Medina.",
+    "passages": [
+      {
+        "anchor": "1/361-p8",
+        "hash": "3e70ddba19ef9285a455063d014c129f8407a943ff02cc7099b6d9cdcbf581ed"
+      }
+    ]
+  },
+  {
+    "predicate": "ABSENT_FROM",
+    "event": "badr",
+    "person": "abu-lubabah-ibn-abd-al-mundhir",
+    "basis": "Siyar explicitly says Abu Lubabah did not attend Badr. He was sent back to govern Medina and received a share and reward.",
+    "passages": [
+      {
+        "anchor": "1/361-p8",
+        "hash": "3e70ddba19ef9285a455063d014c129f8407a943ff02cc7099b6d9cdcbf581ed"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "badr",
+    "person": "abu-lubabah-ibn-abd-al-mundhir",
+    "criterion": "contextual",
+    "basis": "The Prophet sent Abu Lubabah back from al-Rawha to govern Medina during the expedition and allotted him a share and reward.",
+    "passages": [
+      {
+        "anchor": "3/221-p10",
+        "hash": "fef59c2206adbe9cf813ba06744ee136e16d76b42bc7dc447250eda989271ccf"
+      },
+      {
+        "anchor": "3/221-p11",
+        "hash": "c7c3df92ea39b91593e1660fe6af32c05a316256f8e3fd032f683c2908e474d3"
+      },
+      {
+        "anchor": "3/222-p1",
+        "hash": "66f33d96cf06a1fa8ee105fcabff2d1e27420b44f0ced35d906dcbbf5249e3e8"
+      }
+    ]
+  },
+  {
+    "predicate": "INVOLVED_IN",
+    "event": "badr",
+    "person": "abu-lubabah-ibn-abd-al-mundhir",
+    "criterion": "attributed",
+    "basis": "Al-Bukhari lists Abu Lubabah under the name Rifaah ibn Abd al-Mundhir. This preserves the roster identification without merging the brothers or inferring physical presence.",
+    "passages": {
+      "book": "bukhari",
+      "kitab": 64,
+      "bab": 12,
+      "entry": "رِفَاعَةُ بْنُ عَبْدِ الْمُنْذِرِ أَبُو لُبَابَةَ الْأَنْصَارِيُّ",
+      "hash": "6ccc807ac21eb7eb89423161dd6284a3fb9bb1c0da2d64650a6209a5a4d31d91"
+    }
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "amr-ibn-awf-halif-bani-amir",
+    "basis": "Siyar names the ally of Banu Amir and says he attended Badr and Uhud.",
+    "passages": [
+      {
+        "anchor": "3/138-p6",
+        "hash": "5d52a636126604dc833a12cf36641c1df67abf328bea256d03d1d0edcf7be637"
+      }
+    ]
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "amr-ibn-awf-halif-bani-amir",
+    "basis": "Al-Bukhari identifies Amr ibn Awf as the ally of Banu Amir ibn Luayy and explicitly states that he attended Badr with the Prophet.",
+    "passages": {
+      "book": "bukhari",
+      "n": 4015,
+      "route": 0,
+      "hash": "63c1ba5138ec0615b8ac8f64f1a8dea95b257367d323453dd4d1515b193843df"
+    }
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "amr-ibn-awf-halif-bani-amir",
+    "basis": "Al-Bukhari lists Amr ibn Awf with the same alliance in his Badr roster.",
+    "passages": {
+      "book": "bukhari",
+      "kitab": 64,
+      "bab": 12,
+      "entry": "عَمْرُو بْنُ عَوْفٍ حَلِيفُ بَنِي عَامِرِ بْنِ لُؤَيٍّ",
+      "hash": "6ccc807ac21eb7eb89423161dd6284a3fb9bb1c0da2d64650a6209a5a4d31d91"
+    }
+  }
+]

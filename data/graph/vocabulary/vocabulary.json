@@ -1,0 +1,42 @@
+{
+  "event.type": [
+    "APPOINTMENT",
+    "BATTLE",
+    "BIRTH",
+    "CONSTRUCTION",
+    "CORRESPONDENCE",
+    "DEATH",
+    "DELEGATION_ARRIVAL",
+    "EMBRACED_ISLAM",
+    "GAVE_BIRTH",
+    "GHAZWAH",
+    "HIJRA",
+    "HIJRA_HABASHA",
+    "INJURY",
+    "LIBERATED",
+    "MARRIAGE",
+    "MET",
+    "PILGRIMAGE",
+    "PLEDGE",
+    "PRAYER",
+    "REVELATION",
+    "SARIYYAH",
+    "SERMON",
+    "SIEGE",
+    "TRAVEL",
+    "TREATY",
+    "VISIT"
+  ],
+  "place.type": [
+    "بلدة",
+    "بئر",
+    "جزيرة",
+    "جبل",
+    "مدينة",
+    "واد"
+  ],
+  "location.precision": [
+    "approximate",
+    "exact"
+  ]
+}

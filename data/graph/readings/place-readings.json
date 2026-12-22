@@ -1,0 +1,236 @@
+{
+  "selections": [
+    {
+      "anchor": "3/261-p1",
+      "name": "صفين",
+      "basis": "The passage names the meeting place after فالتقوا.",
+      "hash": "1082c22bb200254d6592198bf6f600633bba254a5c88845e55f386767f877383"
+    },
+    {
+      "anchor": "3/261-p2",
+      "name": "الشام",
+      "basis": "The destination in سر إلى الشام is also named as the territory of a governor.",
+      "hash": "1f6b2f557bd57ee102c68bd57c52bd2fb49d1f340ee7ae79632bface7fbf3c39"
+    },
+    {
+      "anchor": "3/267-p6",
+      "name": "الفرات",
+      "basis": "The report identifies the water separating the two sides.",
+      "hash": "89f4323b8b25b6b8cf2414f6da49576335cb3e4bf409d0ea4b2cf5cb12ae17fc"
+    }
+  ],
+  "pins": {
+    "hamra-al-asad": "Estimated 20 km south of Medina from the distance in the quotation.",
+    "siffin": "Estimated midpoint between Raqqa and Balis."
+  },
+  "excerpts": [
+    {
+      "slug": "alexandria",
+      "source": "yaqut-buldan",
+      "shamela": 183,
+      "hash": "c3182ec30b61b97e8310d8d65786266593d1cf956951507b934c5f1719e737a9"
+    },
+    {
+      "slug": "badr",
+      "source": "biladi-maalim",
+      "shamela": 36,
+      "hash": "2f8405f243a4e60b50d49dd23ae8fbc291bf8b19e7c4b5c48d0aa124ad2e632e",
+      "type": "بلدة",
+      "description": "بأسفل وادي الصفراء، تبعد عن المدينة (١٥٥) كيلا"
+    },
+    {
+      "slug": "ctesiphon",
+      "source": "yaqut-buldan",
+      "shamela": 2108,
+      "hash": "ce0512287205af8d5eee9d57f9839e793b7ba16c63d58460c6637defbbc74602",
+      "variants": [
+        "توسفون",
+        "الطيسفون"
+      ]
+    },
+    {
+      "slug": "cyprus",
+      "source": "yaqut-buldan",
+      "shamela": 1842,
+      "hash": "e33a1dc3cf1ef04f21ade68eff976b99ec5dea39ab223e7bd303173d622d8020",
+      "type": "جزيرة",
+      "description": "في بحر الروم"
+    },
+    {
+      "slug": "damascus",
+      "source": "yaqut-buldan",
+      "shamela": 993,
+      "hash": "4e71d14da7c0e9463df64bc87ec526b2249b980fcdeb9bbd98da8323958a3232",
+      "type": "بلدة",
+      "description": "قصبة الشام"
+    },
+    {
+      "slug": "fihl",
+      "source": "yaqut-buldan",
+      "shamela": 1774,
+      "hash": "1ef2356fe79608ff865f1fd04a6337bdafa6cc40c4e58e59b2275ab3de71b31f",
+      "description": "بالشام"
+    },
+    {
+      "slug": "fihl",
+      "source": "yaqut-buldan",
+      "shamela": 1774,
+      "hash": "8bf2735402614ed05744ae7309dd6c3badcd5e1bf2f19a8078aabccae7f68e29"
+    },
+    {
+      "slug": "hamra-al-asad",
+      "source": "biladi-maalim",
+      "shamela": 88,
+      "hash": "e5b79faa5a81904b7d917612716b073af53a63cdf6dd7968aa51a03e90bca42c",
+      "type": "جبل",
+      "description": "جنوب المدينة على (٢٠) كيلا"
+    },
+    {
+      "slug": "hudaybiyyah",
+      "source": "biladi-maalim",
+      "shamela": 77,
+      "hash": "7af1024cd0f3513ad715668ddf26ce3a448cff8cd041bfec7edb7e4d1d21d37d",
+      "description": "على (٢٢) كيلا غرب مكة على طريق جدة القديم"
+    },
+    {
+      "slug": "hudaybiyyah",
+      "source": "biladi-maalim",
+      "shamela": 89,
+      "hash": "5f8cc824757ca325f01ea37a100b466064929e355c85e4eb59873b7e1f52c1c8",
+      "type": "بئر"
+    },
+    {
+      "slug": "hunayn",
+      "source": "biladi-maalim",
+      "shamela": 90,
+      "hash": "bd54adaa93eb36cf3f82035c68fda979824f8d6ed458d41e77aea6aea5d2c8d8",
+      "type": "واد",
+      "description": "يقع شرقها بقرابة ثلاثين كيلا",
+      "variants": [
+        "وادي الشرائع"
+      ]
+    },
+    {
+      "slug": "jerusalem",
+      "source": "biladi-maalim",
+      "shamela": 227,
+      "hash": "e9315228f1e4088c1667ed595609d3a7350f8b66c762d9974db73926ff3c5e74"
+    },
+    {
+      "slug": "khaybar",
+      "source": "biladi-maalim",
+      "shamela": 99,
+      "hash": "e8686e9230e3afaee84c629b16c97df8b6cab574767ed3b74ca5a64197e9522a",
+      "description": "ويبعد عن المدينة (١٦٥) كيلا شمالا على طريق الشام"
+    },
+    {
+      "slug": "madinah",
+      "source": "biladi-maalim",
+      "shamela": 148,
+      "hash": "9753015cc4d71d1b8f9f909ce3ce574b35bf3eac4b9fe56f5097afedd486f039",
+      "variants": [
+        "طيبة"
+      ],
+      "type": "مدينة"
+    },
+    {
+      "slug": "makkah",
+      "source": "biladi-maalim",
+      "shamela": 236,
+      "hash": "797d2d818e535b98a665d9b7e4c9acdd27f85a5fe619bce8bdc2e8cfd607893f",
+      "variants": [
+        "مكة المكرمة",
+        "أم القرى"
+      ]
+    },
+    {
+      "slug": "mutah",
+      "source": "biladi-maalim",
+      "shamela": 239,
+      "hash": "5e5c21d9e8355d1cfe99eb14cf57d2f074cf8ba359494e4cd203a0fedc2f5b03",
+      "type": "بلدة",
+      "description": "تقع جنوب الكرك غير بعيدة منها"
+    },
+    {
+      "slug": "nahavand",
+      "source": "yaqut-buldan",
+      "shamela": 2346,
+      "hash": "6fe4a335f09d5f86dbfcf6bb5d7795a1d0576f14a393d09a7678cfb7c3a3e53f",
+      "type": "مدينة",
+      "description": "في قبلة همذان بينهما ثلاثة أيام"
+    },
+    {
+      "slug": "nakhlah",
+      "source": "biladi-maalim",
+      "shamela": 249,
+      "hash": "f0f02b04f13c6b76cf41956ef17ef7a90dc16592934773d749e648ce1ad665ed",
+      "variants": [
+        "نخلة اليمانية"
+      ],
+      "description": "على الطريق القديم بين مكة والطائف"
+    },
+    {
+      "slug": "old-basra",
+      "source": "yaqut-buldan",
+      "shamela": 893,
+      "hash": "9637566cf3013d73d7e7b576725864eee82764fe698f63b8b18b95b83b4d1d0e"
+    },
+    {
+      "slug": "old-basra",
+      "source": "lughat-al-arab",
+      "shamela": 3073,
+      "hash": "86797027d2911810ef6694f7e331b90e621e3bef219d2181b6f5cf9701de76f2"
+    },
+    {
+      "slug": "qadisiyyah",
+      "source": "yaqut-buldan",
+      "shamela": 1828,
+      "hash": "09a2153128ffb3101aa9749b1f2a0dc35e120a479266df3e262acfeda01995e7"
+    },
+    {
+      "slug": "siffin",
+      "source": "yaqut-buldan",
+      "shamela": 1488,
+      "hash": "4cb55d0706b239edbc7b0f82e8320d2bdfabfdc3a2ebb453a2e1132d21c56d23",
+      "description": "بقرب الرقة على شاطئ الفرات من الجانب الغربي بين الرقة وبالس",
+      "mentions": [
+        "الرقة",
+        "الفرات",
+        "بالس"
+      ]
+    },
+    {
+      "slug": "tabuk",
+      "source": "biladi-maalim",
+      "shamela": 51,
+      "hash": "3e1507939cdaf560c0656218c2fec277be27d16b944b8ed16ca9b63078f4ae7d",
+      "type": "مدينة",
+      "description": "شمال الحجاز"
+    },
+    {
+      "slug": "taif",
+      "source": "shurrab-maalim",
+      "shamela": 157,
+      "hash": "48c909fd24004cbfe1e2d986479ce9f1c0690567d71d4b44694b269736fe36d6",
+      "type": "مدينة",
+      "description": "تقع شرق مكة مع ميل قليل إلى الجنوب، على مسافة تسعة وتسعين كيلا"
+    },
+    {
+      "slug": "uhud",
+      "source": "biladi-maalim",
+      "shamela": 17,
+      "hash": "ed3737752dcc637c7465de6d4b2ad89ec9ab1da2abe363aea381d2fb81ecbc17",
+      "type": "جبل",
+      "description": "يشرف على المدينة من الشمال",
+      "typeBasis": "جبال"
+    },
+    {
+      "slug": "yarmuk",
+      "source": "yaqut-buldan",
+      "shamela": 2467,
+      "hash": "f4cd4a2350d2cc41cef42a672f1b3b277026266b92c5a6f8104437495c814523",
+      "type": "واد",
+      "description": "بناحية الشام في طرف الغور يصب في نهر الأردن"
+    }
+  ]
+}

@@ -1,0 +1,2729 @@
+[
+  {
+    "anchor": "5/43-p4",
+    "paragraphHash": "e785d4fe02752539f1b7fb1b5c7b0666ecbc1bdbda0d3f4d8212af410103b1cd",
+    "exact": "أَبِي بَلْتَعَةَ عَمْرِو",
+    "status": "accepted",
+    "person": "amr-ibn-umayr-al-lakhmi",
+    "legacyClaim": "siyar-v5-9-hatib#m_ht_father",
+    "kunya": {
+      "name": "أبو بلتعة",
+      "support": "سير أعلام النبلاء، ترجمة حاطب، ٥/٤٣. يرد اسم عمرو بعد كنية أبي بلتعة مباشرة في نسب حاطب."
+    },
+    "basis": "In Hatib’s biography, al-Dhahabi names his father as Abu Baltaʿa and gives his lineage as Amr ibn Umayr ibn Salama.",
+    "resolution": "name",
+    "name": "عمرو بن عمير"
+  },
+  {
+    "anchor": "3/7-p3",
+    "paragraphHash": "dcc1b70e9643b40234256be2595a1d89b8cfa72be146ee21b2fca84ecf874659",
+    "exact": "أبي قحافة عثمان",
+    "status": "accepted",
+    "person": "uthman-ibn-amir",
+    "legacyClaim": "siyar-v3-abu-bakr#m_ab_father",
+    "kunya": {
+      "name": "أبو قحافة",
+      "support": "ابن عبد البر، الاستيعاب، ترجمة أبي قحافة ٣١٣١، يذكر أن اسمه عثمان بن عامر. https://www.islamweb.net/ar/library/content/1080/3171/باب-القاف"
+    },
+    "basis": "The biography names Abu Bakr’s father by his kunya and continues with his name and lineage.",
+    "resolution": "name",
+    "name": "عثمان بن عامر"
+  },
+  {
+    "anchor": "1/314-p2",
+    "paragraphHash": "efb14235fda8e85bcbcfc52b7c6fa3a1b0d3e9d74fba28e4195b51a7b9fbd3f5",
+    "exact": "حارثة بن سراقة",
+    "status": "accepted",
+    "person": "harithah-ibn-suraqah",
+    "legacyClaim": "harithah/sex",
+    "basis": "The Badr account identifies the person by name.",
+    "resolution": "name",
+    "name": "حارثة بن سراقة"
+  },
+  {
+    "anchor": "1/307-p4",
+    "paragraphHash": "5e57247576860896cb8c304e077e0caf8be067be33ef51937c036fd3744081a2",
+    "exact": "مهجع -مولى عمر-",
+    "status": "accepted",
+    "person": "mihja-mawla-umar",
+    "legacyClaim": "mihja/badr",
+    "basis": "The Badr account identifies the person by name.",
+    "resolution": "name",
+    "name": "مهجع مولى عمر"
+  },
+  {
+    "anchor": "1/314-p2",
+    "paragraphHash": "efb14235fda8e85bcbcfc52b7c6fa3a1b0d3e9d74fba28e4195b51a7b9fbd3f5",
+    "exact": "عمير بن الحمام",
+    "status": "accepted",
+    "person": "umayr-ibn-al-humam",
+    "legacyClaim": "umayr-humam/sex",
+    "basis": "The Badr account identifies the person by name.",
+    "resolution": "name",
+    "name": "عمير بن الحمام"
+  },
+  {
+    "anchor": "1/313-p6",
+    "paragraphHash": "44a17d8c92e6525f7f969a9abc2823b1a406c95aea8c2a31620f188a7a8f5e40",
+    "exact": "ذو الشمالين عمير بن عبد عمرو",
+    "status": "accepted",
+    "person": "dhu-ash-shimalayn",
+    "legacyClaim": "dhu-ash-shimalayn/sex",
+    "basis": "The Badr account identifies the person by name.",
+    "resolution": "name",
+    "name": "ذو الشمالين عمير بن عبد عمرو"
+  },
+  {
+    "anchor": "1/313-p6",
+    "paragraphHash": "44a17d8c92e6525f7f969a9abc2823b1a406c95aea8c2a31620f188a7a8f5e40",
+    "exact": "عمير بن أبي وقاص",
+    "status": "accepted",
+    "person": "umayr-ibn-abi-waqqas",
+    "legacyClaim": "umayr-waqqas/sex",
+    "basis": "The Badr account identifies the person by name.",
+    "resolution": "name",
+    "name": "عمير بن أبي وقاص"
+  },
+  {
+    "anchor": "1/314-p2",
+    "paragraphHash": "efb14235fda8e85bcbcfc52b7c6fa3a1b0d3e9d74fba28e4195b51a7b9fbd3f5",
+    "exact": "يزيد بن الحارث",
+    "status": "accepted",
+    "person": "yazid-ibn-al-harith",
+    "legacyClaim": "yazid-harith/sex",
+    "basis": "The Badr account identifies the person by name.",
+    "resolution": "name",
+    "name": "يزيد بن الحارث"
+  },
+  {
+    "anchor": "1/314-p2",
+    "paragraphHash": "efb14235fda8e85bcbcfc52b7c6fa3a1b0d3e9d74fba28e4195b51a7b9fbd3f5",
+    "exact": "رافع بن المعلى الزرقي",
+    "status": "accepted",
+    "person": "rafi-ibn-al-mualla",
+    "legacyClaim": "rafi-mualla/sex",
+    "basis": "The Badr account identifies the person by name.",
+    "resolution": "name",
+    "name": "رافع بن المعلى"
+  },
+  {
+    "anchor": "1/314-p2",
+    "paragraphHash": "efb14235fda8e85bcbcfc52b7c6fa3a1b0d3e9d74fba28e4195b51a7b9fbd3f5",
+    "exact": "مبشر بن عبد المنذر",
+    "status": "accepted",
+    "person": "mubashshir-ibn-abd-al-mundhir",
+    "legacyClaim": "mubashshir/sex",
+    "basis": "The Badr account identifies the person by name.",
+    "resolution": "name",
+    "name": "مبشر بن عبد المنذر"
+  },
+  {
+    "anchor": "4/186-p11",
+    "paragraphHash": "2226b181532ae9d651079fff3b5813af9f2d917cd334409583e068a4d28a8cc2",
+    "exact": "الحَارِثِ بنِ خَزَمَةَ",
+    "status": "accepted",
+    "person": "al-harith-ibn-khazamah",
+    "legacyClaim": "al-harith-khazamah-siyar18/sex",
+    "basis": "The passage names him in the account of Iyas.",
+    "resolution": "name",
+    "name": "الحارث بن خزمة"
+  },
+  {
+    "anchor": "1/32-p6",
+    "paragraphHash": "e5c541a806b13db7a8985b33020ecfed195ab3071767a9318b21ceb419c517a8",
+    "exact": "وهب بن عبد مناف",
+    "status": "accepted",
+    "person": "wahb-ibn-abd-manaf-al-zuhri",
+    "legacyClaim": "aminah/father",
+    "basis": "The printed lineage identifies وهب بن عبد مناف بن زهرة. This decision covers the person only.",
+    "lineage": [
+      "وهب",
+      "عبد مناف",
+      "زهرة"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "1/106-p2",
+    "paragraphHash": "b8691785f3c2d871b869c4d57d1113c195cf372e1385f055c3f3d7fa92186549",
+    "exact": "ورقة بن نوفل",
+    "status": "accepted",
+    "person": "waraqah-ibn-nawfal",
+    "legacyClaim": "waraqah/sex",
+    "basis": "The account names Waraqah before describing the conversation.",
+    "resolution": "name",
+    "name": "ورقة بن نوفل"
+  },
+  {
+    "anchor": "6/416-p2",
+    "paragraphHash": "a1f828e150c342f330afd8b6c6b5b86593504bbc0f76a6f3d0f39c0afd39cfd8",
+    "exact": "عُتْبَةُ بنُ عَبْدٍ السُّلَمِيُّ أَبُو الوَلِيْدِ",
+    "status": "accepted",
+    "person": "utbah-ibn-abd-as-sulami",
+    "basis": "Entry 68 identifies Utbah by his father and kunya.",
+    "resolution": "name",
+    "name": "عتبة بن عبد"
+  },
+  {
+    "anchor": "6/417-p3",
+    "paragraphHash": "b8d1f6cabd753e844cbb8f3f0e0ac56f37dc7106e7a37b0f7e4bb1b82c6e4b9f",
+    "exact": "عُتْبَةُ بنُ النُّدَّرِ السُّلَمِيُّ الشَّامِيُّ",
+    "status": "accepted",
+    "person": "utbah-ibn-an-nudhdhar",
+    "basis": "Entry 69 names a different father. The next paragraph explicitly distinguishes this man from the preceding subject.",
+    "resolution": "name",
+    "name": "عتبة بن الندر"
+  },
+  {
+    "anchor": "6/417-p6",
+    "paragraphHash": "b98ffe45cf9a4aa5925b9fe7717ff3a5e6abfa9b486e34f5c52d2a347ffd9337",
+    "exact": "خَالِدُ بنُ مَعْدَانَ",
+    "status": "held",
+    "basis": "This passage names a transmitter only."
+  },
+  {
+    "anchor": "5/276-p4",
+    "paragraphHash": "cb30dff4b68eca1f44fe50c803875a1a14a5193bd8e7bd7de1eac97cc7825750",
+    "exact": "أَبَانِ بنِ ذَكْوَانَ",
+    "status": "accepted",
+    "person": "aban-ibn-dhakwan",
+    "kunya": {
+      "name": "أبو معيط",
+      "support": "ابن عبد البر، الاستيعاب، ترجمة الوليد بن عقبة ٢٧٢١، يصرّح بأن اسم أبي معيط أبان واسم أبي عمرو ذكوان. https://www.islamweb.net/ar/library/content/1080/2761/باب-الوليد"
+    },
+    "basis": "The printed lineage identifies ابان بن ذكوان بن اميه. This decision covers the person only.",
+    "lineage": [
+      "ابان",
+      "ذكوان",
+      "اميه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/10-p8",
+    "paragraphHash": "bd2e5ce2b46e45a9e0b06510035f05de825543115a15284ec8f7579806688323",
+    "exact": "عَبْدِ الدَّارِ بنِ قُصَيِّ",
+    "status": "accepted",
+    "person": "abd-al-dar-ibn-qusay",
+    "basis": "The printed lineage identifies عبد الدار بن قصي بن كلاب. This decision covers the person only.",
+    "lineage": [
+      "عبد الدار",
+      "قصي",
+      "كلاب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "2/24-p3",
+    "paragraphHash": "cce43e5740be12a58714cda8d31496ae33356936a2cecba0ace1d74d7c65f85c",
+    "exact": "عبد العزى بن عبد شمس",
+    "status": "accepted",
+    "person": "abd-al-uzza-ibn-abd-shams",
+    "basis": "The printed lineage identifies عبد العزي بن عبد شمس بن عبد مناف. This decision covers the person only.",
+    "lineage": [
+      "عبد العزي",
+      "عبد شمس",
+      "عبد مناف"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/363-p5",
+    "paragraphHash": "1b0278fef9f118b69e1c610159c66d08477284b96c948a00611f426106eb2b31",
+    "exact": "عَبْدِ العُزَّى بنِ قُصَيِّ",
+    "status": "accepted",
+    "person": "abd-al-uzza-ibn-qusay",
+    "basis": "The printed lineage identifies عبد العزي بن قصي بن كلاب. This decision covers the person only.",
+    "lineage": [
+      "عبد العزي",
+      "قصي",
+      "كلاب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/124-p7",
+    "paragraphHash": "33a2605efafcab4a8a17156ee1b315ac31c68b7b9f4d361814ffaf2638950354",
+    "exact": "عَبْدِ العُزَّى بنِ رِيَاحِ",
+    "status": "accepted",
+    "person": "abd-al-uzza-ibn-riyah",
+    "basis": "The printed lineage identifies عبد العزي بن رياح بن قرط. This decision covers the person only.",
+    "lineage": [
+      "عبد العزي",
+      "رياح",
+      "قرط"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/426-p7",
+    "paragraphHash": "9d776678af002690035d40899a59d0d5bf7730bbfdcdf5d41adb654ec02262ab",
+    "exact": "عَبْدِ عَوْفٍ بنِ غَنْمِ",
+    "status": "accepted",
+    "person": "abd-awf-ibn-ghanm-al-najjari",
+    "basis": "The printed lineage identifies عبد عوف بن غنم بن مالك. This decision covers the person only.",
+    "lineage": [
+      "عبد عوف",
+      "غنم",
+      "مالك"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/68-p2",
+    "paragraphHash": "d8e2cea7e51ad06a15c119080ab31641b4ae46507cd73eaed43c07f664c0ad53",
+    "exact": "عَبْدِ بنِ الحَارِثِ",
+    "status": "accepted",
+    "person": "abd-ibn-al-harith-ibn-zuhrah",
+    "basis": "The printed lineage identifies عبد بن الحارث بن زهره. This decision covers the person only.",
+    "lineage": [
+      "عبد",
+      "الحارث",
+      "زهره"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "3/113-p9",
+    "paragraphHash": "2b17ec24befa71ff7d26c5614991f8bb6beb52f2184f8b7e915c1059d9b91d65",
+    "exact": "عبد مناف بن عبد الدار",
+    "status": "accepted",
+    "person": "abd-manaf-ibn-abd-al-dar",
+    "basis": "The printed lineage identifies عبد مناف بن عبد الدار بن قصي. This decision covers the person only.",
+    "lineage": [
+      "عبد مناف",
+      "عبد الدار",
+      "قصي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/92-p9",
+    "paragraphHash": "c96a4e101f4028b2288432c87aa5b0790b28bafb53730fb553f3cd7d69ed4d88",
+    "exact": "عَبْدِ مَنَافٍ بنِ زُهْرَةَ",
+    "status": "accepted",
+    "person": "abd-manaf-ibn-zuhrah",
+    "basis": "The printed lineage identifies عبد مناف بن زهره بن كلاب. This decision covers the person only.",
+    "lineage": [
+      "عبد مناف",
+      "زهره",
+      "كلاب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/276-p4",
+    "paragraphHash": "cb30dff4b68eca1f44fe50c803875a1a14a5193bd8e7bd7de1eac97cc7825750",
+    "exact": "عَبْدِ شَمْسٍ بنِ عَبْدِ مَنَافٍ",
+    "status": "accepted",
+    "person": "abd-shams-ibn-abd-manaf",
+    "basis": "The printed lineage identifies عبد شمس بن عبد مناف بن قصي. This decision covers the person only.",
+    "lineage": [
+      "عبد شمس",
+      "عبد مناف",
+      "قصي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/323-p3",
+    "paragraphHash": "8d20efa9d4e91b37c2fc8af9af374d7c94a604595b45e0cbca5846f551ece415",
+    "exact": "عَبْدِ اللهِ بنِ عُمَرَ",
+    "status": "accepted",
+    "person": "abdullah-ibn-umar-ibn-makhzum",
+    "basis": "The printed lineage identifies عبد الله بن عمر بن مخزوم. This decision covers the person only.",
+    "lineage": [
+      "عبد الله",
+      "عمر",
+      "مخزوم"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/512-p3",
+    "paragraphHash": "3acefb00a168dbf69a04be2cf22c5a3bfdf4263c6e999c3a63f862b837a7be3e",
+    "exact": "عَدِيِّ بنِ عَمْرِو",
+    "status": "accepted",
+    "person": "adi-ibn-amr",
+    "basis": "The printed lineage identifies عدي بن عمرو بن مالك. This decision covers the person only.",
+    "lineage": [
+      "عدي",
+      "عمرو",
+      "مالك"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/124-p7",
+    "paragraphHash": "33a2605efafcab4a8a17156ee1b315ac31c68b7b9f4d361814ffaf2638950354",
+    "exact": "عَدِيِّ بنِ كَعْبِ",
+    "status": "accepted",
+    "person": "adi-ibn-kaab",
+    "basis": "The printed lineage identifies عدي بن كعب بن لؤي. This decision covers the person only.",
+    "lineage": [
+      "عدي",
+      "كعب",
+      "لؤي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/514-p8",
+    "paragraphHash": "89537f7a55c39a23c8aec6b7212b025e71adab197db6830a3416723dbaaf4416",
+    "exact": "عَدِيِّ بنِ نَوْفَلِ",
+    "status": "accepted",
+    "person": "adi-ibn-nawfal",
+    "basis": "The printed lineage identifies عدي بن نوفل بن عبد مناف. This decision covers the person only.",
+    "lineage": [
+      "عدي",
+      "نوفل",
+      "عبد مناف"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/470-p12",
+    "paragraphHash": "d2b9ad6db26bc6733795c609c1743ff62cc1f62fe8d68f19a436e6cadd830680",
+    "exact": "العَاصِ بنِ أُمَيَّةَ",
+    "status": "accepted",
+    "person": "al-as-ibn-umayya",
+    "basis": "The printed lineage identifies العاص بن اميه بن عبد شمس. This decision covers the person only.",
+    "lineage": [
+      "العاص",
+      "اميه",
+      "عبد شمس"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/27-p3",
+    "paragraphHash": "af26077de26c0f9121d522023540cad21234c662d7792648cc715bfd8f89f5ed",
+    "exact": "الأَسْوَدِ بنِ حَرَامِ",
+    "status": "accepted",
+    "person": "al-aswad-ibn-haram",
+    "basis": "The printed lineage identifies الاسود بن حرام بن عمرو. This decision covers the person only.",
+    "lineage": [
+      "الاسود",
+      "حرام",
+      "عمرو"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "الحَارِثِ بنِ فِهْرِ",
+    "status": "accepted",
+    "person": "al-harith-ibn-fahr",
+    "basis": "The printed lineage identifies الحارث بن فهر بن مالك. This decision covers the person only.",
+    "lineage": [
+      "الحارث",
+      "فهر",
+      "مالك"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/68-p2",
+    "paragraphHash": "d8e2cea7e51ad06a15c119080ab31641b4ae46507cd73eaed43c07f664c0ad53",
+    "exact": "الحَارِثِ بنِ زُهْرَةَ",
+    "status": "accepted",
+    "person": "al-harith-ibn-zuhrah",
+    "basis": "The printed lineage identifies الحارث بن زهره بن كلاب. This decision covers the person only.",
+    "lineage": [
+      "الحارث",
+      "زهره",
+      "كلاب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "الجَرَّاحِ بنِ هِلاَلِ",
+    "status": "accepted",
+    "person": "al-jarrah-ibn-hilal",
+    "basis": "The printed lineage identifies الجراح بن هلال بن اهيب. This decision covers the person only.",
+    "lineage": [
+      "الجراح",
+      "هلال",
+      "اهيب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/323-p3",
+    "paragraphHash": "8d20efa9d4e91b37c2fc8af9af374d7c94a604595b45e0cbca5846f551ece415",
+    "exact": "المُغِيْرَةِ بنِ عَبْدِ اللهِ",
+    "status": "accepted",
+    "person": "al-mughirah-ibn-abdullah-ibn-umar",
+    "basis": "The printed lineage identifies المغيره بن عبد الله بن عمر. This decision covers the person only.",
+    "lineage": [
+      "المغيره",
+      "عبد الله",
+      "عمر"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/256-p1",
+    "paragraphHash": "9f0d7e7e83c1f4cf0bd38b0bfed43df585a4ff37dafeba56cd7be7247abbfb3d",
+    "exact": "المُطَّلِبِ بنِ عَبْدِ مَنَافٍ",
+    "status": "accepted",
+    "person": "al-muttalib-ibn-abd-manaf",
+    "basis": "The printed lineage identifies المطلب بن عبد مناف بن قصي. This decision covers the person only.",
+    "lineage": [
+      "المطلب",
+      "عبد مناف",
+      "قصي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "1/525-p2",
+    "paragraphHash": "97c61a8098ee29a6560198523cbda3dddc6a291892d1e8902f790b4dff5b47ea",
+    "exact": "النعمان بن امرئ القيس",
+    "status": "accepted",
+    "person": "al-numan-ibn-imri-al-qays",
+    "basis": "The printed lineage identifies النعمان بن امرؤ القيس بن زيد. This decision covers the person only.",
+    "lineage": [
+      "النعمان",
+      "امرؤ القيس",
+      "زيد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/336-p1",
+    "paragraphHash": "75e0dba7af8c8650c23d4c48f797d1893795d63a68e27c76c7f3b661e15b67fa",
+    "exact": "النُّعْمَانِ بنِ مَالِكِ",
+    "status": "accepted",
+    "person": "al-numan-ibn-malik",
+    "basis": "The printed lineage identifies النعمان بن مالك بن ثعلبه. This decision covers the person only.",
+    "lineage": [
+      "النعمان",
+      "مالك",
+      "ثعلبه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/523-p5",
+    "paragraphHash": "ea2a3a66d07ce737c76f7270b6a9d64f242a0cfca2f459d538c647e9431df8ae",
+    "exact": "القَيْنِ بنِ كَعْبِ",
+    "status": "accepted",
+    "person": "al-qayn-ibn-kaab",
+    "basis": "The printed lineage identifies القين بن كعب بن سواد. This decision covers the person only.",
+    "lineage": [
+      "القين",
+      "كعب",
+      "سواد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/135-p2",
+    "paragraphHash": "bb391e27e3561e2ec74bdf878e22178daa7862159bb80edf01e1739827020302",
+    "exact": "عَامِرِ بنِ عَمْرِو",
+    "status": "accepted",
+    "person": "amir-ibn-amr",
+    "basis": "The printed lineage identifies عامر بن عمرو بن كعب. This decision covers the person only.",
+    "lineage": [
+      "عامر",
+      "عمرو",
+      "كعب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/195-p8",
+    "paragraphHash": "3d596246ff97442d7af7787aa88aebe76427e099ec2204b993bcbdcb45914086",
+    "exact": "عَامِرِ بنِ غَنْمِ",
+    "status": "accepted",
+    "person": "amir-ibn-ghanm",
+    "basis": "The printed lineage identifies عامر بن غنم بن عدي. This decision covers the person only.",
+    "lineage": [
+      "عامر",
+      "غنم",
+      "عدي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/426-p7",
+    "paragraphHash": "9d776678af002690035d40899a59d0d5bf7730bbfdcdf5d41adb654ec02262ab",
+    "exact": "عَمْرِو بنِ عَبْدِ عَوْفٍ",
+    "status": "accepted",
+    "person": "amr-ibn-abd-awf-al-najjari",
+    "basis": "The printed lineage identifies عمرو بن عبد عوف بن غنم. This decision covers the person only.",
+    "lineage": [
+      "عمرو",
+      "عبد عوف",
+      "غنم"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/79-p5",
+    "paragraphHash": "1531fab6cceb1e2f29be9115541f6c9b21f380b337907564c72cb4eac336e498",
+    "exact": "عَمْرِو بنِ هُصَيْصِ",
+    "status": "accepted",
+    "person": "amr-ibn-husays",
+    "basis": "The printed lineage identifies عمرو بن هصيص بن كعب. This decision covers the person only.",
+    "lineage": [
+      "عمرو",
+      "هصيص",
+      "كعب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/135-p2",
+    "paragraphHash": "bb391e27e3561e2ec74bdf878e22178daa7862159bb80edf01e1739827020302",
+    "exact": "عَمْرِو بنِ كَعْبِ",
+    "status": "accepted",
+    "person": "amr-ibn-kaab",
+    "basis": "The printed lineage identifies عمرو بن كعب بن سعد. This decision covers the person only.",
+    "lineage": [
+      "عمرو",
+      "كعب",
+      "سعد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/512-p3",
+    "paragraphHash": "3acefb00a168dbf69a04be2cf22c5a3bfdf4263c6e999c3a63f862b837a7be3e",
+    "exact": "عَمْرِو بنِ مَالِكِ",
+    "status": "accepted",
+    "person": "amr-ibn-malik",
+    "basis": "The printed lineage identifies عمرو بن مالك بن النجار. This decision covers the person only.",
+    "lineage": [
+      "عمرو",
+      "مالك",
+      "النجار"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/403-p2",
+    "paragraphHash": "a9de4bd8cdd3fba99021d8700372731eda3be1c3ea1fe7eeaab6f6bb95ed1122",
+    "exact": "عَمْرِو بنِ مُقرِّنِ",
+    "status": "accepted",
+    "person": "amr-ibn-muqarrin",
+    "basis": "The printed lineage identifies عمرو بن مقرن بن عائذ. This decision covers the person only.",
+    "lineage": [
+      "عمرو",
+      "مقرن",
+      "عائذ"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/512-p3",
+    "paragraphHash": "3acefb00a168dbf69a04be2cf22c5a3bfdf4263c6e999c3a63f862b837a7be3e",
+    "exact": "عَمْرِو بنِ زَيْدِ مَنَاةَ",
+    "status": "accepted",
+    "person": "amr-ibn-zayd-manah",
+    "basis": "The printed lineage identifies عمرو بن زيد مناه بن عدي. This decision covers the person only.",
+    "lineage": [
+      "عمرو",
+      "زيد مناه",
+      "عدي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "النَّضْرِ بنِ كِنَانَةَ",
+    "status": "accepted",
+    "person": "an-nadr-ibn-kinanah",
+    "basis": "The printed lineage identifies النضر بن كنانه بن خزيمه. This decision covers the person only.",
+    "lineage": [
+      "النضر",
+      "كنانه",
+      "خزيمه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/363-p5",
+    "paragraphHash": "1b0278fef9f118b69e1c610159c66d08477284b96c948a00611f426106eb2b31",
+    "exact": "أَسَدِ بنِ عَبْدِ العُزَّى",
+    "status": "accepted",
+    "person": "asad-ibn-abd-al-uzza",
+    "basis": "The printed lineage identifies اسد بن عبد العزي بن قصي. This decision covers the person only.",
+    "lineage": [
+      "اسد",
+      "عبد العزي",
+      "قصي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/144-p2",
+    "paragraphHash": "f5f1f1c381d280e10f8c16d158572589da621cc1f295a988e3b95edca0a9ee3e",
+    "exact": "أَسَدِ بنِ عَبْدِ اللهِ",
+    "status": "accepted",
+    "person": "asad-ibn-abdullah-ibn-umar",
+    "basis": "The printed lineage identifies اسد بن عبد الله بن عمر. This decision covers the person only.",
+    "lineage": [
+      "اسد",
+      "عبد الله",
+      "عمر"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "ضَبَّةَ بنِ الحَارِثِ",
+    "status": "accepted",
+    "person": "dabbah-ibn-al-harith",
+    "basis": "The printed lineage identifies ضبه بن الحارث بن فهر. This decision covers the person only.",
+    "lineage": [
+      "ضبه",
+      "الحارث",
+      "فهر"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/276-p4",
+    "paragraphHash": "cb30dff4b68eca1f44fe50c803875a1a14a5193bd8e7bd7de1eac97cc7825750",
+    "exact": "ذَكْوَانَ بنِ أُمَيَّةَ",
+    "status": "accepted",
+    "person": "dhakwan-ibn-umayyah",
+    "basis": "The printed lineage identifies ذكوان بن اميه بن عبد شمس. This decision covers the person only.",
+    "lineage": [
+      "ذكوان",
+      "اميه",
+      "عبد شمس"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/195-p8",
+    "paragraphHash": "3d596246ff97442d7af7787aa88aebe76427e099ec2204b993bcbdcb45914086",
+    "exact": "غَنْمِ بنِ عَدِيِّ",
+    "status": "accepted",
+    "person": "ghanm-ibn-adi",
+    "basis": "The printed lineage identifies غنم بن عدي بن النجار. This decision covers the person only.",
+    "lineage": [
+      "غنم",
+      "عدي",
+      "النجار"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/252-p10",
+    "paragraphHash": "e73322b090c7034ed6cf1e33b7d51550e27e7a0395e9eb5539014ed523320cad",
+    "exact": "غَنْمِ بنِ كَعْبِ",
+    "status": "accepted",
+    "person": "ghanm-ibn-kaab",
+    "basis": "The printed lineage identifies غنم بن كعب بن سلمه. This decision covers the person only.",
+    "lineage": [
+      "غنم",
+      "كعب",
+      "سلمه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/426-p7",
+    "paragraphHash": "9d776678af002690035d40899a59d0d5bf7730bbfdcdf5d41adb654ec02262ab",
+    "exact": "غَنْمِ بنِ مَالِكِ",
+    "status": "accepted",
+    "person": "ghanm-ibn-malik",
+    "basis": "The printed lineage identifies غنم بن مالك بن النجار. This decision covers the person only.",
+    "lineage": [
+      "غنم",
+      "مالك",
+      "النجار"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/571-p7",
+    "paragraphHash": "af3a4e606dc74446cca4d1e7f68de5ed26e6418c518dd5990b0511ecb93bfe55",
+    "exact": "حَبِيْبِ بنِ رَبِيْعَةَ",
+    "status": "accepted",
+    "person": "habib-ibn-rabiah",
+    "basis": "The printed lineage identifies حبيب بن ربيعه بن عبد شمس. This decision covers the person only.",
+    "lineage": [
+      "حبيب",
+      "ربيعه",
+      "عبد شمس"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "3/58-p8",
+    "paragraphHash": "02b34b06d92896da493d21c7ca4eee93fc5665bb8e351c796132cdbc1d9eab0d",
+    "exact": "حبيب بن وهب",
+    "status": "accepted",
+    "person": "habib-ibn-wahb",
+    "basis": "The printed lineage identifies حبيب بن وهب بن حذافه. This decision covers the person only.",
+    "lineage": [
+      "حبيب",
+      "وهب",
+      "حذافه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/27-p3",
+    "paragraphHash": "af26077de26c0f9121d522023540cad21234c662d7792648cc715bfd8f89f5ed",
+    "exact": "حَرَامِ بنِ عَمْرِو",
+    "status": "accepted",
+    "person": "haram-ibn-amr",
+    "basis": "The printed lineage identifies حرام بن عمرو بن زيد مناه. This decision covers the person only.",
+    "lineage": [
+      "حرام",
+      "عمرو",
+      "زيد مناه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/195-p8",
+    "paragraphHash": "3d596246ff97442d7af7787aa88aebe76427e099ec2204b993bcbdcb45914086",
+    "exact": "حَرَامِ بنِ جُنْدَبِ",
+    "status": "accepted",
+    "person": "haram-ibn-jundub",
+    "basis": "The printed lineage identifies حرام بن جندب بن عامر. This decision covers the person only.",
+    "lineage": [
+      "حرام",
+      "جندب",
+      "عامر"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/324-p11",
+    "paragraphHash": "b6cba069460aee67d3e771f0a3c1aa9d1c23601954d7d317e5d7190978fb3360",
+    "exact": "حَرَامِ بنِ كَعْبِ",
+    "status": "accepted",
+    "person": "haram-ibn-kaab",
+    "basis": "The printed lineage identifies حرام بن كعب بن غنم. This decision covers the person only.",
+    "lineage": [
+      "حرام",
+      "كعب",
+      "غنم"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "1/434-p1",
+    "paragraphHash": "f54ee3d63e8d29920642d2c40069c20545f347e6e0d49bd2b5f9bac44a622e96",
+    "exact": "حرام بن ثعلبة",
+    "status": "accepted",
+    "person": "haram-ibn-thalabah",
+    "basis": "The printed lineage identifies حرام بن ثعلبه بن حرام. This decision covers the person only.",
+    "lineage": [
+      "حرام",
+      "ثعلبه",
+      "حرام"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/102-p2",
+    "paragraphHash": "4b4c4c77eecb64e01343a14bc0b3c1848bffa1a1a5057295e65315612ba24424",
+    "exact": "حَارِثَةَ بنِ أَبِي حَزِيْمَةَ",
+    "status": "accepted",
+    "person": "harithah-ibn-abi-huzaymah",
+    "basis": "The printed lineage identifies حارثه بن ابو حزيمه بن ثعلبه. This decision covers the person only.",
+    "lineage": [
+      "حارثه",
+      "ابو حزيمه",
+      "ثعلبه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/118-p1",
+    "paragraphHash": "2258326460b9b13a4d5de06ed8bee62a1fb799aea3eb0f7248b4afad42802e5d",
+    "exact": "هَاشِمِ بنِ عَبْدِ مَنَافٍ",
+    "status": "accepted",
+    "person": "hashim-ibn-abd-manaf",
+    "basis": "The printed lineage identifies هاشم بن عبد مناف بن قصي. This decision covers the person only.",
+    "lineage": [
+      "هاشم",
+      "عبد مناف",
+      "قصي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/79-p5",
+    "paragraphHash": "1531fab6cceb1e2f29be9115541f6c9b21f380b337907564c72cb4eac336e498",
+    "exact": "هَاشِمِ بنِ سُعَيْدِ",
+    "status": "accepted",
+    "person": "hashim-ibn-said-al-sahmi",
+    "basis": "The printed lineage identifies هاشم بن سعيد بن سعد. This decision covers the person only.",
+    "lineage": [
+      "هاشم",
+      "سعيد",
+      "سعد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/406-p14",
+    "paragraphHash": "15cb6c925a84de5e6e3099c600c2d0e7a67b71f26985e3a99e9ce59fd359bfbc",
+    "exact": "هِلاَلِ بنِ عَبْدِ اللهِ",
+    "status": "accepted",
+    "person": "hilal-ibn-abdullah-al-makhzumi",
+    "basis": "The printed lineage identifies هلال بن عبد الله بن عمر. This decision covers the person only.",
+    "lineage": [
+      "هلال",
+      "عبد الله",
+      "عمر"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/384-p6",
+    "paragraphHash": "a88cb4b41136b78fce654c17c440d05231ee1df2fcafac6fc8c2af4b39203494",
+    "exact": "هِلاَلِ بنِ مَالِكِ",
+    "status": "accepted",
+    "person": "hilal-ibn-malik",
+    "basis": "The printed lineage identifies هلال بن مالك بن ضبه. This decision covers the person only.",
+    "lineage": [
+      "هلال",
+      "مالك",
+      "ضبه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "هِلاَلِ بنِ أُهَيْبِ",
+    "status": "accepted",
+    "person": "hilal-ibn-uhayb",
+    "basis": "The printed lineage identifies هلال بن اهيب بن ضبه. This decision covers the person only.",
+    "lineage": [
+      "هلال",
+      "اهيب",
+      "ضبه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/562-p15",
+    "paragraphHash": "6a1a7249a89e527dbdb55a6cfc95bf84a19721d0454bc4ba6bbd6fd303ced14d",
+    "exact": "حُذَافَةَ بنِ جُمَحِ",
+    "status": "accepted",
+    "person": "hudhafah-ibn-jumah",
+    "basis": "The printed lineage identifies حذافه بن جمح بن عمرو. This decision covers the person only.",
+    "lineage": [
+      "حذافه",
+      "جمح",
+      "عمرو"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/79-p5",
+    "paragraphHash": "1531fab6cceb1e2f29be9115541f6c9b21f380b337907564c72cb4eac336e498",
+    "exact": "هُصَيْصِ بنِ كَعْبِ",
+    "status": "accepted",
+    "person": "husays-ibn-kaab",
+    "basis": "The printed lineage identifies هصيص بن كعب بن لؤي. This decision covers the person only.",
+    "lineage": [
+      "هصيص",
+      "كعب",
+      "لؤي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "إِلْيَاسَ بنِ مُضَرَ",
+    "status": "accepted",
+    "person": "ilias-ibn-mudar",
+    "basis": "The printed lineage identifies الياس بن مضر بن نزار. This decision covers the person only.",
+    "lineage": [
+      "الياس",
+      "مضر",
+      "نزار"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/220-p2",
+    "paragraphHash": "4a5bf5e5f9e1ac5bfc1994efade679dcfaa878b5f174d03d609535acfb9e9141",
+    "exact": "امْرِئِ القَيْسِ بنِ عَامِرِ",
+    "status": "accepted",
+    "person": "imru-al-qays-ibn-amir",
+    "basis": "The printed lineage identifies امرؤ القيس بن عامر بن النعمان. This decision covers the person only.",
+    "lineage": [
+      "امرؤ القيس",
+      "عامر",
+      "النعمان"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/318-p2",
+    "paragraphHash": "2d5142fd141a39cb496df7872f3b35fae75d7d7520519812d4a5c3e25fd15bbe",
+    "exact": "امْرِئِ القَيْسِ بنِ مَالِكِ",
+    "status": "accepted",
+    "person": "imru-al-qays-ibn-malik-al-aghar",
+    "basis": "The printed lineage identifies امرؤ القيس بن مالك بن ثعلبه. This decision covers the person only.",
+    "lineage": [
+      "امرؤ القيس",
+      "مالك",
+      "ثعلبه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "1/525-p2",
+    "paragraphHash": "97c61a8098ee29a6560198523cbda3dddc6a291892d1e8902f790b4dff5b47ea",
+    "exact": "امرئ القيس بن زيد",
+    "status": "accepted",
+    "person": "imru-al-qays-ibn-zayd",
+    "basis": "The printed lineage identifies امرؤ القيس بن زيد بن عبد الاشهل. This decision covers the person only.",
+    "lineage": [
+      "امرؤ القيس",
+      "زيد",
+      "عبد الاشهل"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/562-p15",
+    "paragraphHash": "6a1a7249a89e527dbdb55a6cfc95bf84a19721d0454bc4ba6bbd6fd303ced14d",
+    "exact": "جُمَحِ بنِ عَمْرِو",
+    "status": "accepted",
+    "person": "jumah-ibn-amr",
+    "basis": "The printed lineage identifies جمح بن عمرو بن هصيص. This decision covers the person only.",
+    "lineage": [
+      "جمح",
+      "عمرو",
+      "هصيص"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/195-p8",
+    "paragraphHash": "3d596246ff97442d7af7787aa88aebe76427e099ec2204b993bcbdcb45914086",
+    "exact": "جُنْدَبِ بنِ عَامِرِ",
+    "status": "accepted",
+    "person": "jundub-ibn-amir",
+    "basis": "The printed lineage identifies جندب بن عامر بن غنم. This decision covers the person only.",
+    "lineage": [
+      "جندب",
+      "عامر",
+      "غنم"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/220-p2",
+    "paragraphHash": "4a5bf5e5f9e1ac5bfc1994efade679dcfaa878b5f174d03d609535acfb9e9141",
+    "exact": "كَعْبِ بنِ عَبْدِ العُزَّى",
+    "status": "accepted",
+    "person": "kaab-ibn-abd-al-uzza",
+    "basis": "The printed lineage identifies كعب بن عبد العزي بن يزيد. This decision covers the person only.",
+    "lineage": [
+      "كعب",
+      "عبد العزي",
+      "يزيد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/252-p10",
+    "paragraphHash": "e73322b090c7034ed6cf1e33b7d51550e27e7a0395e9eb5539014ed523320cad",
+    "exact": "كَعْبِ بنِ غَنْمِ",
+    "status": "accepted",
+    "person": "kaab-ibn-ghanm",
+    "basis": "The printed lineage identifies كعب بن غنم بن كعب. This decision covers the person only.",
+    "lineage": [
+      "كعب",
+      "غنم",
+      "كعب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/23-p10",
+    "paragraphHash": "4b7e94b074728f5750ab9b07d9230870d4922d098d81a180a47672d829f455e5",
+    "exact": "كَعْبِ بنِ لُؤَيِّ",
+    "status": "accepted",
+    "person": "kaab-ibn-luay",
+    "basis": "The printed lineage identifies كعب بن لؤي بن غالب. This decision covers the person only.",
+    "lineage": [
+      "كعب",
+      "لؤي",
+      "غالب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/23-p10",
+    "paragraphHash": "4b7e94b074728f5750ab9b07d9230870d4922d098d81a180a47672d829f455e5",
+    "exact": "كَعْبِ بنِ سَعْدِ",
+    "status": "accepted",
+    "person": "kaab-ibn-saad",
+    "basis": "The printed lineage identifies كعب بن سعد بن تيم. This decision covers the person only.",
+    "lineage": [
+      "كعب",
+      "سعد",
+      "تيم"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/523-p5",
+    "paragraphHash": "ea2a3a66d07ce737c76f7270b6a9d64f242a0cfca2f459d538c647e9431df8ae",
+    "exact": "كَعْبِ بنِ سَوَادِ",
+    "status": "accepted",
+    "person": "kaab-ibn-sawad",
+    "basis": "The printed lineage identifies كعب بن سواد بن غنم. This decision covers the person only.",
+    "lineage": [
+      "كعب",
+      "سواد",
+      "غنم"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/567-p3",
+    "paragraphHash": "e84dc6b995218af28a10700dbfc33f118e9e2dd10d555abeb61bb22ced5d5220",
+    "exact": "خَلَفِ بنِ وَهْبِ",
+    "status": "accepted",
+    "person": "khalaf-ibn-wahb",
+    "basis": "The printed lineage identifies خلف بن وهب بن حذافه. This decision covers the person only.",
+    "lineage": [
+      "خلف",
+      "وهب",
+      "حذافه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "1/463-p3",
+    "paragraphHash": "c8327f028d53b77ab970aaa8a2ab5698f41ba91a68c9de5ec62bb2457aafd7de",
+    "exact": "خالد بن زيد",
+    "status": "accepted",
+    "person": "khalid-ibn-zayd-al-najjari",
+    "basis": "The printed lineage identifies خالد بن زيد بن حرام. This decision covers the person only.",
+    "lineage": [
+      "خالد",
+      "زيد",
+      "حرام"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "خُزَيْمَةَ بنِ مُدْرِكَةَ",
+    "status": "accepted",
+    "person": "khuzayma-ibn-mudrika",
+    "basis": "The printed lineage identifies خزيمه بن مدركه بن الياس. This decision covers the person only.",
+    "lineage": [
+      "خزيمه",
+      "مدركه",
+      "الياس"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "1/29-p7",
+    "paragraphHash": "c4444ac6c31bdcd1ea4a1e20ea71834c937350c70a79765cd1e22da6b82d0f41",
+    "exact": "كلاب بن مرة",
+    "status": "accepted",
+    "person": "kilab-ibn-murrah",
+    "basis": "The printed lineage identifies كلاب بن مره بن كعب. This decision covers the person only.",
+    "lineage": [
+      "كلاب",
+      "مره",
+      "كعب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "كِنَانَةَ بنِ خُزَيْمَةَ",
+    "status": "accepted",
+    "person": "kinanah-ibn-khuzayma",
+    "basis": "The printed lineage identifies كنانه بن خزيمه بن مدركه. This decision covers the person only.",
+    "lineage": [
+      "كنانه",
+      "خزيمه",
+      "مدركه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "3/59-p4",
+    "paragraphHash": "72cf41fbb45ff5aa8ac526370232a30fd5d7d7c356ebd2bd17aef1565dbc92d3",
+    "exact": "لوذان بن عبد ود",
+    "status": "accepted",
+    "person": "lawdhan-ibn-abd-wudd",
+    "basis": "The printed lineage identifies لوذان بن عبد ود بن زيد. This decision covers the person only.",
+    "lineage": [
+      "لوذان",
+      "عبد ود",
+      "زيد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/426-p7",
+    "paragraphHash": "9d776678af002690035d40899a59d0d5bf7730bbfdcdf5d41adb654ec02262ab",
+    "exact": "لُوْذَانَ بنِ عَمْرِو",
+    "status": "accepted",
+    "person": "lawdhan-ibn-amr",
+    "basis": "The printed lineage identifies لوذان بن عمرو بن عبد عوف. This decision covers the person only.",
+    "lineage": [
+      "لوذان",
+      "عمرو",
+      "عبد عوف"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/323-p3",
+    "paragraphHash": "8d20efa9d4e91b37c2fc8af9af374d7c94a604595b45e0cbca5846f551ece415",
+    "exact": "مَخْزُوْمِ بنِ يَقَظَةَ",
+    "status": "accepted",
+    "person": "makhzum-ibn-yaqzah",
+    "basis": "The printed lineage identifies مخزوم بن يقظه بن مره. This decision covers the person only.",
+    "lineage": [
+      "مخزوم",
+      "يقظه",
+      "مره"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/384-p6",
+    "paragraphHash": "a88cb4b41136b78fce654c17c440d05231ee1df2fcafac6fc8c2af4b39203494",
+    "exact": "مَالِكِ بنِ ضَبَّةَ",
+    "status": "accepted",
+    "person": "malik-ibn-dabbah",
+    "basis": "The printed lineage identifies مالك بن ضبه بن الحارث. This decision covers the person only.",
+    "lineage": [
+      "مالك",
+      "ضبه",
+      "الحارث"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/318-p2",
+    "paragraphHash": "2d5142fd141a39cb496df7872f3b35fae75d7d7520519812d4a5c3e25fd15bbe",
+    "exact": "مَالِكِ بنِ ثَعْلَبَةَ",
+    "status": "accepted",
+    "person": "malik-ibn-thalabah",
+    "basis": "The printed lineage identifies مالك بن ثعلبه بن كعب. This decision covers the person only.",
+    "lineage": [
+      "مالك",
+      "ثعلبه",
+      "كعب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/389-p8",
+    "paragraphHash": "5d394b0955662dac837554d4d4d4040011f278a064013b16ce66df60dfacfff3",
+    "exact": "مُعَاوِيَةَ بنِ عَمْرِو",
+    "status": "accepted",
+    "person": "muawiyah-ibn-amr",
+    "basis": "The printed lineage identifies معاويه بن عمرو بن مالك. This decision covers the person only.",
+    "lineage": [
+      "معاويه",
+      "عمرو",
+      "مالك"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "مُضَرَ بنِ نِزَارِ",
+    "status": "accepted",
+    "person": "mudar-ibn-nizar",
+    "basis": "The printed lineage identifies مضر بن نزار بن معد. This decision covers the person only.",
+    "lineage": [
+      "مضر",
+      "نزار",
+      "معد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "مُدْرِكَةَ بنِ إِلْيَاسَ",
+    "status": "accepted",
+    "person": "mudrika-ibn-ilias",
+    "basis": "The printed lineage identifies مدركه بن الياس بن مضر. This decision covers the person only.",
+    "lineage": [
+      "مدركه",
+      "الياس",
+      "مضر"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/23-p10",
+    "paragraphHash": "4b7e94b074728f5750ab9b07d9230870d4922d098d81a180a47672d829f455e5",
+    "exact": "مُرَّةَ بنِ كَعْبِ",
+    "status": "accepted",
+    "person": "murrah-ibn-kaab",
+    "basis": "The printed lineage identifies مره بن كعب بن لؤي. This decision covers the person only.",
+    "lineage": [
+      "مره",
+      "كعب",
+      "لؤي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/340-p11",
+    "paragraphHash": "83192f837976ecc8e170e677e90578bdd42a4ef8c6ef354e23afbb50242787c0",
+    "exact": "نَافِعِ بنِ امْرِئِ القَيْسِ",
+    "status": "accepted",
+    "person": "nafi-ibn-imri-al-qays",
+    "basis": "The printed lineage identifies نافع بن امرؤ القيس بن زيد. This decision covers the person only.",
+    "lineage": [
+      "نافع",
+      "امرؤ القيس",
+      "زيد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/514-p8",
+    "paragraphHash": "89537f7a55c39a23c8aec6b7212b025e71adab197db6830a3416723dbaaf4416",
+    "exact": "نَوْفَلِ بنِ عَبْدِ مَنَافٍ",
+    "status": "accepted",
+    "person": "nawfal-ibn-abd-manaf",
+    "basis": "The printed lineage identifies نوفل بن عبد مناف بن قصي. This decision covers the person only.",
+    "lineage": [
+      "نوفل",
+      "عبد مناف",
+      "قصي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "نِزَارِ بنِ مَعَدِّ",
+    "status": "accepted",
+    "person": "nizar-ibn-maad",
+    "basis": "The printed lineage identifies نزار بن معد بن عدنان. This decision covers the person only.",
+    "lineage": [
+      "نزار",
+      "معد",
+      "عدنان"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/336-p1",
+    "paragraphHash": "75e0dba7af8c8650c23d4c48f797d1893795d63a68e27c76c7f3b661e15b67fa",
+    "exact": "قَيْسِ بنِ زَيْدِ",
+    "status": "accepted",
+    "person": "qais-ibn-zayd",
+    "basis": "The printed lineage identifies قيس بن زيد بن النعمان. This decision covers the person only.",
+    "lineage": [
+      "قيس",
+      "زيد",
+      "النعمان"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/124-p7",
+    "paragraphHash": "33a2605efafcab4a8a17156ee1b315ac31c68b7b9f4d361814ffaf2638950354",
+    "exact": "قُرْطِ بنِ رَزَاحِ",
+    "status": "accepted",
+    "person": "qurt-ibn-razah",
+    "basis": "The printed lineage identifies قرط بن رزاح بن عدي. This decision covers the person only.",
+    "lineage": [
+      "قرط",
+      "رزاح",
+      "عدي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/41-p2",
+    "paragraphHash": "d519eaa72a1a213d27d81a0f9ef425a46937d746abcce1f3d32c795e5da926c4",
+    "exact": "قُصَيِّ بنِ كِلاَبِ",
+    "status": "accepted",
+    "person": "qusay-ibn-kilab",
+    "basis": "The printed lineage identifies قصي بن كلاب بن مره. This decision covers the person only.",
+    "lineage": [
+      "قصي",
+      "كلاب",
+      "مره"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/164-p8",
+    "paragraphHash": "62e8675a5ac5f7ada5d0612f8f5da593148ffc6643a63322c08adbc4fd674c42",
+    "exact": "رَبِيْعَةَ بنِ عَبْدِ شَمْسٍ",
+    "status": "accepted",
+    "person": "rabiah-ibn-abd-shams",
+    "basis": "The printed lineage identifies ربيعه بن عبد شمس بن عبد مناف. This decision covers the person only.",
+    "lineage": [
+      "ربيعه",
+      "عبد شمس",
+      "عبد مناف"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/384-p6",
+    "paragraphHash": "a88cb4b41136b78fce654c17c440d05231ee1df2fcafac6fc8c2af4b39203494",
+    "exact": "رَبِيْعَةَ بنِ هِلاَلِ",
+    "status": "accepted",
+    "person": "rabiah-ibn-hilal",
+    "basis": "The printed lineage identifies ربيعه بن هلال بن مالك. This decision covers the person only.",
+    "lineage": [
+      "ربيعه",
+      "هلال",
+      "مالك"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/124-p7",
+    "paragraphHash": "33a2605efafcab4a8a17156ee1b315ac31c68b7b9f4d361814ffaf2638950354",
+    "exact": "رَزَاحِ بنِ عَدِيِّ",
+    "status": "accepted",
+    "person": "razah-ibn-adi",
+    "basis": "The printed lineage identifies رزاح بن عدي بن كعب. This decision covers the person only.",
+    "lineage": [
+      "رزاح",
+      "عدي",
+      "كعب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/124-p7",
+    "paragraphHash": "33a2605efafcab4a8a17156ee1b315ac31c68b7b9f4d361814ffaf2638950354",
+    "exact": "رِيَاحِ بنِ قُرْطِ",
+    "status": "accepted",
+    "person": "riyah-ibn-qurt",
+    "basis": "The printed lineage identifies رياح بن قرط بن رزاح. This decision covers the person only.",
+    "lineage": [
+      "رياح",
+      "قرط",
+      "رزاح"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/79-p5",
+    "paragraphHash": "1531fab6cceb1e2f29be9115541f6c9b21f380b337907564c72cb4eac336e498",
+    "exact": "سَعْدِ بنِ سَهْمِ",
+    "status": "accepted",
+    "person": "saad-ibn-sahm",
+    "basis": "The printed lineage identifies سعد بن سهم بن عمرو. This decision covers the person only.",
+    "lineage": [
+      "سعد",
+      "سهم",
+      "عمرو"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/23-p10",
+    "paragraphHash": "4b7e94b074728f5750ab9b07d9230870d4922d098d81a180a47672d829f455e5",
+    "exact": "سَعْدِ بنِ تَيْمِ",
+    "status": "accepted",
+    "person": "saad-ibn-taym",
+    "basis": "The printed lineage identifies سعد بن تيم بن مره. This decision covers the person only.",
+    "lineage": [
+      "سعد",
+      "تيم",
+      "مره"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/79-p5",
+    "paragraphHash": "1531fab6cceb1e2f29be9115541f6c9b21f380b337907564c72cb4eac336e498",
+    "exact": "سَهْمِ بنِ عَمْرِو",
+    "status": "accepted",
+    "person": "sahm-ibn-amr",
+    "basis": "The printed lineage identifies سهم بن عمرو بن هصيص. This decision covers the person only.",
+    "lineage": [
+      "سهم",
+      "عمرو",
+      "هصيص"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/79-p5",
+    "paragraphHash": "1531fab6cceb1e2f29be9115541f6c9b21f380b337907564c72cb4eac336e498",
+    "exact": "سُعَيْدِ بنِ سَعْدِ",
+    "status": "accepted",
+    "person": "said-ibn-saad-al-sahmi",
+    "basis": "The printed lineage identifies سعيد بن سعد بن سهم. This decision covers the person only.",
+    "lineage": [
+      "سعيد",
+      "سعد",
+      "سهم"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/267-p1",
+    "paragraphHash": "ff890f29f3e74cb6eaf5f021482cd80c26db5efd6ba8f09f6a60673b0b4dab6f",
+    "exact": "صَخْرِ بنِ خَنْسَاءَ",
+    "status": "accepted",
+    "person": "sakhr-ibn-khansa",
+    "basis": "The printed lineage identifies صخر بن خنساء بن سنان. This decision covers the person only.",
+    "lineage": [
+      "صخر",
+      "خنساء",
+      "سنان"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/523-p5",
+    "paragraphHash": "ea2a3a66d07ce737c76f7270b6a9d64f242a0cfca2f459d538c647e9431df8ae",
+    "exact": "سَوَادِ بنِ غَنْمِ",
+    "status": "accepted",
+    "person": "sawad-ibn-ghanm",
+    "basis": "The printed lineage identifies سواد بن غنم بن كعب. This decision covers the person only.",
+    "lineage": [
+      "سواد",
+      "غنم",
+      "كعب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/308-p7",
+    "paragraphHash": "f4148a54b1035e9e3f3bcb104dc88f568e9c53ddf0e839b4f6eb75b30f405bb8",
+    "exact": "شَمَّاسِ بنِ زُهَيْرِ",
+    "status": "accepted",
+    "person": "shammas-ibn-zuhayr",
+    "basis": "The printed lineage identifies شماس بن زهير بن مالك. This decision covers the person only.",
+    "lineage": [
+      "شماس",
+      "زهير",
+      "مالك"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/23-p10",
+    "paragraphHash": "4b7e94b074728f5750ab9b07d9230870d4922d098d81a180a47672d829f455e5",
+    "exact": "تَيْمِ بنِ مُرَّةَ",
+    "status": "accepted",
+    "person": "taym-ibn-murrah",
+    "basis": "The printed lineage identifies تيم بن مره بن كعب. This decision covers the person only.",
+    "lineage": [
+      "تيم",
+      "مره",
+      "كعب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/378-p7",
+    "paragraphHash": "a501855ffe8728e5394b3cbc8d8dbd8bbb0685948058f088690bdcc6bbacf861",
+    "exact": "ثَعْلَبَةَ بنِ غَنْمِ",
+    "status": "accepted",
+    "person": "thalabah-ibn-ghanm",
+    "basis": "The printed lineage identifies ثعلبه بن غنم بن مالك. This decision covers the person only.",
+    "lineage": [
+      "ثعلبه",
+      "غنم",
+      "مالك"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/189-p7",
+    "paragraphHash": "0c97fc5b71fab5cc1762eb81a5e6fed5ac42e71f40f0b1a355a075845a1b3a4d",
+    "exact": "ثَعْلَبَةَ بنِ حَرَامِ",
+    "status": "accepted",
+    "person": "thalabah-ibn-haram",
+    "basis": "The printed lineage identifies ثعلبه بن حرام بن كعب. This decision covers the person only.",
+    "lineage": [
+      "ثعلبه",
+      "حرام",
+      "كعب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/385-p9",
+    "paragraphHash": "449a05039150293471ca655912f30834edf63b9e46b5f3d2ab62421cac9e5ad2",
+    "exact": "ثَعْلَبَةَ بنِ مَالِكِ",
+    "status": "accepted",
+    "person": "thalabah-ibn-malik",
+    "basis": "The printed lineage identifies ثعلبه بن مالك بن ربيعه. This decision covers the person only.",
+    "lineage": [
+      "ثعلبه",
+      "مالك",
+      "ربيعه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/299-p3",
+    "paragraphHash": "75186af027a43a95e893724fc89d7682c519acfe255463dfe6d28ff566de2857",
+    "exact": "عُدَسَ بنِ عُبَيْدِ",
+    "status": "accepted",
+    "person": "udas-ibn-ubayd",
+    "basis": "The printed lineage identifies عدس بن عبيد بن ثعلبه. This decision covers the person only.",
+    "lineage": [
+      "عدس",
+      "عبيد",
+      "ثعلبه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/92-p9",
+    "paragraphHash": "c96a4e101f4028b2288432c87aa5b0790b28bafb53730fb553f3cd7d69ed4d88",
+    "exact": "أُهَيْبِ بن عَبْدِ مَنَافٍ",
+    "status": "accepted",
+    "person": "uhayb-ibn-abd-manaf",
+    "basis": "The printed lineage identifies اهيب بن عبد مناف بن زهره. This decision covers the person only.",
+    "lineage": [
+      "اهيب",
+      "عبد مناف",
+      "زهره"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "أُهَيْبِ بنِ ضَبَّةَ",
+    "status": "accepted",
+    "person": "uhayb-ibn-dabbah",
+    "basis": "The printed lineage identifies اهيب بن ضبه بن الحارث. This decision covers the person only.",
+    "lineage": [
+      "اهيب",
+      "ضبه",
+      "الحارث"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/323-p3",
+    "paragraphHash": "8d20efa9d4e91b37c2fc8af9af374d7c94a604595b45e0cbca5846f551ece415",
+    "exact": "عُمَرَ بنِ مَخْزُوْمِ",
+    "status": "accepted",
+    "person": "umar-ibn-makhzum",
+    "basis": "The printed lineage identifies عمر بن مخزوم بن يقظه. This decision covers the person only.",
+    "lineage": [
+      "عمر",
+      "مخزوم",
+      "يقظه"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/276-p4",
+    "paragraphHash": "cb30dff4b68eca1f44fe50c803875a1a14a5193bd8e7bd7de1eac97cc7825750",
+    "exact": "أُمَيَّةَ بنِ عَبْدِ شَمْسٍ",
+    "status": "accepted",
+    "person": "umayya-ibn-abd-shams",
+    "basis": "The printed lineage identifies اميه بن عبد شمس بن عبد مناف. This decision covers the person only.",
+    "lineage": [
+      "اميه",
+      "عبد شمس",
+      "عبد مناف"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/10-p8",
+    "paragraphHash": "bd2e5ce2b46e45a9e0b06510035f05de825543115a15284ec8f7579806688323",
+    "exact": "عُثْمَانَ بنِ عَبْدِ الدَّارِ",
+    "status": "accepted",
+    "person": "uthman-ibn-abd-al-dar",
+    "basis": "The printed lineage identifies عثمان بن عبد الدار بن قصي. This decision covers the person only.",
+    "lineage": [
+      "عثمان",
+      "عبد الدار",
+      "قصي"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/562-p15",
+    "paragraphHash": "6a1a7249a89e527dbdb55a6cfc95bf84a19721d0454bc4ba6bbd6fd303ced14d",
+    "exact": "وَهْبِ بنِ حُذَافَةَ",
+    "status": "accepted",
+    "person": "wahb-ibn-hudhafah",
+    "basis": "The printed lineage identifies وهب بن حذافه بن جمح. This decision covers the person only.",
+    "lineage": [
+      "وهب",
+      "حذافه",
+      "جمح"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/337-p1",
+    "paragraphHash": "b16c7db7fa63deffa5e7425f0cbf04c147d04257c05745a4ba675f91d156f009",
+    "exact": "وَقْشِ بنِ زُغْبَةَ",
+    "status": "accepted",
+    "person": "waqsh-ibn-zughbah",
+    "basis": "The printed lineage identifies وقش بن زغبه بن زعوراء. This decision covers the person only.",
+    "lineage": [
+      "وقش",
+      "زغبه",
+      "زعوراء"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/323-p3",
+    "paragraphHash": "8d20efa9d4e91b37c2fc8af9af374d7c94a604595b45e0cbca5846f551ece415",
+    "exact": "يَقَظَةَ بنِ مُرَّةَ",
+    "status": "accepted",
+    "person": "yaqzah-ibn-murrah",
+    "basis": "The printed lineage identifies يقظه بن مره بن كعب. This decision covers the person only.",
+    "lineage": [
+      "يقظه",
+      "مره",
+      "كعب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/220-p2",
+    "paragraphHash": "4a5bf5e5f9e1ac5bfc1994efade679dcfaa878b5f174d03d609535acfb9e9141",
+    "exact": "يَزِيْدَ بنِ امْرِئِ القَيْسِ",
+    "status": "accepted",
+    "person": "yazid-ibn-imri-al-qays",
+    "basis": "The printed lineage identifies يزيد بن امرؤ القيس بن عامر. This decision covers the person only.",
+    "lineage": [
+      "يزيد",
+      "امرؤ القيس",
+      "عامر"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/336-p1",
+    "paragraphHash": "75e0dba7af8c8650c23d4c48f797d1893795d63a68e27c76c7f3b661e15b67fa",
+    "exact": "زَيْدِ بنِ النُّعْمَانِ",
+    "status": "accepted",
+    "person": "zayd-ibn-al-numan",
+    "basis": "The printed lineage identifies زيد بن النعمان بن مالك. This decision covers the person only.",
+    "lineage": [
+      "زيد",
+      "النعمان",
+      "مالك"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "1/430-p2",
+    "paragraphHash": "d26554fb45316b4e3d5d66d0849ae680e0f28a8b734c9c63ffe12dde151fe4f5",
+    "exact": "زيد بن حرام",
+    "status": "accepted",
+    "person": "zayd-ibn-haram-ibn-kaab",
+    "basis": "The printed lineage identifies زيد بن حرام بن كعب. This decision covers the person only.",
+    "lineage": [
+      "زيد",
+      "حرام",
+      "كعب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/195-p8",
+    "paragraphHash": "3d596246ff97442d7af7787aa88aebe76427e099ec2204b993bcbdcb45914086",
+    "exact": "زَيْدِ بنِ حَرَامِ",
+    "status": "accepted",
+    "person": "zayd-ibn-haram",
+    "basis": "The printed lineage identifies زيد بن حرام بن جندب. This decision covers the person only.",
+    "lineage": [
+      "زيد",
+      "حرام",
+      "جندب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/389-p8",
+    "paragraphHash": "5d394b0955662dac837554d4d4d4040011f278a064013b16ce66df60dfacfff3",
+    "exact": "زَيْدِ بنِ مُعَاوِيَةَ",
+    "status": "accepted",
+    "person": "zayd-ibn-muawiyah",
+    "basis": "The printed lineage identifies زيد بن معاويه بن عمرو. This decision covers the person only.",
+    "lineage": [
+      "زيد",
+      "معاويه",
+      "عمرو"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/512-p3",
+    "paragraphHash": "3acefb00a168dbf69a04be2cf22c5a3bfdf4263c6e999c3a63f862b837a7be3e",
+    "exact": "زَيْدِ مَنَاةَ بنِ عَدِيِّ",
+    "status": "accepted",
+    "person": "zayd-manah-ibn-adi",
+    "basis": "The printed lineage identifies زيد مناه بن عدي بن عمرو. This decision covers the person only.",
+    "lineage": [
+      "زيد مناه",
+      "عدي",
+      "عمرو"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/339-p3",
+    "paragraphHash": "d1a59d7464a762781b86e8b063f5e7c87437e0a066a5f3bbe8e4880a2ff47f9b",
+    "exact": "زُغْبَةَ بنِ زَعُوْرَاءَ",
+    "status": "accepted",
+    "person": "zughbah-ibn-zaura",
+    "basis": "The printed lineage identifies زغبه بن زعوراء بن عبد الاشهل. This decision covers the person only.",
+    "lineage": [
+      "زغبه",
+      "زعوراء",
+      "عبد الاشهل"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/68-p2",
+    "paragraphHash": "d8e2cea7e51ad06a15c119080ab31641b4ae46507cd73eaed43c07f664c0ad53",
+    "exact": "زُهْرَةَ بنِ كِلاَبِ",
+    "status": "accepted",
+    "person": "zuhrah-ibn-kilab",
+    "basis": "The printed lineage identifies زهره بن كلاب بن مره. This decision covers the person only.",
+    "lineage": [
+      "زهره",
+      "كلاب",
+      "مره"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/220-p2",
+    "paragraphHash": "4a5bf5e5f9e1ac5bfc1994efade679dcfaa878b5f174d03d609535acfb9e9141",
+    "exact": "عَبْدِ العُزَّى بنِ يَزِيْدَ",
+    "status": "accepted",
+    "person": "abd-al-uzza-ibn-yazid",
+    "basis": "The printed lineage identifies عبد العزى بن يزيد بن امرئ القيس. This decision covers the person only.",
+    "lineage": [
+      "عبد العزى",
+      "يزيد",
+      "امرئ القيس"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/18-p11",
+    "paragraphHash": "11edd357d3613d2457928ba30f27d68006bc91aa64a170ff86dc05f1808279ba",
+    "exact": "عَبْدِ (٢) عَمْرٍو بنِ عُقَيْلِ",
+    "status": "accepted",
+    "person": "abd-amr-ibn-uqail-al-namri",
+    "basis": "The printed lineage identifies عبد عمرو بن عقيل بن عامر. This decision covers the person only.",
+    "lineage": [
+      "عبد عمرو",
+      "عقيل",
+      "عامر"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/74-p3",
+    "paragraphHash": "5cfeca83dc30d12d8d28616fc45428bbada8d4d9ad802b450346212ff46cd50c",
+    "exact": "عَبْدِ عَوْفٍ بنِ عَبْدٍ",
+    "status": "accepted",
+    "person": "abd-awf-ibn-abd",
+    "basis": "The passage identifies the person in this context (normalized spelling) — عبد الرحمن بن عوف بن عبد عوف.",
+    "resolution": "name",
+    "name": "عبد عوف بن عبد"
+  },
+  {
+    "anchor": "5/46-p5",
+    "paragraphHash": "ae1498566a27695819043c3b620046c99593d9c91e3b6a7a6f13e81716815440",
+    "exact": "عَبْدِ مَنَاةَ بنِ كِنَانَةَ",
+    "status": "accepted",
+    "person": "abd-manat-ibn-kinanah",
+    "basis": "The passage identifies the person in this context (normalized spelling) — ابني عبد مناة بن كنانة.",
+    "resolution": "name",
+    "name": "عبد مناة بن كنانة"
+  },
+  {
+    "anchor": "3/59-p4",
+    "paragraphHash": "72cf41fbb45ff5aa8ac526370232a30fd5d7d7c356ebd2bd17aef1565dbc92d3",
+    "exact": "عبد ود بن زيد",
+    "status": "accepted",
+    "person": "abd-wudd-ibn-zayd",
+    "basis": "The passage identifies the person in this context (normalized spelling) — لوذان بن عبد ود.",
+    "resolution": "name",
+    "name": "عبد ود بن زيد"
+  },
+  {
+    "anchor": "4/185-p1",
+    "paragraphHash": "dfe50d513dc520a095f490b0e6fbf7205bd7f3f144b6ebe213774b1efe9156f8",
+    "exact": "عَبْدِ يَا لَيْلَ بنِ نَاشِبٍ",
+    "status": "accepted",
+    "person": "abd-yalil-ibn-nashib",
+    "basis": "The passage identifies the person in this context (normalized spelling) — عاقل بن البكير بن عبد يا ليل.",
+    "resolution": "name",
+    "name": "عبد ياليل بن ناشب"
+  },
+  {
+    "anchor": "1/425-p6",
+    "paragraphHash": "ddcd9170b6f2ba399159163926a23822fe4ba7c1b06ce47b4d96aae7e466a3cb",
+    "exact": "عبد الله بن عبد العزى",
+    "status": "accepted",
+    "person": "abdullah-ibn-abd-al-uzza-abu-talhah",
+    "basis": "The passage identifies the person in this context (normalized spelling) — أبي طلحة عبد الله بن عبد العزى.",
+    "resolution": "name",
+    "name": "عبد الله بن عبد العزى"
+  },
+  {
+    "anchor": "6/102-p2",
+    "paragraphHash": "4b4c4c77eecb64e01343a14bc0b3c1848bffa1a1a5057295e65315612ba24424",
+    "exact": "أَبِي حَزِيْمَةَ (١) بنِ ثَعْلَبَةَ",
+    "status": "accepted",
+    "person": "abi-huzaymah-ibn-thalabah",
+    "basis": "The printed lineage identifies أبي حزيمة بن ثعلبة بن طريف. This decision covers the person only.",
+    "lineage": [
+      "أبي حزيمة",
+      "ثعلبة",
+      "طريف"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/195-p8",
+    "paragraphHash": "3d596246ff97442d7af7787aa88aebe76427e099ec2204b993bcbdcb45914086",
+    "exact": "عَدِيِّ بنِ النَّجَّارِ",
+    "status": "accepted",
+    "person": "adi-ibn-al-najjar",
+    "basis": "The passage identifies the person in this context (normalized spelling) — غنم بن عدي بن النجار.",
+    "resolution": "name",
+    "name": "عدي بن النجار"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "عَدْنَانَ",
+    "status": "accepted",
+    "person": "adnan",
+    "basis": "The passage identifies the person in this context (normalized spelling) — نزار بن معد بن عدنان.",
+    "resolution": "name",
+    "name": "عدنان"
+  },
+  {
+    "anchor": "4/320-p9",
+    "paragraphHash": "b57fa1800dd2444b07fc9a2e6c129ef2d61c876e88979b05f5491320257c07e2",
+    "exact": "الجدِّ بنِ العَجْلاَنِ",
+    "status": "accepted",
+    "person": "al-jidd-ibn-al-ajlan",
+    "basis": "The passage identifies the person in this context (normalized spelling) — معن بن عدي بن الجد.",
+    "resolution": "name",
+    "name": "الجد بن العجلان"
+  },
+  {
+    "anchor": "3/61-p7",
+    "paragraphHash": "69a503fa8a52f3b1843495bb5c32d2948d6cb2a758687536fd0608233a526457",
+    "exact": "المهاجر بن أبي أمية",
+    "status": "accepted",
+    "person": "al-muhajir-ibn-abi-umayyah-al-makhzumi",
+    "basis": "The passage identifies the person in this context (normalized spelling) — المهاجر بن أبي أمية المخزومي.",
+    "resolution": "name",
+    "name": "المهاجر بن أبي أمية"
+  },
+  {
+    "anchor": "5/460-p7",
+    "paragraphHash": "e24a61db5821705c253445a431ea6fce8d2d64dbef780601c54e50c4645b520c",
+    "exact": "المُنْذِرِ بنِ حَرَامٍ",
+    "status": "accepted",
+    "person": "al-mundhir-ibn-haram",
+    "basis": "The passage identifies the person in this context (normalized spelling) — ثابت بن المنذر بن حرام.",
+    "resolution": "name",
+    "name": "المنذر بن حرام"
+  },
+  {
+    "anchor": "5/258-p3",
+    "paragraphHash": "be7e558c65470d9614d65e8b1187016784a9e6a5dd059ffaaf6007134f500f58",
+    "exact": "النُّعْمَانَ بنَ أَبِي الجَوْنِ",
+    "status": "accepted",
+    "person": "al-numan-ibn-abi-al-jawn-al-kindi",
+    "basis": "The passage identifies the person in this context (normalized spelling) — النعمان بن أبي الجون الكندي.",
+    "resolution": "name",
+    "name": "النعمان بن أبي الجون"
+  },
+  {
+    "anchor": "4/220-p2",
+    "paragraphHash": "4a5bf5e5f9e1ac5bfc1994efade679dcfaa878b5f174d03d609535acfb9e9141",
+    "exact": "عَامِرِ بنِ النُّعْمَانِ",
+    "status": "accepted",
+    "person": "amir-ibn-al-numan",
+    "basis": "The passage identifies the person in this context (normalized spelling) — امرئ القيس بن عامر بن النعمان.",
+    "resolution": "name",
+    "name": "عامر بن النعمان"
+  },
+  {
+    "anchor": "5/278-p2",
+    "paragraphHash": "5f14c9c77e1552fee3b41994e40936a5c9b9b56960cb08c6307ec0ab7681a73e",
+    "exact": "عَوْفِ بنِ مَبْذُوْلٍ",
+    "status": "accepted",
+    "person": "awf-ibn-mabdhul",
+    "basis": "The passage identifies the person in this context (normalized spelling) — عوف بن مبذول، الأنصارية الخزرجية النجارية المازنية.",
+    "resolution": "name",
+    "name": "عوف بن مبذول"
+  },
+  {
+    "anchor": "4/270-p1",
+    "paragraphHash": "b974e5a59c4a77927a30745ab9df38d186be11fc2e86a333d9e01730cb17c619",
+    "exact": "دُلَيْمِ بنِ حَارِثَةَ",
+    "status": "accepted",
+    "person": "dulaym-ibn-harithah",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify دليم بن حارثة بن أبي حزيمة. This decision covers the person only.",
+    "nextHash": "f7568cbcb655ae6afff0b52a93cf072be915825114d4f9e4919363f2a9f6dfa5",
+    "lineage": [
+      "دليم",
+      "حارثة",
+      "أبي حزيمة"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "فِهْرِ بنِ مَالِكِ",
+    "status": "accepted",
+    "person": "fahar-ibn-malik",
+    "basis": "The printed lineage identifies فهر بن مالك بن النضر. This decision covers the person only.",
+    "lineage": [
+      "فهر",
+      "مالك",
+      "النضر"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/145-p4",
+    "paragraphHash": "b376bbfd3c6a6b38b737bd1a69407b234233b09f6fc1b889794b33f44418e700",
+    "exact": "هَاشِمِ بنِ عَبْدِ مَنَافٍ",
+    "status": "accepted",
+    "person": "hashim-ibn-abd-manaf-al-abdari",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify هاشم بن عبد مناف بن عبد الدار. This decision covers the person only.",
+    "nextHash": "8dbe8dde932e0ebf09dd8c7541a22a68059d50ac74f0abfbc45a968714a9e440",
+    "lineage": [
+      "هاشم",
+      "عبد مناف",
+      "عبد الدار"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/171-p8",
+    "paragraphHash": "0c5b7ea1f93b9fb645b56a676db6ea2fb8f860c94c9c2d7d552252053aa46365",
+    "exact": "هِشَامِ بنِ المُغِيْرَةِ",
+    "status": "accepted",
+    "person": "hisham-ibn-al-mughirah",
+    "basis": "The passage identifies the person in this context (normalized spelling) — أبو جهل عمرو بن هشام.",
+    "resolution": "name",
+    "name": "هشام بن المغيرة"
+  },
+  {
+    "anchor": "4/304-p3",
+    "paragraphHash": "92c884fd030d67a58ab594bb00f0fbfa11aa1244951e4bdf0abccb8982fd1a56",
+    "exact": "جَابِرِ بنِ وُهَيْبٍ",
+    "status": "accepted",
+    "person": "jabir-ibn-wuhayb",
+    "basis": "The passage identifies the person in this context (normalized spelling) — غزوان بن جابر بن وهيب.",
+    "resolution": "name",
+    "name": "جابر بن وهيب"
+  },
+  {
+    "anchor": "4/252-p10",
+    "paragraphHash": "e73322b090c7034ed6cf1e33b7d51550e27e7a0395e9eb5539014ed523320cad",
+    "exact": "كَعْبِ (١) بنِ سَلِمَةَ",
+    "status": "accepted",
+    "person": "kaab-ibn-salamah",
+    "basis": "The printed lineage identifies كعب بن سلمة بن سعد. This decision covers the person only.",
+    "lineage": [
+      "كعب",
+      "سلمة",
+      "سعد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/267-p1",
+    "paragraphHash": "ff890f29f3e74cb6eaf5f021482cd80c26db5efd6ba8f09f6a60673b0b4dab6f",
+    "exact": "خَنْسَاءَ بنِ سِنَانَ",
+    "status": "accepted",
+    "person": "khansa-ibn-sinan",
+    "basis": "The passage identifies the person in this context (normalized spelling) — صخر بن خنساء بن سنان.",
+    "resolution": "name",
+    "name": "خنساء بن سنان"
+  },
+  {
+    "anchor": "4/5-p2",
+    "paragraphHash": "11fdc2ec2ced8e3cf99d3e03015b3053c6ccde9b65b2de0ae9a5d093f37d48cf",
+    "exact": "مَعَدِّ بنِ عَدْنَانَ",
+    "status": "accepted",
+    "person": "maad-ibn-adnan",
+    "basis": "The passage identifies the person in this context (normalized spelling) — نزار بن معد بن عدنان.",
+    "resolution": "name",
+    "name": "معد بن عدنان"
+  },
+  {
+    "anchor": "5/282-p5",
+    "paragraphHash": "b520d3a9f3e8375ed834bab2b53a5c20994fad6cff1319137a63ca4dcb223553",
+    "exact": "مَعْبَدِ (٣) بنِ الحَارِثِ",
+    "status": "accepted",
+    "person": "mabad-ibn-al-harith-al-khathami",
+    "basis": "The passage identifies the person in this context (normalized spelling) — عميس بن معبد بن الحارث الخثعمية.",
+    "resolution": "name",
+    "name": "معبد بن الحارث"
+  },
+  {
+    "anchor": "5/18-p11",
+    "paragraphHash": "11edd357d3613d2457928ba30f27d68006bc91aa64a170ff86dc05f1808279ba",
+    "exact": "مَالِكِ بنِ عَبْدِ (٢) عَمْرٍو",
+    "status": "accepted",
+    "person": "malik-ibn-abd-amr-al-namri",
+    "basis": "The printed lineage identifies مالك بن عبد عمرو بن عقيل. This decision covers the person only.",
+    "lineage": [
+      "مالك",
+      "عبد عمرو",
+      "عقيل"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/426-p7",
+    "paragraphHash": "9d776678af002690035d40899a59d0d5bf7730bbfdcdf5d41adb654ec02262ab",
+    "exact": "مَالِكِ بنِ النَّجَّارِ",
+    "status": "accepted",
+    "person": "malik-ibn-al-najjar",
+    "basis": "The printed lineage identifies مالك بن النجار بن ثعلبة. This decision covers the person only.",
+    "lineage": [
+      "مالك",
+      "النجار",
+      "ثعلبة"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/318-p2",
+    "paragraphHash": "2d5142fd141a39cb496df7872f3b35fae75d7d7520519812d4a5c3e25fd15bbe",
+    "exact": "مَالِكِ بنِ امْرِئِ القَيْسِ",
+    "status": "accepted",
+    "person": "malik-ibn-imri-al-qays",
+    "basis": "The printed lineage identifies مالك بن امرئ القيس بن مالك. This decision covers the person only.",
+    "lineage": [
+      "مالك",
+      "امرئ القيس",
+      "مالك"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/385-p9",
+    "paragraphHash": "449a05039150293471ca655912f30834edf63b9e46b5f3d2ab62421cac9e5ad2",
+    "exact": "مَالِكِ بنِ رَبِيْعَةَ",
+    "status": "accepted",
+    "person": "malik-ibn-rabiah",
+    "basis": "The lineage of al-Miqdad names Thalaba as the son of this Malik. The other Malik ibn Rabia is Abu Usayd al-Saidi.",
+    "resolution": "context",
+    "name": "مالك بن ربيعة",
+    "context": "ثَعْلَبَةَ بنِ مَالِكِ بنِ رَبِيْعَةَ"
+  },
+  {
+    "anchor": "2/216-p2",
+    "paragraphHash": "b3f7219e17b24f4ed72ec157a627689270bf9c301a0eb7963c8285bd1b912046",
+    "exact": "قيس بن عدي",
+    "status": "accepted",
+    "person": "qais-ibn-adi-al-sahmi",
+    "basis": "The passage identifies the person in this context (normalized spelling) — قيس بن عدي السهمي.",
+    "resolution": "name",
+    "name": "قيس بن عدي"
+  },
+  {
+    "anchor": "6/18-p2",
+    "paragraphHash": "43deb142ac7c7afc9e4bd903953848209220e0dc3d04bd30d5f4dac7b978180c",
+    "exact": "رَبِيْعَةَ بنِ حَبِيْبٍ",
+    "status": "accepted",
+    "person": "rabiah-ibn-habib-al-abshami",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify ربيعة بن حبيب بن عبد شمس. This decision covers the person only.",
+    "nextHash": "488e420079177205f44febdb420d12a77ed6ff07f8da1645ea91499f6270422c",
+    "lineage": [
+      "ربيعة",
+      "حبيب",
+      "عبد شمس"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/318-p2",
+    "paragraphHash": "2d5142fd141a39cb496df7872f3b35fae75d7d7520519812d4a5c3e25fd15bbe",
+    "exact": "ثَعْلَبَةَ بنِ كَعْبِ",
+    "status": "accepted",
+    "person": "thalabah-ibn-kaab",
+    "basis": "The printed lineage identifies ثعلبة بن كعب بن الخزرج. This decision covers the person only.",
+    "lineage": [
+      "ثعلبة",
+      "كعب",
+      "الخزرج"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/339-p3",
+    "paragraphHash": "d1a59d7464a762781b86e8b063f5e7c87437e0a066a5f3bbe8e4880a2ff47f9b",
+    "exact": "زَعُوْرَاءَ بنِ عَبْدِ الأَشْهَلِ",
+    "status": "accepted",
+    "person": "zaura-ibn-abd-al-ashhal",
+    "basis": "The printed lineage identifies زعوراء بن عبد الأشهل بن جشم. This decision covers the person only.",
+    "lineage": [
+      "زعوراء",
+      "عبد الأشهل",
+      "جشم"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "1/525-p2",
+    "paragraphHash": "97c61a8098ee29a6560198523cbda3dddc6a291892d1e8902f790b4dff5b47ea",
+    "exact": "زيد بن عبد الأشهل",
+    "status": "accepted",
+    "person": "zayd-ibn-abd-al-ashhal",
+    "basis": "The printed lineage identifies زيد بن عبد الأشهل بن جشم. This decision covers the person only.",
+    "lineage": [
+      "زيد",
+      "عبد الأشهل",
+      "جشم"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/308-p7",
+    "paragraphHash": "f4148a54b1035e9e3f3bcb104dc88f568e9c53ddf0e839b4f6eb75b30f405bb8",
+    "exact": "زُهَيْرِ بنِ مَالِكٍ",
+    "status": "accepted",
+    "person": "zuhayr-ibn-malik",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify زهير بن مالك بن امرئ القيس. This decision covers the person only.",
+    "nextHash": "6d2407d09d0e18b183b5cda19974a1590c20a6e554929fc0b700746f6579217c",
+    "lineage": [
+      "زهير",
+      "مالك",
+      "امرئ القيس"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/278-p1",
+    "paragraphHash": "14598205ed200e624e6e28b4ecb2ab4f1e8de4792b95ecc01a245a95c4d1f9e0",
+    "exact": "عَمْرٍو",
+    "nextHash": "5f14c9c77e1552fee3b41994e40936a5c9b9b56960cb08c6307ec0ab7681a73e",
+    "status": "accepted",
+    "person": "amr-ibn-awf-ibn-mabdhul",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify عمرو بن عوف بن مبذول. This decision covers the person only.",
+    "lineage": [
+      "عمرو",
+      "عوف",
+      "مبذول"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/318-p1",
+    "paragraphHash": "4e16fe72b8309ed46dde1e8e52560b0da0d2e3584e6dc7542c54cec474fce0c4",
+    "exact": "أَبِي زُهَيْرٍ",
+    "nextHash": "2d5142fd141a39cb496df7872f3b35fae75d7d7520519812d4a5c3e25fd15bbe",
+    "status": "accepted",
+    "person": "abi-zuhayr-ibn-malik",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify أبي زهير بن مالك بن امرئ القيس. This decision covers the person only.",
+    "lineage": [
+      "أبي زهير",
+      "مالك",
+      "امرئ القيس"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/242-p3",
+    "paragraphHash": "2c4b9bfb9ea9a0c76ae61d0b7a4510eacd937bb5c2f9fb75db728cf09b4fbbe7",
+    "exact": "الحَارِثِ",
+    "nextHash": "559d5085841ca9a3d2d4e819d9065324c3427762a5620f5bf14525f988f91f0a",
+    "status": "accepted",
+    "person": "al-harith-ibn-zayd",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify الحارث بن زيد بن عبيد. This decision covers the person only.",
+    "lineage": [
+      "الحارث",
+      "زيد",
+      "عبيد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/242-p3",
+    "paragraphHash": "2c4b9bfb9ea9a0c76ae61d0b7a4510eacd937bb5c2f9fb75db728cf09b4fbbe7",
+    "exact": "امْرِئِ القَيْسِ بنِ الحَارِثِ",
+    "nextHash": "559d5085841ca9a3d2d4e819d9065324c3427762a5620f5bf14525f988f91f0a",
+    "status": "accepted",
+    "person": "imru-al-qays-ibn-al-harith",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify امرئ القيس بن الحارث بن زيد. This decision covers the person only.",
+    "lineage": [
+      "امرئ القيس",
+      "الحارث",
+      "زيد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/340-p10",
+    "paragraphHash": "3f006e0d32ad79c09399cd6c586dfe32bcfd435afb6c58d3a5378c307b0031c0",
+    "exact": "عَتِيْكٍ",
+    "nextHash": "83192f837976ecc8e170e677e90578bdd42a4ef8c6ef354e23afbb50242787c0",
+    "status": "accepted",
+    "person": "atik-ibn-nafi",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify عتيك بن نافع بن امرئ القيس. This decision covers the person only.",
+    "lineage": [
+      "عتيك",
+      "نافع",
+      "امرئ القيس"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/340-p10",
+    "paragraphHash": "3f006e0d32ad79c09399cd6c586dfe32bcfd435afb6c58d3a5378c307b0031c0",
+    "exact": "سِمَاكِ بنِ عَتِيْكٍ",
+    "nextHash": "83192f837976ecc8e170e677e90578bdd42a4ef8c6ef354e23afbb50242787c0",
+    "status": "accepted",
+    "person": "simak-ibn-atik",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify سماك بن عتيك بن نافع. This decision covers the person only.",
+    "lineage": [
+      "سماك",
+      "عتيك",
+      "نافع"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/195-p7",
+    "paragraphHash": "fbed60e8e3b96451b67a6d236caf2c5d1ee4c76cd5f2d6240c6cf07bf6ca63a2",
+    "exact": "ضَمْضَمٍ",
+    "nextHash": "3d596246ff97442d7af7787aa88aebe76427e099ec2204b993bcbdcb45914086",
+    "status": "accepted",
+    "person": "damdam-ibn-zayd",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify ضمضم بن زيد بن حرام. This decision covers the person only.",
+    "lineage": [
+      "ضمضم",
+      "زيد",
+      "حرام"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/195-p7",
+    "paragraphHash": "fbed60e8e3b96451b67a6d236caf2c5d1ee4c76cd5f2d6240c6cf07bf6ca63a2",
+    "exact": "النَّضْرِ بنِ ضَمْضَمٍ",
+    "nextHash": "3d596246ff97442d7af7787aa88aebe76427e099ec2204b993bcbdcb45914086",
+    "status": "accepted",
+    "person": "an-nadr-ibn-damdam",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify النضر بن ضمضم بن زيد. This decision covers the person only.",
+    "lineage": [
+      "النضر",
+      "ضمضم",
+      "زيد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/246-p1",
+    "paragraphHash": "dcef294aba447c0c700bd4e0876bacbe93e5b78005db490a299379604a30066b",
+    "exact": "مَجْدَعَةَ",
+    "nextHash": "83e0df948214a6376783351acc426e630e6929780ef95df76699d8c1a0f15e4f",
+    "status": "accepted",
+    "person": "majdaah-ibn-jahjaba",
+    "basis": "The heading identifies the son Amir. The next paragraph spells the father جحجبا. The registry spells it جحجبى. Both the name and the son match this family.",
+    "resolution": "context",
+    "name": "مجدعة بن جحجبى",
+    "variant": "مجدعة بن جحجبا",
+    "context": "عَامِرِ بنِ مَجْدَعَةَ"
+  },
+  {
+    "anchor": "4/246-p1",
+    "paragraphHash": "dcef294aba447c0c700bd4e0876bacbe93e5b78005db490a299379604a30066b",
+    "exact": "عَامِرِ بنِ مَجْدَعَةَ",
+    "nextHash": "83e0df948214a6376783351acc426e630e6929780ef95df76699d8c1a0f15e4f",
+    "status": "accepted",
+    "person": "amir-ibn-majdaah",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify عامر بن مجدعة بن جحجبا. This decision covers the person only.",
+    "lineage": [
+      "عامر",
+      "مجدعة",
+      "جحجبا"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "6/79-p4",
+    "paragraphHash": "64319762a2986a21565942330e13c782e1d59beb43a4359f31af9ba4aee027a9",
+    "exact": "وَائِلٍ",
+    "nextHash": "1531fab6cceb1e2f29be9115541f6c9b21f380b337907564c72cb4eac336e498",
+    "status": "accepted",
+    "person": "wail-ibn-hashim-al-sahmi",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify وائل بن هاشم بن سعيد. This decision covers the person only.",
+    "lineage": [
+      "وائل",
+      "هاشم",
+      "سعيد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/389-p7",
+    "paragraphHash": "9453470b58dc3beb724e8b2d4a2c078100436e7ebe4934ea9168f4c6a87a2d21",
+    "exact": "عُبَيْدٍ",
+    "nextHash": "5d394b0955662dac837554d4d4d4040011f278a064013b16ce66df60dfacfff3",
+    "status": "accepted",
+    "person": "ubayd-ibn-zayd",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify عبيد بن زيد بن معاوية. This decision covers the person only.",
+    "lineage": [
+      "عبيد",
+      "زيد",
+      "معاوية"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/389-p7",
+    "paragraphHash": "9453470b58dc3beb724e8b2d4a2c078100436e7ebe4934ea9168f4c6a87a2d21",
+    "exact": "قَيْسِ بنِ عُبَيْدٍ",
+    "nextHash": "5d394b0955662dac837554d4d4d4040011f278a064013b16ce66df60dfacfff3",
+    "status": "accepted",
+    "person": "qais-ibn-ubaid",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify قيس بن عبيد بن زيد. This decision covers the person only.",
+    "lineage": [
+      "قيس",
+      "عبيد",
+      "زيد"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/230-p9",
+    "paragraphHash": "981ab68f60f31ce05ffa3a4ae87b405bb44ceb8db97db76e889a5a8e26179f77",
+    "exact": "امْرِئِ القَيْسِ",
+    "nextHash": "d46d57094a362fdb60a6e18d6eb3af0a66c6b60169ee83ee13f50431643158c4",
+    "status": "accepted",
+    "person": "imru-al-qays-ibn-thalabah",
+    "basis": "The heading ends with امرئ القيس and the following paragraph supplies ابن ثعلبة.",
+    "resolution": "name",
+    "name": "امرؤ القيس بن ثعلبة"
+  },
+  {
+    "anchor": "4/230-p9",
+    "paragraphHash": "981ab68f60f31ce05ffa3a4ae87b405bb44ceb8db97db76e889a5a8e26179f77",
+    "exact": "ثَعْلَبَةَ بنِ امْرِئِ القَيْسِ",
+    "nextHash": "d46d57094a362fdb60a6e18d6eb3af0a66c6b60169ee83ee13f50431643158c4",
+    "status": "accepted",
+    "person": "thalabah-ibn-imri-al-qays",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify ثعلبة بن امرئ القيس بن ثعلبة. This decision covers the person only.",
+    "lineage": [
+      "ثعلبة",
+      "امرئ القيس",
+      "ثعلبة"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/124-p6",
+    "paragraphHash": "bc16bf21f01b1f6f4b36da085e034682f3a06087acabeaec53a9a7e5a02d447b",
+    "exact": "عَمْرِو بنِ نُفَيْلٍ",
+    "nextHash": "33a2605efafcab4a8a17156ee1b315ac31c68b7b9f4d361814ffaf2638950354",
+    "status": "accepted",
+    "person": "amr-ibn-nufayl",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify عمرو بن نفيل بن عبد العزى. This decision covers the person only.",
+    "lineage": [
+      "عمرو",
+      "نفيل",
+      "عبد العزى"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/299-p3",
+    "paragraphHash": "75186af027a43a95e893724fc89d7682c519acfe255463dfe6d28ff566de2857",
+    "exact": "عُبَيْدِ بنِ ثَعْلَبَةَ",
+    "nextHash": "5f90087aef7ca5f1437d2c7957c9a8beae84f60bff2945417df21104ea2323cd",
+    "status": "accepted",
+    "person": "ubayd-ibn-thalabah",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify عبيد بن ثعلبة بن غنم. This decision covers the person only.",
+    "lineage": [
+      "عبيد",
+      "ثعلبة",
+      "غنم"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/23-p9",
+    "paragraphHash": "604cd69673bff9c8ff6f27d5658edc61884df0174a4e4bcbb3f9f201825911ea",
+    "exact": "عُثْمَانَ بنِ عَمْرٍو",
+    "nextHash": "4b7e94b074728f5750ab9b07d9230870d4922d098d81a180a47672d829f455e5",
+    "status": "accepted",
+    "person": "uthman-ibn-amr",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify عثمان بن عمرو بن كعب. This decision covers the person only.",
+    "lineage": [
+      "عثمان",
+      "عمرو",
+      "كعب"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/426-p6",
+    "paragraphHash": "5509f13e13b3a47ba148ddf9ac043ac1049a0acd4c3a8fa03712c69d59522118",
+    "exact": "الضَّحَّاكِ بنِ زَيْدٍ",
+    "nextHash": "9d776678af002690035d40899a59d0d5bf7730bbfdcdf5d41adb654ec02262ab",
+    "status": "accepted",
+    "person": "al-dahhak-ibn-zaid",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify الضحاك بن زيد بن لوذان. This decision covers the person only.",
+    "lineage": [
+      "الضحاك",
+      "زيد",
+      "لوذان"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "5/426-p6",
+    "paragraphHash": "5509f13e13b3a47ba148ddf9ac043ac1049a0acd4c3a8fa03712c69d59522118",
+    "exact": "زَيْدٍ",
+    "nextHash": "9d776678af002690035d40899a59d0d5bf7730bbfdcdf5d41adb654ec02262ab",
+    "status": "accepted",
+    "person": "zaid-ibn-lawdhan",
+    "basis": "The next paragraph continues the heading with ابن. Together they identify زيد بن لوذان بن عمرو. This decision covers the person only.",
+    "lineage": [
+      "زيد",
+      "لوذان",
+      "عمرو"
+    ],
+    "resolution": "unique-uncontested"
+  },
+  {
+    "anchor": "4/360-p12",
+    "paragraphHash": "83239a1a65b4009c4b203049e55f854d3888e637b10640b50327fb1f7af7fe6c",
+    "exact": "الأَصَمِّ بنِ رَوَاحَةَ",
+    "status": "accepted",
+    "person": "al-asam-ibn-rawahah",
+    "basis": "The Medinan account names al-Asamm ibn Rawaha. The disagreement concerns the subject of the biography.",
+    "resolution": "name",
+    "name": "الأصم بن رواحة"
+  },
+  {
+    "anchor": "4/266-p3",
+    "paragraphHash": "e08f4115f99a2c1af9c2e2b9e2c575f078a9812463d3ece2a97b46e872cd67ff",
+    "exact": "مَالِكِ بنِ كَعْبِ",
+    "status": "accepted",
+    "person": "malik-ibn-kaab",
+    "basis": "The lineage of Saad ibn Khaythama identifies al-Harith ibn Malik ibn Kaab. No claim about the disputed ancestor farther up the line is included.",
+    "resolution": "name",
+    "name": "مالك بن كعب"
+  },
+  {
+    "anchor": "1/194-p8",
+    "paragraphHash": "bc5e1b162550dc3e608c661f2e8f9a9aa9356fe5dad7da4e6d18fe0ac8d08fad",
+    "exact": "زائدة بن الأصم",
+    "status": "accepted",
+    "person": "zaidah-ibn-al-asam",
+    "basis": "The biography names Zaidah in the lineage of Fatimah.",
+    "resolution": "name",
+    "name": "زائدة بن الأصم"
+  },
+  {
+    "anchor": "4/266-p2",
+    "paragraphHash": "3e19396932b5d1e72cfb358fdb9b4524e8a987613381bcd3f03f78a2f0242fc6",
+    "exact": "الحَارِثِ",
+    "status": "accepted",
+    "person": "al-harith-ibn-malik",
+    "basis": "The lineage of Saad ibn Khaythama identifies al-Harith ibn Malik ibn Kaab. No claim about the disputed ancestor farther up the line is included.",
+    "resolution": "name",
+    "name": "الحارث بن مالك",
+    "nextHash": "e08f4115f99a2c1af9c2e2b9e2c575f078a9812463d3ece2a97b46e872cd67ff"
+  },
+  {
+    "anchor": "4/188-p7",
+    "paragraphHash": "507b14b3c74e77ad3bfd909b926d28e28794ad0694b5c0a87a043d34711dcf12",
+    "exact": "عَمْرٍو",
+    "status": "accepted",
+    "person": "amr-ibn-zayd",
+    "basis": "The heading names Jabr’s father Amr. The next paragraph continues through Zayd and Jusham, distinguishing him from other men named Amr ibn Zayd.",
+    "resolution": "unique-uncontested",
+    "lineage": [
+      "عمرو",
+      "زيد",
+      "جشم"
+    ],
+    "nextHash": "ac0293eee40646bf6ef52600744e47cd063153b5d1e78c7da3f7b4fdd872b51b"
+  },
+  {
+    "anchor": "6/18-p2",
+    "paragraphHash": "43deb142ac7c7afc9e4bd903953848209220e0dc3d04bd30d5f4dac7b978180c",
+    "exact": "حَبِيْبٍ",
+    "status": "accepted",
+    "person": "habib-ibn-abd-shams",
+    "basis": "The heading names Habib after Rabia. The following paragraph continues through Abd Shams and Abd Manaf. This identification leaves the shorter genealogy at 3/149 separate.",
+    "resolution": "unique-uncontested",
+    "lineage": [
+      "حبيب",
+      "عبد شمس",
+      "عبد مناف"
+    ],
+    "nextHash": "488e420079177205f44febdb420d12a77ed6ff07f8da1645ea91499f6270422c"
+  },
+  {
+    "anchor": "5/482-p1",
+    "paragraphHash": "e3f9f0ebfa64b16bbbb77b7b5c46d49be1eea319b0c3af000766cd7be361a1f4",
+    "exact": "عَبْدِ يَغُوْثَ",
+    "status": "accepted",
+    "person": "abd-yaghuth-ibn-wahb",
+    "basis": "The genealogy of Abdullah ibn al-Arqam continues from Abd Yaghuth in the heading through Wahb and Abd Manaf in the next paragraph.",
+    "resolution": "unique-uncontested",
+    "lineage": [
+      "عبد يغوث",
+      "وهب",
+      "عبد مناف"
+    ],
+    "nextHash": "fb14edbd6267c24ceaec868bc39323090927dcd8f7bc550fded3963cd7b63ed6"
+  },
+  {
+    "anchor": "5/523-p4",
+    "paragraphHash": "25a9ffc40be5578c11b923a2ea3283d163a4fb2f823f8e26ba684ac36bbc0c73",
+    "exact": "عَمْرٍو",
+    "status": "accepted",
+    "person": "amr-ibn-al-qayn",
+    "kunya": {
+      "name": "أبو كعب",
+      "support": "Siyar 5/523, entry 107. The heading reads مالك بن أبي كعب عمرو with no بن between the kunya and عمرو. The next paragraph continues ابن القين بن كعب."
+    },
+    "basis": "The heading names Amr after his kunya in the genealogy of Kaab ibn Malik. The continuation identifies Amr as ibn al-Qayn ibn Kaab.",
+    "resolution": "unique-uncontested",
+    "lineage": [
+      "عمرو",
+      "القين",
+      "كعب"
+    ],
+    "nextHash": "ea2a3a66d07ce737c76f7270b6a9d64f242a0cfca2f459d538c647e9431df8ae"
+  },
+  {
+    "anchor": "4/220-p2",
+    "paragraphHash": "4a5bf5e5f9e1ac5bfc1994efade679dcfaa878b5f174d03d609535acfb9e9141",
+    "exact": "شرَاحِيْلَ - أَوْ شُرَحْبِيْلَ - بنِ كَعْبِ",
+    "status": "accepted",
+    "person": "sharahil-ibn-kaab",
+    "basis": "Siyar 4/220, entry 36. Both readings occupy the same position in the lineage of Zayd ibn Haritha and share the continuation through Kaab and Abd al-Uzza. The first printed form is the display name. The source leaves the choice open.",
+    "resolution": "name",
+    "name": "شراحيل بن كعب",
+    "reportedVariant": "شرحبيل بن كعب"
+  },
+  {
+    "anchor": "5/428-p3",
+    "paragraphHash": "cc63600dc4df9bb48ec5d372ee5a765c5654e1f65e434eb3828dd8e7e27476d7",
+    "exact": "أُمُّ سَعْدٍ ابْنَةُ سَعْدِ بنِ الرَّبِيْعِ",
+    "status": "accepted",
+    "person": "umm-saad-bint-saad-ibn-al-rabi",
+    "basis": "Ibn Saad names Umm Saad as the mother of the listed children in the biography of Zayd ibn Thabit. The selection identifies her by her kunya and lineage.",
+    "resolution": "name",
+    "name": "أم سعد بنت سعد بن الربيع"
+  },
+  {
+    "anchor": "3/104-p12",
+    "paragraphHash": "46910f79ad9fae15bf1087744d5f045266ade968258debbfdc67aba21ab13d7a",
+    "exact": "قيس بن السكن بن قيس بن زعوراء بن حرام بن جندب بن عامر بن غنم بن عدي بن النجار",
+    "status": "accepted",
+    "person": "qays-ibn-al-sakan",
+    "name": "قيس بن السكن بن قيس بن زعوراء بن حرام بن جندب بن عامر بن غنم بن عدي بن النجار",
+    "resolution": "context",
+    "context": "قيس بن السكن بن قيس بن زعوراء بن حرام بن جندب بن عامر بن غنم بن عدي بن النجار، أبو زيد الأنصاري النجاري، مشهور بكنيته",
+    "kunya": {
+      "name": "أبو زيد",
+      "support": "The kunya follows the full lineage and precedes the affiliations al-Ansari and al-Najjari."
+    },
+    "basis": "The lineage ends in Adi ibn al-Najjar. It distinguishes Qays ibn al-Sakan from Thabit ibn Zayd, who shares his kunya."
+  },
+  {
+    "anchor": "3/288-p3",
+    "paragraphHash": "0655ff224cb2bb8aeeb8cfc23feac6cc58b5f7ec77c0cc6913275eebfffaf362",
+    "exact": "رفاعة بن رافع بن مالك بن العجلان",
+    "status": "accepted",
+    "person": "rifaah-ibn-rafi-ibn-malik",
+    "name": "رفاعة بن رافع بن مالك بن العجلان",
+    "resolution": "context",
+    "context": "رفاعة بن رافع بن مالك بن العجلان، أبو معاذ الأنصاري الزرقي، أخو مالك وخلاد.",
+    "kunya": {
+      "name": "أبو معاذ",
+      "support": "The entry lists the kunya after the full lineage and identifies al-Zuraqi."
+    },
+    "basis": "The grandfather Malik ibn al-Ajlan and the brothers Malik and Khallad distinguish Abu Muadh from the son of Rafi ibn Khudayj."
+  },
+  {
+    "anchor": "3/221-p10",
+    "paragraphHash": "fef59c2206adbe9cf813ba06744ee136e16d76b42bc7dc447250eda989271ccf",
+    "exact": "أبو لبابة بن عبد المنذر",
+    "status": "accepted",
+    "person": "abu-lubabah-ibn-abd-al-mundhir",
+    "name": "بشير بن عبد المنذر",
+    "reportedVariant": "رفاعة بن عبد المنذر",
+    "resolution": "context",
+    "context": "أبو لبابة بن عبد المنذر بن زنبر بن زيد بن أمية الأنصاري، اسمه بشير، وقيل: رفاعة.",
+    "kunya": {
+      "name": "أبو لبابة",
+      "support": "Siyar opens this entry with the kunya."
+    },
+    "basis": "Siyar gives Bashir as the name and reports Rifaah as an alternative. The account at 1/361 distinguishes a brother named Rifaah. Keep the shared name searchable on both records."
+  },
+  {
+    "anchor": "1/361-p8",
+    "paragraphHash": "3e70ddba19ef9285a455063d014c129f8407a943ff02cc7099b6d9cdcbf581ed",
+    "exact": "رفاعة",
+    "status": "accepted",
+    "person": "rifaah-ibn-abd-al-mundhir",
+    "name": "رفاعة بن عبد المنذر",
+    "resolution": "context",
+    "context": "مبشر بن عبد المنذر، وأخوه: رفاعة",
+    "basis": "The account identifies Rifaah as the brother of Mubashshir ibn Abd al-Mundhir and distinguishes their brother Abu Lubabah."
+  },
+  {
+    "anchor": "3/138-p6",
+    "paragraphHash": "5d52a636126604dc833a12cf36641c1df67abf328bea256d03d1d0edcf7be637",
+    "exact": "عمرو بن عوف",
+    "status": "accepted",
+    "person": "amr-ibn-awf-halif-bani-amir",
+    "name": "عمرو بن عوف",
+    "resolution": "context",
+    "context": "عمرو بن عوف، حليف بني عامر من لؤي من مولدي مكة",
+    "basis": "Siyar identifies the Meccan ally of Banu Amir and the report about Abu Ubaydah returning from Bahrain. Both details match Bukhari 4015."
+  }
+]
