@@ -13,12 +13,13 @@ export const hash = (value:unknown)=>digest(canonical(value));
 const tree = (dir:string)=>hash(filesIn(dir).map(path=>[path,digest(readFileSync(path))]));
 
 export function scopes():Scope[] {
+  const identities = hash(['data/graph/decisions','data/graph/vocabulary'].map(tree));
   return loadModel('.').flatMap(({work,editions,witnesses,units})=>{
     const witness = hash([work,editions,witnesses,witnesses.map(w=>[tree('data/history/sources/'+w.slug),w.slug.startsWith('sahih-') ? tree('data/hadith/sahih') : null])]);
     return units.map(file=>{
       const refs = file.identifications.flatMap(i=>i.basis.flatMap(b=>splitRef(b.span).unit??[]));
       const dependencies = [...refs,...(file.sharhLinks??[]).map(l=>l.explains),...(file.eventLinks??[]).flatMap(l=>l.units)];
-      return {unit:file.unit.id,source:hash(file),witness,dependencies:[...new Set(dependencies)].sort()};
+      return {unit:file.unit.id,source:hash([file,identities]),witness,dependencies:[...new Set(dependencies)].sort()};
     });
   });
 }
