@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from '../data/battles/battles.json';
 import type { AppBattle } from './battle';
-import { atlasStops, atStop, NARROWEST_MAP, battlesAt, layerBox, layerOf, lonePlaces, rulerMarks, screenBox, stopPins } from './atlas';
+import { atlasStops, atStop, stopBattles, NARROWEST_MAP, battlesAt, layerBox, layerOf, lonePlaces, rulerMarks, screenBox, stopPins } from './atlas';
 import { searchBattles } from './battle';
 import { MADINAH_YEARS } from './timeline';
 import { PIN_JOIN, projector } from './map';
@@ -23,12 +23,28 @@ describe('the atlas', () => {
     for (const stop of atlasStops(BATTLES)) stopPins(BATTLES, stop).forEach(pin => expect(sourced.get(pin.name)).toEqual(pin.at));
   });
 
-  it('puts every battle on exactly one stop of the one timeline, the years in order and the undated last', () => {
-    const stops = atlasStops(BATTLES);
+  it('puts every battle on exactly one year stop of the one timeline, the years in order and the undated last', () => {
+    const stops = atlasStops(BATTLES).filter(stop => stop !== 'all');
     BATTLES.forEach(battle => expect(stops.filter(stop => atStop(battle, stop)), battle.slug).toHaveLength(1));
     const years = stops.filter(stop => stop !== 'undated');
     expect(years).toEqual([...years].sort((a, b) => a - b));
     if (stops.includes('undated')) expect(stops.at(-1)).toBe('undated');
+  });
+
+  it('starts the ruler with «الكل», which holds every battle and lights every place', () => {
+    expect(atlasStops(BATTLES)[0]).toBe('all');
+    const all = stopBattles(BATTLES, 'all');
+    expect(new Set(all)).toEqual(new Set(BATTLES));
+    expect(all).toHaveLength(BATTLES.length);
+    expect(stopPins(BATTLES, 'all').every(pin => pin.look === 'lit')).toBe(true);
+    const years = all.map(battle => (typeof battle.year?.value === 'number' ? battle.year.value : Infinity));
+    expect(years).toEqual([...years].sort((a, b) => a - b));
+    for (const stop of atlasStops(BATTLES).filter(each => each !== 'all')) expect(all.filter(battle => atStop(battle, stop))).toEqual(stopBattles(BATTLES, stop));
+  });
+
+  it('lists the battles of a tapped pin by year under «الكل»', () => {
+    const names = [...new Set(BATTLES.flatMap(battle => (battle.place ? [battle.place.name] : [])))];
+    expect(battlesAt(BATTLES, names, 'all')).toEqual(stopBattles(BATTLES, 'all').filter(battle => battle.place));
   });
 
   it('lights the chosen stop\'s places and shows every other place quiet on the one map', () => {
