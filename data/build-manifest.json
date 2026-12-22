@@ -1050,7 +1050,7 @@
    "quran-api-ara-quranshouba": "412ab91e95eba4a6d76786b44e369de2b2542463df82fc4e818f2415988a94ce",
    "quran-api-ara-quransoosi": "38a2da3d73e4865f1c8e0fce963bee0fb96d0e8ddb5f0f582f8edacfc2d651be",
    "quran-api-ara-quranwarsh": "bce3bd2ec734e17699ae0ee72e96510103fc5bf640da6f746006719e30b0cf65",
-   "quranpedia-qiraat": "98d1ceb8be20fcbda3160107fa34f5c3c6446c4f597156ee023614b1f630d395"
+   "quranpedia-qiraat": "4ee58d898117dacfea4210677ffb170a83147a989c2054a9d91f05e5b71af8ba"
   },
   "files": {
    "scripts/quran/madinaSpelling.json": "bebab1830d4cec0acde707be4a0bf9a565b130ce2aa6eb905cc851321f2adb12",
@@ -1059,7 +1059,7 @@
    "shared/data/quran/mushaf": "4da86d1461ac56156eff9367cea88f0e6f091d427d5051699ff9d42e6ee36f55"
   },
   "outputs": {
-   "shared/data/quran/qiraat.json": "1495797e2f82ea59f848ba20ce3b732caaa85ec7f3b740b19fec4b2b7084caac"
+   "shared/data/quran/qiraat.json": "39b16c2fe1871207d867397139e7c9216e29d04a98cb609cc14f5ac813df3eb3"
   }
  },
  "quran:rahman-scene": {
@@ -1099,7 +1099,7 @@
  "quran:topics": {
   "command": "npm run quran:topics",
   "pinned": {
-   "quranpedia-surahs": "d6012f37c6cf1f1c4006f6b41305fe2d5a330367e7eb51e605cefb4b842f9704"
+   "quranpedia-surahs": "7633f18b61b2f4d5736cb0499041174170d3e54fa7469bb490484db70fbcbc47"
   },
   "files": {
    "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696"
