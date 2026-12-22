@@ -214,6 +214,18 @@ describe('checkModel', () => {
     expect(issuesFor((f) => (f.reports[0].isnadSpan = 'nope')).join()).toMatch(/unknown span nope/);
   });
 
+  it("gives a chapter's bracketed headings to the editor, never the author", () => {
+    const folders = loadModel('.');
+    const year = folders.flatMap((folder) => folder.units).find((file) => file.unit.id === 'siyar-sira-sanah-3')!;
+    const heading = year.reports.find((report) => report.voice === 'EDITOR_NOTE')!;
+    const asked = () => checkModel([{ ...folders.find((folder) => folder.units.includes(year))!, units: [year] }], '.').join('\n');
+    expect(asked()).toBe('');
+    heading.origin = { workAuthor: true };
+    expect(asked()).toMatch(/only it, has the work's editor as origin/);
+    Object.assign(heading, { voice: 'AUTHOR', voiceBasis: year.spans[0].id });
+    expect(asked()).toMatch(/a heading in square brackets is the editor's/);
+  });
+
   it('fails an AUTHOR statement that opens with a transmission formula', () => {
     expect(
       issuesFor((f) => {

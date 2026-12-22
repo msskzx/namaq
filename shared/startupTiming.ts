@@ -1,6 +1,8 @@
 export interface StartupMark { readonly name: string; readonly at: number }
 
-export const startupNow = () => globalThis.performance?.now() ?? Date.now();
+const clock = globalThis as { performance?: { now(): number } };
+
+export const startupNow = () => clock.performance?.now() ?? Date.now();
 
 const marks: StartupMark[] = [];
 

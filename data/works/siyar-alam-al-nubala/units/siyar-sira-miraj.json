@@ -1,0 +1,75 @@
+{
+  "unit": {
+    "id": "siyar-sira-miraj",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "207",
+        "heading": "[ذكر معراج النبي صلى الله عليه وسلم إلى السماء:]"
+      },
+      "to": {
+        "page": "229",
+        "heading": "[زواجه صلى الله عليه وسلم بعائشة وسودة أمي المؤمنين:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "221",
+      "layer": "MAIN",
+      "exact": "فلما كان ليلة السبت لسبع عشرة خلت من رمضان، قبل الهجرة بثمانية عشر شهرا، ورسول الله صلى الله عليه وسلم نائم في بيته أتاه جبريل بالمعراج، فإذا هو أحسن شيء منظرا، فعرج به إلى السموات سماء سماء، فلقي فيها الأنبياء، وانتهى إلى سدرة المنتهى."
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "221",
+      "layer": "MAIN",
+      "exact": "وقال ابن سعد: أخبرنا محمد بن عمر، عن أبي بكر بن أبي سبرة وغيره، قالوا"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "siyar-sira-miraj",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_2"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_2",
+      "exact": "أبي بكر بن أبي سبرة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

@@ -1,5 +1,5 @@
 // see docs/plans/siyar-parsing.md
-import { coverageOf } from '../../src/lib/model/coverage';
+import { coverageOf, isBounded } from '../../src/lib/model/coverage';
 import { loadModel } from '../../src/lib/model/load';
 
 const args = process.argv.slice(2);
@@ -11,11 +11,11 @@ const root = rootIndex === -1 ? '.' : args[rootIndex + 1];
 const folders = loadModel(root);
 const targets = folders.flatMap((folder) =>
   folder.units
-    .filter((file) => (unitId ? file.unit.id === unitId : file.unit.numbers.printed))
+    .filter((file) => (unitId ? file.unit.id === unitId : isBounded(file)))
     .map((file) => ({ folder, file })),
 );
 if (targets.length === 0) {
-  console.error(unitId ? `no unit "${unitId}"` : 'no unit with a printed number');
+  console.error(unitId ? `no unit "${unitId}"` : 'no unit with a printed number or declared bounds');
   process.exit(1);
 }
 

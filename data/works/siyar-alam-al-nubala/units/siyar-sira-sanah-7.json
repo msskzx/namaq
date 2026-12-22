@@ -1,0 +1,222 @@
+{
+  "unit": {
+    "id": "siyar-sira-sanah-7",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 2,
+      "from": {
+        "page": "61",
+        "heading": "[السنة السابعة:]"
+      },
+      "to": {
+        "page": "111",
+        "heading": "[ثم دخلت سنة ثمان من الهجرة:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "كان افتتاح خيبر في عقب المحرم، وقدم رسول الله -صلى الله عليه وسلم- في آخر صفر."
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "حدثني عبد الله بن أبي بكر، قال: كان افتتاح"
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "وذكر الواقدي، عن شيوخه، في خروج النبي -صلى الله عليه وسلم- إلى خيبر: في أول سنة سبع."
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "وذكر الواقدي، عن شيوخه، في خروج"
+    },
+    {
+      "id": "sp_5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "وشذ الزهري فقال"
+    },
+    {
+      "id": "sp_7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "وخيبر: بليدة على ثمانية برد من المدينة."
+    },
+    {
+      "id": "sp_8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "[السنة السابعة:]"
+    },
+    {
+      "id": "sp_9",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "قلت: وكذا رواه ابن إسحاق عن غير عبد الله بن أبي بكر."
+    },
+    {
+      "id": "sp_10",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "وشذ الزهري فقال، فيما رواه عنه موسى بن عقبة في مغازيه، قال: ثم قاتل رسول الله -صلى الله عليه وسلم- يوم خيبر من سنة ست."
+    },
+    {
+      "id": "sp_11",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "وهذا لا يصح إلا إذا جعلنا ذلك في السنة السادسة من ساعة قدومه المدينة. والله أعلم."
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "siyar-sira-sanah-7",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_2"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_2",
+      "unit": "siyar-sira-sanah-7",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_4"
+      ],
+      "origin": {
+        "mention": "m_2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_3",
+      "unit": "siyar-sira-sanah-7",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_5"
+      ],
+      "origin": {
+        "mention": "m_3"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_author",
+      "unit": "siyar-sira-sanah-7",
+      "ordinal": 4,
+      "voice": "AUTHOR",
+      "voiceBasis": "sp_9",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_2",
+      "report": "r_2",
+      "spans": [
+        "sp_3"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_3",
+      "report": "r_3",
+      "spans": [
+        "sp_10"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_5",
+      "report": "r_author",
+      "spans": [
+        "sp_11"
+      ],
+      "role": "AUTHOR_SYNTHESIS"
+    },
+    {
+      "id": "st_4",
+      "report": "r_author",
+      "spans": [
+        "sp_7"
+      ],
+      "role": "AUTHOR_REPORT"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_2",
+      "exact": "عبد الله بن أبي بكر",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_2",
+      "parent": "sp_4",
+      "exact": "الواقدي",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_3",
+      "parent": "sp_5",
+      "exact": "الزهري",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

@@ -1,0 +1,231 @@
+{
+  "unit": {
+    "id": "siyar-sira-sanah-8",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 2,
+      "from": {
+        "page": "111",
+        "heading": "[ثم دخلت سنة ثمان من الهجرة:]"
+      },
+      "to": {
+        "page": "231",
+        "heading": "[السنة التاسعة:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "111",
+      "layer": "MAIN",
+      "exact": "[ثم دخلت سنة ثمان من الهجرة:]"
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "119",
+      "layer": "MAIN",
+      "exact": "قدم رسول الله صلى الله عليه وسلم من عمرة القضاء في ذي الحجة، فأقام بالمدينة حتى بعث إلى مؤتة في جمادى من سنة ثمان، وأمر على الناس زيد بن حارثة. وقال إن أصيب فجعفر، فإن أصيب جعفر فعبد الله بن رواحة،"
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "119",
+      "layer": "MAIN",
+      "exact": "حدثني محمد بن جعفر بن الزبير، عن عروة، قال"
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "153",
+      "layer": "MAIN",
+      "exact": "[فتح مكة شرفها الله وعظمها:]"
+    },
+    {
+      "id": "sp_5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "164",
+      "layer": "MAIN",
+      "exact": "وكان دخول النبي صلى الله عليه وسلم مكة في رمضان، واستعار النبي صلى الله عليه وسلم من صفوان فأعطاه فيما زعموا مائة درع وأداتها، وكان أكثر شيء سلاحا."
+    },
+    {
+      "id": "sp_6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "159",
+      "layer": "MAIN",
+      "exact": "وقال ابن لهيعة، عن أبي الأسود، عن عروة، قال"
+    },
+    {
+      "id": "sp_7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "192",
+      "layer": "MAIN",
+      "exact": "[غزوة حنين:]",
+      "suffix": "قال ي"
+    },
+    {
+      "id": "sp_8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "207",
+      "layer": "MAIN",
+      "exact": "[غزوة الطائف:]",
+      "prefix": "طائف.",
+      "suffix": "فسار"
+    },
+    {
+      "id": "sp_9",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "207",
+      "layer": "MAIN",
+      "exact": "فسار رسول الله صلى الله عليه وسلم من حنين يريد الطائف في شوال، وقدم خالد بن الوليد على مقدمته. وقد كانت ثقيف رموا حصنهم وأدخلوا فيه ما يكفيهم لسنة، فلما انهزموا من أوطاس دخلو الحصن وتهيأوا للقتال."
+    },
+    {
+      "id": "sp_10",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "131",
+      "layer": "MAIN",
+      "exact": "قلت: وعلى هذه الرواية أيضا يكون عمره خمسين سنة أو نحوها."
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_editor",
+      "unit": "siyar-sira-sanah-8",
+      "ordinal": 1,
+      "voice": "EDITOR_NOTE",
+      "origin": {
+        "workEditor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_author",
+      "unit": "siyar-sira-sanah-8",
+      "ordinal": 2,
+      "voice": "AUTHOR",
+      "voiceBasis": "sp_10",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_2",
+      "unit": "siyar-sira-sanah-8",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_3"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_3",
+      "unit": "siyar-sira-sanah-8",
+      "ordinal": 4,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_6"
+      ],
+      "origin": {
+        "mention": "m_2"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_editor",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "EDITOR_ANALYSIS"
+    },
+    {
+      "id": "st_2",
+      "report": "r_2",
+      "spans": [
+        "sp_2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_3",
+      "report": "r_editor",
+      "spans": [
+        "sp_4"
+      ],
+      "role": "EDITOR_ANALYSIS"
+    },
+    {
+      "id": "st_4",
+      "report": "r_3",
+      "spans": [
+        "sp_5"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_5",
+      "report": "r_editor",
+      "spans": [
+        "sp_7"
+      ],
+      "role": "EDITOR_ANALYSIS"
+    },
+    {
+      "id": "st_6",
+      "report": "r_editor",
+      "spans": [
+        "sp_8"
+      ],
+      "role": "EDITOR_ANALYSIS"
+    },
+    {
+      "id": "st_7",
+      "report": "r_author",
+      "spans": [
+        "sp_9"
+      ],
+      "role": "AUTHOR_REPORT"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_3",
+      "exact": "عروة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_2",
+      "parent": "sp_6",
+      "exact": "عروة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

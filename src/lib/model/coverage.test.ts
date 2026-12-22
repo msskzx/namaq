@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { coverageOf } from './coverage';
+import { coverageOf, isBounded } from './coverage';
 import { loadModel } from './load';
 import type { UnitFile } from './types';
 
@@ -211,9 +211,43 @@ describe('coverageOf', () => {
     expect(() => coverageFor((f) => (f.spans = [heading]), { '41': 'لَا عُنْوَانَ هُنَا.' })).toThrow(/heading/);
   });
 
-  it('bounds every entry under data/works by its own heading and the next one', () => {
+  describe('a chapter with declared bounds', () => {
+    const pages = {
+      '41': 'قَبْلَ الفَصْلِ.\n\n[سنة اثنتين:]\n\nأَوَّلُ الفَصْلِ هُنَا.',
+      '42': 'قَالَ: [سنة ثلاث:] فِي وَسَطِ كَلَامٍ.\n\n[سنة ثلاث:]\n\nبَعْدَ الفَصْلِ بِقَلِيلٍ.',
+    };
+    const inside = { id: 'in', edition: 'ed', volume: 4, page: '41', layer: 'MAIN' as const, exact: 'أَوَّلُ الفَصْلِ هُنَا', suffix: '.' };
+    const after = { ...inside, id: 'after', page: '42', exact: 'بَعْدَ الفَصْلِ بِقَلِيلٍ', suffix: '.' };
+    const before = { ...inside, id: 'before', exact: 'قَبْلَ الفَصْلِ', prefix: '', suffix: '.' };
+    const chapter = (to: object | 'VOLUME_END', from = { page: '41', heading: '[سنة اثنتين:]' }) => (f: UnitFile) => {
+      f.unit.numbers.printed = '';
+      f.unit.bounds = { volume: 4, from, to } as UnitFile['unit']['bounds'];
+      f.spans = [inside, after, before];
+    };
+
+    it('runs from its heading to the closing heading, and a span on either side is outside', () => {
+      const cov = coverageFor(chapter({ page: '42', heading: '[سنة ثلاث:]' }), pages);
+      expect(cov.pages).toEqual(['41', '42']);
+      expect(cov.outside).toEqual(['after', 'before']);
+      expect(cov.bounded).toBe(true);
+    });
+
+    it('fails when either heading is not a line of its own on the page it names', () => {
+      expect(() => coverageFor(chapter({ page: '41', heading: '[سنة ثلاث:]' }), pages)).toThrow(/closing heading/);
+      expect(() => coverageFor(chapter('VOLUME_END', { page: '42', heading: '[سنة اثنتين:]' }), pages)).toThrow(/heading/);
+    });
+
+    it('runs to the last page of the volume when that is its end', () => {
+      const volume = { number: 4, name: 'v4', firstPrintedPage: 41, lastPrintedPage: 42 };
+      const cov = coverageFor(chapter('VOLUME_END'), pages, { slug: 'wit', volumes: [volume] });
+      expect(cov.outside).toEqual(['before']);
+      expect(cov.bounded).toBe(true);
+    });
+  });
+
+  it('bounds every numbered entry and every chapter under data/works by its own heading and the next one', () => {
     const units = loadModel('.').flatMap((folder) =>
-      folder.units.filter((file) => file.unit.numbers.printed).map((file) => ({ folder, file })),
+      folder.units.filter(isBounded).map((file) => ({ folder, file })),
     );
     expect(units.length).toBeGreaterThan(0);
     for (const { folder, file } of units) {

@@ -4,7 +4,7 @@ import { standingAgent } from './referents';
 import { renderSpanRecord } from './render';
 import type { Identification, KinWord, Predicate, WorkFolder } from './types';
 
-export type Origin = { author: string } | { mention: string };
+export type Origin = { author: string } | { editors: string[] } | { mention: string };
 
 export interface ProfileEntry {
   unit: string;
@@ -65,8 +65,9 @@ export function profilesFromModel(folders: WorkFolder[], root: string) {
       const originOf = (statementId: string): Origin | undefined => {
         const report = reports.get(statements.get(statementId)?.report ?? '');
         if (!report) return undefined;
-        return 'workAuthor' in report.origin
-          ? { author: folder.work.author }
+        if ('workAuthor' in report.origin) return { author: folder.work.author };
+        return 'workEditor' in report.origin
+          ? { editors: folder.editions.flatMap((edition) => edition.editors) }
           : { mention: mentionText.get(report.origin.mention) ?? report.origin.mention };
       };
 

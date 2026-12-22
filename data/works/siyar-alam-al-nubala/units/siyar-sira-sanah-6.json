@@ -1,0 +1,398 @@
+{
+  "unit": {
+    "id": "siyar-sira-sanah-6",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 2,
+      "from": {
+        "page": "5",
+        "heading": "[سنة ست من الهجرة:]"
+      },
+      "to": {
+        "page": "61",
+        "heading": "[السنة السابعة:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "قال ابن إسحاق: غزا رسول الله -صلى الله عليه وسلم- بني المصطلق من خزاعة، في شعبان سنة ست. كذا قال ابن إسحاق."
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "قال ابن إسحاق: غزا رسول الله"
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "وقال ابن شهاب وعروة: هي في شعبان سنة خمس. وكذلك يروى عن قتادة."
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "وقال ابن شهاب وعروة"
+    },
+    {
+      "id": "sp_5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "وكذلك يروى عن قتادة"
+    },
+    {
+      "id": "sp_6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "قلت: وفيها حديث الإفك، وقد تقدم ذلك في سنة خمس. وهو الصحيح."
+    },
+    {
+      "id": "sp_7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "5",
+      "layer": "MAIN",
+      "exact": "[سنة ست من الهجرة:]"
+    },
+    {
+      "id": "sp_8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "28",
+      "layer": "MAIN",
+      "exact": "قصة غزوة الحديبية وهي على تسعة أميال من مكة"
+    },
+    {
+      "id": "sp_9",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "28",
+      "layer": "MAIN",
+      "exact": "خرج إليها رسول الله -صلى الله عليه وسلم- في ذي القعدة سنة ست. قاله نافع، وقتادة، والزهري، وابن إسحاق، وغيرهم، وعروة في \"مغازيه\""
+    },
+    {
+      "id": "sp_10",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "28",
+      "layer": "MAIN",
+      "exact": "قاله نافع، وقتادة، والزهري، وابن إسحاق، وغيرهم، وعروة"
+    },
+    {
+      "id": "sp_11",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "قلت: وفيها حديث الإفك"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "siyar-sira-sanah-6",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_2"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_2",
+      "unit": "siyar-sira-sanah-6",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_4"
+      ],
+      "origin": {
+        "mention": "m_2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_3",
+      "unit": "siyar-sira-sanah-6",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_4"
+      ],
+      "origin": {
+        "mention": "m_3"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_4",
+      "unit": "siyar-sira-sanah-6",
+      "ordinal": 4,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_5"
+      ],
+      "origin": {
+        "mention": "m_4"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_author",
+      "unit": "siyar-sira-sanah-6",
+      "ordinal": 5,
+      "voice": "AUTHOR",
+      "voiceBasis": "sp_11",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_6",
+      "unit": "siyar-sira-sanah-6",
+      "ordinal": 6,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_10"
+      ],
+      "origin": {
+        "mention": "m_5"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_7",
+      "unit": "siyar-sira-sanah-6",
+      "ordinal": 7,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_10"
+      ],
+      "origin": {
+        "mention": "m_6"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_8",
+      "unit": "siyar-sira-sanah-6",
+      "ordinal": 8,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_10"
+      ],
+      "origin": {
+        "mention": "m_7"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_9",
+      "unit": "siyar-sira-sanah-6",
+      "ordinal": 9,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_10"
+      ],
+      "origin": {
+        "mention": "m_8"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_10",
+      "unit": "siyar-sira-sanah-6",
+      "ordinal": 10,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_10"
+      ],
+      "origin": {
+        "mention": "m_9"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_2",
+      "report": "r_2",
+      "spans": [
+        "sp_3"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_3",
+      "report": "r_3",
+      "spans": [
+        "sp_3"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_4",
+      "report": "r_4",
+      "spans": [
+        "sp_3"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_5",
+      "report": "r_author",
+      "spans": [
+        "sp_6"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_6",
+      "report": "r_author",
+      "spans": [
+        "sp_8"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_7",
+      "report": "r_6",
+      "spans": [
+        "sp_9"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_8",
+      "report": "r_7",
+      "spans": [
+        "sp_9"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_9",
+      "report": "r_8",
+      "spans": [
+        "sp_9"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_10",
+      "report": "r_9",
+      "spans": [
+        "sp_9"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_11",
+      "report": "r_10",
+      "spans": [
+        "sp_9"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_2",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_2",
+      "parent": "sp_4",
+      "exact": "ابن شهاب",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_3",
+      "parent": "sp_4",
+      "exact": "عروة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_4",
+      "parent": "sp_5",
+      "exact": "قتادة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_5",
+      "parent": "sp_10",
+      "exact": "نافع",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_6",
+      "parent": "sp_10",
+      "exact": "قتادة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_7",
+      "parent": "sp_10",
+      "exact": "الزهري",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_8",
+      "parent": "sp_10",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_9",
+      "parent": "sp_10",
+      "exact": "عروة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

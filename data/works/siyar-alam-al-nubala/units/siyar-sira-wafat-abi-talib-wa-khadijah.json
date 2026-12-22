@@ -1,0 +1,75 @@
+{
+  "unit": {
+    "id": "siyar-sira-wafat-abi-talib-wa-khadijah",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "189",
+        "heading": "[ثم توفي عمه أبو طالب وزوجته خديجة:]"
+      },
+      "to": {
+        "page": "197",
+        "heading": "[ذكر الإسراء برسول الله صلى الله عليه وسلم إلى المسجد الأقصى:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "وذكر الواقدي أنهم خرجوا من الشعب قبل الهجرة بثلاث سنين، وأنهما توفيا في ذلك العام، وتوفيت خديجة قبل أبي طالب بخمسة وثلاثين يوما."
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "وذكر الواقدي أنهم خرجوا"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "siyar-sira-wafat-abi-talib-wa-khadijah",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_2"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_2",
+      "exact": "الواقدي",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

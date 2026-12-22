@@ -136,8 +136,8 @@
    "schema": "0a5dbbe7dcf7f380156044919d9b647eefa162cda4a8198c46930d3011b246a4"
   },
   "mention": {
-   "rows": 4358,
-   "sha256": "918bc443967b9f1e402b6a1b3eb6683829707f9b8fb4a41dc180729fe3ca0140",
+   "rows": 4448,
+   "sha256": "e842d53d3c89c5125049bb1d6fd0bd56c1c3f44d0c04e98e71569accc868a142",
    "schema": "2038928ec39192c6f17b1fae3785c7a459eafbc170225d07ca80bce4e1d94281"
   },
   "mention_agent": {
@@ -196,13 +196,13 @@
    "schema": "7af575382ff678d05cffb2f4a2601641415bca80b3ed3f84ebd03b6765852e55"
   },
   "report": {
-   "rows": 1551,
-   "sha256": "113cfdb4c8e32679317eeecb7ab6091fe33805dad69278e069e0731badc7749e",
+   "rows": 1655,
+   "sha256": "2c6256d8e712ae7cc01b1b0aaabce6b5a53747b0db6e229c60eeeb28e2e0a0e4",
    "schema": "6775206908614ef8cb16b8c897c332dd8750c88a081390faaa19da88e361f925"
   },
   "report_span": {
-   "rows": 1467,
-   "sha256": "cc26155566210d74e0a05c22c59034a0c8a2b1ed5b13caf4614a69e928548f39",
+   "rows": 1565,
+   "sha256": "722c364dd0fda1ba5338c72f72596ed2565093e93bb74716fa42a03981ebad90",
    "schema": "e173cf6b74c9091f69eb178d8231696afacb9b25b2030f7500879393f3f54bcb"
   },
   "rests_on": {
@@ -231,18 +231,18 @@
    "schema": "3eabf7945db5e8a54096761ec079ffdfd3e3ed1d8d804f7991a8a9c1724d7753"
   },
   "span": {
-   "rows": 6886,
-   "sha256": "caf0c3c934a60a2b5ecc3579d04bf2cac39ac29802e771c4163ec83c7cb06620",
+   "rows": 7111,
+   "sha256": "40948f6800b85786c0a8a67a4b1113215819e787f5a4f8d6b15c85f8504d8fde",
    "schema": "ed71b147e7dee22605feead95607294af02df7eac06d15ff2fd106ed71e24f04"
   },
   "statement": {
-   "rows": 2711,
-   "sha256": "4415c29b0c47b8113f0f64cfdcd0c524af6b8f2847b7bbe8cf772f47758caf0b",
+   "rows": 2853,
+   "sha256": "36d54b7b26e0bed1e39281a6fc96e5895c49d46c493a4be627f438fa14a52cc8",
    "schema": "72445ba90ff7d7ef2f87109a2f21b6cf7f2a8cbf14914bc8ace6bb1a1065c7bb"
   },
   "statement_span": {
-   "rows": 3019,
-   "sha256": "20fdff84d7f149f23b8cf94445f7488286173f3750d3ca8de19a90b3aba0bc3d",
+   "rows": 3166,
+   "sha256": "3777492c36506761c3e1d434b26f903d30475f33cf60dd501282027284d9b3f5",
    "schema": "c1109944c293eeeefbd52b678181c2ac7b2a73517ca210b91c20f96ad8e034b8"
   },
   "story": {
@@ -311,8 +311,8 @@
    "schema": "4fe743c92d4614f8d80e7d400a56c2168455e80e2aa901c9a8b04c683f15167f"
   },
   "unit": {
-   "rows": 348,
-   "sha256": "2d10d82a3a8af67516280e5b5c8b280995b9b62051b95ae1b230a810eaedc1ea",
+   "rows": 373,
+   "sha256": "4cdffac408ded157da106610305d2f724b1f1fc74a1bbd5d9868f5e8ca55f4ac",
    "schema": "639fd1bd36228c8f88f44bea2fd7b155e903b6d03e7f34d91dad92dad5bafeb0"
   },
   "witness": {

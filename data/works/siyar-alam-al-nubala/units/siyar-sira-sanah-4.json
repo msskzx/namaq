@@ -1,0 +1,95 @@
+{
+  "unit": {
+    "id": "siyar-sira-sanah-4",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "443",
+        "heading": "[السنة الرابعة من الهجرة:]"
+      },
+      "to": {
+        "page": "467",
+        "heading": "[السنة الخامسة من الهجرة:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "443",
+      "layer": "MAIN",
+      "exact": "شهد أبو سلمة أحدا"
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "443",
+      "layer": "MAIN",
+      "exact": "فجرح بأحد",
+      "prefix": "قباء",
+      "suffix": "، وأقا"
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "443",
+      "layer": "MAIN",
+      "exact": "فلما كان هلال المحرم دعاه رسول الله صلى الله عليه وسلم وقال: \"اخرج في هذه السرية فقد استعملتك عليها\". وعقد له لواء وقال: \"سر حتى تأتي أرض بني أسد فأغر عليهم\". وكان معه خمسون ومائة،"
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "443",
+      "layer": "MAIN",
+      "exact": "عن سلمة بن عبد الله بن عمر بن أبي سلمة بن عبد الأسد"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "siyar-sira-sanah-4",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_4"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_1",
+        "sp_2",
+        "sp_3"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_4",
+      "exact": "سلمة بن عبد الله بن عمر بن أبي سلمة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

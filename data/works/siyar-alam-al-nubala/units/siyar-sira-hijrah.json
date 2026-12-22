@@ -1,0 +1,119 @@
+{
+  "unit": {
+    "id": "siyar-sira-hijrah",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "265",
+        "heading": "[سياق خروج النبي صلى الله عليه وسلم إلى المدينة مهاجرا:]"
+      },
+      "to": {
+        "page": "283",
+        "heading": "[السنة الأولى من الهجرة:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "267",
+      "layer": "MAIN",
+      "exact": "ثم لحق رسول الله صلى الله عليه وسلم وأبو بكر بغار في جبل يقال له ثور، فمكثا فيه ثلاث ليال، يبيت عندهما عبد الله بن أبي بكر، وهو غلام شاب لقن ثقف، فيدلج من عندهما بسحر، فيصبح في قريش بمكة كبائت، فلا يسمع أمرا يكيدون به إلا وعاه، حتى يأتيهما بخبر ذلك حين يختلط الظلام، ويرعى عليهما عامر بن فهيرة مولى أبي بكر منحة، ويريح عليهما حين تذهب ساعة من الليل، فيبيتان في رسل منحتهما حتى ينعق بهما عامر بن فهيرة بغلس، يفعل ذلك كل ليلة من الليالي الثلاث. واستأجر رسول الله صلى الله عليه وسلم وأبو بكر رجلا من بني الديل هاديا خريتا، قد غمس يمين حلف في آل العاص بن وائل، وهو على جاهليته، فدفعا إليه راحلتيهما ووعداه غار ثور، فأتاهما براحلتيهما صبيحة ثلاث، فارتحلا، وانطلق عامر بن فهيرة والدليل الديلي، فأخذ بهما في طريق الساحل. أخرجه البخاري."
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "265",
+      "layer": "MAIN",
+      "exact": "وأخبرني عروة أن عائشة زوج النبي"
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "280",
+      "layer": "MAIN",
+      "exact": "قدم رسول الله صلى الله عليه وسلم المدينة يوم الإثنين، لاثنتي عشرة ليلة خلت من ربيع الأول، فأقام بالمدينة عشر سنين."
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "280",
+      "layer": "MAIN",
+      "exact": "عن أبي البداح بن عاصم بن عدي، عن أبيه"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "siyar-sira-hijrah",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_2"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_2",
+      "unit": "siyar-sira-hijrah",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_4"
+      ],
+      "origin": {
+        "mention": "m_2"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_2",
+      "report": "r_2",
+      "spans": [
+        "sp_3"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_2",
+      "exact": "عائشة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_2",
+      "parent": "sp_4",
+      "exact": "أبيه",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

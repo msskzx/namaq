@@ -72,6 +72,8 @@ jobs:
         working-directory: mobile
       - run: npx tsc --noEmit -p ../video/tsconfig.json
         working-directory: mobile
+      - run: npm ci && npm run typecheck
+        working-directory: party
 
   app-ui-shard:
     name: app-ui (${{ matrix.shard }}/4)

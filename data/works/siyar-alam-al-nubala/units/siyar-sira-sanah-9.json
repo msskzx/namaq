@@ -1,0 +1,117 @@
+{
+  "unit": {
+    "id": "siyar-sira-sanah-9",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 2,
+      "from": {
+        "page": "231",
+        "heading": "[السنة التاسعة:]"
+      },
+      "to": {
+        "page": "269",
+        "heading": "[السنة العاشرة:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "231",
+      "layer": "MAIN",
+      "exact": "[السنة التاسعة:]"
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "232",
+      "layer": "MAIN",
+      "exact": "[وفي رجب غزوة تبوك:]"
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "236",
+      "layer": "MAIN",
+      "exact": "لما سار رسول الله صلى الله عليه وسلم إلى تبوك، جعل لا يزال يتخلف الرجل"
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "236",
+      "layer": "MAIN",
+      "exact": "عن محمد بن كعب القرظي، عن عبد الله بن مسعود، قال"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_editor",
+      "unit": "siyar-sira-sanah-9",
+      "ordinal": 1,
+      "voice": "EDITOR_NOTE",
+      "origin": {
+        "workEditor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_2",
+      "unit": "siyar-sira-sanah-9",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_4"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_editor",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "EDITOR_ANALYSIS"
+    },
+    {
+      "id": "st_2",
+      "report": "r_editor",
+      "spans": [
+        "sp_2"
+      ],
+      "role": "EDITOR_ANALYSIS"
+    },
+    {
+      "id": "st_3",
+      "report": "r_2",
+      "spans": [
+        "sp_3"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_4",
+      "exact": "عبد الله بن مسعود",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}
