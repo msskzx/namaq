@@ -24,6 +24,8 @@ export class PartyServer {
   state: PartyState | null = null;
   /** Whether the host's «ابدأ» carried questions the phone built. */
   hostSentQuestions = false;
+  /** While true the server can't be reached: `lose` closes every socket and refuses new ones. */
+  private lost = false;
   private sockets: { id: string; ws: WebSocketRoute }[] = [];
 
   /**
@@ -40,6 +42,7 @@ export class PartyServer {
       await route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ code: this.code }) });
     });
     await context.routeWebSocket(new RegExp(`^ws://127\\.0\\.0\\.1:8787/parties/\\d+`), ws => {
+      if (this.lost) return ws.close({ code: 1012, reason: 'Lost' });
       const id = new URL(ws.url()).searchParams.get('player') ?? '';
       if (!this.state || !id) {
         ws.send(JSON.stringify({ type: 'error', error: 'missing' }));
@@ -64,6 +67,16 @@ export class PartyServer {
     if (action.type !== 'start' || this.kind === 'trees') return action;
     const { questions: _questions, surahNames: _surahNames, ...rest } = action;
     return rest;
+  }
+
+  /** Drops every player until `find`, as a network that goes away does. */
+  lose() {
+    this.lost = true;
+    for (const { ws } of [...this.sockets]) void ws.close({ code: 1012, reason: 'Lost' });
+  }
+
+  find() {
+    this.lost = false;
   }
 
   /** The question being asked, as the server holds it (with its tree and the leaves asked). */

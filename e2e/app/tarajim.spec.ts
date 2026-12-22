@@ -10,17 +10,17 @@ import { bookUrl } from '../../shared/books';
 test('the tarajim tab opens the list of converted people, filters by title, and opens a person', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
-  await page.getByRole('link', { name: 'كل التراجم', exact: true }).click();
-  await expect(page.getByRole('link', { name: named('الزبير بن العوام') })).toBeVisible();
+  await page.getByRole('link', { name: /^كل التراجم/ }).click();
+  await expect(page.getByRole('link', { name: loose(/^الزبير بن العوام/) })).toBeVisible();
   await page.getByRole('button', { name: named('العشرة المبشرون بالجنة') }).click();
-  await expect(page.getByRole('link', { name: named('طلحة بن عبيد الله') })).toBeVisible();
-  await expect(page.getByRole('link', { name: named('حمزة بن عبد المطلب') })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: loose(/^طلحة بن عبيد الله/) })).toBeVisible();
+  await expect(page.getByRole('link', { name: loose(/^حمزة بن عبد المطلب/) })).toHaveCount(0);
   await page.getByRole('button', { name: 'الكل' }).click();
   await page.getByPlaceholder('ابحث في التراجم', { exact: true }).fill('صفية');
-  await expect(page.getByRole('link', { name: named('صفية بنت عبد المطلب') })).toBeVisible();
-  await expect(page.getByRole('link', { name: named('الزبير بن العوام') })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: loose(/^صفية بنت عبد المطلب/) })).toBeVisible();
+  await expect(page.getByRole('link', { name: loose(/^الزبير بن العوام/) })).toHaveCount(0);
 
-  await page.getByRole('link', { name: named('صفية بنت عبد المطلب') }).click();
+  await page.getByRole('link', { name: loose(/^صفية بنت عبد المطلب/) }).click();
   await expect(page).toHaveURL(/\/person\?slug=safiyyah-bint-abd-al-muttalib/);
   await expect(page.getByRole('heading', { name: named('صفية بنت عبد المطلب') }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: /صلاتها/ })).toBeVisible();
@@ -74,7 +74,7 @@ test('the tarajim hub opens the nasab on the Prophet ﷺ, Abu Bakr and Umar, and
   await page.getByRole('button', { name: 'أضف' }).click();
   // The hub under it keeps its own top-bar search of the same name; the picker's is in the sheet.
   await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('عثمان');
-  await page.getByRole('button', { name: named('عثمان بن عفان') }).click();
+  await page.getByRole('button', { name: named('عثمان بن عفان', false) }).click();
   await expect(shown(page.getByText(/^عفان/)).first()).toBeVisible();
 });
 

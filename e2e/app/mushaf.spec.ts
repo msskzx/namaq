@@ -856,3 +856,39 @@ test.describe('moving the فاصلة', () => {
     });
   });
 });
+
+test('a downloaded recitation is deleted only after a question, and the reciters lead back to the listening', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('listen-packs')) localStorage.setItem('listen-packs', JSON.stringify([{ reciter: 7, kind: 'surah:1', label: 'سورة الفاتحة', keys: ['1:1', '1:2'] }]));
+  });
+  await open(page, '/read');
+  await pressWord(page, HAMD);
+  await page.getByRole('button', { name: 'استمع من هذه الآية' }).click();
+  await page.getByRole('toolbar', { name: 'الاستماع' }).getByRole('button', { name: 'التكرار والقارئ' }).click();
+  await page.getByRole('button', { name: 'القارئ والتنزيل' }).click();
+  if (process.env.E2E_SHOTS) { await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.E2E_SHOTS}/reciters.png` }); }
+  const pack = page.getByRole('button', { name: /على الهاتف، احذفه$/ });
+  await pack.click();
+  const asked = page.getByRole('heading', { name: 'أتحذف التنزيل؟' });
+  await expect(asked).toBeVisible();
+  if (process.env.E2E_SHOTS) { await page.waitForTimeout(300); await page.screenshot({ path: `${process.env.E2E_SHOTS}/delete.png` }); }
+  await page.getByRole('button', { name: 'أبقها', exact: true }).last().click();
+  await expect(asked).toBeHidden();
+  await expect(pack).toBeVisible();
+  await pack.click();
+  await page.getByRole('button', { name: 'احذف', exact: true }).click();
+  await expect(pack).toHaveCount(0);
+  await expect.poll(() => stored(page, 'listen-packs')).toEqual([]);
+  await page.getByRole('button', { name: 'عد إلى الاستماع' }).click();
+  await expect(page.getByText('كرّر كل آية')).toBeVisible();
+});
+
+test('only the page in view is read out: the pages either side are hidden from a screen reader', async ({ page }) => {
+  await open(page, '/mushaf?page=3');
+  await expect(page.getByRole('button', { name: 'فهرس السور والبحث' })).toBeVisible();
+  const read = () => page.evaluate(() => [...document.querySelectorAll('span, div')].filter(element => {
+    const box = element.getBoundingClientRect();
+    return !element.children.length && /[\u0621-\u064A]/.test(element.textContent ?? '') && box.width > 0 && (box.right <= 0 || box.left >= innerWidth) && !element.closest('[aria-hidden="true"]');
+  }).length);
+  await expect.poll(read).toBe(0);
+});

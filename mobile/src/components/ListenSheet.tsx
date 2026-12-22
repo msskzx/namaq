@@ -14,7 +14,8 @@ import { bytesOf, downloadPack, packsOf, progressOf, removePack, removeReciter, 
 import { readListenPlan, readReciter, serverListenPlan, serverReciter, subscribeListenPlan, subscribeReciter, writeListenPlan, writeReciter } from '@shared/listenSettings';
 import { ayahCounts } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
-import IconButton from '@/ui/IconButton';
+import IconButton, { StandardButton } from '@/ui/IconButton';
+import { AskSheet } from '@/ui/ModalBar';
 import { surahName } from '@shared/quran/surahNames';
 import Chip from '@/ui/Chip';
 import { Picker } from '@react-native-picker/picker';
@@ -86,13 +87,15 @@ function RangePicker({ range, onPick, palette }: { range: Range; onPick: (range:
   );
 }
 
-function PackRow({ reciter, kind, title, detail, keys, bytes, palette }: { reciter: number; kind: PackKind; title: string; detail: string; keys: string[]; bytes: number; palette: Palette }) {
+type Removal = { name: string; bytes: number; run: () => void };
+
+function PackRow({ reciter, kind, title, detail, keys, bytes, onRemove, palette }: { reciter: number; kind: PackKind; title: string; detail: string; keys: string[]; bytes: number; onRemove: (removal: Removal) => void; palette: Palette }) {
   const progress = progressOf(reciter, kind);
   const have = packsOf(reciter).some(pack => pack.kind === kind);
   const going = !!progress && !progress.failed;
   const Icon = going ? CirclePause : progress?.failed ? RotateCw : have ? CircleCheck : Download;
   const label = going ? `أوقف تنزيل ${title}` : progress?.failed ? `أعد تنزيل ${title}` : have ? `${title}: على الهاتف، احذفه` : `نزّل ${title}`;
-  const press = () => (going ? stopDownload(reciter, kind) : have && !progress ? removePack(reciter, kind) : downloadPack(reciter, kind, title, keys));
+  const press = () => (going ? stopDownload(reciter, kind) : have && !progress ? onRemove({ name: title, bytes, run: () => removePack(reciter, kind) }) : downloadPack(reciter, kind, title, keys));
   return (
     <Pressable onPress={press} accessibilityRole="button" accessibilityLabel={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 12 }}>
       <View style={{ flex: 1, gap: 2 }}>
@@ -115,11 +118,12 @@ export default function ListenSheet({ open, start, onClose, palette }: { open: b
   const reciter = useSyncExternalStore(subscribeReciter, readReciter, serverReciter);
   const [view, setView] = useState<'repeat' | 'reciters'>('repeat');
   const [picked, setPicked] = useState<Range | null>(null);
+  const [removing, setRemoving] = useState<Removal | null>(null);
   useListenFiles();
   const memorized = useSyncExternalStore(subscribeMemorized, readMemorized, serverMemorized);
   const base = listening?.range ?? (start ? { from: start, to: surahEnd(start, ayahCounts) } : null);
   const range = picked ?? base;
-  const close = () => { setView('repeat'); setPicked(null); onClose(); };
+  const close = () => { setRemoving(null); setView('repeat'); setPicked(null); onClose(); };
   const change = (next: Partial<RepeatPlan>) => { writeListenPlan({ ...plan, ...next }); if (next.speed) applySpeed(); };
   const surah = Number((range?.from ?? start ?? '1:1').split(':')[0]);
   const memorizedKeys = useMemo(() => (memorized && !('all' in memorized) ? ayatOf(ALL, ayahCounts).filter(key => isMemorized(key, memorized)) : []), [memorized]);
@@ -161,7 +165,10 @@ export default function ListenSheet({ open, start, onClose, palette }: { open: b
           </>
         ) : (
           <>
-            <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>القارئ</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginStart: -8 }}>
+              <StandardButton kind="back" label="عد إلى الاستماع" tone="ink" onPress={() => setView('repeat')} />
+              <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 18, textAlign: 'right' }}>القارئ</Text>
+            </View>
             {RECITERS.map(item => {
               const chosen = item.id === reciter;
               const held = bytesOf(item.id);
@@ -178,12 +185,12 @@ export default function ListenSheet({ open, start, onClose, palette }: { open: b
                   {chosen && (
                     <View style={{ marginTop: 4, marginBottom: 6, borderRadius: 14, borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.card, paddingVertical: 4 }}>
                       {memorizedKeys.length > 0 && (
-                        <PackRow reciter={item.id} kind="memorized" title="ما أحفظه" detail="من إعداد «ما أحفظه»" keys={memorizedKeys} bytes={packBytes(item.id, { memorized })} palette={palette} />
+                        <PackRow reciter={item.id} kind="memorized" title="ما أحفظه" detail="من إعداد «ما أحفظه»" keys={memorizedKeys} bytes={packBytes(item.id, { memorized })} onRemove={setRemoving} palette={palette} />
                       )}
-                      <PackRow reciter={item.id} kind={`surah:${surah}`} title={`سورة ${surahName(surah)}`} detail={`${num(ayahCounts.get(surah) ?? 0)} آية`} keys={ayatOf({ from: `${surah}:1`, to: surahEnd(`${surah}:1`, ayahCounts) }, ayahCounts)} bytes={packBytes(item.id, { surah })} palette={palette} />
-                      <PackRow reciter={item.id} kind="all" title="المصحف كله" detail="من الفاتحة إلى الناس" keys={allKeys} bytes={packBytes(item.id, {})} palette={palette} />
+                      <PackRow reciter={item.id} kind={`surah:${surah}`} title={`سورة ${surahName(surah)}`} detail={`${num(ayahCounts.get(surah) ?? 0)} آية`} keys={ayatOf({ from: `${surah}:1`, to: surahEnd(`${surah}:1`, ayahCounts) }, ayahCounts)} bytes={packBytes(item.id, { surah })} onRemove={setRemoving} palette={palette} />
+                      <PackRow reciter={item.id} kind="all" title="المصحف كله" detail="من الفاتحة إلى الناس" keys={allKeys} bytes={packBytes(item.id, {})} onRemove={setRemoving} palette={palette} />
                       {held > 0 && (
-                        <Pressable onPress={() => removeReciter(item.id)} accessibilityRole="button" accessibilityLabel="احذف تنزيلات القارئ"
+                        <Pressable onPress={() => setRemoving({ name: `كل تلاوات ${reciterName(item)}`, bytes: held, run: () => removeReciter(item.id) })} accessibilityRole="button" accessibilityLabel="احذف تنزيلات القارئ"
                           style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 12 }}>
                           <Text style={{ flex: 1, color: palette.muted, fontSize: 15, textAlign: 'right' }}>احذف التنزيلات</Text>
                           <Trash2 size={20} color={palette.muted} />
@@ -201,6 +208,8 @@ export default function ListenSheet({ open, start, onClose, palette }: { open: b
           </>
         )}
       </ScrollView>
+      {removing && <AskSheet ask={{ title: 'أتحذف التنزيل؟', text: `${removing.name} (${sizeLabel(removing.bytes)}). تسمعها بعده من الشبكة، ولك أن تنزّلها مرة أخرى.`, stay: 'أبقها', go: 'احذف' }}
+        onStay={() => setRemoving(null)} onGo={() => { removing.run(); setRemoving(null); }} />}
     </Sheet>
   );
 }

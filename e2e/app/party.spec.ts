@@ -258,3 +258,37 @@ test('a party asks «أين كانت؟» on the map: the host alone waits for pl
   await expect.poll(() => Object.values(server.state?.answers ?? {}).map(answer => String(answer))).toEqual([expect.stringMatching(new RegExp(`^(${places.join('|')})$`))]);
   await guestContext.close();
 });
+
+test('an answer given while the party reconnects is kept and sent when it is back, and the host cannot go on meanwhile', async ({ page }) => {
+  test.setTimeout(60_000);
+  const shoot = async (name: string) => {
+    if (!process.env.E2E_SHOTS) return;
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png` });
+  };
+  const server = new PartyServer('ties');
+  await server.attach(page.context());
+  await open(page, '/quiz/party');
+  await page.getByLabel('اسمك').fill('المضيف');
+  await page.getByRole('button', { name: 'ابدأ', exact: true }).click();
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect(page.getByRole('button', { name: 'أمه', exact: true })).toBeVisible();
+
+  server.lose();
+  await expect(page.getByText('يعيد الاتصال…')).toBeVisible();
+  await page.getByRole('button', { name: 'أمه', exact: true }).click();
+  await expect(page.getByText('حُفظت إجابتك، وتُرسل حين يعود الاتصال.')).toBeVisible();
+  await shoot('party-kept');
+  expect(server.state!.answers).toEqual({});
+
+  server.find();
+  await expect(page.getByText('إجابة صحيحة')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'أمه، صحيح', exact: true })).toBeVisible();
+
+  server.lose();
+  await expect(page.getByRole('button', { name: 'الترتيب النهائي' })).toBeDisabled();
+  await shoot('party-away');
+  server.find();
+  await expect(page.getByRole('button', { name: 'الترتيب النهائي' })).toBeEnabled({ timeout: 20_000 });
+});
