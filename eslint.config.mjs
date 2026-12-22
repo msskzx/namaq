@@ -1,6 +1,7 @@
 import { dirname } from "path";
 import { fileURLToPath } from "url";
 import { FlatCompat } from "@eslint/eslintrc";
+import { manualGraphGlobs } from "./scripts/ci/testScope.mjs";
 import quality from "./shared/lint/quality.mjs";
 import importZones from "./shared/lint/importZones.mjs";
 
@@ -35,6 +36,7 @@ const eslintConfig = [
   },
   {
     ignores: [
+      ...(process.env.GRAPH_LINT === "1" ? [] : manualGraphGlobs),
       "src/generated/**/*",
       "node_modules/**/*",
       ".next/**/*",

@@ -4,6 +4,11 @@ Every fact is written by hand in a file under `data/`, once, and everything
 the app reads is built from those files. The plan behind this is
 [docs/plans/data-pipeline/plan.md](plans/data-pipeline/plan.md).
 
+The [research tools](../scripts/graph/README.md) run by hand. Their tests read
+history batches, catalog entries and battle files that change as the model
+takes over. Automatic checks exclude `scripts/graph/` and `src/lib/knowledge/`.
+The glossary stays in the production checks.
+
 **The model** under `data/works/` holds the books' own words cut into spans,
 with mentions, identifications and assertions pointing at them. **Entities**
 under `data/entities/` give each person, title, battle, event and place a key;
