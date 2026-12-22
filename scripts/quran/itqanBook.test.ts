@@ -35,13 +35,14 @@ describe('al-Itqan in the book reader', () => {
     expect(textOf(3, 169)).toMatch(/^لَأَفَادَهُ نَحْوُ/);
   });
 
-  it('holds every letter of the served pages in order, less the seven pages served twice and the titles the host moved', () => {
+  it('holds every character of the served pages, spaces aside, in order, less the seven pages served twice and the titles the host moved', () => {
     const { pages: served } = pinnedJson<{ pages: TurathPage[] }>('turath-11728');
     const printed = [...served.slice(7, 931), served[941], ...served.slice(931, 941), ...served.slice(942)];
     const words = printed.map(page => (page.text.split('\n...\n')[1] ?? page.text).replace(/<[^>]*>/g, ' ')).join('\n').replace('مقدمة المؤلف', '');
-    const shown = letters(entries.map(entry => entry.text).join('\n'));
+    const unspaced = (text: string) => text.replace(/\s/g, '');
+    const shown = unspaced(entries.map(entry => entry.text).join('\n'));
     expect(shown.length).toBeGreaterThan(0);
-    expect(shown === letters(spellSigns(words.normalize('NFC')))).toBe(true);
+    expect(shown === unspaced(spellSigns(words.normalize('NFC')))).toBe(true);
   });
 
   it("names each chapter by al-Suyuti's own title, which opens its text; only the preface is named by the copy", () => {
