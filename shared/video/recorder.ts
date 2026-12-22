@@ -35,6 +35,7 @@ function record(canvas, wanted, draw, when) {
   var types = wanted.filter(function (type) { return window.MediaRecorder && MediaRecorder.isTypeSupported(type); });
   if (!types.length || !canvas.captureStream) { send({ type: 'error', message: 'unsupported' }); return; }
   var stream = canvas.captureStream(30), chunks = [], total = 0;
+  if (window.soundTrack) stream.addTrack(window.soundTrack);
   recorder = new MediaRecorder(stream, { mimeType: types[0], videoBitsPerSecond: 6000000 });
   recorder.ondataavailable = function (event) { if (event.data.size) chunks.push(event.data); };
   recorder.onstop = function () {
