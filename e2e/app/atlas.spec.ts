@@ -2,6 +2,9 @@ import { expect, open, tab, test, type Seed } from './fixtures';
 import { num } from '../../shared/quran/arabicNumber';
 import BATTLES from '../../shared/data/battles/battles.json';
 import { MAP_MARK } from '../../shared/battles/map';
+import type { Page } from '@playwright/test';
+
+const pickedStop = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true }).and(page.locator('[aria-selected="true"]'));
 
 // The maps page (owner, 2026-12-04; sketch /mnt/project-files/maps-page/sketch/ruler-final-dark.png): one map of every place,
 // one timeline of years on a ruler with the undated last, every pin with its book, a search in the top bar that finds a
@@ -12,7 +15,7 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await page.getByRole('link', { name: 'الغزوات والمعارك' }).click();
   await expect(page.getByRole('tab', { name: 'في حياته ﷺ' })).toHaveCount(0);
   await page.getByRole('button', { name: 'السنة ٩' }).click();
-  await expect(page.getByRole('heading', { name: /^السنة ٩/ })).toBeVisible();
+  await expect(pickedStop(page, 'السنة ٩')).toBeVisible();
   await expect(page.getByRole('img', { name: /^خريطة: .*تبوك/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^غزوة تبوك/ })).toBeVisible();
   // The colour key waits behind its button so the year row stays one line, as in a maps app (owner, 2026-12-20).
@@ -33,7 +36,9 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('button', { name: /^معركة اليرموك.+/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^(?!افتح ).*اليرموك، أنت هنا$/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^المصدر: .*معجم البلدان.*GeoNames/ }).first()).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' })).toBeVisible();
+  // The panel writes the picked stop's name once, under the ruler, and the last stop's short (owner, 2026-12-22).
+  await expect(pickedStop(page, 'لم يذكر المصدر سنتها')).toHaveText('بلا سنة');
+  await expect(page.getByText('لم يذكر المصدر سنتها')).toHaveCount(0);
 
   // The map's one-finger drag leaves the back edge free (skeptic, PR 1684): the way back from the map still works.
   await page.getByRole('button', { name: 'رجوع' }).last().click();
@@ -44,11 +49,11 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
 // «الكل», the ruler's first stop, lights every place; a pin tapped there opens its battle's card without leaving «الكل».
 test('«الكل» at the start of the ruler shows every battle, each card with its year, and a pin keeps it', async ({ page }) => {
   await open(page, '/atlas');
-  await expect(page.getByRole('heading', { name: /^السنة / })).toBeVisible();
+  await expect(pickedStop(page, /^السنة /)).toBeVisible();
   await page.getByRole('button', { name: 'الكل', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'الكل', exact: true })).toBeVisible();
+  await expect(pickedStop(page, 'الكل')).toBeVisible();
   await page.getByRole('button', { name: 'القادسية', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'الكل', exact: true })).toBeVisible();
+  await expect(pickedStop(page, 'الكل')).toBeVisible();
   await expect(page.getByRole('button', { name: /^معركة القادسية.*السنة ١٥ للهجرة/ })).toBeVisible();
 });
 
@@ -58,17 +63,17 @@ test('a tap on the empty search lists every battle under its year, back closes t
   await open(page, '/atlas?year=2');
   const search = page.getByLabel('ابحث في الغزوات والمعارك');
   const undated = page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' });
-  await expect(page.getByRole('heading', { name: /^السنة ٢/ })).toBeVisible();
+  await expect(pickedStop(page, 'السنة ٢')).toBeVisible();
   await search.click();
   for (const battle of BATTLES) await expect(page.getByRole('button', { name: battle.name, exact: true })).toHaveCount(1);
   await expect(undated).toHaveCount(1);
   await page.getByRole('button', { name: 'رجوع' }).last().click();
   await expect(undated).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: /^السنة ٢/ })).toBeVisible();
+  await expect(pickedStop(page, 'السنة ٢')).toBeVisible();
   await search.click();
   const unplaced = BATTLES.find(battle => !battle.place && battle.year?.value === 3)!;
   await page.getByRole('button', { name: unplaced.name, exact: true }).click();
-  await expect(page.getByRole('heading', { name: /^السنة ٣/ })).toBeVisible();
+  await expect(pickedStop(page, 'السنة ٣')).toBeVisible();
   await expect(page.getByRole('button', { name: new RegExp(`^${unplaced.name}.+`) })).toBeVisible();
 });
 
@@ -76,7 +81,7 @@ test('a tap on the empty search lists every battle under its year, back closes t
 // the ruler, the cards and the tab bar so the map fills the screen; the year's pill, or another tap, brings them back.
 test('a tap on the map shows the map alone with its year, and the year pill brings the bars back', async ({ page }) => {
   await open(page, '/atlas?year=8');
-  await expect(page.getByRole('heading', { name: /^السنة ٨/ })).toBeVisible();
+  await expect(pickedStop(page, 'السنة ٨')).toBeVisible();
   const map = page.getByRole('img', { name: /^خريطة: / });
   const { width, height } = page.viewportSize()!;
   await page.mouse.click(width * 0.7, height * 0.62);
@@ -129,10 +134,10 @@ for (const year of [...MAP_YEARS, 'الكل'] as const) test(`no name on the map
   if (year === 'الكل') {
     await open(page, '/atlas');
     await page.getByRole('button', { name: year, exact: true }).click();
-    await expect(page.getByRole('heading', { name: year, exact: true })).toBeVisible();
+    await expect(pickedStop(page, year)).toBeVisible();
   } else {
     await open(page, `/atlas?year=${year}`);
-    await expect(page.getByRole('heading', { name: new RegExp(`^السنة ${num(year)}`) })).toBeVisible();
+    await expect(pickedStop(page, `السنة ${num(year)}`)).toBeVisible();
   }
   const map = page.getByRole('img', { name: /^خريطة: / });
   const { clashes, lit, named } = await map.evaluate(async (frame, mark) => {

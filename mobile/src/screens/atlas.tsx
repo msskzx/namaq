@@ -152,7 +152,8 @@ export default function AtlasScreen() {
   const [stop, setStop] = useState<AtlasStop>(stops.find(each => each !== 'all') ?? 'all');
   const [query, setQuery] = useState('');
   const [listing, setListing] = useState(false);
-  const closeList = () => { setQuery(''); setListing(false); Keyboard.dismiss(); };
+  const clearSearch = () => { setQuery(''); setListing(false); };
+  const closeList = () => { clearSearch(); Keyboard.dismiss(); };
   const [found, setFound] = useState<Found>();
   const [at, setAt] = useState(0);
   const [view, setView] = useState<Camera>();
@@ -194,7 +195,7 @@ export default function AtlasScreen() {
   const [spot, setSpot] = useState<{ y: number }>();
   useOnChange([spot], () => { if (wide && spot) panel.current?.scrollTo({ y: Math.max(0, spot.y - 12), animated: true }); });
   const find = (to: AtlasStop, here: AppBattle[]) => {
-    closeList();
+    clearSearch();
     setStop(to);
     goHome();
     setBare(false);
@@ -209,7 +210,7 @@ export default function AtlasScreen() {
     find(to, battlesAt(BATTLES, names, to).filter(battle => atStop(battle, to)));
   };
   const tapPin = useLatest((names: string[]) => { pinTapped.current = Date.now(); findPlaces(names); });
-  const pickFound = (battle: AppBattle) => find(stopOf(battle), [battle]);
+  const pickFound = (battle: AppBattle) => { Keyboard.dismiss(); find(stopOf(battle), [battle]); };
   const shown = found?.stop === stop ? found : undefined;
   const ringed = (current?.place ? [current.place.name] : shown?.places ?? []).join('|');
   const pins = useMemo(() => stopPins(BATTLES, stop).map(pin => (ringed.split('|').includes(pin.name) ? { ...pin, look: 'found' as const } : pin)), [stop, ringed]);
@@ -217,8 +218,7 @@ export default function AtlasScreen() {
   const tapMap = useLatest(() => { if (!wide && !searching && Date.now() - pinTapped.current > PIN_BEFORE_TAP) setBare(was => !was); });
   useWhileOpen(() => (focused && bare ? holdImmersive() : undefined), [focused, bare]);
   useAdjustOn([params.year, params.place, params.at, stops], () => {
-    setQuery('');
-    setListing(false);
+    clearSearch();
     const there = params.place ? BATTLES.find(battle => battle.place?.name === params.place) : undefined;
     const to = there ? stopOf(there) : params.year && stops.includes(Number(params.year)) ? Number(params.year) : undefined;
     if (there) findPlaces([there.place!.name]);
@@ -244,7 +244,7 @@ export default function AtlasScreen() {
       </TapRow> : null}
       {foundPlaces.length > 0 && <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>المواضع</Text>}
       {foundPlaces.map(battle => (
-        <TapRow key={battle.place!.name} role="button" label={battle.place!.name} onPress={() => findPlaces([battle.place!.name])}>
+        <TapRow key={battle.place!.name} role="button" label={battle.place!.name} onPress={() => { Keyboard.dismiss(); findPlaces([battle.place!.name]); }}>
           <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{battle.place!.name}</Text>
         </TapRow>
       ))}
@@ -272,8 +272,7 @@ export default function AtlasScreen() {
   const yearRow = (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, flexShrink: 0 }}>{stopTitle(stop)}</Text>
-        <View style={{ flex: 1, minWidth: 0 }}><YearRuler marks={marks} picked={stop} onPick={pickStop} palette={palette} /></View>
+        <View style={{ flex: 1, minWidth: 0 }}><YearRuler marks={marks} picked={stop} onPick={pickStop} titled palette={palette} /></View>
         <IconButton Icon={PaletteIcon} name="مفتاح الألوان" onPress={() => setKeyOpen(open => !open)} expanded={keyOpen} on={keyOpen} />
       </View>
       {keyOpen && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 }}>

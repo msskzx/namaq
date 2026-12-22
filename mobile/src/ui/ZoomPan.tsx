@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { coverCamera, scaleAbout, type Camera, type Size } from '@/lib/camera';
+import { coverCamera, pinchCamera, scaleAbout, type Camera, type Fingers, type Size } from '@/lib/camera';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 
@@ -23,9 +23,8 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
 }) {
   const view = { width, height };
   const camera = useSharedValue<Camera>(coverCamera(home, content, view, most));
-  const pinchStart = useSharedValue<Camera>(home);
-  const panStart = useSharedValue<Camera>(home);
-  const focal = useSharedValue({ x: 0, y: 0 });
+  const fingers = useSharedValue<Fingers | null>(null);
+  const dragged = useSharedValue({ x: 0, y: 0 });
   const active = useSharedValue(0);
   const glideTo = (to: Camera) => {
     'worklet';
@@ -54,27 +53,31 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
   const pinch = Gesture.Pinch()
     .onStart(event => {
       begin();
-      pinchStart.set(camera.get());
-      focal.set({ x: event.focalX, y: event.focalY });
+      fingers.set({ count: event.numberOfPointers, scale: event.scale, x: event.focalX, y: event.focalY });
     })
     .onUpdate(event => {
-      const from = pinchStart.get();
-      const was = focal.get();
-      const zoomed = scaleAbout(from, from.s * event.scale, was.x, was.y);
-      const moved = { s: zoomed.s, x: zoomed.x + event.focalX - was.x, y: zoomed.y + event.focalY - was.y };
-      camera.set(coverCamera(moved, content, view, most, event.focalX, event.focalY));
+      const was = fingers.get();
+      const now = { count: event.numberOfPointers, scale: event.scale, x: event.focalX, y: event.focalY };
+      fingers.set(now);
+      if (was) camera.set(coverCamera(pinchCamera(camera.get(), was, now), content, view, most, now.x, now.y));
     })
-    .onEnd(finish);
+    .onEnd(() => {
+      fingers.set(null);
+      finish();
+    });
   const pan = Gesture.Pan()
     .hitSlop(BACK_EDGE_SLOP)
     .maxPointers(1)
-    .onStart(() => {
+    .onStart(event => {
       begin();
-      panStart.set(camera.get());
+      dragged.set({ x: event.translationX, y: event.translationY });
     })
     .onUpdate(event => {
-      const from = panStart.get();
-      camera.set(coverCamera({ s: from.s, x: from.x + event.translationX, y: from.y + event.translationY }, content, view, most));
+      const was = dragged.get();
+      dragged.set({ x: event.translationX, y: event.translationY });
+      if (fingers.get()) return;
+      const from = camera.get();
+      camera.set(coverCamera({ s: from.s, x: from.x + event.translationX - was.x, y: from.y + event.translationY - was.y }, content, view, most));
     })
     .onEnd(finish);
   const doubleTap = Gesture.Tap()
