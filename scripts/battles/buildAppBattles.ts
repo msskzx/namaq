@@ -11,9 +11,9 @@ import { type Outputs, writeBuild } from '../build/manifest';
 
 const json = (value: unknown) => `${JSON.stringify(value)}\n`;
 
-export async function appBattlesOutputs(): Promise<Outputs> {
+export async function appBattlesOutputs(folders = loadModel('.')): Promise<Outputs> {
   const catalog = await loadCatalog();
-  const { links, rosters, facts } = withDatabase(catalog, db => ({ links: appLinks(db), rosters: battleRosters(db), facts: eventFacts(db, loadModel('.')) }));
+  const { links, rosters, facts } = withDatabase(catalog, db => ({ links: appLinks(db), rosters: battleRosters(db), facts: eventFacts(db, folders) }), folders);
   const battles = appBattles(catalog, facts, undefined, undefined, undefined, rosters);
   return {
     'shared/data/places.json': json(appPlaces(catalog)),

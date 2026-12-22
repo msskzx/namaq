@@ -1,10 +1,11 @@
+import type { WorkFolder } from '../../src/lib/model/types';
 import { CATALOG_DIRS, loadCatalog } from '../../src/lib/catalog/loadCatalog';
 import { type Outputs, writeBuild } from '../build/manifest';
 import { CONTENT_FILES } from './content';
 import { PHONE_DB, PHONE_LOCK, sizeOf, writePhoneDatabase } from './phoneDatabase';
 
-export async function phoneDbOutputs(): Promise<Outputs> {
-  const tables = writePhoneDatabase(await loadCatalog());
+export async function phoneDbOutputs(path = PHONE_DB, folders?: WorkFolder[], outputs?: Outputs): Promise<Outputs> {
+  const tables = writePhoneDatabase(await loadCatalog(), path, folders, outputs);
   return { [PHONE_LOCK]: `${JSON.stringify({ tables }, null, 1)}\n` };
 }
 

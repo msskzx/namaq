@@ -4,9 +4,12 @@ import { tieItem } from '../../shared/feedItems';
 import { inAppOrder } from '../../shared/tarajim';
 import { linkedPairs, peopleGraph } from '../../shared/tarajimGraph';
 import { type Outputs, writeBuild } from '../build/manifest';
+import { loadModel } from '../../src/lib/model/load';
+import { personTies, withDatabase } from '../../src/lib/model/buildDatabase';
 
-export async function appPeopleOutputs(): Promise<Outputs> {
-  const people = appPeople(await loadCatalog());
+export async function appPeopleOutputs(folders = loadModel('.')): Promise<Outputs> {
+  const catalog = await loadCatalog();
+  const people = appPeople(catalog, folders, '.', undefined, undefined, withDatabase(catalog, personTies, folders));
   return {
     'shared/data/tarajim/people.json': `${JSON.stringify(people)}\n`,
     'shared/tarajimTiePairs.json': `${JSON.stringify(linkedPairs(peopleGraph(inAppOrder(people))).map((pair) => tieItem(pair.a, pair.b)))}\n`,

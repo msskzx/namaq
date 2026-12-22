@@ -1,3 +1,4 @@
+import type { WorkFolder } from '../../src/lib/model/types';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -39,8 +40,8 @@ function materialize(db: DatabaseSync, view: string) {
 const names = (db: DatabaseSync, type: 'table' | 'view') =>
   (db.prepare(`SELECT name FROM sqlite_master WHERE type = ? AND name NOT LIKE 'sqlite_%' ORDER BY rowid`).all(type) as { name: string }[]).map(row => row.name);
 
-export function writePhoneDatabase(catalog: Catalog, path = PHONE_DB) {
-  const build = buildDatabase(catalog);
+export function writePhoneDatabase(catalog: Catalog, path = PHONE_DB, folders?: WorkFolder[], outputs?: Record<string, string>) {
+  const build = buildDatabase(catalog, folders);
   mkdirSync(dirname(path), { recursive: true });
   rmSync(path, { force: true });
   try {
@@ -57,7 +58,7 @@ export function writePhoneDatabase(catalog: Catalog, path = PHONE_DB) {
     for (const view of [...all].reverse()) db.exec(`DROP VIEW "${view}"`);
     for (const view of views) db.exec(`ALTER TABLE "derived_${view}" RENAME TO "${view}"`);
     for (const table of CHECK_ONLY.filter(name => !all.includes(name))) db.exec(`DROP TABLE "${table}"`);
-    writeContent(db);
+    writeContent(db, outputs);
     for (const [table, keys] of Object.entries(LOOKUPS)) for (const key of keys) db.exec(`CREATE INDEX "${table}_by_${key.replace(/\W+/g, '_')}" ON "${table}" (${key})`);
     db.exec('COMMIT');
     db.exec('VACUUM');

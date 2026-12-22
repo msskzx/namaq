@@ -55,11 +55,11 @@ function put(value: unknown, at: readonly string[], inner: unknown): unknown {
 const entries = (collection: unknown): [string, Item][] =>
   Array.isArray(collection) ? collection.map(item => ['', item]) : Object.entries(collection as Record<string, Item>);
 
-export function writeContent(db: DatabaseSync) {
+export function writeContent(db: DatabaseSync, outputs: Record<string, string> = {}) {
   db.exec('CREATE TABLE content_file (file TEXT PRIMARY KEY, rest TEXT NOT NULL) STRICT');
   const file = db.prepare('INSERT INTO content_file (file, rest) VALUES (?, ?)');
   for (const { file: path, parts } of CONTENT) {
-    let rest: unknown = JSON.parse(readFileSync(path, 'utf8'));
+    let rest: unknown = JSON.parse(outputs[path] ?? readFileSync(path, 'utf8'));
     for (const { table, at, key } of parts) {
       const collection = get(rest, at);
       if (typeof collection !== 'object' || collection === null) throw new Error(`${path}: ${at.join('.') || 'the file'} is not a list or a map`);

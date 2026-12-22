@@ -7,8 +7,7 @@ import { eventFacts, quotesOf, statementReader, type EventFacts } from './eventF
 import { loadModel } from './load';
 
 // see docs/data-pipelines.md
-export function buildDatabase(catalog: Catalog): DatabaseSync {
-  const folders = loadModel('.');
+export function buildDatabase(catalog: Catalog, folders = loadModel('.')): DatabaseSync {
   const { db, problems } = openDatabase(folders, entitiesOf(catalog, undefined, undefined, folders));
   if (!problems.length) return db;
   db.close();
@@ -35,8 +34,8 @@ export function personTies(db: DatabaseSync): PersonTie[] {
   return db.prepare('SELECT unit, assertion, predicate, subject, object FROM person_tie ORDER BY n').all() as unknown as PersonTie[];
 }
 
-export function withDatabase<T>(catalog: Catalog, read: (db: DatabaseSync) => T): T {
-  const db = buildDatabase(catalog);
+export function withDatabase<T>(catalog: Catalog, read: (db: DatabaseSync) => T, folders?: ReturnType<typeof loadModel>): T {
+  const db = buildDatabase(catalog, folders);
   try {
     return read(db);
   } finally {
