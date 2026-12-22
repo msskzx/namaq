@@ -261,7 +261,7 @@
   },
   "files": {
    "scripts/quran/balaghaTermDefinitions.json": "6ca7154fa467da436d8e3a25a4660b4365999fe1cf481067088c2c39adc2f0cf",
-   "shared/data/quran/itqanBalagha.js": "744a36cd4361d7d48c15d8bfeb1c3013024bfd529d94d2cfd95dbb05b22d10ab"
+   "shared/data/quran/itqanBalagha.js": "724af01d907a34c556167212b9f7e345f43ba5d49a6360f1ddc330f033bbb8c7"
   },
   "outputs": {
    "shared/data/quran/balaghaTerms.d.ts": "92dcae0a65219a8006c707a025f1a9839b9c5712483bb788274c384ce329283e",
@@ -342,7 +342,7 @@
   },
   "outputs": {
    "shared/data/quran/itqanBalagha.d.ts": "1ee3174ea1b5f8acbd4c921e882bdd14bb6006dc5f6e5cfb8691d305edc279d8",
-   "shared/data/quran/itqanBalagha.js": "744a36cd4361d7d48c15d8bfeb1c3013024bfd529d94d2cfd95dbb05b22d10ab"
+   "shared/data/quran/itqanBalagha.js": "724af01d907a34c556167212b9f7e345f43ba5d49a6360f1ddc330f033bbb8c7"
   }
  },
  "quran:kashshaf": {
@@ -1031,7 +1031,7 @@
    "shared/data/quran/mutashabihKirmani.d.ts": "aa8ccde67cfd3da6b8acae26decad880b4fbbd2b88529b57a55df54fb569a6a4",
    "shared/data/quran/mutashabihKirmani.js": "69924a12412f4e216215605908e03ea059406f7febac33fbd080eecf5a215d7a",
    "shared/data/quran/mutashabihZubayr.d.ts": "aa8ccde67cfd3da6b8acae26decad880b4fbbd2b88529b57a55df54fb569a6a4",
-   "shared/data/quran/mutashabihZubayr.js": "a6e99d9eb0cfebb347f3ab5661f96127db712de26f60af07e67c07a73fd2b11e"
+   "shared/data/quran/mutashabihZubayr.js": "986ebc953d8dc9186ca0a49e50d4125508d576451d46e5156909aaf971d7c2ce"
   }
  },
  "quran:mutashabih-quotes": {
@@ -1041,11 +1041,11 @@
    "shared/data/quran/mutashabih.json": "b6095441517183fdc986ab7c82c239546dfc1a463b446e1118427e1cc7934a1e",
    "shared/data/quran/mutashabihIskafi.js": "2027d5c1b2da445a94ceda63e0fde1a4d85e3cd8976f1c4c7219ce98d961abfa",
    "shared/data/quran/mutashabihKirmani.js": "69924a12412f4e216215605908e03ea059406f7febac33fbd080eecf5a215d7a",
-   "shared/data/quran/mutashabihZubayr.js": "a6e99d9eb0cfebb347f3ab5661f96127db712de26f60af07e67c07a73fd2b11e"
+   "shared/data/quran/mutashabihZubayr.js": "986ebc953d8dc9186ca0a49e50d4125508d576451d46e5156909aaf971d7c2ce"
   },
   "outputs": {
    "shared/data/quran/mutashabihQuotes.d.ts": "41a962c8d07adea772fdf8fb1b5c693489f44729b26a4d340a669aa3d4d43a81",
-   "shared/data/quran/mutashabihQuotes.js": "bce2a5690600bfdc2879d7f711a5fd2c13cd3bba3b2261a8f8829baca6d86e88"
+   "shared/data/quran/mutashabihQuotes.js": "6b51c4316cb0622e74f993f5a7e5086c56fe242d556dd560c37df02dc512cd0a"
   }
  },
  "quran:qiraat": {

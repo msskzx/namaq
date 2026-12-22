@@ -1,4 +1,5 @@
 import { num } from './arabicNumber';
+import { aimWords } from '../bookReader';
 import { passage, type Passage } from '../bookText';
 
 // see docs/plans/balagha.md
@@ -42,6 +43,8 @@ export function itqanAt(data: ItqanData, key: string): ItqanParagraph[] {
 
 export const itqanCredit = (paragraph: Pick<ItqanParagraph, 'part' | 'pages'>) =>
   `الإتقان للسيوطي ${num(paragraph.part)}/${num(paragraph.pages[0])}${paragraph.pages[1] !== paragraph.pages[0] ? `–${num(paragraph.pages[1])}` : ''}`;
+
+export const itqanInBook = ({ part, pages, text }: Pick<ItqanParagraph, 'part' | 'pages' | 'text'>) => ({ book: 'itqan' as const, printed: `${part}:${pages[0]}`, words: aimWords(text) });
 
 export const itqanPassage = (paragraph: Pick<ItqanParagraph, 'id' | 'text'>): Passage => passage('itqan', paragraph.id, paragraph.text);
 

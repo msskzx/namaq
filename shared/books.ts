@@ -8,7 +8,7 @@ export const BOOKS: Book[] = [
   { id: 'sadi', kind: 'tafsir', title: 'تيسير الكريم الرحمن', by: 'السعدي (ت ١٣٧٦هـ)', builtIn: true, megabytes: 1.9 },
   { id: 'irab-words', kind: 'irab', title: 'الإعراب القصير لكل كلمة', by: 'المدونة القرآنية والشجرة النحوية', builtIn: true, megabytes: 0.5 },
   { id: 'ukbari', kind: 'irab', title: 'التبيان في إعراب القرآن', by: 'العكبري (ت ٦١٦هـ)', builtIn: false, megabytes: 0.7 },
-  { id: 'itqan', kind: 'balagha', title: 'الإتقان في علوم القرآن', by: 'السيوطي (ت ٩١١هـ)', builtIn: true, megabytes: 0.1 },
+  { id: 'itqan', kind: 'balagha', title: 'الإتقان في علوم القرآن', by: 'السيوطي (ت ٩١١هـ)', builtIn: false, megabytes: 4 },
   { id: 'kashshaf', kind: 'balagha', title: 'الكشاف عن حقائق التنزيل', by: 'الزمخشري (ت ٥٣٨هـ)', builtIn: false, megabytes: 2.2 },
   { id: 'gharib', kind: 'gharib', title: 'تفسير غريب القرآن', by: 'ابن قتيبة (ت ٢٧٦هـ)', builtIn: true, megabytes: 0.8 },
   { id: 'mufradat', kind: 'gharib', title: 'المفردات في غريب القرآن', by: 'الراغب الأصفهاني (ت ٥٠٢هـ)', builtIn: true, megabytes: 2.9 },

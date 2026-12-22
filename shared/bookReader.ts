@@ -2,7 +2,7 @@ import { num } from './quran/arabicNumber';
 import { passage, type Passage } from './bookText';
 
 // see docs/plans/book-reader.md
-export type ReaderBookId = 'sadi' | 'kashshaf' | 'ukbari' | 'kirmani' | 'iskafi' | 'zubayr' | 'siyar';
+export type ReaderBookId = 'sadi' | 'kashshaf' | 'ukbari' | 'kirmani' | 'iskafi' | 'zubayr' | 'siyar' | 'itqan';
 export type BookEntry = { surah: number; from: number; to: number; text: string; head?: string };
 export type PageBreak = [number, number, number, number];
 export type Slice = { entry: number; from: number; to: number };
@@ -117,10 +117,11 @@ export function skeletonOf(text: string): { letters: string; at: number[] } {
 
 export type Aim = { head?: string; words?: string };
 const AIM_LETTERS = 30;
+const SPELLED_SIGNS = /[…\uFD40-\uFD4F\uFDFB\uFDFE\uFDFF]/;
 const EDITOR_NUMBERS = /\s+\S*[0-9٠-٩]/;
 
 export function aimWords(quote: string): string {
-  const lead = quote.split('…')[0].split(EDITOR_NUMBERS)[0];
+  const lead = quote.split(SPELLED_SIGNS)[0].split(EDITOR_NUMBERS)[0];
   const { at } = skeletonOf(lead);
   return at.length > AIM_LETTERS ? lead.slice(0, at[AIM_LETTERS - 1] + 1) : lead;
 }

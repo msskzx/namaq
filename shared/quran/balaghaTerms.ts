@@ -1,5 +1,5 @@
 import { num } from './arabicNumber';
-import { ITQAN_BOOK, ITQAN_EDITION, itqanCredit, itqanPage, itqanPassage, type ItqanData } from './itqanBalagha';
+import { ITQAN_BOOK, ITQAN_EDITION, itqanCredit, itqanInBook, itqanPage, itqanPassage, type ItqanData } from './itqanBalagha';
 import { closingOf, openingOf, passage, piecesOf, type BookPiece, type Hidden, type Passage } from '../bookText';
 import type { QuizSource } from '../quiz/sources';
 
@@ -39,7 +39,7 @@ export const termCredit = (quote: TermQuote) => quote.book === 'itqan'
 export const termSource = (quote: TermQuote): QuizSource => {
   const at = `${num(quote.part)}/${num(quote.pages[0])}${quote.pages[1] !== quote.pages[0] ? `–${num(quote.pages[1])}` : ''}`;
   return quote.book === 'itqan'
-    ? { book: ITQAN_BOOK, author: 'السيوطي', at, url: termPage(quote), edition: TERM_EDITION.itqan }
+    ? { book: ITQAN_BOOK, author: 'السيوطي', at, url: termPage(quote), edition: TERM_EDITION.itqan, read: itqanInBook(quote) }
     : { book: 'تلخيص المفتاح', author: 'القزويني', at: `في عروس الأفراح ${at}`, url: termPage(quote), edition: TERM_EDITION.talkhis };
 };
 export const termPassage = (quote: Pick<TermQuote, 'book' | 'id' | 'text'>): Passage => passage(quote.book, quote.id, quote.text, quote.book === 'talkhis');
@@ -65,8 +65,8 @@ export function exampleRest(example: Pick<TermExample, 'id' | 'text' | 'undrawn'
 
 export const termPage = (quote: TermQuote) => quote.book === 'itqan' ? itqanPage(quote) : `https://shamela.ws/book/11151/${quote.id}`;
 
-export const exampleSource = (example: Pick<TermExample, 'part' | 'pages' | 'id'>): QuizSource => ({
-  ...termSource({ book: 'itqan', part: example.part, pages: example.pages, id: example.id, text: '' }),
+export const exampleSource = (example: Pick<TermExample, 'part' | 'pages' | 'id' | 'text'>): QuizSource => ({
+  ...termSource({ book: 'itqan', part: example.part, pages: example.pages, id: example.id, text: example.text }),
   edition: `${ITQAN_BOOK}، ${ITQAN_EDITION}. الفقرة كاملة كما في الكتاب، تحت عنوانه.`,
 });
 

@@ -5,6 +5,7 @@ import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder
 import { bookUrl } from '../../shared/books';
 import { dark, light } from '../../mobile/src/lib/palette';
 import itqan from '../../shared/data/quran/itqanBalagha';
+import { num } from '../../shared/quran/arabicNumber';
 import { itqanAt, itqanCredit } from '../../shared/quran/itqanBalagha';
 
 // Words are matched as the mushaf data writes them (shared/data/quran/mushaf/1.json).
@@ -241,6 +242,25 @@ test('an ayah\'s balagha shows al-Suyuti\'s paragraphs, then al-Zamakhshari\'s p
   await openSource(page);
   await expect(page.getByText('الكشاف للزمخشري ١/٨–٩')).toBeVisible();
   await expect.poll(() => stored<string[]>(page, 'books-saved')).toEqual(['kashshaf']);
+});
+
+// Owner, 2026-12-22: al-Itqan is read whole in the book reader. His paragraphs in the sheet need no download; the book does.
+test('al-Suyuti\'s paragraph opens his book: the library offers it, and once downloaded the reader stands at the paragraph', async ({ page }) => {
+  await page.route(bookUrl('itqan'), route => route.fulfill({ path: 'data/books/itqan.json' }));
+  await open(page, '/read');
+  await pressWord(page, HAMD);
+  await page.getByRole('button', { name: 'البلاغة في الآية' }).click();
+  await page.getByRole('link', { name: 'اقرأ في الكتاب' }).first().click();
+  await expect(page).toHaveURL(/\/book/);
+  await page.getByRole('button', { name: 'نزّل الإتقان في علوم القرآن' }).click();
+  const { part, pages: [first], text } = itqanAt(itqan, '1:2').find(paragraph => paragraph.places === 1)!;
+  await expect(page.getByText(`${num(part)}/${num(first)}`, { exact: true }).first()).toBeAttached();
+  await expect(page.getByText(drawn(text.slice(0, 20)), { exact: false }).first()).toBeInViewport();
+  await page.getByText(drawn(text.slice(0, 20)), { exact: false }).first().hover();
+  await page.mouse.wheel(0, -200);
+  await page.getByRole('button', { name: 'فهرس الكتاب ومحفوظاته' }).click();
+  await page.getByRole('link', { name: /^النَّوْعُ الثَّمَانُونَ: فِي طَبَقَاتِ الْمُفَسِّرِينَ، / }).click();
+  await expect(page.getByText(drawn('فِي طَبَقَاتِ الْمُفَسِّرِينَ'), { exact: false }).first()).toBeInViewport();
 });
 
 test('a place al-Suyuti\'s quote fits opens in the mushaf', async ({ page }) => {

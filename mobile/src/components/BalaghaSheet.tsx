@@ -5,7 +5,7 @@ import { Sparkles } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { num } from '@shared/quran/arabicNumber';
 import { partLit } from '@shared/quran/quranText/bands';
-import { ITQAN_BOOK, ITQAN_EDITION, itqanCredit, itqanPage, itqanPassage, type ItqanParagraph } from '@shared/quran/itqanBalagha';
+import { ITQAN_BOOK, ITQAN_EDITION, itqanCredit, itqanInBook, itqanPage, itqanPassage, type ItqanParagraph } from '@shared/quran/itqanBalagha';
 import Preserved from '@/ui/Preserved';
 import { KASHSHAF_BOOK, KASHSHAF_EDITION, kashshafAt, kashshafCredit, kashshafPage, kashshafSentences, litWords, type KashshafData } from '@shared/quran/kashshaf';
 import { bookState, readBook, useBooks } from '@/lib/books';
@@ -38,9 +38,8 @@ const BOOK_NAMES: Record<Book, string> = { itqan: 'الإتقان للسيوطي
 export function BalaghaBody({ ayah, palette, onClose, inline = false, both = true, head = true, onShown, onTerm }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean; both?: boolean; head?: boolean; onShown?: (book: Book) => void; onTerm?: (term: string | null) => void }) {
   useBooks();
   const sheetHead = useSheetHead();
-  const itqanOn = bookState('itqan') === 'on';
   const kashshafOn = bookState('kashshaf') === 'on';
-  const paragraphs = useMemo(() => (itqanOn ? [...itqanParagraphsAt(ayah)].sort((a, b) => Number(b.places === 1) - Number(a.places === 1)) : []), [ayah, itqanOn]);
+  const paragraphs = useMemo(() => [...itqanParagraphsAt(ayah)].sort((a, b) => Number(b.places === 1) - Number(a.places === 1)), [ayah]);
   const [shown, setShown] = useState<Book>(paragraphs.length || !kashshafOn ? 'itqan' : 'kashshaf');
   const [span, setSpan] = useState<[number, number][]>([]);
   const words = useMemo(() => ayahMushafWords(ayah), [ayah]);
@@ -71,18 +70,16 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
 }
 
 function Itqan({ paragraphs, palette, onSpan, onTerm, onClose, inline }: { paragraphs: ItqanParagraph[]; palette: Palette; onSpan: (span: [number, number][]) => void; onTerm?: (term: string | null) => void; onClose?: () => void; inline: boolean }) {
-  useBooks();
   const [picked, setPicked] = useState(0);
   useOnChange([paragraphs, picked, onSpan], () => onSpan(paragraphs[picked]?.words ?? []));
   useOnChange([paragraphs, picked, onTerm], () => { const paragraph = paragraphs[picked]; onTerm?.(paragraph ? itqanParagraphTerm(paragraph) : null); });
-  if (bookState('itqan') !== 'on') return inline ? null : <BookList kind="balagha" palette={palette} />;
   if (!paragraphs.length) return <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 16 }}>لم يستشهد السيوطي بهذه الآية في أنواع البلاغة.</Text>;
   const shown = inline ? [paragraphs[picked] ?? paragraphs[0]] : paragraphs;
   const cards = shown.map((paragraph, at) => {
     const i = inline ? picked : at;
     return (
-    <CardWithRow key={`${paragraph.id}/${i}`} palette={palette} pad={[10, 14]} picked={!inline && picked === i && paragraphs.length > 1} row={inline ? undefined : <TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
-      source={[{ line: ITQAN_BOOK, quotes: [{ text: '', cite: itqanCredit(paragraph), url: itqanPage(paragraph) },
+    <CardWithRow key={`${paragraph.id}/${i}`} palette={palette} pad={[10, 14]} picked={!inline && picked === i && paragraphs.length > 1} lead={inline ? undefined : <OpenInBook lead book="itqan" printed={itqanInBook(paragraph).printed} words={itqanInBook(paragraph).words} onClose={onClose} palette={palette} />} row={inline ? undefined : <TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
+      source={[{ line: ITQAN_BOOK, quotes: [{ text: '', cite: itqanCredit(paragraph), url: itqanPage(paragraph), read: itqanInBook(paragraph) },
         { text: `${ITQAN_BOOK}، ${ITQAN_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث. الفقرة كاملة كما في الكتاب، والعنوان عنوانه.` }] }]}>
       <Pickable picked={picked === i} onPick={() => setPicked(i)}>
       <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22, textAlign: 'right' }}>{paragraph.heading ? `«${paragraph.heading}» · ${paragraph.kind}` : paragraph.kind}</Text>
