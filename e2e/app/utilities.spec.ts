@@ -46,11 +46,7 @@ test('the tools page: prayer times for a picked city, the qibla under them, and 
 test('a sideways swipe moves to the adhkar and its icon', async ({ page }) => {
   await open(page, '/');
   await tools(page);
-  // The web export pages with CSS scroll snap; scrolling the pager one page is what a swipe does.
-  await page.evaluate(() => {
-    const strip = [...document.querySelectorAll('div')].find(div => getComputedStyle(div).scrollSnapType.startsWith('x') && div.scrollWidth > div.clientWidth * 1.5);
-    if (strip) strip.scrollLeft = strip.clientWidth;
-  });
+  await swipePager(page, 1);
   await expect(page.getByRole('radio', { name: 'الأذكار' })).toBeChecked();
   // A tap on an icon moves the pages the other way.
   await page.getByRole('radio', { name: 'الأدوات' }).click();

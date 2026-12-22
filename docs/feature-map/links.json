@@ -424,9 +424,9 @@
  },
  {
   "file": "mobile/src/components/FortyHadith.tsx",
-  "line": 57,
+  "line": 55,
   "owner": "BookRecords",
-  "key": "onPress",
+  "key": "open",
   "label": "افتح ‹›",
   "how": "inTab",
   "route": "/hadith-sahih",
@@ -443,7 +443,7 @@
  },
  {
   "file": "mobile/src/components/FortyHadith.tsx",
-  "line": 138,
+  "line": 141,
   "owner": "FortyHadith",
   "key": "onOpen",
   "label": null,
@@ -2599,7 +2599,21 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1759,
+  "line": 1758,
+  "owner": "SavedExamplePost",
+  "key": "open",
+  "label": "‹›: تعريفه وأمثلته",
+  "how": "goTo",
+  "route": "/term",
+  "opens": "المصطلح",
+  "on": [
+   "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 1760,
   "owner": "SavedExamplePost",
   "key": "open",
   "label": "افتح مصطلحات البلاغة",
@@ -2613,21 +2627,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1760,
-  "owner": "SavedExamplePost",
-  "key": "onPress",
-  "label": "‹›: تعريفه وأمثلته",
-  "how": "goTo",
-  "route": "/term",
-  "opens": "المصطلح",
-  "on": [
-   "الرئيسية",
-   "مدونتي"
-  ]
- },
- {
-  "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1774,
+  "line": 1775,
   "owner": "SavedTuhfaPartPost",
   "key": "read",
   "label": "افتح المنظومة",
@@ -2641,7 +2641,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1776,
+  "line": 1777,
   "owner": "SavedTuhfaPartPost",
   "key": "open",
   "label": "افتح تحفة الأطفال",
@@ -2655,7 +2655,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1791,
+  "line": 1792,
   "owner": "SavedParagraphPost",
   "key": "onPress",
   "label": null,
@@ -2669,7 +2669,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1792,
+  "line": 1793,
   "owner": "SavedParagraphPost",
   "key": "onPress",
   "label": "افتح الفقرة في ‹›",
@@ -2683,7 +2683,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1946,
+  "line": 1947,
   "owner": "Feed",
   "key": "review",
   "label": null,
@@ -4284,7 +4284,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 281,
+  "line": 282,
   "owner": "SectionPart",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -4297,7 +4297,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 295,
+  "line": 294,
   "owner": "OathPart",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
@@ -4310,7 +4310,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 315,
+  "line": 319,
   "owner": "ProphetPart",
   "key": "go",
   "label": null,
@@ -4323,7 +4323,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 334,
+  "line": 338,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -4336,7 +4336,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 334,
+  "line": 338,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -4349,7 +4349,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 350,
+  "line": 354,
   "owner": "IrabPart",
   "key": "open",
   "label": "العكبري في الكتاب",
@@ -4362,10 +4362,10 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 362,
+  "line": 368,
   "owner": "WordsPart",
   "key": "open",
-  "label": "الكلمة في القرآن",
+  "label": null,
   "how": "goTo",
   "route": "/word",
   "opens": "الكلمة",

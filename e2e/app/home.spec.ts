@@ -13,6 +13,7 @@ import { dailyPair } from '../../shared/dailyPick';
 import { compareMatrixOnly } from '../../shared/quran/compareViews';
 import type { StoredCards } from '../../shared/quran/compareCards';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
+import { FEED_QUIZ_NAMES } from '../../shared/quiz/feedQuiz';
 
 test.describe('a new user', () => {
   test('home shows the few buttons, the reading card with the date, and the feed', async ({ page }) => {
@@ -518,29 +519,24 @@ test.describe('a new user', () => {
     });
   });
 
-  test('the feed asks a question of every quiz kind in turn', async ({ page }) => {
-    test.setTimeout(180_000);
-    // Each round asks about half the interests, each in its own kind in turn by the round and the day.
-    const kinds = ['في أي سورة؟', 'أكمل المتشابهات', 'سمّع بقية الآية', 'قارن الموضعين', 'أوائل السور', 'ما المعنى؟', 'لأي آية هذا التفسير؟', 'ما الأسلوب؟', 'ما المصطلح؟', 'ما إعرابها؟', 'كيف يقرؤها؟',
-      'التحفة: أكمل البيت', 'التحفة: البيت التالي', 'التحفة: حكم الحرف', 'أين يلتقي النسبان؟', 'صاحب المنقبة', 'ما الصلة بينهما؟', 'في أي سنة كان؟', 'السيرة والغزوات', 'من راوي الحديث؟', 'أكمل الحديث'];
-    // A kind's turn moves with the day, and some turns give way to a card, so which kinds fall in the first rounds
-    // depends on the date: the week starts on a fixed day, as Math.random is seeded, so every run walks the same feed.
-    const start = Date.UTC(2026, 11, 13, 9);
-    const seen = new Set<string>();
-    for (const days of [0, 1, 2, 3, 4, 5, 6]) {
-      await page.clock.setFixedTime(new Date(start + days * 86_400_000));
+  test.describe('with only the questions picked', () => {
+    const kinds: (keyof typeof FEED_QUIZ_NAMES)[] = ['SURAH', 'BRANCHES', 'RECITE', 'COMPARE', 'OPENINGS', 'MEANING', 'TAFSIR', 'BALAGHA', 'TERM', 'IRAB', 'QIRAAT', 'TUHFA_COMPLETE', 'TUHFA_NEXT', 'TUHFA_RULE',
+      'TARAJIM_NASAB', 'TARAJIM_VIRTUE', 'TARAJIM_TIE', 'TARAJIM_LIFE', 'SIRA', 'HADITH_NARRATOR', 'HADITH_COMPLETE'];
+    test.use({ seed: { interests: JSON.stringify(kinds), 'interests-surprise': '0' } });
+
+    test('the feed asks a question of every quiz kind in turn', async ({ page }) => {
+      test.setTimeout(180_000);
       await open(page, '/');
-      await page.mouse.move(195, 500);
-      await expect(async () => {
-        await page.mouse.wheel(0, 3000);
-        // Enough questions drawn: each unanswered one has «أظهر الجواب» until a choice is made (owner, 2026-12-13).
-        // «سمّع بقية الآية» has no such button and sits about card 35 on the day it comes, so 24 passed only when a batch overshot.
-        expect(await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).count()).toBeGreaterThan(32);
-      }).toPass({ timeout: 40_000 });
-      for (const name of kinds) if (await page.getByRole('heading', { name, exact: true }).count()) seen.add(name);
-      if (seen.size === kinds.length) break;
-    }
-    expect([...seen].sort()).toEqual([...kinds].sort());
+      const waiting = new Set(kinds.map(kind => FEED_QUIZ_NAMES[kind]));
+      while (waiting.size) {
+        const before = waiting.size;
+        await expect.poll(async () => {
+          await wheelToEnd(page);
+          for (const name of await page.getByRole('heading').allTextContents()) waiting.delete(name);
+          return waiting.size;
+        }, { message: `still to come: ${[...waiting].join('، ')}`, timeout: 60_000 }).toBeLessThan(before);
+      }
+    });
   });
 
   test.describe('with the hifz picked', () => {

@@ -242,7 +242,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
         const hadith = ref && reportHadith(ref);
         return (
           <Part {...common} Icon={ScrollText} title="فيمن نزلت" sub={section.story.name} label={`افتح ${section.story.name}`} open={openTold} source={source} saves={saves}>
-            {ref ? <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`«${ref.text}»`}</Text> : null}
+            {ref ? <OpenPart onPress={openTold} hint={`يفتح ${section.story.name}`}><Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`«${ref.text}»`}</Text></OpenPart> : null}
             {hadith ? <Button variant="plain" Icon={FEATURE_ICON.hadith} label={ref.cite} onPress={() => openSahih(hadith.book, hadith.n)} /> : null}
             <People people={told.about ? [told.about] : section.story.people} palette={palette} />
           </Part>
@@ -261,7 +261,8 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
       if (!person || !facts.length) return null;
       return (
         <Part {...common} Icon={FEATURE_ICON.person} title={section.kind === 'REVEALED_ABOUT' ? 'فيمن نزلت' : 'في التراجم'} sub={personName(person)} press
-          label={`افتح ${sentenceName(person)}`} open={() => openPerson(person.slug)} source={sourcesOf(factSources(facts, true))}>
+          label={`افتح ${sentenceName(person)}`} open={() => openPerson(person.slug)} source={sourcesOf(factSources(facts, true))}
+          saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}>
           {facts.map(fact => (
             <QuoteBar key={fact.text} palette={palette}>
               <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{fact.text}</Text>
@@ -277,7 +278,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
       return (
         <Part {...common} Icon={TableOfContents} title="مسار السورة" sub={`${surahName(surah)} · ${sectionsWord(count)}`} label={`موضوعات سورة ${surahName(surah)}`}
           open={() => onTopic({ surah, section: section.section, ayah: at })}
-          source={topics ? surahTopicsSource(topics) : undefined}>
+          saves={{ kind: 'surah-topics', item: String(surah), text: `مسار السورة: ${surahName(surah)}` }} source={topics ? surahTopicsSource(topics) : undefined}>
           <SurahTopics surah={surah} section={section.section} ayah={at} surface={palette.card} palette={palette} onJump={(from, to) => openMushaf(`${surah}:${from}`, undefined, `${surah}:${to}`)} />
         </Part>
       );
@@ -290,11 +291,14 @@ function OathPart({ section, surah, scholar, palette, onAt }: { section: Extract
   const place = `${surahName(surah)} ${num(section.range[0])}${section.range[1] > section.range[0] ? `–${num(section.range[1])}` : ''}`;
   const oath = oathList().find(each => each.id === section.oath);
   const reading = section.oath === `${surah}:1` ? readingOf(surah, picked) : undefined;
+  const open = () => goTo({ pathname: '/oaths', params: { at: section.oath } });
   return (
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.oaths} title="القسم" sub={[place, oath?.who].filter(Boolean).join(' · ')} label={`افتح ${place} في الأقسام`}
-      open={() => goTo({ pathname: '/oaths', params: { at: section.oath } })} source={sourcesOf(reading ? quoteSources(reading.quotes) : oathSources(section.oath))}
+      open={open} source={sourcesOf(reading ? quoteSources(reading.quotes) : oathSources(section.oath))}
       saves={{ kind: 'oath', item: section.oath, text: `القسم: ${place}` }}>
-      {oath ? <OathWords oath={oath} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`المُقسَم به: ${section.by.join('، ')}`}</Text>}
+      <OpenPart onPress={open} hint={`يفتح ${place} في الأقسام`}>
+        {oath ? <OathWords oath={oath} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`المُقسَم به: ${section.by.join('، ')}`}</Text>}
+      </OpenPart>
       {reading ? <OathScholarWords surah={surah} scholar={reading.scholar} onScholar={setPicked} palette={palette} /> : null}
     </Part>
   );
@@ -357,10 +361,15 @@ function WordsPart({ ayah, tapped, palette, onAt }: { ayah: string; tapped?: num
   const meanings = useWordMeanings(ayah, tapped);
   if (!meanings.any) return null;
   const lemmas = meanings.word === undefined ? [] : lemmasAtMushafWord(words, ayah, meanings.word);
+  const said = meanings.meaning.gharib[0] ?? meanings.whole[0];
+  const article = meanings.meaning.mufradat;
+  const saves: Saves | undefined = said ? { kind: 'gharib', item: String(said.at), text: `ابن قتيبة في ${ayahName(ayah)}` }
+    : article ? { kind: 'mufradat', item: String(article.at), text: `الراغب: ${article[0]}` } : undefined;
+  const open = lemmas.length ? () => goTo({ pathname: '/word', params: { ids: lemmas.join(',') } }) : undefined;
   return (
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={meanings.books} label="الكلمة في القرآن"
-      open={lemmas.length ? () => goTo({ pathname: '/word', params: { ids: lemmas.join(',') } }) : undefined} source={meanings.source.length ? meanings.source : undefined}>
-      <WordMeanings meanings={meanings} palette={palette} />
+      open={open} saves={saves} source={meanings.source.length ? meanings.source : undefined}>
+      <WordMeanings meanings={meanings} palette={palette} onOpen={open} />
     </Part>
   );
 }
