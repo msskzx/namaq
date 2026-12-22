@@ -12,6 +12,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { byVolume, heldGroups, personLine, searchPeople, titleFilters, titleLine } from '@/lib/tarajim';
 import PersonRows from '@/components/tarajim/PersonRows';
+import { useMoreOnScroll } from '@/lib/hooks/useMoreOnScroll';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
 export default function PeopleScreen() {
@@ -27,13 +28,19 @@ export default function PeopleScreen() {
     const held = heldGroups();
     return [...held, ...titleFilters().filter(filter => !held.some(group => group.key === filter.key))];
   }, []);
-  const parts = useMemo(() => byVolume(searchPeople(query, title)), [query, title]);
+  const found = useMemo(() => searchPeople(query, title), [query, title]);
+  const more = useMoreOnScroll(found.length, `${title}|${query}`);
+  const all = useMemo(() => byVolume(found), [found]);
+  const parts = all.map((part, i) => {
+    const before = all.slice(0, i).reduce((sum, each) => sum + each.people.length, 0);
+    return { ...part, people: part.people.slice(0, Math.max(0, more.shown - before)) };
+  }).filter(part => part.people.length > 0);
   const line = title ? titleLine(title) : personLine;
   const heading = (title && (groupName(title) ?? groups.find(group => group.key === title)?.name)) || 'كل التراجم';
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: title ? 'ابحث في هذه المجموعة' : 'ابحث في التراجم', label: 'ابحث في التراجم' }} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 10 }}>
+      <ScrollView onScroll={event => { onScroll(event); more.onScroll(event); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 10 }}>
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{heading}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           <Chip label="الكل" on={!title} onPress={() => setTitle(undefined)} palette={palette} />

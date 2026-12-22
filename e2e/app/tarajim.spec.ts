@@ -254,7 +254,8 @@ test('between two people shows the chain that joins them, with its pages', async
   await expect(page.getByText(loose(new RegExp(drawn('الزبير بن العوام ابنُ صفية'))))).toBeVisible();
   await page.getByRole('tab', { name: 'الرسم' }).click();
   await page.getByRole('button', { name: 'أضف' }).click();
-  await page.getByRole('button', { name: /^العباس/ }).click();
+  await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('العباس');
+  await page.getByRole('dialog').getByRole('button', { name: /^العباس/ }).first().click();
   await expect(page.getByRole('button', { name: /^العباس بن / })).toBeVisible();
 });
 
@@ -464,4 +465,22 @@ test('the ayat section shows each ayah once as a swipe card of one height, count
   await expect(page).toHaveURL(/\/person-ayat\?slug=saad-ibn-abi-waqqas&at=8%3A1/);
   await expect(page.getByText(loose(/قاتل أمه/)).first()).toBeAttached();
   await expect(page.getByRole('button', { name: loose(/^الأنعام/) })).toHaveCount(1);
+});
+
+// Owner, 2026-12-22: the long list comes in steps as the reader scrolls, not all 341 at once.
+test('all the people come in steps while scrolling, to the last of them', async ({ page }) => {
+  await open(page, '/people');
+  const rows = shown(page.getByRole('link'));
+  await expect(rows.first()).toBeVisible();
+  const first = await rows.count();
+  expect(first).toBeLessThan(100);
+  await page.mouse.move(220, 600);
+  await expect.poll(async () => { await page.mouse.wheel(0, 4000); return rows.count(); }, { timeout: 25_000 }).toBeGreaterThan(300);
+});
+
+test('the settings keep haptics and sounds in a card of their own', async ({ page }) => {
+  await open(page, '/settings');
+  const card = page.getByTestId('card').filter({ hasText: 'أصوات الاختبار' });
+  await expect(card).toHaveCount(1);
+  await expect(card.getByText('المصحف والآيات')).toHaveCount(0);
 });
