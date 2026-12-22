@@ -5,7 +5,7 @@ import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useAnimatedReaction, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { reportError } from '@shared/errors';
-import { setAmbientAudioMode } from '../listen';
+import { reciting, setAmbientAudioMode } from '../listen';
 import { useLatest } from './useLatest';
 
 const TICK = 50;
@@ -37,7 +37,7 @@ export function useAmbience(source: number, level: SharedValue<number>, { on, hu
     const state = AppState.addEventListener('change', next => { active = next === 'active'; if (!active) hush(); });
     const timer = setInterval(() => {
       if (!player || !active) return;
-      const target = wanted.current * heard.current;
+      const target = reciting() ? 0 : wanted.current * heard.current;
       const step = TICK / (target > volume ? FADE_IN : FADE_OUT) * Math.max(loudest, 0.01);
       volume = target > volume ? Math.min(target, volume + step) : Math.max(target, volume - step);
       player.volume = volume;

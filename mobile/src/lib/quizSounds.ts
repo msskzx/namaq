@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { reportError } from '@shared/errors';
-import { setAmbientAudioMode } from './listen';
+import { reciting, setAmbientAudioMode } from './listen';
 import { quizSounds } from './settings';
 import { QUIZ_SOUND_FILES } from './quizSoundFiles';
 
@@ -20,7 +20,7 @@ function playerOf(sound: Sound) {
 }
 
 export function soundsOn() {
-  return Platform.OS !== 'web' && quizSounds.get();
+  return Platform.OS !== 'web' && quizSounds.get() && !reciting();
 }
 
 export function hearAnswer(right: boolean) {
