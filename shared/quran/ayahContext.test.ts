@@ -277,6 +277,14 @@ describe('small words (owner 2026-12-12: «من»، «لا» and their like are 
   const sharedOf = (...keys: string[]) => sharedByAll(ayahContexts(treeData.ayat as BranchAyah[], keys));
   const linked = (context: AyahContext) => context.ayah.words.filter((_, i) => context.match!.links![i]).map(normalizeWord);
 
+  it('leaves «من» unlinked where it only lines up: «من ولي» and «لمن الظالمين» (2:120, 2:145)', () => {
+    const [first, second] = sharedOf('2:120', '2:145');
+    const linkBefore = (context: AyahContext, next: string) => context.match!.links![context.ayah.words.map(normalizeWord).indexOf(next) - 1];
+    expect(linkBefore(first, 'العلم')).toBeDefined();
+    expect(linkBefore(first, 'ولي')).toBeUndefined();
+    expect(linkBefore(second, 'الظلمين')).toBeUndefined();
+  });
+
   it('leaves «ولا» unlinked where it only lines up: «ولا هم يحزنون» and «ولا يشقى» (2:38, 20:123)', () => {
     for (const context of sharedOf('2:38', '20:123')) {
       expect(linked(context)).toContain('فلا');
@@ -295,6 +303,22 @@ describe('small words (owner 2026-12-12: «من»، «لا» and their like are 
     for (const context of sharedOf('3:117', '7:160')) expect(linked(context)).toContain('ولكن');
   });
 
+  it.each([
+    ['2:173', '6:145', 'ان', 'فان', 'غفور'],
+    ['10:60', '27:73', 'ان', 'وان', 'فضل'],
+    ['5:36', '39:47', 'لو', 'ولو', 'الارض'],
+    ['17:15', '39:41', 'من', 'فمن', 'اهتدي'],
+  ])('keeps the link where only «و» or «ف» in front differs, before a phrase they share: %s and %s, «%s» and «%s»', (first, second, bare, prefixed, next) => {
+    const contexts = sharedOf(first, second);
+    const before = contexts.map((context, n) => {
+      const words = context.ayah.words.map(normalizeWord);
+      const at = words.lastIndexOf([bare, prefixed][n], words.lastIndexOf(next));
+      return context.match!.links![at];
+    });
+    expect(before[0]?.kind).toBe('root');
+    expect(before[1]?.link).toBe(before[0].link);
+  });
+
   it('keeps small words that are all two ayat share, such as «في ذلك» (50:37 and 89:5)', () => {
     for (const context of sharedOf('50:37', '89:5')) expect(linked(context)).toEqual(expect.arrayContaining(['في', 'ذلك']));
   });
@@ -309,7 +333,7 @@ describe('small words (owner 2026-12-12: «من»، «لا» and their like are 
       const alone = Object.entries(sides[0].links).filter(([i, { link }]) => {
         const places = sides.map(side => placeOf(side, link));
         const whole = sides.some(side => side.ayah.words.length === 1);
-        return !isContent(sides[0].ayah, +i) && !whole && places.some(at => at > 0) && !sides.some((side, n) => [-2, -1, 1].some(step => side.links[places[n] + step]));
+        return !isContent(sides[0].ayah, +i) && !whole && places.some(at => at > 0) && !sides.some((side, n) => [-2, -1, 1, 2].some(step => side.links[places[n] + step]));
       });
       expect(alone.map(([i]) => `${keys.join(' ')}: ${sides[0].ayah.words[+i]}`)).toEqual([]);
     }

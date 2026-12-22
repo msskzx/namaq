@@ -25,15 +25,21 @@ function runsOf(pairs: Map<number, number>, content: (i: number) => boolean): Ru
   }, []);
 }
 
+function near(run: Run, phrase: Run): boolean {
+  const [first, second] = run.from[0] < phrase.from[0] ? [run, phrase] : [phrase, run];
+  return ([0, 1] as const).every(side => {
+    const between = second.from[side] - first.to[side] - 1;
+    return between >= 0 && between <= run.places.length;
+  });
+}
+
 export function phraseLinks(pairs: Map<number, number>, content: (i: number) => boolean, lengths: [number, number]): Map<number, number> {
   const runs = runsOf(pairs, content);
-  const phrases = runs.reduce<Run[]>((kept, run) => {
-    const last = kept[kept.length - 1];
-    const opensBoth = run.from[0] === 0 && run.from[1] === 0;
-    const wholeAyah = lengths.includes(run.places.length);
-    const goesOn = !!last && ([0, 1] as const).every(side => run.from[side] > last.to[side] && run.from[side] - last.to[side] <= 2);
-    return run.content || run.places.length >= PHRASE_WORDS || opensBoth || wholeAyah || goesOn ? [...kept, run] : kept;
-  }, []);
-  const kept = phrases.length ? phrases : runs.filter(run => run.places.length > 1);
+  const phrases = new Set(runs.filter(run => run.content || run.places.length >= PHRASE_WORDS || run.from.every(at => at === 0) || lengths.includes(run.places.length)));
+  for (let size = -1; size !== phrases.size;) {
+    size = phrases.size;
+    for (const run of runs) if (!phrases.has(run) && [...phrases].some(phrase => near(run, phrase))) phrases.add(run);
+  }
+  const kept = runs.filter(run => phrases.size ? phrases.has(run) : run.places.length > 1);
   return new Map(kept.flatMap(run => run.places.map(i => [i, pairs.get(i)!] as const)));
 }

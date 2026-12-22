@@ -16,7 +16,11 @@ A small word («من», «لا», a preposition, a pronoun) says nothing about t
 - it has three words or more;
 - it opens both ayat;
 - it is one of the two ayat whole;
-- it comes after a kept run with at most one other word between them in each ayah, so «ومن شر حاسد إذا» still links «إذا» in al-Falaq 3 and 5.
+- it stands before or after a kept run, with no more words between them in either ayah than the run itself has. So «ومن شر حاسد إذا» still links «إذا» in al-Falaq 3 and 5, and «إن الله غفور رحيم» in al-Baqarah 173 links «إن» with «فإن» in «فإن ربك غفور رحيم», al-An'am 145.
+
+The words before and after are looked for twice: among the words lined up in order, and among the rooted words as they are finally linked. «اهتدى» in al-Zumar 41 lines up with «يهتدي» in al-Isra 15 but is linked to «اهتدى» there, and «فمن» against «من» goes with it.
+
+An added or changed «و» or «ف» at the front of a small word is a real difference between the ayat, so it takes the changed colour where the word stands by a shared phrase, and none where the two words only line up.
 
 If no run is kept, two small words side by side are what the ayat share («في ذلك» in Qaf 37 and al-Fajr 5), so those runs stay. A rooted word still matches anywhere in the ayah. A small word that differs inside a phrase, «من كل أمة» in al-Nahl 84 against «في كل أمة» in al-Nahl 89, stays unmarked between marked words, and the gap shows the difference. Links a reader added by hand in `compareLinks.json` skip this rule. `compareCards.js` stores the marks after the rule, so it is regenerated when the rule changes.
 

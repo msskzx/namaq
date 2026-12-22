@@ -192,7 +192,7 @@
    "shared/data/hadith/muslim.json": "45e5f3d43aa6c5aa8c548df68d0c3bf8581335ab8f7ea2deed84c82bb2e42903",
    "shared/data/lexicon/mukhtar.js": "78d8eb56b7cbc0f387757fa9d7466f4618e179db34d23ec64d47b223912e4a36",
    "shared/data/quran/branchVerdicts.json": "80f5d7dd5fbf75d28c075aa1dc716754abebdcbe8a143e35c9da34e62322b2a2",
-   "shared/data/quran/compareCards.js": "9fc6d8db8b635ab357e6c05221bdd4ac5f8d347a7570f84fe3f2c8b3965b4486",
+   "shared/data/quran/compareCards.js": "2246e95810331f50a5575a7fba8d7589ae6073543af1b68f94da036477c302ae",
    "shared/data/quran/gharib.js": "c689bb5bb14b1e4eb14f040600bbb7c654d0dfe8fe023b098315bc9e94db65ac",
    "shared/data/quran/mushaf": "4da86d1461ac56156eff9367cea88f0e6f091d427d5051699ff9d42e6ee36f55",
    "shared/data/quran/mutashabih.json": "b6095441517183fdc986ab7c82c239546dfc1a463b446e1118427e1cc7934a1e",
@@ -298,7 +298,7 @@
    "src/lib/quran/curation/comparePairs.json": "67c8a0908b170d3424eb8066857ed0774d89fbd2addaa299287cb5e2efccf7c4"
   },
   "outputs": {
-   "shared/data/quran/compareCards.js": "9fc6d8db8b635ab357e6c05221bdd4ac5f8d347a7570f84fe3f2c8b3965b4486",
+   "shared/data/quran/compareCards.js": "2246e95810331f50a5575a7fba8d7589ae6073543af1b68f94da036477c302ae",
    "shared/data/quran/tanasubTrees.json": "790b9d27031596065ff1667723f5f7e19100b1a17b0310a0edefc0136ab4c15e",
    "shared/data/quran/twinVerdicts.json": "d006d2637265d2e50d9140921b2842715ef37995b5a2a7bb64cbeda771253eff"
   }

@@ -71,17 +71,16 @@ function alignedPairs(a: string[], b: string[]) {
   return pairs;
 }
 
-type Lined = { forms: string[]; phrases: Map<number, number>[] };
 type Shared = { indices: (number | undefined)[]; rows: number; kind: Likeness };
 
-function particleMatches(lists: number[][], all: Lined[]): Shared[] {
+function particleMatches(lists: number[][], all: { forms: string[] }[], phrases: Map<number, number>[][]): Shared[] {
   const used = lists.map(() => new Set<number>());
   const matches: Shared[] = [];
   lists.forEach((list, pivot) => list.forEach(i => {
     if (used[pivot].has(i)) return;
     const indices = lists.map((other, m) => {
       if (m === pivot) return i;
-      const j = all[pivot].phrases[m].get(i);
+      const j = phrases[pivot][m].get(i);
       return j !== undefined && other.includes(j) && !used[m].has(j) ? j : undefined;
     });
     const forms = indices.flatMap((at, n) => at === undefined ? [] : [all[n].forms[at]]);
@@ -115,24 +114,31 @@ function sharedRows(rows: Row[]): Match[] {
     keys.forEach((key, i) => byKey.set(key, [...(byKey.get(key) ?? []), i]));
     const lined = tokenised.map((other, m) => m === n ? new Map<number, number>() : alignedPairs(keys, other));
     const rank = (i: number) => -lined.filter(pairs => pairs.has(i)).length;
-    const phrases = lined.map((pairs, m) => phraseLinks(pairs, i => row.content[i], [row.words.length, rows[m].words.length]));
-    return { forms, byKey, rank, phrases };
+    return { forms, byKey, rank, lined };
   });
-  const shared = [...new Set(all.flatMap(ayah => [...ayah.byKey.keys()]))].flatMap(key => {
-    const lists = all.map(ayah => ayah.byKey.get(key) ?? []);
+  const listsOf = (key: string) => all.map(ayah => ayah.byKey.get(key) ?? []);
+  const keys = [...new Set(all.flatMap(ayah => [...ayah.byKey.keys()]))];
+  const rooted = keys.filter(key => key.startsWith('r:')).flatMap(key => {
+    const lists = listsOf(key);
     const count = Math.min(...lists.map(list => list.length));
     const alike = (n: number, i: number) => -lists.filter((other, m) => m !== n && other.some(j => likeness([all[n].forms[i], all[m].forms[j]]) === 'exact')).length;
     const ordered = lists.map((list, n) => {
       const ranked = [...list].sort((x, y) => alike(n, x) - alike(n, y) || all[n].rank(x) - all[n].rank(y) || x - y);
       return [...ranked.slice(0, count).sort((x, y) => x - y), ...ranked.slice(count)];
     });
-    if (!key.startsWith('r:')) return particleMatches(lists, all);
     return Array.from({ length: Math.max(...lists.map(list => list.length)) }, (_, at) => {
       const indices = ordered.map(list => list[at]);
       const forms = indices.flatMap((i, n) => i === undefined ? [] : [all[n].forms[i]]);
       return { indices, rows: forms.length, kind: likeness(forms) };
     }).filter(match => match.rows > 1);
   });
+  const phrases = all.map(({ lined }, n) => lined.map((aligned, m) => {
+    const small = [...aligned].filter(([i]) => !tokenised[n][i].startsWith('r:'));
+    const linked = rooted.flatMap(({ indices }) => m === n || indices[n] === undefined || indices[m] === undefined ? [] : [[indices[n], indices[m]] as const]);
+    const inPhrases = (pairs: Map<number, number>) => phraseLinks(pairs, i => rows[n].content[i], [rows[n].words.length, rows[m].words.length]);
+    return new Map([...inPhrases(aligned), ...inPhrases(new Map([...small, ...linked]))]);
+  }));
+  const shared = [...rooted, ...keys.filter(key => !key.startsWith('r:')).flatMap(key => particleMatches(listsOf(key), all, phrases))];
   return rows.map((_, n) => {
     const lists: Record<Likeness, number[]> = { exact: [], written: [], root: [] };
     const links: Record<number, WordLink> = {};
