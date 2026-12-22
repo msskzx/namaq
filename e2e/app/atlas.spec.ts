@@ -52,6 +52,26 @@ test('«الكل» at the start of the ruler shows every battle, each card with 
   await expect(page.getByRole('button', { name: /^معركة القادسية.*السنة ١٥ للهجرة/ })).toBeVisible();
 });
 
+// Owner, 2026-12-22 (sketch /mnt/project-files/battles-map-redesign/battles-list-dark.png): some battles have no pin, so the
+// empty search field opens them all under their years; «رجوع» closes the list, not the page, and the field opens it again.
+test('a tap on the empty search lists every battle under its year, back closes the list, and a pick opens its card', async ({ page }) => {
+  await open(page, '/atlas?year=2');
+  const search = page.getByLabel('ابحث في الغزوات والمعارك');
+  const undated = page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' });
+  await expect(page.getByRole('heading', { name: /^السنة ٢/ })).toBeVisible();
+  await search.click();
+  for (const battle of BATTLES) await expect(page.getByRole('button', { name: battle.name, exact: true })).toHaveCount(1);
+  await expect(undated).toHaveCount(1);
+  await page.getByRole('button', { name: 'رجوع' }).last().click();
+  await expect(undated).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /^السنة ٢/ })).toBeVisible();
+  await search.click();
+  const unplaced = BATTLES.find(battle => !battle.place && battle.year?.value === 3)!;
+  await page.getByRole('button', { name: unplaced.name, exact: true }).click();
+  await expect(page.getByRole('heading', { name: /^السنة ٣/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: new RegExp(`^${unplaced.name}.+`) })).toBeVisible();
+});
+
 // Owner, 2026-12-20 (sketch /mnt/project-files/battles-map-redesign/gmaps-dark.png): a tap on the map hides the search,
 // the ruler, the cards and the tab bar so the map fills the screen; the year's pill, or another tap, brings them back.
 test('a tap on the map shows the map alone with its year, and the year pill brings the bars back', async ({ page }) => {
