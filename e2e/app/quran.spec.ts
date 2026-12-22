@@ -164,6 +164,13 @@ test('«الرحمن» opens from «مشاهد» on its name and counts, turns i
   await expect(page.getByText(/^٢ من /)).toBeVisible();
   await expect(page.getByRole('img', { name: /مجرة/ })).toBeInViewport();
   await page.getByRole('button', { name: 'فهرس مشهد الرحمن' }).click();
+  // The list is longer than its sheet, and its last hadith can be reached.
+  const lastPart = page.getByRole('button', { name: /صحيح (البخاري|مسلم)/ }).last();
+  await expect(lastPart).not.toBeInViewport();
+  await page.mouse.move(220, 700);
+  await page.mouse.wheel(0, 2000);
+  await expect(lastPart).toBeInViewport();
+  await page.mouse.wheel(0, -2000);
   await page.getByRole('button', { name: /^\S+\. سورة الرحمن / }).click();
   await expect(page.getByText(/^٢ من /)).toHaveCount(0);
   await expect(page.getByText('سورة الرحمن').first()).toBeVisible();

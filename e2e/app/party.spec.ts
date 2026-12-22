@@ -258,3 +258,83 @@ test('a party asks «أين كانت؟» on the map: the host alone waits for pl
   await expect.poll(() => Object.values(server.state?.answers ?? {}).map(answer => String(answer))).toEqual([expect.stringMatching(new RegExp(`^(${places.join('|')})$`))]);
   await guestContext.close();
 });
+
+test('an answer given while the party reconnects is kept and sent when it is back, and the host cannot go on meanwhile', async ({ page }) => {
+  test.setTimeout(60_000);
+  const shoot = async (name: string) => {
+    if (!process.env.E2E_SHOTS) return;
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png` });
+  };
+  const server = new PartyServer('ties');
+  await server.attach(page.context());
+  await open(page, '/quiz/party');
+  await page.getByLabel('اسمك').fill('المضيف');
+  await page.getByRole('button', { name: 'ابدأ', exact: true }).click();
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect(page.getByRole('button', { name: 'أمه', exact: true })).toBeVisible();
+
+  server.lose();
+  await expect(page.getByText('يعيد الاتصال…')).toBeVisible();
+  await page.getByRole('button', { name: 'أمه', exact: true }).click();
+  await expect(page.getByText('حُفظت إجابتك، وتُرسل حين يعود الاتصال.')).toBeVisible();
+  await shoot('party-kept');
+  expect(server.state!.answers).toEqual({});
+
+  // The choices never come back between the kept answer and the result, however slow the line.
+  await page.evaluate(() => {
+    const seen = window as unknown as { choicesBack: boolean };
+    seen.choicesBack = false;
+    new MutationObserver(() => { if ([...document.querySelectorAll('[role="button"]')].some(each => each.textContent === 'أرسل بلا إجابة')) seen.choicesBack = true; })
+      .observe(document.body, { childList: true, subtree: true });
+  });
+  server.delay = 200;
+  server.find();
+  await expect(page.getByText('إجابة صحيحة')).toBeVisible({ timeout: 20_000 });
+  expect(await page.evaluate(() => (window as unknown as { choicesBack: boolean }).choicesBack)).toBe(false);
+  expect(server.submits).toHaveLength(1);
+  server.delay = 0;
+  await expect(page.getByRole('button', { name: 'أمه، صحيح', exact: true })).toBeVisible();
+
+  server.lose();
+  await expect(page.getByRole('button', { name: 'الترتيب النهائي' })).toBeDisabled();
+  await shoot('party-away');
+  server.find();
+  await expect(page.getByRole('button', { name: 'الترتيب النهائي' })).toBeEnabled({ timeout: 20_000 });
+});
+
+test('two answers that cross on the way are each sent once, with no error over the result', async ({ page, browser, errors }) => {
+  test.setTimeout(90_000);
+  const server = new PartyServer('ties');
+  await server.attach(page.context());
+  const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' });
+  await guestContext.addInitScript(() => localStorage.setItem('interests-asked', '1'));
+  await server.attach(guestContext);
+  const guest = await guestContext.newPage();
+  guest.on('pageerror', error => errors.push(`guest pageerror: ${error.message}`));
+
+  await open(page, '/quiz/party');
+  await page.getByLabel('اسمك').fill('المضيف');
+  await page.getByRole('button', { name: 'ابدأ', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/quiz/party/${server.code}`));
+  await open(guest, `/quiz/party/${server.code}`);
+  await expect(guest.getByLabel('اسمك').last()).toBeFocused();
+  await guest.keyboard.type('الضيف');
+  await guest.keyboard.press('Enter');
+  await guest.getByRole('button', { name: 'أنا مستعد' }).click();
+  await expect(page.getByText('الضيف')).toBeVisible();
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  const [hosts, guests] = [page, guest].map(each => each.getByRole('button', { name: 'أمه', exact: true }));
+  await expect(hosts).toBeVisible();
+  await expect(guests).toBeVisible();
+
+  server.delay = 400;
+  await guests.click();
+  await hosts.click();
+  await expect(page.getByText('إجابة صحيحة')).toBeVisible();
+  await page.waitForTimeout(3 * server.delay); // a second answer and its error would be back by then
+  await expect(page.getByText('لا يمكن هذا الآن.')).toHaveCount(0);
+  expect(server.submits).toHaveLength(2);
+  await guestContext.close();
+});

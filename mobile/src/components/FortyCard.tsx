@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { fromCompanion, sayingStart, type FortyEntry } from '@shared/hadith';
+import { sayingStart, type FortyEntry } from '@shared/hadith';
 import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
@@ -7,7 +7,7 @@ import type { Palette } from '@/lib/theme';
 
 export function FortyCard({ entry, palette, onPress }: { entry: FortyEntry; palette: Palette; onPress: () => void }) {
   return (
-    <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityLabel={`${entry.heading}، ${fromCompanion(entry.companion)}`} onPress={onPress}>
+    <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityHint="يفتح الحديث" onPress={onPress}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
         <Text style={{ color: palette.ink, fontSize: 15 }}>{entry.heading}</Text>
         <Text style={{ flexShrink: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{entry.companion}</Text>

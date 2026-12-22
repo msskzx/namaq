@@ -24,6 +24,7 @@ import { PAGE_TOPICS, QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@share
 import { readSettings, setRun, useRun, writeSettings } from '@/lib/soloStore';
 import { usePalette } from '@/lib/theme';
 import Card from '@/ui/Card';
+import { useReplaceQuiz } from '@/lib/hooks/useReplaceQuiz';
 import { useLater } from '@/lib/hooks/useLater';
 
 export default function SoloSetup() {
@@ -68,6 +69,7 @@ export default function SoloSetup() {
       router.push('/quiz/play');
     });
   };
+  const replacing = useReplaceQuiz(start);
   const resumable = unfinished && !unfinished.submitted && unfinished.questions.length > 0 ? unfinished : null;
 
   return (
@@ -114,13 +116,14 @@ export default function SoloSetup() {
         </Section>
         {available > 0 && (
           <View style={{ alignItems: 'flex-start', minHeight: 50, justifyContent: 'center' }}>
-            {building ? <LoadingDots /> : <Button big variant="primary" Icon={Play} label="ابدأ الاختبار" onPress={start} />}
+            {building ? <LoadingDots /> : <Button big variant="primary" Icon={Play} label="ابدأ الاختبار" onPress={replacing.ask} />}
           </View>
         )}
         {trees && <Section uncapped="task" title="مثال على سؤال المتشابهات" palette={palette}>
           <QuizExplainer leaves={settings.leaves} palette={palette} />
         </Section>}
       </ScrollView>
+      {replacing.prompt}
     </View>
   );
 }

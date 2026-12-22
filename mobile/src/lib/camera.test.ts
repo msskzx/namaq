@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampCamera, coverCamera, coverScale, fitCamera, pickDirection, settleCamera, zoomAt } from './camera';
+import { clampCamera, coverCamera, coverScale, fitCamera, pickDirection, pinchCamera, settleCamera, zoomAt } from './camera';
 
 const view = { width: 400, height: 600 };
 const wide = { width: 1600, height: 600 };
@@ -57,6 +57,21 @@ describe('a map camera over a picture larger than the screen', () => {
     expect(held.s).toBe(coverScale(picture, view));
     covers(held);
     expect(coverCamera(start, picture, view, 8)).toEqual(start);
+  });
+
+  it('keeps the place under the fingers through a pinch, and does not jump when one finger lifts first (owner, 2026-12-22: the zoom shifts to the top right)', () => {
+    const start = { s: 1, x: -200, y: -300 };
+    const middle = { x: 230, y: 350 };
+    const place = { x: middle.x - start.x, y: middle.y - start.y };
+    const steps = [1, 1.2, 1.5, 1.9].map(scale => ({ count: 2, scale, ...middle }));
+    const pinched = steps.slice(1).reduce((camera, now, i) => pinchCamera(camera, steps[i], now), start);
+    expect(pinched.s).toBeCloseTo(1.9);
+    expect(pinched.x + place.x * pinched.s).toBeCloseTo(middle.x);
+    expect(pinched.y + place.y * pinched.s).toBeCloseTo(middle.y);
+    const left = { count: 1, scale: 1.9, x: 310, y: 260 };
+    const lifted = pinchCamera(pinched, steps[3], left);
+    expect(lifted).toEqual(pinched);
+    expect(pinchCamera(lifted, left, { ...left, x: 315 })).toEqual({ ...lifted, x: lifted.x + 5 });
   });
 
   it('never zooms past the most it is given', () => {

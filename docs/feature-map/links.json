@@ -3150,7 +3150,7 @@
   "line": 28,
   "owner": "QuestionCard",
   "key": "onPress",
-  "label": "‹›: افتح السؤال",
+  "label": null,
   "how": "goTo",
   "route": "/quiz/found",
   "opens": "سؤال من البحث",
@@ -3214,7 +3214,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 184,
+  "line": 186,
   "owner": "RahmanScene",
   "key": "onPress",
   "label": "رجوع",
@@ -3227,7 +3227,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 258,
+  "line": 260,
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3241,7 +3241,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 517,
+  "line": 519,
   "owner": "Reader",
   "key": "page",
   "label": null,
@@ -5185,7 +5185,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/science.tsx",
-  "line": 47,
+  "line": 49,
   "owner": "ScienceScreen",
   "key": "five",
   "label": null,
@@ -5198,7 +5198,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/science.tsx",
-  "line": 50,
+  "line": 52,
   "owner": "ScienceScreen",
   "key": "back",
   "label": null,
@@ -5211,10 +5211,10 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 68,
+  "line": 69,
   "owner": "SoloSetup",
   "key": "start",
-  "label": "ابدأ الاختبار",
+  "label": null,
   "how": "push",
   "route": "/quiz/play",
   "opens": "الاختبار",
@@ -5224,7 +5224,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 84,
+  "line": 86,
   "owner": "SoloSetup",
   "key": "onPress",
   "label": "أكمله",

@@ -14,7 +14,7 @@ export default function TapRow({ onPress, onLongPress, role = 'button', label, h
   return (
     <Tap onPress={onPress} onLongPress={onLongPress} accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint} disabled={disabled}
       {...(group ? {} : { accessible: false })}
-      {...(expanded === undefined && selected === undefined ? {} : { accessibilityState: { expanded, selected } })}
+      aria-expanded={expanded} aria-selected={selected}
       style={[{ flexDirection: 'row', alignItems: 'stretch', minHeight: MIN_TAP }, style]}>
       {children}
     </Tap>

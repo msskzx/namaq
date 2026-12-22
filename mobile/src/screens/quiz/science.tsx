@@ -13,6 +13,7 @@ import { useBooks } from '@/lib/books';
 import { goTo } from '@/lib/ways';
 import { DEFAULT_SOLO, startSolo } from '@/lib/quiz';
 import { setRun } from '@/lib/soloStore';
+import { useReplaceQuiz } from '@/lib/hooks/useReplaceQuiz';
 import { FeedQuiz } from '@/components/HomeFeed';
 import QuizKindTree, { branchesOf } from '@/components/QuizKindTree';
 import { firstKind, freshSeed, shownBranches, useQuizList, type Asked } from '@/components/quizSections';
@@ -42,10 +43,11 @@ export default function ScienceScreen() {
     appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, cardAt.current - topSpace - 8), animated: true }), true);
   };
   const list = useQuizList();
-  const five = (kind: FeedQuizKind) => {
-    setRun(startSolo({ ...DEFAULT_SOLO, kinds: [kind as QuizTopic], length: 5, list }));
+  const five = useReplaceQuiz(() => {
+    if (!asked) return;
+    setRun(startSolo({ ...DEFAULT_SOLO, kinds: [asked.kind as QuizTopic], length: 5, list }));
     router.push('/quiz/play');
-  };
+  });
   const branches = shownBranches(branchesOf(section.id));
   const back = () => (router.canGoBack() ? router.back() : goTo('/quizzes'));
   return (
@@ -61,12 +63,13 @@ export default function ScienceScreen() {
               <FeedQuiz key={`${asked.kind}:${asked.seed}`} kind={asked.kind} seed={asked.seed} sub={interestOf(asked.kind)?.name} home={false} palette={palette} />
               <Row>
                 <Button pill Icon={Shuffle} label="سؤال آخر" onPress={() => show({ kind: asked.kind, seed: freshSeed() })} />
-                <Button pill Icon={ArrowLeft} label="خمسة أسئلة منه" onPress={() => five(asked.kind)} />
+                <Button pill Icon={ArrowLeft} label="خمسة أسئلة منه" onPress={five.ask} />
               </Row>
             </View>
           )}
         </> : <Empty text="أسئلة هذا العلم من كتب ليست في مكتبتك. أضفها من «المكتبة» في الرئيسية." palette={palette} />}
       </ScrollView>
+      {five.prompt}
     </View>
   );
 }

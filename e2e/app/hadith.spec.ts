@@ -22,8 +22,8 @@ test('the hadith tab lists the Forty, and one opens with its whole printed chain
   await expect(page.getByRole('textbox', { name: 'ابحث في الصحيحين' }).filter({ visible: true })).toBeVisible();
   // The tab lists the books (the hadith tab redesign); the Forty is one of them.
   await page.getByRole('link', { name: 'الأربعون النووية', exact: true }).click();
-  await expect(page.getByRole('link', { name: 'الحديث الأول، عن عمر بن الخطاب' })).toBeVisible();
-  await page.getByRole('link', { name: 'الحديث الخامس عشر، عن أبي هريرة' }).click();
+  await expect(page.getByRole('link', { name: /^الحديث الأول.*عمر بن الخطاب/ })).toBeVisible();
+  await page.getByRole('link', { name: /^الحديث الخامس عشر.*أبو هريرة/ }).click();
   await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
   await expect(page.getByRole('heading', { name: 'في صحيح البخاري' })).toBeVisible();
   // «من أخرجه» (owner, 2026-12-02): a list of the books al-Nawawi names, each «book number», no note of ours; a Sahih row
