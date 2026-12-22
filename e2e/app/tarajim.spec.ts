@@ -484,3 +484,20 @@ test('the settings keep haptics and sounds in a card of their own', async ({ pag
   await expect(card).toHaveCount(1);
   await expect(card.getByText('المصحف والآيات')).toHaveCount(0);
 });
+
+// Owner, 2026-12-22 («Check this pattern»): the words of a card open what the button under them opens, not only the button.
+test('the words of a person\'s card open what the button under them opens: a Sahih hadith its page, a virtue his virtues, an ayah its page', async ({ page }) => {
+  const words = (hint: string) => shown(page.locator('[role="button"]:not([aria-label])').filter({ hasText: drawn(hint) })).first();
+  const all = people as unknown as AppPerson[];
+  const virtue = all.find(each => each.slug === 'abu-bakr-as-siddiq')!.virtues.find(fact => fact.sahih)!.sahih![0];
+  const praised = all.find(each => each.virtues.length > 0 && each.virtues.every(fact => !fact.sahih && !/وسلم|وَسَلَّمَ/.test(fact.text)))!;
+  await open(page, '/person?slug=abu-bakr-as-siddiq');
+  await words(virtue.words.slice(-25)).click();
+  await expect(page).toHaveURL(new RegExp(`/hadith-sahih\\?(?=.*book=${virtue.book})(?=.*n=${virtue.n}(&|$))`));
+  await open(page, `/person?slug=${praised.slug}`);
+  await words(praised.virtues[0].text.slice(-25)).click();
+  await expect(page).toHaveURL(new RegExp(`/virtues\\?slug=${praised.slug}$`));
+  await open(page, '/person-ayat?slug=saad-ibn-abi-waqqas&at=8%3A1');
+  await words('ٱلۡأَنفَالِ').click();
+  await expect(page).toHaveURL(/\/ayah\?key=8(%3A|:)1/);
+});
