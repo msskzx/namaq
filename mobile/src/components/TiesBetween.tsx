@@ -14,7 +14,7 @@ import Tabs from '@/ui/Tabs';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { PAGE_GUTTER, usePalette } from '@/lib/theme';
 import { openPerson } from '@/lib/ways';
-import { findPerson, GRAPH, sentenceName, PROPHET } from '@/lib/tarajim';
+import { findPerson, tiesGraph, sentenceName, PROPHET } from '@/lib/tarajim';
 import TiesChain, { DoubtKey, kindColor } from '@/components/TiesChain';
 import { Group } from '@/components/FilterFields';
 import Toggle from '@/ui/Toggle';
@@ -52,15 +52,15 @@ export function TiesBetween({ picked }: { picked: string[] }) {
   const filtered = !hop || FAMILY.some(label => !on.includes(label));
   const kinds = useMemo(() => SHOWN.filter(group => on.includes(group.label)).flatMap(group => group.kinds), [on]);
   const [lit, setLit] = useState<string[]>([]);
-  const { nodes, steps, apart } = useMemo(() => joinAll(GRAPH, picked, { kinds, hop }), [picked, kinds, hop]);
+  const { nodes, steps, apart } = useMemo(() => joinAll(tiesGraph(), picked, { kinds, hop }), [picked, kinds, hop]);
   const drawn = useMemo(() => nodes.filter(node => !apart.includes(node)), [nodes, apart]);
-  const companionsJoin = useMemo(() => !companions && apart.length > 0 && joinAll(GRAPH, picked, { kinds: [...kinds, 'companion', 'accompanied'], hop }).apart.length < apart.length, [picked, companions, apart, kinds, hop]);
-  const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || (GRAPH.ties.get(b)?.length ?? 0) - (GRAPH.ties.get(a)?.length ?? 0) || a.localeCompare(b))[0];
+  const companionsJoin = useMemo(() => !companions && apart.length > 0 && joinAll(tiesGraph(), picked, { kinds: [...kinds, 'companion', 'accompanied'], hop }).apart.length < apart.length, [picked, companions, apart, kinds, hop]);
+  const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || (tiesGraph().ties.get(b)?.length ?? 0) - (tiesGraph().ties.get(a)?.length ?? 0) || a.localeCompare(b))[0];
   const focus = (lit.length === 1 ? drawn.includes(lit[0]) : steps.some(step => lit.includes(step.from) && lit.includes(step.to))) ? lit : [];
-  const one = focus.length === 1 && GRAPH.nodes.get(focus[0])!.inApp ? focus[0] : undefined;
+  const one = focus.length === 1 && tiesGraph().nodes.get(focus[0])!.inApp ? focus[0] : undefined;
   const drawW = width - 2 * PAGE_GUTTER;
-  const plain = (slug: string) => sentenceName(GRAPH.nodes.get(slug)!);
-  const clauses = steps.map(step => stepClause(GRAPH, step, sentenceName));
+  const plain = (slug: string) => sentenceName(tiesGraph().nodes.get(slug)!);
+  const clauses = steps.map(step => stepClause(tiesGraph(), step, sentenceName));
   return (
     <>
         {picked.length > 1 && <>
@@ -76,7 +76,7 @@ export function TiesBetween({ picked }: { picked: string[] }) {
           {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} fill />}
           {clauses.length > 0 && <CardWithRow palette={palette} bleed={shown === 'drawing'} row={<>
             <IconButton name="الصلات" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />
-            {one && shown === 'drawing' && <IconButton name={GRAPH.nodes.get(one)!.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={`افتح ترجمة ${plain(one)}`} onPress={() => openPerson(one)} />}
+            {one && shown === 'drawing' && <IconButton name={tiesGraph().nodes.get(one)!.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={`افتح ترجمة ${plain(one)}`} onPress={() => openPerson(one)} />}
             <CardShare label="شارك الصلة" head={<ShareHead title={picked.map(plain).join(' و')} sub="الصلة بينهم" palette={palette} />} palette={palette}>
               {clauses.map((clause, i) => <Text key={i} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{clause}.</Text>)}
             </CardShare>

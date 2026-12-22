@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
-import { builtGroups as artifact } from './data';
+import { builtGroups } from './data';
 import { canonicalGroups, comparisonId, groupHasId } from './identity';
 import type { Group } from './types';
+
+const artifact = builtGroups();
 
 const groups: Group[] = JSON.parse(JSON.stringify(artifact));
 

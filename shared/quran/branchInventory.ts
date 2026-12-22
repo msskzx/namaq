@@ -4,7 +4,7 @@ import { buildPhraseGroups, type TreeGroup } from './phraseTrees';
 import { ALL_KINDS, searchSharedPhrases } from './branchSearch';
 import { subtreeIndex } from './subtrees';
 import { browseGroups, filteredAyat, type GroupFilters } from './mutashabih/browse';
-import { groups } from './mutashabih/data';
+import { mutashabihGroups } from './mutashabih/data';
 import { phraseTreeId } from './mutashabih/identity';
 import type { Group } from './mutashabih/types';
 import type { JuzRange } from './juz';
@@ -66,7 +66,7 @@ function allBranchPieces(filters: GroupFilters, range: JuzRange | null): BranchP
   const cacheKey = JSON.stringify([effective, range]);
   const cached = inventories.get(cacheKey);
   if (cached) return cached;
-  const comparisons = browseGroups(groups, effective, ayat, range);
+  const comparisons = browseGroups(mutashabihGroups(), effective, ayat, range);
   const piece = (tree: TreeGroup, group?: Group): BranchPiece => {
     const keys = [...new Set(tree.occurrences.map(occurrence => occurrence.key))];
     const id = phraseTreeId(tree);

@@ -9,7 +9,7 @@ import CardShare, { ShareHead } from '@/ui/CardShare';
 import Tabs from '@/ui/Tabs';
 import { type Palette } from '@/lib/theme';
 import { openPerson } from '@/lib/ways';
-import { findPerson, knownAs, PEOPLE, personName, PROPHET } from '@/lib/tarajim';
+import { findPerson, knownAs, allPeople, personName, PROPHET } from '@/lib/tarajim';
 import { Credit } from '@/components/Credit';
 import type { QuizSource } from '@shared/quiz/sources';
 import { useLinked } from '@/lib/linksOff';
@@ -102,7 +102,7 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   const shown: DrawingOrText = single ? 'text' : picked;
   const [opened, setOpened] = useState<string[]>([]);
   const inside = useInsideCard();
-  const lines = useMemo(() => slugs.filter(s => findPerson(s)).map(s => ({ slug: s, line: lineOf(findPerson(s)!, PEOPLE) })), [slugs]);
+  const lines = useMemo(() => slugs.filter(s => findPerson(s)).map(s => ({ slug: s, line: lineOf(findPerson(s)!, allPeople()) })), [slugs]);
   const roots = useMemo(() => nasabTree(lines), [lines]);
   if (lines.length === 0) return null;
   const meetings = showMeetings ? lines.slice(1).map(other => {

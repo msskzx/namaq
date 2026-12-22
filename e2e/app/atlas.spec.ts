@@ -40,6 +40,18 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('link', { name: 'الغزوات والمعارك' })).toBeVisible();
 });
 
+// Owner, 2026-12-22 (sketch /mnt/project-files/battles-map-redesign/all-stop-dark.png): the page still opens on a year, and
+// «الكل», the ruler's first stop, lights every place; a pin tapped there opens its battle's card without leaving «الكل».
+test('«الكل» at the start of the ruler shows every battle, each card with its year, and a pin keeps it', async ({ page }) => {
+  await open(page, '/atlas');
+  await expect(page.getByRole('heading', { name: /^السنة / })).toBeVisible();
+  await page.getByRole('button', { name: 'الكل', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'الكل', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'القادسية', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'الكل', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^معركة القادسية.*السنة ١٥ للهجرة/ })).toBeVisible();
+});
+
 // Owner, 2026-12-20 (sketch /mnt/project-files/battles-map-redesign/gmaps-dark.png): a tap on the map hides the search,
 // the ruler, the cards and the tab bar so the map fills the screen; the year's pill, or another tap, brings them back.
 test('a tap on the map shows the map alone with its year, and the year pill brings the bars back', async ({ page }) => {
@@ -93,9 +105,15 @@ test('the maps have at least one year with places', () => {
   expect(MAP_YEARS.length).toBeGreaterThan(0);
 });
 
-for (const year of MAP_YEARS) test(`no name on the map of year ${year} sits on a pin, a city or another name, and every lit pin is named`, async ({ page }) => {
-  await open(page, `/atlas?year=${year}`);
-  await expect(page.getByRole('heading', { name: new RegExp(`^السنة ${num(year)}`) })).toBeVisible();
+for (const year of [...MAP_YEARS, 'الكل'] as const) test(`no name on the map of ${year === 'الكل' ? year : `year ${year}`} sits on a pin, a city or another name, and every lit pin is named`, async ({ page }) => {
+  if (year === 'الكل') {
+    await open(page, '/atlas');
+    await page.getByRole('button', { name: year, exact: true }).click();
+    await expect(page.getByRole('heading', { name: year, exact: true })).toBeVisible();
+  } else {
+    await open(page, `/atlas?year=${year}`);
+    await expect(page.getByRole('heading', { name: new RegExp(`^السنة ${num(year)}`) })).toBeVisible();
+  }
   const map = page.getByRole('img', { name: /^خريطة: / });
   const { clashes, lit, named } = await map.evaluate(async (frame, mark) => {
     await document.fonts.load(`${mark.pinName}px Amiri`);

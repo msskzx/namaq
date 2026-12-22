@@ -10,15 +10,13 @@ import { citeSource, uniqueSources, type QuizSource } from './sources';
 import { dataOf } from '../appData';
 import { storyNamed } from './quoted';
 
-const peopleJson = dataOf(peopleJsonFile);
-const lifeData = dataOf(lifeDataFile);
 
 export const TARAJIM_LIFE = 'TARAJIM_LIFE';
 export const TARAJIM_LIFE_NAME = 'في أي سنة كان؟';
 const CHOICES = 4;
 
-const PEOPLE = peopleJson as AppPerson[];
-const LIFE = lifeData as AppLife;
+const allPeople = () => dataOf(peopleJsonFile) as AppPerson[];
+const allLife = () => dataOf(lifeDataFile) as AppLife;
 const nameOf = (person: AppPerson) => (person.slug === 'prophet-muhammad' && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name);
 
 export type Dated = { key: string; name: string; story?: true; years: number[]; sources: QuizSource[]; slug: string; mark: string };
@@ -32,7 +30,7 @@ export function yearsName(years: number[]): string {
 
 const was = (name: string) => (/^\S+ة(\s|$)/u.test(name) ? 'كانت' : 'كان');
 
-export function datedThings(people: AppPerson[] = PEOPLE, life: AppLife = LIFE): Dated[] {
+export function datedThings(people: AppPerson[] = allPeople(), life: AppLife = allLife()): Dated[] {
   const things = new Map<string, Dated>();
   for (const person of people) {
     for (const entry of (life[person.slug] ?? []) as AppLifeEntry[]) {
@@ -82,7 +80,7 @@ export function yearQuestion(thing: Dated, pool: number[], random: Random): Choi
   };
 }
 
-export function lifeQuestions(people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion[] {
+export function lifeQuestions(people: AppPerson[] = allPeople(), random: Random = Math.random): ChoiceQuestion[] {
   const things = datedThings(people);
   const pool = [...new Set(things.flatMap(thing => thing.years))];
   return things.map(thing => yearQuestion(thing, pool, random)).filter((q): q is ChoiceQuestion => q !== null);
@@ -91,7 +89,7 @@ export function lifeQuestions(people: AppPerson[] = PEOPLE, random: Random = Mat
 let dated: { things: Dated[]; pool: number[] } | undefined;
 function appDated() {
   if (!dated) {
-    const things = datedThings(PEOPLE);
+    const things = datedThings(allPeople());
     const pool = [...new Set(things.flatMap(thing => thing.years))];
     dated = { things: things.filter(thing => wrongYears(thing, pool)), pool };
   }

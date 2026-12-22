@@ -9,7 +9,7 @@ import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
 import TieSheet from './TieSheet';
 import type { Palette } from '@/lib/theme';
-import { GRAPH, personName, sentenceName } from '@/lib/tarajim';
+import { tiesGraph, personName, sentenceName } from '@/lib/tarajim';
 import { useLinked } from '@/lib/linksOff';
 import { arrange } from '@/lib/tiesLayout';
 
@@ -114,7 +114,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
   const { place, height, fanned } = useMemo(() => layout(nodes, steps, first, width, slug => tall[slug] ?? NODE_H), [nodes, steps, first, width, tall]);
   const ground = inCard ? palette.card : palette.paper;
   const lines = steps.map(step => {
-    const { word, doubt, who, of } = tieName(GRAPH, step);
+    const { word, doubt, who, of } = tieName(tiesGraph(), step);
     const note = step.link.disputed ? '' : doubt;
     const p = place.get(who)!;
     const q = place.get(of)!;
@@ -125,7 +125,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
     return { step, word, doubt: note, who, p, q, a, tip, u, color: kindColor(palette, step.kind) };
   }).reduce<{ step: Step; word: string; doubt: string; who: string; p: Place; q: Place; a: { x: number; y: number }; tip: { x: number; y: number }; u: { x: number; y: number }; color: string }[]>((kept, line) => {
     const same = kept.find(other => [other.step.from, other.step.to].sort().join('|') === [line.step.from, line.step.to].sort().join('|'));
-    if (same) same.word = `${same.word} · ${line.who === same.who ? line.word : tieName(GRAPH, turned(GRAPH, line.step)).word}`;
+    if (same) same.word = `${same.word} · ${line.who === same.who ? line.word : tieName(tiesGraph(), turned(tiesGraph(), line.step)).word}`;
     else kept.push(line);
     return kept;
   }, []);
@@ -146,7 +146,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
         })}
       </Svg>
       {lines.map(({ step, word, doubt, p, q, a, tip, color }, i) => {
-        const said = steps.filter(other => [other.from, other.to].sort().join('|') === [step.from, step.to].sort().join('|')).map(other => stepClause(GRAPH, other, firstName)).join('، و');
+        const said = steps.filter(other => [other.from, other.to].sort().join('|') === [step.from, step.to].sort().join('|')).map(other => stepClause(tiesGraph(), other, firstName)).join('، و');
         const high = doubt ? 2 * LABEL_H : LABEL_H;
         const text = { textAlign: 'center' as const, color, fontSize: 13, lineHeight: LABEL_H };
         const words = (
@@ -176,7 +176,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
         return label({ left: Math.max(0, Math.min(width - room, mid.x - room / 2)), top: mid.y - high / 2, width: room });
       })}
       {nodes.map(slug => {
-        const node = GRAPH.nodes.get(slug)!;
+        const node = tiesGraph().nodes.get(slug)!;
         const at = place.get(slug)!;
         const open = onFocus ? () => toggle([slug]) : node.inApp && linked ? () => openPerson(slug) : () => setShown(sentenceOf(slug));
         return (

@@ -16,7 +16,7 @@ import { shuffle, type Random } from './random';
 import { citationSource, mushafSource, uniqueSources } from './sources';
 import type { Citation } from '../quran/mutashabih/types';
 import { POOLS } from './poolData';
-import { groups } from '../quran/mutashabih/data';
+import { mutashabihGroups } from '../quran/mutashabih/data';
 
 
 export type CitedIn = [group: number, citation: string];
@@ -59,11 +59,11 @@ function citedFor(a: string, b: string, groupAt: Map<string, number>): CitedIn[]
   });
 }
 
-const citationsOf = (cited: CitedIn[]): Citation[] => cited.map(([group, id]) => groups[group].citations.find(citation => citation.id === id)!);
+const citationsOf = (cited: CitedIn[]): Citation[] => cited.map(([group, id]) => mutashabihGroups()[group].citations.find(citation => citation.id === id)!);
 
 export function compareEntries(): CompareEntry[] {
   const entries: CompareEntry[] = [];
-  const groupAt = new Map(groups.map((group, at) => [group.id, at]));
+  const groupAt = new Map(mutashabihGroups().map((group, at) => [group.id, at]));
   const together = new Set(quizPieces().flatMap(piece => piece.keys.flatMap(a => piece.keys.map(b => `${a}|${b}`))));
   stored.listed.forEach((pair, at) => {
     for (const card of shownCards(stored, wordsOf, pair.a, pair.b)) {

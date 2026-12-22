@@ -149,44 +149,50 @@ export function clearOfPins<C extends { x: number; y: number }>(cities: readonly
   }, city));
 }
 
-export type PlacedLabel = { x: number; y: number; anchor: 'start' | 'middle' | 'end'; box: [number, number, number, number] };
+export type PlacedLabel = { text: string; x: number; y: number; anchor: 'start' | 'middle' | 'end'; box: [number, number, number, number] };
 
 export const LABEL_HALO = 2;
 
 export const MAP_MARK = { pinName: 16, cityName: 14, city: 7, litGlow: 16 };
 
-const AMIRI_INK = { advance: 0.52, up: 1.02, down: 0.56 };
+const AMIRI_INK = { advance: 0.49, up: 1.02, down: 0.56 };
 
 const overlaps = (a: readonly number[], b: readonly number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
+const apart = ([left, top, right, bottom]: readonly number[], { x, y }: { x: number; y: number }) =>
+  Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+
 const others = (count: number) => (count === 1 ? 'وموضع آخر' : count === 2 ? 'وموضعان' : count <= 10 ? `و${num(count)} مواضع` : `و${num(count)} موضعًا`);
 
+export const leadName = (names: readonly string[], known: readonly string[] = []) => names.find(name => known.includes(name)) ?? names[0] ?? '';
+
 export function pinLabel(names: readonly string[], known: readonly string[] = []): string {
-  if (names.length < 2) return names[0] ?? '';
-  return `${names.find(name => known.includes(name)) ?? names[0]} ${others(names.length - 1)}`;
+  const lead = leadName(names, known);
+  return names.length < 2 ? lead : `${lead} ${others(names.length - 1)}`;
 }
 
-export function placeLabels(pins: readonly { x: number; y: number; text: string; size: number; r?: number }[], width: number, height: number,
+export function placeLabels(pins: readonly { x: number; y: number; text: string; short?: string; size: number; r?: number }[], width: number, height: number,
   room: { top: number; bottom: number } = { top: 0, bottom: height }): (PlacedLabel | null)[] {
   const taken: number[][] = pins.map(({ x, y, r = 8 }) => [x - r, y - r, x + r, y + r]);
-  return pins.map(({ x, y, text, size, r = 8 }, own) => {
+  return pins.map(({ x, y, text, short, size, r = 8 }, own) => {
     if (!text) return null;
-    const wide = text.length * size * AMIRI_INK.advance;
     const up = AMIRI_INK.up * size + LABEL_HALO;
     const down = AMIRI_INK.down * size + LABEL_HALO;
     const middle = y + (up - down) / 2;
-    const spots: PlacedLabel[] = [r + 4, r + 4 + size].flatMap((gap): PlacedLabel[] => {
+    const spotsOf = (words: string) => [r + 4, r + 4 + size].flatMap((gap): PlacedLabel[] => {
+      const wide = words.length * size * AMIRI_INK.advance;
       const above = y - gap - down;
       const below = y + gap + up;
       const beside = (line: number): PlacedLabel[] => [
-        { x: x + gap, y: line, anchor: 'start', box: [x + gap - LABEL_HALO, line - up, x + gap + wide + LABEL_HALO, line + down] },
-        { x: x - gap, y: line, anchor: 'end', box: [x - gap - wide - LABEL_HALO, line - up, x - gap + LABEL_HALO, line + down] },
+        { text: words, x: x + gap, y: line, anchor: 'start', box: [x + gap - LABEL_HALO, line - up, x + gap + wide + LABEL_HALO, line + down] },
+        { text: words, x: x - gap, y: line, anchor: 'end', box: [x - gap - wide - LABEL_HALO, line - up, x - gap + LABEL_HALO, line + down] },
       ];
-      const over = (line: number): PlacedLabel => ({ x, y: line, anchor: 'middle', box: [x - wide / 2 - LABEL_HALO, line - up, x + wide / 2 + LABEL_HALO, line + down] });
-      return [...beside(middle), over(above), over(below), ...beside(above), ...beside(below)];
+      const over = (line: number): PlacedLabel => ({ text: words, x, y: line, anchor: 'middle', box: [x - wide / 2 - LABEL_HALO, line - up, x + wide / 2 + LABEL_HALO, line + down] });
+      return [...beside(middle), ...[0.5, -0.5, 0.75, -0.75].flatMap(lines => beside(middle + lines * size)), over(above), over(below), ...beside(above), ...beside(below)];
     });
-    const spot = spots.find(({ box }) => box[0] >= 0 && box[2] <= width && box[1] >= room.top && box[3] <= room.bottom
-      && taken.every((other, i) => i === own || !overlaps(box, other)));
+    const spot = [text, ...(short && short !== text ? [short] : [])].flatMap(spotsOf).find(({ box }) => box[0] >= 0 && box[2] <= width && box[1] >= room.top && box[3] <= room.bottom
+      && taken.every((other, i) => i === own || !overlaps(box, other))
+      && pins.every((pin, i) => i === own || !pin.text || apart(box, pin) > apart(box, { x, y })));
     if (spot) taken.push(spot.box);
     return spot ?? null;
   });

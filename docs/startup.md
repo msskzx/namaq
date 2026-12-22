@@ -2,7 +2,8 @@
 
 The phone app reads its large data files (`mobile/src/lib/appData.ts`, `FILES`) as assets before any screen that uses
 them is built: `loadAppData()` reads each one and hands it to `shared/appData.ts`, and `dataOf(file)` returns it.
-Many modules call `dataOf` when they load, so a module that reads data must not load before `loadAppData()` has finished;
+Readers call `dataOf` inside a function, on first use, and keep what they build from it with `once` (`shared/once.ts`), so the
+timing log below shows when a screen really needs a file. Nothing may read data before `loadAppData()` has finished;
 `dataOf` throws «a data file was read before mobile/src/lib/appData.ts loaded it» if one does.
 
 In a release build, routes load only when they are shown, and `mobile/src/app/_layout.tsx` shows them only after

@@ -7,11 +7,9 @@ import { dataOf } from '@shared/appData';
 import type { AppStory } from '@shared/stories/story';
 import { storiesOfPerson } from './links';
 
-const data = dataOf(dataFile);
+const allLife = () => dataOf(dataFile) as AppLife;
 
-const LIFE = data as AppLife;
-
-export const lifeOf = (slug: string): AppLifeEntry[] => LIFE[slug] ?? [];
+export const lifeOf = (slug: string): AppLifeEntry[] => allLife()[slug] ?? [];
 
 export const personLife = (person: AppPerson): LifeItem[] => personLifeItems(person, lifeOf(person.slug), battleOf);
 
@@ -33,7 +31,7 @@ export function personLifeAndStories(person: AppPerson): { items: LifeItem[]; un
 
 export function lifePartner(slug: string): string | undefined {
   const mine = new Set(lifeOf(slug).map(entry => entry.slug));
-  const shared = Object.entries(LIFE).filter(([other]) => other !== slug)
+  const shared = Object.entries(allLife()).filter(([other]) => other !== slug)
     .map(([other, entries]) => ({ other, count: new Set(entries.filter(entry => mine.has(entry.slug)).map(entry => entry.slug)).size }))
     .filter(({ count }) => count > 0)
     .sort((a, b) => b.count - a.count || a.other.localeCompare(b.other));

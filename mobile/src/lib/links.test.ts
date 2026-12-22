@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { reportHadith } from '@shared/stories/story';
 import { ayatOf, storiesOfHadith, storiesOfPerson, storyAyatOf } from './links';
-import { STORIES } from './stories';
+import { allStories } from './stories';
 import { findPerson } from './tarajim';
 
 describe('the pages that read the links file', () => {
   it("lists a story on the page of every person in it who has a page", () => {
-    const named = STORIES.flatMap(story => story.people.filter(person => findPerson(person.slug)).map(person => ({ story: story.slug, person: person.slug })));
+    const named = allStories().flatMap(story => story.people.filter(person => findPerson(person.slug)).map(person => ({ story: story.slug, person: person.slug })));
     expect(named.length).toBeGreaterThan(0);
     for (const { story, person } of named) expect(storiesOfPerson(person).map(each => each.slug), `${person} ${story}`).toContain(story);
   });
 
   it('lists a story under every hadith of the Sahihayn that tells it', () => {
-    const told = STORIES.flatMap(story => story.reports.flatMap(report => {
+    const told = allStories().flatMap(story => story.reports.flatMap(report => {
       const hadith = reportHadith(report);
       return hadith ? [{ story: story.slug, ...hadith }] : [];
     }));
@@ -21,7 +21,7 @@ describe('the pages that read the links file', () => {
   });
 
   it('gives a person every ayah a story says was revealed about him, and none his entry already gives', () => {
-    const about = STORIES.flatMap(story => story.ayat.flatMap(ayat => (ayat.about && findPerson(ayat.about.slug) ? [{ story, slug: ayat.about.slug, ayat }] : [])));
+    const about = allStories().flatMap(story => story.ayat.flatMap(ayat => (ayat.about && findPerson(ayat.about.slug) ? [{ story, slug: ayat.about.slug, ayat }] : [])));
     expect(about.length).toBeGreaterThan(0);
     for (const { story, slug, ayat } of about) {
       const own = findPerson(slug)!.ayat.map(fact => fact.value as string);
