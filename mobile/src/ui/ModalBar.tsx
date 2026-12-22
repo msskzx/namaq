@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Modal, Platform, Pressable, View } from 'react-native';
 import { ChevronsLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ALL_ORIENTATIONS } from './column';
 import { SHADE, usePalette } from '@/lib/theme';
 import { Text } from '@/ui/Text';
 import Button, { Row } from '@/ui/Button';
@@ -16,6 +17,21 @@ export function useAsk(go: () => void, ask: Ask | null, onStay?: () => void) {
   const [asking, setAsking] = useState(false);
   const request = () => { if (ask) setAsking(true); else go(); };
   const prompt = asking && ask ? <AskSheet ask={ask} onStay={() => { setAsking(false); onStay?.(); }} onGo={() => { setAsking(false); go(); }} /> : null;
+  return { ask: request, prompt };
+}
+
+export function useAskOver(go: () => void, ask: Ask | null) {
+  const [asking, setAsking] = useState(false);
+  const agreed = useRef(false);
+  const request = () => { if (ask) setAsking(true); else go(); };
+  const stay = () => setAsking(false);
+  const dismissed = () => { if (agreed.current) { agreed.current = false; go(); } };
+  const agree = () => { agreed.current = true; setAsking(false); if (Platform.OS !== 'ios') dismissed(); };
+  const prompt = ask ? (
+    <Modal visible={asking} transparent animationType="fade" supportedOrientations={[...ALL_ORIENTATIONS]} onRequestClose={stay} onDismiss={dismissed} statusBarTranslucent>
+      <AskSheet ask={ask} onStay={stay} onGo={agree} />
+    </Modal>
+  ) : null;
   return { ask: request, prompt };
 }
 

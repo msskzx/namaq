@@ -85,7 +85,7 @@ test('the quizzes search finds questions by their words, narrows them by kind, a
   await expect(page.getByRole('heading', { name: 'أسئلة فيها «صفية»' })).toBeVisible();
   const all = page.getByRole('radio', { name: 'الكل' });
   await expect(all).toBeChecked({ timeout: 60_000 });
-  const cards = page.getByRole('button', { name: /: افتح السؤال$/ });
+  const cards = page.getByRole('button', { name: /الجواب: / });
   await expect(cards.first()).toBeVisible();
   const kinds = page.getByRole('radiogroup', { name: 'نوع السؤال' }).getByRole('radio');
   const kind = kinds.nth(1);
@@ -93,7 +93,7 @@ test('the quizzes search finds questions by their words, narrows them by kind, a
   await kind.click();
   await expect(kind).toBeChecked();
   await expect(cards).not.toHaveCount(0);
-  for (const label of await cards.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')))) expect(label).toBe(`${name}: افتح السؤال`);
+  for (const text of await cards.allTextContents()) expect(text.startsWith(name)).toBe(true);
   await cards.first().click();
   await expect(page).toHaveURL(/\/quiz\/found\?/);
   await expect(page.getByRole('button', { name: /شارك/ }).first()).toBeVisible();
@@ -102,8 +102,8 @@ test('the quizzes search finds questions by their words, narrows them by kind, a
 test('the quizzes tab sets each row of tiles to one height', async ({ page }) => {
   await open(page, '/quizzes');
   const sciences = ['علوم القرآن', 'علوم اللغة العربية', 'علوم الحديث', 'السيرة والتاريخ'];
-  await expect(page.getByRole('link', { name: sciences[0], exact: true })).toBeVisible();
-  const boxes = await Promise.all(sciences.map(name => page.getByRole('link', { name, exact: true }).boundingBox()));
+  await expect(page.getByRole('link', { name: new RegExp(`^${sciences[0]}`) })).toBeVisible();
+  const boxes = await Promise.all(sciences.map(name => page.getByRole('link', { name: new RegExp(`^${name}`) }).boundingBox()));
   const rows = new Map<number, number[]>();
   for (const box of boxes) rows.set(Math.round(box!.y), [...(rows.get(Math.round(box!.y)) ?? []), Math.round(box!.height)]);
   expect([...rows.values()].some(heights => heights.length > 1)).toBe(true);
@@ -462,7 +462,8 @@ test('a right pick fills with green, and a right answer you missed keeps only it
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
   const run = await stored<{ questions: { correctAnswer: string; choices: { value: string; labelArabic: string }[] }[] }>(page, 'quiz-solo-run');
-  const filled = (label: string) => page.getByRole('button', { name: label, exact: true }).evaluate(button =>
+  // Its name says «صحيح» too, for who can't see the green.
+  const filled = (label: string) => page.getByRole('button', { name: `${label}، صحيح`, exact: true }).evaluate(button =>
     [...button.querySelectorAll('div')].some(layer => getComputedStyle(layer).backgroundColor === 'rgb(76, 96, 70)'));
   const [first, second] = run!.questions;
   const right = (question: typeof first) => question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic;
@@ -738,4 +739,28 @@ test.describe('the band over an ayah\'s asked words', () => {
     await expect(page.getByTestId('swept-band').first()).toBeVisible();
     expect((await shares(page)).every(band => band.share > 0.99)).toBe(true);
   });
+});
+
+test('a new quiz asks before it takes the place of one with answers, on the setup page and on a science page', async ({ page }) => {
+  await open(page, '/quiz/solo');
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect(page).toHaveURL(/\/quiz\/play/);
+  await writeBlank(page, leaf(0), 'شيء');
+  await expect.poll(async () => JSON.stringify(await stored(page, 'quiz-solo-run'))).toContain('شيء');
+  const asked = page.getByRole('heading', { name: 'لديك اختبار لم تُنهه' });
+
+  await open(page, '/quiz/solo');
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect(asked).toBeVisible();
+  if (process.env.E2E_SHOTS) { await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(600); await page.screenshot({ path: `${process.env.E2E_SHOTS}/replace.png` }); }
+  await page.getByRole('button', { name: 'أبقه', exact: true }).last().click();
+  await expect(asked).toBeHidden();
+  expect(JSON.stringify(await stored(page, 'quiz-solo-run'))).toContain('شيء');
+
+  await open(page, '/quiz/science?id=quran');
+  await page.getByRole('button', { name: 'خمسة أسئلة منه' }).click();
+  await expect(asked).toBeVisible();
+  await page.getByRole('button', { name: 'ابدأ الجديد', exact: true }).click();
+  await expect(page).toHaveURL(/\/quiz\/play/);
+  await expect.poll(async () => JSON.stringify(await stored(page, 'quiz-solo-run'))).not.toContain('شيء');
 });

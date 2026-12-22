@@ -57,7 +57,7 @@ test('the hadith tab lists its finds by kind, the Forty among them', async ({ pa
   await page.getByRole('tab', { name: /^الأبواب/ }).click();
   await expect(page.getByRole('link', { name: /صحيح (البخاري|مسلم)/ }).first()).toBeVisible();
   await page.getByRole('tab', { name: /^الأربعون/ }).click();
-  await page.getByRole('link', { name: named('الحديث الأول، عن عمر بن الخطاب') }).click();
+  await page.getByRole('link', { name: /^الحديث الأول.*عمر بن الخطاب/ }).click();
   await expect(page).toHaveURL(/\/hadith-forty\?n=1$/);
 });
 

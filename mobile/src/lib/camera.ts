@@ -45,6 +45,15 @@ export function coverCamera(camera: Camera, content: Size, view: Size, most: num
   return clampCamera(s === camera.s ? camera : scaleAbout(camera, s, fx, fy), content, view);
 }
 
+export type Fingers = { count: number; scale: number; x: number; y: number };
+
+export function pinchCamera(camera: Camera, was: Fingers, now: Fingers): Camera {
+  'worklet';
+  if (now.count !== was.count) return camera;
+  const zoomed = scaleAbout(camera, (camera.s * now.scale) / was.scale, was.x, was.y);
+  return { s: zoomed.s, x: zoomed.x + now.x - was.x, y: zoomed.y + now.y - was.y };
+}
+
 export function settleCamera(camera: Camera, content: Size, view: Size): Camera {
   'worklet';
   const fit = fitCamera(content, view);

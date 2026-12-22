@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useMemo, useState } from 'react';
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { Text } from '@/ui/Text';
@@ -15,7 +15,7 @@ import { emptyBranchAnswers, type QuestionAnswer } from '@shared/quiz/score';
 import { QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
 import type { ChoiceQuestion, QuizLook } from '@shared/quiz/choiceKinds';
-import QuizChoice, { QuizPrompt } from '@/components/QuizChoice';
+import QuizChoice, { choiceSaid, QuizPrompt } from '@/components/QuizChoice';
 import { LookButton, LookedNote, LookSpot, PageSheet, PlaceButton, usePageSheet } from '@/components/QuizLook';
 import ModalBar, { useLeave } from '@/ui/ModalBar';
 import { LinksOff } from '@/lib/linksOff';
@@ -57,6 +57,7 @@ const GAIN_GROW = 600;
 const GAIN_HOLD = 400;
 const GAIN_SETTLE = 600;
 
+const Away = createContext(false);
 const OpenAyah = createContext<(key: string) => void>(() => {});
 
 function RoomChoice(props: Omit<React.ComponentProps<typeof QuizChoice>, 'onOpen'>) {
@@ -280,6 +281,7 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
 function Lobby({ view, send, error, palette }: { view: PartyView; send: SendAction; error: ActionError | null; palette: Palette }) {
   const isHost = view.you === view.hostId;
   const me = view.players.find(player => player.id === view.you);
+  const away = useContext(Away);
   const others = view.players.filter(player => player.id !== view.hostId);
   const readyCount = others.filter(player => player.ready).length;
   const [confirming, setConfirming] = useState(false);
@@ -305,28 +307,28 @@ function Lobby({ view, send, error, palette }: { view: PartyView; send: SendActi
             {player.id === view.hostId ? <Crown size={18} color={palette.ink} /> : player.ready ? <CircleCheck size={18} color={palette.green} /> : <Circle size={18} color={palette.rule} />}
             <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{player.name}{player.id === view.you ? ' (أنت)' : ''}</Text>
             <Text style={{ color: palette.muted, fontSize: 14 }}>{player.id === view.hostId ? 'المضيف' : !player.connected ? 'غائب' : player.ready ? 'مستعد' : 'ينتظر'}</Text>
-            {isHost && player.id !== view.hostId && <Button variant="plain" Icon={X} label="أخرج" accessibilityLabel={`أخرج ${player.name}`} onPress={() => send({ type: 'remove', target: player.id })} />}
+            {isHost && player.id !== view.hostId && <Button variant="plain" Icon={X} label="أخرج" disabled={away} accessibilityLabel={`أخرج ${player.name}`} onPress={() => send({ type: 'remove', target: player.id })} />}
           </View>
         ))}
       </Section>
-      <Settings settings={view.settings} editable={isHost} send={send} palette={palette} />
+      <View pointerEvents={away ? 'none' : 'auto'} style={{ opacity: away ? 0.6 : 1 }}><Settings settings={view.settings} editable={isHost} send={send} palette={palette} /></View>
       {problem ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right' }}>{problem === 'short' ? 'لا توجد أسئلة كافية لهذه الإعدادات.' : 'تعذر إنشاء الاختبار.'}</Text> : null}
       {isHost ? (confirming ? (
         <Section title="تأكيد البدء" palette={palette}>
           <Label palette={palette}>{`استعد ${num(readyCount)} من ${num(others.length)}. أتبدأ الآن؟`}</Label>
           <Row>
-            <Button variant="primary" Icon={Play} label="ابدأ الآن" onPress={() => { setConfirming(false); begin(true); }} />
+            <Button variant="primary" Icon={Play} label="ابدأ الآن" disabled={away} onPress={() => { setConfirming(false); begin(true); }} />
             <Button label="انتظر" onPress={() => setConfirming(false)} />
           </Row>
         </Section>
       ) : (
         <Row gap={12}>
-          <Button big variant="primary" Icon={Play} label="ابدأ الاختبار" disabled={!view.settings.topics.length} onPress={() => begin()} />
+          <Button big variant="primary" Icon={Play} label="ابدأ الاختبار" disabled={away || !view.settings.topics.length} onPress={() => begin()} />
           <Label palette={palette} muted>{others.length ? `استعد ${num(readyCount)} من ${num(others.length)}` : 'في انتظار اللاعبين'}</Label>
         </Row>
       )) : (
         <Row gap={12}>
-          <Button big variant={me?.ready ? 'outline' : 'primary'} Icon={CircleCheck} label={me?.ready ? 'لست مستعدًا' : 'أنا مستعد'} onPress={() => send({ type: 'ready', ready: !me?.ready })} />
+          <Button big variant={me?.ready ? 'outline' : 'primary'} Icon={CircleCheck} label={me?.ready ? 'لست مستعدًا' : 'أنا مستعد'} disabled={away} onPress={() => send({ type: 'ready', ready: !me?.ready })} />
           <Label palette={palette} muted>{me?.ready ? 'ينتظر المضيف ليبدأ.' : 'اضغط حين تستعد.'}</Label>
         </Row>
       )}
@@ -345,7 +347,7 @@ function Choices({ question, answer, revealed, onPick, palette }: { question: Qu
         const right = revealed && choice.value === question.correctAnswer;
         const wrong = revealed && given && !right;
         return (
-          <Pressable key={choice.value} onPress={() => { if (answer === null && !revealed) onPick(choice.value); }} accessibilityRole="button" accessibilityState={{ selected: given }}
+          <Pressable key={choice.value} onPress={() => { if (answer === null && !revealed) onPick(choice.value); }} accessibilityRole="button" accessibilityLabel={choiceSaid(choice.labelArabic, { right, wrong })} accessibilityState={{ selected: given }}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 10, borderWidth: right ? 2 : 1, borderColor: right ? palette.green : wrong ? palette.miss : given ? bandTone(palette, 'mark') : palette.rule, backgroundColor: given && !revealed ? bandTone(palette, 'mark') : 'transparent' }}>
             {right ? <CircleCheck size={20} color={palette.green} /> : wrong ? <X size={20} color={palette.miss} /> : given ? <Check size={20} color={palette.ink} /> : <Circle size={20} color={palette.rule} />}
             <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{choice.labelArabic}</Text>
@@ -372,21 +374,28 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
   const isHost = view.you === view.hostId;
   const last = view.index + 1 >= view.total;
   const total = (question.tree || question.compare || question.write ? view.settings.treeSeconds : view.settings.seconds) * 1000;
-  const finished = useRef<string[] | null>(null);
+  const away = useContext(Away);
+  const [kept, setKept] = useState<QuestionAnswer | null>(null);
+  const [line, setLine] = useState<'steady' | 'lost' | 'sentAgain'>('steady');
+  useAdjustOn([away, kept], () => { if (away && kept !== null) setLine('lost'); });
   useOnChange([view, send], () => {
-    if (finished.current && view.phase === 'question' && view.answer === null) send({ type: 'submit', answer: finished.current });
+    if (away || line !== 'lost' || kept === null || view.phase !== 'question' || view.answer !== null) return;
+    send({ type: 'submit', answer: kept });
+    setLine('sentAgain');
   });
-  const write = (answer: string[], done: boolean) => {
-    if (done) finished.current = answer;
-    send({ type: done ? 'submit' : 'draft', answer });
+  const submit = (answer: QuestionAnswer) => {
+    setKept(answer);
+    send({ type: 'submit', answer });
   };
+  const write = (answer: string[], done: boolean) => (done ? submit(answer) : send({ type: 'draft', answer }));
   const look = () => { if (!view.looked) send({ type: 'look' }); };
-  const submitTyped = () => send({ type: 'submit', answer: typed });
+  const submitTyped = () => submit(typed);
 
-  if (!revealed && sent) return (
+  const waiting = !sent && kept !== null && line !== 'steady';
+  if (!revealed && (sent || waiting)) return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
       {view.deadline !== null && <Countdown big deadline={view.deadline} total={total} offset={offset} palette={palette} />}
-      <Label palette={palette} muted>أُرسلت إجابتك، وتظهر الإجابة حين يجيب الجميع.</Label>
+      <Label palette={palette} muted>{waiting ? 'حُفظت إجابتك، وتُرسل حين يعود الاتصال.' : 'أُرسلت إجابتك، وتظهر الإجابة حين يجيب الجميع.'}</Label>
       {question.look && <LookButton look={question.look} palette={palette} />}
       <Leaderboard players={view.players} you={view.you} palette={palette} answering />
     </ScrollView>
@@ -413,12 +422,12 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
       <View style={{ paddingHorizontal: 16, gap: 12 }}>
         <Leaderboard players={view.players} you={view.you} palette={palette} />
         {isHost
-          ? <View style={{ alignItems: 'flex-start' }}><Button big variant="primary" Icon={Play} label={last ? 'الترتيب النهائي' : 'السؤال التالي'} onPress={() => send({ type: 'next' })} /></View>
+          ? <View style={{ alignItems: 'flex-start' }}><Button big variant="primary" Icon={Play} label={last ? 'الترتيب النهائي' : 'السؤال التالي'} disabled={away} onPress={() => send({ type: 'next' })} /></View>
           : <Label palette={palette} muted>ينتظر المضيف ليكمل.</Label>}
       </View>
     </ScrollView>
   );
-  const skip = <View style={{ paddingHorizontal: 16, paddingTop: 8, alignItems: 'flex-start' }}><Button Icon={Send} label="أرسل بلا إجابة" onPress={() => send({ type: 'submit', answer: SKIPPED })} /></View>;
+  const skip = <View style={{ paddingHorizontal: 16, paddingTop: 8, alignItems: 'flex-start' }}><Button Icon={Send} label="أرسل بلا إجابة" onPress={() => submit(SKIPPED)} /></View>;
   const clock = view.deadline !== null ? <Countdown deadline={view.deadline} total={total} offset={offset} palette={palette} /> : undefined;
   return (
     <View style={{ flex: 1 }}>
@@ -435,12 +444,12 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
           </View>
         </>
       ) : isAyahChoice(question)
-        ? <View style={{ flex: 1 }}><RoomChoice question={question} shown palette={palette} onPick={value => send({ type: 'submit', answer: value })}
+        ? <View style={{ flex: 1 }}><RoomChoice question={question} shown palette={palette} onPick={submit}
           pen={view.settings.pen} onWrite={write} onLook={look} costs={!view.looked} lookTop={clock} onTicks={answer => send({ type: 'draft', answer })}
           header={view.looked ? <View style={{ paddingHorizontal: 16 }}><LookedNote palette={palette} /></View> : undefined} />
           {!question.write && skip}</View>
         : <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-          <Choices question={question} answer={view.answer} revealed={false} onPick={value => send({ type: 'submit', answer: value })} palette={palette} />
+          <Choices question={question} answer={view.answer} revealed={false} onPick={submit} palette={palette} />
           {skip}
           {question.look && (
             <View style={{ paddingHorizontal: 16, gap: 8 }}>
@@ -455,6 +464,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
 
 function FinalResults({ view, send, palette }: { view: PartyView; send: SendAction; palette: Palette }) {
   const insets = useSafeAreaInsets();
+  const away = useContext(Away);
   const [review, setReview] = useState<number | null>(null);
   const entries = view.review ?? [];
   const states: QuestionState[] = entries.map(entry => entry.result.earned === entry.result.total ? 'correct' : entry.result.earned > 0 ? 'partial' : entry.answer === null || entry.answer === SKIPPED ? 'unanswered' : 'incorrect');
@@ -474,7 +484,7 @@ function FinalResults({ view, send, palette }: { view: PartyView; send: SendActi
           <Choices question={question} answer={entry.answer} revealed onPick={() => {}} palette={palette} />
           {question.look && <><LookSpot look={question.look} palette={palette} /><PlaceButton look={question.look} palette={palette} /></>}
         </>)}
-      {view.you === view.hostId && <View style={{ alignItems: 'flex-start' }}><Button big variant="primary" Icon={RotateCcw} label="اختبار آخر بالفريق نفسه" onPress={() => send({ type: 'again' })} /></View>}
+      {view.you === view.hostId && <View style={{ alignItems: 'flex-start' }}><Button big variant="primary" Icon={RotateCcw} label="اختبار آخر بالفريق نفسه" disabled={away} onPress={() => send({ type: 'again' })} /></View>}
     </ScrollView>
   );
 }
@@ -520,6 +530,7 @@ export default function PartyRoom() {
   const progress = view && (view.phase === 'question' || view.phase === 'reveal') ? `السؤال ${num(view.index + 1)} من ${num(view.total)}` : undefined;
   return (
     <LinksOff.Provider value>
+    <Away.Provider value={reconnecting}>
     <OpenAyah.Provider value={mushaf.show}>
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ModalBar title={progress ? undefined : 'اختبار جماعي'} end={joined ? 'إنهاء' : 'إلغاء'} onEnd={leaving.ask}
@@ -530,6 +541,7 @@ export default function PartyRoom() {
       {leaving.prompt}
     </KeyboardAvoidingView>
     </OpenAyah.Provider>
+    </Away.Provider>
     </LinksOff.Provider>
   );
 }

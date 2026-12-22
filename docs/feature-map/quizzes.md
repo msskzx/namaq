@@ -31,7 +31,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `QuestionCard` | ‹›: افتح السؤال | [سؤال من البحث](quiz-found.md) | [components/QuestionResults.tsx:28](../../mobile/src/components/QuestionResults.tsx#L28) |
+| `QuestionCard` | (onPress) | [سؤال من البحث](quiz-found.md) | [components/QuestionResults.tsx:28](../../mobile/src/components/QuestionResults.tsx#L28) |
 | `QuizzesScreen` | (onPick) | [العلم](quiz-science.md) | [screens/quizzes.tsx:71](../../mobile/src/screens/quizzes.tsx#L71) |
 |  | اختبار فردي | [اختبار فردي](quiz-solo.md) | [screens/quizzes.tsx:78](../../mobile/src/screens/quizzes.tsx#L78) |
 |  | اختبار جماعي | [اختبار جماعي](quiz-party.md) | [screens/quizzes.tsx:79](../../mobile/src/screens/quizzes.tsx#L79) |

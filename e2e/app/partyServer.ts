@@ -24,6 +24,12 @@ export class PartyServer {
   state: PartyState | null = null;
   /** Whether the host's «ابدأ» carried questions the phone built. */
   hostSentQuestions = false;
+  /** While true the server can't be reached: `lose` closes every socket and refuses new ones. */
+  private lost = false;
+  /** How long each message takes to reach a player, for answers that cross on the way. */
+  delay = 0;
+  /** Every answer sent, by player. */
+  readonly submits: string[] = [];
   private sockets: { id: string; ws: WebSocketRoute }[] = [];
 
   /**
@@ -40,6 +46,7 @@ export class PartyServer {
       await route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ code: this.code }) });
     });
     await context.routeWebSocket(new RegExp(`^ws://127\\.0\\.0\\.1:8787/parties/\\d+`), ws => {
+      if (this.lost) return ws.close({ code: 1012, reason: 'Lost' });
       const id = new URL(ws.url()).searchParams.get('player') ?? '';
       if (!this.state || !id) {
         ws.send(JSON.stringify({ type: 'error', error: 'missing' }));
@@ -47,7 +54,11 @@ export class PartyServer {
       }
       const entry = { id, ws };
       this.sockets.push(entry);
-      ws.onMessage(message => this.dispatch(this.withoutHostQuestions({ ...JSON.parse(String(message)), playerId: id } as Action), ws));
+      ws.onMessage(message => {
+        const action = this.withoutHostQuestions({ ...JSON.parse(String(message)), playerId: id } as Action);
+        if (action.type === 'submit') this.submits.push(id);
+        setTimeout(() => this.dispatch(action, ws), this.delay);
+      });
       ws.onClose(() => {
         this.sockets = this.sockets.filter(other => other !== entry);
         if (!this.sockets.some(other => other.id === id)) this.dispatch({ type: 'disconnect', playerId: id } as Action);
@@ -66,6 +77,16 @@ export class PartyServer {
     return rest;
   }
 
+  /** Drops every player until `find`, as a network that goes away does. */
+  lose() {
+    this.lost = true;
+    for (const { ws } of [...this.sockets]) void ws.close({ code: 1012, reason: 'Lost' });
+  }
+
+  find() {
+    this.lost = false;
+  }
+
   /** The question being asked, as the server holds it (with its tree and the leaves asked). */
   get question() {
     return this.state?.questions[this.state.current] ?? null;
@@ -76,11 +97,11 @@ export class PartyServer {
     if (!state) return;
     const now = Date.now();
     const result = act(state, action, now);
-    if (result.error && from) from.send(JSON.stringify({ type: 'error', error: result.error }));
+    if (result.error && from) setTimeout(() => from.send(JSON.stringify({ type: 'error', error: result.error })), this.delay);
     if (result.state === state) return;
     this.state = result.state;
     for (const { id, ws } of this.sockets) {
-      if (result.state.players.some(player => player.id === id)) ws.send(JSON.stringify({ type: 'state', view: viewFor(result.state, id, now) }));
+      if (result.state.players.some(player => player.id === id)) setTimeout(() => this.sockets.some(other => other.ws === ws) && ws.send(JSON.stringify({ type: 'state', view: viewFor(result.state, id, now) })), this.delay);
     }
     if (state.phase !== 'loading' && result.state.phase === 'loading') {
       const { settings } = result.state;
