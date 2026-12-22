@@ -21,6 +21,11 @@ export const basisRoles = [
 ] as const;
 export const eventKinds = { GHAZWAH: 'غزوة', SARIYYAH: 'سرية' } as const;
 
+/** What befell a man in a battle: each its own fact, since who says he was there and who says he fell there may differ. */
+export const fates = ['KILLED_IN', 'INJURED_IN', 'CAPTURED_IN'] as const;
+export const isFate = (predicate: string): predicate is (typeof fates)[number] => (fates as readonly string[]).includes(predicate);
+export const ofBattle = (predicate: string) => predicate === 'PARTICIPATED_IN' || predicate === 'ABSENT_FROM' || isFate(predicate);
+
 export const officeKinds = ['caliph', 'amir'] as const;
 
 export const mentionRoles = ['SPEAKER', 'NARRATOR', 'SUBJECT', 'REFERENT'] as const;
@@ -160,8 +165,11 @@ export const KinWordSchema = z.strictObject({
 export const AssertionValueSchema = z.xor(
   [
     z.strictObject({ spans: ids }),
-    /** `with`: on PARTICIPATED_IN, the mention in its own quote of whom he fought beside («مع علي», «ميمنة معاوية»). */
-    z.strictObject({ object: z.string(), word: KinWordSchema.optional(), with: z.string().optional() }),
+    /**
+     * `with`: on PARTICIPATED_IN, the mention in its own quote of whom he fought beside («مع علي», «مع المشركين»).
+     * `said`: the span of the book's own word for what befell him («استشهد» is not «قتل»), or for why he stayed away.
+     */
+    z.strictObject({ object: z.string(), word: KinWordSchema.optional(), with: z.string().optional(), said: z.string().optional() }),
     /**
      * A number read from its quote. `decadeFrom` is for a year printed without its decade («ثم سنة ثمان» after «سنة سبع
      * وستين»): the units come from the quote, the decade from that other span, and the print stays as it is.
@@ -172,7 +180,7 @@ export const AssertionValueSchema = z.xor(
     z.strictObject({ parsed: z.number(), spans: ids, decadeFrom: z.string().optional(), yearFrom: z.string().optional() }),
     z.strictObject({ classified: z.string(), spans: ids }),
   ],
-  { error: 'a value is one of { spans }, { object, word?, with? }, { parsed, spans, decadeFrom?, yearFrom? } or { classified, spans }' },
+  { error: 'a value is one of { spans }, { object, word?, with?, said? }, { parsed, spans, decadeFrom?, yearFrom? } or { classified, spans }' },
 );
 
 export const AssertionSchema = z.strictObject({

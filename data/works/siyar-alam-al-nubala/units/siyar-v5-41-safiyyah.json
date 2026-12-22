@@ -200,6 +200,22 @@
       "layer": "MAIN",
       "exact": "فِي سَنَةِ عِشْرِيْنَ",
       "prefix": "تُوُفِّيَتْ صَفِيَّةُ: "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "270",
+      "layer": "MAIN",
+      "exact": "أَنَا أَوَّلُ امْرَأَةٍ قَتَلَتْ رَجُلاً، كَانَ حَسَّانٌ مَعَنَا، فَمَرَّ بِنَا يَهُوْدِيٌّ، فَجَعَلَ يُطِيْفُ بِالحِصْنِ"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "270",
+      "layer": "MAIN",
+      "exact": "عَنْهَا، قَالَتْ:\n\nأَنَا أَوَّلُ امْرَأَةٍ"
     }
   ],
   "reports": [
@@ -225,6 +241,19 @@
       "isnadSpan": "sp_sf_first_isnad",
       "origin": {
         "mention": "m_sf_self"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v5-41-safiyyah",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
       },
       "chainState": "DEFERRED"
     }
@@ -315,6 +344,14 @@
       "report": "r_sf_first",
       "spans": [
         "sp_sf_first"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
       ],
       "role": "TRANSMITTED"
     }
@@ -424,6 +461,13 @@
       "exact": "العَوَّامِ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "عَنْهَا",
+      "occurrence": 1,
+      "role": "NARRATOR"
     }
   ],
   "identifications": [

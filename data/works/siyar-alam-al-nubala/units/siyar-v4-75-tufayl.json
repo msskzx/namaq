@@ -118,6 +118,66 @@
       "layer": "MAIN",
       "exact": "وَلَدُهُ عَمْرٌو",
       "prefix": "وَقَدْ عُدَّ "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "346",
+      "layer": "MAIN",
+      "exact": "وَسَبَقَتْنِي بَدْرٌ وَأُحُدٌ وَالخَنْدَقُ."
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "345",
+      "layer": "MAIN",
+      "exact": "أَنَّ الطُّفَيْلَ بنَ عَمْرٍو قَالَ:\n\nكُنْتُ رَجُلاً شَاعِراً"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "346",
+      "layer": "MAIN",
+      "exact": "بَدْرٌ",
+      "prefix": "قَتْنِي "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "346",
+      "layer": "MAIN",
+      "exact": "وَأُحُدٌ",
+      "prefix": "بَدْرٌ "
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "346",
+      "layer": "MAIN",
+      "exact": "وَالخَنْدَقُ",
+      "prefix": "َأُحُدٌ "
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "346",
+      "layer": "MAIN",
+      "exact": "فَكُنْتُ مَعَ النَّبِيِّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- حَتَّى فَتَحَ مَكَّةَ."
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "346",
+      "layer": "MAIN",
+      "exact": "فَتَحَ مَكَّةَ",
+      "prefix": "حَتَّى "
     }
   ],
   "reports": [
@@ -142,6 +202,19 @@
       ],
       "origin": {
         "mention": "m_tf_kalbi"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v4-75-tufayl",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
       },
       "chainState": "DEFERRED"
     }
@@ -184,6 +257,22 @@
       "report": "r_tf_kalbi",
       "spans": [
         "sp_tf_kalbi"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st2",
+      "report": "at_r1",
+      "spans": [
+        "at_sp6"
       ],
       "role": "TRANSMITTED"
     }
@@ -249,6 +338,55 @@
       "id": "m_tf_amr",
       "parent": "sp_tf_son",
       "exact": "عَمْرٌو",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "الطُّفَيْلَ بنَ عَمْرٍو",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "بَدْرٌ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp1",
+      "exact": "وَسَبَقَتْنِي",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m4",
+      "parent": "at_sp1",
+      "exact": "وَأُحُدٌ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m5",
+      "parent": "at_sp1",
+      "exact": "وَالخَنْدَقُ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m6",
+      "parent": "at_sp6",
+      "exact": "فَتَحَ مَكَّةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m7",
+      "parent": "at_sp6",
+      "exact": "فَكُنْتُ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -349,6 +487,78 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m3",
+      "agent": "at-tufayl-ibn-amr-ad-dawsi",
+      "basis": [
+        {
+          "span": "sp_tf_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i3",
+      "mention": "at_m4",
+      "event": "uhud",
+      "basis": [
+        {
+          "span": "at_sp4",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i4",
+      "mention": "at_m5",
+      "event": "khandaq",
+      "basis": [
+        {
+          "span": "at_sp5",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i5",
+      "mention": "at_m6",
+      "event": "fath-makkah",
+      "basis": [
+        {
+          "span": "at_sp7",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i6",
+      "mention": "at_m7",
+      "agent": "at-tufayl-ibn-amr-ad-dawsi",
+      "basis": [
+        {
+          "span": "sp_tf_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -443,6 +653,54 @@
       },
       "restsOn": [
         "st_tf_son"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m3",
+      "predicate": "ABSENT_FROM",
+      "value": {
+        "object": "at_m2"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "at_m3",
+      "predicate": "ABSENT_FROM",
+      "value": {
+        "object": "at_m4"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a3",
+      "subject": "at_m3",
+      "predicate": "ABSENT_FROM",
+      "value": {
+        "object": "at_m5"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a4",
+      "subject": "at_m7",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m6"
+      },
+      "restsOn": [
+        "at_st2"
       ],
       "status": "PROPOSED"
     }

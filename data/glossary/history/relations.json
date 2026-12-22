@@ -19,7 +19,8 @@
       "EVENT"
     ],
     "qualifiers": [
-      "status"
+      "status",
+      "with"
     ]
   },
   {
@@ -42,7 +43,80 @@
       "EVENT"
     ],
     "qualifiers": [
-      "status"
+      "status",
+      "said"
+    ]
+  },
+  {
+    "id": "KILLED_IN",
+    "kind": "relation",
+    "domain": "history",
+    "label": "القتل",
+    "definition": "The source states that the subject was killed in the event",
+    "adr": "0013",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 19,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "EVENT"
+    ],
+    "qualifiers": [
+      "status",
+      "said"
+    ]
+  },
+  {
+    "id": "INJURED_IN",
+    "kind": "relation",
+    "domain": "history",
+    "label": "الإصابة",
+    "definition": "The source states that the subject was injured in the event",
+    "adr": "0013",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 20,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "EVENT"
+    ],
+    "qualifiers": [
+      "status",
+      "said"
+    ]
+  },
+  {
+    "id": "CAPTURED_IN",
+    "kind": "relation",
+    "domain": "history",
+    "label": "الأسر",
+    "definition": "The source states that the subject was captured in the event",
+    "adr": "0013",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 21,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "EVENT"
+    ],
+    "qualifiers": [
+      "status",
+      "said"
     ]
   },
   {
@@ -55,7 +129,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 38,
+    "order": 41,
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [
@@ -78,7 +152,7 @@
     "revision": 2,
     "status": "active",
     "handler": "manual",
-    "order": 54,
+    "order": 57,
     "shape": "object",
     "evidence": "statement+endpoints",
     "from": [
@@ -99,7 +173,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 40,
+    "order": 43,
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [
@@ -120,7 +194,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 41,
+    "order": 44,
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [
@@ -141,7 +215,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 42,
+    "order": 45,
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [
@@ -162,7 +236,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 48,
+    "order": 51,
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [
@@ -183,7 +257,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 49,
+    "order": 52,
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [

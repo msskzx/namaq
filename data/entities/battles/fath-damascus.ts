@@ -18,7 +18,6 @@ const fathDamascus = {
     // Carried from the old seed when these people left it; no batch places
     // them here yet.
     { person: 'umar-ibn-al-khattab', isMuslim: true, claims: legacyUnreviewed },
-    { person: 'abu-ubaydah-ibn-al-jarrah', isMuslim: true, claims: ['abu-ubaydah/damascus-conquest'] },
   ],
 } satisfies CatalogBattle;
 

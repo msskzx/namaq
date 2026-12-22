@@ -37,11 +37,13 @@ const joins = (before: Piece, after: Piece) => isEditorsHeading(wordsOf(before))
 const siyarCite = ([first, last]: [Piece, Piece]) =>
   digits(`سير أعلام النبلاء، ${first.volume <= 2 ? `السيرة ${first.volume}` : first.volume === 3 ? 'سيرة الخلفاء الراشدين' : `ج ${first.volume - 3}`}، ص ${first.page}${last.page > first.page ? `-${last.page}` : ''}`);
 
-/** The statements as the book prints them: neighbours read as one quote, and words left out inside one statement show as «...». */
+/** The statements as the book prints them: neighbours read as one quote, and words left out inside one statement show as «…». */
 export function quotesOf(pieces: readonly Piece[]): AppCite[] {
   const quotes: { pieces: Piece[]; text: string }[] = [];
   const seen = new Set<string>();
+  const within = (piece: Piece) => pieces.some((other) => other.volume === piece.volume && other.page === piece.page && other.start <= piece.start && other.end >= piece.end && other.end - other.start > piece.end - piece.start);
   for (const piece of pieces) {
+    if (within(piece) && pieces.every((other) => other.unit !== piece.unit || other.statement !== piece.statement || within(other))) continue;
     const key = `${piece.volume}/${piece.page}/${piece.start}-${piece.end}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -53,7 +55,7 @@ export function quotesOf(pieces: readonly Piece[]): AppCite[] {
       quote.text += before.page === piece.page ? piece.body.slice(before.end, Math.max(before.end, piece.end)) : `${before.body.slice(before.end)} ${piece.body.slice(0, piece.end)}`;
       quote.pieces.push(piece.page === before.page && piece.end < before.end ? before : piece);
     } else if (before.unit === piece.unit && before.statement === piece.statement) {
-      quote.text += ` ... ${words}`;
+      quote.text += ` … ${words}`;
       quote.pieces.push(piece);
     } else quotes.push({ pieces: [piece], text: words });
   }
@@ -63,18 +65,23 @@ export function quotesOf(pieces: readonly Piece[]): AppCite[] {
   });
 }
 
-export function eventFacts(db: DatabaseSync, folders: readonly WorkFolder[], root = '.'): EventFacts {
+/** Reads a unit's statement as its pieces of the page. */
+export function statementReader(folders: readonly WorkFolder[], root = '.') {
   const units = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, { folder, file }] as const)));
-  const quoted = db.prepare('SELECT unit, statement FROM event_fact_quote WHERE n = ? ORDER BY ord');
-  const piecesOf = (n: number) =>
-    (quoted.all(n) as { unit: string; statement: string }[]).flatMap(({ unit, statement }) => {
-      const { folder, file } = units.get(unit)!;
-      return file.statements.find((each) => each.id === statement)!.spans.map((id): Piece => {
-        const span = file.spans.find((each) => each.id === id)!;
-        const { key, body, start, end } = locateSpanRecord(folder, span, root);
-        return { source: key.split('/')[0], unit, statement, volume: span.volume, page: Number(span.page), body, start, end };
-      });
+  return ({ unit, statement }: { unit: string; statement: string }): Piece[] => {
+    const { folder, file } = units.get(unit)!;
+    return file.statements.find((each) => each.id === statement)!.spans.map((id) => {
+      const span = file.spans.find((each) => each.id === id)!;
+      const { key, body, start, end } = locateSpanRecord(folder, span, root);
+      return { source: key.split('/')[0], unit, statement, volume: span.volume, page: Number(span.page), body, start, end };
     });
+  };
+}
+
+export function eventFacts(db: DatabaseSync, folders: readonly WorkFolder[], root = '.'): EventFacts {
+  const read = statementReader(folders, root);
+  const quoted = db.prepare('SELECT unit, statement FROM event_fact_quote WHERE n = ? ORDER BY ord');
+  const piecesOf = (n: number) => (quoted.all(n) as { unit: string; statement: string }[]).flatMap(read);
 
   const facts = new Map<string, Map<string, { value?: number | Engagement | string; pieces: Piece[]; rivals: Reading[] }>>();
   type Row = { n: number; unit: string; assertion: string; event: string; fact: string; status: string; number: number | null; kind: string | null; place: string | null; set_aside: number };

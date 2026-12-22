@@ -9,7 +9,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 46,
+    "order": 49,
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [
@@ -30,7 +30,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 47,
+    "order": 50,
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [

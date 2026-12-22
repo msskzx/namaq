@@ -13,7 +13,7 @@ const sariyyahAbiSalamahQatan = {
   slug: 'sariyyah-abi-salamah-qatan',
   name: 'سرية أبي سلمة إلى قطن',
   nameTransliterated: "Expedition of Abu Salamah to Qatan",
-  participants: [{ person: 'abu-salamah', isMuslim: true, claims: ['abu-salamah/sariyyah-qatan'] }],
+  participants: [],
 } satisfies CatalogBattle;
 
 export default sariyyahAbiSalamahQatan;

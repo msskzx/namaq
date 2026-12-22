@@ -251,6 +251,40 @@
       "layer": "MAIN",
       "exact": "بِالكُوْفَةِ",
       "prefix": "مَاتَ "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "40",
+      "layer": "MAIN",
+      "exact": "قَالَ أَبُو عُبَيْدَةَ: كَانَ عَلَى مَيْمَنَةِ عَلِيٍّ يَوْمَ صِفِّيْنَ الأَشْعَثُ."
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "40",
+      "layer": "MAIN",
+      "exact": "قَالَ أَبُو عُبَيْدَةَ: كَانَ عَلَى مَيْمَنَةِ"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "40",
+      "layer": "MAIN",
+      "exact": "صِفِّيْنَ",
+      "prefix": "يَوْمَ "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "38",
+      "layer": "MAIN",
+      "exact": "وَأُصِيْبَتْ عَيْنُهُ",
+      "suffix": " يَوْمَ"
     }
   ],
   "reports": [
@@ -343,6 +377,19 @@
       ],
       "origin": {
         "mention": "m_as_kufa_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v5-8-al-ashath",
+      "ordinal": 9,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
       },
       "chainState": "DEFERRED"
     }
@@ -442,6 +489,14 @@
       "report": "r_as_kufa",
       "spans": [
         "sp_as_kufa"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
       ],
       "role": "TRANSMITTED"
     }
@@ -570,6 +625,27 @@
       "id": "m_a_as_siffin_with",
       "parent": "sp_as_siffin",
       "exact": "عَلِيٍّ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "أَبُو عُبَيْدَةَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "صِفِّيْنَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp1",
+      "exact": "الأَشْعَثُ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -715,6 +791,30 @@
         {
           "span": "siyar-v3-ali#sp_l_heading",
           "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "event": "siffin",
+      "basis": [
+        {
+          "span": "at_sp3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m3",
+      "agent": "al-ashath-ibn-qais",
+      "basis": [
+        {
+          "span": "sp_as_heading",
+          "role": "SAME_WORK_EXPLICIT"
         }
       ],
       "status": "PROPOSED"
@@ -923,6 +1023,31 @@
       },
       "restsOn": [
         "st_as_kufa"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m3",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m2"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "m_as",
+      "predicate": "INJURED_IN",
+      "value": {
+        "object": "m_as_yarmuk",
+        "said": "at_sp4"
+      },
+      "restsOn": [
+        "st_as_yarmuk"
       ],
       "status": "PROPOSED"
     }

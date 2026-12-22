@@ -137,6 +137,15 @@
       "layer": "MAIN",
       "exact": "يَوْمَ أَجْنَادِيْنَ، وَهَاجَرَ",
       "prefix": "قُتِلَ "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "260",
+      "layer": "MAIN",
+      "exact": "قُتِلَ",
+      "prefix": "ِيْلاً، "
     }
   ],
   "reports": [
@@ -477,6 +486,19 @@
       "predicate": "PARTICIPATED_IN",
       "value": {
         "object": "m_ks_ajn"
+      },
+      "restsOn": [
+        "st_ks_qila"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_ks",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "m_ks_ajn",
+        "said": "at_sp1"
       },
       "restsOn": [
         "st_ks_qila"

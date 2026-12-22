@@ -38,9 +38,13 @@ The five sourced ties reuse the old location claims. Their refs are the same as 
   year need a named source (or a split into two entities).
 - `amr-ibn-awf-ibn-mabdhul` joins Badr from al-Bukhari's entry «عمرو بن عوف حليف بني عامر بن لؤي». The record has no
   source of its own; check that it is the same man (the halif of Banu Amir ibn Lu'ayy) or add the right record.
-- OPEN QUESTION, waiting for a book: is a person killed at a battle named under «ممن شهدها» or under «الشهداء»? The
-  owner is not the one to decide it (2026-12-20); a book that lists a battle's people this way decides. Until then a model
-  person whose sentence says he was killed there is listed under «ممن شهدها», since martyrdom has no model predicate.
+- «الشهداء» names whom the book says was killed there, in its own word (`KILLED_IN`, 2026-12-22). People whose unit says it but
+  who have no `KILLED_IN` yet still stand under «ممن شهدها» (Hashim ibn Utbah and Khuzaymah at Siffin below): enter theirs when
+  their entry is read. OPEN QUESTION, waiting for a book: whether a battle's people are listed with its martyrs apart or among
+  them (the owner is not the one to decide it, 2026-12-20).
+- Suhail ibn Amr left the roster of the conquest of Makkah (2026-12-22): his entry only says «تأخر إسلامه إلى يوم الفتح» (4/194),
+  and the Sira's conquest pages (2/150-231) do not name him. Look for him there in the other books.
+- al-Zubayr at Banu Qurayzah rests on his son's «عرفت أبي حين يمر إلى بني قريظة، فيقاتلهم» (4/50), told of the day of al-Khandaq.
 - al-Bukhari's chapter entries left unmatched: «حارثة بن الربيع» (the entry's own alias «حارثة بن سراقة» matches),
   سعد بن خولة، ظهير بن رافع، عاصم بن ثابت، عتبان بن مالك، مالك بن ربيعة أبو أسيد (split by our comma rule)، مرارة بن
   الربيع، هلال بن أمية: no record, or a record the entry can't be told apart from.
@@ -80,10 +84,10 @@ are listed under «ممن شهدها» with no side, waiting for a sentence that
 - معركة صفين: الضحاك بن قيس: «وكان على عسكر دمشق يوم صفين» names the army, not whom he fought beside
 - معركة الجمل: مروان بن الحكم، زيد بن صوحان
 - Ali is not on the Siffin roster: his battle-file entry is `legacy-unreviewed` and no model sentence places him there.
-- The Camel's «من استشهد يومئذ» lists Talhah and al-Zubayr from the battle file; no quote there says which side.
+- The Camel's «من استشهد يومئذ» lists Talhah (4/35) and al-Zubayr, whom Ibn Jurmuz killed after he left (4/60); no quote there says which side.
 - OPEN: Wa'il ibn Hujr's side rests on «وَيُقَالُ» (no named sayer). The roster shows him with Ali with no mark of the
   book's hedge; how to carry a report's voice onto a roster chip is open.
 - A side's heading names the first person the quote names (Ya'la: «مع عائشة، وطلحة، والزبير» → «مع عائشة»).
 - Hashim ibn Utbah's quote says «فَقُتِلَ يَوْمَئِذٍ» at Siffin, and Khuzaymah's «فَاسْتُشْهِدَ مَعَهُ», yet both are under
-  «ممن شهدها», not with the martyrs (the open question above, until a book decides). Ammar ibn Yasir, the first name
+  «ممن شهدها», not with the martyrs (no `KILLED_IN` yet, above). Ammar ibn Yasir, the first name
   people will look for, is under «ممن شهدها» with no side: his roster quote is «رأيت عمارا يوم صفين».

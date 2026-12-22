@@ -254,6 +254,49 @@
       "layer": "MAIN",
       "exact": "أُحُدٍ",
       "prefix": "جُرِحَ يَوْمَ "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "341",
+      "layer": "MAIN",
+      "exact": "مَا شَهِدَ بَدْراً",
+      "prefix": "َقَالَ: "
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "343",
+      "layer": "MAIN",
+      "exact": "وَنَدِمَ عَلَى تَخَلُّفِهِ عَنْ بَدْرٍ، وَقَالَ: ظَنَنْتُ أَنَّهَا العِيْرُ، وَلَوْ ظَنَنْتُ أَنَّهُ غَزْوٌ مَا تَخَلَّفْتُ"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "343",
+      "layer": "MAIN",
+      "exact": "ظَنَنْتُ أَنَّهَا العِيْرُ، وَلَوْ ظَنَنْتُ أَنَّهُ غَزْوٌ مَا تَخَلَّفْتُ"
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "343",
+      "layer": "MAIN",
+      "exact": "أُحُدٍ",
+      "prefix": "يَوْمَ "
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "343",
+      "layer": "MAIN",
+      "exact": "جُرِحَ",
+      "prefix": "وَقَدْ "
     }
   ],
   "reports": [
@@ -477,6 +520,22 @@
         "sp_us_d20_y"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "r_us0",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st2",
+      "report": "r_us0",
+      "spans": [
+        "at_sp2"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -617,6 +676,13 @@
       "id": "m_us_uhud",
       "parent": "sp_us_uhud",
       "exact": "يَوْمَ أُحُدٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "sp_us_uhud",
+      "exact": "أُحُدٍ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -785,6 +851,18 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "uhud",
+      "basis": [
+        {
+          "span": "at_sp4",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -920,10 +998,13 @@
       "subject": "m_us_is",
       "predicate": "ABSENT_FROM",
       "value": {
-        "object": "m_us_badr"
+        "object": "m_us_badr",
+        "said": "at_sp3"
       },
       "restsOn": [
-        "st_us_ishaq"
+        "st_us_ishaq",
+        "at_st1",
+        "at_st2"
       ],
       "status": "PROPOSED"
     },
@@ -954,6 +1035,19 @@
         "st_us_waqidi",
         "st_us_abuubayd",
         "st_us_jamaah"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_us",
+      "predicate": "INJURED_IN",
+      "value": {
+        "object": "at_m1",
+        "said": "at_sp5"
+      },
+      "restsOn": [
+        "st_us_uhud"
       ],
       "status": "PROPOSED"
     }

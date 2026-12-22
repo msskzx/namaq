@@ -9,7 +9,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 20,
+    "order": 23,
     "shape": "reserved",
     "evidence": "statement+endpoints",
     "from": [
@@ -31,7 +31,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 26,
+    "order": 29,
     "shape": "classified",
     "evidence": "statement+endpoints",
     "from": [
@@ -52,7 +52,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 27,
+    "order": 30,
     "shape": "classified",
     "evidence": "statement+endpoints",
     "from": [
@@ -73,7 +73,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 43,
+    "order": 46,
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [
@@ -97,7 +97,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 44,
+    "order": 47,
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [
@@ -121,7 +121,7 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "order": 45,
+    "order": 48,
     "shape": "reading",
     "evidence": "statement+endpoints",
     "from": [

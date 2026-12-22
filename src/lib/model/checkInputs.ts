@@ -7,6 +7,8 @@ import { loadCatalog } from '../catalog/loadCatalog';
 import { HADITH_BOOKS } from '@shared/links';
 import { isHadithSource, legacyUnreviewed, type Catalog, type CatalogEvent, type CatalogReportSource, type CatalogStoryEvidence, type Provenance } from '../catalog/types';
 import type { Entities } from './database';
+import { loadModel } from './load';
+import type { WorkFolder } from './types';
 
 export const mushafAyat = (): string[] => surahs.flatMap(surah => Array.from({ length: surah.numberOfAyat }, (_, k) => `${surah.number}:${k + 1}`));
 
@@ -42,9 +44,18 @@ export function claimQuotes(root = BATCHES) {
     .map(claim => ({ key: claim.key, quotes: (claim.citations ?? []).filter(cite => cite.excerptArabic?.trim()).map(cite => ({ source: cite.sourceSlug ?? '', volume: cite.volume, page: cite.pageReference, quote: cite.excerptArabic! })) })));
 }
 
-export function entitiesOf(catalog: Catalog, identities = loadIdentities(), batchesRoot = BATCHES): Entities {
+/** The people a book's own words put at an event. */
+export const attending = (folders: readonly WorkFolder[], event: string) =>
+  new Set(folders.flatMap(folder => folder.units.flatMap(({ assertions, identifications }) => {
+    const live = new Map(identifications.filter(each => each.status !== 'REJECTED').map(each => [each.mention, each]));
+    return assertions
+      .filter(each => (each.predicate === 'PARTICIPATED_IN' || each.predicate === 'KILLED_IN') && 'object' in each.value && live.get(each.value.object)?.event === event)
+      .flatMap(each => live.get(each.subject)?.agent ?? []);
+  })));
+
+export function entitiesOf(catalog: Catalog, identities = loadIdentities(), batchesRoot = BATCHES, folders: readonly WorkFolder[] = loadModel('.')): Entities {
   const badr = catalog.battles.find(battle => battle.slug === 'badr');
-  const { named, entries } = badrNamed([...identities.values()], new Set(badr?.participants.map(entry => entry.person)));
+  const { named, entries } = badrNamed([...identities.values()], new Set([...(badr?.participants.map(entry => entry.person) ?? []), ...attending(folders, 'badr')]));
   const order = mushafAyat();
   return {
     agents: identities.values(),

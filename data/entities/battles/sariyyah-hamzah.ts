@@ -13,8 +13,7 @@ const sariyyahHamzah = {
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['hamzah/sariyyah'] },
   },
-  participants: [
-    { person: 'hamzah-ibn-abd-al-muttalib', isMuslim: true, claims: ['hamzah/sariyyah'] },],
+  participants: [],
 } satisfies CatalogBattle;
 
 export default sariyyahHamzah;

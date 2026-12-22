@@ -128,6 +128,15 @@
       "exact": "أَبِي جَهْلٍ",
       "prefix": "هُوَ ابْنُ عَمَّةِ ",
       "suffix": "."
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "261",
+      "layer": "MAIN",
+      "exact": "اسْتُشْهِدَ",
+      "prefix": "إِنَّهُ "
     }
   ],
   "reports": [
@@ -550,10 +559,41 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_ab_abujahl",
-        "word": { "span": "sp_ab_cousin", "exact": "ابْنُ عَمَّةِ", "of": "subject", "kind": "IBN_AMMA" }
+        "word": {
+          "span": "sp_ab_cousin",
+          "exact": "ابْنُ عَمَّةِ",
+          "of": "subject",
+          "kind": "IBN_AMMA"
+        }
       },
       "restsOn": [
         "st_ab_cousin"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_ab",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "m_ab_ajn",
+        "said": "at_sp1"
+      },
+      "restsOn": [
+        "st_ab_ajn"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "m_ab_a_khalid",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "m_ab_ajn",
+        "said": "at_sp1"
+      },
+      "restsOn": [
+        "st_ab_ajn"
       ],
       "status": "PROPOSED"
     }

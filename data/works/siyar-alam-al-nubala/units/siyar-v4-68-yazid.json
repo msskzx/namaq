@@ -225,6 +225,14 @@
       "layer": "MAIN",
       "exact": "أَخَاهُ مُعَاوِيَةَ",
       "prefix": "اسْتَعْمَلَ "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "330",
+      "layer": "MAIN",
+      "exact": "كَانَ يَزِيْدُ بنُ أَبِي سُفْيَانَ عَلَى رُبُعٍ، وَأَبُو عُبَيْدَةَ عَلَى رُبُعٍ، وَعَمْرُو بنُ العَاصِ عَلَى رُبُعٍ، وَشُرَحْبِيْلُ بنُ حَسَنَةَ عَلَى رُبُعٍ -يَعْنِي: يَوْمَ اليَرْمُوْكِ- وَلَمْ يَكُنْ يَوْمَئِذٍ عَلَيْهِم أَمِيْرٌ."
     }
   ],
   "reports": [
@@ -337,6 +345,14 @@
       "report": "r_yz_yuqal",
       "spans": [
         "sp_yz_laqab"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "r_yz_ibr",
+      "spans": [
+        "at_sp1"
       ],
       "role": "TRANSMITTED"
     }
@@ -843,7 +859,8 @@
         "object": "m_yz_yarmuk"
       },
       "restsOn": [
-        "st_yz_ibr"
+        "st_yz_ibr",
+        "at_st1"
       ],
       "status": "PROPOSED"
     },
