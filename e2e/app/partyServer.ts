@@ -26,6 +26,10 @@ export class PartyServer {
   hostSentQuestions = false;
   /** While true the server can't be reached: `lose` closes every socket and refuses new ones. */
   private lost = false;
+  /** How long each message takes to reach a player, for answers that cross on the way. */
+  delay = 0;
+  /** Every answer sent, by player. */
+  readonly submits: string[] = [];
   private sockets: { id: string; ws: WebSocketRoute }[] = [];
 
   /**
@@ -50,7 +54,11 @@ export class PartyServer {
       }
       const entry = { id, ws };
       this.sockets.push(entry);
-      ws.onMessage(message => this.dispatch(this.withoutHostQuestions({ ...JSON.parse(String(message)), playerId: id } as Action), ws));
+      ws.onMessage(message => {
+        const action = this.withoutHostQuestions({ ...JSON.parse(String(message)), playerId: id } as Action);
+        if (action.type === 'submit') this.submits.push(id);
+        setTimeout(() => this.dispatch(action, ws), this.delay);
+      });
       ws.onClose(() => {
         this.sockets = this.sockets.filter(other => other !== entry);
         if (!this.sockets.some(other => other.id === id)) this.dispatch({ type: 'disconnect', playerId: id } as Action);
@@ -89,11 +97,11 @@ export class PartyServer {
     if (!state) return;
     const now = Date.now();
     const result = act(state, action, now);
-    if (result.error && from) from.send(JSON.stringify({ type: 'error', error: result.error }));
+    if (result.error && from) setTimeout(() => from.send(JSON.stringify({ type: 'error', error: result.error })), this.delay);
     if (result.state === state) return;
     this.state = result.state;
     for (const { id, ws } of this.sockets) {
-      if (result.state.players.some(player => player.id === id)) ws.send(JSON.stringify({ type: 'state', view: viewFor(result.state, id, now) }));
+      if (result.state.players.some(player => player.id === id)) setTimeout(() => this.sockets.some(other => other.ws === ws) && ws.send(JSON.stringify({ type: 'state', view: viewFor(result.state, id, now) })), this.delay);
     }
     if (state.phase !== 'loading' && result.state.phase === 'loading') {
       const { settings } = result.state;

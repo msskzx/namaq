@@ -376,8 +376,12 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
   const total = (question.tree || question.compare || question.write ? view.settings.treeSeconds : view.settings.seconds) * 1000;
   const away = useContext(Away);
   const [kept, setKept] = useState<QuestionAnswer | null>(null);
+  const [line, setLine] = useState<'steady' | 'lost' | 'sentAgain'>('steady');
+  useAdjustOn([away, kept], () => { if (away && kept !== null) setLine('lost'); });
   useOnChange([view, send], () => {
-    if (kept !== null && view.phase === 'question' && view.answer === null) send({ type: 'submit', answer: kept });
+    if (away || line !== 'lost' || kept === null || view.phase !== 'question' || view.answer !== null) return;
+    send({ type: 'submit', answer: kept });
+    setLine('sentAgain');
   });
   const submit = (answer: QuestionAnswer) => {
     setKept(answer);
@@ -387,7 +391,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
   const look = () => { if (!view.looked) send({ type: 'look' }); };
   const submitTyped = () => submit(typed);
 
-  const waiting = !sent && away && kept !== null;
+  const waiting = !sent && kept !== null && line !== 'steady';
   if (!revealed && (sent || waiting)) return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
       {view.deadline !== null && <Countdown big deadline={view.deadline} total={total} offset={offset} palette={palette} />}
