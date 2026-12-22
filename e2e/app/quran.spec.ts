@@ -667,10 +667,14 @@ test('a Tuhfa chapter and a balagha example saved on their pages come up in «م
 // Owner, 2026-12-12: an ayah page section saves the card the home feed draws for it.
 test('a section of an ayah page saves the card the home feed draws for that ayah', async ({ page }) => {
   await open(page, '/ayah?key=112:1');
-  await page.getByRole('button', { name: 'احفظ البطاقة' }).first().click();
+  const save = page.getByRole('button', { name: 'احفظ البطاقة' });
+  const words = page.getByTestId('feed-card').filter({ has: page.getByRole('button', { name: /^(غريب القرآن لابن قتيبة|المفردات للراغب)/ }) }).first().locator('xpath=..');
+  await save.nth(1).click();
+  await words.getByRole('button', { name: 'احفظ البطاقة' }).click();
   await open(page, '/library');
   await expect(page.getByText(/^آية · محفوظة /)).toBeVisible();
   await expect(page.getByRole('button', { name: /^افتح صفحة الآية، / })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'من غريب القرآن' })).toBeVisible();
 });
 
 // Owner, 2026-12-13: an i'rab saved on the ayah page comes back on the word the reader picked.
