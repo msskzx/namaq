@@ -11,15 +11,7 @@ const ghazwahDhiAmar = {
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/dhi-amar'] },
   },
-  participants: [
-    { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/dhi-amar'] },
-    {
-      person: 'uthman-ibn-affan',
-      isMuslim: true,
-      summary: { value: 'استعمله النبي صلى الله عليه وسلم على المدينة.', claims: ['uthman/dhi-amar'] },
-      claims: ['uthman/dhi-amar'],
-    },
-  ],
+  participants: [],
 } satisfies CatalogBattle;
 
 export default ghazwahDhiAmar;

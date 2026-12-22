@@ -396,6 +396,89 @@
       "page": "28",
       "layer": "MAIN",
       "exact": "لَمْ يَبْقَ مَعَ رَسُوْلِ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- فِي تِلْكَ الأَيَّامِ الَّتِي كَانَ يُقَاتِلُ بِهَا رَسُوْلُ اللهِ غَيْرُ طَلْحَةَ وَسَعْدٍ عَنْ حَدِيْثِهِمَا"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "35",
+      "layer": "MAIN",
+      "exact": "رَأَيْتُ مَرْوَانَ بنَ الحَكَمِ حِيْنَ رَمَى طَلْحَةَ يَوْمَئِذٍ بِسَهْمٍ، فَوَقَعَ فِي رُكْبَتِهِ، فَمَا زَالَ يَنْسَحُّ حَتَّى"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "36",
+      "layer": "MAIN",
+      "exact": "مَاتَ",
+      "suffix": " (١) ."
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "35",
+      "layer": "MAIN",
+      "exact": "عَنْ قَيْسٍ، قَالَ:\n\nرَأَيْتُ مَرْوَانَ"
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "26",
+      "layer": "MAIN",
+      "exact": "شَلاَّءَ",
+      "prefix": "أُحُدٍ "
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "27",
+      "layer": "MAIN",
+      "exact": "فَقَاتَلَ طَلْحَةُ قِتَالَ الأَحَد عَشَر، حَتَّى قُطِعَتْ أَصَابِعُهُ."
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "27",
+      "layer": "MAIN",
+      "exact": "عَنْ أَبِي الزُّبَيْرِ، عَنْ جَابِرٍ، قَالَ:\n\nلَمَّا كَانَ يَوْمُ أُحُدٍ"
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "32",
+      "layer": "MAIN",
+      "exact": "جُرِحَ أَبُوْنَا يَوْمَ أُحُدٍ أَرْبَعاً وَعِشْرِيْنَ جِرَاحَةً، وَقَعَ مِنْهَا فِي رَأْسِهِ شَجَّةٌ مُرَبَّعَةٌ، وَقُطِعَ نِسَاهُ -يَعْنِي العِرْقَ- وَشُلَّتْ أُصْبُعُهُ"
+    },
+    {
+      "id": "at_sp8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "32",
+      "layer": "MAIN",
+      "exact": "عَنْ عَائِشَةَ، وَأُمِّ إِسْحَاقَ بِنْتَيْ طَلْحَةَ، قَالَتَا"
+    },
+    {
+      "id": "at_sp9",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "25",
+      "layer": "MAIN",
+      "exact": "فِي تِجَارَةٍ لَهُ بِالشَّامِ"
+    },
+    {
+      "id": "at_sp10",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "35",
+      "layer": "MAIN",
+      "exact": "قَتِيْلٍ",
+      "prefix": "أَوَّلِ "
     }
   ],
   "reports": [
@@ -538,6 +621,58 @@
         "mention": "m_t_uthman"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v4-2-talhah",
+      "ordinal": 12,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp3"
+      ],
+      "origin": {
+        "mention": "at_m1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r2",
+      "unit": "siyar-v4-2-talhah",
+      "ordinal": 13,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp6"
+      ],
+      "origin": {
+        "mention": "at_m2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r3",
+      "unit": "siyar-v4-2-talhah",
+      "ordinal": 14,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp8"
+      ],
+      "origin": {
+        "mention": "at_m3"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r4",
+      "unit": "siyar-v4-2-talhah",
+      "ordinal": 15,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp8"
+      ],
+      "origin": {
+        "mention": "at_m4"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -677,6 +812,39 @@
       "report": "r_t_lam",
       "spans": [
         "sp_t_lam"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1",
+        "at_sp2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st2",
+      "report": "at_r2",
+      "spans": [
+        "at_sp5"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st3",
+      "report": "at_r3",
+      "spans": [
+        "at_sp7"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st4",
+      "report": "at_r4",
+      "spans": [
+        "at_sp7"
       ],
       "role": "TRANSMITTED"
     }
@@ -891,6 +1059,34 @@
       "exact": "طَلْحَةَ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp3",
+      "exact": "قَيْسٍ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp6",
+      "exact": "جَابِرٍ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp8",
+      "exact": "عَائِشَةَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m4",
+      "parent": "at_sp8",
+      "exact": "وَأُمِّ إِسْحَاقَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
     }
   ],
   "identifications": [
@@ -1319,7 +1515,8 @@
       "subject": "m_t",
       "predicate": "ABSENT_FROM",
       "value": {
-        "object": "m_t_badr"
+        "object": "m_t_badr",
+        "said": "at_sp9"
       },
       "restsOn": [
         "st_t_badr"
@@ -1348,7 +1545,10 @@
         "object": "m_t_uhud"
       },
       "restsOn": [
-        "st_t_uhud"
+        "st_t_uhud",
+        "at_st2",
+        "at_st3",
+        "at_st4"
       ],
       "status": "PROPOSED"
     },
@@ -1360,7 +1560,8 @@
         "object": "m_t_jamal"
       },
       "restsOn": [
-        "st_t_jamal"
+        "st_t_jamal",
+        "at_st1"
       ],
       "status": "PROPOSED"
     },
@@ -1434,6 +1635,35 @@
       },
       "restsOn": [
         "st_t_nahb2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_t_uhud_t",
+      "predicate": "INJURED_IN",
+      "value": {
+        "object": "m_t_uhud",
+        "said": "at_sp4"
+      },
+      "restsOn": [
+        "st_t_uhud",
+        "at_st2",
+        "at_st3",
+        "at_st4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "m_t_jamal_t",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "m_t_jamal",
+        "said": "at_sp10"
+      },
+      "restsOn": [
+        "st_t_jamal"
       ],
       "status": "PROPOSED"
     }

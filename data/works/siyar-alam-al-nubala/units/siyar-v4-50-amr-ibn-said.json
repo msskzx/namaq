@@ -103,6 +103,41 @@
       "layer": "MAIN",
       "exact": "مَعَ أَخَوَيْهِ",
       "prefix": "أَجْنَادِيْنَ - "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "262",
+      "layer": "MAIN",
+      "exact": "اسْتُشْهِدَ يَوْمَ اليَرْمُوْكِ - وَيُقَالُ: يَوْم أَجْنَادِيْنَ - مَعَ أَخَوَيْهِ - رَضِيَ اللهُ عَنْهُم"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "262",
+      "layer": "MAIN",
+      "exact": "اليَرْمُوْكِ",
+      "prefix": "يَوْمَ "
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "262",
+      "layer": "MAIN",
+      "exact": "اسْتُشْهِدَ",
+      "suffix": " يَوْمَ"
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "262",
+      "layer": "MAIN",
+      "exact": "أَجْنَادِيْنَ",
+      "prefix": ": يَوْم "
     }
   ],
   "reports": [
@@ -158,6 +193,14 @@
       "report": "r_as0",
       "spans": [
         "sp_as_bro_st"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st1",
+      "report": "r_as0",
+      "spans": [
+        "at_sp1"
       ],
       "role": "AUTHOR_REPORT"
     }
@@ -230,6 +273,20 @@
       "id": "m_as_yarmuk2",
       "parent": "sp_as_bro_st",
       "exact": "اليَرْمُوْكِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp1",
+      "exact": "اليَرْمُوْكِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m2",
+      "parent": "sp_as_bro_st",
+      "exact": "أَجْنَادِيْنَ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -338,6 +395,30 @@
       "basis": [
         {
           "span": "sp_as_day_yarmuk",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "yarmuk",
+      "basis": [
+        {
+          "span": "at_sp2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m2",
+      "event": "ajnadayn",
+      "basis": [
+        {
+          "span": "at_sp4",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -452,6 +533,32 @@
       "predicate": "PARTICIPATED_IN",
       "value": {
         "object": "m_as_yarmuk2"
+      },
+      "restsOn": [
+        "st_as_bro"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_as",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m1",
+        "said": "at_sp3"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "m_as",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m2",
+        "said": "at_sp3"
       },
       "restsOn": [
         "st_as_bro"

@@ -57,25 +57,14 @@ export function lifeItems(entries: AppLifeEntry[], battleKind: (slug: string) =>
 
 const bareText = (text: string) => text.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
 
-export function entryBattles(person: AppPerson, battleOf: (slug: string) => Pick<AppBattle, 'name' | 'year'> | undefined): AppLifeEntry[] {
-  return person.battles.flatMap(link => {
-    const battle = battleOf(link.slug);
-    if (!battle?.year) return [];
-    return [{
-      kind: 'battle' as const, slug: link.slug, name: battle.name, year: battle.year, role: 'شهدها' as const,
-      ...(link.disputed ? { disputed: true as const } : {}), refs: [{ text: bareText(link.text), cite: pageLabel(link.refs) }],
-    }];
-  });
-}
-
-export function personLifeItems(person: AppPerson, entries: AppLifeEntry[], battleOf: (slug: string) => Pick<AppBattle, 'name' | 'kind' | 'year'> | undefined): LifeItem[] {
+export function personLifeItems(person: AppPerson, entries: AppLifeEntry[], battleOf: (slug: string) => Pick<AppBattle, 'kind'> | undefined): LifeItem[] {
   const [first, ...rest] = person.died.year.filter(fact => typeof fact.value === 'number');
   const cite = (fact: PersonFact) => ({ text: bareText(fact.text), cite: pageLabel(fact.refs) });
   const death = first && {
     year: first.value as number, label: person.sex === 'FEMALE' ? 'وفاتها' : 'وفاته', refs: [cite(first)],
     others: rest.map(fact => ({ text: bareText(fact.text), refs: [cite(fact)] })),
   };
-  return lifeItems([...entries, ...entryBattles(person, battleOf)], slug => battleOf(slug)?.kind?.value, death || undefined);
+  return lifeItems(entries, slug => battleOf(slug)?.kind?.value, death || undefined);
 }
 
 export const openLabel = (item: LifeItem) =>

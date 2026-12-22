@@ -157,6 +157,48 @@
       "layer": "MAIN",
       "exact": "وَشَهِدَ مُؤْتَةَ",
       "prefix": "سَنَةِ ثَمَانٍ، "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "218",
+      "layer": "MAIN",
+      "exact": "شَهِدَ بَدْراً مُشْرِكاً، وَأُخْرِجَ إِلَيْهَا مُكْرَهاً، فَأُسِرَ، وَلَمْ يَكُنْ لَهُ مَالٌ، فَفَدَاهُ عَمُّهُ العَبَّاسُ"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "218",
+      "layer": "MAIN",
+      "exact": "بَدْراً",
+      "prefix": "شَهِدَ "
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "218",
+      "layer": "MAIN",
+      "exact": "فَأُسِرَ",
+      "prefix": "ْرَهاً، "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "219",
+      "layer": "MAIN",
+      "exact": "أَنَّ جَدَّهُ أَصَابَ يَوْمَ مُؤْتَةَ خَاتَماً فِيْهِ تَمَاثِيْلُ، فَنَفَلَهُ أَبَاهُ"
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "219",
+      "layer": "MAIN",
+      "exact": "وَعَنْ عَبْدِ اللهِ بنِ مُحَمَّدِ بنِ عَقِيْلٍ"
     }
   ],
   "reports": [
@@ -183,6 +225,19 @@
         "mention": "m_at_saad"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp5"
+      ],
+      "origin": {
+        "mention": "at_m3"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -207,6 +262,22 @@
       "report": "r_at_saad",
       "spans": [
         "sp_at_mutah"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "r_at0",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st2",
+      "report": "at_r1",
+      "spans": [
+        "at_sp4"
       ],
       "role": "TRANSMITTED"
     }
@@ -309,6 +380,27 @@
       "exact": "مُؤْتَةَ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp1",
+      "exact": "بَدْراً",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "مُشْرِكاً",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp5",
+      "exact": "عَبْدِ اللهِ بنِ مُحَمَّدِ بنِ عَقِيْلٍ",
+      "occurrence": 1,
+      "role": "NARRATOR"
     }
   ],
   "identifications": [
@@ -467,6 +559,18 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -615,7 +719,34 @@
         "object": "m_at_mutah"
       },
       "restsOn": [
-        "st_at_mutah"
+        "st_at_mutah",
+        "at_st2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_at",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m1",
+        "with": "at_m2"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "m_at",
+      "predicate": "CAPTURED_IN",
+      "value": {
+        "object": "at_m1",
+        "said": "at_sp3"
+      },
+      "restsOn": [
+        "at_st1"
       ],
       "status": "PROPOSED"
     }

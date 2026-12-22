@@ -16,21 +16,6 @@ const qadisiyyah = {
     // Carried from the old seed when these people left it; no batch places
     // them here yet.
     { person: 'umar-ibn-al-khattab', isMuslim: true, claims: legacyUnreviewed },
-    {
-      person: 'saad-ibn-abi-waqqas',
-      isMuslim: true,
-      summary: {
-        value:
-          'وَمِنْ مَنَاقِبِ سَعْدٍ أَنَّ فَتْحَ العِرَاقِ كَانَ عَلَى يَدَيْ سَعْدٍ، وَهُوَ كَانَ مُقَدَّمَ الجُيُوْشِ يَوْمَ وَقْعَةِ القَادِسِيَّةِ ، وَنَصَرَ اللهُ دِيْنَهُ.',
-        claims: ['saad/qadisiyyah'],
-      },
-      claims: ['saad/qadisiyyah'],
-    },
-    {
-      person: 'tulayhah-ibn-khuwaylid',
-      isMuslim: true,
-      claims: ['tulayhah-ibn-khuwaylid-siyar62/qadisiyyah'],
-    },
   ],
 } satisfies CatalogBattle;
 

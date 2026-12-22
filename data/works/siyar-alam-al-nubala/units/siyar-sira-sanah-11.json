@@ -59,6 +59,31 @@
       "page": "299",
       "layer": "MAIN",
       "exact": "ودعا أسامة بن زيد"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "فلما أصبح يوم الخميس، عقد لأسامة لواء بيده"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "وعسكر بالجرف. فلم يبق أحد من وجوه المهاجرين والأنصار إلا انتدب في تلك الغزوة؛ فيهم أبو بكر، وعمر، وأبو عبيدة."
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "لأسامة",
+      "prefix": "يس، عقد "
     }
   ],
   "reports": [
@@ -121,6 +146,15 @@
         "sp_3"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "r_2",
+      "spans": [
+        "at_sp1",
+        "at_sp2"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -137,6 +171,13 @@
       "exact": "ودعا أسامة بن زيد",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp1",
+      "exact": "لأسامة",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -147,6 +188,18 @@
       "basis": [
         {
           "span": "sp_3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "agent": "usamah-ibn-zaid",
+      "basis": [
+        {
+          "span": "at_sp3",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -168,6 +221,18 @@
       "restsOn": [
         "st_1",
         "st_3"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m1",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_usamah"
+      },
+      "restsOn": [
+        "at_st1"
       ],
       "status": "PROPOSED"
     }

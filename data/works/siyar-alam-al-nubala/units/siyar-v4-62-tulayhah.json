@@ -119,6 +119,40 @@
       "page": "317",
       "layer": "MAIN",
       "exact": "كَانَ طُلَيْحَةُ يُعَدُّ بِأَلْفِ فَارِسٍ لِشَجَاعَتِهِ وَشِدَّتِهِ"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "317",
+      "layer": "MAIN",
+      "exact": "قُلْتُ: أَبْلَى يَوْمَ نَهَاوَنْدَ (٢) ، ثُمَّ اسْتُشْهِدَ - رَضِيَ اللهُ عَنْهُ وَسَامَحَهُ"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "317",
+      "layer": "MAIN",
+      "exact": "نَهَاوَنْدَ",
+      "prefix": "يَوْمَ "
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "317",
+      "layer": "MAIN",
+      "exact": "اسْتُشْهِدَ",
+      "prefix": "، ثُمَّ "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "317",
+      "layer": "MAIN",
+      "exact": "وَكَانَا طَلِيْعَةً لِخَالِدٍ (١) يَوْم بُزَاخَةَ، فَقَتَلَهُمَا طُلَيْحَةُ وَأَخُوْهُ، ثُمَّ شَهِدَ القَادِسِيَّةَ وَنَهَاوَنْدَ."
     }
   ],
   "reports": [
@@ -179,6 +213,22 @@
         "sp_tu_saad"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "r_tu0",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st2",
+      "report": "r_tu0",
+      "spans": [
+        "at_sp4"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -237,6 +287,13 @@
       "exact": "طُلَيْحَةُ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp1",
+      "exact": "نَهَاوَنْدَ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -319,6 +376,18 @@
       "basis": [
         {
           "span": "sp_tu_day_n",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "nahavand",
+      "basis": [
+        {
+          "span": "at_sp2",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -415,7 +484,8 @@
         "object": "m_tu_q"
       },
       "restsOn": [
-        "st_tu_battles"
+        "st_tu_battles",
+        "at_st2"
       ],
       "status": "PROPOSED"
     },
@@ -427,7 +497,8 @@
         "object": "m_tu_n"
       },
       "restsOn": [
-        "st_tu_battles"
+        "st_tu_battles",
+        "at_st2"
       ],
       "status": "PROPOSED"
     },
@@ -442,6 +513,19 @@
       },
       "restsOn": [
         "st_tu_saad"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_tu",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m1",
+        "said": "at_sp3"
+      },
+      "restsOn": [
+        "at_st1"
       ],
       "status": "PROPOSED"
     }

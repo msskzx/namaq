@@ -110,6 +110,56 @@
       "layer": "MAIN",
       "exact": "اليَمَامَةِ",
       "prefix": "اسْتُشْهِدَ عَبْدُ اللهِ يَوْمَ "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "322",
+      "layer": "MAIN",
+      "exact": "أَنَّ أَنْفَهُ أُصِيْبَ يَوْمَ أُحُدٍ، فَأَمَرَهُ النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- أَنْ يَتَّخِذَ أَنْفاً مِنْ ذَهَبٍ"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "322",
+      "layer": "MAIN",
+      "exact": "وَذَكَرَ أَبُو عَبْدِ اللهِ بنُ مَنْدَةَ"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "322",
+      "layer": "MAIN",
+      "exact": "أُحُدٍ",
+      "prefix": "يَوْمَ "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "322",
+      "layer": "MAIN",
+      "exact": "أَنْفَهُ أُصِيْبَ",
+      "prefix": ": أَنَّ "
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "322",
+      "layer": "MAIN",
+      "exact": "نَدَرَتْ ثَنِيَّتِي، فَأَمَرنِي رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- أَنْ أَتَّخِذَ ثَنِيَّةً مِنْ ذَهَبٍ"
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "322",
+      "layer": "MAIN",
+      "exact": "عَنْ عَبْدِ اللهِ بنِ عَبْدِ اللهِ بنِ أُبَيٍّ، أَنَّهُ قَالَ"
     }
   ],
   "reports": [
@@ -123,6 +173,32 @@
         "workAuthor": true
       },
       "chainState": "COMPLETE"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v4-65-abdullah-ibn-abdullah-ibn-ubayy",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r2",
+      "unit": "siyar-v4-65-abdullah-ibn-abdullah-ibn-ubayy",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp6"
+      ],
+      "origin": {
+        "mention": "at_m4"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -159,6 +235,22 @@
         "sp_ab_death"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st2",
+      "report": "at_r2",
+      "spans": [
+        "at_sp5"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -203,6 +295,34 @@
       "exact": "عَبْدُ اللهِ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "أَبُو عَبْدِ اللهِ بنُ مَنْدَةَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "أُحُدٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp1",
+      "exact": "أَنْفَهُ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m4",
+      "parent": "at_sp6",
+      "exact": "عَبْدِ اللهِ بنِ عَبْدِ اللهِ بنِ أُبَيٍّ",
+      "occurrence": 1,
+      "role": "NARRATOR"
     }
   ],
   "identifications": [
@@ -273,6 +393,30 @@
       "basis": [
         {
           "span": "sp_ab_badr_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "event": "uhud",
+      "basis": [
+        {
+          "span": "at_sp3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m3",
+      "agent": "abdullah-ibn-abdullah-ibn-ubayy",
+      "basis": [
+        {
+          "span": "sp_ab_heading",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -360,6 +504,31 @@
       },
       "restsOn": [
         "st_ab_death"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m3",
+      "predicate": "INJURED_IN",
+      "value": {
+        "object": "at_m2",
+        "said": "at_sp4"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "at_m3",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m2"
+      },
+      "restsOn": [
+        "at_st1"
       ],
       "status": "PROPOSED"
     }

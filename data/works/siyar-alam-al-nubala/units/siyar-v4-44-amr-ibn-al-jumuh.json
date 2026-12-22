@@ -161,6 +161,75 @@
       "layer": "MAIN",
       "exact": "يَوْمِ أُحُدٍ وَيَوْمَ",
       "prefix": "بَيْنَ "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "255",
+      "layer": "MAIN",
+      "exact": "فَإِذَا هُوَ فِي الرَّعِيْلِ الأَوَّلِ"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "255",
+      "layer": "MAIN",
+      "exact": "عَنْ أَبِي الضُّحَى:\n\nأَنَّ عَمْرَو بنَ الجَمُوْحِ"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "254",
+      "layer": "MAIN",
+      "exact": "كَانَ أَعْرَجَ",
+      "prefix": "َدْراً، "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "253",
+      "layer": "MAIN",
+      "exact": "فَلَمَّا كَانَ يَوْمُ أُحُدٍ"
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "253",
+      "layer": "MAIN",
+      "exact": "فَقَاتَلَ حَتَّى قُتِلَ.",
+      "prefix": "نَّةِ.\n\n"
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "253",
+      "layer": "MAIN",
+      "exact": "عَنْ عِكْرِمَةَ، قَالَ",
+      "prefix": "انِيُّ، "
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "253",
+      "layer": "MAIN",
+      "exact": "أُحُدٍ",
+      "prefix": "يَوْمُ "
+    },
+    {
+      "id": "at_sp8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "253",
+      "layer": "MAIN",
+      "exact": "حَتَّى قُتِلَ",
+      "prefix": "قَاتَلَ "
     }
   ],
   "reports": [
@@ -212,6 +281,32 @@
         "mention": "m_aj_abdullah"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v4-44-amr-ibn-al-jumuh",
+      "ordinal": 5,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r2",
+      "unit": "siyar-v4-44-amr-ibn-al-jumuh",
+      "ordinal": 6,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp6"
+      ],
+      "origin": {
+        "mention": "at_m2"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -253,6 +348,23 @@
       "report": "r_aj_grave",
       "spans": [
         "sp_aj_grave"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st2",
+      "report": "at_r2",
+      "spans": [
+        "at_sp4",
+        "at_sp5"
       ],
       "role": "TRANSMITTED"
     }
@@ -352,6 +464,27 @@
     {
       "id": "m_aj_uhud",
       "parent": "sp_aj_grave",
+      "exact": "أُحُدٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "أَبِي الضُّحَى",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp6",
+      "exact": "عِكْرِمَةَ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp4",
       "exact": "أُحُدٍ",
       "occurrence": 1,
       "role": "REFERENT"
@@ -489,6 +622,18 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m3",
+      "event": "uhud",
+      "basis": [
+        {
+          "span": "at_sp7",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [
@@ -617,7 +762,8 @@
       "subject": "m_aj_b",
       "predicate": "ABSENT_FROM",
       "value": {
-        "object": "m_aj_badr"
+        "object": "m_aj_badr",
+        "said": "at_sp3"
       },
       "restsOn": [
         "st_aj_badr"
@@ -647,6 +793,19 @@
       },
       "restsOn": [
         "st_aj_grave"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_aj",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m3",
+        "said": "at_sp8"
+      },
+      "restsOn": [
+        "at_st2"
       ],
       "status": "PROPOSED"
     }

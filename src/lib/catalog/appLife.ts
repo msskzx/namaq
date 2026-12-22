@@ -1,6 +1,6 @@
 // A person's «حياته» for the phone app (shared/events/life.ts): only what is cited, both the person's place in it and its year.
 import type { AppLife, AppLifeEntry } from '@shared/events/life';
-import { catalogFacts } from '../model/buildDatabase';
+import { battleRosters, catalogFacts, withDatabase } from '../model/buildDatabase';
 import { batchClaims, citing, statedFacts, type Claim } from './appBattles';
 import { reportCite, storyYears } from './appStories';
 import { STORY_WHEN } from './storyWhen';
@@ -12,7 +12,7 @@ const reportRefs = (event: CatalogEvent, person: string) =>
 
 const rank = (entry: AppLifeEntry) => (entry.year ? entry.year.value : entry.before ? 0 : Infinity);
 
-export function appLife(catalog: Catalog, facts = catalogFacts(catalog), claims: Map<string, Claim> = batchClaims()): AppLife {
+export function appLife(catalog: Catalog, facts = catalogFacts(catalog), claims: Map<string, Claim> = batchClaims(), rosters = withDatabase(catalog, battleRosters)): AppLife {
   const { refs, cited } = citing(claims);
   const yearsOf = storyYears(catalog, facts, claims);
   const stated = statedFacts(facts);
@@ -36,9 +36,8 @@ export function appLife(catalog: Catalog, facts = catalogFacts(catalog), claims:
   for (const battle of catalog.battles) {
     const year = stated<number>(battle, 'year') ?? cited(battle.fields?.hijriYear);
     if (!year) continue;
-    for (const p of battle.participants) {
-      if (!p.isMuslim || (p.relation ?? 'PARTICIPATED_IN') !== 'PARTICIPATED_IN') continue;
-      add(p.person, { kind: 'battle', slug: battle.slug, name: battle.name, year, role: p.status?.includes('MARTYRED') ? 'استشهد فيها' : 'شهدها', refs: refs(p.claims) });
+    for (const [person, { killed, disputed, refs: quotes }] of rosters.get(battle.slug) ?? []) {
+      add(person, { kind: 'battle', slug: battle.slug, name: battle.name, year, role: killed ? 'استشهد فيها' : 'شهدها', ...(disputed && { disputed: true as const }), refs: [...quotes] });
     }
   }
   for (const entries of Object.values(life)) {

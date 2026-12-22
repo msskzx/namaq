@@ -59,6 +59,66 @@
       "layer": "MAIN",
       "exact": "غزوة تبوك",
       "prefix": "قبل إسلام عمر\". [وفي رجب "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "236",
+      "layer": "MAIN",
+      "exact": "خلف رسول الله صلى الله عليه وسلم عليا في غزوة تبوك، فقال: يا رسول الله، أتخلفني في النساء والصبيان؟ قال: \"أما ترضى أن تكون مني بمنزلة هارون من موسى، غير أنه لا نبي بعدي\"."
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "236",
+      "layer": "MAIN",
+      "exact": "عن مصعب بن سعد، عن أبيه، قال: خلف"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "236",
+      "layer": "MAIN",
+      "exact": "غزوة تبوك",
+      "prefix": "عليا في "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "236",
+      "layer": "MAIN",
+      "exact": "خلف رسول الله صلى الله عليه وسلم عليا"
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "236",
+      "layer": "MAIN",
+      "exact": "عليا",
+      "prefix": "يه وسلم "
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "236",
+      "layer": "MAIN",
+      "exact": "تبوك",
+      "prefix": "سلم إلى "
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "236",
+      "layer": "MAIN",
+      "exact": "رسول الله صلى الله عليه وسلم",
+      "prefix": "لما سار "
     }
   ],
   "reports": [
@@ -82,6 +142,19 @@
       ],
       "origin": {
         "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-sira-sanah-9",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
       },
       "chainState": "DEFERRED"
     }
@@ -110,6 +183,14 @@
         "sp_3"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -126,6 +207,41 @@
       "exact": "غزوة تبوك",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "أبيه",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "غزوة تبوك",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp1",
+      "exact": "عليا",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m4",
+      "parent": "sp_3",
+      "exact": "تبوك",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m5",
+      "parent": "sp_3",
+      "exact": "رسول الله صلى الله عليه وسلم",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -136,6 +252,54 @@
       "basis": [
         {
           "span": "sp_2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "event": "tabuk",
+      "basis": [
+        {
+          "span": "at_sp3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m3",
+      "agent": "ali-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "at_sp5",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i3",
+      "mention": "at_m4",
+      "event": "tabuk",
+      "basis": [
+        {
+          "span": "at_sp6",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i4",
+      "mention": "at_m5",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "at_sp7",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -172,6 +336,31 @@
       },
       "restsOn": [
         "st_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m3",
+      "predicate": "ABSENT_FROM",
+      "value": {
+        "object": "at_m2",
+        "said": "at_sp4"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "at_m5",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m4"
+      },
+      "restsOn": [
+        "st_3"
       ],
       "status": "PROPOSED"
     }
