@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { gzipSync } from 'node:zlib';
 import type { Catalog } from '../../src/lib/catalog/types';
 import { buildDatabase } from '../../src/lib/model/buildDatabase';
+import { writeContent } from './content';
 
 // see docs/data-pipelines.md
 
@@ -51,6 +52,7 @@ export function writePhoneDatabase(catalog: Catalog, path = PHONE_DB) {
     for (const view of [...views].reverse()) db.exec(`DROP VIEW "${view}"`);
     for (const view of views) db.exec(`ALTER TABLE "derived_${view}" RENAME TO "${view}"`);
     for (const table of CHECK_ONLY) db.exec(`DROP TABLE "${table}"`);
+    writeContent(db);
     for (const [table, keys] of Object.entries(LOOKUPS)) for (const key of keys) db.exec(`CREATE INDEX "${table}_by_${key.replace(/\W+/g, '_')}" ON "${table}" (${key})`);
     db.exec('VACUUM');
     return lockOf(db);
