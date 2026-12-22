@@ -475,9 +475,12 @@ one ends: when step 9 switches its area's reader to typed columns built from the
 the same PR, and step 10 removes the JSON file. Until then the stale test keeps both built from the same data. **Shipping it** (step 8, PR 3): the `expo update` workflow runs `npm run phone:db` before it publishes, and Metro
 copies `.cache/phone/namaq.db` into `mobile/.appdata/` as an asset (`mobile/metro.config.js`). Only the native bundle
 requires it (`mobile/src/lib/phoneDb.native.ts`), so the web build and its UI tests never need the file. A native
-`expo start` needs `npm run phone:db` once first. After the bundled JSON loads, the app copies the asset to
-`namaq-<asset md5>.db` and deletes every other `namaq-*.db` copy (`staleDatabases` in `shared/phoneDb.ts`), so an
-update never reads an older database. Nothing reads it yet; step 9's first reader, tarajim, does. An update downloads
+`expo start` needs `npm run phone:db` once first; Metro says so when the file is missing. After the bundled JSON loads, the app copies the asset to
+`namaq-<asset md5>.db.part`, checks its size against the asset and only then renames it to `namaq-<asset md5>.db`, so a
+copy cut off by a kill or a full disk never takes the real name (expo-sqlite's own import copies in place and skips a
+file that exists). It deletes every other `namaq-*.db` copy and leftover part (`staleDatabases` in `shared/phoneDb.ts`),
+so an update never reads an older database, opens it with `PRAGMA query_only = ON`, and reads one count of people.
+When that open fails it reports it, copies again once, and reports a second failure («phone database: open»). Nothing reads it yet; step 9's first reader, tarajim, does. An update downloads
 the file only when its bytes change (about 7.5 MB compressed), and the JSON it repeats stays until step 10.
 
 Readers must not trust `NOT NULL` on the derived tables: it is observed from today's rows, not declared. A known
