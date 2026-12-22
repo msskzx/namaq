@@ -6,7 +6,7 @@ import { usePalette } from '@/lib/theme';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
-import { STORY_ORDER } from '@/lib/stories';
+import { storyOrderList } from '@/lib/stories';
 import Pager from '@/ui/Pager';
 import { StoryView } from '@/components/StoryView';
 
@@ -16,12 +16,12 @@ export default function StoryScreen() {
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
-  const [index, setIndex] = useState(() => STORY_ORDER.findIndex(story => story.slug === slug));
+  const [index, setIndex] = useState(() => storyOrderList().findIndex(story => story.slug === slug));
   if (index < 0) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      <Pager data={STORY_ORDER} index={index} onIndex={at => { setCompact(false); setIndex(at); router.setParams({ slug: STORY_ORDER[at].slug }); }} keyOf={story => story.slug}
+      <Pager data={storyOrderList()} index={index} onIndex={at => { setCompact(false); setIndex(at); router.setParams({ slug: storyOrderList()[at].slug }); }} keyOf={story => story.slug}
         renderPage={story => (
           <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
             <StoryView story={story} palette={palette} />

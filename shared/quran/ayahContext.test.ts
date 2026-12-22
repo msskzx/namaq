@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { grown, pageAyat, type BranchAyah } from './branches';
 import { normalizeWord } from './normalize';
 import { ayahContexts, sharedByAll, surrounding, treeContexts, type AyahContext } from './ayahContext';
+import { isContent } from './phraseLinks';
 import treeData from './quranText/corpus';
 import type { MushafPage } from './readerPage';
 
@@ -110,7 +111,7 @@ describe('sharedByAll', () => {
 
   it('marks the same number of each shared word in every ayah, even when one ayah repeats it', async () => {
     const all = await loadReaderAyat();
-    for (const keys of [['28:16', '7:23', '71:28'], ['2:255', '3:2', '2:6']]) {
+    for (const keys of [['28:16', '7:23', '71:28'], ['2:255', '3:2', '2:163']]) {
       const marked = sharedByAll(ayahContexts(all, keys)).map(context => [...context.match!.exact, ...context.match!.rooted].length);
       expect(new Set(marked).size).toBe(1);
       expect(marked[0]).toBeGreaterThan(0);
@@ -243,12 +244,12 @@ describe('treeContexts', () => {
 });
 
 describe('sharedByAll across surahs', () => {
-  it('pairs a particle only where the ayat line up in order, and a rooted word anywhere', async () => {
+  it('leaves a particle that only lines up unlinked, and pairs a rooted word anywhere', async () => {
     const all = await loadReaderAyat();
     const [baqara, nur] = sharedByAll(ayahContexts(all, ['2:106', '24:45']));
-    expect(baqara.match!.links![0]).toBeUndefined();
-    expect(nur.match!.links![4]?.link).toBe(baqara.match!.links![2].link);
-    expect(nur.match!.links![11]).toBeUndefined();
+    expect(normalizeWord(baqara.ayah.words[2])).toBe(normalizeWord(nur.ayah.words[4]));
+    expect(baqara.match!.links![2]).toBeUndefined();
+    expect(nur.match!.links![4]).toBeUndefined();
     const [araf, shuara] = sharedByAll(ayahContexts(all, ['7:116', '26:44']));
     const alqaw = (context: typeof araf) => Object.entries(context.match!.links!).find(([i]) => normalizeWord(context.ayah.words[+i]).includes('لقوا'))?.[1].link;
     expect(alqaw(araf)).toBeDefined();
@@ -269,5 +270,72 @@ describe('the shared phrase is the one lined up', () => {
     const first = phraseLink(0, /لله/);
     expect(first).toBeDefined();
     for (let n = 1; n < keys.length; n++) expect([keys[n], phraseLink(n, /لله/)]).toEqual([keys[n], first]);
+  });
+});
+
+describe('small words (owner 2026-12-12: «من»، «لا» and their like are not matched on their own)', () => {
+  const sharedOf = (...keys: string[]) => sharedByAll(ayahContexts(treeData.ayat as BranchAyah[], keys));
+  const linked = (context: AyahContext) => context.ayah.words.filter((_, i) => context.match!.links![i]).map(normalizeWord);
+
+  it('leaves «من» unlinked where it only lines up: «من ولي» and «لمن الظالمين» (2:120, 2:145)', () => {
+    const [first, second] = sharedOf('2:120', '2:145');
+    const linkBefore = (context: AyahContext, next: string) => context.match!.links![context.ayah.words.map(normalizeWord).indexOf(next) - 1];
+    expect(linkBefore(first, 'العلم')).toBeDefined();
+    expect(linkBefore(first, 'ولي')).toBeUndefined();
+    expect(linkBefore(second, 'الظلمين')).toBeUndefined();
+  });
+
+  it('leaves «ولا» unlinked where it only lines up: «ولا هم يحزنون» and «ولا يشقى» (2:38, 20:123)', () => {
+    for (const context of sharedOf('2:38', '20:123')) {
+      expect(linked(context)).toContain('فلا');
+      expect(linked(context)).not.toContain('ولا');
+    }
+  });
+
+  it('shows «من» against «في» as the difference between 16:84 and 16:89, with the phrase around it linked', () => {
+    const [min, fi] = sharedOf('16:84', '16:89');
+    expect(linked(min)).toEqual(['ويوم', 'نبعث', 'كل', 'امه', 'شهيدا']);
+    expect(linked(fi)).toEqual(linked(min));
+  });
+
+  it('keeps a small word of a phrase that changes, adds or drops one word before it (113:3 and 113:5, 3:117 and 7:160)', () => {
+    for (const context of sharedOf('113:3', '113:5')) expect(linked(context)).toContain('اذا');
+    for (const context of sharedOf('3:117', '7:160')) expect(linked(context)).toContain('ولكن');
+  });
+
+  it.each([
+    ['2:173', '6:145', 'ان', 'فان', 'غفور'],
+    ['10:60', '27:73', 'ان', 'وان', 'فضل'],
+    ['5:36', '39:47', 'لو', 'ولو', 'الارض'],
+    ['17:15', '39:41', 'من', 'فمن', 'اهتدي'],
+  ])('keeps the link where only «و» or «ف» in front differs, before a phrase they share: %s and %s, «%s» and «%s»', (first, second, bare, prefixed, next) => {
+    const contexts = sharedOf(first, second);
+    const before = contexts.map((context, n) => {
+      const words = context.ayah.words.map(normalizeWord);
+      const at = words.lastIndexOf([bare, prefixed][n], words.lastIndexOf(next));
+      return context.match!.links![at];
+    });
+    expect(before[0]?.kind).toBe('root');
+    expect(before[1]?.link).toBe(before[0].link);
+  });
+
+  it('keeps small words that are all two ayat share, such as «في ذلك» (50:37 and 89:5)', () => {
+    for (const context of sharedOf('50:37', '89:5')) expect(linked(context)).toEqual(expect.arrayContaining(['في', 'ذلك']));
+  });
+
+  it('links a small word only beside another linked word in one of the two ayat, over every tree of two ayat', () => {
+    const byKey = new Map((treeData.ayat as BranchAyah[]).map(item => [item.key, item]));
+    const pairs = treeData.trees.map(tree => [...new Set(tree.occurrences.map(o => o.key))]).filter(keys => keys.length === 2);
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const keys of pairs) {
+      const sides = sharedByAll(keys.map(key => ({ ayah: byKey.get(key)!, before: null, after: null }))).map(({ ayah, match }) => ({ ayah, links: match!.links! }));
+      const placeOf = (side: typeof sides[number], link: string) => Number(Object.keys(side.links).find(i => side.links[+i].link === link));
+      const alone = Object.entries(sides[0].links).filter(([i, { link }]) => {
+        const places = sides.map(side => placeOf(side, link));
+        const whole = sides.some(side => side.ayah.words.length === 1);
+        return !isContent(sides[0].ayah, +i) && !whole && places.some(at => at > 0) && !sides.some((side, n) => [-2, -1, 1, 2].some(step => side.links[places[n] + step]));
+      });
+      expect(alone.map(([i]) => `${keys.join(' ')}: ${sides[0].ayah.words[+i]}`)).toEqual([]);
+    }
   });
 });

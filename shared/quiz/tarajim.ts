@@ -8,11 +8,11 @@ import { genitive, peopleGraph, TIE_KINDS, tieWord, type TieKind } from '../tara
 import { shuffle, type Random } from './random';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { dataOf } from '../appData';
+import { once } from '../once';
 import pairsJson from '../peoplePairs.json';
 import { POOLS } from './poolData';
 import { nameOf, nasabQuestion, plain, TARAJIM_NASAB } from './nasabMeet';
 
-const peopleJson = dataOf(peopleJsonFile);
 
 export const TARAJIM_VIRTUE = 'TARAJIM_VIRTUE';
 export const TARAJIM_TIE = 'TARAJIM_TIE';
@@ -26,7 +26,7 @@ export const TARAJIM_LAQAB_NAME = 'ما اللقب؟';
 export const PROPHET_NAMES = 'PROPHET_NAMES';
 export const PROPHET_NAMES_NAME = 'أسماء النبي ﷺ';
 
-const PEOPLE = peopleJson as AppPerson[];
+const allPeople = () => dataOf(peopleJsonFile) as AppPerson[];
 const SKIP: Record<string, string> = virtueSkip.skip;
 const ownName = (person: AppPerson) => (person.slug === 'prophet-muhammad' && person.fullName ? plain(person.fullName.text).split(' ')[0] : nameOf(person));
 
@@ -38,10 +38,10 @@ function linesOf(people: AppPerson[]) {
 }
 
 const NASAB_PAIRS = Object.entries(pairsJson.nasab).flatMap(([a, partners]) => partners.map(b => [a, b] as const));
-const nasabOf = ([a, b]: readonly [string, string]) => nasabQuestion(byPersonSlug(a), byPersonSlug(b), PEOPLE)!;
+const nasabOf = ([a, b]: readonly [string, string]) => nasabQuestion(byPersonSlug(a), byPersonSlug(b), allPeople())!;
 export const nasabQuestions = (): ChoiceQuestion[] => NASAB_PAIRS.map(nasabOf);
-const personBySlug = new Map(PEOPLE.map(person => [person.slug, person]));
-const byPersonSlug = (slug: string) => personBySlug.get(slug)!;
+const personBySlug = once(() => new Map(allPeople().map(person => [person.slug, person])));
+const byPersonSlug = (slug: string) => personBySlug().get(slug)!;
 
 function mentions(quote: string, name: string) {
   let named = namedBy.get(name);
@@ -69,7 +69,7 @@ function namesOf(person: AppPerson, line: LineName[]) {
 }
 
 const keysFor = new WeakMap<AppPerson[], Record<string, string>>();
-export function fatherKeys(people: AppPerson[] = PEOPLE): Record<string, string> {
+export function fatherKeys(people: AppPerson[] = allPeople()): Record<string, string> {
   const known = keysFor.get(people);
   if (known) return known;
   const lines = linesOf(people);
@@ -94,14 +94,14 @@ function virtueAsk(person: AppPerson, k: number, people: AppPerson[], keys: Reco
   return others.length < 3 ? null : { person, k, others };
 }
 
-export function virtueIds(people: AppPerson[] = PEOPLE): string[] {
+export function virtueIds(people: AppPerson[] = allPeople()): string[] {
   const keys = fatherKeys(people);
   return people.flatMap(person => person.virtues.flatMap((_, k) => (virtueAsk(person, k, people, keys) ? [`${person.slug}:${k}`] : [])));
 }
 
-export function virtueQuestion(id: string, people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion {
+export function virtueQuestion(id: string, people: AppPerson[] = allPeople(), random: Random = Math.random): ChoiceQuestion {
   const [slug, at] = id.split(':');
-  const { person, k, others } = virtueAsk(people.find(p => p.slug === slug)!, Number(at), people, people === PEOPLE ? POOLS.fatherKeys : fatherKeys(people))!;
+  const { person, k, others } = virtueAsk(people.find(p => p.slug === slug)!, Number(at), people, people === allPeople() ? POOLS.fatherKeys : fatherKeys(people))!;
   const virtue = person.virtues[k];
   return {
     key: `${TARAJIM_VIRTUE}:${person.slug}:${k}`,
@@ -115,7 +115,7 @@ export function virtueQuestion(id: string, people: AppPerson[] = PEOPLE, random:
   };
 }
 
-export function virtueQuestions(people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion[] {
+export function virtueQuestions(people: AppPerson[] = allPeople(), random: Random = Math.random): ChoiceQuestion[] {
   return virtueIds(people).map(id => virtueQuestion(id, people, random));
 }
 
@@ -145,7 +145,7 @@ export function tieTold(a: string, b: string): TieKind | undefined {
 
 const COUSIN_SIDES = ['amm', 'amma', 'khal'] as const;
 
-export function tieQuestions(people: AppPerson[] = PEOPLE): ChoiceQuestion[] {
+export function tieQuestions(people: AppPerson[] = allPeople()): ChoiceQuestion[] {
   const graph = peopleGraph(people);
   const bySlug = new Map(people.map(p => [p.slug, p]));
   const questions: ChoiceQuestion[] = [];
@@ -236,12 +236,12 @@ function otherNames(family: NameFamily, { facts, ownNames, his }: NameSet, k: nu
     .filter((other, i, all) => all.findIndex(each => bareName(each.name) === bareName(other.name)) === i);
 }
 
-export const nameIds = (family: NameFamily, people: AppPerson[] = PEOPLE): number[] => {
+export const nameIds = (family: NameFamily, people: AppPerson[] = allPeople()): number[] => {
   const set = nameSet(family, people);
   return set.facts.flatMap((_, k) => (otherNames(family, set, k, people).length >= 3 ? [k] : []));
 };
 
-export function nameQuestion(family: NameFamily, k: number, people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion {
+export function nameQuestion(family: NameFamily, k: number, people: AppPerson[] = allPeople(), random: Random = Math.random): ChoiceQuestion {
   const set = nameSet(family, people);
   const { person, name, fact } = set.facts[k];
   const others = shuffle(otherNames(family, set, k, people), random).slice(0, 3);
@@ -261,11 +261,11 @@ export function nameQuestion(family: NameFamily, k: number, people: AppPerson[] 
   };
 }
 
-export function nameQuestions(family: NameFamily, people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion[] {
+export function nameQuestions(family: NameFamily, people: AppPerson[] = allPeople(), random: Random = Math.random): ChoiceQuestion[] {
   return nameIds(family, people).map(k => nameQuestion(family, k, people, random));
 }
 
-export function prophetNames(people: AppPerson[] = PEOPLE) {
+export function prophetNames(people: AppPerson[] = allPeople()) {
   const prophet = people.find(p => p.slug === 'prophet-muhammad');
   return (prophet?.titles ?? []).filter(title => !title.shared && !/^(?:نبي|رسول)$/u.test(title.name)
     && ` ${bareName(title.text).split(' ').map(word => word.replace(/^[وف](?=\S{2})/u, '')).join(' ')} `.includes(` ${bareName(title.name)} `));
@@ -273,7 +273,7 @@ export function prophetNames(people: AppPerson[] = PEOPLE) {
 
 const RIGHT_COUNTS = [1, 2, 2, 3, 3, 1, 2, 3];
 
-export function prophetNameQuestions(people: AppPerson[] = PEOPLE, random: Random = Math.random, count = 30): ChoiceQuestion[] {
+export function prophetNameQuestions(people: AppPerson[] = allPeople(), random: Random = Math.random, count = 30): ChoiceQuestion[] {
   const names = prophetNames(people);
   const his = nameOf(people.find(p => p.slug === 'prophet-muhammad')!);
   const nameWordsOf = new Set(names.flatMap(title => nameWords(title.name)).filter(word => word !== 'نبي'));
@@ -322,21 +322,16 @@ const drawn = <T>(id: typeof TARAJIM_NASAB | typeof TARAJIM_VIRTUE | NameFamily,
   count: () => pool.length,
 });
 
-const once = <T>(make: () => T) => {
-  let value: T | undefined;
-  return () => (value ??= make());
-};
-
 export const tarajimNasab = drawn(TARAJIM_NASAB, TARAJIM_NASAB_NAME, NASAB_PAIRS, (pair, random) => {
   const question = nasabOf(pair);
   return { ...question, choices: shuffle(question.choices, random) };
 });
 const tieAll = once(() => tieQuestions());
 export const tarajimTie = kind(TARAJIM_TIE, TARAJIM_TIE_NAME, random => tieAll().map(q => ({ ...q, choices: shuffle(q.choices, random) })));
-export const tarajimVirtue = drawn(TARAJIM_VIRTUE, TARAJIM_VIRTUE_NAME, POOLS.virtue, (id, random) => virtueQuestion(id, PEOPLE, random));
-export const tarajimKunya = drawn(TARAJIM_KUNYA, TARAJIM_KUNYA_NAME, POOLS.kunya, (k, random) => nameQuestion(TARAJIM_KUNYA, k, PEOPLE, random));
-export const tarajimLaqab = drawn(TARAJIM_LAQAB, TARAJIM_LAQAB_NAME, POOLS.laqab, (k, random) => nameQuestion(TARAJIM_LAQAB, k, PEOPLE, random));
-export const prophetNamesQuiz = kind(PROPHET_NAMES, PROPHET_NAMES_NAME, random => prophetNameQuestions(PEOPLE, random));
+export const tarajimVirtue = drawn(TARAJIM_VIRTUE, TARAJIM_VIRTUE_NAME, POOLS.virtue, (id, random) => virtueQuestion(id, allPeople(), random));
+export const tarajimKunya = drawn(TARAJIM_KUNYA, TARAJIM_KUNYA_NAME, POOLS.kunya, (k, random) => nameQuestion(TARAJIM_KUNYA, k, allPeople(), random));
+export const tarajimLaqab = drawn(TARAJIM_LAQAB, TARAJIM_LAQAB_NAME, POOLS.laqab, (k, random) => nameQuestion(TARAJIM_LAQAB, k, allPeople(), random));
+export const prophetNamesQuiz = kind(PROPHET_NAMES, PROPHET_NAMES_NAME, random => prophetNameQuestions(allPeople(), random));
 
 export function kunyaNotFirst<T extends { family: string }>(questions: T[]): T[] {
   const tarajim = (question: T) => question.family.startsWith('TARAJIM_');

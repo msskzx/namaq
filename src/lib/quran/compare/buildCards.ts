@@ -1,9 +1,10 @@
 import treeData from '@shared/quran/quranText/corpus';
-import { groups } from '@shared/quran/mutashabih/data';
+import { mutashabihGroups } from '@shared/quran/mutashabih/data';
 import { ayahOf, ayahPairs, keyOrder, pairChains, pairsBySurah, pairsFor, surahPairs, surahOf, type AyahPair } from '@/lib/quran/mutashabih/pairs';
-import { pairColumns, type CompactColumn, type SimilarAyahPair } from '@/lib/quran/mutashabih/similar';
+import { pairColumns, withAliases, type CompactColumn, type SimilarAyahPair } from '@/lib/quran/mutashabih/similar';
 import type { PhraseOccurrence } from '@shared/quran/phraseTrees';
 import type { BranchAyah } from '@shared/quran/branches';
+import { isContent, phraseLinks } from '@shared/quran/phraseLinks';
 import { TANASUB_LINKS, tanasubLinksFor, type TanasubLink } from '@shared/quran/tanasubCards';
 import { compareVerdicts, keptPair, verdictFor } from '@/lib/quran/curation/comparePairs';
 import { encodeAyat, type CardSide, type MarkKind, type PairCard, type SurahPair } from '@shared/quran/compareCards';
@@ -12,10 +13,19 @@ import data from './pairs.json';
 import passage from './passagePairs.json';
 import within from './withinPairs.json';
 
+const groups = mutashabihGroups();
+
 const words = new Map((treeData.ayat as { key: string; words: string[] }[]).map(ayah => [ayah.key, ayah.words]));
 const corpusAyat = new Map((treeData.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah]));
 /** `remove` lists engine links `[a word, b word]` that a reader judged wrong for this pair. */
 type CuratedLinks = { pair: string; links: SimilarAyahPair['columns']; remove?: [number, number][]; why: string; source: string };
+
+/** The engine's links without the small words («من»، «لا») that no phrase the two ayat share holds, by the rule trees use. */
+function inPhrases(a: string, b: string, columns: CompactColumn[]): CompactColumn[] {
+  const [left, right] = [a, b].map(key => withAliases(corpusAyat.get(key)!));
+  const kept = phraseLinks(new Map(columns.map(([i, j]) => [i, j])), i => isContent(left, i), [left.words.length, right.words.length]);
+  return columns.filter(([i, j]) => kept.get(i) === j);
+}
 
 /** Word links added by hand or from a book: they win over the engine's on the same words, and add the pair if the engine has none. */
 function withCuratedLinks(pairs: SimilarAyahPair[]): SimilarAyahPair[] {
@@ -23,10 +33,11 @@ function withCuratedLinks(pairs: SimilarAyahPair[]): SimilarAyahPair[] {
   const merged = pairs.map(pair => {
     const item = curated.get(`${pair.a}|${pair.b}`);
     curated.delete(`${pair.a}|${pair.b}`);
-    if (!item) return pair;
+    const columns = inPhrases(pair.a, pair.b, pair.columns);
+    if (!item) return { ...pair, columns };
     const [takenA, takenB] = [new Set(item.links.map(column => column[0])), new Set(item.links.map(column => column[1]))];
     const removed = new Set(item.remove?.map(([i, j]) => `${i}:${j}`));
-    return { ...pair, columns: [...item.links, ...pair.columns.filter(([i, j]) => !takenA.has(i) && !takenB.has(j) && !removed.has(`${i}:${j}`))] };
+    return { ...pair, columns: [...item.links, ...columns.filter(([i, j]) => !takenA.has(i) && !takenB.has(j) && !removed.has(`${i}:${j}`))] };
   });
   return [...merged, ...[...curated.values()].map(item => {
     const [a, b] = item.pair.split('|');
@@ -152,7 +163,7 @@ function bookCard(link: TanasubLink): PairCard {
     if (!found) throw new Error(`compare cards: ${key} of the surah-order link into ${link.link} is not in the corpus`);
     return found;
   };
-  const pairs: AyahPair[] = link.pairs.map(([a, b]) => ({ a, b, columns: pairColumns(ayah(a), ayah(b))
+  const pairs: AyahPair[] = link.pairs.map(([a, b]) => ({ a, b, columns: inPhrases(a, b, pairColumns(ayah(a), ayah(b)))
     .map(([i, j, level]) => ({ a: { key: a, index: i }, b: { key: b, index: j }, level })) }));
   const marks = wordMarks(pairs);
   const sides: PairCard['sides'] = [side(pairs, 'a', marks, undefined, true), side(pairs, 'b', marks, undefined, true)];

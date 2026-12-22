@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import corpus from '@shared/quran/quranText/corpus';
-import { groups as artifact } from '@shared/quran/mutashabih/data';
+import { mutashabihGroups } from '@shared/quran/mutashabih/data';
 import type { BranchAyah } from '@shared/quran/branches';
 import { normalizeWord } from '@shared/quran/normalize';
 import { groupHasId } from '@shared/quran/mutashabih/identity';
 import { buildGroups, compareAyat, MATCH_CONFIG } from './engine';
+
+const artifact = mutashabihGroups();
 
 // A short-opening group: whole ayat whose shared anchor is their first three or more words.
 const isOpening = (group: (typeof artifact)[number]) => group.kind === 'mutashabih_lafzi' && group.places.every(place => place.start === 0 && !place.through)

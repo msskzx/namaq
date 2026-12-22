@@ -1,10 +1,12 @@
 import { expect, it } from 'vitest';
-import { builtGroups as artifact } from './data';
+import { builtGroups, mutashabihGroups } from './data';
 import corpus from '../quranText/corpus';
 import manifest from './categories.json';
-import { groups } from './data';
 import { groupHasId } from './identity';
 import { branchInventory } from '../branchInventory';
+
+const artifact = builtGroups();
+const groups = mutashabihGroups();
 
 it('assigns every generated comparison exactly once in the reviewed manifest', () => {
   const ids = manifest.rules.flatMap(rule => rule.groups);

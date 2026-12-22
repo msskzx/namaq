@@ -7,24 +7,23 @@ import { categorizedGroups } from './categories';
 import { differenceWordsOf, quotedExample } from './examples';
 import { TANASUB_LINKS, tanasubTree } from '../tanasubCards';
 import { dataOf } from '../../appData';
-
-const artifact = dataOf(artifactFile);
+import { once } from '../../once';
 
 const keyOrder = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return surah * 1000 + ayah; };
 
 type Stored = Omit<Group, 'text' | 'tree' | 'examples'> & { tree: Omit<Group['tree'], 'text'> };
 
-const words = new Map(corpus.ayat.map(ayah => [ayah.key, ayah.words]));
-const textAt = ({ key, start, end }: PhraseOccurrence) => words.get(key)!.slice(start, Math.max(end, start + 1)).join(' ');
+const words = once(() => new Map(corpus.ayat.map(ayah => [ayah.key, ayah.words])));
+const textAt = ({ key, start, end }: PhraseOccurrence) => words().get(key)!.slice(start, Math.max(end, start + 1)).join(' ');
 
-export const builtGroups: Group[] = (artifact as unknown as Stored[]).map(group => {
+export const builtGroups = once((): Group[] => (dataOf(artifactFile) as unknown as Stored[]).map(group => {
   const text = textAt(group.tree.occurrences[0]);
   const examples = Object.fromEntries(group.tags.flatMap(tag => { const quoted = quotedExample(group, tag); return quoted ? [[tag, quoted]] : []; }));
   const citations = group.citations.map(citation => ({ ...citation, examples: { ...Object.fromEntries(citation.tags.flatMap(tag => examples[tag] ? [[tag, examples[tag]]] : [])), ...citation.examples } }));
-  return { ...group, text, tree: { ...group.tree, text }, citations, examples, words: differenceWordsOf(group, (key, index) => words.get(key)?.[index]) };
-});
+  return { ...group, text, tree: { ...group.tree, text }, citations, examples, words: differenceWordsOf(group, (key, index) => words().get(key)?.[index]) };
+}));
 
-export const tanasubGroups: Group[] = TANASUB_LINKS.map(link => {
+const tanasubGroups = once((): Group[] => TANASUB_LINKS.map(link => {
   const keys = [...new Set(link.pairs.flatMap(pair => pair))].sort((x, y) => keyOrder(x) - keyOrder(y));
   const id = `tanasub:${link.link}`;
   const trunk = tanasubTree(link.link);
@@ -32,9 +31,9 @@ export const tanasubGroups: Group[] = TANASUB_LINKS.map(link => {
   const text = trunk ? textAt(trunk[0]) : '';
   return {
     id, text, categories: ['tanasub'], tanasub: link.link, kind: 'shared_phrase', tags: [], differences: {}, score: 1, citations: [], columns: [],
-    places: keys.map(key => ({ key, start: 0, end: words.get(key)!.length })),
+    places: keys.map(key => ({ key, start: 0, end: words().get(key)!.length })),
     tree: { id, text, occurrences },
   };
-});
+}));
 
-export const groups: Group[] = [...canonicalGroups(categorizedGroups(builtGroups)), ...tanasubGroups];
+export const mutashabihGroups = once((): Group[] => [...canonicalGroups(categorizedGroups(builtGroups())), ...tanasubGroups()]);

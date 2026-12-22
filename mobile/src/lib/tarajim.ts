@@ -5,18 +5,16 @@ import { chainBetween, genitive, peopleGraph } from '@shared/tarajimGraph';
 import peopleJsonFile from '@shared/data/tarajim/people.json';
 import tiePairsJson from '@shared/tarajimTiePairs.json';
 import { dataOf } from '@shared/appData';
-
-const peopleJson = dataOf(peopleJsonFile);
+import { once } from '@shared/once';
 
 export const PROPHET = 'prophet-muhammad';
 
-export const PEOPLE: AppPerson[] = inAppOrder(peopleJson as AppPerson[]);
+export const allPeople = once((): AppPerson[] => inAppOrder(dataOf(peopleJsonFile) as AppPerson[]));
 
+const bySlug = once(() => new Map(allPeople().map(person => [person.slug, person])));
+export const findPerson = (slug: string) => bySlug().get(slug);
 
-const bySlug = new Map(PEOPLE.map(person => [person.slug, person]));
-export const findPerson = (slug: string) => bySlug.get(slug);
-
-export const GRAPH = peopleGraph(PEOPLE);
+export const tiesGraph = once(() => peopleGraph(allPeople()));
 
 export const TIE_PAIRS: readonly string[] = tiePairsJson;
 const tieSet = new Set(TIE_PAIRS);
@@ -24,13 +22,13 @@ const tieSet = new Set(TIE_PAIRS);
 export function tiePair(id: string) {
   if (!tieSet.has(id)) return undefined;
   const [a, b] = id.split(',');
-  const steps = chainBetween(GRAPH, a, b);
+  const steps = chainBetween(tiesGraph(), a, b);
   return steps ? { a, b, steps } : undefined;
 }
 
 export function personName(person: { slug: string; name: string }) {
   if (person.slug === PROPHET) return person.name.includes('ﷺ') ? person.name : `${person.name} ﷺ`;
-  const vowelled = bySlug.get(person.slug)?.vowelled;
+  const vowelled = bySlug().get(person.slug)?.vowelled;
   return vowelled && bareName(vowelled) === bareName(person.name) ? vowelled : person.name;
 }
 
@@ -62,13 +60,13 @@ export const titleLabel = (title: PersonTitle) => (title.disputed ? `${title.nam
 export const titleLine = (key: string) => (person: AppPerson) =>
   [kunyaLine(person), person.titles.some(t => t.title === key && t.disputed) ? 'على خلاف' : ''].filter(Boolean).join('، ');
 
-export function titleFilters(people: AppPerson[] = PEOPLE) {
+export function titleFilters(people: AppPerson[] = allPeople()) {
   const seen = new Map<string, string>();
   for (const person of people) for (const title of person.titles) if (title.shared && !seen.has(title.title)) seen.set(title.title, title.name);
   return [...seen].map(([key, name]) => ({ key, name }));
 }
 
-export function searchPeople(query: string, title?: string, people: AppPerson[] = PEOPLE) {
+export function searchPeople(query: string, title?: string, people: AppPerson[] = allPeople()) {
   return people.filter(person => {
     if (title && !person.titles.some(t => t.title === title)) return false;
     return !query.trim() || matchesQuery(namesHay(person), query);
@@ -77,6 +75,6 @@ export function searchPeople(query: string, title?: string, people: AppPerson[] 
 
 export const refsOf = (facts: PersonFact[]) => facts.flatMap(fact => fact.refs);
 
-export const heldGroups = () => heldIn(PEOPLE);
+export const heldGroups = () => heldIn(allPeople());
 
 export { byVolume, kunyaLine, personLine, unvowelled };

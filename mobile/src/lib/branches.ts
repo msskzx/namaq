@@ -1,12 +1,12 @@
 import corpus from '@shared/quran/quranText/corpus';
 import surahRows from '@shared/data/quran/surahs.json';
 import type { BranchPiece } from '@shared/quran/branchInventory';
-import { ayahContexts, sharedByAll, surrounding, treeContexts, type AyahContext, type Neighbour } from '@shared/quran/ayahContext';
+import { ayahContexts, sharedByAll, sharedByPassages, surrounding, treeContexts, type AyahContext, type Neighbour } from '@shared/quran/ayahContext';
 import type { Likeness } from '@shared/quran/wordMatch';
 import { ownAyatOnly, twoAyat } from '@shared/quran/branchVerdicts';
 import { ayahEnds, ownAyat, ownEnds, twoEnds, uncoveredRows, branchesHref, keys, textHolds, type Branch, type BranchAyah, type Variant } from '@shared/quran/branches';
 import { readBookmarks, toggleBookmark } from '@shared/bookmarks';
-import { filteredAyat } from '@shared/quran/mutashabih/browse';
+import { filteredAyat, unevenPassages } from '@shared/quran/mutashabih/browse';
 import { groupPresentation } from '@shared/quran/mutashabih/presentation';
 import { evidenceGroup } from '@shared/quran/mutashabih/evidence';
 import type { Group } from '@shared/quran/mutashabih/types';
@@ -47,6 +47,7 @@ export function subtreeOf(ayahKeys: string[]): BranchPiece | undefined {
 
 const cards = new Map<string, TreeCard>();
 const curatedEnds = new WeakMap<Presentation, Record<string, string>>();
+const wholePassages = new WeakSet<Presentation>();
 const repeated = new WeakMap<Presentation, Record<string, number[]>>();
 
 
@@ -59,7 +60,9 @@ export function cardOf(piece: BranchPiece, state: Pick<ListState, 'filters' | 'r
     ? groupPresentation(piece.group, byKey(), state.range, state.filters)
     : phrasePresentation(piece.phrase, all, true, !state.range, key => visible.has(key));
   const presentation: Presentation = ownAyatOnly(piece) ? { ...built, tree: ownAyat(built.tree) } : built;
-  const matches: Matches = Object.fromEntries(treeContexts(presentation.ayat).map(context => [context.ayah.key, sharedOf(context.match)]));
+  const uneven = !!piece.group && unevenPassages(piece.group);
+  if (uneven) wholePassages.add(presentation);
+  const matches: Matches = Object.fromEntries(treeContexts(presentation.ayat, uneven).map(context => [context.ayah.key, sharedOf(context.match)]));
   if (twoAyat(piece)) curatedEnds.set(presentation, twoEnds(presentation.tree, key => positions.has(key)));
   if (ownAyatOnly(piece)) curatedEnds.set(presentation, ownEnds(presentation.tree));
   if (piece.group?.places.length === 1 && Object.keys(piece.group.differences).length) repeated.set(presentation, piece.group.differences);
@@ -142,13 +145,16 @@ export function matrixOf(presentation: Presentation, withAround: boolean, repeat
   const passages = kept.map(i => drawn[i]);
   const steps = Math.max(0, ...passages.map(passage => passage.length));
   const matched = new Map<string, Shared & { links: Map<number, MatrixLink> }>();
-  for (let step = 0; step < steps; step++) {
+  const marksOf = (match: AyahContext['match'], prefix: string, count: number) => ({
+    ...sharedOf(match),
+    links: new Map(Object.entries(match?.links ?? {}).map(([i, item]) => [Number(i), { link: `${prefix}:${item.link}`, kind: item.kind, some: item.rows < count }])),
+  });
+  if (wholePassages.has(presentation)) {
+    sharedByPassages(passages).forEach((row, r) => row.forEach((match, step) => matched.set(`${step}:${passages[r][step].key}`, marksOf(match, 'whole', passages.length))));
+  } else for (let step = 0; step < steps; step++) {
     const wanted = passages.flatMap(passage => passage[step] ? [passage[step].key] : []);
     const rows = new Set(wanted).size;
-    sharedByAll(ayahContexts(all, wanted)).forEach(context => matched.set(`${step}:${context.ayah.key}`, {
-      ...sharedOf(context.match),
-      links: new Map(Object.entries(context.match?.links ?? {}).map(([i, item]) => [Number(i), { link: `${step}:${item.link}`, kind: item.kind, some: item.rows < rows }])),
-    }));
+    sharedByAll(ayahContexts(all, wanted)).forEach(context => matched.set(`${step}:${context.ayah.key}`, marksOf(context.match, String(step), rows)));
   }
   const around = withAround ? matrixAroundOf(presentation) : undefined;
   const cellOf = (beside: Beside | null | undefined): MatrixCell => beside ? { ayat: [{ key: beside.key, page: beside.page, words: beside.words, exact: beside.exact, written: beside.written, rooted: beside.rooted, basmala: beside.basmala }] } : null;

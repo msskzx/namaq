@@ -75,7 +75,7 @@ describe('tafsirSadiOf', () => {
   });
 
   it('was built from the version the credit names', () => {
-    expect(tafsirSadiDataVersion).toBe(TAFSIR_SADI_VERSION);
+    expect(tafsirSadiDataVersion()).toBe(TAFSIR_SADI_VERSION);
   });
 });
 

@@ -12,14 +12,14 @@ import { citeSource, uniqueSources } from './sources';
 import { yearsName } from './life';
 import { storyNamed } from './quoted';
 import { dataOf } from '../appData';
+import { once } from '../once';
 
-const storiesData = dataOf(storiesDataFile);
 
 export const SIRA = 'SIRA';
 export const SIRA_NAME = 'السيرة والغزوات';
 const CHOICES = 4;
 
-const STORIES = storiesData as AppStory[];
+const allStories = () => dataOf(storiesDataFile) as AppStory[];
 const BATTLES = battlesData as AppBattle[];
 
 const was = (name: string) => (/^(غزوة|سرية|معركة|بدر|وقعة)/.test(name) ? 'كانت' : 'كان');
@@ -42,7 +42,7 @@ function ask(key: string, promptArabic: string, right: string, wrong: string[], 
 
 const bareWord = (word: string) => word.replace(/[ً-ْٰـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/^ال/, '');
 
-const RECITED_SURAHS = new Set(STORIES.flatMap(story => story.ayat.filter(ayat => ayat.label.startsWith('ما قرأه')).map(ayat => Number(ayat.from.split(':')[0]))));
+const recitedSurahs = once(() => new Set(allStories().flatMap(story => story.ayat.filter(ayat => ayat.label.startsWith('ما قرأه')).map(ayat => Number(ayat.from.split(':')[0])))));
 
 function recited(story: AppStory, random: Random) {
   return story.ayat.filter(ayat => ayat.label.startsWith('ما قرأه')).map(ayat => {
@@ -52,7 +52,7 @@ function recited(story: AppStory, random: Random) {
     if (SURAH_NAMES[surah].split(/\s+/).some(word => named.has(bareWord(word)))) return null;
     const openings = from === 1 && !!ayat.others?.length;
     const label = (n: number) => (openings ? `أوائل سورة ${SURAH_NAMES[n]}` : rangeName(`${n}:${from}`, `${n}:${to}`));
-    const wrong = surahRows.filter(row => row.number !== surah && !RECITED_SURAHS.has(row.number) && row.numberOfAyat >= to).map(row => label(row.number));
+    const wrong = surahRows.filter(row => row.number !== surah && !recitedSurahs().has(row.number) && row.numberOfAyat >= to).map(row => label(row.number));
     const refs = [...ayat.refs, ...(ayat.others ?? []).flatMap(other => other.refs)];
     const question = ask(`recited:${story.slug}:${ayat.from}`, `أي آيات قُرئت في ${storyNamed(story.name)}؟`, label(surah), wrong, refs, { view: 'story', slug: story.slug }, random);
     const reading = ayat.label.replace(/^ما قرأه\s*/, '');
@@ -62,7 +62,7 @@ function recited(story: AppStory, random: Random) {
 }
 
 const named = (): AppPersonLink[] => {
-  const all = [...STORIES.flatMap(story => story.people), ...BATTLES.flatMap(battle => battle.moments.flatMap(moment => moment.people))];
+  const all = [...allStories().flatMap(story => story.people), ...BATTLES.flatMap(battle => battle.moments.flatMap(moment => moment.people))];
   return [...new Map(all.map(person => [person.slug, person])).values()].filter(person => person.slug !== 'prophet-muhammad');
 };
 
@@ -155,7 +155,7 @@ function battlePlace(battle: AppBattle, random: Random) {
 
 export function siraQuestions(random: Random): ChoiceQuestion[] {
   const all = [
-    ...STORIES.flatMap(story => [
+    ...allStories().flatMap(story => [
       ...recited(story, random),
       ...revealedAbout(story, random),
       ...story.reports.slice(0, 1).flatMap(report =>
