@@ -1,3 +1,4 @@
+import { fates } from '../../model/types';
 import { expect,it } from 'vitest';
 import { loadModel } from '../../model/load';
 import { resolveEvidence } from '../evidence';
@@ -34,4 +35,29 @@ it('uses the printed month and day rather than accepting a conflicting number',(
     evidence.assertion.value.parsed+=1;
     expect(()=>historyRecords([{evidence}])).toThrow(/event value/);
   }
+});
+
+it('keeps the printed outcome, excuse and side on the assertion that cites them',()=>{
+  const folders=loadModel('.');
+  const lookup=unitLookup(folders);
+  const seen=new Set<string>();
+  for(const ref of historyRefs(folders)){
+    const file=lookup(ref.unit)!.file;
+    const a=file.assertions.find(a=>a.id===ref.assertion)!;
+    if(a.status==='REJECTED'||a.status==='LEGACY'||!('object' in a.value))continue;
+    const {said,with:beside}=a.value;
+    if(!said&&!beside)continue;
+    const evidence=resolveEvidence(ref,lookup);
+    const [edge]=historyRecords([{evidence}]).relations;
+    const [fact]=edge.qualifiers;
+    expect(edge.kind).toBe(a.predicate);
+    expect(fact.evidence).toEqual([evidence.id]);
+    expect(fact.predicate).toBe(said?'said':'with');
+    expect(fact.value).toBe(said?file.spans.find(s=>s.id===said)!.exact:file.mentions.find(m=>m.id===beside)!.exact);
+    seen.add(a.predicate);
+    if(said)evidence.citations=[];
+    else evidence.mentions=[];
+    expect(()=>historyRecords([{evidence}])).toThrow(/missing .* evidence/);
+  }
+  for(const kind of [...fates,'PARTICIPATED_IN','ABSENT_FROM'])expect(seen.has(kind)).toBe(true);
 });

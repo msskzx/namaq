@@ -1,3 +1,4 @@
+import { ofBattle } from '../../../src/lib/model/types';
 import { laqabFacts } from '../resolution/laqab';
 import { classifications } from '../extraction/vocabulary';
 import { checkNames } from '../resolution/identity';
@@ -21,7 +22,7 @@ import type { Entity } from '../../../src/lib/knowledge/types';
 import { loadModel } from '../../../src/lib/model/load';
 import { unitLookup } from '../../../src/lib/model/review';
 import { resolveEvidence } from '../../../src/lib/knowledge/evidence';
-import { eventValue } from '../../../src/lib/knowledge/domains/history';
+import { battleQualifiers,eventValue } from '../../../src/lib/knowledge/domains/history';
 import { propertyValue } from '../../../src/lib/knowledge/domains/people';
 import { select } from '../../../src/lib/knowledge/publication';
 import { glossaryHashes } from '../../../src/lib/glossary/generated';
@@ -193,6 +194,7 @@ export function verify(expected:Graph, actual:Graph) {
     return (predicate==='ABOUT_AYAH' || predicate==='REVEALED_ABOUT') && 'classified' in value &&
       target===JSON.stringify(['AYAH',value.classified]) && ayat.has(target);
   }
+  const battles=new Set(actual.evidence.filter(r=>ofBattle(r.evidence.assertion.predicate)).map(r=>r.evidence.id));
   for (const edge of core.relations) {
     if (['INVOLVED_IN','TOLD_IN','REVEALED_ABOUT_EVENT'].includes(edge.kind)) continue;
     if (edge.kind==='HAS_READING') {
@@ -205,11 +207,17 @@ export function verify(expected:Graph, actual:Graph) {
     if (!ids.has(edge.from) || !ids.has(edge.to) || !edge.evidence.length ||
       requireRefs(edge.evidence).some(r=>r.subject.key!==edge.from || !supportsTarget(r,edge.to) || r.assertion.predicate!==edge.kind))
       throw new Error('invalid relation '+edge.id);
+    if (ofBattle(edge.kind)) {
+      const [ref]=edge.evidence;
+      if (edge.evidence.length!==1 || !battles.delete(ref) || canonical(edge.qualifiers)!==canonical(battleQualifiers(index.get(ref)!)))
+        throw Error('invalid battle projection '+edge.id);
+    }
     for (const fact of edge.qualifiers) {
       if (fact.value == null || !fact.evidence.length) throw new Error('invalid qualifier '+fact.id);
       requireRefs(fact.evidence);
     }
   }
+  if (battles.size) throw Error('missing battle projection '+battles.values().next().value);
 }
 
 function hashes(dir:string) {

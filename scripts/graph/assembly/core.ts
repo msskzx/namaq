@@ -1,3 +1,4 @@
+import { ofBattle } from '../../../src/lib/model/types';
 import names from '../../../data/graph/vocabulary/title-names.json';
 import { modelReferences } from '../extraction/modelReferences';
 import { eventLinks } from '../extraction/eventLinks';
@@ -37,7 +38,7 @@ export function combine(original:Graph,books:Graph):Graph {
 export function append(graph:Graph,added:Awaited<ReturnType<typeof recoverEvidence>>) {
   const records=[...added.values()];
   const people=peopleRecords(records.filter(r=>r.evidence.assertion.predicate==='CHILD_OF'));
-  const attendance=historyRecords(records.filter(r=>r.evidence.assertion.predicate==='PARTICIPATED_IN'||r.evidence.assertion.predicate==='ABSENT_FROM'));
+  const attendance=historyRecords(records.filter(r=>ofBattle(r.evidence.assertion.predicate)));
   const delta=combine({schema:1,projection:'people',target:'research',...people},
     {schema:1,projection:'attendance',target:'research',...attendance});
   if (delta.relations.length!==added.size) throw new Error('unsupported addition');

@@ -1,3 +1,4 @@
+import { fates } from '../model/types';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Evidence } from './evidence';
 import { cousinSide } from '../model/appPeople';
@@ -12,7 +13,7 @@ WITH selected AS (
   SELECT s.* FROM selected s JOIN assertion a ON a.unit=s.unit AND a.id=s.aid AND a.predicate=s.kind
   WHERE a.status NOT IN ('REJECTED','LEGACY') AND a.subject=s.subjectMention AND a.object=s.objectMention
 ), roster AS (
-  SELECT * FROM links WHERE kind IN ('ABSENT_FROM','PARTICIPATED_IN')
+  SELECT * FROM links WHERE kind IN ('ABSENT_FROM','PARTICIPATED_IN',${fates.map(kind=>`'${kind}'`).join(',')})
 ), people AS (
   SELECT * FROM links WHERE kind IN ('CHILD_OF','MARRIED','PATERNAL_COUSIN','SIBLING_OF','COMPANION_OF')
 ), ties AS (
