@@ -176,7 +176,8 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
   - The workflow `inputs-cache.yml` fills a main-branch cache on each lock change on main and every Monday. A run keeps the cache from GitHub's 7-day eviction.
   - Every run restores the newest cache by prefix (`restore-keys`), so after a re-pin it downloads only the new file.
   - `servedBytes` uses a kept file only while it still hashes to its pin; otherwise it downloads it again and checks that.
-  - A host change now breaks only the PR that re-pins on purpose. If the cache is ever evicted, old files are lost: the stored copy ("raw snapshots", step 2 follow-up) is waiting on the owner's choice of where it lives.
+  - A host change now breaks only the PR that re-pins on purpose. If the cache is ever evicted, old files are lost.
+  - Stored copy (owner, 2026-12-22): Cloudflare. Every pinned file goes into a private R2 bucket, `namaq-inputs`, keyed by its sha256, and CI reads it through R2's S3 API with the repository secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`. The bucket stays private because turath.io publishes no terms that allow republishing. About 300 MB, inside R2's free tier (10 GB a month, no egress fees). The owner creates the bucket and the secrets; the upload and the CI read are built after that.
 
 ## Order of work
 
