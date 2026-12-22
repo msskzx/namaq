@@ -79,6 +79,8 @@
     "graph:discover": "npm run extraction:discover --",
     "graph:extract": "npm run extraction:entry --",
     "graph:integrate": "node --max-old-space-size=8192 --import tsx scripts/graph/assembly/integrated.ts",
+    "graph:evaluate": "npm run graph:coverage --",
+    "graph:coverage": "node --max-old-space-size=8192 --import tsx scripts/graph/evaluation/coverage.ts",
     "graph:approve-values": "node --max-old-space-size=8192 --import tsx scripts/graph/vocabularyReview.ts",
     "graph:reuse": "node --max-old-space-size=8192 --import tsx scripts/graph/assembly/reuse.ts",
     "graph:recover": "node --max-old-space-size=8192 --import tsx scripts/graph/assembly/recover.ts",

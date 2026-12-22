@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Namaq · Pipeline comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;padding:24px clamp(14px,4vw,54px) 60px;background:#f5f6f4;color:#172f33;font:14px/1.5 system-ui;font-variant-numeric:tabular-nums}
+header,nav,.line,.tools,.legend,.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.line{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid #d6dedb}header b,.tag,th{font-size:11px;letter-spacing:1px;text-transform:uppercase}
+h1{font:normal clamp(30px,4vw,44px) Georgia;margin:22px 0 4px;letter-spacing:-1px}h2{font-size:19px;margin:0}p{margin:5px 0 16px}small,p,.tag,th,#count{color:#53676a}small{font-size:12px}
+button,a,input,select{font:inherit;color:inherit;background:white;padding:7px 11px;border:1px solid #ccd7d5;border-radius:7px;text-decoration:none}
+button,summary{cursor:pointer}button:hover,a:hover{background:#edf4f2;border-color:#628b85}button:disabled{opacity:.5;cursor:default}
+.active,[aria-current]{background:#193f42;color:white;border-color:#193f42}
+article,#matrix,.panel{background:white;border:1px solid #dae2df;border-radius:13px;padding:20px}
+#nameAudit{margin:14px 0}#nameAudit small{display:block;margin-top:5px}
+#nameAudit details{overflow-wrap:anywhere}
+#review{margin:14px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fbf2df;border:1px solid #eddbb7;padding:13px 18px;border-radius:10px}
+#review div{flex:1;min-width:210px}#review small{display:block;color:#705420}
+#matrix{padding:16px 0 4px;margin:18px 0}#matrix .line{padding:0 16px 12px}.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%}td,th{padding:8px 14px;text-align:left;border-top:1px solid #e5ebe9}th{background:#f6f8f7}
+#matrix td:not(:first-child),#matrix th:not(:first-child){text-align:right}
+td button{border:0;padding:2px 6px;font-weight:600;color:var(--tone);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c9d6d3}
+#matrix tbody tr:hover{background:#f8faf9}#matrix td{padding:5px 14px;white-space:nowrap}
+.panel{scroll-margin-top:10px}.tools{margin:12px 0}input{flex:1;min-width:170px}select{max-width:100%}
+summary{color:#156458;margin:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+blockquote{font:20px/1.9 Georgia;margin:8px 0;padding:12px;background:#f6f5ef}#method{margin:20px 0}
+#sources{margin:12px 0 18px}#sources b{margin-right:5px}
+#sources button{color:#245588}
+#scopeNote{margin:8px 0}
+#vocabulary{margin:16px 0;overflow-wrap:anywhere}#vocabulary summary{cursor:pointer;font-weight:650}
+#vocabulary details{border-top:1px solid #dae2df;padding:12px 0}
+#vocabulary input{min-width:0;margin:14px 8px 14px 0}
+#vocabulary blockquote{margin:6px 0 18px;font-size:1.15em}
+#vocabulary button:disabled{opacity:.55;cursor:default}
+#domains,#chips{margin:14px 0;gap:5px}
+#domains button,#chips button{font-size:13px;padding:7px 10px}
+#domains button:not(.active){background:transparent;border-color:transparent}
+#domains button:hover{border-color:#799997}
+#subtitle{font-size:15px}
+#overview{padding:16px 20px;margin-bottom:18px}
+#summaryStats{display:flex;gap:24px;flex-wrap:wrap;color:#476460}
+#summaryStats b{color:#126654;font-size:21px;margin-right:6px}
+#overview table{margin-top:12px}
+#overview :is(td,th):not(:first-child){text-align:right}
+#overview td{font-weight:550}#overview td button{font-size:16px}
+#overview th{white-space:nowrap}
+#overview td:first-child{padding-left:0}
+#overview tbody tr:last-child td{padding-bottom:0}
+#breakdown,#diagnostics,#method{margin-top:16px}
+#breakdown>summary,#diagnostics>summary,#method>summary{font-weight:600;padding:6px 0}
+#matrix{border:0;margin:6px 0}
+#records{table-layout:fixed}#records td{vertical-align:top;overflow-wrap:anywhere;padding:14px}
+#records small{display:block;margin-top:4px}#records small:lang(ar),#records [dir=auto]{font-size:15px;color:#254a4e}
+#records bdi{display:block}
+#records tr.entry:hover,#records tr.expanded{background:#f5f9f7;cursor:pointer}
+#records .expand{display:block;text-align:left;padding:0;text-decoration:none;background:none;width:100%;font-weight:650}
+.expand:before{content:'›';display:inline-block;width:14px;font-size:17px}
+.expand[aria-expanded=true]:before{content:'⌄'}
+#records .detail td{background:#f5f9f7;padding:16px 28px;line-height:1.65}
+.detail details{margin-top:8px}
+.detail pre{max-height:260px;overflow:auto}
+#records .detail blockquote{overflow-wrap:anywhere}
+#chips b{margin-left:6px;font-size:12px}
+#chips .active{color:white}
+#chips button:not(.active){color:var(--tone)}
+#chips button:disabled{opacity:.7}
+.matched{--tone:#146658}.review,.disputed,.proposed{--tone:#85510c}.missing{--tone:#aa3935}.added{--tone:#3052a6}
+.improved{--tone:#006d66}.correction{--tone:#9b4221}.record{--tone:#73568d}.changed{--tone:#76458b}
+#hint:empty{display:none}#hint{margin:10px 0;font-size:13px}
+#pager{margin:6px 0 10px}#pager button{font-size:12px;padding:4px 9px}
+#search{min-width:145px}
+@media(max-width:760px){
+ body{padding:14px}header nav{font-size:12px}header{gap:12px}
+ #overview,.panel{padding:12px}
+ #overview th,#overview td{padding:6px}
+ #summaryStats{gap:4px 12px}#summaryStats b{font-size:17px}
+ #overview thead,#records thead{display:none}
+ #overview table,#overview tbody,#records,#records tbody{display:block}
+ #overview tr{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px}
+ #overview td:first-child{grid-column:1/-1;background:#f4f7f6;padding:5px 8px}
+ #overview td:not(:first-child){text-align:center!important;border:0}
+ #overview td:not(:first-child):before,#records td[data-label]:before{display:block;content:attr(data-label);font-size:11px;color:#53676a}
+ #records tr.entry{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #dae2df}
+ #records tr.entry td:first-child{grid-column:1/-1}
+ #records tr.detail:not([hidden]){display:block}#records tr.detail td{display:block;padding:10px}
+ #records tr.entry td{padding:7px;border:0}
+ #search{flex-basis:100%}#domains button,#chips button{padding:6px 8px;font-size:12px}
+}
+</style>
+<header><b>Namaq &nbsp; / &nbsp; Graph research</b><nav><a href="#pages" id="full">Full graph</a><a href="#sahih" id="subset">Sahih only</a><a href="#siyar" id="siyarTab">Siyar only</a></nav></header>
+<h1>Graph pipeline comparison</h1>
+<p id="subtitle"></p>
+<nav id="domains" aria-label="Glossary domain"></nav>
+<section id="overview" class="panel">
+<div class="line"><h2>Overview</h2><div id="summaryStats"></div></div>
+<table><thead><tr><th>Records</th><th>Old</th><th>Matched</th><th>Role match</th><th>Changed</th><th>Missing</th><th>Added</th></tr></thead><tbody id="totals"></tbody></table>
+</section>
+<section class="panel" id="inspect">
+<div class="line"><h2 id="heading">Differences</h2><button id="reset">Clear filters</button></div>
+<nav id="chips" aria-label="Difference type"></nav>
+<div class="tools"><select id="scope" aria-label="Record type"></select><select id="family" aria-label="Family"></select><input type="search" id="search" placeholder="Search names, sources or reasons" aria-label="Search"></div>
+<div class="line" id="pager"><span id="count" aria-live="polite"></span><nav><button id="prev">Previous</button><button id="next">Next</button></nav></div>
+<p id="hint"></p>
+<table id="records"><thead><tr><th style="width:25%">Change</th><th>Old pipeline · main</th><th>New pipeline</th></tr></thead><tbody id="list"></tbody></table>
+</section>
+<details id="vocabulary" class="panel" hidden></details>
+<details id="breakdown" class="panel"><summary>Breakdown by type</summary>
+<section id="matrix"><div class="line"><nav id="tabs"></nav></div>
+<div class="scroll"><table><thead><tr><th>Family</th><th id="baseline">Main</th><th>Matched</th><th>Role match</th><th>Changed</th><th>Missing</th><th>Added</th></tr></thead><tbody id="families"></tbody></table></div></section>
+</details>
+<details id="diagnostics"><summary>Extraction and source diagnostics</summary>
+<label>Inspect records <select id="status" aria-label="Detailed filter"></select></label>
+<p id="scopeNote"></p>
+<section id="titles" class="tools"></section>
+<div class="line" id="sources"></div>
+<section id="nameAudit" class="panel" hidden></section>
+<section id="gaps" class="tools"></section>
+<section id="types" class="tools"></section>
+<section id="events" class="tools"></section>
+<section id="places" class="tools"></section>
+<section id="people" class="tools"></section>
+<section id="review"></section></details>
+<details id="method"><summary>Comparison scope, excluded records and build IDs</summary>
+<p>Source tabs use main’s cited links, their endpoints, profile entries, titles and catalog claim references. The same item can occur in both tabs. Unattributed records stay in the full comparison. A gap here can have evidence from another source. Graph-only counts exclude records present anywhere in the full baseline.</p>
+<p>Main covers navigation links, battle rosters, profile ties, attendance and verse links. Entities include registry and catalog IDs plus linked verses and reports. The optional frozen sample covers navigation and rosters and overlaps current main.</p>
+<p>Each relationship counts once across sources. Reciprocal marriages, sibling and cousin links count once. An event role can match event membership. A role match links an event member to a documented role. Accounted for includes exact and role matches, documented corrections and changes of role. Replacements count once as changes. Additions are outside the baseline. Proposed and disputed evidence still counts toward structural coverage. Evidence filters can overlap. Status unavailable means the export supplies no review status for that claim.</p>
+<p>Catalog selections guided the review. Coverage measures overlap, not independent discovery, source agreement or publication approval.</p>
+<p id="outside"></p><small id="hash"></small></details>
+<script>
+const reports=DATA_HERE;
+const phase=()=>['#sahih','#siyar','#reuse'].includes(location.hash)?location.hash.slice(1):'pages';
+let domain='all',report,data;
+const domainLabels={all:'All domains',history:'History',people:'People',quran:'Quran',hadith:'Hadith',tafsir:'Tafsir',lexicon:'Lexicon'};
+const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US'),pct=(n,d)=>d?(100*n/d).toFixed(2)+'%':'—';
+function add(parent,tag,text,click){
+ const node=document.createElement(tag);
+ node.textContent=text;
+ if(click)node.onclick=click;
+ parent.append(node);
+ return node;
+}
+const scopes={'Main links':'Relationships',Entities:'Entities',Titles:'Titles','Frozen links':'Frozen sample'};
+const categories={diff:'All differences',equivalent:'Role matches',correction:'Corrections',improved:'Changed roles',record:'Record changes',added:'Added',missing:'Missing',proposed:'Proposed',disputed:'Disputed',conflicting:'Conflicting accounts',elsewhere:'Supported elsewhere'};
+const names={matched:'Matched',equivalent:'Role match',changed:'Changed',missing:'Missing',added:'Added'};
+const states={matched:'Match',correction:'Correction',record:'Record change',improved:'Changed role',missing:'Missing',added:'Added',equivalent:'Role match'};
+function evidenceLabels(r){
+ const labels=[];
+ if(r.proposed)labels.push('Proposed');
+ if(r.disputed)labels.push('Disputed');
+ if(r.reviewed)labels.push('Reviewed');
+ if(!labels.length&&r.after)labels.push('Status unavailable');
+ if(r.conflicting)labels.push('Conflicting accounts');
+ if(r.elsewhere)labels.push('Supported elsewhere');
+ return labels;
+}
+const changed=r=>['correction','record','improved'].includes(r.change);
+const labels={INVOLVED_IN:'Involvement only','name.laqab':'Title on a person',IN_EVENT:'Event involvement',TOLD_IN:'Event → hadith',SPEAKS_IN:'Event speakers', 'SPEAKS_IN · hadith':'Hadith speakers','REVEALED_ABOUT · event':'Revelation about an event','REVEALED_ABOUT · person':'Revelation about a person',RECITED:'Verse recited',PARTICIPATED_IN:'Battle participation',ABSENT_FROM:'Battle absence',ABOUT_AYAH:'Person → verse',CHILD_OF:'Parentage',SIBLING_OF:'Siblings',MARRIED:'Marriage',COMPANION_OF:'Companionship',PATERNAL_COUSIN:'Paternal cousins'};
+const title=f=>labels[f]||f[0].toUpperCase()+f.slice(1).replaceAll('_',' ');
+function prepare(report){
+for(const r of report.extra){
+ r.extra=true;
+ if(r.family==='INVOLVED_IN')r.family='IN_EVENT';
+ if(r.family==='SPEAKS_IN'&&r.item.includes(' → hadith:'))r.family+=' · hadith';
+ if(r.family==='REVEALED_ABOUT_EVENT')r.family='REVEALED_ABOUT · event';
+}
+}
+for(const build of Object.values(reports))prepare(build);
+const applies=r=>domain==='all'||r.domain===domain;
+const items=s=>data.filter(r=>(s==='any'?r.scope!=='Frozen links':r.scope===s)&&applies(r));
+function counts(rows){
+ const c={matched:0,equivalent:0,changed:0,missing:0,added:0,total:0};
+ for(const r of rows){
+  if(!r.extra)c.total++;
+  c[changed(r)?'changed':r.change]++;
+ }
+ c.covered=c.matched+c.equivalent+c.changed;
+ return c;
+}
+let scope='any',page=0;
+const size=30;
+const chosen=new Set();
+function renderVocabulary(queue){
+ const panel=el('vocabulary');
+ panel.replaceChildren();
+ panel.hidden=!queue?.groups.length||!['all','history'].includes(domain);
+ if(panel.hidden)return;
+ const {groups,revision}=queue;
+ const count=groups.reduce((n,g)=>n+g.uses.length,0);
+ add(panel,'summary','Vocabulary review · '+fmt(groups.length)+' suggested values · '+fmt(count)+' readings');
+ add(panel,'p','Approving a value applies it to every listed reading. Review the evidence for each use. These suggestions do not count toward entity or relationship coverage.');
+ const controls=add(panel,'div','');
+ controls.className='tools';
+ const download=add(controls,'button','Export approvals',()=>{
+  const approve=groups.filter(g=>chosen.has(g)).map(({predicate,value})=>({predicate,value}));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({revision,approve},null,2)],{type:'application/json'}));
+  a.download='vocabulary-approvals.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+ });
+ const status=add(controls,'span','');
+ status.setAttribute('aria-live','polite');
+ function update(){
+  download.disabled=!chosen.size;
+  status.textContent=chosen.size+' selected';
+ }
+ update();
+ add(panel,'p','Export saves a file. To apply it, run this command from the repository with the path to your download.');
+ add(panel,'code','npm run graph:approve-values -- /path/to/vocabulary-approvals.json');
+ for(const group of groups){
+  const {predicate,value,uses}=group;
+  const detail=add(panel,'details','');
+  add(detail,'summary',predicate+' · '+value+' · '+uses.length+(uses.length===1?' reading':' readings'));
+  const label=add(detail,'label','');
+  const box=add(label,'input','');
+  box.type='checkbox';
+  box.checked=chosen.has(group);
+  box.onchange=()=>{if(box.checked)chosen.add(group);else chosen.delete(group);update()};
+  label.append('Approve '+value+' for '+predicate);
+  for(const use of uses){
+   const line=add(detail,'div','');
+   add(line,'bdi',use.name);
+   add(line,'small',' · '+use.citation);
+   const quote=add(detail,'blockquote',use.quote);
+   quote.dir='auto';
+   quote.lang='ar';
+  }
+ }
+}
+function overview(){
+ const stats=el('summaryStats'),totals=el('totals');
+ stats.replaceChildren();totals.replaceChildren();
+ const links=counts(items('Main links'));
+ if(links.total)for(const [name,n] of [['matched structurally',links.matched+links.equivalent],['accounted for',links.covered]]){
+  const line=add(stats,'span','');
+  add(line,'b',pct(n,links.total).replace('.00%','%'));line.append('relationships '+name);
+ }
+ for(const s of ['Main links','Entities','Titles']){
+  const c=counts(items(s)),tr=add(totals,'tr','');
+  add(tr,'td',scopes[s]);
+  for(const k of ['total',...Object.keys(names)]){
+   const td=add(tr,'td',c[k]?'':c.total||c.added?'0':'—');
+   td.dataset.label=names[k]??'Old';
+   if(c[k])add(td,'button',fmt(c[k]),()=>openRows(s,k)).className=k;
+  }
+ }
+}
+function render(){
+ report=reports[phase()];
+ renderVocabulary(report.vocabulary);
+ data=[...report.rows,...report.extra];
+ for(const id of ['titles','types','events','places','domains','review','sources','people','gaps','nameAudit'])el(id).replaceChildren();
+ for(const id of ['full','subset','siyarTab'])el(id).removeAttribute('aria-current');
+ if(phase()!=='reuse')el(phase()==='pages'?'full':phase()==='siyar'?'siyarTab':'subset').setAttribute('aria-current','page');
+ for(const [key,name] of Object.entries(domainLabels)){
+  const btn=add(el('domains'),'button','',()=>{domain=key;render()});
+  btn.className=key===domain?'active':'';
+  btn.setAttribute('aria-pressed',String(key===domain));
+  add(btn,'b',name);
+ }
+ overview();
+ const comparable=items('any').length>0;
+ el('scopeNote').textContent=report.inventory.filter(applies).map(x=>fmt(x.count)+' '+x.kind.toLowerCase().replaceAll('_',' ')).join(' · ');
+ el('matrix').hidden=!comparable;
+ const holders=items('Titles'),baseline=holders.filter(r=>!r.extra);
+ if(holders.length){
+  const unique=rows=>new Set(rows.map(r=>r.titleSlug)).size;
+  const matched=baseline.filter(r=>r.after);
+  add(el('titles'),'b','Title properties');
+  add(el('titles'),'button',fmt(unique(matched))+'/'+fmt(unique(baseline))+' titles · '+fmt(matched.length)+'/'+fmt(baseline.length)+' person–title pairs',()=>openRows('Titles','total'));
+  if(holders.length>baseline.length)add(el('titles'),'button',fmt(holders.length-baseline.length)+' additional pairs',()=>openRows('Titles','extras'));
+  add(el('titles'),'small','Each pair counts once across citations. With proposals · '+fmt(baseline.filter(r=>r.proposed).length)+' / With disputed evidence · '+fmt(baseline.filter(r=>r.disputed).length));
+ }
+ const gaps=items('Entities').filter(r=>!r.after);
+ if(phase()==='pages'&&gaps.length){
+  add(el('gaps'),'b','Missing entities · '+fmt(gaps.length));
+  for(const key of Object.keys(gapLabels)){
+   const count=gaps.filter(r=>r.gap===key).length;
+   if(count)add(el('gaps'),'button',fmt(count)+' '+gapLabels[key],()=>openRows('Entities',key));
+  }
+  add(el('gaps'),'small','A located excerpt still needs review before it can support a graph node.');
+ }
+ const mapped=items('Entities').filter(r=>r.canonicalItem&&r.after);
+
+ const nameAudit=el('nameAudit');
+ nameAudit.hidden=!mapped.length;
+ if(mapped.length){
+  const people=items('Entities').filter(r=>r.family.startsWith('person')&&!r.extra);
+  const covered=people.filter(r=>r.after);
+  const distinct=rows=>new Set(rows.map(r=>r.canonicalItem||r.item)).size;
+  const line=add(nameAudit,'div','');line.className='line';
+  add(line,'h2','People and source names');
+  const corrected=mapped.filter(r=>r.replacement).length;
+  add(line,'button',fmt(mapped.length-corrected)+' duplicate IDs · '+fmt(corrected)+' corrected ID'+(corrected===1?'':'s'),()=>openRows('Entities','mapped'));
+  add(nameAudit,'small',fmt(covered.length)+' of '+fmt(people.length)+' person IDs on main · '+fmt(distinct(covered))+' of '+fmt(distinct(people))+' people after combining duplicate IDs');
+  const audited=covered.filter(r=>r.nameAudit);
+  if(audited.length){
+    const missing=audited.filter(r=>!r.nameAudit.derived).length;
+    add(nameAudit,'small',fmt(distinct(covered)-missing)+' of '+fmt(distinct(covered))+' people in the graph have a sourced name or kunya.');
+    for(const k of ['derivedNames','disputedNames','missingNames']){
+      const n=audited.filter(filters[k][1]).length;
+      if(n)add(nameAudit,'button',fmt(n)+' '+filters[k][0],()=>openRows('Entities',k));
+    }
+  }
+  if(report.comparison){
+    const {before,after,build}=report.comparison;
+    add(nameAudit,'small','Before and after the extraction updates · '+build.slice(0,8)+' → '+report.reuse.slice(0,8));
+    const fields=domain==='all'?['people','named','entities','links']:['people','named'];
+    add(nameAudit,'div',fields.map(k=>k+' '+fmt(before[k])+' → '+fmt(after[k])).join(' · '));
+  }
+  if(report.decisions?.length){
+    const decisions=report.decisions,unique=rows=>new Set(rows.map(r=>r.agent)).size;
+    const statuses=Object.entries(Object.groupBy(decisions,r=>r.status)).map(([status,group])=>fmt(group.length)+' '+status.toLowerCase());
+    add(nameAudit,'small','Source identifications · '+statuses.join(' · ')+' · '+fmt(unique(decisions.filter(r=>r.represented)))+' of '+fmt(unique(decisions))+' people represented. Matching an ID leaves the original review status unchanged.');
+    for(const [reason,group] of Object.entries(Object.groupBy(decisions,r=>r.reason))){
+      const detail=add(nameAudit,'details','');
+      add(detail,'summary',fmt(group.length)+' · '+reason);
+      detail.ontoggle=()=>{
+        if(!detail.open||detail.children.length>1)return;
+        for(const r of group){
+          const item=add(detail,'div',r.exact+' · '+r.agent+' · '+r.status);
+          item.dir='auto';
+          add(item,'small',r.unit+' / '+r.mention+' · occurrence '+r.occurrence+' · '+r.basis.map(b=>b.role+' '+b.span).join(', '));
+        }
+      };
+    }
+  }
+ }
+ const reviewed=items('Entities').filter(r=>r.classification);
+ if(reviewed.length){
+  add(el('types'),'b','Stories labeled OTHER on main · '+fmt(reviewed.length));
+  for(const key of Object.keys(typeLabels)){
+   const n=reviewed.filter(filters[key][1]).length;
+   if(n)add(el('types'),'button',fmt(n)+' '+typeLabels[key],()=>openRows('Entities',key,'event'));
+  }
+  add(el('types'),'small','These counts describe the event type. The story itself counts once in entity coverage.');
+ }
+ const events=items('Entities').filter(filters.directEvents[1]);
+ if(events.length){
+  add(el('events'),'b','Events · Siyar');
+  for(const family of ['event','battle']){
+   const count=events.filter(r=>r.family===family).length;
+   if(count)add(el('events'),'button',fmt(count)+' '+(family==='event'?'events':'battles and expeditions'),()=>openRows('Entities','directEvents',family));
+  }
+  add(el('events'),'small','Each match identifies an event described in the source. Dates and participants require separate evidence.');
+ }
+ const places=items('Entities').filter(r=>r.family==='place'&&r.after);
+ if(places.length){
+  add(el('places'),'b','Places');
+  for(const [key,label] of [['total','on main'],['added','added'],['proposed','proposed']]){
+   const n=places.filter(filters[key][1]).length;
+   if(n)add(el('places'),'button',fmt(n)+' '+label,()=>openRows('Entities',key,'place'));
+  }
+  add(el('places'),'small',fmt(places.filter(r=>r.readings.some(x=>!x.reused)).length)+' with additional readings · '+fmt(places.filter(r=>!r.properties?.some(p=>p.startsWith('latitude ·'))).length)+' without map pins');
+ }
+ const people=items('Entities').filter(r=>r.personOrigin);
+ if(people.length){
+  add(el('people'),'b','People · Siyar');
+  add(el('people'),'small','One person can have both reused and additional evidence.');
+  for(const k of ['legacy','fresh','candidate','unlocated']){
+    const n=people.filter(filters[k][1]).length;
+    if(n)add(el('people'),'button',fmt(n)+' '+filters[k][0],()=>openRows('Entities',k));
+  }
+ }
+ el('review').style.display=items('Main links').some(isRole)?'':'none';
+ if(comparable&&phase()==='pages'){
+  const sources=el('sources');
+  add(sources,'b','Enrichment since the earlier build');
+  for(const [s,label] of [['Main links','relationships'],['Entities','entities']]){
+   for(const [status,sign] of [['gained','+'],['lost','−']]){
+    const n=items(s).filter(filters[status][1]).length;
+    if(n)add(sources,'button',sign+fmt(n)+' '+label,()=>openRows(s,status));
+   }
+  }
+  add(sources,'a','Earlier build').href='#reuse';
+  add(sources,'small','Includes Siyar passages and geography quotations. Both builds reuse earlier extractions.');
+ }
+
+const sourceView=phase()==='sahih'||phase()==='siyar';
+el('subtitle').textContent=(sourceView?'Main citations in '+(phase()==='sahih'?'Sahih':'Siyar')+' · Names are shared labels. Expand a row for its sources.':phase()==='reuse'?'Earlier build · Before enrichment':'Main and the full research graph');
+el('hash').textContent='Main '+report.main+' · Recovered '+report.base+' · Graph '+report.reuse;
+el('outside').hidden=phase()!=='pages';
+el('outside').textContent='Outside the comparison · '+Object.entries(report.outside).map(([k,v])=>fmt(v)+' '+k.toLowerCase().replaceAll('_',' ')).join(' · ');
+const review=add(el('review'),'div','');
+add(review,'b','Event role decisions');
+add(review,'small','Story links include background, later developments and attributed accounts. They do not by themselves establish attendance. Held mentions count as missing.');
+const reviewedRoles=items('Main links').filter(isRole);
+for(const k of [...Object.keys(roleLabels),'proposed','held']){
+ const matches=reviewedRoles.filter(filters[k][1]);
+ const added=matches.filter(r=>r.extra).length;
+ if(matches.length)add(el('review'),'button',fmt(matches.length)+' '+filters[k][0]+(added?' (including '+fmt(added)+' graph only)':''),()=>openRows('Main links',k,'IN_EVENT'));
+}
+ setScope('any');select('diff');
+}
+const gapLabels={identity:'Unresolved identities',exact:'Exact excerpts',normalized:'Normalized excerpts',geography:'Place references',lead:'New Siyar leads',citation:'No linked citation'};
+const typeLabels={assigned:'Classified',suggested:'Type proposed',deferred:'Type held',unread:'Awaiting review'};
+const roleDecision=r=>r.review?.decision??r.readings?.find(x=>x.criterion)?.criterion;
+const isRole=r=>r.family==='IN_EVENT'&&roleDecision(r);
+const roleLabels={acted:'Acted',exchange:'Spoke or was addressed',eyewitness:'Witnessed',present:'Was present',affected:'Directly affected',discussed:'Discussed',supplication:'Named in a supplication',asked:'Asked about the event',answered:'Answered about the event',followup:'Later developments and clarifications',contextual:'Background to the story',attributed:'Variant or disputed attribution'};
+const filters={
+ equivalent:['Role matches',r=>r.change==='equivalent'],
+ elsewhere:['Supported elsewhere',r=>!!r.elsewhere],
+ reviewed:['Reviewed',r=>r.reviewed],
+ unavailable:['Status unavailable',r=>r.after&&!r.proposed&&!r.disputed&&!r.reviewed],
+ disputed:['Disputed',r=>r.disputed],
+ extras:['Additional records',r=>r.extra],
+ diff:['All differences',r=>!['matched','equivalent'].includes(r.change)],
+ changed:['Changed',changed],
+ correction:['Corrections',r=>r.change==='correction'],
+ record:['Record changes',r=>r.change==='record'],
+
+ ...Object.fromEntries(Object.entries(roleLabels).map(([key,label])=>[key,[label,r=>r.family==='IN_EVENT'&&r.after&&roleDecision(r)===key]])),
+ ...Object.fromEntries(Object.entries(typeLabels).map(([key,label])=>[key,[label,r=>r.classification?.state===key]])),
+ ...Object.fromEntries(Object.entries(gapLabels).map(([k,label])=>[k,[label,r=>!r.after&&r.gap===k]])),
+ derivedNames:['Names from identified mentions',r=>r.nameAudit?.derived],
+ disputedNames:['Names in disputed claims',r=>r.nameAudit?.disputedClaims?.length],
+ missingNames:['Missing name properties',r=>r.nameAudit&&!r.nameAudit.derived],
+ mapped:['Person ID mappings',r=>r.canonicalItem&&r.after],
+ legacy:['Reused selections',r=>r.personOrigin==='legacy'],
+ directEvents:['Direct event readings',r=>['event','battle'].includes(r.family)&&r.after&&r.readings?.some(x=>!x.reused)],
+ fresh:['Additional readings',r=>r.personOrigin&&r.readings?.some(x=>!x.reused)],
+ candidate:['Name matches to review',r=>r.personOrigin==='candidate'],
+ unlocated:['No full name match',r=>r.personOrigin==='unlocated'],
+ conflicting:['Conflicting accounts',r=>!!r.conflicting],
+ improved:['Changed roles',r=>r.change==='improved'],
+ storyChanges:['Story link corrections',r=>!!r.storyCorrection],
+ corrected:['Identity corrections',r=>!!r.correctedPerson],
+ gained:['Build gains',r=>r.gained],lost:['Build losses',r=>r.lost],missing:['Missing',r=>r.change==='missing'],added:['Added',r=>r.change==='added'],proposed:['Proposed',r=>r.proposed],matched:['Matched',r=>r.change==='matched'],total:['All baseline records',r=>!r.extra],held:['Held mentions',r=>r.review&&!r.after&&!r.storyCorrection],context:['Evidence only',r=>r.context&&!r.after],endpoint:['Missing endpoint',r=>r.missing.length],recovered:['Gained since recovery',r=>!r.before&&r.after&&!r.extra],existing:['In recovered graph',r=>r.before],all:['All records',()=>true]};
+function setScope(s){
+ scope=s;
+ const rows=items(s);
+ el('scope').replaceChildren();el('tabs').replaceChildren();
+ for(const [k,name] of Object.entries({any:'All records',...scopes}))if(k==='any'||items(k).length){
+  el('scope').add(new Option(name,k));
+  add(el('tabs'),'button',name,()=>{setScope(k);select('diff')}).className=k===s?'active':'';
+ }
+ el('scope').value=s;
+ el('baseline').textContent=s==='Frozen links'?'Frozen sample':['pages','reuse'].includes(phase())?'Main':'Cited on main';
+ el('families').replaceChildren();
+ el('family').replaceChildren(new Option('All families',''));
+ el('status').replaceChildren();
+ for(const [k,[name,fn]] of Object.entries(filters))if((!(k in gapLabels)||phase()==='pages'&&rows.some(fn))&&(![...Object.keys(typeLabels),...Object.keys(roleLabels),'conflicting','corrected','storyChanges','improved','directEvents','derivedNames','disputedNames','missingNames','mapped','legacy','fresh','candidate','unlocated'].includes(k)||rows.some(fn))&&(k!=='added'||s!=='Frozen links')&&(!['gained','lost'].includes(k)||phase()==='pages'))el('status').add(new Option(name+' · '+fmt(rows.filter(fn).length),k));
+ const groups=Object.entries(Object.groupBy(rows,r=>r.family)).map(([f,list])=>[f,counts(list)]).sort((a,b)=>b[1].missing-a[1].missing||b[1].added-a[1].added||b[1].total-a[1].total);
+ for(const [f,c] of [['',counts(rows)],...groups]){
+  const tr=add(el('families'),'tr','');
+  if(f)el('family').add(new Option(title(f),f));
+  add(tr,'td',f?title(f):'All families');
+  for(const k of ['total',...Object.keys(names)]){
+   const td=add(tr,'td',c[k]?'':'—');
+   if(c[k])add(td,'button',fmt(c[k]),()=>openRows(s,k,f)).className=k;
+  }
+
+ }
+}
+function select(status,f=''){
+ el('status').value=status;el('family').value=f;el('search').value='';page=0;draw();
+}
+function openRows(s,status,f){
+ if(s!==scope)setScope(s);
+ select(status,f);el('inspect').scrollIntoView();
+}
+const searchKey=text=>text.toLowerCase().normalize('NFD').replace(/[\p{M}ـ]/gu,'').replace(/ٱ/g,'ا');
+function display(key){
+ if(key.startsWith('hadith:'))return key.slice(7).replace(':',' ').replace(/^./,s=>s.toUpperCase());
+ if(key.startsWith('ayah:'))return 'Ayah '+key.slice(5);
+ return report.displayNames[key]??key.replace(/^\w+:/,'').replaceAll('-',' ');
+}
+function sourceViewLabel(r){
+ if(!['sahih','siyar'].includes(phase()))return '';
+ const refs=r.source.split(', ');
+ return refs.slice(0,3).map(reference).join(', ')+(refs.length>3?' · More in record details':'');
+}
+function reference(text){
+ return text.replace(/(?:hadith:)?bukhari:/gi,'Bukhari ').replace(/(?:hadith:)?muslim:/gi,'Muslim ')
+  .replace('siyar-alam-al-nubala-risalah','Siyar').replace(/ · (?:narration chain and )?offsets .*/,'');
+}
+function describe(r,newSide){
+ if(!newSide&&r.extra)return ['—'];
+ if(newSide&&r.change==='missing')return r.elsewhere?['Supported elsewhere',reference(r.elsewhere[0])]:['Missing'];
+ if(r.scope==='Titles'){
+  const [person,name]=r.item.split(' · ');
+  return [display('person:'+person),name];
+ }
+ if(r.scope==='Entities'){
+  const id=newSide&&r.canonicalItem||r.item;
+  return [display(id),...(r.canonicalItem?[id.slice(7).replaceAll('-',' ')]:[])];
+ }
+ const [first,second]=r.item.split(' → ');
+ const eventFirst=first.startsWith('event:')||first.startsWith('battle:');
+ const role=newSide&&r.storyCorrection;
+ const person=newSide&&r.correctedPerson?'person:'+r.correctedPerson:eventFirst?second:first;
+ const context=eventFirst?first:second;
+ const subjects=[display(person),display(context)];
+ if(r.correctedPerson&&display('person:'+r.correctedPerson)===display(second))subjects[0]+=' · '+person.slice(7).replaceAll('-',' ');
+ return [role||title(newSide&&r.newFamily||r.family),...subjects];
+}
+function draw(){
+ const query=searchKey(el('search').value.trim()),status=el('status').value,f=el('family').value;
+ const visible=items(scope).filter(r=>(!f||f===r.family)&&(!query||searchKey([r.item,r.reason,r.source,r.review?.passage,r.review?.citation,...(r.readings??[]).map(x=>x.citation),...(r.citations??[]),...(r.elsewhere??[]),...describe(r,false),...describe(r,true),...(r.properties??[])].join(' ')).includes(query)));
+ const ordered=Object.keys(categories);
+ const rows=visible.filter(filters[status][1]).sort((a,b)=>ordered.indexOf(a.change)-ordered.indexOf(b.change));
+ const chips=el('chips');chips.replaceChildren();
+ for(const [k,name] of Object.entries(categories)){
+  const n=visible.filter(filters[k][1]).length;
+  if(!n&&k!=='diff'&&status!==k)continue;
+  const btn=add(chips,'button',name,()=>{el('status').value=k;page=0;draw()});
+  btn.className=k+(k===status?' active':'');
+  btn.setAttribute('aria-pressed',String(k===status));
+  btn.disabled=!n;
+  add(btn,'b',fmt(n));
+ }
+ el('heading').textContent=filters[status][0];
+ el('hint').textContent=({answered:'The source attributes a reply to the person. Answering a question does not by itself establish that they witnessed the event.',asked:'The question prompted an account or asked about what happened. It does not establish that the questioner witnessed the event.',supplication:'The prayer names the person. This alone does not establish that they were there.',discussed:'The passage discusses this person. Check the wording before inferring presence, speech or action.',mapped:'Duplicate IDs share one person. A corrected ID replaces a mislabeled baseline entry and counts once.',candidate:'A matching name is a search result. Check the lineage, context and speaker before proposing an identity.',fresh:'These new readings can corroborate people already in the graph.',legacy:'The reader rechecked the original passage for each legacy selection.',gained:'These records match main after enrichment.',lost:'These records matched main only in the earlier build.',proposed:'At least one proposal supports the record. This filter can overlap with disputed evidence.',added:'These additions fall outside the main comparison and do not increase baseline coverage.',missing:'A mention can remain in the source even when the graph lacks a direct link.',held:'Reviewers found the person in the account but held back the event role.',recovered:'Includes proposals. The recovered graph is an earlier research build.'})[status]||'';
+ el('list').replaceChildren();
+ el('prev').disabled=page===0;el('next').disabled=(page+1)*size>=rows.length;
+ el('count').textContent=rows.length?fmt(page*size+1)+'–'+fmt(Math.min((page+1)*size,rows.length))+' of '+fmt(rows.length):'No records for these filters';
+ for(const r of rows.slice(page*size,(page+1)*size)){
+  const tr=add(el('list'),'tr','');tr.className='entry';
+  const a=add(tr,'td','');
+  const toggle=add(a,'button',states[r.change]);
+  toggle.className='expand '+r.change;
+  toggle.setAttribute('aria-expanded','false');
+  add(a,'small',r.scope==='Entities'?title(r.family):r.scope==='Titles'?'Title':r.correctedPerson?'Battle participant':r.newFamily?'Battle role':r.storyCorrection?'Story link':scopes[r.scope]);
+  const badges=evidenceLabels(r);
+  if(badges.length)add(a,'small',badges.join(' · '));
+  for(const side of [false,true]){
+   const cell=add(tr,'td','');
+   cell.dataset.label=side?'New pipeline':'Old pipeline';
+   for(const [i,line] of describe(r,side).entries()){
+    const value=add(cell,i?'small':'bdi',line);
+    value.dir='auto';
+   }
+  }
+  const detail=add(el('list'),'tr','');detail.className='detail';detail.hidden=true;
+  const c=add(detail,'td','');c.colSpan=3;
+  detail.id='detail-'+tr.rowIndex;
+  toggle.setAttribute('aria-controls',detail.id);
+  tr.onclick=()=>{
+    detail.hidden=!detail.hidden;
+    toggle.setAttribute('aria-expanded',String(!detail.hidden));
+    tr.classList.toggle('expanded',!detail.hidden);
+  };
+  add(c,'div',r.reason.replace(/^(?:Same person as|Corrected ID) person:[^.]+\. /,'')).dir='auto';
+  if(r.elsewhere)add(c,'small','Supported elsewhere · '+r.elsewhere.map(reference).join(' · '));
+  if(r.citations?.length)add(c,'small','Graph · '+r.citations.map(reference).join(' · '));
+  if(r.family.startsWith('SPEAKS_IN')){
+   for(const turn of r.locations??[])add(c,'small',turn);
+  }
+  if(!r.extra&&r.source){
+   const sources=r.source.split(', ').filter(x=>/^(hadith:|siyar-alam-al-nubala-risalah:)/.test(x)).map(reference);
+   const source=(sourceViewLabel(r)||sources.join(', '))||(r.source.includes('battles.json#')?'Battle roster':r.scope==='Titles'?'Title record':r.scope==='Entities'?'Entity catalog':'Catalog link');
+   add(c,'small','Main · '+source);
+  }
+  if(r.classification){
+   const {state,detail,name}=r.classification;
+   add(c,'div',name).dir='rtl';
+   add(c,'div',typeLabels[state]+' · '+detail);
+  }
+  if(r.nameAudit){
+    const audit=r.nameAudit;
+    add(c,'div',audit.name+' · '+audit.reason).dir='auto';
+    for(const claim of audit.disputedClaims)add(c,'small','Disputed · '+claim);
+    for(const text of audit.spans){const q=add(c,'blockquote',text);q.lang='ar';q.dir='rtl'}
+  }
+  if(r.candidate){
+    const d=add(c,'details','');d.dir='ltr';
+    add(d,'summary','First candidate · Siyar '+r.candidate.anchor);
+    const quote=add(d,'blockquote',r.candidate.quote);quote.lang='ar';quote.dir='rtl';
+  }
+  for(const reading of r.readings??[]){
+    const d=add(c,'details','');d.dir='ltr';
+    add(d,'summary',r.conflicting?title(reading.predicate)+' · '+reading.citation:r.extra||r.scope!=='Entities'||r.classification||filters.directEvents[1](r)?reference(reading.citation):r.gap==='lead'?'Source lead':reading.reused?'Reused selection':'Additional reading');
+    if(r.conflicting||r.extra&&r.reason!==reading.basis)add(d,'div',reading.basis);
+    if(r.change!=='matched'&&r.readings.length===1)d.open=true;
+    if(r.scope==='Entities'&&!r.classification&&!filters.directEvents[1](r)&&!r.extra){add(d,'small',reading.citation);add(d,'div',reading.basis)}
+    const quote=add(d,'blockquote',reading.passage);quote.lang='ar';quote.dir='rtl';
+  }
+  if(r.review){
+    const d=add(c,'details','');d.dir='ltr';
+    d.open=true;
+    add(d,'summary',roleLabels[r.review.decision]??(r.storyCorrection??(r.proposed?'Proposed role':'Recorded decision')));add(d,'small',reference(r.review.citation));
+    const quote=add(d,'blockquote',r.review.passage);quote.lang='ar';quote.dir='rtl';
+  }
+  if(r.missing.length)add(c,'div','Missing endpoint · '+r.missing.join(', '));
+  const metadata=add(c,'details','');
+  add(metadata,'summary','Record details');
+  for(const [label,values] of [['Record IDs',[r.item,r.newItem||r.canonicalItem].filter(Boolean)],['References',[r.source,r.review?.citation].filter(Boolean)],['Properties',r.properties],[r.candidate?'All candidate paragraphs':'Report locations',r.locations],['Evidence IDs',r.evidence],['Graph IDs',r.edges],['Missing in recovered build',r.missingBefore]])if(values?.length){
+   add(metadata,'small',label);
+   add(metadata,'pre',values.join('\n'));
+  }
+ }
+}
+for(const name of ['status','family','search'])el(name).oninput=()=>{page=0;draw()};
+el('prev').onclick=()=>{page--;draw()};el('next').onclick=()=>{page++;draw()};
+el('scope').onchange=()=>{
+ const current=el('status').value;
+ setScope(el('scope').value);
+ el('status').value=categories[current]&&[...el('status').options].some(o=>o.value===current)?current:'diff';
+ page=0;draw();
+};
+el('reset').onclick=()=>{setScope('any');select('diff')};
+el('status').onchange=()=>el('inspect').scrollIntoView();
+window.onhashchange=render;
+render();
+</script></html>
