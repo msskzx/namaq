@@ -1,0 +1,147 @@
+{
+  "unit": {
+    "id": "siyar-sira-bunyan-al-kaaba",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "63",
+        "heading": "بنيان الكعبة:"
+      },
+      "to": {
+        "page": "71",
+        "heading": "ما عصمه الله به من أمر الجاهلية:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "64",
+      "layer": "MAIN",
+      "exact": "فلما بلغ البنيان موضع الركن، يعني الحجر الأسود، اختصموا فيمن يضعه، وحرصت كل قبيلة على ذلك حتى تحاربوا ومكثوا أربع ليال. ثم إنهم اجتمعوا في المسجد وتناصفوا فزعموا أن أبا أمية بن المغيرة, وكان أسن قريش، قال: اجعلوا بينكم فيما تختلفون أول من يدخل من باب المسجد، ففعلوا، فكان أول من دخل عليهم رسول الله صلى الله عليه وسلم، فلما رأوه قالوا: هذا الأمين رضينا به، فلما انتهى إليهم أخبروه الخبر فقال: \"هاتوا لي ثوبا\". فأتوا به، فأخذ الركن بيده فوضعه في الثوب، ثم قال: \"لتأخذ كل قبيلة بناحية من الثوب، ثم ارفعوه جميعا\". ففعلوا، حتى إذا بلغوا به موضعه وضعه هو صلى الله عليه وسلم بيده وبنى عليه."
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "63",
+      "layer": "MAIN",
+      "exact": "قال ابن إسحاق: فلما بلغ صلى الله عليه وسلم خمسا وثلاثين سنة"
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "65",
+      "layer": "MAIN",
+      "exact": "ويروى عن عروة ومجاهد وغيرهما: أن البيت بني قبل المبعث بخمس عشرة سنة."
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "65",
+      "layer": "MAIN",
+      "exact": "ويروى عن عروة ومجاهد وغيرهما"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "siyar-sira-bunyan-al-kaaba",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_2"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_2",
+      "unit": "siyar-sira-bunyan-al-kaaba",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_4"
+      ],
+      "origin": {
+        "mention": "m_2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_3",
+      "unit": "siyar-sira-bunyan-al-kaaba",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_4"
+      ],
+      "origin": {
+        "mention": "m_3"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_2",
+      "report": "r_2",
+      "spans": [
+        "sp_3"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_3",
+      "report": "r_3",
+      "spans": [
+        "sp_3"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_2",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_2",
+      "parent": "sp_4",
+      "exact": "عروة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_3",
+      "parent": "sp_4",
+      "exact": "مجاهد",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

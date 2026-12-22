@@ -44,7 +44,9 @@ and are marked as such. The rule that governs all of it is
 
 1. `npm run model:coverage -- <unit>` prints the not-modeled sentences, each with its
    reason tag where one applies, and the unresolved names, with a count of each. It exits
-   0 by default and nonzero only with `--strict`.
+   0 by default and nonzero only with `--strict`. A chapter has no printed entry number, so
+   its unit declares `bounds` (the volume, the page and words of its own heading, and those of
+   the next chapter's heading or `VOLUME_END`), and the same check runs over it.
 2. A test over every unit under `data/works/` checks that its pieces rebuild its text
    word for word, and it runs in `npm test`.
 3. A `model:check` rule fails a unit whose volume is missing or not among the source

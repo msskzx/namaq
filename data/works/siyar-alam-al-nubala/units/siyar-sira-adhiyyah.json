@@ -1,0 +1,75 @@
+{
+  "unit": {
+    "id": "siyar-sira-adhiyyah",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "174",
+        "heading": "[ذكر أذية المشركين للنبي صلى الله عليه وسلم وللمسلمين:]"
+      },
+      "to": {
+        "page": "179",
+        "heading": "[ذكر شعب أبي طالب والصحيفة:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "176",
+      "layer": "MAIN",
+      "exact": "إن أول من أظهر إسلامه سبعة: رسول الله صلى الله عليه وسلم، وأبو بكر، وعمار، وأمه سمية، وصهيب، وبلال، والمقداد. فأما رسول الله صلى الله عليه وسلم فمنعه الله بعمه أبي طالب. وأما أبو بكر فمنعه الله بقومه. وأما سائرهم فأخذهم المشركون فألبسوهم أدراع الحديد، وأوقفوهم في الشم، فما من أحد إلا وقد واتاهم على ما أرادوا غير بلال، فإنه هانت عليه نفسه في الله، وهان على قومه، فأعطوه الولدان فجعلوا يطوفون به في شعاب مكة، وهو يقول: أحد أحد. حديث صحيح."
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "176",
+      "layer": "MAIN",
+      "exact": "عن عاصم، عن زر، عن عبد الله، قال: إن أول من أظهر"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "siyar-sira-adhiyyah",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_2"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_2",
+      "exact": "عبد الله",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

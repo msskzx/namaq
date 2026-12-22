@@ -1,0 +1,75 @@
+{
+  "unit": {
+    "id": "siyar-sira-isra",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "197",
+        "heading": "[ذكر الإسراء برسول الله صلى الله عليه وسلم إلى المسجد الأقصى:]"
+      },
+      "to": {
+        "page": "207",
+        "heading": "[ذكر معراج النبي صلى الله عليه وسلم إلى السماء:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "197",
+      "layer": "MAIN",
+      "exact": "قال موسى بن عقبة، عن الزهري: أسري برسول الله صلى الله عليه وسلم إلى بيت المقدس قبل الهجرة بسنة."
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "197",
+      "layer": "MAIN",
+      "exact": "قال موسى بن عقبة، عن الزهري"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "siyar-sira-isra",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_2"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_2",
+      "exact": "الزهري",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

@@ -1,0 +1,75 @@
+{
+  "unit": {
+    "id": "siyar-sira-islam-hamzah",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "137",
+        "heading": "[إسلام حمزة، رضي الله عنه:]"
+      },
+      "to": {
+        "page": "138",
+        "heading": "[إسلام عمر, رضي الله عنه:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "137",
+      "layer": "MAIN",
+      "exact": "حتى إذا قام على رأسه رفع القوس، فضربه بها، فشجه شجة منكرة، ثم قال: أتشتمه! فأنا على دينه أقول ما يقول، فرد على ذلك إن استطعت، فقامت رجال من بني مخزوم إلى حمزة لينصروا أبا جهل، فقال أبو جهل: دعوا أبا عمارة فوالله لقد سببت ابن أخيه سبا قبيحا، وتم حمزة على إسلامه، فلما أسلم، عرفت قريش أن رسول الله صلى الله عليه وسلم قد عز وامتنع، وأن حمزة -رضي الله عنه- سيمنعه، فكفوا بعض الشيء."
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "137",
+      "layer": "MAIN",
+      "exact": "حدثني رجل من أسلم، كان واعية"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "siyar-sira-islam-hamzah",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_2"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_2",
+      "exact": "رجل من أسلم",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

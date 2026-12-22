@@ -99,11 +99,21 @@ export const SpanRecordSchema = SpanSchema.extend({
   layer: z.enum(layers),
 });
 
+const HeadingSchema = z.strictObject({ page: z.string(), heading: z.string() });
+
+// see docs/plans/data-pipeline/plan.md, row 6b
+export const BoundsSchema = z.strictObject({
+  volume: z.number().int(),
+  from: HeadingSchema,
+  to: z.union([HeadingSchema, z.literal('VOLUME_END')]),
+});
+
 export const UnitSchema = z.strictObject({
   id: z.string(),
   work: z.string(),
   type: z.string(),
   numbers: z.record(z.string(), z.string()),
+  bounds: BoundsSchema.optional(),
 });
 
 export const TurnSchema = z.strictObject({

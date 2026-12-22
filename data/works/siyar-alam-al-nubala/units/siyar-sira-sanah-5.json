@@ -1,0 +1,387 @@
+{
+  "unit": {
+    "id": "siyar-sira-sanah-5",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "467",
+        "heading": "[السنة الخامسة من الهجرة:]"
+      },
+      "to": "VOLUME_END"
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "467",
+      "layer": "MAIN",
+      "exact": "[السنة الخامسة من الهجرة:]"
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "486",
+      "layer": "MAIN",
+      "exact": "قال الواقدي: وهي غزوة الأحزاب، وكانت في ذي القعدة."
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "486",
+      "layer": "MAIN",
+      "exact": "قال الواقدي: وهي غزوة الأحزاب"
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "487",
+      "layer": "MAIN",
+      "exact": "فكان جميع الأحزاب عشرة آلاف وأمر الكل إلى أبي سفيان وكان المسلمون في ثلاثة آلاف. هذا كلام الواقدي."
+    },
+    {
+      "id": "sp_5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "487",
+      "layer": "MAIN",
+      "exact": "هذا كلام الواقدي"
+    },
+    {
+      "id": "sp_6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "487",
+      "layer": "MAIN",
+      "exact": "وأما ابن إسحاق فقال: كانت غزوة الخندق في شوال."
+    },
+    {
+      "id": "sp_7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "487",
+      "layer": "MAIN",
+      "exact": "وأما ابن إسحاق فقال: كانت"
+    },
+    {
+      "id": "sp_8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "498",
+      "layer": "MAIN",
+      "exact": "وقال موسى بن عقبة، عن ابن شهاب، أن رسول الله صلى الله عليه وسلم قاتل يوم بدر في رمضان سنة اثنين، ثم قاتل يوم أحد في شوال سنة ثلاث، ثم قاتل يوم الخندق، وهو يوم الأحزاب وبني"
+    },
+    {
+      "id": "sp_9",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "498",
+      "layer": "MAIN",
+      "exact": "وقال موسى بن عقبة، عن ابن شهاب، أن رسول الله"
+    },
+    {
+      "id": "sp_10",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "498",
+      "layer": "MAIN",
+      "exact": "قريظة، في شوال سنة أربع. وكذا قال عروة في حديث ابن لهيعة عن أبي الأسود عنه. كذا قالا: سنة أربع, وقالا: في قصة الخندق إنها كانت بعد أحد بسنتين."
+    },
+    {
+      "id": "sp_11",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "498",
+      "layer": "MAIN",
+      "exact": "وكذا قال عروة في حديث"
+    },
+    {
+      "id": "sp_12",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "498",
+      "layer": "MAIN",
+      "exact": "وقال قتادة من رواية شيبان عنه: كان يوم الأحزاب بعد أحد بسنتين، فهذا هو المقطوع به وقول موسى وعروة إنها في سنة أربع وهم بين، ويشبهه قول عبيد الله، عن نافع، عن ابن عمر: \"عرضني"
+    },
+    {
+      "id": "sp_13",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "498",
+      "layer": "MAIN",
+      "exact": "وقال قتادة من رواية شيبان عنه"
+    },
+    {
+      "id": "sp_14",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "506",
+      "layer": "MAIN",
+      "exact": "[غزوة بني قريظة:]"
+    },
+    {
+      "id": "sp_15",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "506",
+      "layer": "MAIN",
+      "exact": "نادى فينا رسول الله صلى الله عليه وسلم يوم انصرف من الأحزاب أن: \"لا يصلين أحد العصر إلا في بني قريظة\"."
+    },
+    {
+      "id": "sp_16",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "506",
+      "layer": "MAIN",
+      "exact": "وقال جويرية، عن نافع، عن ابن عمر، قال"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_author",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "sp_1",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_2",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_3"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_3",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_5"
+      ],
+      "origin": {
+        "mention": "m_2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_4",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 4,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_7"
+      ],
+      "origin": {
+        "mention": "m_3"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_5",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 5,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_9"
+      ],
+      "origin": {
+        "mention": "m_4"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_6",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 6,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_11"
+      ],
+      "origin": {
+        "mention": "m_5"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_7",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 7,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_13"
+      ],
+      "origin": {
+        "mention": "m_6"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_8",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 8,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_16"
+      ],
+      "origin": {
+        "mention": "m_7"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_author",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_2",
+      "report": "r_2",
+      "spans": [
+        "sp_2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_3",
+      "report": "r_3",
+      "spans": [
+        "sp_4"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_4",
+      "report": "r_4",
+      "spans": [
+        "sp_6"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_5",
+      "report": "r_5",
+      "spans": [
+        "sp_8"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_6",
+      "report": "r_5",
+      "spans": [
+        "sp_10"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_7",
+      "report": "r_6",
+      "spans": [
+        "sp_10"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_8",
+      "report": "r_7",
+      "spans": [
+        "sp_12"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_9",
+      "report": "r_author",
+      "spans": [
+        "sp_14"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_10",
+      "report": "r_8",
+      "spans": [
+        "sp_15"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_3",
+      "exact": "الواقدي",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_2",
+      "parent": "sp_5",
+      "exact": "الواقدي",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_3",
+      "parent": "sp_7",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_4",
+      "parent": "sp_9",
+      "exact": "ابن شهاب",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_5",
+      "parent": "sp_11",
+      "exact": "عروة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_6",
+      "parent": "sp_13",
+      "exact": "قتادة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_7",
+      "parent": "sp_16",
+      "exact": "ابن عمر",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

@@ -67,17 +67,48 @@ function coveredLength(spans: { start: number; end: number }[], start: number, e
   return total;
 }
 
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const lineOf = (heading: string) => new RegExp(`(^|\\n\\n)${literal(heading)}(?=\\n|$)`);
+
+interface Limits {
+  volume: number;
+  first: number;
+  heading: RegExp;
+  headingName: string;
+  stop?: { on: RegExp; page?: string };
+}
+
+function limitsOf(unit: UnitFile['unit'], main: UnitFile['spans']): Limits {
+  if (unit.bounds) {
+    const { volume, from, to } = unit.bounds;
+    return {
+      volume,
+      first: Number(from.page),
+      heading: lineOf(from.heading),
+      headingName: from.heading,
+      stop: to === 'VOLUME_END' ? undefined : { on: lineOf(to.heading), page: to.page },
+    };
+  }
+  const { volume } = main[0];
+  const { printed } = unit.numbers;
+  return {
+    volume,
+    first: Math.min(...main.filter((span) => span.volume === volume).map((span) => Number(span.page))),
+    // The print may break the line after the number (Siyar 1/501: «٨٩» then «- خبيب بن يساف»), or join the dash to the name.
+    heading: new RegExp(`(^|\\n\\n)${printed}(?: |\\n\\n)- ?`),
+    headingName: `${printed} - `,
+    stop: { on: new RegExp(`(^|\\n\\n)${nextNumber(printed)}(?: |\\n\\n)- ?`) },
+  };
+}
+
+export const isBounded = ({ unit }: UnitFile) => Boolean(unit.numbers.printed || unit.bounds);
+
 export function coverageOf(folder: WorkFolder, file: UnitFile, root: string): Coverage {
   const main = file.spans.filter((span) => span.layer === 'MAIN');
   if (main.length === 0) throw new Error(`${file.unit.id}: no MAIN span, so no page to start from`);
   const witness = folder.witnesses.find((w) => w.edition === main[0].edition);
   if (!witness) throw new Error(`${file.unit.id}: edition "${main[0].edition}" has no witness`);
-  const volume = main[0].volume;
-  const printed = file.unit.numbers.printed;
-  // The print may break the line after the number (Siyar 1/501: «٨٩» then «- خبيب بن يساف»), or join the dash to the name.
-  const heading = new RegExp(`(^|\\n\\n)${printed}(?: |\\n\\n)- ?`);
-  const stop = new RegExp(`(^|\\n\\n)${nextNumber(printed)}(?: |\\n\\n)- ?`);
-  const first = Math.min(...main.filter((span) => span.volume === volume).map((span) => Number(span.page)));
+  const { volume, first, heading, headingName, stop } = limitsOf(file.unit, main);
   const manifest = existsSync(join(root, sourcesRoot, witness.slug, 'source.json'))
     ? loadSourceManifest(root, witness.slug)
     : undefined;
@@ -100,18 +131,19 @@ export function coverageOf(folder: WorkFolder, file: UnitFile, root: string): Co
     let start = 0;
     if (page === first) {
       const at = heading.exec(body);
-      if (!at) throw new Error(`${file.unit.id}: heading "${printed} - " not found on page ${page}`);
+      if (!at) throw new Error(`${file.unit.id}: heading "${headingName}" not found on page ${page}`);
       start = at.index + at[1].length;
     }
-    const cut = stop.exec(body.slice(start));
+    const cut = stop && (stop.page === undefined || stop.page === String(page)) ? stop.on.exec(body.slice(start)) : null;
     const end = cut ? start + cut.index + cut[1].length : body.length;
     if (end > start) segments.push({ page: String(page), body, start, end });
+    if (!cut && stop?.page === String(page)) throw new Error(`${file.unit.id}: the closing heading is not on page ${page}`);
     if (cut) {
       ended = true;
       break;
     }
   }
-  if (!ended && lastPage !== undefined && Number(segments[segments.length - 1]?.page) < lastPage) {
+  if (stop && !ended && lastPage !== undefined && Number(segments[segments.length - 1]?.page) < lastPage) {
     throw new Error(`${file.unit.id}: the next entry's heading was not found before the volume ends`);
   }
 

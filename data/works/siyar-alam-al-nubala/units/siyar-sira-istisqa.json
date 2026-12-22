@@ -1,0 +1,91 @@
+{
+  "unit": {
+    "id": "siyar-sira-istisqa",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "54",
+        "heading": "وفاة أمه وكفالة جده وعمه:"
+      },
+      "to": {
+        "page": "56",
+        "heading": "وقد رعى الغنم:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "55",
+      "layer": "MAIN",
+      "exact": "فثاروا إليه فقالوا: يا أبا طالب أقحط الوادي، وأجدب العباد فهلم فاستسق؛ فقال: رويدكم زوال الشمس وهبوب الريح؛ فلما زاغت الشمس أو كادت، خرج أبو طالب معه غلام كأنه شمس دجن تجلت عنه سحابة قتماء، وحوله أغيلمة؛ فأخذه أبو طالب فألصق ظهره بالكعبة، ولاذ بأصبعه الغلام، وبصبصت الأغيلمة حوله وما في السماء قزعة"
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "54",
+      "layer": "MAIN",
+      "exact": "حدثني جلهمة بن عرفطة، قال"
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "56",
+      "layer": "MAIN",
+      "exact": "وههنا وأغدق واغدودق وانفجر له الوادي، وأخصب النادي والبادي، وفي ذلك يقول أبو طالب:"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "siyar-sira-istisqa",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_2"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_2",
+      "report": "r_1",
+      "spans": [
+        "sp_3"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_2",
+      "exact": "جلهمة بن عرفطة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

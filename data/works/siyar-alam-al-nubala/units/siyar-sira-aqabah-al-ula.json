@@ -1,0 +1,119 @@
+{
+  "unit": {
+    "id": "siyar-sira-aqabah-al-ula",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "239",
+        "heading": "[ذكر مبدأ خبر الأنصار والعقبة الأولى:]"
+      },
+      "to": {
+        "page": "247",
+        "heading": "[العقبة الثانية:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "240",
+      "layer": "MAIN",
+      "exact": "وافى الموسم من الأنصار اثنا عشر رجلا، فلقوا رسول الله صلى الله عليه وسلم بالعقبة، وهي \"العقبة الأولى\"، فبايعوا رسول الله صلى الله عليه وسلم على بيعة النساء، وذلك قبل أن تفترض عليهم الحرب، وهم أسعد بن زرارة، وعوف، ومعوذ ابنا الحارث وهما ابن عفراء، وذكوان بن عبد قيس، ورافع بن مالك، وعبادة بن الصامت، ويزيد بن ثعلبة البلوي، وعباس بن عبادة بن نضلة، وقطبة بن عامر، وعقبة بن عامر، وهم من الخزرج، وأبو الهيثم ابن التيهان، وعويم بن ساعدة، وهما من الأوس."
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "240",
+      "layer": "MAIN",
+      "exact": "قال ابن إسحاق: وهم فيما ذكر ستة من الخزرج"
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "241",
+      "layer": "MAIN",
+      "exact": "بايعنا رسول الله صلى الله عليه وسلم ليلة العقبة الأولى، ونحن اثنا عشر رجلا، فبايعناه بيعة النساء على أن لا نشرك بالله شيئا، ولا نسرق، ولا نزني، ولا نقتل أولادنا، ولا نأتي ببهتان نفتريه بين أيدينا وأرجلنا، ولا نعصيه في معروف، وذلك قبل أن تفترض الحرب"
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "241",
+      "layer": "MAIN",
+      "exact": "حدثني عبادة بن الصامت، قال"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "siyar-sira-aqabah-al-ula",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_2"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_2",
+      "unit": "siyar-sira-aqabah-al-ula",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_4"
+      ],
+      "origin": {
+        "mention": "m_2"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_2",
+      "report": "r_2",
+      "spans": [
+        "sp_3"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_2",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_2",
+      "parent": "sp_4",
+      "exact": "عبادة بن الصامت",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}

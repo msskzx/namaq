@@ -1,0 +1,1154 @@
+{
+  "unit": {
+    "id": "siyar-sira-sanah-2",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "297",
+        "heading": "[سنة اثنتين من الهجرة:]"
+      },
+      "to": {
+        "page": "375",
+        "heading": "[ثم دخلت سنة ثلاث من الهجرة:]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "297",
+      "layer": "MAIN",
+      "exact": "[سنة اثنتين من الهجرة:]"
+    },
+    {
+      "id": "sp_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "297",
+      "layer": "MAIN",
+      "exact": "في صفرها غزوة الأبواء، فخرج النبي صلى الله عليه وسلم من المدينة غازيا، واستعمل على المدينة سعد بن عبادة حتى بلغ ودان يريد قريشا وبني ضمرة، فوادع بني ضمرة بن عبد مناة بن كنانة، وعقد ذلك معه سيدهم مخشي بن عمرو، ثم رجع إلى المدينة."
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "297",
+      "layer": "MAIN",
+      "exact": "ثم في أحد الربيعين بعث عمه حمزة في ثلاثين راكبا من المهاجرين إلى سيف البحر من ناحية العيص، فلقي أبا جهل في ثلاث مائة. وقال الزهري: في مائة وثلاثين راكبا. وكان مجدي بن عمرو الجهني وقومه حلفاء الفريقين جميعا، فحجز بينهم مجدي بن عمرو الجهني."
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "297",
+      "layer": "MAIN",
+      "exact": "وبعث في هذه المدة عبيدة بن الحارث بن المطلب بن عبد مناف، في ستين راكبا أو نحوهم من المهاجرين، فنهض حتى بلغ ماء بالحجاز بأسفل ثنية المرة، فلقي بها جمعا من قريش، عليهم عكرمة بن أبي جهل، وقيل مكرز بن حفص، فلم يكن بينهم قتال."
+    },
+    {
+      "id": "sp_5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "وخرج النبي صلى الله عليه وسلم في ربيع الأول غازيا، فاستعمل على المدينة السائب أخا عثمان بن مظعون، حتى بلغ بواط من ناحية رضوى ثم رجع ولم يلق حربا."
+    },
+    {
+      "id": "sp_6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "وخرج غازيا في جمادى الأولى, واستخلف على المدينة أبا سلمة بن عبد الأسد، حتى بلغ العشيرة، فأقام هناك أياما، ووادع بني مدلج. ثم رجع فأقام بالمدينة أياما. والعشيرة من بطن ينبع."
+    },
+    {
+      "id": "sp_7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "وخرج في جمادى الآخرة في طلب كرز بن جابر الفهري، وكان قد أغار على سرح المدينة، فبلغ صلى الله عليه وسلم وادي سَفَوان من ناحية بدر، فلم يلق حربا، وسميت بدرا الأولى، ولم يدرك كُرْزا."
+    },
+    {
+      "id": "sp_8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "وبعث سعد بن أبي وقاص في ثمانية من المهاجرين، فبلغ الخوار، ثم رجع إلى المدينة."
+    },
+    {
+      "id": "sp_9",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "ثم بعث النبي صلى الله عليه وسلم -في رجب- عبد الله بن جحش الأسدي، ومعه ثمانية، وكتب معه كتابا، وأمره أن لا ينظر فيه حتى يسير يومين. فلما قرأ الكتاب وجده: إذا نظرت في كتابي هذا فامض حتى تنزل بين نخلة والطائف، فترصد لنا قريشا، وتعلم لنا من أخبارهم. فلما نظر عبد الله في الكتاب قال لأصحابه: قد أمرني رسول الله صلى الله عليه وسلم أن"
+    },
+    {
+      "id": "sp_10",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "قال عروة: ثم بعث النبي"
+    },
+    {
+      "id": "sp_11",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "300",
+      "layer": "MAIN",
+      "exact": "وأنكر النبي صلى الله عليه وسلم قتل ابن الحضرمي، فنزلت: {يَسْأَلونَكَ عَنِ الشَّهْرِ الْحَرَامِ قِتَالٍ فِيهِ قُلْ قِتَالٌ فِيهِ كَبِيرٌ} [البقرة: ٢١٧] ، وقبل النبي صلى الله عليه وسلم الفداء في الأسيرين فأما"
+    },
+    {
+      "id": "sp_12",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "301",
+      "layer": "MAIN",
+      "exact": "وصرفت القبلة في رجب، أو قريبا منه، والله أعلم."
+    },
+    {
+      "id": "sp_13",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "301",
+      "layer": "MAIN",
+      "exact": "[غزوة بدر الكبرى: من السيرة لابن إسحاق، رواية البكائي]"
+    },
+    {
+      "id": "sp_14",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "وهو صلى الله عليه وسلم في العريش، ومعه أبو بكر، وذلك يوم الجمعة صبيحة سبع عشرة رمضان."
+    },
+    {
+      "id": "sp_15",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "301",
+      "layer": "MAIN",
+      "exact": "قال ابن إسحاق: سمع النبي"
+    },
+    {
+      "id": "sp_16",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "إن وقعة بدر صبيحة يوم الجمعة سابع عشر رمضان. وقال قرة بن خالد: سألت عبد الرحمن بن القاسم عن ليلة القدر، فقال: كان زيد بن ثابت يعظم سابع عشرة ويقول: هي وقعة بدر. وكذلك قال إسماعيل السدي وغيره في تاريخ يوم بدر، وقاله عروة بن الزبير، ورواه خالد بن عبد الله الواسطي عن عمرو بن يحيى عن عامر بن عبد الله بن الزبير عن أبيه عن عامر بن ربيعة قال: كانت صبيحة بدر سبع عشرة من رمضان؛ لكن روى قتيبة عن جرير عن الأعمش عن إبراهيم عن الأسود عن ابن مسعود في ليلة القدر قال: تحروها لإحدى عشرة بقين، صبيحتها يوم بدر، كذا قال ابن مسعود والمشهور ما قبله."
+    },
+    {
+      "id": "sp_17",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "قال سفيان، عن قتادة"
+    },
+    {
+      "id": "sp_18",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "كان زيد بن ثابت يعظم"
+    },
+    {
+      "id": "sp_19",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "وكذلك قال إسماعيل السدي"
+    },
+    {
+      "id": "sp_20",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "وقاله عروة بن الزبير"
+    },
+    {
+      "id": "sp_21",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "324",
+      "layer": "MAIN",
+      "exact": "وكنا -أصحاب محمد- نتحدث أن عدة أهل بدر ثلاثمائة وبضعة عشر، كعدة أصحاب طالوت الذين جازوا معه النهر، وما جازه إلا مؤمن. أخرجه البخاري."
+    },
+    {
+      "id": "sp_22",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "324",
+      "layer": "MAIN",
+      "exact": "سمعت البراء يقول: استصغرت"
+    },
+    {
+      "id": "sp_23",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "325",
+      "layer": "MAIN",
+      "exact": "فلما سرنا يوما أو يومين أمرنا أن نتعاد، ففعلنا، فإذا نحن ثلاثمائة وثلاثة عشر رجلا، فأخبرناه بعدتنا، فسر بذلك وحمد الله، وقال: \"عدة أصحاب طالوت\"."
+    },
+    {
+      "id": "sp_24",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "325",
+      "layer": "MAIN",
+      "exact": "أنه سمع أبا أيوب الأنصاري يقول"
+    },
+    {
+      "id": "sp_25",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "325",
+      "layer": "MAIN",
+      "exact": "أن رسول الله صلى الله عليه وسلم خرج يوم بدر بثلاثمائة وخمسة عشر من المقاتلة كما خرج طالوت فدعا لهم رسول الله صلى الله عليه وسلم حين خرج فقال: \"اللهم إنهم حفاة فاحملهم، اللهم إنهم عراة فاكسهم، اللهم إنهم جياع فأشبعهم\". ففتح الله لهم، فانقلبوا وما منهم رجل إلا وقد رجع بجمل أو جملين، واكتسوا وشبعوا."
+    },
+    {
+      "id": "sp_26",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "325",
+      "layer": "MAIN",
+      "exact": "عن أبي عبد الرحمن الحبلي، عن عبد الله بن عمرو"
+    },
+    {
+      "id": "sp_27",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "330",
+      "layer": "MAIN",
+      "exact": "لما كان يوم بدر نظر رسول الله صلى الله عليه وسلم إلى المشركين وهم ألف, وأصحابه ثلاثمائة وتسعة عشر رجلا. فاستقبل القبلة ثم مد يديه فجعل يهتف بربه مادا يديه مستقبل القبلة حتى سقط رداؤه، فأتاه أبو بكر فأخذ رداءه فألقاه على منكبيه، ثم التزمه من ورائه فقال: يا نبي الله كفاك مناشدتك ربك فإنه سينجز لك ما وعدك فأنزل الله: {إِذْ تَسْتَغِيثُونَ رَبَّكُمْ فَاسْتَجَابَ لَكُمْ أَنِّي مُمِدُّكُمْ بِأَلْفٍ مِنَ الْمَلائِكَةِ مُرْدِفِينَ} [الأنفال: ٩] ، فأمده الله بالملائكة فحدثني ابن"
+    },
+    {
+      "id": "sp_28",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "330",
+      "layer": "MAIN",
+      "exact": "حدثني ابن عباس، عن عمر، قال"
+    },
+    {
+      "id": "sp_29",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "330",
+      "layer": "MAIN",
+      "exact": "فقتلوا يومئذ سبعين، وأسروا سبعين. أخرجه مسلم."
+    },
+    {
+      "id": "sp_30",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "330",
+      "layer": "MAIN",
+      "exact": "حدثني ابن عباس قال: بينما"
+    },
+    {
+      "id": "sp_31",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "345",
+      "layer": "MAIN",
+      "exact": "فخرجوا بخمسين وتسعمائة مقاتل، وساقوا مائة فرس, ولم يتركوا كارها للخروج. فأشخصوا العباس بن عبد المطلب، ونوفل بن الحارث، وطالب بن أبي طالب، وأخاه عقيلا، إلى أن نزلوا الجحفة."
+    },
+    {
+      "id": "sp_32",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "344",
+      "layer": "MAIN",
+      "exact": "عن موسى بن عقبة قال: قال ابن شهاب"
+    },
+    {
+      "id": "sp_33",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "345",
+      "layer": "MAIN",
+      "exact": "ورجع حين رجع من ثنية الوداع، فنفر في ثلاثمائة وثلاثة عشر"
+    },
+    {
+      "id": "sp_34",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "وقال هو وابن عقبة: إن عدد من قتل من المسلمين ستة من قريش، وثمانية من الأنصار."
+    },
+    {
+      "id": "sp_35",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "وقال هو وابن عقبة"
+    },
+    {
+      "id": "sp_36",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "وقال ابن إسحاق: استشهد أربعة من قريش وسبعة من الأنصار. وقتل من المشركين بضعة وأربعون، وكانت الأسارى أربعة وأربعين أسيرا."
+    },
+    {
+      "id": "sp_37",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "وقال ابن إسحاق: استشهد"
+    },
+    {
+      "id": "sp_38",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "352",
+      "layer": "MAIN",
+      "exact": "أصاب النبي صلى الله عليه وسلم وأصحابه من المشركين يوم بدر أربعين ومائة؛ سبعين أسيرا وسبعين قتيلا، وأصابوا منا يوم أحد سبعين."
+    },
+    {
+      "id": "sp_39",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "حديث البراء الذي في البخاري؛ قال"
+    },
+    {
+      "id": "sp_40",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "361",
+      "layer": "MAIN",
+      "exact": "بنت النبي صلى الله عليه وسلم فتوفيت في العشر الأخير من رمضان يوم قدوم المسلمين المدينة من بدر، وضرب له النبي صلى الله عليه وسلم بسهمه وأجره."
+    },
+    {
+      "id": "sp_41",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "362",
+      "layer": "MAIN",
+      "exact": "وفي رمضان: فرض الله صوم رمضان, ونسخ فرضية يوم عاشوراء. وفي آخره: فرضت الفطرة."
+    },
+    {
+      "id": "sp_42",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "363",
+      "layer": "MAIN",
+      "exact": "وفيها توفي أبو السائب عثمان بن مظعون -رضي الله عنه- ابن حبيب بن وهب بن حذافة بن جمح الجمحي، بعد بدر بيسير. وقد شهدها هو وأخواه: قدامة، وعبد الله."
+    },
+    {
+      "id": "sp_43",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "363",
+      "layer": "MAIN",
+      "exact": "وعثمان هذا أحد السابقين، أسلم بعد ثلاثة عشر رجلا، وهاجر إلى الحبشة الهجرة الأولى، ولما قدم أجاره الوليد بن المغيرة أياما. ثم رد على الوليد جواره. وكان صواما قواما قانتا لله."
+    },
+    {
+      "id": "sp_44",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "370",
+      "layer": "MAIN",
+      "exact": "لم يقم رسول الله صلى الله عليه وسلم، منصرفه عن بدر بالمدينة، إلا سبعة أيام. ثم خرج بنفسه يريد بني سليم, واستخلف على المدينة سباع عرفطة الغفاري, وقيل: ابن أم مكتوم. فبلغ ماء يقال له: الكدر، فأقام عليه ثلاثا, ثم انصرف, ولم يلق أحدا."
+    },
+    {
+      "id": "sp_45",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "370",
+      "layer": "MAIN",
+      "exact": "قال ابن إسحاق: لم يقم"
+    },
+    {
+      "id": "sp_46",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "371",
+      "layer": "MAIN",
+      "exact": "كان أبو سفيان بن حرب، حين بلغه وقعة بدر، نذر أن لا يمس رأسه دهن ولا غسل، ولا يقرب أهله، حتى يغزو محمدا ويحرق في طوائف المدينة فخرج من مكة سرا خائفا، في ثلاثين فارسا, ليحل يمينه. حتى نزل بجبل من جبال المدينة يقال له: نبت فبعث رجلا أو رجلين من أصحابه، وأمرهما أن يحرقا أدنى نخل يأتيانه من نخل المدينة فوجدا صورا من صيران نخل العريض. فأحرقا فيها وانطلقا، وانطلق أبو سفيان مسرعا."
+    },
+    {
+      "id": "sp_47",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "371",
+      "layer": "MAIN",
+      "exact": "قال موسى بن عقبة، عن ابن شهاب"
+    },
+    {
+      "id": "sp_48",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "372",
+      "layer": "MAIN",
+      "exact": "وركب المسلمون في آثارهم، فأعجزوهم وتركوا أزوادهم، فسميت غزوة أبي سفيان: غزوة السويق."
+    },
+    {
+      "id": "sp_49",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "372",
+      "layer": "MAIN",
+      "exact": "ابن لهيعة عن أبي الأسود، عن عروة، وقال"
+    },
+    {
+      "id": "sp_50",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "372",
+      "layer": "MAIN",
+      "exact": "وفيها تزوج علي -رضي الله عنه- بفاطمة الزهراء، رضي الله عنها."
+    },
+    {
+      "id": "sp_51",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "373",
+      "layer": "MAIN",
+      "exact": "فقال: \"ما فعلت درع سلحتكها\"؟. فوالذي نفس علي بيده إنها لحطيمة ما ثمنها أربعة دراهم, فقلت: عندي. فقال: \"قد زوجتكها, فابعث إليَّ بها\". فإن كانت لصداق فاطمة، رضي الله عنها."
+    },
+    {
+      "id": "sp_52",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "373",
+      "layer": "MAIN",
+      "exact": "عن مجاهد، عن علي -رضي الله عنه- قال"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_author",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "sp_1",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_2",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_10"
+      ],
+      "origin": {
+        "mention": "m_1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_3",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_15"
+      ],
+      "origin": {
+        "mention": "m_2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_4",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 4,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_17"
+      ],
+      "origin": {
+        "mention": "m_3"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_5",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 5,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_18"
+      ],
+      "origin": {
+        "mention": "m_4"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_6",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 6,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_19"
+      ],
+      "origin": {
+        "mention": "m_5"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_7",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 7,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_20"
+      ],
+      "origin": {
+        "mention": "m_6"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_8",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 8,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_22"
+      ],
+      "origin": {
+        "mention": "m_7"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_9",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 9,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_24"
+      ],
+      "origin": {
+        "mention": "m_8"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_10",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 10,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_26"
+      ],
+      "origin": {
+        "mention": "m_9"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_11",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 11,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_28"
+      ],
+      "origin": {
+        "mention": "m_10"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_12",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 12,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_30"
+      ],
+      "origin": {
+        "mention": "m_11"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_13",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 13,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_32"
+      ],
+      "origin": {
+        "mention": "m_12"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_14",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 14,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_35"
+      ],
+      "origin": {
+        "mention": "m_13"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_15",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 15,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_35"
+      ],
+      "origin": {
+        "mention": "m_14"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_16",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 16,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_37"
+      ],
+      "origin": {
+        "mention": "m_15"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_17",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 17,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_39"
+      ],
+      "origin": {
+        "mention": "m_16"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_18",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 18,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_45"
+      ],
+      "origin": {
+        "mention": "m_17"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_19",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 19,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_47"
+      ],
+      "origin": {
+        "mention": "m_18"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_20",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 20,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_49"
+      ],
+      "origin": {
+        "mention": "m_19"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_21",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 21,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_52"
+      ],
+      "origin": {
+        "mention": "m_20"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_author",
+      "spans": [
+        "sp_1"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_2",
+      "report": "r_author",
+      "spans": [
+        "sp_2"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_3",
+      "report": "r_author",
+      "spans": [
+        "sp_3"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_4",
+      "report": "r_author",
+      "spans": [
+        "sp_4"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_5",
+      "report": "r_author",
+      "spans": [
+        "sp_5"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_6",
+      "report": "r_author",
+      "spans": [
+        "sp_6"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_7",
+      "report": "r_author",
+      "spans": [
+        "sp_7"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_8",
+      "report": "r_author",
+      "spans": [
+        "sp_8"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_9",
+      "report": "r_2",
+      "spans": [
+        "sp_9"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_10",
+      "report": "r_2",
+      "spans": [
+        "sp_11"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_11",
+      "report": "r_author",
+      "spans": [
+        "sp_12"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_12",
+      "report": "r_author",
+      "spans": [
+        "sp_13"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_13",
+      "report": "r_3",
+      "spans": [
+        "sp_14"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_14",
+      "report": "r_4",
+      "spans": [
+        "sp_16"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_15",
+      "report": "r_5",
+      "spans": [
+        "sp_16"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_16",
+      "report": "r_6",
+      "spans": [
+        "sp_16"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_17",
+      "report": "r_7",
+      "spans": [
+        "sp_16"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_18",
+      "report": "r_8",
+      "spans": [
+        "sp_21"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_19",
+      "report": "r_9",
+      "spans": [
+        "sp_23"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_20",
+      "report": "r_10",
+      "spans": [
+        "sp_25"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_21",
+      "report": "r_11",
+      "spans": [
+        "sp_27"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_22",
+      "report": "r_12",
+      "spans": [
+        "sp_29"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_23",
+      "report": "r_13",
+      "spans": [
+        "sp_31"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_24",
+      "report": "r_13",
+      "spans": [
+        "sp_33"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_25",
+      "report": "r_14",
+      "spans": [
+        "sp_34"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_26",
+      "report": "r_15",
+      "spans": [
+        "sp_34"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_27",
+      "report": "r_16",
+      "spans": [
+        "sp_36"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_28",
+      "report": "r_17",
+      "spans": [
+        "sp_38"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_29",
+      "report": "r_author",
+      "spans": [
+        "sp_40"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_30",
+      "report": "r_author",
+      "spans": [
+        "sp_41"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_31",
+      "report": "r_author",
+      "spans": [
+        "sp_42"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_32",
+      "report": "r_author",
+      "spans": [
+        "sp_43"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_33",
+      "report": "r_18",
+      "spans": [
+        "sp_44"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_34",
+      "report": "r_19",
+      "spans": [
+        "sp_46"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_35",
+      "report": "r_20",
+      "spans": [
+        "sp_48"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_36",
+      "report": "r_author",
+      "spans": [
+        "sp_50"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_37",
+      "report": "r_21",
+      "spans": [
+        "sp_51"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_1",
+      "parent": "sp_10",
+      "exact": "عروة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_2",
+      "parent": "sp_15",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_3",
+      "parent": "sp_17",
+      "exact": "قتادة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_4",
+      "parent": "sp_18",
+      "exact": "زيد بن ثابت",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_5",
+      "parent": "sp_19",
+      "exact": "إسماعيل السدي",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_6",
+      "parent": "sp_20",
+      "exact": "عروة بن الزبير",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_7",
+      "parent": "sp_22",
+      "exact": "البراء",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_8",
+      "parent": "sp_24",
+      "exact": "أبا أيوب الأنصاري",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_9",
+      "parent": "sp_26",
+      "exact": "عبد الله بن عمرو",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_10",
+      "parent": "sp_28",
+      "exact": "عمر",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_11",
+      "parent": "sp_30",
+      "exact": "ابن عباس",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_12",
+      "parent": "sp_32",
+      "exact": "موسى بن عقبة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_13",
+      "parent": "sp_35",
+      "exact": "هو",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_14",
+      "parent": "sp_35",
+      "exact": "ابن عقبة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_15",
+      "parent": "sp_37",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_16",
+      "parent": "sp_39",
+      "exact": "البراء",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_17",
+      "parent": "sp_45",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_18",
+      "parent": "sp_47",
+      "exact": "ابن شهاب",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_19",
+      "parent": "sp_49",
+      "exact": "عروة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_20",
+      "parent": "sp_52",
+      "exact": "علي",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [],
+  "assertions": []
+}
