@@ -1,0 +1,137 @@
+[
+  {
+    "id": "EXPLAINS_AYAH",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "تفسير الآية",
+    "definition": "Reserved for an explanation of a verse",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 20,
+    "shape": "reserved",
+    "evidence": "statement+endpoints",
+    "from": [
+      "HADITH",
+      "COMMENTARY"
+    ],
+    "to": [
+      "AYAH"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "ABOUT_AYAH",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "آية في شأنه",
+    "definition": "A verse reported to concern the person",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 26,
+    "shape": "classified",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "AYAH"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "REVEALED_ABOUT",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "نزلت فيه",
+    "definition": "Revelation explicitly attributed to the person’s circumstances",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 27,
+    "shape": "classified",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "AYAH"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "RECITED_IN",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "تليت في",
+    "definition": "A verse explicitly recited during an event",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 43,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "AYAH"
+    ],
+    "to": [
+      "EVENT"
+    ],
+    "qualifiers": [
+      "range",
+      "report"
+    ]
+  },
+  {
+    "id": "REVEALED_ABOUT_EVENT",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "نزلت في شأن الحدث",
+    "definition": "An attributed report explicitly links revelation to a particular event",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 44,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "AYAH"
+    ],
+    "to": [
+      "EVENT"
+    ],
+    "qualifiers": [
+      "range",
+      "report"
+    ]
+  },
+  {
+    "id": "HAS_READING",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "وردت فيها قراءة",
+    "definition": "An attested reading at a specific verse locus",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 45,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "AYAH"
+    ],
+    "to": [
+      "READING"
+    ],
+    "qualifiers": [
+      "locus"
+    ]
+  }
+]

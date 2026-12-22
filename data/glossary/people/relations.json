@@ -1,0 +1,252 @@
+[
+  {
+    "id": "CHILD_OF",
+    "kind": "relation",
+    "domain": "people",
+    "label": "البنوة",
+    "definition": "The subject is a child of the object",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 15,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [],
+    "reverseLabel": "الأبوة أو الأمومة"
+  },
+  {
+    "id": "MARRIED",
+    "kind": "relation",
+    "domain": "people",
+    "label": "الزواج",
+    "definition": "The source reports a marriage between the two people",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 16,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [],
+    "inverse": "MARRIED"
+  },
+  {
+    "id": "PATERNAL_COUSIN",
+    "kind": "relation",
+    "domain": "people",
+    "label": "قرابة أبناء العمومة",
+    "definition": "Cousin tie retaining the exact kin term and its direction",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 23,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [
+      "word"
+    ]
+  },
+  {
+    "id": "SIBLING_OF",
+    "kind": "relation",
+    "domain": "people",
+    "label": "الأخوّة",
+    "definition": "A stated sibling tie. Record full, paternal half, maternal half or unspecified only as supported by the passage",
+    "adr": "0022",
+    "revision": 2,
+    "status": "active",
+    "handler": "manual",
+    "order": 24,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [
+      "kinship"
+    ],
+    "inverse": "SIBLING_OF"
+  },
+  {
+    "id": "COMPANION_OF",
+    "kind": "relation",
+    "domain": "people",
+    "label": "المصاحبة",
+    "definition": "The subject accompanied a specific person",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 25,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "PACT_BROTHER",
+    "kind": "relation",
+    "domain": "people",
+    "label": "المؤاخاة",
+    "definition": "Two people explicitly paired by a pact of brotherhood",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 30,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [],
+    "inverse": "PACT_BROTHER"
+  },
+  {
+    "id": "MILK_SIBLING_OF",
+    "kind": "relation",
+    "domain": "people",
+    "label": "الأخوّة من الرضاعة",
+    "definition": "Two people expressly described as milk siblings",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 31,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [],
+    "inverse": "MILK_SIBLING_OF"
+  },
+  {
+    "id": "MAWLA_OF",
+    "kind": "relation",
+    "domain": "people",
+    "label": "الولاء",
+    "definition": "Client to patron in an explicitly directed wala relationship",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 32,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [
+      "word"
+    ]
+  },
+  {
+    "id": "CALLED_TO_ISLAM",
+    "kind": "relation",
+    "domain": "people",
+    "label": "الدعوة إلى الإسلام",
+    "definition": "Caller to the person explicitly invited to Islam",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 33,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [
+      "response"
+    ]
+  },
+  {
+    "id": "AFFILIATED_WITH",
+    "kind": "relation",
+    "domain": "people",
+    "label": "الانتماء القبلي",
+    "definition": "A named person explicitly affiliated with a tribe or clan",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 34,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "TRIBE"
+    ],
+    "qualifiers": [
+      "basis"
+    ]
+  },
+  {
+    "id": "KIN_OF",
+    "kind": "relation",
+    "domain": "people",
+    "label": "قرابة منصوصة",
+    "definition": "Direct testimony of extended or step kinship outside the dedicated family predicates",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 35,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [
+      "word",
+      "side",
+      "degree"
+    ]
+  }
+]

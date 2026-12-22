@@ -1,0 +1,731 @@
+[
+  {
+    "id": "prompt.CHILD_OF",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "النسب",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "CHILD_OF",
+    "evidence": "reading only",
+    "include": [
+      "ابن",
+      "بنت"
+    ],
+    "exclude": [
+      "ابن عم",
+      "ابن عمة"
+    ],
+    "context": "Read the name and identify the parent independently."
+  },
+  {
+    "id": "prompt.PATERNAL_COUSIN",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "لفظ القرابة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "PATERNAL_COUSIN",
+    "evidence": "reading only",
+    "include": [
+      "ابن عم",
+      "ابن عمة"
+    ],
+    "exclude": [
+      "من رهطه"
+    ],
+    "context": "Record the exact term and whose relative it describes."
+  },
+  {
+    "id": "prompt.SIBLING_OF",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الأخوّة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "SIBLING_OF",
+    "evidence": "reading only",
+    "include": [
+      "شقيق",
+      "أخوه لأبيه",
+      "أخته لأمه"
+    ],
+    "exclude": [
+      "من الرضاعة",
+      "آخى بينهما"
+    ],
+    "context": "Keep the exact term. Silence about one parent leaves the type unspecified. Preserve the wording in evidence until the adapter supports a separate qualifier."
+  },
+  {
+    "id": "prompt.PACT_BROTHER",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "المؤاخاة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "PACT_BROTHER",
+    "evidence": "reading only",
+    "include": [
+      "آخى بين",
+      "كان أخاه في المؤاخاة"
+    ],
+    "exclude": [
+      "أخوه لأمه"
+    ],
+    "context": "Identify both parties and the pact. The person arranging it is a separate role."
+  },
+  {
+    "id": "prompt.MILK_SIBLING_OF",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الأخوّة من الرضاعة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "MILK_SIBLING_OF",
+    "evidence": "reading only",
+    "include": [
+      "أخوه من الرضاعة",
+      "أخته من الرضاع"
+    ],
+    "exclude": [
+      "أخوه لأبيه"
+    ],
+    "context": "Require explicit milk kinship. A shared household alone is insufficient."
+  },
+  {
+    "id": "prompt.MAWLA_OF",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الولاء",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "MAWLA_OF",
+    "evidence": "reading only",
+    "include": [
+      "مولى",
+      "والى"
+    ],
+    "exclude": [
+      "مولى غير معين"
+    ],
+    "context": "Resolve the direction from the passage. Retain the wording and leave ambiguous roles unresolved. Do not infer manumission."
+  },
+  {
+    "id": "prompt.CALLED_TO_ISLAM",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الدعوة إلى الإسلام",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "CALLED_TO_ISLAM",
+    "evidence": "reading only",
+    "include": [
+      "دعاه إلى الإسلام",
+      "أسلم بدعائه"
+    ],
+    "exclude": [
+      "أسلم معه"
+    ],
+    "context": "Record acceptance only if stated. Preserve who called whom and any explicit response."
+  },
+  {
+    "id": "prompt.AFFILIATED_WITH",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الانتماء القبلي",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "AFFILIATED_WITH",
+    "evidence": "reading only",
+    "include": [
+      "من بني",
+      "حليف بني"
+    ],
+    "exclude": [
+      "تشابه النسبة"
+    ],
+    "context": "Preserve descent, alliance or clientage as stated. Never infer lineage from a name alone."
+  },
+  {
+    "id": "prompt.KIN_OF",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "قرابة منصوصة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "KIN_OF",
+    "evidence": "reading only",
+    "include": [
+      "خاله",
+      "عمه",
+      "سبطه",
+      "أبو زوجته",
+      "ابن أخيه",
+      "ابن خاله"
+    ],
+    "exclude": [
+      "ابنه",
+      "أخوه الشقيق"
+    ],
+    "context": "Require the exact directed kin term and both identities. Preserve side and degree. Leave ambiguous terms open. Do not synthesize intermediate parents or duplicate a derived path."
+  },
+  {
+    "id": "prompt.name.full",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الاسم الكامل",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "name.full",
+    "evidence": "reading only",
+    "include": [
+      "اسمه",
+      "هو ابن",
+      "بن",
+      "بنت"
+    ],
+    "exclude": [
+      "عن ابن"
+    ],
+    "context": "Read the entry heading and opening lineage. Keep the full printed name and resolve the immediate parent separately. Check whose name occurs in a chain."
+  },
+  {
+    "id": "prompt.name.kunya",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الكنية",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "name.kunya",
+    "evidence": "reading only",
+    "include": [
+      "يكنى",
+      "كنيته",
+      "أبو",
+      "أم",
+      "أبا",
+      "أبي"
+    ],
+    "exclude": [
+      "أم المؤمنين",
+      "أم القرى"
+    ],
+    "context": "Identify the bearer and keep each attested kunya. Check whether the words describe a parent, a title or a place."
+  },
+  {
+    "id": "prompt.name.laqab",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "اللقب",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "name.laqab",
+    "evidence": "reading only",
+    "include": [
+      "لقبه",
+      "لقب",
+      "يلقب",
+      "كان يقال له"
+    ],
+    "exclude": [
+      "كنيته",
+      "أمير المؤمنين"
+    ],
+    "context": "Require a byname used to identify this person. Distinguish a kunya, an office and a title held by several people."
+  },
+  {
+    "id": "prompt.name.variant",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "صيغة أخرى للاسم",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "name.variant",
+    "evidence": "reading only",
+    "include": [
+      "يقال اسمه",
+      "اختلف في اسمه",
+      "قيل اسمه",
+      "اسمه وقيل",
+      "ويقال له"
+    ],
+    "exclude": [
+      "اختلف في نسبه"
+    ],
+    "context": "Keep the alternative wording with its source. Verify that both names refer to the same person."
+  },
+  {
+    "id": "prompt.appearance",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الصفة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "appearance",
+    "evidence": "reading only",
+    "include": [
+      "كان طويلا",
+      "كان قصيرا",
+      "أسمر",
+      "شديد الأدمة",
+      "كبير اللحية",
+      "أبيض",
+      "ربعة",
+      "آدم اللون"
+    ],
+    "exclude": [
+      "طويل القيام",
+      "أبيض القلب"
+    ],
+    "context": "Identify the person described and quote the physical trait. Exclude figurative descriptions and habits."
+  },
+  {
+    "id": "prompt.virtue",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "المنقبة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "virtue",
+    "evidence": "reading only",
+    "include": [
+      "من فضائله",
+      "من مناقبه",
+      "نعم الرجل",
+      "خير الناس",
+      "بشره بالجنة",
+      "أحب الناس",
+      "فضيلة"
+    ],
+    "exclude": [
+      "ليس من فضائله"
+    ],
+    "context": "Record one distinction per statement in the speaker’s own words. Require praise or a deed that raises the person’s standing. A plain biographical fact is insufficient."
+  },
+  {
+    "id": "prompt.born.year",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "سنة الميلاد",
+    "definition": "Manual reading cues only",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "born.year",
+    "evidence": "reading only",
+    "include": [
+      "ولد سنة",
+      "مولده سنة",
+      "ولد عام",
+      "ولد في سنة",
+      "مولده في"
+    ],
+    "exclude": [
+      "ولدت له"
+    ],
+    "context": "Read the birth year from the statement about the subject. Leave relative dates unresolved unless the date reader supports them."
+  },
+  {
+    "id": "prompt.born.month",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "شهر الميلاد",
+    "definition": "Manual reading cues only",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "born.month",
+    "evidence": "reading only",
+    "include": [
+      "ولد في",
+      "ولد شهر",
+      "مولده في",
+      "ولد ليلة"
+    ],
+    "exclude": [
+      "ولد في مكة"
+    ],
+    "context": "Require a named birth month and keep it on the birth statement. A place alone supplies no date."
+  },
+  {
+    "id": "prompt.born.day",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "يوم الميلاد",
+    "definition": "Manual reading cues only",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "born.day",
+    "evidence": "reading only",
+    "include": [
+      "ولد يوم",
+      "ولد ليلة",
+      "كان مولده يوم",
+      "ولدت يوم"
+    ],
+    "exclude": [
+      "يوم ولد"
+    ],
+    "context": "Check the printed day with the date reader. A weekday alone supplies no day number."
+  },
+  {
+    "id": "prompt.died.year",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "سنة الوفاة",
+    "definition": "Manual reading cues only",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "died.year",
+    "evidence": "reading only",
+    "include": [
+      "مات سنة",
+      "توفي سنة",
+      "توفي في سنة",
+      "وفاته سنة",
+      "قتل سنة",
+      "مات في سنة"
+    ],
+    "exclude": [
+      "مات أبوه"
+    ],
+    "context": "Identify the deceased and read the year from the quotation. Keep conflicting dates attributed separately."
+  },
+  {
+    "id": "prompt.died.month",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "شهر الوفاة",
+    "definition": "Manual reading cues only",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "died.month",
+    "evidence": "reading only",
+    "include": [
+      "توفي في",
+      "مات في",
+      "قتل في",
+      "وفاته في",
+      "توفي شهر"
+    ],
+    "exclude": [
+      "مات في المدينة"
+    ],
+    "context": "Require a named month in the death account. Keep it on the same statement as the year when given."
+  },
+  {
+    "id": "prompt.died.day",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "يوم الوفاة",
+    "definition": "Manual reading cues only",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "died.day",
+    "evidence": "reading only",
+    "include": [
+      "توفي يوم",
+      "مات يوم",
+      "توفي ليلة",
+      "مات ليلة",
+      "قتل يوم"
+    ],
+    "exclude": [
+      "يوم بدر",
+      "يوم أحد"
+    ],
+    "context": "Require a readable calendar day. An event name or weekday alone cannot establish the number."
+  },
+  {
+    "id": "prompt.died.place",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "مكان الوفاة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "died.place",
+    "evidence": "reading only",
+    "include": [
+      "مات بالمدينة",
+      "توفي بالمدينة",
+      "مات بمكة",
+      "توفي بمكة",
+      "مات في",
+      "توفي في",
+      "مات بالشام"
+    ],
+    "exclude": [
+      "دفن في",
+      "قبره"
+    ],
+    "context": "Keep the wording that locates the death. Distinguish burial, residence and the place where the news arrived."
+  },
+  {
+    "id": "prompt.died.age",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "العمر عند الوفاة",
+    "definition": "Manual reading cues only",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "died.age",
+    "evidence": "reading only",
+    "include": [
+      "مات وهو ابن",
+      "توفي وهو ابن",
+      "مات وله",
+      "توفي وله",
+      "عمره يوم مات",
+      "عاش",
+      "ابن سبعين سنة"
+    ],
+    "exclude": [
+      "عاش بعده"
+    ],
+    "context": "Check the age at death against the quote. Do not turn a duration after another event into a lifespan."
+  },
+  {
+    "id": "prompt.islam.age",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "العمر عند الإسلام",
+    "definition": "Manual reading cues only",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "islam.age",
+    "evidence": "reading only",
+    "include": [
+      "أسلم وهو ابن",
+      "أسلم وله",
+      "أسلمت وأنا ابن",
+      "أسلمت وأنا",
+      "أسلم وهو يومئذ"
+    ],
+    "exclude": [
+      "مضى على إسلامه"
+    ],
+    "context": "Require the age when this person accepted Islam. Distinguish years since conversion."
+  },
+  {
+    "id": "prompt.title",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "اللقب المنسوب",
+    "definition": "Manual reading cues only",
+    "adr": "0025",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "title",
+    "evidence": "reading only",
+    "include": [
+      "لقب",
+      "الصديق",
+      "حواري رسول الله",
+      "سيف الله",
+      "ذو النورين",
+      "أمين هذه الأمة"
+    ],
+    "exclude": [
+      "أمير المؤمنين"
+    ],
+    "context": "Identify the title and its holder from the statement. Treat an office designation separately."
+  },
+  {
+    "id": "prompt.is-sahabi",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الصحبة",
+    "definition": "Manual reading cues only",
+    "adr": "0025",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "is-sahabi",
+    "evidence": "reading only",
+    "include": [
+      "له صحبة",
+      "لها صحبة",
+      "من الصحابة",
+      "من أصحاب رسول الله",
+      "صحابي",
+      "صحابية",
+      "صحب النبي"
+    ],
+    "exclude": [
+      "لا صحبة له",
+      "لم تثبت له صحبة",
+      "مختلف في صحبته",
+      "كبار التابعين"
+    ],
+    "context": "Check the author’s classification, heading and any qualification. Preserve disputes about meeting the Prophet. Distinguish companionship with another person."
+  },
+  {
+    "id": "prompt.sex",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الجنس",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "sex",
+    "evidence": "reading only",
+    "include": [
+      "رجل",
+      "امرأة",
+      "ابنة",
+      "بنت",
+      "من النساء",
+      "من الرجال"
+    ],
+    "exclude": [
+      "رجل من قومه"
+    ],
+    "context": "Resolve whom the source describes. A name or the grammatical gender of a nearby word alone is insufficient."
+  },
+  {
+    "id": "prompt.office",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "المنصب",
+    "definition": "Manual reading cues only",
+    "adr": "0025",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "office",
+    "evidence": "reading only",
+    "include": [
+      "أمير المؤمنين",
+      "ولي الخلافة",
+      "استخلف",
+      "كان أميرا",
+      "أمره على",
+      "استعمله على",
+      "ولي إمرة"
+    ],
+    "exclude": [
+      "أمره أن"
+    ],
+    "context": "Require a held office. Preserve the stated scope and dates. A command to act alone establishes no appointment."
+  },
+  {
+    "id": "prompt.MARRIED",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الزواج",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "MARRIED",
+    "evidence": "reading only",
+    "include": [
+      "تزوج",
+      "تزوجها",
+      "تزوجت",
+      "زوجته",
+      "امرأته",
+      "كان تحت",
+      "كانت تحت",
+      "نكح"
+    ],
+    "exclude": [
+      "خطبها",
+      "لم يتزوجها",
+      "أراد أن يتزوج"
+    ],
+    "context": "Identify both spouses in the account. A proposal, intention or explicit denial cannot establish a marriage."
+  },
+  {
+    "id": "prompt.COMPANION_OF",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "المصاحبة",
+    "definition": "Manual reading cues only",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "COMPANION_OF",
+    "evidence": "reading only",
+    "include": [
+      "صحب",
+      "صاحب",
+      "صحبت",
+      "لازم",
+      "كان يصحب",
+      "كان من أصحاب"
+    ],
+    "exclude": [
+      "لم يصحب",
+      "صاحب الدار"
+    ],
+    "context": "Resolve both people and the direction of accompaniment. Distinguish ownership and the biographical status of a Companion."
+  }
+]
