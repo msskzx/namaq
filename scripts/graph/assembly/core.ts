@@ -1,5 +1,5 @@
 import names from '../../../data/graph/vocabulary/title-names.json';
-import modelEvents from '../../../data/graph/decisions/model-events.json';
+import { modelReferences } from '../extraction/modelReferences';
 import { eventLinks } from '../extraction/eventLinks';
 import { validated } from '../../../src/lib/knowledge/snapshot';
 import { historyRecords } from '../../../src/lib/knowledge/domains/history';
@@ -22,7 +22,8 @@ export function combine(original:Graph,books:Graph):Graph {
     const prior=entities.get(e.id);
     if (!prior) entities.set(e.id,e);
     else {
-      if (prior.kind!==e.kind || e.facts.some(f=>!f.id.startsWith('["mention-fact",'))) throw new Error('entity conflict '+e.id);
+      const addingPlace=e.kind==='PLACE' && !prior.facts.length;
+      if (prior.kind!==e.kind || (!addingPlace && e.facts.some(f=>!f.id.startsWith('["mention-fact",')))) throw new Error('entity conflict '+e.id);
       const [first,...rest]=prior.attestations;
       const distinct=new Set([...rest,...e.attestations]);
       distinct.delete(first);
@@ -46,7 +47,7 @@ export function append(graph:Graph,added:Awaited<ReturnType<typeof recoverEviden
 export async function initialGraph() {
   const {graph:prior,excluded,folders}=await validated(folders=>({
     ...corpus(folders,folders.flatMap(f=>f.units)),folders,
-  }),{events:new Set(modelEvents),titles:Object.keys(names)});
+  }),{...modelReferences(),titles:Object.keys(names)});
   const {graph:books,held}=library();
   const events=eventLinks();
   const graph=combine(combine(prior,books),events);

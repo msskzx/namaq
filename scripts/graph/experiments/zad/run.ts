@@ -6,7 +6,7 @@ import { loadModel } from '../../../../src/lib/model/load';
 import { unitLookup } from '../../../../src/lib/model/review';
 import { UnitFileSchema } from '../../../../src/lib/model/types';
 import { checkModel } from '../../../../src/lib/model/check';
-import { eventSlugs } from '../../../../src/lib/catalog/loadCatalog';
+import { eventSlugs, placeSlugs } from '../../../../src/lib/catalog/loadCatalog';
 import { keyOf,resolveEvidence } from '../../../../src/lib/knowledge/evidence';
 import { revision } from '../../../../src/lib/knowledge/closure';
 import { peopleRecords } from '../../../../src/lib/knowledge/domains/people';
@@ -90,7 +90,7 @@ export async function experiment() {
   const claims=[...references,...family];
   file.assertions.push(...claims);
   UnitFileSchema.parse(file);
-  assert.deepEqual(checkModel(folders,'.',await eventSlugs()),[]);
+  assert.deepEqual(checkModel(folders,'.',await eventSlugs(),await placeSlugs()),[]);
   const records=claims.map(({id,predicate})=>{
     const evidence=resolveEvidence({unit,assertion:id,predicate},lookup);
     return {evidence,hash:revision(evidence)};

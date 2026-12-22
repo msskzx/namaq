@@ -9,6 +9,7 @@ const inUnit = (column: string, table: string) => `FOREIGN KEY (unit, ${column})
 const TABLES = `
 CREATE TABLE agent (slug TEXT PRIMARY KEY);
 CREATE TABLE event (slug TEXT PRIMARY KEY);
+CREATE TABLE place (slug TEXT PRIMARY KEY);
 CREATE TABLE title (slug TEXT PRIMARY KEY);
 CREATE TABLE work (slug TEXT PRIMARY KEY, genre TEXT NOT NULL ${among('genre', genres)});
 CREATE TABLE edition (slug TEXT PRIMARY KEY, work TEXT NOT NULL REFERENCES work, UNIQUE (work, slug));
@@ -31,9 +32,9 @@ CREATE TABLE statement_span (unit TEXT NOT NULL, statement TEXT NOT NULL, span T
   ${inUnit('statement', 'statement')}, ${inUnit('span', 'span')});
 CREATE TABLE mention (unit TEXT NOT NULL, id TEXT NOT NULL, parent TEXT NOT NULL, role TEXT NOT NULL ${among('role', mentionRoles)},
   PRIMARY KEY (unit, id), ${inUnit('parent', 'span')});
-CREATE TABLE identification (unit TEXT NOT NULL, id TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT REFERENCES agent, event TEXT REFERENCES event,
+CREATE TABLE identification (unit TEXT NOT NULL, id TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT REFERENCES agent, event TEXT REFERENCES event, place TEXT REFERENCES place,
   status TEXT NOT NULL ${among('status', identificationStatuses)}, PRIMARY KEY (unit, id), ${inUnit('mention', 'mention')},
-  CHECK ((agent IS NULL) <> (event IS NULL)));
+  CHECK ((agent IS NOT NULL) + (event IS NOT NULL) + (place IS NOT NULL) = 1));
 CREATE TABLE identification_basis (unit TEXT NOT NULL, identification TEXT NOT NULL, span_unit TEXT NOT NULL, span TEXT NOT NULL,
   role TEXT NOT NULL ${among('role', basisRoles)}, ${inUnit('identification', 'identification')},
   FOREIGN KEY (span_unit, span) REFERENCES span (unit, id));
@@ -48,6 +49,8 @@ CREATE TABLE title_holding (unit TEXT NOT NULL, assertion TEXT NOT NULL, title T
 CREATE TABLE agent_name (agent TEXT NOT NULL REFERENCES agent, unit TEXT NOT NULL, mention TEXT NOT NULL, ${inUnit('mention', 'mention')});
 CREATE TABLE assertion_span (unit TEXT NOT NULL, assertion TEXT NOT NULL, span TEXT NOT NULL, ${inUnit('assertion', 'assertion')}, ${inUnit('span', 'span')});
 CREATE TABLE rests_on (unit TEXT NOT NULL, assertion TEXT NOT NULL, statement TEXT NOT NULL, UNIQUE (unit, assertion, statement),
+  ${inUnit('assertion', 'assertion')}, ${inUnit('statement', 'statement')});
+CREATE TABLE rejected_by (unit TEXT NOT NULL, assertion TEXT NOT NULL, statement TEXT NOT NULL, UNIQUE (unit, assertion, statement),
   ${inUnit('assertion', 'assertion')}, ${inUnit('statement', 'statement')});
 CREATE TABLE sharh_link (unit TEXT NOT NULL REFERENCES unit, id TEXT NOT NULL, explains TEXT NOT NULL REFERENCES unit,
   PRIMARY KEY (unit, id), UNIQUE (unit, explains));
@@ -68,11 +71,12 @@ function chainParts(chain: Chain): { spans: string[]; narrators: string[] } {
 
 export interface Entities {
   readonly agents: Iterable<{ readonly slug: string; readonly nameFrom?: { readonly unit: string; readonly mention: string } }>;
+  readonly places: Iterable<string>;
   readonly events: Iterable<string>;
   readonly titles: Iterable<string>;
 }
 
-function rowsOf(folders: WorkFolder[], { agents, events, titles }: Entities) {
+function rowsOf(folders: WorkFolder[], { agents, events, places, titles }: Entities) {
   const rows: [table: string, row: Row][] = [];
   const add = (table: string, row: Row) => rows.push([table, row]);
   for (const surah of surahs) for (let n=1;n<=surah.numberOfAyat;n++) add('ayah',{address:surah.number+':'+n});
@@ -81,6 +85,7 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles }: Entities) {
     add('agent', { slug });
     if (nameFrom) named.push({ agent: slug, unit: nameFrom.unit, mention: nameFrom.mention });
   }
+  for (const slug of places) add('place', { slug });
   for (const slug of events) add('event', { slug });
   for (const slug of titles) add('title', { slug });
   for (const { work, editions, witnesses, units } of folders) {
@@ -114,8 +119,8 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles }: Entities) {
       }
       for (const mention of file.mentions) add('mention', { unit, id: mention.id, parent: mention.parent, role: mention.role });
       for (const identification of file.identifications) {
-        const { id, mention, agent, event, status } = identification;
-        add('identification', { unit, id, mention, agent, event, status });
+        const { id, mention, agent, event, place, status } = identification;
+        add('identification', { unit, id, mention, agent, event, place, status });
         for (const basis of identification.basis) {
           const ref = splitRef(basis.span);
           add('identification_basis', { unit, identification: id, span_unit: ref.unit ?? unit, span: ref.span, role: basis.role });
@@ -124,8 +129,9 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles }: Entities) {
       for (const assertion of file.assertions) {
         const { id, subject, predicate, value, status } = assertion;
         add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, status });
-        const spans = 'spans' in value ? [...value.spans, ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : [])] : value.word ? [value.word.span] : [];
+        const spans = 'spans' in value ? [...value.spans, ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : []), ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : [])] : value.word ? [value.word.span] : [];
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
+        for (const statement of assertion.rejectedBy ?? []) add('rejected_by', { unit, assertion: id, statement });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
         if (predicate==='ABOUT_AYAH' || predicate==='REVEALED_ABOUT')
           add('ayah_link',{unit,assertion:id,ayah:'classified' in value ? value.classified : undefined});

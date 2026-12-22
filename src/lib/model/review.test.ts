@@ -170,3 +170,17 @@ describe('a mention resolved by the standing rule', () => {
     expect(closureOf(file, cousin).standing).toEqual({});
   });
 });
+
+it('invalidates a reading when the author’s judgment changes independently of its support', () => {
+  const files = loadModel('.').flatMap(folder=>folder.units.map(file=>({folder,file})));
+  const examples = files.flatMap(({folder,file})=>file.assertions.filter(a=>a.rejectedBy?.length)
+    .map(assertion=>({folder,file,assertion})));
+  expect(examples.length).toBeGreaterThan(0);
+  for (const {folder,file,assertion} of examples) {
+    const before = revisionOf(folder,file,assertion,'.');
+    const changed = structuredClone(file);
+    const judgment = changed.statements.find(s=>assertion.rejectedBy!.includes(s.id))!;
+    judgment.spans = changed.statements.find(s=>assertion.restsOn.includes(s.id))!.spans;
+    expect(revisionOf(folder,changed,assertion,'.')).not.toBe(before);
+  }
+});

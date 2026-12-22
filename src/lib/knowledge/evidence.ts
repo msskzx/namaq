@@ -65,8 +65,9 @@ export function attestation(lookup: UnitLookup, unit: string, id: string, root =
   const identification = standing ? undefined : usable[0];
   const agent = standing ?? identification?.agent;
   const event = identification?.event;
-  if (!!agent === !!event || (!standing && !identification?.basis.length)) throw new UnresolvedMention(path,'missing attestation');
-  const key = agent ? keyOf('PERSON',agent) : keyOf('EVENT',event!);
+  const place = identification?.place;
+  if ([agent,event,place].filter(Boolean).length !== 1 || (!standing && !identification?.basis.length)) throw new UnresolvedMention(path,'missing attestation');
+  const key = agent ? keyOf('PERSON',agent) : place ? keyOf('PLACE',place) : keyOf('EVENT',event!);
   if (expectedKey !== undefined && key !== expectedKey) throw new Error('wrong identity '+path);
   return { id:keyOf('mention',unit,id), key, mention, quote, identification, standing,
     basis:identification?.basis.map(b => citation(lookup,unit,b.span,root)) ?? [] };
@@ -85,12 +86,13 @@ export function resolveEvidence(ref: EvidenceRef, lookup: UnitLookup, root = '.'
   const object = 'object' in value ? attestation(lookup,unit,value.object,root) : undefined;
   if ((ref.from && ref.from !== subject.key) || (ref.to && ref.to !== object?.key)) throw new Error('wrong endpoint '+path);
   const quote = (id: string) => citation(lookup,unit,id,root);
-  const statements = assertion.restsOn.map(id => {
+  const statementOf = (id: string) => {
     const statement = one(file.statements.filter(s => s.id === id),path+' statement '+id);
     const report = one(file.reports.filter(r => r.id === statement.report),path+' report '+statement.report);
     if (!statement.spans.length || report.unit !== unit) throw new Error('invalid statement '+path+' '+id);
     return { statement, report, quotes:statement.spans.map(quote) };
-  });
+  };
+  const statements = assertion.restsOn.map(statementOf);
   const closure = closureOf(file,assertion,[],lookup);
   const refs = new Set(closure.spans.map(s => s.id));
   if ('parsed' in value && value.decadeFrom) refs.add(value.decadeFrom);
@@ -99,6 +101,7 @@ export function resolveEvidence(ref: EvidenceRef, lookup: UnitLookup, root = '.'
   const citations = [...refs].map(quote);
   for (const link of closure.foreign) for (const span of link.linkSpans) citations.push(citation(lookup,link.unit,span.id,root));
   return { id:keyOf('assertion',unit,assertion.id), unit:file.unit, assertion, subject, object, statements,
+    ...(assertion.rejectedBy && { judgments:assertion.rejectedBy.map(statementOf) }),
     mentions:closure.mentions, identifications:closure.identifications, standing:closure.standing,
     foreignLinks:closure.foreign.map(f => ({unit:f.unit,links:f.links})), citations };
 }

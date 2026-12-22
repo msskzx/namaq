@@ -22,7 +22,7 @@ function folder(change: (file: UnitFile) => void = () => {}): WorkFolder[] {
 }
 
 describe('validated snapshot', () => {
-  const entities = { agents: [{ slug: 'umar' }], events: [], titles: [] };
+  const entities = { agents: [{ slug: 'umar' }], events: [], places: [], titles: [] };
   it('does not expose a partial database', () => {
     const bad = folder(file => file.assertions[0].subject = 'missing');
     const messages = checkDatabase(bad,entities);
@@ -52,4 +52,16 @@ describe('validated snapshot', () => {
     })).toThrow(/readonly/);
     expect(open()).toBe(false);
   });
+});
+
+it('requires one typed identification with a known place',()=>{
+  const input=folder();
+  const id=input[0].units[0].identifications[0];
+  const refs={agents:[{slug:'umar'}],events:[],places:['known'],titles:[]};
+  id.place='known';
+  expect(checkDatabase(input,refs).join()).toMatch(/CHECK constraint/);
+  delete id.agent;
+  expect(checkDatabase(input,refs)).toEqual([]);
+  id.place='unknown';
+  expect(checkDatabase(input,refs).join()).toMatch(/no place row/);
 });

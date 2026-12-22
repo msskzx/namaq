@@ -74,7 +74,7 @@ export function closureOf(
   inferences: Inference[] = [],
   lookup?: UnitLookup,
 ) {
-  const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id));
+  const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id) || assertion.rejectedBy?.includes(s.id));
   const reports = file.reports.filter((r) => statements.some((s) => s.report === r.id));
   const spanIds = new Set<string>();
   const mentionIds = new Set<string>([assertion.subject]);

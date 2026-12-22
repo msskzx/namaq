@@ -8,14 +8,15 @@ import { keyOf, resolveEvidence, UnresolvedMention, type Evidence } from './evid
 import { select, type Exclusion, type Policy } from './publication';
 import type { EvidenceRef } from './types';
 
-export async function validated<T>(project: (records: ReturnType<typeof loadModel>,db:import("node:sqlite").DatabaseSync) => T, inputs?:{events:Set<string>;titles:Iterable<string>}) {
+export async function validated<T>(project: (records: ReturnType<typeof loadModel>,db:import("node:sqlite").DatabaseSync) => T, inputs?:{events:Set<string>;places:Set<string>;titles:Iterable<string>}) {
   const folders = loadModel('.');
   const events = inputs?.events ?? await (await import('../catalog/loadCatalog')).eventSlugs();
+  const places = inputs?.places ?? await (await import('../catalog/loadCatalog')).placeSlugs();
   if (loadInferences('.').some(i => i.status === 'APPROVED')) throw new Error('approved inference closure required before export');
-  const issues = [...checkModel(folders,'.',events), ...checkInferences(folders,loadInferences('.'))];
+  const issues = [...checkModel(folders,'.',events,places), ...checkInferences(folders,loadInferences('.'))];
   if (issues.length) throw new Error(issues.join('\n'));
   const people = new Set(folders.flatMap(f => f.units.flatMap(u => u.identifications.flatMap(i => i.agent ? [i.agent] : []))));
-  return withModelDatabase(folders,{agents:Array.from(people, slug => ({slug})), events, titles:inputs?.titles ?? (await import('../catalog/identity')).loadTitles().keys()},
+  return withModelDatabase(folders,{agents:Array.from(people, slug => ({slug})), events, places, titles:inputs?.titles ?? (await import('../catalog/identity')).loadTitles().keys()},
     ({folders:checked,db}) => project(checked,db));
 }
 

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import work from '../../../data/graph/decisions/history-work.json';
 import { predicateMetadata } from '../../../src/lib/glossary/generated';
-import events from '../../../data/graph/decisions/model-events.json';
+import { modelReferences } from '../extraction/modelReferences';
 import { checkModel } from '../../../src/lib/model/check';
 import { UnitFileSchema,type WorkFolder } from '../../../src/lib/model/types';
 import { unitLookup } from '../../../src/lib/model/review';
@@ -46,7 +46,8 @@ export async function researchReading(original:WorkFolder[],rows:ReturnType<type
       return {unit:row.unit,assertion:a.id,predicate:a.predicate};
     });
   });
-  const issues=checkModel(folders,'.',new Set(events));
+  const {events,places}=modelReferences();
+  const issues=checkModel(folders,'.',events,places);
   if(issues.length) throw Error(issues.join('\n'));
   const added=new Map(refs.map(ref=>{
     const evidence=resolveEvidence(ref,lookup);
