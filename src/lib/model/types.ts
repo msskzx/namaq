@@ -152,7 +152,7 @@ export const ReportSchema = z.strictObject({
   frame: ids.optional(),
   isnadSpan: z.string().optional(),
   scenes: z.array(SceneSchema).optional(),
-  origin: z.union([z.strictObject({ mention: z.string() }), z.strictObject({ workAuthor: z.literal(true) })]),
+  origin: z.union([z.strictObject({ mention: z.string() }), z.strictObject({ workAuthor: z.literal(true) }), z.strictObject({ workEditor: z.literal(true) })]),
   chain: ChainSchema.optional(),
   chainState: z.enum(chainStates),
 });

@@ -117,7 +117,8 @@ type Report = {
   chain?: Chain; chainState: 'COMPLETE' | 'DEFERRED';
   enclosedBy?: ReportId;           // quotation of a book/author without transmission (Ibn Sa'd in the Siyar)
   origin: { mention: MentionId }   // final speaker as printed; for REPORTED_ANONYMOUS an unnamed-group mention ("آخَرُونَ", "قِيْلَ")
-        | { workAuthor: true };     // AUTHOR voice only: the Work's author Agent, justified by voiceBasis; no invented Mention
+        | { workAuthor: true }      // AUTHOR voice only: the Work's author Agent, justified by voiceBasis; no invented Mention
+        | { workEditor: true };     // EDITOR_NOTE voice only: the edition's editors, such as a chapter heading printed in square brackets
   isnadSpan?: SpanRef;
   scenes?: { ordinal: number; inTurn?: TurnId; turns: Turn[] }[];   // each scene has its own ordered turns (2.5a)
 };

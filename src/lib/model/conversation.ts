@@ -1,4 +1,5 @@
 // docs/plans/data-model/plan.md, sections 2.5a, 2.6 and 2.14
+import type { Origin } from './profile';
 import { standingAgent } from './referents';
 import { renderSpanRecord } from './render';
 import type { Identification, UnitFile, WorkFolder } from './types';
@@ -24,7 +25,7 @@ export interface ConversationScene {
 export interface Conversation {
   unit: string;
   report: string;
-  origin: { author: string } | { mention: string };
+  origin: Origin;
   scenes: ConversationScene[];
 }
 
@@ -58,6 +59,8 @@ export function conversationOf(
     origin:
       'workAuthor' in report.origin
         ? { author: folder.work.author }
+        : 'workEditor' in report.origin
+        ? { editors: folder.editions.flatMap((edition) => edition.editors) }
         : { mention: mentionText(report.origin.mention) },
     scenes: (report.scenes ?? []).map((scene) => ({
       ordinal: scene.ordinal,

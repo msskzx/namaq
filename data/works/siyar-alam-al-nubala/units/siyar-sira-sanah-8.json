@@ -93,15 +93,33 @@
       "page": "207",
       "layer": "MAIN",
       "exact": "فسار رسول الله صلى الله عليه وسلم من حنين يريد الطائف في شوال، وقدم خالد بن الوليد على مقدمته. وقد كانت ثقيف رموا حصنهم وأدخلوا فيه ما يكفيهم لسنة، فلما انهزموا من أوطاس دخلو الحصن وتهيأوا للقتال."
+    },
+    {
+      "id": "sp_10",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "131",
+      "layer": "MAIN",
+      "exact": "قلت: وعلى هذه الرواية أيضا يكون عمره خمسين سنة أو نحوها."
     }
   ],
   "reports": [
     {
-      "id": "r_author",
+      "id": "r_editor",
       "unit": "siyar-sira-sanah-8",
       "ordinal": 1,
+      "voice": "EDITOR_NOTE",
+      "origin": {
+        "workEditor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_author",
+      "unit": "siyar-sira-sanah-8",
+      "ordinal": 2,
       "voice": "AUTHOR",
-      "voiceBasis": "sp_1",
+      "voiceBasis": "sp_10",
       "origin": {
         "workAuthor": true
       },
@@ -110,7 +128,7 @@
     {
       "id": "r_2",
       "unit": "siyar-sira-sanah-8",
-      "ordinal": 2,
+      "ordinal": 3,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_3"
@@ -123,7 +141,7 @@
     {
       "id": "r_3",
       "unit": "siyar-sira-sanah-8",
-      "ordinal": 3,
+      "ordinal": 4,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_6"
@@ -137,11 +155,11 @@
   "statements": [
     {
       "id": "st_1",
-      "report": "r_author",
+      "report": "r_editor",
       "spans": [
         "sp_1"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "EDITOR_ANALYSIS"
     },
     {
       "id": "st_2",
@@ -153,11 +171,11 @@
     },
     {
       "id": "st_3",
-      "report": "r_author",
+      "report": "r_editor",
       "spans": [
         "sp_4"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "EDITOR_ANALYSIS"
     },
     {
       "id": "st_4",
@@ -169,19 +187,19 @@
     },
     {
       "id": "st_5",
-      "report": "r_author",
+      "report": "r_editor",
       "spans": [
         "sp_7"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "EDITOR_ANALYSIS"
     },
     {
       "id": "st_6",
-      "report": "r_author",
+      "report": "r_editor",
       "spans": [
         "sp_8"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "EDITOR_ANALYSIS"
     },
     {
       "id": "st_7",

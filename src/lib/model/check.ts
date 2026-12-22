@@ -127,6 +127,9 @@ function checkUnit(
     if ('workAuthor' in report.origin && report.voice !== 'AUTHOR') {
       fail(`${owner}: only an AUTHOR report may name the work author as origin`);
     }
+    if ('workEditor' in report.origin !== (report.voice === 'EDITOR_NOTE')) {
+      fail(`${owner}: an EDITOR_NOTE report, and only it, has the work's editor as origin`);
+    }
     if ('mention' in report.origin && !mentionIds.has(report.origin.mention)) {
       fail(`${owner}: unknown origin mention ${report.origin.mention}`);
     }
@@ -241,6 +244,9 @@ function checkUnit(
     const opening = rendered.get(statement.spans[0])?.replace(HARAKAT, '');
     if (report?.voice === 'AUTHOR' && opening && TRANSMISSION_OPENING.test(opening)) {
       fail(`${owner}: an AUTHOR statement opens with a transmission formula`);
+    }
+    if (file.unit.bounds && report?.voice === 'AUTHOR' && statement.spans.some((id) => /^\[[^\]]*\]$/.test(rendered.get(id) ?? ''))) {
+      fail(`${owner}: a heading in square brackets is the editor's, not the author's`);
     }
   }
 
