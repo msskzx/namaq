@@ -116,8 +116,17 @@ export function placeLayer(records:readonly PlaceInput[]=JSON.parse(readFileSync
 export function verifyPlaces(graph:Graph){
   const entities=graph.entities.filter(e=>e.kind==='PLACE');
   const witnesses=graph.witnesses?.filter(w=>'place' in w.payload)??[];
-  if(!entities.length&&!witnesses.length)return;
+  const links=new Map(graph.relations.filter(r=>r.kind==='event.place').flatMap(r=>r.evidence.map(id=>[id,r.to])));
+  const excerpts=entities.flatMap(entity=>{
+    const refs=entity.attestations.filter(id=>links.get(id)!==entity.id);
+    if(!refs.length){
+      if(entity.facts.length)throw Error('place selection missing evidence');
+      return [];
+    }
+    return [{...entity,attestations:[refs[0],...refs.slice(1)] as const}];
+  });
+  if(!excerpts.length&&!witnesses.length)return;
   const expected=placeLayer();
-  const actual=ordered({...graph,entities,witnesses,evidence:[],relations:[]});
+  const actual=ordered({...graph,entities:excerpts,witnesses,evidence:[],relations:[]});
   if(canonical(actual)!==canonical(expected))throw Error('place selection mismatch');
 }

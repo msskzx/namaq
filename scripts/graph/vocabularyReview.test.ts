@@ -13,7 +13,7 @@ const witnesses=rows.map(({event,report,quote})=>{
   const id=keyOf('CATALOG_STORY',keyOf('EVENT',event),keyOf(...report));
   return {id:keyOf('canonical',id),payload:{id,origin:'catalog',name:event,quote}};
 });
-const entities=rows.map(({event},i)=>({id:keyOf('EVENT',event),attestations:[witnesses[i].id]}));
+const entities=rows.map(({event},i)=>({id:keyOf('EVENT',event),facts:[],attestations:[witnesses[i].id]}));
 const graph={entities,witnesses} as unknown as Graph;
 
 it('replays every saved use of an approved term with its own report and leaves other suggestions pending',()=>{
@@ -50,4 +50,14 @@ it('keeps the same proposed label separate across controlled properties',()=>{
   for(const [property,kind] of [['place.type','PLACE'],[predicate,'EVENT']])
     expect(resolve(property,'NEW',{...use,entity:keyOf(kind,'one')})).toBeUndefined();
   expect([...pending.values()].map(g=>g.predicate)).toEqual(['place.type',predicate]);
+});
+
+it('retains the source of a matching expedition classification on the narrower event kind',()=>{
+  const event=graph.entities[0];
+  const kind={id:'kind',predicate:'event.kind',value:'GHAZWAH',evidence:['assertion'] as const};
+  const input={...graph,entities:[{...event,facts:[kind]}]};
+  const terms={...values,[predicate]:['GHAZWAH','MARRIAGE']};
+  const {facts}=classifications(input,terms,[{...rows[0],value:'GHAZWAH'},rows[0]]);
+  expect(facts.get(kind.id)?.fact.evidence).toEqual(['assertion',witnesses[0].id]);
+  expect([...facts.values()].map(r=>r.fact.predicate)).toEqual(['event.kind','event.type']);
 });

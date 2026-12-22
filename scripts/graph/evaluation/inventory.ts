@@ -1,3 +1,4 @@
+import { catalogFacts } from '../../../src/lib/model/buildDatabase';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { TIE_KINDS } from '../../../shared/tarajimGraph';
@@ -54,6 +55,7 @@ export async function inventory() {
   const assertions = units.flatMap(u => u.assertions);
   const builds = readManifest();
   const data = await loadCatalog();
+  const facts=catalogFacts(data);
   const people = loadIdentities();
   const titles = loadTitles();
   const identified = units.flatMap(u => u.identifications.filter(i => i.status !== 'REJECTED' && i.basis.length));
@@ -122,7 +124,7 @@ export async function inventory() {
     ['Model reports with an isnad span', units.flatMap(u=>u.reports).filter(r=>r.isnadSpan).length,'NARRATED_FROM'],
     ['Catalog reports with isnad text', data.events.flatMap(e=>e.reports??[]).filter(r=>r.isnad).length,'NARRATED_FROM'],
     ['People linked to events',data.events.flatMap(e=>e.people).length,'INVOLVED_IN'],
-    ['Battles with place references',data.battles.filter(b=>b.place).length,'TOOK_PLACE_AT'],
+    ['Battles with place references',data.battles.filter(b=>b.place||facts.get(b.slug)?.has('place')).length,'event.place'],
     ['Utterance speakers',data.utterances.filter(u=>u.speaker).length,'SPOKEN_BY'],
     ['Utterance subjects',data.utterances.filter(u=>u.subject).length,'ABOUT_PERSON'],
     ['Utterance events',data.utterances.filter(u=>u.event).length,'SAID_DURING'],

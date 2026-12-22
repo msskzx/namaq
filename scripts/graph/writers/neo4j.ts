@@ -23,7 +23,7 @@ const columns = {
 };
 
 function token(kind:string) {
-  if (!/^[A-Z][A-Z0-9_]*$/.test(kind)) throw new Error('unsafe graph token '+kind);
+  if (!/^[A-Z][A-Z0-9_]*$/.test(kind) && !/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(kind)) throw new Error('unsafe graph token '+kind);
   return kind;
 }
 
@@ -33,18 +33,18 @@ function imports(labels:Set<string>,types:Set<string>,build:string) {
     `MATCH (n:Entity) WHERE n.graphBuild IS NULL OR n.graphBuild <> '${build}'
 RETURN 1 / CASE WHEN count(n) = 0 THEN 1 ELSE 0 END AS compatible;`,
     'CREATE CONSTRAINT graph_id IF NOT EXISTS FOR (n:Entity) REQUIRE n.id IS UNIQUE;',
-    ...[...types].sort().map(t=>'CREATE CONSTRAINT edge_'+t+' IF NOT EXISTS FOR ()-[r:'+t+']-() REQUIRE r.id IS UNIQUE;'),
+    ...[...types].sort().map(t=>'CREATE CONSTRAINT `edge_'+t+'` IF NOT EXISTS FOR ()-[r:`'+t+'`]-() REQUIRE r.id IS UNIQUE;'),
     `LOAD CSV WITH HEADERS FROM 'file:///relations.csv' AS row
 OPTIONAL MATCH (a)-[r {id:row.id}]->(b)
 WITH row,a,b,r WHERE r IS NOT NULL AND (type(r) <> row.kind OR a.id <> row.source OR b.id <> row.target)
 RETURN 1 / CASE WHEN count(r) = 0 THEN 1 ELSE 0 END AS stableEndpoints;`,
     ...[...labels].sort().map(t=>`LOAD CSV WITH HEADERS FROM 'file:///entities.csv' AS row
 WITH row WHERE row.kind = '${t}'
-MERGE (n:Entity {id:row.id}) SET n:${t}, n.graphBuild='${build}', n.attestations=row.attestations, n.facts=row.facts;`),
+MERGE (n:Entity {id:row.id}) SET n:\`${t}\`, n.graphBuild='${build}', n.attestations=row.attestations, n.facts=row.facts;`),
     ...[...types].sort().map(t=>`LOAD CSV WITH HEADERS FROM 'file:///relations.csv' AS row
 WITH row WHERE row.kind = '${t}'
 MATCH (a:Entity {id:row.source}), (b:Entity {id:row.target})
-MERGE (a)-[r:${t} {id:row.id}]->(b) SET r.graphBuild='${build}', r.evidence=row.evidence, r.qualifiers=row.qualifiers;`),
+MERGE (a)-[r:\`${t}\` {id:row.id}]->(b) SET r.graphBuild='${build}', r.evidence=row.evidence, r.qualifiers=row.qualifiers;`),
   ].join('\n').replace(/row\.(\w+)/g, term =>
     String.raw`replace(replace(replace(replace(${term},'%0D','\r'),'%0A','\n'),'%5C','\\'),'%25','%')`)+'\n';
 }

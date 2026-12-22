@@ -1,3 +1,4 @@
+import { catalogFacts } from '../../../src/lib/model/buildDatabase';
 import surahs from '@shared/data/quran/surahs.json';
 import { readdirSync } from 'node:fs';
 import { propertyIndex } from '../resolution/identity';
@@ -81,6 +82,7 @@ export async function reconciliation(graph:Graph,folders:WorkFolder[]) {
     return {path,approval:checkApproval(batch),records:reviewClaims(entries,match,batch.claims)};
   });
   const catalog=await loadCatalog();
+  const facts=catalogFacts(catalog);
   const findProperty=propertyIndex(graph);
   const titles=[...loadTitles()].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([slug,{name}])=>({slug,
     holders:[...new Set([...findProperty(slug,'title'),...findProperty(name,'name.laqab')])].sort()}));
@@ -91,8 +93,8 @@ export async function reconciliation(graph:Graph,folders:WorkFolder[]) {
     const matches=match(predicate,from,to);
     return {from,to,predicate,record:p,matches,reason:matches.length?'compare status and testimony':'read attendance evidence'};
   }));
-  const places=catalog.battles.map(b=>({battle:b.slug,place:b.place,locator:location(b,catalog.places??[]),
-    reason:b.place?'verify event at place':'missing place'}));
+  const places=catalog.battles.map(b=>({battle:b.slug,place:b.place,locator:location(b,catalog.places??[],facts),
+    reason:b.place||facts.get(b.slug)?.has('place')?'verify event at place':'missing place'}));
   const moments=catalog.battles.flatMap(b=>(b.moments??[]).map((moment,i)=>({
     battle:b.slug,index:i,moment,reason:'resolve named people and transmission before linking',
   })));

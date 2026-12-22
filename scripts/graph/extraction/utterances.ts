@@ -1,6 +1,5 @@
-import { readFileSync,readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import type { CatalogUtterance } from '../../../src/lib/catalog/types';
-import { loadBatch } from '../../../src/lib/history/loadBatch';
 import { loadStorePage } from '../../../src/lib/history/sourceStore';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { canonical,digest,type Graph } from '../assembly/records';
@@ -26,35 +25,10 @@ export function locateWords(body:string,excerpt:string,selection:string){
   }
 }
 
-function selections(records:readonly CatalogUtterance[]){
-  const claims=readdirSync('data/history/batches').sort().flatMap(d=>loadBatch('data/history/batches/'+d).batch.claims);
-  return records.map(record=>{
-    const {value,claims:keys}=record.textArabic;
-    const citations=claims.filter(c=>Array.isArray(keys)&&keys.includes(c.key)).flatMap(c=>c.citations.map(t=>({claim:c.key,t})));
-    const excerpts=value.split('\n...\n').map(part=>{
-      const spans=citations.flatMap(({claim,t})=>{
-        const anchor=/^(\d+)\/(\d+)-p\d+$/.exec(t.passageAnchor??'');
-        const range=/^(\d+)(?:-(\d+))?$/.exec(t.pageReference??'');
-        if(t.sourceSlug!==source||!anchor||!range||anchor[2]!==range[1])return [];
-        const volume=+anchor[1],first=+range[1],last=Number(range[2]??first);
-        if(last<first||last-first>10)return [];
-        const pages=[];
-        for(let n=first;n<=last;n++){
-          const page=loadStorePage('.',source,volume,String(n));
-          if(!page)throw Error('missing utterance page '+anchor[0]);
-          pages.push(page.body);
-        }
-        const body=pages.join('\n'),span=locateWords(body,t.excerptArabic,part);
-        return span?[{claim,volume,range:range[0],hash:digest(body),...span}]:[];
-      });
-      if(!spans.length)throw Error('unlocated utterance '+record.slug);
-      return spans;
-    });
-    return {id:keyOf('UTTERANCE',record.slug),source,utteranceKind:record.utteranceKind,excerpts};
-  });
-}
-
-export type Utterance=ReturnType<typeof selections>[number];
+export type Utterance={
+  id:string;source:string;utteranceKind:CatalogUtterance['utteranceKind'];
+  excerpts:{claim:string;volume:number;range:string;hash:string;start:number;end:number;text:string}[][];
+};
 
 function savedUtterances():Utterance[]{
   const rows:Utterance[]=JSON.parse(readFileSync('data/graph/readings/utterances.json','utf8'));
@@ -83,8 +57,8 @@ function savedUtterances():Utterance[]{
   return rows;
 }
 
-export function utteranceLayer(records?:readonly CatalogUtterance[]):Graph{
-  const witnesses=(records?selections(records):savedUtterances()).map(payload=>({id:keyOf('canonical',payload.id),hash:digest(canonical(payload)),payload}));
+export function utteranceLayer():Graph{
+  const witnesses=savedUtterances().map(payload=>({id:keyOf('canonical',payload.id),hash:digest(canonical(payload)),payload}));
   return {schema:1,projection:'integrated',target:'research',relations:[],evidence:[],witnesses,
     entities:witnesses.map(w=>({id:w.payload.id,kind:'UTTERANCE',attestations:[w.id],facts:[]}))};
 }

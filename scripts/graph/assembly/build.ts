@@ -25,7 +25,12 @@ export function enrich(base:Graph,pages:boolean){
     consolidateTitles(graph);
     const {facts,groups}=classifications(graph);
     const nodes=new Map(graph.entities.map(e=>[e.id,e]));
-    for(const {entity,fact} of facts.values())nodes.get(entity)!.facts.push(fact);
+    for(const {entity,fact} of facts.values()){
+      const properties=nodes.get(entity)!.facts;
+      const prior=properties.findIndex(f=>f.id===fact.id);
+      if(prior<0)properties.push(fact);
+      else properties[prior]=fact;
+    }
     console.log('Classified facts',facts.size,'Vocabulary proposals',groups.length);
     const names=relationshipNames(graph);
     for(const e of graph.entities)e.facts.push(...names.get(e.id)?.facts??[]);

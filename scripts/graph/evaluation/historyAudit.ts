@@ -1,3 +1,4 @@
+import { catalogFacts } from '../../../src/lib/model/buildDatabase';
 import { selectedViews } from '../../../src/lib/knowledge/views';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { unitLookup } from '../../../src/lib/model/review';
@@ -8,6 +9,7 @@ import { revision } from '../../../src/lib/knowledge/closure';
 
 export async function historyPilot() {
   const catalog = await loadCatalog();
+  const facts=catalogFacts(catalog);
   const roster = new Set(catalog.battles.flatMap(b=>b.participants.map(p=>keyOf(p.relation??'PARTICIPATED_IN',p.person,b.slug))));
   const battles = new Set(catalog.battles.map(b=>b.slug));
   const model = new Set<string>();
@@ -37,7 +39,7 @@ export async function historyPilot() {
   const missing = (a:Set<string>,b:Set<string>)=>[...a].filter(id=>!b.has(id)).sort();
   const catalogOnly = missing(roster,model);
   const modelOnly = missing(model,roster);
-  const unplaced = catalog.battles.filter(b=>!location(b,catalog.places??[])).map(b=>b.slug);
+  const unplaced = catalog.battles.filter(b=>!location(b,catalog.places??[],facts)).map(b=>b.slug);
   return {graph,report:{summary:{battles:battles.size,unplaced:unplaced.length,roster:roster.size,model:model.size,
     agree:roster.size-catalogOnly.length,catalogOnly:catalogOnly.length,modelOnly:modelOnly.length,
     sourced:graph.relations.length,excluded:excluded.length},unplaced,catalogOnly,modelOnly,excluded}};

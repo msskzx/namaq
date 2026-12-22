@@ -204,7 +204,7 @@ function renderVocabulary(queue){
  }
  update();
  add(panel,'p','Export saves a file. To apply it, run this command from the repository with the path to your download.');
- add(panel,'code','npm run graph:approve-values -- /path/to/vocabulary-approvals.json');
+ add(panel,'code','npm run graph:approve-values -- /path/to/vocabulary-approvals.json <main-sha>');
  for(const group of groups){
   const {predicate,value,uses}=group;
   const detail=add(panel,'details','');

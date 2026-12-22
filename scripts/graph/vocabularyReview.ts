@@ -32,8 +32,8 @@ export function approveValues(values:Vocabulary,groups:Group[],input:unknown){
 }
 
 if(process.argv[1]?.endsWith('/vocabularyReview.ts')){
-  const file=process.argv[2];
-  if(!file)throw Error('Pass the approvals JSON exported from the dashboard');
+  const [file,base]=process.argv.slice(2);
+  if(!file||!/^[0-9a-f]{40}$/.test(base))throw Error('Pass the approvals JSON and baseline commit');
   const {graph}=openPackage('.cache/graph/research/pages',jsonWriter,'research');
   const values=vocabulary();
   const {groups}=classifications(graph,values);
@@ -41,6 +41,7 @@ if(process.argv[1]?.endsWith('/vocabularyReview.ts')){
   const tmp=vocabularyPath+'.'+process.pid;
   writeFileSync(tmp,JSON.stringify(next,null,2)+'\n',{flag:'wx'});
   renameSync(tmp,vocabularyPath);
-  for(const args of [['scripts/graph/assembly/build.ts'],['scripts/graph/evaluation/coverage.ts']])
-    execFileSync(process.execPath,['--max-old-space-size=8192','--import','tsx',...args],{stdio:'inherit'});
+  const run=(...args:string[])=>execFileSync(process.execPath,['--max-old-space-size=8192','--import','tsx',...args],{stdio:'inherit'});
+  run('scripts/graph/assembly/build.ts');
+  run('scripts/graph/evaluation/coverage.ts',base,readFileSync('.cache/graph/research/pages/current','utf8').trim());
 }

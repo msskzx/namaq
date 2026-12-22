@@ -37,7 +37,7 @@ export function guideFor(entries:Definition[],label:string,subject:string,object
 export const fields = new Map([
   ['fullName','name.full'],['kunya','name.kunya'],['sex','sex'],['appearance','appearance'],['virtues','virtue'],
   ['titles','title'],['deathYearHijri','died.year'],['birthYearHijri','born.year'],['placeOfDeathArabic','died.place'],
-  ['location','TOOK_PLACE_AT'],['tribalAffiliation','AFFILIATED_WITH'],['utterance','UTTERANCE'],
+  ['location','event.place'],['tribalAffiliation','AFFILIATED_WITH'],['utterance','UTTERANCE'],
   ['ayat','ABOUT_AYAH or REVEALED_ABOUT after reading'],['name','Inspect identity and printed name'],
   ['description','Keep narrative with its attribution'],['hijriYear','Keep the cited event date. Check the actual subject before interpreting the year'],
   ['engagement','Keep the catalog engagement category'],

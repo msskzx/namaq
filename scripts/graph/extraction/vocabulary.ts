@@ -55,6 +55,13 @@ export function classifications(graph:Graph,values=vocabulary(),input:unknown=JS
     const {entity,ref}=use;
     const value=resolve(predicate,raw,use);
     if(!value)return;
+    const kind=entities.get(entity)?.facts.find(f=>f.predicate==='event.kind' && f.value===value);
+    if(kind && predicate==='event.type'){
+      const fact=facts.get(kind.id)?.fact??{...kind,evidence:[kind.evidence[0]] as Fact['evidence']};
+      if(!fact.evidence.includes(ref))fact.evidence=[...fact.evidence,ref];
+      facts.set(kind.id,{entity,fact});
+      return;
+    }
     const id=keyOf('classification',entity,predicate,value);
     const prior=facts.get(id);
     if(!prior)facts.set(id,{entity,fact:{id,predicate,value,evidence:[ref]}});

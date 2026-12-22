@@ -18,6 +18,10 @@ import { join } from 'node:path';
 export * from './records';
 import { revision } from '../../../src/lib/knowledge/closure';
 import type { Entity } from '../../../src/lib/knowledge/types';
+import { loadModel } from '../../../src/lib/model/load';
+import { unitLookup } from '../../../src/lib/model/review';
+import { resolveEvidence } from '../../../src/lib/knowledge/evidence';
+import { eventValue } from '../../../src/lib/knowledge/domains/history';
 import { propertyValue } from '../../../src/lib/knowledge/domains/people';
 import { select } from '../../../src/lib/knowledge/publication';
 import { glossaryHashes } from '../../../src/lib/glossary/generated';
@@ -40,7 +44,6 @@ export function verify(expected:Graph, actual:Graph) {
   const core=verifyCatalog(verifyHistoryLinks(actual));
   verifyEvents(core);
   verifyUtterances(actual);
-  verifyPlaces(actual);
   verifyEventReadings(actual);
   const ids = new Set(actual.entities.map(e=>e.id));
   const witnessed = new Map<string,string>();
@@ -121,8 +124,14 @@ export function verify(expected:Graph, actual:Graph) {
     witnessed.set(id,payload.id);
   }
   const index = new Map(actual.evidence.map(r=>[r.evidence.id,r.evidence]));
+  const events=actual.evidence.filter(r=>r.evidence.assertion.predicate.startsWith('event.'));
+  const eventLookup=events.length ? unitLookup(loadModel('.')) : undefined;
   for (const record of actual.evidence) {
     const {evidence,hash} = record;
+    if (eventLookup && evidence.assertion.predicate.startsWith('event.')) {
+      const original=resolveEvidence({unit:evidence.unit.id,assertion:evidence.assertion.id,predicate:evidence.assertion.predicate},eventLookup);
+      if (revision(original)!==hash) throw Error('changed event evidence '+evidence.id);
+    }
     if (revision(evidence) !== hash) throw new Error('evidence hash mismatch');
     if (['LEGACY','REJECTED'].includes(evidence.assertion.status)) throw new Error('unsupported evidence');
     if (actual.target !== 'research') {
@@ -139,6 +148,16 @@ export function verify(expected:Graph, actual:Graph) {
     });
   }
   const facts = [...actual.entities.flatMap(e=>e.facts),...actual.relations.flatMap(e=>e.qualifiers)];
+  if(events.length){
+    const pending=new Set(events.map(r=>r.evidence.id));
+    for(const item of [...facts,...actual.relations]){
+      for(const ref of item.evidence){
+        if(index.get(ref)?.assertion.predicate.startsWith('event.') && !pending.delete(ref))throw Error('duplicate event projection '+ref);
+      }
+    }
+    if(pending.size)throw Error('missing event projection '+pending.values().next().value);
+  }
+  verifyPlaces(actual);
   if (new Set(facts.map(f=>f.id)).size !== facts.length) throw new Error('duplicate fact');
   for (const entity of actual.entities) {
     const [kind]=JSON.parse(entity.id);
@@ -153,12 +172,17 @@ export function verify(expected:Graph, actual:Graph) {
       const reviewed=reviewedFacts.get(fact.id);
       if(reviewed){
         if(reviewed.entity!==entity.id||canonical(reviewed.fact)!==canonical(fact))throw Error('invalid reviewed property '+fact.id);
+        if(fact.predicate==='event.kind'){
+          const [claim]=requireRefs([fact.evidence[0]]);
+          if(claim.subject.key!==entity.id || claim.assertion.predicate!==fact.predicate || eventValue(claim)!==fact.value)
+            throw Error('invalid event kind '+fact.id);
+        }
         reviewedFacts.delete(fact.id);
         continue;
       }
       if(mentions.length&&actual.projection==='integrated'&&['title','name.laqab'].includes(fact.predicate))throw Error('unexpected title property');
       if (fact.value == null || !fact.evidence.length || requireRefs(fact.evidence).some(r =>
-        r.subject.key !== entity.id || r.assertion.predicate !== fact.predicate || propertyValue(r) !== fact.value)) throw new Error('invalid property '+fact.id);
+        r.subject.key !== entity.id || r.assertion.predicate !== fact.predicate || (fact.predicate.startsWith('event.') ? eventValue(r) : propertyValue(r)) !== fact.value)) throw new Error('invalid property '+fact.id);
     }
   }
   if(reviewedFacts.size)throw Error('missing reviewed property');

@@ -1,4 +1,5 @@
 import { readFileSync,writeFileSync,mkdirSync } from 'node:fs';
+import type { DatabaseSync } from 'node:sqlite';
 import { dirname,join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type { AppBattle } from '../../../shared/battles/battle';
@@ -9,6 +10,13 @@ import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import type { Relation } from '../../../src/lib/knowledge/types';
 import { canonical,digest,openPackage } from '../assembly/package';
 import { jsonWriter } from '../writers/json';
+
+export function statedPlaces(db:DatabaseSync,battles:Set<string>):Written[]{
+  return db.prepare("SELECT unit, assertion, event, place FROM event_fact WHERE fact='place' ORDER BY n").all().map(row=>({
+    from:(battles.has(String(row.event))?'battle:':'event:')+row.event,
+    t:'event.place',to:'place:'+row.place,src:[row.unit+'#'+row.assertion],
+  }));
+}
 
 export type Written={from:string;t:string;to:string;src:readonly string[];at?:string;range?:readonly [string,string]};
 
@@ -39,6 +47,7 @@ async function freeze(root:string) {
     const rows:Written[]=db.prepare('SELECT one,t,other,src,at FROM story_link').all().map(r=>({
       from:String(r.one),t:String(r.t),to:String(r.other),src:[String(r.src)],at:String(r.at),
     }));
+    rows.push(...statedPlaces(db,new Set(catalog.battles.map(b=>b.slug))));
     return {links,rows};
   });
   const battles:AppBattle[]=JSON.parse(readFileSync(join(dir,'battles.json'),'utf8'));
@@ -59,9 +68,13 @@ export function id(raw:string) {
   const [kind,...rest]=raw.split(':');
   return JSON.stringify([kind==='battle'?'EVENT':kind.toUpperCase(),...(kind==='hadith'?rest:[rest.join(':')])]);
 }
+export function relationKind(kind:string) {
+  return kind==='FOUGHT_AT'||kind==='TOOK_PLACE_AT'?'event.place':kind;
+}
+
 export function triple(row:Written) {
   const {t,from,to}=row;
-  if (t==='FOUGHT_AT') return ['TOOK_PLACE_AT',id(from),id(to)];
+  if (relationKind(t)==='event.place') return ['event.place',id(from),id(to)];
   if (t==='SPEAKS_IN') return [t,id(to),id(from)];
   if (t==='IN_EVENT') return ['INVOLVED_IN',id(to),id(from)];
   if (t==='REVEALED_ABOUT' && from.startsWith('event:')) return ['REVEALED_ABOUT_EVENT',id(to),id(from)];
@@ -72,7 +85,7 @@ export function triple(row:Written) {
 export function compare(input:Written[],edges:Relation[]) {
   const index=new Map<string,Relation[]>();
   for(const edge of edges) {
-    const key=canonical([edge.kind,edge.from,edge.to]);
+    const key=canonical([relationKind(edge.kind),edge.from,edge.to]);
     if(!index.has(key)) index.set(key,[]);
     index.get(key)!.push(edge);
   }
@@ -84,10 +97,10 @@ export function compare(input:Written[],edges:Relation[]) {
     return {...row,edges:matches.map(e=>e.id),support:matches.flatMap(e=>e.evidence),qualifiers:matches.flatMap(e=>e.qualifiers),
       outcome:matches.length?'partial':held?'withheld':'missing',reason:matches.length?'compare source and qualifications':held?'unreviewed source':'no matching relation'};
   });
-  const logical=new Map(rows.map(r=>[canonical([r.t,r.from,r.to]),r]));
+  const logical=new Map(rows.map(r=>[canonical(triple(r)),r]));
   const totals:Record<string,{links:number;matched:number}>={};
   for (const row of logical.values()) {
-    const count=totals[row.t]??={links:0,matched:0};
+    const count=totals[relationKind(row.t)]??={links:0,matched:0};
     count.links++;
     if(row.edges.length) count.matched++;
   }
