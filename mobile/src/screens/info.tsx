@@ -10,7 +10,8 @@ import ExternalLink from '@/ui/ExternalLink';
 import Button from '@/ui/Button';
 import { goTo } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
-import { ABOUT_CONTENTS, ABOUT_INTRO, ABOUT_REFERENCES, APP_PRIVACY, ATTRIBUTIONS_INTRO, NAMAQ_FORMS, NAMAQ_NAME, SOURCE_EXTRAS } from '@shared/infoPages';
+import { ABOUT_CONTENTS, ABOUT_INTRO, ABOUT_REFERENCES, ATTRIBUTIONS_INTRO, NAMAQ_FORMS, NAMAQ_NAME, SOURCE_EXTRAS } from '@shared/infoPages';
+import { PRIVACY, PRIVACY_UPDATED } from '@shared/privacy';
 import { GROUPS, SOURCES, type Source } from '@shared/sources';
 
 export type InfoPage = 'about' | 'privacy' | 'attributions';
@@ -45,12 +46,18 @@ function About({ palette }: { palette: Palette }) {
 }
 
 function Privacy({ palette }: { palette: Palette }) {
-  return APP_PRIVACY.map(section => (
-    <View key={section.title} style={{ gap: 4 }}>
-      <Text accessibilityRole="header" style={heading(palette)}>{section.title}</Text>
-      <Text style={paragraph(palette)}>{section.body}</Text>
-    </View>
-  ));
+  return (
+    <>
+      <Text style={paragraph(palette, true)}>{PRIVACY_UPDATED.ar}</Text>
+      {PRIVACY.map(({ title, body, points }) => (
+        <View key={title.ar} style={{ gap: 4 }}>
+          <Text accessibilityRole="header" style={heading(palette)}>{title.ar}</Text>
+          <Text style={paragraph(palette)}>{body.ar}</Text>
+          {points?.map(point => <Text key={point.ar} style={paragraph(palette)}>• {point.ar}</Text>)}
+        </View>
+      ))}
+    </>
+  );
 }
 
 function Line({ label, children, palette }: { label: string; children: React.ReactNode; palette: Palette }) {

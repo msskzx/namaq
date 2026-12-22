@@ -47,7 +47,8 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   data the repo no longer holds goes with that data; the commit before the removal keeps both (`2e85fa70`).
 - No page lives on the website alone (owner, 2026-11-18), except the owner's review tools
   (`/quizzes/questions`, `/quran/cards-review`). About, privacy and attributions are app pages too
-  (`mobile/src/screens/info.tsx`), reading their text from `shared/infoPages.ts`.
+  (`mobile/src/screens/info.tsx`), reading their text from `shared/infoPages.ts`
+  and, for privacy, `shared/privacy.ts` (the store's answers are in [docs/store-privacy.md](docs/store-privacy.md)).
 
 ## Testing
 
