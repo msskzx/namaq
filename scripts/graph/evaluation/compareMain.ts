@@ -44,6 +44,12 @@ async function freeze(root:string) {
   const catalog=await loadCatalog(root);
   const {links,rows}=withDatabase(catalog,db=>{
     const links=appLinks(db);
+    for(const view of ['model_event_tie','battle_roster']){
+      const bytes=canonical(db.prepare('SELECT * FROM '+view+' ORDER BY event,agent').all());
+      const name=view+'.json';
+      hashes[name]=digest(bytes);
+      writeFileSync(join(dir,name),bytes,{flag:'wx'});
+    }
     const rows:Written[]=db.prepare('SELECT one,t,other,src,at FROM story_link').all().map(r=>({
       from:String(r.one),t:String(r.t),to:String(r.other),src:[String(r.src)],at:String(r.at),
     }));

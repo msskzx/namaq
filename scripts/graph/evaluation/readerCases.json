@@ -9,7 +9,14 @@
   {
     "id": "2",
     "question": "ما الذي جرى لعقيل بن أبي طالب في بدر؟",
-    "kind": "attendance",
+    "kind": "battle",
+    "person": "aqil-ibn-abi-talib",
+    "event": "badr"
+  },
+  {
+    "id": "2-roster",
+    "question": "هل يظهر عقيل في قائمة المسلمين في بدر؟",
+    "kind": "roster",
     "person": "aqil-ibn-abi-talib",
     "event": "badr"
   },

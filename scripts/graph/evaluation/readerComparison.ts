@@ -1,3 +1,5 @@
+import { fates } from '../../../src/lib/model/types';
+import { graphRoster } from './graphRoster';
 import { attendanceConflict,attendanceKinds } from '../extraction/historyLinks';
 import { readFileSync,writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,11 +13,12 @@ import { storyReferences } from '../extraction/catalogStories';
 import { verifyMain } from './compareMain';
 
 type Query={kind:string;person?:string;event?:string;ayah?:string;report?:number;book?:string;rawi?:string;volume?:number;page?:string;witness?:string};
-const kinds:Record<string,string[]>={revelation:['REVEALED_ABOUT'],attendance:attendanceKinds,kinship:['CHILD_OF'],marriage:['MARRIED'],companion:['COMPANION_OF']};
+const kinds:Record<string,string[]>={revelation:['REVEALED_ABOUT'],battle:[...attendanceKinds,...fates],attendance:attendanceKinds,kinship:['CHILD_OF'],marriage:['MARRIED'],companion:['COMPANION_OF']};
 export function graphAnswer(graph:Graph,q:Query):unknown[] {
   const {kind,person,event,ayah,rawi,book,report,volume:queryVolume,page:queryPage,witness:queryWitness}=q;
   const key=(...parts:unknown[])=>JSON.stringify(parts);
   const witnesses=graph.witnesses??[];
+  if(kind==='roster') return graphRoster(graph).filter(r=>r.event===event&&(!person||person===r.agent));
   if(kind==='unresolved') return [{reason:'unresolved identity'}];
   if(kind==='tafsir') {
     const [surah,n]=ayah!.split(':').map(Number);
@@ -73,13 +76,13 @@ export function graphAnswer(graph:Graph,q:Query):unknown[] {
       for(const ref of entity.attestations) refs.add(ref);
     return witnesses.filter(w=>refs.has(w.id)&&!('action' in w.payload)).map(w=>w.payload);
   }
-  const source=key('PERSON',person),target=kind==='revelation'?key('AYAH',ayah):key(kind==='attendance'?'EVENT':'PERSON',event);
+  const source=key('PERSON',person),target=kind==='revelation'?key('AYAH',ayah):key(kind==='attendance'||kind==='battle'?'EVENT':'PERSON',event);
   const selected=graph.relations.filter(e=>kinds[kind]?.includes(e.kind)&&((e.from===source&&e.to===target)||(kind==='marriage'&&e.from===target&&e.to===source)));
   if(kind==='transmission') return graph.evidence.flatMap(({evidence:r})=>r.subject.key===source&&r.object?.key===target&&r.assertion.predicate==='COMPANION_OF'?r.statements.flatMap(s=>s.quotes.filter(q=>q.volume===queryVolume&&q.page===queryPage&&q.witness.slug===queryWitness).map(q=>({text:q.raw,volume:q.volume,page:q.page}))):[]);
-  const disagreement=kind==='attendance'&&attendanceConflict(predicate=>selected.some(e=>e.kind===predicate));
+  const disagreement=(kind==='attendance'||kind==='battle')&&attendanceConflict(predicate=>selected.some(e=>e.kind===predicate));
   const conflict=disagreement?{conflicting:true}:{};
   const answers:unknown[]=selected.flatMap(e=>graph.evidence.filter(r=>e.evidence.includes(r.evidence.id)).map(({evidence:r})=>({
-    kind:e.kind,...conflict,status:r.assertion.status,quotes:r.statements.flatMap(s=>{
+    kind:e.kind,...(e.qualifiers.length&&{qualifiers:Object.fromEntries(e.qualifiers.map(f=>[f.predicate,f.value]))}),...conflict,status:r.assertion.status,quotes:r.statements.flatMap(s=>{
       const origin=s.report.origin;
       const by='mention' in origin?r.mentions.find(m=>m.id===origin.mention)?.exact:undefined;
       const frame=r.citations.filter(c=>s.report.frame?.includes(c.selector.id)).map(c=>c.raw);
@@ -111,6 +114,10 @@ function mainReader() {
   const variants=asset<{ayat:Record<string,{at:number[];readings:{rawis:number[];text:string}[]}[]>}>('qiraat');
   const books=new Map(['bukhari','muslim'].map(b=>[b,asset<SahihText>(b+'Text')]));
   return ({kind,person,event,ayah,rawi,book,report,volume,page,witness}:Query):unknown[]=>{
+    if(kind==='battle'||kind==='roster'){
+      const items=asset<{event:string;agent:string}[]>(kind==='battle'?'model_event_tie':'battle_roster');
+      return items.filter(row=>row.event===event&&(!person||row.agent===person));
+    }
     if(kind==='hadith') {
       const result=findHadith(books.get(book!)!,report!);
       return result?[result.hadith]:[];
