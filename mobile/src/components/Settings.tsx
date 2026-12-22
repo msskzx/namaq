@@ -10,7 +10,7 @@ import { THEME_TILES, currentTile } from '@shared/cardTint';
 import { MARK_MODE_NAMES } from '@shared/quran/wordMatch';
 import { interestsAsked } from '@shared/interests';
 import { GestureSettings } from './ReaderSheets';
-import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafSpread, penRule, themeChoice } from '@/lib/settings';
+import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafSpread, penRule, quizSounds, themeChoice } from '@/lib/settings';
 import Toggle from '@/ui/Toggle';
 import { isTablet } from '@/ui/column';
 import { MemorizedSetting } from './Memorized';
@@ -75,6 +75,7 @@ export default function SettingsList({ palette }: { palette: Palette }) {
       <Card palette={palette} pad={[6, 14]} gap={6}>
         <MushafSettings palette={palette} />
         <HapticsSetting palette={palette} />
+        <QuizSoundsSetting palette={palette} />
       </Card>
       <Card palette={palette} pad={[0, 14]}>
         <Pressable onPress={replay} accessibilityRole="button" accessibilityLabel="اعرض الترحيب من جديد"
@@ -111,6 +112,16 @@ function SpreadSetting({ palette }: { palette: Palette }) {
     <View style={{ gap: 2 }}>
       <Toggle on={on} onChange={setOn} label="صفحتان متقابلتان في المصحف والكتب" palette={palette} />
       <Text style={{ color: palette.muted, fontSize: 13 }}>حين يُمال الجهاز، كالمصحف المطبوع. وإن أُوقفت فصفحة واحدة.</Text>
+    </View>
+  );
+}
+
+function QuizSoundsSetting({ palette }: { palette: Palette }) {
+  const [on, setOn] = quizSounds.use();
+  return (
+    <View style={{ gap: 2 }}>
+      <Toggle on={on} onChange={setOn} label="أصوات الاختبار" palette={palette} />
+      <Text style={{ color: palette.muted, fontSize: 13 }}>عند الإجابة وفي آخر ثواني الوقت. لا صوت والهاتف على الصامت.</Text>
     </View>
   );
 }

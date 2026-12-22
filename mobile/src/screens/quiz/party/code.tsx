@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, View } fr
 import { Text } from '@/ui/Text';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, Circle, CircleCheck, Crown, Hourglass, Play, RotateCcw, Search, Send, X } from 'lucide-react-native';
+import { Check, Circle, CircleCheck, Crown, Play, RotateCcw, Search, Send, X } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { PEN_NAMES } from '@/components/recite/PenSetting';
 import { WRITTEN_TOPICS } from '@shared/quiz/settings';
@@ -38,6 +38,8 @@ import { scopeSummary } from '@shared/quiz/scopeSummary';
 import { partyUrl, playerId, saveName, savedName, usePartySocket, type PartyStatus } from '@/lib/party';
 import { partyQuiz, type QuestionState } from '@/lib/quiz';
 import { useBackButton } from '@/lib/hooks/useBackButton';
+import { useHurrySound } from '@/lib/hooks/useHurrySound';
+import { SandGlass } from '@/ui/Hourglass';
 import { bandTone } from '@/lib/marks';
 import { usePalette, type Palette } from '@/lib/theme';
 import Field from '@/ui/Field';
@@ -101,13 +103,15 @@ function Countdown({ deadline, total, offset, palette, big }: { deadline: number
   const now = useNow(250) + offset;
   const left = Math.max(0, Math.ceil((deadline - now) / 1000));
   const urgent = left <= 10;
+  const share = Math.min(1, Math.max(0, (deadline - now) / total));
+  useHurrySound(urgent && left > 0);
   const fill = urgent ? palette.accentFill : 'transparent';
   const ink = urgent ? palette.onAccent : palette.ink;
   return (
     <View accessibilityRole="timer" accessibilityLabel="الوقت المتبقي" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, width: big ? 220 : 128, height: big ? 76 : 40, borderRadius: 40, borderWidth: 2, borderColor: palette.accent, backgroundColor: fill, overflow: 'hidden' }}>
-      <Hourglass size={big ? 28 : 18} color={ink} />
+      <SandGlass left={share} size={big ? 28 : 18} color={ink} />
       <Text style={{ color: ink, fontSize: big ? 40 : 22, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{`${num(Math.floor(left / 60))}:${num(left % 60).padStart(2, '٠')}`}</Text>
-      <View style={{ position: 'absolute', bottom: 0, start: 0, height: 4, width: `${Math.min(1, Math.max(0, (deadline - now) / total)) * 100}%`, backgroundColor: urgent ? palette.onAccent : palette.accent }} />
+      <View style={{ position: 'absolute', bottom: 0, start: 0, height: 4, width: `${share * 100}%`, backgroundColor: urgent ? palette.onAccent : palette.accent }} />
     </View>
   );
 }

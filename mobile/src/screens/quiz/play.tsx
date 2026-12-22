@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, ArrowRight, ChevronLeft, Clapperboard, Eraser, RotateCcw, Send } from 'lucide-react-native';
 import { counted, num } from '@shared/quran/arabicNumber';
-import { feelAnswer } from '@/lib/haptics';
+import { answerFeedback } from '@/lib/hooks/useAnswerFeel';
 import { emptyBranchAnswers } from '@shared/quiz/score';
 import ModalBar, { useAsk, useLeave } from '@/ui/ModalBar';
 import { LinksOff } from '@/lib/linksOff';
@@ -117,7 +117,7 @@ function QuestionPage({ run, at, palette, onOpen }: { run: SoloRun; at: number; 
   const checked = run.checked[at];
   const act = (step: (here: SoloRun) => SoloRun) => { const latest = getRun(); if (latest && !latest.submitted) setRun(step(goTo(latest, at))); };
   const top = <QuizPrompt question={question} palette={palette} />;
-  const checkHere = () => act(here => { const next = check(here); feelAnswer(questionState(next, at) === 'correct'); return next; });
+  const checkHere = () => act(here => { const next = check(here); answerFeedback(questionState(next, at) === 'correct'); return next; });
   const clear = <Button Icon={Eraser} label="امسح" accessibilityLabel="مسح الإجابات" disabled={!hasTyped(run, at)} onPress={() => act(clearAnswers)} />;
   if (isCompare(question)) {
     return checked
