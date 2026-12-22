@@ -9,8 +9,8 @@ Lines marked **Proposal** come from the writer of this page, not from the owner.
 ## Decided
 
 - Both steps stay in release 1, and the owner will get help from friends (owner, 2026-12-22).
-- The data pass waits until the pipeline is finished (owner, 2026-12-22). For these two steps that means after steps 8
-  to 10. Then the run order holds: 11, 12, 13.
+- The data pass waits until the pipeline is finished (owner, 2026-12-22). He has not said whether steps 11 and 13 count
+  as pipeline or as data pass. **Proposal:** they start after steps 8 to 10, in the run order 11, 12, 13.
 - Editions, scope and rules are in plan.md: the step 11 row, and "Nasab books (step 13)".
 
 ## Every pull request
@@ -88,6 +88,7 @@ An example that is already in the data: the children and wives of the Prophet ï·
 For the owner:
 
 - **Names.** Who takes which piece.
+- **When.** Whether friends start before steps 8 to 10 are done (see "Decided").
 - **Access.** Whether friends get write access to the repository or work from forks. Pull requests from forks do not
   receive the repository's secrets, so once CI reads the pinned files from Cloudflare it must still be able to fall back to the
   book's own host for them.
