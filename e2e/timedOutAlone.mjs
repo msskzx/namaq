@@ -1,6 +1,7 @@
 // The app-ui CI job (owner, 2026-12-21): after the full run, a test that only ran out of time is run again on its own; a test
 // that failed any other way fails the job. A timeout is Playwright's test timeout (status "timedOut") or a wait that ran out:
-// an error whose message names a timeout ("Timeout 40000ms exceeded", "Timeout: 10000ms").
+// an error whose message names a timeout ("Timeout 40000ms exceeded", "Timeout: 10000ms"). An error outside any test (a
+// worker that died, a file that did not load) sits in the report's own list and fails the job too.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -11,16 +12,17 @@ const WAITED = /Timeout:? \d+ms/;
 const run = (args, json) => spawnSync('npx', ['playwright', 'test', '-c', 'e2e', '--trace', 'off', ...args, ...(json ? ['--reporter=list,json'] : [])],
   { stdio: 'inherit', env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_NAME: REPORT } }).status;
 
+const plain = error => (error.message ?? error.value ?? '').replace(/\u001b\[[0-9;]*m/g, '');
 const specs = suite => [...(suite.specs ?? []), ...(suite.suites ?? []).flatMap(specs)];
 
 export function sorted(report) {
   const timedOut = [];
-  const failed = [];
+  const failed = (report.errors ?? []).map(error => `${error.location ? `${error.location.file}:${error.location.line}` : 'outside any test'}  ${plain(error).split('\n')[0]}`);
   for (const spec of report.suites.flatMap(specs)) {
     for (const test of spec.tests) {
       const last = test.results[test.results.length - 1];
       if (!last || ['passed', 'skipped'].includes(last.status)) continue;
-      const messages = (last.errors ?? []).map(error => (error.message ?? '').replace(/\u001b\[[0-9;]*m/g, ''));
+      const messages = (last.errors ?? []).map(plain);
       const place = `${spec.file}:${spec.line}`;
       if (last.status === 'timedOut' || (messages.length && messages.every(message => WAITED.test(message)))) timedOut.push(place);
       else failed.push(`${place}  ${messages[0]?.split('\n')[0] ?? last.status}`);
