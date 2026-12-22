@@ -18,3 +18,10 @@ layout's own call then finds them ready.
 `mobile/index.ts` and `Root.tsx` import from `expo-router/build/` (`renderRootComponent`, `qualified-entry`), which is
 not expo-router's public API. When Expo SDK or expo-router is upgraded, check that these paths still exist and that the
 app still launches from the dev server.
+
+## Timing a start-up on the phone
+
+Settings › «زمن الفتح» lists, in milliseconds since the app's code started: each data file's read and parse, when the
+code finished loading, when the first screen's feed was laid out, when the phone database opened, and the first use of
+each data file (which shows what the first screen reads). «انسخ» copies the whole report. The marks come from
+`shared/startupTiming.ts`; this is the measurement step 9 of the data plan compares against. It goes once step 9 is done.

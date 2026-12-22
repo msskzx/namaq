@@ -4,6 +4,8 @@ import { File } from 'expo-file-system';
 import { readAsStringAsync } from 'expo-file-system/legacy';
 import { provideAppData } from '@shared/appData';
 import { reportError } from '@shared/errors';
+import { markStartup, startupNow, timeStartup } from '@shared/startupTiming';
+import NAMES from '@shared/appDataFiles.json';
 import { openPhoneDb } from './phoneDb';
 
 const FILES: (number | string | { uri: string })[] = [
@@ -46,12 +48,21 @@ export function lazyData<T>(imported: unknown): Promise<T> {
 let loading: Promise<void> | undefined;
 
 async function readAll() {
-  for (const id of FILES) provideAppData(id, JSON.parse(await read(id)));
+  markStartup('data loading starts');
+  for (const [at, id] of FILES.entries()) {
+    const name = NAMES[at];
+    const text = await timeStartup(`read ${name}`, () => read(id));
+    const start = startupNow();
+    const value = JSON.parse(text);
+    markStartup(`parse ${name} (${Math.round(startupNow() - start)} ms)`, start);
+    provideAppData(id, value, name);
+  }
+  markStartup('data loaded');
 }
 
 export function loadAppData(): Promise<void> {
   loading ??= readAll().then(() => {
-    openPhoneDb().catch((error: unknown) => reportError('phone database: open', error));
+    timeStartup('open phone database', openPhoneDb).catch((error: unknown) => reportError('phone database: open', error));
   }).catch((error: unknown) => {
     loading = undefined;
     throw error;

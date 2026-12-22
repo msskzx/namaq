@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { App } from 'expo-router/build/qualified-entry';
 import { loadAppData } from '@/lib/appData';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { markStartup } from '@shared/startupTiming';
+
+markStartup('app code loaded');
 
 // see docs/startup.md
 
