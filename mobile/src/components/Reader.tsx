@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
-import { Platform, ScrollView, View } from 'react-native';
+import { Dimensions, Platform, ScrollView, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Text } from '@/ui/Text';
@@ -126,11 +126,13 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [actions, setActions] = useState<{ key: string; x: number; y: number; lines?: HeldLines; lemmas: number[]; words?: Selection; holding?: boolean; dragging?: boolean;
     bubble?: PartBubble } | null>(null);
   const [phrase, setPhrase] = useState<string | null>(null);
-  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const [size, setSize] = useState(() => { const { width, height } = Dimensions.get('window'); return { width, height }; });
   const [zoom, setZoom] = useState(() => settleZoom(readJson(ZOOM, isNumberIn(0, Infinity)) ?? 1));
   const flowing = zoom > 1;
   const [heights, setHeights] = useState<Record<number, number>>({});
   const onHeight = useCallback((at: number, h: number) => setHeights(prev => (Math.abs((prev[at] ?? 0) - h) < 1 ? prev : { ...prev, [at]: h })), []);
+  const [drawn, setDrawn] = useState<ReadonlySet<number>>(new Set());
+  const onDrawn = useCallback((at: number) => setDrawn(was => (was.has(at) ? was : new Set(was).add(at))), []);
   const anchor = useRef<{ share: number; screen: number; from: number } | null>(null);
   const quietUntil = useRef(0);
   const forgot = useSyncExternalStore(subscribeAyahMarks, readAyahMarks);
@@ -267,7 +269,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     buzz();
     const was = readFasilas().quran;
     setQuranFasila(next);
-    if (size) popAt(size.width / 2, origin.current + size.height / 2, 'fasila', !!next);
+    popAt(size.width / 2, origin.current + size.height / 2, 'fasila', !!next);
     if (next && was?.page === next.page) return;
     undoLater.cancel();
     setUndo(next && was ? { from: was, to: next } : null);
@@ -288,7 +290,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       ? toggleForgotten(part ? wordKeys(part) : key)
       : part ? togglePartBookmark(part, selectedText(ayahWords(key), part), ayahHref(key), marks) : toggleSaved(key);
     buzz();
-    popAt(actions?.x ?? (size?.width ?? 0) / 2, actions?.y ?? origin.current + (size?.height ?? 0) / 2, kind, on);
+    popAt(actions?.x ?? size.width / 2, actions?.y ?? origin.current + size.height / 2, kind, on);
     setActions(null);
     setMark(null);
   };
@@ -320,7 +322,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   }, [actionsRef]);
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
   const [spreadOn] = mushafSpread.use();
-  const spread = spreadOn && !!size && showsSpread(size.width, size.height) && !flowing && !reciting;
+  const spread = spreadOn && showsSpread(size.width, size.height) && !flowing && !reciting;
   const markFor = (gesture: Touching, key: string | null, word?: number) =>
     setMark(current => (key && !(gesture === 'tap' && current?.key === key) ? { key, page: pageOfAyah(key) ?? page, ...(gesture === 'long' && word !== undefined ? { words: { from: word, to: word } } : {}) } : null));
   const touches = usePageTouch((gesture, key, x, y, word, lines) => {
@@ -357,7 +359,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
 
   const pageInsets = { top: insets.top, bottom: Platform.OS === 'ios' ? Math.max(0, insets.bottom - INDICATOR) : insets.bottom };
   const barClear = { top: insets.top + (tools ? TOP_BAR : 0) + 8, bottom: keyboard ? keyboard + 8 : tools ? tabBarTop(insets.bottom) + 8 : tabBarBottom(insets.bottom) };
-  const height = size ? size.height - pageInsets.top - pageInsets.bottom : 0;
+  const height = size.height - pageInsets.top - pageInsets.bottom;
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrollGesture = useMemo(() => Gesture.Native(), []);
   const [pinching, setPinching] = useState(false);
@@ -405,7 +407,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     writeJson(ZOOM, next);
   }, [pagerHeight, heights, page, wakeBars]);
   const followFocus = (y: number, h: number) => {
-    if (!size || (!keyboard && (!flowing || Date.now() < quietUntil.current))) return;
+    if (!keyboard && (!flowing || Date.now() < quietUntil.current)) return;
     const top = pageInsets.top + 8;
     const bottom = keyboard ? size.height - keyboard - RECITE_BAR - 16 : size.height - pageInsets.bottom - 8;
     if (y + h > bottom) scroller.current?.scrollTo({ y: scrolled.current + y + h - bottom + 24, animated: true });
@@ -442,14 +444,14 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     const atModel = modelOf(at);
     return (
       <MushafPageView page={at} data={pageData(at)} model={atModel} palette={palette} width={width} height={height}
-        zoom={zoom} onHeight={onHeight} focus={at === page ? focus : null} onFocus={onFocus}
+        zoom={zoom} onHeight={onHeight} onDrawn={onDrawn} focus={at === page ? focus : null} onFocus={onFocus}
         top={surahBefore(at)} names={SURAH_TITLES} mark={markOn(at)?.key ?? null} markThrough={markOn(at)?.through ?? null} markWords={selected?.page === at ? selected.words ?? null : null}
         recite={position ? reciteView(atModel, position) : null} playing={listening?.key ?? null} forgot={forgot} saved={saved} savedWords={savedWords} onTouch={onTouch} onSelect={onSelect}
         write={at === page ? write : null} checked={position && at === page ? checked : null} />
     );
   };
   const render = (at: number) => {
-    const width = size?.width ?? 0;
+    const { width } = size;
     if (!spread) return pageView(at, width);
     return (
       <View style={{ flexDirection: 'row', width, height }}>
@@ -482,15 +484,15 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const topics = !!actionKey && !position && !!surahTopicsOf(actionSurah);
   const actionsAt = actions && !actions.dragging ? { x: actions.x, y: actions.lines?.top ?? actions.y } : null;
   return (
-    <View ref={root} style={{ flex: 1, backgroundColor: palette.card }} onLayout={event => { setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height }); root.current?.measureInWindow((_x: number, y: number) => { origin.current = y; }); }}>
+    <View ref={root} style={{ flex: 1, backgroundColor: palette.card }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setSize(was => (was.width === width && was.height === height ? was : { width, height })); root.current?.measureInWindow((_x: number, y: number) => { origin.current = y; }); }}>
       <GestureDetector gesture={scrollGesture}>
       <ScrollView ref={scroller} scrollEnabled={!pinching && !actions?.holding && (!!keyboard || flowing)} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always" scrollEventThrottle={32}
         onScroll={event => { scrolled.current = event.nativeEvent.contentOffset.y; scrollY.current = scrolled.current; }}
         onScrollBeginDrag={() => { moved.current = Date.now(); touches.cancel(); }}
         onScrollEndDrag={() => { setScrollTop(scrolled.current); keep(); }} onMomentumScrollEnd={() => { setScrollTop(scrolled.current); keep(); }}
         style={{ flex: 1 }} contentContainerStyle={{ paddingTop: pageInsets.top, paddingBottom: keyboard ? keyboard + RECITE_BAR + 24 : pageInsets.bottom }}>
-        {size && height > 0 && (
-          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} onPull={keyboard ? undefined : openIndex} onLift={keyboard || reciting ? undefined : lift} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
+        {height > 0 && (
+          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} ready={at => (spread ? spreadOf(at * 2 - 1) : [at]).every(one => drawn.has(one))} onPull={keyboard ? undefined : openIndex} onLift={keyboard || reciting ? undefined : lift} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
             scroll={scrollGesture} onPinch={onPinch} hold={!!actions?.holding} />
         )}
       </ScrollView>
@@ -548,7 +550,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       <BulbPop pop={pop} palette={palette} />
       <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={jumpToAyah} palette={palette} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
-      {position && size && (
+      {position && (
         <FloatingBar id="recite" label="أدوات التسميع" Icon={EyeOff} screen={size} clear={barClear} palette={palette}
           start={{ x: size.width / 2, y: size.height - barClear.bottom - RECITE_BAR / 2 }}>
           {fold => (
@@ -563,7 +565,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
           )}
         </FloatingBar>
       )}
-      {listening && size && focused && (
+      {listening && focused && (
         <ListenFloat screen={size} clear={barClear} lift={reciting ? RECITE_BAR + 8 : 0} palette={palette}
           onRepeat={() => { setStartedHere(true); setListenFrom(listening.key); setListenOpen(true); }} />
       )}
