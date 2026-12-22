@@ -1,0 +1,16 @@
+{
+  "target": "research",
+  "projection": "people",
+  "schema": 1,
+  "glossaryHashes": {
+    "display": "37d1fe0d0c61f0b99b53af39783780028700f4a83b265d3db4e65367523801c4",
+    "extraction": "02d4684e60225176aac25714fb858ac5744c70f8da7515cbcbd1acd59ba8677b",
+    "meaning": "252f4e0e02718444a44a7e826af0482c15ed25786d26c98ac462f7f8887c5e83",
+    "revisions": "e50cf97562c2f97c104cbe72602889d70b669a2688c95930572c2d29f19d1cfa"
+  },
+  "extractor": "people-v1",
+  "requested": 2,
+  "selected": 2,
+  "excluded": 0,
+  "graphHash": "a0f6c6e7a924ccaee0691b3de5defc54934a2580b46dbf623488df088056727a"
+}
