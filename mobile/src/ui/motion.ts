@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
@@ -64,4 +65,24 @@ export function useOnProgress(on: boolean): SharedValue<number> {
   const progress = useSharedValue(on ? 1 : 0);
   useOnChange([on, progress, reduced], () => { progress.set(reduced ? (on ? 1 : 0) : withTiming(on ? 1 : 0, SHOW)); });
   return progress;
+}
+
+export const glide = Easing.inOut(Easing.cubic);
+export const settle = Easing.out(Easing.cubic);
+
+export function part(at: number, from: number, length: number) {
+  'worklet';
+  return Math.min(1, Math.max(0, (at - from) / length));
+}
+
+export function useAnswerClock(answered: boolean, length: number): SharedValue<number> {
+  const reduced = useReducedMotion();
+  const clock = useSharedValue(answered || reduced ? length : 0);
+  const was = useRef(answered);
+  useOnChange([answered, length, reduced], () => {
+    const fresh = answered && !was.current && !reduced;
+    was.current = answered;
+    clock.set(fresh ? withTiming(length, { duration: length, easing: Easing.linear }) : answered || reduced ? length : 0);
+  });
+  return clock;
 }
