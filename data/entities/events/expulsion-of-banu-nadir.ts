@@ -22,7 +22,6 @@ const expulsionOfBanuNadir = {
   nameTransliterated: 'The Expulsion of Banu an-Nadir',
   type: 'OTHER',
   fields: {
-    hijriYear: { value: 3, claims: ['sira/banu-nadir'] },
     description: {
       value:
         'حاصرهم رسول الله صلى الله عليه وسلم حتى نزلوا على الجلاء، ولهم ما أقلت الإبل إلا السلاح، فأجلاهم إلى الشام، وفيهم نزلت: {هُوَ الَّذِي أَخْرَجَ الَّذِينَ كَفَرُوا مِنْ أَهْلِ الْكِتَابِ مِنْ دِيَارِهِمْ لِأَوَّلِ الْحَشْرِ} . وذهب موسى بن عقبة وابن إسحاق إلى أنها كانت بعد أحد.',

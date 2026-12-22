@@ -1,4 +1,4 @@
-import { eventSlugs } from '../../src/lib/catalog/loadCatalog';
+import { eventSlugs, placeSlugs } from '../../src/lib/catalog/loadCatalog';
 import { checkModel } from '../../src/lib/model/check';
 import { checkInferences, loadInferences } from '../../src/lib/model/inference';
 import { loadModel, ModelShapeError } from '../../src/lib/model/load';
@@ -16,7 +16,7 @@ async function main() {
   }
   const inferences = loadInferences(root);
   const events = await eventSlugs(root);
-  const issues = [...checkModel(folders, root, events), ...checkInferences(folders, inferences)];
+  const issues = [...checkModel(folders, root, events, await placeSlugs(root)), ...checkInferences(folders, inferences)];
   for (const issue of issues) console.error(`FAIL ${issue}`);
   if (issues.length === 0) {
     for (const review of lapsedReviews(folders, loadReviews(root), root, inferences)) {

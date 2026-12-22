@@ -54,3 +54,8 @@ export async function eventSlugs(root = '.') {
   ]);
   return new Set([...battles, ...events].map((item) => item.slug));
 }
+
+/** The slugs an identification may name as a place. */
+export async function placeSlugs(root = '.') {
+  return new Set((await loadKind<CatalogPlace>(root, 'places')).map((item) => item.slug));
+}

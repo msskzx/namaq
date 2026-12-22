@@ -1,0 +1,164 @@
+[
+  {
+    "id": "event.year",
+    "kind": "property",
+    "domain": "history",
+    "label": "سنة الحدث",
+    "definition": "Event year from a quotation or its chapter heading",
+    "adr": "0029",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 50,
+    "shape": "parsedOrSpans",
+    "evidence": "statement",
+    "from": [
+      "EVENT"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "event.month",
+    "kind": "property",
+    "domain": "history",
+    "label": "شهر الحدث",
+    "definition": "Month named for the event",
+    "adr": "0029",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 51,
+    "shape": "parsed",
+    "evidence": "statement",
+    "from": [
+      "EVENT"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "event.day",
+    "kind": "property",
+    "domain": "history",
+    "label": "يوم الحدث",
+    "definition": "Day of the month named for the event",
+    "adr": "0029",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 52,
+    "shape": "parsed",
+    "evidence": "statement",
+    "from": [
+      "EVENT"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "event.kind",
+    "kind": "property",
+    "domain": "history",
+    "label": "نوع الغزوة أو السرية",
+    "definition": "The source calls this expedition a ghazwah or sariyyah",
+    "adr": "0029",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 53,
+    "shape": "classified",
+    "evidence": "statement",
+    "from": [
+      "EVENT"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "event.force.muslims",
+    "kind": "property",
+    "domain": "history",
+    "label": "عدد المسلمين",
+    "definition": "Size of the Muslim force",
+    "adr": "0029",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 55,
+    "shape": "parsedOrSpans",
+    "evidence": "statement",
+    "from": [
+      "EVENT"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "event.force.others",
+    "kind": "property",
+    "domain": "history",
+    "label": "عدد الطرف الآخر",
+    "definition": "Size of the opposing force",
+    "adr": "0029",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 56,
+    "shape": "parsedOrSpans",
+    "evidence": "statement",
+    "from": [
+      "EVENT"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "event.killed.muslims",
+    "kind": "property",
+    "domain": "history",
+    "label": "قتلى المسلمين",
+    "definition": "Number killed on the Muslim side",
+    "adr": "0029",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 57,
+    "shape": "parsedOrSpans",
+    "evidence": "statement",
+    "from": [
+      "EVENT"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "event.killed.others",
+    "kind": "property",
+    "domain": "history",
+    "label": "قتلى الطرف الآخر",
+    "definition": "Number killed on the opposing side",
+    "adr": "0029",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 58,
+    "shape": "parsedOrSpans",
+    "evidence": "statement",
+    "from": [
+      "EVENT"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "event.captives.others",
+    "kind": "property",
+    "domain": "history",
+    "label": "أسرى الطرف الآخر",
+    "definition": "Number captured from the opposing side",
+    "adr": "0029",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 59,
+    "shape": "parsedOrSpans",
+    "evidence": "statement",
+    "from": [
+      "EVENT"
+    ],
+    "cardinality": "multiple"
+  }
+]

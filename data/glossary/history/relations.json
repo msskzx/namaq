@@ -69,17 +69,17 @@
     ]
   },
   {
-    "id": "TOOK_PLACE_AT",
+    "id": "event.place",
     "kind": "relation",
     "domain": "history",
     "label": "وقع في",
     "definition": "The place at which the source locates an event or battle",
     "adr": "0029",
-    "revision": 1,
+    "revision": 2,
     "status": "active",
     "handler": "manual",
-    "order": 39,
-    "shape": "reading",
+    "order": 54,
+    "shape": "object",
     "evidence": "statement+endpoints",
     "from": [
       "EVENT"

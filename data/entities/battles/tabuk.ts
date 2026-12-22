@@ -21,10 +21,6 @@ const tabuk = {
   name: 'غزوة تبوك',
   place: { value: 'tabuk', claims: legacyUnreviewed },
   nameTransliterated: 'Expedition of Tabuk',
-  fields: {
-    engagement: { value: 'GHAZWAH', claims: ['tabuk/engagement'] },
-    hijriYear: { value: 9, claims: ['tabuk/year'] },
-  },
   participants: [
     { person: 'abu-bakr-as-siddiq', isMuslim: true, claims: legacyUnreviewed },
     { person: 'prophet-muhammad', isMuslim: true, claims: ['prophet/tabuk'] },

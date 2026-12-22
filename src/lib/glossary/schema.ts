@@ -14,7 +14,7 @@ const predicate = {
 export const definition = z.discriminatedUnion('kind', [
   z.strictObject({ ...common, kind: z.literal('entity'), parent: key.optional(), evidence: z.literal('attestation') }),
   z.strictObject({ ...predicate, kind: z.literal('property'), evidence: z.literal('statement'),
-    shape: z.enum(['classified','parsed','spans']), cardinality: z.literal('multiple') }),
+    shape: z.enum(['classified','parsed','parsedOrSpans','spans']), cardinality: z.literal('multiple') }),
   z.strictObject({ ...predicate, kind: z.literal('relation'), evidence: z.literal('statement+endpoints'),
     shape: z.enum(['object','classified','reserved','reading']), to: z.array(key).min(1),
     inverse: key.optional(), reverseLabel: phrase.optional(), qualifiers: z.array(key) }),

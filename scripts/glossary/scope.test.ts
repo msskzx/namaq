@@ -11,7 +11,7 @@ it('gives each new reading explicit endpoints, counterexamples', () => {
   const relations = rows.filter(r=>r.kind==='relation').filter(r=>r.shape==='reading');
   expect(relations.map(r=>r.id)).toEqual(expect.arrayContaining([
     'NARRATED_FROM','NARRATED','PACT_BROTHER','MILK_SIBLING_OF','MAWLA_OF','CALLED_TO_ISLAM',
-    'INVOLVED_IN','TOOK_PLACE_AT','SPOKEN_BY','ABOUT_PERSON','RECITED_IN','AFFILIATED_WITH',
+    'INVOLVED_IN','SPOKEN_BY','ABOUT_PERSON','RECITED_IN','AFFILIATED_WITH',
   ]));
   for (const r of relations) {
     const guide = readingChecklist(rows,r.id);
@@ -34,4 +34,12 @@ it('requires evidence beyond an address to establish a cousin tie', () => {
   const guide = readingChecklist(rows, 'PATERNAL_COUSIN');
   expect(guide.exclude).toContain('يا ابن عمي');
   expect(guide.include).toContain('ابن عم');
+});
+
+it('keeps the location cues on the single event to place predicate', () => {
+  const guide = readingChecklist(rows,'event.place');
+  expect(guide.target).toMatchObject({from:['EVENT'],to:['PLACE'],shape:'object'});
+  expect(guide.include).toContain('وقعت في');
+  expect(guide.exclude.length).toBeGreaterThan(0);
+  expect(rows.some(row=>row.id==='TOOK_PLACE_AT')).toBe(false);
 });

@@ -14,7 +14,6 @@ const killingOfKaabIbnAlAshraf = {
   nameTransliterated: 'The Killing of Kaab ibn al-Ashraf',
   type: 'OTHER',
   fields: {
-    hijriYear: { value: 3, claims: ['sira/kaab-ibn-al-ashraf'] },
     description: {
       value:
         'قال صلى الله عليه وسلم: (من لكعب بن الأشرف؟ فقد آذانا بالشعر وقوى المشركين علينا) . فقال محمد بن مسلمة: أنا يا رسول الله. فاستأذنه أن يقول، فأذن له، فأتاه ليلا في نفر فقتلوه.',

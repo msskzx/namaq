@@ -10,7 +10,6 @@ const qadisiyyah = {
   nameTransliterated: 'Battle of al-Qadisiyyah',
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
-    hijriYear: { value: 15, claims: ['saad/qadisiyyah'] },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
   },
   participants: [

@@ -36,11 +36,13 @@ function catalogValues(catalog: Catalog, kind: 'battles' | 'events' | 'utterance
 export async function unsourcedValues(): Promise<Unsourced> {
   const catalog = await loadCatalog();
   const units = loadModel('.').flatMap(folder => folder.units);
+  const placed = new Set(units.flatMap(unit => unit.assertions.filter(assertion => assertion.predicate === 'event.place').flatMap(assertion =>
+    unit.identifications.filter(identification => identification.mention === assertion.subject).map(identification => identification.event))));
   const families: Unsourced = {
     'catalog battle values': catalogValues(catalog, 'battles'),
     'catalog event values': catalogValues(catalog, 'events'),
     'catalog utterance values': catalogValues(catalog, 'utterances'),
-    'battle with no place': catalog.battles.filter(battle => !battle.place).map(battle => battle.slug),
+    'battle with no place': catalog.battles.filter(battle => !battle.place && !placed.has(battle.slug)).map(battle => battle.slug),
     'model assertions marked LEGACY': units.flatMap(unit => unit.assertions.filter(assertion => assertion.status === 'LEGACY').map(assertion => `${unit.unit.id} ${assertion.id}`)),
     'person sex with no source': [...loadIdentities().values()].filter(person => person.sex?.claims === legacyUnreviewed).map(person => person.slug),
   };

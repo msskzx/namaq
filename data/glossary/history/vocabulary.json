@@ -72,16 +72,16 @@
     "context": "Require a statement of the role. Mere mention, a share or an appointment cannot establish attendance. Preserve any explicit absence."
   },
   {
-    "id": "prompt.TOOK_PLACE_AT",
+    "id": "prompt.event.place",
     "kind": "vocabulary",
     "domain": "history",
     "label": "وقع في",
     "definition": "Manual reading cues only",
     "adr": "0029",
-    "revision": 1,
+    "revision": 2,
     "status": "active",
     "handler": "manual",
-    "predicate": "TOOK_PLACE_AT",
+    "predicate": "event.place",
     "evidence": "reading only",
     "include": [
       "وقعت في",
@@ -90,7 +90,7 @@
     "exclude": [
       "خرج من"
     ],
-    "context": "Require the passage to place the event there. A modern pin or a departure point alone is insufficient."
+    "context": "Identify where the event occurred. A departure point, a map pin or a shared name alone cannot establish the location."
   },
   {
     "id": "prompt.SPOKEN_BY",

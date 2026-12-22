@@ -1,6 +1,8 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ENGAGEMENTS, legacyUnreviewed, type CatalogBattle, type Provenance } from '@/lib/catalog/types';
+import { ENGAGEMENTS, legacyUnreviewed, type CatalogBattle, type Engagement } from '@/lib/catalog/types';
+import { loadCatalog } from '@/lib/catalog/loadCatalog';
+import { catalogFacts } from '@/lib/model/buildDatabase';
 import translations from '@/components/language/translations';
 
 const DIR = 'data/entities/battles';
@@ -12,24 +14,12 @@ const modules = await Promise.all(
   slugs.map(async (slug) => (await import(`./${slug}`)).default as CatalogBattle),
 );
 
-type Claim = { key: string; citations: { passageAnchor: string }[] };
-const BATCHES = 'data/history/batches';
-const claimByKey = new Map(
-  readdirSync(BATCHES)
-    .flatMap((dir) => (JSON.parse(readFileSync(`${BATCHES}/${dir}/batch.json`, 'utf8')) as { claims: Claim[] }).claims)
-    .map((claim) => [claim.key, claim]),
-);
-const keysOf = (claims: Provenance): readonly string[] => (claims === legacyUnreviewed ? [] : claims);
+const stated = catalogFacts(await loadCatalog());
+const kinds = new Map(modules.map((battle) => [battle.slug, stated.get(battle.slug)?.get('kind')?.value ?? battle.fields?.engagement?.value]));
 
 describe('the engagement column', () => {
   it('is set on every battle, from the vocabulary', () => {
-    const missing = modules.filter((battle) => !battle.fields?.engagement).map((battle) => battle.slug);
-    expect(missing).toEqual([]);
-
-    const outside = modules
-      .filter((battle) => !ENGAGEMENTS.includes(battle.fields!.engagement!.value))
-      .map((battle) => battle.slug);
-    expect(outside).toEqual([]);
+    expect([...kinds].filter(([, kind]) => !ENGAGEMENTS.includes(kind as Engagement))).toEqual([]);
   });
 
   // The projector creates a Battle row when the seed never had one, and it
@@ -44,12 +34,8 @@ describe('the engagement column', () => {
   it('cites the engagement of every expedition it authored', () => {
     const expeditions = modules.filter((battle) => battle.slug.startsWith('sariyyah-') || battle.slug.startsWith('ghazwah-'));
     expect(expeditions.length).toBeGreaterThan(0);
-
-    for (const battle of expeditions) {
-      const claims = battle.fields!.engagement!.claims;
-      expect(claims).not.toBe(legacyUnreviewed);
-      expect(keysOf(claims).every((key) => claimByKey.has(key))).toBe(true);
-    }
+    const owed = expeditions.filter((battle) => !stated.get(battle.slug)?.has('kind') && battle.fields?.engagement?.claims === legacyUnreviewed);
+    expect(owed.map((battle) => battle.slug)).toEqual([]);
   });
 
   it('labels every value in both languages', () => {

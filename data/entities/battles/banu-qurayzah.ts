@@ -14,11 +14,12 @@ const banuQurayzah = {
   name: 'غزوة بني قريظة',
   place: { value: 'madinah', claims: legacyUnreviewed },
   nameTransliterated: 'Siege of Banu Qurayzah',
-  fields: {
-    engagement: { value: 'GHAZWAH', claims: ['qurayzah/engagement'] },
-    hijriYear: { value: 5, claims: ['qurayzah/year'] },
-    // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-  },
+  readings: [
+    {
+      text: 'وقال موسى بن عقبة وعروة: كانت الخندق وبنو قريظة في شوال سنة أربع، وقال المصنف: وهو وهم بين.',
+      of: ['siyar-sira-sanah-5#a_banu_qurayzah_year_2'],
+    },
+  ],
   participants: [
     { person: 'saad-ibn-muadh', isMuslim: true, status: ['MARTYRED'], claims: ['saad-muadh/qurayzah-judgement'] },
     // Carried from the old seed when these people left it; no batch places

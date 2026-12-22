@@ -34,6 +34,47 @@
       "page": "194",
       "layer": "MAIN",
       "exact": "وذكر الواقدي أنهم خرجوا"
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "خرجوا من الشعب"
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "وأنهما توفيا في ذلك العام"
+    },
+    {
+      "id": "sp_5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "وتوفيت خديجة",
+      "prefix": "توفيا في ذلك العام، "
+    },
+    {
+      "id": "sp_6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "قبل الهجرة بثلاث سنين"
+    },
+    {
+      "id": "sp_7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "194",
+      "layer": "MAIN",
+      "exact": "قبل الهجرة بثلاث سنين، وأنهما توفيا في ذلك العام"
     }
   ],
   "reports": [
@@ -68,8 +109,112 @@
       "exact": "الواقدي",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_boycott_of_banu_hashim",
+      "parent": "sp_3",
+      "exact": "خرجوا من الشعب",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_death_of_abu_talib",
+      "parent": "sp_4",
+      "exact": "وأنهما توفيا في ذلك العام",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_death_of_khadijah",
+      "parent": "sp_5",
+      "exact": "وتوفيت خديجة",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
-  "identifications": [],
-  "assertions": []
+  "identifications": [
+    {
+      "id": "i_boycott_of_banu_hashim",
+      "mention": "m_boycott_of_banu_hashim",
+      "event": "boycott-of-banu-hashim",
+      "basis": [
+        {
+          "span": "sp_1",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_death_of_abu_talib",
+      "mention": "m_death_of_abu_talib",
+      "event": "death-of-abu-talib",
+      "basis": [
+        {
+          "span": "sp_1",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_death_of_khadijah",
+      "mention": "m_death_of_khadijah",
+      "event": "death-of-khadijah",
+      "basis": [
+        {
+          "span": "sp_1",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_boycott_of_banu_hashim_year",
+      "subject": "m_boycott_of_banu_hashim",
+      "predicate": "event.year",
+      "value": {
+        "parsed": -3,
+        "spans": [
+          "sp_6"
+        ]
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_death_of_abu_talib_year",
+      "subject": "m_death_of_abu_talib",
+      "predicate": "event.year",
+      "value": {
+        "parsed": -3,
+        "spans": [
+          "sp_7"
+        ]
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_death_of_khadijah_year",
+      "subject": "m_death_of_khadijah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": -3,
+        "spans": [
+          "sp_7"
+        ]
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
 }

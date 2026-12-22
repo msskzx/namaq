@@ -12,7 +12,6 @@ const sariyyahHamzah = {
   nameTransliterated: 'The Expedition of Hamzah to Sif al-Bahr',
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['hamzah/sariyyah'] },
-    hijriYear: { value: 2, claims: ['hamzah/sariyyah'] },
   },
   participants: [
     { person: 'hamzah-ibn-abd-al-muttalib', isMuslim: true, claims: ['hamzah/sariyyah'] },],

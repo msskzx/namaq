@@ -498,6 +498,283 @@
       "page": "307",
       "layer": "MAIN",
       "exact": "والمشهور ما قبله."
+    },
+    {
+      "id": "sp_62",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "وسميت بدرا الأولى"
+    },
+    {
+      "id": "sp_63",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "301",
+      "layer": "MAIN",
+      "exact": "غزوة بدر الكبرى"
+    },
+    {
+      "id": "sp_64",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "297",
+      "layer": "MAIN",
+      "exact": "غزوة الأبواء",
+      "prefix": "في صفرها "
+    },
+    {
+      "id": "sp_65",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "حتى بلغ العشيرة"
+    },
+    {
+      "id": "sp_66",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "372",
+      "layer": "MAIN",
+      "exact": "غزوة السويق",
+      "prefix": "فسميت غزوة أبي سفيان: "
+    },
+    {
+      "id": "sp_67",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "370",
+      "layer": "MAIN",
+      "exact": "يريد بني سليم",
+      "prefix": "سبعة أيام. ثم خرج بنفسه "
+    },
+    {
+      "id": "sp_68",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "حتى بلغ بواط",
+      "prefix": "أخا عثمان بن مظعون، "
+    },
+    {
+      "id": "sp_69",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "297",
+      "layer": "MAIN",
+      "exact": "بعث عمه حمزة",
+      "prefix": "حمزة: ثم في أحد الربيعين "
+    },
+    {
+      "id": "sp_70",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "بين نخلة والطائف"
+    },
+    {
+      "id": "sp_71",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "وبعث سعد بن أبي وقاص"
+    },
+    {
+      "id": "sp_72",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "297",
+      "layer": "MAIN",
+      "exact": "وبعث في هذه المدة عبيدة بن الحارث"
+    },
+    {
+      "id": "sp_73",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "301",
+      "layer": "MAIN",
+      "exact": "وصرفت القبلة",
+      "prefix": "واستشهد ببئر معونة. "
+    },
+    {
+      "id": "sp_74",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "361",
+      "layer": "MAIN",
+      "exact": "فتوفيت في العشر الأخير"
+    },
+    {
+      "id": "sp_75",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "363",
+      "layer": "MAIN",
+      "exact": "توفي أبو السائب عثمان بن مظعون"
+    },
+    {
+      "id": "sp_76",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "372",
+      "layer": "MAIN",
+      "exact": "تزوج علي",
+      "prefix": "رضي الله عنهما. وفيها "
+    },
+    {
+      "id": "sp_77",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "362",
+      "layer": "MAIN",
+      "exact": "فرض الله صوم رمضان"
+    },
+    {
+      "id": "sp_78",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "325",
+      "layer": "MAIN",
+      "exact": "ثلاثمائة وثلاثة عشر رجلا"
+    },
+    {
+      "id": "sp_79",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "345",
+      "layer": "MAIN",
+      "exact": "في ثلاثمائة وثلاثة عشر"
+    },
+    {
+      "id": "sp_80",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "324",
+      "layer": "MAIN",
+      "exact": "ثلاثمائة وبضعة عشر"
+    },
+    {
+      "id": "sp_81",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "330",
+      "layer": "MAIN",
+      "exact": "ثلاثمائة وتسعة عشر رجلا"
+    },
+    {
+      "id": "sp_82",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "325",
+      "layer": "MAIN",
+      "exact": "بثلاثمائة وخمسة عشر"
+    },
+    {
+      "id": "sp_83",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "345",
+      "layer": "MAIN",
+      "exact": "بخمسين وتسعمائة مقاتل"
+    },
+    {
+      "id": "sp_84",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "330",
+      "layer": "MAIN",
+      "exact": "وهم ألف",
+      "prefix": "عليه وسلم إلى المشركين "
+    },
+    {
+      "id": "sp_85",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "ستة من قريش",
+      "prefix": "إن عدد من قتل من المسلمين "
+    },
+    {
+      "id": "sp_86",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "وثمانية من الأنصار"
+    },
+    {
+      "id": "sp_87",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "أربعة من قريش",
+      "prefix": "وقال ابن إسحاق: استشهد "
+    },
+    {
+      "id": "sp_88",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "وسبعة من الأنصار"
+    },
+    {
+      "id": "sp_89",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "352",
+      "layer": "MAIN",
+      "exact": "وسبعين قتيلا",
+      "prefix": "أربعين ومائة؛ سبعين أسيرا "
+    },
+    {
+      "id": "sp_90",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "330",
+      "layer": "MAIN",
+      "exact": "فقتلوا يومئذ سبعين"
+    },
+    {
+      "id": "sp_91",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "وقتل من المشركين بضعة وأربعون"
+    },
+    {
+      "id": "sp_92",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "352",
+      "layer": "MAIN",
+      "exact": "سبعين أسيرا",
+      "prefix": "يوم بدر أربعين ومائة؛ "
+    },
+    {
+      "id": "sp_93",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "330",
+      "layer": "MAIN",
+      "exact": "وأسروا سبعين",
+      "prefix": "فقتلوا يومئذ سبعين، "
+    },
+    {
+      "id": "sp_94",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "أربعة وأربعين أسيرا"
     }
   ],
   "reports": [
@@ -1287,8 +1564,878 @@
       "exact": "ابن مسعود",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_badr_al_ula",
+      "parent": "sp_62",
+      "exact": "وسميت بدرا الأولى",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_badr",
+      "parent": "sp_63",
+      "exact": "غزوة بدر الكبرى",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_al_abwa",
+      "parent": "sp_64",
+      "exact": "غزوة الأبواء",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_al_ushayrah",
+      "parent": "sp_65",
+      "exact": "حتى بلغ العشيرة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_as_sawiq",
+      "parent": "sp_66",
+      "exact": "غزوة السويق",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bani_sulaym",
+      "parent": "sp_67",
+      "exact": "يريد بني سليم",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_buwat",
+      "parent": "sp_68",
+      "exact": "حتى بلغ بواط",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_hamzah",
+      "parent": "sp_69",
+      "exact": "بعث عمه حمزة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_nakhlah",
+      "parent": "sp_70",
+      "exact": "بين نخلة والطائف",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_saad_ibn_abi_waqqas",
+      "parent": "sp_71",
+      "exact": "وبعث سعد بن أبي وقاص",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_ubaydah",
+      "parent": "sp_72",
+      "exact": "وبعث في هذه المدة عبيدة بن الحارث",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_change_of_the_qiblah",
+      "parent": "sp_73",
+      "exact": "وصرفت القبلة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_death_of_ruqayyah",
+      "parent": "sp_74",
+      "exact": "فتوفيت في العشر الأخير",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_death_of_uthman_ibn_mazun",
+      "parent": "sp_75",
+      "exact": "توفي أبو السائب عثمان بن مظعون",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_marriage_of_ali_and_fatimah",
+      "parent": "sp_76",
+      "exact": "تزوج علي",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_obligation_of_fasting_ramadan",
+      "parent": "sp_77",
+      "exact": "فرض الله صوم رمضان",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
-  "identifications": [],
-  "assertions": []
+  "identifications": [
+    {
+      "id": "i_badr_al_ula",
+      "mention": "m_badr_al_ula",
+      "event": "badr-al-ula",
+      "basis": [
+        {
+          "span": "sp_7",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_badr",
+      "mention": "m_badr",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "sp_13",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_al_abwa",
+      "mention": "m_al_abwa",
+      "event": "ghazwah-al-abwa",
+      "basis": [
+        {
+          "span": "sp_2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_al_ushayrah",
+      "mention": "m_al_ushayrah",
+      "event": "ghazwah-al-ushayrah",
+      "basis": [
+        {
+          "span": "sp_6",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_as_sawiq",
+      "mention": "m_as_sawiq",
+      "event": "ghazwah-as-sawiq",
+      "basis": [
+        {
+          "span": "sp_48",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_bani_sulaym",
+      "mention": "m_bani_sulaym",
+      "event": "ghazwah-bani-sulaym",
+      "basis": [
+        {
+          "span": "sp_44",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_buwat",
+      "mention": "m_buwat",
+      "event": "ghazwah-buwat",
+      "basis": [
+        {
+          "span": "sp_5",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_hamzah",
+      "mention": "m_hamzah",
+      "event": "sariyyah-hamzah",
+      "basis": [
+        {
+          "span": "sp_3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_nakhlah",
+      "mention": "m_nakhlah",
+      "event": "sariyyah-nakhlah",
+      "basis": [
+        {
+          "span": "sp_9",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_saad_ibn_abi_waqqas",
+      "mention": "m_saad_ibn_abi_waqqas",
+      "event": "sariyyah-saad-ibn-abi-waqqas",
+      "basis": [
+        {
+          "span": "sp_8",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ubaydah",
+      "mention": "m_ubaydah",
+      "event": "sariyyah-ubaydah",
+      "basis": [
+        {
+          "span": "sp_4",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_change_of_the_qiblah",
+      "mention": "m_change_of_the_qiblah",
+      "event": "change-of-the-qiblah",
+      "basis": [
+        {
+          "span": "sp_12",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_death_of_ruqayyah",
+      "mention": "m_death_of_ruqayyah",
+      "event": "death-of-ruqayyah",
+      "basis": [
+        {
+          "span": "sp_40",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_death_of_uthman_ibn_mazun",
+      "mention": "m_death_of_uthman_ibn_mazun",
+      "event": "death-of-uthman-ibn-mazun",
+      "basis": [
+        {
+          "span": "sp_42",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_marriage_of_ali_and_fatimah",
+      "mention": "m_marriage_of_ali_and_fatimah",
+      "event": "marriage-of-ali-and-fatimah",
+      "basis": [
+        {
+          "span": "sp_50",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_obligation_of_fasting_ramadan",
+      "mention": "m_obligation_of_fasting_ramadan",
+      "event": "obligation-of-fasting-ramadan",
+      "basis": [
+        {
+          "span": "sp_41",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_badr_al_ula_year",
+      "subject": "m_badr_al_ula",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_7"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_7",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_badr_year",
+      "subject": "m_badr",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_14",
+          "sp_54",
+          "sp_55",
+          "sp_56",
+          "sp_57",
+          "sp_58",
+          "sp_61"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_1",
+        "st_13",
+        "st_14",
+        "st_15",
+        "st_16",
+        "st_17",
+        "st_38",
+        "st_39",
+        "st_40"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_badr_kind",
+      "subject": "m_badr",
+      "predicate": "event.kind",
+      "value": {
+        "classified": "GHAZWAH",
+        "spans": [
+          "sp_63"
+        ]
+      },
+      "restsOn": [
+        "st_12"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_badr_force_muslims",
+      "subject": "m_badr",
+      "predicate": "event.force.muslims",
+      "value": {
+        "parsed": 313,
+        "spans": [
+          "sp_78"
+        ]
+      },
+      "restsOn": [
+        "st_19"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_badr_force_muslims_2",
+      "subject": "m_badr",
+      "predicate": "event.force.muslims",
+      "value": {
+        "parsed": 313,
+        "spans": [
+          "sp_79"
+        ]
+      },
+      "restsOn": [
+        "st_24"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_badr_force_muslims_3",
+      "subject": "m_badr",
+      "predicate": "event.force.muslims",
+      "value": {
+        "spans": [
+          "sp_80"
+        ]
+      },
+      "restsOn": [
+        "st_18"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_badr_force_muslims_4",
+      "subject": "m_badr",
+      "predicate": "event.force.muslims",
+      "value": {
+        "parsed": 319,
+        "spans": [
+          "sp_81"
+        ]
+      },
+      "restsOn": [
+        "st_21"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "a_badr_force_muslims_5",
+      "subject": "m_badr",
+      "predicate": "event.force.muslims",
+      "value": {
+        "parsed": 315,
+        "spans": [
+          "sp_82"
+        ]
+      },
+      "restsOn": [
+        "st_20"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "a_badr_force_others",
+      "subject": "m_badr",
+      "predicate": "event.force.others",
+      "value": {
+        "parsed": 950,
+        "spans": [
+          "sp_83"
+        ]
+      },
+      "restsOn": [
+        "st_23"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_badr_force_others_2",
+      "subject": "m_badr",
+      "predicate": "event.force.others",
+      "value": {
+        "parsed": 1000,
+        "spans": [
+          "sp_84"
+        ]
+      },
+      "restsOn": [
+        "st_21"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "a_badr_killed_muslims",
+      "subject": "m_badr",
+      "predicate": "event.killed.muslims",
+      "value": {
+        "parsed": 14,
+        "spans": [
+          "sp_85",
+          "sp_86"
+        ]
+      },
+      "restsOn": [
+        "st_25",
+        "st_26"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_badr_killed_muslims_2",
+      "subject": "m_badr",
+      "predicate": "event.killed.muslims",
+      "value": {
+        "parsed": 11,
+        "spans": [
+          "sp_87",
+          "sp_88"
+        ]
+      },
+      "restsOn": [
+        "st_27"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "a_badr_killed_others",
+      "subject": "m_badr",
+      "predicate": "event.killed.others",
+      "value": {
+        "parsed": 70,
+        "spans": [
+          "sp_89"
+        ]
+      },
+      "restsOn": [
+        "st_28"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_badr_killed_others_2",
+      "subject": "m_badr",
+      "predicate": "event.killed.others",
+      "value": {
+        "parsed": 70,
+        "spans": [
+          "sp_90"
+        ]
+      },
+      "restsOn": [
+        "st_22"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_badr_killed_others_3",
+      "subject": "m_badr",
+      "predicate": "event.killed.others",
+      "value": {
+        "spans": [
+          "sp_91"
+        ]
+      },
+      "restsOn": [
+        "st_27"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "a_badr_captives_others",
+      "subject": "m_badr",
+      "predicate": "event.captives.others",
+      "value": {
+        "parsed": 70,
+        "spans": [
+          "sp_92"
+        ]
+      },
+      "restsOn": [
+        "st_28"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_badr_captives_others_2",
+      "subject": "m_badr",
+      "predicate": "event.captives.others",
+      "value": {
+        "parsed": 70,
+        "spans": [
+          "sp_93"
+        ]
+      },
+      "restsOn": [
+        "st_22"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_badr_captives_others_3",
+      "subject": "m_badr",
+      "predicate": "event.captives.others",
+      "value": {
+        "parsed": 44,
+        "spans": [
+          "sp_94"
+        ]
+      },
+      "restsOn": [
+        "st_27"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "a_al_abwa_year",
+      "subject": "m_al_abwa",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_2"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_2",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_al_abwa_kind",
+      "subject": "m_al_abwa",
+      "predicate": "event.kind",
+      "value": {
+        "classified": "GHAZWAH",
+        "spans": [
+          "sp_64"
+        ]
+      },
+      "restsOn": [
+        "st_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_al_ushayrah_year",
+      "subject": "m_al_ushayrah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_6"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_6",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_as_sawiq_year",
+      "subject": "m_as_sawiq",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_46",
+          "sp_48"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_34",
+        "st_35",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_as_sawiq_kind",
+      "subject": "m_as_sawiq",
+      "predicate": "event.kind",
+      "value": {
+        "classified": "GHAZWAH",
+        "spans": [
+          "sp_66"
+        ]
+      },
+      "restsOn": [
+        "st_35"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bani_sulaym_year",
+      "subject": "m_bani_sulaym",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_44"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_33",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_buwat_year",
+      "subject": "m_buwat",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_5"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_5",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hamzah_year",
+      "subject": "m_hamzah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_3"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_3",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_nakhlah_year",
+      "subject": "m_nakhlah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_9",
+          "sp_11"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_9",
+        "st_10",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_saad_ibn_abi_waqqas_year",
+      "subject": "m_saad_ibn_abi_waqqas",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_8"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_8",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_ubaydah_year",
+      "subject": "m_ubaydah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_4"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_4",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_change_of_the_qiblah_year",
+      "subject": "m_change_of_the_qiblah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_12"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_11",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_death_of_ruqayyah_year",
+      "subject": "m_death_of_ruqayyah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_40"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_29",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_death_of_uthman_ibn_mazun_year",
+      "subject": "m_death_of_uthman_ibn_mazun",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_42",
+          "sp_43"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_31",
+        "st_32",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_marriage_of_ali_and_fatimah_year",
+      "subject": "m_marriage_of_ali_and_fatimah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_50",
+          "sp_51"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_36",
+        "st_37",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_obligation_of_fasting_ramadan_year",
+      "subject": "m_obligation_of_fasting_ramadan",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 2,
+        "spans": [
+          "sp_41"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_30",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
 }

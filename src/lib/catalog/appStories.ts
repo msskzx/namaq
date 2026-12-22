@@ -3,10 +3,11 @@
 import type { AppStory, AppTurn } from '@shared/stories/story';
 import { quranpediaPage } from '@shared/readerBooks';
 import { PROPHET_AGENT } from '@shared/hadith';
-import { batchClaims, citeOf, citing } from './appBattles';
+import { batchClaims, citeOf, citing, statedFacts } from './appBattles';
+import { catalogFacts } from '../model/buildDatabase';
 import { siraBab, storyChapter } from './storyChapters';
 import { STORY_WHEN, type StoryWhen } from './storyWhen';
-import { siyarSiraUrl } from './siyarPages';
+import { siyarQuoteCite, siyarUrl } from './siyarPages';
 import type { AppCite } from '@shared/battles/battle';
 import type { StoryWhenApp } from '@shared/stories/story';
 import type { Catalog, CatalogReportSource, CatalogStoryAyat, CatalogStoryEvidence, CatalogTurn, CatalogEvent } from './types';
@@ -64,11 +65,9 @@ const AYAT_KIND: Record<CatalogStoryAyat['kind'], string> = { RECITED: 'ما ق�
 const named = (event: CatalogEvent, { person }: CatalogEvent['people'][number]) => storyPersonSources(event).some(row => row.agent === person);
 const battleOf = (slug: string) => { const when = STORY_WHEN[slug]; return when?.kind === 'battle' ? when.slug : undefined; };
 
-/** How al-Dhahabi rejects a reading: «وهذا لا يصح», «وهم بين». */
-const REJECTED = /لا يصح|وهم بين/;
-
-export function storyYears(catalog: Catalog, claims = batchClaims()) {
+export function storyYears(catalog: Catalog, facts = catalogFacts(catalog), claims = batchClaims()) {
   const { cited } = citing(claims);
+  const stated = statedFacts(facts);
   const fail = (slug: string, why: string): never => { throw new Error(`Story ${slug}: ${why}`); };
   return (slug: string, when: StoryWhen | undefined): StoryWhenApp | undefined => {
     if (!when) return undefined;
@@ -76,19 +75,21 @@ export function storyYears(catalog: Catalog, claims = batchClaims()) {
       case 'before':
         return { pages: ['before'], refs: [] };
       case 'battle': {
-        const year = cited(catalog.battles.find(battle => battle.slug === when.slug)?.fields?.hijriYear) ?? fail(slug, `battle ${when.slug} has no cited year`);
+        const battle = catalog.battles.find(each => each.slug === when.slug);
+        const year = (battle && stated<number>(battle, 'year')) ?? cited(battle?.fields?.hijriYear) ?? fail(slug, `battle ${when.slug} has no cited year`);
         // A story goes on one year only where the book itself rejects every other reading; the rejected quotes still show.
-        const open = (year.others ?? []).filter(other => !other.refs.some(ref => REJECTED.test(ref.text)));
-        if (open.length) fail(slug, `${when.slug}'s year has a reading the book does not reject: ${open[0].text}`);
-        return { pages: [year.value], refs: [...year.refs, ...(year.others ?? []).flatMap(other => other.refs)] };
+        const open = facts.get(when.slug)?.get('year')?.rivals.filter(rival => !rival.setAside) ?? [];
+        if (open.length) fail(slug, `${when.slug}'s year has a reading the book does not reject: ${open[0].ref}`);
+        return { pages: [year.value], refs: [...year.refs, ...(year.others ?? []).flatMap(other => other.refs).filter(({ text }) => !year.refs.some(ref => ref.text.includes(text)))] };
       }
       case 'event': {
-        const year = cited(catalog.events.find(event => event.slug === when.slug)?.fields.hijriYear) ?? fail(slug, `event ${when.slug} has no cited year`);
+        const event = catalog.events.find(each => each.slug === when.slug);
+        const year = (event && stated<number>(event, 'year')) ?? cited(event?.fields.hijriYear) ?? fail(slug, `event ${when.slug} has no cited year`);
         if (year.others?.length) fail(slug, `${when.slug}'s year has other readings`);
         return { pages: [year.value], refs: year.refs };
       }
       case 'siyar':
-        return { pages: [when.year], refs: [{ text: when.quote, cite: citeOf({ sourceSlug: SIRA, volume: `السيرة ${when.volume}`, pageReference: String(when.page) }), url: siyarSiraUrl(when.volume, when.page) }] };
+        return { pages: [when.year], refs: [{ text: when.quote, cite: siyarQuoteCite(citeOf({ sourceSlug: SIRA, volume: `السيرة ${when.volume}`, pageReference: String(when.page) }), when.quote), url: siyarUrl(when.volume, when.page) }] };
       case 'bab': {
         const bab = siraBab(when.hadith) ?? fail(slug, `no heading over al-Bukhari ${when.hadith}`);
         return { pages: [when.year], refs: [{ text: bab.title, cite: reportCite({ slug: 'sahih-al-bukhari', hadith: when.hadith, url: HADITH_URL['sahih-al-bukhari'](when.hadith) }), url: HADITH_URL['sahih-al-bukhari'](when.hadith) }] satisfies AppCite[] };
@@ -97,9 +98,9 @@ export function storyYears(catalog: Catalog, claims = batchClaims()) {
   };
 }
 
-export function appStories(catalog: Catalog, claims = batchClaims(), identities = loadIdentities()): AppStory[] {
+export function appStories(catalog: Catalog, facts = catalogFacts(catalog), claims = batchClaims(), identities = loadIdentities()): AppStory[] {
   const link = (slug: string) => ({ slug, name: identities.get(slug)?.name ?? slug });
-  const yearsOf = storyYears(catalog, claims);
+  const yearsOf = storyYears(catalog, facts, claims);
   const stories = catalog.events
     .filter(event => event.reports?.length)
     // In the order the source tells them.
@@ -111,7 +112,7 @@ export function appStories(catalog: Catalog, claims = batchClaims(), identities 
       const location = event.fields.location;
       const placeRefs =
         location && location.claims !== legacyUnreviewed
-          ? location.claims.flatMap(key => (claims.get(key)?.citations ?? []).filter(c => c.excerptArabic).map(c => ({ text: c.excerptArabic!, cite: citeOf(c), url: c.extractionUrl })))
+          ? location.claims.flatMap(key => (claims.get(key)?.citations ?? []).filter(c => c.excerptArabic).map(c => ({ text: c.excerptArabic!, cite: siyarQuoteCite(citeOf(c), c.excerptArabic!), url: c.extractionUrl })))
           : [];
       const { chapter } = storyChapter(event.slug, event.reports!.map(report => report.source), battleOf(event.slug));
       const when = yearsOf(event.slug, STORY_WHEN[event.slug]);

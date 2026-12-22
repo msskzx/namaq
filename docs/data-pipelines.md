@@ -387,8 +387,29 @@ not have fails `data:check`. Later ties (Ibn Kathir's «نزلت في», quoted 
 among its people (role `STORY`). A battle at no place record, or a battle or story person with no person record, fails `data:check`; these three rules left `catalog:validate`. A
 model participation naming no battle or event already fails through `identification.event`.
 
-**A battle's place** (data plan step 5, PR 3) is its place key, cited by the sentence that ties the battle to that place:
-`place: { value: '<place slug>', claims }`. The place record carries its own book quote for where the place is; the claim
+**A fact about a battle or event** (step 6b) is a model assertion on the words of a book: `event.year`, `event.month`,
+`event.day`, `event.kind`, `event.place`, `event.force.*`, `event.killed.*` and `event.captives.others`, each resting on
+statements that name who said it. The rules `model:check` holds:
+
+- Each statement a fact rests on says it: the fact's own words (or its place, or its year's heading) stand inside the
+  statement, or inside one of the same report that it runs on with. So no one is credited with what he did not say.
+- A number is read from its quote. A count printed in parts adds up («ستة من قريش» + «وثمانية من الأنصار» = 14); a
+  rounded one («بضعة وأربعون») is quoted with no number.
+- A year may come from the heading its chapter opens with (`yearFrom`), and then the fact also rests on that heading.
+  Bracketed headings are the edition's editors', so the heading's report is an `EDITOR_NOTE` and the app cites it
+  «من عناوين المحققين».
+- A kind is stated only where the quote says «غزوة» or «سرية».
+- Readings that differ are sibling assertions. One value is accepted and each other is `DISPUTED`; two accepted values
+  fail `data:check` (view `undecided_fact`). `rejectedBy` names the statements in which the book's author sets a reading
+  aside in his own words.
+
+The view `event_fact` holds them, and `src/lib/model/eventFacts.ts` gives each reader (battle page, stories, «حياته»)
+the value, its quotes as printed and its rivals. The entity file keeps what no quote says yet, never a fact the model
+states (`catalog:validate` refuses both). Its `readings` hold our one-line summary of a rival, naming the assertions it
+sums up; a rival with no summary shows the book's words.
+
+**A battle's place** (data plan step 5, PR 3) is an `event.place` assertion, or, where no sentence ties it yet, its place
+key in the entity file: `place: { value: '<place slug>', claims }`. `event_place` holds only the second kind. The place record carries its own book quote for where the place is; the claim
 says the battle was fought there. The free «الموقع» text is gone (owner, 2026-12-12): the line under a battle's name is
 the place record's name. A tie with no sentence yet is `legacy-unreviewed` and on the unsourced list; a battle with no
 place key is listed as «battle with no place». In the app, `place.tied` says the tie has a sentence, whose quote comes

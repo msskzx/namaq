@@ -9,7 +9,6 @@ const foundingOfMasjidQuba = {
   nameTransliterated: 'Founding of Masjid Quba',
   type: 'OTHER',
   fields: {
-    hijriYear: { value: 1, claims: ['sira/masjid-quba'] },
     location: { value: 'قباء، في بني عمرو بن عوف', claims: ['sira/masjid-quba'] },
     description: {
       value: 'أسس رسول الله صلى الله عليه وسلم في إقامته ببني عمرو بن عوف مسجد قباء، ثم صلى الجمعة في بني سالم في بطن الوادي.',

@@ -7,10 +7,6 @@ const ghazwahAlAbwa = {
   slug: 'ghazwah-al-abwa',
   name: 'غزوة الأبواء',
   nameTransliterated: 'The Expedition of al-Abwa',
-  fields: {
-    engagement: { value: 'GHAZWAH', claims: ['sira/abwa'] },
-    hijriYear: { value: 2, claims: ['sira/abwa'] },
-  },
   participants: [
     { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/abwa'] },],
 } satisfies CatalogBattle;

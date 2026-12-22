@@ -8,10 +8,6 @@ const ghazwahAsSawiq = {
   slug: 'ghazwah-as-sawiq',
   name: 'غزوة السويق',
   nameTransliterated: 'The Expedition of as-Sawiq',
-  fields: {
-    engagement: { value: 'GHAZWAH', claims: ['sira/sawiq'] },
-    hijriYear: { value: 2, claims: ['sira/sawiq'] },
-  },
   participants: [
     { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/sawiq'] },],
 } satisfies CatalogBattle;

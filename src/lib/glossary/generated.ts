@@ -1,4 +1,4 @@
-export const predicates = ["name.full","name.kunya","name.laqab","name.variant","appearance","virtue","born.year","born.month","born.day","died.year","died.month","died.day","died.place","died.age","islam.age","CHILD_OF","MARRIED","PARTICIPATED_IN","ABSENT_FROM","title","EXPLAINS_AYAH","is-sahabi","sex","PATERNAL_COUSIN","SIBLING_OF","COMPANION_OF","ABOUT_AYAH","REVEALED_ABOUT","office"] as const;
+export const predicates = ["name.full","name.kunya","name.laqab","name.variant","appearance","virtue","born.year","born.month","born.day","died.year","died.month","died.day","died.place","died.age","islam.age","CHILD_OF","MARRIED","PARTICIPATED_IN","ABSENT_FROM","title","EXPLAINS_AYAH","is-sahabi","sex","PATERNAL_COUSIN","SIBLING_OF","COMPANION_OF","ABOUT_AYAH","REVEALED_ABOUT","office","event.year","event.month","event.day","event.kind","event.place","event.force.muslims","event.force.others","event.killed.muslims","event.killed.others","event.captives.others"] as const;
 export const predicateMetadata = {
   "name.full": {"kind":"property","shape":"spans","domain":"people","adr":"0022","from":["PERSON"],"to":[],"token":"NAME_FULL"},
   "name.kunya": {"kind":"property","shape":"spans","domain":"people","adr":"0022","from":["PERSON"],"to":[],"token":"NAME_KUNYA"},
@@ -29,5 +29,15 @@ export const predicateMetadata = {
   "ABOUT_AYAH": {"kind":"relation","shape":"classified","domain":"quran","adr":"0026","from":["PERSON"],"to":["AYAH"],"token":"ABOUT_AYAH"},
   "REVEALED_ABOUT": {"kind":"relation","shape":"classified","domain":"quran","adr":"0026","from":["PERSON"],"to":["AYAH"],"token":"REVEALED_ABOUT"},
   "office": {"kind":"property","shape":"classified","domain":"people","adr":"0025","from":["PERSON"],"to":[],"token":"OFFICE"},
+  "event.year": {"kind":"property","shape":"parsedOrSpans","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_YEAR"},
+  "event.month": {"kind":"property","shape":"parsed","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_MONTH"},
+  "event.day": {"kind":"property","shape":"parsed","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_DAY"},
+  "event.kind": {"kind":"property","shape":"classified","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_KIND"},
+  "event.place": {"kind":"relation","shape":"object","domain":"history","adr":"0029","from":["EVENT"],"to":["PLACE"],"token":"EVENT_PLACE"},
+  "event.force.muslims": {"kind":"property","shape":"parsedOrSpans","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_FORCE_MUSLIMS"},
+  "event.force.others": {"kind":"property","shape":"parsedOrSpans","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_FORCE_OTHERS"},
+  "event.killed.muslims": {"kind":"property","shape":"parsedOrSpans","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_KILLED_MUSLIMS"},
+  "event.killed.others": {"kind":"property","shape":"parsedOrSpans","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_KILLED_OTHERS"},
+  "event.captives.others": {"kind":"property","shape":"parsedOrSpans","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_CAPTIVES_OTHERS"},
 } as const;
-export const glossaryHashes = {"display":"37d1fe0d0c61f0b99b53af39783780028700f4a83b265d3db4e65367523801c4","extraction":"5c3d444a988edf2e10d6875b001cfbfd57ea5f98f54774980e0afdacbd7edbed","meaning":"252f4e0e02718444a44a7e826af0482c15ed25786d26c98ac462f7f8887c5e83","revisions":"f2536e9b2ee19f0f0a5f82a6d2af76ba32eed7811f66a1ad91f2b29b06dcd421"} as const;
+export const glossaryHashes = {"display":"777cda09d28c7c6567fccd9d5625aaf548451d9314c53c2f32aacd6db238b17b","extraction":"147cdb606db0f58b22db248b81f2ca864e0e3a6859d7d702a3321a7584203179","meaning":"7e892ff9b8b8987a668aa8d3099a04450decf079ac36f48fd993d6b378408c20","revisions":"ee9c5a4a7f733b515e1536261166220f2b7a122b691d3c6d7739da0f40f2df28"} as const;

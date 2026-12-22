@@ -34,6 +34,22 @@
       "page": "221",
       "layer": "MAIN",
       "exact": "وقال ابن سعد: أخبرنا محمد بن عمر، عن أبي بكر بن أبي سبرة وغيره، قالوا"
+    },
+    {
+      "id": "sp_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "221",
+      "layer": "MAIN",
+      "exact": "أتاه جبريل بالمعراج"
+    },
+    {
+      "id": "sp_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "221",
+      "layer": "MAIN",
+      "exact": "قبل الهجرة بثمانية عشر شهرا"
     }
   ],
   "reports": [
@@ -68,8 +84,43 @@
       "exact": "أبي بكر بن أبي سبرة",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_al_isra_wal_miraj",
+      "parent": "sp_3",
+      "exact": "أتاه جبريل بالمعراج",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
-  "identifications": [],
-  "assertions": []
+  "identifications": [
+    {
+      "id": "i_al_isra_wal_miraj",
+      "mention": "m_al_isra_wal_miraj",
+      "event": "al-isra-wal-miraj",
+      "basis": [
+        {
+          "span": "sp_1",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_al_isra_wal_miraj_year",
+      "subject": "m_al_isra_wal_miraj",
+      "predicate": "event.year",
+      "value": {
+        "spans": [
+          "sp_4"
+        ]
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "DISPUTED"
+    }
+  ]
 }

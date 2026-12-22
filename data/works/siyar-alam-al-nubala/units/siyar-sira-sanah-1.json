@@ -146,6 +146,66 @@
       "page": "285",
       "layer": "MAIN",
       "exact": "وغلط ابن مندة فقال"
+    },
+    {
+      "id": "sp_17",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "294",
+      "layer": "MAIN",
+      "exact": "بين المهاجرين والأنصار",
+      "prefix": "النبي صلى الله عليه وسلم "
+    },
+    {
+      "id": "sp_18",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "286",
+      "layer": "MAIN",
+      "exact": "حتى بنى مسجده",
+      "prefix": "يزل ساكنا عند أبي أيوب "
+    },
+    {
+      "id": "sp_19",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "293",
+      "layer": "MAIN",
+      "exact": "البراء بن معرور السلمي"
+    },
+    {
+      "id": "sp_20",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "286",
+      "layer": "MAIN",
+      "exact": "فمات أبو أمامة أسعد بن زرارة"
+    },
+    {
+      "id": "sp_21",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "285",
+      "layer": "MAIN",
+      "exact": "مسجد قباء",
+      "prefix": "إقامته ببني عمرو بن عوف "
+    },
+    {
+      "id": "sp_22",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "288",
+      "layer": "MAIN",
+      "exact": "جاء عبد الله بن سلام"
+    },
+    {
+      "id": "sp_23",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "293",
+      "layer": "MAIN",
+      "exact": "فشرع الأذان",
+      "prefix": "بن زيد، وعمر بن الخطاب، "
     }
   ],
   "reports": [
@@ -341,8 +401,268 @@
       "exact": "ابن عباس",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_brotherhood_of_muhajirun_and_ansar",
+      "parent": "sp_17",
+      "exact": "بين المهاجرين والأنصار",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_building_of_the_prophets_mosque",
+      "parent": "sp_18",
+      "exact": "حتى بنى مسجده",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_death_of_al_baraa_ibn_marur",
+      "parent": "sp_19",
+      "exact": "البراء بن معرور السلمي",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_death_of_asad_ibn_zurarah",
+      "parent": "sp_20",
+      "exact": "فمات أبو أمامة أسعد بن زرارة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_founding_of_masjid_quba",
+      "parent": "sp_21",
+      "exact": "مسجد قباء",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_islam_of_abdullah_ibn_salam",
+      "parent": "sp_22",
+      "exact": "جاء عبد الله بن سلام",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_legislation_of_the_adhan",
+      "parent": "sp_23",
+      "exact": "فشرع الأذان",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
-  "identifications": [],
-  "assertions": []
+  "identifications": [
+    {
+      "id": "i_brotherhood_of_muhajirun_and_ansar",
+      "mention": "m_brotherhood_of_muhajirun_and_ansar",
+      "event": "brotherhood-of-muhajirun-and-ansar",
+      "basis": [
+        {
+          "span": "sp_13",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_building_of_the_prophets_mosque",
+      "mention": "m_building_of_the_prophets_mosque",
+      "event": "building-of-the-prophets-mosque",
+      "basis": [
+        {
+          "span": "sp_3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_death_of_al_baraa_ibn_marur",
+      "mention": "m_death_of_al_baraa_ibn_marur",
+      "event": "death-of-al-baraa-ibn-marur",
+      "basis": [
+        {
+          "span": "sp_11",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_death_of_asad_ibn_zurarah",
+      "mention": "m_death_of_asad_ibn_zurarah",
+      "event": "death-of-asad-ibn-zurarah",
+      "basis": [
+        {
+          "span": "sp_4",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_founding_of_masjid_quba",
+      "mention": "m_founding_of_masjid_quba",
+      "event": "founding-of-masjid-quba",
+      "basis": [
+        {
+          "span": "sp_2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_islam_of_abdullah_ibn_salam",
+      "mention": "m_islam_of_abdullah_ibn_salam",
+      "event": "islam-of-abdullah-ibn-salam",
+      "basis": [
+        {
+          "span": "sp_5",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_legislation_of_the_adhan",
+      "mention": "m_legislation_of_the_adhan",
+      "event": "legislation-of-the-adhan",
+      "basis": [
+        {
+          "span": "sp_12",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_brotherhood_of_muhajirun_and_ansar_year",
+      "subject": "m_brotherhood_of_muhajirun_and_ansar",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 1,
+        "spans": [
+          "sp_13",
+          "sp_14"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_10",
+        "st_11",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_building_of_the_prophets_mosque_year",
+      "subject": "m_building_of_the_prophets_mosque",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 1,
+        "spans": [
+          "sp_9",
+          "sp_3"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_7",
+        "st_3",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_death_of_al_baraa_ibn_marur_year",
+      "subject": "m_death_of_al_baraa_ibn_marur",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 1,
+        "spans": [
+          "sp_11"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_8",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_death_of_asad_ibn_zurarah_year",
+      "subject": "m_death_of_asad_ibn_zurarah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 1,
+        "spans": [
+          "sp_4"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_4",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_founding_of_masjid_quba_year",
+      "subject": "m_founding_of_masjid_quba",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 1,
+        "spans": [
+          "sp_2"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_2",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_islam_of_abdullah_ibn_salam_year",
+      "subject": "m_islam_of_abdullah_ibn_salam",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 1,
+        "spans": [
+          "sp_5",
+          "sp_7"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_5",
+        "st_6",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_legislation_of_the_adhan_year",
+      "subject": "m_legislation_of_the_adhan",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 1,
+        "spans": [
+          "sp_12"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_9",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
 }

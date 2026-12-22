@@ -52,12 +52,16 @@ function cycleNodes(all: readonly CatalogOrdering[]) {
 export function orderingProblems(
   catalog: Pick<Catalog, 'events' | 'battles'> & { orderings?: readonly CatalogOrdering[] },
   claimSources: ReadonlyMap<string, readonly string[]> = new Map(),
+  stated: ReadonlyMap<string, { readonly value: number; readonly sources: readonly string[] }> = new Map(),
 ) {
   const orderings = catalog.orderings ?? [];
   const errors: OrderingProblem[] = [];
   const disputed = new Set<string>();
   const dated = new Map(
-    [...catalog.events, ...catalog.battles].map((s) => [s.slug, s.fields?.hijriYear] as const),
+    [...catalog.events, ...catalog.battles].map(({ slug, fields }) => {
+      const year = fields?.hijriYear;
+      return [slug, stated.get(slug) ?? (year && { value: year.value, sources: claimKeys(year).flatMap((key) => claimSources.get(key) ?? []) })] as const;
+    }),
   );
 
   orderings.forEach((o) => {
@@ -68,8 +72,7 @@ export function orderingProblems(
     const before = dated.get(o.earlier);
     const after = dated.get(o.later);
     if (before && after && before.value > after.value) {
-      const yearSources = [before, after].flatMap(claimKeys).flatMap((key) => claimSources.get(key) ?? []);
-      if (yearSources.includes(o.source)) {
+      if ([before, after].some((year) => year.sources.includes(o.source))) {
         errors.push({ path: at, message: `${o.earlier} (${before.value}) is dated after ${o.later} (${after.value}) in the same source` });
       } else {
         disputed.add(o.earlier);

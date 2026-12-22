@@ -5,10 +5,9 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
  * than mention it, and it gives the two counts outright: عشرة آلاف against
  * ثلاثة آلاف. The year and the engagement come off the legacy marker with it.
  *
- * The month does not. al-Waqidi puts it in ذو القعدة and Ibn Ishaq in شوال,
- * and chapter six carried a third reading dating the whole battle to سنة أربع.
- * The model holds a year and not a month, so the disagreement stays in the
- * pages rather than becoming DISPUTED claims with no value to compete over.
+ * The month does not: al-Waqidi puts it in ذو القعدة and Ibn Ishaq in شوال,
+ * and the book prefers neither. The year four of Musa ibn Uqba and Urwah is a
+ * rival the author himself sets aside.
  */
 const khandaq = {
   kind: 'BATTLE',
@@ -16,13 +15,12 @@ const khandaq = {
   name: 'غزوة الخندق',
   place: { value: 'madinah', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of the Trench',
-  fields: {
-    engagement: { value: 'GHAZWAH', claims: ['khandaq/engagement'] },
-    hijriYear: { value: 5, claims: ['khandaq/year'] },
-    muslimForceCount: { value: 3000, claims: ['khandaq/muslim-force'] },
-    nonMuslimForceCount: { value: 10000, claims: ['khandaq/confederate-force'] },
-    // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-  },
+  readings: [
+    {
+      text: 'وقال موسى بن عقبة وعروة: كانت الخندق وبنو قريظة في شوال سنة أربع، وقال المصنف: وهو وهم بين.',
+      of: ['siyar-sira-sanah-5#a_khandaq_year_2'],
+    },
+  ],
   participants: [
     { person: 'saad-ibn-muadh', isMuslim: true, status: ['INJURED'], claims: ['saad-muadh/khandaq-wound'] },
     { person: 'abdullah-ibn-mazun-al-jumahi', isMuslim: true, claims: ['abdullah-mazun-siyar11/khandaq'] },

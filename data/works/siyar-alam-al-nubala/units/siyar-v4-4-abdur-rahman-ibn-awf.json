@@ -326,6 +326,39 @@
       "page": "80",
       "layer": "MAIN",
       "exact": "مَعْمَرٌ: عَنْ قَتَادَةَ: {الَّذِيْنَ يَلْمِزُوْنَ المُطَّوِّعِيْنَ} [التَّوْبَةُ: ٧٩] . قَالَ: تَصَدَّقَ عَبْدُ الرَّحْمَنِ بنُ عَوْفٍ بِشَطْرِ مَالِهِ، أَرْبَعَةِ آلاَفِ دِيْنَارٍ. فَقَالَ أُنَاسٌ مِنَ المُنَافِقِيْنَ: إِنَّ عَبْدَ الرَّحْمَنِ لَعَظِيْمُ الرِّيَاءِ"
+    },
+    {
+      "id": "sp_ev_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "87",
+      "layer": "MAIN",
+      "exact": "أَنَّ عَبْدَ الرَّحْمَنِ بنَ عَوْفٍ حَجَّ بِالمُسْلِمِيْنَ فِي سَنَةِ ثَلاَثَ عَشْرَةَ."
+    },
+    {
+      "id": "sp_ev_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "87",
+      "layer": "MAIN",
+      "exact": "ذَكَرَ مُجَالِدٌ عَنِ الشَّعْبِيِّ"
+    },
+    {
+      "id": "sp_ev_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "87",
+      "layer": "MAIN",
+      "exact": "حَجَّ بِالمُسْلِمِيْنَ",
+      "prefix": "الرَّحْمَنِ بنَ عَوْفٍ "
+    },
+    {
+      "id": "sp_ev_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "87",
+      "layer": "MAIN",
+      "exact": "فِي سَنَةِ ثَلاَثَ عَشْرَةَ"
     }
   ],
   "reports": [
@@ -455,6 +488,19 @@
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "p2aw_o"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_ev",
+      "unit": "siyar-v4-4-abdur-rahman-ibn-awf",
+      "ordinal": 12,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_ev_2"
+      ],
+      "origin": {
+        "mention": "m_ev_teller"
       },
       "chainState": "DEFERRED"
     }
@@ -594,6 +640,14 @@
       "report": "p2aw_r",
       "spans": [
         "p2aw_q"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_ev_hajj",
+      "report": "r_ev",
+      "spans": [
+        "sp_ev_1"
       ],
       "role": "TRANSMITTED"
     }
@@ -808,6 +862,20 @@
       "exact": "عَبْدُ الرَّحْمَنِ بنُ عَوْفٍ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_ev_teller",
+      "parent": "sp_ev_2",
+      "exact": "الشَّعْبِيِّ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_hajj_of_thirteen",
+      "parent": "sp_ev_3",
+      "exact": "حَجَّ بِالمُسْلِمِيْنَ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -1010,6 +1078,18 @@
       "basis": [
         {
           "span": "sp_aw_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_hajj_of_thirteen",
+      "mention": "m_hajj_of_thirteen",
+      "event": "hajj-of-thirteen",
+      "basis": [
+        {
+          "span": "sp_ev_1",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -1334,6 +1414,21 @@
       },
       "restsOn": [
         "p2aw_st"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hajj_of_thirteen_year",
+      "subject": "m_hajj_of_thirteen",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 13,
+        "spans": [
+          "sp_ev_4"
+        ]
+      },
+      "restsOn": [
+        "st_ev_hajj"
       ],
       "status": "PROPOSED"
     }

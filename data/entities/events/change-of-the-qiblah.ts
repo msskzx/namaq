@@ -9,7 +9,6 @@ const changeOfTheQiblah = {
   nameTransliterated: 'The Change of the Qiblah',
   type: 'OTHER',
   fields: {
-    hijriYear: { value: 2, claims: ['sira/qiblah'] },
     description: { value: 'وصرفت القبلة في رجب، أو قريبا منه.', claims: ['sira/qiblah'] },
   },
   people: [{ person: 'prophet-muhammad', claims: ['sira/qiblah'] }],

@@ -16,34 +16,24 @@ const badr = {
   name: 'غزوة بدر',
   place: { value: 'badr', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Badr',
-  fields: {
-    engagement: { value: 'GHAZWAH', claims: ['sira/badr-ghazwah'] },
-    hijriYear: { value: 2, claims: ['sira/badr'] },
-    // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-
-    /*
-     * Four counts, and the chapter competes with itself over all four.
-     *
-     * The Muslim force is 313 here because that is the figure the chapter
-     * narrates twice, once as Abu Ayyub's own count and once in al-Dhahabi's
-     * telling, and al-Bara's ثلاثمائة وبضعة عشر agrees with it. Umar's 319 and
-     * Ibn Amr's 315 are `sira/badr-muslim-force-other`, DISPUTED.
-     *
-     * Quraysh's 950 comes from Musa ibn Uqbah's maghazi, which this chapter
-     * introduces as فإنها من أصح المغازي and which counts the horses too. The
-     * round ألف that Umar gives, and that the Prophet inferred from ten camels
-     * slaughtered a day, is `sira/badr-quraysh-force-other`.
-     *
-     * The dead are the Sahihayn's seventy killed and seventy captured against
-     * Ibn Ishaq's بضعة وأربعون, and fourteen Muslims (al-Waqidi and Ibn Uqbah)
-     * against his eleven. Chapter four's roster names fourteen, which is what
-     * settles it here.
-     */
-    muslimForceCount: { value: 313, claims: ['sira/badr-muslim-force'] },
-    nonMuslimForceCount: { value: 950, claims: ['sira/badr-quraysh-force'] },
-    muslimDeathCount: { value: 14, claims: ['sira/badr-muslim-dead'] },
-    nonMuslimDeathCount: { value: 70, claims: ['sira/badr-quraysh-dead'] },
-  },
+  readings: [
+    {
+      text: 'وقيل كانوا ثلاثمائة وتسعة عشر، وقيل ثلاثمائة وخمسة عشر.',
+      of: ['siyar-sira-sanah-2#a_badr_force_muslims_4', 'siyar-sira-sanah-2#a_badr_force_muslims_5'],
+    },
+    {
+      text: 'وقيل كانوا ألفا، وعلى ذلك دل قول النبي صلى الله عليه وسلم لما أخبر أنهم ينحرون عشرا كل يوم: القوم ألف.',
+      of: ['siyar-sira-sanah-2#a_badr_force_others_2'],
+    },
+    {
+      text: 'وقال ابن إسحاق: استشهد أربعة من قريش وسبعة من الأنصار.',
+      of: ['siyar-sira-sanah-2#a_badr_killed_muslims_2'],
+    },
+    {
+      text: 'وقال ابن إسحاق: قتل من المشركين بضعة وأربعون، وكانت الأسارى أربعة وأربعين أسيرا.',
+      of: ['siyar-sira-sanah-2#a_badr_killed_others_3'],
+    },
+  ],
   participants: [
     { person: 'abdullah-ibn-abdullah-ibn-ubayy', isMuslim: true, claims: ['abdullah-ibn-abdullah-ibn-ubayy-siyar65/badr'] },
     // Carried from the old seed when these people left it; no batch places

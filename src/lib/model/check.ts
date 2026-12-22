@@ -3,13 +3,13 @@ import { existsSync } from 'node:fs';
 import surahs from '@shared/data/quran/surahs.json';
 import { join } from 'node:path';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
-import { dateParts, dateReaders } from './dateReader';
+import { dateParts, dateReaders, isCount, readYearHeading } from './dateReader';
 import { kinKindOf } from './kin';
-import { locateSpanRecord } from './render';
+import { locateSpanRecord, runsOn } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
 import { splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
-import { officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
+import { eventKinds, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
 
 const rolesByVoice: Record<Voice, StatementRole[]> = {
   AUTHOR: ['AUTHOR_REPORT', 'AUTHOR_SYNTHESIS'],
@@ -27,6 +27,7 @@ function checkUnit(
   issues: string[],
   units: Map<string, { folder: WorkFolder; file: UnitFile }>,
   events?: ReadonlySet<string>,
+  places?: ReadonlySet<string>,
 ) {
   const where = `${folder.work.slug}/${file.unit.id}`;
   const fail = (message: string) => issues.push(`${where}: ${message}`);
@@ -56,7 +57,7 @@ function checkUnit(
 
   const declaredVolumes = new Map<string, number[] | undefined>();
   const rendered = new Map<string, string>();
-  const placed = new Map<string, { key: string; start: number; end: number }>();
+  const placed = new Map<string, ReturnType<typeof locateSpanRecord>>();
   const layerOf = new Map(file.spans.map((s) => [s.id, s.layer]));
   for (const span of file.spans) {
     const witness = folder.witnesses.find((w) => w.edition === span.edition);
@@ -346,11 +347,12 @@ function checkUnit(
     const owner = `identification ${identification.id}`;
     const mention = file.mentions.find((m) => m.id === identification.mention);
     if (!mention) fail(`${owner}: unknown mention`);
-    const target = identification.agent ?? identification.event;
-    if (identification.agent !== undefined && identification.event !== undefined) {
-      fail(`${owner}: names both an agent and an event`);
-    } else if (!target?.trim()) {
-      fail(`${owner}: no agent or event`);
+    const targets = [identification.agent, identification.event, identification.place].filter((t) => t !== undefined);
+    const target = targets[0];
+    if (targets.length > 1) fail(`${owner}: names more than one of an agent, an event and a place`);
+    else if (!target?.trim()) fail(`${owner}: no agent, event or place`);
+    if (identification.place !== undefined && !places?.has(identification.place)) {
+      fail(`${owner}: no place "${identification.place}" in the catalog`);
     }
     if (identification.event !== undefined && !events?.has(identification.event)) {
       fail(`${owner}: no battle or event "${identification.event}" in the catalog`);
@@ -361,6 +363,7 @@ function checkUnit(
         i.mention === identification.mention &&
         i.agent === identification.agent &&
         i.event === identification.event &&
+        i.place === identification.place &&
         i.status !== 'REJECTED' &&
         identification.status !== 'REJECTED',
     );
@@ -386,6 +389,31 @@ function checkUnit(
     }
   }
 
+  const placesOf = (ids: readonly string[]) =>
+    ids.flatMap((id) => {
+      const span = file.spans.find((each) => each.id === id);
+      const found = placed.get(id);
+      return span && found ? [{ ...found, volume: span.volume, page: Number(span.page) }] : [];
+    });
+  /** The statements an event fact rests on that say none of it, alone or run on with one of the same report. */
+  const silentOn = (assertion: UnitFile['assertions'][number]) => {
+    const { value } = assertion;
+    const said = placesOf([
+      ...('spans' in value ? value.spans : []),
+      ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : []),
+      ...('object' in value ? file.mentions.filter((each) => each.id === value.object).map((each) => each.parent) : []),
+    ]);
+    const held = file.statements
+      .filter((statement) => assertion.restsOn.includes(statement.id))
+      .map((statement) => {
+        const places = placesOf(statement.spans);
+        return { statement, places, says: said.some((part) => places.some((place) => place.key === part.key && place.start <= part.start && part.end <= place.end)) };
+      });
+    const oneSaying = (a: (typeof held)[number], b: (typeof held)[number]) =>
+      a.statement.report === b.statement.report && a.places.some((x) => b.places.some((y) => runsOn(x, y) || runsOn(y, x)));
+    return held.filter((each) => !each.says && !held.some((other) => other.says && oneSaying(each, other))).map(({ statement }) => statement.id);
+  };
+
   for (const assertion of file.assertions) {
     const owner = `assertion ${assertion.id}`;
     if (!mentionIds.has(assertion.subject)) fail(`${owner}: unknown subject`);
@@ -394,6 +422,12 @@ function checkUnit(
     }
     for (const id of assertion.restsOn) {
       if (!statementIds.has(id)) fail(`${owner}: unknown statement ${id}`);
+    }
+    if (assertion.rejectedBy) {
+      const setAside = assertion.rejectedBy.map((id) => file.statements.find((s) => s.id === id));
+      if (assertion.status !== 'DISPUTED') fail(`${owner}: only a DISPUTED reading is set aside by its book`);
+      if (setAside.includes(undefined)) fail(`${owner}: rejectedBy names an unknown statement`);
+      if (!setAside.some((s) => s?.role === 'AUTHOR_SYNTHESIS')) fail(`${owner}: rejectedBy needs the author's own judgment`);
     }
     const { value } = assertion;
     if (assertion.predicate === 'REVEALED_ABOUT' || assertion.predicate === 'ABOUT_AYAH') {
@@ -405,16 +439,30 @@ function checkUnit(
       else oneOf(`${owner} office kind`, value.classified, officeKinds);
     }
     if ('object' in value) {
-      const takes = assertion.predicate === 'PARTICIPATED_IN' || assertion.predicate === 'ABSENT_FROM' ? 'event' : 'agent';
-      const wrong = takes === 'event' ? 'agent' : 'event';
-      if (file.identifications.some((i) => i.mention === value.object && i[wrong] !== undefined && i.status !== 'REJECTED')) {
-        fail(`${owner}: the object of ${assertion.predicate} must be identified as ${takes}, not ${wrong}`);
-      }
+      const takes =
+        assertion.predicate === 'event.place' ? 'place' : assertion.predicate === 'PARTICIPATED_IN' || assertion.predicate === 'ABSENT_FROM' ? 'event' : 'agent';
+      const named = file.identifications.filter((i) => i.mention === value.object && i.status !== 'REJECTED');
+      const wrong = (['agent', 'event', 'place'] as const).find((kind) => kind !== takes && named.some((i) => i[kind] !== undefined));
+      if (wrong) fail(`${owner}: the object of ${assertion.predicate} must be identified as ${takes}, not ${wrong}`);
+      if (takes === 'place' && !named.some((i) => i.place !== undefined)) fail(`${owner}: its object is not identified as a place`);
     }
-    if (file.identifications.some((i) => i.mention === assertion.subject && i.event !== undefined && i.status !== 'REJECTED')) {
-      fail(`${owner}: the subject is identified as an event`);
+    const ofEvent = assertion.predicate.startsWith('event.');
+    const subjects = file.identifications.filter((i) => i.mention === assertion.subject && i.status !== 'REJECTED');
+    if (subjects.some((i) => i.place !== undefined)) fail(`${owner}: the subject is identified as a place`);
+    if (!ofEvent && subjects.some((i) => i.event !== undefined)) fail(`${owner}: the subject is identified as an event`);
+    if (ofEvent && !subjects.some((i) => i.event !== undefined)) fail(`${owner}: ${assertion.predicate} needs a subject identified as an event`);
+    if (ofEvent) for (const id of silentOn(assertion)) fail(`${owner}: it rests on ${id}, which does not say it`);
+    if (assertion.predicate === 'event.place' && !('object' in value)) fail(`${owner}: event.place needs its place as an identified mention`);
+    if (assertion.predicate === 'event.kind') {
+      const word = 'classified' in value ? eventKinds[value.classified as keyof typeof eventKinds] : undefined;
+      const quote = 'classified' in value ? matchForm(value.spans.map((id) => rendered.get(id) ?? '').join(' ')).replace(HARAKAT, '') : '';
+      if (!word) fail(`${owner}: event.kind needs one of ${Object.keys(eventKinds).join(', ')}`);
+      else if (!new RegExp(`(^|[^\\p{L}])(ال)?${word}(?!\\p{L})`, 'u').test(quote)) fail(`${owner}: its quote does not say «${word}»`);
     }
-    if (dateReaders[assertion.predicate] && !('parsed' in value)) {
+    if ((isCount(assertion.predicate) || assertion.predicate === 'event.year') && 'spans' in value && !('parsed' in value) && !('classified' in value)) {
+      const read = dateReaders[assertion.predicate]?.(value.spans.map((id) => rendered.get(id) ?? '').join(' '));
+      if (read !== undefined) fail(`${owner}: the quote gives the exact number ${read}, so the value is parsed`);
+    } else if (dateReaders[assertion.predicate] && !('parsed' in value)) {
       fail(`${owner}: ${assertion.predicate} needs a parsed number`);
     }
     if ('object' in value) {
@@ -442,13 +490,27 @@ function checkUnit(
         const read = dateReaders[assertion.predicate];
         const quote = value.spans.map((id) => rendered.get(id) ?? '').join(' ');
         if (!read) fail(`${owner}: ${assertion.predicate} has no date reader`);
-        else if (value.decadeFrom !== undefined) {
+        else if (value.yearFrom !== undefined) {
+          needSpan(owner, value.yearFrom);
+          const heading = file.spans.find((s) => s.id === value.yearFrom);
+          const from = file.unit.bounds?.from;
+          if (assertion.predicate !== 'event.year') fail(`${owner}: only an event's year may come from a heading`);
+          if (!from || heading?.exact !== from.heading || heading.page !== from.page) fail(`${owner}: yearFrom must be the heading its own chapter opens with`);
+          if (!file.statements.some((s) => assertion.restsOn.includes(s.id) && s.spans.includes(value.yearFrom!))) fail(`${owner}: it does not rest on the heading that gives its year`);
+          const said = /(^|[^\p{L}])سنة(?!\p{L})/u.test(quote.replace(HARAKAT, '')) ? read(quote) : undefined;
+          if (said !== undefined && said !== value.parsed) fail(`${owner}: the quote itself says the year ${said}`);
+          if (readYearHeading(rendered.get(value.yearFrom) ?? '') !== value.parsed) fail(`${owner}: the heading does not read ${value.parsed}`);
+        } else if (value.decadeFrom !== undefined) {
           needSpan(owner, value.decadeFrom);
           const units = read(quote);
           const context = read(rendered.get(value.decadeFrom) ?? '');
           const year = units !== undefined && context !== undefined && units < 10 ? Math.floor(context / 10) * 10 + units : undefined;
           if (year !== value.parsed)
             fail(`${owner} (${assertion.predicate}): parsed ${value.parsed} but the quote and its decade read ${year ?? 'nothing'}`);
+        } else if (isCount(assertion.predicate) && value.spans.length > 1) {
+          const parts = value.spans.map((id) => read(rendered.get(id) ?? ''));
+          const sum = parts.every((part) => part !== undefined) ? parts.reduce((all, part) => all + part, 0) : undefined;
+          if (sum !== value.parsed) fail(`${owner}: parsed ${value.parsed} but its parts add up to ${sum ?? 'nothing'}`);
         } else if (read(quote) !== value.parsed)
           fail(`${owner} (${assertion.predicate}): parsed ${value.parsed} but the quote reads ${read(quote) ?? 'nothing'}`);
       }
@@ -527,7 +589,7 @@ const isAyah = (key: string) => {
   return surah >= 1 && ayah >= 1 && ayah <= (surahs[surah - 1]?.numberOfAyat ?? 0);
 };
 
-export function checkModel(folders: WorkFolder[], root: string, events?: ReadonlySet<string>) {
+export function checkModel(folders: WorkFolder[], root: string, events?: ReadonlySet<string>, places?: ReadonlySet<string>) {
   const issues: string[] = [];
   const units = new Map(
     folders.flatMap((folder) =>
@@ -542,7 +604,7 @@ export function checkModel(folders: WorkFolder[], root: string, events?: Readonl
     if (new Set(editions).size !== editions.length) {
       issues.push(`${slug}: an edition has more than one witness`);
     }
-    for (const file of folder.units) checkUnit(folder, file, root, issues, units, events);
+    for (const file of folder.units) checkUnit(folder, file, root, issues, units, events, places);
   }
   return issues;
 }

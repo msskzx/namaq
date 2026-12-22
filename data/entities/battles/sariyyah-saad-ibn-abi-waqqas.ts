@@ -9,7 +9,6 @@ const sariyyahSaadIbnAbiWaqqas = {
   nameTransliterated: 'The Expedition of Sad ibn Abi Waqqas',
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['saad/sariyyah'] },
-    hijriYear: { value: 2, claims: ['saad/sariyyah'] },
   },
   participants: [
     { person: 'saad-ibn-abi-waqqas', isMuslim: true, claims: ['saad/sariyyah'] },],

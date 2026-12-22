@@ -9,7 +9,6 @@ const deathOfAsadIbnZurarah = {
   nameTransliterated: 'The Death of Asad ibn Zurarah',
   type: 'DEATH',
   fields: {
-    hijriYear: { value: 1, claims: ['asad/death'] },
     description: {
       value:
         'مات أبو أمامة أسعد بن زرارة أيام بناء المسجد بالذبحة، ووجد النبي صلى الله عليه وسلم لموته، ولم يجعل على بني النجار بعده نقيبا وقال: أنا نقيبكم.',

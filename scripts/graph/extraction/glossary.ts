@@ -14,6 +14,7 @@ export function researchGlossary(entries=loadGlossary()):Definition[]{
     if(d.id==='name.laqab')return {...d,definition:'A byname or title attributed to a person, including shared titles'};
     return d;
   });
+  const nextOrder=1+Math.max(...entries.map(d=>'order' in d?d.order:0));
   const placeProperties=[
     ['place.type','نوع المكان','Feature or settlement type given by the source','classified'],
     ['location.description','وصف الموقع','Source wording locating the place','spans'],
@@ -23,8 +24,8 @@ export function researchGlossary(entries=loadGlossary()):Definition[]{
   ];
   const common={domain:'history',revision:1,status:'active',handler:'manual',adr:'0039'};
   return registry([...shared,{...common,id:'event.type',kind:'property',label:'نوع الحدث',definition:'Principal action of the event, when supported by the report',
-    order:55,from:['EVENT'],evidence:'statement',shape:'classified',cardinality:'multiple'},...placeProperties.map(([id,label,definition,shape],i)=>({
-    ...common,id,label,definition,shape,order:50+i,kind:'property',evidence:'statement',from:['PLACE'],cardinality:'multiple',
+    order:nextOrder+placeProperties.length,from:['EVENT'],evidence:'statement',shape:'classified',cardinality:'multiple'},...placeProperties.map(([id,label,definition,shape],i)=>({
+    ...common,id,label,definition,shape,order:nextOrder+i,kind:'property',evidence:'statement',from:['PLACE'],cardinality:'multiple',
   })),{...common,id:'prompt.location.description',kind:'vocabulary',predicate:'location.description',
     label:'تحديد المكان',definition:'Read geographical context',evidence:'reading only',
     include:['مدينة','بلدة','جبل','واد','بئر','جزيرة','نهر','بين','بقرب','إلى','شاطئ'],exclude:['يوم'],

@@ -8,7 +8,6 @@ const birthOfAlHasan = {
   nameTransliterated: 'The Birth of al-Hasan ibn Ali',
   type: 'BIRTH',
   fields: {
-    hijriYear: { value: 3, claims: ['hasan/birth'] },
     description: { value: 'وفي رمضان: ولد السيد أبو محمد الحسن بن علي.', claims: ['hasan/birth'] },
   },
   people: [{ person: 'al-hasan-ibn-ali', claims: ['hasan/birth'] }],

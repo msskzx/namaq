@@ -14,7 +14,6 @@ const islamOfAbdullahIbnSalam = {
   nameTransliterated: 'Islam of Abdullah ibn Salam',
   type: 'OTHER',
   fields: {
-    hijriYear: { value: 1, claims: ['ibn-salam/islam'] },
     description: {
       value:
         'لما قدم رسول الله صلى الله عليه وسلم المدينة جاءه عبد الله بن سلام فقال: أشهد أنك رسول الله حقا. وكان أول ما سمعه منه: (أيها الناس، أطعموا الطعام، وأفشوا السلام، وصلوا الأرحام، وصلوا بالليل والناس نيام، تدخلوا الجنة بسلام) .',

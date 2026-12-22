@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { Catalog } from '../catalog/types';
 import { entitiesOf } from './checkInputs';
 import { openDatabase, type TIE_PREDICATES } from './database';
+import { eventFacts, type EventFacts } from './eventFacts';
 import { loadModel } from './load';
 
 // see docs/data-pipelines.md
@@ -36,3 +37,5 @@ export function withDatabase<T>(catalog: Catalog, read: (db: DatabaseSync) => T)
     db.close();
   }
 }
+
+export const catalogFacts = (catalog: Catalog): EventFacts => withDatabase(catalog, db => eventFacts(db, loadModel('.')));

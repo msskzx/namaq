@@ -79,7 +79,7 @@ describe('the app battles', () => {
 
   it("adds a name the model's quotes place at a battle, and drops one owed a quote", () => {
     const legacy = catalog.battles.flatMap(battle => battle.participants.filter(p => p.claims === legacyUnreviewed && p.isMuslim).map(p => ({ battle: battle.slug, person: p.person })))[0];
-    const roster = (rosters: Map<string, Map<string, RosterEntry>>) => appBattles(catalog, undefined, undefined, undefined, rosters).find(battle => battle.slug === legacy.battle)!.present.map(person => person.slug);
+    const roster = (rosters: Map<string, Map<string, RosterEntry>>) => appBattles(catalog, undefined, undefined, undefined, undefined, rosters).find(battle => battle.slug === legacy.battle)!.present.map(person => person.slug);
     expect(roster(new Map())).not.toContain(legacy.person);
     expect(roster(new Map([[legacy.battle, new Map([[legacy.person, { disputed: false }]])]]))).toContain(legacy.person);
   });

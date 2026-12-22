@@ -237,6 +237,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     expect(holdsWhole('وَكَانَ فِيْمَنْ قَتَلَ', 'وَكَانَ فِيْمَنْ')).toBe(true);
     expect(holdsWhole('شَهِدَ بَدْراً', 'شَهِدَ بَدْر')).toBe(false);
     expect(citedPages('سير أعلام النبلاء، ج ١، ص ٣٢٥')).toEqual({ volume: 4, pages: [325] });
+    expect(citedPages('سير أعلام النبلاء، السيرة ١، ص ٢٩٧، من عناوين المحققين')).toEqual({ volume: 1, pages: [297] });
     expect(citedPages('سير أعلام النبلاء، السيرة ٢، ص ٢٨–٣٠, ٣٢')).toEqual({ volume: 2, pages: [28, 29, 30, 32] });
   });
 

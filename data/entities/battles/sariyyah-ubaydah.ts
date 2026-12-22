@@ -9,7 +9,6 @@ const sariyyahUbaydah = {
   nameTransliterated: 'The Expedition of Ubaydah ibn al-Harith',
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['ubaydah/sariyyah'] },
-    hijriYear: { value: 2, claims: ['ubaydah/sariyyah'] },
   },
   participants: [
     { person: 'ubaydah-ibn-al-harith', isMuslim: true, claims: ['ubaydah/sariyyah'] },

@@ -17,11 +17,9 @@ const ghazwahBaniQaynuqa = {
   kind: 'BATTLE',
   slug: 'ghazwah-bani-qaynuqa',
   name: 'غزوة بني قينقاع',
-  place: { value: 'madinah', claims: ['sira/bani-qaynuqa'] },
   nameTransliterated: 'The Expedition against Banu Qaynuqa',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/bani-qaynuqa'] },
-    hijriYear: { value: 3, claims: ['sira/bani-qaynuqa'] },
   },
   participants: [{ person: 'prophet-muhammad', isMuslim: true, claims: ['sira/bani-qaynuqa'] }],
 } satisfies CatalogBattle;

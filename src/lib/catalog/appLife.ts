@@ -1,6 +1,7 @@
 // A person's «حياته» for the phone app (shared/events/life.ts): only what is cited, both the person's place in it and its year.
 import type { AppLife, AppLifeEntry } from '@shared/events/life';
-import { batchClaims, citing, type Claim } from './appBattles';
+import { catalogFacts } from '../model/buildDatabase';
+import { batchClaims, citing, statedFacts, type Claim } from './appBattles';
 import { reportCite, storyYears } from './appStories';
 import { STORY_WHEN } from './storyWhen';
 import type { Catalog, CatalogEvent } from './types';
@@ -11,9 +12,10 @@ const reportRefs = (event: CatalogEvent, person: string) =>
 
 const rank = (entry: AppLifeEntry) => (entry.year ? entry.year.value : entry.before ? 0 : Infinity);
 
-export function appLife(catalog: Catalog, claims: Map<string, Claim> = batchClaims()): AppLife {
+export function appLife(catalog: Catalog, facts = catalogFacts(catalog), claims: Map<string, Claim> = batchClaims()): AppLife {
   const { refs, cited } = citing(claims);
-  const yearsOf = storyYears(catalog, claims);
+  const yearsOf = storyYears(catalog, facts, claims);
+  const stated = statedFacts(facts);
   const life: AppLife = {};
   const add = (person: string, entry: AppLifeEntry) => {
     if (!entry.refs.length) return;
@@ -23,7 +25,7 @@ export function appLife(catalog: Catalog, claims: Map<string, Claim> = batchClai
     const kind = event.reports?.length ? 'story' : 'event';
     const when = kind === 'story' ? yearsOf(event.slug, STORY_WHEN[event.slug]) : undefined;
     const page = when?.pages.length === 1 ? when.pages[0] : undefined;
-    const year = cited(event.fields.hijriYear) ?? (typeof page === 'number' ? { value: page, refs: when!.refs } : undefined);
+    const year = stated<number>(event, 'year') ?? cited(event.fields.hijriYear) ?? (typeof page === 'number' ? { value: page, refs: when!.refs } : undefined);
     const before = !year && page === 'before';
     // An event with no cited year stays off the timeline (owner, 2026-11-18); a story shows undated.
     if (kind === 'event' && !year) continue;
@@ -32,7 +34,7 @@ export function appLife(catalog: Catalog, claims: Map<string, Claim> = batchClai
     }
   }
   for (const battle of catalog.battles) {
-    const year = cited(battle.fields?.hijriYear);
+    const year = stated<number>(battle, 'year') ?? cited(battle.fields?.hijriYear);
     if (!year) continue;
     for (const p of battle.participants) {
       if (!p.isMuslim || (p.relation ?? 'PARTICIPATED_IN') !== 'PARTICIPATED_IN') continue;
