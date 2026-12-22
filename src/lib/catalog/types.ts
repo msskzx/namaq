@@ -66,20 +66,16 @@ export interface CatalogParticipation {
 export const ENGAGEMENTS = ['GHAZWAH', 'SARIYYAH', 'BATTLE'] as const;
 export type Engagement = (typeof ENGAGEMENTS)[number];
 
-/** Keys are Prisma `Battle` column names. */
+/** Our summary of rival readings the model holds (`unit#assertion`); a rival with none shows its book's own words. */
+export interface RivalReading {
+  readonly text: string;
+  readonly of: readonly string[];
+}
+
+/** Only what no quote says in words: a fact the book states is a model assertion (`event.*`), never repeated here. */
 export interface CatalogBattleFields {
   readonly hijriYear?: Cited<number>;
   readonly engagement?: Cited<Engagement>;
-  /**
-   * One figure each, and only where a source states it. The sources count the
-   * two sides separately and disagree often enough that a single combined
-   * number would be a choice nobody made; where they compete, the module takes
-   * one reading and the others stay as DISPUTED claims in the batch.
-   */
-  readonly muslimForceCount?: Cited<number>;
-  readonly nonMuslimForceCount?: Cited<number>;
-  readonly muslimDeathCount?: Cited<number>;
-  readonly nonMuslimDeathCount?: Cited<number>;
 }
 
 // docs/plans/time-layer.md
@@ -121,9 +117,10 @@ export interface CatalogBattle {
   /** Required because the projector creates the row when none exists. */
   readonly name: string;
   readonly nameTransliterated?: string;
-  /** Where it was fought: a place record's slug (data/entities/places), cited by the sentence that ties the battle to it. */
+  /** Where it was fought (data/entities/places), when no quote ties it there yet; a stated place is an `event.place` assertion. */
   readonly place?: Cited<string>;
   readonly fields?: CatalogBattleFields;
+  readonly readings?: readonly RivalReading[];
   readonly dateParts?: CatalogDateParts;
   readonly participants: readonly CatalogParticipation[];
   /** In the order they happened. */
@@ -230,6 +227,7 @@ export interface CatalogEvent {
   readonly nameTransliterated?: string;
   readonly type: EventType;
   readonly fields: CatalogEventFields;
+  readonly readings?: readonly RivalReading[];
   readonly dateParts?: CatalogDateParts;
   /** A story's person may stand on its reports instead of a claim: then a moment of the reports must name them. */
   readonly people: readonly { readonly person: string; readonly claims?: Provenance }[];

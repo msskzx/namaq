@@ -9,7 +9,6 @@ const marriageOfAliAndFatimah = {
   nameTransliterated: 'The Marriage of Ali and Fatimah',
   type: 'MARRIAGE',
   fields: {
-    hijriYear: { value: 2, claims: ['ali/marriage-fatimah'] },
     description: {
       value:
         'تزوج علي بن أبي طالب فاطمة الزهراء، فقال له رسول الله صلى الله عليه وسلم: (ما فعلت درع سلحتكها؟) فكانت صداقها.',

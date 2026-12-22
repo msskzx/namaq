@@ -20,7 +20,6 @@ const sariyyahUsamah = {
   nameTransliterated: 'Expedition of Usamah ibn Zayd',
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['sariyyah-usamah/engagement'] },
-    hijriYear: { value: 11, claims: ['sariyyah-usamah/year'] },
   },
   participants: [{ person: 'usamah-ibn-zaid', isMuslim: true, claims: ['usamah/sariyyah-command'] }],
 } satisfies CatalogBattle;

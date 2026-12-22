@@ -9,7 +9,6 @@ const ghazwahBuwat = {
   nameTransliterated: 'The Expedition of Buwat',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/buwat'] },
-    hijriYear: { value: 2, claims: ['sira/buwat'] },
   },
   participants: [
     { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/buwat'] },],

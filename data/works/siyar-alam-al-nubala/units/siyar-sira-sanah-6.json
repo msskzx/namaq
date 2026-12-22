@@ -106,6 +106,64 @@
       "page": "18",
       "layer": "MAIN",
       "exact": "قلت: وفيها حديث الإفك"
+    },
+    {
+      "id": "sp_12",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "بني المصطلق",
+      "prefix": "[غزوة "
+    },
+    {
+      "id": "sp_13",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "28",
+      "layer": "MAIN",
+      "exact": "غزوة الحديبية"
+    },
+    {
+      "id": "sp_14",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "في شعبان سنة خمس"
+    },
+    {
+      "id": "sp_15",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "وقد تقدم ذلك في سنة خمس"
+    },
+    {
+      "id": "sp_16",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "18",
+      "layer": "MAIN",
+      "exact": "في شعبان سنة ست"
+    },
+    {
+      "id": "sp_17",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "28",
+      "layer": "MAIN",
+      "exact": "في ذي القعدة سنة ست"
+    },
+    {
+      "id": "sp_18",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "28",
+      "layer": "MAIN",
+      "exact": "الحديبية",
+      "prefix": "والله أعلم. [قصة غزوة "
     }
   ],
   "reports": [
@@ -391,8 +449,165 @@
       "exact": "عروة",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_banu_al_mustaliq",
+      "parent": "sp_12",
+      "exact": "بني المصطلق",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_hudaybiyyah",
+      "parent": "sp_13",
+      "exact": "غزوة الحديبية",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_hudaybiyyah_place",
+      "parent": "sp_18",
+      "exact": "الحديبية",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
-  "identifications": [],
-  "assertions": []
+  "identifications": [
+    {
+      "id": "i_banu_al_mustaliq",
+      "mention": "m_banu_al_mustaliq",
+      "event": "banu-al-mustaliq",
+      "basis": [
+        {
+          "span": "sp_1",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_hudaybiyyah",
+      "mention": "m_hudaybiyyah",
+      "event": "hudaybiyyah",
+      "basis": [
+        {
+          "span": "sp_8",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_hudaybiyyah_place",
+      "mention": "m_hudaybiyyah_place",
+      "place": "hudaybiyyah",
+      "basis": [
+        {
+          "span": "sp_8",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_banu_al_mustaliq_year",
+      "subject": "m_banu_al_mustaliq",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 5,
+        "spans": [
+          "sp_14"
+        ]
+      },
+      "restsOn": [
+        "st_2",
+        "st_3",
+        "st_4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_banu_al_mustaliq_year_2",
+      "subject": "m_banu_al_mustaliq",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 5,
+        "spans": [
+          "sp_15"
+        ]
+      },
+      "restsOn": [
+        "st_5"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_banu_al_mustaliq_year_3",
+      "subject": "m_banu_al_mustaliq",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 6,
+        "spans": [
+          "sp_16"
+        ]
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "a_hudaybiyyah_year",
+      "subject": "m_hudaybiyyah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 6,
+        "spans": [
+          "sp_17"
+        ]
+      },
+      "restsOn": [
+        "st_7",
+        "st_8",
+        "st_9",
+        "st_10",
+        "st_11"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hudaybiyyah_kind",
+      "subject": "m_hudaybiyyah",
+      "predicate": "event.kind",
+      "value": {
+        "classified": "GHAZWAH",
+        "spans": [
+          "sp_13"
+        ]
+      },
+      "restsOn": [
+        "st_7",
+        "st_8",
+        "st_9",
+        "st_10",
+        "st_11",
+        "st_6"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hudaybiyyah_place",
+      "subject": "m_hudaybiyyah",
+      "predicate": "event.place",
+      "value": {
+        "object": "m_hudaybiyyah_place"
+      },
+      "restsOn": [
+        "st_6"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
 }

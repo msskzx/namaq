@@ -10,10 +10,6 @@ const taif = {
   name: 'غزوة الطائف',
   place: { value: 'taif', claims: legacyUnreviewed },
   nameTransliterated: 'Siege of Taif',
-  fields: {
-    engagement: { value: 'GHAZWAH', claims: legacyUnreviewed },
-    hijriYear: { value: 8, claims: ['taif/year'] },
-  },
   participants: [
     { person: 'abu-bakr-as-siddiq', isMuslim: true, claims: legacyUnreviewed },
     { person: 'prophet-muhammad', isMuslim: true, claims: legacyUnreviewed },

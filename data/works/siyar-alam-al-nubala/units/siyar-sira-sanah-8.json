@@ -101,6 +101,59 @@
       "page": "131",
       "layer": "MAIN",
       "exact": "قلت: وعلى هذه الرواية أيضا يكون عمره خمسين سنة أو نحوها."
+    },
+    {
+      "id": "sp_11",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "192",
+      "layer": "MAIN",
+      "exact": "غزوة حنين",
+      "prefix": "["
+    },
+    {
+      "id": "sp_12",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "207",
+      "layer": "MAIN",
+      "exact": "غزوة الطائف",
+      "prefix": "وإنما تقسم بعد الطائف. ["
+    },
+    {
+      "id": "sp_13",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "153",
+      "layer": "MAIN",
+      "exact": "فتح مكة",
+      "prefix": "["
+    },
+    {
+      "id": "sp_14",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "119",
+      "layer": "MAIN",
+      "exact": "بعث إلى مؤتة",
+      "prefix": "الحجة، فأقام بالمدينة حتى "
+    },
+    {
+      "id": "sp_15",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "119",
+      "layer": "MAIN",
+      "exact": "في جمادى من سنة ثمان"
+    },
+    {
+      "id": "sp_16",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "119",
+      "layer": "MAIN",
+      "exact": "مؤتة",
+      "prefix": "ذلك سبب خروجهم إلى غزوة "
     }
   ],
   "reports": [
@@ -224,8 +277,217 @@
       "exact": "عروة",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_hunayn",
+      "parent": "sp_11",
+      "exact": "غزوة حنين",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_taif",
+      "parent": "sp_12",
+      "exact": "غزوة الطائف",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_fath_makkah",
+      "parent": "sp_13",
+      "exact": "فتح مكة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_mutah",
+      "parent": "sp_14",
+      "exact": "بعث إلى مؤتة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_mutah_place",
+      "parent": "sp_16",
+      "exact": "مؤتة",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
-  "identifications": [],
-  "assertions": []
+  "identifications": [
+    {
+      "id": "i_hunayn",
+      "mention": "m_hunayn",
+      "event": "hunayn",
+      "basis": [
+        {
+          "span": "sp_7",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_taif",
+      "mention": "m_taif",
+      "event": "taif",
+      "basis": [
+        {
+          "span": "sp_8",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_fath_makkah",
+      "mention": "m_fath_makkah",
+      "event": "fath-makkah",
+      "basis": [
+        {
+          "span": "sp_4",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_mutah",
+      "mention": "m_mutah",
+      "event": "mutah",
+      "basis": [
+        {
+          "span": "sp_2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_mutah_place",
+      "mention": "m_mutah_place",
+      "place": "mutah",
+      "basis": [
+        {
+          "span": "sp_2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_fath_makkah_year",
+      "subject": "m_fath_makkah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 8,
+        "spans": [
+          "sp_4",
+          "sp_5"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_1",
+        "st_3",
+        "st_4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hunayn_year",
+      "subject": "m_hunayn",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 8,
+        "spans": [
+          "sp_7"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_1",
+        "st_5"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hunayn_kind",
+      "subject": "m_hunayn",
+      "predicate": "event.kind",
+      "value": {
+        "classified": "GHAZWAH",
+        "spans": [
+          "sp_11"
+        ]
+      },
+      "restsOn": [
+        "st_5"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_mutah_year",
+      "subject": "m_mutah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 8,
+        "spans": [
+          "sp_15"
+        ]
+      },
+      "restsOn": [
+        "st_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_taif_year",
+      "subject": "m_taif",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 8,
+        "spans": [
+          "sp_8",
+          "sp_9"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_1",
+        "st_6",
+        "st_7"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_taif_kind",
+      "subject": "m_taif",
+      "predicate": "event.kind",
+      "value": {
+        "classified": "GHAZWAH",
+        "spans": [
+          "sp_12"
+        ]
+      },
+      "restsOn": [
+        "st_6"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_mutah_place",
+      "subject": "m_mutah",
+      "predicate": "event.place",
+      "value": {
+        "object": "m_mutah_place"
+      },
+      "restsOn": [
+        "st_2"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
 }

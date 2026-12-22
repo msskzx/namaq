@@ -9,7 +9,6 @@ const deathOfRuqayyah = {
   nameTransliterated: 'The Death of Ruqayyah',
   type: 'DEATH',
   fields: {
-    hijriYear: { value: 2, claims: ['sira/death-ruqayyah'] },
     description: {
       value: 'توفيت في العشر الأخير من رمضان، يوم قدوم المسلمين المدينة من بدر، وكان عثمان قد تخلف عن بدر يمرضها.',
       claims: ['sira/death-ruqayyah'],

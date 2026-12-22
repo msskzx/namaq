@@ -17,11 +17,9 @@ const khaybar = {
   kind: 'BATTLE',
   slug: 'khaybar',
   name: 'غزوة خيبر',
-  place: { value: 'khaybar', claims: ['khaybar/location'] },
   nameTransliterated: 'Battle of Khaybar',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['khaybar/engagement'] },
-    hijriYear: { value: 7, claims: ['khaybar/year'] },
   },
   participants: [
     { person: 'abu-bakr-as-siddiq', isMuslim: true, claims: legacyUnreviewed },

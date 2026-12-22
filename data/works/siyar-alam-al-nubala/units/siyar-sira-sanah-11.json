@@ -51,13 +51,31 @@
       "page": "299",
       "layer": "MAIN",
       "exact": "ذكر الواقدي أنهم قالوا"
+    },
+    {
+      "id": "sp_5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "ودعا أسامة بن زيد"
     }
   ],
   "reports": [
     {
-      "id": "r_author",
+      "id": "r_editor",
       "unit": "siyar-sira-sanah-11",
       "ordinal": 1,
+      "voice": "EDITOR_NOTE",
+      "origin": {
+        "workEditor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_author",
+      "unit": "siyar-sira-sanah-11",
+      "ordinal": 2,
       "voice": "AUTHOR",
       "voiceBasis": "sp_4",
       "origin": {
@@ -68,7 +86,7 @@
     {
       "id": "r_2",
       "unit": "siyar-sira-sanah-11",
-      "ordinal": 2,
+      "ordinal": 3,
       "voice": "TRANSMITTED",
       "frame": [
         "sp_4"
@@ -80,6 +98,14 @@
     }
   ],
   "statements": [
+    {
+      "id": "st_3",
+      "report": "r_editor",
+      "spans": [
+        "sp_2"
+      ],
+      "role": "EDITOR_ANALYSIS"
+    },
     {
       "id": "st_1",
       "report": "r_author",
@@ -104,8 +130,46 @@
       "exact": "الواقدي",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_usamah",
+      "parent": "sp_5",
+      "exact": "ودعا أسامة بن زيد",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
-  "identifications": [],
-  "assertions": []
+  "identifications": [
+    {
+      "id": "i_usamah",
+      "mention": "m_usamah",
+      "event": "sariyyah-usamah",
+      "basis": [
+        {
+          "span": "sp_3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_usamah_year",
+      "subject": "m_usamah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 11,
+        "spans": [
+          "sp_1"
+        ],
+        "yearFrom": "sp_2"
+      },
+      "restsOn": [
+        "st_1",
+        "st_3"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
 }

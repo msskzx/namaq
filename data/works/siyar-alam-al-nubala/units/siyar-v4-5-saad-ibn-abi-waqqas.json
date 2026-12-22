@@ -596,6 +596,38 @@
       "page": "109",
       "layer": "MAIN",
       "exact": "يَا سَعْدُ! مَا هَذَا الدِّيْنُ الَّذِي قَدْ أَحْدَثْتَ؟ لَتَدَعَنَّ دِيْنَكَ هَذَا، أَوْ لاَ آكُلُ، وَلاَ أَشْرَبُ حَتَّى أَمُوْتَ، فَتُعَيَّرَ بِي، فَيُقَالُ: يَا قَاتِلَ أُمِّهِ. قُلْتُ: لاَ تَفْعَلِي يَا أُمَّهُ، إِنِّي لاَ أَدَعُ دِيْنِي هَذَا لِشَيْءٍ."
+    },
+    {
+      "id": "sp_ev_1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "117",
+      "layer": "MAIN",
+      "exact": "قَالَ خَلِيْفَةُ بنُ خَيَّاطٍ: وَفِي سَنَةِ خَمْسَ عَشْرَةَ وَقْعَةُ القَادِسِيَّةِ، وَعَلَى المُسْلِمِيْنَ سَعْدٌ"
+    },
+    {
+      "id": "sp_ev_2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "117",
+      "layer": "MAIN",
+      "exact": "قَالَ خَلِيْفَةُ بنُ خَيَّاطٍ"
+    },
+    {
+      "id": "sp_ev_3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "117",
+      "layer": "MAIN",
+      "exact": "وَقْعَةُ القَادِسِيَّةِ"
+    },
+    {
+      "id": "sp_ev_4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "117",
+      "layer": "MAIN",
+      "exact": "وَفِي سَنَةِ خَمْسَ عَشْرَةَ"
     }
   ],
   "reports": [
@@ -797,6 +829,19 @@
       "isnadSpan": "sp_sd_ten_isnad",
       "origin": {
         "mention": "m_sd_ten_p"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_ev",
+      "unit": "siyar-v4-5-saad-ibn-abi-waqqas",
+      "ordinal": 18,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_ev_2"
+      ],
+      "origin": {
+        "mention": "m_ev_teller"
       },
       "chainState": "DEFERRED"
     }
@@ -1009,6 +1054,14 @@
       "report": "r_sd_mayah",
       "spans": [
         "p2sdm_q"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_ev_qad",
+      "report": "r_ev",
+      "spans": [
+        "sp_ev_1"
       ],
       "role": "TRANSMITTED"
     }
@@ -1314,6 +1367,20 @@
       "exact": "سَعْدُ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_ev_teller",
+      "parent": "sp_ev_2",
+      "exact": "خَلِيْفَةُ بنُ خَيَّاطٍ",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_qadisiyyah",
+      "parent": "sp_ev_3",
+      "exact": "وَقْعَةُ القَادِسِيَّةِ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -1684,6 +1751,18 @@
       "basis": [
         {
           "span": "sp_sd_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_qadisiyyah",
+      "mention": "m_qadisiyyah",
+      "event": "qadisiyyah",
+      "basis": [
+        {
+          "span": "sp_ev_1",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -2283,6 +2362,22 @@
       },
       "restsOn": [
         "p2sdm_st"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_qadisiyyah_year",
+      "subject": "m_qadisiyyah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 15,
+        "spans": [
+          "sp_ev_4"
+        ]
+      },
+      "restsOn": [
+        "st_sd_iraq",
+        "st_ev_qad"
       ],
       "status": "PROPOSED"
     }

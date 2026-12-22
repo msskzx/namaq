@@ -398,6 +398,12 @@ function checkUnit(
     for (const id of assertion.restsOn) {
       if (!statementIds.has(id)) fail(`${owner}: unknown statement ${id}`);
     }
+    if (assertion.rejectedBy) {
+      const setAside = assertion.rejectedBy.map((id) => file.statements.find((s) => s.id === id));
+      if (assertion.status !== 'DISPUTED') fail(`${owner}: only a DISPUTED reading is set aside by its book`);
+      if (setAside.includes(undefined)) fail(`${owner}: rejectedBy names an unknown statement`);
+      if (!setAside.some((s) => s?.role === 'AUTHOR_SYNTHESIS')) fail(`${owner}: rejectedBy needs the author's own judgment`);
+    }
     const { value } = assertion;
     if (assertion.predicate === 'REVEALED_ABOUT' || assertion.predicate === 'ABOUT_AYAH') {
       if (!('classified' in value)) fail(`${owner}: ${assertion.predicate} needs its ayah as classified surah:ayah`);
@@ -427,7 +433,7 @@ function checkUnit(
       if (!word) fail(`${owner}: event.kind needs one of ${Object.keys(eventKinds).join(', ')}`);
       else if (!new RegExp(`(^|[^\\p{L}])(ال)?${word}(?!\\p{L})`, 'u').test(quote)) fail(`${owner}: its quote does not say «${word}»`);
     }
-    if (isCount(assertion.predicate) && 'spans' in value && !('parsed' in value) && !('classified' in value)) {
+    if ((isCount(assertion.predicate) || assertion.predicate === 'event.year') && 'spans' in value && !('parsed' in value) && !('classified' in value)) {
       const read = dateReaders[assertion.predicate]?.(value.spans.map((id) => rendered.get(id) ?? '').join(' '));
       if (read !== undefined) fail(`${owner}: the quote gives the exact number ${read}, so the value is parsed`);
     } else if (dateReaders[assertion.predicate] && !('parsed' in value)) {
@@ -464,6 +470,7 @@ function checkUnit(
           const from = file.unit.bounds?.from;
           if (assertion.predicate !== 'event.year') fail(`${owner}: only an event's year may come from a heading`);
           if (!from || heading?.exact !== from.heading || heading.page !== from.page) fail(`${owner}: yearFrom must be the heading its own chapter opens with`);
+          if (!file.statements.some((s) => assertion.restsOn.includes(s.id) && s.spans.includes(value.yearFrom!))) fail(`${owner}: it does not rest on the heading that gives its year`);
           const said = /(^|[^\p{L}])سنة(?!\p{L})/u.test(quote.replace(HARAKAT, '')) ? read(quote) : undefined;
           if (said !== undefined && said !== value.parsed) fail(`${owner}: the quote itself says the year ${said}`);
           if (readYearHeading(rendered.get(value.yearFrom) ?? '') !== value.parsed) fail(`${owner}: the heading does not read ${value.parsed}`);
@@ -474,6 +481,10 @@ function checkUnit(
           const year = units !== undefined && context !== undefined && units < 10 ? Math.floor(context / 10) * 10 + units : undefined;
           if (year !== value.parsed)
             fail(`${owner} (${assertion.predicate}): parsed ${value.parsed} but the quote and its decade read ${year ?? 'nothing'}`);
+        } else if (isCount(assertion.predicate) && value.spans.length > 1) {
+          const parts = value.spans.map((id) => read(rendered.get(id) ?? ''));
+          const sum = parts.every((part) => part !== undefined) ? parts.reduce((all, part) => all + part, 0) : undefined;
+          if (sum !== value.parsed) fail(`${owner}: parsed ${value.parsed} but its parts add up to ${sum ?? 'nothing'}`);
         } else if (read(quote) !== value.parsed)
           fail(`${owner} (${assertion.predicate}): parsed ${value.parsed} but the quote reads ${read(quote) ?? 'nothing'}`);
       }

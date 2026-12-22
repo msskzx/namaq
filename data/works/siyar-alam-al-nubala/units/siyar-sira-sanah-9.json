@@ -50,6 +50,15 @@
       "page": "236",
       "layer": "MAIN",
       "exact": "عن محمد بن كعب القرظي، عن عبد الله بن مسعود، قال"
+    },
+    {
+      "id": "sp_5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "232",
+      "layer": "MAIN",
+      "exact": "غزوة تبوك",
+      "prefix": "قبل إسلام عمر\". [وفي رجب "
     }
   ],
   "reports": [
@@ -110,8 +119,62 @@
       "exact": "عبد الله بن مسعود",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_tabuk",
+      "parent": "sp_5",
+      "exact": "غزوة تبوك",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
-  "identifications": [],
-  "assertions": []
+  "identifications": [
+    {
+      "id": "i_tabuk",
+      "mention": "m_tabuk",
+      "event": "tabuk",
+      "basis": [
+        {
+          "span": "sp_2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_tabuk_year",
+      "subject": "m_tabuk",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 9,
+        "spans": [
+          "sp_2"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_1",
+        "st_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_tabuk_kind",
+      "subject": "m_tabuk",
+      "predicate": "event.kind",
+      "value": {
+        "classified": "GHAZWAH",
+        "spans": [
+          "sp_5"
+        ]
+      },
+      "restsOn": [
+        "st_2",
+        "st_3"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
 }

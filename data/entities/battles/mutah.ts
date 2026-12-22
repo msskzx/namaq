@@ -21,11 +21,9 @@ const mutah = {
   kind: 'BATTLE',
   slug: 'mutah',
   name: 'غزوة مؤتة',
-  place: { value: 'mutah', claims: ['mutah/engagement'] },
   nameTransliterated: "Battle of Mu'tah",
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['mutah/engagement'] },
-    hijriYear: { value: 8, claims: ['mutah/year'] },
   },
   participants: [
     {

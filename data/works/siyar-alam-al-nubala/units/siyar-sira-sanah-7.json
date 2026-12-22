@@ -98,6 +98,41 @@
       "page": "61",
       "layer": "MAIN",
       "exact": "وهذا لا يصح إلا إذا جعلنا ذلك في السنة السادسة من ساعة قدومه المدينة. والله أعلم."
+    },
+    {
+      "id": "sp_12",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "افتتاح خيبر",
+      "prefix": "الله بن أبي بكر، قال: كان "
+    },
+    {
+      "id": "sp_13",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "في أول سنة سبع",
+      "prefix": "الله عليه وسلم- إلى خيبر: "
+    },
+    {
+      "id": "sp_14",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "يوم خيبر من سنة ست"
+    },
+    {
+      "id": "sp_15",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 2,
+      "page": "61",
+      "layer": "MAIN",
+      "exact": "وخيبر",
+      "prefix": "المدينة. والله أعلم. "
     }
   ],
   "reports": [
@@ -215,8 +250,94 @@
       "exact": "الزهري",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_khaybar",
+      "parent": "sp_12",
+      "exact": "افتتاح خيبر",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_khaybar_place",
+      "parent": "sp_15",
+      "exact": "وخيبر",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
-  "identifications": [],
-  "assertions": []
+  "identifications": [
+    {
+      "id": "i_khaybar",
+      "mention": "m_khaybar",
+      "event": "khaybar",
+      "basis": [
+        {
+          "span": "sp_1",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_khaybar_place",
+      "mention": "m_khaybar_place",
+      "place": "khaybar",
+      "basis": [
+        {
+          "span": "sp_7",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_khaybar_year",
+      "subject": "m_khaybar",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 7,
+        "spans": [
+          "sp_13"
+        ]
+      },
+      "restsOn": [
+        "st_1",
+        "st_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_khaybar_year_2",
+      "subject": "m_khaybar",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 6,
+        "spans": [
+          "sp_14"
+        ]
+      },
+      "restsOn": [
+        "st_3"
+      ],
+      "status": "DISPUTED",
+      "rejectedBy": [
+        "st_5"
+      ]
+    },
+    {
+      "id": "a_khaybar_place",
+      "subject": "m_khaybar",
+      "predicate": "event.place",
+      "value": {
+        "object": "m_khaybar_place"
+      },
+      "restsOn": [
+        "st_4"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventSlugs } from '../catalog/loadCatalog';
+import { eventSlugs, placeSlugs } from '../catalog/loadCatalog';
 import { checkModel } from './check';
 import { loadModel } from './load';
 import { closureOf, lapsedReviews, revisionOf, selectForProd, type ReviewRecord } from './review';
@@ -114,7 +114,7 @@ describe('selectForProd', () => {
       file.assertions.map((a) => review(a.id)),
       '.',
     );
-    expect(checkModel(set, '.', await eventSlugs())).toEqual([]);
+    expect(checkModel(set, '.', await eventSlugs(), await placeSlugs())).toEqual([]);
   });
 });
 

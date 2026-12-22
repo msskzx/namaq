@@ -175,6 +175,49 @@
       "page": "499",
       "layer": "MAIN",
       "exact": "رسول الله صلى الله عليه وسلم يوم أحد، وأنا ابن أربع عشرة فلم يجزني. فلما كان يوم الخندق عرضت عليه وأنا ابن خمس عشرة فأجازني\"."
+    },
+    {
+      "id": "sp_22",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "486",
+      "layer": "MAIN",
+      "exact": "غزوة الأحزاب",
+      "prefix": "قال الواقدي: وهي "
+    },
+    {
+      "id": "sp_23",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "506",
+      "layer": "MAIN",
+      "exact": "غزوة بني قريظة"
+    },
+    {
+      "id": "sp_24",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "498",
+      "layer": "MAIN",
+      "exact": "في شوال سنة أربع"
+    },
+    {
+      "id": "sp_25",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "487",
+      "layer": "MAIN",
+      "exact": "في ثلاثة آلاف",
+      "prefix": "أبي سفيان وكان المسلمون "
+    },
+    {
+      "id": "sp_26",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "487",
+      "layer": "MAIN",
+      "exact": "عشرة آلاف",
+      "prefix": "أثبت، فكان جميع الأحزاب "
     }
   ],
   "reports": [
@@ -459,8 +502,166 @@
       "exact": "ابن عمر",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_khandaq",
+      "parent": "sp_22",
+      "exact": "غزوة الأحزاب",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_banu_qurayzah",
+      "parent": "sp_23",
+      "exact": "غزوة بني قريظة",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
-  "identifications": [],
-  "assertions": []
+  "identifications": [
+    {
+      "id": "i_khandaq",
+      "mention": "m_khandaq",
+      "event": "khandaq",
+      "basis": [
+        {
+          "span": "sp_2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_banu_qurayzah",
+      "mention": "m_banu_qurayzah",
+      "event": "banu-qurayzah",
+      "basis": [
+        {
+          "span": "sp_14",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_banu_qurayzah_year",
+      "subject": "m_banu_qurayzah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 5,
+        "spans": [
+          "sp_14"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_1",
+        "st_9"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_banu_qurayzah_kind",
+      "subject": "m_banu_qurayzah",
+      "predicate": "event.kind",
+      "value": {
+        "classified": "GHAZWAH",
+        "spans": [
+          "sp_23"
+        ]
+      },
+      "restsOn": [
+        "st_9",
+        "st_10"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_banu_qurayzah_year_2",
+      "subject": "m_banu_qurayzah",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 4,
+        "spans": [
+          "sp_24"
+        ]
+      },
+      "restsOn": [
+        "st_5",
+        "st_6",
+        "st_7"
+      ],
+      "status": "DISPUTED",
+      "rejectedBy": [
+        "st_8",
+        "st_11"
+      ]
+    },
+    {
+      "id": "a_khandaq_year",
+      "subject": "m_khandaq",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 5,
+        "spans": [
+          "sp_2",
+          "sp_6"
+        ],
+        "yearFrom": "sp_1"
+      },
+      "restsOn": [
+        "st_2",
+        "st_4",
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_khandaq_kind",
+      "subject": "m_khandaq",
+      "predicate": "event.kind",
+      "value": {
+        "classified": "GHAZWAH",
+        "spans": [
+          "sp_22"
+        ]
+      },
+      "restsOn": [
+        "st_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_khandaq_force_muslims",
+      "subject": "m_khandaq",
+      "predicate": "event.force.muslims",
+      "value": {
+        "parsed": 3000,
+        "spans": [
+          "sp_25"
+        ]
+      },
+      "restsOn": [
+        "st_3"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_khandaq_force_others",
+      "subject": "m_khandaq",
+      "predicate": "event.force.others",
+      "value": {
+        "parsed": 10000,
+        "spans": [
+          "sp_26"
+        ]
+      },
+      "restsOn": [
+        "st_3"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
 }

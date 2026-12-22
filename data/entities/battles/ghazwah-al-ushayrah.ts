@@ -9,7 +9,6 @@ const ghazwahAlUshayrah = {
   nameTransliterated: 'The Expedition of al-Ushayrah',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/ushayrah'] },
-    hijriYear: { value: 2, claims: ['sira/ushayrah'] },
   },
   participants: [
     { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/ushayrah'] },

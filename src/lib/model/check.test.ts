@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { eventSlugs, placeSlugs } from '../catalog/loadCatalog';
 import { checkModel } from './check';
 import { loadModel, ModelShapeError } from './load';
 import type { UnitFile } from './types';
@@ -214,11 +215,12 @@ describe('checkModel', () => {
     expect(issuesFor((f) => (f.reports[0].isnadSpan = 'nope')).join()).toMatch(/unknown span nope/);
   });
 
-  it("gives a chapter's bracketed headings to the editor, never the author", () => {
+  it("gives a chapter's bracketed headings to the editor, never the author", async () => {
+    const [events, places] = await Promise.all([eventSlugs(), placeSlugs()]);
     const folders = loadModel('.');
     const year = folders.flatMap((folder) => folder.units).find((file) => file.unit.id === 'siyar-sira-sanah-3')!;
     const heading = year.reports.find((report) => report.voice === 'EDITOR_NOTE')!;
-    const asked = () => checkModel([{ ...folders.find((folder) => folder.units.includes(year))!, units: [year] }], '.').join('\n');
+    const asked = () => checkModel([{ ...folders.find((folder) => folder.units.includes(year))!, units: [year] }], '.', events, places).join('\n');
     expect(asked()).toBe('');
     heading.origin = { workAuthor: true };
     expect(asked()).toMatch(/only it, has the work's editor as origin/);

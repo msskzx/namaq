@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadBatch } from '@/lib/history/loadBatch';
 import { checkApproval } from '@/lib/history/batchSchema';
+import { catalogFacts } from '@/lib/model/buildDatabase';
 import { loadModel } from '@/lib/model/load';
 import type { Catalog } from './types';
 import { identityRoot, loadIdentities } from './identity';
@@ -47,6 +48,7 @@ export async function checkCatalog(catalog: Catalog, root = process.cwd()): Prom
     people: new Set(loadIdentities(join(root, identityRoot)).keys()),
     claims: new Set(claims.map((claim) => claim.key)),
     spans,
+    facts: catalogFacts(catalog),
     claimSources: new Map(claims.map((claim) => [claim.key, [...new Set(claim.citations.map((c) => c.sourceSlug))]])),
   });
 

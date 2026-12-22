@@ -15,7 +15,6 @@ const brotherhoodOfMuhajirunAndAnsar = {
   nameTransliterated: 'The Brotherhood of Muhajirun and Ansar',
   type: 'OTHER',
   fields: {
-    hijriYear: { value: 1, claims: ['sira/muakhah'] },
     description: {
       value:
         'آخى رسول الله صلى الله عليه وسلم بين المهاجرين والأنصار على المواساة والحق، وورث بعضهم من بعض حتى نزلت: {وَأُولُوا الْأَرْحَامِ بَعْضُهُمْ أَوْلَى بِبَعْضٍ} .',

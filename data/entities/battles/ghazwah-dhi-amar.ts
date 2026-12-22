@@ -10,7 +10,6 @@ const ghazwahDhiAmar = {
   nameTransliterated: 'The Expedition of Dhi Amar',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/dhi-amar'] },
-    hijriYear: { value: 3, claims: ['sira/dhi-amar'] },
   },
   participants: [
     { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/dhi-amar'] },

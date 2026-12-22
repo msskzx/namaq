@@ -115,7 +115,7 @@ export function readCount(text: string): number | undefined {
   });
   const at = words.findIndex((w) => w in THOUSANDS || w === 'الاف');
   if (at < 0) return readNumber(words.join(' '));
-  if (words.some(qualified) || words.some((w, i) => i !== at && (w in THOUSANDS || w === 'الاف'))) return undefined;
+  if (words.some((w) => qualified(w) || w === 'او') || words.some((w, i) => i !== at && (w in THOUSANDS || w === 'الاف'))) return undefined;
   const numbered = (part: string[]) => pieces(part).some(Boolean);
   const [before, after] = [words.slice(0, at), words.slice(at + 1)];
   if (numbered(after)) return undefined;

@@ -11,7 +11,6 @@ const sariyyahNakhlah = {
   nameTransliterated: 'The Expedition of Nakhlah',
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['sira/nakhlah'] },
-    hijriYear: { value: 2, claims: ['sira/nakhlah'] },
   },
   participants: [
     { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/nakhlah'] },],

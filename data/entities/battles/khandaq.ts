@@ -16,13 +16,6 @@ const khandaq = {
   name: 'غزوة الخندق',
   place: { value: 'madinah', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of the Trench',
-  fields: {
-    engagement: { value: 'GHAZWAH', claims: ['khandaq/engagement'] },
-    hijriYear: { value: 5, claims: ['khandaq/year'] },
-    muslimForceCount: { value: 3000, claims: ['khandaq/muslim-force'] },
-    nonMuslimForceCount: { value: 10000, claims: ['khandaq/confederate-force'] },
-    // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-  },
   participants: [
     { person: 'saad-ibn-muadh', isMuslim: true, status: ['INJURED'], claims: ['saad-muadh/khandaq-wound'] },
     { person: 'abdullah-ibn-mazun-al-jumahi', isMuslim: true, claims: ['abdullah-mazun-siyar11/khandaq'] },
