@@ -13,7 +13,8 @@ collected when it is kept longer than it takes to answer the request
 
 ## App Store Connect, App Privacy
 
-Privacy policy URL: required for every app. Privacy choices URL: optional, leave it empty.
+Privacy policy URL: `https://namaq.msskzx.workers.dev/privacy`, served by the group quiz worker (owner, 2026-12-22).
+It goes live when the change merges. The URL is required for every app. Privacy choices URL: optional, leave it empty.
 
 "Do you or your third-party partners collect data from this app?" Yes. Select these four types.
 
