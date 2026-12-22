@@ -1,7 +1,7 @@
 // The app-ui CI job (owner, 2026-12-21): after the full run, a test that only ran out of time is run again on its own; a test
 // that failed any other way fails the job. A timeout is Playwright's test timeout (status "timedOut") or a wait that ran out:
 // an error whose message names a timeout ("Timeout 40000ms exceeded", "Timeout: 10000ms"). An error outside any test (a
-// worker that died, a file that did not load) sits in the report's own list and fails the job too.
+// worker whose teardown threw, a file that did not load) sits in the report's own list and fails the job too.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

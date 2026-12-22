@@ -18,7 +18,7 @@ describe('what the app-ui job runs again after a failed run', () => {
   });
 
   it('fails an error outside any test, even when the only failed test ran out of time', () => {
-    const { failed } = sorted(report([spec(1, 'timedOut', 'Test timeout of 30000ms exceeded.')], [{ message: 'worker process exited unexpectedly' }]));
-    expect(failed).toEqual(['outside any test  worker process exited unexpectedly']);
+    const { failed } = sorted(report([spec(1, 'timedOut', 'Test timeout of 30000ms exceeded.')], [{ message: 'Error: teardown threw' }]));
+    expect(failed).toEqual(['outside any test  Error: teardown threw']);
   });
 });
