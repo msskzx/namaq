@@ -721,7 +721,7 @@ function MeetPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label="افتح النسب" onPress={open} palette={palette} />}
       source={withNote(sourcesOf(uniqueSources([...stepSources(ties), ...meetSources(allPeople(), slugs)])), NASAB_NOTE)} bleed>
       <View style={{ paddingVertical: MEET_PAD, paddingHorizontal: PAGE_GUTTER, gap: MEET_GAP }}>
-        <TieLine ties={ties} palette={palette} onLayout={event => setTieRow(event.nativeEvent.layout.height)} />
+        {ties.length > 0 && <OpenPart onPress={open} hint="يفتح النسب"><TieLine ties={ties} palette={palette} onLayout={event => setTieRow(event.nativeEvent.layout.height)} /></OpenPart>}
         <NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard
           tallest={Math.round(screen * CARD_CAP_SHARE) - 2 * MEET_PAD - (ties.length > 0 ? tieRow + MEET_GAP : 0)} />
       </View>
@@ -1374,7 +1374,7 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
           <Text style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{name}</Text>
           <Said palette={palette}><FadeCut lines={TERM_LINES} lineHeight={bookLine(TERM_SIZE)} palette={palette}><BookWords passage={termPassage(quote)} palette={palette} size={TERM_SIZE} selectable={false} /></FadeCut></Said>
         </OpenPart>
-        {example && <ExampleView example={example} size={TERM_SIZE} selectable={false} palette={palette} />}
+        {example && <OpenPart onPress={open} hint={`${name}: تعريفه وأمثلته`}><ExampleView example={example} size={TERM_SIZE} selectable={false} palette={palette} /></OpenPart>}
       </View>
     </Post>
   );
@@ -1756,13 +1756,14 @@ function SavedExamplePost({ entry, save, palette }: { entry: number; save: React
   const example = balaghaExampleAt(entry);
   if (!example) return null;
   const name = plainName(example.term);
+  const open = () => goTo({ pathname: '/term', params: { name: example.term } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.balagha} title="من أمثلة البلاغة" sub={`${name} · ${ayatName(example.ayat)}`} open={topic('/terms', 'افتح مصطلحات البلاغة')} palette={palette} />}
-      open={<OpenButton label={`${name}: تعريفه وأمثلته`} onPress={() => goTo({ pathname: '/term', params: { name: example.term } })} palette={palette} />}
+      open={<OpenButton label={`${name}: تعريفه وأمثلته`} onPress={open} palette={palette} />}
       actions={save} share={false} source={sourcesOf([exampleSource(example)])}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
+      <OpenPart onPress={open} hint={`${name}: تعريفه وأمثلته`} style={{ paddingHorizontal: 14, paddingVertical: 12 }}>
         <ExampleView example={example} selectable={false} palette={palette} />
-      </View>
+      </OpenPart>
     </Post>
   );
 }

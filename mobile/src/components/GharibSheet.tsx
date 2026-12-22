@@ -13,6 +13,7 @@ import { CardWithRow } from '@/ui/Card';
 import { SharedCard } from '@/ui/CardShare';
 import EdgeBar from '@/ui/EdgeBar';
 import WordChips from '@/ui/WordChips';
+import OpenPart from '@/ui/OpenPart';
 import Preserved from '@/ui/Preserved';
 import type { Passage } from '@shared/bookText';
 import { useSheetHead } from '@/ui/SheetHead';
@@ -60,7 +61,7 @@ export function useWordMeanings(key: string, start?: number) {
 
 export type WordMeaningsState = ReturnType<typeof useWordMeanings>;
 
-export function WordMeanings({ meanings, flow = true, palette }: { meanings: WordMeaningsState; flow?: boolean; palette: Palette }) {
+export function WordMeanings({ meanings, flow = true, palette, onOpen }: { meanings: WordMeaningsState; flow?: boolean; palette: Palette; onOpen?: () => void }) {
   const words = useMemo(() => ayahMushafWords(meanings.key), [meanings.key]);
   const explained = new Set(meanings.explained);
   const { gharib: entries, mufradat: article } = meanings.meaning;
@@ -68,9 +69,9 @@ export function WordMeanings({ meanings, flow = true, palette }: { meanings: Wor
   return (
     <View style={{ gap: 10 }}>
       {flow && <WordChips words={words} picked={meanings.word} with={named} only={meanings.explained} onPick={meanings.pick} palette={palette} />}
-      {meanings.whole.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} whole passage={entry.passage} palette={palette} />)}
-      {entries.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} passage={entry.passage} palette={palette} />)}
-      {article && <BookSays name={BOOK_NAMES.mufradat} root={article[0]} passage={mufradatPassage(article)} palette={palette} />}
+      {meanings.whole.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} whole passage={entry.passage} palette={palette} onOpen={onOpen} />)}
+      {entries.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} passage={entry.passage} palette={palette} onOpen={onOpen} />)}
+      {article && <BookSays name={BOOK_NAMES.mufradat} root={article[0]} passage={mufradatPassage(article)} palette={palette} onOpen={onOpen} />}
       {!entries.length && !article && !meanings.whole.length && meanings.bothOn && (
         <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 8 }}>{explained.size ? 'لا كلام في الكتابين على هذه الكلمة.' : 'لا كلام في الكتابين على كلمات هذه الآية.'}</Text>
       )}
@@ -85,15 +86,16 @@ const spanOf = (entries: { words: [number, number][] }[], word: number) => {
   return Array.from({ length: to - from + 1 }, (_, i) => from + i);
 };
 
-function BookSays({ name, root, whole, passage, palette }: { name: (typeof BOOK_NAMES)[keyof typeof BOOK_NAMES]; root?: string; whole?: boolean; passage: Passage; palette: Palette }) {
-  return (
-    <View style={{ gap: 2 }}>
+function BookSays({ name, root, whole, passage, palette, onOpen }: { name: (typeof BOOK_NAMES)[keyof typeof BOOK_NAMES]; root?: string; whole?: boolean; passage: Passage; palette: Palette; onOpen?: () => void }) {
+  const said = (
+    <>
       <Text style={{ color: palette.ink, fontSize: 15.5, textAlign: 'right' }}>{[name, root && `[${root}]`, whole && 'على الآية'].filter(Boolean).join(' · ')}</Text>
       <EdgeBar tone={palette.rule}>
-        <Preserved passage={passage} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+        <Preserved passage={passage} quran={palette.quote} selectable={!onOpen} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </EdgeBar>
-    </View>
+    </>
   );
+  return onOpen ? <OpenPart onPress={onOpen} hint="يفتح الكلمة في القرآن" style={{ gap: 2 }}>{said}</OpenPart> : <View style={{ gap: 2 }}>{said}</View>;
 }
 
 export const gharibSource = (entry: { page: number; id: number }) => [{ line: GHARIB_BOOK, quotes: [{ text: '', cite: gharibCredit(entry), url: gharibPage(entry) },

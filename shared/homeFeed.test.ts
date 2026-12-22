@@ -101,6 +101,15 @@ describe('the feed by interests', () => {
     expect([...asked].sort()).toEqual(all.filter(interest => interest.quizzes.length).map(interest => interest.id).sort());
   });
 
+  it('gives every quiz kind its turn beside the cards, whatever the day', () => {
+    const most = Math.max(...all.map(interest => interest.quizzes.length));
+    for (const day of [0, 1, 7]) {
+      const asked = new Set<string>();
+      for (let round = 0; round < most * 8; round++) for (const slot of feedRound(all, round, day)) if (slot.quiz) asked.add(slot.kind);
+      expect([...asked].sort()).toEqual(all.flatMap(interest => [...interest.quizzes] as string[]).sort());
+    }
+  });
+
   it('gives an interest\'s drawings and text cards in turn, and over the rounds every card kind', () => {
     for (const day of [0, 1, 7]) {
       for (const interest of all.filter(each => each.cards.some(kind => DRAWN_KINDS.includes(kind)) && each.cards.some(kind => !DRAWN_KINDS.includes(kind)))) {

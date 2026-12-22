@@ -80,10 +80,10 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
                 ))}
               </View>
             )}
-            <View style={{ gap: 2 }}>
+            <OpenPart onPress={() => onOpen(branch.key)} hint={`يفتح ${placeOf(branch.key)} في المصحف`} style={{ gap: 2 }}>
               <LitAyat ayat={[{ key: branch.key, words: ayahMushafWords(branch.key), lit: branch.words }]} menu={branch.key} palette={palette} />
               <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${placeOf(branch.key)} · معناها: ${branch.meaning}`}</Text>
-            </View>
+            </OpenPart>
             <OpenPart onPress={() => onOpen(branch.key)} hint={`يفتح ${placeOf(branch.key)} في المصحف`}>
               <QuoteBar palette={palette}>
                 <Preserved passage={branch.passage} quran={palette.quote} selectable={false} style={{ ...bookStyle, color: palette.ink }} />

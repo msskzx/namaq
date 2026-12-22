@@ -15,6 +15,7 @@ import IbnRajab from '@/components/IbnRajab';
 import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import Card from '@/ui/Card';
 import { useLinked } from '@/lib/linksOff';
+import OpenPart from '@/ui/OpenPart';
 import OpenButton from '@/ui/OpenButton';
 import { isSahihSlug } from '@/lib/sahih';
 import { openSahih } from '@/lib/ways';
@@ -34,10 +35,11 @@ export function RecordText({ record, palette, size = body(palette) }: { record: 
   return <Text style={size}>{chain ? <Preserved passage={chain} quran={palette.quote} style={{ color: palette.muted }} selectable={false} /> : null}<Preserved passage={saying} quran={palette.quote} selectable={false} /></Text>;
 }
 
-function Record({ record, palette }: { record: FortyRecord; palette: Palette }) {
+function Record({ record, palette, open }: { record: FortyRecord; palette: Palette; open?: { onPress: () => void; hint: string } }) {
+  const words = <RecordText record={record} palette={palette} />;
   return (
     <View style={{ gap: 10 }}>
-      <RecordText record={record} palette={palette} />
+      {open ? <OpenPart {...open}>{words}</OpenPart> : words}
       <Cite book={record.book} place={`${recordName(record, num, FORTY.books)}، ج ${num(record.volume)}، ${pagesName(record.pages)}`}
         url={shamelaPage(record.book, record.shamela)} palette={palette} />
     </View>
@@ -50,12 +52,13 @@ function BookRecords({ title, records, head, palette }: { title: string; records
   const book = first.book;
   if (isSahihSlug(book)) {
     const name = recordName({ book, number: first.number }, num, FORTY.books);
+    const open = () => openSahih(book, first.number);
     return (
       <>
       <Text accessibilityRole="header" style={sectionHead(palette)}>{title}</Text>
       <SharedCard palette={palette} gap={10} shareHead={head} shareLabel={`شارك ما ${title}`} cap
-        lead={linked ? <OpenButton label={`افتح ${name}`} onPress={() => openSahih(book, first.number)} /> : undefined}>
-        <Record record={first} palette={palette} />
+        lead={linked ? <OpenButton label={`افتح ${name}`} onPress={open} /> : undefined}>
+        <Record record={first} palette={palette} open={linked ? { onPress: open, hint: `يفتح ${name}` } : undefined} />
       </SharedCard>
       </>
     );
