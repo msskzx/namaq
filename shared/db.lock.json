@@ -66,8 +66,8 @@
    "schema": "b235a53bb00044c2e4022ef583054d83cfa5d56d98b02f0bd662425109d6f309"
   },
   "content_file": {
-   "rows": 9,
-   "sha256": "b43efd8357280dadc3c4edc4b48156c126df3caa45db4ddc565fa57cbe78512b",
+   "rows": 8,
+   "sha256": "cb80ab3cb922a0f97b120fb445f9c441ae9af5c6aad58b28cccc35141bd78afc",
    "schema": "a118b2591822b9875a5a916d889b3d0989d2958094a8e8f201a25503f41dce5a"
   },
   "edition": {
@@ -194,11 +194,6 @@
    "rows": 5,
    "sha256": "f49a57ec7c70f0a9faa38615f46db1770c472eabb3cabd3da0f224172773c576",
    "schema": "04a6ea4f5583c7cfa3c2154721a0821403901e6ccf9591b0add7ab67ed587eeb"
-  },
-  "person": {
-   "rows": 341,
-   "sha256": "2400e57858ba1c262a81de4b309307325e1eee0dcb7e53faee832b5ed0c7ba2b",
-   "schema": "de16e09788b8fc897fc2ac848624abe45a4de009488e203e02ef73f0a5ac7e3e"
   },
   "person_tie": {
    "rows": 999,

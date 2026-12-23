@@ -13,7 +13,7 @@ export type EventSupport={
 };
 
 export function eventLinks(input=readings) {
-  if(digest(canonical(input))!=='0ba40e7e852e9fea19c7c9fb77d545d609e8c24578f98dfbec40ba8c43a2c0eb') throw Error('unreviewed event readings');
+  if(digest(canonical(input))!=='ae8ad5e5cc40e53a784f1e561cce897df1d319eeea19a57d75e63c17d1fc8f2e') throw Error('unreviewed event readings');
   const verses=ayahIndex();
   const entries=loadGlossary();
   const volume=sahihVolume('bukhari');

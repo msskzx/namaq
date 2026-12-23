@@ -69,7 +69,6 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/data/tarajim/namesQuizSkip.json': { authored: 'titles the quiz leaves out, each with its source' },
   'shared/data/tarajim/nasabSlips.json': { authored: "where a nasab stops for a printing slip or a disputed link, each with its source" },
   'shared/data/tarajim/people.json': { built: 'model:app-people' },
-  'shared/data/tarajim/tarjama.json': { built: 'model:tarjama' },
   'shared/data/tarajim/virtueQuizSkip.json': { authored: 'virtues the quiz leaves out, each with its reason' },
   'shared/feedLists.json': { built: 'model:quiz-pools' },
   'shared/peoplePairs.json': { built: 'model:people-pairs' },

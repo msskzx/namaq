@@ -1,9 +1,10 @@
 import { DatabaseSync } from 'node:sqlite';
 import { battleViews } from '../../../src/lib/model/battleViews';
 import { ofBattle } from '../../../src/lib/model/types';
-import type { Graph } from '../assembly/records';
+import { historical } from '../extraction/historyLinks';
+import type { Graph } from './records';
 
-export function graphRoster(graph:Pick<Graph,'relations'|'evidence'>) {
+export function graphRoster(graph:Pick<Graph,'relations'|'evidence'|'witnesses'>) {
   const db=new DatabaseSync(':memory:');
   try {
     db.exec(`
@@ -14,6 +15,8 @@ export function graphRoster(graph:Pick<Graph,'relations'|'evidence'>) {
       CREATE TABLE named_in(event,agent,source,entry);
       ${battleViews}
     `);
+    const witnesses=new Map(graph.witnesses?.map(w=>[w.id,w.payload]));
+    const claim=db.prepare('INSERT INTO event_person_claim VALUES (?,?,?,?)');
     const tie=db.prepare('INSERT INTO model_event_tie VALUES (?,?,?,?,?,?)');
     const statement=db.prepare('INSERT INTO assertion VALUES (?,?,?)');
     const side=db.prepare('INSERT INTO mention_agent VALUES (?,?,?)');
@@ -23,7 +26,14 @@ export function graphRoster(graph:Pick<Graph,'relations'|'evidence'>) {
       const event=JSON.parse(edge.to)[1],agent=JSON.parse(edge.from)[1];
       for(const ref of edge.evidence){
         const record=evidence.get(ref);
-        if(!record)continue;
+        if(historical(edge)){
+          const link=witnesses.get(ref);
+          if(!link||!('passages' in link)||link.event!==edge.to||link.person!==edge.from||link.predicate!==edge.kind)
+            throw Error('invalid roster witness '+ref);
+          claim.run(event,agent,edge.kind,ref);
+          continue;
+        }
+        if(!record)throw Error('missing roster assertion '+ref);
         const {unit:{id:unit},assertion:{id,value,status}}=record;
         const beside='with' in value?value.with:undefined;
         tie.run(event,agent,edge.kind,status,unit,id);
@@ -33,7 +43,7 @@ export function graphRoster(graph:Pick<Graph,'relations'|'evidence'>) {
         if(person)side.run(unit,beside,person);
       }
     }
-    return db.prepare('SELECT event, agent, side, disputed, killed FROM battle_roster ORDER BY event, agent').all();
+    return db.prepare('SELECT event, agent, side, disputed, killed FROM battle_roster ORDER BY event, agent').all() as {event:string;agent:string;side:string|null;disputed:number;killed:number}[];
   } finally {
     db.close();
   }

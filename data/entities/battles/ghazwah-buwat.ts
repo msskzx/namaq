@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 // Rabi al-Awwal of year two. ولم يلق حربا, which is why a سرية and a غزوة
@@ -5,7 +6,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const ghazwahBuwat = {
   kind: 'BATTLE',
   slug: 'ghazwah-buwat',
-  name: 'غزوة بواط',
+  name: names['ghazwah-buwat'],
   nameTransliterated: 'The Expedition of Buwat',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/buwat'] },

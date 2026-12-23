@@ -1,39 +1,19 @@
 // see docs/plans/language-quizzes.md
-import data from '../data/lexicon/mukhtar';
+
 import { markless } from '../quran/normalize';
 import { shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
-import { bareWord, source, unstore, type Pair, type StoredPair } from './lexiconPairs';
-import { MEANING, opensClause, plainMeaning, plainWord } from './lexiconVowel';
-import { mukhtarFold } from '../lexicon/mukhtar';
+import { bareWord, source, unstore, type Pair } from './lexiconPairs';
+
 import { POOLS } from './poolData';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 
 export const LEXICON_DEFINITION = 'LEXICON_DEFINITION';
 export const LEXICON_DEFINITION_NAME = 'ما معناها؟';
 
-const SAID = '(?:(?:بال(?:فتح|كسر|ضم)|بفتحتين|بضمتين|بكسرتين|ب(?:فتح|كسر|ضم|سكون)\\s+ال\\S+|بالتحريك|بالتشديد|بوزن\\s+\\S+)(?:\\s+(?:و(?:فتح|كسر|ضم|سكون)ها|وال(?:تشديد|مد|قصر|فتح|كسر|ضم)))?\\s+)?';
-const DEFINED = () => new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+${SAID}${MEANING}`, 'gdu');
-const SHORTEST = 2;
-const OPENS = /^(?:ال\S+|ما|ضرب|نبت|شجر|شجرة|شيء|طائر|دابة|دويبة|حب|جنس|قوم|اسم|عرق|داء|دواء|ثوب|جلد|حجر|ريح|نهر|ماء|لحم|عظم|حبل|طعام|موضع)\s/u;
 const COMMON = new Set(['الذي', 'التي', 'الذين', 'وهو', 'وهي', 'كل', 'شيء', 'الشيء', 'على', 'إلى', 'الى', 'عن', 'مع', 'بين', 'كان', 'يكون', 'لها', 'له', 'فيها', 'فيه', 'وغيره', 'وغيرها', 'أيضا']);
 const CHOICES = 4;
 const HALF = 0.5;
-
-export function definitionScan(): StoredPair[] {
-  return data.entries.flatMap((entry, at) => {
-    const text = entry[4];
-    const { bare, place } = markless(text);
-    return [...bare.matchAll(DEFINED())].flatMap(match => {
-      const [word, meaning] = [match[1], match[2]];
-      const after = bare.slice(match.index + match[0].length);
-      if (meaning.split(/\s+/u).length < SHORTEST || !OPENS.test(meaning) || /^(?:ضد|خلاف|ولد|صوت|مأوى|موضع|بمعنى)\s|^(?:الذي|التي)\s+في\s/u.test(meaning) || !opensClause(bare, match.index) || !plainMeaning(meaning, word.slice(2), after, mukhtarFold(entry[0]))) return [];
-      const span = (group: number) => place(...(match.indices![group] as [number, number]));
-      if (!plainWord(text.slice(...span(1)))) return [];
-      return [{ at, word: span(1), said: span(2), other: span(2), quote: place(match.index, match.index + match[0].length) }];
-    });
-  });
-}
 
 let pairs: Pair[] | undefined;
 export const definitionPairs = () => (pairs ??= POOLS.lexicon.definition.map(unstore));

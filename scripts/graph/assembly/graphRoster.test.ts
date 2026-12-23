@@ -3,7 +3,7 @@ import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { entitiesOf } from '../../../src/lib/model/checkInputs';
 import { openDatabase } from '../../../src/lib/model/database';
 import { loadModel } from '../../../src/lib/model/load';
-import { corpus } from '../assembly/corpus';
+import { corpus } from './corpus';
 import { graphRoster } from './graphRoster';
 
 it('reproduces the source-unit roster with sides, disputes and deaths from projected relations alone',async()=>{

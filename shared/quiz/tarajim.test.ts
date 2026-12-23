@@ -171,8 +171,8 @@ describe('ما اللقب؟ and ما الكنية؟', () => {
 describe('once answered, each choice says whose name it is (owner, 2026-11-22)', () => {
   const people = peopleJson as AppPerson[];
   const nameOf = (person: AppPerson) => (person.slug === 'prophet-muhammad' && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name);
-  const bearersOf = (facts: ReturnType<typeof laqabFacts>, name: string) => facts.filter(fact => bareName(fact.name) === bareName(name));
-  const check = (questions: ReturnType<typeof nameQuestions>, facts: ReturnType<typeof laqabFacts>, rightBy: (q: (typeof questions)[number]) => string) => {
+  const bearersOf = (facts: ReturnType<typeof laqabFacts<AppPerson>>, name: string) => facts.filter(fact => bareName(fact.name) === bareName(name));
+  const check = (questions: ReturnType<typeof nameQuestions>, facts: ReturnType<typeof laqabFacts<AppPerson>>, rightBy: (q: (typeof questions)[number]) => string) => {
     expect(questions.length).toBeGreaterThan(0);
     for (const q of questions) {
       for (const choice of q.choices) {

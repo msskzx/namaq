@@ -269,18 +269,22 @@ function fixText(built: Built) {
   }
 }
 
-function outputsOf(built: Built): Outputs {
+export function sahihEdition(built: Built) {
   fixText(built);
-  const slug = built.index.slug;
+
   const stamp = createHash('sha256').update(JSON.stringify(built.files.map(file => ({ n: file.n, said: file.said.length, hadith: file.hadith.map(hadith => [hadith.n, hadith.bab]) })))).digest('hex').slice(0, 16);
+  return { index: { ...built.index, text: stamp } satisfies SahihIndex, data: { stamp, kitabs: built.files } satisfies SahihText };
+}
+
+function outputsOf(built: Built): Outputs {
+  const { index, data } = sahihEdition(built);
   return {
-    [`shared/data/hadith/${slug}.json`]: `${JSON.stringify({ ...built.index, text: stamp } satisfies SahihIndex)}\n`,
-    [`data/hadith/sahih/${slug}.json`]: `${JSON.stringify({ stamp, kitabs: built.files } satisfies SahihText)}\n`,
+    [`shared/data/hadith/${index.slug}.json`]: `${JSON.stringify(index)}\n`,
+    [`data/hadith/sahih/${index.slug}.json`]: `${JSON.stringify(data)}\n`,
   };
 }
 
-export function buildBukhari() {
-  const book = joined(load(BOOKS.bukhari.id));
+export function buildBukhari(book = joined(load(BOOKS.bukhari.id))) {
   const entries = toc(BOOKS.bukhari.id).filter(e => e.level <= 3);
   const startAt = entries.findIndex(e => /بدء الوحي/.test(e.title));
   const isKitab = (e: TocEntry) => e.level === 1;

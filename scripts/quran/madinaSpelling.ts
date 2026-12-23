@@ -9,13 +9,17 @@ const spaced = Object.keys(display).filter(word => /\s/.test(word)).map(word => 
 const tokens = new RegExp(`(${[...spaced, '\\s+'].join('|')})`);
 const marks: Record<string, string> = { 'ًۭ': 'ٗ', 'ٌۭ': 'ٞ', 'ٍۢ': 'ٖ', 'ْ': 'ۡ', '۟': 'ْ', 'ی': 'ي', 'ک': 'ك', 'ࣰ': 'ٗ', 'ࣱ': 'ٞ', 'ࣲ': 'ٖ', 'ۤ': 'ٓ' };
 
-let pageWords: Set<string> | undefined;
-const printed = (word: string) => {
-  pageWords ??= new Set(Array.from({ length: 604 }, (_, i) => JSON.parse(readFileSync(join(__dirname, '../../shared/data/quran/mushaf', `${i + 1}.json`), 'utf8')) as MushafPage)
+export function spellingFor(pages: MushafPage[]) {
+  const pageWords = new Set(pages
     .flatMap(page => page.items.flatMap(item => 'line' in item ? item.line.filter((token): token is string => typeof token === 'string') : []))
     .flatMap(word => [word.normalize('NFC'), word.replace(SIGNS, '').normalize('NFC')]));
-  return pageWords.has(word.normalize('NFC')) || pageWords.has(word.replace(SIGNS, '').normalize('NFC'));
-};
+  const printed = (word: string) => pageWords.has(word.normalize('NFC')) || pageWords.has(word.replace(SIGNS, '').normalize('NFC'));
+  return (text: string) => text.split(tokens).map(word =>
+    printed(word) ? word : display[word] ?? word.replace(/ًۭ|ٌۭ|ٍۢ|[ْ۟یکࣰࣱࣲۤ]/g, mark => marks[mark]).replace(SIGNS, '')).join('');
+}
 
-export const madinaSpelling = (text: string) => text.split(tokens).map(word =>
-  printed(word) ? word : display[word] ?? word.replace(/ًۭ|ٌۭ|ٍۢ|[ْ۟یکࣰࣱࣲۤ]/g, mark => marks[mark]).replace(SIGNS, '')).join('');
+let spell: ReturnType<typeof spellingFor> | undefined;
+export function madinaSpelling(text: string) {
+  spell ??= spellingFor(Array.from({ length: 604 }, (_, i) => JSON.parse(readFileSync(join(__dirname, '../../shared/data/quran/mushaf', `${i + 1}.json`), 'utf8')) as MushafPage));
+  return spell(text);
+}

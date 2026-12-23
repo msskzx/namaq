@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // Carried from the old seed when the rows of the people who fought here were
@@ -6,7 +7,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const fathCyprus = {
   kind: 'BATTLE',
   slug: 'fath-cyprus',
-  name: 'فتح قبرص',
+  name: names['fath-cyprus'],
   place: { value: 'cyprus', claims: legacyUnreviewed },
   nameTransliterated: 'Conquest of Cyprus',
   fields: {

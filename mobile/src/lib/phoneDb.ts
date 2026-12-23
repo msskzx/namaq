@@ -1,1 +1,21 @@
-export const openPhoneDb = (): Promise<undefined> => Promise.resolve(undefined);
+import { Asset } from 'expo-asset';
+import { deserializeDatabaseAsync } from 'expo-sqlite';
+
+async function open() {
+  const asset = Asset.fromModule(require('../../.appdata/namaq.db'));
+  const response = await fetch(asset.uri);
+  if (!response.ok) throw Error('Phone database unavailable ' + response.status);
+  const db = await deserializeDatabaseAsync(new Uint8Array(await response.arrayBuffer()));
+  await db.execAsync('PRAGMA query_only = ON');
+  return db;
+}
+
+let opening: ReturnType<typeof open> | undefined;
+
+export function openPhoneDb() {
+  opening ??= open().catch((error: unknown) => {
+    opening = undefined;
+    throw error;
+  });
+  return opening;
+}

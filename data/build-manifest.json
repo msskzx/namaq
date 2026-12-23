@@ -5,7 +5,8 @@
   "files": {
    "data/catalog/orderings": "3cb56649bd69e5a7242a9d961d4787b6b996f8220093631c69bab7356b5e7a68",
    "data/catalog/utterances": "2b466028d07b65236f9fc8eb02d12cc75687b815be600edfaac0b8bd74c3f032",
-   "data/entities/battles": "7fa9bfc91fa593aeb99eea0361c1ec8456a8e6c04f68ade38bb72a195df69a3a",
+   "data/entities/battleNames.json": "7134d5f8de782eb56f48a58dcf52217d42d1496ef531d03a86d5a67fd0790d08",
+   "data/entities/battles": "15bbb4095fc6deeb211828afefe4a0a55039b4ff63ae17d9968ea3c346b05921",
    "data/entities/events": "8d7e6b3a4bec899bad693b71cdfce6001c48d6e95e6f5b3a12fc47dca9f41e55",
    "data/entities/people": "77bbdbc6c123bda6df23c9a7d344ef1392f02dd4b22531cc7b4a6041e7275684",
    "data/entities/places": "05f640a9a1187020cabd258a52a3bb796636165cb1de2dd8cf7595018be9e575",
@@ -154,10 +155,12 @@
   "files": {
    "data/catalog/orderings": "3cb56649bd69e5a7242a9d961d4787b6b996f8220093631c69bab7356b5e7a68",
    "data/catalog/utterances": "2b466028d07b65236f9fc8eb02d12cc75687b815be600edfaac0b8bd74c3f032",
-   "data/entities": "fec6ecaa513caa963c9f496961aabcfa3a4825277ab3a82b22c0976c1d862844",
-   "data/entities/battles": "7fa9bfc91fa593aeb99eea0361c1ec8456a8e6c04f68ade38bb72a195df69a3a",
+   "data/entities": "7290d8e323a220080ce4b544cdf6de203ca493994816135bb1460704d457e026",
+   "data/entities/battles": "15bbb4095fc6deeb211828afefe4a0a55039b4ff63ae17d9968ea3c346b05921",
    "data/entities/events": "8d7e6b3a4bec899bad693b71cdfce6001c48d6e95e6f5b3a12fc47dca9f41e55",
    "data/entities/places": "05f640a9a1187020cabd258a52a3bb796636165cb1de2dd8cf7595018be9e575",
+   "data/graph/decisions/virtueNotPraise.json": "af469d73843f777f5912d42b879e046ad3f2eb27b1f1d86cfb924f51c1787277",
+   "data/graph/decisions/virtueSahih.json": "af53041ba617c3c0506228d4d7311290a38c98a03eb33ff6f7b831f62ed9348e",
    "data/hadith/sahih": "4c93f3d9464d91d7b0094229c58cdf04f77a8a17cc80b2e23673ab6d662c7e84",
    "data/history/batches": "47b684a929693088f69112e570eb960bc0dca0390d2338ca78726e47939bd038",
    "data/history/sources": "50a5726d9b830ed15d74c7ceca531e18e88b92e4ef086f89534e88bf04e223f9",
@@ -251,7 +254,7 @@
    "shared/data/tarajim/people.json": "8bfbb1231e4496267320bacf691094232029dc3ce0803ffd3ea2d831d6d7cbe7"
   },
   "outputs": {
-   "shared/db.lock.json": "91e940183a3caff1ad915d610faef8b2b5311bef082985d26f22fffc57e777fc"
+   "shared/db.lock.json": "fd3dd4c9451f024633745e0f93d4b6b06aa11afb7fdc800ae77e65e8f9c90fd7"
   }
  },
  "quran:balagha-terms": {

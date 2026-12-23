@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 /**
@@ -11,7 +12,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const ghazwahHamraAlAsad = {
   kind: 'BATTLE',
   slug: 'ghazwah-hamra-al-asad',
-  name: 'غزوة حمراء الأسد',
+  name: names['ghazwah-hamra-al-asad'],
   nameTransliterated: 'The Expedition of Hamra al-Asad',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/hamra-al-asad'] },

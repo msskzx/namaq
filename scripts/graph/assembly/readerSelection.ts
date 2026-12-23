@@ -1,0 +1,129 @@
+import { deepStrictEqual as equal,ok } from 'node:assert';
+import { namePools } from './namePools';
+import { quranPools } from './quranPools';
+import { chainQuiz } from './chainQuiz';
+import { lineagePools } from './lineagePools';
+import { keyOf } from '../../../src/lib/knowledge/evidence';
+import { select,type Policy } from '../../../src/lib/knowledge/publication';
+import { eventPublication } from './eventPublication';
+import { bookPools,dictionaryPools } from './bookPools';
+import { battleQuiz } from './battleQuiz';
+import { historyPublication,historyWitnesses } from './historyPublication';
+import { referencePublication } from './referencePublication';
+import { reportLinks } from './reportLinks';
+import { rosterPublication } from './rosterPublication';
+import { recitationQuiz,revelationQuiz,sequenceQuiz } from './siraQuiz';
+import { storyLinks } from './storyLinks';
+import { storyPublication } from './storyPublication';
+import { virtueQuiz } from './virtueQuiz';
+import { virtuePublication } from './virtuePublication';
+import type { Graph } from './records';
+
+export function previewDecisions(graph:Graph){
+  const seen=new Set<string>();
+  const policy:Policy={target:'preview',publications:[]};
+  function add(rows:{record:string;revision:string}[]){
+    for(const {record,revision} of rows){
+      if(seen.has(record))continue;
+      seen.add(record);
+      policy.publications.push({id:keyOf('rehearsal',record),record,revision});
+    }
+  }
+  const initial=storyPublication(graph,policy);
+  add(initial.revisions);
+  add(initial.books.revisions);
+  add(referencePublication(graph,initial.books,policy).revisions);
+  add(graph.evidence.map(r=>({record:r.evidence.id,revision:r.hash})));
+  const stories=storyPublication(graph,policy);
+  add(historyWitnesses(graph,stories).map(r=>({record:r.id,revision:r.hash})));
+  const history=historyPublication(graph,stories,policy);
+  add(history.revisions);
+  add(history.passageRevisions);
+  const people=eligiblePeople(history);
+  add(rosterPublication(graph,people,policy).revisions);
+  const claims=new Set(graph.evidence.map(r=>r.evidence.id));
+  add(eventPublication(graph,stories,people,claims,policy).revisions);
+  add(virtuePublication(history,stories.books,policy).revisions);
+  add(reportLinks(graph,stories,people,policy).revisions);
+  add(storyLinks(graph,stories,new Set([...people,...stories.books.destinations.keys()]),policy).revisions);
+  return policy;
+}
+
+function eligiblePeople(history:ReturnType<typeof historyPublication>){
+  return new Set([...history.reader.people].filter(([,p])=>!p.attributedOnly).map(([id])=>id));
+}
+
+export function readerSelection(graph:Graph,policy:Policy){
+  const stories=storyPublication(graph,policy);
+  const history=historyPublication(graph,stories,policy);
+  const references=referencePublication(graph,stories.books,policy);
+  const virtues=virtuePublication(history,stories.books,policy);
+  const people=eligiblePeople(history);
+  const roster=rosterPublication(graph,people,policy);
+  const endpoints=new Set([...people,...stories.books.destinations.keys()]);
+  const links=storyLinks(graph,stories,endpoints,policy);
+  const {reader}=history;
+  const random=()=>0.42;
+  const subjects=revelationQuiz(stories,links,reader,random,references);
+  const quiz=[...sequenceQuiz(stories.reader,random),...recitationQuiz(stories,links,random),
+    ...subjects.questions,...battleQuiz(reader,random)];
+  const additional=reportLinks(graph,stories,people,policy);
+  const edges=new Set([
+    ...additional.edges.map(e=>e.id),
+    ...[...stories.reader.byEvent.values()].flat().map(e=>e.id),
+    ...[...links.reader.outgoing.values()].flat().map(e=>e.id),
+    ...[...reader.people.keys()].flatMap(id=>reader.links(id).map(e=>e.id)),
+    ...reader.battlePlaces.map(p=>p.edge),
+    ...graph.events!.flatMap(e=>roster.reader.links(e.event).map(r=>r.id)),
+  ]);
+  const claims=new Set(select(graph.evidence.map(e=>e.evidence),policy).selected.map(e=>e.evidence.id));
+  const events=eventPublication(graph,stories,people,claims,policy);
+  for(const r of events.links)edges.add(r.id);
+  const visible=new Set([...endpoints,...references.destinations.keys()]);
+  for(const edge of graph.relations){
+    if(edge.kind==='HAS_READING'&&visible.has(edge.from)&&visible.has(edge.to))edges.add(edge.id);
+    if((edge.kind==='ABOUT_AYAH'||edge.kind==='REVEALED_ABOUT')&&visible.has(edge.from)&&visible.has(edge.to)&&
+      edge.evidence.every(ref=>claims.has(ref))&&edge.qualifiers.every(q=>q.evidence.every(ref=>claims.has(ref))))edges.add(edge.id);
+  }
+  return {quran:quranPools(graph,stories.books),names:namePools(reader),chain:chainQuiz(stories.books),lexicon:dictionaryPools(graph,references),lineage:lineagePools(reader),praise:virtueQuiz(reader,virtues,random),additional,pools:bookPools(graph,stories.books),stories,history,claims,events,references,virtues,roster,links,quiz,held:subjects.held,edges};
+}
+
+export function previewSubset(graph:Graph,result:ReturnType<typeof readerSelection>){
+  const {history:{reader},stories,references,roster,virtues,edges}=result;
+  ok(stories.target==='preview'&&!stories.books.excluded.length&&!references.excluded.length);
+  ok(!stories.excluded.length&&!stories.missing.length&&!roster.held.length&&!result.links.held.length);
+  const visible=new Set([...stories.books.destinations.keys(),...references.destinations.keys(),...reader.people.keys(),...reader.places.keys(),...result.events.events.keys()]);
+  const events=new Set(stories.reader.stories.map(s=>s.event));
+  const placements=new Set(reader.timeline.map(t=>t.event));
+  const allowed=new Set(virtues.rows.map(v=>v.ref));
+  const relations=graph.relations.filter(r=>edges.has(r.id));
+  equal(relations.length,edges.size);
+  for(const r of relations){
+    ok(visible.has(r.from),r.from);
+    ok(visible.has(r.to),r.to);
+  }
+  const eventRows=graph.events!.filter(e=>result.events.events.has(e.event))
+    .map(({event,when})=>({event,roster:roster.reader.roster(event),years:reader.yearAccounts.get(event)??[],
+      moments:result.events.moments.get(event)?.map(m=>m.moment)??[],...when&&placements.has(event)&&{when}}));
+  for(const row of eventRows)visible.add(row.event);
+  const refs=new Set(relations.flatMap(r=>[...r.evidence,...r.qualifiers.flatMap(f=>f.evidence)]));
+  const reports=new Set(stories.reader.stories.flatMap(s=>s.reports.map(r=>r.witness)));
+  for(const id of reports)refs.add(id);
+  const entities=graph.entities.filter(e=>visible.has(e.id)).map(e=>{
+    const facts=e.kind==='PERSON'?reader.people.get(e.id)!.facts.filter(f=>f.predicate!=='virtue'||f.evidence.every(id=>allowed.has(id))):
+      e.kind==='EVENT'?result.events.events.get(e.id)??[]:e.facts;
+    for(const f of facts)for(const ref of f.evidence)refs.add(ref);
+    const eligible=e.attestations.filter(ref=>refs.has(ref)||result.claims.has(ref)||result.events.supports.has(ref)||
+      stories.books.destinations.get(e.id)?.id===ref||references.destinations.get(e.id)?.id===ref);
+    if(!eligible.length)throw Error('missing selected attestation '+e.id);
+    const [first,...rest]=eligible;
+    return {...e,facts,attestations:[first,...rest] as const};
+  });
+  equal(entities.length,visible.size);
+  for(const e of entities)for(const ref of e.attestations)refs.add(ref);
+  const witnesses=graph.witnesses!.filter(w=>refs.has(w.id));
+  const evidence=graph.evidence.filter(r=>refs.has(r.evidence.id));
+  equal(witnesses.length+evidence.length,refs.size);
+  return {...graph,target:'preview' as const,entities,relations,witnesses,evidence,
+    events:eventRows,stories:graph.stories!.filter(s=>events.has(s.event))};
+}

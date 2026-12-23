@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 // Sixty riders to Thaniyyat al-Murrah. No fighting, but Sad ibn Abi Waqqas
@@ -5,7 +6,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const sariyyahUbaydah = {
   kind: 'BATTLE',
   slug: 'sariyyah-ubaydah',
-  name: 'بعث عبيدة بن الحارث',
+  name: names['sariyyah-ubaydah'],
   nameTransliterated: 'The Expedition of Ubaydah ibn al-Harith',
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['ubaydah/sariyyah'] },

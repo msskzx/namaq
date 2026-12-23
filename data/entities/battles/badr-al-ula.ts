@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 // Jumada al-Akhirah of year two, in pursuit of Kurz ibn Jabir after he raided
@@ -5,7 +6,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const badrAlUla = {
   kind: 'BATTLE',
   slug: 'badr-al-ula',
-  name: 'بدر الأولى',
+  name: names['badr-al-ula'],
   // No place: no book pins it (al-Biladi p. 158: «لا يعرف اليوم موضع باسم سفوان»).
   nameTransliterated: 'The First Badr',
   fields: {

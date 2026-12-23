@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // Khalifah ibn Khayyat dates the battle outright, so the year is cited rather
@@ -5,7 +6,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const qadisiyyah = {
   kind: 'BATTLE',
   slug: 'qadisiyyah',
-  name: 'معركة القادسية',
+  name: names['qadisiyyah'],
   place: { value: 'qadisiyyah', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of al-Qadisiyyah',
   fields: {

@@ -3,7 +3,8 @@ import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
 import { readAsStringAsync } from 'expo-file-system/legacy';
 import { provideAppData } from '@shared/appData';
-import { reportError } from '@shared/errors';
+import { installPeople } from '@shared/phonePeople';
+import { readDirectory } from './graphPeople';
 import { markStartup, startupNow, timeStartup } from '@shared/startupTiming';
 import { openPhoneDb } from './phoneDb';
 
@@ -16,7 +17,6 @@ const FILES: [string, DataId][] = [
   ['quran/branchVerdicts', require('@shared/data/quran/branchVerdicts.json')],
   ['hadith/ibnRajab', require('@shared/data/hadith/ibnRajab.json')],
   ['events/stories', require('@shared/data/events/stories.json')],
-  ['tarajim/people', require('@shared/data/tarajim/people.json')],
   ['events/life', require('@shared/data/events/life.json')],
   ['links', require('@shared/data/links.json')],
 ];
@@ -61,8 +61,8 @@ async function readAll() {
 }
 
 export function loadAppData(): Promise<void> {
-  loading ??= readAll().then(() => {
-    timeStartup('open phone database', openPhoneDb).catch((error: unknown) => reportError('phone database: open', error));
+  loading ??= Promise.all([readAll(), timeStartup('open phone database', openPhoneDb)]).then(async ([, db]) => {
+    installPeople(await timeStartup('read biographies', () => readDirectory(db)));
   }).catch((error: unknown) => {
     loading = undefined;
     throw error;

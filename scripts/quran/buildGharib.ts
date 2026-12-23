@@ -18,25 +18,7 @@ function load({ id }: { id: number }) {
   return pinnedJson<{ pages: TurathPage[] }>(`turath-${id}`).pages.map((page, i) => ({ ...page, id: i + 1 }));
 }
 
-export function gharibOutputs(): Outputs {
-  const outputs: Outputs = {};
-  const mushaf: MushafWord[] = [];
-  const ayahLength = new Map<string, number>();
-  {
-    let surah = 0;
-    let next = 1;
-    let at = 0;
-    for (let page = 1; page <= 604; page++) {
-      for (const item of JSON.parse(readFileSync(join(OUT, 'mushaf', `${page}.json`), 'utf8')).items as { surah?: number; line?: (string | number)[] }[]) {
-        if (item.surah) [surah, next, at] = [item.surah, 1, 0];
-        for (const token of item.line ?? []) {
-          if (typeof token === 'number') { ayahLength.set(`${surah}:${token}`, at); [next, at] = [token + 1, 0]; continue; }
-          if (token === '۞') continue;
-          mushaf.push({ surah, ayah: next, at: at++, skeleton: skeleton(token), text: token });
-        }
-      }
-    }
-  }
+export function buildMeanings(mushaf: MushafWord[], ayat: {key:string;roots?: (string|null)[]}[]){
   const first = firstWords(mushaf);
 
   const raw = readGharib(load(BOOKS.gharib).filter(page => page.id >= GHARIB_FIRST));
@@ -67,8 +49,8 @@ export function gharibOutputs(): Outputs {
       .map(token => skeleton(letters(token).replace(/^(?:وال|فال|بال|ال|و|ف)(?=...)/, '')));
     return tokens.some(Boolean) && tokens.every(token => !token || (token.length < 2 ? words.some(word => word.endsWith(token)) : spans.some(span => span.includes(token))));
   };
-  const trees = JSON.parse(readFileSync(join(OUT, 'trees.json'), 'utf8')) as { ayat: { key: string; roots?: (string | null)[] }[] };
-  const treeAyat = new Map(trees.ayat.map(ayah => [ayah.key, ayah]));
+
+  const treeAyat = new Map(ayat.map(ayah => [ayah.key, ayah]));
   const rootsOf = (surah: number, [ayah, from, to]: GharibPlace) => {
     const tree = treeAyat.get(`${surah}:${ayah}`);
     return from < 0 || !tree ? [] : [...new Set(Array.from({ length: to - from + 1 }, (_, i) => tree.roots?.[from + i]).filter((root): root is string => !!root))];
@@ -84,6 +66,31 @@ export function gharibOutputs(): Outputs {
     })
     .map(pick => [pick.asked, ...pick.others]);
   gharib.meanings = Object.fromEntries([...new Set(gharib.questions.flat())].sort((a, b) => a - b).map(at => [at, meaningOf(candidates[at])!]));
+
+  return {gharib,raw,unplaced};
+}
+
+export function gharibOutputs(): Outputs {
+  const outputs: Outputs = {};
+  const mushaf: MushafWord[] = [];
+  const ayahLength = new Map<string, number>();
+  {
+    let surah = 0;
+    let next = 1;
+    let at = 0;
+    for (let page = 1; page <= 604; page++) {
+      for (const item of JSON.parse(readFileSync(join(OUT, 'mushaf', `${page}.json`), 'utf8')).items as { surah?: number; line?: (string | number)[] }[]) {
+        if (item.surah) [surah, next, at] = [item.surah, 1, 0];
+        for (const token of item.line ?? []) {
+          if (typeof token === 'number') { ayahLength.set(`${surah}:${token}`, at); [next, at] = [token + 1, 0]; continue; }
+          if (token === '۞') continue;
+          mushaf.push({ surah, ayah: next, at: at++, skeleton: skeleton(token), text: token });
+        }
+      }
+    }
+  }
+  const trees = JSON.parse(readFileSync(join(OUT, 'trees.json'), 'utf8')) as { ayat: { key: string; roots?: (string | null)[] }[] };
+  const {gharib,raw,unplaced}=buildMeanings(mushaf,trees.ayat);
 
   const mufradatEntries = readMufradat(load(BOOKS.mufradat));
   const headings = new Map<string, number[]>();

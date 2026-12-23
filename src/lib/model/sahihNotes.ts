@@ -134,9 +134,12 @@ export interface SahihMatch { book: SahihBook; n: number; route: number; share: 
 /** Each route of a hadith number, scored against the fact's words; the best of them. */
 function bestRoute(name: SahihBook, n: number, fact: string): SahihMatch | undefined {
   const found = findHadith(book(name), n);
-  if (!found) return undefined;
+  return found && matchRoutes(name, n, fact, found.hadith.routes);
+}
+
+export function matchRoutes(name: SahihBook, n: number, fact: string, routes: readonly SahihRoute[]): SahihMatch | undefined {
   let best: SahihMatch | undefined;
-  found.hadith.routes.forEach((route, index) => {
+  routes.forEach((route, index) => {
     // A route whose chain cannot be told apart (a number's later part, printed with no chain of its own) is not shown:
     // its words would read with no narrator, or the chain as his words.
     if (lastNarrator(route) === undefined) return;
@@ -154,7 +157,10 @@ export function sahihByNumber(name: SahihBook, n: number, fact: string): SahihQu
 /** A route as the person page shows it: its chain folded, the last narrator on and the words, and where it is printed. */
 export function quoteOf(found: SahihMatch): SahihQuote {
   const hadith = findHadith(book(found.book), found.n)!.hadith;
-  const route = hadith.routes[found.route];
+  return routeQuote(found, hadith.routes[found.route]);
+}
+
+export function routeQuote(found: SahihMatch, route: SahihRoute): SahihQuote {
   const cut = lastNarrator(route)!;
   return {
     book: found.book, n: found.n, ...(route.route && { route: route.route }),
@@ -172,26 +178,32 @@ export interface NoteFinding { fact: string; note: string; numbers: { book: Sahi
  * 2026-12-13); the others the note names that hold enough of them follow it.
  */
 export function sahihOfFact(folder: WorkFolder, spans: WorkFolder['units'][number]['spans'], fact: string, root: string, least = SHARE_OPEN): NoteFinding[] {
+  const pages = spans.flatMap(span => {
+    if (span.layer !== 'MAIN') return [];
+    let at;
+    try { at = locateSpanRecord(folder, span, root); } catch { return []; }
+    const witness = folder.witnesses.find((w) => w.edition === span.edition) ?? folder.witnesses[0];
+    return [{ volume: span.volume, page: span.page, body: at.body, end: at.end, source: witness.slug }];
+  });
+  return matchNotes(pages, fact, root, least, bestRoute);
+}
+
+export function matchNotes(pages: { volume: number; page: string; body: string; end: number; source: string }[], fact: string, root: string, least: number, lookup: typeof bestRoute): NoteFinding[] {
   const out: NoteFinding[] = [];
   const seen = new Set<string>();
-  for (const span of spans) {
-    if (span.layer !== 'MAIN') continue;
-    let at;
-    try { at = locateSpanRecord(folder, span, root); } catch { continue; }
-    // The first mark at or after the span's last word: the editor's note on the report it ends.
-    const mark = [...at.body.matchAll(MARK)].find((m) => m.index! >= at.end - 1) ?? undefined;
+  for (const span of pages) {
+    const mark = [...span.body.matchAll(MARK)].find((m) => m.index! >= span.end - 1);
     if (!mark) continue;
-    const witness = folder.witnesses.find((w) => w.edition === span.edition) ?? folder.witnesses[0];
     const key = `${span.volume}/${span.page}/${number(mark[1])}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const note = noteOf(loadStorePage(root, witness.slug, span.volume, span.page)?.notes ?? '', number(mark[1]));
+    const note = noteOf(loadStorePage(root, span.source, span.volume, span.page)?.notes ?? '', number(mark[1]));
     const numbers = [
       ...noteNumbers(note, 'البخاري').map((n) => ({ book: 'bukhari' as const, n })),
       ...noteNumbers(note, 'مسلم').map((n) => ({ book: 'muslim' as const, n })),
     ].filter((one, i, all) => all.findIndex((other) => other.book === one.book && other.n === one.n) === i);
     if (!numbers.length) continue;
-    const scored = numbers.map((one) => ({ ...one, match: bestRoute(one.book, one.n, fact) }));
+    const scored = numbers.map((one) => ({ ...one, match: lookup(one.book, one.n, fact) }));
     const ranked = scored.flatMap((one) => (one.match ? [one.match] : [])).sort((a, b) => b.share - a.share);
     const open = ranked[0] && ranked[0].share >= least ? ranked[0] : undefined;
     out.push({

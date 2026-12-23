@@ -78,6 +78,7 @@
     "graph:typecheck": "tsc --noEmit -p scripts/graph/tsconfig.json",
     "graph:fixture": "node --import tsx scripts/graph/buildFixture.ts",
     "graph:app": "node --max-old-space-size=8192 --import tsx scripts/graph/app.ts",
+    "graph:phone": "node --max-old-space-size=8192 --import tsx scripts/graph/phone.ts",
     "graph:build": "node --max-old-space-size=8192 --import tsx scripts/graph/assembly/build.ts",
     "graph:discover": "npm run extraction:discover --",
     "graph:extract": "npm run extraction:entry --",

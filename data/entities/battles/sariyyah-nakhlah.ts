@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // Abdullah ibn Jahsh carried sealed orders he was not to open for two days.
@@ -6,7 +7,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const sariyyahNakhlah = {
   kind: 'BATTLE',
   slug: 'sariyyah-nakhlah',
-  name: 'سرية نخلة',
+  name: names['sariyyah-nakhlah'],
   place: { value: 'nakhlah', claims: legacyUnreviewed },
   nameTransliterated: 'The Expedition of Nakhlah',
   fields: {

@@ -100,6 +100,13 @@ describe('the sira and battles quiz', () => {
     expect(openingCut('قصير جدا')).toBe('قصير جدا');
   });
 
+  it('counts a paragraph break as one display space and keeps the original passage', () => {
+    const words = 'كلمة '.repeat(29) + 'نهاية';
+    const printed = words.replace(' ', '\n\n');
+    expect(tailCut(printed)).toBe(printed);
+    expect(tailCut(printed).replace(/\s+/gu, ' ')).toBe(tailCut(words));
+  });
+
   it('words the question for the name', () => {
     expect(byKey('year:fath-makkah').promptArabic).toBe('في أي سنة كان فتح مكة؟');
     expect(byKey('year:badr').promptArabic).toBe('في أي سنة كانت غزوة بدر؟');

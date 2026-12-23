@@ -1,0 +1,51 @@
+import { select,selectRevisions,type Policy } from '../../../src/lib/knowledge/publication';
+import { ofBattle } from '../../../src/lib/model/types';
+import { canonical,digest,type Graph } from './records';
+
+export function rosterPublication(graph:Graph,people:ReadonlySet<string>,policy:Policy){
+  if(graph.target!=='research'||!graph.events)throw Error('expected research events');
+  const edges=new Map(graph.relations.filter(e=>ofBattle(e.kind)).map(e=>[e.id,e]));
+  const refs=new Set([...edges.values()].flatMap(e=>[...e.evidence,...e.qualifiers.flatMap(q=>q.evidence)]));
+  const claims=select(graph.evidence.filter(r=>refs.has(r.evidence.id)).map(r=>r.evidence),policy);
+  const witnesses=(graph.witnesses??[]).filter(w=>refs.has(w.id));
+  const readings=selectRevisions(witnesses,policy,w=>{
+    if(!('passages' in w.payload)||digest(canonical(w.payload))!==w.hash)throw Error('invalid roster source '+w.id);
+    return w;
+  });
+  const sources=new Map<string,{evidence:typeof claims.selected[number]['evidence']}|{witness:typeof witnesses[number]}>();
+  for(const {evidence} of claims.selected)sources.set(evidence.id,{evidence});
+  for(const {record} of readings.selected)sources.set(record.id,{witness:record});
+  const held:{event:string;person:string;missing:string[]}[]=[];
+  const rows=graph.events.flatMap(({event,roster})=>roster.flatMap(row=>{
+    const {person,side}=row;
+    const links=row.edges.map(id=>{
+      const edge=edges.get(id);
+      if(!edge||edge.from!==person||edge.to!==event)throw Error('invalid roster link '+id);
+      return edge;
+    });
+    if(!links.length)throw Error('missing roster support '+person);
+    const support=new Set(links.flatMap(e=>[...e.evidence,...e.qualifiers.flatMap(q=>q.evidence)]));
+    const missing=[...[person,...side?[side]:[]].filter(p=>!people.has(p)),...[...support].filter(id=>!sources.has(id))];
+    if(missing.length){
+      held.push({event,person,missing});
+      return [];
+    }
+    return [{event,row,links}];
+  }));
+  const byEvent=Map.groupBy(rows,r=>r.event);
+  const byPerson=Map.groupBy(rows,r=>r.row.person);
+  const attached=new Set(rows.flatMap(r=>r.links.flatMap(e=>[...e.evidence,...e.qualifiers.flatMap(q=>q.evidence)])));
+  return {held,revisions:witnesses.map(w=>({record:w.id,revision:w.hash})),reader:{
+    roster(event:string){return (byEvent.get(event)??[]).map(r=>r.row);},
+    links(id:string){
+      return (byEvent.get(id)??byPerson.get(id)??[]).flatMap(r=>r.links.flatMap(e=>e.evidence.map(ref=>({
+        id:e.id,kind:e.kind,ref,qualifiers:e.qualifiers,direction:e.from===id?'outgoing':'incoming',other:e.from===id?e.to:e.from,
+      }))));
+    },
+    source(ref:string){
+      const source=sources.get(ref);
+      if(!source||!attached.has(ref))throw Error('unselected roster source '+ref);
+      return source;
+    },
+  }};
+}

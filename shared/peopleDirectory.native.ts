@@ -1,0 +1,1 @@
+export { allPeople } from './phonePeople';

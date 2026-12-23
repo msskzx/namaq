@@ -4,9 +4,9 @@ import type { SimilarAyahPair } from './similar';
 export type PairColumn = { a: Position; b: Position; level: Level };
 /** Two similar ayat from different surahs, lower surah first. `group` is the branches family both belong to, if any. */
 export type AyahPair = { a: string; b: string; group?: string; columns: PairColumn[] };
-import type { SurahPair } from '@shared/quran/compareCards';
+import type { SurahPair } from '@shared/quran/cardCodec';
 
-export { closestPair, type SurahPair } from '@shared/quran/compareCards';
+export { closestPair, type SurahPair } from '@shared/quran/cardCodec';
 
 /** A surah pair is listed only when it has at least this many similar ayah pairs. */
 export const MIN_PAIRS = 1;

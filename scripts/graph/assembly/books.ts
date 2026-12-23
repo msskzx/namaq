@@ -28,7 +28,7 @@ export function bookFixture(index = ayahIndex()) {
     if (!payload.id) throw new Error('unresolved address');
     const id = keyOf('canonical',payload.id);
     const [kind] = JSON.parse(payload.id);
-    if (kind!=='LEXICON') entities.push({id:payload.id,kind,attestations:[id],facts:[]});
+    entities.push({id:payload.id,kind:kind==='LEXICON'?'LEXICON_ENTRY':kind,attestations:[id],facts:[]});
     return {id,hash:digest(canonical(payload)),payload};
   });
   return {schema:1,projection:'books',target:'research',entities,relations:[],evidence:[],witnesses} satisfies Graph;

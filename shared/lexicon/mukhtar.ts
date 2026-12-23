@@ -1,5 +1,5 @@
 import { num } from '../quran/arabicNumber';
-import { normalizeWord } from '../quran/normalize';
+import { fold, headingOf } from './entry';
 import { passage, type Passage } from '../bookText';
 import data from '../data/lexicon/mukhtar';
 
@@ -57,15 +57,15 @@ export function mukhtarStretch(index: number, stretch: string): Passage {
 
 export const isChapter = (index: number) => !data.entries[index][0] && /^(?:بَابُ|حَرْفُ) /.test(data.entries[index][4]);
 
-const fold = (text: string) => normalizeWord(text).replace(/[ؤئء]/g, 'ا');
+
 export const mukhtarPointsAt = (index: number): number[] => data.points[index] ?? [];
 
 const foldedAt: string[] = [];
 export const mukhtarFold = fold;
 export const mukhtarFolded = (index: number) => (foldedAt[index] ??= fold(data.entries[index][4]));
 
-const HEADING = /^[ء-ي]+(?: [ء-يـ]+){1,4}(?=:)/;
-export const mukhtarHeading = (index: number): string | null => (data.entries[index][0] ? data.entries[index][4].match(HEADING)?.[0] ?? null : null);
+
+export const mukhtarHeading = (index: number): string | null => (headingOf(data.entries[index][0], data.entries[index][4]));
 export const headingLetters = (heading: string): string[] => heading.match(/[ء-ي]ـ?/g) ?? [];
 export const LETTER_GAP = '\u2003';
 export const spelledHeading = (heading: string) => headingLetters(heading).join(LETTER_GAP);

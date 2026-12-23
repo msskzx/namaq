@@ -2,14 +2,13 @@ import { inAppOrder, type AppPerson, type PersonFact, type PersonTitle } from '@
 import { byVolume, heldGroups as heldIn, kunyaLine, personLine, unvowelled } from '@shared/tarajimGroups';
 import { bareName, matchesQuery, namesHay } from '@shared/tarajimLine';
 import { chainBetween, genitive, peopleGraph } from '@shared/tarajimGraph';
-import peopleJsonFile from '@shared/data/tarajim/people.json';
+import { allPeople as directory } from '@shared/peopleDirectory';
 import tiePairsJson from '@shared/tarajimTiePairs.json';
-import { dataOf } from '@shared/appData';
 import { once } from '@shared/once';
 
 export const PROPHET = 'prophet-muhammad';
 
-export const allPeople = once((): AppPerson[] => inAppOrder(dataOf(peopleJsonFile) as AppPerson[]));
+export const allPeople = once((): AppPerson[] => inAppOrder(directory()));
 
 const bySlug = once(() => new Map(allPeople().map(person => [person.slug, person])));
 export const findPerson = (slug: string) => bySlug().get(slug);

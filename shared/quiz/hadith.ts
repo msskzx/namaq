@@ -1,3 +1,5 @@
+import { bare, plain, shownName, chainPool, type ChainAsk } from './chainPool';
+export type { ChainAsk } from './chainPool';
 import fortyData from '../data/hadith/forty.json';
 import { compilerOf, recordName, type AppForty, type FortyEntry, type FortyRecord, type HadithUnitView } from '../hadith';
 import { SOURCES } from '../sources';
@@ -15,7 +17,7 @@ export const HADITH_COMPLETE_NAME = 'أكمل الحديث';
 const CHOICES = 4;
 
 const FORTY = fortyData as AppForty;
-const bare = (text: string) => text.replace(/[ً-ْٰ]/g, '').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim();
+
 
 const bukhari = (): { entry: FortyEntry; record: FortyRecord }[] =>
   FORTY.entries.filter(entry => !entry.partial && !entry.source).flatMap(entry =>
@@ -104,18 +106,6 @@ export const hadithCompleteQuiz: ChoiceKind = {
 export const HADITH_CHAIN = 'HADITH_CHAIN';
 export const HADITH_CHAIN_NAME = 'من حدّث به؟';
 
-const nameKey = (name: string) => bare(name).replace(/[أإآٱ]/g, 'ا');
-const plain = (text: string) => text.replace(/[ً-ْٰ]/g, '');
-const shownName = (name: string) => plain(name).replace(/^(?:أبي|أبا) /, 'أبو ');
-const ownFather = (name: string) => /^(?:أبي|أبيه)$/.test(shownName(name));
-
-const telling = (name: string) => nameKey(name).split(' ').filter(word => !/^(?:بن|ابن|ابو|ابي|ابا|هو)$/.test(word));
-const maySame = (a: string, b: string) => {
-  const [x, y] = [telling(a), telling(b)];
-  const [short, long] = x.length <= y.length ? [x, y] : [y, x];
-  return short.length > 0 && short.every(word => long.includes(word));
-};
-
 const chainOf = (record: FortyRecord) => {
   const nodes = (record.isnad?.nodes ?? []).filter(node => node.id !== 'c').sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
   return nodes.map(node => ({ name: node.label, by: record.isnad!.edges.find(edge => edge.from === node.id)?.label ?? '' }));
@@ -125,25 +115,7 @@ type Chain = { entry: FortyEntry; record: FortyRecord; chain: ReturnType<typeof 
 let chainList: Chain[] | undefined;
 const chains = () => (chainList ??= bukhari().flatMap(({ entry, record }) => (record.isnad ? [{ entry, record, chain: chainOf(record) }] : [])));
 
-export type ChainAsk = [chain: number, at: number, wrong: string[]];
-
-export function chainAsks(): ChainAsk[] {
-  const all = chains();
-  return all.flatMap(({ entry, record, chain }, which) => {
-    const told = bare(entry.records.map(each => each.text).join(' ')).replace(/[أإآٱ]/g, 'ا');
-    return chain.slice(1, -1).flatMap((link, k) => {
-      const at = k + 1;
-      if (ownFather(link.name)) return [];
-      const near = (spread: number) => all.filter(other => other.record !== record)
-        .flatMap(other => other.chain.slice(Math.max(1, at - spread), Math.min(other.chain.length - 1, at + spread + 1)).map(each => each.name))
-        .filter(name => !ownFather(name) && !chain.some(own => maySame(own.name, name)) && !told.includes(nameKey(name)));
-      const pool = near(1).length >= CHOICES - 1 ? near(1) : near(chain.length);
-      const wrong = pool.filter((name, i) => pool.findIndex(other => maySame(other, name)) === i).map(shownName);
-      const right = bare(shownName(link.name));
-      return new Set(wrong.map(bare).filter(label => label !== right)).size >= CHOICES - 1 ? [[which, at, wrong] as ChainAsk] : [];
-    });
-  });
-}
+export const chainAsks = () => chainPool(chains().map(({entry,chain}) => ({chain,texts:entry.records.map(r=>r.text)})));
 
 function chainQuestion([which, at, wrong]: ChainAsk, random: Random): ChoiceQuestion {
   const { entry, record, chain } = chains()[which];

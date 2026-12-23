@@ -22,16 +22,20 @@ async function place(again: boolean) {
     if (copy.exists) copy.delete();
     await part.move(copy);
   }
+  const db = await openDatabaseAsync(name);
+  try {
+    await db.execAsync('PRAGMA query_only = ON');
+    const people = await db.getFirstAsync<{ n: number; entries: number }>(
+      'SELECT count(*) AS n, count(siyar) AS entries FROM entity WHERE biography IS NOT NULL',
+    );
+    if (!people?.n || !people.entries) throw new Error(`the phone database ${name} holds no biographies or readings`);
+  } catch (error) {
+    await db.closeAsync();
+    throw error;
+  }
   const entries = folder.list();
   const stale = new Set(staleDatabases(entries.map(entry => entry.name), name));
   for (const entry of entries) if (stale.has(entry.name)) entry.delete();
-  const db = await openDatabaseAsync(name);
-  await db.execAsync('PRAGMA query_only = ON');
-  const people = await db.getFirstAsync<{ n: number }>('SELECT count(*) AS n FROM person');
-  if (!people?.n) {
-    await db.closeAsync();
-    throw new Error(`the phone database ${name} holds no people`);
-  }
   return db;
 }
 

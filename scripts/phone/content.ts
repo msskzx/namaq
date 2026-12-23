@@ -37,7 +37,6 @@ export const CONTENT: readonly ContentFile[] = [
   { file: 'shared/data/quran/branchVerdicts.json', parts: [{ table: 'branch_verdict', at: ['trees'], key: named }] },
   { file: 'shared/data/hadith/ibnRajab.json', parts: [{ table: 'ibn_rajab', at: [], key: field('n') }] },
   { file: 'shared/data/events/stories.json', parts: [{ table: 'story', at: [], key: field('slug') }] },
-  { file: 'shared/data/tarajim/people.json', parts: [{ table: 'person', at: [], key: field('slug') }] },
   { file: 'shared/data/events/life.json', parts: [{ table: 'life', at: [], key: named }] },
   { file: 'shared/data/links.json', parts: [{ table: 'link', at: [], key: named }] },
 ];

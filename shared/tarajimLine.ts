@@ -1,4 +1,9 @@
-import type { AppPerson } from './tarajim';
+export type Lineage = {
+  slug: string;
+  name: string;
+  nasab: string[];
+  parents: { name: string; slug: string; sex?: string }[];
+};
 import slipsJson from './data/tarajim/nasabSlips.json';
 
 const SLIPS: Record<string, { at: string; note: string }> = slipsJson.slips;
@@ -42,7 +47,7 @@ export function sameName(a: string, b: string) {
 const firstName = (name: string) => name.split(/\s+(?:بن|ابن|بنت)\s+/u)[0];
 const link = (name: string, from: string): LineName => ({ name, bare: bareName(name), from });
 
-function ownLine(person: AppPerson): LineName[] {
+function ownLine(person: Lineage): LineName[] {
   const line = person.nasab.map((name) => link(name, person.slug));
   const mother = person.parents.find((parent) => parent.sex === 'FEMALE');
   const father = person.parents.find((parent) => parent.sex === 'MALE');
@@ -74,10 +79,10 @@ function continuation(line: LineName[], other: LineName[]) {
   return -1;
 }
 
-const fatherOf = (person: AppPerson) => person.parents.find((parent) => parent.sex === 'MALE')?.slug;
+const fatherOf = (person: Lineage) => person.parents.find((parent) => parent.sex === 'MALE')?.slug;
 
-const ownLines = new WeakMap<readonly AppPerson[], Map<string, LineName[]>>();
-function ownLinesOf(people: readonly AppPerson[]) {
+const ownLines = new WeakMap<readonly Lineage[], Map<string, LineName[]>>();
+function ownLinesOf(people: readonly Lineage[]) {
   let lines = ownLines.get(people);
   if (!lines) {
     lines = new Map(people.map((p) => [p.slug, ownLine(p)]));
@@ -86,16 +91,16 @@ function ownLinesOf(people: readonly AppPerson[]) {
   return lines;
 }
 
-export function lineOf(person: AppPerson, people: readonly AppPerson[]): LineName[] {
+export function lineOf(person: Lineage, people: readonly Lineage[]): LineName[] {
   let lines = fullLines.get(people);
   if (!lines) fullLines.set(people, lines = new Map());
   let line = lines.get(person.slug);
   if (!line) lines.set(person.slug, line = fullLineOf(person, people));
   return [...line];
 }
-const fullLines = new WeakMap<readonly AppPerson[], Map<string, LineName[]>>();
+const fullLines = new WeakMap<readonly Lineage[], Map<string, LineName[]>>();
 
-function fullLineOf(person: AppPerson, people: readonly AppPerson[]): LineName[] {
+function fullLineOf(person: Lineage, people: readonly Lineage[]): LineName[] {
   const own = ownLinesOf(people);
   const line = [...own.get(person.slug)!];
   const father = fatherOf(person);
@@ -135,7 +140,7 @@ export function gapLine(sex: string | undefined, names: string[], k: number) {
 
 const ABOVE = 2;
 
-export function meetingOf(a: LineName[], b: LineName[]): { a: number; b: number } | undefined {
+export function meetingOf(a: Pick<LineName, 'bare'>[], b: Pick<LineName, 'bare'>[]): { a: number; b: number } | undefined {
   for (let i = 0; i < a.length; i += 1) {
     for (let j = 0; j < b.length; j += 1) {
       if (!sameName(b[j].bare, a[i].bare)) continue;

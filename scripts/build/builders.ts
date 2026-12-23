@@ -30,7 +30,7 @@ import { surahTopicsOutputs } from '../quran/buildSurahTopics';
 import { tafsirSadiOutputs } from '../quran/buildTafsirSadi';
 import { gharibWordsOutputs } from '../quran/gharibWords';
 import { umarSceneOutputs } from '../scenes/buildUmarScene';
-import { phoneDbOutputs } from '../phone/buildPhoneDb';
+import { verifyPhoneDbOutputs } from '../phone/buildPhoneDb';
 import type { Builder } from './manifest';
 
 // see docs/data-pipelines.md
@@ -68,5 +68,5 @@ export const BUILDERS: Record<string, Builder> = {
   'model:people-pairs': peoplePairsOutputs,
   'model:quiz-pools': quizPoolsOutputs,
   'hadith:linked': linkedSahihOutputs,
-  'phone:db': phoneDbOutputs,
+  'phone:db': verifyPhoneDbOutputs,
 };

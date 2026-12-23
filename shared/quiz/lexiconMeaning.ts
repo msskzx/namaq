@@ -1,39 +1,18 @@
 // see docs/plans/language-quizzes.md
-import data from '../data/lexicon/mukhtar';
-import { mukhtarFold } from '../lexicon/mukhtar';
-import { isGenitive, unended } from '../quran/normalize';
+
 import { shuffle, type Random } from './random';
-import { spelledIn } from './lexiconRoot';
+
 import { uniqueSources } from './sources';
-import { bareWord, every, sideOf, source, STOP, unstore, WRONG, type Pair, type StoredPair } from './lexiconPairs';
+import { bareWord, sideOf, source, unstore, WRONG, type Pair } from './lexiconPairs';
 import { POOLS } from './poolData';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
+import { meaningOf } from './lexiconScan';
+export { meaningOf } from './lexiconScan';
 
 export const LEXICON_MEANING = 'LEXICON_MEANING';
 export const LEXICON_MEANING_NAME = 'من معانيها';
 export const LEXICON_SAME = 'LEXICON_SAME';
 export const LEXICON_SAME_NAME = 'بمعنى واحد';
-
-const WORD = '[^\\s.,،()]+';
-const VOWELLED = `(?:(?:بال(?:فتح|كسر|ضم)|ب(?:فتح|كسر|ضم)\\s+ال${WORD}(?:\\s+(?:وال${WORD}|و(?:فتحها|كسرها|ضمها)))?|بوزن\\s+${WORD})\\s+)?`;
-const GLOSS = new RegExp(`(?<!قد\\s+)\\((ال[^()\\s]{2,12})\\)\\s+${VOWELLED}(ال${WORD})${STOP.replace('و?\\(', 'و\\(')}`, 'gu');
-
-const NOT_MEANING = new Set(['اسم', 'مصدر', 'جمع', 'واحده', 'واحد', 'مثله', 'لغه', 'معروف', 'ذي', 'تي', 'الف', 'باا', 'تاا', 'ثاا', 'جيم', 'حاا', 'خاا', 'دال', 'ذال', 'راا', 'زاي', 'زاا', 'سين', 'شين', 'صاد', 'ضاد', 'طاا', 'ظاا', 'عين', 'غين', 'فاا', 'قاف', 'كاف', 'لام', 'ميم', 'نون', 'هاا', 'واو', 'ياا', 'همزه']);
-
-export const meaningOf = (pair: Pair) => unended(pair.other);
-
-const tells = (pair: Pair) => spelledIn(mukhtarFold(data.entries[pair.at][0]), bareWord(pair.other));
-
-export function glossScan(): StoredPair[] {
-  const seen = new Set<string>();
-  return every(GLOSS, (place, quote, at) => ({ at, word: place(1), other: place(2), said: place(2), quote })).filter(stored => {
-    const pair = unstore(stored);
-    const key = `${bareWord(pair.word)}|${meaningOf(pair)}`;
-    if (isGenitive(pair.word) || NOT_MEANING.has(bareWord(pair.other)) || bareWord(pair.word) === bareWord(pair.other) || tells(pair) || seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
 
 let glosses: Pair[] | undefined;
 export const glossPairs = () => (glosses ??= POOLS.lexicon.gloss.map(unstore));

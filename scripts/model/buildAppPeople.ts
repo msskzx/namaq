@@ -1,5 +1,5 @@
 import { CATALOG_DIRS, loadCatalog } from '../../src/lib/catalog/loadCatalog';
-import { appPeople } from '../../src/lib/model/appPeople';
+import { appPeople, VIRTUE_SAHIH_FILE, VIRTUE_NOT_PRAISE_FILE } from '../../src/lib/model/appPeople';
 import { tieItem } from '../../shared/feedItems';
 import { inAppOrder } from '../../shared/tarajim';
 import { linkedPairs, peopleGraph } from '../../shared/tarajimGraph';
@@ -16,4 +16,4 @@ export async function appPeopleOutputs(folders = loadModel('.')): Promise<Output
   };
 }
 
-if (process.argv[1]?.endsWith('buildAppPeople.ts')) void writeBuild('model:app-people', [...CATALOG_DIRS, 'data/entities', 'data/hadith/sahih', 'data/history/batches', 'data/history/sources', 'data/works', 'shared/data/quran/surahs.json', 'shared/data/tarajim/nasabSlips.json'], appPeopleOutputs);
+if (process.argv[1]?.endsWith('buildAppPeople.ts')) void writeBuild('model:app-people', [...CATALOG_DIRS, VIRTUE_SAHIH_FILE, VIRTUE_NOT_PRAISE_FILE, 'data/entities', 'data/hadith/sahih', 'data/history/batches', 'data/history/sources', 'data/works', 'shared/data/quran/surahs.json', 'shared/data/tarajim/nasabSlips.json'], appPeopleOutputs);

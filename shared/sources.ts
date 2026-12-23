@@ -123,12 +123,12 @@ export const SOURCES: Source[] = [
     edition: 'دار المنهاج، بيروت، الطبعة الأولى ١٤٣٠هـ، عناية قصي محمد نورس الحلاق وأنور بن أبي بكر الشيخي؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(12836), licence: PUBLIC_DOMAIN, uses: [USE.forty],
   },
   {
-    id: 'sahih-bukhari', group: 'books', files: ['shared/data/hadith/bukhari.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/scenes/umarHadith.json', 'shared/data/tarajim/people.json', 'shared/data/tarajim/virtueSahih.json'],
+    id: 'sahih-bukhari', group: 'books', files: ['shared/data/hadith/bukhari.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/scenes/umarHadith.json', 'shared/data/tarajim/people.json', 'data/graph/decisions/virtueSahih.json'],
     title: { ar: 'صحيح البخاري', en: 'Sahih al-Bukhari' }, author: { ar: 'محمد بن إسماعيل البخاري', en: 'al-Bukhari' },
     edition: 'الطبعة السلطانية، بولاق ١٣١١هـ، مصوّرة دار طوق النجاة ١٤٢٢هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1681), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.umar],
   },
   {
-    id: 'sahih-muslim', group: 'books', files: ['shared/data/hadith/muslim.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/tarajim/people.json', 'shared/data/tarajim/virtueSahih.json'],
+    id: 'sahih-muslim', group: 'books', files: ['shared/data/hadith/muslim.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/tarajim/people.json', 'data/graph/decisions/virtueSahih.json'],
     title: { ar: 'صحيح مسلم', en: 'Sahih Muslim' }, author: { ar: 'مسلم بن الحجاج النيسابوري', en: 'Muslim' },
     edition: 'تحقيق محمد فؤاد عبد الباقي، مطبعة عيسى البابي الحلبي، القاهرة ١٣٧٤هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1727), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman],
   },
@@ -206,7 +206,7 @@ export const SOURCES: Source[] = [
     edition: 'تحقيق شعيب الأرنؤوط وإبراهيم باجس، مؤسسة الرسالة، بيروت، الطبعة السابعة ١٤١٧هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٩', link: shamela(4268), licence: PUBLIC_DOMAIN, uses: [USE.forty],
   },
   {
-    id: 'siyar', group: 'books', files: ['shared/data/links.json', 'shared/data/scenes/umarHadith.json', 'shared/data/siyarQuotes.json', 'shared/data/tarajim/tarjama.json', 'data/books/siyar.json', 'shared/data/tarajim/virtueNotPraise.json'],
+    id: 'siyar', group: 'books', files: ['shared/data/links.json', 'shared/data/scenes/umarHadith.json', 'shared/data/siyarQuotes.json', 'shared/data/tarajim/tarjama.json', 'data/books/siyar.json', 'data/graph/decisions/virtueNotPraise.json'],
     title: { ar: 'سير أعلام النبلاء', en: 'Siyar A‘lam al-Nubala’' }, author: { ar: 'شمس الدين الذهبي', en: 'al-Dhahabi' },
     edition: 'مؤسسة الرسالة، الطبعة الثالثة، ١٤٠٥هـ/١٩٨٥م', link: shamela(10906), licence: PUBLIC_DOMAIN,
     uses: [USE.people, USE.stories, USE.battles, { ar: 'الأحاديث', en: 'hadith', href: '/hadith' }, USE.umar], shelf: 'siyar-alam-al-nubala-risalah',

@@ -5,10 +5,12 @@ import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
 import { corpusWords, type WordsData } from '../quran/words';
 import { affixForms, daggerAsAlif, rootLetters } from '../quran/normalize';
-import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, spelledHeading, mukhtarOfRoot, mukhtarPage, mukhtarPlace, mukhtarSize, mukhtarFold, mukhtarFolded } from '../lexicon/mukhtar';
+import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, spelledHeading, mukhtarOfRoot, mukhtarPage, mukhtarPlace, mukhtarFold, mukhtarFolded } from '../lexicon/mukhtar';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 import { POOLS } from './poolData';
+import { spelledIn } from './lexiconScan';
+export { type StoredHead, spelledIn } from './lexiconScan';
 
 export const LEXICON_ROOT = 'LEXICON_ROOT';
 export const LEXICON_ROOT_NAME = 'في أي مادة؟';
@@ -21,14 +23,8 @@ let ayat: Map<string, BranchAyah> | undefined;
 const ayatByKey = () => (ayat ??= new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah])));
 
 type Heading = { at: number; letters: string };
-export type StoredHead = [at: number, letters: string];
 let byPair: Map<string, Heading[]> | undefined;
 const pairKey = (a: string, b: string) => (a < b ? a + b : b + a);
-
-export const rootHeads = (): StoredHead[] => Array.from({ length: mukhtarSize() }, (_, at) => {
-  const text = mukhtarHeading(at);
-  return text ? [[at, rootLetters(text)] as StoredHead] : [];
-}).flat();
 
 function heads() {
   if (!byPair) {
@@ -50,12 +46,6 @@ const shared = (a: string, b: string) => {
     left.splice(at, 1);
     return true;
   }).length;
-};
-
-export const spelledIn = (root: string, surface: string) => {
-  let at = 0;
-  for (const letter of surface) if (letter === root[at]) at++;
-  return at === root.length;
 };
 
 const nearAnswer = new Map<number, Heading[]>();

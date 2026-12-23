@@ -1,7 +1,20 @@
+import { sahihSchema,readKitabs,writeKitabs,reportIndexes } from './sahih';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { canonical, type Writer } from '../assembly/records';
 import type { Fact, Some } from '../../../src/lib/knowledge/types';
+
+import type { Witness } from '../assembly/books';
+import { normalizeWord } from '../../../shared/quran/normalize';
+
+export const foldDictionary=(text:string)=>normalizeWord(text).replace(/[ؤئء]/g,'ا');
+
+function dictionaryRows({payload,id}:Witness){
+  if(!('ordinal' in payload && 'roots' in payload))return;
+  const {book,ordinal,heading,raw,roots}=payload;
+  return {entry:[book,ordinal,heading,foldDictionary(heading),book==='mukhtar'?foldDictionary(raw):'',id],
+    roots:roots.map(root=>[book,root,id])};
+}
 
 const schema = `
 PRAGMA foreign_keys=ON;
@@ -11,11 +24,28 @@ BEGIN IMMEDIATE;
 PRAGMA defer_foreign_keys=ON;
 CREATE TABLE metadata(header TEXT NOT NULL, build TEXT NOT NULL);
 CREATE TABLE entity(id TEXT PRIMARY KEY, kind TEXT NOT NULL) STRICT;
+CREATE TABLE event_reader(event TEXT PRIMARY KEY REFERENCES entity, record TEXT NOT NULL CHECK(json_valid(record))) STRICT;
+CREATE TABLE story(event TEXT PRIMARY KEY REFERENCES entity, ordinal INTEGER UNIQUE NOT NULL, chapter TEXT NOT NULL,
+ tags TEXT NOT NULL CHECK(json_valid(tags)), search TEXT NOT NULL, place TEXT CHECK(place IS NULL OR json_valid(place)), reports TEXT NOT NULL CHECK(json_valid(reports))) STRICT;
 CREATE TABLE relation(id TEXT PRIMARY KEY, kind TEXT NOT NULL, source TEXT REFERENCES entity NOT NULL, target TEXT REFERENCES entity NOT NULL) STRICT;
 CREATE INDEX outgoing ON relation(source,kind);
 CREATE INDEX incoming ON relation(target,kind);
 CREATE INDEX by_kind ON relation(kind);
+CREATE TABLE mushaf_page(page INTEGER PRIMARY KEY, record TEXT NOT NULL CHECK(json_valid(record))) STRICT;
+CREATE TABLE ayah(address TEXT PRIMARY KEY, surah INTEGER NOT NULL, verse INTEGER NOT NULL,
+ page INTEGER NOT NULL REFERENCES mushaf_page, ref TEXT UNIQUE NOT NULL REFERENCES evidence, UNIQUE(surah,verse)) STRICT;
+CREATE INDEX page_verses ON ayah(page,surah,verse);
+CREATE TABLE dictionary_entry(book TEXT NOT NULL, ordinal INTEGER NOT NULL, heading TEXT NOT NULL,
+ folded TEXT NOT NULL, search TEXT NOT NULL, ref TEXT UNIQUE NOT NULL REFERENCES evidence, PRIMARY KEY(book,ordinal)) STRICT;
+CREATE INDEX dictionary_heading ON dictionary_entry(book,heading,ordinal);
+CREATE TABLE dictionary_root(book TEXT NOT NULL, root TEXT NOT NULL, ref TEXT NOT NULL REFERENCES dictionary_entry(ref),
+ PRIMARY KEY(book,root)) STRICT;
 CREATE TABLE evidence(id TEXT PRIMARY KEY, record TEXT NOT NULL CHECK(json_valid(record))) STRICT;
+CREATE INDEX commentary_range ON evidence(
+ json_extract(record,'$.witness.payload.surah'),json_extract(record,'$.witness.payload.from'),
+ json_extract(record,'$.witness.payload.to'),json_extract(record,'$.witness.payload.ordinal'))
+ WHERE json_extract(record,'$.witness.payload.first') IS NOT NULL;
+${sahihSchema}
 CREATE TABLE fact(id TEXT PRIMARY KEY, subject TEXT REFERENCES entity, edge TEXT REFERENCES relation, ordinal INTEGER NOT NULL,
  predicate TEXT NOT NULL, value TEXT NOT NULL CHECK(json_valid(value)), CHECK((subject IS NULL) <> (edge IS NULL))) STRICT;
 CREATE INDEX by_entity ON fact(subject,ordinal);
@@ -36,11 +66,38 @@ export const sqliteWriter:Writer = {
     const db = new DatabaseSync(join(dir,'content.sqlite'));
     try {
       db.exec(schema);
-      const {witnesses,...metadata} = header;
-      db.prepare('INSERT INTO metadata VALUES (?,?)').run(canonical(metadata),build);
+      const {witnesses,stories,events,chapters,mushaf,...metadata} = header;
+      if(mushaf){
+        const page=db.prepare('INSERT INTO mushaf_page VALUES (?,?)');
+        for(const row of mushaf.pages)page.run(row.page,canonical(row));
+        const verse=db.prepare('INSERT INTO ayah VALUES (?,?,?,?,?)');
+        for(const {payload,id} of witnesses??[])if('address' in payload){
+          const [surah,n]=payload.address.split(':').map(Number);
+          verse.run(payload.address,surah,n,payload.start.page,id);
+        }
+      }
+      writeKitabs(db,chapters);
+      reportIndexes(db,chapters,witnesses??[],true);
+      if(events){
+        const insert=db.prepare('INSERT INTO event_reader VALUES (?,?)');
+        for(const {event,...record} of events)insert.run(event,canonical(record));
+      }
+      if(stories){
+        const insert=db.prepare('INSERT INTO story VALUES (?,?,?,?,?,?,?)');
+        stories.forEach(({event,chapter,tags,search,place,reports},i)=>insert.run(event,i,chapter,canonical(tags),search,place?canonical(place):null,canonical(reports)));
+      }
+      db.prepare('INSERT INTO metadata VALUES (?,?)').run(canonical({...metadata,...(mushaf&&{mushaf:{pinned:mushaf.pinned}})}),build);
       if (witnesses) {
         const insert = db.prepare('INSERT INTO evidence VALUES (?,?)');
-        for (const witness of witnesses) insert.run(witness.id,canonical({witness}));
+        const entry=db.prepare('INSERT INTO dictionary_entry VALUES (?,?,?,?,?,?)');
+        const root=db.prepare('INSERT INTO dictionary_root VALUES (?,?,?)');
+        for (const witness of witnesses) {
+          insert.run(witness.id,canonical({witness}));
+          const rows=dictionaryRows(witness);
+          if(!rows)continue;
+          entry.run(...rows.entry);
+          for(const row of rows.roots)root.run(...row);
+        }
       }
       const entity = db.prepare('INSERT INTO entity VALUES (?,?)');
       const relation = db.prepare('INSERT INTO relation VALUES (?,?,?,?)');
@@ -84,10 +141,53 @@ export const sqliteWriter:Writer = {
           id:String(row.id),predicate:String(row.predicate),value:JSON.parse(String(row.value)),evidence:refs('property',String(row.id)),
         }));
       const records = db.prepare('SELECT record FROM evidence ORDER BY id').all().map(e=>JSON.parse(String(e.record)));
+      const events=db.prepare('SELECT event,record FROM event_reader ORDER BY event').all().map(row=>({
+        event:String(row.event),...JSON.parse(String(row.record)),
+      }));
+      const stories=db.prepare('SELECT event,chapter,tags,search,place,reports FROM story ORDER BY ordinal').all().map(row=>({
+        event:String(row.event),chapter:String(row.chapter),tags:JSON.parse(String(row.tags)),
+        search:String(row.search),...row.place!==null&&{place:JSON.parse(String(row.place))},reports:JSON.parse(String(row.reports)),
+      }));
       const witnesses = records.flatMap(r=>r.witness ? [r.witness] : []);
+      const metadata=JSON.parse(String(db.prepare('SELECT header FROM metadata').get()?.header));
+      const pages=db.prepare('SELECT * FROM mushaf_page ORDER BY page').all().map(row=>{
+        const page=JSON.parse(String(row.record));
+        if(page.page!==row.page)throw Error('invalid mushaf page');
+        return page;
+      });
+      if(metadata.mushaf)metadata.mushaf.pages=pages;
+      else if(pages.length)throw Error('unexpected mushaf');
+      const verses=new Map(db.prepare('SELECT * FROM ayah').all().map(row=>[row.ref,row]));
+      if(metadata.mushaf)for(const {payload,id} of witnesses)if('address' in payload){
+        const verse=verses.get(id);
+        if(verse?.address!==payload.address||verse?.page!==payload.start.page||
+            verse?.surah+':'+verse?.verse!==payload.address)throw Error('wrong verse address');
+        verses.delete(id);
+      }
+      if(verses.size)throw Error('extra verse address');
+      const chapters=readKitabs(db);
+      reportIndexes(db,chapters,witnesses,false);
+      const entry=db.prepare('SELECT * FROM dictionary_entry WHERE ref=?');
+      const root=db.prepare('SELECT ref FROM dictionary_root WHERE book=? AND root=?');
+      let entries=0,roots=0;
+      for(const witness of witnesses){
+        const rows=dictionaryRows(witness);
+        if(!rows)continue;
+        entries++;
+        if(canonical(Object.values(entry.get(witness.id)??{}))!==canonical(rows.entry))throw Error('invalid dictionary entry');
+        for(const [book,key,ref] of rows.roots){
+          roots++;
+          if(root.get(book,key)?.ref!==ref)throw Error('invalid dictionary root');
+        }
+      }
+      if(db.prepare('SELECT count(*) AS n FROM dictionary_entry').get()?.n!==entries ||
+         db.prepare('SELECT count(*) AS n FROM dictionary_root').get()?.n!==roots)throw Error('unexpected dictionary rows');
       return {
+        ...(chapters.length && {chapters}),
+        ...(events.length && {events}),
+        ...(stories.length && {stories}),
         ...(witnesses.length && {witnesses}),
-        ...JSON.parse(String(db.prepare('SELECT header FROM metadata').get()?.header)),
+        ...metadata,
         entities:db.prepare('SELECT * FROM entity ORDER BY id').all().map(e=>({
           ...e,attestations:refs('subject',String(e.id)),facts:facts('subject',String(e.id)),
         })),
