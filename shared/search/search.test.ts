@@ -21,7 +21,7 @@ describe('the search of the hadith area', () => {
     ]);
     const [{ total, hits }] = await search(db, 'hadith', { query: 'جعل الله الرحمة', limit: 5 });
     expect(total).toBe(2);
-    expect(hits).toEqual([{ ref: '6000', part: 0, together: true }, { ref: '1', part: 0, together: false }]);
+    expect(hits).toEqual([{ ref: '6000', part: 0, together: true, inside: false }, { ref: '1', part: 0, together: false, inside: false }]);
   });
 
   it('puts the whole last word before a longer word that begins with it', async () => {
@@ -39,7 +39,7 @@ describe('the search of the hadith area', () => {
     const db = searchDb('hadith', [route('bukhari', '1', 'النية في الأعمال كلها', 0), route('bukhari', '1', 'إنما الأعمال بالنية', 1), route('bukhari', '2', 'الأعمال')]);
     const [{ total, hits }] = await search(db, 'hadith', { query: 'الأعمال بالنية', limit: 5 });
     expect(total).toBe(1);
-    expect(hits).toEqual([{ ref: '1', part: 1, together: true }]);
+    expect(hits).toEqual([{ ref: '1', part: 1, together: true, inside: false }]);
   });
 
   it('limits each kind by itself, counts all its matches, and pages through them', async () => {
