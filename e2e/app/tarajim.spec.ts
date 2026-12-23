@@ -479,15 +479,15 @@ test('the ayat section shows each ayah once as a swipe card of one height, count
   await expect(page.getByRole('button', { name: loose(/^اقرأ الأنعام/) })).toHaveCount(1);
 });
 
-// Owner, 2026-12-22: the long list comes in steps as the reader scrolls, not all 341 at once.
+// Owner, 2026-12-22: the long list comes in steps as the reader scrolls, not all at once.
 test('all the people come in steps while scrolling, to the last of them', async ({ page }) => {
   await open(page, '/people');
   const rows = shown(page.getByRole('link'));
   await expect(rows.first()).toBeVisible();
   const first = await rows.count();
-  expect(first).toBeLessThan(100);
+  expect(first).toBeLessThan(people.length);
   await page.mouse.move(220, 600);
-  await expect.poll(async () => { await page.mouse.wheel(0, 4000); return rows.count(); }, { timeout: 25_000 }).toBeGreaterThan(300);
+  await expect.poll(async () => { await page.mouse.wheel(0, 4000); return rows.count(); }, { timeout: 25_000 }).toBeGreaterThanOrEqual(people.length);
 });
 
 test('the settings keep haptics and sounds in a card of their own', async ({ page }) => {
