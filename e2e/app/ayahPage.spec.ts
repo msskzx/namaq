@@ -260,7 +260,7 @@ test('«معانيها في القرآن» shows one place at a time and stops a
   await last.click();
   await expect(last).toHaveAttribute('aria-selected', 'true');
   const place = (await last.textContent())!.replace(/\s*\(.*\)$/, '').trim();
-  await expect(card.getByRole('button', { name: `افتح ${place} في المصحف`, exact: true })).toBeVisible();
+  await expect(card.getByRole('heading', { name: place, exact: true })).toBeVisible();
   await expect(card.getByText(/^معناها:/)).toHaveCount(1);
 });
 

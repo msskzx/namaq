@@ -75,7 +75,7 @@ test('the surah order narrows to a juz and cites its books', async ({ page }) =>
     if (strip) strip.scrollLeft = strip.scrollWidth;
   });
   await page.getByRole('button', { name: '٣٠', exact: true }).click();
-  await expect(page.getByRole('heading', { name: `سورة ${drawn(S(78))}`, exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: drawn(S(78)), exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /^المصدر: البقاعي، نظم الدرر/ }).first()).toBeVisible();
 });
 
