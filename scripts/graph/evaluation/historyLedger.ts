@@ -1,4 +1,5 @@
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import contexts from '../../../data/graph/readings/utterance-context.json';
 import decisions from '../../../data/graph/decisions/history-passages.json';
 import links from '../../../data/graph/readings/history-links.json';
 import people from '../../../data/graph/readings/person-readings.json';
@@ -13,7 +14,7 @@ import { unitLookup } from '../../../src/lib/model/review';
 import { matchForm } from '../../../src/lib/model/span';
 import { canonical, digest } from '../assembly/records';
 import { holds, locate, readAnnotations, researchReading } from '../extraction/historyRecovery';
-import { utteranceLayer } from '../extraction/utterances';
+import { readSelection, utteranceLayer } from '../extraction/utterances';
 import { excerptLocation } from './entityGaps';
 import { reviewClaims } from './reconcile';
 
@@ -77,6 +78,8 @@ async function siyarEvidence() {
 export async function historyLedger() {
   const { evidence, unresolved } = await siyarEvidence();
   const byId = new Map(evidence.map(e => [e.id, e]));
+  const context = new Map(contexts.map(c => [c.key, c]));
+  if (context.size !== contexts.length) throw Error('Duplicate utterance context');
   const pending = new Map(decisions.map(d => [d.key, d]));
   if (pending.size !== decisions.length) throw Error('Duplicate history decision');
   const glossary = loadGlossary();
@@ -112,6 +115,22 @@ export async function historyLedger() {
         citations.some(c => c.location !== 'exact paragraph') ? 'Check the cited edition, location and wording' :
         candidates.length ? 'Compare the value, qualifications and supporting statements' :
         Object.values(readings).some(r => r.length) ? 'Check the separate reading and its source' : 'Check identity and modeling');
+      const selection = context.get(claim.key);
+      const hash = digest(canonical(claim));
+      if (selection) {
+        if (claim.field !== 'utterance' || selection.claimHash !== hash || selection.passages.length !== citations.length ||
+            pending.has(claim.key)) throw Error('Recheck utterance ' + claim.key);
+        for (const [i, part] of selection.passages.entries()) {
+          const { text } = readSelection(part, claim.key);
+          const cite = original[i];
+          if (cite.sourceSlug !== 'siyar-alam-al-nubala-risalah' || cite.pageReference !== part.range ||
+              !cite.passageAnchor?.startsWith(part.volume + '/') ||
+              text.replace(/\s+/gu, ' ') !== cite.excerptArabic.trim().replace(/\s+/gu, ' ')) {
+            throw Error('Unmatched utterance citation ' + claim.key);
+          }
+        }
+        context.delete(claim.key);
+      }
       const decision = pending.get(claim.key);
       const retained = decision?.assertions.map(id => {
         const e = byId.get(keyOf('assertion', decision.unit, id));
@@ -128,13 +147,17 @@ export async function historyLedger() {
         }
         pending.delete(claim.key);
       }
-      return { ...record, hash: digest(canonical(claim)), contested, disposition: decision?.disposition ?? 'held',
-        reason: decision?.reason ?? reason, retained: retained.map(e => ({ assertion: e.id,
+      const migrated = selection && readings.utterances.length && !contested;
+      return { ...record, hash, contested, disposition: decision?.disposition ?? (migrated ? 'migrated' : 'held'),
+        context: selection?.passages,
+        reason: decision?.reason ?? (migrated ? 'Retain the full passages alongside the selected words.' :
+          selection ? 'Source located. Check why no catalog selection uses this claim.' : reason), retained: retained.map(e => ({ assertion: e.id,
           statements: e.statements.map(s => ({ report: s.report.id, statement: s.statement.id, spans: s.quotes.map(q => q.id) })) })),
         candidates: candidates.map(e => e.id), readings, citations };
     });
     return { dir, approval: checkApproval(batch), rows };
   });
+  if (context.size) throw Error('Missing utterances ' + [...context.keys()].join(', '));
   if (pending.size) throw Error('Missing claims ' + [...pending.keys()].join(', '));
   return { batches, unresolved };
 }

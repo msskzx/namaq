@@ -17,7 +17,10 @@ it('retains every original claim and citation, including both ways of recording 
       expect(row).toMatchObject({ ...claim, citations: claim.citations.map(cite => ({ cite })) });
       expect(row.contested).toBe(Boolean(claim.disputed || claim.confidence === 'DISPUTED'));
       if (row.contested) expect(row.disposition).toBe('held');
-      if (row.disposition !== 'held') {
+      if (row.disposition === 'migrated') {
+        expect(row.context).toHaveLength(claim.citations.length);
+        expect(row.readings.utterances.length).toBeGreaterThan(0);
+      } else if (row.disposition !== 'held') {
         expect(row.retained.length).toBeGreaterThan(0);
         for (const e of row.retained) expect(e.statements.flatMap(s => s.spans).length).toBeGreaterThan(0);
       }
