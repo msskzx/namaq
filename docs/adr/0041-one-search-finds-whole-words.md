@@ -18,12 +18,20 @@ tables and the query that reads them take their words from the same code in
 - **A word is found whole.** The index keeps it as printed, and once more
   without a joined و، ف، ب، ل or ال, so «صلاة» finds «الصلاة» and «بالصلاة».
   Only the last word of a query may be unfinished.
+- **The printed vowels say which letter is joined.** A joined و or ف carries a
+  fatha, and a joined ب or ل a kasra, so «فُلان» and «لَعنة» keep their first
+  letter. The ل of «لَرسول» also carries a fatha and stays. An alif with a hamza
+  or a madda («إليك»، «آلاف») begins no article. Where the vowels are not
+  printed, the letter is taken off.
+- **«لل» gets its ل back** where the article dropped one: «ليلة» finds «لِلَّيلة».
+- **Two letters left after an article match only a whole word.** «الحج» would
+  otherwise find every word that begins with «حج».
 - **The words in their typed order come first**, then BM25's score. A word as
   printed weighs more than a form of it, and a title more than a text.
 - **Endings stay.** Taking off suffixes would join «علي» with «عليه».
 - **A lone ك stays too**, because it begins too many words of its own.
-- **Some words are never cut**, such as «الذي», «بلال» and «واحد». They are
-  listed in `words.ts`.
+- **Some words are never cut**, such as «الذي», «بلال», «والده» and «اليه» typed
+  without its hamza. They are listed in `words.ts`.
 
 ## Considered options
 
@@ -42,7 +50,7 @@ words to mark in the printed text.
 
 A change in the word rules needs the database built again.
 
-Both Sahihs, 14,778 routes, take 5.0 MB.
+Both Sahihs, 14,778 routes, take 4.9 MB.
 
 `expo-sqlite`'s web build has no FTS5. A page that uses this search needs our
 own build of it there first.

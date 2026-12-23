@@ -1,4 +1,5 @@
-import { askedWords, wordForms, wordsOf, type AskedWord } from './words';
+import { printedWords } from '../quran/normalize';
+import { askedWords, wordForms, type AskedWord } from './words';
 
 // see docs/adr/0041-one-search-finds-whole-words.md
 const AREAS = {
@@ -45,14 +46,14 @@ export function insertSearch<Area extends SearchArea>(db: SearchWriter, area: Ar
     const texts: Partial<Record<string, string>> = { text: row.text, ...('title' in row ? { title: row.title } : {}) };
     item.run(row.kind, row.ref, row.part ?? 0, row.parent ?? null);
     words.run(...fieldsOf(area).flatMap(field => {
-      const found = wordsOf(texts[field] ?? '');
-      return [found.join(' '), found.flatMap(wordForms).join(' ')];
+      const found = printedWords(texts[field] ?? '');
+      return [found.map(({ word }) => word).join(' '), found.flatMap(wordForms).join(' ')];
     }));
   }
 }
 
 const quoted = (words: string, begun: boolean) => `"${words}"${begun ? '*' : ''}`;
-const inAnyForm = ({ forms, begun }: AskedWord) => `(${forms.map(form => quoted(form, begun)).join(' OR ')})`;
+const inAnyForm = ({ forms }: AskedWord) => `(${forms.map(({ form, begun }) => quoted(form, begun)).join(' OR ')})`;
 
 type HitRow = SearchHit & { kind: string; total: number };
 
