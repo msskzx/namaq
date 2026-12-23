@@ -1,14 +1,13 @@
+import archive from '../../../data/graph/decisions/history/origins.json';
+import { historicalOrigins, type ClaimRecord } from './historicalClaims';
 import { catalogFacts } from '../../../src/lib/model/buildDatabase';
 import surahs from '@shared/data/quran/surahs.json';
-import { readdirSync } from 'node:fs';
 import { propertyIndex } from '../resolution/identity';
 import { loadTitles } from '../../../src/lib/catalog/identity';
 import type { CatalogStoryAyat } from '../../../src/lib/catalog/types';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { loadGlossary } from '../../../src/lib/glossary/registry';
 import type { Definition } from '../../../src/lib/glossary/schema';
-import { checkApproval,type ClaimRecord } from '../../../src/lib/history/batchSchema';
-import { loadBatch } from '../../../src/lib/history/loadBatch';
 import { citation,keyOf } from '../../../src/lib/knowledge/evidence';
 import { location } from '../../../src/lib/knowledge/domains/history';
 import { routeReview } from '../extraction/routeReview';
@@ -76,11 +75,9 @@ export async function reconciliation(graph:Graph,folders:WorkFolder[]) {
   const entries=loadGlossary();
   const match=matchIndex(graph);
   const known=new Set(graph.entities.map(e=>e.id));
-  const batches=readdirSync('data/history/batches').sort().map(dir=>{
-    const path='data/history/batches/'+dir;
-    const {batch}=loadBatch(path);
-    return {path,approval:checkApproval(batch),records:reviewClaims(entries,match,batch.claims)};
-  });
+  const batches=historicalOrigins().map(({dir,approval,claims})=>({
+    path:archive.path+'/'+dir,approval,records:reviewClaims(entries,match,claims),
+  }));
   const catalog=await loadCatalog();
   const facts=catalogFacts(catalog);
   const findProperty=propertyIndex(graph);

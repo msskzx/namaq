@@ -58,9 +58,6 @@ export const RECIPROCAL_ROLE_PAIRS: ReadonlyArray<readonly [RelationType, Relati
   ['ANCESTOR', 'DESCENDANT'],
   ['ACCOMPANIED_BY', 'COMPANION_OF'],
   ['PACT_BROTHER', 'PACT_BROTHER'],
-  // MAWLA points from the freedman to the man who freed him, the way
-  // salim-mawla-abi-hudhayfah's name reads, and PATRON points back. See
-  // data/history/batches/prophet-muhammad-sira/summary.md, "Family".
   ['MAWLA', 'PATRON'],
   // CALLED_TO_ISLAM points from the man who called to the man who answered,
   // which is the direction Ibn Ishaq writes it: فأسلم بدعائه فلان وفلان.

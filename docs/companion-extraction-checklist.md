@@ -2,8 +2,7 @@
 
 Tracks, in the book's own order as its
 [فهرس الموضوعات](https://shamela.ws/book/10906) gives it,
-which *سير أعلام النبلاء* entries already have a batch under
-`data/history/batches/` and which don't. See
+which *سير أعلام النبلاء* entries have been extracted. See
 [docs/data-pipelines.md](data-pipelines.md#companion-scope) for the scope
 rules (الصحابة only, the run is not contiguous, contested صحبة is taken in)
 and [docs/extraction-checklist.md](extraction-checklist.md) for how to read
@@ -13,14 +12,12 @@ A `[ ]` here means "not yet extracted," not "out of scope" — scope for an
 entry this list hasn't reached yet is undetermined until someone reads it
 against the boundaries in data-pipelines.md. Group headings (`السابقون
 الأولون`, `شهداء ...`, and similar) are listed and struck through because
-they are not single-person entries and get no `data/history/batches/`
-directory of their own — but **struck through is not skipped**. These
+they cover groups. Read them too. These
 headings carry real evidence the model holds fields for: `السابقون
 الأولون` backs the `al-sabiqoon` title, a `شهداء` heading backs a
 `MARTYRED` status, and so on. That evidence has to be read from the
 heading's own position in the printed book and cited on whichever named
-person's batch it supports — the same way any other page is cited, just
-without a batch of its own.
+person's record it supports.
 
 The heading's own position is not something page-by-page reading surfaces
 on its own: it is drawn from the فهرس الموضوعات (the book's topic index),
@@ -33,12 +30,11 @@ book's own heading, and whatever it specifically says, unread.
 
 ## Maintenance rule
 
-**Whenever a batch is extracted, checked off here.** Once the batch is
-approved for publication, flip that
-entry's `[ ]` to `[x]` and note the batch directory in parentheses. Do this
-in the same PR as the batch. This file exists so nobody has to reconstruct
-extraction order from PR history again — an unchecked-off batch defeats
-that.
+When an extraction is approved for publication, check its entry in the
+same PR and add the unit name in parentheses. Earlier checks record the
+original extractions. Their directory names refer to the [archive at
+cd3c93954](https://github.com/msskzx/namaq/tree/cd3c93954/data/history/batches).
+A check here says nothing about scholarly review.
 
 ## Entries
 

@@ -384,6 +384,7 @@ test('a word\'s places scroll with everything over them, and only the sheet\'s r
   const count = page.getByText(/^ترد في القرآن /).filter({ visible: true }).first();
   const sections = page.getByRole('tab', { name: 'المواضع', exact: true }).filter({ visible: true }).first();
   await expect(count).toBeInViewport();
+  await sections.click({ trial: true });
   const at = (await sections.boundingBox())!.y;
   await expect(async () => {
     await swipeUp(page);
