@@ -29,3 +29,14 @@ test('the maps list the battles with their numbers, and Badr opens with its map,
   await page.getByRole('button', { name: 'المصدر: سير أعلام النبلاء', exact: true }).last().click();
   await expect(page.getByText(/ثلاثمائة وثلاثة عشر رجلا/)).toBeVisible();
 });
+
+test('a passage shared by the battle kind and date appears once with its attribution offline', async ({ page }) => {
+  await open(page, '/battle?slug=mutah');
+  const source = page.getByRole('button', { name: /^المصدر: سير أعلام النبلاء/ }).first();
+  await expect(source).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await page.context().setOffline(true);
+  await source.click();
+  await expect(page.getByText(/قدم رسول الله صلى الله عليه وسلم من عمرة القضاء/)).toHaveCount(1);
+  await expect(page.getByText(/وقال يونس بن بكير، عن ابن إسحاق.*فليرتض المسلمون رجلا/)).toBeVisible();
+});
