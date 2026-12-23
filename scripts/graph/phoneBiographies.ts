@@ -1,6 +1,6 @@
 import { nodeGraphDb } from './nodeGraphDb';
 import {deepStrictEqual} from 'node:assert';
-import {readDirectory} from '../../mobile/src/lib/graphPeople';
+import {readDirectory} from '../../mobile/src/lib/graph/people';
 import type {AppPerson,PersonFact} from '../../shared/tarajim';
 import type {DatabaseSync} from 'node:sqlite';
 import {keyOf} from '../../src/lib/knowledge/evidence';

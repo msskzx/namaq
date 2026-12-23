@@ -4,7 +4,7 @@ const readers = vi.hoisted(() => ({
   open: vi.fn(), people: vi.fn(), quran: vi.fn(), books: vi.fn(), history: vi.fn(),
 }));
 vi.mock('./phoneDb', () => ({ openPhoneDb: readers.open }));
-vi.mock('./graphPeople', () => ({ readDirectory: readers.people }));
+vi.mock('./graph/people', () => ({ readDirectory: readers.people }));
 vi.mock('./loadQuran', () => ({ loadQuran: readers.quran }));
 vi.mock('./bookDirectory', () => ({ installBookDirectory: readers.books }));
 vi.mock('./graph/history', () => ({ loadHistory: readers.history }));

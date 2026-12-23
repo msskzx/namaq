@@ -1,6 +1,6 @@
 import { deepStrictEqual as equal, ok } from 'node:assert';
 import { DatabaseSync } from 'node:sqlite';
-import { readDirectory } from '../../../mobile/src/lib/graphPeople';
+import { readDirectory } from '../../../mobile/src/lib/graph/people';
 import { namesHay } from '../../../shared/tarajimLine';
 import { tarjamaOf } from '../../../src/lib/model/tarjama';
 import { siyarPages } from '../../../src/lib/model/siyarPages';

@@ -4,7 +4,7 @@ import { installPeople } from '@shared/peopleDirectory';
 import { timeStartup } from '@shared/startupTiming';
 import { installBookDirectory } from './bookDirectory';
 import { loadHistory } from './graph/history';
-import { readDirectory } from './graphPeople';
+import { readDirectory } from './graph/people';
 import { loadQuran } from './loadQuran';
 import type { GraphDb, SyncDb } from './graph/db';
 

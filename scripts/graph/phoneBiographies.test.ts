@@ -4,7 +4,7 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {it,expect} from 'vitest';
-import {readDirectory} from '../../mobile/src/lib/graphPeople';
+import {readDirectory} from '../../mobile/src/lib/graph/people';
 import {keyOf} from '../../src/lib/knowledge/evidence';
 import {sqliteWriter} from './writers/sqlite';
 import {phoneBiographies} from './phoneBiographies';
