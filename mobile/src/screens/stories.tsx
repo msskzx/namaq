@@ -81,7 +81,7 @@ function YearPage({ page, width, height, top, bottom, palette }: { page: Stories
   return (
     <FlatList data={page.chapters} numColumns={COLUMNS} keyExtractor={chapter => chapter.name} onScroll={shrink} scrollEventThrottle={16} style={{ width, height, direction: 'rtl' }}
       contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom, gap: CELL_GAP }} columnWrapperStyle={{ gap: CELL_GAP }}
-      ListHeaderComponent={page.key === 'all' ? null : (
+      ListHeaderComponent={page.key === 'all' ? undefined : (
         <View style={{ gap: 2 }}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>{page.title}</Text>
           {page.refs.length ? <Reference sources={[{ line: 'مصدر السنة', quotes: page.refs }]} palette={palette} /> : null}
