@@ -18,6 +18,7 @@ import { INTERESTS, interestById, interestOf, itemsOfInterest, narrowedInterests
 import { bookmarkKind, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKind';
 import { FORGOT, questionAyat, recited, RECITED, RECITE_SNIPPET, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import { PROPHET_NAMES } from '@shared/quiz/tarajim';
+import { CALIPHS, TARAJIM_GROUP } from '@shared/quiz/groups';
 import InTurn from '@/ui/InTurn';
 import { pool as quizPool } from '@shared/quiz/poolReader';
 import { lexiconEntryOf } from '@shared/feedLists';
@@ -122,7 +123,7 @@ import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys } from '@/lib/compare';
 import { ayahMushafWords, PAGES as MUSHAF_PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
-import { openIntent, openTreesOf, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih, openMushaf, personWay, ayahWay, battleWay, storyWay, type Way } from '@/lib/ways';
+import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih, openMushaf, personWay, ayahWay, battleWay, storyWay, type Way } from '@/lib/ways';
 import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
@@ -422,6 +423,7 @@ function openAnswer(question: SoloQuestion) {
   const look = question.look;
   switch (look?.view) {
     case 'person': return person(look.slug);
+    case 'group': return openTitleHolders(look.title);
     case 'nasab': return goTo({ pathname: '/nasab', params: { slug: look.slugs.join(',') } });
     case 'terms': return goTo({ pathname: '/term', params: { name: look.mark ?? look.names[0] } });
     case 'hadith': return goTo(look.mark ? { pathname: '/hadith-forty', params: { n: String(look.mark) } } : { pathname: '/hadith-book', params: { book: 'forty' } });
@@ -438,6 +440,7 @@ function openAnswer(question: SoloQuestion) {
   const dhikr = askedDhikr(question.key);
   if (dhikr) return openDhikrCard(dhikr);
   if (question.ayahKey) return readAyah(question.ayahKey);
+  if (question.family === TARAJIM_GROUP) return person(CALIPHS[0]);
   if (question.order?.length) return goTo({ pathname: '/order', params: { juz: String(orderJuz(question.order)) } });
   const aimed = question.family === 'SURAH_AIM' && orderSurahOf(question.correctAnswer);
   if (aimed) return openOrder(aimed);
