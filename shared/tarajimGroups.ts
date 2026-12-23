@@ -10,7 +10,11 @@ export const TARAJIM_GROUPS: { key: string; name: string }[] = [
   { key: 'naqib', name: 'النقباء' },
 ];
 
+export const PICTURED_GROUPS = ['the-ten-promised-paradise', 'mother-of-believers', 'daughter-of-prophet', 'naqib', 'al-sabiqoon'].map(key => TARAJIM_GROUPS.find(group => group.key === key)!);
+
 export const groupName = (key: string) => TARAJIM_GROUPS.find(group => group.key === key)?.name;
+
+export const insideGroup = (name: string) => name.replace(/ون(?=\s|$)/gu, 'ين');
 
 export const unvowelled = (text: string) => text.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
 

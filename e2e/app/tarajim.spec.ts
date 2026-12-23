@@ -9,6 +9,20 @@ test.beforeAll(async () => { await openContent(); });
 
 // The tarajim tab (owner, 2026-11-18; a hub since 2026-11-19, the full list on its own page): only the people whose Siyar
 // entry is converted, each with a page built from the entry, and the nasab tree where lines meet.
+// Owner, 2026-12-23: the hub names nobody but the Prophet ﷺ; a group's people are inside it, and its own title is not said again on each card.
+test('the tarajim tab names no person but the Prophet ﷺ, and a group opens on its own people', async ({ page }) => {
+  await open(page, '/tarajim');
+  await expect(page.getByRole('link', { name: /^محمد رسول الله ﷺ/ })).toBeVisible();
+  const names = await page.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('aria-label') ?? link.textContent ?? ''));
+  const bare = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
+  expect(people.filter(person => person.slug !== 'prophet-muhammad' && names.some(name => bare(name).includes(bare(person.name)))).map(person => person.name)).toEqual([]);
+  await page.getByRole('link', { name: named('العشرة المبشرون بالجنة') }).click();
+  await expect(page.getByRole('heading', { name: named('العشرة المبشرون بالجنة') })).toBeVisible();
+  await expect(page.getByRole('link', { name: loose(/^عمر بن الخطاب، الفاروق/) })).toBeVisible();
+  await expect(page.getByRole('link', { name: /من العشرة/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: loose(/^حمزة بن عبد المطلب/) })).toHaveCount(0);
+});
+
 test('the tarajim tab opens the list of converted people, filters by title, and opens a person', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
