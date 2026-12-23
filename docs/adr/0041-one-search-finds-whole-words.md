@@ -1,0 +1,48 @@
+---
+status: accepted
+---
+
+# One search finds whole words
+
+Every page of the app searched in its own way. The hadith tab matched the typed
+letters anywhere, so «تاب» also found «كتاب», and it listed the hits in book
+order. «جعل الله الرحمة» did not bring al-Bukhari 6000 first.
+
+`shared/search` now holds one set of word rules, the tables, the query and the
+order of the hits. The tables are SQLite's FTS5, in the phone's one database.
+Each area (`hadith`, `entry`) has an FTS5 table, which finds a row, and an
+ordinary table, which says which record the row is. The builder that fills the
+tables and the query that reads them take their words from the same code in
+`shared/search/words.ts`.
+
+- **A word is found whole.** The index keeps it as printed, and once more
+  without a joined و، ف، ب، ل or ال, so «صلاة» finds «الصلاة» and «بالصلاة».
+  Only the last word of a query may be unfinished.
+- **The words in their typed order come first**, then BM25's score. A word as
+  printed weighs more than a form of it, and a title more than a text.
+- **Endings stay.** Taking off suffixes would join «علي» with «عليه».
+- **A lone ك stays too**, because it begins too many words of its own.
+- **Some words are never cut**, such as «الذي», «بلال» and «واحد». They are
+  listed in `words.ts`.
+
+## Considered options
+
+- Scanning the text for the typed letters, as before. It cannot tell a word from
+  part of another, and it has no order of its own.
+- FTS5's `trigram` tokenizer. It matches inside words, like the scan.
+- Giving FTS5 the printed text. Its tokenizer splits a word at its harakat.
+- Roots or a stemmer. They join words that a reader keeps apart, and each
+  mistake is hidden in the index.
+
+## Consequences
+
+The tables keep no copy of the text (`content=''`), so a hit returns only the
+record's key, and the page reads the record itself. `matchedWords` finds the
+words to mark in the printed text.
+
+A change in the word rules needs the database built again.
+
+Both Sahihs, 14,778 routes, take 5.0 MB.
+
+`expo-sqlite`'s web build has no FTS5. A page that uses this search needs our
+own build of it there first.

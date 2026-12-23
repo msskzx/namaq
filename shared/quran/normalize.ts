@@ -96,3 +96,12 @@ export function vowelOf(printed: string, letter: number): 'فتح' | 'كسر' | 
   }
   return null;
 }
+
+const PRINTED_WORD = /[\p{L}\p{M}\p{N}\u200c-\u200f\u2060]+/gu;
+const NOT_IN_A_WORD = /[^\p{L}\p{N}]/gu;
+
+export type PrintedWord = { word: string; from: number; to: number };
+
+export const printedWords = (text: string): PrintedWord[] => [...text.matchAll(PRINTED_WORD)]
+  .map(match => ({ word: normalizeWord(match[0]).replace(NOT_IN_A_WORD, '').toLowerCase(), from: match.index, to: match.index + match[0].length }))
+  .filter(({ word }) => word);
