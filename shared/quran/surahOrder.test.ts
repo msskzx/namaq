@@ -10,6 +10,19 @@ const data = (key: string) => pageWords.get(key);
 const surahs = orderSurahs(data, num);
 
 describe('surah order data', () => {
+  it("reads no ayah until a surah is shown, and then only that surah's, once", () => {
+    const read: string[] = [];
+    const listed = orderSurahs(key => { read.push(key); return data(key); }, num);
+    orderInJuz(listed, [30]);
+    expect(read).toEqual([]);
+    const last = listed[113];
+    expect(last.opening.length).toBeGreaterThan(0);
+    expect(new Set(read.map(key => key.split(':')[0]))).toEqual(new Set(['114']));
+    const once = read.length;
+    expect(last.opening.length).toBeGreaterThan(0);
+    expect(read).toHaveLength(once);
+  });
+
   it('gives every surah from al-Fatiha to al-Nas an aim, and each after al-Fatiha a link', () => {
     expect(Object.keys(ORDER_AIMS).map(Number)).toEqual(Array.from({ length: 114 }, (_, k) => 1 + k));
     expect(Object.keys(ORDER_LINKS).map(Number)).toEqual(Array.from({ length: 113 }, (_, k) => 2 + k));
