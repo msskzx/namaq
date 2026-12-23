@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { joinAll, FAMILY_KINDS, type JoinOptions } from '@shared/tarajimGraph';
+import { dark } from './palette';
+import { PROPHET, tiesGraph } from './tarajim';
+import { filmOrder, tiesFilm } from './tiesFilm';
+
+const AISHA = 'aisha-bint-abi-bakr';
+const ABU_BAKR = 'abu-bakr-as-siddiq';
+const UMAR = 'umar-ibn-al-khattab';
+const HAFSA = 'hafsa-bint-umar';
+const ZUBAYR = 'az-zubayr-ibn-al-awwam';
+const options: JoinOptions = { kinds: [...FAMILY_KINDS, 'inlaw'], hop: true };
+const filmed = (order: string[], given = options) => tiesFilm(order, given, dark);
+const pairs = (lines: { pair: string }[]) => lines.map(line => line.pair).sort();
+
+describe('the order people come into a relations video (owner, 2026-12-23)', () => {
+  it('is the order they were added, the Prophet ﷺ first', () => {
+    expect(filmOrder([ABU_BAKR, AISHA, PROPHET])).toEqual([PROPHET, ABU_BAKR, AISHA]);
+    expect(filmOrder([UMAR, HAFSA])).toEqual([UMAR, HAFSA]);
+  });
+
+  it('brings in one added person a step, whichever order is asked', () => {
+    for (const order of [[PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA], [PROPHET, HAFSA, UMAR, AISHA, ABU_BAKR]]) {
+      expect(filmed(order).film!.steps.map(step => step.enters)).toEqual(order.map(slug => [slug]));
+    }
+  });
+});
+
+describe('what a relations video draws', () => {
+  it('ends on the ties the page draws', () => {
+    const order = [PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA];
+    const last = filmed(order).film!.steps.at(-1)!;
+    const page = joinAll(tiesGraph(), order, options);
+    expect(Object.keys(last.place).sort()).toEqual([...page.nodes].sort());
+    expect(pairs(last.lines)).toEqual([...new Set(page.steps.map(step => [step.from, step.to].sort().join('|')))].sort());
+  });
+
+  it('lets a wife take the place of the tie she makes between her father and her husband', () => {
+    const steps = filmed([PROPHET, UMAR, HAFSA]).film!.steps;
+    const direct = [PROPHET, UMAR].sort().join('|');
+    expect(pairs(steps[1].lines)).toEqual([direct]);
+    expect(pairs(steps[2].lines)).not.toContain(direct);
+  });
+
+  it('keeps apart the person the drawing adds by itself', () => {
+    const { film, brought } = filmed([PROPHET, AISHA, ZUBAYR]);
+    expect(brought.length).toBeGreaterThan(0);
+    expect(film!.steps.at(-1)!.brings).toEqual(brought);
+  });
+
+  it('holds back someone added before anyone they are tied to, until a tie reaches them', () => {
+    const { film } = filmed([PROPHET, 'abdullah-ibn-umar', HAFSA], { ...options, hop: false, kinds: ['parent', 'child', 'spouse', 'sibling'] });
+    for (const step of film!.steps.slice(1)) {
+      const tied = new Set(step.lines.flatMap(line => [line.who, line.of]));
+      expect(Object.keys(step.place).filter(slug => slug !== PROPHET && !tied.has(slug))).toEqual([]);
+    }
+  });
+
+  it('refuses a drawing too tall to read in the frame, and films it once the people it added are hidden', () => {
+    const family = [PROPHET, AISHA, ABU_BAKR, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib'];
+    expect(filmed(family).film).toBeNull();
+    expect(filmed(family, { ...options, hop: false }).film).not.toBeNull();
+  });
+});

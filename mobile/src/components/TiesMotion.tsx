@@ -3,21 +3,12 @@ import type { ViewProps, ViewStyle } from 'react-native';
 import { Path } from 'react-native-svg';
 import Animated, { useAnimatedProps, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { turnTime, useTurn, type Turn } from '@/lib/hooks/useTurn';
-import { arrowHead, ARROW, edge, type Point } from '@/lib/tiesLayout';
+import { arrowHead, ARROW, edge, type Box, type Point } from '@/lib/tiesLayout';
+import { TIES_PACE } from '@shared/tiesPace';
 import { glide, part, settle } from '@/ui/motion';
 
-export type Box = { x: number; y: number; w: number; h: number };
-
-const SLIDE = 520;
-const JOIN = SLIDE - 60;
-const JOINING = 220;
+const { slide: SLIDE, join: JOIN, joining: JOINING, draw: DRAW, drawing: DRAWING, next: NEXT, spread: SPREAD, named: NAMED, small: SMALL } = TIES_PACE;
 const OPEN = 350;
-const DRAW = JOIN + 200;
-const DRAWING = 360;
-const NEXT = 140;
-const SPREAD = 420;
-const NAMED = 160;
-const SMALL = 0.92;
 const LENGTH = DRAW + DRAWING + SPREAD + NAMED;
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
