@@ -5395,7 +5395,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 54,
+  "line": 56,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "قصص السيرة",
@@ -5408,7 +5408,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 55,
+  "line": 57,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "الغزوات والمعارك",
@@ -5421,7 +5421,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 59,
+  "line": 61,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "كل التراجم",
@@ -5434,7 +5434,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 60,
+  "line": 62,
   "owner": "TarajimScreen",
   "key": "way",
   "label": null,
@@ -5447,7 +5447,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 64,
+  "line": 66,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "النسب",
@@ -5460,7 +5460,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 65,
+  "line": 67,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "شبكة الصلات",
@@ -5473,7 +5473,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 66,
+  "line": 68,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "حياتهم معًا",

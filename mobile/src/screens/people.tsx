@@ -12,7 +12,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { byVolume, heldGroups, searchPeople, titleFilters } from '@/lib/tarajim';
 import PersonCards from '@/components/tarajim/PersonCards';
-import ChapterScene from '@/components/stories/ChapterScene';
+import PeoplePicture from '@/components/tarajim/PeoplePicture';
 import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import { useMoreOnScroll } from '@/lib/hooks/useMoreOnScroll';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
@@ -43,7 +43,7 @@ export default function PeopleScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: group ? `ابحث في ${insideGroup(group)}` : title ? 'ابحث في هذه المجموعة' : 'ابحث في التراجم', label: 'ابحث في التراجم' }} />
       <ScrollView onScroll={event => { onScroll(event); more.onScroll(event); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: PAGE_GUTTER, paddingTop: topSpace + PAGE_GUTTER, paddingBottom: bottom, gap: 10 }}>
-        {group && !query.trim() ? <View style={{ aspectRatio: PICTURE_SHAPE, marginHorizontal: -PAGE_GUTTER, marginTop: -PAGE_GUTTER }}><ChapterScene /></View> : null}
+        {group && !query.trim() ? <View style={{ aspectRatio: PICTURE_SHAPE, marginHorizontal: -PAGE_GUTTER, marginTop: -PAGE_GUTTER }}><PeoplePicture of={title!} /></View> : null}
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{heading}</Text>
         {!group && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           <Chip label="الكل" on={!title} onPress={() => setTitle(undefined)} palette={palette} />
