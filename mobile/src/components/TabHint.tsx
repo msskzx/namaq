@@ -37,7 +37,7 @@ function Hint({ id, palette, close }: { id: HintId; palette: Palette; close: () 
   const reader = id === 'read' || id === 'fasila';
   const side = reader ? column : 0;
   const bottom = useImmersive() && reader ? tabBarBottom(insets.bottom) : space;
-  useOnChange([compact], () => { if (compact && !compactAtFirst) close(); });
+  useOnChange([compact], () => { if (compact && !compactAtFirst && !spoken) close(); });
   useAfter(SHOWN_FOR, () => { if (!spoken) close(); });
   return (
     <Animated.View entering={FadeIn.duration(400).delay(600)} exiting={FadeOut.duration(200)} pointerEvents="box-none"

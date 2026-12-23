@@ -49,12 +49,15 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
     backgroundColor: interpolateColor(progress.get(), [0, 1], [bgOff, bgOn]),
     borderColor: interpolateColor(progress.get(), [0, 1], [borderOff, borderOn]),
   }));
-  const centred = check && !Icon && count === undefined;
+  const centred = check && !Icon;
   const moving = useAnimatedStyle(() => ({
     color: interpolateColor(progress.get(), [0, 1], [wordsOff, wordsOn]),
     transform: [{ translateX: centred ? interpolate(progress.get(), [0, 1], [CHECK_ROOM, 0]) : 0 }],
   }));
-  const counting = useAnimatedStyle(() => ({ color: interpolateColor(progress.get(), [0, 1], [palette.muted, palette.ink]) }));
+  const counting = useAnimatedStyle(() => ({
+    color: interpolateColor(progress.get(), [0, 1], [palette.muted, palette.ink]),
+    transform: [{ translateX: centred ? interpolate(progress.get(), [0, 1], [CHECK_ROOM, 0]) : 0 }],
+  }));
   const checked = useAnimatedStyle(() => ({ opacity: progress.get(), transform: [{ scale: interpolate(progress.get(), [0, 1], [0.6, 1]) }] }));
   if (onClear) return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: SMALL_CHIP, paddingStart: 12, paddingEnd: 4, flexShrink: 1, borderRadius: 999, borderWidth: 1, borderColor: palette.rule }}>

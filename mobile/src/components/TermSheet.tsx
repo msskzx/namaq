@@ -5,6 +5,7 @@ import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import Button from '@/ui/Button';
 import Chip from '@/ui/Chip';
+import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import { plainName } from '@shared/quran/balaghaTerms';
 import { isOverTabs, goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
@@ -19,7 +20,7 @@ export default function TermChips({ names, palette }: { names: string[]; palette
   const term = kept ? balaghaTermNamed(kept) : undefined;
   return (
     <>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 16 }} accessibilityLabel="تعريف المصطلحات">
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: CHIP_ROW_GAP, paddingHorizontal: 16 }} accessibilityLabel="تعريف المصطلحات">
         {names.filter(name => balaghaTermNamed(name)).map(name => (
           <Chip key={name} small label={`تعريف ${plainName(name)}`} on={false} palette={palette} onPress={() => setOpen(name)} />
         ))}
