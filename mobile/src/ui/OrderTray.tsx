@@ -67,7 +67,7 @@ function Grip({ palette }: { palette: Palette }) {
   return <View pointerEvents="none" style={{ position: 'absolute', left: GRIP_AT, top: 0, bottom: 0, justifyContent: 'center' }}><GripVertical size={GRIP} color={palette.muted} /></View>;
 }
 
-export default function OrderTray({ question, picked, palette, onPick, onDraft, onRetry, onLook, onBox, pinned = false, start, header, footer }: {
+export default function OrderTray({ question, picked, palette, onPick, onDraft, onRetry, onLook, onBox, pinned = false, start, header, footer, moves = 'اسحب السورة إلى مكانها', taps }: {
   question: { key: string; choices: Choice[]; order?: string[] };
   picked: string | undefined;
   palette: Palette;
@@ -80,6 +80,8 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   start?: string;
   header?: React.ReactNode;
   footer?: React.ReactNode;
+  moves?: string;
+  taps?: string;
 }) {
   const values = question.choices.map(choice => choice.value);
   const numbers = boxNumbers(values);
@@ -196,7 +198,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
     const body = (
       <>
         {header}
-        <OrderResult right={question.order!} picked={picked} numbers={numbers} label={label} clock={clock} palette={palette} onBox={onBox}>
+        <OrderResult right={question.order!} picked={picked} numbers={numbers} label={label} clock={clock} palette={palette} onBox={onBox} taps={taps}>
           {onRetry && all.some(each => each.state !== 'right') && <View style={{ alignItems: 'flex-start' }}>
             <Button variant="primary" label="أعد الخطأ فقط" onPress={() => onRetry(sentOrder(all.map(each => each.state === 'right' ? each.right : '')))} />
           </View>}
@@ -221,7 +223,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
     <Animated.View ref={root} style={{ flex: pinned ? 1 : undefined, gap: 10 }}>
       <View style={{ paddingHorizontal: 16, gap: 10 }}>
         {header}
-        {open && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{onLook ? 'اسحب السورة إلى مكانها، واضغطها لترى بطاقتها.' : 'اسحب السورة إلى مكانها.'}</Text>}
+        {open && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{onLook ? `${moves}، واضغط لترى البطاقة.` : `${moves}.`}</Text>}
       </View>
       <Animated.ScrollView ref={scroller} animatedProps={still} onContentSizeChange={(_, height) => tall.set(height)}
         style={{ flex: pinned ? 1 : undefined }} contentContainerStyle={{ paddingHorizontal: 16 }}>

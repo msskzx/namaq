@@ -1,0 +1,531 @@
+{
+  "about": "Years the «في أي سنة كان؟» quiz never offers as a wrong choice, because a book gives them for the same event or death. Our data holds the years the Siyar gives; these are other scholars' years, also the ones a book calls weak or a slip. `things` are the quiz's keys (kind:slug). `years` lists the years; `from` and `to` stand for a span, where the book says only a caliphate or «بضع وخمسين» (the end of a caliphate is taken as its last five years). `text` is the book's words on that page. Siyar volumes are counted as in the app, with the three volumes of the sira and the caliphs first. `notAsked` holds things the quiz leaves out whole, each with why. Collected 2026-12-23: for the quiz's deaths from al-Isaba, al-Isti'ab, Usd al-Ghabah, Tahdhib al-Tahdhib, Tahdhib al-Kamal and the person's own Siyar entry; for the other events from Fath al-Bari, al-Bidayah, al-Isaba and the Siyar.",
+  "notAsked": {
+    "death:abd-al-rahman-ibn-abi-bakr": "Our data holds only year 53, which al-Dhahabi himself rejects (Siyar v5 p472: «هكذا ورخوه، ولا يستقيم»). Al-Isaba (4/276) has 58 from Ibn Hibban, and al-Bukhari's word that he died before Aishah and after Sa'd."
+  },
+  "others": [
+    {
+      "things": ["death:abu-al-darda"],
+      "years": [38, 39],
+      "book": "أسد الغابة",
+      "volume": 4,
+      "page": "307",
+      "text": "توفي بعد صفين سنة ثمان أو تسع وثلاثين"
+    },
+    {
+      "things": ["death:abu-barzah-al-aslami"],
+      "from": 65,
+      "to": 70,
+      "book": "الإصابة",
+      "volume": 6,
+      "page": "342",
+      "text": "قيل إنه بقي إلى خلافة عبد الملك، وبه جزم البخاريّ في التّاريخ الأوسط في فضل من مات بين الستين إلى السّبعين"
+    },
+    {
+      "things": ["death:abu-barzah-al-aslami"],
+      "from": 56,
+      "to": 60,
+      "book": "تهذيب التهذيب",
+      "volume": 10,
+      "page": "447",
+      "text": "مات في آخر خلافة معاوية"
+    },
+    {
+      "things": ["death:abu-jandal"],
+      "years": [11, 12],
+      "book": "الإصابة",
+      "volume": 7,
+      "page": "59",
+      "text": "واستشهد أبو جندل باليمامة"
+    },
+    {
+      "things": ["death:abu-humayd-al-saidi"],
+      "from": 51,
+      "to": 59,
+      "book": "سير أعلام النبلاء",
+      "volume": 5,
+      "page": "481",
+      "text": "تُوُفِّيَ سَنَةَ بِضْعٍ وَخَمْسِيْنَ"
+    },
+    {
+      "things": ["death:abu-dharr-al-ghifari"],
+      "years": [24],
+      "book": "الاستيعاب",
+      "volume": 4,
+      "page": "1655",
+      "text": "توفى سنة أربع وعشرين"
+    },
+    {
+      "things": ["death:abu-rafi"],
+      "from": 23,
+      "to": 40,
+      "book": "الاستيعاب",
+      "volume": 4,
+      "page": "1657",
+      "text": "وتوفى أبو رافع في خلافة عثمان بن عفان، وقيل: في خلافة على"
+    },
+    {
+      "things": ["death:abu-sufyan-ibn-al-harith"],
+      "years": [15],
+      "book": "الإصابة",
+      "volume": 7,
+      "page": "153",
+      "text": "مات سنة خمس عشرة في خلافة عمر"
+    },
+    {
+      "things": ["death:abu-qatadah-al-ansari"],
+      "years": [40],
+      "book": "الإصابة",
+      "volume": 7,
+      "page": "274",
+      "text": "مات سنة أربعين"
+    },
+    {
+      "things": ["death:abu-masud-al-badri"],
+      "from": 41,
+      "to": 60,
+      "book": "الاستيعاب",
+      "volume": 3,
+      "page": "1075",
+      "text": "بل كانت وفاته بالمدينة في خلافة معاوية"
+    },
+    {
+      "things": ["death:abu-waqid-al-laythi"],
+      "from": 41,
+      "to": 60,
+      "book": "الإصابة",
+      "volume": 7,
+      "page": "371",
+      "text": "ونقل البخاري أنه مات في خلافة معاوية"
+    },
+    {
+      "things": ["death:al-ashath-ibn-qais"],
+      "from": 41,
+      "to": 60,
+      "book": "تهذيب الكمال",
+      "volume": 3,
+      "page": "295",
+      "text": "مات فِي زمن مُعَاوِيَة"
+    },
+    {
+      "things": ["death:al-hakam-ibn-amr-al-ghifari"],
+      "years": [45],
+      "book": "الإصابة",
+      "volume": 2,
+      "page": "93",
+      "text": "فمات في القيد سنة خمس وأربعين"
+    },
+    {
+      "things": ["death:al-irbad-ibn-sariyah"],
+      "from": 64,
+      "to": 73,
+      "book": "أسد الغابة",
+      "volume": 4,
+      "page": "19",
+      "text": "توفي فِي فتنة ابْنُ الزُّبَيْر"
+    },
+    {
+      "things": ["death:al-ala-ibn-al-hadrami"],
+      "years": [14],
+      "book": "الإصابة",
+      "volume": 4,
+      "page": "445",
+      "text": "مات سنة أربع عشرة"
+    },
+    {
+      "things": ["death:al-miswar-ibn-makhramah"],
+      "years": [73],
+      "book": "الإصابة",
+      "volume": 6,
+      "page": "95",
+      "text": "مات سنة ثلاث وسبعين"
+    },
+    {
+      "things": ["death:al-miqdam-ibn-madikarib"],
+      "years": [83],
+      "book": "الإصابة",
+      "volume": 6,
+      "page": "161",
+      "text": "وقال عثمان: مات سنة ثلاث"
+    },
+    {
+      "things": ["death:jabir-ibn-abdullah"],
+      "years": [73],
+      "book": "الإصابة",
+      "volume": 1,
+      "page": "547",
+      "text": "مات سنة ثلاث"
+    },
+    {
+      "things": ["death:hassan-ibn-thabit"],
+      "years": [50],
+      "book": "الإصابة",
+      "volume": 2,
+      "page": "56",
+      "text": "وقيل خمسين"
+    },
+    {
+      "things": ["death:hassan-ibn-thabit"],
+      "from": 35,
+      "to": 39,
+      "book": "أسد الغابة",
+      "volume": 2,
+      "page": "9",
+      "text": "وتوفي حسان قبل الأربعين في خلافة علي"
+    },
+    {
+      "things": ["death:hafsa-bint-umar"],
+      "years": [27],
+      "book": "الإصابة",
+      "volume": 8,
+      "page": "87",
+      "text": "وقيل ماتت سنة سبع وعشرين"
+    },
+    {
+      "things": ["death:hakim-ibn-hizam"],
+      "years": [50, 58, 60],
+      "book": "الإصابة",
+      "volume": 2,
+      "page": "98",
+      "text": "مات سنة خمسين، وقيل سنة أربع، وقيل ثمان وخمسين وقيل سنة ستين"
+    },
+    {
+      "things": ["death:huwaytib-ibn-abd-al-uzza"],
+      "from": 56,
+      "to": 60,
+      "book": "أسد الغابة",
+      "volume": 2,
+      "page": "98",
+      "text": "ومات حويطب بالمدينة آخر خلافة معاوية"
+    },
+    {
+      "things": ["death:rabiah-ibn-al-harith"],
+      "from": 13,
+      "to": 23,
+      "book": "الإصابة",
+      "volume": 2,
+      "page": "385",
+      "text": "ومات ربيعة في خلافة عمر قبل أخويه"
+    },
+    {
+      "things": ["death:rabiah-ibn-al-harith"],
+      "years": [23],
+      "book": "الإصابة",
+      "volume": 2,
+      "page": "385",
+      "text": "مات سنة ثلاث وعشرين بالمدينة"
+    },
+    {
+      "things": ["death:zaid-ibn-arqam"],
+      "years": [61, 62],
+      "book": "أسد الغابة",
+      "volume": 2,
+      "page": "344",
+      "text": "مات بعد قتل الحسين"
+    },
+    {
+      "things": ["death:saad-ibn-ubadah"],
+      "years": [11],
+      "book": "الاستيعاب",
+      "volume": 2,
+      "page": "599",
+      "text": "بل مات سعد بن عبادة في خلافة أبى بكر سنة إحدى عشرة"
+    },
+    {
+      "things": ["death:saeed-ibn-zaid"],
+      "years": [58],
+      "book": "أسد الغابة",
+      "volume": 2,
+      "page": "478",
+      "text": "توفي سنة ثمان وخمسين بالعقيق"
+    },
+    {
+      "things": ["death:sufyan-ibn-wahb-al-khawlani"],
+      "years": [82],
+      "book": "الإصابة",
+      "volume": 3,
+      "page": "110",
+      "text": "ومات سنة اثنتين وثمانين"
+    },
+    {
+      "things": ["death:salman-al-farisi"],
+      "from": 13,
+      "to": 23,
+      "book": "أسد الغابة",
+      "volume": 2,
+      "page": "515",
+      "text": "توفي في خلافة عمر"
+    },
+    {
+      "things": ["death:salamah-ibn-al-akwa"],
+      "years": [64],
+      "book": "الإصابة",
+      "volume": 3,
+      "page": "127",
+      "text": "مات سنة أربع وستين"
+    },
+    {
+      "things": ["death:salamah-ibn-al-akwa"],
+      "from": 56,
+      "to": 60,
+      "book": "الإصابة",
+      "volume": 3,
+      "page": "127",
+      "text": "مات في آخر خلافة معاوية"
+    },
+    {
+      "things": ["death:salamah-ibn-al-akwa"],
+      "from": 80,
+      "to": 89,
+      "book": "تهذيب التهذيب",
+      "volume": 4,
+      "page": "151",
+      "text": "تأخر إلى ما بعد الثمانين"
+    },
+    {
+      "things": ["death:sahl-ibn-saad"],
+      "from": 96,
+      "to": 100,
+      "book": "تهذيب التهذيب",
+      "volume": 4,
+      "page": "253",
+      "text": "تأخر إلى سنة (٩٦) أو بعدها"
+    },
+    {
+      "things": ["death:sawdah-bint-zamah"],
+      "years": [65],
+      "book": "تهذيب التهذيب",
+      "volume": 12,
+      "page": "427",
+      "text": "وماتت سنة خمس وستين"
+    },
+    {
+      "things": ["death:shaybah-ibn-uthman"],
+      "from": 60,
+      "to": 64,
+      "book": "الإصابة",
+      "volume": 3,
+      "page": "300",
+      "text": "عاش إلى خلافة يزيد بن معاوية"
+    },
+    {
+      "things": ["death:safwan-ibn-bayda"],
+      "years": [30],
+      "book": "الإصابة",
+      "volume": 3,
+      "page": "359",
+      "text": "مات سنة ثلاثين"
+    },
+    {
+      "things": ["death:safwan-ibn-umayyah"],
+      "years": [35],
+      "book": "أسد الغابة",
+      "volume": 3,
+      "page": "25",
+      "text": "توفي مقتل عثمان بْن عفان"
+    },
+    {
+      "things": ["death:safwan-ibn-umayyah"],
+      "years": [36],
+      "book": "أسد الغابة",
+      "volume": 3,
+      "page": "26",
+      "text": "توفي وقت مسير الناس إِلَى البصرة لوقعة الجمل"
+    },
+    {
+      "things": ["death:abdullah-ibn-abi-awfa"],
+      "years": [80],
+      "book": "الإصابة",
+      "volume": 4,
+      "page": "16",
+      "text": "مات سنة ثمانين"
+    },
+    {
+      "things": ["death:abdullah-ibn-al-harith-ibn-nawfal"],
+      "years": [79],
+      "book": "الإصابة",
+      "volume": 5,
+      "page": "9",
+      "text": "قتلته السموم سنة تسع وسبعين"
+    },
+    {
+      "things": ["death:abdullah-ibn-busr"],
+      "years": [80],
+      "book": "الاستيعاب",
+      "volume": 3,
+      "page": "874",
+      "text": "مات بالشام سنة ثمانين"
+    },
+    {
+      "things": ["death:abdullah-ibn-abbas"],
+      "years": [70, 73],
+      "book": "أسد الغابة",
+      "volume": 3,
+      "page": "294",
+      "text": "مات سنة سبعين، وقيل: سنة ثلاث وسبعين"
+    },
+    {
+      "things": ["death:abdullah-ibn-umar"],
+      "years": [84],
+      "book": "الإصابة",
+      "volume": 4,
+      "page": "156",
+      "text": "مات سنة أربع وثمانين"
+    },
+    {
+      "things": ["death:abdullah-ibn-amr-ibn-al-as"],
+      "years": [55, 67, 68, 73],
+      "book": "أسد الغابة",
+      "volume": 3,
+      "page": "348",
+      "text": "سنة سبع وستين بمكة، وقيل: توفي سنة خمس وخمسين بالطائف، وقيل: سنة ثمان وستين، وقيل: سنة ثلاث وسبعين"
+    },
+    {
+      "things": ["death:abdullah-ibn-amr-ibn-al-as"],
+      "years": [69],
+      "book": "الإصابة",
+      "volume": 4,
+      "page": "167",
+      "text": "مات سنة تسع وستين"
+    },
+    {
+      "things": ["death:ubaydullah-ibn-al-abbas"],
+      "from": 60,
+      "to": 64,
+      "book": "أسد الغابة",
+      "volume": 3,
+      "page": "521",
+      "text": "توفي أيام يزيد بْن معاوية"
+    },
+    {
+      "things": ["death:utbah-ibn-abd-as-sulami"],
+      "years": [91, 92],
+      "book": "تهذيب التهذيب",
+      "volume": 7,
+      "page": "99",
+      "text": "مات سنة إحدى أو اثنتين وتسعين"
+    },
+    {
+      "things": ["death:uthman-ibn-abi-al-as"],
+      "years": [55],
+      "book": "تهذيب التهذيب",
+      "volume": 7,
+      "page": "128",
+      "text": "وأرخه ابن البرقي وخليفة ومصعب وابن قانع سنة (٥٥)"
+    },
+    {
+      "things": ["death:amr-ibn-al-as"],
+      "years": [47, 48, 51],
+      "book": "أسد الغابة",
+      "volume": 4,
+      "page": "234",
+      "text": "وقيل: سنة سبع وأربعين، وقيل: سنة ثمان وأربعين، وقيل: سنة إحدى وخمسين"
+    },
+    {
+      "things": ["death:amr-ibn-hurayth"],
+      "years": [98],
+      "book": "الإصابة",
+      "volume": 4,
+      "page": "510",
+      "text": "مات سنة ثمان وتسعين"
+    },
+    {
+      "things": ["death:fadalah-ibn-ubayd"],
+      "years": [69],
+      "book": "أسد الغابة",
+      "volume": 4,
+      "page": "347",
+      "text": "توفي سنة تسع وستين"
+    },
+    {
+      "things": ["death:fadalah-ibn-ubayd"],
+      "years": [67],
+      "book": "تهذيب التهذيب",
+      "volume": 8,
+      "page": "268",
+      "text": "مات سنة سبع وستين"
+    },
+    {
+      "things": ["death:muhammad-ibn-hatib"],
+      "years": [86],
+      "book": "الإصابة",
+      "volume": 6,
+      "page": "8",
+      "text": "مات سنة ست وثمانين"
+    },
+    {
+      "things": ["death:muhammad-ibn-maslamah"],
+      "years": [46, 47],
+      "book": "الاستيعاب",
+      "volume": 3,
+      "page": "1377",
+      "text": "وقيل: سنة ست وأربعين. وقيل: سنة سبع وأربعين"
+    },
+    {
+      "things": ["death:maslamah-ibn-mukhallad"],
+      "from": 56,
+      "to": 60,
+      "book": "الاستيعاب",
+      "volume": 3,
+      "page": "1398",
+      "text": "توفى في آخر خلافة معاوية"
+    },
+    {
+      "things": ["death:maymunah-bint-al-harith"],
+      "years": [63, 66],
+      "book": "الإصابة",
+      "volume": 8,
+      "page": "324",
+      "text": "ماتت سنة ثلاث وستين. وقيل: سنة ست وستين"
+    },
+    {
+      "things": ["death:abu-juhayfah-al-suwai"],
+      "from": 80,
+      "to": 89,
+      "book": "سير أعلام النبلاء",
+      "volume": 6,
+      "page": "203",
+      "text": "عَاشَ إِلَى مَا بَعْدَ الثَّمَانِيْنَ"
+    },
+    {
+      "things": ["event:birth-of-al-hasan"],
+      "years": [4, 5],
+      "book": "الإصابة",
+      "volume": 2,
+      "page": "60",
+      "text": "وقيل ولد سنة أربع وقيل سنة خمس"
+    },
+    {
+      "things": ["story:islam-of-abdullah-ibn-salam"],
+      "years": [8, 9],
+      "book": "سير أعلام النبلاء",
+      "volume": 5,
+      "page": "414",
+      "text": "أَسْلَمَ عَبْدُ اللهِ بنُ سَلاَمٍ قَبْلَ وَفَاةِ رَسُوْلِ اللهِ -ﷺ- بِعَامَيْنِ"
+    },
+    {
+      "things": ["story:the-prophet-visits-saad-in-his-illness"],
+      "years": [8],
+      "book": "سير أعلام النبلاء",
+      "volume": 4,
+      "page": "121",
+      "text": "مَرِضْتُ عَامَ الفَتْحِ مَرَضًا أَشْفَيْتُ مِنْهُ"
+    },
+    {
+      "things": ["story:the-people-of-the-ship", "story:a-treasure-of-paradise", "story:amir-ibn-al-akwa-at-khaybar", "story:the-marriage-of-safiyyah", "story:banu-hashim-and-banu-al-muttalib", "story:the-morning-at-khaybar", "story:midam-and-the-shamlah", "story:the-bag-of-fat-at-khaybar", "story:the-banner-at-khaybar", "story:the-din-and-the-wicked-man", "story:the-wound-of-salamah-at-khaybar"],
+      "years": [5],
+      "book": "فتح الباري",
+      "volume": 7,
+      "page": "465",
+      "text": "وَذَكَرَ الشَّيْخُ أَبُو حَامِدٍ فِي التَّعْلِيقَةِ أَنَّهَا كَانَتْ سَنَةَ خَمْسٍ"
+    },
+    {
+      "things": ["story:the-din-and-the-wicked-man"],
+      "years": [3],
+      "book": "فتح الباري",
+      "volume": 7,
+      "page": "472",
+      "text": "الْقِصَّةَ الَّتِي حَكَاهَا سَهْلُ بْنُ سَعْدٍ وَقَعَتْ بِأُحُدٍ"
+    }
+  ]
+}
