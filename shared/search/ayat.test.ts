@@ -27,6 +27,7 @@ describe('the search of the ayat', () => {
     'غلام', 'إبراهيم', 'آدم', 'موسى', 'التوراة', 'كتاب', 'مالك', 'القرآن', 'الذين امنوا', 'يا أيها الذين', 'هؤلاء', 'ماء', 'سأل', 'الملائكة', 'غفور رحيم', 'ق والقرآن',
     'الآخرة', 'بالآخرة', 'لآيات', 'الآخرين', 'الاخرة', 'الدار الآخرة', 'الذي ببكة', 'الآخرة خير لك',
     'قل رب', 'قل الحمد لله', 'لله ملك السماوات', 'لله الأسماء الحسنى', 'كم أهلكنا', 'ذي القربى', 'ذو حظ', 'تب علينا', 'هو العزيز الرحيم',
+    'لا تعقلون', 'لم يأتكم', 'إذا كنا ترابا', 'تعبدون من دون الله',
   ])('finds every ayah that the search in memory finds for «%s»', async query => {
     const found = new Set(await refs(query));
     expect(searchAyat(indexed, query, ALL).hits.map(({ key }) => key).filter(key => !found.has(key))).toEqual([]);
@@ -36,6 +37,10 @@ describe('the search of the ayat', () => {
     const { hits } = await find('الصراط المستقيم');
     expect(hits.slice(0, 2)).toEqual(['1:6', '37:118'].map(ref => ({ ref, part: 0, together: true, inside: false })));
     expect(hits[2]).toMatchObject({ together: false, inside: false });
+  });
+
+  it.each([['رب العالمين', '37:87'], ['هو العزيز الرحيم', '26:9'], ['لا تعقلون', '2:44'], ['لم يأتكم', '67:8']])('sees «%s» together in %s, whose first word has a letter joined to it', async (query, ref) => {
+    expect((await find(query)).hits.find(hit => hit.ref === ref)).toMatchObject({ together: true });
   });
 
   it('puts an ayah with the letters inside another word after those with the word', async () => {

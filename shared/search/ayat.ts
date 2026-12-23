@@ -1,3 +1,4 @@
+import { withoutQuestion } from '../quran/questionLetter';
 import { emphasizedArticle, loosen, searchable, searchQuery, spelledWords, type Level } from '../quran/searchText';
 import { areaTables, groupsOf, quoted, type HitRow, type SearchDb, type SearchGroup, type SearchItem, type SearchRequest } from './tables';
 import { askedForms, isAsked, waits, wordForms, type AskedForm, type Span } from './words';
@@ -18,6 +19,7 @@ const JOINED_TO = /^(?:[وف]َ)?[بل]ِ/;
 const TO_BEFORE_SHORT = /^[وف]?[بل](?=(?!كم|نا|له)..$)/;
 const SILENT_IN_ORDER = /[اءؤئ]|[يو](?=.)/g;
 const WEAK = /[اءؤئيو]/g;
+const JOINED_LETTERS = ['', 'ف', 'ب', 'ل', 'فب', 'فل'];
 const NO_LETTER = 'ا';
 const NO_MATCH = '""';
 
@@ -30,7 +32,10 @@ function ayahWord(printed: string): AyahWord {
   const text = unique(spelled.map(({ word }) => word));
   const without = (said: RegExp, letters: RegExp) => (said.test(printed) ? text.map(word => word.replace(letters, '')) : []);
   const article = emphasizedArticle(printed);
+  const question = withoutQuestion(printed);
+  const asked = question ? ayahWord(question) : null;
   const forms = unique([
+    ...(asked ? [...asked.text, ...asked.forms] : []),
     ...[...spelled, ...article].flatMap(wordForms), ...article.map(({ word }) => word), ...without(CALLED, CALLING), ...without(EMPHASIZED, EMPHASIS),
     ...without(JOINED_AND, AND_BEFORE_SHORT), ...without(JOINED_TO, TO_BEFORE_SHORT),
   ].filter(form => !text.includes(form)));
@@ -56,7 +61,7 @@ function askedAyah(query: string): AskedAyah | null {
   const order = strict.map((word, at) => (at === strict.length - 1 ? word.replace(WEAK, '') : word.replace(SILENT_IN_ORDER, '') || NO_LETTER)).filter(Boolean);
   return {
     typed: strict.map((word, at) => unique([word, seat[at]])),
-    order: strict.length > 1 ? quoted(order.join(' '), true) : null,
+    order: strict.length > 1 ? `(${JOINED_LETTERS.map(letters => quoted(letters + order.join(' '), true)).join(' OR ')})` : null,
     strict: strict.map((word, at) => [...formsOf(word, at), ...formsOf(seat[at], at)]),
     loose: loose.map(formsOf),
   };
