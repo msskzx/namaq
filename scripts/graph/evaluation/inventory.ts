@@ -15,7 +15,7 @@ import { APP_FILES, entryFor } from '../../build/appFiles';
 import { readManifest } from '../../build/manifest';
 
 const auxiliaryOutputs = new Map([
-  ['phone:db', /^shared\/db\.lock\.json$/],
+  ['model:tarjama', /^shared\/data\/tarajim\/tarjama\.json$/],
   ['hadith:forty', /^data\/hadith\/forty\.json$/],
   ['lexicon:maqayis', /^shared\/data\/lexicon\/maqayis\.(js|d\.ts)$/],
   ['quran:kashshaf', /^shared\/data\/quran\/kashshaf\.(js|d\.ts)$/],

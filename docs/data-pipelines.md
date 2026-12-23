@@ -485,42 +485,15 @@ one rule for a story's people: the build database's `story_person` rows and the 
 `stories.json` both come from it, so a person with only the marker is in neither (owner card, 2026-12-20). The marker
 itself is listed in `data/unsourced-values.json`, which fails CI when it grows, so a new one is never dropped unseen.
 
-**The phone database** (data plan step 8, PR 1): `npm run phone:db`, the last builder of `data:build`, writes
-`.cache/phone/namaq.db` (not committed) from the build database: the same schema with its keys and checks, the views
-turned into plain tables with declared types (`battle_roster`, `link_end`, `person_tie` and the views they read; `link_end`
-holds each link once), indexes on the columns readers look up by, and the check-only tables (`record`,
-`standing_referent`, `unquoted`) left out. Its committed record is `shared/db.lock.json`: each table's row count, a hash
-of its rows sorted by every column, and a hash of its schema and indexes, so a renamed column or a dropped index shows
-in the diff too. It hashes rows, not the file's bytes, which change with the SQLite inside Node. The
-manifest's stale test rebuilds it, so a pull request that changes any table shows which ones. Nothing in the app reads
-the file yet.
+**The phone database** on the migration branch comes from `npm run phone:db`. This builds the graph and selects
+Preview revisions for [one SQLite file](../scripts/graph/phone.ts). When the research package is already current,
+`npm run graph:phone` runs just the selection and phone build. Metro copies `.cache/graph/phone/namaq.db` into
+the bundle. Restart Metro after a rebuild. The app opens the content database read-only. Personal data lives separately.
 
-**Content tables** (step 8, PR 2): every data file the app bundles (`mobile/src/lib/appData.ts`) is in the file too, one
-row per item, keyed by the item's own key (person and story slug, ayah key, mutashabih and tree id, hadith number, a
-tafsir passage's `surah:from-to`). Each row's `body` is the item's JSON as its builder wrote it, and `ord` keeps the
-file's order (it is the rowid); `content_file` holds what is left of each file with its collections taken out. `scripts/phone/content.ts`
-names the tables, and `readContent` puts a file back together from them. The test rebuilds every file from its rows and
-compares it with the file, and fails when `appData.ts` loads a file the database leaves out. These are only the nine
-files `appData.ts` loads at start-up; the other app data files that `scripts/build/appFiles.ts` lists (battles, the
-forty, units, places, the Sahih indexes, the Quran files…) are still static imports, and step 9 moves each into the
-database with its area's reader. Typed columns arrive area by area as step 9 switches the readers.
-
-A body table copies facts the model tables also hold (`link` beside `link_end`, `person` beside `person_tie`), so each
-one ends: when step 9 switches its area's reader to typed columns built from the model tables, the body table goes in
-the same PR, and step 10 removes the JSON file. Until then the stale test keeps both built from the same data. **Shipping it** (step 8, PR 3): the `expo update` workflow runs `npm run phone:db` before it publishes, and Metro
-copies `.cache/phone/namaq.db` into `mobile/.appdata/` as an asset (`mobile/metro.config.js`). Only the native bundle
-requires it (`mobile/src/lib/phoneDb.native.ts`), so the web build and its UI tests never need the file. A native
-`expo start` needs `npm run phone:db` once first; Metro says so when the file is missing. After the bundled JSON loads, the app copies the asset to
-`namaq-<asset md5>.db.part`, checks its size against the asset and only then renames it to `namaq-<asset md5>.db`, so a
-copy cut off by a kill or a full disk never takes the real name (expo-sqlite's own import copies in place and skips a
-file that exists). It deletes every other `namaq-*.db` copy and leftover part (`staleDatabases` in `shared/phoneDb.ts`),
-so an update never reads an older database, opens it with `PRAGMA query_only = ON`, and reads one count of people.
-When that open fails it reports it, copies again once, and reports a second failure («phone database: open»). Nothing reads it yet; step 9's first reader, tarajim, does. An update downloads
-the file only when its bytes change (about 7.5 MB compressed), and the JSON it repeats stays until step 10.
-
-Readers must not trust `NOT NULL` on the derived tables: it is observed from today's rows, not declared. A known
-failure parked in `data/known-failures.json` still ships its row. The manifest's stale test rebuilds
-`.cache/phone/namaq.db` in place.
+The graph writer checks the selected entities, facts, relationships and supporting evidence after reopening
+the database. It verifies the People presentation before replacing the previous file. The remaining startup assets
+are listed in [appDataFiles.json](../shared/appDataFiles.json) until their callers move. The catalog build
+database still serves the remaining builders. It is never packaged as a second phone database.
 
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,

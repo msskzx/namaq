@@ -3,7 +3,6 @@ import { dirname,join,normalize } from 'node:path';
 import { preProcessFile } from 'typescript';
 import { APP_FILES,entryFor } from '../../build/appFiles';
 import { readManifest } from '../../build/manifest';
-import { CONTENT } from '../../phone/content';
 
 function directImports(files:Set<string>){
   const users=new Map<string,Set<string>>();
@@ -28,7 +27,7 @@ function directImports(files:Set<string>){
 
 export function readerInventory(){
   const builds=readManifest();
-  const files=new Set([...Object.keys(APP_FILES),...CONTENT.map(x=>x.file)]);
+  const files=new Set(Object.keys(APP_FILES));
   const builders=Object.entries(builds).map(([builder,build])=>{
     const outputs=Object.keys(build.outputs);
     const keys=[...new Set(outputs.map(path=>entryFor(path)??path))];
@@ -38,7 +37,6 @@ export function readerInventory(){
   const imports=directImports(files);
   const readers=[...files].sort().map(key=>({
     key,source:APP_FILES[key],imports:[...imports.get(key)??[]],
-    tables:CONTENT.filter(row=>row.file===key).flatMap(row=>row.parts.map(p=>p.table)),
     downstream:builders.filter(b=>b.inputs.some(path=>(entryFor(path)??path)===key)).map(b=>b.builder),
   }));
   return {builders,readers};

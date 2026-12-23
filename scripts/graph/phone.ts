@@ -1,3 +1,4 @@
+import {deepStrictEqual as equal} from 'node:assert';
 import {tarjamaOf} from '../../src/lib/model/tarjama';
 import {siyarPages} from '../../src/lib/model/siyarPages';
 import {phoneBiographies} from './phoneBiographies';
@@ -12,8 +13,10 @@ import {presentPeople} from '../../src/lib/model/appPeople';
 import type {ProfileEntry} from '../../src/lib/model/profile';
 import type {PersonTie} from '../../src/lib/model/buildDatabase';
 import {keyOf} from '../../src/lib/knowledge/evidence';
-import {openPackage} from './assembly/package';
-import {canonical,digest,type Graph} from './assembly/records';
+import {openPackage,verify} from './assembly/package';
+import {enrich} from './assembly/build';
+import {buildHistory} from './assembly/core';
+import {canonical,digest,ordered,type Graph} from './assembly/records';
 import {jsonWriter} from './writers/json';
 import {sqliteWriter} from './writers/sqlite';
 import {previewSubset,readerSelection,previewDecisions} from './assembly/readerSelection';
@@ -54,7 +57,8 @@ async function presentation(graph:Graph,selection:ReturnType<typeof readerSelect
     const predicate=claims.get(ref)?.assertion.predicate;
     if(predicate===fact.predicate||predicate==='title'&&fact.predicate==='name.laqab')add(ref,e.id);
   }
-  for(const edge of graph.relations)for(const ref of edge.evidence)add(ref,edge.from,edge.to);
+  const shown=new Set(['CHILD_OF','SIBLING_OF','MARRIED','COMPANION_OF','PATERNAL_COUSIN','PARTICIPATED_IN','ABSENT_FROM','REVEALED_ABOUT','ABOUT_AYAH']);
+  for(const edge of graph.relations)if(shown.has(edge.kind))for(const ref of edge.evidence)add(ref,edge.from,edge.to);
   const order=new Map(folders.flatMap(f=>f.units.flatMap(u=>u.assertions.map(a=>u.unit.id+'#'+a.id))).map((id,i)=>[id,i]));
   ties.sort((a,b)=>order.get(a.unit+'#'+a.assertion)!-order.get(b.unit+'#'+b.assertion)!);
   const profiles=new Map<string,ProfileEntry[]>();
@@ -72,28 +76,30 @@ async function presentation(graph:Graph,selection:ReturnType<typeof readerSelect
   return people;
 }
 
+async function inputGraph(){
+  if(process.argv.includes('--snapshot'))return openPackage('.cache/graph/research/pages',jsonWriter,'research');
+  const graph=ordered(enrich(await buildHistory(),true));
+  verify(graph,graph);
+  return {graph,build:digest(canonical(graph))};
+}
+
 async function buildPhone(){
-  const {graph,build}=openPackage('.cache/graph/research/pages',jsonWriter,'research');
+  const {graph,build}=await inputGraph();
   const selection=readerSelection(graph,previewDecisions(graph));
   const subset=previewSubset(graph,selection);
-  const people=new Set(subset.entities.filter(e=>e.kind==='PERSON').map(e=>e.id));
-  const relations=subset.relations.filter(r=>people.has(r.from)&&['CHILD_OF','SIBLING_OF','MARRIED','COMPANION_OF','PATERNAL_COUSIN','PARTICIPATED_IN','ABSENT_FROM','REVEALED_ABOUT','ABOUT_AYAH'].includes(r.kind));
-  const targets=new Set(relations.map(r=>r.to));
-  const entities=subset.entities.filter(e=>people.has(e.id)||targets.has(e.id)).map(e=>people.has(e.id)?e:{...e,facts:[]});
-  const refs=new Set([...entities.flatMap(e=>[...e.attestations,...e.facts.flatMap(f=>f.evidence)]),...relations.flatMap(r=>[...r.evidence,...r.qualifiers.flatMap(q=>q.evidence)])]);
-  const evidence=subset.evidence.filter(row=>refs.has(row.evidence.id));
-  const witnesses=subset.witnesses.filter(w=>refs.has(w.id));
-  const {schema,projection,target}=subset;
-  const header={schema,projection,target,witnesses};
-  const selected={...header,entities,relations,evidence};
-  const profiles=await presentation(selected,selection);
+  const {entities,relations,evidence,...header}=subset;
+  equal(entities.map(e=>e.id),graph.entities.map(e=>e.id));
+  equal(relations.map(e=>e.id),graph.relations.map(e=>e.id));
+  const profiles=await presentation(subset,selection);
   const edition=siyarPages();
   const readings=profiles.map(p=>[keyOf('PERSON',p.slug),tarjamaOf(p,edition)] as const);
   const root='.cache/graph/phone';
   mkdirSync(root,{recursive:true});
   const dir=mkdtempSync(join(root,'build-'));
   try{
-    await sqliteWriter.write(dir,header,digest(canonical({build,profiles,readings})),[{kind:'entities',records:entities},{kind:'relations',records:relations},{kind:'evidence',records:evidence}]);
+    const fingerprint=digest(canonical({build,profiles,readings}));
+    await sqliteWriter.write(dir,header,fingerprint,[{kind:'entities',records:entities},{kind:'relations',records:relations},{kind:'evidence',records:evidence}]);
+    equal(digest(canonical(sqliteWriter.read(dir,fingerprint))),digest(canonical(subset)));
     const path=join(dir,'content.sqlite');
     const db=new DatabaseSync(path);
     try{
@@ -104,7 +110,7 @@ async function buildPhone(){
       await phoneBiographies(db,profiles);
     }finally{db.close();}
     renameSync(path,join(root,'namaq.db'));
-    console.log({target,build,profiles:profiles.length,relations:relations.length});
+    console.log({target:header.target,build,entities:entities.length,profiles:profiles.length,relations:relations.length});
   }finally{rmSync(dir,{recursive:true,force:true});}
 }
 void buildPhone();

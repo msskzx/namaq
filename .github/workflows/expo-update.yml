@@ -32,6 +32,7 @@ jobs:
             mobile/package-lock.json
 
       - run: npm ci
+      - run: npm run inputs:fetch
       - name: Build the phone database
         run: npm run phone:db
       - run: npm ci
