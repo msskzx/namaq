@@ -268,16 +268,17 @@ test.describe('a new user', () => {
 
   test('counts a card as seen only once the reader rests on it', async ({ page }) => {
     await open(page, '/');
-    const heading = page.getByRole('heading', { name: 'جزء اليوم', exact: true });
-    await expect(heading).toBeAttached();
+    const cards = page.getByRole('button', { name: 'احفظ البطاقة' });
     const shown = () => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('feed-shown') ?? '{}')).length);
-    const drawn = await page.getByRole('button', { name: 'احفظ البطاقة' }).count();
+    await expect.poll(() => cards.count()).toBeGreaterThan(2);
     expect(await shown()).toBe(0);
+    const { width, height } = page.viewportSize()!;
+    await page.mouse.move(width / 2, height / 2);
     await expect(async () => {
-      await page.mouse.wheel(0, 400);
+      await page.mouse.wheel(0, height / 2);
       await expect.poll(shown, { timeout: 2000 }).toBeGreaterThan(0);
     }).toPass();
-    expect(await shown()).toBeLessThan(drawn);
+    expect(await shown()).toBeLessThan(await cards.count());
   });
 
   test('the home buttons open their pages', async ({ page }) => {
