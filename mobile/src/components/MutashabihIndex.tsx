@@ -71,7 +71,7 @@ export default function MutashabihIndex({ pieces, surah, onSurah, onOpen, palett
   const under = top - useTopBarSpace();
   return (
     <View style={{ flex: 1 }}>
-      <UnderBar leaves at={under} style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
+      <UnderBar at={under} style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
         <BarStrip counts={counts} picked={surahs[page] - 1} onPick={at => onSurah(at + 1)} name={at => surahName(at + 1)} pill={false} height={STRIP - 6} label="مواضع المتشابه في كل سورة" palette={palette} />
       </UnderBar>
       <Pager data={surahs} index={page} onIndex={at => onSurah(surahs[at])} keyOf={String}

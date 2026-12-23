@@ -26,7 +26,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `OathScholarChips` | ‹›:1 | [صفحة الآية](ayah.md) | [components/OathScholars.tsx:20](../../mobile/src/components/OathScholars.tsx#L20) |
+| `OathScholarChips` | ‹›:1 | [صفحة الآية](ayah.md) | [components/OathScholars.tsx:21](../../mobile/src/components/OathScholars.tsx#L21) |
 
 ## Sheets
 

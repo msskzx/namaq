@@ -33,7 +33,7 @@ export function Group({ title, children, palette }: { title: string; children: R
   return (
     <View style={{ gap: 8 }}>
       <Text style={{ color: palette.muted, fontSize: 14 }}>{title}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{children}</View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: 8 }}>{children}</View>
     </View>
   );
 }
@@ -83,7 +83,7 @@ export function FilterFields({ draft, setDraft, palette, compare = false, sort =
             onPick={n => { (openEnd === 'from' ? pickFrom : pickTo)(n); setOpenEnd(null); }} />}
         </View>;
       })()}
-      {pickList.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {pickList.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: 8 }}>
         {pickList.map(item => <Chip check key={item.n} label={item.label} on={draft.picked.includes(item.n)} palette={palette}
           onPress={() => setDraft({ ...draft, picked: draft.picked.includes(item.n) ? draft.picked.filter(n => n !== item.n) : [...draft.picked, item.n] })} />)}
       </View>}

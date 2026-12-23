@@ -19,6 +19,7 @@ import TapRow from '@/ui/TapRow';
 import Card, { useInsideCard } from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
+import { FadeEdge } from '@/ui/FadeCut';
 import LoadingDots from '@/ui/LoadingDots';
 import Sheet from '@/ui/Sheet';
 import { ThreadList, ThreadRow } from '@/ui/ThreadList';
@@ -210,6 +211,7 @@ export function rahmanTeaser(): { by: string; words: Passage; source: string } |
 
 const CARD_RATIO = 5 / 4;
 const CARD_MOST_OF_SCREEN = 0.6;
+const COVER_FADE = 72;
 
 export function RahmanCard({ palette, width, onPress, sources = false, bleed = false }: { palette: Palette; width: number; onPress?: () => void;
   sources?: boolean; bleed?: boolean }) {
@@ -221,6 +223,7 @@ export function RahmanCard({ palette, width, onPress, sources = false, bleed = f
     <ForcePalette value={RAHMAN_PAPER}>
       <View style={{ width, height: box, overflow: 'hidden', backgroundColor: RAHMAN_PAPER.paper, alignItems: 'center', direction: 'rtl' }}>
         <RahmanCover width={width} />
+        <FadeEdge height={COVER_FADE} palette={RAHMAN_PAPER} />
       </View>
     </ForcePalette>
   );

@@ -57,6 +57,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'party-room', app: ['(tabs)/(quizzes)/quiz/party/[code].tsx'], web: ['quizzes/party/[code]'] },
   { id: 'cards-review', web: ['quran/cards-review'], only: { side: 'web', why: 'review-tool', note: 'the owner\'s review of every tree and compare card' } },
   { id: 'question-bank', web: ['quizzes/questions'], only: { side: 'web', why: 'review-tool', note: 'the owner\'s review of the question bank' } },
+  { id: 'not-found', app: ['+not-found.tsx'], only: { side: 'app', why: 'other-form', note: 'an address the app does not know; Next.js draws the website\'s own page for it' } },
   { id: 'tree-sizes', app: ['tree-sizes.tsx'], only: { side: 'app', why: 'review-tool', note: 'a measuring tool for scripts, not a screen people open' } },
   { id: 'sources', web: ['sources', 'sources/[slug]'] },
   { id: 'about', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/about.tsx'], web: ['about'] },

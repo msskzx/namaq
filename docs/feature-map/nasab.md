@@ -30,7 +30,7 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `Box` | (onPress) | [الترجمة](person.md) | [components/NasabTree.tsx:39](../../mobile/src/components/NasabTree.tsx#L39) |
-| `NasabScreen` | (back) | [التراجم](tarajim.md) | [screens/nasab.tsx:36](../../mobile/src/screens/nasab.tsx#L36) |
+| `NasabScreen` | (back) | [التراجم](tarajim.md) | [screens/nasab.tsx:37](../../mobile/src/screens/nasab.tsx#L37) |
 
 ## Sheets
 

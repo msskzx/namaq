@@ -74,6 +74,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/privacy`, name: 'سياسة الخصوصية', section: 'الرئيسية', from: [['الإعدادات', 'سياسة الخصوصية']] },
   { file: `${IN_EVERY_TAB}/attributions`, name: 'المصادر والتراخيص', section: 'الرئيسية', from: [['الإعدادات', 'المصادر والتراخيص']] },
   { file: `${IN_EVERY_TAB}/startup`, name: 'زمن الفتح', section: 'الرئيسية', from: [['الإعدادات', 'زمن الفتح']] },
+  { file: '+not-found', name: 'صفحة غير موجودة', section: 'خارج الشريط', covers: 'an address the app does not know, with only a way home', unlinked: 'an old or mistyped link opens it' },
   { file: 'tree-sizes', name: 'مقاسات الأشجار', section: 'خارج الشريط', covers: 'a tool for measuring the trees, not a page of the app', unlinked: 'npm run tree-sizes opens it to measure every tree' },
 ];
 
@@ -88,7 +89,7 @@ export function urlNamed(name) {
 }
 
 export function nameAt(pathname) {
-  const match = SCREENS.find(screen => new RegExp(`^${urlOf(screen.file).replace(/\[[^\]]+\]/g, '[^/]+')}/?$`).test(pathname));
+  const match = SCREENS.find(screen => new RegExp(`^${urlOf(screen.file).replace('+', '\\+').replace(/\[[^\]]+\]/g, '[^/]+')}/?$`).test(pathname));
   return match?.name ?? null;
 }
 

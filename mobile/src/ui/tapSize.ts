@@ -1,4 +1,6 @@
 export const MIN_TAP = 44;
+export const SMALL_CHIP = 32;
+export const CHIP_ROW_GAP = MIN_TAP - SMALL_CHIP;
 
 export type Slop = { top: number; bottom: number; left: number; right: number };
 
