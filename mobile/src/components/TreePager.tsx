@@ -105,7 +105,7 @@ function CardTools({ palette, onRotate, onView, onAround }: { palette: Palette; 
   ];
   return (
     <CardStrip label="أدوات البطاقة">
-      {tools.map((tool, at) => <StripHalf key={tool.key} rule={at > 0} Icon={tool.Icon} name={tool.name} label={tool.label} on={tool.on} color={palette.ink} onColor={palette.accent} onPress={tool.onPress} />)}
+      {tools.map(tool => <StripHalf key={tool.key} Icon={tool.Icon} name={tool.name} label={tool.label} on={tool.on} color={palette.ink} onColor={palette.accent} onPress={tool.onPress} />)}
     </CardStrip>
   );
 }

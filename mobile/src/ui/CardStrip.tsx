@@ -24,12 +24,11 @@ export function StripHalf({ Icon, name, label, color, onColor = color, on, rule 
   const palette = usePalette();
   const tone = filled ? palette.onAccent : on ? onColor : color;
   const words = tone === palette.accent ? palette.ink : tone;
-  return (<>
-    {rule && <View style={{ width: StyleSheet.hairlineWidth, backgroundColor: palette.rule }} />}
+  return (
     <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }}
       style={({ pressed }) => ({ flex: 1, minHeight: CARD_STRIP, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.6 : 1, ...(filled && { ...fillStyle(palette, true), borderBottomLeftRadius: INNER_CORNER, ...(rule ? {} : { borderBottomRightRadius: INNER_CORNER }) }) })}>
       <Text style={{ fontSize: 17, color: words, fontWeight: on ? '700' : '400' }}>{name}</Text>
       <Icon size={20} color={tone} strokeWidth={on ? 2.25 : 2} />
     </Tap>
-  </>);
+  );
 }

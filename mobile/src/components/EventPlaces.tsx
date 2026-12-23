@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { scheduleOnRN } from 'react-native-worklets';
 import { Text } from '@/ui/Text';
 import { ArrowLeftRight, Send } from 'lucide-react-native';
-import { rangeText, type EventView, type Place } from '@shared/quran/prophets/story';
+import { type EventView, type Place } from '@shared/quran/prophets/story';
 import { compareTargetsFor, type CompareTarget } from '@/lib/compare';
 import { setIntent } from '@/lib/intent';
 import { readAyah } from '@/lib/openReader';
@@ -13,6 +13,7 @@ import { shareCard } from '@/lib/shareImage';
 import { type Palette } from '@/lib/theme';
 import CompareTargetsSheet from './CompareTargetsSheet';
 import PlaceText from './PlaceText';
+import AyahPlace from './quran/text/AyahPlace';
 import { groupColor } from './StoryMap';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import { goTo } from '@/lib/ways';
@@ -24,6 +25,8 @@ import { sourcesOf } from '@/ui/SourceLine';
 import { storySources } from '@shared/quran/pieceSources';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useTabSwipeHold } from '@/ui/TabSwipe';
+
+const placeKeys = (place: Place) => place.segments.flatMap(part => part.lines.map(line => `${place.surah}:${line.ayah}`));
 
 const SWIPE = 60;
 const FLICK = 600;
@@ -73,10 +76,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
     <CardPicture palette={palette} gap={4} pad={CARD_PAD} width={width} sources={placeSources(place)}>
       <Text style={{ color: groupColor(palette, event.phase), fontSize: 13, fontWeight: '600' }}>{phase}</Text>
       <Text style={{ color: palette.ink, fontSize: 19, fontWeight: '700', lineHeight: 30 }}>{event.title}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '600' }}>{place.name}</Text>
-        <Text style={{ flex: 1, color: palette.muted, fontSize: 13 }}>{place.segments.map(g => rangeText(g.range)).join('، ')}</Text>
-      </View>
+      <AyahPlace keys={placeKeys(place)} read="none" edge={CARD_PAD} palette={palette} />
       <PlaceText place={place} palette={palette} />
     </CardPicture>
   ) });
@@ -97,22 +97,19 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
       </View>}
       {places.map(place => (
         <View key={place.surah} style={{ gap: 4 }} onLayout={e => onLayoutPlace(place.surah, e.nativeEvent.layout.y)}>
-          <CardWithRow palette={palette} gap={4} picked={focus === place.surah}
+          <CardWithRow palette={palette} pad={0} clip picked={focus === place.surah}
             source={placeSources(place)}
-            lead={readable && <IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place.name} في المصحف`} onPress={() => readAyah(`${place.surah}:${place.segments[0].range[0]}`)} />}
+            whole={readable && <IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place.name} في المصحف`} onPress={() => readAyah(`${place.surah}:${place.segments[0].range[0]}`)} />}
             row={readable && <>
               <CompareButton place={place} targets={targets.filter(t => t.lead !== t.other && (t.lead === place.surah || t.other === place.surah))} onChoose={setChoosing} palette={palette} />
               <IconButton name="شارك" Icon={Send} label={`شارك ${place.name}`} onPress={() => share(place)} />
             </>}>
-            {focus === place.surah && <Text style={{ color: groupColor(palette, event.phase), fontSize: 13, fontWeight: '600' }}>{event.title}</Text>}
-            {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القصة'} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '600' }}>{place.name}</Text>
-              <Text style={{ flex: 1, color: palette.muted, fontSize: 13 }}>{place.segments.map(g => rangeText(g.range)).join('، ')}</Text>
-            </OpenPart> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '600' }}>{place.name}</Text>
-              <Text style={{ flex: 1, color: palette.muted, fontSize: 13 }}>{place.segments.map(g => rangeText(g.range)).join('، ')}</Text>
-            </View>}
-            <PlaceText place={place} palette={palette} />
+            {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القصة'}><AyahPlace keys={placeKeys(place)} read="none" palette={palette} /></OpenPart>
+              : <AyahPlace keys={placeKeys(place)} read={readable ? 'tap' : 'none'} label={`افتح ${place.name} في المصحف`} palette={palette} />}
+            <View style={{ paddingHorizontal: CARD_PAD, paddingVertical: 8, gap: 4 }}>
+              {focus === place.surah && <Text style={{ color: groupColor(palette, event.phase), fontSize: 13, fontWeight: '600' }}>{event.title}</Text>}
+              <PlaceText place={place} palette={palette} />
+            </View>
           </CardWithRow>
         </View>
       ))}

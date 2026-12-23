@@ -1,11 +1,10 @@
 import { View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { ayahRuns } from '@shared/quran/ayahRuns';
-import { placesLabel } from '@shared/quran/branches';
 import type { Palette } from '@/lib/theme';
-import { surahNames } from '@/lib/branches';
-import { Text } from '@/ui/Text';
 import AyahFlow, { AyahWords } from './AyahFlow';
+import AyahPlace from './AyahPlace';
+import OpenPart from '@/ui/OpenPart';
 import type { AyahMenuKeys } from '@/ui/AyahMenuPress';
 
 type LitAyah = { key?: string; words: string[]; lit: [number, number][]; number?: number; forgot?: (word: number) => boolean; saved?: boolean };
@@ -23,29 +22,25 @@ function Flow({ ayat, menu, palette }: { ayat: LitAyah[]; menu: AyahMenuKeys; pa
   );
 }
 
-function RunHead({ keys, palette }: { keys: string[]; palette: Palette }) {
-  const line = <View style={{ flex: 1, height: 1, backgroundColor: palette.rule }} />;
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 6 }}>
-      {line}
-      <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 14 }}>{placesLabel(keys, surahNames)}</Text>
-      {line}
-    </View>
-  );
-}
-
-export default function LitAyat({ ayat, menu, named = false, palette }: { ayat: LitAyah[];
-  menu: AyahMenuKeys; named?: boolean; palette: Palette }) {
+export default function LitAyat({ ayat, menu, named = false, read = 'none', readLabel, note, edge = 0, onOpen, palette }: { ayat: LitAyah[];
+  menu: AyahMenuKeys; named?: boolean; read?: 'tap' | 'none'; readLabel?: (keys: string[]) => string; note?: string; edge?: number; onOpen?: { onPress: () => void; hint: string }; palette: Palette }) {
   const runs = ayahRuns(ayat, ayah => ayah.key);
-  if (runs.length === 1 && !named) return <Flow ayat={ayat} menu={menu} palette={palette} />;
+  const flow = (run: LitAyah[], keys: AyahMenuKeys) => {
+    const text = <Flow ayat={run} menu={keys} palette={palette} />;
+    return onOpen ? <OpenPart {...onOpen}>{text}</OpenPart> : text;
+  };
+  if (runs.length === 1 && !named) return flow(ayat, menu);
   return (
-    <View style={{ gap: 4 }}>
-      {runs.map((run, r) => (
-        <View key={run[0].key ?? r} style={{ gap: 4 }}>
-          <RunHead keys={run.flatMap(ayah => (ayah.key ? [ayah.key] : []))} palette={palette} />
-          <Flow ayat={run} menu={runMenu(menu, run)} palette={palette} />
-        </View>
-      ))}
+    <View style={{ gap: 8 }}>
+      {runs.map((run, r) => {
+        const keys = run.flatMap(ayah => (ayah.key ? [ayah.key] : []));
+        return (
+          <View key={run[0].key ?? r} style={{ gap: 6 }}>
+            <AyahPlace keys={keys} read={read} label={readLabel?.(keys)} note={r === 0 ? note : undefined} edge={edge} palette={palette} />
+            {flow(run, runMenu(menu, run))}
+          </View>
+        );
+      })}
     </View>
   );
 }

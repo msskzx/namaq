@@ -4,12 +4,11 @@ import { num } from '@shared/quran/arabicNumber';
 import { CONDITION_NOTES, CONDITION_SPANS, conditionLines, type OpeningCard, type OpeningWord } from '@shared/quran/openingKinds';
 import { Text } from '@/ui/Text';
 import Reference from '@/ui/Reference';
-import { Tap } from '@/ui/Tap';
 import Folded from '@/ui/Folded';
 import { ayahOf, surahNames } from '@/lib/branches';
-import { readAyah } from '@/lib/openReader';
 import type { Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
+import AyahPlace from '@/components/quran/text/AyahPlace';
 
 const words = (key: string) => ayahOf(key)?.words ?? [];
 
@@ -55,19 +54,18 @@ function Conditions({ surah, after, palette }: { surah: number; after: number; p
   );
 }
 
-export function OpeningRows({ card, palette, still, conditions, under }: { card: OpeningCard; palette: Palette; still?: boolean;
+export function OpeningRows({ card, palette, still, conditions, under, edge = 16 }: { card: OpeningCard; palette: Palette; still?: boolean; edge?: number;
   conditions?: boolean; under?: (surah: number) => React.ReactNode }) {
   const [lit, setLit] = useState<string | null>(null);
   const light = still ? undefined : { lit, onWord: (link: string) => setLit(now => (now === link ? null : link)) };
   return <>
-    {card.rows.map((row, r) => {
+    {card.rows.map(row => {
       const ends = row.words.flatMap(word => ('end' in word ? [word.end] : []));
+      const part = card.parts?.find(each => each.surahs[0] === row.surah);
       return (
-        <View key={row.surah} style={{ paddingVertical: 6, borderTopWidth: r ? 1 : 0, borderColor: `${palette.rule}55` }}>
-          {card.parts?.find(part => part.surahs[0] === row.surah) && <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '700', textAlign: 'right', paddingBottom: 2 }}>{card.parts.find(part => part.surahs[0] === row.surah)!.label}</Text>}
-          <Tap disabled={still} onPress={() => readAyah(`${row.surah}:1`)} accessibilityRole="link" accessibilityLabel={`افتح ${surahNames[row.surah]} في المصحف`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text style={{ color: palette.muted, fontSize: 14 }}>{surahNames[row.surah]}</Text>
-          </Tap>
+        <View key={row.surah} style={{ paddingTop: part ? 8 : 0, paddingBottom: 8 }}>
+          {part && <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '700', textAlign: 'right', paddingBottom: 6 }}>{part.label}</Text>}
+          <AyahPlace keys={ends.map(end => `${row.surah}:${end}`)} at={`${row.surah}:1`} read={still ? 'none' : 'tap'} role="link" label={`افتح ${surahNames[row.surah]} في المصحف`} edge={edge} pad={edge} style={{ marginBottom: 6 }} palette={palette} />
           <Ayah surah={row.surah} words={row.words} menu={ends.map(end => `${row.surah}:${end}`)} palette={palette} light={light} />
           {under?.(row.surah)}
           {conditions && CONDITION_SPANS[row.surah] && <Folded credit="الشرط وجوابه" bare palette={palette}><Conditions surah={row.surah} after={Math.max(...ends)} palette={palette} /></Folded>}

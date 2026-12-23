@@ -2,18 +2,14 @@ import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { SharedCard } from '@/ui/CardShare';
 import { sourcesOf } from '@/ui/SourceLine';
-import Chip from '@/ui/Chip';
-import { num } from '@shared/quran/arabicNumber';
 import { partLit } from '@shared/quran/quranText/bands';
 import { exampleLead, exampleRest, exampleSource, termPassage, termSource, type BalaghaTerm, type TermExample, type TermQuote } from '@shared/quran/balaghaTerms';
 import type { Passage } from '@shared/bookText';
 import { surahNames } from '@/lib/branches';
 import { placesLabel } from '@shared/quran/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
-import { openMushaf } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import LitAyat from './quran/text/LitAyat';
-import { useLinked } from '@/lib/linksOff';
 import Preserved from '@/ui/Preserved';
 import EdgeBar from '@/ui/EdgeBar';
 import { balaghaExampleWords } from '@shared/quran/balaghaBooks';
@@ -45,14 +41,16 @@ export function TermQuotes({ term, head, palette }: { term: BalaghaTerm;
   );
 }
 
+const EDGE = 14;
+
 export const ayatName = (ayat: string[]) => placesLabel(ayat, surahNames);
 
 export function Said({ palette, children }: { palette: Palette; children: React.ReactNode }) {
   return <EdgeBar tone={palette.rule} width={2}>{children}</EdgeBar>;
 }
 
-export function ExampleAyat({ example, named = false, palette }: { example: Pick<TermExample, 'entry' | 'ayat'>; named?: boolean; palette: Palette }) {
-  return <LitAyat named={named} ayat={example.ayat.map(key => ({ key, words: ayahMushafWords(key), lit: partLit(balaghaExampleWords(example, key), ayahMushafWords(key).length), number: Number(key.split(':')[1]) }))} menu={example.ayat} palette={palette} />;
+export function ExampleAyat({ example, read, palette }: { example: Pick<TermExample, 'entry' | 'ayat'>; read: boolean; palette: Palette }) {
+  return <LitAyat named read={read ? 'tap' : 'none'} readLabel={keys => `افتح ${ayatName(keys)} في المصحف`} edge={EDGE} ayat={example.ayat.map(key => ({ key, words: ayahMushafWords(key), lit: partLit(balaghaExampleWords(example, key), ayahMushafWords(key).length), number: Number(key.split(':')[1]) }))} menu={example.ayat} palette={palette} />;
 }
 
 export function ExampleView({ example, size = 18, selectable = true, palette }: { example: TermExample & { inDefinition?: boolean }; size?: number; selectable?: boolean; palette: Palette }) {
@@ -61,27 +59,22 @@ export function ExampleView({ example, size = 18, selectable = true, palette }: 
   return (
     <View style={{ gap: 6 }}>
       {lead && <Said palette={palette}><BookWords passage={lead} palette={palette} size={size} selectable={selectable} /></Said>}
-      <ExampleAyat example={example} named palette={palette} />
+      <ExampleAyat example={example} read={selectable} palette={palette} />
       {rest && <Said palette={palette}><BookWords passage={rest} palette={palette} size={size} selectable={selectable} /></Said>}
     </View>
   );
 }
 
 export function TermExampleCard({ example, head, palette }: { example: TermExample & { inDefinition?: boolean }; head?: React.ReactNode; palette: Palette }) {
-  const linked = useLinked();
+  const leads = !example.inDefinition && !!exampleLead(example);
   const note = example.inDefinition && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>ذكرها في كلامه المنقول في التعريف أعلاه.</Text>;
   return (
-    <SharedCard uncapped="home" palette={palette} pad={[10, 14]} gap={6} source={sourcesOf([exampleSource(example)])} shareHead={head} shareLabel={`شارك المثال ${ayatName(example.ayat)}`}
-      saves={{ kind: 'itqan', item: String(example.entry), text: `مثال من الإتقان: ${ayatName(example.ayat)}` }} row={
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 4 }}>
-        {example.ayat.map(key => {
-          const [surah, number] = key.split(':').map(Number);
-          const name = `${surahNames[surah] ?? num(surah)} ${num(number)}`;
-          return <Chip key={key} small label={name} on={false} palette={palette} accessibilityLabel={linked ? `افتح ${name} في المصحف` : undefined} role={linked ? 'button' : 'text'} onPress={linked ? () => openMushaf(key) : undefined} />;
-        })}
-      </View>}>
-      <ExampleView example={example} palette={palette} />
-      {note}
+    <SharedCard uncapped="home" palette={palette} pad={[0, EDGE]} clip source={sourcesOf([exampleSource(example)])} shareHead={head} shareLabel={`شارك المثال ${ayatName(example.ayat)}`}
+      saves={{ kind: 'itqan', item: String(example.entry), text: `مثال من الإتقان: ${ayatName(example.ayat)}` }}>
+      <View style={{ paddingTop: leads ? 10 : 0, paddingBottom: 10, gap: 6 }}>
+        <ExampleView example={example} palette={palette} />
+        {note}
+      </View>
     </SharedCard>
   );
 }

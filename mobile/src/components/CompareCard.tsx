@@ -14,14 +14,14 @@ import CompareTree from './CompareTree';
 import { Gap, PartRule, Silent, StartRule } from './StoryParts';
 import type { Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
-import { COMPARE_CARD, oneText, sideTitle, sideView, writtenLinks, type SideName } from '@shared/quran/compareCardLook';
+import AyahPlace from './quran/text/AyahPlace';
+import { COMPARE_CARD, oneText, sideView, writtenLinks, type SideName } from '@shared/quran/compareCardLook';
 import { nextSpeed, useReadAlong } from './useReadAlong';
 import VideoSheet from './VideoSheet';
 import { shareCard } from '@/lib/shareImage';
 import TreeIcon from './TreeIcon';
 import { cardVideoPage } from '@/lib/compareVideo';
 import { goTo } from '@/lib/ways';
-import { readAyah } from '@/lib/openReader';
 import { compareMatrixOnly } from '@shared/quran/compareViews';
 import IconButton, { StandardButton } from '@/ui/IconButton';
 import { ChoiceSheet, type Choice } from '@/ui/ChoiceSheet';
@@ -78,32 +78,9 @@ function RunningAyat({ ayat, surah, before, after, palette, light, lane = false 
   );
 }
 
+const keysOf = (name: SideName) => name.numbers.map(number => `${name.surah}:${number}`);
 const readAt = (name: SideName, side: CardSide, selected: number) =>
   (name.listed ? `${side.surah}:${name.numbers[selected] ?? name.numbers[0]}` : sideKeys(side)[0]);
-
-function SideHead({ label, at, palette, group, bare = false }: { label: string; at: string; palette: Palette; group?: string; bare?: boolean }) {
-  const read = `اقرأ ${label} في المصحف`;
-  const [side, setSide] = useState(0);
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-      {!bare && <View onLayout={event => setSide(event.nativeEvent.layout.width)} style={{ position: 'absolute', right: 0, flexDirection: 'row-reverse', alignItems: 'center', zIndex: 1 }}>
-        <IconButton name="اقرأ" Icon={FEATURE_ICON.mushaf} label={read} onPress={() => readAyah(at)} size="small" />
-        {group && <IconButton name="المتشابهات" Icon={TreeIcon} label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: group } })} size="small" />}
-      </View>}
-      <Text style={{ flex: 1, color: palette.muted, fontSize: COMPARE_CARD.labelSize, textAlign: 'center', paddingHorizontal: bare ? 0 : side + 4, minHeight: 30, lineHeight: 30 }}>{label}</Text>
-    </View>
-  );
-}
-
-function LaneHead({ label, at, palette, group, bare = false }: { label: string; at: string; palette: Palette; group?: string; bare?: boolean }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 30 }}>
-      <Text style={{ color: palette.muted, fontSize: COMPARE_CARD.labelSize, textAlign: 'center', flexShrink: 1 }}>{label}</Text>
-      {!bare && <IconButton name="اقرأ" Icon={FEATURE_ICON.mushaf} label={`اقرأ ${label} في المصحف`} onPress={() => readAyah(at)} size="small" />}
-      {!bare && group && <IconButton name="المتشابهات" Icon={TreeIcon} label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: group } })} size="small" />}
-    </View>
-  );
-}
 
 const lightFor = (lit: string | null, step: ReadStep | undefined, side: number, number: number, onWord: (link: string) => void, written: Set<string>): Light =>
   ({ lit, reading: step && step.side === side && step.ayah === number ? step.word : undefined, onWord, written });
@@ -172,6 +149,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, headed = false
 
   const scale = useSharedValue(1);
   const popped = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+  const inner = { paddingHorizontal: COMPARE_CARD.padding, paddingVertical: 8 };
   const lastTap = useRef(0);
   const tap = () => {
     const now = Date.now();
@@ -182,13 +160,20 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, headed = false
     } else lastTap.current = now;
   };
 
-  const side = (cardSide: CardSide, i: 0 | 1, headedSide: boolean) => {
+  const place = (i: 0 | 1, still: boolean, half = false) => {
+    const { name } = sideView(card, i, selected, []);
+    return <AyahPlace keys={keysOf(name)} at={readAt(name, sides[i], selected)} read={still ? 'none' : 'tap'} pad={half ? 10 : COMPARE_CARD.padding} style={half && { flex: 1 }} palette={palette} />;
+  };
+  const halves = (still: boolean) => <View style={{ flexDirection: 'row', gap: 2 }}>{place(0, still, true)}{place(1, still, true)}</View>;
+
+  const side = (cardSide: CardSide, i: 0 | 1, still: boolean) => {
     const view = sideView(card, i, selected, folded);
     const light = (ayah: CardAyah) => lightFor(lit, step, i, ayah.number, onWord, written);
     const many = card.many && card.many.side === i && !view.refrain;
     return (
-      <View key={i} style={{ gap: many ? COMPARE_CARD.optionsGap : COMPARE_CARD.sideGap }}>
-        {!headedSide && <SideHead label={sideTitle(view.name, surahName)} at={readAt(view.name, cardSide, selected)} palette={palette} group={i === 0 ? card.group : undefined} bare={!!onOpen} />}
+      <View key={i}>
+        {place(i, still)}
+        <View style={{ ...inner, gap: many ? COMPARE_CARD.optionsGap : COMPARE_CARD.sideGap }}>
         {view.back && <Text style={{ color: palette.muted, fontSize: COMPARE_CARD.noteSize, textAlign: 'right' }}>قبلُ في السورة</Text>}
         {view.pieces.map((piece, k) => {
           switch (piece.kind) {
@@ -215,11 +200,12 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, headed = false
             }
           }
         })}
+        </View>
       </View>
     );
   };
 
-  const besideBody = (headedSide: boolean) => {
+  const besideBody = (still: boolean) => {
     const lane = (cardSide: CardSide, i: 0 | 1, wide = false) => {
       const stretches = cardSide.ayat.reduce<CardAyah[][]>((all, ayah) => {
         const last = all[all.length - 1];
@@ -243,19 +229,13 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, headed = false
         <View style={{ flex: 1 }}>{render(1)}</View>
       </View>
     );
+    const backs = ([0, 1] as const).map(i => sideView(card, i, selected, []).back);
     return <>
+      {halves(still)}
+      <View style={{ ...inner, gap: COMPARE_CARD.gap }}>
       {pickers}
-      {(!headedSide || ([0, 1] as const).some(i => sideView(card, i, selected, []).back)) && <View style={{ flexDirection: 'row', gap: 9 }}>
-        {([0, 1] as const).map(i => {
-          const view = sideView(card, i, selected, []);
-          const cardSide = sides[i];
-          return (
-            <View key={i} style={{ flex: 1 }}>
-              {!headedSide && <LaneHead label={sideTitle(view.name, surahName)} at={readAt(view.name, cardSide, selected)} palette={palette} group={i === 0 ? card.group : undefined} bare={!!onOpen} />}
-              {view.back && <Text style={{ color: palette.muted, fontSize: COMPARE_CARD.noteSize, textAlign: 'center' }}>قبلُ في السورة</Text>}
-            </View>
-          );
-        })}
+      {backs.some(Boolean) && <View style={{ flexDirection: 'row', gap: 9 }}>
+        {backs.map((back, i) => <Text key={i} style={{ flex: 1, color: palette.muted, fontSize: COMPARE_CARD.noteSize, textAlign: 'center' }}>{back ? 'قبلُ في السورة' : ''}</Text>)}
       </View>}
       {besideRows(sides).map((row, r) => {
         const shut = !!parts && folded.includes(r);
@@ -278,6 +258,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, headed = false
           </View>
         );
       })}
+      </View>
     </>;
   };
 
@@ -293,39 +274,39 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, headed = false
     </View>
   );
 
-  const oneBody = (headedSide: boolean) => one && (
-    <View style={{ gap: COMPARE_CARD.sideGap }}>
-      {!headedSide && <SideHead label={one.map(name => sideTitle(name, surahName)).join('؛ ')} at={readAt(one[0], card.sides[0], 0)} palette={palette} group={card.group} bare={!!onOpen} />}
+  const oneBody = (still: boolean) => one && <>
+    <AyahPlace keys={one.flatMap(keysOf)} at={readAt(one[0], card.sides[0], 0)} read={still ? 'none' : 'tap'} pad={COMPARE_CARD.padding} palette={palette} />
+    <View style={inner}>
       <RunningAyat ayat={sides[0].ayat} surah={sides[0].surah} before={around?.before[0]} after={around?.after[0]} palette={palette} light={() => ({ lit: null })} />
     </View>
-  );
-  const bodyOf = (headedSide: boolean) => (
-      one ? oneBody(headedSide) : tree ? <>
-        {pickers}
-        {parts ? rowSides(sides).map((row, r) => (
-          <View key={r} style={{ gap: 4 }}>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {sides.map((cardSide, i) => (
-                <View key={i} style={{ flex: 1 }}>
-                  <PartRule label={folded.includes(r) && row[i].ayat.length ? runsLabel(cardSide.rows![r]) : undefined} folded={folded.includes(r)} onToggle={() => toggle(r)} name={partName(cardSide, r)} palette={palette} />
-                </View>
-              ))}
-            </View>
-            {!folded.includes(r) && <CompareTree sides={row} palette={palette} empty={[silentNote(row[0].surah), silentNote(row[1].surah)]} />}
+  </>;
+  const treeBody = (still: boolean) => <>
+    {halves(still)}
+    <View style={{ ...inner, gap: COMPARE_CARD.gap }}>
+      {pickers}
+      {parts ? rowSides(sides).map((row, r) => (
+        <View key={r} style={{ gap: 4 }}>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {sides.map((cardSide, i) => (
+              <View key={i} style={{ flex: 1 }}>
+                <PartRule label={folded.includes(r) && row[i].ayat.length ? runsLabel(cardSide.rows![r]) : undefined} folded={folded.includes(r)} onToggle={() => toggle(r)} name={partName(cardSide, r)} palette={palette} />
+              </View>
+            ))}
           </View>
-        )) : <CompareTree sides={sides} palette={palette} around={around} />}
-      </> : beside ? besideBody(headedSide) : <>
-        {side(card.sides[0], 0, headedSide)}
-        <Rule dashed={card.sides[0].surah === card.sides[1].surah} color={palette.rule} />
-        {side(card.sides[1], 1, headedSide)}
-      </>
-  );
+          {!folded.includes(r) && <CompareTree sides={row} palette={palette} empty={[silentNote(row[0].surah), silentNote(row[1].surah)]} />}
+        </View>
+      )) : <CompareTree sides={sides} palette={palette} around={around} />}
+    </View>
+  </>;
+  const bodyOf = (still: boolean) => (one ? oneBody(still) : tree ? treeBody(still) : beside ? besideBody(still) : <>
+    {side(card.sides[0], 0, still)}
+    {side(card.sides[1], 1, still)}
+  </>);
   const cardFrame = { backgroundColor: palette.card, borderWidth: COMPARE_CARD.border, borderColor: palette.rule, borderRadius: COMPARE_CARD.radius, overflow: 'hidden' as const };
-  const cardBox = { ...cardFrame, padding: COMPARE_CARD.padding, gap: COMPARE_CARD.gap };
   const link = card.book ? tanasubLink(card.book) : undefined;
   const sources = useMemo(() => (link ? sourcesOf([tanasubSource(link)]) : []), [link]);
-  const quote = link && <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right', writingDirection: 'rtl', borderTopWidth: tree ? 0 : 1, borderTopColor: palette.rule, paddingTop: 6 }}>«{link.text}»</Text>;
-  const share = () => shareCard({ content: width => <View style={{ width, gap: 6 }}><View style={cardBox}>{bodyOf(false)}{quote}</View><PictureRefs sources={sources} palette={palette} /></View>, onVideo: record, onPageVideo });
+  const quote = link && <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right', writingDirection: 'rtl', borderTopWidth: tree ? 0 : 1, borderTopColor: palette.rule, paddingTop: 6, marginHorizontal: COMPARE_CARD.padding, marginBottom: COMPARE_CARD.padding }}>«{link.text}»</Text>;
+  const share = () => shareCard({ content: width => <View style={{ width, gap: 6 }}><View style={cardFrame}>{bodyOf(true)}{quote}</View><PictureRefs sources={sources} palette={palette} /></View>, onVideo: record, onPageVideo });
   const saveButton = <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'إزالة من المحفوظة' : 'حفظ'} onPress={() => toggleCardSaved(card)} on={saved} fill
     render={icon => <Animated.View style={popped}><Bookmark {...icon} /></Animated.View>} />;
   const switchView: Choice | null = matrixOnly ? null : { key: 'view', name: view === 'tree' ? 'المصفوفة' : 'الشجرة', label: view === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة', Icon: view === 'tree' ? GalleryHorizontal : TreeIcon,
@@ -344,15 +325,15 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, headed = false
     <View style={{ gap: 4 }}>
       {link && <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right', paddingHorizontal: 6 }}>{TANASUB_KIND}</Text>}
       <View style={cardFrame}>
-        <Tap onPress={tap} accessibilityHint="انقر مرتين للحفظ" style={{ padding: COMPARE_CARD.padding, gap: COMPARE_CARD.gap }}>
+        <Tap onPress={tap} accessibilityHint="انقر مرتين للحفظ">
           {headed && !read.studio
-            ? <CutWindow most={Math.round(screen * CARD_CAP_SHARE)} fade={CARD_FADE} palette={palette} gap={COMPARE_CARD.gap}>{bodyOf(true)}</CutWindow>
-            : bodyOf(headed)}
+            ? <CutWindow most={Math.round(screen * CARD_CAP_SHARE)} fade={CARD_FADE} palette={palette}>{bodyOf(false)}</CutWindow>
+            : bodyOf(false)}
           {quote}
         </Tap>
         {!read.studio && (
           <CardStrip label="أدوات البطاقة">
-            {tools.map((tool, at) => <StripHalf key={tool.key} rule={at > 0} Icon={tool.Icon} name={tool.name} label={tool.label} on={tool.on}
+            {tools.map(tool => <StripHalf key={tool.key} Icon={tool.Icon} name={tool.name} label={tool.label} on={tool.on}
               color={palette.ink} onColor={palette.accent} onPress={tool.onPress} />)}
           </CardStrip>
         )}

@@ -11,6 +11,7 @@ import { surahName } from '@shared/quran/surahNames';
 import { ayahMushafTokens } from '@/lib/mushaf';
 import { washOf, type Palette } from '@/lib/theme';
 import LitAyat from './quran/text/LitAyat';
+import AyahPlace from './quran/text/AyahPlace';
 import OpenPart from '@/ui/OpenPart';
 import { QuranWord } from './quran/text/AyahFlow';
 import { whoReads, type WordDifference } from '@shared/quran/qiraat';
@@ -33,6 +34,8 @@ export function QiraatWord({ word, palette, bare = false, inset = 14, mark, aske
   });
   return bare ? <View style={{ paddingHorizontal: inset }}>{rows}</View> : <Card palette={palette} pad={[0, 14]}>{rows}</Card>;
 }
+
+const EDGE = 14;
 
 function QiraatPlace({ ayah, words, mark, bare = false, named = true, palette, onOpen, hint }: { ayah: string;
   words?: readonly number[];
@@ -58,17 +61,15 @@ function QiraatPlace({ ayah, words, mark, bare = false, named = true, palette, o
   );
   const text = <LitAyat ayat={[{ key: ayah, words: tokens.filter(word => word !== '۞'), lit, number }]} menu={ayah} palette={palette} />;
   const body = (
-    <View style={{ gap: 4 }}>
-      {named && (onOpen
-        ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القراءات'}><Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`${surahName(surah)} ${num(number)}`}</Text></OpenPart>
-        : <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`${surahName(surah)} ${num(number)}`}</Text>)}
+    <View style={{ gap: 6, paddingTop: named || bare ? 0 : 10, paddingBottom: bare ? 0 : 10 }}>
+      {named && <AyahPlace keys={[ayah]} edge={EDGE} palette={palette} />}
       {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القراءات'}>{text}</OpenPart> : text}
       {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القراءات'} style={{ gap: 4 }}>{readings}</OpenPart> : readings}
     </View>
   );
-  return bare ? <View style={{ paddingHorizontal: 14 }}>{body}</View> : (
-    <SharedCard uncapped="home" palette={palette} pad={[10, 14]} source={sourcesOf(qiraatSources(ayah))} shareLabel={`شارك قراءات ${surahName(surah)} ${num(number)}`}
-      shareHead={<ShareHead title={`${surahName(surah)} ${num(number)}`} sub="القراءات العشر" palette={palette} />}
+  return bare ? <View style={{ paddingHorizontal: EDGE }}>{body}</View> : (
+    <SharedCard uncapped="home" palette={palette} pad={[0, EDGE]} clip source={sourcesOf(qiraatSources(ayah))} shareLabel={`شارك قراءات ${surahName(surah)} ${num(number)}`}
+      shareHead={<ShareHead title="القراءات العشر" palette={palette} />}
       saves={{ kind: 'note-qiraat', item: ayah, text: `القراءات في ${surahName(surah)} ${num(number)}` }}>{body}</SharedCard>
   );
 }
