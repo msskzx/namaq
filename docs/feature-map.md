@@ -301,8 +301,8 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `PreviewBody` | (onPress) | [متشابهات القرآن](feature-map/branches.md) | [components/AyahPreviewSheet.tsx:39](../mobile/src/components/AyahPreviewSheet.tsx#L39) |
 | `PreviewBody` | (onPress) | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:39](../mobile/src/components/AyahPreviewSheet.tsx#L39) |
 | `TafsirPassage` | (onPress) | [الكتاب](feature-map/book.md) | [components/AyahPreviewSheet.tsx:71](../mobile/src/components/AyahPreviewSheet.tsx#L71) |
-| `Itqan` | افتح ‹› ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/BalaghaSheet.tsx:99](../mobile/src/components/BalaghaSheet.tsx#L99) |
-| `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:156](../mobile/src/components/BalaghaSheet.tsx#L156) |
+| `Itqan` | افتح ‹› ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/BalaghaSheet.tsx:98](../mobile/src/components/BalaghaSheet.tsx#L98) |
+| `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:155](../mobile/src/components/BalaghaSheet.tsx#L155) |
 | `CompareCard` | افتح في المتشابهات | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:315](../mobile/src/components/CompareCard.tsx#L315) |
 | `ErrorBoundary` | الرئيسية | [الرئيسية](feature-map/home.md) | [components/CrashScreen.tsx:26](../mobile/src/components/CrashScreen.tsx#L26) |
 | `BookAnswers` | اقرأ كلام ‹› كاملًا في ‹› | [الكتاب](feature-map/book.md) | [components/MutashabihFace.tsx:50](../mobile/src/components/MutashabihFace.tsx#L50) |

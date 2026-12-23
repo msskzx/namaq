@@ -27,7 +27,7 @@ export function PlaceName({ keys, note, palette }: { keys: string[]; note?: stri
 }
 
 export function PlaceBand({ children, edge = 0, style, palette }: { children: React.ReactNode; edge?: number; style?: StyleProp<ViewStyle>; palette: Palette }) {
-  return <View {...({ dir: 'rtl' } as object)} style={[{ direction: 'rtl', flexDirection: 'row', alignItems: 'stretch', marginHorizontal: -edge, backgroundColor: washOf(palette, 'cardHead') }, style]}>{children}</View>;
+  return <View testID="ayah-place" {...({ dir: 'rtl' } as object)} style={[{ direction: 'rtl', flexDirection: 'row', alignItems: 'stretch', marginHorizontal: -edge, backgroundColor: washOf(palette, 'cardHead') }, style]}>{children}</View>;
 }
 
 const ROW = { flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: PLACE_HEIGHT, paddingVertical: 6 } as const;

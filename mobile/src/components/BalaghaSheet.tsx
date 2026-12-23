@@ -47,11 +47,10 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
   const [surah, number] = ayah.split(':').map(Number);
   const tabs = !inline || both;
   const book = tabs ? shown : paragraphs.length ? 'itqan' : 'kashshaf';
+  const lit = <LitAyat ayat={[{ words, lit: partLit(span, words.length) }]} menu={false} palette={palette} />;
   const body = (
     <>
-      <Card palette={palette} pad={[10, 14]}>
-        <LitAyat ayat={[{ words, lit: partLit(span, words.length) }]} menu={false} palette={palette} />
-      </Card>
+      {inline ? <View style={{ paddingTop: 10 }}>{lit}</View> : <Card palette={palette} pad={[10, 14]}>{lit}</Card>}
       {tabs && <Tabs options={(['itqan', 'kashshaf'] as const).map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setSpan([]); onShown?.(book); }} palette={palette} />}
       {book === 'itqan'
         ? <Itqan paragraphs={paragraphs} words={words} palette={palette} onSpan={setSpan} onTerm={onTerm} onClose={onClose} inline={inline} />

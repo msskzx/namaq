@@ -96,7 +96,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
         </View>
       </View>}
       {places.map(place => (
-        <View key={place.surah} style={{ gap: 4 }} onLayout={e => onLayoutPlace(place.surah, e.nativeEvent.layout.y)}>
+        <View key={place.surah} style={{ gap: 4, marginHorizontal: headed ? -16 : 0 }} onLayout={e => onLayoutPlace(place.surah, e.nativeEvent.layout.y)}>
           <CardWithRow palette={palette} pad={0} clip picked={focus === place.surah}
             source={placeSources(place)}
             whole={readable && <IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place.name} في المصحف`} onPress={() => readAyah(`${place.surah}:${place.segments[0].range[0]}`)} />}
