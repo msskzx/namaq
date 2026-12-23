@@ -5,7 +5,7 @@ import type { sahihChapters } from '../assembly/sahih';
 
 export function sahihReader(db:DatabaseSync,book:SahihSlug){
   const chapter=db.prepare('SELECT record FROM kitab WHERE book=? AND n=?');
-  const number=db.prepare('SELECT record FROM report_number r JOIN evidence e ON r.ref=e.id WHERE r.book=? AND r.n=?');
+  const number=db.prepare('SELECT record FROM report_number r JOIN source_record e ON r.ref=e.id WHERE r.book=? AND r.n=?');
   return {
     kitab(n:number):ReturnType<typeof sahihChapters>[number]|undefined{
       const row=chapter.get(book,n);

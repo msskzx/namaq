@@ -1,3 +1,4 @@
+import { evidenceSchema } from '../writers/evidence';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
 import { quranStudyReader } from '../../../mobile/src/lib/graph/quranStudy';
@@ -19,7 +20,7 @@ it('keeps branch references, reviewed omissions, word positions and attributed c
   const db = new DatabaseSync(':memory:');
   try {
     db.exec(`CREATE TABLE ayah(address TEXT PRIMARY KEY, surah INTEGER, verse INTEGER, page INTEGER, ref TEXT);
-      CREATE TABLE evidence(id TEXT PRIMARY KEY, record TEXT);
+      ${evidenceSchema}
       CREATE TABLE mushaf_page(page INTEGER PRIMARY KEY, record TEXT)`);
     const verse = db.prepare('INSERT INTO ayah VALUES (?, ?, ?, ?, ?)');
     const evidence = db.prepare('INSERT INTO evidence VALUES (?, ?)');

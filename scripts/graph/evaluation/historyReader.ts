@@ -1,3 +1,4 @@
+import { resolvePassages, type PassageRow } from '../../../mobile/src/lib/graph/passages';
 import { nodeGraphDb } from '../nodeGraphDb';
 import { biographyEvidence } from '../../../shared/biographyEvidence';
 import type { DatabaseSync } from 'node:sqlite';
@@ -46,10 +47,11 @@ export function historyReader(db: DatabaseSync) {
     return { id, facts: properties(id), links: links(id) };
   }
 
+  const resolve = resolvePassages(sourceDb.getAllSync<PassageRow>('SELECT * FROM source_passage'));
   function source(ref: string) {
-    const row = sourceDb.getFirstSync<{ record: string }>('SELECT record FROM evidence WHERE id = ?', ref);
+    const row = sourceDb.getFirstSync<{ record: string }>('SELECT record FROM source_record WHERE id = ?', ref);
     if (!row) throw new Error('missing source ' + ref);
-    const data: RecordSource = JSON.parse(row.record);
+    const data = resolve<RecordSource>(JSON.parse(row.record));
     if (('evidence' in data ? data.evidence?.id : data.witness?.id) !== ref) throw new Error('wrong source ' + ref);
     return data;
   }

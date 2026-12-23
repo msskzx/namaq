@@ -1,7 +1,9 @@
+import { evidenceSchema, evidenceWriter } from './evidence';
+import { resolvePassages, type PassageRow } from '../../../mobile/src/lib/graph/passages';
 import { sahihSchema,readKitabs,writeKitabs,reportIndexes } from './sahih';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
-import { canonical, type Writer } from '../assembly/records';
+import { canonical, type Graph, type Writer } from '../assembly/records';
 import type { Fact, Some } from '../../../src/lib/knowledge/types';
 
 import type { Witness } from '../assembly/books';
@@ -19,11 +21,11 @@ function dictionaryRows({payload,id}:Witness){
 const schema = `
 PRAGMA foreign_keys=ON;
 PRAGMA journal_mode=DELETE;
-PRAGMA page_size=4096;
+PRAGMA page_size=16384;
 BEGIN IMMEDIATE;
 PRAGMA defer_foreign_keys=ON;
 CREATE TABLE metadata(header TEXT NOT NULL, build TEXT NOT NULL);
-CREATE TABLE entity(id TEXT PRIMARY KEY, kind TEXT NOT NULL) STRICT;
+CREATE TABLE entity(id TEXT PRIMARY KEY, kind TEXT NOT NULL) STRICT, WITHOUT ROWID;
 CREATE TABLE event_reader(event TEXT PRIMARY KEY REFERENCES entity, record TEXT NOT NULL CHECK(json_valid(record))) STRICT;
 CREATE TABLE story(event TEXT PRIMARY KEY REFERENCES entity, ordinal INTEGER UNIQUE NOT NULL, chapter TEXT NOT NULL,
  tags TEXT NOT NULL CHECK(json_valid(tags)), search TEXT NOT NULL, place TEXT CHECK(place IS NULL OR json_valid(place)), reports TEXT NOT NULL CHECK(json_valid(reports))) STRICT;
@@ -40,7 +42,7 @@ CREATE TABLE dictionary_entry(book TEXT NOT NULL, ordinal INTEGER NOT NULL, head
 CREATE INDEX dictionary_heading ON dictionary_entry(book,heading,ordinal);
 CREATE TABLE dictionary_root(book TEXT NOT NULL, root TEXT NOT NULL, ref TEXT NOT NULL REFERENCES dictionary_entry(ref),
  PRIMARY KEY(book,root)) STRICT;
-CREATE TABLE evidence(id TEXT PRIMARY KEY, record TEXT NOT NULL CHECK(json_valid(record))) STRICT;
+${evidenceSchema}
 CREATE INDEX commentary_range ON evidence(
  json_extract(record,'$.witness.payload.surah'),json_extract(record,'$.witness.payload.from'),
  json_extract(record,'$.witness.payload.to'),json_extract(record,'$.witness.payload.ordinal'))
@@ -87,12 +89,12 @@ export const sqliteWriter:Writer = {
         stories.forEach(({event,chapter,tags,search,place,reports},i)=>insert.run(event,i,chapter,canonical(tags),search,place?canonical(place):null,canonical(reports)));
       }
       db.prepare('INSERT INTO metadata VALUES (?,?)').run(canonical({...metadata,...(mushaf&&{mushaf:{pinned:mushaf.pinned}})}),build);
+      const evidence = evidenceWriter(db);
       if (witnesses) {
-        const insert = db.prepare('INSERT INTO evidence VALUES (?,?)');
         const entry=db.prepare('INSERT INTO dictionary_entry VALUES (?,?,?,?,?,?)');
         const root=db.prepare('INSERT INTO dictionary_root VALUES (?,?,?)');
         for (const witness of witnesses) {
-          insert.run(witness.id,canonical({witness}));
+          evidence.book(witness);
           const rows=dictionaryRows(witness);
           if(!rows)continue;
           entry.run(...rows.entry);
@@ -101,7 +103,6 @@ export const sqliteWriter:Writer = {
       }
       const entity = db.prepare('INSERT INTO entity VALUES (?,?)');
       const relation = db.prepare('INSERT INTO relation VALUES (?,?,?,?)');
-      const evidence = db.prepare('INSERT INTO evidence VALUES (?,?)');
       const fact = db.prepare('INSERT INTO fact VALUES (?,?,?,?,?,?)');
       const cite = db.prepare('INSERT INTO citation VALUES (?,?,?,?,?)');
       function support(subject:string|null, edge:string|null, refs:Some<string>, facts:Fact[]) {
@@ -120,7 +121,7 @@ export const sqliteWriter:Writer = {
           relation.run(r.id,r.kind,r.from,r.to);
           support(null,r.id,r.evidence,r.qualifiers);
         }
-        if (batch.kind === 'evidence') for (const r of batch.records) evidence.run(r.evidence.id,canonical(r));
+        if (batch.kind === 'evidence') for (const r of batch.records) evidence.assertion(r);
       }
       db.exec('COMMIT');
     } finally { db.close(); }
@@ -140,7 +141,8 @@ export const sqliteWriter:Writer = {
         db.prepare('SELECT * FROM fact WHERE '+column+'=? ORDER BY ordinal').all(id).map(row=>({
           id:String(row.id),predicate:String(row.predicate),value:JSON.parse(String(row.value)),evidence:refs('property',String(row.id)),
         }));
-      const records = db.prepare('SELECT record FROM evidence ORDER BY id').all().map(e=>JSON.parse(String(e.record)));
+      const resolve = resolvePassages(db.prepare('SELECT * FROM source_passage').all() as PassageRow[]);
+      const records = db.prepare('SELECT record FROM source_record ORDER BY id').all().map(e=>resolve<{ witness: Witness } | Graph['evidence'][number]>(JSON.parse(String(e.record))));
       const events=db.prepare('SELECT event,record FROM event_reader ORDER BY event').all().map(row=>({
         event:String(row.event),...JSON.parse(String(row.record)),
       }));
@@ -148,7 +150,7 @@ export const sqliteWriter:Writer = {
         event:String(row.event),chapter:String(row.chapter),tags:JSON.parse(String(row.tags)),
         search:String(row.search),...row.place!==null&&{place:JSON.parse(String(row.place))},reports:JSON.parse(String(row.reports)),
       }));
-      const witnesses = records.flatMap(r=>r.witness ? [r.witness] : []);
+      const witnesses = records.flatMap(r=>'witness' in r ? [r.witness] : []);
       const metadata=JSON.parse(String(db.prepare('SELECT header FROM metadata').get()?.header));
       const pages=db.prepare('SELECT * FROM mushaf_page ORDER BY page').all().map(row=>{
         const page=JSON.parse(String(row.record));
@@ -194,7 +196,7 @@ export const sqliteWriter:Writer = {
         relations:db.prepare('SELECT * FROM relation ORDER BY id').all().map(r=>({
           id:r.id,kind:r.kind,from:r.source,to:r.target,evidence:refs('edge',String(r.id)),qualifiers:facts('edge',String(r.id)),
         })),
-        evidence:records.filter(r=>!r.witness),
+        evidence:records.filter(r=>!('witness' in r)),
       };
     } finally { db.close(); }
   },

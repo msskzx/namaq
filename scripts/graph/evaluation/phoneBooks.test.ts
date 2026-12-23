@@ -1,3 +1,4 @@
+import { evidenceSchema } from '../writers/evidence';
 import { rajabFeedPassages } from '../../../shared/hadith';
 import { rajabItem } from '../../../shared/feedItems';
 import { graphHadithScenes } from '../../../mobile/src/lib/graph/hadithScenes';
@@ -21,7 +22,7 @@ import { nodeGraphDb } from '../nodeGraphDb';
 it('reads the printed Forty selections, grades and Jibril scenes from the numbered Sahih routes and authored books', async () => {
   const db = new DatabaseSync(':memory:');
   try {
-    db.exec(sahihSchema + 'CREATE TABLE evidence(id TEXT PRIMARY KEY,record TEXT NOT NULL)');
+    db.exec(sahihSchema + evidenceSchema);
     const put = db.prepare('INSERT INTO evidence VALUES (?,?)');
     const number = db.prepare('INSERT INTO report_number VALUES (?,?,?)');
     for (const book of ['bukhari', 'muslim'] as const) {

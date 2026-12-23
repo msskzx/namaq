@@ -1,3 +1,4 @@
+import { resolvePassages, type PassageRow } from '../../../../mobile/src/lib/graph/passages';
 import { readFileSync,writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -115,9 +116,10 @@ export async function experiment() {
     const evidence=records.find(r=>r.evidence.id===edge.evidence[0])!.evidence;
     const quote=evidence.statements[0].quotes[0];
     assert.equal(quote.printing.slug,edition);
+    const resolve=resolvePassages(db.prepare('SELECT * FROM source_passage').all() as PassageRow[]);
     const existing=matches.flatMap(m=>db.prepare('SELECT record FROM evidence JOIN citation ON ref=id WHERE edge=?').all(m.id));
     for (const row of existing) {
-      const prior=JSON.parse(String(row.record)).evidence as typeof evidence;
+      const prior=resolve<{evidence:typeof evidence}>(JSON.parse(String(row.record))).evidence;
       assert(!prior.statements.some(s=>s.quotes.some(q=>overlap(q.anchor,quote.anchor))),'existing statement');
     }
     return {edge:edge.id,from:edge.from,to:edge.to,predicate:edge.kind,quote:quote.raw,anchor:quote.anchor,matches};
