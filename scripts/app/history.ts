@@ -27,13 +27,15 @@ export function authoredSources(keys: Provenance) {
       const { source, paragraphs } = verifiedPassages(passages);
       const anchor = paragraphs[0].anchor;
       const [volume, page] = anchor.split('-')[0].split('/').map(Number);
+      const [lastVolume, endPage] = paragraphs.at(-1)!.anchor.split('-')[0].split('/').map(Number);
+      if (volume !== lastVolume || endPage < page) throw Error('Invalid history range ' + key);
       const text = paragraphs.map(p => p.passage).join(' ');
       const quote = text.slice(start, end);
       if (!quote.trim() || start < 0 || (end ?? text.length) > text.length ||
           /[\p{L}\p{M}]/u.test((text[start - 1] ?? '') + (text[end ?? text.length] ?? ''))) {
         throw Error('Invalid history selection ' + key);
       }
-      return { key, anchor, quote, book: source, url: siyarUrl(volume, page) };
+      return { key, anchor, ...(endPage !== page && { endPage }), quote, book: source, url: siyarUrl(volume, page) };
     });
   });
 }

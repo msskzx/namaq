@@ -14,7 +14,7 @@ type BattleMoment = {
 };
 type Attendance = { person: string; side: string | null; killed: boolean; disputed: boolean; edges: string[] };
 type EventIndex = { years: EventYear[]; roster: Attendance[]; moments: BattleMoment[]; when?: Placement };
-type AuthoredSource = { key: string; anchor: string; quote: string; book: string; url: string };
+type AuthoredSource = { key: string; anchor: string; endPage?: number; quote: string; book: string; url: string };
 type Presentation = {
   order?: string[];
   placeQuote?: string;

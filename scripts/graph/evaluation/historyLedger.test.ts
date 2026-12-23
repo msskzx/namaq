@@ -1,13 +1,16 @@
 import { readdirSync } from 'node:fs';
+import historyPassages from '../../../data/graph/readings/history-passages.json';
 import { expect, it } from 'vitest';
 import { loadBatch } from '../../../src/lib/history/loadBatch';
 import { loadStorePage } from '../../../src/lib/history/sourceStore';
+import { authoredSources } from '../../app/history';
 import { historyLedger } from './historyLedger';
 
 it('retains every original claim and citation, including both ways of recording disagreement', async () => {
   const root = 'data/history/batches/';
   const { batches } = await historyLedger();
   expect(batches.map(b => b.dir)).toEqual(readdirSync(root).sort());
+  const selections = new Set(Object.keys(historyPassages));
   const extents = new Set<string>();
   for (const { dir, rows } of batches) {
     const { batch } = loadBatch(root + dir);
@@ -15,6 +18,12 @@ it('retains every original claim and citation, including both ways of recording 
     for (const [index, row] of rows.entries()) {
       const claim = batch.claims[index];
       expect(row).toMatchObject({ ...claim, citations: claim.citations.map(cite => ({ cite })) });
+      if (selections.delete(claim.key)) {
+        expect(authoredSources([claim.key]).map(({ anchor, endPage, book, url }) => {
+          const page = anchor.split('-')[0].split('/')[1];
+          return [book, anchor, endPage ? page + '-' + endPage : page, url];
+        }), claim.key).toEqual(claim.citations.map(c => [c.sourceSlug, c.passageAnchor, c.pageReference, c.extractionUrl]));
+      }
       expect(row.contested).toBe(Boolean(claim.disputed || claim.confidence === 'DISPUTED'));
       if (row.contested) expect(row.disposition).toBe('held');
       if (row.disposition === 'migrated') {
@@ -43,5 +52,6 @@ it('retains every original claim and citation, including both ways of recording 
       }
     }
   }
+  expect([...selections]).toEqual([]);
   expect(extents).toEqual(new Set(['exact', 'contains', 'overlap']));
 });

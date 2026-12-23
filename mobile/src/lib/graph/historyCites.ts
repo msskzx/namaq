@@ -14,9 +14,9 @@ export function siyar(volume: number, page: number, text: string, end?: number):
   return { text, cite: siyarQuoteCite(cite, text), url: siyarUrl(volume, page) };
 }
 
-export function anchored({ anchor, quote }: { anchor: string; quote: string }) {
+export function anchored({ anchor, endPage, quote }: { anchor: string; endPage?: number; quote: string }) {
   const [volume, page] = anchor.split('-')[0].split('/').map(Number);
-  return siyar(volume, page, quote);
+  return siyar(volume, page, quote, endPage);
 }
 
 export function hadith(book: string, number: number, text: string) {

@@ -110,8 +110,7 @@
           "anchor": "1/378-p2",
           "hash": "c41900cf6a694444ff90eb59036143cde15a26cbe95862dc03e8da2ff959c828"
         }
-      ],
-      "start": 357
+      ]
     }
   ],
   "sira/bani-sulaym": [
@@ -121,8 +120,7 @@
           "anchor": "1/370-p7",
           "hash": "a187d4fda5ec2e89c3998528a235f61b9487b7fbb268f34456e31a3d406b7239"
         }
-      ],
-      "start": 15
+      ]
     },
     {
       "passages": [
@@ -192,8 +190,7 @@
           "anchor": "1/438-p2",
           "hash": "3f4f27efe6b4729d046769b498300506bef2369383b560157989472f9ef1dcdd"
         }
-      ],
-      "start": 542
+      ]
     }
   ],
   "talhah/death-year": [
@@ -342,24 +339,6 @@
         }
       ],
       "end": 208
-    }
-  ],
-  "abu-ubaydah/death-year": [
-    {
-      "passages": [
-        {
-          "anchor": "4/23-p6",
-          "hash": "5e5bbb934fab9c54aeaa847e9802a10c53ed2c71e38b92881cea42967eafb2d3"
-        }
-      ]
-    },
-    {
-      "passages": [
-        {
-          "anchor": "4/23-p8",
-          "hash": "6d5a7523b777abd817695dc0f0d1d4e97856007e10934d21bb68bd8f68e3eec3"
-        }
-      ]
     }
   ],
   "abu-ubaydah/saqifah-nomination": [
