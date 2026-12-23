@@ -256,7 +256,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 339,
+  "line": 309,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
