@@ -10,7 +10,7 @@ const CHOICES = 4;
 
 const PROPHET = 'prophet-muhammad';
 const nameOf = (person: LineSubject) => (person.slug === PROPHET && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name);
-export const ownName = (name: string) => name.split(/\s+(?:بن|بنت|ابن|ابنة)\s+/u)[0].trim();
+const ownName = (name: string) => name.split(/\s+(?:بن|بنت|ابن|ابنة)\s+/u)[0].trim();
 const HIS = new Set(['محمد', 'احمد'].map(bareName));
 const shape = (name: string) => `${/^(?:أبو|ذو|عبد|امرؤ) /u.exec(name)?.[0] ?? ''}${name.split(' ').length}`;
 const same = (a: string, b: string) => a === b || ((a.length < b.length ? b.includes(a) : a.includes(b)) && sameName(a, b));

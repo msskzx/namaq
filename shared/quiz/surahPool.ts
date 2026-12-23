@@ -42,7 +42,7 @@ export function surahPool(all:BranchAyah[],trees:TreeGroup[]): WhichSurahPool {
 
 const nameWord = (word: string) => normalizeWord(word).replace(/[^ء-ي]/g, '').replace(/^[وفبلك](?=ال)/, '').replace(/^ال/, '');
 let surahWords: Map<number, string[]> | undefined;
-export function namesItsSurah(ayah: BranchAyah) {
+function namesItsSurah(ayah: BranchAyah) {
   surahWords ??= new Map(Object.entries(names).map(([n, name]) => [Number(n), String(name).split(/\s+/).map(nameWord).filter(Boolean)]));
   const own = surahWords.get(surahOf(ayah.key)) ?? [];
   const words = new Set(ayah.words.map(nameWord).flatMap(word => [word, word.replace(/ا$/, '')]));

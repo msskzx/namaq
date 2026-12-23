@@ -66,7 +66,7 @@ export function quotesOf(pieces: readonly Piece[]): AppCite[] {
 }
 
 /** Reads a unit's statement as its pieces of the page. */
-export function statementReader(folders: readonly WorkFolder[], root = '.') {
+function statementReader(folders: readonly WorkFolder[], root = '.') {
   const units = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, { folder, file }] as const)));
   return ({ unit, statement }: { unit: string; statement: string }): Piece[] => {
     const { folder, file } = units.get(unit)!;
