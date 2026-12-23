@@ -1,39 +1,48 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { publishedBooks, writeBookAssets } from './bookAssets.mjs';
+import { writeBookAssets } from './bookAssets.mjs';
 
 let root: string;
 let repo: string;
 const git = (...args: string[]) => execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args]);
-const commit = () => { git('add', '-A'); git('commit', '-q', '-m', 'books'); };
-const book = (id: string) => join(repo, `data/books/${id}.json`);
-const current = (id: string) => publishedBooks(repo, 'HEAD').find(version => version.id === id)!.address;
+const commit = (files: Record<string, string | null>) => {
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(repo, path)), { recursive: true });
+    if (text === null) rmSync(join(repo, path));
+    else writeFileSync(join(repo, path), text);
+  }
+  git('add', '-A');
+  git('commit', '-q', '-m', 'books');
+};
+const served = (address: string) => readFileSync(join(root, 'out', address), 'utf8');
+const publish = () => writeBookAssets(repo, 'HEAD', join(root, 'out'));
+const version = (n: number) => ({ 'shared/bookVersion.ts': `export const BOOK_VERSION = ${n};\n` });
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'books-'));
   repo = join(root, 'repo');
-  mkdirSync(join(repo, 'data/books'), { recursive: true });
+  mkdirSync(repo);
   git('init', '-q');
-  writeFileSync(book('siyar'), '{"text":"الأولى"}');
-  writeFileSync(book('itqan'), '{"text":"الإتقان"}');
-  commit();
+  commit({ ...version(1), 'data/books/siyar.json': 'siyar 1', 'data/books/maqayis.json': 'maqayis 1', 'data/hadith/sahih/muslim.json': 'muslim 1' });
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-it('keeps the address and the bytes of a version after the book changes or leaves the repository', () => {
-  const out = join(root, 'out');
-  const first = current('siyar');
-  const itqan = current('itqan');
-  writeFileSync(book('siyar'), '{"text":"الثانية"}');
-  rmSync(book('itqan'));
-  commit();
-  const second = current('siyar');
-  writeBookAssets(repo, 'HEAD', out);
-  expect(second).not.toBe(first);
-  expect(readFileSync(join(out, first), 'utf8')).toBe('{"text":"الأولى"}');
-  expect(readFileSync(join(out, second), 'utf8')).toBe('{"text":"الثانية"}');
-  expect(readFileSync(join(out, itqan), 'utf8')).toBe('{"text":"الإتقان"}');
+it('keeps serving a book that has left the repository', () => {
+  commit({ 'data/books/maqayis.json': null, 'data/hadith/sahih/muslim.json': null });
+  publish();
+  expect(served('books/v1/data/books/maqayis.json')).toBe('maqayis 1');
+  expect(served('books/v1/data/hadith/sahih/muslim.json')).toBe('muslim 1');
+});
+
+it('gives a corrected book at its own address, and leaves the older folder alone after a new version', () => {
+  commit({ 'data/books/siyar.json': 'siyar 1 corrected' });
+  commit({ ...version(2), 'data/books/siyar.json': 'siyar 2' });
+  commit({ 'data/books/siyar.json': 'siyar 2 corrected' });
+  publish();
+  expect(served('books/v1/data/books/siyar.json')).toBe('siyar 1 corrected');
+  expect(served('books/v2/data/books/siyar.json')).toBe('siyar 2 corrected');
+  expect(served('books/v2/data/books/maqayis.json')).toBe('maqayis 1');
 });

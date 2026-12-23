@@ -11,6 +11,7 @@ on:
     paths:
       - 'party/**'
       - 'data/books/**'
+      - 'data/hadith/sahih/**'
       - 'shared/party/**'
       - 'shared/quiz/**'
       - 'shared/*.ts'
@@ -59,6 +60,6 @@ jobs:
       - name: Check that every published book downloads
         working-directory: party/.assets
         run: |
-          for book in books/*.json; do
+          find books -name '*.json' | while read -r book; do
             curl -fsS --retry 5 --retry-all-errors "https://namaq.msskzx.workers.dev/$book" | cmp - "$book"
           done
