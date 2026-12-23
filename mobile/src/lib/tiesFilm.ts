@@ -24,12 +24,15 @@ export function tiesFilm(asked: readonly string[], options: JoinOptions, palette
   const steps: TiesStep[] = [{ place: { [order[0]]: { x: WIDTH / 2, y: NODE_H / 2 } }, enters: [order[0]], brings: [], lines: [] }];
   let last: Drawing = { place: new Map([[order[0], { x: WIDTH / 2, y: NODE_H / 2, w: ALONE, h: NODE_H }]]), height: NODE_H, lines: [] };
   let height = NODE_H;
+  let shown = '';
   for (let count = 2; count <= order.length; count += 1) {
     const now = order.slice(0, count);
     const joined = joinAll(graph, now, options);
     const nodes = joined.nodes.filter(slug => slug === order[0] || !joined.apart.includes(slug));
     const fresh = nodes.filter(slug => !last.place.has(slug));
-    if (!fresh.length && joined.steps.length === last.lines.length) continue;
+    const ties = joined.steps.map(step => `${step.from}|${step.to}|${step.kind}`).sort().join();
+    if (!fresh.length && ties === shown) continue;
+    shown = ties;
     last = draw(layout(nodes, joined.steps, order[0], WIDTH, () => NODE_H), joined.steps, WIDTH, last);
     const ys = [...last.place.values()].map(spot => spot.y);
     height = Math.max(height, Math.max(...ys) - Math.min(...ys) + NODE_H);

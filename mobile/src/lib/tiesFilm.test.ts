@@ -35,6 +35,12 @@ describe('what a relations video draws', () => {
     expect(pairs(last.lines)).toEqual([...new Set(page.steps.map(step => [step.from, step.to].sort().join('|')))].sort());
   });
 
+  it('ends on the page\'s ties too when someone added was already drawn to join two others', () => {
+    const order = [ABU_BAKR, ZUBAYR, 'abdullah-ibn-az-zubayr', 'asma-bint-abi-bakr'];
+    const page = joinAll(tiesGraph(), order, options);
+    expect(pairs(filmed(order).film!.steps.at(-1)!.lines)).toEqual([...new Set(page.steps.map(step => [step.from, step.to].sort().join('|')))].sort());
+  });
+
   it('lets a wife take the place of the tie she makes between her father and her husband', () => {
     const steps = filmed([PROPHET, UMAR, HAFSA]).film!.steps;
     const direct = [PROPHET, UMAR].sort().join('|');

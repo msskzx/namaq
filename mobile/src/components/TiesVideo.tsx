@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { ListOrdered } from 'lucide-react-native';
+import { ArrowUpDown } from 'lucide-react-native';
 import type { JoinOptions } from '@shared/tarajimGraph';
 import { num } from '@shared/quran/arabicNumber';
 import { picksOf } from '@shared/quiz/choiceKinds';
@@ -55,7 +55,7 @@ export default function TiesVideo({ picked, options, onClose, palette }: { picke
     </View>
   );
   return <VideoSheet page={page} instead={ordering ? tray : film ? undefined : tooMany} onClose={onClose} palette={palette} tools={<>
-    {moved.length > 1 && <IconButton name="الترتيب" Icon={ListOrdered} label="رتّب ظهور الأشخاص" onPress={() => setOrdering(true)} tone="ink" />}
+    {moved.length > 1 && <IconButton name="الترتيب" Icon={ArrowUpDown} label="رتّب ظهور الأشخاص" onPress={() => setOrdering(true)} tone="ink" />}
     <CycleChip label={`سرعة الفيديو ${num(speed)}×`} text={`${num(speed)}×`} onPress={() => setSpeed(FILM_SPEEDS[(FILM_SPEEDS.indexOf(speed) + 1) % FILM_SPEEDS.length])} palette={palette} />
   </>} />;
 }
