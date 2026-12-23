@@ -293,6 +293,14 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page).toHaveURL(/\/battle\?slug=badr/);
 });
 
+test('a timeline event shows the account dating the event separately from the person’s death', async ({ page }) => {
+  await open(page, '/person?slug=abu-ubaydah-ibn-al-jarrah');
+  await page.getByRole('button', { name: 'السنة ١٨', exact: true }).click();
+  await page.getByRole('button', { name: 'طاعون عمواس', exact: true }).click();
+  await expect(page.getByText(/وقال الليث بن سعد.*طاعون عمواس سنة ثماني عشرة/)).toBeVisible();
+  await expect(page.getByText('تُفهم السنة من سياق الرواية.')).toHaveCount(0);
+});
+
 test('his life beside another\'s puts what they shared on one row', async ({ page }) => {
   await open(page, '/life?slugs=az-zubayr-ibn-al-awwam,abu-bakr-as-siddiq');
   // Both were at Badr: one box each, side by side; only al-Zubayr at the Camel.
