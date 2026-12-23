@@ -308,7 +308,7 @@ test.describe('a new user', () => {
         await expect(scene).toBeAttached({ timeout: 1000 });
         await expect(books).toBeAttached({ timeout: 1000 });
       }).toPass({ timeout: 30_000 });
-      await expect(page.getByText('السعدي (ت ١٣٧٦هـ)').first()).toBeAttached();
+      await expect(page.getByText('السعدي', { exact: true }).first()).toBeAttached();
       await page.getByRole('link', { name: 'تيسير الكريم الرحمن' }).first().click();
       await expect(page).toHaveURL(/\/book/);
     });

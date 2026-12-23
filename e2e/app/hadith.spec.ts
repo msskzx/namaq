@@ -184,7 +184,7 @@ test('the two Sahihs open on a new phone with no step to show them (owner, 2026-
   await page.getByRole('button', { name: 'تعديل الكتب' }).click();
   await expect(page.getByRole('button', { name: 'أخفِ تيسير الكريم الرحمن' })).toBeVisible();
   for (const title of ['صحيح البخاري', 'صحيح مسلم', 'مقاييس اللغة']) {
-    await expect(page.getByText(title, { exact: true })).toBeVisible();
+    await expect(page.getByRole('img', { name: title })).toBeVisible();
     await expect(page.getByRole('button', { name: title })).toHaveCount(0);
   }
 });

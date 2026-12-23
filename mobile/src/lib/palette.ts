@@ -92,6 +92,12 @@ export const RAHMAN_PAPER: Palette = { ...light, paper: '#f3ead8', paperDeep: '#
 export const RAHMAN_ART = { table: '#2a2724', frame: '#b9a888', title: '#8a5a2e', mark: '#d9ccb2', lit: '#2f6b5e' } as const;
 export const UMAR_ART = { ground: '#121212', ink: '#f2f0eb', mute: '#8d8a84', red: '#e2483d', grid: 'rgba(0,160,220,0.55)', gridFill: 'rgba(0,160,220,0.08)' } as const;
 
+export const COVER_ART = {
+  gold: '#e2c07a',
+  edge: 'rgba(255,255,255,0.14)',
+  leather: { tafsir: '#1f4a3a', irab: '#27406b', balagha: '#6b2430', gharib: '#1f5560', lexicon: '#5a3d22', mutashabih: '#4d4a1e', hadith: '#4a1f1a', tarajim: '#3b2f4f', tajwid: '#2b4f2c' },
+} as const;
+
 export const SHADE = {
   scrim: 'rgba(0,0,0,0.45)',
   menuScrim: 'rgba(0,0,0,0.18)',
