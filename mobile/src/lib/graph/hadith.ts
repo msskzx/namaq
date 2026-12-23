@@ -1,7 +1,7 @@
 import { holdsNumber, plainText, type SahihBook, type SahihHadith, type SahihHit, type SahihKitab, type SahihSlug } from '@shared/sahih';
 import type { GraphDb, SyncDb } from './db';
 
-export interface HadithReport {
+interface HadithReport {
   id: string;
   edition: SahihBook & { text: string };
   kitab: number;
@@ -9,7 +9,7 @@ export interface HadithReport {
   source: { path: string; hash: string; index: string; pinned: Record<string, string> };
 }
 
-export interface HadithChapter {
+interface HadithChapter {
   book: SahihSlug;
   kitab: SahihKitab;
   said: string[];

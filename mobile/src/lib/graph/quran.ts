@@ -5,7 +5,7 @@ import type { GraphDb } from './db';
 type Position = { page: number; path: string; hash: string; item: number; token: number };
 type ReadingSource = { path: string; hash: string; source: Record<string, string> };
 
-export type GraphAyah = {
+type GraphAyah = {
   id: string;
   address: string;
   start: Position;
@@ -16,7 +16,7 @@ export type GraphAyah = {
   readingSource: ReadingSource;
 };
 
-export type GraphReading = {
+type GraphReading = {
   id: string;
   ayah: string;
   variant: number;

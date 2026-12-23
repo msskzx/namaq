@@ -191,5 +191,5 @@ export function graphStories(db: GraphDb) {
   return { list, all, byId, roleSource, story: (slug: string) => byId(JSON.stringify(['EVENT', slug])), moment, search };
 }
 
-export type StoryHeader = ReturnType<typeof header>;
+type StoryHeader = ReturnType<typeof header>;
 export type GraphStory = NonNullable<Awaited<ReturnType<ReturnType<typeof graphStories>['byId']>>>;

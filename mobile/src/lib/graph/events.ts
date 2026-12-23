@@ -1,6 +1,6 @@
 import { evidence, type GraphDb } from './db';
 
-export type EventYear = { year: number | string; ref: string; disputed: boolean; setAside: boolean };
+type EventYear = { year: number | string; ref: string; disputed: boolean; setAside: boolean };
 export type Placement =
   | { kind: 'before' }
   | { kind: 'event' | 'battle'; event: string; year: number }

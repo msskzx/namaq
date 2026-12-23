@@ -1,6 +1,6 @@
 import type { GraphDb } from './db';
 
-export type SadiPassage = {
+type SadiPassage = {
   id: string;
   surah: number;
   from: number;
