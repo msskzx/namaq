@@ -18,7 +18,7 @@ test.beforeAll(async () => { await openContent(); });
 
 const chapters = numberVerses(poemData as Poem);
 const anyMarkOrder = (title: string) => new RegExp(`^${title.replace(/[\u064B-\u0652]/g, '').split('').join('[\\u064B-\\u0652]*')}[\\u064B-\\u0652]*$`);
-import { backToQuestion, closeSource, drag, expect, firstBoxes, middle, onScreen, open, stored, swipePager, tab, test, writeBlank } from './fixtures';
+import { backToQuestion, closeSource, drag, expect, firstBoxes, middle, named, onScreen, open, stored, swipePager, tab, test, writeBlank } from './fixtures';
 
 type Run = { questions: { tree: Branch; asked: number[] }[]; current: number };
 
@@ -590,6 +590,37 @@ test.describe('«رتّب السور»', () => {
     expect(given).toHaveLength(order.length);
     await expect(page.getByLabel(`${num(Number(order[0]))} ${name(order[0])}، في مكانها`)).toBeVisible();
     await expect(page.getByText('لم تضعها')).toHaveCount(0);
+  });
+});
+
+test.describe('«مجموعات الصحابة»', () => {
+  test.use({ seed: { 'quiz-solo-settings': { kinds: ['TARAJIM_GROUP'], list: { filters: { categories: 'mutashabeh' }, range: null, saved: false }, difficulty: 'medium', leaves: 3, length: 50 } } });
+
+  test('the four caliphs are put in order as people: a tap shows the man\'s own page, and no line speaks of a surah', async ({ page }) => {
+    await open(page, '/quiz/solo');
+    await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+    await turnTo(page, 'رتّب الخلفاء الراشدين كما تولّوا الخلافة');
+    const shown = page.locator(':not([aria-hidden="true"] *)');
+    await expect(page.getByText('اسحب الاسم إلى مكانه', { exact: false }).and(shown)).toBeVisible();
+    await page.getByLabel(/^[٠-٩]+، عمر بن الخطاب/).and(shown).click();
+    const card = page.getByRole('dialog');
+    await expect(card.getByText('كنيته', { exact: false }).first()).toBeVisible();
+    await expect(card.getByText('أبو حفص').first()).toBeVisible();
+    await card.getByRole('button', { name: 'رجوع' }).click();
+    await page.getByRole('button', { name: 'تحقق' }).click();
+    await expect(page.getByText('اضغط أي اسم لترى بطاقته.').and(shown)).toBeVisible();
+  });
+
+  test('the hint shows the whole group, and no name in it leaves the question', async ({ page }) => {
+    await open(page, '/quiz/solo');
+    await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+    await turnTo(page, 'من كان من العشرة المبشرين بالجنة؟ اختر كل ما يصح.');
+    const shown = page.locator(':not([aria-hidden="true"] *)');
+    await page.getByRole('button', { name: 'ابحث عن الجواب' }).and(shown).click();
+    const hint = page.getByRole('dialog');
+    await expect(hint.getByText(named('سعد بن أبي وقاص')).first()).toBeVisible();
+    await expect(page.getByRole('link')).toHaveCount(0);
+    await backToQuestion(page);
   });
 });
 

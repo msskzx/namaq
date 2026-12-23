@@ -20,6 +20,7 @@ import { lexiconVowelQuiz } from './lexiconVowel';
 import { lexiconPluralQuiz } from './lexiconPlural';
 import { lexiconDefinitionQuiz } from './lexiconDefinition';
 import { prophetNamesQuiz, tarajimKunya, tarajimLaqab, tarajimNasab, tarajimTie, tarajimVirtue } from './tarajim';
+import { tarajimGroup } from './groups';
 import { tarajimLife } from './life';
 import { tarajimNasabFill } from './nasabFill';
 import { tuhfaComplete, tuhfaNext, tuhfaRule } from './tuhfa';
@@ -28,6 +29,6 @@ import { surahOrderQuiz } from './surahOrderQuiz';
 import { surahAimQuiz } from './surahAimQuiz';
 import { prophetStoryQuiz } from './prophetStory';
 
-export const CHOICE_KINDS: ChoiceKind[] = [compareQuiz, whichSurah, surahOrderQuiz, surahAimQuiz, reciteSnippet, surahOpenings, ayahEnds, meaningQuiz, lexiconRootQuiz, tafsirQuiz, balaghaQuiz, termQuiz, irabQuiz, qiraatQuiz, qiraatWhoQuiz, tuhfaComplete, tuhfaNext, tuhfaRule, tarajimNasab, tarajimNasabFill, tarajimVirtue, tarajimTie, tarajimLife, tarajimLaqab, tarajimKunya, prophetNamesQuiz, prophetStoryQuiz, siraQuiz, hadithNarratorQuiz, hadithCompleteQuiz, hadithChainQuiz, sahihKitabQuiz, adhkarCompleteQuiz, atlasWhereQuiz, bayquniyyaComplete, lexiconOppositeQuiz, lexiconThingQuiz, lexiconMeaningQuiz, lexiconSameQuiz, lexiconNoSingularQuiz, lexiconVowelQuiz, lexiconPluralQuiz, lexiconDefinitionQuiz];
+export const CHOICE_KINDS: ChoiceKind[] = [compareQuiz, whichSurah, surahOrderQuiz, surahAimQuiz, reciteSnippet, surahOpenings, ayahEnds, meaningQuiz, lexiconRootQuiz, tafsirQuiz, balaghaQuiz, termQuiz, irabQuiz, qiraatQuiz, qiraatWhoQuiz, tuhfaComplete, tuhfaNext, tuhfaRule, tarajimNasab, tarajimNasabFill, tarajimVirtue, tarajimTie, tarajimLife, tarajimLaqab, tarajimKunya, tarajimGroup, prophetNamesQuiz, prophetStoryQuiz, siraQuiz, hadithNarratorQuiz, hadithCompleteQuiz, hadithChainQuiz, sahihKitabQuiz, adhkarCompleteQuiz, atlasWhereQuiz, bayquniyyaComplete, lexiconOppositeQuiz, lexiconThingQuiz, lexiconMeaningQuiz, lexiconSameQuiz, lexiconNoSingularQuiz, lexiconVowelQuiz, lexiconPluralQuiz, lexiconDefinitionQuiz];
 
 export const choiceKind = (topic: QuizTopic) => CHOICE_KINDS.find(kind => kind.id === topic);
