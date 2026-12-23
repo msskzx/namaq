@@ -1,5 +1,8 @@
 import { Asset } from 'expo-asset';
-import { deserializeDatabaseAsync } from 'expo-sqlite';
+import { configureWeb, deserializeDatabaseAsync } from 'expo-sqlite';
+
+// see docs/adr/0041-one-search-finds-whole-words.md
+configureWeb({ wasmURL: require('../../assets/wa-sqlite-fts5.wasm') });
 
 async function open() {
   const asset = Asset.fromModule(require('../../.appdata/namaq.db'));
