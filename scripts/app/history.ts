@@ -48,7 +48,7 @@ function rosterNames(db: DatabaseSync, graph: Graph) {
     return [{ slug, name, profile }];
   });
   const positions = bukhariPlaces(chapter, people.map(({ slug, name, profile }) => ({
-    slug, name: profile?.name ?? name, nasab: profile?.nasab,
+    slug, name: profile?.name ?? name.split(' بن ').slice(0, 2).join(' بن '), nasab: profile?.nasab,
   })));
   const insert = db.prepare('INSERT INTO history_name VALUES (?,?,?)');
   for (const { slug, name } of people) insert.run(keyOf('PERSON', slug), name, JSON.stringify(positions[slug]) ?? null);
