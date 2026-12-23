@@ -2,7 +2,9 @@
 
 **In progress** · [@mohamedazab](https://github.com/mohamedazab) · [Coordination in #1730](https://github.com/msskzx/namaq/issues/1730)
 
-I will complete the migration, including the remaining history batches, and confirm the handoff in #1730 after the migration PR merges. [@msskzx](https://github.com/msskzx) will then start the follow-up adjustments and verification. Independent review of the PR comes before merge.
+I will deliver [#1732](https://github.com/msskzx/namaq/issues/1732) in two PRs. The first moves the phone to SQLite and keeps the existing batch reader for historical citations. The second follows immediately after merge and retires the batches. I will confirm the handoff in #1730 so [@msskzx](https://github.com/msskzx) can resume overlapping corrections. Both PRs require independent review and the owner's agreement before merge.
+
+The first PR covers steps 1–3 and 6. The second covers steps 4–5 and repeats step 6. Step 7 describes the handoff.
 
 ## Architecture
 
@@ -75,7 +77,7 @@ Replace active reads and retire obsolete commands, validators and tests. Keep ca
 
 ## 7. Merge and hand off
 
-Complete the [ship checklist](../../ship-checklist.md), merge through the reviewed PR and verify the Expo update for the merge commit. Publish the comparison results and confirm the handoff to @msskzx in #1730.
+For each PR, complete the [ship checklist](../../ship-checklist.md), publish comparison results and verify the Expo update after merge. Start the batch migration from updated main after the first merge. Confirm the handoff to @msskzx in #1730 after the second merge.
 
 ## Follow-up work
 
