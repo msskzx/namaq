@@ -24,7 +24,7 @@ export type LifeItem = {
 export const lifeLabel = (item: LifeItem) => item.contextual ? item.name + ' (السنة من السياق)' : item.name;
 
 export function lifeCitations(item: LifeItem) {
-  if (!item.contextual) return item.refs;
+  if (item.kind !== 'event' && !item.contextual) return item.refs;
   return [...item.refs, ...item.yearRefs.filter(ref => !item.refs.some(other =>
     ref.cite === other.cite && ref.text === other.text && ref.url === other.url))];
 }

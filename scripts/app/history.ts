@@ -2,7 +2,8 @@ import { citesOf, heldQuotes } from '../../shared/siyarCites';
 import { siyarPage } from '../books/buildSiyarCites';
 import { readHistory } from '../../mobile/src/lib/graph/history';
 import { nodeGraphDb } from '../graph/nodeGraphDb';
-import { readFileSync, readdirSync } from 'node:fs';
+import historyPassages from '../../data/graph/readings/history-passages.json';
+import { siyarUrl } from '../../shared/siyarPages';
 import type { DatabaseSync } from 'node:sqlite';
 import { bukhariPlaces } from '../../shared/battles/roster';
 import { loadIdentities } from '../../src/lib/catalog/identity';
@@ -13,22 +14,29 @@ import { verifiedPassages } from '../graph/extraction/eventReadings';
 import type { readerSelection } from '../graph/assembly/readerSelection';
 import type { Graph } from '../graph/assembly/records';
 
-type Citation = { passageAnchor: string; excerptArabic: string; sourceSlug: string; extractionUrl: string };
-type Claim = { key: string; citations?: Citation[] };
+type Selection = { passages: { anchor: string; hash: string }[]; start?: number; end?: number };
 
-function authoredSources() {
-  const root = 'data/history/batches';
-  const claims = new Map<string, Citation[]>();
-  for (const dir of readdirSync(root)) {
-    const batch: { claims: Claim[] } = JSON.parse(readFileSync(root + '/' + dir + '/batch.json', 'utf8'));
-    for (const claim of batch.claims) if (claim.citations) claims.set(claim.key, claim.citations);
-  }
-  return (keys: Provenance) => typeof keys === 'string' ? [] : keys.flatMap(key => {
-    const citations = claims.get(key);
+const selections = new Map<string, Selection[]>(Object.entries(historyPassages));
+
+export function authoredSources(keys: Provenance) {
+  if (typeof keys === 'string') return [];
+  return keys.flatMap(key => {
+    const citations = selections.get(key);
     if (!citations?.length) throw Error('Missing history presentation source ' + key);
-    return citations.map(({ passageAnchor, excerptArabic, sourceSlug, extractionUrl }) => ({
-      key, anchor: passageAnchor, quote: excerptArabic, book: sourceSlug, url: extractionUrl,
-    }));
+    return citations.map(({ passages, start = 0, end }) => {
+      const { source, paragraphs } = verifiedPassages(passages);
+      const anchor = paragraphs[0].anchor;
+      const [volume, page] = anchor.split('-')[0].split('/').map(Number);
+      const [lastVolume, endPage] = paragraphs.at(-1)!.anchor.split('-')[0].split('/').map(Number);
+      if (volume !== lastVolume || endPage < page) throw Error('Invalid history range ' + key);
+      const text = paragraphs.map(p => p.passage).join(' ');
+      const quote = text.slice(start, end);
+      if (!quote.trim() || start < 0 || (end ?? text.length) > text.length ||
+          /[\p{L}\p{M}]/u.test((text[start - 1] ?? '') + (text[end ?? text.length] ?? ''))) {
+        throw Error('Invalid history selection ' + key);
+      }
+      return { key, anchor, ...(endPage !== page && { endPage }), quote, book: source, url: siyarUrl(volume, page) };
+    });
   });
 }
 
@@ -56,7 +64,6 @@ function rosterNames(db: DatabaseSync, graph: Graph) {
 
 export async function writeHistory(db: DatabaseSync, graph: Graph, selection: ReturnType<typeof readerSelection>) {
   const catalog = await loadCatalog();
-  const sources = authoredSources();
   const { reader } = selection.history;
   const stories = new Map(selection.stories.reader.stories.map(s => [s.event, s]));
   const storyPlaces = new Map(graph.stories?.map(s => [s.event, s.place]));
@@ -90,11 +97,11 @@ export async function writeHistory(db: DatabaseSync, graph: Graph, selection: Re
     const pin = matches[0]?.place ?? (battle?.place ? keyOf('PLACE', battle.place.value) : null);
     const engagement = battle?.fields?.engagement;
     const grouping = engagement && !facts.some(f => f.predicate === 'event.kind')
-      ? { value: engagement.value, sources: sources(engagement.claims) } : undefined;
+      ? { value: engagement.value, sources: authoredSources(engagement.claims) } : undefined;
     const heading = reader.passages.get(event);
     const date = item.fields?.hijriYear;
     const context = !heading && !reader.yearAccounts.has(event) && date && typeof date.claims !== 'string'
-      ? { year: date.value, sources: sources(date.claims) } : undefined;
+      ? { year: date.value, sources: authoredSources(date.claims) } : undefined;
     const place = storyPlaces.get(event);
     const placeQuote = place && verifiedPassages([place]).paragraphs[0].passage;
     const order = item.kind === 'EVENT' && story ? item.people.map(p => keyOf('PERSON', p.person)) : undefined;

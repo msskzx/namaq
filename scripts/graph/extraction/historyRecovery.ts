@@ -73,7 +73,9 @@ export function locate(c:ClaimRecord['citations'][number]) {
     exact:start>=0 && !!c.excerptArabic.trim() && paragraph.lastIndexOf(c.excerptArabic)===start};
 }
 
-const holds=new Map([
+export const holds=new Map([
+  ['asma/dhat-an-nitaqayn','Retain Aisha’s explanation of the byname at 1/266–267 separately from Asma’s report and the explanation that follows it at 5/289.'],
+  ['prophet/ayah-al-anbiya','The verse establishes 21:107 only. See prophet/virtues for the separate report marked مرسلا on 1/39.'],
   ['abu-hudhayfah-siyar13/brother-musab','pronoun follows Abu Hashim in the preceding paragraphs'],
   ['abu-bardah-ibn-niyar-siyar13/maternalUncle','subject is maternal uncle'],
   ['abu-sufyan-ibn-harb-siyar13/father-in-law','subject is father-in-law'],

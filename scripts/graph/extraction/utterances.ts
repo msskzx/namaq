@@ -30,6 +30,25 @@ export type Utterance={
   excerpts:{claim:string;volume:number;range:string;hash:string;start:number;end:number;text:string}[][];
 };
 
+type Selection = Omit<Utterance['excerpts'][number][number], 'text' | 'claim'>;
+
+export function readSelection(part: Selection, id: string) {
+  const [first,last=first]=part.range.split('-').map(Number);
+  if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||last<first||last-first>10)throw Error('invalid utterance pages');
+  const pages=[];
+  for(let n=first;n<=last;n++){
+    const page=loadStorePage('.',source,part.volume,String(n));
+    if(!page)throw Error('missing utterance page '+n);
+    pages.push(page.body);
+  }
+  const body=pages.join('\n');
+  const text=body.slice(part.start,part.end);
+  const span=locateWords(body,text,text);
+  if(digest(body)!==part.hash||!span||span.start!==part.start||span.end!==part.end)
+    throw Error('changed utterance evidence '+id);
+  return {body,text};
+}
+
 function savedUtterances():Utterance[]{
   const rows:Utterance[]=JSON.parse(readFileSync('data/graph/readings/utterances.json','utf8'));
   for(const row of rows){
@@ -37,20 +56,7 @@ function savedUtterances():Utterance[]{
     for(const parts of row.excerpts){
       if(!parts.length)throw Error('missing utterance evidence');
       for(const part of parts){
-        const [first,last=first]=part.range.split('-').map(Number);
-        if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||last<first||last-first>10)throw Error('invalid utterance pages');
-        const pages=[];
-        for(let n=first;n<=last;n++){
-          const page=loadStorePage('.',source,part.volume,String(n));
-          if(!page)throw Error('missing utterance page '+n);
-          pages.push(page.body);
-        }
-        const body=pages.join('\n');
-        const text=body.slice(part.start,part.end);
-        const span=locateWords(body,text,text);
-        if(digest(body)!==part.hash||!span||span.start!==part.start||span.end!==part.end)
-          throw Error('changed utterance evidence '+row.id);
-        part.text=text;
+        part.text=readSelection(part,row.id).text;
       }
     }
   }

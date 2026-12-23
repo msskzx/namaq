@@ -1,0 +1,358 @@
+{
+  "sira/badr-ula": [
+    {
+      "passages": [
+        {
+          "anchor": "1/299-p3",
+          "hash": "48fa050fd9037abdb0604c3f41e645bd1307ecd1274dde6f7cf2a8dcff3608aa"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/297-p1",
+          "hash": "f134e63b5d4e657054c6e4a8ba944c4a588c0a53676fa09e3e639e3abb61e914"
+        }
+      ]
+    }
+  ],
+  "mustaliq/engagement": [
+    {
+      "passages": [
+        {
+          "anchor": "2/18-p2",
+          "hash": "289ffbb244ef6536acc0b409b62c3663c89c317ad3c9519ca8634dc73035cc08"
+        }
+      ]
+    }
+  ],
+  "sira/ushayrah": [
+    {
+      "passages": [
+        {
+          "anchor": "1/298-p7",
+          "hash": "eae9ee5f8ff1fe14cb035e83fb60e044e8f9eb18922610464faed06230ac1538"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/297-p1",
+          "hash": "f134e63b5d4e657054c6e4a8ba944c4a588c0a53676fa09e3e639e3abb61e914"
+        }
+      ]
+    }
+  ],
+  "sira/bahran": [
+    {
+      "passages": [
+        {
+          "anchor": "1/375-p1",
+          "hash": "59e023c416e851f66100b0e644c65da736a33b9430347241c3ff438f1664b504"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/375-p7",
+          "hash": "0d4af7ecd90a4bfa3a9a607a312bb4ca91b8ccae84057735cc8baa87865b5e40"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/375-p8",
+          "hash": "5b00984984768529aa93827305c6a1bfcb869996d8c2db74df10510dbfb0d629"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/375-p9",
+          "hash": "f9633647f84ef2b801c8866694d09f8a81a03bff98a1e3f13c4a2abd1cdd3739"
+        }
+      ]
+    }
+  ],
+  "sira/bani-qaynuqa": [
+    {
+      "passages": [
+        {
+          "anchor": "1/375-p1",
+          "hash": "59e023c416e851f66100b0e644c65da736a33b9430347241c3ff438f1664b504"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/377-p2",
+          "hash": "c055447647ef8fc6096ecbf72b73b7d6580e40856feb37390861a1f989c8b74f"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/377-p4",
+          "hash": "64968be649aa2581f400682719e04d1f6f2f14607c331da91eb6ba9174755801"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/378-p2",
+          "hash": "c41900cf6a694444ff90eb59036143cde15a26cbe95862dc03e8da2ff959c828"
+        }
+      ]
+    }
+  ],
+  "sira/bani-sulaym": [
+    {
+      "passages": [
+        {
+          "anchor": "1/370-p7",
+          "hash": "a187d4fda5ec2e89c3998528a235f61b9487b7fbb268f34456e31a3d406b7239"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/297-p1",
+          "hash": "f134e63b5d4e657054c6e4a8ba944c4a588c0a53676fa09e3e639e3abb61e914"
+        }
+      ]
+    }
+  ],
+  "sira/buwat": [
+    {
+      "passages": [
+        {
+          "anchor": "1/298-p5",
+          "hash": "53ccc52002e2fa133f86cb6d695c5e87419f7e879c5e27b8dc1a71cc34c36078"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/297-p1",
+          "hash": "f134e63b5d4e657054c6e4a8ba944c4a588c0a53676fa09e3e639e3abb61e914"
+        }
+      ]
+    }
+  ],
+  "sira/dhi-amar": [
+    {
+      "passages": [
+        {
+          "anchor": "1/375-p1",
+          "hash": "59e023c416e851f66100b0e644c65da736a33b9430347241c3ff438f1664b504"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/375-p4",
+          "hash": "892a910d3917d8dc1367ec9c97be6eafd29ea727c6ee5398975f377d102dc208"
+        }
+      ]
+    }
+  ],
+  "sira/hamra-al-asad": [
+    {
+      "passages": [
+        {
+          "anchor": "1/375-p1",
+          "hash": "59e023c416e851f66100b0e644c65da736a33b9430347241c3ff438f1664b504"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/437-p7",
+          "hash": "9a8a04a6ff8d2f7f5620fb5b650df7ed0579eaabc68bc55ac142c07f9494a3a9"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/438-p2",
+          "hash": "3f4f27efe6b4729d046769b498300506bef2369383b560157989472f9ef1dcdd"
+        }
+      ]
+    }
+  ],
+  "talhah/death-year": [
+    {
+      "passages": [
+        {
+          "anchor": "4/40-p9",
+          "hash": "eb587d66561c7e3c3c1119ecd8a4d41a267a0ee741dbdd594ab424ce50691d73"
+        }
+      ]
+    }
+  ],
+  "talhah/jamal": [
+    {
+      "passages": [
+        {
+          "anchor": "4/35-p4",
+          "hash": "35a0f639505f3f62ba6d6f03dcba8181da70026857911e982213229f706ed6b9"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "4/35-p12",
+          "hash": "4f5c20aa1d51f852b678e60b81002a2bcb1b7033e91a84dde9ab7c89e0ccc7b6"
+        },
+        {
+          "anchor": "4/36-p1",
+          "hash": "883096527dc0d214fa10f4528b2d682618bf3d674b04ba49378afb26cd1aa534"
+        }
+      ]
+    }
+  ],
+  "khaybar/engagement": [
+    {
+      "passages": [
+        {
+          "anchor": "2/61-p5",
+          "hash": "6ecbfdc39719f6538c308b4856a0e69b8a6b8e59a2d3e074344a719584ec65d1"
+        }
+      ]
+    }
+  ],
+  "mutah/engagement": [
+    {
+      "passages": [
+        {
+          "anchor": "2/119-p3",
+          "hash": "5e60ca412b3035ab34aa7734ea3b87d25a48613a8a9542cf79f855dc9befa6ca"
+        }
+      ],
+      "end": 305
+    }
+  ],
+  "hamzah/sariyyah": [
+    {
+      "passages": [
+        {
+          "anchor": "1/297-p5",
+          "hash": "37cded9141cbd9e4832ad270348fff9e07079c88b7574369b1bb9778f79aca70"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/297-p1",
+          "hash": "f134e63b5d4e657054c6e4a8ba944c4a588c0a53676fa09e3e639e3abb61e914"
+        }
+      ]
+    }
+  ],
+  "sira/nakhlah": [
+    {
+      "passages": [
+        {
+          "anchor": "1/299-p7",
+          "hash": "7c5046bcaca1ef381d7d6727652d0451a60fbc54e20a57395e9dc70f51f576ce"
+        }
+      ],
+      "end": 255
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/300-p4",
+          "hash": "4fb496b195fac49aa1c52a9a5e9bc4acfc52b30b87246ba17869c1924049ac9b"
+        }
+      ],
+      "start": 122,
+      "end": 272
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/297-p1",
+          "hash": "f134e63b5d4e657054c6e4a8ba944c4a588c0a53676fa09e3e639e3abb61e914"
+        }
+      ]
+    }
+  ],
+  "saad/sariyyah": [
+    {
+      "passages": [
+        {
+          "anchor": "1/299-p5",
+          "hash": "c9a18c3af86f584607bc0a9fa0dbf24c25f7f8490a8c20bd44351ee7a8bec9c1"
+        }
+      ]
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/297-p1",
+          "hash": "f134e63b5d4e657054c6e4a8ba944c4a588c0a53676fa09e3e639e3abb61e914"
+        }
+      ]
+    }
+  ],
+  "ubaydah/sariyyah": [
+    {
+      "passages": [
+        {
+          "anchor": "1/297-p7",
+          "hash": "43b76dfb26d376bc576a81da5a77c75159dae062ddee4f21ba0fd8c8dad3bed9"
+        }
+      ],
+      "end": 221
+    },
+    {
+      "passages": [
+        {
+          "anchor": "1/297-p1",
+          "hash": "f134e63b5d4e657054c6e4a8ba944c4a588c0a53676fa09e3e639e3abb61e914"
+        }
+      ]
+    }
+  ],
+  "sariyyah-usamah/engagement": [
+    {
+      "passages": [
+        {
+          "anchor": "2/299-p4",
+          "hash": "85af3887e38c27dec5b50241e70c7ac53efa9a8d2c64cd2af1fb317e4d63498c"
+        }
+      ],
+      "end": 208
+    }
+  ],
+  "abu-ubaydah/saqifah-nomination": [
+    {
+      "passages": [
+        {
+          "anchor": "4/8-p3",
+          "hash": "f8708ed8f4d2204b83346fb9a9ed9b5f6307ab6173e556fb45486b7aa5c26c67"
+        },
+        {
+          "anchor": "4/8-p4",
+          "hash": "e0e77d3914b9a8686290d08d42614ae13c3eacd1a97578d1de9271ed1659f8d7"
+        }
+      ]
+    }
+  ]
+}
