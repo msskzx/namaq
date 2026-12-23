@@ -2755,7 +2755,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 89,
+  "line": 90,
   "owner": "Item",
   "key": "onPress",
   "label": null,
@@ -2776,7 +2776,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 89,
+  "line": 90,
   "owner": "Item",
   "key": "onPress",
   "label": null,
@@ -2797,7 +2797,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 129,
+  "line": 130,
   "owner": "LifeSheet",
   "key": "onPress",
   "label": null,
@@ -2818,7 +2818,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 129,
+  "line": 130,
   "owner": "LifeSheet",
   "key": "onPress",
   "label": null,

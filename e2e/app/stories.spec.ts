@@ -5,6 +5,16 @@ import { storyOrder, storyPages } from '../../shared/stories/pages';
 
 test.beforeAll(async () => { await openContent(); });
 
+test('a page turn keeps the words of a speech bubble and the plain report together', async ({ page }) => {
+  await open(page, '/story?slug=islam-of-abu-dharr');
+  for (const tabName of ['الرسم', 'النص']) {
+    await page.getByRole('tab', { name: tabName, exact: true }).click();
+    const words = page.getByText(/ممن\s+أنت؟/).first();
+    await expect(words).toBeAttached();
+    expect(await words.textContent()).toContain('ممن أنت؟');
+  }
+});
+
 test('the tarajim tab lists the sira stories, and Utbah\'s opens whole with Fussilat 1-13 and the other reports folded', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
