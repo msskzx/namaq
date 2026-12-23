@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { Check, Pencil } from 'lucide-react-native';
 import { APP_BOOKS } from '@shared/books';
+import { BOOK_COVERS } from '@shared/covers';
 import { holdsTerms } from '@shared/quran/searchAll';
 import Empty from '@/ui/Empty';
 import { isReaderBook, pageName } from '@shared/readerBooks';
@@ -40,7 +41,7 @@ export default function LibraryScreen() {
           return <BookCard key={book.id} book={book} palette={palette} editing={editing} fasila={fasila && isReaderBook(book.id) ? pageName(book.id, fasila.part, fasila.page) : null} />;
         })}
         {!shown.length && !tuhfa && <View style={{ flexBasis: '100%' }}><Empty text="لا كتاب بهذا الاسم" palette={palette} /></View>}
-        {tuhfa && <Shelf palette={palette} label={TUHFA.title} onPress={editing ? undefined : () => goTo('/tuhfa')} kind={TUHFA.kind} title={TUHFA.title} by={TUHFA.by} />}
+        {tuhfa && <Shelf palette={palette} label={TUHFA.title} onPress={editing ? undefined : () => goTo('/tuhfa')} leather="tajwid" cover={BOOK_COVERS.tuhfa} by={TUHFA.by} />}
       </ScrollView>
     </View>
   );

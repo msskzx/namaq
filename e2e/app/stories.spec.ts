@@ -20,10 +20,10 @@ test('the tarajim tab lists the sira stories, and Utbah\'s opens whole with Fuss
   await tab(page, 'التراجم').click();
   await page.getByRole('link', { name: 'قصص السيرة' }).click();
   await expect(page.getByRole('textbox', { name: 'ابحث في قصص السيرة' }).filter({ visible: true })).toBeVisible();
-  // The first year page is «قبل الهجرة», on al-Bukhari's chapters (owner, 2026-11-23), each chapter open with its
-  // stories one tap away (owner, 2026-12-05).
-  await expect(page.getByRole('heading', { name: 'أذى المشركين بمكة' }).first()).toBeVisible();
-  await page.getByRole('link', { name: 'عتبة بن ربيعة يعرض على النبي ﷺ' }).first().click();
+  // The page opens on «الكل», a card for each of al-Bukhari's chapters; a card opens its chapter's stories (owner, 2026-12-23).
+  await page.getByRole('link', { name: 'أذى المشركين بمكة' }).first().click();
+  await expect(page).toHaveURL(/\/story-chapter\?name=/);
+  await page.getByRole('link', { name: 'عتبة بن ربيعة يعرض على النبي ﷺ' }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/story\?slug=utbah-offers-and-hears-fussilat$/);
   await expect(page.getByRole('heading', { name: 'عتبة بن ربيعة يعرض على النبي ﷺ' })).toBeVisible();
   // The home tab stays drawn under this page, hidden from VoiceOver, and its feed shows reports from the stories and battles
@@ -139,7 +139,7 @@ test('the years\' line moves with the swipe, and the years hide on the way down'
   await pager.evaluate(div => { const held = div as HTMLElement; held.scrollLeft -= held.clientWidth / 2; });
   await expect.poll(async () => Math.abs(await line() - await from(0))).toBeLessThan(2);
 
-  const read = (by: number) => page.getByText('إسلام ضماد الأزدي').filter({ visible: true }).first().evaluate((row, step) => {
+  const read = (by: number) => page.getByText('أذى المشركين بمكة').filter({ visible: true }).first().evaluate((row, step) => {
     let scroller = row.parentElement!;
     while (!(scroller.scrollHeight > scroller.clientHeight + 100 && getComputedStyle(scroller).overflowY === 'auto')) scroller = scroller.parentElement!;
     scroller.scrollTop += step;
@@ -149,6 +149,18 @@ test('the years\' line moves with the swipe, and the years hide on the way down'
   await expect.poll(seen).toBe(0);
   await read(-200);
   await expect.poll(seen).toBe(1);
+});
+
+test('a chapter of one story opens the story itself', async ({ page }) => {
+  await open(page, '/stories');
+  await page.getByRole('link', { name: 'انشقاق القمر' }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/story\?slug=/);
+});
+
+test('a battle\'s chapter opens the battle\'s page', async ({ page }) => {
+  await open(page, `/story-chapter?name=${encodeURIComponent('غزوة بدر')}`);
+  await page.getByRole('button', { name: 'صفحة الغزوة' }).click();
+  await expect(page).toHaveURL(/\/battle\?slug=badr$/);
 });
 
 // Owner, 2026-12-12: «احفظ» sits before «شارك» on every card, and what a page saves «مدونتي» draws as that kind's card.

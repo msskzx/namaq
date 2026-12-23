@@ -1,9 +1,8 @@
-import { useCallback, useDeferredValue, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useDeferredValue, useRef, useState } from 'react';
 import { FlatList, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
 import { useSharedValue } from 'react-native-reanimated';
 import { ChevronDown, ChevronLeft, ChevronUp, List } from 'lucide-react-native';
-import type { PageKey, StoriesPage, StoryChapter } from '@shared/stories/pages';
+import type { StoriesPage, StoryChapter } from '@shared/stories/pages';
 import { CHAPTER_BATTLE } from '@shared/stories/chapterBattles';
 import { storySearchText, type AppStory } from '@shared/stories/story';
 import { storyMatch } from '@shared/stories/storyMatch';
@@ -23,13 +22,13 @@ import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, openBattle, openStory } from '@/lib/ways';
 import { allStories } from '@shared/history';
-import { storyChapterList, storyPageList } from '@/lib/stories';
+import { storyChapterList, storyTabList } from '@/lib/stories';
+import ChapterCard from '@/components/stories/ChapterCard';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
-import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
-import { useOnChange } from '@/lib/hooks/useOnChange';
 
-type Scroller = ComponentRef<typeof ScrollView>;
+const COLUMNS = 2;
+const CELL_GAP = 12;
 
 function StoryRow({ name, slug, palette, onLeave, top = true }: { name: string; slug: string; palette: Palette; onLeave?: () => void; top?: boolean }) {
   return (
@@ -55,27 +54,8 @@ function ChapterStories({ chapter, palette, onLeave, bare = false }: { chapter: 
   return chapter.stories.map((story, i) => <StoryRow key={story.slug} name={story.name} slug={story.slug} palette={palette} onLeave={onLeave} top={!(bare && i === 0)} />);
 }
 
-function ChapterCard({ chapter, palette }: { chapter: StoryChapter; palette: Palette }) {
-  const battle = CHAPTER_BATTLE[chapter.name];
-  const named = !(chapter.stories.length === 1 && chapter.stories[0].name === chapter.name);
-  return (
-    <Card palette={palette} pad={[4, 14]} gap={0}>
-      {battle ? (
-        <TapRow onPress={() => openBattle(battle)} role="link" label={chapter.name} hint="صفحة الغزوة" style={{ alignItems: 'center', gap: 6 }}>
-          <FEATURE_ICON.battles size={18} color={palette.ink} />
-          <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{chapter.name}</Text>
-          <ChevronLeft size={16} color={palette.ink} />
-        </TapRow>
-      ) : named ? (
-        <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingTop: 6, paddingBottom: 4 }}>{chapter.name}</Text>
-      ) : null}
-      <ChapterStories chapter={chapter} palette={palette} bare={!battle && !named} />
-    </Card>
-  );
-}
-
-function FoldedChapterCard({ chapter, palette, startOpen = false, onLeave }: { chapter: StoryChapter; palette: Palette; startOpen?: boolean; onLeave?: () => void }) {
-  const [open, setOpen] = useState(startOpen);
+function FoldedChapterCard({ chapter, palette, onLeave }: { chapter: StoryChapter; palette: Palette; onLeave: () => void }) {
+  const [open, setOpen] = useState(false);
   const others = chapter.stories.map(story => story.name).filter(name => name !== chapter.name);
   const battle = CHAPTER_BATTLE[chapter.name];
   return (
@@ -96,33 +76,30 @@ function FoldedChapterCard({ chapter, palette, startOpen = false, onLeave }: { c
   );
 }
 
-function YearPage({ page, width, height, top, bottom, palette, scrollers }: { page: StoriesPage; width: number; height: number; top: number; bottom: number; palette: Palette; scrollers: Map<PageKey, Scroller> }) {
+function YearPage({ page, width, height, top, bottom, palette }: { page: StoriesPage; width: number; height: number; top: number; bottom: number; palette: Palette }) {
   const shrink = useShrinkOnScroll();
   return (
-    <ScrollView ref={node => { if (node) scrollers.set(page.key, node); else scrollers.delete(page.key); }} onScroll={shrink} scrollEventThrottle={16} style={{ width, height, direction: 'rtl' }} contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom, gap: 10 }}>
-      <View style={{ gap: 2 }}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>{page.title}</Text>
-        {page.refs.length ? <Reference sources={[{ line: 'مصدر السنة', quotes: page.refs }]} palette={palette} /> : null}
-      </View>
-      {page.chapters.map(chapter => <ChapterCard key={chapter.name} chapter={chapter} palette={palette} />)}
-    </ScrollView>
+    <FlatList data={page.chapters} numColumns={COLUMNS} keyExtractor={chapter => chapter.name} onScroll={shrink} scrollEventThrottle={16} style={{ width, height, direction: 'rtl' }}
+      contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom, gap: CELL_GAP }} columnWrapperStyle={{ gap: CELL_GAP }}
+      ListHeaderComponent={page.key === 'all' ? undefined : (
+        <View style={{ gap: 2 }}>
+          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>{page.title}</Text>
+          {page.refs.length ? <Reference sources={[{ line: 'مصدر السنة', quotes: page.refs }]} palette={palette} /> : null}
+        </View>
+      )}
+      renderItem={({ item }) => <ChapterCard chapter={item} palette={palette} width={(width - 32 - CELL_GAP * (COLUMNS - 1)) / COLUMNS} />} />
   );
 }
 
-function Contents({ open, onClose, startAt, palette }: { open: boolean; onClose: () => void; startAt?: string; palette: Palette }) {
-  const sheet = useRef<Scroller>(null);
+function Contents({ open, onClose, palette }: { open: boolean; onClose: () => void; palette: Palette }) {
   return (
     <Sheet open={open} onClose={onClose} palette={palette} tall>
-      <ScrollView ref={sheet} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 24 }}>
+      <ScrollView contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 24 }}>
         <View style={{ gap: 2 }}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>الفهرس</Text>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>أبواب صحيح البخاري، بترتيبه</Text>
         </View>
-        {storyChapterList().map(chapter => (chapter.name === startAt
-          ? <View key={`${chapter.name}*`} onLayout={event => sheet.current?.scrollTo({ y: event.nativeEvent.layout.y, animated: false })}>
-            <FoldedChapterCard chapter={chapter} palette={palette} startOpen onLeave={onClose} />
-          </View>
-          : <FoldedChapterCard key={chapter.name} chapter={chapter} palette={palette} onLeave={onClose} />))}
+        {storyChapterList().map(chapter => <FoldedChapterCard key={chapter.name} chapter={chapter} palette={palette} onLeave={onClose} />)}
       </ScrollView>
     </Sheet>
   );
@@ -137,7 +114,9 @@ function Found({ query, palette }: { query: string; palette: Palette }) {
   if (!chapters.length && !stories.length) return <Empty text="لا قصة ولا باب فيه هذه الكلمات" palette={palette} />;
   return (
     <>
-      {chapters.map(chapter => <ChapterCard key={chapter.name} chapter={chapter} palette={palette} />)}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: CELL_GAP }}>
+        {chapters.map(chapter => <ChapterCard key={chapter.name} chapter={chapter} palette={palette} width="48%" />)}
+      </View>
       {stories.length > 0 && <Card palette={palette} pad={[4, 14]} gap={0}>
         {stories.map((story, i) => <StoryRow key={story.slug} name={story.name} slug={story.slug} palette={palette} top={i > 0} />)}
       </Card>}
@@ -150,24 +129,15 @@ export default function StoriesScreen() {
   const bottom = useTabBarSpace();
   const barSpace = useTopBarSpace();
   const [topSpace, setUnder] = useUnderBarSpace();
-  const { chapter } = useLocalSearchParams<{ chapter?: string }>();
-  const [contents, setContents] = useState(Boolean(chapter));
-  const [startAt, setStartAt] = useState(chapter);
-  useAdjustOn([chapter], () => {
-    if (!chapter) return;
-    setStartAt(chapter);
-    setContents(true);
-  });
-  useOnChange([chapter], () => { if (chapter) router.setParams({ chapter: undefined }); });
+  const [contents, setContents] = useState(false);
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
-  const pages = storyPageList();
+  const pages = storyTabList();
   const [at, setAt] = useState(0);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const list = useRef<FlatList<StoriesPage>>(null);
   const progress = useSharedValue(0);
   const shown = useRef(0);
-  const scrollers = useRef(new Map<PageKey, Scroller>()).current;
   const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!width) return;
     const index = Math.round(Math.abs(event.nativeEvent.contentOffset.x) / width);
@@ -187,7 +157,7 @@ export default function StoriesScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في قصص السيرة', label: 'ابحث في قصص السيرة' }}>
-        <IconButton name="الفهرس" Icon={List} label="الفهرس" onPress={() => { setStartAt(undefined); setContents(true); }} size="bar" />
+        <IconButton name="الفهرس" Icon={List} label="الفهرس" onPress={() => setContents(true)} size="bar" />
       </TopBar>
       {typed ? (
         <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: barSpace + 16, paddingBottom: bottom, gap: 10 }}>
@@ -202,11 +172,11 @@ export default function StoriesScreen() {
           <FlatList ref={list} data={pages} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false} initialScrollIndex={Math.min(at, pages.length - 1)}
             keyExtractor={page => String(page.key)} getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
             extraData={{ palette, topSpace, bottom }} onMomentumScrollEnd={settle} onScrollBeginDrag={() => setCompact(false)} onScroll={event => { progress.set(Math.abs(event.nativeEvent.contentOffset.x) / width); web.scrolled(event); }} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
-            renderItem={({ item }) => <YearPage page={item} width={width} height={height} top={topSpace} bottom={bottom} palette={palette} scrollers={scrollers} />} />
+            renderItem={({ item }) => <YearPage page={item} width={width} height={height} top={topSpace} bottom={bottom} palette={palette} />} />
         )}
       </View>
       </>}
-      <Contents open={contents} onClose={() => setContents(false)} startAt={startAt} palette={palette} />
+      <Contents open={contents} onClose={() => setContents(false)} palette={palette} />
     </View>
   );
 }

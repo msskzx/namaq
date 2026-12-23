@@ -638,6 +638,12 @@ export const SOURCES: Source[] = [
     licence: { ar: 'SIL Open Font License 1.1', en: 'SIL Open Font License 1.1' }, uses: [USE.everywhere],
   },
   {
+    id: 'gulzar', group: 'fonts', files: ['scripts/covers/Gulzar-Regular.ttf'],
+    title: { ar: 'خط گلزار', en: 'Gulzar' }, author: { ar: 'برنا إيزدبناه وفيونا روس وأليس سافوا وسايمون كوزنز', en: 'Borna Izadpanah, Fiona Ross, Alice Savoie, Simon Cozens' },
+    link: { url: 'https://github.com/simoncozens/Gulzar', label: 'simoncozens/Gulzar' },
+    licence: { ar: 'SIL Open Font License 1.1', en: 'SIL Open Font License 1.1' }, uses: [{ ar: 'عناوين أغلفة المكتبة', en: 'the titles on the library covers' }],
+  },
+  {
     id: 'kitab', group: 'fonts', files: ['public/fonts/namaq-honorifics.woff'],
     edition: 'الإصدار ١٫٠٠٠، ومنه نُسخت رموز الترضّي والترحّم (U+FD40–FD4F) إلى ملفَّي خط أميري في التطبيق',
     title: { ar: 'خط كتاب (لرموز مثل ﵁ و﵀)', en: 'Kitab (honorific signs such as ﵁ and ﵀)' }, author: { ar: 'مشروع كاتب', en: 'The Katib Project' },
