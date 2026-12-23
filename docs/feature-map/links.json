@@ -247,6 +247,20 @@
   "key": "open",
   "label": null,
   "how": "goTo",
+  "route": "/words",
+  "opens": "غريب القرآن",
+  "on": [
+   "الرئيسية",
+   "المكتبة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/BookShelf.tsx",
+  "line": 44,
+  "owner": "BookCard",
+  "key": "open",
+  "label": null,
+  "how": "goTo",
   "route": "/book",
   "opens": "الكتاب",
   "on": [

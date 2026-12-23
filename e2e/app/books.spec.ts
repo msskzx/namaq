@@ -75,6 +75,17 @@ test('the pencil hides a built-in book and brings it back, and the check ends ed
   await expect(page.getByRole('button', { name: 'فهرس الكتاب ومحفوظاته' })).toBeVisible();
 });
 
+test('the two books of meanings open غريب القرآن, and the short irab says where it is read', async ({ page }) => {
+  await open(page, '/books');
+  await expect(page.getByRole('img', { name: 'الإعراب القصير لكل كلمة' })).toBeVisible();
+  await expect(page.getByLabel('اضغط مطوّلًا على كلمة في المصحف', { exact: true })).toBeVisible();
+  for (const name of ['تفسير غريب القرآن', 'المفردات في غريب القرآن']) {
+    await page.getByRole('link', { name, exact: true }).click();
+    await expect(page.getByRole('textbox', { name: 'ابحث عن كلمة في القرآن' }).filter({ visible: true })).toBeVisible();
+    await page.goBack();
+  }
+});
+
 // Each book is drawn as a cover from its name, three in a row (owner, 2026-12-23). A cover is a picture, so its title is
 // read from its label, and what the book still needs sits under it.
 test('the library shows covers three in a row, with the download under the cover', async ({ page }) => {
