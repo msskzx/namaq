@@ -1,5 +1,6 @@
 import { Children, cloneElement, createContext, Fragment, isValidElement, useContext, useId, useState, useSyncExternalStore, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
 import { View, type TextStyle, type ViewStyle } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 import { usePageWidth } from '@/ui/column';
 import { Text } from '@/ui/Text';
 import { QURAN_FONT, usePalette, type Palette } from '@/lib/theme';
@@ -26,13 +27,15 @@ export const flowLine = (width: number) => flowFontSize(width) * FLOW_LINE;
 
 export const cardFlowWidth = (screen: number) => screen - CARD_MARGINS;
 
-export default function AyahFlow({ children, color, menu, row = false, center = false, screen: fromScreen = false, lines, zoom = 1, style }: { children: ReactNode; color: string;
+export default function AyahFlow({ children, color, menu, row = false, center = false, screen: fromScreen = false, lines, zoom = 1, sweep, style }: { children: ReactNode; color: string;
   menu: AyahMenuKeys;
   row?: boolean;
   center?: boolean;
   screen?: boolean;
   lines?: number;
-  zoom?: number; style?: ViewStyle }) {
+  zoom?: number;
+  sweep?: SharedValue<number>;
+  style?: ViewStyle }) {
   const screen = usePageWidth();
   const [measured, setMeasured] = useState(0);
   const width = measured || screen - CARD_MARGINS;
@@ -51,7 +54,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
       <FlowSize.Provider value={{ size, color, row }}>
         {row
           ? <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * WORD_GAP }}>{joined(palette, children, holds)}</View>
-          : <FlowText size={size} color={color} center={center} lines={lines} guess={width} holds={holds}>{children}</FlowText>}
+          : <FlowText size={size} color={color} center={center} lines={lines} guess={width} holds={holds} sweep={sweep}>{children}</FlowText>}
       </FlowSize.Provider>
       </InItem.Provider>
       </HoldWord.Provider>
@@ -95,8 +98,8 @@ const BOLD = new Set<TextStyle['fontWeight']>(['700', 'bold']);
 const piecesOf = (runs: Run[]): Piece<Run>[] => flowPieces<Run>(runs, text => ({ text, lit: false }))
   .map(piece => ({ text: piece.text, bold: piece.runs.some(run => BOLD.has(run.look?.fontWeight)), words: piece.runs, newLine: piece.newLine }));
 
-function FlowText({ children, size, color, center, lines, guess, holds }: { children: ReactNode; size: number; color: string; center: boolean; lines?: number; guess: number;
-  holds?: Holds }) {
+function FlowText({ children, size, color, center, lines, guess, holds, sweep }: { children: ReactNode; size: number; color: string; center: boolean; lines?: number; guess: number;
+  holds?: Holds; sweep?: SharedValue<number> }) {
   const palette = usePalette();
   const pieces = piecesOf(runsOf(children).map(run => held(run, holds)).map(run => ({ ...run, look: wordLook(palette, run) })));
   const hold = useContext(HoldWord);
@@ -104,7 +107,7 @@ function FlowText({ children, size, color, center, lines, guess, holds }: { chil
   const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
   return (
     <QuranLines pieces={pieces} size={size} color={color} guess={guess} center={center} lines={lines} label={pressed ? undefined : mushafText(pieces.map(piece => piece.text).join(' '))}
-      band={bandOf} tailOf={tailOf}
+      band={bandOf} sweep={sweep} tailOf={tailOf}
       draw={(piece, at) => {
         const place = piece.words.find(run => run.place)?.place;
         const words = (part: string, runs: Run[], ref?: ReturnType<NonNullable<typeof hold>>) => (

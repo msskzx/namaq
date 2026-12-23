@@ -4,6 +4,7 @@ import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
 import { dark, light } from '../../mobile/src/lib/palette';
+import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import itqan from '../../shared/data/quran/itqanBalagha';
 import { num } from '../../shared/quran/arabicNumber';
 import { openContent } from '../phoneContent';
@@ -268,6 +269,17 @@ test('an ayah\'s balagha shows al-Suyuti\'s paragraphs, then al-Zamakhshari\'s p
   await openSource(page);
   await expect(page.getByText('الكشاف للزمخشري ١/٨–٩')).toBeVisible();
   await expect.poll(() => stored<string[]>(page, 'books-saved')).toEqual(['kashshaf']);
+});
+
+// A paragraph stops at the card cap (owner, 2026-12-18), but on 37:86 al-Suyuti quotes the ayah near the paragraph's end,
+// where the fade would hide it, so that paragraph is drawn whole.
+test('al-Suyuti\'s long paragraph is drawn whole when the fade would hide the ayah it is shown for', async ({ page }) => {
+  await open(page, '/mushaf?at=37:86');
+  await pressWord(page, 'أَئِفۡكًا');
+  await page.getByRole('button', { name: 'البلاغة في الآية' }).click();
+  const late = page.locator('[data-testid="feed-card"][id^="opened-"]').filter({ hasText: drawn('آلِهَةً دُونَ اللَّهِ تُرِيدُونَ') });
+  await expect(late).toHaveCount(1);
+  expect((await late.boundingBox())!.height).toBeGreaterThan(page.viewportSize()!.height * CARD_CAP_SHARE);
 });
 
 // Owner, 2026-12-22: al-Itqan is read whole in the book reader. His paragraphs in the sheet need no download; the book does.

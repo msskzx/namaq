@@ -112,7 +112,7 @@ const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, schola
   const title = `${surahName(surah)} ${num(number)}`;
   return (
     <ScrollView ref={scroller} onScroll={event => { onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 18 }}>
-      <CardWithRow palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
+      <CardWithRow uncapped="home" palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
         lead={<IconButton tone="ink" name="في المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${title} في المصحف`} onPress={() => openMushaf(key)} />}
         row={<>
           <IconButton name="سمّع" Icon={EyeOff} label="سمّع من هذه الآية" onPress={() => openIntent({ tab: 'read', at: key, recite: true })} />
@@ -158,7 +158,7 @@ function Part({ Icon, title, sub, open, label, more = true, press = false, sourc
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
       <PostHead Icon={Icon} title={title} sub={sub} palette={palette} />
-      <CardWithRow palette={palette} pad={[10, 14]} gap={6} cap={!!open} onPress={press ? open : undefined} accessibilityHint={press ? label : undefined} lead={more ? button : undefined} row={save} whole={button} source={source}>{children}</CardWithRow>
+      <CardWithRow palette={palette} pad={[10, 14]} gap={6} uncapped={open ? undefined : 'later'} onPress={press ? open : undefined} accessibilityHint={press ? label : undefined} lead={more ? button : undefined} row={save} whole={button} source={source}>{children}</CardWithRow>
     </View>
   );
 }

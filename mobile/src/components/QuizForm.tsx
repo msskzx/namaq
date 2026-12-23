@@ -7,11 +7,11 @@ import { useState } from 'react';
 import { branchesOf, SectionsTree } from '@/components/QuizKindTree';
 import Button, { Row } from '@/ui/Button';
 import { type Palette } from '@/lib/theme';
-import { CardWithRow } from '@/ui/Card';
+import { CardWithRow, type CardEnd } from '@/ui/Card';
 import { SharedCard } from '@/ui/CardShare';
 import type { Source } from '@/ui/sourceSlot';
 
-export function Section({ title, palette, row, source, share, press, children }: { title: string; palette: Palette; row?: React.ReactNode; source?: Source[];
+export function Section({ title, palette, row, source, share, press, children, ...end }: CardEnd & { title: string; palette: Palette; row?: React.ReactNode; source?: Source[];
   share?: { head: React.ReactNode };
   press?: { onPress: () => void; hint: string };
   children: React.ReactNode }) {
@@ -20,8 +20,8 @@ export function Section({ title, palette, row, source, share, press, children }:
     {children}
   </>;
   return share
-    ? <SharedCard palette={palette} gap={10} row={row} source={source} onPress={press?.onPress} accessibilityHint={press?.hint} shareHead={share.head} shareLabel={`شارك ${title}`}>{content}</SharedCard>
-    : <CardWithRow palette={palette} gap={10} row={row} source={source} onPress={press?.onPress} accessibilityHint={press?.hint}>{content}</CardWithRow>;
+    ? <SharedCard {...end} palette={palette} gap={10} row={row} source={source} onPress={press?.onPress} accessibilityHint={press?.hint} shareHead={share.head} shareLabel={`شارك ${title}`}>{content}</SharedCard>
+    : <CardWithRow {...end} palette={palette} gap={10} row={row} source={source} onPress={press?.onPress} accessibilityHint={press?.hint}>{content}</CardWithRow>;
 }
 
 export function LeavesPicker({ value, onChange, palette }: { value: number; onChange: (value: number) => void; palette: Palette }) {

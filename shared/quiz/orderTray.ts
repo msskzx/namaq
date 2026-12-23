@@ -71,3 +71,9 @@ export const trayResults = (right: readonly string[], sent: string | undefined):
 };
 
 export const boxNumbers = (choices: readonly string[]) => [...choices].map(Number).sort((a, b) => a - b);
+
+export const placesBefore = (right: readonly string[], sent: string | undefined): number[] => {
+  const given = picksOf(sent);
+  const whole = given.length === right.length && right.every(value => given.includes(value));
+  return right.map((value, i) => (whole ? given.indexOf(value) : i));
+};

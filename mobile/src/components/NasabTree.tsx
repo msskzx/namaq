@@ -155,7 +155,7 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   return <>
     {withText && !single && <Tabs palette={palette} label="كيف يُعرض النسب" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} fill />}
     {inside ? body : (
-      <CardWithRow palette={palette} gap={10} bleed={shown === 'drawing' || (!withText && !single)} row={
+      <CardWithRow uncapped="home" palette={palette} gap={10} bleed={shown === 'drawing' || (!withText && !single)} row={
         <CardShare label="شارك النسب" head={<ShareHead title={slugs.map(slug => personName(findPerson(slug)!)).join(' و')} sub="النسب" palette={palette} />} palette={palette} gap={10}>{body}</CardShare>}>
         {body}
       </CardWithRow>

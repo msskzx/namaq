@@ -131,8 +131,9 @@ async function openScreen(page, url) {
   await settle(page);
 }
 
-async function* scrolled(page, keys) {
+async function* scrolled(page, keys, look) {
   for (let scroll = 0; scroll < 15; scroll++) {
+    await look?.();
     yield await namesOnScreen(page, keys);
     const moved = await page.evaluate(() => {
       const scrollers = [...document.querySelectorAll('#root div')].filter(el => !el.closest('[aria-hidden="true"]')
@@ -166,15 +167,18 @@ async function tapAndSee(page, id) {
   return { sheet: await page.evaluate(() => !!document.querySelector('[role="dialog"]:not([aria-hidden="true"] *), [aria-modal="true"]')) };
 }
 
-/** Opens one screen of the map with its sample on the given day, finds every name of a thing with a page, and taps them. */
-export async function crawlScreen(page, screen, { names, day = DAY }) {
+/**
+ * Opens one screen of the map with its sample on the given day, finds every name of a thing with a page, and taps them.
+ * `look` runs at each step of the first scroll down the screen, before any tap.
+ */
+export async function crawlScreen(page, screen, { names, day = DAY, look }) {
   const keys = [...names.keys()];
   const url = urlNamed(screen.name);
   await page.clock.setFixedTime(new Date(day));
   await openScreen(page, url);
   const own = new URL(page.url()).searchParams.get('slug');
   const seen = new Map();
-  for await (const found of scrolled(page, keys)) for (const item of found) seen.set(`${item.key}|${item.id ?? item.shape}`, item);
+  for await (const found of scrolled(page, keys, look)) for (const item of found) seen.set(`${item.key}|${item.id ?? item.shape}`, item);
   const findings = [];
   const tries = new Map();
   for (const item of seen.values()) {

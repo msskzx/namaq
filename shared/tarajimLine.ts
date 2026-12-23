@@ -138,6 +138,25 @@ export function gapLine(sex: string | undefined, names: string[], k: number) {
   return { before: [...said.slice(0, k), joiner].join(' '), after: said.slice(k + 1).join(' ') };
 }
 
+const JOINS = new Set(['بن', 'بنت']);
+export type LineWord = { word: string; link: number | null; nth: number; of: number };
+export function lineWords({ before, after }: { before: string; after: string }): { before: LineWord[]; blank: number; after: LineWord[] } {
+  const read = (text: string, from: number) => {
+    const names: string[][] = [[]];
+    const words = text.split(' ').filter(Boolean);
+    const spots = words.map(word => {
+      if (JOINS.has(word)) { if (names[names.length - 1].length) names.push([]); return null; }
+      const name = names[names.length - 1];
+      name.push(word);
+      return { name, link: from + names.length - 1, nth: name.length - 1 };
+    });
+    const said = words.map((word, i): LineWord => { const spot = spots[i]; return spot ? { word, link: spot.link, nth: spot.nth, of: spot.name.length } : { word, link: null, nth: 0, of: 1 }; });
+    return { words: said, next: from + names.filter(name => name.length).length };
+  };
+  const head = read(before, 0);
+  return { before: head.words, blank: head.next, after: read(after, head.next + 1).words };
+}
+
 const ABOVE = 2;
 
 export function meetingOf(a: Pick<LineName, 'bare'>[], b: Pick<LineName, 'bare'>[]): { a: number; b: number } | undefined {

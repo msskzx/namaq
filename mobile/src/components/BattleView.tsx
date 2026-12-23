@@ -102,9 +102,9 @@ export function BattleView({ battle, palette, page = false, brief = false }: { b
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right', marginTop: 10 }}>{courseTitle(battle.kind?.value)}</Text>
       {battle.moments.map((moment, i) => <Scene key={`scene-${moment.title}`} battle={battle} moment={moment} n={i + 1} palette={palette} head={head} />)}
     </> : null}
-    {!brief && Object.values(battle.counts).some(Boolean) ? <Section title="العدد" palette={palette} share={{ head }}><Counts battle={battle} palette={palette} /></Section> : null}
-    {!brief && battle.martyrs.length ? <Section title="من استشهد يومئذ" palette={palette} share={{ head }}><People people={battle.martyrs} roster palette={palette} /></Section> : null}
-    {!brief ? battle.sides?.map(side => <Section key={side.beside.slug} title={`ممن شهدها مع ${sentenceName(side.beside)}`} palette={palette} share={{ head }}><People people={side.present} roster first={side.beside.slug} palette={palette} /></Section>) : null}
-    {!brief && battle.present.length ? <Section title="ممن شهدها" palette={palette} share={{ head }}><People people={battle.present} roster palette={palette} /></Section> : null}
+    {!brief && Object.values(battle.counts).some(Boolean) ? <Section uncapped="short" title="العدد" palette={palette} share={{ head }}><Counts battle={battle} palette={palette} /></Section> : null}
+    {!brief && battle.martyrs.length ? <Section uncapped="later" title="من استشهد يومئذ" palette={palette} share={{ head }}><People people={battle.martyrs} roster palette={palette} /></Section> : null}
+    {!brief ? battle.sides?.map(side => <Section uncapped="later" key={side.beside.slug} title={`ممن شهدها مع ${sentenceName(side.beside)}`} palette={palette} share={{ head }}><People people={side.present} roster first={side.beside.slug} palette={palette} /></Section>) : null}
+    {!brief && battle.present.length ? <Section uncapped="later" title="ممن شهدها" palette={palette} share={{ head }}><People people={battle.present} roster palette={palette} /></Section> : null}
   </>;
 }

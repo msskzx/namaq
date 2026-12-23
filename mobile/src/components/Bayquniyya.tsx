@@ -53,7 +53,7 @@ export function TermVerses({ term, palette, selectable = true }: { term: HadithT
 
 export function TermCard({ term, palette }: { term: HadithTerm; palette: Palette }) {
   return (
-    <SharedCard palette={palette} pad={0} source={bayquniyyaSource(term.verses)} shareLabel={`شارك ${term.name}`} saves={{ kind: 'hadith-term', item: term.name, text: term.name }}
+    <SharedCard uncapped="home" palette={palette} pad={0} source={bayquniyyaSource(term.verses)} shareLabel={`شارك ${term.name}`} saves={{ kind: 'hadith-term', item: term.name, text: term.name }}
       shareHead={<ShareHead title={term.name} sub={BAYQUNIYYA.title} palette={palette} />}>
       <TermVerses term={term} palette={palette} />
     </SharedCard>
