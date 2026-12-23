@@ -326,15 +326,20 @@ const SUBTITLE = 'القُرَشِيُّ العَدَوِيُّ · أَبُو ح
 const [FIRST_NAME, ...FATHER] = UMAR_NAME.split(' ');
 
 function UmarCover({ width, height }: { width: number; height: number }) {
-  const huge = Math.min(width * 0.34, height * 0.36);
+  const huge = width * 0.34;
+  const [tall, setTall] = useState(0);
+  const room = height - COVER_PAD * 2;
+  const shrink = tall > room ? room / tall : 1;
   return (
     <View style={{ width, height, backgroundColor: UMAR_ART.ground, padding: COVER_PAD, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontFamily: UI_FONT, fontSize: huge, lineHeight: sceneLine(huge), color: UMAR_ART.ink, textAlign: 'center', marginBottom: -huge * 0.5 }}>
-        {FIRST_NAME}<Text style={{ fontFamily: UI_FONT, fontSize: huge * 0.22, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>
-      </Text>
-      <Text style={{ fontFamily: UI_FONT, fontSize: 26, lineHeight: sceneLine(26), color: UMAR_ART.ink, textAlign: 'center' }}>{FATHER.join(' ')}</Text>
-      <View style={{ width: 48, height: 2, backgroundColor: UMAR_ART.red, marginTop: 14, marginBottom: 14 }} />
-      <Text style={{ fontFamily: UI_FONT, fontSize: 14, lineHeight: 24, color: UMAR_ART.mute, textAlign: 'center' }}>{SUBTITLE}</Text>
+      <View onLayout={event => setTall(event.nativeEvent.layout.height)} style={{ width: '100%', alignItems: 'center', flexShrink: 0, transform: [{ scale: shrink }] }}>
+        <Text style={{ fontFamily: UI_FONT, fontSize: huge, lineHeight: sceneLine(huge), color: UMAR_ART.ink, textAlign: 'center', marginBottom: -huge * 0.5 }}>
+          {FIRST_NAME}<Text style={{ fontFamily: UI_FONT, fontSize: huge * 0.22, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>
+        </Text>
+        <Text style={{ fontFamily: UI_FONT, fontSize: 26, lineHeight: sceneLine(26), color: UMAR_ART.ink, textAlign: 'center' }}>{FATHER.join(' ')}</Text>
+        <View style={{ width: 48, height: 2, backgroundColor: UMAR_ART.red, marginTop: 14, marginBottom: 14 }} />
+        <Text style={{ fontFamily: UI_FONT, fontSize: 14, lineHeight: 24, color: UMAR_ART.mute, textAlign: 'center' }}>{SUBTITLE}</Text>
+      </View>
     </View>
   );
 }
