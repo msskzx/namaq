@@ -25,8 +25,9 @@ export function locatePageStory(text:string,moments:CatalogReport['moments']) {
   return {start,end,quote:text.slice(start,end),moments:spans};
 }
 
-export function pageSelections(events:readonly CatalogEvent[]) {
-  return events.flatMap(event=>(event.reports??[]).flatMap(({source,moments,isnad,grading})=>{
+export function pageReadings(events:readonly CatalogEvent[]) {
+  return events.flatMap(event=>(event.reports??[]).flatMap(catalog=>{
+    const {source,moments,isnad,grading}=catalog;
     if(isHadithSource(source)) return [];
     const {slug,volume,page,endPage=page}=source;
     if(slug!==work||!Number.isSafeInteger(volume)||!Number.isSafeInteger(page)||!Number.isSafeInteger(endPage)||endPage<page)
@@ -53,7 +54,11 @@ export function pageSelections(events:readonly CatalogEvent[]) {
     }));
     const eventId=keyOf('EVENT',event.slug);
     const report=keyOf('PAGE',slug,String(volume),String(page),String(endPage),String(selected.start));
-    return [{id:keyOf('CATALOG_STORY',eventId,report),event:eventId,report,name:event.name,origin:'catalog' as const,
-      pages,source,sourceHash:digest(text),chainText:isnad,grading,route:0,...selected,verses}];
-  })).sort((a,b)=>a.id.localeCompare(b.id,'en'));
+    return [{catalog,reading:{id:keyOf('CATALOG_STORY',eventId,report),event:eventId,report,name:event.name,origin:'catalog' as const,
+      pages,source,sourceHash:digest(text),chainText:isnad,grading,route:0,...selected,verses}}];
+  }));
+}
+
+export function pageSelections(events:readonly CatalogEvent[]) {
+  return pageReadings(events).map(r=>r.reading).sort((a,b)=>a.id.localeCompare(b.id,'en'));
 }
