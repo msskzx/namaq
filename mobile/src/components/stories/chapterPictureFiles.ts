@@ -1,6 +1,7 @@
 import type { PicturedChapter } from '@shared/stories/chapterPictures';
 
 export const CHAPTER_PICTURE_FILES: Record<PicturedChapter, number> = {
+  'مبعثه ﷺ': require('../../../assets/chapters/hira.webp'),
   'أذى المشركين بمكة': require('../../../assets/chapters/persecution-in-makkah.webp'),
   'من أسلم بمكة': require('../../../assets/chapters/first-muslims.webp'),
   'الجن': require('../../../assets/chapters/jinn.webp'),
