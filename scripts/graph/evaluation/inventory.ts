@@ -15,29 +15,7 @@ import { APP_FILES, entryFor } from '../../build/appFiles';
 import { readManifest } from '../../build/manifest';
 
 const auxiliaryOutputs = new Map([
-  ['quran:rahman-scene', /^shared\/data\/quran\/rahmanHadith\.json$/],
-  ['scenes:umar', /^shared\/data\/scenes\/umarHadith\.json$/],
-  ['quran:gharib', /^shared\/data\/quran\/gharib\.(js|d\.ts)$/],
-  ['quran:gharib-words', /^shared\/data\/quran\/gharibWords\.json$/],
-  ['model:app-people', /^shared\/(data\/tarajim\/people|tarajimTiePairs)\.json$/],
-  ['model:app-hadith', /^shared\/data\/hadith\/units\.json$/],
-  ['model:quiz-pools', /^shared\/(feedLists|quiz\/pools)\.json$/],
-  ['model:people-pairs', /^shared\/peoplePairs\.json$/],
-  ['hadith:sahihayn', /^(shared\/data\/hadith|data\/hadith\/sahih)\/(bukhari|muslim)\.json$/],
-  ['hadith:linked', /^shared\/data\/hadith\/sahihLinked\.json$/],
-  ['lexicon:mukhtar', /^shared\/data\/lexicon\/mukhtar\.(js|d\.ts)$/],
-  ['quran:similar', /^(shared\/data\/quran\/wordKeys\.json)$/],
-  ['quran:branches', /^(shared\/data\/quran\/trees\.json)$/],
-  ['quran:tafsir', /^(shared\/data\/quran\/tafsirSadi\.json)$/],
-  ['quran:qiraat', /^(shared\/data\/quran\/qiraat\.json)$/],
-  ['quran:mutashabih', /^(shared\/data\/quran\/mutashabih\.json)$/],
-  ['quran:mushaf', /^(shared\/data\/quran\/mushaf\/[^/]+\.json)$/],
-  ['battles:app', /^(shared\/data\/battles\/battles\.json|shared\/data\/battles\/moments\.json|shared\/data\/events\/life\.json|shared\/data\/events\/stories\.json|shared\/data\/links\.json|shared\/data\/places\.json)$/],
-  ['model:tarjama', /^shared\/data\/tarajim\/tarjama\.json$/],
-  ['hadith:forty', /^(data\/hadith\/forty|shared\/data\/hadith\/(forty|ibnRajab))\.json$/],
-  ['lexicon:maqayis', /^shared\/data\/lexicon\/maqayis\.(js|d\.ts)$/],
   ['quran:kashshaf', /^shared\/data\/quran\/kashshaf\.(js|d\.ts)$/],
-  ['quran:lemmas', /^(src\/app\/quran\/words\/(lemmas|places)|shared\/data\/quran\/words)\.json$/],
   ['quran:mutashabih-books', /^shared\/data\/quran\/mutashabih(Iskafi|Kirmani|Zubayr)\.(js|d\.ts)$/],
 ]);
 
@@ -157,9 +135,9 @@ export async function inventory() {
   for (const id of [...new Set(labels)].sort()) add(id,'legacy','history','data/history/batches',
     labels.filter(label => label === id).length,'read before migration','claim citations','0011');
   for (const [id, domain, source] of [
-    ['AYAH','quran','shared/data/quran/mushaf'], ['SURAH','quran','shared/data/quran/surahs.json'],
-    ['HADITH_REPORT','hadith','data/hadith/sahih'], ['WORD','quran','shared/data/quran/wordKeys.json'],
-    ['ROOT','lexicon','shared/data/lexicon'], ['READING','quran','scripts/quran/buildQiraat.ts'],
+    ['AYAH','quran','scripts/quran/buildMushaf.ts'], ['SURAH','quran','shared/data/quran/surahs.json'],
+    ['HADITH_REPORT','hadith','src/lib/knowledge/domains/hadith.ts'], ['WORD','quran','src/lib/quran/similar.ts'],
+    ['ROOT','lexicon','src/lib/knowledge/domains/lexicon.ts'], ['READING','quran','scripts/quran/buildQiraat.ts'],
     ['INTERPRETATION','tafsir','scripts/quran/buildTafsirSadi.ts'],
   ]) add(id,'domain input',domain,source,null,'needs adapter','witness address','0039');
   const outputs = Object.entries(builds).flatMap(([builder,b]) => Object.keys(b.outputs).map(path => ({builder,path,owner:entryFor(path) ?? (auxiliaryOutputs.get(builder)?.test(path) ? 'auxiliary' : 'unknown')})));

@@ -1,14 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { printedPages } from './phoneQuran';
 import { describe, expect, it } from 'vitest';
 import { pageAyat } from './branches';
 import { normalizeWord } from './normalize';
 import type { MushafPage } from './readerPage';
 import { indexAyat, searchAyat, searchable } from './ayahSearch';
 
-const mushaf: MushafPage[] = Array.from({ length: 604 }, (_, i) =>
-  JSON.parse(readFileSync(join(__dirname, '../data/quran/mushaf', `${i + 1}.json`), 'utf8')),
-);
+const mushaf: MushafPage[] = printedPages();
 const ayat = indexAyat(pageAyat(mushaf));
 const covered = (query: string, key: string) => {
   const hit = searchAyat(ayat, query, 10000).hits.find(found => found.key === key);

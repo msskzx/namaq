@@ -1,4 +1,3 @@
-import { type Outputs, writeBuild } from '../build/manifest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pinnedJson } from '../inputs/pinned';
@@ -7,7 +6,6 @@ import { audit, fillGaps, indexShamela, loadShamela } from './sadiShamela';
 
 // see docs/plans/sadi-tafsir.md
 const VERSION = '2026-08-10';
-const OUT = 'shared/data/quran/tafsirSadi.json';
 
 export function sadiEdition() {
   const dump = pinnedJson<{
@@ -108,13 +106,3 @@ export function sadiEdition() {
   };
   return { data, gaps, fills, short };
 }
-
-export function tafsirSadiOutputs(): Outputs {
-  const { data, gaps, fills, short } = sadiEdition();
-  console.log(`Wrote ${data.passages.length} passages; dump pages missing as pieces: ${gaps.join(', ')}`);
-  console.log(`Filled from Shamela:\n${fills.join('\n')}`);
-  console.log(`Still short against Shamela:\n${short.join('\n') || 'none'}`);
-  return { [OUT]: `${JSON.stringify(data)}\n` };
-}
-
-if (process.argv[1]?.endsWith('buildTafsirSadi.ts')) writeBuild('quran:tafsir', ['shared/data/quran/surahs.json'], tafsirSadiOutputs);

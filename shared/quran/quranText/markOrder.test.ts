@@ -1,7 +1,9 @@
+import { printedPages } from '../phoneQuran';
 import { describe, expect, it } from 'vitest';
-import { MUSHAF } from '../../data/quran/mushaf';
 import { ayahWordsOf, wordsOnly } from './ayahWords';
 import { mushafMarkOrder, outOfMushafOrder } from './markOrder';
+
+const MUSHAF = printedPages();
 
 const canonicalOrder = (word: string) => word.replace(/\p{M}+/gu, marks => `\u0628${marks}`.normalize('NFD').slice(1));
 

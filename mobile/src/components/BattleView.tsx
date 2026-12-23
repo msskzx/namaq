@@ -12,7 +12,6 @@ import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { battleLine, courseTitle, type AppBattle, type AppMoment } from '@shared/battles/battle';
 import { momentWords } from '@shared/hadith/reportText';
 import Preserved from '@/ui/Preserved';
-import { quotedPlace } from '@shared/battles/places';
 import { num } from '@shared/quran/arabicNumber';
 import BattleMap, { MAP_ASPECT } from '@/components/battles/BattleMap';
 import { Counts, People, Readings, Refs } from '@/components/battles/BattleParts';
@@ -20,7 +19,7 @@ import { BattleHero } from '@/components/Hero';
 import { sentenceName } from '@/lib/tarajim';
 
 function HeadBody({ battle, palette }: { battle: AppBattle; palette: Palette }) {
-  const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
+  const said = battle.place?.quote;
   return (
     <View style={{ gap: 8 }}>
       <Text style={{ color: palette.amber, fontSize: 15, textAlign: 'right' }}>{battleLine(battle)}</Text>

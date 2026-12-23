@@ -1,6 +1,5 @@
 // see docs/audits/2026-11-18-hadith-sources.md
 import { readFileSync } from 'node:fs';
-import { type Outputs, writeBuild } from '../build/manifest';
 import { pinnedJson, readLock } from '../inputs/pinned';
 
 import { COLLECTOR, type AppForty, type AppIsnad, type FortyGrade, type FortyRecord } from '../../shared/hadith';
@@ -300,14 +299,3 @@ export function appForty(built: Built): AppForty {
     }),
   };
 }
-
-export function fortyOutputs(): Outputs {
-  const { ibnRajab, ...built } = buildForty();
-  return {
-    'data/hadith/forty.json': `${JSON.stringify(built, null, 1)}\n`,
-    'shared/data/hadith/forty.json': `${JSON.stringify(appForty(built))}\n`,
-    'shared/data/hadith/ibnRajab.json': `${JSON.stringify(ibnRajab)}\n`,
-  };
-}
-
-if (process.argv[1]?.endsWith('buildForty.ts')) writeBuild('hadith:forty', ['data/hadith/forty-map.json'], fortyOutputs);

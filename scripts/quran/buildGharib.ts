@@ -1,3 +1,7 @@
+import { mushafPages } from './buildMushaf';
+import { pageAyat } from '../../shared/quran/branches';
+import { withRoots } from '../../shared/quran/branches';
+import { corpusWordsAt } from '../../shared/quran/quranText/ayahWords';
 import { type Outputs, writeBuild } from '../build/manifest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,7 +11,6 @@ import { firstWords, gharibEntry, headingsFor, letters, meaningOf, meaningPicks,
 import type { GharibData, GharibPlace, MufradatData } from '../../shared/quran/gharib';
 
 // see docs/plans/alfaz-al-quran.md
-const OUT = join(__dirname, '../../shared/data/quran');
 const BOOKS = {
   gharib: { id: 3259, sha: readLock()['turath-3259'].sha256 },
   mufradat: { id: 23636, sha: readLock()['turath-23636'].sha256 },
@@ -72,26 +75,8 @@ export function buildMeanings(mushaf: MushafWord[], ayat: {key:string;roots?: (s
 
 export function gharibOutputs(): Outputs {
   const outputs: Outputs = {};
-  const mushaf: MushafWord[] = [];
-  const ayahLength = new Map<string, number>();
-  {
-    let surah = 0;
-    let next = 1;
-    let at = 0;
-    for (let page = 1; page <= 604; page++) {
-      for (const item of JSON.parse(readFileSync(join(OUT, 'mushaf', `${page}.json`), 'utf8')).items as { surah?: number; line?: (string | number)[] }[]) {
-        if (item.surah) [surah, next, at] = [item.surah, 1, 0];
-        for (const token of item.line ?? []) {
-          if (typeof token === 'number') { ayahLength.set(`${surah}:${token}`, at); [next, at] = [token + 1, 0]; continue; }
-          if (token === '۞') continue;
-          mushaf.push({ surah, ayah: next, at: at++, skeleton: skeleton(token), text: token });
-        }
-      }
-    }
-  }
-  const trees = JSON.parse(readFileSync(join(OUT, 'trees.json'), 'utf8')) as { ayat: { key: string; roots?: (string | null)[] }[] };
-  const {gharib,raw,unplaced}=buildMeanings(mushaf,trees.ayat);
-
+  const morphology = readFileSync('data/quran/quranic-corpus-morphology-0.4.txt', 'utf8');
+  const ayat = withRoots(pageAyat(mushafPages()), morphology, corpusWordsAt);
   const mufradatEntries = readMufradat(load(BOOKS.mufradat));
   const headings = new Map<string, number[]>();
   mufradatEntries.forEach(([heading], at) => { const key = letters(heading); headings.set(key, [...(headings.get(key) ?? []), at]); });
@@ -110,9 +95,8 @@ export function gharibOutputs(): Outputs {
   let linked = 0;
   const several = new Map<string, number>();
   const none = new Map<string, number>();
-  for (const ayah of trees.ayat) {
-    const length = ayahLength.get(ayah.key);
-    if (length === undefined) continue;
+  for (const ayah of ayat) {
+    const length = ayah.words.length;
     const links = Array.from({ length }, (_, at) => {
       const roots = ayah.roots?.[at] ? [ayah.roots[at]!] : [];
       if (roots.length !== 1) return -1;
@@ -129,18 +113,16 @@ export function gharibOutputs(): Outputs {
   for (const [root, heading] of Object.entries(ALIASES)) if (mufradatEntries.filter(([h]) => h === heading).length !== 1) throw new Error(`alias ${root}: no single heading ${heading}`);
   const mufradat: MufradatData = { source: { book: BOOKS.mufradat.id, sha: BOOKS.mufradat.sha }, entries: mufradatEntries, words };
 
-  for (const [name, data, type] of [['gharib', gharib, 'GharibData'], ['mufradat', mufradat, 'MufradatData']] as const) {
+  for (const [name, data, type] of [['mufradat', mufradat, 'MufradatData']] as const) {
     outputs[`shared/data/quran/${name}.js`] = `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`;
     outputs[`shared/data/quran/${name}.d.ts`] = `// Generated next to this file by \`npm run quran:gharib\`.\nimport type { ${type} } from '../../quran/gharib';\ndeclare const data: ${type};\nexport default data;\n`;
   }
 
   const top = (map: Map<string, number>) => [...map].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([root, count]) => `${root} ${count}`).join('، ');
-  const ayat = new Set(gharib.entries.flatMap(([surah, , , , places]) => places.map(([ayah]) => `${surah}:${ayah}`)));
-  console.log(`gharib: ${raw.length} entries, ${gharib.entries.length} placed on ${ayat.size} ayat, ${unplaced} not found in their surah; ${gharib.questions.length} questions`);
   console.log(`mufradat: ${mufradatEntries.length} articles; ${rooted} page words with one root, ${linked} linked to one article`);
   console.log(`  roots with several headings: ${several.size} (${top(several)})`);
   console.log(`  roots with no heading: ${none.size} (${top(none)})`);
   return outputs;
 }
 
-if (process.argv[1]?.endsWith('buildGharib.ts')) writeBuild('quran:gharib', ['scripts/quran/meaningReview.json', 'shared/data/quran/mushaf', 'shared/data/quran/trees.json'], gharibOutputs);
+if (process.argv[1]?.endsWith('buildGharib.ts')) writeBuild('quran:gharib', ['data/quran/quranic-corpus-morphology-0.4.txt'], gharibOutputs);

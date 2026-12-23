@@ -1,7 +1,8 @@
+import { sadiText } from '@/lib/phoneContent';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { bookPagesOf, type BookEntry, type BookPage, type PageBreak, type ReaderBookId } from '@shared/bookReader';
-import { headedEntries, kashshafEntries, mutashabihEntries, sadiEntries, ukbariEntries, type ItqanBookData, type MutashabihBookData, type SiyarBookData } from '@shared/readerBooks';
+import { headedEntries, kashshafEntries, mutashabihEntries, ukbariEntries, type ItqanBookData, type MutashabihBookData, type SiyarBookData } from '@shared/readerBooks';
 import type { KashshafData } from '@shared/quran/kashshaf';
 import type { UkbariData } from '@shared/quran/irab';
 import breaks from '@shared/data/quran/bookPages.json';
@@ -11,7 +12,6 @@ export type ReaderBook = { entries: BookEntry[]; pages: BookPage[] };
 
 // The books are several megabytes each, so they are read from disk when first asked for rather than bundled into the page.
 const DATA = path.join(process.cwd(), 'shared', 'data', 'quran');
-const json = async <T>(file: string): Promise<T> => JSON.parse(await readFile(path.join(DATA, file), 'utf8')) as T;
 /** The generated `export default JSON.parse("…")` modules hold their JSON as one string literal. */
 const generated = async <T>(file: string): Promise<T> => {
   const source = await readFile(path.join(DATA, file), 'utf8');
@@ -30,7 +30,7 @@ const headed = <T extends SiyarBookData | ItqanBookData>(id: string) => async ()
 };
 
 const LOADERS: Record<ReaderBookId, () => Promise<{ entries: BookEntry[]; breaks: PageBreak[] }>> = {
-  sadi: async () => ({ entries: sadiEntries((await json<{ passages: unknown[] }>('tafsirSadi.json')).passages), breaks: bookPages('sadi') }),
+  sadi: async () => ({ entries: sadiText(), breaks: bookPages('sadi') }),
   kashshaf: async () => ({ entries: kashshafEntries(await generated<KashshafData>('kashshaf.js')), breaks: bookPages('kashshaf') }),
   ukbari: async () => ({ entries: ukbariEntries(await generated<UkbariData>('irabUkbari.js')), breaks: bookPages('ukbari') }),
   kirmani: mutashabih('mutashabihKirmani.js'),

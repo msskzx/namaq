@@ -1,8 +1,7 @@
-import { readFileSync } from 'node:fs';
 import { expect,it } from 'vitest';
 import { loadModel } from '../../../src/lib/model/load';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
-import type { AppStory } from '../../../shared/stories/story';
+import { STORY_WHEN } from '../../../src/lib/catalog/storyWhen';
 import { corpus } from './corpus';
 import { eventIndex } from './events';
 import { storyIndex } from './stories';
@@ -13,12 +12,19 @@ it('reproduces story placement, preserves textual dates and refuses unresolved r
   const {graph}=corpus(folders,folders.flatMap(f=>f.units));
   graph.stories=storyIndex(savedStories());
   const events=new Map(eventIndex(graph).map(e=>[e.event,e]));
-  const stories:AppStory[]=JSON.parse(readFileSync('shared/data/events/stories.json','utf8'));
-  expect(stories.some(s=>s.when)).toBe(true);
-  expect(stories.some(s=>!s.when)).toBe(true);
-  for(const story of stories){
-    const {when}=events.get(keyOf('EVENT',story.slug))!;
-    expect(when?[when.kind==='before'?'before':when.year]:[]).toEqual(story.when?.pages??[]);
+  expect(graph.stories.some(s=>events.get(s.event)?.when)).toBe(true);
+  expect(graph.stories.some(s=>!events.get(s.event)?.when)).toBe(true);
+  for(const {event} of graph.stories){
+    const expected=STORY_WHEN[JSON.parse(event)[1]];
+    const {when}=events.get(event)!;
+    expect(when?.kind).toBe(expected?.kind);
+    if(!expected)continue;
+    if('slug' in expected){
+      const source=keyOf('EVENT',expected.slug);
+      const years=events.get(source)!.years.filter(r=>!r.setAside);
+      expect(years.length).toBeGreaterThan(0);
+      expect(when).toMatchObject({event:source,year:years[0].year});
+    }else if('year' in expected)expect(when).toMatchObject({year:expected.year});
   }
   const readings=[...events.values()].flatMap(e=>e.years);
   const text=graph.entities.flatMap(e=>e.facts).filter(f=>f.predicate==='event.year'&&typeof f.value==='string');

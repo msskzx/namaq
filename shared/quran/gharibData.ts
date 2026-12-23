@@ -1,3 +1,1 @@
-import gharib from '../data/quran/gharib';
-
-export const gharibData = () => gharib;
+export { gharibData } from './phoneQuran';

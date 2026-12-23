@@ -1,12 +1,7 @@
 // See docs/feature-map.md, "Rules".
-import fs from 'node:fs';
+const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
 import path from 'node:path';
 import { SCREENS, urlNamed } from './featureMap.mjs';
-
-const json = (repo, file) => {
-  const data = JSON.parse(fs.readFileSync(path.join(repo, file), 'utf8'));
-  return Array.isArray(data) ? data : Object.values(data);
-};
 
 export const DAY = '2026-12-01T08:00:00+02:00';
 const TRIES_PER_SHAPE = 2;
@@ -36,9 +31,18 @@ export function itemNames(repo) {
       names.get(key).push({ kind, slug });
     }
   };
-  for (const person of json(repo, 'shared/data/tarajim/people.json')) add('person', person.slug, person.name, person.vowelled);
-  for (const battle of json(repo, 'shared/data/battles/battles.json')) add('battle', battle.slug, battle.name);
-  for (const story of json(repo, 'shared/data/events/stories.json')) add('story', story.slug, story.name);
+  const db = new DatabaseSync(path.join(repo, '.cache/graph/phone/namaq.db'), { readOnly: true });
+  try {
+    for (const { id, biography } of db.prepare('SELECT id, biography FROM entity WHERE biography IS NOT NULL').all()) {
+      const { name, vowelled } = JSON.parse(biography);
+      add('person', JSON.parse(id)[1], name, vowelled);
+    }
+    for (const { event, label, category } of db.prepare("SELECT event, label, category FROM history_event WHERE category = 'battle' OR event IN (SELECT event FROM story)").all()) {
+      add(category === 'battle' ? 'battle' : 'story', JSON.parse(event)[1], label);
+    }
+  } finally {
+    db.close();
+  }
   return names;
 }
 

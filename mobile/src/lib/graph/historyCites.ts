@@ -40,10 +40,6 @@ type HistorySource = {
 
 function placeCitation({ source, citation, passage }: Printed): AppCite {
   if (source === 'siyar-alam-al-nubala-risalah') return anchored({ anchor: citation.slice(6), quote: passage });
-  if (source === 'geonames') {
-    const id = citation.split(' ')[1];
-    return { text: '', cite: GEONAMES + '، رقم ' + digits(id), url: 'https://www.geonames.org/' + id };
-  }
   const book = sourceById(source);
   const match = /^(\S+) (\d+(?:\/\d+)?) · Shamela (\d+)$/.exec(citation);
   if (!book || !match || match[1] !== source) throw Error('Missing place source ' + citation);
@@ -62,6 +58,13 @@ function citations(source: HistorySource, reports: Reports): AppCite[] {
     if (selected.hadith) return [hadith(selected.hadith.edition.slug, selected.hadith.number, text)];
     const { volume, page, endPage } = selected.source!;
     return [siyar(volume, page, text, endPage)];
+  }
+  if (p.source === 'geonames') {
+    const match = /^GeoNames (\d+(?:, \d+)*)$/.exec(p.citation);
+    if (!match) throw Error('Invalid GeoNames source ' + p.citation);
+    return [...new Set(match[1].split(', '))].map(id => ({
+      text: '', cite: GEONAMES + '، رقم ' + digits(id), url: 'https://www.geonames.org/' + id,
+    }));
   }
   if (p.citation) return [placeCitation(p)];
   if (p.quote && p.report) {

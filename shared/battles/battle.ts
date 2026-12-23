@@ -24,7 +24,7 @@ export type AppBattle = {
   name: string;
   kind?: AppCited<string>;
   year?: AppCited<number>;
-  place?: { name: string; at: LonLat; refs: AppCite[]; tied: boolean };
+  place?: { name: string; at: LonLat; refs: AppCite[]; quote?: AppCite; tied: boolean };
   counts: { muslims?: AppCited<number>; others?: AppCited<number>; muslimsKilled?: AppCited<number>; othersKilled?: AppCited<number> };
   moments: AppMoment[];
   martyrs: AppPersonLink[];

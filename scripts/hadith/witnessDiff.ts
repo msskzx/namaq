@@ -1,5 +1,6 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import type { SahihSlug, SahihText } from '../../shared/sahih';
+import { sahihVolume } from '../../src/lib/knowledge/domains/hadith';
+import { writeFileSync } from 'node:fs';
+import type { SahihSlug } from '../../shared/sahih';
 import { isVowelled, needsNoVowel, shown, twoVowels, type VowelKind, vowelDifferences, vowelledWords } from '../text/vowels';
 import { alignWords, wordHunks } from '../text/wordDiff';
 import { lookup, witnessEntries, words } from './checkSahihayn';
@@ -39,7 +40,7 @@ const keyOf = (n: number, route: string | undefined, against: number, ours: stri
 
 function diff(slug: SahihSlug) {
   const best = lookup(witnessEntries(slug));
-  const book = JSON.parse(readFileSync(`data/hadith/sahih/${slug}.json`, 'utf8')) as SahihText;
+  const book = sahihVolume(slug).data;
   const decided = new Map<string, KeptDifference>();
   for (const each of kept.filter(record => record.book === slug)) {
     const key = keyOf(each.n, each.route, each.against, spelled(each.ours).join(' '), spelled(each.theirs).join(' '));

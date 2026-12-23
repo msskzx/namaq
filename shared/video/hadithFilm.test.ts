@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import stories from '../data/events/stories.json';
+import { allStories } from '../history';
 import { PROPHET_LABEL } from '../hadith';
-import { drawnReport, type AppStory } from '../stories/story';
+import { drawnReport } from '../stories/story';
 import { filmWords, hadithFilm } from './hadithFilm';
 
 const letters = (text: string) => text.replace(/\s+/gu, '');
-const drawn = (stories as unknown as AppStory[]).flatMap(story => story.reports.filter(drawnReport).map(report => ({ story, report })));
+const drawn = allStories().flatMap(story => story.reports.filter(drawnReport).map(report => ({ story, report })));
 const film = ({ story, report }: (typeof drawn)[number]) => hadithFilm(report, story.name, report.cite, 4);
 
 describe('a hadith video', () => {

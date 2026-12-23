@@ -6,7 +6,6 @@ import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { atlasStops, atStop, battlesAt, stopBattles, rulerMarks, screenBox, stopPins, type AtlasStop } from '@shared/battles/atlas';
 import { dotKind, yearTitle, type DotKind } from '@shared/battles/timeline';
 import { courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
-import { quotedPlace } from '@shared/battles/places';
 import { homeView, squeezeOf, worldOf } from '@shared/battles/map';
 import { yearPlaceSources } from '@shared/drawingCards';
 import { num } from '@shared/quran/arabicNumber';
@@ -79,7 +78,7 @@ function BattleRow({ battle, onPress, grouped = false, palette }: { battle: AppB
 }
 
 function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBattle; here: boolean; dated: boolean; onSpot: (y: number) => void; palette: Palette }) {
-  const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
+  const said = battle.place?.quote;
   const mark = hereRow(palette, here, { padding: PANEL_PAD, label: battle.name });
   return (
     <View style={[mark.style, { marginHorizontal: -PANEL_PAD, paddingVertical: here ? 8 : 0 }]} onLayout={event => onSpot(event.nativeEvent.layout.y)}>
@@ -102,7 +101,7 @@ function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBatt
 }
 
 function BattleCard({ battle, height, peeks, dated, palette }: { battle: AppBattle; height: number; peeks: boolean; dated: boolean; palette: Palette }) {
-  const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
+  const said = battle.place?.quote;
   return (
     <Card palette={palette} gap={6} style={{ maxHeight: height, marginStart: 16, marginEnd: peeks ? 6 : 16, marginTop: 'auto' }}>
       <View style={{ flexShrink: 1, overflow: 'hidden' }}>

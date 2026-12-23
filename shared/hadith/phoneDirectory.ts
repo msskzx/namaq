@@ -1,7 +1,7 @@
-import type { AppForty } from '../hadith';
+import type { AppForty, AppHadithUnit } from '../hadith';
 import type { SahihIndex } from '../sahih';
 
-let directory: { forty: AppForty; indexes: { bukhari: SahihIndex; muslim: SahihIndex } } | undefined;
+let directory: { forty: AppForty; units: AppHadithUnit[]; indexes: { bukhari: SahihIndex; muslim: SahihIndex } } | undefined;
 
 export function installHadith(data: NonNullable<typeof directory>) {
   directory = data;

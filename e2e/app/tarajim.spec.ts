@@ -1,12 +1,14 @@
 import { expect, open, openSource, shown, tab, tapOutside, test, loose, named } from './fixtures';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
-import people from '../../shared/data/tarajim/people.json';
+import { openContent, people } from '../phoneContent';
 import { laqabFacts, type NameFact } from '../../shared/tarajimNames';
 import type { AppPerson } from '../../shared/tarajim';
 import { bookUrl } from '../../shared/books';
 
+test.beforeAll(async () => { await openContent(); });
+
 // The tarajim tab (owner, 2026-11-18; a hub since 2026-11-19, the full list on its own page): only the people whose Siyar
-// entry is converted (shared/data/tarajim/people.json), each with a page built from the entry, and the nasab tree where lines meet.
+// entry is converted, each with a page built from the entry, and the nasab tree where lines meet.
 test('the tarajim tab opens the list of converted people, filters by title, and opens a person', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();

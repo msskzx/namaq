@@ -1,15 +1,13 @@
 // @vitest-environment jsdom
+import { printedPages } from '@shared/quran/phoneQuran';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ayahWordsOf } from '@shared/quran/quranText/ayahWords';
-import type { MushafPage } from '@shared/quran/readerPage';
 import { qiraatAyat } from '@shared/quran/qiraatData';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import QiraatView from './QiraatView';
 
 // The first 17 pages, as the server reads them: up to 2:106, whose ayah opens with the hizb mark ۞.
-const pages = Array.from({ length: 17 }, (_, i) => JSON.parse(readFileSync(join(__dirname, `../../../../shared/data/quran/mushaf/${i + 1}.json`), 'utf8')) as MushafPage);
+const pages = printedPages().slice(0, 17);
 const texts = ayahWordsOf(pages);
 
 afterEach(cleanup);

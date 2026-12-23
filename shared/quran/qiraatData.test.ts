@@ -1,16 +1,18 @@
+import { printedPages, readingData } from './phoneQuran';
 import { describe, expect, it } from 'vitest';
-import data from '../data/quran/qiraat.json';
+
 import corrections from '../../scripts/quran/qiraatCorrections.json';
 import { qiraatOf } from './qiraatData';
-import { madinaSpelling } from '../../scripts/quran/madinaSpelling';
+import { spellingFor } from '../../scripts/quran/madinaSpelling';
 import { sameForm } from '../../scripts/quran/qiraatFarsh';
 import { trimShared } from '../../scripts/quran/qiraatTrim';
 
+const madinaSpelling = spellingFor(printedPages());
 const word = (key: string, at: number) => qiraatOf(key).find(w => w.at[0] === at)!;
 
 describe('al-Nashr source corrections', () => {
   it('no word starts on a rub marker', () => {
-    for (const list of Object.values(data.ayat)) {
+    for (const list of readingData().values()) {
       for (const w of list) expect(w.readings[0].text).not.toMatch(/^۞/);
     }
     expect(word('9:57', 6).at).toEqual([6, 6]);

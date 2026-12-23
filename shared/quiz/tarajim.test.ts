@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { bareName } from '../tarajimLine';
 import { nameQuestions, nasabQuestions, prophetNameQuestions, prophetNames, TARAJIM_KUNYA, TARAJIM_LAQAB, virtueQuestions } from './tarajim';
 import { kunyaFacts, laqabFacts } from '../tarajimNames';
-import peopleJson from '../data/tarajim/people.json';
+import { allPeople } from '../peopleDirectory';
+const peopleJson = allPeople();
 import namesSkip from '../data/tarajim/namesQuizSkip.json';
 import type { AppPerson } from '../tarajim';
 import { seededRandom } from './feedQuiz';
@@ -74,7 +75,7 @@ describe('fair choices', () => {
 describe('virtue skip list', () => {
   it('names only virtues that exist, each with a reason', async () => {
     const { skip } = (await import('../data/tarajim/virtueQuizSkip.json')).default as { skip: Record<string, string> };
-    const ids = new Set((await import('../data/tarajim/people.json')).default.flatMap((p: { virtues: { id?: string }[] }) => p.virtues.map(v => v.id)));
+    const ids = new Set(peopleJson.flatMap((p: { virtues: { id?: string }[] }) => p.virtues.map(v => v.id)));
     for (const [id, why] of Object.entries(skip)) {
       expect(ids.has(id)).toBe(true);
       expect(why.length).toBeGreaterThan(0);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import sadi from '../../data/quran/tafsirSadi.json';
+import { sadiText } from '../editionData';
 import kashshaf from '../../data/quran/kashshaf.js';
 import mufradat from '../../data/quran/mufradat.js';
 import corpus from '../quranText/corpus';
@@ -41,11 +41,10 @@ describe('the dark sea scene (an-Nur 40)', () => {
   });
 
   it('quotes al-Sa\'di, al-Kashshaf and al-Raghib word for word', () => {
-    const sadiText = (sadi.passages as unknown as [number, number, number, number, number, string][])
-      .filter(([surah, from, to]) => surah === 24 && from <= 40 && 40 <= to).map(passage => passage[5]).join('\n');
+    const sadiQuote = sadiText().filter(({ surah, from, to }) => surah === 24 && from <= 40 && 40 <= to).map(passage => passage.text).join('\n');
     const kashshafText = kashshaf.entries.filter(entry => entry[0] === 24 && entry[1] <= 40 && 40 <= entry[2]).map(entry => String(entry[6])).join('\n');
     const raghibText = mufradat.entries.filter(entry => entry[0] === 'لج').map(entry => entry[4]).join('\n');
-    const held: Record<string, string> = { 'السعدي': sadiText, 'الزمخشري': kashshafText, 'الراغب الأصفهاني': raghibText };
+    const held: Record<string, string> = { 'السعدي': sadiQuote, 'الزمخشري': kashshafText, 'الراغب الأصفهاني': raghibText };
     const checked = sayings.filter(saying => saying.by in held);
     expect(checked.length).toBeGreaterThan(0);
     for (const saying of checked) expect(held[saying.by], saying.text).toContain(saying.text);

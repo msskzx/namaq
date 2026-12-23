@@ -3,12 +3,13 @@ import { rajabItem } from '../../../shared/feedItems';
 import { graphHadithScenes } from '../../../mobile/src/lib/graph/hadithScenes';
 import { SCENE_HADITH_BY_ID } from '../../../shared/quran/scenes/rahman';
 import { UMAR_TEXTS, type UmarTextKey } from '../../../shared/scenes/umar';
-import { rahmanReading, umarReading } from '../../../shared/hadith/sceneReadings';
+import { builtHadith } from '../../quran/rahmanScene';
+import { buildUmarTexts } from '../../scenes/umarScene';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
 import { graphRajabFeed, graphForty, graphHadithUnit, graphHadithUnits } from '../../../mobile/src/lib/graph/hadithSelections';
 import { graphHadith } from '../../../mobile/src/lib/graph/hadith';
-import { phoneHadith } from '../../../mobile/src/lib/later';
+import { LATER_BOOKS, phoneHadith } from '../../../mobile/src/lib/later';
 import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { appHadith } from '../../../src/lib/model/appHadith';
@@ -50,13 +51,10 @@ it('reads the printed Forty selections, grades and Jibril scenes from the number
     const ids = feed.ids();
     expect(ids).toEqual(expected.map(({ chapter, passage }) => rajabItem(chapter.n, chapter.paragraphs.indexOf(passage[0]))));
     expected.forEach(({ chapter, passage }, i) => expect(feed.passage(ids[i])).toEqual({ ...chapter, paragraphs: passage }));
-    const scenes = graphHadithScenes({
-      getFirstSync<T>(sql: string, ...args: (string | number)[]) {
-        return (db.prepare(sql).get(...args) ?? null) as T | null;
-      },
-    }, collection);
-    for (const id of Object.keys(SCENE_HADITH_BY_ID)) expect(scenes.rahman(id)).toEqual(rahmanReading(id));
-    for (const key of Object.keys(UMAR_TEXTS) as UmarTextKey[]) expect(scenes.umar(key)).toMatchObject(umarReading(key));
+    const scenes = graphHadithScenes(reader, collection);
+    for (const [id, scene] of Object.entries(SCENE_HADITH_BY_ID)) expect(scenes.rahman(id)).toEqual(builtHadith(scene));
+    const printed = buildUmarTexts();
+    for (const key of Object.keys(UMAR_TEXTS) as UmarTextKey[]) expect(scenes.umar(key)).toMatchObject(printed[key]);
     const all = appHadith();
     const { units, size } = phoneHadith(all);
     expect(await graphHadithUnits(reader)).toEqual(units.map(unit => ({ ...unit, size })));
@@ -77,5 +75,17 @@ it('reads the printed Forty selections, grades and Jibril scenes from the number
     await expect(graphHadithUnit(reader, units[0].id)).rejects.toThrow('Incomplete report');
   } finally {
     db.close();
+  }
+});
+
+it('leave no hadith unit of a later book, and no link or quote into one, on the phone', () => {
+  const shared = appHadith();
+  for (const book of LATER_BOOKS) expect(shared.units.some(unit => unit.book === book), book).toBe(true);
+  const phone = phoneHadith(shared);
+  const ids = new Set(phone.units.map(unit => unit.id));
+  for (const unit of phone.units) {
+    expect(LATER_BOOKS, unit.id).not.toContain(unit.book);
+    for (const item of [...unit.explains, ...unit.explainedBy, ...unit.sameEvent]) expect(ids.has(item.unit), unit.id).toBe(true);
+    for (const item of unit.sameEvent) expect(LATER_BOOKS, unit.id).not.toContain(item.source);
   }
 });

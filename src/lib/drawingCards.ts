@@ -1,12 +1,12 @@
+import { BATTLES } from '@/lib/phoneContent';
 // The website's cards of the drawings built for their pages (the app's NasabPost, TiesPost, BattlePost, HadithScenePost,
 // OpeningCardPost, OathPost, EventPost, SurahAimPost and SurahLinkPost in mobile/src/components/HomeFeed.tsx), worked out on the server: the items
 // (walked by the feed through src/lib/feedLists.ts) and their sources come from shared/drawingCards.ts, the views from each
 // page's own builder.
-import battlesJson from '@shared/data/battles/battles.json';
-import unitsJson from '@shared/data/hadith/units.json';
+import { appHadith } from './model/appHadith';
 import treeData from '@shared/quran/quranText/corpus';
 import type { AppBattle } from '@shared/battles/battle';
-import type { AppHadith, SceneView } from '@shared/hadith';
+import type { SceneView } from '@shared/hadith';
 import { DRAWING_CARD_KINDS, type DrawingCardKind } from '@shared/interests';
 import { openingCards, type OpeningCard } from '@shared/quran/openingKinds';
 import { buildOaths, type OathView } from '@shared/quran/oaths';
@@ -27,8 +27,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { aimItems, aimSources, linkItems, linkSources, orderSurahs, type OrderSurah } from '@shared/quran/surahOrder';
 import { findPerson, GRAPH, nasabView, PEOPLE, personName, tiesView, type NasabView, type PersonHead, type TiesView } from '@/lib/tarajim';
 
-const BATTLES = battlesJson as AppBattle[];
-const UNITS = (unitsJson as AppHadith).units;
+const UNITS = appHadith().units;
 
 export type DrawingCard = { /** The card's lasting id, as the app's feed saves it. */ item: string; sources: QuizSource[] } & (
   | { kind: 'nasab'; person: PersonHead; nasab: NasabView }

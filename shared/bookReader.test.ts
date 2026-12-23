@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bookPagesOf, entryOfAyah, pageOfSpot, paragraphsOf, runsIn, searchBook, spotOnPage, aimWords, type BookEntry, type PageBreak } from './bookReader';
-import { sadiEntries } from './readerBooks';
-import sadi from './data/quran/tafsirSadi.json';
+import { sadiText } from './quran/editionData';
 import breaks from './data/quran/bookPages.json';
 
 const entries: BookEntry[] = [
@@ -97,7 +96,7 @@ describe('the passage a link points to on a printed page', () => {
 });
 
 describe("al-Sa'di's printed pages", () => {
-  const book = sadiEntries(sadi.passages);
+  const book = sadiText();
   const pages = bookPagesOf(book, breaks.sadi as PageBreak[]);
   it('runs its printed pages in order, each starting at a word', () => {
     expect(pages.length).toBeGreaterThan(0);

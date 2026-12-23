@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { printedPages } from '@shared/quran/phoneQuran';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -16,7 +17,7 @@ vi.mock('@/components/language/LanguageContext', () => ({ useLanguage: () => ({ 
 vi.mock('@/components/common/AppChrome', () => ({ useHideFooter: () => {} }));
 vi.mock('swr', async () => {
   // The last page, for a recited ayah drawn on its page (QuizPage).
-  const last = (await import('@shared/data/quran/mushaf/604.json')).default;
+  const last = printedPages()[603];
   return { default: (key: unknown) => ({ data: key === '/api/home/feed?ayah=112:1' ? { page: 604, top: 111, data: last, previous: null } : undefined }) };
 });
 

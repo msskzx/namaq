@@ -1,8 +1,6 @@
 # What the phone needs from the graph before migration
 
-Proposal for release 1, during the [pipeline phase](../release-plan.md). Keep the phone on its current build while we prove that a clean graph build can answer its questions offline. Leave new features for release 2. The owner decides when to switch.
-
-Review the [open discrepancies](graph-migration/review.md) before changing the phone.
+This document records the pre-migration checks. The phone now uses the [SQLite build](../../scripts/graph/APP.md). See the [review list](graph-migration/review.md) for outstanding editorial decisions.
 
 ## What coverage established
 
@@ -56,7 +54,7 @@ The [inventory](../../scripts/graph/evaluation/readerInventory.ts) lists 33 mani
 
 ### Story results
 
-The three writers reopened their artifacts successfully. The [story comparison](../../scripts/graph/evaluation/storySearch.ts) found identical ordered matches for 717 distinct first-report moment titles, 194 story names, 40 chapters and four place labels. The [reader](../../scripts/graph/evaluation/storyReader.ts) found «فاطمة تأخذه عن ظهره» in Bukhari 3854 at offsets 347 to 434, with Fatimah and the Prophet linked. It scans story search text and fetches the selected witness by ID. Measure latency before adopting this approach on the phone.
+The three writers reopened their artifacts successfully. The story comparison found identical ordered matches for 717 distinct first-report moment titles, 194 story names, 40 chapters and four place labels. The [reader](../../scripts/graph/evaluation/storyReader.ts) found «فاطمة تأخذه عن ظهره» in Bukhari 3854 at offsets 347 to 434, with Fatimah and the Prophet linked. It scans story search text and fetches the selected witness by ID. Measure latency before adopting this approach on the phone.
 
 The search alias «العقبة بمنى» now finds the first pledge. Siyar 1/240–241 supplies the displayed term «العقبة». The alias adds no place assertion.
 
@@ -64,7 +62,7 @@ The search alias «العقبة بمنى» now finds the first pledge. Siyar 1/2
 
 ### Historical reader results
 
-The [event index](../../scripts/graph/assembly/events.ts) retains years, references, disputes and source judgments. The [SQLite comparison](../../scripts/graph/evaluation/eventReader.ts) checks the dashboard build ID before comparing the phone with the reopened database.
+The [event index](../../scripts/graph/assembly/events.ts) retains years, references, disputes and source judgments. The SQLite comparison checks the dashboard build ID before comparing the phone with the reopened database.
 
 | Check | Result |
 | --- | --- |
@@ -78,7 +76,7 @@ The comparison covers membership and status. It leaves display ordering, citatio
 
 The [battle selections](../../data/graph/decisions/battle-moments.json) store ordered titles, IDs, existing person links and offsets into hashed Siyar pages. The reader keeps the chain, account and attribution separate. All seven Badr moments matched the phone’s wording after whitespace normalization, ordering, people and starting URLs. The comparison resolved 437 distinct roster evidence references and checked each link in both directions. It does not assess historical accuracy.
 
-The [biography comparison](../../scripts/graph/evaluation/biographies.ts) checked 341 profiles, 1,989 property references and 1,120 kinship or companion references. All but two references matched the original assertion IDs under the same person and predicate. The [review list](graph-migration/review.md) records the other citation paths. This check does not compare rendered labels, narratives, ranking or publication eligibility.
+The biography comparison checked 341 profiles, 1,989 property references and 1,120 kinship or companion references. All but two references matched the original assertion IDs under the same person and predicate. The [review list](graph-migration/review.md) records the other citation paths. This check does not compare rendered labels, narratives, ranking or publication eligibility.
 
 ## Where each change belongs
 
@@ -146,7 +144,7 @@ The research SQLite file grew from about 177 MiB to 193 MiB with the Sahih, tafs
 The [release policy](data-pipeline/plan.md#review-and-publish) uses Preview during development and Prod at go-live. Preview needs a build selection that preserves the intended reader content and its status. Prod also needs a review of each current revision. Keep the [research inputs](../../data/graph/README.md) separate from both.
 
 - [x] Run the [publication audit](../../scripts/graph/evaluation/publicationAudit.ts) on the verified research package. It writes `.cache/graph/evaluation/publication-audit.json` and checks the dashboard build ID. Without a policy file it simulates no carryover. An optional Prod policy file supplies the publication and review decisions for both comparisons. Results describe direct support and qualifiers only. Endpoint visibility and derived answers still need checks.
-- [x] Rehearse Preview for stories with [the saved selections](../../scripts/graph/assembly/storyPublication.ts). The [audit](../../scripts/graph/evaluation/storyPublication.ts) supplies temporary Preview records for each complete story. It writes the comparison and held IDs to `.cache/graph/evaluation/story-publication.json`. No approval is saved. The selection covers report text, order, source locations, story search, feed inputs, sequence inputs and 358 existing TOLD_IN links in both directions. All 194 stories and 375 reports matched the phone in order and wording. See [spacing and quiz excerpts](graph-migration/review.md#story-excerpts).
+- [x] Rehearse Preview for stories with [the saved selections](../../scripts/graph/assembly/storyPublication.ts). The audit supplies temporary Preview records for each complete story. It writes the comparison and held IDs to `.cache/graph/evaluation/story-publication.json`. No approval is saved. The selection covers report text, order, source locations, story search, feed inputs, sequence inputs and 358 existing TOLD_IN links in both directions. All 194 stories and 375 reports matched the phone in order and wording. See [spacing and quiz excerpts](graph-migration/review.md#story-excerpts).
 - [x] Test withdrawal of a required story report, its book witness or a TOLD_IN link. The rehearsal treats the ordered reports as one revision. Reordering invalidates the prior decision. A missing report holds the whole story, including the first report used by the feed and sequence quizzes.
 - [x] Rehearse [story links](../../scripts/graph/assembly/storyLinks.ts) with all research endpoints available and temporary Preview decisions. The audit recovered 873 existing edges from 908 selections. It checked both directions and found no missing edge backed directly by the selected reports, speakers or roles. The tests withdraw a person, a verse from a range and the underlying stories. See [story link decisions](graph-migration/review.md#story-links).
 - [x] Rehearse [person and timeline selection](../../scripts/graph/assembly/historyPublication.ts) on the verified graph. All 341 phone profiles have a selected full name and sex. The 1,989 property and 1,120 relationship references retain the same two [citation differences](graph-migration/review.md#open-discrepancies). The story audit now requires an eligible name for each person destination. All 873 links remain available in Preview. See [profile scope](graph-migration/review.md#profile-scope).
@@ -155,7 +153,7 @@ The [release policy](data-pipeline/plan.md#review-and-publish) uses Preview duri
 - [x] Compare [selected rosters](../../scripts/graph/assembly/rosterPublication.ts) with 339 phone entries across 43 battles. The comparison resolved 437 source references and preserved the four Badr decisions from the dashboard. Withdrawing one supporting report holds the disputed entry in both directions.
 - [x] Check inputs for all 53 Sira questions outside the sequence kind. Preview resolves all 53. See [year questions](graph-migration/review.md#open-discrepancies) for the two decisions.
 - [x] Generate 273 sequence questions and 15 recitation questions from [selected graph reports and verses](../../scripts/graph/assembly/siraQuiz.ts). The [shared builder](../../shared/quiz/siraBuilder.ts) takes passages, sources and eligible choices. The audit compared every question by key at three fixed shuffle settings. Prompts, choices, correct answers, quoted passages, notes, citations and links matched after whitespace normalization. The giveaway check flagged none. The phone keeps its existing input until cutover.
-- [x] Generate 30 year, one place, seven revelation, 15 recitation and 273 sequence questions. The [comparison](../../scripts/graph/evaluation/storyPublication.ts) checks all 326 Sira questions across three shuffles.
+- [x] Generate 30 year, one place, seven revelation, 15 recitation and 273 sequence questions. The comparison checks all 326 Sira questions across three shuffles.
 - [x] Resolve the [three revelation questions](graph-migration/review.md#sira-quiz-generation) and [two year questions](graph-migration/review.md#open-discrepancies) from ingested passages. Keep changed choices on the review list.
 - [x] Compare the selected directory with the phone. All 341 profiles match in order, display name, entry ID and printed number. Compare 389 full-name readings and their cited pages. See [profile scope](graph-migration/review.md#profile-scope) and [Suhayl’s lineage](graph-migration/review.md#biography-references).
 - [x] Rehearse selection of event properties, moments, places, dictionary entries, variant readings, commentary, utterances and virtues. Verify all graph IDs against the reopened [offline package](graph-migration/offline.md). Check the 2,604 Main link rows against the coverage dashboard. Test that a link cannot make an unselected endpoint visible.
@@ -170,6 +168,6 @@ The [release policy](data-pipeline/plan.md#review-and-publish) uses Preview duri
 
 The owner chose SQLite for the phone. Start with biographies and query indexed graph tables directly. Defer additional tables for common queries until measurements justify them. Use the same selected revisions for native and web checks. Keep the current pipeline until the phone passes its own checks with the selected writer. Recheck saved items, corrected links and the affected timeline suggestion before retirement. The owner sets production review rules at go-live.
 
-Then change the app to read graph entities, relations and evidence directly. Retire the [comparison script](../../scripts/graph/app.ts), old builders and generated results once their callers have moved. Keep original books and unique authored inputs. Verify a fresh build with the retired files absent. Remove the old path from packaging, scripts, CI and instructions.
+The phone reads the graph through seven readers. Use `npm run phone:db` to build the database before testing.
 
-Before release, run the branch checks and UI suite, walk the changed screens with the repo phone tool and verify native offline startup, search, links, saved items, audio and quizzes on device. Test upgrades with existing user data. Stage and verify the new database before activation. Keep the last working app and database together for rollback and rehearse restoring them without touching personal data. Ship one production writer for the phone.
+Before release, run the branch checks and UI suite, walk the changed screens with the repo phone tool and verify native offline startup, search, links, saved items, audio and quizzes on device. This is the first release. Verify a fresh installation with the bundled database.

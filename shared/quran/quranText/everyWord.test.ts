@@ -1,15 +1,15 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { printedPages } from '../phoneQuran';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import surahs from '../../data/quran/surahs.json';
 import kashshaf from '../../data/quran/kashshaf';
-import { ayahWords, mushafPages, type MushafPage } from '../readerPage';
+import { ayahWords, mushafPages } from '../readerPage';
 import { ayahWordsOf, wordsOnly } from './ayahWords';
 
+const pages = printedPages();
+
 const ROOT = join(__dirname, '../../..');
-const MUSHAF = join(ROOT, 'shared/data/quran/mushaf');
-const pages: MushafPage[] = readdirSync(MUSHAF).filter(file => /^\d+\.json$/.test(file)).map(file => Number(file.slice(0, -5))).sort((a, b) => a - b)
-  .map(page => JSON.parse(readFileSync(join(MUSHAF, `${page}.json`), 'utf8')));
 const tokens = ayahWordsOf(pages);
 const keys = Object.keys(tokens);
 const startPage = mushafPages(pages);

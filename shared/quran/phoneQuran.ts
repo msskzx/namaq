@@ -30,7 +30,8 @@ type Quran = {
   branches: QuranBranches;
   groups: Stored[];
   verdicts: BranchVerdicts;
-  words: WordsData;
+  words: WordsData & { notice: string };
+  readingSource: Record<string, string>;
   keys: string[][];
   variants: Map<string, WordDifference[]>;
   tafsir: SadiText[];
@@ -55,6 +56,7 @@ export const groupData = () => quran().groups;
 export const reviewData = () => quran().verdicts;
 export const wordData = () => quran().words;
 export const wordKeys = () => quran().keys;
+export const readingSource = () => quran().readingSource;
 export const readingData = () => quran().variants;
 export const sadiText = () => quran().tafsir;
 export const gharibData = () => quran().gharib.book;

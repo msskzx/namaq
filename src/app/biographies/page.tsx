@@ -1,9 +1,9 @@
+import { BATTLES as battles } from '@/lib/phoneContent';
 import type { Metadata } from 'next';
 import { ChevronLeft } from 'lucide-react';
 import Card from '@/components/common/Card';
 import PeopleSearchBox from '@/components/tarajim/PeopleSearchBox';
 import { hubGroups } from '@/lib/tarajim';
-import battles from '@shared/data/battles/battles.json';
 
 export const metadata: Metadata = { title: 'التراجم' };
 

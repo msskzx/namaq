@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { printedPages } from './phoneQuran';
 import { describe, expect, it } from 'vitest';
-import type { MushafPage } from './readerPage';
 import { clearLastBox, freshBoxes, gradeWritten, keepsSpace, maxLetters, nextBox, penTargets, shownCut, previousBox, typeInBox, wordTargets, writeTargets, writtenRight } from './writeAyah';
 
 describe('writing an ayah\'s first and last words', () => {
@@ -38,7 +37,7 @@ describe('writing an ayah\'s first and last words', () => {
   });
 });
 
-const mushafWords = Array.from({ length: 604 }, (_, i) => JSON.parse(readFileSync(new URL(`../data/quran/mushaf/${i + 1}.json`, import.meta.url), 'utf8')) as MushafPage)
+const mushafWords = printedPages()
   .flatMap(page => page.items.flatMap(item => ('line' in item ? item.line : []).filter((token): token is string => typeof token === 'string')));
 const bare = (word: string) => word.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u0653]/g, '');
 const inMushaf = (letters: string) => {

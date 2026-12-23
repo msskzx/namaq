@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import peopleJson from '../data/tarajim/people.json';
+import { allPeople } from '../peopleDirectory';
+const peopleJson = allPeople();
 import type { AppPerson } from '../tarajim';
 import { afterBin, bareName, boxName, lineOf, sameName } from '../tarajimLine';
 import { BOX_ASKED } from './choiceKinds';

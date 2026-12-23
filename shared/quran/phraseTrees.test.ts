@@ -1,3 +1,4 @@
+import { printedPages } from './phoneQuran';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -194,7 +195,7 @@ describe('buildPhraseGroups', () => {
 
   it('merges hamza seats in the five real resurrection passages', () => {
     const wanted = ['23:82', '37:16', '37:53', '50:3', '56:47'];
-    const pages = Array.from({ length: 604 }, (_, index) => JSON.parse(readFileSync(join(process.cwd(), 'shared/data/quran/mushaf', `${index + 1}.json`), 'utf8')));
+    const pages = printedPages();
     const morphology = readFileSync(join(process.cwd(), 'data/quran/quranic-corpus-morphology-0.4.txt'), 'utf8');
     const ayat = withRoots(pageAyat(pages).filter(entry => wanted.includes(entry.key)), morphology);
     expect(ayat).toHaveLength(5);

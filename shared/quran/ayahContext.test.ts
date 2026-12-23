@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { printedPages } from './phoneQuran';
 import { describe, expect, it } from 'vitest';
 import { grown, pageAyat, type BranchAyah } from './branches';
 import { normalizeWord } from './normalize';
@@ -11,7 +10,7 @@ import type { MushafPage } from './readerPage';
 let readerAyat: BranchAyah[] | undefined;
 function loadReaderAyat(): Promise<BranchAyah[]> {
   readerAyat ??= (() => {
-    const pages: MushafPage[] = Array.from({ length: 604 }, (_, i) => JSON.parse(readFileSync(join(__dirname, '../data/quran/mushaf', `${i + 1}.json`), 'utf8')));
+    const pages: MushafPage[] = printedPages();
     const morphology = new Map(treeData.ayat.map(ayah => [ayah.key, ayah]));
     return pageAyat(pages).map(ayah => ({ ...ayah, roots: morphology.get(ayah.key)?.roots, lemmas: morphology.get(ayah.key)?.lemmas }));
   })();

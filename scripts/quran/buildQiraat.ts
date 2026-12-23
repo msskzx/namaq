@@ -1,7 +1,3 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { type Outputs, writeBuild } from '../build/manifest';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { pinnedJson, readLock } from '../inputs/pinned';
 import corrections from './qiraatCorrections.json';
 import type { MushafPage } from '../../shared/quran/readerPage';
@@ -13,9 +9,6 @@ import { trimShared } from './qiraatTrim';
 
 // see docs/plans/quran-qiraat.md
 const VERSION = '2026-12-21';
-const DATA = join(__dirname, '../../shared/data/quran');
-const OUT = 'shared/data/quran/qiraat.json';
-const REVIEW = process.argv[2] ?? join(tmpdir(), 'qiraat-review.md');
 
 type DumpWord = { ayah_word: string; qiraat: { qiraa_text: string; rewayat: { rawi: { id: number } }[] }[] };
 export function qiraatEdition(pages: MushafPage[]) {
@@ -224,7 +217,7 @@ export function qiraatEdition(pages: MushafPage[]) {
   const vowels = `vowelled from the King Fahd texts ${fromOfficial}, by hand ${handUsed.size}, still unvowelled ${unvowelled.length}`;
   const unused = Object.keys(hand).filter(id => !handUsed.has(id));
   if (unused.length) throw new Error(`qiraatVowels.json entries that match no reading: ${unused.join(', ')}`);
-  if (unvowelled.length) throw new Error(`${unvowelled.length} readings not fully vowelled, listed in ${join(tmpdir(), 'qiraat-unvowelled.jsonl')}: vowel them in qiraatVowels.json`);
+  if (unvowelled.length) throw new Error(`${unvowelled.length} readings not fully vowelled, ${unvowelled.slice(0,3).join(', ')}: vowel them in qiraatVowels.json`);
 
   const order = (key: string) => key.split(':').map(Number);
   const sorted = Object.fromEntries(Object.entries(ayat)
@@ -239,22 +232,3 @@ export function qiraatEdition(pages: MushafPage[]) {
   const summary = `positions ${positions}, kept ${count} in ${Object.keys(sorted).length} ayat, review ${review.length}`;
   return { data, inputs, report, vowels, summary, unvowelled };
 }
-
-function buildQiraat(): { outputs: Outputs; report: string } {
-  const pages = Array.from({ length: 604 }, (_, i) => JSON.parse(readFileSync(join(DATA, 'mushaf', `${i + 1}.json`), 'utf8')) as MushafPage);
-  const { data, report, vowels, summary, unvowelled } = qiraatEdition(pages);
-  writeFileSync(join(tmpdir(), 'qiraat-unvowelled.jsonl'), `${unvowelled.join('\n')}\n`);
-  console.log(vowels);
-  console.log(summary);
-  return { outputs: { [OUT]: `${JSON.stringify(data)}\n` }, report };
-}
-
-export const qiraatOutputs = (): Outputs => buildQiraat().outputs;
-
-if (process.argv[1]?.endsWith('buildQiraat.ts'))
-  writeBuild('quran:qiraat', ['scripts/quran/madinaSpelling.json', 'scripts/quran/qiraatCorrections.json', 'scripts/quran/qiraatVowels.json', 'shared/data/quran/mushaf'], () => {
-    const { outputs, report } = buildQiraat();
-    writeFileSync(REVIEW, report);
-    console.log(`review -> ${REVIEW}`);
-    return outputs;
-  });

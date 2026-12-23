@@ -11,6 +11,7 @@ concurrency:
 
 jobs:
   checks:
+    needs: phone-content
     runs-on: ubuntu-latest
     env:
       SCOPE: ${{ (github.base_ref || github.ref_name) == 'main' && 'app' || 'full' }}
@@ -40,6 +41,10 @@ jobs:
         with:
           path: .cache/inputs
           key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-content
+          path: .cache/graph/phone
       - if: env.SCOPE == 'full'
         run: npx prisma generate
       - if: env.SCOPE == 'full'

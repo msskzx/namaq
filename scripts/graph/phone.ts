@@ -1,5 +1,3 @@
-import {withSahihEdition} from '../../src/lib/catalog/sahihText';
-import {sahihVolume} from '../../src/lib/knowledge/domains/hadith';
 import {writePools} from './assembly/phonePools';
 import {deepStrictEqual as equal} from 'node:assert';
 import {tarjamaOf} from '../../src/lib/model/tarjama';
@@ -127,4 +125,4 @@ async function buildPhone(){
     console.log({target:header.target,build,entities:entities.length,profiles:profiles.length,relations:relations.length});
   }finally{rmSync(dir,{recursive:true,force:true});}
 }
-void withSahihEdition(name=>sahihVolume(name).data,buildPhone);
+void buildPhone();

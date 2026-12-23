@@ -3,12 +3,17 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import surahs from '../../../shared/data/quran/surahs.json';
-import data from '../../../shared/data/quran/tafsirSadi.json';
-import { tafsirSadiOf } from '../../../shared/quran/tafsirSadiData';
+import { sadiPassages } from '../../../src/lib/knowledge/domains/tafsir';
 import { tafsirReader } from './tafsirReader';
 
 export function compareTafsir(db:DatabaseSync){
   const read=tafsirReader(db);
+  const data=sadiPassages();
+  const byVerse=new Map<string,typeof data>();
+  for(const row of data)for(let n=row.from;n<=row.to;n++){
+    const key=row.surah+':'+n;
+    byVerse.set(key,[...byVerse.get(key)??[],row]);
+  }
   const seen=new Set<number>();
   let verses=0,shared=0;
   for(const {number:surah,numberOfAyat} of surahs){
@@ -18,19 +23,12 @@ export function compareTafsir(db:DatabaseSync){
       ok(entries.length,key);
       verses++;
       if(entries.length>1)shared++;
-      for(const p of entries){
-        if(seen.has(p.ordinal))continue;
-        seen.add(p.ordinal);
-        equal([p.surah,p.from,p.to,p.first,p.last,p.text],data.passages[p.ordinal],key);
-        const {version,edition,publisher,editor}=p.source;
-        equal({version,edition,publisher,editor},data.source);
-      }
-      const first=entries[0],last=entries[entries.length-1];
-      equal({surah,from:first.from,to:last.to,pages:[first.first,last.last],text:entries.map(p=>p.text).join('\n')},tafsirSadiOf(key),key);
+      equal(entries,byVerse.get(key),key);
+      for(const p of entries)seen.add(p.ordinal);
     }
     equal(read(surah,numberOfAyat+1),[]);
   }
-  equal(seen.size,data.passages.length);
+  equal(seen.size,data.length);
   return {verses,shared,passages:seen.size};
 }
 

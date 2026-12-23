@@ -1,3 +1,4 @@
+import { gharibData } from '../quran/phoneQuran';
 import { describe, expect, it } from 'vitest';
 import { CHOICE_KINDS } from './kinds';
 import { givesAway } from './giveaway';
@@ -6,7 +7,8 @@ import { inJuzRange } from '../quran/juz';
 import { tieQuestions, tieTold } from './tarajim';
 import { quizFilters } from './scopeParams';
 import { quizTrees } from './treeScope';
-import gharib from '../data/quran/gharib';
+
+const gharib = gharibData();
 
 const READ: Record<string, string> = {
   'QIRAAT:7:43:1': 'the ayah has another «ما» before «لنهتدي»; Ibn Amir\'s «ما كنا» (no و) is not told by it',

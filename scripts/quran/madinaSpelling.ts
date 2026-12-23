@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import fixes from './madinaSpelling.json';
 import type { MushafPage } from '../../shared/quran/readerPage';
 
@@ -18,10 +16,4 @@ export function spellingForWords(words: string[]) {
   const printed = (word: string) => pageWords.has(word.normalize('NFC')) || pageWords.has(word.replace(SIGNS, '').normalize('NFC'));
   return (text: string) => text.split(tokens).map(word =>
     printed(word) ? word : display[word] ?? word.replace(/ًۭ|ٌۭ|ٍۢ|[ْ۟یکࣰࣱࣲۤ]/g, mark => marks[mark]).replace(SIGNS, '')).join('');
-}
-
-let spell: ReturnType<typeof spellingFor> | undefined;
-export function madinaSpelling(text: string) {
-  spell ??= spellingFor(Array.from({ length: 604 }, (_, i) => JSON.parse(readFileSync(join(__dirname, '../../shared/data/quran/mushaf', `${i + 1}.json`), 'utf8')) as MushafPage));
-  return spell(text);
 }

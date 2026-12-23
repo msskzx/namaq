@@ -6,11 +6,11 @@ import { bookUrl } from '../../shared/books';
 import { dark, light } from '../../mobile/src/lib/palette';
 import itqan from '../../shared/data/quran/itqanBalagha';
 import { num } from '../../shared/quran/arabicNumber';
-import page50 from '../../shared/data/quran/mushaf/50.json';
-import page51 from '../../shared/data/quran/mushaf/51.json';
+import { openContent } from '../phoneContent';
+import { printedPages } from '../../shared/quran/phoneQuran';
 import { itqanAt, itqanCredit } from '../../shared/quran/itqanBalagha';
 
-// Words are matched as the mushaf data writes them (shared/data/quran/mushaf/1.json).
+// Words are matched as the mushaf data writes them.
 const HAMD = 'ٱلۡحَمۡدُ';
 const IHDINA = 'ٱهۡدِنَا';
 const LILLAH = 'لِلَّهِ';
@@ -56,6 +56,8 @@ test.describe('opening at a page in the middle of the mushaf', () => {
     const tokens = (data: { items: object[] }) => data.items.flatMap(item => ('line' in item ? (item.line as (string | number)[]) : []));
     const onlyOn = (data: { items: object[] }, other: { items: object[] }) =>
       drawn(tokens(data).find((token, at, all) => typeof token === 'string' && typeof all[at + 1] === 'string' && !tokens(other).includes(token)) as string);
+    await openContent();
+    const [page50, page51] = printedPages().slice(49, 51);
     const here = onlyOn(page50, page51);
     const beside = onlyOn(page51, page50);
     await page.addInitScript(([here, beside]) => {
@@ -816,7 +818,7 @@ test.describe('zoom', () => {
 
   test('pinching a zoomed page back out sets the printed page again, all on the screen', async ({ page }) => {
     await open(page, '/read');
-    // A word on page 3's last line (shared/data/quran/mushaf/3.json): below the screen while zoomed, on it at the printed size.
+    // A word on page 3's last line: below the screen while zoomed, on it at the printed size.
     const last = page.getByText('رَبِحَت', { exact: true });
     const bottom = async () => { const box = await last.boundingBox(); return box ? box.y + box.height : Infinity; };
     const screen = page.viewportSize()!.height;

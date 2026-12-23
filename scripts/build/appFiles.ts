@@ -38,7 +38,6 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/data/quran/surahs.json': { authored: 'surah names, ayah counts and first pages; no builder writes it' },
   'shared/data/quran/tanasubTrees.json': { built: 'quran:compare-cards' },
   'shared/data/quran/twinVerdicts.json': { built: 'quran:compare-cards' },
-  'shared/data/siyarQuotes.json': { built: 'siyar:cites' },
   'shared/data/tarajim/namesQuizSkip.json': { authored: 'titles the quiz leaves out, each with its source' },
   'shared/data/tarajim/nasabSlips.json': { authored: "where a nasab stops for a printing slip or a disputed link, each with its source" },
   'shared/data/tarajim/virtueQuizSkip.json': { authored: 'virtues the quiz leaves out, each with its reason' },

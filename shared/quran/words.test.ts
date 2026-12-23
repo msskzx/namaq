@@ -1,14 +1,13 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { printedPages, wordData } from './phoneQuran';
 import { describe, expect, it } from 'vitest';
-import data from '../data/quran/words.json';
 import trees from './quranText/corpus';
-import { pageGroups, type MushafPage } from './readerPage';
-import { corpusWords, countsBySurah, lemmasAtMushafWord, lemmasOfWord, mushafWords, placesOf, searchWords, type WordsData } from './words';
+import { pageGroups } from './readerPage';
+import { corpusWords, countsBySurah, lemmasAtMushafWord, lemmasOfWord, mushafWords, placesOf, searchWords } from './words';
 import { corpusWordsAt } from './quranText/ayahWords';
 import { normalizeWord } from './normalize';
 
-const words = data as unknown as WordsData;
+
+const words = wordData();
 const idOf = (name: string) => words.lemmas.findIndex(([lemma]) => lemma === name);
 const wordCount = (id: number) => placesOf(words, id).reduce((sum, place) => sum + place.words.length, 0);
 
@@ -19,7 +18,7 @@ describe('word counts', () => {
     expect(words.lemmas[idOf('جَنَّة')][1]).toBe(147);
     expect(words.lemmas[idOf('يَوۡم')][1]).toBe(405);
     expect(words.lemmas[idOf('حَيَوٰة')][1]).toBe(76);
-    expect(data.notice).toMatch(/Quranic Arabic Corpus \(morphology, version 0\.4\)/);
+    expect(words.notice).toMatch(/Quranic Arabic Corpus \(morphology, version 0\.4\)/);
   });
 
   it('marks as many words as each lemma counts', () => {
@@ -69,7 +68,7 @@ describe('reader words', () => {
   const ayat: Record<string, string[]> = {};
   let top: number | undefined;
   for (let page = 1; page <= 604; page++) {
-    const data = JSON.parse(readFileSync(join(__dirname, `../data/quran/mushaf/${page}.json`), 'utf8')) as MushafPage;
+    const data = printedPages()[page - 1];
     pageGroups(data.items, top).forEach(line => line?.forEach(group => {
       top = group.surah;
       if (group.word && group.word !== '۞') (ayat[`${group.surah}:${group.ayah}`] ??= []).push(group.word);
@@ -117,7 +116,7 @@ describe('reader words', () => {
 });
 
 describe('counts by surah', () => {
-  const words = data as unknown as WordsData;
+  const words = wordData();
   const musa = words.lemmas.findIndex(([name]) => name === 'مُوسَىٰ');
 
   it('adds up to the word\'s count, with al-A\'raf the most for Musa', () => {

@@ -1,11 +1,12 @@
+import { wordData } from '../quran/phoneQuran';
 import { describe, expect, it } from 'vitest';
-import generated from '../data/quran/words.json';
-import { lemmasAtMushafWord, type WordsData } from '../quran/words';
+import { lemmasAtMushafWord } from '../quran/words';
 import { mukhtarFold, mukhtarFolded, mukhtarHeading, mukhtarOfRoot, spelledHeading, LETTER_GAP } from '../lexicon/mukhtar';
 import { rootLetters } from '../quran/normalize';
 import { lexiconRootQuiz, lexiconWordForms, spelledIn } from './lexiconRoot';
 
-const words = generated as unknown as WordsData;
+
+const words = wordData();
 const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 const whole = { range: null, filters: {} };
 const questions = lexiconRootQuiz.questions(whole, 'medium', seeded(1));

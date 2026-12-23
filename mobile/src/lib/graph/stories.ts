@@ -50,6 +50,23 @@ function header({ event, ordinal, chapter, tags, search, place, reports, name, w
 
 const words = (text: string) => text.replace(/\s+/gu, ' ');
 
+function printedTurns(id: string, text: string, turns: Turn[]) {
+  const speech = turns.map(t => t.text).join(' ');
+  if (speech === text) return turns;
+  if (speech !== words(text)) throw Error('Changed story speech ' + id);
+  const offsets = Array.from(text.matchAll(/\s+|\S/g), match => match.index);
+  offsets.push(text.length);
+  let at = 0;
+  return turns.map(turn => {
+    const start = offsets[at];
+    const lead = turn.lead && text.slice(start, offsets[at + turn.lead.length]);
+    const { text: spoken } = turn;
+    const line = text.slice(start, offsets[at + spoken.length]);
+    at += spoken.length + 1;
+    return { ...turn, lead, text: line };
+  });
+}
+
 function passages(source: Printed, selected: Selection) {
   if (!selected.moments.length || source.moments.length !== selected.moments.length || source.end - source.start !== source.quote.length) {
     throw Error('Incomplete story report ' + selected.witness);
@@ -60,8 +77,8 @@ function passages(source: Printed, selected: Selection) {
       throw Error('Invalid story span ' + id);
     }
     const text = source.quote.slice(start - source.start, end - source.start);
-    if (span.turns && words(span.turns.map(t => t.text).join(' ')) !== words(text)) throw Error('Changed story speech ' + id);
-    return { ...span, id, title, text };
+    const turns = span.turns && printedTurns(id, text, span.turns);
+    return { ...span, id, title, text, turns };
   });
   if (words(moments.map(m => m.text).join(' ')) !== words(source.quote)) throw Error('Changed story passage ' + selected.witness);
   return moments;

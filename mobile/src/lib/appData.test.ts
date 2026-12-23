@@ -1,5 +1,4 @@
 import { expect, it, vi } from 'vitest';
-import { loadAppData } from './appData';
 
 const readers = vi.hoisted(() => ({
   open: vi.fn(), people: vi.fn(), quran: vi.fn(), books: vi.fn(), history: vi.fn(),
@@ -12,6 +11,8 @@ vi.mock('./graph/history', () => ({ installHistory: readers.history }));
 vi.mock('@shared/phonePeople', () => ({ installPeople: vi.fn() }));
 
 it('shares one database across concurrent starts and retries a failed reader before marking the app ready', async () => {
+  vi.resetModules();
+  const { loadAppData } = await import('./appData');
   const db = {};
   readers.open.mockResolvedValue(db);
   readers.quran.mockRejectedValueOnce(Error('unreadable page'));

@@ -19,7 +19,7 @@ const RESOLVE_AS = ['', '.ts', '.tsx', '.mts', '.mjs', '.js', '.json', '/index.t
 function walk(root, dir) {
   if (!existsSync(join(root, dir))) return [];
   return readdirSync(join(root, dir)).flatMap(name => {
-    if (name === 'node_modules' || name.startsWith('.') || name === 'generated') return [];
+    if (name === 'node_modules' || name === 'dist' || name.startsWith('dist-') || name.startsWith('.') || name === 'generated') return [];
     const path = `${dir}/${name}`;
     if (manualGraphRoots.includes(path)) return [];
     if (statSync(join(root, path)).isDirectory()) return walk(root, path);
@@ -134,7 +134,22 @@ export function appScope(root) {
     return importsOf(test).files.some(file => !file.startsWith('mobile/') && !file.startsWith('shared/') && !reached.has(file) && !TEST.test(file));
   }).sort();
   const appSrcTests = allTests.filter(test => test.startsWith('src/') && !websiteTests.includes(test)).sort();
-  return { neededSrc, websiteTests, appSrcTests };
+  const dependents = new Map();
+  const visited = new Set();
+  const visit = file => {
+    if (visited.has(file)) return;
+    visited.add(file);
+    for (const child of importsOf(file).valueFiles) {
+      if (!dependents.has(child)) dependents.set(child, new Set());
+      dependents.get(child).add(file);
+      visit(child);
+    }
+  };
+  allTests.forEach(visit);
+  const phone = new Set([...visited].filter(file => /^shared\/(?:[^/]+\/)?phone(?:People|History|Sira|Quran|Directory|Pools|Scenes|Mukhtar)\.ts$/.test(file) || file === 'mobile/src/lib/bookDirectory.ts'));
+  for (const file of phone) for (const parent of dependents.get(file) ?? []) phone.add(parent);
+  const phoneTests = allTests.filter(test => phone.has(test));
+  return { neededSrc, websiteTests, appSrcTests, phoneTests };
 }
 
 function writeTypecheckConfig(root, files) {
@@ -161,7 +176,7 @@ if (main) {
     if (error) throw error;
     process.exit(status ?? 1);
   };
-  if (what === 'lint') run('npx', ['next', 'lint', '--dir', 'shared', '--dir', 'scripts', ...srcToCheck.flatMap(file => ['--file', file])]);
+  if (what === 'lint') run('npx', ['next', 'lint', '--dir', 'shared', '--dir', 'scripts', ...srcToCheck.filter(file => !manualGraphRoots.some(root => file.startsWith(root + '/'))).flatMap(file => ['--file', file])]);
   else if (what === 'typecheck') run('npx', ['tsc', '--noEmit', '-p', writeTypecheckConfig(root, srcToCheck)]);
   else if (what === 'website-tests') console.log(websiteTests.join('\n'));
   else console.log(`src files the app and data pipeline need: ${neededSrc.length}\nsrc test files kept for the app: ${appSrcTests.length}\nwebsite-only test files: ${websiteTests.length}`);

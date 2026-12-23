@@ -7,9 +7,11 @@ import { allTafsir } from './graph/tafsir';
 export async function loadQuran(db: GraphDb) {
   const reader = quranReader(db);
   const study = quranStudyReader(db);
-  const variants = new Map((await reader.verses()).filter(v => v.variants.length).map(v => [v.address, v.variants]));
+  const verses = await reader.verses();
+  const variants = new Map(verses.filter(v => v.variants.length).map(v => [v.address, v.variants]));
   installQuran({
     variants,
+    readingSource: verses[0].readingSource.source,
     gharib: await study.gharib(),
     pages: await reader.pages(),
     branches: await study.branches(),

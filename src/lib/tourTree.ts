@@ -1,3 +1,4 @@
+import { printedPages } from '@/lib/phoneContent';
 import treeData from '@shared/quran/quranText/corpus';
 import { phrasePresentation } from '@shared/quran/phraseTrees';
 import { branchInventory } from '@shared/quran/branchInventory';
@@ -9,7 +10,6 @@ import { quranStoryText } from '@shared/quran/prophets/storyText';
 import { STORIES } from '@shared/quran/prophets/stories';
 import { keptViews, type PlaceVerdicts } from '@shared/quran/prophets/review';
 import verdicts from '@shared/quran/prophets/verdicts.json';
-import type { MushafPage } from '@shared/quran/readerPage';
 
 let tour: ReturnType<typeof phrasePresentation> | null | undefined;
 /** The tree the first-visit tour shows (the app's tour tree), built once. */
@@ -36,5 +36,5 @@ function buildTourStory() {
 export const TOUR_RECITE = { page: 604, start: '112:1', top: 111 };
 
 export async function tourRecitePage() {
-  return (await import('@shared/data/quran/mushaf/604.json')).default as MushafPage;
+  return printedPages().at(-1)!;
 }

@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { printedPages } from '../phoneQuran';
 import { describe, expect, it } from 'vitest';
 import { pageAyat } from '../branches';
 import { normalizeWord } from '../normalize';
@@ -8,9 +7,7 @@ import { PROPHETS, prophetName } from '.';
 import { STORIES } from './stories';
 import { storyKeys } from './story';
 
-const mushaf: MushafPage[] = Array.from({ length: 604 }, (_, i) =>
-  JSON.parse(readFileSync(join(__dirname, '../../data/quran/mushaf', `${i + 1}.json`), 'utf8')),
-);
+const mushaf: MushafPage[] = printedPages();
 const ayahWords = pageAyat(mushaf).map(ayah => ({ key: ayah.key, words: ayah.words.flatMap(word => word.split(/\s+/)).map(normalizeWord) }));
 
 const ayatNaming = (forms: readonly string[]) =>

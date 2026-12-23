@@ -1,11 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { printedPages } from '../phoneQuran';
 import { describe, expect, it } from 'vitest';
 import type { MushafPage } from '../readerPage';
 import { ayahWordsOf, HIZB } from './ayahWords';
 import { flowPieces, signsOnly } from './flowPieces';
 
-const pages: MushafPage[] = Array.from({ length: 604 }, (_, at) => JSON.parse(readFileSync(join(__dirname, `../../data/quran/mushaf/${at + 1}.json`), 'utf8')));
+const pages: MushafPage[] = printedPages();
 const words = ayahWordsOf(pages);
 const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 const num = (n: number) => String(n).replace(/\d/g, d => ARABIC_DIGITS[Number(d)]);

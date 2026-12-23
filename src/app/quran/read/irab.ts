@@ -1,13 +1,13 @@
+import { printedPages, irabWordsAt } from '@/lib/phoneContent';
 import surahRows from '@shared/data/quran/surahs.json';
 import ukbari from '@shared/data/quran/irabUkbari';
 import type { IrabWord, UkbariData, UkbariEntry } from '@shared/quran/irab';
-import { irabWordsAt } from '@shared/quran/irabData';
 import { ayahWords, type MushafPage } from '@shared/quran/readerPage';
 
 /** What the reader's i'rab sheet shows for one ayah (src/app/quran/read/AyahPreviewSheet.tsx): the app's sheet reads the same data on the phone. */
 export type IrabAyah = { words: string[]; word: number; lines: IrabWord[]; ukbari: UkbariEntry[] };
 
-const loadPage = async (page: number): Promise<MushafPage> => (await import(`@shared/data/quran/mushaf/${page}.json`)).default;
+const loadPage = async (page: number): Promise<MushafPage> => printedPages()[page - 1];
 const surahBefore = (page: number) => surahRows.findLast(row => row.page != null && row.page < page)?.number;
 const books: UkbariData = ukbari;
 const byAyah = new Map<string, UkbariEntry[]>();

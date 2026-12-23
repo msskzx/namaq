@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { courseLine, prophetSaying, unitFor, type AppBattle } from './battle';
-import data from '../data/battles/battles.json';
+import { courseLine, prophetSaying, unitFor } from './battle';
+import { BATTLES as battles } from '../history';
 
-const battles = data as unknown as AppBattle[];
 
 const moments = (n: number) => Array.from({ length: n }, () => ({ title: '', quote: '', grading: '', cite: '', url: '', people: [] }));
 

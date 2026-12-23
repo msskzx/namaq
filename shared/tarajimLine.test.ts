@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { AppPerson } from './tarajim';
 import { bareName, chainOf, foldTop, FOLD_RUN, lineOf, meetingOf, nasabTree, straightRun, type NasabNode } from './tarajimLine';
-import peopleJson from './data/tarajim/people.json';
+import { allPeople } from './peopleDirectory';
+const peopleJson = allPeople();
 
 const people = peopleJson as AppPerson[];
 const person = (slug: string) => people.find((p) => p.slug === slug)!;

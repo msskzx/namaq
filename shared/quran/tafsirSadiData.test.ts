@@ -1,10 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { printedPages } from './phoneQuran';
 import { describe, expect, it } from 'vitest';
 import surahs from '../data/quran/surahs.json';
 import { TAFSIR_SADI_VERSION, tafsirRuns, tafsirSadiCredit, tafsirSadiPage } from './tafsirSadi';
 import { sadiQuotesWhole, tafsirSadiDataVersion, tafsirSadiOf } from './tafsirSadiData';
-import type { MushafPage } from './readerPage';
 
 const keys = surahs.flatMap(s => Array.from({ length: s.numberOfAyat }, (_, i) => `${s.number}:${i + 1}`));
 const text = (key: string) => tafsirSadiOf(key)!.text;
@@ -102,7 +100,7 @@ it('links a passage to its page on Quranpedia and credits the page, Quranpedia a
 });
 
 describe('sadiQuotesWhole: the home tafsir card shows al-Sa\'di\'s words alone when he quotes the ayah whole (owner, 2026-12-06)', () => {
-  const mushaf = Array.from({ length: 604 }, (_, i): MushafPage => JSON.parse(readFileSync(join(__dirname, '../data/quran/mushaf', `${i + 1}.json`), 'utf8')));
+  const mushaf = printedPages();
   const words = new Map<string, string[]>();
   let surah = 0;
   let pending: string[] = [];

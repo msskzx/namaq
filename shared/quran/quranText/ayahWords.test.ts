@@ -1,11 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { printedPages } from '../phoneQuran';
 import { describe, expect, it } from 'vitest';
 import trees from './corpus';
 import type { MushafPage } from '../readerPage';
 import { ayahWordsOf, corpusWordsAt, HIZB, keptSign, pageWordsAt, SAJDA, SPLITS, wordsOnly } from './ayahWords';
 
-const pages: MushafPage[] = Array.from({ length: 604 }, (_, at) => JSON.parse(readFileSync(join(__dirname, `../../data/quran/mushaf/${at + 1}.json`), 'utf8')));
+const pages: MushafPage[] = printedPages();
 const words = ayahWordsOf(pages);
 const LETTER = /[ء-يٱ]/;
 
@@ -32,7 +31,7 @@ describe('ayah words from the Madina pages', () => {
     expect(keptSign(words['2:181'][9])).toEqual({ word: words['2:181'][9], sign: '' });
   });
 
-  it('is where the trees take their words: every ayah of trees.json holds the page\'s words, signs and all', () => {
+  it('is where the trees take their words: every branch ayah holds the page\'s words, signs and all', () => {
     const ayat = (trees as { ayat: { key: string; words: string[] }[] }).ayat;
     expect(ayat.filter(ayah => JSON.stringify(ayah.words) !== JSON.stringify(wordsOnly(words[ayah.key]))).map(ayah => ayah.key)).toEqual([]);
   });

@@ -1,9 +1,13 @@
+import { mushafPages as printedPages } from '../../quran/buildMushaf';
+import { ayahIndex } from '../../../src/lib/knowledge/domains/quran';
+import { wordLemmas } from '../../../src/lib/quran/lemmas';
+import { readAyat } from '../../../src/lib/quran/similar';
 import { deepStrictEqual as equal,ok } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { ayahWords,mushafPages,type MushafPage } from '../../../shared/quran/readerPage';
-import { RIWAYAT,type WordDifference } from '../../../shared/quran/qiraat';
+import { ayahWords,mushafPages } from '../../../shared/quran/readerPage';
+import { RIWAYAT } from '../../../shared/quran/qiraat';
 import { ayatOf,ayahFile,ayahAudioUrl,RECITERS } from '../../../shared/quran/recitation';
 import surahs from '../../../shared/data/quran/surahs.json';
 import { corpusWordsAt,pageWordsAt,wordsOnly } from '../../../shared/quran/quranText/ayahWords';
@@ -11,10 +15,11 @@ import { quranReader } from './quranReader';
 
 export function compareQuran(db:DatabaseSync){
   const reader=quranReader(db);
-  const pages=Array.from({length:604},(_,i):MushafPage=>JSON.parse(readFileSync('shared/data/quran/mushaf/'+(i+1)+'.json','utf8')));
-  const variants:Record<string,WordDifference[]>=JSON.parse(readFileSync('shared/data/quran/qiraat.json','utf8')).ayat;
-  const lemmas:string[][]=JSON.parse(readFileSync('shared/data/quran/words.json','utf8')).ayat;
-  const keys:string[][]=JSON.parse(readFileSync('shared/data/quran/wordKeys.json','utf8')).surahs;
+  const pages=printedPages();
+  const variants=Object.fromEntries([...ayahIndex().values()].map(v=>[v.address,v.variants]));
+  const morphology=readFileSync('data/quran/quranic-corpus-morphology-0.4.txt','utf8');
+  const lemmas=wordLemmas(morphology).ayat;
+  const locations=readAyat(morphology);
   const starts=mushafPages(pages);
   for(const [i,page] of pages.entries())equal(reader.page(i+1),page,'page '+(i+1));
   equal(reader.page(pages.length+1),undefined);
@@ -38,7 +43,7 @@ export function compareQuran(db:DatabaseSync){
     equal(verse.variants,variants[address]??[],address);
     const [surah,n]=address.split(':').map(Number);
     const slots=lemmas[surah-1][n-1].split(' ');
-    equal(slots.length,keys[surah-1][n-1].split(' ').length,address);
+    equal(slots.length,locations[index].words.length,address);
     const mapped=tokens.flatMap((_,at)=>corpusWordsAt(address,at));
     equal(mapped,slots.map((_,at)=>at),address);
     const covered=mapped.flatMap(at=>pageWordsAt(address,at));

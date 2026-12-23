@@ -4,6 +4,8 @@ import { indexAyat } from './ayahSearch';
 import type { BranchAyah } from './branches';
 
 const whole = indexAyat(corpus.ayat as BranchAyah[]);
+const edition = await import('./phoneQuran');
+vi.doMock('./phoneQuran', () => edition);
 const fresh = async () => { vi.resetModules(); return import('./corpusIndex'); };
 
 describe('the ayah search index warmed a slice at a time', () => {

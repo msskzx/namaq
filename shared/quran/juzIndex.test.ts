@@ -1,12 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { printedPages } from './phoneQuran';
 import { describe, expect, it } from 'vitest';
 import type { MushafPage } from './readerPage';
 import { JUZ_INDEX, juzGroups, matchesSurah, parseReference, type IndexSurah } from './juzIndex';
 
-const pages: MushafPage[] = Array.from({ length: 604 }, (_, i) =>
-  JSON.parse(readFileSync(join(__dirname, '../data/quran/mushaf', `${i + 1}.json`), 'utf8')),
-);
+const pages: MushafPage[] = printedPages();
 
 const startPage = new Map<string, number>();
 const juzLabel = new Map<string, number>();

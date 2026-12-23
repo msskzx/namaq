@@ -1,13 +1,14 @@
+import { gharibData, gharibMarks, wordData } from './phoneQuran';
 import { describe, expect, it } from 'vitest';
-import gharib from '../data/quran/gharib';
 import mufradat from '../data/quran/mufradat';
 import corpus from './quranText/corpus';
-import words from '../data/quran/words.json';
-import gharibWordsJson from '../data/quran/gharibWords.json';
-import { mushafPlacesOf, type WordsData } from './words';
-import { ayahWordMeanings, gharibAt, gharibCredit, gharibOfPlaces, gharibWordList, mufradatOfPlaces, gharibOfWord, gharibPage, mufradatAt, mufradatCredit, mufradatOf, mufradatPage, wordsOf, type GharibEntry, type GharibWordsData } from './gharib';
+import { mushafPlacesOf } from './words';
+import { ayahWordMeanings, gharibAt, gharibCredit, gharibOfPlaces, gharibWordList, mufradatOfPlaces, gharibOfWord, gharibPage, mufradatAt, mufradatCredit, mufradatOf, mufradatPage, wordsOf, type GharibEntry } from './gharib';
 
-const marks = gharibWordsJson as unknown as GharibWordsData;
+const gharib = gharibData();
+const words = wordData();
+
+const marks = gharibMarks();
 
 const ayahWords = new Map(corpus.ayat.map(ayah => [ayah.key, ayah.words]));
 
@@ -104,7 +105,7 @@ describe("an ayah's words, each with what the two books say on it", () => {
 });
 
 describe("a word's meanings on the words page", () => {
-  const corpus = words as unknown as WordsData;
+  const corpus = words;
   const placesOfWord = (name: string) => mushafPlacesOf(corpus, corpus.lemmas.findIndex(([lemma]) => lemma === name));
 
   it('gathers his entries on «طُور» wherever it occurs, «وَالطُّورِ» with its waw too, in mushaf order', () => {
@@ -160,8 +161,8 @@ describe("a word's meanings on the words page", () => {
 });
 
 describe("the words page list: the words Ibn Qutaybah explains, in his book's order (owner, 2026-12-06)", () => {
-  const list = gharibWordList(gharib, marks, words as unknown as WordsData);
-  const lemmas = (words as unknown as WordsData).lemmas;
+  const list = gharibWordList(gharib, marks, words);
+  const lemmas = (words).lemmas;
 
   it('opens on the words of al-Fatiha he explains', () => {
     expect(list.slice(0, 4).map(row => lemmas[row.lemma][0])).toEqual(['عَٰلَمِين', 'دِين', 'صِرَٰط', 'ضَآلّ']);

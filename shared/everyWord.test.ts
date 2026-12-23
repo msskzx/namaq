@@ -1,19 +1,20 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { sahihVolume } from '../src/lib/knowledge/domains/hadith';
 import { describe, expect, it } from 'vitest';
-import { findHadith, type SahihText } from './sahih';
+import { findHadith } from './sahih';
 import type { AppForty } from './hadith';
 import type { AppStory } from './stories/story';
 import { READER_BOOKS } from './readerBooks';
 import { kashshafRuns } from './quran/kashshaf';
 import { readerBook } from '../src/lib/books/readerBook';
-import forty from './data/hadith/forty.json';
-import stories from './data/events/stories.json';
+import { hadithDirectory } from './hadith/phoneDirectory';
+const forty = hadithDirectory().forty;
+import { allStories } from './history';
+const stories = allStories();
 import kashshaf from './data/quran/kashshaf';
 
 const sahih = {
-  bukhari: JSON.parse(readFileSync(join(__dirname, '../data/hadith/sahih/bukhari.json'), 'utf8')) as SahihText,
-  muslim: JSON.parse(readFileSync(join(__dirname, '../data/hadith/sahih/muslim.json'), 'utf8')) as SahihText,
+  bukhari: sahihVolume('bukhari').data,
+  muslim: sahihVolume('muslim').data,
 };
 const words = (text: string) => text.replace(/[^\p{L}\p{M}\p{Nd}ﷺ]+/gu, ' ').trim();
 const fromArabicDigits = (digits: string) => Number([...digits].map(digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit)).join(''));

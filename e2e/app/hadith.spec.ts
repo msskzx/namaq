@@ -1,21 +1,20 @@
-import forty from '../../shared/data/hadith/forty.json';
-import units from '../../shared/data/hadith/units.json';
+import { hadithDirectory } from '../../shared/hadith/directory';
 import { bookUrl } from '../../shared/books';
 import { termNamed, verseOf } from '../../shared/hadith/bayquniyya';
 import type { Page } from '@playwright/test';
-import stories from '../../shared/data/events/stories.json';
+import { openContent, stories } from '../phoneContent';
 import type { AppStory } from '../../shared/stories/story';
 import { expect, innerHeight, open, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { num } from '../../shared/quran/arabicNumber';
 
+test.beforeAll(async () => { await openContent(); });
+
 const CHAIN_START = 30;
 
-const fortyChain = (n: number, number: number) => forty.entries.find(entry => entry.n === n)!.records.find(record => record.number === number)!.text.slice(0, CHAIN_START);
-const unitChain = (id: string) => (units.units as { id: string; reports: { fullText?: string }[] }[]).find(unit => unit.id === id)!.reports.find(report => report.fullText)!.fullText!.slice(0, CHAIN_START);
+const fortyChain = (n: number, number: number) => hadithDirectory().forty.entries.find(entry => entry.n === n)!.records.find(record => record.number === number)!.text.slice(0, CHAIN_START);
+const unitChain = (id: string) => hadithDirectory().units.find(unit => unit.id === id)!.reports.find(report => report.fullText)!.fullText!.slice(0, CHAIN_START);
 
-// The hadith tab (owner, 2026-11-18): al-Nawawi's Forty, each opening with his text and the Sahihayn records he names
-// (shared/data/hadith/forty.json, written by scripts/hadith/buildForty.ts); no. 2 opens the Jibril pages with their scenes.
 test('the hadith tab lists the Forty, and one opens with its whole printed chain', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'الحديث').click();

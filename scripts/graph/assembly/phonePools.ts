@@ -1,3 +1,5 @@
+import { citesOf, heldQuotes } from '../../../shared/siyarCites';
+import { siyarPage } from '../../books/buildSiyarCites';
 import { writeGharibWords } from './phoneQuran';
 import type { DatabaseSync } from 'node:sqlite';
 import { readHistory } from '../../../mobile/src/lib/graph/history';
@@ -18,6 +20,9 @@ export async function writePools(db: DatabaseSync, selection: ReturnType<typeof 
   const source = nodeGraphDb(db);
   const people = await readDirectory(source);
   const history = await readHistory(source);
+  db.exec('CREATE TABLE siyar_quote (page TEXT PRIMARY KEY, passages TEXT NOT NULL CHECK(json_valid(passages)))');
+  const save = db.prepare('INSERT INTO siyar_quote VALUES (?, ?)');
+  for (const [page, passages] of Object.entries(heldQuotes(citesOf(history), siyarPage))) save.run(page, JSON.stringify(passages));
   const pairs = peoplePairs(people, history.life, history.battles);
   const ties = tiesFor(people);
   const namesOf = (kind: 'kunya' | 'laqab') => {

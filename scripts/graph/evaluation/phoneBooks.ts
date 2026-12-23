@@ -1,9 +1,11 @@
 import { deepStrictEqual as equal,ok } from 'node:assert';
 import { DatabaseSync } from 'node:sqlite';
 import { installBookDirectory, bookDirectory } from '../../../mobile/src/lib/bookDirectory';
+import { fold } from '../../../shared/lexicon/entry';
 import { mukhtarDirectory } from '../../../shared/lexicon/phoneMukhtar';
 import { rahmanReading,umarReading } from '../../../shared/hadith/phoneScenes';
-import { rahmanReading as printedRahman,umarReading as printedUmar } from '../../../shared/hadith/sceneReadings';
+import { builtHadith } from '../../quran/rahmanScene';
+import { buildUmarTexts } from '../../scenes/umarScene';
 import { SCENE_HADITH_BY_ID } from '../../../shared/quran/scenes/rahman';
 import { UMAR_TEXTS,type UmarTextKey } from '../../../shared/scenes/umar';
 import { hadithDirectory } from '../../../shared/hadith/phoneDirectory';
@@ -16,22 +18,15 @@ import { lexicon } from '../../../src/lib/knowledge/domains/lexicon';
 import { nodeGraphDb } from './nodeGraphDb';
 
 export async function comparePhoneBooks(db:DatabaseSync){
-  await installBookDirectory({
-    ...nodeGraphDb(db),
-    getFirstSync<T>(sql:string,...args:(string|number)[]){
-      return (db.prepare(sql).get(...args)??null) as T|null;
-    },
-    getAllSync<T>(sql:string,...args:(string|number)[]){
-      return db.prepare(sql).all(...args) as T[];
-    },
-  });
+  await installBookDirectory(nodeGraphDb(db));
   const built=buildForty();
   equal(hadithDirectory().forty.books,built.books);
   equal(hadithDirectory().forty.entries,appForty(built).entries.filter(entry=>!entry.source));
-  for(const id of Object.keys(SCENE_HADITH_BY_ID))equal(rahmanReading(id),printedRahman(id));
+  for(const [id,scene] of Object.entries(SCENE_HADITH_BY_ID))equal(rahmanReading(id),builtHadith(scene));
+  const printed=buildUmarTexts();
   for(const key of Object.keys(UMAR_TEXTS) as UmarTextKey[]){
     const {book,n,text,isnad}=umarReading(key);
-    equal({book,n,text,...isnad&&{isnad}},printedUmar(key));
+    equal({book,n,text,...isnad&&{isnad}},printed[key]);
   }
   const mukhtar=mukhtarDirectory();
   const reports=[];
@@ -104,9 +99,15 @@ export async function comparePhoneBooks(db:DatabaseSync){
     }
     equal(await reader.at(entries.length),undefined);
     if(book==='mukhtar'){
-      const {mukhtarSearch}=await import('../../../shared/lexicon/mukhtar');
       for(const query of ['امت','الْأَمْتُ','ك ت ب','كتب','ءبد','   ','zzzzz']){
-        const expected=mukhtarSearch(query);
+        const typed=fold(query.trim());
+        const root=typed.replace(/\s/g,'');
+        const groups=Map.groupBy(entries,entry=>{
+          if(typed && entry.heading && fold(entry.heading)===root)return 0;
+          const text=fold(entry.raw);
+          return text.startsWith(typed)?1:text.includes(typed)?2:3;
+        });
+        const expected=([0,1,2] as const).flatMap(rank=>(groups.get(rank)??[]).map(entry=>entry.ordinal));
         equal(await reader.search(query),expected);
         equal(mukhtar.search(query),expected);
         equal(await reader.search(query,10,5),expected.slice(5,15));

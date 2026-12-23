@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import peopleJson from './data/tarajim/people.json';
-import battlesJson from './data/battles/battles.json';
-import unitsJson from './data/hadith/units.json';
+import { allPeople } from './peopleDirectory';
+const peopleJson = allPeople();
+import { BATTLES } from './history';
+const battlesJson = BATTLES;
+import { bookDirectory } from '../mobile/src/lib/bookDirectory';
 import corpus from './quran/quranText/corpus';
 import type { AppPerson } from './tarajim';
 import type { AppBattle } from './battles/battle';
-import type { AppHadith } from './hadith';
 import { peopleGraph } from './tarajimGraph';
 import { openingCards } from './quran/openingKinds';
 import { buildOaths } from './quran/oaths';
@@ -20,7 +21,7 @@ import {
 const people = peopleJson as AppPerson[];
 const graph = peopleGraph(people);
 const battles = battlesJson as AppBattle[];
-const units = (unitsJson as AppHadith).units;
+const units = bookDirectory().units;
 const byKey = new Map(corpus.ayat.map(ayah => [ayah.key, ayah]));
 const cards = openingCards(key => byKey.get(key));
 const oaths = [...buildOaths('allah', key => byKey.get(key)?.words), ...buildOaths('others', key => byKey.get(key)?.words)];

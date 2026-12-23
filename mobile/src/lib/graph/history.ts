@@ -2,6 +2,7 @@ import { savedBookText } from '../../../../shared/bookText';
 import type { ChoiceQuestion } from '../../../../shared/quiz/choiceKinds';
 import { installSira } from '../../../../shared/quiz/phoneSira';
 import { KIND_NAMES, type AppBattle, type AppCite, type AppCited, type AppPersonLink } from '../../../../shared/battles/battle';
+import { installQuotes } from '../../../../shared/hadith/siyarQuoteText';
 import { provideHistory, type History } from '../../../../shared/phoneHistory';
 import type { AppLife } from '../../../../shared/events/life';
 import type { GraphDb } from './db';
@@ -60,7 +61,7 @@ function battleView(event: GraphEvent, sources: Sources, places: History['places
   const count = (key: string) => stated<number>(event, key, sources);
   return {
     slug: slug(event.id), name: event.label, year, kind: kind && { ...kind, value: KIND_NAMES[kind.value] },
-    place: site ? { ...site, tied: !!tie, refs: [...sources.refs(tie?.evidence ?? []), ...site.refs] } : undefined,
+    place: site ? { ...site, quote: site.refs.find(ref => ref.text), tied: !!tie, refs: [...sources.refs(tie?.evidence ?? []), ...site.refs] } : undefined,
     counts: { muslims: count('force.muslims'), others: count('force.others'), muslimsKilled: count('killed.muslims'), othersKilled: count('killed.others') },
     martyrs: people.filter(p => p.killed).map(p => p.link), present: present(null), ...(sides.length && { sides }),
     moments: event.moments.map(m => {
@@ -88,7 +89,11 @@ function lifeOf(events: GraphEvent[], stories: History['stories'], sources: Sour
     for (const edge of event.links) {
       if (kind === 'battle' ? !attendees.get(edge.source)?.edges.includes(edge.id) : edge.kind !== 'INVOLVED_IN') continue;
       const person = slug(edge.source);
-      people.set(person, [...people.get(person) ?? [], ...sources.refs(edge.evidence)]);
+      const refs = people.get(person) ?? [];
+      for (const ref of sources.refs(edge.evidence)) {
+        if (!refs.some(r => r.cite === ref.cite && r.text === ref.text && r.url === ref.url)) refs.push(ref);
+      }
+      people.set(person, refs);
     }
     for (const [person, refs] of people) {
       if (!refs.length) throw Error('Missing life source ' + person + ' ' + id);
@@ -151,5 +156,7 @@ export async function installHistory(db: GraphDb) {
   const views = await readHistory(db);
   const selected = await db.getAllAsync<{ record: string }>('SELECT record FROM history_quiz ORDER BY rowid');
   installSira(selected.map(row => JSON.parse(row.record, savedBookText) as ChoiceQuestion));
+  const quotes = await db.getAllAsync<{ page: string; passages: string }>('SELECT page, passages FROM siyar_quote');
+  installQuotes(Object.fromEntries(quotes.map(row => [row.page, JSON.parse(row.passages)])));
   provideHistory(views);
 }

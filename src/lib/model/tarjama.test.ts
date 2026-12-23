@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import people from '@shared/data/tarajim/people.json';
-import stored from '@shared/data/tarajim/tarjama.json';
+import { allPeople } from '@shared/peopleDirectory';
+const people = allPeople();
+import { phoneDb } from '../../../scripts/graph/openContent';
 import { siyarPages } from './siyarPages';
 import { tarjamaOf, type TarjamaBook } from './tarjama';
 
-const book = stored as unknown as TarjamaBook;
+const book = { entries: Object.fromEntries(phoneDb.prepare('SELECT id, siyar FROM entity WHERE siyar IS NOT NULL').all()
+  .map(row => [JSON.parse(String(row.id))[1], JSON.parse(String(row.siyar))])) as TarjamaBook['entries'] };
 const pages = siyarPages();
 const bare = (text: string) => text.replace(/\(\s*[٠-٩]+\s*\)|\*|\s/gu, '');
 const plain = (text: string) => text.replace(/[ً-ْٰ]/gu, '').trim();

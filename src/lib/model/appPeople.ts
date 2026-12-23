@@ -1,17 +1,13 @@
 import { nominativeName, nasabFromChild, nasabOf, parentSex, strip } from './nasab';
 import { nominative, reportLead, sayerName } from './reportLead';
-// The phone app's people (owner, 2026-11-18): the app reads only the new model, so a person is in the app once the
-// entry is converted under data/works. Each value keeps the book's words, its pages and who says it.
-// scripts/model/buildAppPeople.ts writes shared/data/tarajim/people.json; shared/tarajim.ts has the shape.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bareName } from '@shared/tarajimLine';
 import { OTHER_WORKS, PROPHET_NAME, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
 import { identityRoot, loadIdentities, loadTitles, titleRoot } from '../catalog/identity';
 import type { Catalog } from '../catalog/types';
-import { personTies, withDatabase, type PersonTie } from './buildDatabase';
-import { loadModel } from './load';
-import { agentOfMention, profilesFromModel, type ProfileEntry } from './profile';
+import type { PersonTie } from './buildDatabase';
+import { agentOfMention, type ProfileEntry } from './profile';
 import { locateSpanRecord, renderSpanRecord } from './render';
 import { matchForm } from './span';
 import type { WorkFolder } from './types';
@@ -80,10 +76,6 @@ export function cousinSide(entry: Pick<ProfileEntry,'word'>, own: boolean): Pick
   const base: CousinSide = entry.word.kind === 'IBN_AMMA' || entry.word.kind === 'BINT_AMMA' ? 'amma' : 'amm';
   const ofLinked = own === (entry.word.of === 'object');
   return { kin: ofLinked || base === 'amm' ? base : 'khal' };
-}
-
-export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', identities = loadIdentities(join(root, identityRoot)), titleEntities = loadTitles(join(root, titleRoot)), ties = withDatabase(catalog, personTies)): AppPerson[] {
-  return presentPeople(profilesFromModel(folders, root), ties, folders, catalog, root, identities, titleEntities);
 }
 
 export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: PersonTie[], folders: WorkFolder[], catalog: Pick<Catalog, 'battles' | 'events'>, root = '.', identities = loadIdentities(join(root, identityRoot)), titleEntities = loadTitles(join(root, titleRoot))): AppPerson[] {

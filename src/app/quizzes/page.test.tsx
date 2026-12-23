@@ -1,4 +1,5 @@
 vi.mock('@/components/common/MushafText', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
+import { printedPages } from '@shared/quran/phoneQuran';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -99,7 +100,7 @@ let availableSupply = 5;
 
 vi.mock('swr', async () => {
   // Yasin's first page, for a question asked on the mushaf page (QuizPage).
-  const yasin = (await import('@shared/data/quran/mushaf/440.json')).default;
+  const yasin = printedPages()[439];
   return {
     default: (rawKey: unknown) => {
       const key = typeof rawKey === 'string' ? rawKey : null;

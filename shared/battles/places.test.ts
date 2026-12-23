@@ -1,5 +1,6 @@
+import { BATTLES } from '../history';
 import { describe, expect, it } from 'vitest';
-import { GEONAMES, LANDMARKS, PLACES, quotedPlace } from './places';
+import { GEONAMES, LANDMARKS, PLACES } from './places';
 
 describe('the places on the battle maps', () => {
   const shown = Object.keys(PLACES);
@@ -28,10 +29,12 @@ describe('the places on the battle maps', () => {
   });
 });
 
-describe('quotedPlace', () => {
-  it('knows the book of every quoted place', () => {
-    const quoted = Object.values(PLACES).flatMap(place => place.refs).filter(ref => ref.text);
-    expect(quoted.length).toBeGreaterThan(0);
-    for (const ref of quoted) expect(quotedPlace(ref.cite), ref.cite).toBe(true);
-  });
+it('quotes the location source on a battle map, even when the same book also reports the battle', () => {
+  const shown = BATTLES.flatMap(battle => battle.place ?? []);
+  expect(shown.length).toBeGreaterThan(0);
+  for (const place of shown) {
+    const pin = Object.values(PLACES).find(p => p.name === place.name);
+    expect(place.quote?.text, place.name).toBeTruthy();
+    expect(pin?.refs, place.name).toContainEqual(place.quote);
+  }
 });

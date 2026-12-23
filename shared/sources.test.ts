@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import qiraat from './data/quran/qiraat.json';
+import { readingSource } from './quran/phoneQuran';
 
 import { GROUPS, SOURCES } from './sources';
 
@@ -23,6 +23,6 @@ describe('SOURCES', () => {
 
   it('names the Quranpedia dump version the readings were built from', () => {
     const quranpedia = SOURCES.find(s => s.id === 'quranpedia')!;
-    expect(quranpedia.edition).toContain(qiraat.source.version.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]));
+    expect(quranpedia.edition).toContain(readingSource().version.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]));
   });
 });

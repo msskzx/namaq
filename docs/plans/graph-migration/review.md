@@ -8,7 +8,7 @@ Keep these questions open until the corresponding reader comparison passes or th
 
 - [ ] The Prophet’s cousins and Ali’s siblings appear in a different order. The same relatives and references appear in both lists. The formatter now encounters people through selected assertions. Check whether these two lists need an explicit order.
 - [x] The graph links al-Zubayr to Hakim through Hakim’s entry. In the phone web export, searching for «الزبير» opens his biography. «صلاته» opens «حَكِيْمُ بنُ حِزَامِ» through «ابن عمه». The same link on Hakim’s page opens al-Zubayr. The source decision remains below.
-- [ ] Check a clean install, reopening offline, the upgrade from the previous database, saved items and memory use on a physical phone. The pilot uses Preview decisions. Keep it out of production publishing.
+- [ ] Check a clean install, reopening offline, saved items and memory use on a physical phone. The pilot uses Preview decisions. Keep it out of production publishing.
 
 ## Phone checks before cutover
 

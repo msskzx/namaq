@@ -1,7 +1,7 @@
 import { expect, open, shown, tab, test } from './fixtures';
 
 // The battles (owner, 2026-11-18): from the tarajim tab, a battle's page with its place on a still map, its numbers,
-// its moments in the source's words and the people there (shared/data/battles/battles.json). The maps page lists them
+// its moments in the source's words and the people there. The maps page lists them
 // (owner, 2026-12-04: one page for both), each card with its kind, its two armies and its course.
 test('the maps list the battles with their numbers, and Badr opens with its map, numbers, moments and people', async ({ page }) => {
   await open(page, '/');

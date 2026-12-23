@@ -1,4 +1,4 @@
-import gharib from '@shared/data/quran/gharib';
+import { gharibData } from '@/lib/phoneContent';
 import mufradat from '@shared/data/quran/mufradat';
 import { gharibAt, gharibOfWord, mufradatOf, type GharibAt, type MufradatEntry } from '@shared/quran/gharib';
 import { ayahMushafWords } from './irab';
@@ -12,7 +12,7 @@ export type GharibAyah = { words: string[]; word: number; gharib: GharibAt[]; mu
 
 export async function gharibAyah(key: string, page?: number, n?: number, w?: number): Promise<GharibAyah> {
   const { words, word } = await ayahMushafWords(key, page, n, w);
-  const all = gharibAt(gharib, key);
+  const all = gharibAt(gharibData(), key);
   const own = gharibOfWord(all, word);
   const article = mufradatOf(mufradat, key, word);
   return { words, word, gharib: [...own, ...all.filter(entry => !own.includes(entry))], mufradat: article ? [...article] as MufradatEntry : null };

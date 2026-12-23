@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import data from '../data/battles/battles.json';
-import type { AppBattle } from './battle';
+import { BATTLES as battles } from '../history';
 import { battleTimeline, MADINAH_YEARS, UNDATED_TITLE } from './timeline';
 
-const battles = data as AppBattle[];
 const timeline = battleTimeline(battles);
 const columns = [...timeline.madinah, ...timeline.after];
 const undated = battles.filter(battle => battle.year?.value == null);

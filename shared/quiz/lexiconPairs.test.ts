@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import data from '../data/lexicon/mukhtar';
+import { mukhtarDirectory } from '../lexicon/directory';
 import { seededRandom } from './feedQuiz';
 import { markless } from '../quran/normalize';
 import { spelledIn } from './lexiconRoot';
@@ -14,7 +14,7 @@ const thing = seeds.flatMap(seed => lexiconThingQuiz.questions(ALL, 'medium', se
 describe('language questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => {
   it("quotes al-Razi's line as one unbroken piece of his entry, word and gloss as printed, never words joined across a gap, and never one half of «(الْأَيْمَنُ) وَ(الْمَيْمَنَةُ) ضِدُّ الْأَيْسَرِ وَالْمَيْسَرَةِ», whose words pair in order", () => {
     for (const pair of [...oppositePairs(), ...thingPairs()]) {
-      const text = data.entries[pair.at][4];
+      const text = mukhtarDirectory().entry(pair.at).raw;
       expect(text.includes(pair.quote), pair.quote).toBe(true);
       expect(pair.quote.startsWith(`(${pair.word})`), pair.quote).toBe(true);
       expect(pair.quote.endsWith(pair.other) || pair.quote.endsWith(pair.said), pair.quote).toBe(true);
@@ -58,7 +58,7 @@ describe('language questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => {
       for (const choice of question.choices.filter(each => each.value !== question.correctAnswer)) expect(named, `${question.key} ${choice.value}`).not.toContain(choice.value);
     }
     for (const question of thing) {
-      const root = mukhtarFold(data.entries[Number(question.key.split(':')[1])][0]);
+      const root = mukhtarFold(mukhtarDirectory().entry(Number(question.key.split(':')[1])).heading);
       for (const word of question.promptArabic.match(/«(.+)»/u)![1].split(' ')) expect(spelledIn(root, bareWord(word)), `${question.key} ${word}`).toBe(false);
     }
   });

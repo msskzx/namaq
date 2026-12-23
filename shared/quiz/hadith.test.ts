@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import fortyData from '../data/hadith/forty.json';
-import rajabData from '../data/hadith/ibnRajab.json';
-import { rajabFeedPassages, rajabOpening, sayingStart, type AppForty, type RajabChapter } from '../hadith';
+import { appForty, buildForty } from '../../scripts/hadith/buildForty';
+import { rajabFeedPassages, rajabOpening, sayingStart } from '../hadith';
 import { chainQuestions, completeQuestions, narratorQuestions } from './hadith';
 
-const FORTY = fortyData as AppForty;
-const RAJAB = rajabData as RajabChapter[];
+const { ibnRajab: RAJAB, ...collection } = buildForty();
+const FORTY = appForty(collection);
 const narrator = narratorQuestions(() => 0.42);
 const complete = completeQuestions(() => 0.42);
 const right = (question: (typeof narrator)[number]) => question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic;
@@ -126,7 +125,7 @@ describe('Ibn Rajab on the Forty', () => {
 
 describe('ابحث عن الجواب', () => {
   it('looks a hadith up in the Forty, the asked one marked for after the answer', () => {
-    const forty = (fortyData as AppForty).entries;
+    const forty = FORTY.entries;
     for (const question of [...narratorQuestions(() => 0.3), ...completeQuestions(() => 0.3)]) {
       const look = question.look as { view: string; mark: number };
       expect(look.view).toBe('hadith');

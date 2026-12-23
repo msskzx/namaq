@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { allPeople } from '@shared/peopleDirectory';
 import { describe, expect, it } from 'vitest';
 import type { AppPerson } from '@shared/tarajim';
 import { cousinSide } from './appPeople';
 import { kinKindOf } from './kin';
 import type { ProfileEntry } from './profile';
 
-const people = JSON.parse(readFileSync('shared/data/tarajim/people.json', 'utf8')) as AppPerson[];
+const people = allPeople() as AppPerson[];
 const bySlug = new Map(people.map((person) => [person.slug, person]));
 
 describe('a cousin tie by the book\'s word (owner, 2026-11-29)', () => {
