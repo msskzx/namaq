@@ -1,14 +1,14 @@
 # Stage 5 offline rehearsal
 
-The graph can reproduce the dashboard on disk. The phone still needs its current pipeline. [Review](review.md) lists the reader decisions that affect the switch.
+These results describe the rehearsal before the SQLite cutover. The rehearsal used
+temporary selections and a separate comparison table. For a current build, follow the
+[phone checks](../../../scripts/graph/APP.md). [Review](review.md) tracks the remaining decisions.
 
-## Repeat the check
-
-Use the repo’s Node version, installed dependencies and pinned book downloads in `.cache/inputs`. Run `bash scripts/graph/evaluation/cleanReader.sh` from the repository root. It prints both temporary directories. Each holds its own research build and a Preview under `.cache/graph/evaluation/offline-*`. The last comparison runs from the original tree, where it needs the matching coverage dashboard and current phone results.
-
-The [script](../../../scripts/graph/evaluation/cleanReader.sh) copies source code, original books, authored labels, selections, readings and decisions. It leaves out the old catalog, battle records, phone books, generated people, pairs, feed lists, quiz pools, the build manifest and previous graph results. It compares both SQLite files byte for byte. This check stays outside routine phone CI.
-
-[Preview](../../../scripts/graph/assembly/readerSelection.ts) creates temporary decisions for current revisions. The [offline check](../../../scripts/graph/evaluation/offline.ts) also runs Prod with empty review and publication lists. It requires empty reader results in that case. No rehearsal decision persists. The existing SQLite writer handles the graph. The extra rehearsal table holds ordered selections for this test only. The owner chose one read-only SQLite content database for the phone. Keep JSON available for research comparisons.
+The rehearsal compared SQLite files byte for byte across two clean builds. Each used
+original books, authored labels, selections, readings and decisions. Both excluded
+previous graph results, catalog and battle records, generated phone content and
+the build manifest. With empty review and publication lists, the production selection
+had to return empty reader results. The rehearsal saved no publication decisions.
 
 ## Results
 

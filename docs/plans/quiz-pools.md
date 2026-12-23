@@ -7,12 +7,10 @@ al-Sihah on the first question of each launch. The start-up thread found it
 
 ## The rule
 
-Work that depends only on the data (scanning a book for pairs, grouping
-people, matching ayat across surahs) runs at build time in `quizPools()`
-(`shared/quiz/pools.ts`). `npm run model:quiz-pools` writes the result to
-`shared/quiz/pools.json`, and `pools.test.ts` checks that the file is current.
-A kind reads `POOLS` (`shared/quiz/poolData.ts`), shuffles ids and builds only
-the questions it draws.
+The graph selects quiz material and the [pool writer](../../scripts/graph/phone/pools.ts)
+builds the pools in SQLite during `npm run phone:db`. A kind calls `pool()` in
+[poolReader.ts](../../shared/quiz/poolReader.ts), shuffles the IDs and builds
+only the questions it draws.
 
 ## The guard
 
@@ -27,7 +25,7 @@ more:
 - the words of every ayah in the corpus;
 - mutashabih groups.
 
-It also fails a kind that reads people.json more than 300 times per person on
+It also fails a kind that reads the people directory more than 300 times per person on
 average.
 
 The limits sit far from both sides. On 2026-12-07 the busiest clean kinds

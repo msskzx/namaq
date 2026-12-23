@@ -18,9 +18,6 @@ Run these commands from the repository root with Node 22. Save any prior dashboa
 node --import tsx scripts/graph/evaluation/readerInventory.ts
 npm run graph:build
 npm run graph:coverage -- "$(git rev-parse origin/main)" "$(cat .cache/graph/research/pages/current)"
-node --import tsx scripts/graph/evaluation/eventReader.ts
-node --import tsx scripts/graph/evaluation/biographies.ts
-node --import tsx scripts/graph/evaluation/storySearch.ts
 node --import tsx scripts/graph/evaluation/dictionaryComparison.ts
 node --import tsx scripts/graph/evaluation/sahihComparison.ts
 node --import tsx scripts/graph/evaluation/tafsirComparison.ts
@@ -28,15 +25,14 @@ node --import tsx scripts/graph/evaluation/quranComparison.ts
 node --import tsx scripts/graph/evaluation/publicationAudit.ts
 ```
 
-### Testing the People pilot
+### Checking biographies after the pilot
 
-Use Node 22. With the pinned books installed, run `npm run graph:build` to refresh the research package when its inputs change. Then run `npm run graph:phone` from the repository root. Restart Metro after the build. Run `npm run phone -- start` and open «التراجم» then «كل التراجم». Search for «الزبير», open his entry, tap «حواري الأمة» and check the quotation. Follow «صلاته» to Hakim and back.
-
-The [phone build](../../scripts/graph/phone.ts) selects Preview revisions and writes the selected graph with the graph SQLite writer. The [biography formatter](../../scripts/graph/phoneBiographies.ts) attaches headings to entities and display text to the citations of selected facts and edges. The [reader](../../mobile/src/lib/graphPeople.ts) reads those rows in two queries and assembles the directory in memory at startup. The build compares that directory with the selected presentation before replacing `.cache/graph/phone/namaq.db`. The phone loads no generated people JSON. The website, Node tests and builders still use that file. Opening «ترجمته» reads the selected entry from the entity by ID. The builder extracts those words from the ingested Siyar pages with the same rules as the book reader. The downloadable edition, generated quiz pools, pair suggestions, feed lists, timelines and other families still have their own inputs.
-
-Run `node --import tsx scripts/graph/evaluation/phonePeople.ts` to compare the installed content with the earlier results. The check compares every profile in reading order, the text used for search, lineage, relationship endpoints and every book entry. It reports ordering changes and replacement of legacy cousin evidence.
-
-This pilot uses the authored event names, book formatting and attribution rules. It does not authorize a release or change the publication workflow. The Expo trial workflow and UI shards use the same phone build.
+Follow the [phone build](../../scripts/graph/APP.md). The [biography writer](../../scripts/graph/phone/biographies.ts)
+attaches headings to entities and display text to selected citations. It compares the
+[reader’s directory](../../mobile/src/lib/graph/people.ts) with the selected presentation.
+The phone reads «ترجمته» by entity ID. The [biography check](../../scripts/graph/evaluation/phonePeople.ts)
+compares directory order, search text and book entries against the installed database.
+The pilot did not authorize publication.
 
 ### Reader inventory before the pilot
 

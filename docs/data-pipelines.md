@@ -1,6 +1,6 @@
 # How data reaches the app
 
-On the migration branch, [the phone build](../scripts/graph/APP.md) reads the authored
+The [phone build](../scripts/graph/APP.md) reads the authored
 records and pinned editions, validates the graph and selects Preview revisions.
 CI builds one SQLite file and tests the phone readers against it. The
 [research exports](../scripts/graph/README.md) run separately. See the
@@ -484,7 +484,7 @@ one rule for a story's people: the build database's `story_person` rows and the 
 `stories.json` both come from it, so a person with only the marker is in neither (owner card, 2026-12-20). The marker
 itself is listed in `data/unsourced-values.json`, which fails CI when it grows, so a new one is never dropped unseen.
 
-**The phone database** on the migration branch comes from `npm run phone:db`. This builds the graph and selects
+**The phone database** comes from `npm run phone:db`. This builds the graph and selects
 Preview revisions for [one SQLite file](../scripts/graph/phone.ts). When the research package is already current,
 `npm run graph:phone` runs just the selection and phone build. Metro copies `.cache/graph/phone/namaq.db` into
 the bundle. Restart Metro after a rebuild. The app opens the content database read-only. Personal data lives separately.
@@ -518,11 +518,10 @@ the pinned inputs from `.cache/inputs`; `npm run inputs:fetch` downloads every i
 as its own step before the tests, so a download failure is named as one, and keeps that folder between runs, keyed on
 `data/inputs.lock.json`, so the books are fetched again only when the lock changes.
 
-The first builder on it was the forty (`npm run hadith:forty`, owner 2026-12-01: a pilot of a few files,
-byte-identical). Step 1b of the data plan moves the rest family by family, each with its files unchanged; the Quran
-family came first. `BUILDERS` lists them in the order they run, and `npm run data:build` runs them all in that order, each
-as its own process. A builder names the repo files it reads, and a folder (the 604 mushaf pages) counts as one entry
-hashed over every file in it. `manifest.test.ts` also fails when a builder's code imports a data file (`.json`, or anything
+Run `npm run data:build` to rebuild the files in `BUILDERS` in order. Each builder runs in a
+separate process. Run `npm run phone:db` separately for the SQLite database.
+
+`manifest.test.ts` also fails when a builder's code imports a data file (`.json`, or anything
 under `data/` or `shared/data/`) that it does not name, walking its script's imports the way `appFiles.test.ts` walks the
 app's (`importsFrom` in `scripts/ci/testScope.mjs`); when a builder reads a file that a builder at or after it in the list
 makes; when it reads an app file whose builder is not on the manifest yet; when a builder writes an app file that
@@ -534,26 +533,16 @@ its first read is seen only on that read: the test runs every builder in one pro
 runs each builder in a fresh process and sees it. A file read while a module loads, before the build starts, is not
 seen.
 
-`quran:similar` records only `shared/data/quran/wordKeys.json`. The same command also writes the website's
-`src/lib/quran/compare/similar.json`, which takes about 95 seconds and is left off the manifest while the website is
-frozen.
+The manifest covers the listed Quran resources, the Bayquniyya and battle map land shapes.
+The [phone writers](../scripts/graph/phone/) build the biography, history, hadith and quiz
+records in SQLite. The [pool writer](../scripts/graph/phone/pools.ts) reads the selected
+people and history through the same queries as the app.
 
-On it since step 1b's hadith and books round (2026-12-18): `hadith:sahihayn` (the two Sahih texts and their indexes;
-its npm script still runs `hadith:linked` and `model:quiz-pools` after it, which stay off the manifest until the
-tarajim and battles families join, since they read `people.json` and `stories.json`), `quran:kashshaf`,
-`quran:mutashabih-books`, `quran:mutashabih`, `quran:mutashabih-answers` and `quran:mutashabih-quotes`.
-`shared/quran/mutashabih/evidence.json` is listed as authored: no script writes it; it holds the cases the mutashabih
-books discuss, which `quran:mutashabih` and `quran:mutashabih-answers` read.
+The authored cases in `shared/quran/mutashabih/evidence.json` supply the comparison groups.
+The i'rab files and the downloadable books have separate builders. The comparison pair
+builders also run separately. The compare card builder records their files as inputs.
 
-Not on it yet: `quran:irab` (Quranpedia now serves new morphology and syntax dumps, waiting for review), and the builders
-that read its files (`quran:ayah-quizzes`, `quran:book-pages`, and `books:files`, which packs al-Ukbari's i'rab with the
-other downloadable books); `quran:recitation-sizes` (it asks the recitation server for every file's size); `siyar:cites`, which reads every file
-under `shared/data`; and the three engine-pair builders (`quran:compare-pairs`, `quran:passage-pairs`,
-`quran:within-pairs`), whose files `quran:compare-cards` names as inputs.
-
-The tarajim and battles builders joined on 2026-12-18: `model:app-hadith`, `model:app-people`, `model:tarjama`,
-`battles:app`, `model:people-pairs` and `hadith:linked`, in that order, with `battles:land` (the map's land shapes)
-and the two scene builders, `quran:rahman-scene` and `scenes:umar`. The map's relief picture (`mobile/assets/maps/relief-{dark,light}.webp`) is not on the list: no builder can read
+The map's relief picture (`mobile/assets/maps/relief-{dark,light}.webp`) is not on the list: no builder can read
 the 240 MB Natural Earth raster in CI. `python3 scripts/battles/relief.py <HYP_LR_SR_OB_DR.tif> mobile/assets/maps` writes
 both from `HYP_LR_SR_OB_DR.zip` (naturalearthdata.com, 10m raster), and `shared/battles/map.test.ts` checks that
 their size matches the box the map draws them in. The sharp tiles laid over it for the battle region
@@ -561,35 +550,25 @@ their size matches the box the map draws them in. The sharp tiles laid over it f
 `npx tsx scripts/battles/buildReliefTiles.ts` shades the AWS Terrain Tiles (zoom 9) for every tile
 `shared/battles/reliefTiles.ts` names, colours them from the relief picture, writes the pictures and
 `mobile/src/components/battles/reliefTileFiles.ts`, and `shared/battles/reliefTiles.test.ts` checks that every tile is there.
-The two that load the catalog
-(`model:app-people`, `battles:app`) are async, because the catalog's files are TypeScript modules loaded with
-`import()`; `writeBuild` and the rebuild test wait for them. A builder names the catalog folder like any other data
-folder. A `.ts` file read while a builder runs counts as a data read only under `data/`; anywhere else it is code that
-loads late, and code is not recorded. `model:app-hadith` builds the app's hadith units from
-`src/lib/model/fixtures/jibril/data`, the one unit the app has today, and names that folder.
 
-**Compare cards and the owner's review (owner, 2026-12-18).** `quran:compare-cards` and `model:quiz-pools` joined on
-2026-12-18. The cards are built in two layers. The engine's pairs (`src/lib/quran/compare/{pairs,passagePairs,withinPairs}.json`)
+**Compare cards and the owner’s review (2026-12-18)**
+
+The cards are built in two layers. The engine's pairs (`src/lib/quran/compare/{pairs,passagePairs,withinPairs}.json`)
 come out the same however often they are rebuilt. The owner's review sits on top of them, in its own files:
 `src/lib/quran/curation/comparePairs.json` (keep, drop, ask, checked, per pair), `compareLinks.json`,
 `shared/data/quran/compareViews.json` and `branchVerdicts.json`. The builder reads both, so a rebuild never loses a
 verdict, and a pair the owner has not reviewed yet stays waiting for him. The review files are written only by the review
-tools (`quran:compare-apply`, `quran:card-apply`), never by a builder. The story cards in `compareCards.js` are
+tools (`quran:compare-apply`, `quran:card-apply`), never by a builder. The story cards are
 worked out from the cards built in the same run (`storyCards(cards)`), not from the copy already on disk. The card
 code moved from the website's `src/app/quran/compare/` to `src/lib/quran/compare/` (owner, 2026-12-18); the website
 files only had their import lines changed.
 
-Three files the app reads at start-up are worked out from other data so the phone does not do it on opening:
-`shared/peoplePairs.json` (`npm run model:people-pairs`, on the manifest), `shared/quiz/pools.json` (each quiz kind's
-askable ids) and `shared/feedLists.json` (the gharib and lexicon feed lists), the last two from
-`npm run model:quiz-pools`. Each has a test that rebuilds it and fails when it lags. `model:app-people` and
-`hadith:sahihayn` rebuild them; after changing compare cards, mutashabih trees, gharib, words or the Mukhtar, run
-`npm run model:quiz-pools`. The nasab pairs live in `shared/quiz/nasabMeet.ts`, apart from the quiz pools, so building
-the pairs does not import the pools that are built from them.
+After changing quiz inputs, rebuild the phone database. Each kind requests its own pool
+through [poolReader.ts](../shared/quiz/poolReader.ts). See the [first question check](plans/quiz-pools.md).
 
-### Every file the app reads
+### Imported data and downloaded books
 
-`scripts/build/appFiles.ts` lists every data file the phone app reads and what makes it: a builder (`built`, the npm
+`scripts/build/appFiles.ts` lists the data files the app imports or downloads and what makes it: a builder (`built`, the npm
 script), the owner's review presses applied by a script (`reviewed`; the press log stays local, so the committed file is
 the record), or a file kept by hand (`authored`, with the reason). A file counts when the app's own code reaches it
 through imports (`appImports` in `scripts/ci/testScope.mjs`), or when the app downloads it as a book (`data/books`,
@@ -601,10 +580,9 @@ above, family by family.
 
 ## The Sahihayn text
 
-`npm run hadith:sahihayn` builds `data/hadith/sahih/{bukhari,muslim}.json`
-from the turath.io exports of Shamela 1681 and 1727, pinned in
-`data/inputs.lock.json`. That text is the witness we cite through: the
-printed edition, carried digitally. It is never edited in place.
+[The Sahihayn builder](../scripts/hadith/buildSahihayn.ts) reads the turath.io exports of
+Shamela 1681 and 1727 pinned in `data/inputs.lock.json`. The graph retains the printed
+edition as the witness. Rebuild the phone database after changing a text decision.
 
 Every decision on the text is a record in
 `data/hadith/sahih-text-decisions.json`. Its zod schema and only
@@ -710,13 +688,9 @@ nothing in the text changes.
 
 ## The Quran reader
 
-The 1441 Madinah mushaf pages under `shared/data/quran/mushaf/` are the only stored Quran text (AGENTS.md, "Quran text"). Trees,
-the matrix, compare, quizzes, ayah search and the surrounding-ayat cards read their words from them (`ayahWordsOf`, `pageAyat`).
-The older 1421 pages that `npm run quran:reader` fetched from Quran.com are gone.
-
-The reader at `/quran/read` draws the 1441 Madinah mushaf, the edition
-in print today, from `shared/data/quran/mushaf/`. `npm run quran:mushaf`
-builds those files from two downloads, both pinned in `data/inputs.lock.json`:
+The Quran module supplies the 1441 Madinah page words to trees, the matrix, comparison,
+quizzes and search. The [mushaf builder](../scripts/quran/buildMushaf.ts) reads two
+downloads pinned in `data/inputs.lock.json` during the phone build.
 
 - the `pages/` folder of the npm package `quran-qcf4` (MIT data), which gives
   each printed line of the 1441 edition as ayah keys and word positions, with
@@ -741,10 +715,9 @@ explains why the reader does not use the page fonts that copy the print exactly.
 
 ## Quran comparison groups
 
-`npm run quran:mutashabih` reads the existing Quran branch words and morphology
-corpus, combines them with the thirty cited cases in
-`shared/quran/mutashabih/evidence.json`, and writes
-`shared/data/quran/mutashabih.json`. Run it after changing those inputs.
-The branches page uses this artifact for its default swipe sequence.
+[The Quran writer](../scripts/graph/phone/quran.ts) combines branches, morphology and
+the cited cases in `shared/quran/mutashabih/evidence.json` and saves the groups in SQLite.
+Run `npm run phone:db` after changing these inputs.
+
 [Matching and browsing decisions](plans/quran-mutashabih.md) record the
 owner's grouping and evidence rules.
