@@ -40,9 +40,8 @@ function stated<T extends string | number>(event: GraphEvent, key: string, sourc
 function date(event: GraphEvent, sources: Sources): AppLifeEntry['year'] {
   const year = stated<number | string>(event, 'year', sources);
   if (year && typeof year.value === 'number') return { ...year, value: year.value };
-  if (event.heading) return { value: event.heading.value, refs: event.heading.sources.map(s => ({
-    cite: [s.book, s.at].join('، '), text: s.quote!, url: s.url,
-  })) };
+  const { heading } = event;
+  if (heading) return { value: heading.value, refs: heading.sources.map(({ quote }) => anchored({ anchor: heading.anchor, quote: quote! })) };
   if (event.context) return { contextual: true, value: event.context.year, refs: event.context.sources.map(anchored) };
 }
 

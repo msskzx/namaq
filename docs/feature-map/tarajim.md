@@ -32,7 +32,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:22](../../mobile/src/components/tarajim/PersonCards.tsx#L22) |
+| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:34](../../mobile/src/components/tarajim/PersonCards.tsx#L34) |
 | `TarajimScreen` | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:54](../../mobile/src/screens/tarajim.tsx#L54) |
 |  | الغزوات والمعارك | [الغزوات والمعارك](atlas.md) | [screens/tarajim.tsx:55](../../mobile/src/screens/tarajim.tsx#L55) |
 |  | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:59](../../mobile/src/screens/tarajim.tsx#L59) |

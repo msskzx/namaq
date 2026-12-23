@@ -20,7 +20,7 @@ type Presentation = {
   placeQuote?: string;
   summaries?: { text: string; refs: string[] }[];
   grouping?: { value: string; sources: AuthoredSource[] };
-  heading?: { id: string; hash: string; subject: string; value: number; sources: { book: string; at?: string; quote?: string; url?: string }[] };
+  heading?: { id: string; hash: string; subject: string; anchor: string; value: number; sources: { quote?: string }[] };
   context?: { year: number; sources: AuthoredSource[] };
 };
 type EventRow = {
