@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { cutsWord } from '../model/span';
 import { loadStorePage } from './sourceStore';
 
 export const siyarSource = 'siyar-alam-al-nubala-risalah';
@@ -20,7 +21,7 @@ export function locateWords(body: string, excerpt: string, selection: string) {
     positions.push(body.length);
     const start = positions[offset];
     const end = positions[offset + words.length - Number(candidate !== words)];
-    if (/[\p{L}\p{M}]/u.test((body[start - 1] ?? '') + (body[end] ?? ''))) continue;
+    if (cutsWord(body, start, end)) continue;
     return { start, end, text: body.slice(start, end) };
   }
 }

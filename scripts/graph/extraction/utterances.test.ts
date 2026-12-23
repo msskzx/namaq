@@ -15,6 +15,7 @@ it('keeps the printed words and leaves punctuation outside closing quotes in the
   expect(body.slice(span!.start,span!.end)).toBe(span!.text);
   expect(locateWords(body,'قال شيئا آخر','هنا كلمة.')).toBeUndefined();
   expect(locateWords(body,body,'كلم')).toBeUndefined();
+  expect(locateWords('قَالَ','قَالَ','قَال')).toBeUndefined();
   expect(()=>locateWords(body+body,body,'هنا كلمة.')).toThrow(/ambiguous/);
 });
 

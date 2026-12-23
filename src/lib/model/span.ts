@@ -8,6 +8,10 @@ const MIN_EXACT = 12;
 export const HARAKAT = /[\u064B-\u0652\u0670]/g;
 const NOT_LETTER = /[^\p{L}]/gu;
 
+export function cutsWord(body: string, start: number, end = body.length) {
+  return /[\p{L}\p{M}]/u.test((body[start - 1] ?? '') + (body[end] ?? ''));
+}
+
 function fold(text: string) {
   const dropped = new Array<boolean>(text.length).fill(false);
   for (const m of text.matchAll(FOOTNOTE)) {
