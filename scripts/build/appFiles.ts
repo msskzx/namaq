@@ -17,6 +17,7 @@ export type AppFile = Built | Reviewed | Authored;
 
 export const APP_FILES: Record<string, AppFile> = {
   'data/books/*.json': { built: 'books:files' },
+  'mobile/src/lib/coverTitles.json': { built: 'covers' },
   'mobile/src/lib/treeSizes.json': { built: 'tree-sizes', mobile: true },
   'mobile/src/lib/rahmanSizes.json': { built: 'rahman-sizes', mobile: true },
   'shared/adhkar/author-excerpts.json': { authored: "copied from each adhkar book's pinned turath file; npm run adhkar:check compares it with the second witness" },
