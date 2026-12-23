@@ -1,0 +1,127 @@
+{
+  "unit": {
+    "id": "siyar-umar-futuh",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 3,
+      "from": {
+        "page": "88",
+        "heading": "الفتوح في عهده:"
+      },
+      "to": {
+        "page": "88",
+        "heading": "استشهاده:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "account",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "88",
+      "layer": "MAIN",
+      "exact": "وقال الليث بن سعد: استخلف عمر فكان فتح دمشق، ثم كان اليرموك سنة خمس عشرة، ثم كانت الجابية سنة ست عشرة، ثم كانت إيلياء وسرغ لسنة سبع عشرة، ثم كانت الرمادة وطاعون عمواس سنة ثماني عشرة، ثم كانت جلولاء سنة تسع عشرة، ثم كان فتح باب ليون وقيسارية بالشام، وموت هرقل سنة عشرين؛ وفيها فتحت مصر، وسنة إحدى وعشرين فتحت نهاوند، وفتحت الإسكندرية سنة اثنتين وعشرين؛ وفيها فتحت إصطخر وهمذان؛ ثم غزا عمرو بن العاص أطرابلس المغرب؛ وغزوة عمورية، وأمير مصر وهب بن عمير الجمحي، وأمير أهل الشام أبو الأعور سنة ثلاث وعشرين. ثم قتل عمر مصدر الحاج في آخر السنة."
+    },
+    {
+      "id": "frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "88",
+      "layer": "MAIN",
+      "exact": "وقال الليث بن سعد: استخلف عمر"
+    },
+    {
+      "id": "date",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "88",
+      "layer": "MAIN",
+      "exact": "ثم كانت الرمادة وطاعون عمواس سنة ثماني عشرة"
+    },
+    {
+      "id": "name",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "88",
+      "layer": "MAIN",
+      "exact": "وطاعون عمواس سنة ثماني عشرة"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r",
+      "unit": "siyar-umar-futuh",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "frame"
+      ],
+      "origin": {
+        "mention": "layth"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "report",
+      "report": "r",
+      "spans": [
+        "account"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "layth",
+      "parent": "frame",
+      "exact": "الليث بن سعد",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "amwas",
+      "parent": "name",
+      "exact": "طاعون عمواس",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_amwas",
+      "mention": "amwas",
+      "event": "plague-of-amwas",
+      "basis": [
+        {
+          "span": "account",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_amwas_year",
+      "subject": "amwas",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 18,
+        "spans": [
+          "date"
+        ]
+      },
+      "restsOn": [
+        "report"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}

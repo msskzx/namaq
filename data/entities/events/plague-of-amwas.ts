@@ -1,6 +1,5 @@
 import type { CatalogEvent } from '@/lib/catalog/types';
 
-// Shares the death-year claim with the person module; a test holds them together.
 const plagueOfAmwas = {
   kind: 'EVENT',
   slug: 'plague-of-amwas',
@@ -8,7 +7,6 @@ const plagueOfAmwas = {
   nameTransliterated: 'Plague of Amwas',
   type: 'DEATH',
   fields: {
-    hijriYear: { value: 18, claims: ['abu-ubaydah/death-year'] },
     location: { value: 'عمواس، بين الرملة وبيت المقدس', claims: ['abu-ubaydah/plague-of-amwas'] },
     description: {
       value: 'طاعون عمواس، منسوب إلى قرية عمواس بين الرملة وبيت المقدس، وفيه توفي عدد من الصحابة.',
