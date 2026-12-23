@@ -14,7 +14,7 @@ it('retains every original claim and citation, including both ways of recording 
   const { batches } = await historyLedger();
   expect(batches.map(b => b.dir)).toEqual(readdirSync(root).sort());
   const catalog = await loadCatalog();
-  const cited = new Set(catalogCitations(catalog).flatMap(value => value.claims).filter(key => !key.includes('#')));
+  const cited = new Set(catalogCitations(catalog).flatMap(value => value.claims));
   const quotes = new Map(claimQuotes(catalog).map(row => [row.key, row.quotes]));
   expect(new Set(quotes.keys())).toEqual(cited);
   const words = (text: string) => text.replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
@@ -79,7 +79,7 @@ it('retains every original claim and citation, including both ways of recording 
   }
   expect(batches.flatMap(b => b.rows.flatMap(row => row.consumers)).sort()).toEqual(
     catalogCitations(catalog).flatMap(({ subject, path, claims }) =>
-      claims.filter(key => !key.includes('#')).map(() => [subject, path].filter(Boolean).join('.'))).sort(),
+      claims.map(() => [subject, path].filter(Boolean).join('.'))).sort(),
   );
   expect([...cited]).toEqual([]);
   expect([...selections]).toEqual([]);

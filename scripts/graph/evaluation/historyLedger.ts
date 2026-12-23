@@ -85,7 +85,6 @@ export async function historyLedger() {
   const uses = new Map<string, string[]>();
   for (const { subject, path, claims } of catalogCitations(catalog)) {
     for (const key of claims) {
-      if (key.includes('#')) continue;
       const location = path ? subject + '.' + path : subject;
       uses.set(key, [...(uses.get(key) ?? []), location]);
     }

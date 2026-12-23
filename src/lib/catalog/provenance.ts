@@ -32,7 +32,8 @@ export function catalogProvenance(catalog: Catalog): ValueProvenance[] {
 
 export function catalogCitations(catalog: Catalog) {
   const orderings = (catalog.orderings ?? []).map(({ earlier, later, claims }) => ({
-    subject: 'orderings/' + earlier + '-before-' + later, path: '', claims,
+    subject: 'orderings/' + earlier + '-before-' + later, path: '',
+    claims: claims === legacyUnreviewed ? claims : claims.filter(key => !key.includes('#')),
   }));
   return [...catalogProvenance(catalog), ...orderings].flatMap(({ subject, path, claims }) =>
     claims === legacyUnreviewed ? [] : [{ subject, path, claims }],

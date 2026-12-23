@@ -40,7 +40,12 @@ const cited = (claims: Provenance | undefined) => (claims === undefined || claim
 
 export function catalogSelections(catalog: Catalog) {
   const keys = new Set(catalogCitations(catalog).flatMap(value => value.claims));
-  return [...catalogPassages, ...contexts].filter(row => keys.has(row.key));
+  const selected = [...catalogPassages, ...contexts].filter(row => keys.has(row.key));
+  for (const row of selected) {
+    if (!keys.delete(row.key)) throw Error('Duplicate catalog evidence ' + row.key);
+  }
+  if (keys.size) throw Error('Missing catalog evidence ' + [...keys].join(', '));
+  return selected;
 }
 
 export function claimQuotes(catalog: Catalog) {

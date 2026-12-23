@@ -29,7 +29,7 @@ async function main() {
       `${catalog.utterances.length} utterances, ${(catalog.orderings ?? []).length} orderings`,
   );
   if (unreviewed.length > 0) {
-    console.log(`not reviewed at their current revision: ${unreviewed.length} batch(es)`);
+    console.log(`without publication approval at their current revision: ${unreviewed.length} batch(es)`);
     unreviewed.forEach(({ batch, reason, values }) => console.log(`  ${batch}: ${values} catalog value(s) cite it; ${reason}`));
   }
 
