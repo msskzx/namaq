@@ -77,4 +77,4 @@ it('keeps branch references, reviewed omissions, word positions and attributed c
   } finally {
     db.close();
   }
-}, 60000);
+});

@@ -60,4 +60,4 @@ it('keeps printed signs, reading positions and both explanations for a shared ay
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-}, 60000);
+});

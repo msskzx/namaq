@@ -53,4 +53,4 @@ it('reuses verified editions and accounts for unusable source records',()=>{
   const entry=graph.entities.find(e=>e.kind==='LEXICON_ENTRY')!;
   expect(JSON.parse(entry.id)[0]).toBe('LEXICON');
   expect(graph.witnesses!.some(w=>w.id===entry.attestations[0] && w.payload.id===entry.id)).toBe(true);
-},60000);
+});

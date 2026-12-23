@@ -11,6 +11,9 @@ import type { BranchAyah } from '../../shared/quran/branches';
 import type { TreeGroup } from '../../shared/quran/phraseTrees';
 import { branchQuestions } from '../../shared/quiz/branchQuestions';
 import { askedNodes } from '../../shared/quiz/branchAnswers';
+import { openContent } from '../phoneContent';
+
+test.beforeAll(async () => { await openContent(); });
 
 const chapters = numberVerses(poemData as Poem);
 const anyMarkOrder = (title: string) => new RegExp(`^${title.replace(/[\u064B-\u0652]/g, '').split('').join('[\\u064B-\\u0652]*')}[\\u064B-\\u0652]*$`);

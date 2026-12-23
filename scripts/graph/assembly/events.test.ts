@@ -36,4 +36,4 @@ it('reproduces story placement, preserves textual dates and refuses unresolved r
   const claim=graph.evidence.find(r=>r.evidence.id===rival.ref)!.evidence;
   claim.judgments=[];
   expect(()=>eventIndex(graph)).toThrow(/unresolved story year/);
-},30000);
+});

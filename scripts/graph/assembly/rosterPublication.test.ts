@@ -22,4 +22,4 @@ it('holds a disputed roster entry in both directions if one supporting report is
   expect(withdrawn.reader.links(row.person).some(l=>l.other===event.event)).toBe(false);
   expect(withdrawn.reader.links(event.event).some(l=>l.other===row.person)).toBe(false);
   expect(()=>withdrawn.reader.source(link.ref)).toThrow(/unselected/);
-},30000);
+});

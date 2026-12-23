@@ -18,7 +18,7 @@ let research:ReturnType<typeof corpus>['graph'];
 beforeAll(()=>{
   const folders=loadModel('.');
   research=corpus(folders,folders.flatMap(f=>f.units)).graph;
-},30000);
+});
 
 it('keeps mentions linkable but requires a selected biography subject for a profile',()=>{
   const stories={target:'preview' as const,revisions:[],reader:{stories:[]}};
@@ -40,7 +40,7 @@ it('keeps mentions linkable but requires a selected biography subject for a prof
   const withdrawn=historyPublication(research,stories,{target:'preview',publications:publications.filter(p=>!names.has(p.record))});
   expect(withdrawn.reader.directory).toEqual([]);
   expect([...withdrawn.reader.people.values()].some(p=>p.facts.some(f=>f.predicate==='name.full')&&p.facts.some(f=>f.predicate==='sex'))).toBe(true);
-},30000);
+});
 
 it('withdraws both directions of a tie and holds a placement if a rival year loses its decision',()=>{
   const graph={...research};
@@ -82,7 +82,7 @@ it('withdraws both directions of a tie and holds a placement if a rival year los
   expect(withdrawn.reader.links(parent.from)).toEqual([]);
   expect(()=>withdrawn.reader.source(parent.evidence[0])).toThrow(/unselected/);
   expect(()=>withdrawn.reader.source(disputed)).toThrow(/unselected/);
-},30000);
+});
 
 it('withdraws a virtue when its selected Sahih wording loses publication',()=>{
   const decisions=JSON.parse(readFileSync('data/graph/decisions/virtueSahih.json','utf8')).sayings;
@@ -105,4 +105,4 @@ it('withdraws a virtue when its selected Sahih wording loses publication',()=>{
   const withdrawn=virtuePublication(history,bookPublication(graph,policy),policy);
   expect(withdrawn.rows.some(r=>r.ref===evidence.id)).toBe(false);
   expect(withdrawn.held).toContainEqual({id:evidence.id,reason:'requires selected Sahih'});
-},30000);
+});
