@@ -61,7 +61,7 @@ type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
 const yearLine = (battle: Pick<AppBattle, 'year'>) => (battle.year ? `${yearTitle(battle.year.value)} للهجرة` : '');
 const stopOf = (battle: Pick<AppBattle, 'year'>): AtlasStop => (typeof battle.year?.value === 'number' ? battle.year.value : 'undated');
 
-const NO_PLACE = 'لا موضع';
+const NO_PLACE = 'لم يُعيَّن موضعها';
 
 function BattleRow({ battle, onPress, grouped = false, palette }: { battle: AppBattle; onPress?: () => void; grouped?: boolean; palette: Palette }) {
   return (
@@ -72,7 +72,6 @@ function BattleRow({ battle, onPress, grouped = false, palette }: { battle: AppB
         <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{battle.name}</Text>
         {!grouped && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
       </View>
-      {!battle.place && <Text style={{ color: palette.muted, fontSize: 13 }}>{NO_PLACE}</Text>}
     </TapRow>
   );
 }
@@ -264,8 +263,7 @@ export default function AtlasScreen() {
         <KindLegend kinds={kinds()} palette={palette} />
         <Legend palette={palette} />
       </View>
-      {unplaced ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text>
-        : wide && battles.some(battle => !battle.place) ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`«${NO_PLACE}»: لم يعيّن كتاب موضعها، فلا دبوس لها`}</Text> : null}
+      {unplaced ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text> : null}
     </>
   );
   const yearRow = (

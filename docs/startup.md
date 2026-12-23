@@ -34,5 +34,5 @@ app still launches from the dev server.
 
 ## Timing a start-up on the phone
 
-Settings › «زمن الفتح» shows how long the database took to open, how long each reader took,
+Settings › «زمن الفتح» (hidden in the store build, [storeBuild](../mobile/src/lib/storeBuild.ts)) shows how long the database took to open, how long each reader took,
 when home was drawn and when the first feed appeared. Tap «انسخ» to copy the report. See [startupTiming](../shared/startupTiming.ts).

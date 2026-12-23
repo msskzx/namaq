@@ -305,7 +305,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 296,
+  "line": 278,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -319,7 +319,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 297,
+  "line": 279,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -3171,7 +3171,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 263,
+  "line": 254,
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3675,7 +3675,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 69,
+  "line": 71,
   "owner": "SettingsList",
   "key": "replay",
   "label": "اعرض الترحيب من جديد",
@@ -3688,7 +3688,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 62,
+  "line": 63,
   "owner": "LINKS",
   "key": null,
   "label": "عن نمق",
@@ -3701,7 +3701,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 63,
+  "line": 64,
   "owner": "LINKS",
   "key": null,
   "label": "المصادر والتراخيص",
@@ -3714,7 +3714,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 64,
+  "line": 65,
   "owner": "LINKS",
   "key": null,
   "label": "سياسة الخصوصية",
@@ -3727,7 +3727,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 65,
+  "line": 66,
   "owner": "LINKS",
   "key": null,
   "label": "زمن الفتح",
@@ -3867,7 +3867,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 308,
+  "line": 309,
   "owner": "UmarScene",
   "key": "onPress",
   "label": "رجوع",
@@ -3940,7 +3940,7 @@
  },
  {
   "file": "mobile/src/components/scenes/RahmanPage.tsx",
-  "line": 114,
+  "line": 116,
   "owner": "Hadith",
   "key": "onPress",
   "label": "افتح الحديث كاملًا: ‹›",
@@ -4066,7 +4066,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 86,
+  "line": 85,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -4079,7 +4079,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 109,
+  "line": 108,
   "owner": "BattleCard",
   "key": "onPress",
   "label": null,

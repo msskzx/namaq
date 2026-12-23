@@ -11,8 +11,8 @@ export const layerBattles = <B extends Pick<AppBattle, 'year'>>(battles: readonl
 
 export const LAYER_ASPECT: Record<AtlasLayer, number> = { life: 1.1, after: 0.6 };
 
-export function layerBox(battles: readonly AppBattle[], layer: AtlasLayer): Box {
-  return frameOf(layerBattles(battles, layer).flatMap(battle => (battle.place ? [battle.place.at] : [])), LAYER_ASPECT[layer]);
+export function layerBox(battles: readonly AppBattle[], layer: AtlasLayer, aspect = LAYER_ASPECT[layer]): Box {
+  return frameOf(layerBattles(battles, layer).flatMap(battle => (battle.place ? [battle.place.at] : [])), aspect);
 }
 
 export type AtlasPin = { name: string; at: LonLat; look: 'lit' | 'quiet' };

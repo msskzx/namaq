@@ -13,6 +13,7 @@ import { type LaterBoxes } from './umar/laterModel';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card, { useInsideCard } from '@/ui/Card';
+import { useSceneHeight } from './scenes/sceneHeight';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import type { QuizSource } from '@shared/quiz/sources';
 import { StandardButton } from '@/ui/IconButton';
@@ -313,9 +314,6 @@ export default function UmarScene() {
   );
 }
 
-const CARD_RATIO = 5 / 4;
-const CARD_MOST_OF_SCREEN = 0.6;
-
 export const umarSources = (): QuizSource[] => [
   ...siyarBooks([...SIYAR_PAGES.kunya, ...SIYAR_PAGES.khalifa, ...SIYAR_PAGES.nasab]).map(book => ({ ...book, author: 'الذهبي' })),
   { book: 'زاد المعاد', author: 'ابن قيم الجوزية', at: '١/١٠٤' },
@@ -344,8 +342,7 @@ function UmarCover({ width, height }: { width: number; height: number }) {
 export function UmarCard({ palette, width, onPress, sources = false, bleed = false }: { palette: Palette; width: number; onPress?: () => void;
   sources?: boolean; bleed?: boolean }) {
   const inside = useInsideCard();
-  const { height: screen } = useWindowDimensions();
-  const box = Math.min(width * CARD_RATIO, screen * CARD_MOST_OF_SCREEN);
+  const box = useSceneHeight(width);
   const cover = <UmarCover width={width} height={box} />;
   const body = (
     <View style={{ gap: 10 }}>

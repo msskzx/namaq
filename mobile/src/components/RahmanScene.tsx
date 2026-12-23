@@ -13,13 +13,13 @@ import { GALAXY_PAPERS } from '@shared/scenes/galaxy';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { tafsirSadiPage } from '@shared/quran/tafsirSadi';
 import { MUSHAF_BOOK, type QuizSource } from '@shared/quiz/sources';
+import { useSceneHeight } from './scenes/sceneHeight';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card, { useInsideCard } from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
-import { FadeEdge } from '@/ui/FadeCut';
 import LoadingDots from '@/ui/LoadingDots';
 import Sheet from '@/ui/Sheet';
 import { ThreadList, ThreadRow } from '@/ui/ThreadList';
@@ -202,28 +202,20 @@ export default function RahmanScene() {
   );
 }
 
-export const RahmanCover = ({ width, brand = false }: { width: number; brand?: boolean }) => <ScaledPage width={width}>{pageOf({ section: 0, blocks: SECTIONS()[0].blocks.map((_, i) => i), fit: 1 }, false, brand)}</ScaledPage>;
-
-export function rahmanTeaser(): { by: string; words: Passage; source: string } | null {
-  const teaser = rahmanTeaserWords();
-  return teaser ? { by: 'السعدي', words: teaser.words, source: `تيسير الكريم الرحمن ص ${num(teaser.page)}` } : null;
+export function RahmanCover({ width, height, brand = false }: { width: number; height?: number; brand?: boolean }) {
+  const tall = height === undefined ? PAGE_H : (height * PAGE_W) / width;
+  return <ScaledPage width={width} height={tall}><RahmanPage title={SECTIONS()[0].title} blocks={SECTIONS()[0].blocks} live={false} brand={brand} height={tall} /></ScaledPage>;
 }
-
-const CARD_RATIO = 5 / 4;
-const CARD_MOST_OF_SCREEN = 0.6;
-const COVER_FADE = 72;
 
 export function RahmanCard({ palette, width, onPress, sources = false, bleed = false }: { palette: Palette; width: number; onPress?: () => void;
   sources?: boolean; bleed?: boolean }) {
-  const teaser = rahmanTeaser();
+  const teaser = rahmanTeaserWords()?.words;
   const inside = useInsideCard();
-  const { height: screen } = useWindowDimensions();
-  const box = Math.min(width * CARD_RATIO, screen * CARD_MOST_OF_SCREEN);
+  const box = useSceneHeight(width);
   const cover = (
     <ForcePalette value={RAHMAN_PAPER}>
       <View style={{ width, height: box, overflow: 'hidden', backgroundColor: RAHMAN_PAPER.paper, alignItems: 'center', direction: 'rtl' }}>
-        <RahmanCover width={width} />
-        <FadeEdge height={COVER_FADE} palette={RAHMAN_PAPER} />
+        <RahmanCover width={width} height={box} />
       </View>
     </ForcePalette>
   );
@@ -232,8 +224,7 @@ export function RahmanCard({ palette, width, onPress, sources = false, bleed = f
       {bleed ? (inside ? cover : <Card palette={palette} pad={0} clip bleed>{cover}</Card>) : <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip>{cover}</Card></View>}
       {teaser ? (
         <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
-          <Text style={{ color: palette.ink }}>{teaser.by}: </Text>«<Preserved passage={teaser.words} quran={palette.quote} selectable={false} />»
-          <Text style={{ color: palette.muted, fontSize: 14 }}> {teaser.source}</Text>
+          «<Preserved passage={teaser} quran={palette.quote} selectable={false} />»
         </Text>
       ) : null}
     </View>
@@ -246,10 +237,10 @@ export function rahmanSources(): QuizSource[] {
   const passage = tafsirSadiOf(SADI_OPENING.key);
   const quote = sadiOpeningQuote();
   return [
+    ...(passage ? [{ book: 'تيسير الكريم الرحمن', author: 'السعدي', at: `ص ${num(passage.pages[0])}`, url: tafsirSadiPage(passage), ...(quote ? { quote } : {}) }] : []),
     { book: MUSHAF_BOOK },
     { book: 'صحيح البخاري', author: 'البخاري', edition: 'الطبعة السلطانية' },
     { book: 'صحيح مسلم', author: 'مسلم', edition: 'تحقيق محمد فؤاد عبد الباقي' },
-    ...(passage ? [{ book: 'تيسير الكريم الرحمن', author: 'السعدي', at: `ص ${num(passage.pages[0])}`, url: tafsirSadiPage(passage), ...(quote ? { quote } : {}) }] : []),
     { book: 'المدونة القرآنية العربية', edition: 'التحليل الصرفي، الإصدار ٠٫٤', url: 'https://corpus.quran.com' },
     ...GALAXY_PAPERS.map(paper => ({ book: paper.title, author: paper.authors, edition: paper.journal, url: paper.url })),
   ];
