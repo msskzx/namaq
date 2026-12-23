@@ -6,6 +6,7 @@ import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import PageTitle from '@/ui/PageTitle';
 import Chip from '@/ui/Chip';
+import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
@@ -39,7 +40,7 @@ export default function NasabScreen() {
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 16 }}>
         <PageTitle text="النسب" />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
           {picked.map(s => (
             <Chip key={s} label={personName(findPerson(s)!)} on palette={palette}
               onClear={picked.length > 1 ? () => setPicked(picked.filter(p => p !== s)) : undefined} />

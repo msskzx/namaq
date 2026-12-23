@@ -2,7 +2,7 @@ import { inlineQuote } from '@shared/wholeWords';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { lifeCitations, lifeFilters, lifeRail, lifeStop, lifeStrip, openLabel, stripLabels, lifeLabel, type LifeItem, type LifeKind } from '@shared/events/lifeTimeline';
+import { lifeCitations, readingCites, lifeFilters, lifeRail, lifeStop, lifeStrip, openLabel, stripLabels, lifeLabel, type LifeItem, type LifeKind } from '@shared/events/lifeTimeline';
 import { rulerMarks, type RulerStop } from '@shared/battles/atlas';
 import YearRuler, { stopTitle } from './battles/YearRuler';
 import { Text } from '@/ui/Text';
@@ -124,7 +124,7 @@ export function LifeSheet({ item, onClose, palette }: { item?: LifeItem; onClose
             <View key={`o${i}`} style={{ gap: 2 }}>
               <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>وفي سنتها قول آخر</Text>
               <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{inlineQuote(reading.text)}»</Text>
-              {reading.refs.map((ref, j) => <Text key={j} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ref.cite}</Text>)}
+              {readingCites(reading).map(cite => <Text key={cite} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{cite}</Text>)}
             </View>
           ))}
           {item.open && <Row><Button label={openLabel(item)} onPress={() => { onClose(); openItem(item, () => undefined); }} /></Row>}

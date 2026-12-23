@@ -96,7 +96,7 @@ describe('tafsirRuns', () => {
 
 it('links a passage to its page on Quranpedia and credits the page, Quranpedia and the dump version', () => {
   expect(tafsirSadiPage(tafsirSadiOf('105:3')!)).toBe('https://quranpedia.net/book/3/1/934');
-  expect(tafsirSadiCredit(tafsirSadiOf('1:1')!)).toBe('تيسير الكريم الرحمن للسعدي، ص ٣٩ · الموسوعة القرآنية، إصدار ٢٠٢٦-٠٨-١٠');
+  expect(tafsirSadiCredit(tafsirSadiOf('1:1')!)).toBe('تيسير الكريم الرحمن للسعدي، ص ٣٩ · الموسوعة القرآنية، إصدار ٢٠٢٦-١٢-٢٢');
 });
 
 describe('sadiQuotesWhole: the home tafsir card shows al-Sa\'di\'s words alone when he quotes the ayah whole (owner, 2026-12-06)', () => {

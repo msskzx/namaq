@@ -43,6 +43,9 @@ describe('no question gives its answer away', () => {
     expect(tieTold('أم سلمة', 'عمر بن أبي سلمة')).toBe('parent');
     expect(tieTold('زينب بنت محمد', 'محمد ﷺ')).toBe('child');
     expect(tieTold('إياس بن أبي البكير', 'عاقل بن البكير')).toBe('sibling');
+    expect(tieTold('عبد الله بن عباس', 'العباس بن عبد المطلب')).toBe('child');
+    expect(tieTold('معبد بن عباس', 'عبيد الله بن العباس')).toBe('sibling');
+    expect(tieTold('سهيل ابن بيضاء', 'صفوان ابن بيضاء')).toBe('sibling');
     expect(tieTold('صفية بنت عبد المطلب', 'الزبير بن العوام')).toBeUndefined();
     const ties = tieQuestions();
     for (const question of ties) expect(question.promptArabic, question.promptArabic).toMatch(/^ما صلة .+ ب.+؟$/u);

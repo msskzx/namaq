@@ -7,6 +7,7 @@ import { CardWithRow } from '@/ui/Card';
 import FactCells from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import Chip from '@/ui/Chip';
+import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import type { Source } from '@/ui/sourceSlot';
 import { num } from '@shared/quran/arabicNumber';
 import { MUFRADAT_BOOK, MUFRADAT_EDITION, mufradatCredit, mufradatPage, type GharibPlaced, type MufradatEntry } from '@shared/quran/gharib';
@@ -75,7 +76,7 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
           <CardWithRow palette={palette} pad={0} clip source={gharibSource(branch)}
             whole={<OpenButton label={`افتح ${placeOf(branch.key)} في المصحف`} onPress={() => onOpen(branch.key)} />}>
             {branches.length > 1 && (
-              <View accessibilityRole="tablist" accessibilityLabel="مواضع معانيها" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 14, paddingVertical: 10 }}>
+              <View accessibilityRole="tablist" accessibilityLabel="مواضع معانيها" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: CHIP_ROW_GAP, paddingHorizontal: 14, paddingVertical: 10 }}>
                 {branches.map((each, i) => (
                   <Chip key={`${each.key}/${each.at}`} small role="tab" label={chipName(i)} on={picked === i} onPress={() => setPicked(i)} palette={palette} />
                 ))}

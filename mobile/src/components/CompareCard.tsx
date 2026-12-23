@@ -263,7 +263,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, capped = false
   };
 
   const pickers = card.many && !isRefrain(card.many.options) && (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 6, rowGap: 8 }}>
       {card.many.options.map((item, row) => (
         <Tap key={item.id} onPress={() => setPicked(row)} accessibilityRole="button" accessibilityState={{ selected: row === selected }}
           accessibilityLabel={`${surahName(card.sides[card.many!.side].surah)} ${num(item.ayah.number)}`}

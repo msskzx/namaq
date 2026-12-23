@@ -10,14 +10,22 @@ const ALL = { range: null, filters: {} };
 const asked = [1, 2, 3].flatMap(seed => lexiconDefinitionQuiz.questions(ALL, 'medium', seededRandom(seed)));
 
 describe('definition questions from Mukhtar al-Sihah (owner, 2026-12-07: a contiguous cut of al-Razi\'s line)', () => {
-  it("quotes one unbroken piece of al-Razi's entry, from the word to the end of its definition, and cuts before what follows it («وَقُرِئَ», «وَقَوْلُهُ تَعَالَى», «وَبَابُهُ»)", () => {
+  it("quotes one unbroken piece of al-Razi's entry, from the word to the end of its definition, and cuts before what follows it («وَقُرِئَ», «وَقَوْلُهُ تَعَالَى», «وَبَابُهُ», «وَتَقُولُ»)", () => {
     for (const pair of definitionPairs()) {
       expect(mukhtarDirectory().entry(pair.at).raw.includes(pair.quote), pair.quote).toBe(true);
       expect(pair.quote.startsWith(`(${pair.word})`), pair.quote).toBe(true);
       expect(pair.quote.endsWith(pair.other), pair.quote).toBe(true);
-      expect(/\s(?:وَقُرِئَ|وَقَوْلُهُ|وَبَابُهُ|الَّذِي|مِنْ|فِي)$/u.test(pair.other), pair.quote).toBe(false);
+      expect(/\s(?:وَقُرِئَ|وَقَوْلُهُ|وَبَابُهُ|وَتَقُولُ|الَّذِي|مِنْ|فِي|قَوْلِكَ)$/u.test(pair.other), pair.quote).toBe(false);
+      expect(/\s(?:ولا تقل|يستوي فيه.*|وبابهما.*|وأصلها بالفارسية|أيضا وال\S+)$|^\S+ واحد$/u.test(markless(pair.other).bare), pair.quote).toBe(false);
       expect(/(?:^|\s)(?:و?قيل|قالوا|حتى|أي|أيضا|وحكى|وروى|وأنشد|فإذا|وإذا)$/u.test(markless(pair.other).bare), pair.quote).toBe(false);
     }
+  });
+
+  it('leaves out a line that explains no word by itself, and keeps a whole one that ends in al-Razi\'s «وَلَا تَقُلْ»', () => {
+    const meanings = new Map(definitionPairs().map(pair => [`${markless(pair.word).bare}: ${markless(pair.other).bare}`, pair]));
+    expect(meanings.has('التوت: الفرصاد ولا تقل التوث')).toBe(true);
+    expect(meanings.has('العجوز: المرأة الكبيرة')).toBe(true);
+    for (const line of ['الغيل: اسم ذلك اللبن', 'التطمت: الأمواج ضرب بعضها بعضا', 'البشارة: المطلقة لا تكون إلا بالخير', 'الخيط: الأسود الفجر المستطيل']) expect(meanings.has(line), line).toBe(false);
   });
 
   it('asks both ways, says «من معاني» since a word may have more senses, and offers no wrong choice that shares a content word with the answer', () => {

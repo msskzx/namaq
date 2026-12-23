@@ -158,7 +158,7 @@ export function GestureSettings({ palette, mode: shownMode }: { palette: Palette
       {GESTURES.map(gesture => (
         <View key={gesture} style={{ gap: 6 }}>
           <Text style={{ color: palette.ink, fontSize: 15 }}>{GESTURE_NAMES[gesture]}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: 8 }}>
             {MODE_ACTIONS[mode].map(action => {
               const on = gestures[mode][gesture] === action;
               return (

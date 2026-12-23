@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BATTLES as battles } from '../history';
 import { allPeople } from '../peopleDirectory';
@@ -8,6 +9,14 @@ const person = (slug: string, name: string) => ({ slug, name });
 const nasab = new Map(allPeople().map(each => [each.slug, each.nasab?.[0]]));
 const badr = battles.find(battle => battle.slug === 'badr')!;
 const roster = bukhariOrder([...badr.present, ...badr.martyrs], slug => nasab.get(slug), PROPHET);
+
+it('names everyone at a battle by their own record, never by the lineage a book opens their entry with', () => {
+  const people = battles.flatMap(battle => [...battle.present, ...battle.martyrs, ...(battle.sides ?? []).flatMap(side => side.present)]);
+  expect(people.length).toBeGreaterThan(0);
+  expect([...new Set(people.map(each => each.slug))].filter(slug => !existsSync(`data/entities/people/${slug}.json`))).toEqual([]);
+  expect(badr.present).toContainEqual({ slug: 'qays-ibn-al-sakan', name: 'قيس بن السكن' });
+  expect(badr.present.find(each => each.slug === 'rifaah-ibn-rafi-ibn-malik')).toMatchObject({ name: 'رفاعة بن رافع بن مالك', bukhari: { letter: 'ر' } });
+});
 
 describe("the names of those who were there: al-Bukhari's letters and his order inside each (owner, 2026-12-04)", () => {
   it('puts the Prophet ﷺ first, wherever the list holds him', () => {
