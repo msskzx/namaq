@@ -25,3 +25,12 @@ export function controlledValues(entries: Definition[], input: unknown) {
   }
   return {values,known,allowed};
 }
+
+export function registryValues(entries: Definition[], input: unknown) {
+  const {values} = controlledValues(entries,input);
+  for (const entry of entries) {
+    if (entry.kind === 'property' && entry.shape === 'classified' && entry.unitFrom?.length === 0 && !Object.hasOwn(values,entry.id))
+      throw new Error('missing classification dictionary '+entry.id);
+  }
+  return values;
+}

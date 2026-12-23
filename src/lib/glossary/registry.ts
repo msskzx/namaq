@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { controlledValues } from '../../../scripts/glossary/values';
+import { registryValues } from '../../../scripts/glossary/values';
 import { definition, type Definition } from './schema';
 
 export function registry(input: unknown[]): Definition[] {
@@ -82,7 +82,7 @@ export function loadRegistry(root = 'data/glossary') {
     }
   }
   const entries = registry(records);
-  const {values} = controlledValues(entries, JSON.parse(readFileSync(join(root,valuesFile),'utf8')));
+  const values = registryValues(entries, JSON.parse(readFileSync(join(root,valuesFile),'utf8')));
   return {entries,values};
 }
 

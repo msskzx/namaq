@@ -1,3 +1,4 @@
+import { registryValues } from './values';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { loadRegistry, loadGlossary, registry, readingChecklist } from '../../src/lib/glossary/registry';
@@ -51,4 +52,12 @@ it('keeps combined reading cues stable when definition files change order',()=>{
   for (const predicate of new Set(rows.filter(d=>d.kind==='vocabulary').map(d=>d.predicate))) {
     expect(readingChecklist(reversed,predicate)).toEqual(readingChecklist(rows,predicate));
   }
+});
+
+it('distinguishes an empty classification dictionary from a missing one',()=>{
+  const {entries,values} = loadRegistry();
+  const empty = {...values,'event.type':[]};
+  expect(registryValues(entries,empty)).toEqual(empty);
+  delete values['event.type'];
+  expect(()=>registryValues(entries,values)).toThrow(/event.type/);
 });

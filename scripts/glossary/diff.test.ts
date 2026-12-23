@@ -39,3 +39,16 @@ it('tracks names inferred from accepted person readings in both saved formats',(
   }
   expect(sources.get('name.variant')).toContain(people);
 });
+
+it('reports implicit event and catalog links and blocks removal of their predicates',()=>{
+  const events = 'data/graph/readings/event-readings.json';
+  const sources = predicateSources();
+  const next = entries.filter(d=>d.id!=='TOLD_IN' && !(d.kind==='vocabulary' && d.predicate==='TOLD_IN'));
+  const impact = diff(entries,next,values,values,sources).impact.find(d=>d.predicate==='TOLD_IN');
+  expect(impact?.sources).toContain(events);
+  expect(()=>validateReferences(next,sources)).toThrow(/TOLD_IN/);
+  for (const id of ['TOLD_IN','RECITED_IN','SPEAKS_IN','INVOLVED_IN','REVEALED_ABOUT','REVEALED_ABOUT_EVENT']) {
+    expect([...sources.get(id)??[]]).toContainEqual(expect.stringMatching(/^data\/entities\/events\/.*\.ts$/));
+  }
+  for (const id of ['INVOLVED_IN','REVEALED_ABOUT_EVENT']) expect(sources.get(id)).toContain(events);
+});
