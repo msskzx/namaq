@@ -1,5 +1,5 @@
 import { expect,it } from 'vitest';
-import { combine } from './integrated';
+import { combine } from './core';
 import { bookFixture } from './books';
 import { verseRecords } from './library';
 import { ayahIndex } from '../../../src/lib/knowledge/domains/quran';

@@ -4,7 +4,7 @@ import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { historyLinks,verifyHistoryLinks } from './historyLinks';
 import { graphAnswer } from '../evaluation/readerComparison';
 import { sourceGraph } from '../evaluation/sourceCoverage';
-import { combine } from '../assembly/integrated';
+import { combine } from '../assembly/core';
 import type { Graph } from '../assembly/records';
 
 const ids=new Set(rows.flatMap(r=>[keyOf('EVENT',r.event),keyOf('PERSON',r.person)]));
