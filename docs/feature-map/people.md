@@ -12,16 +12,16 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
+- [سؤال من البحث](quiz-found.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [البحث](search.md)
 - [بين عدة أشخاص](between.md)
 - [الترجمة](person.md)
 - [الصلات](ties.md)
-- [سؤال من البحث](quiz-found.md)
-- [عادت إليك](quiz-missed.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [العلم](quiz-science.md)
 - [التراجم](tarajim.md)
 
 ## What it opens

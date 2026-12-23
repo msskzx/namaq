@@ -593,6 +593,25 @@ test.describe('«رتّب السور»', () => {
   });
 });
 
+test.describe('«مجموعات الصحابة»', () => {
+  test.use({ seed: { 'quiz-solo-settings': { kinds: ['TARAJIM_GROUP'], list: { filters: { categories: 'mutashabeh' }, range: null, saved: false }, difficulty: 'medium', leaves: 3, length: 50 } } });
+
+  test('the four caliphs are put in order as people: a tap shows the man\'s own page, and no line speaks of a surah', async ({ page }) => {
+    await open(page, '/quiz/solo');
+    await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+    await turnTo(page, 'رتّب الخلفاء الراشدين كما تولّوا الخلافة');
+    const shown = page.locator(':not([aria-hidden="true"] *)');
+    await expect(page.getByText('اسحب الاسم إلى مكانه', { exact: false }).and(shown)).toBeVisible();
+    await page.getByLabel(/^[٠-٩]+، عمر بن الخطاب/).and(shown).click();
+    const card = page.getByRole('dialog');
+    await expect(card.getByText('كنيته', { exact: false }).first()).toBeVisible();
+    await expect(card.getByText('أبو حفص').first()).toBeVisible();
+    await card.getByRole('button', { name: 'رجوع' }).click();
+    await page.getByRole('button', { name: 'تحقق' }).click();
+    await expect(page.getByText('اضغط أي اسم لترى بطاقته.').and(shown)).toBeVisible();
+  });
+});
+
 // Juz 30's 37 surahs (owner, 2026-11-28 and 2026-12-15): the list is longer than the screen; a surah held at the bottom edge scrolls the list
 // down to the last place.
 test.describe('«رتّب سور الجزء» in a long juz', () => {

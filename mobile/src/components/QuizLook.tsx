@@ -20,7 +20,8 @@ import Empty from '@/ui/Empty';
 import Sheet from '@/ui/Sheet';
 import { SearchField } from '@/ui/Field';
 import type { Palette } from '@/lib/theme';
-import { findPerson } from '@/lib/tarajim';
+import { findPerson, searchPeople, titleLine } from '@/lib/tarajim';
+import PersonRows from '@/components/tarajim/PersonRows';
 import { plainName } from '@shared/quran/balaghaTerms';
 import { searchForty } from '@shared/hadith';
 import { fortyCollection, fortyEntry } from '@/lib/hadith';
@@ -153,7 +154,7 @@ function BayquniyyaLook({ mark, palette }: { mark?: number; palette: Palette }) 
 
 const DRAWN: Record<Exclude<QuizLook['view'], 'own'>, true> = {
   nasab: true, terms: true, hadith: true, sahih: true, story: true, battle: true, word: true,
-  tafsir: true, balagha: true, irab: true, qiraat: true, tuhfa: true, bayquniyya: true, ayat: true, page: true, order: true, person: true, dhikr: true, lexicon: true,
+  tafsir: true, balagha: true, irab: true, qiraat: true, tuhfa: true, bayquniyya: true, ayat: true, page: true, order: true, person: true, group: true, dhikr: true, lexicon: true,
 };
 
 export const lookable = (look: QuizLook | undefined): look is QuizLook => !!look && Object.hasOwn(DRAWN, look.view);
@@ -190,6 +191,7 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
     case 'page': return <PageTop page={look.page} whole mark={shown ? look.mark : undefined} palette={palette} />;
     case 'order': return <View style={{ gap: 10 }}><OrderList shown={orderInJuz(orderSurahList(), look.juz)} palette={palette} /></View>;
     case 'person': { const person = findPerson(look.slug); return person ? <View style={{ gap: 18 }}><PersonPage person={person} palette={palette} marked={shown ? look.mark : undefined} onPerson={slug => openPerson(slug)} /></View> : null; }
+    case 'group': return <PersonRows people={searchPeople('', look.title)} palette={palette} line={titleLine(look.title)} />;
     case 'dhikr': { const item = ADHKAR.find(each => each.id === look.id); return item ? <DhikrCard item={item} occasion={ADHKAR_TABS.find(tab => item.occasions.includes(tab))!} palette={palette} /> : null; }
     case 'own': return null;
   }
@@ -229,6 +231,18 @@ function SpotOf({ look, palette }: { look: QuizLook; palette: Palette }): React.
 
 export function LookSpot({ look, palette }: { look: QuizLook; palette: Palette }) {
   return <NoShare.Provider value><AyahMenuContext.Provider value={null}><SpotOf look={look} palette={palette} /></AyahMenuContext.Provider></NoShare.Provider>;
+}
+
+export function PersonSheet({ slug, onClose, top, palette }: { slug: string | undefined; onClose: () => void; top?: React.ReactNode; palette: Palette }) {
+  return (
+    <Sheet open={!!slug} onClose={onClose} palette={palette} tall>
+      {top && <View style={{ paddingTop: 8 }}>{top}</View>}
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }}>
+        {slug && <LinksOff.Provider value><LookView look={{ view: 'person', slug }} shown={false} palette={palette} /></LinksOff.Provider>}
+        <View style={{ alignItems: 'flex-start' }}><Button label="رجوع" onPress={onClose} /></View>
+      </ScrollView>
+    </Sheet>
+  );
 }
 
 const PlaceStack = ({ children }: { children: React.ReactNode }) => <View style={{ alignItems: 'flex-start' }}>{children}</View>;
