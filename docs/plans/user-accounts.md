@@ -1,79 +1,102 @@
-# User profiles and login: future plan
+# Accounts, syncing, the profile page and social features
 
-Status: not built. The database has a `User` and a `UserPreferences` model, and
-nothing uses them: no session, no login screen, no provider. Reader settings and
-the language and theme choices live in the browser only.
+Agreed (owner, 2026-12-23): release 1 has no login. Login, syncing and the profile page are release 2, built with
+the website. Everything below this section is a proposal from the planning that day. The owner has not reviewed
+the details, so ask before building any of them.
 
-## Goal
+Already ruled: the app never requires a login, saves and notes are private, and a profile shows no statistics,
+counts or streaks. Saving to a file and loading it back was rejected (owner, 2026-12-23), because people forget
+to do it.
 
-Let a reader sign in to keep things across devices: reader settings, bookmarks
-and reading progress ([book-reader-design.md](../book-reader-design.md) lists
-both as missing), and quiz history ([quizzes.md](quizzes.md)). Sign-in stays
-optional. Everything that works today keeps working without an account.
+## Why not in release 1
 
-## Decision: use a provider, do not build auth
+- Release 1 is one app on iPhone and iPad, so there is little to sync.
+- The notes would move from the device to a server. European law treats data that reveals religious belief as
+  [a special category](https://www.legislation.gov.uk/eur/2016/679/article/9/data.html) that needs explicit consent.
+- An app transferred to another developer team must
+  [move its Apple logins within 60 days](https://developer.apple.com/documentation/signinwithapple/transferring-your-apps-and-users-to-another-team).
+- Waiting loses nothing: saves made in release 1 join the account at the first login.
 
-Passwords, sessions, account recovery and social login are easy to get wrong and
-add nothing to a historical-learning app. Use a hosted provider. Sign in with
-Google and Apple are both required.
+Someone who loses a device with no backup still loses their notes until login exists.
 
-Candidates to compare, in the order to look at them:
+## Before release 1 ships
 
-| Provider | Note |
+- Test an iCloud backup and restore on a real iPhone, and check that «مدونتي» comes back. The saves are in the app's
+  Documents folder, which [iCloud Backup includes by default](https://developer.apple.com/documentation/foundation/optimizing-your-app-s-data-for-icloud-backup).
+- From release day a saved id keeps its meaning, or its rename is recorded. The ruling of 2026-12-12 against a list of
+  renamed ids rested on nobody having saved anything.
+
+The stored format needs no change. Syncing can compare a device's saves with the last copy it sent, which also shows
+what was deleted.
+
+## Login
+
+Apple and Google. Beside Google's login, [App Review guideline 4.8](https://developer.apple.com/app-store/review/guidelines/)
+asks for one that hides the email and does not track people, which Apple's own login does. Facebook's login adds
+another company's code for little gain.
+
+![The login window and the account page](../screenshots/user-accounts/login-dark.png)
+
+## Syncing
+
+| Case | What happens |
 | --- | --- |
-| WorkOS AuthKit | Recalled as free up to 1M monthly active users. Verify the current free tier and its limits before relying on it. |
-| Auth.js | Library, not a service: no vendor and no user cap, but sessions, provider setup and account linking are ours to run. |
-| Clerk | Polished Next.js support and hosted UI, with a free tier and per-user pricing above it. |
-| Supabase Auth | Fits if the database ever moves to Supabase; otherwise it adds a second backend. |
-| Firebase Auth | Free social login at large scale, at the cost of a Google-owned dependency. |
+| Synced | Saves, «ما نسيته», «تأملاتي», what the person memorises, interests, missed quiz questions, the «فاصلة» |
+| Kept on the device | Settings, downloads, the prayer location, recent searches |
+| No internet | The app works as before and sends the changes later |
+| Saves made before the first login | Added to the account, nothing removed |
+| Different saves on two devices | Both kept |
+| A save deleted on one device | Deleted on the others |
+| One note edited on two devices | The newer text is kept with the older text under it |
+| Logging out | The saves stay on the device |
+| Another person logs in on the device | The app asks before adding the saves to their account |
 
-Criteria to score each on:
+The Cloudflare worker in `party/` would hold the accounts and saves in a D1 database. An earlier version of this plan
+used a hosted login provider and the website's PostgreSQL database.
 
-- Google and Apple sign-in on the free tier.
-- Next.js App Router support, with the session readable in server components and
-  route handlers.
-- What it costs after the free tier, and the cap on users.
-- Whether user data can be exported, so leaving does not mean losing accounts.
-- Arabic and right-to-left support in any hosted screens.
-- Lock-in: how much of the app touches provider-specific calls.
+Syncing through the person's own iCloud needs no login and no server, but it works only on Apple devices, so the
+website and Android would still need an account.
 
-## Shape of the integration
+## What accounts require
 
-```mermaid
-flowchart LR
-  reader["Reader"] --> provider["Auth provider<br/>Google, Apple"]
-  provider -->|"session, subject id"| app["Namaq server"]
-  app --> users["users table<br/>keyed by provider subject id"]
-  users --> prefs["preferences, bookmarks,<br/>progress, quiz history"]
-```
+- [Deletion of the account and its data inside the app](https://developer.apple.com/support/offering-account-deletion-in-your-app/).
+  Google Play also asks for [a web page for it](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en).
+- Revoking the person's Apple login when they delete the account.
+- Consent before the first sync, and a parent's consent for [children under 16, or the lower age a country sets](https://gdpr-text.com/en/read/article-8/).
+- `shared/privacy.ts`, `docs/store-privacy.md` and `ios.privacyManifests` updated in the same change. The policy has to
+  say that the notes can technically be read on the server.
+- A test account for App Review.
 
-- Keep the `User` table as a mirror of the provider's user, keyed by the
-  provider's stable subject id, not by email alone. Never store a password.
-- Wrap the provider behind one small module, so a change of provider touches one
-  file.
-- Anonymous first: pages, the graph and solo quizzes need no account. A signed-in
-  reader gains saved state. On first sign-in, offer to carry over the settings
-  already in `localStorage`.
-- Party games ([quizzes.md](quizzes.md)) allow a nickname without an account, and
-  link the result to the account when there is one.
+## Profile page
 
-## Privacy
+Built with login. Without one it mostly repeats «مدونتي» and the settings page. Three layouts, the first recommended:
 
-Accounts change what the app stores, so `src/app/privacy/page.tsx` and the
-cookie banner change in the same PR as the feature: what is kept, why, how
-to delete an account, and the contact route.
+1. One page «صفحتي» replaces settings: the name, «مدونتي», interests, what the person memorises, downloads, settings.
+2. «مدونتي» is the page, with the name above it and settings in its top bar.
+3. A window over home with five rows that open the existing pages.
 
-## Open questions
+![One page, in three states](../screenshots/user-accounts/one-page-dark.png)
 
-- Whether `UserPreferences.analyticsEnabled` and `cookieConsent` stay as fields
-  or move, given they were written for analytics the app does not run.
-- Whether a display name and avatar come from the provider or are chosen in the
-  app.
-- Account deletion: what happens to quiz history and party results.
-- Rate limits and abuse controls on sign-in and on creating party rooms.
+![The saves page](../screenshots/user-accounts/saves-page-dark.png)
 
-## Tests when built
+![A window over home](../screenshots/user-accounts/window-dark.png)
 
-Cover the session helper for signed-in and anonymous requests, the mirror write
-on first sign-in, and the localStorage carry-over. Keep the provider behind a
-fake in tests.
+## Social features
+
+| Feature | Needs a login | Suggestion |
+| --- | --- | --- |
+| Open a group quiz from an invite link | No | Release 2 |
+| Send a friend the same quiz questions | No | Later |
+| A teacher sets a quiz for a circle and sees the answers | Yes | Later, with its own plan |
+| Friends list | Yes | No: it leads to comparing people |
+| Public profile | Yes | No: saves and notes are private |
+| Messages between people | Yes | No: other apps do this |
+| Publishing «تأملاتي» | Yes | No: it puts unsourced words about the Quran beside sourced ones |
+
+The invite link would open a page on the Cloudflare worker, which opens the quiz in the app or offers the download.
+Opening the app from a link needs a store or development build.
+
+![What an invited friend sees](../screenshots/user-accounts/invite-dark.png)
+
+Messages and published notes fall under guideline 1.2: a filter, reports answered in good time, blocking, and published
+contact details. That is daily work for a person.
