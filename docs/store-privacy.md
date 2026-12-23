@@ -11,6 +11,11 @@ keeps a game for two hours after its last activity (`IDLE_MS` in `shared/party/r
 collected when it is kept longer than it takes to answer the request
 ([App privacy details](https://developer.apple.com/support/app-privacy-on-the-app-store)).
 
+## Contact
+
+The app has no email address yet, so the policy links to the repository's public issues page (owner, 2026-12-23).
+When the owner gives an address, it replaces that link in `shared/privacy.ts`. The store's support URL uses the same contact.
+
 ## App Store Connect, App Privacy
 
 Privacy policy URL: `https://namaq.msskzx.workers.dev/privacy`, served by the group quiz worker (owner, 2026-12-22).

@@ -4917,7 +4917,7 @@
  },
  {
   "file": "mobile/src/screens/info.tsx",
-  "line": 115,
+  "line": 116,
   "owner": "InfoScreen",
   "key": "back",
   "label": null,

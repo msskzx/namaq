@@ -23,7 +23,7 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `About` | (onPress) | [المصادر والتراخيص](attributions.md) | [screens/info.tsx:34](../../mobile/src/screens/info.tsx#L34) |
-| `InfoScreen` | (back) | [الرئيسية](home.md) | [screens/info.tsx:115](../../mobile/src/screens/info.tsx#L115) |
+| `InfoScreen` | (back) | [الرئيسية](home.md) | [screens/info.tsx:116](../../mobile/src/screens/info.tsx#L116) |
 
 ## Sheets
 

@@ -49,11 +49,12 @@ function Privacy({ palette }: { palette: Palette }) {
   return (
     <>
       <Text style={paragraph(palette, true)}>{PRIVACY_UPDATED.ar}</Text>
-      {PRIVACY.map(({ title, body, points }) => (
+      {PRIVACY.map(({ title, body, points, link }) => (
         <View key={title.ar} style={{ gap: 4 }}>
           <Text accessibilityRole="header" style={heading(palette)}>{title.ar}</Text>
           <Text style={paragraph(palette)}>{body.ar}</Text>
           {points?.map(point => <Text key={point.ar} style={paragraph(palette)}>• {point.ar}</Text>)}
+          {link && <View style={{ alignItems: 'flex-start' }}><ExternalLink url={link.url} color={palette.ink} size={17}>{link.label.ar}</ExternalLink></View>}
         </View>
       ))}
     </>

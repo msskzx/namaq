@@ -1,12 +1,10 @@
 import type { Bi } from './sources';
 
-export const CONTACT_EMAIL = 'msskzx@gmail.com';
-
 export const PRIVACY_TITLE: Bi = { ar: 'سياسة الخصوصية لتطبيق نمق', en: 'Privacy policy of the Namaq app' };
 
 export const PRIVACY_UPDATED: Bi = { ar: 'آخر تحديث: ٢٢ ديسمبر ٢٠٢٦', en: 'Last updated: 22 December 2026' };
 
-export type PrivacySection = { title: Bi; body: Bi; points?: Bi[] };
+export type PrivacySection = { title: Bi; body: Bi; points?: Bi[]; link?: { url: string; label: Bi } };
 
 export const PRIVACY: PrivacySection[] = [
   {
@@ -91,16 +89,17 @@ export const PRIVACY: PrivacySection[] = [
   {
     title: { ar: 'مدة الحفظ والحذف', en: 'How long data is kept, and deleting it' },
     body: {
-      ar: 'تُمحى جولة الاختبار الجماعي من الخادم، بما فيها من أسماء وإجابات، بعد ساعتين من آخر حركة فيها. وتحتفظ Expo برقم نسختك مع سجل طلبات التحديث بحسب سياستها، وتمحو نص العطل بعد ثلاثة أيام. وإذا حذفت التطبيق مُحي ما على جهازك وتوقف الإرسال. ولطلب حذف بياناتك أو السؤال عنها راسلنا على العنوان أدناه.',
-      en: 'A group quiz is deleted from the server, with its names and answers, two hours after the last activity in it. Expo keeps your copy’s number with its update request records under its own policy, and deletes the error text after three days. Deleting the app deletes what is on your device and stops the sending. To ask for your data to be deleted, or to ask about it, write to the address below.',
+      ar: 'تُمحى جولة الاختبار الجماعي من الخادم، بما فيها من أسماء وإجابات، بعد ساعتين من آخر حركة فيها. وتحتفظ Expo برقم نسختك مع سجل طلبات التحديث بحسب سياستها، وتمحو نص العطل بعد ثلاثة أيام. وإذا حذفت التطبيق مُحي ما على جهازك وتوقف الإرسال. ولطلب حذف بياناتك أو السؤال عنها تواصل معنا كما في القسم التالي.',
+      en: 'A group quiz is deleted from the server, with its names and answers, two hours after the last activity in it. Expo keeps your copy’s number with its update request records under its own policy, and deletes the error text after three days. Deleting the app deletes what is on your device and stops the sending. To ask for your data to be deleted, or to ask about it, contact us as the next section says.',
     },
   },
   {
     title: { ar: 'اتصل بنا', en: 'Contact us' },
     body: {
-      ar: `لأي سؤال عن هذه السياسة أو عن بياناتك: ${CONTACT_EMAIL}`,
-      en: `For any question about this policy or your data: ${CONTACT_EMAIL}`,
+      ar: 'لأي سؤال عن هذه السياسة أو عن بياناتك، افتح طلبًا في صفحة نمق على GitHub. الصفحة عامة يقرؤها الجميع، فلا تكتب فيها ما لا تريد نشره.',
+      en: 'For any question about this policy or your data, open an issue on Namaq’s GitHub page. The page is public, so do not write anything there that you want to keep private.',
     },
+    link: { url: 'https://github.com/msskzx/namaq/issues', label: { ar: 'صفحة نمق على GitHub', en: 'Namaq on GitHub' } },
   },
   {
     title: { ar: 'تغيير هذه السياسة', en: 'Changes to this policy' },
