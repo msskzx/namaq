@@ -62,39 +62,39 @@
   },
   "quranpedia-e3rab-book-309": {
     "url": "https://quranpedia.net/dumps/e3rab-book-309.json.gz",
-    "sha256": "d1a6f7750c011e7903b59066a901850dcd9a2d183aba3b87089c69bb778546b6",
+    "sha256": "daf5e69fb18cd4ec92250013c56c78eeb80d65f2213166bc2ce82b68858f885a",
     "gzip": true,
-    "what": "I'rab al-Quran (book 309), quranpedia dump"
+    "what": "I'rab al-Quran (book 309), quranpedia dump. The host replaced the 2026-08-10 copy our irabUkbari.js was built from with 2026-12-22; read by the same code, it gives the same 5,795 entries"
   },
   "quranpedia-morphology": {
     "url": "https://quranpedia.net/dumps/morphology.json.gz",
-    "sha256": "375e84a39d0010eb0d7aa408f1a6a804723dea9d1e226f1836ab47e4fa3f8f7a",
+    "sha256": "475e9b3119fab5f294cce4937afe76b433bccbc01e6c2778bf786284548ad3e3",
     "gzip": true,
-    "what": "morphology, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; the 2026-11-28 copy printed more untranslated labels (morphology.tags.V ...) than the old one, which already had 14; the pin now holds the 2026-12-21 copy, and scripts/quran/buildIrab.ts refuses every copy but 2026-11-14 until one is reviewed"
+    "what": "morphology, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; the 2026-11-28 copy printed more untranslated labels (morphology.tags.V ...) than the old one, which already had 14; the pin now holds the 2026-12-22 copy, and scripts/quran/buildIrab.ts refuses every copy but 2026-11-14 until one is reviewed"
   },
   "quranpedia-qiraat": {
     "url": "https://quranpedia.net/dumps/qiraat.json.gz",
-    "sha256": "4ee58d898117dacfea4210677ffb170a83147a989c2054a9d91f05e5b71af8ba",
+    "sha256": "66045670ed5cf8f9cef4bb4bf8c6a1fa98fa71c8a6b280e15b6332ef7816c3d2",
     "gzip": true,
-    "what": "qiraat, quranpedia dump. The host replaced the 2026-11-28 copy with 2026-12-12, then 2026-12-19; rebuilt shared/data/quran/qiraat.json is the same apart from the version each time"
+    "what": "qiraat, quranpedia dump. The host replaced the 2026-11-28 copy with 2026-12-12, then 2026-12-19, 2026-12-21 and 2026-12-22 (links to recordings, and two notes at 33:66 and 33:67); the readings we build are the same apart from the version each time"
   },
   "quranpedia-surahs": {
     "url": "https://quranpedia.net/dumps/surahs.json.gz",
-    "sha256": "7633f18b61b2f4d5736cb0499041174170d3e54fa7469bb490484db70fbcbc47",
+    "sha256": "d704ac8d1db81ea2a9cfd42d9ea6c8bc78ac8e59cdb6f3390b237bff396fd61b",
     "gzip": true,
-    "what": "surah data, quranpedia dump. The host replaced the 2026-11-28 copy with 2026-12-12, then 2026-12-19, then twice on 2026-12-21 (the second changed two revelation-order numbers and surah 102 to مكية, fields the builder does not read); rebuilt shared/data/quran/surahTopics.json is the same apart from the version each time"
+    "what": "surah data, quranpedia dump. The host replaced the 2026-11-28 copy with 2026-12-12, then 2026-12-19, then twice on 2026-12-21 (the second changed two revelation-order numbers and surah 102 to مكية, fields the builder does not read), then 2026-12-22 (only the version); rebuilt shared/data/quran/surahTopics.json is the same apart from the version each time"
   },
   "quranpedia-syntax": {
     "url": "https://quranpedia.net/dumps/syntax.json.gz",
-    "sha256": "274fff28425c3b6bae44b891e1afd81aabae29ca83a44ac31bbaf3f2062c41ca",
+    "sha256": "4543b11a229daaa4a0fb1ae19f1fb38901da2d763804aa051d1cb7fc45768fa5",
     "gzip": true,
-    "what": "syntax, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; the 2026-11-28 copy carried the same two untranslated labels (root, NonRel) the old one had; the pin now holds the 2026-12-21 copy. scripts/quran/buildIrab.ts refuses it together with morphology until both are reviewed"
+    "what": "syntax, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; the 2026-11-28 copy carried the same two untranslated labels (root, NonRel) the old one had; the pin now holds the 2026-12-22 copy. scripts/quran/buildIrab.ts refuses it together with morphology until both are reviewed"
   },
   "quranpedia-tafsir-book-3": {
     "url": "https://quranpedia.net/dumps/tafsir-book-3.json.gz",
-    "sha256": "2d76f729e3b0671aa9c11c25fb3880942941c4af70ab331dac16766591428c34",
+    "sha256": "75dea6d514ed67ec94f5b340d6440fe1211afbabfd18e0aae5a6d940ef1f3465",
     "gzip": true,
-    "what": "Tafsir al-Sa'di, quranpedia dump"
+    "what": "Tafsir al-Sa'di, quranpedia dump. The host replaced the 2026-08-10 copy with 2026-12-22: picture links, and Quran quotes corrected in four passages (12:101, 25:63-77, 43:33-35, 54:23-32)"
   },
   "quranpedia-tafsir-book-346": {
     "url": "https://quranpedia.net/dumps/tafsir-book-346.json.gz",

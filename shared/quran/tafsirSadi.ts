@@ -3,7 +3,7 @@ import { num } from './arabicNumber';
 // see docs/plans/sadi-tafsir.md
 export type TafsirPassage = { surah: number; from: number; to: number; pages: [number, number]; text: string };
 
-export const TAFSIR_SADI_VERSION = '2026-08-10';
+export const TAFSIR_SADI_VERSION = '2026-12-22';
 
 const arabicDigits = (text: string) => text.replace(/\d+/g, d => num(Number(d)).padStart(d.length, '٠'));
 

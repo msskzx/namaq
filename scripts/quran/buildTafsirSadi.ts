@@ -5,7 +5,7 @@ import { FIRST_PAGE, LAST_PAGE, cleanPiece, joinPieces } from './sadiClean';
 import { audit, fillGaps, indexShamela, loadShamela } from './sadiShamela';
 
 // see docs/plans/sadi-tafsir.md
-const VERSION = '2026-08-10';
+const VERSION = '2026-12-22';
 
 export function sadiEdition() {
   const dump = pinnedJson<{

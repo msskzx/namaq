@@ -161,13 +161,13 @@
  "quran:topics": {
   "command": "npm run quran:topics",
   "pinned": {
-   "quranpedia-surahs": "7633f18b61b2f4d5736cb0499041174170d3e54fa7469bb490484db70fbcbc47"
+   "quranpedia-surahs": "d704ac8d1db81ea2a9cfd42d9ea6c8bc78ac8e59cdb6f3390b237bff396fd61b"
   },
   "files": {
    "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696"
   },
   "outputs": {
-   "shared/data/quran/surahTopics.json": "a019810750791e699d7c13c02f9d2c44014900fef79e161d0ba9b1332f528461"
+   "shared/data/quran/surahTopics.json": "85566b9df5e0a1393bc1fdf9e8daab24f1927bc7de6a94859f4da4f8ba25a228"
   }
  }
 }
