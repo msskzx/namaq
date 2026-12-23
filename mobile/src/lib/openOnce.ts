@@ -1,9 +1,10 @@
 import type { Href } from 'expo-router';
 
 export const SLIDE_MS = 500;
-export const NEVER_SHOWN_MS = 1000;
+export const NEVER_SHOWN_MS = 5000;
 
 let opening: string | null = null;
+let shown = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 const releaseIn = (ms: number) => {
@@ -11,9 +12,11 @@ const releaseIn = (ms: number) => {
   timer = setTimeout(() => { opening = null; }, ms);
 };
 
+export const askedNow = () => ({ asked: String(Date.now()) });
+
 function pageOf(href: Href) {
   if (typeof href === 'string') return href;
-  const { seed: _, ...params } = (href.params ?? {}) as Record<string, unknown>;
+  const { seed: _seed, asked: _asked, ...params } = (href.params ?? {}) as Record<string, unknown>;
   return JSON.stringify([href.pathname, params]);
 }
 
@@ -22,8 +25,13 @@ export function openOnce(href: Href, open: () => void) {
   const page = pageOf(href);
   if (page === opening) return;
   opening = page;
+  shown = false;
   releaseIn(NEVER_SHOWN_MS);
   open();
 }
 
-export const pageShown = () => { if (opening !== null) releaseIn(SLIDE_MS); };
+export function pageShown() {
+  if (opening === null || shown) return;
+  shown = true;
+  releaseIn(SLIDE_MS);
+}

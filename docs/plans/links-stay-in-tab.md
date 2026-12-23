@@ -20,8 +20,8 @@ The owner chose «every link pushes in your tab». A link opens its page on top 
 Owner, 2026-12-23: two quick presses on a link opened its page twice. The page underneath takes touches until the new page is drawn, so a slow page made it likelier.
 
 - Every opening goes through `openOnce` (`mobile/src/lib/openOnce.ts`): `goTo`, `openInTab`, `pushPage` (a page outside the tabs, or a quiz page) and the iOS card zoom (`ZoomOpen`). It drops a request for the page that is already opening. A request for any other page opens at once.
-- The page is held from the first press until 500 ms after the stack shows it, which covers the slide. The phone handles a press made while the page was being drawn only after drawing it, so a time counted from the first press would be too short on a slow page. A page that never shows is held for one second.
-- `seed` is left out of the comparison. Each press on a quiz link draws a new seed, but asks for the same page.
+- The page is held from the first press until 500 ms after the stack shows it, which covers the slide. The phone handles a press made while the page was being drawn only after drawing it, so a time counted from the first press would be too short on a slow page. A page that never shows is held for five seconds. Only the first change after the press starts the 500 ms, so going back early doesn't hold the link longer.
+- `seed` and `asked` are left out of the comparison. Each press on a quiz link draws a new seed, and `askedNow` puts the time of the press in a link so that a page already open takes the request again. Both still ask for the same page. A link never carries the time under another name.
 
 ## Steps
 

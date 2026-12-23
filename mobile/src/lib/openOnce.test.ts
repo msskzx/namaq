@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Href } from 'expo-router';
-import { NEVER_SHOWN_MS, SLIDE_MS, openOnce, pageShown } from './openOnce';
+import { NEVER_SHOWN_MS, SLIDE_MS, askedNow, openOnce, pageShown } from './openOnce';
 
 const person = (slug: string) => ({ pathname: '/person', params: { slug } }) as unknown as Href;
 const question = (kind: string, seed: string) => ({ pathname: '/quiz/science', params: { id: 'quran', kind, seed } }) as unknown as Href;
@@ -32,6 +32,25 @@ describe('opening a page', () => {
     pageShown();
     vi.advanceTimersByTime(SLIDE_MS);
     press(person('umar'));
+    expect(opened).toHaveLength(2);
+  });
+
+  it('opens the page again when the reader went back early and pressed its link once more', () => {
+    press(person('umar'));
+    pageShown();
+    vi.advanceTimersByTime(300);
+    pageShown();
+    vi.advanceTimersByTime(SLIDE_MS - 300);
+    press(person('umar'));
+    expect(opened).toHaveLength(2);
+  });
+
+  it('takes a link that carries the time of its press for one page', () => {
+    const year = (n: string) => ({ pathname: '/atlas', params: { year: n, ...askedNow() } }) as unknown as Href;
+    press(year('5'));
+    vi.advanceTimersByTime(80);
+    press(year('5'));
+    press(year('6'));
     expect(opened).toHaveLength(2);
   });
 
