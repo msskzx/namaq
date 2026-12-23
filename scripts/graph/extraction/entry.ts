@@ -93,7 +93,7 @@ export function eventPassages(pages:string[]){
   return {source,paragraphs};
 }
 
-if(process.argv[1]?.endsWith('/entry.ts')){
-  const packet=process.argv[2]==='--event-pages'?{...eventPassages(process.argv.slice(3)),guide:instructions('EVENT',['event.type'])}:process.argv.includes('--event-types')?instructions('EVENT',['event.type']):siyarBatch();
-  console.log(JSON.stringify({fingerprint:fingerprint(packet),...packet},null,2));
+export function extractionPacket(args:string[]) {
+  const packet=args[0]==='--event-pages'?{...eventPassages(args.slice(1)),guide:instructions('EVENT',['event.type'])}:args.includes('--event-types')?instructions('EVENT',['event.type']):siyarBatch();
+  return {fingerprint:fingerprint(packet),...packet};
 }

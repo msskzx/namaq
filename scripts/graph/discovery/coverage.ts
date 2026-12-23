@@ -5,7 +5,7 @@ import { resolveEvidence,UnresolvedMention,keyOf } from '../../../src/lib/knowle
 import { inventory,progress } from '../extraction/pages';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { currentPlan,hash,type Work } from './plan';
+import { currentPlan,hash,readingPages,type Work } from './plan';
 
 export type Run = Work & {outcome:'found'|'absent'|'ambiguous'|'unsupported'|'failed';evidence:string[];complete:boolean};
 export function coverage(work:Work[],runs:Run[]) {
@@ -49,10 +49,7 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
     const context = lookup(run.unit);
     if (!context) return incomplete;
     const {file,folder} = context;
-    const keys = new Set(file.spans.map(s=>{
-      const witness = folder.witnesses.find(w=>w.edition===s.edition)!;
-      return 'data/history/sources/'+witness.slug+'/v'+s.volume+'/'+s.page+(s.layer==='MAIN'?'.md':'.notes.md');
-    }));
+    const keys = new Set(readingPages(folder,file));
     const required = [...keys].flatMap(k=>source.get(k)??[]);
     const intervals = log.intervals.filter(i=>i.work===run.id);
     if (required.length!==keys.size || !progress(required,intervals).complete) return incomplete;

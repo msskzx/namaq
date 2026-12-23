@@ -20,6 +20,14 @@ For a comparison, set `base` to the full Git commit whose production inputs matc
 
 For the small people fixture, run `npm run graph:fixture` then `npm run graph:export -- --fixture=people --target=research --writer=all`. Regenerate a stale fixture receipt with the first command. For a source mismatch, check the edition and input hashes, fetch missing inputs and reread changed passages before updating decisions. Keep all generated files local.
 
+## Plan a reading
+
+```sh
+npm run graph:extract -- --source=siyar-alam-al-nubala --domain=people --predicate=CHILD_OF --plan
+```
+
+Use a work slug or witness slug for the source. Add `--unit=<id>` for one unit and `--ledger=<file>` for a saved reading log. The planner checks the evidence and page intervals before reusing a completed reading. Without a ledger it reports pending work. The report includes coverage outside the requested scope. Omit `--plan` to include the reading guides. A reader still needs to record the findings.
+
 ## Battle evidence
 
 The history adapter reads participation, absence, death, injury and capture from the same work units as the phone. Each relationship cites its own assertion. The `said` qualifier preserves the book’s words for an outcome or reason for absence. The `with` qualifier preserves the wording for a side or companion. The evidence retains the mention and any identification. A battle’s casualty count alone identifies nobody.
