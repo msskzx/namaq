@@ -104,8 +104,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
               <CompareButton place={place} targets={targets.filter(t => t.lead !== t.other && (t.lead === place.surah || t.other === place.surah))} onChoose={setChoosing} palette={palette} />
               <IconButton name="شارك" Icon={Send} label={`شارك ${place.name}`} onPress={() => share(place)} />
             </>}>
-            {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القصة'}><AyahPlace keys={placeKeys(place)} read="none" palette={palette} /></OpenPart>
-              : <AyahPlace keys={placeKeys(place)} read={readable ? 'tap' : 'none'} label={`افتح ${place.name} في المصحف`} palette={palette} />}
+            <AyahPlace keys={placeKeys(place)} label={`افتح ${place.name} في المصحف`} palette={palette} />
             <View style={{ paddingHorizontal: CARD_PAD, paddingVertical: 8, gap: 4 }}>
               {focus === place.surah && <Text style={{ color: groupColor(palette, event.phase), fontSize: 13, fontWeight: '600' }}>{event.title}</Text>}
               <PlaceText place={place} palette={palette} />

@@ -10,7 +10,7 @@ import { matrixOf, readId, surahNames, type MatrixAyah, type MatrixCell, type Pr
 import { sharedMark } from '@/lib/marks';
 import type { Size } from '@/lib/camera';
 import { type Palette, CARD } from '@/lib/theme';
-import { placesLabel } from '@shared/quran/branches';
+import { keysBetween, placesLabel } from '@shared/quran/branches';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import AyahPlace from './quran/text/AyahPlace';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
@@ -58,12 +58,6 @@ function isLit(ayah: MatrixAyah, i: number, light?: Light, read?: Read) {
   if (!read?.now.size) return false;
   return read.now.has(readId(read.row, ayah.key, i)) || !!(link && read.now.has(`link:${link}`));
 }
-
-const keysBetween = (from: string, to: string) => {
-  const [surah, first] = from.split(':').map(Number);
-  const [lastSurah, last] = to.split(':').map(Number);
-  return surah === lastSurah ? Array.from({ length: last - first + 1 }, (_, i) => `${surah}:${first + i}`) : [from, to];
-};
 
 const UNSEEN = { color: 'transparent' } as const;
 function ayahRuns({ ayah, palette, light, read, shown = Infinity }: { ayah: MatrixAyah; palette: Palette; light?: Light; read?: Read; shown?: number }) {

@@ -9,6 +9,7 @@ import { surahNames } from '@/lib/branches';
 import { placesLabel } from '@shared/quran/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
+import OpenPart from '@/ui/OpenPart';
 import LitAyat from './quran/text/LitAyat';
 import Preserved from '@/ui/Preserved';
 import EdgeBar from '@/ui/EdgeBar';
@@ -49,18 +50,22 @@ export function Said({ palette, children }: { palette: Palette; children: React.
   return <EdgeBar tone={palette.rule} width={2}>{children}</EdgeBar>;
 }
 
-export function ExampleAyat({ example, read, palette }: { example: Pick<TermExample, 'entry' | 'ayat'>; read: boolean; palette: Palette }) {
-  return <LitAyat named read={read ? 'tap' : 'none'} readLabel={([first]) => `افتح ${ayatName([first])} في المصحف`} edge={EDGE} ayat={example.ayat.map(key => ({ key, words: ayahMushafWords(key), lit: partLit(balaghaExampleWords(example, key), ayahMushafWords(key).length), number: Number(key.split(':')[1]) }))} menu={example.ayat} palette={palette} />;
+export function ExampleAyat({ example, onOpen, palette }: { example: Pick<TermExample, 'entry' | 'ayat'>; onOpen?: { onPress: () => void; hint: string }; palette: Palette }) {
+  return <LitAyat named read="tap" onOpen={onOpen} readLabel={([first]) => `افتح ${ayatName([first])} في المصحف`} edge={EDGE} ayat={example.ayat.map(key => ({ key, words: ayahMushafWords(key), lit: partLit(balaghaExampleWords(example, key), ayahMushafWords(key).length), number: Number(key.split(':')[1]) }))} menu={example.ayat} palette={palette} />;
 }
 
-export function ExampleView({ example, size = 18, selectable = true, palette }: { example: TermExample & { inDefinition?: boolean }; size?: number; selectable?: boolean; palette: Palette }) {
+export function ExampleView({ example, size = 18, onOpen, palette }: { example: TermExample & { inDefinition?: boolean }; size?: number; onOpen?: { onPress: () => void; hint: string }; palette: Palette }) {
   const lead = example.inDefinition ? undefined : exampleLead(example);
   const rest = example.inDefinition ? undefined : exampleRest(example);
+  const said = (passage: NonNullable<typeof lead>) => {
+    const words = <Said palette={palette}><BookWords passage={passage} palette={palette} size={size} selectable={!onOpen} /></Said>;
+    return onOpen ? <OpenPart {...onOpen}>{words}</OpenPart> : words;
+  };
   return (
     <View style={{ gap: 6 }}>
-      {lead && <Said palette={palette}><BookWords passage={lead} palette={palette} size={size} selectable={selectable} /></Said>}
-      <ExampleAyat example={example} read={selectable} palette={palette} />
-      {rest && <Said palette={palette}><BookWords passage={rest} palette={palette} size={size} selectable={selectable} /></Said>}
+      {lead && said(lead)}
+      <ExampleAyat example={example} onOpen={onOpen} palette={palette} />
+      {rest && said(rest)}
     </View>
   );
 }

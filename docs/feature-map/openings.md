@@ -12,7 +12,6 @@ flowchart RL
   in3(["القرآن"]) --> me
   in4(["صفحة الآية"]) --> me
   me -- "…" --> out0["صفحة الآية"]
-  me -- "…" --> out1["المصحف عند آية"]
 ```
 
 ## Ways in
@@ -28,7 +27,6 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `OathScholarChips` | ‹›:1 | [صفحة الآية](ayah.md) | [components/OathScholars.tsx:20](../../mobile/src/components/OathScholars.tsx#L20) |
-| `OpeningRows` | ‹›:1 | [المصحف عند آية](mushaf.md) | [components/OpeningRows.tsx:68](../../mobile/src/components/OpeningRows.tsx#L68) |
 
 ## Sheets
 

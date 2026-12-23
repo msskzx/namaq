@@ -366,6 +366,12 @@ export function ayatLabel(ayat: string[], names: Record<number, string>) {
   return lastSurah === surah ? `${named(surah, ayah)}–${num(lastAyah)}` : `${named(surah, ayah)} ثم ${named(lastSurah, lastAyah)}`;
 }
 
+export function keysBetween(from: string, to: string) {
+  const [surah, first] = from.split(':').map(Number);
+  const [lastSurah, last] = to.split(':').map(Number);
+  return surah === lastSurah ? Array.from({ length: last - first + 1 }, (_, i) => `${surah}:${first + i}`) : [from, to];
+}
+
 export function placeRuns(ayat: string[]): { surah: number; ayat: string }[] {
   const bySurah = new Map<number, number[]>();
   for (const key of ayat) {

@@ -440,7 +440,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
           <View style={{ flex: 1, paddingBottom: typing ? 0 : insets.bottom }}>
             {isCompare(question)
               ? <CompareInputs question={question} typed={typed} onType={(blank, text) => draftTyped(blank, text)} palette={palette} header={prompt} onCheck={submitTyped} checkAs={SEND} row={null} />
-              : <QuizInputs question={question} typed={typed} onType={(node, text) => draftTyped(node, text)} palette={palette} names={view.surahNames} header={prompt} onCheck={submitTyped} checkAs={SEND} row={null} />}
+              : <QuizInputs question={question} typed={typed} onType={(node, text) => draftTyped(node, text)} palette={palette} header={prompt} onCheck={submitTyped} checkAs={SEND} row={null} />}
           </View>
         </>
       ) : isAyahChoice(question)
