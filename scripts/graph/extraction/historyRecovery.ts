@@ -9,7 +9,7 @@ import { unitLookup } from '../../../src/lib/model/review';
 import { resolveEvidence } from '../../../src/lib/knowledge/evidence';
 import { revision } from '../../../src/lib/knowledge/closure';
 import { loadStorePage,pageAnchors } from '../../../src/lib/history/sourceStore';
-import type { ClaimRecord } from '../../../src/lib/history/batchSchema';
+import type { ClaimRecord } from '../evaluation/historicalClaims';
 import { matchForm } from '../../../src/lib/model/span';
 import { canonical,digest,type Graph } from '../assembly/records';
 import { inventory,type Review } from '../assembly/recovery';

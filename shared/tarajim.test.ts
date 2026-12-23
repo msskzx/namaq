@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { allPeople } from './peopleDirectory';
 const people = allPeople();
-import { ayahGroups, ayatByQuote, type AppPerson } from './tarajim';
+import { ayahGroups, ayatByQuote, type AppPerson, pageSources } from './tarajim';
 
 describe("a person's ayat", () => {
   it('show each quote once, over exactly the ayat it is given for', () => {
@@ -36,5 +36,14 @@ describe("a person's ayat", () => {
       const quotes = groups.flatMap(group => group.quotes.flatMap(quote => quote.facts.map(fact => `${fact.kind} ${fact.text}`)));
       expect([...quotes].sort(), person.slug).toEqual(ayatByQuote(person.ayat).flatMap(group => group.facts.map(fact => `${fact.kind} ${fact.text}`)).sort());
     }
+  });
+});
+
+describe('a source line of the Siyar', () => {
+  it('opens the first page it names, not the whole book', () => {
+    const [caliphs] = pageSources([{ volume: 3, page: '252' }]);
+    expect(caliphs).toMatchObject({ at: '٢٥٢', url: 'https://shamela.ws/book/10906/1392' });
+    const [talhah] = pageSources([{ volume: 4, page: '35-36' }, { volume: 4, page: '40' }]);
+    expect(talhah.url).toBe('https://shamela.ws/book/10906/1461');
   });
 });

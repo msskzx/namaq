@@ -76,8 +76,8 @@ function ResultRow({ each, at, from, turn, step, label, clock, palette }: { each
   );
 }
 
-export default function OrderResult({ right, picked, numbers, label, clock, palette, onBox, children }: { right: readonly string[]; picked: string | undefined; numbers: readonly number[];
-  label: (value: string) => string; clock: SharedValue<number>; palette: Palette; onBox?: (surah: number) => void; children?: React.ReactNode }) {
+export default function OrderResult({ right, picked, numbers, label, clock, palette, onBox, taps = 'اضغط أي سورة لترى بطاقتها.', children }: { right: readonly string[]; picked: string | undefined; numbers: readonly number[];
+  label: (value: string) => string; clock: SharedValue<number>; palette: Palette; onBox?: (surah: number) => void; taps?: string; children?: React.ReactNode }) {
   const all = trayResults(right, picked);
   const before = placesBefore(right, picked);
   const missed = all.filter(each => each.state !== 'right').length;
@@ -89,7 +89,7 @@ export default function OrderResult({ right, picked, numbers, label, clock, pale
       <Text style={{ color: missed ? palette.miss : palette.green, fontSize: 16, textAlign: 'right' }}>
         {missed ? `${num(all.length - missed)} من ${num(all.length)} في مكانها.` : 'كلها في مكانها.'}
       </Text>
-      {onBox && <ResultNote clock={clock}><Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>اضغط أي سورة لترى بطاقتها.</Text></ResultNote>}
+      {onBox && <ResultNote clock={clock}><Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{taps}</Text></ResultNote>}
       {children}
       <View style={{ gap: GAP }}>
         {numbers.map((n, i) => (
