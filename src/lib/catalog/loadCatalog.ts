@@ -34,6 +34,8 @@ async function loadKind<T>(root: string, kind: keyof typeof KIND_DIR): Promise<T
   return loaded;
 }
 
+export const eventFiles = (root = '.') => moduleFiles(join(root, KIND_DIR.events)).map((file) => join(root, KIND_DIR.events, file));
+
 /** `root` is the repo root, resolved against the working directory. */
 export async function loadCatalog(root = '.'): Promise<Catalog> {
   const [battles, events, utterances, orderings, places] = await Promise.all([
