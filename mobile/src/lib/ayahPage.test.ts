@@ -1,4 +1,4 @@
-import { gharibData } from '@shared/quran/phoneQuran';
+import { gharibData } from '@shared/quran/quranData';
 import { describe, expect, it, vi } from 'vitest';
 import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
 import { OATHS } from '@shared/quran/oaths';

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { siyarUrl } from '../../../src/lib/catalog/siyarPages';
+import { siyarUrl } from '@shared/siyarPages';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { digest } from './records';
 

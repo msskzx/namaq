@@ -7,7 +7,7 @@ import { dark, light } from '../../mobile/src/lib/palette';
 import itqan from '../../shared/data/quran/itqanBalagha';
 import { num } from '../../shared/quran/arabicNumber';
 import { openContent } from '../phoneContent';
-import { printedPages } from '../../shared/quran/phoneQuran';
+import { printedPages } from '../../shared/quran/quranData';
 import { itqanAt, itqanCredit } from '../../shared/quran/itqanBalagha';
 
 // Words are matched as the mushaf data writes them.

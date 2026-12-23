@@ -1,4 +1,4 @@
-import { readingData } from './editionData';
+import { readingData } from './quranData';
 import type { WordDifference } from './qiraat';
 
 export const qiraatOf = (key: string): WordDifference[] => readingData().get(key) ?? [];

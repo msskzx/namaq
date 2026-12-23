@@ -1,4 +1,4 @@
-import { printedPages } from './phoneQuran';
+import { printedPages } from './quranData';
 import { describe, expect, it } from 'vitest';
 import { ayahSlice, pageTop, pageEnd, rangeSlice } from './ayahSlice';
 import { pageGroups, type MushafPage } from './readerPage';

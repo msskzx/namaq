@@ -1,4 +1,4 @@
-import { printedPages } from '@shared/quran/phoneQuran';
+import { printedPages } from '@shared/quran/quranData';
 import { describe, expect, it } from 'vitest';
 import { mushafPages, pageGroups, pageOfAyah, spreadOf, turn, type MushafPage } from '@shared/quran/readerPage';
 

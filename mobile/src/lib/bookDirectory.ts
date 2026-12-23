@@ -1,7 +1,7 @@
-import { installScenes } from '@shared/hadith/phoneScenes';
+import { installScenes } from '@shared/hadith/sceneReadings';
 import { graphHadithScenes } from './graph/hadithScenes';
-import { installHadith } from '@shared/hadith/phoneDirectory';
-import { installMukhtar } from '@shared/lexicon/phoneMukhtar';
+import { installHadith } from '@shared/hadith/directory';
+import { installMukhtar } from '@shared/lexicon/directory';
 import type { GraphDb } from './graph/db';
 import { graphHadith } from './graph/hadith';
 import { graphForty, graphHadithUnits } from './graph/hadithSelections';

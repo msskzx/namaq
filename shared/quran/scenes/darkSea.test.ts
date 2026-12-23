@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sadiText } from '../editionData';
+import { sadiText } from '../quranData';
 import kashshaf from '../../data/quran/kashshaf.js';
 import mufradat from '../../data/quran/mufradat.js';
 import corpus from '../quranText/corpus';

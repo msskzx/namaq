@@ -1,9 +1,9 @@
 import { savedBookText } from '../../../../shared/bookText';
 import type { ChoiceQuestion } from '../../../../shared/quiz/choiceKinds';
-import { installSira } from '../../../../shared/quiz/phoneSira';
+import { installSira } from '../../../../shared/quiz/sira';
 import { KIND_NAMES, type AppBattle, type AppCite, type AppCited, type AppPersonLink } from '../../../../shared/battles/battle';
 import { installQuotes } from '../../../../shared/hadith/siyarQuoteText';
-import { provideHistory, type History } from '../../../../shared/phoneHistory';
+import { provideHistory, type History } from '../../../../shared/history';
 import type { AppLife } from '../../../../shared/events/life';
 import type { GraphDb } from './db';
 import { graphEvents, type GraphEvent } from './events';

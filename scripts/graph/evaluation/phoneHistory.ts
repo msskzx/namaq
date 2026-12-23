@@ -4,8 +4,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { installHistory } from '../../../mobile/src/lib/graph/history';
 import { graphEvents } from '../../../mobile/src/lib/graph/events';
 import { graphStories } from '../../../mobile/src/lib/graph/stories';
-import { allLife, allStories, BATTLES, PLACES } from '../../../shared/phoneHistory';
-import { siraQuestions } from '../../../shared/quiz/phoneSira';
+import { allLife, allStories, BATTLES, PLACES } from '../../../shared/history';
+import { siraQuestions } from '../../../shared/quiz/sira';
 import type { ChoiceQuestion } from '../../../shared/quiz/choiceKinds';
 import { nodeGraphDb } from './nodeGraphDb';
 

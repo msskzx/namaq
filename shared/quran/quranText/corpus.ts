@@ -1,4 +1,4 @@
-import { branchData, printedPages } from '../studyData';
+import { branchData, printedPages } from '../quranData';
 import { grown, nextWords, runOn, type BranchAyah } from '../branches';
 import { withoutConjunction, type TreeGroup } from '../phraseTrees';
 import type { Subtree } from '../subtrees';

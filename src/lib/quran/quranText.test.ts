@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadReaderAyat } from './readerAyat';
 
-const edition = await import('@shared/quran/phoneQuran');
-vi.doMock('@shared/quran/phoneQuran', () => edition);
+const edition = await import('@shared/quran/quranData');
+vi.doMock('@shared/quran/quranData', () => edition);
 let load: typeof import('./quranText');
 
 beforeEach(async () => {

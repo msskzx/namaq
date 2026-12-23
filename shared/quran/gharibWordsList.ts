@@ -1,6 +1,4 @@
-import { wordData } from './wordData';
-import { gharibData } from './gharibData';
-import { gharibMarks } from './gharibMarks';
+import { wordData, gharibData, gharibMarks } from './quranData';
 import { gharibPassage, gharibWordList } from './gharib';
 import { once } from '../once';
 

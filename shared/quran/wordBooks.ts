@@ -1,5 +1,4 @@
-import { gharibData } from './gharibData';
-import { gharibMarks } from './gharibMarks';
+import { gharibData, gharibMarks } from './quranData';
 import mufradat from '../data/quran/mufradat';
 import { gharibAt, gharibOfPlaces, gharibPassage, mufradatAt, mufradatOfPlaces, wordsOf, type GharibPlaced, type MufradatEntry } from './gharib';
 import { meaningBranches } from './wordFace';

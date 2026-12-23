@@ -1,5 +1,4 @@
-import { wordData } from './quran/wordData';
-import { gharibData } from './quran/gharibData';
+import { wordData, gharibData } from './quran/quranData';
 import corpus from './quran/quranText/corpus';
 import { mukhtarOfRoot } from './lexicon/mukhtar';
 

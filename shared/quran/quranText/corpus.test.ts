@@ -1,4 +1,4 @@
-import { branchData, printedPages } from '../phoneQuran';
+import { branchData, printedPages } from '../quranData';
 import { describe, expect, it } from 'vitest';
 import corpus from './corpus';
 import surahRows from '../../data/quran/surahs.json';

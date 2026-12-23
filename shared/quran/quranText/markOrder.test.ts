@@ -1,4 +1,4 @@
-import { printedPages } from '../phoneQuran';
+import { printedPages } from '../quranData';
 import { describe, expect, it } from 'vitest';
 import { ayahWordsOf, wordsOnly } from './ayahWords';
 import { mushafMarkOrder, outOfMushafOrder } from './markOrder';

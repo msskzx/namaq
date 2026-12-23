@@ -1,4 +1,4 @@
-import { wordData } from '../quran/phoneQuran';
+import { wordData } from '../quran/quranData';
 import { describe, expect, it } from 'vitest';
 import { lemmasAtMushafWord } from '../quran/words';
 import { mukhtarFold, mukhtarFolded, mukhtarHeading, mukhtarOfRoot, spelledHeading, LETTER_GAP } from '../lexicon/mukhtar';

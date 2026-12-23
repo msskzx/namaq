@@ -1,5 +1,5 @@
 // see docs/plans/muajam.md
-import { wordData } from '../quran/wordData';
+import { wordData } from '../quran/quranData';
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';

@@ -1,6 +1,6 @@
 import { mushafPlacesOf, type WordPlace, type WordsData } from '../words';
 import { normalizeWord } from '../normalize';
-import { groupData } from '../groupData';
+import { groupData } from '../quranData';
 
 export const RAHMAN_KEY = 'rahman';
 export const RAHMAN_NAME = 'الرحمن';

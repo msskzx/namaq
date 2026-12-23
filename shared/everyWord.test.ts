@@ -6,7 +6,7 @@ import type { AppStory } from './stories/story';
 import { READER_BOOKS } from './readerBooks';
 import { kashshafRuns } from './quran/kashshaf';
 import { readerBook } from '../src/lib/books/readerBook';
-import { hadithDirectory } from './hadith/phoneDirectory';
+import { hadithDirectory } from './hadith/directory';
 const forty = hadithDirectory().forty;
 import { allStories } from './history';
 const stories = allStories();

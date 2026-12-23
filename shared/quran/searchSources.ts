@@ -1,5 +1,5 @@
 import surahRows from '../data/quran/surahs.json';
-import { wordData } from './wordData';
+import { wordData } from './quranData';
 import poemData from '../tajwid/tuhfat-al-atfal.json';
 import { searchAyat } from './ayahSearch';
 import { corpusIndex as ayahIndex, warmCorpusIndex } from './corpusIndex';

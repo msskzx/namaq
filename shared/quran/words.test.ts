@@ -1,4 +1,4 @@
-import { printedPages, wordData } from './phoneQuran';
+import { printedPages, wordData } from './quranData';
 import { describe, expect, it } from 'vitest';
 import trees from './quranText/corpus';
 import { pageGroups } from './readerPage';

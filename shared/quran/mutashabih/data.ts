@@ -1,4 +1,4 @@
-import { groupData } from '../groupData';
+import { groupData } from '../quranData';
 import corpus from '../quranText/corpus';
 import type { PhraseOccurrence } from '../phraseTrees';
 import type { Group } from './types';

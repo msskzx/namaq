@@ -1,6 +1,6 @@
-import { installPools } from '@shared/quiz/phonePools';
+import { installPools } from '@shared/quiz/poolReader';
 import { readPools } from './graph/pools';
-import { installPeople } from '@shared/phonePeople';
+import { installPeople } from '@shared/peopleDirectory';
 import { timeStartup } from '@shared/startupTiming';
 import { installBookDirectory } from './bookDirectory';
 import { installHistory } from './graph/history';

@@ -1,4 +1,4 @@
-import { readingData } from '@shared/quran/phoneQuran';
+import { readingData } from '@shared/quran/quranData';
 import { describe, expect, it } from 'vitest';
 
 import { trimShared } from './qiraatTrim';

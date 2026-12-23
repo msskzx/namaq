@@ -4,6 +4,6 @@ await openContent();
 
 export { allPeople } from '@shared/peopleDirectory';
 export { allLife, allStories, BATTLES } from '@shared/history';
-export { printedPages, wordData, gharibData, sadiText } from '@shared/quran/phoneQuran';
+export { printedPages, wordData, gharibData, sadiText } from '@shared/quran/quranData';
 export { singleAyahPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 export { irabWordsAt } from '@shared/quran/irabData';

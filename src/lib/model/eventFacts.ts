@@ -1,7 +1,7 @@
 // see docs/data-pipelines.md
 import type { DatabaseSync } from 'node:sqlite';
 import type { AppCite } from '@shared/battles/battle';
-import { isEditorsHeading, siyarQuoteCite, siyarUrl } from '../catalog/siyarPages';
+import { isEditorsHeading, siyarQuoteCite, siyarUrl } from '@shared/siyarPages';
 import type { Engagement } from '../catalog/types';
 import { locateSpanRecord, runsOn, type Place } from './render';
 import type { WorkFolder } from './types';

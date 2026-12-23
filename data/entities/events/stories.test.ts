@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { siyarUrl } from '@/lib/catalog/siyarPages';
+import { siyarUrl } from '@shared/siyarPages';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '@/lib/catalog/loadCatalog';
 import { plainName } from '@shared/quran/normalize';

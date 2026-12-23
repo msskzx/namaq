@@ -1,5 +1,5 @@
 // see docs/plans/quran-shared-openings.md
-import { wordKeys } from './wordKeys';
+import { wordKeys } from './quranData';
 import type { BranchAyah } from './branches';
 import { likeness, type Likeness } from './wordMatch';
 import { wordTokens } from './compare';

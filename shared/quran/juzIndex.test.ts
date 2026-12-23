@@ -1,4 +1,4 @@
-import { printedPages } from './phoneQuran';
+import { printedPages } from './quranData';
 import { describe, expect, it } from 'vitest';
 import type { MushafPage } from './readerPage';
 import { JUZ_INDEX, juzGroups, matchesSurah, parseReference, type IndexSurah } from './juzIndex';

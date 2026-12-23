@@ -1,4 +1,4 @@
-import { printedPages, readingData } from './phoneQuran';
+import { printedPages, readingData } from './quranData';
 import { describe, expect, it } from 'vitest';
 
 import corrections from '../../scripts/quran/qiraatCorrections.json';

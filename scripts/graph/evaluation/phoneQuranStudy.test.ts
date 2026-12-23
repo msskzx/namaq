@@ -5,7 +5,7 @@ import { wordsOnly } from '../../../shared/quran/quranText/ayahWords';
 import { buildMeanings } from '../../quran/buildGharib';
 import { skeleton } from '../../quran/irabUkbari';
 import { loadQuran } from '../../../mobile/src/lib/loadQuran';
-import { branchData, printedPages, groupData, wordData, wordKeys, gharibData, gharibMarks, reviewData, readingData, sadiText } from '../../../shared/quran/phoneQuran';
+import { branchData, printedPages, groupData, wordData, wordKeys, gharibData, gharibMarks, reviewData, readingData, sadiText } from '../../../shared/quran/quranData';
 import { sadiPassages } from '../../../src/lib/knowledge/domains/tafsir';
 import verdicts from '../../../shared/data/quran/branchVerdicts.json';
 import source from '../../../shared/quran/mutashabih/evidence.json';

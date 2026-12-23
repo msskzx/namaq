@@ -1,6 +1,6 @@
 import { once } from '../once';
 // see docs/plans/alfaz-al-quran.md
-import { gharibData } from '../quran/gharibData';
+import { gharibData } from '../quran/quranData';
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';

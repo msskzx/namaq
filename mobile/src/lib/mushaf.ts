@@ -1,4 +1,4 @@
-import { printedPages } from '@shared/quran/studyData';
+import { printedPages } from '@shared/quran/quranData';
 import surahRows from '@shared/data/quran/surahs.json';
 import { ayahWords, mushafPages, type MushafPage } from '@shared/quran/readerPage';
 

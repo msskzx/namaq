@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { printedPages, wordData } from '@shared/quran/phoneQuran';
+import { printedPages, wordData } from '@shared/quran/quranData';
 import { placesOf } from '@shared/quran/words';
 import { spellingFor } from '../../../scripts/quran/madinaSpelling';
 import { countLemmas, countPairs, fromBuckwalter, lemmaPlaces, wordLemmas } from './lemmas';

@@ -1,4 +1,4 @@
-import { printedPages } from './phoneQuran';
+import { printedPages } from './quranData';
 import { describe, expect, it } from 'vitest';
 import surahs from '../data/quran/surahs.json';
 import { TAFSIR_SADI_VERSION, tafsirRuns, tafsirSadiCredit, tafsirSadiPage } from './tafsirSadi';

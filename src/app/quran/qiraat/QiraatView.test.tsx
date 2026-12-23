@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { printedPages } from '@shared/quran/phoneQuran';
+import { printedPages } from '@shared/quran/quranData';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ayahWordsOf } from '@shared/quran/quranText/ayahWords';

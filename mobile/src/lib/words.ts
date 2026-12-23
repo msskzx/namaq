@@ -1,4 +1,4 @@
-import { wordData } from '@shared/quran/wordData';
+import { wordData } from '@shared/quran/quranData';
 import type { WordsData } from '@shared/quran/words';
 
 export const words: WordsData = {

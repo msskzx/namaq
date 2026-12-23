@@ -1,4 +1,4 @@
-import { printedPages } from '../quran/studyData';
+import { printedPages } from '../quran/quranData';
 import { ayahWordsOf, type AyahWords } from '../quran/quranText/ayahWords';
 import { penTargets, shownCut, type PageAsk, type PenRule } from '../quran/writeAyah';
 import type { WriteAsk } from './score';

@@ -1,4 +1,4 @@
-import { printedPages } from '../phoneQuran';
+import { printedPages } from '../quranData';
 import { describe, expect, it } from 'vitest';
 import trees from './corpus';
 import type { MushafPage } from '../readerPage';

@@ -1,4 +1,4 @@
-import { gharibData, gharibMarks, wordData } from './phoneQuran';
+import { gharibData, gharibMarks, wordData } from './quranData';
 import { describe, expect, it } from 'vitest';
 import mufradat from '../data/quran/mufradat';
 import corpus from './quranText/corpus';

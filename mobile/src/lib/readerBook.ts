@@ -3,7 +3,7 @@ import { headedEntries, kashshafEntries, mutashabihEntries, ukbariEntries, type 
 import type { KashshafData } from '@shared/quran/kashshaf';
 import type { UkbariData } from '@shared/quran/irab';
 import breaks from '@shared/data/quran/bookPages.json';
-import { sadiText } from '@shared/quran/editionData';
+import { sadiText } from '@shared/quran/quranData';
 import { bookRevision, bookState, readBook, useBooks } from './books';
 import { useLoaded } from './hooks/useLoaded';
 

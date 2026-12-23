@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readingSource } from './quran/phoneQuran';
+import { readingSource } from './quran/quranData';
 
 import { GROUPS, SOURCES } from './sources';
 

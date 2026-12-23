@@ -1,1 +1,1 @@
-export { reviewData } from './phoneQuran';
+export { reviewData } from './quranData';

@@ -1,5 +1,5 @@
 import type { FortyEntry } from '@shared/hadith';
-import type { UmarReading } from '@shared/hadith/phoneScenes';
+import type { UmarReading } from '@shared/hadith/sceneReadings';
 import { SCENE_HADITH_BY_ID, type BuiltHadith } from '@shared/quran/scenes/rahman';
 import { sliceRahmanHadith } from '@shared/quran/scenes/rahmanSlice';
 import { UMAR_TEXTS, type UmarTextKey } from '@shared/scenes/umar';

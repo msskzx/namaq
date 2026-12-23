@@ -1,4 +1,4 @@
-import { printedPages } from './phoneQuran';
+import { printedPages } from './quranData';
 import { describe, expect, it } from 'vitest';
 import { clearLastBox, freshBoxes, gradeWritten, keepsSpace, maxLetters, nextBox, penTargets, shownCut, previousBox, typeInBox, wordTargets, writeTargets, writtenRight } from './writeAyah';
 

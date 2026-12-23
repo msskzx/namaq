@@ -1,4 +1,4 @@
-import { installQuran } from '@shared/quran/phoneQuran';
+import { installQuran } from '@shared/quran/quranData';
 import type { GraphDb } from './graph/db';
 import { quranReader } from './graph/quran';
 import { quranStudyReader } from './graph/quranStudy';

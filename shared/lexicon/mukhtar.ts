@@ -2,7 +2,7 @@ import { num } from '../quran/arabicNumber';
 import { fold, headingOf } from './entry';
 import { passage, type Passage } from '../bookText';
 import { mukhtarDirectory } from './directory';
-import type { MukhtarReading } from './phoneMukhtar';
+import type { MukhtarReading } from './directory';
 
 // see docs/plans/muajam.md
 export type MukhtarEntry = [key: string, from: number, to: number, id: number, text: string];

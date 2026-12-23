@@ -1,4 +1,4 @@
-import { printedPages } from '@shared/quran/phoneQuran';
+import { printedPages } from '@shared/quran/quranData';
 import { beforeEach, describe, expect, it } from 'vitest';
 import corpus from '@shared/quran/quranText/corpus';
 import { setBookmarkStorage } from '@shared/bookmarks';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bookPagesOf, entryOfAyah, pageOfSpot, paragraphsOf, runsIn, searchBook, spotOnPage, aimWords, type BookEntry, type PageBreak } from './bookReader';
-import { sadiText } from './quran/editionData';
+import { sadiText } from './quran/quranData';
 import breaks from './data/quran/bookPages.json';
 
 const entries: BookEntry[] = [

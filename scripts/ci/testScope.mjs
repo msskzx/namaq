@@ -146,7 +146,12 @@ export function appScope(root) {
     }
   };
   allTests.forEach(visit);
-  const phone = new Set([...visited].filter(file => /^shared\/(?:[^/]+\/)?phone(?:People|History|Sira|Quran|Directory|Pools|Scenes|Mukhtar)\.ts$/.test(file) || file === 'mobile/src/lib/bookDirectory.ts'));
+  const contentModules = [
+    'shared/peopleDirectory.ts', 'shared/history.ts', 'shared/quran/quranData.ts',
+    'shared/quiz/sira.ts', 'shared/quiz/poolReader.ts', 'shared/lexicon/directory.ts',
+    'shared/hadith/directory.ts', 'shared/hadith/sceneReadings.ts', 'mobile/src/lib/bookDirectory.ts',
+  ];
+  const phone = new Set(contentModules);
   for (const file of phone) for (const parent of dependents.get(file) ?? []) phone.add(parent);
   const phoneTests = allTests.filter(test => phone.has(test));
   return { neededSrc, websiteTests, appSrcTests, phoneTests };

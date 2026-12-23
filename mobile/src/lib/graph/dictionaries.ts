@@ -1,4 +1,4 @@
-import type { MukhtarDirectory } from '@shared/lexicon/phoneMukhtar';
+import type { MukhtarDirectory } from '@shared/lexicon/directory';
 import { fold } from '@shared/lexicon/entry';
 import { evidence, type GraphDb } from './db';
 

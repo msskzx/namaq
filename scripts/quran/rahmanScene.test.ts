@@ -1,6 +1,6 @@
 import { sahihBook } from '../../src/lib/catalog/sahihText';
 import { describe, expect, it } from 'vitest';
-import { wordData } from '../../shared/quran/wordData';
+import { wordData } from '../../shared/quran/quranData';
 import { plainText } from '../../shared/sahih';
 import { normalizeWord } from '../../shared/quran/normalize';
 import {

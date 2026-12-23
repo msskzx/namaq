@@ -1,4 +1,4 @@
-import { sadiText } from './editionData';
+import { sadiText } from './quranData';
 import type { TafsirPassage } from './tafsirSadi';
 import { once } from '../once';
 import { passage, piecesOf, type BookPiece, type Hidden, type Passage } from '../bookText';

@@ -8,7 +8,7 @@ vi.mock('./graphPeople', () => ({ readDirectory: readers.people }));
 vi.mock('./loadQuran', () => ({ loadQuran: readers.quran }));
 vi.mock('./bookDirectory', () => ({ installBookDirectory: readers.books }));
 vi.mock('./graph/history', () => ({ installHistory: readers.history }));
-vi.mock('@shared/phonePeople', () => ({ installPeople: vi.fn() }));
+vi.mock('@shared/peopleDirectory', () => ({ installPeople: vi.fn() }));
 
 it('shares one database across concurrent starts and retries a failed reader before marking the app ready', async () => {
   vi.resetModules();

@@ -43,20 +43,20 @@ function countedWords(name: string, ayat: { words: string[] }[]): Count {
 
 let counting = false;
 
-const history = await import('../phoneHistory');
-vi.doMock('../phoneHistory', () => history);
-const directory = await import('../lexicon/phoneMukhtar');
-const peopleData = await import('../phonePeople');
-const quran = await import('../quran/phoneQuran');
-const books = await import('../hadith/phoneDirectory');
-const pools = await import('./phonePools');
-const sira = await import('./phoneSira');
-vi.doMock('../lexicon/phoneMukhtar', () => directory);
-vi.doMock('../phonePeople', () => peopleData);
-vi.doMock('../quran/phoneQuran', () => quran);
-vi.doMock('../hadith/phoneDirectory', () => books);
-vi.doMock('./phonePools', () => pools);
-vi.doMock('./phoneSira', () => sira);
+const history = await import('../history');
+vi.doMock('../history', () => history);
+const directory = await import('../lexicon/directory');
+const peopleData = await import('../peopleDirectory');
+const quran = await import('../quran/quranData');
+const books = await import('../hadith/directory');
+const pools = await import('./poolReader');
+const sira = await import('./sira');
+vi.doMock('../lexicon/directory', () => directory);
+vi.doMock('../peopleDirectory', () => peopleData);
+vi.doMock('../quran/quranData', () => quran);
+vi.doMock('../hadith/directory', () => books);
+vi.doMock('./poolReader', () => pools);
+vi.doMock('./sira', () => sira);
 
 async function freshKinds() {
   vi.resetModules();
