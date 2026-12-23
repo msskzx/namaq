@@ -1,10 +1,6 @@
 // see docs/person-tarjama.md
-import { hasTarjama, type TarjamaBook } from '@shared/tarjamaText';
+import { hasTarjama, type TarjamaEntry } from '@shared/tarjamaText';
 import { HARAKAT } from './span';
-export const TARJAMA_FILE = 'shared/data/tarajim/tarjama.json';
-
-export type { TarjamaBook } from '@shared/tarjamaText';
-export type TarjamaEntry = TarjamaBook['entries'][string];
 
 type Entry = { volume: number; number?: string; from: string };
 export type Pages = { page: (volume: number, page: number) => string | undefined; skipped: (volume: number) => readonly number[]; last: (volume: number) => number };

@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 /**
@@ -13,7 +14,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const badr = {
   kind: 'BATTLE',
   slug: 'badr',
-  name: 'غزوة بدر',
+  name: names['badr'],
   place: { value: 'badr', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Badr',
   readings: [

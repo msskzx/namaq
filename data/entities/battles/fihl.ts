@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // Carried from the old seed when its rows were retired. The Siyar entry is
@@ -5,7 +6,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const fihl = {
   kind: 'BATTLE',
   slug: 'fihl',
-  name: 'معركة فحل',
+  name: names['fihl'],
   place: { value: 'fihl', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Fihl',
   fields: {

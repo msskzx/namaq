@@ -6,6 +6,7 @@ import { ChevronDown, ChevronLeft, ChevronUp, List } from 'lucide-react-native';
 import type { PageKey, StoriesPage, StoryChapter } from '@shared/stories/pages';
 import { CHAPTER_BATTLE } from '@shared/stories/chapterBattles';
 import { storySearchText, type AppStory } from '@shared/stories/story';
+import { storyMatch } from '@shared/stories/storyMatch';
 import { holdsTerms } from '@shared/quran/searchAll';
 import Empty from '@/ui/Empty';
 import { Text } from '@/ui/Text';
@@ -21,7 +22,8 @@ import { usePalette, type Palette } from '@/lib/theme';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, openBattle, openStory } from '@/lib/ways';
-import { allStories, storyChapterList, storyPageList } from '@/lib/stories';
+import { allStories } from '@shared/history';
+import { storyChapterList, storyPageList } from '@/lib/stories';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
@@ -131,7 +133,7 @@ const textOf = (story: AppStory) => { let text = STORY_TEXT.get(story.slug); if 
 
 function Found({ query, palette }: { query: string; palette: Palette }) {
   const chapters = storyChapterList().filter(chapter => holdsTerms(chapter.name, query));
-  const stories = allStories().filter(story => holdsTerms(textOf(story), query));
+  const stories = allStories().filter(story => storyMatch(JSON.stringify(['EVENT', story.slug]), textOf(story), query));
   if (!chapters.length && !stories.length) return <Empty text="لا قصة ولا باب فيه هذه الكلمات" palette={palette} />;
   return (
     <>

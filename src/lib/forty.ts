@@ -1,15 +1,13 @@
-// al-Nawawi's Forty on the website, as the app's hadith tab has them (mobile/src/lib/hadith.ts, mobile/src/screens/hadith*.tsx),
-// worked out on the server: the records and Ibn Rajab's chapters stay here, a page or card gets only what it shows.
-import forty from '@shared/data/hadith/forty.json';
-import rajab from '@shared/data/hadith/ibnRajab.json';
-import units from '@shared/data/hadith/units.json';
+import { appForty, buildForty } from '../../scripts/hadith/buildForty';
+import { appHadith } from './model/appHadith';
 import { rajabItem } from '@shared/feedItems';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
 import { uniqueSources, type QuizSource } from '@shared/quiz/sources';
 import { drawnBukhari, fromSahihayn, rajabFeedPassages, recordedIn, sayingStart, type AppForty, type AppIsnad, type BookBox, type AppHadith, type FortyEntry, type RajabChapter, type RajabParagraph } from '@shared/hadith';
 
-export const FORTY = forty as AppForty;
-const RAJAB = rajab as RajabChapter[];
+const { ibnRajab: RAJAB, ...collection } = buildForty();
+export const FORTY = appForty(collection);
+const { size } = appHadith();
 export type FortyBooks = AppForty['books'];
 
 export const fortyEntry = (n: number): FortyEntry | undefined => FORTY.entries.find(entry => entry.n === n);
@@ -25,7 +23,7 @@ export const fortyList = (): FortyListItem[] => FORTY.entries.map(({ n, heading,
 /** One hadith's page: the entry, the books' titles and editions, Ibn Rajab's chapter on it, and the steps its chains are placed in. */
 export const fortyPage = (n: number) => {
   const entry = fortyEntry(n);
-  return entry ? { entry, books: FORTY.books, chapter: rajabChapter(n) ?? null, size: (units as AppHadith).size } : null;
+  return entry ? { entry, books: FORTY.books, chapter: rajabChapter(n) ?? null, size } : null;
 };
 export type FortyPage = NonNullable<ReturnType<typeof fortyPage>>;
 
@@ -66,7 +64,7 @@ const recordedCard = (entry: FortyEntry): HadithCard => ({ kind: 'recorded', ite
 const plainCard = (entry: FortyEntry): HadithCard => ({ kind: 'hadith', item: String(entry.n), entry: short(entry), books: books(), sources: [compiledSource(entry)] });
 function isnadCard(entry: FortyEntry): HadithCard {
   const record = drawnBukhari(entry)!;
-  return { kind: 'isnad', item: String(entry.n), entry: short(entry), books: books(), sources: [recordSource(record)], size: (units as AppHadith).size, bukhari: FORTY.books.bukhari,
+  return { kind: 'isnad', item: String(entry.n), entry: short(entry), books: books(), sources: [recordSource(record)], size, bukhari: FORTY.books.bukhari,
     record: { number: record.number, shamela: record.shamela, isnad: record.isnad!, saying: record.text.slice(record.isnadEnd) } };
 }
 function rajabCard({ chapter, passage }: ReturnType<typeof rajabPassages>[number]): HadithCard | null {

@@ -1,4 +1,3 @@
-import { type Outputs, writeBuild } from '../build/manifest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pinnedJson } from '../inputs/pinned';
@@ -7,10 +6,8 @@ import { audit, fillGaps, indexShamela, loadShamela } from './sadiShamela';
 
 // see docs/plans/sadi-tafsir.md
 const VERSION = '2026-08-10';
-const OUT = 'shared/data/quran/tafsirSadi.json';
 
-export function tafsirSadiOutputs(): Outputs {
-  const outputs: Outputs = {};
+export function sadiEdition() {
   const dump = pinnedJson<{
     license: { version: string };
     book: { id: number; name: string; edition: string; nasher: string; mohaqeq: string };
@@ -103,14 +100,9 @@ export function tafsirSadiOutputs(): Outputs {
   const short = audit(filledTexts, shamela).filter(({ from, to }) => !/المجلد \S+ من/.test(shamela.text.slice(from, to))).map(({ index, missing, where, from, to }) =>
     `${passages[index].surah}:${passages[index].from}-${passages[index].to} lacks ~${missing} letters ${where}: «${shamela.text.slice(from, to).replace(/\s+/g, ' ')}»`);
 
-  outputs[OUT] = `${JSON.stringify({
+  const data = {
     source: { version: dump.license.version, edition: dump.book.edition, publisher: dump.book.nasher, editor: dump.book.mohaqeq },
-    passages: passages.map((p, i) => [p.surah, p.from, p.to, p.pages[0], p.pages[1], filledTexts[i]]),
-  })}\n`;
-  console.log(`Wrote ${passages.length} passages; dump pages missing as pieces: ${gaps.join(', ')}`);
-  console.log(`Filled from Shamela:\n${fills.join('\n')}`);
-  console.log(`Still short against Shamela:\n${short.join('\n') || 'none'}`);
-  return outputs;
+    passages: passages.map((p, i) => [p.surah, p.from, p.to, p.pages[0], p.pages[1], filledTexts[i]] as const),
+  };
+  return { data, gaps, fills, short };
 }
-
-if (process.argv[1]?.endsWith('buildTafsirSadi.ts')) writeBuild('quran:tafsir', ['shared/data/quran/surahs.json'], tafsirSadiOutputs);

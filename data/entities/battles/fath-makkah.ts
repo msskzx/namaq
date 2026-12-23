@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // The entry places him here. The year is al-Dhahabi's sira's: the conquest is told
@@ -5,7 +6,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const fathMakkah = {
   kind: 'BATTLE',
   slug: 'fath-makkah',
-  name: 'فتح مكة',
+  name: names['fath-makkah'],
   place: { value: 'makkah', claims: legacyUnreviewed },
   nameTransliterated: 'Conquest of Mecca',
   fields: {

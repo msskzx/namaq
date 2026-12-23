@@ -1,9 +1,10 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 const fathDamascus = {
   kind: 'BATTLE',
   slug: 'fath-damascus',
-  name: 'فتح دمشق',
+  name: names['fath-damascus'],
   place: { value: 'damascus', claims: legacyUnreviewed },
   nameTransliterated: 'Conquest of Damascus',
   // Carried from the old seed, which an earlier agent extracted from this same

@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // Carried from the old seed when its rows were retired. The Siyar entry is
@@ -5,7 +6,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const ajnadayn = {
   kind: 'BATTLE',
   slug: 'ajnadayn',
-  name: 'معركة أجنادين',
+  name: names['ajnadayn'],
   nameTransliterated: 'Battle of Ajnadayn',
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },

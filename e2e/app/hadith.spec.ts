@@ -1,21 +1,20 @@
-import forty from '../../shared/data/hadith/forty.json';
-import units from '../../shared/data/hadith/units.json';
+import { hadithDirectory } from '../../shared/hadith/directory';
 import { bookUrl } from '../../shared/books';
 import { termNamed, verseOf } from '../../shared/hadith/bayquniyya';
 import type { Page } from '@playwright/test';
-import stories from '../../shared/data/events/stories.json';
+import { openContent, stories } from '../phoneContent';
 import type { AppStory } from '../../shared/stories/story';
 import { expect, innerHeight, open, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { num } from '../../shared/quran/arabicNumber';
 
+test.beforeAll(async () => { await openContent(); });
+
 const CHAIN_START = 30;
 
-const fortyChain = (n: number, number: number) => forty.entries.find(entry => entry.n === n)!.records.find(record => record.number === number)!.text.slice(0, CHAIN_START);
-const unitChain = (id: string) => (units.units as { id: string; reports: { fullText?: string }[] }[]).find(unit => unit.id === id)!.reports.find(report => report.fullText)!.fullText!.slice(0, CHAIN_START);
+const fortyChain = (n: number, number: number) => hadithDirectory().forty.entries.find(entry => entry.n === n)!.records.find(record => record.number === number)!.text.slice(0, CHAIN_START);
+const unitChain = (id: string) => hadithDirectory().units.find(unit => unit.id === id)!.reports.find(report => report.fullText)!.fullText!.slice(0, CHAIN_START);
 
-// The hadith tab (owner, 2026-11-18): al-Nawawi's Forty, each opening with his text and the Sahihayn records he names
-// (shared/data/hadith/forty.json, written by scripts/hadith/buildForty.ts); no. 2 opens the Jibril pages with their scenes.
 test('the hadith tab lists the Forty, and one opens with its whole printed chain', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'الحديث').click();
@@ -129,7 +128,8 @@ test('the library opens from home and goes back to it', async ({ page }) => {
 test('the bar is Quran, hadith, home, tarajim and quizzes, and the mushaf opens from the Quran hub with the Quran button lit', async ({ page }) => {
   await open(page, '/');
   // Polled: under a full run the bar may not have drawn all its tabs when the page first answers.
-  await expect.poll(() => page.getByRole('tab').evaluateAll(tabs => tabs.map(item => item.getAttribute('aria-label'))))
+  const bar = tab(page, 'الرئيسية').locator('..');
+  await expect.poll(() => bar.getByRole('tab').evaluateAll(tabs => tabs.map(item => item.getAttribute('aria-label'))))
     .toEqual(['القرآن', 'الحديث', 'الرئيسية', 'التراجم', 'الاختبارات']);
   await tab(page, 'التراجم').click();
   await expect(page.getByRole('textbox', { name: 'ابحث في التراجم' }).filter({ visible: true })).toBeVisible();
@@ -162,11 +162,11 @@ test('the bar is Quran, hadith, home, tarajim and quizzes, and the mushaf opens 
 
 // Owner, 2026-12-02: on a Sahih hadith «من أخرجه» is a list; the hadith itself is marked and does not open itself, the
 // other books open theirs, and the Forty is named like every book, «الأربعين النووية ١». No line over the list (owner, 2026-12-03) and nothing of ours, such as «بعضه».
-test.describe('with al-Bukhari downloaded', () => {
+test.describe('with al-Bukhari enabled', () => {
   test.use({ seed: { 'books-saved': ['bukhari'] } });
 
   test('a Sahih hadith lists the books al-Nawawi names, its own row marked', async ({ page }) => {
-    await page.route(bookUrl('bukhari'), route => route.fulfill({ path: 'data/hadith/sahih/bukhari.json' }));
+    await page.route(bookUrl('bukhari'), route => route.abort());
     await open(page, '/hadith-sahih?book=bukhari&n=1');
     await expect(page.getByText('هذا الحديث', { exact: true })).toBeVisible();
     await expect(page.getByText(/ذكرها النووي|كما ذكر/)).toHaveCount(0);
@@ -180,19 +180,18 @@ test.describe('with al-Bukhari downloaded', () => {
   });
 });
 
-// Owner, 2026-12-07 (release plan, «ناقص أو فارغ»): a hadith the app links to opened as a page holding only the download
-// card. Every linked hadith now ships with the app (shared/data/hadith/sahihLinked.json), so its page shows it in full with
-// the download offer above it (owner chose, 2026-12-07); a hadith nothing links to still asks for the book.
-test('a linked Sahih hadith opens in full before its book is downloaded', async ({ page }) => {
+test('a linked Sahih hadith opens in full while its book is hidden', async ({ page }) => {
   await page.route(bookUrl('bukhari'), route => route.abort());
   await open(page, '/hadith-sahih?book=bukhari&n=1149');
   await expect(page.getByRole('heading', { name: 'صحيح البخاري ١١٤٩' })).toBeVisible();
   await expect(page.getByText(/حَدِّثْنِي بِأَرْجَى/).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/لتقرأ ما قبل هذا الحديث وما بعده/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'نزّل الكتاب' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'أظهر الكتاب' })).toBeVisible();
   await open(page, '/hadith-sahih?book=bukhari&n=2');
-  await expect(page.getByRole('button', { name: 'نزّل الكتاب' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'أظهر الكتاب' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'صحيح البخاري ٢' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'أظهر الكتاب' }).click();
+  await expect(page.getByRole('heading', { name: 'صحيح البخاري ٢' })).toBeVisible();
 });
 
 // Owner, 2026-12-21: Dimad's story drew Muslim 868 as speaker bubbles while the hadith's own page showed only text. The

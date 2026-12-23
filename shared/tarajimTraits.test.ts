@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { TRAIT_HEADINGS, traitSpans, traitWords } from './tarajimTraits';
 import { mukhtarOfHeading, mukhtarSentence } from './lexicon/mukhtar';
-import peopleJson from './data/tarajim/people.json';
+import { allPeople } from './peopleDirectory';
+const peopleJson = allPeople();
 
 const sentences = (peopleJson as { appearance?: { text: string }[] }[]).flatMap(person => (person.appearance ?? []).map(fact => fact.text));
 

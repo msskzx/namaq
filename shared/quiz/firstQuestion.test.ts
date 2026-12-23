@@ -43,19 +43,40 @@ function countedWords(name: string, ayat: { words: string[] }[]): Count {
 
 let counting = false;
 
+const history = await import('../history');
+vi.doMock('../history', () => history);
+const directory = await import('../lexicon/directory');
+const peopleData = await import('../peopleDirectory');
+const quran = await import('../quran/quranData');
+const books = await import('../hadith/directory');
+const pools = await import('./poolReader');
+const sira = await import('./sira');
+vi.doMock('../lexicon/directory', () => directory);
+vi.doMock('../peopleDirectory', () => peopleData);
+vi.doMock('../quran/quranData', () => quran);
+vi.doMock('../hadith/directory', () => books);
+vi.doMock('./poolReader', () => pools);
+vi.doMock('./sira', () => sira);
+
 async function freshKinds() {
   vi.resetModules();
-  const mukhtar = (await import('../data/lexicon/mukhtar')).default;
+  const mukhtar = directory.mukhtarDirectory();
+  const entries: Count = { name: 'Mukhtar entries', size: mukhtar.size(), touched: new Set(), reads: 0 };
+  const original = mukhtar.entry;
+  const spy = vi.spyOn(mukhtar, 'entry').mockImplementation(index => {
+    if (counting) entries.touched.add(index);
+    return original(index);
+  });
   const corpus = (await import('../quran/quranText/corpus')).default;
   const groups = (await import('../quran/mutashabih/data')).mutashabihGroups();
-  const people = (await import('../data/tarajim/people.json')).default as unknown[];
-  const counts = { whole: [counted('Mukhtar entries', mukhtar.entries), countedWords('ayah words', corpus.ayat), counted('mutashabih groups', groups)], people: counted('people', people) };
+  const people = peopleData.allPeople();
+  const counts = { whole: [entries, countedWords('ayah words', corpus.ayat), counted('mutashabih groups', groups)], people: counted('people', people) };
   counting = true;
   const { CHOICE_KINDS } = await import('./kinds');
   const { seededRandom } = await import('./feedQuiz');
   counting = false;
   const onLoad = flagged(counts);
-  return { counts, onLoad, kinds: CHOICE_KINDS as ChoiceKind[], seededRandom };
+  return { spy, counts, onLoad, kinds: CHOICE_KINDS as ChoiceKind[], seededRandom };
 }
 
 type Counts = { whole: Count[]; people: Count };
@@ -72,7 +93,7 @@ function flagged(counts: Counts): string[] {
 }
 
 async function scans(id: string): Promise<string[]> {
-  const { counts, kinds, seededRandom } = await freshKinds();
+  const { spy, counts, kinds, seededRandom } = await freshKinds();
   const kind = kinds.find(each => each.id === id)!;
   const found: string[] = [];
   for (const seed of [1, 2]) {
@@ -81,19 +102,21 @@ async function scans(id: string): Promise<string[]> {
     counting = false;
     found.push(...flagged(counts));
   }
+  spy.mockRestore();
   return [...new Set(found)];
 }
 
-describe('a quiz kind reads no whole book to ask one question; data-only work goes in quizPools() (owner, 2026-12-07)', async () => {
-  const { kinds, onLoad } = await freshKinds();
+describe('a quiz kind reads no whole book to ask one question; data-only work goes in writePools() (owner, 2026-12-07)', async () => {
+  const { kinds, onLoad, spy } = await freshKinds();
+  spy.mockRestore();
 
   it('loading the quiz kinds reads no whole book', () => {
-    expect(onLoad, 'a module of a quiz kind scans a book at load: build this in quizPools() (shared/quiz/pools.ts)').toEqual([]);
+    expect(onLoad, 'a module of a quiz kind scans a book at load: build this in writePools() (scripts/app/pools.ts)').toEqual([]);
   });
 
   for (const { id } of kinds) {
     it(id, async () => {
-      expect(await scans(id), `${id}: build this in quizPools() (shared/quiz/pools.ts), then draw from POOLS`).toEqual([]);
+      expect(await scans(id), `${id}: build this in writePools() (scripts/app/pools.ts), then draw from pool()`).toEqual([]);
     }, 60_000);
   }
 });

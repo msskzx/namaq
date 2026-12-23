@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { bareName } from '../tarajimLine';
-import { nameQuestions, nasabQuestions, prophetNameQuestions, prophetNames, TARAJIM_KUNYA, TARAJIM_LAQAB, virtueQuestions } from './tarajim';
+import { virtueChoices } from './virtueChoices';
+import { nameQuestions, nasabQuestions, prophetNameQuestions, prophetNames, TARAJIM_KUNYA, TARAJIM_LAQAB, virtueIds, virtueQuestion, virtueQuestions } from './tarajim';
 import { kunyaFacts, laqabFacts } from '../tarajimNames';
-import peopleJson from '../data/tarajim/people.json';
+import { allPeople } from '../peopleDirectory';
+const peopleJson = allPeople();
 import namesSkip from '../data/tarajim/namesQuizSkip.json';
 import type { AppPerson } from '../tarajim';
 import { seededRandom } from './feedQuiz';
@@ -41,10 +43,26 @@ describe('صاحب المنقبة', () => {
     expect(questions.length).toBeGreaterThan(0);
     for (const q of questions) {
       expect(new Set(q.choices.map(c => c.value)).size).toBe(4);
+      expect(new Set(q.choices.map(c => bareName(c.labelArabic))).size).toBe(q.choices.length);
       expect(q.choices.map(c => c.value)).toContain(q.correctAnswer);
     }
     expect(questions.some(q => bareName(q.promptArabic).includes('طلحه'))).toBe(false);
     expect(questions.some(q => bareName(q.promptArabic).startsWith('«مسور'))).toBe(false);
+  });
+
+  it('recognizes a name ending in alif maqsura inside a quote', () => {
+    const subject = { name: 'سلمى', slug: 'subject' };
+    const other = { name: 'ليلى', slug: 'other' };
+    const choices = (text: string) => virtueChoices(subject, [subject, other], p => p.slug, { text, by: [] }, []);
+    expect(choices('ثم خرجت سَلْمَى، وهاجرت')).toEqual([]);
+    expect(choices('ثم خرجت وهاجرت')).toEqual([other]);
+  });
+
+  it('distinguishes virtue choices even when two people share a printed name', () => {
+    for (const id of virtueIds()) {
+      const { choices } = virtueQuestion(id, peopleJson, seededRandom(63));
+      expect(new Set(choices.map(c => bareName(c.labelArabic))).size, id).toBe(choices.length);
+    }
   });
 
   it('never teaches in the Siyar\'s words a report the Sahih gives (owner, 2026-11-25)', () => {
@@ -74,7 +92,7 @@ describe('fair choices', () => {
 describe('virtue skip list', () => {
   it('names only virtues that exist, each with a reason', async () => {
     const { skip } = (await import('../data/tarajim/virtueQuizSkip.json')).default as { skip: Record<string, string> };
-    const ids = new Set((await import('../data/tarajim/people.json')).default.flatMap((p: { virtues: { id?: string }[] }) => p.virtues.map(v => v.id)));
+    const ids = new Set(peopleJson.flatMap((p: { virtues: { id?: string }[] }) => p.virtues.map(v => v.id)));
     for (const [id, why] of Object.entries(skip)) {
       expect(ids.has(id)).toBe(true);
       expect(why.length).toBeGreaterThan(0);
@@ -171,8 +189,8 @@ describe('ما اللقب؟ and ما الكنية؟', () => {
 describe('once answered, each choice says whose name it is (owner, 2026-11-22)', () => {
   const people = peopleJson as AppPerson[];
   const nameOf = (person: AppPerson) => (person.slug === 'prophet-muhammad' && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name);
-  const bearersOf = (facts: ReturnType<typeof laqabFacts>, name: string) => facts.filter(fact => bareName(fact.name) === bareName(name));
-  const check = (questions: ReturnType<typeof nameQuestions>, facts: ReturnType<typeof laqabFacts>, rightBy: (q: (typeof questions)[number]) => string) => {
+  const bearersOf = (facts: ReturnType<typeof laqabFacts<AppPerson>>, name: string) => facts.filter(fact => bareName(fact.name) === bareName(name));
+  const check = (questions: ReturnType<typeof nameQuestions>, facts: ReturnType<typeof laqabFacts<AppPerson>>, rightBy: (q: (typeof questions)[number]) => string) => {
     expect(questions.length).toBeGreaterThan(0);
     for (const q of questions) {
       for (const choice of q.choices) {

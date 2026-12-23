@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import battles from '../data/battles/battles.json';
-import people from '../data/tarajim/people.json';
-import type { AppBattle } from './battle';
+import { BATTLES as battles } from '../history';
+import { allPeople } from '../peopleDirectory';
 import { bukhariNamed, bukhariOrder, rosterKey } from './roster';
 
 const PROPHET = 'prophet-muhammad';
 const person = (slug: string, name: string) => ({ slug, name });
-const nasab = new Map((people as { slug: string; nasab?: string[] }[]).map(each => [each.slug, each.nasab?.[0]]));
-const badr = (battles as AppBattle[]).find(battle => battle.slug === 'badr')!;
+const nasab = new Map(allPeople().map(each => [each.slug, each.nasab?.[0]]));
+const badr = battles.find(battle => battle.slug === 'badr')!;
 const roster = bukhariOrder([...badr.present, ...badr.martyrs], slug => nasab.get(slug), PROPHET);
 
 describe("the names of those who were there: al-Bukhari's letters and his order inside each (owner, 2026-12-04)", () => {

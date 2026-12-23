@@ -1,32 +1,23 @@
-import peopleJsonFile from '../data/tarajim/people.json';
-import lifeDataFile from '../data/events/life.json';
+import { allLife } from '../history';
+import { allPeople } from '../peopleDirectory';
 import { pageSources, type AppPerson, type PersonFact } from '../tarajim';
 import type { AppLife, AppLifeEntry } from '../events/life';
-import { num } from '../quran/arabicNumber';
+import { yearsName } from './yearsName';
 import { genitive } from '../tarajimGraph';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 import { citeSource, uniqueSources, type QuizSource } from './sources';
-import { dataOf } from '../appData';
 import { storyNamed } from './quoted';
-
 
 export const TARAJIM_LIFE = 'TARAJIM_LIFE';
 export const TARAJIM_LIFE_NAME = 'في أي سنة كان؟';
 const CHOICES = 4;
 
-const allPeople = () => dataOf(peopleJsonFile) as AppPerson[];
-const allLife = () => dataOf(lifeDataFile) as AppLife;
 const nameOf = (person: AppPerson) => (person.slug === 'prophet-muhammad' && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name);
 
 export type Dated = { key: string; name: string; story?: true; years: number[]; sources: QuizSource[]; slug: string; mark: string };
 
-export function yearsName(years: number[]): string {
-  const sorted = [...new Set(years)].sort((a, b) => a - b);
-  if (sorted.every(year => year < 1)) return `السنة ${sorted.map(year => num(-year)).join(' أو ')} قبل الهجرة`;
-  if (sorted.every(year => year >= 1)) return `السنة ${sorted.map(num).join(' أو ')} للهجرة`;
-  return sorted.map(year => yearsName([year])).join(' أو ');
-}
+export { yearsName } from './yearsName';
 
 const was = (name: string) => (/^\S+ة(\s|$)/u.test(name) ? 'كانت' : 'كان');
 

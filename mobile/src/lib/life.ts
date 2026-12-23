@@ -1,22 +1,21 @@
-import dataFile from '@shared/data/events/life.json';
-import type { AppLife, AppLifeEntry } from '@shared/events/life';
+import { allLife } from '@shared/history';
+import type { AppLifeEntry } from '@shared/events/life';
 import { personLifeItems, type LifeItem } from '@shared/events/lifeTimeline';
 import type { AppPerson } from '@shared/tarajim';
 import { battleOf } from './battles';
-import { dataOf } from '@shared/appData';
 import type { AppStory } from '@shared/stories/story';
 import { storiesOfPerson } from './links';
-
-const allLife = () => dataOf(dataFile) as AppLife;
 
 export const lifeOf = (slug: string): AppLifeEntry[] => allLife()[slug] ?? [];
 
 export const personLife = (person: AppPerson): LifeItem[] => personLifeItems(person, lifeOf(person.slug), battleOf);
 
 export function personLifeAndStories(person: AppPerson): { items: LifeItem[]; undated: AppStory[] } {
-  const items = personLife(person);
+  const stories = storiesOfPerson(person.slug);
+  const bySlug = new Set(stories.map(story => story.slug));
+  const items = personLife(person).filter(item => item.open?.to !== 'story' || item.before || item.year !== undefined || !bySlug.has(item.open.slug));
   const drawn = new Set(items.map(item => item.open?.slug));
-  const rest = storiesOfPerson(person.slug).filter(story => !drawn.has(story.slug));
+  const rest = stories.filter(story => !drawn.has(story.slug));
   const placed = (story: AppStory) => story.when?.pages.length === 1 ? story.when.pages[0] : undefined;
   const dated = rest.flatMap((story): LifeItem[] => {
     const page = placed(story);

@@ -1,9 +1,5 @@
-// The app's Tarajim on the website (owner, 2026-11-19: parity): the converted people of shared/data/tarajim/people.json,
-// read on the server only (the file is big), and the views the app draws from them worked out here: a person's ties round
-// him (mobile/src/components/TiesRing.tsx), the nasab tree (mobile/src/screens/nasab.tsx), the virtues (person.tsx), and
-// the «من التراجم» and «صلة» feed cards. The client parts in src/components/tarajim draw what these return.
+import { allPeople, allLife, BATTLES } from '@/lib/phoneContent';
 import { nameItem, tieItem, virtueItem } from '@shared/feedItems';
-import peopleJson from '@shared/data/tarajim/people.json';
 import { factSources, inAppOrder, pageLabel, pageSources, saidBy, type AppPerson, type PersonFact } from '@shared/tarajim';
 import { citeSource, sourceEntries, uniqueSources, type QuizSource, type SourceEntry } from '@shared/quiz/sources';
 import { byVolume, heldGroups, kunyaLine, personLine } from '@shared/tarajimGroups';
@@ -11,16 +7,12 @@ import { chainOf, matchesQuery, namesHay, foldTop, lineOf, meetingOf, nasabTree,
 import { chainSentence, groupWord, joining, linkedPairs, peopleGraph, stepClause, tieGroups, tieWord, type GraphNode, type Step, type TieKind } from '@shared/tarajimGraph';
 import { allVirtues } from '@shared/homeFeed';
 import { kunyaFacts, laqabFacts, type NameFact } from '@shared/tarajimNames';
-import lifeData from '@shared/data/events/life.json';
-import battlesData from '@shared/data/battles/battles.json';
-import type { AppLife } from '@shared/events/life';
-import type { AppBattle } from '@shared/battles/battle';
 import { drawsLine, lifeColumns, personLifeItems, type LifeItem } from '@shared/events/lifeTimeline';
 
 export const PROPHET = 'prophet-muhammad';
 
 /** The Prophet ﷺ first, then the book's order, as the app lists them (mobile/src/lib/tarajim.ts). */
-export const PEOPLE: AppPerson[] = inAppOrder(peopleJson as AppPerson[]);
+export const PEOPLE: AppPerson[] = inAppOrder(allPeople());
 const bySlug = new Map(PEOPLE.map(person => [person.slug, person]));
 export const findPerson = (slug: string) => bySlug.get(slug);
 export const GRAPH = peopleGraph(PEOPLE);
@@ -225,8 +217,8 @@ export function tarajimCardOf(kind: string, item: string): TarajimCard | null {
 }
 
 /** A person's «حياته» rows (shared/events/lifeTimeline.ts), as the app's lib/life.ts reads them. */
-export const personLife = (person: AppPerson): LifeItem[] => personLifeItems(person, (lifeData as AppLife)[person.slug] ?? [], slug => battlesBySlug.get(slug));
-const battlesBySlug = new Map((battlesData as AppBattle[]).map(battle => [battle.slug, battle]));
+export const personLife = (person: AppPerson): LifeItem[] => personLifeItems(person, allLife()[person.slug] ?? [], slug => battlesBySlug.get(slug));
+const battlesBySlug = new Map(BATTLES.map(battle => [battle.slug, battle]));
 
 /** What the person page draws for someone whose entry is converted: his name as the book writes it, his nasab tree, his life and his ties. */
 export type DrawingsView = PersonHead & { fullName?: string; nasab: NasabView; life: LifeItem[]; ties?: TiesView };
@@ -239,7 +231,7 @@ export function drawingsView(slug: string): DrawingsView | undefined {
 /** Lives side by side, for the website's «حياتهما» page; `lived` are those with life entries (the app's lifeOf). */
 export function lifeCompare(slugs: string[]) {
   const people = slugs.map(findPerson).filter((p): p is AppPerson => !!p);
-  return { people: people.map(head), places: lifeColumns(people.map(personLife)), lived: people.filter(p => ((lifeData as AppLife)[p.slug] ?? []).length > 0).map(p => p.slug) };
+  return { people: people.map(head), places: lifeColumns(people.map(personLife)), lived: people.filter(p => (allLife()[p.slug] ?? []).length > 0).map(p => p.slug) };
 }
 
 /**

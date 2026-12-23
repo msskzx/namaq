@@ -4,7 +4,7 @@ import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { historyLinks,verifyHistoryLinks } from './historyLinks';
 import { graphAnswer } from '../evaluation/readerComparison';
 import { sourceGraph } from '../evaluation/sourceCoverage';
-import { combine } from '../assembly/integrated';
+import { combine } from '../assembly/core';
 import type { Graph } from '../assembly/records';
 
 const ids=new Set(rows.flatMap(r=>[keyOf('EVENT',r.event),keyOf('PERSON',r.person)]));
@@ -93,4 +93,18 @@ it('retains independent attendance assertions and derives disagreement within th
       if(!mixed)expect(answers).not.toContainEqual(expect.objectContaining({conflicting:true}));
     }
   }
+});
+
+it('uses witnessed attendance for rosters and keeps contradictory absences visible',()=>{
+  const graph=combine(base,historyLinks(base));
+  const roster=[...new Set(rows.map(r=>r.event))].flatMap(event=>graphAnswer(graph,{kind:'roster',event}));
+  const present=rows.filter(r=>r.predicate==='PARTICIPATED_IN');
+  const pairs=new Set(present.map(r=>keyOf(r.event,r.person)));
+  expect(pairs.size).toBeGreaterThan(0);
+  expect(roster).toHaveLength(pairs.size);
+  for(const {person,event} of present){
+    const disputed=rows.some(r=>r.person===person&&r.event===event&&r.predicate==='ABSENT_FROM');
+    expect(roster).toContainEqual(expect.objectContaining({event,agent:person,disputed:Number(disputed),killed:0}));
+  }
+  expect(()=>graphAnswer({...graph,witnesses:[]},{kind:'roster'})).toThrow(/invalid roster witness/);
 });

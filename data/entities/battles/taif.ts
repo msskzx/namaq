@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // Carried from the old seed when the rows of the people who fought here were
@@ -7,7 +8,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const taif = {
   kind: 'BATTLE',
   slug: 'taif',
-  name: 'غزوة الطائف',
+  name: names['taif'],
   place: { value: 'taif', claims: legacyUnreviewed },
   nameTransliterated: 'Siege of Taif',
   participants: [

@@ -14,7 +14,7 @@ import { bookState, useBooks } from '@/lib/books';
 import MukhtarCard from '@/components/MukhtarCard';
 import MaqayisCard from '@/components/MaqayisCard';
 import { useMaqayis } from '@/lib/maqayis';
-import { MAQAYIS_BOOK, maqayisOfRoot } from '@shared/lexicon/maqayis';
+import { MAQAYIS_BOOK } from '@shared/lexicon/maqayis';
 import { num } from '@shared/quran/arabicNumber';
 import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHead, mukhtarPointsAt, mukhtarRootOf, mukhtarSize } from '@shared/lexicon/mukhtar';
 import PostHead from '@/ui/PostHead';
@@ -34,11 +34,7 @@ export default function LexiconEntryScreen() {
   const real = on && at >= 0 && at < mukhtarSize();
   const shown = useMemo(() => (real ? [at, ...mukhtarPointsAt(at)] : []), [real, at]);
   const roots = useMemo(() => [...new Set(shown.flatMap(mukhtarRootOf))], [shown]);
-  const maqayis = useMaqayis();
-  const faris = useMemo(() => {
-    const found = maqayis ? roots.flatMap(root => maqayisOfRoot(maqayis, root) ?? []) : [];
-    return found.filter((one, i) => found.findIndex(other => other.at === one.at) === i);
-  }, [maqayis, roots]);
+  const faris = useMaqayis(roots);
   const lemmas = useMemo(() => {
     const known = new Set(roots);
     return words.lemmas.flatMap(([name, count, root], id) => (known.has(root) ? [{ id, name, count }] : []));

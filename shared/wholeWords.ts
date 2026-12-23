@@ -2,6 +2,8 @@ import { tafsirRuns } from './quran/tafsirSadi';
 
 export type Run = { text: string; quran: boolean };
 
+export const inlineQuote = (text: string) => text.replace(/\s+/gu, ' ');
+
 const pieces = (text: string) => text.split(/(\s+)/).filter(Boolean);
 
 export const textRuns = (texts: readonly string[], open = false): Run[][] => texts.map((text, at) => tafsirRuns(text, open && at === 0));

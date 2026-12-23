@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { Check, CircleStop, Download } from 'lucide-react-native';
+import { Check, Eye } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
 import { placeOf, sahihName, searchSahih, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
@@ -21,13 +21,10 @@ import Ring from '@/ui/Ring';
 import ShareBar from '@/ui/ShareBar';
 import Empty from '@/ui/Empty';
 import { SearchField } from '@/ui/Field';
-import LoadingDots from '@/ui/LoadingDots';
-import ProgressBar from '@/ui/ProgressBar';
-import SizeEase from '@/ui/SizeEase';
 import ZoomOpen from '@/ui/ZoomOpen';
 import type { Palette } from '@/lib/theme';
-import { addBook, bookProgress, stopBook, useBooks } from '@/lib/books';
-import { lastOpened, type SahihState } from '@/lib/sahih';
+import { addBook } from '@/lib/books';
+import { lastOpened } from '@/lib/sahih';
 import { openBab, openKitab, sahihWay } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 
@@ -51,9 +48,9 @@ export function SahihRouteView({ book, n, route, palette, big, selectable = true
 export function SahihWords({ chain, words, touching = false, palette, big, selectable = true }: { chain?: Passage; words: Passage | readonly Passage[]; touching?: boolean; palette: Palette; big?: boolean; selectable?: boolean }) {
   return (
     <Text style={body(palette, big)}>
-      {chain ? <Preserved passage={chain} quran={palette.quote} selectable={selectable} style={{ color: palette.muted }} /> : null}
+      {chain ? <Preserved inline passage={chain} quran={palette.quote} selectable={selectable} style={{ color: palette.muted }} /> : null}
       {chain && !touching ? ' ' : null}
-      <Preserved passage={words} quran={palette.quote} selectable={selectable} />
+      <Preserved inline passage={words} quran={palette.quote} selectable={selectable} />
     </Text>
   );
 }
@@ -99,30 +96,15 @@ export function SahihHadithCard({ book, hadith, palette }: { book: SahihIndex['s
   );
 }
 
-function SahihDownloading({ slug, palette }: { slug: SahihIndex['slug']; palette: Palette }) {
-  useBooks();
+export function EnableSahih({ slug, around = false, palette }: { slug: SahihIndex['slug']; around?: boolean; palette: Palette }) {
   const book = bookOf(slug);
-  const share = bookProgress(slug);
   return (
-    <Card palette={palette} gap={10}>
-      <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{share === undefined ? `ينزل ${book.title}` : `ينزل ${book.title}: ${num(Math.round(share * book.megabytes))} من ${num(book.megabytes)} م.ب`}</Text>
-      {share === undefined ? <LoadingDots label={`ينزل ${book.title}`} /> : <ProgressBar share={share} label={`تنزيل ${book.title}`} palette={palette} />}
-      <View style={{ flexDirection: 'row' }}><Button Icon={CircleStop} label="أوقف" accessibilityLabel={`أوقف تنزيل ${book.title}`} onPress={() => stopBook(slug)} /></View>
+    <Card palette={palette} gap={8}>
+      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
+        {around ? `أظهر ${book.title} لتقرأ ما قبل هذا الحديث وما بعده.` : `${book.title} مع التطبيق. أظهره لتقرأه بلا إنترنت.`}
+      </Text>
+      <View style={{ flexDirection: 'row' }}><Button Icon={Eye} variant="primary" label="أظهر الكتاب" onPress={() => { void addBook(slug); }} /></View>
     </Card>
-  );
-}
-
-export function SahihDownload({ slug, state, around = false, palette }: { slug: SahihIndex['slug']; state: SahihState; around?: boolean; palette: Palette }) {
-  const book = bookOf(slug);
-  const size = `${num(book.megabytes)} م.ب`;
-  return (
-    <SizeEase>{state === 'downloading' ? <SahihDownloading slug={slug} palette={palette} /> : <Card palette={palette} gap={8}>
-      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{state === 'stale' ? `نسخة ${book.title} التي على جهازك أقدم من التطبيق، فنزّل النسخة الجديدة (${size}).`
-        : around ? `لتقرأ ما قبل هذا الحديث وما بعده نزّل ${book.title} مرة واحدة (${size})، ثم يُقرأ بلا إنترنت.`
-        : `نص ${book.title} يُنزَّل مرة واحدة (${size})، ثم يُقرأ بلا إنترنت.`}</Text>
-      {state === 'failed' && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يكتمل التنزيل، فأعد المحاولة.</Text>}
-      <View style={{ flexDirection: 'row' }}><Button Icon={Download} variant="primary" label="نزّل الكتاب" onPress={() => { void addBook(slug); }} /></View>
-    </Card>}</SizeEase>
   );
 }
 

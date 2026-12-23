@@ -1,7 +1,8 @@
+import { sahihVolume } from '../../src/lib/knowledge/domains/hadith';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pinnedJson } from '../inputs/pinned';
 
-import type { SahihSlug, SahihText } from '../../shared/sahih';
+import type { SahihSlug } from '../../shared/sahih';
 
 interface Witness { hadithnumber: number; arabicnumber?: string | number; text: string }
 
@@ -39,7 +40,7 @@ export function witnessEntries(slug: SahihSlug) {
 }
 
 function check(slug: SahihSlug) {
-  const files = (JSON.parse(readFileSync(`data/hadith/sahih/${slug}.json`, 'utf8')) as SahihText).kitabs;
+  const files = sahihVolume(slug).data.kitabs;
   const best = lookup(witnessEntries(slug));
   const wrong: string[] = [];
   let checked = 0;

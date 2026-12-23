@@ -11,7 +11,7 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
 import { num } from '@shared/quran/arabicNumber';
-import { FORTY, JIBRIL } from '@/lib/hadith';
+import { fortyCollection, JIBRIL } from '@/lib/hadith';
 import { FortyHadith } from '@/components/FortyHadith';
 import type { FortyEntry } from '@shared/hadith';
 
@@ -22,7 +22,7 @@ function FortyPage({ entry, at, onStep }: { entry: FortyEntry; at: number; onSte
   const topSpace = useTopBarSpace();
   const unit = (id: string) => goTo({ pathname: '/hadith-unit', params: { unit: id } });
   const step = (to: number, name: string) => {
-    const other = FORTY.entries[to];
+    const other = fortyCollection().entries[to];
     return other ? { name, label: other.heading, onPress: () => onStep(to) } : undefined;
   };
   return (
@@ -33,7 +33,7 @@ function FortyPage({ entry, at, onStep }: { entry: FortyEntry; at: number; onSte
           <Button Icon={MessagesSquare} label="رواية أبي هريرة في البخاري" onPress={() => unit(JIBRIL.bukhari)} />
         </View>
       )} />
-      <PrevNext before={step(at - 1, 'الحديث السابق')} after={step(at + 1, 'الحديث التالي')} where={`${num(at + 1)} من ${num(FORTY.entries.length)}`} />
+      <PrevNext before={step(at - 1, 'الحديث السابق')} after={step(at + 1, 'الحديث التالي')} where={`${num(at + 1)} من ${num(fortyCollection().entries.length)}`} />
     </ScrollView>
   );
 }
@@ -41,16 +41,16 @@ function FortyPage({ entry, at, onStep }: { entry: FortyEntry; at: number; onSte
 export default function HadithFortyScreen() {
   const palette = usePalette();
   const { n = '' } = useLocalSearchParams<{ n?: string }>();
-  const start = FORTY.entries.findIndex(entry => entry.n === Number(n));
+  const start = fortyCollection().entries.findIndex(entry => entry.n === Number(n));
   const [index, setIndex] = useState(start);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
-  const show = (at: number) => { setIndex(at); router.setParams({ n: String(FORTY.entries[at].n) }); };
+  const show = (at: number) => { setIndex(at); router.setParams({ n: String(fortyCollection().entries[at].n) }); };
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
       {start >= 0 && (
-        <Pager data={FORTY.entries} index={index} onIndex={show} keyOf={entry => String(entry.n)}
-          renderPage={entry => <FortyPage entry={entry} at={FORTY.entries.indexOf(entry)} onStep={show} />} />
+        <Pager data={fortyCollection().entries} index={index} onIndex={show} keyOf={entry => String(entry.n)}
+          renderPage={entry => <FortyPage entry={entry} at={fortyCollection().entries.indexOf(entry)} onStep={show} />} />
       )}
     </View>
   );

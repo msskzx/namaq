@@ -1,0 +1,140 @@
+import {researchReading,readAnnotations} from '../graph/extraction/historyRecovery';
+import {loadCatalog} from '../../src/lib/catalog/loadCatalog';
+import {loadModel} from '../../src/lib/model/load';
+import {joinName} from '../../src/lib/model/name';
+import {presentPeople} from '../../src/lib/model/appPeople';
+import type {ProfileEntry} from '../../src/lib/model/profile';
+import type {PersonTie} from '../../src/lib/model/buildDatabase';
+import type { Graph } from '../graph/assembly/records';
+import type { readerSelection } from '../graph/assembly/readerSelection';
+import {tarjamaOf, type Pages} from '../../src/lib/model/tarjama';
+import type {AppPerson,PersonFact} from '../../shared/tarajim';
+import type {DatabaseSync} from 'node:sqlite';
+import {keyOf} from '../../src/lib/knowledge/evidence';
+
+const slug=(id:string):string=>JSON.parse(id)[1];
+
+export async function presentBiographies(graph:Graph,selection:ReturnType<typeof readerSelection>){
+  const {folders}=await researchReading(loadModel('.'),readAnnotations());
+  const directory=new Map(selection.history.reader.directory.map(row=>[row.id,row]));
+  const claims=new Map(graph.evidence.map(row=>[row.evidence.id,row.evidence]));
+  const entries=new Map<string,{subject:string;entry:ProfileEntry}>();
+  const ties:PersonTie[]=[];
+  function add(ref:string,subject:string,target?:string){
+    const record=claims.get(ref);
+    if(!record)return;
+    const {unit,assertion,subject:owner,citations}=record;
+    if(owner.key!==subject)throw Error('wrong owner '+ref);
+    const {value,predicate}=assertion;
+    if(predicate==='name.full'&&!directory.get(subject)?.accounts.some(a=>a.ref===ref))return;
+    const spanIds='spans' in value?value.spans:[];
+    const parts=spanIds.map(id=>{
+      const quote=citations.find(q=>q.id===keyOf('span',unit.id,id));
+      if(!quote)throw Error('missing span '+ref+' '+id);
+      return quote.rendered;
+    });
+    const entry:ProfileEntry={unit:unit.id,assertionId:assertion.id,predicate,parts,
+      text:predicate==='name.full'?joinName(parts):parts.join(' '),spanIds,statementIds:assertion.restsOn,
+      status:assertion.status,identification:owner.identification?.status??'PROPOSED',origins:[],
+      ...'parsed' in value&&{parsed:value.parsed},...'classified' in value&&{classified:value.classified},
+      ...target&&{object:slug(target),objectMention:record.object?.mention.exact},
+      ...'word' in value&&{word:value.word}};
+    entries.set(ref,{subject:slug(subject),entry});
+    if(target&&(predicate==='CHILD_OF'||predicate==='MARRIED'||predicate==='PATERNAL_COUSIN'||predicate==='SIBLING_OF')){
+      ties.push({unit:unit.id,assertion:assertion.id,predicate,subject:slug(subject),object:slug(target)});
+    }
+  }
+  for(const e of graph.entities)if(e.kind==='PERSON')for(const fact of e.facts)for(const ref of fact.evidence){
+    const predicate=claims.get(ref)?.assertion.predicate;
+    if(predicate===fact.predicate||predicate==='title'&&fact.predicate==='name.laqab')add(ref,e.id);
+  }
+  const shown=new Set(['CHILD_OF','SIBLING_OF','MARRIED','COMPANION_OF','PATERNAL_COUSIN','PARTICIPATED_IN','ABSENT_FROM','REVEALED_ABOUT','ABOUT_AYAH']);
+  for(const edge of graph.relations)if(shown.has(edge.kind))for(const ref of edge.evidence)add(ref,edge.from,edge.to);
+  const order=new Map(folders.flatMap(f=>f.units.flatMap(u=>u.assertions.map(a=>u.unit.id+'#'+a.id))).map((id,i)=>[id,i]));
+  ties.sort((a,b)=>order.get(a.unit+'#'+a.assertion)!-order.get(b.unit+'#'+b.assertion)!);
+  const profiles=new Map<string,ProfileEntry[]>();
+  for(const folder of folders)for(const file of folder.units)for(const assertion of file.assertions){
+    const row=entries.get(keyOf('assertion',file.unit.id,assertion.id));
+    if(row)profiles.set(row.subject,[...profiles.get(row.subject)??[],row.entry]);
+  }
+  for(const [id,{accounts}] of directory){
+    const rows=profiles.get(slug(id))!;
+    const names=accounts.map(a=>entries.get(a.ref)!.entry);
+    profiles.set(slug(id),[...names,...rows.filter(e=>e.predicate!=='name.full')]);
+  }
+  const people=presentPeople(profiles,ties,folders,await loadCatalog());
+  if(people.length!==directory.size||people.some(p=>directory.get(keyOf('PERSON',p.slug))?.unit!==p.entry.unit))throw Error('biography selection mismatch');
+  return people;
+}
+
+export function writeBiographies(db:DatabaseSync,people:AppPerson[],pages:Pages){
+  db.exec(`CREATE TABLE app_biography(
+    person TEXT PRIMARY KEY REFERENCES entity(id),
+    biography TEXT NOT NULL CHECK(json_valid(biography)),
+    heading TEXT NOT NULL REFERENCES evidence(id),
+    siyar TEXT CHECK(siyar IS NULL OR json_valid(siyar))) STRICT;
+  CREATE TABLE app_citation(
+    property TEXT, edge TEXT, ordinal INTEGER NOT NULL,
+    display TEXT CHECK(display IS NULL OR json_valid(display)),
+    reverse_display TEXT CHECK(reverse_display IS NULL OR json_valid(reverse_display)),
+    CHECK((property IS NULL) <> (edge IS NULL)),
+    CHECK(display IS NOT NULL OR reverse_display IS NOT NULL),
+    CHECK(edge IS NOT NULL OR reverse_display IS NULL),
+    UNIQUE(property,ordinal), UNIQUE(edge,ordinal),
+    FOREIGN KEY(property,ordinal) REFERENCES citation(property,ordinal),
+    FOREIGN KEY(edge,ordinal) REFERENCES citation(edge,ordinal)) STRICT;`);
+  const header=db.prepare(`INSERT INTO app_biography(person,biography,heading,siyar)
+    SELECT p.id, ?, ?, ? FROM entity p WHERE p.id=? AND p.kind='PERSON'
+    AND EXISTS(SELECT 1 FROM citation c JOIN fact f ON f.id=c.property
+      WHERE c.ref=? AND f.predicate='name.full' AND (f.subject=p.id OR EXISTS(
+        SELECT 1 FROM relation r WHERE r.kind='CHILD_OF' AND r.source=f.subject AND r.target=p.id)))`);
+  const property=db.prepare(`INSERT INTO app_citation(property,ordinal,display)
+    SELECT c.property,c.ordinal,? FROM citation c JOIN fact f ON f.id=c.property
+    WHERE c.ref=? AND f.subject=? AND f.predicate=?`);
+  function direction(owner:'source'|'target',column:'display'|'reverse_display'){
+    return db.prepare(`INSERT INTO app_citation(edge,ordinal,${column})
+      SELECT c.edge,c.ordinal,? FROM citation c JOIN relation r ON r.id=c.edge
+      WHERE c.ref=? AND r.${owner}=?
+      ON CONFLICT(edge,ordinal) DO UPDATE SET ${column}=excluded.${column} WHERE ${column} IS NULL`);
+  }
+  const forward=direction('source','display');
+  const reverse=direction('target','reverse_display');
+  function refOf(fact:PersonFact){
+    if(!fact.id)throw Error('missing biography source');
+    return keyOf('assertion',...fact.id.split('#'));
+  }
+  people.forEach((p,position)=>{
+    const id=keyOf('PERSON',p.slug);
+    const {entry,name,vowelled,nasab,fullName}=p;
+    let accounts=0;
+    function show(items:PersonFact[],predicate?:string){
+      items.forEach((item,position)=>{
+        const ref=refOf(item);
+        accounts++;
+        const reading:Partial<AppPerson['parents'][number]>={...item};
+        delete reading.id;
+        delete reading.slug;
+        delete reading.inApp;
+        const display=JSON.stringify({position,reading});
+        const writes=predicate?property.run(display,ref,id,predicate).changes:
+          forward.run(display,ref,id).changes||reverse.run(display,ref,id).changes;
+        if(writes!==1)throw Error('unresolved display '+id+' '+ref+' '+predicate+' '+writes);
+      });
+    }
+    show(p.otherNames??[],'name.full');
+    show(p.nameVariants,'name.variant');
+    show(p.kunya,'name.kunya');
+    show(p.laqab,'name.laqab');
+    show(p.titles,'name.laqab');
+    show(p.appearance,'appearance');
+    show(p.virtues,'virtue');
+    show(p.islamAge,'islam.age');
+    for(const [field,items] of Object.entries(p.died))show(items,'died.'+field);
+    for(const links of [p.parents,p.children,p.siblings,p.spouses,p.cousins,p.companionOf,p.battles,p.absentFrom,p.ayat])show(links);
+    if(!fullName)throw Error('missing full name '+id);
+    const heading=refOf(fullName);
+    const biography=JSON.stringify({position,entry,name,vowelled,nasab,fullName,count:people.length,accounts});
+    const siyar=tarjamaOf(p,pages);
+    if(header.run(biography,heading,siyar?JSON.stringify(siyar):null,id,heading).changes!==1)throw Error('missing heading '+id);
+  });
+}

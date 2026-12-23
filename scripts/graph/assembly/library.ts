@@ -49,8 +49,8 @@ export function library() {
   }
   for (const book of ['maqayis','mukhtar'] as const) {
     for (const [i,entry] of lexicon(book).entries.entries()) {
-      if (entry.id && entry.raw.trim()) attest(graph,entry);
-      else held.push({book,index:i,reason:!entry.heading?'missing heading':!entry.id?'ambiguous locator':'missing text',
+      if (entry.raw.trim()) attest(graph,entry);
+      else held.push({book,index:i,reason:'missing text',
         path:entry.source.path,hash:entry.source.hash});
     }
   }

@@ -2,11 +2,13 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import lemmas from '@/app/quran/words/lemmas.json';
+import { readFileSync } from 'node:fs';
+import { countLemmas } from '@/lib/quran/lemmas';
 import { num } from '@shared/quran/arabicNumber';
 import { SOURCES } from '@shared/sources';
 import AttributionsPage from './page';
 
+const lemmas = countLemmas(readFileSync('data/quran/quranic-corpus-morphology-0.4.txt', 'utf8'));
 const lang = vi.hoisted(() => ({ language: 'en' as 'en' | 'ar' }));
 vi.mock('@/components/language/LanguageContext', () => ({
   useLanguage: () => lang,

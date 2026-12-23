@@ -1,3 +1,4 @@
+import { inlineQuote } from '@shared/wholeWords';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { BookMarked } from 'lucide-react-native';
@@ -76,12 +77,12 @@ function Book({ source, first, onClose, palette }: { source: Source; first: bool
 function Cited({ quote, onClose, palette }: { quote: Quote; onClose: () => void; palette: Palette }) {
   const words = quote.words ?? (quote.cited ? mutashabihQuote(quote.cited) : quote.url ? siyarQuote(quote.text, quote.url) : undefined);
   const said = words
-    ? <Text style={QUOTE(palette)}>«<Preserved passage={words} between=" … " quran={palette.quote} selectable={false} style={QUOTE(palette)} />»{!quote.url && quote.cite ? `، ${quote.cite}` : ''}</Text>
+    ? <Text style={QUOTE(palette)}>«<Preserved inline passage={words} between=" … " quran={palette.quote} selectable={false} style={QUOTE(palette)} />»{!quote.url && quote.cite ? `، ${quote.cite}` : ''}</Text>
     : null;
-  if (!quote.url) return said ?? <Text style={quote.text.startsWith('«') ? QUOTE(palette) : DETAIL(palette)}>{quote.text}{quote.cite ? ` ${quote.cite}` : ''}</Text>;
+  if (!quote.url) return said ?? <Text style={quote.text.startsWith('«') ? QUOTE(palette) : DETAIL(palette)}>{inlineQuote(quote.text)}{quote.cite ? ` ${quote.cite}` : ''}</Text>;
   return (
     <View style={{ gap: 2 }}>
-      {said ?? (quote.text ? <Text style={QUOTE(palette)}>{`«${quote.text}»`}</Text> : null)}
+      {said ?? (quote.text ? <Text style={QUOTE(palette)}>{`«${inlineQuote(quote.text)}»`}</Text> : null)}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <ExternalLink url={quote.url} color={palette.ink} size={14} style={{ textAlign: 'right', paddingVertical: 4 }}>{quote.cite}</ExternalLink>
         {quote.read && <OpenInBook book={quote.read.book} printed={quote.read.printed} words={quote.read.words} onClose={onClose} palette={palette} />}

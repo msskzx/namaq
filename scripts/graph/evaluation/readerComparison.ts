@@ -1,5 +1,5 @@
 import { fates } from '../../../src/lib/model/types';
-import { graphRoster } from './graphRoster';
+import { graphRoster } from '../assembly/graphRoster';
 import { attendanceConflict,attendanceKinds } from '../extraction/historyLinks';
 import { readFileSync,writeFileSync } from 'node:fs';
 import { join } from 'node:path';

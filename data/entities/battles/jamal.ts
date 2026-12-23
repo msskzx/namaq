@@ -1,9 +1,10 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 const jamal = {
   kind: 'BATTLE',
   slug: 'jamal',
-  name: 'معركة الجمل',
+  name: names['jamal'],
   place: { value: 'old-basra', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of the Camel',
   // The entry dates the killing, not the battle: he was killed at Jamal and

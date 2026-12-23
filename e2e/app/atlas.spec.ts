@@ -1,8 +1,10 @@
 import { expect, open, tab, test, type Seed } from './fixtures';
 import { num } from '../../shared/quran/arabicNumber';
-import BATTLES from '../../shared/data/battles/battles.json';
+import { BATTLES, openContent, phoneDb } from '../phoneContent';
 import { MAP_MARK } from '../../shared/battles/map';
 import type { Page } from '@playwright/test';
+
+test.beforeAll(async () => { await openContent(); });
 
 const pickedStop = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true }).and(page.locator('[aria-selected="true"]'));
 
@@ -124,10 +126,19 @@ test('«أين كانت؟» asks a battle\'s place on the map and names the plac
 // name, in every year that has places, and that every lit pin still has its name (a placer that drops names can't pass).
 // It runs on the web export at the phone's width; native text shaping and other widths are not covered here.
 // One test per year, so each year has its own time budget and a failure names its year.
-const MAP_YEARS = [...new Set(BATTLES.flatMap(battle => (battle.place && typeof battle.year?.value === 'number' ? [battle.year.value] : [])))];
+const MAP_YEARS = phoneDb.prepare(`
+  SELECT DISTINCT coalesce(
+    (SELECT json_extract(y.value,'$.year') FROM json_each(i.record,'$.years') y
+      WHERE json_extract(y.value,'$.disputed')=0 AND json_extract(y.value,'$.setAside')=0 LIMIT 1),
+    json_extract(h.presentation,'$.heading.value'), json_extract(h.presentation,'$.context.year')
+  ) AS year
+  FROM history_event h LEFT JOIN event_reader i ON h.event=i.event
+  WHERE h.category='battle' AND h.pin IS NOT NULL AND year IS NOT NULL ORDER BY year
+`).all().map(row => Number(row.year));
 
 test('the maps have at least one year with places', () => {
   expect(MAP_YEARS.length).toBeGreaterThan(0);
+  expect(MAP_YEARS).toEqual([...new Set(BATTLES.flatMap(b => b.place && b.year ? [b.year.value] : []))].sort((a, b) => a - b));
 });
 
 for (const year of [...MAP_YEARS, 'الكل'] as const) test(`no name on the map of ${year === 'الكل' ? year : `year ${year}`} sits on a pin, a city or another name, and every lit pin is named`, async ({ page }) => {

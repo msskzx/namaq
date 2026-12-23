@@ -1,26 +1,25 @@
-import { inAppOrder, type AppPerson, type PersonFact, type PersonTitle } from '@shared/tarajim';
+import { inAppOrder, type AppPerson, type PersonFact } from '@shared/tarajim';
 import { byVolume, heldGroups as heldIn, kunyaLine, personLine, unvowelled } from '@shared/tarajimGroups';
 import { bareName, matchesQuery, namesHay } from '@shared/tarajimLine';
 import { chainBetween, genitive, peopleGraph } from '@shared/tarajimGraph';
-import peopleJsonFile from '@shared/data/tarajim/people.json';
-import tiePairsJson from '@shared/tarajimTiePairs.json';
-import { dataOf } from '@shared/appData';
+import { allPeople as directory } from '@shared/peopleDirectory';
+import { pool } from '@shared/quiz/poolReader';
 import { once } from '@shared/once';
 
 export const PROPHET = 'prophet-muhammad';
 
-export const allPeople = once((): AppPerson[] => inAppOrder(dataOf(peopleJsonFile) as AppPerson[]));
+export const allPeople = once((): AppPerson[] => inAppOrder(directory()));
 
 const bySlug = once(() => new Map(allPeople().map(person => [person.slug, person])));
 export const findPerson = (slug: string) => bySlug().get(slug);
 
 export const tiesGraph = once(() => peopleGraph(allPeople()));
 
-export const TIE_PAIRS: readonly string[] = tiePairsJson;
-const tieSet = new Set(TIE_PAIRS);
+export const tiePairs = () => pool('ties');
+const tieSet = once(() => new Set(tiePairs()));
 
 export function tiePair(id: string) {
-  if (!tieSet.has(id)) return undefined;
+  if (!tieSet().has(id)) return undefined;
   const [a, b] = id.split(',');
   const steps = chainBetween(tiesGraph(), a, b);
   return steps ? { a, b, steps } : undefined;
@@ -55,7 +54,6 @@ export function knownAs(slug: string): string | undefined {
   return [...person.kunya, ...person.laqab, ...person.titles].some(fact => fact.id === PROPHET_TITLE.fact) ? PROPHET_TITLE.said : undefined;
 }
 
-export const titleLabel = (title: PersonTitle) => (title.disputed ? `${title.name} (على خلاف)` : title.name);
 
 export const titleLine = (key: string) => (person: AppPerson) =>
   [kunyaLine(person), person.titles.some(t => t.title === key && t.disputed) ? 'على خلاف' : ''].filter(Boolean).join('، ');

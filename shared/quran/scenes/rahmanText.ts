@@ -1,18 +1,17 @@
-import builtFile from '../../data/quran/rahmanHadith.json';
+import { rahmanReading } from '../../hadith/sceneReadings';
 import { passage, type Passage } from '../../bookText';
 import { tafsirSadiOf } from '../tafsirSadiData';
-import { kirmaniOn, nameRuns, SADI_OPENING, sadiOpening, type BuiltHadith } from './rahman';
+import { kirmaniOn, nameRuns, SADI_OPENING, sadiOpening } from './rahman';
 
-const BUILT = builtFile as Record<string, BuiltHadith>;
 const TEASER = { from: 'افتتحها', to: 'سعة رحمته' };
 
 export const rahmanMarks = (lit?: string) => (text: string) =>
   nameRuns(text, lit).map(run => ({ text: run.text, ...(run.name ? { mark: 'name' } : run.lit ? { mark: 'lit' } : {}) }));
 
-export const rahmanHadithParts = (id: string) => (BUILT[id]?.pageBreaks.length ?? 0) + 1;
+export const rahmanHadithParts = (id: string) => (rahmanReading(id)?.pageBreaks.length ?? 0) + 1;
 
 export function rahmanHadithWords(id: string, part = 0): { isnad?: Passage; words: Passage; cutBefore: boolean; cutAfter: boolean; last: boolean } {
-  const built = BUILT[id];
+  const built = rahmanReading(id);
   if (!built) throw new Error(`no built hadith ${id}`);
   const edges = [0, ...built.pageBreaks, built.text.length];
   if (part >= edges.length - 1) throw new Error(`hadith ${id} has no part ${part}`);

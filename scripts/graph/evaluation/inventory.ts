@@ -15,11 +15,7 @@ import { APP_FILES, entryFor } from '../../build/appFiles';
 import { readManifest } from '../../build/manifest';
 
 const auxiliaryOutputs = new Map([
-  ['phone:db', /^shared\/db\.lock\.json$/],
-  ['hadith:forty', /^data\/hadith\/forty\.json$/],
-  ['lexicon:maqayis', /^shared\/data\/lexicon\/maqayis\.(js|d\.ts)$/],
   ['quran:kashshaf', /^shared\/data\/quran\/kashshaf\.(js|d\.ts)$/],
-  ['quran:lemmas', /^src\/app\/quran\/words\/(lemmas|places)\.json$/],
   ['quran:mutashabih-books', /^shared\/data\/quran\/mutashabih(Iskafi|Kirmani|Zubayr)\.(js|d\.ts)$/],
 ]);
 
@@ -139,9 +135,9 @@ export async function inventory() {
   for (const id of [...new Set(labels)].sort()) add(id,'legacy','history','data/history/batches',
     labels.filter(label => label === id).length,'read before migration','claim citations','0011');
   for (const [id, domain, source] of [
-    ['AYAH','quran','shared/data/quran/mushaf'], ['SURAH','quran','shared/data/quran/surahs.json'],
-    ['HADITH_REPORT','hadith','data/hadith/sahih'], ['WORD','quran','shared/data/quran/wordKeys.json'],
-    ['ROOT','lexicon','shared/data/lexicon'], ['READING','quran','scripts/quran/buildQiraat.ts'],
+    ['AYAH','quran','scripts/quran/buildMushaf.ts'], ['SURAH','quran','shared/data/quran/surahs.json'],
+    ['HADITH_REPORT','hadith','src/lib/knowledge/domains/hadith.ts'], ['WORD','quran','src/lib/quran/similar.ts'],
+    ['ROOT','lexicon','src/lib/knowledge/domains/lexicon.ts'], ['READING','quran','scripts/quran/buildQiraat.ts'],
     ['INTERPRETATION','tafsir','scripts/quran/buildTafsirSadi.ts'],
   ]) add(id,'domain input',domain,source,null,'needs adapter','witness address','0039');
   const outputs = Object.entries(builds).flatMap(([builder,b]) => Object.keys(b.outputs).map(path => ({builder,path,owner:entryFor(path) ?? (auxiliaryOutputs.get(builder)?.test(path) ? 'auxiliary' : 'unknown')})));

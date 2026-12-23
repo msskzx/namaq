@@ -5,7 +5,7 @@ import type { TreeGroup } from '../quran/phraseTrees';
 import { quizFilters, type TreeScope } from './scopeParams';
 import { citationSource, uniqueSources, type QuizSource } from './sources';
 
-export { parseTreeScope, treeScopeParams, type TreeScope } from './scopeParams';
+export { parseTreeScope, type TreeScope } from './scopeParams';
 
 const idsOf = (piece: BranchPiece) => [piece.id, piece.legacyId, ...(piece.legacyIds ?? []), ...(piece.group?.aliases ?? [])];
 

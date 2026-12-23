@@ -1,9 +1,4 @@
 [
-  "shared/data/battles/battles.json",
-  "shared/data/battles/moments.json",
-  "shared/data/events/life.json",
-  "shared/data/events/stories.json",
-  "shared/data/hadith/units.json",
   "shared/data/quiz/example.json",
   "shared/data/quran/ayahQuizzes.json",
   "shared/data/quran/balaghaTerms.d.ts",
@@ -13,13 +8,9 @@
   "shared/data/quran/compareCards.d.ts",
   "shared/data/quran/compareCards.js",
   "shared/data/quran/compareViews.json",
-  "shared/data/quran/mutashabih.json",
   "shared/data/quran/recitationSizes.json",
   "shared/data/quran/surahs.json",
-  "shared/data/quran/trees.json",
   "shared/data/quran/twinVerdicts.json",
-  "shared/data/quran/wordKeys.json",
-  "shared/data/quran/words.json",
   "shared/data/tarajim/namesQuizSkip.json",
   "shared/data/tarajim/nasabSlips.json",
   "shared/data/tarajim/virtueQuizSkip.json"

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent, type TextStyle } from 'react-native';
 import { bookText, type Passage } from '@shared/bookText';
 import { litRuns } from '@shared/litRuns';
-import { keepRuns, textRuns, wordCount, type Run } from '@shared/wholeWords';
+import { inlineQuote, keepRuns, textRuns, wordCount, type Run } from '@shared/wholeWords';
 import { Text } from '@/ui/Text';
 import QuranWords from '@/components/quran/text/QuranWords';
 
@@ -14,8 +14,8 @@ type Search = { key: string; width: number; cap: number; fits: number; over: num
 // see docs/release-plan.md
 export type Marks = { runs: (text: string) => readonly { text: string; mark?: string }[]; looks: Readonly<Record<string, TextStyle>> };
 
-export default function Preserved({ passage, quran, style, lines, lit = [], band, selectable = !lines, between = ' ', marks, quranOpen = false, onQuran }: { passage: Passage | readonly Passage[]; quran: string;
-  style?: TextStyle; lines?: number; lit?: readonly string[]; band?: string; selectable?: boolean; between?: string; marks?: Marks;
+export default function Preserved({ passage, inline, quran, style, lines, lit = [], band, selectable = !lines, between = ' ', marks, quranOpen = false, onQuran }: { passage: Passage | readonly Passage[]; quran: string;
+  inline?: boolean; style?: TextStyle; lines?: number; lit?: readonly string[]; band?: string; selectable?: boolean; between?: string; marks?: Marks;
   quranOpen?: boolean; onQuran?: () => void }) {
   const pieces: readonly Passage[] = 'book' in passage ? [passage] : passage;
   const marked = (text: string) => {
@@ -24,7 +24,7 @@ export default function Preserved({ passage, quran, style, lines, lit = [], band
     if (runs.map(run => run.text).join('') !== text) throw new Error('marks must keep every letter of the book in place');
     return runs.map((run, k) => <Text key={k} style={run.mark ? marks.looks[run.mark] : undefined}>{run.text}</Text>);
   };
-  const texts = pieces.map(piece => bookText(piece.text));
+  const texts = pieces.map(piece => inline ? inlineQuote(bookText(piece.text)) : bookText(piece.text));
   const body = (shown: readonly (readonly Run[])[], cut: boolean) => shown.map((runs, at) => (
     <Text key={at}>
       {at > 0 ? between : ''}

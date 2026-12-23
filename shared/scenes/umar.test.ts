@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import peopleData from '../data/tarajim/people.json';
+import { allPeople } from '../peopleDirectory';
 import { KHALIFA_PERSONS, LATER, LATER_AT, nasab, PICTURE_LEAD, PROPHET_NASAB, RECORDING_START, SIYAR_PAGES, SPOKEN, TEN, UMAR_PAGES } from './umar';
 
 describe('the Umar scene follows the recording', () => {
@@ -32,7 +32,7 @@ const TEN_SLUGS: Record<string, string> = {
 
 describe("the Umar scene's names carry al-Dhahabi's vowels or none (owner 2026-12-06, #1468)", () => {
   const witness = new Set(WITNESS_PAGES.flatMap(page => readFileSync(join(SIYAR, `${page}.md`), 'utf8').split(/\s+/).map(stem)));
-  const people = new Map((peopleData as { slug: string; vowelled?: string }[]).map(person => [person.slug, person.vowelled]));
+  const people = new Map(allPeople().map(person => [person.slug, person.vowelled]));
 
   it('vowels every name of both nasab columns as a cited Siyar page does', () => {
     const words = [...nasab().flatMap(name => name.text.split(' ')), ...PROPHET_NASAB.slice(1).flatMap(name => name.split(' '))];

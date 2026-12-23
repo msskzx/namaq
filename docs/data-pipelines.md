@@ -1,13 +1,10 @@
 # How data reaches the app
 
-Every fact is written by hand in a file under `data/`, once, and everything
-the app reads is built from those files. The plan behind this is
-[docs/plans/data-pipeline/plan.md](plans/data-pipeline/plan.md).
-
-The [research tools](../scripts/graph/README.md) run by hand. Their tests read
-history batches, catalog entries and battle files that change as the model
-takes over. Automatic checks exclude `scripts/graph/` and `src/lib/knowledge/`.
-The glossary stays in the production checks.
+The [phone build](../scripts/graph/APP.md) reads the authored
+records and pinned editions, validates the graph and selects Preview revisions.
+CI builds one SQLite file and tests the phone readers against it. The
+[research exports](../scripts/graph/README.md) run separately. See the
+[data plan](plans/data-pipeline/plan.md) for the publication rules.
 
 **The model** under `data/works/` holds the books' own words cut into spans,
 with mentions, identifications and assertions pointing at them. **Entities**
@@ -26,10 +23,13 @@ flowchart TB
     history["data/history/<br/>sources, pages"]
   end
 
-  authoring --> checks["schemas, model:check,<br/>catalog:validate, history:validate"]
-  checks --> sqlite["npm run data:check<br/>(throwaway SQLite)"]
-  sqlite --> build["builders<br/>(data/build-manifest.json)"]
-  build --> app["files the app reads<br/>(scripts/build/appFiles.ts)"]
+  authoring --> graph["Build and validate the graph"]
+  books["Pinned editions"] --> graph
+  graph --> selected["Select Preview revisions"]
+  selected --> graphDb["scripts/graph/writers/sqlite.ts<br/>Selected graph"]
+  graphDb --> sqlite["scripts/app/buildPhone.ts<br/>Application tables and verified namaq.db"]
+  sqlite --> readers["mobile/src/lib/installContent.ts"]
+  readers --> app["Pages, search, feed and quizzes"]
 ```
 
 ## The website databases
@@ -428,23 +428,21 @@ that says nothing against his absence. Anyone disputed is left out of the «مم
 `with` names the mention in its own quote of whom he fought beside (model check: only on `PARTICIPATED_IN`, identified as
 an agent, inside a span the attendance rests on); the view `attendance_side` turns it into a side, and the one named is listed first
 in his own side. A person whose quotes put him on two sides is on neither: he goes to the no-side list marked «على خلاف»,
-so both reports stay (owner, 2026-12-20: state both). `appBattles` gives `sides` (one list per person named),
+so both reports stay (owner, 2026-12-20: state both). The phone groups the roster into `sides` (one list per person named),
 and `present` keeps those whose quotes name no side (owner card, 2026-12-20).
 When the quote puts a man with the enemy («مع المشركين», «مع قومه»), `with` names that side in the book's word, with no
 person behind it, and the view `opponent` keeps him off the roster. What befell a man is its own fact, never a mark on his
 attendance, since one book may say he was there and another that he fell: `KILLED_IN`, `INJURED_IN` and `CAPTURED_IN`,
 each with the book's own word in `said` («استشهد» and «قتل» are not the same). An absence keeps its reason there in the
 book's words, if the book gives one. The view `battle_fate` holds them.
-`battleRosters` (`src/lib/model/buildDatabase.ts`) reads it, and refuses to build while `data:check`
-has any failing row, even one far from battles or parked in `data/known-failures.json` (a refused row can stay in
-its table and reach a view). A mention
-has at most one live identification (index `one_reading`), so an ambiguous name is never two attendances. `appBattles` lists them by name; the phone puts
-them in its own order. A battle file holds no attendance any more: its `participants` are only the people still owed a quote
+The validation database allows at most one live identification per mention (index `one_reading`).
+The phone reads the roster selected by [rosterPublication](../scripts/graph/assembly/rosterPublication.ts).
+A battle file holds no attendance any more: its `participants` are only the people still owed a quote
 (`legacy-unreviewed`, on the unsourced list, never shown; owner card, 2026-12-19). A man goes under «الشهداء» when a
 `KILLED_IN` assertion says so in the book's word, and `KILLED_IN` alone is enough to put him on the roster. A man whose unit so far
 only says he was there stays under «ممن شهدها» until the word for his death is entered (docs/data-pass/battle-places.md).
-«حياته» (`appLife`) reads the same roster with the same quotes (view `roster_quote`), so a battle and a person's page never
-disagree. The person page's «شهد» line (`appPeople`) leaves out whom his quote puts with the enemy, and a quote held inside a
+The battle page and «حياته» read the same roster and quotes through [graphEvents](../mobile/src/lib/graph/events.ts).
+The person page's «شهد» line leaves out whom his quote puts with the enemy, and a quote held inside a
 longer one is not repeated. A person only al-Bukhari's list names has no line there, since the list is not a quote about him.
 For Badr, al-Bukhari's «تسمية من سمي من أهل بدر» in our edition is a source too (its names are the `named_in` rows): `bukhariNamed` in
 `shared/battles/roster.ts` splits the chapter into its entries and takes a person only where an entry starts with one of
@@ -456,18 +454,15 @@ was killed (Ikrimah at Ajnadayn or al-Yarmuk) are marked `DISPUTED` in the model
 Sahih report, whose number a CHECK holds), `story_person` (a person the story names, on a claim or on the report whose
 moment names them; `speaks` for a turn's speaker) and `story_ayah` (one row per ayah of a recited or revealed range, with
 the person it was revealed about). A range that runs backwards becomes one `from..to` row that no ayah matches, so
-`data:check` refuses it. The view `link_end` gives each link from both ends, and `appLinks` groups it into
-`shared/data/links.json`. The file holds only the links the app reads (story with person, hadith and ayah); battle, place
-and utterance links had no reader and left it (owner, 2026-12-12: website-only data goes); rosters live in `battles.json`.
+`data:check` refuses it. The validation view `link_end` gives each link from both ends. On the phone,
+[links.ts](../mobile/src/lib/links.ts) builds both directions from the selected stories.
 
 **Person ties** (data plan step 6, PR 3): the view `person_tie` is each stated kin tie (`CHILD_OF`, `SIBLING_OF`,
 `MARRIED`, `PATERNAL_COUSIN`, not `REJECTED`) whose two mentions read as people. A mention reads as a person through its
 live identification, or, when the unit identifies it nowhere, through its standing name («رسول الله», «النبي»: the
-table `standing_referent`, filled from `standingAgent` as the profiles do). A person page's reverse ties (children, and
-the other side of siblings, spouses and cousins) read this view. The tie's word and its inverse name stay where they
-were (`cousinSide`, `peopleGraph`), so `people.json` and `tarajimTiePairs.json` are byte-identical; a test holds the view
-and the profiles to the same ties. A mention has at most one live reading (the unique index `one_reading`), so no tie or
-roster row is doubled. The people build opens the whole build database, so a row `data:check` refuses anywhere stops it too.
+table `standing_referent`, filled from `standingAgent` as the profiles do). The view checks that ties have source text.
+For the phone, [presentBiographies](../scripts/app/biographies.ts) collects ties from the selected graph.
+[presentPeople](../src/lib/model/appPeople.ts) uses them to show children and the other side of sibling, spouse and cousin ties.
 
 **Every shown row keeps its source text** (owner, 2026-12-20: a fact with no reference is the gap he warned against).
 The batches' claims load as `claim` with their quoted citations in `claim_quote`; a battle-file entry's claims are
@@ -485,42 +480,14 @@ one rule for a story's people: the build database's `story_person` rows and the 
 `stories.json` both come from it, so a person with only the marker is in neither (owner card, 2026-12-20). The marker
 itself is listed in `data/unsourced-values.json`, which fails CI when it grows, so a new one is never dropped unseen.
 
-**The phone database** (data plan step 8, PR 1): `npm run phone:db`, the last builder of `data:build`, writes
-`.cache/phone/namaq.db` (not committed) from the build database: the same schema with its keys and checks, the views
-turned into plain tables with declared types (`battle_roster`, `link_end`, `person_tie` and the views they read; `link_end`
-holds each link once), indexes on the columns readers look up by, and the check-only tables (`record`,
-`standing_referent`, `unquoted`) left out. Its committed record is `shared/db.lock.json`: each table's row count, a hash
-of its rows sorted by every column, and a hash of its schema and indexes, so a renamed column or a dropped index shows
-in the diff too. It hashes rows, not the file's bytes, which change with the SQLite inside Node. The
-manifest's stale test rebuilds it, so a pull request that changes any table shows which ones. Nothing in the app reads
-the file yet.
+**The phone database** comes from `npm run phone:db`. This builds the graph and selects
+Preview revisions for [one SQLite file](../scripts/app/buildPhone.ts). When the research package is already current,
+`npm run graph:phone` runs just the selection and phone build. Metro copies `.cache/graph/phone/namaq.db` into
+the bundle. Restart Metro after a rebuild. The app opens the content database read-only. Personal data lives separately.
 
-**Content tables** (step 8, PR 2): every data file the app bundles (`mobile/src/lib/appData.ts`) is in the file too, one
-row per item, keyed by the item's own key (person and story slug, ayah key, mutashabih and tree id, hadith number, a
-tafsir passage's `surah:from-to`). Each row's `body` is the item's JSON as its builder wrote it, and `ord` keeps the
-file's order (it is the rowid); `content_file` holds what is left of each file with its collections taken out. `scripts/phone/content.ts`
-names the tables, and `readContent` puts a file back together from them. The test rebuilds every file from its rows and
-compares it with the file, and fails when `appData.ts` loads a file the database leaves out. These are only the nine
-files `appData.ts` loads at start-up; the other app data files that `scripts/build/appFiles.ts` lists (battles, the
-forty, units, places, the Sahih indexes, the Quran files…) are still static imports, and step 9 moves each into the
-database with its area's reader. Typed columns arrive area by area as step 9 switches the readers.
-
-A body table copies facts the model tables also hold (`link` beside `link_end`, `person` beside `person_tie`), so each
-one ends: when step 9 switches its area's reader to typed columns built from the model tables, the body table goes in
-the same PR, and step 10 removes the JSON file. Until then the stale test keeps both built from the same data. **Shipping it** (step 8, PR 3): the `expo update` workflow runs `npm run phone:db` before it publishes, and Metro
-copies `.cache/phone/namaq.db` into `mobile/.appdata/` as an asset (`mobile/metro.config.js`). Only the native bundle
-requires it (`mobile/src/lib/phoneDb.native.ts`), so the web build and its UI tests never need the file. A native
-`expo start` needs `npm run phone:db` once first; Metro says so when the file is missing. After the bundled JSON loads, the app copies the asset to
-`namaq-<asset md5>.db.part`, checks its size against the asset and only then renames it to `namaq-<asset md5>.db`, so a
-copy cut off by a kill or a full disk never takes the real name (expo-sqlite's own import copies in place and skips a
-file that exists). It deletes every other `namaq-*.db` copy and leftover part (`staleDatabases` in `shared/phoneDb.ts`),
-so an update never reads an older database, opens it with `PRAGMA query_only = ON`, and reads one count of people.
-When that open fails it reports it, copies again once, and reports a second failure («phone database: open»). Nothing reads it yet; step 9's first reader, tarajim, does. An update downloads
-the file only when its bytes change (about 7.5 MB compressed), and the JSON it repeats stays until step 10.
-
-Readers must not trust `NOT NULL` on the derived tables: it is observed from today's rows, not declared. A known
-failure parked in `data/known-failures.json` still ships its row. The manifest's stale test rebuilds
-`.cache/phone/namaq.db` in place.
+The graph writer checks the selected entities, facts, relationships and supporting evidence after reopening
+the database. It verifies the People presentation before replacing the previous file. The catalog build
+database still serves the remaining builders. It is never packaged as a second phone database.
 
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
@@ -547,11 +514,10 @@ the pinned inputs from `.cache/inputs`; `npm run inputs:fetch` downloads every i
 as its own step before the tests, so a download failure is named as one, and keeps that folder between runs, keyed on
 `data/inputs.lock.json`, so the books are fetched again only when the lock changes.
 
-The first builder on it was the forty (`npm run hadith:forty`, owner 2026-12-01: a pilot of a few files,
-byte-identical). Step 1b of the data plan moves the rest family by family, each with its files unchanged; the Quran
-family came first. `BUILDERS` lists them in the order they run, and `npm run data:build` runs them all in that order, each
-as its own process. A builder names the repo files it reads, and a folder (the 604 mushaf pages) counts as one entry
-hashed over every file in it. `manifest.test.ts` also fails when a builder's code imports a data file (`.json`, or anything
+Run `npm run data:build` to rebuild the files in `BUILDERS` in order. Each builder runs in a
+separate process. Run `npm run phone:db` separately for the SQLite database.
+
+`manifest.test.ts` also fails when a builder's code imports a data file (`.json`, or anything
 under `data/` or `shared/data/`) that it does not name, walking its script's imports the way `appFiles.test.ts` walks the
 app's (`importsFrom` in `scripts/ci/testScope.mjs`); when a builder reads a file that a builder at or after it in the list
 makes; when it reads an app file whose builder is not on the manifest yet; when a builder writes an app file that
@@ -563,26 +529,18 @@ its first read is seen only on that read: the test runs every builder in one pro
 runs each builder in a fresh process and sees it. A file read while a module loads, before the build starts, is not
 seen.
 
-`quran:similar` records only `shared/data/quran/wordKeys.json`. The same command also writes the website's
-`src/lib/quran/compare/similar.json`, which takes about 95 seconds and is left off the manifest while the website is
-frozen.
+The manifest covers the listed Quran resources, the Bayquniyya and battle map land shapes.
+The [SQLite writer](../scripts/graph/writers/sqlite.ts) writes the selected graph.
+The [app builder](../scripts/app/buildPhone.ts) adds separate biography, Quran study, history,
+hadith and quiz tables to that file. It checks that the graph schema and rows stay unchanged.
+The [pool writer](../scripts/app/pools.ts) reads the selected
+people and history through the same queries as the app.
 
-On it since step 1b's hadith and books round (2026-12-18): `hadith:sahihayn` (the two Sahih texts and their indexes;
-its npm script still runs `hadith:linked` and `model:quiz-pools` after it, which stay off the manifest until the
-tarajim and battles families join, since they read `people.json` and `stories.json`), `quran:kashshaf`,
-`quran:mutashabih-books`, `quran:mutashabih`, `quran:mutashabih-answers` and `quran:mutashabih-quotes`.
-`shared/quran/mutashabih/evidence.json` is listed as authored: no script writes it; it holds the cases the mutashabih
-books discuss, which `quran:mutashabih` and `quran:mutashabih-answers` read.
+The authored cases in `shared/quran/mutashabih/evidence.json` supply the comparison groups.
+The i'rab files and the downloadable books have separate builders. The comparison pair
+builders also run separately. The compare card builder records their files as inputs.
 
-Not on it yet: `quran:irab` (Quranpedia now serves new morphology and syntax dumps, waiting for review), and the builders
-that read its files (`quran:ayah-quizzes`, `quran:book-pages`, and `books:files`, which packs al-Ukbari's i'rab with the
-other downloadable books); `quran:recitation-sizes` (it asks the recitation server for every file's size); `siyar:cites`, which reads every file
-under `shared/data`; and the three engine-pair builders (`quran:compare-pairs`, `quran:passage-pairs`,
-`quran:within-pairs`), whose files `quran:compare-cards` names as inputs.
-
-The tarajim and battles builders joined on 2026-12-18: `model:app-hadith`, `model:app-people`, `model:tarjama`,
-`battles:app`, `model:people-pairs` and `hadith:linked`, in that order, with `battles:land` (the map's land shapes)
-and the two scene builders, `quran:rahman-scene` and `scenes:umar`. The map's relief picture (`mobile/assets/maps/relief-{dark,light}.webp`) is not on the list: no builder can read
+The map's relief picture (`mobile/assets/maps/relief-{dark,light}.webp`) is not on the list: no builder can read
 the 240 MB Natural Earth raster in CI. `python3 scripts/battles/relief.py <HYP_LR_SR_OB_DR.tif> mobile/assets/maps` writes
 both from `HYP_LR_SR_OB_DR.zip` (naturalearthdata.com, 10m raster), and `shared/battles/map.test.ts` checks that
 their size matches the box the map draws them in. The sharp tiles laid over it for the battle region
@@ -590,35 +548,25 @@ their size matches the box the map draws them in. The sharp tiles laid over it f
 `npx tsx scripts/battles/buildReliefTiles.ts` shades the AWS Terrain Tiles (zoom 9) for every tile
 `shared/battles/reliefTiles.ts` names, colours them from the relief picture, writes the pictures and
 `mobile/src/components/battles/reliefTileFiles.ts`, and `shared/battles/reliefTiles.test.ts` checks that every tile is there.
-The two that load the catalog
-(`model:app-people`, `battles:app`) are async, because the catalog's files are TypeScript modules loaded with
-`import()`; `writeBuild` and the rebuild test wait for them. A builder names the catalog folder like any other data
-folder. A `.ts` file read while a builder runs counts as a data read only under `data/`; anywhere else it is code that
-loads late, and code is not recorded. `model:app-hadith` builds the app's hadith units from
-`src/lib/model/fixtures/jibril/data`, the one unit the app has today, and names that folder.
 
-**Compare cards and the owner's review (owner, 2026-12-18).** `quran:compare-cards` and `model:quiz-pools` joined on
-2026-12-18. The cards are built in two layers. The engine's pairs (`src/lib/quran/compare/{pairs,passagePairs,withinPairs}.json`)
+**Compare cards and the owner’s review (2026-12-18)**
+
+The cards are built in two layers. The engine's pairs (`src/lib/quran/compare/{pairs,passagePairs,withinPairs}.json`)
 come out the same however often they are rebuilt. The owner's review sits on top of them, in its own files:
 `src/lib/quran/curation/comparePairs.json` (keep, drop, ask, checked, per pair), `compareLinks.json`,
 `shared/data/quran/compareViews.json` and `branchVerdicts.json`. The builder reads both, so a rebuild never loses a
 verdict, and a pair the owner has not reviewed yet stays waiting for him. The review files are written only by the review
-tools (`quran:compare-apply`, `quran:card-apply`), never by a builder. The story cards in `compareCards.js` are
+tools (`quran:compare-apply`, `quran:card-apply`), never by a builder. The story cards are
 worked out from the cards built in the same run (`storyCards(cards)`), not from the copy already on disk. The card
 code moved from the website's `src/app/quran/compare/` to `src/lib/quran/compare/` (owner, 2026-12-18); the website
 files only had their import lines changed.
 
-Three files the app reads at start-up are worked out from other data so the phone does not do it on opening:
-`shared/peoplePairs.json` (`npm run model:people-pairs`, on the manifest), `shared/quiz/pools.json` (each quiz kind's
-askable ids) and `shared/feedLists.json` (the gharib and lexicon feed lists), the last two from
-`npm run model:quiz-pools`. Each has a test that rebuilds it and fails when it lags. `model:app-people` and
-`hadith:sahihayn` rebuild them; after changing compare cards, mutashabih trees, gharib, words or the Mukhtar, run
-`npm run model:quiz-pools`. The nasab pairs live in `shared/quiz/nasabMeet.ts`, apart from the quiz pools, so building
-the pairs does not import the pools that are built from them.
+After changing quiz inputs, rebuild the phone database. Each kind requests its own pool
+through [poolReader.ts](../shared/quiz/poolReader.ts). See the [first question check](plans/quiz-pools.md).
 
-### Every file the app reads
+### Imported data and downloaded books
 
-`scripts/build/appFiles.ts` lists every data file the phone app reads and what makes it: a builder (`built`, the npm
+`scripts/build/appFiles.ts` lists the data files the app imports or downloads and what makes it: a builder (`built`, the npm
 script), the owner's review presses applied by a script (`reviewed`; the press log stays local, so the committed file is
 the record), or a file kept by hand (`authored`, with the reason). A file counts when the app's own code reaches it
 through imports (`appImports` in `scripts/ci/testScope.mjs`), or when the app downloads it as a book (`data/books`,
@@ -630,10 +578,9 @@ above, family by family.
 
 ## The Sahihayn text
 
-`npm run hadith:sahihayn` builds `data/hadith/sahih/{bukhari,muslim}.json`
-from the turath.io exports of Shamela 1681 and 1727, pinned in
-`data/inputs.lock.json`. That text is the witness we cite through: the
-printed edition, carried digitally. It is never edited in place.
+[The Sahihayn builder](../scripts/hadith/buildSahihayn.ts) reads the turath.io exports of
+Shamela 1681 and 1727 pinned in `data/inputs.lock.json`. The graph retains the printed
+edition as the witness. Rebuild the phone database after changing a text decision.
 
 Every decision on the text is a record in
 `data/hadith/sahih-text-decisions.json`. Its zod schema and only
@@ -739,13 +686,9 @@ nothing in the text changes.
 
 ## The Quran reader
 
-The 1441 Madinah mushaf pages under `shared/data/quran/mushaf/` are the only stored Quran text (AGENTS.md, "Quran text"). Trees,
-the matrix, compare, quizzes, ayah search and the surrounding-ayat cards read their words from them (`ayahWordsOf`, `pageAyat`).
-The older 1421 pages that `npm run quran:reader` fetched from Quran.com are gone.
-
-The reader at `/quran/read` draws the 1441 Madinah mushaf, the edition
-in print today, from `shared/data/quran/mushaf/`. `npm run quran:mushaf`
-builds those files from two downloads, both pinned in `data/inputs.lock.json`:
+The Quran module supplies the 1441 Madinah page words to trees, the matrix, comparison,
+quizzes and search. The [mushaf builder](../scripts/quran/buildMushaf.ts) reads two
+downloads pinned in `data/inputs.lock.json` during the phone build.
 
 - the `pages/` folder of the npm package `quran-qcf4` (MIT data), which gives
   each printed line of the 1441 edition as ayah keys and word positions, with
@@ -770,10 +713,11 @@ explains why the reader does not use the page fonts that copy the print exactly.
 
 ## Quran comparison groups
 
-`npm run quran:mutashabih` reads the existing Quran branch words and morphology
-corpus, combines them with the thirty cited cases in
-`shared/quran/mutashabih/evidence.json`, and writes
-`shared/data/quran/mutashabih.json`. Run it after changing those inputs.
-The branches page uses this artifact for its default swipe sequence.
+[Quran preparation](../scripts/graph/assembly/comparisonPools.ts) combines branches, morphology and
+the cited cases in `shared/quran/mutashabih/evidence.json` once.
+The [app builder](../scripts/app/quran.ts) saves the reader groups in SQLite.
+Quizzes apply their own selection rules to the same groups.
+Run `npm run phone:db` after changing these inputs.
+
 [Matching and browsing decisions](plans/quran-mutashabih.md) record the
 owner's grouping and evidence rules.

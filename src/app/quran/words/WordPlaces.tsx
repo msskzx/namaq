@@ -8,34 +8,21 @@ import LoadingDots from '@/components/common/LoadingDots';
 import PageSpread, { type SpreadPage } from '@/components/quran/PageSpread';
 import { num } from '@shared/quran/arabicNumber';
 import { loadQuranText } from '@/lib/quran/quranText';
-import { countsBySurah } from '@shared/quran/words';
+import type { WordsData } from '@shared/quran/words';
+import { countsBySurah, placesOf } from '@shared/quran/words';
 import { NOTE } from '../panel';
 import SurahStrip from './SurahStrip';
 import { surahName } from '@shared/quran/surahNames';
 
 export const PLACES_STEP = 20;
 
-type Place = { key: string; words: number[] };
-
-/** Groups "surah:ayah:word" entries by ayah, so an ayah that holds the word twice is shown once with both marked. */
-export function placesByAyah(places: string): Place[] {
-  const byKey = new Map<string, number[]>();
-  for (const place of places.split(' ')) {
-    const at = place.lastIndexOf(':');
-    const key = place.slice(0, at);
-    byKey.set(key, [...(byKey.get(key) ?? []), Number(place.slice(at + 1)) - 1]);
-  }
-  return [...byKey].map(([key, words]) => ({ key, words }));
-}
-
-const loadPlaces = () => import('./places.json').then(module => module.default.places as Record<string, string>);
-
-export default function WordPlaces({ word, count }: { word: string; count: number }) {
+export default function WordPlaces({ words, word, count }: { words: WordsData; word: string; count: number }) {
   const [shown, setShown] = useState(PLACES_STEP);
   const { data, error } = useSWR(['word-places', word], async () => {
-    const [places, ayat] = await Promise.all([loadPlaces(), loadQuranText()]);
+    const ayat = await loadQuranText();
+    const id = words.lemmas.findIndex(([lemma]) => lemma === word);
     const byKey = new Map(ayat.map(ayah => [ayah.key, ayah]));
-    return placesByAyah(places[word] ?? '').flatMap(place => {
+    return placesOf(words, id).flatMap(place => {
       const ayah = byKey.get(place.key);
       return ayah ? [{ ...place, ayah }] : [];
     });

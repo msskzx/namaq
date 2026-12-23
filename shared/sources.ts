@@ -118,17 +118,17 @@ export const SOURCES: Source[] = [
     uses: [USE.mustalah],
   },
   {
-    id: 'arbain-nawawi', group: 'books', files: ['shared/data/hadith/forty.json'],
+    id: 'arbain-nawawi', group: 'books', files: ['data/hadith/forty-map.json'],
     title: { ar: 'الأربعون النووية', en: 'al-Arba‘un al-Nawawiyya' }, author: { ar: 'يحيى بن شرف النووي', en: 'al-Nawawi' },
     edition: 'دار المنهاج، بيروت، الطبعة الأولى ١٤٣٠هـ، عناية قصي محمد نورس الحلاق وأنور بن أبي بكر الشيخي؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(12836), licence: PUBLIC_DOMAIN, uses: [USE.forty],
   },
   {
-    id: 'sahih-bukhari', group: 'books', files: ['shared/data/hadith/bukhari.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/scenes/umarHadith.json', 'shared/data/tarajim/people.json', 'shared/data/tarajim/virtueSahih.json'],
+    id: 'sahih-bukhari', group: 'books', files: ['data/hadith/bukhari-numbers.json', 'data/hadith/sahih-text-decisions.json', 'data/graph/decisions/virtueSahih.json'],
     title: { ar: 'صحيح البخاري', en: 'Sahih al-Bukhari' }, author: { ar: 'محمد بن إسماعيل البخاري', en: 'al-Bukhari' },
     edition: 'الطبعة السلطانية، بولاق ١٣١١هـ، مصوّرة دار طوق النجاة ١٤٢٢هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1681), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.umar],
   },
   {
-    id: 'sahih-muslim', group: 'books', files: ['shared/data/hadith/muslim.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/tarajim/people.json', 'shared/data/tarajim/virtueSahih.json'],
+    id: 'sahih-muslim', group: 'books', files: ['data/hadith/muslim-numbers.json', 'data/hadith/sahih-text-decisions.json', 'data/graph/decisions/virtueSahih.json'],
     title: { ar: 'صحيح مسلم', en: 'Sahih Muslim' }, author: { ar: 'مسلم بن الحجاج النيسابوري', en: 'Muslim' },
     edition: 'تحقيق محمد فؤاد عبد الباقي، مطبعة عيسى البابي الحلبي، القاهرة ١٣٧٤هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1727), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman],
   },
@@ -151,7 +151,7 @@ export const SOURCES: Source[] = [
     licence: PUBLIC_DOMAIN, uses: [USE.stories],
   },
   {
-    id: 'sunan-tirmidhi', group: 'books', files: ['shared/data/scenes/umarHadith.json'],
+    id: 'sunan-tirmidhi', group: 'books', files: ['shared/scenes/umar.ts'],
     title: { ar: 'سنن الترمذي', en: 'Sunan al-Tirmidhi' }, author: { ar: 'محمد بن عيسى الترمذي', en: 'al-Tirmidhi' },
     edition: 'تحقيق أحمد محمد شاكر ومحمد فؤاد عبد الباقي وإبراهيم عطوة عوض، مصطفى البابي الحلبي، مصر، الطبعة الثانية ١٣٩٥هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٩', link: shamela(1435), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.people, USE.umar],
   },
@@ -201,18 +201,18 @@ export const SOURCES: Source[] = [
     edition: 'تحقيق صبحي البدري السامرائي ومحمود محمد خليل الصعيدي، مكتبة السنة، القاهرة، الطبعة الأولى ١٤٠٨هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٩', link: shamela(13170), licence: PUBLIC_DOMAIN, uses: [USE.forty],
   },
   {
-    id: 'jami-ulum-hikam', group: 'books', files: ['shared/data/hadith/ibnRajab.json'],
+    id: 'jami-ulum-hikam', group: 'books', files: ['scripts/hadith/buildForty.ts'],
     title: { ar: 'جامع العلوم والحكم', en: 'Jami‘ al-‘Ulum wa al-Hikam' }, author: { ar: 'ابن رجب الحنبلي', en: 'Ibn Rajab' },
     edition: 'تحقيق شعيب الأرنؤوط وإبراهيم باجس، مؤسسة الرسالة، بيروت، الطبعة السابعة ١٤١٧هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٩', link: shamela(4268), licence: PUBLIC_DOMAIN, uses: [USE.forty],
   },
   {
-    id: 'siyar', group: 'books', files: ['shared/data/links.json', 'shared/data/scenes/umarHadith.json', 'shared/data/siyarQuotes.json', 'shared/data/tarajim/tarjama.json', 'data/books/siyar.json', 'shared/data/tarajim/virtueNotPraise.json'],
+    id: 'siyar', group: 'books', files: ['data/books/siyar.json', 'data/graph/decisions/virtueNotPraise.json'],
     title: { ar: 'سير أعلام النبلاء', en: 'Siyar A‘lam al-Nubala’' }, author: { ar: 'شمس الدين الذهبي', en: 'al-Dhahabi' },
     edition: 'مؤسسة الرسالة، الطبعة الثالثة، ١٤٠٥هـ/١٩٨٥م', link: shamela(10906), licence: PUBLIC_DOMAIN,
     uses: [USE.people, USE.stories, USE.battles, { ar: 'الأحاديث', en: 'hadith', href: '/hadith' }, USE.umar], shelf: 'siyar-alam-al-nubala-risalah',
   },
   {
-    id: 'biladi-maalim', group: 'books', files: ['data/entities/places/', 'shared/data/places.json'],
+    id: 'biladi-maalim', group: 'books', files: ['data/entities/places/'],
     title: { ar: 'معجم المعالم الجغرافية في السيرة النبوية', en: 'Mu‘jam al-Ma‘alim al-Jughrafiyya fi al-Sira al-Nabawiyya' },
     author: { ar: 'عاتق بن غيث البلادي', en: '‘Atiq ibn Ghayth al-Biladi' },
     edition: 'دار مكة للنشر والتوزيع، مكة المكرمة، الطبعة الأولى ١٤٠٢هـ/١٩٨٢م؛ من نسخة turath.io، ٢٠٢٦-١١-٢٣', link: shamela(9777),
@@ -223,12 +223,12 @@ export const SOURCES: Source[] = [
     uses: [USE.battles],
   },
   {
-    id: 'yaqut-buldan', group: 'books', files: ['data/entities/places/', 'shared/data/places.json'],
+    id: 'yaqut-buldan', group: 'books', files: ['data/entities/places/'],
     title: { ar: 'معجم البلدان', en: 'Mu‘jam al-Buldan' }, author: { ar: 'ياقوت الحموي', en: 'Yaqut al-Hamawi' },
     edition: 'دار صادر، بيروت، الطبعة الثانية ١٩٩٥م، ٧ أجزاء؛ من نسخة turath.io، ٢٠٢٦-١١-٢٣', link: shamela(23735), licence: PUBLIC_DOMAIN, uses: [USE.battles],
   },
   {
-    id: 'shurrab-maalim', group: 'books', files: ['data/entities/places/', 'shared/data/places.json'],
+    id: 'shurrab-maalim', group: 'books', files: ['data/entities/places/'],
     title: { ar: 'المعالم الأثيرة في السنة والسيرة', en: 'al-Ma‘alim al-Athira fi al-Sunna wa-l-Sira' }, author: { ar: 'محمد محمد حسن شرّاب', en: 'Muhammad Hasan Shurrab' },
     edition: 'دار القلم والدار الشامية، دمشق وبيروت، الطبعة الأولى ١٤١١هـ؛ من نسخة turath.io، ٢٠٢٦-١١-٢٣', link: shamela(23677),
     licence: {
@@ -238,7 +238,7 @@ export const SOURCES: Source[] = [
     uses: [USE.battles],
   },
   {
-    id: 'lughat-al-arab', group: 'books', files: ['data/entities/places/', 'shared/data/places.json'],
+    id: 'lughat-al-arab', group: 'books', files: ['data/entities/places/'],
     title: { ar: 'مجلة لغة العرب', en: 'Lughat al-‘Arab (journal)' }, author: { ar: 'أنستاس ماري الكرملي', en: 'Anastase-Marie al-Karmali' },
     edition: 'بغداد، مطبعة الآداب، ٩ أجزاء؛ من نسخة turath.io، ٢٠٢٦-١١-٢٣', link: shamela(36540),
     licence: {
@@ -368,7 +368,7 @@ export const SOURCES: Source[] = [
     link: { url: 'https://quran.ksu.edu.sa', label: 'مصحف جامعة الملك سعود' }, licence: PUBLIC_DOMAIN, uses: [USE.openings, USE.iltifat],
   },
   {
-    id: 'tafsir-sadi', group: 'books', files: ['shared/data/quran/tafsirSadi.json', 'shared/data/links.json'],
+    id: 'tafsir-sadi', group: 'books', files: ['scripts/quran/buildTafsirSadi.ts'],
     title: { ar: 'تيسير الكريم الرحمن في تفسير كلام المنان', en: 'Taysir al-Karim al-Rahman' }, author: { ar: 'عبد الرحمن بن ناصر السعدي', en: 'al-Sa‘di' },
     edition: 'مؤسسة الرسالة، الطبعة الأولى ١٤٢٠هـ/٢٠٠٠م، تحقيق عبد الرحمن بن معلا اللويحق', link: { url: 'https://quranpedia.net/book/3', label: 'الموسوعة القرآنية' },
     licence: {
@@ -419,7 +419,7 @@ export const SOURCES: Source[] = [
     uses: [USE.tuhfa],
   },
   {
-    id: 'kfgqpc-hafs', group: 'quran', files: ['shared/data/quran/mushaf/', 'data/quran/hafsData_v18.json'],
+    id: 'kfgqpc-hafs', group: 'quran', files: ['scripts/quran/buildMushaf.ts', 'data/quran/hafsData_v18.json'],
     title: { ar: 'مصحف المدينة برواية حفص، طبعة ١٤٤١هـ', en: 'The Madinah mushaf, Hafs, 1441 edition' }, author: { ar: 'مجمع الملك فهد لطباعة المصحف الشريف', en: 'King Fahd Glorious Quran Printing Complex' },
     link: { url: 'https://qurancomplex.gov.sa/en/techquran/dev/', label: 'qurancomplex.gov.sa' },
     licence: {
@@ -512,7 +512,7 @@ export const SOURCES: Source[] = [
     uses: [USE.tafsir],
   },
   {
-    id: 'quranpedia', group: 'data', files: ['shared/data/quran/surahTopics.json', 'shared/data/quran/qiraat.json'],
+    id: 'quranpedia', group: 'data', files: ['shared/data/quran/surahTopics.json', 'scripts/quran/buildQiraat.ts'],
     title: { ar: 'الموسوعة القرآنية: ملفات القراءات والتفسير والسور', en: 'Quranpedia: the qira’at, tafsir and surahs dumps' },
     edition: 'القراءات إصدار ٢٠٢٦-١٢-٢١، تفسير السعدي إصدار ٢٠٢٦-٠٨-١٠، السور إصدار ٢٠٢٦-١٢-٢١، الصرف والإعراب النحوي إصدار ٢٠٢٦-١١-١٤، التبيان للعكبري إصدار ٢٠٢٦-٠٨-١٠', link: { url: 'https://quranpedia.net/dumps', label: 'quranpedia.net' },
     licence: {
@@ -522,7 +522,7 @@ export const SOURCES: Source[] = [
     uses: [USE.qiraat, USE.reader, USE.tafsir, USE.topics, USE.irab, USE.qiraatQuiz, USE.qiraatWhoQuiz],
   },
   {
-    id: 'gharib-ibn-qutaybah', group: 'books', files: ['shared/data/quran/gharib.js', 'shared/data/quran/gharib.d.ts', 'shared/data/quran/gharibWords.json'],
+    id: 'gharib-ibn-qutaybah', group: 'books', files: ['scripts/quran/buildGharib.ts'],
     title: { ar: 'تفسير غريب القرآن', en: 'Tafsir Gharib al-Quran' }, author: { ar: 'ابن قتيبة الدينوري', en: 'Ibn Qutaybah' },
     edition: 'تحقيق السيد أحمد صقر، دار الكتب العلمية، ١٣٩٨هـ/١٩٧٨م', link: shamela(3259),
     licence: {
@@ -542,7 +542,7 @@ export const SOURCES: Source[] = [
     uses: [USE.meaning, USE.darkSea],
   },
   {
-    id: 'mukhtar-razi', group: 'books', files: ['shared/data/lexicon/mukhtar.js', 'shared/data/lexicon/mukhtar.d.ts', 'scripts/lexicon/aliases.json'],
+    id: 'mukhtar-razi', group: 'books', files: ['scripts/lexicon/aliases.json', 'scripts/lexicon/mukhtar.ts'],
     title: { ar: 'مختار الصحاح', en: 'Mukhtar al-Sihah' }, author: { ar: 'زين الدين الرازي', en: 'Zayn al-Din al-Razi' },
     edition: 'تحقيق يوسف الشيخ محمد، المكتبة العصرية والدار النموذجية، الطبعة الخامسة ١٤٢٠هـ/١٩٩٩م', link: shamela(23193),
     licence: {
@@ -552,7 +552,7 @@ export const SOURCES: Source[] = [
     uses: [USE.wordBooks],
   },
   {
-    id: 'maqayis-ibn-faris', group: 'books', files: ['shared/data/lexicon/maqayis.js', 'shared/data/lexicon/maqayis.d.ts', 'data/books/maqayis.json'],
+    id: 'maqayis-ibn-faris', group: 'books', files: ['scripts/lexicon/maqayis.ts'],
     title: { ar: 'مقاييس اللغة', en: 'Maqayis al-Lugha' }, author: { ar: 'أحمد بن فارس', en: 'Ahmad ibn Faris' },
     edition: 'تحقيق عبد السلام محمد هارون، دار الفكر، ١٣٩٩هـ/١٩٧٩م', link: shamela(21710),
     licence: {
@@ -584,7 +584,7 @@ export const SOURCES: Source[] = [
     uses: [USE.battles],
   },
   {
-    id: 'geonames', group: 'data', files: ['data/entities/places/', 'shared/data/places.json'],
+    id: 'geonames', group: 'data', files: ['data/entities/places/'],
     title: { ar: 'GeoNames: معجم الأماكن الجغرافية', en: 'GeoNames geographical database' },
     edition: 'ملفات البلدان من download.geonames.org، ٢٠٢٦-١١-٢٣؛ لكل موضع رقم سجله', link: { url: 'https://www.geonames.org', label: 'geonames.org' },
     licence: {
@@ -608,7 +608,7 @@ export const SOURCES: Source[] = [
     uses: [USE.irab, USE.irabQuiz],
   },
   {
-    id: 'quran-qcf4', group: 'data', files: ['shared/data/quran/mushaf/'],
+    id: 'quran-qcf4', group: 'data', files: ['scripts/quran/buildMushaf.ts'],
     title: { ar: 'أسطر صفحات مصحف المدينة ١٤٤١هـ', en: 'Line layout of the 1441 Madinah mushaf' },
     link: { url: 'https://www.npmjs.com/package/quran-qcf4', label: 'quran-qcf4' },
     licence: { ar: 'بيانات الأسطر بترخيص MIT. لا نستعمل خطوط الصفحات التي فيه.', en: 'The line data is MIT licensed. We do not use its page fonts.' },

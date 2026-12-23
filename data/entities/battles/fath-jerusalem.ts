@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // Carried from the old seed when its rows were retired. The Siyar entry is
@@ -5,7 +6,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const fathJerusalem = {
   kind: 'BATTLE',
   slug: 'fath-jerusalem',
-  name: 'فتح بيت المقدس',
+  name: names['fath-jerusalem'],
   place: { value: 'jerusalem', claims: legacyUnreviewed },
   nameTransliterated: 'Conquest of Jerusalem',
   fields: {

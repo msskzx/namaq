@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import data from '../data/battles/battles.json';
-import type { AppBattle } from './battle';
+import { BATTLES } from '../history';
 import { atlasStops, atStop, stopBattles, NARROWEST_MAP, battlesAt, layerBox, layerOf, lonePlaces, rulerMarks, screenBox, stopPins } from './atlas';
 import { searchBattles } from './battle';
 import { MADINAH_YEARS } from './timeline';
 import { PIN_JOIN, projector } from './map';
 import land from '../data/battles/land.json';
 
-const BATTLES = data as AppBattle[];
 const placeOf = (slug: string) => BATTLES.find(battle => battle.slug === slug)!.place!;
 
 describe('the atlas', () => {

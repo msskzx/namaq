@@ -1,5 +1,3 @@
-// The phone app's hadith (owner, 2026-11-18): the app is offline, so each unit's view and its isnad, laid out as the
-// website lays it out, are written to shared/data/hadith/units.json (scripts/model/buildAppHadith.ts). The app only draws them.
 import type { AppHadith, AppIsnad, HadithUnitView } from '@shared/hadith';
 import { hadithView, listUnits } from './hadithView';
 import { GAP_X, isnadGraph, layoutIsnad, NODE_W, ROW } from './isnadGraph';

@@ -6,7 +6,6 @@ import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { atlasStops, atStop, battlesAt, stopBattles, rulerMarks, screenBox, stopPins, type AtlasStop } from '@shared/battles/atlas';
 import { dotKind, yearTitle, type DotKind } from '@shared/battles/timeline';
 import { courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
-import { quotedPlace } from '@shared/battles/places';
 import { homeView, squeezeOf, worldOf } from '@shared/battles/map';
 import { yearPlaceSources } from '@shared/drawingCards';
 import { num } from '@shared/quran/arabicNumber';
@@ -42,7 +41,7 @@ import { sourcesOf } from '@/ui/SourceLine';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, openBattle } from '@/lib/ways';
-import { BATTLES } from '@/lib/battles';
+import { BATTLES } from '@shared/history';
 import { MapFrame, Relief } from '@/components/battles/BattleMap';
 import MapMarks, { placeMarks, useNearCities } from '@/components/battles/MapMarks';
 import YearRuler, { stopTitle } from '@/components/battles/YearRuler';
@@ -55,7 +54,7 @@ const CARDS = 200;
 const CARD_PEEK = 30;
 const MOST_ZOOM = 8;
 const PIN_BEFORE_TAP = 600;
-const KINDS = (['ghazwah', 'sariyyah', 'battle'] as const).filter((kind: DotKind) => BATTLES.some(battle => dotKind(battle.kind?.value) === kind));
+const kinds = () => (['ghazwah', 'sariyyah', 'battle'] as const).filter((kind: DotKind) => BATTLES.some(battle => dotKind(battle.kind?.value) === kind));
 
 type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
 
@@ -79,7 +78,7 @@ function BattleRow({ battle, onPress, grouped = false, palette }: { battle: AppB
 }
 
 function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBattle; here: boolean; dated: boolean; onSpot: (y: number) => void; palette: Palette }) {
-  const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
+  const said = battle.place?.quote;
   const mark = hereRow(palette, here, { padding: PANEL_PAD, label: battle.name });
   return (
     <View style={[mark.style, { marginHorizontal: -PANEL_PAD, paddingVertical: here ? 8 : 0 }]} onLayout={event => onSpot(event.nativeEvent.layout.y)}>
@@ -102,7 +101,7 @@ function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBatt
 }
 
 function BattleCard({ battle, height, peeks, dated, palette }: { battle: AppBattle; height: number; peeks: boolean; dated: boolean; palette: Palette }) {
-  const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
+  const said = battle.place?.quote;
   return (
     <Card palette={palette} gap={6} style={{ maxHeight: height, marginStart: 16, marginEnd: peeks ? 6 : 16, marginTop: 'auto' }}>
       <View style={{ flexShrink: 1, overflow: 'hidden' }}>
@@ -262,7 +261,7 @@ export default function AtlasScreen() {
       </View>
       <YearRuler marks={marks} picked={stop} onPick={pickStop} palette={palette} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 }}>
-        <KindLegend kinds={KINDS} palette={palette} />
+        <KindLegend kinds={kinds()} palette={palette} />
         <Legend palette={palette} />
       </View>
       {unplaced ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text>
@@ -276,7 +275,7 @@ export default function AtlasScreen() {
         <IconButton Icon={PaletteIcon} name="مفتاح الألوان" onPress={() => setKeyOpen(open => !open)} expanded={keyOpen} on={keyOpen} />
       </View>
       {keyOpen && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 }}>
-        <KindLegend kinds={KINDS} palette={palette} />
+        <KindLegend kinds={kinds()} palette={palette} />
         <Legend palette={palette} />
       </View>}
       {unplaced ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text> : null}

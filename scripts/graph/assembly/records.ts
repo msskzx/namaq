@@ -1,3 +1,7 @@
+import type { mushafLayout } from '../../../src/lib/knowledge/domains/quran';
+import type { sahihChapters } from './sahih';
+import type { EventIndex } from './events';
+import type { StoryIndex } from './stories';
 import type { Witness } from './books';
 import { createHash } from 'node:crypto';
 import { stable } from '../../../src/lib/model/review';
@@ -9,12 +13,16 @@ export interface Graph {
   projection:string;
   target:'research'|'preview'|'prod';
   witnesses?:Witness[];
+  mushaf?:ReturnType<typeof mushafLayout>;
+  chapters?:ReturnType<typeof sahihChapters>;
+  stories?:StoryIndex;
+  events?:EventIndex;
   entities:Entity[];
   relations:Relation[];
   evidence:(Selected | Pick<Selected,'hash'|'evidence'>)[];
 }
 
-export type Header = Pick<Graph,'schema'|'projection'|'target'|'witnesses'>;
+export type Header = Pick<Graph,'schema'|'projection'|'target'|'witnesses'|'stories'|'events'|'chapters'|'mushaf'>;
 export type Batch = { [K in 'entities'|'relations'|'evidence']: {kind:K; records:Graph[K]} }['entities'|'relations'|'evidence'];
 
 export interface Writer {

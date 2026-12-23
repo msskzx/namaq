@@ -1,5 +1,5 @@
 import { readFileSync,readdirSync } from 'node:fs';
-import { filesIn,readManifest } from '../../build/manifest';
+import { filesIn } from '../../build/manifest';
 import { loadSourceManifest,sourcesRoot } from '../../../src/lib/history/sourceStore';
 import { loadModel } from '../../../src/lib/model/load';
 import { digest } from '../assembly/records';
@@ -48,9 +48,6 @@ export function inventory() {
     return sourcesRoot+'/'+witness.slug+'/v'+s.volume+'/'+s.page+(s.layer==='MAIN'?'.md':'.notes.md');
   }))));
   const actual = new Set(pages.map(p=>p.key));
-  const manifest = readManifest();
-  const registered = ['hadith:sahihayn','quran:mushaf','quran:qiraat','quran:tafsir','lexicon:maqayis','lexicon:mukhtar']
-    .map(builder=>({builder,inputs:manifest[builder].pinned,outputs:Object.keys(manifest[builder].outputs).length}));
-  return {pages,missing:[...expected].filter(key=>!actual.has(key)),unknown,unsegmented,registered,
+  return {pages,missing:[...expected].filter(key=>!actual.has(key)),unknown,unsegmented,
     unmapped:[...actual].filter(key=>!mapped.has(key)),expected:expected.size};
 }

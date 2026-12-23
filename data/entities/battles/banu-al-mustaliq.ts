@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 /**
@@ -18,7 +19,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const banuAlMustaliq = {
   kind: 'BATTLE',
   slug: 'banu-al-mustaliq',
-  name: 'غزوة بني المصطلق',
+  name: names['banu-al-mustaliq'],
   nameTransliterated: 'Expedition against Banu al-Mustaliq',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['mustaliq/engagement'] },

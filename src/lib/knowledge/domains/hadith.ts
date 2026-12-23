@@ -1,7 +1,10 @@
-import { findHadith,type SahihIndex,type SahihSlug,type SahihText } from '@shared/sahih';
+import { findHadith,type SahihSlug } from '@shared/sahih';
 import type { Chain,Report } from '../../model/types';
 import { keyOf,type Evidence } from '../evidence';
-import { registeredInputs } from './registered';
+import { readFileSync } from 'node:fs';
+import { BOOKS,joined,load } from '../../../../scripts/hadith/buildForty';
+import { buildBukhari,buildMuslim,sahihEdition } from '../../../../scripts/hadith/buildSahihayn';
+import { readLock,sha256 } from '../../../../scripts/inputs/pinned';
 
 export function reportPayload(report:Report,identified:ReadonlyMap<string,string>) {
   const mentions = new Set<string>();
@@ -37,12 +40,24 @@ export function attributedReports(evidence:Evidence) {
   }));
 }
 
-export function sahihVolume(book:SahihSlug) {
-  const read = registeredInputs();
-  const source = read('hadith:sahihayn','data/hadith/sahih/'+book+'.json');
-  const metadata = read('hadith:sahihayn','shared/data/hadith/'+book+'.json');
-  const index:SahihIndex = JSON.parse(metadata.text);
-  const data:SahihText = JSON.parse(source.text);
+function numberedChapters(text:string){
+  return text.replace(/(^|⟧|\n)([٠-٩]+ -)\s*(⟪باب⟫[^\n]+)\s*(حَدَّثَنَا [^⟦«]*)(?=«)/gu,
+    (_,boundary,number,title,chain:string)=>{
+      const joinedName=chain.replace(/⁅(\d+)⁆([^⁆]+)⁆\s*⁅\1⁆(⦗[٠-٩]+⦘)⁆\s*⁅\1⁆([^⁆]+)⁆/gu,'⁅$1⁆$2 $3 $4⁆');
+      return boundary+title+'\n'+number+' '+joinedName.replace(/ ⁆ +/gu,'⁆ ');
+    });
+}
+
+function readVolume(book:SahihSlug) {
+  const path='turath-'+BOOKS[book].id;
+  const pinned:Record<string,string>={[path]:readLock()[path].sha256};
+  for(const file of ['data/hadith/'+book+'-numbers.json','data/hadith/sahih-text-decisions.json']){
+    pinned[file]=sha256(readFileSync(file));
+  }
+  const built=book==='muslim'?buildMuslim():buildBukhari(numberedChapters(joined(load(BOOKS.bukhari.id))));
+  const {index,data}=sahihEdition(built);
+  const source={path,pinned,hash:sha256(Buffer.from(JSON.stringify(data)+'\n'))};
+  const metadata={hash:sha256(Buffer.from(JSON.stringify(index)+'\n'))};
   if (index.slug!==book || !data.stamp || index.text!==data.stamp) throw new Error('unverified edition '+book);
   const {kitabs,...edition} = index;
   function record({file,hadith}:NonNullable<ReturnType<typeof findHadith>>) {
@@ -51,7 +66,15 @@ export function sahihVolume(book:SahihSlug) {
     return {id:keyOf('HADITH',book,String(hadith.n)),edition,kitab:file.n,hadith,
       source:{path:source.path,hash:source.hash,index:metadata.hash,pinned:source.pinned}};
   }
-  return {data,kitabs,record,path:source.path,hash:source.hash};
+  return {data,kitabs,record,path:source.path,hash:source.hash,index};
+}
+
+const volumes=new Map<SahihSlug,ReturnType<typeof readVolume>>();
+
+export function sahihVolume(book:SahihSlug){
+  const volume=volumes.get(book)??readVolume(book);
+  volumes.set(book,volume);
+  return volume;
 }
 
 export function sahih(book:SahihSlug,n:number) {

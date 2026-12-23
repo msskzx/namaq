@@ -1,3 +1,4 @@
+import { printedPages } from '@/lib/phoneContent';
 // The mushaf lines of a story's ayat, worked out on the server (the app's AyatRange draws the same, mobile/src/components/AyahLines.tsx).
 import surahRows from '@shared/data/quran/surahs.json';
 import { pageOfAyah, type MushafPage } from '@shared/quran/readerPage';
@@ -6,7 +7,7 @@ import { rangeSlice } from '@shared/quran/ayahSlice';
 
 export type AyatPage = { page: number; top?: number; data: MushafPage; slice: { from: number; to: number } };
 
-const loadPage = async (page: number) => (await import(`../../shared/data/quran/mushaf/${page}.json`)).default as MushafPage;
+const loadPage = async (page: number) => printedPages()[page - 1];
 const surahBefore = (page: number) => surahRows.findLast(row => row.page != null && row.page < page)?.number;
 const pageOf = async (key: string) => {
   const [surah, ayah] = key.split(':').map(Number);
