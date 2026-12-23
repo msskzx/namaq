@@ -39,6 +39,7 @@ Leave these out, because the data never leaves the device or no server keeps it 
 - Audio Data. `mobile/src/components/recite/useVoiceRecite.ts` passes the microphone stream to a model on the device and stores nothing.
 - Photos. The app only adds to the library.
 - Bookmarks, reflections and memorisation marks. They stay in the device's database.
+- Book downloads. The app asks Namaq's Cloudflare worker for a file by its name and sends nothing about the reader. The worker keeps no logs (`observability` in `party/wrangler.toml`).
 
 The policy's sentence on processors rests on [Expo's terms](https://expo.dev/terms), section 3.2, which make Expo a
 processor of user data under the EU standard contractual clauses and let it use aggregated data for its own products, and on
