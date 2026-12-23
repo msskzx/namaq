@@ -24,7 +24,7 @@ import LoadingDots from '@/ui/LoadingDots';
 import Sheet from '@/ui/Sheet';
 import { ThreadList, ThreadRow } from '@/ui/ThreadList';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
-import { goTo } from '@/lib/ways';
+import { goTo, pushPage } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
 import { ForcePalette, PAGE_GUTTER, RAHMAN_PAPER, type Palette } from '@/lib/theme';
 import { BLOCK_GAP, BLOCK_W, hadithRef, PAGE_H, PAGE_ROOM, PAGE_W, rahmanAyat, RahmanBlockView, RahmanPage, ScaledPage } from './scenes/RahmanPage';
@@ -33,7 +33,7 @@ import { showsSpread, spreadPairs, spreadStart } from '@/ui/column';
 
 let sections: RahmanSection[] | null = null;
 const SECTIONS = () => (sections ??= rahmanSections(rahmanAyat(), rahmanHadithParts));
-export const openRahman = () => router.push({ pathname: '/scene', params: { id: RAHMAN_KEY } });
+export const openRahman = () => pushPage({ pathname: '/scene', params: { id: RAHMAN_KEY } });
 
 type Laid = { section: number; blocks: number[]; fit: number };
 let laidOnce: Laid[] | null = null;

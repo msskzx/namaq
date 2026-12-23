@@ -104,6 +104,17 @@ test.describe('the year card', () => {
     await expect(page).toHaveURL(/\/atlas\?year=5/);
     await expect(page.getByRole('button', { name: /^غزوة الخندق/ })).toBeVisible();
   });
+
+  // Its link carries the time of the press, so two presses are two addresses (docs/plans/links-stay-in-tab.md).
+  test('opens the maps once when its button is pressed twice', async ({ page }) => {
+    await open(page, '/library');
+    const button = page.getByRole('button', { name: 'افتح السنة ٥ في الغزوات والمعارك' });
+    await button.evaluate((each: HTMLElement) => { each.click(); setTimeout(() => each.click(), 80); });
+    await expect(page).toHaveURL(/\/atlas\?year=5/);
+    await expect(page.getByRole('button', { name: /^غزوة الخندق/ })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/library$/);
+  });
 });
 
 // «أين كانت؟» (owner, 2026-11-23): the reader taps a place on the map; the pins name no place until answered.

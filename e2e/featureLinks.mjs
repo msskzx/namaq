@@ -6,7 +6,7 @@ import ts from 'typescript';
 
 const APP_SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '../mobile/src');
 const ROUTER_METHODS = new Set(['push', 'navigate', 'replace', 'dismissTo']);
-const PASS_THROUGH = new Map([['goTo', 'goTo'], ['openInTab', 'inTab'], ['replaceInTab', 'inTab']]);
+const PASS_THROUGH = new Map([['goTo', 'goTo'], ['openInTab', 'inTab'], ['replaceInTab', 'inTab'], ['pushPage', 'push']]);
 const LABEL_PROPS = ['accessibilityLabel', 'label', 'aria-label', 'title', 'name'];
 const OWN_LABEL_PROPS = ['accessibilityLabel', 'label', 'aria-label'];
 
