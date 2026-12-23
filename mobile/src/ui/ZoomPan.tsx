@@ -4,10 +4,12 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { coverCamera, pinchCamera, scaleAbout, type Camera, type Fingers, type Size } from '@/lib/camera';
+import { MIN_TAP } from '@/ui/tapSize';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 
 const DOUBLE_TAP_ZOOM = 2;
+const TAP_REACH = 10;
 const GLIDE = { duration: 220 };
 
 export default function ZoomPan({ width, height, content, home, homeTurn, most, onSettle, onTap, children, over }: {
@@ -26,6 +28,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
   const fingers = useSharedValue<Fingers | null>(null);
   const dragged = useSharedValue({ x: 0, y: 0 });
   const active = useSharedValue(0);
+  const moved = useSharedValue(false);
   const glideTo = (to: Camera) => {
     'worklet';
     camera.set(withTiming(to, GLIDE, done => { if (done) scheduleOnRN(onSettle, to); }));
@@ -43,6 +46,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
   });
   const begin = () => {
     'worklet';
+    moved.set(true);
     active.set(active.get() + 1);
   };
   const finish = () => {
@@ -82,12 +86,16 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
     .onEnd(finish);
   const doubleTap = Gesture.Tap()
     .numberOfTaps(2)
+    .maxDistance(MIN_TAP)
     .onEnd(event => {
-      if (active.get() > 0) return;
+      if (active.get() > 0 || moved.get()) return;
       const now = camera.get();
       glideTo(coverCamera(scaleAbout(now, now.s * DOUBLE_TAP_ZOOM, event.x, event.y), content, view, most, event.x, event.y));
     });
-  const tap = Gesture.Tap().onEnd(() => { if (onTap) scheduleOnRN(onTap); });
+  const tap = Gesture.Tap()
+    .maxDistance(TAP_REACH)
+    .onBegin(() => { moved.set(false); })
+    .onEnd(() => { if (onTap && !moved.get()) scheduleOnRN(onTap); });
   const style = useAnimatedStyle(() => {
     const now = camera.get();
     return { transform: [{ translateX: now.x }, { translateY: now.y }, { scale: now.s }] };
