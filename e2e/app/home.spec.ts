@@ -229,6 +229,8 @@ test.describe('a new user', () => {
     // A wheel sent before the feed has drawn is lost, and on a busy machine (CI, #1699) one can land after the first
     // measure: scroll only once «ابدأ القراءة» has drawn its mushaf page, then measure once two reads half a second apart agree.
     await expect(page.getByText('ٱلۡحَمۡدُ', { exact: true }).first()).toBeVisible();
+    // Home shows its mushaf card first and draws the feed once the rest of the content is read (docs/startup.md).
+    await expect(page.getByRole('heading', { name: 'جزء اليوم', exact: true })).toBeAttached();
     const settledHeads = async () => {
       let last: string[] = [];
       await expect.poll(async () => {
