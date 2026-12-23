@@ -65,8 +65,8 @@ describe('wordForms', () => {
 describe('askedWords', () => {
   it('takes only the last word as still being typed', () => {
     expect(askedWords('إنما الأعم')).toEqual([
-      { word: 'انما', forms: [{ form: 'انما', begun: false }], begun: false },
-      { word: 'الاعم', forms: [{ form: 'الاعم', begun: true }, { form: 'اعم', begun: true }], begun: true },
+      { word: 'انما', forms: [{ form: 'انما', begun: false }], apart: [], begun: false },
+      { word: 'الاعم', forms: [{ form: 'الاعم', begun: true }, { form: 'اعم', begun: true }], apart: [], begun: true },
     ]);
   });
 
@@ -78,6 +78,11 @@ describe('askedWords', () => {
 });
 
 describe('matchedWords', () => {
+  it('marks both words of a name typed as one, and only where they stand together', () => {
+    expect(marked('قَالَ أَبُو بَكْرٍ لِعُمَرَ، وَبَكْرٌ أَبُو زَيْدٍ', 'ابوبكر')).toEqual(['أَبُو', 'بَكْرٍ']);
+    expect(marked('قَالَ عَبْدُ اللَّهِ بْنُ عُمَرَ، وَعَبْدُ اللَّهِ قَالَ', 'عبدالله بن')).toEqual(['عَبْدُ', 'اللَّهِ', 'بْنُ']);
+  });
+
   it('marks the printed word with its harakat, under any joined letter', () => {
     expect(marked('ثُمَّ أَقَامَ الصَّلَاةَ، وَأَمَرَ بِالصَّلَاةِ', 'صلاة')).toEqual(['الصَّلَاةَ', 'بِالصَّلَاةِ']);
   });

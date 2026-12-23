@@ -28,6 +28,11 @@ tables and the query that reads them take their words from the same code in
   otherwise find every word that begins with «حج».
 - **The words in their typed order come first**, then BM25's score. A word as
   printed weighs more than a form of it, and a title more than a text.
+- **A name typed as one word finds the name written apart.** «ابوبكر» finds «أبو
+  بكر», and «عبدالله» finds «عبد الله». The two words must stand side by side, so
+  «امها» does not bring every «ام». The rule is in `shared/quran/joinedNames.ts`,
+  and it works on what was typed, so it needs no change in the tables. The pages
+  that still search in their own way use the same file.
 - **Endings stay.** Taking off suffixes would join «علي» with «عليه».
 - **A lone ك stays too**, because it begins too many words of its own.
 - **Some words are never cut**, such as «الذي», «بلال», «والده» and «اليه» typed
