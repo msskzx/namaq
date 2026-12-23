@@ -55,11 +55,16 @@ export const CHAPTERS: { name: string; in: string[] }[] = [
 
 /** Where a story whose reports are all outside al-Bukhari's sira books goes, when its own words name the event. */
 export const CHAPTER_OF_STORY: Record<string, string> = {
+  'the-opening-of-his-chest': 'مبعثه ﷺ',
+  'first-revelation-of-the-quran': 'مبعثه ﷺ',
+  'the-revelation-of-al-muddaththir': 'مبعثه ﷺ',
+  'the-call-from-al-safa': 'مبعثه ﷺ',
   'al-walid-hears-the-quran': 'أذى المشركين بمكة',
   'utbah-offers-and-hears-fussilat': 'أذى المشركين بمكة',
   'journey-to-taif': 'أذى المشركين بمكة',
   'the-jinn-hear-the-quran': 'الجن',
   'islam-of-dimad': 'من أسلم بمكة',
+  'change-of-the-qiblah': 'مقدمه ﷺ المدينة',
   'the-consultation-before-badr': 'غزوة بدر',
   'hudhayfah-and-his-father-before-badr': 'غزوة بدر',
   'the-seven-of-the-ansar-at-uhud': 'غزوة أحد',
