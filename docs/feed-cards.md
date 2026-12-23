@@ -91,8 +91,8 @@ phone only (`PHONE_ONLY_KINDS`), lists and rules in `shared/peopleCards.ts`:
   al-Ma'ad 1/101), those words go on that book's line in the references instead, so the card keeps the home layout
   (owner, 2026-11-22; `RING_NOTES`). A ring whose names do not fit the phone's width is not shown.
 
-Inside an interest, a drawn card and a text card take turns (`DRAWN_KINDS` in `shared/interests.ts`, `slotOf` in
-`shared/homeFeed.ts`). These cards add no quiz kind: their questions already exist («أين يلتقي النسبان؟», «ما صلته به؟»).
+Inside an interest, a drawn card and a text card take turns (`DRAWN_KINDS` in `shared/interests.ts`, `feedRounds` in
+`shared/feedPlan.ts`). These cards add no quiz kind: their questions already exist («أين يلتقي النسبان؟», «ما صلته به؟»).
 
 لقب وصاحبه (`LaqabPost`, interest «الألقاب»; owner picked ج 2026-12-05): the person page's name head (`PersonNames`), a chip
 per laqab of theirs (the card's own one chosen, the others switch it), and al-Dhahabi's sentences that give the chosen laqab
@@ -143,12 +143,25 @@ Khaldun names the sciences («السيرة والتاريخ» and some chips are
 A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same PR, with its item list in `LIST_OF`
 (`mobile/src/components/HomeFeed.tsx`).
 
-- A round (`feedRound` in `shared/homeFeed.ts`) has one card from each interest picked (all when none is), content and
-  questions taking turns, never two questions side by side, the order turning with the day. With «فاجئني من غير اهتماماتي»
-  (on by default) one card a round comes from an interest not picked, with «أضفه».
-- Only three open rules move a card up: what is picked, a question answered wrong comes back after the ayah rests
-  (`shared/quiz/missedQuestions.ts`), and a story opened goes on from where it stopped. Nothing is learned from taps.
+- A round (`feedRounds` in `shared/feedPlan.ts`) has one card from each interest picked (all when none is), content and
+  questions taking turns, never two questions side by side and never one interest twice in a row. Each place goes to the
+  interest whose cards (or questions) the reader has waited longest for, and inside it to the kind that waited longest.
+  The day only breaks ties. So a reader who sees a few cards a day still meets every kind of every interest picked. With
+  «فاجئني من غير اهتماماتي» (on by default) one card a round comes from an interest not picked, with «أضفه».
+- A card counts as seen, and its kind as shown, after one second on the screen with at least half of it showing, or half
+  the screen filled by it (`shared/onScreen.ts`, `useSeenOnScreen`). A card that was only drawn below the screen does not
+  count. The order and the items are read once a visit, so nothing moves under the reader.
+- Only three open rules move a card up: what is picked, a question answered wrong comes back, and a story opened goes on
+  from where it stopped, also after the app is closed (`feed-opened` in `shared/feedSeen.ts`). Nothing is learned from
+  taps.
+- A question answered wrong is due the next day and takes the first place a question can have. Each right answer when it
+  is due makes the rest longer (1, 3, 7, then 30 days), and after the last one it is gone. A wrong answer starts the rests
+  again, and a right answer before the day it is due changes nothing (`shared/quiz/missedQuestions.ts`).
+- A dhikr whose only occasions are waking, the morning, the evening or sleep comes in its time: by the prayer times of the
+  reader's place, or by the clock when no place is set (`shared/adhkarTime.ts`). Every other dhikr comes at any hour.
 - Every card walks its own list with what was seen (`shared/feedSeen.ts`), so a card is new until the list is done.
+- The feed stops preparing cards and questions when the reader leaves the home page, and goes on when the reader comes
+  back (`homeGate`, a gate of `mobile/src/lib/idle.ts`), so the next page does not wait for it.
 - Each card's row under it (owner 2026-11-20, like an Instagram post; the rule is in docs/ship-checklist.md section 4)
   holds, from the right, the button that opens the item in its own reader, the card's tools, «احفظ» (a `card:` bookmark,
   shown in the library and among the saved cards) and share; a «⋯» alone at the left opens a small menu with «ليس من

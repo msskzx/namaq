@@ -17,6 +17,28 @@ function parse(raw: string | null): Seen {
 }
 
 const feed = keyStore('feed-seen', parse);
+const kinds = keyStore('feed-shown', parse);
+export const readShown = kinds.read;
+export function markShown(shown: readonly string[], now = Date.now()) {
+  if (shown.length) kinds.write(JSON.stringify({ ...kinds.read(), ...Object.fromEntries(shown.map(kind => [kind, now])) }));
+}
+
+export type Opened = Readonly<Record<string, string>>;
+const NOTHING_OPENED: Opened = {};
+function parseOpened(raw: string | null): Opened {
+  try {
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return NOTHING_OPENED;
+    return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+  } catch {
+    return NOTHING_OPENED;
+  }
+}
+const opened = keyStore('feed-opened', parseOpened);
+export const readOpened = opened.read;
+export const subscribeOpened = opened.subscribe;
+export const continueAfter = (kind: string, item: string) => opened.write(JSON.stringify({ ...opened.read(), [kind]: item }));
+
 export const readFeedSeen = feed.read;
 export const subscribeFeedSeen = feed.subscribe;
 export const serverFeedSeen = () => NONE;

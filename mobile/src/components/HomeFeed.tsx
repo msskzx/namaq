@@ -13,7 +13,7 @@ import { readGestures, type GestureAction } from '@shared/readerGestures';
 import { isMemorized, type Memorized, memorizedPrefer, memorizedQuestions, recallOfDay, touchesMemorized, withMemorizedScope } from '@shared/memorized';
 import { FEED_QUIZ_KINDS, FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah, seededRandom, type FeedKind, type FeedQuizKind } from '@shared/quiz/feedQuiz';
 import { answerFeedback } from '@/lib/hooks/useAnswerFeel';
-import { answeredQuestion, dueSeeds, readMissed } from '@shared/quiz/missedQuestions';
+import { answeredQuestion, dueQuestions, readMissed } from '@shared/quiz/missedQuestions';
 import { INTERESTS, interestById, interestOf, itemsOfInterest, narrowedInterests, pickedItems, surpriseMe, withItems, withoutItems, dailyOn, type DailyKind, type FeedCardKind, type ItemKind } from '@shared/interests';
 import { bookmarkKind, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKind';
 import { FORGOT, questionAyat, recited, RECITED, RECITE_SNIPPET, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
@@ -22,8 +22,10 @@ import InTurn from '@/ui/InTurn';
 import { pool as quizPool } from '@shared/quiz/poolReader';
 import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
-import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
-import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_HADITH, KAHF_SLOT, virtueOfDay, prayerSoon, type FeedSlot } from '@shared/homeFeed';
+import { backToVisit, continueAfter, growPicks, savedOfSlot, leftVisit, markFeedSeen, markShown, readFeedSeen, readOpened, readShown, subscribeOpened, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
+import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_HADITH, KAHF_SLOT, virtueOfDay, prayerSoon } from '@shared/homeFeed';
+import { feedRounds, type FeedSlot } from '@shared/feedPlan';
+import { dhikrFits, occasionsNow } from '@shared/adhkarTime';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
@@ -207,7 +209,8 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLater } from '@/lib/hooks/useLater';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { useNow } from '@/lib/hooks/useNow';
-import { runWhenIdle, turnGroup, whenAllCome } from '@/lib/idle';
+import { gate, runWhenIdle, turnGroup, whenAllCome } from '@/lib/idle';
+import { type Signal, useSeenOnScreen } from '@/lib/hooks/useSeenOnScreen';
 import { ayahBookmarkOf, savedMarks, toggleAyahBookmark } from '@shared/ayahBookmarks';
 import { balaghaExampleAt, balaghaExamples, balaghaTerms, itqanAyat } from '@shared/quran/balaghaBooks';
 import { tuhfaPart } from '@shared/tajwid/tuhfaText';
@@ -1640,6 +1643,8 @@ const DRAWS_ANY: Partial<Record<ListKind, (item: string) => boolean>> = {
 export const savable = (kind: SaveKind, item: string) =>
   isPageKind(kind) || (DRAWS_ANY[kind]?.(item) ?? itemsOf(kind).includes(savedItem(kind, item)));
 
+export const homeGate = gate();
+
 let warmed = false;
 function warmFeed(day: number, memorized: Memorized | null) {
   if (warmed) return;
@@ -1652,26 +1657,21 @@ function warmFeed(day: number, memorized: Memorized | null) {
     }),
     () => orderSurahList(),
     ...narrowedInterests(pickedItems.read()).map(forPhone).flatMap(interest => Array.from({ length: FIRST_CARDS }, (_, round) => () => {
-      for (const slot of feedRound([interest], round, day)) {
+      for (const slot of feedRounds([interest], FIRST_CARDS, { day, shown: readShown() })[round]) {
         const book = QUIZ_BOOKS[slot.kind as FeedQuizKind];
         if (slot.quiz && slot.kind !== OPENINGS && (!book || bookState(book) === 'on')) feedRun(slot.kind as QuizTopic, feedQuizSeed(day, round), memorized);
       }
     })),
   ];
-  runWhenIdle(steps, WARM_AFTER, 'home: warm a card kind');
+  runWhenIdle(steps, WARM_AFTER, 'home: warm a card kind', homeGate);
 }
 const WARM_AFTER = 1500;
 
-const continued = new Map<string, string>();
-const continuedListeners = new Set<() => void>();
-let continuedVersion = 0;
-function continueAfter(kind: ListKind, item: string) {
-  continued.set(kind, item);
-  continuedVersion++;
-  continuedListeners.forEach(listener => listener());
-}
-const subscribeContinued = (listener: () => void) => { continuedListeners.add(listener); return () => { continuedListeners.delete(listener); }; };
-const readContinued = () => continuedVersion;
+const dhikrTimes = () => {
+  const place = prayerPlace.get();
+  const now = new Date();
+  return occasionsNow(now, place ? timesFor(place, now, prayerSettings.get()) : null);
+};
 
 function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: string; day: number; palette: Palette }) {
   if (kind in NOTE_OF) return <AyahNotePost kind={NOTE_OF[kind]} id={item} day={day} palette={palette} />;
@@ -1859,8 +1859,11 @@ const STEP_CARDS = INTERESTS.length;
 const SURPRISE_ROOM = 14;
 const FIRST_CARDS = 3;
 
-export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = null, shown = true, refresh = 0 }: { palette: Palette; nearEnd: number;
+export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, topSpace, bottomSpace, only = null, shown = true, refresh = 0 }: { palette: Palette; nearEnd: number;
   screenBottom: () => number;
+  moved: Signal;
+  topSpace: number;
+  bottomSpace: number;
   only?: string | null;
   shown?: boolean;
   refresh?: number }) {
@@ -1879,8 +1882,11 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     wholeLater.afterPaint(() => setWhole(view));
   });
   const [more, setMore] = useState({ view, batches: 0 });
-  const [turns] = useState(turnGroup);
-  const seen = useSyncExternalStore(subscribeFeedSeen, readFeedSeen);
+  const [turns] = useState(() => turnGroup(homeGate));
+  const { seen, lastShown, due: dueNow, occasions } = useMemo(() => ({
+    seen: readFeedSeen(), lastShown: readShown(), occasions: dhikrTimes(),
+    due: dueQuestions(readMissed(), visit).filter(question => quizBookOn(question.kind as FeedQuizKind)),
+  }), [visit, refresh]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit or refresh
   const bookmarks = readBookmarks();
   const saved = useMemo(() => shownBookmarks(bookmarks).filter(item => !isCardBookmark(item.id)), [visit, refresh]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit or refresh
   const savedCards = useMemo(() => shownBookmarks(bookmarks).filter(item => isCardBookmark(item.id)), [visit, refresh]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit or refresh
@@ -1919,7 +1925,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const removedKeys = removed.visit === visit ? removed.keys : new Map<string, readonly ItemKind[]>();
   const showing = new Set(narrowedInterests(picked).map(interest => interest.id));
   const daily = (kind: DailyKind) => dailyOn(picked, kind);
-  const allRounds = useMemo(() => Array.from({ length: batches }, (_, round) => feedRound(active, round, seedDay, others)), [active, others, batches, seedDay]);
+  const allRounds = useMemo(() => feedRounds(active, batches, { day: seedDay, shown: lastShown, due: dueNow, others }), [active, others, batches, seedDay, lastShown, dueNow]);
   const rounds = useMemo(() => (begun ? allRounds : [allRounds[0].slice(0, FIRST_CARDS)]), [begun, allRounds]);
   useOnChange([], () => {
     if (begun) return;
@@ -1928,9 +1934,8 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
       ...LIST_KINDS.filter(kind => kinds.has(kind)).map(kind => () => itemsOf(kind)),
       ...(kinds.has('tree') ? [() => treeOfDay(seedDay)] : []),
       () => setBegun(true),
-    ], 0, 'home: the cards after the first');
+    ], 0, 'home: the cards after the first', homeGate);
   });
-  const missed = useMemo(() => ({ list: readMissed(), at: visit }), [visit]);
   useWhileOpen(() => {
     const listener = AppState.addEventListener('change', state => (state === 'active' ? backToVisit() : leftVisit()));
     return () => listener.remove();
@@ -1946,21 +1951,22 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const trees = useCarried([seedDay, counts.tree, seen, prefer, memorized, visit, view], (previous?: Picks<NonNullable<ReturnType<typeof treeOfDay>>>) =>
     growPicks(previous, [view, seedDay, prefer, memorized], offset => treeOfDay(seedDay, offset), piece => piece.id, seen, counts.tree ?? 0,
       { since: visit, prefer: prefer ? piece => touchesMemorized(piece.keys, memorized) : undefined })).list;
-  const turn = useSyncExternalStore(subscribeContinued, readContinued);
-  const items = useCarried([counts, seedDay, seen, view, visit, turn], (previous?: Partial<Record<ListKind, Picks<string>>>) => {
+  const opened = useSyncExternalStore(subscribeOpened, readOpened);
+  const items = useCarried([counts, seedDay, seen, view, visit, opened, occasions], (previous?: Partial<Record<ListKind, Picks<string>>>) => {
     const out: Partial<Record<ListKind, Picks<string>>> = { ...previous };
     LIST_KINDS.forEach(kind => {
       const need = counts[kind] ?? 0;
       if (!need) return;
       const list = itemsOf(kind);
-      const start = listStart(list, kind, seedDay, continued.get(kind));
-      out[kind] = growPicks(previous?.[kind], [view, seedDay], offset => list[(start + offset) % list.length], item => `${kind}:${item}`, seen, need,
+      const start = listStart(list, kind, seedDay, opened[kind]);
+      const fits = (item: string) => kind !== 'adhkar' || dhikrFits(ADHKAR.find(each => each.id === item)!, occasions);
+      out[kind] = growPicks(previous?.[kind], [view, seedDay], offset => [list[(start + offset) % list.length]].find(fits), item => `${kind}:${item}`, seen, need,
         { since: visit, tries: list.length });
     });
     return out;
   });
   const posts: React.ReactNode[] = [];
-  const rendered: string[] = [];
+  const shownCards = new Map<string, { kind: string; id?: string }>();
   const used: Record<string, number> = {};
   const next = (kind: string) => { const at = used[kind] ?? 0; used[kind] = at + 1; return at; };
   for (let round = 0; round < rounds.length; round++) {
@@ -1976,7 +1982,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
       let item: string | undefined;
       if (slot.quiz) {
         const kind = slot.kind as FeedQuizKind;
-        const seed = dueSeeds(missed.list, kind, missed.at)[at] ?? feedQuizSeed(seedDay, round);
+        const seed = slot.seed ?? feedQuizSeed(seedDay, round);
         key = `q${kind}-${seed}-${round}`;
         post = <FeedQuiz kind={kind} seed={seed} palette={palette} />;
       } else if (slot.kind === 'pair') {
@@ -2001,7 +2007,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
           onUndo={() => setRemoved({ visit, keys: new Map([...removedKeys].filter(([each]) => each !== key)) })} />);
         return;
       }
-      rendered.push(...(item !== undefined && !slot.quiz ? [slot.kind === 'pair' || slot.kind === 'tree' ? item : `${slot.kind}:${item}`] : []));
+      shownCards.set(key, { kind: slot.kind, id: item === undefined || slot.kind === 'pair' || slot.kind === 'tree' ? item : `${slot.kind}:${item}` });
       const menu: CardMenu = {
         kind: slot.kind, item, interest: slot.interest, surprise: slot.surprise,
         notMine: only || !showing.has(slot.interest) || showing.size === 1 ? undefined : () => {
@@ -2025,8 +2031,6 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     }
   }
   if (!only && isKahfDay(now) && daily('kahf')) posts.splice(Math.min(KAHF_SLOT, posts.length), 0, <KahfPost key={`kahf${day}`} palette={palette} />);
-  const renderedKey = rendered.join('\n');
-  useOnChange([renderedKey, shown], () => { if (renderedKey && shown) markFeedSeen(renderedKey.split('\n')); });
   const prayerSoon = usePrayerSoon();
   const soon = daily('prayer') ? prayerSoon : undefined;
   const wanted: Late[] = soon ? [{ key: `pr${soon.key}`, soon }] : [];
@@ -2034,7 +2038,23 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const [late, setLate] = useState<{ visit: number; cards: Placed<Late>[] }>(() => ({ visit, cards: soon ? [{ key: `pr${soon.key}`, soon, after: null }] : [] }));
   if (late.visit !== visit) setLate({ visit, cards: soon ? [{ key: `pr${soon.key}`, soon, after: null }] : [] });
   const top = useRef(0);
+  const marked = useRef(new Set<string>());
   const tops = useRef(new Map<string, number>());
+  const heights = useRef(new Map<string, number>());
+  const { list: cardList, onMove } = useSeenOnScreen({
+    on: shown, moved, top: topSpace, bottom: bottomSpace,
+    boxes: () => [...shownCards.keys()].flatMap(key => {
+      const at = tops.current.get(key);
+      return at === undefined ? [] : [{ key, top: at, height: heights.current.get(key) ?? 0 }];
+    }),
+    onSeen: seenKeys => {
+      const cards = seenKeys.filter(key => !marked.current.has(`${visit}|${key}`));
+      if (!cards.length) return;
+      cards.forEach(key => marked.current.add(`${visit}|${key}`));
+      markFeedSeen(cards.flatMap(key => shownCards.get(key)?.id ?? []));
+      markShown(cards.flatMap(key => shownCards.get(key)?.kind ?? []));
+    },
+  });
   const keys = posts.map(post => String((post as React.ReactElement).key));
   useOnChange([wantedKey, shown], () => {
     if (!shown) return;
@@ -2050,12 +2070,12 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     keys.splice(at, 0, card.key);
   }
   const placed = (i: number) => {
-    const post = <View key={keys[i]} onLayout={event => { tops.current.set(keys[i], event.nativeEvent.layout.y); }}>{posts[i]}</View>;
+    const post = <View key={keys[i]} onLayout={event => { tops.current.set(keys[i], event.nativeEvent.layout.y); heights.current.set(keys[i], event.nativeEvent.layout.height); onMove(); }}>{posts[i]}</View>;
     return <InTurn key={keys[i]} now={i < FIRST_CARDS} group={turns}>{post}</InTurn>;
   };
   return (
     <FeedMemorized.Provider value={memorized}>
-      <View style={{ gap: 14 }} onLayout={event => { top.current = event.nativeEvent.layout.y; markOnce('home feed laid out'); }}>
+      <View ref={cardList} collapsable={false} style={{ gap: 14 }} onLayout={event => { top.current = event.nativeEvent.layout.y; markOnce('home feed laid out'); }}>
         {posts.map((_post, i) => placed(i))}
       </View>
     </FeedMemorized.Provider>
