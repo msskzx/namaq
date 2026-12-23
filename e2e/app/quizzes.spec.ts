@@ -6,7 +6,6 @@ import { surahName as S } from '../../shared/quran/surahNames';
 import { numberVerses, type Poem } from '../../shared/tajwid/poem';
 import poemData from '../../shared/tajwid/tuhfat-al-atfal.json';
 import corpus from '../../shared/quran/quranText/corpus';
-import { openContent } from '../phoneContent';
 import type { BranchAyah } from '../../shared/quran/branches';
 import type { TreeGroup } from '../../shared/quran/phraseTrees';
 import { branchQuestions } from '../../shared/quiz/branchQuestions';
@@ -15,11 +14,10 @@ import { openContent } from '../phoneContent';
 
 test.beforeAll(async () => { await openContent(); });
 
+
 const chapters = numberVerses(poemData as Poem);
 const anyMarkOrder = (title: string) => new RegExp(`^${title.replace(/[\u064B-\u0652]/g, '').split('').join('[\\u064B-\\u0652]*')}[\\u064B-\\u0652]*$`);
 import { backToQuestion, closeSource, drag, expect, firstBoxes, middle, onScreen, open, stored, swipePager, tab, test, writeBlank } from './fixtures';
-
-test.beforeAll(async () => { await openContent(); });
 
 type Run = { questions: { tree: Branch; asked: number[] }[]; current: number };
 

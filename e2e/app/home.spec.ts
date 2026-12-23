@@ -10,15 +10,12 @@ import { HADITH_TERMS } from '../../shared/hadith/bayquniyya';
 import { LATER_CARDS } from '../../mobile/src/lib/later';
 import generated from '../../shared/data/quran/compareCards';
 import corpus from '../../shared/quran/quranText/corpus';
-import { openContent } from '../phoneContent';
 import { dailyPair } from '../../shared/dailyPick';
 import { compareMatrixOnly } from '../../shared/quran/compareViews';
 import type { StoredCards } from '../../shared/quran/compareCards';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { FEED_QUIZ_NAMES } from '../../shared/quiz/feedQuiz';
 import { openContent } from '../phoneContent';
-
-test.beforeAll(async () => { await openContent(); });
 
 test.beforeAll(async () => { await openContent(); });
 
