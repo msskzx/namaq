@@ -256,10 +256,10 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 315,
+  "line": 339,
   "owner": "CompareCard",
   "key": "onPress",
-  "label": "افتح في المتشابهات",
+  "label": "افتح في متشابهات القرآن",
   "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
@@ -3878,7 +3878,7 @@
  },
  {
   "file": "mobile/src/components/WordSheet.tsx",
-  "line": 124,
+  "line": 105,
   "owner": "WordView",
   "key": "open",
   "label": null,
