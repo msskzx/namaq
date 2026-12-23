@@ -1,14 +1,7 @@
 # Extraction checklist
 
-This is the checklist an agent follows end to end when reading a source entry
-into a batch: what to look for while reading, where each thing goes, and how
-to verify nothing was missed before requesting approval. `AGENTS.md` points
-here; this document carries the detail AGENTS.md only summarizes.
-
-**Every batch runs this**, not just a subject's first reading. Existing
-batches published before this checklist existed are not being swept
-retroactively — that is a separate, deliberately scoped pass the user
-triggers, not something to run unprompted against old batches.
+Use this checklist on each reading of a source entry. Revisit older entries
+only when the owner requests a separate pass.
 
 ```mermaid
 flowchart TB
@@ -23,11 +16,8 @@ flowchart TB
 
 Two real gaps shipped before this checklist did:
 
-- **`volumeNumber` missing on ten batches** — each one passed
-  `history:validate` cleanly (the field is schema-valid whether present or
-  not), but the reader filed every one of them under "entries with no
-  assigned volume" instead of the book's own contents, since nothing
-  infers a volume from the printed page number. Fixed in
+- Ten entries lacked a volume. Validation accepted them, but the reader
+  could not place them in the book's contents. Fixed in
   [PR #100](https://github.com/msskzx/namaq/pull/100).
 - **Hamzah ibn Abd al-Muttalib's nasab** — his profile's graph pane showed
   only a `PATERNAL_UNCLE` tie to the Prophet, no `SON`/`FATHER` edge to his
@@ -47,30 +37,15 @@ the text nine separate times. The order below is the order these things
 typically appear in a سير أعلام النبلاء-style entry; a different source may
 order them differently, but the same seven things are worth watching for.
 
-Most entries are terse, so most of the seven items usually come back
-absent — that's a normal outcome, not a failure, but confirming it by
-close-reading four wives-sized haystacks a batch turns out empty is slow.
-Before the close read, grep the account's pages for each item's own
-trigger words (`تزوج`, `امرأة`, `زوج` for wives; `أخو`, `أخت`, `شقيق` for
-siblings; a physical-description phrase pattern like `كان طويلا`/`أسمر`
-for appearance) — a clean miss across every page is enough to mark
-`notInSource` without re-reading line by line, and a hit is where the
-close read earns its time.
+Search the pages for trigger words such as `تزوج`, `امرأة` and `زوج` for
+wives, `أخو`, `أخت` and `شقيق` for siblings, or `كان طويلا` and `أسمر` for
+appearance. Check the surrounding passage for each hit.
 
-Two of the nine things a batch is responsible for are not "may or may not
-be in the source" — they always apply to whatever *was* extracted, so they
-have no absent state:
+Every entry needs its edition, volume, printed pages and source location.
+Every assertion needs a citation. See the historical evidence rules in
+[AGENTS.md](../AGENTS.md).
 
-- **Source text and its detail** — printed page(s), edition/volume, the
-  extraction URL, `accessedAt`. See "Source text detail" below.
-- **Claims** — every asserted value needs a citation; see
-  [AGENTS.md](../AGENTS.md)'s Historical evidence data section and
-  `history:validate`'s enforcement (below).
-
-The other seven are content the source may or may not state. For each, if
-the entry is read fully and the source is silent, that is a legitimate
-outcome — record it as such (see "Recording what was found") rather than
-leaving it unchecked.
+After reading the entry, record any omissions under "Confirming absence" below.
 
 ### 1. Nasab (النسب) — usually the opening line
 
@@ -108,7 +83,7 @@ statement, with the speaker named wherever the words are not al-Dhahabi's own
 A `HUSBAND`/`WIFE` relation, recorded only when the **subject's own account
 page** states it — checking the wife's own entry too (when she has one) is
 a good cross-reference if it's already in scope, but is not a blocking
-requirement; it would create ordering dependencies between batches that
+requirement; it would create ordering dependencies between entries that
 aren't worth the coupling.
 
 ### 6. Brothers / sisters (الإخوة والأخوات) — wherever lineage or shared events surface them
@@ -120,15 +95,15 @@ enough for `BROTHER`/`SISTER`** — see the note on Abd al-Muttalib's
 children below.
 
 Scope this to what the subject's own entry (or another source already in
-scope for this batch) surfaces — **not** a proactive sweep of every
+scope for this reading) surfaces — **not** a proactive sweep of every
 possible sibling pairing. A full-family reconciliation (e.g. working out
 every one of Abd al-Muttalib's 13 children's sibling ties to each other) is
 its own project, scoped separately, not something every single-subject
-batch is expected to produce. As of this writing, 12 of Abd al-Muttalib's
+reading is expected to produce. As of this writing, 12 of Abd al-Muttalib's
 13 children with profiles have no sibling edge to each other at all
 (`BROTHER`/`SISTER`/`HALF_BROTHER`/`HALF_SISTER` are all defined relation
 types in `src/lib/relationship/categories.ts` but unused for this family) —
-a known gap, not something a routine batch needs to fix.
+a known gap, not something a routine reading needs to fix.
 
 ### Dates (in a span-model unit)
 
@@ -146,14 +121,10 @@ identified as an agent.
 
 ### 7. Source text detail (always required, no absent state)
 
-- Printed page number(s) per page (`printedPage`).
-- The volume this account/page is bound in (`volumeNumber`) — **required
-  whenever the source is multi-volume**, per its declared `volumes` list in
-  `data/history/sources/<source>/source.json`. This is the exact field that
-  went missing on ten batches; see "Why this exists" above. `history:validate` checks that
-  a declared `volumeNumber` matches a real volume, but does **not** check
-  that one was declared at all, so read it off the page yourself.
-- `extractionUrl` and `accessedAt` on every account and citation.
+- Read the volume and printed page from the edition. Check the volume
+  against `data/history/sources/<source>/source.json`. A page number alone
+  cannot identify a volume.
+- Keep the extraction URL and access date in the work's summary.
 
 ## Recording what was found
 
@@ -173,22 +144,9 @@ statement whose spans quote the book. The person is a record in `data/entities/p
 
 ### Confirming absence
 
-If the entry is read in full and one of the seven content items genuinely
-is not there, mark it on the account in `batch.json`:
-
-```json
-{
-  "sourceSlug": "siyar-alam-al-nubala-risalah",
-  "subjectSlug": "example-slug",
-  "notInSource": ["wives", "manaqeb"]
-}
-```
-
-`notInSource` is enum-validated by `history:validate` against exactly the
-seven content items (`fullName`, `kunya`, `appearance`, `manaqeb`, `nasab`,
-`wives`, `siblings`) — a typo fails validation loudly rather than silently
-passing as "checked." This is what tells "checked, genuinely absent" apart
-from "nobody checked."
+After reading the whole entry, list the items the source omits in the
+work's `summary.md`, with the entry and pages checked. Leave unchecked
+items open. Silence in one entry cannot establish a negative claim.
 
 ## Verification — run before requesting review
 
@@ -201,37 +159,9 @@ npm run data:check
 file into SQLite with foreign keys, so a tie to a person with no record fails there. Neither can tell an item the
 source leaves out from one nobody read: that is the walkthrough's job.
 
-## Everything already enforced elsewhere
-
-The items below fail loudly at `history:validate`, `model:check`, `data:check` or `catalog:validate` time
-regardless of this checklist — restated here as a one-line pointer, not in
-full, so this document doesn't drift out of sync with the actual schema:
-
-- Page sequence gaps/duplicates, missing page files, empty page files —
-  `history:validate` (`src/lib/history/batchSchema.ts`).
-- A claim naming neither a `field` nor a `relationshipType` ("orphan
-  claims") — `history:validate`.
-- A relationship claim with only some of
-  `relationshipType`/`relatedSubjectKind`/`relatedSubjectSlug` set —
-  `history:validate`.
-- A citation whose `passageAnchor` doesn't resolve to a declared passage,
-  or duplicate anchors — `history:validate`.
-- `volumeNumber` (when declared) not matching a volume the source declares
-  — `history:validate`. (Declaring one at all is this checklist's job, not
-  the validator's — see item 7 above.)
-- `history:validate` also prints a non-blocking reminder line for any
-  PERSON account with zero `notInSource` items — it can't know whether
-  the walkthrough was done, only that nothing was marked
-  absent, so it nudges rather than fails. A genuinely thorough entry
-  quiets it the normal way: by marking whatever really is absent.
-- A tie to a person with no record in `data/entities/people` — `data:check`.
-- A battle participation status not valid for its relation type (e.g.
-  `ABSENT_EXCUSED` on a `PARTICIPATED_IN` relation) — `catalog:validate`.
-- Every cited value needing a non-empty `claims` provenance, resolvable
-  against an **approved** batch's claim keys — `catalog:validate`.
-- A carried-forward, uncited seed value must be marked
-  `legacy-unreviewed`, never invented a citation — see AGENTS.md's
-  Historical evidence data section (convention, not a script check).
+Run `npm run catalog:validate` to check cited catalog values against the
+selected passages. Keep uncited seed values marked `legacy-unreviewed`.
+`npm run catalog:ledger` lists the values that still need evidence.
 
 ## Other precedent to know about before extracting family relations
 

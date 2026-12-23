@@ -11,8 +11,8 @@ with mentions, identifications and assertions pointing at them. **Entities**
 under `data/entities/` give each person, title, battle, event and place a key;
 the battle, event and place records still carry their catalog values (read by
 `loadCatalog`) until step 5 moves those values into the model. **The catalog**
-under `data/catalog/` keeps utterances and orderings. **History batches** under
-`data/history/` hold source editions and the stored printed pages.
+under `data/catalog/` keeps utterances and orderings. The **page store** under
+`data/history/sources/` holds the editions and their printed pages.
 
 ```mermaid
 flowchart TB
@@ -47,56 +47,39 @@ retired seeds cannot supply historical evidence: a value that was only in a
 seed is `legacy-unreviewed`, never evidence.
 
 
-## History batches
+## Historical evidence
 
-The source text and a batch's own evidence are two separate authored trees
-now ([source-page-store.md](plans/source-page-store.md);
-[ADR 0018](adr/0018-a-page-belongs-to-the-edition.md)):
+Each page belongs to its [edition](adr/0018-a-page-belongs-to-the-edition.md).
+`data/history/sources/<source>/source.json` names the edition and its volumes.
+The author's text is in `v<N>/<printedPage>.md`. The editor's notes are in
+`v<N>/<printedPage>.notes.md`. An anchor such as `4/23-p17` identifies
+the seventeenth paragraph on printed page 23 of volume 4.
 
-| Path | Holds |
-| --- | --- |
-| `data/history/sources/<source>/source.json` | The edition, once: title, editor, digital host, and every volume's `number` and printed-page extent |
-| `data/history/sources/<source>/v<N>/<printedPage>.md` | One printed page of the work's own text, referenced by every batch whose entry touches it |
-| `data/history/sources/<source>/v<N>/<printedPage>.notes.md` | That page's editorial footnotes |
-| `data/history/batches/<batch>/batch.json` | Accounts (spans of pages) and claims with their citations |
-| `data/history/batches/<batch>/summary.md` | The review summary |
+The graph reads assertions from `data/works/` and resolves identities in
+`data/entities/`. Catalog citations select words from the stored edition
+by page hash and character range. The research archive in
+`data/graph/decisions/history/` retains earlier claims and their origins.
+Run `node --import tsx scripts/graph/evaluation/historyLedger.ts` to compare
+them with the model and see the reasons for outstanding holds in
+`.cache/graph/history-ledger.json`. Archive approval flags describe the
+original revisions. They grant no approval to a new reading.
 
-A batch no longer carries page text or its own copy of the source's
-bibliographic fields — it names a page by volume and printed page, and
-`loadBatch` reads the manifest and the pages a batch's accounts actually
-name. `batchRevision` hashes only the batch's own content (its accounts and
-claims), not the store: a page is published on its own, independent of any
-batch that cites it.
+For a historical claim, find its key in `claims.jsonl`. The ordered counts
+in `origins.json` link each group of rows to the directory at the recorded
+commit. The old directory names also identify rows in saved research
+comparisons. No command checks out that commit or reads the old files.
 
-### What batch.json holds
-
-Four record types, defined in `src/lib/history/batchSchema.ts`. Rows below
-name the required fields; every record also accepts optional bibliographic
-and locator fields.
-
-| Record | Identifies | Required fields |
-| --- | --- | --- |
-| Account | One subject's entry in one source | `sourceSlug`, `subjectKind`, `subjectSlug`, `extractionUrl`, `accessedAt`, `pages` |
-| Page | One printed page the account's run covers | `sequence`, `printedPage` |
-| Claim | One assertion about a subject | `key`, `subjectKind`, `subjectSlug`, `assertion`, `citations` |
-| Citation | Where a claim is supported | `sourceSlug`, `extractionUrl`, `excerptArabic`, `accessedAt` |
-
-A claim carries `field` when it supports a recorded profile value, or
-`relationshipType` with a related subject when it supports an edge; a claim
-with neither is a biographical statement. A citation's `passageAnchor` names
-`<volume>/<printedPage>-p<n>`, the *n*th paragraph of that store page —
-derived from the page's own paragraph order, never declared. An account
-whose entry crosses a volume names the volume per page (`23-p9` in Talhah's
-case became `4/23-p17` once the anchor carried its real volume); every other
-page takes its account's own `volumeNumber`.
+An exact reference selects a slice of a hashed printed page. A `query`
+keeps the original wording for investigation when a single paragraph
+could not be verified. It supplies no evidence to the phone. The ledger
+compares each source, range and claim with the archived revision, lists
+missing identities and keeps disputed claims on hold. Add new readings
+to the model or catalog selections. Keep the historical comparison fixed.
 
 ### Sweep: is each stored page the whole printed page?
 
 A store page can silently hold only one entry's half of a printed page that
-carries two, because the store was first seeded out of each batch's own
-account pages rather than from the printed page itself. `history:validate`
-does not catch this: it checks that an anchor names a paragraph that exists,
-not that the stored page is the complete printed page. Seven such pages were
+carries two. Checking a paragraph anchor alone cannot catch this. Seven such pages were
 found by chance in the batches landed 2026-10-01 (`v4/320`, `v4/321`,
 `v4/324`, `v4/330`, `v4/334` half-filled; `v4/322`, `v4/323` absent).
 
@@ -141,12 +124,11 @@ changed.
 
 ### Extraction
 
-`npm run history:extract` reads Shamela's reading pages and writes one
-account's page run into the store, then adds the account to an existing
-batch. It takes `--book`, `--from`, `--to`, `--out`, `--subject-slug`,
-`--source-slug` and `--volume`, and optionally `--subject-kind`,
-`--start-anchor`, `--end-anchor`, `--notes-start-marker`, `--notes-end-marker`
-and `--accessed-at`.
+`npm run history:extract -- --book <id> --from <first> --to <last> --source-slug <edition> --volume <number>`
+reads Shamela pages by digital page ID and writes them to the page store.
+Optional bounds are `--start-anchor`, `--end-anchor`, `--notes-start-marker`
+and `--notes-end-marker`. Check shared pages against the complete edition
+before citing them.
 
 From each page it takes the work's text out of the `.nass` element as anchored
 paragraphs, splits at the horizontal rule so the edition's footnotes land in the
@@ -159,54 +141,16 @@ following one's. If the store already holds a page (another entry claimed it
 first), the extractor leaves it alone and logs that the two need merging by
 hand rather than overwriting one entry's text with the other's.
 
-The extractor stops at the account. The source manifest, claims, citations,
-confidence and review status are authored by hand, and the batch must already
-exist with an account whose `sourceSlug` matches, so extraction cannot start
-a batch from nothing.
-
-```mermaid
-flowchart TB
-  shamela["Shamela reading pages"]
-  subgraph extracted["Written by history:extract"]
-    md["sources/&lt;source&gt;/v&lt;N&gt;/&lt;page&gt;.md<br/>&lt;page&gt;.notes.md"]
-    accounts["batch.json: accounts<br/>(span of pages)"]
-  end
-  subgraph byhand["Written by hand"]
-    manifest["sources/&lt;source&gt;/source.json"]
-    claims["batch.json: claims<br/>with their citations"]
-    summary["summary.md"]
-  end
-
-  shamela --> extracted
-  extracted --> validate["npm run history:validate"]
-  byhand --> validate
-  validate --> approval["approval recorded<br/>against the revision hash"]
-```
-
-### Validate and approve
-
-`npm run history:validate` checks that every citation names a declared source,
-carries a working extraction link and an Arabic excerpt, and points at a passage
-some page declares. It reports every problem it finds rather than stopping at the
-first.
-
-`npm run history:approve` records the revision hash the batch was approved at.
-Any edit after approval changes the hash and needs approving again. Approval
-permits publication and says nothing about whether the content was checked,
-which is what each claim's review status records
-([review independent of visibility](adr/0008-separate-review-from-visibility.md)).
-
-Files are the source of truth.
+Record the source manifest and model the evidence separately. Run
+`npm run model:check`, `npm run data:check` and `npm run catalog:validate`.
+The [extraction checklist](extraction-checklist.md) covers the reading and
+verification steps.
 
 ### Authoring a claim
 
-A claim is authored only when it backs a value the model holds today: a
-profile field, a title assignment, a participation, an event link, or a
-person relation. `npm run history:validate` rejects a claim naming neither a
-field nor a relationship, since the complete entry is already stored page by
-page with anchored paragraphs — a claim backing nothing is a second copy of
-text, not evidence a reader can check a value against. A statement the model
-has no shape for stays in the pages until the model grows one.
+A claim backs a value the model holds, such as a profile field, title
+assignment, participation, event link or relation. Keep other statements
+in the source pages until the model can represent them.
 
 One citation record represents one meaningful selection from one source
 account, not one page or extracted paragraph. Join sentence fragments split
@@ -227,21 +171,10 @@ create graph nodes or edges for people mentioned only as narrators.
 
 ### Review status
 
-Each claim carries one of three review statuses: Not reviewed, In review, or
-Reviewed. Legacy information with no review record starts Not reviewed.
-Recorded data stays public regardless of its status — review status is not a
-visibility gate ([review independent of visibility](adr/0008-separate-review-from-visibility.md)).
-
-Publishing and reviewing are two separate actions and neither implies the
-other. Approving for publication (the previous section) records the current
-revision in the batch's approval block; it says nothing
-about whether anyone read the content. Marking reviewed sets a claim's
-review status, one claim at a time, after comparing the assertion against
-the passage it cites — only an explicit instruction to "mark this batch as
-reviewed" does this, via `npm run history:review -- <batch dir>` (dry run)
-and `-- --apply`. Reading the batch, discussing corrections, or approving it
-does not imply that instruction. A published batch whose claims
-are all Not reviewed is an honest state.
+Publication and scholarly review are [independent](adr/0008-separate-review-from-visibility.md).
+A reader compares each assertion with its source. Only the owner's explicit
+instruction authorizes marking it reviewed. Discussion or publication
+alone leaves its review status unchanged.
 
 ### Where the existing seed data stands
 
@@ -252,15 +185,10 @@ worthless: the values are probably what the book says, and nothing in the
 repository shows where. Their values moved into the catalog as
 `legacy-unreviewed`, and the seeds are gone.
 
-A value carried into the catalog that no batch supports yet is marked
-`legacy-unreviewed`: in use, with its evidence owed, which is a normal state
-and not a defect. A batch covering a subject visits every legacy value on it
-and resolves each one of three ways: promoted to a cited claim, left legacy
-because the entry is silent, or flagged as a contradiction in `summary.md` —
-two extractions from one book disagreeing means one misread, so it is
-reported rather than silently overwritten. `npm run catalog:ledger` lists
-every value whose evidence is owed; `-- --batch <dir>` narrows it to the
-subjects a batch speaks about.
+Run `npm run catalog:ledger` to list the values whose evidence is owed.
+Read each legacy value for the subject. Cite it when supported, keep it
+marked `legacy-unreviewed` where the entry is silent, and record conflicting
+readings in the work's `summary.md`.
 
 ### Companion scope
 
@@ -294,7 +222,7 @@ taken in; الطبقة الثانية opens at page 3440 and ends the first taba
 **The skip is by person, not by block, and a contested صحبة is taken in
 rather than left out** — نزداد خيراً بمعرفة الرجال. The two costs are not
 equal: including someone another work places outside the Companions costs a
-subject whose status is recorded honestly (the batch's `summary.md` states
+subject whose status is recorded honestly (the work's `summary.md` states
 who holds what); excluding a real Companion costs a silent hole — nothing
 downstream points at a subject that was never authored.
 
@@ -328,10 +256,8 @@ footnotes, which is the practical way into them: where a note sends you, that
 book has something the Siyar left out. Distinguish the work and consulted
 edition from the website hosting it.
 
-Eligible is not in use: no fact needs all eleven, and every batch today draws
-on سير أعلام النبلاء alone. A second book enters by becoming a source account
-with its own extracted pages, anchors and citations, never by being consulted
-behind a Siyar citation.
+Cite each book that supports the claim. Keep its edition, pages and
+passages separate from those of the Siyar.
 
 Extraction host: Shamela (`shamela.ws`), verified to retain editorial
 footnotes. A source is the work and edition, not the site hosting it — check
@@ -468,7 +394,7 @@ For the phone, [presentBiographies](../scripts/app/biographies.ts) collects ties
 The validation database loads each claim key the catalog cites into `claim`. The Siyar reader checks page hashes
 and reads the selected words into `claim_quote` from the stored edition. The selections live in
 `data/graph/readings/catalog-passages.json` and `utterance-context.json`. An ordering can also cite a model
-span directly. The CLI (`npm run catalog:validate`) still checks batch publication approvals separately.
+span directly. `npm run catalog:validate` verifies those references.
 
 A battle entry links to its claims through `event_person_claim`. Al-Bukhari's list keeps the words that name
 each person (`named_in.entry`). The view

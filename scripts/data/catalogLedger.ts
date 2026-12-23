@@ -1,42 +1,16 @@
 import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
 import { awaitingEvidence, catalogProvenance } from '../../src/lib/catalog/provenance';
-import { loadBatch } from '../../src/lib/history/loadBatch';
-
-function option(name: string) {
-  const index = process.argv.indexOf(`--${name}`);
-  return index === -1 ? undefined : process.argv[index + 1];
-}
-
-function batchSubjects(dir: string) {
-  const { batch } = loadBatch(dir);
-  const directory: Record<string, string> = { PERSON: 'people', BATTLE: 'battles', EVENT: 'events', TITLE: 'titles' };
-  return new Set([
-    ...batch.accounts.map((account) => `${directory[account.subjectKind]}/${account.subjectSlug}`),
-    ...batch.claims.map((claim) => `${directory[claim.subjectKind]}/${claim.subjectSlug}`),
-    ...batch.claims
-      .filter((claim) => claim.relatedSubjectKind && claim.relatedSubjectSlug)
-      .map((claim) => `${directory[claim.relatedSubjectKind!]}/${claim.relatedSubjectSlug}`),
-  ]);
-}
 
 async function main() {
   const catalog = await loadCatalog();
   const all = catalogProvenance(catalog);
-  let owed = awaitingEvidence(catalog);
+  const owed = awaitingEvidence(catalog);
 
-  const batchDir = option('batch');
-  if (batchDir) {
-    const subjects = batchSubjects(batchDir);
-    owed = owed.filter((value) => subjects.has(value.subject));
-    console.log(`${batchDir} covers ${[...subjects].join(', ')}`);
-  } else {
-    console.log(
-      `catalog: ${catalog.battles.length} battles, ${catalog.events.length} events, ` +
+  console.log(
+    `catalog: ${catalog.battles.length} battles, ${catalog.events.length} events, ` +
       `${catalog.utterances.length} utterances`,
-    );
-  }
-
-  console.log(`values: ${all.length - awaitingEvidence(catalog).length} cited, ${owed.length} awaiting evidence`);
+  );
+  console.log(`values: ${all.length - owed.length} cited, ${owed.length} awaiting evidence`);
   if (owed.length === 0) return;
 
   const bySubject = new Map<string, string[]>();

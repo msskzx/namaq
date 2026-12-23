@@ -139,7 +139,7 @@ export function settledTies<T extends { to?: string; slug?: string; disputed?: t
   return ties.filter(tie => !(tie.link?.disputed ?? tie.disputed));
 }
 
-export const TITLE_COUNTS: Record<string, number> = { 'the-ten-promised-paradise': 10, 'the-six-of-the-shura': 6, naqib: 12 };
+export const TITLE_COUNTS: Record<string, number> = { 'the-ten-promised-paradise': 10, 'the-six-of-the-shura': 6, naqib: 12, 'mother-of-believers': 11, 'daughter-of-prophet': 4 };
 
 function noted(id: string, sure: readonly Tie[], sources: QuizSource[]): { note?: RingNote; sources: QuizSource[] } {
   const note = RING_NOTES[id];

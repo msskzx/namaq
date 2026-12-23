@@ -12,23 +12,23 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
+- [سؤال من البحث](quiz-found.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [البحث](search.md)
 - [شبكة الصلات](between.md)
 - [الترجمة](person.md)
 - [الصلات](ties.md)
-- [سؤال من البحث](quiz-found.md)
-- [عادت إليك](quiz-missed.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [العلم](quiz-science.md)
 - [التراجم](tarajim.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:22](../../mobile/src/components/tarajim/PersonCards.tsx#L22) |
+| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:34](../../mobile/src/components/tarajim/PersonCards.tsx#L34) |
 
 ## Sheets
 

@@ -1,0 +1,1172 @@
+{
+  "commit": "cd3c93954de4f14a1087250c646a9d705615cdee",
+  "path": "data/history/batches",
+  "origins": [
+    {
+      "dir": "aban-ibn-said",
+      "approval": {
+        "approved": true,
+        "revision": "1ab4812693c2dc36"
+      },
+      "people": [
+        "aban-ibn-said"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "abbad-ibn-bishr",
+      "approval": {
+        "approved": true,
+        "revision": "cd58a2fb5e3dec0a"
+      },
+      "people": [
+        "abbad-ibn-bishr"
+      ],
+      "count": 10
+    },
+    {
+      "dir": "abdullah-ibn-abdullah-ibn-al-harith-ibn-nawfal",
+      "approval": {
+        "approved": true,
+        "revision": "a95414e67d2a9b47"
+      },
+      "people": [
+        "abdullah-ibn-abdullah-ibn-al-harith-ibn-nawfal"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "abdullah-ibn-abdullah-ibn-ubayy",
+      "approval": {
+        "approved": true,
+        "revision": "afb2fd0d640c2177"
+      },
+      "people": [
+        "abdullah-ibn-abdullah-ibn-ubayy"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "abdullah-ibn-al-harith-ibn-abd-al-muttalib",
+      "approval": {
+        "approved": true,
+        "revision": "36100989965bd707"
+      },
+      "people": [
+        "abdullah-ibn-al-harith-ibn-abd-al-muttalib"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "abdullah-ibn-al-harith-ibn-nawfal",
+      "approval": {
+        "approved": true,
+        "revision": "b01259bfb406f1f5"
+      },
+      "people": [
+        "abdullah-ibn-al-harith-ibn-nawfal"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "abdullah-ibn-amr-ibn-haram",
+      "approval": {
+        "approved": false,
+        "revision": "9f66594bbc12cb76",
+        "reason": "approval covers revision 4d6e586aa203c75d, but the files are now 9f66594bbc12cb76"
+      },
+      "people": [
+        "abdullah-ibn-amr-ibn-haram"
+      ],
+      "count": 9
+    },
+    {
+      "dir": "abdullah-ibn-mazun-al-jumahi",
+      "approval": {
+        "approved": true,
+        "revision": "f6648964c18df124"
+      },
+      "people": [
+        "abdullah-ibn-mazun-al-jumahi"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "abdullah-ibn-rawahah",
+      "approval": {
+        "approved": true,
+        "revision": "61a37c68d0a8765b"
+      },
+      "people": [
+        "abdullah-ibn-rawahah"
+      ],
+      "count": 8
+    },
+    {
+      "dir": "abdullah-ibn-suhail",
+      "approval": {
+        "approved": true,
+        "revision": "1920a8d75470f1e3"
+      },
+      "people": [
+        "abdullah-ibn-suhail"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "abdur-rahman-ibn-awf",
+      "approval": {
+        "approved": true,
+        "revision": "d76576d2729c70bd"
+      },
+      "people": [
+        "abdur-rahman-ibn-awf"
+      ],
+      "count": 21
+    },
+    {
+      "dir": "abu-abs",
+      "approval": {
+        "approved": true,
+        "revision": "9e4ec29fd97b948a"
+      },
+      "people": [
+        "abu-abs"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "abu-al-as-ibn-ar-rabia",
+      "approval": {
+        "approved": true,
+        "revision": "f8becf43571a89a8"
+      },
+      "people": [
+        "abu-al-as-ibn-al-rabi"
+      ],
+      "count": 4
+    },
+    {
+      "dir": "abu-al-haytham-ibn-at-tayyihan",
+      "approval": {
+        "approved": true,
+        "revision": "870a6dab9f9b93c1"
+      },
+      "people": [
+        "abu-al-haytham-ibn-at-tayyihan"
+      ],
+      "count": 11
+    },
+    {
+      "dir": "abu-bardah-ibn-niyar",
+      "approval": {
+        "approved": true,
+        "revision": "87937ead5eee6dff"
+      },
+      "people": [
+        "abu-bardah-ibn-niyar"
+      ],
+      "count": 10
+    },
+    {
+      "dir": "abu-dharr-al-ghifari",
+      "approval": {
+        "approved": true,
+        "revision": "976bc1198c7f32f3"
+      },
+      "people": [
+        "abu-dharr-al-ghifari"
+      ],
+      "count": 14
+    },
+    {
+      "dir": "abu-dujanah-al-ansari",
+      "approval": {
+        "approved": true,
+        "revision": "8a79dc9a7f60e899"
+      },
+      "people": [
+        "abu-dujanah-al-ansari"
+      ],
+      "count": 9
+    },
+    {
+      "dir": "abu-hudhayfah",
+      "approval": {
+        "approved": true,
+        "revision": "08f1dcc47d658622"
+      },
+      "people": [
+        "abu-hudhayfah"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "abu-jandal",
+      "approval": {
+        "approved": true,
+        "revision": "f5a9f13f1223649a"
+      },
+      "people": [
+        "abu-jandal"
+      ],
+      "count": 8
+    },
+    {
+      "dir": "abu-salamah-ibn-abd-al-asad",
+      "approval": {
+        "approved": true,
+        "revision": "199c20ef6549f7a6"
+      },
+      "people": [
+        "abu-salamah"
+      ],
+      "count": 5
+    },
+    {
+      "dir": "abu-sufyan-ibn-al-harith",
+      "approval": {
+        "approved": true,
+        "revision": "04f45ab980c6ac7e"
+      },
+      "people": [
+        "abu-sufyan-ibn-al-harith"
+      ],
+      "count": 14
+    },
+    {
+      "dir": "abu-sufyan-ibn-harb",
+      "approval": {
+        "approved": true,
+        "revision": "389320c2ed980747"
+      },
+      "people": [
+        "abu-sufyan-ibn-harb"
+      ],
+      "count": 19
+    },
+    {
+      "dir": "abu-talha-al-ansari",
+      "approval": {
+        "approved": true,
+        "revision": "fe09856a2081aeba"
+      },
+      "people": [
+        "abu-talha-al-ansari"
+      ],
+      "count": 18
+    },
+    {
+      "dir": "abu-ubaydah-pilot",
+      "approval": {
+        "approved": false,
+        "revision": "afd62f8cbd8537c7",
+        "reason": "approval covers revision 5f4c5786ce0d566b, but the files are now afd62f8cbd8537c7"
+      },
+      "people": [
+        "abu-ubaydah-ibn-al-jarrah"
+      ],
+      "count": 16
+    },
+    {
+      "dir": "aisha-bint-abi-bakr",
+      "approval": {
+        "approved": true,
+        "revision": "307a93f855f32e77"
+      },
+      "people": [
+        "aisha-bint-abi-bakr"
+      ],
+      "count": 10
+    },
+    {
+      "dir": "al-abbas-ibn-abd-al-muttalib",
+      "approval": {
+        "approved": true,
+        "revision": "71e3f1224565275a"
+      },
+      "people": [
+        "al-abbas-ibn-abd-al-muttalib"
+      ],
+      "count": 15
+    },
+    {
+      "dir": "al-ala-ibn-al-hadrami",
+      "approval": {
+        "approved": true,
+        "revision": "3e55da6f52423fe9"
+      },
+      "people": [
+        "al-ala-ibn-al-hadrami"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "al-ashath-ibn-qais",
+      "approval": {
+        "approved": true,
+        "revision": "9cd0f8dc897f9245"
+      },
+      "people": [
+        "al-ashath-ibn-qais"
+      ],
+      "count": 10
+    },
+    {
+      "dir": "al-baraa-ibn-malik",
+      "approval": {
+        "approved": true,
+        "revision": "996ef1acc52560e4"
+      },
+      "people": [
+        "al-baraa-ibn-malik"
+      ],
+      "count": 8
+    },
+    {
+      "dir": "al-baraa-ibn-marur",
+      "approval": {
+        "approved": true,
+        "revision": "293d4b46757ed2e8"
+      },
+      "people": [
+        "al-baraa-ibn-marur"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "al-hakam-ibn-abi-al-as",
+      "approval": {
+        "approved": true,
+        "revision": "2b51d076033f8557"
+      },
+      "people": [
+        "al-hakam-ibn-abi-al-as"
+      ],
+      "count": 5
+    },
+    {
+      "dir": "al-harith-ibn-nawfal",
+      "approval": {
+        "approved": true,
+        "revision": "19478e0469c776e2"
+      },
+      "people": [
+        "al-harith-ibn-nawfal"
+      ],
+      "count": 3
+    },
+    {
+      "dir": "al-kilabiyyah",
+      "approval": {
+        "approved": true,
+        "revision": "9077fd6444c151a6"
+      },
+      "people": [
+        "al-kilabiyyah"
+      ],
+      "count": 3
+    },
+    {
+      "dir": "amir-ibn-al-bukayr",
+      "approval": {
+        "approved": true,
+        "revision": "5c0a542088e147d0"
+      },
+      "people": [
+        "amir-ibn-al-bukayr"
+      ],
+      "count": 4
+    },
+    {
+      "dir": "amr-ibn-al-jumuh",
+      "approval": {
+        "approved": true,
+        "revision": "588d3c994dc2a85b"
+      },
+      "people": [
+        "amr-ibn-al-jumuh"
+      ],
+      "count": 9
+    },
+    {
+      "dir": "amr-ibn-said-al-umawi",
+      "approval": {
+        "approved": true,
+        "revision": "2ac786dc65910167"
+      },
+      "people": [
+        "amr-ibn-said-al-umawi"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "aqil-ibn-abi-talib",
+      "approval": {
+        "approved": true,
+        "revision": "f13340ba7a548a4c"
+      },
+      "people": [
+        "aqil-ibn-abi-talib"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "aqil-ibn-al-bukayr",
+      "approval": {
+        "approved": true,
+        "revision": "030d31c7b04b6c74"
+      },
+      "people": [
+        "aqil-ibn-al-bukayr"
+      ],
+      "count": 4
+    },
+    {
+      "dir": "arwa-bint-abd-al-muttalib-siyar175",
+      "approval": {
+        "approved": false,
+        "revision": "310d8ada5cd5ced3",
+        "reason": "the batch has no recorded approval"
+      },
+      "people": [
+        "arwa-bint-abd-al-muttalib"
+      ],
+      "count": 3
+    },
+    {
+      "dir": "as-saib-ibn-uthman",
+      "approval": {
+        "approved": true,
+        "revision": "f0ee3af063209177"
+      },
+      "people": [
+        "as-saib-ibn-uthman"
+      ],
+      "count": 4
+    },
+    {
+      "dir": "asad-ibn-zurarah",
+      "approval": {
+        "approved": true,
+        "revision": "1a8e4e92663fb9f3"
+      },
+      "people": [
+        "asad-ibn-zurarah"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "asma-bint-al-numan-al-kindiyyah",
+      "approval": {
+        "approved": true,
+        "revision": "7562e73e8b889e6d"
+      },
+      "people": [
+        "asma-bint-al-numan-al-kindiyyah"
+      ],
+      "count": 3
+    },
+    {
+      "dir": "at-tufayl-ibn-amr-ad-dawsi",
+      "approval": {
+        "approved": true,
+        "revision": "afbad1006aa4e64d"
+      },
+      "people": [
+        "at-tufayl-ibn-amr-ad-dawsi"
+      ],
+      "count": 11
+    },
+    {
+      "dir": "az-zubayr-ibn-al-awwam",
+      "approval": {
+        "approved": true,
+        "revision": "79b5f303a174d5c1"
+      },
+      "people": [
+        "az-zubayr-ibn-al-awwam"
+      ],
+      "count": 25
+    },
+    {
+      "dir": "bilal-ibn-rabah",
+      "approval": {
+        "approved": false,
+        "revision": "3580c97e0175292f",
+        "reason": "approval covers revision 7725142c26180a8f, but the files are now 3580c97e0175292f"
+      },
+      "people": [
+        "bilal-ibn-rabah"
+      ],
+      "count": 10
+    },
+    {
+      "dir": "bishr-ibn-al-baraa",
+      "approval": {
+        "approved": true,
+        "revision": "4aad3fb6e6858b07"
+      },
+      "people": [
+        "bishr-ibn-al-baraa"
+      ],
+      "count": 8
+    },
+    {
+      "dir": "fatimah-bint-asad",
+      "approval": {
+        "approved": true,
+        "revision": "d572a9f4bd2d39e0"
+      },
+      "people": [
+        "fatimah-bint-asad"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "fatimah-bint-muhammad",
+      "approval": {
+        "approved": false,
+        "revision": "3e2b7f5abe8af87f",
+        "reason": "the batch has no recorded approval"
+      },
+      "people": [
+        "fatimah-bint-muhammad"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "hafsa-bint-umar",
+      "approval": {
+        "approved": true,
+        "revision": "d1789f5d361a4cb7"
+      },
+      "people": [
+        "hafsa-bint-umar"
+      ],
+      "count": 8
+    },
+    {
+      "dir": "hamzah-ibn-abd-al-muttalib-siyar15",
+      "approval": {
+        "approved": true,
+        "revision": "6e6927429755991f"
+      },
+      "people": [
+        "hamzah-ibn-abd-al-muttalib"
+      ],
+      "count": 3
+    },
+    {
+      "dir": "hatib-ibn-abi-baltaah",
+      "approval": {
+        "approved": true,
+        "revision": "077b97a3dcfea2d6"
+      },
+      "people": [
+        "hatib-ibn-abi-baltaah"
+      ],
+      "count": 18
+    },
+    {
+      "dir": "ikrimah-ibn-abi-jahl",
+      "approval": {
+        "approved": true,
+        "revision": "7290af71f9da252f"
+      },
+      "people": [
+        "ikrimah-ibn-abi-jahl"
+      ],
+      "count": 5
+    },
+    {
+      "dir": "iyas-ibn-al-bukayr",
+      "approval": {
+        "approved": true,
+        "revision": "7ce1ff11708f534a"
+      },
+      "people": [
+        "iyas-ibn-al-bukayr"
+      ],
+      "count": 5
+    },
+    {
+      "dir": "jaafar-ibn-abi-sufyan-al-hashimi",
+      "approval": {
+        "approved": true,
+        "revision": "dfbf05d34114354e"
+      },
+      "people": [
+        "jaafar-ibn-abi-sufyan-al-hashimi"
+      ],
+      "count": 2
+    },
+    {
+      "dir": "jaafar-ibn-abi-talib",
+      "approval": {
+        "approved": true,
+        "revision": "ad8433881de22f30"
+      },
+      "people": [
+        "jaafar-ibn-abi-talib"
+      ],
+      "count": 11
+    },
+    {
+      "dir": "jabr-ibn-atik",
+      "approval": {
+        "approved": true,
+        "revision": "ff8059ca01101097"
+      },
+      "people": [
+        "jabr-ibn-atik"
+      ],
+      "count": 14
+    },
+    {
+      "dir": "juwayriyah-bint-al-harith",
+      "approval": {
+        "approved": true,
+        "revision": "e3a8d224fec5e56a"
+      },
+      "people": [
+        "juwayriyah-bint-al-harith"
+      ],
+      "count": 12
+    },
+    {
+      "dir": "khadijah-bint-khuwaylid",
+      "approval": {
+        "approved": true,
+        "revision": "e1af7c95202c615f"
+      },
+      "people": [
+        "khadijah-bint-khuwaylid"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "khalid-ibn-al-bukayr",
+      "approval": {
+        "approved": true,
+        "revision": "49d2b90c4e7db379"
+      },
+      "people": [
+        "khalid-ibn-al-bukayr"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "khalid-ibn-said",
+      "approval": {
+        "approved": true,
+        "revision": "f1501bb55993e88d"
+      },
+      "people": [
+        "khalid-ibn-said"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "khallad-ibn-amr-ibn-al-jumuh",
+      "approval": {
+        "approved": true,
+        "revision": "60c6ac5777df234d"
+      },
+      "people": [
+        "khallad-ibn-amr-ibn-al-jumuh"
+      ],
+      "count": 4
+    },
+    {
+      "dir": "khawlah-bint-hakim",
+      "approval": {
+        "approved": true,
+        "revision": "116bf89115acf6ae"
+      },
+      "people": [
+        "khawlah-bint-hakim"
+      ],
+      "count": 3
+    },
+    {
+      "dir": "khubayb-ibn-adi",
+      "approval": {
+        "approved": true,
+        "revision": "bf8e180d3a35fea9"
+      },
+      "people": [
+        "khubayb-ibn-adi"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "kulthum-ibn-al-hidm",
+      "approval": {
+        "approved": true,
+        "revision": "18f333fca990e8e2"
+      },
+      "people": [
+        "kulthum-ibn-al-hidm"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "maan-ibn-adi",
+      "approval": {
+        "approved": true,
+        "revision": "141f75ec04543047"
+      },
+      "people": [
+        "maan-ibn-adi"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "maymunah-bint-al-harith",
+      "approval": {
+        "approved": true,
+        "revision": "20f202da0265168c"
+      },
+      "people": [
+        "maymunah-bint-al-harith"
+      ],
+      "count": 8
+    },
+    {
+      "dir": "mistah-ibn-uthathah",
+      "approval": {
+        "approved": true,
+        "revision": "db3966d266b08e61"
+      },
+      "people": [
+        "mistah-ibn-uthathah"
+      ],
+      "count": 4
+    },
+    {
+      "dir": "muadh-ibn-amr-ibn-al-jumuh",
+      "approval": {
+        "approved": true,
+        "revision": "ea9294f6850829aa"
+      },
+      "people": [
+        "muadh-ibn-amr-ibn-al-jumuh"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "muawwidh-ibn-amr-ibn-al-jumuh",
+      "approval": {
+        "approved": true,
+        "revision": "522deff5f58fbfd6"
+      },
+      "people": [
+        "muawwidh-ibn-amr-ibn-al-jumuh"
+      ],
+      "count": 8
+    },
+    {
+      "dir": "musab-ibn-umayr",
+      "approval": {
+        "approved": true,
+        "revision": "2d3c919a28044ad1"
+      },
+      "people": [
+        "musab-ibn-umayr"
+      ],
+      "count": 3
+    },
+    {
+      "dir": "nawfal-ibn-al-harith",
+      "approval": {
+        "approved": true,
+        "revision": "39f0501912d6b2d2"
+      },
+      "people": [
+        "nawfal-ibn-al-harith"
+      ],
+      "count": 11
+    },
+    {
+      "dir": "prophet-muhammad-sira",
+      "approval": {
+        "approved": true,
+        "revision": "a19f2e6354cb8f64"
+      },
+      "people": [
+        "prophet-muhammad"
+      ],
+      "count": 407
+    },
+    {
+      "dir": "qudamah-ibn-mazun",
+      "approval": {
+        "approved": true,
+        "revision": "916d8501acde7f4d"
+      },
+      "people": [
+        "qudamah-ibn-mazun"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "qutaylah-bint-qais-al-kindiyyah",
+      "approval": {
+        "approved": false,
+        "revision": "ddb6bbf6dcc7f87e",
+        "reason": "the batch has no recorded approval"
+      },
+      "people": [
+        "qutaylah-bint-qais-al-kindiyyah"
+      ],
+      "count": 2
+    },
+    {
+      "dir": "rabiah-ibn-al-harith",
+      "approval": {
+        "approved": true,
+        "revision": "5e0a96b994b699ab"
+      },
+      "people": [
+        "rabiah-ibn-al-harith"
+      ],
+      "count": 8
+    },
+    {
+      "dir": "saad-ibn-abi-waqqas",
+      "approval": {
+        "approved": false,
+        "revision": "41c7beb09cb0130f",
+        "reason": "approval covers revision 8a0880efc5978a57, but the files are now 41c7beb09cb0130f"
+      },
+      "people": [
+        "saad-ibn-abi-waqqas"
+      ],
+      "count": 20
+    },
+    {
+      "dir": "saad-ibn-al-rabi",
+      "approval": {
+        "approved": true,
+        "revision": "bfc1e72fd13b11be"
+      },
+      "people": [
+        "saad-ibn-al-rabi"
+      ],
+      "count": 9
+    },
+    {
+      "dir": "saad-ibn-khaythamah",
+      "approval": {
+        "approved": true,
+        "revision": "dd730d42e1eb6c20"
+      },
+      "people": [
+        "saad-ibn-khaythamah"
+      ],
+      "count": 8
+    },
+    {
+      "dir": "saad-ibn-muadh",
+      "approval": {
+        "approved": true,
+        "revision": "bbb3959fbb2152d1"
+      },
+      "people": [
+        "saad-ibn-muadh"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "saad-ibn-ubadah",
+      "approval": {
+        "approved": true,
+        "revision": "7bf93f3f5852c49a"
+      },
+      "people": [
+        "saad-ibn-ubadah"
+      ],
+      "count": 14
+    },
+    {
+      "dir": "saeed-ibn-al-harith",
+      "approval": {
+        "approved": true,
+        "revision": "8e659674e44a4c31"
+      },
+      "people": [
+        "saeed-ibn-al-harith"
+      ],
+      "count": 3
+    },
+    {
+      "dir": "saeed-ibn-zaid",
+      "approval": {
+        "approved": true,
+        "revision": "1b01af58951f02c0"
+      },
+      "people": [
+        "saeed-ibn-zaid"
+      ],
+      "count": 14
+    },
+    {
+      "dir": "safiyyah-bint-abd-al-muttalib-siyar15",
+      "approval": {
+        "approved": true,
+        "revision": "0f62432d094e93f1"
+      },
+      "people": [
+        "safiyyah-bint-abd-al-muttalib"
+      ],
+      "count": 8
+    },
+    {
+      "dir": "safiyyah-bint-huyayy",
+      "approval": {
+        "approved": false,
+        "revision": "011086f0a55ad4a5",
+        "reason": "the batch has no recorded approval"
+      },
+      "people": [
+        "safiyyah-bint-huyayy"
+      ],
+      "count": 9
+    },
+    {
+      "dir": "salim-mawla-abi-hudhayfah",
+      "approval": {
+        "approved": true,
+        "revision": "40435c8ae8427bed"
+      },
+      "people": [
+        "salim-mawla-abi-hudhayfah"
+      ],
+      "count": 5
+    },
+    {
+      "dir": "sanaa-bint-asma-al-sulami",
+      "approval": {
+        "approved": true,
+        "revision": "4e359dbc54b95b6f"
+      },
+      "people": [
+        "sanaa-bint-asma-al-sulami"
+      ],
+      "count": 5
+    },
+    {
+      "dir": "sawdah-bint-zamah",
+      "approval": {
+        "approved": true,
+        "revision": "225228b91b15cf05"
+      },
+      "people": [
+        "sawdah-bint-zamah"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "suhaib-ibn-sinan",
+      "approval": {
+        "approved": true,
+        "revision": "f50188ef0c77e4ec"
+      },
+      "people": [
+        "suhaib-ibn-sinan"
+      ],
+      "count": 11
+    },
+    {
+      "dir": "suhail-ibn-amr",
+      "approval": {
+        "approved": true,
+        "revision": "b7db9ba873445f7e"
+      },
+      "people": [
+        "suhail-ibn-amr"
+      ],
+      "count": 10
+    },
+    {
+      "dir": "talhah-ibn-ubaydullah",
+      "approval": {
+        "approved": false,
+        "revision": "44bfe2e709d7d65a",
+        "reason": "approval covers revision d49c550096a60833, but the files are now 44bfe2e709d7d65a"
+      },
+      "people": [
+        "talhah-ibn-ubaydullah"
+      ],
+      "count": 12
+    },
+    {
+      "dir": "thabit-ibn-qais",
+      "approval": {
+        "approved": true,
+        "revision": "0999d2abcc207afc"
+      },
+      "people": [
+        "thabit-ibn-qais"
+      ],
+      "count": 14
+    },
+    {
+      "dir": "tulayhah-ibn-khuwaylid",
+      "approval": {
+        "approved": true,
+        "revision": "37dca8aa2d58697f"
+      },
+      "people": [
+        "tulayhah-ibn-khuwaylid"
+      ],
+      "count": 7
+    },
+    {
+      "dir": "ubaydah-ibn-al-harith",
+      "approval": {
+        "approved": true,
+        "revision": "bf4927fcbf660d1d"
+      },
+      "people": [
+        "ubaydah-ibn-al-harith"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "ukkashah-ibn-mihsan",
+      "approval": {
+        "approved": true,
+        "revision": "bf87ba01654dc670"
+      },
+      "people": [
+        "ukkashah-ibn-mihsan"
+      ],
+      "count": 10
+    },
+    {
+      "dir": "umamah-bint-abi-al-as",
+      "approval": {
+        "approved": true,
+        "revision": "3506699ad1fb2876"
+      },
+      "people": [
+        "umamah-bint-abi-al-as"
+      ],
+      "count": 6
+    },
+    {
+      "dir": "umayr-ibn-saad-al-ansari",
+      "approval": {
+        "approved": true,
+        "revision": "b3883a1a9ec4d0c8"
+      },
+      "people": [
+        "umayr-ibn-saad-al-ansari"
+      ],
+      "count": 5
+    },
+    {
+      "dir": "umm-ayman",
+      "approval": {
+        "approved": true,
+        "revision": "1f437c6f2f72f912"
+      },
+      "people": [
+        "umm-ayman"
+      ],
+      "count": 4
+    },
+    {
+      "dir": "umm-shareek",
+      "approval": {
+        "approved": false,
+        "revision": "eec0ef8e1f275cee",
+        "reason": "the batch has no recorded approval"
+      },
+      "people": [
+        "umm-shareek"
+      ],
+      "count": 5
+    },
+    {
+      "dir": "usayd-ibn-al-hudayr",
+      "approval": {
+        "approved": true,
+        "revision": "27b4ff290f582789"
+      },
+      "people": [
+        "usayd-ibn-al-hudayr"
+      ],
+      "count": 10
+    },
+    {
+      "dir": "utbah-ibn-ghazwan",
+      "approval": {
+        "approved": true,
+        "revision": "4bc47fd38a4c43ea"
+      },
+      "people": [
+        "utbah-ibn-ghazwan"
+      ],
+      "count": 13
+    },
+    {
+      "dir": "uthman-ibn-mazun",
+      "approval": {
+        "approved": true,
+        "revision": "933b55361a9fcf16"
+      },
+      "people": [
+        "uthman-ibn-mazun"
+      ],
+      "count": 8
+    },
+    {
+      "dir": "yazid-ibn-abi-sufyan",
+      "approval": {
+        "approved": true,
+        "revision": "9c94f32b6c900eb1"
+      },
+      "people": [
+        "yazid-ibn-abi-sufyan"
+      ],
+      "count": 10
+    },
+    {
+      "dir": "zaid-ibn-al-khattab",
+      "approval": {
+        "approved": true,
+        "revision": "1cdd902c8686db82"
+      },
+      "people": [
+        "zaid-ibn-al-khattab"
+      ],
+      "count": 15
+    },
+    {
+      "dir": "zaid-ibn-harithah",
+      "approval": {
+        "approved": false,
+        "revision": "6f6798bb20cb2a85",
+        "reason": "approval covers revision 4d89d986472c0e6c, but the files are now 6f6798bb20cb2a85"
+      },
+      "people": [
+        "zaid-ibn-harithah"
+      ],
+      "count": 12
+    },
+    {
+      "dir": "zaynab-bint-muhammad",
+      "approval": {
+        "approved": true,
+        "revision": "f10bcdc201d08300"
+      },
+      "people": [
+        "zaynab-bint-muhammad"
+      ],
+      "count": 6
+    }
+  ]
+}
