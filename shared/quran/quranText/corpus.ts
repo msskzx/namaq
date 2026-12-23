@@ -1,4 +1,4 @@
-import { branchData, printedPages } from '../quranData';
+import { branchAyat, printedPages, treeData } from '../quranData';
 import { grown, nextWords, runOn, type BranchAyah } from '../branches';
 import { withoutConjunction, type TreeGroup } from '../phraseTrees';
 import type { Subtree } from '../subtrees';
@@ -15,7 +15,7 @@ function withWords(stored: Stored[]): BranchAyah[] {
   return ayat.map(ayah => (ayah.through ? { ...ayah, next: nextWords(ayah.key, ayat.slice(index.get(ayah.key)! + 1, index.get(ayah.through)! + 1), basmala) } : ayah));
 }
 
-const ayat = once(() => withWords(branchData().ayat));
+const ayat = once(() => withWords(branchAyat()));
 const byKey = once(() => new Map(grown(ayat()).map(ayah => [ayah.key, ayah])));
 const after = once(() => new Map(ayat().slice(0, -1).map((ayah, i) => [ayah.key, ayat()[i + 1]])));
 const basmala = once(() => ayat().find(ayah => ayah.key === '1:1'));
@@ -38,7 +38,7 @@ function titleAt(key: string, start: number, end: number) {
 }
 
 function treesWithText(): TreeGroup[] {
-  return branchData().trees.map(tree => {
+  return treeData().trees.map(tree => {
     if ('text' in tree && typeof tree.text === 'string') return tree as TreeGroup;
     const { key, start, end } = tree.occurrences[0];
     return { ...tree, text: titleAt(key, start, end) };
@@ -47,7 +47,7 @@ function treesWithText(): TreeGroup[] {
 
 function subtreesWithText(trees: TreeGroup[]): Subtree[] {
   const treeById = new Map(trees.map(tree => [tree.id, tree]));
-  return branchData().subtrees.map(({ length, ...subtree }) => {
+  return treeData().subtrees.map(({ length, ...subtree }) => {
     const { start } = treeById.get(subtree.parent)!.occurrences.find(occurrence => occurrence.key === subtree.keys[0])!;
     const words = runningWords(subtree.keys[0], start, length);
     words[0] = withoutConjunction(words[0], byKey().get(subtree.keys[0])!.conjs?.[start]);

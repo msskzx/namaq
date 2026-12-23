@@ -32,11 +32,13 @@ export function quranStudyReader(db: GraphDb) {
       if (!book?.entries.length || book.source.sha !== marks?.source.sha) throw Error('Missing or mismatched Gharib edition');
       return { book, marks };
     },
-    async branches() {
+    async branchAyat() {
       const rows = await db.getAllAsync<{ address: string; page: number; branch: string }>(
         'SELECT address, page, branch FROM ayah JOIN app_ayah USING(address) ORDER BY surah, verse');
-      const ayat: Branch[] = rows.map(({ address: key, page, branch }) => ({ key, page, ...JSON.parse(branch) }));
-      return { ayat, trees: await items<Tree>('tree'), subtrees: await items<Child>('subtree') };
+      return rows.map(({ address: key, page, branch }): Branch => ({ key, page, ...JSON.parse(branch) }));
+    },
+    async trees() {
+      return { trees: await items<Tree>('tree'), subtrees: await items<Child>('subtree') };
     },
     groups: () => items<Stored>('group'),
     async verdicts(): Promise<BranchVerdicts> {
