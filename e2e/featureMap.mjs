@@ -52,7 +52,8 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/virtues`, name: 'المناقب', section: 'التراجم', from: [['الترجمة', 'افتح مناقبه']], sample: '?slug=abu-bakr-as-siddiq' },
   { file: `${IN_EVERY_TAB}/ties`, name: 'الصلات', section: 'التراجم', from: [['الترجمة', 'افتح صلاته']], sample: '?slug=abu-bakr-as-siddiq' },
   { file: `${IN_EVERY_TAB}/stories`, name: 'قصص السيرة', section: 'التراجم', from: [['التراجم', 'قصص السيرة']] },
-  { file: `${IN_EVERY_TAB}/story`, name: 'القصة', section: 'التراجم', from: [['قصص السيرة', '‹اسم القصة›']], sample: '?slug=islam-of-dimad' },
+  { file: `${IN_EVERY_TAB}/story-chapter`, name: 'باب من قصص السيرة', section: 'التراجم', from: [['قصص السيرة', '‹اسم الباب›']], sample: `?name=${encodeURIComponent('غزوة بدر')}` },
+  { file: `${IN_EVERY_TAB}/story`, name: 'القصة', section: 'التراجم', from: [['باب من قصص السيرة', '‹اسم القصة›']], sample: '?slug=islam-of-dimad' },
   { file: `${IN_EVERY_TAB}/battle`, name: 'الغزوة', section: 'التراجم', from: [['الغزوات والمعارك', '‹اسم الغزوة›']], sample: '?slug=badr' },
   { file: `${IN_EVERY_TAB}/atlas`, name: 'الغزوات والمعارك', section: 'التراجم', from: [['التراجم', 'الغزوات والمعارك']] },
   { file: `${IN_EVERY_TAB}/nasab`, name: 'النسب', section: 'التراجم', from: [['التراجم', 'النسب']] },
@@ -177,7 +178,9 @@ a sira story (\`e2e/featureCrawl.mjs\`), and taps it, or the control in its card
 «افتح ترجمة …»). Breaks known today are in \`e2e/featureCrawl.baseline.json\`, which only shrinks.
 
 - A person's name opens their page wherever it shows.
-- A battle or a story opens its own page, never a sheet or a page built for the place.
+- A battle or a story opens its own page, never a sheet or a page built for the place. One
+  exception: on «قصص السيرة» a card named after one of al-Bukhari's chapters («غزوة بدر») opens that same chapter, whose
+  page leads to the battle.
 
 Out of both: a choice in a question (picking it answers), a name picked into a field (the chip with «إزالة»), a name
 inside a line of text (a book's words, where a marked name stays part of the text), a button whose label only mentions

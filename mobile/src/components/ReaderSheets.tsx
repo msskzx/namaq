@@ -18,11 +18,15 @@ import { SearchField } from '@/ui/Field';
 import Empty from '@/ui/Empty';
 import { hereRow } from '@/ui/hereRow';
 import { useDebounced } from '@/lib/hooks/useDebounced';
+import { readFasilas, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
+import IconButton from '@/ui/IconButton';
+import FasilaIcon from './FasilaIcon';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
 export type Jump = { page: number; key: string; mark: boolean; through?: string };
 
 const name = (surah: { number: number }) => surahName(surah.number);
+const ayahPlace = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return `${surahName(surah)} ${num(ayah)}`; };
 const join = (words: string[]) => words.map(word => `${quranText(word)} `).join('');
 const JUZ_ROW = 48;
 const SURAH_ROW = 44;
@@ -77,14 +81,20 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
   }, [rows]);
   const start = plain && !query.trim() && here > 0 ? Math.max(0, here - 2) : 0;
 
+  const fasila = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas).quran;
+  const away = !recite && fasila && fasila.page !== page ? fasila : null;
   const go = (jump: Jump) => { onJump(jump); onClose(); };
   const button = { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: palette.rule, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 } as const;
   return (
     <Sheet open={open} onClose={onClose} palette={palette} tall>
       <View style={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
         {recite && <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22 }}>اختر سورة أو جزءًا أو آية. تُخفى الآيات في مواضعها من الصفحة، وتُظهر كل لمسة الآية التالية.</Text>}
-        <SearchField value={query} onChangeText={setQuery} placeholder="سورة، أو آية برقمها (٢:٢٥٥) أو بكلماتها" label="ابحث عن سورة أو آية" palette={palette}
-          onSubmitEditing={() => reference && go({ page: pageOfAyah(`${reference.surah.number}:${reference.ayah}`) ?? 1, key: `${reference.surah.number}:${reference.ayah}`, mark: true })} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <SearchField style={{ flex: 1 }} value={query} onChangeText={setQuery} placeholder="سورة، أو آية برقمها (٢:٢٥٥) أو بكلماتها" label="ابحث عن سورة أو آية" palette={palette}
+            onSubmitEditing={() => reference && go({ page: pageOfAyah(`${reference.surah.number}:${reference.ayah}`) ?? 1, key: `${reference.surah.number}:${reference.ayah}`, mark: true })} />
+          {away && <IconButton name="فاصلتك" Icon={FasilaIcon} label={`عد إلى فاصلتك، ${ayahPlace(away.key)}`} tone="ink" onPress={() => go({ page: away.page, key: away.key, mark: false })}
+            render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled />} />}
+        </View>
         {reference && (
           <Pressable style={[button, { alignSelf: 'flex-start' }]} accessibilityRole="button"
             onPress={() => go({ page: pageOfAyah(`${reference.surah.number}:${reference.ayah}`) ?? 1, key: `${reference.surah.number}:${reference.ayah}`, mark: true })}>

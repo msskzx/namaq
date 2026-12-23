@@ -74,3 +74,14 @@ test('the pencil hides a built-in book and brings it back, and the check ends ed
   await page.getByRole('link', { name: 'تيسير الكريم الرحمن' }).click();
   await expect(page.getByRole('button', { name: 'فهرس الكتاب ومحفوظاته' })).toBeVisible();
 });
+
+// Each book is drawn as a cover from its name, three in a row (owner, 2026-12-23). A cover is a picture, so its title is
+// read from its label, and what the book still needs sits under it.
+test('the library shows covers three in a row, with the download under the cover', async ({ page }) => {
+  await open(page, '/books');
+  const boxes = await Promise.all(['تيسير الكريم الرحمن', 'الإعراب القصير لكل كلمة', 'التبيان في إعراب القرآن']
+    .map(name => page.getByLabel(name, { exact: true }).boundingBox()));
+  expect(new Set(boxes.map(box => Math.round(box!.y))).size).toBe(1);
+  const download = await page.getByRole('button', { name: 'نزّل التبيان في إعراب القرآن' }).boundingBox();
+  expect(download!.y).toBeGreaterThanOrEqual(boxes[2]!.y + boxes[2]!.height - 1);
+});

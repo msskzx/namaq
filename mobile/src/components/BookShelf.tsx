@@ -1,83 +1,78 @@
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
-import { Download, Eye, EyeOff, RotateCw, Trash2 } from 'lucide-react-native';
+import { Download, Eye, EyeOff, RotateCw, Trash2, type LucideProps } from 'lucide-react-native';
 import { BOOK_KINDS, alwaysShown, type Book } from '@shared/books';
+import { BOOK_COVERS } from '@shared/covers';
 import { isReaderBook } from '@shared/readerBooks';
 import { Text } from '@/ui/Text';
 import FasilaIcon from '@/components/FasilaIcon';
 import { size } from '@/components/Books';
 import { addBook, bookState, removeBook, type BookState } from '@/lib/books';
 import { goTo } from '@/lib/ways';
-import { type Palette } from '@/lib/theme';
-import Card, { CARD_PAD } from '@/ui/Card';
-import IconButton, { NAMED_HEIGHT } from '@/ui/IconButton';
+import { COVER_ART, type Palette } from '@/lib/theme';
+import { MIN_TAP } from '@/ui/tapSize';
+import Cover from '@/ui/Cover';
+import IconButton from '@/ui/IconButton';
 import LoadingDots from '@/ui/LoadingDots';
 
 export const TUHFA = { id: 'tuhfa', kind: 'التجويد', title: 'تحفة الأطفال', by: 'سليمان الجمزوري' } as const;
 export const kindTitle = (book: Book) => BOOK_KINDS.find(kind => kind.kind === book.kind)?.title ?? '';
 
+type Leather = keyof typeof COVER_ART.leather;
+type Icon = (props: LucideProps) => React.ReactNode;
+type Foot = { text: string; fasila?: boolean; action?: { Icon: Icon; label: string; onPress: () => void } } | null;
+
+function footOf(book: Book, state: BookState, editing: boolean, fasila: string | null): Foot {
+  const add = (name: string, Icon: Icon, text: string): Foot => ({ text, action: { Icon, label: `${name} ${book.title}`, onPress: () => addBook(book.id) } });
+  const drop = (name: string, Icon: Icon): Foot => ({ text: name, action: { Icon, label: `${name} ${book.title}`, onPress: () => removeBook(book.id) } });
+  if (state === 'failed') return editing ? drop('احذف', Trash2) : add('أعد تنزيل', RotateCw, 'تعذّر، أعد');
+  if (editing) {
+    if (alwaysShown(book.id)) return { text: 'مع التطبيق' };
+    if (state === 'on') return book.builtIn ? drop('أخفِ', EyeOff) : drop('احذف', Trash2);
+    return book.builtIn ? add('أظهر', Eye, 'أظهر') : add('نزّل', Download, size(book));
+  }
+  if (state === 'off') return book.builtIn ? null : add('نزّل', Download, size(book));
+  if (fasila) return { text: fasila, fasila: true };
+  return isReaderBook(book.id) || book.kind === 'lexicon' || book.kind === 'hadith' ? null : { text: 'من أزرار الآية' };
+}
+
 export function BookCard({ book, palette, editing, fasila, width }: { book: Book; palette: Palette; editing: boolean; fasila: string | null; width?: number }) {
   const state = bookState(book.id);
-  const reads = isReaderBook(book.id);
   const open = book.kind === 'hadith' ? () => goTo({ pathname: '/hadith-book', params: { book: book.id } })
     : book.kind === 'lexicon' && state === 'on' ? () => goTo('/lexicon')
-    : reads && state === 'on' ? () => goTo({ pathname: '/book', params: { id: book.id } }) : undefined;
-  const foot = state === 'failed' ? { text: 'تعذّر التنزيل', accent: true }
-    : fasila && state === 'on' && !editing ? { text: `فاصلتك: ${fasila}`, accent: true, fasila: true }
-    : book.kind === 'hadith' && state === 'on' && !editing ? { text: 'يُقرأ من تبويب الحديث', accent: false }
-    : !reads && book.kind !== 'lexicon' && state === 'on' && !editing ? { text: 'يُقرأ من أزرار الآية', accent: false }
-    : state === 'off' && !book.builtIn ? { text: size(book), accent: false }
-    : editing ? { text: book.builtIn ? (state === 'off' ? 'مخفي' : 'مع التطبيق') : 'على هاتفك', accent: false }
-    : null;
-  const shown = (editing && !alwaysShown(book.id)) || state === 'downloading' || state === 'failed' || (state === 'off' && !book.builtIn);
+    : isReaderBook(book.id) && state === 'on' ? () => goTo({ pathname: '/book', params: { id: book.id } }) : undefined;
   return (
-    <Shelf palette={palette} label={book.title} onPress={editing ? undefined : open} kind={kindTitle(book)} title={book.title} by={book.by}
-      faded={state === 'off' && book.builtIn} foot={foot} width={width}
-      action={shown ? <Action book={book} state={state} editing={editing} palette={palette} /> : undefined} />
+    <Shelf palette={palette} label={book.title} onPress={editing ? undefined : open} leather={book.kind} cover={BOOK_COVERS[book.id]} by={book.by}
+      faded={state === 'off' && book.builtIn} foot={footOf(book, state, editing, fasila)} loading={state === 'downloading'} width={width} />
   );
 }
 
-function Action({ book, state, editing }: { book: Book; state: BookState; editing: boolean; palette: Palette }) {
-  if (state === 'downloading') return <View style={{ width: 44, height: NAMED_HEIGHT, alignItems: 'center', justifyContent: 'center' }}><LoadingDots label={`ينزل ${book.title}`} /></View>;
-  const on = state === 'on';
-  if (on && !editing) return null;
-  if (state === 'failed' && editing) return <IconButton Icon={Trash2} name="احذف" label={`احذف ${book.title}`} onPress={() => removeBook(book.id)} />;
-  if (state === 'off' && book.builtIn && !editing) return null;
-  const [Icon, name, press] = on
-    ? book.builtIn ? [EyeOff, 'أخفِ', () => removeBook(book.id)] as const : [Trash2, 'احذف', () => removeBook(book.id)] as const
-    : book.builtIn ? [Eye, 'أظهر', () => addBook(book.id)] as const
-    : [state === 'failed' ? RotateCw : Download, state === 'failed' ? 'أعد' : 'نزّل', () => addBook(book.id)] as const;
-  return <IconButton Icon={Icon} name={name} label={`${state === 'failed' && !on ? 'أعد تنزيل' : name} ${book.title}`} onPress={press} tone={on ? 'muted' : 'ink'} />;
+const SHELF_GAP = 12;
+const ROW = 3;
+const WIDE_COVER = 150;
+
+function ShelfFoot({ foot, palette }: { foot: NonNullable<Foot>; palette: Palette }) {
+  const { text, fasila, action } = foot;
+  if (action) return <IconButton Icon={action.Icon} name={text} label={action.label} onPress={action.onPress} size="small" tone="ink" />;
+  return (
+    <View accessible accessibilityLabel={fasila ? `فاصلتك: ${text}` : text} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 4 }}>
+      {fasila ? <FasilaIcon size={15} color={palette.accent} /> : null}
+      <Text numberOfLines={1} style={{ flexShrink: 1, color: fasila ? palette.ink : palette.muted, fontSize: 13, textAlign: 'right' }}>{text}</Text>
+    </View>
+  );
 }
 
-const BOOK_SHAPE = 1.2;
-const ACTION = 44;
-const SHELF_GAP = 12;
-const PHONE_SHELF = 200;
-
-type Foot = { text: string; accent: boolean; fasila?: boolean } | null;
-
-export function Shelf({ palette, label, onPress, kind, title, by, foot = null, action, faded = false, width }: { palette: Palette; label: string; onPress?: () => void;
-  kind: string; title: string; by: string; foot?: Foot; action?: React.ReactNode; faded?: boolean; width?: number }) {
+export function Shelf({ palette, label, onPress, leather, cover, by, foot = null, loading = false, faded = false, width }: { palette: Palette; label: string; onPress?: () => void;
+  leather: Leather; cover: readonly string[]; by: string; foot?: Foot; loading?: boolean; faded?: boolean; width?: number }) {
   const room = usePageWidth() - 32;
-  const across = Math.max(2, Math.floor((room + SHELF_GAP) / (PHONE_SHELF + SHELF_GAP)));
-  const shelf = (room - SHELF_GAP * (across - 1)) / across;
-  const side = width ?? shelf;
+  const across = Math.max(ROW, Math.floor((room + SHELF_GAP) / (WIDE_COVER + SHELF_GAP)));
+  const side = width ?? Math.floor((room - SHELF_GAP * (across - 1)) / across);
   return (
-    <View style={{ width: side }}>
-      <Card palette={palette} gap={8} faded={faded} onPress={onPress} accessibilityRole={onPress ? 'link' : undefined} accessibilityLabel={onPress ? label : undefined}
-        style={{ width: side, minHeight: Math.round(side * BOOK_SHAPE), justifyContent: 'space-between' }}>
-        <View style={{ gap: 4 }}>
-          <Text style={{ color: palette.ink, fontSize: 13, textAlign: 'right' }}>{kind}</Text>
-          <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 28, textAlign: 'right' }}>{title}</Text>
-          <Text numberOfLines={2} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{by}</Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingEnd: action ? ACTION + 6 : 0 }}>
-          {foot?.fasila && <FasilaIcon size={15} color={palette.accent} />}
-          <Text style={{ flex: 1, color: foot?.accent ? palette.ink : palette.muted, fontSize: 13, textAlign: 'right' }}>{foot?.text ?? ''}</Text>
-        </View>
-      </Card>
-      {action ? <View style={{ position: 'absolute', end: CARD_PAD, bottom: CARD_PAD }}>{action}</View> : null}
+    <View style={{ width: side, direction: 'rtl' }}>
+      <Cover label={label} onPress={onPress} lines={cover} under={by.replace(')', '').split(' (')} color={COVER_ART.leather[leather]} width={side} faded={faded} />
+      {loading || foot ? <View style={{ minHeight: MIN_TAP, justifyContent: 'center', alignItems: 'flex-start' }}>
+        {loading ? <LoadingDots label={`ينزل ${label}`} /> : foot ? <ShelfFoot foot={foot} palette={palette} /> : null}
+      </View> : null}
     </View>
   );
 }

@@ -72,8 +72,10 @@ for (const [route, field, typed, found, gone] of [
   test(`${route} searches its list from the top bar`, async ({ page }) => {
     await open(page, route);
     const search = page.getByRole('textbox', { name: field }).filter({ visible: true });
+    const shown = (name: string) => page.getByText(name, { exact: true }).or(page.getByLabel(name, { exact: true })).filter({ visible: true });
+    await expect(shown(gone)).not.toHaveCount(0);
     await search.fill(typed);
-    await expect(page.getByText(found, { exact: true }).filter({ visible: true }).first()).toBeVisible();
-    await expect(page.getByText(gone, { exact: true }).filter({ visible: true })).toHaveCount(0);
+    await expect(shown(found).first()).toBeVisible();
+    await expect(shown(gone)).toHaveCount(0);
   });
 }

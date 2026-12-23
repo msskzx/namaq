@@ -41,6 +41,7 @@ import { exampleLead, exampleSource, plainName, termPassage, termSource } from '
 import { BookWords, bookLine, ExampleView, Said, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS, bookOf } from '@shared/books';
+import { BOOK_COVERS } from '@shared/covers';
 import { isReaderBook, pageName } from '@shared/readerBooks';
 import { hijriDate, todaysJuz } from '@shared/hijri';
 import { JUZ_INDEX } from '@shared/quran/juzIndex';
@@ -1206,7 +1207,7 @@ function usePrayerSoon(): Soon | null {
   return soon;
 }
 
-const FEED_BOOK = 150;
+const FEED_BOOK = 132;
 
 function BooksPost({ day, palette }: { day: number; palette: Palette }) {
   useBooks();
@@ -1218,7 +1219,7 @@ function BooksPost({ day, palette }: { day: number; palette: Palette }) {
       <PostHead Icon={LibraryBig} title="من المكتبة" palette={palette} open={{ onPress: () => goTo('/books'), label: 'افتح المكتبة' }} />
       <RowScroll gap={12}>
           {picks.map(book => {
-            if (book.id === TUHFA.id) return <Shelf key={book.id} palette={palette} label={TUHFA.title} onPress={() => goTo('/tuhfa')} kind={TUHFA.kind} title={TUHFA.title} by={TUHFA.by} width={FEED_BOOK} />;
+            if (book.id === TUHFA.id) return <Shelf key={book.id} palette={palette} label={TUHFA.title} onPress={() => goTo('/tuhfa')} leather="tajwid" cover={BOOK_COVERS.tuhfa} by={TUHFA.by} width={FEED_BOOK} />;
             const mark = 'kind' in book && isReaderBook(book.id) ? fasilas[book.id] : undefined;
             return 'builtIn' in book ? <BookCard key={book.id} book={book} palette={palette} editing={false} width={FEED_BOOK}
               fasila={mark && isReaderBook(book.id) ? pageName(book.id, mark.part, mark.page) : null} /> : null;
