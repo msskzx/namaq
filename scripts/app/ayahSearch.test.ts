@@ -2,7 +2,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
 import { search } from '../../shared/search/search';
 import { nodeGraphDb } from '../graph/nodeGraphDb';
-import { verifyAyahSearch, writeAyahSearch } from './ayahSearch';
+import { verifyAyahSearch } from './verifySearch';
+import { writeAyahSearch } from './ayahSearch';
 
 it('keeps surah filters and rejects a misdirected ayah even when row counts match', async () => {
   const db = new DatabaseSync(':memory:');
