@@ -12,7 +12,7 @@ const DOUBLE_TAP_ZOOM = 2;
 const TAP_REACH = 10;
 const GLIDE = { duration: 220 };
 
-export default function ZoomPan({ width, height, content, home, homeTurn, most, onSettle, onTap, children, over }: {
+export default function ZoomPan({ width, height, content, home, homeTurn, most, onSettle, onTap, spots = [], children, over }: {
   width: number; height: number;
   content: Size;
   home: Camera;
@@ -20,6 +20,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
   most: number;
   onSettle: (camera: Camera) => void;
   onTap?: () => void;
+  spots?: readonly (readonly [number, number])[];
   children: ReactNode;
   over?: (camera: SharedValue<Camera>) => ReactNode;
 }) {
@@ -29,6 +30,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
   const dragged = useSharedValue({ x: 0, y: 0 });
   const active = useSharedValue(0);
   const moved = useSharedValue(false);
+  const onSpot = useSharedValue(false);
   const glideTo = (to: Camera) => {
     'worklet';
     camera.set(withTiming(to, GLIDE, done => { if (done) scheduleOnRN(onSettle, to); }));
@@ -94,8 +96,12 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
     });
   const tap = Gesture.Tap()
     .maxDistance(TAP_REACH)
-    .onBegin(() => { moved.set(false); })
-    .onEnd(() => { if (onTap && !moved.get()) scheduleOnRN(onTap); });
+    .onBegin(event => {
+      moved.set(false);
+      const now = camera.get();
+      onSpot.set(spots.some(([x, y]) => Math.max(Math.abs(now.x + x * now.s - event.x), Math.abs(now.y + y * now.s - event.y)) <= MIN_TAP / 2));
+    })
+    .onEnd(() => { if (onTap && !moved.get() && !onSpot.get()) scheduleOnRN(onTap); });
   const style = useAnimatedStyle(() => {
     const now = camera.get();
     return { transform: [{ translateX: now.x }, { translateY: now.y }, { scale: now.s }] };

@@ -121,6 +121,16 @@ test('a quick drag moves the map and leaves the bars as they are, shown or hidde
   await expect(pill).toBeVisible();
 });
 
+// PR 1810's CI, 2026-12-23: on a slow run the map's own tap came long after the pin's and hid the card the pin had just opened.
+test('a tap on a pin keeps the bars on a slow phone too', async ({ page }) => {
+  await open(page, '/atlas?year=8');
+  await page.getByRole('button', { name: 'مؤتة', exact: true }).click();
+  await page.evaluate(() => { const end = performance.now() + 900; while (performance.now() < end); });
+  await page.waitForTimeout(800);
+  await expect(page.getByRole('button', { name: /أظهر الأدوات$/ })).toHaveCount(0);
+  await expect(page.getByLabel('ابحث في الغزوات والمعارك')).toBeVisible();
+});
+
 test.describe('the year card', () => {
   test.use({ seed: { bookmarks: [{ id: 'view:battle-year:5', text: '', href: '', savedAt: Date.now() }] } satisfies Seed });
   test('shows the year on the map, its button under the card, and opens the maps at that year', async ({ page }) => {
