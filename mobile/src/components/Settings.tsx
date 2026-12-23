@@ -29,7 +29,7 @@ export function MushafSettings({ palette }: { palette: Palette }) {
   const { width, height } = useWindowDimensions();
   const tablet = isTablet(width, height);
   const lookLabel = `${THEME_TILES.find(tile => tile.key === currentTile(theme, tints))?.ar ?? ''} · ${MARK_MODE_NAMES[marks].ar}`;
-  const mushafLabel = [...(tablet ? [spread ? 'صفحتان حين يُمال الجهاز' : 'صفحة واحدة'] : []), beside ? 'المقارنة جنبًا إلى جنب' : 'المقارنة بعضها تحت بعض'].join(' · ');
+  const mushafLabel = [...(tablet ? [spread ? 'صفحتان حين يُمال الجهاز' : 'صفحة واحدة'] : []), beside ? 'المقارنة جنبًا إلى جنب دائمًا' : 'المقارنة بحسب طولها'].join(' · ');
   return (
     <>
       <SettingRow Icon={PaletteIcon} title="المظهر" value={lookLabel} palette={palette}>
@@ -106,7 +106,7 @@ function AroundSetting({ palette }: { palette: Palette }) {
 
 function BesideSetting({ palette }: { palette: Palette }) {
   const [on, setOn] = besideLayout.use();
-  return <Toggle on={on} onChange={setOn} label="عرض آيات المقارنة جنبًا إلى جنب افتراضيًا" palette={palette} />;
+  return <Toggle on={on} onChange={setOn} label="المقارنة جنبًا إلى جنب دائمًا، ولو كانت آية بآية" palette={palette} />;
 }
 
 function SpreadSetting({ palette }: { palette: Palette }) {

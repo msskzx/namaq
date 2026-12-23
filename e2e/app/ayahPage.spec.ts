@@ -1,4 +1,4 @@
-import { expect, innerHeight, open, scrollersIn, shown, swipePager, test } from './fixtures';
+import { expect, innerHeight, onScreen, open, scrollersIn, shown, swipePager, test } from './fixtures';
 import { dark, light } from '../../mobile/src/lib/palette';
 import { nowPage } from '../../mobile/src/lib/later';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
@@ -175,7 +175,7 @@ test('the prophet-story section draws the story\'s map and opens the story, wher
   await expect(page).toHaveURL(/\/prophets\//);
 });
 
-// «المقارنة» on the ayah page is the compare page's own card, the two passages one over the other (owner, 2026-12-03: no card of our making).
+// «المقارنة» on the ayah page is the compare page's own card (owner, 2026-12-03: no card of our making).
 test('the ayah page\'s «المقارنة» draws the compare page\'s card with both ayat, opening in the compare tab', async ({ page }) => {
   await open(page, '/ayah?key=70:29');
   const go = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true });
@@ -184,6 +184,20 @@ test('the ayah page\'s «المقارنة» draws the compare page\'s card with 
   await expect(page.getByText(new RegExp(`^${S(70)} ٢٩–٣٤$`)).first()).toBeAttached();
   await go.click();
   await expect(page).toHaveURL(/\/compare/);
+});
+
+// The compare page folds every card but one (owner, 2026-12-23): the comparison opened from the ayah is the open one, not the pair's first.
+test('a comparison opened from an ayah is the one card open among the pair\'s folded cards', async ({ page }) => {
+  await open(page, '/ayah?key=2:63');
+  const go = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true }).first();
+  await go.scrollIntoViewIfNeeded();
+  await go.click();
+  await expect(page).toHaveURL(/\/compare/);
+  const read = page.getByRole('button', { name: `اقرأ ${S(2)} ٦٣ في المصحف` });
+  await expect.poll(async () => (await onScreen(page, read)).length).toBe(1);
+  await expect(read.nth((await onScreen(page, read))[0])).toBeInViewport();
+  expect(await onScreen(page, page.getByRole('button', { name: 'اطوِ البطاقة' }))).toHaveLength(1);
+  expect((await onScreen(page, page.getByRole('button', { name: /^افتح مقارنة / }))).length).toBeGreaterThan(0);
 });
 
 // No hidden cap (owner rule): past the comparisons the page draws, «افتح» opens all of the surah's comparisons.

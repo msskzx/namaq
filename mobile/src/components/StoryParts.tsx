@@ -55,14 +55,13 @@ export function PartRule({ label, folded, onToggle, name, palette }: { label?: s
   );
 }
 
-export function StartRule({ label, note, folded, onToggle, palette }: { label: string; note?: string; folded: boolean; onToggle: () => void; palette: Palette }) {
+export function StartRule({ label, folded = false, onToggle, palette }: { label: string; folded?: boolean; onToggle?: () => void; palette: Palette }) {
   const action = folded ? `افتح ${label}` : `اطوِ ${label}`;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 26 }}>
-      <IconButton Icon={folded ? ChevronDown : ChevronUp} name={folded ? 'افتح' : 'اطوِ'} label={action} onPress={onToggle} size="small" expanded={!folded} />
+      {onToggle && <IconButton Icon={folded ? ChevronDown : ChevronUp} name={folded ? 'افتح' : 'اطوِ'} label={action} onPress={onToggle} size="small" expanded={!folded} />}
       <Text style={{ color: palette.muted, fontSize: 12 }}>{label}</Text>
       <Dotted color={palette.rule} />
-      {note ? <Text style={{ color: palette.muted, fontSize: 12 }}>{note}</Text> : null}
     </View>
   );
 }
