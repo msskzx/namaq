@@ -1,5 +1,5 @@
 {
-  "about": "Laqabs and titles the «ما اللقب؟» quiz and the «الألقاب» card leave out, keyed by the fact's id (unit#assertion), each with its source. They stay on the person's page.",
+  "about": "Laqabs and titles the «ما اللقب؟» quiz and the «الألقاب» card leave out, keyed by the fact's id (unit#assertion), each with its source. They stay on the person's page. 'sharers' names the people a laqab that is still asked could rightly fit too, each with its place in the Siyar (volume and page): the quiz never offers it as a wrong choice for them.",
   "skip": {
     "siyar-v5-106-hassan-ibn-thabit#a_24": "Not one man's: the Siyar calls Ka'b ibn Malik «شاعر رسول الله» too (v5 p523).",
     "siyar-v5-107-kaab-ibn-malik#a_13": "Not one man's: the Siyar calls Hassan ibn Thabit «شاعر رسول الله» too (v5 p512).",
@@ -7,5 +7,11 @@
     "siyar-v4-41-muadh-ibn-amr#a_ma_killer": "Not one man's: in al-Bukhari (3141) and Muslim (1752) the Prophet ﷺ tells Mu'adh ibn 'Amr ibn al-Jamuh and Mu'adh ibn 'Afra' «كلاكما قتله».",
     "siyar-v4-55-saad-ibn-ubadah#a_su_kamil": "Not one man's: Ibn Sa'd (al-Tabaqat) gives «الكامل», the jahili name for one who wrote, swam and shot well, to several of the Ansar, Usayd ibn Hudayr and Rafi' ibn Malik among them.",
     "siyar-v5-19-aisha#a_a_humayra": "Ibn al-Qayyim, al-Manar al-Munif: every hadith that calls her «الحميراء» is invented, but for a few; not taught as settled."
+  },
+  "sharers": {
+    "siyar-v5-18-fatimah#a_ft_sayyidat": { "people": ["khadijah-bint-khuwaylid"], "why": "The same hadith names Khadijah beside her (v5 p117)." },
+    "siyar-v5-85-zaid-ibn-thabit#a_24": { "people": ["abdullah-ibn-al-arqam"], "why": "He wrote for the Prophet ﷺ too (v5 p482)." },
+    "siyar-v5-98-abdullah-ibn-al-arqam#a_9": { "people": ["zaid-ibn-thabit"], "why": "Zaid is «كاتب الوحي» (v5 p427)." },
+    "siyar-v4-82-ubayy-ibn-kaab#a_9": { "people": ["abu-al-darda"], "why": "Al-Dhahabi calls him «سيد القراء بدمشق» (v5 p335)." }
   }
 }
