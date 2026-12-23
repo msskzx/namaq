@@ -1,9 +1,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { COVER_LINES } from '../../shared/covers';
+import { SEAL_LINES } from '../../shared/titleSeals';
 
 const FONT = path.join(__dirname, 'Gulzar-Regular.ttf');
-const OUT = path.join(__dirname, '../../mobile/src/lib/coverTitles.json');
+const DRAWINGS = { coverTitles: COVER_LINES, titleSeals: SEAL_LINES };
 const EM = 1000;
 const DOTS_ON_A_STEM = [{ at: 'زيل', right: 360, up: 130 }];
 
@@ -44,9 +45,11 @@ async function main() {
     return { outline, box: [box.left, box.top, box.right - box.left, box.bottom - box.top] };
   };
 
-  const drawn = Object.fromEntries(COVER_LINES.map(line => [line, draw(line)]));
-  writeFileSync(OUT, `{\n${Object.entries(drawn).map(([line, art]) => `  ${JSON.stringify(line)}: ${JSON.stringify(art)}`).join(',\n')}\n}\n`);
-  console.log(`${COVER_LINES.length} lines drawn`);
+  for (const [file, lines] of Object.entries(DRAWINGS)) {
+    const drawn = lines.map(line => `  ${JSON.stringify(line)}: ${JSON.stringify(draw(line))}`);
+    writeFileSync(path.join(__dirname, `../../mobile/src/lib/${file}.json`), `{\n${drawn.join(',\n')}\n}\n`);
+    console.log(`${file}: ${lines.length} lines drawn`);
+  }
 }
 
 main();
