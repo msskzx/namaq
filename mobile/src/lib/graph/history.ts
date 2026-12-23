@@ -2,6 +2,7 @@ import { savedBookText } from '../../../../shared/bookText';
 import type { ChoiceQuestion } from '../../../../shared/quiz/choiceKinds';
 import { installSira } from '../../../../shared/quiz/sira';
 import { KIND_NAMES, type AppBattle, type AppCite, type AppCited, type AppPersonLink } from '../../../../shared/battles/battle';
+import { placeQuote } from '../../../../shared/battles/places';
 import { installQuotes } from '../../../../shared/hadith/siyarQuoteText';
 import { installHistory, type History } from '../../../../shared/history';
 import type { AppLife, AppLifeEntry } from '../../../../shared/events/life';
@@ -61,7 +62,7 @@ function battleView(event: GraphEvent, sources: Sources, places: History['places
   const count = (key: string) => stated<number>(event, key, sources);
   return {
     slug: slug(event.id), name: event.label, year, kind: kind && { ...kind, value: KIND_NAMES[kind.value] },
-    place: site ? { ...site, quote: site.refs.find(ref => ref.text), tied: !!tie, refs: [...sources.refs(tie?.evidence ?? []), ...site.refs] } : undefined,
+    place: site ? { ...site, quote: placeQuote(site.refs), tied: !!tie, refs: [...sources.refs(tie?.evidence ?? []), ...site.refs] } : undefined,
     counts: { muslims: count('force.muslims'), others: count('force.others'), muslimsKilled: count('killed.muslims'), othersKilled: count('killed.others') },
     martyrs: people.filter(p => p.killed).map(p => p.link), present: present(null), ...(sides.length && { sides }),
     moments: event.moments.map(m => {
