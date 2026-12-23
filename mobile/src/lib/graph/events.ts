@@ -31,7 +31,6 @@ type Property = { id: string; predicate: string; value: string | number | boolea
 type Link = { id: string; kind: string; source: string; target: string; evidence: string[]; qualifiers: Property[] };
 type Reading = { id: string; facts: Property[]; attestations: string[]; links: Link[] };
 export type GraphEvent = Reading & ReturnType<typeof eventIndex>;
-export type GraphPlace = Reading;
 
 const eventSql = `
   SELECT e.id, i.record, h.label, h.category, h.pin, h.pin_edge AS pinEdge, h.presentation

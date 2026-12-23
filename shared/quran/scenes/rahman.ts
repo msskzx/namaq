@@ -145,13 +145,6 @@ export function hadithNumbers(hadith: SceneHadith): { book: SahihBookSlug; numbe
   return books.map(book => ({ book, numbers: refs.filter(ref => ref.book === book).map(ref => ref.n) }));
 }
 
-export function mostPlaces(places: WordPlace[]): { surah: number; count: number } {
-  const counts = new Map<number, number>();
-  for (const place of places) { const surah = Number(place.key.split(':')[0]); counts.set(surah, (counts.get(surah) ?? 0) + place.words.length); }
-  const [surah, count] = [...counts].reduce((best, each) => (each[1] > best[1] ? each : best));
-  return { surah, count };
-}
-
 export const MERCY_PARTS = 100;
 export const MERCY_KEPT = 99;
 
