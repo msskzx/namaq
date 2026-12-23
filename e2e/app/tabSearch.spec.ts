@@ -67,7 +67,6 @@ for (const [route, field, typed, found, gone] of [
   ['/hadith-book?book=forty', 'ابحث في الأربعين النووية', 'الأعمال', 'الحديث الأول', 'الحديث الثاني'],
   ['/books', 'ابحث في المكتبة', 'الإتقان', 'الإتقان في علوم القرآن', 'تحفة الأطفال'],
   ['/order', 'ابحث في ترتيب السور', 'الكهف', 'الكَهْفْ', 'البَقَرَةْ'],
-  ['/stories', 'ابحث في قصص السيرة', 'الهجرة', 'هجرة إلى المدينة', 'عتبة بن ربيعة يعرض على النبي ﷺ'],
 ] as const) {
   test(`${route} searches its list from the top bar`, async ({ page }) => {
     await open(page, route);
@@ -79,3 +78,15 @@ for (const [route, field, typed, found, gone] of [
     await expect(shown(gone)).toHaveCount(0);
   });
 }
+
+test('/stories searches its list from the top bar', async ({ page }) => {
+  await open(page, '/stories');
+  const search = page.getByRole('textbox', { name: 'ابحث في قصص السيرة' });
+  const utbah = page.getByRole('link', { name: 'عتبة بن ربيعة يعرض على النبي ﷺ', exact: true });
+  await expect(page.getByRole('link', { name: 'أذى المشركين بمكة' }).first()).toBeVisible();
+  await search.fill('عتبة');
+  await expect(utbah).toBeVisible();
+  await search.fill('الهجرة');
+  await expect(page.getByRole('link', { name: 'هجرة إلى المدينة', exact: true })).toBeVisible();
+  await expect(utbah).toHaveCount(0);
+});
