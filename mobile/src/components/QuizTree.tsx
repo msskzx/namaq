@@ -126,7 +126,7 @@ export function QuizInputs({ question, typed, onType, palette, names, header, hi
     <View style={{ flex: 1 }}>
       {write.field}
       <ScrollView {...fit} style={{ flex: 1 }} contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
-        <CardWithRow palette={palette} pad={0} clip row={row}>{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} names={names} />{strip}</CardWithRow>
+        <CardWithRow uncapped="task" palette={palette} pad={0} clip row={row}>{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} names={names} />{strip}</CardWithRow>
       </ScrollView>
     </View>
   );

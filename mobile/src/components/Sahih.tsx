@@ -91,8 +91,8 @@ export function SahihHadithView({ book, hadith, palette, onOpen, hint, drawn }: 
 export function SahihHadithCard({ book, hadith, palette }: { book: SahihIndex['slug']; hadith: SahihHadith; palette: Palette }) {
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(n => num(n)).join(' - ');
   return (
-    <ZoomOpen way={sahihWay(book, hadith.n)}>{open => <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityLabel={`الحديث ${numbers}`} onPress={open}>
-      <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{numbers}</Text>
+    <ZoomOpen way={sahihWay(book, hadith.n)}>{open => <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityHint="يفتح الحديث" onPress={open}>
+      <Text accessibilityLabel={`الحديث ${numbers}`} style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{numbers}</Text>
       <Preserved passage={routeWords(book, hadith.n, hadith.routes[0]).words} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }} />
       {hadith.routes.length > 1 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${num(hadith.routes.length)} طرق`}</Text>}
     </Card>}</ZoomOpen>
@@ -174,7 +174,7 @@ export function SahihKitabList({ book, onOpen, onOpenBab, mark, open, found, her
   const longest = Math.max(1, ...book.kitabs.map(sizeOf));
   const last = showHere ? lastOpened(book.slug) : undefined;
   return (
-    <CardWithRow palette={palette} pad={[8, 14]} source={source}>
+    <CardWithRow uncapped="later" palette={palette} pad={[8, 14]} source={source}>
       <View>
         <View style={{ position: 'absolute', right: 13.5, top: 20, bottom: 20, width: 1, backgroundColor: palette.rule }} />
         {book.kitabs.filter(kitab => !found || found.has(kitab.n)).map(kitab => {

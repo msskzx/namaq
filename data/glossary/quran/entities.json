@@ -1,0 +1,50 @@
+[
+  {
+    "id": "AYAH",
+    "kind": "entity",
+    "domain": "quran",
+    "label": "آية",
+    "definition": "Verse at its verified Quran address",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  },
+  {
+    "id": "SURAH",
+    "kind": "entity",
+    "domain": "quran",
+    "label": "سورة",
+    "definition": "A chapter identified by its canonical number and a verified Mushaf address",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  },
+  {
+    "id": "WORD",
+    "kind": "entity",
+    "domain": "quran",
+    "label": "كلمة",
+    "definition": "One written token at a specific surah, ayah and position in the cited reading",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  },
+  {
+    "id": "READING",
+    "kind": "entity",
+    "domain": "quran",
+    "label": "قراءة",
+    "definition": "An attested recitation at its cited locus with its transmitted wording and attribution",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  }
+]

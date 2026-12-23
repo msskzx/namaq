@@ -10,17 +10,17 @@ import { bookUrl } from '../../shared/books';
 test('the tarajim tab opens the list of converted people, filters by title, and opens a person', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
-  await page.getByRole('link', { name: 'كل التراجم', exact: true }).click();
-  await expect(page.getByRole('link', { name: named('الزبير بن العوام') })).toBeVisible();
+  await page.getByRole('link', { name: /^كل التراجم/ }).click();
+  await expect(page.getByRole('link', { name: loose(/^الزبير بن العوام/) })).toBeVisible();
   await page.getByRole('button', { name: named('العشرة المبشرون بالجنة') }).click();
-  await expect(page.getByRole('link', { name: named('طلحة بن عبيد الله') })).toBeVisible();
-  await expect(page.getByRole('link', { name: named('حمزة بن عبد المطلب') })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: loose(/^طلحة بن عبيد الله/) })).toBeVisible();
+  await expect(page.getByRole('link', { name: loose(/^حمزة بن عبد المطلب/) })).toHaveCount(0);
   await page.getByRole('button', { name: 'الكل' }).click();
   await page.getByPlaceholder('ابحث في التراجم', { exact: true }).fill('صفية');
-  await expect(page.getByRole('link', { name: named('صفية بنت عبد المطلب') })).toBeVisible();
-  await expect(page.getByRole('link', { name: named('الزبير بن العوام') })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: loose(/^صفية بنت عبد المطلب/) })).toBeVisible();
+  await expect(page.getByRole('link', { name: loose(/^الزبير بن العوام/) })).toHaveCount(0);
 
-  await page.getByRole('link', { name: named('صفية بنت عبد المطلب') }).click();
+  await page.getByRole('link', { name: loose(/^صفية بنت عبد المطلب/) }).click();
   await expect(page).toHaveURL(/\/person\?slug=safiyyah-bint-abd-al-muttalib/);
   await expect(page.getByRole('heading', { name: named('صفية بنت عبد المطلب') }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: /صلاتها/ })).toBeVisible();
@@ -74,7 +74,7 @@ test('the tarajim hub opens the nasab on the Prophet ﷺ, Abu Bakr and Umar, and
   await page.getByRole('button', { name: 'أضف' }).click();
   // The hub under it keeps its own top-bar search of the same name; the picker's is in the sheet.
   await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('عثمان');
-  await page.getByRole('button', { name: named('عثمان بن عفان') }).click();
+  await page.getByRole('button', { name: named('عثمان بن عفان', false) }).click();
   await expect(shown(page.getByText(/^عفان/)).first()).toBeVisible();
 });
 
@@ -254,7 +254,8 @@ test('between two people shows the chain that joins them, with its pages', async
   await expect(page.getByText(loose(new RegExp(drawn('الزبير بن العوام ابنُ صفية'))))).toBeVisible();
   await page.getByRole('tab', { name: 'الرسم' }).click();
   await page.getByRole('button', { name: 'أضف' }).click();
-  await page.getByRole('button', { name: /^العباس/ }).click();
+  await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('العباس');
+  await page.getByRole('dialog').getByRole('button', { name: /^العباس/ }).first().click();
   await expect(page.getByRole('button', { name: /^العباس بن / })).toBeVisible();
 });
 
@@ -464,4 +465,39 @@ test('the ayat section shows each ayah once as a swipe card of one height, count
   await expect(page).toHaveURL(/\/person-ayat\?slug=saad-ibn-abi-waqqas&at=8%3A1/);
   await expect(page.getByText(loose(/قاتل أمه/)).first()).toBeAttached();
   await expect(page.getByRole('button', { name: loose(/^الأنعام/) })).toHaveCount(1);
+});
+
+// Owner, 2026-12-22: the long list comes in steps as the reader scrolls, not all 341 at once.
+test('all the people come in steps while scrolling, to the last of them', async ({ page }) => {
+  await open(page, '/people');
+  const rows = shown(page.getByRole('link'));
+  await expect(rows.first()).toBeVisible();
+  const first = await rows.count();
+  expect(first).toBeLessThan(100);
+  await page.mouse.move(220, 600);
+  await expect.poll(async () => { await page.mouse.wheel(0, 4000); return rows.count(); }, { timeout: 25_000 }).toBeGreaterThan(300);
+});
+
+test('the settings keep haptics and sounds in a card of their own', async ({ page }) => {
+  await open(page, '/settings');
+  const card = page.getByTestId('card').filter({ hasText: 'أصوات الاختبار' });
+  await expect(card).toHaveCount(1);
+  await expect(card.getByText('المصحف والآيات')).toHaveCount(0);
+});
+
+// Owner, 2026-12-22 («Check this pattern»): the words of a card open what the button under them opens, not only the button.
+test('the words of a person\'s card open what the button under them opens: a Sahih hadith its page, a virtue his virtues, an ayah its page', async ({ page }) => {
+  const words = (hint: string) => shown(page.locator('[role="button"]:not([aria-label])').filter({ hasText: drawn(hint) })).first();
+  const all = people as unknown as AppPerson[];
+  const virtue = all.find(each => each.slug === 'abu-bakr-as-siddiq')!.virtues.find(fact => fact.sahih)!.sahih![0];
+  const praised = all.find(each => each.virtues.length > 0 && each.virtues.every(fact => !fact.sahih && !/وسلم|وَسَلَّمَ/.test(fact.text)))!;
+  await open(page, '/person?slug=abu-bakr-as-siddiq');
+  await words(virtue.words.slice(-25)).click();
+  await expect(page).toHaveURL(new RegExp(`/hadith-sahih\\?(?=.*book=${virtue.book})(?=.*n=${virtue.n}(&|$))`));
+  await open(page, `/person?slug=${praised.slug}`);
+  await words(praised.virtues[0].text.slice(-25)).click();
+  await expect(page).toHaveURL(new RegExp(`/virtues\\?slug=${praised.slug}$`));
+  await open(page, '/person-ayat?slug=saad-ibn-abi-waqqas&at=8%3A1');
+  await words('ٱلۡأَنفَالِ').click();
+  await expect(page).toHaveURL(/\/ayah\?key=8(%3A|:)1/);
 });

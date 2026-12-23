@@ -1,0 +1,43 @@
+import { createHash } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+import { loadGlossary, registry } from '../../src/lib/glossary/registry';
+import type { Definition } from '../../src/lib/glossary/schema';
+
+const hash = (data: unknown) => createHash('sha256').update(JSON.stringify(data)).digest('hex');
+
+export function fingerprints(entries: Definition[]) {
+  const rows = entries.toSorted((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  return {
+    display: hash(rows.map(row => [row.id,row.label,'reverseLabel' in row && row.reverseLabel])),
+    extraction: hash(rows.filter(row => row.kind === 'vocabulary').map(row =>
+      [row.id,row.predicate,row.include,row.exclude,row.context,row.handler])),
+    meaning: hash(rows.filter(row => row.kind !== 'vocabulary').map(row =>
+      Object.fromEntries(Object.entries(row).filter(([key]) => !['label','reverseLabel','revision'].includes(key))))),
+    revisions: hash(rows.map(row => [row.id,row.revision])),
+  };
+}
+
+export function generate(input: Definition[]) {
+  const entries = registry(input);
+  const tokens = new Set<string>();
+  const tokenOf = (id: string) => id.toUpperCase().replace(/[.-]/g,'_');
+  for (const { id,kind } of entries) {
+    const token = kind+'/'+tokenOf(id);
+    if (tokens.has(token)) throw new Error('export token collision '+token);
+    tokens.add(token);
+  }
+  const rows = entries.filter(row => 'order' in row).filter(row => row.shape !== 'reading').sort((a,b) => a.order-b.order);
+  if (!rows.length) throw new Error('empty predicate vocabulary');
+  const metadata = rows.map(row => {
+    const {id,kind,shape,domain,adr,from} = row;
+    const to = row.kind === 'relation' ? row.to : [];
+    return '  '+JSON.stringify(id)+': '+JSON.stringify({kind,shape,domain,adr,from,to,token:tokenOf(id)})+',';
+  });
+  return [
+    'export const predicates = '+JSON.stringify(rows.map(row => row.id))+' as const;',
+    'export const predicateMetadata = {', ...metadata, '} as const;',
+    'export const glossaryHashes = '+JSON.stringify(fingerprints(entries))+' as const;', '',
+  ].join('\n');
+}
+
+if (process.argv[1]?.endsWith('/generate.ts')) writeFileSync('src/lib/glossary/generated.ts',generate(loadGlossary()));

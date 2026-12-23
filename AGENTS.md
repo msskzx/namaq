@@ -253,6 +253,13 @@ the sources disagree on as settled.
 
 ## Git
 
+**Trunk-based development.** `main` is always up to date and always works.
+- Work in short branches from the latest `main`. On each day you work on one, bring what is finished to `main` in a pull request.
+- One pull request does one thing. Split work that would change the whole app or its architecture into steps, and agree on the steps before starting.
+- If a step isn't ready for users, merge it unused or switched off, and turn it on in the last step.
+- When a new version replaces an old one, both may stay on `main` until the switch. The last step deletes the old one.
+- Before starting, check the open pull requests and branches. Don't start work on files that another branch is changing.
+
 - Before planning or editing in a new or reused worktree, run `git fetch origin main`
   and integrate the fetched `origin/main`, preserving existing work. Verify with
   `git merge-base --is-ancestor origin/main HEAD` before editing. Fetch again
@@ -371,6 +378,7 @@ waiting for the owner, unless a real open question remains.
 
 | Thing | Entry | Guard |
 | --- | --- | --- |
+| Model predicates | `src/lib/glossary/registry.ts` and generated tuple | `scripts/glossary/generate.test.ts` and `src/lib/glossary/schema.test.ts` |
 | Quran text | the Quran module (`shared/quran/quranText/`, `mobile/src/components/quran/text/`, website `src/components/quran/text/`) | `shared/quran/oneQuranText.test.ts` |
 | Tree | builders in `shared/quran` (`createTreePresenter`, `compareTree`), drawn by each platform's `BranchTree` | `shared/quran/oneTree.test.ts` |
 | Link out of Namaq | `ExternalLink` (web and app) | `src/components/common/ExternalLink.test.tsx` |

@@ -40,7 +40,7 @@ export function BookAnswers({ group, palette }: { group: Group; palette: Palette
   return (
     <View style={{ gap: 4, paddingTop: 18 }}>
       <PostHead Icon={FEATURE_ICON.trees} title="لماذا؟" sub="عند أهل المتشابه، بلفظهم" palette={palette} />
-      <CardWithRow palette={palette} pad={[10, 14]} gap={12} source={source}>
+      <CardWithRow uncapped="home" palette={palette} pad={[10, 14]} gap={12} source={source}>
         {shown.map((answer, at) => (
           <Fragment key={answer.id}>
             {at > 0 && <View style={{ height: 1, backgroundColor: washOf(palette, 'rule') }} />}

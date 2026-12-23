@@ -54,14 +54,13 @@ function PairAyah({ ayah, palette }: { ayah: OrderAyah; palette: Palette }) {
 
 export function LinkWords({ link, palette, barred = false, onOpen, hint }: { link: OrderLinkView; palette: Palette;
   barred?: boolean; onOpen?: () => void; hint?: string }) {
+  const tappable = (part: React.ReactNode) => (onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح ترتيب السور'}>{part}</OpenPart> : part);
   return (
     <View style={{ gap: 2 }}>
-      {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح ترتيب السور'}><BookWords runs={link.runs} palette={palette} /></OpenPart>
-        : <BookWords runs={link.runs} palette={palette} />}
+      {tappable(<BookWords runs={link.runs} palette={palette} />)}
       {link.pairs.map(([a, b]) => (
         <View key={a.key + b.key} style={barred ? { borderStartWidth: 2, borderColor: palette.rule, paddingStart: 10, marginTop: 6 } : undefined}>
-          <PairAyah ayah={a} palette={palette} />
-          <PairAyah ayah={b} palette={palette} />
+          {tappable(<><PairAyah ayah={a} palette={palette} /><PairAyah ayah={b} palette={palette} /></>)}
         </View>
       ))}
     </View>
@@ -140,7 +139,7 @@ export function SurahCard({ surah, palette, joined = true, hint = false }: { sur
   const opening = orderSurahList()[surah - 1].opening.length;
   const skipped = Math.max(0, count - opening - 1);
   return (
-    <Card palette={palette} gap={6}>
+    <Card uncapped="later" palette={palette} gap={6}>
       {joined && surah > 1 && <EndingHead surah={surah - 1} palette={palette} hint={hint} />}
       {joined && surah > 1 && <FlowAyat keys={[`${surah - 1}:${lastOf(surah - 1)}`]} palette={palette} color={palette.muted} />}
       <FlowHead surah={surah} joined={joined && surah > 1} palette={palette} hint={hint} />

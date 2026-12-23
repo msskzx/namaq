@@ -16,21 +16,7 @@ const ghazwahHamraAlAsad = {
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/hamra-al-asad'] },
   },
-  participants: [
-    { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/hamra-al-asad'] },
-    {
-      person: 'abu-bakr-as-siddiq',
-      isMuslim: true,
-      summary: { value: 'انتدب في سبعين خرجوا في آثار القوم، فلم يلقوا عدوا.', claims: ['abu-bakr/hamra-al-asad'] },
-      claims: ['abu-bakr/hamra-al-asad'],
-    },
-    {
-      person: 'az-zubayr-ibn-al-awwam',
-      isMuslim: true,
-      summary: { value: 'انتدب في سبعين خرجوا في آثار القوم، فلم يلقوا عدوا.', claims: ['zubayr/hamra-al-asad'] },
-      claims: ['zubayr/hamra-al-asad'],
-    },
-  ],
+  participants: [],
 } satisfies CatalogBattle;
 
 export default ghazwahHamraAlAsad;

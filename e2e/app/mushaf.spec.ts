@@ -4,8 +4,11 @@ import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
 import { dark, light } from '../../mobile/src/lib/palette';
+import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import itqan from '../../shared/data/quran/itqanBalagha';
 import { num } from '../../shared/quran/arabicNumber';
+import page50 from '../../shared/data/quran/mushaf/50.json';
+import page51 from '../../shared/data/quran/mushaf/51.json';
 import { itqanAt, itqanCredit } from '../../shared/quran/itqanBalagha';
 
 // Words are matched as the mushaf data writes them (shared/data/quran/mushaf/1.json).
@@ -46,6 +49,28 @@ const bubble = async (page: import('@playwright/test').Page, button: string, cho
   await page.getByRole('button', { name: button, exact: true }).click();
   await page.getByRole('button', { name: choice, exact: true }).click();
 };
+
+// 2026-12-22: the pages either side were measured and drawn with the open page, so it waited for all three.
+test.describe('opening at a page in the middle of the mushaf', () => {
+  test.use({ seed: { 'reader-place': { page: 50 } } });
+  test('the open page is drawn before the pages beside it are begun', async ({ page }) => {
+    const tokens = (data: { items: object[] }) => data.items.flatMap(item => ('line' in item ? (item.line as (string | number)[]) : []));
+    const onlyOn = (data: { items: object[] }, other: { items: object[] }) =>
+      drawn(tokens(data).find((token, at, all) => typeof token === 'string' && typeof all[at + 1] === 'string' && !tokens(other).includes(token)) as string);
+    const here = onlyOn(page50, page51);
+    const beside = onlyOn(page51, page50);
+    await page.addInitScript(([here, beside]) => {
+      const seen = window as unknown as { openPageFirst?: boolean };
+      const holding = (word: string) => [...document.querySelectorAll('div')].filter(box => !box.childElementCount && box.textContent === word);
+      const isDrawn = (box: Element | null): boolean => !box || (getComputedStyle(box).opacity !== '0' && isDrawn(box.parentElement));
+      new MutationObserver(() => {
+        if (seen.openPageFirst === undefined && holding(beside).length) seen.openPageFirst = holding(here).some(isDrawn);
+      }).observe(document, { subtree: true, childList: true });
+    }, [here, beside]);
+    await open(page, '/read');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { openPageFirst?: boolean }).openPageFirst)).toBe(true);
+  });
+});
 
 test('a tap on an ayah shows the bars, the index finds a surah', async ({ page }) => {
   await open(page, '/read');
@@ -242,6 +267,17 @@ test('an ayah\'s balagha shows al-Suyuti\'s paragraphs, then al-Zamakhshari\'s p
   await openSource(page);
   await expect(page.getByText('الكشاف للزمخشري ١/٨–٩')).toBeVisible();
   await expect.poll(() => stored<string[]>(page, 'books-saved')).toEqual(['kashshaf']);
+});
+
+// A paragraph stops at the card cap (owner, 2026-12-18), but on 37:86 al-Suyuti quotes the ayah near the paragraph's end,
+// where the fade would hide it, so that paragraph is drawn whole.
+test('al-Suyuti\'s long paragraph is drawn whole when the fade would hide the ayah it is shown for', async ({ page }) => {
+  await open(page, '/mushaf?at=37:86');
+  await pressWord(page, 'أَئِفۡكًا');
+  await page.getByRole('button', { name: 'البلاغة في الآية' }).click();
+  const late = page.locator('[data-testid="feed-card"][id^="opened-"]').filter({ hasText: drawn('آلِهَةً دُونَ اللَّهِ تُرِيدُونَ') });
+  await expect(late).toHaveCount(1);
+  expect((await late.boundingBox())!.height).toBeGreaterThan(page.viewportSize()!.height * CARD_CAP_SHARE);
 });
 
 // Owner, 2026-12-22: al-Itqan is read whole in the book reader. His paragraphs in the sheet need no download; the book does.
@@ -855,4 +891,40 @@ test.describe('moving the فاصلة', () => {
       expect(await fasilaPage(page)).toBe(2);
     });
   });
+});
+
+test('a downloaded recitation is deleted only after a question, and the reciters lead back to the listening', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('listen-packs')) localStorage.setItem('listen-packs', JSON.stringify([{ reciter: 7, kind: 'surah:1', label: 'سورة الفاتحة', keys: ['1:1', '1:2'] }]));
+  });
+  await open(page, '/read');
+  await pressWord(page, HAMD);
+  await page.getByRole('button', { name: 'استمع من هذه الآية' }).click();
+  await page.getByRole('toolbar', { name: 'الاستماع' }).getByRole('button', { name: 'التكرار والقارئ' }).click();
+  await page.getByRole('button', { name: 'القارئ والتنزيل' }).click();
+  if (process.env.E2E_SHOTS) { await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.E2E_SHOTS}/reciters.png` }); }
+  const pack = page.getByRole('button', { name: /على الهاتف، احذفه$/ });
+  await pack.click();
+  const asked = page.getByRole('heading', { name: 'أتحذف التنزيل؟' });
+  await expect(asked).toBeVisible();
+  if (process.env.E2E_SHOTS) { await page.waitForTimeout(300); await page.screenshot({ path: `${process.env.E2E_SHOTS}/delete.png` }); }
+  await page.getByRole('button', { name: 'أبقها', exact: true }).last().click();
+  await expect(asked).toBeHidden();
+  await expect(pack).toBeVisible();
+  await pack.click();
+  await page.getByRole('button', { name: 'احذف', exact: true }).click();
+  await expect(pack).toHaveCount(0);
+  await expect.poll(() => stored(page, 'listen-packs')).toEqual([]);
+  await page.getByRole('button', { name: 'عد إلى الاستماع' }).click();
+  await expect(page.getByText('كرّر كل آية')).toBeVisible();
+});
+
+test('only the page in view is read out: the pages either side are hidden from a screen reader', async ({ page }) => {
+  await open(page, '/mushaf?page=3');
+  await expect(page.getByRole('button', { name: 'فهرس السور والبحث' })).toBeVisible();
+  const read = () => page.evaluate(() => [...document.querySelectorAll('span, div')].filter(element => {
+    const box = element.getBoundingClientRect();
+    return !element.children.length && /[\u0621-\u064A]/.test(element.textContent ?? '') && box.width > 0 && (box.right <= 0 || box.left >= innerWidth) && !element.closest('[aria-hidden="true"]');
+  }).length);
+  await expect.poll(read).toBe(0);
 });

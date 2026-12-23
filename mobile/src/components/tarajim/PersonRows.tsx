@@ -23,11 +23,11 @@ type Row = (open: () => void) => ReactNode;
 
 function Rows({ people, palette, line, role, each }: Required<RowsProps> & { role: 'button' | 'link'; each: (person: AppPerson, row: Row) => ReactNode }) {
   return (
-    <Card palette={palette} pad={[0, 14]}>
+    <Card uncapped="later" palette={palette} pad={[0, 14]}>
       {people.map((person, i) => {
         const muted = line(person);
         const row: Row = open => (
-          <TapRow role={role} label={personName(person)} onPress={open}
+          <TapRow role={role} onPress={open}
             style={{ alignItems: 'center', gap: 8, minHeight: 50, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: palette.glassEdge }}>
             <Text style={{ flex: 1, color: palette.ink, fontSize: 18, textAlign: 'right' }}>{personName(person)}</Text>
             {muted ? <View style={{ flexShrink: 1, maxWidth: '50%' }}><Text style={{ color: palette.muted, fontSize: 14, textAlign: 'left' }}>{muted}</Text></View> : null}

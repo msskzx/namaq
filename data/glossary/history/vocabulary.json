@@ -1,0 +1,202 @@
+[
+  {
+    "id": "prompt.PARTICIPATED_IN",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "شهود الواقعة",
+    "definition": "Manual reading cues only",
+    "adr": "0013",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "PARTICIPATED_IN",
+    "evidence": "reading only",
+    "include": [
+      "شهد"
+    ],
+    "exclude": [
+      "لم يشهد",
+      "ضرب له بسهمه"
+    ],
+    "context": "Check for negation and distinguish a share from attendance."
+  },
+  {
+    "id": "prompt.ABSENT_FROM",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "الغياب عن الواقعة",
+    "definition": "Manual reading cues only",
+    "adr": "0013",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "ABSENT_FROM",
+    "evidence": "reading only",
+    "include": [
+      "لم يشهد",
+      "لم يحضر",
+      "تخلف عن",
+      "غاب عن"
+    ],
+    "exclude": [
+      "لم يذكر"
+    ],
+    "context": "Require explicit absence from the identified event. Silence or omission from a list gives no evidence of absence."
+  },
+  {
+    "id": "prompt.INVOLVED_IN",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "له دور في",
+    "definition": "Manual reading cues only",
+    "adr": "0013",
+    "revision": 2,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "INVOLVED_IN",
+    "evidence": "reading only",
+    "include": [
+      "كان ممن",
+      "أمره أن",
+      "بعث",
+      "أرسل",
+      "استعمل",
+      "استخلف",
+      "أشار",
+      "أمر",
+      "فقال له"
+    ],
+    "exclude": [
+      "ذكر اسمه"
+    ],
+    "context": "Require a statement of the role. Mere mention, a share or an appointment cannot establish attendance. Preserve any explicit absence."
+  },
+  {
+    "id": "prompt.event.place",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "وقع في",
+    "definition": "Manual reading cues only",
+    "adr": "0029",
+    "revision": 2,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "event.place",
+    "evidence": "reading only",
+    "include": [
+      "وقعت في",
+      "كان موضعها"
+    ],
+    "exclude": [
+      "خرج من"
+    ],
+    "context": "Identify where the event occurred. A departure point, a map pin or a shared name alone cannot establish the location."
+  },
+  {
+    "id": "prompt.SPOKEN_BY",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "قاله",
+    "definition": "Manual reading cues only",
+    "adr": "0015",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "SPOKEN_BY",
+    "evidence": "reading only",
+    "include": [
+      "قال",
+      "أنشد"
+    ],
+    "exclude": [
+      "روي عن"
+    ],
+    "context": "Separate the quoted speaker from the transmitter. Resolve the speaker from the attribution or a cited witness."
+  },
+  {
+    "id": "prompt.ABOUT_PERSON",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "قيل فيه",
+    "definition": "Manual reading cues only",
+    "adr": "0015",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "ABOUT_PERSON",
+    "evidence": "reading only",
+    "include": [
+      "قال فيه",
+      "رثاه"
+    ],
+    "exclude": [
+      "قال له"
+    ],
+    "context": "Identify the subject independently from speaker and addressee."
+  },
+  {
+    "id": "prompt.SAID_DURING",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "قيل في",
+    "definition": "Manual reading cues only",
+    "adr": "0015",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "SAID_DURING",
+    "evidence": "reading only",
+    "include": [
+      "قال يوم",
+      "أنشد يوم"
+    ],
+    "exclude": [
+      "رثاه بعد"
+    ],
+    "context": "Require an explicit occasion linking the utterance to the event. Later commentary belongs to a different context."
+  },
+  {
+    "id": "prompt.TOLD_IN",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "رواية الحدث",
+    "definition": "Report identification",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "TOLD_IN",
+    "evidence": "reading only",
+    "include": [
+      "حدثنا",
+      "عن"
+    ],
+    "exclude": [
+      "ذكر عابر"
+    ],
+    "context": "Identify the event from the report text. A shared narrator, heading or adjacent report cannot establish the event."
+  },
+  {
+    "id": "prompt.SPEAKS_IN",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "تكلّم في",
+    "definition": "Attributed speech in a report",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "SPEAKS_IN",
+    "evidence": "reading only",
+    "include": [
+      "فقال",
+      "قالت",
+      "قلت"
+    ],
+    "exclude": [
+      "حدثنا",
+      "قلت في نفسي"
+    ],
+    "context": "Locate the spoken turn in the selected report. Require a named lead, the identified teller speaking in the first person, or cited commentary identifying the speaker. A chain, mention or bare قال is insufficient. Speech in an account alone does not establish attendance."
+  }
+]

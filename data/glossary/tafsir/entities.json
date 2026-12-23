@@ -1,0 +1,14 @@
+[
+  {
+    "id": "COMMENTARY",
+    "kind": "entity",
+    "domain": "tafsir",
+    "label": "شرح",
+    "definition": "Commentary entry in a work",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  }
+]

@@ -171,6 +171,14 @@
       "layer": "MAIN",
       "exact": "المَدِيْنَةِ",
       "prefix": "عِشْرِيْنَ بِ"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "203",
+      "layer": "MAIN",
+      "exact": "ثُمَّ حَسُنَ إِسْلاَمُهُ، وَلَزِمَ هُوَ وَالعَبَّاسُ رَسُوْلَ اللهِ يَوْمَ حُنَيْنٍ إِذْ فَرَّ النَّاسُ، وَأَخَذَ بِلِجَامِ البَغْلَةِ، وَثَبَتَ مَعَهُ."
     }
   ],
   "reports": [
@@ -281,6 +289,14 @@
         "sp_sf_death"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "r_sf0",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -582,7 +598,12 @@
       "predicate": "PATERNAL_COUSIN",
       "value": {
         "object": "m_sf_prophet",
-        "word": { "span": "sp_sf_line", "exact": "ابْنُ عَمِّ", "of": "subject", "kind": "IBN_AMM" }
+        "word": {
+          "span": "sp_sf_line",
+          "exact": "ابْنُ عَمِّ",
+          "of": "subject",
+          "kind": "IBN_AMM"
+        }
       },
       "restsOn": [
         "st_sf_line"
@@ -621,7 +642,8 @@
         "object": "m_sf_hunayn"
       },
       "restsOn": [
-        "st_sf_hunayn"
+        "st_sf_hunayn",
+        "at_st1"
       ],
       "status": "PROPOSED"
     },

@@ -56,7 +56,7 @@ function BookRecords({ title, records, head, palette }: { title: string; records
     return (
       <>
       <Text accessibilityRole="header" style={sectionHead(palette)}>{title}</Text>
-      <SharedCard palette={palette} gap={10} shareHead={head} shareLabel={`شارك ما ${title}`} cap
+      <SharedCard palette={palette} gap={10} shareHead={head} shareLabel={`شارك ما ${title}`}
         lead={linked ? <OpenButton label={`افتح ${name}`} onPress={open} /> : undefined}>
         <Record record={first} palette={palette} open={linked ? { onPress: open, hint: `يفتح ${name}` } : undefined} />
       </SharedCard>
@@ -66,7 +66,7 @@ function BookRecords({ title, records, head, palette }: { title: string; records
   return (
     <>
     <Text accessibilityRole="header" style={sectionHead(palette)}>{title}</Text>
-    <SharedCard palette={palette} gap={10} shareHead={head} shareLabel={`شارك ما ${title}`}>
+    <SharedCard uncapped="home" palette={palette} gap={10} shareHead={head} shareLabel={`شارك ما ${title}`}>
       <Record record={first} palette={palette} />
       {rest.length > 0 && (
         <Folded credit={`مواضع أخرى في ${FORTY.books[first.book].title} (${num(rest.length)})`} palette={palette}>
@@ -109,7 +109,7 @@ function Grades({ grades, head, palette }: { grades: FortyGrade[]; head: React.R
   return (
     <>
       <Text accessibilityRole="header" style={sectionHead(palette)}>ما قاله العلماء في درجته</Text>
-      <SharedCard palette={palette} gap={14} shareHead={head} shareLabel="شارك ما قاله العلماء في درجته">
+      <SharedCard uncapped="home" palette={palette} gap={14} shareHead={head} shareLabel="شارك ما قاله العلماء في درجته">
         {grades.map((grade, i) => <Grade key={`${grade.by}-${i}`} grade={grade} palette={palette} />)}
       </SharedCard>
     </>
@@ -120,7 +120,7 @@ function Compiled({ entry, head, palette }: { entry: FortyEntry; head: React.Rea
   const { book: key } = compilerOf(entry);
   const where = entry.volume ? `${num(entry.volume)}/ ${num(entry.pages[0])}` : pagesName(entry.pages);
   return (
-    <SharedCard palette={palette} gap={8} shareHead={head} shareLabel={`شارك ${entry.heading}`} saves={{ kind: 'hadith', item: String(entry.n), text: entry.heading }}>
+    <SharedCard uncapped="home" palette={palette} gap={8} shareHead={head} shareLabel={`شارك ${entry.heading}`} saves={{ kind: 'hadith', item: String(entry.n), text: entry.heading }}>
       <Preserved passage={compiledWords(entry)} quran={palette.quote} style={body(palette)} />
       <Cite book={key} place={`${FORTY.books[key].title}، ${where}`} url={shamelaPage(key, entry.shamela)} palette={palette} />
     </SharedCard>
@@ -146,7 +146,7 @@ export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; pal
     {chapter && (
       <>
         <Text accessibilityRole="header" style={sectionHead(palette)}>من شرح ابن رجب</Text>
-        <SharedCard palette={palette} gap={8} shareHead={head} shareLabel="شارك شرح ابن رجب"><IbnRajab chapter={chapter} palette={palette} /></SharedCard>
+        <SharedCard uncapped="home" palette={palette} gap={8} shareHead={head} shareLabel="شارك شرح ابن رجب"><IbnRajab chapter={chapter} palette={palette} /></SharedCard>
       </>
     )}
   </>;

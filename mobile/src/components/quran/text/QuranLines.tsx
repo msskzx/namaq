@@ -1,6 +1,8 @@
 import { cutBandRuns } from '@shared/quran/quranText/bands';
 import { Fragment, useState, type ReactNode } from 'react';
-import { useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, useWindowDimensions, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import { part } from '@/ui/motion';
 import { SEAM } from '@/ui/WordBand';
 import { Text } from '@/ui/Text';
 import { QURAN_FONT } from '@/lib/theme';
@@ -33,13 +35,19 @@ const paragraphs = (pieces: { newLine?: boolean }[]) => pieces.reduce<[number, n
 const runsOf = (from: number, to: number, tone: (at: number) => string | undefined, cut: (at: number) => boolean) =>
   cutBandRuns(Array.from({ length: to - from }, (_, i) => tone(from + i)), at => cut(from + at)).map(run => ({ ...run, start: from + run.from, end: from + run.to }));
 
+function SweptBand({ sweep, from, share, style }: { sweep: SharedValue<number>; from: number; share: number; style: ViewStyle }) {
+  const grown = useAnimatedStyle(() => ({ transform: [{ scaleX: part(sweep.get(), from, share) }] }));
+  return <Animated.View testID="swept-band" pointerEvents="none" style={[StyleSheet.absoluteFill, style, { transformOrigin: 'right' }, grown]} />;
+}
+
 export type Tail<W> = { head: Piece<W>; tail: Piece<W> };
 
 const widthKey = (piece: { text: string; bold: boolean }, scale: number) => `${scale}${piece.bold ? 'b' : 'r'}${piece.text}`;
 
-export default function QuranLines<W>({ pieces, size, color, draw, band, tailOf, center = false, lines, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
+export default function QuranLines<W>({ pieces, size, color, draw, band, sweep, tailOf, center = false, lines, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
   draw: (piece: Piece<W>, at: number) => ReactNode;
   band?: (piece: Piece<W>) => string | undefined;
+  sweep?: SharedValue<number>;
   tailOf?: (piece: Piece<W>) => Tail<W> | null;
   center?: boolean;
   lines?: number;
@@ -72,6 +80,9 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, tailOf,
   const room = width - gap - sized({ text: ELLIPSIS, bold: false });
   const fit = (from: number, to: number): number => to - from > 1 && span(from, to) > room ? fit(from, to - 1) : to;
   const shown = cut ? rows.slice(0, lines).map((row, n) => n === lines - 1 ? { ...row, to: fit(row.from, row.to) } : row) : rows;
+  const swept = sweep ? shown.flatMap(({ from, to }) => runsOf(from, to, toneAt, at => !!tails[at]).filter(run => run.tone).map(run => ({ start: run.start, length: span(run.start, run.end) }))) : [];
+  const sweptLength = swept.reduce((sum, run) => sum + run.length, 0);
+  const sweptTo = (start: number) => swept.filter(run => run.start < start).reduce((sum, run) => sum + run.length, 0) / sweptLength;
   return (
     <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={{ direction: 'rtl', minHeight: line }}
       accessible={!!label} accessibilityLabel={label}>
@@ -110,12 +121,15 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, tailOf,
                   <Fragment key={start + i}>{draw(tail && start + i === end - 1 ? tail.head : pieces[start + i], start + i)}</Fragment>]);
                 const basis = spread && end - start > 1 ? pieces.slice(start, end).reduce((sum, piece, i) => sum + sized(tail && start + i === end - 1 ? tail.head : piece), 0) : undefined;
                 const right = meets ? 0 : BAND_ROUND, left = meetsNext ? 0 : BAND_ROUND;
+                const corners = { borderTopRightRadius: right, borderBottomRightRadius: right, borderTopLeftRadius: left, borderBottomLeftRadius: left };
                 return [
                   k > 0 && (meets && before ? meeting(start, before, tone!) : spacer(start)),
                   tone
                     // see R0074
-                    ? <View key={`r${start}`} style={{ flexGrow: spread ? end - start - 1 : 0, width: basis, flexDirection: 'row', alignItems: 'center', backgroundColor: tone,
-                      borderTopRightRadius: right, borderBottomRightRadius: right, borderTopLeftRadius: left, borderBottomLeftRadius: left }}>{drawn}</View>
+                    ? <View key={`r${start}`} style={{ flexGrow: spread ? end - start - 1 : 0, width: basis, flexDirection: 'row', alignItems: 'center', ...(sweep ? null : { backgroundColor: tone, ...corners }) }}>
+                      {sweep && <SweptBand sweep={sweep} from={sweptTo(start)} share={span(start, end) / sweptLength} style={{ backgroundColor: tone, ...corners }} />}
+                      {drawn}
+                    </View>
                     : drawn,
                   tail && <Fragment key={`t${end}`}>{draw(tail.tail, end - 1)}</Fragment>,
                 ];

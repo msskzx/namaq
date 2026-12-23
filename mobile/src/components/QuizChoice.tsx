@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import Animated from 'react-native-reanimated';
+import Animated, { useAnimatedRef } from 'react-native-reanimated';
+import { FlyingName, NasabGap, useNasabClock } from './NasabGap';
+import { useSweptOnce } from '@/lib/hooks/useSweptOnce';
 import { useFillIn, useMarkIn, useShake } from '@/ui/motion';
 import { useAnswerFeel } from '@/lib/hooks/useAnswerFeel';
 import { questionPoints } from '@shared/quiz/score';
@@ -12,10 +14,9 @@ import Button, { Row } from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import { CheckButton, CheckHalf, QUESTION_PAGE } from './QuizStrip';
 import CardStrip from '@/ui/CardStrip';
-import { alikeDiff, BOX_ASKED, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
+import { alikeDiff, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import OrderTray from '@/ui/OrderTray';
 import { SurahSheet } from './OrderSurah';
-import Chip from '@/ui/Chip';
 import QuizPage from './QuizPage';
 import QuranWords from './quran/text/QuranWords';
 import Preserved from '@/ui/Preserved';
@@ -28,7 +29,6 @@ import type { WriteAsk } from '@shared/quiz/score';
 import type { BookPiece } from '@shared/bookText';
 import type { PenRule } from '@shared/quran/writeAyah';
 import { num } from '@shared/quran/arabicNumber';
-import { afterBin } from '@shared/tarajimLine';
 import { CARD, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -47,6 +47,8 @@ function QuizWays({ ways, named, palette }: { ways: NonNullable<ChoiceQuestion['
     </View>
   );
 }
+
+export const choiceSaid = (label: string, { right, wrong }: { right: boolean; wrong: boolean }) => (right ? `${label}، صحيح` : wrong ? `${label}، خطأ` : label);
 
 const QURAN_QUOTE = /(﴿[^﴾]*﴾)/;
 
@@ -102,9 +104,14 @@ export default function QuizChoice(props: ChoiceProps) {
   if (props.scroll === false || orders(props.question)) return <ChoiceBody {...props} />;
   return (
     <ScrollView contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
-      <CardWithRow palette={props.palette} pad={0} clip><ChoiceBody {...props} scroll={false} /></CardWithRow>
+      <CardWithRow uncapped="task" palette={props.palette} pad={0} clip><ChoiceBody {...props} scroll={false} /></CardWithRow>
     </ScrollView>
   );
+}
+
+function AskedAyah({ id, marked, ...flow }: { id: string; marked: number } & Omit<React.ComponentProps<typeof AyahFlow>, 'sweep'>) {
+  const { box, sweep } = useSweptOnce(id, marked);
+  return <Animated.View ref={box} collapsable={false}><AyahFlow {...flow} sweep={marked ? sweep : undefined} /></Animated.View>;
 }
 
 function Shaken({ wrong, children }: { wrong: boolean; children: React.ReactNode }) {
@@ -176,6 +183,10 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
   const diff = alike && question.quran ? alikeDiff(question.quran, alike.words) : undefined;
   const name = (value: string) => question.choices.find(choice => choice.value === value)?.labelArabic ?? '';
   const [card, setCard] = useState<number | null>(null);
+  const nasab = useNasabClock(answered, question.nasabLine);
+  const frame = useAnimatedRef<Animated.View>();
+  const gap = useAnimatedRef<Animated.View>();
+  const rightName = useAnimatedRef<Animated.View>();
   useAnswerFeel(answered, answered && fullMarks(question, picked));
   if (orders(question)) return (
     <View style={{ flex: scroll ? 1 : undefined, paddingBottom: scroll ? 0 : 12 }}>
@@ -197,14 +208,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
           </Fold>
         </View>
       )}
-      {question.nasabLine && (
-        <View accessible accessibilityLabel={`النسب: ${question.nasabLine.before} ${answered ? afterBin(question.correctAnswer) : 'فراغ'} ${question.nasabLine.after}`}
-          style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, rowGap: 4, marginHorizontal: 16, paddingTop: 10, paddingBottom: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: palette.rule }}>
-          {question.nasabLine.before.split(' ').map((word, i) => <Text key={`b${i}`} style={{ color: palette.ink, fontSize: 20, lineHeight: 40 }}>{word}</Text>)}
-          <Chip role="text" label={answered ? afterBin(question.correctAnswer) : BOX_ASKED} on={answered} lit tint={answered ? palette.green : undefined} dashed={!answered} palette={palette} />
-          {question.nasabLine.after.split(' ').filter(Boolean).map((word, i) => <Text key={`a${i}`} style={{ color: palette.ink, fontSize: 20, lineHeight: 40 }}>{word}</Text>)}
-        </View>
-      )}
+      {question.nasabLine && <NasabGap line={question.nasabLine} choices={question.choices.map(choice => choice.labelArabic)} answer={question.correctAnswer} answered={answered} spot={gap} clock={nasab} palette={palette} />}
       {question.ayahKey && question.page ? (
         <View style={{ marginHorizontal: 16 }}>
           <QuizPage key={question.key} ayah={question.ayahKey} ask={question.page} palette={palette}
@@ -215,11 +219,11 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
         </View>
       ) : question.quran && (
         <Card palette={palette} pad={16} style={{ marginHorizontal: 16 }}>
-          <AyahFlow color={palette.ink} menu={answered && question.ayahKey ? question.ayahKey : false}>
+          <AskedAyah key={question.key} id={question.key} marked={question.marked?.length ?? 0} color={palette.ink} menu={answered && question.ayahKey ? question.ayahKey : false}>
             {ayahWords(question.quran, palette, diff?.a ?? question.marked)}
             {question.number !== undefined && <AyahWords look={{ color: palette.muted }}>{` ${num(question.number)}`}</AyahWords>}
             {question.reveal && (revealed ? [' ', ...ayahWords(question.reveal, palette, question.reveal.map((_, at) => at))] : ' …')}
-          </AyahFlow>
+          </AskedAyah>
           {question.ways && <QuizWays ways={question.ways} named={answered && !!question.correctAnswer} palette={palette} />}
         </Card>
       )}
@@ -252,13 +256,13 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
             const Box = chosen ? SquareCheck : Square;
             return (
               <Shaken key={choice.value} wrong={wrong}><Pressable disabled={answered || !onPick}
-                onPress={() => (several ? toggle(choice.value) : single ? select(choice.value) : onPick?.(choice.value))} accessibilityRole="button" accessibilityLabel={answered && question.explains?.[choice.value] ? `${choice.labelArabic} معنى ${question.explains[choice.value].quote}، ${question.explains[choice.value].where}`
-                : answered && question.whereOf?.[choice.value] ? `${choice.labelArabic}، ${question.whereOf[choice.value]}` : choice.labelArabic}
+                onPress={() => (several ? toggle(choice.value) : single ? select(choice.value) : onPick?.(choice.value))} accessibilityRole="button" accessibilityLabel={choiceSaid(answered && question.explains?.[choice.value] ? `${choice.labelArabic} معنى ${question.explains[choice.value].quote}، ${question.explains[choice.value].where}`
+                : answered && question.whereOf?.[choice.value] ? `${choice.labelArabic}، ${question.whereOf[choice.value]}` : missed ? `${choice.labelArabic} · لم تخترها` : choice.labelArabic, { right: isRight, wrong })}
                 aria-checked={several ? chosen : undefined} aria-selected={several ? undefined : chosen || selected} aria-disabled={answered}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: chipped && (right || wrong) ? PAIR_ICON_GAP : 0, borderWidth: right || wrong || missed || selected ? PAIR_EDGE : 1, borderColor: filled ? palette.green : right || wrong || missed ? color : selected ? palette.markEdge : palette.rule, borderStyle: missed ? 'dashed' : 'solid',
                   ...(chipped ? { ...CARD, borderRadius: CHOICE_RADIUS, justifyContent: 'center', minHeight: 52, paddingHorizontal: PAIR_PAD, width: half } : { ...CARD, borderRadius: CHOICE_RADIUS, paddingVertical: 12, paddingHorizontal: 16 }), backgroundColor: selected ? bandTone(palette, 'mark') : pressed ? palette.paperDeep : 'transparent', overflow: filled ? 'hidden' : 'visible' })}>
                 <FillIn filled={filled} palette={palette} />
-                <View style={{ flexShrink: 1, flexGrow: question.quranChoices ? 1 : 0, gap: 2 }}>
+                <Animated.View ref={question.nasabLine && choice.value === question.correctAnswer ? rightName : undefined} collapsable={!question.nasabLine} style={{ flexShrink: 1, flexGrow: question.quranChoices ? 1 : 0, gap: 2 }}>
                   {question.quranChoices
                     ? <AyahFlow color={color} menu={false}><AyahWords>{choice.labelArabic}</AyahWords></AyahFlow>
                     : question.choiceWords?.[choice.value]
@@ -270,7 +274,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
                       {'معنى «'}<QuranWords>{question.explains[choice.value].quote}</QuranWords>{`»، ${question.explains[choice.value].where}`}
                     </Text>
                   )}
-                </View>
+                </Animated.View>
                 {several ? <Box size={22} color={chosen ? color : palette.rule} />
                   : <MarkIn shown={right || wrong}>{right ? <Check size={MARK_SIZE} color={color} /> : wrong ? <X size={MARK_SIZE} color={color} /> : null}</MarkIn>}
               </Pressable></Shaken>
@@ -326,6 +330,8 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
           {(several || single) && <CheckHalf empty={empty} rule={lookable(question.look)} onPress={submit} />}
         </CardStrip>
         : !question.map && <View />)}
+      {question.nasabLine && <Animated.View ref={frame} collapsable={false} pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: 1, height: 1 }} />}
+      {question.nasabLine && answered && <FlyingName name={question.correctAnswer} from={rightName} to={gap} frame={frame} clock={nasab} palette={palette} />}
     </Box>
   );
 }

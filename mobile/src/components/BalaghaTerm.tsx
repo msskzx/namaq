@@ -32,7 +32,7 @@ export function TermQuotes({ term, head, palette }: { term: BalaghaTerm;
   head?: React.ReactNode; palette: Palette }) {
   const mixed = new Set(term.quotes.map(quote => quote.book)).size > 1;
   return (
-    <SharedCard palette={palette} pad={[10, 14]} gap={4} source={sourcesOf(term.quotes.map(termSource))} shareHead={head} shareLabel={`شارك ${term.defines ? 'تعريفه' : 'كلام الكتاب فيه'}`}
+    <SharedCard uncapped="home" palette={palette} pad={[10, 14]} gap={4} source={sourcesOf(term.quotes.map(termSource))} shareHead={head} shareLabel={`شارك ${term.defines ? 'تعريفه' : 'كلام الكتاب فيه'}`}
       saves={{ kind: 'term', item: term.name, text: term.name }}>
       {term.defines && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تعريفه</Text>}
       {term.quotes.map((quote, i) => (
@@ -71,7 +71,7 @@ export function TermExampleCard({ example, head, palette }: { example: TermExamp
   const linked = useLinked();
   const note = example.inDefinition && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>ذكرها في كلامه المنقول في التعريف أعلاه.</Text>;
   return (
-    <SharedCard palette={palette} pad={[10, 14]} gap={6} source={sourcesOf([exampleSource(example)])} shareHead={head} shareLabel={`شارك المثال ${ayatName(example.ayat)}`}
+    <SharedCard uncapped="home" palette={palette} pad={[10, 14]} gap={6} source={sourcesOf([exampleSource(example)])} shareHead={head} shareLabel={`شارك المثال ${ayatName(example.ayat)}`}
       saves={{ kind: 'itqan', item: String(example.entry), text: `مثال من الإتقان: ${ayatName(example.ayat)}` }} row={
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 4 }}>
         {example.ayat.map(key => {

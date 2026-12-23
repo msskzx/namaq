@@ -5,8 +5,8 @@ import Animated, { measure, useAnimatedProps, scrollTo, useAnimatedRef, useAnima
 import { scheduleOnRN } from 'react-native-worklets';
 import { Check, GripVertical } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
-import { Tap } from '@/ui/Tap';
 import Button from '@/ui/Button';
+import OrderResult, { GAP, NUMBER, ROW, useOrderClock } from '@/ui/OrderResult';
 import { useHoldPager } from '@/ui/Pager';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { num } from '@shared/quran/arabicNumber';
@@ -18,13 +18,10 @@ import { CARD, type Palette } from '@/lib/theme';
 import { holdTabSwipe } from '@/lib/tabSwipe';
 
 type Choice = { value: string; labelArabic: string };
-const ROW = 44;
 const GRIP = 16;
 const GRIP_AT = 10;
 const GRIP_ROOM = GRIP_AT + GRIP + 6;
-const GAP = 6;
 const STEP = ROW + GAP;
-const NUMBER = 30;
 const EDGE = 56;
 const SCROLL_PER_FRAME = 7;
 const MOVE_FROM = 2;
@@ -106,6 +103,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const grabbedY = useSharedValue(0);
   const still = useAnimatedProps(() => ({ scrollEnabled: false }));
   const answered = picked !== undefined && !!question.order?.length;
+  const clock = useOrderClock(answered, question.order ?? [], picked);
 
   const latest = useRef(list);
   const change = (next: string[]) => {
@@ -193,38 +191,16 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
     return frame && rows ? { width, transform: [{ translateX: rows.pageX - frame.pageX }, { translateY: fingerY.get() - frame.pageY - ROW / 2 }] } : { width };
   });
 
-  const result = (n: number, i: number) => {
-    const all = trayResults(question.order!, picked);
-    const each = all[i];
-    const color = each.state === 'right' ? palette.green : each.state === 'wrong' ? palette.miss : palette.rule;
-    const name = label(each.right);
-    return (
-      <Tap key={n} onPress={onBox ? () => onBox(n) : undefined} accessibilityRole={onBox ? 'button' : undefined}
-        accessibilityLabel={`${num(n)} ${name}، ${each.state === 'right' ? 'في مكانها' : each.state === 'wrong' ? `وضعت ${label(each.given!)}` : 'لم تضعها'}`}
-        style={{ minHeight: ROW, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderWidth: 1.5, borderColor: color, ...CARD }}>
-        <Text style={{ color: palette.muted, fontSize: 15, width: 30 }}>{num(n)}</Text>
-        <Text style={{ color: each.state === 'empty' ? palette.muted : palette.ink, fontSize: 18, flex: 1 }}>{name}</Text>
-        {each.state === 'right' ? <Check size={18} color={color} />
-          : each.state === 'wrong' ? <Text style={{ color, fontSize: 14, textDecorationLine: 'line-through' }}>{label(each.given!)}</Text>
-          : <Text style={{ color: palette.muted, fontSize: 14 }}>لم تضعها</Text>}
-      </Tap>
-    );
-  };
-
   if (answered) {
     const all = trayResults(question.order!, picked);
-    const missed = all.filter(each => each.state !== 'right').length;
     const body = (
       <>
         {header}
-        <Text style={{ color: missed ? palette.miss : palette.green, fontSize: 16, textAlign: 'right' }}>
-          {missed ? `${num(all.length - missed)} من ${num(all.length)} في مكانها.` : 'كلها في مكانها.'}
-        </Text>
-        {onBox && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>اضغط أي سورة لترى بطاقتها.</Text>}
-        {onRetry && missed > 0 && <View style={{ alignItems: 'flex-start' }}>
-          <Button variant="primary" label="أعد الخطأ فقط" onPress={() => onRetry(sentOrder(all.map(each => each.state === 'right' ? each.right : '')))} />
-        </View>}
-        <View style={{ gap: GAP }}>{numbers.map(result)}</View>
+        <OrderResult right={question.order!} picked={picked} numbers={numbers} label={label} clock={clock} palette={palette} onBox={onBox}>
+          {onRetry && all.some(each => each.state !== 'right') && <View style={{ alignItems: 'flex-start' }}>
+            <Button variant="primary" label="أعد الخطأ فقط" onPress={() => onRetry(sentOrder(all.map(each => each.state === 'right' ? each.right : '')))} />
+          </View>}
+        </OrderResult>
         {footer}
       </>
     );

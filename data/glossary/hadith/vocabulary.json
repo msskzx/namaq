@@ -1,0 +1,47 @@
+[
+  {
+    "id": "prompt.NARRATED_FROM",
+    "kind": "vocabulary",
+    "domain": "hadith",
+    "label": "روى عن",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "NARRATED_FROM",
+    "evidence": "reading only",
+    "include": [
+      "روى عن",
+      "حدثني",
+      "سمعت",
+      "عن"
+    ],
+    "exclude": [
+      "لم يرو عنه",
+      "لم يسمع منه"
+    ],
+    "context": "Require identified adjacent narrators on the same route or an explicit biographical statement. Preserve mode, attribution and chain state. Never bridge a gap or infer direct hearing from عن. Keep a mursal qualification on its report."
+  },
+  {
+    "id": "prompt.NARRATED",
+    "kind": "vocabulary",
+    "domain": "hadith",
+    "label": "روى الحديث",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "NARRATED",
+    "evidence": "reading only",
+    "include": [
+      "رواه",
+      "حدثنا"
+    ],
+    "exclude": [
+      "ذكر في المتن"
+    ],
+    "context": "Identify the report by work, edition, number and route. Require a transmission role. A person mentioned in the text may have no role in the chain."
+  }
+]

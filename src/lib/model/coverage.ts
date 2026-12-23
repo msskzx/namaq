@@ -6,7 +6,7 @@ import { dateTag } from './dateReader';
 import { locateSpanRecord } from './render';
 import { standingAgent } from './referents';
 import { matchForm } from './span';
-import type { UnitFile, WorkFolder } from './types';
+import { ofBattle, type UnitFile, type WorkFolder } from './types';
 
 export interface NotModeled {
   page: string;
@@ -179,7 +179,7 @@ export function coverageOf(folder: WorkFolder, file: UnitFile, root: string): Co
   const named = new Set(file.identifications.filter((i) => i.status !== 'REJECTED').map((i) => i.mention));
   const places = new Set(
     file.assertions
-      .filter((a) => a.predicate === 'PARTICIPATED_IN' || a.predicate === 'ABSENT_FROM')
+      .filter((a) => ofBattle(a.predicate))
       .flatMap((a) => ('object' in a.value ? [a.value.object] : [])),
   );
   const open = file.mentions.filter((m) => !named.has(m.id) && !standingAgent(m.exact));

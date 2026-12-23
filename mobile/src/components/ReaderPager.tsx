@@ -21,6 +21,7 @@ type Props = {
   onPage: (page: number) => void;
   onMove: () => void;
   render: (page: number) => ReactNode;
+  ready?: (page: number) => boolean;
   onPull?: () => void;
   onLift?: () => void;
   zoom?: number;
@@ -32,7 +33,7 @@ type Props = {
   hold?: boolean;
 };
 
-export default function ReaderPager({ page, count, width, height, onPage, onMove, render, onPull, onLift, zoom = 1, onZoom, backEdge, scrollTop = 0, scroll, onPinch, hold = false }: Props) {
+export default function ReaderPager({ page, count, width, height, onPage, onMove, render, ready = () => true, onPull, onLift, zoom = 1, onZoom, backEdge, scrollTop = 0, scroll, onPinch, hold = false }: Props) {
   const offset = useSharedValue((page - 1) * width);
   const from = useSharedValue(0);
   const settled = useSharedValue(page);
@@ -136,13 +137,13 @@ export default function ReaderPager({ page, count, width, height, onPage, onMove
     const k = stretch.get();
     return { transform: [{ translateX: focal.get().x * (1 - k) }, { translateY: focal.get().y * (1 - k) }, { scale: k }] };
   });
-  const shown = [page - 1, page, page + 1].filter(at => at >= 1 && at <= count);
+  const shown = [page - 1, page, page + 1].filter(at => at >= 1 && at <= count && (at === page || ready(page) || ready(at)));
   return (
     <GestureDetector gesture={Gesture.Simultaneous(pinch, Gesture.Race(pan, pull, lift))}>
       <View style={{ width, height, overflow: 'hidden' }}>
         <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width, height, direction: 'ltr' }, track]}>
           {shown.map(at => (
-            <View key={at} style={{ position: 'absolute', top: at === page ? 0 : scrollTop, left: -(at - 1) * width, width, height: at === page ? height : height - scrollTop, overflow: 'hidden' }}>
+            <View key={at} aria-hidden={at !== page} style={{ position: 'absolute', top: at === page ? 0 : scrollTop, left: -(at - 1) * width, width, height: at === page ? height : height - scrollTop, overflow: 'hidden' }}>
               <Animated.View style={[{ width, transformOrigin: 'left top', direction: 'rtl' }, at === page ? preview : null]}>
                 {render(at)}
               </Animated.View>

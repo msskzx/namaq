@@ -4,6 +4,9 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
+export const manualGraphRoots = ['scripts/graph', 'src/lib/knowledge'];
+export const manualGraphGlobs = manualGraphRoots.map(dir => dir + '/**');
+
 export const APP_ROOTS = ['shared', 'scripts', 'mobile', 'e2e', 'data', 'party'];
 const APP_TYPECHECK = ['shared/**/*.ts', 'shared/**/*.tsx', 'scripts/**/*.ts', 'scripts/**/*.mts', 'e2e/**/*.ts', 'data/**/*.ts'];
 const WEBSITE_ONLY_FILES = ['next.config.ts'];
@@ -18,6 +21,7 @@ function walk(root, dir) {
   return readdirSync(join(root, dir)).flatMap(name => {
     if (name === 'node_modules' || name.startsWith('.') || name === 'generated') return [];
     const path = `${dir}/${name}`;
+    if (manualGraphRoots.includes(path)) return [];
     if (statSync(join(root, path)).isDirectory()) return walk(root, path);
     return CODE.test(name) ? [path] : [];
   });

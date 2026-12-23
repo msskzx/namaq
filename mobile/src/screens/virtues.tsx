@@ -24,7 +24,7 @@ export default function VirtuesScreen() {
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 16 }}>
         {person && <PageTitle text={`مناقب ${ofName(person)}`} />}
         {person && person.virtues.length > 0 && (
-          <CardWithRow palette={palette} pad={0} gap={0} clip>
+          <CardWithRow uncapped="later" palette={palette} pad={0} gap={0} clip>
             <Virtues person={person} palette={palette} />
           </CardWithRow>
         )}

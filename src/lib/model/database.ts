@@ -2,9 +2,10 @@
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { HADITH_BOOKS } from '@shared/links';
 import { STATUSES_BY_RELATION } from '../catalog/types';
+import { battleViews } from './battleViews';
 import { standingAgent } from './referents';
 import { splitRef } from './refs';
-import { assertionStatuses, basisRoles, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, voices, type Chain, type WorkFolder } from './types';
+import { assertionStatuses, basisRoles, fates, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, voices, type Chain, type WorkFolder } from './types';
 
 const among = (column: string, values: readonly string[]) => `CHECK (${column} IN (${values.map((value) => `'${value}'`).join(', ')}))`;
 const inUnit = (column: string, table: string) => `FOREIGN KEY (unit, ${column}) REFERENCES ${table} (unit, id)`;
@@ -81,28 +82,10 @@ CREATE UNIQUE INDEX one_reading ON identification (unit, mention) WHERE status <
 CREATE VIEW model_event_tie AS SELECT DISTINCT a.predicate, a.status, event_id.event, agent_id.agent, a.unit, a.id AS assertion FROM assertion a
   JOIN identification agent_id ON agent_id.unit = a.unit AND agent_id.mention = a.subject AND agent_id.status <> 'REJECTED' AND agent_id.agent IS NOT NULL
   JOIN identification event_id ON event_id.unit = a.unit AND event_id.mention = a.object AND event_id.status <> 'REJECTED' AND event_id.event IS NOT NULL
-  WHERE a.predicate IN ('PARTICIPATED_IN', 'ABSENT_FROM') AND a.status <> 'REJECTED';
-CREATE VIEW model_attendance AS SELECT event, agent, unit, assertion FROM model_event_tie WHERE predicate = 'PARTICIPATED_IN' AND status <> 'DISPUTED';
-CREATE VIEW roster_absence AS SELECT event, agent FROM event_person_claim WHERE role = 'ABSENT_FROM'
-  UNION SELECT event, agent FROM model_event_tie WHERE predicate = 'ABSENT_FROM';
-CREATE VIEW roster_source AS
-  SELECT event, agent, 'claim' AS kind, claim AS ref FROM event_person_claim WHERE role = 'PARTICIPATED_IN'
-  UNION ALL SELECT event, agent, 'assertion', unit || '#' || assertion FROM model_attendance
-  UNION ALL SELECT event, agent, 'list', source || ': ' || entry FROM named_in
-  UNION ALL SELECT event, agent, 'disputed', unit || '#' || assertion FROM model_event_tie WHERE predicate = 'PARTICIPATED_IN' AND status = 'DISPUTED';
-CREATE VIEW attendance_side AS SELECT DISTINCT t.event, t.agent, w.agent AS side FROM model_event_tie t
-  JOIN assertion a ON a.unit = t.unit AND a.id = t.assertion JOIN mention_agent w ON w.unit = a.unit AND w.mention = a.beside
-  WHERE t.predicate = 'PARTICIPATED_IN';
-CREATE VIEW one_side AS SELECT event, agent, MAX(side) AS side FROM attendance_side GROUP BY event, agent HAVING COUNT(*) = 1;
-CREATE VIEW battle_roster AS WITH beside AS MATERIALIZED (SELECT * FROM attendance_side), sole AS MATERIALIZED (SELECT * FROM one_side),
-    absent AS MATERIALIZED (SELECT * FROM roster_absence)
-  SELECT event, agent,
-    CASE WHEN SUM(kind = 'disputed') > 0 OR (event, agent) IN (SELECT event, agent FROM absent)
-      OR (SELECT COUNT(*) FROM beside s WHERE s.event = r.event AND s.agent = r.agent) > 1 THEN 1 ELSE 0 END AS disputed,
-    COALESCE((SELECT side FROM sole s WHERE s.event = r.event AND s.agent = r.agent),
-      (SELECT DISTINCT side FROM sole s WHERE s.event = r.event AND s.side = r.agent)) AS side
-  FROM roster_source r GROUP BY event, agent
-  HAVING (event, agent) NOT IN (SELECT event, agent FROM absent) OR SUM(kind IN ('claim', 'assertion', 'disputed')) > 0;
+  WHERE a.predicate IN ('PARTICIPATED_IN', 'ABSENT_FROM', ${fates.map((fate) => `'${fate}'`).join(', ')}) AND a.status <> 'REJECTED';
+${battleViews}
+CREATE VIEW roster_quote AS SELECT s.event, s.agent, a.predicate = 'PARTICIPATED_IN' AS n, r.rowid AS ord, r.unit, r.statement FROM roster_source s
+  JOIN assertion a ON a.unit || '#' || a.id = s.ref AND s.kind IN ('assertion', 'disputed') JOIN rests_on r ON r.unit = a.unit AND r.assertion = a.id;
 CREATE VIEW event_fact AS SELECT a.rowid AS n, a.unit, a.id AS assertion, subject.event, substr(a.predicate, 7) AS fact, a.status, a.number, a.kind, object.place,
     (a.unit, a.id) IN (SELECT unit, assertion FROM set_aside) AS set_aside FROM assertion a
   JOIN identification subject ON subject.unit = a.unit AND subject.mention = a.subject AND subject.status <> 'REJECTED' AND subject.event IS NOT NULL
@@ -238,7 +221,7 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
       for (const assertion of file.assertions) {
         const { id, subject, predicate, value, status } = assertion;
         add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, beside: 'object' in value ? value.with : undefined, number: 'parsed' in value ? value.parsed : undefined, kind: predicate === 'event.kind' && 'classified' in value ? value.classified : undefined, status });
-        const spans = 'spans' in value ? [...value.spans, ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : []), ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : [])] : value.word ? [value.word.span] : [];
+        const spans = 'spans' in value ? [...value.spans, ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : []), ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : [])] : [value.word?.span, value.said].filter((span) => span !== undefined);
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
         for (const statement of assertion.rejectedBy ?? []) add('set_aside', { unit, assertion: id, statement });

@@ -775,6 +775,755 @@
       "page": "351",
       "layer": "MAIN",
       "exact": "أربعة وأربعين أسيرا"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "327",
+      "layer": "MAIN",
+      "exact": "ألا نبني لك عريشا، فتكون فيه، وننيخ لك ركائبك ونلقى عدونا، فإن أظهرنا الله عليهم فذاك، وإن تكن الأخرى فتجلس على ركائبك وتلحق بمن وراءنا من قومنا، فقد تخلف عنك أقوام ما نحن بأشد لك حبا منهم، ولو علموا أنك تلقى حربا ما تخلفوا عنك، ويوادونك وينصرونك. فأثنى عليه رسول الله صلى الله عليه وسلم خيرا ودعا له. فبني لرسول الله صلى الله عليه وسلم عريش، فكان فيه وأبو بكر ما معهما غيرهما."
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "326",
+      "layer": "MAIN",
+      "exact": "حدثنا عبد الله بن أبي بكر"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "327",
+      "layer": "MAIN",
+      "exact": "وأبو بكر",
+      "prefix": "كان فيه "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "308",
+      "layer": "MAIN",
+      "exact": "وقام سعد بن معاذ على الباب بالسيف في نفر من الأنصار، يخافون على رسول الله صلى الله عليه وسلم كرة العدو."
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "306",
+      "layer": "MAIN",
+      "exact": "فخرج إليه حمزة بن عبد المطلب -رضي الله عنه- فالتقيا فضربه حمزة فقطع ساقه، وهو دون الحوض، فوقع على ظهره تشخب رجله دما. ثم جاء إلى الحوض حتى اقتحم فيه ليبر يمينه، واتبعه حمزة فقتله في الحوض."
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "334",
+      "layer": "MAIN",
+      "exact": "فقال رسول الله صلى الله عليه وسلم: \"قم يا علي، قم يا حمزة، قم يا عبيدة بن الحارث\". فقتل الله عتبة، وشيبة ابني ربيعة، والوليد بن عتبة، وجرح عبيدة. فقتلنا منهم سبعين وأسرنا سبعين، فجاء رجل من الأنصار قصير برجل من بني هاشم أسيرا فقال الرجل: إن هذا والله ما أسرني، ولقد أسرني رجل أجلح من أحسن الناس وجها على فرس أبلق, ما أراه في القوم. فقال الأنصاري: أنا أسرته يا رسول الله فقال: \"اسكت، فقد أيدك الله بملك كريم\". قال: فأسر من بني عبد المطلب: العباس، وعقيل، ونوفل بن الحارث."
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "332",
+      "layer": "MAIN",
+      "exact": "عن حارثة، عن علي، قال: لما قدمنا المدينة"
+    },
+    {
+      "id": "at_sp8",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "334",
+      "layer": "MAIN",
+      "exact": "يا علي",
+      "prefix": "لم: \"قم "
+    },
+    {
+      "id": "at_sp9",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "334",
+      "layer": "MAIN",
+      "exact": "وجرح عبيدة",
+      "prefix": "ن عتبة، "
+    },
+    {
+      "id": "at_sp10",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "334",
+      "layer": "MAIN",
+      "exact": "فأسر من بني عبد المطلب"
+    },
+    {
+      "id": "at_sp11",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "334",
+      "layer": "MAIN",
+      "exact": "وعقيل",
+      "prefix": "العباس، "
+    },
+    {
+      "id": "at_sp12",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "334",
+      "layer": "MAIN",
+      "exact": "ونوفل بن الحارث"
+    },
+    {
+      "id": "at_sp13",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "335",
+      "layer": "MAIN",
+      "exact": "أنها نزلت في الذين برزوا يوم بدر: حمزة، وعلي، وعبيدة بن الحارث -رضي الله عنهم- وعتبة، وشيبة ابنا ربيعة، والوليد بن عتبة."
+    },
+    {
+      "id": "at_sp14",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "335",
+      "layer": "MAIN",
+      "exact": "سمعت أبا ذر -رضي الله عنه- يقسم قسما"
+    },
+    {
+      "id": "at_sp15",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "336",
+      "layer": "MAIN",
+      "exact": "وهو الذي بارز عتبة بن ربيعة، فاختلفا ضربتين، كلاهما أثبت صاحبه، كما تقدم. وقد جهزه النبي صلى الله عليه وسلم في ستين راكبا من المهاجرين أمره عليهم؛ فكان أول لواء عقده النبي صلى الله عليه وسلم لواء عبيدة، فالتقى بقريش وعليهم أبو سفيان عند ثنية المرة، فكان أول قتال في الإسلام. قاله محمد بن إسحاق."
+    },
+    {
+      "id": "at_sp16",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "313",
+      "layer": "MAIN",
+      "exact": "واستشهد يوم بدر"
+    },
+    {
+      "id": "at_sp17",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "313",
+      "layer": "MAIN",
+      "exact": "مهجع وذو الشمالين عمير بن عبد عمرو الخزاعي، وعاقل بن البكير، وصفوان بن بيضاء، وعمير بن أبي وقاص أخو سعد، وعبيدة بن"
+    },
+    {
+      "id": "at_sp18",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "314",
+      "layer": "MAIN",
+      "exact": "الحارث بن المطلب بن عبد مناف المطلبي الذي قطع رجله عتبة، مات بعد يومين بالصفراء. وهؤلاء من المهاجرين."
+    },
+    {
+      "id": "at_sp19",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "314",
+      "layer": "MAIN",
+      "exact": "وعمير بن الحمام، وابنا عفراء، وحارثة بن سراقة، ويزيد بن الحارث فُسحُم، ورافع بن المعلى الزرقي، وسعد بن خيثمة الأوسي، ومبشر بن عبد المنذر أخو أبي لبابة."
+    },
+    {
+      "id": "at_sp20",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "314",
+      "layer": "MAIN",
+      "exact": "فالجملة أربعة عشر رجلا."
+    },
+    {
+      "id": "at_sp21",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "313",
+      "layer": "MAIN",
+      "exact": "بدر",
+      "prefix": "شهد يوم "
+    },
+    {
+      "id": "at_sp22",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "313",
+      "layer": "MAIN",
+      "exact": "مهجع",
+      "suffix": " وذو الش"
+    },
+    {
+      "id": "at_sp23",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "313",
+      "layer": "MAIN",
+      "exact": "وذو الشمالين عمير بن عبد عمرو"
+    },
+    {
+      "id": "at_sp24",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "313",
+      "layer": "MAIN",
+      "exact": "وعاقل بن البكير"
+    },
+    {
+      "id": "at_sp25",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "313",
+      "layer": "MAIN",
+      "exact": "وصفوان بن بيضاء"
+    },
+    {
+      "id": "at_sp26",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "313",
+      "layer": "MAIN",
+      "exact": "وعمير بن أبي وقاص"
+    },
+    {
+      "id": "at_sp27",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "313",
+      "layer": "MAIN",
+      "exact": "وعبيدة بن",
+      "prefix": "خو سعد، "
+    },
+    {
+      "id": "at_sp28",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "314",
+      "layer": "MAIN",
+      "exact": "وعمير بن الحمام"
+    },
+    {
+      "id": "at_sp29",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "314",
+      "layer": "MAIN",
+      "exact": "وابنا عفراء",
+      "prefix": "الحمام، "
+    },
+    {
+      "id": "at_sp30",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "314",
+      "layer": "MAIN",
+      "exact": "وحارثة بن سراقة"
+    },
+    {
+      "id": "at_sp31",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "314",
+      "layer": "MAIN",
+      "exact": "ويزيد بن الحارث"
+    },
+    {
+      "id": "at_sp32",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "314",
+      "layer": "MAIN",
+      "exact": "ورافع بن المعلى"
+    },
+    {
+      "id": "at_sp33",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "314",
+      "layer": "MAIN",
+      "exact": "وسعد بن خيثمة",
+      "prefix": "الزرقي، "
+    },
+    {
+      "id": "at_sp34",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "314",
+      "layer": "MAIN",
+      "exact": "ومبشر بن عبد المنذر"
+    },
+    {
+      "id": "at_sp35",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "327",
+      "layer": "MAIN",
+      "exact": "أتى النبي صلى الله عليه وسلم، وهو يدعو على المشركين فقال: لا نقول لك كما قال قوم موسى لموسى: {فَاذْهَبْ أَنْتَ وَرَبُّكَ فَقَاتِلا إِنَّا هَاهُنَا قَاعِدُونَ} [المائدة"
+    },
+    {
+      "id": "at_sp36",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "327",
+      "layer": "MAIN",
+      "exact": "ولكن نقاتل عن يمينك وعن شمالك ومن بين يديك ومن خلفك، قال: فرأيت رسول الله صلى الله عليه وسلم أشرق لذلك، وسره."
+    },
+    {
+      "id": "at_sp37",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "327",
+      "layer": "MAIN",
+      "exact": "سمع ابن مسعود يقول: شهدت"
+    },
+    {
+      "id": "at_sp38",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "325",
+      "layer": "MAIN",
+      "exact": "لم يكن يوم بدر فارس غير المقداد."
+    },
+    {
+      "id": "at_sp39",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "325",
+      "layer": "MAIN",
+      "exact": "وقال أبو إسحاق، عن البراء، قال: لم يكن"
+    },
+    {
+      "id": "at_sp40",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "325",
+      "layer": "MAIN",
+      "exact": "بدر",
+      "prefix": "يكن يوم "
+    },
+    {
+      "id": "at_sp41",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "325",
+      "layer": "MAIN",
+      "exact": "المقداد",
+      "prefix": "ارس غير "
+    },
+    {
+      "id": "at_sp42",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "339",
+      "layer": "MAIN",
+      "exact": "انتهيت إلى أبي جهل وهو صريع، وعليه بيضة, ومعه سيف جيد، ومعي سيف رث."
+    },
+    {
+      "id": "at_sp43",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "339",
+      "layer": "MAIN",
+      "exact": "عن أبي عبيدة، عن عبد الله، قال: انتهيت"
+    },
+    {
+      "id": "at_sp44",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "339",
+      "layer": "MAIN",
+      "exact": "انتهيت",
+      "prefix": "ه، قال: "
+    },
+    {
+      "id": "at_sp45",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "340",
+      "layer": "MAIN",
+      "exact": "وقال: \"الله أكبر، الحمد لله الذي صدق وعده, ونصر عبده، وهزم الأحزاب وحده، انطلق فأرنيه\". فانطلقت فأريته. فقال: \"هذا فرعون هذه الأمة\"."
+    },
+    {
+      "id": "at_sp46",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "301",
+      "layer": "MAIN",
+      "exact": "ثم رد أبا لبابة من الروحاء واستعمله على المدينة ودفع اللواء إلى مصعب بن عمير. وكان أمام رسول الله صلى الله عليه وسلم رايتان سوداوان؛ إحداهما مع علي، والأخرى مع رجل أنصاري. وكانت راية الأنصار مع سعد بن معاذ."
+    },
+    {
+      "id": "at_sp47",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "343",
+      "layer": "MAIN",
+      "exact": "انقطع سيفي يوم بدر، فأعطاني رسول الله صلى الله عليه وسلم عودا، فإذا هو سيف أبيض طويل. فقاتلت به."
+    },
+    {
+      "id": "at_sp48",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "343",
+      "layer": "MAIN",
+      "exact": "قال عكاشة بن محصن: انقطع"
+    },
+    {
+      "id": "at_sp49",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "343",
+      "layer": "MAIN",
+      "exact": "بدر",
+      "prefix": "يفي يوم "
+    },
+    {
+      "id": "at_sp50",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "343",
+      "layer": "MAIN",
+      "exact": "فقاتلت",
+      "prefix": "ض طويل. "
+    },
+    {
+      "id": "at_sp51",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "309",
+      "layer": "MAIN",
+      "exact": "ثم صرخ بلال بأعلى صوته: يا أنصار الله، رأس الكفر أمية بن خلف، لا نجوت إن نجا. قال: فأحاطوا بنا، وأنا أذب عنه. فأخلف رجل السيف، فضرب رجل ابنه فوقع، فصاح أمية صيحة عظيمة، فقلت: انج بنفسك، ولا نجاء، فوالله ما أغني عنك شيئا."
+    },
+    {
+      "id": "at_sp52",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "309",
+      "layer": "MAIN",
+      "exact": "وعن عبد الرحمن بن عوف: كان أمية"
+    },
+    {
+      "id": "at_sp53",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "312",
+      "layer": "MAIN",
+      "exact": "فينا أهل بدر نزلت الأنفال حين تنازعنا في الغنيمة وساءت فيها أخلاقنا، فنزعه الله من أيدينا وجعله إلى رسوله، فقسمه بين المسلمين على السواء. ثم بعث النبي صلى الله عليه وسلم عبد الله بن رواحة، وزيد بن حارثة، بشيرين إلى"
+    },
+    {
+      "id": "at_sp54",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "312",
+      "layer": "MAIN",
+      "exact": "وعن عبادة بن الصامت قال: فينا"
+    },
+    {
+      "id": "at_sp55",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "312",
+      "layer": "MAIN",
+      "exact": "بدر",
+      "prefix": "ينا أهل "
+    },
+    {
+      "id": "at_sp56",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "312",
+      "layer": "MAIN",
+      "exact": "فينا",
+      "prefix": "مت قال: "
+    },
+    {
+      "id": "at_sp57",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "فرمي مهجع -مولى عمر- بسهم، فكان أول قتيل في سبيل الله. ثم رمي حارثة بن سراقة النجاري بسهم وهو يشرب من الحوض، فقتل."
+    },
+    {
+      "id": "at_sp58",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "334",
+      "layer": "MAIN",
+      "exact": "يقول عمير بن الحمام الأنصاري: يا رسول الله عرضها السموات والأرض؟ فقال: \"نعم\". قال: بخ بخ! قال: \"ما يحملك على قولك: بخ بخ\"؟. قال: لا والله يا رسول الله إلا رجاء أن أكون من أهلها. قال: \"فإنك من أهلها\"."
+    },
+    {
+      "id": "at_sp59",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "334",
+      "layer": "MAIN",
+      "exact": "وقال سليمان بن المغيرة، عن ثابت، عن أنس"
+    },
+    {
+      "id": "at_sp60",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "335",
+      "layer": "MAIN",
+      "exact": "ثم قال: لئن أنا حييت حتى آكل تمراتي هذه إنها لحياة طويلة فرمى بهن، ثم قاتل حتى قتل. أخرجه مسلم."
+    },
+    {
+      "id": "at_sp61",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "334",
+      "layer": "MAIN",
+      "exact": "عمير بن الحمام"
+    },
+    {
+      "id": "at_sp62",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "310",
+      "layer": "MAIN",
+      "exact": "ثم مر بأبي جهل معوذ ابن عفراء، فضربه حتى أثبته, وتركه وبه رمق، وقاتل معوذ حتى قتل، وقتل أخوه عوف قبله، واسم أبيهما: الحارث بن رفاعة بن الحارث الزرقي."
+    },
+    {
+      "id": "at_sp63",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "340",
+      "layer": "MAIN",
+      "exact": "وقف رسول الله صلى الله عليه وسلم على مصرع ابني عفراء فقال: \"يرحم الله ابني عفراء، فهما شركاء في قتل فرعون هذه الأمة ورأس أئمة الكفر\". فقيل: يا رسول الله، ومن قتله معهما؟ قال: \"الملائكة، وابن مسعود قد شرك في قتله\"."
+    },
+    {
+      "id": "at_sp64",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "340",
+      "layer": "MAIN",
+      "exact": "وقال الواقدي: وقف"
+    },
+    {
+      "id": "at_sp65",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "360",
+      "layer": "MAIN",
+      "exact": "واحتبس عنها عثمان يمرض زوجته رقية"
+    },
+    {
+      "id": "at_sp66",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "360",
+      "layer": "MAIN",
+      "exact": "يمرض زوجته رقية"
+    },
+    {
+      "id": "at_sp67",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "361",
+      "layer": "MAIN",
+      "exact": "وأما سعيد بن زيد، وطلحة بن عبيد الله فكانا بالشام فقدما بعد بدر وأسهم لهما النبي صلى الله عليه وسلم."
+    },
+    {
+      "id": "at_sp68",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "361",
+      "layer": "MAIN",
+      "exact": "بدر",
+      "prefix": "دما بعد "
+    },
+    {
+      "id": "at_sp69",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "361",
+      "layer": "MAIN",
+      "exact": "فكانا بالشام",
+      "prefix": "يد الله "
+    },
+    {
+      "id": "at_sp70",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "361",
+      "layer": "MAIN",
+      "exact": "وطلحة بن عبيد الله"
+    },
+    {
+      "id": "at_sp71",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "كنت أنا وعلي بن أبي طالب رفيقين في غزوة العشيرة من بطن ينبع. فلما نزلها رسول الله صلى الله عليه وسلم أقام بها شهرا، فصالح"
+    },
+    {
+      "id": "at_sp72",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "عن عمار بن ياسر قال: كنت"
+    },
+    {
+      "id": "at_sp73",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "غزوة العشيرة",
+      "prefix": "يقين في "
+    },
+    {
+      "id": "at_sp74",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "وعلي بن أبي طالب"
+    },
+    {
+      "id": "at_sp75",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "أنا",
+      "prefix": "ال: كنت "
+    },
+    {
+      "id": "at_sp76",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "297",
+      "layer": "MAIN",
+      "exact": "إلا أن سعد بن أبي"
+    },
+    {
+      "id": "at_sp77",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "وقاص كان في ذلك البعث، فرمى بسهم، فكان أول سهم رمي في سبيل الله."
+    },
+    {
+      "id": "at_sp78",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "307",
+      "layer": "MAIN",
+      "exact": "وهو",
+      "prefix": "النبل\". "
+    },
+    {
+      "id": "at_sp79",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "بدرا الأولى",
+      "prefix": "، وسميت "
+    },
+    {
+      "id": "at_sp80",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "299",
+      "layer": "MAIN",
+      "exact": "صلى الله عليه وسلم",
+      "prefix": "ة، فبلغ "
+    },
+    {
+      "id": "at_sp81",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "297",
+      "layer": "MAIN",
+      "exact": "غزوة الأبواء",
+      "prefix": "ي صفرها "
+    },
+    {
+      "id": "at_sp82",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "297",
+      "layer": "MAIN",
+      "exact": "النبي صلى الله عليه وسلم"
+    },
+    {
+      "id": "at_sp83",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "العشيرة",
+      "prefix": "حتى بلغ "
+    },
+    {
+      "id": "at_sp84",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "وخرج",
+      "suffix": " غازيا ف"
+    },
+    {
+      "id": "at_sp85",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "بواط",
+      "prefix": "حتى بلغ "
+    },
+    {
+      "id": "at_sp86",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "النبي صلى الله عليه وسلم"
+    },
+    {
+      "id": "at_sp87",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "370",
+      "layer": "MAIN",
+      "exact": "بني سليم",
+      "prefix": "سه يريد "
+    },
+    {
+      "id": "at_sp88",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "370",
+      "layer": "MAIN",
+      "exact": "رسول الله صلى الله عليه وسلم",
+      "prefix": "لم يقم "
+    },
+    {
+      "id": "at_sp89",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "371",
+      "layer": "MAIN",
+      "exact": "وخرج رسول الله صلى الله عليه وسلم، حتى بلغ قرقرة الكدر ففاته أبو سفيان"
+    },
+    {
+      "id": "at_sp90",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "371",
+      "layer": "MAIN",
+      "exact": "رسول الله صلى الله عليه وسلم"
     }
   ],
   "reports": [
@@ -1082,6 +1831,162 @@
       ],
       "origin": {
         "mention": "m_22"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 25,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r2",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 26,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp7"
+      ],
+      "origin": {
+        "mention": "at_m5"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r3",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 27,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp14"
+      ],
+      "origin": {
+        "mention": "at_m11"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r4",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 28,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp37"
+      ],
+      "origin": {
+        "mention": "at_m27"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r5",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 29,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp39"
+      ],
+      "origin": {
+        "mention": "at_m28"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r6",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 30,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp43"
+      ],
+      "origin": {
+        "mention": "at_m31"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r7",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 31,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp48"
+      ],
+      "origin": {
+        "mention": "at_m34"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r8",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 32,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp52"
+      ],
+      "origin": {
+        "mention": "at_m37"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r9",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 33,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp54"
+      ],
+      "origin": {
+        "mention": "at_m39"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r10",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 34,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp59"
+      ],
+      "origin": {
+        "mention": "at_m42"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r11",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 35,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp64"
+      ],
+      "origin": {
+        "mention": "at_m44"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r12",
+      "unit": "siyar-sira-sanah-2",
+      "ordinal": 36,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp72"
+      ],
+      "origin": {
+        "mention": "at_m49"
       },
       "chainState": "DEFERRED"
     }
@@ -1408,6 +2313,212 @@
         "sp_51"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st2",
+      "report": "r_author",
+      "spans": [
+        "at_sp4"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st3",
+      "report": "r_author",
+      "spans": [
+        "at_sp5"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st4",
+      "report": "at_r2",
+      "spans": [
+        "at_sp6"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st5",
+      "report": "at_r3",
+      "spans": [
+        "at_sp13"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st6",
+      "report": "r_author",
+      "spans": [
+        "at_sp15"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st7",
+      "report": "r_author",
+      "spans": [
+        "at_sp16",
+        "at_sp17",
+        "at_sp18",
+        "at_sp19",
+        "at_sp20"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st8",
+      "report": "at_r4",
+      "spans": [
+        "at_sp35",
+        "at_sp36"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st9",
+      "report": "at_r5",
+      "spans": [
+        "at_sp38"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st10",
+      "report": "at_r6",
+      "spans": [
+        "at_sp42"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st11",
+      "report": "at_r6",
+      "spans": [
+        "at_sp45"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st12",
+      "report": "r_author",
+      "spans": [
+        "at_sp46"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st13",
+      "report": "at_r7",
+      "spans": [
+        "at_sp47"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st14",
+      "report": "at_r8",
+      "spans": [
+        "at_sp51"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st15",
+      "report": "at_r9",
+      "spans": [
+        "at_sp53"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st16",
+      "report": "r_author",
+      "spans": [
+        "at_sp57"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st17",
+      "report": "at_r10",
+      "spans": [
+        "at_sp58"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st18",
+      "report": "at_r10",
+      "spans": [
+        "at_sp60"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st19",
+      "report": "r_author",
+      "spans": [
+        "at_sp62"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st20",
+      "report": "at_r11",
+      "spans": [
+        "at_sp63"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st21",
+      "report": "r_author",
+      "spans": [
+        "at_sp65"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st22",
+      "report": "r_author",
+      "spans": [
+        "at_sp67"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st23",
+      "report": "at_r12",
+      "spans": [
+        "at_sp71"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st24",
+      "report": "r_author",
+      "spans": [
+        "at_sp76",
+        "at_sp77"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st25",
+      "report": "r_19",
+      "spans": [
+        "at_sp89"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -1676,6 +2787,482 @@
       "exact": "فرض الله صوم رمضان",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "عبد الله بن أبي بكر",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "وأبو بكر",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp4",
+      "exact": "سعد بن معاذ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m4",
+      "parent": "at_sp5",
+      "exact": "حمزة بن عبد المطلب",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m5",
+      "parent": "at_sp7",
+      "exact": "علي",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m6",
+      "parent": "at_sp6",
+      "exact": "يا علي",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m7",
+      "parent": "at_sp6",
+      "exact": "عبيدة بن الحارث",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m8",
+      "parent": "at_sp6",
+      "exact": "العباس",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m9",
+      "parent": "at_sp6",
+      "exact": "وعقيل",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m10",
+      "parent": "at_sp6",
+      "exact": "ونوفل بن الحارث",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m11",
+      "parent": "at_sp14",
+      "exact": "أبا ذر",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m12",
+      "parent": "at_sp16",
+      "exact": "بدر",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m13",
+      "parent": "at_sp17",
+      "exact": "مهجع",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m14",
+      "parent": "at_sp17",
+      "exact": "وذو الشمالين عمير بن عبد عمرو",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m15",
+      "parent": "at_sp17",
+      "exact": "وعاقل بن البكير",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m16",
+      "parent": "at_sp17",
+      "exact": "وصفوان بن بيضاء",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m17",
+      "parent": "at_sp17",
+      "exact": "وعمير بن أبي وقاص",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m18",
+      "parent": "at_sp17",
+      "exact": "وعبيدة بن",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m19",
+      "parent": "at_sp19",
+      "exact": "وعمير بن الحمام",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m20",
+      "parent": "at_sp19",
+      "exact": "وابنا عفراء",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m21",
+      "parent": "at_sp19",
+      "exact": "وابنا عفراء",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m22",
+      "parent": "at_sp19",
+      "exact": "وحارثة بن سراقة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m23",
+      "parent": "at_sp19",
+      "exact": "ويزيد بن الحارث",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m24",
+      "parent": "at_sp19",
+      "exact": "ورافع بن المعلى",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m25",
+      "parent": "at_sp19",
+      "exact": "وسعد بن خيثمة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m26",
+      "parent": "at_sp19",
+      "exact": "ومبشر بن عبد المنذر",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m27",
+      "parent": "at_sp37",
+      "exact": "ابن مسعود",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m28",
+      "parent": "at_sp39",
+      "exact": "البراء",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m29",
+      "parent": "at_sp38",
+      "exact": "بدر",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m30",
+      "parent": "at_sp38",
+      "exact": "المقداد",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m31",
+      "parent": "at_sp43",
+      "exact": "عبد الله",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m32",
+      "parent": "at_sp42",
+      "exact": "انتهيت",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m33",
+      "parent": "at_sp46",
+      "exact": "مصعب بن عمير",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m34",
+      "parent": "at_sp48",
+      "exact": "عكاشة بن محصن",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m35",
+      "parent": "at_sp47",
+      "exact": "بدر",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m36",
+      "parent": "at_sp47",
+      "exact": "فقاتلت",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m37",
+      "parent": "at_sp52",
+      "exact": "عبد الرحمن بن عوف",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m38",
+      "parent": "at_sp51",
+      "exact": "بلال",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m39",
+      "parent": "at_sp54",
+      "exact": "عبادة بن الصامت",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m40",
+      "parent": "at_sp53",
+      "exact": "بدر",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m41",
+      "parent": "at_sp53",
+      "exact": "فينا",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m42",
+      "parent": "at_sp59",
+      "exact": "أنس",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m43",
+      "parent": "at_sp58",
+      "exact": "عمير بن الحمام",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m44",
+      "parent": "at_sp64",
+      "exact": "الواقدي",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m45",
+      "parent": "at_sp65",
+      "exact": "عثمان",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m46",
+      "parent": "at_sp67",
+      "exact": "بدر",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m47",
+      "parent": "at_sp67",
+      "exact": "سعيد بن زيد",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m48",
+      "parent": "at_sp67",
+      "exact": "وطلحة بن عبيد الله",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m49",
+      "parent": "at_sp72",
+      "exact": "عمار بن ياسر",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m50",
+      "parent": "at_sp71",
+      "exact": "غزوة العشيرة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m51",
+      "parent": "at_sp71",
+      "exact": "وعلي بن أبي طالب",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m52",
+      "parent": "at_sp71",
+      "exact": "أنا",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m53",
+      "parent": "at_sp76",
+      "exact": "سعد بن أبي",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m54",
+      "parent": "sp_14",
+      "exact": "وهو",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m55",
+      "parent": "sp_7",
+      "exact": "بدرا الأولى",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m56",
+      "parent": "sp_7",
+      "exact": "صلى الله عليه وسلم",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m57",
+      "parent": "sp_2",
+      "exact": "غزوة الأبواء",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m58",
+      "parent": "sp_2",
+      "exact": "النبي صلى الله عليه وسلم",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m59",
+      "parent": "sp_6",
+      "exact": "العشيرة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m60",
+      "parent": "sp_6",
+      "exact": "وخرج",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m61",
+      "parent": "sp_5",
+      "exact": "بواط",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m62",
+      "parent": "sp_5",
+      "exact": "النبي صلى الله عليه وسلم",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m63",
+      "parent": "sp_44",
+      "exact": "بني سليم",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m64",
+      "parent": "sp_44",
+      "exact": "رسول الله صلى الله عليه وسلم",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m65",
+      "parent": "at_sp89",
+      "exact": "رسول الله صلى الله عليه وسلم",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m66",
+      "parent": "sp_3",
+      "exact": "حمزة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m67",
+      "parent": "sp_4",
+      "exact": "عبيدة بن الحارث",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m68",
+      "parent": "sp_8",
+      "exact": "سعد بن أبي وقاص",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -1867,6 +3454,678 @@
         {
           "span": "sp_41",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "at_sp3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m3",
+      "agent": "saad-ibn-muadh",
+      "basis": [
+        {
+          "span": "siyar-v4-56-saad-ibn-muadh#sp_sm_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i3",
+      "mention": "at_m4",
+      "agent": "hamzah-ibn-abd-al-muttalib",
+      "basis": [
+        {
+          "span": "siyar-v4-15-hamzah#sp_h_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i4",
+      "mention": "at_m6",
+      "agent": "ali-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "at_sp8",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i5",
+      "mention": "at_m7",
+      "agent": "ubaydah-ibn-al-harith",
+      "basis": [
+        {
+          "span": "siyar-v4-45-ubaydah#sp_ub_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i6",
+      "mention": "at_m8",
+      "agent": "al-abbas-ibn-abd-al-muttalib",
+      "basis": [
+        {
+          "span": "siyar-v5-11-abbas#sp_ab_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i7",
+      "mention": "at_m9",
+      "agent": "aqil-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "at_sp11",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i8",
+      "mention": "at_m10",
+      "agent": "nawfal-ibn-al-harith",
+      "basis": [
+        {
+          "span": "at_sp12",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i9",
+      "mention": "at_m12",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp21",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i10",
+      "mention": "at_m13",
+      "agent": "mihja-mawla-umar",
+      "basis": [
+        {
+          "span": "at_sp22",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i11",
+      "mention": "at_m14",
+      "agent": "dhu-ash-shimalayn",
+      "basis": [
+        {
+          "span": "at_sp23",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i12",
+      "mention": "at_m15",
+      "agent": "aqil-ibn-al-bukayr",
+      "basis": [
+        {
+          "span": "at_sp24",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i13",
+      "mention": "at_m16",
+      "agent": "safwan-ibn-bayda",
+      "basis": [
+        {
+          "span": "at_sp25",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i14",
+      "mention": "at_m17",
+      "agent": "umayr-ibn-abi-waqqas",
+      "basis": [
+        {
+          "span": "at_sp26",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i15",
+      "mention": "at_m18",
+      "agent": "ubaydah-ibn-al-harith",
+      "basis": [
+        {
+          "span": "at_sp27",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i16",
+      "mention": "at_m19",
+      "agent": "umayr-ibn-al-humam",
+      "basis": [
+        {
+          "span": "at_sp28",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i17",
+      "mention": "at_m20",
+      "agent": "awf-ibn-afra",
+      "basis": [
+        {
+          "span": "at_sp29",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i18",
+      "mention": "at_m21",
+      "agent": "muawwidh-ibn-afra",
+      "basis": [
+        {
+          "span": "at_sp29",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i19",
+      "mention": "at_m22",
+      "agent": "harithah-ibn-suraqah",
+      "basis": [
+        {
+          "span": "at_sp30",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i20",
+      "mention": "at_m23",
+      "agent": "yazid-ibn-al-harith",
+      "basis": [
+        {
+          "span": "at_sp31",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i21",
+      "mention": "at_m24",
+      "agent": "rafi-ibn-al-mualla",
+      "basis": [
+        {
+          "span": "at_sp32",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i22",
+      "mention": "at_m25",
+      "agent": "saad-ibn-khaythamah",
+      "basis": [
+        {
+          "span": "at_sp33",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i23",
+      "mention": "at_m26",
+      "agent": "mubashshir-ibn-abd-al-mundhir",
+      "basis": [
+        {
+          "span": "at_sp34",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i24",
+      "mention": "at_m29",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp40",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i25",
+      "mention": "at_m30",
+      "agent": "al-miqdad-ibn-amr",
+      "basis": [
+        {
+          "span": "at_sp41",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i26",
+      "mention": "at_m32",
+      "agent": "abdullah-ibn-masud",
+      "basis": [
+        {
+          "span": "at_sp44",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i27",
+      "mention": "at_m33",
+      "agent": "musab-ibn-umayr",
+      "basis": [
+        {
+          "span": "siyar-v4-7-musab-ibn-umayr#sp_mu_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i28",
+      "mention": "at_m35",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp49",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i29",
+      "mention": "at_m36",
+      "agent": "ukkashah-ibn-mihsan",
+      "basis": [
+        {
+          "span": "at_sp50",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i30",
+      "mention": "at_m38",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "siyar-v4-76-bilal#sp_bl_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i31",
+      "mention": "at_m40",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp55",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i32",
+      "mention": "at_m41",
+      "agent": "ubadah-ibn-al-samit",
+      "basis": [
+        {
+          "span": "at_sp56",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i33",
+      "mention": "at_m43",
+      "agent": "umayr-ibn-al-humam",
+      "basis": [
+        {
+          "span": "at_sp61",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i34",
+      "mention": "at_m45",
+      "agent": "uthman-ibn-affan",
+      "basis": [
+        {
+          "span": "siyar-v3-uthman#sp_o_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i35",
+      "mention": "at_m46",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "at_sp68",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i36",
+      "mention": "at_m47",
+      "agent": "saeed-ibn-zaid",
+      "basis": [
+        {
+          "span": "siyar-v4-6-saeed-ibn-zaid#sp_sz_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i37",
+      "mention": "at_m48",
+      "agent": "talhah-ibn-ubaydullah",
+      "basis": [
+        {
+          "span": "at_sp70",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i38",
+      "mention": "at_m50",
+      "event": "ghazwah-al-ushayrah",
+      "basis": [
+        {
+          "span": "at_sp73",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i39",
+      "mention": "at_m51",
+      "agent": "ali-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "at_sp74",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i40",
+      "mention": "at_m52",
+      "agent": "ammar-ibn-yasir",
+      "basis": [
+        {
+          "span": "at_sp75",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i41",
+      "mention": "at_m53",
+      "agent": "saad-ibn-abi-waqqas",
+      "basis": [
+        {
+          "span": "siyar-v4-5-saad-ibn-abi-waqqas#sp_sd_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i42",
+      "mention": "at_m54",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "at_sp78",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i43",
+      "mention": "at_m55",
+      "event": "badr-al-ula",
+      "basis": [
+        {
+          "span": "at_sp79",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i44",
+      "mention": "at_m56",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "at_sp80",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i45",
+      "mention": "at_m57",
+      "event": "ghazwah-al-abwa",
+      "basis": [
+        {
+          "span": "at_sp81",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i46",
+      "mention": "at_m58",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "at_sp82",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i47",
+      "mention": "at_m59",
+      "event": "ghazwah-al-ushayrah",
+      "basis": [
+        {
+          "span": "at_sp83",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i48",
+      "mention": "at_m60",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "at_sp84",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i49",
+      "mention": "at_m61",
+      "event": "ghazwah-buwat",
+      "basis": [
+        {
+          "span": "at_sp85",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i50",
+      "mention": "at_m62",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "at_sp86",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i51",
+      "mention": "at_m63",
+      "event": "ghazwah-bani-sulaym",
+      "basis": [
+        {
+          "span": "at_sp87",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i52",
+      "mention": "at_m64",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "at_sp88",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i53",
+      "mention": "at_m65",
+      "agent": "prophet-muhammad",
+      "basis": [
+        {
+          "span": "at_sp90",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i54",
+      "mention": "at_m66",
+      "agent": "hamzah-ibn-abd-al-muttalib",
+      "basis": [
+        {
+          "span": "siyar-v4-15-hamzah#sp_h_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i55",
+      "mention": "at_m67",
+      "agent": "ubaydah-ibn-al-harith",
+      "basis": [
+        {
+          "span": "siyar-v4-45-ubaydah#sp_ub_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i56",
+      "mention": "at_m68",
+      "agent": "saad-ibn-abi-waqqas",
+      "basis": [
+        {
+          "span": "siyar-v4-5-saad-ibn-abi-waqqas#sp_sd_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -2434,6 +4693,590 @@
       "restsOn": [
         "st_30",
         "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m2",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_badr"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "at_m3",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_badr"
+      },
+      "restsOn": [
+        "at_st2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a3",
+      "subject": "at_m4",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_badr"
+      },
+      "restsOn": [
+        "at_st3",
+        "at_st4",
+        "at_st5"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a4",
+      "subject": "at_m6",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_badr"
+      },
+      "restsOn": [
+        "at_st4",
+        "at_st5"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a5",
+      "subject": "at_m7",
+      "predicate": "INJURED_IN",
+      "value": {
+        "object": "m_badr",
+        "said": "at_sp9"
+      },
+      "restsOn": [
+        "at_st4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a6",
+      "subject": "at_m7",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_badr"
+      },
+      "restsOn": [
+        "at_st4",
+        "at_st5",
+        "at_st6"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a7",
+      "subject": "at_m8",
+      "predicate": "CAPTURED_IN",
+      "value": {
+        "object": "m_badr",
+        "said": "at_sp10"
+      },
+      "restsOn": [
+        "at_st4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a8",
+      "subject": "at_m9",
+      "predicate": "CAPTURED_IN",
+      "value": {
+        "object": "m_badr",
+        "said": "at_sp10"
+      },
+      "restsOn": [
+        "at_st4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a9",
+      "subject": "at_m10",
+      "predicate": "CAPTURED_IN",
+      "value": {
+        "object": "m_badr",
+        "said": "at_sp10"
+      },
+      "restsOn": [
+        "at_st4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a10",
+      "subject": "at_m13",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7",
+        "at_st16"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a11",
+      "subject": "at_m14",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a12",
+      "subject": "at_m15",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a13",
+      "subject": "at_m16",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a14",
+      "subject": "at_m17",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a15",
+      "subject": "at_m18",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a16",
+      "subject": "at_m19",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7",
+        "at_st18"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a17",
+      "subject": "at_m20",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7",
+        "at_st19"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a18",
+      "subject": "at_m21",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7",
+        "at_st19"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a19",
+      "subject": "at_m22",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7",
+        "at_st16"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a20",
+      "subject": "at_m23",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a21",
+      "subject": "at_m24",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a22",
+      "subject": "at_m25",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a23",
+      "subject": "at_m26",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m12",
+        "said": "at_sp16"
+      },
+      "restsOn": [
+        "at_st7"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a24",
+      "subject": "at_m30",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m29"
+      },
+      "restsOn": [
+        "at_st9"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a25",
+      "subject": "at_m32",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_badr"
+      },
+      "restsOn": [
+        "at_st10",
+        "at_st11"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a26",
+      "subject": "at_m33",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_badr"
+      },
+      "restsOn": [
+        "at_st12"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a27",
+      "subject": "at_m36",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m35"
+      },
+      "restsOn": [
+        "at_st13"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a28",
+      "subject": "at_m38",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_badr"
+      },
+      "restsOn": [
+        "at_st14"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a29",
+      "subject": "at_m41",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m40"
+      },
+      "restsOn": [
+        "at_st15"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a30",
+      "subject": "at_m43",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_badr"
+      },
+      "restsOn": [
+        "at_st17"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a31",
+      "subject": "at_m45",
+      "predicate": "ABSENT_FROM",
+      "value": {
+        "object": "m_badr",
+        "said": "at_sp66"
+      },
+      "restsOn": [
+        "at_st21"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a32",
+      "subject": "at_m47",
+      "predicate": "ABSENT_FROM",
+      "value": {
+        "object": "at_m46",
+        "said": "at_sp69"
+      },
+      "restsOn": [
+        "at_st22"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a33",
+      "subject": "at_m48",
+      "predicate": "ABSENT_FROM",
+      "value": {
+        "object": "at_m46",
+        "said": "at_sp69"
+      },
+      "restsOn": [
+        "at_st22"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a34",
+      "subject": "at_m51",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m50"
+      },
+      "restsOn": [
+        "at_st23"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a35",
+      "subject": "at_m52",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m50"
+      },
+      "restsOn": [
+        "at_st23"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a36",
+      "subject": "at_m53",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_ubaydah"
+      },
+      "restsOn": [
+        "at_st24"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a37",
+      "subject": "at_m54",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_badr"
+      },
+      "restsOn": [
+        "st_13"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a38",
+      "subject": "at_m56",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m55"
+      },
+      "restsOn": [
+        "st_7"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a39",
+      "subject": "at_m58",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m57"
+      },
+      "restsOn": [
+        "st_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a40",
+      "subject": "at_m60",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m59"
+      },
+      "restsOn": [
+        "st_6"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a41",
+      "subject": "at_m62",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m61"
+      },
+      "restsOn": [
+        "st_5"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a42",
+      "subject": "at_m64",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m63"
+      },
+      "restsOn": [
+        "st_33"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a43",
+      "subject": "at_m65",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_as_sawiq"
+      },
+      "restsOn": [
+        "at_st25"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a44",
+      "subject": "at_m66",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_hamzah"
+      },
+      "restsOn": [
+        "st_3"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a45",
+      "subject": "at_m67",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_ubaydah"
+      },
+      "restsOn": [
+        "st_4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a46",
+      "subject": "at_m68",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_saad_ibn_abi_waqqas"
+      },
+      "restsOn": [
+        "st_8"
       ],
       "status": "PROPOSED"
     }

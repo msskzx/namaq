@@ -416,6 +416,15 @@
       "exact": "الكَامِلَ",
       "prefix": "سُمِّيَ ",
       "suffix": "."
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "271",
+      "layer": "MAIN",
+      "exact": "فَنُهِشَ، فَأَقَامَ",
+      "prefix": "رُوْجِ، "
     }
   ],
   "reports": [
@@ -1308,10 +1317,12 @@
       "subject": "m_su_j",
       "predicate": "ABSENT_FROM",
       "value": {
-        "object": "m_su_j_badr"
+        "object": "m_su_j_badr",
+        "said": "at_sp1"
       },
       "restsOn": [
-        "st_su_jamaa"
+        "st_su_jamaa",
+        "st_su_saad_badr"
       ],
       "status": "PROPOSED"
     },

@@ -276,6 +276,24 @@
       "layer": "MAIN",
       "exact": "صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ",
       "prefix": "قَالَ لِي رَسُوْلُ اللهِ -"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "325",
+      "layer": "MAIN",
+      "exact": "أَحَدُ",
+      "suffix": " النُّقَ"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "325",
+      "layer": "MAIN",
+      "exact": "وَاسْتُشْهِدَ",
+      "prefix": "َدْراً، "
     }
   ],
   "reports": [
@@ -558,6 +576,13 @@
       "exact": "أَبَاكَ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "sp_aa_life",
+      "exact": "أَحَدُ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -756,6 +781,18 @@
       "basis": [
         {
           "span": "sp_aa_abi_uhud",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m1",
+      "event": "uhud",
+      "basis": [
+        {
+          "span": "at_sp1",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -979,6 +1016,19 @@
       },
       "restsOn": [
         "st_aa_nuzul"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "m_aa",
+      "predicate": "KILLED_IN",
+      "value": {
+        "object": "at_m1",
+        "said": "at_sp2"
+      },
+      "restsOn": [
+        "st_aa_life"
       ],
       "status": "PROPOSED"
     }

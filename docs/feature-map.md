@@ -301,8 +301,8 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `PreviewBody` | (onPress) | [متشابهات القرآن](feature-map/branches.md) | [components/AyahPreviewSheet.tsx:39](../mobile/src/components/AyahPreviewSheet.tsx#L39) |
 | `PreviewBody` | (onPress) | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:39](../mobile/src/components/AyahPreviewSheet.tsx#L39) |
 | `TafsirPassage` | (onPress) | [الكتاب](feature-map/book.md) | [components/AyahPreviewSheet.tsx:71](../mobile/src/components/AyahPreviewSheet.tsx#L71) |
-| `Itqan` | افتح ‹› ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/BalaghaSheet.tsx:95](../mobile/src/components/BalaghaSheet.tsx#L95) |
-| `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:133](../mobile/src/components/BalaghaSheet.tsx#L133) |
+| `Itqan` | افتح ‹› ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/BalaghaSheet.tsx:99](../mobile/src/components/BalaghaSheet.tsx#L99) |
+| `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:156](../mobile/src/components/BalaghaSheet.tsx#L156) |
 | `SideHead` | (onPress) | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:90](../mobile/src/components/CompareCard.tsx#L90) |
 | `SideHead` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:91](../mobile/src/components/CompareCard.tsx#L91) |
 | `LaneHead` | اقرأ ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:102](../mobile/src/components/CompareCard.tsx#L102) |
@@ -331,12 +331,13 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `CompareCard` |  | sheet `ChoiceSheet` | [components/CompareCard.tsx:369](../mobile/src/components/CompareCard.tsx#L369) |
 | `CompareCard` |  | sheet `VideoSheet` | [components/CompareCard.tsx:370](../mobile/src/components/CompareCard.tsx#L370) |
 | `ListenHost` |  | sheet `ListenSheet` | [components/ListenHost.tsx:25](../mobile/src/components/ListenHost.tsx#L25) |
+| `ListenSheet` |  | sheet `AskSheet` | [components/ListenSheet.tsx:211](../mobile/src/components/ListenSheet.tsx#L211) |
 | `MarkLegend` |  | sheet `HelpSheet` | [components/MarkLegend.tsx:17](../mobile/src/components/MarkLegend.tsx#L17) |
 | `PathAyat` |  | sheet `CompareTargetsSheet` | [components/PathAyat.tsx:80](../mobile/src/components/PathAyat.tsx#L80) |
 | `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:342](../mobile/src/components/TreePager.tsx#L342) |
 | `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:343](../mobile/src/components/TreePager.tsx#L343) |
-| `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:59](../mobile/src/ui/Card.tsx#L59) |
-| `useAsk` |  | sheet `AskSheet` | [ui/ModalBar.tsx:18](../mobile/src/ui/ModalBar.tsx#L18) |
+| `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:65](../mobile/src/ui/Card.tsx#L65) |
+| `useAsk` |  | sheet `AskSheet` | [ui/ModalBar.tsx:19](../mobile/src/ui/ModalBar.tsx#L19) |
 | `MoreMenu` |  | sheet `FloatingMenu` | [ui/MoreMenu.tsx:21](../mobile/src/ui/MoreMenu.tsx#L21) |
 
 ## Rules

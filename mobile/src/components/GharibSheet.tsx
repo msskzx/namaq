@@ -36,7 +36,7 @@ export function GharibBody({ target, palette, head = true }: { target: GharibTar
       </View>}
       <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
         {sheetHead}
-        <CardWithRow palette={palette} pad={[10, 14]} source={meanings.source.length ? meanings.source : undefined}>
+        <CardWithRow uncapped="home" palette={palette} pad={[10, 14]} source={meanings.source.length ? meanings.source : undefined}>
           <WordMeanings meanings={meanings} flow={head} palette={palette} />
         </CardWithRow>
         {meanings.booksOff && <BookList kind="gharib" palette={palette} />}
@@ -109,7 +109,7 @@ export const mufradatSource = (article: MufradatEntry) => [{ line: MUFRADAT_BOOK
 export function Mufradat({ article, head, palette }: { article: MufradatEntry & { at: number };
   head?: React.ReactNode; palette: Palette }) {
   return (
-    <SharedCard palette={palette} pad={[10, 14]} shareHead={head} shareLabel="شارك كلام الراغب" source={mufradatSource(article)}
+    <SharedCard uncapped="home" palette={palette} pad={[10, 14]} shareHead={head} shareLabel="شارك كلام الراغب" source={mufradatSource(article)}
       saves={{ kind: 'mufradat', item: String(article.at), text: `الراغب: ${article[0]}` }}>
       <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`[${article[0]}]`}</Text>
       <Preserved passage={mufradatPassage(article)} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />

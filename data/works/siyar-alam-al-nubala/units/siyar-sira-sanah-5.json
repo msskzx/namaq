@@ -226,6 +226,64 @@
       "page": "498",
       "layer": "MAIN",
       "exact": "فهذا هو المقطوع به"
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "517",
+      "layer": "MAIN",
+      "exact": "حتى نزلوا على حكم سعد، فأرسل إليه رسول الله صلى الله عليه وسلم، فحكم أن تقتل رجالهم وتسبى نساؤهم وذراريهم"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "517",
+      "layer": "MAIN",
+      "exact": "فلما فرغ من قتلهم، انفتق عرقه فمات."
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "516",
+      "layer": "MAIN",
+      "exact": "عن جابر، قال: رمي سعد يوم الأحزاب"
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "516",
+      "layer": "MAIN",
+      "exact": "أصيب سعد يوم الخندق، رماه رجل من قريش يقال له: حبان بن العرقة، رماه في الأكحل، فضرب عليه رسول الله صلى الله عليه وسلم خيمة في المسجد ليعوده من قريب"
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "516",
+      "layer": "MAIN",
+      "exact": "عن أبيه، عن عائشة قالت: أصيب"
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "516",
+      "layer": "MAIN",
+      "exact": "الخندق",
+      "prefix": "سعد يوم "
+    },
+    {
+      "id": "at_sp7",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "516",
+      "layer": "MAIN",
+      "exact": "أصيب سعد",
+      "prefix": "ة قالت: "
     }
   ],
   "reports": [
@@ -353,6 +411,32 @@
         "mention": "m_8"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 11,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp3"
+      ],
+      "origin": {
+        "mention": "at_m1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r2",
+      "unit": "siyar-sira-sanah-5",
+      "ordinal": 12,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp5"
+      ],
+      "origin": {
+        "mention": "at_m3"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -452,6 +536,23 @@
         "sp_15"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1",
+        "at_sp2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st2",
+      "report": "at_r2",
+      "spans": [
+        "at_sp4"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -524,6 +625,41 @@
       "exact": "غزوة بني قريظة",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp3",
+      "exact": "جابر",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "سعد",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp5",
+      "exact": "عائشة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m4",
+      "parent": "at_sp4",
+      "exact": "الخندق",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m5",
+      "parent": "at_sp4",
+      "exact": "سعد",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -547,6 +683,42 @@
         {
           "span": "sp_14",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "agent": "saad-ibn-muadh",
+      "basis": [
+        {
+          "span": "siyar-v4-56-saad-ibn-muadh#sp_sm_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m4",
+      "event": "khandaq",
+      "basis": [
+        {
+          "span": "at_sp6",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i3",
+      "mention": "at_m5",
+      "agent": "saad-ibn-muadh",
+      "basis": [
+        {
+          "span": "siyar-v4-56-saad-ibn-muadh#sp_sm_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -692,6 +864,43 @@
       "rejectedBy": [
         "st_11"
       ]
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m2",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "m_banu_qurayzah"
+      },
+      "restsOn": [
+        "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a2",
+      "subject": "at_m5",
+      "predicate": "INJURED_IN",
+      "value": {
+        "object": "at_m4",
+        "said": "at_sp7"
+      },
+      "restsOn": [
+        "at_st2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a3",
+      "subject": "at_m5",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m4"
+      },
+      "restsOn": [
+        "at_st2"
+      ],
+      "status": "PROPOSED"
     }
   ]
 }

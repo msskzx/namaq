@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dropOn, emptyTray, inTray, put, sentTray, takeOut, tapBox, trayFinds, trayOf, trayResults } from './orderTray';
+import { dropOn, emptyTray, inTray, placesBefore, put, sentTray, takeOut, tapBox, trayFinds, trayOf, trayResults } from './orderTray';
 import { SURAH_NAMES } from '../quran/surahNames';
 import { PICKS } from './choiceKinds';
 
@@ -101,5 +101,19 @@ describe('finding a surah in a long list', () => {
   it('never finds a surah by its number, which is the answer the boxes ask for', () => {
     expect(found('85')).toEqual([]);
     expect(found('٨٥')).toEqual([]);
+  });
+});
+
+describe('where each row starts its slide after «تحقق» (owner, 2026-12-22)', () => {
+  const right = ['22', '23', '24', '25'];
+  it('starts every row at the place the reader gave it, so the first picture is his own order', () => {
+    const given = ['24', '22', '23', '25'];
+    const before = placesBefore(right, given.join(PICKS));
+    expect(before.map(from => given[from])).toEqual(right);
+    expect(before[3]).toBe(3);
+  });
+
+  it('keeps every row still when the answer is missing or short, so no row slides in from nowhere', () => {
+    for (const sent of [undefined, '', ['24', '22'].join(PICKS)]) expect(placesBefore(right, sent)).toEqual([0, 1, 2, 3]);
   });
 });

@@ -1,0 +1,508 @@
+{
+  "book": "bukhari",
+  "hash": "1824f65a7e8521cecfe95c0c797932994677b70c543a807fb68878d3fe2b11f3",
+  "events": [
+    {
+      "event": "kaab-ibn-ujrah-and-the-fidyah",
+      "n": 4159,
+      "route": 0,
+      "from": 202,
+      "to": 666,
+      "roles": [],
+      "verses": []
+    },
+    {
+      "event": "kaab-ibn-ujrah-and-the-fidyah",
+      "n": 4190,
+      "route": 0,
+      "from": 126,
+      "to": 474,
+      "roles": [],
+      "verses": []
+    },
+    {
+      "event": "kaab-ibn-ujrah-and-the-fidyah",
+      "n": 4191,
+      "route": 0,
+      "from": 154,
+      "to": 601,
+      "roles": [
+        {
+          "person": "kaab-ibn-ujrah",
+          "span": [
+            320,
+            367
+          ]
+        },
+        {
+          "person": "prophet-muhammad",
+          "span": [
+            369,
+            433
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "2:196",
+          "to": "2:196",
+          "span": [
+            487,
+            599
+          ],
+          "verseHash": "1ae93005f43ae29b972c1f84fd9ffb72bd67202dec27f9e551c56e32bfc1219f"
+        }
+      ]
+    },
+    {
+      "event": "death-of-abu-talib",
+      "n": 3884,
+      "route": 0,
+      "from": 133,
+      "to": 865,
+      "roles": [
+        {
+          "person": "prophet-muhammad",
+          "span": [
+            561,
+            628
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "9:113",
+          "to": "9:113",
+          "span": [
+            641,
+            814
+          ],
+          "verseHash": "6f09a77de8de513533914a56449bb6aaa528eabdf681d404a685752afe73d3d2"
+        },
+        {
+          "from": "28:56",
+          "to": "28:56",
+          "span": [
+            827,
+            863
+          ],
+          "verseHash": "b640f87d5fa3a951edae8e8875c7fbc0aeafba43e23c58045f760d6e2877ee7a"
+        }
+      ]
+    },
+    {
+      "event": "abu-bakr-and-umar-raise-their-voices",
+      "n": 4367,
+      "route": 0,
+      "from": 184,
+      "to": 595,
+      "roles": [
+        {
+          "person": "abu-bakr-as-siddiq",
+          "span": [
+            246,
+            318
+          ]
+        },
+        {
+          "person": "umar-ibn-al-khattab",
+          "span": [
+            319,
+            371
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "49:1",
+          "to": "49:1",
+          "span": [
+            529,
+            576
+          ],
+          "verseHash": "7922b394314e22ada36f5842aa7317e5f7b625a31cf1016574b9ab6d74773495"
+        }
+      ]
+    },
+    {
+      "event": "abu-bakr-and-umar-raise-their-voices",
+      "n": 4845,
+      "route": 0,
+      "from": 129,
+      "to": 770,
+      "roles": [
+        {
+          "person": "abu-bakr-as-siddiq",
+          "span": [
+            434,
+            566
+          ]
+        },
+        {
+          "person": "umar-ibn-al-khattab",
+          "span": [
+            434,
+            566
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "49:2",
+          "to": "49:2",
+          "span": [
+            585,
+            645
+          ],
+          "verseHash": "ed78e1fce71f88e98a49b5b001525fc610d496bebf7d1bbc11192f2c6a926637"
+        }
+      ]
+    },
+    {
+      "event": "abu-bakr-and-umar-raise-their-voices",
+      "n": 4847,
+      "route": 0,
+      "from": 179,
+      "to": 630,
+      "roles": [
+        {
+          "person": "abu-bakr-as-siddiq",
+          "span": [
+            233,
+            290
+          ]
+        },
+        {
+          "person": "umar-ibn-al-khattab",
+          "span": [
+            291,
+            345
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "49:1",
+          "to": "49:1",
+          "span": [
+            523,
+            602
+          ],
+          "verseHash": "7922b394314e22ada36f5842aa7317e5f7b625a31cf1016574b9ab6d74773495"
+        }
+      ]
+    },
+    {
+      "event": "abu-bakr-and-umar-raise-their-voices",
+      "n": 7302,
+      "route": 0,
+      "from": 119,
+      "to": 837,
+      "roles": [
+        {
+          "person": "abu-bakr-as-siddiq",
+          "span": [
+            350,
+            408
+          ]
+        },
+        {
+          "person": "umar-ibn-al-khattab",
+          "span": [
+            409,
+            448
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "49:2",
+          "to": "49:2",
+          "span": [
+            509,
+            569
+          ],
+          "verseHash": "ed78e1fce71f88e98a49b5b001525fc610d496bebf7d1bbc11192f2c6a926637"
+        }
+      ]
+    },
+    {
+      "event": "death-of-abu-talib",
+      "n": 1360,
+      "route": 0,
+      "from": 200,
+      "to": 999,
+      "roles": [
+        {
+          "person": "prophet-muhammad",
+          "span": [
+            376,
+            498
+          ]
+        },
+        {
+          "person": "abu-jahl-ibn-hisham",
+          "span": [
+            499,
+            672
+          ]
+        },
+        {
+          "person": "abu-talib",
+          "span": [
+            709,
+            845
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "9:113",
+          "to": "9:113",
+          "span": [
+            965,
+            988
+          ],
+          "verseHash": "6f09a77de8de513533914a56449bb6aaa528eabdf681d404a685752afe73d3d2"
+        }
+      ]
+    },
+    {
+      "event": "death-of-abu-talib",
+      "n": 4675,
+      "route": 0,
+      "from": 164,
+      "to": 773,
+      "roles": [
+        {
+          "person": "prophet-muhammad",
+          "span": [
+            297,
+            394
+          ]
+        },
+        {
+          "person": "abu-jahl-ibn-hisham",
+          "span": [
+            395,
+            585
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "9:113",
+          "to": "9:113",
+          "span": [
+            598,
+            771
+          ],
+          "verseHash": "6f09a77de8de513533914a56449bb6aaa528eabdf681d404a685752afe73d3d2"
+        }
+      ]
+    },
+    {
+      "event": "death-of-abu-talib",
+      "n": 4772,
+      "route": 0,
+      "from": 135,
+      "to": 1028,
+      "roles": [
+        {
+          "person": "prophet-muhammad",
+          "span": [
+            178,
+            382
+          ]
+        },
+        {
+          "person": "abu-jahl-ibn-hisham",
+          "span": [
+            383,
+            485
+          ]
+        },
+        {
+          "person": "abu-talib",
+          "span": [
+            576,
+            707
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "9:113",
+          "to": "9:113",
+          "span": [
+            811,
+            890
+          ],
+          "verseHash": "6f09a77de8de513533914a56449bb6aaa528eabdf681d404a685752afe73d3d2"
+        },
+        {
+          "from": "28:56",
+          "to": "28:56",
+          "span": [
+            954,
+            1027
+          ],
+          "verseHash": "b640f87d5fa3a951edae8e8875c7fbc0aeafba43e23c58045f760d6e2877ee7a"
+        }
+      ]
+    },
+    {
+      "event": "change-of-the-qiblah",
+      "n": 40,
+      "route": 0,
+      "from": 111,
+      "to": 1118,
+      "roles": [
+        {
+          "person": "prophet-muhammad",
+          "span": [
+            111,
+            456
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "2:143",
+          "to": "2:143",
+          "span": [
+            1074,
+            1116
+          ],
+          "verseHash": "2aa924a15f6b069c9fab69298991dc83002f46a45834f0686f57dba2529cfb1d"
+        }
+      ]
+    },
+    {
+      "event": "change-of-the-qiblah",
+      "n": 4486,
+      "route": 0,
+      "from": 97,
+      "to": 788,
+      "roles": [
+        {
+          "person": "prophet-muhammad",
+          "span": [
+            97,
+            554
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "2:143",
+          "to": "2:143",
+          "span": [
+            703,
+            786
+          ],
+          "verseHash": "2aa924a15f6b069c9fab69298991dc83002f46a45834f0686f57dba2529cfb1d"
+        }
+      ]
+    },
+    {
+      "event": "kaab-ibn-malik-and-the-three-who-stayed-behind",
+      "n": 4418,
+      "route": 0,
+      "from": 261,
+      "to": 12161,
+      "roles": [
+        {
+          "person": "kaab-ibn-malik",
+          "span": [
+            261,
+            441
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "9:118",
+          "to": "9:118",
+          "span": [
+            11934,
+            11975
+          ],
+          "verseHash": "eb2a1cb1c83015c5b1c42a4c8280082c0e7470aaa8bf1a79f81022a88e5170f5"
+        }
+      ]
+    },
+    {
+      "event": "kaab-ibn-ujrah-and-the-fidyah",
+      "n": 1815,
+      "route": 0,
+      "from": 172,
+      "to": 582,
+      "roles": [
+        {
+          "person": "prophet-muhammad",
+          "span": [
+            172,
+            347
+          ]
+        }
+      ],
+      "verses": [
+        {
+          "from": "2:196",
+          "to": "2:196",
+          "span": [
+            386,
+            448
+          ],
+          "verseHash": "1ae93005f43ae29b972c1f84fd9ffb72bd67202dec27f9e551c56e32bfc1219f"
+        }
+      ]
+    },
+    {
+      "event": "kaab-ibn-ujrah-and-the-fidyah",
+      "n": 1814,
+      "route": 0,
+      "from": 223,
+      "to": 413,
+      "roles": [],
+      "verses": []
+    },
+    {
+      "event": "kaab-ibn-ujrah-and-the-fidyah",
+      "n": 1816,
+      "route": 0,
+      "from": 137,
+      "to": 593,
+      "roles": [],
+      "verses": []
+    },
+    {
+      "event": "kaab-ibn-ujrah-and-the-fidyah",
+      "n": 1817,
+      "route": 0,
+      "from": 199,
+      "to": 609,
+      "roles": [],
+      "verses": []
+    },
+    {
+      "event": "kaab-ibn-ujrah-and-the-fidyah",
+      "n": 5665,
+      "route": 0,
+      "from": 182,
+      "to": 359,
+      "roles": [],
+      "verses": []
+    },
+    {
+      "event": "kaab-ibn-ujrah-and-the-fidyah",
+      "n": 6708,
+      "route": 0,
+      "from": 172,
+      "to": 459,
+      "roles": [],
+      "verses": []
+    }
+  ]
+}

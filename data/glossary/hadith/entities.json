@@ -1,0 +1,14 @@
+[
+  {
+    "id": "HADITH",
+    "kind": "entity",
+    "domain": "hadith",
+    "label": "حديث",
+    "definition": "Addressable hadith report",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  }
+]

@@ -75,6 +75,8 @@ export default function SettingsList({ palette }: { palette: Palette }) {
       </Card>
       <Card palette={palette} pad={[6, 14]} gap={6}>
         <MushafSettings palette={palette} />
+      </Card>
+      <Card palette={palette} pad={[14, 14]} gap={14}>
         <HapticsSetting palette={palette} />
         <QuizSoundsSetting palette={palette} />
       </Card>

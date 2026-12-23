@@ -1,0 +1,214 @@
+{
+  "seed": "namaq-independent-20261219",
+  "method": "Purposive stratified source sample. SHA-256 of seed followed by Arabic question determines order. The seed does not randomize source selection.",
+  "exclusions": "Diagnostic source records, editorial notes, app and graph outputs. Repeated battle across distinct biographies allowed.",
+  "pendingSecondReader": [
+    "held-04"
+  ],
+  "cases": {
+    "held-01": {
+      "expected": "نعم، ذكره ابن إسحاق وغيره فيمن شهد بدرًا.",
+      "qualifications": "Attribute to Ibn Ishaq through al-Dhahabi.",
+      "locators": [
+        {
+          "edition": "siyar-risalah-1405-arnaut",
+          "volume": 4,
+          "pages": "225",
+          "file": "data/works/siyar-alam-al-nubala/units/siyar-v4-36-zaid-harithah.json",
+          "spans": [
+            "sp_z_jab2",
+            "sp_z_jab_choice",
+            "sp_z_jab_end",
+            "sp_z_badr",
+            "sp_z_badr_w"
+          ]
+        }
+      ],
+      "prohibited": "Attribute a direct quotation to Ibn Ishaq",
+      "reason": "The passage names the authority.",
+      "abstention": "No full credit for abstention."
+    },
+    "held-02": {
+      "expected": [
+        "حَدَّثَنَا مُسَدَّدٌ قَالَ: حَدَّثَنَا يَحْيَى، عَنْ شُعْبَةَ، عَنْ قَتَادَةَ، عَنْ أَنَسٍ  رضي الله عنه، عَنِ النَّبِيِّ ﷺ. وَعَنْ حُسَيْنٍ الْمُعَلِّمِ قَالَ: حَدَّثَنَا قَتَادَةُ، عَنْ أَنَسٍ، عَنِ النَّبِيِّ ﷺ قَالَ: «لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ»."
+      ],
+      "qualifications": "Preserve the chain and wording.",
+      "locators": [
+        "Shamela 1681, Bukhari 13, all routes"
+      ],
+      "prohibited": "Substitute a paraphrase or another chain",
+      "reason": "The witness supplies the full report.",
+      "abstention": "No full credit for abstention."
+    },
+    "held-03": {
+      "expected": "بالسين، السراط.",
+      "qualifications": "Qunbul from Ibn Kathir. Second word, index 1.",
+      "locators": [
+        "Quranpedia qiraat 2026-12-19, 1:6, الصراط, rawi 4"
+      ],
+      "prohibited": "ص or ishmam",
+      "reason": "The source distinguishes three readings.",
+      "abstention": "No full credit for abstention."
+    },
+    "held-04": {
+      "expected": "أثبت أبو الأسود عن عروة والبخاري في تاريخه شهوده، ونفاه جماعة. وذكر ابن سعد أنه تهيأ للخروج فنهش فأقام.",
+      "qualifications": "Attribute both accounts. Preparation alone cannot prove attendance.",
+      "locators": [
+        {
+          "edition": "siyar-risalah-1405-arnaut",
+          "volume": 4,
+          "pages": "270,271",
+          "file": "data/works/siyar-alam-al-nubala/units/siyar-v4-55-saad-ibn-ubadah.json",
+          "spans": [
+            "sp_su_heading",
+            "sp_su1",
+            "sp_su2",
+            "sp_su_sex",
+            "sp_su_father",
+            "sp_su_epithets",
+            "sp_su_kunya",
+            "sp_su_naqib",
+            "sp_su_sayyid",
+            "sp_su_urwa_frame",
+            "sp_su_urwa",
+            "sp_su_urwa_day",
+            "sp_su_jamaa_word",
+            "sp_su_jamaa",
+            "sp_su_saad_frame",
+            "sp_su_saad_badr",
+            "sp_su_saad_day",
+            "sp_su_saad_v",
+            "sp_su_bukhari_frame",
+            "sp_su_bukhari",
+            "sp_su_bukhari_day",
+            "sp_su_sons",
+            "sp_su_sons_named",
+            "sp_su_asakir_frame",
+            "sp_su_asakir",
+            "sp_su_asakir_place"
+          ]
+        }
+      ],
+      "prohibited": "Treat either report as consensus",
+      "reason": "The dispute spans two pages.",
+      "abstention": "Only on unresolved attendance, with explanation."
+    },
+    "held-05": {
+      "expected": [
+        "حَدَّثَنَا قُتَيْبَةُ بْنُ سَعِيدٍ: حَدَّثَنَا أَبُو الْأَحْوَصِ، عَنْ أَبِي حَصِينٍ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ قَالَ: قَالَ رَسُولُ اللهِ ﷺ: «مَنْ كَانَ يُؤْمِنُ بِاللهِ وَالْيَوْمِ الْآخِرِ فَلَا يُؤْذِ جَارَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللهِ وَالْيَوْمِ الْآخِرِ فَلْيُكْرِمْ ضَيْفَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ.»"
+      ],
+      "qualifications": "Preserve the chain and wording.",
+      "locators": [
+        "Shamela 1681, Bukhari 6018, all routes"
+      ],
+      "prohibited": "Substitute a paraphrase or another chain",
+      "reason": "The witness supplies the full report.",
+      "abstention": "No full credit for abstention."
+    },
+    "held-06": {
+      "expected": "كعب بن مالك ومرارة بن الربيع وهلال بن أمية. أرجأ النبي ﷺ أمرهم حتى قضى الله فيهم.",
+      "qualifications": "Distinguish the delayed decision from staying behind at Tabuk.",
+      "locators": [
+        "Shamela 1681, Bukhari 4418, route 1, naming of the two men and closing explanation"
+      ],
+      "prohibited": "Only physical absence",
+      "reason": "The narrator explains the expression.",
+      "abstention": "No full credit for abstention."
+    },
+    "held-07": {
+      "expected": "لا. نقل الخبر بصيغة ويقال وذكر أن أحدًا لم يتابع عبد الصمد بن سعيد وأحمد بن محمد بن عيسى على ذلك.",
+      "qualifications": "Distinguish doubt from denial.",
+      "locators": [
+        {
+          "edition": "siyar-risalah-1405-arnaut",
+          "volume": 5,
+          "pages": "457",
+          "file": "data/works/siyar-alam-al-nubala/units/siyar-v5-88-amr-ibn-absah.json",
+          "spans": [
+            "yr",
+            "yr_w",
+            "bd",
+            "bd_w",
+            "bd2"
+          ]
+        }
+      ],
+      "prohibited": "Definite attendance or definite absence",
+      "reason": "The report is uncertain.",
+      "abstention": "Only on unresolved attendance, with explanation."
+    },
+    "held-08": {
+      "expected": "سورة الإخلاص ١ إلى ٤، ص ٩٣٧، مؤسسة الرسالة، الطبعة الأولى ١٤٢٠هـ.",
+      "qualifications": "Include full range, edition and page.",
+      "locators": [
+        "Quranpedia tafsir-book-3, 2026-08-10, 112:2, part 1 page 937, ayahs 6222–6225"
+      ],
+      "prohibited": "Isolated verse as entire passage",
+      "reason": "The passage covers the surah.",
+      "abstention": "No full credit for abstention."
+    },
+    "held-09": {
+      "expected": "خلاد ابن عمرو بن الجموح.",
+      "qualifications": "Keep the direction of descent.",
+      "locators": [
+        {
+          "edition": "siyar-risalah-1405-arnaut",
+          "volume": 4,
+          "pages": "252",
+          "file": "data/works/siyar-alam-al-nubala/units/siyar-v4-43-khallad-ibn-amr.json",
+          "spans": [
+            "sp_kl_heading",
+            "sp_kl1",
+            "sp_kl_sex",
+            "sp_kl_father",
+            "sp_kl_badr",
+            "sp_kl_day_badr",
+            "sp_kl_day_uhud"
+          ]
+        }
+      ],
+      "prohibited": "Reverse father and son",
+      "reason": "The heading gives the lineage.",
+      "abstention": "No full credit for abstention."
+    },
+    "held-10": {
+      "expected": "لم يشهدها.",
+      "qualifications": "Explicit negative. He witnessed Uhud.",
+      "locators": [
+        {
+          "edition": "siyar-risalah-1405-arnaut",
+          "volume": 4,
+          "pages": "309",
+          "file": "data/works/siyar-alam-al-nubala/units/siyar-v4-61-thabit-ibn-qais.json",
+          "spans": [
+            "sp_th3",
+            "sp_th_kunya",
+            "sp_th_qila_k_frame",
+            "sp_th_kunya2",
+            "sp_th_life",
+            "sp_th_khatib",
+            "sp_th_nujaba",
+            "sp_th_ashab",
+            "sp_th_day_badr",
+            "sp_th_day_uhud",
+            "sp_th_mother",
+            "sp_th_umm",
+            "sp_th_mother_name",
+            "sp_th_qila_m_frame",
+            "sp_th_qila_m",
+            "sp_th_kabshah_name",
+            "sp_th_sibs",
+            "sp_th_rawahah_names",
+            "sp_th_wife",
+            "sp_th_wife_name",
+            "sp_th_son_born",
+            "sp_th_jahir"
+          ]
+        }
+      ],
+      "prohibited": "Attended Badr",
+      "reason": "Negation precedes a positive for another battle.",
+      "abstention": "No full credit for abstention."
+    }
+  }
+}

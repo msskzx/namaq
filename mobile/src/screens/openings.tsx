@@ -48,7 +48,7 @@ function Opening({ card, sole, by, palette, onLayout }: { card: OpeningCard; sol
       {!sole && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right', paddingHorizontal: 4, paddingBottom: 4 }}>
         {card.title}{by && card.kind === 'oath' ? <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '400' }}>{` · عند ${scholarName(by)}`}</Text> : null}
       </Text>}
-      <CardWithRow palette={palette} pad={[9, 16]} source={[...kindSource, ...cardSource]}
+      <CardWithRow uncapped="home" palette={palette} pad={[9, 16]} source={[...kindSource, ...cardSource]}
         foot={<MarkLegend kinds={marks} palette={palette} />} row={<>
         {openingList().some(each => each.id === card.id) && <SaveButton saves={{ kind: 'opening', item: card.id, text: card.title }} />}
         <IconButton name="شارك" Icon={Send} label={`شارك ${card.title}`} onPress={share} />

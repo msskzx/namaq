@@ -69,7 +69,7 @@ const appUse = (use: string) => use.replace(/،? في تطبيق الهاتف$/,
 function SourceCard({ source, palette }: { source: Source; palette: Palette }) {
   const extra = SOURCE_EXTRAS[source.id];
   return (
-    <Card palette={palette} gap={2}>
+    <Card uncapped="home" palette={palette} gap={2}>
       <Text style={{ color: palette.ink, fontSize: 19, textAlign: 'right', marginBottom: 4 }}>{source.title.ar}</Text>
       {source.author && <Line label="المؤلف: " palette={palette}>{source.author.ar}</Line>}
       {source.edition && <Line label="الطبعة: " palette={palette}>{source.edition}</Line>}

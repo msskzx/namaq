@@ -57,19 +57,19 @@ function SahihPage({ book, hadith, width, above, steps, palette }: { book: Sahih
       <SahihHead book={book} n={hadith.n} also={hadith.also} palette={palette} />
       {telling ? <Tabs label="طريقة العرض" options={STORY_MODES} value={mode} onChange={setMode} palette={palette} fill /> : null}
       {telling && mode === 'studio' ? (
-        <CardWithRow palette={palette} source={sourcesOf(uniqueSources(witnessSources(telling.report)))}>
+        <CardWithRow uncapped="home" palette={palette} source={sourcesOf(uniqueSources(witnessSources(telling.report)))}>
           <HadithStudio told={telling.report} title={telling.story.name} source={`${book.title} ${numbers}`} palette={palette} />
         </CardWithRow>
       ) : null}
       {drawn && telling ? (
-        <CardWithRow palette={palette} source={sourcesOf(uniqueSources(witnessSources(telling.report)))} row={<><SaveButton saves={saves} /><IconButton name="شارك" Icon={Send} label={shareLabel} onPress={() => shareCard({ content: () => null, paged: () => scenePictures({
+        <CardWithRow uncapped="home" palette={palette} source={sourcesOf(uniqueSources(witnessSources(telling.report)))} row={<><SaveButton saves={saves} /><IconButton name="شارك" Icon={Send} label={shareLabel} onPress={() => shareCard({ content: () => null, paged: () => scenePictures({
           report: telling.report, palette, head: shareHead, foot: <PictureRefs sources={reportSource(telling.report, true)} palette={palette} />,
         }), onVideo: () => setFilming(true) })} /></>}>
           <SahihHadithView book={book} hadith={hadith} palette={palette} drawn={drawn} />
           <HadithVideo told={telling.report} title={telling.story.name} source={`${book.title} ${numbers}`} open={filming} onClose={() => setFilming(false)} palette={palette} />
         </CardWithRow>
       ) : telling && mode === 'studio' ? null : (
-        <SharedCard palette={palette} shareLabel={shareLabel} saves={saves} shareHead={shareHead}>
+        <SharedCard uncapped="home" palette={palette} shareLabel={shareLabel} saves={saves} shareHead={shareHead}>
           <SahihHadithView book={book} hadith={hadith} palette={palette} />
         </SharedCard>
       )}
@@ -99,7 +99,7 @@ function InHadith({ book, n, palette }: { book: string; n: number; palette: Pale
     <View style={{ gap: 8 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>في هذا الحديث</Text>
       {stories.map(story => (
-        <CardWithRow key={story.slug} palette={palette} pad={[10, 14]} gap={8} source={sourcesOf(uniqueSources([
+        <CardWithRow uncapped="short" key={story.slug} palette={palette} pad={[10, 14]} gap={8} source={sourcesOf(uniqueSources([
           ...story.reports.filter(report => reportHadith(report)?.n === n && reportHadith(report)?.book === book).map(report => citeSource({ text: '', cite: report.cite, url: report.url })),
           ...story.ayat.flatMap(ayat => ayat.refs).map(citeSource)]))}>
           <People people={story.people} palette={palette} />

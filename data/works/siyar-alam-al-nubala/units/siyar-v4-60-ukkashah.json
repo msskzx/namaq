@@ -143,6 +143,14 @@
       "layer": "MAIN",
       "exact": "سَنَةِ إِحْدَى عَشْرَةَ",
       "prefix": "كَانَ فِي "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "308",
+      "layer": "MAIN",
+      "exact": "وَقَدْ أَبْلَى عُكَّاشَةُ يَوْم بَدْرٍ بَلاَءً حَسَناً، وَانْكَسَرَ سَيْفُهُ فِي يَدِهِ، فَأَعْطَاهُ النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- عُرْجُوْناً مِنْ نَخْلٍ، أَوْ عُوْداً، فَعَادَ بِإِذْنِ اللهِ فِي يَدِهِ سَيْفاً، فَقَاتَلَ بِهِ، وَشَهِدَ بِهِ المَشَاهِدَ"
     }
   ],
   "reports": [
@@ -219,6 +227,14 @@
         "sp_uk_uq_app"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st1",
+      "report": "r_uk0",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -413,7 +429,8 @@
         "object": "m_uk_badr"
       },
       "restsOn": [
-        "st_uk_epithets"
+        "st_uk_epithets",
+        "at_st1"
       ],
       "status": "PROPOSED"
     },

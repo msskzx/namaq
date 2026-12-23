@@ -1,0 +1,51 @@
+[
+  {
+    "id": "EVENT",
+    "kind": "entity",
+    "domain": "history",
+    "label": "حدث",
+    "definition": "Identified historical event",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  },
+  {
+    "id": "BATTLE",
+    "kind": "entity",
+    "domain": "history",
+    "label": "معركة",
+    "definition": "Battle recorded as an event",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation",
+    "parent": "EVENT"
+  },
+  {
+    "id": "PLACE",
+    "kind": "entity",
+    "domain": "history",
+    "label": "مكان",
+    "definition": "Place with a sourced locator",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  },
+  {
+    "id": "UTTERANCE",
+    "kind": "entity",
+    "domain": "history",
+    "label": "قول",
+    "definition": "Words attributed to a speaker",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  }
+]

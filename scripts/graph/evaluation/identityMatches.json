@@ -1,0 +1,91 @@
+[
+  {
+    "legacy": "umm-sharik",
+    "change": "record",
+    "canonical": "umm-shareek",
+    "unit": "siyar-v5-33-umm-shareek",
+    "seed": "8484b61a^:prisma/personSeedData10.ts",
+    "entry": 166,
+    "reason": "Both IDs refer to أم شريك الأنصارية النجارية in the same marriage account. Other women known as أم شريك remain separate.",
+    "legacyHash": "dcbde482887d80086a4e9726048a3d2e3b8291f3e57f5dd4f21bf1f51fb078c2",
+    "passages": [
+      {
+        "anchor": "5/255-p10",
+        "hash": "89fbfff1a6651b03c5ec09d25be98e715d2b603519dac6796a2af1568d14f4cd"
+      },
+      {
+        "anchor": "5/256-p1",
+        "hash": "2a6622b420873ff0363c5f584f380f79f78ec158d095dbefc9d182e13a4677ea"
+      },
+      {
+        "anchor": "5/256-p2",
+        "hash": "70990275c34bc11a9e774007f68ec7bfe19455bfd396ce06824590a42c2ba3a0"
+      }
+    ]
+  },
+  {
+    "legacy": "rafi-ibn-amr-al-ghifari-akhu-aidh",
+    "change": "correction",
+    "canonical": "rafi-ibn-amr-al-muzani",
+    "unit": "siyar-v5-95-rafi-ibn-amr-al-muzani",
+    "seed": "8484b61a^:prisma/personSeedData12.ts",
+    "entry": 229,
+    "reason": "رافع بن عمرو المزني (أخو عائذ) and رافع بن عمرو الغفاري (أخو الحكم) are different people. The old ID specifies the brother of عائذ. Islamweb calls him المزني in the heading and الغفاري in the body. Siyar entry 95 distinguishes him from entry 94.",
+    "legacyHash": "fa40dad806d6726c2aacaa44120261cc001d4164313d9d94d68b46005a13954c",
+    "passages": [
+      {
+        "anchor": "5/477-p4",
+        "hash": "40da058bcf9914a863bcec833016e60667ee93f496408e79c18727ce66ce591d"
+      },
+      {
+        "anchor": "5/477-p5",
+        "hash": "437cedeb3c0a2e1fd82b846cefe54bdf756f972b374a21ff9817f0b721d5fbee"
+      },
+      {
+        "anchor": "5/478-p10",
+        "hash": "7cb3dc350362ca0c3c636cb3450b47a677c572f18b8cb17d8131d60c58b6afc3"
+      },
+      {
+        "anchor": "5/478-p11",
+        "hash": "0c3715b3365f766a93cc0285ad714e07e39c1f9565bd1e8443cce7fd118f5801"
+      },
+      {
+        "anchor": "5/479-p3",
+        "hash": "e6b1c85beeff6f475e8834f6d2cea6d68f9076b9971e1df358c6b6f93904ea53"
+      }
+    ]
+  },
+  {
+    "legacy": "abi-muayt-ibn-aban",
+    "change": "correction",
+    "canonical": "aban-ibn-dhakwan",
+    "kunya": "أبو معيط",
+    "reason": "Siyar gives أبي معيط أبان بن ذكوان in the lineage of أم كلثوم. Ibn Abd al-Barr identifies أبو معيط as أبان. The older record inserted an extra generation.",
+    "legacyHash": "e77830f456daf9d5c73ce57405ec642de5d6b1a8f9c765769f3887ca6f2ad9a8",
+    "passages": [
+      {
+        "anchor": "5/276-p4",
+        "hash": "cb30dff4b68eca1f44fe50c803875a1a14a5193bd8e7bd7de1eac97cc7825750"
+      }
+    ]
+  },
+  {
+    "legacy": "malik-ibn-al-qayn",
+    "change": "record",
+    "canonical": "amr-ibn-al-qayn",
+    "kunya": "أبو كعب",
+    "replacement": true,
+    "reason": "Main gives عمرو بن القين in Arabic but the ID and transliteration say Malik. This match follows the Arabic name. The old father link was corrected to مالك بن أبي كعب in Siyar batch 11. The two people remain separate.",
+    "legacyHash": "80b11a98faf6e1ccadec1066d3be6d4f9b841ebcb1115fd720941d5d959b2712",
+    "passages": [
+      {
+        "anchor": "5/523-p4",
+        "hash": "25a9ffc40be5578c11b923a2ea3283d163a4fb2f823f8e26ba684ac36bbc0c73"
+      },
+      {
+        "anchor": "5/523-p5",
+        "hash": "ea2a3a66d07ce737c76f7270b6a9d64f242a0cfca2f459d538c647e9431df8ae"
+      }
+    ]
+  }
+]

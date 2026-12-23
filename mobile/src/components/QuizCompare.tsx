@@ -86,7 +86,7 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
     <View style={{ flex: 1 }}>
       {write.field}
       <ScrollView {...fit} style={{ flex: 1 }} contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
-        <CardWithRow palette={palette} pad={0} clip row={row}>{header}{lines}{strip}</CardWithRow>
+        <CardWithRow uncapped="task" palette={palette} pad={0} clip row={row}>{header}{lines}{strip}</CardWithRow>
       </ScrollView>
     </View>
   );

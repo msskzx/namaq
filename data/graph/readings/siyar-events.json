@@ -1,0 +1,755 @@
+[
+  {
+    "slug": "birth-fatimah",
+    "name": "مولد فاطمة بنت محمد",
+    "type": "BIRTH",
+    "basis": "The heading identifies Fatimah. The following page reports her birth without an exact year.",
+    "passages": [
+      {
+        "anchor": "5/118-p11",
+        "hash": "ca43f2806b0852c2d9dbe17bdd854413ed91f487a1735486431dbd1314ae1b9e"
+      },
+      {
+        "anchor": "5/119-p2",
+        "hash": "94a6edcb070c3025a1a9cbdb642de233628557fa02ebb8f5056c43d18b8a31c9"
+      }
+    ]
+  },
+  {
+    "slug": "birth-of-al-hasan",
+    "name": "مولد الحسن بن علي",
+    "type": "BIRTH",
+    "basis": "The account names al-Hasan ibn Ali and explicitly records his birth.",
+    "passages": [
+      {
+        "anchor": "1/390-p3",
+        "hash": "f2377910821c3f0bd368c195b48e2e3b3413d4eb091d50a76f646cce3a127376"
+      }
+    ]
+  },
+  {
+    "slug": "birth-prophet-muhammad",
+    "name": "مولد رسول الله ﷺ",
+    "type": "BIRTH",
+    "basis": "The reports identify the birth of the Prophet. The reading leaves the disputed date open.",
+    "passages": [
+      {
+        "anchor": "1/35-p3",
+        "hash": "86813e06ad51eeee27a4d32dbf660275416944797ff2f2cd0ff5cc035733a18c"
+      },
+      {
+        "anchor": "1/36-p2",
+        "hash": "efb998df9f0c1fd473076461a670c662e00809049761ef22ec80e9c747fd3f95"
+      }
+    ]
+  },
+  {
+    "slug": "boycott-of-banu-hashim",
+    "name": "حصار بني هاشم في الشعب والصحيفة",
+    "basis": "The account identifies Banu Hashim and describes their isolation and loss of access to markets.",
+    "passages": [
+      {
+        "anchor": "1/179-p2",
+        "hash": "6eb4e104b4837f844b46b4f70e154ae5957afe1fbd7ce6c64bd74c95903d5930"
+      },
+      {
+        "anchor": "1/179-p3",
+        "hash": "0da5d6c53f4cea3a329ab1f272aaa998c2c1bfa9d3aafd8e9e4c9b03b819fb5d"
+      }
+    ],
+    "type": "BOYCOTT"
+  },
+  {
+    "slug": "campaign-of-az-zubayr-to-egypt",
+    "name": "غزو الزبير نحو مصر",
+    "type": "TRAVEL",
+    "basis": "Al-Zubayr set out towards Egypt. The account does not establish that he entered Egypt.",
+    "passages": [
+      {
+        "anchor": "4/55-p4",
+        "hash": "7eaa4a14749cf862bf4fe32b512a8170a26c84a73e5e3c58613a8d591c2e94a7"
+      }
+    ]
+  },
+  {
+    "slug": "death-of-al-baraa-ibn-marur",
+    "name": "وفاة البراء بن معرور",
+    "type": "DEATH",
+    "basis": "The passage names al-Bara ibn Marur in the death notice.",
+    "passages": [
+      {
+        "anchor": "1/293-p3",
+        "hash": "8b5abb4a99b5467021a1c9f8523500ea0afb73ed6bb92481a481567572030056"
+      }
+    ]
+  },
+  {
+    "slug": "death-of-asad-ibn-zurarah",
+    "name": "وفاة أسعد بن زرارة",
+    "type": "DEATH",
+    "basis": "The notice explicitly names Asad ibn Zurarah.",
+    "passages": [
+      {
+        "anchor": "1/286-p2",
+        "hash": "16775cc8849bca4eabeac57474d201a67191e57291b12ba77824104e132a6636"
+      }
+    ]
+  },
+  {
+    "slug": "death-of-khadijah",
+    "name": "وفاة خديجة بنت خويلد",
+    "type": "DEATH",
+    "basis": "The accounts agree on Khadijah’s death. They disagree on the order of the two deaths.",
+    "passages": [
+      {
+        "anchor": "1/194-p3",
+        "hash": "2db294d1103094b28e78d5e5a0d9788af58f5e01961c901996e41f44a3e25da1"
+      },
+      {
+        "anchor": "1/194-p5",
+        "hash": "aee1fef7ff4026422989a9def8d2d950af7505ae99a4b8a7cb6ae432c1e8bf87"
+      },
+      {
+        "anchor": "1/194-p6",
+        "hash": "49402055f96c8884d9d2ad383b8f74f20d3982e356f5601a9ed6e678b22d490f"
+      }
+    ]
+  },
+  {
+    "slug": "death-of-ruqayyah",
+    "name": "وفاة رقية بنت رسول الله ﷺ",
+    "type": "DEATH",
+    "basis": "The sentence names Ruqayyah before the page break and records her death after it.",
+    "passages": [
+      {
+        "anchor": "1/360-p6",
+        "hash": "e49a7356e5c0ae19b4d818f8ff4cb2c45700a8ff9b0636600c39f78c961896e9"
+      },
+      {
+        "anchor": "1/361-p1",
+        "hash": "60f498fda0a5fcee4a8e432986e7f6984758a5c380491d47c83252baabe4a693"
+      }
+    ]
+  },
+  {
+    "slug": "death-of-zayd-ibn-amr",
+    "name": "موت زيد بن عمرو بن نفيل",
+    "type": "DEATH",
+    "basis": "The report explicitly names Zayd ibn Amr ibn Nufayl and states that he died.",
+    "passages": [
+      {
+        "anchor": "1/77-p3",
+        "hash": "823f6c8d022f81deca76a2d5acf31f90e5f4c3ede120311a17623448cadb0a29"
+      }
+    ]
+  },
+  {
+    "slug": "first-revelation-of-the-quran",
+    "name": "نزول الوحي الأول",
+    "basis": "Aisha’s account opens with the beginning of revelation and describes the encounter at Hira.",
+    "passages": [
+      {
+        "anchor": "1/95-p2",
+        "hash": "d3f90d5cf8d580964f65d71b83c132418347ec1fcdf97e0158199296e83dbe2f"
+      }
+    ],
+    "type": "REVELATION"
+  },
+  {
+    "slug": "founding-of-masjid-quba",
+    "name": "تأسيس مسجد قباء",
+    "basis": "The text explicitly describes the founding of the mosque at Quba.",
+    "passages": [
+      {
+        "anchor": "1/285-p4",
+        "hash": "79cd5274142c9579c4c5a4a95c05360ca15a3098ca4206cfc1433039c6ae3056"
+      }
+    ],
+    "type": "CONSTRUCTION"
+  },
+  {
+    "slug": "hajj-of-thirteen",
+    "name": "حج عبد الرحمن بن عوف بالمسلمين سنة ثلاث عشرة",
+    "basis": "Al-Shabi’s report identifies the pilgrimage led by Abd al-Rahman ibn Awf in year thirteen.",
+    "passages": [
+      {
+        "anchor": "4/87-p4",
+        "hash": "4b8d0853265902f23eb8cf8b634e4aead48c633e06fc5c4f4dc68fdeccd919a6"
+      }
+    ],
+    "type": "PILGRIMAGE"
+  },
+  {
+    "slug": "hajjat-al-wada",
+    "name": "حجة الوداع",
+    "basis": "The heading identifies the Farewell Pilgrimage and Jabir’s account describes its announcement.",
+    "passages": [
+      {
+        "anchor": "2/289-p1",
+        "hash": "479efe6c110589cabdc7adb126edae58e4a3e081a5e9a4199c13f098e43cc12f"
+      },
+      {
+        "anchor": "2/289-p2",
+        "hash": "3199d62c7ee651b65441075eb3dd95f2a963891464dd4ae6dd425db0710934cc"
+      }
+    ]
+  },
+  {
+    "slug": "islam-of-az-zubayr",
+    "name": "إسلام الزبير بن العوام",
+    "basis": "The biography identifies al-Zubayr and reports his acceptance of Islam. His age is outside this reading.",
+    "passages": [
+      {
+        "anchor": "4/41-p1",
+        "hash": "6f0e268305de0ba2a44f7dc300cd7738b4bc19473e11b7c79b383481d6d73f24"
+      },
+      {
+        "anchor": "4/41-p3",
+        "hash": "e8eeb50baae9adc4ee76d4dc21f92ff9ff1e2543075da6cdec051ed1fbecf6c2"
+      },
+      {
+        "anchor": "4/45-p14",
+        "hash": "30e8f43b4c00a7f8ecf779a85971968c226fbb217a3b6b3a7c515536afec5c67"
+      }
+    ],
+    "type": "EMBRACED_ISLAM"
+  },
+  {
+    "slug": "islam-of-hamzah",
+    "name": "إسلام حمزة بن عبد المطلب",
+    "basis": "The account explicitly states that Hamzah embraced Islam following the confrontation.",
+    "passages": [
+      {
+        "anchor": "1/137-p1",
+        "hash": "f40a0e035a6b38b7c761f205796b9aa49dd7f116c0c2e406fd68521b05cf9868"
+      },
+      {
+        "anchor": "1/137-p2",
+        "hash": "571a4d71cad67e9caef664fad0ff0861fd126e225d77599ee1379cad50564853"
+      }
+    ],
+    "type": "EMBRACED_ISLAM"
+  },
+  {
+    "slug": "islam-of-khadijah",
+    "name": "إسلام خديجة بنت خويلد",
+    "basis": "The reports attest Khadijah’s acceptance of Islam. No priority among converts is asserted.",
+    "passages": [
+      {
+        "anchor": "1/102-p2",
+        "hash": "7e859a5562cc9a29c106d39b62201f1592abe150ab4d46732a4d30915713cdc7"
+      },
+      {
+        "anchor": "1/102-p3",
+        "hash": "4b89cf78a6e644b1dcd085d1bfdb318b6c07f9e5ca617ad3dbfc6cb903d11f92"
+      },
+      {
+        "anchor": "1/102-p4",
+        "hash": "3ec8ddf07df279cce8c3c2c911932f623cf96610a344ed519e9e06c3ae63bfc0"
+      }
+    ],
+    "type": "EMBRACED_ISLAM"
+  },
+  {
+    "slug": "istisqa-by-abu-talib",
+    "name": "الاستسقاء بالنبي ﷺ وهو غلام",
+    "basis": "Attributed to Julhumah ibn Urfutah. This records the rain-seeking account involving Abu Talib and the boy. Its authenticity remains unconfirmed.",
+    "passages": [
+      {
+        "anchor": "1/54-p8",
+        "hash": "2bf024c325a91169cc2772e61ba6d3a396af3115947f3ebf3ab6d25fe20f232f"
+      },
+      {
+        "anchor": "1/55-p1",
+        "hash": "a3abc34e791a31754801740cdc0ccf65a78f5bc9da08c6a7c98e79c0d2cd1300"
+      },
+      {
+        "anchor": "1/56-p1",
+        "hash": "ad3de2a96e06aedb518760ad46d3b250e5b1001e49a1d1af7d9a47a2cff37b9a"
+      }
+    ],
+    "type": "SUPPLICATION"
+  },
+  {
+    "slug": "legislation-of-the-adhan",
+    "name": "مشروعية الأذان",
+    "basis": "The report states that the call to prayer was instituted.",
+    "passages": [
+      {
+        "anchor": "1/293-p8",
+        "hash": "47a9ebf539766230b938d9723d1e708ab4ea7e9dd832c44430dcdde688fc3aca"
+      }
+    ],
+    "type": "LEGISLATION"
+  },
+  {
+    "slug": "marriage-of-ali-and-fatimah",
+    "name": "زواج علي وفاطمة",
+    "type": "MARRIAGE",
+    "basis": "The text explicitly records the marriage of Ali and Fatimah.",
+    "passages": [
+      {
+        "anchor": "1/372-p7",
+        "hash": "ba8a60794e57b2db489f91b258a0dd32902990d63a286f59ca2feb20ea465fcf"
+      }
+    ]
+  },
+  {
+    "slug": "meeting-of-the-prophet-and-zayd-ibn-amr",
+    "name": "لقاء النبي صلى الله عليه وسلم زيد بن عمرو بأسفل بلدح",
+    "type": "MET",
+    "basis": "The report names the encounter with Zayd ibn Amr at Baldah.",
+    "passages": [
+      {
+        "anchor": "1/76-p2",
+        "hash": "ac3b68a97ce32ab34fcbda5d2a1b1d02516874d45e0ad9af871c827c1a04b032"
+      }
+    ]
+  },
+  {
+    "slug": "obligation-of-fasting-ramadan",
+    "name": "فرض صوم رمضان",
+    "basis": "The passage states that fasting Ramadan became obligatory.",
+    "passages": [
+      {
+        "anchor": "1/362-p5",
+        "hash": "084f4e15e67219195881f5486852a5427435173cbf6d85c17273dcd6aa96bd81"
+      }
+    ],
+    "type": "LEGISLATION"
+  },
+  {
+    "slug": "persecution-of-the-early-muslims",
+    "name": "أذية المشركين للمسلمين بمكة",
+    "basis": "The accounts describe the persecution of early Muslims. They cover several incidents.",
+    "passages": [
+      {
+        "anchor": "1/176-p3",
+        "hash": "8d45b5de3c3909426bbd9f66c97b586bdacc4c02d0bb5a4ce8604a545316881b"
+      },
+      {
+        "anchor": "1/176-p4",
+        "hash": "db80f7e9ddce77f578e638a6e8d32f2f2070a4ec4731670e9bd4d577ac53ff83"
+      },
+      {
+        "anchor": "1/176-p5",
+        "hash": "002a1bd406d1f318db28b9b1aa35dfc81af3b94c64ce7e824b4cd3c8b56b0704"
+      }
+    ],
+    "type": "PERSECUTION"
+  },
+  {
+    "slug": "plague-of-amwas",
+    "name": "طاعون عمواس",
+    "basis": "The accounts name the outbreak at Amwas. The outbreak is distinct from individual deaths.",
+    "passages": [
+      {
+        "anchor": "4/22-p8",
+        "hash": "a20a02379fbd4057e88bd861a6aef46a48607170adb6cf317c32592df9ee743c"
+      },
+      {
+        "anchor": "4/193-p1",
+        "hash": "4223ee3cdfb2268d39d61d7d241c79f7e8260a8cd54efb676432dde7db91a188"
+      },
+      {
+        "anchor": "4/457-p9",
+        "hash": "31e5018f1d6a2887b86a43074c77ab021f797caebdc4e89f7842ac9fc835dfa2"
+      }
+    ]
+  },
+  {
+    "slug": "rebuilding-of-the-kaaba",
+    "name": "بناء قريش الكعبة ووضع الحجر الأسود",
+    "basis": "The passages describe the rebuilding of the Kaaba by Quraysh and the disagreement over the Black Stone.",
+    "passages": [
+      {
+        "anchor": "1/64-p2",
+        "hash": "cb3255c41189fd2836df028199b9f4aa53fa43f10e48322ecdea03107d0859ce"
+      },
+      {
+        "anchor": "1/65-p3",
+        "hash": "67151b76874b1a456d430860de96fa1811371da3362578ba3f0398220f29bbb0"
+      }
+    ],
+    "type": "CONSTRUCTION"
+  },
+  {
+    "slug": "saqifah-bani-saidah",
+    "name": "سقيفة بني ساعدة",
+    "basis": "The first paragraph places Abu Bakr at the Saqifah after the Prophet’s death. The next gives his proposal.",
+    "passages": [
+      {
+        "anchor": "4/8-p3",
+        "hash": "f8708ed8f4d2204b83346fb9a9ed9b5f6307ab6173e556fb45486b7aa5c26c67"
+      },
+      {
+        "anchor": "4/8-p4",
+        "hash": "e0e77d3914b9a8686290d08d42614ae13c3eacd1a97578d1de9271ed1659f8d7"
+      }
+    ],
+    "type": "CONSULTATION"
+  },
+  {
+    "slug": "shura-after-umar",
+    "name": "الشورى بعد عمر بن الخطاب",
+    "basis": "The account identifies the council through Abd al-Rahman’s withdrawal and the selection of Uthman.",
+    "passages": [
+      {
+        "anchor": "4/86-p8",
+        "hash": "1c7499c3938ef9d32766411fa185a5715e67f899198eed76fa4d59aaba54113c"
+      },
+      {
+        "anchor": "4/87-p1",
+        "hash": "68447bab18703ae375e91b875ed594a2f4286cebb03f99b94a05a263e875db05"
+      }
+    ],
+    "type": "CONSULTATION"
+  },
+  {
+    "slug": "badr-al-ula",
+    "name": "بدر الأولى",
+    "type": "GHAZWAH",
+    "basis": "The pursuit reached Safwan and is explicitly called the first Badr. The text says no fighting took place.",
+    "passages": [
+      {
+        "anchor": "1/299-p3",
+        "hash": "48fa050fd9037abdb0604c3f41e645bd1307ecd1274dde6f7cf2a8dcff3608aa"
+      }
+    ]
+  },
+  {
+    "slug": "sariyyah-hamzah",
+    "name": "بعث حمزة إلى سيف البحر",
+    "type": "SARIYYAH",
+    "basis": "The Prophet sent Hamzah to the coast near al-Is.",
+    "passages": [
+      {
+        "anchor": "1/297-p5",
+        "hash": "37cded9141cbd9e4832ad270348fff9e07079c88b7574369b1bb9778f79aca70"
+      }
+    ]
+  },
+  {
+    "slug": "sariyyah-ubaydah",
+    "name": "بعث عبيدة بن الحارث",
+    "type": "SARIYYAH",
+    "basis": "The account names Ubaydah ibn al-Harith as leader of the dispatched party. The sentence continues on the next page.",
+    "passages": [
+      {
+        "anchor": "1/297-p7",
+        "hash": "43b76dfb26d376bc576a81da5a77c75159dae062ddee4f21ba0fd8c8dad3bed9"
+      },
+      {
+        "anchor": "1/298-p1",
+        "hash": "6e28e523aacbea9e665e3a8f9102f3d6f697b452c13a9cf50a28bc2ea36b8572"
+      }
+    ]
+  },
+  {
+    "slug": "sariyyah-saad-ibn-abi-waqqas",
+    "name": "سرية سعد بن أبي وقاص",
+    "type": "SARIYYAH",
+    "basis": "The party sent under Sad ibn Abi Waqqas reached الخوار and returned.",
+    "passages": [
+      {
+        "anchor": "1/299-p5",
+        "hash": "c9a18c3af86f584607bc0a9fa0dbf24c25f7f8490a8c20bd44351ee7a8bec9c1"
+      }
+    ]
+  },
+  {
+    "slug": "sariyyah-nakhlah",
+    "name": "سرية نخلة",
+    "type": "SARIYYAH",
+    "basis": "The written orders to Abdullah ibn Jahsh identify Nakhlah and the account continues across the page break.",
+    "passages": [
+      {
+        "anchor": "1/299-p7",
+        "hash": "7c5046bcaca1ef381d7d6727652d0451a60fbc54e20a57395e9dc70f51f576ce"
+      },
+      {
+        "anchor": "1/300-p1",
+        "hash": "14e2fcd1a11e32bc7a14866a25792eb31debe3be565731a7bf0ca2f49ed1bbea"
+      },
+      {
+        "anchor": "1/300-p2",
+        "hash": "0924a319d8f15f04bf6eecee63f5db5c62024804834a90a3ec3c0f7e1582f79e"
+      }
+    ]
+  },
+  {
+    "slug": "ghazwah-al-abwa",
+    "name": "غزوة الأبواء",
+    "type": "GHAZWAH",
+    "basis": "The author names the expedition to al-Abwa and describes the journey to Waddan.",
+    "passages": [
+      {
+        "anchor": "1/297-p3",
+        "hash": "279085723ec5a0a895b8423de97a838662626f4704362904d0209614b8186641"
+      }
+    ]
+  },
+  {
+    "slug": "ghazwah-as-sawiq",
+    "name": "غزوة السويق",
+    "type": "GHAZWAH",
+    "basis": "The account of Abu Sufyan’s raid and the pursuit explains the name al-Sawiq.",
+    "passages": [
+      {
+        "anchor": "1/371-p4",
+        "hash": "14b824a730a2d1bf5d374df3dcfcd7977989a24d92de7721b1704b4af5d16984"
+      },
+      {
+        "anchor": "1/372-p1",
+        "hash": "6bad8fa40843a10c21d63ec507ba7d6e4f7443b7e4cad4378db78d3da51456d9"
+      },
+      {
+        "anchor": "1/372-p2",
+        "hash": "5538e684928180e380abb06de1a14f0f792862727750ba368dae6cdc6ce91f21"
+      }
+    ]
+  },
+  {
+    "slug": "ghazwah-al-ushayrah",
+    "name": "غزوة العشيرة",
+    "type": "GHAZWAH",
+    "basis": "The text identifies the expedition by the stay at al-Ushayrah.",
+    "passages": [
+      {
+        "anchor": "1/298-p7",
+        "hash": "eae9ee5f8ff1fe14cb035e83fb60e044e8f9eb18922610464faed06230ac1538"
+      }
+    ]
+  },
+  {
+    "slug": "ghazwah-bani-sulaym",
+    "name": "غزوة بني سليم",
+    "type": "GHAZWAH",
+    "basis": "Ibn Ishaq describes the expedition against Banu Sulaym after Badr.",
+    "passages": [
+      {
+        "anchor": "1/370-p7",
+        "hash": "a187d4fda5ec2e89c3998528a235f61b9487b7fbb268f34456e31a3d406b7239"
+      }
+    ]
+  },
+  {
+    "slug": "ghazwah-buwat",
+    "name": "غزوة بواط",
+    "type": "GHAZWAH",
+    "basis": "The expedition reached Buwat and returned without fighting.",
+    "passages": [
+      {
+        "anchor": "1/298-p5",
+        "hash": "53ccc52002e2fa133f86cb6d695c5e87419f7e879c5e27b8dc1a71cc34c36078"
+      }
+    ]
+  },
+  {
+    "slug": "ghazwah-bahran",
+    "name": "غزوة بحران",
+    "type": "GHAZWAH",
+    "basis": "The account follows the expedition to Bahran and records a return without combat.",
+    "passages": [
+      {
+        "anchor": "1/375-p7",
+        "hash": "0d4af7ecd90a4bfa3a9a607a312bb4ca91b8ccae84057735cc8baa87865b5e40"
+      },
+      {
+        "anchor": "1/375-p8",
+        "hash": "5b00984984768529aa93827305c6a1bfcb869996d8c2db74df10510dbfb0d629"
+      },
+      {
+        "anchor": "1/375-p9",
+        "hash": "f9633647f84ef2b801c8866694d09f8a81a03bff98a1e3f13c4a2abd1cdd3739"
+      }
+    ]
+  },
+  {
+    "slug": "ghazwah-bani-qaynuqa",
+    "name": "غزوة بني قينقاع",
+    "type": "GHAZWAH",
+    "basis": "The passages identify Banu Qaynuqa and describe the siege. No date or duration is assigned.",
+    "passages": [
+      {
+        "anchor": "1/377-p2",
+        "hash": "c055447647ef8fc6096ecbf72b73b7d6580e40856feb37390861a1f989c8b74f"
+      },
+      {
+        "anchor": "1/377-p4",
+        "hash": "64968be649aa2581f400682719e04d1f6f2f14607c331da91eb6ba9174755801"
+      },
+      {
+        "anchor": "1/378-p2",
+        "hash": "c41900cf6a694444ff90eb59036143cde15a26cbe95862dc03e8da2ff959c828"
+      }
+    ]
+  },
+  {
+    "slug": "ghazwah-dhi-amar",
+    "name": "غزوة ذي أمر",
+    "type": "GHAZWAH",
+    "basis": "The expedition into Najd is linked to the gathering at Dhi Amr. The report states that the party returned without fighting.",
+    "passages": [
+      {
+        "anchor": "1/375-p3",
+        "hash": "2dc2a883f6494480c725778826a8519d50c9a1ce172b3a1d6a8d6dd3274e1eb7"
+      },
+      {
+        "anchor": "1/375-p4",
+        "hash": "892a910d3917d8dc1367ec9c97be6eafd29ea727c6ee5398975f377d102dc208"
+      },
+      {
+        "anchor": "1/375-p5",
+        "hash": "266c5567be9e3f9954ebe54bb9c085b9aac61fc69ae82be68b31d78c00d9e580"
+      }
+    ]
+  },
+  {
+    "slug": "banu-al-mustaliq",
+    "name": "غزوة بني المصطلق",
+    "type": "GHAZWAH",
+    "basis": "The author reports different years for the expedition against Banu al-Mustaliq. The identification leaves the year open.",
+    "passages": [
+      {
+        "anchor": "2/18-p2",
+        "hash": "289ffbb244ef6536acc0b409b62c3663c89c317ad3c9519ca8634dc73035cc08"
+      },
+      {
+        "anchor": "2/18-p3",
+        "hash": "5dd73ad226c8e265305efcf5a3ec74a08f1e92347a0468eac87d3b7d4a4273bb"
+      },
+      {
+        "anchor": "2/18-p6",
+        "hash": "8a6ea5139f73af3408c9a83e9e09bb5977e723add5e71ffef6089aff76096b06"
+      }
+    ]
+  },
+  {
+    "slug": "fath-alexandria",
+    "name": "فتح الإسكندرية",
+    "basis": "The passages name the conquest of Alexandria. The later revolt is a separate event.",
+    "passages": [
+      {
+        "anchor": "6/70-p6",
+        "hash": "7c3c1b6f93ffba66eb76121361a57bee0fca917048f0a78ce108bcf7051dd2e1"
+      },
+      {
+        "anchor": "3/88-p4",
+        "hash": "2d795b660b9fe5bb21c58b8b0420d6e048be1b072d3ebb24aaea0489d07eb1fa"
+      },
+      {
+        "anchor": "3/125-p5",
+        "hash": "52d394f4e1b92d67bfac528278acd0bc8724babf65f1852894ccdf30222d139b"
+      }
+    ]
+  },
+  {
+    "slug": "fihl",
+    "name": "معركة فحل",
+    "type": "BATTLE",
+    "basis": "The accounts name the battle of Fihl. No date or roster is inferred.",
+    "passages": [
+      {
+        "anchor": "3/67-p3",
+        "hash": "b982c07001d671c57bd4f31d2a1b75875c00d65d0b81fd15fcf7a73a6201c58f"
+      },
+      {
+        "anchor": "3/97-p3",
+        "hash": "26cdf78592b991485dc9d20fc60a016b0355a1d1774b33735de68636bbec5992"
+      },
+      {
+        "anchor": "4/21-p2",
+        "hash": "07b4f0507761cc67360f51d06b9c7aa7800e9e12da58605465ea15ef27d10cb8"
+      }
+    ]
+  },
+  {
+    "slug": "zat-as-sawari",
+    "name": "معركة ذات الصواري",
+    "type": "BATTLE",
+    "basis": "Both passages name Dhat al-Sawari and describe the encounter at sea.",
+    "passages": [
+      {
+        "anchor": "3/183-p3",
+        "hash": "e6835d978286c4e1bdc4b557a08ac39ed273a3cdfc4d40741c1486d4aa43c463"
+      },
+      {
+        "anchor": "6/34-p11",
+        "hash": "9dac7ff7a35adfb99322faf6e1582ef08db38b1909e83d1732bd5f2797a0b2ca"
+      }
+    ]
+  },
+  {
+    "slug": "change-of-the-qiblah",
+    "name": "تحويل القبلة",
+    "type": "LEGISLATION",
+    "basis": "The author records the change of prayer direction and leaves the exact date open.",
+    "passages": [
+      {
+        "anchor": "1/301-p2",
+        "hash": "aec69e82b193228c83da92019243d49fb3851743fd7da9aa5c277c94facf7f19"
+      }
+    ]
+  },
+  {
+    "slug": "expulsion-of-banu-nadir",
+    "name": "إجلاء بني النضير",
+    "type": "EXPULSION",
+    "basis": "The account explicitly identifies Banu al-Nadir as the group expelled.",
+    "passages": [
+      {
+        "anchor": "1/379-p3",
+        "hash": "462ed20d9fa414b95152bd97d4ce190cb589e224e4679cad8ebe0b94b2d19b50"
+      },
+      {
+        "anchor": "1/380-p4",
+        "hash": "43684b4a050a0b39dd45834b338a22a974cbdeaf8c83d878d6ef96b31b0a515e"
+      }
+    ]
+  },
+  {
+    "slug": "islam-of-abu-bakr",
+    "name": "إسلام أبي بكر الصديق",
+    "type": "EMBRACED_ISLAM",
+    "basis": "The account identifies Abu Bakr as a convert. The reading makes no claim about priority.",
+    "passages": [
+      {
+        "anchor": "1/102-p4",
+        "hash": "3ec8ddf07df279cce8c3c2c911932f623cf96610a344ed519e9e06c3ae63bfc0"
+      }
+    ]
+  },
+  {
+    "slug": "islam-of-salman-al-farisi",
+    "name": "إسلام سلمان الفارسي",
+    "type": "EMBRACED_ISLAM",
+    "basis": "Salman is named in the narrative and describes embracing Islam in the first person.",
+    "passages": [
+      {
+        "anchor": "1/87-p4",
+        "hash": "d450d4e3741ca6bcf1dc0a4696eb70a67dfd266a0901a82ac46eeed2a73f57a4"
+      },
+      {
+        "anchor": "1/89-p2",
+        "hash": "002483a5d79e0528c96e89d918782899bb52adea3f879642baeefc8e1f803ccc"
+      },
+      {
+        "anchor": "1/90-p3",
+        "hash": "dd7430ad84e83e64c7a71c4da6dd023500f73227ae2cd90822c0c6c3efcafa69"
+      }
+    ]
+  },
+  {
+    "slug": "second-pledge-of-aqaba",
+    "name": "بيعة العقبة الثانية",
+    "type": "PLEDGE",
+    "basis": "Jabir describes the gathering of seventy at Aqaba and their pledge.",
+    "passages": [
+      {
+        "anchor": "1/247-p2",
+        "hash": "3478feae213fa9bb4e18c687b5fa499c7a4c97753b630fb9f8fc5e3d3a6cd01c"
+      }
+    ]
+  }
+]

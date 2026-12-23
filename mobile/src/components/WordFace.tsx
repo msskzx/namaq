@@ -44,7 +44,7 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
   const placeOf = (key: string) => { const [surah, number] = key.split(':').map(Number); return `${surahNames[surah] ?? num(surah)} ${num(number)}`; };
   return (
     <View style={{ gap: 18 }}>
-      <CardWithRow palette={palette} pad={0} gap={0} clip source={[CORPUS]}>
+      <CardWithRow uncapped="short" palette={palette} pad={0} gap={0} clip source={[CORPUS]}>
         <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 8 }}>
           <QuranWord header look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{name}</QuranWord>
           {root ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`جذرها «${root}»`}</Text> : null}
@@ -71,7 +71,7 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
       {branch && (
         <View style={{ gap: 4 }}>
           <PostHead Icon={FEATURE_ICON.words} title="معانيها في القرآن" sub="عند ابن قتيبة، بلفظه" palette={palette} />
-          <CardWithRow cap palette={palette} pad={[10, 14]} gap={10} source={gharibSource(branch)}
+          <CardWithRow palette={palette} pad={[10, 14]} gap={10} source={gharibSource(branch)}
             lead={<OpenButton label={`افتح ${placeOf(branch.key)} في المصحف`} onPress={() => onOpen(branch.key)} />}>
             {branches.length > 1 && (
               <View accessibilityRole="tablist" accessibilityLabel="مواضع معانيها" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

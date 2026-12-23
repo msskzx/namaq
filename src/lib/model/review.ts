@@ -40,7 +40,7 @@ export function loadReviews(root: string): ReviewRecord[] {
     );
 }
 
-function stable(value: unknown): string {
+export function stable(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
   if (value && typeof value === 'object') {
     const entries = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1));
@@ -74,7 +74,7 @@ export function closureOf(
   inferences: Inference[] = [],
   lookup?: UnitLookup,
 ) {
-  const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id));
+  const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id) || assertion.rejectedBy?.includes(s.id));
   const reports = file.reports.filter((r) => statements.some((s) => s.report === r.id));
   const spanIds = new Set<string>();
   const mentionIds = new Set<string>([assertion.subject]);
@@ -82,7 +82,8 @@ export function closureOf(
   const mentions = (ids: (string | undefined)[]) => ids.forEach((id) => id && mentionIds.add(id));
 
   if ('spans' in assertion.value) spans(assertion.value.spans);
-  if ('object' in assertion.value) mentions([assertion.value.object]);
+  if ('said' in assertion.value) spans([assertion.value.said]);
+  if ('object' in assertion.value) mentions([assertion.value.object, assertion.value.with]);
   for (const statement of statements) spans(statement.spans);
   for (const report of reports) {
     spans([report.voiceBasis, report.isnadSpan, ...(report.frame ?? [])]);

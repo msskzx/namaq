@@ -1,0 +1,38 @@
+[
+  {
+    "id": "PERSON",
+    "kind": "entity",
+    "domain": "people",
+    "label": "شخص",
+    "definition": "Individual identified in a source",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  },
+  {
+    "id": "TITLE",
+    "kind": "entity",
+    "domain": "people",
+    "label": "لقب",
+    "definition": "Epithet attested for a person",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  },
+  {
+    "id": "TRIBE",
+    "kind": "entity",
+    "domain": "people",
+    "label": "قبيلة",
+    "definition": "A named tribe or clan identified independently of the spelling of a personal name",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  }
+]

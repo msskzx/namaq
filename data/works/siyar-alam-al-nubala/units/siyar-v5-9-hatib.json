@@ -200,6 +200,55 @@
       "layer": "MAIN",
       "exact": "سَنَةَ ثَلاَثِيْنَ",
       "prefix": "وَمَاتَ حَاطِبٌ "
+    },
+    {
+      "id": "at_sp1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "44",
+      "layer": "MAIN",
+      "exact": "إِنَّهُ اطَّلَعَ عَلَى النَّبِيِّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بِأُحُدٍ"
+    },
+    {
+      "id": "at_sp2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "44",
+      "layer": "MAIN",
+      "exact": "سَمِعَ حَاطِباً يَقُوْلُ"
+    },
+    {
+      "id": "at_sp3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "44",
+      "layer": "MAIN",
+      "exact": "بِأُحُدٍ",
+      "prefix": "َلَّمَ- "
+    },
+    {
+      "id": "at_sp4",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "44",
+      "layer": "MAIN",
+      "exact": "قَالَ عُتْبَةُ بنُ أَبِي وَقَّاصٍ: هَشَمَ وَجْهِي، وَدَقَّ رَبَاعِيَتِي بِحَجَرٍ!"
+    },
+    {
+      "id": "at_sp5",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "44",
+      "layer": "MAIN",
+      "exact": "فَمَضَيْتُ حَتَّى ظَفِرْتُ بِهِ، فَضَرَبْتُهُ بِالسَّيْفِ، فَطَرَحْتُ رَأْسَهُ!"
+    },
+    {
+      "id": "at_sp6",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "44",
+      "layer": "MAIN",
+      "exact": "فَنَزَلْتُ، فَأَخَذْتُ رَأْسَهُ وَسَلَبَهُ وَفَرَسَهُ، وَجِئْتُ بِهِ إِلَى النَّبِيِّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- فَسَلَّمَ ذَلِكَ إِلَيَّ"
     }
   ],
   "reports": [
@@ -249,6 +298,19 @@
       "isnadSpan": "sp_ht_letter_isnad",
       "origin": {
         "mention": "m_ht_letter_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "at_r1",
+      "unit": "siyar-v5-9-hatib",
+      "ordinal": 5,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "at_sp2"
+      ],
+      "origin": {
+        "mention": "at_m1"
       },
       "chainState": "DEFERRED"
     }
@@ -349,6 +411,38 @@
         "sp_ht_death"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "at_st1",
+      "report": "at_r1",
+      "spans": [
+        "at_sp1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st2",
+      "report": "at_r1",
+      "spans": [
+        "at_sp4"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st3",
+      "report": "at_r1",
+      "spans": [
+        "at_sp5"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "at_st4",
+      "report": "at_r1",
+      "spans": [
+        "at_sp6"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -435,6 +529,27 @@
       "exact": "حَاطِبٌ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "at_m1",
+      "parent": "at_sp2",
+      "exact": "حَاطِباً",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "at_m2",
+      "parent": "at_sp1",
+      "exact": "بِأُحُدٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "at_m3",
+      "parent": "at_sp1",
+      "exact": "إِنَّهُ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -537,6 +652,30 @@
     {
       "id": "i_ht_d",
       "mention": "m_ht_d",
+      "agent": "hatib-ibn-abi-baltaah",
+      "basis": [
+        {
+          "span": "sp_ht_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i1",
+      "mention": "at_m2",
+      "event": "uhud",
+      "basis": [
+        {
+          "span": "at_sp3",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_i2",
+      "mention": "at_m3",
       "agent": "hatib-ibn-abi-baltaah",
       "basis": [
         {
@@ -723,6 +862,18 @@
       },
       "restsOn": [
         "st_ht_death"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "at_a1",
+      "subject": "at_m3",
+      "predicate": "PARTICIPATED_IN",
+      "value": {
+        "object": "at_m2"
+      },
+      "restsOn": [
+        "at_st1"
       ],
       "status": "PROPOSED"
     }

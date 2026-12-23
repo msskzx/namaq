@@ -1,0 +1,53 @@
+[
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "sariyyah-nakhlah",
+    "person": "prophet-muhammad",
+    "basis": "Issued the orders to Abdullah ibn Jahsh. The account does not place him on the expedition."
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "abu-zaid",
+    "correctedPerson": "qays-ibn-al-sakan",
+    "basis": "Bukhari 3996 describes Abu Zayd of Badr as leaving no descendants. Main links the roster to Thabit ibn Zayd, whose son Bashir is named in Siyar 4/336. Siyar 3/104 explicitly names Qays ibn al-Sakan as Abu Zayd of Badr."
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "rifaah-ibn-rafi-ibn-khudayj",
+    "basis": "Main assigns Badr to the son of Rafi ibn Khudayj. Siyar 6/181–182 identifies his father as too young to join Badr. Siyar 3/288 names the participant as رفاعة بن رافع بن مالك, father of Muadh, matching Bukhari 3992.",
+    "correctedPerson": "rifaah-ibn-rafi-ibn-malik"
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "rifaah-ibn-abd-al-mundhir",
+    "basis": "Al-Bukhari names Rifaah ibn Abd al-Mundhir as Abu Lubabah. Siyar 1/361 distinguishes the brothers and says Abu Lubabah returned to Medina."
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "badr",
+    "person": "amr-ibn-awf-ibn-mabdhul",
+    "basis": "Main links Badr to Umm Umarah’s grandfather, Amr ibn Awf ibn Mabdhul (Siyar 5/278). Bukhari 4015 and Siyar 3/138 identify the participant as the ally of Banu Amir ibn Luayy. The shared name alone cannot establish that they were the same man.",
+    "correctedPerson": "amr-ibn-awf-halif-bani-amir"
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "ghazwah-dhi-amar",
+    "person": "uthman-ibn-affan",
+    "basis": "Appointed to govern Medina during the expedition. This does not establish attendance."
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "fath-makkah",
+    "person": "suhail-ibn-amr",
+    "basis": "Embracing Islam on the day of the conquest does not by itself identify a role in the expedition."
+  },
+  {
+    "predicate": "PARTICIPATED_IN",
+    "event": "fath-makkah",
+    "person": "at-tufayl-ibn-amr-ad-dawsi",
+    "basis": "The narrator says he accompanied the Prophet until the conquest. The endpoint alone leaves attendance unclear."
+  }
+]

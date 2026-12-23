@@ -143,7 +143,7 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
   return (
     <View style={{ gap: GAP }}>
       {found
-        ? <Card palette={palette} pad={[4, 14]} gap={0}>
+        ? <Card uncapped="later" palette={palette} pad={[4, 14]} gap={0}>
           {found.length
             ? found.map((item, i) => {
               const occasion = ADHKAR_TABS.find(tab => item.occasions.includes(tab))!;
@@ -151,7 +151,7 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
             })
             : <Text style={{ color: palette.muted, fontSize: 15, paddingVertical: 12 }}>لا ذكر بهذه الكلمات.</Text>}
         </Card>
-        : <Card palette={palette} pad={[4, 14]} gap={0}>
+        : <Card uncapped="later" palette={palette} pad={[4, 14]} gap={0}>
           {ADHKAR_TABS.map((occasion, i) => {
             const Icon = ADHKAR_ICONS[occasion];
             const all = adhkarFor(occasion).length;
@@ -194,7 +194,7 @@ function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; pa
         {reminder && <IconButton name="ذكّرني" Icon={bell.on ? Bell : BellOff} label={reminder.label} onPress={bell.toggle} on={bell.on} />}
       </View>
       {bell.blocked && <Button variant="plain" Icon={BellOff} label="التنبيهات موقوفة، فاسمح بها من إعدادات الجوال" onPress={openPhoneSettings} />}
-      <Card palette={palette} pad={[0, 16]} gap={0}>
+      <Card uncapped="later" palette={palette} pad={[0, 16]} gap={0}>
         {items.map((item, i) => <DhikrRow key={item.id} item={item} occasion={occasion} said={saidCount(count, saidKey(occasion, item.id))} first={i === 0} palette={palette} />)}
       </Card>
       <Text style={{ color: palette.muted, fontSize: 13 }}>{BOOK_NOTE}</Text>
@@ -244,7 +244,7 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
     pad={18} gap={12} palette={palette}><DhikrBody item={item} virtue={false} palette={palette} /></PassageShare>;
   return (
     <View style={{ gap: 16 }}>
-      <CardWithRow palette={palette} pad={18} gap={12} outline={done ? palette.green : undefined} source={[source]}
+      <CardWithRow uncapped="home" palette={palette} pad={18} gap={12} outline={done ? palette.green : undefined} source={[source]}
         onPress={counting?.onTap} onLongPress={counting && quran ? holdOpensAyahMenu : undefined}
         accessibilityRole={counting ? 'button' : undefined} accessibilityLabel={counting ? `${countLabel(item, count)}${item.steps ? '' : `، ${dhikrLabel(item)}`}` : undefined}
         lead={quran ? meter : undefined}
@@ -252,7 +252,7 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
         <DhikrBody item={item} lit={now?.step.quote} virtue={false} onTap={counting?.onTap} palette={palette} />
         {!quran && meter ? <View style={{ paddingTop: 10, borderTopWidth: 1, borderColor: `${palette.rule}66` }}>{meter}</View> : null}
       </CardWithRow>
-      <SharedCard palette={palette} pad={18} source={[adhkarReportSource(item)]} shareLabel="شارك الحديث">
+      <SharedCard uncapped="home" palette={palette} pad={18} source={[adhkarReportSource(item)]} shareLabel="شارك الحديث">
         <Preserved passage={dhikrReport(item)} quran={palette.quote} lit={dhikrSayingParts(item)} band={bandTone(palette, 'mark')}
           style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right' }} />
       </SharedCard>

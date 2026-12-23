@@ -150,7 +150,7 @@ const PAGES_A_LEAD_RUNS = 2;
 const SAHIH_PREDICATES = new Set<ProfileEntry['predicate']>(['virtue', 'REVEALED_ABOUT', 'ABOUT_AYAH']);
 
 // see docs/person-ties.md
-export function cousinSide(entry: ProfileEntry, own: boolean): Pick<PersonLink, 'kin'> {
+export function cousinSide(entry: Pick<ProfileEntry,'word'>, own: boolean): Pick<PersonLink, 'kin'> {
   if (!entry.word) return {};
   const base: CousinSide = entry.word.kind === 'IBN_AMMA' || entry.word.kind === 'BINT_AMMA' ? 'amma' : 'amm';
   const ofLinked = own === (entry.word.of === 'object');
@@ -198,6 +198,17 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     .map((s) => arabicCommas(s.spans.map((id) => renderSpanRecord(folderOf.get(entry.unit)!, units.get(entry.unit)!.spans.find((span) => span.id === id)!, root)).join(' ')));
   // Each statement is its own quote, set apart as merged ties are («…» «…»): a claim and the word on it do not run together.
   const sentence = (entry: ProfileEntry) => statementTexts(entry).join('» «');
+  // see docs/data-pipelines.md
+  const attendanceQuote = (entry: ProfileEntry) => {
+    const texts = [...new Set(statementTexts(entry))];
+    return texts.filter((text) => !texts.some((other) => other !== text && other.includes(text))).join('» «');
+  };
+  const withTheEnemy = (entry: ProfileEntry) => {
+    const { assertions, identifications } = units.get(entry.unit)!;
+    const value = assertions.find((each) => each.id === entry.assertionId)?.value;
+    const beside = value && 'with' in value ? value.with : undefined;
+    return beside !== undefined && !identifications.some((each) => each.mention === beside && each.agent && each.status !== 'REJECTED');
+  };
   const battles = new Map(catalog.battles.map((battle) => [battle.slug, battle.name]));
   const events = new Map(catalog.events.map((event) => [event.slug, event.name]));
   // A person is in the app once an entry of their own is converted: the unit whose full name they are.
@@ -393,9 +404,9 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       }
       return [...merged.values()];
     };
-    const links = (predicate: ProfileEntry['predicate']): PersonLink[] => of(predicate).flatMap((entry) => {
-      if (!entry.object) return [];
-      return [{ ...fact(entry), text: sentence(entry), slug: entry.object, name: nameOf(entry.object, entry.objectMention), inApp: inApp.has(entry.object), ...sexOf(entry.object), ...cousinSide(entry, true) }];
+    const links = (predicate: ProfileEntry['predicate'], shown: (entry: ProfileEntry) => boolean = () => true, quote = sentence): PersonLink[] => of(predicate).flatMap((entry) => {
+      if (!entry.object || !shown(entry)) return [];
+      return [{ ...fact(entry), text: quote(entry), slug: entry.object, name: nameOf(entry.object, entry.objectMention), inApp: inApp.has(entry.object), ...sexOf(entry.object), ...cousinSide(entry, true) }];
     });
     const back = (predicate: ProfileEntry['predicate']): PersonLink[] => reverse(slug, predicate)
       .map(({ other, entry }) => ({ ...fact(entry), text: sentence(entry), slug: other, name: nameOf(other), inApp: inApp.has(other), ...sexOf(other), ...cousinSide(entry, false) }));
@@ -456,8 +467,8 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
         return link;
       }),
       companionOf: merge(links('COMPANION_OF')),
-      ...attendance(merge(links('PARTICIPATED_IN')),
-        merge(of('ABSENT_FROM').flatMap((entry) => entry.object ? [{ ...fact(entry), text: sentence(entry), slug: entry.object, name: nameOf(entry.object, entry.objectMention), inApp: false }] : []))),
+      ...attendance(merge(links('PARTICIPATED_IN', (entry) => !withTheEnemy(entry), attendanceQuote)),
+        merge(of('ABSENT_FROM').flatMap((entry) => entry.object ? [{ ...fact(entry), text: attendanceQuote(entry), slug: entry.object, name: nameOf(entry.object, entry.objectMention), inApp: false }] : []))),
       ayat: [
         ...of('REVEALED_ABOUT').map((entry) => ({ ...quoted(entry), kind: 'REVEALED_ABOUT' as const })),
         ...of('ABOUT_AYAH').map((entry) => ({ ...quoted(entry), kind: 'ABOUT' as const })),

@@ -24,6 +24,7 @@ import { PAGE_TOPICS, QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@share
 import { readSettings, setRun, useRun, writeSettings } from '@/lib/soloStore';
 import { usePalette } from '@/lib/theme';
 import Card from '@/ui/Card';
+import { useReplaceQuiz } from '@/lib/hooks/useReplaceQuiz';
 import { useLater } from '@/lib/hooks/useLater';
 
 export default function SoloSetup() {
@@ -68,6 +69,7 @@ export default function SoloSetup() {
       router.push('/quiz/play');
     });
   };
+  const replacing = useReplaceQuiz(start);
   const resumable = unfinished && !unfinished.submitted && unfinished.questions.length > 0 ? unfinished : null;
 
   return (
@@ -86,27 +88,27 @@ export default function SoloSetup() {
             </Row>
           </Card>
         )}
-        <Section title="أنواع الأسئلة" palette={palette}>
+        <Section uncapped="task" title="أنواع الأسئلة" palette={palette}>
           <KindPicker kinds={SOLO_KINDS} chosen={settings.kinds} onToggle={toggleKind} palette={palette} />
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>اختر نوعًا أو أكثر، فتأتي أسئلتها مخلوطة في اختبار واحد.</Text>
         </Section>
-        {ranged && <Section title={trees ? 'الأشجار' : 'النطاق'} palette={palette}>
+        {ranged && <Section uncapped="task" title={trees ? 'الأشجار' : 'النطاق'} palette={palette}>
           <FilterFields draft={draft} setDraft={setDraft} palette={palette} sort={false} kinds={false} trees={trees} />
         </Section>}
-        {usesDifficulty(settings.kinds) && <Section title="الصعوبة" palette={palette}>
+        {usesDifficulty(settings.kinds) && <Section uncapped="task" title="الصعوبة" palette={palette}>
           <DifficultyPicker value={settings.difficulty} onChange={difficulty => change({ difficulty })} palette={palette} kinds={settings.kinds} />
         </Section>}
-        {trees && <Section title="متشابهات" palette={palette}>
+        {trees && <Section uncapped="task" title="متشابهات" palette={palette}>
           <LeavesPicker value={settings.leaves} onChange={leaves => change({ leaves })} palette={palette} />
         </Section>}
-        {settings.kinds.includes('ORDER') && <Section title="رتّب السور" palette={palette}>
+        {settings.kinds.includes('ORDER') && <Section uncapped="task" title="رتّب السور" palette={palette}>
           <Toggle on={!!settings.apart} onChange={apart => change({ apart })} label="سور متباعدة" palette={palette} />
         </Section>}
-        {onPage && <Section title="صفحة المصحف" palette={palette}>
+        {onPage && <Section uncapped="task" title="صفحة المصحف" palette={palette}>
           <Toggle on={pageBefore} onChange={setPageBefore} label="اكتب الآيات قبلها في الصفحة" palette={palette} />
           <QuizPenSetting palette={palette} />
         </Section>}
-        <Section title="عدد الأسئلة" palette={palette}>
+        <Section uncapped="task" title="عدد الأسئلة" palette={palette}>
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${num(available)} سؤالًا متاحًا`}</Text>
           {available > 0
             ? <Row>{QUIZ_LENGTHS.map(value => <Button key={value} label={num(value)} active={settings.length === value} onPress={() => change({ length: value })} />)}</Row>
@@ -114,13 +116,14 @@ export default function SoloSetup() {
         </Section>
         {available > 0 && (
           <View style={{ alignItems: 'flex-start', minHeight: 50, justifyContent: 'center' }}>
-            {building ? <LoadingDots /> : <Button big variant="primary" Icon={Play} label="ابدأ الاختبار" onPress={start} />}
+            {building ? <LoadingDots /> : <Button big variant="primary" Icon={Play} label="ابدأ الاختبار" onPress={replacing.ask} />}
           </View>
         )}
-        {trees && <Section title="مثال على سؤال المتشابهات" palette={palette}>
+        {trees && <Section uncapped="task" title="مثال على سؤال المتشابهات" palette={palette}>
           <QuizExplainer leaves={settings.leaves} palette={palette} />
         </Section>}
       </ScrollView>
+      {replacing.prompt}
     </View>
   );
 }
