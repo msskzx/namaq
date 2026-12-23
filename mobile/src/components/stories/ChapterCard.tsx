@@ -4,16 +4,15 @@ import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
 import ZoomOpen from '@/ui/ZoomOpen';
 import type { Palette } from '@/lib/theme';
-import { storyChapterWay, storyWay } from '@/lib/ways';
+import { chapterWay } from '@/lib/ways';
 import { storyChapterOf } from '@/lib/stories';
 import ChapterScene, { SCENE_SHAPE } from './ChapterScene';
 
 export default function ChapterCard({ chapter: { name }, palette, width }: { chapter: StoryChapter; palette: Palette; width: DimensionValue }) {
   const chapter = storyChapterOf(name)!;
-  const way = chapter.stories.length === 1 ? storyWay(chapter.stories[0].slug) : storyChapterWay(name);
   return (
     <View style={{ width }}>
-      <ZoomOpen way={way} fill>{open => (
+      <ZoomOpen way={chapterWay(chapter)} fill>{open => (
         <Card palette={palette} pad={0} clip onPress={open} accessibilityRole="link" style={{ flexGrow: 1 }}>
           <View style={{ width: '100%', aspectRatio: SCENE_SHAPE }}><ChapterScene /></View>
           <View style={{ paddingHorizontal: 12, paddingTop: 6, paddingBottom: 10 }}>

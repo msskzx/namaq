@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { router, useSegments, type Href } from 'expo-router';
 import type { CompareTarget } from './compare';
 import type { SahihSlug } from '@shared/sahih';
+import type { StoryChapter } from '@shared/stories/pages';
 import type { Aim } from '@shared/bookReader';
 import type { CardWay } from './home';
 import { setIntent, type Intent } from './intent';
@@ -115,7 +116,7 @@ export const ayahWay = (key: string, at?: string, word?: number, scholar?: strin
 export const personWay = (slug: string): Way => ({ pathname: '/person', params: { slug } });
 export const battleWay = (slug: string): Way => ({ pathname: '/battle', params: { slug } });
 export const storyWay = (slug: string): Way => ({ pathname: '/story', params: { slug } });
-export const storyChapterWay = (name: string): Way => ({ pathname: '/story-chapter', params: { name } });
+export const chapterWay = ({ name, stories }: StoryChapter): Way => (stories.length === 1 ? storyWay(stories[0].slug) : { pathname: '/story-chapter', params: { name } });
 export const pageWay = (pathname: string): Way => ({ pathname, params: {} });
 export const sahihWay = (book: SahihSlug, n: number): Way => ({ pathname: '/hadith-sahih', params: { book, n: String(n) } });
 export const fortyWay = (n: number): Way => ({ pathname: '/hadith-forty', params: { n: String(n) } });

@@ -24,8 +24,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `ChapterCard` | (way) | [القصة](story.md) | [components/stories/ChapterCard.tsx:13](../../mobile/src/components/stories/ChapterCard.tsx#L13) |
-|  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/stories/ChapterCard.tsx:13](../../mobile/src/components/stories/ChapterCard.tsx#L13) |
+| `ChapterCard` | (way) | [القصة](story.md) | [components/stories/ChapterCard.tsx:15](../../mobile/src/components/stories/ChapterCard.tsx#L15) |
+|  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/stories/ChapterCard.tsx:15](../../mobile/src/components/stories/ChapterCard.tsx#L15) |
 | `StoryRow` | (onPress) | [القصة](story.md) | [screens/stories.tsx:35](../../mobile/src/screens/stories.tsx#L35) |
 | `BattleLink` | صفحة الغزوة | [الغزوة](battle.md) | [screens/stories.tsx:44](../../mobile/src/screens/stories.tsx#L44) |
 
