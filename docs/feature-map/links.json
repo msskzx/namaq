@@ -79,7 +79,7 @@
  },
  {
   "file": "mobile/src/components/AppShell.tsx",
-  "line": 27,
+  "line": 29,
   "owner": "AppShell",
   "key": null,
   "label": null,
@@ -3325,7 +3325,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 63,
+  "line": 62,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›:1",
@@ -3339,7 +3339,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 70,
+  "line": 69,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3353,7 +3353,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 79,
+  "line": 78,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›، ‹› مرة",
@@ -3367,7 +3367,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 86,
+  "line": 85,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3381,7 +3381,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 92,
+  "line": 91,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3395,7 +3395,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 99,
+  "line": 98,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3409,7 +3409,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 100,
+  "line": 99,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3423,7 +3423,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 100,
+  "line": 99,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3437,7 +3437,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 100,
+  "line": 99,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3451,7 +3451,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 107,
+  "line": 106,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3465,7 +3465,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 107,
+  "line": 106,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3479,7 +3479,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 115,
+  "line": 114,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3493,7 +3493,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 116,
+  "line": 115,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3507,7 +3507,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 116,
+  "line": 115,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3521,7 +3521,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 128,
+  "line": 127,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3535,7 +3535,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 140,
+  "line": 139,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3549,7 +3549,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 146,
+  "line": 145,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3563,7 +3563,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 147,
+  "line": 146,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3577,7 +3577,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 148,
+  "line": 147,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3591,7 +3591,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 149,
+  "line": 148,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3605,7 +3605,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 150,
+  "line": 149,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3619,7 +3619,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 160,
+  "line": 159,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›، ‹›",
@@ -3633,7 +3633,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 169,
+  "line": 168,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3647,7 +3647,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 177,
+  "line": 176,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -5148,7 +5148,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/index.tsx",
-  "line": 34,
+  "line": 35,
   "owner": "PartyStart",
   "key": "start",
   "label": "ابدأ",
@@ -5161,7 +5161,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/index.tsx",
-  "line": 43,
+  "line": 44,
   "owner": "PartyStart",
   "key": "join",
   "label": "انضم",
@@ -5200,7 +5200,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 69,
+  "line": 70,
   "owner": "SoloSetup",
   "key": "start",
   "label": null,
@@ -5213,7 +5213,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 86,
+  "line": 87,
   "owner": "SoloSetup",
   "key": "onPress",
   "label": "أكمله",
@@ -5226,7 +5226,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 71,
+  "line": 70,
   "owner": "QuizzesScreen",
   "key": "onPick",
   "label": null,
@@ -5239,7 +5239,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 78,
+  "line": 77,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار فردي",
@@ -5252,7 +5252,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 79,
+  "line": 78,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار جماعي",
@@ -5265,7 +5265,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 82,
+  "line": 81,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "عادت إليك",

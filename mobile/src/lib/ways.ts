@@ -6,6 +6,7 @@ import type { StoryChapter } from '@shared/stories/pages';
 import type { Aim } from '@shared/bookReader';
 import type { CardWay } from './home';
 import { setIntent, type Intent } from './intent';
+import { openOnce } from './openOnce';
 import { utilityView, type UtilityView } from './settings';
 import { hasPagesAbove, type TabsState } from './tabGroups';
 import { wordSpanParam, type WordSpan } from '@shared/quran/selection';
@@ -36,9 +37,13 @@ const RESETS = new Set(['/', '/read', '/books']);
 export const switchesTab = (path: string) => HUBS.has(path) || path.startsWith('/quiz/');
 
 function openInTab(pathname: string, params: Record<string, string> = {}) {
-  if (overTabs && router.canDismiss()) router.dismissAll();
-  router.push({ pathname: `/(tabs)/${openTab}${pathname}`, params } as Href);
+  openOnce({ pathname, params } as Href, () => {
+    if (overTabs && router.canDismiss()) router.dismissAll();
+    router.push({ pathname: `/(tabs)/${openTab}${pathname}`, params } as Href);
+  });
 }
+
+export const pushPage = (href: Href) => openOnce(href, () => router.push(href));
 export const useRootPage = () => useSyncExternalStore(subscribeRoot, () => rootPage);
 
 export const replaceInTab = (href: { pathname: string; params: Record<string, string> }) =>
@@ -49,7 +54,7 @@ const paramsOf = (query: string) => Object.fromEntries(new URLSearchParams(query
 // see docs/plans/links-stay-in-tab.md
 export function goTo(href: Href) {
   const [path, query = ''] = typeof href === 'string' ? href.split('#')[0].split('?') : [href.pathname, ''];
-  if (switchesTab(path)) { toTab(href); return; }
+  if (switchesTab(path)) { openOnce(href, () => toTab(href)); return; }
   const params = typeof href === 'string' ? paramsOf(query) : (href.params ?? {}) as Record<string, string>;
   openInTab(path, params);
 }

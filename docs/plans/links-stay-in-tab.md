@@ -15,6 +15,14 @@ The owner chose «every link pushes in your tab». A link opens its page on top 
 - Inside the mushaf tab, a «في المصحف» link pushes a second mushaf on top. Back returns to the page you were reading.
 - The topics view's rows on the ayah page open the pushed mushaf at the section's first ayah. In the mushaf's topics sheet, rows still turn the page.
 
+## One page for two quick presses
+
+Owner, 2026-12-23: two quick presses on a link opened its page twice. The page underneath takes touches until the new page is drawn, so a slow page made it likelier.
+
+- Every opening goes through `openOnce` (`mobile/src/lib/openOnce.ts`): `goTo`, `openInTab`, `pushPage` (a page outside the tabs, or a quiz page) and the iOS card zoom (`ZoomOpen`). It drops a request for the page that is already opening. A request for any other page opens at once.
+- The page is held from the first press until 500 ms after the stack shows it, which covers the slide. The phone handles a press made while the page was being drawn only after drawing it, so a time counted from the first press would be too short on a slow page. A page that never shows is held for one second.
+- `seed` is left out of the comparison. Each press on a quiz link draws a new seed, but asks for the same page.
+
 ## Steps
 
 1. **Pushed mushaf** (first PR, with the topic rows): add a `mushaf` route to the shared array group `(home,quran,hadith,tarajim,library,read,quizzes)/`.

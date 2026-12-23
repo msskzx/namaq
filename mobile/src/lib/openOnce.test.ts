@@ -1,0 +1,57 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Href } from 'expo-router';
+import { NEVER_SHOWN_MS, SLIDE_MS, openOnce, pageShown } from './openOnce';
+
+const person = (slug: string) => ({ pathname: '/person', params: { slug } }) as unknown as Href;
+const question = (kind: string, seed: string) => ({ pathname: '/quiz/science', params: { id: 'quran', kind, seed } }) as unknown as Href;
+
+let opened: Href[] = [];
+const press = (href: Href) => openOnce(href, () => opened.push(href));
+
+beforeEach(() => { vi.useFakeTimers(); opened = []; });
+afterEach(() => { vi.advanceTimersByTime(NEVER_SHOWN_MS); vi.useRealTimers(); });
+
+describe('opening a page', () => {
+  it('opens a page once when its link is pressed twice before the page shows', () => {
+    press(person('umar'));
+    press(person('umar'));
+    expect(opened).toEqual([person('umar')]);
+  });
+
+  it('drops the second press of a slow page, handled only once the page is drawn', () => {
+    press(person('umar'));
+    vi.advanceTimersByTime(NEVER_SHOWN_MS - 1);
+    pageShown();
+    vi.advanceTimersByTime(SLIDE_MS - 1);
+    press(person('umar'));
+    expect(opened).toHaveLength(1);
+  });
+
+  it('opens the same page again after it has slid in', () => {
+    press(person('umar'));
+    pageShown();
+    vi.advanceTimersByTime(SLIDE_MS);
+    press(person('umar'));
+    expect(opened).toHaveLength(2);
+  });
+
+  it('opens another page at once, also on the same screen', () => {
+    press(person('umar'));
+    press(person('hafsah'));
+    expect(opened).toEqual([person('umar'), person('hafsah')]);
+  });
+
+  it('takes two draws of one quiz link for one page, and another kind for another', () => {
+    press(question('virtue', '1'));
+    press(question('virtue', '2'));
+    press(question('kunya', '3'));
+    expect(opened).toEqual([question('virtue', '1'), question('kunya', '3')]);
+  });
+
+  it('lets a page that never showed be asked for again', () => {
+    press(person('umar'));
+    vi.advanceTimersByTime(NEVER_SHOWN_MS);
+    press(person('umar'));
+    expect(opened).toHaveLength(2);
+  });
+});
