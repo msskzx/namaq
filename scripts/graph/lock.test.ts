@@ -25,3 +25,22 @@ it('reports deleted inputs and changed reading revisions by name',()=>{
   const a = {works:{first:'v1',second:'v1'}};
   expect(differences(a,{works:{first:'v2'}})).toEqual(['works.first','works.second']);
 });
+
+it('preserves reader order without pinning SQLite row numbers',()=>{
+  const dir = mkdtempSync(join(tmpdir(),'reader-order-'));
+  try {
+    const tables = ['history_event','history_mention','history_quiz'];
+    function build(name:string,rows:string) {
+      const path = join(dir,name);
+      const db = new DatabaseSync(path);
+      try {
+        for (const table of tables)
+          db.exec('CREATE TABLE '+table+'(body TEXT); INSERT INTO '+table+'(rowid,body) VALUES '+rows);
+      } finally { db.close(); }
+      return content(path);
+    }
+    const original = build('original',"(1,'a'),(2,'b')");
+    expect(build('gaps',"(4,'a'),(7,'b')")).toEqual(original);
+    expect(differences(original,build('reversed',"(1,'b'),(2,'a')"))).toEqual(tables.map(t=>'tables.'+t));
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});

@@ -38,14 +38,19 @@ export function mergeReadings(saved:Ledger,update:Ledger,selected:Work[],checked
   };
 }
 
-export function checkSavedReadings() {
+export function staleReadings() {
   const log = loadLedger();
-  if (!log.runs.length) return;
+  if (!log.runs.length) return [];
   const folders = loadModel('.');
   const work = currentPlan(undefined,folders);
   const checked = confirmedRuns(work,log,inventory().pages,folders);
   const current = new Set(work.map(job=>job.id));
-  const stale = checked.filter(r=>!current.has(r.id)||coverage([r],[r]).complete!==1);
+  return checked.filter(r=>!current.has(r.id)||coverage([r],[r]).complete!==1)
+    .map(r=>({unit:r.unit,predicate:r.predicate,reason:current.has(r.id)?'incomplete evidence or pages':'revision changed or removed'}));
+}
+
+export function checkSavedReadings() {
+  const stale = staleReadings();
   if (stale.length) throw Error('Recheck saved readings: '+stale.map(r=>r.unit+'/'+r.predicate).join(', '));
 }
 

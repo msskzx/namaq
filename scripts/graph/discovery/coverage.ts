@@ -51,7 +51,7 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
   const lookup = unitLookup(folders);
   const source = new Map(pages.map(p=>[p.key,p]));
   return log.runs.map(run=>{
-    if (!current.has(run.id) || !run.complete || !['found','absent'].includes(run.outcome)) return run;
+    if (!current.has(run.id) || !run.complete || !['found','absent'].includes(run.outcome)) return {...run,complete:false};
     const incomplete = {...run,complete:false};
     const context = lookup(run.unit);
     if (!context) return incomplete;
@@ -59,6 +59,7 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
     const keys = new Set(readingPages(folder,file));
     const required = [...keys].flatMap(k=>source.get(k)??[]);
     const intervals = log.intervals.filter(i=>i.work===run.id);
+    if (intervals.some(i=>!keys.has(i.key)||source.get(i.key)?.hash!==i.hash)) return incomplete;
     if (required.length!==keys.size || !progress(required,intervals).complete) return incomplete;
     const claims = file.assertions.filter(a=>projected.get(a.predicate)===run.predicate && a.status!=='REJECTED');
     if (run.outcome==='absent') return claims.length ? incomplete : run;
@@ -84,6 +85,9 @@ export async function reportCoverage(args:string[]) {
   const excluded = readingDefinitions().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
   const {pages,missing,unmapped,...scope} = inventory();
   const details = args.includes('--details');
-  console.log(JSON.stringify({...coverage(work,confirmedRuns(work,log,pages,overlay?.folders??folders)),researchFindings:overlay?.added.size,excluded,pages:progress(pages,log.intervals),...(details && {pageIndex:pages}),...scope,
+  const runs = confirmedRuns(work,log,pages,overlay?.folders??folders);
+  const valid = new Set(runs.filter(r=>coverage([r],[r]).complete===1).map(r=>r.id));
+  const intervals = log.intervals.filter(i=>i.work && valid.has(i.work));
+  console.log(JSON.stringify({...coverage(work,runs),researchFindings:overlay?.added.size,excluded,pages:progress(pages,intervals),...(details && {pageIndex:pages}),...scope,
     missing:details?missing:missing.length,unmapped:details?unmapped:unmapped.length},null,2));
 }

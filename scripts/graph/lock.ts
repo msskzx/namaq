@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { staleReadings } from './discovery/request';
 import { importsFrom } from '../ci/testScope.mjs';
 import { filesIn } from '../build/manifest';
 import { fingerprints } from '../glossary/generate';
@@ -40,7 +41,7 @@ export function inputs() {
     works:revisions('data/works'),
     graph:revisions('data/graph'),
     data: Object.fromEntries(['data/catalog','data/entities','data/hadith','data/quran','shared/data'].map(dir=>[dir,tree(dir)])),
-    tools: Object.fromEntries(['scripts/graph/assembly','scripts/graph/extraction','scripts/graph/resolution','scripts/graph/writers','scripts/app','src/lib/model','src/lib/knowledge'].map(dir=>[dir,tree(dir)])),
+    tools: Object.fromEntries(['scripts/graph/assembly','scripts/graph/discovery','scripts/graph/extraction','scripts/graph/resolution','scripts/graph/writers','scripts/app','src/lib/model','src/lib/knowledge'].map(dir=>[dir,tree(dir)])),
   };
 }
 
@@ -51,7 +52,7 @@ export function content(path:string) {
     const tables = schema.filter(row=>row.type==='table').map(({name})=>{
       const table = '"'+String(name).replaceAll('"','""')+'"';
       const columns = db.prepare('SELECT * FROM '+table+' LIMIT 0').columns();
-      const order = columns.map((_,i)=>i+1).join(',');
+      const order = ['history_event','history_mention','history_quiz'].includes(String(name))?'rowid':columns.map((_,i)=>i+1).join(',');
       const hash = createHash('sha256');
       for (const row of db.prepare('SELECT * FROM '+table+' ORDER BY '+order).iterate()) hash.update(JSON.stringify(row)+'\n');
       return [name,hash.digest('hex')];
@@ -77,7 +78,10 @@ export function baseline() {
 }
 
 export function status() {
-  const lock = baseline();
+  let lock;
+  let error:string|undefined;
+  try { lock = baseline(); }
+  catch (cause) { error = String(cause); }
   const changed = differences(lock?.inputs,inputs(),'inputs');
   const missing = missingInputs(phonePins);
   const installed = existsSync(phonePath);
@@ -93,8 +97,20 @@ export function status() {
       drift.push('Cannot verify phone database: '+String(error));
     }
   }
-  return {verified:!!lock && installed && !changed.length && !missing.length && !drift.length,
-    baseline:lock?'present':'missing',installed,missing,changed,drift};
+  let readings:ReturnType<typeof staleReadings> = [];
+  let readingError:string|undefined;
+  try { readings = staleReadings(); }
+  catch (cause) { readingError = String(cause); }
+  const verified = !readingError && !readings.length && !!lock && installed && !changed.length && !missing.length && !drift.length;
+  const affected = changed.filter(key=>/^inputs\.(works|witnesses|glossary|graph|tools\.scripts\/graph\/(discovery|extraction))/.test(key));
+  const actions = [];
+  if (error || !lock) actions.push('Restore data/graph.lock.json from Git or create a verified baseline with --update-lock');
+  if (missing.length) actions.push('Run npm run graph:ingest to restore missing or damaged pins');
+  if (affected.length || readings.length || readingError) actions.push('Run npm run graph:extract -- --plan to check new and stale readings before rebuilding');
+  if (changed.length && lock) actions.push('Review changed inputs and rebuild the complete graph before updating the lock');
+  if (!installed || drift.length) actions.push('Rebuild with npm run graph:build -- --target=phone --offline --frozen-lock');
+  return {verified,baseline:error?'incompatible':lock?'present':'missing',error,installed,missing,changed,drift,
+    readingInputs:affected,readings,readingError,outputs:verified?[]:changed.length?['graph','preview',phonePath]:[phonePath],actions};
 }
 
 export function beginBuild(mode:'update'|'frozen'|'local') {
