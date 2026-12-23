@@ -1,7 +1,11 @@
+import { Image } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { isPictured } from '@shared/stories/chapterPictures';
 import { CHAPTER_ART } from '@/lib/palette';
+import { CHAPTER_PICTURE_FILES } from './chapterPictureFiles';
 
-export default function ChapterScene() {
+export default function ChapterScene({ chapter }: { chapter?: string }) {
+  if (chapter && isPictured(chapter)) return <Image source={CHAPTER_PICTURE_FILES[chapter]} resizeMode="cover" fadeDuration={0} accessible={false} style={{ width: '100%', height: '100%' }} />;
   return (
     <Svg width="100%" height="100%" viewBox="0 0 200 112" preserveAspectRatio="xMidYMax slice" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Rect width={200} height={112} fill={CHAPTER_ART.sky} />

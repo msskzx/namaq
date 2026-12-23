@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { allStories } from '../history';
+import { allStories, BATTLES } from '../history';
+import { CHAPTER_BATTLE } from './chapterBattles';
 import { allPage, chapterLine, storyChapters, storyLine, storyOrder, storyPages } from './pages';
 
 const stories = allStories();
@@ -45,6 +46,14 @@ describe('the year pages of the sira stories', () => {
     const line = (dated: boolean) => storyLine(badr.stories.find(story => Boolean(story.when) === dated)!, badr);
     expect(line(true)).toMatch(/^السنة ٢ · /);
     expect(line(false)).not.toContain('السنة');
+  });
+
+  it('links every chapter named after a battle to that battle', () => {
+    const plain = (name: string) => name.replace(/^(غزوة|سرية|معركة)\s+/, '');
+    for (const { name } of storyChapters(stories)) {
+      const battle = BATTLES.find(each => plain(each.name) === plain(name));
+      if (battle) expect(CHAPTER_BATTLE[name], name).toBe(battle.slug);
+    }
   });
 
   it('swipes through every story exactly once (owner, 2026-12-04)', () => {

@@ -64,6 +64,7 @@ import { bookRecords, compilerOf, fromSahihayn, recordName } from '@shared/hadit
 import { RecordText } from '@/components/FortyHadith';
 import IbnRajab from '@/components/IbnRajab';
 import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
+import ChapterAvatar from './stories/ChapterAvatar';
 import { BattleHero, StoryHero } from './Hero';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
@@ -71,6 +72,7 @@ import FadeCut from '@/ui/FadeCut';
 import StepDots from '@/ui/StepDots';
 import { cardFlowWidth, flowLine } from '@/components/quran/text/AyahFlow';
 import { momentWords } from '@shared/hadith/reportText';
+import { isPictured } from '@shared/stories/chapterPictures';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
 import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
@@ -178,7 +180,7 @@ import { QuizFeedback, QuizInputs } from './QuizTree';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
 import SaveButton, { type Saves } from '@/ui/SaveButton';
-import PostHead from '@/ui/PostHead';
+import PostHead, { HEAD_CIRCLE } from '@/ui/PostHead';
 import Card, { CardWithRow } from '@/ui/Card';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
 import RowScroll from '@/ui/RowScroll';
@@ -1254,7 +1256,7 @@ function SiraPost({ id, palette }: { id: string; palette: Palette }) {
   const report = story.reports[0];
   const drawn = drawnReport(report);
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.stories} title="من قصص السيرة" sub={storyHead(story)} open={topic('/stories', 'افتح قصص السيرة')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.stories} picture={isPictured(story.chapter) ? <ChapterAvatar chapter={story.chapter} size={HEAD_CIRCLE} /> : undefined} title="من قصص السيرة" sub={storyHead(story)} open={topic('/stories', 'افتح قصص السيرة')} palette={palette} />}
       opens={{ label: `افتح ${story.name}`, way: storyWay(story.slug), first: () => continueAfter('sira', id) }}
       share={drawn ? <StoryShare story={story} report={report} palette={palette} /> : undefined}
       source={reportSource(report, drawn)}>
