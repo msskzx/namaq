@@ -72,7 +72,7 @@ export function newVisit(now = Date.now()) {
 
 export function markFeedSeen(ids: string[], now = Date.now()) {
   const seen = feed.read();
-  const fresh = ids.filter(id => !(id in seen));
+  const fresh = ids.filter(id => !(id in seen) || seen[id] < visitStart());
   if (fresh.length) feed.write(JSON.stringify({ ...seen, ...Object.fromEntries(fresh.map(id => [id, now])) }));
 }
 
@@ -95,6 +95,7 @@ export function freshPicks<T>(pick: (offset: number) => T | undefined, idOf: (it
     if (!isFresh(seen, id, since)) old.push(item);
     else (prefer?.(item) ? liked : fresh).push(item);
   }
+  old.sort((a, b) => seen[idOf(a)] - seen[idOf(b)]);
   return [...keep, ...[...liked, ...fresh, ...old].slice(0, need)];
 }
 

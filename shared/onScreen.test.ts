@@ -7,7 +7,10 @@ describe('the cards on the screen', () => {
   it('are those showing at least half of themselves, or filling half the screen', () => {
     expect(inView(boxes, 0, 700)).toEqual(['whole']);
     expect(inView([{ key: 'tall', top: -900, height: 3000 }], 0, 700)).toEqual(['tall']);
-    expect(inView([{ key: 'not laid out', top: 10, height: 0 }], 0, 700)).toEqual([]);
+  });
+
+  it('include one that draws nothing where it stands, so its kind takes its turn', () => {
+    expect(inView([{ key: 'empty', top: 10, height: 0 }, { key: 'empty below', top: 900, height: 0 }], 0, 700)).toEqual(['empty']);
   });
 
   it('are seen once they stay a while, and a card scrolled past starts again', () => {

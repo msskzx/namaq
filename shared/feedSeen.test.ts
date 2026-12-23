@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { continueAfter, markShown, readOpened, readShown, hasSavedCard, savedOfSlot, backToVisit, freshPicks, growPicks, growingPicks, isFresh, leftVisit, newVisit, visitStart } from './feedSeen';
+import { continueAfter, markFeedSeen, markShown, readFeedSeen, readOpened, readShown, hasSavedCard, savedOfSlot, backToVisit, freshPicks, growPicks, growingPicks, isFresh, leftVisit, newVisit, visitStart } from './feedSeen';
 
 describe('feed seen', () => {
   const items = ['a', 'b', 'c', 'd', 'e'];
@@ -92,6 +92,17 @@ describe('saved cards in the feed', () => {
 
 describe('what the feed remembers', () => {
   beforeEach(() => localStorage.clear());
+
+  it('goes round a finished list from the item seen longest ago, so an opened story does not lead every day', () => {
+    const list = ['a', 'b', 'c'];
+    const firstOf = (now: number) => {
+      newVisit(now);
+      const [first] = freshPicks(offset => list[offset % list.length], item => item, readFeedSeen(), 1, { tries: list.length });
+      markFeedSeen([first], now);
+      return first;
+    };
+    expect([10, 20, 30, 40, 50, 60].map(firstOf)).toEqual(['a', 'b', 'c', 'a', 'b', 'c']);
+  });
 
   it('keeps when each kind was last shown', () => {
     markShown(['tafsir', 'SIRA'], 5);

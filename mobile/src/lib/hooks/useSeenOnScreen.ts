@@ -1,5 +1,5 @@
 import { useCallback, useRef, type ComponentRef } from 'react';
-import { useWindowDimensions, type View } from 'react-native';
+import { AppState, useWindowDimensions, type View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { inView, look, SEEN_AFTER, type Box } from '@shared/onScreen';
 import { useLater } from '@/lib/hooks/useLater';
@@ -57,16 +57,23 @@ export function useSeenOnScreen({ on, moved, top, bottom, boxes, onSeen }: {
     else later.after(LOOK_EVERY, lookNow);
   }, [later, lookNow]);
 
-  useOnChange([on], onMove);
+  const startAgain = useCallback(() => {
+    since.current = new Map();
+    later.cancel();
+  }, [later]);
+  useOnChange([on], () => { if (on) onMove(); else startAgain(); });
   useWhileOpen(() => moved.listen(onMove), [moved]);
+  useWhileOpen(() => {
+    const app = AppState.addEventListener('change', state => (state === 'active' ? onMove() : startAgain()));
+    return () => app.remove();
+  });
   useFocusEffect(useCallback(() => {
     focused.current = true;
     onMove();
     return () => {
       focused.current = false;
-      since.current = new Map();
-      later.cancel();
+      startAgain();
     };
-  }, [later, onMove]));
+  }, [onMove, startAgain]));
   return { list, onMove };
 }

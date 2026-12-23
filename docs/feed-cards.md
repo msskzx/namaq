@@ -148,6 +148,8 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   interest whose cards (or questions) the reader has waited longest for, and inside it to the kind that waited longest.
   The day only breaks ties. So a reader who sees a few cards a day still meets every kind of every interest picked. With
   «فاجئني من غير اهتماماتي» (on by default) one card a round comes from an interest not picked, with «أضفه».
+  A kind whose book the reader hid takes no place (`drawable` in `mobile/src/components/HomeFeed.tsx`). A kind with
+  nothing to draw today gives up its turn once the reader passes its place.
 - A card counts as seen, and its kind as shown, after one second on the screen with at least half of it showing, or half
   the screen filled by it (`shared/onScreen.ts`, `useSeenOnScreen`). A card that was only drawn below the screen does not
   count. The order and the items are read once a visit, so nothing moves under the reader.
@@ -159,7 +161,8 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   again, and a right answer before the day it is due changes nothing (`shared/quiz/missedQuestions.ts`).
 - A dhikr whose only occasions are waking, the morning, the evening or sleep comes in its time: by the prayer times of the
   reader's place, or by the clock when no place is set (`shared/adhkarTime.ts`). Every other dhikr comes at any hour.
-- Every card walks its own list with what was seen (`shared/feedSeen.ts`), so a card is new until the list is done.
+- Every card walks its own list with what was seen (`shared/feedSeen.ts`), so a card is new until the list is done. Then the
+  item seen longest ago comes first.
 - The feed stops preparing cards and questions when the reader leaves the home page, and goes on when the reader comes
   back (`homeGate`, a gate of `mobile/src/lib/idle.ts`), so the next page does not wait for it.
 - Each card's row under it (owner 2026-11-20, like an Instagram post; the rule is in docs/ship-checklist.md section 4)

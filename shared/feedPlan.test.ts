@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { forPhone } from '../mobile/src/lib/later';
 import { feedRounds, type FeedSlot } from './feedPlan';
-import { DRAWN_KINDS, FIRST_ITEMS, INTERESTS, narrowedInterests, onWebsite, PHONE_ONLY_KINDS, type FeedCardKind } from './interests';
+import { DRAWN_KINDS, FIRST_ITEMS, INTERESTS, narrowedInterests, onWebsite, PHONE_ONLY_KINDS, type FeedCardKind, type Interest } from './interests';
 
 const all = INTERESTS;
 const firstPicks = narrowedInterests(FIRST_ITEMS);
@@ -30,8 +31,11 @@ describe('the feed\'s rounds', () => {
   });
 
   it('never put two questions side by side, nor one interest twice in a row', () => {
-    for (const list of [all, firstPicks, some]) for (const day of days) {
-      const slots = feedRounds(list, 5, { day }).flat();
+    const phone = (list: readonly Interest[]) => list.map(forPhone);
+    const alone = all.map(interest => [interest]);
+    for (const list of [all, firstPicks, some, ...alone]) for (const day of days) for (const others of [[], all.filter(interest => !list.includes(interest))]) {
+      if (list.length + others.length < 2) continue;
+      const slots = feedRounds(phone(list), 5, { day, others: phone(others) }).flat();
       slots.slice(1).forEach((slot, i) => {
         expect(slot.quiz && slots[i].quiz).toBe(false);
         expect(slot.interest).not.toBe(slots[i].interest);
@@ -86,6 +90,11 @@ describe('the feed\'s rounds', () => {
       expect(slots.find(slot => slot.seed === 77)).toMatchObject({ kind, quiz: true, interest: interest.id });
       expect(questionKinds(slots).size).toBeGreaterThan(1);
     }
+  });
+
+  it('do not give a place to an interest with nothing to draw', () => {
+    const empty = { ...all[0], id: 'empty', cards: [], quizzes: [] };
+    expect(feedRounds([empty, ...some], 3, { day: 1, others: [empty] }).flat().some(slot => slot.interest === 'empty')).toBe(false);
   });
 
   it('leave a due question out when its interest is not picked', () => {

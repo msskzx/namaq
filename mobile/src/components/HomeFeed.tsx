@@ -14,7 +14,7 @@ import { isMemorized, type Memorized, memorizedPrefer, memorizedQuestions, recal
 import { FEED_QUIZ_KINDS, FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah, seededRandom, type FeedKind, type FeedQuizKind } from '@shared/quiz/feedQuiz';
 import { answerFeedback } from '@/lib/hooks/useAnswerFeel';
 import { answeredQuestion, dueQuestions, readMissed } from '@shared/quiz/missedQuestions';
-import { INTERESTS, interestById, interestOf, itemsOfInterest, narrowedInterests, pickedItems, surpriseMe, withItems, withoutItems, dailyOn, type DailyKind, type FeedCardKind, type ItemKind } from '@shared/interests';
+import { INTERESTS, interestById, interestOf, itemsOfInterest, narrowedInterests, pickedItems, surpriseMe, withItems, withoutItems, dailyOn, type DailyKind, type FeedCardKind, type Interest, type ItemKind } from '@shared/interests';
 import { bookmarkKind, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKind';
 import { FORGOT, questionAyat, recited, RECITED, RECITE_SNIPPET, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import { PROPHET_NAMES } from '@shared/quiz/tarajim';
@@ -1647,6 +1647,11 @@ export const savable = (kind: SaveKind, item: string) =>
 
 export const homeGate = gate();
 
+const drawable = (interest: Interest): Interest => {
+  const { cards, quizzes, ...rest } = forPhone(interest);
+  return { ...rest, cards: cards.filter(kind => { const note = NOTE_OF[kind]; return !note || noteBookOn(note); }), quizzes: quizzes.filter(quizBookOn) };
+};
+
 let warmed = false;
 function warmFeed(day: number, memorized: Memorized | null) {
   if (warmed) return;
@@ -1658,10 +1663,9 @@ function warmFeed(day: number, memorized: Memorized | null) {
       if (!book || bookState(book) === 'on') feedRun(kind, feedQuizSeed(day, 0), memorized);
     }),
     () => orderSurahList(),
-    ...narrowedInterests(pickedItems.read()).map(forPhone).flatMap(interest => Array.from({ length: FIRST_CARDS }, (_, round) => () => {
+    ...narrowedInterests(pickedItems.read()).map(drawable).flatMap(interest => Array.from({ length: FIRST_CARDS }, (_, round) => () => {
       for (const slot of feedRounds([interest], FIRST_CARDS, { day, shown: readShown() })[round]) {
-        const book = QUIZ_BOOKS[slot.kind as FeedQuizKind];
-        if (slot.quiz && slot.kind !== OPENINGS && (!book || bookState(book) === 'on')) feedRun(slot.kind as QuizTopic, feedQuizSeed(day, round), memorized);
+        if (slot.quiz && slot.kind !== OPENINGS) feedRun(slot.kind as QuizTopic, feedQuizSeed(day, round), memorized);
       }
     })),
   ];
@@ -1909,15 +1913,15 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   const showJuz = useMemo(() => !juzRead(day), [visit, day]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
   const picked = useSyncExternalStore(pickedItems.subscribe, pickedItems.read, pickedItems.server);
   const surprise = useSyncExternalStore(surpriseMe.subscribe, surpriseMe.read, surpriseMe.server);
-  useBooks();
+  const books = useBooks();
   useOnChange([], () => warmFeed(day, memorized && questions ? memorized : null));
   const frozen = useMemo(() => ({ picked, surprise }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
   const { active, others } = useMemo(() => {
     const chosen = narrowedInterests(frozen.picked);
-    if (only) return { active: (chosen.some(interest => interest.id === only) ? chosen : INTERESTS).filter(interest => interest.id === only).map(forPhone), others: [] };
+    if (only) return { active: (chosen.some(interest => interest.id === only) ? chosen : INTERESTS).filter(interest => interest.id === only).map(drawable), others: [] };
     const chosenIds = new Set(chosen.map(interest => interest.id));
-    return { active: chosen.map(forPhone), others: frozen.surprise && frozen.picked.length ? INTERESTS.filter(interest => !chosenIds.has(interest.id)).map(forPhone) : [] };
-  }, [frozen, only]);
+    return { active: chosen.map(drawable), others: frozen.surprise && frozen.picked.length ? INTERESTS.filter(interest => !chosenIds.has(interest.id)).map(drawable) : [] };
+  }, [frozen, only, books]); // eslint-disable-line react-hooks/exhaustive-deps -- a hidden book draws none of its kinds
   const step = Math.max(1, Math.ceil(STEP_CARDS / Math.max(1, active.length + (others.length ? 1 : 0))));
   useOnChange([nearEnd], () => {
     if (nearEnd && drawn && begun) whenAllCome(turns, () => setMore(now => ({ view, batches: (now.view === view && now.batches ? now.batches : step) + step })));
@@ -2053,7 +2057,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
       const cards = seenKeys.filter(key => !marked.current.has(`${visit}|${key}`));
       if (!cards.length) return;
       cards.forEach(key => marked.current.add(`${visit}|${key}`));
-      markFeedSeen(cards.flatMap(key => shownCards.get(key)?.id ?? []));
+      markFeedSeen(cards.filter(key => heights.current.get(key)).flatMap(key => shownCards.get(key)?.id ?? []));
       markShown(cards.flatMap(key => shownCards.get(key)?.kind ?? []));
     },
   });

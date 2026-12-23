@@ -50,7 +50,8 @@ export function feedRounds(interests: readonly Interest[], count: number, { day,
   return Array.from({ length: count }, () => {
     const round: FeedSlot[] = [];
     let waiting = mine;
-    let surprise = theirs.length ? waitedLongest(theirs, interest => lastOf([...interest.cards, ...interest.quizzes])) : undefined;
+    const waitedLongestOf = (list: readonly Interest[]): Interest | undefined => waitedLongest(list, interest => lastOf([...interest.cards, ...interest.quizzes]));
+    let surprise = waitedLongestOf(theirs);
     const middle = Math.ceil(mine.length / 2);
     const askable = (left: readonly Interest[]) => left.filter(each => !each.cards.length).length <= left.filter(each => each.cards.length).length;
 
@@ -59,12 +60,14 @@ export function feedRounds(interests: readonly Interest[], count: number, { day,
       const apart = (interest: { id: string }) => interest.id !== before?.interest;
       const without = (interest: Interest) => waiting.filter(each => each.id !== interest.id);
 
+      const placeable = (interest: Interest) => interest.cards.length > 0 || (!before?.quiz && askable(waiting));
       const ready = quizNow ? queue.find(question => apart(question.interest) && askable(without(question.interest))) : undefined;
       if (ready) {
         queue.splice(queue.indexOf(ready), 1);
         waiting = without(ready.interest);
         put(round, { interest: ready.interest.id, kind: ready.kind, quiz: true, seed: ready.seed });
-      } else if (surprise && (round.length >= middle || !waiting.length)) {
+      } else if (surprise && (!waiting.length || (round.length >= middle && placeable(surprise)))) {
+        surprise = placeable(surprise) ? surprise : waitedLongestOf(theirs.filter(placeable)) ?? surprise;
         const quiz = !surprise.cards.length || (quizNow && surprise.quizzes.length > 0 && askable(waiting) && lastOf(surprise.quizzes) < lastOf(surprise.cards));
         put(round, { ...nextOf(surprise, quiz), surprise: true });
         surprise = undefined;
