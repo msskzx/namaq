@@ -36,4 +36,9 @@ The owner decides publication before a production build.
   When moving a content module, update the roots in [testScope.mjs](../ci/testScope.mjs)
   and compare the Vitest project assigned to each test.
 
+[phone-contents.json](../../data/phone-contents.json) records each table's row count, the number of
+entries in each quiz pool and the keys of the biographies, battles and stories. When a change to the database is intended, rebuild it, run
+`npm run test:app -- data/phoneContents.test.ts -u` and check every added or removed line in the diff.
+If a key is removed or a count goes down, say why in the pull request.
+
 Restart Metro after rebuilding the database. Use `npm run phone -- start` to walk the app.
