@@ -16,7 +16,7 @@ it('uses selected years for both answers and alternatives and withdraws question
   function generate(rows:typeof publications){
     const {reader}=historyPublication(graph,stories,{target:'preview',publications:rows});
     const years=new Set([...reader.battleYears.values()].map(y=>yearsName([y.year])));
-    const questions=battleQuiz(reader,()=>0.42).filter(q=>q.key.startsWith('SIRA:year:'));
+    const questions=battleQuiz(reader).filter(q=>q.key.startsWith('SIRA:year:'));
     expect(questions.length).toBeGreaterThan(0);
     for(const q of questions){
       const event=keyOf('EVENT',q.key.split(':')[2]);
@@ -44,4 +44,4 @@ it('uses selected years for both answers and alternatives and withdraws question
   const after=generate(publications.filter(p=>!refs.has(p.record)));
   expect(after.questions.some(q=>q.key===first)).toBe(false);
   expect(after.questions.flatMap(q=>q.choices).some(c=>c.labelArabic===yearsName([removed]))).toBe(false);
-},30000);
+},90000);

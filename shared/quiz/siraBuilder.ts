@@ -3,24 +3,23 @@ import { rangeName } from '../stories/story';
 import { SURAH_NAMES } from '../quran/surahNames';
 import { momentPiece } from '../hadith/reportText';
 import type { BookPiece } from '../bookText';
-import { shuffle, type Random } from './random';
 import { GOES_ON, type ChoiceQuestion, type QuizLook } from './choiceKinds';
 import { uniqueSources, type QuizSource } from './sources';
 import { storyNamed } from './quoted';
 
 export const SIRA = 'SIRA';
-const CHOICES = 4;
+export const SIRA_ALTERNATIVES = 3;
 
-function siraChoice(key: string, promptArabic: string, right: string, wrong: string[], sources: QuizSource[], look: QuizLook, random: Random): ChoiceQuestion | null {
+function siraChoice(key: string, promptArabic: string, right: string, wrong: string[], sources: QuizSource[], look: QuizLook): ChoiceQuestion | null {
   const others = [...new Set(wrong.filter(label => label !== right))];
-  if (others.length < CHOICES - 1) return null;
-  const choices = shuffle([right, ...shuffle(others, random).slice(0, CHOICES - 1)], random);
+  if (others.length < SIRA_ALTERNATIVES) return null;
+  const choices = [right, ...others];
   return {
     key: `${SIRA}:${key}`,
     family: SIRA,
     promptArabic,
     choices: choices.map((label, i) => ({ value: String(i), labelArabic: label })),
-    correctAnswer: String(choices.indexOf(right)),
+    correctAnswer: '0',
     sources: uniqueSources(sources),
     look,
     evidence: { claimKeys: [] },
@@ -71,7 +70,7 @@ export function tailCut(text: string): string {
 
 const bareText = (text: string) => text.split(/\s+/).map(bareWord).join(' ').replace(/[^ء-ي ]/g, '');
 
-export function sequenceQuestions(name: string, key: string, moments: readonly { text: string }[], source: QuizSource & { url: string }, random: Random) {
+export function sequenceQuestions(name: string, key: string, moments: readonly { text: string }[], source: QuizSource & { url: string }) {
   const report = { moments, url: source.url };
   const openings = moments.map(moment => openingCut(moment.text));
   const shown = (opening: string, text: string) => (opening === text.trim() ? opening : `${opening}${GOES_ON}`);
@@ -82,13 +81,13 @@ export function sequenceQuestions(name: string, key: string, moments: readonly {
     const said = bareText(tail);
     const seen = new Set([bareText(openings[i + 1])]);
     const wrong = labels.filter((label, at) => at !== i && at !== i + 1 && !said.includes(bareText(openings[at])) && !seen.has(bareText(openings[at])) && !!seen.add(bareText(openings[at])));
-    const question = siraChoice(`next:${key}:${i}`, `${lead}${tail}\nفي ${storyNamed(name)}، ما الذي جاء بعد هذا مباشرة؟`, labels[i + 1], wrong, [source], { view: 'story', slug: key }, random);
-    const words = (value: string): BookPiece[] => {
-      const at = labels.indexOf(question!.choices.find(choice => choice.value === value)!.labelArabic);
+    const question = siraChoice(`next:${key}:${i}`, `${lead}${tail}\nفي ${storyNamed(name)}، ما الذي جاء بعد هذا مباشرة؟`, labels[i + 1], wrong, [source], { view: 'story', slug: key });
+    const words = (label: string): BookPiece[] => {
+      const at = labels.indexOf(label);
       return [{ words: momentPiece(report, at, openings[at]) }, ...(labels[at] === openings[at] ? [] : [{ mark: GOES_ON }])];
     };
     return question && { ...question, promptWords: [...(lead ? [{ mark: lead }] : []), { words: momentPiece(report, i, tail) }],
-      choiceWords: Object.fromEntries(question.choices.map(choice => [choice.value, words(choice.value)])) };
+      choiceWords: Object.fromEntries(question.choices.map(choice => [choice.value, words(choice.labelArabic)])) };
   });
 }
 
@@ -103,7 +102,7 @@ type Recitation = {
 };
 
 export function recitationQuestion({ slug, name, start, end, reading, others, sources }: Recitation,
-  eligible: (surah: number, from: number, to: number) => boolean, random: Random) {
+  eligible: (surah: number, from: number, to: number) => boolean) {
   const [surah, from] = start.split(':').map(Number);
   const to = Number(end.split(':')[1]);
   const named = new Set(name.split(/\s+/).map(bareWord));
@@ -111,31 +110,31 @@ export function recitationQuestion({ slug, name, start, end, reading, others, so
   const openings = from === 1 && others.length > 0;
   const label = (n: number) => (openings ? `أوائل سورة ${SURAH_NAMES[n]}` : rangeName(`${n}:${from}`, `${n}:${to}`));
   const wrong = Object.keys(SURAH_NAMES).map(Number).filter(n => n > 0 && n !== surah && eligible(n, from, to)).map(label);
-  const question = siraChoice(`recited:${slug}:${start}`, `أي آيات قُرئت في ${storyNamed(name)}؟`, label(surah), wrong, sources, { view: 'story', slug }, random);
+  const question = siraChoice(`recited:${slug}:${start}`, `أي آيات قُرئت في ${storyNamed(name)}؟`, label(surah), wrong, sources, { view: 'story', slug });
   const told = [`${rangeName(start, end)}${reading ? ` ${reading}` : ''}`, ...others].join('، ');
   return question && { ...question, note: { label: 'في القصة', text: told } };
 }
 
 const was = (name: string) => (/^(غزوة|سرية|معركة|بدر|وقعة)/.test(name) ? 'كانت' : 'كان');
 
-export function attributedYearQuestion(slug: string, name: string, dates: number[], years: number[], sources: QuizSource[], random: Random) {
+export function attributedYearQuestion(slug: string, name: string, dates: number[], years: number[], sources: QuizSource[]) {
   const wrong = [...new Set(years)].filter(year => year > 0 && dates.every(date => Math.abs(date - year) > 1));
   const pairs = wrong.slice(1).map((year, i) => yearsName([wrong[i], year]));
-  return siraChoice(`year:${slug}`, `ما السنتان اللتان ذُكرتا لتاريخ ${name}؟`, yearsName(dates), pairs, sources, { view: 'battle', slug }, random);
+  return siraChoice(`year:${slug}`, `ما السنتان اللتان ذُكرتا لتاريخ ${name}؟`, yearsName(dates), pairs, sources, { view: 'battle', slug });
 }
 
-export function yearQuestion(slug: string, name: string, year: number, years: number[], sources: QuizSource[], random: Random) {
+export function yearQuestion(slug: string, name: string, year: number, years: number[], sources: QuizSource[]) {
   const wrong = [...new Set(years)].filter(other => Math.abs(other - year) > 1).map(other => yearsName([other]));
-  return siraChoice(`year:${slug}`, `في أي سنة ${was(name)} ${name}؟`, yearsName([year]), wrong, sources, { view: 'battle', slug }, random);
+  return siraChoice(`year:${slug}`, `في أي سنة ${was(name)} ${name}؟`, yearsName([year]), wrong, sources, { view: 'battle', slug });
 }
 
-export function placeQuestion(slug: string, name: string, place: string, places: string[], sources: QuizSource[], random: Random) {
+export function placeQuestion(slug: string, name: string, place: string, places: string[], sources: QuizSource[]) {
   const said = new Set(name.split(/\s+/).map(bareWord));
   if (place.split(/\s+/).some(word => said.has(bareWord(word)))) return null;
   const wrong = [...new Set(places.filter(other => other !== place))];
-  return siraChoice(`place:${slug}`, `أين ${was(name)} ${name}؟`, place, wrong, sources, { view: 'battle', slug }, random);
+  return siraChoice(`place:${slug}`, `أين ${was(name)} ${name}؟`, place, wrong, sources, { view: 'battle', slug });
 }
 
-export function revealedQuestion(slug: string, from: string, to: string, name: string, wrong: string[], sources: QuizSource[], random: Random) {
-  return siraChoice(`revealed:${slug}:${from}`, `في من نزلت آيات ${rangeName(from, to)}؟`, name, wrong, sources, { view: 'story', slug }, random);
+export function revealedQuestion(slug: string, from: string, to: string, name: string, wrong: string[], sources: QuizSource[]) {
+  return siraChoice(`revealed:${slug}:${from}`, `في من نزلت آيات ${rangeName(from, to)}؟`, name, wrong, sources, { view: 'story', slug });
 }

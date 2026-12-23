@@ -63,10 +63,9 @@ export function readerSelection(graph:Graph,policy:Policy){
   const endpoints=new Set([...people,...stories.books.destinations.keys()]);
   const links=storyLinks(graph,stories,endpoints,policy);
   const {reader}=history;
-  const random=()=>0.42;
-  const subjects=revelationQuiz(stories,links,reader,random,references);
-  const quiz=[...sequenceQuiz(stories.reader,random),...recitationQuiz(stories,links,random),
-    ...subjects.questions,...battleQuiz(reader,random)];
+  const subjects=revelationQuiz(stories,links,reader,references);
+  const quiz=[...sequenceQuiz(stories.reader),...recitationQuiz(stories,links),
+    ...subjects.questions,...battleQuiz(reader)];
   const additional=reportLinks(graph,stories,people,policy);
   const edges=new Set([
     ...additional.edges.map(e=>e.id),
@@ -85,7 +84,7 @@ export function readerSelection(graph:Graph,policy:Policy){
     if((edge.kind==='ABOUT_AYAH'||edge.kind==='REVEALED_ABOUT')&&visible.has(edge.from)&&visible.has(edge.to)&&
       edge.evidence.every(ref=>claims.has(ref))&&edge.qualifiers.every(q=>q.evidence.every(ref=>claims.has(ref))))edges.add(edge.id);
   }
-  return {quran:quranPools(graph,stories.books),names:namePools(reader),chain:chainQuiz(stories.books),lexicon:dictionaryPools(graph,references),lineage:lineagePools(reader),praise:virtueQuiz(reader,virtues,random),additional,pools:bookPools(graph,stories.books),stories,history,claims,events,references,virtues,roster,links,quiz,held:subjects.held,edges};
+  return {quran:quranPools(graph,stories.books),names:namePools(reader),chain:chainQuiz(stories.books),lexicon:dictionaryPools(graph,references),lineage:lineagePools(reader),praise:virtueQuiz(reader,virtues,()=>0.42),additional,pools:bookPools(graph,stories.books),stories,history,claims,events,references,virtues,roster,links,quiz,held:subjects.held,edges};
 }
 
 export function previewSubset(graph:Graph,result:ReturnType<typeof readerSelection>){

@@ -15,6 +15,17 @@ const right = (key: string) => byKey(key).choices.find(choice => choice.value ==
 const wrong = (key: string) => byKey(key).choices.filter(choice => choice.value !== byKey(key).correctAnswer).map(choice => choice.labelArabic);
 
 describe('the sira and battles quiz', () => {
+  it('draws fresh alternatives without changing the answer or its evidence', () => {
+    const another = siraQuestions(() => 0.9);
+    const changed = another.filter(q => q.choices.some(c => !byKey(q.key.slice('SIRA:'.length)).choices.some(old => old.labelArabic === c.labelArabic)));
+    expect(changed.length).toBeGreaterThan(0);
+    for (const q of changed) {
+      const key = q.key.slice('SIRA:'.length);
+      expect(q.choices.find(c => c.value === q.correctAnswer)?.labelArabic).toBe(right(key));
+      expect(q.sources).toEqual(byKey(key).sources);
+    }
+  });
+
   it('asks four choices with one right, and names its source under them', () => {
     for (const question of questions) {
       expect(question.choices).toHaveLength(4);
