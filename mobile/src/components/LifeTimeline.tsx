@@ -1,7 +1,8 @@
+import { inlineQuote } from '@shared/wholeWords';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { lifeFilters, lifeRail, lifeStop, lifeStrip, openLabel, stripLabels, type LifeItem, type LifeKind } from '@shared/events/lifeTimeline';
+import { lifeCitations, lifeFilters, lifeRail, lifeStop, lifeStrip, openLabel, stripLabels, lifeLabel, type LifeItem, type LifeKind } from '@shared/events/lifeTimeline';
 import { rulerMarks, type RulerStop } from '@shared/battles/atlas';
 import YearRuler, { stopTitle } from './battles/YearRuler';
 import { Text } from '@/ui/Text';
@@ -77,7 +78,7 @@ function Item({ item, palette, show, last, linked, marked }: { item: LifeItem; p
       </View>
       <View style={{ flex: 1, justifyContent: 'center', paddingStart: 8 }}>
         <Text style={{ color: marked ? palette.green : item.kind === 'own' ? palette.muted : palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>
-          {item.name}
+          {lifeLabel(item)}
           {item.year !== undefined && item.year < 1 ? <Text style={{ color: palette.muted, fontSize: 13 }}>{`  ${num(-item.year)} قبل الهجرة`}</Text> : null}
           {item.note ? <Text style={{ color: palette.muted, fontSize: 13 }}>{`  ${item.note}`}</Text> : null}
           {item.disputed ? <Text style={{ color: palette.muted, fontSize: 13 }}>{`  (${DOUBT})`}</Text> : null}
@@ -99,7 +100,7 @@ function Line({ items, palette, last }: { items: LifeItem[]; palette: Palette; l
       </View>
       <Text style={{ flex: 1, paddingStart: 8, paddingVertical: 4, fontSize: 16, lineHeight: 26, textAlign: 'right', color: palette.ink }}>
         {items.map((item, i) => (
-          <Text key={item.key} style={{ color: item.kind === 'own' ? palette.muted : palette.ink }}>{i > 0 ? ' · ' : ''}{item.name}</Text>
+          <Text key={item.key} style={{ color: item.kind === 'own' ? palette.muted : palette.ink }}>{i > 0 ? ' · ' : ''}{lifeLabel(item)}</Text>
         ))}
       </Text>
     </View>
@@ -111,9 +112,10 @@ export function LifeSheet({ item, onClose, palette }: { item?: LifeItem; onClose
     <Sheet open={!!item} onClose={onClose} palette={palette} title={item?.name}>
       {item && (
         <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 12 }}>
-          {item.refs.map((ref, i) => (
+          {item.contextual && <Text style={{ color: palette.muted, fontSize: 14 }}>تُفهم السنة من سياق الرواية.</Text>}
+          {lifeCitations(item).map((ref, i) => (
             <View key={i} style={{ gap: 2 }}>
-              <Text numberOfLines={8} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{ref.text}»</Text>
+              <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{inlineQuote(ref.text)}»</Text>
               {ref.url ? <ExternalLink url={ref.url} color={palette.ink} size={13} style={{ textAlign: 'right' }}>{ref.cite}</ExternalLink>
                 : <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ref.cite}</Text>}
             </View>
@@ -121,7 +123,7 @@ export function LifeSheet({ item, onClose, palette }: { item?: LifeItem; onClose
           {item.others.map((reading, i) => (
             <View key={`o${i}`} style={{ gap: 2 }}>
               <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>وفي سنتها قول آخر</Text>
-              <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{reading.text}»</Text>
+              <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{inlineQuote(reading.text)}»</Text>
               {reading.refs.map((ref, j) => <Text key={j} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ref.cite}</Text>)}
             </View>
           ))}

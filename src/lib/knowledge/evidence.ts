@@ -1,3 +1,4 @@
+import { sahih,sahihVolume } from './domains/hadith';
 import { matchForm } from '../model/span';
 import { createHash } from 'node:crypto';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
@@ -27,9 +28,12 @@ export function citation(lookup: UnitLookup, owner: string, ref: string, root = 
   const witness = one(folder.witnesses.filter(w => w.edition === edition),path+' witness');
   try {
     const source = loadSourceManifest(root,witness.slug);
-    const hit = locateSpanRecord(folder,selector,root);
-    const hadith = /^h\d+$/.test(page) && ['sahih-al-bukhari','sahih-muslim'].includes(witness.slug);
-    const filePath = hadith ? 'data/hadith/sahih/'+witness.slug.replace('sahih-al-','').replace('sahih-','')+'.json'
+    const book=witness.slug==='sahih-al-bukhari'?'bukhari':witness.slug==='sahih-muslim'?'muslim':undefined;
+    const numbered=book&&/^h\d+$/.test(page)?book:undefined;
+    const hit=locateSpanRecord(folder,selector,root,numbered?()=>({
+      body:sahih(numbered,Number(page.slice(1))).hadith.routes.map(route=>route.text).join(' '),notes:null,
+    }):undefined);
+    const filePath = numbered ? sahihVolume(numbered).path
       : [sourcesRoot,witness.slug,'v'+volume,page+(layer === 'MAIN' ? '.md':'.notes.md')].join('/');
     return {
       id:keyOf('span',unit,span), unit, selector, work:folder.work, printing, witness, volume, page, layer,

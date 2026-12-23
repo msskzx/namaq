@@ -68,9 +68,8 @@ concurrent work, draft PRs and dependencies.
   batch decided, so a correct fix from a source broke them. A new rule is
   written once over the whole catalog in `data/catalog/catalogRules.test.ts`
   (which runs the catalog validator), beside `claimProvenance.test.ts` and
-  `events/stories.test.ts`. After a catalog change, run `npm run battles:app`
-  and `npm run model:app-people`: the phone reads those files, and a test
-  fails when they lag the catalog.
+  `events/stories.test.ts`. After a catalog change and before running the app tests, rebuild
+  the phone database with `npm run phone:db` (see [phone build](scripts/graph/APP.md)).
 - New functionality must be covered by automated tests.
 - Colocate tests next to the code they cover, named `<file>.test.ts(x)`
   (see `src/lib/subjectSearch.test.ts`, `src/lib/model/database.test.ts`).
@@ -243,7 +242,7 @@ the sources disagree on as settled.
   the answer too (owner, 2026-12-05, «في أي مادة؟»). `shared/quiz/sources.test.ts` runs every registered kind and the trees.
 
 - **A kind reads no whole book to ask one question** (owner, 2026-12-07): data-only work goes in
-  `quizPools()` at build time; `shared/quiz/firstQuestion.test.ts` holds it ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)).
+  `writePools()` at build time; `shared/quiz/firstQuestion.test.ts` holds it ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)).
 
 ## Local verification
 
@@ -386,15 +385,15 @@ waiting for the owner, unless a real open question remains.
 | Surah name | `surahName` / `SURAH_NAMES` in `shared/quran/surahNames.ts` (pause form with tashkeel, «البَقَرَةْ»); `SURAH_TITLES` only for a mushaf page's surah headers; the plain `name` only for matching | `shared/quran/oneSurahName.test.ts` |
 | Tap size (44 × 44 pt at least, owner 2026-11-19) | app: `Tap` in `mobile/src/ui/Tap.tsx` widens its hit slop to `MIN_TAP` (`mobile/src/ui/tapSize.ts`); website: `Button`'s `TAP_FLOOR` | `shared/tapSize.test.ts` |
 | Bar floating over a page | `FloatingBar` (`mobile/src/ui/FloatingBar.tsx`, `src/components/common/FloatingBar.tsx`), places in `shared/barPlaces.ts` | `e2e/app/mushaf.spec.ts` (the recite bar floats) |
-| Words of a Sahih hadith in a catalog file (owner, 2026-11-24: one hadith text) | `sahih('bukhari', n, from, to)` in `src/lib/catalog/sahihText.ts`, read from `data/hadith/sahih`; `npm run catalog:story -- <slug>` prints a story with its words | `data/catalog/catalogRules.test.ts` ("copies no words of a Sahih hadith it cites") |
+| Words of a Sahih hadith in a catalog file (owner, 2026-11-24: one hadith text) | `sahih('bukhari', n, from, to)` in `src/lib/catalog/sahihText.ts`, read from the pinned editions; `npm run catalog:story -- <slug>` prints a story with its words | `data/catalog/catalogRules.test.ts` ("copies no words of a Sahih hadith it cites") |
 | Band behind marked words (owner, 2026-12-01: adjacent words of one tone share one band; 2026-12-02: neighbouring bands of two tones meet halfway across the space between them) | AyahWords given a kind (`mark`, `lit`, `chosen`, `forgot`), never a colour; a row of `AyahFlow` holds only `AyahWords` and `RowItem`, and joins the bands itself (`bandJoins`, `WordBand`); measured drawings (mushaf, tree, videos) join with `bandRuns` in `shared/quran/quranText/bands.ts`; colours come from `@/lib/marks` | `quality/band-colours` (`shared/lint/bandColours.test.ts`); `AyahFlow` throws on any other child of a row |
 | Link inside a sheet (owner, 2026-12-02: a sheet is for looking and coming back; a page is where you go to stay) | navigation through `ways.ts` as usual: an open `Sheet` closes itself when the page under it changes (`useCloseOnLeave`, `mobile/src/lib/routeLeaf.ts`); inside a quiz hint and anywhere in a full-screen task (a quiz session, 2026-12-03) `LinksOff` turns links into plain text, read with `useLinked()` (`mobile/src/lib/linksOff.ts`) | `mobile/src/lib/routeLeaf.test.tsx`; `e2e/app/quizzes.spec.ts` (a hint and «الجواب في مصدره» have no link) |
-| Link between two things (owner, 2026-11-24: everything links both ways, from one source) | written once on the catalog record that cites it (`data/entities/{battles,events,places}`, `data/catalog/utterances`); `appLinks` (`src/lib/catalog/appLinks.ts`, run by `npm run battles:app`) adds the other direction and writes `shared/data/links.json`, never edited by hand | `src/lib/catalog/appLinks.test.ts` (stale file, an end with no record, no source, a link missing its other end) |
+| Link between two things (owner, 2026-11-24: everything links both ways, from one source) | Authored links on catalog records, selected by the graph and read in both directions from SQLite | `scripts/graph/evaluation/phoneHistory.ts` |
 | Hadith drawn as bubbles in the app (owner, 2026-12-02: speaker chips above, then the full printed isnad and the bubbles as one run; no name over a bubble) | `DrawnReport` (page, feed card) and `scenePictures` (share pictures) in `mobile/src/components/HadithScene.tsx`, given the whole report (they take its isnad and lines themselves) | `shared/oneScene.test.ts` |
 | Page-to-page swipe (owner, 2026-12-04: the quiz's hand-made swipe left a question half off the screen) | `ui/Pager` (the native paging list); a drag inside a page holds it with `useHoldPager()`, a page whose own drawing swipes sets `locked` | `shared/onePager.test.ts`: every paging list, pan, fling and PanResponder in `mobile/src` is listed in `shared/onePager.allow.ts` with its reason (`STAYS`), or in `TO_MOVE`, which only shrinks; the hand-made pagers keep today's importers only; no pager package |
 | A page of one thing: person, battle, story, Sahih hadith, ayah, prophet's story (feature map rules 6 and 8: a name opens its page, and the same thing opens the same way everywhere) | `openPerson`, `openBattle`, `openStory`, `openSahih`, `openAyahPage`, `openProphetStory` in `mobile/src/lib/ways.ts` | `e2e/featureRules.test.ts` (no route to these pages outside `ways.ts`); `e2e/app/featureCrawl.spec.ts` (every name on every screen, tapped) |
 | A book's words (owner, 2026-12-04: never add or drop a word of a book, and none of ours inside it; the Quran keeps its own module) | a `Passage` (`shared/bookText.ts`: its text is an opaque `BookText`, not a string) made only by the named readers, drawn only by `Preserved` (`mobile/src/ui/Preserved.tsx`); a cut is a named rule in its reader with a test; the book's name, the speaker, «» and the reference sit beside it in the parent | `shared/preserved.test.ts` (readers and drawers named, no casts, screens still on strings or importing book data only shrink, every passage's runs join back to the stored text) |
-| Work a quiz kind does before its first question (owner, 2026-12-07: a kind never reads a whole book to ask one question) | `quizPools()` in `shared/quiz/pools.ts`, written to `shared/quiz/pools.json` by `npm run model:quiz-pools`; kinds read `POOLS` and build only the questions they draw ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)) | `shared/quiz/firstQuestion.test.ts` (counts what loading the kinds and one question read from Mukhtar, the corpus words, mutashabih groups and people) |
+| Work a quiz kind does before its first question (owner, 2026-12-07: a kind never reads a whole book to ask one question) | `writePools()` in `scripts/app/pools.ts`, written to SQLite by `npm run phone:db`; kinds call `pool()` in `shared/quiz/poolReader.ts` and build only the questions they draw ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)) | `shared/quiz/firstQuestion.test.ts` (counts what loading the kinds and one question read from Mukhtar, the corpus words, mutashabih groups and people) |
 
 ### Quran text
 
@@ -408,11 +407,11 @@ everything else. Features store places (surah:ayah:word), never copies of the
 text. The pages are the only stored Quran text: a feature that needs an ayah's
 words reads them from the pages (`ayahWordsOf` in
 `shared/quran/quranText/ayahWords.ts`), never from a regrouped copy. Built
-data keeps positions only: trees.json holds keys, pages, roots and word
+tree data in SQLite holds keys, pages, roots and word
 ranges, and `shared/quran/quranText/corpus.ts` puts the page words back (import
-it, never trees.json). The same ayahWords file maps the corpus's word split onto
+it for tree words). The same ayahWords file maps the corpus's word split onto
 the page words. Only the module sets the Quran font. The exceptions are Quran quoted
-inside a book, the other readers' readings (qiraat.json), and the Quranic
+inside a book, the other readers' readings, and the Quranic
 Arabic Corpus's dictionary forms of a word (words, lemmas, similar ayat): none
 of them is the Hafs page text. The readings and dictionary forms are stored
 in the Madina page's spelling (`scripts/quran/madinaSpelling.ts` at build

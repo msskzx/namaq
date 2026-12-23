@@ -78,7 +78,7 @@ export function useWriteBlanks({ id, blanks, texts, onType }: { id: string; blan
     const before = last.current;
     last.current = { id, written, incoming };
     if (before.id !== id || before.written.length !== written.length) return;
-    if (incoming.some((text, index) => text !== before.incoming[index] && text !== written[index])) {
+    if (incoming.some((text, index) => text !== before.incoming[index] && text !== before.written[index] && text !== written[index])) {
       boxes.load(boxesOf(blanks, layout.first, incoming));
       return;
     }

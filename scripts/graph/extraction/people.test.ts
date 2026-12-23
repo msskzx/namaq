@@ -26,10 +26,10 @@ it('binds research people to their reviewed passages without creating relationsh
   const layer=peopleLayer();
   expect(layer.entities.length).toBeGreaterThan(0);
   expect(layer.relations).toEqual([]);
-  verify(layer,layer);
+  verify(layer);
   const first=layer.entities[0];
   first.attestations=['unrelated'];
-  expect(()=>verify(layer,layer)).toThrow(/person reading mismatch/);
+  expect(()=>verify(layer)).toThrow(/person reading mismatch/);
 });
 
 it('rejects a lineage when the continuation changes even if the heading is unchanged',()=>{
@@ -80,12 +80,12 @@ it('requires accepted names on their own person and rejects altered or missing f
   }
   const owner=layer.entities.find(e=>e.facts.length)!;
   const fact=owner.facts.pop()!;
-  expect(()=>verify(layer,layer)).toThrow(/missing reviewed property/);
+  expect(()=>verify(layer)).toThrow(/missing reviewed property/);
   layer.entities.find(e=>e!==owner)!.facts.push(fact);
-  expect(()=>verify(layer,layer)).toThrow(/invalid reviewed property/);
+  expect(()=>verify(layer)).toThrow(/invalid reviewed property/);
   owner.facts.push({...fact,value:'unverified'});
   layer.entities.find(e=>e!==owner)!.facts.pop();
-  expect(()=>verify(layer,layer)).toThrow(/invalid reviewed property/);
+  expect(()=>verify(layer)).toThrow(/invalid reviewed property/);
 });
 
 it('binds a trailing kunya to the reviewed lineage only when it immediately follows it',()=>{

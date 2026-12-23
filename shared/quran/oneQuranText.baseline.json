@@ -17,8 +17,6 @@
     "mobile/src/ui/ActButton.tsx",
     "src/app/quran/read/AyahActions.tsx"
   ],
-  "copies": [
-    "shared/data/quran/trees.json"
-  ],
+  "copies": [],
   "justified": []
 }

@@ -1,11 +1,10 @@
 import { bookPagesOf, type BookEntry, type BookPage, type PageBreak, type ReaderBookId } from '@shared/bookReader';
-import { headedEntries, kashshafEntries, mutashabihEntries, sadiEntries, ukbariEntries, type ItqanBookData, type MutashabihBookData, type SiyarBookData } from '@shared/readerBooks';
+import { headedEntries, kashshafEntries, mutashabihEntries, ukbariEntries, type ItqanBookData, type MutashabihBookData, type SiyarBookData } from '@shared/readerBooks';
 import type { KashshafData } from '@shared/quran/kashshaf';
 import type { UkbariData } from '@shared/quran/irab';
 import breaks from '@shared/data/quran/bookPages.json';
-import sadiFile from '@shared/data/quran/tafsirSadi.json';
+import { sadiText } from '@shared/quran/quranData';
 import { bookRevision, bookState, readBook, useBooks } from './books';
-import { dataOf } from '@shared/appData';
 import { useLoaded } from './hooks/useLoaded';
 
 export type ReaderBook = { entries: BookEntry[]; pages: BookPage[] };
@@ -28,7 +27,7 @@ async function load(id: ReaderBookId): Promise<ReaderBook | null> {
   const known = madeOf(id);
   if (known) return known;
   const revision = bookRevision(id);
-  if (id === 'sadi') return make(id, sadiEntries(dataOf(sadiFile).passages), revision);
+  if (id === 'sadi') return make(id, sadiText(), revision);
   if (id === 'kashshaf') { const data = await readBook<KashshafData>(id); return data && make(id, kashshafEntries(data), revision); }
   if (id === 'kirmani' || id === 'iskafi' || id === 'zubayr') { const data = await readBook<MutashabihBookData>(id); return data && make(id, mutashabihEntries(data), revision, data.breaks); }
   if (id === 'siyar' || id === 'itqan') { const data = await readBook<SiyarBookData | ItqanBookData>(id); return data && make(id, headedEntries(data), revision, data.breaks); }

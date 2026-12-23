@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { bareName } from './tarajimLine';
 import { bookText } from './bookText';
 import { cardNames, kunyaFacts, laqabFacts, nameParts, namePassages, nameSayings, quotesFullName } from './tarajimNames';
-import peopleJson from './data/tarajim/people.json';
+import { allPeople } from './peopleDirectory';
+const peopleJson = allPeople();
 import type { AppPerson } from './tarajim';
 
 const people = peopleJson as unknown as AppPerson[];

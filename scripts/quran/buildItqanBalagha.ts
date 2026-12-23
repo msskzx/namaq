@@ -1,6 +1,6 @@
+import { mushafPages } from './buildMushaf';
+import { pageAyat } from '../../shared/quran/branches';
 import { type Outputs, writeBuild } from '../build/manifest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { pinnedJson, readLock } from '../inputs/pinned';
 import { skeleton } from './irabUkbari';
 import { itqanPages } from './itqanBook';
@@ -9,7 +9,6 @@ import type { ItqanData } from '../../shared/quran/itqanBalagha';
 
 // see docs/plans/balagha.md
 const BOOK = 11728;
-const OUT = join(__dirname, '../../shared/data/quran');
 const FIRST = 884;
 const LAST = 1095;
 
@@ -22,20 +21,10 @@ export function itqanBalaghaOutputs(): Outputs {
   const { paragraphs, kinds } = readParagraphs(pages);
   if (Object.keys(kinds).length !== 7) throw new Error(`kinds found: ${Object.keys(kinds).join(', ')}`);
 
-  const mushaf: MushafWord[] = [];
-  let surah = 0;
-  let next = 1;
-  let at = 0;
-  for (let page = 1; page <= 604; page++) {
-    for (const item of JSON.parse(readFileSync(join(OUT, 'mushaf', `${page}.json`), 'utf8')).items as { surah?: number; line?: (string | number)[] }[]) {
-      if (item.surah) [surah, next, at] = [item.surah, 1, 0];
-      for (const token of item.line ?? []) {
-        if (typeof token === 'number') { [next, at] = [token + 1, 0]; continue; }
-        if (token === '۞') continue;
-        mushaf.push({ surah, ayah: next, at: at++, skeleton: skeleton(token) });
-      }
-    }
-  }
+  const mushaf: MushafWord[] = pageAyat(mushafPages()).flatMap(({ key, words }) => {
+    const [surah, ayah] = key.split(':').map(Number);
+    return words.map((token, at) => ({ surah, ayah, at, skeleton: skeleton(token) }));
+  });
   const first = firstWords(mushaf);
 
   const entries = paragraphs.map(paragraph => entryOf(paragraph, placeQuotes(paragraph.text, mushaf, first))).filter(entry => entry[7].length);
@@ -50,4 +39,4 @@ export function itqanBalaghaOutputs(): Outputs {
   return outputs;
 }
 
-if (process.argv[1]?.endsWith('buildItqanBalagha.ts')) writeBuild('quran:itqan-balagha', ['shared/data/quran/mushaf'], itqanBalaghaOutputs);
+if (process.argv[1]?.endsWith('buildItqanBalagha.ts')) writeBuild('quran:itqan-balagha', [], itqanBalaghaOutputs);

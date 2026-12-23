@@ -7,7 +7,7 @@ import { verify } from '../assembly/package';
 
 it('attests historical events without inventing a report, participant or type',()=>{
   const graph=eventLayer();
-  verify(graph,graph);
+  verify(graph);
   expect(graph.relations).toEqual([]);
   expect(sourceGraph(graph,'sahih').entities).toEqual([]);
   expect(sourceGraph(graph,'siyar').entities).toEqual(graph.entities);

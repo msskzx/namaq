@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 /**
@@ -20,7 +21,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const mutah = {
   kind: 'BATTLE',
   slug: 'mutah',
-  name: 'غزوة مؤتة',
+  name: names['mutah'],
   nameTransliterated: "Battle of Mu'tah",
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['mutah/engagement'] },

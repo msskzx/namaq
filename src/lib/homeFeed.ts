@@ -1,9 +1,10 @@
+import { printedPages, BATTLES } from '@/lib/phoneContent';
 import { tanasubLink, tanasubSource } from '@shared/quran/tanasubCards';
 import { dailyIndex, feedTrees } from '@shared/dailyPick';
 import { lastNumber, momentItem, storyItem } from '@shared/feedItems';
 import { FEED_AHEAD, FEED_FAR } from '@shared/feedSeen';
 export { FEED_AHEAD, FEED_FAR };
-import { pageOfAyah, pageStart, type MushafPage } from '@shared/quran/readerPage';
+import { pageOfAyah, pageStart } from '@shared/quran/readerPage';
 import surahRows from '@shared/data/quran/surahs.json';
 import type { BranchPiece } from '@shared/quran/branchInventory';
 import { pairCards, pairOfDay, type PairCard } from '@/lib/quran/compare/pairCards';
@@ -20,7 +21,6 @@ import verdictData from '@shared/quran/prophets/verdicts.json';
 import { keptViews, type PlaceVerdicts } from '@shared/quran/prophets/review';
 import { STORY_GROUPS } from '@shared/quran/prophets/storyGroup';
 import { withUnappliedStoryReviews } from '@/lib/quran/curation/storyReviewLog';
-import momentsData from '@shared/data/battles/moments.json';
 import type { AppMoment, AppMomentBattle } from '@shared/battles/battle';
 import type { AppReport, AppStory } from '@shared/stories/story';
 import { STORIES as SIRA_STORIES, storyAyat } from '@/lib/stories';
@@ -69,12 +69,12 @@ export function feedContent(day: number, pairOffsets: number[], treeOffsets: num
 
 /** The home page's reading card: the page (drawn by MushafPage, its first lines only), the surah running at its top, and the surah its first lines belong to. */
 export async function pageSlice(page: number) {
-  const data = (await import(`../../shared/data/quran/mushaf/${page}.json`)).default as MushafPage;
+  const data = printedPages()[page - 1];
   const before = surahRows.findLast(row => row.page != null && row.page < page)?.number;
   return { surah: pageStart(data, before).surah, page, top: before, data };
 }
 
-const loadPage = async (page: number) => (await import(`../../shared/data/quran/mushaf/${page}.json`)).default as MushafPage;
+const loadPage = async (page: number) => printedPages()[page - 1];
 const surahBefore = (page: number) => surahRows.findLast(row => row.page != null && row.page < page)?.number;
 
 /**
@@ -121,7 +121,7 @@ export type SiraCard = { /** The card's lasting id: the story's slug, or shared/
   | { kind: 'moment'; battle: Pick<AppMomentBattle, 'slug' | 'name' | 'kind' | 'year'>; moment: AppMoment; n: number });
 
 const SIRA_FEED = SIRA_STORIES.filter(story => story.reports[0]);
-const MOMENT_FEED = (momentsData as AppMomentBattle[]).flatMap(battle => battle.moments.map((moment, i) => ({ battle, moment, n: i + 1 })));
+const MOMENT_FEED = BATTLES.flatMap(battle => battle.moments.map((moment, i) => ({ battle, moment, n: i + 1 })));
 
 const momentCard = ({ battle, moment, n }: (typeof MOMENT_FEED)[number]): SiraCard =>
   ({ kind: 'moment', item: momentItem(battle.slug, n), battle: { slug: battle.slug, name: battle.name, kind: battle.kind, year: battle.year }, moment, n });

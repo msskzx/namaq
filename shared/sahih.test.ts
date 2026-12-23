@@ -1,20 +1,16 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import bukhariIndex from './data/hadith/bukhari.json';
-import muslimIndex from './data/hadith/muslim.json';
-import { findHadith, kitabsHolding, placeOf, plainText, searchSahih, type SahihIndex, type SahihText } from './sahih';
+import { sahihVolume } from '../src/lib/knowledge/domains/hadith';
+import { findHadith, kitabsHolding, placeOf, plainText, searchSahih } from './sahih';
 import { bareHadith } from './hadith';
 import { sahihKitabQuestions } from './quiz/sahih';
 import { seededRandom } from './quiz/feedQuiz';
 
-const index = bukhariIndex as SahihIndex;
-const text = JSON.parse(readFileSync(join(__dirname, '../data/hadith/sahih/bukhari.json'), 'utf8')) as SahihText;
-const muslimText = JSON.parse(readFileSync(join(__dirname, '../data/hadith/sahih/muslim.json'), 'utf8')) as SahihText;
+const { index, data: text } = sahihVolume('bukhari');
+const { index: muslimIndex, data: muslimText } = sahihVolume('muslim');
 
 describe('the Sahihayn', () => {
   it("places every hadith in its own bab, even where a bab's number range runs over the babs after it (Muslim 1025)", () => {
-    for (const [book, printed] of [[index, text], [muslimIndex as SahihIndex, muslimText]] as const) {
+    for (const [book, printed] of [[index, text], [muslimIndex, muslimText]] as const) {
       for (const file of printed.kitabs) for (const hadith of file.hadith) {
         const place = placeOf(book, hadith.n);
         if (place?.bab) expect(place.kitab.babs.indexOf(place.bab), `${book.slug} ${hadith.n}`).toBe(hadith.bab);
@@ -50,7 +46,7 @@ describe('the Sahihayn', () => {
 
 describe('where a kitab begins', () => {
   const basmala = /(?:﷽|[.»"] -? ?بسم الله الرحمن الرحيم\.?)$/;
-  const books = [{ index, text }, { index: muslimIndex as SahihIndex, text: muslimText }];
+  const books = [{ index, text }, { index: muslimIndex, text: muslimText }];
 
   it('stamps each book\'s index with the text it was built with, so the app knows a downloaded copy is out of date', () => {
     for (const book of books) {
@@ -77,13 +73,13 @@ describe('where a kitab begins', () => {
   });
 
   it('starts a Muslim kitab at the heading Abd al-Baqi prints with its number («٥ - كتاب المساجد» before 520, 1/370)', () => {
-    const muslim = muslimIndex as SahihIndex;
+    const muslim = muslimIndex;
     expect(plainText(placeOf(muslim, 519)!.kitab.title)).toBe(plainText('كتاب الصلاة'));
     expect(plainText(placeOf(muslim, 520)!.kitab.title)).toBe(plainText('كتاب المساجد ومواضع الصلاة'));
   });
 
   it('opens Muslim\'s Muqaddima with the basmala printed over «الحمد لله رب العالمين» (1/3)', () => {
-    expect(plainText((muslimIndex as SahihIndex).kitabs[0].opening!)).toBe(plainText('بسم الله الرحمن الرحيم'));
+    expect(plainText(muslimIndex.kitabs[0].opening!)).toBe(plainText('بسم الله الرحمن الرحيم'));
   });
 
   it('gives a hadith no page that holds only the next kitab\'s basmala (Muslim 222 ends on 1/202; 1/203 opens «كتاب الطهارة»)', () => {
@@ -109,7 +105,7 @@ describe('a book page\'s search', () => {
 
 describe('«في أيّ كتاب؟»', () => {
   const bare = (text: string) => text.replace(/[ً-ْٰ]/g, '').replace(/[أإآ]/g, 'ا').replace(/[.،]+$/, '').trim();
-  const books = { bukhari: index, muslim: muslimIndex as SahihIndex };
+  const books = { bukhari: index, muslim: muslimIndex };
   const questions = sahihKitabQuestions(seededRandom(3));
 
   it('the right kitab holds the bab, and no wrong one holds a bab of the same heading, in both books', () => {

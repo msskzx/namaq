@@ -5,7 +5,7 @@ import { cleanPage } from './kashshaf';
 import { clean as cleanUkbari } from './irabUkbari';
 import { FIRST_PAGE, LAST_PAGE, cleanPiece } from './sadiClean';
 import { pageBreaks, type PageBreak, type RawPage } from './bookPages';
-import sadi from '../../shared/data/quran/tafsirSadi.json';
+import { sadiEdition } from './buildTafsirSadi';
 import kashshaf from '../../shared/data/quran/kashshaf';
 import ukbari from '../../shared/data/quran/irabUkbari';
 
@@ -37,7 +37,7 @@ function pagesOf(data: Dump, keep: (piece: Piece) => boolean, cleanText: (html: 
 
 const out: Record<string, PageBreak[]> = {};
 const books: [string, string[], RawPage[]][] = [
-  ['sadi', (sadi.passages as unknown[][]).map(row => row[5] as string),
+  ['sadi', sadiEdition().data.passages.map(row => row[5]),
     pagesOf(dump('quranpedia-tafsir-book-3'), piece => piece.page! >= FIRST_PAGE && piece.page! <= LAST_PAGE, cleanPiece)],
   ['kashshaf', kashshaf.entries.map(entry => entry[6]),
     pagesOf(dump('quranpedia-tafsir-book-346'), piece => /^\d+$/.test(piece.part), cleanPage)],

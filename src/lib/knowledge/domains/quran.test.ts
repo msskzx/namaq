@@ -18,4 +18,4 @@ it('keeps canonical readings apart from partial quotations and maps each classif
   const expected = folders.flatMap(f=>f.units.flatMap(u=>u.assertions.filter(a=>['ABOUT_AYAH','REVEALED_ABOUT'].includes(a.predicate))));
   expect(links).toHaveLength(expected.length);
   for (const link of links) expect(index.has(String(link.ayah))).toBe(true);
-},20000);
+});

@@ -1,8 +1,11 @@
+import { openContent } from '../phoneContent';
 import type { Locator, Page } from '@playwright/test';
 import { num } from '../../shared/quran/arabicNumber';
 import { branchNodes, givenAnswer } from '../../shared/quiz/branchAnswers';
 import { backToQuestion, expect, firstBoxes, open, test, writeBlank, named } from './fixtures';
 import { PartyServer } from './partyServer';
+
+test.beforeAll(async () => { await openContent(); });
 
 /** Whether the element is on screen and the topmost thing at its middle, so no sheet or bar covers it. */
 async function uncovered(target: Locator) {

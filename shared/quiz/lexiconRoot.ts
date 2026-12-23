@@ -1,19 +1,19 @@
 // see docs/plans/muajam.md
-import generated from '../data/quran/words.json';
+import { wordData } from '../quran/quranData';
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
-import { corpusWords, type WordsData } from '../quran/words';
+import { corpusWords } from '../quran/words';
 import { affixForms, daggerAsAlif, rootLetters } from '../quran/normalize';
-import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, spelledHeading, mukhtarOfRoot, mukhtarPage, mukhtarPlace, mukhtarSize, mukhtarFold, mukhtarFolded } from '../lexicon/mukhtar';
+import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, spelledHeading, mukhtarOfRoot, mukhtarPage, mukhtarPlace, mukhtarFold, mukhtarFolded } from '../lexicon/mukhtar';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
+import { spelledIn } from './lexiconScan';
 
 export const LEXICON_ROOT = 'LEXICON_ROOT';
 export const LEXICON_ROOT_NAME = 'في أي مادة؟';
 
-const words = generated as unknown as WordsData;
 const WRONG = 3;
 const WEAK = new Set(['ا', 'و', 'ي', 'ء']);
 
@@ -21,19 +21,13 @@ let ayat: Map<string, BranchAyah> | undefined;
 const ayatByKey = () => (ayat ??= new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah])));
 
 type Heading = { at: number; letters: string };
-export type StoredHead = [at: number, letters: string];
 let byPair: Map<string, Heading[]> | undefined;
 const pairKey = (a: string, b: string) => (a < b ? a + b : b + a);
-
-export const rootHeads = (): StoredHead[] => Array.from({ length: mukhtarSize() }, (_, at) => {
-  const text = mukhtarHeading(at);
-  return text ? [[at, rootLetters(text)] as StoredHead] : [];
-}).flat();
 
 function heads() {
   if (!byPair) {
     byPair = new Map();
-    for (const [at, letters] of POOLS.lexicon.roots) {
+    for (const [at, letters] of pool('lexicon').roots) {
       const heading = { at, letters };
       const set = [...new Set(letters)];
       set.forEach((a, i) => set.slice(i + 1).forEach(b => byPair!.set(pairKey(a, b), [...(byPair!.get(pairKey(a, b)) ?? []), heading])));
@@ -50,12 +44,6 @@ const shared = (a: string, b: string) => {
     left.splice(at, 1);
     return true;
   }).length;
-};
-
-export const spelledIn = (root: string, surface: string) => {
-  let at = 0;
-  for (const letter of surface) if (letter === root[at]) at++;
-  return at === root.length;
 };
 
 const nearAnswer = new Map<number, Heading[]>();
@@ -104,7 +92,7 @@ const enough = (word: string, lemma: string, answer: number) => {
 type Place = { key: string; word: number; answer: number; lemma: string };
 
 function placeAt(key: string, word: number, text: string, split: string[]): Place | null {
-  const lemmas = corpusWords(key, word).flatMap(at => (split[at] ?? '').split('+')).map(lemma => words.lemmas[Number(lemma)]).filter(lemma => lemma?.[2]);
+  const lemmas = corpusWords(key, word).flatMap(at => (split[at] ?? '').split('+')).map(lemma => wordData().lemmas[Number(lemma)]).filter(lemma => lemma?.[2]);
   const roots = [...new Set(lemmas.map(lemma => lemma[2]))];
   if (roots.length !== 1) return null;
   const found = mukhtarOfRoot(roots[0]);
@@ -119,7 +107,7 @@ const placesOf = (ayah: BranchAyah) => {
   let found = placesByAyah.get(ayah.key);
   if (!found) {
     const [surah, at] = ayah.key.split(':').map(Number);
-    const split = words.ayat[surah - 1]?.[at - 1]?.split(' ') ?? [];
+    const split = wordData().ayat[surah - 1]?.[at - 1]?.split(' ') ?? [];
     placesByAyah.set(ayah.key, (found = ayah.words.flatMap((text, word) => placeAt(ayah.key, word, text, split) ?? [])));
   }
   return found;

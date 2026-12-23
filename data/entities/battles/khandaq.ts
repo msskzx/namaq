@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 /**
@@ -12,7 +13,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const khandaq = {
   kind: 'BATTLE',
   slug: 'khandaq',
-  name: 'غزوة الخندق',
+  name: names['khandaq'],
   place: { value: 'madinah', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of the Trench',
   readings: [

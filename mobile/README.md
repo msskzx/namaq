@@ -2,6 +2,14 @@
 
 The phone app is an Expo (React Native) app in this folder. The website stays in `src/`. Both use the pure logic and data in `../shared/`.
 
+## Phone content
+
+From the repository root run `npm run inputs:fetch` and `npm run phone:db` before starting Expo.
+Restart Metro when the file changes. [Build and verification](../scripts/graph/APP.md)
+covers the SQLite checks. The app opens the database through `src/lib/phoneDb.native.ts`
+on a device and `src/lib/phoneDb.ts` on the web. The [loader](src/lib/installContent.ts)
+uses the [readers](src/lib/graph/) to supply shared modules with content.
+
 ## Layout
 
 - `src/app/` holds the screens (Expo Router). `(tabs)/` holds one page stack per tab: `(home)`, `(quran)`, `(hadith)`, `(tarajim)`, `(quizzes)`, the mushaf `(read)` and the library `(library)`. A page opened from many tabs (the ayah page, a prophet's story) lives in `(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/` and opens inside the tab the person is in (`openAyahPage`, `openProphetStory` in `src/lib/ways.ts`), so the tab bar stays and back returns there. Only pages that fill the screen on purpose cover the bar (owner, 2026-11-29; `e2e/featureMap.test.ts` checks it): a scene sits in the root stack, and a quiz in progress and the group room stay in the quizzes tab, where the bar hides itself (`HIDES_BAR` in `src/lib/tabGroups.ts`), so a page opened from them opens over them. On iPhone a swipe from the right edge goes back with the page before peeking under it (`src/lib/stackOptions.ts`).

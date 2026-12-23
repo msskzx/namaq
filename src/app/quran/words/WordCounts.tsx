@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faRotateLeft, faXmark } from '@fortawesome/free-solid-svg-icons';
 import Button from '@/components/common/Button';
 import { num } from '@shared/quran/arabicNumber';
-import type { LemmaCounts } from '@/lib/quran/lemmas';
+import type { WordsData } from '@shared/quran/words';
 import { normalizeWord } from '@shared/quran/normalize';
 import { NOTE, PANEL } from '../panel';
 import WordPlaces from './WordPlaces';
@@ -20,7 +20,7 @@ const BAR = 'bg-[#50808e]';
 
 type Ranked = { word: string; count: number; root: string; rank: number; key: string };
 
-export default function WordCounts({ lemmas }: Pick<LemmaCounts, 'lemmas'>) {
+export default function WordCounts({ lemmas, ayat }: WordsData) {
   const ranked = useMemo<Ranked[]>(() => lemmas.map(([word, count, root], i) => ({ word, count, root, rank: i + 1, key: normalizeWord(word) })), [lemmas]);
   const top = () => ranked.slice(0, CHART_TOP).map(r => r.rank);
   const [chosen, setChosen] = useState<number[]>(top);
@@ -88,7 +88,7 @@ export default function WordCounts({ lemmas }: Pick<LemmaCounts, 'lemmas'>) {
         </ol>
       )}
       {bars.length > 0 && !opened && <p className={`${NOTE} mt-2`}>اضغط كلمة لترى مواضعها في القرآن.</p>}
-      {opened && <WordPlaces key={opened.rank} word={opened.word} count={opened.count} />}
+      {opened && <WordPlaces words={{ lemmas, ayat }} key={opened.rank} word={opened.word} count={opened.count} />}
     </section>
   );
 }

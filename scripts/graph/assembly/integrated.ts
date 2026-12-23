@@ -1,5 +1,4 @@
 import { initialGraph } from './core';
-export { combine } from './core';
 import { eventSlugs } from '../../../src/lib/catalog/loadCatalog';
 import { mkdirSync,renameSync,writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';

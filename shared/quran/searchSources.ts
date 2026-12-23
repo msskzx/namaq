@@ -1,5 +1,5 @@
 import surahRows from '../data/quran/surahs.json';
-import wordsData from '../data/quran/words.json';
+import { wordData } from './quranData';
 import poemData from '../tajwid/tuhfat-al-atfal.json';
 import { searchAyat } from './ayahSearch';
 import { corpusIndex as ayahIndex, warmCorpusIndex } from './corpusIndex';
@@ -7,7 +7,7 @@ import { branchInventory, distinctBranchPieces } from './branchInventory';
 import { searchSharedPhrases } from './branchSearch';
 import { curatedFor } from './curatedComparisons';
 import { STORY_EVENTS } from './prophets/stories';
-import { searchWords, type WordsData } from './words';
+import { searchWords } from './words';
 import { numberVerses, type Poem } from '../tajwid/poem';
 import { holdsTerms, type AdhkarItem, type CompareItem, type EventItem, type SearchSources, type TuhfaItem } from './searchAll';
 import { SURAH_NAMES } from './surahNames';
@@ -16,7 +16,6 @@ import { ADHKAR } from '../adhkar';
 export const GROUP_MAX = 100;
 const FIND = GROUP_MAX + 1;
 
-const words = wordsData as unknown as WordsData;
 const names: Record<number, string> = SURAH_NAMES;
 export const pairName = (a: number, b: number) => (a === b ? `سورة ${names[a]} مع نفسها` : `سورة ${names[a]} وسورة ${names[b]}`);
 
@@ -36,6 +35,7 @@ function staticLists(pairs: { a: number; b: number }[]) {
 
 // see docs/plans/search-everything.md
 export function bundledSources(pairs: { a: number; b: number }[]): SearchSources {
+  const words = wordData();
   return {
     surahs: surahRows,
     ayat: query => searchAyat(ayahIndex(), query, FIND).hits.map(hit => ({ kind: 'ayah', key: hit.key, words: hit.words, from: hit.from, to: hit.to })),

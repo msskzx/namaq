@@ -1,0 +1,162 @@
+import { savedBookText } from '../../../../shared/bookText';
+import type { ChoiceQuestion } from '../../../../shared/quiz/choiceKinds';
+import { installSira } from '../../../../shared/quiz/sira';
+import { KIND_NAMES, type AppBattle, type AppCite, type AppCited, type AppPersonLink } from '../../../../shared/battles/battle';
+import { installQuotes } from '../../../../shared/hadith/siyarQuoteText';
+import { installHistory, type History } from '../../../../shared/history';
+import type { AppLife, AppLifeEntry } from '../../../../shared/events/life';
+import type { GraphDb } from './db';
+import { graphEvents, type GraphEvent } from './events';
+import { graphStories } from './stories';
+import { anchored, historyCites, siyar } from './historyCites';
+import { storyView } from './historyStories';
+
+type Sources = Awaited<ReturnType<typeof historyCites>>;
+const slug = (id: string): string => JSON.parse(id)[1];
+
+function stated<T extends string | number>(event: GraphEvent, key: string, sources: Sources): AppCited<T> | undefined {
+  const readings = event.facts.filter(f => f.predicate === 'event.' + key)
+    .flatMap(f => f.evidence.map(ref => ({ value: f.value, ref })));
+  const first = readings.find(r => !sources.disputed(r.ref));
+  if (!first) return;
+  const alternatives = readings.filter(r => sources.disputed(r.ref) || r.value !== first.value).map(r => r.ref);
+  const covered = new Set<string>();
+  const summaries = (event.summaries ?? []).flatMap(({ text, refs }) => {
+    const selected = refs.filter(ref => alternatives.includes(ref));
+    if (!selected.length || selected.length !== refs.length) return [];
+    for (const ref of selected) covered.add(ref);
+    return [{ text, refs: sources.refs(selected) }];
+  });
+  const others = summaries.concat(alternatives.filter(ref => !covered.has(ref)).map(ref => {
+    const refs = sources.refs([ref]);
+    return { text: refs.map(r => r.text).join(' '), refs };
+  }));
+  const refs = sources.refs(readings.filter(r => !sources.disputed(r.ref) && r.value === first.value).map(r => r.ref));
+  if (!refs.length) throw Error('Missing event source ' + event.id + ' ' + key);
+  return { value: first.value as T, refs, ...(others.length && { others }) };
+}
+
+function date(event: GraphEvent, sources: Sources): AppLifeEntry['year'] {
+  const year = stated<number | string>(event, 'year', sources);
+  if (year && typeof year.value === 'number') return { ...year, value: year.value };
+  if (event.heading) return { value: event.heading.value, refs: event.heading.sources.map(s => ({
+    cite: [s.book, s.at].join('، '), text: s.quote!, url: s.url,
+  })) };
+  if (event.context) return { contextual: true, value: event.context.year, refs: event.context.sources.map(anchored) };
+}
+
+function battleView(event: GraphEvent, sources: Sources, places: History['places'], person: (slug: string) => AppPersonLink,
+  year?: AppCited<number>): AppBattle {
+  const { grouping, pin, pinEdge } = event;
+  const kind = stated<string>(event, 'kind', sources) ?? (grouping && { value: grouping.value, refs: grouping.sources.map(anchored) });
+  const site = pin && places[slug(pin)];
+  const tie = event.links.find(r => r.id === pinEdge && r.target === pin && r.kind === 'event.place');
+  if (pin && !site || pinEdge && !tie) throw Error('Detached map pin ' + event.id);
+  const people = event.roster.map(row => ({ ...row, link: {
+    ...person(slug(row.person)), ...(row.disputed && { disputed: true as const }),
+  } })).sort((a, b) => a.link.name.localeCompare(b.link.name, 'ar'));
+  const present = (side: string | null) => people.filter(p => !p.killed && p.side === side).map(p => p.link);
+  const sides = [...new Set(people.flatMap(p => !p.killed && p.side ? [p.side] : []))]
+    .map(side => ({ beside: person(slug(side)), present: present(side) })).sort((a, b) => a.beside.name.localeCompare(b.beside.name, 'ar'));
+  const count = (key: string) => stated<number>(event, key, sources);
+  return {
+    slug: slug(event.id), name: event.label, year, kind: kind && { ...kind, value: KIND_NAMES[kind.value] },
+    place: site ? { ...site, quote: site.refs.find(ref => ref.text), tied: !!tie, refs: [...sources.refs(tie?.evidence ?? []), ...site.refs] } : undefined,
+    counts: { muslims: count('force.muslims'), others: count('force.others'), muslimsKilled: count('killed.muslims'), othersKilled: count('killed.others') },
+    martyrs: people.filter(p => p.killed).map(p => p.link), present: present(null), ...(sides.length && { sides }),
+    moments: event.moments.map(m => {
+      const pages = [...m.chain, ...m.quote, ...m.grading];
+      const words = (parts: typeof pages) => parts.map(p => p.text).join(' ');
+      return { title: m.title, people: m.people.map(id => person(slug(id))), isnad: words(m.chain) || undefined,
+        quote: words(m.quote), grading: words(m.grading), url: pages[0].url,
+        cite: siyar(m.volume, pages[0].page, '', pages[pages.length - 1].page).cite };
+    }),
+  };
+}
+
+function lifeOf(events: GraphEvent[], stories: History['stories'], sources: Sources): AppLife {
+  const life: AppLife = {};
+  const narrative = new Map(stories.map(s => [s.slug, s]));
+  for (const event of events) {
+    const kind = event.category;
+    const id = slug(event.id);
+    const story = narrative.get(id);
+    const placement = story?.when?.pages[0];
+    const year = date(event, sources) ?? (typeof placement === 'number' && { value: placement, refs: story!.when!.refs });
+    if (!year && !story) continue;
+    const attendees = new Map(event.roster.map(p => [p.person, p]));
+    const people = new Map<string, AppCite[]>();
+    for (const edge of event.links) {
+      if (kind === 'battle' ? !attendees.get(edge.source)?.edges.includes(edge.id) : edge.kind !== 'INVOLVED_IN') continue;
+      const person = slug(edge.source);
+      const refs = people.get(person) ?? [];
+      for (const ref of sources.refs(edge.evidence)) {
+        if (!refs.some(r => r.cite === ref.cite && r.text === ref.text && r.url === ref.url)) refs.push(ref);
+      }
+      people.set(person, refs);
+    }
+    for (const [person, refs] of people) {
+      if (!refs.length) throw Error('Missing life source ' + person + ' ' + id);
+      const member = kind === 'battle' ? attendees.get(JSON.stringify(['PERSON', person])) : undefined;
+      (life[person] ??= []).push({
+        slug: id, name: event.label, kind, refs, ...(year && { year }), ...(!year && placement === 'before' && { before: true }),
+        ...(member && { role: member.killed ? 'استشهد فيها' : 'شهدها', ...(member.disputed && { disputed: true as const }) }),
+      });
+    }
+  }
+  const rank = (entry: AppLife[string][number]) => entry.year?.value ?? (entry.before ? 0 : Infinity);
+  for (const entries of Object.values(life)) entries.sort((a, b) => rank(a) - rank(b));
+  return life;
+}
+
+export async function readHistory(db: GraphDb): Promise<History> {
+  const events = graphEvents(db);
+  const narratives = graphStories(db);
+  const names = await events.names();
+  function person(slug: string) {
+    const identity = names.get(JSON.stringify(['PERSON', slug]));
+    if (!identity) throw Error('Missing history name ' + slug);
+    return { slug, ...identity };
+  }
+  const { events: records, places: locations } = await events.all();
+  const refs = new Set<string>();
+  for (const event of records) {
+    for (const fact of event.facts) for (const ref of fact.evidence) refs.add(ref);
+    for (const edge of event.links) {
+      if (edge.kind === 'event.place' || edge.kind === 'INVOLVED_IN' || event.roster.some(p => p.edges.includes(edge.id))) {
+        for (const ref of edge.evidence) refs.add(ref);
+      }
+    }
+  }
+  const mapped = [];
+  for (const place of locations) {
+    const { id } = place;
+    const get = (predicate: string) => place.facts.find(f => f.predicate === predicate)?.value;
+    const name = get('name.full'), lon = get('longitude'), lat = get('latitude');
+    if (typeof name !== 'string' || typeof lon !== 'number' || typeof lat !== 'number') continue;
+    for (const ref of place.attestations) refs.add(ref);
+    mapped.push({ id, name, lon, lat, refs: place.attestations });
+  }
+  const selected = await narratives.all();
+  const reports = new Map(selected.flatMap(s => s.reports.map(r => [r.id, r] as const)));
+  const sources = await historyCites(db, refs, reports);
+  const places: History['places'] = {};
+  for (const place of mapped) places[slug(place.id)] = {
+    name: place.name, at: [place.lon, place.lat], refs: sources.refs(place.refs),
+  };
+  const battles = records.filter(e => e.category === 'battle').map(e => battleView(e, sources, places, person, date(e, sources)))
+    .sort((a, b) => (a.year?.value ?? Infinity) - (b.year?.value ?? Infinity) || a.name.localeCompare(b.name, 'ar'));
+  const byId = new Map(records.map(e => [e.id, e]));
+  const years = (event: string) => sources.refs(byId.get(event)!.years.map(y => y.ref));
+  const stories = selected.map(story => storyView(story, byId.get(story.event)!, person, years));
+  return { battles, stories, places, life: lifeOf(records, stories, sources) };
+}
+
+export async function loadHistory(db: GraphDb) {
+  const views = await readHistory(db);
+  const selected = await db.getAllAsync<{ record: string }>('SELECT record FROM history_quiz ORDER BY rowid');
+  installSira(selected.map(row => JSON.parse(row.record, savedBookText) as ChoiceQuestion));
+  const quotes = await db.getAllAsync<{ page: string; passages: string }>('SELECT page, passages FROM siyar_quote');
+  installQuotes(Object.fromEntries(quotes.map(row => [row.page, JSON.parse(row.passages)])));
+  installHistory(views);
+}

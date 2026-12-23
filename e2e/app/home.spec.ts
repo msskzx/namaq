@@ -15,6 +15,9 @@ import { compareMatrixOnly } from '../../shared/quran/compareViews';
 import type { StoredCards } from '../../shared/quran/compareCards';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { FEED_QUIZ_NAMES } from '../../shared/quiz/feedQuiz';
+import { openContent } from '../phoneContent';
+
+test.beforeAll(async () => { await openContent(); });
 
 test.describe('a new user', () => {
   test('home shows the few buttons, the reading card with the date, and the feed', async ({ page }) => {
@@ -789,7 +792,8 @@ test.describe('a returning user', () => {
   test('a saved ayah opens its own page from «افتح», with its tafsir and the mushaf one tap away', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
-    await page.getByRole('button', { name: 'افتح صفحة الآية' }).first().click();
+    await page.getByRole('tab', { name: 'المحفوظات', exact: true }).click();
+    await page.getByRole('button', { name: 'افتح صفحة الآية', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'التفسير', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'في المصحف' }).filter({ visible: true }).click();
     await mushafAt(page, '2:255', 42);

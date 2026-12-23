@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 // Eight Muhajirun as far as al-Khuwwar, then back. al-Waqidi places a banner
@@ -5,7 +6,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const sariyyahSaadIbnAbiWaqqas = {
   kind: 'BATTLE',
   slug: 'sariyyah-saad-ibn-abi-waqqas',
-  name: 'سرية سعد بن أبي وقاص',
+  name: names['sariyyah-saad-ibn-abi-waqqas'],
   nameTransliterated: 'The Expedition of Sad ibn Abi Waqqas',
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['saad/sariyyah'] },

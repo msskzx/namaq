@@ -1,48 +1,31 @@
-// The phone app's people (owner, 2026-11-18): the app reads only the new model, so a person is in the app once the
-// entry is converted under data/works. Each value keeps the book's words, its pages and who says it.
-// scripts/model/buildAppPeople.ts writes shared/data/tarajim/people.json; shared/tarajim.ts has the shape.
+import { nominativeName, nasabFromChild, nasabOf, parentSex, strip } from './nasab';
+import { nominative, reportLead, sayerName } from './reportLead';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bareName } from '@shared/tarajimLine';
 import { OTHER_WORKS, PROPHET_NAME, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
 import { identityRoot, loadIdentities, loadTitles, titleRoot } from '../catalog/identity';
 import type { Catalog } from '../catalog/types';
-import { personTies, withDatabase, type PersonTie } from './buildDatabase';
-import { loadModel } from './load';
-import { agentOfMention, profilesFromModel, type ProfileEntry } from './profile';
+import type { PersonTie } from './buildDatabase';
+import { agentOfMention, type ProfileEntry } from './profile';
 import { locateSpanRecord, renderSpanRecord } from './render';
 import { matchForm } from './span';
-import type { SpanRecord, WorkFolder } from './types';
-import { loadStorePage } from '../history/sourceStore';
+import type { WorkFolder } from './types';
 import { quoteOf, SHARE_OPEN, sahihByNumber, sahihOfFact } from './sahihNotes';
 import type { SahihBook } from '../catalog/sahihText';
 import { sexesInText, type Sex } from './sexInText';
 
-const IBN = /^(?:ابن|بن|بنت|ابنة)$/u;
-// A nisba after the last name («الهاشمية», «القرشي») is not a father.
-const KUNYA = /^(?:أبو|ابو|أم|ام)$/u;
-/** The first word of a name of two words: «عبد الله», «أبي طالب». */
-const COMPOUND = /^(?:عبد|أبي|ابي|أبو|ابو|أم|ام|ذي|ذو)$/u;
-const NISBA = /^ال\S+(?:ي|ية)$/u;
-const strip = (text: string) => text.replace(/[ً-ْٰـ]/g, '');
+export { nasabFromChild, nasabOf } from './nasab';
 // Shamela types Latin commas inside Arabic text; the app shows the Arabic mark.
 const arabicCommas = (text: string) => text.replace(/,/g, '،');
-// A one-word sayer printed in the accusative after «سمعت» («سمعت أنسا») is named in the nominative: «أنس».
-// Names that end in a long alif or a hamza («زكريا», «عطاء») are left as printed.
 // The book's author, marked so he is named only beside another sayer: alone, an empty line already reads as his.
 const AUTHOR = '\u0000author';
 /**
  * A one-word name printed in the accusative with tanwin («سموه عَمْراً») in the nominative: «عَمْرو». Only «عمرو» takes
  * tanwin of the two, since «عُمَر» is diptote, so a tanwin «عمر» is always «عمرو».
  */
-export const nominativeName = (text: string) => {
-  const m = /^([^\s]+?)(?:ًا|اً)$/u.exec(text.trim());
-  if (!m) return text;
-  return strip(m[1]) === 'عمر' ? `${m[1]}و` : m[1];
-};
+export {nominativeName} from './nasab';
 // A kunya after «عن» or «حدثنا» («عن أبي هريرة») is named as it is said alone: «أبو هريرة».
-const nominative = (text: string) => text.replace(/^(?:أبي|أبا|ابي|ابا)(?=\s)/u, 'أبو').replace(/^(?:ذي|ذا)(?=\s)/u, 'ذو');
-const sayerName = (text: string) => nominative(/^[^\s]{2,}[^\sيءى]ا$/u.test(text) ? text.slice(0, -1) : text);
 
 /**
  * The fathers in a full name as printed, from the person up: «الزبير بن العوام بن خويلد» → الزبير، العوام، خويلد.
@@ -66,37 +49,6 @@ export function shortName(nasab: string[], sex?: string) {
   return nasab.slice(0, 2).join(sex === 'FEMALE' ? ' بنت ' : ' بن ');
 }
 
-export function nasabOf(fullName: string) {
-  // «،» stays a word: the book closes an aside with it. An aside between dashes («بن سالم - وسالم هو الذي يقال له
-  // الحبلى - بن غنم») is no name.
-  const words = fullName.replace(/\s[-–]\s[^-–]*\s[-–]\s/gu, ' ').replace(/[.]/gu, ' ').replace(/[،,]/gu, ' ، ').trim().split(/\s+/u).filter(Boolean);
-  const names: string[][] = [[]];
-  for (let i = 0; i < words.length; i += 1) {
-    const bare = strip(words[i]);
-    if (bare === '،') continue;
-    // An aside runs to the next «،» or «بن», however many words the names in it have.
-    if (bare === 'واسمه' || bare === 'واسمها' || bare === 'واسم') {
-      while (i + 1 < words.length && words[i + 1] !== '،' && !IBN.test(strip(words[i + 1]))) i += 1;
-      continue;
-    }
-    // A kunya after a father's name is not a father either: «سليمان بن صرد أبو مطرف الخزاعي».
-    // Only the nominative «أبو» marks it; inside a nasab a father is «بن أبي …».
-    if (/^[أا]بو$/u.test(bare) && names.length > 1 && names[names.length - 1].length > 0) {
-      while (i + 1 < words.length && words[i + 1] !== '،' && !IBN.test(strip(words[i + 1]))) i += 1;
-      continue;
-    }
-    if (IBN.test(bare)) names.push([]);
-    else if (!(names[names.length - 1].length > 0 && NISBA.test(bare))) names[names.length - 1].push(words[i]);
-  }
-  // A heading that opens with a kunya and a forefather before the name («أبو عبيدة بن الجراح عامر بن عبد الله»): «بن
-  // الجراح» there is the shorthand, not the father, so the line goes on from the name's own fathers.
-  if (names.length > 2 && KUNYA.test(strip(names[0][0] ?? '')) && names[1].length > 1 && !COMPOUND.test(strip(names[1][0]))) names.splice(1, 1);
-  // A name with no «بن» at all (al-Abbas's entry is headed «العباس عم رسول الله») names no fathers: the name alone.
-  // A kunya stays whole («أبو ثعلبة الخشني» is «أبو ثعلبة»).
-  if (names.length === 1) return words.length ? [KUNYA.test(strip(words[0])) && words[1] ? `${words[0]} ${words[1]}` : words[0]] : [];
-  return names.map((name) => name.join(' ')).filter(Boolean);
-}
-
 // The name as al-Dhahabi vowels it (owner, 2026-12-06: names follow the book's vowelling): the words that open his own
 // line, or another of his names, when they are the name itself. A line in the genitive or accusative («جَعْفَرِ بنِ …»,
 // read after a word before it) is no heading, and a name the book never opens a line with stays as it is.
@@ -112,41 +64,10 @@ export function vowelledName(person: AppPerson): Pick<AppPerson, 'vowelled'> | R
   return {};
 }
 
-const bareNasab = (nasab: string[]) => nasab.map((name) => strip(name));
-
-// Al-Dhahabi gives a family's nasab once, in the first entry of the family, and does not repeat it: Suhayl ibn Amr's
-// own entry reads «سُهَيْلُ بنُ عَمْرٍو», his son Abu Jandal's, two entries before, runs on to Fihr. A line that is only
-// the name reads on in a child's line, as printed there (its case endings kept), with that child's page. The cut ends
-// at the chain's last father: a nisba after it («الهَاشِمِيُّ», in the child's case) is the child's.
-export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>): Pick<AppPerson, 'fullName' | 'nasab'> | Record<string, never> {
-  if (!person.fullName || bareName(person.fullName.text) !== bareName(person.name)) return {};
-  const own = bareNasab(person.nasab);
-  for (const link of person.children) {
-    const child = people.get(link.slug)?.fullName;
-    if (!child) continue;
-    const words = child.text.split(/\s+/u);
-    const ibn = words.findIndex((word) => IBN.test(strip(word)));
-    if (ibn < 0) continue;
-    const childNasab = nasabOf(child.text);
-    const last = strip(childNasab.at(-1) ?? '').split(' ').at(-1);
-    const tail = words.slice(ibn + 1);
-    while (tail.length && strip(tail.at(-1)!) !== last) tail.pop();
-    const text = tail.join(' ');
-    const nasab = nasabOf(text);
-    const read = bareNasab(nasab);
-    if (nasab.length <= own.length || own.some((name, i) => read[i] !== name)) continue;
-    if (bareNasab(childNasab).slice(1).join(' ') !== read.join(' ')) continue;
-    return { fullName: { ...child, text }, nasab };
-  }
-  return {};
-}
-
-export const VIRTUE_SAHIH_FILE = 'shared/data/tarajim/virtueSahih.json';
+export const VIRTUE_SAHIH_FILE = 'data/graph/decisions/virtueSahih.json';
 const VIRTUE_SAHIH = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, { book: SahihBook; n: number }>; siyar: Record<string, string>; byNote: Record<string, string> };
-export const VIRTUE_NOT_PRAISE_FILE = 'shared/data/tarajim/virtueNotPraise.json';
+export const VIRTUE_NOT_PRAISE_FILE = 'data/graph/decisions/virtueNotPraise.json';
 const NOT_PRAISE = new Set(Object.keys((JSON.parse(readFileSync(VIRTUE_NOT_PRAISE_FILE, 'utf8')) as { plain: Record<string, string> }).plain));
-const OPENING_MARK = /[\s(«"]+$/u;
-const PAGES_A_LEAD_RUNS = 2;
 const SAHIH_PREDICATES = new Set<ProfileEntry['predicate']>(['virtue', 'REVEALED_ABOUT', 'ABOUT_AYAH']);
 
 // see docs/person-ties.md
@@ -157,21 +78,7 @@ export function cousinSide(entry: Pick<ProfileEntry,'word'>, own: boolean): Pick
   return { kin: ofLinked || base === 'amm' ? base : 'khal' };
 }
 
-type Located = ReturnType<typeof locateSpanRecord>;
-
-// see docs/person-tarjama.md
-function reportLead(root: string, folder: WorkFolder, chain: SpanRecord, first: SpanRecord, said: Located, told: Located): string | undefined {
-  if (said.key === told.key) return said.end <= told.start ? said.body.slice(said.start, told.start) : undefined;
-  const [fromPage, toPage] = [Number(chain.page), Number(first.page)];
-  if (!(toPage > fromPage && toPage - fromPage <= PAGES_A_LEAD_RUNS)) return undefined;
-  const witness = folder.witnesses.find((w) => w.edition === chain.edition)!;
-  const between = Array.from({ length: toPage - fromPage - 1 }, (_, i) => loadStorePage(root, witness.slug, chain.volume, String(fromPage + 1 + i))?.body);
-  if (between.some((body) => body == null)) return undefined;
-  return [said.body.slice(said.start), ...between, told.body.slice(0, told.start)].join(' ');
-}
-
-export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', identities = loadIdentities(join(root, identityRoot)), titleEntities = loadTitles(join(root, titleRoot)), ties = withDatabase(catalog, personTies)): AppPerson[] {
-  const profiles = profilesFromModel(folders, root);
+export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: PersonTie[], folders: WorkFolder[], catalog: Pick<Catalog, 'battles' | 'events'>, root = '.', identities = loadIdentities(join(root, identityRoot)), titleEntities = loadTitles(join(root, titleRoot))): AppPerson[] {
   const spans = new Map(folders.flatMap((folder) => folder.units.flatMap((file) => file.spans.map((span) => [span.id + '@' + file.unit.id, span] as const))));
   const units = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, file] as const)));
   const folderOf = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, folder] as const)));
@@ -234,21 +141,19 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     const exact = file.mentions.find((m) => m.id === identification.mention)?.exact;
     if (identification.agent && exact && !mentioned.has(identification.agent)) mentioned.set(identification.agent, exact);
   }
-  // Links others' entries state toward this person (their CHILD_OF is this person's child, and so on), from the build
-  // database's person_tie view, in the order the profiles meet their sayers.
   const byAssertion = new Map([...profiles.values()].flat().map((entry) => [`${entry.unit}#${entry.assertionId}`, entry]));
   const towards = new Map<string, PersonTie[]>();
   const seen = new Map([...profiles.keys()].map((slug, index) => [slug, index]));
   const sayer = (tie: PersonTie) => {
     const index = seen.get(tie.subject);
-    if (index === undefined) throw new Error(`${tie.unit}#${tie.assertion}: the build database's person_tie row names ${tie.subject}, whom no profile holds (docs/data-pipelines.md)`);
+    if (index === undefined) throw new Error(`${tie.unit}#${tie.assertion}: the selected tie names ${tie.subject}, whom no profile holds (docs/data-pipelines.md)`);
     return index;
   };
   for (const tie of [...ties].sort((a, b) => sayer(a) - sayer(b))) towards.set(`${tie.object} ${tie.predicate}`, [...(towards.get(`${tie.object} ${tie.predicate}`) ?? []), tie]);
   const reverse = (slug: string, predicate: ProfileEntry['predicate']) => (towards.get(`${slug} ${predicate}`) ?? [])
     .map((tie) => {
       const entry = byAssertion.get(`${tie.unit}#${tie.assertion}`);
-      if (!entry) throw new Error(`${tie.unit}#${tie.assertion}: the build database's person_tie row has no profile entry (docs/data-pipelines.md)`);
+      if (!entry) throw new Error(`${tie.unit}#${tie.assertion}: the selected tie has no profile entry (docs/data-pipelines.md)`);
       return { other: tie.subject, entry };
     });
 
@@ -343,8 +248,9 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       if (!chain || !first || chain.layer !== 'MAIN' || first.layer !== 'MAIN' || chain.volume !== first.volume) return {};
       const folder = folderOf.get(entry.unit)!;
       const [said, told] = [locateSpanRecord(folder, chain, root), locateSpanRecord(folder, first, root)];
-      const lead = reportLead(root, folder, chain, first, said, told);
-      return lead === undefined ? {} : { isnad: arabicCommas(matchForm(lead).replace(OPENING_MARK, '').trim()) };
+      const source = folder.witnesses.find(w => w.edition === chain.edition)!.slug;
+      const lead = reportLead(root, source, chain, first, said, told);
+      return lead === undefined ? {} : { isnad: lead };
     };
     // A report the Sahih gives, in its words (owner, 2026-11-25): virtues and what was revealed about him, the sayings
     // the page quotes; a name, a date or a tie stays al-Dhahabi's.
@@ -426,13 +332,7 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     const fullName = facts('name.full')[0];
     // A parent no word round their mentions sexes is the father when the child's printed name runs on to him («عدي بن
     // حاتم»), or when the tie's own sentence names him so («واسم أبيه: جحدر» «وقيل: بجدد»).
-    const parentSex = (parent: PersonLink, nasab: string[]): { sex?: Sex } => {
-      if (nasab.length > 1 && strip(parent.name).split(/\s+/u)[0] === strip(nasab[1])) return { sex: 'MALE' };
-      const said = strip(parent.text);
-      const father = /(?:^|\s)و?(?:أبيه|أبوه|أبيها|أبوها)(?=[\s:،؛]|$)/u.test(said);
-      const mother = /(?:^|\s)و?(?:أمه|أمها)(?=[\s:،؛]|$)/u.test(said);
-      return father === mother ? {} : { sex: father ? 'MALE' : 'FEMALE' };
-    };
+
     const sex = of('sex')[0]?.classified;
     const pages = file.spans.filter((span) => span.layer === 'MAIN');
     const sorted = [...pages].sort((a, b) => a.volume - b.volume || Number(a.page) - Number(b.page));

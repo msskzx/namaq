@@ -1,8 +1,6 @@
-import data from '../data/quran/qiraat.json';
+import { readingData } from './quranData';
 import type { WordDifference } from './qiraat';
 
-const ayat = (data as unknown as { ayat: Record<string, WordDifference[]> }).ayat;
-
-export const qiraatOf = (key: string): WordDifference[] => ayat[key] ?? [];
-export const hasQiraat = (key: string) => key in ayat;
-export const qiraatAyat = (): string[] => Object.keys(ayat);
+export const qiraatOf = (key: string): WordDifference[] => readingData().get(key) ?? [];
+export const hasQiraat = (key: string) => readingData().has(key);
+export const qiraatAyat = (): string[] => [...readingData().keys()];

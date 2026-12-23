@@ -48,6 +48,9 @@ describe('values read back from the phone', () => {
 
 describe('leaving the app', () => {
   it('writes the solo run still waiting on a typing pause', async () => {
+    const { openContent, phoneDb } = await import('../../../scripts/graph/openContent');
+    await openContent();
+    phoneDb.close();
     const solo = await import('./soloStore');
     const { leave } = await import('./storage');
     solo.setRun({ settings: {}, questions: [], typed: [], checked: [], current: 0, submitted: false } as never);

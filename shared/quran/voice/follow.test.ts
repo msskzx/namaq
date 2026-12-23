@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { printedPages } from '../quranData';
 import { describe, expect, it } from 'vitest';
 import type { MushafPage } from '../readerPage';
 import { ayahWordsOf, wordsOnly } from '../quranText/ayahWords';
@@ -7,7 +6,7 @@ import { followRecitation } from './follow';
 import { expectedSounds } from './spoken';
 import recorded from './heard.fixture.json';
 
-const pages: MushafPage[] = Array.from({ length: 604 }, (_, at) => JSON.parse(readFileSync(join(__dirname, `../../data/quran/mushaf/${at + 1}.json`), 'utf8')));
+const pages: MushafPage[] = printedPages();
 const quran = ayahWordsOf(pages);
 const wordsOf = (...keys: string[]) => keys.flatMap(key => wordsOnly(quran[key]));
 const heardOf = (reciter: string, ...ayat: string[]) => recorded.runs.find(run => run.reciter === reciter && run.ayat.join() === ayat.join())!.heard;

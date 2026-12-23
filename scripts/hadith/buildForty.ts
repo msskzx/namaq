@@ -1,6 +1,5 @@
 // see docs/audits/2026-11-18-hadith-sources.md
 import { readFileSync } from 'node:fs';
-import { type Outputs, writeBuild } from '../build/manifest';
 import { pinnedJson, readLock } from '../inputs/pinned';
 
 import { COLLECTOR, type AppForty, type AppIsnad, type FortyGrade, type FortyRecord } from '../../shared/hadith';
@@ -117,6 +116,10 @@ function numberedRecord(key: RecordBook, book: string, n: number, near?: string)
 const ROUTE_HEAD = '((?:[٠-٩]+ ?)?(?:- )?(?:م(?: [٠-٩]+)? ?)?(?:- )?)\\(';
 const NEXT_ROUTE = new RegExp(`(?:^|\\n|⟧)\\s*(?:${ROUTE_HEAD}[٠-٩]+\\)(?: -)?\\s|⟪باب⟫)`, 'm');
 
+export function matchesRoute(route: string | undefined, keep?: string[]) {
+  return !keep || (route !== undefined && keep.includes(route));
+}
+
 export function muslimRoutes(book: string, n: number, keep?: string[]) {
   const re = new RegExp(`(?:^|\\n|⟧)\\s*${ROUTE_HEAD}${ar(n)}\\)(?: -)?\\s`, 'g');
   const routes = [...book.matchAll(re)].map(m => {
@@ -126,7 +129,7 @@ export function muslimRoutes(book: string, n: number, keep?: string[]) {
     const { text, shamela, volume, pages } = cut(book, start, next < 0 ? book.length : from + next);
     const route = m[1].replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
     return { book: 'muslim', number: n, route, shamela, volume, pages, text };
-  }).filter(r => !keep || keep.includes(r.route)).sort((a, b) => (keep ? keep.indexOf(a.route) - keep.indexOf(b.route) : 0));
+  }).filter(r => matchesRoute(r.route, keep)).sort((a, b) => (keep ? keep.indexOf(a.route) - keep.indexOf(b.route) : 0));
   if (!routes.length) throw new Error(`Muslim ${n} not found`);
   return routes;
 }
@@ -154,7 +157,7 @@ interface MapEntry {
   others?: OtherRef[]; grades?: GradeRef[]; partial?: boolean; note?: string;
   source?: 'ibnrajab';
 }
-const refOf = (ref: Ref) => (typeof ref === 'number' ? { n: ref } : ref);
+export const refOf = (ref: Ref) => (typeof ref === 'number' ? { n: ref } : ref);
 
 interface Paragraph { text: string; volume: number; page: number; shamela: number; turns?: { at: number; page: number }[] }
 const ENDS = /[.:؟!»"\])﴾]$/;
@@ -222,8 +225,12 @@ function gradesOf(n: number, refs: GradeRef[], nawawi: { text: string; pages: nu
   });
 }
 
+export function fortyMap() {
+  return (JSON.parse(readFileSync('data/hadith/forty-map.json', 'utf8')) as { entries: MapEntry[] }).entries;
+}
+
 export function buildForty() {
-  const map = JSON.parse(readFileSync('data/hadith/forty-map.json', 'utf8')) as { entries: MapEntry[] };
+  const map = fortyMap();
   const nawawi = nawawiEntries(load(BOOKS.nawawi.id));
   if (nawawi.length !== 42) throw new Error(`al-Nawawi: ${nawawi.length} entries, not 42`);
   const bukhari = joined(load(BOOKS.bukhari.id));
@@ -239,7 +246,7 @@ export function buildForty() {
     return { n: chapter.n, heading: chapter.heading, volume: first.volume, shamela: first.shamela, pages: [first.page, ...(first.turns ?? []).map(turn => turn.page)], text: first.text };
   });
   const entries = [...nawawi, ...added].map(entry => {
-    const m = map.entries.find(e => e.n === entry.n);
+    const m = map.find(e => e.n === entry.n);
     if (!m) throw new Error(`al-Nawawi ${entry.n} is not in forty-map.json`);
     const text = (m.errata ?? []).reduce((now, [wrong, right]) => {
       if (!now.includes(wrong)) throw new Error(`al-Nawawi ${entry.n}: erratum «${wrong}» not found`);
@@ -300,14 +307,3 @@ export function appForty(built: Built): AppForty {
     }),
   };
 }
-
-export function fortyOutputs(): Outputs {
-  const { ibnRajab, ...built } = buildForty();
-  return {
-    'data/hadith/forty.json': `${JSON.stringify(built, null, 1)}\n`,
-    'shared/data/hadith/forty.json': `${JSON.stringify(appForty(built))}\n`,
-    'shared/data/hadith/ibnRajab.json': `${JSON.stringify(ibnRajab)}\n`,
-  };
-}
-
-if (process.argv[1]?.endsWith('buildForty.ts')) writeBuild('hadith:forty', ['data/hadith/forty-map.json'], fortyOutputs);

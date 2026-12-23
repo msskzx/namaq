@@ -1,12 +1,20 @@
 import { expect, innerHeight, open, shown, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
-import stories from '../../shared/data/events/stories.json';
-import type { AppStory } from '../../shared/stories/story';
+import { stories, openContent } from '../phoneContent';
 import { storyOrder, storyPages } from '../../shared/stories/pages';
 
-// The sira stories (owner, 2026-11-18): from the tarajim tab, «قصص السيرة», and a story whole as the source tells
-// it, in moments, with the ayat recited in full in the mushaf's lines and the source's other reports folded
-// (shared/data/events/stories.json).
+test.beforeAll(async () => { await openContent(); });
+
+test('a page turn keeps the words of a speech bubble and the plain report together', async ({ page }) => {
+  await open(page, '/story?slug=islam-of-abu-dharr');
+  for (const tabName of ['الرسم', 'النص']) {
+    await page.getByRole('tab', { name: tabName, exact: true }).click();
+    const words = page.getByText(/ممن\s+أنت؟/).first();
+    await expect(words).toBeAttached();
+    expect(await words.textContent()).toContain('ممن أنت؟');
+  }
+});
+
 test('the tarajim tab lists the sira stories, and Utbah\'s opens whole with Fussilat 1-13 and the other reports folded', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
@@ -35,7 +43,7 @@ test('the tarajim tab lists the sira stories, and Utbah\'s opens whole with Fuss
 // speaker's bubble in his colour, with no name over it (owner, 2026-12-02: colour only, the chips name them); «النص» is the
 // source's text as printed. Owner, 2026-12-02: the chain is never cut, so both show it whole, before the story.
 test('Dimad\'s story is drawn by speaker under its whole chain, and «النص» shows it as Muslim prints it', async ({ page }) => {
-  const report = (stories as AppStory[]).find(story => story.slug === 'islam-of-dimad')!.reports[0];
+  const report = stories.find(story => story.slug === 'islam-of-dimad')!.reports[0];
   const chain = report.isnad!.slice(0, 30);
   const saying = report.moments.flatMap(moment => moment.turns ?? []).find(turn => turn.speaker?.name === 'ضماد')!.text;
   await open(page, '/story?slug=islam-of-dimad');
@@ -103,7 +111,7 @@ test('a drawn story is shared as several pictures', async ({ page }) => {
 });
 
 test('a story swipes to the next one in the list, and the address follows it (owner, 2026-12-04)', async ({ page }) => {
-  const order = storyOrder(storyPages(stories as AppStory[]));
+  const order = storyOrder(storyPages(stories));
   const [first, next] = order;
   await open(page, `/story?slug=${first.slug}`);
   await expect(page.getByRole('heading', { name: first.name })).toBeVisible();
@@ -152,7 +160,7 @@ test('a story saved from its page comes up in «مدونتي»', async ({ page }
 
 // One home per content (owner, 2026-12-18; go 2026-12-20): a story told by a Sahih report stops at the card cap, and «افتح» goes to the report's home, the Sahih hadith page.
 test('a story\'s Sahih report is capped and opens the Sahih page', async ({ page }) => {
-  const report = (stories as AppStory[]).find(story => story.slug === 'islam-of-dimad')!.reports[0];
+  const report = stories.find(story => story.slug === 'islam-of-dimad')!.reports[0];
   await open(page, '/story?slug=islam-of-dimad');
   const go = page.getByRole('button', { name: `افتح ${report.cite}`, exact: true }).first();
   await go.scrollIntoViewIfNeeded();
@@ -165,7 +173,7 @@ test('a story\'s Sahih report is capped and opens the Sahih page', async ({ page
 // Owner, 2026-12-22: «Clicking does not open», on the hadith of «جرير وذو عمرو». A card opens from its words, not only from «افتح».
 for (const slug of ['jarir-and-dhu-amr', 'islam-of-dimad']) {
   test(`a tap on the words of the hadith in ${slug} opens its page`, async ({ page }) => {
-    const report = (stories as AppStory[]).find(story => story.slug === slug)!.reports[0];
+    const report = stories.find(story => story.slug === slug)!.reports[0];
     const [, book, n] = /sunnah\.com\/(\w+):(\d+)$/.exec(report.url)!;
     await open(page, `/story?slug=${slug}`);
     await page.getByText(report.isnad!.slice(0, 25)).filter({ visible: true }).first().click();

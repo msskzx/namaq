@@ -7,7 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { KUNYA_LABEL, MEETS, NARRATOR, NASAB_LABEL, PICTURE_LEAD, PROPHET_NASAB, RADI, RECORDING_START, SIYAR_PAGES, siyarBooks, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import Preserved from '@/ui/Preserved';
 import { at, boxOf, Fade, GridLines, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, sceneLine } from './umar/parts';
-import { APP, COMPANION_ISNAD, ENTER, FILM_END, HADITH, LAST_PROPHET, MEETS_LINE, MEETS_ROW, MOVE, NAMES, ROOTS_ROW, SALLA, SHRUNK, SMALL_LINE, STEP_PX, UMAR_ROW, bigY, markAt, colsAt, frameOf, junctionY, meetsSize, meetsTall, pageEnd, pageOf, prophetY, rowY, settleOf, shrunkX, shrunkY, stretch, zoomY } from './umar/sceneModel';
+import { appTimes, companionIsnad, ENTER, FILM_END, companion, LAST_PROPHET, MEETS_LINE, MEETS_ROW, MOVE, NAMES, ROOTS_ROW, SALLA, SHRUNK, SMALL_LINE, STEP_PX, UMAR_ROW, bigY, markAt, colsAt, frameOf, junctionY, meetsSize, meetsTall, pageEnd, pageOf, prophetY, rowY, settleOf, shrunkX, shrunkY, stretch, zoomY } from './umar/sceneModel';
 import { Black, Khalifa, RasulMove, useLaterBoxes, Virtues } from './umar/later';
 import { type LaterBoxes } from './umar/laterModel';
 import { Text } from '@/ui/Text';
@@ -194,10 +194,10 @@ function Companion({ f, t, umar, flow, lifted, rasul }: { f: Frame; t: SharedVal
       </View>
       <Rise t={t} f={f} when="narrator" rise={0}>
         {f.film ? <Text style={{ fontFamily: UI_FONT, fontSize: 14, lineHeight: 24, color: UMAR_ART.mute, textAlign: 'center' }}>{NARRATOR}</Text>
-          : <Preserved passage={COMPANION_ISNAD!} quran={UMAR_ART.mute} selectable={false} style={{ fontFamily: UI_FONT, fontSize: 13, lineHeight: 22, color: UMAR_ART.mute, textAlign: 'center' }} />}
+          : <Preserved passage={companionIsnad()!} quran={UMAR_ART.mute} selectable={false} style={{ fontFamily: UI_FONT, fontSize: 13, lineHeight: 22, color: UMAR_ART.mute, textAlign: 'center' }} />}
       </Rise>
       <View onLayout={(event: LayoutChangeEvent) => flow.set({ x: event.nativeEvent.layout.x, y: event.nativeEvent.layout.y })}>
-        <HadithWords words={HADITH} prefix="h" size={f.text} t={t} f={f} umar={box => umar.set(box)} />
+        <HadithWords words={companion()} prefix="h" size={f.text} t={t} f={f} umar={box => umar.set(box)} />
       </View>
     </View>
     </View>
@@ -293,7 +293,7 @@ export default function UmarScene() {
     return quick ? pageEnd(f, pageOf(f, raw)) : raw;
   });
   useAnimatedReaction(() => pageOf(f, t.get()), (now, before) => { if (now !== before) scheduleOnRN(setPage, now); });
-  const steps = useMemo(() => Array.from({ length: APP.end + 1 }, (_, k) => k * STEP_PX), []);
+  const steps = useMemo(() => Array.from({ length: appTimes().end + 1 }, (_, k) => k * STEP_PX), []);
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: UMAR_ART.ground }} accessibilityLabel={`${UMAR_NAME}: ${UMAR_PAGES[page].name}`}
@@ -301,7 +301,7 @@ export default function UmarScene() {
         <Animated.ScrollView ref={ref} style={{ flex: 1 }} stickyHeaderIndices={[0]} showsVerticalScrollIndicator={false} scrollEnabled={!filming}
           snapToOffsets={steps} snapToEnd={false} decelerationRate="fast">
           <Stage f={f} t={t} page={page} later={later} grid={grid === '1'} />
-          <View style={{ height: APP.end * STEP_PX }} />
+          <View style={{ height: appTimes().end * STEP_PX }} />
         </Animated.ScrollView>
         {filming ? null : (
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center' }}>

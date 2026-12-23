@@ -8,7 +8,7 @@ export const fixturePath = '.cache/graph/fixtures/people.json';
 
 if (process.argv[1]?.endsWith('/buildFixture.ts')) {
   const graph = ordered(peopleFixture(loadModel('.')));
-  verify(graph,graph);
+  verify(graph);
   checkPilot(graph);
   const receipt = {
     target:graph.target, projection:graph.projection, schema:graph.schema, glossaryHashes,

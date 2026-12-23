@@ -1,7 +1,7 @@
 import { expect,it } from 'vitest';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { additions,locateStory,storySelections,verifyCatalog } from './catalogStories';
-import { combine } from '../assembly/integrated';
+import { combine } from '../assembly/core';
 import { graphAnswer } from '../evaluation/readerComparison';
 import type { Graph } from '../assembly/records';
 

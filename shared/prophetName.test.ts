@@ -3,6 +3,8 @@ import { execSync } from 'node:child_process';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PROPHETS, prophetName } from './quran/prophets';
+import { allPeople } from './peopleDirectory';
+import { allStories, allLife, BATTLES, PLACES } from './history';
 import { tieQuestions } from './quiz/tarajim';
 
 const ROOT = join(__dirname, '..');
@@ -33,6 +35,9 @@ describe('the app names the Prophet «رسول الله ﷺ», never by his bare
 
   it('never names him by his bare name in a name, title or label of the built app data; a quoted «…» book title stays as printed', () => {
     const wrong = appData.flatMap(path => labels(JSON.parse(readFileSync(join(ROOT, path), 'utf8'))).filter(text => BARE.test(text.replace(BOOK_TITLE, ''))).map(text => `${path}: ${text}`));
+    const directory = labels([allPeople(), allStories(), allLife(), BATTLES, PLACES]);
+    expect(directory.length).toBeGreaterThan(0);
+    expect(directory.filter(text => BARE.test(text.replace(BOOK_TITLE, '')))).toEqual([]);
     expect(wrong).toEqual([]);
   });
 

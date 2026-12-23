@@ -1,4 +1,8 @@
+import { sadiPassages } from '../../../src/lib/knowledge/domains/tafsir';
+import { sahihChapters } from './sahih';
 import { ofBattle } from '../../../src/lib/model/types';
+import { eventIndex } from './events';
+import { storyIndex } from './stories';
 import { laqabFacts } from '../resolution/laqab';
 import { classifications } from '../extraction/vocabulary';
 import { checkNames } from '../resolution/identity';
@@ -11,7 +15,8 @@ import { verifyUtterances } from '../extraction/utterances';
 import { verifyCatalog } from '../extraction/catalogStories';
 import { verifyEvents } from '../extraction/eventLinks';
 import { checkIsnad } from '../extraction/isnad';
-import { ayahIndex,readingAt } from '../../../src/lib/knowledge/domains/quran';
+import { lexicon,type Dictionary,type DictionaryEntry } from '../../../src/lib/knowledge/domains/lexicon';
+import { ayahIndex,readingAt,mushafLayout } from '../../../src/lib/knowledge/domains/quran';
 import type { Witness } from './books';
 import { canonical,digest,ordered,type Graph,type Batch,type Writer } from './records';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -37,11 +42,20 @@ function* batches(graph: Graph): Generator<Batch> {
   }
 }
 
-export function verify(expected:Graph, actual:Graph) {
-  if (actual.schema !== 1 || canonical(ordered(actual)) !== canonical(ordered(expected))) throw new Error('record mismatch');
+export function verify(expected: Graph, snapshot: Graph = expected) {
+  const records = canonical(ordered(snapshot));
+  if (snapshot.schema !== 1 || (snapshot !== expected && records !== canonical(ordered(expected)))) throw new Error('record mismatch');
+  const {stories,events:timeline,chapters,mushaf,...actual}=snapshot;
+  if(chapters&&(actual.target!=='research'||canonical(chapters)!==canonical(sahihChapters(actual))))throw Error('invalid Sahih chapters');
+  if(timeline&&(!stories||canonical(eventIndex(snapshot))!==canonical(timeline)))throw Error('event index mismatch');
+  if(stories&&(actual.target!=='research'||actual.projection!=='integrated'))throw Error('research stories only');
   if (!['research','preview','prod'].includes(actual.target)) throw new Error('unknown target');
   if (actual.projection==='isnad') return checkIsnad(actual);
   if (actual.relations.some(r=>r.kind==='NARRATED_FROM')) throw new Error('isnad only');
+  if(stories){
+    const readings=(actual.witnesses??[]).flatMap(({payload:p})=>'origin' in p&&p.origin==='catalog'?[p]:[]);
+    if(canonical(storyIndex(readings))!==canonical(stories))throw Error('story index mismatch');
+  }
   const core=verifyCatalog(verifyHistoryLinks(actual));
   verifyEvents(core);
   verifyUtterances(actual);
@@ -67,6 +81,18 @@ export function verify(expected:Graph, actual:Graph) {
   }
   const markers=new Map<string,number[]>();
   const verses=actual.projection==='integrated' ? ayahIndex(markers) : undefined;
+  if(mushaf){
+    if(actual.target!=='research'||!verses||canonical(mushaf)!==canonical(mushafLayout()))throw Error('invalid mushaf layout');
+    const links=new Set(actual.relations.filter(e=>e.kind==='HAS_READING').map(e=>e.to));
+    for(const verse of verses.values())verse.variants.forEach((variant,i)=>variant.readings.forEach((_,j)=>{
+      if(!links.delete(readingAt(verse,i,j,markers).id))throw Error('missing reading '+verse.address);
+    }));
+    if(links.size)throw Error('extra reading');
+    const expected=new Set([...verses.values()].map(v=>v.id));
+    for(const e of actual.entities)if(e.kind==='AYAH')expected.delete(e.id);
+    if(expected.size)throw Error('incomplete mushaf');
+  }
+  const dictionaries=new Map<Dictionary,DictionaryEntry[]>();
   const payloads = new Map(actual.witnesses?.map(w=>[w.payload.id,w.payload]));
   const readings = new Map<string,string>();
   for (const {id,hash,payload} of actual.witnesses??[]) {
@@ -104,7 +130,15 @@ export function verify(expected:Graph, actual:Graph) {
       witnessed.set(id,payload.event);
       continue;
     }
-    if (kind==='LEXICON' && 'heading' in payload && payload.heading && payload.raw && !ids.has(payload.id)) continue;
+    if(kind==='COMMENTARY'&&(!('first' in payload)||canonical(sadiPassages()[payload.ordinal]??null)!==canonical(payload)))
+      throw Error('unverified commentary '+payload.id);
+    if(kind==='LEXICON'&&'roots' in payload){
+      const {book,ordinal}=payload;
+      if(book!=='maqayis'&&book!=='mukhtar')throw Error('unknown dictionary');
+      const entries=dictionaries.get(book)??lexicon(book).entries;
+      dictionaries.set(book,entries);
+      if(!entries[ordinal]||canonical(entries[ordinal])!==canonical(payload))throw Error('unverified dictionary entry '+payload.id);
+    }
     if (verses && kind==='AYAH' && 'address' in payload &&
         (!verses.has(payload.address) || canonical(verses.get(payload.address))!==canonical(payload)))
       throw new Error('unverified verse '+payload.address);
@@ -118,7 +152,7 @@ export function verify(expected:Graph, actual:Graph) {
     if (!ids.has(payload.id) || !(kind==='AYAH' && 'address' in payload && payload.text && payload.witness ||
         kind==='UTTERANCE' && 'excerpts' in payload ||
         readings.has(id) ||
-        kind==='LEXICON' && 'heading' in payload && payload.heading && payload.raw && payload.source.hash ||
+        kind==='LEXICON' && 'roots' in payload && payload.raw.trim() && payload.source.hash ||
         kind==='COMMENTARY' && 'first' in payload && payload.text && payload.source.hash ||
         kind==='HADITH' && 'hadith' in payload && payload.hadith.routes.length && payload.source.hash))
       throw new Error('unsupported witness '+id);
@@ -230,14 +264,14 @@ export function packageIdentity(graph:Graph,writers:Writer[],researchHashes?:Rec
   const sources = Object.fromEntries(graph.evidence.flatMap(({evidence}) =>
     evidence.citations.map(c=>[c.source.filePath,c.pageHash])));
   const tools = {node:process.versions.node,sqlite:process.versions.sqlite,neo4j:neo4jImage};
-  return {formatRevision:4,tools,sources,extractor:graph.projection+'-v1',schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes:researchHashes??glossaryHashes,
+  return {formatRevision:10,tools,sources,extractor:graph.projection+'-v1',schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes:researchHashes??glossaryHashes,
     graphHash:digest(canonical(graph)),writers:names};
 }
 
 export async function packageGraph(root:string, input:Graph, writers:Writer[], researchHashes?:Record<string,string>) {
   if (researchHashes && input.target!=='research') throw new Error('research only');
   const graph = ordered(structuredClone(input));
-  verify(graph,graph);
+  verify(graph);
   const identity=packageIdentity(graph,writers,researchHashes);
   const build = digest(canonical(identity));
   mkdirSync(root,{recursive:true});
@@ -248,8 +282,8 @@ export async function packageGraph(root:string, input:Graph, writers:Writer[], r
     for (const writer of writers) {
       const dir = join(stage,writer.name);
       mkdirSync(dir);
-      const {schema,projection,target,witnesses} = graph;
-      await writer.write(dir,{schema,projection,target,...(witnesses && {witnesses:structuredClone(witnesses)})},build,batches(graph));
+      const {entities,relations,evidence,...header}=graph;
+      await writer.write(dir,structuredClone(header),build,batches({entities,relations,evidence,...header}));
       verify(graph,writer.read(dir,build));
       artifacts[writer.name] = hashes(dir);
     }
@@ -275,7 +309,7 @@ export function openPackage(root:string,writer:Writer,target:Graph['target'],bui
   const dir = join(root,build);
   const {artifacts,counts,build:recorded,...identity} = JSON.parse(readFileSync(join(dir,'manifest.json'),'utf8'));
   const names = Object.keys(artifacts).sort();
-  if (build !== recorded || digest(canonical(identity)) !== build || identity.formatRevision !== 4 ||
+  if (build !== recorded || digest(canonical(identity)) !== build || identity.formatRevision !== 10 ||
       !names.includes(writer.name) || canonical(identity.writers) !== canonical(names) || identity.target !== target)
     throw new Error('package mismatch');
   for (const name of names) {
@@ -287,6 +321,6 @@ export function openPackage(root:string,writer:Writer,target:Graph['target'],bui
       digest(canonical(ordered(graph))) !== identity.graphHash ||
       canonical([graph.entities.length,graph.relations.length,graph.evidence.length]) !== canonical(counts))
     throw new Error('snapshot mismatch');
-  verify(graph,graph);
+  verify(graph);
   return {graph,build};
 }

@@ -1,7 +1,6 @@
 // see docs/audits/2026-11-18-hadith-sources.md, docs/audits/2026-11-19-sahihayn-full.md
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { type Outputs, writeBuild } from '../build/manifest';
 import { pinnedJson } from '../inputs/pinned';
 
 import type { SahihBook, SahihHadith, SahihIndex, SahihKitab, SahihKitabFile, SahihRoute, SahihText } from '../../shared/sahih';
@@ -269,18 +268,14 @@ function fixText(built: Built) {
   }
 }
 
-function outputsOf(built: Built): Outputs {
+export function sahihEdition(built: Built) {
   fixText(built);
-  const slug = built.index.slug;
+
   const stamp = createHash('sha256').update(JSON.stringify(built.files.map(file => ({ n: file.n, said: file.said.length, hadith: file.hadith.map(hadith => [hadith.n, hadith.bab]) })))).digest('hex').slice(0, 16);
-  return {
-    [`shared/data/hadith/${slug}.json`]: `${JSON.stringify({ ...built.index, text: stamp } satisfies SahihIndex)}\n`,
-    [`data/hadith/sahih/${slug}.json`]: `${JSON.stringify({ stamp, kitabs: built.files } satisfies SahihText)}\n`,
-  };
+  return { index: { ...built.index, text: stamp } satisfies SahihIndex, data: { stamp, kitabs: built.files } satisfies SahihText };
 }
 
-export function buildBukhari() {
-  const book = joined(load(BOOKS.bukhari.id));
+export function buildBukhari(book = joined(load(BOOKS.bukhari.id))) {
   const entries = toc(BOOKS.bukhari.id).filter(e => e.level <= 3);
   const startAt = entries.findIndex(e => /بدء الوحي/.test(e.title));
   const isKitab = (e: TocEntry) => e.level === 1;
@@ -304,9 +299,3 @@ export function buildMuslim() {
   check();
   return built;
 }
-
-export const sahihaynOutputs = (): Outputs => ({ ...outputsOf(buildBukhari()), ...outputsOf(buildMuslim()) });
-
-const SAHIHAYN_FILES = ['data/hadith/bukhari-numbers.json', 'data/hadith/muslim-numbers.json', 'data/hadith/sahih-text-decisions.json'];
-
-if (process.argv[1]?.endsWith('buildSahihayn.ts')) writeBuild('hadith:sahihayn', SAHIHAYN_FILES, sahihaynOutputs);

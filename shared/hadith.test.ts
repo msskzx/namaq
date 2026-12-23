@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import forty from './data/hadith/forty.json';
-import units from './data/hadith/units.json';
-import storiesFile from './data/events/stories.json';
-import { reportLines, type AppStory } from './stories/story';
-import { bubbleSides, COLLECTOR, PROPHET_AGENT, PROPHET_LABEL, speakerLabel, printedIsnad, recordedIn, sceneSlots, sceneSpeakers, searchForty, splitLead, type AppForty, type AppHadith, type ChainView, type SceneView } from './hadith';
+import { hadithDirectory } from './hadith/directory';
+import { allStories } from './history';
+import { reportLines } from './stories/story';
+import { bubbleSides, COLLECTOR, PROPHET_AGENT, PROPHET_LABEL, speakerLabel, printedIsnad, recordedIn, sceneSlots, sceneSpeakers, searchForty, splitLead, type ChainView, type SceneView } from './hadith';
 
-const ENTRIES = (forty as AppForty).entries;
+const { forty: { entries: ENTRIES }, units } = hadithDirectory();
 
 describe('searchForty', () => {
   it('finds a hadith by its words whatever their marks or hamzas, and by its Companion', () => {
@@ -54,7 +53,7 @@ describe('recordedIn («من أخرجه»)', () => {
 });
 
 const turn = (speaker: string, agent?: string) => ({ kind: 'turn' as const, speaker, agent, text: '' });
-const SCENES = (units as AppHadith).units.flatMap(unit => unit.reports.map(report => report.scenes));
+const SCENES = units.flatMap(unit => unit.reports.map(report => report.scenes));
 
 describe('the colours of a scene\'s speakers', () => {
   it('gives the Prophet ﷺ the first colour and the first chip, even when someone else speaks before him', () => {
@@ -108,7 +107,7 @@ describe('splitLead (the words before a bubble)', () => {
 });
 
 describe('printedIsnad', () => {
-  const reports = (units as unknown as AppHadith).units.flatMap(unit => unit.reports).filter(report => report.scenes.length && report.fullText);
+  const reports = units.flatMap(unit => unit.reports).filter(report => report.scenes.length && report.fullText);
   const links = (chain: ChainView): string[] => [...chain.links.flatMap(link => (link.gap || !link.text ? [] : [link.text])), ...(chain.branches ?? []).flatMap(links)];
   it('is the printed text from its start through every narrator, so the chain over the scenes is never cut and the scenes hold the rest word for word', () => {
     expect(reports.length).toBeGreaterThan(0);
@@ -126,8 +125,8 @@ describe('printedIsnad', () => {
 describe('speakerLabel (the name on a speaker chip)', () => {
   it('names Jibril with «عليه السلام» wherever a hadith or a sira story has him speak, and the Prophet as «رسول الله ﷺ»', () => {
     const named = [
-      ...(units as unknown as AppHadith).units.flatMap(unit => unit.reports.flatMap(report => report.scenes.flatMap(scene => scene.lines))),
-      ...(storiesFile as unknown as AppStory[]).flatMap(story => story.reports.flatMap(reportLines)),
+      ...units.flatMap(unit => unit.reports.flatMap(report => report.scenes.flatMap(scene => scene.lines))),
+      ...allStories().flatMap(story => story.reports.flatMap(reportLines)),
     ].filter(line => line.kind === 'turn' && line.speaker && /جبريل/.test(line.speaker.replace(/[ً-ٰٟ]/g, '')));
     expect(named.length).toBeGreaterThan(0);
     for (const line of named) expect(speakerLabel(line.speaker!, line.agent)).toBe('جبريل عليه السلام');

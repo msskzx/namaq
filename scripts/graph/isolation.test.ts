@@ -40,7 +40,7 @@ it('keeps one validated snapshot through delayed writes, failure, and mixed evid
     copyFileSync(join(root,before,'neo4j/evidence.csv'),join(root,after,'neo4j/evidence.csv'));
     expect(()=>openPackage(root,writers[0],'prod')).toThrow(/artifact/);
   } finally {rmSync(root,{recursive:true,force:true});}
-},30000);
+});
 
 it('checks each embedded build ID and crosses the 128-record batch boundary',async()=>{
   const graph = await validated(peopleFixture);
@@ -60,7 +60,7 @@ it('checks each embedded build ID and crosses the 128-record batch boundary',asy
       verify(graph,openPackage(root,writer,'research').graph);
     }
   } finally {rmSync(root,{recursive:true,force:true});}
-},30000);
+});
 
 it('freezes the snapshot before yielding to the first writer',async()=>{
   const graph = peopleFixture((await import('../../src/lib/model/load')).loadModel('.'));

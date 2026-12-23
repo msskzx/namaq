@@ -4,7 +4,7 @@ export type AppLifeEntry = {
   kind: 'event' | 'battle' | 'story';
   slug: string;
   name: string;
-  year?: AppCited<number>;
+  year?: AppCited<number> & { contextual?: true };
   before?: true;
   role?: 'شهدها' | 'استشهد فيها';
   disputed?: true;

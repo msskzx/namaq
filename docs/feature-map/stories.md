@@ -27,9 +27,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `StoryRow` | (onPress) | [القصة](story.md) | [screens/stories.tsx:34](../../mobile/src/screens/stories.tsx#L34) |
-| `BattleLink` | صفحة الغزوة | [الغزوة](battle.md) | [screens/stories.tsx:43](../../mobile/src/screens/stories.tsx#L43) |
-| `ChapterCard` | (onPress) | [الغزوة](battle.md) | [screens/stories.tsx:62](../../mobile/src/screens/stories.tsx#L62) |
+| `StoryRow` | (onPress) | [القصة](story.md) | [screens/stories.tsx:36](../../mobile/src/screens/stories.tsx#L36) |
+| `BattleLink` | صفحة الغزوة | [الغزوة](battle.md) | [screens/stories.tsx:45](../../mobile/src/screens/stories.tsx#L45) |
+| `ChapterCard` | (onPress) | [الغزوة](battle.md) | [screens/stories.tsx:64](../../mobile/src/screens/stories.tsx#L64) |
 
 ## Sheets
 

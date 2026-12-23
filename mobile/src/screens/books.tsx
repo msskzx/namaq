@@ -2,7 +2,7 @@ import { useRef, useState, useSyncExternalStore, type ComponentRef } from 'react
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { Check, Pencil } from 'lucide-react-native';
-import { APP_BOOKS } from '@shared/books';
+import { APP_BOOKS, optInBook } from '@shared/books';
 import { holdsTerms } from '@shared/quran/searchAll';
 import Empty from '@/ui/Empty';
 import { isReaderBook, pageName } from '@shared/readerBooks';
@@ -27,7 +27,7 @@ export default function LibraryScreen() {
   const fasilas = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas);
   const [query, setQuery] = useState('');
   const held = (book: { title: string; by: string; kind: string }) => !query.trim() || holdsTerms(`${book.title} ${book.by} ${book.kind}`, query);
-  const shown = APP_BOOKS.filter(book => (editing || !(book.builtIn && bookState(book.id) === 'off')) && held({ ...book, kind: kindTitle(book) }));
+  const shown = APP_BOOKS.filter(book => (editing || optInBook(book.id) || !(book.builtIn && bookState(book.id) === 'off')) && held({ ...book, kind: kindTitle(book) }));
   const tuhfa = held(TUHFA);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>

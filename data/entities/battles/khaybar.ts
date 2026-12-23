@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 /**
@@ -16,7 +17,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const khaybar = {
   kind: 'BATTLE',
   slug: 'khaybar',
-  name: 'غزوة خيبر',
+  name: names['khaybar'],
   nameTransliterated: 'Battle of Khaybar',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['khaybar/engagement'] },

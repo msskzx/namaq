@@ -1,32 +1,25 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { type Outputs, writeBuild } from '../build/manifest';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { pinnedJson, readLock } from '../inputs/pinned';
 import corrections from './qiraatCorrections.json';
 import type { MushafPage } from '../../shared/quran/readerPage';
 import { farshGroups, sameForm, type DumpReading } from './qiraatFarsh';
-import { madinaSpelling } from './madinaSpelling';
+import { spellingFor } from './madinaSpelling';
 import { fullyVowelled, officialForm } from './qiraatVowels';
 import handVowels from './qiraatVowels.json';
 import { trimShared } from './qiraatTrim';
 
 // see docs/plans/quran-qiraat.md
 const VERSION = '2026-12-21';
-const DATA = join(__dirname, '../../shared/data/quran');
-const OUT = 'shared/data/quran/qiraat.json';
-const REVIEW = process.argv[2] ?? join(tmpdir(), 'qiraat-review.md');
 
 type DumpWord = { ayah_word: string; qiraat: { qiraa_text: string; rewayat: { rawi: { id: number } }[] }[] };
-function buildQiraat(): { outputs: Outputs; report: string } {
+export function qiraatEdition(pages: MushafPage[]) {
+  const madinaSpelling = spellingFor(pages);
   const dump = pinnedJson<{ license: { version: string }; data: { surah: number; ayah: number; qiraat: DumpWord[] }[] }>('quranpedia-qiraat');
   if (dump.license.version !== VERSION) throw new Error(`dump version ${dump.license.version}, expected ${VERSION}`);
 
   const hafs = new Map<string, string[]>();
   let surah = 0;
   let words: string[] = [];
-  for (let n = 1; n <= 604; n++) {
-    const page = JSON.parse(readFileSync(join(DATA, 'mushaf', `${n}.json`), 'utf8')) as MushafPage;
+  for (const page of pages) {
     for (const item of page.items) {
       if ('surah' in item) { surah = item.surah; words = []; }
       if (!('line' in item)) continue;
@@ -70,6 +63,7 @@ function buildQiraat(): { outputs: Outputs; report: string } {
     const rows = pinnedJson<{ quran: { chapter: number; verse: number; text: string }[] }>(`quran-api-ara-${name}`).quran;
     return new Map(rows.map(r => [`${r.chapter}:${r.verse}`, r.text.replace(/([\u064B-\u064D\u08F0-\u08F2]\u0651?)\s+(?=[اى])/g, '$1').split(/\s+/)]));
   }
+  const inputs = ['quranpedia-qiraat', ...Object.values(KFGQPC).map(name => `quran-api-ara-${name}`)];
   const official = new Map(Object.entries(KFGQPC).map(([rawi, name]) => [Number(rawi), edition(name)]));
   const occurs = (words: string[], form: string) => {
     const n = form.split(/\s+/).length;
@@ -220,32 +214,21 @@ function buildQiraat(): { outputs: Outputs; report: string } {
   }
   const overlaps = Object.entries(ayat).filter(([, list]) => list.some((w, i) => list.some((o, j) => i !== j && w.at[0] <= o.at[1] && o.at[0] <= w.at[1])));
   for (const [key] of overlaps) review.push(`- ${key}: two differences share a word`);
-  console.log(`vowelled from the King Fahd texts ${fromOfficial}, by hand ${handUsed.size}, still unvowelled ${unvowelled.length}`);
-  writeFileSync(join(tmpdir(), 'qiraat-unvowelled.jsonl'), `${unvowelled.join('\n')}\n`);
+  const vowels = `vowelled from the King Fahd texts ${fromOfficial}, by hand ${handUsed.size}, still unvowelled ${unvowelled.length}`;
   const unused = Object.keys(hand).filter(id => !handUsed.has(id));
   if (unused.length) throw new Error(`qiraatVowels.json entries that match no reading: ${unused.join(', ')}`);
-  if (unvowelled.length) throw new Error(`${unvowelled.length} readings not fully vowelled, listed in ${join(tmpdir(), 'qiraat-unvowelled.jsonl')}: vowel them in qiraatVowels.json`);
+  if (unvowelled.length) throw new Error(`${unvowelled.length} readings not fully vowelled, ${unvowelled.slice(0,3).join(', ')}: vowel them in qiraatVowels.json`);
 
   const order = (key: string) => key.split(':').map(Number);
   const sorted = Object.fromEntries(Object.entries(ayat)
     .sort(([a], [b]) => order(a)[0] - order(b)[0] || order(a)[1] - order(b)[1])
     .map(([key, list]) => [key, list.sort((x, y) => x.at[0] - y.at[0])]));
   const count = Object.values(sorted).reduce((n, list) => n + list.length, 0);
-  const outputs: Outputs = { [OUT]: `${JSON.stringify({
+  const data = {
     source: { name: 'الموسوعة القرآنية', url: 'https://quranpedia.net', dump: readLock()['quranpedia-qiraat'].url, version: VERSION },
     ayat: sorted,
-  })}\n` };
+  };
   const report = `# Qira'at build: entries to review\n\nDump ${VERSION}: ${positions} word positions, ${count} word differences kept in ${Object.keys(sorted).length} ayat.\n\n${review.join('\n')}\n`;
-  console.log(`positions ${positions}, kept ${count} in ${Object.keys(sorted).length} ayat, review ${review.length}`);
-  return { outputs, report };
+  const summary = `positions ${positions}, kept ${count} in ${Object.keys(sorted).length} ayat, review ${review.length}`;
+  return { data, inputs, report, vowels, summary, unvowelled };
 }
-
-export const qiraatOutputs = (): Outputs => buildQiraat().outputs;
-
-if (process.argv[1]?.endsWith('buildQiraat.ts'))
-  writeBuild('quran:qiraat', ['scripts/quran/madinaSpelling.json', 'scripts/quran/qiraatCorrections.json', 'scripts/quran/qiraatVowels.json', 'shared/data/quran/mushaf'], () => {
-    const { outputs, report } = buildQiraat();
-    writeFileSync(REVIEW, report);
-    console.log(`review -> ${REVIEW}`);
-    return outputs;
-  });

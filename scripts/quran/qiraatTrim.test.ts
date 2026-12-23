@@ -1,5 +1,6 @@
+import { readingData } from '@shared/quran/quranData';
 import { describe, expect, it } from 'vitest';
-import data from '../../shared/data/quran/qiraat.json';
+
 import { trimShared } from './qiraatTrim';
 
 describe('trimShared: only the words the readers differ on (owner, 2026-11-19)', () => {
@@ -30,7 +31,7 @@ describe('trimShared: only the words the readers differ on (owner, 2026-11-19)',
   it('leaves no shared word at either end of a stored difference, except two the build lists for review', () => {
     const plain = (w: string) => w.normalize('NFC').replace(/[ۖ-ۛـ]/g, '').replace(/ۡ/g, 'ْ').replace(/ٱ/g, 'ا');
     const untrimmed: string[] = [];
-    for (const [key, list] of Object.entries(data.ayat)) {
+    for (const [key, list] of readingData()) {
       for (const word of list) {
         const words = word.readings.map(r => r.text.split(/\s+/));
         if (words.some(w => w.length !== words[0].length) || words[0].length < 2) continue;

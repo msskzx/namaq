@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 /**
@@ -16,7 +17,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const ghazwahBaniQaynuqa = {
   kind: 'BATTLE',
   slug: 'ghazwah-bani-qaynuqa',
-  name: 'غزوة بني قينقاع',
+  name: names['ghazwah-bani-qaynuqa'],
   nameTransliterated: 'The Expedition against Banu Qaynuqa',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/bani-qaynuqa'] },

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import data from '../data/lexicon/mukhtar';
+import { mukhtarDirectory } from '../lexicon/directory';
 import { markless, vowelOf } from '../quran/normalize';
 import { seededRandom } from './feedQuiz';
 import { mukhtarFold } from '../lexicon/mukhtar';
-import { lexiconVowelQuiz, otherReading, spellsRoot, vowelPairs, vowelsSaid } from './lexiconVowel';
+import { otherReading, spellsRoot, vowelsSaid } from './lexiconScan';
+import { lexiconVowelQuiz, vowelPairs } from './lexiconVowel';
 
 const ALL = { range: null, filters: {} };
 const asked = [1, 2, 3].flatMap(seed => lexiconVowelQuiz.questions(ALL, 'medium', seededRandom(seed)));
@@ -11,7 +12,7 @@ const asked = [1, 2, 3].flatMap(seed => lexiconVowelQuiz.questions(ALL, 'medium'
 describe('vowelling questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => {
   it("quotes one unbroken piece of al-Razi's entry: the word as printed, his vowelling, then a meaning that runs to the end of its clause", () => {
     for (const pair of vowelPairs()) {
-      expect(data.entries[pair.at][4].includes(pair.quote), pair.quote).toBe(true);
+      expect(mukhtarDirectory().entry(pair.at).raw.includes(pair.quote), pair.quote).toBe(true);
       expect(pair.quote.startsWith(`(${pair.word})`), pair.quote).toBe(true);
       expect(pair.quote.endsWith(pair.other), pair.quote).toBe(true);
     }
@@ -58,7 +59,7 @@ describe('vowelling questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => 
   it("never shows a meaning that spells the entry's root (al-Razi's «الْجِدُّ ضِدُّ الْهَزْلِ» under جدد would hand over the word), nor a note of his («لُغَةٌ», «اسْمُ جِنْسٍ», «قَالَ»)", () => {
     for (const pair of vowelPairs()) {
       const meaning = markless(pair.other).bare;
-      expect(spellsRoot(meaning, mukhtarFold(data.entries[pair.at][0])), pair.quote).toBe(false);
+      expect(spellsRoot(meaning, mukhtarFold(mukhtarDirectory().entry(pair.at).heading)), pair.quote).toBe(false);
       expect(/(?:^|\s)(?:لغة|اسم\s+جنس|و?قال)(?:\s|$)/u.test(meaning), pair.quote).toBe(false);
     }
   });

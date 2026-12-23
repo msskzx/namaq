@@ -1,9 +1,10 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 const uhud = {
   kind: 'BATTLE',
   slug: 'uhud',
-  name: 'غزوة أحد',
+  name: names['uhud'],
   place: { value: 'uhud', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Uhud',
   /*

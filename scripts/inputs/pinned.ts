@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { mkdtempSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
@@ -32,7 +33,7 @@ export function download(url: string): Buffer {
 
 export const readInputs = new Set<string>();
 const verified = new Set<string>();
-const extracted = new Set<string>();
+
 
 export function intactCopy(path: string, sha: string): Buffer | undefined {
   if (!existsSync(path)) return undefined;
@@ -75,20 +76,16 @@ export function pinnedJson<T>(name: string): T {
   return JSON.parse(pinnedText(name)) as T;
 }
 
-export function pinnedFolder(name: string): string {
+export function withPinnedFolder<T>(name: string, read: (folder: string) => T): T {
   if (!readLock()[name]?.tarball) throw new Error(`${name} is not a tarball in data/inputs.lock.json`);
-  servedBytes(name);
-  const sha = readLock()[name].sha256;
-  const folder = join(CACHE, `${sha}.d`);
-  if (!extracted.has(sha)) {
+  const input = servedBytes(name);
+  const folder = mkdtempSync(join(tmpdir(), 'namaq-input-'));
+  try {
+    execFileSync('tar', ['xzf', '-', '-C', folder], { input });
+    return read(folder);
+  } finally {
     rmSync(folder, { recursive: true, force: true });
-    rmSync(`${folder}.part`, { recursive: true, force: true });
-    mkdirSync(`${folder}.part`, { recursive: true });
-    execFileSync('tar', ['xzf', join(CACHE, sha), '-C', `${folder}.part`]);
-    renameSync(`${folder}.part`, folder);
-    extracted.add(sha);
   }
-  return folder;
 }
 
 export function pruneCache(keep: ReadonlySet<string>): string[] {

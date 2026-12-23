@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 const ROOT = join(__dirname, '..', '..');
 const BASELINE = join(__dirname, 'oneQuranText.baseline.json');
 
-const SOURCE = ['shared/data/quran/mushaf/'];
 const MODULE = ['shared/quran/quranText/', 'src/components/quran/text/', 'mobile/src/components/quran/text/'];
 const FONT_HOME = ['src/app/globals.css', 'mobile/src/lib/fonts.ts', 'mobile/src/app/_layout.tsx', 'shared/sources.ts',
   'mobile/src/lib/theme.ts'];
@@ -13,8 +12,8 @@ const PAGE = ['src/app/quran/read/Mushaf.module.css',
   'mobile/src/components/MushafPageView.tsx'];
 const DRAWN = ['mobile/src/lib/treeVideo.ts', 'mobile/src/lib/quizVideo.ts', 'mobile/src/lib/compareVideo.ts', 'mobile/src/lib/shareVideo.ts', 'mobile/src/lib/shareVideo.web.ts',
   'src/app/quran/compare/CompareVideo.tsx'];
-const BOOKS = ['tafsirSadi', 'kashshaf', 'irab', 'irabUkbari', 'itqanBalagha', 'bookPages'].map(name => `shared/data/quran/${name}.`);
-const NOT_HAFS = ['shared/data/quran/qiraat.json', 'shared/data/quran/words.json', 'src/app/quran/words/lemmas.json', 'src/app/quran/words/places.json', 'src/lib/quran/compare/similar.json'];
+const BOOKS = ['kashshaf', 'irab', 'irabUkbari', 'itqanBalagha', 'bookPages'].map(name => `shared/data/quran/${name}.`);
+const NOT_HAFS = ['src/lib/quran/compare/similar.json'];
 
 const inside = (path: string, places: string[]) => places.some(place => path.startsWith(place));
 
@@ -36,7 +35,7 @@ const code = ['src', 'mobile/src', 'shared']
 const WASLA = /ٱ/g;
 const data = ['src', 'mobile/src', 'shared']
   .flatMap(dir => walk(dir, name => /\.(json|jsx?|mjs|tsx?)$/.test(name) && !/\.(fixture\.json|test\.tsx?)$/.test(name)))
-  .filter(path => !inside(path, SOURCE) && !inside(path, BOOKS) && !NOT_HAFS.includes(path))
+  .filter(path => !inside(path, BOOKS) && !NOT_HAFS.includes(path))
   .filter(path => (readFileSync(join(ROOT, path), 'utf8').match(WASLA)?.length ?? 0) >= 20);
 
 const SIZE = String.raw`(fontSize|lineHeight|\b(text-(xs|sm|base|lg|\d*xl|\[\d)|leading-))`;

@@ -10,6 +10,9 @@ import type { BranchAyah } from '../../shared/quran/branches';
 import type { TreeGroup } from '../../shared/quran/phraseTrees';
 import { branchQuestions } from '../../shared/quiz/branchQuestions';
 import { askedNodes } from '../../shared/quiz/branchAnswers';
+import { openContent } from '../phoneContent';
+
+test.beforeAll(async () => { await openContent(); });
 
 const chapters = numberVerses(poemData as Poem);
 const anyMarkOrder = (title: string) => new RegExp(`^${title.replace(/[\u064B-\u0652]/g, '').split('').join('[\\u064B-\\u0652]*')}[\\u064B-\\u0652]*$`);
@@ -159,15 +162,11 @@ test('the solo setup shows every kind in the full science tree, open at first, e
 });
 
 test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered writes nothing of ours under the choices and no «الشاهد» (owner, 2026-12-12), and one «افتح» to the place', async ({ page }) => {
-  await open(page, '/quiz/science?id=hadith');
-  await page.getByRole('radio', { name: 'من راوي الحديث؟', exact: true }).click();
+  await open(page, '/quiz/science?id=hadith&kind=HADITH_NARRATOR&seed=3');
   // The hadith opens folded, «النص كاملًا» under it (owner, 2026-11-24: sketch question-look design أ),
   // only when it runs past three lines, and the button opens and folds it (owner, 2026-12-12: it did nothing).
   const ask = page.getByText('عن أي صحابي روى البخاري هذا الحديث؟');
-  for (let tries = 0; !(await page.getByRole('button', { name: 'النص كاملًا' }).count()); tries++) {
-    expect(tries).toBeLessThan(20);
-    await page.getByRole('button', { name: 'سؤال آخر' }).click();
-  }
+  await expect(page.getByRole('button', { name: 'النص كاملًا' })).toBeVisible();
   // Measured from the card's head, since the page also scrolls itself to a new question.
   const head = page.getByRole('heading', { name: 'من راوي الحديث؟', exact: true });
   const below = async () => (await ask.boundingBox())!.y - (await head.boundingBox())!.y;
@@ -609,6 +608,7 @@ test.describe('«رتّب سور الجزء» in a long juz', () => {
 test('a quiz card shares as a video drawn on canvas: its words, then the answer, inside the safe band, at the pace picked (owner, 2026-12-21)', async ({ page }) => {
   // One question on every run: a long ayah has no video, so a random question failed whenever it drew one.
   await open(page, '/quiz/science?id=quran&kind=MEANING&seed=7');
+  await expect(page.getByRole('heading', { name: 'ما المعنى؟', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'شارك البطاقة' }).click();
   await page.getByRole('button', { name: 'شارك كفيديو' }).click();
   await expect(page.getByRole('progressbar', { name: 'صنع الفيديو' })).toBeVisible({ timeout: 15_000 });

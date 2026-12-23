@@ -68,7 +68,7 @@ it('uses the numbered report for a witness without printed pages', () => {
   data.folder.witnesses[0].slug = SAHIH_SOURCE.bukhari;
   span.page = 'h1';
   span.exact = hadithText('bukhari',1);
-  expect(citation(() => data,id,span.id).source.filePath).toBe('data/hadith/sahih/bukhari.json');
+  expect(citation(() => data,id,span.id).source.filePath).toBe('turath-1681');
 });
 
 it('keeps the statement’s printed order across pages', () => {

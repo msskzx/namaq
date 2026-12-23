@@ -1,21 +1,18 @@
 import { readFileSync } from 'node:fs';
-import { type Outputs, writeBuild } from '../build/manifest';
-import { pinnedFolder, pinnedJson } from '../inputs/pinned';
+import { withPinnedFolder, pinnedJson } from '../inputs/pinned';
 import { join } from 'node:path';
 import type { MushafItem, MushafPage } from '../../shared/quran/readerPage';
 
 // see docs/data-pipelines.md
-const OUT = 'shared/data/quran/mushaf';
 const SURAHS_OPENING_A_QUARTER = [1, 4, 5, 7, 8, 9, 15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 33, 40, 46, 49, 55, 56, 58, 62, 65, 66, 67, 68, 69, 72, 75, 78, 80, 82, 84, 87, 90, 94];
 
 type LayoutWord = { type: string; verse_key?: string; position?: number | null; text: string; sura?: number };
 type LayoutPage = { lines: { words: LayoutWord[] }[] };
 type HafsAyah = { sora: number; aya_no: number; aya_text: string };
 
-export function mushafOutputs(): Outputs {
-  const layoutDir = join(pinnedFolder('quran-qcf4-1.1.0'), 'package/pages');
-
-  const layout = Array.from({ length: 604 }, (_, i): LayoutPage => JSON.parse(readFileSync(join(layoutDir, `${String(i + 1).padStart(3, '0')}.json`), 'utf8')));
+export function mushafPages(): MushafPage[] {
+  const layout = withPinnedFolder('quran-qcf4-1.1.0', folder =>
+    Array.from({ length: 604 }, (_, i): LayoutPage => JSON.parse(readFileSync(join(folder, 'package/pages', `${String(i + 1).padStart(3, '0')}.json`), 'utf8'))));
   const hafs = new Map(
     pinnedJson<HafsAyah[]>('kfgqpc-hafs-data-v18').map(row => [`${row.sora}:${row.aya_no}`, row.aya_text.split(/\s+/).slice(0, -1).filter(word => word !== '۞')]),
   );
@@ -42,8 +39,7 @@ export function mushafOutputs(): Outputs {
 
   let quarter = 0;
   let juz = 1;
-  const outputs: Outputs = {};
-  layout.forEach((page, index) => {
+  const pages = layout.map(page => {
     const items: MushafItem[] = [];
     for (const { words: row } of page.lines) {
       const first = row[0];
@@ -71,11 +67,8 @@ export function mushafOutputs(): Outputs {
         items.push(starts ? { line: tokens, quarter: starts } : { line: tokens });
       }
     }
-    const data: MushafPage = { juz, items };
-    outputs[`${OUT}/${index + 1}.json`] = `${JSON.stringify(data)}\n`;
+    return { juz, items };
   });
   if (quarter !== 240) throw new Error(`counted ${quarter} quarters, expected 240`);
-  return outputs;
+  return pages;
 }
-
-if (process.argv[1]?.endsWith('buildMushaf.ts')) writeBuild('quran:mushaf', [], mushafOutputs);

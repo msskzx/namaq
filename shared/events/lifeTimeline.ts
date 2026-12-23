@@ -13,12 +13,21 @@ export type LifeItem = {
   open?: { to: 'battle' | 'story'; slug: string };
   year?: number;
   before?: boolean;
+  contextual?: true;
   yearRefs: AppCite[];
   others: AppReading[];
   note?: string;
   disputed?: true;
   refs: AppCite[];
 };
+
+export const lifeLabel = (item: LifeItem) => item.contextual ? item.name + ' (السنة من السياق)' : item.name;
+
+export function lifeCitations(item: LifeItem) {
+  if (!item.contextual) return item.refs;
+  return [...item.refs, ...item.yearRefs.filter(ref => !item.refs.some(other =>
+    ref.cite === other.cite && ref.text === other.text && ref.url === other.url))];
+}
 
 export const lifeSources = (items: LifeItem[]): QuizSource[] => uniqueSources(items.flatMap(item => [...item.refs, ...item.yearRefs]).map(citeSource));
 
@@ -46,6 +55,7 @@ export function lifeItems(entries: AppLifeEntry[], battleKind: (slug: string) =>
     const kind: LifeKind = entry.kind === 'battle' ? KIND_OF[battleKind(entry.slug) ?? ''] ?? 'battle' : entry.kind;
     const { name } = entry;
     items.set(key, {
+      ...(entry.year?.contextual && { contextual: true as const }),
       key, kind, name, year: entry.year?.value, ...(entry.before ? { before: true } : {}), yearRefs: entry.year?.refs ?? [], others: entry.year?.others ?? [],
       open: entry.kind === 'event' ? undefined : { to: entry.kind === 'story' ? 'story' : 'battle', slug: entry.slug },
       note: entry.role === 'استشهد فيها' ? entry.role : undefined, ...(entry.disputed ? { disputed: true } : {}), refs: entry.refs,

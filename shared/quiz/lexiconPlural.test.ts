@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import data from '../data/lexicon/mukhtar';
+import { mukhtarDirectory } from '../lexicon/directory';
 import { isAccusative, isGenitive, markless } from '../quran/normalize';
 import { seededRandom } from './feedQuiz';
-import { CHOICES, lexiconPluralQuiz, PLURALS, pluralPairs, pluralsIn } from './lexiconPlural';
+import { PLURALS } from './lexiconScan';
+import { CHOICES, lexiconPluralQuiz, pluralPairs, pluralsIn } from './lexiconPlural';
 
 const ALL = { range: null, filters: {} };
 const asked = [1, 2, 3].flatMap(seed => lexiconPluralQuiz.questions(ALL, 'medium', seededRandom(seed)));
@@ -10,7 +11,7 @@ const asked = [1, 2, 3].flatMap(seed => lexiconPluralQuiz.questions(ALL, 'medium
 describe('plural questions from Mukhtar al-Sihah (owner, 2026-12-07: kept although the root shows the answer)', () => {
   it("quotes one unbroken piece of al-Razi's entry, from the word to the plurals he gives it («وَالْجَمْعُ (أَشْبُلٌ) وَ(أَشْبَالٌ)»), never «(X) جَمْعُ Y», which names X a plural", () => {
     for (const pair of pluralPairs()) {
-      expect(data.entries[pair.at][4].includes(pair.quote), pair.quote).toBe(true);
+      expect(mukhtarDirectory().entry(pair.at).raw.includes(pair.quote), pair.quote).toBe(true);
       expect(pair.quote.startsWith(`(${pair.word})`), pair.quote).toBe(true);
       expect(pair.quote.endsWith(pair.other), pair.quote).toBe(true);
       for (const plural of pluralsIn(pair)) expect(isGenitive(plural), pair.quote).toBe(false);

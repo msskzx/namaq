@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { inAppOrder, type AppPerson } from './tarajim';
-import peopleJson from './data/tarajim/people.json';
-import tiePairsJson from './tarajimTiePairs.json';
+import { allPeople } from './peopleDirectory';
+const peopleJson = allPeople();
+import { pool } from './quiz/poolReader';
 import { tieItem } from './feedItems';
 import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, stepClause, tieGroups, tieName, tieOf, tieWord, type JoinStep } from './tarajimGraph';
 
@@ -65,8 +66,8 @@ describe('linkedPairs', () => {
     for (const pair of linkedPairs(graph)) expect(pair.steps).toEqual(chainBetween(graph, pair.a, pair.b));
   });
 
-  it('is what the app reads from tiePairs.json (rebuild with npm run model:app-people)', () => {
-    expect(tiePairsJson).toEqual(linkedPairs(peopleGraph(inAppOrder(peopleJson as AppPerson[]))).map((pair) => tieItem(pair.a, pair.b)));
+  it('offers exactly the pairs connected by the selected ties', () => {
+    expect(pool('ties')).toEqual(linkedPairs(peopleGraph(inAppOrder(peopleJson as AppPerson[]))).map((pair) => tieItem(pair.a, pair.b)));
   });
 });
 
