@@ -18,7 +18,7 @@ export function quizPassages(policy:Policy){
     const value=heading?readYearHeading(quote):
       (kind==='uncle'&&quote.includes('عمه ')||kind==='address'&&quote.includes('يا عم '))?'MALE':undefined;
     if(!value)throw Error('unresolved quiz passage '+anchor);
-    return {id,subject,value,sources,hash:digest(canonical({id,hash,quote,kind,value}))};
+    return {id,subject,anchor,value,sources,hash:digest(canonical({id,hash,quote,kind,value}))};
   });
   const {selected}=selectRevisions(rows,policy,r=>r);
   return {revisions:rows.map(r=>({record:r.id,revision:r.hash})),selected:new Map(selected.map(r=>[r.record.subject,r.record]))};

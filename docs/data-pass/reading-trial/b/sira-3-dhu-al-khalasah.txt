@@ -1,0 +1,60 @@
+L | chain | حَدَّثَنَا يُوسُفُ بْنُ مُوسَى
+L | report: Jarir sent against Dhu al-Khalasah | قَالَ لِي رَسُولُ اللهِ
+L | narrator's note: what Dhu al-Khalasah was | وَكَانَ ذُو الْخَلَصَةِ بَيْتًا
+L | report: the man with the divining arrows | وَلَمَّا قَدِمَ جَرِيرٌ الْيَمَنَ
+L | report: the messenger brings the news | ثُمَّ بَعَثَ جَرِيرٌ رَجُلًا
+N | رَسُولُ اللهِ | the Prophet ﷺ
+N | النَّبِيِّ | the Prophet ﷺ
+N | أَحْمَسَ | tribe of Jarir's riders
+N | خَثْعَمَ | tribe that owned the house
+N | بَجِيلَةَ | tribe that owned the house
+N | رَجُلٌ | man who divined with arrows, not named
+N | رَسُولَ رَسُولِ اللهِ | Jarir
+N | أَبَا أَرْطَاةَ | the messenger of Jarir
+P | ذِي الْخَلَصَةِ | Dhu al-Khalasah, a house of idols in Yemen
+P | ذُو الْخَلَصَةِ | the same
+P | الْيَمَنَ | Yemen
+P | الْكَعْبَةُ | "the Kaaba", a name for the house of Dhu al-Khalasah
+F | البخاري | NARRATED_FROM | يوسف بن موسى | - | - | البخاري | - | حَدَّثَنَا يُوسُفُ بْنُ مُوسَى
+F | يوسف بن موسى | NARRATED_FROM | ابو اسامة | - | - | البخاري | - | يُوسُفُ بْنُ مُوسَى: أَخْبَرَنَا أَبُو أُسَامَةَ
+F | ابو اسامة | NARRATED_FROM | اسماعيل بن ابي خالد | - | - | البخاري | - | أَبُو أُسَامَةَ، عَنْ إِسْمَاعِيلَ بْنِ أَبِي خَالِدٍ
+F | اسماعيل بن ابي خالد | NARRATED_FROM | قيس | - | - | البخاري | - | إِسْمَاعِيلَ بْنِ أَبِي خَالِدٍ، عَنْ قَيْسٍ
+F | قيس | NARRATED_FROM | جرير | - | - | البخاري | - | قَيْسٍ، عَنْ جَرِيرٍ
+F | رسول الله ﷺ | NEW: sent against | جرير, to ذو الخلصة | ذو الخلصة | - | جرير | قيس | أَلَا تُرِيحُنِي مِنْ ذِي الْخَلَصَةِ
+F | جرير | INVOLVED_IN | destruction of Dhu al-Khalasah, as leader | ذو الخلصة | - | جرير | قيس | فَانْطَلَقْتُ فِي خَمْسِينَ وَمِائَةِ فَارِسٍ
+F | destruction of Dhu al-Khalasah | event.force.muslims | 150 riders | ذو الخلصة | - | جرير | قيس | فِي خَمْسِينَ وَمِائَةِ فَارِسٍ
+F | the riders | AFFILIATED_WITH | أحمس | - | - | جرير | قيس | فَارِسٍ مِنْ أَحْمَسَ
+F | أحمس | NEW: were people of horses | - | - | - | جرير | قيس | وَكَانُوا أَصْحَابَ خَيْلٍ
+F | جرير | NEW: could not sit firmly on a horse | - | - | before the Prophet's prayer for him | جرير | قيس | وَكُنْتُ لَا أَثْبُتُ عَلَى الْخَيْلِ
+F | النبي ﷺ | NEW: struck the chest of and prayed for | جرير | - | - | جرير | قيس | فَضَرَبَ يَدَهُ عَلَى صَدْرِي
+F | جرير | NEW: never fell from a horse again | - | - | after the prayer | جرير | قيس | فَمَا وَقَعْتُ عَنْ فَرَسٍ بَعْدُ
+F | ذو الخلصة | place.type | a house with idols | اليمن | - | قيس | إسماعيل بن أبي خالد | وَكَانَ ذُو الْخَلَصَةِ بَيْتًا بِالْيَمَنِ
+F | ذو الخلصة | NEW: belonged to | خثعم | اليمن | - | قيس | إسماعيل بن أبي خالد | بَيْتًا بِالْيَمَنِ لِخَثْعَمَ
+F | ذو الخلصة | NEW: belonged to | بجيلة | اليمن | - | قيس | إسماعيل بن أبي خالد | لِخَثْعَمَ وَبَجِيلَةَ
+F | ذو الخلصة | NEW: idols were worshipped in it | - | اليمن | - | قيس | إسماعيل بن أبي خالد | فِيهِ نُصُبٌ تُعْبَدُ
+F | ذو الخلصة | name.variant | الكعبة | اليمن | - | قيس | إسماعيل بن أبي خالد | يُقَالُ لَهُ الْكَعْبَةُ
+F | جرير | NEW: burned and broke | ذو الخلصة | ذو الخلصة | - | قيس | إسماعيل بن أبي خالد | فَأَتَاهَا فَحَرَّقَهَا بِالنَّارِ وَكَسَرَهَا
+F | جرير | NEW: came to | اليمن | اليمن | - | قيس | إسماعيل بن أبي خالد | وَلَمَّا قَدِمَ جَرِيرٌ الْيَمَنَ
+F | a man in Yemen | NEW: divined with arrows | - | اليمن | when Jarir came | قيس | إسماعيل بن أبي خالد | كَانَ بِهَا رَجُلٌ يَسْتَقْسِمُ بِالْأَزْلَامِ
+F | جرير | CALLED_TO_ISLAM | the man with the arrows | اليمن | - | قيس | إسماعيل بن أبي خالد | وَقَفَ عَلَيْهِ جَرِيرٌ، فَقَالَ: لَتَكْسِرَنَّهَا
+F | the man with the arrows | NEW: broke them and accepted Islam | - | اليمن | - | قيس | إسماعيل بن أبي خالد | فَكَسَرَهَا وَشَهِدَ
+F | جرير | NEW: sent as messenger | أبو أرطاة | - | after the destruction | قيس | إسماعيل بن أبي خالد | ثُمَّ بَعَثَ جَرِيرٌ رَجُلًا مِنْ أَحْمَسَ
+F | أبو أرطاة | AFFILIATED_WITH | أحمس | - | - | قيس | إسماعيل بن أبي خالد | رَجُلًا مِنْ أَحْمَسَ يُكْنَى أَبَا أَرْطَاةَ
+F | the messenger | name.kunya | أبو أرطاة | - | - | قيس | إسماعيل بن أبي خالد | يُكْنَى أَبَا أَرْطَاةَ
+F | النبي ﷺ | NEW: prayed for blessing five times on | أحمس, horses and men | - | on hearing the news | قيس | إسماعيل بن أبي خالد | عَلَى خَيْلِ أَحْمَسَ وَرِجَالِهَا خَمْسَ مَرَّاتٍ
+S | قَالَ: «قَالَ لِي رَسُولُ اللهِ | جرير | قيس | text
+S | قَالَ لِي رَسُولُ اللهِ ﷺ: أَلَا | رسول الله ﷺ | جرير | text
+S | فَقُلْتُ: بَلَى | جرير | قيس | text
+S | وَقَالَ: اللَّهُمَّ ثَبِّتْهُ | النبي ﷺ | جرير | text
+S | قَالَ: فَمَا وَقَعْتُ | جرير | قيس | text
+S | قَالَ: وَكَانَ ذُو الْخَلَصَةِ | قيس, as the story now speaks of Jarir as "he" | إسماعيل بن أبي خالد | own view
+S | قَالَ: فَأَتَاهَا فَحَرَّقَهَا | قيس | إسماعيل بن أبي خالد | own view
+S | قَالَ: وَلَمَّا قَدِمَ جَرِيرٌ | قيس | إسماعيل بن أبي خالد | own view
+S | فَقِيلَ لَهُ: إِنَّ رَسُولَ | people in Yemen, not named | قيس | text
+S | قَالَ: فَبَيْنَمَا هُوَ يَضْرِبُ | قيس | إسماعيل بن أبي خالد | own view
+S | فَقَالَ: لَتَكْسِرَنَّهَا وَلْتَشْهَدَا | جرير | قيس | text
+S | قَالَ: فَكَسَرَهَا وَشَهِدَ | قيس | إسماعيل بن أبي خالد | own view
+S | قَالَ: يَا رَسُولَ اللهِ، وَالَّذِي بَعَثَكَ | أبو أرطاة | قيس | text
+S | قَالَ: فَبَرَّكَ النَّبِيُّ | قيس | إسماعيل بن أبي خالد | own view
+X | supplication for Jarir: make him firm, a guide and guided | وَاجْعَلْهُ هَادِيًا مَهْدِيًّا
+X | likeness for the ruined house: a mangy camel | كَأَنَّهَا جَمَلٌ أَجْرَبُ

@@ -1,0 +1,87 @@
+L | heading: allies of Banu Amir ibn Luayy | ومن حلفاء بني عامر بن لؤيّ
+L | entry title | سعد بن خَوْلَة
+L | author's words: ally, kunya, name | حليف لهم من أهل اليمن
+L | author's words: another view, a mawla; second migration | قال محمّد بن سعد
+L | chain and report: where he stayed in Madinah | قال: أخبرنا محمّد بن عمر قال: حدّثني محمّد بن صالح
+L | collective report: battles, wife, death | قالوا: وشهد سعد بن خولة
+L | chain and hadith: three nights | قال: أخبرنا محمّد بن عمر قال: أخبرنا سفيان
+N | بني عامر بن لؤيّ | clan of Quraysh he was allied to
+N | سعد بن خَوْلَة | the subject
+N | سعد بن خَوْليّ | his name according to Abu Mashar
+N | موسى بن عقبة | author of a list of Companions
+N | محمّد بن إسحاق | the same
+N | محمّد بن عمر | teacher of Ibn Sad in the chains
+N | أبو معشر | names him Sad ibn Khawli
+N | محمّد بن سعد | the author
+N | أبي رُهْم بن عبد العُزّى العامريّ | his patron in the second view
+N | كلثوم بن الهِدْم | his host in Madinah
+N | سُبيعة بنت الحارث الأسلميّة | his wife
+N | رسول الله | the Prophet ﷺ
+N | سعد بن أبي وقّاص | sick man the Prophet visited in Makkah
+N | البائس سعد بن خولة | the same, in the Prophet's words
+P | أهل اليمن | Yemen, his origin
+P | الحبشة | Abyssinia
+P | مكّة | Makkah
+P | المدينة | Madinah
+P | الجِعِرّانة | al-Jiranah
+P | بدرًا | Badr (battle)
+P | أُحُدًا | Uhud (battle)
+P | الحديبية | al-Hudaybiyah (event)
+F | ابن سعد | NARRATED_FROM | محمد بن عمر | - | - | ابن سعد | - | أخبرنا محمّد بن عمر
+F | محمد بن عمر | NARRATED_FROM | محمد بن صالح | - | - | ابن سعد | - | محمّد بن عمر قال: حدّثني محمّد بن صالح
+F | محمد بن صالح | NARRATED_FROM | عاصم بن عمر بن قتادة | - | - | ابن سعد | - | محمّد بن صالح عن عاصم بن عمر بن قتادة
+F | محمد بن عمر | NARRATED_FROM | سفيان الثوري | - | - | ابن سعد | - | محمّد بن عمر قال: أخبرنا سفيان الثوريّ
+F | سفيان الثوري | NARRATED_FROM | عبد الرحمن بن حميد بن عبد الرحمن | - | - | ابن سعد | - | سفيان الثوريّ عن عبد الرحمن بن حُميد بن عبد الرحمن
+F | عبد الرحمن بن حميد بن عبد الرحمن | NARRATED_FROM | السائب بن يزيد | - | - | ابن سعد | - | عبد الرحمن بن حُميد بن عبد الرحمن عن السائب بن يزيد
+F | السائب بن يزيد | NARRATED_FROM | العلاء بن الحضرمي | - | - | ابن سعد | - | السائب بن يزيد عن العلاء بن الحضرمي
+F | العلاء بن الحضرمي | NARRATED_FROM | النبي | - | - | ابن سعد | - | العلاء بن الحضرمي قال: سمعتُ النبيّ
+F | سعد بن خولة | NEW: ally of | بنو عامر بن لؤي | - | - | موسى بن عقبة | ابن سعد | هكذا قال موسى بن عقبة
+F | سعد بن خولة | NEW: ally of | بنو عامر بن لؤي | - | - | محمد بن إسحاق | ابن سعد | موسى بن عقبة ومحمّد بن إسحاق
+F | سعد بن خولة | NEW: ally of | بنو عامر بن لؤي | - | - | محمد بن عمر | ابن سعد | ومحمّد بن إسحاق ومحمّد بن عمر
+F | سعد بن خولي | NEW: ally of | بنو عامر بن لؤي | - | - | أبو معشر | ابن سعد | سعد بن خَوْليّ حليف لهم
+F | سعد بن خولة | NEW: comes from | أهل اليمن | اليمن | - | موسى بن عقبة، محمد بن إسحاق، محمد بن عمر | ابن سعد | حليف لهم من أهل اليمن ويكنى أبا سعيد
+F | سعد بن خولي | NEW: comes from | أهل اليمن | اليمن | - | أبو معشر | ابن سعد | سعد بن خَوْليّ حليف لهم من أهل اليمن
+F | سعد بن خولة | name.kunya | أبو سعيد | - | - | موسى بن عقبة، محمد بن إسحاق، محمد بن عمر | ابن سعد | ويكنى أبا سعيد
+F | سعد بن خولة | name.variant | سعد بن خولي | - | - | أبو معشر | ابن سعد | وقال أبو معشر سعد بن خَوْليّ
+F | سعد بن خولة | NEW: was not an ally | بنو عامر بن لؤي | - | - | someone ابن سعد heard, not named | ابن سعد | من يذكر أنّه ليس بحليف
+F | سعد بن خولة | MAWLA_OF | أبو رهم بن عبد العزى العامري | - | - | someone ابن سعد heard, not named | ابن سعد | وأنّه مولى أبي رُهْم بن عبد العُزّى العامريّ
+F | أبو رهم | CHILD_OF | عبد العزى | - | - | ابن سعد | - | أبي رُهْم بن عبد العُزّى
+F | أبو رهم بن عبد العزى | AFFILIATED_WITH | بنو عامر (العامري) | - | - | ابن سعد | - | أبي رُهْم بن عبد العُزّى العامريّ
+F | سعد بن خولة | NEW: emigrated to | الحبشة | الحبشة | second migration | محمد بن إسحاق | ابن سعد | وكان من مُهاجرة الحبشة في الهجرة الثانية في رواية محمّد بن إسحاق
+F | سعد بن خولة | NEW: emigrated to | الحبشة | الحبشة | second migration | محمد بن عمر | ابن سعد | في رواية محمّد بن إسحاق ومحمّد بن عمر
+F | سعد بن خولة | NEW: not mentioned among those who emigrated to | الحبشة | الحبشة | - | موسى بن عقبة | ابن سعد | ولم يذكره موسى بن عقبة
+F | سعد بن خولة | NEW: not mentioned among those who emigrated to | الحبشة | الحبشة | - | أبو معشر | ابن سعد | ولم يذكره موسى بن عقبة وأبو معشر
+F | سعد بن خولة | NEW: emigrated from Makkah to | المدينة | مكة؛ المدينة | - | عاصم بن عمر بن قتادة | محمد بن صالح | هاجر سعد بن خَوْلَةَ من مكّة إلى المدينة
+F | سعد بن خولة | NEW: stayed as guest with | كلثوم بن الهدم | المدينة | when he emigrated | عاصم بن عمر بن قتادة | محمد بن صالح | نزل على كلثوم بن الهِدْم
+F | سعد بن خولة | PARTICIPATED_IN | بدر | بدر | - | قالوا (his authorities) | ابن سعد | وشهد سعد بن خولة بدرًا
+F | سعد بن خولة | NEW: age at an event | 25 at Badr | بدر | Badr | قالوا (his authorities) | ابن سعد | بدرًا وهو ابن خمسٍ وعشرين سنة
+F | سعد بن خولة | PARTICIPATED_IN | أحد | أحد | - | قالوا (his authorities) | ابن سعد | وشهد أُحُدًا
+F | سعد بن خولة | PARTICIPATED_IN | الخندق | - | - | قالوا (his authorities) | ابن سعد | وشهد أُحُدًا والخندق
+F | سعد بن خولة | PARTICIPATED_IN | الحديبية | الحديبية | - | قالوا (his authorities) | ابن سعد | والخندق والحديبية
+F | سعد بن خولة | MARRIED | سبيعة بنت الحارث الأسلمية | - | - | قالوا (his authorities) | ابن سعد | وهو زوج سُبيعة بنت الحارث الأسلميّة
+F | سبيعة | CHILD_OF | الحارث | - | - | قالوا (his authorities) | ابن سعد | سُبيعة بنت الحارث
+F | سبيعة بنت الحارث | AFFILIATED_WITH | أسلم (الأسلمية) | - | - | قالوا (his authorities) | ابن سعد | سُبيعة بنت الحارث الأسلميّة
+F | سبيعة بنت الحارث | NEW: gave birth shortly after the death of | سعد بن خولة | - | shortly after his death | قالوا (his authorities) | ابن سعد | ولدت بعد وفاته بيَسير
+F | سبيعة بنت الحارث | NEW: allowed by the Prophet ﷺ to marry again after the birth | - | - | after the birth | قالوا (his authorities) | ابن سعد | انْكِحي مَنْ شِئْتِ
+F | سعد بن خولة | NEW: went out to | مكة | مكة | before the year of the Conquest | قالوا (his authorities) | ابن سعد | وكان سعد بن خَوْلَة قد خرج إلى مكّة
+F | سعد بن خولة | died.place | مكة | مكة | before the year of the Conquest | قالوا (his authorities) | ابن سعد | خرج إلى مكّة فمات بها
+F | سعد بن أبي وقاص | NEW: fell ill | - | مكة | the year of the Conquest | قالوا (his authorities) | ابن سعد | فلمّا كان عام الفتح مرض سعد بن أبي وقّاص
+F | رسول الله ﷺ | NEW: visited when sick | سعد بن أبي وقاص | مكة | after coming from al-Jiranah, year of the Conquest | قالوا (his authorities) | ابن سعد | فأتاه رسول الله، - ﷺ -، يعوده
+F | رسول الله ﷺ | NEW: came for umrah from | الجعرانة | الجعرانة | the year of the Conquest | قالوا (his authorities) | ابن سعد | لمَّا قدِم من الجِعِرّانة معتمرًا
+F | رسول الله ﷺ | NEW: mourned | سعد بن خولة, for dying in Makkah | مكة | - | قالوا (his authorities) | ابن سعد | يرثى له رسول الله، - ﷺ -، أنْ مات بمكّة
+F | رسول الله ﷺ | NEW: disliked that an emigrant | return to Makkah or stay there longer than his rites | مكة | - | قالوا (his authorities) | ابن سعد | كان يَكْرَهُ لمن هاجر من مكّة أنْ يَرْجِعَ إليها
+F | the emigrant | NEW: may stay three nights after the rites in | مكة | مكة | after الصدر | النبي ﷺ | العلاء بن الحضرمي | ثلاث يُقيمُها المهاجر بعد الصّدَر بمكّة
+F | العلاء بن الحضرمي | NARRATED | hadith of the emigrant's three nights | مكة | - | العلاء بن الحضرمي | السائب بن يزيد | العلاء بن الحضرمي قال: سمعتُ النبيّ
+S | قال محمّد بن سعد: وسمعتُ | محمد بن سعد | the book's transmitter | text
+S | قال: أخبرنا محمّد بن عمر قال: حدّثني | محمد بن سعد | the book's transmitter | own view
+S | قال: لمَّا هاجر سعد | عاصم بن عمر بن قتادة | محمد بن صالح | text
+S | قالوا: وشهد سعد | the authorities named above, together | محمد بن سعد | own view
+S | فقال لها رسول الله، - ﷺ -: انْكِحي | رسول الله ﷺ | قالوا | text
+S | فقال رسول الله، - ﷺ -: اللهمّ امضِ | رسول الله ﷺ | قالوا | text
+S | لكنّ البائس سعد بن خولة | رسول الله ﷺ | قالوا | own view
+S | يرثى له رسول الله | a narrator explaining, not the Prophet | ابن سعد | own view
+S | قال: أخبرنا محمّد بن عمر قال: أخبرنا | محمد بن سعد | the book's transmitter | own view
+S | قال: سمعتُ النبيّ | العلاء بن الحضرمي | السائب بن يزيد | text
+S | يقول: إنّما هي ثلاث | النبي ﷺ | العلاء بن الحضرمي | text
+X | entry number in the book: 102 | سعد بن خَوْلَة
+X | supplication that his Companions' migration be completed | اللهمّ امضِ لأصحابي هجرتهم

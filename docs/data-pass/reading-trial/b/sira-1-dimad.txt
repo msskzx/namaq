@@ -1,0 +1,61 @@
+L | chain | وحَدَّثَنَا إِسْحَاقُ بْنُ إِبْرَاهِيمَ
+L | report: Dimad comes to Makkah and accepts Islam | أَنَّ ضِمَادًا قدم مكة
+L | hadith: the Prophet's opening words | إِنَّ الْحَمْدَ لِلَّهِ
+L | report: the expedition that passed his people | قَالَ فَبَعَثَ رَسُولُ اللَّهِ
+N | أَبُو هَمَّامٍ | kunya of عبد الأعلى
+N | ضِمَادًا | man of Azd Shanuah who treated madness with ruqyah
+N | ضماد | the same
+N | أَزْدِ شَنُوءَةَ | his tribe
+N | سُفَهَاءَ مِنْ أَهْلِ مَكَّةَ | foolish people of Makkah
+N | مُحَمَّدًا | the Prophet ﷺ
+N | رَسُولُ اللَّهِ | the Prophet ﷺ
+N | هَذَا الرَّجُلَ | the Prophet ﷺ, in Dimad's words
+N | قَوْمِهِ | Dimad's people
+N | صَاحِبُ السَّرِيَّةِ | commander of the expedition, not named
+N | رَجُلٌ مِنَ الْقَوْمِ | a man of the expedition, not named
+P | مكة | Makkah
+F | مسلم | NARRATED_FROM | اسحاق بن ابراهيم | - | - | مسلم | - | وحَدَّثَنَا إِسْحَاقُ بْنُ إِبْرَاهِيمَ
+F | مسلم | NARRATED_FROM | محمد بن المثنى | - | - | مسلم | - | وَمُحَمَّدُ بْنُ الْمُثَنَّى
+F | إسحاق بن إبراهيم | NARRATED_FROM | عبد الأعلى | - | - | مسلم | - | كلاهما عَنْ عَبْدِ الْأَعْلَى
+F | محمد بن المثنى | NARRATED_FROM | عبد الاعلى | - | - | مسلم | - | الْمُثَنَّى: حَدَّثَنِي عَبْدُ الْأَعْلَى
+F | عبد الاعلى | NARRATED_FROM | داود | - | - | مسلم | - | عَبْدُ الْأَعْلَى (وَهُوَ أَبُو هَمَّامٍ) حَدَّثَنَا دَاوُدُ
+F | داود | NARRATED_FROM | عمرو بن سعيد | - | - | مسلم | - | دَاوُدُ عَنْ عَمْرِو بْنِ سَعِيدٍ
+F | عمرو بن سعيد | NARRATED_FROM | سعيد بن جبير | - | - | مسلم | - | عَمْرِو بْنِ سَعِيدٍ، عَنْ سَعِيدِ بْنِ جُبَيْرٍ
+F | سعيد بن جبير | NARRATED_FROM | ابن عباس | - | - | مسلم | - | سَعِيدِ بْنِ جُبَيْرٍ، عَنْ ابْنِ عَبَّاسٍ
+F | عبد الأعلى | name.kunya | أبو همام | - | - | مسلم | - | وَهُوَ أَبُو هَمَّامٍ
+F | ضماد | NEW: came to | مكة | مكة | - | ابن عباس | سعيد بن جبير | أَنَّ ضِمَادًا قدم مكة
+F | ضماد | AFFILIATED_WITH | أزد شنوءة | - | - | ابن عباس | سعيد بن جبير | كان مِنْ أَزْدِ شَنُوءَةَ
+F | ضماد | NEW: used to treat with ruqyah | madness and the touch of jinn | - | - | ابن عباس | سعيد بن جبير | وَكَانَ يَرْقِي مِنْ هَذِهِ الرِّيحِ
+F | foolish people of Makkah | NEW: called him mad | النبي ﷺ | مكة | - | ابن عباس | سعيد بن جبير | فَسَمِعَ سُفَهَاءَ مِنْ أَهْلِ مَكَّةَ يَقُولُونَ
+F | ضماد | NEW: met | النبي ﷺ | مكة | - | ابن عباس | سعيد بن جبير | قَالَ فَلَقِيَهُ
+F | ضماد | NEW: offered ruqyah to | النبي ﷺ | مكة | - | ابن عباس | سعيد بن جبير | إِنِّي أَرْقِي مِنْ هَذِهِ الرِّيحِ
+F | النبي ﷺ | NEW: repeated his words three times to | ضماد | مكة | - | ابن عباس | سعيد بن جبير | فَأَعَادَهُنَّ عَلَيْهِ رَسُولُ اللَّهِ ﷺ. ثلاث مَرَّاتٍ
+F | النبي ﷺ | CALLED_TO_ISLAM | ضماد | مكة | - | ابن عباس | سعيد بن جبير | وَأَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ
+F | ضماد | NEW: pledged allegiance on Islam to | النبي ﷺ | مكة | - | ابن عباس | سعيد بن جبير | قَالَ فَبَايَعَهُ
+F | ضماد | NEW: pledged on behalf of | his people | مكة | - | ابن عباس | سعيد بن جبير | قَالَ: وَعَلَى قَوْمِي
+F | النبي ﷺ | NEW: sent an expedition | سرية | - | after Dimad's pledge | ابن عباس | سعيد بن جبير | فَبَعَثَ رَسُولُ اللَّهِ ﷺ سَرِيَّةً
+F | the expedition | NEW: passed by | the people of Dimad | the land of Dimad's people | - | ابن عباس | سعيد بن جبير | فَمَرُّوا بِقَوْمِهِ
+F | a man of the expedition | NEW: took and was told to return | a water vessel | the land of Dimad's people | - | ابن عباس | سعيد بن جبير | أَصَبْتُ مِنْهُمْ مِطْهَرَةً
+F | the commander | NEW: protected their property because of | ضماد | the land of Dimad's people | - | ابن عباس | سعيد بن جبير | رُدُّوهَا. فَإِنَّ هؤلاء قوم ضماد
+S | قَالَ ابْنُ الْمُثَنَّى: حَدَّثَنِي | محمد بن المثنى | مسلم | text
+S | يَقُولُونَ: إِنَّ مُحَمَّدًا مَجْنُونٌ | foolish people of Makkah | ابن عباس | text
+S | فَقَالَ: لَوْ أَنِّي رَأَيْتُ | ضماد | ابن عباس | commentary/kawkab-10-343.txt
+S | قَالَ فَلَقِيَهُ | ابن عباس | سعيد بن جبير | commentary/kawkab-10-343.txt
+S | فَقَالَ: يَا مُحَمَّدُ! إِنِّي أَرْقِي | ضماد | ابن عباس | commentary/kawkab-10-343.txt
+S | فَقَالَ رَسُولُ اللَّهِ ﷺ: "إِنَّ الْحَمْدَ | رسول الله ﷺ | ابن عباس | text
+S | قَالَ فَقَالَ: أَعِدْ | ابن عباس (the outer قال) | سعيد بن جبير | commentary/kawkab-10-344.txt
+S | فَقَالَ: أَعِدْ عَلَيَّ كَلِمَاتِكَ | ضماد | ابن عباس | commentary/kawkab-10-344.txt
+S | قَالَ فَقَالَ: لَقَدْ سَمِعْتُ | ابن عباس (the outer قال) | سعيد بن جبير | commentary/kawkab-10-344.txt
+S | فَقَالَ: لَقَدْ سَمِعْتُ قَوْلَ الْكَهَنَةِ | ضماد | ابن عباس | commentary/kawkab-10-344.txt
+S | قَالَ فَقَالَ: هَاتِ | ابن عباس (the outer قال) | سعيد بن جبير | commentary/kawkab-10-344.txt
+S | فَقَالَ: هَاتِ يَدَكَ أُبَايِعْكَ | ضماد | ابن عباس | commentary/kawkab-10-344.txt
+S | قَالَ فَبَايَعَهُ | ابن عباس | سعيد بن جبير | commentary/kawkab-10-345.txt
+S | فقال رسول الله ﷺ: "وَعَلَى قَوْمِكَ | رسول الله ﷺ | ابن عباس | text
+S | قَالَ: وَعَلَى قَوْمِي | ضماد | ابن عباس | commentary/kawkab-10-345.txt
+S | قَالَ فَبَعَثَ رَسُولُ اللَّهِ | ابن عباس | سعيد بن جبير | commentary/kawkab-10-345.txt
+S | فَقَالَ صَاحِبُ السَّرِيَّةِ لِلْجَيْشِ | the commander of the expedition | ابن عباس | text
+S | فَقَالَ رَجُلٌ مِنَ الْقَوْمِ | a man of the expedition | ابن عباس | commentary/kawkab-10-345.txt
+S | فَقَالَ: رُدُّوهَا | the commander of the expedition | ابن عباس | commentary/kawkab-10-345.txt
+X | he judged the words unlike those of soothsayers, sorcerers and poets | فَمَا سَمِعْتُ مِثْلَ كلمات هَؤُلَاءِ
+X | figure of speech for how far the words reach; the commentary says the right word is قاموس | وَلَقَدْ بَلَغْنَ نَاعُوسَ الْبَحْرِ
+X | belief he states: Allah heals by his hand whom He wills | وَإِنَّ اللَّهَ يَشْفِي عَلَى يدي من يشاء

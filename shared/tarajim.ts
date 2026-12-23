@@ -1,5 +1,6 @@
 import type { QuizSource } from './quiz/sources';
 import { sourceById } from './sources';
+import { siyarUrl } from './siyarPages';
 
 
 export interface PageRef {
@@ -212,7 +213,7 @@ export function pageSources(refs: PageRef[], quote?: { text: string; by?: string
     const { book, part } = other ? { book: other.book, part: ref.volume as number | undefined } : volumeLabel(ref.volume);
     const at = part === undefined ? arabic(ref.page) : `${arabic(part)}/${arabic(ref.page)}`;
     const online = sourceById(other?.source ?? 'siyar');
-    const entry = books.get(book) ?? { author: other?.author ?? 'الذهبي', pages: [], url: online?.link.url, edition: online?.edition };
+    const entry = books.get(book) ?? { author: other?.author ?? 'الذهبي', pages: [], url: other ? online?.link.url : siyarUrl(ref.volume, parseInt(ref.page)), edition: online?.edition };
     if (!entry.pages.includes(at)) entry.pages.push(at);
     books.set(book, entry);
   }

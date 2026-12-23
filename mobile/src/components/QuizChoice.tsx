@@ -24,7 +24,8 @@ import { bandTone } from '@/lib/marks';
 import TermChips from './TermSheet';
 import QuizSources from './QuizSources';
 import { booksOnly } from '@shared/quiz/sources';
-import { inMushaf, lookable, LookButton, LookCost, PlaceButton } from './QuizLook';
+import { inMushaf, lookable, LookButton, LookCost, PersonSheet, PlaceButton } from './QuizLook';
+import { CALIPHS, TARAJIM_GROUP } from '@shared/quiz/groups';
 import type { WriteAsk } from '@shared/quiz/score';
 import type { BookPiece } from '@shared/bookText';
 import type { PenRule } from '@shared/quran/writeAyah';
@@ -183,6 +184,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
   const diff = alike && question.quran ? alikeDiff(question.quran, alike.words) : undefined;
   const name = (value: string) => question.choices.find(choice => choice.value === value)?.labelArabic ?? '';
   const [card, setCard] = useState<number | null>(null);
+  const people = question.family === TARAJIM_GROUP;
   const nasab = useNasabClock(answered, question.nasabLine);
   const frame = useAnimatedRef<Animated.View>();
   const gap = useAnimatedRef<Animated.View>();
@@ -193,9 +195,10 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
       <OrderTray key={question.key} question={question} picked={picked} palette={palette} pinned={scroll}
         onPick={answered ? undefined : onPick} onDraft={onTicks}
         onLook={answered ? undefined : surah => { setCard(surah); onLook?.(); }} onBox={answered ? setCard : undefined}
-        header={<>{header}</>}
+        header={<>{header}</>} moves={people ? 'اسحب الاسم إلى مكانه' : undefined} taps={people ? 'اضغط أي اسم لترى بطاقته.' : undefined}
         footer={answered && !!question.sources?.length ? <QuizSources sources={question.sources} palette={palette} /> : undefined} />
-      <SurahSheet surah={card} onClose={() => setCard(null)} palette={palette} top={lookTop} hint={!answered} index={question.order?.map(Number)} />
+      {people ? <PersonSheet slug={card === null ? undefined : CALIPHS[card - 1]} onClose={() => setCard(null)} palette={palette} top={lookTop} />
+        : <SurahSheet surah={card} onClose={() => setCard(null)} palette={palette} top={lookTop} hint={!answered} index={question.order?.map(Number)} />}
     </View>
   );
   return (

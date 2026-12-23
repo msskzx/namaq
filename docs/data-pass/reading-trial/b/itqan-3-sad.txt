@@ -1,0 +1,23 @@
+L | al-Furqan | سُورَةُ الفرقان: قَالَ
+L | Ya Sin | سورة يس: حكى
+L | Sad | سُورَةُ ص: حَكَى
+L | Muhammad | سُورَةُ مُحَمَّدٍ: حَكَى
+L | al-Hujurat | سُورَةُ الحجرات: حُكِيَ
+N | ابْنُ الْفَرَسِ | scholar
+N | الضَّحَّاكُ | scholar who held al-Furqan is Madani
+N | أبو سليمان الدمشقي | passes on a view on Ya Sin
+N | الْجَعْبَرِيُّ | passes on a view on Sad
+N | النَّسْفِيُّ | passes on a view on Muhammad
+F | سورة الفرقان | NEW: revealed at | مكة | مكة | - | most scholars | ابن الفرس | الْجُمْهُورُ عَلَى أَنَّهَا مَكِّيَّةٌ
+F | سورة الفرقان | NEW: revealed at | المدينة | المدينة | - | الضحاك | المصنف | وَقَالَ الضَّحَّاكُ: مَدَنِيَّةٌ
+F | سورة يس | NEW: revealed at | المدينة | المدينة | - | a view, holder not named | أبو سليمان الدمشقي | حكى أبو سليمان الدمشقي له قَوْلًا أَنَّهَا مَدَنِيَّةٌ
+F | the view that Ya Sin is Madani | NEW: judged not well known by | أبو سليمان الدمشقي | - | - | أبو سليمان الدمشقي | المصنف | وَلَيْسَ بِالْمَشْهُورِ
+F | سورة ص | NEW: revealed at | المدينة | المدينة | - | a view, holder not named | الجعبري | حَكَى الْجَعْبَرِيُّ قَوْلًا أَنَّهَا مَدَنِيَّةٌ
+F | سورة ص | NEW: revealed at | مكة | مكة | - | agreement of scholars, as a group reports | المصنف | حِكَايَةِ جَمَاعَةِ الْإِجْمَاعِ عَلَى أَنَّهَا مَكِّيَّةٌ
+F | سورة محمد | NEW: revealed at | مكة | مكة | - | a view, holder not named | النسفي | حَكَى النَّسْفِيُّ قَوْلًا غَرِيبًا أَنَّهَا مَكِّيَّةٌ
+F | the view that Muhammad is Makki | NEW: judged odd | - | - | - | المصنف | - | قَوْلًا غَرِيبًا
+F | سورة الحجرات | NEW: revealed at | مكة | مكة | - | a view, holder not named | المصنف | حُكِيَ قَوْلٌ شَاذٌّ أَنَّهَا مَكِّيَّةٌ
+F | the view that al-Hujurat is Makki | NEW: judged odd and isolated | - | - | - | المصنف | - | قَوْلٌ شَاذٌّ
+S | قَالَ ابْنُ الْفَرَسِ الْجُمْهُورُ | ابن الفرس | المصنف | text
+S | وَقَالَ الضَّحَّاكُ: مَدَنِيَّةٌ | الضحاك | المصنف | text
+S | قَالَ: وَلَيْسَ بِالْمَشْهُورِ | أبو سليمان الدمشقي | المصنف | own view
