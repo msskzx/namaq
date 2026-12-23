@@ -10,12 +10,12 @@ const ALL = { range: null, filters: {} };
 const asked = [1, 2, 3].flatMap(seed => lexiconDefinitionQuiz.questions(ALL, 'medium', seededRandom(seed)));
 
 describe('definition questions from Mukhtar al-Sihah (owner, 2026-12-07: a contiguous cut of al-Razi\'s line)', () => {
-  it("quotes one unbroken piece of al-Razi's entry, from the word to the end of its definition, and cuts before what follows it («وَقُرِئَ», «وَقَوْلُهُ تَعَالَى», «وَبَابُهُ»)", () => {
+  it("quotes one unbroken piece of al-Razi's entry, from the word to the end of its definition, and cuts before what follows it («وَقُرِئَ», «وَقَوْلُهُ تَعَالَى», «وَبَابُهُ», «وَتَقُولُ»)", () => {
     for (const pair of definitionPairs()) {
       expect(mukhtarDirectory().entry(pair.at).raw.includes(pair.quote), pair.quote).toBe(true);
       expect(pair.quote.startsWith(`(${pair.word})`), pair.quote).toBe(true);
       expect(pair.quote.endsWith(pair.other), pair.quote).toBe(true);
-      expect(/\s(?:وَقُرِئَ|وَقَوْلُهُ|وَبَابُهُ|الَّذِي|مِنْ|فِي)$/u.test(pair.other), pair.quote).toBe(false);
+      expect(/\s(?:وَقُرِئَ|وَقَوْلُهُ|وَبَابُهُ|وَتَقُولُ|الَّذِي|مِنْ|فِي|قَوْلِكَ)$/u.test(pair.other), pair.quote).toBe(false);
       expect(/(?:^|\s)(?:و?قيل|قالوا|حتى|أي|أيضا|وحكى|وروى|وأنشد|فإذا|وإذا)$/u.test(markless(pair.other).bare), pair.quote).toBe(false);
     }
   });
