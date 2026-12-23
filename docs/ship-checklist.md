@@ -1,6 +1,6 @@
 # Ship checklist
 
-Run this before opening any PR. Tick only the sections your change touches,
+Run this before marking a PR ready for review. Tick only the sections your change touches,
 and paste the ticked sections (or "none apply") into the PR body under
 `## Checks`.
 
