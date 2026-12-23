@@ -32,7 +32,7 @@ export default function StoryChapterScreen() {
         <FlatList data={chapter.stories} keyExtractor={story => story.slug} onScroll={onScroll} scrollEventThrottle={16}
           contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}
           ListHeaderComponent={<>
-            <View style={{ width: '100%', aspectRatio: SCENE_SHAPE }}><ChapterScene /></View>
+            <View style={{ width: '100%', aspectRatio: SCENE_SHAPE }}><ChapterScene chapter={name} /></View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
               <View style={{ flex: 1 }}>
                 <PageTitle text={name} />

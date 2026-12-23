@@ -14,7 +14,7 @@ export default function ChapterCard({ chapter: { name }, palette, width }: { cha
     <View style={{ width }}>
       <ZoomOpen way={chapterWay(chapter)} fill>{open => (
         <Card palette={palette} pad={0} clip onPress={open} accessibilityRole="link" style={{ flexGrow: 1 }}>
-          <View style={{ width: '100%', aspectRatio: SCENE_SHAPE }}><ChapterScene /></View>
+          <View style={{ width: '100%', aspectRatio: SCENE_SHAPE }}><ChapterScene chapter={name} /></View>
           <View style={{ paddingHorizontal: 12, paddingTop: 6, paddingBottom: 10 }}>
             <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>{name}</Text>
             <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{chapterLine(chapter)}</Text>
