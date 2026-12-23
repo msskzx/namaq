@@ -1,6 +1,6 @@
-import { readFileSync,readdirSync,writeFileSync } from 'node:fs';
+import { readFileSync,writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkApproval,type HistoryBatch } from '../../../src/lib/history/batchSchema';
+import { historicalOrigins } from './historicalClaims';
 import { loadReviews } from '../../../src/lib/model/review';
 import { select,type Policy } from '../../../src/lib/knowledge/publication';
 import { openPackage,type Graph } from '../assembly/package';
@@ -52,11 +52,9 @@ export function auditPublication(graph:Graph,policy:Policy,rows:Row[]){
 }
 
 function previousDecisions(){
-  const root='data/history/batches';
-  const batches=readdirSync(root,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>{
-    const batch:HistoryBatch=JSON.parse(readFileSync(join(root,d.name,'batch.json'),'utf8'));
-    return {slug:batch.slug,...checkApproval(batch),reviews:counts(batch.claims.map(c=>c.reviewStatus??'NOT_REVIEWED'))};
-  });
+  const batches=historicalOrigins().map(({dir,approval,claims})=>({
+    slug:dir,...approval,reviews:counts(claims.map(c=>c.reviewStatus??'NOT_REVIEWED')),
+  }));
   return {batches,summary:{batches:batches.length,current:batches.filter(b=>b.approved).length,
     reviewedClaims:batches.reduce((sum,b)=>sum+(b.reviews.REVIEWED??0),0),modelReviews:loadReviews('.').length}};
 }

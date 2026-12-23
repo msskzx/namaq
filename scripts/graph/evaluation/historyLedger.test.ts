@@ -1,10 +1,9 @@
-import { readdirSync } from 'node:fs';
+import { historicalOrigins } from './historicalClaims';
 import historyPassages from '../../../data/graph/readings/history-passages.json';
 import { expect, it } from 'vitest';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { catalogCitations } from '../../../src/lib/catalog/provenance';
 import { claimQuotes } from '../../../src/lib/model/checkInputs';
-import { loadBatch } from '../../../src/lib/history/loadBatch';
 import { loadStorePage } from '../../../src/lib/history/sourceStore';
 import { authoredSources } from '../../app/history';
 import { historyLedger } from './historyLedger';
@@ -17,9 +16,9 @@ function pages(reference: string) {
 }
 
 it('retains every original claim and citation, including both ways of recording disagreement', async () => {
-  const root = 'data/history/batches/';
+  const origins = historicalOrigins();
   const { batches } = await historyLedger();
-  expect(batches.map(b => b.dir)).toEqual(readdirSync(root).sort());
+  expect(batches.map(b => b.dir)).toEqual(origins.map(o => o.dir));
   const catalog = await loadCatalog();
   const cited = new Set(catalogCitations(catalog).flatMap(value => value.claims));
   const quotes = new Map(claimQuotes(catalog).map(row => [row.key, row.quotes]));
@@ -28,7 +27,7 @@ it('retains every original claim and citation, including both ways of recording 
   const selections = new Set(Object.keys(historyPassages));
   const extents = new Set<string>();
   for (const { dir, rows } of batches) {
-    const { batch } = loadBatch(root + dir);
+    const batch = origins.find(o => o.dir === dir)!;
     expect(rows.map(r => r.key)).toEqual(batch.claims.map(c => c.key));
     for (const [index, row] of rows.entries()) {
       const claim = batch.claims[index];
@@ -61,6 +60,7 @@ it('retains every original claim and citation, including both ways of recording 
         }), claim.key).toEqual(claim.citations.map(c => [c.sourceSlug, c.passageAnchor, c.pageReference, c.extractionUrl]));
       }
       expect(row.contested).toBe(Boolean(claim.disputed || claim.confidence === 'DISPUTED'));
+      if (row.missingIdentities.length) expect(['held', 'corrected']).toContain(row.disposition);
       if (row.contested) expect(row.disposition).toBe('held');
       if (row.disposition === 'migrated') {
         expect(row.context).toHaveLength(claim.citations.length);

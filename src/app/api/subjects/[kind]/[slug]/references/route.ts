@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { subjectKinds } from '@/lib/history/batchSchema';
-import type { SubjectKind } from '@/generated/prisma';
+import { SubjectKind } from '@/generated/prisma';
+
+const subjectKinds = Object.values(SubjectKind);
 
 /**
  * Evidence for any historical subject, addressed by kind and slug. Subjects
@@ -16,7 +17,7 @@ export async function GET(
   const { kind, slug } = await params;
   const subjectKind = kind.toUpperCase() as SubjectKind;
 
-  if (!(subjectKinds as readonly string[]).includes(subjectKind)) {
+  if (!subjectKinds.includes(subjectKind)) {
     return NextResponse.json(
       { error: `Unknown subject kind "${kind}"`, kinds: subjectKinds },
       { status: 400 },

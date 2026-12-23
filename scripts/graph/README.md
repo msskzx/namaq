@@ -1,6 +1,6 @@
 # Research graph
 
-Run these tools manually from the repository root with Node 22 and the repository dependencies installed. The [phone build](APP.md) runs with `npm run phone:db`. It validates the graph in memory and writes SQLite. The research export below checks all three writers separately. The graph builds from source units, saved readings and decisions. The comparison and some tests also need the app catalogs, entity records and historical batches.
+Run these tools manually from the repository root with Node 22 and the repository dependencies installed. The [phone build](APP.md) runs with `npm run phone:db`. It validates the graph in memory and writes SQLite. The research export below checks all three writers separately. The graph builds from source units, saved readings and decisions. The comparison and some tests also need the app catalogs, entity records and the archived claims in `data/graph/decisions/history/`.
 
 ## Replay a build
 

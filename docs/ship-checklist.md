@@ -195,7 +195,7 @@ What counts as a meaningful test (proposal for the owner):
 ## 11. Data work
 
 - [ ] Big jobs are split into batches, each with a written guide and checks, and each reviewed by a second agent. No single agent converts 250+ entries alone. (owner 11-18)
-- [ ] While the app has no users, a data batch or change applies without asking the owner once a second agent has checked it against the method; the agent runs `history:approve` itself. Clear duplicates merge without asking. (owner 11-18)
+- [ ] While the app has no users, a data batch or change applies without asking the owner once a second agent has checked it against the method. Clear duplicates merge without asking. (owner 11-18)
 - [ ] Each mutashabih book entry becomes a card (none dropped), read by one agent and rechecked by a second. Heuristics alone are not trusted. (owner 11-18)
 - [ ] Branches has two categories: «في كتب المتشابهات» (the books, default) and «تدبّر» (ours). «تكرار» is a tag for a kind of difference, not a category. (owner 11-19)
 - [ ] Tree and matrix are one ayat group seen two ways. A small tight tree is the mutashabih and is never hidden under a common-opening tree. (owner 11-12)

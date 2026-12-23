@@ -39,7 +39,7 @@ import { jsonWriter } from '../writers/json';
 
 const read=(path:string)=>JSON.parse(readFileSync(path,'utf8'));
 const output='.cache/graph/evaluation';
-const baselineInputs=['data/entities','data/catalog','data/history/batches','data/works'];
+const baselineInputs=['data/entities','data/catalog','data/graph/decisions/history','data/works'];
 const key=(kind:string,from:string,to:string)=>canonical([relationKind(kind),...(['MARRIED','SIBLING_OF','PATERNAL_COUSIN'].includes(kind)?[from,to].sort():[from,to])]);
 const relation=(row:Written)=>key(...triple(row) as [string,string,string]);
 
