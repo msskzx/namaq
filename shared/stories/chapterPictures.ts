@@ -1,6 +1,7 @@
 export type Crop = readonly [left: number, top: number, side: number];
 
 export const CHAPTER_CROP = {
+  'مبعثه ﷺ': [0.285, 0, 1],
   'أذى المشركين بمكة': [0.1, 0, 1],
   'من أسلم بمكة': [0.38, 0.22, 0.62],
   'الجن': [0.4, 0.02, 0.7],

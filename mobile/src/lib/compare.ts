@@ -42,17 +42,18 @@ export { runsLabel };
 export const sideLabel = (side: CardSide) => sideTitle({ surah: side.surah, numbers: side.ayat.map(ayah => ayah.number) }, surahName);
 
 export const silentNote = (surah: number) => `لا تذكر سورة ${surahName(surah)} هذا الجزء`;
-export const partLabel = (surah: number, numbers: number[]) => `${surahName(surah)} ${runsLabel(numbers)}`.trim();
-export const aloneNote = (surah: number) => `سورة ${surahName(surah)} لا تذكر هذا الجزء`;
+export const partLabel = (surah: number, numbers: number[], note = '') => `${surahName(surah)}${note} ${runsLabel(numbers)}`.trim();
 
-export type BesideRow = { lanes: [CardSide, CardSide] } | { alone: CardSide; side: 0 | 1; silent: number };
+export const opensBeside = (sides: [CardSide, CardSide]) => sides.some(side => side.ayat.length > 1);
+
+export type BesideRow = { lanes: [CardSide, CardSide] } | { alone: CardSide; side: 0 | 1 };
 
 export function besideRows(sides: [CardSide, CardSide]): BesideRow[] {
   return rowSides(sides).map(row => {
     const told = row.map(side => side.ayat.length > 0);
     if (told[0] === told[1]) return { lanes: row };
     const side = told[0] ? 0 : 1;
-    return { alone: row[side], side, silent: row[1 - side].surah };
+    return { alone: row[side], side };
   });
 }
 
