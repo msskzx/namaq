@@ -6,7 +6,8 @@ import { expect,it } from 'vitest';
 import { holdsTerms } from '../../../shared/quran/searchAll';
 import order from '../../../data/graph/decisions/story-order.json';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
-import { savedStories } from '../extraction/savedStories';
+import { savedStories,storyReports } from '../extraction/savedStories';
+import { STORY_TAGS } from '../../../src/lib/catalog/types';
 import { sqliteWriter } from '../writers/sqlite';
 import { findStories,openMoment } from '../evaluation/storyReader';
 import { storyIndex } from './stories';
@@ -14,6 +15,7 @@ import { canonical,digest,type Graph } from './records';
 
 it('recovers ordered stories, titles and exact source passages from the reopened graph',async()=>{
   const readings=savedStories();
+  const authored=storyReports();
   const stories=storyIndex(readings.toReversed());
   expect(stories.length).toBeGreaterThan(0);
   const originals=new Map(readings.map(r=>[keyOf('canonical',r.id),r]));
@@ -29,7 +31,8 @@ it('recovers ordered stories, titles and exact source passages from the reopened
     expect(graph.stories?.map(s=>s.event)).toEqual(order.map(s=>keyOf('EVENT',s.slug)));
     for(const [i,story] of graph.stories!.entries()){
       const selection=order[i];
-      expect(story.tags).toEqual(selection.tags);
+      const told=authored.get(selection.slug)!;
+      expect(story.tags).toEqual(told.tags.map(t=>STORY_TAGS[t]));
       expect(story.reports).toHaveLength(selection.reports.length);
       expect(Boolean(story.place)).toBe(Boolean(selection.placeTerm));
       if(story.place)expect(story.search).toContain(story.place.term);
@@ -39,7 +42,8 @@ it('recovers ordered stories, titles and exact source passages from the reopened
         expect(source).toEqual(originals.get(report.witness));
         expect(source.event).toBe(story.event);
         expect(source.report).toBe(selection.reports[j].report);
-        expect(report.moments.map(({id,title})=>({id,title}))).toEqual(selection.reports[j].moments);
+        expect(report.moments.map(m=>m.id)).toEqual(selection.reports[j].moments);
+        expect(report.moments.map(m=>m.title)).toEqual(told.reports[j].titles);
         for(const [k,m] of report.moments.entries()){
           const words=source.quote.slice(m.start-source.start,m.end-source.start);
           expect([m.start,m.end]).toEqual([source.moments[k].start,source.moments[k].end]);
@@ -75,8 +79,8 @@ it('refuses stale source revisions and duplicate moment identities',()=>{
   const readings=savedStories();
   const input=JSON.parse(readFileSync('data/graph/decisions/story-order.json','utf8'));
   const report=input[0].reports[0];
-  report.moments[1].id=report.moments[0].id;
+  report.moments[1]=report.moments[0];
   expect(()=>storyIndex(readings,input)).toThrow(/duplicate story/);
-  report.hash='stale';
-  expect(()=>storyIndex(readings,input)).toThrow(/stale story/);
+  const [first,...rest]=readings;
+  expect(()=>storyIndex([{...first,sourceHash:'stale'},...rest])).toThrow(/stale story/);
 });
