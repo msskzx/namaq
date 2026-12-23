@@ -1,6 +1,5 @@
-import type { AppPerson } from './tarajim';
-import { kunyaName } from './tarajim';
-import { cardNames, inName, laqabKey, settled } from './tarajimNames';
+import { kunyaName, type AppPerson } from './tarajim';
+import { agreed, cardNames, inName, laqabKey } from './tarajimNames';
 import { unvowelled } from './tarajimGroups';
 
 export const SEAL_OF_THE_PROPHET = { key: 'title:messenger', written: ['رسول الله', 'ﷺ'], said: 'رسول الله ﷺ' } as const;
@@ -18,7 +17,6 @@ export const TITLE_SEALS: readonly Seal[] = [
   title('hawari-al-ummah', 'حواري', 'الأمة'),
   title('sayyidat-nisa-ahl-al-jannah', 'سيدة نساء', 'أهل الجنة'),
   title('siddiqa', 'صديقة'),
-  title('killer-of-abu-jahl', 'قاتل', 'أبي جهل'),
   laqab('الطاهرة', 'الطاهرة'),
   laqab('عتيق', 'عتيق'),
   laqab('أسد الله', 'أسد الله'),
@@ -60,7 +58,7 @@ const IN_THE_SEAL = new Set(['title:messenger', 'title:prophet']);
 export function personSeal(person: AppPerson, group?: string): { seal?: Seal; line: string } {
   const names = cardNames(person);
   if (person.slug === PROPHET) return { seal: SEAL_OF_THE_PROPHET, line: names.filter(({ key }) => !IN_THE_SEAL.has(key)).map(({ name }) => unvowelled(name)).join('، ') };
-  const held = new Set(names.filter(name => name.facts.some(settled) && !inName(person, name.name)).map(({ key }) => key));
+  const held = new Set(names.filter(name => name.facts.some(agreed) && !inName(person, name.name)).map(({ key }) => key));
   const [first, second] = TITLE_SEALS.filter(({ key }) => held.has(key) && key !== `title:${group}`);
   const kunya = person.kunya[0] ? unvowelled(kunyaName(person.kunya[0].text)) : '';
   return { seal: first, line: second?.said ?? (kunya && !inName(person, kunya) ? kunya : '') };

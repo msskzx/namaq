@@ -10,7 +10,8 @@ export type NameFact<P = AppPerson, F = PersonFact> = { person: P; name: string;
 const PROPHET = 'prophet-muhammad';
 const SKIP: Record<string, string> = namesSkip.skip;
 export const inName = (person: { name: string }, name: string) => ` ${bareName(person.name)} `.includes(` ${bareName(name)} `);
-export const settled = (fact: Reading) => !fact.anonymous && !fact.disputed && !(fact.id && SKIP[fact.id]);
+export const agreed = (fact: Pick<Reading, 'anonymous' | 'disputed'>) => !fact.anonymous && !fact.disputed;
+const settled = (fact: Reading) => agreed(fact) && !(fact.id && SKIP[fact.id]);
 
 export function kunyaFacts<P extends Bearer<Reading>>(people: readonly P[]): NameFact<P, P["kunya"][number]>[] {
   return people.flatMap(person => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { allPeople } from './peopleDirectory';
 import { bareName } from './tarajimLine';
-import { cardNames, settled } from './tarajimNames';
+import { agreed, cardNames } from './tarajimNames';
 import { PICTURED_GROUPS, TARAJIM_GROUPS } from './tarajimGroups';
 import { SEAL_OF_THE_PROPHET, TITLE_SEALS, personSeal } from './titleSeals';
 
@@ -15,7 +15,7 @@ describe('the title written in a ring on a person\'s card', () => {
     for (const person of sealed) {
       const { key } = personSeal(person).seal!;
       const name = cardNames(person).find(each => each.key === key);
-      expect(name?.facts.some(settled), `${person.slug} ${key}`).toBe(true);
+      expect(name?.facts.some(agreed), `${person.slug} ${key}`).toBe(true);
     }
   });
 
@@ -40,8 +40,8 @@ describe('the title written in a ring on a person\'s card', () => {
     expect(personSeal(people.find(person => person.slug === 'prophet-muhammad')!).seal).toBe(SEAL_OF_THE_PROPHET);
   });
 
-  it('is held by someone, for every title in the list', () => {
-    const held = new Set(people.flatMap(person => cardNames(person).map(({ key }) => key)));
-    expect(TITLE_SEALS.filter(({ key }) => !held.has(key)).map(({ key }) => key)).toEqual([]);
+  it('is written on someone\'s card, for every title in the list', () => {
+    const written = new Set(people.flatMap(person => places.flatMap(group => { const { seal, line } = personSeal(person, group); return [seal?.said, line]; })));
+    expect(TITLE_SEALS.filter(({ said }) => !written.has(said)).map(({ said }) => said)).toEqual([]);
   });
 });

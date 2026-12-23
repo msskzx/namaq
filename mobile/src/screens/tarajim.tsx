@@ -54,7 +54,7 @@ export default function TarajimScreen() {
               <PictureCard way={pageWay('/stories')} picture={<ChapterScene />} label="قصص السيرة" palette={palette} width={HALF} />
               <PictureCard way={pageWay('/atlas')} picture={<ReliefPicture palette={palette} />} label="الغزوات والمعارك" palette={palette} width={HALF} />
             </View>
-            <HubHeading text="التراجم" palette={palette} />
+            <HubHeading text="الأعلام" palette={palette} />
             <View style={GRID}>
               <PictureCard way={pageWay('/people')} picture={<ChapterScene />} label="كل التراجم" palette={palette} width={HALF} />
               {PICTURED_GROUPS.map(({ key, name }) => <PictureCard key={key} way={groupWay(key)} picture={<ChapterScene />} label={name} palette={palette} width={HALF} />)}
