@@ -38,10 +38,10 @@ flowchart RL
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
-| `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:300](../../mobile/src/components/PersonView.tsx#L300) |
+| `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:301](../../mobile/src/components/PersonView.tsx#L301) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
-| `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:41](../../mobile/src/screens/life.tsx#L41) |
-|  | (onPerson) | [الترجمة](person.md) | [screens/life.tsx:62](../../mobile/src/screens/life.tsx#L62) |
+| `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:42](../../mobile/src/screens/life.tsx#L42) |
+|  | (onPerson) | [الترجمة](person.md) | [screens/life.tsx:63](../../mobile/src/screens/life.tsx#L63) |
 
 ## Sheets
 

@@ -1,6 +1,6 @@
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/Text';
-import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Play, ShieldCheck, Timer } from 'lucide-react-native';
+import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Play, ShieldCheck, Timer, Vibrate, Volume2 } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
 import Logo from '@/ui/Logo';
 import ThemeTiles, { LookPreview, MarkTiles } from './ThemeTiles';
@@ -123,7 +123,7 @@ function QuizSoundsSetting({ palette }: { palette: Palette }) {
   const [on, setOn] = quizSounds.use();
   return (
     <View style={{ gap: 2 }}>
-      <Toggle on={on} onChange={setOn} label="أصوات الاختبار" palette={palette} />
+      <Toggle on={on} onChange={setOn} label="أصوات الاختبار" Icon={Volume2} palette={palette} />
       <Text style={{ color: palette.muted, fontSize: 13 }}>عند الإجابة وفي آخر ثواني الوقت. لا صوت والهاتف على الصامت.</Text>
     </View>
   );
@@ -131,5 +131,5 @@ function QuizSoundsSetting({ palette }: { palette: Palette }) {
 
 function HapticsSetting({ palette }: { palette: Palette }) {
   const [on, setOn] = haptics.use();
-  return <Toggle on={on} onChange={setOn} label="اهتزاز خفيف عند فتح أزرار البطاقة أو الآية" palette={palette} />;
+  return <Toggle on={on} onChange={setOn} label="اهتزاز خفيف عند فتح أزرار البطاقة أو الآية" Icon={Vibrate} palette={palette} />;
 }

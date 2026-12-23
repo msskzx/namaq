@@ -2969,7 +2969,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 158,
+  "line": 159,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2988,7 +2988,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 270,
+  "line": 271,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -3008,7 +3008,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 300,
+  "line": 301,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -3028,7 +3028,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 337,
+  "line": 338,
   "owner": "PersonPage",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3047,7 +3047,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 338,
+  "line": 339,
   "owner": "PersonPage",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -3066,7 +3066,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 339,
+  "line": 340,
   "owner": "PersonPage",
   "key": "openAyat",
   "label": null,
@@ -3085,7 +3085,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 380,
+  "line": 381,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3104,7 +3104,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 388,
+  "line": 389,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -3123,7 +3123,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 390,
+  "line": 391,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3142,7 +3142,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 398,
+  "line": 399,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3228,7 +3228,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 186,
+  "line": 187,
   "owner": "RahmanScene",
   "key": "onPress",
   "label": "رجوع",
@@ -3241,7 +3241,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 260,
+  "line": 263,
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3973,7 +3973,7 @@
  },
  {
   "file": "mobile/src/components/battles/BattleParts.tsx",
-  "line": 120,
+  "line": 121,
   "owner": "People",
   "key": "onPress",
   "label": null,
@@ -4034,7 +4034,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/NameChips.tsx",
-  "line": 23,
+  "line": 24,
   "owner": "NameSheet",
   "key": "holders",
   "label": null,
@@ -5049,7 +5049,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 41,
+  "line": 42,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
@@ -5062,7 +5062,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 62,
+  "line": 63,
   "owner": "LifeScreen",
   "key": "onPerson",
   "label": null,
@@ -5075,7 +5075,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 36,
+  "line": 37,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,
@@ -5084,6 +5084,19 @@
   "opens": "التراجم",
   "on": [
    "النسب"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/notFound.tsx",
+  "line": 15,
+  "owner": "NotFoundScreen",
+  "key": "onPress",
+  "label": "الرئيسية",
+  "how": "replace",
+  "route": "/",
+  "opens": "الرئيسية",
+  "on": [
+   "صفحة غير موجودة"
   ]
  },
  {
@@ -5504,7 +5517,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 44,
+  "line": 45,
   "owner": "TiesScreen",
   "key": "back",
   "label": null,
@@ -5518,7 +5531,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 69,
+  "line": 70,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
@@ -5532,7 +5545,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 70,
+  "line": 71,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
@@ -5546,7 +5559,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 82,
+  "line": 83,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,

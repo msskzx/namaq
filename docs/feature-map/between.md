@@ -31,11 +31,11 @@ flowchart RL
 | --- | --- | --- | --- |
 | `TiesBetween` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/TiesBetween.tsx:80](../../mobile/src/components/TiesBetween.tsx#L80) |
 | `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:182](../../mobile/src/components/TiesChain.tsx#L182) |
-| `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:23](../../mobile/src/components/tarajim/NameChips.tsx#L23) |
-| `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:44](../../mobile/src/screens/ties.tsx#L44) |
-|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:69](../../mobile/src/screens/ties.tsx#L69) |
-|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:70](../../mobile/src/screens/ties.tsx#L70) |
-|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:82](../../mobile/src/screens/ties.tsx#L82) |
+| `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:24](../../mobile/src/components/tarajim/NameChips.tsx#L24) |
+| `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:45](../../mobile/src/screens/ties.tsx#L45) |
+|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:70](../../mobile/src/screens/ties.tsx#L70) |
+|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:71](../../mobile/src/screens/ties.tsx#L71) |
+|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:83](../../mobile/src/screens/ties.tsx#L83) |
 
 ## Sheets
 

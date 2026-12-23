@@ -53,7 +53,7 @@ export default function WordsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في غريب القرآن', label: 'ابحث عن كلمة في القرآن' }} />
-      <UnderBar onHeight={setUnder} style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
+      <UnderBar leaves onHeight={setUnder} style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
         <View style={{ paddingTop: 8 }}>
           <SourceLine palette={palette} sources={gharibOn ? [...books.slice(0, 1), ...counts, ...books.slice(1)] : [...counts, ...books]} />
         </View>
