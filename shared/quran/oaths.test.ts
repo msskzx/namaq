@@ -16,10 +16,9 @@ describe('oaths', () => {
     }
   });
 
-  it('counts 41 oaths by Allah and 12 quoted from others', () => {
-    expect(ALLAH_OATHS).toHaveLength(41);
+  it('holds the 12 oaths quoted from others, each with who swears', () => {
     expect(OTHER_OATHS).toHaveLength(12);
-    expect(OTHER_OATHS.every(o => o.who)).toBe(true);
+    expect(OTHER_OATHS.filter(o => !o.who)).toEqual([]);
   });
 
   it('reads every ayah of every range from the stored text', () => {

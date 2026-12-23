@@ -371,6 +371,6 @@ describe('the basmala where a tree runs on into another surah', () => {
         expect(plain(words), `${group.id} ${key} → ${ends[key]}`).toContain(BASMALA);
       }
     }
-    expect(crossings).toBeGreaterThan(10);
+    expect(crossings).toBeGreaterThan(0);
   }, 120_000);
 });

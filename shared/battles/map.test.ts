@@ -51,8 +51,7 @@ describe('the battle map', () => {
 
   it('draws the land around Arabia', () => {
     const path = landPath(land as unknown as LonLat[][], frameOf([PLACES.madinah.at, PLACES.makkah.at], 1), 300);
-    expect(path.startsWith('M')).toBe(true);
-    expect(path.length).toBeGreaterThan(200);
+    expect(path).toMatch(/^(?:M[-\d.]+,[-\d.]+(?:L[-\d.]+,[-\d.]+){2,}Z)+$/);
   });
 
   it('pins every place inside the land the app carries', () => {

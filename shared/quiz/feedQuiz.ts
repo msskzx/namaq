@@ -16,8 +16,6 @@ export const FEED_QUIZ_NAMES: Record<FeedQuizKind & string, string> = {
   ADHKAR_COMPLETE: 'أكمل الذكر', ATLAS_WHERE: 'أين كانت؟', BAYQUNIYYA_COMPLETE: 'البيقونية: أكمل البيت', LEXICON_OPPOSITE: 'ما ضدّها؟', LEXICON_THING: 'ما اسمه؟', LEXICON_MEANING: 'من معانيها', LEXICON_SAME: 'بمعنى واحد', LEXICON_NO_SINGULAR: 'لا واحد له من لفظه', LEXICON_VOWEL: 'كيف يُضبط؟', LEXICON_PLURAL: 'ما جمعها؟', LEXICON_DEFINITION: 'ما معناها؟',
 } as Record<FeedQuizKind & string, string>;
 
-export const feedQuizKind = (day: number, slot: number) => FEED_QUIZ_KINDS[(((day + slot) % FEED_QUIZ_KINDS.length) + FEED_QUIZ_KINDS.length) % FEED_QUIZ_KINDS.length];
-
 export function seededRandom(seed: number): Random {
   let state = seed >>> 0;
   return () => {

@@ -1,5 +1,4 @@
 // docs/adr/0028-a-stated-ordering-is-recorded-and-its-placement-is-derived.md
-import { createHash } from 'node:crypto';
 import { legacyUnreviewed, type Catalog, type CatalogOrdering, type Provenance } from './types';
 
 export interface OrderingProblem {
@@ -92,15 +91,4 @@ export function orderingProblems(
     if (!inSource.has(slug)) disputed.add(slug);
   });
   return { errors, disputed };
-}
-
-export function orderingRevision(ordering: CatalogOrdering, spanTexts: Readonly<Record<string, string>>) {
-  const claims = ordering.claims === legacyUnreviewed ? legacyUnreviewed : [...ordering.claims];
-  const spans = Object.fromEntries(
-    Object.entries(spanTexts).filter(([ref]) => claims !== legacyUnreviewed && claims.includes(ref)),
-  );
-  return createHash('sha256')
-    .update(JSON.stringify({ earlier: ordering.earlier, later: ordering.later, source: ordering.source, claims, spans }))
-    .digest('hex')
-    .slice(0, 16);
 }

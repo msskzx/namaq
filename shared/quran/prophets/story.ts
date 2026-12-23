@@ -67,8 +67,6 @@ export function storyMap(events: EventView[]): StoryMap {
   return { surahs, places, most: Math.max(1, ...places.flat().map(p => p.count)) };
 }
 
-export const placeIn = (map: StoryMap, event: number, surah: number) => map.places[event].find(p => p.surah === surah);
-
 export const dotSize = (count: number, most: number, smallest: number, largest: number) =>
   Math.round(smallest + (largest - smallest) * Math.sqrt(Math.max(0, count - 1) / Math.max(1, most - 1)));
 

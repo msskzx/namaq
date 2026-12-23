@@ -2,6 +2,7 @@ import { hadithDirectory } from '../../shared/hadith/directory';
 import { termNamed, verseOf } from '../../shared/hadith/bayquniyya';
 import type { Page } from '@playwright/test';
 import { openContent, stories } from '../phoneContent';
+import { speakerLabel } from '../../shared/hadith';
 import type { AppStory } from '../../shared/stories/story';
 import { expect, innerHeight, open, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
@@ -278,7 +279,9 @@ test('the longest story films with its whole cast inside the frame and no word b
   await page.getByRole('button', { name: `شارك ${story.name}` }).click();
   await page.getByRole('button', { name: 'شارك كفيديو' }).click();
   const seen = await filmed(page);
-  expect(seen.cover.length).toBeGreaterThan(10);
+  const speakers = new Set(story.reports[0].moments.flatMap(moment => moment.turns ?? []).flatMap(({ speaker }) => (speaker ? speakerLabel(speaker.name, speaker.person) : [])));
+  expect(seen.cast).toHaveLength(speakers.size);
+  expect(seen.cover).toHaveLength(speakers.size);
   drawnWell(seen);
 });
 
