@@ -26,6 +26,16 @@ describe('the walk that taps names', () => {
     });
   });
 
+  it('lets a chapter card on the stories page open the chapter it names, and nothing else', () => {
+    const card = { ...badr, text: 'غزوة بدر' };
+    const chapter = { path: '/story-chapter', slug: null, name: 'غزوة بدر' };
+    expect(broken('قصص السيرة', [{ ...card, went: chapter }])[RULE_PAGE]).toEqual([]);
+    expect(broken('الغزوة', [{ ...card, went: chapter }])[RULE_PAGE]).toHaveLength(1);
+    for (const went of [{ ...chapter, name: 'غزوة أحد' }, { ...chapter, name: null }, { ...chapter, path: '/stories' }, { sheet: true }, { sheet: false }, null]) {
+      expect(broken('قصص السيرة', [{ ...card, went }])[RULE_PAGE]).toHaveLength(1);
+    }
+  });
+
   it('lets a drawing that picks a person on a tap stay on its screen', () => {
     const [screen] = [...PICKS.keys()];
     expect(broken(screen, [{ ...umar, went: { sheet: false } }])[RULE_PERSON]).toEqual([]);

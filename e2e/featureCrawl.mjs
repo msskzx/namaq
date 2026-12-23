@@ -15,6 +15,13 @@ export const PICKS = new Map([
   ['بين عدة أشخاص', 'a tap lights the person\'s ties (owner, 2026-12-04); «ترجمته» under the drawing opens the page'],
 ]);
 
+/**
+ * The sira stories page names al-Bukhari's chapters, some after a battle: such a card opens that very chapter, whose page
+ * leads to the battle with «صفحة الغزوة» (owner, 2026-12-23).
+ */
+const CHAPTERS = { screen: 'قصص السيرة', path: '/story-chapter' };
+const opensItsChapter = (screenName, text, went) => screenName === CHAPTERS.screen && went.path === CHAPTERS.path && went.name === text;
+
 const PAGE_OF = { person: '/person', battle: '/battle', story: '/story' };
 
 export const bare = text => text.replace(/[ً-ٰٟـ]/g, '').replace(/ﷺ|عليهما? السلام|رضي الله عنهما?/g, '')
@@ -149,7 +156,7 @@ async function* scrolled(page, keys, look) {
   }
 }
 
-/** Where a tap on it went: a screen with its slug, a sheet, or nowhere. */
+/** Where a tap on it went: a screen with its slug and name, a sheet, or nowhere. */
 async function tapAndSee(page, id) {
   const before = page.url();
   const target = page.locator(`[data-crawl="${id}"]`).first();
@@ -162,7 +169,7 @@ async function tapAndSee(page, id) {
   await settle(page);
   if (page.url() !== before) {
     const after = new URL(page.url());
-    return { path: after.pathname.replace(/\/\([^)]+\)/g, ''), slug: after.searchParams.get('slug') };
+    return { path: after.pathname.replace(/\/\([^)]+\)/g, ''), slug: after.searchParams.get('slug'), name: after.searchParams.get('name') };
   }
   return { sheet: await page.evaluate(() => !!document.querySelector('[role="dialog"]:not([aria-hidden="true"] *), [aria-modal="true"]')) };
 }
@@ -207,13 +214,13 @@ const screenAt = pathname => SCREEN_AT.get(pathname.replace(/^\//, '')) ?? SCREE
 /** What the findings on one screen break, by rule: «screen: name, what a tap on it does». */
 export function broken(screenName, findings) {
   const out = { [RULE_PERSON]: [], [RULE_PAGE]: [] };
-  for (const { key, things, went, via } of findings) {
+  for (const { key, text, things, went, via } of findings) {
     const rule = things[0].kind === 'person' ? RULE_PERSON : RULE_PAGE;
     const said = `${screenName}: «${key}»`;
     if (!went) out[rule].push(`${said} is plain text`);
     else if (went.stuck) out[rule].push(`${said} could not be found again and tapped`);
     else if (went.path) {
-      if (!things.some(thing => PAGE_OF[thing.kind] === went.path && thing.slug === went.slug)) out[rule].push(`${said} opens ${screenAt(went.path)}`);
+      if (!opensItsChapter(screenName, text, went) && !things.some(thing => PAGE_OF[thing.kind] === went.path && thing.slug === went.slug)) out[rule].push(`${said} opens ${screenAt(went.path)}`);
     } else if (went.sheet) out[rule].push(`${said} opens a sheet of its own`);
     else if (!PICKS.has(screenName)) out[rule].push(via ? `${said} is plain text, and the control that names it opens nothing` : `${said} opens nothing`);
   }

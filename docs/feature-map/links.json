@@ -3325,7 +3325,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 62,
+  "line": 63,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›:1",
@@ -3339,7 +3339,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 69,
+  "line": 70,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3353,7 +3353,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 78,
+  "line": 79,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›، ‹› مرة",
@@ -3367,7 +3367,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 85,
+  "line": 86,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3381,7 +3381,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 91,
+  "line": 92,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3395,7 +3395,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 98,
+  "line": 99,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3409,7 +3409,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 99,
+  "line": 100,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3423,13 +3423,13 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 99,
+  "line": 100,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "goTo",
-  "route": "/stories",
-  "opens": "قصص السيرة",
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
   "on": [
    "البحث",
    "القرآن"
@@ -3437,7 +3437,21 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 106,
+  "line": 100,
+  "owner": "HitRow",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/story-chapter",
+  "opens": "باب من قصص السيرة",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 107,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3451,7 +3465,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 106,
+  "line": 107,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3465,7 +3479,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 114,
+  "line": 115,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3479,7 +3493,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 115,
+  "line": 116,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3493,7 +3507,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 115,
+  "line": 116,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3507,7 +3521,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 127,
+  "line": 128,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3521,7 +3535,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 139,
+  "line": 140,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3535,7 +3549,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 145,
+  "line": 146,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3549,7 +3563,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 146,
+  "line": 147,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3563,7 +3577,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 147,
+  "line": 148,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3577,7 +3591,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 148,
+  "line": 149,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3591,7 +3605,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 149,
+  "line": 150,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3605,7 +3619,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 159,
+  "line": 160,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›، ‹›",
@@ -3619,7 +3633,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 168,
+  "line": 169,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3633,7 +3647,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 176,
+  "line": 177,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3924,6 +3938,32 @@
    "مدونتي",
    "مشاهد",
    "المشهد"
+  ]
+ },
+ {
+  "file": "mobile/src/components/stories/ChapterCard.tsx",
+  "line": 15,
+  "owner": "ChapterCard",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "قصص السيرة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/stories/ChapterCard.tsx",
+  "line": 15,
+  "owner": "ChapterCard",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/story-chapter",
+  "opens": "باب من قصص السيرة",
+  "on": [
+   "قصص السيرة"
   ]
  },
  {
@@ -5303,7 +5343,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 36,
+  "line": 35,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -5316,7 +5356,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 45,
+  "line": 44,
   "owner": "BattleLink",
   "key": "onPress",
   "label": "صفحة الغزوة",
@@ -5328,16 +5368,29 @@
   ]
  },
  {
-  "file": "mobile/src/screens/stories.tsx",
-  "line": 64,
-  "owner": "ChapterCard",
+  "file": "mobile/src/screens/storyChapter.tsx",
+  "line": 41,
+  "owner": "StoryChapterScreen",
   "key": "onPress",
-  "label": null,
+  "label": "صفحة الغزوة",
   "how": "inTab",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
-   "قصص السيرة"
+   "باب من قصص السيرة"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/storyChapter.tsx",
+  "line": 47,
+  "owner": "StoryChapterScreen",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "باب من قصص السيرة"
   ]
  },
  {
@@ -5574,6 +5627,7 @@
    "الإعدادات",
    "زمن الفتح",
    "قصص السيرة",
+   "باب من قصص السيرة",
    "القصة",
    "المصطلح",
    "مصطلحات البلاغة",
@@ -5647,6 +5701,7 @@
    "الإعدادات",
    "زمن الفتح",
    "قصص السيرة",
+   "باب من قصص السيرة",
    "القصة",
    "المصطلح",
    "مصطلحات البلاغة",
@@ -5720,6 +5775,7 @@
    "الإعدادات",
    "زمن الفتح",
    "قصص السيرة",
+   "باب من قصص السيرة",
    "القصة",
    "المصطلح",
    "مصطلحات البلاغة",

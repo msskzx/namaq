@@ -83,6 +83,8 @@ export const SEA_ART = {
   black: '#000', backing: 'rgba(0,0,0,0.45)',
 } as const;
 
+export const CHAPTER_ART = { sky: '#a4573f', far: '#7d3f3a', mid: '#5b2f37', near: '#33202b', sun: '#ffd9a0' } as const;
+
 export const NIB_MASK = { show: '#fff', hide: '#000' } as const;
 
 export const RAHMAN_PAPER: Palette = { ...light, paper: '#f3ead8', paperDeep: '#eadcc2', card: '#f3ead8', ink: '#2b2620', muted: '#6a6050',

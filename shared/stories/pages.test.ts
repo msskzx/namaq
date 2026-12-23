@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allStories } from '../history';
-import { storyChapters, storyOrder, storyPages } from './pages';
+import { allPage, chapterLine, storyChapters, storyLine, storyOrder, storyPages } from './pages';
 
 const stories = allStories();
 const pages = storyPages(stories);
@@ -30,6 +30,21 @@ describe('the year pages of the sira stories', () => {
     const chapters = storyChapters(stories);
     expect(chapters.map(chapter => chapter.name)).toEqual([...new Set(stories.map(story => story.chapter))]);
     expect(chapters.flatMap(chapter => chapter.stories)).toHaveLength(stories.length);
+  });
+
+  it('opens on «الكل», every chapter in the order of «الفهرس» (owner, 2026-12-23)', () => {
+    expect(allPage(stories).chapters).toEqual(storyChapters(stories));
+  });
+
+  it('gives a chapter a year only when all its stories are in it, and else says the year on the story', () => {
+    const chapter = (name: string) => storyChapters(stories).find(each => each.name === name)!;
+    expect(chapterLine(chapter('غزوة حنين'))).toBe('السنة ٨ · ٨ قصص');
+    expect(chapterLine(chapter('انشقاق القمر'))).toBe('قبل الهجرة · قصة واحدة');
+    const badr = chapter('غزوة بدر');
+    expect(chapterLine(badr)).not.toContain('السنة');
+    const line = (dated: boolean) => storyLine(badr.stories.find(story => Boolean(story.when) === dated)!, badr);
+    expect(line(true)).toMatch(/^السنة ٢ · /);
+    expect(line(false)).not.toContain('السنة');
   });
 
   it('swipes through every story exactly once (owner, 2026-12-04)', () => {

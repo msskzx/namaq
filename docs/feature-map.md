@@ -126,11 +126,11 @@ flowchart TB
   s35["مدونتي"]
   s36["المكتبة"]
   s37["الكتاب"]
-  s59["الإعدادات"]
-  s60["عن نمق"]
-  s61["سياسة الخصوصية"]
-  s62["المصادر والتراخيص"]
-  s63["زمن الفتح"]
+  s60["الإعدادات"]
+  s61["عن نمق"]
+  s62["سياسة الخصوصية"]
+  s63["المصادر والتراخيص"]
+  s64["زمن الفتح"]
   bars31{{"شريط التبويب: الرئيسية"}} --> s31
   s31 -- "البحث" --> s32
   s31 -- "القبلة" --> s33
@@ -141,11 +141,11 @@ flowchart TB
   s31 -- "المكتبة" --> s36
   s36 -- "‹اسم الكتاب›" --> s37
   s31 -- "افتح تفسير السعدي" --> s37
-  s31 -- "الإعدادات" --> s59
-  s59 -- "عن نمق" --> s60
-  s59 -- "سياسة الخصوصية" --> s61
-  s59 -- "المصادر والتراخيص" --> s62
-  s59 -- "زمن الفتح" --> s63
+  s31 -- "الإعدادات" --> s60
+  s60 -- "عن نمق" --> s61
+  s60 -- "سياسة الخصوصية" --> s62
+  s60 -- "المصادر والتراخيص" --> s63
+  s60 -- "زمن الفتح" --> s64
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -160,12 +160,13 @@ flowchart TB
   s42["المناقب"]
   s43["الصلات"]
   s44["قصص السيرة"]
-  s45["القصة"]
-  s46["الغزوة"]
-  s47["الغزوات والمعارك"]
-  s48["النسب"]
-  s49["بين عدة أشخاص"]
-  s50["حياتهم جنبًا إلى جنب"]
+  s45["باب من قصص السيرة"]
+  s46["القصة"]
+  s47["الغزوة"]
+  s48["الغزوات والمعارك"]
+  s49["النسب"]
+  s50["بين عدة أشخاص"]
+  s51["حياتهم جنبًا إلى جنب"]
   bars38{{"شريط التبويب: التراجم"}} --> s38
   s38 -- "كل التراجم" --> s39
   s39 -- "‹اسم الشخص›" --> s40
@@ -174,13 +175,14 @@ flowchart TB
   s40 -- "افتح مناقبه" --> s42
   s40 -- "افتح صلاته" --> s43
   s38 -- "قصص السيرة" --> s44
-  s44 -- "‹اسم القصة›" --> s45
-  s47 -- "‹اسم الغزوة›" --> s46
-  s38 -- "الغزوات والمعارك" --> s47
-  s38 -- "النسب" --> s48
-  s38 -- "بين عدة أشخاص" --> s49
-  s38 -- "حياتهم جنبًا إلى جنب" --> s50
-  s40 -- "افتح حياته" --> s50
+  s44 -- "‹اسم الباب›" --> s45
+  s45 -- "‹اسم القصة›" --> s46
+  s48 -- "‹اسم الغزوة›" --> s47
+  s38 -- "الغزوات والمعارك" --> s48
+  s38 -- "النسب" --> s49
+  s38 -- "بين عدة أشخاص" --> s50
+  s38 -- "حياتهم جنبًا إلى جنب" --> s51
+  s40 -- "افتح حياته" --> s51
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -188,23 +190,23 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s51["الاختبارات"]
-  s52["العلم"]
-  s53["عادت إليك"]
-  s54["سؤال من البحث"]
-  s55["اختبار فردي"]
-  s56["الاختبار"]
-  s57["اختبار جماعي"]
-  s58["غرفة الاختبار الجماعي"]
-  bars51{{"شريط التبويب: الاختبارات"}} --> s51
-  s51 -- "‹اسم العلم›" --> s52
-  s51 -- "عادت إليك" --> s53
-  s51 -- "ابحث في الاختبارات ← ‹سؤال›" --> s54
-  s51 -- "اختبار فردي" --> s55
-  s55 -- "ابدأ الاختبار" --> s56
-  s51 -- "اختبار جماعي" --> s57
-  s57 -- "ابدأ" --> s58
-  s57 -- "انضم" --> s58
+  s52["الاختبارات"]
+  s53["العلم"]
+  s54["عادت إليك"]
+  s55["سؤال من البحث"]
+  s56["اختبار فردي"]
+  s57["الاختبار"]
+  s58["اختبار جماعي"]
+  s59["غرفة الاختبار الجماعي"]
+  bars52{{"شريط التبويب: الاختبارات"}} --> s52
+  s52 -- "‹اسم العلم›" --> s53
+  s52 -- "عادت إليك" --> s54
+  s52 -- "ابحث في الاختبارات ← ‹سؤال›" --> s55
+  s52 -- "اختبار فردي" --> s56
+  s56 -- "ابدأ الاختبار" --> s57
+  s52 -- "اختبار جماعي" --> s58
+  s58 -- "ابدأ" --> s59
+  s58 -- "انضم" --> s59
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -212,8 +214,8 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s64["صفحة غير موجودة"]
-  s65["مقاسات الأشجار"]
+  s65["صفحة غير موجودة"]
+  s66["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -266,7 +268,8 @@ flowchart TB
 | [المناقب](feature-map/virtues.md) | `/virtues?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح مناقبه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/virtues.tsx` |
 | [الصلات](feature-map/ties.md) | `/ties?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح صلاته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ties.tsx` |
 | [قصص السيرة](feature-map/stories.md) | `/stories` | shown | التراجم ← قصص السيرة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/stories.tsx` |
-| [القصة](feature-map/story.md) | `/story?slug=islam-of-dimad` | shown | قصص السيرة ← ‹اسم القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story.tsx` |
+| [باب من قصص السيرة](feature-map/story-chapter.md) | `/story-chapter?name=%D8%BA%D8%B2%D9%88%D8%A9%20%D8%A8%D8%AF%D8%B1` | shown | قصص السيرة ← ‹اسم الباب› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story-chapter.tsx` |
+| [القصة](feature-map/story.md) | `/story?slug=islam-of-dimad` | shown | باب من قصص السيرة ← ‹اسم القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story.tsx` |
 | [الغزوة](feature-map/battle.md) | `/battle?slug=badr` | shown | الغزوات والمعارك ← ‹اسم الغزوة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/battle.tsx` |
 | [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/atlas.tsx` |
 | [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/nasab.tsx` |
@@ -378,7 +381,9 @@ a sira story (`e2e/featureCrawl.mjs`), and taps it, or the control in its card t
 «افتح ترجمة …»). Breaks known today are in `e2e/featureCrawl.baseline.json`, which only shrinks.
 
 - A person's name opens their page wherever it shows.
-- A battle or a story opens its own page, never a sheet or a page built for the place.
+- A battle or a story opens its own page, never a sheet or a page built for the place. One
+  exception: on «قصص السيرة» a card named after one of al-Bukhari's chapters («غزوة بدر») opens that same chapter, whose
+  page leads to the battle.
 
 Out of both: a choice in a question (picking it answers), a name picked into a field (the chip with «إزالة»), a name
 inside a line of text (a book's words, where a marked name stays part of the text), a button whose label only mentions
