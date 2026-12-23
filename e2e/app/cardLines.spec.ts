@@ -4,8 +4,7 @@ import type { Page } from '@playwright/test';
 // A card inside a card is set off from what is above it by a line at its top; with nothing above it, that line is a
 // stray rule under the card's own edge (owner, 2026-12-04, on the nasab's «النص»: "there is an extra line here …
 // this happens in other pages as well"). For every inner card (ui/Card marks it `inner-card`, its card `card` or
-// `feed-card`), the line shows exactly when something visible sits above it in that card. A card that
-// begins with an ayah's place band has none: the band sets it off (owner, 2026-12-23).
+// `feed-card`), the line shows exactly when something visible sits above it in that card.
 async function innerCards(page: Page) {
   return page.evaluate(() => {
     // Layout on the web lands on fractional pixels; half a pixel is rounding, not room.
@@ -23,7 +22,7 @@ async function innerCards(page: Page) {
       const box = inner.getBoundingClientRect();
       if (!card || box.height === 0) return [];
       const above = [...card.querySelectorAll('*')].some(el => !el.contains(inner) && !inner.contains(el) && seen(el) && el.getBoundingClientRect().bottom <= box.top + ROUNDING);
-      return [{ text: (inner as HTMLElement).innerText.slice(0, 30), line: px(getComputedStyle(inner).borderTopWidth) > 0, due: above && !inner.querySelector(':scope > [data-testid="ayah-place"]') }];
+      return [{ text: (inner as HTMLElement).innerText.slice(0, 30), line: px(getComputedStyle(inner).borderTopWidth) > 0, due: above }];
     });
   });
 }
