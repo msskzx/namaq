@@ -41,7 +41,11 @@ An ayah is known by heart, and the mushaf spells its words in its own way. The
 - Each word goes in with every spelling `shared/quran/searchText.ts` knows for
   it, so «السموت» and «السماوات» both find it, and once more with its hamza left
   loose. The loose column is read only when the exact ones find nothing.
-- «يا» comes off «يَٰمُوسَىٰ», and the ل of «لَغَفُورٞ» comes off too.
+- The long «أٓ» of «ٱلۡأٓخِرَة» also goes in as «ءا», the way a typed «الآخرة» is
+  read.
+- «يا» comes off «يَٰمُوسَىٰ», and the ل of «لَغَفُورٞ» and «وَلَلۡأٓخِرَةُ» comes off too.
+- A joined letter comes off a word of two letters as well («وَقُل», «وَهَبۡ»), so
+  «قل رب» finds «وَقُل رَّبِّ». The mushaf prints every vowel, so there is no guess.
 - A column with the consonants alone holds one word for each printed word. It
   says whether the typed words stand together.
 - Ayat stay in mushaf order instead of BM25's, first those with the words

@@ -4,6 +4,7 @@ const WAITS = /^(?:\p{L}|ال)$/u;
 const SHORTEST_BEGUN_FORM = 3;
 
 const NAME_OF_ALLAH = /^[وف]?[وبتل]?ا?لله$/;
+const AND_BEFORE_NAME = /^[وف]/;
 const ARTICLE = /^([بك]?)ال(?=..)/;
 const ARTICLE_AFTER_LAM = /^لل(?=..)/;
 const BEFORE_ARTICLE = /^[وف](?=[بك]?ال..|لل..)/;
@@ -53,7 +54,7 @@ const beginsWithItsOwnWaw = (word: string, letters: PrintedLetter[]) =>
 // see docs/adr/0041-one-search-finds-whole-words.md
 export function wordForms({ word, printed }: Pick<PrintedWord, 'word' | 'printed'>): string[] {
   if (WHOLE.has(word)) return [];
-  if (NAME_OF_ALLAH.test(word)) return ['الله'];
+  if (NAME_OF_ALLAH.test(word)) return [...new Set([word.replace(AND_BEFORE_NAME, ''), 'الله'])].filter(form => form !== word);
   const letters = printedLetters(printed);
   if (beginsWithItsOwnWaw(word, letters)) return [];
   const at = JOINED_AND.test(word) && isJoined(word, letters, 0) ? 1 : 0;

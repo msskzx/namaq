@@ -51,8 +51,14 @@ describe('wordForms', () => {
     expect(formsOf(printed)).toEqual([]);
   });
 
-  it.each(['والله', 'بالله', 'لله', 'ولله', 'تالله'])('finds %s under the name of Allah', printed => {
-    expect(formsOf(printed)).toEqual(['الله']);
+  it.each([
+    ['والله', ['الله']],
+    ['بالله', ['الله']],
+    ['لله', ['الله']],
+    ['تالله', ['الله']],
+    ['ولله', ['لله', 'الله']],
+  ])('finds %s under the name of Allah', (printed, forms) => {
+    expect(formsOf(printed)).toEqual(forms);
   });
 });
 

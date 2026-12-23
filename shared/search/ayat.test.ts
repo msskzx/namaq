@@ -25,6 +25,8 @@ const marked = (ref: string, query: string) => matchedAyahWords(wordsAt.get(ref)
 describe('the search of the ayat', () => {
   it.each(['الحي القيوم', 'لا تأخذه سنة', 'حمد لله رب', 'خلق السماوات', 'السموات', 'فبأي آلاء ربكما تكذبان', 'صرط', 'صراط', 'الصلاة', 'الزكاة',
     'غلام', 'إبراهيم', 'آدم', 'موسى', 'التوراة', 'كتاب', 'مالك', 'القرآن', 'الذين امنوا', 'يا أيها الذين', 'هؤلاء', 'ماء', 'سأل', 'الملائكة', 'غفور رحيم', 'ق والقرآن',
+    'الآخرة', 'بالآخرة', 'لآيات', 'الآخرين', 'الاخرة', 'الدار الآخرة', 'الذي ببكة', 'الآخرة خير لك',
+    'قل رب', 'قل الحمد لله', 'لله ملك السماوات', 'لله الأسماء الحسنى', 'كم أهلكنا', 'ذي القربى', 'ذو حظ', 'تب علينا', 'هو العزيز الرحيم',
   ])('finds every ayah that the search in memory finds for «%s»', async query => {
     const found = new Set(await refs(query));
     expect(searchAyat(indexed, query, ALL).hits.map(({ key }) => key).filter(key => !found.has(key))).toEqual([]);
@@ -49,6 +51,14 @@ describe('the search of the ayat', () => {
     expect(await refs('والليل')).toContain('92:1');
   });
 
+  it.each([['الآن', '2:71'], ['آل', '2:49']])('finds «%s», whose آ the mushaf writes in its own way, in %s', async (query, ref) => {
+    expect(await refs(query)).toContain(ref);
+  });
+
+  it('does not take the end of a joined pronoun for a word', async () => {
+    expect((await find('كم')).hits.find(({ ref }) => ref === '109:6')).toMatchObject({ inside: true });
+  });
+
   it('stays inside one surah, and pages without changing the way it matches', async () => {
     const { total, hits } = await find('الرحمن', { parent: '55', limit: 1 });
     expect([total, hits.map(({ ref }) => ref)]).toEqual([1, ['55:1']]);
@@ -57,7 +67,7 @@ describe('the search of the ayat', () => {
   });
 
   it('waits for a letter after the first, and after the article', async () => {
-    for (const query of ['', 'ق', 'ال', '"', 'baqara']) expect(await refs(query)).toEqual([]);
+    for (const query of ['', 'ق', 'ال', 'ا"ل', '"', 'baqara']) expect(await refs(query)).toEqual([]);
   });
 });
 

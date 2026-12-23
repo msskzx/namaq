@@ -54,8 +54,12 @@ function writtenForms(word: string) {
 }
 
 const UTHMANI_SUKUN = /\u06E1/g;
-export const spelledWords = (word: string) => writtenForms(word).flatMap(written =>
+const LONG_HAMZA = /أ\u0653|ـ\u064E\u0670\u0654/g;
+export const spelledWords = (word: string) => unique([word, word.normalize('NFC').replace(LONG_HAMZA, 'ءَا')]).flatMap(writtenForms).flatMap(written =>
   unique([key(written), ...textSeatKeys(written)]).map(spelled => ({ word: spelled, printed: written.replace(UTHMANI_SUKUN, 'ْ') })));
+
+const EMPHASIZED_ARTICLE = /^(?:[وف]َ)?لَ(?=ل(?:ۡ|[ء-ي]?[َُِ]?ّ))/;
+export const emphasizedArticle = (word: string) => (EMPHASIZED_ARTICLE.test(word) ? spelledWords(word.replace(EMPHASIZED_ARTICLE, 'ٱ')) : []);
 
 export function wordKeys(word: string): WordKeys {
   const written = writtenForms(word);

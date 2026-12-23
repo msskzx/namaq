@@ -1,5 +1,4 @@
-import { normalizeWord } from '../quran/normalize';
-import { loosen, searchable, searchQuery, spelledWords, type Level } from '../quran/searchText';
+import { emphasizedArticle, loosen, searchable, searchQuery, spelledWords, type Level } from '../quran/searchText';
 import { areaTables, groupsOf, quoted, type HitRow, type SearchDb, type SearchGroup, type SearchItem, type SearchRequest } from './tables';
 import { askedForms, isAsked, waits, wordForms, type AskedForm, type Span } from './words';
 
@@ -12,7 +11,11 @@ export const AYAH_SCHEMA = `${areaTables('ayah', AYAH_COLUMNS)}CREATE VIRTUAL TA
 const CALLED = /^(?:[وف]َ)?[يه]َـ?ٰ/;
 const CALLING = /^[وف]?[يه]ا?/;
 const EMPHASIZED = /^(?:[وف]َ)?لَ/;
-const EMPHASIS = /^[وف]?ل(?=...)/;
+const EMPHASIS = /^[وف]?ل(?=...|(?:هو|هي|من|ما|قد|في|ذو|ذي)$)/;
+const JOINED_AND = /^[وف]َ/;
+const AND_BEFORE_SHORT = /^[وف](?=..$)/;
+const JOINED_TO = /^(?:[وف]َ)?[بل]ِ/;
+const TO_BEFORE_SHORT = /^[وف]?[بل](?=(?!كم|نا|له)..$)/;
 const SILENT_IN_ORDER = /[اءؤئ]|[يو](?=.)/g;
 const WEAK = /[اءؤئيو]/g;
 const NO_LETTER = 'ا';
@@ -26,7 +29,11 @@ function ayahWord(printed: string): AyahWord {
   const spelled = spelledWords(printed);
   const text = unique(spelled.map(({ word }) => word));
   const without = (said: RegExp, letters: RegExp) => (said.test(printed) ? text.map(word => word.replace(letters, '')) : []);
-  const forms = unique([...spelled.flatMap(wordForms), ...without(CALLED, CALLING), ...without(EMPHASIZED, EMPHASIS)]);
+  const article = emphasizedArticle(printed);
+  const forms = unique([
+    ...[...spelled, ...article].flatMap(wordForms), ...article.map(({ word }) => word), ...without(CALLED, CALLING), ...without(EMPHASIZED, EMPHASIS),
+    ...without(JOINED_AND, AND_BEFORE_SHORT), ...without(JOINED_TO, TO_BEFORE_SHORT),
+  ].filter(form => !text.includes(form)));
   return { text, forms, order: text.length ? text[0].replace(SILENT_IN_ORDER, '') || NO_LETTER : '', loose: unique([...text, ...forms].map(loosen)) };
 }
 
@@ -42,7 +49,8 @@ type AskedAyah = { typed: string[][]; order: string | null } & Record<Level, Ask
 
 function askedAyah(query: string): AskedAyah | null {
   const words = query.trim().split(/\s+/);
-  const { typed, strict, seat, loose } = searchQuery((waits(normalizeWord(words[words.length - 1])) ? words.slice(0, -1) : words).join(' '));
+  const begun = searchQuery(words[words.length - 1]).strict.join('');
+  const { typed, strict, seat, loose } = searchQuery((waits(begun) ? words.slice(0, -1) : words).join(' '));
   if (!strict.length || !searchable(query)) return null;
   const formsOf = (word: string, at: number) => askedForms({ word, printed: typed[at] }, at === strict.length - 1);
   const order = strict.map((word, at) => (at === strict.length - 1 ? word.replace(WEAK, '') : word.replace(SILENT_IN_ORDER, '') || NO_LETTER)).filter(Boolean);
