@@ -9,6 +9,13 @@ import { loadStorePage } from '../../../src/lib/history/sourceStore';
 import { authoredSources } from '../../app/history';
 import { historyLedger } from './historyLedger';
 
+function pages(reference: string) {
+  return reference.split(',').flatMap(range => {
+    const [first, last = first] = range.split(/[-–]/).map(Number);
+    return Array.from({ length: last - first + 1 }, (_, index) => first + index);
+  });
+}
+
 it('retains every original claim and citation, including both ways of recording disagreement', async () => {
   const root = 'data/history/batches/';
   const { batches } = await historyLedger();
@@ -32,14 +39,18 @@ it('retains every original claim and citation, including both ways of recording 
         const sources = quotes.get(claim.key)!;
         for (const cite of claim.citations) {
           const parts = cite.excerptArabic.split(' … ');
+          const citedPages = pages(cite.pageReference!);
+          const covered = new Set<number>();
           for (const part of parts) {
             const source = sources.shift()!;
             expect(source.source).toBe(cite.sourceSlug);
             expect(cite.passageAnchor?.split('/')[0]).toBe(source.volume);
-            if (parts.length === 1) expect(source.page).toBe(cite.pageReference);
-            else expect(cite.pageReference?.replaceAll('–', '-')).toContain(source.page);
+            const selectedPages = pages(source.page);
+            expect(selectedPages.some(page => citedPages.includes(page)), claim.key).toBe(true);
+            for (const page of selectedPages) covered.add(page);
             expect(words(source.quote), claim.key).toContain(words(part));
           }
+          for (const page of citedPages) expect(covered.has(page), claim.key).toBe(true);
         }
         expect(sources).toEqual([]);
       }
