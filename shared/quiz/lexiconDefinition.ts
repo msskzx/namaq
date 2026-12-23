@@ -3,7 +3,8 @@
 import { markless } from '../quran/normalize';
 import { shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
-import { bareWord, source, unstore, type Pair } from './lexiconPairs';
+import { bareWord, type Pair } from './lexiconScan';
+import { source, unstore } from './lexiconPairs';
 
 import { pool } from './poolReader';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';

@@ -11,7 +11,7 @@ export type Pair = { at: number; word: string; other: string; said: string; quot
 type Span = [number, number];
 export type StoredPair = { at: number; word: Span; other: Span; said: Span; quote: Span; by?: Span };
 
-export type Make = (place: (group: number) => Span, stretch: Span, at: number) => StoredPair;
+type Make = (place: (group: number) => Span, stretch: Span, at: number) => StoredPair;
 
 function scan(entry: Entry, at: number, pattern: RegExp, make: Make): StoredPair[] {
   const { bare, place: placeOf } = markless(entry.raw);
@@ -40,7 +40,7 @@ export function readPair(stored: StoredPair, text: string): Pair {
 }
 
 const OPPOSITE = /\((ال[^()\s]{2,12})\)\s+(ضد)\s+(ال[^\s.,،()]+)/gu;
-export const STOP = '(?=\\s*[.،:]|\\s+(?:وقد|وقيل|والجمع|وجمعه|وكذا|ومنه|يقال|تقول|عن أبي|بفتح|بضم|بكسر|يذكر)(?=[\\s:]|$)|\\s+و?\\(|$)';
+const STOP = '(?=\\s*[.،:]|\\s+(?:وقد|وقيل|والجمع|وجمعه|وكذا|ومنه|يقال|تقول|عن أبي|بفتح|بضم|بكسر|يذكر)(?=[\\s:]|$)|\\s+و?\\(|$)';
 const THING = new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+((?:ولد|صوت|مأوى|موضع)\\s+ال[^\\s.,،()]+(?:\\s+[^\\s.,،()]+)*?)${STOP}`, 'gu');
 
 
@@ -104,7 +104,7 @@ const LETTER_NAMES: Record<string, string> = {
 };
 const V = '(فتح|كسر|ضم)';
 const SAID = `(?:بال${V}(?:\\s+وال${V})?|ب${V}\\s+(ال\\S+)(?:\\s+و${V}ها)?)(?:\\s+وال(?:تشديد|مد|قصر))?`;
-export const MEANING = `(?!(?:أيضا|مثل|جمع|واحد|فيهما|فيه|في|من|أي|وهو|وهي|فهو|فهي|لغة|لغتان|مصدر|مثله|مخففة|مخفف|مشددة|مشدد|ممدود|مقصور)(?=[\\s.,،:]|$))([^.,،:;؛()\\s][^.,،:;؛()]*?)(?=\\s*[;؛]|\\s+(?:قيل|وحكى|وروى|وأنشد|فإذا|وإذا|وبابه|وأصله|ويقال|والعامة|وربما|وفي|وقرئ|وقوله|وبجمعه|ولك|وجمع|وجمعه|من\\s+قولهم|وهو\\s+(?:في|فعليل|فعيل|مولد)|وب(?:سكون|فتح|كسر|ضم)ها)(?=[\\s.,،:]|$)|${STOP.slice(3, -1)})`;
+const MEANING = `(?!(?:أيضا|مثل|جمع|واحد|فيهما|فيه|في|من|أي|وهو|وهي|فهو|فهي|لغة|لغتان|مصدر|مثله|مخففة|مخفف|مشددة|مشدد|ممدود|مقصور)(?=[\\s.,،:]|$))([^.,،:;؛()\\s][^.,،:;؛()]*?)(?=\\s*[;؛]|\\s+(?:قيل|وحكى|وروى|وأنشد|فإذا|وإذا|وبابه|وأصله|ويقال|والعامة|وربما|وفي|وقرئ|وقوله|وبجمعه|ولك|وجمع|وجمعه|من\\s+قولهم|وهو\\s+(?:في|فعليل|فعيل|مولد)|وب(?:سكون|فتح|كسر|ضم)ها)(?=[\\s.,،:]|$)|${STOP.slice(3, -1)})`;
 const vowelPattern = () => new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+(${SAID})\\s+${MEANING}`, 'gdu');
 const NOTE = /(?:^|\s)(?:و?قال(?:\s|$)|لغة|لغتان|مهموز|كما\s+مر|الهمز|اسم\s+جنس|و?(?:فتح|كسر|ضم)(?:ها|ه)?(?:\s|$)|معروفة?$|مشدد|مخفف|و?ال(?:فتح|كسر|ضم)|و?بال(?:فتح|كسر|ضم|[حخبتثرطظفيه]اء|جيم|دال|ذال|زاي|سين|شين|صاد|ضاد|عين|غين|قاف|كاف|لام|ميم|نون|واو|همز|تشديد|تخفيف|مد|قصر)|و?ب(?:فتح|كسر|ضم)\s)/u;
 const ANOTHER = /(?:^|\s)(?:منه|منها)(?:\s|$)|^[^\s]+[^ة\s]ه(?:\s|$)|(?:^|\s)(?!(?:به|بها|فيه|فيها|عليه|عليها|له|لها|عنه|عنها|إليه|إليها)$)\S+[^ة\s]ه(?:ا|م|ما)?$/u;
@@ -117,13 +117,13 @@ const spellings = (root: string) => [...new Set([root, root.replace(/(.)\1$/u, '
 export const spellsRoot = (meaning: string, root: string) =>
   meaning.split(/\s+/u).map(mukhtarFold).flatMap(word => [word, word.replace(PREFIX, '')]).some(word => spellings(root).some(each => word.length <= each.length + SPELLING_ROOM && spelledIn(each, word)));
 
-export const opensClause = (bare: string, at: number) => {
+const opensClause = (bare: string, at: number) => {
   const lead = bare.slice(0, at).replace(/\s+$/u, '');
   return !lead || /[.،:؛]$/u.test(lead) || (/(?:^|\s)و$/u.test(lead) && !/\)\s*و$/u.test(lead));
 };
-export const plainWord = (printed: string) => !isGenitive(printed) && !isAccusative(printed);
+const plainWord = (printed: string) => !isGenitive(printed) && !isAccusative(printed);
 
-export const plainMeaning = (meaning: string, own: string, after: string, root: string) =>
+const plainMeaning = (meaning: string, own: string, after: string, root: string) =>
   !spellsRoot(meaning, root) && meaning.split(/\s+/u).length <= LONGEST && !/(?:^|\s)(?:الذي|التي|الذين|من|في|على|عن|إلى|قولهم|تعالى|ولا|لا|أو|ما|إذا|كما|مثل|وهو|وهي|أي|قيل|قالوا|حتى|أيضا)$/u.test(meaning) && !/^و/u.test(meaning) && !/^\s+و?\(/u.test(after) && !meaning.includes(own) && !NOTE.test(meaning) && !ANOTHER.test(meaning);
 
 const nextHeadword = (after: string, word: string) => {
@@ -145,7 +145,7 @@ export const meaningOf = (pair: Pair) => unended(pair.other);
 
 export const PLURALS = '\\((ال[^()\\s]{2,12})\\)([^().]{0,90}?)\\s+(و?جمع(?:ه|ها)|والجمع)\\s+(\\((?!ال)[^()\\s]+\\)(?:\\s+(?:و|أو)\\s*\\((?!ال)[^()\\s]+\\))*|\\(ال[^()\\s]+\\)(?:\\s+(?:و|أو)\\s*\\(ال[^()\\s]+\\))*)';
 
-export type StoredHead = [at: number, letters: string];
+type StoredHead = [at: number, letters: string];
 export const spelledIn = (root: string, surface: string) => {
   let at = 0;
   for (const letter of surface) if (letter === root[at]) at++;

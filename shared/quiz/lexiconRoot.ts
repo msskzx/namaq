@@ -10,7 +10,6 @@ import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 import { pool } from './poolReader';
 import { spelledIn } from './lexiconScan';
-export { type StoredHead, spelledIn } from './lexiconScan';
 
 export const LEXICON_ROOT = 'LEXICON_ROOT';
 export const LEXICON_ROOT_NAME = 'في أي مادة؟';

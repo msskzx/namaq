@@ -3,11 +3,10 @@
 import { markless } from '../quran/normalize';
 
 import { shuffle, type Random } from './random';
-import { source, unstore, type Pair } from './lexiconPairs';
+import { VOWELS, type Pair, type Vowel, vowelsSaid } from './lexiconScan';
+import { source, unstore } from './lexiconPairs';
 import { pool } from './poolReader';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
-import { VOWELS, type Vowel, vowelsSaid } from './lexiconScan';
-export { VOWELS, type Vowel, MEANING, spellsRoot, opensClause, plainWord, plainMeaning, otherReading, vowelsSaid } from './lexiconScan';
 
 export const LEXICON_VOWEL = 'LEXICON_VOWEL';
 export const LEXICON_VOWEL_NAME = 'كيف يُضبط؟';

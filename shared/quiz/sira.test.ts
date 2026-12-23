@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { openingCut, siraQuestions, tailCut } from './sira';
+import { siraQuestions } from './sira';
+import { openingCut, tailCut } from './siraBuilder';
 import { bookText } from '../bookText';
 import { momentPiece } from '../hadith/reportText';
 import { GOES_ON } from './choiceKinds';

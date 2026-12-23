@@ -3,11 +3,10 @@
 import { shuffle, type Random } from './random';
 
 import { uniqueSources } from './sources';
-import { bareWord, sideOf, source, unstore, WRONG, type Pair } from './lexiconPairs';
+import { WRONG, bareWord, meaningOf, sideOf, type Pair } from './lexiconScan';
+import { source, unstore } from './lexiconPairs';
 import { pool } from './poolReader';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
-import { meaningOf } from './lexiconScan';
-export { meaningOf } from './lexiconScan';
 
 export const LEXICON_MEANING = 'LEXICON_MEANING';
 export const LEXICON_MEANING_NAME = 'من معانيها';

@@ -3,7 +3,7 @@ import { mukhtarDirectory } from '../lexicon/directory';
 import { mukhtarFold } from '../lexicon/mukhtar';
 import { markless } from '../quran/normalize';
 import { seededRandom } from './feedQuiz';
-import { spellsRoot } from './lexiconVowel';
+import { spellsRoot } from './lexiconScan';
 import { contentWords, definitionPairs, lexiconDefinitionQuiz } from './lexiconDefinition';
 
 const ALL = { range: null, filters: {} };

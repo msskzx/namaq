@@ -3,7 +3,8 @@ import { mukhtarDirectory } from '../lexicon/directory';
 import { markless, vowelOf } from '../quran/normalize';
 import { seededRandom } from './feedQuiz';
 import { mukhtarFold } from '../lexicon/mukhtar';
-import { lexiconVowelQuiz, otherReading, spellsRoot, vowelPairs, vowelsSaid } from './lexiconVowel';
+import { otherReading, spellsRoot, vowelsSaid } from './lexiconScan';
+import { lexiconVowelQuiz, vowelPairs } from './lexiconVowel';
 
 const ALL = { range: null, filters: {} };
 const asked = [1, 2, 3].flatMap(seed => lexiconVowelQuiz.questions(ALL, 'medium', seededRandom(seed)));

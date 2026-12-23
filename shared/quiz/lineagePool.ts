@@ -1,5 +1,6 @@
 import { pageSources, type PageRef } from '../tarajim';
 import { bareName, boxName, lineOf, sameName, type Lineage, type LineName } from '../tarajimLine';
+import { nameOf } from './personName';
 import { uniqueSources } from './sources';
 
 export type LineSubject = Lineage & { sex?: 'MALE' | 'FEMALE'; fullName?: { text: string; refs: PageRef[] } };
@@ -7,9 +8,6 @@ const BOXES = 8;
 const FEWEST = 4;
 const CHOICES = 4;
 
-
-const PROPHET = 'prophet-muhammad';
-const nameOf = (person: LineSubject) => (person.slug === PROPHET && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name);
 const ownName = (name: string) => name.split(/\s+(?:بن|بنت|ابن|ابنة)\s+/u)[0].trim();
 const HIS = new Set(['محمد', 'احمد'].map(bareName));
 const shape = (name: string) => `${/^(?:أبو|ذو|عبد|امرؤ) /u.exec(name)?.[0] ?? ''}${name.split(' ').length}`;

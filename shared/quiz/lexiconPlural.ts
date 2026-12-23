@@ -4,12 +4,10 @@ import { markless } from '../quran/normalize';
 import { mukhtarFold } from '../lexicon/mukhtar';
 import { shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
-import { bareWord, source, unstore, type Pair } from './lexiconPairs';
-import { spelledIn } from './lexiconRoot';
+import { bareWord, spelledIn, type Pair } from './lexiconScan';
+import { source, unstore } from './lexiconPairs';
 import { pool } from './poolReader';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
-
-export { PLURALS } from './lexiconScan';
 
 export const LEXICON_PLURAL = 'LEXICON_PLURAL';
 export const LEXICON_PLURAL_NAME = 'ما جمعها؟';

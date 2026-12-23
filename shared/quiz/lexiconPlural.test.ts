@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { mukhtarDirectory } from '../lexicon/directory';
 import { isAccusative, isGenitive, markless } from '../quran/normalize';
 import { seededRandom } from './feedQuiz';
-import { CHOICES, lexiconPluralQuiz, PLURALS, pluralPairs, pluralsIn } from './lexiconPlural';
+import { PLURALS } from './lexiconScan';
+import { CHOICES, lexiconPluralQuiz, pluralPairs, pluralsIn } from './lexiconPlural';
 
 const ALL = { range: null, filters: {} };
 const asked = [1, 2, 3].flatMap(seed => lexiconPluralQuiz.questions(ALL, 'medium', seededRandom(seed)));

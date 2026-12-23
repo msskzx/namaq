@@ -2,10 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { mukhtarDirectory } from '../lexicon/directory';
 import { seededRandom } from './feedQuiz';
 import { markless } from '../quran/normalize';
-import { spelledIn } from './lexiconRoot';
+import { bareWord, meaningOf, sideOf, spelledIn } from './lexiconScan';
 import { mukhtarFold } from '../lexicon/mukhtar';
-import { bareWord, sideOf } from './lexiconPairs';
-import { glossPairs, kin, lexiconMeaningQuiz, lexiconSameQuiz, meaningOf, sameGroups } from './lexiconMeaning';
+import { glossPairs, kin, lexiconMeaningQuiz, lexiconSameQuiz, sameGroups } from './lexiconMeaning';
 import { lexiconNoSingularQuiz, noSingular, pluralsOfSingular } from './lexiconSingular';
 
 const ALL = { range: null, filters: {} };

@@ -9,7 +9,6 @@ import type { ChoiceKind, ChoiceScope } from './choiceKinds';
 import { pool } from './poolReader';
 
 import { MEANING, MEANING_NAME, meaningQuestion, placeOf } from './meaningPool';
-export { MEANING, MEANING_NAME } from './meaningPool';
 
 let ayat: Map<string, BranchAyah> | undefined;
 const ayatByKey = () => (ayat ??= new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah])));

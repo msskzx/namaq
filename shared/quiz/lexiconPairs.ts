@@ -4,11 +4,8 @@ import { MUKHTAR_BOOK, mukhtarFold, mukhtarPage, mukhtarPlace, mukhtarStretch } 
 
 import { pool } from './poolReader';
 import { shuffle, type Random } from './random';
-import { spelledIn } from './lexiconRoot';
+import { WRONG, bareWord, oppositeWrong, readPair, spelledIn, type Pair, type StoredPair } from './lexiconScan';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
-import { WRONG, type Pair, bareWord } from './lexiconScan';
-export { WRONG, type Pair, type StoredPair, type Make, STOP, bareWord, sideOf } from './lexiconScan';
-import { oppositeWrong, readPair, type StoredPair } from './lexiconScan';
 export const unstore = (stored: StoredPair) => readPair(stored, mukhtarDirectory().entry(stored.at).raw);
 export const LEXICON_OPPOSITE = 'LEXICON_OPPOSITE';
 export const LEXICON_OPPOSITE_NAME = 'ما ضدّها؟';

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { lemmasAtMushafWord } from '../quran/words';
 import { mukhtarFold, mukhtarFolded, mukhtarHeading, mukhtarOfRoot, spelledHeading, LETTER_GAP } from '../lexicon/mukhtar';
 import { rootLetters } from '../quran/normalize';
-import { lexiconRootQuiz, lexiconWordForms, spelledIn } from './lexiconRoot';
+import { spelledIn } from './lexiconScan';
+import { lexiconRootQuiz, lexiconWordForms } from './lexiconRoot';
 
 
 const words = wordData();

@@ -2,9 +2,6 @@ import type { ChoiceQuestion } from './choiceKinds';
 import { shuffle, type Random } from './random';
 import { siraKind } from './siraKind';
 
-export { openingCut, tailCut, SIRA } from './siraBuilder';
-export { SIRA_NAME } from './siraKind';
-
 let selected: ChoiceQuestion[] | undefined;
 
 export function installSira(questions: ChoiceQuestion[]) {

@@ -2,7 +2,7 @@ import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 import type { Random } from './random';
 import { SIRA } from './siraBuilder';
 
-export const SIRA_NAME = 'السيرة والغزوات';
+const SIRA_NAME = 'السيرة والغزوات';
 
 export function siraKind(questions: (random: Random) => ChoiceQuestion[]): ChoiceKind {
   return {

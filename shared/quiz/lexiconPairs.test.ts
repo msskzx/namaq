@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { mukhtarDirectory } from '../lexicon/directory';
 import { seededRandom } from './feedQuiz';
 import { markless } from '../quran/normalize';
-import { spelledIn } from './lexiconRoot';
-import { bareWord, lexiconOppositeQuiz, lexiconThingQuiz, oppositePairs, sideOf, thingPairs } from './lexiconPairs';
+import { bareWord, sideOf, spelledIn } from './lexiconScan';
+import { lexiconOppositeQuiz, lexiconThingQuiz, oppositePairs, thingPairs } from './lexiconPairs';
 import { mukhtarFold } from '../lexicon/mukhtar';
 
 const ALL = { range: null, filters: {} };
