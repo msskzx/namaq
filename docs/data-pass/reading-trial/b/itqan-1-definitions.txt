@@ -1,0 +1,116 @@
+L | author's words: he has treated these kinds | قُلْتُ: وَقَدْ أَشْبَعْتُ
+L | quoted scholar: kinds of revelation by place and time | وَقَالَ ابْنُ الْعَرَبِيِّ
+L | quoted scholar: four classes | وَقَالَ ابْنُ النَّقِيبِ
+L | author's words: three definitions of Makki and Madani | اعْلَمْ أَنَّ لِلنَّاسِ
+L | first definition | أَشْهَرُهَا: أَنَّ الْمَكِّيَّ
+L | report of Yahya ibn Sallam | أَخْرَجَ عثمان ابن سعد
+L | second definition | الثَّانِي: أَنَّ الْمَكِّيَّ
+L | hadith with chain: three places of revelation | وَقَدْ أَخْرَجَ الطَّبَرَانِيُّ
+L | author's words: outskirts count | قُلْتُ: وَيَدْخُلُ فِي مَكَّةَ
+L | third definition | الثَّالِثُ: أَنَّ الْمَكِّيَّ
+L | quoted scholar: how it is known | قَالَ الْقَاضِي أَبُو بَكْرٍ
+L | report of Ibn Masud | وَقَدْ أَخْرَجَ الْبُخَارِيُّ
+L | report of Ikrimah | وَقَالَ أَيُّوبٌ
+L | author's words: the lists that follow | وَقَدْ وَرَدَ عَنِ ابْنِ عَبَّاسٍ
+L | chain and report: Ubayy's count of surahs | قَالَ ابْنُ سَعْدٍ فِي الطَّبَقَاتِ
+N | ابْنُ الْعَرَبِيِّ | author of الناسخ والمنسوخ
+N | ابْنُ النَّقِيبِ | author of a tafsir with an introduction
+N | عثمان ابن سعد الرازي | recorded the report of Yahya
+N | يَحْيَى بْنِ سَلَامٍ | holder of the report on the road to Madinah
+N | النَّبِيُّ | the Prophet ﷺ
+N | الطَّبَرَانِيُّ | author of المعجم الكبير
+N | رَسُولُ اللَّهِ | the Prophet ﷺ
+N | الْوَلِيدِ | الوليد بن مسلم
+N | الشَّيْخُ عِمَادُ الدِّينِ بْنُ كَثِيرٍ | ابن كثير
+N | ابْنِ مَسْعُودٍ | Companion
+N | الْقَاضِي أَبُو بَكْرٍ | author of الانتصار
+N | الصَّحَابَةِ وَالتَّابِعِينَ | the Companions and Successors
+N | الْبُخَارِيُّ | author of the Sahih
+N | أَيُّوبٌ | passes on from Ikrimah
+N | رَجُلٌ | a man who asked Ikrimah
+N | عكرمة | scholar asked about an ayah
+N | أَبُو نُعَيْمٍ | author of الحلية
+N | ابْنِ عَبَّاسٍ | Companion who counted Makki and Madani
+N | ابن سعد | author of الطبقات
+N | أُبَيَّ بْنَ كَعْبٍ | asked by Ibn Abbas
+N | أَهْلِ مَكَّةَ | people addressed by Makki revelation
+N | أَهْلِ الْمَدِينَةِ | people addressed by Madani revelation
+P | الْغَارِ | the cave, under the ground
+P | بَيْنَ السَّمَاءِ وَالْأَرْضِ | between heaven and earth
+P | مَكَّةَ | Makkah
+P | الْمَدِينَةِ | Madinah
+P | طَرِيقِ الْمَدِينَةِ | the road to Madinah
+P | الشَّامَ | Sham
+P | الْمَقْدِسِ | Jerusalem (the first half, بيت, stands on the page before)
+P | تَبُوكٍ | Tabuk
+P | مِنَى | Mina
+P | عَرَفَاتٍ | Arafat
+P | الْحُدَيْبِيَةَ | al-Hudaybiyah
+P | بَدْرٍ | Badr
+P | أُحُدٍ | Uhud
+P | سَلْعٍ | Mount Sal
+P | سَفْحِ ذَلِكَ الْجَبَلِ | the foot of Mount Sal
+F | الطبراني | NARRATED_FROM | الوليد بن مسلم | - | - | الطبراني | - | طَرِيقِ الْوَلِيدِ بْنِ مُسْلِمٍ
+F | الوليد بن مسلم | NARRATED_FROM | عفير بن معدان | - | - | الطبراني | - | الْوَلِيدِ بْنِ مُسْلِمٍ عَنْ عُفَيْرِ بْنِ مَعْدَانَ
+F | عفير بن معدان | NARRATED_FROM | ابن عامر | - | - | الطبراني | - | عُفَيْرِ بْنِ مَعْدَانَ عَنِ ابْنِ عَامِرٍ
+F | ابن عامر | NARRATED_FROM | ابي امامة | - | - | الطبراني | - | ابْنِ عَامِرٍ عَنْ أَبِي أُمَامَةَ
+F | ابي امامة | NARRATED_FROM | رسول الله | - | - | الطبراني | - | أَبِي أُمَامَةَ قَالَ: قَالَ رَسُولُ اللَّهِ
+F | ابن سعد | NARRATED_FROM | الواقدي | - | - | ابن سعد | - | أَنْبَأَنَا الْوَاقِدِيُّ
+F | الواقدي | NARRATED_FROM | قدامة بن موسى | - | - | ابن سعد | - | الْوَاقِدِيُّ حَدَّثَنِي قُدَامَةُ بْنُ مُوسَى
+F | قدامة بن موسى | NARRATED_FROM | ابي سلمة الحضرمي | - | - | ابن سعد | - | قُدَامَةُ بْنُ مُوسَى عَنْ أَبِي سَلَمَةَ الْحَضْرَمِيِّ
+F | ابي سلمة الحضرمي | NARRATED_FROM | ابن عباس | - | - | ابن سعد | - | أَبِي سَلَمَةَ الْحَضْرَمِيِّ سَمِعْتُ ابْنَ عَبَّاسٍ
+F | ابن عباس | NARRATED_FROM | ابي بن كعب | - | - | ابن سعد | - | ابْنَ عَبَّاسٍ قَالَ: "سَأَلْتُ أُبَيَّ بْنَ كَعْبٍ
+F | the Quran | NEW: has kinds by place and time of revelation | Makki, Madani, travel, home, night, day, heavenly, earthly | - | - | ابن العربي | المصنف | أَنَّ مِنْهُ مَكِّيًّا وَمَدَنِيًّا وَسَفَرِيًّا وَحَضَرِيًّا وَلَيْلِيًّا وَنَهَارِيًّا وَسَمَائِيًّا وَأَرْضِيًّا
+F | part of the Quran | NEW: revealed at | between heaven and earth | بين السماء والأرض | - | ابن العربي | المصنف | وَمَا نَزَلَ بَيْنَ السَّمَاءِ وَالْأَرْضِ
+F | part of the Quran | NEW: revealed at | under the ground, in the cave | الغار | - | ابن العربي | المصنف | وَمَا نَزَلَ تَحْتَ الْأَرْضِ فِي الْغَارِ
+F | the Quran | NEW: has four classes | Makki, Madani, partly each, neither | - | - | ابن النقيب | المصنف | الْمُنَزَّلُ مِنَ الْقُرْآنِ عَلَى أَرْبَعَةِ أَقْسَامٍ
+F | ابن العربي | NEW: wrote a book | الناسخ والمنسوخ | - | - | المصنف | - | ابْنُ الْعَرَبِيِّ فِي كِتَابِهِ النَّاسِخُ وَالْمَنْسُوخُ
+F | المكي | NEW: term defined as | what came down before the Hijrah, anywhere | مكة | before the Hijrah | the most widespread view | المصنف | أَنَّ الْمَكِّيَّ مَا نَزَلَ قَبْلَ الْهِجْرَةِ
+F | المدني | NEW: term defined as | what came down after the Hijrah, anywhere, Makkah included | مكة؛ المدينة | after the Hijrah | the most widespread view | المصنف | وَالْمَدَنِيَّ مَا نَزَلَ بَعْدَهَا سَوَاءٌ نَزَلَ بِمَكَّةَ أَمْ بِالْمَدِينَةِ
+F | what came down on the road before the Prophet ﷺ reached Madinah | NEW: counts as | مكي | طريق المدينة | during the Hijrah | يحيى بن سلام | عثمان بن سعد الرازي | وَمَا نَزَلَ فِي طَرِيقِ الْمَدِينَةِ قَبْلَ أَنْ يَبْلُغَ النَّبِيُّ ﷺ الْمَدِينَةَ فَهُوَ مِنَ الْمَكِّيِّ
+F | what came down on his travels after he came to Madinah | NEW: counts as | مدني | - | after the Hijrah | يحيى بن سلام | عثمان بن سعد الرازي | في أَسْفَارِهِ بَعْدَ مَا قَدِمَ الْمَدِينَةَ فَهُوَ مِنَ الْمَدَنِيِّ
+F | what came down on the journey of the Hijrah | NEW: counts as | مكي | - | during the Hijrah | المصنف | - | أَنَّ مَا نَزَلَ فِي سَفَرِ الْهِجْرَةِ مَكِّيٌّ اصْطِلَاحًا
+F | المكي | NEW: term defined as | what came down in Makkah, even after the Hijrah | مكة | - | second view, holder not named | المصنف | أَنَّ الْمَكِّيَّ مَا نَزَلَ بِمَكَّةَ وَلَوْ بَعْدَ الْهِجْرَةِ
+F | المدني | NEW: term defined as | what came down in Madinah | المدينة | - | second view, holder not named | المصنف | وَالْمَدَنِيُّ مَا نَزَلَ بِالْمَدِينَةِ وَعَلَى هَذَا
+F | what came down on travels | NEW: counts as | neither Makki nor Madani | - | - | second view, holder not named | المصنف | فَمَا نَزَلَ بِالْأَسْفَارِ لَا يُطْلَقُ عَلَيْهِ مَكِّيٌّ وَلَا مَدَنِيٌّ
+F | the Quran | NEW: revealed at | مكة | مكة | - | رسول الله ﷺ | أبو أمامة | أُنْزِلَ الْقُرْآنُ فِي ثَلَاثَةِ أَمْكِنَةٍ: مَكَّةَ
+F | the Quran | NEW: revealed at | المدينة | المدينة | - | رسول الله ﷺ | أبو أمامة | مَكَّةَ وَالْمَدِينَةَ وَالشَّامَ
+F | the Quran | NEW: revealed at | الشام | الشام | - | رسول الله ﷺ | أبو أمامة | وَالشَّامَ
+F | الشام in the hadith | NEW: place explained as | بيت المقدس | بيت المقدس | - | الوليد بن مسلم | المصنف | قَالَ الْوَلِيدُ: يَعْنِي بَيْتَ
+F | الشام in the hadith | NEW: place explained as | تبوك | تبوك | - | ابن كثير | المصنف | بَلْ تَفْسِيرُهُ بِتَبُوكٍ أَحْسَنُ
+F | منى | NEW: counts with | مكة | منى؛ مكة | - | المصنف | - | وَيَدْخُلُ فِي مَكَّةَ ضَوَاحِيهَا كَالْمَنْزِلِ بِمِنَى
+F | عرفات | NEW: counts with | مكة | عرفات؛ مكة | - | المصنف | - | بِمِنَى وَعَرَفَاتٍ
+F | الحديبية | NEW: counts with | مكة | الحديبية؛ مكة | - | المصنف | - | وَعَرَفَاتٍ وَالْحُدَيْبِيَةَ
+F | بدر | NEW: counts with | المدينة | بدر؛ المدينة | - | المصنف | - | وَفِي الْمَدِينَةِ ضَوَاحِيهَا كَالْمُنَزَّلِ بِبَدْرٍ
+F | أحد | NEW: counts with | المدينة | أحد؛ المدينة | - | المصنف | - | بِبَدْرٍ وَأُحُدٍ
+F | سلع | NEW: counts with | المدينة | سلع؛ المدينة | - | المصنف | - | وَأُحُدٍ وَسَلْعٍ
+F | المكي | NEW: term defined as | what addresses the people of Makkah | مكة | - | third view; ابن مسعود's saying is read this way | المصنف | أَنَّ الْمَكِّيَّ مَا وَقَعَ خِطَابًا لِأَهْلِ مَكَّةَ
+F | المدني | NEW: term defined as | what addresses the people of Madinah | المدينة | - | third view; ابن مسعود's saying is read this way | المصنف | وَالْمَدَنِيُّ مَا وَقَعَ خِطَابًا لِأَهْلِ الْمَدِينَةِ
+F | Makki and Madani | NEW: is known only through | the Companions and Successors | - | - | القاضي أبو بكر | المصنف | إِنَّمَا يَرْجِعُ فِي مَعْرِفَةِ الْمَكِّيِّ وَالْمَدَنِيِّ إِلَى حِفْظِ الصَّحَابَةِ وَالتَّابِعِينَ
+F | Makki and Madani | NEW: no saying of the Prophet ﷺ came on | - | - | - | القاضي أبو بكر | المصنف | وَلَمْ يَرِدْ عَنِ النَّبِيِّ ﷺ فِي ذَلِكَ قَوْلٌ
+F | القاضي أبو بكر | NEW: wrote a book | الانتصار | - | - | المصنف | - | قَالَ الْقَاضِي أَبُو بَكْرٍ فِي الِانْتِصَارِ
+F | ابن مسعود | NEW: knew where and about whom every ayah came down | - | - | - | ابن مسعود | البخاري | إِلَّا وَأَنَا أَعْلَمُ فِيمَنْ نَزَلَتْ وَأَيْنَ نَزَلَتْ
+F | an ayah, not named | NEW: revealed at | foot of Mount Sal | سلع | - | عكرمة | أيوب | نَزَلَتْ فِي سَفْحِ ذَلِكَ الْجَبَلِ
+F | عكرمة | NEW: pointed to the place | سلع | سلع | - | أيوب | أبو نعيم | وَأَشَارَ إِلَى سَلْعٍ
+F | report of Ikrimah | NEW: recorded by | أبو نعيم في الحلية | - | - | المصنف | - | أَخْرَجَهُ أَبُو نُعَيْمٍ فِي الْحِلْيَةِ
+F | twenty-seven surahs | NEW: revealed at | المدينة | المدينة | - | أبي بن كعب | ابن عباس | نَزَلَ بِهَا سَبْعٌ وَعِشْرُونَ سُورَةً
+F | the other surahs | NEW: revealed at | مكة | مكة | - | أبي بن كعب | ابن عباس | وَسَائِرُهَا بِمَكَّةَ
+F | ابن عباس | NEW: asked about revelation in Madinah | أبي بن كعب | المدينة | - | ابن عباس | أبو سلمة الحضرمي | سَأَلْتُ أُبَيَّ بْنَ كَعْبٍ عَمَّا نَزَلَ مِنَ الْقُرْآنِ بِالْمَدِينَةِ
+S | قُلْتُ: وَقَدْ أَشْبَعْتُ | المصنف | - | text
+S | وَقَالَ ابْنُ الْعَرَبِيِّ فِي كِتَابِهِ | ابن العربي | المصنف | text
+S | وَقَالَ ابْنُ النَّقِيبِ فِي مُقَدِّمَةِ | ابن النقيب | المصنف | text
+S | قَالَ: مَا نَزَلَ بِمَكَّةَ وَمَا نَزَلَ | يحيى بن سلام | عثمان بن سعد الرازي | text
+S | وَهَذَا أَثَرٌ لَطِيفٌ | المصنف | - | own view
+S | قَالَ رَسُولُ اللَّهِ ﷺ: "أُنْزِلَ الْقُرْآنُ | رسول الله ﷺ | أبو أمامة | text
+S | قَالَ الْوَلِيدُ: يَعْنِي | الوليد بن مسلم | الطبراني | text
+S | وَقَالَ الشَّيْخُ عِمَادُ الدِّينِ بْنُ كَثِيرٍ | ابن كثير | المصنف | text
+S | قُلْتُ: وَيَدْخُلُ فِي مَكَّةَ | المصنف | - | text
+S | قَالَ الْقَاضِي أَبُو بَكْرٍ فِي الِانْتِصَارِ: إِنَّمَا | القاضي أبو بكر | المصنف | text
+S | قَالَ: "وَالَّذِي لَا إِلَهَ غَيْرُهُ | ابن مسعود | البخاري | text
+S | وَقَالَ أَيُّوبٌ: سَأَلَ رَجُلٌ | أيوب | أبو نعيم | text
+S | فَقَالَ: "نَزَلَتْ فِي سَفْحِ | عكرمة | أيوب | text
+S | قَالَ ابْنُ سَعْدٍ فِي الطَّبَقَاتِ | ابن سعد | المصنف | text
+S | قَالَ: "سَأَلْتُ أُبَيَّ | ابن عباس | أبو سلمة الحضرمي | text
+S | فَقَالَ نَزَلَ بِهَا سَبْعٌ | أبي بن كعب | ابن عباس | text
+X | scholars must know the dates of the abrogating and the abrogated | مَعْرِفَةُ تَارِيخِ النَّاسِخِ وَالْمَنْسُوخِ
+X | grading: the report of Yahya called a fine athar | وَهَذَا أَثَرٌ لَطِيفٌ
