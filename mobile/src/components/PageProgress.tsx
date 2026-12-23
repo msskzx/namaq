@@ -9,7 +9,7 @@ export const PAGE_PROGRESS = 18;
 export default function PageProgress({ at: shown, count, label, under = 0, palette }: { at: number; count: number; label: string; under?: number; palette: Palette }) {
   if (count < 2) return null;
   return (
-    <UnderBar leaves at={under}>
+    <UnderBar at={under}>
       <View accessible accessibilityLabel={`${label} ${num(shown)} من ${num(count)}`} style={{ height: PAGE_PROGRESS }}>
         <View style={{ height: 2, backgroundColor: palette.rule }}>
           <View style={{ height: 2, width: `${(shown / count) * 100}%`, alignSelf: 'flex-start', backgroundColor: palette.muted }} />

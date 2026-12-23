@@ -7,23 +7,20 @@ import { usePalette } from '@/lib/theme';
 import { hiddenProps, useHidden } from '@/ui/motion';
 import { TOP_BAR, useTopBarSpace } from '@/ui/TopBar';
 
-export default function UnderBar({ children, leaves = false, at = 0, onHeight, style }: {
-  children: ReactNode; leaves?: boolean; at?: number; onHeight?: (height: number) => void; style?: StyleProp<ViewStyle>;
+export default function UnderBar({ children, at = 0, onHeight, style }: {
+  children: ReactNode; at?: number; onHeight?: (height: number) => void; style?: StyleProp<ViewStyle>;
 }) {
   const palette = usePalette();
   const top = useTopBarSpace();
   const folded = useCompact();
   const away = useHidden(folded);
   const reduced = useReducedMotion();
-  const slide = useAnimatedStyle(() => {
-    const moved = reduced ? (folded ? 1 : 0) : away.get();
-    return {
-      transform: [{ translateY: reduced && leaves ? 0 : -moved * TOP_BAR }],
-      opacity: leaves ? interpolate(away.get(), [0, 0.7], [1, 0], 'clamp') : 1,
-    };
-  });
+  const slide = useAnimatedStyle(() => ({
+    transform: [{ translateY: reduced ? 0 : -away.get() * TOP_BAR }],
+    opacity: interpolate(away.get(), [0, 0.7], [1, 0], 'clamp'),
+  }));
   return (
-    <Animated.View {...hiddenProps(leaves && folded, 'box-none')} onLayout={event => onHeight?.(event.nativeEvent.layout.height)}
+    <Animated.View {...hiddenProps(folded, 'box-none')} onLayout={event => onHeight?.(event.nativeEvent.layout.height)}
       style={[{ position: 'absolute', top: top + at, left: 0, right: 0, zIndex: 1 }, slide]}>
       <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />

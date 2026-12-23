@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { oathReadings, readingPassages, scholarName, type OathReading, type OathScholar } from '@shared/quran/oathReadings';
 import { surahName } from '@shared/quran/surahNames';
 import Chip from '@/ui/Chip';
+import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import QuoteBar from '@/ui/QuoteBar';
 import Preserved, { type Marks } from '@/ui/Preserved';
 import { openAyahPage } from '@/lib/ways';
@@ -13,7 +14,7 @@ export function OathScholarChips({ surah, palette }: { surah: number; palette: P
   const readings = oathReadings(surah);
   if (!readings.length) return null;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingTop: 6 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: CHIP_ROW_GAP, paddingTop: 6 }}>
       {readings.map(reading => (
         <Chip key={reading.scholar} small on={false} label={chipLabel(reading)} palette={palette}
           accessibilityLabel={`${chipLabel(reading)}، افتح كلامه في ${surahName(surah)} ١`}
@@ -54,7 +55,7 @@ export function OathScholarWords({ surah, scholar, onScholar, palette }: { surah
   if (!reading) return null;
   return (
     <View style={{ gap: 8 }}>
-      <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: CHIP_ROW_GAP }}>
         {readings.map(each => <Chip key={each.scholar} role="tab" small on={each.scholar === reading.scholar} label={scholarName(each.scholar)} palette={palette} onPress={() => onScholar(each.scholar)} />)}
       </View>
       <Said reading={reading} palette={palette} />

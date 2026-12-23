@@ -2,7 +2,7 @@ import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
-import { usePalette } from '@/lib/theme';
+import { PAGE_GUTTER, usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useBooks } from '@/lib/books';
@@ -24,10 +24,10 @@ export default function FoundScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/quizzes'))} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: topSpace + 16, paddingBottom: bottom, paddingHorizontal: PAGE_GUTTER, gap: 12 }}>
         {kind && question
           ? <FoundQuiz kind={kind.id} question={question} palette={palette} />
-          : <View style={{ padding: 16 }}><Empty text="لم يعد هذا السؤال موجودًا." palette={palette} /></View>}
+          : <Empty text="لم يعد هذا السؤال موجودًا." palette={palette} />}
       </ScrollView>
     </View>
   );
