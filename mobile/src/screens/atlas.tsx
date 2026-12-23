@@ -145,7 +145,7 @@ export default function AtlasScreen() {
   const focused = useIsFocused();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [panelEnd, setPanelEnd] = useState(0);
-  const params = useLocalSearchParams<{ year?: string; place?: string; at?: string }>();
+  const params = useLocalSearchParams<{ year?: string; place?: string; asked?: string }>();
   const stops = useMemo(() => atlasStops(BATTLES), []);
   const marks = useMemo(() => rulerMarks(stops), [stops]);
   const [stop, setStop] = useState<AtlasStop>(stops.find(each => each !== 'all') ?? 'all');
@@ -216,7 +216,7 @@ export default function AtlasScreen() {
   const firstFound = battles.find(battle => shown?.slugs.includes(battle.slug));
   const tapMap = useLatest(() => { if (!wide && !searching && Date.now() - pinTapped.current > PIN_BEFORE_TAP) setBare(was => !was); });
   useWhileOpen(() => (focused && bare ? holdImmersive() : undefined), [focused, bare]);
-  useAdjustOn([params.year, params.place, params.at, stops], () => {
+  useAdjustOn([params.year, params.place, params.asked, stops], () => {
     clearSearch();
     const there = params.place ? BATTLES.find(battle => battle.place?.name === params.place) : undefined;
     const to = there ? stopOf(there) : params.year && stops.includes(Number(params.year)) ? Number(params.year) : undefined;

@@ -1,7 +1,8 @@
-import { act, type ReactNode } from 'react';
+import { act, cloneElement, type ReactElement, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ZoomOpen from './ZoomOpen';
+import { NEVER_SHOWN_MS } from '../lib/openOnce';
 import { personWay } from '../lib/ways';
 
 const place = vi.hoisted(() => ({ reduced: false, os: 'ios', segments: ['(tabs)', '(home)'] as string[], links: [] as unknown[], pushed: [] as unknown[] }));
@@ -11,9 +12,9 @@ vi.mock('react-native', () => ({
 }));
 vi.mock('react-native-reanimated', () => ({ useReducedMotion: () => place.reduced }));
 vi.mock('expo-router', () => {
-  const Link = ({ href, push, children }: { href: unknown; push?: boolean; children: ReactNode }) => {
+  const Link = ({ href, push, children }: { href: unknown; push?: boolean; children: ReactElement<{ onPress: () => void }> }) => {
     place.links.push({ href, push });
-    return children;
+    return cloneElement(children, { onPress: () => place.pushed.push(href) });
   };
   Link.AppleZoom = ({ children }: { children: ReactNode }) => children;
   return {
@@ -26,7 +27,10 @@ vi.mock('expo-router', () => {
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const roots: (() => void)[] = [];
+beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => {
+  vi.advanceTimersByTime(NEVER_SHOWN_MS);
+  vi.useRealTimers();
   roots.splice(0).forEach(unmount => unmount());
   place.links.length = 0;
   place.pushed.length = 0;
@@ -47,6 +51,15 @@ describe('ZoomOpen', () => {
     place.segments = ['(tabs)', '(tarajim)'];
     show();
     expect(place.links).toEqual([{ href: { pathname: '/(tabs)/(tarajim)/person', params: { slug: 'umar' } }, push: true }]);
+  });
+
+  it('opens a card pressed twice quickly once', () => {
+    place.os = 'ios';
+    place.segments = ['(tabs)', '(tarajim)'];
+    const open = show();
+    open();
+    open();
+    expect(place.pushed).toHaveLength(1);
   });
 
   it('opens the ordinary way where the zoom has no stack to stay in', () => {

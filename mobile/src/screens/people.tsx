@@ -20,9 +20,9 @@ export default function PeopleScreen() {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
-  const params = useLocalSearchParams<{ title?: string; at?: string }>();
+  const params = useLocalSearchParams<{ title?: string; asked?: string }>();
   const [title, setTitle] = useState<string | undefined>(params.title);
-  useAdjustOn([params.title, params.at], () => { if (params.title) setTitle(params.title); });
+  useAdjustOn([params.title, params.asked], () => { if (params.title) setTitle(params.title); });
   const [query, setQuery] = useState('');
   const groups = useMemo(() => {
     const held = heldGroups();

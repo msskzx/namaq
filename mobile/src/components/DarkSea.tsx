@@ -18,7 +18,7 @@ import OpenButton from '@/ui/OpenButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { readAyah } from '@/lib/openReader';
-import { goTo as openPage } from '@/lib/ways';
+import { goTo as openPage, pushPage } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
 import { listen, stopListening, useHeardShare, useListening } from '@/lib/listen';
 import { dark, ForcePalette, PAGE_GUTTER, SEA_ART, type Palette } from '@/lib/theme';
@@ -42,7 +42,7 @@ const SHADOW = { textShadowColor: SEA_ART.shade, textShadowRadius: 10 };
 
 export const darkSeaName = () => darkSeaTitle(surahName(Number(DARK_SEA_KEY.split(':')[0])));
 export const darkSeaSourceList = () => sourcesOf(darkSeaSources());
-export const openDarkSea = () => router.push({ pathname: '/scene', params: { id: DARK_SEA_KEY } });
+export const openDarkSea = () => pushPage({ pathname: '/scene', params: { id: DARK_SEA_KEY } });
 
 const clamp = (v: number) => { 'worklet'; return Math.max(0, Math.min(1, v)); };
 const lookAt = (i: number, night: number) => { 'worklet'; return i === NIGHT ? LOOKS[i] + night * NIGHT_STEP : LOOKS[i]; };
