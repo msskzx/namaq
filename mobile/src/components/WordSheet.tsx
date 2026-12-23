@@ -17,6 +17,7 @@ import { hiddenProps, useSlideAway } from '@/ui/motion';
 import { useTopBarSpace } from '@/ui/TopBar';
 import { useStuckLine } from '@/ui/UnderBar';
 import AyahFlow, { AyahWords, QuranWord } from './quran/text/AyahFlow';
+import AyahPlace from './quran/text/AyahPlace';
 import LitAyat from './quran/text/LitAyat';
 import Preserved from '@/ui/Preserved';
 import { Mufradat, gharibSource } from './GharibSheet';
@@ -30,8 +31,7 @@ import Card from '@/ui/Card';
 import { NoShare, SharedCard, ShareHead } from '@/ui/CardShare';
 import Chip from '@/ui/Chip';
 import Tabs from '@/ui/Tabs';
-import { BUTTON_HEIGHT } from '@/ui/Button';
-import IconButton from '@/ui/IconButton';
+import OpenPart from '@/ui/OpenPart';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import PostHead from '@/ui/PostHead';
 import WordFace from './WordFace';
@@ -180,18 +180,17 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
           const place = `${surahNames[s] ?? num(s)} ${num(number)}`;
           const text = corpusText(ayahOf(key)?.words ?? []);
           return (
-            <Card key={key} palette={palette} pad={[7, 14]} onPress={() => open(key)}
+            <Card key={key} palette={palette} pad={0} clip onPress={() => open(key)}
               onLayout={event => {
                 const y = event.nativeEvent.layout.y;
                 tops.current.set(key, y);
                 if (pending.current === key) { pending.current = null; jump(y - under); }
               }} accessibilityRole="button" accessibilityLabel={`افتح ${place} في المصحف`}>
-              <AyahFlow color={palette.ink} menu={false}>
-                {text.map((word, i) => <AyahWords key={i} lit={marked.includes(i)}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}
-              </AyahFlow>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                <FEATURE_ICON.mushaf size={16} color={palette.muted} />
-                <Text style={{ color: palette.muted, fontSize: 13 }}>{place}</Text>
+              <AyahPlace keys={[key]} read="cue" palette={palette} />
+              <View style={{ paddingHorizontal: 14, paddingVertical: 7 }}>
+                <AyahFlow color={palette.ink} menu={false}>
+                  {text.map((word, i) => <AyahWords key={i} lit={marked.includes(i)}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}
+                </AyahFlow>
               </View>
             </Card>
           );
@@ -221,13 +220,14 @@ function GharibCard({ entry, onOpen, head, palette }: { entry: GharibPlaced; onO
   const place = `${surahNames[surah] ?? num(surah)} ${num(number)}`;
   const ayah = useMemo(() => ayahMushafWords(entry.key), [entry.key]);
   return (
-    <SharedCard uncapped="home" palette={palette} pad={[10, 14]} onPress={() => onOpen(entry.key)} accessibilityHint={`يفتح ${place} في المصحف`} source={gharibSource(entry)} shareHead={head} shareLabel={`شارك كلام ابن قتيبة في ${place}`}
-      saves={{ kind: 'gharib', item: String(entry.at), text: `ابن قتيبة في ${place}` }}
-      lead={<IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => onOpen(entry.key)} />}
-      row={<Text style={{ color: palette.muted, fontSize: 14, lineHeight: BUTTON_HEIGHT }}>{place}</Text>}>
-      <LitAyat ayat={[{ words: ayah, lit: entry.words }]} menu={false} palette={palette} />
-      <View style={{ height: 1, backgroundColor: washOf(palette, 'rule'), marginVertical: 6 }} />
-      <Preserved passage={entry.passage} quran={palette.quote} selectable={false} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+    <SharedCard uncapped="home" palette={palette} pad={0} clip source={gharibSource(entry)} shareHead={head} shareLabel={`شارك كلام ابن قتيبة في ${place}`}
+      saves={{ kind: 'gharib', item: String(entry.at), text: `ابن قتيبة في ${place}` }}>
+      <AyahPlace keys={[entry.key]} onRead={onOpen} label={`افتح ${place} في المصحف`} palette={palette} />
+      <OpenPart onPress={() => onOpen(entry.key)} hint={`يفتح ${place} في المصحف`} style={{ paddingHorizontal: 14, paddingVertical: 10 }}>
+        <LitAyat ayat={[{ words: ayah, lit: entry.words }]} menu={false} palette={palette} />
+        <View style={{ height: 1, backgroundColor: washOf(palette, 'rule'), marginVertical: 6 }} />
+        <Preserved passage={entry.passage} quran={palette.quote} selectable={false} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+      </OpenPart>
     </SharedCard>
   );
 }

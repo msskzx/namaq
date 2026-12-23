@@ -11,6 +11,7 @@ import Card from '@/ui/Card';
 import TapRow from '@/ui/TapRow';
 import TreeIcon from '@/components/TreeIcon';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
+import AyahPlace from '@/components/quran/text/AyahPlace';
 import LitAyat from '@/components/quran/text/LitAyat';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { surahName } from '@/lib/compare';
@@ -65,9 +66,11 @@ function HitRow({ hit, palette, onPick }: { hit: SearchHit; palette: Palette; on
       );
     case 'ayah':
       return (
-        <Card palette={palette} pad={[8, 12]} onPress={act(() => openMushaf(hit.key, { from: hit.from, to: hit.to }))} accessibilityRole="link" accessibilityHint="يفتح المصحف" style={{ marginBottom: 8 }}>
-          <LitAyat ayat={[{ key: hit.key, words: hit.words, lit: [[hit.from, hit.to]], number: Number(hit.key.split(':')[1]) }]} menu={hit.key} palette={palette} />
-          <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayahLabel(hit.key)}</Text>
+        <Card palette={palette} pad={0} clip onPress={act(() => openMushaf(hit.key, { from: hit.from, to: hit.to }))} accessibilityRole="link" accessibilityHint="يفتح المصحف" style={{ marginBottom: 8 }}>
+          <AyahPlace keys={[hit.key]} read="cue" pad={12} palette={palette} />
+          <View style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
+            <LitAyat ayat={[{ key: hit.key, words: hit.words, lit: [[hit.from, hit.to]], number: Number(hit.key.split(':')[1]) }]} menu={hit.key} palette={palette} />
+          </View>
         </Card>
       );
     case 'word':

@@ -8,6 +8,7 @@ import LoadingDots from '@/ui/LoadingDots';
 import { CLOSE_MS, FullScreen } from '@/ui/Sheet';
 import { MODAL_GAP, closeShare, useShareRequest } from '@/lib/shareImage';
 import { CAPTURE_RESULT, saveImageFiles, shareImageFile } from '@/lib/shareFile';
+import { LinksOff } from '@/lib/linksOff';
 import SharePages, { ShareBrand, type Shot } from './SharePages';
 import { num } from '@shared/quran/arabicNumber';
 import { PAGE_GUTTER, usePalette } from '@/lib/theme';
@@ -87,17 +88,19 @@ export default function ShareSheet() {
   return (
     <FullScreen open={!!request} onClose={closeShare} onDismiss={dismissed} title="مشاركة" end="إلغاء" palette={palette}>
       <View style={{ flex: 1 }}>
-        {pictures && !shots && !failed && (
-          <SharePages paged={pictures} width={frameWidth} palette={palette} onShots={gotShots} onFail={failedShots} />
-        )}
-        {request && !paged && !shot && !failed && (
-          <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0 }}>
-            <View ref={frame} collapsable={false} style={{ width: frameWidth, backgroundColor: palette.paper, paddingHorizontal: frameSide, paddingTop: 20, paddingBottom: 12, gap: 10, direction: 'rtl' }}>
-              <Fit width={cardWidth} onReady={() => setDrawn(true)}>{request.content(cardWidth)}</Fit>
-              <View style={{ paddingHorizontal: PAGE_GUTTER - frameSide }}><ShareBrand palette={palette} /></View>
+        <LinksOff.Provider value>
+          {pictures && !shots && !failed && (
+            <SharePages paged={pictures} width={frameWidth} palette={palette} onShots={gotShots} onFail={failedShots} />
+          )}
+          {request && !paged && !shot && !failed && (
+            <View testID="share-picture" pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0 }}>
+              <View ref={frame} collapsable={false} style={{ width: frameWidth, backgroundColor: palette.paper, paddingHorizontal: frameSide, paddingTop: 20, paddingBottom: 12, gap: 10, direction: 'rtl' }}>
+                <Fit width={cardWidth} onReady={() => setDrawn(true)}>{request.content(cardWidth)}</Fit>
+                <View style={{ paddingHorizontal: PAGE_GUTTER - frameSide }}><ShareBrand palette={palette} /></View>
+              </View>
             </View>
-          </View>
-        )}
+          )}
+        </LinksOff.Provider>
         <View onLayout={event => setBox({ width: event.nativeEvent.layout.width - 24, height: event.nativeEvent.layout.height - 24 })}
           style={{ flex: 1, marginHorizontal: 12, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.paperDeep, alignItems: 'center', justifyContent: 'center' }}>
           {shots && fit && box ? (

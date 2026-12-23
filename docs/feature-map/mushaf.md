@@ -18,7 +18,6 @@ flowchart RL
 
 ## Ways in
 
-- [المصطلح](term.md)
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
 - [قصص الأنبياء](prophets.md)
@@ -26,10 +25,9 @@ flowchart RL
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
-- [صفحة الآية](ayah.md)
-- [فواتح السور](openings.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
+- [صفحة الآية](ayah.md)
 - [الكتاب](book.md)
 - [الأقسام](oaths.md)
 

@@ -37,7 +37,7 @@ import TiesChain, { kindColor } from './TiesChain';
 import LifeTimeline, { LifeSheet } from './LifeTimeline';
 import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
-import { exampleSource, plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
+import { exampleLead, exampleSource, plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
 import { BookWords, bookLine, ExampleView, Said, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS, bookOf } from '@shared/books';
@@ -114,7 +114,7 @@ import AyahLines, { AyatRange, pageWords, PageTop } from './AyahLines';
 import { shownCut } from '@shared/quran/writeAyah';
 import QiraatPlace from './QiraatPlace';
 import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
-import { cardsFor, sideKeys, sideLabel } from '@/lib/compare';
+import { cardsFor, sideKeys } from '@/lib/compare';
 import { ayahMushafWords, PAGES as MUSHAF_PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
 import { openIntent, openTreesOf, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih, openMushaf, personWay, ayahWay, battleWay, storyWay, type Way } from '@/lib/ways';
@@ -148,6 +148,7 @@ import Preserved from '@/ui/Preserved';
 import { words as wordCounts } from '@/lib/words';
 import { gharibSource, Mufradat } from './GharibSheet';
 import { MUFRADAT_BOOK } from '@shared/quran/gharib';
+import AyahPlace from './quran/text/AyahPlace';
 import LitAyat from './quran/text/LitAyat';
 import { TUHFA_PASSAGES, tuhfaPassage } from '@shared/tajwid/passages';
 import { TuhfaVerses } from '@/components/TuhfaVerse';
@@ -225,7 +226,8 @@ function SwapButton<K extends string>({ options, value, onChange, Icons }: { opt
 const DRAWING_ICONS: Record<DrawingOrText, IconType> = { drawing: Network, text: TextAlignEnd };
 const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords };
 
-function Post({ head, open, opens, press, actions, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, children }: { head: React.ReactNode;
+function Post({ head, place, open, opens, press, actions, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, children }: { head: React.ReactNode;
+  place?: string;
   open?: React.ReactNode;
   opens?: { label: string; way: Way; first?: () => void; hint?: string };
   press?: { onPress: () => void; label?: string; hint?: string };
@@ -239,7 +241,7 @@ function Post({ head, open, opens, press, actions, share, picture, video, source
   bleed?: boolean;
   foot?: React.ReactNode;
   palette: Palette; children: React.ReactNode | ((open: () => void) => React.ReactNode) }) {
-  const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, head.props.sub].filter(Boolean).join(' · ') : '';
+  const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, place, head.props.sub].filter(Boolean).join(' · ') : '';
   const [expanded, setExpanded] = useState(false);
   const menu = useNotMine();
   const body = (openIt: () => void) => (typeof children === 'function' ? children(openIt) : children);
@@ -322,9 +324,8 @@ export function ContinueReading({ palette }: { palette: Palette }) {
 }
 
 const FeedPairPost = memo(function FeedPairPost({ pair, palette }: { pair: PairCard; palette: Palette }) {
-  const [a, b] = pair.sides;
   return <PairPost pair={pair} aside={<NotMineMenu />} palette={palette}
-    head={<PostHead Icon={FEATURE_ICON.compare} title="آيتان متشابهتان" sub={`${sideLabel(a)} · ${sideLabel(b)}`} open={topic('/compare', 'افتح الآيات المتشابهة')} palette={palette} />} />;
+    head={<PostHead Icon={FEATURE_ICON.compare} title="آيتان متشابهتان" open={topic('/compare', 'افتح الآيات المتشابهة')} palette={palette} />} />;
 });
 
 type Recalled = { did: 'remembered' | 'forgot'; before: Record<string, AyahMark | undefined>; visit: number };
@@ -388,10 +389,11 @@ function Recall({ ayah, gaps, shows = 0, title, Icon, head, sub, writing, onWrit
   const onTouch: typeof touches.touch = (...touch) => (recite.write ? recite.boxes.focus() : touches.touch(...touch));
   const [surah, number] = ayah.split(':').map(Number);
   return (
-    <Post palette={palette} head={<PostHead Icon={Icon} title={title} sub={[sub, underSurah ? `الآية ${num(number)}` : `${shortNames[surah] ?? ''} ${num(number)}`].filter(Boolean).join(' · ')} open={head} palette={palette} />} whole
+    <Post palette={palette} head={<PostHead Icon={Icon} title={title} sub={[sub, underSurah && `الآية ${num(number)}`].filter(Boolean).join(' · ')} open={head} palette={palette} />} place={underSurah ? undefined : placesOf([ayah])} whole
       open={open} actions={actions} source={underSurah ? undefined : mushafOf(ayah)}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={num(number)} palette={palette} />,
         body: <View style={{ padding: 12 }}><AyahLines ayah={ayah} menu={false} palette={palette} write={null} checked={null} shown whole /></View> }}>
+      {!underSurah && <AyahPlace keys={[ayah]} read="none" palette={palette} />}
       <View style={{ paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
         <AyahLines ayah={ayah} menu={false} gaps={gaps ? [...gaps] : undefined} palette={palette} shown={shown} words={position.words} checked={recite.checked} onTouch={onTouch} write={recite.write} />
         {recite.write && recite.boxes.field}
@@ -514,7 +516,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true,
         : <View style={{ height: roomHeight }}>
           {checked
             ? <QuizFeedback onFit={onFit} question={question} typed={run.typed[0]} palette={palette} names={shortNames} header={prompt} hints={run.hints?.[0]} />
-            : <QuizInputs onFit={onFit} onCheck={() => { const next = check(run); answerFeedback(questionState(next, 0) === 'correct'); setRun(next); }} question={question} typed={run.typed[0]} onType={(node, text) => setRun(now => now && typeAnswer(now, node, text))} palette={palette} names={shortNames} header={prompt} />}
+            : <QuizInputs onFit={onFit} onCheck={() => { const next = check(run); answerFeedback(questionState(next, 0) === 'correct'); setRun(next); }} question={question} typed={run.typed[0]} onType={(node, text) => setRun(now => now && typeAnswer(now, node, text))} palette={palette} header={prompt} />}
         </View>}
     </Post>
     </>
@@ -892,7 +894,7 @@ function OpeningCardPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={`افتح «${card.title}» في فواتح السور`} onPress={open} palette={palette} />}
       source={sourcesOf(openingSources(card))}
       foot={<View style={{ paddingHorizontal: 16 }}><MarkLegend kinds={likenessesIn(card.rows.flatMap(row => row.words.map(word => ('text' in word ? word.mark?.kind : undefined))))} palette={palette} /></View>}>
-      <View style={{ paddingHorizontal: 16, paddingTop: 9 }}>
+      <View style={{ paddingHorizontal: 16 }}>
         <OpeningRows card={card} palette={palette} />
       </View>
     </Post>
@@ -906,10 +908,11 @@ function OathPost({ id, palette }: { id: string; palette: Palette }) {
   const place = oathPlace(oath, num);
   const open = () => goTo({ pathname: '/oaths', params: { at: id } });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.oaths} title="من الأقسام" sub={[place, oath.who].filter(Boolean).join(' · ')} open={topic('/oaths', 'افتح الأقسام')} palette={palette} />}
-      open={<OpenButton label={`افتح ${place} في الأقسام`} onPress={open} palette={palette} />} press={{ onPress: open, hint: `يفتح ${place} في الأقسام` }}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.oaths} title="من الأقسام" sub={oath.who} open={topic('/oaths', 'افتح الأقسام')} palette={palette} />} place={place}
+      open={<OpenButton label={`افتح ${place} في الأقسام`} onPress={open} palette={palette} />}
       source={sourcesOf(oathSources(id))}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 6 }}><OathWords oath={oath} palette={palette} /></View>
+      <AyahPlace keys={oath.lines.map(line => `${oath.surah}:${line.ayah}`)} palette={palette} />
+      <OpenPart onPress={open} hint={`يفتح ${place} في الأقسام`} style={{ paddingHorizontal: 14, paddingVertical: 6 }}><OathWords oath={oath} palette={palette} /></OpenPart>
     </Post>
   );
 }
@@ -1004,19 +1007,20 @@ export const quizBookOn = (kind: FeedQuizKind) => { const book = QUIZ_BOOKS[kind
 const TreeFeedPost = memo(function TreeFeedPost({ piece, palette }: { piece: BranchPiece; palette: Palette }) {
   const pieces = useMemo(() => [piece], [piece]);
   return <TreePost pieces={pieces} aside={<NotMineMenu />} palette={palette}
-    head={<PostHead Icon={FEATURE_ICON.trees} title="من متشابهات القرآن" sub={placesOf(piece.keys)} open={topic('/branches', 'افتح متشابهات القرآن')} palette={palette} />} />;
+    head={<PostHead Icon={FEATURE_ICON.trees} title="من متشابهات القرآن" open={topic('/branches', 'افتح متشابهات القرآن')} palette={palette} />} />;
 });
 
 function SavedAyahPost({ ayah, palette }: { ayah: string; palette: Palette }) {
-  const [surah, number] = ayah.split(':').map(Number);
+  const number = Number(ayah.split(':')[1]);
   return (
-    <Post palette={palette} head={<PostHead Icon={Bookmark} title="من المحفوظات" sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={{ onPress: () => goTo('/library'), label: 'افتح المحفوظات' }} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={Bookmark} title="من المحفوظات" open={{ onPress: () => goTo('/library'), label: 'افتح المحفوظات' }} palette={palette} />} place={placesOf([ayah])}
       opens={{ label: 'افتح صفحة الآية', way: ayahWay(ayah) }} source={mushafOf(ayah)}>
-      {open => (
+      {open => <>
+        <AyahPlace keys={[ayah]} palette={palette} />
         <OpenPart onPress={open} hint="يفتح صفحة الآية" style={{ paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
           <LitAyat ayat={[{ key: ayah, words: ayahMushafWords(ayah), lit: [], number }]} menu={ayah} palette={palette} />
         </OpenPart>
-      )}
+      </>}
     </Post>
   );
 }
@@ -1372,7 +1376,7 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
           <Text style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{name}</Text>
           <Said palette={palette}><FadeCut lines={TERM_LINES} lineHeight={bookLine(TERM_SIZE)} palette={palette}><BookWords passage={termPassage(quote)} palette={palette} size={TERM_SIZE} selectable={false} /></FadeCut></Said>
         </OpenPart>
-        {example && <OpenPart onPress={open} hint={`${name}: تعريفه وأمثلته`}><ExampleView example={example} size={TERM_SIZE} selectable={false} palette={palette} /></OpenPart>}
+        {example && <ExampleView example={example} size={TERM_SIZE} onOpen={{ onPress: open, hint: `${name}: تعريفه وأمثلته` }} palette={palette} />}
       </View>
     </Post>
   );
@@ -1387,9 +1391,10 @@ function GharibPost({ id, palette }: { id: string; palette: Palette }) {
   const lemmas = from === to ? lemmasAtMushafWord(wordCounts, key, from) : [];
   const open = () => (lemmas.length ? goTo({ pathname: '/word', params: { ids: lemmas.join(',') } }) : openAyahPage(key));
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.words} title="من غريب القرآن" sub={`${shortNames[surah] ?? ''} ${num(ayah)}`} open={topic('/words', 'افتح غريب القرآن')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.words} title="من غريب القرآن" open={topic('/words', 'افتح غريب القرآن')} palette={palette} />} place={placesOf([key])}
       open={<OpenButton label={lemmas.length ? 'افتح صفحة الكلمة' : 'افتح صفحة الآية'} onPress={open} palette={palette} />}
       source={gharibSource({ page, id: shamelaId })}>
+      <AyahPlace keys={[key]} palette={palette} />
       <OpenPart onPress={open} hint={lemmas.length ? 'يفتح صفحة الكلمة' : 'يفتح صفحة الآية'} style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 8 }}>
         <LitAyat ayat={[{ key, words, lit: place.lit(ayah), number: ayah }]} menu={key} palette={palette} />
         <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6 }} />
@@ -1411,9 +1416,10 @@ function LexiconPost({ id, palette }: { id: string; palette: Palette }) {
   if (!found) return null;
   const read = () => goTo({ pathname: '/lexicon-entry', params: { at: String(found.at) } });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.lexicon} title="من المعجم" sub={`${shortNames[surah] ?? ''} ${num(ayah)}`} open={topic('/lexicon', 'افتح المعجم')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.lexicon} title="من المعجم" open={topic('/lexicon', 'افتح المعجم')} palette={palette} />} place={placesOf([key])}
       open={<OpenButton label="افتح المادة" onPress={read} palette={palette} />} source={mukhtarSource(found)}>
-      <OpenPart onPress={read} hint="يفتح المادة" style={{ paddingHorizontal: 14, paddingVertical: 18 }}>
+      <AyahPlace keys={[key]} palette={palette} />
+      <OpenPart onPress={read} hint="يفتح المادة" style={{ paddingHorizontal: 14, paddingVertical: 12 }}>
         <LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [spanOf(mushafWords(key, word))], number: ayah }]} menu={key} palette={palette} />
       </OpenPart>
       <View style={{ height: 1, marginHorizontal: 14, backgroundColor: palette.rule, opacity: 0.6 }} />
@@ -1512,16 +1518,17 @@ const AyahNotePost = memo(function AyahNotePost({ kind, id, day, word: kept, pal
   const on = noteBookOn(kind);
   const note = useMemo(() => noteBody(kind, id, day, kind === 'irab' ? ayahMushafWords(id) : []), [kind, id, day]);
   if (!note || !on) return null;
-  const [surah, number] = note.key.split(':').map(Number);
+  const number = Number(note.key.split(':')[1]);
   const head = NOTE_HEADS[kind];
   const word = 'word' in note ? (kept ?? note.word) : undefined;
   const show = () => openAyahPage(note.key, kind, word);
   const tafsir = kind === 'tafsir' ? tafsirSadiOf(note.key) : null;
   return (
-    <Post palette={palette} head={<PostHead Icon={head.Icon} title={head.title} sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={NOTE_TOPICS[kind]} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={head.Icon} title={head.title} open={NOTE_TOPICS[kind]} palette={palette} />} place={placesOf([note.key])}
         open={<OpenButton label={`افتح صفحة الآية، ${head.open}`} onPress={show} palette={palette} />}
         source={tafsir ? tafsirSources(tafsir) : kind === 'balagha' ? undefined : sourcesOf(note.sources)}
         saves={word === undefined ? undefined : { kind: 'irab-word', item: `${note.key}:${word}` }}>
+        <AyahPlace keys={[note.key]} palette={palette} />
         {'readings' in note ? <View style={{ paddingVertical: 10 }}><QiraatPlace ayah={note.key} named={false} bare palette={palette} onOpen={show} hint={`يفتح صفحة الآية، ${head.open}`} /></View>
           : kind === 'balagha' ? <View style={{ paddingHorizontal: 14 }}><BalaghaBody inline both={false} ayah={note.key} palette={palette} /></View>
           : <View style={{ paddingVertical: 10, paddingHorizontal: 14, gap: 10 }}>
@@ -1759,12 +1766,12 @@ function SavedExamplePost({ entry, save, palette }: { entry: number; save: React
   const name = plainName(example.term);
   const open = () => goTo({ pathname: '/term', params: { name: example.term } });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.balagha} title="من أمثلة البلاغة" sub={`${name} · ${ayatName(example.ayat)}`} open={topic('/terms', 'افتح مصطلحات البلاغة')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.balagha} title="من أمثلة البلاغة" sub={name} open={topic('/terms', 'افتح مصطلحات البلاغة')} palette={palette} />} place={ayatName(example.ayat)}
       open={<OpenButton label={`${name}: تعريفه وأمثلته`} onPress={open} palette={palette} />}
       actions={save} share={false} source={sourcesOf([exampleSource(example)])}>
-      <OpenPart onPress={open} hint={`${name}: تعريفه وأمثلته`} style={{ paddingHorizontal: 14, paddingVertical: 12 }}>
-        <ExampleView example={example} selectable={false} palette={palette} />
-      </OpenPart>
+      <View style={{ paddingHorizontal: 14, paddingTop: exampleLead(example) ? 12 : 0, paddingBottom: 12 }}>
+        <ExampleView example={example} onOpen={{ onPress: open, hint: `${name}: تعريفه وأمثلته` }} palette={palette} />
+      </View>
     </Post>
   );
 }

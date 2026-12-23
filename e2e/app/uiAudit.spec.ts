@@ -21,6 +21,7 @@ const opacityAt = (page: Page, text: string) => page.getByText(text).filter({ vi
 for (const { path, row } of [
   { path: '/words', row: 'تفسير غريب القرآن، ' },
   { path: '/dhikr?occasion=morning', row: 'أذكار الصباح' },
+  { path: '/oaths', row: 'أقسم غيره' },
 ]) {
   test(`the row under the bar leaves ${path} as it scrolls`, async ({ page }) => {
     await open(page, path);

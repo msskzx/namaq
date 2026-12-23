@@ -380,7 +380,9 @@ test('the person page heads with his facts, maps his battles and gives the ayah 
   await row.scrollIntoViewIfNeeded();
   await row.click();
   await expect(page).toHaveURL(/\/person-ayat\?slug=az-zubayr-ibn-al-awwam/);
-  await page.getByRole('button', { name: /^آلِ عِمْرَانْ ١٧٢/ }).click();
+  // The band over the ayah opens the mushaf; the ayah itself opens its page (owner, 2026-12-23).
+  await expect(shown(page.getByRole('button', { name: /^اقرأ آلِ عِمْرَانْ ١٧٢/ })).first()).toBeVisible();
+  await shown(page.locator('[role="button"]:not([aria-label])').filter({ hasText: '١٧٢' })).first().click();
   await expect(page).toHaveURL(/\/ayah\?key=3%3A172|\/ayah\?key=3:172/);
 });
 
@@ -451,7 +453,7 @@ test('the ayat section shows each ayah once as a swipe card of one height, count
   await open(page, '/person?slug=saad-ibn-abi-waqqas');
   await expect(page.getByText(loose(/قاتل أمه/))).toHaveCount(0);
   const card = page.getByRole('link', { name: loose(/^(الأنعام|الأنفال|العنكبوت) .* · /) });
-  const first = card.filter({ hasText: loose(/الآيتان ٥٢–٥٣/) });
+  const first = card.filter({ hasText: loose(/٥٢–٥٣/) });
   await expect(first).toHaveCount(1);
   await first.scrollIntoViewIfNeeded();
   const total = page.getByText(/^١ من [٢-٩]$/);
@@ -461,12 +463,12 @@ test('the ayat section shows each ayah once as a swipe card of one height, count
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.wheel(-box.width, 0);
   await expect(page.getByText(`٢ من ${count}`)).toBeVisible();
-  const second = card.filter({ hasNotText: loose(/الآيتان ٥٢–٥٣/) });
+  const second = card.filter({ hasNotText: loose(/٥٢–٥٣/) });
   await expect.poll(async () => Math.round((await second.boundingBox())?.height ?? 0)).toBe(Math.round(box.height));
   await second.click();
   await expect(page).toHaveURL(/\/person-ayat\?slug=saad-ibn-abi-waqqas&at=8%3A1/);
   await expect(page.getByText(loose(/قاتل أمه/)).first()).toBeAttached();
-  await expect(page.getByRole('button', { name: loose(/^الأنعام/) })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: loose(/^اقرأ الأنعام/) })).toHaveCount(1);
 });
 
 // Owner, 2026-12-22: the long list comes in steps as the reader scrolls, not all 341 at once.

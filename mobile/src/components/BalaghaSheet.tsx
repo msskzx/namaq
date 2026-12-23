@@ -22,6 +22,7 @@ import Tabs from '@/ui/Tabs';
 import Folded from '@/ui/Folded';
 import Pickable from '@/ui/Pickable';
 import Chip from '@/ui/Chip';
+import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import { openMushaf, goTo } from '@/lib/ways';
 import { plainName } from '@shared/quran/balaghaTerms';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -47,11 +48,10 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
   const [surah, number] = ayah.split(':').map(Number);
   const tabs = !inline || both;
   const book = tabs ? shown : paragraphs.length ? 'itqan' : 'kashshaf';
+  const lit = <LitAyat ayat={[{ words, lit: partLit(span, words.length) }]} menu={false} palette={palette} />;
   const body = (
     <>
-      <Card palette={palette} pad={[10, 14]}>
-        <LitAyat ayat={[{ words, lit: partLit(span, words.length) }]} menu={false} palette={palette} />
-      </Card>
+      {inline ? <View style={{ paddingTop: 10 }}>{lit}</View> : <Card palette={palette} pad={[10, 14]}>{lit}</Card>}
       {tabs && <Tabs options={(['itqan', 'kashshaf'] as const).map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setSpan([]); onShown?.(book); }} palette={palette} />}
       {book === 'itqan'
         ? <Itqan paragraphs={paragraphs} words={words} palette={palette} onSpan={setSpan} onTerm={onTerm} onClose={onClose} inline={inline} />
@@ -91,7 +91,7 @@ function Itqan({ paragraphs, words, palette, onSpan, onTerm, onClose, inline }: 
       {quoted && under[name] === undefined && <QuoteReach paragraph={quoted} palette={palette} onReach={hidden => setUnder(now => ({ ...now, [name]: hidden }))} />}
       {paragraph.matches.length > 0 && (
         <Folded credit={`مواضع الشاهد في القرآن: ${num(paragraph.matches.length)}، ولم يعيّن السيوطي أحدها`} palette={palette}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingTop: 4 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: CHIP_ROW_GAP, paddingTop: 4 }}>
             {paragraph.matches.map(key => {
               const [surah, number] = key.split(':').map(Number);
               return <Chip key={key} small role={onClose ? 'button' : 'text'} label={`${surahNames[surah] ?? num(surah)} ${num(number)}`} on={false} palette={palette}
@@ -107,7 +107,7 @@ function Itqan({ paragraphs, words, palette, onSpan, onTerm, onClose, inline }: 
   if (!inline || paragraphs.length < 2) return cards;
   return (
     <>
-      <View accessibilityRole="tablist" accessibilityLabel="فقرات السيوطي في الآية" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      <View accessibilityRole="tablist" accessibilityLabel="فقرات السيوطي في الآية" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: CHIP_ROW_GAP }}>
         {paragraphs.map((paragraph, i) => (
           <Chip key={`${paragraph.id}/${i}`} small role="tab" label={paragraphName(paragraphs, i)} on={i === picked} onPress={() => setPicked(i)} palette={palette} />
         ))}
@@ -171,7 +171,7 @@ function Kashshaf({ ayah, palette, onSpan, onClose, inline }: { ayah: string; pa
   return (
     <>
       {passage && devices.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: CHIP_ROW_GAP }}>
           {devices.map(({ said, devices: names }) => (
             <Chip key={said} small label={names.join(' · ')} on={said === lit} onPress={() => setPicked(said)} palette={palette}
               accessibilityLabel={`${names.join(' و')}، أضئ جملته في كلام الزمخشري`} />

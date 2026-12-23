@@ -194,7 +194,7 @@ export default function StoriesScreen() {
           <Found query={typed} palette={palette} />
         </ScrollView>
       ) : <>
-      <UnderBar leaves onHeight={setUnder}>
+      <UnderBar onHeight={setUnder}>
       <StripTabs labels={pages.map(page => page.label)} names={pages.map(page => page.title)} at={at} onPick={go} progress={progress} palette={palette} />
       </UnderBar>
       <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>

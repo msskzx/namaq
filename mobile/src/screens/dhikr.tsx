@@ -55,7 +55,7 @@ export default function DhikrScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      <UnderBar leaves onHeight={setUnder}>
+      <UnderBar onHeight={setUnder}>
         <View style={{ paddingHorizontal: 16 }}><PageTitle text={`أذكار ${ADHKAR_TITLES[occasion]}`} /></View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 6 }}>
           <StepDots names={items.map(item => item.id)} at={index} done={items.map(item => saidDone(count, saidKey(occasion, item.id)))} palette={palette}

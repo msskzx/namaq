@@ -6,7 +6,6 @@
 flowchart RL
   me["المصطلح"]
   style me stroke-width:3px
-  me -- "افتح ‹› في المصحف" --> out0["المصحف عند آية"]
 ```
 
 ## Ways in
@@ -25,9 +24,7 @@ flowchart RL
 
 ## What it opens
 
-| Part of the screen | Label | Opens | Code |
-| --- | --- | --- | --- |
-| `TermExampleCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/BalaghaTerm.tsx:80](../../mobile/src/components/BalaghaTerm.tsx#L80) |
+Nothing of its own: only the bars every screen has.
 
 ## Sheets
 

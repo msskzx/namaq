@@ -1,7 +1,5 @@
-import { Fragment, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { Text } from '@/ui/Text';
-import { readAyah } from '@/lib/openReader';
 import { Gesture, GestureDetector, ScrollView, type GestureType } from 'react-native-gesture-handler';
 import { useFitReport, type OnFit } from '@/lib/useFit';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -12,12 +10,12 @@ import { matrixOf, readId, surahNames, type MatrixAyah, type MatrixCell, type Pr
 import { sharedMark } from '@/lib/marks';
 import type { Size } from '@/lib/camera';
 import { type Palette, CARD } from '@/lib/theme';
+import { keysBetween, placesLabel } from '@shared/quran/branches';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
+import AyahPlace from './quran/text/AyahPlace';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
-import IconButton from '@/ui/IconButton';
 import { Tap } from '@/ui/Tap';
 import { CARD_FADE, useInsideCard } from '@/ui/Card';
-import { FEATURE_ICON } from '@/components/featureIcons';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useTabSwipeHold } from '@/ui/TabSwipe';
@@ -61,15 +59,6 @@ function isLit(ayah: MatrixAyah, i: number, light?: Light, read?: Read) {
   return read.now.has(readId(read.row, ayah.key, i)) || !!(link && read.now.has(`link:${link}`));
 }
 
-const placesLine = (keys: string[]) => {
-  const bySurah = new Map<number, number[]>();
-  for (const key of keys) {
-    const [surah, number] = key.split(':').map(Number);
-    bySurah.set(surah, [...bySurah.get(surah) ?? [], number]);
-  }
-  return [...bySurah].map(([surah, numbers]) => `${surahNames[surah]} ${numbers.map(num).join('، ')}`).join('؛ ');
-};
-
 const UNSEEN = { color: 'transparent' } as const;
 function ayahRuns({ ayah, palette, light, read, shown = Infinity }: { ayah: MatrixAyah; palette: Palette; light?: Light; read?: Read; shown?: number }) {
   const [, number] = ayah.key.split(':').map(Number);
@@ -83,20 +72,17 @@ function ayahRuns({ ayah, palette, light, read, shown = Infinity }: { ayah: Matr
   ];
 }
 
-export function Cell({ cell, at, palette, width, current, onPress, light, note, badge, still, read, tools, stacked = false, shown, around }: { cell: MatrixCell; at: 'before' | 'ayah' | 'after'; palette: Palette; width: number; current: boolean;
+export function Cell({ cell, at, palette, width, current, onPress, light, note, badge, still, read, tools, stacked = false, shown, around, reach }: { cell: MatrixCell; reach?: { left: number; right: number }; at: 'before' | 'ayah' | 'after'; palette: Palette; width: number; current: boolean;
   around?: { before: MatrixAyah[]; after: MatrixAyah[] };
   shown?: number;
   stacked?: boolean;
   onPress?: () => void; light?: Light; note?: Props['note']; badge?: Props['badge']; still?: boolean; read?: Read;
   tools?: React.ReactNode }) {
-  const [head, setHead] = useState(26);
   if (!cell) return <View style={{ width }} />;
   const own = cell.ayat[0];
   const first = around?.before[0] ?? own;
   const last = around?.after[around.after.length - 1] ?? cell.ayat[cell.ayat.length - 1];
-  const [surah, number] = first.key.split(':').map(Number);
-  const [lastSurah, lastNumber] = last.key.split(':').map(Number);
-  const range = first === last ? num(number) : `${num(number)}–${lastSurah === surah ? num(lastNumber) : `${surahNames[lastSurah]} ${num(lastNumber)}`}`;
+  const keys = cell.twins ? [own.key, ...cell.twins] : keysBetween(first.key, last.key);
   const muted = at !== 'ayah';
   const shownOf = (index: number) => shown === undefined ? undefined : shown - cell.ayat.slice(0, index).reduce((sum, item) => sum + item.words.length, 0);
   const tapped = current && !muted && light ? { lit: light.lit, onWord: (link: string) => { light.onWord(link); onPress?.(); } } : undefined;
@@ -108,18 +94,17 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
     ' ',
   ]);
   const basmala = first.basmala && <AyahFlow center color={palette.muted} menu={false}><AyahWords>{first.basmala.join(' ')}</AyahWords></AyahFlow>;
+  const front = current && !still;
+  const [ownSurah, ownNumber] = own.key.split(':').map(Number);
+  const place = <AyahPlace keys={keys} at={own.key} read={front ? 'tap' : 'none'} label={`قراءة ${surahNames[ownSurah]} ${num(ownNumber)}`} note={at === 'before' ? 'قبلها' : at === 'after' ? 'بعدها' : undefined}
+    mark={at === 'ayah' ? badge?.(own.key) : undefined} aside={front && tools ? <View style={{ justifyContent: 'center', paddingEnd: PAD }}>{tools}</View> : undefined} pad={PAD} style={stacked ? { marginRight: -(reach?.right ?? 0), marginLeft: -(reach?.left ?? 0) } : undefined} palette={palette} />;
   return (
     // see R0055
-    <View style={stacked ? { width, paddingVertical: 8 } : { width, opacity: current ? 1 : 0.45, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD, paddingHorizontal: 12, paddingVertical: 8 }}>
-    <Tap onPress={onPress} accessible={!!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={cell.twins ? placesLine([own.key, ...cell.twins]) : `${surahNames[surah]} ${range}`}>
-      <View {...({ dir: 'ltr' } as object)} onLayout={event => setHead(event.nativeEvent.layout.height)} style={{ direction: 'ltr', flexDirection: 'row-reverse', alignItems: 'center', gap: 4, marginBottom: 4, minHeight: 26 }}>
-        <View style={{ flex: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: current && !still ? (tools ? 64 : 32) : 0 }}>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center' }}>
-            {cell.twins ? placesLine([own.key, ...cell.twins]) : lastSurah !== surah ? `${surahNames[surah]} ${num(number)} ثم ${surahNames[lastSurah]} ${num(lastNumber)}` : `${surahNames[surah]} ${range}`}{at === 'before' ? ' · قبلها' : at === 'after' ? ' · بعدها' : ''}
-          </Text>
-          {at === 'ayah' && badge?.(own.key)}
-        </View>
-      </View>
+    <View style={stacked ? { width } : { width, opacity: current ? 1 : 0.45, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD, overflow: 'hidden' }}>
+    {front && place}
+    <Tap onPress={onPress} accessible={!!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={placesLabel(keys, surahNames)}>
+      {!front && place}
+      <View style={{ paddingHorizontal: stacked ? 0 : PAD, paddingVertical: 8 }}>
       {at === 'after' && basmala}
       {around ? <AyahFlow center color={palette.ink} menu={false}>
           {aroundOf(around.before, 'before')}
@@ -131,11 +116,8 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
         </AyahFlow>}
       {at === 'before' && basmala}
       {at === 'ayah' && note?.(own.key)}
+      </View>
     </Tap>
-    {current && !still && <View style={{ position: 'absolute', top: 8, right: stacked ? 0 : 12, height: head, flexDirection: 'row-reverse', alignItems: 'center', gap: 4, zIndex: 1 }}>
-      <IconButton name="اقرأ" Icon={FEATURE_ICON.mushaf} label={`قراءة ${surahNames[own.key.split(':').map(Number)[0]]} ${num(Number(own.key.split(':')[1]))}`} onPress={() => readAyah(own.key)} size="small" />
-      {tools}
-    </View>}
     </View>
   );
 }
@@ -238,21 +220,18 @@ export default function MatrixCard({ capped = false, onFit, presentation, palett
         <View style={{ flex: 1 }}>
         <ScrollView {...sized} scrollEnabled={!capped} nestedScrollEnabled={!capped} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
           {head}
-          <Animated.View collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD, paddingVertical: 4 }, framed && { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
+          <Animated.View collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD }, framed && { overflow: 'hidden',  backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
             {matrix.rows.map((row, r) => (
-              <Fragment key={r}>
-              {r > 0 && <RowRule dashed={surahOf(row.ayah) === surahOf(matrix.rows[r - 1].ayah)} color={palette.rule} />}
-              <View style={{ flexDirection: 'row-reverse', gap: GAP, alignItems: 'stretch' }}>
+              <View key={r} style={{ flexDirection: 'row-reverse', gap: GAP, alignItems: 'stretch' }}>
                 {matrix.columns.map((name, i) => (
-                  <Cell key={name} stacked cell={row[name]} at={name} palette={palette} width={width} current={i === column} light={light} note={note} badge={badge}
+                  <Cell key={name} stacked reach={{ right: i === 0 ? PAD : GAP / 2, left: i === count - 1 ? PAD : GAP / 2 }} cell={row[name]} at={name} palette={palette} width={width} current={i === column} light={light} note={note} badge={badge}
                     read={reading && growth ? { row: r, now: growth.now } : undefined}
                     onPress={() => (i === column ? onTap(keysOf(row[name])) : goTo(i))} />
                 ))}
               </View>
-              </Fragment>
             ))}
             {below && <>
-              <RowRule dashed={false} color={palette.rule} />
+              <View style={{ height: 1, backgroundColor: palette.rule }} />
               <View style={{ flexDirection: 'row-reverse', gap: GAP }}>
                 {matrix.columns.map(name => <View key={name} style={{ width }}>{name === 'ayah' ? below : null}</View>)}
               </View>
@@ -269,11 +248,4 @@ export default function MatrixCard({ capped = false, onFit, presentation, palett
       </View>
     </GestureDetector>
   );
-}
-
-const surahOf = (cell: MatrixCell) => cell?.ayat[0]?.key.split(':')[0];
-
-function RowRule({ dashed, color }: { dashed: boolean; color: string }) {
-  if (!dashed) return <View style={{ height: 1, backgroundColor: color }} />;
-  return <View style={{ height: 1, overflow: 'hidden' }}><View style={{ height: 3, borderWidth: 1, borderColor: color, borderStyle: 'dashed' }} /></View>;
 }

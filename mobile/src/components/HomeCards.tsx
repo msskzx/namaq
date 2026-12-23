@@ -6,18 +6,18 @@ import { readBookmarks, subscribeBookmarks, toggleBookmark, type Bookmark as Sav
 import { notesByDate, readAyahNotes, subscribeAyahNotes, writeAyahNote } from '@shared/ayahNotes';
 import { markAyah } from '@shared/ayahMarks';
 import { BOOKMARK_KIND_LABEL, type BookmarkKind } from '@shared/bookmarkKind';
-import { num } from '@shared/quran/arabicNumber';
 import TreeIcon from './TreeIcon';
 import IconButton from '@/ui/IconButton';
-import { surahName } from '@shared/quran/surahNames';
 import { shareAyah } from './AyahShare';
 import CompareTargetsSheet from './CompareTargetsSheet';
 import NoteSheet from './NoteSheet';
 import type { CompareTarget } from '@/lib/compare';
 import { cardWays, noteCard, savedCard, shownBookmarks, shelfText, type CardWay, type SavedCard } from '@/lib/home';
 import type { Palette } from '@/lib/theme';
+import AyahPlace from './quran/text/AyahPlace';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
-import { CardWithRow } from '@/ui/Card';
+import { CARD_PAD, CardWithRow } from '@/ui/Card';
+import OpenPart from '@/ui/OpenPart';
 import OpenButton from '@/ui/OpenButton';
 import PostHead from '@/ui/PostHead';
 import { followWay, openAyahPage, openIntent } from '@/lib/ways';
@@ -36,12 +36,9 @@ const WAYS: Record<CardWay['to'], { label: string; name: string; Icon: (props: L
 
 export const NOTE_LABEL = 'تأمل';
 
-const placesOf = (card: SavedCard) => card.references.map(reference => `${surahName(reference.surah)} ${reference.ayat.map(num).join(reference.range ? '–' : '، ')}`).join(' · ');
-
 export function ShelfHead({ card, palette, Icon = KIND_ICONS[card.kind], label = BOOKMARK_KIND_LABEL[card.kind].ar }: { card: SavedCard; palette: Palette;
   Icon?: (props: LucideProps) => React.ReactNode; label?: string }) {
-  const places = placesOf(card);
-  return <PostHead Icon={Icon} title={places || label} sub={places && card.kind !== 'ayah' ? label : undefined} palette={palette} />;
+  return <PostHead Icon={Icon} title={label} palette={palette} />;
 }
 
 export function ShelfCard({ card, palette, items, open, note = false, Icon = KIND_ICONS[card.kind], label = BOOKMARK_KIND_LABEL[card.kind].ar }: {
@@ -49,18 +46,21 @@ export function ShelfCard({ card, palette, items, open, note = false, Icon = KIN
 }) {
   const ayah = card.kind === 'ayah' || note ? ayahOfCard(card) : null;
   const [expanded, setExpanded] = useState(false);
+  const placeKeys = ayah ? [ayah] : card.references.flatMap(referenceKeys);
+  const text = note
+    ? <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{card.text}</Text>
+    : <AyahFlow color={palette.ink} menu={placeKeys}><AyahWords>{shelfText(card)}</AyahWords></AyahFlow>;
   return (
     <View style={{ gap: 4 }}>
-      <ShelfHead card={card} Icon={Icon} label={label} palette={palette} />
-      <CardWithRow palette={palette} gap={8} uncapped={expanded ? 'opened' : undefined} faded={!card.open && !open} accessibilityLabel={`${label}: ${card.text}`} onPress={open?.onPress}
+      {!ayah && <ShelfHead card={card} Icon={Icon} label={label} palette={palette} />}
+      <CardWithRow palette={palette} pad={0} clip uncapped={expanded ? 'opened' : undefined} faded={!card.open && !open} accessibilityLabel={`${label}: ${card.text}`}
         whole={<OpenButton label="افتحها كاملة" onPress={() => setExpanded(true)} />}
         lead={open ? <OpenButton label={open.label} onPress={open.onPress} /> : undefined}
         row={items.map(({ id, Icon: ItemIcon, name, label, on, color, onPress }) => (
           <IconButton key={id} Icon={ItemIcon} name={name} label={label} on={on} tone={color ? 'green' : undefined} onPress={onPress} />
         ))}>
-        {note
-          ? <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{card.text}</Text>
-          : <AyahFlow color={palette.ink} menu={ayah ?? card.references.flatMap(reference => referenceKeys(reference))}><AyahWords>{shelfText(card)}</AyahWords></AyahFlow>}
+        {placeKeys.length > 0 && <AyahPlace keys={placeKeys} palette={palette} />}
+        <View style={{ padding: CARD_PAD }}>{open ? <OpenPart onPress={open.onPress} hint={open.label}>{text}</OpenPart> : text}</View>
       </CardWithRow>
     </View>
   );
@@ -87,7 +87,7 @@ export function useHomeCards(palette: Palette) {
     const item: Saved | undefined = bookmarks.find(saved => saved.id === card.id);
     if (!item) return [];
     const all = cardWays(item);
-    const ways = card.kind === 'ayah' ? all.filter(way => way.to === 'mushaf') : all.filter(way => way.to !== card.kind);
+    const ways = card.kind === 'ayah' ? [] : all.filter(way => way.to !== card.kind);
     return [
       ...wayItems(ways),
       { id: 'saved', Icon: Bookmark, name: 'محفوظة', label: 'أزلها من المحفوظات', on: true, onPress: () => toggleBookmark(item) },

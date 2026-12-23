@@ -1,19 +1,17 @@
 import { useRef } from 'react';
 import { View } from 'react-native';
-import { ChevronLeft } from 'lucide-react-native';
 import { ayahGroups, factSources, namePieces, type AppPerson, type AyahGroup } from '@shared/tarajim';
-import { surahName } from '@shared/quran/surahNames';
-import { num } from '@shared/quran/arabicNumber';
+import { placesLabel } from '@shared/quran/branches';
+import { SURAH_NAMES } from '@shared/quran/surahNames';
 import { citeSource, type QuizSource } from '@shared/quiz/sources';
 import { Text } from '@/ui/Text';
-import Button from '@/ui/Button';
 import SwipeCards from '@/ui/SwipeCards';
 import { CARD_PAD } from '@/ui/Card';
 import QuoteBar from '@/ui/QuoteBar';
-import OpenPart from '@/ui/OpenPart';
 import { SharedCard } from '@/ui/CardShare';
 import { sourcesOf } from '@/ui/SourceLine';
 import SahihSaying from '@/components/SahihSaying';
+import { PlaceName } from '@/components/quran/text/AyahPlace';
 import LitAyat from '@/components/quran/text/LitAyat';
 import { StoryLinkRow } from '@/components/stories/StoryParts';
 import { ayahMushafWords } from '@/lib/mushaf';
@@ -43,20 +41,9 @@ export function personAyat(person: AppPerson) {
 export const itemSources = (item: PersonAyahItem): QuizSource[] =>
   [...item.quotes.flatMap(quote => factSources(quote.facts, true)), ...(item.told?.ayat.refs.map(citeSource) ?? [])];
 
-const surahOf = (key: string) => Number(key.split(':')[0]);
-
-const span = (run: string[]) => {
-  const [first, last] = [run[0], run[run.length - 1]].map(key => Number(key.split(':')[1]));
-  return `${num(first)}${last > first ? `–${num(last)}` : ''}`;
-};
-
 const runsOf = (keys: string[]) => ayahRuns(keys, key => key);
 
-const runName = (run: string[], before?: string[]) => `${before && surahOf(before[0]) === surahOf(run[0]) ? '' : `${surahName(surahOf(run[0]))} `}${span(run)}`;
-
-export const ayatName = (keys: string[]) => runsOf(keys).map((run, i, runs) => runName(run, runs[i - 1])).join('، ');
-
-const ayahWord = (count: number) => (count === 1 ? 'الآية' : count === 2 ? 'الآيتان' : 'الآيات');
+export const ayatName = (keys: string[]) => placesLabel(keys, SURAH_NAMES);
 
 const itemLine = (item: PersonAyahItem, lead: string) => [ayatName(item.keys), lead].join(' · ');
 
@@ -73,14 +60,9 @@ export function AyatCards({ items, palette, revealedMark, onIndex, onOpen }: { i
       head={item => {
         const runs = runsOf(item.keys);
         return (
-          <View style={{ backgroundColor: washOf(palette, 'cardHead'), borderBottomWidth: 1, borderColor: washOf(palette, 'rule'), flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: CARD_PAD, paddingVertical: 10 }}>
+          <View style={{ backgroundColor: washOf(palette, 'cardHead'), flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: CARD_PAD, paddingVertical: 10 }}>
             <View style={{ gap: 4 }}>
-              {runs.map(run => (
-                <View key={run[0]}>
-                  <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right' }}>{surahName(surahOf(run[0]))}</Text>
-                  <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayahWord(run.length)} {span(run)}</Text>
-                </View>
-              ))}
+              {runs.map(run => <PlaceName key={run[0]} keys={run} palette={palette} />)}
             </View>
             <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: palette.rule }} />
             <Text style={{ flex: 1, color: palette.ink, fontSize: 14, textAlign: 'right' }}>{cardLead(item, revealedMark(item))}</Text>
@@ -97,19 +79,17 @@ export function AyatCards({ items, palette, revealedMark, onIndex, onOpen }: { i
 
 export function AyahCard({ item, names, palette, linked, mark }: { item: PersonAyahItem; names: string[]; palette: Palette; linked: boolean; mark?: string }) {
   const place = [ayatName(item.keys), mark].filter(Boolean).join(' · ');
-  const openAyah = () => openAyahPage(item.keys[0]);
-  const ayat = <LitAyat ayat={item.keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={item.keys} palette={palette} />;
   return (
-    <SharedCard uncapped="home" palette={palette} gap={12} source={sourcesOf(itemSources(item))} shareLabel={`شارك ${place}`}>
-      {linked ? <OpenPart onPress={openAyah} hint="يفتح صفحة الآية">{ayat}</OpenPart> : ayat}
-      {linked
-        ? <Button variant="plain" label={place} Icon={ChevronLeft} onPress={openAyah} />
-        : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{place}</Text>}
+    <SharedCard uncapped="home" palette={palette} pad={[0, CARD_PAD]} clip source={sourcesOf(itemSources(item))} shareLabel={`شارك ${place}`}>
+      <View style={{ gap: 12, paddingBottom: CARD_PAD }}>
+      <LitAyat named read={linked ? 'tap' : 'none'} note={mark} edge={CARD_PAD} onOpen={linked ? { onPress: () => openAyahPage(item.keys[0]), hint: 'يفتح صفحة الآية' } : undefined}
+        ayat={item.keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={item.keys} palette={palette} />
       <View accessibilityElementsHidden importantForAccessibility="no" style={{ height: 1, backgroundColor: palette.rule, marginVertical: 2 }} />
       {item.told && <StoryLinkRow story={item.told.story} palette={palette} first />}
       {item.quotes.flatMap(quote => quote.facts).map(fact => (fact.sahih
         ? <SahihSaying key={fact.text} fact={fact} names={names} palette={palette} />
         : <QuoteBar key={fact.text} pieces={namePieces(fact.text, names)} palette={palette} size={17} />))}
+      </View>
     </SharedCard>
   );
 }

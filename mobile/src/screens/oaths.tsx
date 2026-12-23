@@ -17,9 +17,10 @@ import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { readAyah } from '@/lib/openReader';
 import { usePalette, type Palette } from '@/lib/theme';
 import OathWords from '@/components/OathWords';
+import AyahPlace from '@/components/quran/text/AyahPlace';
 import IconButton from '@/ui/IconButton';
-import OpenPart from '@/ui/OpenPart';
-import { SharedCard, ShareHead } from '@/ui/CardShare';
+import { CARD_PAD } from '@/ui/Card';
+import { SharedCard } from '@/ui/CardShare';
 import Tabs from '@/ui/Tabs';
 import Chip from '@/ui/Chip';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -46,17 +47,15 @@ function OathCard({ oath, palette }: { oath: OathView; palette: Palette }) {
   const place = oathPlace(oath, num);
   const quotes = OATH_QUOTES[oath.id];
   return (
-    <View style={{ gap: 2 }}>
-      <OpenPart onPress={() => readAyah(oath.id)} hint={`يفتح ${place} في المصحف`} style={{ paddingHorizontal: 4 }}>
-        <Text accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700', color: palette.ink }}>{place}</Text>
+    <SharedCard palette={palette} pad={0} clip source={[...(quotes ? [{ line: citesOf(quotes), quotes, editions: editionsOf(quotes) }] : []), ...sourcesOf([mushafSource(oath.id)])]}
+      whole={<IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} />}
+      shareLabel={`شارك ${place}`} saves={{ kind: 'oath', item: oath.id, text: place }}>
+      <AyahPlace keys={oath.lines.map(line => `${oath.surah}:${line.ayah}`)} palette={palette} />
+      <View style={{ paddingHorizontal: CARD_PAD, paddingVertical: 6 }}>
         {oath.who && <Text style={{ color: palette.muted, fontSize: 14 }}>{oath.who}</Text>}
-      </OpenPart>
-      <SharedCard palette={palette} pad={[6, 14]} source={[...(quotes ? [{ line: citesOf(quotes), quotes, editions: editionsOf(quotes) }] : []), ...sourcesOf([mushafSource(oath.id)])]}
-        lead={<IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} />}
-        shareHead={<ShareHead title={place} sub={oath.who} palette={palette} />} shareLabel={`شارك ${place}`} saves={{ kind: 'oath', item: oath.id, text: place }}>
         <OathWords oath={oath} palette={palette} />
-      </SharedCard>
-    </View>
+      </View>
+    </SharedCard>
   );
 }
 

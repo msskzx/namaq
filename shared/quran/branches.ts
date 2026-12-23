@@ -366,7 +366,13 @@ export function ayatLabel(ayat: string[], names: Record<number, string>) {
   return lastSurah === surah ? `${named(surah, ayah)}–${num(lastAyah)}` : `${named(surah, ayah)} ثم ${named(lastSurah, lastAyah)}`;
 }
 
-export function placesLabel(ayat: string[], names: Record<number, string>) {
+export function keysBetween(from: string, to: string) {
+  const [surah, first] = from.split(':').map(Number);
+  const [lastSurah, last] = to.split(':').map(Number);
+  return surah === lastSurah ? Array.from({ length: last - first + 1 }, (_, i) => `${surah}:${first + i}`) : [from, to];
+}
+
+export function placeRuns(ayat: string[]): { surah: number; ayat: string }[] {
   const bySurah = new Map<number, number[]>();
   for (const key of ayat) {
     const [surah, ayah] = key.split(':').map(Number);
@@ -379,9 +385,12 @@ export function placesLabel(ayat: string[], names: Record<number, string>) {
       if (last && n === last[1] + 1) last[1] = n;
       else runs.push([n, n]);
     }
-    return `${names[surah] ?? num(surah)} ${runs.map(([from, to]) => (from === to ? num(from) : `${num(from)}–${num(to)}`)).join('، ')}`;
-  }).join('، ');
+    return { surah, ayat: runs.map(([from, to]) => (from === to ? num(from) : `${num(from)}–${num(to)}`)).join('، ') };
+  });
 }
+
+export const placesLabel = (ayat: string[], names: Record<number, string>) =>
+  placeRuns(ayat).map(place => `${names[place.surah] ?? num(place.surah)} ${place.ayat}`).join('، ');
 
 export const ownAyat = (node: Branch): Branch => ({ ...node, through: undefined, children: node.children.map(ownAyat), ...(node.rejoin ? { rejoin: ownAyat(node.rejoin) } : {}) });
 

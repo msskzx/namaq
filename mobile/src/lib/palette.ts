@@ -117,8 +117,8 @@ export const WASHES = {
   accent: ['accent', '1f', ['ink', 'accent']],
   accentStrong: ['accent', '28', ['ink', 'green']],
   pressed: ['paperDeep', '88', ['ink']],
-  cardHead: ['ink', '0f', ['ink', 'muted']],
-} as const satisfies Record<string, readonly [keyof Palette, string, readonly (keyof Palette)[]]>;
+  cardHead: ['ink', { light: '0f', dark: '1a' }, ['ink', 'muted']],
+} as const satisfies Record<string, readonly [keyof Palette, string | Record<Palette['scheme'], string>, readonly (keyof Palette)[]]>;
 export const LINE_WASHES = {
   rule: ['rule', '66'],
   ruleStrong: ['rule', '80'],
@@ -126,7 +126,7 @@ export const LINE_WASHES = {
 export type Wash = keyof typeof WASHES | keyof typeof LINE_WASHES;
 export const washOf = (palette: Palette, wash: Wash) => {
   const [token, alpha] = wash in WASHES ? WASHES[wash as keyof typeof WASHES] : LINE_WASHES[wash as keyof typeof LINE_WASHES];
-  return `${palette[token]}${alpha}`;
+  return `${palette[token]}${typeof alpha === 'string' ? alpha : alpha[palette.scheme]}`;
 };
 
 export type TokenRole = 'surface' | 'text' | 'onTone' | 'fill' | 'onFill' | 'band' | 'line' | 'scheme';

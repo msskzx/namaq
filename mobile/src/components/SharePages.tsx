@@ -71,7 +71,7 @@ export default function SharePages({ paged, width, palette, onShots, onFail }: {
   });
   const total = pages?.length ?? 0;
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0 }}>
+    <View testID="share-picture" pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0 }}>
       {drawn ? drawn.map((picture, p) => (
         <View key={p} ref={view => { refs.current[p] = view; }} collapsable={false} style={{ position: 'absolute', top: 0, left: 0, width, height }}>{picture}</View>
       )) : !pages ? (
