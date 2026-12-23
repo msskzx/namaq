@@ -34,7 +34,11 @@ test('a passage shared by the battle kind and date appears once with its attribu
   await open(page, '/battle?slug=mutah');
   const source = page.getByRole('button', { name: /^المصدر: سير أعلام النبلاء/ }).first();
   await expect(source).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  const map = page.getByRole('img', { name: 'خريطة: مؤتة' });
+  await expect.poll(() => map.evaluate(element => {
+    const images = Array.from(element.querySelectorAll('img'));
+    return images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0);
+  })).toBe(true);
   await page.context().setOffline(true);
   await source.click();
   await expect(page.getByText(/قدم رسول الله صلى الله عليه وسلم من عمرة القضاء/)).toHaveCount(1);
