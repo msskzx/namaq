@@ -5387,7 +5387,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 35,
+  "line": 36,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -5400,7 +5400,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 44,
+  "line": 45,
   "owner": "BattleLink",
   "key": "onPress",
   "label": "صفحة الغزوة",
@@ -5413,7 +5413,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 63,
+  "line": 64,
   "owner": "ChapterCard",
   "key": "onPress",
   "label": null,

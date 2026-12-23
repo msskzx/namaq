@@ -111,6 +111,34 @@ test('a story swipes to the next one in the list, and the address follows it (ow
   await expect(page.getByRole('heading', { name: next.name })).toBeInViewport();
 });
 
+// Owner, 2026-12-23: the line under the year moves with the finger, not after the page has settled, and the years go away
+// as the page is read down and come back on the way up, as the top bar does.
+test('the years\' line moves with the swipe, and the years hide on the way down', async ({ page }) => {
+  await open(page, '/stories');
+  const years = page.getByRole('tablist').filter({ has: page.getByRole('tab', { name: 'بمكة قبل الهجرة' }) });
+  const line = () => years.evaluate(row => [...row.querySelectorAll('div')].find(div => getComputedStyle(div).height === '2px')!.getBoundingClientRect().x);
+  const from = async (tab: number) => (await years.getByRole('tab').nth(tab).boundingBox())!.x;
+  await expect.poll(async () => Math.abs(await line() - await from(0))).toBeLessThan(2);
+  const pager = await page.waitForFunction(() => [...document.querySelectorAll('div')].find(div => getComputedStyle(div).scrollSnapType.startsWith('x') && div.clientWidth > 0 && div.scrollWidth > div.clientWidth * 1.5 && !div.closest('[aria-hidden="true"]')) ?? null);
+  // The finger holds the page halfway: the first year is still the open one.
+  await pager.evaluate(div => { const held = div as HTMLElement; held.style.scrollSnapType = 'none'; held.scrollLeft += held.clientWidth / 2; });
+  await expect.poll(async () => Math.abs(await line() - (await from(0) + await from(1)) / 2)).toBeLessThan(2);
+  await expect(years.getByRole('tab').nth(0)).toHaveAttribute('aria-selected', 'true');
+  await pager.evaluate(div => { const held = div as HTMLElement; held.scrollLeft -= held.clientWidth / 2; });
+  await expect.poll(async () => Math.abs(await line() - await from(0))).toBeLessThan(2);
+
+  const read = (by: number) => page.getByText('إسلام ضماد الأزدي').filter({ visible: true }).first().evaluate((row, step) => {
+    let scroller = row.parentElement!;
+    while (!(scroller.scrollHeight > scroller.clientHeight + 100 && getComputedStyle(scroller).overflowY === 'auto')) scroller = scroller.parentElement!;
+    scroller.scrollTop += step;
+  }, by);
+  const seen = () => years.evaluate(row => { let shown = 1; for (let at: Element | null = row; at; at = at.parentElement) shown *= Number(getComputedStyle(at).opacity); return shown; });
+  await read(600);
+  await expect.poll(seen).toBe(0);
+  await read(-200);
+  await expect.poll(seen).toBe(1);
+});
+
 // Owner, 2026-12-12: «احفظ» sits before «شارك» on every card, and what a page saves «مدونتي» draws as that kind's card.
 test('a story saved from its page comes up in «مدونتي»', async ({ page }) => {
   await open(page, '/story?slug=islam-of-dimad');
