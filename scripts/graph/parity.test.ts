@@ -113,9 +113,9 @@ it('opens the single SQLite file from a fresh process without the source tree', 
     const build = await packageGraph(root,graph,[sqliteWriter]);
     const count = execFileSync(process.execPath,['--disable-warning=ExperimentalWarning','-e',`
       const db=new (require('node:sqlite').DatabaseSync)('content.sqlite',{readOnly:true});
-      const rows=db.prepare("SELECT e.record FROM entity a JOIN relation r ON r.source=a.id JOIN entity b ON r.target=b.id JOIN citation c ON c.edge=r.id JOIN evidence e ON e.id=c.ref WHERE r.kind='MARRIED'").all();
+      const rows=db.prepare("SELECT p.record FROM entity a JOIN relation r ON r.source=a.id JOIN entity b ON r.target=b.id JOIN citation c ON c.edge=r.id JOIN evidence e ON e.id=c.ref JOIN source_passage p ON p.id=json_extract(e.record,'$.evidence.statements[0].quotes[0]') WHERE r.kind='MARRIED'").all();
       const incoming=db.prepare("SELECT COUNT(*) AS n FROM relation WHERE target=(SELECT id FROM entity WHERE id LIKE '%umm-kulthum%')").get();
-      console.log(rows.length,incoming.n,JSON.parse(rows[0].record).evidence.statements[0].quotes[0].page);
+      console.log(rows.length,incoming.n,JSON.parse(rows[0].record).page);
       db.close();
     `],{cwd:join(root,build,'sqlite'),encoding:'utf8'});
     expect(count.trim()).toBe('1 1 501');

@@ -36,7 +36,7 @@ const storySql = `
     json_extract(i.record, '$.when') AS whenText
   FROM story s
   LEFT JOIN event_reader i ON i.event = s.event
-  LEFT JOIN evidence e ON e.id = json_extract(s.reports, '$[0].witness')`;
+  LEFT JOIN source_record e ON e.id = json_extract(s.reports, '$[0].witness')`;
 
 function header({ event, ordinal, chapter, tags, search, place, reports, name, whenText }: StoryRow) {
   const selections: Selection[] = JSON.parse(reports);
@@ -145,10 +145,10 @@ export function graphStories(db: GraphDb) {
           EXISTS (SELECT 1 FROM citation c WHERE c.subject = json_extract(j.value, '$[0]') AND c.ref = w.id) AS attested,
           r.id AS edge, b.record AS book
         FROM json_each(?) j
-        JOIN evidence w ON w.id = json_extract(j.value, '$[1]')
+        JOIN source_record w ON w.id = json_extract(j.value, '$[1]')
         LEFT JOIN relation r ON r.source = json_extract(j.value, '$[0]') AND r.kind = 'TOLD_IN'
           AND r.target = json_extract(w.record, '$.witness.payload.report')
-        LEFT JOIN evidence b ON b.id = json_array('canonical', r.target)`, JSON.stringify(refs));
+        LEFT JOIN source_record b ON b.id = json_array('canonical', r.target)`, JSON.stringify(refs));
       const indexed = new Map(rows.map(row => [row.witness, row]));
       for (const { story, selection } of group) {
         opened.set(selection.witness, open(story, selection, indexed.get(selection.witness)));

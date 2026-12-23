@@ -21,7 +21,7 @@ type ChapterRow = { n: number; record: string };
 type HeadingRow = { kitab: number; title: string; bab: number; heading: string; n: number };
 
 const reportSql = `SELECT r.n, r.ref, e.record
-  FROM report_number r JOIN evidence e ON r.ref = e.id`;
+  FROM report_number r JOIN source_record e ON r.ref = e.id`;
 
 function checkedReport(book: SahihSlug, { n, ref, record }: ReportRow) {
   const { witness }: { witness: { id: string; payload: HadithReport } } = JSON.parse(record);
