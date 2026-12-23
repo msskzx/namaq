@@ -57,7 +57,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/battle`, name: 'الغزوة', section: 'التراجم', from: [['الغزوات والمعارك', '‹اسم الغزوة›']], sample: '?slug=badr' },
   { file: `${IN_EVERY_TAB}/atlas`, name: 'الغزوات والمعارك', section: 'التراجم', from: [['التراجم', 'الغزوات والمعارك']] },
   { file: `${IN_EVERY_TAB}/nasab`, name: 'النسب', section: 'التراجم', from: [['التراجم', 'النسب']] },
-  { file: `${IN_EVERY_TAB}/between`, name: 'بين عدة أشخاص', section: 'التراجم', from: [['التراجم', 'بين عدة أشخاص']] },
+  { file: `${IN_EVERY_TAB}/between`, name: 'شبكة الصلات', section: 'التراجم', from: [['التراجم', 'شبكة الصلات']] },
   { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم جنبًا إلى جنب', section: 'التراجم', from: [['التراجم', 'حياتهم معًا'], ['الترجمة', 'افتح حياته']] },
 
   { file: '(tabs)/(quizzes)/quizzes', name: 'الاختبارات', section: 'الاختبارات', tabBar: 'الاختبارات' },
@@ -185,7 +185,7 @@ a sira story (\`e2e/featureCrawl.mjs\`), and taps it, or the control in its card
 Out of both: a choice in a question (picking it answers), a name picked into a field (the chip with «إزالة»), a name
 inside a line of text (a book's words, where a marked name stays part of the text), a button whose label only mentions
 a name («ارسم نسب …»), and the drawings that pick a person on a tap and open the page from «ترجمته» (\`PICKS\`:
-الصلات, بين عدة أشخاص). Sheets and the home feed on other days are not walked by the test; \`npm run feature-crawl\`
+الصلات, شبكة الصلات). Sheets and the home feed on other days are not walked by the test; \`npm run feature-crawl\`
 walks the same screens from \`mobile/dist-phone\` (built by \`npm run phone -- start\`), and \`DAYS=14 npm run
 feature-crawl -- الرئيسية\` walks the feed on fourteen days.
 

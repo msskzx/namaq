@@ -62,7 +62,7 @@ export default function TarajimScreen() {
             <HubHeading text="الصلات بينهم" palette={palette} />
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <ZoomTile way={pageWay('/nasab')} third label="النسب" Icon={FEATURE_ICON.nasab} palette={palette} />
-              <ZoomTile way={pageWay('/between')} third label="بين عدة أشخاص" Icon={FEATURE_ICON.ties} palette={palette} />
+              <ZoomTile way={pageWay('/between')} third label="شبكة الصلات" Icon={FEATURE_ICON.ties} palette={palette} />
               <ZoomTile way={pageWay('/life')} third label="حياتهم معًا" Icon={FEATURE_ICON.life} palette={palette} />
             </View>
           </>

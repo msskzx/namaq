@@ -12,7 +12,7 @@ export const RULE_PAGE = 'A battle or a story opens its own page, never a sheet 
 /** Screens whose drawing picks a person on a tap and opens their page from «ترجمته» instead (owner, 2026-12-04, relations page). */
 export const PICKS = new Map([
   ['الصلات', 'a tap walks the ring to that person; «ترجمته» under the drawing opens the page'],
-  ['بين عدة أشخاص', 'a tap lights the person\'s ties (owner, 2026-12-04); «ترجمته» under the drawing opens the page'],
+  ['شبكة الصلات', 'a tap lights the person\'s ties (owner, 2026-12-04); «ترجمته» under the drawing opens the page'],
 ]);
 
 /**

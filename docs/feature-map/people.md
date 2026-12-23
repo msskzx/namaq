@@ -14,7 +14,7 @@ flowchart RL
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
 - [البحث](search.md)
-- [بين عدة أشخاص](between.md)
+- [شبكة الصلات](between.md)
 - [الترجمة](person.md)
 - [الصلات](ties.md)
 - [سؤال من البحث](quiz-found.md)
