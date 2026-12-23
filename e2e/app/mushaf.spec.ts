@@ -129,6 +129,28 @@ test.describe('reading Yasin', () => {
   });
 });
 
+// Owner, 2026-12-23: the index has a way back to the فاصلة, wherever the reader has gone since.
+test.describe('the فاصلة in the index', () => {
+  test.use({ seed: { 'reader-place': { page: 440, position: null }, 'reading-fasila': { quran: { key: '18:1', page: 293 } } } });
+
+  test('takes the reader back to its page, and is not offered on that page', async ({ page }) => {
+    await open(page, '/read');
+    const index = page.getByRole('button', { name: 'فهرس السور والبحث' });
+    const back = page.getByRole('dialog').getByRole('button', { name: `عد إلى فاصلتك، ${S(18)} ١`, exact: true });
+    await page.getByText('إِنَّكَ', { exact: true }).first().click();
+    await index.click();
+    await back.click();
+    await expect.poll(() => readerPage(page)).toBe(293);
+    await expect(back).toHaveCount(0);
+    await expect(async () => {
+      if (!await index.evaluate(el => el.getBoundingClientRect().top >= 0)) await page.mouse.click(220, 500);
+      await index.click({ timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
+    await expect(page.getByRole('link', { name: /، أنت هنا$/ })).toHaveAccessibleName(new RegExp(`^${S(18)}،`));
+    await expect(back).toHaveCount(0);
+  });
+});
+
 test('the index lists every ayah a search finds', async ({ page }) => {
   await open(page, '/read');
   await page.getByText(HAMD, { exact: true }).first().click();
@@ -352,6 +374,22 @@ test('a word long press shows where else it comes', async ({ page }) => {
   await pressWord(page, HAMD);
   await page.getByRole('button', { name: /^مواضع «/ }).click();
   await expect(page.getByRole('button', { name: /^افتح .* في المصحف$/ }).first()).toBeVisible();
+});
+
+// Owner, 2026-12-23: the word, its count and its surah strip stayed fixed over the places and left little room to read them.
+test('a word\'s places scroll with everything over them, and only the sheet\'s row of sections stays', async ({ page }) => {
+  await open(page, '/read');
+  await pressWord(page, HAMD);
+  await page.getByRole('button', { name: /^مواضع «/ }).click();
+  const count = page.getByText(/^ترد في القرآن /).filter({ visible: true }).first();
+  const sections = page.getByRole('tab', { name: 'المواضع', exact: true }).filter({ visible: true }).first();
+  await expect(count).toBeInViewport();
+  const at = (await sections.boundingBox())!.y;
+  await expect(async () => {
+    await swipeUp(page);
+    await expect(count).not.toBeInViewport({ timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+  expect((await sections.boundingBox())!.y).toBe(at);
 });
 
 test.describe('the write quiz', () => {

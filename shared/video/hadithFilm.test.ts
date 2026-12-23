@@ -6,7 +6,7 @@ import { filmWords, hadithFilm } from './hadithFilm';
 
 const letters = (text: string) => text.replace(/\s+/gu, '');
 const drawn = allStories().flatMap(story => story.reports.filter(drawnReport).map(report => ({ story, report })));
-const film = ({ story, report }: (typeof drawn)[number]) => hadithFilm(report, story.name, report.cite, 4);
+const film = ({ story, report }: (typeof drawn)[number]) => hadithFilm(report, story.name, report.cite, 5);
 
 describe('a hadith video', () => {
   it('shows every word of the report once, in its printed order, the isnad included (owner, 2026-12-21)', () => {
@@ -40,5 +40,14 @@ describe('a hadith video', () => {
         .filter(member => !member || (member.slot === 0 && member.label !== PROPHET_LABEL)).map(() => one.story.slug);
     });
     expect([...new Set(wrong)]).toEqual([]);
+  });
+
+  it('never gives one colour to two speakers whose turns follow each other, however many the story has (owner, 2026-12-23)', () => {
+    const alike = drawn.flatMap((one) => {
+      const { cast, blocks } = film(one);
+      const said = blocks.flatMap(block => (block.kind === 'turn' ? [cast.find(member => member.who === block.who)!] : []));
+      return said.filter((member, i) => i > 0 && member.who !== said[i - 1].who && member.slot === said[i - 1].slot).map(member => `${one.story.slug}: ${member.who}`);
+    });
+    expect(alike).toEqual([]);
   });
 });

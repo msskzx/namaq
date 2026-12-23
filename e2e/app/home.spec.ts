@@ -69,41 +69,42 @@ test.describe('a new user', () => {
 
     test('the pair card is the compare card and opens the compare tab', async ({ page }) => {
       await open(page, '/');
-      await expect(page.getByRole('button', { name: 'استوديو القراءة' }).first()).toBeAttached();
+      await expect(page.getByRole('button', { name: 'التحريك، القراءة' }).first()).toBeAttached();
       await page.getByRole('button', { name: 'افتحها في المقارنة' }).first().click();
       await expect(page).toHaveURL(/\/compare/);
     });
 
-    // Owner, 2026-12-06 (أ): the pair card's own view tools sit in a strip inside the card; under it only افتح, احفظ, شارك
-    // (and ⋯). The mushaf is a long press on an ayah, so no mushaf button; in the matrix one tree half switches to the tree
-    // or opens the mutashabihat.
-    test('the pair card\'s tools sit in a strip inside it, and its one tree half switches to the tree or opens the mutashabihat', async ({ page }) => {
-      // The feed's pairs change by the day, and a pair outside any tree, or one shown only as a matrix, has no tree half. On some
+    // Owner, 2026-12-06 (أ): the pair card's own view tools sit in a strip inside the card; under it only what opens, saves or
+    // shares it. Owner, 2026-12-23: «الشجرة» used to open a sheet with two choices; it switches to the tree at once, and
+    // «المتشابهات» is a button of its own under the card.
+    test('the pair card\'s «الشجرة» switches to the tree at one tap, and «المتشابهات» under it opens the mutashabihat', async ({ page }) => {
+      // The feed's pairs change by the day, and a pair outside any tree, or one shown only as a matrix, has no tree. On some
       // days the first such pair is the tenth (2026-12-19), too far down to reach in time, so the test fixes the first day from
       // today whose own pair has one, read from the app's daily pick.
-      await page.clock.setFixedTime(new Date(dayWithTreeHalf() * 86_400_000 + 12 * 3_600_000));
+      await page.clock.setFixedTime(new Date(dayWithTree() * 86_400_000 + 12 * 3_600_000));
       await open(page, '/');
       const post = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true })
         .locator('xpath=ancestor::div[.//*[@role="toolbar"][@aria-label="أدوات البطاقة"]][1]')
-        .filter({ has: page.getByRole('toolbar', { name: 'أدوات البطاقة' }).getByRole('button', { name: 'المتشابهات', exact: true }) }).first();
+        .filter({ has: page.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true }) })
+        .filter({ has: page.getByRole('toolbar', { name: 'أدوات البطاقة' }).getByRole('button', { name: /^عرض (الشجرة|المصفوفة)$/ }) }).first();
       const strip = post.getByRole('toolbar', { name: 'أدوات البطاقة' });
-      const tree = strip.getByRole('button', { name: 'المتشابهات', exact: true });
-      const sheet = page.getByRole('heading', { name: 'المتشابهات', exact: true }).locator('xpath=..');
+      const tree = strip.getByRole('button', { name: 'عرض الشجرة', exact: true });
+      const matrix = strip.getByRole('button', { name: 'عرض المصفوفة', exact: true });
       await page.mouse.move(195, 500);
       await expect(async () => {
         if (!await tree.count()) await page.mouse.wheel(0, 3000);
-        expect(await tree.count(), 'no pair in the feed has a tree half').toBeGreaterThan(0);
+        expect(await tree.count(), 'no pair in the feed can show its tree').toBeGreaterThan(0);
       }).toPass({ timeout: 20_000 });
       await tree.scrollIntoViewIfNeeded();
-      for (const name of ['استوديو القراءة', 'الآيات المحيطة']) await expect(strip.getByRole('button', { name, exact: true })).toHaveCount(1);
+      for (const name of ['التحريك، القراءة', 'الآيات المحيطة']) await expect(strip.getByRole('button', { name, exact: true })).toHaveCount(1);
       await expect(post.getByRole('button', { name: 'اقرأ في المصحف', exact: true })).toHaveCount(0);
       await tree.click();
-      await sheet.getByRole('button', { name: 'عرض الشجرة', exact: true }).click();
-      await tree.click();
-      await expect(sheet.getByRole('button', { name: 'عرض المصفوفة', exact: true })).toBeVisible();
-      await sheet.getByRole('button', { name: 'عرض المصفوفة', exact: true }).click();
-      await tree.click();
-      await sheet.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true }).click();
+      await matrix.click();
+      await expect(tree).toBeVisible();
+      const opens = post.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true });
+      await expect(opens).toHaveCount(1);
+      await expect(strip.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true })).toHaveCount(0);
+      await opens.click();
       await expect(page).toHaveURL(/\/branches/);
     });
 
@@ -989,12 +990,12 @@ test.describe('balagha terms in the feed', () => {
   });
 });
 
-function dayWithTreeHalf() {
+function dayWithTree() {
   const words = new Map((corpus.ayat as { key: string; words: string[] }[]).map(ayah => [ayah.key, ayah.words]));
   const today = Math.floor(Date.now() / 86_400_000);
   for (let day = today; day < today + 366; day++) {
     const pair = dailyPair(generated as unknown as StoredCards, key => words.get(key), day);
     if (pair?.group && !compareMatrixOnly(pair)) return day;
   }
-  throw new Error('no day in a year has a pair with a tree half');
+  throw new Error('no day in a year has a pair with a tree');
 }
