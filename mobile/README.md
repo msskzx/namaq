@@ -30,6 +30,17 @@ An offline restart reuses the installed file. The web export reads `namaq.db` di
 - `metro.config.js` lets the bundler read `../shared`. Code there imports no packages.
 - The folder is `mobile/` and not `app/`, because Next.js would take a root `app/` folder as the website's routes.
 
+## SQLite on the web
+
+The phone's SQLite has full-text search (FTS5), and the web build inside `expo-sqlite` does not. The UI tests and
+`npm run phone` run the app on the web, so the shared search needs it there too. `assets/wa-sqlite-fts5.wasm` is
+`expo-sqlite`'s own web build with FTS5 added. Only `src/lib/phoneDb.ts`, the web's way to open the database, loads
+it, so it is not in the phone's app.
+
+`node scripts/web-sqlite.mjs` builds it, in about 2 minutes. It first builds Expo's file without FTS5 and stops if the
+result is not the same, byte for byte. After an `expo-sqlite` update, `src/lib/webSqlite.test.ts` fails when the file
+no longer fits. Change the revision or the compiler at the top of the script, then run it again.
+
 ## Tree sizes
 
 A tree opens sideways or top down, whichever fits the screen bigger. The app reads each tree's size both ways from `src/lib/treeSizes.json`, so it never has to draw a tree twice before showing it. A tree a filter cuts down is shown sideways at once, measured both ways out of sight, and its size kept on the phone. After changing how trees are drawn or which trees exist, run `npm run tree-sizes` (needs Playwright); a test fails when a tree has no size.

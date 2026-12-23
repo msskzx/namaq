@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { memo, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
 import OpenButton from '@/ui/OpenButton';
 import { View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/Text';
@@ -24,7 +24,6 @@ import { cardVideoPage } from '@/lib/compareVideo';
 import { goTo } from '@/lib/ways';
 import { compareMatrixOnly } from '@shared/quran/compareViews';
 import IconButton, { StandardButton } from '@/ui/IconButton';
-import { ChoiceSheet, type Choice } from '@/ui/ChoiceSheet';
 import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import { Tap } from '@/ui/Tap';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
@@ -109,7 +108,7 @@ function Studio({ read, palette, record }: { read: ReturnType<typeof useReadAlon
         <IconButton name="أعِد" Icon={RotateCcw} label="إعادة ضبط" onPress={read.reset} />
         <IconButton name="فيديو" Icon={Send} label="شارك كفيديو" onPress={record} />
         <View style={{ flex: 1 }} />
-        <StandardButton kind="close" label="إغلاق الاستوديو" onPress={read.close} />
+        <StandardButton kind="close" label="إغلاق التحريك" onPress={read.close} />
       </View>
     </View>
   );
@@ -132,7 +131,6 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, capped = false
   const selected = step?.option ?? picked;
   const onWord = (link: string) => { if (!step) setTapped(current => (current === link ? null : link)); };
   const [view, setView] = useState<BranchView>('matrix');
-  const [treeSheet, setTreeSheet] = useState(false);
   const [beside, setBeside] = useState(besideLayout.get);
   const one = useMemo(() => oneText(card), [card]);
   const matrixOnly = compareMatrixOnly(card) || !!one;
@@ -309,17 +307,12 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, capped = false
   const share = () => shareCard({ content: width => <View style={{ width, gap: 6 }}><View style={cardFrame}>{bodyOf(true)}{quote}</View><PictureRefs sources={sources} palette={palette} /></View>, onVideo: record, onPageVideo });
   const saveButton = <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'إزالة من المحفوظة' : 'حفظ'} onPress={() => toggleCardSaved(card)} on={saved} fill
     render={icon => <Animated.View style={popped}><Bookmark {...icon} /></Animated.View>} />;
-  const switchView: Choice | null = matrixOnly ? null : { key: 'view', name: view === 'tree' ? 'المصفوفة' : 'الشجرة', label: view === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة', Icon: view === 'tree' ? GalleryHorizontal : TreeIcon,
-    onPress: () => setView(view === 'tree' ? 'matrix' : 'tree') };
-  const openTree: Choice | null = !card.group ? null : { key: 'branches', name: 'المتشابهات', label: 'افتح في المتشابهات', accessibilityLabel: 'افتح في متشابهات القرآن', Icon: FEATURE_ICON.trees,
-    onPress: () => goTo({ pathname: '/branches', params: { tree: card.group } }) };
-  const treeChoices = [switchView, openTree].filter((choice): choice is Choice => choice !== null);
-  const tools: { key: string; Icon: Choice['Icon']; name: string; label: string; on: boolean; onPress: () => void }[] = [
-    ...(treeChoices.length === 2 ? [{ key: 'tree', Icon: TreeIcon, name: 'الشجرة', label: 'المتشابهات', on: tree, onPress: () => setTreeSheet(true) }]
-      : treeChoices.map(choice => ({ key: choice.key, Icon: choice.Icon, name: choice.name, label: choice.accessibilityLabel ?? choice.label, on: false, onPress: choice.onPress }))),
+  const tools: { key: string; Icon: ComponentProps<typeof StripHalf>['Icon']; name: string; label: string; on: boolean; onPress: () => void }[] = [
+    ...(matrixOnly ? [] : [{ key: 'view', Icon: view === 'tree' ? GalleryHorizontal : TreeIcon, name: view === 'tree' ? 'المصفوفة' : 'الشجرة', label: view === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة', on: false,
+      onPress: () => setView(view === 'tree' ? 'matrix' : 'tree') }]),
     ...(tree || one ? [] : [{ key: 'beside', Icon: beside ? Rows2 : Columns2, name: beside ? 'تحت بعض' : 'متجاورتان', label: beside ? 'السورتان بعضهما تحت بعض' : 'السورتان جنبًا إلى جنب', on: false, onPress: () => setBeside(!beside) }]),
     ...(parts ? [] : [{ key: 'around', Icon: UnfoldHorizontal, name: 'ما حولها', label: 'الآيات المحيطة', on: aroundOn, onPress: () => setAround(!aroundOn) }]),
-    ...(one ? [] : [{ key: 'studio', Icon: Clapperboard, name: 'استوديو', label: 'استوديو القراءة', on: false, onPress: read.open }]),
+    ...(one ? [] : [{ key: 'studio', Icon: Clapperboard, name: 'التحريك', label: 'التحريك، القراءة', on: false, onPress: read.open }]),
   ];
   return (
     <View style={{ gap: 4 }}>
@@ -343,11 +336,11 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, capped = false
           {onOpen && <OpenButton label="افتحها في المقارنة" onPress={onOpen} />}
           {saveButton}
           <IconButton name="شارك" Icon={Send} label="شارك" onPress={() => share()} />
+          {card.group && <IconButton name="المتشابهات" Icon={FEATURE_ICON.trees} label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: card.group } })} />}
           {aside ? <><View style={{ flex: 1 }} />{aside}</> : null}
         </View>
       )}
       {!onOpen && <SourceLine named={sources} sources={sources} palette={palette} />}
-      <ChoiceSheet open={treeSheet} onClose={() => setTreeSheet(false)} title="المتشابهات" choices={treeChoices} />
       <VideoSheet page={video} onClose={() => setVideo(null)} palette={palette} />
     </View>
   );

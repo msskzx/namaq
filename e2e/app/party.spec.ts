@@ -35,6 +35,11 @@ test('a party quiz: host and guest join, answer each question and see the final 
   await page.getByLabel('اسمك').fill('المضيف');
   await page.getByRole('button', { name: 'ابدأ', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/quiz/party/${server.code}`));
+  // Release 1 shares no website link (owner, 2026-12-07): the invite is the number a guest types.
+  await page.evaluate(() => { navigator.share = async data => { document.body.dataset.shared = JSON.stringify(data); }; });
+  await page.getByRole('button', { name: 'شارك الرقم' }).click();
+  await expect.poll(() => page.evaluate(() => document.body.dataset.shared ?? '')).toContain(server.code);
+  expect(await page.evaluate(() => document.body.dataset.shared)).not.toMatch(/https?:/);
 
   await open(guest, '/quiz/party');
   await guest.getByLabel('رقم الاختبار').fill(server.code);

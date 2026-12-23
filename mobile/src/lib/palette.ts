@@ -29,7 +29,7 @@ export const light = {
   markEdge: '#9c6f08',
   bands: { mark: '#f6dc9a', word: '#e6b13e', forgot: '#f3cbcb', playing: '#f6dc9a', saved: '#b1c59f', here: '#dee9ef' },
   phases: ['#426578', '#86611f', '#783d49', '#506449', '#665177'],
-  slots: ['#426578', '#5f6d45', '#665177', '#806239'],
+  slots: ['#04618a', '#533700', '#014e37', '#813663', '#9c4300'],
   ties: { lineage: '#994700', spouse: '#1d4ea3', sibling: '#256c54', cousin: '#2d3a09', inlaw: '#80369a' },
   glass: '#f8f6f0b8',
   glassEdge: '#202c351f',
@@ -65,7 +65,7 @@ export const dark: Palette = {
   markEdge: '#e6b13e',
   bands: { mark: '#8f6503', word: '#644601', forgot: '#a65c68', playing: '#8f6503', saved: '#4c6046', here: '#25333b' },
   phases: ['#a9c4d1', '#dcb46e', '#d9a6b0', '#b1c59f', '#c3afd5'],
-  slots: ['#a9c4d1', '#b1c59f', '#c3afd5', '#dcc5a0'],
+  slots: ['#8fd4ff', '#ffc860', '#12a97d', '#da85b4', '#ee7729'],
   ties: { lineage: '#dc8258', spouse: '#45a0e6', sibling: '#3ec9ad', cousin: '#84a006', inlaw: '#bb79e0' },
   glass: '#242727b3',
   glassEdge: '#edeae21a',
@@ -86,8 +86,7 @@ export const SEA_ART = {
 export const NIB_MASK = { show: '#fff', hide: '#000' } as const;
 
 export const RAHMAN_PAPER: Palette = { ...light, paper: '#f3ead8', paperDeep: '#eadcc2', card: '#f3ead8', ink: '#2b2620', muted: '#6a6050',
-  rule: '#cdbd9c', accent: '#9e3f2a', accentFill: '#9e3f2a', amber: '#785c36', phases: ['#426578', '#7e5b1d', '#783d49', '#506449', '#665177'],
-  slots: ['#426578', '#596641', '#665177', '#785c36'] };
+  rule: '#cdbd9c', accent: '#9e3f2a', accentFill: '#9e3f2a', amber: '#785c36', phases: ['#426578', '#7e5b1d', '#783d49', '#506449', '#665177'] };
 export const RAHMAN_ART = { table: '#2a2724', frame: '#b9a888', title: '#8a5a2e', mark: '#d9ccb2', lit: '#2f6b5e' } as const;
 export const UMAR_ART = { ground: '#121212', ink: '#f2f0eb', mute: '#8d8a84', red: '#e2483d', grid: 'rgba(0,160,220,0.55)', gridFill: 'rgba(0,160,220,0.08)' } as const;
 

@@ -1,6 +1,5 @@
-import { Fragment, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Fragment, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import Animated from 'react-native-reanimated';
 import { Text } from '@/ui/Text';
 import { num } from '@shared/quran/arabicNumber';
 import { countsBySurah, lemmasAtMushafWord, mushafPlacesOf, placesOf } from '@shared/quran/words';
@@ -9,11 +8,10 @@ import { ayahOf, surahNames } from '@/lib/branches';
 import { readAyah } from '@/lib/openReader';
 import { bookState, useBooks } from '@/lib/books';
 import { ayahMushafWords } from '@/lib/mushaf';
-import { TOP, nextCompactBy, type ScrollPoint } from '@/lib/scrollShrink';
-import { appScroll, byReader } from '@/lib/chrome';
+import { TOP } from '@/lib/scrollShrink';
+import { appScroll } from '@/lib/chrome';
 import { corpusText, words } from '@/lib/words';
 import { washOf, type Palette } from '@/lib/theme';
-import { hiddenProps, useSlideAway } from '@/ui/motion';
 import { useTopBarSpace } from '@/ui/TopBar';
 import { useStuckLine } from '@/ui/UnderBar';
 import AyahFlow, { AyahWords, QuranWord } from './quran/text/AyahFlow';
@@ -57,25 +55,12 @@ export default function WordSheet({ lemmas, onClose, palette }: { lemmas: number
 }
 
 export function SheetWord({ lemmas, onOpen, palette }: { lemmas: number[]; onOpen: () => void; palette: Palette }) {
-  const [hidden, onScroll, reveal] = useHideOnScroll();
-  return <WordView lemmas={lemmas} onOpen={onOpen} hidden={hidden} onScroll={onScroll} reveal={reveal} palette={palette} />;
-}
-
-export function useHideOnScroll(): [boolean, (event: NativeSyntheticEvent<NativeScrollEvent>) => void, () => void] {
-  const [hidden, setHidden] = useState(false);
-  const last = useRef<ScrollPoint | null>(null);
-  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-    const now = { y: contentOffset.y, maxY: Math.max(0, contentSize.height - layoutMeasurement.height) };
-    setHidden(was => nextCompactBy(was, last.current ?? { y: 0, maxY: now.maxY }, now, byReader()));
-    last.current = now;
-  }, []);
-  return [hidden, onScroll, useCallback(() => setHidden(false), [])];
+  return <WordView lemmas={lemmas} onOpen={onOpen} palette={palette} />;
 }
 
 // see docs/plans/word-counts-app.md
-export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16, full = false, palette }: {
-  lemmas: number[]; onOpen?: () => void; hidden: boolean; onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void; reveal: () => void;
+export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full = false, palette }: {
+  lemmas: number[]; onOpen?: () => void; onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void; reveal?: () => void;
   bottom?: number;
   full?: boolean; palette: Palette;
 }) {
@@ -108,18 +93,14 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
   const line = useStuckLine();
   const under = full ? line : 0;
   const pending = useRef<string | null>(null);
-  const [top, setTop] = useState(0);
-  const [sliding, setSliding] = useState(false);
-  const away = hidden && !sliding;
-  const slide = useSlideAway(away, 'top', top);
   const timer = useLater();
-  const settled = () => timer.after(SETTLE_MS, reveal);
+  const settled = () => { if (reveal) timer.after(SETTLE_MS, reveal); };
   const scrolled = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentSize, layoutMeasurement } = event.nativeEvent;
-    if (contentSize.height - layoutMeasurement.height + (away ? top : 0) > top + TOP) onScroll(event);
+    if (contentSize.height - layoutMeasurement.height > TOP) onScroll?.(event);
   };
   const jump = (y: number) => { appScroll(() => scroll.current?.scrollTo({ y, animated: false }), false); settled(); };
-  const onSlide = (now: boolean) => { setSliding(now); if (!now) settled(); };
+  const onSlide = (now: boolean) => { if (!now) settled(); };
   const [name, count, root] = words.lemmas[id];
   const open = (key: string) => { onOpen?.(); readAyah(key); };
   const restart = () => { setShown(PLACES_STEP); setSurah(null); tops.current.clear(); pending.current = null; scroll.current?.scrollTo({ y: 0, animated: false }); };
@@ -140,14 +121,15 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
       ))}
     </View>
   );
-  const sectionTabs = sections.length > 1 && <Tabs options={sections.map(at => ({ key: at, label: SECTION_NAMES[at] }))} value={showing}
+  const sectionTabs = sections.length > 1 && <Tabs key={sections.join()} options={sections.map(at => ({ key: at, label: SECTION_NAMES[at] }))} value={showing}
     onChange={at => { setSection(at); restart(); }} label="أقسام الكلمة" palette={palette} />;
   const charted = showing === 'places' && counts.filter(Boolean).length > 1;
-  const strip = charted && <SurahStrip counts={counts} picked={surah} onPick={full ? setSurah : pickSurah} onLift={full ? pickSurah : undefined} onSliding={onSlide} names={surahNames} palette={palette} />;
+  const strip = charted && <SurahStrip counts={counts} picked={surah} onPick={setSurah} onLift={pickSurah} onSliding={onSlide} names={surahNames} palette={palette} />;
   return (
     <View style={{ flexShrink: 1, flexGrow: 1 }}>
-      {!full && <Animated.View {...hiddenProps(away)} style={[{ overflow: 'hidden' }, top ? slide.frame : null]}>
-        <Animated.View onLayout={event => setTop(event.nativeEvent.layout.height)} style={[{ position: top ? 'absolute' : 'relative', left: 0, right: 0, paddingHorizontal: 18, paddingBottom: 10, gap: 6 }, slide.content]}>
+      <ScrollView key={id} ref={scroll} onScroll={scrolled} scrollEventThrottle={16} style={{ flexShrink: 1 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: full ? pageTop : 0, gap: 10, paddingBottom: bottom }}>
+        {!full && <View style={{ gap: 6 }}>
           {sheetHead}
           {lemmas.length > 1
             ? lemmaTabs
@@ -158,10 +140,7 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
           </Text>
           {sectionTabs}
           {strip}
-        </Animated.View>
-      </Animated.View>}
-      <ScrollView key={id} ref={scroll} onScroll={scrolled} scrollEventThrottle={16} style={{ flexShrink: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: full ? pageTop : 0, gap: 10, paddingBottom: bottom }}>
+        </View>}
         {full && <View style={{ gap: 18, marginBottom: 8 }}>
           {lemmas.length > 1 && lemmaTabs}
           <WordFace name={name} root={root || undefined} count={count} ayat={places.length} counts={counts} entries={entries} article={articles[0]}

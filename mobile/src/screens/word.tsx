@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import TopBar from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { setCompact, useCompact, useShrinkOnScroll } from '@/lib/chrome';
+import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
 import { back } from '@/lib/ways';
 import { words } from '@/lib/words';
@@ -11,14 +11,13 @@ import { WordView } from '@/components/WordSheet';
 export default function WordScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
-  const hidden = useCompact();
   const bottom = useTabBarSpace();
   const { ids = '' } = useLocalSearchParams<{ ids?: string }>();
   const lemmas = ids.split(',').map(Number).filter(id => Number.isInteger(id) && id >= 0 && id < words.lemmas.length);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      {lemmas.length > 0 && <View style={{ flex: 1 }}><WordView key={ids} full lemmas={lemmas} hidden={hidden} onScroll={onScroll} reveal={() => setCompact(false)} bottom={bottom} palette={palette} /></View>}
+      {lemmas.length > 0 && <View style={{ flex: 1 }}><WordView key={ids} full lemmas={lemmas} onScroll={onScroll} reveal={() => setCompact(false)} bottom={bottom} palette={palette} /></View>}
     </View>
   );
 }

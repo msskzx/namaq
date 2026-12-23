@@ -303,7 +303,7 @@ test('a compare card whose two sides say the same words draws them once, naming 
   const card = go.locator('xpath=ancestor::div[.//*[@role="heading"]][1]');
   await expect(card.getByRole('heading', { name: new RegExp(`^\\S+ ${num(13)}، ${num(16)}، `) })).toHaveCount(1);
   await expect(card.getByRole('heading')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'استوديو القراءة' }).filter({ visible: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'التحريك، القراءة' }).filter({ visible: true })).toHaveCount(0);
 });
 
 // Every card stops at the cap (owner, 2026-12-18). The walk over the screens opens a short ayah, so the i'rab's chips ran
