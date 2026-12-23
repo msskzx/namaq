@@ -1,6 +1,6 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { SHOW } from '@/ui/motion';
 import type { LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
@@ -13,11 +13,11 @@ import { FadeEdge } from '@/ui/FadeCut';
 
 const EDGE = 56;
 
-export default function StripTabs({ labels, names, icons, at, onPick, palette }: {
+export default function StripTabs({ labels, names, icons, at, onPick, progress, palette }: {
   labels: string[];
   names?: string[];
   icons?: ((props: LucideProps) => React.ReactNode)[];
-  at: number; onPick: (index: number) => void; palette: Palette;
+  at: number; onPick: (index: number) => void; progress?: SharedValue<number>; palette: Palette;
 }) {
   const row = useRef<ComponentRef<typeof ScrollView>>(null);
   const centres = useRef<number[]>([]);
@@ -37,7 +37,11 @@ export default function StripTabs({ labels, names, icons, at, onPick, palette }:
     lineAt.set(move ? withTiming(box.x, SHOW) : box.x);
     lineWide.set(move ? withTiming(box.width, SHOW) : box.width);
   });
-  const line = useAnimatedStyle(() => ({ transform: [{ translateX: lineAt.get() }], width: lineWide.get() }));
+  const laid = labels.map((_, i) => boxes[i]);
+  const stops = progress && laid.length > 1 && laid.every(Boolean) ? { at: laid.map((_, i) => i), x: laid.map(each => each.x), width: laid.map(each => each.width) } : undefined;
+  const line = useAnimatedStyle(() => (progress && stops
+    ? { transform: [{ translateX: interpolate(progress.get(), stops.at, stops.x, 'clamp') }], width: interpolate(progress.get(), stops.at, stops.width, 'clamp') }
+    : { transform: [{ translateX: lineAt.get() }], width: lineWide.get() }));
   const show = (i: number, animated = true) => {
     const x = centres.current[i];
     if (x !== undefined && width) row.current?.scrollTo({ x: Math.max(0, x - width / 2), animated });

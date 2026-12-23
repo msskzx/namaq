@@ -1,6 +1,7 @@
 import { useCallback, useDeferredValue, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useSharedValue } from 'react-native-reanimated';
 import { ChevronDown, ChevronLeft, ChevronUp, List } from 'lucide-react-native';
 import type { PageKey, StoriesPage, StoryChapter } from '@shared/stories/pages';
 import { CHAPTER_BATTLE } from '@shared/stories/chapterBattles';
@@ -162,6 +163,7 @@ export default function StoriesScreen() {
   const [at, setAt] = useState(0);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const list = useRef<FlatList<StoriesPage>>(null);
+  const progress = useSharedValue(0);
   const shown = useRef(0);
   const scrollers = useRef(new Map<PageKey, Scroller>()).current;
   const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -190,14 +192,14 @@ export default function StoriesScreen() {
           <Found query={typed} palette={palette} />
         </ScrollView>
       ) : <>
-      <UnderBar onHeight={setUnder}>
-      <StripTabs labels={pages.map(page => page.label)} names={pages.map(page => page.title)} at={at} onPick={go} palette={palette} />
+      <UnderBar leaves onHeight={setUnder}>
+      <StripTabs labels={pages.map(page => page.label)} names={pages.map(page => page.title)} at={at} onPick={go} progress={progress} palette={palette} />
       </UnderBar>
       <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
         {width > 0 && (
           <FlatList ref={list} data={pages} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false} initialScrollIndex={Math.min(at, pages.length - 1)}
             keyExtractor={page => String(page.key)} getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-            extraData={{ palette, topSpace, bottom }} onMomentumScrollEnd={settle} onScroll={web.scrolled} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
+            extraData={{ palette, topSpace, bottom }} onMomentumScrollEnd={settle} onScrollBeginDrag={() => setCompact(false)} onScroll={event => { progress.set(Math.abs(event.nativeEvent.contentOffset.x) / width); web.scrolled(event); }} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
             renderItem={({ item }) => <YearPage page={item} width={width} height={height} top={topSpace} bottom={bottom} palette={palette} scrollers={scrollers} />} />
         )}
       </View>
