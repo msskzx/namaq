@@ -5,7 +5,8 @@ import { expect,it } from 'vitest';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { canonical,digest,verify } from '../assembly/package';
 import { sourceGraph } from '../evaluation/sourceCoverage';
-import { locateWords,readSelection,utteranceLayer } from './utterances';
+import { locateWords,readSelection } from '../../../src/lib/history/siyarSelection';
+import { utteranceLayer } from './utterances';
 
 it('keeps the printed words and leaves punctuation outside closing quotes in the source',()=>{
   const body='قال: "هنا\n\n كلمة".';
@@ -14,6 +15,7 @@ it('keeps the printed words and leaves punctuation outside closing quotes in the
   expect(body.slice(span!.start,span!.end)).toBe(span!.text);
   expect(locateWords(body,'قال شيئا آخر','هنا كلمة.')).toBeUndefined();
   expect(locateWords(body,body,'كلم')).toBeUndefined();
+  expect(locateWords('قَالَ','قَالَ','قَال')).toBeUndefined();
   expect(()=>locateWords(body+body,body,'هنا كلمة.')).toThrow(/ambiguous/);
 });
 

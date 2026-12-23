@@ -3,6 +3,9 @@ import contexts from '../../../data/graph/readings/utterance-context.json';
 import decisions from '../../../data/graph/decisions/history-passages.json';
 import links from '../../../data/graph/readings/history-links.json';
 import people from '../../../data/graph/readings/person-readings.json';
+import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
+import { catalogCitations } from '../../../src/lib/catalog/provenance';
+import { catalogSelections } from '../../../src/lib/model/checkInputs';
 import { predicateMetadata } from '../../../src/lib/glossary/generated';
 import { loadGlossary } from '../../../src/lib/glossary/registry';
 import { checkApproval, type CitationRecord, type ClaimRecord } from '../../../src/lib/history/batchSchema';
@@ -14,7 +17,8 @@ import { unitLookup } from '../../../src/lib/model/review';
 import { matchForm } from '../../../src/lib/model/span';
 import { canonical, digest } from '../assembly/records';
 import { holds, locate, readAnnotations, researchReading } from '../extraction/historyRecovery';
-import { readSelection, utteranceLayer } from '../extraction/utterances';
+import { readSelection } from '../../../src/lib/history/siyarSelection';
+import { utteranceLayer } from '../extraction/utterances';
 import { excerptLocation } from './entityGaps';
 import { reviewClaims } from './reconcile';
 
@@ -77,6 +81,15 @@ async function siyarEvidence() {
 
 export async function historyLedger() {
   const { evidence, unresolved } = await siyarEvidence();
+  const catalog = await loadCatalog();
+  const uses = new Map<string, string[]>();
+  for (const { subject, path, claims } of catalogCitations(catalog)) {
+    for (const key of claims) {
+      const location = path ? subject + '.' + path : subject;
+      uses.set(key, [...(uses.get(key) ?? []), location]);
+    }
+  }
+  const selected = new Map(catalogSelections(catalog).map(row => [row.key, row]));
   const byId = new Map(evidence.map(e => [e.id, e]));
   const context = new Map(contexts.map(c => [c.key, c]));
   if (context.size !== contexts.length) throw Error('Duplicate utterance context');
@@ -117,6 +130,10 @@ export async function historyLedger() {
         Object.values(readings).some(r => r.length) ? 'Check the separate reading and its source' : 'Check identity and modeling');
       const selection = context.get(claim.key);
       const hash = digest(canonical(claim));
+      const consumers = uses.get(claim.key) ?? [];
+      const support = selected.get(claim.key);
+      if (consumers.length && support?.claimHash !== hash) throw Error('Recheck catalog evidence ' + claim.key);
+      uses.delete(claim.key);
       if (selection) {
         if (claim.field !== 'utterance' || selection.claimHash !== hash || selection.passages.length !== citations.length ||
             pending.has(claim.key)) throw Error('Recheck utterance ' + claim.key);
@@ -149,7 +166,7 @@ export async function historyLedger() {
       }
       const migrated = selection && readings.utterances.length && !contested;
       return { ...record, hash, contested, disposition: decision?.disposition ?? (migrated ? 'migrated' : 'held'),
-        context: selection?.passages,
+        consumers, context: selection?.passages ?? support?.passages,
         reason: decision?.reason ?? (migrated ? 'Retain the full passages alongside the selected words.' :
           selection ? 'Source located. Check why no catalog selection uses this claim.' : reason), retained: retained.map(e => ({ assertion: e.id,
           statements: e.statements.map(s => ({ report: s.report.id, statement: s.statement.id, spans: s.quotes.map(q => q.id) })) })),
@@ -157,6 +174,7 @@ export async function historyLedger() {
     });
     return { dir, approval: checkApproval(batch), rows };
   });
+  if (uses.size) throw Error('Missing catalog claims ' + [...uses.keys()].join(', '));
   if (context.size) throw Error('Missing utterances ' + [...context.keys()].join(', '));
   if (pending.size) throw Error('Missing claims ' + [...pending.keys()].join(', '));
   return { batches, unresolved };
@@ -167,5 +185,6 @@ if (process.argv[1]?.endsWith('/historyLedger.ts')) void historyLedger().then(le
   writeFileSync('.cache/graph/history-ledger.json', JSON.stringify(ledger, null, 2) + '\n');
   const rows = ledger.batches.flatMap(b => b.rows);
   console.log({ batches: ledger.batches.length, claims: rows.length, citations: rows.flatMap(r => r.citations).length,
+    catalogClaims: rows.filter(r => r.consumers.length).length, catalogValues: new Set(rows.flatMap(r => r.consumers)).size,
     held: rows.filter(r => r.disposition === 'held').length, contested: rows.filter(r => r.contested).length, unresolved: ledger.unresolved.length });
 });

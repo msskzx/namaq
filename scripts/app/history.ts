@@ -9,6 +9,7 @@ import { bukhariPlaces } from '../../shared/battles/roster';
 import { loadIdentities } from '../../src/lib/catalog/identity';
 import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
 import type { Provenance } from '../../src/lib/catalog/types';
+import { cutsWord } from '../../src/lib/model/span';
 import { keyOf } from '../../src/lib/knowledge/evidence';
 import { verifiedPassages } from '../graph/extraction/eventReadings';
 import type { readerSelection } from '../graph/assembly/readerSelection';
@@ -31,8 +32,7 @@ export function authoredSources(keys: Provenance) {
       if (volume !== lastVolume || endPage < page) throw Error('Invalid history range ' + key);
       const text = paragraphs.map(p => p.passage).join(' ');
       const quote = text.slice(start, end);
-      if (!quote.trim() || start < 0 || (end ?? text.length) > text.length ||
-          /[\p{L}\p{M}]/u.test((text[start - 1] ?? '') + (text[end ?? text.length] ?? ''))) {
+      if (!quote.trim() || start < 0 || (end ?? text.length) > text.length || cutsWord(text, start, end)) {
         throw Error('Invalid history selection ' + key);
       }
       return { key, anchor, ...(endPage !== page && { endPage }), quote, book: source, url: siyarUrl(volume, page) };
