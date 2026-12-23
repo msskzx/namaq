@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bareName } from '../tarajimLine';
-import { nameQuestions, nasabQuestions, prophetNameQuestions, prophetNames, TARAJIM_KUNYA, TARAJIM_LAQAB, virtueQuestions } from './tarajim';
+import { virtueChoices } from './virtueChoices';
+import { nameQuestions, nasabQuestions, prophetNameQuestions, prophetNames, TARAJIM_KUNYA, TARAJIM_LAQAB, virtueIds, virtueQuestion, virtueQuestions } from './tarajim';
 import { kunyaFacts, laqabFacts } from '../tarajimNames';
 import { allPeople } from '../peopleDirectory';
 const peopleJson = allPeople();
@@ -42,10 +43,26 @@ describe('صاحب المنقبة', () => {
     expect(questions.length).toBeGreaterThan(0);
     for (const q of questions) {
       expect(new Set(q.choices.map(c => c.value)).size).toBe(4);
+      expect(new Set(q.choices.map(c => bareName(c.labelArabic))).size).toBe(q.choices.length);
       expect(q.choices.map(c => c.value)).toContain(q.correctAnswer);
     }
     expect(questions.some(q => bareName(q.promptArabic).includes('طلحه'))).toBe(false);
     expect(questions.some(q => bareName(q.promptArabic).startsWith('«مسور'))).toBe(false);
+  });
+
+  it('recognizes a name ending in alif maqsura inside a quote', () => {
+    const subject = { name: 'سلمى', slug: 'subject' };
+    const other = { name: 'ليلى', slug: 'other' };
+    const choices = (text: string) => virtueChoices(subject, [subject, other], p => p.slug, { text, by: [] }, []);
+    expect(choices('ثم خرجت سَلْمَى، وهاجرت')).toEqual([]);
+    expect(choices('ثم خرجت وهاجرت')).toEqual([other]);
+  });
+
+  it('distinguishes virtue choices even when two people share a printed name', () => {
+    for (const id of virtueIds()) {
+      const { choices } = virtueQuestion(id, peopleJson, seededRandom(63));
+      expect(new Set(choices.map(c => bareName(c.labelArabic))).size, id).toBe(choices.length);
+    }
   });
 
   it('never teaches in the Siyar\'s words a report the Sahih gives (owner, 2026-11-25)', () => {

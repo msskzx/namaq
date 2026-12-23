@@ -2,7 +2,7 @@ export type Lineage = {
   slug: string;
   name: string;
   nasab: string[];
-  parents: { name: string; slug: string; sex?: string }[];
+  parents: { name: string; slug: string; sex?: string; disputed?: boolean }[];
 };
 import slipsJson from './data/tarajim/nasabSlips.json';
 
@@ -47,10 +47,14 @@ export function sameName(a: string, b: string) {
 const firstName = (name: string) => name.split(/\s+(?:بن|ابن|بنت)\s+/u)[0];
 const link = (name: string, from: string): LineName => ({ name, bare: bareName(name), from });
 
+export const settledFather = (person: Lineage) => person.parents.find(parent => parent.sex === 'MALE' && !parent.disputed);
+export const disputedFather = (person: Lineage) => person.parents.some(parent => parent.sex === 'MALE' && parent.disputed);
+
 function ownLine(person: Lineage): LineName[] {
   const line = person.nasab.map((name) => link(name, person.slug));
   const mother = person.parents.find((parent) => parent.sex === 'FEMALE');
-  const father = person.parents.find((parent) => parent.sex === 'MALE');
+  const father = settledFather(person);
+  if (!father && disputedFather(person)) line.splice(1);
   const notFather = line.length > 1 && father && !sameName(line[1].bare, bareName(firstName(father.name)));
   if (father && notFather && (line.length === 2 || (mother && sameName(line[1].bare, bareName(firstName(mother.name)))))) {
     line.splice(1, line.length - 1, ...father.name.split(/\s+(?:بن|ابن)\s+/u).map((name) => link(name, person.slug)));
@@ -61,10 +65,7 @@ function ownLine(person: Lineage): LineName[] {
     if (at > 0) line.splice(at);
   }
   if (line.length === 0) line.push(link(person.name, person.slug));
-  if (line.length === 1) {
-    const father = person.parents.find((parent) => parent.sex === 'MALE');
-    if (father) line.push(link(firstName(father.name), person.slug));
-  }
+  if (line.length === 1 && father) line.push(link(firstName(father.name), person.slug));
   return line;
 }
 
@@ -79,7 +80,7 @@ function continuation(line: LineName[], other: LineName[]) {
   return -1;
 }
 
-const fatherOf = (person: Lineage) => person.parents.find((parent) => parent.sex === 'MALE')?.slug;
+const fatherOf = (person: Lineage) => settledFather(person)?.slug;
 
 const ownLines = new WeakMap<readonly Lineage[], Map<string, LineName[]>>();
 function ownLinesOf(people: readonly Lineage[]) {

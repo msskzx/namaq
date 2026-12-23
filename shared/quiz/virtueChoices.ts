@@ -9,7 +9,8 @@ function mentions(quote: string, name: string) {
   let named = namedBy.get(name);
   if (!named) {
     const escaped = bareName(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    namedBy.set(name, named = new RegExp(`(?:^|[\\s«(])[وفبلك]?${escaped}ا?(?=$|[\\s،.:؛»)!؟])`, 'u'));
+    const spelling = escaped.replace(/ي$/u, '[يى]');
+    namedBy.set(name, named = new RegExp(`(?:^|[\\s«(])[وفبلك]?${spelling}ا?(?=$|[\\s،.:؛»)!؟])`, 'u'));
   }
   return named.test(bareName(quote));
 }
@@ -38,7 +39,12 @@ export function virtueChoices<T extends Person>(person: T, people: T[], fatherKe
   const names = namesOf(person.name, aliases, father);
   if (names.some(name => mentions(quote, name) || virtue.by.some(by => mentions(by, name)))) return [];
   if (/^(?:هذا|هذه)\s/u.test(bareName(quote)) || (virtue.id && SKIP[virtue.id]) || virtue.disputed || virtue.anonymous) return [];
-  return people.filter(p => p.slug !== person.slug && p.slug !== 'prophet-muhammad' && p.sex === person.sex
+  const counts = new Map<string, number>();
+  for (const p of people) {
+    const label = bareName(p.name);
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return people.filter(p => counts.get(bareName(p.name)) === 1 && p.slug !== person.slug && p.slug !== 'prophet-muhammad' && p.sex === person.sex
     && fatherKey(p) !== fatherKey(person)
     && !mentions(quote, plain(p.name).split(/\s+/)[0])
     && !virtue.by.some(by => bareName(by).startsWith(bareName(plain(p.name).split(/\s+/)[0]))));

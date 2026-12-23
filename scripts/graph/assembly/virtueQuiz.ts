@@ -16,8 +16,6 @@ export function virtueQuiz(reader:ReturnType<typeof historyPublication>['reader'
     const family=father?.other??lineage.slice(1,3).map(bareName).join('/');
     return {id,slug:String(JSON.parse(id)[1]),sex,name,aliases,family,father:lineage[1]};
   });
-  const names=Map.groupBy(people,p=>bareName(p.name));
-  const available=people.filter(p=>names.get(bareName(p.name))!.length===1);
   return selected.rows.flatMap(({person,ref,by,attributed,sahih,passages})=>{
     const subject=people.find(p=>p.id===person);
     if(!subject||attributed||sahih.length)return [];
@@ -29,7 +27,7 @@ export function virtueQuiz(reader:ReturnType<typeof historyPublication>['reader'
     }).filter((p,i,all)=>all.findIndex(q=>q.page===p.page&&q.volume===p.volume)===i);
     const fact={text,by,refs,id:e.unit.id+'#'+e.assertion.id,
       anonymous:e.statements.every(s=>s.report.voice==='REPORTED_ANONYMOUS')?true as const:undefined};
-    const choices=virtueChoices(subject,available,p=>p.family,fact,subject.aliases,subject.father);
+    const choices=virtueChoices(subject,people,p=>p.family,fact,subject.aliases,subject.father);
     if(choices.length<3)return [];
     return [{key:'TARAJIM_VIRTUE:'+ref,ref,person,...virtueContent(subject,choices,fact,random)}];
   });

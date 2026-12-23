@@ -2797,7 +2797,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 128,
+  "line": 129,
   "owner": "LifeSheet",
   "key": "onPress",
   "label": null,
@@ -2818,7 +2818,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 128,
+  "line": 129,
   "owner": "LifeSheet",
   "key": "onPress",
   "label": null,
@@ -2988,7 +2988,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 266,
+  "line": 270,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -3008,7 +3008,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 296,
+  "line": 300,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -3028,7 +3028,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 333,
+  "line": 337,
   "owner": "PersonPage",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3047,7 +3047,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 334,
+  "line": 338,
   "owner": "PersonPage",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -3066,7 +3066,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 335,
+  "line": 339,
   "owner": "PersonPage",
   "key": "openAyat",
   "label": null,
@@ -3085,7 +3085,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 376,
+  "line": 380,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3104,7 +3104,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 384,
+  "line": 388,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -3123,7 +3123,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 386,
+  "line": 390,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3142,7 +3142,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 394,
+  "line": 398,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3210,7 +3210,7 @@
  },
  {
   "file": "mobile/src/components/QuizTree.tsx",
-  "line": 221,
+  "line": 224,
   "owner": "QuizFeedback",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",

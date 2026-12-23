@@ -1,6 +1,8 @@
 {
   "about": "Virtues the «صاحب المنقبة» quiz does not ask, keyed by the virtue's id (unit#assertion), each with why. They stay on the person's page. A virtue goes here when another person in the app could rightly be its answer too: general praise («من كبراء الصحابة», «من أشراف قومه»), or one shared by a group. The batch threads add to it when they read the generated questions (conversion GUIDE.md, check 4).",
   "skip": {
+    "siyar-v4-8-abu-salamah#a_as_v_sayyid": "The praise «السيد الكبير» fits more than one Companion.",
+    "siyar-v4-9-uthman-ibn-mazun#a_um_v_nm3": "«وكان عابداً مجتهداً» describes the devotion of many Companions.",
     "siyar-v5-89-shaddad-ibn-aws#a_24": "General praise («من فضلاء الصحابة، وعلمائهم») that fits many Companions.",
     "siyar-v5-89-shaddad-ibn-aws#a_45": "General praise («عبادة واجتهاد»).",
     "siyar-v5-90-uqbah-ibn-amir#a_24": "A general list of learning («عالما، مقرئا، فصيحا، فقيها…») that fits others.",

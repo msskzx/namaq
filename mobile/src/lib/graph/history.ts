@@ -4,7 +4,7 @@ import { installSira } from '../../../../shared/quiz/sira';
 import { KIND_NAMES, type AppBattle, type AppCite, type AppCited, type AppPersonLink } from '../../../../shared/battles/battle';
 import { installQuotes } from '../../../../shared/hadith/siyarQuoteText';
 import { installHistory, type History } from '../../../../shared/history';
-import type { AppLife } from '../../../../shared/events/life';
+import type { AppLife, AppLifeEntry } from '../../../../shared/events/life';
 import type { GraphDb } from './db';
 import { graphEvents, type GraphEvent } from './events';
 import { graphStories } from './stories';
@@ -36,13 +36,13 @@ function stated<T extends string | number>(event: GraphEvent, key: string, sourc
   return { value: first.value as T, refs, ...(others.length && { others }) };
 }
 
-function date(event: GraphEvent, sources: Sources): AppCited<number> | undefined {
+function date(event: GraphEvent, sources: Sources): AppLifeEntry['year'] {
   const year = stated<number | string>(event, 'year', sources);
   if (year && typeof year.value === 'number') return { ...year, value: year.value };
   if (event.heading) return { value: event.heading.value, refs: event.heading.sources.map(s => ({
     cite: [s.book, s.at].join('، '), text: s.quote!, url: s.url,
   })) };
-  if (event.context) return { value: event.context.year, refs: event.context.sources.map(anchored) };
+  if (event.context) return { contextual: true, value: event.context.year, refs: event.context.sources.map(anchored) };
 }
 
 function battleView(event: GraphEvent, sources: Sources, places: History['places'], person: (slug: string) => AppPersonLink,

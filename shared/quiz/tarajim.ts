@@ -3,7 +3,7 @@ import { virtueChoices, virtueContent } from './virtueChoices';
 import { pageSources, saidBy, type AppPerson } from '../tarajim';
 import { uniqueSources } from './sources';
 import { kunyaFacts, laqabFacts, type NameFact } from '../tarajimNames';
-import { bareName, lineOf, type LineName } from '../tarajimLine';
+import { bareName, lineOf, settledFather, type LineName } from '../tarajimLine';
 import { genitive, peopleGraph, TIE_KINDS, tieWord, type TieKind } from '../tarajimGraph';
 import { shuffle, type Random } from './random';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
@@ -44,7 +44,7 @@ export function fatherKeys(people: AppPerson[] = allPeople()): Record<string, st
   const known = keysFor.get(people);
   if (known) return known;
   const lines = linesOf(people);
-  const keys: Record<string, string> = Object.fromEntries(people.map(p => [p.slug, p.parents.find(parent => parent.sex === 'MALE')?.slug ?? lines.get(p.slug)!.slice(1, 3).map(n => n.bare).join('/')]));
+  const keys: Record<string, string> = Object.fromEntries(people.map(p => [p.slug, settledFather(p)?.slug ?? lines.get(p.slug)!.slice(1, 3).map(n => n.bare).join('/')]));
   keysFor.set(people, keys);
   return keys;
 }

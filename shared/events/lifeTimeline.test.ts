@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppLifeEntry } from './life';
-import { lifeColumns, lifeFilters, lifeItems, lifeRail, lifeStrip, personLifeItems, stripLabels } from './lifeTimeline';
+import { lifeCitations, lifeColumns, lifeFilters, lifeItems, lifeRail, lifeStrip, personLifeItems, stripLabels } from './lifeTimeline';
 import type { AppPerson } from '../tarajim';
 import { allLife, BATTLES } from '../history';
 import { allPeople } from '../peopleDirectory';
@@ -10,6 +10,16 @@ const entry = (slug: string, kind: AppLifeEntry['kind'], year?: number): AppLife
 const kinds: Record<string, string> = { badr: 'غزوة', hamzah: 'سرية', jamal: 'معركة' };
 
 describe('a life on the timeline', () => {
+  it('keeps a contextual date and its separate evidence in the event sheet without repeating the same passage', () => {
+    const event = { text: 'الخبر', cite: '١' };
+    const date = { text: 'السنة', cite: '٢' };
+    const [item] = lifeItems([{
+      ...entry('event', 'event'), refs: [event], year: { value: 11, contextual: true, refs: [{ ...event }, date] },
+    }], () => undefined);
+    expect(item.contextual).toBe(true);
+    expect(lifeCitations(item)).toEqual([event, date]);
+  });
+
   const items = lifeItems([entry('isra', 'event', -1), entry('badr', 'battle', 2), entry('hamzah', 'battle', 2), entry('jamal', 'battle', 36), entry('abu-dharr', 'story')],
     slug => kinds[slug], { year: 36, label: 'وفاته', refs: [], others: [] });
 
