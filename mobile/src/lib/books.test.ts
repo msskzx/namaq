@@ -104,9 +104,9 @@ describe('the books that moved into the app (owner, 2026-12-23: always shown)', 
     expect(inApp.map(books.bookState)).toEqual(['on', 'on', 'on']);
   });
 
-  it('frees the space of a copy an older version downloaded, and keeps the other downloads', async () => {
+  it('frees the space of a copy an older version downloaded, hidden since or not, and keeps the other downloads', async () => {
     store.set('books-saved', JSON.stringify(['bukhari', 'kashshaf', 'maqayis']));
-    for (const id of ['bukhari', 'kashshaf', 'maqayis']) disk.set(`doc/books/${id}.json`, book(id));
+    for (const id of ['bukhari', 'muslim', 'kashshaf', 'maqayis']) disk.set(`doc/books/${id}.json`, book(id));
     const books = await import('./books');
     expect(books.bookState('bukhari')).toBe('on');
     expect(books.bookState('kashshaf')).toBe('on');

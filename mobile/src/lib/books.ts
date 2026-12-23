@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
-import { alwaysShown, bookOf, bookUrl, isBookId, type BookId } from '@shared/books';
+import { APP_BOOKS, alwaysShown, bookOf, bookUrl, isBookId, type BookId } from '@shared/books';
 import { readJson, writeJson } from './storage';
 import { reportError } from '@shared/errors';
 
@@ -54,10 +54,9 @@ const deleteFile = (id: BookId) => {
   try { const file = fileOf(id); if (file.exists) file.delete(); } catch (error) { reportError('books: delete book file', error); }
 };
 
-const nowInApp = saved.filter(id => bookOf(id).builtIn);
-if (nowInApp.length) {
-  nowInApp.forEach(deleteFile);
-  saved = saved.filter(id => !nowInApp.includes(id));
+APP_BOOKS.forEach(({ id }) => { if (alwaysShown(id)) deleteFile(id); });
+if (saved.some(alwaysShown)) {
+  saved = saved.filter(id => !alwaysShown(id));
   writeJson(SAVED, saved);
 }
 
