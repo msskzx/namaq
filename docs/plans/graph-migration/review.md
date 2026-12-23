@@ -35,7 +35,7 @@ The migrated app passed all 502 UI tests on the web export, including the saved 
 
 Before migration the app web export passed 499 of 501 UI tests. Both failures repeated with one worker. An isolated export from main at `2dbc8949a` reproduced both failures using the same repository dependencies. That run preceded the People pilot.
 
-- [x] [Home feed](../../../e2e/app/cardLines.spec.ts). The shared card now draws the divider above the first verse when a prompt precedes it. This changes the exception in `b23db07a9c`.
+- [x] [Home feed](../../../e2e/app/cardLines.spec.ts). The quiz keeps the space below the question and draws dividers only between verses, as in #1731.
 - [x] [Party quiz](../../../e2e/app/party.spec.ts). A late update containing the first word replaced both typed words. The input now recognizes its previous edit and keeps the newer word. The host and guest completed three consecutive runs.
 - [x] [Saved comparison](../../../e2e/app/drawingCards.spec.ts). A saved comparison opens both biographies after the feed drops a pair. The comparison no longer shows the Isra as a shared event for Jabir and Anas.
 
@@ -50,18 +50,18 @@ Before migration the app web export passed 499 of 501 UI tests. Both failures re
 - [x] **Order of name accounts.** Read the authored assertion order for Abu Dharr, Abu al-Haytham, Abu al-Darda and al-Kilabiyyah. Preserve the source for each reading. The comparison checks order as well as membership.
 - [x] **Ibn Umm Maktum.** [Siyar 4/360](../../../data/history/sources/siyar-alam-al-nubala-risalah/v4/360.md) has «عَمْراً». The phone displays «عَمْرو» as a standalone name. The [profile builder](../../../src/lib/model/appPeople.ts) keeps the exact form in quotations and shows «عَمْرو» with «أهل العراق» as the separate reading.
 - [x] **Name and explanation on different pages.** Abu Sufyan ibn al-Harith’s name occurs on [4/202](../../../data/history/sources/siyar-alam-al-nubala-risalah/v4/202.md). The account explaining that his kunya was his name appears on [4/203](../../../data/history/sources/siyar-alam-al-nubala-risalah/v4/203.md). The reader retains both locations.
-- [ ] **Before merge** · **Names from disputed claims.** Six people have only disputed name evidence. Keep each cited account distinct for al-Harith ibn Kaladah, Bajdad and Jahdar in Thawban’s lineage, Kharijah ibn Zayd, Masruh in Abu Bakrah’s lineage and Mulaykah al-Khuza’iyyah. The rehearsal marks these names and their ties for attribution and excludes them from ordinary story destinations. Check the reader wording and quiz exclusions.
-- [ ] **Before merge** · **Names from story roles.** Anas ibn al-Nadr, Dimad and Urwah ibn al-Zubayr depend on existing role evidence with separate identifying reports. Withholding that evidence removed five story links in the first rehearsal. The selector now checks the selected story and identifying report. Verify source navigation at cutover.
+- [x] **Before merge** · **Names from disputed claims.** Five names rely entirely on disputed evidence. Mulaykah’s name has both disputed and proposed evidence. None of the six has a standalone profile or appears among the Sira choices. The two family records retain both accounts with their citations.
+- [x] **Before merge** · **Names from story roles.** Matched Anas ibn al-Nadr to Bukhari 4048, Dimad to Muslim 868 and Urwah to Bukhari 3856. The phone opened the chapter containing 868 from Dimad’s story. The name has no profile link.
 
 ## Story links
 
 - [ ] **Before production** · **Proposed verse subjects.** Two complete ranges depend on separate PROPOSED assertions. Aisha at 24:11 uses `siyar-v5-19-aisha#a_a_ifk` within 24:11–20. Kaʿb at 9:118 uses `siyar-v5-107-kaab-ibn-malik#a_29` within 9:117–119. The audit held both ranges when it removed the temporary assertion selections. Review each claim and its citations before production. Keep disputed answers out of quizzes until all accounts are attributed.
-- [ ] **Before merge** · **Dashboard scope.** Preview returned 553 involvement links, 190 speaker links, 34 recitation links, 63 verse-to-event links and 33 person-to-verse links. Of the 873 edges, 774 appear under Main links. The other 99 include 95 speaker-to-hadith links and four existing roles. Check al-Harith ibn Hisham and Suhayl ibn Amr in `not-yours-is-the-matter`, Ubaydullah ibn Adi in `the-killing-of-hamzah` and Urwah ibn al-Zubayr in `abu-bakr-defends-the-prophet` against the intended reader lists. The audit lists their edge IDs under `outside` in `.cache/graph/evaluation/story-publication.json`.
-- [ ] **Before merge** · **Report scope.** Four speaker links for `islam-of-abu-dharr` also have evidence from a report outside the saved story order. Preview keeps six existing links from Muslim 2473 as a separate reference, including Abu Bakr’s involvement. The saved story order stays unchanged. Confirm that the reader can open the additional account from its book page.
+- [x] **Before merge** · **Dashboard scope.** Of 99 links outside the main list, 95 connect speakers to reports. The other four identify al-Harith and Suhayl in Bukhari 4070, Ubaydullah in 4072 and Urwah in 3856. Their story roles do not create profiles.
+- [x] **Before merge** · **Report scope.** Muslim 2473 remains separate from Abu Dharr’s four ordered reports. The phone opened the additional account under «أظهر الكتاب». Abu Bakr’s timeline retains the separate citation.
 
 ## Story excerpts
 
-- [ ] **Before merge** · **Spacing in the original passages.** The phone and graph use the same words with different spacing in `al-walid-hears-the-quran`, `utbah-offers-and-hears-fussilat`, `islam-of-abu-dharr`, `the-night-of-the-jinn`, `the-jinn-hear-the-quran` and `islam-of-abdullah-ibn-salam`. Keep the source spans intact. Check paragraph breaks on the phone.
+- [x] **Before merge** · **Spacing in the original passages.** All 776 turns in 375 reports across 194 stories matched after normalizing whitespace. Six stories differ in spacing. The phone preserves the original spans. In Abu Dharr’s story, turns 15, 19 and 27 retain paragraph breaks, including one between «ممن» and «أنت؟». Both words remain visible in the same bubble.
 - [x] **Abu Dharr’s sequence question** (`SIRA:next:islam-of-abu-dharr:3`). The paragraph break between «وما» and «وجدت» pushed «فدخلت بين الكعبة وأستارها» outside the 150-character cut. The [shared builder](../../../shared/quiz/siraBuilder.ts) counts whitespace runs as one display space and takes the excerpt from the original passage. The graph comparison recovered the opening phrase.
 - [ ] **Before production** · **Story review scope.** Decide whether one review can cover the ordered reports and their cited passages together. The rehearsal holds the story if any report is unavailable. No earlier approval was carried across.
 
@@ -69,7 +69,7 @@ Before migration the app web export passed 499 of 501 UI tests. Both failures re
 
 - [x] **Battle names.** The phone builder and graph quiz now share [43 authored labels](../../../data/entities/battleNames.json). The question uses «غزوة حمراء الأسد». The cited passage keeps «انتهى إلى حمراء الأسد».
 - [x] **People in revelation questions.** All seven questions have eligible subjects. The [selected passages](../../../data/graph/readings/quiz-passages.json) include «عمه أبو طالب» in Siyar 1/192 and «فقال للوليد: يا عم» in 1/150. These support the choice rule without adding profiles or relations. The question on 74:11 also checks al-Sa‘di, page 896, for the passage through verse 26.
-- [ ] **Before merge** · **Changed choices and references.** Inspect the alternatives for the 16 battle questions that differed across three shuffles. Check the same-sex choices for the seven revelation questions and the extra Siyar references for Aisha (24:11) and Kaab ibn Malik (9:117).
+- [x] **Before merge** · **Choices and references.** All 31 battle questions and seven revelation questions had four distinct labels. The person choices matched the subject’s sex. Banu al-Mustaliq accepts years 5 and 6 and excludes both as distractors. Aisha has Bukhari 4141 and Siyar 2/159. For Kaʿb, Bukhari 4418 covers 9:117–119. The printed Siyar 2/530 reference says 9:118. Preserve that reference for the production review above.
 - [x] **Before merge** · **Surah labels.** The shared quiz code still uses `shared/data/quran/surahs.json` through the surah name module. The [name module](../../../shared/quran/surahNames.ts) imports the [tracked input](../../../shared/data/quran/surahs.json) directly. A clean checkout includes both files.
 
 ## Open discrepancies
@@ -82,12 +82,12 @@ Before migration the app web export passed 499 of 501 UI tests. Both failures re
 ## Biography references
 
 - [ ] **Before production** · **Al-Zubayr and Hakim ibn Hizam**. The phone uses the legacy reference `siyar-v4-3-az-zubayr#a_cousin_hakim`. The graph already has an incoming PATERNAL_COUSIN relation from `siyar-v6-12-hakim-ibn-hizam#a_hk_cousin`. [Siyar 6/44](../../../data/history/sources/siyar-alam-al-nubala-risalah/v6/44.md) states «وَكَانَ الزُّبَيْرُ ابْنَ عَمِّهِ». Verify the reverse link, attribution and publication eligibility of the proposed assertion. Keep the legacy duplicate retired.
-- [ ] **Before merge** · **Suhayl ibn Amr’s lineage.** Keep his own entry as the profile. The [lineage reader](../../../src/lib/model/nasab.ts) uses the longer wording from [Abu Jandal’s entry](../../../data/works/siyar-alam-al-nubala/units/siyar-v4-23-abu-jandal.json), Siyar 4/192. The reopened reader matches the phone’s heading and page reference. Check the visual separation of the heading and quotation during cutover.
-- [ ] **Before merge** · **Disputed parents.** All 926 lineage question IDs match. The parent keys differ for Thawban («جحدر» or «بجدد») and Abu Bakrah (al-Harith or Masruh). Preview omits «جحدر» from the alternatives. Keep both accounts attributed and check the wrong answers before cutover.
+- [x] **Before merge** · **Suhayl ibn Amr’s lineage.** The phone shows his profile from Siyar 4/194–195 separately from the longer lineage in [Abu Jandal’s entry](../../../data/works/siyar-alam-al-nubala/units/siyar-v4-23-abu-jandal.json), Siyar 4/192.
+- [x] **Before merge** · **Disputed parents.** Neither Thawban nor Abu Bakrah has a settled father key. The reader retains both cited accounts for each. No alternative derives a settled father from a disputed link.
 
 ## Sahih al-Bukhari
 
-- [ ] **Before merge** · **Report 5097**. In the ingested edition `turath-1681`, source unit 7595, volume 7, pages 8–9, «٥٠٩٧ -» precedes the title «بَابُ الْحُرَّةِ تَحْتَ الْعَبْدِ». The [parser](../../../scripts/hadith/buildSahihayn.ts) ends the numbered report at the title. The phone assigns an empty route to the previous chapter in book 67 and displays the report under «ترجمة البخاري للباب» in the [next chapter](../../../mobile/src/screens/hadithKitab.tsx). The research build now returns the same words under number 5097 and removes the duplicate from the introduction. It joins the name «عَبْدُ اللهِ بْنُ يُوسُفَ» across the page turn and keeps both page references. The SQLite checks passed. At cutover, verify the report, chapter, surrounding numbers and search results on the phone.
+- [x] **Before merge** · **Report 5097.** The phone displays the report from pages 8–9 of volume 7 (Turath 1681, unit 7595). The reader places 5096, 5097 and 5098 in chapters 17, 18 and 19 of book 67. Searching for «بريرة هدية» returned 5097.
 
 ## Quran word positions
 
@@ -98,18 +98,18 @@ Before migration the app web export passed 499 of 501 UI tests. Both failures re
 
 See the [results and reproduction steps](offline.md).
 
-- [ ] **Before merge** · **Virtue alternatives.** At a fixed shuffle 108 of 140 questions have different choices. The prompts, correct answers and citations match. Preview excludes ambiguous display names from wrong answers, including both men shown as «عبد الله بن الحارث». It derives the family from selected parent links and lineage. Review the changed alternatives. All answers have distinct labels and each group matches the subject’s sex.
-- [ ] **Before merge** · **Titles.** Use the source span for `a_au_amin_t`, `a_title_hawari`, `a_a_siddiqa` and `a_ft_sayyidat`. For example, al-Zubayr’s category is «حواري الأمة» and the citation reads «حَوَارِيُّ رَسُوْلِ اللهِ». Keep the category out of the quotation.
+- [x] **Before merge** · **Virtue alternatives.** Reviewed twenty questions. The name check now catches «أروى» before punctuation. The [skip list](../../../shared/data/tarajim/virtueQuizSkip.json) excludes «السيد الكبير» and «وكان عابداً مجتهداً» because they fit several people. All three passages keep their citations in the biographies. The database and reader agree on the remaining 137 questions. Four shuffles of each virtue and lineage question produced distinct labels and exactly one keyed answer.
+- [x] **Before merge** · **Titles.** Checked the quoted spans for `a_au_amin_t`, `a_title_hawari`, `a_a_siddiqa` and `a_ft_sayyidat`. Al-Zubayr’s category «حواري الأمة» remains separate from «حَوَارِيُّ رَسُوْلِ اللهِ» in the source.
 - [ ] **Before production** · **Chapter question.** Restoring Bukhari 5097 adds the candidate `bukhari/67/18` under «بَابُ الْحُرَّةِ تَحْتَ الْعَبْدِ». Confirm its eligibility before publication. The other 2,950 chapter rows retain their order.
 
 ## Effects of the dashboard corrections
 
-- [ ] **Before merge** · The [phone history reader](../../../mobile/src/lib/graph/history.ts) returns 862 timeline entries. Of the previous 840, 838 retain their dates or undated status. The two held mentions are listed below. The graph adds eight entries for Badr and sixteen across seven stories. Check the three people discussed in `ubaydullah-counsels-uthman` in particular. Each has a cited passage. Their appearance in the account does not imply physical attendance.
+- [x] **Before merge** · The [phone history reader](../../../mobile/src/lib/graph/history.ts) retained dates or undated status on 838 of 840 previous entries and added eight entries for Badr and sixteen for seven stories. The three people discussed in `ubaydullah-counsels-uthman` have references to Bukhari 3872 without an attendance claim or year.
 - [ ] **Follow-up** · Fourteen battles have different list positions. Main sorted even undated battles by hidden, unreviewed years. The graph sorts by cited year and puts undated battles last in Arabic name order. Check the feed and atlas with this order.
-- [ ] **Before merge** · Saqifah (11 AH) and Amwas (18 AH) keep their authored placement and its citations separately from direct year assertions. Check how the phone distinguishes contextual dates. Jamal uses the selected heading in Siyar 3/252.
+- [x] **Before merge** · The timeline labels Saqifah (11 AH) and Amwas (18 AH) as contextual. The phone showed both labels side by side with the years and the Saqifah sheet explained the placement. Both entries retain their date references. Jamal uses the heading in Siyar 3/252.
 
-- [ ] **Before merge** · The phone lists Jabir ibn Abdullah for the Isra and Abd al-Rahman ibn Awf for Salamah at Dhu Qarad. The graph omits both links in line with the dashboard. Jabir and Anas ibn Malik consequently have no remaining shared event in their timelines. The feed omits the suggestion. The saved comparison still opens.
-- [ ] **Before merge** · Thawban’s computed lineage stops at his own name. The old line continued with «جحدر». Keep the two reported fathers available with their sources. All existing kinship questions still resolve.
+- [x] **Before merge** · The reader omits Jabir’s link to the Isra and Abd al-Rahman’s to Dhu Qarad, matching the dashboard. Jabir and Anas have no shared event, so the feed omits the suggestion. The [saved comparison](../../../e2e/app/drawingCards.spec.ts) still opens both people.
+- [x] **Before merge** · Thawban’s computed lineage ends at his own name. The reader keeps Jahdar and Bajdad with their sources. The same rule applies to Abu Bakrah.
 
 ## Existing dashboard decisions
 

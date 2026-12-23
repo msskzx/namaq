@@ -2,7 +2,7 @@
 
 **In progress** · [@mohamedazab](https://github.com/mohamedazab) · [Coordination in #1730](https://github.com/msskzx/namaq/issues/1730)
 
-I will deliver [#1732](https://github.com/msskzx/namaq/issues/1732) in two PRs. The first moves the phone to SQLite and keeps the existing batch reader for historical citations. The second follows immediately after merge and retires the batches. I will confirm the handoff in #1730 so [@msskzx](https://github.com/msskzx) can resume overlapping corrections. Both PRs require independent review and the owner's agreement before merge.
+[#1733](https://github.com/msskzx/namaq/pull/1733) covers [#1732](https://github.com/msskzx/namaq/issues/1732). It moves the phone to SQLite and keeps the existing batch reader for historical citations. [#1740](https://github.com/msskzx/namaq/issues/1740) tracks the 105 batches in a separate PR after #1733 merges. I will confirm the handoff in #1730 so [@msskzx](https://github.com/msskzx) can resume overlapping corrections. Both PRs require independent review and the owner's agreement before merge.
 
 The first PR covers steps 1–3 and 6. The second covers steps 4–5 and repeats step 6. Step 7 describes the handoff.
 
