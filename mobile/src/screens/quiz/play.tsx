@@ -135,7 +135,7 @@ function QuestionPage({ run, at, palette, onOpen }: { run: SoloRun; at: number; 
   }
   return checked
     ? <QuizFeedback key={question.key} question={question} typed={run.typed[at]} palette={palette} names={surahNames} header={top} hints={run.hints?.[at]} />
-    : <QuizInputs key={question.key} question={question} typed={run.typed[at]} onType={(node, text) => act(here => typeAnswer(here, node, text))} palette={palette} names={surahNames} header={top}
+    : <QuizInputs key={question.key} question={question} typed={run.typed[at]} onType={(node, text) => act(here => typeAnswer(here, node, text))} palette={palette} header={top}
       hints={run.hints?.[at] ?? {}} onHints={hints => act(here => setHints(here, hints))} onCheck={checkHere} row={clear} />;
 }
 

@@ -96,6 +96,7 @@ test.describe('going back', () => {
     const pick = page.getByRole('dialog');
     if (await pick.isVisible().catch(() => false)) await pick.getByRole('button').first().click();
     await expect(page).toHaveURL(/\/compare/);
+    await page.getByRole('button', { name: 'المتشابهات', exact: true }).first().click();
     await page.getByRole('button', { name: 'افتح في متشابهات القرآن' }).first().click();
     await expect(page).toHaveURL(/\/branches/);
     // One trees page, brought to the front: going back leaves the trees, it does not land on another copy of them.

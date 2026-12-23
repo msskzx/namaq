@@ -1,22 +1,22 @@
 import { View } from 'react-native';
-import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import { ayahText } from '@/lib/mushaf';
 import { shareCard, shareCardLater } from '@/lib/shareImage';
 import type { Palette } from '@/lib/theme';
-import { surahName } from '@shared/quran/surahNames';
-import Card from '@/ui/Card';
+import Card, { CARD_PAD } from '@/ui/Card';
 import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
+import AyahPlace from '@/components/quran/text/AyahPlace';
 
 export default function AyahShare({ ayahKey, note, palette, width }: { ayahKey: string; note?: string; palette: Palette; width: number }) {
-  const [surah, number] = ayahKey.split(':').map(Number);
   return (
-    <Card palette={palette} gap={6} style={{ width }}>
-      <Text style={{ color: palette.muted, fontSize: 14 }}>{surahName(surah)} {num(number)}</Text>
-      <AyahFlow color={palette.ink} menu={false}><AyahWords>{ayahText(ayahKey)}</AyahWords></AyahFlow>
-      {note ? <View style={{ paddingTop: 8, borderTopWidth: 1, borderColor: palette.rule }}>
-        <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{note}</Text>
-      </View> : null}
+    <Card palette={palette} pad={0} clip style={{ width }}>
+      <AyahPlace keys={[ayahKey]} read="none" palette={palette} />
+      <View style={{ padding: CARD_PAD, gap: 6 }}>
+        <AyahFlow color={palette.ink} menu={false}><AyahWords>{ayahText(ayahKey)}</AyahWords></AyahFlow>
+        {note ? <View style={{ paddingTop: 8, borderTopWidth: 1, borderColor: palette.rule }}>
+          <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{note}</Text>
+        </View> : null}
+      </View>
     </Card>
   );
 }

@@ -4,12 +4,13 @@ import { useFitReport, type OnFit } from '@/lib/useFit';
 import { Text } from '@/ui/Text';
 import { Bookmark, BookSearch, Send, UnfoldHorizontal, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
-import { ayatLabel, branchesHref, keys, shownAyat, type Branch, type Variant } from '@shared/quran/branches';
+import { branchesHref, keys, keysBetween, shownAyat, type Branch, type Variant } from '@shared/quran/branches';
 import { num } from '@shared/quran/arabicNumber';
 import { branchNodes, givenAnswer, leadingSigns } from '@shared/quiz/branchAnswers';
 import { correctionOf, gradedTree, slotOf, verdict, type Correction } from '@shared/quiz/feedback';
 import { emptyBranchAnswers, isAsked, type ScoredQuestion } from '@shared/quiz/score';
 import { addHint, hintsOf, type Hints } from '@shared/quiz/hints';
+import QuizAyah, { QuizAyat } from './quran/text/QuizAyah';
 import MatrixCard, { MatrixShare } from './MatrixCard';
 import { shareCard } from '@/lib/shareImage';
 import type { BranchPiece } from '@shared/quran/branchInventory';
@@ -21,7 +22,7 @@ import { useKeyboardShown } from '@/lib/keyboard';
 import { type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
 import { goTo } from '@/lib/ways';
-import Card, { CardWithRow, UnderCard, useCardRow, useInsideCard } from '@/ui/Card';
+import { CardWithRow, UnderCard, useCardRow } from '@/ui/Card';
 import OpenButton from '@/ui/OpenButton';
 import { BlankBoxes } from './quran/text/WriteBoxes';
 import { useWriteBlanks, type WriteBlanks } from './recite/useRecite';
@@ -45,8 +46,6 @@ export function treeBlanks(question: TreeQuestion): WriteBlank[] {
   const nodes = branchNodes(question.tree);
   return nodes.flatMap((node, index) => isAsked(question, index) ? [writeBlank(index, node.words, node.children.length > 0)] : []);
 }
-
-const QUESTION_ABOVE = { style: { borderTopWidth: 0 }, testID: 'under-question' };
 
 type MatrixRow = { leaf: Branch; path: number[]; words: string[]; before: string[]; ayahKeys: string[] };
 
@@ -72,19 +71,16 @@ function rowsOf(tree: Branch, prefixes: Variant[]): MatrixRow[] {
   return rows;
 }
 
-export function MatrixInputs({ question, values, hints, write, palette, names }: { question: TreeQuestion; values: string[]; hints: string[]; write?: WriteBlanks; palette: Palette; names: Record<number, string> }) {
+export function MatrixInputs({ question, values, hints, write, palette }: { question: TreeQuestion; values: string[]; hints: string[]; write?: WriteBlanks; palette: Palette }) {
   const rows = useMemo(() => rowsOf(question.tree, question.prefixes ?? []), [question.tree, question.prefixes]);
   const nodes = useMemo(() => branchNodes(question.tree), [question.tree]);
   const blanks = useMemo(() => treeBlanks(question), [question]);
-  const inside = useInsideCard();
   return (
-    <View style={{ gap: 10, paddingHorizontal: 12, paddingVertical: 8 }}>
-      {rows.map(({ leaf, path, words, before, ayahKeys }, row) => {
+    <QuizAyat>
+      {rows.map(({ leaf, path, words, before, ayahKeys }) => {
         const spans = shownAyat(leaf, words);
-        const label = ayahKeys.map(key => ayatLabel(spans[key], names)).join(' · ');
         return (
-          <Card key={`${path.join('-')}:${ayahKeys[0]}`} palette={palette} pad={10} gap={2} {...(inside && row === 0 ? QUESTION_ABOVE : null)}>
-            {label ? <Text style={{ color: palette.muted, fontSize: 13 }}>{label}</Text> : null}
+          <QuizAyah key={`${path.join('-')}:${ayahKeys[0]}`} keys={ayahKeys.flatMap(key => keysBetween(spans[key][0], spans[key][spans[key].length - 1]))} palette={palette}>
             <AyahFlow row color={palette.ink} menu={false}>
               {before.length > 0 && <AyahWords>{before.join(' ')}</AyahWords>}
               <AyahWords look={{ color: palette.ink, fontWeight: '700' }}>{givenAnswer(question.tree)}</AyahWords>
@@ -98,14 +94,14 @@ export function MatrixInputs({ question, values, hints, write, palette, names }:
                   </Fragment>;
               })}
             </AyahFlow>
-          </Card>
+          </QuizAyah>
         );
       })}
-    </View>
+    </QuizAyat>
   );
 }
 
-export function QuizInputs({ question, typed, onType, palette, names, header, hints: kept, onHints, onFit, onCheck, checkAs, row }: { question: TreeQuestion; typed: string[]; onType: (node: number, text: string) => void; palette: Palette; names: Record<number, string>; header?: React.ReactNode;
+export function QuizInputs({ question, typed, onType, palette, header, hints: kept, onHints, onFit, onCheck, checkAs, row }: { question: TreeQuestion; typed: string[]; onType: (node: number, text: string) => void; palette: Palette; header?: React.ReactNode;
   hints?: Hints; onHints?: (hints: Hints) => void;
   onCheck?: () => void;
   checkAs?: React.ComponentProps<typeof QuizStrip>['check'];
@@ -126,14 +122,14 @@ export function QuizInputs({ question, typed, onType, palette, names, header, hi
     <View style={{ flex: 1 }}>
       {write.field}
       <ScrollView {...fit} style={{ flex: 1 }} contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
-        <CardWithRow uncapped="task" palette={palette} pad={0} clip row={row}>{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} names={names} />{strip}</CardWithRow>
+        <CardWithRow uncapped="task" palette={palette} pad={0} clip row={row}>{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} />{strip}</CardWithRow>
       </ScrollView>
     </View>
   );
   return (
     <View style={{ flex: 1 }}>
       {write.field}
-      <ScrollView {...fit} style={{ flex: 1 }} keyboardShouldPersistTaps="handled">{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} names={names} />
+      <ScrollView {...fit} style={{ flex: 1 }} keyboardShouldPersistTaps="handled">{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} />
         {!typing && !onCheck && <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>
           <Bar name="تلميح" label="تلميح: حرف آخر من كل طرف فارغ" onPress={hint} Icon={BookSearch} palette={palette} />
         </View></UnderCard>}

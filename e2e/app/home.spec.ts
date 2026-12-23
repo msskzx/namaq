@@ -168,10 +168,10 @@ test.describe('a new user', () => {
         const post = await treeCardThatShowsTree(page);
         const head = post.getByRole('heading', { name: 'من متشابهات القرآن', exact: true });
         await head.scrollIntoViewIfNeeded();
-        // The card's head names where the tree's ayat are, surah first; the row's open button (the card's one way there)
-        // opens the branches tab on that same tree.
-        const places = (await head.locator('xpath=following-sibling::*[1]').textContent())!.trim();
-        const surah = places.match(/^[^٠-٩]+/)![0].trim();
+        // Each ayah's band inside the card names its surah (owner, 2026-12-23); the row's open button (the card's one way
+        // there) opens the branches tab on that same tree.
+        const place = (await post.getByRole('button', { name: /^قراءة / }).first().getAttribute('aria-label'))!;
+        const surah = place.match(/^قراءة ([^٠-٩]+)/)![1].trim();
         await post.getByRole('button', { name: 'افتح الشجرة في متشابهات القرآن' }).click();
         await expect(page).toHaveURL(/\/branches/);
         await expect(page.getByLabel(/^الشجرة \S+ من /)).toBeAttached();
@@ -441,15 +441,17 @@ test.describe('a new user', () => {
           await expect(head).toBeAttached({ timeout: 1000 });
         }).toPass({ timeout: 30_000 });
         const plain = (text: string) => text.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/ٱ/g, 'ا');
-        await expect.poll(async () => plain((await head.locator('xpath=following-sibling::*[1]').textContent()) ?? '')).toBe(ayah);
         const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+        // The place is named once, in the band inside the card (owner, 2026-12-23).
+        await expect.poll(async () => plain((await card.getByRole('heading').first().textContent()) ?? '')).toBe(ayah);
+        await expect(head.locator('xpath=following-sibling::*[1]')).toHaveCount(0);
         // Our mushaf's Uthmani text writes the wasla alef; al-Sa'di's quotes never do.
         if (whole) {
-          await expect(card).toHaveText(/^\s*﴿/);
+          await expect(card).toHaveText(/اقرأ\s*﴿/);
           await expect(card).not.toContainText('ٱ');
         } else {
           await expect(card).toContainText('ٱ');
-          await expect(card).not.toHaveText(/^\s*﴿/);
+          await expect(card).not.toHaveText(/اقرأ\s*﴿/);
         }
       });
     }

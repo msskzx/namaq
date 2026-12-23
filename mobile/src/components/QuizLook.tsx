@@ -120,18 +120,13 @@ function TafsirLook({ keys, mark, palette }: { keys: string[]; mark?: string; pa
 }
 
 function AyatLook({ keys, mark, palette }: { keys: string[]; mark?: string; palette: Palette }) {
-  const [surah, first] = keys[0].split(':').map(Number);
-  const last = Number(keys[keys.length - 1].split(':')[1]);
   return (
-    <View style={{ gap: 8 }}>
-      <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{`${surahNames[surah] ?? num(surah)} ${num(first)}${last > first ? `–${num(last)}` : ''}`}</Text>
-      <Card palette={palette} pad={[10, 14]}>
-        <LitAyat ayat={keys.map(key => {
-          const words = ayahMushafWords(key);
-          return { key, words, lit: key === mark ? [[0, words.length - 1] as [number, number]] : [], number: Number(key.split(':')[1]) };
-        })} menu={keys} palette={palette} />
-      </Card>
-    </View>
+    <Card palette={palette} pad={[0, 14]} clip style={{ paddingBottom: 10 }}>
+      <LitAyat named read="tap" edge={14} ayat={keys.map(key => {
+        const words = ayahMushafWords(key);
+        return { key, words, lit: key === mark ? [[0, words.length - 1] as [number, number]] : [], number: Number(key.split(':')[1]) };
+      })} menu={keys} palette={palette} />
+    </Card>
   );
 }
 

@@ -8,10 +8,10 @@ import Sheet from '@/ui/Sheet';
 import Button from '@/ui/Button';
 import type { Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
+import { PlaceBand, SurahBand } from '@/components/quran/text/AyahPlace';
 import QuranWords from '@/components/quran/text/QuranWords';
 import { ayahCounts, ayahMushafWords } from '@/lib/mushaf';
-import Card from '@/ui/Card';
-import Ring from '@/ui/Ring';
+import Card, { CARD_PAD } from '@/ui/Card';
 import QuoteBar from '@/ui/QuoteBar';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
 import PostHead from '@/ui/PostHead';
@@ -100,27 +100,6 @@ function FlowAyat({ keys, palette, color = palette.ink }: { keys: string[]; pale
   );
 }
 
-function FlowHead({ surah, joined, palette, hint }: { surah: number; joined: boolean; palette: Palette; hint: boolean }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: joined ? 1 : 0, borderBottomWidth: 1, borderColor: palette.rule, marginVertical: 4 }}>
-      <View style={{ flex: 1, alignItems: 'flex-start' }}>{!hint && <Ring palette={palette} size={30}><Text style={{ color: palette.muted, fontSize: 13 }}>{num(surah)}</Text></Ring>}</View>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>{`سورة ${orderSurahList()[surah - 1].name}`}</Text>
-      <View style={{ flex: 1, alignItems: 'flex-end' }}><Text style={{ color: palette.muted, fontSize: 13 }}>{ayatCount(lastOf(surah))}</Text></View>
-    </View>
-  );
-}
-
-function EndingHead({ surah, palette, hint }: { surah: number; palette: Palette; hint: boolean }) {
-  if (hint) return <Text style={{ color: palette.muted, fontSize: 15, paddingBottom: 6, borderBottomWidth: 1, borderStyle: 'dashed', borderColor: palette.rule }}>آخر السورة التي قبلها</Text>;
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 6, borderBottomWidth: 1, borderStyle: 'dashed', borderColor: palette.rule }}>
-      <Ring palette={palette} size={24}><Text style={{ color: palette.muted, fontSize: 11 }}>{num(surah)}</Text></Ring>
-      <Text style={{ color: palette.muted, fontSize: 15, flex: 1 }}>{`سورة ${orderSurahList()[surah - 1].name}`}</Text>
-      <Text style={{ color: palette.muted, fontSize: 13 }}>{`آية ${num(lastOf(surah))}`}</Text>
-    </View>
-  );
-}
-
 function SkippedAyat({ count, palette }: { count: number; palette: Palette }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 4 }}>
@@ -131,6 +110,10 @@ function SkippedAyat({ count, palette }: { count: number; palette: Palette }) {
   );
 }
 
+const Beside = ({ children, palette }: { children: string; palette: Palette }) => (
+  <PlaceBand edge={CARD_PAD} palette={palette}><Text style={{ flex: 1, color: palette.muted, fontSize: 15, paddingHorizontal: CARD_PAD, paddingVertical: 8, textAlign: 'right' }}>{children}</Text></PlaceBand>
+);
+
 const keysOf = (surah: number, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, at) => `${surah}:${from + at}`);
 const lastOf = (surah: number) => ayahCounts.get(surah)!;
 
@@ -139,14 +122,15 @@ export function SurahCard({ surah, palette, joined = true, hint = false }: { sur
   const opening = orderSurahList()[surah - 1].opening.length;
   const skipped = Math.max(0, count - opening - 1);
   return (
-    <Card uncapped="later" palette={palette} gap={6}>
-      {joined && surah > 1 && <EndingHead surah={surah - 1} palette={palette} hint={hint} />}
+    <Card uncapped="later" palette={palette} pad={[0, CARD_PAD]} clip gap={6} style={{ paddingBottom: 10 }}>
+      {joined && surah > 1 && (hint ? <Beside palette={palette}>آخر السورة التي قبلها</Beside>
+        : <SurahBand surah={surah - 1} says={`آية ${num(lastOf(surah - 1))}`} edge={CARD_PAD} palette={palette} />)}
       {joined && surah > 1 && <FlowAyat keys={[`${surah - 1}:${lastOf(surah - 1)}`]} palette={palette} color={palette.muted} />}
-      <FlowHead surah={surah} joined={joined && surah > 1} palette={palette} hint={hint} />
+      <SurahBand surah={surah} says={ayatCount(count)} ring={!hint} edge={CARD_PAD} palette={palette} />
       <FlowAyat keys={keysOf(surah, 1, opening)} palette={palette} />
       {skipped > 0 && <SkippedAyat count={skipped} palette={palette} />}
       {opening < count && <FlowAyat keys={[`${surah}:${count}`]} palette={palette} />}
-      {hint && surah < 114 && <Text style={{ color: palette.muted, fontSize: 15, paddingTop: 6, borderTopWidth: 1, borderStyle: 'dashed', borderColor: palette.rule }}>أول السورة التي بعدها</Text>}
+      {hint && surah < 114 && <Beside palette={palette}>أول السورة التي بعدها</Beside>}
       {hint && surah < 114 && <FlowAyat keys={[`${surah + 1}:1`]} palette={palette} color={palette.muted} />}
     </Card>
   );
