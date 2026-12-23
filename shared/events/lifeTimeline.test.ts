@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppLifeEntry } from './life';
-import { lifeCitations, lifeColumns, lifeFilters, lifeItems, lifeRail, lifeStrip, personLifeItems, stripLabels } from './lifeTimeline';
+import { lifeCitations, lifeColumns, lifeFilters, lifeItems, lifeRail, lifeStrip, personLifeItems, readingCites, stripLabels } from './lifeTimeline';
 import type { AppPerson } from '../tarajim';
 import { allLife, BATTLES } from '../history';
 import { allPeople } from '../peopleDirectory';
@@ -18,6 +18,13 @@ describe('a life on the timeline', () => {
     }], () => undefined);
     expect(item.contextual).toBe(true);
     expect(lifeCitations(item)).toEqual([event, date]);
+  });
+
+  it('names the page of another reading once when its answer is on the same page', () => {
+    const khaybar = Object.values(allLife()).flat().find(each => each.slug === 'khaybar' && each.year?.others?.length)!;
+    const [reading] = lifeItems([khaybar], () => undefined)[0].others;
+    expect(reading.refs.map(ref => ref.text).join(' ')).toContain('وهذا لا يصح');
+    expect(readingCites(reading)).toEqual(['سير أعلام النبلاء، السيرة ٢، ص ٦١']);
   });
 
   const items = lifeItems([entry('isra', 'event', -1), entry('badr', 'battle', 2), entry('hamzah', 'battle', 2), entry('jamal', 'battle', 36), entry('abu-dharr', 'story')],

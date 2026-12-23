@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bareName } from '../tarajimLine';
 import { virtueChoices } from './virtueChoices';
-import { nameQuestions, nasabQuestions, prophetNameQuestions, prophetNames, TARAJIM_KUNYA, TARAJIM_LAQAB, virtueIds, virtueQuestion, virtueQuestions } from './tarajim';
+import { nameQuestion, nameQuestions, nasabQuestions, prophetNameQuestions, prophetNames, TARAJIM_KUNYA, TARAJIM_LAQAB, virtueIds, virtueQuestion, virtueQuestions } from './tarajim';
 import { kunyaFacts, laqabFacts } from '../tarajimNames';
 import { allPeople } from '../peopleDirectory';
 const peopleJson = allPeople();
@@ -98,9 +98,33 @@ describe('virtue skip list', () => {
       expect(why.length).toBeGreaterThan(0);
     }
   });
+
+  it('asks a virtue the book gives to a few, and never offers the others it names (Sa\'d ibn Abi Waqqas also says he was «سابع سبعة»)', async () => {
+    const { skip, sharers } = (await import('../data/tarajim/virtueQuizSkip.json')).default as { skip: Record<string, string>; sharers: Record<string, { people: string[]; why: string }> };
+    const people = peopleJson as unknown as AppPerson[];
+    const slugs = new Set(people.map(p => p.slug));
+    const asked = new Set(virtueIds());
+    for (const [id, { people: shared, why }] of Object.entries(sharers)) {
+      const owner = people.find(p => p.virtues.some(v => v.id === id))!;
+      const k = owner.virtues.findIndex(v => v.id === id);
+      expect(asked.has(`${owner.slug}:${k}`) && !skip[id], id).toBe(true);
+      expect(shared.length && why.length, id).toBeGreaterThan(0);
+      expect(shared.filter(slug => !slugs.has(slug)), id).toEqual([]);
+      const offered = virtueChoices(owner, people, p => p.slug, owner.virtues[k], []).map(p => p.slug);
+      expect(shared.filter(slug => offered.includes(slug)), id).toEqual([]);
+    }
+  });
 });
 
 describe('ما الصلة بينهما؟', () => {
+  it('never offers a spouse between two men or two women, and still gives four choices', async () => {
+    const { tieQuestions } = await import('./tarajim');
+    const sex = new Map(peopleJson.map(p => [p.slug, p.sex]));
+    const same = tieQuestions().filter(q => { const [, a, b] = q.key.split(':'); return sex.get(a) === sex.get(b); });
+    expect(same.length).toBeGreaterThan(0);
+    for (const q of same) expect(q.choices.filter(c => c.value.startsWith('زوج')), q.key).toEqual([]);
+  });
+
   it('asks what one person is to another, never offering a tie that also holds between them', async () => {
     const { tieQuestions } = await import('./tarajim');
     const questions = tieQuestions();
@@ -182,6 +206,21 @@ describe('ما اللقب؟ and ما الكنية؟', () => {
     for (const [id, why] of Object.entries(namesSkip.skip as Record<string, string>)) {
       expect(ids.has(id)).toBe(true);
       expect(why.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('a laqab the book gives in part to another person too', () => {
+  it('is never offered to that person («سيدة نساء أهل الجنة» to Khadijah, whom the same hadith names)', () => {
+    const people = peopleJson as AppPerson[];
+    const facts = laqabFacts(people);
+    for (const [id, { people: shared }] of Object.entries(namesSkip.sharers as Record<string, { people: string[] }>)) {
+      const laqab = facts.find(f => f.fact.id === id)!;
+      for (const slug of shared) {
+        const k = facts.findIndex(f => f.person.slug === slug);
+        expect(k, slug).toBeGreaterThanOrEqual(0);
+        for (let seed = 0; seed < 60; seed++) expect(nameQuestion(TARAJIM_LAQAB, k, people, seededRandom(seed)).choices.map(c => c.value), slug).not.toContain(laqab.name);
+      }
     }
   });
 });

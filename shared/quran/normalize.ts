@@ -96,3 +96,22 @@ export function vowelOf(printed: string, letter: number): 'فتح' | 'كسر' | 
   }
   return null;
 }
+
+const PRINTED_WORD = /[\p{L}\p{M}\p{N}\u200c-\u200f\u2060]+/gu;
+const NOT_IN_A_WORD = /[^\p{L}\p{N}]/gu;
+
+export type PrintedWord = { word: string; printed: string; from: number; to: number };
+
+export const printedWords = (text: string): PrintedWord[] => [...text.matchAll(PRINTED_WORD)]
+  .map(match => ({ word: normalizeWord(match[0]).replace(NOT_IN_A_WORD, '').toLowerCase(), printed: match[0], from: match.index, to: match.index + match[0].length }))
+  .filter(({ word }) => word);
+
+const LETTER_WITH_MARKS = /([^ـ\P{L}]|\p{N})([\p{M}ـ]*)/gu;
+const HAMZA_ON_ALIF = /[أإآ]|ا.*[\u0653-\u0655]/u;
+const SUKUN = 'ْ';
+const SHADDA = 'ّ';
+
+export type PrintedLetter = { says: 'فتح' | 'كسر' | 'ضم' | 'سكون' | null; doubled: boolean; hamza: boolean };
+
+export const printedLetters = (printed: string): PrintedLetter[] => [...printed.matchAll(LETTER_WITH_MARKS)]
+  .map(([whole]) => ({ says: vowelOf(whole, 0) ?? (whole.includes(SUKUN) ? 'سكون' : null), doubled: whole.includes(SHADDA), hamza: HAMZA_ON_ALIF.test(whole) }));

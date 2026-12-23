@@ -1,10 +1,11 @@
 import { allPeople } from '../peopleDirectory';
+import namesSkip from '../data/tarajim/namesQuizSkip.json';
 import { virtueChoices, virtueContent } from './virtueChoices';
 import { pageSources, saidBy, type AppPerson } from '../tarajim';
 import { uniqueSources } from './sources';
 import { kunyaFacts, laqabFacts, type NameFact } from '../tarajimNames';
 import { bareName, lineOf, settledFather, type LineName } from '../tarajimLine';
-import { genitive, peopleGraph, TIE_KINDS, tieWord, type TieKind } from '../tarajimGraph';
+import { genitive, peopleGraph, TIE_KINDS, tieWord, uncleWord, type TieKind } from '../tarajimGraph';
 import { shuffle, type Random } from './random';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { once } from '../once';
@@ -84,8 +85,8 @@ const nameWords = (name: string) => bareName(name.replace(/ﷺ/g, '')).split(' '
 const COMPOUND_WORD = /^(?:عبد|ابو|ام|ذو|ذي)$/u;
 const headName = (words: string[]) => (COMPOUND_WORD.test(words[0] ?? '') ? words.slice(0, 2) : words.slice(0, 1)).join(' ');
 function shownName(name: string) {
-  const words = nameWords(name);
-  const at = words.findIndex(word => word === 'بن' || word === 'بنت');
+  const words = nameWords(name).map(word => word.replace(/^ال(?=\S{3})/u, ''));
+  const at = words.findIndex((word, i) => i > 0 && /^(?:ا?بن|بنت)$/u.test(word));
   return { own: headName(words), father: at > 0 ? headName(words.slice(at + 1)) : '', kunya: /^(?:ابو|ام) /u.test(headName(words)) ? headName(words).split(' ')[1] : '' };
 }
 
@@ -110,7 +111,6 @@ export function tieQuestions(people: AppPerson[] = allPeople()): ChoiceQuestion[
   const graph = peopleGraph(people);
   const bySlug = new Map(people.map(p => [p.slug, p]));
   const questions: ChoiceQuestion[] = [];
-  const family: TieKind[] = ['parent', 'spouse', 'child', 'sibling'];
   for (const first of people) {
     for (const to of [...new Set((graph.ties.get(first.slug) ?? []).map(t => t.to))]) {
       const other = bySlug.get(to);
@@ -124,12 +124,13 @@ export function tieQuestions(people: AppPerson[] = allPeople()): ChoiceQuestion[
       if (answer === 'accompanied') continue;
       if (tieTold(ownName(a), ownName(b)) === answer) continue;
       if (answer === 'companion' && (a.slug === 'prophet-muhammad' || b.slug === 'prophet-muhammad')) continue;
+      const family: TieKind[] = a.sex === b.sex ? ['parent', 'child', 'sibling'] : ['parent', 'spouse', 'child', 'sibling'];
       const kin = ties.find(t => t.kind === 'cousin')?.kin;
       const word = (kind: TieKind) => tieWord(kind, a.sex, b.sex, kin);
       const pool = (answer === 'cousin' || answer === 'companion' ? family : family.filter(k => k !== answer));
       const otherSides = answer === 'cousin' ? COUSIN_SIDES.filter(side => side !== kin).map(side => tieWord('cousin', a.sex, b.sex, side)) : [];
       const wrong = [...otherSides, ...pool.filter(kind => !kinds.has(kind)).map(word)].filter((w, i, all) => all.indexOf(w) === i && w !== word(answer));
-      if (answer !== 'cousin' && answer !== 'companion' && !kinds.has('companion') && wrong.length < 3) wrong.push(word('companion'));
+      if (answer !== 'cousin' && answer !== 'companion' && wrong.length < 3) wrong.push(uncleWord(a.sex, b.sex));
       if (wrong.length < 3) continue;
       const link = ties.find(t => t.kind === answer)!.link;
       questions.push({
@@ -186,6 +187,8 @@ const saysChildOf = (name: string, parents: Set<string>) => {
   return !!of && nameWords(of).every(word => parents.has(word));
 };
 
+const SHARERS: Record<string, { people: string[] }> = namesSkip.sharers;
+
 function otherNames(family: NameFamily, { facts, ownNames, his }: NameSet, k: number, people: AppPerson[]): NameFact[] {
   const { person } = facts[k];
   const words = new Set(nameWords(person.name));
@@ -193,7 +196,7 @@ function otherNames(family: NameFamily, { facts, ownNames, his }: NameSet, k: nu
   const parents = parentsWords(person, people);
   return facts.filter(other => other.person.sex === person.sex && other.person.slug !== person.slug
     && !own.has(bareName(other.name)) && !his.has(bareName(other.name)) && !(family === TARAJIM_KUNYA && nameWords(other.name).slice(1).some(word => words.has(word)))
-    && !saysChildOf(other.name, parents))
+    && !saysChildOf(other.name, parents) && !(other.fact.id && SHARERS[other.fact.id]?.people.includes(person.slug)))
     .filter((other, i, all) => all.findIndex(each => bareName(each.name) === bareName(other.name)) === i);
 }
 

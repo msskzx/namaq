@@ -1,0 +1,96 @@
+import { printedLetters, printedWords, type PrintedLetter, type PrintedWord } from '../quran/normalize';
+
+const WAITS = /^(?:\p{L}|ال)$/u;
+const SHORTEST_BEGUN_FORM = 3;
+
+const NAME_OF_ALLAH = /^[وف]?[وبتل]?ا?لله$/;
+const ARTICLE = /^([بك]?)ال(?=..)/;
+const ARTICLE_AFTER_LAM = /^لل(?=..)/;
+const BEFORE_ARTICLE = /^[وف](?=[بك]?ال..|لل..)/;
+const JOINED_AND = /^[وف](?=...)/;
+const JOINED_TO = /^[بل](?=...)/;
+const SAID: Record<string, PrintedLetter['says'][]> = { و: ['فتح'], ف: ['فتح'], ك: ['فتح'], ب: ['كسر'], ل: ['كسر'] };
+const SUN_LETTERS = 'تثدذرزسشصضطظلن';
+const WHOLE = new Set([
+  'الله', 'اللهم', 'الذي', 'التي', 'الذين',
+  'اليه', 'اليها', 'اليهم', 'اليهن', 'اليهما', 'اليك', 'اليكم', 'اليكما', 'الينا',
+  'والد', 'والده', 'والدها', 'والدهم', 'والدي', 'والدك', 'والديه', 'والدته',
+  'واحد', 'واحده', 'بلال', 'بعده', 'بعدي', 'بعدها', 'بعدهم', 'وضوء', 'فلانا',
+]);
+
+export type Span = { from: number; to: number };
+
+const isJoined = (word: string, letters: PrintedLetter[], at: number) => letters[at].says === null || SAID[word[at]].includes(letters[at].says);
+const hasVowel = ({ says }: PrintedLetter) => says !== null && says !== 'سكون';
+
+function isArticle(word: string, letters: PrintedLetter[], alif: number) {
+  const [lam, next] = [letters[alif + 1], letters[alif + 2]];
+  if (letters[alif].hamza || letters[alif].says === 'كسر' || letters[alif].says === 'ضم') return false;
+  if (hasVowel(lam)) return word[alif + 2] === 'ا';
+  return !(lam.says === 'سكون' && SUN_LETTERS.includes(word[alif + 2]) && !next.doubled);
+}
+
+function withoutArticle(word: string, letters: PrintedLetter[], at: number): string[] {
+  const rest = word.slice(at);
+  if (WHOLE.has(rest)) return [];
+  const article = rest.match(ARTICLE);
+  const afterLam = !article && ARTICLE_AFTER_LAM.test(rest);
+  if (!article && !afterLam) return [];
+  if ((afterLam || article![1]) && !isJoined(word, letters, at)) return [];
+  if (article && !isArticle(word, letters, at + article[1].length)) return [];
+  const bare = rest.slice(article ? article[0].length : 2);
+  if (WHOLE.has(`ال${bare}`)) return [`ال${bare}`];
+  if (article) return [bare];
+  const lam = letters[at + 1];
+  if (lam.doubled || hasVowel(lam)) return [`ل${bare}`];
+  return lam.says === 'سكون' || letters[at + 2].doubled ? [bare] : [bare, `ل${bare}`];
+}
+
+const beginsWithItsOwnWaw = (word: string, letters: PrintedLetter[]) =>
+  /^[وف]ال./.test(word) && !letters[1].hamza && hasVowel(letters[2]) && !letters[2].doubled && word[3] !== 'ا';
+
+// see docs/adr/0041-one-search-finds-whole-words.md
+export function wordForms({ word, printed }: Pick<PrintedWord, 'word' | 'printed'>): string[] {
+  if (WHOLE.has(word)) return [];
+  if (NAME_OF_ALLAH.test(word)) return ['الله'];
+  const letters = printedLetters(printed);
+  if (beginsWithItsOwnWaw(word, letters)) return [];
+  const at = JOINED_AND.test(word) && isJoined(word, letters, 0) ? 1 : 0;
+  const alone = word.slice(at);
+  const bare = withoutArticle(word, letters, at);
+  const joinedTo = !bare.length && !WHOLE.has(alone) && JOINED_TO.test(alone) && isJoined(word, letters, at) ? [alone.slice(1)] : [];
+  return [...new Set([alone, ...bare, ...joinedTo])].filter(form => form !== word);
+}
+
+export type AskedForm = { form: string; begun: boolean };
+export type AskedWord = { word: string; forms: AskedForm[]; begun: boolean };
+
+function askedForms({ word, printed }: PrintedWord): string[] {
+  if (WHOLE.has(word) || NAME_OF_ALLAH.test(word)) return [];
+  const letters = printedLetters(printed);
+  if (beginsWithItsOwnWaw(word, letters)) return [];
+  return withoutArticle(word, letters, BEFORE_ARTICLE.test(word) && isJoined(word, letters, 0) ? 1 : 0);
+}
+
+export function askedWords(query: string): AskedWord[] {
+  const words = printedWords(query).filter(({ word }) => !WAITS.test(word));
+  return words.map((asked, at) => {
+    const begun = at === words.length - 1;
+    return { word: asked.word, begun, forms: [{ form: asked.word, begun }, ...askedForms(asked).map(form => ({ form, begun: begun && form.length >= SHORTEST_BEGUN_FORM }))] };
+  });
+}
+
+const isTyped = (word: string, asked: AskedWord) => (asked.begun ? word.startsWith(asked.word) : word === asked.word);
+const isFound = (word: PrintedWord, asked: AskedWord) =>
+  [word.word, ...wordForms(word)].some(form => asked.forms.some(wanted => (wanted.begun ? form.startsWith(wanted.form) : form === wanted.form)));
+
+export function matchedWords(printed: string, query: string): Span[] {
+  const words = printedWords(printed);
+  const asked = askedWords(query);
+  const together = asked.length < 2 ? [] : words.flatMap((_, at) => {
+    const run = words.slice(at, at + asked.length);
+    return run.length === asked.length && run.every(({ word }, i) => isTyped(word, asked[i])) ? run : [];
+  });
+  const found = together.length ? together : words.filter(word => asked.some(each => isFound(word, each)));
+  return [...new Set(found)].map(({ from, to }) => ({ from, to }));
+}

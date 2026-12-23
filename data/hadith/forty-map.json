@@ -8,7 +8,7 @@
   {"n": 5, "companion": "عائشة", "bukhari": [2697], "muslim": [1718], "named": ["البخاري", "مسلم"]},
   {"n": 6, "companion": "النعمان بن بشير", "bukhari": [52], "muslim": [1599], "named": ["البخاري", "مسلم"]},
   {"n": 7, "companion": "تميم الداري", "muslim": [55], "named": ["مسلم"]},
-  {"n": 8, "companion": "عبد الله بن عمر", "bukhari": [25], "muslim": [22], "alsoFrom": ["أبو هريرة", "أنس بن مالك"], "named": ["البخاري", "مسلم"]},
+  {"n": 8, "companion": "عبد الله بن عمر", "bukhari": [25], "muslim": [22], "alsoFrom": ["أبو هريرة", "أنس بن مالك", "عمر بن الخطاب"], "named": ["البخاري", "مسلم"]},
   {"n": 9, "companion": "أبو هريرة", "bukhari": [7288], "muslim": [{"n": 1337, "routes": ["١٣٠", "١٣٠ م", "١٣١", "٤١٢"]}], "note": "Abd al-Baqi prints 1337 twice: in al-Fada'il (routes ١٣٠, ١٣٠ م, ١٣١), whose route ١٣٠ has al-Nawawi's wording and order, and in al-Hajj (route ٤١٢), the sermon on Hajj with the same saying in another order. The audit's \"M 1337, Hajj\" is the second. Route ١٣٠ leads, as al-Nawawi's wording.", "errata": [["مانهيتكم", "ما نهيتكم", "al-Haytami, al-Fath al-Mubin p. 271"]], "named": ["البخاري", "مسلم"]},
   {"n": 10, "companion": "أبو هريرة", "muslim": [1015], "named": ["مسلم"]},
   {"n": 11, "companion": "الحسن بن علي", "named": ["الترمذي", "النسائي"], "others": [{"book": "tirmidhi", "n": 2518}, {"book": "nasai", "n": 5711}], "grades": [{"by": "النووي", "say": "رواه الترمذي والنسائي، وقال الترمذي: حديث حسن صحيح.", "in": "nawawi"}, {"by": "الترمذي", "say": "وَهَذَا حَدِيثٌ صَحِيحٌ", "in": "tirmidhi:2518"}, {"by": "ابن رجب", "say": "هذا الحديث خرّجه الِإمام أحمد، والترمذي", "to": "قال الجوزجاني: أبو الحوراء مجهول لا يعرف", "in": "ibnrajab"}]},
