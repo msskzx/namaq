@@ -22,7 +22,7 @@ one to approve merges.
 Read before the first piece: `AGENTS.md`, [extraction-checklist.md](../../extraction-checklist.md),
 [person-identity.md](../../person-identity.md), [person-ties.md](../../person-ties.md).
 
-A piece is done when `npm run model:check`, `npm run data:check` and the checks AGENTS.md lists for `main` pass, and the
+A piece is done when `npm run graph:validate -- --only=model`, `npm run graph:validate -- --only=integrity` and the checks AGENTS.md lists for `main` pass, and the
 PR says which printed pages were read in full and which sentences were left out and why.
 
 ## What the digital copies hold
@@ -124,7 +124,7 @@ For the method:
 - **Checking the reading.** The two-reader method and the coverage ledger are not on main yet (Azab ports them), and
   plan.md says human review of readings has no owner.
 - **The match report** has no script and no fixed layout.
-- **Two pull requests at once.** Every data PR rebuilds the same app files (`npm run data:build`), so parallel PRs will
+- **Two pull requests at once.** Every data PR rebuilds the same app files (`npm run graph:build -- --artifact=manifest`), so parallel PRs will
   conflict there. **Proposal:** the second PR merges main and rebuilds. Nobody settles a built file by hand.
 - **Companions listed twice.** Whether R1 reads the city volumes (8 and 9) for companions who already have an entry in
   their layer. **Proposal:** no.

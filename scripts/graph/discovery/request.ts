@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { renameSync,writeFileSync } from 'node:fs';
 import { loadModel } from '../../../src/lib/model/load';
 import { readingDefinitions,readingChecklist } from '../../../src/lib/glossary/registry';
 import { inventory } from '../extraction/pages';
-import { confirmedRuns,coverage,readingLog,type Run } from './coverage';
+import { confirmedRuns,coverage,loadLedger,savedLedger,type Run } from './coverage';
 import { currentPlan,type Work } from './plan';
 
-export type Request = {source?:string;domain?:string;unit?:string;predicate?:string;ledger?:string;plan?:boolean};
+export type Request = {source?:string;domain?:string;unit?:string;predicate?:string;ledger?:string;plan?:boolean;save?:boolean};
 
 export function pendingReadings(work:Work[],runs:Run[],units:Set<string>,predicates:Set<string>) {
   const selected = (job:Work)=>units.has(job.unit)&&predicates.has(job.predicate);
@@ -22,6 +22,33 @@ export function pendingReadings(work:Work[],runs:Run[],units:Set<string>,predica
   };
 }
 
+type Ledger = ReturnType<typeof loadLedger>;
+export function mergeReadings(saved:Ledger,update:Ledger,selected:Work[],checked:Run[]) {
+  const current = new Set(selected.map(job=>job.id));
+  if (!update.runs.length||coverage(update.runs,checked).complete!==update.runs.length||
+    update.runs.some(r=>!current.has(r.id))) throw Error('Reading is incomplete, stale or outside the requested scope');
+  const ids = new Set(update.runs.map(r=>r.id));
+  if (update.intervals.some(i=>!i.work||!ids.has(i.work))) throw Error('Unrelated reading interval');
+  const key = (r:Run)=>JSON.stringify([r.unit,r.predicate]);
+  const replacements = new Set(update.runs.map(key));
+  const retired = new Set(saved.runs.filter(r=>replacements.has(key(r))).map(r=>r.id));
+  return {
+    runs:[...saved.runs.filter(r=>!retired.has(r.id)),...update.runs],
+    intervals:[...saved.intervals.filter(i=>!i.work||!retired.has(i.work)),...update.intervals],
+  };
+}
+
+export function checkSavedReadings() {
+  const log = loadLedger();
+  if (!log.runs.length) return;
+  const folders = loadModel('.');
+  const work = currentPlan(undefined,folders);
+  const checked = confirmedRuns(work,log,inventory().pages,folders);
+  const current = new Set(work.map(job=>job.id));
+  const stale = checked.filter(r=>!current.has(r.id)||coverage([r],[r]).complete!==1);
+  if (stale.length) throw Error('Recheck saved readings: '+stale.map(r=>r.unit+'/'+r.predicate).join(', '));
+}
+
 export function requestReadings(request:Request) {
   const folders = loadModel('.');
   const definitions = readingDefinitions();
@@ -30,9 +57,18 @@ export function requestReadings(request:Request) {
   const predicates = new Set(definitions.filter(d=>'shape' in d && d.shape!=='reserved' && (!request.domain||d.domain===request.domain)
     && (!request.predicate||d.id===request.predicate)).map(d=>d.id));
   if (!units.size||!predicates.size) throw Error('No readings match the requested scope');
-  const log = readingLog(request.ledger?JSON.parse(readFileSync(request.ledger,'utf8')):{runs:[],intervals:[]});
+  const log = loadLedger(request.ledger);
   const work = currentPlan(undefined,folders);
   const runs = log.runs.length?confirmedRuns(work,log,inventory().pages,folders):[];
+  if (request.save) {
+    if (!request.ledger||request.plan) throw Error('Use --save with --ledger and without --plan');
+    const selected = work.filter(job=>units.has(job.unit)&&predicates.has(job.predicate));
+    const merged = mergeReadings(loadLedger(),log,selected,runs);
+    const temp = savedLedger+'.'+process.pid;
+    writeFileSync(temp,JSON.stringify(merged,null,2)+'\n',{flag:'wx'});
+    renameSync(temp,savedLedger);
+    return {saved:log.runs.length};
+  }
   const report = pendingReadings(work,runs,units,predicates);
   if (request.plan) return report;
   const guides = [...new Set(report.pending.map(job=>job.predicate))].map(id=>readingChecklist(definitions,id));

@@ -1,11 +1,28 @@
 # Research graph
 
-Run these tools manually from the repository root with Node 22 and the repository dependencies installed. The [phone build](APP.md) runs with `npm run phone:db`. It validates the graph in memory and writes SQLite. The research export below checks all three writers separately. The graph builds from source units, saved readings and decisions. The comparison and some tests also need the app catalogs, entity records and the archived claims in `data/graph/decisions/history/`.
+Run these tools manually from the repository root with Node 22 and the repository dependencies installed. The [phone build](APP.md) runs with `npm run graph:build -- --target=phone --offline`. It validates the graph in memory and writes SQLite. The research export below checks all three writers separately. The graph builds from source units, saved readings and decisions. The comparison and some tests also need the app catalogs, entity records and the archived claims in `data/graph/decisions/history/`.
+
+## Choose an operation
+
+Run `npm run graph:<operation> -- --help` for the accepted options.
+
+| Operation | When to use it |
+| --- | --- |
+| `glossary` | Inspect definitions, compare `--diff --base=origin/main`, or explicitly regenerate types with `--generate`. |
+| `ingest` | Prepare the cache, fetch one pinned source with `--source=ID`, verify a stored work, or capture pages with `--shamela`. Only `--pin ID` changes a pin. |
+| `extract` | Plan readings by source, unit, domain or predicate. Use `--discover` to find candidates and `--people` to replay a scan. |
+| `validate` | Check the model, catalog, SQLite integrity and glossary. Use `--only=phone` for the local generation. |
+| `review` | Read the vocabulary queue or the revision of a pending editorial log with `--type=...`. Use `--cards` to prepare a packet and `--proposals DIR` to import proposals. |
+| `approve` | Apply a reviewed revision with `--type`, `--by` and `--revision`. Vocabulary also requires the approvals file and baseline commit. |
+| `build` | Assemble saved readings for research or the [phone](APP.md). Use `--artifact=manifest` to regenerate the declared data files, or name one [builder](../build/artifacts.ts). |
+| `export` | Reopen a verified research package and write the selected formats under `.cache/graph/exports`. The phone target uses SQLite. |
+| `coverage` | Compare a baseline and a build. Use `--model UNIT` for sentence coverage or `--readings --ledger=FILE` for checked reading intervals. |
+| `inspect` | Check generation status or run a named report, for example `--report=story SLUG`. |
 
 ## Replay a build
 
 ```sh
-npm run inputs:fetch
+npm run graph:ingest
 npm run graph:lint
 npm run graph:typecheck
 npm run graph:test
@@ -18,7 +35,7 @@ The build reads the source units and [saved decisions](../../data/graph/README.m
 
 For a comparison, set `base` to the full Git commit whose production inputs match this checkout. Save any previous dashboard first. Running `npm run graph:coverage -- "$base" "$id"` replaces reports under `.cache/graph/evaluation/`. Open `coverage.html` there. A matched link measures coverage. Check its source and review status before drawing conclusions about accuracy.
 
-For the small people fixture, run `npm run graph:fixture` then `npm run graph:export -- --fixture=people --target=research --writer=all`. Regenerate a stale fixture receipt with the first command. For a source mismatch, check the edition and input hashes, fetch missing inputs and reread changed passages before updating decisions. Keep all generated files local.
+For the small people fixture, run `npm run graph:build -- --mode=fixture` then `npm run graph:export -- --fixture=people --target=research --writer=all`. Regenerate a stale fixture receipt with the first command. For a source mismatch, check the edition and input hashes, fetch missing inputs and reread changed passages before updating decisions. Keep all generated files local.
 
 ## Plan a reading
 
@@ -26,7 +43,7 @@ For the small people fixture, run `npm run graph:fixture` then `npm run graph:ex
 npm run graph:extract -- --source=siyar-alam-al-nubala --domain=people --predicate=CHILD_OF --plan
 ```
 
-Use a work slug or witness slug for the source. Add `--unit=<id>` for one unit and `--ledger=<file>` for a saved reading log. The planner checks the evidence and page intervals before reusing a completed reading. Without a ledger it reports pending work. The report includes coverage outside the requested scope. Omit `--plan` to include the reading guides. A reader still needs to record the findings.
+Use a work slug or witness slug for the source. Add `--unit=<id>` for one unit and `--ledger=<file>` for a saved reading log. The planner checks the evidence and page intervals before reusing a completed reading. By default it reads `data/graph/readings/ledger.json` if present. With no recorded intervals it reports pending work. To import completed readings, use the same scope with `--ledger=FILE --save` instead of `--plan`. This verifies each run and replaces only the matching unit and predicate. The phone build refuses stale saved runs. The report includes coverage outside the requested scope. Omit `--plan` to include the reading guides. A reader still needs to record the findings.
 
 ## Battle evidence
 
@@ -40,6 +57,6 @@ When a work unit replaces a saved reading, compare the person, event, wording, a
 
 ## Review new readings
 
-Use `npm run graph:discover` to find candidates and `npm run graph:extract` to prepare reading material. Replay uses the saved selections. Distinguish a fresh reading from a reused extraction in the review notes.
+Use `npm run graph:extract -- --discover` to find candidates and `npm run graph:extract` to prepare reading material. Replay uses the saved selections. Distinguish a fresh reading from a reused extraction in the review notes.
 
 Two readers independently check the passage and its context in the same edition. Each records the wording, locator, identity, role, direction and any uncertainty. Compare both readings with the passage. Preserve competing accounts with their own references and hold unresolved differences for review.

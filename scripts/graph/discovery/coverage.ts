@@ -3,7 +3,7 @@ import { loadModel } from '../../../src/lib/model/load';
 import { unitLookup } from '../../../src/lib/model/review';
 import { resolveEvidence,UnresolvedMention,keyOf } from '../../../src/lib/knowledge/evidence';
 import { inventory,progress } from '../extraction/pages';
-import { readFileSync } from 'node:fs';
+import { existsSync,readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { currentPlan,hash,readingPages,type Work } from './plan';
 
@@ -37,6 +37,13 @@ export function readingLog(input:unknown) {
   return log;
 }
 
+export const savedLedger = 'data/graph/readings/ledger.json';
+
+export function loadLedger(path?:string) {
+  if (!path&&!existsSync(savedLedger)) return readingLog({runs:[],intervals:[]});
+  return readingLog(JSON.parse(readFileSync(path??savedLedger,'utf8')));
+}
+
 export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,pages:ReturnType<typeof inventory>['pages'],folders=loadModel('.')) {
   if (!log.runs.length) return [];
   const current = new Set(work.map(w=>w.id));
@@ -66,19 +73,17 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
   });
 }
 
-async function reportCoverage() {
-  const research=process.argv.includes('--research');
+export async function reportCoverage(args:string[]) {
+  const research=args.includes('--research');
   const folders=loadModel('.');
   const {readAnnotations,researchReading}=await import('../extraction/historyRecovery');
   const overlay=research?await researchReading(folders,readAnnotations()):undefined;
-  const path = process.argv.slice(2).find(arg=>arg.startsWith('--ledger='))?.slice(9);
-  const log = readingLog(path ? JSON.parse(readFileSync(path,'utf8')) : {runs:[],intervals:[]});
+  const path = args.find(arg=>arg.startsWith('--ledger='))?.slice(9);
+  const log = loadLedger(path);
   const work = currentPlan();
   const excluded = readingDefinitions().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
   const {pages,missing,unmapped,...scope} = inventory();
-  const details = process.argv.includes('--details');
+  const details = args.includes('--details');
   console.log(JSON.stringify({...coverage(work,confirmedRuns(work,log,pages,overlay?.folders??folders)),researchFindings:overlay?.added.size,excluded,pages:progress(pages,log.intervals),...(details && {pageIndex:pages}),...scope,
     missing:details?missing:missing.length,unmapped:details?unmapped:unmapped.length},null,2));
 }
-
-if (process.argv[1]?.endsWith('/coverage.ts')) void reportCoverage();

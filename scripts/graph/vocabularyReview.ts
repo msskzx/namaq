@@ -37,18 +37,18 @@ export function approveValues(values:Vocabulary,groups:Group[],input:unknown){
   return controlledValues(loadGlossary(),next).values;
 }
 
-if(process.argv[1]?.endsWith('/vocabularyReview.ts')){
-  const [file,base]=process.argv.slice(2);
+export function applyVocabulary(file:string,base:string,revision:string) {
   if(!file||!/^[0-9a-f]{40}$/.test(base))throw Error('Pass the approvals JSON and baseline commit');
   const {graph}=openPackage('.cache/graph/research/pages',jsonWriter,'research');
   const values=vocabulary();
   const {groups}=classifications(graph,values);
+  if (reviewQueue(groups,values).revision!==revision) throw Error('stale vocabulary review');
   const next=approveValues(values,groups,JSON.parse(readFileSync(file,'utf8')));
   const tmp=vocabularyPath+'.'+process.pid;
   writeFileSync(tmp,JSON.stringify(next,null,2)+'\n',{flag:'wx'});
   renameSync(tmp,vocabularyPath);
   const run=(...args:string[])=>execFileSync(process.execPath,['--max-old-space-size=8192','--import','tsx',...args],{stdio:'inherit'});
-  run('scripts/glossary/generate.ts');
-  run('scripts/graph/assembly/build.ts');
-  run('scripts/graph/evaluation/coverage.ts',base,readFileSync('.cache/graph/research/pages/current','utf8').trim());
+  run('scripts/graph/cli.ts','glossary','--generate');
+  run('scripts/graph/cli.ts','build');
+  run('scripts/graph/cli.ts','coverage',base,readFileSync('.cache/graph/research/pages/current','utf8').trim());
 }

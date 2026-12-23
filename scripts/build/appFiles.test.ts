@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appImports } from '../ci/testScope.mjs';
+import { artifacts } from './artifacts';
 import { APP_FILES, entryFor } from './appFiles';
 
 const ROOT = join(__dirname, '../..');
@@ -32,7 +33,7 @@ describe('every file the app reads', () => {
 
   it('names a builder or review script that exists', () => {
     const missing = Object.entries(APP_FILES).flatMap(([key, file]) => {
-      if ('built' in file) return (file.mobile ? MOBILE_SCRIPTS : ROOT_SCRIPTS)[file.built] ? [] : [`${key}: ${file.built}`];
+      if ('built' in file) return (file.mobile ? MOBILE_SCRIPTS : { ...ROOT_SCRIPTS, ...artifacts })[file.built] ? [] : [`${key}: ${file.built}`];
       if ('reviewed' in file) return ROOT_SCRIPTS[file.reviewed] ? [] : [`${key}: ${file.reviewed}`];
       return [];
     });

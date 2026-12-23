@@ -30,7 +30,7 @@ export function itqanBalaghaOutputs(): Outputs {
   const entries = paragraphs.map(paragraph => entryOf(paragraph, placeQuotes(paragraph.text, mushaf, first))).filter(entry => entry[7].length);
   const data: ItqanData = { source: { book: BOOK, sha }, kinds, entries };
   outputs['shared/data/quran/itqanBalagha.js'] = `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`;
-  outputs['shared/data/quran/itqanBalagha.d.ts'] = `// Generated next to this file by \`npm run quran:itqan-balagha\`.\nimport type { ItqanData } from '../../quran/itqanBalagha';\ndeclare const data: ItqanData;\nexport default data;\n`;
+  outputs['shared/data/quran/itqanBalagha.d.ts'] = `// Generated next to this file by \`npm run graph:build -- --artifact=quran:itqan-balagha\`.\nimport type { ItqanData } from '../../quran/itqanBalagha';\ndeclare const data: ItqanData;\nexport default data;\n`;
 
   const quotes = paragraphs.flatMap(paragraph => [...paragraph.text.matchAll(/﴿/g)]).length;
   const ayat = new Set(entries.flatMap(entry => entry[7].map(([s, a]) => `${s}:${a}`)));

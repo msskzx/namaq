@@ -164,6 +164,6 @@ The [release policy](data-pipeline/plan.md#review-and-publish) uses Preview duri
 
 The owner chose SQLite for the phone. Start with biographies and query indexed graph tables directly. Defer additional tables for common queries until measurements justify them. Use the same selected revisions for native and web checks. Keep the current pipeline until the phone passes its own checks with the selected writer. Recheck saved items, corrected links and the affected timeline suggestion before retirement. The owner sets production review rules at go-live.
 
-The phone reads the graph through seven readers. Use `npm run phone:db` to build the database before testing.
+The phone reads the graph through seven readers. Use `npm run graph:build -- --target=phone --offline` to build the database before testing.
 
 Before release, run the branch checks and UI suite, walk the changed screens with the repo phone tool and verify native offline startup, search, links, saved items, audio and quizzes on device. This is the first release. Verify a fresh installation with the bundled database.

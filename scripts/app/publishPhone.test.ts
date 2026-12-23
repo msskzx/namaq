@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import { it, expect } from 'vitest';
 import { checkAppData, checksum } from './checks';
-import { publishPhone } from './publishPhone';
+import { publishPhone, recoverPhone } from './publishPhone';
 
 it('publishes a first build and preserves it through failed enrichment or invalid readback', async () => {
   const root = mkdtempSync(join(tmpdir(), 'phone-'));
@@ -70,4 +70,30 @@ it('reports verifier failure even when Node only warns about unhandled rejection
   ], { input: '{', encoding: 'utf8' });
   expect(result.stderr).toContain('SyntaxError');
   expect(result.status).toBe(1);
+});
+
+it('keeps the previous database when the lock cannot be installed and recovers an interrupted switch',async()=>{
+  const root = mkdtempSync(join(tmpdir(),'phone-lock-'));
+  const lock = join(root,'lock');
+  const target = join(root,'namaq.db');
+  const candidate = async (dir:string)=>writeFileSync(join(dir,'content.sqlite'),'new');
+  try {
+    writeFileSync(target,'old');
+    writeFileSync(lock,'old-lock');
+    await expect(publishPhone(root,candidate,()=>{throw Error('stale')},lock)).rejects.toThrow(/stale/);
+    expect(readFileSync(lock,'utf8')).toBe('old-lock');
+    await expect(publishPhone(root,candidate,()=>'next',join(root,'missing','lock'))).rejects.toThrow();
+    expect(readFileSync(target,'utf8')).toBe('old');
+    const journal = join(root,'publishing');
+    mkdirSync(journal);
+    linkSync(target,join(journal,'previous'));
+    writeFileSync(join(journal,'next'),'next');
+    rmSync(target);
+    writeFileSync(target,'interrupted');
+    recoverPhone(root,lock);
+    expect(readFileSync(target,'utf8')).toBe('old');
+    await publishPhone(root,candidate,()=>'next',lock);
+    expect(readFileSync(target,'utf8')).toBe('new');
+    expect(readFileSync(lock,'utf8')).toBe('next');
+  } finally { rmSync(root,{recursive:true,force:true}); }
 });

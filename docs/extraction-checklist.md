@@ -7,7 +7,7 @@ only when the owner requests a separate pass.
 flowchart TB
   read["read the source account<br/>(reading-order walkthrough, below)"]
   read --> record["record what was found<br/>(an assertion in the work's unit)"]
-  record --> verify["npm run model:check and npm run data:check<br/>run before requesting review"]
+  record --> verify["npm run graph:validate -- --only=model and npm run graph:validate -- --only=integrity<br/>run before requesting review"]
   verify -. "failures found" .-> record
   verify --> review["review"]
 ```
@@ -151,17 +151,17 @@ items open. Silence in one entry cannot establish a negative claim.
 ## Verification — run before requesting review
 
 ```bash
-npm run model:check
-npm run data:check
+npm run graph:validate -- --only=model
+npm run graph:validate -- --only=integrity
 ```
 
 `model:check` resolves every span on its printed page and checks each assertion's shape; `data:check` loads every
 file into SQLite with foreign keys, so a tie to a person with no record fails there. Neither can tell an item the
 source leaves out from one nobody read: that is the walkthrough's job.
 
-Run `npm run catalog:validate` to check cited catalog values against the
+Run `npm run graph:validate -- --only=catalog` to check cited catalog values against the
 selected passages. Keep uncited seed values marked `legacy-unreviewed`.
-`npm run catalog:ledger` lists the values that still need evidence.
+`npm run graph:inspect -- --report=ledger` lists the values that still need evidence.
 
 ## Other precedent to know about before extracting family relations
 

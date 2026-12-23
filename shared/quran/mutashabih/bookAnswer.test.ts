@@ -14,7 +14,7 @@ const flat = (text: string) => text.replace(/\s+/g, ' ').trim();
 const cases = new Map(source.cases.map(citation => [citation.id, citation]));
 
 describe('the books\' answers on the mutashabih page', () => {
-  test('the app ships what the books give now (npm run quran:mutashabih-answers)', () => {
+  test('the app ships what the books give now (npm run graph:build -- --artifact=quran:mutashabih-answers)', () => {
     expect(shipped).toEqual(buildAnswers(source.cases, books));
   });
 

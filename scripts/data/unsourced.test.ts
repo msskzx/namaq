@@ -5,7 +5,7 @@ describe('values with no source', () => {
   it('only ever shrink: every one is listed in data/unsourced-values.json, and one that got a source is taken off', async () => {
     const { added, sourced } = changed(await unsourcedValues(), recordedValues());
     expect(added.map(line => `${line}: give the new value a source instead`)).toEqual([]);
-    expect(sourced.map(line => `${line}: run npm run data:unsourced -- --shrink`)).toEqual([]);
+    expect(sourced.map(line => `${line}: run npm run graph:validate -- --only=unsourced --shrink`)).toEqual([]);
   }, 60_000);
 
   it('names each value by id, so a new one cannot hide behind one that just got a source', () => {

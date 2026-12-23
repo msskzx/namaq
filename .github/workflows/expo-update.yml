@@ -35,11 +35,11 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: .cache/inputs
-          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}
           restore-keys: pinned-inputs-
-      - run: npm run inputs:fetch
+      - run: npm run graph:ingest
       - name: Build the phone database
-        run: npm run phone:db
+        run: npm run graph:build -- --target=phone --offline --frozen-lock
       - run: npm ci
         working-directory: mobile
       - run: npm run typecheck
