@@ -47,7 +47,8 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   data the repo no longer holds goes with that data; the commit before the removal keeps both (`2e85fa70`).
 - No page lives on the website alone (owner, 2026-11-18), except the owner's review tools
   (`/quizzes/questions`, `/quran/cards-review`). About, privacy and attributions are app pages too
-  (`mobile/src/screens/info.tsx`), reading their text from `shared/infoPages.ts`.
+  (`mobile/src/screens/info.tsx`), reading their text from `shared/infoPages.ts`
+  and, for privacy, `shared/privacy.ts` (the store's answers are in [docs/store-privacy.md](docs/store-privacy.md)).
 
 ## Testing
 
@@ -250,6 +251,13 @@ the sources disagree on as settled.
   such as rendered layout or force-graph physics.
 
 ## Git
+
+**Trunk-based development.** `main` is always up to date and always works.
+- Work in short branches from the latest `main`. On each day you work on one, bring what is finished to `main` in a pull request.
+- One pull request does one thing. Split work that would change the whole app or its architecture into steps, and agree on the steps before starting.
+- If a step isn't ready for users, merge it unused or switched off, and turn it on in the last step.
+- When a new version replaces an old one, both may stay on `main` until the switch. The last step deletes the old one.
+- Before starting, check the open pull requests and branches. Don't start work on files that another branch is changing.
 
 - Before planning or editing in a new or reused worktree, run `git fetch origin main`
   and integrate the fetched `origin/main`, preserving existing work. Verify with

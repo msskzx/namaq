@@ -1,6 +1,7 @@
 // docs/adr/0031-a-live-party-runs-in-one-durable-object.md
 import { DurableObject } from 'cloudflare:workers';
 import { act, createParty, expired, nextWake, quizQuery, viewFor, type Action, type PartyQuestion, type PartyState, type PlayerAction } from '../../shared/party/rules';
+import { privacyPage } from '../../shared/privacyPage';
 
 interface Env {
   PARTY: DurableObjectNamespace<Party>;
@@ -126,6 +127,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const url = new URL(request.url);
     const [, root, code] = url.pathname.split('/');
+    if (root === 'privacy' && request.method === 'GET') return new Response(privacyPage(), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     if (root !== 'parties') return json({ error: 'Not found' }, 404);
     if (!code && request.method === 'POST') {
       const { playerId, name } = await request.json<{ playerId?: string; name?: string }>().catch(() => ({ playerId: undefined, name: undefined }));
