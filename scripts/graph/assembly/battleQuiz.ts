@@ -1,7 +1,6 @@
 import names from '../../../data/entities/battleNames.json';
 import { GEONAMES } from '../../../shared/battles/geonames';
 import { num } from '../../../shared/quran/arabicNumber';
-import type { Random } from '../../../shared/quiz/random';
 import { attributedYearQuestion,placeQuestion,yearQuestion } from '../../../shared/quiz/siraBuilder';
 import { siyarSources } from './siyarSources';
 import type { QuizSource } from '../../../shared/quiz/sources';
@@ -31,7 +30,7 @@ function placeSource(reader:Reader,ref:string):QuizSource{
   return {book:book.title.ar,at:'ص '+num(Number(match[1])),url:book.link.url+'/'+match[2],quote:passage};
 }
 
-export function battleQuiz(reader:Reader,random:Random){
+export function battleQuiz(reader:Reader){
   const battles=Object.entries(names).map(([slug,name])=>{
     const event=keyOf('EVENT',slug);
     const date=reader.battleYears.get(event);
@@ -49,14 +48,14 @@ export function battleQuiz(reader:Reader,random:Random){
     const open=accounts?.filter(r=>!r.setAside)??[];
     const dates=[...new Set(open.flatMap(r=>typeof r.year==='number'?[r.year]:[]))];
     const year=date?yearQuestion(slug,name,date.year,years,
-      citations(reader,date.years.filter(y=>!y.setAside).map(y=>y.ref)),random):
-      !accounts&&typeof heading?.value==='number'?yearQuestion(slug,name,heading.value,years,heading.sources,random):
+      citations(reader,date.years.filter(y=>!y.setAside).map(y=>y.ref))):
+      !accounts&&typeof heading?.value==='number'?yearQuestion(slug,name,heading.value,years,heading.sources):
       dates.length===2&&open.every(r=>typeof r.year==='number')?
-        attributedYearQuestion(slug,name,dates,years,citations(reader,open.map(r=>r.ref)),random):null;
+        attributedYearQuestion(slug,name,dates,years,citations(reader,open.map(r=>r.ref))):null;
     const location=place&&label?placeQuestion(slug,name,label,places,[
       ...citations(reader,place.refs),
       ...[...new Set(place.facts.flatMap(f=>f.evidence))].map(ref=>placeSource(reader,ref)),
-    ],random):null;
+    ]):null;
     return [...year?[year]:[],...location?[location]:[]];
   });
 }

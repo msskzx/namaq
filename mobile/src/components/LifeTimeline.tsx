@@ -1,3 +1,4 @@
+import { inlineQuote } from '@shared/wholeWords';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
@@ -114,7 +115,7 @@ export function LifeSheet({ item, onClose, palette }: { item?: LifeItem; onClose
           {item.contextual && <Text style={{ color: palette.muted, fontSize: 14 }}>تُفهم السنة من سياق الرواية.</Text>}
           {lifeCitations(item).map((ref, i) => (
             <View key={i} style={{ gap: 2 }}>
-              <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{ref.text}»</Text>
+              <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{inlineQuote(ref.text)}»</Text>
               {ref.url ? <ExternalLink url={ref.url} color={palette.ink} size={13} style={{ textAlign: 'right' }}>{ref.cite}</ExternalLink>
                 : <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ref.cite}</Text>}
             </View>
@@ -122,7 +123,7 @@ export function LifeSheet({ item, onClose, palette }: { item?: LifeItem; onClose
           {item.others.map((reading, i) => (
             <View key={`o${i}`} style={{ gap: 2 }}>
               <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>وفي سنتها قول آخر</Text>
-              <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{reading.text}»</Text>
+              <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{inlineQuote(reading.text)}»</Text>
               {reading.refs.map((ref, j) => <Text key={j} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ref.cite}</Text>)}
             </View>
           ))}

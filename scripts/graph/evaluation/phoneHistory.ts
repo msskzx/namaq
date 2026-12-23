@@ -44,6 +44,7 @@ export async function comparePhoneHistory(db: DatabaseSync) {
     const question: ChoiceQuestion = JSON.parse(String(r.record), savedBookText);
     return [question.key, question];
   }));
+  const previous = new Map<string, string[]>();
   for (const value of [0.1, 0.9]) {
     const draw = siraQuestions(() => value);
     equal(draw.length, quiz.size);
@@ -51,9 +52,20 @@ export async function comparePhoneHistory(db: DatabaseSync) {
       const selected = quiz.get(question.key)!;
       const answer = (q: ChoiceQuestion) => q.choices.find(c => c.value === q.correctAnswer);
       ok(answer(question) && question.sources?.length, question.key);
-      equal(answer(question), answer(selected));
+      equal(answer(question)!.labelArabic, answer(selected)!.labelArabic);
+      const labels = question.choices.map(c => c.labelArabic).sort();
+      equal(labels.length, 4);
+      equal(new Set(labels).size, labels.length);
+      if (selected.choices.length > labels.length && previous.has(question.key)) {
+        ok(labels.some(label => !previous.get(question.key)!.includes(label)), question.key);
+      }
+      previous.set(question.key, labels);
       equal(question.sources, selected.sources);
-      equal(question.choiceWords, selected.choiceWords);
+      for (const choice of question.choices) {
+        const original = selected.choices.find(c => c.labelArabic === choice.labelArabic)!;
+        ok(original, question.key);
+        equal(question.choiceWords?.[choice.value], selected.choiceWords?.[original.value]);
+      }
     }
   }
   return { battles: BATTLES.length, places: Object.keys(PLACES).length, stories: selected.length,

@@ -7,7 +7,6 @@ import { recitationQuestion,revealedQuestion,sequenceQuestions } from '../../../
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import type { storyLinks } from './storyLinks';
 import type { CatalogStoryEvidence } from '../../../src/lib/catalog/types';
-import type { Random } from '../../../shared/quiz/random';
 import type { storyPublication } from './storyPublication';
 
 type Reader=ReturnType<typeof storyPublication>['reader'];
@@ -24,10 +23,10 @@ function citation({source}:Report){
   return {book:'سير أعلام النبلاء',at:volume+'، ص '+pages,url:source.url};
 }
 
-export function sequenceQuiz(reader:Reader,random:Random){
+export function sequenceQuiz(reader:Reader){
   return reader.stories.flatMap(({event,reports:[first]})=>{
     const [,slug]=JSON.parse(event);
-    return sequenceQuestions(first.name,slug,first.moments,citation(first),random).filter(q=>q!==null);
+    return sequenceQuestions(first.name,slug,first.moments,citation(first)).filter(q=>q!==null);
   });
 }
 
@@ -39,7 +38,7 @@ function pageCitation(ref:CatalogStoryEvidence){
   return {book:'سير أعلام النبلاء',at:volume+'، ص '+num(ref.page),quote:ref.quote,url:ref.url};
 }
 
-export function recitationQuiz(selection:ReturnType<typeof storyPublication>,links:ReturnType<typeof storyLinks>,random:Random){
+export function recitationQuiz(selection:ReturnType<typeof storyPublication>,links:ReturnType<typeof storyLinks>){
   const reports=new Map(selection.reader.stories.flatMap(s=>s.reports.map(r=>[r.witness,r] as const)));
   const inputs=links.reader.verseInputs.filter(p=>p.verse.kind==='RECITED');
   const recited=new Set(inputs.map(p=>Number(p.verse.from.split(':')[0])));
@@ -64,13 +63,13 @@ export function recitationQuiz(selection:ReturnType<typeof storyPublication>,lin
       return other.label+': «'+other.evidence.map(e=>e.quote).join(' … ')+'»';
     });
     const q=recitationQuestion({slug:JSON.parse(event)[1],name:report.name,start:verse.from,end:verse.to,
-      reading:verse.attribution??'',others,sources},eligible,random);
+      reading:verse.attribution??'',others,sources},eligible);
     return q?[q]:[];
   });
 }
 
 export function revelationQuiz(selection:ReturnType<typeof storyPublication>,links:ReturnType<typeof storyLinks>,
-  reader:Pick<ReturnType<typeof historyPublication>['reader'],'people'>,random:Random,references?:ReturnType<typeof referencePublication>){
+  reader:Pick<ReturnType<typeof historyPublication>['reader'],'people'>,references?:ReturnType<typeof referencePublication>){
   const reports=new Map(selection.reader.stories.flatMap(s=>s.reports.map(r=>[r.witness,r] as const)));
   const subjects=links.reader.verseInputs.filter(p=>p.verse.about&&p.verse.kind==='REVEALED_ABOUT');
   const answers=new Set(subjects.map(p=>p.verse.about));
@@ -106,7 +105,7 @@ export function revelationQuiz(selection:ReturnType<typeof storyPublication>,lin
     }
     const sources='evidence' in verse?verse.evidence.map(pageCitation):[{...citation(report),quote:verse.quote}];
     const q=revealedQuestion(slug,verse.from,verse.to,answer.name,wrong.map(p=>p.name),
-      [...sources,...answer.support??[],...assertions.length?siyarSources(assertions):[]],random);
+      [...sources,...answer.support??[],...assertions.length?siyarSources(assertions):[]]);
     if(!q)held.push({key,reason:'too few eligible choices'});
     return q?[q]:[];
   });

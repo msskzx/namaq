@@ -70,11 +70,11 @@ function SceneBody({ moment, palette }: { moment: AppMoment; palette: Palette })
   const body = { color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right' as const };
   return (
     <View style={{ gap: 8 }}>
-      {told.isnad ? <Preserved passage={told.isnad} quran={palette.quote} style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }} /> : null}
-      {'whole' in told ? <Preserved passage={told.whole} quran={palette.quote} style={body} /> : <>
-        <Preserved passage={told.lead} quran={palette.quote} style={body} />
+      {told.isnad ? <Preserved inline passage={told.isnad} quran={palette.quote} style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }} /> : null}
+      {'whole' in told ? <Preserved inline passage={told.whole} quran={palette.quote} style={body} /> : <>
+        <Preserved inline passage={told.lead} quran={palette.quote} style={body} />
         <PullQuote saying={told.saying} {...(told.mark ? { mark: told.mark } : {})} palette={palette} />
-        {told.rest ? <Preserved passage={told.rest} quran={palette.quote} style={body} /> : null}
+        {told.rest ? <Preserved inline passage={told.rest} quran={palette.quote} style={body} /> : null}
       </>}
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{moment.grading}</Text>
       <Refs refs={[{ text: '', cite: moment.cite, url: moment.url }]} palette={palette} />

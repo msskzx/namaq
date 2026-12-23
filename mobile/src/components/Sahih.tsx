@@ -48,9 +48,9 @@ export function SahihRouteView({ book, n, route, palette, big, selectable = true
 export function SahihWords({ chain, words, touching = false, palette, big, selectable = true }: { chain?: Passage; words: Passage | readonly Passage[]; touching?: boolean; palette: Palette; big?: boolean; selectable?: boolean }) {
   return (
     <Text style={body(palette, big)}>
-      {chain ? <Preserved passage={chain} quran={palette.quote} selectable={selectable} style={{ color: palette.muted }} /> : null}
+      {chain ? <Preserved inline passage={chain} quran={palette.quote} selectable={selectable} style={{ color: palette.muted }} /> : null}
       {chain && !touching ? ' ' : null}
-      <Preserved passage={words} quran={palette.quote} selectable={selectable} />
+      <Preserved inline passage={words} quran={palette.quote} selectable={selectable} />
     </Text>
   );
 }
