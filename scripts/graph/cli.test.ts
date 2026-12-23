@@ -28,3 +28,7 @@ it('keeps report destinations away from the verified baseline',async()=>{
   for (const report of ['witnesses','roots','sweep'])
     await expect(run('inspect',['--report='+report,'data/graph.lock.json'])).rejects.toThrow(/report output/);
 });
+
+it('rejects a candidate path before any artifact writer runs',async()=>{
+  await expect(run('build',['--artifact=quran:ayah-quizzes','--candidates','data/graph.lock.json'])).rejects.toThrow(/artifact arguments/);
+});

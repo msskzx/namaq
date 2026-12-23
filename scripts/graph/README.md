@@ -19,6 +19,8 @@ Run `npm run graph:<operation> -- --help` for the accepted options.
 | `coverage` | Compare a baseline and a build. Use `--model UNIT` for sentence coverage or `--readings --ledger=FILE` for checked reading intervals. |
 | `inspect` | Check generation status or run a named report, for example `--report=story SLUG`. |
 
+To regenerate ayah quizzes from the pinned corpus, run `npm run graph:build -- --artifact=quran:ayah-quizzes` after ingestion. Add `--candidates` to write the review list to `.cache/ayah-quiz-candidates.json`. This builder works without an installed phone database.
+
 ## Replay a build
 
 ```sh

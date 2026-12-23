@@ -43,7 +43,7 @@ export function buildArtifacts(name:string,args:string[]) {
       const dependency = Object.keys(manifest).find(id=>path in manifest[id].outputs);
       if (dependency && dependency!==key) build(dependency);
     }
-    tool(artifacts[key],key===name?args:[],key==='quran:ayah-quizzes');
+    tool(artifacts[key],key===name?args:[]);
     built.add(key);
   }
   if (name==='manifest') Object.keys(manifest).forEach(build);

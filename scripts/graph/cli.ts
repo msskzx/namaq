@@ -122,7 +122,7 @@ export async function run(command:string,args:string[]) {
   if (command==='build') {
     if (first?.startsWith('--artifact=')) {
       const name = first.slice(11);
-      if (rest.length && !(name==='quran:ayah-quizzes'&&rest.length===2&&rest[0]==='--candidates')) throw Error('Unexpected artifact arguments');
+      if (rest.length && !(name==='quran:ayah-quizzes'&&rest.length===1&&rest[0]==='--candidates')) throw Error('Unexpected artifact arguments');
       return buildArtifacts(name,rest);
     }
     if (first==='--mode=recover') return (await import('./assembly/recover')).recover(rest);
@@ -177,7 +177,7 @@ function help(command:string) {
     validate:'[--source=ID] | [--only=glossary|model|catalog|integrity|unsourced|adhkar|sahih|phone]',
     review:'--type=vocabulary|cards|story|compare | --cards | --proposals DIR',
     approve:'--type=vocabulary|cards|story|compare --by=NAME --revision=ID [--file=FILE --base=SHA]',
-    build:'--target=research|phone [--offline] [--update-lock | --frozen-lock] [--source=ID] [--domain=ID] | --mode=fixture|recover|integrate|reuse | --artifact=NAME',
+    build:'--target=research|phone [--offline] [--update-lock | --frozen-lock] [--source=ID] [--domain=ID] | --mode=fixture|recover|integrate|reuse | --artifact=NAME [--candidates]',
     export:'--build=ID --target=research|phone --writer=json|sqlite|neo4j|all',
     coverage:'--base=SHA --build=ID | --readings [--ledger=FILE] | --model UNIT',
     inspect:'--status | --entity=ID | --report=search|sweep|ledger|quotes|story|unsourced|witnesses|roots',
