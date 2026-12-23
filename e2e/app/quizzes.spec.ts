@@ -81,9 +81,6 @@ test("the quizzes tab: a science's tree puts the tapped kind's question on the p
   await expect.poll(async () => Object.keys(await stored<Record<string, unknown>>(page, 'ayah-forgot') ?? {}).length).toBe(1);
 });
 
-// Owner, 2026-12-16: choice rows sat against the outer card's border. They keep an inset inside it, with a
-// smaller corner than the card's, and the strip stays full-bleed at its foot.
-// Owner, 2026-12-20 (screenshot): two tiles side by side have one height, whatever the length of their lines.
 test('the quizzes search finds questions by their words, narrows them by kind, and opens one alone to share (owner, 2026-12-22)', async ({ page }) => {
   await open(page, '/quizzes');
   await page.getByPlaceholder('ابحث في الاختبارات').fill('صفية');
@@ -104,6 +101,7 @@ test('the quizzes search finds questions by their words, narrows them by kind, a
   await expect(page.getByRole('button', { name: /شارك/ }).first()).toBeVisible();
 });
 
+// Owner, 2026-12-20 (screenshot): two tiles side by side have one height, whatever the length of their lines.
 test('the quizzes tab sets each row of tiles to one height', async ({ page }) => {
   await open(page, '/quizzes');
   const sciences = ['علوم القرآن', 'علوم اللغة العربية', 'علوم الحديث', 'السيرة والتاريخ'];
@@ -115,6 +113,8 @@ test('the quizzes tab sets each row of tiles to one height', async ({ page }) =>
   for (const heights of rows.values()) expect(new Set(heights).size).toBe(1);
 });
 
+// Owner, 2026-12-16: choice rows sat against the outer card's border. They keep an inset inside it, with a
+// smaller corner than the card's, and the strip stays full-bleed at its foot.
 test('quiz choices sit inside the card with an inset, and the strip stays full-bleed', async ({ page }) => {
   await open(page, '/quiz/science?id=history');
   await page.getByRole('radio', { name: 'ما الكنية؟', exact: true }).click();
@@ -757,7 +757,6 @@ test('a new quiz asks before it takes the place of one with answers, on the setu
   await open(page, '/quiz/solo');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(asked).toBeVisible();
-  if (process.env.E2E_SHOTS) { await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(600); await page.screenshot({ path: `${process.env.E2E_SHOTS}/replace.png` }); }
   await page.getByRole('button', { name: 'أبقه', exact: true }).last().click();
   await expect(asked).toBeHidden();
   expect(JSON.stringify(await stored(page, 'quiz-solo-run'))).toContain('شيء');

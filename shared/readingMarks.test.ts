@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readBookmarks, setBookmarkStorage } from './bookmarks';
 import { setKeyStorage } from './storage';
-import { continuePage, isParagraphSaved, readSavedParagraphs, lastBookSpot, readFasilas, setBookFasila, setLastBookSpot, setQuranFasila, toggleSavedParagraph } from './readingMarks';
+import { continuePage, readSavedParagraphs, lastBookSpot, readFasilas, setBookFasila, setLastBookSpot, setQuranFasila, toggleSavedParagraph } from './readingMarks';
 
 describe('reading marks', () => {
   beforeEach(() => {
@@ -37,11 +37,9 @@ describe('reading marks', () => {
   it('saves a paragraph and lets it go', () => {
     const item = { book: 'sadi' as const, entry: 2, at: 14, part: 1, page: 41, text: 'يخبر تعالى' };
     expect(toggleSavedParagraph(item)).toBe(true);
-    expect(isParagraphSaved('sadi', { entry: 2, at: 14 })).toBe(true);
-    expect(isParagraphSaved('kashshaf', { entry: 2, at: 14 })).toBe(false);
     expect(readBookmarks().map(saved => saved.text)).toEqual(['يخبر تعالى']);
     expect(readSavedParagraphs()).toEqual([expect.objectContaining({ book: 'sadi', entry: 2, at: 14, part: 1, page: 41 })]);
     expect(toggleSavedParagraph(item)).toBe(false);
-    expect(isParagraphSaved('sadi', { entry: 2, at: 14 })).toBe(false);
+    expect(readSavedParagraphs()).toEqual([]);
   });
 });

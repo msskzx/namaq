@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { journalRows, juzRow, keptJuz, newestRows, type JournalEntry } from './journal';
+import { journalRows, juzRow, newestRows, type JournalEntry } from './journal';
 
 const kept: JournalEntry[] = [
   { id: 'hadith', kind: 'saved', at: 5 },
@@ -18,11 +18,10 @@ describe('the journal in the mushaf order', () => {
     expect(ids).toEqual(['surah 2', '2:3', '2:255', 'ayah:2:255', 'surah 112', '112:2', 'others', 'battle', 'hadith']);
   });
 
-  it('a tap on a juz goes to the first thing kept in it, and only juz with something kept are marked', () => {
+  it('a tap on a juz goes to the first thing kept in it, and a juz with nothing kept leads nowhere', () => {
     expect(rows[juzRow(rows, 3)]).toMatchObject({ row: 'entry', entry: { id: '2:255' } });
     expect(juzRow(rows, 30)).toBe(ids.indexOf('surah 112'));
     expect(juzRow(rows, 10)).toBe(-1);
-    expect([...keptJuz(rows)].sort((a, b) => a - b)).toEqual([1, 3, 30]);
   });
 });
 

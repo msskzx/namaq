@@ -16,9 +16,6 @@ export const sectionsWord = (n: number) => (n === 1 ? 'قسم واحد' : n === 
 
 export const sectionStart = (section: TopicSection): number | undefined => section.from ?? (section.parts?.length ? sectionStart(section.parts[0]) : undefined);
 
-export const sectionsStartingAt = (surah: number | undefined, ayah: number | undefined): number[] =>
-  surah === undefined || ayah === undefined ? [] : (surahTopicsOf(surah)?.sections ?? []).flatMap((section, i) => (sectionStart(section) === ayah ? [i] : []));
-
 export const sectionAt = (surah: number, ayah: number): number => {
   const starts = (surahTopicsOf(surah)?.sections ?? []).map(sectionStart);
   const latest = Math.max(-1, ...starts.filter((from): from is number => from !== undefined && from <= ayah));

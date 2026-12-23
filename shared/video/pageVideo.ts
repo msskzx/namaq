@@ -31,11 +31,6 @@ export function videoTimeline(cards: number[][]): Segment[] {
 
 export const videoLength = (segments: Segment[]) => segments[segments.length - 1]?.end ?? 0;
 
-export function segmentAt(segments: Segment[], t: number) {
-  const segment = segments.find(item => t < item.end) ?? segments[segments.length - 1];
-  return { segment, local: segment ? Math.max(0, t - segment.start) : 0 };
-}
-
 export function videoParts(cards: number[][], limit = PART_LIMIT_MS): number[][] {
   const parts: number[][] = [];
   let part: number[] = [];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clock, END_MS, HOLD_MS, PART_LIMIT_MS, partLengths, segmentAt, SLIDE_MS, stepEnds, videoLength, videoParts, videoTimeline } from './pageVideo';
+import { clock, END_MS, HOLD_MS, PART_LIMIT_MS, partLengths, SLIDE_MS, stepEnds, videoLength, videoParts, videoTimeline } from './pageVideo';
 
 const card = (seconds: number) => [seconds * 1000];
 
@@ -14,12 +14,6 @@ describe('the page video', () => {
   it("ends a single card's video on the emblem too", () => {
     const segments = videoTimeline([card(10)]);
     expect(segments).toEqual([{ kind: 'card', card: 0, ends: [10_000], start: 0, end: 10_000 + HOLD_MS }, { kind: 'end', start: 10_000 + HOLD_MS, end: 10_000 + HOLD_MS + END_MS }]);
-  });
-
-  it('finds the segment playing at a time', () => {
-    const segments = videoTimeline([card(10), card(20)]);
-    expect(segmentAt(segments, 500)).toMatchObject({ segment: { kind: 'card', card: 0 }, local: 500 });
-    expect(segmentAt(segments, 10 ** 9).segment.kind).toBe('end');
   });
 
   it('splits into parts of about 3 minutes at most, never cutting a card', () => {

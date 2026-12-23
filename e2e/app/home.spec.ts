@@ -13,7 +13,9 @@ import corpus from '../../shared/quran/quranText/corpus';
 import { dailyPair } from '../../shared/dailyPick';
 import { compareMatrixOnly } from '../../shared/quran/compareViews';
 import type { StoredCards } from '../../shared/quran/compareCards';
-import { CARD_CAP_SHARE } from '../../shared/homeFeed';
+import { BOOKS } from '../../shared/books';
+import { CARD_CAP_SHARE, listStart } from '../../shared/homeFeed';
+import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '../../shared/quran/tafsirSadiData';
 import { FEED_QUIZ_NAMES } from '../../shared/quiz/feedQuiz';
 import { openContent } from '../phoneContent';
 
@@ -310,8 +312,14 @@ test.describe('a new user', () => {
         await expect(scene).toBeAttached({ timeout: 1000 });
         await expect(books).toBeAttached({ timeout: 1000 });
       }).toPass({ timeout: 30_000 });
-      await expect(page.getByText('السعدي', { exact: true }).first()).toBeAttached();
-      await page.getByRole('link', { name: 'تيسير الكريم الرحمن' }).first().click();
+      // The card turns to other books each day, so the book looked for is one it shows now.
+      const shelf = books.locator('xpath=following::*[@role="link"][position()<=4]');
+      const titles = await shelf.evaluateAll(links => links.map(link => link.getAttribute('aria-label')));
+      expect(titles).toHaveLength(4);
+      const book = BOOKS.find(each => titles.includes(each.title))!;
+      const cover = shelf.nth(titles.indexOf(book.title));
+      await expect(cover).toContainText(book.by.split(' (')[0]);
+      await cover.click();
       await expect(page).toHaveURL(/\/book/);
     });
   });
@@ -433,9 +441,10 @@ test.describe('a new user', () => {
     // Owner, 2026-12-06 (أ): the ayah shows once. When al-Sa'di quotes it whole his words stand alone; when he quotes only parts,
     // the named ayah alone (no neighbouring mushaf lines) sits above them. The feed's tafsir card is picked by the day, so the
     // test fixes the day and first checks the card is the one it means.
-    for (const [day, ayah, whole] of [['2026-12-08T10:00:00', 'المائدة ٤', true], ['2026-12-16T10:00:00', 'الأعراف ١٦٧', false]] as const) {
-      test(`the tafsir card on ${ayah} shows the ayah once, ${whole ? 'in al-Sa\'di\'s whole quote' : 'alone above his words'}`, async ({ page }) => {
-        await page.clock.setFixedTime(new Date(day));
+    for (const whole of [true, false]) {
+      test(`the tafsir card shows the ayah once, ${whole ? 'in al-Sa\'di\'s whole quote' : 'alone above his words'}`, async ({ page }) => {
+        const { day, ayah } = dayWithTafsir(whole);
+        await page.clock.setFixedTime(new Date(day * 86_400_000 + 12 * 3_600_000));
         await open(page, '/');
         const head = page.getByRole('heading', { name: 'من التفسير', exact: true }).first();
         await expect(async () => {
@@ -446,7 +455,7 @@ test.describe('a new user', () => {
         const plain = (text: string) => text.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/ٱ/g, 'ا');
         const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
         // The place is named once, in the band inside the card (owner, 2026-12-23).
-        await expect.poll(async () => plain((await card.getByRole('heading').first().textContent()) ?? '')).toBe(ayah);
+        await expect.poll(async () => plain((await card.getByRole('heading').first().textContent()) ?? '')).toBe(plain(ayah));
         await expect(head.locator('xpath=following-sibling::*[1]')).toHaveCount(0);
         // Our mushaf's Uthmani text writes the wasla alef; al-Sa'di's quotes never do.
         if (whole) {
@@ -991,6 +1000,20 @@ test.describe('balagha terms in the feed', () => {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   });
 });
+
+// The first day, counted from one set day so every run opens the same one, whose tafsir card is an ayah al-Sa'di quotes whole, or not.
+function dayWithTafsir(whole: boolean) {
+  const words = new Map((corpus.ayat as { key: string; words: string[] }[]).map(ayah => [ayah.key, ayah.words]));
+  const keys = singleAyahPassages();
+  const from = Date.UTC(2026, 11, 1) / 86_400_000;
+  for (let day = from; day < from + 366; day++) {
+    const key = keys[listStart(keys, 'note-tafsir', day)];
+    const fits = whole === sadiQuotesWhole(key, words.get(key)!) && (!whole || tafsirSadiOf(key)!.text.startsWith('﴿'));
+    const [surah, ayah] = key.split(':').map(Number);
+    if (fits && words.get(key)!.join(' ').includes('ٱ')) return { day, ayah: `${S(surah)} ${num(ayah)}` };
+  }
+  throw new Error(`no day in a year has a tafsir card with the ayah ${whole ? 'quoted whole' : 'above it'}`);
+}
 
 function dayWithTree() {
   const words = new Map((corpus.ayat as { key: string; words: string[] }[]).map(ayah => [ayah.key, ayah.words]));

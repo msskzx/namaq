@@ -23,8 +23,3 @@ export const feedTrees = <T extends { keys: string[] }>(pieces: T[]) => pieces.f
   const count = new Set(piece.keys).size;
   return count >= FEED_TREE_AYAT[0] && count <= FEED_TREE_AYAT[1];
 });
-
-export function dailyTree<T extends { keys: string[] }>(pieces: T[], day: number, offset = 0): T | undefined {
-  const fits = feedTrees(pieces);
-  return fits.length ? fits[(dailyIndex(day, fits.length) + offset) % fits.length] : undefined;
-}

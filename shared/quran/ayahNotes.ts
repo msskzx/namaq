@@ -4,12 +4,6 @@ import type { ItqanData, ItqanParagraph } from './itqanBalagha';
 export const AYAH_NOTES = ['tafsir', 'balagha', 'irab', 'qiraat'] as const;
 export type AyahNote = (typeof AYAH_NOTES)[number];
 
-const turn = (n: number, count: number) => ((n % count) + count) % count;
-
-export const ayahNoteKind = (day: number, slot: number): AyahNote => AYAH_NOTES[turn(day + slot, AYAH_NOTES.length)];
-
-export const ayahNoteAt = (count: number, day: number, slot: number) => (count ? turn(day * 37 + Math.floor(slot / AYAH_NOTES.length) * 11 + slot, count) : -1);
-
 export function itqanSureAyat(data: ItqanData): string[] {
   const keys = new Set<string>();
   for (const entry of data.entries) for (const [surah, ayah, , , places] of entry[7]) if (places === 1) keys.add(`${surah}:${ayah}`);

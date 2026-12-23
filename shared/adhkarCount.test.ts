@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { countOf, countsOnDay, counting, isDone, isSaidToday, localDay, saidCount, saidDone, saidKey, sayOnce, type Counting } from './adhkarCount';
+import { countOf, countsOnDay, counting, isSaidToday, localDay, saidCount, saidDone, saidKey, sayOnce, type Counting } from './adhkarCount';
 
 const run = (events: Parameters<typeof counting>[1][]) => events.reduce<Counting>(counting, null);
 const tap = (id: string, target = 3) => ({ type: 'tap' as const, id, target });
@@ -19,15 +19,14 @@ describe('the adhkar counter', () => {
 
   it('keeps a finished card done while the next one counts, and counts a card without a number once (owner, 2026-11-23)', () => {
     const state = run([tap('a'), tap('a'), tap('a'), tap('b', 1), tap('c')]);
-    expect(isDone(state, 'a') && isDone(state, 'b')).toBe(true);
+    expect(state!.done).toEqual({ a: 3, b: 1 });
     expect(countOf(state, 'a')).toBe(3);
-    expect(isDone(state, 'c')).toBe(false);
     expect(countOf(run([tap('a'), tap('a'), tap('a'), tap('a')]), 'a')).toBe(3);
   });
 
   it('starts one card again on its reset, and forgets everything when the page or the app is left', () => {
     const state = run([tap('a', 1), tap('b'), { type: 'reset', id: 'a' }]);
-    expect(isDone(state, 'a')).toBe(false);
+    expect(countOf(state, 'a')).toBe(0);
     expect(countOf(state, 'b')).toBe(1);
     expect(countOf(run([tap('a'), { type: 'reset' }]), 'a')).toBe(0);
     expect(run([tap('a'), tap('a'), { type: 'leave' }])).toBeNull();
