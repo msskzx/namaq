@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import { Platform, View } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, type Href } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
+import { openOnce } from '../lib/openOnce';
 import { openWay, useWayHref, type Way } from '../lib/ways';
 
 type Opens = (open: () => void) => ReactNode;
 
-function Opener({ onPress, children }: { onPress?: () => void; children: Opens }) {
-  return children(() => onPress?.());
+function Opener({ way, onPress, children }: { way: Way; onPress?: () => void; children: Opens }) {
+  return children(() => openOnce(way as Href, () => onPress?.()));
 }
 
 export default function ZoomOpen({ way, fill = false, children }: { way: Way; fill?: boolean; children: Opens }) {
@@ -16,7 +17,7 @@ export default function ZoomOpen({ way, fill = false, children }: { way: Way; fi
   if (Platform.OS !== 'ios' || !href || reduced) return children(() => openWay(way));
   return (
     <Link href={href} push asChild>
-      <Opener>{open => (
+      <Opener way={way}>{open => (
         <Link.AppleZoom>
           <View collapsable={false} style={fill ? { flexGrow: 1 } : undefined}>{children(open)}</View>
         </Link.AppleZoom>

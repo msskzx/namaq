@@ -1,3 +1,4 @@
+import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { expect, longPress, open, test, openCards } from './fixtures';
 
@@ -192,4 +193,36 @@ test('the Quran button brings the mushaf back when you left the Quran there', as
   await expect(page).toHaveURL(/\/read$/);
   await pressInMushaf('القرآن');
   await expect(page).toHaveURL(/\/quran$/);
+});
+
+// Owner, 2026-12-23: two quick presses opened a page twice. Both presses land on the page underneath, which takes touches until
+// the new page is drawn (docs/plans/links-stay-in-tab.md).
+test.describe('quick presses', () => {
+  const links = (page: Page) => page.getByRole('link').filter({ visible: true });
+  const pressBoth = (first: Locator, second: Locator) => Promise.all([first, second].map(link => link.evaluate((each: HTMLElement) => each.click())));
+
+  for (const route of ['/people', '/hadith-book?book=forty', '/ayat-surah?surah=1', '/scenes', '/quizzes']) {
+    test(`two on one link of ${route} open its page once`, async ({ page }) => {
+      await open(page, route);
+      const link = links(page).first();
+      await expect(link).toBeVisible();
+      const from = page.url();
+      await pressBoth(link, link);
+      await expect(page).not.toHaveURL(from);
+      await page.goBack();
+      await expect(page).toHaveURL(from);
+    });
+  }
+
+  test('on two people open both, one above the other', async ({ page }) => {
+    await open(page, '/people');
+    await expect(links(page).nth(1)).toBeVisible();
+    const from = page.url();
+    await pressBoth(links(page).nth(0), links(page).nth(1));
+    await expect(page).toHaveURL(/\/person\?slug=/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/person\?slug=/);
+    await page.goBack();
+    await expect(page).toHaveURL(from);
+  });
 });

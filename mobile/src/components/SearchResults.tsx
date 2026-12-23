@@ -1,6 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { Pressable, View } from 'react-native';
-import { router } from 'expo-router';
 import { ArrowLeftRight, ChevronDown, ChevronLeft, HandHeart, History, List, NotebookPen, ScrollText, TextSearch, type LucideProps } from 'lucide-react-native';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { mukhtarHead } from '@shared/lexicon/mukhtar';
@@ -21,7 +20,7 @@ import { bookState, useBooks } from '@/lib/books';
 import { dhikrById, dhikrSaying } from '@shared/adhkar';
 import { tuhfaHalves, tuhfaVerse } from '@shared/tajwid/tuhfaText';
 import { storyChapterOf } from '@/lib/stories';
-import { openIntent as go, openMushaf, openProphetStory, goTo, openPerson, openBattle, openStory, openSahih, openWay, chapterWay } from '@/lib/ways';
+import { openIntent as go, openMushaf, openProphetStory, goTo, openPerson, openBattle, openStory, openSahih, openWay, chapterWay, pushPage } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useAfter } from '@/lib/hooks/useAfter';
 import { useDebounced } from '@/lib/hooks/useDebounced';
@@ -147,7 +146,7 @@ function HitRow({ hit, palette, onPick }: { hit: SearchHit; palette: Palette; on
         : hit.kind === 'mustalah' ? [hit.name, '', () => goTo({ pathname: '/hadith-terms', params: { term: hit.name } })]
           : hit.kind === 'opening' ? [hit.title, hit.label, () => goTo({ pathname: '/openings', params: { at: hit.id } })]
             : hit.kind === 'oath' ? [hit.place, hit.by, () => goTo({ pathname: '/oaths', params: { at: hit.id } })]
-              : [hit.name, '', () => router.push({ pathname: '/scene', params: { id: hit.id } })];
+              : [hit.name, '', () => pushPage({ pathname: '/scene', params: { id: hit.id } })];
       return (
         <TapRow role="link" style={row} onPress={act(open)}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{title}</Text>

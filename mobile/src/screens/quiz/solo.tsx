@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { router } from 'expo-router';
+import { pushPage } from '@/lib/ways';
 import { ArrowLeft, Play } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -66,7 +67,7 @@ export default function SoloSetup() {
     later.afterPaint(() => {
       setRun(startSolo(settings));
       setBuilding(false);
-      router.push('/quiz/play');
+      pushPage('/quiz/play');
     });
   };
   const replacing = useReplaceQuiz(start);
@@ -83,7 +84,7 @@ export default function SoloSetup() {
               {`لديك اختبار لم تُنهه، وصلت فيه إلى السؤال ${num(resumable.current + 1)} من ${num(resumable.questions.length)}.`}
             </Text>
             <Row>
-              <Button variant="primary" Icon={ArrowLeft} label="أكمله" onPress={() => router.push('/quiz/play')} />
+              <Button variant="primary" Icon={ArrowLeft} label="أكمله" onPress={() => pushPage('/quiz/play')} />
               <Button label="اتركه" onPress={() => setRun(null)} />
             </Row>
           </Card>

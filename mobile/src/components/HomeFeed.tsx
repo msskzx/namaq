@@ -120,6 +120,7 @@ import { cardsFor, sideKeys } from '@/lib/compare';
 import { ayahMushafWords, PAGES as MUSHAF_PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
 import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih, openMushaf, personWay, ayahWay, battleWay, storyWay, type Way } from '@/lib/ways';
+import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
 import { FEATURE_ICON, QUIZ_ICON } from './featureIcons';
@@ -412,7 +413,7 @@ function openAnswer(question: SoloQuestion) {
     const [a, b] = [question.compare.shown.key, question.compare.asked.key];
     return openIntent({ tab: 'compare', lead: Number(a.split(':')[0]), other: Number(b.split(':')[0]), ayat: [a, b] });
   }
-  if (question.map) return goTo({ pathname: '/atlas', params: { place: question.correctAnswer, at: String(Date.now()) } });
+  if (question.map) return goTo({ pathname: '/atlas', params: { place: question.correctAnswer, ...askedNow() } });
   if (question.family === PROPHET_STORY && nowPage('/prophets')) return openProphetStory(question.correctAnswer);
   const look = question.look;
   switch (look?.view) {
@@ -812,7 +813,7 @@ function BattleYearPost({ id, palette }: { id: string; palette: Palette }) {
   const slice = battleYearSlice(BATTLES, year);
   if (!slice) return null;
   const layer = slice.battles[0] ? layerOf(slice.battles[0]) : 'life';
-  const toYear = (at: number) => goTo({ pathname: '/atlas', params: { year: String(at), at: String(Date.now()) } });
+  const toYear = (at: number) => goTo({ pathname: '/atlas', params: { year: String(at), ...askedNow() } });
   const places = layer === 'life' ? atlasPins(BATTLES, 'life', year)
     : [...new Map(slice.battles.flatMap(battle => (battle.place ? [[battle.place.name, battle.place] as const] : []))).values()];
   return (
