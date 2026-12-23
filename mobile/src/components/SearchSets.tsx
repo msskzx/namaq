@@ -102,4 +102,18 @@ function People({ hits, onPick, palette }: Found) {
   return <PersonCards people={only('person', hits).flatMap(hit => findPerson(hit.slug) ?? [])} onPick={onPick} palette={palette} />;
 }
 
-export const SETS = { surah: Surahs, word: Words, lexicon: Roots, battle: Battles, sira: Stories, person: People };
+const SETS = ['surah', 'word', 'lexicon', 'battle', 'sira', 'person'] as const;
+type SetKind = typeof SETS[number];
+
+export const isSet = (kind: SearchKind): kind is SetKind => SETS.some(each => each === kind);
+
+export function HitSet({ kind, ...found }: Found & { kind: SetKind }) {
+  switch (kind) {
+    case 'surah': return <Surahs {...found} />;
+    case 'word': return <Words {...found} />;
+    case 'lexicon': return <Roots {...found} />;
+    case 'battle': return <Battles {...found} />;
+    case 'sira': return <Stories {...found} />;
+    case 'person': return <People {...found} />;
+  }
+}

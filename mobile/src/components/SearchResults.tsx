@@ -11,7 +11,7 @@ import TreeIcon from '@/components/TreeIcon';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 import AyahPlace, { PLACE_HEIGHT, PlaceBand } from '@/components/quran/text/AyahPlace';
 import LitAyat from '@/components/quran/text/LitAyat';
-import { SETS } from '@/components/SearchSets';
+import { HitSet, isSet } from '@/components/SearchSets';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { surahName } from '@/lib/compare';
 import { GROUP_MAX, searchApp, warmSearch, type AppGroup as SearchGroup, type AppHit as SearchHit, type AppKind as SearchKind } from '@/lib/searchAll';
@@ -52,13 +52,12 @@ export const GROUPS: Record<SearchKind, { title: string; Icon: (props: LucidePro
 
 const ayahLabel = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return `${surahName(surah)} ${num(ayah)}`; };
 
-type RowHit = Exclude<SearchHit, { kind: keyof typeof SETS }>;
+type RowHit = Exclude<SearchHit, { kind: Parameters<typeof HitSet>[0]['kind'] }>;
 
-const isRow = (hit: SearchHit): hit is RowHit => !(hit.kind in SETS);
+const isRow = (hit: SearchHit): hit is RowHit => !isSet(hit.kind);
 
 function Hits({ kind, hits, ...given }: { kind: SearchKind; hits: SearchHit[]; onPick?: () => void; palette: Palette }) {
-  const Set = kind in SETS ? SETS[kind as keyof typeof SETS] : undefined;
-  return Set ? <Set hits={hits} {...given} /> : hits.filter(isRow).map(hit => <HitRow key={hitKey(hit)} hit={hit} {...given} />);
+  return isSet(kind) ? <HitSet kind={kind} hits={hits} {...given} /> : hits.filter(isRow).map(hit => <HitRow key={hitKey(hit)} hit={hit} {...given} />);
 }
 
 function HitRow({ hit, palette, onPick }: { hit: RowHit; palette: Palette; onPick?: () => void }) {
