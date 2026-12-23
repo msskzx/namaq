@@ -1,9 +1,8 @@
-import { holdsTerms } from '../../../shared/quran/searchAll';
-import { normalizeWord } from '../../../shared/quran/normalize';
-import { keyOf } from '../../../src/lib/knowledge/evidence';
+import { holdsTerms } from '../quran/searchAll';
+import { normalizeWord } from '../quran/normalize';
 
 const placeQueries=new Map([
-  [keyOf('EVENT','first-pledge-of-aqaba'),{query:'العقبة بمنى',term:'العقبة'}],
+  [JSON.stringify(['EVENT','first-pledge-of-aqaba']),{query:'العقبة بمنى',term:'العقبة'}],
 ]);
 
 export function storyMatch(event:string,search:string,query:string){

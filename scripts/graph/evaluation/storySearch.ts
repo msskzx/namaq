@@ -1,4 +1,4 @@
-import { storyMatch } from '../assembly/storyMatch';
+import { storyMatch } from '../../../shared/stories/storyMatch';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';

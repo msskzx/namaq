@@ -1,6 +1,9 @@
 import {deepStrictEqual as equal} from 'node:assert';
 import {tarjamaOf} from '../../src/lib/model/tarjama';
 import {siyarPages} from '../../src/lib/model/siyarPages';
+import {writeHistory} from './assembly/phoneHistory';
+import {writeQuran} from './assembly/phoneQuran';
+import {writeHadith} from './assembly/phoneHadith';
 import {phoneBiographies} from './phoneBiographies';
 import {researchReading,readAnnotations} from './extraction/historyRecovery';
 import {mkdirSync,mkdtempSync,renameSync,rmSync} from 'node:fs';
@@ -103,11 +106,18 @@ async function buildPhone(){
     const path=join(dir,'content.sqlite');
     const db=new DatabaseSync(path);
     try{
-      db.exec('BEGIN; ALTER TABLE entity ADD COLUMN siyar TEXT CHECK(siyar IS NULL OR json_valid(siyar))');
+      db.exec('PRAGMA foreign_keys=ON; BEGIN; ALTER TABLE entity ADD COLUMN siyar TEXT CHECK(siyar IS NULL OR json_valid(siyar))');
       const insert=db.prepare('UPDATE entity SET siyar=? WHERE id=?');
       for(const [id,entry] of readings)if(entry&&insert.run(JSON.stringify(entry),id).changes!==1)throw Error('missing book entry '+id);
       db.exec('COMMIT');
       await phoneBiographies(db,profiles);
+      db.exec('BEGIN');
+      writeQuran(db);
+      writeHadith(db);
+      await writeHistory(db,subset,selection);
+      db.exec('COMMIT');
+      equal(db.prepare('PRAGMA foreign_key_check').all(),[]);
+      equal(db.prepare('PRAGMA quick_check').get()?.quick_check,'ok');
     }finally{db.close();}
     renameSync(path,join(root,'namaq.db'));
     console.log({target:header.target,build,entities:entities.length,profiles:profiles.length,relations:relations.length});

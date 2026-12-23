@@ -1,4 +1,4 @@
-import { storyMatch } from '../assembly/storyMatch';
+import { storyMatch } from '../../../shared/stories/storyMatch';
 import { bookPublication } from './bookPublication';
 import { holdsTerms } from '../../../shared/quran/searchAll';
 import { keyOf } from '../../../src/lib/knowledge/evidence';

@@ -1,4 +1,4 @@
-import { storyMatch } from '../assembly/storyMatch';
+import { storyMatch } from '../../../shared/stories/storyMatch';
 import type { DatabaseSync } from 'node:sqlite';
 import { holdsTerms } from '../../../shared/quran/searchAll';
 import type { StoryIndex } from '../assembly/stories';

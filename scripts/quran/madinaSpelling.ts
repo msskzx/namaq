@@ -10,9 +10,11 @@ const tokens = new RegExp(`(${[...spaced, '\\s+'].join('|')})`);
 const marks: Record<string, string> = { 'ًۭ': 'ٗ', 'ٌۭ': 'ٞ', 'ٍۢ': 'ٖ', 'ْ': 'ۡ', '۟': 'ْ', 'ی': 'ي', 'ک': 'ك', 'ࣰ': 'ٗ', 'ࣱ': 'ٞ', 'ࣲ': 'ٖ', 'ۤ': 'ٓ' };
 
 export function spellingFor(pages: MushafPage[]) {
-  const pageWords = new Set(pages
-    .flatMap(page => page.items.flatMap(item => 'line' in item ? item.line.filter((token): token is string => typeof token === 'string') : []))
-    .flatMap(word => [word.normalize('NFC'), word.replace(SIGNS, '').normalize('NFC')]));
+  return spellingForWords(pages.flatMap(page => page.items.flatMap(item => 'line' in item ? item.line.filter((token): token is string => typeof token === 'string') : [])));
+}
+
+export function spellingForWords(words: string[]) {
+  const pageWords = new Set(words.flatMap(word => [word.normalize('NFC'), word.replace(SIGNS, '').normalize('NFC')]));
   const printed = (word: string) => pageWords.has(word.normalize('NFC')) || pageWords.has(word.replace(SIGNS, '').normalize('NFC'));
   return (text: string) => text.split(tokens).map(word =>
     printed(word) ? word : display[word] ?? word.replace(/ًۭ|ٌۭ|ٍۢ|[ْ۟یکࣰࣱࣲۤ]/g, mark => marks[mark]).replace(SIGNS, '')).join('');

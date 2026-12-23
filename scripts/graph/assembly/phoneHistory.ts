@@ -1,0 +1,98 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import type { DatabaseSync } from 'node:sqlite';
+import { bukhariPlaces } from '../../../shared/battles/roster';
+import { loadIdentities } from '../../../src/lib/catalog/identity';
+import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
+import type { Provenance } from '../../../src/lib/catalog/types';
+import { keyOf } from '../../../src/lib/knowledge/evidence';
+import type { readerSelection } from './readerSelection';
+import type { Graph } from './records';
+
+type Citation = { passageAnchor: string; excerptArabic: string; sourceSlug: string; extractionUrl: string };
+type Claim = { key: string; citations?: Citation[] };
+
+function authoredSources() {
+  const root = 'data/history/batches';
+  const claims = new Map<string, Citation[]>();
+  for (const dir of readdirSync(root)) {
+    const batch: { claims: Claim[] } = JSON.parse(readFileSync(root + '/' + dir + '/batch.json', 'utf8'));
+    for (const claim of batch.claims) if (claim.citations) claims.set(claim.key, claim.citations);
+  }
+  return (keys: Provenance) => typeof keys === 'string' ? [] : keys.flatMap(key => {
+    const citations = claims.get(key);
+    if (!citations?.length) throw Error('Missing history presentation source ' + key);
+    return citations.map(({ passageAnchor, excerptArabic, sourceSlug, extractionUrl }) => ({
+      key, anchor: passageAnchor, quote: excerptArabic, book: sourceSlug, url: extractionUrl,
+    }));
+  });
+}
+
+function rosterNames(db: DatabaseSync, graph: Graph) {
+  const chapter = graph.chapters?.filter(c => c.book === 'bukhari').flatMap(c => c.said)
+    .find(text => text.includes('حُرُوفِ الْمُعْجَمِ') && text.includes('بِلَالُ بْنُ رَبَاحٍ'));
+  if (!chapter) throw Error('Missing Bukhari roster chapter');
+  const identities = loadIdentities();
+  const fullNames = db.prepare("SELECT value FROM fact WHERE subject=? AND predicate='name.full'");
+  const people = db.prepare("SELECT id, biography FROM entity WHERE kind='PERSON'").all().flatMap(row => {
+    const slug = JSON.parse(String(row.id))[1];
+    const label = identities.get(slug)?.name;
+    const facts = label ? [] : fullNames.all(String(row.id));
+    if (!label && facts.length !== 1) throw Error('Ambiguous history name ' + slug);
+    const name: string = label ?? JSON.parse(String(facts[0].value));
+    const profile = row.biography && JSON.parse(String(row.biography));
+    return [{ slug, name, profile }];
+  });
+  const positions = bukhariPlaces(chapter, people.map(({ slug, name, profile }) => ({
+    slug, name: profile?.name ?? name, nasab: profile?.nasab,
+  })));
+  const insert = db.prepare('INSERT INTO history_name VALUES (?,?,?)');
+  for (const { slug, name } of people) insert.run(keyOf('PERSON', slug), name, JSON.stringify(positions[slug]) ?? null);
+}
+
+export async function writeHistory(db: DatabaseSync, graph: Graph, selection: ReturnType<typeof readerSelection>) {
+  const catalog = await loadCatalog();
+  const sources = authoredSources();
+  const { reader } = selection.history;
+  const stories = new Map(selection.stories.reader.stories.map(s => [s.event, s]));
+  const reports = new Map(graph.witnesses?.flatMap(({ id, payload }) =>
+    'origin' in payload && payload.origin === 'catalog' ? [[id, payload] as const] : []));
+  db.exec(`
+    CREATE TABLE history_name(person TEXT PRIMARY KEY REFERENCES entity, name TEXT NOT NULL, bukhari TEXT) STRICT;
+    CREATE TABLE history_event(event TEXT PRIMARY KEY REFERENCES entity, label TEXT NOT NULL, category TEXT NOT NULL,
+      pin TEXT REFERENCES entity, pin_edge TEXT REFERENCES relation, presentation TEXT NOT NULL CHECK(json_valid(presentation))) STRICT;
+    CREATE TABLE history_mention(person TEXT NOT NULL REFERENCES entity, event TEXT NOT NULL REFERENCES history_event,
+      witness TEXT NOT NULL REFERENCES evidence, moment TEXT NOT NULL, PRIMARY KEY(person,event,moment)) STRICT;
+  `);
+  rosterNames(db, graph);
+  const insert = db.prepare('INSERT INTO history_event VALUES (?,?,?,?,?,?)');
+  const mention = db.prepare('INSERT INTO history_mention VALUES (?,?,?,?)');
+  const pins = Map.groupBy(reader.battlePlaces, p => p.event);
+  for (const item of [...catalog.events, ...catalog.battles]) {
+    const event = keyOf('EVENT', item.slug);
+    const facts = selection.events.events.get(event);
+    if (!facts) continue;
+    const story = stories.get(event);
+    const battle = item.kind === 'BATTLE' ? item : undefined;
+    const matches = pins.get(event) ?? [];
+    if (matches.length > 1) throw Error('Ambiguous map pin ' + event);
+    const pin = matches[0]?.place ?? (battle?.place ? keyOf('PLACE', battle.place.value) : null);
+    const engagement = battle?.fields?.engagement;
+    const grouping = engagement && !facts.some(f => f.predicate === 'event.kind')
+      ? { value: engagement.value, sources: sources(engagement.claims) } : undefined;
+    const heading = reader.passages.get(event);
+    const date = item.fields?.hijriYear;
+    const context = !heading && !reader.yearAccounts.has(event) && date && typeof date.claims !== 'string'
+      ? { year: date.value, sources: sources(date.claims) } : undefined;
+    insert.run(event, item.name, battle ? 'battle' : story ? 'story' : 'event', pin, matches[0]?.edge ?? null,
+      JSON.stringify({ grouping, heading, context }));
+    for (const report of story?.reports ?? []) {
+      const source = reports.get(report.witness);
+      if (!source || source.event !== event) throw Error('Missing story mention source ' + report.witness);
+      report.moments.forEach(({ id }, index) => {
+        for (const slug of new Set(source.moments[index].people)) {
+          mention.run(keyOf('PERSON', slug), event, report.witness, id);
+        }
+      });
+    }
+  }
+}
