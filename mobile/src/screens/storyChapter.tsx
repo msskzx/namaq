@@ -5,6 +5,7 @@ import { chapterLine, storyLine } from '@shared/stories/pages';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
+import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import PageTitle from '@/ui/PageTitle';
 import Ring from '@/ui/Ring';
 import TapRow from '@/ui/TapRow';
@@ -15,7 +16,7 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { storyChapterOf } from '@/lib/stories';
 import { back, openBattle, openStory } from '@/lib/ways';
 import { FEATURE_ICON } from '@/components/featureIcons';
-import ChapterScene, { SCENE_SHAPE } from '@/components/stories/ChapterScene';
+import ChapterScene from '@/components/stories/ChapterScene';
 
 export default function StoryChapterScreen() {
   const palette = usePalette();
@@ -32,7 +33,7 @@ export default function StoryChapterScreen() {
         <FlatList data={chapter.stories} keyExtractor={story => story.slug} onScroll={onScroll} scrollEventThrottle={16}
           contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}
           ListHeaderComponent={<>
-            <View style={{ width: '100%', aspectRatio: SCENE_SHAPE }}><ChapterScene chapter={name} /></View>
+            <View style={{ width: '100%', aspectRatio: PICTURE_SHAPE }}><ChapterScene chapter={name} /></View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
               <View style={{ flex: 1 }}>
                 <PageTitle text={name} />

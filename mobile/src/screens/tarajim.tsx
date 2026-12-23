@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import { pageWay } from '@/lib/ways';
+import { groupWay, pageWay } from '@/lib/ways';
+import { PICTURED_GROUPS } from '@shared/tarajimGroups';
 import { counted } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
@@ -9,12 +10,18 @@ import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
-import { searchPeople } from '@/lib/tarajim';
-import PersonRows from '@/components/tarajim/PersonRows';
+import { PROPHET, findPerson, searchPeople } from '@/lib/tarajim';
+import PersonCards, { PersonCard } from '@/components/tarajim/PersonCards';
+import ChapterScene from '@/components/stories/ChapterScene';
+import ReliefPicture from '@/components/battles/ReliefPicture';
+import PictureCard from '@/ui/PictureCard';
 import { ZoomTile } from '@/ui/IconTile';
 import { FEATURE_ICON } from '@/components/featureIcons';
 
-export function HubHeading({ text, palette }: { text: string; palette: Palette }) {
+const GRID = { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 } as const;
+const HALF = '48.5%';
+
+function HubHeading({ text, palette }: { text: string; palette: Palette }) {
   return <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16, textAlign: 'right', marginTop: 8 }}>{text}</Text>;
 }
 
@@ -27,6 +34,7 @@ export default function TarajimScreen() {
   useTabRetap('tarajim', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const [query, setQuery] = useState('');
   const found = useMemo(() => (query.trim() ? searchPeople(query) : []), [query]);
+  const prophet = findPerson(PROPHET);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث باسم أو كنية أو لقب', label: 'ابحث في التراجم' }} />
@@ -37,21 +45,25 @@ export default function TarajimScreen() {
             ? <Empty text="لا أحد بهذا الاسم في التراجم المضافة بعد" palette={palette} />
             : <>
                 <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{counted(found.length, ['ترجمة', 'ترجمتان', 'تراجم'])}</Text>
-                <PersonRows people={found} palette={palette} />
+                <PersonCards people={found} palette={palette} />
               </>
         ) : (
           <>
-            <ZoomTile way={pageWay('/people')} wide label="كل التراجم" line="بترتيب الكتاب، ومعها المجموعات كما جمعهم العلماء" Icon={FEATURE_ICON.person} palette={palette} />
-            <HubHeading text="السيرة والأحداث" palette={palette} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-              <ZoomTile way={pageWay('/stories')} label="قصص السيرة" Icon={FEATURE_ICON.stories} palette={palette} />
-              <ZoomTile way={pageWay('/atlas')} label="الغزوات والمعارك" Icon={FEATURE_ICON.battles} palette={palette} />
+            {prophet && <PersonCard person={prophet} palette={palette} />}
+            <View style={GRID}>
+              <PictureCard way={pageWay('/stories')} picture={<ChapterScene />} label="قصص السيرة" palette={palette} width={HALF} />
+              <PictureCard way={pageWay('/atlas')} picture={<ReliefPicture palette={palette} />} label="الغزوات والمعارك" palette={palette} width={HALF} />
+            </View>
+            <HubHeading text="الأعلام" palette={palette} />
+            <View style={GRID}>
+              <PictureCard way={pageWay('/people')} picture={<ChapterScene />} label="كل التراجم" palette={palette} width={HALF} />
+              {PICTURED_GROUPS.map(({ key, name }) => <PictureCard key={key} way={groupWay(key)} picture={<ChapterScene />} label={name} palette={palette} width={HALF} />)}
             </View>
             <HubHeading text="الصلات بينهم" palette={palette} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-              <ZoomTile way={pageWay('/nasab')} label="النسب" Icon={FEATURE_ICON.nasab} palette={palette} />
-              <ZoomTile way={pageWay('/between')} label="بين عدة أشخاص" Icon={FEATURE_ICON.ties} palette={palette} />
-              <ZoomTile way={pageWay('/life')} wide label="حياتهم جنبًا إلى جنب" line="قارن حياة اثنين أو أكثر عامًا بعام" Icon={FEATURE_ICON.life} palette={palette} />
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <ZoomTile way={pageWay('/nasab')} third label="النسب" Icon={FEATURE_ICON.nasab} palette={palette} />
+              <ZoomTile way={pageWay('/between')} third label="بين عدة أشخاص" Icon={FEATURE_ICON.ties} palette={palette} />
+              <ZoomTile way={pageWay('/life')} third label="حياتهم معًا" Icon={FEATURE_ICON.life} palette={palette} />
             </View>
           </>
         )}

@@ -1,0 +1,24 @@
+import type { ReactNode } from 'react';
+import { View, type DimensionValue } from 'react-native';
+import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
+import { Text } from '@/ui/Text';
+import Card from '@/ui/Card';
+import ZoomOpen from '@/ui/ZoomOpen';
+import type { Palette } from '@/lib/theme';
+import type { Way } from '@/lib/ways';
+
+export default function PictureCard({ way, picture, label, line, palette, width }: { way: Way; picture: ReactNode; label: string; line?: string; palette: Palette; width: DimensionValue }) {
+  return (
+    <View style={{ width }}>
+      <ZoomOpen way={way} fill>{open => (
+        <Card palette={palette} pad={0} clip onPress={open} accessibilityRole="link" style={{ flexGrow: 1 }}>
+          <View style={{ width: '100%', aspectRatio: PICTURE_SHAPE }}>{picture}</View>
+          <View style={{ paddingHorizontal: 12, paddingTop: 6, paddingBottom: 10 }}>
+            <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>{label}</Text>
+            {line ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{line}</Text> : null}
+          </View>
+        </Card>
+      )}</ZoomOpen>
+    </View>
+  );
+}
