@@ -1,5 +1,5 @@
 import { ayatOf, drawnRoute, reportHadith, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
-import { allStories } from './stories';
+import { allStories } from '@shared/history';
 import { once } from '@shared/once';
 
 export { ayatOf };

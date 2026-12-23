@@ -5,7 +5,7 @@ import { OATHS } from '@shared/quran/oaths';
 import { OPENING_CARDS } from '@shared/quran/openingKinds';
 import { OATH_ALL, SUYUTI_OATH_CARDS } from '@shared/quran/oathReadings';
 import { ayahSections, ORDER, type AyahSection } from './ayahPage';
-import { allStories } from './stories';
+import { allStories } from '@shared/history';
 import { allPeople } from './tarajim';
 import { inAyat } from './links';
 import { revealedIn } from '@shared/stories/story';

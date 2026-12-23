@@ -1,7 +1,7 @@
 import { savedBookText } from '../../../shared/bookText';
 import { deepStrictEqual as equal, ok } from 'node:assert';
 import { DatabaseSync } from 'node:sqlite';
-import { installHistory } from '../../../mobile/src/lib/graph/history';
+import { loadHistory } from '../../../mobile/src/lib/graph/history';
 import { graphEvents } from '../../../mobile/src/lib/graph/events';
 import { graphStories } from '../../../mobile/src/lib/graph/stories';
 import { allLife, allStories, BATTLES, PLACES } from '../../../shared/history';
@@ -11,7 +11,7 @@ import { nodeGraphDb } from './nodeGraphDb';
 
 export async function comparePhoneHistory(db: DatabaseSync) {
   const source = nodeGraphDb(db);
-  await installHistory(source);
+  await loadHistory(source);
   const stories = graphStories(source);
   const events = graphEvents(source);
   const directory = await events.all();

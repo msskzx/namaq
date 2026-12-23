@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { reportHadith } from '@shared/stories/story';
 import { ayatOf, storiesOfAyah, storiesOfHadith, storiesOfPerson, storyAyatOf } from './links';
-import { allStories } from './stories';
+import { allStories } from '@shared/history';
 import { findPerson } from './tarajim';
 
 describe('story navigation', () => {

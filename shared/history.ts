@@ -9,7 +9,7 @@ export const BATTLES: AppBattle[] = [];
 export const PLACES: Record<string, Place> = {};
 let current: History | undefined;
 
-export function provideHistory(data: History) {
+export function installHistory(data: History) {
   if (!data.stories.length || !data.battles.length || !Object.keys(data.life).length) throw Error('Incomplete phone history');
   BATTLES.splice(0, BATTLES.length, ...data.battles);
   for (const key of Object.keys(PLACES)) delete PLACES[key];

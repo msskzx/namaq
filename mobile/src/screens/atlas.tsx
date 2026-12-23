@@ -41,7 +41,7 @@ import { sourcesOf } from '@/ui/SourceLine';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, openBattle } from '@/lib/ways';
-import { BATTLES } from '@/lib/battles';
+import { BATTLES } from '@shared/history';
 import { MapFrame, Relief } from '@/components/battles/BattleMap';
 import MapMarks, { placeMarks, useNearCities } from '@/components/battles/MapMarks';
 import YearRuler, { stopTitle } from '@/components/battles/YearRuler';

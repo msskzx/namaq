@@ -3,7 +3,7 @@ import type { ChoiceQuestion } from '../../../../shared/quiz/choiceKinds';
 import { installSira } from '../../../../shared/quiz/sira';
 import { KIND_NAMES, type AppBattle, type AppCite, type AppCited, type AppPersonLink } from '../../../../shared/battles/battle';
 import { installQuotes } from '../../../../shared/hadith/siyarQuoteText';
-import { provideHistory, type History } from '../../../../shared/history';
+import { installHistory, type History } from '../../../../shared/history';
 import type { AppLife } from '../../../../shared/events/life';
 import type { GraphDb } from './db';
 import { graphEvents, type GraphEvent } from './events';
@@ -152,11 +152,11 @@ export async function readHistory(db: GraphDb): Promise<History> {
   return { battles, stories, places, life: lifeOf(records, stories, sources) };
 }
 
-export async function installHistory(db: GraphDb) {
+export async function loadHistory(db: GraphDb) {
   const views = await readHistory(db);
   const selected = await db.getAllAsync<{ record: string }>('SELECT record FROM history_quiz ORDER BY rowid');
   installSira(selected.map(row => JSON.parse(row.record, savedBookText) as ChoiceQuestion));
   const quotes = await db.getAllAsync<{ page: string; passages: string }>('SELECT page, passages FROM siyar_quote');
   installQuotes(Object.fromEntries(quotes.map(row => [row.page, JSON.parse(row.passages)])));
-  provideHistory(views);
+  installHistory(views);
 }
