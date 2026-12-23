@@ -39,9 +39,9 @@ const eventSql = `
 
 const properties = `
   SELECT json_group_array(json_object('id', f.id, 'predicate', f.predicate, 'value', json(f.value),
-    'evidence', (SELECT json_group_array(ref) FROM (
+    'evidence', json((SELECT json_group_array(ref) FROM (
       SELECT ref FROM citation WHERE property = f.id ORDER BY ordinal
-    ))))
+    )))))
   FROM (SELECT * FROM fact WHERE`;
 
 const linksSql = `
