@@ -79,7 +79,7 @@ export const PROPHET_STAGGER = 0.08;
 
 export const FILM_AT = { family: spokenAt('القُرَشِيُّ'), qurashi: spokenAt('القُرَشِيُّ'), rootsLit: spokenAt('القُرَشِيُّ') + 0.1, adawi: spokenAt('العَدَوِيُّ'), kunya: spokenAt('أَبُو'), abu: spokenAt('أَبُو'), hafs: spokenAt('حَفْصٍ'), companion: spokenAt('صَاحِبُ') } as const;
 
-type SiyarPage = readonly [volume: number, page: number];
+export type SiyarPage = readonly [volume: number, page: number];
 
 export const siyarBooks = (pages: readonly SiyarPage[]) => {
   const books = new Map<string, string[]>();
@@ -90,7 +90,7 @@ export const siyarBooks = (pages: readonly SiyarPage[]) => {
   return [...books].map(([book, at]) => ({ book, at: at.join('، ') }));
 };
 
-const siyarLine = (pages: readonly SiyarPage[]) => siyarBooks(pages).map(({ book, at }) => `${book} ${at}`).join(' · ');
+export const siyarLine = (pages: readonly SiyarPage[]) => siyarBooks(pages).map(({ book, at }) => `${book} ${at}`).join(' · ');
 
 export const SIYAR_PAGES = { nasab: [[1, 29], [4, 124], [4, 5], [4, 297], [6, 332]], kunya: [[3, 71]], khalifa: [[3, 79]] } as const satisfies Record<string, readonly SiyarPage[]>;
 

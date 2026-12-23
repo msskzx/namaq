@@ -1,0 +1,156 @@
+import { useMemo, useState } from 'react';
+import { useWindowDimensions, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import type { QuizSource } from '@shared/quiz/sources';
+import type { Caliph } from '@shared/scenes/caliphs';
+import { caliphSources } from '@shared/scenes/caliphSources';
+import { caliphTimeline, type CaliphTimeline } from '@shared/scenes/caliphText';
+import { RADI } from '@shared/scenes/umar';
+import Card from '@/ui/Card';
+import { StandardButton } from '@/ui/IconButton';
+import SourceLine, { sourcesOf } from '@/ui/SourceLine';
+import TapRow from '@/ui/TapRow';
+import { Text } from '@/ui/Text';
+import { useScreenReader } from '@/lib/hooks/useScreenReader';
+import { goTo, pushPage } from '@/lib/ways';
+import { CALIPH_ART, dark, ForcePalette, UI_FONT, type Palette } from '@/lib/theme';
+import { caliphFrame, type CaliphFrame } from './caliphs/frame';
+import { Nasab } from './caliphs/Nasab';
+import { go, GroundFade, part, type Shot } from './caliphs/parts';
+import { Sheet } from './caliphs/Sheet';
+import { COVER_SHOTS, NAME_SHOTS, SHOTS } from './caliphs/shots';
+import { sceneLine } from './umar/model';
+
+const STEP_PX = 64;
+const TURN_MOST = 0.9;
+const INTO = 3.4;
+const NEAR = 1;
+
+const openCaliph = (key: string) => pushPage({ pathname: '/scene', params: { id: key } });
+
+const filmStep = (seconds: readonly number[], now: number) => {
+  'worklet';
+  let left = now;
+  for (let step = 0; step < seconds.length; step++) {
+    if (left < seconds[step]) return step ? step - 1 + Math.min(1, left / Math.min(TURN_MOST, seconds[step])) : 0;
+    left -= seconds[step];
+  }
+  return seconds.length - 1;
+};
+
+function Names({ caliph, times, f, t, life, here }: { caliph: Caliph; times: CaliphTimeline; f: CaliphFrame; t: SharedValue<number>; life: SharedValue<number>; here: boolean }) {
+  const next = times.sheets[0].start;
+  const { Drawn, into } = NAME_SHOTS[caliph.key];
+  const shot: Shot = useMemo(() => ({ k: f.whole, t, life, from: 0, cue: {} }), [f.whole, t, life]);
+  const picture = useAnimatedStyle(() => {
+    const now = t.get();
+    return { opacity: 1 - (into ? part(now, next, 0.45, 0.8) : part(now, next, 0, 0.6)), transform: [{ scale: 1 + (into ? INTO : 0.05) * part(now, next, 0, 0.9) }] };
+  });
+  const names = useAnimatedStyle(() => { const now = t.get(); return { opacity: 1 - part(now, next, 0, 0.35), transform: [{ translateY: -f.H * 0.05 * go(now, next) }] }; });
+  const origin = into ? [into[0] * f.whole, into[1] * f.whole - f.wholeLift, 0] : undefined;
+  return (
+    <View pointerEvents="none" aria-hidden={!here} accessibilityElementsHidden={!here} importantForAccessibility={here ? 'auto' : 'no-hide-descendants'}
+      style={{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H, overflow: 'hidden' }}>
+      <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H, transformOrigin: origin }, picture]}>
+        <View style={{ position: 'absolute', left: 0, top: -f.wholeLift }}><Drawn {...shot} /></View>
+      </Animated.View>
+      <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }, names]}><Nasab caliph={caliph} times={times} f={f} t={t} /></Animated.View>
+    </View>
+  );
+}
+
+export default function CaliphScene({ caliph }: { caliph: Caliph }) {
+  const { film } = useLocalSearchParams<{ film?: string }>();
+  const filming = film === '1';
+  const reduced = useReducedMotion();
+  const reading = useScreenReader();
+  const quick = !filming && (reduced || reading);
+  const insets = useSafeAreaInsets();
+  const { width, height: screen } = useWindowDimensions();
+  const [height, setHeight] = useState(screen);
+  const ref = useAnimatedRef<Animated.ScrollView>();
+  const scroll = useScrollOffset(ref);
+  const life = useSharedValue(0);
+  const began = useSharedValue(-1);
+  const [step, setStep] = useState(0);
+  const times = useMemo(() => caliphTimeline(caliph), [caliph]);
+  const { rests, seconds, end } = times;
+  const f = useMemo(() => caliphFrame(width, height, filming, insets.top, insets.bottom), [width, height, filming, insets.top, insets.bottom]);
+  useFrameCallback(frame => {
+    if (began.get() < 0) began.set(frame.timestamp);
+    life.set((frame.timestamp - began.get()) / 1000);
+  }, !quick);
+  const stride = quick ? height : STEP_PX;
+  const stops = quick ? rests.length - 1 : end;
+  const t = useDerivedValue(() => {
+    if (filming) return filmStep(seconds, life.get());
+    const at = Math.max(0, Math.min(stops, scroll.get() / stride));
+    return quick ? rests[Math.round(at)] : at;
+  });
+  useAnimatedReaction(() => Math.round(t.get()), (now, before) => { if (now !== before) scheduleOnRN(setStep, now); });
+  const offsets = useMemo(() => Array.from({ length: stops + 1 }, (_, i) => i * stride), [stops, stride]);
+  const at = times.sheets.findLastIndex(sheet => step >= sheet.start - 1);
+  const { ground } = CALIPH_ART[caliph.key];
+  return (
+    <ForcePalette value={dark}>
+      <View style={{ flex: 1, backgroundColor: ground }} accessibilityLabel={at < 0 ? caliph.name : `${caliph.name}: ${caliph.pages[at].title.replace('\n', ' ')}`}
+        onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }}>
+        <Animated.ScrollView ref={ref} style={{ flex: 1 }} stickyHeaderIndices={[0]} showsVerticalScrollIndicator={false} scrollEnabled={!filming} snapToOffsets={offsets} snapToEnd={false} decelerationRate="fast">
+          <View style={{ width: f.W, height: f.H, backgroundColor: ground, overflow: 'hidden', direction: 'ltr' }}>
+            {times.sheets.map((sheet, i) => (Math.abs(i - at) <= NEAR ? <Sheet key={sheet.start} sheet={sheet} caliph={caliph.key} f={f} t={t} life={life} step={step} /> : null))}
+            {at <= 0 ? <Names caliph={caliph} times={times} f={f} t={t} life={life} here={step < times.sheets[0].start} /> : null}
+          </View>
+          <View style={{ height: stops * stride }} />
+        </Animated.ScrollView>
+        {filming ? null : (
+          <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center' }}>
+            <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
+          </View>
+        )}
+      </View>
+    </ForcePalette>
+  );
+}
+
+const CARD_RATIO = 5 / 4;
+const CARD_MOST_OF_SCREEN = 0.6;
+
+function Cover({ caliph, width, height }: { caliph: Caliph; width: number; height: number }) {
+  const { ground, ink, lit } = CALIPH_ART[caliph.key];
+  const sheet = useMemo(() => caliphTimeline(caliph).sheets.find(one => one.page.text === COVER_SHOTS[caliph.key])!, [caliph]);
+  const t = useSharedValue(sheet.end);
+  const life = useSharedValue(0);
+  const Drawn = SHOTS[sheet.page.text];
+  const k = width / 440;
+  const [first] = caliph.nasab;
+  const size = width * 0.15;
+  return (
+    <View style={{ width, height, backgroundColor: ground, overflow: 'hidden', direction: 'ltr' }}>
+      <View style={{ position: 'absolute', left: 0, top: Math.min(0, height * 0.82 - 500 * k) }}><Drawn k={k} t={t} life={life} from={sheet.start} cue={sheet.cue} /></View>
+      <GroundFade height={height} solid={0.18} fade={0.36} tone={ground} />
+      <View style={{ position: 'absolute', left: 16, right: 16, bottom: 8, alignItems: 'center' }}>
+        <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: sceneLine(size) * 0.8, color: ink, textAlign: 'center' }}>{first}<Text style={{ fontSize: size * 0.4 }}>{` ${RADI}`}</Text></Text>
+        <Text style={{ fontFamily: UI_FONT, fontSize: 20, lineHeight: 40, color: lit, textAlign: 'center' }}>{caliph.name.slice(first.length + 1)}</Text>
+      </View>
+    </View>
+  );
+}
+
+export function CaliphCard({ caliph, palette, width }: { caliph: Caliph; palette: Palette; width: number }) {
+  const { height: screen } = useWindowDimensions();
+  const sources: QuizSource[] = useMemo(() => caliphSources(caliph), [caliph]);
+  return (
+    <View style={{ gap: 6 }}>
+      <TapRow onPress={() => openCaliph(caliph.key)} role="link" label={`افتح مشهد ${caliph.name}`} style={{ flexDirection: 'column' }}>
+        <View style={{ gap: 10 }}>
+          <Card palette={palette} pad={0} clip bleed><Cover caliph={caliph} width={width} height={Math.min(width * CARD_RATIO, screen * CARD_MOST_OF_SCREEN)} /></Card>
+          <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{`${caliph.name} ${RADI}: ${caliph.about}`}</Text>
+        </View>
+      </TapRow>
+      <SourceLine sources={sourcesOf(sources)} palette={palette} />
+    </View>
+  );
+}

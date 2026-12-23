@@ -9,8 +9,8 @@ flowchart RL
   in0(["المشهد"]) --> me
   in1(["الرئيسية"]) --> me
   in2(["مدونتي"]) --> me
-  me -- "افتح الحديث كاملًا: ‹›" --> out0["حديث الصحيح"]
-  me -- "…" --> out1["المشهد"]
+  me -- "افتح مشهد ‹›" --> out0["المشهد"]
+  me -- "افتح الحديث كاملًا: ‹›" --> out1["حديث الصحيح"]
 ```
 
 ## Ways in
@@ -23,10 +23,11 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
+| `CaliphCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/CaliphScene.tsx:147](../../mobile/src/components/CaliphScene.tsx#L147) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:114](../../mobile/src/components/scenes/RahmanPage.tsx#L114) |
-| `ScenesScreen` | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:27](../../mobile/src/screens/scenes.tsx#L27) |
-|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:30](../../mobile/src/screens/scenes.tsx#L30) |
-|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:31](../../mobile/src/screens/scenes.tsx#L31) |
+| `ScenesScreen` | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:31](../../mobile/src/screens/scenes.tsx#L31) |
+|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:34](../../mobile/src/screens/scenes.tsx#L34) |
+|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:36](../../mobile/src/screens/scenes.tsx#L36) |
 
 ## Sheets
 

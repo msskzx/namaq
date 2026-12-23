@@ -1,5 +1,6 @@
 import { bareHadith } from '../hadith';
-import type { UmarText } from './umar';
+
+export type SceneSource = { book: 'bukhari' | 'muslim' | 'tirmidhi' | 'siyar'; n: number; opens: string; ends?: string };
 
 function find(source: string, words: string, from: number): number {
   const kept: number[] = [];
@@ -24,17 +25,18 @@ function endAfter(source: string, words: string, start: number): number {
 }
 
 const NUMBERED = /^[٠-٩]+ - /;
+const ISNAD_OPENINGS = ['حدثنا', 'حدثني', 'وقال عبدان أخبرني'];
 
-function isnadFrom(source: string, text: UmarText, start: number): string | undefined {
+function isnadFrom(source: string, text: SceneSource, start: number): string | undefined {
   if (text.book === 'siyar') return undefined;
   const line = source.lastIndexOf('\n', start) + 1;
   const head = source.slice(line, start);
   const isnad = head.replace(NUMBERED, '').replace(/[\s«"]+$/, '').trim();
-  if (!bareHadith(isnad).startsWith(bareHadith('حدثنا'))) throw new Error(`${text.book} ${text.n}: no printed isnad before «${text.opens}»`);
+  if (!ISNAD_OPENINGS.some(words => bareHadith(isnad).startsWith(words))) throw new Error(`${text.book} ${text.n}: no printed isnad before «${text.opens}»`);
   return isnad;
 }
 
-export function sliceUmarText(text: UmarText, source: string): { text: string; isnad?: string } {
+export function sliceSceneText(text: SceneSource, source: string): { text: string; isnad?: string } {
   const start = find(source, text.opens, 0);
   const end = text.ends ? endAfter(source, text.ends, start) : source.lastIndexOf('»');
   if (start < 0 || end <= start) throw new Error(`${text.book} ${text.n} does not hold «${text.opens}» … «${text.ends ?? '»'}»`);
