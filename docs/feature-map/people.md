@@ -28,7 +28,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `PersonRows` | (way) | [الترجمة](person.md) | [components/tarajim/PersonRows.tsx:19](../../mobile/src/components/tarajim/PersonRows.tsx#L19) |
+| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:22](../../mobile/src/components/tarajim/PersonCards.tsx#L22) |
 
 ## Sheets
 
