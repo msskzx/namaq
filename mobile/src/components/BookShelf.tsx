@@ -32,11 +32,10 @@ function footOf(book: Book, state: BookState, editing: boolean, fasila: string |
     return book.builtIn ? add('أظهر', Eye, 'أظهر') : add('نزّل', Download, size(book));
   }
   if (state === 'off') return book.builtIn ? null : add('نزّل', Download, size(book));
-  if (fasila) return { text: fasila, fasila: true };
-  return book.id === 'irab-words' ? { text: 'اضغط مطوّلًا على كلمة في المصحف' } : null;
+  return fasila ? { text: fasila, fasila: true } : null;
 }
 
-export function BookCard({ book, palette, editing, fasila, width }: { book: Book; palette: Palette; editing: boolean; fasila: string | null; width?: number }) {
+export function BookCard({ book, palette, editing, fasila = null, width }: { book: Book; palette: Palette; editing: boolean; fasila?: string | null; width?: number }) {
   const state = bookState(book.id);
   const open = book.kind === 'hadith' ? () => goTo({ pathname: '/hadith-book', params: { book: book.id } })
     : book.kind === 'lexicon' && state === 'on' ? () => goTo('/lexicon')
@@ -58,7 +57,7 @@ function ShelfFoot({ foot, palette }: { foot: NonNullable<Foot>; palette: Palett
   return (
     <View accessible accessibilityLabel={fasila ? `فاصلتك: ${text}` : text} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 4 }}>
       {fasila ? <FasilaIcon size={15} color={palette.accent} /> : null}
-      <Text numberOfLines={2} style={{ flexShrink: 1, color: fasila ? palette.ink : palette.muted, fontSize: 13, lineHeight: 20, textAlign: 'right' }}>{text}</Text>
+      <Text numberOfLines={1} style={{ flexShrink: 1, color: fasila ? palette.ink : palette.muted, fontSize: 13, textAlign: 'right' }}>{text}</Text>
     </View>
   );
 }

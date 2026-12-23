@@ -214,7 +214,7 @@
  },
  {
   "file": "mobile/src/components/BookShelf.tsx",
-  "line": 41,
+  "line": 40,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -228,7 +228,7 @@
  },
  {
   "file": "mobile/src/components/BookShelf.tsx",
-  "line": 42,
+  "line": 41,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -242,7 +242,7 @@
  },
  {
   "file": "mobile/src/components/BookShelf.tsx",
-  "line": 43,
+  "line": 42,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -256,7 +256,7 @@
  },
  {
   "file": "mobile/src/components/BookShelf.tsx",
-  "line": 44,
+  "line": 43,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -4430,7 +4430,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 35,
+  "line": 34,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -4443,7 +4443,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 44,
+  "line": 40,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": null,
