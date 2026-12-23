@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrange, crossings, relax, untidy } from './tiesLayout';
+import { arrange, crossings, mirrored, relax, untidy } from './tiesLayout';
 
 const square = new Map([['a', { x: 0, y: 0 }], ['b', { x: 100, y: 100 }], ['c', { x: 100, y: 0 }], ['d', { x: 0, y: 100 }]]);
 
@@ -57,4 +57,19 @@ describe('arrange', () => {
     }));
   });
 
+});
+
+describe('mirrored', () => {
+  const before = new Map([['top', { x: 180, y: 30 }], ['right', { x: 300, y: 200 }]]);
+  const over = new Map([['top', { x: 180, y: 370 }], ['right', { x: 60, y: 200 }], ['new', { x: 100, y: 30 }]]);
+
+  it('turns a new drawing over so that the people already drawn stay near their places (owner, 2026-12-23)', () => {
+    const now = mirrored(over, before, { width: 360, height: 400, upright: false });
+    expect([now.get('top'), now.get('right'), now.get('new')]).toEqual([{ x: 180, y: 30 }, { x: 300, y: 200 }, { x: 260, y: 370 }]);
+  });
+
+  it('never turns rows upside down, because their labels sit over the lower row', () => {
+    const now = mirrored(over, before, { width: 360, height: 400, upright: true });
+    expect([now.get('top')!.y, now.get('right')!.x]).toEqual([370, 300]);
+  });
 });

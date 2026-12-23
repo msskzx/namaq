@@ -607,9 +607,8 @@ test.describe('«رتّب سور الجزء» in a long juz', () => {
 });
 
 test('a quiz card shares as a video drawn on canvas: its words, then the answer, inside the safe band, at the pace picked (owner, 2026-12-21)', async ({ page }) => {
-  await open(page, '/quizzes');
-  await page.getByRole('link', { name: 'علوم القرآن' }).click();
-  await page.getByRole('radio', { name: 'ما المعنى؟', exact: true }).click();
+  // One question on every run: a long ayah has no video, so a random question failed whenever it drew one.
+  await open(page, '/quiz/science?id=quran&kind=MEANING&seed=7');
   await page.getByRole('button', { name: 'شارك البطاقة' }).click();
   await page.getByRole('button', { name: 'شارك كفيديو' }).click();
   await expect(page.getByRole('progressbar', { name: 'صنع الفيديو' })).toBeVisible({ timeout: 15_000 });

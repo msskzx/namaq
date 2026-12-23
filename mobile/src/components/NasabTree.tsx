@@ -14,9 +14,20 @@ import { Credit } from '@/components/Credit';
 import type { QuizSource } from '@shared/quiz/sources';
 import { useLinked } from '@/lib/linksOff';
 import { HoldTabSwipe } from '@/ui/TabSwipe';
+import Animated from 'react-native-reanimated';
+import LitEdge, { LitLine, type Light } from '@/ui/LitEdge';
+import { useCount, useTurn } from '@/lib/hooks/useTurn';
+import { LONGEST, riseOf, type Rise } from '@/lib/nasabRise';
 
 const LINE = 1.5;
 const MIN_SCALE = 0.5;
+const WAIT = 350;
+const MEET = 360;
+const LENGTH = WAIT + LONGEST + MEET;
+const STEM = [0.3, 0.25] as const;
+const BAR = [0.55, 0.25] as const;
+const JOIN = [0.8, 0.2] as const;
+const WHOLE = [0.3, 0.7] as const;
 
 function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palette; linked: boolean; scale: number }) {
   const slug = node.people[0];
@@ -32,22 +43,35 @@ function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palet
   );
 }
 
-type Tree = { palette: Palette; linked: boolean; scale: number };
+type Lights = Light & Rise & { color: string; meeting: NasabNode };
+type Tree = { palette: Palette; linked: boolean; scale: number; lights?: Lights };
+
+function Lit({ lights, son, father, share: [from, length], grows = 'up' }: { lights?: Lights; son: NasabNode; father: NasabNode; share: readonly [number, number]; grows?: 'up' | 'left' | 'right' }) {
+  const start = lights?.reached.get(son);
+  const end = lights?.reached.get(father);
+  if (!lights || start === undefined || end === undefined) return null;
+  return <LitLine light={lights} from={WAIT + start + (end - start) * from} length={(end - start) * length} color={lights.color} grows={grows} />;
+}
 
 function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tree }) {
-  const { palette, scale } = tree;
+  const { palette, scale, lights } = tree;
+  const reached = (at: NasabNode) => { const when = lights?.reached.get(at); return when === undefined ? undefined : WAIT + when; };
   const stem = { width: LINE, height: 16 * scale, backgroundColor: palette.muted, alignSelf: 'center' as const };
   const run = [node];
   while (run[run.length - 1].children.length === 1) run.push(run[run.length - 1].children[0]);
   const last = run[run.length - 1];
+  const centre = (last.children.length - 1) / 2;
+  const first = (father: NasabNode) => father.children.reduce((a, b) => ((reached(b) ?? 0) < (reached(a) ?? 0) ? b : a));
   const at = (i: number) => [path, ...run.slice(1, i + 1).map(n => n.key)].join('/');
   return (
     <View style={{ alignItems: 'center' }}>
       {run.map((father, i) => (
         <View key={`${i}:${father.key}`} style={{ alignItems: 'center' }}>
-          <Box node={father} palette={palette} linked={tree.linked} scale={scale} />
-          {father.children.length > 0 && <View style={stem} />}
-          {father.children.length === 1 && <View style={{ ...stem, height: stem.height + LINE }} />}
+          <LitEdge light={lights} from={reached(father)} color={lights?.color ?? palette.muted} meeting={father === lights?.meeting}>
+            <Box node={father} palette={palette} linked={tree.linked} scale={scale} />
+          </LitEdge>
+          {father.children.length === 1 && <View style={{ ...stem, height: 2 * stem.height + LINE }}><Lit lights={lights} son={father.children[0]} father={father} share={WHOLE} /></View>}
+          {father.children.length > 1 && <View style={stem}><Lit lights={lights} son={first(father)} father={father} share={JOIN} /></View>}
         </View>
       ))}
       {last.children.length > 1 && (
@@ -55,10 +79,14 @@ function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tre
           {last.children.map((child, i) => (
             <View key={child.key} style={{ alignItems: 'center', paddingHorizontal: 4 * scale }}>
               <View style={{ flexDirection: 'row', alignSelf: 'stretch', height: LINE, marginHorizontal: -4 * scale }}>
-                <View style={{ flex: 1, backgroundColor: i === 0 ? 'transparent' : palette.muted }} />
-                <View style={{ flex: 1, backgroundColor: i === last.children.length - 1 ? 'transparent' : palette.muted }} />
+                <View style={{ flex: 1, backgroundColor: i === 0 ? 'transparent' : palette.muted }}>
+                  {i > 0 && <Lit lights={lights} son={child} father={last} share={BAR} grows={i <= centre ? 'left' : 'right'} />}
+                </View>
+                <View style={{ flex: 1, backgroundColor: i === last.children.length - 1 ? 'transparent' : palette.muted }}>
+                  {i < last.children.length - 1 && <Lit lights={lights} son={child} father={last} share={BAR} grows={i < centre ? 'left' : 'right'} />}
+                </View>
               </View>
-              <View style={stem} />
+              <View style={stem}><Lit lights={lights} son={child} father={last} share={STEM} /></View>
               <Branch node={child} path={`${at(run.length - 1)}/${child.key}`} tree={tree} />
             </View>
           ))}
@@ -89,8 +117,9 @@ function Fitted({ tallest, palette, children }: { tallest?: number; palette: Pal
   );
 }
 
-export function NasabTree({ slugs, palette, meetings: showMeetings = true, linked: asked, text: withText = true, start = 'drawing', inCard = false, tallest, credit }: { slugs: string[]; palette: Palette; meetings?: boolean;
+export function NasabTree({ slugs, palette, meetings: showMeetings = true, linked: asked, text: withText = true, start = 'drawing', inCard = false, tallest, credit, lit = inCard }: { slugs: string[]; palette: Palette; meetings?: boolean;
   inCard?: boolean;
+  lit?: boolean;
   tallest?: number;
   credit?: QuizSource[];
   linked?: boolean;
@@ -104,6 +133,9 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   const inside = useInsideCard();
   const lines = useMemo(() => slugs.filter(s => findPerson(s)).map(s => ({ slug: s, line: lineOf(findPerson(s)!, allPeople()) })), [slugs]);
   const roots = useMemo(() => nasabTree(lines), [lines]);
+  const rises = useMemo(() => new Map(lit && lines.length > 1 ? roots.map(root => [root, foldTop(root).start] as const).filter(([, meeting]) => meeting.children.length > 0).map(([root, meeting]) => [root, { ...riseOf(meeting), meeting }]) : []), [lit, lines, roots]);
+  const drawing = shown === 'drawing' || (!withText && !single);
+  const { box, at, turn } = useTurn(useCount(slugs.join()), LENGTH, { id: inCard ? `nasab ${slugs.join()}` : undefined, still: !rises.size });
   if (lines.length === 0) return null;
   const meetings = showMeetings ? lines.slice(1).map(other => {
     const first = lines[0];
@@ -112,14 +144,14 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   }) : [];
   const chain = (slug: string, line: Parameters<typeof chainOf>[1], to: number) => chainOf(findPerson(slug)!, line, to);
   const sources = [...new Set(lines.flatMap(({ line }) => line.map(n => n.from)))].map(s => findPerson(s)?.fullName).filter(f => !!f);
-  const tree = (scale: number): Tree => ({ palette, linked, scale });
+  const tree = (scale: number, root: NasabNode): Tree => { const rise = rises.get(root); return { palette, linked, scale, lights: rise && { at, turn, ...rise, color: palette.ties.lineage } }; };
   const bodyText = { color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const };
-  const body = <>
-    {shown === 'drawing' || (!withText && !single) ? roots.map((root, r) => {
+  const bodyOf = (own: boolean) => <>
+    {drawing ? roots.map((root, r) => {
       const { above, start: top } = lines.length > 1 && !opened.includes(root.key) ? foldTop(root) : { above: [], start: root };
       const id = `${r}:${root.key}`;
       return (
-        <Fitted key={`${slugs.join(',')}|${id}`} tallest={tallest} palette={palette}>{scale => (
+        <Animated.View key={`${slugs.join(',')}|${id}`} ref={own && r === 0 ? box : undefined} collapsable={false}><Fitted tallest={tallest} palette={palette}>{scale => (
           <View style={{ alignItems: 'center' }}>
             {above.length > 0 && <>
               <Card palette={palette} node pad={[6 * scale, 12 * scale]} accessibilityRole="button" accessibilityLabel={`أظهر الآباء فوق ${top.name}: ${above.length}`}
@@ -128,9 +160,9 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
               </Card>
               <View style={{ width: LINE, height: 16 * scale, backgroundColor: palette.muted }} />
             </>}
-            <Branch node={top} path={id} tree={tree(scale)} />
+            <Branch node={top} path={id} tree={tree(scale, root)} />
           </View>
-        )}</Fitted>
+        )}</Fitted></Animated.View>
       );
     }) : meetings.length > 0 ? meetings.map(({ a, b, at }) => (
       <Card key={b.slug} palette={palette} gap={6}>
@@ -152,11 +184,12 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
     )}
     {!inCard && <Credit facts={sources} first={credit} note={NASAB_NOTE} palette={palette} />}
   </>;
+  const body = bodyOf(true);
   return <>
     {withText && !single && <Tabs palette={palette} label="كيف يُعرض النسب" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} fill />}
     {inside ? body : (
-      <CardWithRow uncapped="home" palette={palette} gap={10} bleed={shown === 'drawing' || (!withText && !single)} row={
-        <CardShare label="شارك النسب" head={<ShareHead title={slugs.map(slug => personName(findPerson(slug)!)).join(' و')} sub="النسب" palette={palette} />} palette={palette} gap={10}>{body}</CardShare>}>
+      <CardWithRow uncapped="home" palette={palette} gap={10} bleed={drawing} row={
+        <CardShare label="شارك النسب" head={<ShareHead title={slugs.map(slug => personName(findPerson(slug)!)).join(' و')} sub="النسب" palette={palette} />} palette={palette} gap={10}>{bodyOf(false)}</CardShare>}>
         {body}
       </CardWithRow>
     )}
