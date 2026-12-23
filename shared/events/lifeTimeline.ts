@@ -29,6 +29,8 @@ export function lifeCitations(item: LifeItem) {
     ref.cite === other.cite && ref.text === other.text && ref.url === other.url))];
 }
 
+export const readingCites = (reading: LifeItem['others'][number]) => [...new Set(reading.refs.map(ref => ref.cite))];
+
 export const lifeSources = (items: LifeItem[]): QuizSource[] => uniqueSources(items.flatMap(item => [...item.refs, ...item.yearRefs]).map(citeSource));
 
 export const LIFE_FILTERS: { kinds: LifeKind[]; label: string }[] = [
