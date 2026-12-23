@@ -50,8 +50,8 @@ export default function Cover({ label, onPress, lines, under, color, width, fade
   const title = titleLines(lines, { top: TITLE_TOP, width: width - 2 * INNER - 14, height: starAt - STAR - TITLE_TOP - 5 }, middle);
   const gold = COVER_ART.gold;
   return (
-    <Tap onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'link' : 'image'} accessibilityLabel={label}
-      style={({ pressed }) => ({ width, height, borderRadius: 4, overflow: 'hidden', backgroundColor: color, opacity: pressed ? 0.6 : faded ? 0.5 : 1 })}>
+    <Tap onPress={onPress} accessibilityRole={onPress ? 'link' : 'image'} accessibilityLabel={label} accessibilityValue={{ text: under.join('، ') }}
+      style={({ pressed }) => ({ width, height, borderRadius: 4, overflow: 'hidden', backgroundColor: color, opacity: pressed && onPress ? 0.6 : faded ? 0.5 : 1 })}>
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
         <Rect x={FRAME} y={FRAME} width={width - 2 * FRAME} height={height - 2 * FRAME} fill="none" stroke={gold} strokeWidth={1.4} />
         <Rect x={INNER} y={INNER} width={width - 2 * INNER} height={height - 2 * INNER} fill="none" stroke={gold} strokeWidth={0.7} />
