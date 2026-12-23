@@ -21,7 +21,7 @@ import { useKeyboardShown } from '@/lib/keyboard';
 import { type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
 import { goTo } from '@/lib/ways';
-import Card, { CardWithRow, UnderCard, useCardRow, useInsideCard } from '@/ui/Card';
+import Card, { CardWithRow, UnderCard, useCardRow } from '@/ui/Card';
 import OpenButton from '@/ui/OpenButton';
 import { BlankBoxes } from './quran/text/WriteBoxes';
 import { useWriteBlanks, type WriteBlanks } from './recite/useRecite';
@@ -45,8 +45,6 @@ export function treeBlanks(question: TreeQuestion): WriteBlank[] {
   const nodes = branchNodes(question.tree);
   return nodes.flatMap((node, index) => isAsked(question, index) ? [writeBlank(index, node.words, node.children.length > 0)] : []);
 }
-
-const QUESTION_ABOVE = { borderTopWidth: 0 };
 
 type MatrixRow = { leaf: Branch; path: number[]; words: string[]; before: string[]; ayahKeys: string[] };
 
@@ -76,14 +74,13 @@ export function MatrixInputs({ question, values, hints, write, palette, names }:
   const rows = useMemo(() => rowsOf(question.tree, question.prefixes ?? []), [question.tree, question.prefixes]);
   const nodes = useMemo(() => branchNodes(question.tree), [question.tree]);
   const blanks = useMemo(() => treeBlanks(question), [question]);
-  const inside = useInsideCard();
   return (
     <View style={{ gap: 10, paddingHorizontal: 12, paddingVertical: 8 }}>
-      {rows.map(({ leaf, path, words, before, ayahKeys }, row) => {
+      {rows.map(({ leaf, path, words, before, ayahKeys }) => {
         const spans = shownAyat(leaf, words);
         const label = ayahKeys.map(key => ayatLabel(spans[key], names)).join(' · ');
         return (
-          <Card key={`${path.join('-')}:${ayahKeys[0]}`} palette={palette} pad={10} gap={2} style={inside && row === 0 ? QUESTION_ABOVE : undefined}>
+          <Card key={`${path.join('-')}:${ayahKeys[0]}`} palette={palette} pad={10} gap={2}>
             {label ? <Text style={{ color: palette.muted, fontSize: 13 }}>{label}</Text> : null}
             <AyahFlow row color={palette.ink} menu={false}>
               {before.length > 0 && <AyahWords>{before.join(' ')}</AyahWords>}

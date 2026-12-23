@@ -162,11 +162,11 @@ test('the bar is Quran, hadith, home, tarajim and quizzes, and the mushaf opens 
 
 // Owner, 2026-12-02: on a Sahih hadith «من أخرجه» is a list; the hadith itself is marked and does not open itself, the
 // other books open theirs, and the Forty is named like every book, «الأربعين النووية ١». No line over the list (owner, 2026-12-03) and nothing of ours, such as «بعضه».
-test.describe('with al-Bukhari downloaded', () => {
+test.describe('with al-Bukhari enabled', () => {
   test.use({ seed: { 'books-saved': ['bukhari'] } });
 
   test('a Sahih hadith lists the books al-Nawawi names, its own row marked', async ({ page }) => {
-    await page.route(bookUrl('bukhari'), route => route.fulfill({ path: 'data/hadith/sahih/bukhari.json' }));
+    await page.route(bookUrl('bukhari'), route => route.abort());
     await open(page, '/hadith-sahih?book=bukhari&n=1');
     await expect(page.getByText('هذا الحديث', { exact: true })).toBeVisible();
     await expect(page.getByText(/ذكرها النووي|كما ذكر/)).toHaveCount(0);
@@ -180,19 +180,18 @@ test.describe('with al-Bukhari downloaded', () => {
   });
 });
 
-// Owner, 2026-12-07 (release plan, «ناقص أو فارغ»): a hadith the app links to opened as a page holding only the download
-// card. Every linked hadith now ships with the app (shared/data/hadith/sahihLinked.json), so its page shows it in full with
-// the download offer above it (owner chose, 2026-12-07); a hadith nothing links to still asks for the book.
-test('a linked Sahih hadith opens in full before its book is downloaded', async ({ page }) => {
+test('a linked Sahih hadith opens in full while its book is hidden', async ({ page }) => {
   await page.route(bookUrl('bukhari'), route => route.abort());
   await open(page, '/hadith-sahih?book=bukhari&n=1149');
   await expect(page.getByRole('heading', { name: 'صحيح البخاري ١١٤٩' })).toBeVisible();
   await expect(page.getByText(/حَدِّثْنِي بِأَرْجَى/).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/لتقرأ ما قبل هذا الحديث وما بعده/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'نزّل الكتاب' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'أظهر الكتاب' })).toBeVisible();
   await open(page, '/hadith-sahih?book=bukhari&n=2');
-  await expect(page.getByRole('button', { name: 'نزّل الكتاب' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'أظهر الكتاب' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'صحيح البخاري ٢' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'أظهر الكتاب' }).click();
+  await expect(page.getByRole('heading', { name: 'صحيح البخاري ٢' })).toBeVisible();
 });
 
 // Owner, 2026-12-21: Dimad's story drew Muslim 868 as speaker bubbles while the hadith's own page showed only text. The

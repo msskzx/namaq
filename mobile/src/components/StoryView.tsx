@@ -17,7 +17,7 @@ import Tabs from '@/ui/Tabs';
 import { drawnReport, reportHadith, reportLines, reportSlots, speakerChip } from '@shared/stories/story';
 import OpenButton from '@/ui/OpenButton';
 import { SahihHead } from '@/components/Sahih';
-import { SAHIH } from '@/lib/sahih';
+import { sahihIndex } from '@/lib/sahih';
 import { STORY_MODES, type StoryMode } from '@shared/hadith';
 import HadithStudio from '@/components/HadithStudio';
 import { StoryHero } from '@/components/Hero';
@@ -60,7 +60,7 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
       {drawing || studio ? <People people={story.people} tints={tints} more={more} palette={palette} /> : <People people={story.people} palette={palette} />}
       {drawn ? <Tabs label="طريقة العرض" options={STORY_MODES} value={mode} onChange={setMode} palette={palette} fill /> : null}
     </View>
-    {hadith ? <View style={{ gap: 14, marginTop: 10 }}><SahihHead book={SAHIH[hadith.book]} n={hadith.n} palette={palette} />{card}</View> : card}
+    {hadith ? <View style={{ gap: 14, marginTop: 10 }}><SahihHead book={sahihIndex(hadith.book)} n={hadith.n} palette={palette} />{card}</View> : card}
     {story.ayat.map(ayat => (
       <Fragment key={ayat.from}>
         <CardWithRow palette={palette}><StoryAyat ayat={ayat} palette={palette} alone /></CardWithRow>

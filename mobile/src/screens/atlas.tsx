@@ -55,7 +55,7 @@ const CARDS = 200;
 const CARD_PEEK = 30;
 const MOST_ZOOM = 8;
 const PIN_BEFORE_TAP = 600;
-const KINDS = (['ghazwah', 'sariyyah', 'battle'] as const).filter((kind: DotKind) => BATTLES.some(battle => dotKind(battle.kind?.value) === kind));
+const kinds = () => (['ghazwah', 'sariyyah', 'battle'] as const).filter((kind: DotKind) => BATTLES.some(battle => dotKind(battle.kind?.value) === kind));
 
 type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
 
@@ -262,7 +262,7 @@ export default function AtlasScreen() {
       </View>
       <YearRuler marks={marks} picked={stop} onPick={pickStop} palette={palette} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 }}>
-        <KindLegend kinds={KINDS} palette={palette} />
+        <KindLegend kinds={kinds()} palette={palette} />
         <Legend palette={palette} />
       </View>
       {unplaced ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text>
@@ -276,7 +276,7 @@ export default function AtlasScreen() {
         <IconButton Icon={PaletteIcon} name="مفتاح الألوان" onPress={() => setKeyOpen(open => !open)} expanded={keyOpen} on={keyOpen} />
       </View>
       {keyOpen && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 }}>
-        <KindLegend kinds={KINDS} palette={palette} />
+        <KindLegend kinds={kinds()} palette={palette} />
         <Legend palette={palette} />
       </View>}
       {unplaced ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text> : null}

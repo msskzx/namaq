@@ -12,10 +12,13 @@ Keep these questions open until the corresponding reader comparison passes or th
 
 ## Phone checks before cutover
 
-The app web export passed 499 of 501 UI tests. Both failures repeated with one worker. An isolated export from main at `2dbc8949a` reproduced both failures using the same repository dependencies. That run preceded the People pilot.
+The migrated app passed all 502 UI tests on the web export, including the saved comparison. The iOS export packaged the same 223 MiB database as the fresh build. Physical phone checks remain open.
 
-- [ ] [Home feed](../../../e2e/app/cardLines.spec.ts). The test expects a line above the first inner card after the prompt. [QuizTree](../../../mobile/src/components/QuizTree.tsx) explicitly removes that line. Both runs showed Yusuf 109. Commit `b23db07a9c` records the decision to draw rules only between verses.
-- [ ] [Party quiz](../../../e2e/app/party.spec.ts). The host expected three correct answers. At least one field contained one word where two were required on both builds. The cause could be the input helper or the app. Check typing and submission separately before changing either.
+Before migration the app web export passed 499 of 501 UI tests. Both failures repeated with one worker. An isolated export from main at `2dbc8949a` reproduced both failures using the same repository dependencies. That run preceded the People pilot.
+
+- [x] [Home feed](../../../e2e/app/cardLines.spec.ts). The shared card now draws the divider above the first verse when a prompt precedes it. This changes the exception in `b23db07a9c`.
+- [x] [Party quiz](../../../e2e/app/party.spec.ts). A late update containing the first word replaced both typed words. The input now recognizes its previous edit and keeps the newer word. The host and guest completed three consecutive runs.
+- [x] [Saved comparison](../../../e2e/app/drawingCards.spec.ts). A saved comparison opens both biographies after the feed drops a pair. The comparison no longer shows the Isra as a shared event for Jabir and Anas.
 
 ## Publication decisions
 
@@ -82,7 +85,11 @@ See the [results and reproduction steps](offline.md).
 
 ## Effects of the dashboard corrections
 
-- [ ] The phone lists Jabir ibn Abdullah for the Isra and Abd al-Rahman ibn Awf for Salamah at Dhu Qarad. The graph omits both links in line with the dashboard. Jabir and Anas ibn Malik consequently have no remaining shared event in their timelines. Omit this suggestion when regenerating the list. Check how a previously saved pair opens. Keep both people accessible individually.
+- [ ] The [phone history reader](../../../mobile/src/lib/graph/history.ts) returns 862 timeline entries. Of the previous 840, 838 retain their dates or undated status. The two held mentions are listed below. The graph adds eight entries for Badr and sixteen across seven stories. Check the three people discussed in `ubaydullah-counsels-uthman` in particular. Each has a cited passage. Their appearance in the account does not imply physical attendance.
+- [ ] Fourteen battles have different list positions. Main sorted even undated battles by hidden, unreviewed years. The graph sorts by cited year and puts undated battles last in Arabic name order. Check the feed and atlas with this order.
+- [ ] Saqifah (11 AH) and Amwas (18 AH) keep their authored placement and its citations separately from direct year assertions. Check how the phone distinguishes contextual dates. Jamal uses the selected heading in Siyar 3/252.
+
+- [ ] The phone lists Jabir ibn Abdullah for the Isra and Abd al-Rahman ibn Awf for Salamah at Dhu Qarad. The graph omits both links in line with the dashboard. Jabir and Anas ibn Malik consequently have no remaining shared event in their timelines. The feed omits the suggestion. The saved comparison still opens.
 - [ ] Thawban’s computed lineage stops at his own name. The old line continued with «جحدر». Keep the two reported fathers available with their sources. All existing kinship questions still resolve.
 
 ## Existing dashboard decisions

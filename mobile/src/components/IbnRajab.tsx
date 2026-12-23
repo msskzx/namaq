@@ -9,10 +9,10 @@ import Folded from '@/ui/Folded';
 import SizeEase from '@/ui/SizeEase';
 import Reference from '@/ui/Reference';
 import type { Palette } from '@/lib/theme';
-import { FORTY, shamelaPage } from '@/lib/hadith';
+import { fortyCollection, shamelaPage } from '@/lib/hadith';
 
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' as const });
-export const rajabPlace = (paragraph: Pick<RajabParagraph, 'volume' | 'page'>) => `${FORTY.books.ibnrajab.title}، ${num(paragraph.volume)}/ ${num(paragraph.page)}`;
+export const rajabPlace = (paragraph: Pick<RajabParagraph, 'volume' | 'page'>) => `${fortyCollection().books.ibnrajab.title}، ${num(paragraph.volume)}/ ${num(paragraph.page)}`;
 
 function Paragraphs({ paragraphs, palette }: { paragraphs: RajabParagraph[]; palette: Palette }) {
   const mark = (volume: number, page: number) => <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'left' }}>{`${num(volume)}/ ${num(page)}`}</Text>;
@@ -47,7 +47,7 @@ export default function IbnRajab({ chapter, only, palette }: { chapter: RajabCha
   const shown = whole ? chapter.paragraphs : opening;
   const first = shown[0];
   const last = shown[shown.length - 1];
-  const book = FORTY.books.ibnrajab;
+  const book = fortyCollection().books.ibnrajab;
   return (
     <View style={{ gap: 8 }}>
       <SizeEase><Paragraphs paragraphs={shown} palette={palette} /></SizeEase>

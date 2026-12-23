@@ -22,7 +22,7 @@ import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { HADITH, hadithUnit } from '@/lib/hadith';
+import { hadithUnits, hadithUnit } from '@/lib/hadith';
 import { reportSceneItem } from '@shared/drawingCards';
 import SaveButton from '@/ui/SaveButton';
 
@@ -91,7 +91,7 @@ export default function HadithUnitScreen() {
         )}
         {!isSharh && hadith.map(report => {
           const drawing = mode !== 'text' && report.scenes.length > 0;
-          const scene = reportSceneItem(HADITH.units, view.id, report.id);
+          const scene = reportSceneItem(hadithUnits(), view.id, report.id);
           const saves = scene ? { kind: 'hadith-scene' as const, item: scene, text: `${view.book}: ${view.bab ?? view.kitab ?? ''}` } : undefined;
           const words = drawing && mode === 'studio' ? <HadithStudio told={{ unit: view, report }} title={view.bab || view.book} source={view.book} palette={palette} /> : drawing ? <DrawnReport report={{ unit: view, report }} chips={false} palette={palette} /> : <UnitWords unit={view} report={report} palette={palette} />;
           return (

@@ -589,7 +589,7 @@ test.describe('with Maqayis al-Lugha downloaded', () => {
   test.use({ seed: { 'books-saved': ['maqayis'] } });
 
   test("a word's page and the dictionary entry page show Ibn Faris's whole entry on the root, without the editor's notes (owner, 2026-12-04)", async ({ page }) => {
-    await page.route(bookUrl('maqayis'), route => route.fulfill({ path: 'data/books/maqayis.json' }));
+    await page.route(bookUrl('maqayis'), route => route.abort());
     await open(page, '/words');
     await page.getByLabel('ابحث عن كلمة في القرآن').fill('برم');
     await page.getByRole('button', { name: /^مُبۡرِمُون، / }).click();

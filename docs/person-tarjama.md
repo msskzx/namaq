@@ -24,8 +24,8 @@ entry says is read here. The sketch is `/mnt/project-files/person-sections/tarja
 - Pages 535–549 of volume 6 are missing from our copy, so the book stops at page 534, in the middle of entry 140.
 - `src/lib/model/siyarBook.test.ts` checks every page word for word, a contents row for every numbered entry, and the
   first page of every person whose «ترجمته» the app shows.
-- `npm run model:app-people` writes `shared/data/tarajim/tarjama.json` through `scripts/model/buildTarjama.ts`. The
-  phone reads it only when a person page asks for it (`shared/lazyDataFiles.json`).
+- `npm run phone:db` attaches each selected entry to its person in the SQLite database.
+  [The biography reader](../mobile/src/lib/tarjama.ts) opens it when the person page asks for it.
 - An entry runs from its heading to the next entry's heading: the next numbered heading in the Siyar's own volumes,
   and the next «[- …]» chapter heading in the caliphs' volume.
 - Al-Dhahabi often leads into the next entry with a whole line before its heading, such as «وَأَخُوْهُ:» or

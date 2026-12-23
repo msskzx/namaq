@@ -1,13 +1,10 @@
 # How data reaches the app
 
-Every fact is written by hand in a file under `data/`, once, and everything
-the app reads is built from those files. The plan behind this is
-[docs/plans/data-pipeline/plan.md](plans/data-pipeline/plan.md).
-
-The [research tools](../scripts/graph/README.md) run by hand. Their tests read
-history batches, catalog entries and battle files that change as the model
-takes over. Automatic checks exclude `scripts/graph/` and `src/lib/knowledge/`.
-The glossary stays in the production checks.
+On the migration branch, [the phone build](../scripts/graph/APP.md) reads the authored
+records and pinned editions, validates the graph and selects Preview revisions.
+CI builds one SQLite file and tests the phone readers against it. The
+[research exports](../scripts/graph/README.md) run separately. See the
+[data plan](plans/data-pipeline/plan.md) for the publication rules.
 
 **The model** under `data/works/` holds the books' own words cut into spans,
 with mentions, identifications and assertions pointing at them. **Entities**
@@ -26,10 +23,12 @@ flowchart TB
     history["data/history/<br/>sources, pages"]
   end
 
-  authoring --> checks["schemas, model:check,<br/>catalog:validate, history:validate"]
-  checks --> sqlite["npm run data:check<br/>(throwaway SQLite)"]
-  sqlite --> build["builders<br/>(data/build-manifest.json)"]
-  build --> app["files the app reads<br/>(scripts/build/appFiles.ts)"]
+  authoring --> graph["Build and validate the graph"]
+  books["Pinned editions"] --> graph
+  graph --> selected["Select Preview revisions"]
+  selected --> sqlite["scripts/graph/phone.ts<br/>namaq.db"]
+  sqlite --> readers["mobile/src/lib/installContent.ts"]
+  readers --> app["Pages, search, feed and quizzes"]
 ```
 
 ## The website databases
@@ -457,8 +456,8 @@ Sahih report, whose number a CHECK holds), `story_person` (a person the story na
 moment names them; `speaks` for a turn's speaker) and `story_ayah` (one row per ayah of a recited or revealed range, with
 the person it was revealed about). A range that runs backwards becomes one `from..to` row that no ayah matches, so
 `data:check` refuses it. The view `link_end` gives each link from both ends, and `appLinks` groups it into
-`shared/data/links.json`. The file holds only the links the app reads (story with person, hadith and ayah); battle, place
-and utterance links had no reader and left it (owner, 2026-12-12: website-only data goes); rosters live in `battles.json`.
+`shared/data/links.json`. The comparison tests keep this file. The phone now builds both directions from the selected
+stories in [links.ts](../mobile/src/lib/links.ts) and reads rosters from the graph.
 
 **Person ties** (data plan step 6, PR 3): the view `person_tie` is each stated kin tie (`CHILD_OF`, `SIBLING_OF`,
 `MARRIED`, `PATERNAL_COUSIN`, not `REJECTED`) whose two mentions read as people. A mention reads as a person through its
@@ -491,8 +490,7 @@ Preview revisions for [one SQLite file](../scripts/graph/phone.ts). When the res
 the bundle. Restart Metro after a rebuild. The app opens the content database read-only. Personal data lives separately.
 
 The graph writer checks the selected entities, facts, relationships and supporting evidence after reopening
-the database. It verifies the People presentation before replacing the previous file. The remaining startup assets
-are listed in [appDataFiles.json](../shared/appDataFiles.json) until their callers move. The catalog build
+the database. It verifies the People presentation before replacing the previous file. The catalog build
 database still serves the remaining builders. It is never packaged as a second phone database.
 
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
