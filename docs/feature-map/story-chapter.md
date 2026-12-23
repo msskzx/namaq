@@ -9,6 +9,7 @@ flowchart RL
   in0(["البحث"]) --> me
   in1(["القرآن"]) --> me
   in2(["قصص السيرة"]) --> me
+  in3(["صفحة الموضع"]) --> me
   me -- "صفحة الغزوة" --> out0["الغزوة"]
   me -- "…" --> out1["القصة"]
 ```
@@ -18,6 +19,7 @@ flowchart RL
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [قصص السيرة](stories.md)
+- [صفحة الموضع](place.md)
 
 ## What it opens
 

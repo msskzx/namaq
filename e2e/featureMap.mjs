@@ -55,6 +55,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/story-chapter`, name: 'باب من قصص السيرة', section: 'التراجم', from: [['قصص السيرة', '‹اسم الباب›']], sample: `?name=${encodeURIComponent('غزوة بدر')}` },
   { file: `${IN_EVERY_TAB}/story`, name: 'القصة', section: 'التراجم', from: [['باب من قصص السيرة', '‹اسم القصة›']], sample: '?slug=islam-of-dimad' },
   { file: `${IN_EVERY_TAB}/battle`, name: 'الغزوة', section: 'التراجم', from: [['الغزوات والمعارك', '‹اسم الغزوة›']], sample: '?slug=badr' },
+  { file: `${IN_EVERY_TAB}/place`, name: 'صفحة الموضع', section: 'التراجم', from: [['الغزوة', 'صفحة الموضع']], sample: '?name=بدر' },
   { file: `${IN_EVERY_TAB}/atlas`, name: 'الغزوات والمعارك', section: 'التراجم', from: [['التراجم', 'الغزوات والمعارك']] },
   { file: `${IN_EVERY_TAB}/nasab`, name: 'النسب', section: 'التراجم', from: [['التراجم', 'النسب']] },
   { file: `${IN_EVERY_TAB}/between`, name: 'بين عدة أشخاص', section: 'التراجم', from: [['التراجم', 'بين عدة أشخاص']] },

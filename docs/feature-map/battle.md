@@ -6,7 +6,8 @@
 flowchart RL
   me["الغزوة"]
   style me stroke-width:3px
-  me -- "…" --> out0["الترجمة"]
+  me -- "صفحة الموضع" --> out0["صفحة الموضع"]
+  me -- "…" --> out1["الترجمة"]
 ```
 
 ## Ways in
@@ -23,6 +24,7 @@ flowchart RL
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [الغزوات والمعارك](atlas.md)
+- [صفحة الموضع](place.md)
 - [قصص السيرة](stories.md)
 - [باب من قصص السيرة](story-chapter.md)
 - [بين عدة أشخاص](between.md)
@@ -32,6 +34,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
+| `HeadBody` | صفحة الموضع | [صفحة الموضع](place.md) | [components/BattleView.tsx:33](../../mobile/src/components/BattleView.tsx#L33) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:121](../../mobile/src/components/battles/BattleParts.tsx#L121) |
 
 ## Sheets

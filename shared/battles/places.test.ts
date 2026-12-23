@@ -1,6 +1,7 @@
 import { BATTLES } from '../history';
 import { describe, expect, it } from 'vitest';
-import { GEONAMES, LANDMARKS, PLACES } from './places';
+import { placeWords } from '../hadith/reportText';
+import { GEONAMES, LANDMARKS, placeQuote, PLACES } from './places';
 
 describe('the places on the battle maps', () => {
   const shown = Object.keys(PLACES);
@@ -18,6 +19,10 @@ describe('the places on the battle maps', () => {
         expect(ref.url, key).toMatch(/^https:\/\/shamela\.ws\/book\/\d+\/\d+$/);
       });
     });
+  });
+
+  it('opens every place page with the words of a book of places it can name', () => {
+    shown.forEach(key => expect(() => placeWords(placeQuote(PLACES[key].refs)!), key).not.toThrow());
   });
 
   it('takes every pin from GeoNames records it links, never from coordinates of our own', () => {

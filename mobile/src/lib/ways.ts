@@ -120,6 +120,7 @@ export const ayahWay = (key: string, at?: string, word?: number, scholar?: strin
   ({ pathname: '/ayah', params: { key, ...(at ? { at } : {}), ...(word !== undefined ? { word: String(word) } : {}), ...(scholar ? { scholar } : {}) } });
 export const personWay = (slug: string): Way => ({ pathname: '/person', params: { slug } });
 export const battleWay = (slug: string): Way => ({ pathname: '/battle', params: { slug } });
+export const placeWay = (name: string): Way => ({ pathname: '/place', params: { name } });
 export const storyWay = (slug: string): Way => ({ pathname: '/story', params: { slug } });
 export const chapterWay = ({ name, stories }: StoryChapter): Way => (stories.length === 1 ? storyWay(stories[0].slug) : { pathname: '/story-chapter', params: { name } });
 export const groupWay = (title: string): Way => ({ pathname: '/people', params: { title } });
@@ -149,4 +150,5 @@ export const openSahih = (book: SahihSlug, n: number) => goTo(sahihWay(book, n))
 
 export const openPerson = (slug: string) => goTo(personWay(slug));
 export const openBattle = (slug: string) => goTo(battleWay(slug));
+export const openPlace = (name: string) => goTo(placeWay(name));
 export const openStory = (slug: string) => goTo(storyWay(slug));

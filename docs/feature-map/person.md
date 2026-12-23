@@ -43,6 +43,7 @@ flowchart RL
 - [حديث الصحيح](hadith-sahih.md)
 - [القصة](story.md)
 - [كل التراجم](people.md)
+- [صفحة الموضع](place.md)
 - [التراجم](tarajim.md)
 
 ## What it opens

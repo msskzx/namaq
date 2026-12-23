@@ -50,3 +50,18 @@ test('a passage shared by the battle kind and date appears once with its attribu
   await expect(page.getByText(/قدم رسول الله صلى الله عليه وسلم من عمرة القضاء/)).toHaveCount(1);
   await expect(page.getByText(/وقال يونس بن بكير، عن ابن إسحاق.*فليرتض المسلمون رجلا/)).toBeVisible();
 });
+
+// Owner, 2026-12-23: a place has its own page, with the cards the app already shows elsewhere and their pictures.
+test('a battle leads to the page of its place, whose cards open every battle that was there', async ({ page }) => {
+  const placed = BATTLES.filter(battle => battle.place);
+  const { slug, place } = placed.find(battle => placed.filter(other => other.place!.name === battle.place!.name).length > 1)!;
+  const there = placed.filter(battle => battle.place!.name === place!.name);
+  await open(page, `/battle?slug=${slug}`);
+  await shown(page.getByRole('button', { name: 'صفحة الموضع' })).click();
+  await expect(shown(page.getByRole('heading', { name: place!.name, exact: true }))).toBeVisible();
+  await expect(shown(page.getByText(place!.quote!.text))).toBeVisible();
+  for (const battle of there) await expect(shown(page.getByRole('link').filter({ hasText: battle.name })).first()).toBeVisible();
+  const other = there.find(battle => battle.slug !== slug)!;
+  await shown(page.getByRole('link').filter({ hasText: other.name })).first().click();
+  await expect(page).toHaveURL(new RegExp(`/battle\\?slug=${other.slug}$`));
+});
