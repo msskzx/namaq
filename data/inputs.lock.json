@@ -94,7 +94,7 @@
     "url": "https://quranpedia.net/dumps/tafsir-book-3.json.gz",
     "sha256": "75dea6d514ed67ec94f5b340d6440fe1211afbabfd18e0aae5a6d940ef1f3465",
     "gzip": true,
-    "what": "Tafsir al-Sa'di, quranpedia dump. The host replaced the 2026-08-10 copy with 2026-12-22: picture links, and Quran quotes corrected in four passages (12:101, 25:63-77, 43:33-35, 54:23-32)"
+    "what": "Tafsir al-Sa'di, quranpedia dump. The host replaced the 2026-08-10 copy with 2026-12-22: picture links, and Quran quotes corrected in four passages (12:101, 25:63-77, 43:33-35, 54:23-32); scripts/quran/buildTafsirSadi.ts keeps the printed book's words in 25:63-77 (p. 588) and 54:23-32 (p. 826)"
   },
   "quranpedia-tafsir-book-346": {
     "url": "https://quranpedia.net/dumps/tafsir-book-346.json.gz",

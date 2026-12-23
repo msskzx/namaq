@@ -21,6 +21,8 @@ The dump has no piece numbered for 42 pages of the book (117, 125, 139–140, 16
 
 The build then walks every passage against Shamela in 60-letter steps and prints any run of Shamela text the passages lack, past the volume title pages it removes on purpose. On 2026-11-15 it printed none.
 
+Kept as printed: the 2026-12-22 dump corrects Quran quotes in four passages. In two of them the slip is in the book itself, so the build puts the printed words back (`AS_PRINTED`): 25:63–77, p. 588, «وجعلناهم أئمة» where the dump has «وجعلنا منهم أئمة» (32:24), and 54:23–32, p. 826, «قالت رسلهم» where the dump has «قالت لهم رسلهم» (14:11). Both pages were read on 2026-12-23 in scans of al-Luwayhiq's edition, [al-Risala 1423/2002](https://archive.org/details/000243_201807) and [al-Obeikan 1422/2001](https://archive.org/details/WAQ81997WAQ), and Shamela's copy agrees. No scan of the 1420/2000 printing was found. If a later dump changes these words again, the build stops. The other two corrections stay: 12:101 «وَلِيِّيذ» and 43:33–35 «فَضَّةٍ» were slips of the file, not of the print.
+
 Left as the dump has them: three quotes with broken marks (10:37 opens a quote with a brace and never closes it, 23:72 has a quote and its prose swapped, 76:28 doubles a brace), and a few lines starting with a number that look like the author's own notes.
 
 ## Display
