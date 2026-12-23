@@ -1,9 +1,9 @@
-export const predicates = ["name.full","name.kunya","name.laqab","name.variant","appearance","virtue","born.year","born.month","born.day","died.year","died.month","died.day","died.place","died.age","islam.age","CHILD_OF","MARRIED","PARTICIPATED_IN","ABSENT_FROM","KILLED_IN","INJURED_IN","CAPTURED_IN","title","EXPLAINS_AYAH","is-sahabi","sex","PATERNAL_COUSIN","SIBLING_OF","COMPANION_OF","ABOUT_AYAH","REVEALED_ABOUT","office","event.year","event.month","event.day","event.kind","event.place","event.force.muslims","event.force.others","event.killed.muslims","event.killed.others","event.captives.others"] as const;
+export const predicates = ["name.full","name.kunya","name.laqab","name.variant","appearance","virtue","born.year","born.month","born.day","died.year","died.month","died.day","died.place","died.age","islam.age","CHILD_OF","MARRIED","PARTICIPATED_IN","ABSENT_FROM","KILLED_IN","INJURED_IN","CAPTURED_IN","title","EXPLAINS_AYAH","is-sahabi","sex","PATERNAL_COUSIN","SIBLING_OF","COMPANION_OF","ABOUT_AYAH","REVEALED_ABOUT","office","event.year","event.month","event.day","event.kind","event.place","event.force.muslims","event.force.others","event.killed.muslims","event.killed.others","event.captives.others","place.type","location.description","latitude","longitude","location.precision","event.type"] as const;
 export const predicateMetadata = {
-  "name.full": {"kind":"property","shape":"spans","domain":"people","adr":"0022","from":["PERSON"],"to":[],"token":"NAME_FULL"},
+  "name.full": {"kind":"property","shape":"spans","domain":"people","adr":"0022","from":["PERSON","PLACE"],"to":[],"unitFrom":["PERSON"],"token":"NAME_FULL"},
   "name.kunya": {"kind":"property","shape":"spans","domain":"people","adr":"0022","from":["PERSON"],"to":[],"token":"NAME_KUNYA"},
   "name.laqab": {"kind":"property","shape":"spans","domain":"people","adr":"0022","from":["PERSON"],"to":[],"token":"NAME_LAQAB"},
-  "name.variant": {"kind":"property","shape":"spans","domain":"people","adr":"0022","from":["PERSON"],"to":[],"token":"NAME_VARIANT"},
+  "name.variant": {"kind":"property","shape":"spans","domain":"people","adr":"0022","from":["PERSON","PLACE"],"to":[],"unitFrom":["PERSON"],"token":"NAME_VARIANT"},
   "appearance": {"kind":"property","shape":"spans","domain":"people","adr":"0022","from":["PERSON"],"to":[],"token":"APPEARANCE"},
   "virtue": {"kind":"property","shape":"spans","domain":"people","adr":"0022","from":["PERSON"],"to":[],"token":"VIRTUE"},
   "born.year": {"kind":"property","shape":"parsed","domain":"people","adr":"0027","from":["PERSON"],"to":[],"token":"BORN_YEAR"},
@@ -22,7 +22,7 @@ export const predicateMetadata = {
   "KILLED_IN": {"kind":"relation","shape":"object","domain":"history","adr":"0013","from":["PERSON"],"to":["EVENT"],"token":"KILLED_IN"},
   "INJURED_IN": {"kind":"relation","shape":"object","domain":"history","adr":"0013","from":["PERSON"],"to":["EVENT"],"token":"INJURED_IN"},
   "CAPTURED_IN": {"kind":"relation","shape":"object","domain":"history","adr":"0013","from":["PERSON"],"to":["EVENT"],"token":"CAPTURED_IN"},
-  "title": {"kind":"property","shape":"classified","domain":"people","adr":"0025","from":["PERSON"],"to":[],"token":"TITLE"},
+  "title": {"kind":"property","shape":"classified","domain":"people","adr":"0025","from":["PERSON"],"to":[],"projectsTo":"name.laqab","token":"TITLE"},
   "EXPLAINS_AYAH": {"kind":"relation","shape":"reserved","domain":"quran","adr":"0026","from":["HADITH","COMMENTARY"],"to":["AYAH"],"token":"EXPLAINS_AYAH"},
   "is-sahabi": {"kind":"property","shape":"classified","domain":"people","adr":"0025","from":["PERSON"],"to":[],"token":"IS_SAHABI"},
   "sex": {"kind":"property","shape":"classified","domain":"people","adr":"0022","from":["PERSON"],"to":[],"token":"SEX"},
@@ -42,5 +42,11 @@ export const predicateMetadata = {
   "event.killed.muslims": {"kind":"property","shape":"parsedOrSpans","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_KILLED_MUSLIMS"},
   "event.killed.others": {"kind":"property","shape":"parsedOrSpans","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_KILLED_OTHERS"},
   "event.captives.others": {"kind":"property","shape":"parsedOrSpans","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_CAPTIVES_OTHERS"},
+  "place.type": {"kind":"property","shape":"classified","domain":"history","adr":"0039","from":["PLACE"],"to":[],"unitFrom":[],"values":["بلدة","بئر","جزيرة","جبل","مدينة","واد"],"token":"PLACE_TYPE"},
+  "location.description": {"kind":"property","shape":"spans","domain":"history","adr":"0039","from":["PLACE"],"to":[],"unitFrom":[],"token":"LOCATION_DESCRIPTION"},
+  "latitude": {"kind":"property","shape":"parsed","domain":"history","adr":"0039","from":["PLACE"],"to":[],"unitFrom":[],"token":"LATITUDE"},
+  "longitude": {"kind":"property","shape":"parsed","domain":"history","adr":"0039","from":["PLACE"],"to":[],"unitFrom":[],"token":"LONGITUDE"},
+  "location.precision": {"kind":"property","shape":"classified","domain":"history","adr":"0039","from":["PLACE"],"to":[],"unitFrom":[],"values":["approximate","exact"],"token":"LOCATION_PRECISION"},
+  "event.type": {"kind":"property","shape":"classified","domain":"history","adr":"0039","from":["EVENT"],"to":[],"unitFrom":[],"values":["APPOINTMENT","BATTLE","BIRTH","CONSTRUCTION","CORRESPONDENCE","DEATH","DELEGATION_ARRIVAL","EMBRACED_ISLAM","GAVE_BIRTH","GHAZWAH","HIJRA","HIJRA_HABASHA","INJURY","LIBERATED","MARRIAGE","MET","PILGRIMAGE","PLEDGE","PRAYER","REVELATION","SARIYYAH","SERMON","SIEGE","TRAVEL","TREATY","VISIT"],"token":"EVENT_TYPE"},
 } as const;
-export const glossaryHashes = {"display":"216ffdd4236c47b75e4e7298e8feb636c73bee739d46741de1ba77db540c8476","extraction":"147cdb606db0f58b22db248b81f2ca864e0e3a6859d7d702a3321a7584203179","meaning":"ec3bd134720140597fa7e8963c88603c7455aea4f9fa8d315fb5aee0328ea6b6","revisions":"7592d3758f9214f8e50408a1bbf3f062736bbe6d7dfcea50e1a2d44b33a0502f"} as const;
+export const glossaryHashes = {"display":"f8f06409db268a2fe2af8f371d85d6917bf3ffc4b35a6f83eda3dfe02bd75b03","extraction":"4f63c7cbf149409f6c1c38fece9e2d6125df40a4d450bddd3bb06cb639b1f86e","meaning":"0aa37dbc2536356986036081f6775e8b898f4a1c39c6e18d5c5315e993774621","values":"d10b3e7dfb8d7b66378c022ad962400a5a39f7f9a3cdd28b9d8deaad25dd1aae","revisions":"e31614a51ddfa07401840acadae57c3ad4d0d94e3a0c047eb2351017759c6205"} as const;

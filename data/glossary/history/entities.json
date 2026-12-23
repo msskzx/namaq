@@ -29,7 +29,7 @@
     "kind": "entity",
     "domain": "history",
     "label": "مكان",
-    "definition": "Place with a sourced locator",
+    "definition": "Named geographical feature, site or region identified by a source. Coordinates are optional.",
     "adr": "0039",
     "revision": 1,
     "status": "active",

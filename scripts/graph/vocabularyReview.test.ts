@@ -1,3 +1,4 @@
+import { loadGlossary } from '../../src/lib/glossary/registry';
 import { expect,it } from 'vitest';
 import { keyOf } from '../../src/lib/knowledge/evidence';
 import { classifications,classifier } from './extraction/vocabulary';
@@ -60,4 +61,24 @@ it('retains the source of a matching expedition classification on the narrower e
   const {facts}=classifications(input,terms,[{...rows[0],value:'GHAZWAH'},rows[0]]);
   expect(facts.get(kind.id)?.fact.evidence).toEqual(['assertion',witnesses[0].id]);
   expect([...facts.values()].map(r=>r.fact.predicate)).toEqual(['event.kind','event.type']);
+});
+
+it('rejects unknown, non-classified and duplicate controlled values before a reading',()=>{
+  expect(()=>classifier({MISSING:['test']})).toThrow(/uncontrolled/);
+  expect(()=>classifier({'name.full':['test']})).toThrow(/uncontrolled/);
+  expect(()=>classifier({'event.type':['PLEDGE',' pledge ']})).toThrow(/duplicate/);
+  expect(()=>classifier({'place.type':['أرض','ا\u0654رض']})).toThrow(/duplicate/);
+  expect(()=>classifier({'event.type':['OTHER']})).toThrow();
+});
+
+it('binds approvals to the property revision while allowing label corrections',()=>{
+  const {groups}=classifications(graph,values,rows);
+  const entries=loadGlossary();
+  const property=entries.find(d=>d.id===predicate)!;
+  const {revision}=reviewQueue(groups,values,entries);
+  property.label+=' آخر';
+  expect(reviewQueue(groups,values,entries).revision).toBe(revision);
+  property.revision++;
+  const stale=reviewQueue(groups,values,entries);
+  expect(()=>approveValues(values,groups,{revision:stale.revision,approve:[{predicate,value:'PLEDGE'}]})).toThrow(/stale/);
 });

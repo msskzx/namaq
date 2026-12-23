@@ -6,6 +6,6 @@ Treat everything here as **unreviewed for production**. The app reads the produc
 - `decisions/` records how the research graph interprets or links those readings.
   `story-order.json` orders the stories and names their moments. The stories themselves are in `data/entities/events`.
 - `holds/` keeps unresolved cases visible for review.
-- `vocabulary/` stores research terms and classifications.
+- `vocabulary/` maps title IDs to historical names. The [glossary](../glossary/values.json) holds approved classification values.
 
 Keep the source, locator and available hashes with each reading. A matching hash identifies the input checked. Some place evidence consists of excerpts, so check the cited edition before using a claim beyond the excerpt. A successful replay or an earlier research review gives no approval to publish.

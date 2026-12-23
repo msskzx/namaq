@@ -1,23 +1,25 @@
+import type { Vocabulary } from './values';
 import { createHash } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
-import { loadGlossary, registry } from '../../src/lib/glossary/registry';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { byDefinitionId, loadRegistry, registry } from '../../src/lib/glossary/registry';
 import type { Definition } from '../../src/lib/glossary/schema';
 
 const hash = (data: unknown) => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 
-export function fingerprints(entries: Definition[]) {
-  const rows = entries.toSorted((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+export function fingerprints(entries: Definition[], values: Vocabulary = {}) {
+  const rows = entries.toSorted(byDefinitionId);
   return {
     display: hash(rows.map(row => [row.id,row.label,'reverseLabel' in row && row.reverseLabel])),
     extraction: hash(rows.filter(row => row.kind === 'vocabulary').map(row =>
       [row.id,row.predicate,row.include,row.exclude,row.context,row.handler])),
     meaning: hash(rows.filter(row => row.kind !== 'vocabulary').map(row =>
       Object.fromEntries(Object.entries(row).filter(([key]) => !['label','reverseLabel','revision'].includes(key))))),
+    values: hash(Object.keys(values).sort().map(id => [id,values[id]])),
     revisions: hash(rows.map(row => [row.id,row.revision])),
   };
 }
 
-export function generate(input: Definition[]) {
+export function generate(input: Definition[], values: Vocabulary) {
   const entries = registry(input);
   const tokens = new Set<string>();
   const tokenOf = (id: string) => id.toUpperCase().replace(/[.-]/g,'_');
@@ -31,13 +33,23 @@ export function generate(input: Definition[]) {
   const metadata = rows.map(row => {
     const {id,kind,shape,domain,adr,from} = row;
     const to = row.kind === 'relation' ? row.to : [];
-    return '  '+JSON.stringify(id)+': '+JSON.stringify({kind,shape,domain,adr,from,to,token:tokenOf(id)})+',';
+    const unitFrom = row.kind === 'property' ? row.unitFrom : undefined;
+    const projectsTo = row.kind === 'property' ? row.projectsTo : undefined;
+    return '  '+JSON.stringify(id)+': '+JSON.stringify({kind,shape,domain,adr,from,to,unitFrom,projectsTo,values:values[id],token:tokenOf(id)})+',';
   });
   return [
     'export const predicates = '+JSON.stringify(rows.map(row => row.id))+' as const;',
     'export const predicateMetadata = {', ...metadata, '} as const;',
-    'export const glossaryHashes = '+JSON.stringify(fingerprints(entries))+' as const;', '',
+    'export const glossaryHashes = '+JSON.stringify(fingerprints(entries,values))+' as const;', '',
   ].join('\n');
 }
 
-if (process.argv[1]?.endsWith('/generate.ts')) writeFileSync('src/lib/glossary/generated.ts',generate(loadGlossary()));
+export function checkGenerated({entries,values}=loadRegistry()) {
+  if (generate(entries,values) !== readFileSync('src/lib/glossary/generated.ts','utf8'))
+    throw new Error('stale predicates, run npm run glossary:generate');
+}
+
+if (process.argv[1]?.endsWith('/generate.ts')) {
+  const {entries,values} = loadRegistry();
+  writeFileSync('src/lib/glossary/generated.ts',generate(entries,values));
+}

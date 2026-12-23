@@ -1,3 +1,4 @@
+import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { SOURCES } from '../../../shared/sources';
@@ -5,8 +6,7 @@ import type { CatalogPlace } from '../../../src/lib/catalog/types';
 import { loadStorePage,pageAnchors } from '../../../src/lib/history/sourceStore';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import type { Fact } from '../../../src/lib/knowledge/types';
-import { instructions } from './entry';
-import { researchGlossary } from './glossary';
+import { fingerprint,guideRevision,instructions } from './entry';
 import { classifier,vocabulary } from './vocabulary';
 import { propertyIndex } from '../resolution/identity';
 import { canonical,digest,ordered,type Graph } from '../assembly/records';
@@ -31,14 +31,18 @@ const reviewSchema=z.object({
     variants:z.array(text).optional(),mentions:z.array(text).optional()}).strict()),
 }).strict();
 
+export function placeRules(guide:ReturnType<typeof instructions>){
+  return guideRevision('places',fingerprint(JSON.parse(canonical(guide))));
+}
+
 export function placeLayer(records:readonly PlaceInput[]=JSON.parse(readFileSync('data/graph/readings/place-excerpts.json','utf8')),input:unknown=JSON.parse(readFileSync('data/graph/readings/place-readings.json','utf8'))){
   const review=reviewSchema.parse(input);
   const estimates:Record<string,string>=review.pins;
-  const glossary=researchGlossary();
-  const predicates=glossary.filter(d=>d.kind==='property'&&d.from.includes('PLACE')).map(d=>d.id);
+  const glossary=readingDefinitions();
+  const predicates=glossary.filter(d=>d.kind==='property').filter(d=>d.from.includes('PLACE')).sort((a,b)=>a.order-b.order).map(d=>d.id);
   const guide=instructions('PLACE',predicates,glossary);
   const {resolve:classify}=classifier(vocabulary());
-  const rules=digest(canonical(guide));
+  const rules=placeRules(guide);
   const graph:Graph={schema:1,projection:'integrated',target:'research',entities:[],relations:[],evidence:[],witnesses:[]};
   const mentions:{name:string;support:Selection}[]=[];
   function attest(place:string,support:Selection){

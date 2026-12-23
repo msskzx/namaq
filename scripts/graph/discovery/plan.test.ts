@@ -47,9 +47,10 @@ it('activates a new predicate without changing unrelated work and ignores propos
   const {tmpdir} = await import('node:os');
   const root = mkdtempSync(join(tmpdir(),'proposal-'));
   try {
+    writeFileSync(join(root,'values.json'),'{}');
     mkdirSync(join(root,'proposals'));
     writeFileSync(join(root,'proposals','candidate.json'),'[{"id":"fixture"}]');
-    expect(diff([],loadGlossary(root))).toEqual({display:[],reading:[],removed:[]});
+    expect(loadGlossary(root)).toEqual([]);
   } finally {rmSync(root,{recursive:true,force:true});}
   const row = glossary.find(d=>d.id==='CHILD_OF')!;
   const active = [...glossary,{...row,id:'FIXTURE_ONLY'}];
@@ -67,4 +68,19 @@ it('plans reading-only relations and invalidates jobs when their meaning changes
     const changed = glossary.map(d => d === row ? { ...row, definition: 'Changed meaning' } : d);
     expect(plan(changed, scope, row.id, 'v1')[0].id).not.toBe(jobs[0].id);
   }
+});
+
+it('invalidates only the readings that use a revised classification list',()=>{
+  const before = {'event.type':['BIRTH']};
+  const after = {'event.type':['BIRTH','DEATH']};
+  const jobs = (predicate:string,values:typeof before)=>plan(glossary,units,predicate,'v1',values);
+  expect(jobs('event.type',before)).not.toEqual(jobs('event.type',after));
+  expect(jobs('place.type',before)).toEqual(jobs('place.type',after));
+});
+
+it('rechecks the shared epithet reading when its source title revision changes',()=>{
+  const next = structuredClone(glossary);
+  next.find(d=>d.id==='title')!.revision++;
+  expect(diff(glossary,next).reading).toEqual(['name.laqab']);
+  expect(plan(next,units,'name.laqab','v1')).not.toEqual(plan(glossary,units,'name.laqab','v1'));
 });

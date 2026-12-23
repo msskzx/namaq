@@ -12,13 +12,15 @@
     "predicate": "PARTICIPATED_IN",
     "evidence": "reading only",
     "include": [
-      "شهد"
+      "شهد",
+      "تسمية من سمي من أهل",
+      "من أهل بدر"
     ],
     "exclude": [
       "لم يشهد",
       "ضرب له بسهمه"
     ],
-    "context": "Check for negation and distinguish a share from attendance."
+    "context": "Check for negation and distinguish a share from attendance. Read named lists under their chapter heading. Verify each identity and check for explicit absence or disagreement."
   },
   {
     "id": "prompt.ABSENT_FROM",
@@ -198,5 +200,35 @@
       "قلت في نفسي"
     ],
     "context": "Locate the spoken turn in the selected report. Require a named lead, the identified teller speaking in the first person, or cited commentary identifying the speaker. A chain, mention or bare قال is insufficient. Speech in an account alone does not establish attendance."
+  },
+  {
+    "id": "prompt.location.description",
+    "domain": "history",
+    "label": "تحديد المكان",
+    "definition": "Read geographical context",
+    "revision": 1,
+    "status": "active",
+    "adr": "0039",
+    "handler": "manual",
+    "kind": "vocabulary",
+    "evidence": "reading only",
+    "predicate": "location.description",
+    "include": [
+      "مدينة",
+      "بلدة",
+      "جبل",
+      "واد",
+      "بئر",
+      "جزيرة",
+      "نهر",
+      "بين",
+      "بقرب",
+      "إلى",
+      "شاطئ"
+    ],
+    "exclude": [
+      "يوم"
+    ],
+    "context": "Distinguish a location from a battle named after it. Keep places without map coordinates."
   }
 ]

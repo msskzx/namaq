@@ -3,8 +3,6 @@ import { sahihChapters } from './sahih';
 import { eventIndex } from './events';
 import { storyIndex } from './stories';
 import { classifications } from '../extraction/vocabulary';
-import { fingerprints } from '../../glossary/generate';
-import { researchGlossary } from '../extraction/glossary';
 import { consolidateTitles } from '../resolution/laqab';
 import { historyLinks } from '../extraction/historyLinks';
 import { eventLayer } from '../extraction/eventReadings';
@@ -50,7 +48,7 @@ export function enrich(base:Graph,pages:boolean){
 export async function publishGraph(base:Graph,pages:boolean){
   const graph=enrich(base,pages);
   const dir='.cache/graph/research/'+(pages?'pages':'reuse');
-  const build=await packageGraph(dir,graph,writers,pages?fingerprints(researchGlossary()):undefined);
+  const build=await packageGraph(dir,graph,writers);
   console.log({build,entities:graph.entities.length,relations:graph.relations.length});
 }
 

@@ -268,7 +268,7 @@
       "كنيته",
       "أمير المؤمنين"
     ],
-    "context": "Require a byname used to identify this person. Distinguish a kunya, an office and a title held by several people."
+    "context": "Record each attributed epithet, including shared titles. Keep kunyas and offices separate. Resolve the holder from the passage."
   },
   {
     "id": "prompt.name.variant",
@@ -579,20 +579,16 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "predicate": "title",
+    "predicate": "name.laqab",
     "evidence": "reading only",
     "include": [
-      "لقب",
       "الصديق",
       "حواري رسول الله",
       "سيف الله",
       "ذو النورين",
       "أمين هذه الأمة"
     ],
-    "exclude": [
-      "أمير المؤمنين"
-    ],
-    "context": "Identify the title and its holder from the statement. Treat an office designation separately."
+    "exclude": []
   },
   {
     "id": "prompt.is-sahabi",

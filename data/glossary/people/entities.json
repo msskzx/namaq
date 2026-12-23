@@ -21,7 +21,8 @@
     "revision": 1,
     "status": "active",
     "handler": "manual",
-    "evidence": "attestation"
+    "evidence": "attestation",
+    "sourceOnly": true
   },
   {
     "id": "TRIBE",

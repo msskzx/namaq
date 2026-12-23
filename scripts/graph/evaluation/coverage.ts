@@ -1,3 +1,4 @@
+import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { ofBattle } from '../../../src/lib/model/types';
 import { attendanceConflict,attendanceKinds,historical } from '../extraction/historyLinks';
 import { vocabularyReview } from '../vocabularyReview';
@@ -22,7 +23,6 @@ import type { AppPerson } from '../../../shared/tarajim';
 import { peopleGraph } from '../../../shared/tarajimGraph';
 import { loadIdentities } from '../../../src/lib/catalog/identity';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
-import { researchGlossary } from '../extraction/glossary';
 import { titleCoverage } from './titleCoverage';
 import { withDatabase } from '../../../src/lib/model/buildDatabase';
 import { battleAssertions,rosterLinks,id,triple,verifyMain,relationKind,statedPlaces,type Written } from './compareMain';
@@ -510,7 +510,7 @@ async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:B
     }
   }
   const hadithSpeakers=extra.filter(r=>r.family==='SPEAKS_IN'&&r.item.includes(' → hadith:')).map(r=>({...r,scope:'Hadith speakers',family:r.item.split('hadith:')[1].split(':')[0]}));
-  const owners=new Map(researchGlossary().map(d=>[d.id.toUpperCase(),d.domain]));
+  const owners=new Map(readingDefinitions().map(d=>[d.id.toUpperCase(),d.domain]));
   const assign=(r:Row)=>({...r,domain:domainFor(r.family,r.item,owners)});
   placeDetails([...rows,...extra],reuse.graph);
   const graphNodes=new Map(reuse.graph.entities.map(e=>[e.id,e]));
