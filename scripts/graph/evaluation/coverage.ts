@@ -368,7 +368,7 @@ export function eventStatus(name:string,assigned:string[],suggested:string[],rea
 type Build={graph:Graph;build:string};
 
 function comparisonBuild(graph:Graph):Build{
-  verify(graph,graph);
+  verify(graph);
   return {graph,build:digest(canonical(packageIdentity(graph,writers)))};
 }
 

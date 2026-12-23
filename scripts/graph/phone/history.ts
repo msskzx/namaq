@@ -6,8 +6,8 @@ import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import type { Provenance } from '../../../src/lib/catalog/types';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { verifiedPassages } from '../extraction/eventReadings';
-import type { readerSelection } from './readerSelection';
-import type { Graph } from './records';
+import type { readerSelection } from '../assembly/readerSelection';
+import type { Graph } from '../assembly/records';
 
 type Citation = { passageAnchor: string; excerptArabic: string; sourceSlug: string; extractionUrl: string };
 type Claim = { key: string; citations?: Citation[] };

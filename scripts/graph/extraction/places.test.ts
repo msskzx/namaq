@@ -9,7 +9,7 @@ import review from '../../../data/graph/readings/place-readings.json';
 it('resolves names without requiring a pin and keeps geography evidence out of Siyar',async()=>{
   const {places=[]}=await loadCatalog();
   const graph=placeLayer(places);
-  verify(graph,graph);
+  verify(graph);
   const withoutPins=placeLayer(places.map(({slug,name,books})=>({slug,name,books})));
   expect(withoutPins.entities.map(e=>e.id)).toEqual(graph.entities.map(e=>e.id));
   expect(withoutPins.entities.flatMap(e=>e.facts).some(f=>f.predicate==='latitude')).toBe(false);
@@ -26,7 +26,7 @@ it('resolves names without requiring a pin and keeps geography evidence out of S
   expect(estimated).toEqual(new Set(Object.keys(review.pins).map(slug=>JSON.stringify(['PLACE',slug]))));
   const pin=graph.entities.flatMap(e=>e.facts).find(f=>f.predicate==='latitude')!;
   pin.value=0;
-  expect(()=>verify(graph,graph)).toThrow(/place selection/);
+  expect(()=>verify(graph)).toThrow(/place selection/);
 });
 
 it('refuses stale passages and ambiguous identities instead of picking the first place',async()=>{

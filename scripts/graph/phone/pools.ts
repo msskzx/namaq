@@ -1,6 +1,6 @@
 import { citesOf, heldQuotes } from '../../../shared/siyarCites';
 import { siyarPage } from '../../books/buildSiyarCites';
-import { writeGharibWords } from './phoneQuran';
+import { writeGharibWords } from './quran';
 import type { DatabaseSync } from 'node:sqlite';
 import { readHistory } from '../../../mobile/src/lib/graph/history';
 import { graphForty } from '../../../mobile/src/lib/graph/hadithSelections';
@@ -12,7 +12,7 @@ import { peoplePairs, tiesFor } from '../../../shared/peoplePairs';
 import { buildFeedLists } from '../../../shared/buildFeedLists';
 import { wordsOnly } from '../../../shared/quran/quranText/ayahWords';
 import type { PhonePools } from '../../../shared/quiz/poolData';
-import type { readerSelection } from './readerSelection';
+import type { readerSelection } from '../assembly/readerSelection';
 
 export async function writePools(db: DatabaseSync, selection: ReturnType<typeof readerSelection>) {
   const { quran, lexicon, lineage, names, praise, chain } = selection;

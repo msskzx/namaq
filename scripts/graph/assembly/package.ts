@@ -42,8 +42,9 @@ function* batches(graph: Graph): Generator<Batch> {
   }
 }
 
-export function verify(expected:Graph, snapshot:Graph) {
-  if (snapshot.schema !== 1 || canonical(ordered(snapshot)) !== canonical(ordered(expected))) throw new Error('record mismatch');
+export function verify(expected: Graph, snapshot: Graph = expected) {
+  const records = canonical(ordered(snapshot));
+  if (snapshot.schema !== 1 || (snapshot !== expected && records !== canonical(ordered(expected)))) throw new Error('record mismatch');
   const {stories,events:timeline,chapters,mushaf,...actual}=snapshot;
   if(chapters&&(actual.target!=='research'||canonical(chapters)!==canonical(sahihChapters(actual))))throw Error('invalid Sahih chapters');
   if(timeline&&(!stories||canonical(eventIndex(snapshot))!==canonical(timeline)))throw Error('event index mismatch');
@@ -270,7 +271,7 @@ export function packageIdentity(graph:Graph,writers:Writer[],researchHashes?:Rec
 export async function packageGraph(root:string, input:Graph, writers:Writer[], researchHashes?:Record<string,string>) {
   if (researchHashes && input.target!=='research') throw new Error('research only');
   const graph = ordered(structuredClone(input));
-  verify(graph,graph);
+  verify(graph);
   const identity=packageIdentity(graph,writers,researchHashes);
   const build = digest(canonical(identity));
   mkdirSync(root,{recursive:true});
@@ -320,6 +321,6 @@ export function openPackage(root:string,writer:Writer,target:Graph['target'],bui
       digest(canonical(ordered(graph))) !== identity.graphHash ||
       canonical([graph.entities.length,graph.relations.length,graph.evidence.length]) !== canonical(counts))
     throw new Error('snapshot mismatch');
-  verify(graph,graph);
+  verify(graph);
   return {graph,build};
 }

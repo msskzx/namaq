@@ -1,14 +1,14 @@
-import { nodeGraphDb } from './nodeGraphDb';
+import { nodeGraphDb } from '../nodeGraphDb';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {it,expect} from 'vitest';
-import {readDirectory} from '../../mobile/src/lib/graph/people';
-import {keyOf} from '../../src/lib/knowledge/evidence';
-import {sqliteWriter} from './writers/sqlite';
-import {phoneBiographies} from './phoneBiographies';
-import type {AppPerson} from '../../shared/tarajim';
+import {readDirectory} from '../../../mobile/src/lib/graph/people';
+import {keyOf} from '../../../src/lib/knowledge/evidence';
+import {sqliteWriter} from '../writers/sqlite';
+import {writeBiographies} from './biographies';
+import type {AppPerson} from '../../../shared/tarajim';
 
 it('reads one cited parent edge both ways and rejects an incomplete directory when the edge disappears',async()=>{
   const dir=mkdtempSync(join(tmpdir(),'phone-people-'));
@@ -37,7 +37,7 @@ it('reads one cited parent edge both ways and rejects an incomplete directory wh
       db.prepare("INSERT INTO evidence VALUES (?,'{}')").run(tie);
       db.prepare("INSERT INTO relation VALUES ('edge','CHILD_OF',?,?)").run(id('child'),id('parent'));
       db.prepare("INSERT INTO citation VALUES (NULL,'edge',NULL,0,?)").run(tie);
-      await phoneBiographies(db,people);
+      await writeBiographies(db,people);
       const read=()=>readDirectory(nodeGraphDb(db));
       expect(await read()).toEqual(people);
       db.exec("DELETE FROM citation WHERE edge='edge'");

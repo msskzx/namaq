@@ -35,7 +35,7 @@ export async function cycle(root:string,definitions:Definition[],work:Work[],inp
   read:(job:Work,guide:ReturnType<typeof readingChecklist>)=>Pick<Run,'outcome'|'complete'|'evidence'>) {
   if (input.target!=='research') throw new Error('research only');
   const graph = structuredClone(input);
-  verify(graph,graph);
+  verify(graph);
   const glossary = registry(definitions);
   const predicates = new Set(glossary.filter(d=>'shape' in d && d.shape!=='reserved' && d.shape!=='reading').map(d=>d.id));
   if (graph.evidence.some(r=>!predicates.has(r.evidence.assertion.predicate))) throw new Error('inactive predicate');
