@@ -5,13 +5,22 @@ import { timeStartup } from '@shared/startupTiming';
 import { installBookDirectory } from './bookDirectory';
 import { loadHistory } from './graph/history';
 import { readDirectory } from './graph/people';
-import { loadQuran } from './loadQuran';
+import { loadQuranStudy, loadQuranText } from './loadQuran';
 import type { GraphDb, SyncDb } from './graph/db';
 
-export async function installContent(db: GraphDb & SyncDb) {
+export async function installFirstScreen(db: GraphDb & SyncDb) {
+  await timeStartup('read mushaf', () => loadQuranText(db));
+}
+
+export async function installRest(db: GraphDb & SyncDb) {
   installPeople(await timeStartup('read biographies', () => readDirectory(db)));
-  await timeStartup('read Quran', () => loadQuran(db));
+  await timeStartup('read Quran study', () => loadQuranStudy(db));
   await timeStartup('read book directory', () => installBookDirectory(db));
   await timeStartup('read history', () => loadHistory(db));
   installPools(readPools(db));
+}
+
+export async function installContent(db: GraphDb & SyncDb) {
+  await installFirstScreen(db);
+  await installRest(db);
 }
