@@ -21,9 +21,9 @@ Reader A skipped the paragraph labels, the name marks and the links inside chain
 
 **The readers split facts differently.** Reader B wrote each step of a story as a fact ("struck his chest", "rolled up the bed") and each word a tafsir explains. Reader A kept to ties, places, dates and opinions. The story text already holds the steps. The rule we propose is to record a fact when it ties two things we hold, or gives a place, time, age, office, number or opinion.
 
-**Direction of a relation needs an example.** The two readers wrote `CALLED_TO_ISLAM` in opposite directions. Each relation in the glossary should show one written example.
+**Direction of a relation needs an example.** The two readers wrote `CALLED_TO_ISLAM` in opposite directions. The glossary defines it as caller to the person invited, so reader B was right and reader A reversed it, in `sira-1-dimad` and `sira-3-dhu-al-khalasah`. Each relation in the glossary should show one written example.
 
-**Time.** Reader B took 9 minutes for all 21 passages, about 6,400 words. This is reading and recording only. Matching names to our records, comparing two readings and review come on top, and were not measured.
+**Time.** Reader B took 9 minutes for all 21 passages, about 6,400 words, by the clock at the start and end of the reading (22:10:59 to 22:20:02 UTC). The record files don't hold the times. This is reading and recording only. Matching names to our records, comparing two readings and review come on top, and were not measured.
 
 ## What the glossary cannot hold yet
 
@@ -36,21 +36,22 @@ Checked against `data/glossary` on main at 5b8876e3.
 | An ayah to the time of day or the journey | itqan-5-night | نَزَلَ أَكْثَرُ الْقُرْآنِ نَهَارًا |
 | Makki or Madani, with whose meaning | itqan-1-definitions | أَنَّ الْمَكِّيَّ مَا نَزَلَ قَبْلَ الْهِجْرَةِ |
 | A person to the place of burial | siyar-1-qutham | وَالصَّحِيحُ أَنَّ قَبْرَهُ بِسَمَرْقَنْدَ |
-| A person to the place of birth or death, as a tie and not words | siyar-3-ibn-abbas | لاَ خِلاَفَ أَنَّهُ وُلِدَ فِي الشِّعْبِ |
+| A person to the place of birth (nothing holds it, not even as words) | siyar-3-ibn-abbas | لاَ خِلاَفَ أَنَّهُ وُلِدَ فِي الشِّعْبِ |
+| A person to the place of death, as a tie. `died.place` keeps the words | siyar-1-qutham | فَاسْتُشْهِدَ بِهَا |
 | An office to its place | siyar-1-qutham | اسْتَعْمَلَ قُثَمَ عَلَى مَكَّةَ |
 | A journey or emigration, with where from and where to | saad-1-ibn-khawlah | من مكّة إلى المدينة |
 | Who a person stayed with | saad-2-abu-marthad | نزلا على كلثوم بن الهِدْم |
 | Where a person or a people lived or came from | itqan-5-night | بَنُو عَمْرِو بْنِ عَوْفٍ أَهْلُ قُبَاءَ |
-| A place counted with, near, or at a distance from another | hadith-2-asr-quba | عَلَى أَرْبَعَةِ أَمْيَالٍ، أَوْ نَحْوِهِ |
+| A place counted with, near, or at a distance from another, as a tie. `location.description` keeps the words | hadith-2-asr-quba | عَلَى أَرْبَعَةِ أَمْيَالٍ، أَوْ نَحْوِهِ |
 | Which place a name stands for, when scholars differ | ibn-kathir-2-quba | وقال الآخر: هو مسجد قباء |
 | A place that a hadith only mentions | hadith-1-hawd | كَمَا بَيْنَ الْمَدِينَةِ وَصَنْعَاءَ |
-| Alliance (حلف), with a person or a tribe | saad-1-ibn-khawlah | حليف لهم من أهل اليمن |
+| Alliance (حلف) with a person. `AFFILIATED_WITH` holds it with a tribe | saad-2-abu-marthad | حليف حمزة بن عبد المطّلب |
 | An ayah that came down about a group | ibn-kathir-2-quba | نزلت هذه الآية في أهل قباء |
 | Age at an event | saad-1-ibn-khawlah | وهو ابن خمسٍ وعشرين سنة |
 | Dowry, guardian and envoy of a marriage | siyar-2-umm-habibah | وَمَهَرَهَا أَرْبَعَةَ آلاَفِ دِرْهَمٍ |
 | A scholar's verdict on a report or on another view | siyar-2-umm-habibah | قَبْرُهَا بِدِمَشْقَ، وَهَذَا لاَ شَيْءَ |
 | A source that leaves someone out | saad-1-ibn-khawlah | ولم يذكره موسى بن عقبة |
-| The speaker and passer-on of a sentence outside a dialogue | sira-1-dimad | قَالَ فَقَالَ: أَعِدْ عَلَيَّ كَلِمَاتِكَ |
+| Who passes a sentence on. `SPOKEN_BY` holds its speaker | sira-1-dimad | قَالَ فَقَالَ: أَعِدْ عَلَيَّ كَلِمَاتِكَ |
 
 ## What the format needs before a real book
 
