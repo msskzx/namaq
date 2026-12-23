@@ -103,8 +103,8 @@ for (const [route, field, list] of [
   });
 }
 
-// The stories page opens on chapters, and its search finds the stories inside them too.
-test('/stories finds a story by its name', async ({ page }) => {
+// The stories page opens on chapters, and its search finds the stories inside them too, and only those that hold the words.
+test('/stories finds a story by its name, and none for words no story holds', async ({ page }) => {
   await open(page, '/stories');
   await page.locator('[role="link"]:not([aria-label])').filter({ visible: true, hasText: 'قصص' }).first().click();
   await expect(page).toHaveURL(/\/story-chapter\?name=/);
@@ -114,6 +114,10 @@ test('/stories finds a story by its name', async ({ page }) => {
   const row = page.getByRole('link', { name: story, exact: true }).filter({ visible: true });
   await expect(page.locator('[role="link"]:not([aria-label])').filter({ visible: true }).first()).toBeVisible();
   await expect(row).toHaveCount(0);
-  await page.getByRole('textbox', { name: 'ابحث في قصص السيرة' }).filter({ visible: true }).fill(story);
+  const search = page.getByRole('textbox', { name: 'ابحث في قصص السيرة' }).filter({ visible: true });
+  await search.fill(story);
   await expect(row).toBeVisible();
+  await search.fill('ظظظظظ');
+  await expect(page.getByText('لا قصة ولا باب فيه هذه الكلمات').filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole('link').filter({ visible: true })).toHaveCount(0);
 });
