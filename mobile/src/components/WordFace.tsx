@@ -16,7 +16,6 @@ import { ayahMushafWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 import { QuranWord } from './quran/text/AyahFlow';
 import Preserved from '@/ui/Preserved';
-import AyahPlace from './quran/text/AyahPlace';
 import LitAyat from './quran/text/LitAyat';
 import OpenPart from '@/ui/OpenPart';
 import { gharibSource } from './GharibSheet';
@@ -72,27 +71,24 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
       {branch && (
         <View style={{ gap: 4 }}>
           <PostHead Icon={FEATURE_ICON.words} title="معانيها في القرآن" sub="عند ابن قتيبة، بلفظه" palette={palette} />
-          <CardWithRow palette={palette} pad={0} clip source={gharibSource(branch)}
-            whole={<OpenButton label={`افتح ${placeOf(branch.key)} في المصحف`} onPress={() => onOpen(branch.key)} />}>
+          <CardWithRow palette={palette} pad={[10, 14]} gap={10} source={gharibSource(branch)}
+            lead={<OpenButton label={`افتح ${placeOf(branch.key)} في المصحف`} onPress={() => onOpen(branch.key)} />}>
             {branches.length > 1 && (
-              <View accessibilityRole="tablist" accessibilityLabel="مواضع معانيها" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 14, paddingVertical: 10 }}>
+              <View accessibilityRole="tablist" accessibilityLabel="مواضع معانيها" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {branches.map((each, i) => (
                   <Chip key={`${each.key}/${each.at}`} small role="tab" label={chipName(i)} on={picked === i} onPress={() => setPicked(i)} palette={palette} />
                 ))}
               </View>
             )}
-            <AyahPlace keys={[branch.key]} onRead={onOpen} label={`افتح ${placeOf(branch.key)} في المصحف`} palette={palette} />
-            <View style={{ paddingHorizontal: 14, paddingVertical: 10, gap: 10 }}>
             <OpenPart onPress={() => onOpen(branch.key)} hint={`يفتح ${placeOf(branch.key)} في المصحف`} style={{ gap: 2 }}>
               <LitAyat ayat={[{ key: branch.key, words: ayahMushafWords(branch.key), lit: branch.words }]} menu={branch.key} palette={palette} />
-              <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`معناها: ${branch.meaning}`}</Text>
+              <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${placeOf(branch.key)} · معناها: ${branch.meaning}`}</Text>
             </OpenPart>
             <OpenPart onPress={() => onOpen(branch.key)} hint={`يفتح ${placeOf(branch.key)} في المصحف`}>
               <QuoteBar palette={palette}>
                 <Preserved passage={branch.passage} quran={palette.quote} selectable={false} style={{ ...bookStyle, color: palette.ink }} />
               </QuoteBar>
             </OpenPart>
-            </View>
           </CardWithRow>
         </View>
       )}

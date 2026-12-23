@@ -160,11 +160,12 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, headed = false
     } else lastTap.current = now;
   };
 
+  const named = !headed;
   const place = (i: 0 | 1, still: boolean, half = false) => {
     const { name } = sideView(card, i, selected, []);
     return <AyahPlace keys={keysOf(name)} at={readAt(name, sides[i], selected)} read={still ? 'none' : 'tap'} pad={half ? 10 : COMPARE_CARD.padding} style={half && { flex: 1 }} palette={palette} />;
   };
-  const halves = (still: boolean) => <View style={{ flexDirection: 'row', gap: 2 }}>{place(0, still, true)}{place(1, still, true)}</View>;
+  const halves = (still: boolean) => named && <View style={{ flexDirection: 'row', gap: 2 }}>{place(0, still, true)}{place(1, still, true)}</View>;
 
   const side = (cardSide: CardSide, i: 0 | 1, still: boolean) => {
     const view = sideView(card, i, selected, folded);
@@ -172,7 +173,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, headed = false
     const many = card.many && card.many.side === i && !view.refrain;
     return (
       <View key={i}>
-        {place(i, still)}
+        {named && place(i, still)}
         <View style={{ ...inner, gap: many ? COMPARE_CARD.optionsGap : COMPARE_CARD.sideGap }}>
         {view.back && <Text style={{ color: palette.muted, fontSize: COMPARE_CARD.noteSize, textAlign: 'right' }}>قبلُ في السورة</Text>}
         {view.pieces.map((piece, k) => {
@@ -275,7 +276,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, headed = false
   );
 
   const oneBody = (still: boolean) => one && <>
-    <AyahPlace keys={one.flatMap(keysOf)} at={readAt(one[0], card.sides[0], 0)} read={still ? 'none' : 'tap'} pad={COMPARE_CARD.padding} palette={palette} />
+    {named && <AyahPlace keys={one.flatMap(keysOf)} at={readAt(one[0], card.sides[0], 0)} read={still ? 'none' : 'tap'} pad={COMPARE_CARD.padding} palette={palette} />}
     <View style={inner}>
       <RunningAyat ayat={sides[0].ayat} surah={sides[0].surah} before={around?.before[0]} after={around?.after[0]} palette={palette} light={() => ({ lit: null })} />
     </View>
@@ -300,6 +301,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, headed = false
   </>;
   const bodyOf = (still: boolean) => (one ? oneBody(still) : tree ? treeBody(still) : beside ? besideBody(still) : <>
     {side(card.sides[0], 0, still)}
+    {!named && <Rule dashed={card.sides[0].surah === card.sides[1].surah} color={palette.rule} />}
     {side(card.sides[1], 1, still)}
   </>);
   const cardFrame = { backgroundColor: palette.card, borderWidth: COMPARE_CARD.border, borderColor: palette.rule, borderRadius: COMPARE_CARD.radius, overflow: 'hidden' as const };

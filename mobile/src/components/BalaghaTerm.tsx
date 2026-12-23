@@ -50,7 +50,7 @@ export function Said({ palette, children }: { palette: Palette; children: React.
 }
 
 export function ExampleAyat({ example, read, palette }: { example: Pick<TermExample, 'entry' | 'ayat'>; read: boolean; palette: Palette }) {
-  return <LitAyat named read={read ? 'tap' : 'none'} readLabel={keys => `افتح ${ayatName(keys)} في المصحف`} edge={EDGE} ayat={example.ayat.map(key => ({ key, words: ayahMushafWords(key), lit: partLit(balaghaExampleWords(example, key), ayahMushafWords(key).length), number: Number(key.split(':')[1]) }))} menu={example.ayat} palette={palette} />;
+  return <LitAyat named read={read ? 'tap' : 'none'} readLabel={([first]) => `افتح ${ayatName([first])} في المصحف`} edge={EDGE} ayat={example.ayat.map(key => ({ key, words: ayahMushafWords(key), lit: partLit(balaghaExampleWords(example, key), ayahMushafWords(key).length), number: Number(key.split(':')[1]) }))} menu={example.ayat} palette={palette} />;
 }
 
 export function ExampleView({ example, size = 18, selectable = true, palette }: { example: TermExample & { inDefinition?: boolean }; size?: number; selectable?: boolean; palette: Palette }) {

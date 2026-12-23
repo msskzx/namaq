@@ -299,8 +299,9 @@ test('a compare card whose two sides say the same words draws them once, naming 
   await open(page, '/ayah?key=55:13');
   const go = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true });
   await go.scrollIntoViewIfNeeded();
-  await expect(page.getByText(new RegExp(`^\\S+ ${num(13)} · ${num(16)} · `)).filter({ visible: true })).toHaveCount(1);
-  await expect(page.getByText(new RegExp(`^\\S+ ${num(16)} · `))).toHaveCount(0);
+  const card = go.locator('xpath=ancestor::div[.//*[@role="heading"]][1]');
+  await expect(card.getByRole('heading', { name: new RegExp(`^\\S+ ${num(13)}، ${num(16)}، `) })).toHaveCount(1);
+  await expect(card.getByRole('heading')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'استوديو القراءة' }).filter({ visible: true })).toHaveCount(0);
 });
 
