@@ -258,13 +258,6 @@ the sources disagree on as settled.
 
 ## Git
 
-**Trunk-based development.** `main` is always up to date and always works.
-- Work in short branches from the latest `main`. On each day you work on one, bring what is finished to `main` in a pull request.
-- One pull request does one thing. Split work that would change the whole app or its architecture into steps, and agree on the steps before starting.
-- If a step isn't ready for users, merge it unused or switched off, and turn it on in the last step.
-- When a new version replaces an old one, both may stay on `main` until the switch. The last step deletes the old one.
-- Before starting, check the open pull requests and branches. Don't start work on files that another branch is changing.
-
 - Before planning or editing in a new or reused worktree, run `git fetch origin main`
   and integrate the fetched `origin/main`, preserving existing work. Verify with
   `git merge-base --is-ancestor origin/main HEAD` before editing. Fetch again
@@ -296,9 +289,7 @@ the sources disagree on as settled.
   just a list of touched files.
 - Target `main` for release-1 work (fixes, polish, search) and `release-2` for new
   features and deferred work ([docs/branches.md](docs/branches.md)). Never merge
-  `release-2` into `main`. Stack a PR on another branch only when it needs
-  that branch's unmerged commits, and expect it to conflict once the base is
-  squash-merged, because the squash rewrites the base's history.
+  `release-2` into `main`.
 - The PR author rebases a conflicting branch or explicitly delegates the rebase.
   For a stacked PR whose base was squash-merged, run
   `git rebase --onto main <old-base-branch>` so the commits the squash already took

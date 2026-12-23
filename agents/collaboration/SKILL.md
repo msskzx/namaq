@@ -9,7 +9,7 @@ Every active issue has exactly one owner, the sole GitHub assignee. That contrib
 
 ## Start with an issue
 
-Before branching or editing, claim one GitHub issue for the task. Open one PR per issue.
+Before branching or editing, claim one GitHub issue for the task. Keep each PR to that one task. For app-wide or architectural changes, agree on the steps first. Give each step its own issue and PR.
 
 1. Search open and closed issues by symptom, affected area and related terms. Check linked PRs, open PRs and active branches for work already underway.
 2. Reuse an open issue covering the same outcome. If someone else owns the work, coordinate before proceeding. For a closed match, verify whether the fix still works. If the problem returned, link the original issue in a new regression report.
@@ -30,14 +30,18 @@ If you stop work, leave a progress note and release the issue or transfer it to 
 
 For example, use `fix(search): preserve filters when clearing a query`.
 
+## Trunk-based development
+
+Keep the target branch working. Use short-lived branches and submit finished work for review each day. Keep unfinished steps unused or switched off until the final step. When replacing an implementation, both versions may coexist until the final step switches consumers and removes the old version.
+
 ## Choose the base
 
 - **Independent work** starts from the latest target branch.
 - **Dependent work** needs code from an open PR. Mark your issue as **Blocked by** the base issue. Branch from the base PR's branch and target it with your draft PR. Link the base PR in the description.
 
-Use a separate branch and worktree for each active task. With the first commit, open a draft PR using the issue title format. Include `Closes #<issue-number>` for your own issue.
+Use a separate branch and worktree for each active task. Open one PR per issue. With the first commit, open a draft PR using the issue title format. Include `Closes #<issue-number>` for your own issue.
 
-If two tasks touch the same file, agree on who edits which parts. Shared files alone do not require a dependency. Announce scope changes that affect others in a new issue comment. Get permission before changing another contributor's branch.
+If another branch changes a file you need, agree on separate edits with its owner before touching it, or wait for it to merge. Sharing a file alone does not make one task depend on the other. Announce scope changes that affect others in a new issue comment. Get permission before changing another contributor's branch.
 
 ## Finish the work
 
