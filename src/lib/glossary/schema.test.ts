@@ -7,6 +7,8 @@ describe('active glossary', () => {
     const person = active.find(d => d.id === 'PERSON')!;
     const child = active.find(d => d.id === 'CHILD_OF')!;
     const append = (changes: object) => registry([...active, { ...person, id: 'OTHER', ...changes }]);
+    expect(() => registry(active.map(d=>d.id==='title'?{...d,projectsTo:'name.full'}:d))).toThrow(/invalid projection/);
+    expect(() => registry(active.map(d=>d.id==='name.full'?{...d,unitFrom:['EVENT']}:d))).toThrow(/unit endpoint/);
     expect(() => append({ id: 'PERSON', domain: 'history' })).toThrow(/duplicate/);
     expect(() => append({ parent: 'OTHER' })).toThrow(/cycle/);
     expect(() => append({ aliases: ['PERSON'] })).toThrow(/alias/);

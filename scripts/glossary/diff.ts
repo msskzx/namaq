@@ -1,23 +1,57 @@
+import type { Vocabulary } from './values';
 import { execFileSync } from 'node:child_process';
-import { loadGlossary,registry } from '../../src/lib/glossary/registry';
+import { loadRegistry,registry,readingPredicate,vocabularyPath } from '../../src/lib/glossary/registry';
 import type { Definition } from '../../src/lib/glossary/schema';
 import { fingerprints } from './generate';
+import { predicateSources } from './references';
 
-export function diff(base:Definition[],next:Definition[]) {
-  const ids = [...new Set([...base,...next].map(d=>d.id))].sort();
-  const result = {display:[] as string[],reading:[] as string[],removed:[] as string[]};
-  for (const id of ids) {
+export function diff(base:Definition[],next:Definition[],oldValues:Vocabulary={},values:Vocabulary={},
+  sources = new Map<string,Set<string>>()) {
+  const rows = [...base,...next];
+  const ids = new Set([...rows.map(d=>d.id),...Object.keys(oldValues),...Object.keys(values)]);
+  const display:string[] = [], extraction:string[] = [], meaning:string[] = [], revisions:string[] = [];
+  const controlled:string[] = [], removed:string[] = [];
+  const reading = new Set<string>();
+  const affected = new Set<string>();
+  const files = new Map<string,Set<string>>();
+  for (const d of rows) {
+    const target = readingPredicate(d);
+    const paths = files.get(target) ?? new Set<string>();
+    for (const path of sources.get(d.id) ?? []) paths.add(path);
+    files.set(target,paths);
+  }
+  const validate = new Set<string>();
+  for (const id of [...ids].sort()) {
     const before = base.filter(d=>d.id===id);
     const after = next.filter(d=>d.id===id);
-    if (!after.length) result.removed.push(id);
     const a = fingerprints(before);
     const b = fingerprints(after);
-    if (a.display!==b.display) result.display.push(id);
-    if (a.extraction!==b.extraction || a.meaning!==b.meaning) {
-      for (const d of [...before,...after]) result.reading.push(d.kind==='vocabulary'?d.predicate:d.id);
+    if (before.length && !after.length) removed.push(id);
+    if (a.display!==b.display) display.push(id);
+    if (a.extraction!==b.extraction) extraction.push(id);
+    if (a.meaning!==b.meaning) meaning.push(id);
+    if (a.revisions!==b.revisions) revisions.push(id);
+    const changedValues = JSON.stringify(oldValues[id])!==JSON.stringify(values[id]);
+    if (changedValues) controlled.push(id);
+    const reread = changedValues || a.extraction!==b.extraction || a.meaning!==b.meaning || a.revisions!==b.revisions;
+    if (reread || a.display!==b.display) {
+      for (const d of rows) {
+        if (d.kind==='entity') continue;
+        if (d.id!==id && !('from' in d && (d.from.includes(id) || ('to' in d && d.to.includes(id))))) continue;
+        const predicate = readingPredicate(d);
+        affected.add(predicate);
+        if (reread) reading.add(predicate);
+        if (changedValues || a.meaning!==b.meaning || (d.kind!=='vocabulary' && a.revisions!==b.revisions))
+          validate.add(predicate);
+      }
     }
   }
-  return {...result,reading:[...new Set(result.reading)].sort()};
+  const impact = [...affected].sort().map(predicate=>({
+    predicate, sources:[...files.get(predicate)??[]].sort(),
+    outputs:['metadata',...(reading.has(predicate)?['reading checklist','coverage']:[]),
+      ...(validate.has(predicate)?['validation','graph','SQLite','JSON','Neo4j']:[])],
+  }));
+  return {display,extraction,meaning,controlled,revisions,removed,reading:[...reading].sort(),impact};
 }
 
 if (process.argv[1]?.endsWith('/diff.ts')) {
@@ -25,6 +59,11 @@ if (process.argv[1]?.endsWith('/diff.ts')) {
   if (!ref || ref.startsWith('-')) throw new Error('expected --base=<revision>');
   const git = (...args:string[])=>execFileSync('git',args,{encoding:'utf8'}).trim();
   const base = git('rev-parse','--verify',ref+'^{commit}');
-  const paths = git('ls-tree','-r','--name-only',base,'data/glossary').split('\n').filter(p=>p.endsWith('.json')&&!p.includes('/proposals/'));
-  console.log(JSON.stringify(diff(registry(paths.flatMap(path=>JSON.parse(git('show',base+':'+path)))),loadGlossary()),null,2));
+  const paths = git('ls-tree','-r','--name-only',base,'data/glossary','data/graph/vocabulary/vocabulary.json')
+    .split('\n').filter(p=>p.endsWith('.json')&&!p.includes('/proposals/'));
+  const read = (path:string)=>JSON.parse(git('show',base+':'+path));
+  const terms = paths.find(p=>p===vocabularyPath || p.startsWith('data/graph/'));
+  const before = registry(paths.filter(p=>p!==terms).flatMap(read));
+  const {entries,values} = loadRegistry();
+  console.log(JSON.stringify(diff(before,entries,terms?read(terms):{},values,predicateSources()),null,2));
 }

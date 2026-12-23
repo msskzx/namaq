@@ -1,14 +1,13 @@
 import { expect,it } from 'vitest';
 import { loadTitles } from '../../../src/lib/catalog/identity';
-import { readingChecklist } from '../../../src/lib/glossary/registry';
-import { researchGlossary } from '../extraction/glossary';
+import { readingDefinitions, readingChecklist } from '../../../src/lib/glossary/registry';
 import { identityIndex,propertyIndex } from './identity';
 import { consolidateTitles } from './laqab';
 import { titleCoverage } from '../evaluation/titleCoverage';
 import type { Graph } from '../assembly/records';
 
 it('discovers attributed titles and bynames through one property',()=>{
-  const glossary=researchGlossary();
+  const glossary=readingDefinitions();
   expect(glossary.filter(d=>['TITLE','title'].includes(d.id))).toEqual([]);
   expect(readingChecklist(glossary,'name.laqab').include).toEqual(expect.arrayContaining(['يلقب','ذو النورين']));
 });

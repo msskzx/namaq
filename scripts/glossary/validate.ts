@@ -1,4 +1,8 @@
-import { loadGlossary } from '../../src/lib/glossary/registry';
+import { loadRegistry } from '../../src/lib/glossary/registry';
+import { checkGenerated } from './generate';
+import { validateReferences } from './references';
 
-const definitions = loadGlossary();
-console.log(definitions.length, 'validated definitions');
+const {entries,values} = loadRegistry();
+validateReferences(entries);
+checkGenerated({entries,values});
+console.log(entries.length, 'validated definitions');

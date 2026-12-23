@@ -1,4 +1,4 @@
-import { researchGlossary } from '../extraction/glossary';
+import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { normalizeWord } from '../../../shared/quran/normalize';
 import type { Graph } from '../assembly/records';
 
@@ -53,7 +53,7 @@ export function propertyIndex(graph:SearchGraph){
   };
 }
 
-const identifiers=new Set(researchGlossary().filter(d=>d.kind==='property'&&d.id.startsWith('name.')&&d.status==='active').map(d=>d.id));
+const identifiers=new Set(readingDefinitions().filter(d=>d.kind==='property'&&d.id.startsWith('name.')&&d.status==='active').map(d=>d.id));
 
 export function identityIndex(graph:SearchGraph){
   const disputed=new Set(graph.evidence?.filter(r=>r.evidence.assertion.status==='DISPUTED').map(r=>r.evidence.id));

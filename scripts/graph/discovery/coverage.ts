@@ -1,10 +1,10 @@
+import { readingDefinitions,loadGlossary,readingPredicate } from '../../../src/lib/glossary/registry';
 import { loadModel } from '../../../src/lib/model/load';
 import { unitLookup } from '../../../src/lib/model/review';
 import { resolveEvidence,UnresolvedMention,keyOf } from '../../../src/lib/knowledge/evidence';
 import { inventory,progress } from '../extraction/pages';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { researchGlossary } from '../extraction/glossary';
 import { currentPlan,hash,type Work } from './plan';
 
 export type Run = Work & {outcome:'found'|'absent'|'ambiguous'|'unsupported'|'failed';evidence:string[];complete:boolean};
@@ -40,6 +40,7 @@ export function readingLog(input:unknown) {
 export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,pages:ReturnType<typeof inventory>['pages'],folders=loadModel('.')) {
   if (!log.runs.length) return [];
   const current = new Set(work.map(w=>w.id));
+  const projected = new Map(loadGlossary().map(d=>[d.id,readingPredicate(d)]));
   const lookup = unitLookup(folders);
   const source = new Map(pages.map(p=>[p.key,p]));
   return log.runs.map(run=>{
@@ -55,7 +56,7 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
     const required = [...keys].flatMap(k=>source.get(k)??[]);
     const intervals = log.intervals.filter(i=>i.work===run.id);
     if (required.length!==keys.size || !progress(required,intervals).complete) return incomplete;
-    const claims = file.assertions.filter(a=>a.predicate===run.predicate && a.status!=='REJECTED');
+    const claims = file.assertions.filter(a=>projected.get(a.predicate)===run.predicate && a.status!=='REJECTED');
     if (run.outcome==='absent') return claims.length ? incomplete : run;
     const ids = new Set(run.evidence);
     if (!claims.length || ids.size!==claims.length || ids.size!==run.evidence.length) return incomplete;
@@ -76,7 +77,7 @@ async function reportCoverage() {
   const path = process.argv.slice(2).find(arg=>arg.startsWith('--ledger='))?.slice(9);
   const log = readingLog(path ? JSON.parse(readFileSync(path,'utf8')) : {runs:[],intervals:[]});
   const work = currentPlan();
-  const excluded = researchGlossary().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
+  const excluded = readingDefinitions().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
   const {pages,missing,unmapped,...scope} = inventory();
   const details = process.argv.includes('--details');
   console.log(JSON.stringify({...coverage(work,confirmedRuns(work,log,pages,overlay?.folders??folders)),researchFindings:overlay?.added.size,excluded,pages:progress(pages,log.intervals),...(details && {pageIndex:pages}),...scope,

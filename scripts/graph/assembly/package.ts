@@ -30,6 +30,7 @@ import { resolveEvidence } from '../../../src/lib/knowledge/evidence';
 import { battleQualifiers,eventValue } from '../../../src/lib/knowledge/domains/history';
 import { propertyValue } from '../../../src/lib/knowledge/domains/people';
 import { select } from '../../../src/lib/knowledge/publication';
+import { checkGenerated } from '../../glossary/generate';
 import { glossaryHashes } from '../../../src/lib/glossary/generated';
 
 export const neo4jImage = 'neo4j@sha256:5a015e53de1895e7eee1574ae0325cf8c4b89587222778108c594bdd45a474b5';
@@ -259,6 +260,7 @@ function hashes(dir:string) {
 }
 
 export function packageIdentity(graph:Graph,writers:Writer[],researchHashes?:Record<string,string>){
+  if (!researchHashes) checkGenerated();
   const names = writers.map(w=>w.name).sort();
   if (!names.length || names.some(n=>!/^[a-z][a-z0-9]*$/.test(n)) || new Set(names).size !== names.length) throw new Error('invalid writers');
   const sources = Object.fromEntries(graph.evidence.flatMap(({evidence}) =>

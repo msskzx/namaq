@@ -160,5 +160,119 @@
       "EVENT"
     ],
     "cardinality": "multiple"
+  },
+  {
+    "id": "event.type",
+    "domain": "history",
+    "label": "نوع الحدث",
+    "definition": "Principal action of the event, when supported by the report",
+    "revision": 1,
+    "status": "active",
+    "adr": "0039",
+    "handler": "manual",
+    "order": 68,
+    "from": [
+      "EVENT"
+    ],
+    "kind": "property",
+    "evidence": "statement",
+    "shape": "classified",
+    "cardinality": "multiple",
+    "unitFrom": []
+  },
+  {
+    "id": "place.type",
+    "domain": "history",
+    "label": "نوع المكان",
+    "definition": "Feature or settlement type given by the source",
+    "revision": 1,
+    "status": "active",
+    "adr": "0039",
+    "handler": "manual",
+    "order": 63,
+    "from": [
+      "PLACE"
+    ],
+    "kind": "property",
+    "evidence": "statement",
+    "shape": "classified",
+    "cardinality": "multiple",
+    "unitFrom": []
+  },
+  {
+    "id": "location.description",
+    "domain": "history",
+    "label": "وصف الموقع",
+    "definition": "Source wording locating the place",
+    "revision": 1,
+    "status": "active",
+    "adr": "0039",
+    "handler": "manual",
+    "order": 64,
+    "from": [
+      "PLACE"
+    ],
+    "kind": "property",
+    "evidence": "statement",
+    "shape": "spans",
+    "cardinality": "multiple",
+    "unitFrom": []
+  },
+  {
+    "id": "latitude",
+    "domain": "history",
+    "label": "خط العرض",
+    "definition": "Latitude in degrees of a sourced map pin",
+    "revision": 1,
+    "status": "active",
+    "adr": "0039",
+    "handler": "manual",
+    "order": 65,
+    "from": [
+      "PLACE"
+    ],
+    "kind": "property",
+    "evidence": "statement",
+    "shape": "parsed",
+    "cardinality": "multiple",
+    "unitFrom": []
+  },
+  {
+    "id": "longitude",
+    "domain": "history",
+    "label": "خط الطول",
+    "definition": "Longitude in degrees of a sourced map pin",
+    "revision": 1,
+    "status": "active",
+    "adr": "0039",
+    "handler": "manual",
+    "order": 66,
+    "from": [
+      "PLACE"
+    ],
+    "kind": "property",
+    "evidence": "statement",
+    "shape": "parsed",
+    "cardinality": "multiple",
+    "unitFrom": []
+  },
+  {
+    "id": "location.precision",
+    "domain": "history",
+    "label": "دقة الموقع",
+    "definition": "Precision of the map pin when documented",
+    "revision": 1,
+    "status": "active",
+    "adr": "0039",
+    "handler": "manual",
+    "order": 67,
+    "from": [
+      "PLACE"
+    ],
+    "kind": "property",
+    "evidence": "statement",
+    "shape": "classified",
+    "cardinality": "multiple",
+    "unitFrom": []
   }
 ]

@@ -119,6 +119,30 @@ describe('checkModel', () => {
     expect(issuesFor(() => {})).toEqual([]);
   });
 
+  it('rejects graph-only subjects and classifications before unit projection', () => {
+    const file = unit();
+    const identity = file.identifications[0];
+    delete identity.agent;
+    identity.place = 'site';
+    const check = () => {
+      write(file);
+      return checkModel(loadModel(root), root, undefined, new Set(['site']));
+    };
+    expect(check().join()).toMatch(/subject is identified as a place/);
+    const assertion = file.assertions[0];
+    assertion.predicate = 'place.type';
+    assertion.value = { spans: ['sp1'], classified: 'مدينة' };
+    expect(check().join()).toMatch(/graph reading/);
+    assertion.value.classified = 'OTHER';
+    expect(check().join()).toMatch(/place.type.*not one of/);
+    assertion.predicate = 'event.type';
+    assertion.value.classified = 'BATTLE';
+    expect(check().join()).toMatch(/graph reading/);
+    assertion.predicate = 'latitude';
+    assertion.value = { spans: ['sp1'] };
+    expect(check().join()).toMatch(/graph reading/);
+  });
+
   it('fails a span that does not resolve', () => {
     expect(issuesFor((f) => (f.spans[0].exact = `${NAME} بنِ زَيْدٍ`)).join()).toMatch(
       /span sp1.*0 times/,

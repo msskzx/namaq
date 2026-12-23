@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { registryValues } from '../../../scripts/glossary/values';
 import { definition, type Definition } from './schema';
 
 export function registry(input: unknown[]): Definition[] {
@@ -36,8 +37,17 @@ export function registry(input: unknown[]): Definition[] {
       }
     } else if (entry.kind === 'vocabulary') {
       const target = ids.get(entry.predicate);
-      if (!target || !('order' in target)) throw new Error('unknown predicate '+entry.predicate);
+      if (!target || !('order' in target) || (target.kind === 'property' && target.projectsTo)) throw new Error('unknown predicate '+entry.predicate);
+      if (!entry.context && !entries.some(d => d.kind === 'vocabulary' && d.predicate === entry.predicate && d.context))
+        throw new Error('missing reading context '+entry.id);
     } else {
+      if (entry.kind === 'property' && entry.unitFrom?.some(id => !entry.from.includes(id)))
+        throw new Error('invalid unit endpoint '+entry.id);
+      if (entry.kind === 'property' && entry.projectsTo) {
+        const target = ids.get(entry.projectsTo);
+        if (entry.id !== 'title' || entry.projectsTo !== 'name.laqab' || target?.kind !== 'property' || target.projectsTo || !entry.from.every(id => target.from.includes(id)))
+          throw new Error('invalid projection '+entry.id);
+      }
       entry.from.forEach(endpoint);
       if (entry.kind !== 'relation') continue;
       entry.to.forEach(endpoint);
@@ -52,13 +62,15 @@ export function registry(input: unknown[]): Definition[] {
   return entries;
 }
 
-export function loadGlossary(root = 'data/glossary'): Definition[] {
+const valuesFile = 'values.json';
+export const vocabularyPath = join('data/glossary',valuesFile);
+export function loadRegistry(root = 'data/glossary') {
   const records: unknown[] = [];
   const categories: Record<string,string> = {
     'entities.json':'entity', 'relations.json':'relation', 'properties.json':'property', 'vocabulary.json':'vocabulary',
   };
   for (const domain of readdirSync(root).sort()) {
-    if (domain === 'proposals') continue;
+    if (domain === 'proposals' || domain === valuesFile) continue;
     for (const file of readdirSync(join(root,domain)).sort()) {
       const path = join(root,domain,file);
       const rows = JSON.parse(readFileSync(path,'utf8'));
@@ -69,13 +81,32 @@ export function loadGlossary(root = 'data/glossary'): Definition[] {
       }
     }
   }
-  return registry(records);
+  const entries = registry(records);
+  const values = registryValues(entries, JSON.parse(readFileSync(join(root,valuesFile),'utf8')));
+  return {entries,values};
 }
 
+export function loadGlossary(root?:string) {
+  return loadRegistry(root).entries;
+}
+
+export function readingDefinitions(entries = loadGlossary()) {
+  return entries.filter(d => !(d.kind === 'property' && d.projectsTo) && !(d.kind === 'entity' && d.sourceOnly));
+}
+
+export function readingPredicate(d: Definition) {
+  if (d.kind === 'property' && d.projectsTo) return d.projectsTo;
+  return d.kind === 'vocabulary' ? d.predicate : d.id;
+}
+
+export const byDefinitionId = (a: Definition,b: Definition) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+
 export function readingChecklist(entries: Definition[], predicate: string) {
-  const target = entries.find(d => d.id === predicate && 'order' in d);
-  if (!target || ('shape' in target && target.shape === 'reserved')) throw new Error('unavailable predicate '+predicate);
-  const prompts = entries.filter(d => d.kind === 'vocabulary').filter(d => d.predicate === predicate);
+  const definition = entries.find(d => d.id === predicate && 'order' in d);
+  if (!definition || ('shape' in definition && definition.shape === 'reserved')) throw new Error('unavailable predicate '+predicate);
+  const target = {...definition};
+  if (target.kind === 'property') delete target.unitFrom;
+  const prompts = entries.filter(d => d.kind === 'vocabulary').filter(d => d.predicate === predicate).sort(byDefinitionId);
   return { target, include: prompts.flatMap(d => d.include), exclude: prompts.flatMap(d => d.exclude),
-    contexts: prompts.map(d => d.context) };
+    contexts: prompts.flatMap(d => d.context ?? []) };
 }

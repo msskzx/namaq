@@ -1,3 +1,4 @@
+import { checkGenerated } from '../../glossary/generate';
 import { ofBattle } from '../../../src/lib/model/types';
 import names from '../../../data/graph/vocabulary/title-names.json';
 import { modelReferences } from '../extraction/modelReferences';
@@ -46,6 +47,7 @@ export function append(graph:Graph,added:Awaited<ReturnType<typeof recoverEviden
 }
 
 export async function initialGraph() {
+  checkGenerated();
   const {graph:prior,excluded,folders}=await validated(folders=>({
     ...corpus(folders,folders.flatMap(f=>f.units)),folders,
   }),{...modelReferences(),titles:Object.keys(names)});

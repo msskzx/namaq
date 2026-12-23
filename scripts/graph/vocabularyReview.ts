@@ -1,12 +1,18 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync,renameSync,writeFileSync } from 'node:fs';
 import { z } from 'zod';
-import { classifications,vocabulary,vocabularyPath,type Vocabulary,type Group } from './extraction/vocabulary';
+import { classifications,vocabulary,type Group } from './extraction/vocabulary';
+import { controlledValues,type Vocabulary } from '../glossary/values';
+import { loadGlossary,vocabularyPath } from '../../src/lib/glossary/registry';
 import { canonical,digest,openPackage,type Graph } from './assembly/package';
+import { fingerprints } from '../glossary/generate';
 import { jsonWriter } from './writers/json';
 
-export function reviewQueue(groups:Group[],values:Vocabulary){
-  return {revision:digest(canonical({values,groups})),groups};
+export function reviewQueue(groups:Group[],values:Vocabulary,entries=loadGlossary()){
+  const properties=entries.filter(d=>d.kind==='property').filter(d=>Object.hasOwn(values,d.id));
+  const endpoints=new Set(properties.flatMap(d=>d.from));
+  const {meaning,revisions}=fingerprints([...properties,...entries.filter(d=>endpoints.has(d.id))]);
+  return {revision:digest(canonical({values,groups,meaning,revisions})),groups};
 }
 
 export function vocabularyReview(graph:Graph){
@@ -28,7 +34,7 @@ export function approveValues(values:Vocabulary,groups:Group[],input:unknown){
     next[predicate].push(value);
     next[predicate].sort();
   }
-  return next;
+  return controlledValues(loadGlossary(),next).values;
 }
 
 if(process.argv[1]?.endsWith('/vocabularyReview.ts')){
@@ -42,6 +48,7 @@ if(process.argv[1]?.endsWith('/vocabularyReview.ts')){
   writeFileSync(tmp,JSON.stringify(next,null,2)+'\n',{flag:'wx'});
   renameSync(tmp,vocabularyPath);
   const run=(...args:string[])=>execFileSync(process.execPath,['--max-old-space-size=8192','--import','tsx',...args],{stdio:'inherit'});
+  run('scripts/glossary/generate.ts');
   run('scripts/graph/assembly/build.ts');
   run('scripts/graph/evaluation/coverage.ts',base,readFileSync('.cache/graph/research/pages/current','utf8').trim());
 }

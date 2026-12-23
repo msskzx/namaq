@@ -1,12 +1,12 @@
+import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import reviewed from '../../../data/graph/decisions/people-work.json';
 import { extendLineage,nameKey } from '../resolution/identity';
 import { normalizeWord } from '../../../shared/quran/normalize';
-import { fingerprint,siyarBatch } from './entry';
+import { fingerprint,guideRevision,siyarBatch } from './entry';
 import { existsSync,mkdirSync,readFileSync,readdirSync,renameSync,writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { pageAnchors,sourcesRoot } from '../../../src/lib/history/sourceStore';
-import { researchGlossary } from './glossary';
 import { canonical,digest,type Graph } from '../assembly/records';
 import { scanner } from '../discovery/discover';
 
@@ -41,10 +41,10 @@ export type PersonMention=Extract<Reading,{person:string}>&{
 };
 
 export function peopleReader() {
-  const glossary=researchGlossary().filter(d=>d.domain==='people');
+  const glossary=readingDefinitions().filter(d=>d.domain==='people');
   if(!glossary.some(d=>d.id==='PERSON'&&d.kind==='entity'&&d.status==='active'))throw Error('inactive person definition');
   const {scan}=scanner(glossary);
-  const rules=hash([work,glossary,...['scripts/graph/extraction/people.ts','scripts/graph/resolution/identity.ts','scripts/graph/discovery/discover.ts',
+  const rules=hash([work,fingerprint(glossary),...['scripts/graph/extraction/people.ts','scripts/graph/resolution/identity.ts','scripts/graph/discovery/discover.ts',
     'shared/quran/normalize.ts','src/lib/history/sourceStore.ts','src/lib/glossary/registry.ts'].map(path=>digest(readFileSync(path)))]);
   function paragraph(quote:string) {
     const hits=scan(quote);
@@ -278,7 +278,7 @@ export function mentionFacts(p:PersonMention,ref:string):Graph['entities'][numbe
 export function entryReadings(input:unknown,packet=siyarBatch()){
   const batch=z.object({fingerprint:z.string(),rows:readings}).strict().parse(input);
   const context=fingerprint({...packet,guide:{...packet.guide,guides:packet.guide.guides.map(g=>g.target)}});
-  if(batch.fingerprint!==fingerprint(packet)&&(batch.fingerprint!==reviewed.packet||context!==reviewed.context))throw Error('changed entry context or instructions');
+  if(batch.fingerprint!==fingerprint(packet)&&(batch.fingerprint!==reviewed.packet||guideRevision('people',context)!==reviewed.context))throw Error('changed entry context or instructions');
   const paragraphs=new Map(packet.entries.flatMap(e=>e.paragraphs.map(p=>[p.anchor,p.text] as const)));
   for(const row of batch.rows){
     const quote=paragraphs.get(row.anchor);

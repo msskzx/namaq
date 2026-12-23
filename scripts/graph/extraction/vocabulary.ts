@@ -3,39 +3,23 @@ import { z } from 'zod';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import type { Fact } from '../../../src/lib/knowledge/types';
 import type { Graph } from '../assembly/records';
-import { researchGlossary } from './glossary';
+import { controlledValues,normalizedTerm,term,valueKey,type Vocabulary } from '../../glossary/values';
+import { loadRegistry } from '../../../src/lib/glossary/registry';
 
-export const vocabularyPath='data/graph/vocabulary/vocabulary.json';
-const term=z.string().trim().min(1).max(80).refine(v=>v.toUpperCase()!=='OTHER'&&!/[\r\n]/.test(v));
-const dictionary=z.record(z.string(),z.array(term));
-export type Vocabulary=z.infer<typeof dictionary>;
-export function vocabulary():Vocabulary{
-  return dictionary.parse(JSON.parse(readFileSync(vocabularyPath,'utf8')));
+export function vocabulary(){
+  return loadRegistry().values;
 }
 
 const selection=z.object({event:z.string().min(1),report:z.array(z.string()).min(2),predicate:z.string(),value:term,quote:z.string().trim().min(1)}).strict();
 export type Use={entity:string;name:string;citation:string;quote:string;ref:string};
 export type Group={predicate:string;value:string;uses:Use[]};
-export const valueKey=(predicate:string,value:string)=>keyOf(predicate,value.normalize('NFC').trim().replace(/\s+/gu,' ').toUpperCase());
 
 export function classifier(values:Vocabulary){
-  const glossary=researchGlossary();
-  const known=new Map<string,string>();
-  const allowed=new Map<string,string[]>();
-  for(const [predicate,terms] of Object.entries(values)){
-    const d=glossary.find(d=>d.id===predicate);
-    if(!d||d.kind!=='property'||d.shape!=='classified')throw Error('uncontrolled property '+predicate);
-    allowed.set(predicate,d.from);
-    for(const value of terms){
-      const key=valueKey(predicate,term.parse(value));
-      if(known.has(key))throw Error('duplicate vocabulary value '+key);
-      known.set(key,value);
-    }
-  }
+  const {known,allowed}=controlledValues(loadRegistry().entries,values);
   const pending=new Map<string,Group>();
   function resolve(predicate:string,raw:string,use:Use){
     if(!allowed.get(predicate)?.includes(JSON.parse(use.entity)[0]))throw Error('wrong classification target '+predicate);
-    const value=term.parse(raw).normalize('NFC').replace(/\s+/gu,' ');
+    const value=normalizedTerm(term.parse(raw));
     const key=valueKey(predicate,value);
     const accepted=known.get(key);
     if(accepted)return accepted;

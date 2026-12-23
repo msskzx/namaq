@@ -1,14 +1,20 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import revisions from '../../../data/graph/readings/guide-revisions.json';
 import { vocabulary } from './vocabulary';
-import { researchGlossary } from './glossary';
-import { readingChecklist } from '../../../src/lib/glossary/registry';
+import { readingDefinitions, readingChecklist } from '../../../src/lib/glossary/registry';
 import { loadStorePage,pageAnchors,sourcesRoot } from '../../../src/lib/history/sourceStore';
 
 export type Paragraph={anchor:string;text:string};
-export const fingerprint=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+export const fingerprint=(value:unknown)=>createHash('sha256').update(JSON.stringify(value,(key,field)=>
+  key==='label'||key==='reverseLabel'?undefined:field)).digest('hex');
 
-export function instructions(entity:string,cues:string[],glossary=researchGlossary()){
+export function guideRevision(kind:keyof typeof revisions,context:string){
+  const saved=revisions[kind];
+  return context===saved.context?saved.original:context;
+}
+
+export function instructions(entity:string,cues:string[],glossary=readingDefinitions()){
   const target=glossary.find(e=>e.kind==='entity'&&e.id===entity);
   if(!target)throw Error('unknown entity '+entity);
   const controlled=Object.fromEntries(Object.entries(vocabulary()).filter(([key])=>cues.includes(key)));
