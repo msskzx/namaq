@@ -104,7 +104,7 @@ const LETTER_NAMES: Record<string, string> = {
 };
 const V = '(فتح|كسر|ضم)';
 const SAID = `(?:بال${V}(?:\\s+وال${V})?|ب${V}\\s+(ال\\S+)(?:\\s+و${V}ها)?)(?:\\s+وال(?:تشديد|مد|قصر))?`;
-const MEANING = `(?!(?:أيضا|مثل|جمع|واحد|فيهما|فيه|في|من|أي|وهو|وهي|فهو|فهي|لغة|لغتان|مصدر|مثله|مخففة|مخفف|مشددة|مشدد|ممدود|مقصور)(?=[\\s.,،:]|$))([^.,،:;؛()\\s][^.,،:;؛()]*?)(?=\\s*[;؛]|\\s+(?:قيل|وحكى|وروى|وأنشد|فإذا|وإذا|وبابه|وأصله|ويقال|والعامة|وربما|وتقول|وفي|وقرئ|وقوله|وبجمعه|ولك|وجمع|وجمعه|من\\s+قولهم|وهو\\s+(?:في|فعليل|فعيل|مولد)|وب(?:سكون|فتح|كسر|ضم)ها)(?=[\\s.,،:]|$)|${STOP.slice(3, -1)})`;
+const MEANING = `(?!(?:أيضا|مثل|جمع|واحد|فيهما|فيه|في|من|أي|وهو|وهي|فهو|فهي|لغة|لغتان|مصدر|مثله|مخففة|مخفف|مشددة|مشدد|ممدود|مقصور)(?=[\\s.,،:]|$))([^.,،:;؛()\\s][^.,،:;؛()]*?)(?=\\s*[;؛]|\\s+(?:قيل|وحكى|وروى|وأنشد|فإذا|وإذا|وبابه(?:ما)?|وأصله|وأصلها\\s+بالفارسية(?=:)|ولا\\s+تقل(?=:)|واحد\\s+وجمع|يستوي\\s+فيه|أيضا\\s+وال[^\\s.]+(?=\\.)|ويقال|والعامة|وربما|وتقول|وفي|وقرئ|وقوله|وبجمعه|ولك|وجمع|وجمعه|من\\s+قولهم|وهو\\s+(?:في|فعليل|فعيل|مولد)|وب(?:سكون|فتح|كسر|ضم)ها)(?=[\\s.,،:]|$)|${STOP.slice(3, -1)})`;
 const vowelPattern = () => new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+(${SAID})\\s+${MEANING}`, 'gdu');
 const NOTE = /(?:^|\s)(?:و?قال(?:\s|$)|لغة|لغتان|مهموز|كما\s+مر|الهمز|اسم\s+جنس|و?(?:فتح|كسر|ضم)(?:ها|ه)?(?:\s|$)|معروفة?$|مشدد|مخفف|و?ال(?:فتح|كسر|ضم)|و?بال(?:فتح|كسر|ضم|[حخبتثرطظفيه]اء|جيم|دال|ذال|زاي|سين|شين|صاد|ضاد|عين|غين|قاف|كاف|لام|ميم|نون|واو|همز|تشديد|تخفيف|مد|قصر)|و?ب(?:فتح|كسر|ضم)\s)/u;
 const ANOTHER = /(?:^|\s)(?:منه|منها)(?:\s|$)|^[^\s]+[^ة\s]ه(?:\s|$)|(?:^|\s)(?!(?:به|بها|فيه|فيها|عليه|عليها|له|لها|عنه|عنها|إليه|إليها)$)\S+[^ة\s]ه(?:ا|م|ما)?$/u;
@@ -116,6 +116,8 @@ const PREFIX = /^(?:وال|بال|كال|فال|لل|ال|و)/u;
 const spellings = (root: string) => [...new Set([root, root.replace(/(.)\1$/u, '$1')])];
 export const spellsRoot = (meaning: string, root: string) =>
   meaning.split(/\s+/u).map(mukhtarFold).flatMap(word => [word, word.replace(PREFIX, '')]).some(word => spellings(root).some(each => word.length <= each.length + SPELLING_ROOM && spelledIn(each, word)));
+
+const NOT_A_DEFINITION = /^(?:اسم ذلك|الأواني منسوبات إليه|الأمة كأنهما|الموضع والمفعول|المطلقة لا تكون|الأسود الفجر|الأمواج ضرب)(?:\s|$)/u;
 
 const opensClause = (bare: string, at: number) => {
   const lead = bare.slice(0, at).replace(/\s+$/u, '');
@@ -250,7 +252,7 @@ export function scanLexicon(entries: Entry[]): LexiconPools {
       return [...bare.matchAll(DEFINED())].flatMap(match => {
         const [word, meaning] = [match[1], match[2]];
         const after = bare.slice(match.index + match[0].length);
-        if (meaning.split(/\s+/u).length < SHORTEST || !OPENS.test(meaning) || /^(?:ضد|خلاف|ولد|صوت|مأوى|موضع|بمعنى)\s|^(?:الذي|التي)\s+في\s/u.test(meaning) || !opensClause(bare, match.index) || !plainMeaning(meaning, word.slice(2), after, mukhtarFold(entry.heading))) return [];
+        if (meaning.split(/\s+/u).length < SHORTEST || !OPENS.test(meaning) || NOT_A_DEFINITION.test(meaning) || /^(?:ضد|خلاف|ولد|صوت|مأوى|موضع|بمعنى)\s|^(?:الذي|التي)\s+في\s/u.test(meaning) || !opensClause(bare, match.index) || !plainMeaning(meaning, word.slice(2), after, mukhtarFold(entry.heading))) return [];
         const span = (group: number) => place(...(match.indices![group] as [number, number]));
         if (!plainWord(text.slice(...span(1)))) return [];
         return [{ at, word: span(1), said: span(2), other: span(2), quote: place(match.index, match.index + match[0].length) }];

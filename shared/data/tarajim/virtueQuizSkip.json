@@ -208,7 +208,8 @@
     "siyar-v5-78-uthman-ibn-abi-al-as#a_14": "«وأمره عليهم» does not say who they are, and many Companions were made commanders.",
     "siyar-v5-81-harithah-ibn-al-numan#a_15": "Shared: Sa'd ibn Abi Waqqas was good to his mother too (v4 p109).",
     "siyar-v6-74-abdullah-ibn-sarjis#a_sj_v_istighfar": "Shared: the Prophet asked forgiveness for others too, Zaid and Ja'far among them (v2 p123).",
-    "siyar-v6-105-abdullah-ibn-abi-talhah#a_at2_v_tahnik": "Shared: the Prophet did it for other newborns too, Abdullah ibn al-Harith (v6 p530) and Ibn Amir (v6 p19) among them."
+    "siyar-v6-105-abdullah-ibn-abi-talhah#a_at2_v_tahnik": "Shared: the Prophet did it for other newborns too, Abdullah ibn al-Harith (v6 p530) and Ibn Amir (v6 p19) among them.",
+    "siyar-v6-135-abdullah-ibn-al-harith-ibn-nawfal#a_hn_v_sadah": "Shared: many of Banu Hashim were leaders fit for the caliphate; Ali and al-Hasan were caliphs, and the same is said of Abdullah ibn Ja'far (v6 p456)."
   },
   "sharers": {
     "siyar-v4-4-abdur-rahman-ibn-awf#a_aw_v_eight": { "people": ["uthman-ibn-affan", "az-zubayr-ibn-al-awwam", "talhah-ibn-ubaydullah", "saad-ibn-abi-waqqas", "abu-bakr-as-siddiq", "ali-ibn-abi-talib", "zaid-ibn-harithah"], "why": "The eight are named together (v1 p111-112)." },
@@ -221,9 +222,9 @@
     "siyar-v4-58-asad-ibn-zurarah#a_az_v_juma": { "people": ["musab-ibn-umayr"], "why": "Al-Zuhri says Mus'ab was the first (v1 p244)." },
     "siyar-v4-59-utbah#a_ut_v_seventh": { "people": ["saad-ibn-abi-waqqas"], "why": "Sa'd says it of himself (v4 p98)." },
     "siyar-v5-79-abdullah-ibn-zayd-ibn-abd-rabbih#a_11": { "people": ["umar-ibn-al-khattab"], "why": "Umar saw the adhan in a dream too (v1 p293)." },
+    "siyar-v5-80-abdullah-ibn-zayd-ibn-asim#a_25": { "people": ["abu-dujanah-al-ansari"], "why": "It is also said that Abu Dujanah killed Musaylimah (v4 p299), and he took part in it (v3 p59, v4 p243)." },
     "siyar-v6-8-ibn-abi-sarh#a_sa_v_ifriqiyah": { "people": ["uqbah-ibn-nafi"], "why": "«فافتتح إفريقية» is said of Uqbah (v6 p533)." },
-    "siyar-v6-18-jubair-ibn-mutim#a_jb_v_shaykh": { "people": ["abu-sufyan-ibn-harb", "al-dahhak-ibn-qais-al-fihri"], "why": "Abu Sufyan is «شيخ قريش» (v4 p540, v5 p25); al-Dahhak is called so too (v6 p244)." },
-    "siyar-v6-33-amr-damri#a_ac22": { "people": ["dihyah-al-kalbi"], "why": "Mujahid says it of Dihyah (v5 p553)." },
-    "siyar-v6-135-abdullah-ibn-al-harith-ibn-nawfal#a_hn_v_sadah": { "people": ["abdullah-ibn-jaafar"], "why": "The same is said of Abdullah ibn Ja'far (v6 p456)." }
+    "siyar-v6-18-jubair-ibn-mutim#a_jb_v_shaykh": { "people": ["abu-sufyan-ibn-harb", "al-dahhak-ibn-qais-al-fihri", "abdullah-ibn-abbas"], "why": "Abu Sufyan is «شيخ قريش» (v4 p540, v5 p25); al-Dahhak is called so too (v6 p244), and Ibn Abbas in a weak report (v6 p341)." },
+    "siyar-v6-33-amr-damri#a_ac22": { "people": ["dihyah-al-kalbi"], "why": "Mujahid says it of Dihyah (v5 p553)." }
   }
 }

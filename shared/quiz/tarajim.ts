@@ -85,8 +85,8 @@ const nameWords = (name: string) => bareName(name.replace(/ﷺ/g, '')).split(' '
 const COMPOUND_WORD = /^(?:عبد|ابو|ام|ذو|ذي)$/u;
 const headName = (words: string[]) => (COMPOUND_WORD.test(words[0] ?? '') ? words.slice(0, 2) : words.slice(0, 1)).join(' ');
 function shownName(name: string) {
-  const words = nameWords(name);
-  const at = words.findIndex(word => word === 'بن' || word === 'بنت');
+  const words = nameWords(name).map(word => word.replace(/^ال(?=\S{3})/u, ''));
+  const at = words.findIndex((word, i) => i > 0 && /^(?:ا?بن|بنت)$/u.test(word));
   return { own: headName(words), father: at > 0 ? headName(words.slice(at + 1)) : '', kunya: /^(?:ابو|ام) /u.test(headName(words)) ? headName(words).split(' ')[1] : '' };
 }
 
