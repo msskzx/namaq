@@ -19,7 +19,7 @@ export default function Bubble({ colour, start, framed = true, lead, palette, se
       ) : null}
       <View style={{ flexShrink: 1, alignSelf: start ? 'flex-start' : 'flex-end', backgroundColor: palette.paper, ...CARD,
         borderBottomStartRadius: start ? corner : CARD.borderRadius, borderBottomEndRadius: start ? CARD.borderRadius : corner,
-        borderWidth: framed ? 1.5 : 0, borderColor: colour, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 2 }}>
+        borderWidth: framed ? 3 : 0, borderColor: colour, paddingHorizontal: 11, paddingTop: 5, paddingBottom: 2 }}>
         {children}
       </View>
     </View>

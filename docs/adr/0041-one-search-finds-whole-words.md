@@ -77,5 +77,5 @@ A change in the word rules needs the database built again.
 
 Both Sahihs, 14,778 routes, take 5.0 MB, and the mushaf 1.9 MB.
 
-`expo-sqlite`'s web build has no FTS5. A page that uses this search needs our
-own build of it there first.
+`expo-sqlite`'s web build has no FTS5. The web therefore loads our own build of it
+(`mobile/README.md`, "SQLite on the web").

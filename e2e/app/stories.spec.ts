@@ -63,7 +63,9 @@ test('Dimad\'s story is drawn by speaker under its whole chain, and «النص»
 // picked, a tap on it moves to the next turn, and the bar over it goes to any page.
 test('the studio plays a drawn story, a tap moves to the next turn and the bar to a page', async ({ page }) => {
   await open(page, '/story?slug=islam-of-dimad');
-  await page.getByRole('tab', { name: 'الاستوديو' }).click();
+  // Owner, 2026-12-23: «التحريك» stands between the drawing and the text.
+  await expect(page.getByRole('tab', { name: /^(الرسم|التحريك|النص)$/ })).toHaveText(['الرسم', 'التحريك', 'النص']);
+  await page.getByRole('tab', { name: 'التحريك' }).click();
   await expect.poll(() => page.frames().length).toBeGreaterThan(1);
   const film = page.frames().find(frame => frame !== page.mainFrame())!;
   await expect.poll(() => film.evaluate(() => typeof (window as unknown as { pages?: unknown }).pages), { timeout: 20_000 }).toBe('object');
@@ -89,7 +91,7 @@ test.describe('with Reduce Motion on', () => {
   // Review of #1700, 2026-12-21 (Apple HIG, Reduce Motion): the studio shows each page whole, not word by word.
   test('the studio shows each page of the story at once', async ({ page }) => {
     await open(page, '/story?slug=islam-of-dimad');
-    await page.getByRole('tab', { name: 'الاستوديو' }).click();
+    await page.getByRole('tab', { name: 'التحريك' }).click();
     await expect.poll(() => page.frames().length).toBeGreaterThan(1);
     const film = page.frames().find(frame => frame !== page.mainFrame())!;
     await expect.poll(() => film.evaluate(() => typeof (window as unknown as { pages?: unknown }).pages), { timeout: 20_000 }).toBe('object');
