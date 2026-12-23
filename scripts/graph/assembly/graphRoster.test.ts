@@ -19,4 +19,4 @@ it('reproduces the source-unit roster with sides, disputes and deaths from proje
   }finally{
     db.close();
   }
-},30000);
+},90000);

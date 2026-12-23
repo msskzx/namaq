@@ -1,11 +1,12 @@
 # Build and check the phone database
 
-Use Node 22 at the repository root. The first two checks run without a built phone database.
+Use Node 22 at the repository root. The graph checks before `phone:db` run without a built phone database.
 
 ```sh
 npm run inputs:fetch
 npm run graph:typecheck
-npm run graph:test-readers
+npm run graph:lint
+npm run graph:test
 npm run phone:db
 npm run graph:test-phone
 ```
@@ -28,7 +29,7 @@ The owner decides publication before a production build.
 
 ## Reader checks
 
-- `graph:test-readers` builds isolated SQLite fixtures in Node.
+- `graph:test` includes the isolated SQLite fixtures and checks the saved story readings against the catalog. Use `graph:test-readers` for a focused local run.
 - `phone:db` checks people, history and books before replacement.
 - `graph:test-phone` opens it with the Expo web readers for search, navigation and quiz tests.
 - `npm run test:app` uses the same database for tests that import content.
