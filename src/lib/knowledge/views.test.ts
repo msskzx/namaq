@@ -25,4 +25,4 @@ it('preserves both directions and the original assertion for each selected tie',
     expect(views.ties.find(t=>t.id===asymmetric.id && t.source===asymmetric.target)?.kin).toBe('khal');
     expect(selectedViews(db,[]).pairs).toEqual([]);
   });
-},30000);
+});

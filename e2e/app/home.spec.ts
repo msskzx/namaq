@@ -15,6 +15,9 @@ import { compareMatrixOnly } from '../../shared/quran/compareViews';
 import type { StoredCards } from '../../shared/quran/compareCards';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { FEED_QUIZ_NAMES } from '../../shared/quiz/feedQuiz';
+import { openContent } from '../phoneContent';
+
+test.beforeAll(async () => { await openContent(); });
 
 test.describe('a new user', () => {
   test('home shows the few buttons, the reading card with the date, and the feed', async ({ page }) => {

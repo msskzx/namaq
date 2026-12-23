@@ -30,4 +30,4 @@ it('preserves printed entries, aliases, pointers and search order after reopenin
     }finally{db.close();}
     expect(()=>sqliteWriter.read(dir,'test')).toThrow(/dictionary root/);
   }finally{rmSync(dir,{recursive:true,force:true});}
-},60000);
+});

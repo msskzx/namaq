@@ -24,4 +24,4 @@ it('keeps the printed pages, variant positions and recitation sequence through S
     }finally{db.close();}
     expect(()=>sqliteWriter.read(dir,'test')).toThrow(/wrong verse address/);
   }finally{rmSync(dir,{recursive:true,force:true});}
-},60000);
+});

@@ -44,7 +44,7 @@ it('resumes a vocabulary edit on copies, skips replay and restores the prior sel
     expect((await run(join(root,'clean'))).id).toBe(next.id);
     expect(restore(root,first.id).glossary).not.toEqual(entries);
   } finally { rmSync(root,{recursive:true,force:true}); }
-},30000);
+});
 
 it('activates a withheld definition on a copy and withdraws it without deleting the prior snapshot',async()=>{
   const root = mkdtempSync(join(tmpdir(),'activation-'));
@@ -84,4 +84,4 @@ it('activates a withheld definition on a copy and withdraws it without deleting 
     }
     expect(graph.relations).toHaveLength(1);
   } finally {rmSync(root,{recursive:true,force:true});}
-},30000);
+});

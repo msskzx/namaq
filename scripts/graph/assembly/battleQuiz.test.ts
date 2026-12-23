@@ -44,4 +44,4 @@ it('uses selected years for both answers and alternatives and withdraws question
   const after=generate(publications.filter(p=>!refs.has(p.record)));
   expect(after.questions.some(q=>q.key===first)).toBe(false);
   expect(after.questions.flatMap(q=>q.choices).some(c=>c.labelArabic===yearsName([removed]))).toBe(false);
-},90000);
+});

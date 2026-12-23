@@ -40,4 +40,4 @@ it('keeps alternate numbers, routes and chapter boundaries through export and de
     }finally{db.close();}
     expect(()=>sqliteWriter.read(dir,'test')).toThrow(/wrong route search/);
   }finally{rmSync(dir,{recursive:true,force:true});}
-},60000);
+});

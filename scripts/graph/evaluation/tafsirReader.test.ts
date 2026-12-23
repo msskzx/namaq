@@ -17,4 +17,4 @@ it('preserves both explanations when a verse ends one passage and begins another
     const db=new DatabaseSync(join(dir,'content.sqlite'),{readOnly:true});
     try{expect(compareTafsir(db).shared).toBeGreaterThan(0);}finally{db.close();}
   }finally{rmSync(dir,{recursive:true,force:true});}
-},60000);
+});

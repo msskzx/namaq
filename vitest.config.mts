@@ -15,7 +15,7 @@ const exclude = [...configDefaults.exclude, '.claude/**', '.codex/**', '**/*.liv
 export default defineConfig({
   esbuild: { jsx: 'automatic' },
   test: {
-    testTimeout: 30_000,
+    ...(manualGraph ? { testTimeout: 120_000, hookTimeout: 120_000 } : { testTimeout: 30_000 }),
     exclude,
     projects: [
       { extends: true, test: { name: 'unit', include: tests('ts'), exclude: [...exclude, ...phone], environment: 'node' } },
