@@ -8,7 +8,7 @@ import { SplashScreen } from 'expo-router';
 import { QURAN_FONT, UI_FONT, UI_FONT_BOLD, usePalette } from '@/lib/theme';
 import '@/lib/storage';
 import LoadingScreen from '@/ui/LoadingScreen';
-import { loadAppData } from '@/lib/appData';
+import { loadFirstScreen } from '@/lib/appData';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
@@ -36,7 +36,7 @@ export default function RootLayout() {
   const fonts = fontsLoaded || !!fontError;
   const [data, setData] = useState<true | Error>();
   useOnChange([], () => {
-    loadAppData().then(() => setData(true), (error: unknown) => setData(error instanceof Error ? error : new Error(String(error))));
+    loadFirstScreen().then(() => setData(true), (error: unknown) => setData(error instanceof Error ? error : new Error(String(error))));
   });
   const [App, setApp] = useState<Shell>();
   const [ready, setReady] = useState(false);

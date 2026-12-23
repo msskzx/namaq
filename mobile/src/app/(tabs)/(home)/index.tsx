@@ -4,12 +4,14 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { newVisit } from '@shared/feedSeen';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
+import WhenRead from '@/components/WhenRead';
 import Welcome from '@/components/Welcome';
 import { ContinueReading, Feed } from '@/components/HomeFeed';
 import HomeButtons from '@/components/HomeButtons';
 import { MemorizedPrompt } from '@/components/Memorized';
 import { InterestChips, onlyOf, usePicked } from '@/components/Interests';
 import { goTo } from '@/lib/ways';
+import { markOnce } from '@shared/startupTiming';
 import { dailyOn } from '@shared/interests';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
@@ -60,7 +62,7 @@ export default function HomeScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar onSettings={() => goTo('/settings')} search={() => goTo('/search')} />
-      <ScrollView ref={scroll} onScroll={onScroll} onLayout={event => { seenTo.current.height = event.nativeEvent.layout.height; check(content.current); }}
+      <ScrollView ref={scroll} onScroll={onScroll} onLayout={event => { markOnce('home laid out'); seenTo.current.height = event.nativeEvent.layout.height; check(content.current); }}
         onContentSizeChange={(_w, h) => check(h)} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} progressViewOffset={topSpace} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.card} />}
         contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom }}>
@@ -72,8 +74,8 @@ export default function HomeScreen() {
           <View key={view ?? ''} style={view === only ? { gap: 20 } : { display: 'none' }}>
             {!view && dailyOn(picked, 'continue') && <ContinueReading palette={palette} />}
             {!view && <MemorizedPrompt palette={palette} />}
-            <Feed palette={palette} nearEnd={nearEnd[view ?? ''] ?? 0} only={view} shown={view === only} refresh={refreshes}
-              screenBottom={screenBottom} />
+            <WhenRead draw={() => <Feed palette={palette} nearEnd={nearEnd[view ?? ''] ?? 0} only={view} shown={view === only} refresh={refreshes}
+              screenBottom={screenBottom} />} />
           </View>
         ))}
         </View>

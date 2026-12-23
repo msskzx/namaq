@@ -1,11 +1,11 @@
-import { branchData, printedPages } from '../quranData';
+import { printedPages, treeData } from '../quranData';
 import { describe, expect, it } from 'vitest';
 import corpus from './corpus';
 import surahRows from '../../data/quran/surahs.json';
 import { ayahWords, mushafPages } from '../readerPage';
 import { wordsOnly } from './ayahWords';
 
-const data = branchData();
+const data = treeData();
 const MUSHAF = printedPages();
 
 describe('the trees with their words from the pages', () => {
