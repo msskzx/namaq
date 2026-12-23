@@ -27,12 +27,9 @@ export function hadith(book: string, number: number, text: string) {
 
 type Printed = { source: string; citation: string; passage: string };
 type Reports = Map<string, Pick<GraphStory['reports'][number], 'start' | 'end' | 'hadith' | 'source' | 'quote'>>;
+type Statement = { quotes: { volume: number; page: string; raw: string }[] };
 type HistorySource = {
-  evidence?: {
-    id: string;
-    assertion: { status: string };
-    statements: { quotes: { volume: number; page: string; raw: string }[] }[];
-  };
+  evidence?: { id: string; assertion: { status: string }; statements: Statement[]; judgments?: Statement[] };
   witness?: { id: string; payload: Printed & {
     story?: string; start: number; end: number; report?: string; quote?: string; passages?: { anchor: string; passage: string }[];
   } };
@@ -48,7 +45,7 @@ function placeCitation({ source, citation, passage }: Printed): AppCite {
 }
 
 function citations(source: HistorySource, reports: Reports): AppCite[] {
-  if (source.evidence) return source.evidence.statements.flatMap(s => s.quotes.map(q => siyar(q.volume, Number(q.page), q.raw)));
+  if (source.evidence) return [...source.evidence.statements, ...source.evidence.judgments ?? []].flatMap(s => s.quotes.map(q => siyar(q.volume, Number(q.page), q.raw)));
   const p = source.witness?.payload;
   if (!p) return [];
   if (p.story) {
