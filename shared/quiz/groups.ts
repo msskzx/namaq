@@ -16,11 +16,12 @@ type Group = { title: string; prompt: string; each: number; label: (person: AppP
 const holds = (person: AppPerson, title: string) => person.titles.some(each => each.title === title && !each.disputed);
 const PROPHET = 'prophet-muhammad';
 const wifeOf = (person: AppPerson) => person.sex === 'FEMALE' && person.spouses.length > 0;
+export const TENTH_IN_SOME = { slug: 'abdullah-ibn-masud', book: 'الاستيعاب', volume: 3, page: '988' } as const;
 const ownName = (person: AppPerson) => plain(person.name).replace(/\s(?:بنت|بن|ابنة|ابن)\s.*$/u, '');
 
 export const ASKED_GROUPS: readonly Group[] = [
   { title: 'the-ten-promised-paradise', prompt: 'من كان من العشرة المبشرين بالجنة؟ اختر كل ما يصح.', each: 12, label: nameOf,
-    near: person => person.sex === 'MALE' && holds(person, 'al-sabiqoon') },
+    near: person => person.sex === 'MALE' && holds(person, 'al-sabiqoon') && person.slug !== TENTH_IN_SOME.slug },
   { title: 'mother-of-believers', prompt: 'من كانت من أمهات المؤمنين؟ اختر كل ما يصح.', each: 12, label: nameOf,
     near: person => wifeOf(person) && !person.spouses.some(link => link.slug === PROPHET) },
   { title: 'daughter-of-prophet', prompt: 'أيّ هذه من أسماء بنات النبي ﷺ؟ اختر كل ما يصح.', each: 5, label: ownName,

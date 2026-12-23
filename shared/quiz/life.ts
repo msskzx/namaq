@@ -1,4 +1,5 @@
 import { allLife } from '../history';
+import otherYears from '../data/tarajim/otherYears.json';
 import { allPeople } from '../peopleDirectory';
 import { pageSources, type AppPerson, type PersonFact } from '../tarajim';
 import type { AppLife, AppLifeEntry } from '../events/life';
@@ -24,6 +25,15 @@ const was = (name: string) => (/^\S+ة(\s|$)/u.test(name) ? 'كانت' : 'كان
 const TELLS_ITS_YEAR = /(?:^|\s)سنة\s/u;
 const DEATH = 'death:';
 
+type Other = { things: string[]; years?: number[]; from?: number; to?: number };
+export const yearsOf = ({ years, from = 1, to = 0 }: Other) => years ?? Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const NOT_ASKED: Record<string, string> = otherYears.notAsked;
+const SAID = new Map<string, Set<number>>();
+for (const other of otherYears.others as Other[]) {
+  for (const key of other.things) SAID.set(key, new Set([...(SAID.get(key) ?? []), ...yearsOf(other)]));
+}
+export const saidBySome = (thing: Dated, year: number) => SAID.get(thing.key)?.has(year) ?? false;
+
 export function datedThings(people: AppPerson[] = allPeople(), life: AppLife = allLife()): Dated[] {
   const things = new Map<string, Dated>();
   for (const person of people) {
@@ -41,24 +51,24 @@ export function datedThings(people: AppPerson[] = allPeople(), life: AppLife = a
       });
     }
   }
-  return [...things.values()];
+  return [...things.values()].filter(thing => !(thing.key in NOT_ASKED));
 }
 
 const NEAREST = 5;
 const isDeath = (thing: Dated) => thing.key.startsWith(DEATH);
 export const leastApart = (thing: Dated) => (isDeath(thing) || thing.years.some(year => year < 1) ? 4 : 2);
 
-type Pools = { deaths: number[]; events: number[] };
-const poolsOf = (things: Dated[]): Pools => {
+export type Pools = { deaths: number[]; events: number[] };
+export const poolsOf = (things: Dated[]): Pools => {
   const yearsIn = (some: Dated[]) => [...new Set(some.flatMap(thing => thing.years))].filter(year => year > 0);
   return { deaths: yearsIn(things.filter(isDeath)), events: yearsIn(things.filter(thing => !isDeath(thing))) };
 };
 
-function wrongYears(thing: Dated, pools: Pools) {
+export function wrongYears(thing: Dated, pools: Pools) {
   const given = [...new Set(thing.years)].sort((a, b) => a - b);
   if (given.length > 2) return null;
   const off = (year: number) => Math.min(...given.map(each => Math.abs(year - each)));
-  const far = (year: number) => off(year) >= leastApart(thing);
+  const far = (year: number) => off(year) >= leastApart(thing) && !saidBySome(thing, year);
   const gap = given.length === 2 ? given[1] - given[0] : 0;
   const years = (isDeath(thing) ? pools.deaths : pools.events).filter(year => far(year) && (!gap || far(year + gap)))
     .sort((a, b) => off(a) - off(b) || a - b).slice(0, NEAREST);

@@ -5,7 +5,7 @@ import { TITLE_COUNTS } from '../peopleCards';
 import { bareName } from '../tarajimLine';
 import type { AppPerson } from '../tarajim';
 import { seededRandom } from './feedQuiz';
-import { allGroupQuestions, ASKED_GROUPS, CALIPHS, CALIPHS_ORDER, caliphsQuestion, GROUP_CHOICES, groupMembers, groupOthers } from './groups';
+import { allGroupQuestions, ASKED_GROUPS, CALIPHS, CALIPHS_ORDER, caliphsQuestion, GROUP_CHOICES, groupMembers, groupOthers, TENTH_IN_SOME } from './groups';
 
 const people = allPeople();
 const bySlug = new Map(people.map(person => [person.slug, person]));
@@ -45,6 +45,12 @@ describe('«مجموعات الصحابة»: who belongs to a group (owner, 2026
       expect(groupMembers(group.title, short), group.title).toEqual([]);
       expect(allGroupQuestions(short, seededRandom(4)).some(question => question.look.view === 'group' && question.look.title === group.title), group.title).toBe(false);
     }
+  });
+
+  it('never offers as none of the Ten Ibn Mas\'ud, whom one report of Sa\'id ibn Zayd counts as the tenth', () => {
+    const [ten] = ASKED_GROUPS;
+    expect(bySlug.has(TENTH_IN_SOME.slug)).toBe(true);
+    expect(groupOthers(ten, people).map(person => person.slug)).not.toContain(TENTH_IN_SOME.slug);
   });
 
   it('never offers as no Mother of the Believers a woman whom al-Dhahabi lists among those the Prophet ﷺ is said to have married and parted from', () => {
