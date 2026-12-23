@@ -1,6 +1,7 @@
 import { expect,it } from 'vitest';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
-import { additions,storySelections } from './catalogStories';
+import { additions } from './catalogStories';
+import { storySelections } from './hadithStories';
 import { eventRoles,readRoles,roleIndex } from './eventRoles';
 import { pageSelections } from './pageStories';
 import { compareRows,index } from '../evaluation/coverage';

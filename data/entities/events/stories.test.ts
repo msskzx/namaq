@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { siyarUrl } from '@shared/siyarPages';
 import { describe, expect, it } from 'vitest';
+import { loadIdentities } from '@/lib/catalog/identity';
 import { loadCatalog } from '@/lib/catalog/loadCatalog';
 import { plainName } from '@shared/quran/normalize';
 import { allStories } from '@shared/history';
@@ -117,6 +118,26 @@ describe('sira stories', () => {
         expect(kunyaForms(name).some(form => bare(report.isnad ?? '').includes(form))).toBe(true);
       } else expect(bare(turn.lead ?? '')).toContain(bare(name));
     }
+  });
+
+  it("gives each speaker's words to the person his written name begins, so a changed `person` fails (review of #1770)", () => {
+    const people = loadIdentities();
+    const alsoCalled: Record<string, readonly string[]> = {
+      'prophet-muhammad': ['النبي ﷺ', 'نبي الله ﷺ'],
+      'abdullah-ibn-ubayy': ['ابن أبي'],
+      'usayd-ibn-al-hudayr': ['أسيد بن حضير'],
+      'al-abbas-ibn-abd-al-muttalib': ['عباس'],
+    };
+    const calledInStory: Record<string, readonly string[]> = {
+      'islam-of-amr-ibn-absah prophet-muhammad': ['ذلك الرجل'],
+      'the-ifk abu-bakr-as-siddiq': ['أبي'],
+    };
+    const named = stories.flatMap(({ slug, reports: told }) => told!.flatMap(report => report.moments.flatMap(moment => moment.turns ?? []))
+      .flatMap(({ speaker }) => (speaker?.person ? [{ slug, name: bare(speaker.name), person: speaker.person }] : [])));
+    expect(named.length).toBeGreaterThan(0);
+    const wrong = named.filter(({ slug, name, person }) => !`${bare(people.get(person)?.name ?? '')} `.startsWith(`${name} `)
+      && ![...alsoCalled[person] ?? [], ...calledInStory[`${slug} ${person}`] ?? []].includes(name));
+    expect(wrong).toEqual([]);
   });
 
   it('says who a speaker is beside his name only where the text names him from the narrator\'s side («أمّنا», «أمي»), owner 2026-12-12', () => {

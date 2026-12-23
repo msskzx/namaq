@@ -46,8 +46,12 @@ An ayah is known by heart, and the mushaf spells its words in its own way. The
 - «يا» comes off «يَٰمُوسَىٰ», and the ل of «لَغَفُورٞ» and «وَلَلۡأٓخِرَةُ» comes off too.
 - A joined letter comes off a word of two letters as well («وَقُل», «وَهَبۡ»), so
   «قل رب» finds «وَقُل رَّبِّ». The mushaf prints every vowel, so there is no guess.
+- The أ of a question comes off («أَفَلَا», «أَتَعۡبُدُونَ»), so «لا تعقلون» finds «أَفَلَا
+  تَعۡقِلُونَ». A test holds `shared/quran/questionLetter.ts` to the words that the
+  Quranic corpus marks as questions.
 - A column with the consonants alone holds one word for each printed word. It
-  says whether the typed words stand together.
+  says whether the typed words stand together, also when the first of them has a
+  letter joined to it («لِرَبِّ ٱلۡعَٰلَمِينَ»).
 - Ayat stay in mushaf order instead of BM25's, first those with the words
   together, then those with the words apart.
 - A single word is also found inside another («سأل» in «يَسۡـَٔلُونَكَ»), after all the
