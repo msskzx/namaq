@@ -1,0 +1,532 @@
+{
+  "scope": "Partial reading of immediate kin and attendance in six headings and supplied printed page ranges, including intervening pp. 104–105. Excludes deeper ancestry, narrator-only names and unidentified persons. Separate reports may support the same relation. All ABSENT_FROM rows are unresolved candidates only. No explicit absence found in the passages read.",
+  "findings": [
+    {
+      "unit": "siyar-v6-79-muhammad-ibn-hatib",
+      "volume": 6,
+      "page": "435",
+      "quote": "٧٩ - مُحَمَّدُ بنُ حَاطِبِ بنِ الحَارِثِ الجُمَحِيُّ * (ت، س، ق)",
+      "additionalQuotes": [],
+      "subject": "محمد بن حاطب",
+      "predicate": "CHILD_OF",
+      "object": "حاطب بن الحارث الجمحي",
+      "qualifications": "Father in heading",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v6-79-muhammad-ibn-hatib",
+      "volume": 6,
+      "page": "435",
+      "quote": "وَأُمُّهُ: مِنَ المُهَاجِرَاتِ، وَهِيَ أُمُّ جَمِيْلٍ بِنْتُ المُجَلّلِ.",
+      "additionalQuotes": [],
+      "subject": "محمد بن حاطب",
+      "predicate": "CHILD_OF",
+      "object": "أم جميل بنت المجلل",
+      "qualifications": "Mother",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v6-79-muhammad-ibn-hatib",
+      "volume": 6,
+      "page": "435",
+      "quote": "٧٩ - مُحَمَّدُ بنُ حَاطِبِ بنِ الحَارِثِ الجُمَحِيُّ * (ت، س، ق)",
+      "additionalQuotes": [
+        "مَوْلِدُهُ: بِالحَبَشَةِ، هُوَ وَأَخُوْهُ الحَارِثُ، فَتُوُفِّيَ أَبُوْهُمَا هُنَاكَ."
+      ],
+      "subject": "الحارث أخو محمد بن حاطب",
+      "predicate": "CHILD_OF",
+      "object": "حاطب بن الحارث الجمحي",
+      "qualifications": "Brother shares the named father.",
+      "ambiguity": "Independent identification of the brother needed."
+    },
+    {
+      "unit": "siyar-v6-79-muhammad-ibn-hatib",
+      "volume": 6,
+      "page": "436",
+      "quote": "رَوَى عَنْهُ: بَنُوْهُ؛ الحَارِثُ، وَعُمَرُ، وَإِبْرَاهِيْمُ، وَلُقْمَانُ، وَحَفِيدُهُ؛ عُثْمَانُ بنُ إِبْرَاهِيْمَ الجُمَحِيُّ، وَسِمَاكُ بنُ حَرْبٍ، وَسَعْدُ بنُ إِبْرَاهِيْمَ الزُّهْرِيُّ، وَأَبُو بَلْجٍ يَحْيَى بنُ سُلَيْمٍ.",
+      "additionalQuotes": [],
+      "subject": "الحارث بن محمد بن حاطب",
+      "predicate": "CHILD_OF",
+      "object": "محمد بن حاطب",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v6-79-muhammad-ibn-hatib",
+      "volume": 6,
+      "page": "436",
+      "quote": "رَوَى عَنْهُ: بَنُوْهُ؛ الحَارِثُ، وَعُمَرُ، وَإِبْرَاهِيْمُ، وَلُقْمَانُ، وَحَفِيدُهُ؛ عُثْمَانُ بنُ إِبْرَاهِيْمَ الجُمَحِيُّ، وَسِمَاكُ بنُ حَرْبٍ، وَسَعْدُ بنُ إِبْرَاهِيْمَ الزُّهْرِيُّ، وَأَبُو بَلْجٍ يَحْيَى بنُ سُلَيْمٍ.",
+      "additionalQuotes": [],
+      "subject": "عمر بن محمد بن حاطب",
+      "predicate": "CHILD_OF",
+      "object": "محمد بن حاطب",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v6-79-muhammad-ibn-hatib",
+      "volume": 6,
+      "page": "436",
+      "quote": "رَوَى عَنْهُ: بَنُوْهُ؛ الحَارِثُ، وَعُمَرُ، وَإِبْرَاهِيْمُ، وَلُقْمَانُ، وَحَفِيدُهُ؛ عُثْمَانُ بنُ إِبْرَاهِيْمَ الجُمَحِيُّ، وَسِمَاكُ بنُ حَرْبٍ، وَسَعْدُ بنُ إِبْرَاهِيْمَ الزُّهْرِيُّ، وَأَبُو بَلْجٍ يَحْيَى بنُ سُلَيْمٍ.",
+      "additionalQuotes": [],
+      "subject": "إبراهيم بن محمد بن حاطب",
+      "predicate": "CHILD_OF",
+      "object": "محمد بن حاطب",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v6-79-muhammad-ibn-hatib",
+      "volume": 6,
+      "page": "436",
+      "quote": "رَوَى عَنْهُ: بَنُوْهُ؛ الحَارِثُ، وَعُمَرُ، وَإِبْرَاهِيْمُ، وَلُقْمَانُ، وَحَفِيدُهُ؛ عُثْمَانُ بنُ إِبْرَاهِيْمَ الجُمَحِيُّ، وَسِمَاكُ بنُ حَرْبٍ، وَسَعْدُ بنُ إِبْرَاهِيْمَ الزُّهْرِيُّ، وَأَبُو بَلْجٍ يَحْيَى بنُ سُلَيْمٍ.",
+      "additionalQuotes": [],
+      "subject": "لقمان بن محمد بن حاطب",
+      "predicate": "CHILD_OF",
+      "object": "محمد بن حاطب",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v6-79-muhammad-ibn-hatib",
+      "volume": 6,
+      "page": "436",
+      "quote": "رَوَى عَنْهُ: بَنُوْهُ؛ الحَارِثُ، وَعُمَرُ، وَإِبْرَاهِيْمُ، وَلُقْمَانُ، وَحَفِيدُهُ؛ عُثْمَانُ بنُ إِبْرَاهِيْمَ الجُمَحِيُّ، وَسِمَاكُ بنُ حَرْبٍ، وَسَعْدُ بنُ إِبْرَاهِيْمَ الزُّهْرِيُّ، وَأَبُو بَلْجٍ يَحْيَى بنُ سُلَيْمٍ.",
+      "additionalQuotes": [],
+      "subject": "عثمان بن إبراهيم الجمحي",
+      "predicate": "CHILD_OF",
+      "object": "إبراهيم بن محمد بن حاطب",
+      "qualifications": "Grandson named with his father among the sons.",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-20-mistah",
+      "volume": 4,
+      "page": "187",
+      "quote": "٢٠ - مِسْطَحُ بنُ أُثَاثَةَ بنِ عَبَّادِ بنِ المُطَّلِبِ المُطَّلِبِيُّ **",
+      "additionalQuotes": [],
+      "subject": "مسطح بن أثاثة",
+      "predicate": "CHILD_OF",
+      "object": "أثاثة بن عباد",
+      "qualifications": "Father in heading",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-20-mistah",
+      "volume": 4,
+      "page": "187",
+      "quote": "٢٠ - مِسْطَحُ بنُ أُثَاثَةَ بنِ عَبَّادِ بنِ المُطَّلِبِ المُطَّلِبِيُّ **",
+      "additionalQuotes": [
+        "ابْنِ عَبْدِ مَنَافٍ بنِ قُصَيٍّ، المُطَّلِبِيُّ، المُهَاجِرِيُّ، البَدْرِيُّ، المَذْكُوْرُ فِي قِصَّةِ الإِفْكِ."
+      ],
+      "subject": "مسطح بن أثاثة",
+      "predicate": "PARTICIPATED_IN",
+      "object": "بدر",
+      "qualifications": "Designation البدري repeated on p. 188. The preceding شهد بدرا concerns another entry.",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v6-21-qais",
+      "volume": 6,
+      "page": "102",
+      "quote": "٢١ - قَيْسُ بنُ سَعْدِ بنِ عُبَادَةَ بنِ دُلَيْمٍ الأَنْصَارِيُّ * (ع)",
+      "additionalQuotes": [],
+      "subject": "قيس بن سعد",
+      "predicate": "CHILD_OF",
+      "object": "سعد بن عبادة",
+      "qualifications": "Father in heading",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v6-21-qais",
+      "volume": 6,
+      "page": "103",
+      "quote": "وَقَالَ ابْنُ يُوْنُسَ: شَهِدَ فَتْحَ مِصْرَ، وَاخْتَطَّ بِهَا دَاراً، وَوَلِيَهَا لِعَلِيٍّ سَنَةَ سِتٍّ، وَعَزَلَهُ عَنْهَا سَنَةَ سَبْعٍ.",
+      "additionalQuotes": [],
+      "subject": "قيس بن سعد",
+      "predicate": "PARTICIPATED_IN",
+      "object": "فتح مصر",
+      "qualifications": "Ibn Yunus reports attendance.",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v6-21-qais",
+      "volume": 6,
+      "page": "104",
+      "quote": "وَجَاءَ فِي بَعْضِ طُرُقِ حَدِيْثِ الحُوْتِ الَّذِي يُقَالَ لَهُ: العَنْبَرُ، عَنْ جَابِرٍ، أَنَّ أَمِيْرَهُم كَانَ قَيْسَ بنَ سَعْدٍ، وَإِنَّمَا المَحْفُوْظُ: أَبُو عُبَيْدَةَ (٣) .",
+      "additionalQuotes": [
+        "وَرَوَى: عُمَرُو بنُ دِيْنَارٍ، سَمِعَ أَبَا صَالِحٍ السَّمَّانَ يَذْكُرُ:",
+        "أَنَّ قَيْسَ بنَ سَعْدٍ نَحَرَ لَهُم -يَعْنِي: فِي تِلْكَ الغَزْوَةِ - عِدَّةَ جَزَائِرَ (٤) ."
+      ],
+      "subject": "قيس بن سعد",
+      "predicate": "PARTICIPATED_IN",
+      "object": "غزوة العنبر",
+      "qualifications": "He slaughtered camels for the party. The account favors Abu Ubayda as commander.",
+      "ambiguity": "Descriptive event label from the whale report. Do not assert command by Qays."
+    },
+    {
+      "unit": "siyar-v6-21-qais",
+      "volume": 6,
+      "page": "105",
+      "quote": "وَقَالَ الوَاقِدِيُّ: حَدَّثَنَا دَاوُدُ بنُ قَيْسٍ، وَمَالِكٌ، وَطَائِفَةٌ، قَالُوا:",
+      "additionalQuotes": [
+        "بَعَثَ رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ - أَبَا عُبَيْدَةَ فِي سَرِيَّةٍ فِيْهَا المُهَاجِرُوْنَ وَالأَنْصَارُ، وَهُم ثَلاَثُ مائَةٍ، إِلَى سَاحِلِ البَحْرِ، إِلَى حَيٍّ مِنْ جُهَيْنَةَ، فَأَصَابَهُم جُوْعٌ شَدِيْدٌ.",
+        "فَأَمَرَ أَبُو عُبَيْدَةَ بِالزَّادِ، فَجُمِعَ؛ حَتَّى كَانُوا يَقْتَسِمُوْنَ التَّمْرَةَ.",
+        "فَقَالَ قَيْسُ بنُ سَعْدٍ: مَنْ يَشْتَرِي مِنِّي تَمْراً بِجُزُرٍ، يُوَفِّيْنِي الجُزُرَ هَا هُنَا، وَأُوَفِّيْهِ التَّمْرَ بِالمَدِيْنَةِ.",
+        "فَقَالَ الجُهَنِيُّ: وَاللهِ مَا كَانَ سَعْدٌ لِيُخْنِيَ بِابْنِهِ فِي شِقَّةٍ مِنْ تَمْرٍ، وَأَرَى وَجْهاً حَسَناً، فَنَحَرَهَا لَهُم فِي ثَلاَثَةِ مَوَاطِنَ."
+      ],
+      "subject": "قيس بن سعد",
+      "predicate": "PARTICIPATED_IN",
+      "object": "سرية أبي عبيدة إلى ساحل البحر",
+      "qualifications": "Al-Waqidi describes Qays procuring camels for the expedition.",
+      "ambiguity": "Likely the preceding expedition. Resolve identity before counting distinct events."
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "٣٥ - عَقِيْلُ بنُ أَبِي طَالِبٍ الهَاشِمِيُّ *",
+      "additionalQuotes": [],
+      "subject": "عقيل بن أبي طالب",
+      "predicate": "CHILD_OF",
+      "object": "أبو طالب",
+      "qualifications": "Father in heading",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "وَلَهُ أَوْلاَدٌ: مُسلمٌ، وَيَزِيْدُ وَبِهِ كَانَ يُكْنَى، وَسَعِيْدٌ، وَجَعْفَرٌ، وَأَبُو سَعِيْدٍ الأَحْوَلُ، وَمُحَمَّدٌ، وَعَبْدُ الرَّحْمَنِ، وَعَبْدُ اللهِ.",
+      "additionalQuotes": [],
+      "subject": "مسلم بن عقيل",
+      "predicate": "CHILD_OF",
+      "object": "عقيل بن أبي طالب",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "وَلَهُ أَوْلاَدٌ: مُسلمٌ، وَيَزِيْدُ وَبِهِ كَانَ يُكْنَى، وَسَعِيْدٌ، وَجَعْفَرٌ، وَأَبُو سَعِيْدٍ الأَحْوَلُ، وَمُحَمَّدٌ، وَعَبْدُ الرَّحْمَنِ، وَعَبْدُ اللهِ.",
+      "additionalQuotes": [],
+      "subject": "يزيد بن عقيل",
+      "predicate": "CHILD_OF",
+      "object": "عقيل بن أبي طالب",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "وَلَهُ أَوْلاَدٌ: مُسلمٌ، وَيَزِيْدُ وَبِهِ كَانَ يُكْنَى، وَسَعِيْدٌ، وَجَعْفَرٌ، وَأَبُو سَعِيْدٍ الأَحْوَلُ، وَمُحَمَّدٌ، وَعَبْدُ الرَّحْمَنِ، وَعَبْدُ اللهِ.",
+      "additionalQuotes": [],
+      "subject": "سعيد بن عقيل",
+      "predicate": "CHILD_OF",
+      "object": "عقيل بن أبي طالب",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "وَلَهُ أَوْلاَدٌ: مُسلمٌ، وَيَزِيْدُ وَبِهِ كَانَ يُكْنَى، وَسَعِيْدٌ، وَجَعْفَرٌ، وَأَبُو سَعِيْدٍ الأَحْوَلُ، وَمُحَمَّدٌ، وَعَبْدُ الرَّحْمَنِ، وَعَبْدُ اللهِ.",
+      "additionalQuotes": [],
+      "subject": "جعفر بن عقيل",
+      "predicate": "CHILD_OF",
+      "object": "عقيل بن أبي طالب",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "وَلَهُ أَوْلاَدٌ: مُسلمٌ، وَيَزِيْدُ وَبِهِ كَانَ يُكْنَى، وَسَعِيْدٌ، وَجَعْفَرٌ، وَأَبُو سَعِيْدٍ الأَحْوَلُ، وَمُحَمَّدٌ، وَعَبْدُ الرَّحْمَنِ، وَعَبْدُ اللهِ.",
+      "additionalQuotes": [],
+      "subject": "أبو سعيد الأحول بن عقيل",
+      "predicate": "CHILD_OF",
+      "object": "عقيل بن أبي طالب",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "وَلَهُ أَوْلاَدٌ: مُسلمٌ، وَيَزِيْدُ وَبِهِ كَانَ يُكْنَى، وَسَعِيْدٌ، وَجَعْفَرٌ، وَأَبُو سَعِيْدٍ الأَحْوَلُ، وَمُحَمَّدٌ، وَعَبْدُ الرَّحْمَنِ، وَعَبْدُ اللهِ.",
+      "additionalQuotes": [],
+      "subject": "محمد بن عقيل",
+      "predicate": "CHILD_OF",
+      "object": "عقيل بن أبي طالب",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "وَلَهُ أَوْلاَدٌ: مُسلمٌ، وَيَزِيْدُ وَبِهِ كَانَ يُكْنَى، وَسَعِيْدٌ، وَجَعْفَرٌ، وَأَبُو سَعِيْدٍ الأَحْوَلُ، وَمُحَمَّدٌ، وَعَبْدُ الرَّحْمَنِ، وَعَبْدُ اللهِ.",
+      "additionalQuotes": [],
+      "subject": "عبد الرحمن بن عقيل",
+      "predicate": "CHILD_OF",
+      "object": "عقيل بن أبي طالب",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "وَلَهُ أَوْلاَدٌ: مُسلمٌ، وَيَزِيْدُ وَبِهِ كَانَ يُكْنَى، وَسَعِيْدٌ، وَجَعْفَرٌ، وَأَبُو سَعِيْدٍ الأَحْوَلُ، وَمُحَمَّدٌ، وَعَبْدُ الرَّحْمَنِ، وَعَبْدُ اللهِ.",
+      "additionalQuotes": [],
+      "subject": "عبد الله بن عقيل",
+      "predicate": "CHILD_OF",
+      "object": "عقيل بن أبي طالب",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "هُوَ أَكْبَرُ إِخْوَتِهِ، وَآخِرُهُم مَوْتاً، وَهُوَ جَدُّ عَبْدِ اللهِ بنِ مُحَمَّدِ بنِ عَقِيْلٍ المُحَدِّثِ.",
+      "additionalQuotes": [],
+      "subject": "عبد الله بن محمد بن عقيل",
+      "predicate": "CHILD_OF",
+      "object": "محمد بن عقيل",
+      "qualifications": "Grandson named in the account.",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "شَهِدَ بَدْراً مُشْرِكاً، وَأُخْرِجَ إِلَيْهَا مُكْرَهاً، فَأُسِرَ، وَلَمْ يَكُنْ لَهُ مَالٌ، فَفَدَاهُ عَمُّهُ العَبَّاسُ (١) .",
+      "additionalQuotes": [],
+      "subject": "عقيل بن أبي طالب",
+      "predicate": "PARTICIPATED_IN",
+      "object": "بدر",
+      "qualifications": "Present as a polytheist under coercion, captured and ransomed by his uncle al-Abbas.",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "قَالَ ابْنُ سَعْدٍ: خَرَجَ عَقِيْلٌ مُهَاجِراً فِي أَوَّلِ سَنَةِ ثَمَانٍ، وَشَهِدَ مُؤْتَةَ، ثُمَّ رَجَعَ، فَتَمَرَّضَ مُدَّةً، فَلَمْ يُسْمَعْ لَهُ بِذِكْرٍ فِي فَتْحِ مَكَّةَ، وَلاَ حُنَيْنٍ، وَلاَ الطَّائِفِ.",
+      "additionalQuotes": [],
+      "subject": "عقيل بن أبي طالب",
+      "predicate": "PARTICIPATED_IN",
+      "object": "مؤتة",
+      "qualifications": "Ibn Saʿd reports attendance.",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "قَالَ ابْنُ سَعْدٍ: خَرَجَ عَقِيْلٌ مُهَاجِراً فِي أَوَّلِ سَنَةِ ثَمَانٍ، وَشَهِدَ مُؤْتَةَ، ثُمَّ رَجَعَ، فَتَمَرَّضَ مُدَّةً، فَلَمْ يُسْمَعْ لَهُ بِذِكْرٍ فِي فَتْحِ مَكَّةَ، وَلاَ حُنَيْنٍ، وَلاَ الطَّائِفِ.",
+      "additionalQuotes": [],
+      "subject": "عقيل بن أبي طالب",
+      "predicate": "ABSENT_FROM",
+      "object": "فتح مكة",
+      "qualifications": "Ibn Saʿd reports illness and no mention of him.",
+      "ambiguity": "Unconfirmed. Lack of reported mention does not assert absence."
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "قَالَ ابْنُ سَعْدٍ: خَرَجَ عَقِيْلٌ مُهَاجِراً فِي أَوَّلِ سَنَةِ ثَمَانٍ، وَشَهِدَ مُؤْتَةَ، ثُمَّ رَجَعَ، فَتَمَرَّضَ مُدَّةً، فَلَمْ يُسْمَعْ لَهُ بِذِكْرٍ فِي فَتْحِ مَكَّةَ، وَلاَ حُنَيْنٍ، وَلاَ الطَّائِفِ.",
+      "additionalQuotes": [],
+      "subject": "عقيل بن أبي طالب",
+      "predicate": "ABSENT_FROM",
+      "object": "حنين",
+      "qualifications": "Ibn Saʿd reports illness and no mention of him.",
+      "ambiguity": "Unconfirmed. Lack of reported mention does not assert absence."
+    },
+    {
+      "unit": "siyar-v4-35-aqil-abi-talib",
+      "volume": 4,
+      "page": "218",
+      "quote": "قَالَ ابْنُ سَعْدٍ: خَرَجَ عَقِيْلٌ مُهَاجِراً فِي أَوَّلِ سَنَةِ ثَمَانٍ، وَشَهِدَ مُؤْتَةَ، ثُمَّ رَجَعَ، فَتَمَرَّضَ مُدَّةً، فَلَمْ يُسْمَعْ لَهُ بِذِكْرٍ فِي فَتْحِ مَكَّةَ، وَلاَ حُنَيْنٍ، وَلاَ الطَّائِفِ.",
+      "additionalQuotes": [],
+      "subject": "عقيل بن أبي طالب",
+      "predicate": "ABSENT_FROM",
+      "object": "الطائف",
+      "qualifications": "Ibn Saʿd reports illness and no mention of him.",
+      "ambiguity": "Unconfirmed. Lack of reported mention does not assert absence."
+    },
+    {
+      "unit": "siyar-v4-63-saad-ibn-al-rabi",
+      "volume": 4,
+      "page": "318",
+      "quote": "٦٣ - سَعْدُ بنُ الرَّبِيْعِ بنِ عَمْرِو بنِ أَبِي زُهَيْرٍ الأَنْصَارِيُّ *",
+      "additionalQuotes": [],
+      "subject": "سعد بن الربيع",
+      "predicate": "CHILD_OF",
+      "object": "الربيع بن عمرو",
+      "qualifications": "Father in heading",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-63-saad-ibn-al-rabi",
+      "volume": 4,
+      "page": "318",
+      "quote": "الأَنْصَارِيُّ، الخَزْرَجِيُّ، الحَارِثِيُّ (١) ، البَدْرِيُّ، النَّقِيْبُ، الشَّهِيْدُ، الَّذِي آخَى النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَهُ وَبَيْنَ عَبْدِ الرَّحْمَنِ (٢) بنِ عَوْفٍ، فَعَزَمَ عَلَى أَنْ يُعْطِيَ عَبْدَ الرَّحْمَنِ شَطْرَ مَالِهِ، وَيُطَلِّقَ إِحْدَى زَوْجَتَيْهِ لِيَتَزَوَّجَ بِهَا، فَامْتَنَعَ عَبْدُ الرَّحْمَنِ مِنْ ذَلِكَ، وَدَعَا لَهُ، وَكَانَ أَحَدَ النُّقَبَاءِ لَيْلَةَ العَقَبَةِ.",
+      "additionalQuotes": [],
+      "subject": "سعد بن الربيع",
+      "predicate": "PARTICIPATED_IN",
+      "object": "بدر",
+      "qualifications": "Designation البدري.",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v4-63-saad-ibn-al-rabi",
+      "volume": 4,
+      "page": "318",
+      "quote": "الأَنْصَارِيُّ، الخَزْرَجِيُّ، الحَارِثِيُّ (١) ، البَدْرِيُّ، النَّقِيْبُ، الشَّهِيْدُ، الَّذِي آخَى النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَهُ وَبَيْنَ عَبْدِ الرَّحْمَنِ (٢) بنِ عَوْفٍ، فَعَزَمَ عَلَى أَنْ يُعْطِيَ عَبْدَ الرَّحْمَنِ شَطْرَ مَالِهِ، وَيُطَلِّقَ إِحْدَى زَوْجَتَيْهِ لِيَتَزَوَّجَ بِهَا، فَامْتَنَعَ عَبْدُ الرَّحْمَنِ مِنْ ذَلِكَ، وَدَعَا لَهُ، وَكَانَ أَحَدَ النُّقَبَاءِ لَيْلَةَ العَقَبَةِ.",
+      "additionalQuotes": [],
+      "subject": "سعد بن الربيع",
+      "predicate": "PARTICIPATED_IN",
+      "object": "ليلة العقبة",
+      "qualifications": "One of the leaders.",
+      "ambiguity": "The passage names the night without numbering the pledge."
+    },
+    {
+      "unit": "siyar-v4-63-saad-ibn-al-rabi",
+      "volume": 4,
+      "page": "319",
+      "quote": "جَاءتِ امْرَأَةُ سَعْدِ بنِ الرَّبِيْعِ بِابْنَتَيْهَا مِنْ سَعْدٍ، فَقَالَتْ:",
+      "additionalQuotes": [
+        "يَا رَسُوْلَ اللهِ! هَاتَانِ بِنْتَا سَعْدٍ، قُتِلَ أَبُوْهُمَا مَعَكَ يَوْمَ أُحُدٍ شَهِيْداً، وَإِنَّ عَمَّهُمَا أَخَذَ مَالَهُمَا، فَلَمْ يَدَعْ لَهُمَا مَالاً، وَلاَ تُنْكَحَانِ إِلاَّ وَلَهُمَا مَالٌ.",
+        "عَنْ خَارِجَةَ بنِ زَيْدِ بنِ ثَابِتٍ، عَنْ أَبِيْهِ، قَالَ:",
+        "بَعَثَنِي النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- يَوْمَ أُحُدٍ أَطْلُبُ سَعْدَ بنَ الرَّبِيْعِ، فَقَالَ لِي: (إِنْ رَأَيْتَهُ، فَأَقْرِهِ مِنِّي السَّلاَمَ، وَقُلْ لَهُ:",
+        "يَقُوْلُ لَكَ رَسُوْلُ اللهِ: كَيْفَ تَجِدُكَ؟) .",
+        "فَطُفْتُ بَيْنَ القَتْلَى، فَأَصَبْتُهُ وَهُوَ فِي آخِرِ رَمَقٍ، وَبِهِ سَبْعُوْنَ ضَرْبَةً، فَأَخْبَرْتُهُ."
+      ],
+      "subject": "سعد بن الربيع",
+      "predicate": "PARTICIPATED_IN",
+      "object": "أحد",
+      "qualifications": "His wife reports martyrdom. Zayd describes finding him mortally wounded.",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v5-9-hatib",
+      "volume": 5,
+      "page": "43",
+      "quote": "٩ - حَاطِبُ بنُ أَبِي بَلْتَعَةَ عَمْرِو بنِ عُمَيْرِ بنِ سَلَمَةَ اللَّخْمِيُّ *",
+      "additionalQuotes": [],
+      "subject": "حاطب بن أبي بلتعة",
+      "predicate": "CHILD_OF",
+      "object": "أبو بلتعة عمرو بن عمير",
+      "qualifications": "Father in heading",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v5-9-hatib",
+      "volume": 5,
+      "page": "43",
+      "quote": "مِنْ مَشَاهِيْرِ المُهَاجِرِيْنَ؛ شَهِدَ بَدْراً وَالمَشَاهِدَ.",
+      "additionalQuotes": [],
+      "subject": "حاطب بن أبي بلتعة",
+      "predicate": "PARTICIPATED_IN",
+      "object": "بدر",
+      "qualifications": "The other engagements are unnamed. Further reports on pp. 44 and 45.",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v5-9-hatib",
+      "volume": 5,
+      "page": "44",
+      "quote": "اللَّيْثُ: عَنْ أَبِي الزُّبَيْرِ، عَنْ جَابِرٍ: أَنَّ عَبْداً لِحَاطِبٍ شَكَا حَاطِباً، فَقَالَ:",
+      "additionalQuotes": [
+        "يَا نَبِيَّ اللهِ، لَيَدْخُلَنَّ النَّارَ!",
+        "قَالَ: كَذَبْتَ، لاَ يَدْخُلُهَا أَبَداً وَقَدْ شَهِدَ بَدْراً وَالحُدَيْبِيَةَ.",
+        "صَحِيْحٌ (٢) ."
+      ],
+      "subject": "حاطب بن أبي بلتعة",
+      "predicate": "PARTICIPATED_IN",
+      "object": "بدر",
+      "qualifications": "Report via Jabir marked صحيح.",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v5-9-hatib",
+      "volume": 5,
+      "page": "44",
+      "quote": "اللَّيْثُ: عَنْ أَبِي الزُّبَيْرِ، عَنْ جَابِرٍ: أَنَّ عَبْداً لِحَاطِبٍ شَكَا حَاطِباً، فَقَالَ:",
+      "additionalQuotes": [
+        "يَا نَبِيَّ اللهِ، لَيَدْخُلَنَّ النَّارَ!",
+        "قَالَ: كَذَبْتَ، لاَ يَدْخُلُهَا أَبَداً وَقَدْ شَهِدَ بَدْراً وَالحُدَيْبِيَةَ.",
+        "صَحِيْحٌ (٢) ."
+      ],
+      "subject": "حاطب بن أبي بلتعة",
+      "predicate": "PARTICIPATED_IN",
+      "object": "الحديبية",
+      "qualifications": "Report via Jabir marked صحيح.",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v5-9-hatib",
+      "volume": 5,
+      "page": "44",
+      "quote": "الحَمِيْدِ بنِ أَبِي أَنَسٍ، عَنْ صَفْوَانَ بنِ سُلَيْمٍ، عَنْ أَنَسٍ، سَمِعَ حَاطِباً يَقُوْلُ:",
+      "additionalQuotes": [
+        "إِنَّهُ اطَّلَعَ عَلَى النَّبِيِّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بِأُحُدٍ، قَالَ:",
+        "فَقَالَ حَاطِبٌ: مَنْ فَعَلَ هَذَا؟",
+        "إِسْنَادٌ مُظْلِمٌ."
+      ],
+      "subject": "حاطب بن أبي بلتعة",
+      "predicate": "PARTICIPATED_IN",
+      "object": "أحد",
+      "qualifications": "Report via Anas.",
+      "ambiguity": "Al-Dhahabi calls the chain إسناد مظلم. Do not present as established."
+    },
+    {
+      "unit": "siyar-v5-9-hatib",
+      "volume": 5,
+      "page": "45",
+      "quote": "قَالَ: فَدَعَا رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- حَاطِباً حَتَّى قُرِئَ عَلَيْهِ الكِتَابُ، فَاعْتَرَفَ.",
+      "additionalQuotes": [
+        "قَالَ: (لاَ، إِنَّهُ قَدْ شَهِدَ بَدْراً، وَإِنَّكَ لاَ تَدْرِي، لَعَلَّ اللهَ قَدِ اطَّلَعَ عَلَى أَهْلِ بَدْرٍ، فَقَالَ: اعْمَلُوا مَا شِئْتُم، فَإِنِّي غَافِرٌ لَكُم (١)) .",
+        "إِسْنَادُهُ صَالِحٌ، وَأَصْلُهُ فِي (الصَّحِيْحَيْنِ (٢)) ."
+      ],
+      "subject": "حاطب بن أبي بلتعة",
+      "predicate": "PARTICIPATED_IN",
+      "object": "بدر",
+      "qualifications": "The report about the letter has the assessment إسناده صالح.",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v5-9-hatib",
+      "volume": 5,
+      "page": "45",
+      "quote": "وَعَبْدُ الرَّحْمَنِ وَلَدُهُ، مِمَّنْ وُلِدَ فِي حَيَاةِ النَّبِيِّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- وَلَهُ رُؤْيَةٌ.",
+      "additionalQuotes": [],
+      "subject": "عبد الرحمن بن حاطب",
+      "predicate": "CHILD_OF",
+      "object": "حاطب بن أبي بلتعة",
+      "qualifications": "Named son",
+      "ambiguity": null
+    },
+    {
+      "unit": "siyar-v5-9-hatib",
+      "volume": 5,
+      "page": "45",
+      "quote": "وَعَبْدُ الرَّحْمَنِ وَلَدُهُ، مِمَّنْ وُلِدَ فِي حَيَاةِ النَّبِيِّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- وَلَهُ رُؤْيَةٌ.",
+      "additionalQuotes": [
+        "يَرْوِي عَنْهُ: وَلَدُهُ؛ الفَقِيْهُ يَحْيَى، وَعُرْوَةُ بنُ الزُّبَيْرِ، وَغَيْرُهُمَا."
+      ],
+      "subject": "يحيى بن عبد الرحمن بن حاطب",
+      "predicate": "CHILD_OF",
+      "object": "عبد الرحمن بن حاطب",
+      "qualifications": "Named son of Abd al-Rahman.",
+      "ambiguity": null
+    }
+  ]
+}

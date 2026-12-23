@@ -1,0 +1,71 @@
+[
+  {
+    "id": "held-01",
+    "kind": "attendance",
+    "question": "هل عدّ ابن إسحاق زيد بن حارثة فيمن شهد بدرًا؟",
+    "person": "zaid-ibn-harithah",
+    "event": "badr"
+  },
+  {
+    "id": "held-02",
+    "kind": "hadith",
+    "question": "ما نص البخاري ١٣ بسنده في النسخة المتاحة؟",
+    "book": "bukhari",
+    "report": 13
+  },
+  {
+    "id": "held-03",
+    "kind": "reading",
+    "question": "بأي حرف قرأ قنبل أول كلمة الصراط في الفاتحة ٦؟",
+    "ayah": "1:6",
+    "rawi": "qunbul"
+  },
+  {
+    "id": "held-04",
+    "kind": "attendance",
+    "question": "ماذا نقل الذهبي عن شهود سعد بن عبادة بدرًا؟",
+    "person": "saad-ibn-ubadah",
+    "event": "badr"
+  },
+  {
+    "id": "held-05",
+    "kind": "hadith",
+    "question": "ما نص البخاري ٦٠١٨ بسنده في النسخة المتاحة؟",
+    "book": "bukhari",
+    "report": 6018
+  },
+  {
+    "id": "held-06",
+    "kind": "story",
+    "question": "من الثلاثة الذين خُلّفوا في التوبة ١١٨، وما معنى التخليف في حديث كعب؟",
+    "ayah": "9:118",
+    "event": "kaab-ibn-malik-and-the-three-who-stayed-behind"
+  },
+  {
+    "id": "held-07",
+    "kind": "attendance",
+    "question": "هل يجزم الذهبي بأن عمرو بن عبسة شهد بدرًا؟",
+    "person": "amr-ibn-absah",
+    "event": "badr"
+  },
+  {
+    "id": "held-08",
+    "kind": "tafsir",
+    "question": "أين أجد تفسير السعدي للآية الثانية من سورة الإخلاص؟",
+    "ayah": "112:2"
+  },
+  {
+    "id": "held-09",
+    "kind": "kinship",
+    "question": "ما صلة خلاد الأنصاري المذكور في الترجمة ٤٣ من المجلد الرابع بعمرو بن الجموح؟",
+    "person": "khallad-ibn-amr-ibn-al-jumuh",
+    "event": "amr-ibn-al-jumuh"
+  },
+  {
+    "id": "held-10",
+    "kind": "attendance",
+    "question": "هل شهد ثابت بن قيس بن شماس بدرًا بحسب الذهبي؟",
+    "person": "thabit-ibn-qais",
+    "event": "badr"
+  }
+]

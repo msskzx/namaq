@@ -1,0 +1,70 @@
+[
+  {
+    "item": "event:birth-fatimah",
+    "basis": "The heading identifies Fatimah. The next page places her birth shortly before the mission. It gives no exact year.",
+    "passages": [
+      {
+        "anchor": "5/118-p11",
+        "paragraphHash": "ca43f2806b0852c2d9dbe17bdd854413ed91f487a1735486431dbd1314ae1b9e"
+      },
+      {
+        "anchor": "5/119-p2",
+        "paragraphHash": "94a6edcb070c3025a1a9cbdb642de233628557fa02ebb8f5056c43d18b8a31c9"
+      }
+    ]
+  },
+  {
+    "item": "battle:fath-alexandria",
+    "basis": "The accounts mention the conquest and give different dates. Check the first conquest separately from later fighting.",
+    "passages": [
+      {
+        "anchor": "6/70-p6",
+        "paragraphHash": "7c3c1b6f93ffba66eb76121361a57bee0fca917048f0a78ce108bcf7051dd2e1"
+      },
+      {
+        "anchor": "3/88-p4",
+        "paragraphHash": "2d795b660b9fe5bb21c58b8b0420d6e048be1b072d3ebb24aaea0489d07eb1fa"
+      },
+      {
+        "anchor": "3/125-p5",
+        "paragraphHash": "52d394f4e1b92d67bfac528278acd0bc8724babf65f1852894ccdf30222d139b"
+      }
+    ]
+  },
+  {
+    "item": "battle:fihl",
+    "basis": "A heading and two reports name the battle. Review the dating separately.",
+    "passages": [
+      {
+        "anchor": "3/67-p2",
+        "paragraphHash": "a932083c54f09ed0ea5644747a4f56376a1acb9a61cbe32361b9cb0bb8bfb1cd"
+      },
+      {
+        "anchor": "3/67-p3",
+        "paragraphHash": "b982c07001d671c57bd4f31d2a1b75875c00d65d0b81fd15fcf7a73a6201c58f"
+      },
+      {
+        "anchor": "3/97-p3",
+        "paragraphHash": "26cdf78592b991485dc9d20fc60a016b0355a1d1774b33735de68636bbec5992"
+      },
+      {
+        "anchor": "4/21-p2",
+        "paragraphHash": "07b4f0507761cc67360f51d06b9c7aa7800e9e12da58605465ea15ef27d10cb8"
+      }
+    ]
+  },
+  {
+    "item": "battle:zat-as-sawari",
+    "basis": "Both passages name the naval expedition. Neither passage establishes every participant on the roster.",
+    "passages": [
+      {
+        "anchor": "3/183-p3",
+        "paragraphHash": "e6835d978286c4e1bdc4b557a08ac39ed273a3cdfc4d40741c1486d4aa43c463"
+      },
+      {
+        "anchor": "6/34-p11",
+        "paragraphHash": "9dac7ff7a35adfb99322faf6e1582ef08db38b1909e83d1732bd5f2797a0b2ca"
+      }
+    ]
+  }
+]

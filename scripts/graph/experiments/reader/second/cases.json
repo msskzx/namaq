@@ -1,0 +1,71 @@
+[
+  {
+    "id": "second-01",
+    "kind": "attendance",
+    "question": "هل شهد سعد بن معاذ بدرًا بحسب ابن شهاب؟",
+    "person": "saad-ibn-muadh",
+    "event": "badr"
+  },
+  {
+    "id": "second-02",
+    "kind": "attendance",
+    "question": "من ذكر أن معيقيب بن أبي فاطمة شهد بدرًا وكيف حكم الذهبي على الخبر؟",
+    "person": "muayqib-ibn-abi-fatimah-al-dawsi",
+    "event": "badr"
+  },
+  {
+    "id": "second-03",
+    "kind": "attendance",
+    "question": "ما قول ابن إسحاق في شهود أسيد بن حضير بدرًا؟",
+    "person": "usayd-ibn-al-hudayr",
+    "event": "badr"
+  },
+  {
+    "id": "second-04",
+    "kind": "attendance",
+    "question": "ما الذي منع حذيفة بن اليمان من شهود بدر بحسب روايته؟",
+    "person": "hudhayfah-ibn-al-yaman",
+    "event": "badr"
+  },
+  {
+    "id": "second-05",
+    "kind": "kinship",
+    "question": "ما صلة عبد الله الأسدي صاحب الترجمة ٥٣ من المجلد السادس بالزبير بن العوام؟",
+    "person": "abdullah-ibn-az-zubayr",
+    "event": "az-zubayr-ibn-al-awwam"
+  },
+  {
+    "id": "second-06",
+    "kind": "tafsir",
+    "question": "أين أجد تفسير السعدي للآية الثانية من سورة النصر؟",
+    "ayah": "110:2"
+  },
+  {
+    "id": "second-07",
+    "kind": "story",
+    "question": "ما قصة رفع الصوت في الحجرات ٢، ومن الذي لم يحفظ اسم أحد الرجلين في رواية البخاري ٤٨٤٥؟",
+    "ayah": "49:2",
+    "event": "abu-bakr-and-umar-raise-their-voices"
+  },
+  {
+    "id": "second-08",
+    "kind": "hadith",
+    "question": "ما نص البخاري ١٠ بسنده في النسخة المتاحة؟",
+    "book": "bukhari",
+    "report": 10
+  },
+  {
+    "id": "second-09",
+    "kind": "reading",
+    "question": "كيف قرأ ورش أول كلمة في الفاتحة ٤؟",
+    "ayah": "1:4",
+    "rawi": "warsh"
+  },
+  {
+    "id": "second-10",
+    "kind": "hadith",
+    "question": "ما نص البخاري ١١ بسنده في النسخة المتاحة؟",
+    "book": "bukhari",
+    "report": 11
+  }
+]

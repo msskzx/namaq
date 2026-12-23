@@ -1,5 +1,8 @@
 // docs/plans/data-model/plan.md, section 2; docs/plans/data-pipeline/plan.md, L3
 import { z } from 'zod';
+import { predicates } from '../glossary/generated';
+
+export { predicates };
 
 export const genres = ['TARAJEM', 'SIRA', 'HADITH', 'SHARH', 'TAFSIR', 'HISTORY'] as const;
 export const voices = ['AUTHOR', 'TRANSMITTED', 'EDITOR_NOTE', 'REPORTED_ANONYMOUS'] as const;
@@ -16,53 +19,6 @@ export const basisRoles = [
   'NASAB',
   'COMMENTATOR_NOTE',
 ] as const;
-export const predicates = [
-  'name.full',
-  'name.kunya',
-  'name.laqab',
-  /** A variant the book gives for one name in the nasab («ويقال: حسيل», «وقيل: اسم أبيه ربيعة»), as its own words. */
-  'name.variant',
-  'appearance',
-  'virtue',
-  'born.year',
-  'born.month',
-  'born.day',
-  'died.year',
-  'died.month',
-  'died.day',
-  'died.place',
-  'died.age',
-  'islam.age',
-  'CHILD_OF',
-  'MARRIED',
-  'PARTICIPATED_IN',
-  'ABSENT_FROM',
-  'KILLED_IN',
-  'INJURED_IN',
-  'CAPTURED_IN',
-  'title',
-  'EXPLAINS_AYAH',
-  'is-sahabi',
-  'sex',
-  'PATERNAL_COUSIN',
-  'SIBLING_OF',
-  'COMPANION_OF',
-  'ABOUT_AYAH',
-  'REVEALED_ABOUT',
-  'office',
-  'event.year',
-  'event.month',
-  'event.day',
-  'event.kind',
-  'event.place',
-  'event.force.muslims',
-  'event.force.others',
-  'event.killed.muslims',
-  'event.killed.others',
-  'event.captives.others',
-] as const;
-
-/** The book's word for each kind of engagement. */
 export const eventKinds = { GHAZWAH: 'غزوة', SARIYYAH: 'سرية' } as const;
 
 /** What befell a man in a battle: each its own fact, since who says he was there and who says he fell there may differ. */

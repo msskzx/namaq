@@ -82,3 +82,19 @@ describe('appScope', () => {
     expect(websiteTests).toContain('next.config.test.ts');
   });
 });
+
+it('keeps the glossary in the app scope while isolating manual research', () => {
+  const root = repo({
+    'scripts/glossary/check.ts': "import '../../src/lib/glossary/registry';",
+    'src/lib/glossary/registry.ts': 'export const rule = true;',
+    'src/lib/glossary/registry.test.ts': "import './registry';",
+    'scripts/graph/build.ts': "import '../../src/lib/knowledge/database';",
+    'src/lib/knowledge/database.ts': 'export const manual = true;',
+    'src/lib/knowledge/database.test.ts': "import './database';",
+    'scripts/graph/build.test.ts': "import './build';",
+  });
+  expect(appScope(root)).toMatchObject({
+    neededSrc: ['src/lib/glossary/registry.ts'],
+    appSrcTests: ['src/lib/glossary/registry.test.ts'],
+  });
+});

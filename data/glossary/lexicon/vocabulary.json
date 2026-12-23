@@ -1,0 +1,44 @@
+[
+  {
+    "id": "prompt.HAS_ROOT",
+    "kind": "vocabulary",
+    "domain": "lexicon",
+    "label": "جذر الكلمة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "HAS_ROOT",
+    "evidence": "reading only",
+    "include": [
+      "أصل الكلمة",
+      "الجذر"
+    ],
+    "exclude": [
+      "تشابه الحروف"
+    ],
+    "context": "Cite the analysis and exact token. Search normalization or a matching spelling cannot establish a root."
+  },
+  {
+    "id": "prompt.ENTRY_FOR_ROOT",
+    "kind": "vocabulary",
+    "domain": "lexicon",
+    "label": "مادة الجذر",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "ENTRY_FOR_ROOT",
+    "evidence": "reading only",
+    "include": [
+      "مادة",
+      "باب"
+    ],
+    "exclude": [
+      "إحالة"
+    ],
+    "context": "Require an identifiable printed entry and root. Keep redirect spellings separate."
+  }
+]

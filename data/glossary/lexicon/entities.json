@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ROOT",
+    "kind": "entity",
+    "domain": "lexicon",
+    "label": "جذر",
+    "definition": "A root explicitly assigned in a lexical source, preserving the printed radicals",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  },
+  {
+    "id": "LEXICON_ENTRY",
+    "kind": "entity",
+    "domain": "lexicon",
+    "label": "مادة معجمية",
+    "definition": "An entry identified by work, edition, printed heading and an unambiguous locator",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  }
+]

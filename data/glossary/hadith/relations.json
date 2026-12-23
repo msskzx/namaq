@@ -1,0 +1,51 @@
+[
+  {
+    "id": "NARRATED_FROM",
+    "kind": "relation",
+    "domain": "hadith",
+    "label": "روى عن",
+    "definition": "Transmitter to the person from whom the source reports transmission",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 39,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [
+      "mode",
+      "chainState",
+      "route"
+    ]
+  },
+  {
+    "id": "NARRATED",
+    "kind": "relation",
+    "domain": "hadith",
+    "label": "روى الحديث",
+    "definition": "A named transmitter of an identified hadith on a specific route",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 40,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "HADITH"
+    ],
+    "qualifiers": [
+      "route",
+      "mode"
+    ]
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "HAS_ROOT",
+    "kind": "relation",
+    "domain": "lexicon",
+    "label": "جذر الكلمة",
+    "definition": "Root assigned by an identified lexical analysis to a specific token",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 49,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "WORD"
+    ],
+    "to": [
+      "ROOT"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "ENTRY_FOR_ROOT",
+    "kind": "relation",
+    "domain": "lexicon",
+    "label": "مادة الجذر",
+    "definition": "An entry explicitly treating the given root",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 50,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "LEXICON_ENTRY"
+    ],
+    "to": [
+      "ROOT"
+    ],
+    "qualifiers": []
+  }
+]

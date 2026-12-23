@@ -1,0 +1,23 @@
+[
+  {
+    "unit": "siyar-v4-63-saad-ibn-al-rabi",
+    "work": "0db9220d801f4087b2e14e2cb88bf0c239c9f8fbfca8e00c6fe738797eab34bd",
+    "predicate": "CHILD_OF",
+    "context": "7d9b159076397bf488d26c076518dcafdda6321b599891f34238063658d89960",
+    "reading": "ffaf36f8aec6b8a926f5bf2a770347fb2258e6e4c92bf16b372f98cb21693f7a"
+  },
+  {
+    "unit": "siyar-v5-9-hatib",
+    "work": "b1c7196113fd17d781d8bcdf80c3b0435b2650022a17f9985d8aeaf4f3c0d290",
+    "predicate": "CHILD_OF",
+    "context": "15c23015aed702a54f5f7bf37d2c8aa12b05bec046d788ee8c9bcd61a4d3128f",
+    "reading": "964509560eb23a0ddaaae2df7159b9b1dce00eb4439f40e5916c45eecb8c181a"
+  },
+  {
+    "unit": "siyar-v6-79-muhammad-ibn-hatib",
+    "work": "7b01fc6ec4b7304af7df841b83e7c2a99780c9d0e900ffc19f3f430b64dc153e",
+    "predicate": "CHILD_OF",
+    "context": "b55ac0d20067e27a83a6d50305c553017c11d4f9fc4322242b7dce562b4855f3",
+    "reading": "decaa2c1285014cac79cae3481e94093f7ea5da4e81b4984984e6a49956771cd"
+  }
+]

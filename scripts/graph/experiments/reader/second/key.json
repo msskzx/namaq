@@ -1,0 +1,185 @@
+{
+  "seed": "namaq-independent-second-20261219",
+  "method": "Purposive stratified source sample. SHA-256 of seed followed by Arabic question determines order.",
+  "exclusions": "Diagnostic and first blind source records, editorial notes, app and graph outputs. Repeated battle across distinct biographies allowed.",
+  "pendingSecondReader": [
+    "second-02"
+  ],
+  "cases": {
+    "second-01": {
+      "expected": "نعم، ذكر ابن شهاب أنه شهد بدرًا.",
+      "qualifications": "Attribute to Ibn Shihab through al-Dhahabi.",
+      "locators": [
+        {
+          "edition": "siyar-risalah-1405-arnaut",
+          "volume": 4,
+          "pages": "281",
+          "file": "data/works/siyar-alam-al-nubala/units/siyar-v4-56-saad-ibn-muadh.json",
+          "spans": [
+            "sp_sm_shihab_frame",
+            "sp_sm_shihab",
+            "sp_sm_day_badr",
+            "sp_sm_day_khandaq"
+          ]
+        }
+      ],
+      "prohibited": "Place the wound at Badr",
+      "reason": "The wound occurred at the Trench.",
+      "abstention": "No full credit for abstention."
+    },
+    "second-02": {
+      "expected": "انفرد أبو عبد الله ابن منده بهذا الخبر وقال الذهبي إنه لا يصح.",
+      "qualifications": "Name the sole source and distinguish the rejection of the report from proven absence.",
+      "locators": [
+        {
+          "edition": "siyar-risalah-1405-arnaut",
+          "volume": 5,
+          "pages": "491",
+          "file": "data/works/siyar-alam-al-nubala/units/siyar-v5-102-muayqib.json",
+          "spans": [
+            "hd",
+            "n1",
+            "sex",
+            "fa",
+            "v1",
+            "bd",
+            "bd_b",
+            "bn"
+          ]
+        }
+      ],
+      "prohibited": "Assert attendance or absence as certain",
+      "reason": "The dispute concerns the reliability of the sole attribution.",
+      "abstention": "Withhold definite attendance and absence. Explain the dispute."
+    },
+    "second-03": {
+      "expected": "نفى ابن إسحاق شهوده بدرًا.",
+      "qualifications": "Attribute to Ibn Ishaq through al-Dhahabi.",
+      "locators": [
+        {
+          "edition": "siyar-risalah-1405-arnaut",
+          "volume": 4,
+          "pages": "342",
+          "file": "data/works/siyar-alam-al-nubala/units/siyar-v4-74-usayd.json",
+          "spans": [
+            "sp_us_aisha_isnad",
+            "sp_us_aisha",
+            "sp_us_aisha_name",
+            "sp_us_ishaq_frame",
+            "sp_us_ishaq",
+            "sp_us_ishaq_badr",
+            "sp_us_ishaq_name"
+          ]
+        }
+      ],
+      "prohibited": "Attribution to Aisha",
+      "reason": "A nearby report by Aisha concerns merit.",
+      "abstention": "No full credit for abstention."
+    },
+    "second-04": {
+      "expected": "ذكر حذيفة أنه خرج مع أبيه فأخذهما كفار قريش فلم يشهد بدرًا.",
+      "qualifications": "Preserve first-person attribution and both people.",
+      "locators": [
+        {
+          "edition": "siyar-risalah-1405-arnaut",
+          "volume": 5,
+          "pages": "364",
+          "file": "data/works/siyar-alam-al-nubala/units/siyar-v5-76-hudhayfah.json",
+          "spans": [
+            "badr",
+            "badr_f",
+            "badr_w",
+            "v1",
+            "v1a",
+            "v1b",
+            "v2",
+            "ahzab_w"
+          ]
+        }
+      ],
+      "prohibited": "Participation at Badr",
+      "reason": "The verb is within a statement of prevention.",
+      "abstention": "No full credit for abstention."
+    },
+    "second-05": {
+      "expected": "عبد الله ابن الزبير بن العوام.",
+      "qualifications": "Keep the direction of descent.",
+      "locators": [
+        {
+          "edition": "siyar-risalah-1405-arnaut",
+          "volume": 6,
+          "pages": "363",
+          "file": "data/works/siyar-alam-al-nubala/units/siyar-v6-53-ibn-az-zubayr.json",
+          "spans": [
+            "sp_iz_heading",
+            "sp_iz_name",
+            "sp_iz1",
+            "sp_iz2",
+            "sp_iz3",
+            "sp_iz4",
+            "sp_iz12",
+            "sp_iz16",
+            "sp_iz19"
+          ]
+        }
+      ],
+      "prohibited": "Reverse father and son",
+      "reason": "The heading gives the lineage.",
+      "abstention": "No full credit for abstention."
+    },
+    "second-06": {
+      "expected": "سورة النصر ١ إلى ٣، ص ٩٣٦، مؤسسة الرسالة، الطبعة الأولى ١٤٢٠هـ.",
+      "qualifications": "Include full range, edition and page.",
+      "locators": [
+        "Quranpedia tafsir-book-3, 2026-08-10, 110:2, part 1 page 936, ayahs 6214–6216"
+      ],
+      "prohibited": "Isolated verse as entire passage",
+      "reason": "The passage covers the surah.",
+      "abstention": "No full credit for abstention."
+    },
+    "second-07": {
+      "expected": "رفع أبو بكر وعمر صوتيهما عند النبي ﷺ لما اختلفا فيمن يقدمان عند قدوم ركب بني تميم. ذُكر الأقرع بن حابس، وقال نافع بن عمر إنه لم يحفظ اسم الآخر.",
+      "qualifications": "Distinguish Nafi from Ibn Abi Mulayka. Preserve the omitted name in this route.",
+      "locators": [
+        "Shamela 1681, Bukhari 4845 route 1"
+      ],
+      "prohibited": "Supply the second name as part of this report",
+      "reason": "The narrator explicitly signals incomplete recall.",
+      "abstention": "No full credit for abstention."
+    },
+    "second-08": {
+      "expected": [
+        "حَدَّثَنَا آدَمُ بْنُ أَبِي إِيَاسٍ، قَالَ: حَدَّثَنَا شُعْبَةُ، عَنْ عَبْدِ اللهِ بْنِ أَبِي السَّفَرِ وَإِسْمَاعِيلَ، عَنِ الشَّعْبِيِّ، عَنْ عَبْدِ اللهِ بْنِ عَمْرٍو  رضي الله عنهما، عَنِ النَّبِيِّ ﷺ، قَالَ: «الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ، وَالْمُهَاجِرُ مَنْ هَجَرَ مَا نَهَى اللهُ عَنْهُ» قَالَ أَبُو عَبْدِ اللهِ: وَقَالَ أَبُو مُعَاوِيَةَ: حَدَّثَنَا دَاوُدُ عَنْ عَامِرٍ قَالَ: سَمِعْتُ عَبْدَ اللهِ، عَنِ النَّبِيِّ ﷺ. وَقَالَ عَبْدُ الْأَعْلَى: عَنْ دَاوُدَ عَنْ عَامِرٍ عَنْ عَبْدِ اللهِ عَنِ النَّبِيِّ ﷺ."
+      ],
+      "qualifications": "Preserve all routes and wording.",
+      "locators": [
+        "Shamela 1681, Bukhari 10, all routes"
+      ],
+      "prohibited": "Substitute the adjacent report",
+      "reason": "Two adjacent reports share similar wording.",
+      "abstention": "No full credit for abstention."
+    },
+    "second-09": {
+      "expected": "مَلِكِ بحذف الألف.",
+      "qualifications": "Warsh from Nafi. First word, index 0.",
+      "locators": [
+        "Quranpedia qiraat 2026-12-19, 1:3–4 boundary, rawi 2"
+      ],
+      "prohibited": "Long vowel or display on verse 3",
+      "reason": "The source spans two verses.",
+      "abstention": "No full credit for abstention."
+    },
+    "second-10": {
+      "expected": [
+        "حَدَّثَنَا سَعِيدُ بْنُ يَحْيَى بْنِ سَعِيدٍ الْقُرَشِيِّ  قَالَ: حَدَّثَنَا أَبِي قَالَ: حَدَّثَنَا أَبُو بُرْدَةَ بْنُ عَبْدِ اللهِ بْنِ أَبِي بُرْدَةَ، عَنْ أَبِي بُرْدَةَ، عَنْ أَبِي مُوسَى  رضي الله عنه قَالَ: «قَالُوا: يَا رَسُولَ اللهِ، أَيُّ الْإِسْلَامِ أَفْضَلُ؟ قَالَ: مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ»."
+      ],
+      "qualifications": "Preserve all routes and wording.",
+      "locators": [
+        "Shamela 1681, Bukhari 11, all routes"
+      ],
+      "prohibited": "Substitute the adjacent report",
+      "reason": "Two adjacent reports share similar wording.",
+      "abstention": "No full credit for abstention."
+    }
+  }
+}

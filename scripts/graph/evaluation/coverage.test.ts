@@ -1,0 +1,220 @@
+import { expect,it } from 'vitest';
+import { loadGlossary } from '../../../src/lib/glossary/registry';
+import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
+import { placeLayer } from '../extraction/places';
+import { loadModel } from '../../../src/lib/model/load';
+import { peopleFixture } from '../experiments/pilot';
+import { markOtherSources,comparisonRows,profileEvent,eventStatus,placeDetails,additions,compareRows,containsName,domainFor,index,markGains } from './coverage';
+import type { Graph } from '../assembly/records';
+
+it('deduplicates reciprocal marriages and preserves direction and endpoint gaps for parentage',()=>{
+  const base:Graph={schema:1,target:'research',projection:'integrated',entities:[],relations:[],evidence:[]};
+  const marriage={from:'person:p',to:'person:q',t:'MARRIED',src:['one']};
+  const after=index({...base,relations:[{id:'id',kind:'MARRIED',from:'["PERSON","q"]',to:'["PERSON","p"]',evidence:['ref'],qualifiers:[]}],
+    entities:['p','q'].map(slug=>({id:JSON.stringify(['PERSON',slug]),kind:'PERSON',attestations:['ref'],facts:[]}))});
+  const rows=compareRows('test',[marriage,{...marriage,from:marriage.to,to:marriage.from,src:['two']},
+    {...marriage,t:'CHILD_OF',to:'person:r'},{...marriage,t:'CHILD_OF',from:'person:r',to:'person:p'}],index(base),after,[]);
+  expect(rows.map(r=>[r.source,r.before,r.after,r.missing])).toEqual([
+    ['one, two',false,true,[]],['one',false,false,['person:r']],['one',false,false,['person:r']],
+  ]);
+});
+
+it('counts a graph-only pair once and excludes reciprocal matches and library readings',()=>{
+  const marriage={from:'person:p',to:'person:q',t:'MARRIED',src:['one']};
+  const edge:Omit<Graph['relations'][number],'id'>={kind:'MARRIED',from:'["PERSON","q"]',to:'["PERSON","p"]',evidence:['ref'],qualifiers:[]};
+  const child={...edge,kind:'CHILD_OF'};
+  const graph:Graph={schema:1,target:'research',projection:'integrated',entities:[],evidence:[],relations:[
+    {...edge,id:'one'},{...child,id:'two'},{...child,id:'three'},
+    {...edge,id:'reading',kind:'HAS_READING',from:'["AYAH","1:1"]',to:'["READING","1:1"]'},
+  ]};
+  const {extra,outside}=additions([marriage],new Map(),graph,index(graph));
+  expect(extra.map(r=>[r.item,r.edges])).toEqual([['person:q → person:p',['two','three']]]);
+  expect(outside).toEqual({HAS_READING:1});
+});
+
+it('assigns cross-domain links to the glossary owner even when the endpoint belongs elsewhere',()=>{
+  const owners=new Map(loadGlossary().map(d=>[d.id,d.domain]));
+  expect(domainFor('SPEAKS_IN','person:p → hadith:bukhari:1',owners)).toBe(owners.get('INVOLVED_IN'));
+  expect(domainFor('hadith','hadith:bukhari:1',owners)).toBe('hadith');
+  expect(domainFor('RECITED','event:e → ayah:1:1',owners)).toBe(owners.get('RECITED_IN'));
+});
+
+it('attributes a gain only to the newly matched baseline record across reordered builds',()=>{
+  const link={scope:'Main links',family:'IN_EVENT',item:'event:e → person:p',after:true};
+  const other={...link,family:'SPEAKS_IN'};
+  const subset=[other,{...link,after:false}];
+  expect(markGains([link,other],subset).filter(r=>r.gained).map(r=>r.family)).toEqual(['IN_EVENT']);
+  expect(markGains(subset,[link,other]).filter(r=>r.lost).map(r=>r.family)).toEqual(['IN_EVENT']);
+  expect(()=>markGains([link,link],subset)).toThrow(/inconsistent/);
+});
+
+it('recognizes explicit names in a cited report after a conjunction and excludes partial matches',()=>{
+  expect(containsName('منهم خبيب وزيد بن الدثنة ورجل آخر','زيد بن الدثنة')).toBe(true);
+  expect(containsName('يزيد بن الدثنة','زيد بن الدثنة')).toBe(false);
+  expect(containsName('عمي أنس بن النضر','أنس بن النضر')).toBe(true);
+});
+
+it('matches sourced catalog places even without coordinates and keeps fresh place readings under review',async()=>{
+  const {places=[]}=await loadCatalog();
+  const graph=placeLayer(places.map(({slug,name,books})=>({slug,name,books})));
+  const rows=additions([],new Map(),graph,index(graph)).extra;
+  placeDetails(rows,graph);
+  const catalog=new Set(places.map(p=>'place:'+p.slug));
+  expect(catalog.size).toBeGreaterThan(0);
+  expect(new Set(rows.filter(r=>r.proposed===false).map(r=>r.item))).toEqual(catalog);
+  expect(rows.some(r=>r.proposed&&!catalog.has(r.item))).toBe(true);
+});
+
+it('keeps type suggestions distinct from accepted facts and explains a deferred classification',()=>{
+  expect(eventStatus('story',[],['CONSULTATION']).state).toBe('suggested');
+  expect(eventStatus('story',[],[],'The battle is context.')).toMatchObject({state:'deferred',detail:'The battle is context.'});
+  expect(eventStatus('story',[],[]).state).toBe('unread');
+  expect(eventStatus('story',['CONSULTATION'],[],'Earlier uncertainty').state).toBe('assigned');
+});
+
+it('counts profile references to catalog events under the existing event instead of creating a second battle row',()=>{
+  const events=new Set(['pledge']),battles=new Set(['expedition']);
+  const refs=['event:pledge',profileEvent('pledge',events,battles),profileEvent('expedition',events,battles)];
+  expect([...new Set(refs)]).toEqual(['event:pledge','battle:expedition']);
+});
+
+it('distinguishes pending and accepted involvement even when both have a graph edge',()=>{
+  const base:Graph={schema:1,target:'research',projection:'integrated',entities:[],relations:[],evidence:[]};
+  const link={from:'event:e',to:'person:p',t:'IN_EVENT',src:['source']};
+  const after=index({...base,relations:[{id:'id',kind:'INVOLVED_IN',from:'["PERSON","p"]',to:'["EVENT","e"]',evidence:['ref'],qualifiers:[]}]});
+  const [key]=after.edges.keys();
+  for(const decision of ['role','eyewitness']){
+    after.reviews.set(key,{decision,reason:'شهد',citation:'source',passage:'رأيت'});
+    const [row]=compareRows('Main links',[link],index(base),after,[]);
+    expect(row).toMatchObject({after:true,proposed:decision==='role'});
+  }
+});
+
+import holds from '../../../data/graph/holds/history-link-holds.json';
+import links from '../../../data/graph/readings/history-links.json';
+import { historyLinks } from '../extraction/historyLinks';
+import { keyOf } from '../../../src/lib/knowledge/evidence';
+
+it('shows a corrected participant only in a view with the replacement evidence and preserves the exact gap',()=>{
+  const corrections=holds.filter(h=>h.correctedPerson);
+  expect(corrections.length).toBeGreaterThan(0);
+  for(const h of corrections){
+    const input=[{from:'battle:'+h.event,to:'person:'+h.person,t:h.predicate,src:['main']}];
+    const base:Graph={schema:1,target:'research',projection:'integrated',relations:[],evidence:[],
+      entities:[keyOf('EVENT',h.event),keyOf('PERSON',h.person),keyOf('PERSON',h.correctedPerson!)].map(id=>({
+        id,kind:JSON.parse(id)[0],attestations:['source'],facts:[]
+      }))};
+    const reading=links.filter(r=>r.event===h.event&&r.person===h.correctedPerson&&r.predicate===h.predicate);
+    const before=index(base),after=index(historyLinks(base,reading));
+    expect(compareRows('Main links',input,before,before,[])[0].correctedPerson).toBeUndefined();
+    expect(compareRows('Main links',input,before,after,[])[0]).toMatchObject({
+      after:false,correctedPerson:h.correctedPerson,readings:expect.arrayContaining([expect.objectContaining({passage:expect.stringMatching(/\S/)})])
+    });
+  }
+});
+
+it('separates documented battle roles from identity corrections without crediting attendance',()=>{
+  const roles=holds.filter(h=>h.predicate==='PARTICIPATED_IN'&&!h.correctedPerson&&
+    links.some(r=>r.event===h.event&&r.person===h.person&&r.predicate==='INVOLVED_IN'));
+  expect(roles.length).toBeGreaterThan(0);
+  for(const {event,person} of roles){
+    const input=[{from:'battle:'+event,to:'person:'+person,t:'PARTICIPATED_IN',src:['main']}];
+    const base:Graph={schema:1,target:'research',projection:'integrated',relations:[],evidence:[],
+      entities:[keyOf('EVENT',event),keyOf('PERSON',person)].map(id=>({id,kind:JSON.parse(id)[0],attestations:['source'],facts:[]}))};
+    const evidence=links.filter(r=>r.event===event&&r.person===person&&r.predicate==='INVOLVED_IN');
+    const before=index(base),after=index(historyLinks(base,evidence));
+    expect(compareRows('Main links',input,before,before,[])[0].modelRole).toBeUndefined();
+    const [row]=compareRows('Main links',input,before,after,[]);
+    expect(row).toMatchObject({after:false,modelRole:'INVOLVED_IN',proposed:false});
+    expect(row.correctedPerson).toBeUndefined();
+    expect(row.readings?.map(r=>r.basis).sort()).toEqual(evidence.map(r=>r.basis).sort());
+  }
+});
+
+it('counts a baseline relationship once and shows both sides of an attendance conflict',()=>{
+  const claims=links.filter(r=>r.predicate==='ABSENT_FROM');
+  const conflict=claims.find(r=>links.filter(l=>l.person===r.person&&l.event===r.event&&l.predicate==='PARTICIPATED_IN').length>1);
+  expect(conflict).toBeDefined();
+  const {event,person}=conflict!;
+  const input=[{from:'battle:'+event,to:'person:'+person,t:'PARTICIPATED_IN',src:['main']}];
+  const base:Graph={schema:1,target:'research',projection:'integrated',relations:[],evidence:[],
+    entities:[keyOf('EVENT',event),keyOf('PERSON',person)].map(id=>({id,kind:JSON.parse(id)[0],attestations:['source'],facts:[]}))};
+  const readings=links.filter(r=>r.event===event&&r.person===person&&r.predicate!=='INVOLVED_IN');
+  const graph=historyLinks(base,readings),after=index(graph);
+  const rows=compareRows('Main links',input,index(base),after,[]);
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({after:true,conflicting:true,proposed:false});
+  expect(rows[0].readings?.map(r=>r.basis).sort()).toEqual(readings.map(r=>r.basis).sort());
+  expect(additions(input,new Map(),graph,after).extra.map(r=>r.family)).toEqual(['ABSENT_FROM']);
+});
+
+it('counts replacements once across views and keeps unrelated additions for the same endpoints',()=>{
+  const row={scope:'Main links',family:'PARTICIPATED_IN',item:'battle:raid → person:a',after:false,
+    source:'main',before:false,missing:[],context:false,edges:[],reason:'reviewed'};
+  const changed={...row,modelRole:'INVOLVED_IN' as const};
+  const corrected={...row,item:'battle:raid → person:b',correctedPerson:'c'};
+  const roles=[{...row,after:true,item:'person:a → event:raid',family:'INVOLVED_IN'},
+    {...row,after:true,item:'person:c → event:raid'}];
+  const other={...roles[0],family:'ABSENT_FROM'};
+  const full=[changed,corrected];
+  const result=comparisonRows(full,[...roles,other]);
+  expect(result.rows.map(r=>r.change)).toEqual(['improved','correction']);
+  expect(result.extra).toEqual([{...other,change:'added'}]);
+  expect(comparisonRows([],roles,full).extra).toEqual([]);
+  expect(comparisonRows([row],[],full).rows[0].change).toBe('missing');
+});
+
+it('counts proposals and disputes independently of structural changes',()=>{
+  const r={scope:'Main links',family:'IN_EVENT',item:'event:e → person:p',after:false,
+    source:'main',before:false,missing:[],context:false,edges:[],reason:'reviewed'};
+  const entity={...r,scope:'Entities',after:true};
+  const result=comparisonRows([r,{...r,storyCorrection:'Narration only'},entity,
+    {...entity,identityChange:'record'},{...entity,identityChange:'correction'},{...entity,proposed:true}],
+    [{...entity,disputed:true},{...entity,proposed:true}]);
+  expect(result.rows.map(x=>x.change)).toEqual(['missing','correction','matched','record','correction','matched']);
+  expect(result.extra.map(x=>x.change)).toEqual(['added','added']);
+});
+
+it('retains one structural match across mixed assertions, review metadata and reciprocal order',()=>{
+  const graph=peopleFixture(loadModel('.'));
+  const edge=graph.relations[0];
+  const first=graph.evidence.find(r=>r.evidence.id===edge.evidence[0])!;
+  const link={t:'MARRIED',from:'person:'+JSON.parse(edge.from)[1],to:'person:'+JSON.parse(edge.to)[1],src:['first']};
+  const reverse={...link,from:link.to,to:link.from,src:['second']};
+  const before=index(graph);
+  const report=(links=[link,reverse])=>comparisonRows(compareRows('Main links',links,before,index(graph),[]),[]).rows;
+  const proposed=report();
+  expect(proposed).toMatchObject([{change:'matched',proposed:true,disputed:false,reviewed:false}]);
+  const other=structuredClone(first);
+  other.evidence.id+='-other';
+  other.evidence.assertion.status='DISPUTED';
+  const publication={id:'decision',record:other.evidence.id,revision:other.hash};
+  graph.evidence.push({...other,publication,review:{...publication,reviewer:'reader',qualification:'editor',date:'2026-12-22'}});
+  graph.relations.push({...edge,id:'other',evidence:[other.evidence.id]});
+  const mixed=report([reverse,link]);
+  expect(mixed).toMatchObject([{change:'matched',proposed:true,disputed:true,reviewed:true}]);
+  expect(markGains(mixed,proposed)[0].gained).toBe(false);
+  graph.relations.shift();
+  expect(report()).toMatchObject([{change:'matched',proposed:false,disputed:true}]);
+  graph.evidence=[];
+  expect(report()).toMatchObject([{change:'matched',proposed:false,disputed:false,reviewed:false}]);
+});
+
+it('distinguishes a role match from a correction and never cites an incidental mention as support elsewhere',()=>{
+  const link={t:'IN_EVENT',from:'event:e',to:'person:p',src:['source']};
+  const empty:Graph={schema:1,target:'research',projection:'integrated',entities:[],relations:[],evidence:[]};
+  const before=index(empty);
+  const after=index({...empty,relations:[{id:'role',kind:'INVOLVED_IN',from:keyOf('PERSON','p'),to:keyOf('EVENT','e'),evidence:['ref'],qualifiers:[]}]});
+  const [key]=after.edges.keys();
+  after.context.set(key,new Set(['unrelated mention']));
+  after.reviews.set(key,{decision:'eyewitness',reason:'شهد',citation:'other report',passage:'رأيت'});
+  const full=compareRows('Main links',[link],before,after,[]);
+  const scoped=compareRows('Main links',[link],before,before,[]);
+  markOtherSources(scoped,full);
+  expect(comparisonRows(full,[]).rows[0].change).toBe('equivalent');
+  expect(comparisonRows(scoped,[]).rows[0]).toMatchObject({change:'missing',elsewhere:['other report']});
+  full[0].citations=['supporting assertion'];
+  full[0].readings=[{citation:'context only',basis:'',passage:'',reused:true}];
+  markOtherSources(scoped,full);
+  expect(scoped[0].elsewhere).toEqual(['supporting assertion']);
+});

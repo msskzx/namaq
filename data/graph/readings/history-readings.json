@@ -1,0 +1,127 @@
+[
+  {
+    "unit": "siyar-v4-63-saad-ibn-al-rabi",
+    "spans": [
+      {
+        "edition": "siyar-risalah-1405-arnaut",
+        "volume": 4,
+        "page": "318",
+        "layer": "MAIN",
+        "id": "sp_recovered_basis",
+        "exact": "عَمْرِو بنِ أَبِي زُهَيْرٍ",
+        "prefix": "الرَّبِيْعِ بنِ"
+      }
+    ],
+    "statements": [],
+    "mentions": [
+      {
+        "id": "m_recovered",
+        "parent": "sp_sr1",
+        "exact": "عَمْرِو",
+        "occurrence": 1,
+        "role": "REFERENT"
+      }
+    ],
+    "identifications": [
+      {
+        "id": "i_recovered",
+        "mention": "m_recovered",
+        "agent": "amr-ibn-abi-zuhayr",
+        "basis": [
+          {
+            "span": "sp_recovered_basis",
+            "role": "NASAB"
+          }
+        ],
+        "status": "PROPOSED"
+      }
+    ],
+    "assertions": [
+      {
+        "id": "a_recovered",
+        "subject": "m_sr_father",
+        "predicate": "CHILD_OF",
+        "value": {
+          "object": "m_recovered"
+        },
+        "restsOn": [
+          "st_sr_name"
+        ],
+        "status": "PROPOSED"
+      }
+    ],
+    "work": "0db9220d801f4087b2e14e2cb88bf0c239c9f8fbfca8e00c6fe738797eab34bd"
+  },
+  {
+    "unit": "siyar-v5-9-hatib",
+    "spans": [
+      {
+        "edition": "siyar-risalah-1405-arnaut",
+        "volume": 5,
+        "page": "43",
+        "layer": "MAIN",
+        "id": "sp_recovered_basis",
+        "exact": "عُمَيْرِ بنِ سَلَمَةَ اللَّخْمِيُّ",
+        "prefix": "عَمْرِو بنِ"
+      }
+    ],
+    "statements": [],
+    "mentions": [
+      {
+        "id": "m_recovered",
+        "parent": "sp_ht_name",
+        "exact": "عُمَيْرِ",
+        "occurrence": 1,
+        "role": "REFERENT"
+      }
+    ],
+    "identifications": [
+      {
+        "id": "i_recovered",
+        "mention": "m_recovered",
+        "agent": "umayr-ibn-salamah-al-lakhmi",
+        "basis": [
+          {
+            "span": "sp_recovered_basis",
+            "role": "NASAB"
+          }
+        ],
+        "status": "PROPOSED"
+      }
+    ],
+    "assertions": [
+      {
+        "id": "a_recovered",
+        "subject": "m_ht_father",
+        "predicate": "CHILD_OF",
+        "value": {
+          "object": "m_recovered"
+        },
+        "restsOn": [
+          "st_ht_name"
+        ],
+        "status": "PROPOSED"
+      }
+    ],
+    "work": "b1c7196113fd17d781d8bcdf80c3b0435b2650022a17f9985d8aeaf4f3c0d290"
+  },
+  {
+    "unit": "siyar-v6-79-muhammad-ibn-hatib",
+    "assertions": [
+      {
+        "id": "a_mh_harith_father",
+        "predicate": "CHILD_OF",
+        "subject": "m_mh_harith",
+        "value": {
+          "object": "m_mh_father"
+        },
+        "restsOn": [
+          "st_mh_name",
+          "st_mh_habasha"
+        ],
+        "status": "PROPOSED"
+      }
+    ],
+    "work": "7b01fc6ec4b7304af7df841b83e7c2a99780c9d0e900ffc19f3f430b64dc153e"
+  }
+]

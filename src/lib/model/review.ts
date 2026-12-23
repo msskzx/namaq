@@ -40,7 +40,7 @@ export function loadReviews(root: string): ReviewRecord[] {
     );
 }
 
-function stable(value: unknown): string {
+export function stable(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
   if (value && typeof value === 'object') {
     const entries = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1));
@@ -74,7 +74,7 @@ export function closureOf(
   inferences: Inference[] = [],
   lookup?: UnitLookup,
 ) {
-  const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id));
+  const statements = file.statements.filter((s) => assertion.restsOn.includes(s.id) || assertion.rejectedBy?.includes(s.id));
   const reports = file.reports.filter((r) => statements.some((s) => s.report === r.id));
   const spanIds = new Set<string>();
   const mentionIds = new Set<string>([assertion.subject]);

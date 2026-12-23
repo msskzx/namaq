@@ -1,0 +1,81 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { definition, type Definition } from './schema';
+
+export function registry(input: unknown[]): Definition[] {
+  const entries = input.map(record => definition.parse(record));
+  const ids = new Map<string, Definition>();
+  const aliases = new Set<string>();
+  const orders = new Set<number>();
+  for (const entry of entries) {
+    if (ids.has(entry.id)) throw new Error('duplicate definition '+entry.id);
+    ids.set(entry.id, entry);
+    if ('order' in entry) {
+      if (orders.has(entry.order)) throw new Error('duplicate order '+entry.order);
+      orders.add(entry.order);
+    }
+  }
+  const endpoint = (id: string) => {
+    const entity = ids.get(id);
+    if (entity?.kind !== 'entity') throw new Error('unknown entity '+id);
+    return entity;
+  };
+  for (const entry of entries) {
+    for (const alias of entry.aliases) {
+      const key = entry.domain+'/'+alias;
+      if (ids.has(alias) || aliases.has(key)) throw new Error('ambiguous alias '+key);
+      aliases.add(key);
+    }
+    if (entry.kind === 'entity') {
+      const seen = new Set([entry.id]);
+      let parent = entry.parent;
+      while (parent) {
+        if (seen.has(parent)) throw new Error('parent cycle '+parent);
+        seen.add(parent);
+        parent = endpoint(parent).parent;
+      }
+    } else if (entry.kind === 'vocabulary') {
+      const target = ids.get(entry.predicate);
+      if (!target || !('order' in target)) throw new Error('unknown predicate '+entry.predicate);
+    } else {
+      entry.from.forEach(endpoint);
+      if (entry.kind !== 'relation') continue;
+      entry.to.forEach(endpoint);
+      if (entry.inverse) {
+        const other = ids.get(entry.inverse);
+        const same = (a: string[], b: string[]) => a.toSorted().join() === b.toSorted().join();
+        if (other?.kind !== 'relation' || other.inverse !== entry.id ||
+          !same(entry.from, other.to) || !same(entry.to, other.from)) throw new Error('invalid inverse '+entry.id);
+      }
+    }
+  }
+  return entries;
+}
+
+export function loadGlossary(root = 'data/glossary'): Definition[] {
+  const records: unknown[] = [];
+  const categories: Record<string,string> = {
+    'entities.json':'entity', 'relations.json':'relation', 'properties.json':'property', 'vocabulary.json':'vocabulary',
+  };
+  for (const domain of readdirSync(root).sort()) {
+    if (domain === 'proposals') continue;
+    for (const file of readdirSync(join(root,domain)).sort()) {
+      const path = join(root,domain,file);
+      const rows = JSON.parse(readFileSync(path,'utf8'));
+      if (!Object.hasOwn(categories,file) || !Array.isArray(rows)) throw new Error('invalid glossary file '+path);
+      for (const row of rows) {
+        if (row.domain !== domain || row.kind !== categories[file]) throw new Error('wrong owner or kind '+path);
+        records.push(row);
+      }
+    }
+  }
+  return registry(records);
+}
+
+export function readingChecklist(entries: Definition[], predicate: string) {
+  const target = entries.find(d => d.id === predicate && 'order' in d);
+  if (!target || ('shape' in target && target.shape === 'reserved')) throw new Error('unavailable predicate '+predicate);
+  const prompts = entries.filter(d => d.kind === 'vocabulary').filter(d => d.predicate === predicate);
+  return { target, include: prompts.flatMap(d => d.include), exclude: prompts.flatMap(d => d.exclude),
+    contexts: prompts.map(d => d.context) };
+}
