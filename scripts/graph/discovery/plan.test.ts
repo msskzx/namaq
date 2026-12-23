@@ -77,3 +77,10 @@ it('invalidates only the readings that use a revised classification list',()=>{
   expect(jobs('event.type',before)).not.toEqual(jobs('event.type',after));
   expect(jobs('place.type',before)).toEqual(jobs('place.type',after));
 });
+
+it('rechecks the shared epithet reading when its source title revision changes',()=>{
+  const next = structuredClone(glossary);
+  next.find(d=>d.id==='title')!.revision++;
+  expect(diff(glossary,next).reading).toEqual(['name.laqab']);
+  expect(plan(next,units,'name.laqab','v1')).not.toEqual(plan(glossary,units,'name.laqab','v1'));
+});

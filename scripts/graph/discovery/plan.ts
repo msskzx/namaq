@@ -2,7 +2,7 @@ import type { Vocabulary } from '../../glossary/values';
 import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
 import { readFileSync } from 'node:fs';
 import { filesIn } from '../../build/manifest';
-import { readingDefinitions, readingChecklist, loadRegistry } from '../../../src/lib/glossary/registry';
+import { readingDefinitions, readingChecklist, readingPredicate, loadRegistry } from '../../../src/lib/glossary/registry';
 import type { Definition } from '../../../src/lib/glossary/schema';
 import { loadModel } from '../../../src/lib/model/load';
 import { splitRef } from '../../../src/lib/model/refs';
@@ -29,8 +29,7 @@ export function plan(entries:Definition[],units:Scope[],predicate:string,extract
   const {target} = readingChecklist(entries,predicate);
   if (!('from' in target)) throw new Error('unknown predicate');
   const endpoints = new Set([...target.from,...('to' in target ? target.to:[])]);
-  const {meaning,extraction,revisions,values:terms} = fingerprints(entries.filter(e=>e.id===predicate || endpoints.has(e.id) ||
-    (e.kind==='vocabulary' && e.predicate===predicate)),values[predicate]?{[predicate]:values[predicate]}:{});
+  const {meaning,extraction,revisions,values:terms} = fingerprints(entries.filter(e=>readingPredicate(e)===predicate || endpoints.has(e.id)),values[predicate]?{[predicate]:values[predicate]}:{});
   const definition = hash([meaning,extraction,revisions,terms]);
   const byUnit = new Map(units.map(u=>[u.unit,u]));
   if (byUnit.size!==units.length) throw new Error('duplicate scope');
@@ -49,9 +48,10 @@ export function currentPlan(predicate?:string) {
   const {entries:definitions,values} = loadRegistry();
   const entries = readingDefinitions(definitions);
   const units = scopes();
+  if (predicate) readingChecklist(entries,predicate);
   const predicates = predicate ? [predicate] : entries.filter(e=>'shape' in e && e.shape!=='reserved').map(e=>e.id);
   const extractor = hash([tree('src/lib/knowledge/domains'),tree('src/lib/model'),digest(readFileSync('scripts/graph/extraction/historyRecovery.ts')),digest(readFileSync('scripts/graph/extraction/eventLinks.ts'))]);
-  return predicates.flatMap(p=>plan(entries,units,p,extractor,values));
+  return predicates.flatMap(p=>plan(definitions,units,p,extractor,values));
 }
 
 if (process.argv[1]?.endsWith('/plan.ts')) {

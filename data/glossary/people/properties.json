@@ -16,7 +16,10 @@
       "PERSON",
       "PLACE"
     ],
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "unitFrom": [
+      "PERSON"
+    ]
   },
   {
     "id": "name.kunya",
@@ -71,7 +74,10 @@
       "PERSON",
       "PLACE"
     ],
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "unitFrom": [
+      "PERSON"
+    ]
   },
   {
     "id": "appearance",

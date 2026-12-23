@@ -1,6 +1,6 @@
 import type { Vocabulary } from './values';
 import { execFileSync } from 'node:child_process';
-import { loadRegistry,registry,vocabularyPath } from '../../src/lib/glossary/registry';
+import { loadRegistry,registry,readingPredicate,vocabularyPath } from '../../src/lib/glossary/registry';
 import type { Definition } from '../../src/lib/glossary/schema';
 import { fingerprints } from './generate';
 import { predicateSources } from './references';
@@ -13,6 +13,13 @@ export function diff(base:Definition[],next:Definition[],oldValues:Vocabulary={}
   const controlled:string[] = [], removed:string[] = [];
   const reading = new Set<string>();
   const affected = new Set<string>();
+  const files = new Map<string,Set<string>>();
+  for (const d of rows) {
+    const target = readingPredicate(d);
+    const paths = files.get(target) ?? new Set<string>();
+    for (const path of sources.get(d.id) ?? []) paths.add(path);
+    files.set(target,paths);
+  }
   const validate = new Set<string>();
   for (const id of [...ids].sort()) {
     const before = base.filter(d=>d.id===id);
@@ -31,7 +38,7 @@ export function diff(base:Definition[],next:Definition[],oldValues:Vocabulary={}
       for (const d of rows) {
         if (d.kind==='entity') continue;
         if (d.id!==id && !('from' in d && (d.from.includes(id) || ('to' in d && d.to.includes(id))))) continue;
-        const predicate = d.kind==='vocabulary' ? d.predicate : d.id;
+        const predicate = readingPredicate(d);
         affected.add(predicate);
         if (reread) reading.add(predicate);
         if (changedValues || a.meaning!==b.meaning || (d.kind!=='vocabulary' && a.revisions!==b.revisions))
@@ -40,7 +47,7 @@ export function diff(base:Definition[],next:Definition[],oldValues:Vocabulary={}
     }
   }
   const impact = [...affected].sort().map(predicate=>({
-    predicate, sources:[...sources.get(predicate)??[]].sort(),
+    predicate, sources:[...files.get(predicate)??[]].sort(),
     outputs:['metadata',...(reading.has(predicate)?['reading checklist','coverage']:[]),
       ...(validate.has(predicate)?['validation','graph','SQLite','JSON','Neo4j']:[])],
   }));

@@ -2,7 +2,8 @@ import { expect,it } from 'vitest';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { propertyIndex } from '../resolution/identity';
 import { verify } from '../assembly/package';
-import { placeLayer } from './places';
+import { instructions } from './entry';
+import { placeLayer,placeRules } from './places';
 import { sourceGraph } from '../evaluation/sourceCoverage';
 import review from '../../../data/graph/readings/place-readings.json';
 
@@ -36,4 +37,13 @@ it('refuses stale passages and ambiguous identities instead of picking the first
   expect(()=>placeLayer(places,changed)).toThrow(/changed place passage/);
   const ambiguous=places.map((p,i)=>i<2?{...p,name:review.selections[0].name}:p);
   expect(()=>placeLayer(ambiguous)).toThrow(/ambiguous place/);
+});
+
+it('keeps place evidence stable for labels but tracks changed reading cues',()=>{
+  const guide=instructions('PLACE',['name.full']);
+  const before=placeRules(guide);
+  guide.guides[0].target.label+=' آخر';
+  expect(placeRules(guide)).toBe(before);
+  guide.guides[0].include.push('fixture');
+  expect(placeRules(guide)).not.toBe(before);
 });

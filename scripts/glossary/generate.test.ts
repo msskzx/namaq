@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { loadRegistry, loadGlossary, registry, readingChecklist } from '../../src/lib/glossary/registry';
 import { predicates } from '../../src/lib/glossary/generated';
 import * as model from '../../src/lib/model/types';
-import { generate, fingerprints } from './generate';
+import { generate, fingerprints, checkGenerated } from './generate';
 
 it('uses the exact generated vocabulary in the model', () => {
   expect(model.predicates).toBe(predicates);
@@ -36,4 +36,10 @@ it('validates reading-only relations without admitting them into the assertion m
   expect(generate(rows,{})).not.toContain(probe.id);
   expect(model.AssertionSchema.shape.predicate.safeParse(probe.id).success).toBe(false);
   expect(() => registry([...entries,{...probe,to:['MISSING']}])).toThrow(/unknown entity/);
+});
+
+it('stops a build when approved values change without regenerating the model',()=>{
+  const current = loadRegistry();
+  current.values['event.type'].push('FIXTURE');
+  expect(()=>checkGenerated(current)).toThrow(/stale predicates/);
 });

@@ -1,6 +1,6 @@
 import type { Vocabulary } from './values';
 import { createHash } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { loadRegistry, registry } from '../../src/lib/glossary/registry';
 import type { Definition } from '../../src/lib/glossary/schema';
 
@@ -33,14 +33,20 @@ export function generate(input: Definition[], values: Vocabulary) {
   const metadata = rows.map(row => {
     const {id,kind,shape,domain,adr,from} = row;
     const to = row.kind === 'relation' ? row.to : [];
+    const unitFrom = row.kind === 'property' ? row.unitFrom : undefined;
     const projectsTo = row.kind === 'property' ? row.projectsTo : undefined;
-    return '  '+JSON.stringify(id)+': '+JSON.stringify({kind,shape,domain,adr,from,to,projectsTo,values:values[id],token:tokenOf(id)})+',';
+    return '  '+JSON.stringify(id)+': '+JSON.stringify({kind,shape,domain,adr,from,to,unitFrom,projectsTo,values:values[id],token:tokenOf(id)})+',';
   });
   return [
     'export const predicates = '+JSON.stringify(rows.map(row => row.id))+' as const;',
     'export const predicateMetadata = {', ...metadata, '} as const;',
     'export const glossaryHashes = '+JSON.stringify(fingerprints(entries,values))+' as const;', '',
   ].join('\n');
+}
+
+export function checkGenerated({entries,values}=loadRegistry()) {
+  if (generate(entries,values) !== readFileSync('src/lib/glossary/generated.ts','utf8'))
+    throw new Error('stale predicates, run npm run glossary:generate');
 }
 
 if (process.argv[1]?.endsWith('/generate.ts')) {

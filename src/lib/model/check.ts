@@ -466,7 +466,8 @@ function checkUnit(
       if (!('classified' in value)) fail(`${owner}: ${assertion.predicate} needs a classified value`);
       else oneOf(`${owner} ${assertion.predicate}`, value.classified, definition.values);
     }
-    const from: readonly string[] = definition.from;
+    const from: readonly string[] = 'unitFrom' in definition ? definition.unitFrom : definition.from;
+    if (!from.length) fail(`${owner}: ${assertion.predicate} is a graph reading, not a saved unit assertion`);
     const ofEvent = from.includes('EVENT');
     const subjects = file.identifications.filter((i) => i.mention === assertion.subject && i.status !== 'REJECTED');
     if (!from.includes('PLACE') && subjects.some((i) => i.place !== undefined)) fail(`${owner}: the subject is identified as a place`);

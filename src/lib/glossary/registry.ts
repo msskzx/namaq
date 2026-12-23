@@ -41,9 +41,11 @@ export function registry(input: unknown[]): Definition[] {
       if (!entry.context && !entries.some(d => d.kind === 'vocabulary' && d.predicate === entry.predicate && d.context))
         throw new Error('missing reading context '+entry.id);
     } else {
+      if (entry.kind === 'property' && entry.unitFrom?.some(id => !entry.from.includes(id)))
+        throw new Error('invalid unit endpoint '+entry.id);
       if (entry.kind === 'property' && entry.projectsTo) {
         const target = ids.get(entry.projectsTo);
-        if (target?.kind !== 'property' || target.projectsTo || !entry.from.every(id => target.from.includes(id)))
+        if (entry.id !== 'title' || entry.projectsTo !== 'name.laqab' || target?.kind !== 'property' || target.projectsTo || !entry.from.every(id => target.from.includes(id)))
           throw new Error('invalid projection '+entry.id);
       }
       entry.from.forEach(endpoint);
@@ -92,9 +94,16 @@ export function readingDefinitions(entries = loadGlossary()) {
   return entries.filter(d => !(d.kind === 'property' && d.projectsTo) && !(d.kind === 'entity' && d.sourceOnly));
 }
 
+export function readingPredicate(d: Definition) {
+  if (d.kind === 'property' && d.projectsTo) return d.projectsTo;
+  return d.kind === 'vocabulary' ? d.predicate : d.id;
+}
+
 export function readingChecklist(entries: Definition[], predicate: string) {
-  const target = entries.find(d => d.id === predicate && 'order' in d);
-  if (!target || ('shape' in target && target.shape === 'reserved')) throw new Error('unavailable predicate '+predicate);
+  const definition = entries.find(d => d.id === predicate && 'order' in d);
+  if (!definition || ('shape' in definition && definition.shape === 'reserved')) throw new Error('unavailable predicate '+predicate);
+  const target = {...definition};
+  if (target.kind === 'property') delete target.unitFrom;
   const prompts = entries.filter(d => d.kind === 'vocabulary').filter(d => d.predicate === predicate);
   return { target, include: prompts.flatMap(d => d.include), exclude: prompts.flatMap(d => d.exclude),
     contexts: prompts.flatMap(d => d.context ?? []) };

@@ -1,7 +1,7 @@
 import { expect,it } from 'vitest';
 import { loadRegistry } from '../../src/lib/glossary/registry';
 import { diff } from './diff';
-import { validateReferences } from './references';
+import { predicateSources,validateReferences } from './references';
 
 const {entries,values} = loadRegistry();
 
@@ -12,15 +12,20 @@ it('separates a label edit from a new reading, a definition revision and a class
   const prompt = next.find(d=>d.id==='prompt.title');
   if (prompt?.kind!=='vocabulary') throw Error('missing prompt');
   prompt.exclude.push('fixture');
-  const sources = new Map([['name.laqab',new Set(['source'])]]);
+  const sources = new Map([['name.laqab',new Set(['source'])],['title',new Set(['title file'])]]);
   const result = diff(entries,next,values,{...values,'place.type':['fixture']},sources);
   expect(result).toMatchObject({display:['name.full'],extraction:['prompt.title'],meaning:[],
     controlled:['place.type'],revisions:['event.type'],removed:[],reading:['event.type','name.laqab','place.type']});
-  expect(result.impact.find(d=>d.predicate==='name.laqab')).toMatchObject({sources:['source'],outputs:expect.arrayContaining(['reading checklist'])});
+  expect(result.impact.find(d=>d.predicate==='name.laqab')).toMatchObject({sources:['source','title file'],outputs:expect.arrayContaining(['reading checklist'])});
 });
 
 it('blocks removal of an assertion predicate even after its prompts are removed',()=>{
   const next = entries.filter(d=>d.id!=='CHILD_OF' && !(d.kind==='vocabulary' && d.predicate==='CHILD_OF'));
   expect(diff(entries,next).removed).toContain('CHILD_OF');
   expect(()=>validateReferences(next,new Map([['CHILD_OF',new Set(['saved.json'])]]))).toThrow(/CHILD_OF.*saved.json/);
+});
+
+it('tracks coordinates implied by saved map pins',()=>{
+  const sources = predicateSources(['data/graph/readings/place-excerpts.json']);
+  expect(()=>validateReferences(entries.filter(d=>d.id!=='latitude'),sources)).toThrow(/latitude.*place-excerpts/);
 });

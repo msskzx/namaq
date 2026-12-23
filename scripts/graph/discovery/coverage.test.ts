@@ -20,3 +20,17 @@ it('binds a whole reading to all its findings without counting an incomplete pag
   expect(confirmedRuns([job],{runs:[run],intervals},pages,folders)[0].complete).toBe(true);
   expect(confirmedRuns([job],{runs:[run],intervals:[]},pages,folders)[0].complete).toBe(false);
 });
+
+it('requires original title evidence even when the shared reading has no direct epithet assertion',()=>{
+  const folders=loadModel('.');
+  const file=folders.flatMap(f=>f.units).find(u=>u.assertions.some(a=>a.predicate==='title')&&
+    u.assertions.every(a=>a.predicate!=='name.laqab' && (a.predicate!=='title'||a.status==='PROPOSED')))!;
+  const job=currentPlan('name.laqab').find(w=>w.unit===file.unit.id)!;
+  const {pages}=inventory();
+  const intervals=pages.map(p=>({key:p.key,hash:p.hash,work:job.id,from:0,to:p.length,outcome:'found' as const}));
+  const evidence=file.assertions.filter(a=>a.predicate==='title').map(a=>keyOf('assertion',job.unit,a.id));
+  const run={...job,evidence,complete:true,outcome:'found' as const};
+  expect(confirmedRuns([job],{runs:[run],intervals},pages,folders)[0].complete).toBe(true);
+  const absent={...run,evidence:[],outcome:'absent' as const};
+  expect(confirmedRuns([job],{runs:[absent],intervals},pages,folders)[0].complete).toBe(false);
+});

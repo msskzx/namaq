@@ -177,7 +177,8 @@
     "kind": "property",
     "evidence": "statement",
     "shape": "classified",
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "unitFrom": []
   },
   {
     "id": "place.type",
@@ -195,7 +196,8 @@
     "kind": "property",
     "evidence": "statement",
     "shape": "classified",
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "unitFrom": []
   },
   {
     "id": "location.description",
@@ -213,7 +215,8 @@
     "kind": "property",
     "evidence": "statement",
     "shape": "spans",
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "unitFrom": []
   },
   {
     "id": "latitude",
@@ -231,7 +234,8 @@
     "kind": "property",
     "evidence": "statement",
     "shape": "parsed",
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "unitFrom": []
   },
   {
     "id": "longitude",
@@ -249,7 +253,8 @@
     "kind": "property",
     "evidence": "statement",
     "shape": "parsed",
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "unitFrom": []
   },
   {
     "id": "location.precision",
@@ -267,6 +272,7 @@
     "kind": "property",
     "evidence": "statement",
     "shape": "classified",
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "unitFrom": []
   }
 ]

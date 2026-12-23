@@ -1,7 +1,7 @@
 import { existsSync,mkdirSync,readFileSync,renameSync,writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
-import { loadRegistry,registry,readingChecklist } from '../../../src/lib/glossary/registry';
+import { loadRegistry,registry,readingChecklist,readingPredicate } from '../../../src/lib/glossary/registry';
 import type { Definition } from '../../../src/lib/glossary/schema';
 import { writers } from '../writers';
 import { canonical,openPackage,packageGraph,verify,type Graph } from './package';
@@ -38,6 +38,7 @@ export async function cycle(root:string,definitions:Definition[],work:Work[],inp
   verify(graph);
   const glossary = registry(definitions);
   const {values} = loadRegistry();
+  const projected = new Map(glossary.map(d=>[d.id,readingPredicate(d)]));
   const predicates = new Set(glossary.filter(d=>'shape' in d && d.shape!=='reserved' && d.shape!=='reading').map(d=>d.id));
   if (graph.evidence.some(r=>!predicates.has(r.evidence.assertion.predicate))) throw new Error('inactive predicate');
   if (work.some(job=>!predicates.has(job.predicate))) throw new Error('unsupported assertion work');
@@ -54,7 +55,7 @@ export async function cycle(root:string,definitions:Definition[],work:Work[],inp
     unique.add(pair);
 
     const guide = readingChecklist(glossary,job.predicate);
-    const found = graph.evidence.filter(r=>r.evidence.unit.id===job.unit && r.evidence.assertion.predicate===job.predicate)
+    const found = graph.evidence.filter(r=>r.evidence.unit.id===job.unit && projected.get(r.evidence.assertion.predicate)===job.predicate)
       .map(r=>r.evidence.id).sort();
     const path = join(cache,hash([id,found,graph.evidence.filter(r=>found.includes(r.evidence.id)).map(r=>r.hash).sort()])+'.json');
     const run:Run = existsSync(path) ? JSON.parse(readFileSync(path,'utf8')) :
