@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 import { View, type DimensionValue } from 'react-native';
+import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
 import ZoomOpen from '@/ui/ZoomOpen';
 import type { Palette } from '@/lib/theme';
 import type { Way } from '@/lib/ways';
-
-export const PICTURE_SHAPE = 200 / 112;
 
 export default function PictureCard({ way, picture, label, line, palette, width }: { way: Way; picture: ReactNode; label: string; line?: string; palette: Palette; width: DimensionValue }) {
   return (

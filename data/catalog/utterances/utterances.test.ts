@@ -1,28 +1,23 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import contexts from '../../graph/readings/utterance-context.json';
+import { claimQuotes } from '@/lib/model/checkInputs';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '@/lib/catalog/loadCatalog';
 import { validateCatalog } from '@/lib/catalog/validateCatalog';
 import { loadIdentities } from '@/lib/catalog/identity';
 import { legacyUnreviewed, UTTERANCE_KINDS, type CatalogUtterance, type Provenance } from '@/lib/catalog/types';
 
-type Claim = { key: string; field?: string; citations: { excerptArabic: string }[] };
-const BATCHES = 'data/history/batches';
-const claimByKey = new Map(
-  readdirSync(BATCHES)
-    .flatMap((dir) => (JSON.parse(readFileSync(`${BATCHES}/${dir}/batch.json`, 'utf8')) as { claims: Claim[] }).claims)
-    .map((claim) => [claim.key, claim]),
-);
 const keysOf = (provenance: Provenance | undefined): readonly string[] =>
   provenance === undefined || provenance === legacyUnreviewed ? [] : provenance;
 
 const catalog = await loadCatalog();
 const utterances = catalog.utterances;
+const quotesByKey = new Map(claimQuotes(catalog).map(({ key, quotes }) => [key, quotes]));
 
 const known = {
   people: new Set(['abu-talib', 'prophet-muhammad']),
   titles: new Set<string>(),
   battles: new Set(['uhud']),
-  claims: new Set(claimByKey.keys()),
+  claims: new Set(contexts.map(({ key }) => key)),
 };
 
 const base: CatalogUtterance = {
@@ -49,7 +44,7 @@ describe('the utterance catalog', () => {
         ...Object.values(utterance.fields).flatMap((cited) => keysOf(cited?.claims)),
       ];
       expect(keys.length).toBeGreaterThan(0);
-      expect(keys.map((key) => claimByKey.get(key)?.field)).toEqual(keys.map(() => 'utterance'));
+      expect(keys.filter((key) => !known.claims.has(key))).toEqual([]);
     }
   });
 
@@ -87,10 +82,8 @@ describe('the utterance catalog', () => {
 
     for (const utterance of graded) {
       const grading = utterance.fields.grading!;
-      const excerpts = keysOf(grading.claims).flatMap(
-        (key) => claimByKey.get(key)?.citations.map((citation) => citation.excerptArabic) ?? [],
-      );
-      expect(excerpts.some((excerpt) => excerpt.includes(grading.value))).toBe(true);
+      const quotes = keysOf(grading.claims).flatMap((key) => quotesByKey.get(key) ?? []);
+      expect(quotes.some(({ quote }) => quote.includes(grading.value))).toBe(true);
     }
   });
 

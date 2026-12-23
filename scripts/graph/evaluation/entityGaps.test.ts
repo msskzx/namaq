@@ -1,12 +1,11 @@
-import { readdirSync } from 'node:fs';
+import { historicalClaims } from './historicalClaims';
 import { expect,it } from 'vitest';
-import { loadBatch } from '../../../src/lib/history/loadBatch';
 import { locate } from '../extraction/historyRecovery';
 import leads from '../../../data/graph/readings/history-leads.json';
 import { excerptLocation,historyLead } from './entityGaps';
 
 it('distinguishes normalized matches from exact evidence and rejects unrelated text',()=>{
-  const citation=readdirSync('data/history/batches').flatMap(d=>loadBatch('data/history/batches/'+d).batch.claims)
+  const citation=historicalClaims()
     .flatMap(c=>c.citations).find(c=>locate(c)?.exact&&c.excerptArabic.includes(' '))!;
   expect(excerptLocation(citation)).toBe('exact paragraph');
   expect(excerptLocation({...citation,excerptArabic:citation.excerptArabic.replace(' ','   ')})).toBe('normalized page match');
