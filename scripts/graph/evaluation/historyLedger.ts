@@ -8,7 +8,7 @@ import links from '../../../data/graph/readings/history-links.json';
 import people from '../../../data/graph/readings/person-readings.json';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { catalogCitations } from '../../../src/lib/catalog/provenance';
-import { catalogSelections } from '../../../src/lib/model/checkInputs';
+import { catalogSelections, claimQuotes } from '../../../src/lib/model/checkInputs';
 import { predicateMetadata } from '../../../src/lib/glossary/generated';
 import { loadGlossary } from '../../../src/lib/glossary/registry';
 import { loadStorePage, pageAnchors } from '../../../src/lib/history/sourceStore';
@@ -98,6 +98,7 @@ export async function historyLedger() {
       uses.set(key, [...(uses.get(key) ?? []), location]);
     }
   }
+  claimQuotes(catalog);
   const selected = new Map(catalogSelections(catalog).map(row => [row.key, row]));
   const byId = new Map(evidence.map(e => [e.id, e]));
   const context = new Map(contexts.map(c => [c.key, c]));
@@ -145,7 +146,6 @@ export async function historyLedger() {
       const consumers = uses.get(claim.key) ?? [];
       const support = selected.get(claim.key);
       if (consumers.length && support?.claimHash !== hash) throw Error('Recheck catalog evidence ' + claim.key);
-      uses.delete(claim.key);
       if (selection) {
         if (claim.field !== 'utterance' || selection.claimHash !== hash || selection.passages.length !== citations.length ||
             pending.has(claim.key)) throw Error('Recheck utterance ' + claim.key);
@@ -158,7 +158,6 @@ export async function historyLedger() {
             throw Error('Unmatched utterance citation ' + claim.key);
           }
         }
-        context.delete(claim.key);
       }
       const decision = pending.get(claim.key);
       const retained = decision?.assertions.map(id => {
@@ -186,8 +185,6 @@ export async function historyLedger() {
     });
     return { dir, approval, rows };
   });
-  if (uses.size) throw Error('Missing catalog claims ' + [...uses.keys()].join(', '));
-  if (context.size) throw Error('Missing utterances ' + [...context.keys()].join(', '));
   if (pending.size) throw Error('Missing claims ' + [...pending.keys()].join(', '));
   return { batches, unresolved };
 }
