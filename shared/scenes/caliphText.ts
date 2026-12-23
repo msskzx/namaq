@@ -1,4 +1,5 @@
 import { passage, type Passage } from '../bookText';
+import { bareHadith } from '../hadith';
 import { caliphReading } from '../hadith/sceneReadings';
 import type { Caliph, CaliphPage, CaliphTextKey, Cue } from './caliphs';
 
@@ -14,8 +15,8 @@ const READ_WORD = 0.33;
 const READ_BREATH = 0.35;
 const SECONDS = { opening: 2.4, name: 0.8, prophet: 1.6, meets: 2.6, title: 2.4, rest: 0.9 } as const;
 
-const plain = (word: string) => word.normalize('NFC').replace(/[،:.؟!؛"»«]+/g, '');
-export const sameWords = (words: readonly string[], sought: string, nth = 1) => {
+const plain = (word: string) => bareHadith(word).replace(/[،:.؟!؛"»«]+/g, '');
+const sameWords = (words: readonly string[], sought: string, nth = 1) => {
   const want = sought.split(/\s/).map(plain);
   const have = words.map(plain);
   let seen = 0;

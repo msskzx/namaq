@@ -5,7 +5,7 @@ import { buildCaliphTexts } from '../../scripts/scenes/caliphScenes';
 import { bookText } from '../bookText';
 import corpus from '../quran/quranText/corpus';
 import { CALIPH_TEXT_KEYS, CALIPH_TEXTS, CALIPHS, prophetColumn } from './caliphs';
-import { caliphTimeline, sameWords } from './caliphText';
+import { caliphTimeline } from './caliphText';
 
 const SHEETS = CALIPHS.flatMap(caliph => caliphTimeline(caliph).sheets);
 const SIYAR = join(__dirname, '../../data/history/sources/siyar-alam-al-nubala-risalah');
@@ -33,7 +33,7 @@ describe('the scenes of Abu Bakr, Uthman and Ali', () => {
       }
       const lit = chunks.flatMap(chunk => chunk.words).filter(word => word.lit).map(word => bookText(word.words.text));
       if (page.text === 'nurayn') expect(readFileSync(join(SIYAR, 'v3/149.md'), 'utf8')).toContain(page.title);
-      else expect(sameWords(lit, page.title), page.title).toBe(0);
+      else expect(lit.join(' ').normalize('NFC').replace(/[،."]/g, ''), page.title).toBe(page.title.replace('\n', ' ').normalize('NFC'));
     }
   });
 
