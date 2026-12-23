@@ -11,7 +11,11 @@ export type Span = { from: number; to: number };
 
 export const wordsOf = (text: string) => printedWords(text).map(({ word }) => word);
 
-const withoutArticle = (word: string) => (WHOLE.has(word) || NAME_OF_ALLAH.test(word) ? word : word.replace(ARTICLE, ''));
+function withoutArticle(word: string) {
+  if (WHOLE.has(word) || NAME_OF_ALLAH.test(word)) return word;
+  const bare = word.replace(ARTICLE, '');
+  return bare !== word && WHOLE.has(`ال${bare}`) ? `ال${bare}` : bare;
+}
 
 // see docs/adr/0041-one-search-finds-whole-words.md
 export function wordForms(word: string): string[] {

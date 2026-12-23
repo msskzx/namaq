@@ -17,6 +17,8 @@ describe('wordForms', () => {
     ['والصلاه', ['الصلاه', 'صلاه']],
     ['لرجل', ['رجل']],
     ['فقال', ['قال']],
+    ['للذين', ['الذين']],
+    ['والذي', ['الذي']],
   ])('finds %s under the word it was joined to', (word, forms) => {
     expect(wordForms(word)).toEqual(forms);
   });
