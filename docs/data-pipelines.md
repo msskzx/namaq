@@ -476,9 +476,15 @@ story person whose only claims have no quoted citation. A list entry, a report a
 not that it supports the row; reading that is the data pass.
 
 A catalog entry marked `legacy-unreviewed` is no source. `storyPersonSources` (`src/lib/model/checkInputs.ts`) is the
-one rule for a story's people: the build database's `story_person` rows and the story's people list in
-`stories.json` both come from it, so a person with only the marker is in neither (owner card, 2026-12-20). The marker
+one rule for a story's people: the build database's `story_person` rows come from it, so a person with
+only the marker is not among them (owner card, 2026-12-20). The marker
 itself is listed in `data/unsourced-values.json`, which fails CI when it grows, so a new one is never dropped unseen.
+
+**A story is edited in its event file only.** `data/entities/events` holds its name, reports, moments and their titles,
+speakers, people, ayat and tags. The graph build reads them from there
+([savedStories.ts](../scripts/graph/extraction/savedStories.ts)). `data/graph/decisions/story-order.json` holds what no
+event file does: the order of the stories, an id for each moment and the place words a search uses. A new story, report
+or moment also needs its line or id there, and the build stops without it.
 
 **The phone database** comes from `npm run phone:db`. This builds the graph and selects
 Preview revisions for [one SQLite file](../scripts/app/buildPhone.ts). When the research package is already current,
