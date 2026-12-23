@@ -178,7 +178,9 @@ a sira story (\`e2e/featureCrawl.mjs\`), and taps it, or the control in its card
 «افتح ترجمة …»). Breaks known today are in \`e2e/featureCrawl.baseline.json\`, which only shrinks.
 
 - A person's name opens their page wherever it shows.
-- A battle or a story opens its own page, never a sheet or a page built for the place.
+- A battle or a story opens its own page, never a sheet or a page built for the place. One
+  exception: on «قصص السيرة» a card named after one of al-Bukhari's chapters («غزوة بدر») opens that same chapter, whose
+  page leads to the battle.
 
 Out of both: a choice in a question (picking it answers), a name picked into a field (the chip with «إزالة»), a name
 inside a line of text (a book's words, where a marked name stays part of the text), a button whose label only mentions
