@@ -1867,6 +1867,7 @@ function RemovedLine({ interest, kinds, onUndo, palette }: { interest: string; k
 const STEP_CARDS = INTERESTS.length;
 const SURPRISE_ROOM = 14;
 const FIRST_CARDS = 3;
+const EMPTY = 'empty|';
 
 export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, topSpace, bottomSpace, only = null, shown = true, refresh = 0 }: { palette: Palette; nearEnd: number;
   screenBottom: () => number;
@@ -2054,14 +2055,15 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
     on: shown, moved, top: topSpace, bottom: bottomSpace,
     boxes: () => [...shownCards.keys()].flatMap(key => {
       const at = tops.current.get(key);
-      return at === undefined ? [] : [{ key, top: at, height: heights.current.get(key) ?? 0 }];
+      const height = heights.current.get(key) ?? 0;
+      return at === undefined ? [] : [{ key: height ? key : EMPTY + key, top: at, height }];
     }),
     onSeen: seenKeys => {
       const cards = seenKeys.filter(key => !marked.current.has(`${visit}|${key}`));
       if (!cards.length) return;
       cards.forEach(key => marked.current.add(`${visit}|${key}`));
-      markFeedSeen(cards.filter(key => heights.current.get(key)).flatMap(key => shownCards.get(key)?.id ?? []));
-      markShown(cards.flatMap(key => shownCards.get(key)?.kind ?? []));
+      markFeedSeen(cards.flatMap(key => shownCards.get(key)?.id ?? []));
+      markShown(cards.flatMap(key => shownCards.get(key.replace(EMPTY, ''))?.kind ?? []));
     },
   });
   const keys = posts.map(post => String((post as React.ReactElement).key));
