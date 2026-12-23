@@ -145,7 +145,7 @@ For example, a corrected participation assertion may change a biography, a battl
 - [ ] Integrate sourced knowledge and derived app content into L6. Keep map geometry and optional downloadable editions as declared artifacts with provenance. Respect the pending grammar edition review. Never substitute a new dump silently.
 - [ ] Make offline execution enforceable. Resolve the pins actually needed by the requested operation, including graph dependencies outside the manifest. Report all missing or corrupt inputs before writing. Reserve downloads and intentional pin changes for ingestion. A new source format may require an adapter.
 - [ ] Compute dependencies from source hashes, glossary changes, saved readings, decisions, tools and target. Rebuild affected cross-domain links, evidence indexes, search, feed, quizzes and presentation. Start with a full rebuild whenever the affected set is uncertain. Report when this happens.
-- [ ] Share selection and writing between build and export. Use `scripts/graph/writers/sqlite.ts` and the existing `scripts/graph/phone/` derivations. Verify the graph and phone-specific tables before replacing the installed file. Keep user data separate. A failed build leaves the last verified database intact.
+- [ ] Share selection and writing between build and export. Use `scripts/graph/writers/sqlite.ts` and the existing `scripts/app/` derivations. Verify the graph and phone-specific tables before replacing the installed file. Keep user data separate. A failed build leaves the last verified database intact.
 
 **Acceptance criteria**
 

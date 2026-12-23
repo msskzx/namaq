@@ -1,18 +1,16 @@
-import {researchReading,readAnnotations} from '../extraction/historyRecovery';
-import {loadCatalog} from '../../../src/lib/catalog/loadCatalog';
-import {loadModel} from '../../../src/lib/model/load';
-import {joinName} from '../../../src/lib/model/name';
-import {presentPeople} from '../../../src/lib/model/appPeople';
-import type {ProfileEntry} from '../../../src/lib/model/profile';
-import type {PersonTie} from '../../../src/lib/model/buildDatabase';
-import type { Graph } from '../assembly/records';
-import type { readerSelection } from '../assembly/readerSelection';
-import { nodeGraphDb } from '../nodeGraphDb';
-import {deepStrictEqual} from 'node:assert';
-import {readDirectory} from '../../../mobile/src/lib/graph/people';
-import type {AppPerson,PersonFact} from '../../../shared/tarajim';
+import {researchReading,readAnnotations} from '../graph/extraction/historyRecovery';
+import {loadCatalog} from '../../src/lib/catalog/loadCatalog';
+import {loadModel} from '../../src/lib/model/load';
+import {joinName} from '../../src/lib/model/name';
+import {presentPeople} from '../../src/lib/model/appPeople';
+import type {ProfileEntry} from '../../src/lib/model/profile';
+import type {PersonTie} from '../../src/lib/model/buildDatabase';
+import type { Graph } from '../graph/assembly/records';
+import type { readerSelection } from '../graph/assembly/readerSelection';
+import {tarjamaOf, type Pages} from '../../src/lib/model/tarjama';
+import type {AppPerson,PersonFact} from '../../shared/tarajim';
 import type {DatabaseSync} from 'node:sqlite';
-import {keyOf} from '../../../src/lib/knowledge/evidence';
+import {keyOf} from '../../src/lib/knowledge/evidence';
 
 const slug=(id:string):string=>JSON.parse(id)[1];
 
@@ -69,19 +67,38 @@ export async function presentBiographies(graph:Graph,selection:ReturnType<typeof
   return people;
 }
 
-export async function writeBiographies(db:DatabaseSync,people:AppPerson[]){
-  db.exec(`BEGIN;
-    ALTER TABLE entity ADD COLUMN biography TEXT;
-    ALTER TABLE entity ADD COLUMN heading TEXT REFERENCES evidence(id);
-    ALTER TABLE citation ADD COLUMN display TEXT;
-    ALTER TABLE citation ADD COLUMN reverse_display TEXT;`);
-  const header=db.prepare("UPDATE entity SET biography=?,heading=? WHERE id=? AND kind='PERSON'");
-  const property=db.prepare(`UPDATE citation SET display=? WHERE ref=? AND property IN (
-    SELECT id FROM fact WHERE subject=? AND predicate=?) AND display IS NULL`);
-  const forward=db.prepare(`UPDATE citation SET display=? WHERE ref=? AND edge IN (
-    SELECT id FROM relation WHERE source=?) AND display IS NULL`);
-  const reverse=db.prepare(`UPDATE citation SET reverse_display=? WHERE ref=? AND edge IN (
-    SELECT id FROM relation WHERE target=?) AND reverse_display IS NULL`);
+export function writeBiographies(db:DatabaseSync,people:AppPerson[],pages:Pages){
+  db.exec(`CREATE TABLE app_biography(
+    person TEXT PRIMARY KEY REFERENCES entity(id),
+    biography TEXT NOT NULL CHECK(json_valid(biography)),
+    heading TEXT NOT NULL REFERENCES evidence(id),
+    siyar TEXT CHECK(siyar IS NULL OR json_valid(siyar))) STRICT;
+  CREATE TABLE app_citation(
+    property TEXT, edge TEXT, ordinal INTEGER NOT NULL,
+    display TEXT CHECK(display IS NULL OR json_valid(display)),
+    reverse_display TEXT CHECK(reverse_display IS NULL OR json_valid(reverse_display)),
+    CHECK((property IS NULL) <> (edge IS NULL)),
+    CHECK(display IS NOT NULL OR reverse_display IS NOT NULL),
+    CHECK(edge IS NOT NULL OR reverse_display IS NULL),
+    UNIQUE(property,ordinal), UNIQUE(edge,ordinal),
+    FOREIGN KEY(property,ordinal) REFERENCES citation(property,ordinal),
+    FOREIGN KEY(edge,ordinal) REFERENCES citation(edge,ordinal)) STRICT;`);
+  const header=db.prepare(`INSERT INTO app_biography(person,biography,heading,siyar)
+    SELECT p.id, ?, ?, ? FROM entity p WHERE p.id=? AND p.kind='PERSON'
+    AND EXISTS(SELECT 1 FROM citation c JOIN fact f ON f.id=c.property
+      WHERE c.ref=? AND f.predicate='name.full' AND (f.subject=p.id OR EXISTS(
+        SELECT 1 FROM relation r WHERE r.kind='CHILD_OF' AND r.source=f.subject AND r.target=p.id)))`);
+  const property=db.prepare(`INSERT INTO app_citation(property,ordinal,display)
+    SELECT c.property,c.ordinal,? FROM citation c JOIN fact f ON f.id=c.property
+    WHERE c.ref=? AND f.subject=? AND f.predicate=?`);
+  function direction(owner:'source'|'target',column:'display'|'reverse_display'){
+    return db.prepare(`INSERT INTO app_citation(edge,ordinal,${column})
+      SELECT c.edge,c.ordinal,? FROM citation c JOIN relation r ON r.id=c.edge
+      WHERE c.ref=? AND r.${owner}=?
+      ON CONFLICT(edge,ordinal) DO UPDATE SET ${column}=excluded.${column} WHERE ${column} IS NULL`);
+  }
+  const forward=direction('source','display');
+  const reverse=direction('target','reverse_display');
   function refOf(fact:PersonFact){
     if(!fact.id)throw Error('missing biography source');
     return keyOf('assertion',...fact.id.split('#'));
@@ -114,10 +131,10 @@ export async function writeBiographies(db:DatabaseSync,people:AppPerson[]){
     show(p.islamAge,'islam.age');
     for(const [field,items] of Object.entries(p.died))show(items,'died.'+field);
     for(const links of [p.parents,p.children,p.siblings,p.spouses,p.cousins,p.companionOf,p.battles,p.absentFrom,p.ayat])show(links);
-    if(!fullName||header.run(JSON.stringify({position,entry,name,vowelled,nasab,fullName,count:people.length,accounts}),refOf(fullName),id).changes!==1)throw Error('missing heading '+id);
+    if(!fullName)throw Error('missing full name '+id);
+    const heading=refOf(fullName);
+    const biography=JSON.stringify({position,entry,name,vowelled,nasab,fullName,count:people.length,accounts});
+    const siyar=tarjamaOf(p,pages);
+    if(header.run(biography,heading,siyar?JSON.stringify(siyar):null,id,heading).changes!==1)throw Error('missing heading '+id);
   });
-  db.exec('COMMIT');
-  deepStrictEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
-  const reopened=await readDirectory(nodeGraphDb(db));
-  deepStrictEqual(JSON.parse(JSON.stringify(reopened)),JSON.parse(JSON.stringify(people)));
 }

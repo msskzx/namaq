@@ -7,17 +7,19 @@ npm run inputs:fetch
 npm run graph:typecheck
 npm run graph:test-readers
 npm run phone:db
-node --import tsx scripts/graph/evaluation/phonePeople.ts
-node --import tsx scripts/graph/evaluation/phoneHistory.ts
-node --import tsx scripts/graph/evaluation/phoneBooks.ts
 npm run graph:test-phone
 ```
 
-[phone.ts](phone.ts) builds and validates the graph from the pinned inputs and authored records.
-[Reader selection](assembly/readerSelection.ts) chooses Preview revisions. The SQLite writer
-reopens the temporary database and compares its contents with that selection. The
-[phone writers](phone/) add biographies, Quran study material, hadith, history and quiz pools.
-After the integrity checks pass, the build replaces `.cache/graph/phone/namaq.db`.
+[The app builder](../app/buildPhone.ts) validates the graph from the pinned inputs and authored records.
+[Reader selection](assembly/readerSelection.ts) chooses Preview revisions. The [SQLite writer](writers/sqlite.ts)
+writes the selected graph to a temporary file. Its build ID identifies the selected graph independently of the app.
+The app adds its own tables in one transaction. `app_biography` holds optional profiles and Siyar entries,
+`app_ayah` holds study data and `app_citation` holds each direction of a citation display.
+A heading can cite a child’s account when it supplies the longer lineage.
+
+A fresh process reopens the candidate read-only, checks the graph schema and rows, runs the startup readers
+and compares their results with the prepared data. Only then does the builder replace `.cache/graph/phone/namaq.db`.
+Ship the matching readers and database together. Roll back both together.
 
 To repeat selection and writing from a current [research package](README.md), use
 `npm run graph:phone`. The ordinary build needs no research package. The
@@ -27,7 +29,7 @@ The owner decides publication before a production build.
 ## Reader checks
 
 - `graph:test-readers` builds isolated SQLite fixtures in Node.
-- The three verification scripts above read the completed database.
+- `phone:db` checks people, history and books before replacement.
 - `graph:test-phone` opens it with the Expo web readers for search, navigation and quiz tests.
 - `npm run test:app` uses the same database for tests that import content.
   When moving a content module, update the roots in [testScope.mjs](../ci/testScope.mjs)

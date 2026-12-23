@@ -10,7 +10,9 @@ import { sadiPassages } from '../../../src/lib/knowledge/domains/tafsir';
 import verdicts from '../../../shared/data/quran/branchVerdicts.json';
 import source from '../../../shared/quran/mutashabih/evidence.json';
 import { ayahIndex, mushafLayout } from '../../../src/lib/knowledge/domains/quran';
-import { writeGharibWords, writeQuran } from '../phone/quran';
+import { readFileSync } from 'node:fs';
+import { prepareQuran } from '../assembly/comparisonPools';
+import { writeGharib, writeQuran } from '../../app/quran';
 import { nodeGraphDb } from '../nodeGraphDb';
 
 it('keeps branch references, reviewed omissions, word positions and attributed comparisons with the selected verses', async () => {
@@ -31,10 +33,13 @@ it('keeps branch references, reviewed omissions, word positions and attributed c
       verse.run(payload.address, ...payload.address.split(':').map(Number), payload.start.page, payload.id);
       evidence.run(payload.id, JSON.stringify({ witness: { payload } }));
     }
+    const prepared = prepareQuran([...index.values()].map(v => ({
+      key: v.address, page: v.start.page, words: wordsOnly(v.text.split(' ')),
+    })), readFileSync('data/quran/quranic-corpus-morphology-0.4.txt', 'utf8'));
     db.exec('SAVEPOINT incomplete; DELETE FROM ayah WHERE rowid = 1');
-    expect(() => writeQuran(db)).toThrow('Quran morphology does not match');
+    expect(() => writeQuran(db, prepared)).toThrow('Quran morphology does not match');
     db.exec('ROLLBACK TO incomplete; RELEASE incomplete');
-    writeQuran(db);
+    writeQuran(db, prepared);
     const phone = nodeGraphDb(db);
     const study = quranStudyReader(phone);
     const mushaf = [...index.values()].flatMap(({ address, text }) => {
@@ -42,9 +47,10 @@ it('keeps branch references, reviewed omissions, word positions and attributed c
       return wordsOnly(text.split(' ')).map((token, at) => ({ surah, ayah, text: token, at, skeleton: skeleton(token) }));
     });
     const { gharib } = buildMeanings(mushaf, (await study.branches()).ayat);
-    db.prepare("INSERT INTO quran_item VALUES ('gharib', 0, ?)").run(JSON.stringify(gharib));
+    writeGharib(db, gharib);
+    db.exec("SAVEPOINT marks; DELETE FROM quran_item WHERE kind='gharibWords'");
     await expect(study.gharib()).rejects.toThrow('Missing or mismatched Gharib edition');
-    writeGharibWords(db, gharib);
+    db.exec('ROLLBACK TO marks; RELEASE marks');
     await loadQuran(phone);
     expect(gharibData()).toEqual(gharib);
     expect(gharibMarks().source).toEqual(gharib.source);

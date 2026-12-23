@@ -1,7 +1,6 @@
-import {comparisonPools} from './comparisonPools';
+import {comparisonPools,prepareQuran} from './comparisonPools';
 import { readFileSync } from 'node:fs';
-import { withConjunctions,withRoots } from '../../../shared/quran/branches';
-import { corpusWordsAt,wordsOnly } from '../../../shared/quran/quranText/ayahWords';
+import { wordsOnly } from '../../../shared/quran/quranText/ayahWords';
 import { buildMeanings } from '../../quran/buildGharib';
 import { skeleton } from '../../quran/irabUkbari';
 import { prophetPool,storeProphets } from '../../../shared/quiz/prophetPool';
@@ -15,12 +14,13 @@ export function quranPools(graph:Graph,books:ReturnType<typeof bookPublication>)
   if(!verses.length||verses.length!==graph.entities.filter(e=>e.kind==='AYAH').length)return;
   const words=verses.map(v=>({key:v.address,page:v.start.page,words:wordsOnly(v.text.split(' '))}));
   const morphology=readFileSync('data/quran/quranic-corpus-morphology-0.4.txt','utf8');
-  const ayat=withRoots(withConjunctions(words,morphology,corpusWordsAt),morphology,corpusWordsAt);
+  const study=prepareQuran(words,morphology);
+  const ayat=study.read;
   const byKey=new Map(ayat.map(a=>[a.key,a]));
   const mushaf=words.flatMap(({key,words})=>{
     const [surah,ayah]=key.split(':').map(Number);
     return words.map((text,at)=>({surah,ayah,text,at,skeleton:skeleton(text)}));
   });
   const {gharib}=buildMeanings(mushaf,ayat);
-  return {gharib,...comparisonPools(ayat,morphology),meaning:meaningPool(gharib,byKey),prophetStory:storeProphets(prophetPool(byKey))};
+  return {study,gharib,questions:{...comparisonPools(study),meaning:meaningPool(gharib,byKey),prophetStory:storeProphets(prophetPool(byKey))}};
 }

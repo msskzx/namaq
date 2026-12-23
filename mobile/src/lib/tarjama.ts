@@ -5,7 +5,7 @@ import { useLoaded } from './hooks/useLoaded';
 async function tarjamaOf(slug: string): Promise<TarjamaPage[]> {
   const db = await openPhoneDb();
   const row = await db.getFirstAsync<{ siyar: string | null }>(
-    "SELECT siyar FROM entity WHERE id = ? AND biography IS NOT NULL", JSON.stringify(['PERSON', slug]),
+    "SELECT siyar FROM app_biography WHERE person = ?", JSON.stringify(['PERSON', slug]),
   );
   return row?.siyar ? tarjamaPages(JSON.parse(row.siyar) as TarjamaEntry) : [];
 }

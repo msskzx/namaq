@@ -188,7 +188,7 @@ export const sqliteWriter:Writer = {
         ...(stories.length && {stories}),
         ...(witnesses.length && {witnesses}),
         ...metadata,
-        entities:db.prepare('SELECT * FROM entity ORDER BY id').all().map(e=>({
+        entities:db.prepare('SELECT id, kind FROM entity ORDER BY id').all().map(e=>({
           ...e,attestations:refs('subject',String(e.id)),facts:facts('subject',String(e.id)),
         })),
         relations:db.prepare('SELECT * FROM relation ORDER BY id').all().map(r=>({

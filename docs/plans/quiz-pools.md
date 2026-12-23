@@ -7,7 +7,7 @@ al-Sihah on the first question of each launch. The start-up thread found it
 
 ## The rule
 
-The graph selects quiz material and the [pool writer](../../scripts/graph/phone/pools.ts)
+The graph selects quiz material and the [pool writer](../../scripts/app/pools.ts)
 builds the pools in SQLite during `npm run phone:db`. A kind calls `pool()` in
 [poolReader.ts](../../shared/quiz/poolReader.ts), shuffles the IDs and builds
 only the questions it draws.

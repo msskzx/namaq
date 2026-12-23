@@ -33,7 +33,7 @@ export function itemNames(repo) {
   };
   const db = new DatabaseSync(path.join(repo, '.cache/graph/phone/namaq.db'), { readOnly: true });
   try {
-    for (const { id, biography } of db.prepare('SELECT id, biography FROM entity WHERE biography IS NOT NULL').all()) {
+    for (const { id, biography } of db.prepare('SELECT person AS id, biography FROM app_biography').all()) {
       const { name, vowelled } = JSON.parse(biography);
       add('person', JSON.parse(id)[1], name, vowelled);
     }

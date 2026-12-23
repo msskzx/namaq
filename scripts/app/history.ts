@@ -1,13 +1,17 @@
+import { citesOf, heldQuotes } from '../../shared/siyarCites';
+import { siyarPage } from '../books/buildSiyarCites';
+import { readHistory } from '../../mobile/src/lib/graph/history';
+import { nodeGraphDb } from '../graph/nodeGraphDb';
 import { readFileSync, readdirSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
-import { bukhariPlaces } from '../../../shared/battles/roster';
-import { loadIdentities } from '../../../src/lib/catalog/identity';
-import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
-import type { Provenance } from '../../../src/lib/catalog/types';
-import { keyOf } from '../../../src/lib/knowledge/evidence';
-import { verifiedPassages } from '../extraction/eventReadings';
-import type { readerSelection } from '../assembly/readerSelection';
-import type { Graph } from '../assembly/records';
+import { bukhariPlaces } from '../../shared/battles/roster';
+import { loadIdentities } from '../../src/lib/catalog/identity';
+import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
+import type { Provenance } from '../../src/lib/catalog/types';
+import { keyOf } from '../../src/lib/knowledge/evidence';
+import { verifiedPassages } from '../graph/extraction/eventReadings';
+import type { readerSelection } from '../graph/assembly/readerSelection';
+import type { Graph } from '../graph/assembly/records';
 
 type Citation = { passageAnchor: string; excerptArabic: string; sourceSlug: string; extractionUrl: string };
 type Claim = { key: string; citations?: Citation[] };
@@ -34,7 +38,7 @@ function rosterNames(db: DatabaseSync, graph: Graph) {
   if (!chapter) throw Error('Missing Bukhari roster chapter');
   const identities = loadIdentities();
   const fullNames = db.prepare("SELECT value FROM fact WHERE subject=? AND predicate='name.full'");
-  const people = db.prepare("SELECT id, biography FROM entity WHERE kind='PERSON'").all().flatMap(row => {
+  const people = db.prepare("SELECT id, biography FROM entity LEFT JOIN app_biography ON person=id WHERE kind='PERSON'").all().flatMap(row => {
     const slug = JSON.parse(String(row.id))[1];
     const label = identities.get(slug)?.name;
     const facts = label ? [] : fullNames.all(String(row.id));
@@ -107,4 +111,9 @@ export async function writeHistory(db: DatabaseSync, graph: Graph, selection: Re
       });
     }
   }
+  const history = await readHistory(nodeGraphDb(db));
+  db.exec('CREATE TABLE siyar_quote (page TEXT PRIMARY KEY, passages TEXT NOT NULL CHECK(json_valid(passages)))');
+  const save = db.prepare('INSERT INTO siyar_quote VALUES (?, ?)');
+  for (const [page, passages] of Object.entries(heldQuotes(citesOf(history), siyarPage))) save.run(page, JSON.stringify(passages));
+  return history;
 }

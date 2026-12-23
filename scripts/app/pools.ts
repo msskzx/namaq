@@ -1,28 +1,20 @@
-import { citesOf, heldQuotes } from '../../../shared/siyarCites';
-import { siyarPage } from '../../books/buildSiyarCites';
-import { writeGharibWords } from './quran';
 import type { DatabaseSync } from 'node:sqlite';
-import { readHistory } from '../../../mobile/src/lib/graph/history';
-import { graphForty } from '../../../mobile/src/lib/graph/hadithSelections';
-import { quranStudyReader } from '../../../mobile/src/lib/graph/quranStudy';
-import { readDirectory } from '../../../mobile/src/lib/graph/people';
-import { nodeGraphDb } from '../nodeGraphDb';
-import { kunyaFacts, laqabFacts } from '../../../shared/tarajimNames';
-import { peoplePairs, tiesFor } from '../../../shared/peoplePairs';
-import { buildFeedLists } from '../../../shared/buildFeedLists';
-import { wordsOnly } from '../../../shared/quran/quranText/ayahWords';
-import type { PhonePools } from '../../../shared/quiz/poolData';
-import type { readerSelection } from '../assembly/readerSelection';
+import type { History } from '../../shared/history';
+import { graphForty } from '../../mobile/src/lib/graph/hadithSelections';
+import { quranStudyReader } from '../../mobile/src/lib/graph/quranStudy';
+import { readDirectory } from '../../mobile/src/lib/graph/people';
+import { nodeGraphDb } from '../graph/nodeGraphDb';
+import { kunyaFacts, laqabFacts } from '../../shared/tarajimNames';
+import { peoplePairs, tiesFor } from '../../shared/peoplePairs';
+import { buildFeedLists } from '../../shared/buildFeedLists';
+import type { PhonePools } from '../../shared/quiz/poolData';
+import type { readerSelection } from '../graph/assembly/readerSelection';
 
-export async function writePools(db: DatabaseSync, selection: ReturnType<typeof readerSelection>) {
+export async function writePools(db: DatabaseSync, selection: ReturnType<typeof readerSelection>, history: History) {
   const { quran, lexicon, lineage, names, praise, chain } = selection;
   if (!quran || !lexicon) throw Error('Incomplete Quran or dictionary selection');
   const source = nodeGraphDb(db);
   const people = await readDirectory(source);
-  const history = await readHistory(source);
-  db.exec('CREATE TABLE siyar_quote (page TEXT PRIMARY KEY, passages TEXT NOT NULL CHECK(json_valid(passages)))');
-  const save = db.prepare('INSERT INTO siyar_quote VALUES (?, ?)');
-  for (const [page, passages] of Object.entries(heldQuotes(citesOf(history), siyarPage))) save.run(page, JSON.stringify(passages));
   const pairs = peoplePairs(people, history.life, history.battles);
   const ties = tiesFor(people);
   const namesOf = (kind: 'kunya' | 'laqab') => {
@@ -51,11 +43,8 @@ export async function writePools(db: DatabaseSync, selection: ReturnType<typeof 
   const roots = new Map(db.prepare(`SELECT r.root, d.ordinal FROM dictionary_root r
     JOIN dictionary_entry d ON d.ref = r.ref AND d.book = r.book WHERE r.book = 'mukhtar'`).all()
     .map(r => [String(r.root), Number(r.ordinal)]));
-  const lengths = new Map(db.prepare(`SELECT a.address, json_extract(e.record, '$.witness.payload.text') AS text
-    FROM ayah a JOIN evidence e ON e.id = a.ref`).all().map(r => [String(r.address), wordsOnly(String(r.text).split(' ')).length]));
-  const { gharib, ...questions } = quran;
-  db.prepare("INSERT INTO quran_item VALUES ('gharib', 0, ?)").run(JSON.stringify(gharib));
-  writeGharibWords(db, gharib);
+  const lengths = new Map(quran.study.read.map(({ key, words }) => [key, words.length]));
+  const { gharib, questions } = quran;
   const feed = buildFeedLists(gharib, lengths, await quranStudyReader(source).words(), root => roots.get(root));
   const pools: PhonePools = {
     ...questions, ...selection.pools, lexicon, virtue, hadithChain, ties, pairs, feed,
@@ -65,4 +54,5 @@ export async function writePools(db: DatabaseSync, selection: ReturnType<typeof 
   db.exec('CREATE TABLE quiz_pool(kind TEXT PRIMARY KEY, record TEXT NOT NULL CHECK(json_valid(record))) STRICT, WITHOUT ROWID');
   const put = db.prepare('INSERT INTO quiz_pool VALUES (?,?)');
   for (const [kind, rows] of Object.entries(pools)) put.run(kind, JSON.stringify(rows));
+  return pools;
 }

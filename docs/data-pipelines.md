@@ -26,7 +26,8 @@ flowchart TB
   authoring --> graph["Build and validate the graph"]
   books["Pinned editions"] --> graph
   graph --> selected["Select Preview revisions"]
-  selected --> sqlite["scripts/graph/phone.ts<br/>namaq.db"]
+  selected --> graphDb["scripts/graph/writers/sqlite.ts<br/>Selected graph"]
+  graphDb --> sqlite["scripts/app/buildPhone.ts<br/>Application tables and verified namaq.db"]
   sqlite --> readers["mobile/src/lib/installContent.ts"]
   readers --> app["Pages, search, feed and quizzes"]
 ```
@@ -460,7 +461,7 @@ the person it was revealed about). A range that runs backwards becomes one `from
 `MARRIED`, `PATERNAL_COUSIN`, not `REJECTED`) whose two mentions read as people. A mention reads as a person through its
 live identification, or, when the unit identifies it nowhere, through its standing name («رسول الله», «النبي»: the
 table `standing_referent`, filled from `standingAgent` as the profiles do). The view checks that ties have source text.
-For the phone, [presentBiographies](../scripts/graph/phone/biographies.ts) collects ties from the selected graph.
+For the phone, [presentBiographies](../scripts/app/biographies.ts) collects ties from the selected graph.
 [presentPeople](../src/lib/model/appPeople.ts) uses them to show children and the other side of sibling, spouse and cousin ties.
 
 **Every shown row keeps its source text** (owner, 2026-12-20: a fact with no reference is the gap he warned against).
@@ -480,7 +481,7 @@ one rule for a story's people: the build database's `story_person` rows and the 
 itself is listed in `data/unsourced-values.json`, which fails CI when it grows, so a new one is never dropped unseen.
 
 **The phone database** comes from `npm run phone:db`. This builds the graph and selects
-Preview revisions for [one SQLite file](../scripts/graph/phone.ts). When the research package is already current,
+Preview revisions for [one SQLite file](../scripts/app/buildPhone.ts). When the research package is already current,
 `npm run graph:phone` runs just the selection and phone build. Metro copies `.cache/graph/phone/namaq.db` into
 the bundle. Restart Metro after a rebuild. The app opens the content database read-only. Personal data lives separately.
 
@@ -529,8 +530,10 @@ runs each builder in a fresh process and sees it. A file read while a module loa
 seen.
 
 The manifest covers the listed Quran resources, the Bayquniyya and battle map land shapes.
-The [phone writers](../scripts/graph/phone/) build the biography, history, hadith and quiz
-records in SQLite. The [pool writer](../scripts/graph/phone/pools.ts) reads the selected
+The [SQLite writer](../scripts/graph/writers/sqlite.ts) writes the selected graph.
+The [app builder](../scripts/app/buildPhone.ts) adds separate biography, Quran study, history,
+hadith and quiz tables to that file. It checks that the graph schema and rows stay unchanged.
+The [pool writer](../scripts/app/pools.ts) reads the selected
 people and history through the same queries as the app.
 
 The authored cases in `shared/quran/mutashabih/evidence.json` supply the comparison groups.
@@ -710,8 +713,10 @@ explains why the reader does not use the page fonts that copy the print exactly.
 
 ## Quran comparison groups
 
-[The Quran writer](../scripts/graph/phone/quran.ts) combines branches, morphology and
-the cited cases in `shared/quran/mutashabih/evidence.json` and saves the groups in SQLite.
+[Quran preparation](../scripts/graph/assembly/comparisonPools.ts) combines branches, morphology and
+the cited cases in `shared/quran/mutashabih/evidence.json` once.
+The [app builder](../scripts/app/quran.ts) saves the reader groups in SQLite.
+Quizzes apply their own selection rules to the same groups.
 Run `npm run phone:db` after changing these inputs.
 
 [Matching and browsing decisions](plans/quran-mutashabih.md) record the

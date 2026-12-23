@@ -5,20 +5,23 @@ type Header = Pick<Person, 'entry' | 'name' | 'vowelled' | 'nasab' | 'fullName'>
 type Row = { owner: string; other: string | null; predicate: string; direction: string; ref: string; display: string };
 
 const directorySql = `
-  SELECT p.id, p.biography, f.value AS sex
-  FROM entity p JOIN evidence h ON h.id = p.heading JOIN fact f ON f.subject = p.id AND f.predicate = 'sex'
-  WHERE p.biography IS NOT NULL GROUP BY p.id HAVING count(DISTINCT f.value) = 1
+  SELECT p.person AS id, p.biography, f.value AS sex
+  FROM app_biography p JOIN evidence h ON h.id = p.heading JOIN fact f ON f.subject = p.person AND f.predicate = 'sex'
+  GROUP BY p.person HAVING count(DISTINCT f.value) = 1
   ORDER BY json_extract(p.biography, '$.position')`;
 
 const accountsSql = `
-  SELECT f.subject AS owner, NULL AS other, f.predicate, 'fact' AS direction, c.ref, c.display
-  FROM fact f JOIN citation c ON c.property = f.id JOIN evidence e ON e.id = c.ref WHERE c.display IS NOT NULL
+  SELECT f.subject AS owner, NULL AS other, f.predicate, 'fact' AS direction, c.ref, a.display
+  FROM fact f JOIN app_citation a ON a.property = f.id
+  JOIN citation c ON c.property = a.property AND c.ordinal = a.ordinal JOIN evidence e ON e.id = c.ref WHERE a.display IS NOT NULL
   UNION ALL
-  SELECT r.source, r.target, r.kind, 'outgoing', c.ref, c.display
-  FROM relation r JOIN citation c ON c.edge = r.id JOIN evidence e ON e.id = c.ref WHERE c.display IS NOT NULL
+  SELECT r.source, r.target, r.kind, 'outgoing', c.ref, a.display
+  FROM relation r JOIN app_citation a ON a.edge = r.id
+  JOIN citation c ON c.edge = a.edge AND c.ordinal = a.ordinal JOIN evidence e ON e.id = c.ref WHERE a.display IS NOT NULL
   UNION ALL
-  SELECT r.target, r.source, r.kind, 'incoming', c.ref, c.reverse_display
-  FROM relation r JOIN citation c ON c.edge = r.id JOIN evidence e ON e.id = c.ref WHERE c.reverse_display IS NOT NULL`;
+  SELECT r.target, r.source, r.kind, 'incoming', c.ref, a.reverse_display
+  FROM relation r JOIN app_citation a ON a.edge = r.id
+  JOIN citation c ON c.edge = a.edge AND c.ordinal = a.ordinal JOIN evidence e ON e.id = c.ref WHERE a.reverse_display IS NOT NULL`;
 
 export async function readDirectory(db: Pick<GraphDb, 'getAllAsync'>): Promise<Person[]> {
   const headers = await db.getAllAsync<{ id: string; biography: string; sex: string }>(directorySql);

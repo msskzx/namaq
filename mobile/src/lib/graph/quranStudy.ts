@@ -19,7 +19,7 @@ export function quranStudyReader(db: GraphDb) {
 
   async function byVerse(column: 'word_keys' | 'lemma_ids') {
     const rows = await db.getAllAsync<{ surah: number; verse: number; value: string }>(
-      `SELECT surah, verse, ${column} AS value FROM ayah ORDER BY surah, verse`);
+      `SELECT surah, verse, ${column} AS value FROM ayah JOIN app_ayah USING(address) ORDER BY surah, verse`);
     const surahs: string[][] = [];
     for (const { surah, verse, value } of rows) (surahs[surah - 1] ??= [])[verse - 1] = value;
     return surahs;
@@ -34,7 +34,7 @@ export function quranStudyReader(db: GraphDb) {
     },
     async branches() {
       const rows = await db.getAllAsync<{ address: string; page: number; branch: string }>(
-        'SELECT address, page, branch FROM ayah ORDER BY surah, verse');
+        'SELECT address, page, branch FROM ayah JOIN app_ayah USING(address) ORDER BY surah, verse');
       const ayat: Branch[] = rows.map(({ address: key, page, branch }) => ({ key, page, ...JSON.parse(branch) }));
       return { ayat, trees: await items<Tree>('tree'), subtrees: await items<Child>('subtree') };
     },

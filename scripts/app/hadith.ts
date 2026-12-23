@@ -1,15 +1,15 @@
-import { rajabFeedPassages } from '../../../shared/hadith';
-import { rajabItem } from '../../../shared/feedItems';
+import { rajabFeedPassages } from '../../shared/hadith';
+import { rajabItem } from '../../shared/feedItems';
 import { readFileSync } from 'node:fs';
-import { excerptFiles } from '../../scenes/umarScene';
-import { UMAR_TEXTS } from '../../../shared/scenes/umar';
-import { sliceUmarText } from '../../../shared/scenes/umarSlice';
-import { sha256 } from '../../inputs/pinned';
+import { excerptFiles } from '../scenes/umarScene';
+import { UMAR_TEXTS } from '../../shared/scenes/umar';
+import { sliceUmarText } from '../../shared/scenes/umarSlice';
+import { sha256 } from '../inputs/pinned';
 import type { DatabaseSync } from 'node:sqlite';
-import { phoneHadith } from '../../../mobile/src/lib/later';
-import type { SahihRoute, SahihSlug } from '../../../shared/sahih';
-import { appHadith } from '../../../src/lib/model/appHadith';
-import { appForty, buildForty } from '../../hadith/buildForty';
+import { phoneHadith } from '../../mobile/src/lib/later';
+import type { SahihRoute, SahihSlug } from '../../shared/sahih';
+import { appHadith } from '../../src/lib/model/appHadith';
+import { appForty, buildForty } from '../hadith/buildForty';
 
 export function writeHadith(db: DatabaseSync) {
   const { ibnRajab, ...built } = buildForty();

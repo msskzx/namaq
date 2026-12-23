@@ -26,7 +26,7 @@ async function place(again: boolean) {
   try {
     await db.execAsync('PRAGMA query_only = ON');
     const people = await db.getFirstAsync<{ n: number; entries: number }>(
-      'SELECT count(*) AS n, count(siyar) AS entries FROM entity WHERE biography IS NOT NULL',
+      'SELECT count(*) AS n, count(siyar) AS entries FROM app_biography',
     );
     if (!people?.n || !people.entries) throw new Error(`the phone database ${name} holds no biographies or readings`);
   } catch (error) {

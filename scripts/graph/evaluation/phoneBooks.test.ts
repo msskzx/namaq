@@ -14,7 +14,7 @@ import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { appHadith } from '../../../src/lib/model/appHadith';
 import { appForty, buildForty } from '../../hadith/buildForty';
-import { writeHadith } from '../phone/hadith';
+import { writeHadith } from '../../app/hadith';
 import { sahihSchema } from '../writers/sahih';
 import { nodeGraphDb } from '../nodeGraphDb';
 

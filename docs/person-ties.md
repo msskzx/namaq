@@ -37,7 +37,7 @@ and the quiz asked 17 questions with that answer.
 ## Story links and person ties
 
 [links.ts](../mobile/src/lib/links.ts) builds story links in both directions.
-The phone reads person ties from the [selected graph](../scripts/graph/phone/biographies.ts).
+The phone reads person ties from the [selected graph](../scripts/app/biographies.ts).
 Inferring the reverse tie from the catalog type alone once listed al-Kilabiyya as the Prophet's ﷺ wife.
 
 ## Checking the two sources

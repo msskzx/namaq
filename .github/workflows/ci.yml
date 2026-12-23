@@ -99,9 +99,6 @@ jobs:
       - run: npm run graph:typecheck
       - run: npm run graph:test-readers
       - run: npm run phone:db
-      - run: node --import tsx scripts/graph/evaluation/phonePeople.ts
-      - run: node --import tsx scripts/graph/evaluation/phoneHistory.ts
-      - run: node --import tsx scripts/graph/evaluation/phoneBooks.ts
       - run: npm run graph:test-phone
       - uses: actions/upload-artifact@v4
         with:

@@ -111,12 +111,12 @@ describe('a quiz kind reads no whole book to ask one question; data-only work go
   spy.mockRestore();
 
   it('loading the quiz kinds reads no whole book', () => {
-    expect(onLoad, 'a module of a quiz kind scans a book at load: build this in writePools() (scripts/graph/phone/pools.ts)').toEqual([]);
+    expect(onLoad, 'a module of a quiz kind scans a book at load: build this in writePools() (scripts/app/pools.ts)').toEqual([]);
   });
 
   for (const { id } of kinds) {
     it(id, async () => {
-      expect(await scans(id), `${id}: build this in writePools() (scripts/graph/phone/pools.ts), then draw from pool()`).toEqual([]);
+      expect(await scans(id), `${id}: build this in writePools() (scripts/app/pools.ts), then draw from pool()`).toEqual([]);
     }, 60_000);
   }
 });

@@ -27,7 +27,7 @@ node --import tsx scripts/graph/evaluation/publicationAudit.ts
 
 ### Checking biographies after the pilot
 
-Follow the [phone build](../../scripts/graph/APP.md). The [biography writer](../../scripts/graph/phone/biographies.ts)
+Follow the [phone build](../../scripts/graph/APP.md). The [biography writer](../../scripts/app/biographies.ts)
 attaches headings to entities and display text to selected citations. It compares the
 [reader’s directory](../../mobile/src/lib/graph/people.ts) with the selected presentation.
 The phone reads «ترجمته» by entity ID. The [biography check](../../scripts/graph/evaluation/phonePeople.ts)
@@ -40,7 +40,7 @@ The [inventory](../../scripts/graph/evaluation/readerInventory.ts) lists 33 mani
 
 | Path today | What to preserve or move |
 | --- | --- |
-| [Startup](../../mobile/src/lib/appData.ts) and [phone writer](../../scripts/graph/phone.ts) | Nine files supply tafsir, mutashabih, trees, branch verdicts, Ibn Rajab, stories, people, life and links. Replace each asset read with a graph query. Trees use three tables. |
+| [Startup](../../mobile/src/lib/appData.ts) and [phone writer](../../scripts/app/buildPhone.ts) | Nine files supply tafsir, mutashabih, trees, branch verdicts, Ibn Rajab, stories, people, life and links. Replace each asset read with a graph query. Trees use three tables. |
 | [Native database](../../mobile/src/lib/phoneDb.native.ts) | Startup checks the person count in the background. Replace that check when the schema changes. Opening this file today proves nothing about the data shown on screen. Keep verified asset installation and personal storage separate. |
 | battles:app, battles:land, model:app-people, model:people-pairs, model:tarjama | Keep authored selections and sources. Derive links, maps, biographies, timelines and pair indexes from eligible graph facts. Include direct battle imports. |
 | hadith:* and model:app-hadith | Preserve original routes, numbering, isnads, grades and scenes. Rebuild links after story and person selection. |

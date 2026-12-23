@@ -6,7 +6,7 @@ import type { TarjamaEntry } from '@shared/tarjamaText';
 import { tarjamaOf } from './tarjama';
 
 const people = allPeople();
-const entries = Object.fromEntries(phoneDb.prepare('SELECT id, siyar FROM entity WHERE siyar IS NOT NULL').all()
+const entries = Object.fromEntries(phoneDb.prepare('SELECT person AS id, siyar FROM app_biography WHERE siyar IS NOT NULL').all()
   .map(row => [JSON.parse(String(row.id))[1], JSON.parse(String(row.siyar))])) as Record<string, TarjamaEntry>;
 const pages = siyarPages();
 const bare = (text: string) => text.replace(/\(\s*[٠-٩]+\s*\)|\*|\s/gu, '');

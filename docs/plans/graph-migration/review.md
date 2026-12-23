@@ -2,6 +2,13 @@
 
 Keep these questions open until the corresponding reader comparison passes or the owner accepts a documented change. Use only ingested editions for the graph.
 
+## Catalog values in the app
+
+The SQLite migration keeps 32 catalog classifications, 16 with empty source lists,
+20 map pins without a matching place relation and two contextual dates.
+Review their evidence separately before changing what readers see. A pin locates an
+event on the map. It cannot establish a place relation on its own.
+
 ## People pilot
 
 [The comparison](../../../scripts/graph/evaluation/phonePeople.ts) matched 341 profiles in book order, their search text, lineage paths and 1,482 relationship and attendance endpoints. All 340 Siyar entries matched across 2,206 pages. The Prophet’s biography uses the Sira volumes. The app suite passed 500 of 501 UI tests on the first export. The saved ayah test timed out when its button became hidden. After moving the Siyar entries into SQLite, all 31 biography tests and the saved ayah test passed. The iOS export includes a 77 MB database. The pilot loads the directory at startup and fetches each book entry when requested.

@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-export const manualGraphRoots = ['scripts/graph', 'src/lib/knowledge'];
+export const manualGraphRoots = ['scripts/graph', 'scripts/app', 'src/lib/knowledge'];
 export const manualGraphGlobs = manualGraphRoots.map(dir => dir + '/**');
 
 export const APP_ROOTS = ['shared', 'scripts', 'mobile', 'e2e', 'data', 'party'];

@@ -34,7 +34,7 @@ export const DRAWN_FROM = [
   'scripts/quran/madinaSpelling.json',
   'scripts/quran/madinaSpelling.ts',
   'src/lib/quran/lemmas.ts',
-  'scripts/graph/phone/quran.ts',
+  'scripts/app/quran.ts',
 ];
 
 const sources = ['quran-qcf4-1.1.0', 'kfgqpc-hafs-data-v18', 'quranpedia-tafsir-book-3', 'turath-42', 'turath-1681', 'turath-1727'];
