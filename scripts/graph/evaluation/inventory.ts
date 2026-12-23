@@ -6,7 +6,7 @@ import { loadIdentities, loadTitles } from '../../../src/lib/catalog/identity';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { awaitingEvidence } from '../../../src/lib/catalog/provenance';
 import { ENGAGEMENTS, STORY_TAGS, UTTERANCE_KINDS, STATUSES_BY_RELATION } from '../../../src/lib/catalog/types';
-import type { HistoryBatch } from '../../../src/lib/history/batchSchema';
+import { historicalClaims } from './historicalClaims';
 import { loadModel } from '../../../src/lib/model/load';
 import { KIN_KINDS, officeKinds, predicates } from '../../../src/lib/model/types';
 import { predicateMetadata } from '../../../src/lib/glossary/generated';
@@ -108,10 +108,7 @@ export async function inventory() {
   }
   for (const id of [...TIE_KINDS,'inlaw']) add(id,'presentation','app','shared/tarajimGraph.ts',null,'display only','underlying assertion','0002');
   for (const id of ['TURN_SPEAKER','RELATION']) add(id,'inference','source','src/lib/model/inference.ts',null,'approval required','premises','0022');
-  const claims = readdirSync('data/history/batches').sort().flatMap(dir => {
-    const batch: HistoryBatch = read('data/history/batches/'+dir+'/batch.json');
-    return batch.claims;
-  });
+  const claims = historicalClaims();
   const relationships = claims.flatMap(c => c.relationshipType ? [{
     key:c.key, label:c.relationshipType, subject:c.subjectKind, object:c.relatedSubjectKind ?? '',
   }] : []);
@@ -132,7 +129,7 @@ export async function inventory() {
   ];
   const summary = {units:units.length,assertions:assertions.length,links};
   const labels = claims.flatMap(claimLabels);
-  for (const id of [...new Set(labels)].sort()) add(id,'legacy','history','data/history/batches',
+  for (const id of [...new Set(labels)].sort()) add(id,'legacy','history','data/graph/decisions/history',
     labels.filter(label => label === id).length,'read before migration','claim citations','0011');
   for (const [id, domain, source] of [
     ['AYAH','quran','scripts/quran/buildMushaf.ts'], ['SURAH','quran','shared/data/quran/surahs.json'],

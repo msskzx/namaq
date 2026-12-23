@@ -266,6 +266,20 @@ test.describe('a new user', () => {
     await expect(saved).toHaveCount(0);
   });
 
+  test('counts a card as seen only once the reader rests on it', async ({ page }) => {
+    await open(page, '/');
+    const heading = page.getByRole('heading', { name: 'جزء اليوم', exact: true });
+    await expect(heading).toBeAttached();
+    const shown = () => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('feed-shown') ?? '{}')).length);
+    const drawn = await page.getByRole('button', { name: 'احفظ البطاقة' }).count();
+    expect(await shown()).toBe(0);
+    await expect(async () => {
+      await page.mouse.wheel(0, 400);
+      await expect.poll(shown, { timeout: 2000 }).toBeGreaterThan(0);
+    }).toPass();
+    expect(await shown()).toBeLessThan(drawn);
+  });
+
   test('the home buttons open their pages', async ({ page }) => {
     for (const [name, url] of [['مشاهد', /\/scenes/], ['المكتبة', /\/books/], ['مدونتي', /\/library/], ['القبلة', /\/utilities/]] as const) {
       await open(page, '/');

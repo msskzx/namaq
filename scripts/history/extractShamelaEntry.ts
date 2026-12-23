@@ -1,9 +1,7 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { bodyMarkdown, extractShamelaPage, notesMarkdown, sliceEntry } from '../../src/lib/history/shamelaEntry';
-import type { AccountRecord, HistoryBatch, PageRecord, SubjectKind } from '../../src/lib/history/batchSchema';
-import { batchDefinitionFile } from '../../src/lib/history/loadBatch';
 import { sourcesRoot } from '../../src/lib/history/sourceStore';
 
 const userAgent =
@@ -24,33 +22,23 @@ async function fetchPage(bookId: string, pageId: number) {
   const url = `https://shamela.ws/book/${bookId}/${pageId}`;
   const response = await fetch(url, { headers: { 'User-Agent': userAgent } });
   if (!response.ok) throw new Error(`${url} returned ${response.status}`);
-  return { url, document: new JSDOM(await response.text()).window.document };
+  return new JSDOM(await response.text()).window.document;
 }
 
 async function main() {
   const bookId = required('book');
   const from = Number(required('from'));
   const to = Number(required('to'));
-  const batchDir = required('out');
-  const subjectSlug = required('subject-slug');
   const sourceSlug = required('source-slug');
-  const subjectKind = (option('subject-kind') ?? 'PERSON') as SubjectKind;
   const startAnchor = option('start-anchor');
   const endAnchor = option('end-anchor');
   const notesStartMarker = option('notes-start-marker');
   const notesEndMarker = option('notes-end-marker');
-  const accessedAt = option('accessed-at') ?? new Date().toISOString().slice(0, 10);
-  const startVolume = Number(required('volume'));
-
-  const pages: PageRecord[] = [];
-  let firstUrl = '';
-  let volume = startVolume;
+  let volume = Number(required('volume'));
   let previousPrinted: number | undefined;
 
   for (let pageId = from; pageId <= to; pageId += 1) {
-    const { url, document } = await fetchPage(bookId, pageId);
-    if (pageId === from) firstUrl = url;
-
+    const document = await fetchPage(bookId, pageId);
     const raw = extractShamelaPage(document);
     const page = sliceEntry(raw, {
       startAnchor: pageId === from ? startAnchor : undefined,
@@ -58,20 +46,19 @@ async function main() {
       notesStartMarker: pageId === from ? notesStartMarker : undefined,
       notesEndMarker: pageId === to ? notesEndMarker : undefined,
     });
-    const printed = Number(page.printedPage);
-    if (Number.isNaN(printed)) {
+    if (!page.printedPage) {
       throw new Error(`page ${pageId} has no parseable printed page number; extract it by hand`);
     }
+    const printed = Number(page.printedPage);
     if (previousPrinted !== undefined && printed < previousPrinted) volume += 1;
     previousPrinted = printed;
 
-    const sequence = pageId - from + 1;
-    const printedPage = page.printedPage!;
+    const printedPage = page.printedPage;
     const volumeDir = join(sourcesRoot, sourceSlug, `v${volume}`);
     const bodyPath = join(volumeDir, `${printedPage}.md`);
     const notesPath = join(volumeDir, `${printedPage}.notes.md`);
 
-    if (existsSync(bodyPath)) {
+    if (existsSync(bodyPath) || existsSync(notesPath)) {
       console.log(
         `  vol ${volume} page ${printedPage}: already in the store — leaving it; ` +
           `merge by hand if this entry also belongs on it (docs/plans/source-page-store.md)`,
@@ -83,33 +70,8 @@ async function main() {
       if (notes) writeFileSync(notesPath, notes);
     }
 
-    pages.push({ sequence, printedPage, volumeNumber: volume });
-
     console.log(`  vol ${volume} page ${printedPage}: ${page.body.length} paragraphs, ${raw.notes.length} note block(s)`);
   }
-
-  const account: AccountRecord = {
-    sourceSlug,
-    subjectKind,
-    subjectSlug,
-    volumeNumber: startVolume,
-    extractionUrl: firstUrl,
-    accessedAt,
-    pages,
-  };
-
-  const definition = join(batchDir, batchDefinitionFile);
-  const batch = JSON.parse(readFileSync(definition, 'utf8')) as HistoryBatch;
-  const existing = batch.accounts.findIndex(
-    (candidate) => candidate.sourceSlug === sourceSlug && candidate.subjectSlug === subjectSlug,
-  );
-  const merged = existing === -1 ? account : { ...batch.accounts[existing], ...account };
-  if (existing === -1) batch.accounts.push(merged);
-  else batch.accounts[existing] = merged;
-
-  writeFileSync(definition, `${JSON.stringify(batch, null, 2)}\n`);
-  console.log(`Wrote ${pages.length} page(s) to the store and updated ${definition}`);
-  console.log('  approval must be re-recorded: the batch revision has changed');
 }
 
 main().catch((error) => {

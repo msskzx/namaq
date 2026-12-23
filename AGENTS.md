@@ -447,23 +447,15 @@ fails a size given to Quran words outside the module.
 - **[docs/extraction-checklist.md](docs/extraction-checklist.md) is required
   reading before recording a person's entry.** It walks the reading order for what a source entry typically
   states (nasab, kunya, appearance, manaqeb, wives, siblings, source-text
-  detail), where each thing is recorded, and how to mark an item confirmed
-  absent (`notInSource`) versus simply unchecked. Two real gaps shipped
-  before this existed — a `volumeNumber` silently missing on ten batches,
-  and Hamzah ibn Abd al-Muttalib's nasab edge never carried into the catalog
-  — both were schema-valid and both were wrong; this is what closes that
-  class of gap going forward. Existing batches published before this
-  checklist are not swept retroactively without being told to.
+  detail). Record confirmed absences in the work's `summary.md` so readers
+  can distinguish them from unchecked items. Do not revisit earlier entries
+  without a request.
 - [docs/companion-extraction-checklist.md](docs/companion-extraction-checklist.md)
-  tracks, in the companion index's own order, which entries already have a
-  batch. **Check the next entry off in the same PR that extracts it** —
-  otherwise the next agent has to reconstruct extraction order from PR
-  history to find where to resume, which is what this file exists to avoid.
-- Curated historical records live in `data/history/batches/<batch>/`, separate
-  from application code: `batch.json` holds source editions, source accounts and
-  claims with their citations; `accounts/<subject>/NNN.md` holds one printed page
-  of the work's text, with `NNN.notes.md` beside it for that page's editorial
-  footnotes. `summary.md` is the review summary.
+  tracks the entries in the book's own order. Check the entry off in the PR
+  that extracts it and name its unit.
+- Store printed pages and editorial notes separately in `data/history/sources/`.
+  Record statements and assertions in `data/works/` and identities in
+  `data/entities/`. Cite the edition, volume, printed page and exact passage.
 - **Read the text; stop only where it is unclear.** Rules guard what is unclear
   or contradictory ([ADR 0024](docs/adr/0024-read-the-text-and-stop-where-it-is-unclear.md)).
   Where the text, a chapter heading, the question a turn answers or the sharh
@@ -474,40 +466,23 @@ fails a size given to Quran words outside the module.
   text stays open, record each reading as an attributed claim and pick none.
   Stop and ask only for an open or contradictory text, a schema change, or an
   irreversible or outward action. For anything else, record your reading and list
-  it in the batch's `summary.md`.
-- **An extraction covers the whole entry.** The pieces must rebuild the entry's
-  text word for word, so trim nothing to make a reading fit. Check that they do
-  before saying a fixture or batch is checked.
-- **Do not read a whole account to answer a question.** Open `batch.json` for the
-  structure and the claims, then only the pages a citation names. Each page's
-  paragraphs carry anchors like `9-p7` that citations point at.
+  it in the work's `summary.md`.
+- **An extraction covers the whole entry.** Rebuild the entry word for word
+  from its pieces before reporting it checked.
+- To answer a question, follow the citation to its span or catalog selection
+  and read the pages it names.
 - Before saying a Siyar unit is parsed, run `npm run model:coverage -- <unit>` and put its
   counts (sentences, covered, not modeled, unresolved names) in the work's `summary.md`.
   Every sentence is either covered by a span or listed as not modeled; none is silently
   dropped.
-- Files are the source of truth. Run `npm run history:validate -- <batch dir>` before proposing a batch.
-- A carried value that no batch supports yet is marked `legacy-unreviewed`.
-  That is a real state, not a failure: it says the value is in use and its
-  evidence is still owed. Where the source is silent, leave the marker rather
-  than dropping the value or inventing a citation.
-- **A batch covering a subject must visit every legacy value on it** and do one
-  of three things with each: promote it to a cited claim, leave it legacy
-  because the entry says nothing, or flag a contradiction in the batch's
-  `summary.md`. Two extractions from one book disagreeing means one misread, so
-  do not silently overwrite.
-- `npm run catalog:ledger` lists every value whose evidence is owed;
-  `-- --batch <dir>` narrows it to the subjects that batch speaks about,
-  including the ones its claims point at. Run the scoped form before approving,
-  since what it prints is what the batch walked past.
-- Two separate actions gate a batch, and neither implies the other.
-  **Approving for publication** records the current revision in `batch.json`'s
-  approval block. It says the batch may be published and says nothing about anyone having read
-  it. **Marking reviewed** sets every claim's `reviewStatus` after someone
-  compares the batch against its source. Only the user's explicit instruction
-  to “mark this batch as reviewed” authorizes `npm run history:review -- <batch
-  dir> --apply`; saying it was read or discussing corrections does not. A batch
-  approved for publication whose claims are all Not reviewed is a normal and
-  honest state, and the approval note should say so.
+- Run `npm run model:check`, `npm run data:check` and `npm run catalog:validate`.
+  `npm run catalog:ledger` lists values whose evidence is owed.
+- Visit every legacy value for the subject. Cite it when the text supports it,
+  keep `legacy-unreviewed` where the source is silent, and flag contradictions
+  in the work's `summary.md`. Check conflicting readings against the original.
+- Publication and scholarly review are independent. Only the owner's explicit
+  instruction authorizes marking a claim reviewed after comparison with its
+  source. Discussing corrections or approving publication gives no such instruction.
 - Record data at whatever review status is honest and let it be visible; review
   status never hides data (`docs/adr/0008-separate-review-from-visibility.md`).
   Leave an unknown structured value unset rather than inventing one.
@@ -517,9 +492,7 @@ fails a size given to Quran words outside the module.
   passage it selected from.
 - **Author a claim only when it backs a value the model holds today**: a profile
   field, a title assignment, a participation, an event link, or a person
-  relation. A claim that names neither a field nor a relationship is rejected by
-  `npm run history:validate`. The entry is already preserved page by page, so
-  such a claim is a second copy of text rather than evidence.
+  relation. The source pages preserve the rest of the entry.
 - One citation record holds one meaningful selection from one source account.
   Page turns, extracted paragraph boundaries, and footnote placement do not
   create citations: join fragments that belong to the same selection and use a

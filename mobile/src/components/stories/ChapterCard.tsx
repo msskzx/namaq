@@ -8,5 +8,5 @@ import ChapterScene from './ChapterScene';
 
 export default function ChapterCard({ chapter: { name }, palette, width }: { chapter: StoryChapter; palette: Palette; width: DimensionValue }) {
   const chapter = storyChapterOf(name)!;
-  return <PictureCard way={chapterWay(chapter)} picture={<ChapterScene />} label={name} line={chapterLine(chapter)} palette={palette} width={width} />;
+  return <PictureCard way={chapterWay(chapter)} picture={<ChapterScene chapter={name} />} label={name} line={chapterLine(chapter)} palette={palette} width={width} />;
 }
