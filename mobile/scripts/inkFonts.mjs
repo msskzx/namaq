@@ -8,7 +8,7 @@ const QURAN_ONLY_SIGNS = /[ۖ-ۭ࣓-ࣿ]/;
 export const INK_FONTS = [
   { family: 'Amiri', role: 'ui', file: 'mobile/assets/fonts/Amiri-Regular.ttf', corpus: APP_TEXT, skip: QURAN_ONLY_SIGNS },
   { family: 'Amiri-Bold', role: 'uiBold', file: 'mobile/assets/fonts/Amiri-Bold.ttf', corpus: APP_TEXT, skip: QURAN_ONLY_SIGNS },
-  { family: 'KFGQPC Hafs', role: 'quran', file: 'mobile/assets/fonts/UthmanicHafs1Ver18.ttf', corpus: ['shared/data/quran/mushaf'] },
+  { family: 'KFGQPC Hafs', role: 'quran', file: 'mobile/assets/fonts/UthmanicHafs1Ver18.ttf', corpus: ['data/quran/hafsData_v18.json'] },
 ];
 
 export function fontsFingerprint() {

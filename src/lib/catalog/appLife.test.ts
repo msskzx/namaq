@@ -1,18 +1,8 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { appLife } from './appLife';
-import { appStories } from './appStories';
-import { loadCatalog } from './loadCatalog';
+import { allLife, allStories } from '@shared/history';
 
-describe("a person's «حياته»", async () => {
-  const catalog = await loadCatalog();
-  const life = appLife(catalog);
-
-  // The phone reads these two files, not the catalog. A catalog fix reaches it only once they are written again.
-  it('and the sira stories are what the catalog builds now (npm run battles:app)', () => {
-    expect(JSON.parse(readFileSync('shared/data/events/life.json', 'utf8'))).toEqual(JSON.parse(JSON.stringify(life)));
-    expect(JSON.parse(readFileSync('shared/data/events/stories.json', 'utf8'))).toEqual(JSON.parse(JSON.stringify(appStories(catalog))));
-  });
+describe("a person's «حياته»", () => {
+  const life = allLife();
 
   it('holds only what places the person with its quotes, dated ones by year and undated stories last', () => {
     for (const entries of Object.values(life)) {
@@ -25,7 +15,7 @@ describe("a person's «حياته»", async () => {
   });
 
   it('dates a story by the year its «قصص السيرة» page gives it', () => {
-    const stories = new Map(appStories(catalog).map(story => [story.slug, story]));
+    const stories = new Map(allStories().map(story => [story.slug, story]));
     for (const entry of Object.values(life).flat().filter(entry => entry.kind === 'story')) {
       const pages = stories.get(entry.slug)?.when?.pages ?? [];
       if (pages.length !== 1) continue;

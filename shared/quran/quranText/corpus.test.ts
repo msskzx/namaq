@@ -1,10 +1,12 @@
+import { branchData, printedPages } from '../quranData';
 import { describe, expect, it } from 'vitest';
-import data from '../../data/quran/trees.json';
 import corpus from './corpus';
-import { MUSHAF } from '../../data/quran/mushaf';
 import surahRows from '../../data/quran/surahs.json';
 import { ayahWords, mushafPages } from '../readerPage';
 import { wordsOnly } from './ayahWords';
+
+const data = branchData();
+const MUSHAF = printedPages();
 
 describe('the trees with their words from the pages', () => {
   it('titles a subtree with as many words as its path holds, across an ayah end when the path runs on', () => {

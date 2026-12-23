@@ -62,7 +62,7 @@ it('projects every event assertion with its own evidence and keeps judgments sep
     expect(e.judgments?.map(s=>s.statement.id)).toEqual(e.assertion.rejectedBy);
     if(e.assertion.predicate==='event.place')expect(e.object?.identification?.place).toBeTruthy();
   }
-  verify(graph,graph);
+  verify(graph);
   const heading=records.find(({evidence:{assertion:{value}}})=>'yearFrom' in value && value.yearFrom)!;
   const count=records.find(({evidence:{assertion:{predicate,value}}})=>predicate.startsWith('event.killed.') && 'parsed' in value && value.spans.length>1)!;
   for(const record of [heading,count]){
@@ -74,31 +74,31 @@ it('projects every event assertion with its own evidence and keeps judgments sep
     citation.rendered='غير معلوم';
     expect(()=>eventValue(record.evidence)).toThrow(/event value/);
     record.hash=revision(record.evidence);
-    expect(()=>verify(graph,graph)).toThrow(/changed event evidence/);
+    expect(()=>verify(graph)).toThrow(/changed event evidence/);
     citation.rendered=original;
     record.hash=revision(record.evidence);
   }
   const edge=graph.relations.find(r=>r.kind==='event.place')!;
   graph.relations.splice(graph.relations.indexOf(edge),1);
-  expect(()=>verify(graph,graph)).toThrow(/missing event projection/);
+  expect(()=>verify(graph)).toThrow(/missing event projection/);
   graph.relations.push(edge);
   const actual=edge.to;
   edge.to=edge.from;
-  expect(()=>verify(graph,graph)).toThrow();
+  expect(()=>verify(graph)).toThrow();
   edge.to=actual;
   edge.kind='FOUGHT_AT';
-  expect(()=>verify(graph,graph)).toThrow();
+  expect(()=>verify(graph)).toThrow();
 });
 
 it('rejects a dropped battle outcome or altered wording before export',()=>{
   const folders=loadModel('.');
   const file=folders.flatMap(f=>f.units).find(f=>f.assertions.some(a=>a.predicate==='KILLED_IN'))!;
   const {graph}=corpus(folders,[file]);
-  verify(graph,graph);
+  verify(graph);
   const edge=graph.relations.find(r=>r.kind==='KILLED_IN')!;
   const [word]=edge.qualifiers;
   word.value='changed';
-  expect(()=>verify(graph,graph)).toThrow(/invalid battle projection/);
+  expect(()=>verify(graph)).toThrow(/invalid battle projection/);
   graph.relations=graph.relations.filter(r=>r!==edge);
-  expect(()=>verify(graph,graph)).toThrow(/missing battle projection/);
+  expect(()=>verify(graph)).toThrow(/missing battle projection/);
 });

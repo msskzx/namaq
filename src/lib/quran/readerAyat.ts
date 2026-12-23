@@ -1,15 +1,12 @@
+import { printedPages } from '@/lib/phoneContent';
 import { pageAyat, type BranchAyah } from '@shared/quran/branches';
-import type { MushafPage } from '@shared/quran/readerPage';
 import treeData from '@shared/quran/quranText/corpus';
 import { ayahWordsOf, type AyahWords } from '@shared/quran/quranText/ayahWords';
 
-let pages: Promise<MushafPage[]> | undefined;
-const loadPages = () => pages ??= Promise.all(Array.from({ length: 604 }, (_, i) => import(`../../../shared/data/quran/mushaf/${i + 1}.json`)))
-  .then(list => list.map(page => page.default as MushafPage))
-  .catch(error => { pages = undefined; throw error; });
+const loadPages = async () => printedPages();
 
 let tokens: Promise<AyahWords> | undefined;
-/** Every ayah's page words with its hizb mark «۞» kept as a token, as built data counts an ayah's words (qiraat.json). */
+/** Every ayah's page words with its hizb mark «۞» kept as a token, as built data counts an ayah's words. */
 export const loadAyahTokens = () => tokens ??= loadPages().then(ayahWordsOf);
 
 let source: Promise<BranchAyah[]> | undefined;

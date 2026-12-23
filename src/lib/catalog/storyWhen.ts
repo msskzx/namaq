@@ -7,7 +7,7 @@
 
 /**
  * - `before`: at Makkah before the hijra, as the story's own words or the book's chapter («بمكة») set it. That page has no year.
- * - `battle`: during that battle (shared/data/battles/battles.json), on its cited year; a reading the book does not reject stops the build.
+ * - `battle`: during that battle, on its cited year; a reading the book does not reject stops the build.
  * - `event`: during that catalog event, whose `hijriYear` is cited.
  * - `siyar`: al-Dhahabi tells it under a year heading of his sira (`quote`, on `page` of the sira's `volume`).
  * - `bab`: al-Bukhari's own heading over the hadith names the year.

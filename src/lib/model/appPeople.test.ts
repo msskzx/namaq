@@ -1,22 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { loadCatalog } from '../catalog/loadCatalog';
+import { allPeople } from '@shared/peopleDirectory';
 import { loadModel } from './load';
 import { loadStorePage } from '../history/sourceStore';
 import { locateSpanRecord } from './render';
 import { matchForm } from './span';
-import { appPeople, nasabOf, nominativeName, shortName, VIRTUE_NOT_PRAISE_FILE, VIRTUE_SAHIH_FILE } from './appPeople';
+import { nasabOf, nominativeName, shortName, VIRTUE_NOT_PRAISE_FILE, VIRTUE_SAHIH_FILE } from './appPeople';
 import { PROPHET_NAME } from '@shared/tarajim';
 import { bareName } from '@shared/tarajimLine';
 
 describe('the phone app people', () => {
-  it('are the converted entries as they are now (npm run model:app-people writes them again)', async () => {
-    const people = appPeople(await loadCatalog());
-    expect(JSON.parse(readFileSync('shared/data/tarajim/people.json', 'utf8'))).toEqual(JSON.parse(JSON.stringify(people)));
-  }, 30_000);
-
   it("reads a nasab that stops at the father on in a child's printed line, as al-Dhahabi gives it once for the family", async () => {
-    const people = appPeople(await loadCatalog());
+    const people = allPeople();
     const suhayl = people.find((person) => person.slug === 'suhail-ibn-amr')!;
     const son = people.find((person) => person.slug === 'abu-jandal')!;
     expect(son.fullName!.text.endsWith(suhayl.fullName!.text)).toBe(true);
@@ -28,7 +23,7 @@ describe('the phone app people', () => {
   }, 30_000);
 
   it("vowels a name as al-Dhahabi does: the opening words of one of his own lines, in the nominative, never a word of ours", async () => {
-    const people = appPeople(await loadCatalog());
+    const people = allPeople();
     const vowelled = people.filter((person) => person.vowelled);
     expect(vowelled.length).toBeGreaterThan(people.length / 2);
     for (const person of vowelled) {
@@ -43,7 +38,7 @@ describe('the phone app people', () => {
 
   it('brings a report in with the book\'s own words only: one run of the printed page up to the report, in one sentence', async () => {
     const folders = loadModel('.');
-    const people = appPeople(await loadCatalog(), folders);
+    const people = allPeople();
     const leads = people.flatMap((person) => person.appearance.filter((fact) => fact.lead));
     expect(leads.length).toBeGreaterThan(0);
     expect(leads.every((fact) => fact.id)).toBe(true);
@@ -60,7 +55,7 @@ describe('the phone app people', () => {
 
   it('shows the whole report above a virtue, from its printed isnad, with no word of the pages left out (owner, 2026-12-12)', async () => {
     const folders = loadModel('.');
-    const people = appPeople(await loadCatalog(), folders);
+    const people = allPeople();
     const chained = people.flatMap((person) => person.virtues.filter((fact) => fact.isnad));
     expect(chained.length).toBeGreaterThan(0);
     const flat = (text: string) => text.replace(/,/g, '،').replace(/[(«"]\s*/gu, '').replace(/\s+/gu, ' ').trim();
@@ -79,7 +74,7 @@ describe('the phone app people', () => {
   }, 60_000);
 
   it("shows a saying of the Prophet ﷺ on a person's page only in al-Bukhari's or Muslim's words (owner, 2026-12-12)", async () => {
-    const people = appPeople(await loadCatalog());
+    const people = allPeople();
     const sayings = people.flatMap((person) => person.virtues.filter((fact) => fact.by.includes(PROPHET_NAME)));
     expect(sayings.length).toBeGreaterThan(0);
     for (const fact of sayings) expect(fact.sahih?.length, fact.id).toBeGreaterThan(0);
@@ -102,7 +97,7 @@ describe('the phone app people', () => {
     const plain = Object.keys((JSON.parse(readFileSync(VIRTUE_NOT_PRAISE_FILE, 'utf8')) as { plain: Record<string, string> }).plain);
     const virtues = new Set(loadModel('.').flatMap((folder) => folder.units.flatMap((unit) => unit.assertions
       .filter((assertion) => assertion.predicate === 'virtue').map((assertion) => `${unit.unit.id}#${assertion.id}`))));
-    const shown = appPeople(await loadCatalog()).flatMap((person) => person.virtues.map((fact) => fact.id));
+    const shown = allPeople().flatMap((person) => person.virtues.map((fact) => fact.id));
     expect(plain.length).toBeGreaterThan(0);
     for (const id of plain) {
       expect(virtues.has(id), id).toBe(true);
@@ -111,7 +106,7 @@ describe('the phone app people', () => {
   }, 60_000);
 
   it('marks a title «على خلاف» only while every passage that gives it is disputed', async () => {
-    const people = appPeople(await loadCatalog());
+    const people = allPeople();
     const naqib = (slug: string) => people.find((person) => person.slug === slug)!.titles.find((title) => title.title === 'naqib')!;
     expect(naqib('abu-al-haytham-ibn-at-tayyihan').disputed).toBe(true);
     expect(naqib('ubadah-ibn-al-samit').sentences!.length).toBeGreaterThan(1);
@@ -123,7 +118,7 @@ describe('the phone app people', () => {
 
   it("keeps each laqab's and title's sentences as the page prints them: one run of a page, or across a page turn, never words joined over a gap", async () => {
     const folders = loadModel('.');
-    const people = appPeople(await loadCatalog(), folders);
+    const people = allPeople();
     const told = people.flatMap((person) => [...person.laqab, ...person.titles]).filter((fact) => fact.sentences?.length);
     expect(told.length).toBeGreaterThan(0);
     const flat = (text: string) => matchForm(text).replace(/,/g, '،').replace(/\s+/gu, ' ');
@@ -141,7 +136,7 @@ describe('the phone app people', () => {
   }, 60_000);
 
   it('holds only people whose entry is converted, each value with its page', async () => {
-    const people = appPeople(await loadCatalog());
+    const people = allPeople();
     const zubayr = people.find((person) => person.slug === 'az-zubayr-ibn-al-awwam')!;
     // Children of Safiyyah's entry (al-Sa'ib) are named there but have no entry of their own, so they are not in the app.
     expect(people.some((person) => person.slug === 'as-saib-ibn-al-awwam')).toBe(false);
@@ -152,16 +147,16 @@ describe('the phone app people', () => {
   }, 30_000);
 
   it('names who says each value, as the person the narrator is', async () => {
-    const zubayr = appPeople(await loadCatalog()).find((person) => person.slug === 'az-zubayr-ibn-al-awwam')!;
+    const zubayr = allPeople().find((person) => person.slug === 'az-zubayr-ibn-al-awwam')!;
     expect(zubayr.islamAge.map((fact) => [fact.value, fact.by])).toEqual([[16, []], [8, ['عروة']]]);
     expect(zubayr.companionOf[0].by).toEqual(['الزبير بن العوام']);
     // A sayer with a converted entry and no catalog file is named by that entry, not by the narrator's word («عن أبيه»).
-    const ibnUmar = appPeople(await loadCatalog()).find((person) => person.slug === 'abdullah-ibn-umar')!;
+    const ibnUmar = allPeople().find((person) => person.slug === 'abdullah-ibn-umar')!;
     expect(ibnUmar.virtues.find((fact) => fact.text.includes('نِعْمَ الرَّجُلُ'))?.by).toEqual([ibnUmar.name]);
   }, 30_000);
 
   it('joins a tie stated in two entries into one, with both entries\' pages', async () => {
-    const people = appPeople(await loadCatalog());
+    const people = allPeople();
     const zubayr = people.find((person) => person.slug === 'az-zubayr-ibn-al-awwam')!;
     const safiyyah = people.find((person) => person.slug === 'safiyyah-bint-abd-al-muttalib')!;
     expect(zubayr.parents.find((link) => link.slug === safiyyah.slug)?.refs.map((ref) => ref.volume)).toEqual([4, 5, 5]);
@@ -203,7 +198,7 @@ describe('the phone app people', () => {
 
   // see docs/person-identity.md: every tie to an ayah is a model assertion with the sentence it rests on.
   it('shows an ayah quote only as words that stand together on its printed pages: a gap the statement leaves is a new quote', async () => {
-    const people = appPeople(await loadCatalog());
+    const people = allPeople();
     const words = (text: string) => ` ${text.replace(/[^\p{L}\s]|[\u064B-\u065F\u0670]/gu, '').split(/\s+/u).filter(Boolean).join(' ')} `;
     const page = (volume: number, at: string) => readFileSync(`data/history/sources/siyar-alam-al-nubala-risalah/v${volume}/${at}.md`, 'utf8');
     const quotes = people.flatMap((person) => person.ayat
@@ -218,7 +213,7 @@ describe('the phone app people', () => {
   }, 30_000);
 
   it('gives a person only ayat the book ties him to in a model assertion', async () => {
-    const people = appPeople(await loadCatalog());
+    const people = allPeople();
     const units = new Map(loadModel('.').flatMap((folder) => folder.units.map((file) => [file.unit.id, file] as const)));
     const ties = people.flatMap((person) => person.ayat.map((fact) => ({ slug: person.slug, fact })));
     expect(ties.length).toBeGreaterThan(0);

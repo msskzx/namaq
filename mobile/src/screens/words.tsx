@@ -3,7 +3,7 @@ import { FlatList, View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { searchWords, WORDS_COUNTING, WORDS_SOURCE } from '@shared/quran/words';
 import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION } from '@shared/quran/gharib';
-import { GHARIB_WORD_LIST, gharibWordPassage } from '@shared/quran/gharibWordsList';
+import { gharibRows, gharibWordPassage } from '@shared/quran/gharibWordsList';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
@@ -27,9 +27,9 @@ const source = sourceById(WORDS_SOURCE);
 
 type Row = { kind: 'surah'; surah: number } | { kind: 'word'; lemma: number; at?: number };
 
-const BOOK_ROWS: Row[] = GHARIB_WORD_LIST.flatMap((row, i): Row[] => {
+const bookRows = () => gharibRows().flatMap((row, i, list): Row[] => {
   const word: Row = { kind: 'word', lemma: row.lemma, at: row.at };
-  return GHARIB_WORD_LIST[i - 1]?.surah === row.surah ? [word] : [{ kind: 'surah', surah: row.surah }, word];
+  return list[i - 1]?.surah === row.surah ? [word] : [{ kind: 'surah', surah: row.surah }, word];
 });
 
 const openWord = (lemma: number) => goTo({ pathname: '/word', params: { ids: String(lemma) } });
@@ -44,7 +44,7 @@ export default function WordsScreen() {
   const gharibOn = bookState('gharib') === 'on';
   const rows = useMemo<Row[]>(() => {
     if (query.trim()) return searchWords(words, query, WORDS_SHOWN).map(lemma => ({ kind: 'word', lemma }));
-    if (gharibOn) return BOOK_ROWS;
+    if (gharibOn) return bookRows();
     return words.lemmas.slice(0, WORDS_SHOWN).map((_, lemma) => ({ kind: 'word', lemma }));
   }, [query, gharibOn]);
   const books = [{ line: GHARIB_BOOK, quotes: [{ text: `${GHARIB_BOOK}، ${GHARIB_EDITION}.` }] }, { line: MUFRADAT_BOOK, quotes: [{ text: `${MUFRADAT_BOOK}، ${MUFRADAT_EDITION}.` }] }];

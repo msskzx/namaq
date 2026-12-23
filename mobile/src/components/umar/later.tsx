@@ -5,7 +5,7 @@ import { AMIR_LINES, CREDIT, TEXT_FROM, KHALIFA_PERSONS, KHALIFA_PIECES, RADI, T
 import Preserved from '@/ui/Preserved';
 import { MovingText, Text } from '@/ui/Text';
 import { UI_FONT, UMAR_ART } from '@/lib/theme';
-import { INK_ABOVE, ISNAD, LABEL_GAP, NAME_PAD, PAGE, PREFIX, RED_WORD, REPORT_FROM, TEXTS, TITLE_BREAK, VIRTUES, aGeom, areaW, kGeom, nameScales, namesPlace, person, vGeom, vNames, vSizes, vTitle, type LaterBoxes, type Virtue } from './laterModel';
+import { INK_ABOVE, isnad, LABEL_GAP, NAME_PAD, PAGE, PREFIX, RED_WORD, REPORT_FROM, texts, TITLE_BREAK, VIRTUES, aGeom, areaW, kGeom, nameScales, namesPlace, person, vGeom, vNames, vSizes, vTitle, type LaterBoxes, type Virtue } from './laterModel';
 import { boxOf, Fade, HadithWords, LEAVE, mix, NO_BOX, on, past, PUSH, pushOffset, Ref, Rise, Word, type Box, type Frame, useSlots, sceneLine } from './parts';
 
 export function useLaterBoxes(): LaterBoxes {
@@ -138,7 +138,7 @@ export function Khalifa({ f, t, boxes, shown }: { f: Frame; t: SharedValue<numbe
       </Fade>
       <Sweep f={f} t={t} boxes={boxes} />
       <View pointerEvents="none" style={{ position: 'absolute', ...area(f), top: a.zuhriTop }}>
-        <HadithWords words={TEXTS.zuhri} prefix={PREFIX.zuhri} size={a.zuhri} t={t} f={f} umar={box => boxes.zuhri.set({ ...box, x: f.areaL + box.x, y: a.zuhriTop + box.y })} />
+        <HadithWords words={texts().zuhri} prefix={PREFIX.zuhri} size={a.zuhri} t={t} f={f} umar={box => boxes.zuhri.set({ ...box, x: f.areaL + box.x, y: a.zuhriTop + box.y })} />
       </View>
       <Ref f={f} t={t} text={PAGE.khalifa.ref} from="khalifa" />
     </Animated.View>
@@ -210,10 +210,10 @@ function Report({ f, t, page, top, room, until, umar, placed }: { f: Frame; t: S
     <Fade t={t} f={f} from={REPORT_FROM[page]} to={until} style={{ ...area(f), top: top + pad }}>
       <View onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height)}>
         <View onLayout={(event: LayoutChangeEvent) => setSaid(event.nativeEvent.layout.height)}>
-          {f.film || !ISNAD[page] ? <Text style={look}>{PAGE[page].narrator}</Text>
-            : <Preserved passage={ISNAD[page]} quran={UMAR_ART.mute} selectable={false} style={{ ...look, fontSize: look.fontSize - 3, lineHeight: look.lineHeight - 6 }} />}
+          {f.film || !isnad()[page] ? <Text style={look}>{PAGE[page].narrator}</Text>
+            : <Preserved passage={isnad()[page]!} quran={UMAR_ART.mute} selectable={false} style={{ ...look, fontSize: look.fontSize - 3, lineHeight: look.lineHeight - 6 }} />}
         </View>
-        <HadithWords words={TEXTS[page]} prefix={PREFIX[page]} size={vSizes(f)[page]} t={t} f={f} umar={umar ? setRaw : undefined} />
+        <HadithWords words={texts()[page]} prefix={PREFIX[page]} size={vSizes(f)[page]} t={t} f={f} umar={umar ? setRaw : undefined} />
       </View>
     </Fade>
   );

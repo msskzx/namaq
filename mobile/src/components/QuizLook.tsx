@@ -3,7 +3,7 @@ import { BAYQUNIYYA, termsOfVerse } from '@shared/hadith/bayquniyya';
 import { BayquniyyaLine, TermCard, TermName } from './Bayquniyya';
 import { Fragment, useState } from 'react';
 import { SahihLook } from '@/components/Sahih';
-import { SAHIH } from '@/lib/sahih';
+import { sahihIndex } from '@/lib/sahih';
 import Card, { UnderCard, useCardRow } from '@/ui/Card';
 import { ScrollView, View } from 'react-native';
 import { BookOpenCheck, BookSearch, Check } from 'lucide-react-native';
@@ -23,7 +23,7 @@ import type { Palette } from '@/lib/theme';
 import { findPerson } from '@/lib/tarajim';
 import { plainName } from '@shared/quran/balaghaTerms';
 import { searchForty } from '@shared/hadith';
-import { FORTY, fortyEntry } from '@/lib/hadith';
+import { fortyCollection, fortyEntry } from '@/lib/hadith';
 import { FortyHadith } from '@/components/FortyHadith';
 import { NasabTree } from '@/components/NasabTree';
 import { PersonHero, PersonPage, Virtues } from '@/components/PersonView';
@@ -91,7 +91,7 @@ function HadithLook({ mark, palette }: { mark?: number; palette: Palette }) {
       <FortyHadith entry={entry} palette={palette} />
     </View>
   );
-  const found = searchForty(FORTY.entries, query);
+  const found = searchForty(fortyCollection().entries, query);
   return (
     <View style={{ gap: 12 }}>
       <SearchField palette={palette} label="ابحث في الأربعين" placeholder="ابحث بكلمات من الحديث" value={query} onChangeText={setQuery} />
@@ -175,7 +175,7 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
     case 'nasab': return <View style={{ gap: 16 }}><NasabTree slugs={look.slugs} palette={palette} meetings={shown && !!look.mark} start={look.text ? 'text' : 'drawing'} /></View>;
     case 'terms': return <TermsLook names={look.names} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'hadith': return <HadithLook mark={shown ? look.mark : undefined} palette={palette} />;
-    case 'sahih': return <SahihLook book={SAHIH[look.book]} mark={shown ? look.mark : undefined} palette={palette} />;
+    case 'sahih': return <SahihLook book={sahihIndex(look.book)} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'story': { const story = storyOf(look.slug); return story ? <View style={{ gap: 14 }}><StoryView story={story} palette={palette} textOnly /></View> : null; }
     case 'battle': { const battle = battleOf(look.slug); return battle ? <View style={{ gap: 14 }}><BattleView battle={battle} palette={palette} /></View> : null; }
     case 'word': return <View style={bleed}><GharibBody key={`${look.key}/${look.word}`} target={{ key: look.key, word: look.word }} palette={palette} /></View>;
@@ -219,7 +219,7 @@ function SpotOf({ look, palette }: { look: QuizLook; palette: Palette }): React.
     case 'order': return look.mark ? <OrderList shown={orderInJuz(orderSurahList(), look.juz).filter(each => each.surah === look.mark)} palette={palette} /> : null;
     case 'hadith': { const entry = look.mark === undefined ? undefined : fortyEntry(look.mark); return entry ? <FortyHadith entry={entry} palette={palette} /> : null; }
     case 'sahih': {
-      const kitab = SAHIH[look.book].kitabs.find(each => each.n === look.mark);
+      const kitab = sahihIndex(look.book).kitabs.find(each => each.n === look.mark);
       return kitab ? <Card palette={palette} pad={[10, 14]}><Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{kitab.title}</Text></Card> : null;
     }
     case 'tuhfa': {

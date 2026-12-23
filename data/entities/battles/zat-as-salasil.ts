@@ -1,10 +1,11 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // Present as the reinforcing party's leader, not the expedition's commander.
 const zatAsSalasil = {
   kind: 'BATTLE',
   slug: 'zat-as-salasil',
-  name: 'معركة ذات السلاسل',
+  name: names['zat-as-salasil'],
   nameTransliterated: 'Battle of Chains',
   // Carried from the old seed, which an earlier agent extracted from this same
   // work without citations. The entry does not date it, so the evidence is

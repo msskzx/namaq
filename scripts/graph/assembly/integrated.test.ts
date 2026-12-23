@@ -1,5 +1,5 @@
 import { expect,it } from 'vitest';
-import { combine } from './integrated';
+import { combine } from './core';
 import { bookFixture } from './books';
 import { verseRecords } from './library';
 import { ayahIndex } from '../../../src/lib/knowledge/domains/quran';
@@ -13,7 +13,7 @@ it('merges common addresses only once and rejects conflicting witnesses',()=>{
   const graph=combine(old,extra);
   expect(graph.entities.filter(e=>e.kind==='AYAH')).toHaveLength(1);
   expect(graph.witnesses).toHaveLength(8);
-  verify(graph,graph);
+  verify(graph);
   expect(()=>combine({...old,target:'prod'},extra)).toThrow(/research/);
   extra.witnesses![0].hash='different';
   expect(()=>combine(old,extra)).toThrow(/conflict/);

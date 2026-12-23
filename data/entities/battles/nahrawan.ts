@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // Carried from the old seed when the rows of the people who fought here were
@@ -6,7 +7,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const nahrawan = {
   kind: 'BATTLE',
   slug: 'nahrawan',
-  name: 'معركة النهروان',
+  name: names['nahrawan'],
   // No place: Yaqut 5/325 names a whole district («بين بغداد وواسط من الجانب الشرقي»), no point in it.
   nameTransliterated: 'Battle of Nahrawan',
   fields: {

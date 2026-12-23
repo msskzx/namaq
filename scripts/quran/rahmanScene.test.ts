@@ -1,22 +1,17 @@
-import { readFileSync } from 'node:fs';
+import { sahihBook } from '../../src/lib/catalog/sahihText';
 import { describe, expect, it } from 'vitest';
-import words from '../../shared/data/quran/words.json';
+import { wordData } from '../../shared/quran/quranData';
 import { plainText } from '../../shared/sahih';
 import { normalizeWord } from '../../shared/quran/normalize';
 import {
   FATIHA_HADITH, MERCY_HADITH, blockAyat, rahmanSections, MERCY_KEPT, MERCY_PARTS, TIKRAR_FIRST, TIKRAR_RUNS, kirmaniOn, tikrarWords, SCENE_HADITH, SCENE_HADITH_BY_ID, basmalasBySurah, surahBars, isName, nameRuns, placeCount, rahmanPlaces, sceneHadithNumbers,
   type SahihBookSlug,
 } from '../../shared/quran/scenes/rahman';
-import type { WordsData } from '../../shared/quran/words';
-import { OUT, buildRahmanHadith, sahihBook } from './rahmanScene';
+import { buildRahmanHadith } from './rahmanScene';
 
-const built = JSON.parse(readFileSync(OUT, 'utf8')) as ReturnType<typeof buildRahmanHadith>;
+const built = buildRahmanHadith();
 
 describe('the «الرحمن» scene', () => {
-  it('ships the hadith words as the Sahih text gives them today (npm run quran:rahman-scene)', () => {
-    expect(built).toEqual(buildRahmanHadith());
-  });
-
   it('names «الرحمن» on every hadith page; the hundred mercies alone were asked for by name', () => {
     for (const hadith of [FATIHA_HADITH, ...SCENE_HADITH]) {
       expect(nameRuns(built[hadith.id].text).some(run => run.name), hadith.id).toBe(true);
@@ -39,7 +34,7 @@ describe('the «الرحمن» scene', () => {
   });
 
   it('counts the name where the corpus writes it, and a basmala over every surah but at-Tawba, two in an-Naml', () => {
-    const places = rahmanPlaces(words as unknown as WordsData);
+    const places = rahmanPlaces(wordData());
     expect(placeCount(places)).toBe(places.flatMap(place => place.words).length);
     expect(places.some(place => place.key === '1:1')).toBe(true);
     expect(places.find(place => place.key === '25:60')?.words.length).toBe(2);
@@ -49,7 +44,7 @@ describe('the «الرحمن» scene', () => {
   });
 
   it('splits each surah\'s bar without counting a place twice or losing one (owner, 2026-11-25: the first page\'s plot)', () => {
-    const places = rahmanPlaces(words as unknown as WordsData);
+    const places = rahmanPlaces(wordData());
     const bars = surahBars(places);
     const sum = (pick: (bar: (typeof bars)[number]) => number) => bars.reduce((total, bar) => total + pick(bar), 0);
     expect(sum(bar => bar.basmala + bar.both)).toBe(basmalasBySurah().reduce((total, n) => total + n, 0));
@@ -99,7 +94,7 @@ describe('the «الرحمن» scene', () => {
   });
 
   it('shows every ayah that holds the name, and no ayah or hadith twice; the name on the cover and the basmala over a surah are headings (owner, 2026-11-25 and 2026-12-15: no repeated pages)', () => {
-    const named = [...new Set(rahmanPlaces(words as unknown as WordsData).map(place => place.key))];
+    const named = [...new Set(rahmanPlaces(wordData()).map(place => place.key))];
     const blocks = rahmanSections(named).flatMap(section => section.blocks);
     const ayat = blocks.filter(block => !(block.kind === 'ayah' && (block.title || block.basmala))).flatMap(blockAyat);
     const hadith = blocks.flatMap(block => (block.kind === 'hadith' ? [block.id] : []));

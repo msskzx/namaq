@@ -73,7 +73,7 @@ export function stressFixture() {
 
 it('retains competing dates and parallel edges and detects changed chain order', () => {
   const stress = stressFixture();
-  verify(stress,stress);
+  verify(stress);
   const copy = structuredClone(stress);
   copy.evidence[0].evidence.statements[0].report.chain!.elements.reverse();
   expect(()=>verify(stress,copy)).toThrow();
@@ -82,12 +82,12 @@ it('retains competing dates and parallel edges and detects changed chain order',
 it('refuses changed facts and incomplete review metadata before staging', () => {
   const changed = structuredClone(graph);
   changed.entities.find(e=>e.facts.length)!.facts[0].value = 'wrong';
-  expect(()=>verify(changed,changed)).toThrow();
+  expect(()=>verify(changed)).toThrow();
   const forged = {...graph,target:'prod' as const,evidence: graph.evidence.map(r=>{
     const stub = {record:r.evidence.id,revision:r.hash};
     return {...r,publication:stub,review:stub};
   })} as typeof graph;
-  expect(()=>verify(forged,forged)).toThrow();
+  expect(()=>verify(forged)).toThrow();
 });
 
 import { jsonWriter } from './writers/json';

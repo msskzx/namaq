@@ -7,8 +7,6 @@ import { aimWords, type BookEntry, type PageBreak, type ReaderBookId } from './b
 export const READER_BOOKS: ReaderBookId[] = ['sadi', 'ukbari', 'kashshaf', 'iskafi', 'kirmani', 'zubayr', 'siyar', 'itqan'];
 export const isReaderBook = (value: unknown): value is ReaderBookId => READER_BOOKS.includes(value as ReaderBookId);
 
-type SadiRow = [number, number, number, number, number, string];
-export const sadiEntries = (rows: unknown[]): BookEntry[] => (rows as SadiRow[]).map(([surah, from, to, , , text]) => ({ surah, from, to, text }));
 export const kashshafEntries = (data: KashshafData): BookEntry[] => data.entries.map(([surah, from, to, , , , text]) => ({ surah, from, to, text }));
 export const ukbariEntries = (data: UkbariData): BookEntry[] => data.entries.map(([surah, ayah, , , , text]) => ({ surah, from: ayah, to: ayah, text }));
 

@@ -1,11 +1,12 @@
-import { readFileSync } from 'node:fs';
+import { allPeople } from '@shared/peopleDirectory';
+import { sahihBook } from '../catalog/sahihText';
 import { describe, expect, it } from 'vitest';
-import { findHadith, type SahihText } from '@shared/sahih';
-import { sahihLabel, sahihPlace, sahihSources, unmarked, type AppPerson } from '@shared/tarajim';
+import { findHadith } from '@shared/sahih';
+import { sahihLabel, sahihPlace, sahihSources, unmarked } from '@shared/tarajim';
 import { lastNarrator, noteNumbers, noteOf } from './sahihNotes';
 
-const people = JSON.parse(readFileSync('shared/data/tarajim/people.json', 'utf8')) as AppPerson[];
-const sahih = { bukhari: JSON.parse(readFileSync('data/hadith/sahih/bukhari.json', 'utf8')) as SahihText, muslim: JSON.parse(readFileSync('data/hadith/sahih/muslim.json', 'utf8')) as SahihText };
+const people = allPeople();
+const sahih = { bukhari: sahihBook('bukhari'), muslim: sahihBook('muslim') };
 const quoted = people.flatMap((person) => [...person.virtues, ...person.ayat].flatMap((fact) => (fact.sahih ? [{ person, fact }] : [])));
 const spaced = (text: string) => text.replace(/\s+/g, ' ').trim();
 

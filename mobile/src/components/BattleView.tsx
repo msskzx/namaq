@@ -12,7 +12,6 @@ import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { battleLine, courseTitle, type AppBattle, type AppMoment } from '@shared/battles/battle';
 import { momentWords } from '@shared/hadith/reportText';
 import Preserved from '@/ui/Preserved';
-import { quotedPlace } from '@shared/battles/places';
 import { num } from '@shared/quran/arabicNumber';
 import BattleMap, { MAP_ASPECT } from '@/components/battles/BattleMap';
 import { Counts, People, Readings, Refs } from '@/components/battles/BattleParts';
@@ -20,7 +19,7 @@ import { BattleHero } from '@/components/Hero';
 import { sentenceName } from '@/lib/tarajim';
 
 function HeadBody({ battle, palette }: { battle: AppBattle; palette: Palette }) {
-  const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
+  const said = battle.place?.quote;
   return (
     <View style={{ gap: 8 }}>
       <Text style={{ color: palette.amber, fontSize: 15, textAlign: 'right' }}>{battleLine(battle)}</Text>
@@ -103,7 +102,7 @@ export function BattleView({ battle, palette, page = false, brief = false }: { b
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right', marginTop: 10 }}>{courseTitle(battle.kind?.value)}</Text>
       {battle.moments.map((moment, i) => <Scene key={`scene-${moment.title}`} battle={battle} moment={moment} n={i + 1} palette={palette} head={head} />)}
     </> : null}
-    {!brief && Object.values(battle.counts).some(Boolean) ? <Section uncapped="short" title="العدد" palette={palette} share={{ head }}><Counts battle={battle} palette={palette} /></Section> : null}
+    {!brief && Object.values(battle.counts).some(Boolean) ? <Section uncapped={page ? 'home' : 'opened'} title="العدد" palette={palette} share={{ head }}><Counts battle={battle} palette={palette} /></Section> : null}
     {!brief && battle.martyrs.length ? <Section uncapped="later" title="من استشهد يومئذ" palette={palette} share={{ head }}><People people={battle.martyrs} roster palette={palette} /></Section> : null}
     {!brief ? battle.sides?.map(side => <Section uncapped="later" key={side.beside.slug} title={`ممن شهدها مع ${sentenceName(side.beside)}`} palette={palette} share={{ head }}><People people={side.present} roster first={side.beside.slug} palette={palette} /></Section>) : null}
     {!brief && battle.present.length ? <Section uncapped="later" title="ممن شهدها" palette={palette} share={{ head }}><People people={battle.present} roster palette={palette} /></Section> : null}

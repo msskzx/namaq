@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 // Muharram of year three, against Ghatafan at Najd. The chapter says outright
@@ -6,7 +7,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const ghazwahDhiAmar = {
   kind: 'BATTLE',
   slug: 'ghazwah-dhi-amar',
-  name: 'غزوة ذي أمر',
+  name: names['ghazwah-dhi-amar'],
   nameTransliterated: 'The Expedition of Dhi Amar',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/dhi-amar'] },

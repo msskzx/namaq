@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 /**
@@ -16,7 +17,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const sariyyahUsamah = {
   kind: 'BATTLE',
   slug: 'sariyyah-usamah',
-  name: 'سرية أسامة بن زيد',
+  name: names['sariyyah-usamah'],
   nameTransliterated: 'Expedition of Usamah ibn Zayd',
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['sariyyah-usamah/engagement'] },

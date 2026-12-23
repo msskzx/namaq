@@ -11,26 +11,26 @@ it('rejects changed reading evidence, endpoints and non-research use',()=>{
   const index=ayahIndex(markers);
   const shifted=verseRecords([index.get('4:163')!],markers);
   expect(shifted.witnesses!.some(w=>'rawis' in w.payload && w.payload.at[0]===25 && w.payload.locus[0]===24)).toBe(true);
-  verify(shifted,shifted);
+  verify(shifted);
   const forged=structuredClone(index.get('1:4')!);
   forged.variants[0].readings[0].text='forged';
   const altered=verseRecords([forged],markers);
-  expect(()=>verify(altered,altered)).toThrow(/unverified verse/);
+  expect(()=>verify(altered)).toThrow(/unverified verse/);
   const graph = verseRecords([index.get('1:4')!],markers);
   expect(graph.relations).toHaveLength(2);
-  verify(graph,graph);
+  verify(graph);
   const witness = graph.witnesses!.find(w=>'rawis' in w.payload)!;
   expect(witness.payload).toMatchObject({text:'مَٰلِكِ',rawis:expect.arrayContaining([expect.objectContaining({id:'hafs'})])});
   for (const target of ['prod','preview'] as const) {
     const bad={...graph,target};
-    expect(()=>verify(bad,bad)).toThrow();
+    expect(()=>verify(bad)).toThrow();
   }
   const bad = structuredClone(graph);
   bad.relations[0].to=bad.relations[1].to;
-  expect(()=>verify(bad,bad)).toThrow();
+  expect(()=>verify(bad)).toThrow();
   Object.assign(witness.payload,{text:'different'});
   witness.hash=digest(canonical(witness.payload));
-  expect(()=>verify(graph,graph)).toThrow();
+  expect(()=>verify(graph)).toThrow();
 });
 it('reuses verified editions and accounts for unusable source records',()=>{
   const {graph,held}=library();

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '@/lib/catalog/loadCatalog';
 import { checkCatalog } from '@/lib/catalog/catalogCheck';
 import { ANCHORED, hadithText, type SahihBook } from '@/lib/catalog/sahihText';
-import { createHash } from 'node:crypto';
+import { sahihVolume } from '@/lib/knowledge/domains/hadith';
 
 // Rules every person, battle, event and ordering must keep, checked over the whole catalog
 // rather than one subject at a time.
@@ -45,7 +45,7 @@ describe('the whole catalog', () => {
   // a word, a route split another way) moves every position after it, so the stories are re-anchored in the same change.
   it('points into the Sahih text its positions were taken from', () => {
     for (const [book, sha] of Object.entries(ANCHORED)) {
-      expect(createHash('sha256').update(readFileSync(`data/hadith/sahih/${book}.json`)).digest('hex').slice(0, 16), `data/hadith/sahih/${book}.json changed: re-anchor the sahih() positions`).toBe(sha);
+      expect(sahihVolume(book as SahihBook).hash.slice(0, 16), book + ' changed: re-anchor the sahih() positions').toBe(sha);
     }
   });
 

@@ -22,7 +22,6 @@ import Preserved from '@/ui/Preserved';
 import { Mufradat, gharibSource } from './GharibSheet';
 import MukhtarCard from './MukhtarCard';
 import { MUKHTAR_BOOK, mukhtarOfRoot } from '@shared/lexicon/mukhtar';
-import { maqayisOfRoot } from '@shared/lexicon/maqayis';
 import { useMaqayis } from '@/lib/maqayis';
 import MaqayisCard from '@/components/MaqayisCard';
 import Sheet from '@/ui/Sheet';
@@ -97,8 +96,7 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
     : []), [id, mushafPlaces, mufradatOn]);
   const mukhtarOn = bookState('mukhtar') === 'on';
   const lexicon = useMemo(() => (mukhtarOn && words.lemmas[id][2] ? mukhtarOfRoot(words.lemmas[id][2]) : null), [id, mukhtarOn]);
-  const maqayis = useMaqayis();
-  const faris = useMemo(() => (maqayis && words.lemmas[id][2] ? maqayisOfRoot(maqayis, words.lemmas[id][2]) : null), [id, maqayis]);
+  const [faris] = useMaqayis(words.lemmas[id][2] ? [words.lemmas[id][2]] : []);
   const found = { places: true, gharib: entries.length > 0, mufradat: articles.length > 0, mukhtar: !!lexicon, maqayis: !!faris };
   const sections = (['places', 'gharib', 'mufradat', 'mukhtar', 'maqayis'] as const).filter(at => found[at]);
   const showing = sections.includes(section) ? section : 'places';

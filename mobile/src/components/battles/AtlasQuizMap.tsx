@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import Card, { useInsideCard } from '@/ui/Card';
 import { atlasPins, layerBox, type AtlasLayer } from '@shared/battles/atlas';
-import { BATTLES } from '@/lib/battles';
+import { BATTLES } from '@shared/history';
 import type { Palette } from '@/lib/theme';
 import BattleMap, { type MapPlace } from './BattleMap';
 

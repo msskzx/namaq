@@ -1,8 +1,10 @@
+import { printedPages } from './quranData';
 import { describe, expect, it } from 'vitest';
 import { ayahSlice, pageTop, pageEnd, rangeSlice } from './ayahSlice';
 import { pageGroups, type MushafPage } from './readerPage';
-import page293 from '../data/quran/mushaf/293.json';
-import page294 from '../data/quran/mushaf/294.json';
+
+const page293 = printedPages()[292];
+const page294 = printedPages()[293];
 
 const slice = (data: MushafPage, key: string, top?: number) => ayahSlice(pageGroups(data.items, top), data.items, key);
 

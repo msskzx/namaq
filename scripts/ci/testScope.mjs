@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-export const manualGraphRoots = ['scripts/graph', 'src/lib/knowledge'];
+export const manualGraphRoots = ['scripts/graph', 'scripts/app', 'src/lib/knowledge'];
 export const manualGraphGlobs = manualGraphRoots.map(dir => dir + '/**');
 
 export const APP_ROOTS = ['shared', 'scripts', 'mobile', 'e2e', 'data', 'party'];
@@ -19,7 +19,7 @@ const RESOLVE_AS = ['', '.ts', '.tsx', '.mts', '.mjs', '.js', '.json', '/index.t
 function walk(root, dir) {
   if (!existsSync(join(root, dir))) return [];
   return readdirSync(join(root, dir)).flatMap(name => {
-    if (name === 'node_modules' || name.startsWith('.') || name === 'generated') return [];
+    if (name === 'node_modules' || name === 'dist' || name.startsWith('dist-') || name.startsWith('.') || name === 'generated') return [];
     const path = `${dir}/${name}`;
     if (manualGraphRoots.includes(path)) return [];
     if (statSync(join(root, path)).isDirectory()) return walk(root, path);
@@ -35,10 +35,11 @@ function aliasBase(from, specifier) {
   return null;
 }
 
-function resolveLocal(root, from, specifier) {
+function resolveLocal(root, from, specifier, platform) {
   const base = aliasBase(from, specifier);
   if (base === null) return null;
-  return RESOLVE_AS.map(ending => base + ending).find(path => existsSync(join(root, path)) && statSync(join(root, path)).isFile()) ?? null;
+  const extensions = platform ? ['.' + platform + '.ts', '.' + platform + '.tsx', ...RESOLVE_AS] : RESOLVE_AS;
+  return extensions.map(ending => base + ending).find(path => existsSync(join(root, path)) && statSync(join(root, path)).isFile()) ?? null;
 }
 
 const DYNAMIC = new Set(['require', 'mock']);
@@ -72,9 +73,9 @@ function specifiersOf(file, text) {
   return found;
 }
 
-function readImports(root, file) {
+function readImports(root, file, platform) {
   const found = specifiersOf(file, readFileSync(join(root, file), 'utf8'));
-  const local = list => list.map(({ specifier }) => resolveLocal(root, file, specifier)).filter(path => path !== null);
+  const local = list => list.map(({ specifier }) => resolveLocal(root, file, specifier, platform)).filter(path => path !== null);
   const values = found.filter(({ value }) => value);
   return {
     files: local(found),
@@ -84,17 +85,18 @@ function readImports(root, file) {
 }
 
 export function appImports(root) {
-  return importsFrom(root, walk(root, 'mobile/src'));
+  const files = walk(root, 'mobile/src');
+  return new Set(['native', 'web'].flatMap(platform => [...importsFrom(root, files, platform)]));
 }
 
-export function importsFrom(root, starts) {
+export function importsFrom(root, starts, platform) {
   const reached = new Set();
   const stack = starts.filter(file => !TEST.test(file));
   while (stack.length) {
     const file = stack.pop();
     if (reached.has(file)) continue;
     reached.add(file);
-    if (!file.endsWith('.json')) stack.push(...readImports(root, file).valueFiles.filter(next => !TEST.test(next)));
+    if (!file.endsWith('.json')) stack.push(...readImports(root, file, platform).valueFiles.filter(next => !TEST.test(next)));
   }
   return reached;
 }
@@ -132,7 +134,27 @@ export function appScope(root) {
     return importsOf(test).files.some(file => !file.startsWith('mobile/') && !file.startsWith('shared/') && !reached.has(file) && !TEST.test(file));
   }).sort();
   const appSrcTests = allTests.filter(test => test.startsWith('src/') && !websiteTests.includes(test)).sort();
-  return { neededSrc, websiteTests, appSrcTests };
+  const dependents = new Map();
+  const visited = new Set();
+  const visit = file => {
+    if (visited.has(file)) return;
+    visited.add(file);
+    for (const child of importsOf(file).valueFiles) {
+      if (!dependents.has(child)) dependents.set(child, new Set());
+      dependents.get(child).add(file);
+      visit(child);
+    }
+  };
+  allTests.forEach(visit);
+  const contentModules = [
+    'shared/peopleDirectory.ts', 'shared/history.ts', 'shared/quran/quranData.ts',
+    'shared/quiz/sira.ts', 'shared/quiz/poolReader.ts', 'shared/lexicon/directory.ts',
+    'shared/hadith/directory.ts', 'shared/hadith/sceneReadings.ts', 'mobile/src/lib/bookDirectory.ts',
+  ];
+  const phone = new Set(contentModules);
+  for (const file of phone) for (const parent of dependents.get(file) ?? []) phone.add(parent);
+  const phoneTests = allTests.filter(test => phone.has(test));
+  return { neededSrc, websiteTests, appSrcTests, phoneTests };
 }
 
 function writeTypecheckConfig(root, files) {
@@ -159,7 +181,7 @@ if (main) {
     if (error) throw error;
     process.exit(status ?? 1);
   };
-  if (what === 'lint') run('npx', ['next', 'lint', '--dir', 'shared', '--dir', 'scripts', ...srcToCheck.flatMap(file => ['--file', file])]);
+  if (what === 'lint') run('npx', ['next', 'lint', '--dir', 'shared', '--dir', 'scripts', ...srcToCheck.filter(file => !manualGraphRoots.some(root => file.startsWith(root + '/'))).flatMap(file => ['--file', file])]);
   else if (what === 'typecheck') run('npx', ['tsc', '--noEmit', '-p', writeTypecheckConfig(root, srcToCheck)]);
   else if (what === 'website-tests') console.log(websiteTests.join('\n'));
   else console.log(`src files the app and data pipeline need: ${neededSrc.length}\nsrc test files kept for the app: ${appSrcTests.length}\nwebsite-only test files: ${websiteTests.length}`);

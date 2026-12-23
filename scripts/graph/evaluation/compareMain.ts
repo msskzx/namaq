@@ -2,11 +2,9 @@ import { ofBattle } from '../../../src/lib/model/types';
 import { readFileSync,writeFileSync,mkdirSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import { dirname,join } from 'node:path';
-import { isDeepStrictEqual } from 'node:util';
 import type { AppBattle } from '../../../shared/battles/battle';
 import type { AppPerson } from '../../../shared/tarajim';
 import { withDatabase } from '../../../src/lib/model/buildDatabase';
-import { appLinks } from '../../../src/lib/catalog/appLinks';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import type { Relation } from '../../../src/lib/knowledge/types';
 import { canonical,digest,openPackage } from '../assembly/package';
@@ -55,8 +53,7 @@ async function freeze(root:string) {
     writeFileSync(join(dir,book+'Text.json'),bytes,{flag:'wx'});
   }
   const catalog=await loadCatalog(root);
-  const {links,rows}=withDatabase(catalog,db=>{
-    const links=appLinks(db);
+  const rows=withDatabase(catalog,db=>{
     for(const view of ['model_event_tie','battle_roster']){
       const bytes=canonical(db.prepare('SELECT * FROM '+view+' ORDER BY event,agent').all());
       const name=view+'.json';
@@ -68,7 +65,7 @@ async function freeze(root:string) {
     }));
     const ids=new Set(catalog.battles.map(b=>b.slug));
     rows.push(...statedPlaces(db,ids),...battleAssertions(db,ids));
-    return {links,rows};
+    return rows;
   });
   const battles:AppBattle[]=JSON.parse(readFileSync(join(dir,'battles.json'),'utf8'));
   rows.push(...battles.flatMap(rosterLinks));
@@ -77,7 +74,6 @@ async function freeze(root:string) {
     if(!absence.slug) continue;
     rows.push({from:'battle:'+absence.slug,t:'ABSENT_FROM',to:'person:'+person.slug,src:[absence.id??('people.json#'+person.slug)]});
   }
-  if (!isDeepStrictEqual(links,JSON.parse(readFileSync(join(dir,'links.json'),'utf8')))) throw Error('main navigation drift');
   const audit=JSON.stringify({rows,ranges:catalog.events.map(e=>[e.slug,e.ayat]),roster:catalog.battles.map(b=>[b.slug,b.participants])});
   writeFileSync(join(output,'audit.json'),audit,{flag:'wx'});
   writeFileSync(join(output,'main.json'),canonical({hashes,audit:digest(audit),lock:digest(readFileSync(join(root,'package-lock.json'))),inputs:digest(readFileSync(join(root,'data/inputs.lock.json')))}),{flag:'wx'});

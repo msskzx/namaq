@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import data from '../data/lexicon/mukhtar';
+import { mukhtarDirectory } from '../lexicon/directory';
 import { seededRandom } from './feedQuiz';
 import { markless } from '../quran/normalize';
-import { spelledIn } from './lexiconRoot';
+import { bareWord, meaningOf, sideOf, spelledIn } from './lexiconScan';
 import { mukhtarFold } from '../lexicon/mukhtar';
-import { bareWord, sideOf } from './lexiconPairs';
-import { glossPairs, kin, lexiconMeaningQuiz, lexiconSameQuiz, meaningOf, sameGroups } from './lexiconMeaning';
+import { glossPairs, kin, lexiconMeaningQuiz, lexiconSameQuiz, sameGroups } from './lexiconMeaning';
 import { lexiconNoSingularQuiz, noSingular, pluralsOfSingular } from './lexiconSingular';
 
 const ALL = { range: null, filters: {} };
@@ -18,16 +17,16 @@ const single = asked(lexiconNoSingularQuiz);
 describe('meaning questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => {
   it("quotes one unbroken piece of al-Razi's entry that starts with the word as printed, and reads no genitive word («وَأَصْلُ (النُّضُوبِ) الْبُعْدُ») or verb («وَقَدِ (الْتَحَى) الْغُلَامُ») as a glossed word", () => {
     for (const pair of [...glossPairs(), ...noSingular(), ...pluralsOfSingular()]) {
-      const text = data.entries[pair.at][4];
+      const text = mukhtarDirectory().entry(pair.at).raw;
       expect(text.includes(pair.quote), pair.quote).toBe(true);
       expect(pair.quote.startsWith(`(${pair.word})`), pair.quote).toBe(true);
     }
     for (const pair of glossPairs()) {
       expect(pair.quote.endsWith(pair.other), pair.quote).toBe(true);
       expect(/[ِ]ّ?$|ِّ$/u.test(pair.word), pair.quote).toBe(false);
-      const text = data.entries[pair.at][4];
+      const text = mukhtarDirectory().entry(pair.at).raw;
       expect(/قد\s*$/u.test(markless(text.slice(0, text.indexOf(pair.quote))).bare), pair.quote).toBe(false);
-      expect(spelledIn(mukhtarFold(data.entries[pair.at][0]), bareWord(pair.other)), pair.quote).toBe(false);
+      expect(spelledIn(mukhtarFold(mukhtarDirectory().entry(pair.at).heading), bareWord(pair.other)), pair.quote).toBe(false);
       expect(bareWord(pair.other), `${pair.quote}: «(الْخُرْجُ) الْمَعْرُوفُ» names the thing as well known, it is no meaning`).not.toBe('معروف');
     }
   });
@@ -72,7 +71,7 @@ describe('meaning questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => {
     }
     for (const pair of pluralsOfSingular()) {
       const singular = markless(pair.said).bare.split(/\s+/u)[1];
-      expect(spelledIn(mukhtarFold(data.entries[pair.at][0]), bareWord(singular)), pair.quote).toBe(true);
+      expect(spelledIn(mukhtarFold(mukhtarDirectory().entry(pair.at).heading), bareWord(singular)), pair.quote).toBe(true);
       expect(bareWord(singular), `${pair.quote}: «(الْوُلْدُ) جَمْعُ وَلَدٍ» is spelled as its singular, so it reads as one`).not.toBe(bareWord(pair.word));
     }
     const right = new Set(noSingular().map(pair => pair.word));

@@ -1,8 +1,13 @@
-import tarjamaFile from '@shared/data/tarajim/tarjama.json';
-import { tarjamaPages, type TarjamaBook, type TarjamaPage } from '@shared/tarjamaText';
-import { lazyData } from './appData';
+import { tarjamaPages, type TarjamaEntry, type TarjamaPage } from '@shared/tarjamaText';
+import { openPhoneDb } from './phoneDb';
 import { useLoaded } from './hooks/useLoaded';
 
-const tarjamaOf = async (slug: string): Promise<TarjamaPage[]> => tarjamaPages(await lazyData<TarjamaBook>(tarjamaFile), slug);
+async function tarjamaOf(slug: string): Promise<TarjamaPage[]> {
+  const db = await openPhoneDb();
+  const row = await db.getFirstAsync<{ siyar: string | null }>(
+    "SELECT siyar FROM app_biography WHERE person = ?", JSON.stringify(['PERSON', slug]),
+  );
+  return row?.siyar ? tarjamaPages(JSON.parse(row.siyar) as TarjamaEntry) : [];
+}
 
 export const useTarjama = (slug: string | null) => useLoaded(slug, tarjamaOf);

@@ -34,12 +34,11 @@ A wrong word is fixed in that one line, and both pages and the quiz follow it.
 Before the word was kept, the app called every cousin «قريب», which no book says,
 and the quiz asked 17 questions with that answer.
 
-## links.json
+## Story links and person ties
 
-`shared/data/links.json` holds only story links (see docs/data-pipelines.md), no tie between two people. The catalog's relations
-built their other side by type, which gave al-Kilabiyya as the Prophet's ﷺ wife,
-and the phone read none of them. The person records will give them (release plan,
-step 5).
+[links.ts](../mobile/src/lib/links.ts) builds story links in both directions.
+The phone reads person ties from the [selected graph](../scripts/app/biographies.ts).
+Inferring the reverse tie from the catalog type alone once listed al-Kilabiyya as the Prophet's ﷺ wife.
 
 ## Checking the two sources
 

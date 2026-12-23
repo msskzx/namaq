@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 /**
@@ -16,7 +17,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const hudaybiyyah = {
   kind: 'BATTLE',
   slug: 'hudaybiyyah',
-  name: 'صلح الحديبية',
+  name: names['hudaybiyyah'],
   nameTransliterated: 'Treaty of Hudaybiyyah',
   participants: [
     { person: 'abu-bakr-as-siddiq', isMuslim: true, claims: legacyUnreviewed },

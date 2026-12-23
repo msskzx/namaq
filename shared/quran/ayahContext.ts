@@ -1,5 +1,5 @@
 // see docs/plans/quran-shared-openings.md
-import wordKeys from '../data/quran/wordKeys.json';
+import { wordKeys } from './quranData';
 import type { BranchAyah } from './branches';
 import { likeness, type Likeness } from './wordMatch';
 import { wordTokens } from './compare';
@@ -31,7 +31,7 @@ export function ayahContexts(all: BranchAyah[], wanted: string[]): AyahContext[]
 const tokens = (ayah: BranchAyah) => {
   const [surah, number] = ayah.key.split(':').map(Number);
   const norm = ayah.words.map(normalizeWord);
-  const fallback = wordTokens(norm, wordKeys.surahs[surah - 1]?.[number - 1]);
+  const fallback = wordTokens(norm, wordKeys()[surah - 1]?.[number - 1]);
   return norm.map((_, i) => ayah.roots?.[i] ? `r:${ayah.roots[i]}` : ayah.lemmas?.[i] ? `p:${ayah.lemmas[i]!.replace(/\d+$/, '')}` : fallback[i]);
 };
 

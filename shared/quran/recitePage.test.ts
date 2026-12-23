@@ -1,11 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { printedPages } from './quranData';
 import { describe, expect, it } from 'vitest';
 import type { MushafPage } from './readerPage';
 import type { RecitePosition } from './recite';
 import { ayahTexts, joinModels, pageModel, reciteView, spokenSteps, type SpokenStep } from './recitePage';
 
-const page = (n: number): MushafPage => JSON.parse(readFileSync(join(__dirname, '../data/quran/mushaf', `${n}.json`), 'utf8'));
+const page = (n: number): MushafPage => printedPages()[n - 1];
 
 function steps(model: ReturnType<typeof pageModel>, from: RecitePosition) {
   const seen: RecitePosition[] = [];

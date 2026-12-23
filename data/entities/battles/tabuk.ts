@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 /**
@@ -18,7 +19,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const tabuk = {
   kind: 'BATTLE',
   slug: 'tabuk',
-  name: 'غزوة تبوك',
+  name: names['tabuk'],
   place: { value: 'tabuk', claims: legacyUnreviewed },
   nameTransliterated: 'Expedition of Tabuk',
   participants: [

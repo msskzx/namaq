@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { Download, Eye, EyeOff, RotateCw, Trash2 } from 'lucide-react-native';
-import { BOOK_KINDS, type Book } from '@shared/books';
+import { BOOK_KINDS, optInBook, type Book } from '@shared/books';
 import { isReaderBook } from '@shared/readerBooks';
 import { Text } from '@/ui/Text';
 import FasilaIcon from '@/components/FasilaIcon';
@@ -26,10 +26,10 @@ export function BookCard({ book, palette, editing, fasila, width }: { book: Book
     : fasila && state === 'on' && !editing ? { text: `فاصلتك: ${fasila}`, accent: true, fasila: true }
     : book.kind === 'hadith' && state === 'on' && !editing ? { text: 'يُقرأ من تبويب الحديث', accent: false }
     : !reads && book.kind !== 'lexicon' && state === 'on' && !editing ? { text: 'يُقرأ من أزرار الآية', accent: false }
-    : state === 'off' && !book.builtIn ? { text: size(book), accent: false }
+    : state === 'off' && (!book.builtIn || optInBook(book.id)) ? { text: size(book), accent: false }
     : editing ? { text: book.builtIn ? (state === 'off' ? 'مخفي' : 'مع التطبيق') : 'على هاتفك', accent: false }
     : null;
-  const shown = editing || state === 'downloading' || state === 'failed' || (state === 'off' && !book.builtIn);
+  const shown = editing || state === 'downloading' || state === 'failed' || (state === 'off' && (!book.builtIn || optInBook(book.id)));
   return (
     <Shelf palette={palette} label={book.title} onPress={editing ? undefined : open} kind={kindTitle(book)} title={book.title} by={book.by}
       faded={state === 'off' && book.builtIn} foot={foot} width={width}
@@ -42,7 +42,7 @@ function Action({ book, state, editing }: { book: Book; state: BookState; editin
   const on = state === 'on';
   if (on && !editing) return null;
   if (state === 'failed' && editing) return <IconButton Icon={Trash2} name="احذف" label={`احذف ${book.title}`} onPress={() => removeBook(book.id)} />;
-  if (state === 'off' && book.builtIn && !editing) return null;
+  if (state === 'off' && book.builtIn && !optInBook(book.id) && !editing) return null;
   const [Icon, name, press] = on
     ? book.builtIn ? [EyeOff, 'أخفِ', () => removeBook(book.id)] as const : [Trash2, 'احذف', () => removeBook(book.id)] as const
     : book.builtIn ? [Eye, 'أظهر', () => addBook(book.id)] as const

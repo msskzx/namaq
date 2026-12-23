@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import people from './data/tarajim/people.json';
+import { allPeople } from './peopleDirectory';
+const people = allPeople();
 import { TARAJIM_GROUPS } from './tarajimGroups';
 import type { AppPerson } from './tarajim';
 

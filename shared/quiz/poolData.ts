@@ -1,12 +1,27 @@
-import poolsJson from './pools.json';
-import type { CompareEntry } from './compareQuiz';
-import type { Father } from './nasabFill';
-import type { ChainAsk } from './hadith';
-import type { SahihAsk } from './sahih';
-import type { WhichSurahPool } from './whichSurah';
-import type { StoredProphetAyah } from './prophetStory';
-import type { LexiconPools } from './lexiconPairs';
+import type { CompareEntry } from './comparePool';
+import type { Father } from './lineagePool';
+import type { ChainAsk } from './chainPool';
+import type { SahihAsk } from './chapterAsks';
+import type { WhichSurahPool } from './surahPool';
+import type { StoredProphetAyah } from './prophetPool';
+import type { LexiconPools } from './lexiconScan';
 
-export type QuizPools = { nasabFill: string[]; nasabFathers: Father[]; fatherKeys: Record<string, string>; virtue: string[]; sahihKitab: Record<string, SahihAsk[]>; compare: CompareEntry[]; recite: number[]; hadithChain: ChainAsk[]; whichSurah: WhichSurahPool; meaning: number[]; prophetStory: StoredProphetAyah[]; kunya: number[]; laqab: number[]; lexicon: LexiconPools };
-
-export const POOLS = poolsJson as unknown as QuizPools;
+export type PhonePools = {
+  nasabFill: string[];
+  nasabFathers: Father[];
+  fatherKeys: Record<string, string>;
+  virtue: string[];
+  sahihKitab: Record<string, SahihAsk[]>;
+  compare: CompareEntry[];
+  recite: number[];
+  hadithChain: ChainAsk[];
+  whichSurah: WhichSurahPool;
+  meaning: number[];
+  prophetStory: StoredProphetAyah[];
+  kunya: number[];
+  laqab: number[];
+  lexicon: LexiconPools;
+  pairs: import('../peoplePairs').PeoplePairs;
+  feed: import('../buildFeedLists').FeedLists;
+  ties: string[];
+};

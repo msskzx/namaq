@@ -19,8 +19,7 @@ import { bookmarkKind, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKi
 import { FORGOT, questionAyat, recited, RECITED, RECITE_SNIPPET, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import { PROPHET_NAMES } from '@shared/quiz/tarajim';
 import InTurn from '@/ui/InTurn';
-import peoplePairs from '@shared/peoplePairs.json';
-import feedItemLists from '@shared/feedLists.json';
+import { pool as quizPool } from '@shared/quiz/poolReader';
 import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
@@ -29,7 +28,7 @@ import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim'
 import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import Chip from '@/ui/Chip';
-import { findPerson, tiesGraph, ofName, allPeople, personName, sentenceName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
+import { findPerson, tiesGraph, ofName, allPeople, personName, sentenceName, tiePairs, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
 import TieLine from './TieLine';
 import { kunyaFacts, kunyasOf, laqabFacts, laqabsOf, namePassages, quotesFullName, type NameFact } from '@shared/tarajimNames';
@@ -52,16 +51,15 @@ import type { BranchPiece } from '@shared/quran/branchInventory';
 import { pageStart } from '@shared/quran/readerPage';
 import { readFasilas, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
 import { Text } from '@/ui/Text';
-import momentBattles from '@shared/data/battles/moments.json';
 import type { AppMomentBattle } from '@shared/battles/battle';
 import { battleLine, CountRow, Counts, People, Readings, SidesHead } from './battles/BattleParts';
 import { BattleYears } from './battles/BattleTimeline';
 import { yearTitle } from '@shared/battles/timeline';
 import TapRow from '@/ui/TapRow';
 import OpenPart from '@/ui/OpenPart';
-import { allStories } from '@/lib/stories';
-import { FORTY, fortyEntry, HADITH, rajabChapters } from '@/lib/hadith';
-import { bookRecords, compilerOf, fromSahihayn, rajabFeedPassages, recordName } from '@shared/hadith';
+import { allStories, BATTLES } from '@shared/history';
+import { fortyCollection, fortyEntry, hadithUnits, rajabFeed } from '@/lib/hadith';
+import { bookRecords, compilerOf, fromSahihayn, recordName } from '@shared/hadith';
 import { RecordText } from '@/components/FortyHadith';
 import IbnRajab from '@/components/IbnRajab';
 import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
@@ -91,7 +89,7 @@ import type { Tie } from '@shared/tarajimGraph';
 import BattleMap, { FEED_MAP_ASPECT, type MapPlace } from './battles/BattleMap';
 import { PLACES } from '@shared/battles/places';
 import { atlasPins, layerOf } from '@shared/battles/atlas';
-import { BATTLES, battleOf } from '@/lib/battles';
+import { battleOf } from '@/lib/battles';
 import { DrawnReport } from './HadithScene';
 import IsnadText from '@/ui/IsnadText';
 import { forPhone, nowPage, nowQuiz } from '@/lib/later';
@@ -127,9 +125,9 @@ import { juzLabel, openJuz } from '@/lib/juz';
 import { penRule, prayerPlace, prayerSettings } from '@/lib/settings';
 import { timesFor, useMinute } from '@/lib/prayer';
 import { bookState, useBooks } from '@/lib/books';
-import { SAHIH, isSahihSlug, useLinkedHadith, useSahihText } from '@/lib/sahih';
+import { sahihIndex, isSahihSlug, useLinkedHadith, useSahihState } from '@/lib/sahih';
 import { sahihPage, SahihHadithView, SahihRouteView } from '@/components/Sahih';
-import { findHadith, placeOf, sahihName, type SahihHadith, type SahihSlug } from '@shared/sahih';
+import { placeOf, sahihName, type SahihHadith, type SahihSlug } from '@shared/sahih';
 import type { BookId } from '@shared/books';
 import { BookCard, Shelf, TUHFA } from '@/components/BookShelf';
 import { DarkSeaActions, DarkSeaCard, darkSeaName, darkSeaSourceList, openDarkSea } from './DarkSea';
@@ -143,8 +141,8 @@ import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, mukhtarSize } from '@shared
 import RootLetters from '@/ui/RootLetters';
 import MukhtarCard, { mukhtarSource } from './MukhtarCard';
 import MaqayisCard from './MaqayisCard';
-import { useMaqayis } from '@/lib/maqayis';
-import { MAQAYIS_BOOK, maqayisEntry } from '@shared/lexicon/maqayis';
+import { useMaqayisEntry } from '@/lib/maqayis';
+import { MAQAYIS_BOOK } from '@shared/lexicon/maqayis';
 import { isPageKind, type PageKind, type SaveKind } from '@shared/savedIds';
 import Preserved from '@/ui/Preserved';
 import { words as wordCounts } from '@/lib/words';
@@ -161,7 +159,7 @@ import { allAyat, type AyahNote } from '@shared/quran/ayahNotes';
 import { noteBody } from '@shared/quran/ayahNoteBody';
 import { qiraatAyat } from '@shared/quran/qiraatData';
 import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
-import { momentItem, nameItem, rajabItem, storyItem, virtueItem } from '@shared/feedItems';
+import { momentItem, nameItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
 import { STORY_GROUPS } from '@shared/quran/prophets/storyGroup';
 import { check, DEFAULT_LIST, DEFAULT_SOLO, isCompare, isTree, pick, questionState, reveal, startSolo, typeAnswer, type SoloQuestion, type SoloRun } from '@/lib/quiz';
@@ -684,10 +682,14 @@ function GroupPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
+function knownPair(slugs: string[]) {
+  return slugs.length === 2 && slugs[0] !== slugs[1] && slugs.every(slug => findPerson(slug));
+}
+
 function LivesPost({ id, palette }: { id: string; palette: Palette }) {
   const [shown, setShown] = useState<LifeItem | undefined>();
   const slugs = id.split(',');
-  if (slugs.length !== 2 || !slugs.every(slug => findPerson(slug))) return null;
+  if (!knownPair(slugs)) return null;
   const names = slugs.map(slug => personName(findPerson(slug)!));
   const open = () => goTo({ pathname: '/life', params: { slugs: id } });
   return (
@@ -856,11 +858,11 @@ function ArmiesPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-const wholeReport = (item: string) => sceneItems(HADITH.units).find(other => sceneOf(HADITH.units, other)?.report === sceneOf(HADITH.units, item)?.report) ?? item;
+const wholeReport = (item: string) => sceneItems(hadithUnits()).find(other => sceneOf(hadithUnits(), other)?.report === sceneOf(hadithUnits(), item)?.report) ?? item;
 const savedItem = (kind: string, item: string) => (kind === 'hadith-scene' ? wholeReport(item) : item);
 
 function HadithScenePost({ id, palette }: { id: string; palette: Palette }) {
-  const found = sceneOf(HADITH.units, id);
+  const found = sceneOf(hadithUnits(), id);
   if (!found) return null;
   const { unit, report } = found;
   const open = () => goTo({ pathname: '/hadith-unit', params: { unit: unit.id } });
@@ -1053,12 +1055,12 @@ const JUZ_READ = 'juz-read';
 const juzRead = (day: number) => readJson(JUZ_READ, isNumberIn(0, Infinity)) === day;
 
 const routeSources = (slug: SahihSlug, hadith: SahihHadith | undefined) => (hadith?.routes ?? []).map(route => ({
-  book: SAHIH[slug].title, author: slug === 'bukhari' ? 'البخاري' : 'مسلم', edition: SAHIH[slug].edition, url: sahihPage(SAHIH[slug], route.shamela),
-  at: `${sahihName(SAHIH[slug], hadith!.n, num, route.route)}، ج ${num(route.volume)}، ص ${route.pages.map(num).join('-')}`,
+  book: sahihIndex(slug).title, author: slug === 'bukhari' ? 'البخاري' : 'مسلم', edition: sahihIndex(slug).edition, url: sahihPage(sahihIndex(slug), route.shamela),
+  at: `${sahihName(sahihIndex(slug), hadith!.n, num, route.route)}، ج ${num(route.volume)}، ص ${route.pages.map(num).join('-')}`,
 }));
 
 function HadithRoutes({ slug, hadith, palette }: { slug: SahihSlug; hadith: SahihHadith; palette: Palette }) {
-  const book = SAHIH[slug];
+  const book = sahihIndex(slug);
   return (
     <OpenPart onPress={() => openSahih(slug, hadith.n)} hint={`يفتح ${book.title} ${num(hadith.n)}`} style={{ borderTopWidth: 1, borderColor: palette.rule, paddingTop: 12, gap: 12 }}>
       {hadith.routes.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} palette={palette} big={i === 0} selectable={false} />)}
@@ -1271,30 +1273,27 @@ export function SiraBody({ story, palette, inset = 14, onOpen }: { story: AppSto
   );
 }
 
-const FEED_FORTY = FORTY.entries.filter(fromSahihayn);
-
-const rajabPassages = once(() => rajabFeedPassages(rajabChapters(), FORTY.entries));
-const rajabId = ({ chapter, passage }: ReturnType<typeof rajabPassages>[number]) => rajabItem(chapter.n, chapter.paragraphs.indexOf(passage[0]));
+const feedForty = once(() => fortyCollection().entries.filter(fromSahihayn));
 
 function RajabPost({ id, palette }: { id: string; palette: Palette }) {
-  const picked = rajabPassages().find(each => rajabId(each) === id);
+  const picked = useMemo(() => rajabFeed().passage(id), [id]);
   if (!picked) return null;
-  const entry = fortyEntry(picked.chapter.n);
+  const entry = fortyEntry(picked.n);
   if (!entry) return null;
   const open = () => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
   return (
     <Post palette={palette} press={{ onPress: open, hint: `يفتح ${entry.heading}` }} head={<PostHead Icon={FEATURE_ICON.tafsir} title="من شرح ابن رجب" sub={entry.heading} open={fortyTopic()} palette={palette} />}
       open={<OpenButton label={`افتح ${entry.heading}`} onPress={open} palette={palette} />}
-      source={sourcesOf([{ book: FORTY.books.ibnrajab.title, author: 'ابن رجب' }])}>
+      source={sourcesOf([{ book: fortyCollection().books.ibnrajab.title, author: 'ابن رجب' }])}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-        <IbnRajab chapter={picked.chapter} only={picked.passage} palette={palette} />
+        <IbnRajab chapter={picked} only={picked.paragraphs} palette={palette} />
       </View>
     </Post>
   );
 }
 
 function HadithPost({ id, palette }: { id: string; palette: Palette }) {
-  const entry = FEED_FORTY.find(each => String(each.n) === id);
+  const entry = feedForty().find(each => String(each.n) === id);
   if (!entry) return null;
   const open = () => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
   return (
@@ -1308,14 +1307,14 @@ function HadithPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-const sahihNumbers = (slug: SahihSlug) => SAHIH[slug].kitabs.flatMap(kitab => (kitab.from ? Array.from({ length: kitab.to - kitab.from + 1 }, (_, i) => String(kitab.from + i)) : []));
+const sahihNumbers = (slug: SahihSlug) => sahihIndex(slug).kitabs.flatMap(kitab => (kitab.from ? Array.from({ length: kitab.to - kitab.from + 1 }, (_, i) => String(kitab.from + i)) : []));
 
 function SahihPost({ slug, id, palette }: { slug: SahihSlug; id: string; palette: Palette }) {
-  const { text } = useSahihText(slug);
-  const book = SAHIH[slug];
-  const found = text ? findHadith(text, Number(id)) : undefined;
+  const state = useSahihState(slug);
+  const book = sahihIndex(slug);
+  const { hadith } = useLinkedHadith(slug, Number(id), state === 'on');
   const place = placeOf(book, Number(id));
-  if (!found || !place) return null;
+  if (!hadith || !place) return null;
   const open = () => openSahih(slug, Number(id));
   const where = `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}${book.headingsBy === 'nawawi' && place.bab?.title ? ' (تبويب النووي)' : ''}`;
   return (
@@ -1323,7 +1322,7 @@ function SahihPost({ slug, id, palette }: { slug: SahihSlug; id: string; palette
       open={<OpenButton label={`افتح ${book.title} ${num(Number(id))}`} onPress={open} palette={palette} />}
       source={sourcesOf([{ book: book.title, author: slug === 'bukhari' ? 'البخاري' : 'مسلم' }])}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-        <SahihHadithView book={book} hadith={found.hadith} palette={palette} onOpen={open} hint={`يفتح ${book.title} ${num(Number(id))}`} />
+        <SahihHadithView book={book} hadith={hadith} palette={palette} onOpen={open} hint={`يفتح ${book.title} ${num(Number(id))}`} />
       </View>
     </Post>
   );
@@ -1333,7 +1332,7 @@ const RECORDED_LINES = 7;
 const RECORDED_LINE = 32;
 
 function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
-  const entry = FEED_FORTY.find(each => String(each.n) === id);
+  const entry = feedForty().find(each => String(each.n) === id);
   if (!entry) return null;
   const open = () => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
   const size = { color: palette.ink, fontSize: 17, lineHeight: RECORDED_LINE, textAlign: 'right' as const };
@@ -1448,11 +1447,11 @@ function TuhfaPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-const MOMENTS = (momentBattles as AppMomentBattle[]).flatMap(battle => battle.moments.map((moment, i) => ({ battle, moment, n: i + 1 })));
-const momentId = (item: (typeof MOMENTS)[number]) => momentItem(item.battle.slug, item.n);
+const moments = () => BATTLES.flatMap(battle => battle.moments.map((moment, i) => ({ battle, moment, n: i + 1 })));
+const momentId = (item: ReturnType<typeof moments>[number]) => momentItem(item.battle.slug, item.n);
 
 function MomentPost({ id, palette }: { id: string; palette: Palette }) {
-  const item = MOMENTS.find(each => momentId(each) === id);
+  const item = moments().find(each => momentId(each) === id);
   if (!item) return null;
   const { battle, moment } = item;
   return (
@@ -1587,17 +1586,17 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   term: () => balaghaTerms().map(term => term.name),
   scene: () => [],
   mashahid: () => [DARK_SEA_KEY, RAHMAN_KEY],
-  hadith: () => FEED_FORTY.map(entry => String(entry.n)),
+  hadith: () => feedForty().map(entry => String(entry.n)),
   bukhari: () => sahihNumbers('bukhari'),
   muslim: () => sahihNumbers('muslim'),
-  rajab: () => rajabPassages().map(rajabId),
-  recorded: () => FEED_FORTY.map(entry => String(entry.n)),
+  rajab: () => rajabFeed().ids(),
+  recorded: () => feedForty().map(entry => String(entry.n)),
   isnad: () => [],
   prophets: () => STORY_GROUPS.map(group => storyItem(group.slug, group.phase)),
   sira: () => allStories().filter(story => story.reports[0]).map(story => story.slug),
-  moment: () => MOMENTS.map(momentId),
+  moment: () => moments().map(momentId),
   tarajim: () => virtueList().filter(each => each.index === 0).map(each => virtueItem(each.person.slug, each.index)),
-  tie: () => TIE_PAIRS,
+  tie: tiePairs,
   laqab: () => nameList('laqab').map(nameId),
   kunya: () => nameList('kunya').map(nameId),
   life: lifePeople,
@@ -1606,7 +1605,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   battle: () => battleItems(BATTLES),
   'battle-year': () => battleYearItems(BATTLES),
   'battle-armies': () => armiesItems(BATTLES),
-  'hadith-scene': () => [...new Set(sceneItems(HADITH.units).map(wholeReport))],
+  'hadith-scene': () => [...new Set(sceneItems(hadithUnits()).map(wholeReport))],
   opening: () => openingItems(openingList()),
   oath: () => oathItems(oathList()),
   event: () => eventItems(STORY_EVENTS),
@@ -1614,11 +1613,11 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   'surah-link': linkItems,
   'surah-topics': () => topicSurahs().filter(surah => (surahTopicsOf(Number(surah))?.sections.length ?? 0) > 1),
   group: () => groupItems(tiesGraph(), groupList(), allPeople()),
-  lives: () => peoplePairs.lives,
-  meet: () => peoplePairs.meet,
+  lives: () => quizPool('pairs').lives,
+  meet: () => quizPool('pairs').meet,
   ring: () => ringList_().map(ring => ring.id),
-  gharib: () => feedItemLists.gharib,
-  lexicon: () => feedItemLists.lexicon,
+  gharib: () => quizPool('feed').gharib,
+  lexicon: () => quizPool('feed').lexicon,
   tuhfa: () => TUHFA_PASSAGES.map(passage => passage.id),
   adhkar: () => ADHKAR.map(item => item.id),
   'hadith-term': () => FEED_TERMS.map(term => term.name),
@@ -1626,6 +1625,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
 const itemsOf = (kind: ListKind) => (itemLists[kind] ??= LIST_OF[kind]());
 
 const DRAWS_ANY: Partial<Record<ListKind, (item: string) => boolean>> = {
+  lives: item => knownPair(item.split(',')),
   gharib: item => !!gharibPlace(Number(item)),
 };
 
@@ -1729,11 +1729,11 @@ function SavedMukhtarPost({ at, save, palette }: { at: number; save: React.React
 }
 
 function SavedMaqayisPost({ at, save, palette }: { at: number; save: React.ReactNode; palette: Palette }) {
-  const maqayis = useMaqayis();
-  if (!maqayis?.entries[at]) return null;
+  const maqayis = useMaqayisEntry(at);
+  if (!maqayis) return null;
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.lexicon} title="من المعجم" sub={MAQAYIS_BOOK} open={topic('/lexicon', 'افتح المعجم')} palette={palette} />} actions={save} share={false}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}><MaqayisCard found={maqayisEntry(maqayis, at)} palette={palette} /></View>
+      <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}><MaqayisCard found={maqayis} palette={palette} /></View>
     </Post>
   );
 }

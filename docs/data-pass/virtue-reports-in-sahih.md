@@ -1,6 +1,6 @@
 # Virtue reports that may be in the Sahihayn
 
-Owner rule (2026-12-13): when the editor's note gives a report's number in al-Bukhari or Muslim, the report is shown in the Sahih's words, whatever the wording. A report from any other book stays in al-Dhahabi's words. `appPeople` does this when a report told with its chain ends at a note mark whose note names the number. The virtues below still show al-Dhahabi's words because their own note gives no number in that form, but a note on the same or the next page does. An example is Salamah ibn al-Akwa''s story, whose note says only «رقم (١٨٠٧) في الجهاد» after naming Muslim earlier. Read each line. If the number is the report's own, add it to `sayings` in `shared/data/tarajim/virtueSahih.json`.
+Owner rule (2026-12-13): when the editor's note gives a report's number in al-Bukhari or Muslim, the report is shown in the Sahih's words, whatever the wording. A report from any other book stays in al-Dhahabi's words. `appPeople` does this when a report told with its chain ends at a note mark whose note names the number. The virtues below still show al-Dhahabi's words because their own note gives no number in that form, but a note on the same or the next page does. An example is Salamah ibn al-Akwa''s story, whose note says only «رقم (١٨٠٧) في الجهاد» after naming Muslim earlier. Read each line. If the number is the report's own, add it to `sayings` in `data/graph/decisions/virtueSahih.json`.
 
 | person | virtue id | numbers in the notes |
 |---|---|---|

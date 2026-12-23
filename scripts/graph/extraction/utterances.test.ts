@@ -23,7 +23,7 @@ it('attests every selected excerpt without turning attribution into an edge and 
   const {utterances}=await loadCatalog();
   const graph=utteranceLayer();
   expect(graph.witnesses!.map(w=>w.payload)).toEqual(selections(utterances));
-  verify(graph,graph);
+  verify(graph);
   expect(graph.relations).toEqual([]);
   expect(sourceGraph(graph,'sahih').entities).toEqual([]);
   expect(sourceGraph(graph,'siyar').entities).toEqual(graph.entities);
@@ -35,7 +35,7 @@ it('attests every selected excerpt without turning attribution into an edge and 
     selected.textArabic.value.split('\n...\n').map(s=>s.replace(/\s+/gu,' ')));
   p.excerpts[0][0].text+=' وفيها يقول';
   witness.hash=digest(canonical(p));
-  expect(()=>verify(graph,graph)).toThrow(/utterance selection/);
+  expect(()=>verify(graph)).toThrow(/utterance selection/);
 });
 
 function selections(records:readonly CatalogUtterance[]){

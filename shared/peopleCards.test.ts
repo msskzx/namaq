@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import peopleJson from './data/tarajim/people.json';
-import battlesJson from './data/battles/battles.json';
-import storiesJson from './data/events/stories.json';
+import { allPeople } from './peopleDirectory';
+const peopleJson = allPeople();
+import { BATTLES } from './history';
+const battlesJson = BATTLES;
+import { allStories } from './history';
+const storiesJson = allStories();
 import type { AppBattle } from './battles/battle';
 import type { AppPerson } from './tarajim';
 import { peopleGraph, type TieKind } from './tarajimGraph';

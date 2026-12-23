@@ -10,7 +10,7 @@ import Button from '@/ui/Button';
 import Folded from '@/ui/Folded';
 import Reference from '@/ui/Reference';
 import { type Palette } from '@/lib/theme';
-import { FORTY, rajabChapters, shamelaPage } from '@/lib/hadith';
+import { fortyCollection, useRajabChapter, shamelaPage } from '@/lib/hadith';
 import IbnRajab from '@/components/IbnRajab';
 import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import Card from '@/ui/Card';
@@ -25,8 +25,8 @@ const body = (palette: Palette) => ({ color: palette.ink, fontSize: 19, lineHeig
 const sectionHead = (palette: Palette) => ({ color: palette.ink, fontSize: 18, textAlign: 'right' as const });
 const pagesName = (pages: number[]) => (pages.length > 1 ? `ص ${num(pages[0])}–${num(pages[pages.length - 1])}` : `ص ${num(pages[0])}`);
 
-function Cite({ book, place, url, palette }: { book: keyof typeof FORTY.books; place: string; url: string; palette: Palette }) {
-  const { title, edition } = FORTY.books[book];
+function Cite({ book, place, url, palette }: { book: keyof ReturnType<typeof fortyCollection>['books']; place: string; url: string; palette: Palette }) {
+  const { title, edition } = fortyCollection().books[book];
   return <Reference sources={[{ line: title, quotes: [{ text: '', cite: place, url }], places: [place], editions: [edition] }]} palette={palette} />;
 }
 
@@ -40,7 +40,7 @@ function Record({ record, palette, open }: { record: FortyRecord; palette: Palet
   return (
     <View style={{ gap: 10 }}>
       {open ? <OpenPart {...open}>{words}</OpenPart> : words}
-      <Cite book={record.book} place={`${recordName(record, num, FORTY.books)}، ج ${num(record.volume)}، ${pagesName(record.pages)}`}
+      <Cite book={record.book} place={`${recordName(record, num, fortyCollection().books)}، ج ${num(record.volume)}، ${pagesName(record.pages)}`}
         url={shamelaPage(record.book, record.shamela)} palette={palette} />
     </View>
   );
@@ -51,7 +51,7 @@ function BookRecords({ title, records, head, palette }: { title: string; records
   const [first, ...rest] = records;
   const book = first.book;
   if (isSahihSlug(book)) {
-    const name = recordName({ book, number: first.number }, num, FORTY.books);
+    const name = recordName({ book, number: first.number }, num, fortyCollection().books);
     const open = () => openSahih(book, first.number);
     return (
       <>
@@ -69,7 +69,7 @@ function BookRecords({ title, records, head, palette }: { title: string; records
     <SharedCard uncapped="home" palette={palette} gap={10} shareHead={head} shareLabel={`شارك ما ${title}`}>
       <Record record={first} palette={palette} />
       {rest.length > 0 && (
-        <Folded credit={`مواضع أخرى في ${FORTY.books[first.book].title} (${num(rest.length)})`} palette={palette}>
+        <Folded credit={`مواضع أخرى في ${fortyCollection().books[first.book].title} (${num(rest.length)})`} palette={palette}>
           {rest.map((record, i) => (
             <View key={`${record.number}-${i}`} style={{ gap: 6, marginTop: 6 }}>
               <Record record={record} palette={palette} />
@@ -83,10 +83,10 @@ function BookRecords({ title, records, head, palette }: { title: string; records
 }
 
 const gradePlace = (grade: FortyGrade) => {
-  const book = FORTY.books[grade.book];
+  const book = fortyCollection().books[grade.book];
   if (grade.book === 'nawawi') return `${book.title}، ${pagesName(grade.pages)}`;
   if (grade.book === 'ibnrajab') return `${book.title}، ${num(grade.volume)}/ ${num(grade.pages[0])}${grade.pages.length > 1 ? `–${num(grade.pages[grade.pages.length - 1])}` : ''}`;
-  return `${recordName({ book: grade.book, number: grade.number! }, num, FORTY.books)}، ج ${num(grade.volume)}، ${pagesName(grade.pages)}`;
+  return `${recordName({ book: grade.book, number: grade.number! }, num, fortyCollection().books)}، ج ${num(grade.volume)}، ${pagesName(grade.pages)}`;
 };
 
 const GRADE_LINES = 5;
@@ -122,7 +122,7 @@ function Compiled({ entry, head, palette }: { entry: FortyEntry; head: React.Rea
   return (
     <SharedCard uncapped="home" palette={palette} gap={8} shareHead={head} shareLabel={`شارك ${entry.heading}`} saves={{ kind: 'hadith', item: String(entry.n), text: entry.heading }}>
       <Preserved passage={compiledWords(entry)} quran={palette.quote} style={body(palette)} />
-      <Cite book={key} place={`${FORTY.books[key].title}، ${where}`} url={shamelaPage(key, entry.shamela)} palette={palette} />
+      <Cite book={key} place={`${fortyCollection().books[key].title}، ${where}`} url={shamelaPage(key, entry.shamela)} palette={palette} />
     </SharedCard>
   );
 }
@@ -130,7 +130,7 @@ function Compiled({ entry, head, palette }: { entry: FortyEntry; head: React.Rea
 export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; palette: Palette; jibril?: React.ReactNode }) {
   const linked = useLinked();
   const books = bookRecords(entry);
-  const chapter = rajabChapters().find(item => item.n === entry.n);
+  const chapter = useRajabChapter(entry.n);
   const head = <ShareHead title={entry.heading} sub={fromCompanion(entry.companion)} palette={palette} />;
   return <>
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, textAlign: 'right' }}>{entry.heading}</Text>
@@ -142,7 +142,7 @@ export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; pal
     </Card>
     {jibril}
     {entry.grades && <Grades grades={entry.grades} head={head} palette={palette} />}
-    {books.map(({ book, records }) => <BookRecords key={book} title={`في ${FORTY.books[book].title}`} records={records} head={head} palette={palette} />)}
+    {books.map(({ book, records }) => <BookRecords key={book} title={`في ${fortyCollection().books[book].title}`} records={records} head={head} palette={palette} />)}
     {chapter && (
       <>
         <Text accessibilityRole="header" style={sectionHead(palette)}>من شرح ابن رجب</Text>

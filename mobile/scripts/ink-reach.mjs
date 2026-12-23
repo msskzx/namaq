@@ -11,6 +11,7 @@ const TEXT_FILE = /\.(ts|tsx|json)$/;
 const MEASURE_SIZE = 1000;
 
 function* filesUnder(dir) {
+  if (statSync(dir).isFile()) { yield dir; return; }
   for (const name of readdirSync(dir)) {
     if (name === 'node_modules' || name.startsWith('.')) continue;
     const path = join(dir, name);

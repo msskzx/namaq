@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // Carried, not cited. His entry has him settle at al-Mada'in after Qadisiyyah
@@ -6,7 +7,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const fathCtesiphon = {
   kind: 'BATTLE',
   slug: 'fath-ctesiphon',
-  name: 'فتح المدائن',
+  name: names['fath-ctesiphon'],
   place: { value: 'ctesiphon', claims: legacyUnreviewed },
   nameTransliterated: 'Conquest of Ctesiphon',
   fields: {
