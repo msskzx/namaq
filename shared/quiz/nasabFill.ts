@@ -4,7 +4,7 @@ import { gapLine } from '../tarajimLine';
 import { shuffle, type Random } from './random';
 import { nasabFathers as fathers, nasabFillIds as fillIds, fillOf, bySlugOf, wrongOf, type Fill } from './lineagePool';
 import { BOX_ASKED as ASKED, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 
 
 export const TARAJIM_NASAB_FILL = 'TARAJIM_NASAB_FILL';
@@ -17,7 +17,7 @@ export const nasabFillIds = (people: AppPerson[] = allPeople()) => fillIds(peopl
 const storedFills = new Map<string, Fill>();
 function storedFill(slug: string) {
   let fill = storedFills.get(slug);
-  if (!fill) storedFills.set(slug, (fill = fillOf(bySlugOf(allPeople()).get(slug)!, allPeople(), POOLS.nasabFathers)!));
+  if (!fill) storedFills.set(slug, (fill = fillOf(bySlugOf(allPeople()).get(slug)!, allPeople(), pool('nasabFathers'))!));
   return fill;
 }
 
@@ -51,6 +51,6 @@ export const tarajimNasabFill: ChoiceKind = {
   id: TARAJIM_NASAB_FILL,
   name: TARAJIM_NASAB_FILL_NAME,
   party: true,
-  questions: (_scope, _difficulty, random, limit = Infinity) => shuffle(POOLS.nasabFill, random).slice(0, limit).map(id => nasabFillQuestion(id, allPeople(), random)),
-  count: () => POOLS.nasabFill.length,
+  questions: (_scope, _difficulty, random, limit = Infinity) => shuffle(pool('nasabFill'), random).slice(0, limit).map(id => nasabFillQuestion(id, allPeople(), random)),
+  count: () => pool('nasabFill').length,
 };

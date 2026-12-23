@@ -1,0 +1,1 @@
+export { mukhtarDirectory } from './phoneMukhtar';

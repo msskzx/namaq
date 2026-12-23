@@ -1,0 +1,1 @@
+export { groupData } from './phoneQuran';

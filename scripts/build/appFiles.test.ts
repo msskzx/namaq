@@ -1,11 +1,11 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { APP_BOOKS, bookFile } from '../../shared/books';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appImports } from '../ci/testScope.mjs';
 import { APP_FILES, entryFor } from './appFiles';
 
 const ROOT = join(__dirname, '../..');
-const DOWNLOADED = ['data/books', 'data/hadith/sahih'];
 
 const scriptsOf = (dir: string): Record<string, string> => JSON.parse(readFileSync(join(ROOT, dir, 'package.json'), 'utf8')).scripts;
 const ROOT_SCRIPTS = scriptsOf('.');
@@ -13,7 +13,7 @@ const MOBILE_SCRIPTS = scriptsOf('mobile');
 
 const isData = (path: string) => path.endsWith('.json') || path.startsWith('shared/data/');
 const read = [...(appImports(ROOT) as Set<string>)].filter(isData);
-const downloaded = DOWNLOADED.flatMap(dir => readdirSync(join(ROOT, dir)).filter(name => name.endsWith('.json')).map(name => `${dir}/${name}`));
+const downloaded = APP_BOOKS.filter(book => !book.builtIn).map(book => bookFile(book.id));
 const appFiles = [...read, ...downloaded].sort();
 
 describe('every file the app reads', () => {

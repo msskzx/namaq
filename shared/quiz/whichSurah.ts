@@ -1,3 +1,4 @@
+import { once } from '../once';
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
@@ -8,7 +9,7 @@ import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 import { mushafSource } from './sources';
 import { SURAH_NAMES } from '../quran/surahNames';
 import { SURAHS } from '../quran/words';
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 
 export const WHICH_SURAH = 'SURAH';
 const CHOICES = 4;
@@ -22,14 +23,13 @@ import {surahPool,type Alike} from './surahPool';
 export {namesItsSurah,type WhichSurahPool} from './surahPool';
 export const whichSurahPool=()=>surahPool(corpus.ayat,quizTrees());
 
-const POOL = POOLS.whichSurah;
 let ayatMap: Map<string, BranchAyah> | undefined;
 const ayatOf = () => (ayatMap ??= new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah])));
-const alikeOf = (key: string): Alike[] => (POOL.alike[key] ?? []).map(([other, share]) => ({ key: other, share }));
-const ASKED = new Set(POOL.asked);
+const alikeOf = (key: string): Alike[] => (pool('whichSurah').alike[key] ?? []).map(([other, share]) => ({ key: other, share }));
+const askedKeys = once(() => new Set(pool('whichSurah').asked));
 
 const levelOf = (key: string): Difficulty => {
-  const nearest = POOL.alike[key]?.[0];
+  const nearest = pool('whichSurah').alike[key]?.[0];
   return !nearest ? 'easy' : nearest[1] >= HARD_FROM ? 'hard' : 'medium';
 };
 
@@ -101,7 +101,7 @@ const scopes = new Map<string, ReturnType<typeof scopedAyat>>();
 function scopedAyat(scope: ChoiceScope) {
   const scoped = [...filteredAyat(ayatOf(), scope.filters, scope.range).values()];
   const allowed = new Set(scoped.map(ayah => surahOf(ayah.key)));
-  return { allowed, asked: allowed.size < 2 ? [] : scoped.filter(ayah => ASKED.has(ayah.key)) };
+  return { allowed, asked: allowed.size < 2 ? [] : scoped.filter(ayah => askedKeys().has(ayah.key)) };
 }
 
 function candidates(asked: BranchAyah[], difficulty: Difficulty, random: Random) {

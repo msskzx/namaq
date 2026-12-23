@@ -1,12 +1,12 @@
 // see docs/plans/language-quizzes.md
-import data from '../data/lexicon/mukhtar';
+import { mukhtarDirectory } from '../lexicon/directory';
 import { markless } from '../quran/normalize';
 import { mukhtarFold } from '../lexicon/mukhtar';
 import { shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
 import { bareWord, source, unstore, type Pair } from './lexiconPairs';
 import { spelledIn } from './lexiconRoot';
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 
 export { PLURALS } from './lexiconScan';
@@ -17,7 +17,7 @@ export const LEXICON_PLURAL_NAME = 'ما جمعها؟';
 export const CHOICES = 4;
 
 let pairs: Pair[] | undefined;
-export const pluralPairs = () => (pairs ??= POOLS.lexicon.pluralOf.map(unstore));
+export const pluralPairs = () => (pairs ??= pool('lexicon').pluralOf.map(unstore));
 export const pluralsIn = (pair: Pair) => [...pair.other.matchAll(/\(([^()]+)\)/gu)].map(each => each[1]);
 
 const definite = (pair: Pair) => /^ال/u.test(markless(pluralsIn(pair)[0]).bare);
@@ -31,7 +31,7 @@ function question(pair: Pair, random: Random): ChoiceQuestion {
     if (wrong.length === CHOICES - right.length) break;
     if (other.at === pair.at || taken.has(bareWord(other.word)) || definite(other) !== definite(pair)) continue;
     const plural = shuffle(pluralsIn(other), random)[0];
-    if (taken.has(bareWord(plural)) || spelledIn(mukhtarFold(data.entries[pair.at][0]), mukhtarFold(plural))) continue;
+    if (taken.has(bareWord(plural)) || spelledIn(mukhtarFold(mukhtarDirectory().entry(pair.at).heading), mukhtarFold(plural))) continue;
     taken.add(bareWord(other.word));
     taken.add(bareWord(plural));
     wrong.push([plural, other]);

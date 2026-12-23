@@ -23,15 +23,24 @@ type HeadingRow = { kitab: number; title: string; bab: number; heading: string; 
 const reportSql = `SELECT r.n, r.ref, e.record
   FROM report_number r JOIN evidence e ON r.ref = e.id`;
 
-export function graphHadith(db: GraphDb, book: SahihSlug) {
-  function readReport({ n, ref, record }: ReportRow) {
-    const { witness }: { witness: { id: string; payload: HadithReport } } = JSON.parse(record);
-    const report = witness.payload;
-    if (witness.id !== ref || report.edition.slug !== book || !holdsNumber(report.hadith, n)) {
-      throw Error('Mismatched hadith ' + book + ' ' + n);
-    }
-    return report;
+function checkedReport(book: SahihSlug, { n, ref, record }: ReportRow) {
+  const { witness }: { witness: { id: string; payload: HadithReport } } = JSON.parse(record);
+  const report = witness.payload;
+  if (witness.id !== ref || report.edition.slug !== book || !holdsNumber(report.hadith, n)) {
+    throw Error('Mismatched hadith ' + book + ' ' + n);
   }
+  return report;
+}
+
+export type ReportLookup = { getFirstSync<T>(sql: string, ...args: (string | number)[]): T | null };
+
+export function reportNow(db: ReportLookup, book: SahihSlug, n: number) {
+  const row = db.getFirstSync<ReportRow>(reportSql + ' WHERE r.book = ? AND r.n = ?', book, n);
+  return row ? checkedReport(book, row) : undefined;
+}
+
+export function graphHadith(db: GraphDb, book: SahihSlug) {
+  const readReport = (row: ReportRow) => checkedReport(book, row);
 
   function readChapter({ n, record }: ChapterRow) {
     const chapter: HadithChapter = JSON.parse(record);
@@ -52,7 +61,8 @@ export function graphHadith(db: GraphDb, book: SahihSlug) {
   async function index() {
     const first = await db.getFirstAsync<ReportRow>(reportSql + ' WHERE r.book = ? ORDER BY r.n LIMIT 1', book);
     if (!first) throw Error('Missing Sahih edition ' + book);
-    return { ...readReport(first).edition, kitabs: (await kitabs()).map(row => row.kitab) };
+    const chapters = await kitabs();
+    return { ...readReport(first).edition, kitabs: chapters.map(row => row.kitab), numbers: chapters.flatMap(row => row.numbers) };
   }
 
   async function report(n: number) {
@@ -66,6 +76,16 @@ export function graphHadith(db: GraphDb, book: SahihSlug) {
       WHERE s.book = ? AND s.kitab = ? AND s.route = 0
       ORDER BY s.position LIMIT ? OFFSET ?`, book, kitabNumber, limit, offset);
     return rows.map(readReport);
+  }
+
+  async function section(kitabNumber: number, bab: number) {
+    const chapter = await kitab(kitabNumber);
+    if (!chapter?.kitab.babs[bab]) throw Error('Missing bab ' + kitabNumber + ' ' + bab);
+    const rows = await db.getAllAsync<ReportRow>(reportSql + `
+      JOIN route_search s ON r.book = s.book AND r.n = s.n
+      WHERE s.book = ? AND s.kitab = ? AND s.bab = ? AND s.route = 0
+      ORDER BY s.position`, book, kitabNumber, bab);
+    return { said: chapter.said[bab], hadith: rows.map(row => readReport(row).hadith) };
   }
 
   async function headings(query: string, limit = Infinity) {
@@ -95,5 +115,5 @@ export function graphHadith(db: GraphDb, book: SahihSlug) {
     book, JSON.stringify(words), limit, offset);
   }
 
-  return { index, kitab, kitabs, report, reports, headings, search };
+  return { index, kitab, kitabs, report, reports, section, headings, search };
 }

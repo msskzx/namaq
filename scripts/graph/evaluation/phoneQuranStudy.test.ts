@@ -1,19 +1,38 @@
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
 import { quranStudyReader } from '../../../mobile/src/lib/graph/quranStudy';
+import { wordsOnly } from '../../../shared/quran/quranText/ayahWords';
+import { buildMeanings } from '../../quran/buildGharib';
+import { skeleton } from '../../quran/irabUkbari';
+import { loadQuran } from '../../../mobile/src/lib/loadQuran';
+import { branchData, printedPages } from '../../../shared/quran/studyData.native';
+import { groupData } from '../../../shared/quran/groupData.native';
+import { wordData } from '../../../shared/quran/wordData.native';
+import { wordKeys } from '../../../shared/quran/wordKeys.native';
+import { gharibData } from '../../../shared/quran/gharibData.native';
+import { gharibMarks } from '../../../shared/quran/gharibMarks.native';
+import { reviewData } from '../../../shared/quran/reviewData.native';
+import { readingData, sadiText } from '../../../shared/quran/editionData.native';
+import { sadiPassages } from '../../../src/lib/knowledge/domains/tafsir';
 import verdicts from '../../../shared/data/quran/branchVerdicts.json';
 import source from '../../../shared/quran/mutashabih/evidence.json';
-import { ayahIndex } from '../../../src/lib/knowledge/domains/quran';
-import { writeQuran } from '../assembly/phoneQuran';
+import { ayahIndex, mushafLayout } from '../../../src/lib/knowledge/domains/quran';
+import { writeGharibWords, writeQuran } from '../assembly/phoneQuran';
 import { nodeGraphDb } from './nodeGraphDb';
 
 it('keeps branch references, reviewed omissions, word positions and attributed comparisons with the selected verses', async () => {
   const db = new DatabaseSync(':memory:');
   try {
     db.exec(`CREATE TABLE ayah(address TEXT PRIMARY KEY, surah INTEGER, verse INTEGER, page INTEGER, ref TEXT);
-      CREATE TABLE evidence(id TEXT PRIMARY KEY, record TEXT)`);
+      CREATE TABLE evidence(id TEXT PRIMARY KEY, record TEXT);
+      CREATE TABLE mushaf_page(page INTEGER PRIMARY KEY, record TEXT)`);
     const verse = db.prepare('INSERT INTO ayah VALUES (?, ?, ?, ?, ?)');
     const evidence = db.prepare('INSERT INTO evidence VALUES (?, ?)');
+    const page = db.prepare('INSERT INTO mushaf_page VALUES (?, ?)');
+    const layout = mushafLayout();
+    for (const row of layout.pages) page.run(row.page, JSON.stringify(row));
+    const passages = sadiPassages();
+    for (const payload of passages.toReversed()) evidence.run(payload.id, JSON.stringify({ witness: { payload } }));
     const index = ayahIndex();
     for (const payload of [...index.values()].reverse()) {
       verse.run(payload.address, ...payload.address.split(':').map(Number), payload.start.page, payload.id);
@@ -23,17 +42,33 @@ it('keeps branch references, reviewed omissions, word positions and attributed c
     expect(() => writeQuran(db)).toThrow('Quran morphology does not match');
     db.exec('ROLLBACK TO incomplete; RELEASE incomplete');
     writeQuran(db);
-    const reader = quranStudyReader(nodeGraphDb(db));
-    const { ayat, trees, subtrees } = await reader.branches();
+    const phone = nodeGraphDb(db);
+    const study = quranStudyReader(phone);
+    const mushaf = [...index.values()].flatMap(({ address, text }) => {
+      const [surah, ayah] = address.split(':').map(Number);
+      return wordsOnly(text.split(' ')).map((token, at) => ({ surah, ayah, text: token, at, skeleton: skeleton(token) }));
+    });
+    const { gharib } = buildMeanings(mushaf, (await study.branches()).ayat);
+    db.prepare("INSERT INTO quran_item VALUES ('gharib', 0, ?)").run(JSON.stringify(gharib));
+    await expect(study.gharib()).rejects.toThrow('Missing or mismatched Gharib edition');
+    writeGharibWords(db, gharib);
+    await loadQuran(phone);
+    expect(gharibData()).toEqual(gharib);
+    expect(gharibMarks().source).toEqual(gharib.source);
+    expect(Object.keys(gharibMarks().words).length).toBeGreaterThan(0);
+    expect(printedPages().map(p => p.juz)).toEqual(layout.pages.map(p => p.juz));
+    expect(sadiText()).toEqual(passages);
+    expect([...readingData()]).toEqual([...index.values()].filter(v => v.variants.length).map(v => [v.address, v.variants]));
+    const { ayat, trees, subtrees } = branchData();
     expect(ayat.map(a => a.key)).toEqual([...index.keys()]);
     const parents = new Set(trees.map(tree => tree.id));
     expect(subtrees.length).toBeGreaterThan(0);
     expect(subtrees.every(s => parents.has(s.parent) && s.keys.every(k => index.has(k)))).toBe(true);
-    expect(await reader.verdicts()).toEqual(verdicts.trees);
-    const quotes = new Map((await reader.groups()).flatMap(g => g.citations.map(c => [c.id, c.quote])));
+    expect(reviewData()).toEqual(verdicts.trees);
+    const quotes = new Map(groupData().flatMap(g => g.citations.map(c => [c.id, c.quote])));
     expect(quotes).toEqual(new Map(source.cases.map(c => [c.id, c.quote])));
-    const words = await reader.words();
-    const keys = await reader.wordKeys();
+    const words = wordData();
+    const keys = wordKeys();
     expect(words.lemmas.length).toBeGreaterThan(0);
     expect(ayat.every(({ key }) => {
       const [s, a] = key.split(':').map(n => Number(n) - 1);

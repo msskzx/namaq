@@ -6,7 +6,7 @@ import type { Difficulty } from './difficulty';
 import { shuffle } from './random';
 import { FORGOT, RECITE_SNIPPET, RECITED, type ChoiceKind, type ChoiceQuestion, type ChoiceScope } from './choiceKinds';
 import { mushafSource } from './sources';
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 
 const EXTRA: Record<Difficulty, number> = { easy: 2, medium: 1, hard: 0 };
 
@@ -21,7 +21,7 @@ let built: Index | undefined;
 
 function index(): Index {
   const all = corpus.ayat as BranchAyah[];
-  return (built ??= { ayat: new Map(all.map(ayah => [ayah.key, ayah])), opening: new Map(POOLS.recite.flatMap((n, at) => n ? [[all[at].key, n]] : [])) });
+  return (built ??= { ayat: new Map(all.map(ayah => [ayah.key, ayah])), opening: new Map(pool('recite').flatMap((n, at) => n ? [[all[at].key, n]] : [])) });
 }
 
 const inScope = (scope: ChoiceScope) => {

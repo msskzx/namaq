@@ -1,0 +1,1 @@
+export { gharibData } from './phoneQuran';

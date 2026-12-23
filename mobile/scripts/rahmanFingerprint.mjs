@@ -1,12 +1,16 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 const repo = new URL('../../', import.meta.url);
 
 export const DRAWN_FROM = [
   'shared/quran/scenes/rahman.ts',
   'shared/quran/scenes/rahmanText.ts',
-  'shared/data/quran/rahmanHadith.json',
+  'shared/quran/scenes/rahmanSlice.ts',
+  'data/hadith/bukhari-numbers.json',
+  'data/hadith/muslim-numbers.json',
+  'data/hadith/sahih-text-decisions.json',
+  'scripts/hadith/buildSahihayn.ts',
   'mobile/src/components/scenes/RahmanPage.tsx',
   'mobile/src/components/scenes/MercyGalaxy.tsx',
   'mobile/src/components/quran/text/AyahFlow.tsx',
@@ -18,16 +22,27 @@ export const DRAWN_FROM = [
   'shared/quran/readerPage.ts',
   'shared/quran/words.ts',
   'shared/quran/tafsirSadiData.ts',
-  'shared/data/quran/words.json',
-  'shared/data/quran/tafsirSadi.json',
-  'shared/data/quran/mutashabih.json',
-  'shared/data/quran/mushaf/',
+  'mobile/src/lib/graph/quran.ts',
+  'mobile/src/lib/graph/quranStudy.ts',
+  'mobile/src/lib/graph/tafsir.ts',
+  'shared/quran/mutashabih/evidence.json',
+  'shared/data/quran/surahs.json',
+  'data/quran/quranic-corpus-morphology-0.4.txt',
+  'scripts/quran/buildMushaf.ts',
+  'scripts/quran/buildTafsirSadi.ts',
+  'scripts/quran/sadiShamela.ts',
+  'scripts/quran/madinaSpelling.json',
+  'scripts/quran/madinaSpelling.ts',
+  'src/lib/quran/lemmas.ts',
+  'scripts/graph/assembly/phoneQuran.ts',
 ];
 
-const filesOf = path => (path.endsWith('/') ? readdirSync(new URL(path, repo)).sort().map(name => path + name) : [path]);
+const sources = ['quran-qcf4-1.1.0', 'kfgqpc-hafs-data-v18', 'quranpedia-tafsir-book-3', 'turath-42', 'turath-1681', 'turath-1727'];
 
 export function rahmanFingerprint() {
   const hash = createHash('sha256');
-  for (const file of DRAWN_FROM.flatMap(filesOf)) hash.update(file).update('\0').update(readFileSync(new URL(file, repo))).update('\0');
+  const lock = JSON.parse(readFileSync(new URL('data/inputs.lock.json', repo), 'utf8'));
+  for (const id of sources) hash.update(id).update('\0').update(lock[id].sha256).update('\0');
+  for (const file of DRAWN_FROM) hash.update(file).update('\0').update(readFileSync(new URL(file, repo))).update('\0');
   return hash.digest('hex').slice(0, 16);
 }

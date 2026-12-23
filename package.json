@@ -73,6 +73,7 @@
     "extraction:discover": "node --import tsx scripts/graph/discovery/discover.ts",
     "extraction:coverage": "node --import tsx scripts/graph/discovery/coverage.ts",
     "glossary:generate": "node --import tsx scripts/glossary/generate.ts",
+    "graph:test-phone": "vitest run --config scripts/graph/evaluation/phone.config.mts",
     "graph:test": "TEST_SCOPE=graph vitest run",
     "graph:lint": "GRAPH_LINT=1 eslint scripts/graph src/lib/knowledge",
     "graph:typecheck": "tsc --noEmit -p scripts/graph/tsconfig.json",

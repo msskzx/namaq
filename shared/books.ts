@@ -21,9 +21,9 @@ export const BOOKS: Book[] = [
 ];
 
 export const APP_BOOKS: Book[] = [
-  ...BOOKS,
+  ...BOOKS.map(book => book.kind === 'hadith' ? { ...book, builtIn: true } : book),
   { id: 'mukhtar', kind: 'lexicon', title: 'مختار الصحاح', by: 'زين الدين الرازي (ت ٦٦٦هـ)', builtIn: true, megabytes: 2.8 },
-  { id: 'maqayis', kind: 'lexicon', title: 'مقاييس اللغة', by: 'ابن فارس (ت ٣٩٥هـ)', builtIn: false, megabytes: 4.5 },
+  { id: 'maqayis', kind: 'lexicon', title: 'مقاييس اللغة', by: 'ابن فارس (ت ٣٩٥هـ)', builtIn: true, megabytes: 4.5 },
 ];
 
 export const BOOK_KINDS: { kind: BookKind; title: string }[] = [
@@ -36,6 +36,8 @@ export const BOOK_KINDS: { kind: BookKind; title: string }[] = [
   { kind: 'hadith', title: 'الحديث' },
   { kind: 'tarajim', title: 'التراجم' },
 ];
+
+export const optInBook = (id: BookId) => id === 'maqayis' || id === 'bukhari' || id === 'muslim';
 
 export const bookOf = (id: BookId) => APP_BOOKS.find(book => book.id === id)!;
 export const isBookId = (value: unknown): value is BookId => APP_BOOKS.some(book => book.id === value);

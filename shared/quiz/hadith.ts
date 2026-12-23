@@ -1,6 +1,6 @@
 import { bare, plain, shownName, chainPool, type ChainAsk } from './chainPool';
 export type { ChainAsk } from './chainPool';
-import fortyData from '../data/hadith/forty.json';
+import { hadithDirectory } from '../hadith/directory';
 import { compilerOf, recordName, type AppForty, type FortyEntry, type FortyRecord, type HadithUnitView } from '../hadith';
 import { SOURCES } from '../sources';
 import { num } from '../quran/arabicNumber';
@@ -8,7 +8,7 @@ import { shuffle, type Random } from './random';
 import { GOES_ON, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { sayingOpening } from '../hadith/fortyText';
 import type { QuizSource } from './sources';
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 
 export const HADITH_NARRATOR = 'HADITH_NARRATOR';
 export const HADITH_NARRATOR_NAME = 'من راوي الحديث؟';
@@ -16,11 +16,8 @@ export const HADITH_COMPLETE = 'HADITH_COMPLETE';
 export const HADITH_COMPLETE_NAME = 'أكمل الحديث';
 const CHOICES = 4;
 
-const FORTY = fortyData as AppForty;
-
-
 const bukhari = (): { entry: FortyEntry; record: FortyRecord }[] =>
-  FORTY.entries.filter(entry => !entry.partial && !entry.source).flatMap(entry =>
+  hadithDirectory().forty.entries.filter(entry => !entry.partial && !entry.source).flatMap(entry =>
     entry.records.filter(record => record.book === 'bukhari' && !record.partial && record.isnadEnd).map(record => ({ entry, record })));
 
 const sayingOf = (record: FortyRecord) => {
@@ -29,12 +26,12 @@ const sayingOf = (record: FortyRecord) => {
   return end > 0 ? text.slice(0, end + 1) : text;
 };
 
-const shamela = (book: keyof AppForty['books'], id: number) => `https://shamela.ws/book/${FORTY.books[book].shamela}/${id}`;
+const shamela = (book: keyof AppForty['books'], id: number) => `https://shamela.ws/book/${hadithDirectory().forty.books[book].shamela}/${id}`;
 export const compiledSource = (entry: FortyEntry): QuizSource => {
   const { book, name } = compilerOf(entry);
-  return { book: FORTY.books[book].title, author: name, at: `${entry.heading}، ص ${num(entry.pages[entry.pages.length - 1])}`, url: shamela(book, entry.shamela) };
+  return { book: hadithDirectory().forty.books[book].title, author: name, at: `${entry.heading}، ص ${num(entry.pages[entry.pages.length - 1])}`, url: shamela(book, entry.shamela) };
 };
-export const recordSource = (record: FortyRecord): QuizSource => ({ book: FORTY.books[record.book].title, at: `رقم ${num(record.number)}${record.route ? ` (${record.route})` : ''}، ج ${num(record.volume)}، ص ${num(record.pages[0])}`, url: shamela(record.book, record.shamela) });
+export const recordSource = (record: FortyRecord): QuizSource => ({ book: hadithDirectory().forty.books[record.book].title, at: `رقم ${num(record.number)}${record.route ? ` (${record.route})` : ''}، ج ${num(record.volume)}، ص ${num(record.pages[0])}`, url: shamela(record.book, record.shamela) });
 const sources = (entry: FortyEntry, record: FortyRecord): QuizSource[] => [recordSource(record), compiledSource(entry)];
 
 function choose(key: string, family: string, promptArabic: string, right: string, wrong: string[], sources: QuizSource[], entry: FortyEntry, random: Random): ChoiceQuestion | null {
@@ -125,14 +122,14 @@ function chainQuestion([which, at, wrong]: ChainAsk, random: Random): ChoiceQues
 }
 
 export const chainQuestions = (random: Random, limit = Infinity): ChoiceQuestion[] =>
-  shuffle(POOLS.hadithChain, random).slice(0, limit).map(ask => chainQuestion(ask, random));
+  shuffle(pool('hadithChain'), random).slice(0, limit).map(ask => chainQuestion(ask, random));
 
 export const hadithChainQuiz: ChoiceKind = {
   id: HADITH_CHAIN,
   name: HADITH_CHAIN_NAME,
   party: true,
   questions: (_scope, _difficulty, random, limit = Infinity) => chainQuestions(random, limit),
-  count: () => POOLS.hadithChain.length,
+  count: () => pool('hadithChain').length,
 };
 
 export function unitSource(unit: Pick<HadithUnitView, 'book' | 'compiler' | 'kitab' | 'bab'>): QuizSource {

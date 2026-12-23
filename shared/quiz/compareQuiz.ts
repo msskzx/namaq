@@ -12,7 +12,7 @@ import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 import { shuffle, type Random } from './random';
 import { citationSource, mushafSource, uniqueSources } from './sources';
 import type { Citation } from '../quran/mutashabih/types';
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 import { mutashabihGroups } from '../quran/mutashabih/data';
 
 
@@ -28,12 +28,11 @@ const citationsOf = (cited: CitedIn[]): Citation[] => cited.map(([group, id]) =>
 
 export const compareEntries=()=>comparePool(stored,wordsOf,quizPieces(),mutashabihGroups(),shownCards);
 
-const ENTRIES = POOLS.compare;
 
 function candidates(scope: ChoiceScope, random: Random): CompareEntry[] {
   const inScope = filteredAyat(ayatOf(), scope.filters, scope.range);
   const byCard = new Map<string, CompareEntry[]>();
-  for (const entry of ENTRIES) if (inScope.has(entry[3]) && inScope.has(entry[4])) byCard.set(entry[1], [...byCard.get(entry[1]) ?? [], entry]);
+  for (const entry of pool('compare')) if (inScope.has(entry[3]) && inScope.has(entry[4])) byCard.set(entry[1], [...byCard.get(entry[1]) ?? [], entry]);
   return shuffle([...byCard.values()], random).map(ways => ways[Math.floor(random() * ways.length)]);
 }
 

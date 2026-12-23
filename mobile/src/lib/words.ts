@@ -1,6 +1,9 @@
-import generated from '@shared/data/quran/words.json';
+import { wordData } from '@shared/quran/wordData';
 import type { WordsData } from '@shared/quran/words';
 
-export const words = generated as unknown as WordsData;
+export const words: WordsData = {
+  get lemmas() { return wordData().lemmas; },
+  get ayat() { return wordData().ayat; },
+};
 
 export const corpusText = (shown: string[]) => shown.filter(word => !word.startsWith('﴿') && word !== '۞');

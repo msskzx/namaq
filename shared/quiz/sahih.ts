@@ -1,26 +1,26 @@
-import bukhari from '../data/hadith/bukhari.json';
-import muslim from '../data/hadith/muslim.json';
+import { once } from '../once';
+import { hadithDirectory } from '../hadith/directory';
 import { chapterAsks } from './chapterAsks';
 import { num } from '../quran/arabicNumber';
 import type { SahihIndex, SahihKitab } from '../sahih';
 import { babWords } from '../hadith/reportText';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 
 export const SAHIH_KITAB = 'SAHIH_KITAB';
 export const SAHIH_KITAB_NAME = 'في أيّ كتاب؟';
 const CHOICES = 4;
-const BOOKS = [bukhari, muslim] as SahihIndex[];
+const books = (): SahihIndex[] => Object.values(hadithDirectory().indexes);
 
 const label = (kitab: SahihKitab) => kitab.title.replace(/[ً-ْٰ]/g, '').replace(/[.،]+$/, '').trim();
 
 export type { SahihAsk } from './chapterAsks';
-export const sahihKitabAsks = () => chapterAsks(BOOKS);
+export const sahihKitabAsks = () => chapterAsks(books());
 
-const ASKS = BOOKS.flatMap(book => POOLS.sahihKitab[book.slug].map(ask => ({ book, ask })));
+const asks = once(() => books().flatMap(book => pool('sahihKitab')[book.slug].map(ask => ({ book, ask }))));
 
-function question({ book, ask: [n, i, ...kept] }: (typeof ASKS)[number], random: Random): ChoiceQuestion {
+function question({ book, ask: [n, i, ...kept] }: ReturnType<typeof asks>[number], random: Random): ChoiceQuestion {
   const kitab = book.kitabs.find(each => each.n === n)!;
   const bab = kitab.babs[i];
   const wrong = book.kitabs.filter(other => other !== kitab && !kept.includes(other.n));
@@ -40,7 +40,7 @@ function question({ book, ask: [n, i, ...kept] }: (typeof ASKS)[number], random:
 }
 
 export function sahihKitabQuestions(random: Random, limit = Infinity): ChoiceQuestion[] {
-  return shuffle(ASKS, random).slice(0, limit).map(asked => question(asked, random));
+  return shuffle(asks(), random).slice(0, limit).map(asked => question(asked, random));
 }
 
 export const sahihKitabQuiz: ChoiceKind = {
@@ -48,5 +48,5 @@ export const sahihKitabQuiz: ChoiceKind = {
   name: SAHIH_KITAB_NAME,
   party: true,
   questions: (_scope, _difficulty, random, limit = Infinity) => sahihKitabQuestions(random, limit),
-  count: () => ASKS.length,
+  count: () => asks().length,
 };

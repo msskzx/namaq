@@ -4,7 +4,7 @@ import { markless } from '../quran/normalize';
 
 import { shuffle, type Random } from './random';
 import { source, unstore, type Pair } from './lexiconPairs';
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { VOWELS, type Vowel, vowelsSaid } from './lexiconScan';
 export { VOWELS, type Vowel, MEANING, spellsRoot, opensClause, plainWord, plainMeaning, otherReading, vowelsSaid } from './lexiconScan';
@@ -15,7 +15,7 @@ export const LEXICON_VOWEL_NAME = 'كيف يُضبط؟';
 const LABEL: Record<Vowel, string> = { فتح: 'بالفتح', كسر: 'بالكسر', ضم: 'بالضم' };
 
 let vowelled: Pair[] | undefined;
-export const vowelPairs = () => (vowelled ??= POOLS.lexicon.vowel.map(unstore));
+export const vowelPairs = () => (vowelled ??= pool('lexicon').vowel.map(unstore));
 
 const ownOf = (pair: Pair) => markless(pair.word).bare.slice(2);
 

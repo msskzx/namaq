@@ -1,0 +1,1 @@
+export { wordKeys } from './phoneQuran';

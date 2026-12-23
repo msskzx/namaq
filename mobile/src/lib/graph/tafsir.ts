@@ -30,9 +30,9 @@ const inBookOrder = " ORDER BY json_extract(record,'$.witness.payload.ordinal')"
 
 function passageOf({ record }: { record: string }): SadiPassage {
   const passage: SadiPassage = JSON.parse(record).witness.payload;
-  const { surah, from, to, first, last } = passage;
+  const { surah, from, to, first, last, text } = passage;
   const key = JSON.stringify(['COMMENTARY', 'sadi', ...[surah, from, to, first, last].map(String)]);
-  if (passage.id !== key || !passage.text.trim()) throw Error('Invalid tafsir passage ' + key);
+  if (passage.id !== key || !text.trim()) throw Error('Invalid tafsir passage ' + key);
   return passage;
 }
 

@@ -1,19 +1,12 @@
 // A hadith on a person's page in the Sahih's words (owner, 2026-11-25): where the Siyar's editor says in his note that
 // al-Bukhari or Muslim gives the report («أخرجه البخاري (٤٠٥٨)»), the fact is shown as the Sahih prints it, the route
 // closest to the Siyar's words open and the others the note names closed under it; al-Dhahabi's page stays its reference.
-import { readFileSync } from 'node:fs';
-import { chainRest, findHadith, plainText, type SahihRoute, type SahihText } from '@shared/sahih';
+import { chainRest, findHadith, plainText, type SahihRoute } from '@shared/sahih';
 import type { SahihQuote } from '@shared/tarajim';
 import { loadStorePage } from '../history/sourceStore';
-import type { SahihBook } from '../catalog/sahihText';
+import { sahihBook, type SahihBook } from '../catalog/sahihText';
 import { locateSpanRecord } from './render';
 import type { WorkFolder } from './types';
-
-const books = new Map<SahihBook, SahihText>();
-const book = (name: SahihBook) => {
-  if (!books.has(name)) books.set(name, JSON.parse(readFileSync(`data/hadith/sahih/${name}.json`, 'utf8')) as SahihText);
-  return books.get(name)!;
-};
 
 const DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const number = (text: string) => Number(text.replace(/[٠-٩]/g, (d) => String(DIGITS.indexOf(d))));
@@ -133,7 +126,7 @@ export interface SahihMatch { book: SahihBook; n: number; route: number; share: 
 
 /** Each route of a hadith number, scored against the fact's words; the best of them. */
 function bestRoute(name: SahihBook, n: number, fact: string): SahihMatch | undefined {
-  const found = findHadith(book(name), n);
+  const found = findHadith(sahihBook(name), n);
   return found && matchRoutes(name, n, fact, found.hadith.routes);
 }
 
@@ -156,7 +149,7 @@ export function sahihByNumber(name: SahihBook, n: number, fact: string): SahihQu
 
 /** A route as the person page shows it: its chain folded, the last narrator on and the words, and where it is printed. */
 export function quoteOf(found: SahihMatch): SahihQuote {
-  const hadith = findHadith(book(found.book), found.n)!.hadith;
+  const hadith = findHadith(sahihBook(found.book), found.n)!.hadith;
   return routeQuote(found, hadith.routes[found.route]);
 }
 

@@ -1,0 +1,1 @@
+export { hadithDirectory } from './phoneDirectory';

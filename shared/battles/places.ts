@@ -1,6 +1,5 @@
 import type { AppCite } from './battle';
 import type { LonLat } from './map';
-import placesJson from '../data/places.json';
 
 export type Place = { name: string; at: LonLat; refs: AppCite[] };
 
@@ -10,7 +9,7 @@ export const SHURRAB = 'المعالم الأثيرة في السنة والسي
 export const LUGHA = 'مجلة لغة العرب';
 export { GEONAMES } from './geonames';
 
-export const PLACES = placesJson as unknown as Record<string, Place>;
+export { PLACES } from '../history';
 
 export const LANDMARKS = ['madinah', 'makkah', 'damascus', 'jerusalem', 'ctesiphon'] as const;
 

@@ -1,3 +1,4 @@
+import type { GharibData, GharibWordsData } from '../../../../shared/quran/gharib';
 import type { BranchAyah } from '../../../../shared/quran/branches';
 import type { BranchVerdict, BranchVerdicts } from '../../../../shared/quran/branchRules';
 import type { Stored } from '../../../../shared/quran/mutashabih/groupText';
@@ -25,6 +26,12 @@ export function quranStudyReader(db: GraphDb) {
   }
 
   return {
+    async gharib() {
+      const [book] = await items<GharibData>('gharib');
+      const [marks] = await items<GharibWordsData>('gharibWords');
+      if (!book?.entries.length || book.source.sha !== marks?.source.sha) throw Error('Missing or mismatched Gharib edition');
+      return { book, marks };
+    },
     async branches() {
       const rows = await db.getAllAsync<{ address: string; page: number; branch: string }>(
         'SELECT address, page, branch FROM ayah ORDER BY surah, verse');

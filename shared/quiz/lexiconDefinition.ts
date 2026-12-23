@@ -5,7 +5,7 @@ import { shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
 import { bareWord, source, unstore, type Pair } from './lexiconPairs';
 
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 
 export const LEXICON_DEFINITION = 'LEXICON_DEFINITION';
@@ -16,7 +16,7 @@ const CHOICES = 4;
 const HALF = 0.5;
 
 let pairs: Pair[] | undefined;
-export const definitionPairs = () => (pairs ??= POOLS.lexicon.definition.map(unstore));
+export const definitionPairs = () => (pairs ??= pool('lexicon').definition.map(unstore));
 
 export const contentWords = (text: string) => new Set(markless(text).bare.split(/\s+/u).map(word => word.replace(/^(?:وال|بال|كال|فال|ال|و)/u, '')).filter(word => word.length > 2 && !COMMON.has(word)));
 const headOf = (pair: Pair) => markless(pair.word).bare.slice(2);

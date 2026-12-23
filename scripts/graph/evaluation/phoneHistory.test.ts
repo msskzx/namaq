@@ -44,11 +44,13 @@ it('keeps competing years and both directions of a qualified roster account', ()
     years, roster: [{ person: 'p', edges: ['r'] }], moments: [],
   }));
   const event = await reader.byId('e');
+  expect((await reader.all()).events).toEqual([event]);
   expect(event?.years).toEqual(years);
   expect(event?.links).toEqual(await reader.links('p'));
   expect(event?.links[0].qualifiers[0].evidence).toEqual(['b']);
   db.exec("DELETE FROM citation WHERE property='side'");
   await expect(reader.byId('e')).rejects.toThrow('Missing history citation');
+  await expect(reader.all()).rejects.toThrow('Missing history citation');
 }));
 
 it('opens the selected alternate passage at its printed offset and rejects unattested text', () => history(async db => {
@@ -64,8 +66,10 @@ it('opens the selected alternate passage at its printed offset and rejects unatt
   });
   db.prepare("INSERT INTO story VALUES ('e',0,'باب','[]','خبر قول',NULL,?)").run(JSON.stringify(reports));
   const reader = graphStories(nodeGraphDb(db));
+  expect(await reader.all()).toEqual([await reader.byId('e')]);
   expect((await reader.search('خبر'))[0].moment).toBe('0');
   expect((await reader.moment('e', '1'))?.moment.text).toBe('قول');
   db.exec('DELETE FROM citation WHERE ordinal=1');
   await expect(reader.byId('e')).rejects.toThrow('Unattested story');
+  await expect(reader.all()).rejects.toThrow('Unattested story');
 }));

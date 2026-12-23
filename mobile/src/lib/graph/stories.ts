@@ -77,44 +77,89 @@ export function graphStories(db: GraphDb) {
     return row ? header(row) : undefined;
   }
 
-  async function hadithSource({ event, report, route, start, end, sourceHash, quote }: Printed) {
-    const link = await db.getFirstAsync<{ id: string }>(
-      "SELECT id FROM relation WHERE source = ? AND target = ? AND kind = 'TOLD_IN'", event, report,
-    );
+  function checkedRoute({ report, route, start, end, sourceHash, quote }: Printed, edge: string | null, record: Witness<Hadith>) {
     const ref = JSON.stringify(['canonical', report]);
-    const { witness: { payload } } = await evidence<Witness<Hadith>>(db, ref);
+    const { payload } = record.witness;
     const printed = payload.hadith.routes[route];
-    if (!link || payload.id !== report || payload.source.hash !== sourceHash || printed?.text.slice(start, end) !== quote) {
-      throw Error('Detached story report ' + report);
-    }
-    return { edge: link.id, ref, edition: payload.edition, number: payload.hadith.n, pages: printed.pages,
+    if (!edge || record.witness.id !== ref || payload.id !== report || payload.source.hash !== sourceHash ||
+        printed?.text.slice(start, end) !== quote) throw Error('Detached story report ' + report);
+    return { edge, ref, edition: payload.edition, number: payload.hadith.n, pages: printed.pages,
       volume: printed.volume, shamela: printed.shamela };
   }
 
-  async function open(story: StoryHeader, selection: Selection) {
+  async function hadithSource(source: Printed) {
+    const link = await db.getFirstAsync<{ id: string }>(
+      "SELECT id FROM relation WHERE source = ? AND target = ? AND kind = 'TOLD_IN'", source.event, source.report,
+    );
+    const ref = JSON.stringify(['canonical', source.report]);
+    return checkedRoute(source, link?.id ?? null, await evidence<Witness<Hadith>>(db, ref));
+  }
+
+  async function roleSource(id: string) {
+    const { witness: { payload } } = await evidence<Witness<Printed>>(db, JSON.stringify(['canonical', id]));
+    if (payload.origin !== 'catalog' || payload.id !== id || payload.pages) throw Error('Invalid hadith role ' + id);
+    return { ...payload, hadith: await hadithSource(payload) };
+  }
+
+  type SourceRow = { witness: string; record: string | null; attested: number; edge: string | null; book: string | null };
+
+  function open(story: StoryHeader, selection: Selection, row?: SourceRow) {
     const { witness } = selection;
-    const { witness: { hash, payload } } = await evidence<Witness<Printed>>(db, witness);
-    if (payload.origin !== 'catalog' || payload.event !== story.event || payload.name !== story.name ||
+    if (!row?.record) throw Error('Missing source ' + witness);
+    const record: Witness<Printed> = JSON.parse(row.record);
+    const { id, hash, payload } = record.witness;
+    if (id !== witness || payload.origin !== 'catalog' || payload.event !== story.event || payload.name !== story.name ||
         JSON.stringify(['canonical', payload.id]) !== witness) throw Error('Mismatched story ' + witness);
-    const attested = await db.getFirstAsync('SELECT ref FROM citation WHERE subject = ? AND ref = ?', story.event, witness);
-    if (!attested) throw Error('Unattested story ' + witness);
+    if (!row.attested) throw Error('Unattested story ' + witness);
     const moments = passages(payload, selection);
-    const hadith = payload.pages ? undefined : await hadithSource(payload);
+    if (!payload.pages && !row.book) throw Error('Missing source ' + payload.report);
+    const hadith = payload.pages ? undefined : checkedRoute(payload, row.edge, JSON.parse(row.book!));
     return { ...payload, hash, witness, moments, hadith };
+  }
+
+  async function reports(stories: StoryHeader[]) {
+    const selections = stories.flatMap(story => story.selections.map(selection => ({ story, selection })));
+    const opened = new Map<string, ReturnType<typeof open>>();
+    for (let start = 0; start < selections.length; start += 40) {
+      const group = selections.slice(start, start + 40);
+      const refs = group.map(({ story, selection }) => [story.event, selection.witness]);
+      const rows = await db.getAllAsync<SourceRow>(`
+        SELECT w.id AS witness, w.record,
+          EXISTS (SELECT 1 FROM citation c WHERE c.subject = json_extract(j.value, '$[0]') AND c.ref = w.id) AS attested,
+          r.id AS edge, b.record AS book
+        FROM json_each(?) j
+        JOIN evidence w ON w.id = json_extract(j.value, '$[1]')
+        LEFT JOIN relation r ON r.source = json_extract(j.value, '$[0]') AND r.kind = 'TOLD_IN'
+          AND r.target = json_extract(w.record, '$.witness.payload.report')
+        LEFT JOIN evidence b ON b.id = json_array('canonical', r.target)`, JSON.stringify(refs));
+      const indexed = new Map(rows.map(row => [row.witness, row]));
+      for (const { story, selection } of group) {
+        opened.set(selection.witness, open(story, selection, indexed.get(selection.witness)));
+      }
+    }
+    return opened;
+  }
+
+  async function read(stories: StoryHeader[]) {
+    const opened = await reports(stories);
+    return stories.map(story => ({ ...story, reports: story.selections.map(s => opened.get(s.witness)!) }));
+  }
+
+  async function all() {
+    return read(await list());
   }
 
   async function byId(event: string) {
     const story = await index(event);
     if (!story) return;
-    const reports = await Promise.all(story.selections.map(selection => open(story, selection)));
-    return { ...story, reports };
+    return (await read([story]))[0];
   }
 
   async function moment(event: string, id: string) {
     const story = await index(event);
     const selection = story?.selections.find(r => r.moments.some(m => m.id === id));
     if (!story || !selection) return;
-    const report = await open(story, selection);
+    const report = (await reports([{ ...story, selections: [selection] }])).get(selection.witness)!;
     return { report, moment: report.moments.find(m => m.id === id)! };
   }
 
@@ -126,7 +171,7 @@ export function graphStories(db: GraphDb) {
     });
   }
 
-  return { list, byId, story: (slug: string) => byId(JSON.stringify(['EVENT', slug])), moment, search };
+  return { list, all, byId, roleSource, story: (slug: string) => byId(JSON.stringify(['EVENT', slug])), moment, search };
 }
 
 export type StoryHeader = ReturnType<typeof header>;

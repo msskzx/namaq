@@ -1,3 +1,6 @@
+import {withSahihEdition} from '../../src/lib/catalog/sahihText';
+import {sahihVolume} from '../../src/lib/knowledge/domains/hadith';
+import {writePools} from './assembly/phonePools';
 import {deepStrictEqual as equal} from 'node:assert';
 import {tarjamaOf} from '../../src/lib/model/tarjama';
 import {siyarPages} from '../../src/lib/model/siyarPages';
@@ -115,6 +118,7 @@ async function buildPhone(){
       writeQuran(db);
       writeHadith(db);
       await writeHistory(db,subset,selection);
+      await writePools(db,selection);
       db.exec('COMMIT');
       equal(db.prepare('PRAGMA foreign_key_check').all(),[]);
       equal(db.prepare('PRAGMA quick_check').get()?.quick_check,'ok');
@@ -123,4 +127,4 @@ async function buildPhone(){
     console.log({target:header.target,build,entities:entities.length,profiles:profiles.length,relations:relations.length});
   }finally{rmSync(dir,{recursive:true,force:true});}
 }
-void buildPhone();
+void withSahihEdition(name=>sahihVolume(name).data,buildPhone);

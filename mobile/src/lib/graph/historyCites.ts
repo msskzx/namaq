@@ -1,0 +1,100 @@
+import type { AppCite } from '../../../../shared/battles/battle';
+import { GEONAMES } from '../../../../shared/battles/geonames';
+import { sourceById } from '../../../../shared/sources';
+import { siyarQuoteCite, siyarUrl } from '../../../../shared/siyarPages';
+import { graphStories, type GraphStory } from './stories';
+import type { GraphDb } from './db';
+
+export const digits = (line: string) => line.replace(/\d/g, n => '٠١٢٣٤٥٦٧٨٩'[Number(n)]);
+
+export function siyar(volume: number, page: number, text: string, end?: number): AppCite {
+  const part = volume <= 2 ? 'السيرة ' + volume : volume === 3 ? 'سيرة الخلفاء الراشدين' : 'ج ' + (volume - 3);
+  const range = end && end !== page ? page + '–' + end : page;
+  const cite = digits('سير أعلام النبلاء، ' + part + '، ص ' + range);
+  return { text, cite: siyarQuoteCite(cite, text), url: siyarUrl(volume, page) };
+}
+
+export function anchored({ anchor, quote }: { anchor: string; quote: string }) {
+  const [volume, page] = anchor.split('-')[0].split('/').map(Number);
+  return siyar(volume, page, quote);
+}
+
+export function hadith(book: string, number: number, text: string) {
+  if (book !== 'bukhari' && book !== 'muslim') throw Error('Unknown story edition ' + book);
+  const title = book === 'bukhari' ? 'صحيح البخاري' : 'صحيح مسلم';
+  return { text, cite: digits(title + '، رقم ' + number), url: 'https://sunnah.com/' + book + ':' + number };
+}
+
+type Printed = { source: string; citation: string; passage: string };
+type Reports = Map<string, Pick<GraphStory['reports'][number], 'start' | 'end' | 'hadith' | 'source' | 'quote'>>;
+type HistorySource = {
+  evidence?: {
+    id: string;
+    assertion: { status: string };
+    statements: { quotes: { volume: number; page: string; raw: string }[] }[];
+  };
+  witness?: { id: string; payload: Printed & {
+    story?: string; start: number; end: number; report?: string; quote?: string; passages?: { anchor: string; passage: string }[];
+  } };
+};
+
+function placeCitation({ source, citation, passage }: Printed): AppCite {
+  if (source === 'siyar-alam-al-nubala-risalah') return anchored({ anchor: citation.slice(6), quote: passage });
+  if (source === 'geonames') {
+    const id = citation.split(' ')[1];
+    return { text: '', cite: GEONAMES + '، رقم ' + digits(id), url: 'https://www.geonames.org/' + id };
+  }
+  const book = sourceById(source);
+  const match = /^(\S+) (\d+(?:\/\d+)?) · Shamela (\d+)$/.exec(citation);
+  if (!book || !match || match[1] !== source) throw Error('Missing place source ' + citation);
+  const page = match[2].includes('/') ? match[2] : 'ص ' + match[2];
+  return { text: passage, cite: book.title.ar + '، ' + digits(page), url: book.link.url + '/' + match[3] };
+}
+
+function citations(source: HistorySource, reports: Reports): AppCite[] {
+  if (source.evidence) return source.evidence.statements.flatMap(s => s.quotes.map(q => siyar(q.volume, Number(q.page), q.raw)));
+  const p = source.witness?.payload;
+  if (!p) return [];
+  if (p.story) {
+    const selected = reports.get(p.story);
+    if (!selected || p.start < selected.start || p.end > selected.end || p.start >= p.end) throw Error('Detached story role ' + p.story);
+    const text = selected.quote.slice(p.start - selected.start, p.end - selected.start);
+    if (selected.hadith) return [hadith(selected.hadith.edition.slug, selected.hadith.number, text)];
+    const { volume, page, endPage } = selected.source!;
+    return [siyar(volume, page, text, endPage)];
+  }
+  if (p.citation) return [placeCitation(p)];
+  if (p.quote && p.report) {
+    const [kind, book, n, page, last] = JSON.parse(p.report);
+    if (kind === 'PAGE' && book === 'siyar-alam-al-nubala-risalah') return [siyar(Number(n), Number(page), p.quote, Number(last))];
+    return [hadith(book, Number(n), p.quote)];
+  }
+  return (p.passages ?? []).map(({ anchor, passage }) => {
+    if (!p.source.startsWith('hadith:')) return anchored({ anchor, quote: passage });
+    const [, book, n] = p.source.split(':');
+    if (n !== 'chapter') return hadith(book, Number(n), passage);
+    return { text: passage, cite: 'صحيح البخاري، ' + anchor.split(' · ')[1] };
+  });
+}
+
+export async function historyCites(db: GraphDb, keys: Set<string>, reports: Reports) {
+  const stories = graphStories(db);
+  const accounts = new Map<string, { disputed: boolean; refs: AppCite[] }>();
+  const ids = [...keys];
+  for (let i = 0; i < ids.length; i += 200) {
+    const rows = await db.getAllAsync<{ id: string; record: string }>(
+      'SELECT id,record FROM evidence WHERE id IN (SELECT value FROM json_each(?))', JSON.stringify(ids.slice(i, i + 200)));
+    for (const { id, record } of rows) {
+      const source: HistorySource = JSON.parse(record);
+      if ((source.evidence?.id ?? source.witness?.id) !== id) throw Error('Mismatched history source ' + id);
+      const report = source.witness?.payload.story;
+      if (report && !reports.has(report)) reports.set(report, await stories.roleSource(report));
+      accounts.set(id, { disputed: source.evidence?.assertion.status === 'DISPUTED', refs: citations(source, reports) });
+    }
+  }
+  if (accounts.size !== keys.size) throw Error('Missing history evidence');
+  return {
+    disputed: (id: string) => accounts.get(id)?.disputed,
+    refs: (ids: string[]) => ids.flatMap(id => accounts.get(id)?.refs ?? []),
+  };
+}

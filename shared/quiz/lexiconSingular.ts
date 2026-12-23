@@ -3,7 +3,7 @@
 import { shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
 import { bareWord, source, unstore, type Pair } from './lexiconPairs';
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 
@@ -11,10 +11,10 @@ export const LEXICON_NO_SINGULAR = 'LEXICON_NO_SINGULAR';
 export const LEXICON_NO_SINGULAR_NAME = 'لا واحد له من لفظه';
 
 let none: Pair[] | undefined;
-export const noSingular = () => (none ??= POOLS.lexicon.none.map(unstore));
+export const noSingular = () => (none ??= pool('lexicon').none.map(unstore));
 
 let plurals: Pair[] | undefined;
-export const pluralsOfSingular = () => (plurals ??= POOLS.lexicon.plural.map(unstore));
+export const pluralsOfSingular = () => (plurals ??= pool('lexicon').plural.map(unstore));
 
 const CHOICES = 4;
 

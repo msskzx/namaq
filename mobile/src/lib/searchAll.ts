@@ -3,7 +3,7 @@ import { notesByDate, readAyahNotes } from '@shared/ayahNotes';
 import { searchAll, SEARCH_ORDER, type SearchHit, type SearchSources } from '@shared/quran/searchAll';
 import { ADHKAR_ITEMS, bundledSources, GROUP_MAX } from '@shared/quran/searchSources';
 import { battleLine, searchBattles } from '@shared/battles/battle';
-import { searchSahih, type SahihSlug, type SahihIndex } from '@shared/sahih';
+import { searchSahih, type SahihSlug } from '@shared/sahih';
 
 import { searchForty } from '@shared/hadith';
 import { fortyOpening } from '@shared/hadith/fortyText';
@@ -13,10 +13,9 @@ import { listedPairs } from './compare';
 import { allStories, storyChapterList } from './stories';
 import { personLine, personName, searchPeople } from './tarajim';
 import { BATTLES } from './battles';
-import { FORTY } from './hadith';
+import { hadithDirectory } from '@shared/hadith/directory';
 import { ayahOf, surahNames } from './branches';
 import { nowPage } from './later';
-import bukhari from '@shared/data/hadith/bukhari.json';
 import { plainName } from '@shared/quran/balaghaTerms';
 import { termsMatching } from '@shared/hadith/bayquniyya';
 import { qiraatWordsFound } from '@shared/quran/qiraatPlaces';
@@ -29,7 +28,6 @@ import { mukhtarSearch } from '@shared/lexicon/mukhtar';
 import { num } from '@shared/quran/arabicNumber';
 import { holdsTerms } from '@shared/quran/searchAll';
 import { plainSpelling } from '@shared/quran/searchText';
-import muslim from '@shared/data/hadith/muslim.json';
 import { balaghaTermsFound } from '@shared/quran/balaghaBooks';
 
 const siraItems = once(() => [...storyChapterList().map(chapter => ({ title: chapter.name, chapter: chapter.name })), ...allStories().map(story => ({ title: story.name, slug: story.slug }))]);
@@ -67,14 +65,13 @@ export const APP_ORDER: AppKind[] = (['surah', 'person', 'battle', ...SEARCH_ORD
   .flatMap(kind => [kind, ...(AFTER[kind] ?? [])]);
 
 const FIND = GROUP_MAX + 1;
-const SAHIH: Record<SahihSlug, SahihIndex> = { bukhari: bukhari as SahihIndex, muslim: muslim as SahihIndex };
 const SAHIH_SLUGS: SahihSlug[] = ['bukhari', 'muslim'];
 
 function hadithHits(query: string): Extract<AppHit, { kind: 'hadith' }>[] {
-  const forty = (/[ء-ي]/.test(query) ? searchForty(FORTY.entries, query) : [])
-    .map(entry => ({ kind: 'hadith' as const, book: 'forty' as const, n: entry.n, title: fortyOpening(entry), place: `${FORTY.books.nawawi.title}، ${entry.heading}` }));
-  const babs = SAHIH_SLUGS.flatMap(slug => searchSahih([{ index: SAHIH[slug] }], query, FIND).babs).map(hit => {
-    const book = SAHIH[hit.book];
+  const forty = (/[ء-ي]/.test(query) ? searchForty(hadithDirectory().forty.entries.filter(entry => !entry.source), query) : [])
+    .map(entry => ({ kind: 'hadith' as const, book: 'forty' as const, n: entry.n, title: fortyOpening(entry), place: `${hadithDirectory().forty.books.nawawi.title}، ${entry.heading}` }));
+  const babs = SAHIH_SLUGS.flatMap(slug => searchSahih([{ index: hadithDirectory().indexes[slug] }], query, FIND).babs).map(hit => {
+    const book = hadithDirectory().indexes[hit.book];
     const kitab = book.kitabs.find(each => each.n === hit.kitab);
     const title = kitab?.babs[hit.bab ?? 0]?.title;
     return { kind: 'hadith' as const, book: hit.book, n: hit.n, kitab: hit.kitab, bab: hit.bab ?? 0, ...(title ? { title: babWords(hit.book, hit.kitab, title) } : {}), place: `${book.title}، ${kitab?.title ?? ''}` };

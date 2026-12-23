@@ -1,6 +1,12 @@
+import { rajabFeedPassages } from '../../../shared/hadith';
+import { rajabItem } from '../../../shared/feedItems';
+import { graphHadithScenes } from '../../../mobile/src/lib/graph/hadithScenes';
+import { SCENE_HADITH_BY_ID } from '../../../shared/quran/scenes/rahman';
+import { UMAR_TEXTS, type UmarTextKey } from '../../../shared/scenes/umar';
+import { rahmanReading, umarReading } from '../../../shared/hadith/sceneReadings';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
-import { graphForty, graphHadithUnit, graphHadithUnits } from '../../../mobile/src/lib/graph/hadithSelections';
+import { graphRajabFeed, graphForty, graphHadithUnit, graphHadithUnits } from '../../../mobile/src/lib/graph/hadithSelections';
 import { graphHadith } from '../../../mobile/src/lib/graph/hadith';
 import { phoneHadith } from '../../../mobile/src/lib/later';
 import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
@@ -36,14 +42,31 @@ it('reads the printed Forty selections, grades and Jibril scenes from the number
     expect((await forty.entries()).map(e => e.n)).toEqual(entries.filter(e => !e.source).map(e => e.n));
     for (const entry of entries) expect(await forty.entry(entry.n)).toEqual(entry.source ? undefined : entry);
     for (const chapter of built.ibnRajab) expect(await forty.chapter(chapter.n)).toEqual(chapter);
+    const collection = await forty.collection();
+    expect(collection).toEqual(entries.filter(e => !e.source));
+    const feed = graphRajabFeed(reader);
+    const expected = rajabFeedPassages(built.ibnRajab, collection);
+    expect(expected.length).toBeGreaterThan(0);
+    const ids = feed.ids();
+    expect(ids).toEqual(expected.map(({ chapter, passage }) => rajabItem(chapter.n, chapter.paragraphs.indexOf(passage[0]))));
+    expected.forEach(({ chapter, passage }, i) => expect(feed.passage(ids[i])).toEqual({ ...chapter, paragraphs: passage }));
+    const scenes = graphHadithScenes({
+      getFirstSync<T>(sql: string, ...args: (string | number)[]) {
+        return (db.prepare(sql).get(...args) ?? null) as T | null;
+      },
+    }, collection);
+    for (const id of Object.keys(SCENE_HADITH_BY_ID)) expect(scenes.rahman(id)).toEqual(rahmanReading(id));
+    for (const key of Object.keys(UMAR_TEXTS) as UmarTextKey[]) expect(scenes.umar(key)).toMatchObject(umarReading(key));
     const all = appHadith();
     const { units, size } = phoneHadith(all);
     expect(await graphHadithUnits(reader)).toEqual(units.map(unit => ({ ...unit, size })));
-    for (const entry of entries.filter(e => !e.source)) {
+    const linked = await forty.citations();
+    for (const entry of entries) {
       for (const record of entry.records) {
         if (record.book !== 'bukhari' && record.book !== 'muslim') continue;
         const links = await forty.forReport(record.book, record.number);
-        expect(links.map(link => link.n)).toContain(entry.n);
+        expect(linked).toContainEqual({ book: record.book, n: record.number });
+        expect(links.some(link => link.n === entry.n)).toBe(!entry.source);
       }
     }
     for (const { id } of all.units) {

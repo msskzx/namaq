@@ -1,30 +1,30 @@
 // see docs/plans/language-quizzes.md
-import data from '../data/lexicon/mukhtar';
+import { mukhtarDirectory } from '../lexicon/directory';
 import { MUKHTAR_BOOK, mukhtarFold, mukhtarPage, mukhtarPlace, mukhtarStretch } from '../lexicon/mukhtar';
 
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 import { shuffle, type Random } from './random';
 import { spelledIn } from './lexiconRoot';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 import { WRONG, type Pair, bareWord } from './lexiconScan';
 export { WRONG, type Pair, type StoredPair, type Make, STOP, bareWord, sideOf, type LexiconPools } from './lexiconScan';
 import { oppositeWrong, readPair, type StoredPair } from './lexiconScan';
-export const unstore = (stored: StoredPair) => readPair(stored, data.entries[stored.at][4]);
+export const unstore = (stored: StoredPair) => readPair(stored, mukhtarDirectory().entry(stored.at).raw);
 export const LEXICON_OPPOSITE = 'LEXICON_OPPOSITE';
 export const LEXICON_OPPOSITE_NAME = 'ما ضدّها؟';
 export const LEXICON_THING = 'LEXICON_THING';
 export const LEXICON_THING_NAME = 'ما اسمه؟';
 
 let opposites: Pair[] | undefined;
-export const oppositePairs = () => (opposites ??= POOLS.lexicon.opposite.map(unstore));
+export const oppositePairs = () => (opposites ??= pool('lexicon').opposite.map(unstore));
 
 let things: Pair[] | undefined;
-export const thingPairs = () => (things ??= POOLS.lexicon.thing.map(unstore));
+export const thingPairs = () => (things ??= pool('lexicon').thing.map(unstore));
 
-export const source = (pair: Pair) => [{ book: MUKHTAR_BOOK, author: 'الرازي', at: mukhtarPlace(data.entries[pair.at]), quote: pair.quote, words: mukhtarStretch(pair.at, pair.quote), ...(pair.by && { by: pair.by }), url: mukhtarPage(data.entries[pair.at]) }];
+export const source = (pair: Pair) => [{ book: MUKHTAR_BOOK, author: 'الرازي', at: mukhtarPlace(mukhtarDirectory().entry(pair.at)), quote: pair.quote, words: mukhtarStretch(pair.at, pair.quote), ...(pair.by && { by: pair.by }), url: mukhtarPage(mukhtarDirectory().entry(pair.at)) }];
 
 let asked: Pair[] | undefined;
-const oppositeAsked = () => (asked ??= POOLS.lexicon.oppositeAsked.map(index => oppositePairs()[index]));
+const oppositeAsked = () => (asked ??= pool('lexicon').oppositeAsked.map(index => oppositePairs()[index]));
 
 function oppositeQuestion(pair: Pair, random: Random): ChoiceQuestion {
   const choices = shuffle([pair.other, ...oppositeWrong(pair, random, oppositePairs())], random);
@@ -52,7 +52,7 @@ const PLACE = new Set(['موضع', 'ماوي']);
 const relation = (pair: Pair) => (PLACE.has(bareWord(pair.said.split(' ')[0])) ? 'موضع' : bareWord(pair.said.split(' ')[0]));
 
 const thingOf = (pair: Pair) => `${relation(pair)} ${bareWord(pair.said.split(' ')[1])}`;
-const tells = (pair: Pair) => pair.said.split(' ').some(word => spelledIn(mukhtarFold(data.entries[pair.at][0]), bareWord(word)));
+const tells = (pair: Pair) => pair.said.split(' ').some(word => spelledIn(mukhtarFold(mukhtarDirectory().entry(pair.at).heading), bareWord(word)));
 
 function thingAsked() {
   const seen = new Set<string>();

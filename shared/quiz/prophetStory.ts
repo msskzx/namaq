@@ -10,7 +10,7 @@ import { MUSHAF_BOOK } from './sources';
 import { ayahPlaces } from '../quran/ayahPlaces';
 import { num } from '../quran/arabicNumber';
 import { SURAH_NAMES } from '../quran/surahNames';
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 
 export const PROPHET_STORY = 'PROPHET_STORY';
 export const PROPHET_STORY_NAME = 'في قصة مَن هذه الآيات؟';
@@ -42,7 +42,7 @@ function question(item: ProphetAyah, random: Random): ChoiceQuestion {
 }
 
 let asked: ProphetAyah[] | undefined;
-const askedAyat = () => (asked ??= POOLS.prophetStory.map(({ passage: [from, to], ...item }) => {
+const askedAyat = () => (asked ??= pool('prophetStory').map(({ passage: [from, to], ...item }) => {
   const surah = item.keys[0].split(':')[0];
   return { ...item, passage: Array.from({ length: to - from + 1 }, (_, k) => `${surah}:${from + k}`) };
 }));

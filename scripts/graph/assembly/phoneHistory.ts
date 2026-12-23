@@ -5,6 +5,7 @@ import { loadIdentities } from '../../../src/lib/catalog/identity';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import type { Provenance } from '../../../src/lib/catalog/types';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
+import { verifiedPassages } from '../extraction/eventReadings';
 import type { readerSelection } from './readerSelection';
 import type { Graph } from './records';
 
@@ -54,15 +55,22 @@ export async function writeHistory(db: DatabaseSync, graph: Graph, selection: Re
   const sources = authoredSources();
   const { reader } = selection.history;
   const stories = new Map(selection.stories.reader.stories.map(s => [s.event, s]));
+  const storyPlaces = new Map(graph.stories?.map(s => [s.event, s.place]));
   const reports = new Map(graph.witnesses?.flatMap(({ id, payload }) =>
     'origin' in payload && payload.origin === 'catalog' ? [[id, payload] as const] : []));
   db.exec(`
+    CREATE TABLE history_quiz(id TEXT PRIMARY KEY, record TEXT NOT NULL CHECK(json_valid(record))) STRICT;
     CREATE TABLE history_name(person TEXT PRIMARY KEY REFERENCES entity, name TEXT NOT NULL, bukhari TEXT) STRICT;
     CREATE TABLE history_event(event TEXT PRIMARY KEY REFERENCES entity, label TEXT NOT NULL, category TEXT NOT NULL,
       pin TEXT REFERENCES entity, pin_edge TEXT REFERENCES relation, presentation TEXT NOT NULL CHECK(json_valid(presentation))) STRICT;
     CREATE TABLE history_mention(person TEXT NOT NULL REFERENCES entity, event TEXT NOT NULL REFERENCES history_event,
       witness TEXT NOT NULL REFERENCES evidence, moment TEXT NOT NULL, PRIMARY KEY(person,event,moment)) STRICT;
   `);
+  const question = db.prepare('INSERT INTO history_quiz VALUES (?,?)');
+  for (const q of selection.quiz) {
+    if (!q.sources?.length || !q.choices.some(c => c.value === q.correctAnswer)) throw Error('Invalid history question ' + q.key);
+    question.run(q.key, JSON.stringify(q));
+  }
   rosterNames(db, graph);
   const insert = db.prepare('INSERT INTO history_event VALUES (?,?,?,?,?,?)');
   const mention = db.prepare('INSERT INTO history_mention VALUES (?,?,?,?)');
@@ -83,8 +91,12 @@ export async function writeHistory(db: DatabaseSync, graph: Graph, selection: Re
     const date = item.fields?.hijriYear;
     const context = !heading && !reader.yearAccounts.has(event) && date && typeof date.claims !== 'string'
       ? { year: date.value, sources: sources(date.claims) } : undefined;
+    const place = storyPlaces.get(event);
+    const placeQuote = place && verifiedPassages([place]).paragraphs[0].passage;
+    const order = item.kind === 'EVENT' && story ? item.people.map(p => keyOf('PERSON', p.person)) : undefined;
+    const summaries = item.readings?.map(({ text, of }) => ({ text, refs: of.map(id => keyOf('assertion', ...id.split('#'))) }));
     insert.run(event, item.name, battle ? 'battle' : story ? 'story' : 'event', pin, matches[0]?.edge ?? null,
-      JSON.stringify({ grouping, heading, context }));
+      JSON.stringify({ grouping, heading, context, order, placeQuote, summaries }));
     for (const report of story?.reports ?? []) {
       const source = reports.get(report.witness);
       if (!source || source.event !== event) throw Error('Missing story mention source ' + report.witness);

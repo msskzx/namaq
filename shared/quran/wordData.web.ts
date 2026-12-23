@@ -1,0 +1,1 @@
+export { wordData } from './phoneQuran';

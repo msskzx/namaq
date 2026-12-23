@@ -1,3 +1,4 @@
+import type { MukhtarDirectory } from '@shared/lexicon/phoneMukhtar';
 import { fold } from '@shared/lexicon/entry';
 import { evidence, type GraphDb } from './db';
 
@@ -19,6 +20,12 @@ export interface DictionaryEntry {
 }
 
 type EntryRow = { ref: string; ordinal: number };
+
+const searchSql = `
+      SELECT ordinal FROM dictionary_entry
+      WHERE book = ? AND ((folded <> '' AND folded = ?) OR instr(search, ?) > 0)
+      ORDER BY CASE WHEN folded <> '' AND folded = ? THEN 0 WHEN instr(search, ?) = 1 THEN 1 ELSE 2 END,
+        ordinal LIMIT ? OFFSET ?`;
 
 export function graphDictionary(db: GraphDb, book: Dictionary) {
   async function readEntry({ ref, ordinal }: EntryRow) {
@@ -57,13 +64,58 @@ export function graphDictionary(db: GraphDb, book: Dictionary) {
     if (book !== 'mukhtar') throw Error('Full-text search requires Mukhtar');
     const typed = fold(query.trim());
     const root = typed.replace(/\s/g, '');
-    const rows = await db.getAllAsync<{ ordinal: number }>(`
-      SELECT ordinal FROM dictionary_entry
-      WHERE book = ? AND ((folded <> '' AND folded = ?) OR instr(search, ?) > 0)
-      ORDER BY CASE WHEN folded <> '' AND folded = ? THEN 0 WHEN instr(search, ?) = 1 THEN 1 ELSE 2 END,
-        ordinal LIMIT ? OFFSET ?`, book, root, typed, root, typed, limit, offset);
+    const rows = await db.getAllAsync<{ ordinal: number }>(searchSql, book, root, typed, root, typed, limit, offset);
     return rows.map(row => row.ordinal);
   }
 
   return { at, byId, lookup, size, exact, search };
+}
+
+export interface DictionaryDb {
+  getFirstSync<T>(sql: string, ...args: (string | number)[]): T | null;
+  getAllSync<T>(sql: string, ...args: (string | number)[]): T[];
+}
+
+export function graphMukhtar(db: DictionaryDb): MukhtarDirectory {
+  const locate = (column: 'heading' | 'ref', value: string) => db.getFirstSync<{ ordinal: number }>(
+    `SELECT ordinal FROM dictionary_entry WHERE book = 'mukhtar' AND ${column} = ? ORDER BY ordinal LIMIT 1`, value)?.ordinal;
+  const size = db.getFirstSync<{ total: number }>("SELECT count(*) AS total FROM dictionary_entry WHERE book = 'mukhtar'")?.total;
+  if (!size) throw Error('Missing Mukhtar dictionary');
+  const cache = new Map<number, DictionaryEntry>();
+
+  function entry(ordinal: number): DictionaryEntry {
+    const cached = cache.get(ordinal);
+    if (cached) return cached;
+    const row = db.getFirstSync<{ ref: string; record: string }>(`
+      SELECT d.ref, e.record FROM dictionary_entry d JOIN evidence e ON d.ref = e.id
+      WHERE d.book = 'mukhtar' AND d.ordinal = ?`, ordinal);
+    if (!row) throw Error('Missing Mukhtar entry ' + ordinal);
+    const { witness }: { witness: { id: string; payload: DictionaryEntry } } = JSON.parse(row.record);
+    const item = witness.payload;
+    if (witness.id !== row.ref || item.ordinal !== ordinal || item.book !== 'mukhtar' || JSON.stringify(['canonical', item.id]) !== row.ref) {
+      throw Error('Mismatched Mukhtar entry ' + ordinal);
+    }
+    cache.set(ordinal, item);
+    return item;
+  }
+
+  return {
+    entry,
+    size: () => size,
+    heading: key => key ? locate('heading', key) : undefined,
+    root: key => db.getFirstSync<{ ordinal: number }>(`
+      SELECT d.ordinal FROM dictionary_root r JOIN dictionary_entry d ON d.ref = r.ref AND d.book = r.book
+      WHERE r.book = 'mukhtar' AND r.root = ?`, key)?.ordinal,
+    roots: index => entry(index).roots,
+    points: index => entry(index).targets.map(id => {
+      const target = locate('ref', JSON.stringify(['canonical', id]));
+      if (target === undefined) throw Error('Missing Mukhtar reference ' + id);
+      return target;
+    }),
+    search(query) {
+      const typed = fold(query.trim());
+      const root = typed.replace(/\s/g, '');
+      return db.getAllSync<{ ordinal: number }>(searchSql, 'mukhtar', root, typed, root, typed, -1, 0).map(row => row.ordinal);
+    },
+  };
 }

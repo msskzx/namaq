@@ -1,5 +1,4 @@
-import dataFile from '../data/quran/branchVerdicts.json';
-import { dataOf } from '../appData';
+import { reviewData } from './reviewData';
 
 export type BranchVerdict = { keep: boolean; why: string; checked?: boolean; ask?: string; view?: 'matrix'; ayat?: 'own' | 'two'; same?: string; without?: string[] };
 export type BranchVerdicts = Record<string, BranchVerdict>;
@@ -9,7 +8,7 @@ export type TwinVerdicts = Record<string, TwinVerdict>;
 
 export const OWNER_ASK = 'owner: discuss';
 
-export const branchVerdicts = () => (dataOf(dataFile) as { trees: BranchVerdicts }).trees;
+export const branchVerdicts = reviewData;
 export const withoutLeftOut = <T extends { key: string }>(id: string, occurrences: T[]): T[] => {
   const without = branchVerdicts()[id]?.without;
   return without ? occurrences.filter(occurrence => !without.includes(occurrence.key)) : occurrences;

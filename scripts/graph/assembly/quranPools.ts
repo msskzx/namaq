@@ -22,5 +22,5 @@ export function quranPools(graph:Graph,books:ReturnType<typeof bookPublication>)
     return words.map((text,at)=>({surah,ayah,text,at,skeleton:skeleton(text)}));
   });
   const {gharib}=buildMeanings(mushaf,ayat);
-  return {...comparisonPools(ayat,morphology),meaning:meaningPool(gharib,byKey),prophetStory:storeProphets(prophetPool(byKey))};
+  return {gharib,...comparisonPools(ayat,morphology),meaning:meaningPool(gharib,byKey),prophetStory:storeProphets(prophetPool(byKey))};
 }

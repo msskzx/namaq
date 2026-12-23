@@ -8,8 +8,7 @@ import { genitive, peopleGraph, TIE_KINDS, tieWord, type TieKind } from '../tara
 import { shuffle, type Random } from './random';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { once } from '../once';
-import pairsJson from '../peoplePairs.json';
-import { POOLS } from './poolData';
+import { pool } from './poolReader';
 import { nameOf, nasabQuestion, plain, TARAJIM_NASAB } from './nasabMeet';
 
 
@@ -34,9 +33,9 @@ function linesOf(people: AppPerson[]) {
   return lines;
 }
 
-const NASAB_PAIRS = Object.entries(pairsJson.nasab).flatMap(([a, partners]) => partners.map(b => [a, b] as const));
+const pairs = once(() => Object.entries(pool('pairs').nasab).flatMap(([a, partners]) => partners.map(b => [a, b] as const)));
 const nasabOf = ([a, b]: readonly [string, string]) => nasabQuestion(byPersonSlug(a), byPersonSlug(b), allPeople())!;
-export const nasabQuestions = (): ChoiceQuestion[] => NASAB_PAIRS.map(nasabOf);
+export const nasabQuestions = (): ChoiceQuestion[] => pairs().map(nasabOf);
 const personBySlug = once(() => new Map(allPeople().map(person => [person.slug, person])));
 const byPersonSlug = (slug: string) => personBySlug().get(slug)!;
 
@@ -66,7 +65,7 @@ export function virtueIds(people: AppPerson[] = allPeople()): string[] {
 
 export function virtueQuestion(id: string, people: AppPerson[] = allPeople(), random: Random = Math.random): ChoiceQuestion {
   const [slug, at] = id.split(':');
-  const { person, k, others } = virtueAsk(people.find(p => p.slug === slug)!, Number(at), people, people === allPeople() ? POOLS.fatherKeys : fatherKeys(people))!;
+  const { person, k, others } = virtueAsk(people.find(p => p.slug === slug)!, Number(at), people, people === allPeople() ? pool('fatherKeys') : fatherKeys(people))!;
   const virtue = person.virtues[k];
   return {
     key: `${TARAJIM_VIRTUE}:${person.slug}:${k}`,
@@ -276,23 +275,23 @@ const kind = (id: typeof TARAJIM_TIE | typeof PROPHET_NAMES, name: string, all: 
   count: () => all(Math.random).length,
 });
 
-const drawn = <T>(id: typeof TARAJIM_NASAB | typeof TARAJIM_VIRTUE | NameFamily, name: string, pool: readonly T[], ask: (item: T, random: Random) => ChoiceQuestion): ChoiceKind => ({
+const drawn = <T>(id: typeof TARAJIM_NASAB | typeof TARAJIM_VIRTUE | NameFamily, name: string, read: () => readonly T[], ask: (item: T, random: Random) => ChoiceQuestion): ChoiceKind => ({
   id,
   name,
   party: true,
-  questions: (_scope, _difficulty, random, limit = Infinity) => shuffle(pool, random).slice(0, limit).map(item => ask(item, random)),
-  count: () => pool.length,
+  questions: (_scope, _difficulty, random, limit = Infinity) => shuffle(read(), random).slice(0, limit).map(item => ask(item, random)),
+  count: () => read().length,
 });
 
-export const tarajimNasab = drawn(TARAJIM_NASAB, TARAJIM_NASAB_NAME, NASAB_PAIRS, (pair, random) => {
+export const tarajimNasab = drawn(TARAJIM_NASAB, TARAJIM_NASAB_NAME, pairs, (pair, random) => {
   const question = nasabOf(pair);
   return { ...question, choices: shuffle(question.choices, random) };
 });
 const tieAll = once(() => tieQuestions());
 export const tarajimTie = kind(TARAJIM_TIE, TARAJIM_TIE_NAME, random => tieAll().map(q => ({ ...q, choices: shuffle(q.choices, random) })));
-export const tarajimVirtue = drawn(TARAJIM_VIRTUE, TARAJIM_VIRTUE_NAME, POOLS.virtue, (id, random) => virtueQuestion(id, allPeople(), random));
-export const tarajimKunya = drawn(TARAJIM_KUNYA, TARAJIM_KUNYA_NAME, POOLS.kunya, (k, random) => nameQuestion(TARAJIM_KUNYA, k, allPeople(), random));
-export const tarajimLaqab = drawn(TARAJIM_LAQAB, TARAJIM_LAQAB_NAME, POOLS.laqab, (k, random) => nameQuestion(TARAJIM_LAQAB, k, allPeople(), random));
+export const tarajimVirtue = drawn(TARAJIM_VIRTUE, TARAJIM_VIRTUE_NAME, () => pool('virtue'), (id, random) => virtueQuestion(id, allPeople(), random));
+export const tarajimKunya = drawn(TARAJIM_KUNYA, TARAJIM_KUNYA_NAME, () => pool('kunya'), (k, random) => nameQuestion(TARAJIM_KUNYA, k, allPeople(), random));
+export const tarajimLaqab = drawn(TARAJIM_LAQAB, TARAJIM_LAQAB_NAME, () => pool('laqab'), (k, random) => nameQuestion(TARAJIM_LAQAB, k, allPeople(), random));
 export const prophetNamesQuiz = kind(PROPHET_NAMES, PROPHET_NAMES_NAME, random => prophetNameQuestions(allPeople(), random));
 
 export function kunyaNotFirst<T extends { family: string }>(questions: T[]): T[] {

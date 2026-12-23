@@ -1,5 +1,4 @@
-import battlesData from '../data/battles/battles.json';
-import type { AppBattle } from '../battles/battle';
+import { BATTLES } from '../history';
 import { layerBattles, lonePlaces, type AtlasLayer } from '../battles/atlas';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
@@ -7,8 +6,6 @@ import { citeSource, uniqueSources } from './sources';
 
 export const ATLAS_WHERE = 'ATLAS_WHERE';
 export const ATLAS_WHERE_NAME = 'أين كانت؟';
-
-const BATTLES = battlesData as AppBattle[];
 
 const was = (name: string) => (/^(غزوة|سرية|معركة|وقعة)/.test(name) ? 'كانت' : 'كان');
 

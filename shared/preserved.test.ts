@@ -83,7 +83,7 @@ const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/boo
 const READERS = ['shared/adhkar.ts', 'shared/bookReader.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
   'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/oathReadings.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/scenes/umarText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tajwid/tuhfaText.ts', 'shared/tarajimNames.ts', 'shared/tarjamaText.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx', 'shared/video/hadithFilm.ts'];
-const KEEPERS = ['mobile/src/lib/party.ts', 'mobile/src/lib/soloStore.ts'];
+const KEEPERS = ['mobile/src/lib/graph/history.ts', 'mobile/src/lib/party.ts', 'mobile/src/lib/soloStore.ts'];
 const HIDERS = ['shared/party/rules.ts'];
 const QUOTE_STRING = /^(?!.*\b(?:words|where): ).*(?:[{,]|^)\s*quote: [a-z][\w.?]*(?:\[[^\]]*\])?\s*[,}]/m;
 const REPORT_READ = /\b(?:report|moment|quote|record)\.(?:isnad|quote|fullText|statements|frame)\b|\b(?:moment|turn|line)\.text\b/;
@@ -270,9 +270,9 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     for (let at = 0; at < mukhtarSize(); at++) {
       const { entry, passage: one } = mukhtarEntry(at);
       expect(one.cut, `mukhtar ${at}`).toBeUndefined();
-      expect(entry[4], `mukhtar ${at}: the host's page mark is not the book's`).not.toMatch(/⦗/);
-      expect(bookText(one.text), `mukhtar ${at}`).toBe(entry[4]);
-      expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), `mukhtar ${at}`).toBe(entry[4]);
+      expect(entry.raw, `mukhtar ${at}: the host's page mark is not the book's`).not.toMatch(/⦗/);
+      expect(bookText(one.text), `mukhtar ${at}`).toBe(entry.raw);
+      expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), `mukhtar ${at}`).toBe(entry.raw);
     }
   });
 
@@ -283,7 +283,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     for (const line of lines) {
       expect(line.words, line.quote).toBeDefined();
       expect(bookText((line.words as Passage).text), line.quote).toBe(line.quote);
-      expect(mukhtarEntry((line.words as Passage).at).entry[4].includes(line.quote!), line.quote).toBe(true);
+      expect(mukhtarEntry((line.words as Passage).at).entry.raw.includes(line.quote!), line.quote).toBe(true);
     }
     expect(() => mukhtarStretch(0, 'ليس في المدخل')).toThrow();
   });
@@ -291,7 +291,8 @@ describe("a book's words reach the screen only through Preserved, as the book ha
   it("draws every entry of Maqayis al-Lugha whole, with none of the editor's footnotes or their marks", () => {
     expect(maqayis.entries.length).toBeGreaterThan(0);
     maqayis.entries.forEach((entry, at) => {
-      const one = maqayisEntry(maqayis, at).passage;
+      const [, volume, from, to, raw, page] = entry;
+      const one = maqayisEntry({ ordinal: at, volume, from, to, raw, page }).passage;
       expect(one.cut, `maqayis ${at}`).toBeUndefined();
       expect(entry[4], `maqayis ${at}`).not.toMatch(/\(\^|\(¬|_{5}|<|محققه|بدأت تحقيق|هارون\s*$|الفراغة من كتابة/);
       expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), `maqayis ${at}`).toBe(entry[4]);
@@ -304,7 +305,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     for (const [heading, holding] of traits) {
       const found = mukhtarOfHeading(heading)!;
       const one = mukhtarSentence(found.at, holding)!;
-      const whole = found.entry[4];
+      const whole = found.entry.raw;
       expect(whole.includes(bookText(one.text)), `${heading}: ${holding}`).toBe(true);
       const at = whole.indexOf(bookText(one.text));
       expect(at === 0 || /\.\s+$/u.test(whole.slice(0, at)), `${heading}: ${holding} starts the entry or follows a full stop`).toBe(true);
@@ -316,7 +317,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
   it("names a Mukhtar list row's cut: the row is the entry's own opening, word for word, and says when it is cut", () => {
     for (let at = 0; at < mukhtarSize(); at++) {
       const head = mukhtarHead(at);
-      const whole = mukhtarEntry(at).entry[4];
+      const whole = mukhtarEntry(at).entry.raw;
       expect(whole.startsWith(bookText(head.text)), `mukhtar ${at}`).toBe(true);
       expect(head.cut === true, `mukhtar ${at}`).toBe(bookText(head.text) !== whole);
     }

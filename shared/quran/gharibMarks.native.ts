@@ -1,0 +1,1 @@
+export { gharibMarks } from './phoneQuran';

@@ -1,20 +1,19 @@
-import artifactFile from '../../data/quran/mutashabih.json';
+import { groupData } from '../groupData';
 import corpus from '../quranText/corpus';
 import type { PhraseOccurrence } from '../phraseTrees';
 import type { Group } from './types';
 import { canonicalGroups } from './identity';
 import { categorizedGroups } from './categories';
 import { TANASUB_LINKS, tanasubTree } from '../tanasubCards';
-import { dataOf } from '../../appData';
 import { once } from '../../once';
 
 const keyOrder = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return surah * 1000 + ayah; };
 
-import {groupText,type Stored} from './groupText';
+import {groupText} from './groupText';
 const words = once(() => new Map(corpus.ayat.map(ayah => [ayah.key, ayah.words])));
 const textAt = ({ key, start, end }: PhraseOccurrence) => words().get(key)!.slice(start, Math.max(end, start + 1)).join(' ');
 
-export const builtGroups = once(() => groupText(dataOf(artifactFile) as unknown as Stored[],words()));
+export const builtGroups = once(() => groupText(groupData(),words()));
 
 const tanasubGroups = once((): Group[] => TANASUB_LINKS.map(link => {
   const keys = [...new Set(link.pairs.flatMap(pair => pair))].sort((x, y) => keyOrder(x) - keyOrder(y));

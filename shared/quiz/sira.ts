@@ -1,21 +1,16 @@
-import storiesDataFile from '../data/events/stories.json';
-import battlesData from '../data/battles/battles.json';
+import { BATTLES, allStories } from '../history';
 import type { AppBattle, AppPersonLink } from '../battles/battle';
 import type { AppStory } from '../stories/story';
-import { yearQuestion, placeQuestion, recitationQuestion, sequenceQuestions, revealedQuestion, SIRA } from './siraBuilder';
+import { yearQuestion, placeQuestion, recitationQuestion, sequenceQuestions, revealedQuestion } from './siraBuilder';
 import surahRows from '../data/quran/surahs.json';
 import { shuffle, type Random } from './random';
-import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
+import { siraKind } from './siraKind';
+import type { ChoiceQuestion } from './choiceKinds';
 import { citeSource } from './sources';
-import { dataOf } from '../appData';
 import { once } from '../once';
 
-
 export { openingCut, tailCut, SIRA } from './siraBuilder';
-export const SIRA_NAME = 'السيرة والغزوات';
-
-const allStories = () => dataOf(storiesDataFile) as AppStory[];
-const BATTLES = battlesData as AppBattle[];
+export { SIRA_NAME } from './siraKind';
 
 const recitedSurahs = once(() => new Set(allStories().flatMap(story => story.ayat.filter(ayat => ayat.label.startsWith('ما قرأه')).map(ayat => Number(ayat.from.split(':')[0])))));
 
@@ -75,10 +70,4 @@ export function siraQuestions(random: Random): ChoiceQuestion[] {
   return shuffle(all.filter((question): question is ChoiceQuestion => question !== null), random);
 }
 
-export const siraQuiz: ChoiceKind = {
-  id: SIRA,
-  name: SIRA_NAME,
-  party: true,
-  questions: (_scope, _difficulty, random, limit = Infinity) => siraQuestions(random).slice(0, limit),
-  count: () => siraQuestions(Math.random).length,
-};
+export const siraQuiz = siraKind(siraQuestions);

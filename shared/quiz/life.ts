@@ -1,5 +1,5 @@
+import { allLife } from '../history';
 import { allPeople } from '../peopleDirectory';
-import lifeDataFile from '../data/events/life.json';
 import { pageSources, type AppPerson, type PersonFact } from '../tarajim';
 import type { AppLife, AppLifeEntry } from '../events/life';
 import { yearsName } from './yearsName';
@@ -7,15 +7,12 @@ import { genitive } from '../tarajimGraph';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 import { citeSource, uniqueSources, type QuizSource } from './sources';
-import { dataOf } from '../appData';
 import { storyNamed } from './quoted';
-
 
 export const TARAJIM_LIFE = 'TARAJIM_LIFE';
 export const TARAJIM_LIFE_NAME = 'في أي سنة كان؟';
 const CHOICES = 4;
 
-const allLife = () => dataOf(lifeDataFile) as AppLife;
 const nameOf = (person: AppPerson) => (person.slug === 'prophet-muhammad' && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name);
 
 export type Dated = { key: string; name: string; story?: true; years: number[]; sources: QuizSource[]; slug: string; mark: string };

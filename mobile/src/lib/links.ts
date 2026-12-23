@@ -1,22 +1,38 @@
-import dataFile from '@shared/data/links.json';
-import type { Link, LinkIndex } from '@shared/links';
 import { ayatOf, drawnRoute, reportHadith, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
-import { allStories, storyOf } from './stories';
-import { dataOf } from '@shared/appData';
+import { allStories } from './stories';
+import { once } from '@shared/once';
 
 export { ayatOf };
 
-export const linksOf = (id: string): readonly Link[] => (dataOf(dataFile) as unknown as LinkIndex)[id] ?? [];
-
-export const idKey = (id: string) => id.slice(id.indexOf(':') + 1);
-
 export function storiesOfPerson(slug: string): AppStory[] {
-  const linked = new Set(linksOf(`person:${slug}`).filter(link => link.t === 'IN_EVENT' || link.t === 'SPEAKS_IN').map(link => idKey(link.to)));
-  return allStories().filter(story => linked.has(story.slug));
+  return [...references().people.get(slug) ?? []];
 }
 
+const references = once(() => {
+  const people = new Map<string, Set<AppStory>>();
+  const reports = new Map<string, Set<AppStory>>();
+  const verses = new Map<string, Set<AppStory>>();
+  const add = (index: Map<string, Set<AppStory>>, key: string, story: AppStory) => {
+    if (!index.has(key)) index.set(key, new Set());
+    index.get(key)!.add(story);
+  };
+  for (const story of allStories()) {
+    for (const person of story.people) add(people, person.slug, story);
+    for (const report of story.reports) {
+      const source = reportHadith(report);
+      if (source) add(reports, source.book + ':' + source.n, story);
+    }
+    for (const range of story.ayat) {
+      for (const key of ayatOf(range.from, range.to)) add(verses, key, story);
+    }
+  }
+  return { people, reports, verses };
+});
+
 export const storiesOfHadith = (book: string, n: number): AppStory[] =>
-  linksOf(`hadith:${book}:${n}`).filter(link => link.t === 'TOLD_IN').flatMap(link => storyOf(idKey(link.to)) ?? []);
+  [...references().reports.get(book + ':' + n) ?? []];
+
+export const storiesOfAyah = (key: string): AppStory[] => [...references().verses.get(key) ?? []];
 
 export function drawnTelling(book: string, hadith: { n: number; routes: readonly { text: string }[] }): { route: number; report: AppReport; story: AppStory } | undefined {
   for (const story of storiesOfHadith(book, hadith.n)) {
@@ -31,14 +47,11 @@ export function drawnTelling(book: string, hadith: { n: number; routes: readonly
 
 export function storyAyatOf(slug: string, given: readonly string[] = []): { story: AppStory; ayat: AppStoryAyat; keys: string[] }[] {
   const sets = new Map<string, { story: AppStory; ayat: AppStoryAyat; keys: string[] }>();
-  for (const link of linksOf(`person:${slug}`)) {
-    if (!link.to.startsWith('ayah:')) continue;
-    const key = idKey(link.to);
-    for (const story of link.at.filter(at => at.startsWith('event:')).flatMap(at => storyOf(idKey(at)) ?? [])) {
-      for (const ayat of story.ayat.filter(each => each.about?.slug === slug && inAyat(key, each.from, each.to))) {
-        const keys = ayatOf(ayat.from, ayat.to).filter(each => !given.includes(each));
-        if (keys.length) sets.set(`${story.slug} ${ayat.from} ${ayat.label}`, { story, ayat, keys });
-      }
+  for (const story of allStories()) {
+    for (const ayat of story.ayat) {
+      if (ayat.about?.slug !== slug) continue;
+      const keys = ayatOf(ayat.from, ayat.to).filter(each => !given.includes(each));
+      if (keys.length) sets.set(JSON.stringify([story.slug, ayat.from, ayat.to, ayat.label]), { story, ayat, keys });
     }
   }
   return [...sets.values()].sort((a, b) => ayahOrder(a.keys[0]) - ayahOrder(b.keys[0]));

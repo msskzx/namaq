@@ -35,10 +35,11 @@ function aliasBase(from, specifier) {
   return null;
 }
 
-function resolveLocal(root, from, specifier) {
+function resolveLocal(root, from, specifier, platform) {
   const base = aliasBase(from, specifier);
   if (base === null) return null;
-  return RESOLVE_AS.map(ending => base + ending).find(path => existsSync(join(root, path)) && statSync(join(root, path)).isFile()) ?? null;
+  const extensions = platform ? ['.' + platform + '.ts', '.' + platform + '.tsx', ...RESOLVE_AS] : RESOLVE_AS;
+  return extensions.map(ending => base + ending).find(path => existsSync(join(root, path)) && statSync(join(root, path)).isFile()) ?? null;
 }
 
 const DYNAMIC = new Set(['require', 'mock']);
@@ -72,9 +73,9 @@ function specifiersOf(file, text) {
   return found;
 }
 
-function readImports(root, file) {
+function readImports(root, file, platform) {
   const found = specifiersOf(file, readFileSync(join(root, file), 'utf8'));
-  const local = list => list.map(({ specifier }) => resolveLocal(root, file, specifier)).filter(path => path !== null);
+  const local = list => list.map(({ specifier }) => resolveLocal(root, file, specifier, platform)).filter(path => path !== null);
   const values = found.filter(({ value }) => value);
   return {
     files: local(found),
@@ -84,17 +85,18 @@ function readImports(root, file) {
 }
 
 export function appImports(root) {
-  return importsFrom(root, walk(root, 'mobile/src'));
+  const files = walk(root, 'mobile/src');
+  return new Set(['native', 'web'].flatMap(platform => [...importsFrom(root, files, platform)]));
 }
 
-export function importsFrom(root, starts) {
+export function importsFrom(root, starts, platform) {
   const reached = new Set();
   const stack = starts.filter(file => !TEST.test(file));
   while (stack.length) {
     const file = stack.pop();
     if (reached.has(file)) continue;
     reached.add(file);
-    if (!file.endsWith('.json')) stack.push(...readImports(root, file).valueFiles.filter(next => !TEST.test(next)));
+    if (!file.endsWith('.json')) stack.push(...readImports(root, file, platform).valueFiles.filter(next => !TEST.test(next)));
   }
   return reached;
 }

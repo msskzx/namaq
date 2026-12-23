@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import dataFile from '@shared/data/events/life.json';
 import type { AppLife } from '@shared/events/life';
-import { dataOf } from '@shared/appData';
 import { lifePartner, lifeOf } from './life';
 
-const LIFE = dataOf(dataFile) as AppLife;
+const LIFE = dataFile as AppLife;
 const shared = (a: string, b: string) => new Set(lifeOf(b).map(entry => entry.slug).filter(slug => lifeOf(a).some(entry => entry.slug === slug))).size;
 
 describe('the person a life page opens beside (owner, 2026-12-18)', () => {

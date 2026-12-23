@@ -3,7 +3,7 @@ import { byVolume, heldGroups as heldIn, kunyaLine, personLine, unvowelled } fro
 import { bareName, matchesQuery, namesHay } from '@shared/tarajimLine';
 import { chainBetween, genitive, peopleGraph } from '@shared/tarajimGraph';
 import { allPeople as directory } from '@shared/peopleDirectory';
-import tiePairsJson from '@shared/tarajimTiePairs.json';
+import { pool } from '@shared/quiz/poolReader';
 import { once } from '@shared/once';
 
 export const PROPHET = 'prophet-muhammad';
@@ -15,11 +15,11 @@ export const findPerson = (slug: string) => bySlug().get(slug);
 
 export const tiesGraph = once(() => peopleGraph(allPeople()));
 
-export const TIE_PAIRS: readonly string[] = tiePairsJson;
-const tieSet = new Set(TIE_PAIRS);
+export const tiePairs = () => pool('ties');
+const tieSet = once(() => new Set(tiePairs()));
 
 export function tiePair(id: string) {
-  if (!tieSet.has(id)) return undefined;
+  if (!tieSet().has(id)) return undefined;
   const [a, b] = id.split(',');
   const steps = chainBetween(tiesGraph(), a, b);
   return steps ? { a, b, steps } : undefined;

@@ -3,12 +3,10 @@ import { openingCut, siraQuestions, tailCut } from './sira';
 import { bookText } from '../bookText';
 import { momentPiece } from '../hadith/reportText';
 import { GOES_ON } from './choiceKinds';
-import storiesData from '../data/events/stories.json';
-import { dataOf } from '../appData';
-import type { AppStory } from '../stories/story';
+import { allStories } from '../history';
 import { surahName } from '../quran/surahNames';
 
-const STORIES = dataOf(storiesData) as AppStory[];
+const STORIES = allStories();
 
 const questions = siraQuestions(() => 0.42);
 const byKey = (key: string) => questions.find(question => question.key === `SIRA:${key}`)!;
@@ -21,7 +19,16 @@ describe('the sira and battles quiz', () => {
       expect(question.choices).toHaveLength(4);
       expect(new Set(question.choices.map(choice => choice.labelArabic)).size).toBe(4);
       expect(question.sources.length).toBeGreaterThan(0);
-      for (const source of question.sources) expect(source.at).toMatch(/ص|رقم/);
+      for (const source of question.sources) {
+        expect(source.book.trim(), question.key).toBeTruthy();
+        if (source.book === 'السيرة النبوية' || source.book === 'سيرة الخلفاء الراشدين') {
+          expect(source.at, question.key).toMatch(source.book === 'السيرة النبوية' ? /^[١٢]\/[١-٩][٠-٩]*$/u : /^[١-٩][٠-٩]*$/u);
+          expect(source.edition?.trim(), question.key).toBeTruthy();
+          expect(source.quote?.trim(), question.key).toBeTruthy();
+        } else {
+          expect(source.at, question.key).toMatch(/(?:ص|رقم)\s*[١-٩][٠-٩]*/u);
+        }
+      }
     }
   });
 

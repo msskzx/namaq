@@ -1,3 +1,5 @@
+import type { GharibData } from '../../../shared/quran/gharib';
+import { gharibMarks } from '../../quran/gharibMarks';
 import { readFileSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import verdicts from '../../../shared/data/quran/branchVerdicts.json';
@@ -42,4 +44,9 @@ export function writeQuran(db: DatabaseSync) {
   subtrees.forEach(({ text, ...subtree }, i) => put('subtree', i, { ...subtree, length: text.split(' ').length }));
   groups.forEach(({ text: _text, tree: { text: _title, ...tree }, ...group }, i) => put('group', i, { ...group, tree }));
   Object.entries(verdicts.trees).forEach((entry, i) => put('verdict', i, entry));
+}
+
+export function writeGharibWords(db: DatabaseSync, gharib: GharibData) {
+  const { out } = gharibMarks(gharib);
+  db.prepare("INSERT INTO quran_item VALUES ('gharibWords', 0, ?)").run(JSON.stringify(out));
 }
