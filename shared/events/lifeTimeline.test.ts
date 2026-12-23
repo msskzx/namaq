@@ -1,17 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import type { AppLife, AppLifeEntry } from './life';
-import { lifeColumns, lifeFilters, lifeItems, lifeRail, lifeStrip, personLifeItems, stripLabels } from './lifeTimeline';
-import type { AppBattle } from '../battles/battle';
+import type { AppLifeEntry } from './life';
+import { lifeCitations, lifeColumns, lifeFilters, lifeItems, lifeRail, lifeStrip, personLifeItems, stripLabels } from './lifeTimeline';
 import type { AppPerson } from '../tarajim';
-import data from '../data/events/life.json';
-import battlesData from '../data/battles/battles.json';
-import peopleData from '../data/tarajim/people.json';
+import { allLife, BATTLES } from '../history';
+import { allPeople } from '../peopleDirectory';
 
 const entry = (slug: string, kind: AppLifeEntry['kind'], year?: number): AppLifeEntry =>
   ({ kind, slug, name: slug, year: year === undefined ? undefined : { value: year, refs: [] }, refs: [] });
 const kinds: Record<string, string> = { badr: 'غزوة', hamzah: 'سرية', jamal: 'معركة' };
 
 describe('a life on the timeline', () => {
+  it('keeps a contextual date and its separate evidence in the event sheet without repeating the same passage', () => {
+    const event = { text: 'الخبر', cite: '١' };
+    const date = { text: 'السنة', cite: '٢' };
+    const [item] = lifeItems([{
+      ...entry('event', 'event'), refs: [event], year: { value: 11, contextual: true, refs: [{ ...event }, date] },
+    }], () => undefined);
+    expect(item.contextual).toBe(true);
+    expect(lifeCitations(item)).toEqual([event, date]);
+  });
+
   const items = lifeItems([entry('isra', 'event', -1), entry('badr', 'battle', 2), entry('hamzah', 'battle', 2), entry('jamal', 'battle', 36), entry('abu-dharr', 'story')],
     slug => kinds[slug], { year: 36, label: 'وفاته', refs: [], others: [] });
 
@@ -56,7 +64,7 @@ describe('a life on the timeline', () => {
   });
 
   it('draws each thing in the catalog once per person, keeping the sentences of an entry listed twice', () => {
-    for (const entries of Object.values(data as Record<string, AppLifeEntry[]>)) {
+    for (const entries of Object.values(allLife())) {
       const keys = lifeRail(lifeItems(entries, () => undefined)).flatMap(place => place.items.map(item => item.key));
       expect(new Set(keys).size).toBe(keys.length);
       expect(new Set(keys)).toEqual(new Set(entries.map(e => `${e.kind}:${e.slug}`)));
@@ -68,9 +76,9 @@ describe('a life on the timeline', () => {
 });
 
 describe("the battles a person's own entry says he attended", () => {
-  const battles = (peopleData as AppPerson[]).filter(person => person.battles.length);
-  const byslug = new Map((battlesData as AppBattle[]).map(battle => [battle.slug, battle]));
-  const life = (person: AppPerson) => personLifeItems(person, (data as AppLife)[person.slug] ?? [], slug => byslug.get(slug));
+  const battles = allPeople().filter(person => person.battles.length);
+  const byslug = new Map(BATTLES.map(battle => [battle.slug, battle]));
+  const life = (person: AppPerson) => personLifeItems(person, allLife()[person.slug] ?? [], slug => byslug.get(slug));
 
   it('draws every one whose battle page gives a cited year, in that year, so «شهد» and the timeline never disagree', () => {
     for (const person of battles) {
@@ -86,7 +94,7 @@ describe("the battles a person's own entry says he attended", () => {
   });
 
   it('keeps a disputed attendance marked on the timeline, as the «شهد» line marks it', () => {
-    const najjari = (peopleData as AppPerson[]).find(person => person.slug === 'abdullah-ibn-zayd-al-najjari')!;
+    const najjari = allPeople().find(person => person.slug === 'abdullah-ibn-zayd-al-najjari')!;
     const items = life(najjari);
     const badr = items.find(item => item.key === 'battle:badr')!;
     const uhud = items.find(item => item.key === 'battle:uhud')!;

@@ -1,13 +1,13 @@
+import { gharibData, gharibMarks, wordData } from './quranData';
 import { describe, expect, test } from 'vitest';
-import gharib from '../data/quran/gharib';
-import gharibWords from '../data/quran/gharibWords.json';
 import mufradat from '../data/quran/mufradat';
-import words from '../data/quran/words.json';
-import { gharibOfPlaces, type GharibWordsData } from './gharib';
-import { countsBySurah, mushafPlacesOf, placesOf, type WordsData } from './words';
+import { gharibOfPlaces } from './gharib';
+import { countsBySurah, mushafPlacesOf, placesOf } from './words';
 import { meaningBranches, mostIn, raghibOpening } from './wordFace';
 
-const data = words as unknown as WordsData;
+const gharib = gharibData();
+
+const data = wordData();
 
 describe('mostIn', () => {
   test('names only the surahs holding the word most, more than once, two at most', () => {
@@ -58,7 +58,7 @@ describe('raghibOpening', () => {
 });
 
 describe('meaningBranches', () => {
-  const marks = gharibWords as unknown as GharibWordsData;
+  const marks = gharibMarks();
   const fitna = data.lemmas.findIndex(([name]) => name === 'فِتۡنَة');
   const entries = gharibOfPlaces(gharib, marks, mushafPlacesOf(data, fitna));
 

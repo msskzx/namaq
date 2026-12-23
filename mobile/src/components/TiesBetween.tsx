@@ -45,6 +45,7 @@ export function TiesBetween({ picked }: { picked: string[] }) {
   const palette = usePalette();
   const width = usePageWidth();
   const [shown, setShown] = useState<DrawingOrText>('drawing');
+  const [turnedAway, setTurnedAway] = useState(false);
   const [on, setOn] = useState<string[]>(FAMILY);
   const [hop, setHop] = useState(true);
   const [filtering, setFiltering] = useState(false);
@@ -73,7 +74,7 @@ export function TiesBetween({ picked }: { picked: string[] }) {
           )}
           {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => { setOn([...on, 'الصحبة']); setLit([]); }} />}
           {clauses.length === 0 && <Button variant="plain" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />}
-          {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} fill />}
+          {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={next => { setShown(next); setTurnedAway(true); }} options={DRAWING_OR_TEXT} fill />}
           {clauses.length > 0 && <CardWithRow uncapped="home" palette={palette} bleed={shown === 'drawing'} row={<>
             <IconButton name="الصلات" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />
             {one && shown === 'drawing' && <IconButton name={tiesGraph().nodes.get(one)!.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={`افتح ترجمة ${plain(one)}`} onPress={() => openPerson(one)} />}
@@ -83,7 +84,7 @@ export function TiesBetween({ picked }: { picked: string[] }) {
           </>}>
             {shown === 'text' && clauses.length
               ? clauses.map((clause, i) => <Text key={i} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{clause}.</Text>)
-              : <TiesChain nodes={drawn} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard focus={focus} onFocus={setLit} />}
+              : <TiesChain nodes={drawn} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard focus={focus} onFocus={setLit} still={turnedAway} />}
             {shown === 'drawing' && steps.some(step => step.link.disputed) && <DoubtKey palette={palette} />}
             <Credit facts={steps.flatMap(step => (step.via ? [step.link, step.via] : [step.link]))} palette={palette} quotes />
           </CardWithRow>}

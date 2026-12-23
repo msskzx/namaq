@@ -9,9 +9,9 @@ import { usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openBab, openKitab } from '@/lib/ways';
-import { FORTY } from '@/lib/hadith';
-import { SAHIH, isSahihSlug, useSahihText } from '@/lib/sahih';
-import { SahihDownload, SahihKitabList, SahihShape } from '@/components/Sahih';
+import { fortyCollection } from '@/lib/hadith';
+import { sahihIndex, isSahihSlug, useSahihState } from '@/lib/sahih';
+import { EnableSahih, SahihKitabList, SahihShape } from '@/components/Sahih';
 import Card from '@/ui/Card';
 import Empty from '@/ui/Empty';
 import { kitabsHolding } from '@shared/sahih';
@@ -23,16 +23,16 @@ export default function HadithBookScreen() {
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
   const { book: slug = '' } = useLocalSearchParams<{ book?: string }>();
-  const sahih = isSahihSlug(slug) ? SAHIH[slug] : undefined;
-  const { state } = useSahihText(sahih?.slug);
+  const sahih = isSahihSlug(slug) ? sahihIndex(slug) : undefined;
+  const state = useSahihState(sahih?.slug);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   const [query, setQuery] = useState('');
   const [, setSeen] = useState(0);
   useFocusEffect(useCallback(() => { setSeen(was => was + 1); }, []));
   const typed = useDeferredValue(query.trim());
   const found = useMemo(() => (sahih && typed ? kitabsHolding(sahih, typed) : undefined), [sahih, typed]);
-  const forty = useMemo(() => (sahih || !typed ? FORTY.entries : /[ء-ي]/.test(typed) ? searchForty(FORTY.entries, typed) : []), [sahih, typed]);
-  const title = sahih?.title ?? FORTY.books.nawawi.title;
+  const forty = useMemo(() => (sahih || !typed ? fortyCollection().entries : /[ء-ي]/.test(typed) ? searchForty(fortyCollection().entries, typed) : []), [sahih, typed]);
+  const title = sahih?.title ?? fortyCollection().books.nawawi.title;
   const card = (entry: FortyEntry) => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
@@ -45,7 +45,7 @@ export default function HadithBookScreen() {
           {!found && <>
             <Card palette={palette}><SahihShape book={sahih} onOpenKitab={kitab => openKitab(sahih.slug, kitab)} palette={palette} /></Card>
             {sahih.headingsBy === 'nawawi' && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تراجم الأبواب من وضع النووي، كما في طبعة عبد الباقي.</Text>}
-            {state !== 'on' && <SahihDownload slug={sahih.slug} state={state} palette={palette} />}
+            {state !== 'on' && <EnableSahih slug={sahih.slug} palette={palette} />}
           </>}
           {found && !found.size && <Empty text="لا كتاب ولا باب فيه هذه الكلمات" palette={palette} />}
           <SahihKitabList book={sahih} found={found} here onOpen={kitab => openKitab(sahih.slug, kitab)} onOpenBab={(kitab, bab) => openBab(sahih.slug, kitab, bab)} palette={palette}

@@ -1,20 +1,19 @@
-import data from '@shared/data/hadith/units.json';
-import forty from '@shared/data/hadith/forty.json';
-import rajabFile from '@shared/data/hadith/ibnRajab.json';
-import { dataOf } from '@shared/appData';
-import { phoneHadith } from './later';
-import type { AppForty, AppHadith, AppHadithUnit, FortyEntry, RajabChapter } from '@shared/hadith';
+import type { FortyBook } from '@shared/hadith';
+import { bookDirectory } from './bookDirectory';
+import { graphForty, graphRajabFeed } from './graph/hadithSelections';
+import { useLoaded } from './hooks/useLoaded';
 
-export const HADITH = phoneHadith(data as AppHadith);
+export const hadithUnits = () => bookDirectory().units;
+export const hadithUnit = (id: string) => hadithUnits().find(unit => unit.id === id);
+export const fortyCollection = () => bookDirectory().forty;
+export const fortyEntry = (n: number) => fortyCollection().entries.find(entry => entry.n === n);
 
-export const hadithUnit = (id: string): AppHadithUnit | undefined => HADITH.units.find(unit => unit.id === id);
+export function useRajabChapter(n: number) {
+  return useLoaded(String(n), () => graphForty(bookDirectory().db).chapter(n));
+}
 
-export const FORTY: AppForty = { ...(forty as AppForty), entries: (forty as AppForty).entries.filter(entry => !entry.source) };
+export const rajabFeed = () => graphRajabFeed(bookDirectory().db);
 
-export const rajabChapters = () => dataOf(rajabFile) as RajabChapter[];
-
-export const fortyEntry = (n: number): FortyEntry | undefined => FORTY.entries.find(entry => entry.n === n);
-
-export const shamelaPage = (book: keyof AppForty['books'], id: number) => `https://shamela.ws/book/${FORTY.books[book].shamela}/${id}`;
+export const shamelaPage = (book: FortyBook, id: number) => `https://shamela.ws/book/${fortyCollection().books[book].shamela}/${id}`;
 
 export const JIBRIL = { muslim: 'muslim-jibril', bukhari: 'bukhari-jibril' } as const;

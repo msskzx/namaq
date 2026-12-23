@@ -1,10 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { printedPages } from './quranData';
 import { describe, expect, it } from 'vitest';
 import surahs from '../data/quran/surahs.json';
 import { ayahWords, mushafPages, pageGroups, pageStart, type MushafPage } from './readerPage';
 
-const page = (n: number): MushafPage => JSON.parse(readFileSync(join(__dirname, '../data/quran/mushaf', `${n}.json`), 'utf8'));
+const page = (n: number): MushafPage => printedPages()[n - 1];
 const top = (n: number) => surahs.findLast(row => row.page != null && row.page < n)?.number;
 const starts = mushafPages(Array.from({ length: 604 }, (_, i) => page(i + 1)));
 const words = (key: string) => { const at = starts.get(key)!; return ayahWords(key, page(at), top(at)); };

@@ -34,9 +34,9 @@ it('requires current reviews and keeps parallel routes and disputed alternatives
     for (const writer of writers) verify(graph,openPackage(root,writer,'research').graph);
     const changed=structuredClone(graph);
     changed.relations[0].from=changed.relations[0].to;
-    expect(()=>verify(changed,changed)).toThrow();
+    expect(()=>verify(changed)).toThrow();
     const leak={...graph,target:'prod' as const};
-    expect(()=>verify(leak,leak)).toThrow();
+    expect(()=>verify(leak)).toThrow();
     const first=inputs[0];
     first.gaps=[1];
     sign();

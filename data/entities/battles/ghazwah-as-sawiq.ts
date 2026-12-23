@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 // Dhu al-Hijjah of year two. Abu Sufyan had sworn not to wash until he
@@ -6,7 +7,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const ghazwahAsSawiq = {
   kind: 'BATTLE',
   slug: 'ghazwah-as-sawiq',
-  name: 'غزوة السويق',
+  name: names['ghazwah-as-sawiq'],
   nameTransliterated: 'The Expedition of as-Sawiq',
   participants: [],
 } satisfies CatalogBattle;

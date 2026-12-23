@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 /**
@@ -11,7 +12,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const sariyyahAbiSalamahQatan = {
   kind: 'BATTLE',
   slug: 'sariyyah-abi-salamah-qatan',
-  name: 'سرية أبي سلمة إلى قطن',
+  name: names['sariyyah-abi-salamah-qatan'],
   nameTransliterated: "Expedition of Abu Salamah to Qatan",
   participants: [],
 } satisfies CatalogBattle;

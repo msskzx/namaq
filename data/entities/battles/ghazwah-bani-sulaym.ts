@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 // Seven days after returning from Badr. He reached al-Kudr, waited three days
@@ -5,7 +6,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const ghazwahBaniSulaym = {
   kind: 'BATTLE',
   slug: 'ghazwah-bani-sulaym',
-  name: 'غزوة بني سليم',
+  name: names['ghazwah-bani-sulaym'],
   nameTransliterated: 'The Expedition against Banu Sulaym',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/bani-sulaym'] },

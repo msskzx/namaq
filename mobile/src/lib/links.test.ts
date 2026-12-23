@@ -1,14 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { reportHadith } from '@shared/stories/story';
-import { ayatOf, storiesOfHadith, storiesOfPerson, storyAyatOf } from './links';
-import { allStories } from './stories';
+import { ayatOf, storiesOfAyah, storiesOfHadith, storiesOfPerson, storyAyatOf } from './links';
+import { allStories } from '@shared/history';
 import { findPerson } from './tarajim';
 
-describe('the pages that read the links file', () => {
+describe('story navigation', () => {
   it("lists a story on the page of every person in it who has a page", () => {
     const named = allStories().flatMap(story => story.people.filter(person => findPerson(person.slug)).map(person => ({ story: story.slug, person: person.slug })));
     expect(named.length).toBeGreaterThan(0);
     for (const { story, person } of named) expect(storiesOfPerson(person).map(each => each.slug), `${person} ${story}`).toContain(story);
+  });
+
+  it('links each verse back to the story including the last verse of every range', () => {
+    for (const story of allStories()) {
+      for (const range of story.ayat) {
+        for (const key of ayatOf(range.from, range.to)) expect(storiesOfAyah(key)).toContain(story);
+      }
+    }
   });
 
   it('lists a story under every hadith of the Sahihayn that tells it', () => {

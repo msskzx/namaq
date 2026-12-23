@@ -17,11 +17,11 @@ function sceneBlocks(lines: SceneLine[], blocks: SceneBlock[], slots: Map<string
   const colourOf = (speaker?: string) => palette.slots[slots.get(speaker ?? '') ?? 0];
   return blocks.map(block => ({ line: block.line, node: block.kind === 'narration' ? (
     <View key={block.line} style={{ paddingHorizontal: 4 }}>
-      <Preserved passage={block.text} quran={palette.quote} selectable={selectable} style={body(palette)} />
+      <Preserved inline passage={block.text} quran={palette.quote} selectable={selectable} style={body(palette)} />
     </View>
   ) : (
     <Bubble key={block.line} colour={colourOf(block.speaker)} start={!sides[block.line]} lead={block.lead} palette={palette} selectable={selectable}>
-      <Preserved passage={block.text} quran={palette.quote} selectable={selectable} style={body(palette)} />
+      <Preserved inline passage={block.text} quran={palette.quote} selectable={selectable} style={body(palette)} />
     </Bubble>
   ) }));
 }

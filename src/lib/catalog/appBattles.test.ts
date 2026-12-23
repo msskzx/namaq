@@ -1,24 +1,13 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { appBattles, appMoments, batchClaims, citeOf } from './appBattles';
-import { legacyUnreviewed } from './types';
-import type { RosterEntry } from '../model/buildDatabase';
-import { appPlaces } from './appPlaces';
-import { loadCatalog } from './loadCatalog';
+import { BATTLES as built } from '@shared/history';
+import names from '../../../data/entities/battleNames.json';
 
-const catalog = await loadCatalog();
-const built = appBattles(catalog);
-const badr = built.find(battle => battle.slug === 'badr')!;
+const badr = built.find(b => b.slug === 'badr')!;
 
-describe('the app battles', () => {
-  it('is what the catalog builds now (npm run battles:app)', () => {
-    expect(JSON.parse(readFileSync('shared/data/battles/battles.json', 'utf8'))).toEqual(JSON.parse(JSON.stringify(built)));
-    expect(JSON.parse(readFileSync('shared/data/battles/moments.json', 'utf8'))).toEqual(JSON.parse(JSON.stringify(appMoments(built))));
-    expect(JSON.parse(readFileSync('shared/data/places.json', 'utf8'))).toEqual(JSON.parse(JSON.stringify(appPlaces(catalog))));
-  });
-
+describe('battles in the phone graph', () => {
   it('carries every battle in the catalog, earliest first', () => {
-    expect(built.length).toBeGreaterThan(40);
+    expect(built.length).toBeGreaterThan(0);
+    expect(built.map(b => b.slug).sort()).toEqual(Object.keys(names).sort());
     const years = built.flatMap(battle => (battle.year ? [battle.year.value] : []));
     expect(years).toEqual([...years].sort((a, b) => a - b));
   });
@@ -78,29 +67,5 @@ describe('the app battles', () => {
     expect(battle('siffin').present.map(person => person.slug)).toContain('ammar-ibn-yasir');
     expect(beside('jamal', 'aisha-bint-abi-bakr')).toEqual(['yala-ibn-umayyah']);
     expect(battle('badr').sides).toBeUndefined();
-  });
-
-  it("adds a name the model's quotes place at a battle, and drops one owed a quote", () => {
-    const legacy = catalog.battles.flatMap(battle => battle.participants.filter(p => p.claims === legacyUnreviewed && p.isMuslim).map(p => ({ battle: battle.slug, person: p.person })))[0];
-    const roster = (rosters: Map<string, Map<string, RosterEntry>>) => appBattles(catalog, undefined, undefined, undefined, undefined, rosters).find(battle => battle.slug === legacy.battle)!.present.map(person => person.slug);
-    expect(roster(new Map())).not.toContain(legacy.person);
-    expect(roster(new Map([[legacy.battle, new Map([[legacy.person, { disputed: false, refs: [] }]])]]))).toContain(legacy.person);
-  });
-
-  it('writes a citation the way the app shows it', () => {
-    expect(citeOf({ sourceSlug: 'siyar-alam-al-nubala-risalah', volume: 'السيرة 2', pageReference: '18' })).toBe('سير أعلام النبلاء، السيرة ٢، ص ١٨');
-  });
-
-  // Batches wrote a Siyar volume three ways: Shamela's part label («1» for Talhah, edition volume 4), the edition's
-  // volume («5» for al-Abbas, the Siyar's second part), and «السيرة 2» for Sawdah's vol-5 pages. The account the batch
-  // read decides, except inside the Sira account, where «السيرة N» tells its two volumes apart. Each case below is
-  // checked against the Risalah edition's own volume for that page.
-  it("cites a Siyar quote by the volume its page is in, however its batch wrote the volume", () => {
-    const claims = batchClaims();
-    const siyar = (key: string) => claims.get(key)!.citations!.find(cite => cite.sourceSlug === 'siyar-alam-al-nubala-risalah')!;
-    expect(citeOf(siyar('talhah/full-name'))).toBe('سير أعلام النبلاء، ج ١، ص ٢٣');
-    expect(citeOf(siyar('al-abbas-ibn-abd-al-muttalib-siyar11/sex'))).toBe('سير أعلام النبلاء، ج ٢، ص ٧٨');
-    expect(citeOf(siyar('sawdah-bint-zamah-siyar40/full-name'))).toBe('سير أعلام النبلاء، ج ٢، ص ٢٦٥');
-    expect(citeOf(siyar('hudaybiyyah/year'))).toBe('سير أعلام النبلاء، السيرة ٢، ص ٢٨');
   });
 });

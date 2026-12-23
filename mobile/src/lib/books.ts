@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
-import { bookOf, bookUrl, isBookId, type BookId } from '@shared/books';
+import { bookOf, bookUrl, isBookId, optInBook, type BookId } from '@shared/books';
 import { readJson, writeJson } from './storage';
 import { reportError } from '@shared/errors';
 
@@ -29,19 +29,14 @@ const subscribe = (listener: () => void) => { listeners.add(listener); return ()
 export function bookState(id: BookId): BookState {
   const doing = busy.get(id);
   if (doing) return doing;
-  return bookOf(id).builtIn ? (hidden.includes(id) ? 'off' : 'on') : saved.includes(id) ? 'on' : 'off';
+  return bookOf(id).builtIn && !optInBook(id) ? (hidden.includes(id) ? 'off' : 'on') : saved.includes(id) ? 'on' : 'off';
 }
 
 export const useBooks = () => useSyncExternalStore(subscribe, () => version);
 
 const folder = () => new Directory(Paths.document, 'books');
-const TEXT_AT: Partial<Record<BookId, number>> = { maqayis: 4, kashshaf: 6, ukbari: 5, kirmani: 1, iskafi: 1, zubayr: 1, siyar: 2, itqan: 2 };
+const TEXT_AT: Partial<Record<BookId, number>> = { kashshaf: 6, ukbari: 5, kirmani: 1, iskafi: 1, zubayr: 1, siyar: 2, itqan: 2 };
 const readable = (id: BookId, data: unknown) => {
-  if (bookOf(id).kind === 'hadith') {
-    const kitabs = (data as { kitabs?: unknown } | null)?.kitabs;
-    if (!Array.isArray(kitabs) || !kitabs.length || !kitabs.every(kitab => kitab && Array.isArray(kitab.hadith))) throw new Error('not a hadith book');
-    return data;
-  }
   const book = data as { source?: unknown; entries?: unknown } | null;
   const at = TEXT_AT[id] ?? -1;
   if (!book || typeof book !== 'object' || !book.source || typeof book.source !== 'object' || !Array.isArray(book.entries)
@@ -56,8 +51,13 @@ const web = Platform.OS === 'web';
 
 export async function addBook(id: BookId) {
   if (bookOf(id).builtIn) {
-    hidden = hidden.filter(other => other !== id);
-    writeJson(HIDDEN, hidden);
+    if (optInBook(id)) {
+      saved = [...saved.filter(other => other !== id), id];
+      writeJson(SAVED, saved);
+    } else {
+      hidden = hidden.filter(other => other !== id);
+      writeJson(HIDDEN, hidden);
+    }
     revise(id);
     changed();
     return;
@@ -112,7 +112,10 @@ export const stopBook = (id: BookId) => stops.get(id)?.abort();
 
 export function removeBook(id: BookId) {
   revise(id);
-  if (bookOf(id).builtIn) {
+  if (optInBook(id)) {
+    saved = saved.filter(other => other !== id);
+    writeJson(SAVED, saved);
+  } else if (bookOf(id).builtIn) {
     hidden = [...hidden.filter(other => other !== id), id];
     writeJson(HIDDEN, hidden);
   } else {
@@ -124,8 +127,6 @@ export function removeBook(id: BookId) {
   }
   changed();
 }
-
-export const bookInMemory = <T>(id: BookId): T | undefined => (bookState(id) === 'on' ? loaded.get(id) as T | undefined : undefined);
 
 const reading = new Map<BookId, Promise<unknown>>();
 export async function readBook<T>(id: BookId): Promise<T | null> {

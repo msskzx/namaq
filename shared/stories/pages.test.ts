@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import data from '../data/events/stories.json';
-import type { AppStory } from './story';
+import { allStories } from '../history';
 import { storyChapters, storyOrder, storyPages } from './pages';
 
-const stories = data as AppStory[];
+const stories = allStories();
 const pages = storyPages(stories);
 
 describe('the year pages of the sira stories', () => {

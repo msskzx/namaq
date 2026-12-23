@@ -1,15 +1,12 @@
-/// <reference types="expo/types" />
+import { printedPages } from '@shared/quran/quranData';
 import surahRows from '@shared/data/quran/surahs.json';
 import { ayahWords, mushafPages, type MushafPage } from '@shared/quran/readerPage';
 
-const files = require.context('../../../shared/data/quran/mushaf', false, /^\.\/\d+\.json$/);
-
 export const PAGES = 604;
-const cache = new Map<number, MushafPage>();
 
 export function pageData(page: number): MushafPage {
-  let data = cache.get(page);
-  if (!data) cache.set(page, (data = files(`./${page}.json`) as MushafPage));
+  const data = printedPages()[page - 1];
+  if (!data) throw Error('Missing mushaf page ' + page);
   return data;
 }
 
@@ -20,12 +17,12 @@ export const surahBefore = (page: number) => surahs.findLast(row => row.page != 
 
 let starts: Map<string, number> | undefined;
 export function pageOfAyah(key: string): number | undefined {
-  starts ??= mushafPages(Array.from({ length: PAGES }, (_, i) => pageData(i + 1)));
+  starts ??= mushafPages(printedPages());
   return starts.get(key);
 }
 
 export function firstAyahOfPage(page: number): string {
-  starts ??= mushafPages(Array.from({ length: PAGES }, (_, i) => pageData(i + 1)));
+  starts ??= mushafPages(printedPages());
   let before = '1:1';
   for (const [key, at] of starts) {
     if (at === page) return key;

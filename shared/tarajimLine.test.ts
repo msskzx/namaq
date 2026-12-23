@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { AppPerson } from './tarajim';
 import { bareName, chainOf, foldTop, FOLD_RUN, lineOf, meetingOf, nasabTree, straightRun, type NasabNode } from './tarajimLine';
-import peopleJson from './data/tarajim/people.json';
+import { allPeople } from './peopleDirectory';
+const peopleJson = allPeople();
 
 const people = peopleJson as AppPerson[];
 const person = (slug: string) => people.find((p) => p.slug === slug)!;
@@ -14,6 +15,15 @@ const meet = (a: string, b: string) => {
 };
 
 describe('lineOf', () => {
+  it('keeps disputed fathers out of both inferred and printed lineage paths', () => {
+    const parents = ['أحمد', 'سعد'].map(name => ({ name, slug: name, sex: 'MALE', disputed: true }));
+    for (const nasab of [['زيد'], ['زيد', 'أحمد', 'عمرو']]) {
+      const child = { name: 'زيد', slug: 'child', nasab, parents };
+      const father = { name: 'أحمد', slug: 'أحمد', nasab: ['أحمد', 'عمرو'], parents: [] };
+      expect(lineOf(child, [child, father]).map(n => n.name)).toEqual(['زيد']);
+    }
+  });
+
   it('keeps the line it worked out whole when a caller changes the list it was handed (lines are kept for speed)', () => {
     const first = lineOf(person('az-zubayr-ibn-al-awwam'), people);
     const whole = first.length;

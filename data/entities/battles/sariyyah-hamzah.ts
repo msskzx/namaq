@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import type { CatalogBattle } from '@/lib/catalog/types';
 
 // Thirty riders against Abu Jahl. Majdi ibn Amr al-Juhani, allied to both
@@ -8,7 +9,7 @@ import type { CatalogBattle } from '@/lib/catalog/types';
 const sariyyahHamzah = {
   kind: 'BATTLE',
   slug: 'sariyyah-hamzah',
-  name: 'بعث حمزة إلى سيف البحر',
+  name: names['sariyyah-hamzah'],
   nameTransliterated: 'The Expedition of Hamzah to Sif al-Bahr',
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['hamzah/sariyyah'] },

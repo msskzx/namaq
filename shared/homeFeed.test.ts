@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dayStart, feedBooks, LIST_KINDS, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, placeLate, prayerSoon, QURAN_VIRTUES, virtueOfDay } from './homeFeed';
-import linked from './data/hadith/sahihLinked.json';
-import { holdsNumber, type SahihHadith, type SahihSlug } from './sahih';
+import { sahihVolume } from '../src/lib/knowledge/domains/hadith';
+import { findHadith, type SahihSlug } from './sahih';
 import { DRAWN_KINDS, FEED_CARD_KINDS, INTERESTS, onWebsite, PHONE_ONLY_KINDS, type FeedCardKind } from './interests';
 import type { PrayerDay } from './prayer';
 
@@ -146,7 +146,7 @@ describe('the feed by interests', () => {
 });
 
 describe('the Quran virtue on today\'s juz', () => {
-  const found = (book: SahihSlug, n: number) => (linked as unknown as Record<SahihSlug, { hadith: SahihHadith[] }>)[book].hadith.find(hadith => holdsNumber(hadith, n));
+  const found = (book: SahihSlug, n: number) => findHadith(sahihVolume(book).data, n)?.hadith;
   const plain = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
 
   it('walks through every virtue, one a day, before any comes back, on days before the epoch too', () => {
@@ -156,7 +156,7 @@ describe('the Quran virtue on today\'s juz', () => {
     }
   });
 
-  it('draws each virtue from the linked Sahih bundle, with at least one route', () => {
+  it('draws each virtue from the ingested Sahih edition, with at least one route', () => {
     for (const virtue of QURAN_VIRTUES) expect(found(virtue.book, virtue.n)?.routes.length, `${virtue.book} ${virtue.n}`).toBeGreaterThan(0);
   });
 

@@ -1,9 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { printedPages } from './quranData';
 import { describe, expect, it } from 'vitest';
 import type { MushafPage } from './readerPage';
 
-const mushaf = Array.from({ length: 604 }, (_, i): MushafPage => JSON.parse(readFileSync(join(__dirname, '../data/quran/mushaf', `${i + 1}.json`), 'utf8')));
+const mushaf = printedPages();
+
 const lineTokens = (data: MushafPage) => data.items.flatMap(item => ('line' in item ? item.line : []));
 
 describe('mushaf page data', () => {

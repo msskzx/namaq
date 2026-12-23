@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { bookText } from '../bookText';
 import { headingLetters, isChapter, mukhtarEntry, mukhtarHeading, mukhtarHead, mukhtarOfRoot, mukhtarPointsAt, mukhtarRootOf, mukhtarSearch, mukhtarSize } from './mukhtar';
 
-const findAt = (start: string) => [...Array(mukhtarSize()).keys()].find(at => mukhtarEntry(at).entry[4].startsWith(start))!;
-const key = (at: number) => mukhtarEntry(at).entry[0];
+const findAt = (start: string) => [...Array(mukhtarSize()).keys()].find(at => mukhtarEntry(at).entry.raw.startsWith(start))!;
+const key = (at: number) => mukhtarEntry(at).entry.heading;
 
 describe('Mukhtar al-Sihah reader', () => {
   it("cuts a root entry's list row at the colon after its heading", () => {
@@ -39,7 +39,7 @@ describe('Mukhtar al-Sihah reader', () => {
     const [first, ...others] = mukhtarSearch('كتب');
     expect(first).toBe(kataba);
     expect(others.length).toBeGreaterThan(0);
-    for (const at of others) expect(mukhtarEntry(at).entry[4].replace(/[ً-ْ]/g, '')).toContain('كتب');
+    for (const at of others) expect(mukhtarEntry(at).entry.raw.replace(/[ً-ْ]/g, '')).toContain('كتب');
     expect(mukhtarSearch('آفة')[0]).toBe(findAt('آفَةٌ فِي أوف.'));
     expect(mukhtarSearch('الامت')).toContain(mukhtarOfRoot('امت')!.at);
   });

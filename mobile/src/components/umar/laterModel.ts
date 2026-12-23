@@ -1,16 +1,15 @@
+import { once } from '@shared/once';
 import type { SharedValue } from 'react-native-reanimated';
 import { FOUR, LATER, LATER_AT, SPEECH_END, spread, TEN, type LaterKey } from '@shared/scenes/umar';
 import { umarHadithPhrases, umarIsnad, umarTextWords } from '@shared/scenes/umarText';
 import { centredOnRow, mix, on, onRow, pushOffset, sceneLine, type Box, type Frame, type Slots, type When } from './model';
 
-export const ISNAD = { rashidun: umarIsnad('rashidun'), ashara: umarIsnad('ashara'), mahbub: umarIsnad('mahbub') };
-export const TEXTS = { zuhri: umarTextWords('zuhri'), rashidun: umarTextWords('rashidun'), ashara: umarTextWords('ashara'), mahbub: umarTextWords('mahbub') };
+export const isnad = once(() => ({ rashidun: umarIsnad('rashidun'), ashara: umarIsnad('ashara'), mahbub: umarIsnad('mahbub') }));
+export const texts = once(() => ({ zuhri: umarTextWords('zuhri'), rashidun: umarTextWords('rashidun'), ashara: umarTextWords('ashara'), mahbub: umarTextWords('mahbub') }));
 export const PREFIX = { zuhri: 'z', rashidun: 'r', ashara: 'a', mahbub: 'm' } as const;
-export const PHRASES = { zuhri: umarHadithPhrases(TEXTS.zuhri), rashidun: umarHadithPhrases(TEXTS.rashidun), ashara: umarHadithPhrases(TEXTS.ashara), mahbub: umarHadithPhrases(TEXTS.mahbub) };
-export const umarPhrase = (text: 'zuhri' | 'ashara' | 'mahbub') => `${PREFIX[text]}${TEXTS[text].find(word => word.umar)!.phrase}`;
-export const ZUHRI_UMAR = umarPhrase('zuhri');
-export const ASHARA_UMAR = umarPhrase('ashara');
-export const MAHBUB_UMAR = umarPhrase('mahbub');
+export const counts = once(() => ({ zuhri: umarHadithPhrases(texts().zuhri), rashidun: umarHadithPhrases(texts().rashidun), ashara: umarHadithPhrases(texts().ashara), mahbub: umarHadithPhrases(texts().mahbub) }));
+export const umarPhrase = (text: 'zuhri' | 'ashara' | 'mahbub') => `${PREFIX[text]}${texts()[text].find(word => word.umar)!.phrase}`;
+export const umarKeys = once(() => ({ zuhri: umarPhrase('zuhri'), ashara: umarPhrase('ashara'), mahbub: umarPhrase('mahbub') }));
 export type LaterPage = { key: LaterKey; title: readonly string[]; ref: string; narrator?: string };
 export const PAGES: readonly LaterPage[] = LATER;
 export const PAGE = Object.fromEntries(PAGES.map(page => [page.key, page])) as Record<LaterKey, LaterPage>;
@@ -29,8 +28,8 @@ export const NAME_PAD = 0.2;
 
 export const LATER_KEYS = LATER.map(page => page.key);
 
-export const phrases = (when: When, text: keyof typeof TEXTS, from: number, to: number) => {
-  for (let k = 0; k < PHRASES[text]; k++) when[`${PREFIX[text]}${k}`] = spread(k, PHRASES[text], from, to);
+export const phrases = (when: When, text: keyof ReturnType<typeof texts>, from: number, to: number) => {
+  for (let k = 0; k < counts()[text]; k++) when[`${PREFIX[text]}${k}`] = spread(k, counts()[text], from, to);
 };
 
 export function laterFilm(when: When) {
@@ -62,7 +61,7 @@ export function laterApp(when: When, step: (keys: string[]) => void) {
   step(['l1']);
   step(['l2']);
   const title = (key: LaterKey) => PAGE[key].title.forEach((_, j) => step(j ? [`${key}T${j}`] : [key, `${key}T0`]));
-  const text = (name: keyof typeof TEXTS) => { for (let k = 0; k < PHRASES[name]; k++) step([`${PREFIX[name]}${k}`]); };
+  const text = (name: keyof ReturnType<typeof texts>) => { for (let k = 0; k < counts()[name]; k++) step([`${PREFIX[name]}${k}`]); };
   title('amir');
   step(['sweep']);
   text('zuhri');
@@ -172,13 +171,13 @@ export function laterMark(f: Frame, now: number, boxes: LaterBoxes, x: number, y
   const steps: [string, Box, number][] = [
     ['khalifa', khalifaBox(f, boxes), khalifa],
     ['amir', boxes.amir.get(), khalifa],
-    [ZUHRI_UMAR, boxes.zuhri.get(), khalifa],
+    [f.umarKeys.zuhri, boxes.zuhri.get(), khalifa],
     ['rashidun', titles[0], virtues],
     ['rUmar', tenBox(f, now, boxes, titleH), virtues],
     ['ashara', titles[1], virtues],
-    [ASHARA_UMAR, boxes.ashara.get(), virtues],
+    [f.umarKeys.ashara, boxes.ashara.get(), virtues],
     ['mahbub', titles[2], virtues],
-    [MAHBUB_UMAR, boxes.mahbub.get(), virtues],
+    [f.umarKeys.mahbub, boxes.mahbub.get(), virtues],
   ];
   for (const [key, box, offset] of steps) {
     if (box.w <= 0) continue;

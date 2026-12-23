@@ -12,7 +12,7 @@ vi.mock('@/components/language/LanguageContext', () => ({ useLanguage: () => ({ 
 afterEach(cleanup);
 
 const lemmas: LemmaCount[] = [['ٱللَّه', 9, 'اله'], ['مِن', 4, ''], ['رَحۡمَة', 3, 'رحم'], ...Array.from({ length: 20 }, (_, i): LemmaCount => [`م${i}`, 1, ''])];
-const show = () => render(<WordCounts lemmas={lemmas} />);
+const show = () => render(<WordCounts ayat={[]} lemmas={lemmas} />);
 const section = () => screen.getByRole('heading', { name: 'عدد مرات ورود كل كلمة' }).closest('section') as HTMLElement;
 const chart = () => within(section()).queryByRole('list', { name: 'عدد مرات ورود الكلمات المختارة' });
 const bars = () => (chart() ? within(chart()!).getAllByRole('listitem').map(li => li.getAttribute('title')) : []);
@@ -100,7 +100,7 @@ describe('WordCounts chart', () => {
 describe('a word opened from the search', () => {
   it('adds the word in ?w= to the chart with its places open', () => {
     window.history.replaceState(null, '', `/quran/words?w=${encodeURIComponent('بَقَرَة')}`);
-    render(<WordCounts lemmas={[['مِن', 3226, 'من'], ['بَقَرَة', 9, 'بقر']]} />);
+    render(<WordCounts ayat={[]} lemmas={[['مِن', 3226, 'من'], ['بَقَرَة', 9, 'بقر']]} />);
     expect(screen.getByRole('button', { name: 'مواضع «بَقَرَة»' }).getAttribute('aria-pressed')).toBe('true');
     window.history.replaceState(null, '', '/');
   });

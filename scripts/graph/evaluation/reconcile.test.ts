@@ -58,7 +58,7 @@ it('accounts for live historical and catalog records including all battle report
   const routes=graph.witnesses!.flatMap(w=>'hadith' in w.payload?w.payload.hadith.routes:[]);
   expect(review.routes.length).toBeGreaterThan(0);
   expect(review.routes.map(r=>r.pairs.length)).toEqual(routes.map(r=>Math.max(0,(r.chain?.length??0)-1)));
-},90000);
+});
 
 it('matches a legacy title claim to the holder’s fact without a title node',()=>{
   const person=keyOf('PERSON','holder');

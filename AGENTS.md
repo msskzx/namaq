@@ -2,6 +2,10 @@
 
 Rules for any agent (Claude Code or otherwise) making changes in this repo.
 
+Before starting any implementation or documentation change, read and follow the
+[collaboration skill](agents/collaboration/SKILL.md). It covers issue ownership,
+concurrent work, draft PRs and dependencies.
+
 ## Release plan
 
 - [docs/release-plan.md](docs/release-plan.md) holds everything the owner agreed for release 1,
@@ -47,7 +51,8 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   data the repo no longer holds goes with that data; the commit before the removal keeps both (`2e85fa70`).
 - No page lives on the website alone (owner, 2026-11-18), except the owner's review tools
   (`/quizzes/questions`, `/quran/cards-review`). About, privacy and attributions are app pages too
-  (`mobile/src/screens/info.tsx`), reading their text from `shared/infoPages.ts`.
+  (`mobile/src/screens/info.tsx`), reading their text from `shared/infoPages.ts`
+  and, for privacy, `shared/privacy.ts` (the store's answers are in [docs/store-privacy.md](docs/store-privacy.md)).
 
 ## Testing
 
@@ -63,9 +68,8 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   batch decided, so a correct fix from a source broke them. A new rule is
   written once over the whole catalog in `data/catalog/catalogRules.test.ts`
   (which runs the catalog validator), beside `claimProvenance.test.ts` and
-  `events/stories.test.ts`. After a catalog change, run `npm run battles:app`
-  and `npm run model:app-people`: the phone reads those files, and a test
-  fails when they lag the catalog.
+  `events/stories.test.ts`. After a catalog change and before running the app tests, rebuild
+  the phone database with `npm run phone:db` (see [phone build](scripts/graph/APP.md)).
 - New functionality must be covered by automated tests.
 - Colocate tests next to the code they cover, named `<file>.test.ts(x)`
   (see `src/lib/subjectSearch.test.ts`, `src/lib/model/database.test.ts`).
@@ -90,24 +94,24 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
 - A change to the phone app, or to a website page the UI tests visit, also runs
   `npm run test:ui` (Playwright, about 10 minutes for the app half; see [e2e/README.md](e2e/README.md)).
   The app half is also the `app-ui` CI job on every pull request, a required check on `main` (owner, 2026-12-12,
-  after #1518 broke seven UI tests that no CI job ran). Run it before opening the PR anyway: CI is the backstop, not
-  the first run. In a cloud container run `./e2e/cloud-db.sh` first and export the two URLs it prints, or the
+  after #1518 broke seven UI tests that no CI job ran). Run it locally before marking the PR ready for review.
+  In a cloud container run `./e2e/cloud-db.sh` first and export the two URLs it prints, or the
   website's database pages skip. A flow you add or change gets a test there.
 
-## Review before a PR
+## Review and merge
 
-- Run [docs/ship-checklist.md](docs/ship-checklist.md) before opening any PR:
+- Run [docs/ship-checklist.md](docs/ship-checklist.md) before marking a PR ready for review:
   tick the sections your change touches and paste them under `## Checks` in
   the PR body. It holds the owner's standing feedback; rules a test could
   check are proposed in [docs/plans/guard-proposals.md](docs/plans/guard-proposals.md).
-- Review then merge (owner, 2026-11-28 and 2026-12-02). After the writer opens a pull request,
+- Review then merge (owner, 2026-11-28 and 2026-12-02). Once the writer requests review,
   a reviewer who did not write it reviews the PR on GitHub with fresh context. Two independent
   reviewers when the PR touches source text, the text pipelines (AyahFlow, hadith and isnad
   display) or guard tests. The writer fixes the notes. Once the reviewers approve, every check run
   on the PR head has finished green and no open question remains for the owner, the last reviewer
   to approve merges. The writer never merges its own PR.
-- Opening the PR means the work is finished: the checks under "Before considering a change
-  finished" pass. CI runs on every pull request; which checks run on which branch is in
+- Mark the draft ready for review only after the work is complete and all checks under
+  "Before considering a change finished" pass. CI runs on every pull request; which checks run on which branch is in
   [docs/branches.md](docs/branches.md), "CI". A migration the
   owner applies is not a reason to hold the merge: write the change so the app
   works before the migration is applied. Do not open a PR to ask whether the
@@ -217,8 +221,9 @@ the sources disagree on as settled.
   asked word (a meaning the ayah states next to it), or picked out by the choices' look (the only long
   choice, the only one with a second reading). `shared/quiz/giveaway.test.ts` runs every registered kind
   through `givesAway` (`shared/quiz/giveaway.ts`); what only the subject shows (names, a page's reading)
-  is checked in the kind's own builder and test. Before a PR that adds or changes a kind, its author and
-  its reviewer each read twenty of its questions as a reader would, and the PR says so.
+  is checked in the kind's own builder and test. For a PR that adds or changes a kind, the author
+  reads twenty questions as a reader would before requesting review. The reviewer does the same
+  before approval. Record both checks in the PR.
 - **Wrong choices come from the part of the Quran the quiz is set to** (owner, 2026-11-19): a juz 30
   quiz offers no surah or ayah of juz 29. A kind whose choices are places checks them against the scope,
   as `whichSurah`, `tafsirQuiz`, `meaningQuiz` and `compareQuiz` do; `giveaway.test.ts` checks it.
@@ -237,7 +242,7 @@ the sources disagree on as settled.
   the answer too (owner, 2026-12-05, «في أي مادة؟»). `shared/quiz/sources.test.ts` runs every registered kind and the trees.
 
 - **A kind reads no whole book to ask one question** (owner, 2026-12-07): data-only work goes in
-  `quizPools()` at build time; `shared/quiz/firstQuestion.test.ts` holds it ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)).
+  `writePools()` at build time; `shared/quiz/firstQuestion.test.ts` holds it ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)).
 
 ## Local verification
 
@@ -255,7 +260,8 @@ the sources disagree on as settled.
 - Before planning or editing in a new or reused worktree, run `git fetch origin main`
   and integrate the fetched `origin/main`, preserving existing work. Verify with
   `git merge-base --is-ancestor origin/main HEAD` before editing. Fetch again
-  before opening a PR and integrate any new commits, then rerun the required checks.
+  before opening a draft and before marking it ready. Integrate new commits and
+  rerun the required checks before review.
 
 - Keep worktrees inside the main checkout, under a root named for the agent that
   creates them: Codex uses `.codex/worktrees/<branch-name>` with
@@ -282,11 +288,9 @@ the sources disagree on as settled.
   just a list of touched files.
 - Target `main` for release-1 work (fixes, polish, search) and `release-2` for new
   features and deferred work ([docs/branches.md](docs/branches.md)). Never merge
-  `release-2` into `main`. Stack a PR on another branch only when it needs
-  that branch's unmerged commits, and expect it to conflict once the base is
-  squash-merged, because the squash rewrites the base's history.
-- An agent that is merging a conflicting PR rebases it without waiting for the
-  author. For a stacked PR whose base was squash-merged, run
+  `release-2` into `main`.
+- The PR author rebases a conflicting branch or explicitly delegates the rebase.
+  For a stacked PR whose base was squash-merged, run
   `git rebase --onto main <old-base-branch>` so the commits the squash already took
   drop out, re-run the checks under "Before considering a change finished", and push with
   `--force-with-lease`. Stop and report when two PRs changed the same lines, when
@@ -381,15 +385,15 @@ waiting for the owner, unless a real open question remains.
 | Surah name | `surahName` / `SURAH_NAMES` in `shared/quran/surahNames.ts` (pause form with tashkeel, «البَقَرَةْ»); `SURAH_TITLES` only for a mushaf page's surah headers; the plain `name` only for matching | `shared/quran/oneSurahName.test.ts` |
 | Tap size (44 × 44 pt at least, owner 2026-11-19) | app: `Tap` in `mobile/src/ui/Tap.tsx` widens its hit slop to `MIN_TAP` (`mobile/src/ui/tapSize.ts`); website: `Button`'s `TAP_FLOOR` | `shared/tapSize.test.ts` |
 | Bar floating over a page | `FloatingBar` (`mobile/src/ui/FloatingBar.tsx`, `src/components/common/FloatingBar.tsx`), places in `shared/barPlaces.ts` | `e2e/app/mushaf.spec.ts` (the recite bar floats) |
-| Words of a Sahih hadith in a catalog file (owner, 2026-11-24: one hadith text) | `sahih('bukhari', n, from, to)` in `src/lib/catalog/sahihText.ts`, read from `data/hadith/sahih`; `npm run catalog:story -- <slug>` prints a story with its words | `data/catalog/catalogRules.test.ts` ("copies no words of a Sahih hadith it cites") |
+| Words of a Sahih hadith in a catalog file (owner, 2026-11-24: one hadith text) | `sahih('bukhari', n, from, to)` in `src/lib/catalog/sahihText.ts`, read from the pinned editions; `npm run catalog:story -- <slug>` prints a story with its words | `data/catalog/catalogRules.test.ts` ("copies no words of a Sahih hadith it cites") |
 | Band behind marked words (owner, 2026-12-01: adjacent words of one tone share one band; 2026-12-02: neighbouring bands of two tones meet halfway across the space between them) | AyahWords given a kind (`mark`, `lit`, `chosen`, `forgot`), never a colour; a row of `AyahFlow` holds only `AyahWords` and `RowItem`, and joins the bands itself (`bandJoins`, `WordBand`); measured drawings (mushaf, tree, videos) join with `bandRuns` in `shared/quran/quranText/bands.ts`; colours come from `@/lib/marks` | `quality/band-colours` (`shared/lint/bandColours.test.ts`); `AyahFlow` throws on any other child of a row |
 | Link inside a sheet (owner, 2026-12-02: a sheet is for looking and coming back; a page is where you go to stay) | navigation through `ways.ts` as usual: an open `Sheet` closes itself when the page under it changes (`useCloseOnLeave`, `mobile/src/lib/routeLeaf.ts`); inside a quiz hint and anywhere in a full-screen task (a quiz session, 2026-12-03) `LinksOff` turns links into plain text, read with `useLinked()` (`mobile/src/lib/linksOff.ts`) | `mobile/src/lib/routeLeaf.test.tsx`; `e2e/app/quizzes.spec.ts` (a hint and «الجواب في مصدره» have no link) |
-| Link between two things (owner, 2026-11-24: everything links both ways, from one source) | written once on the catalog record that cites it (`data/entities/{battles,events,places}`, `data/catalog/utterances`); `appLinks` (`src/lib/catalog/appLinks.ts`, run by `npm run battles:app`) adds the other direction and writes `shared/data/links.json`, never edited by hand | `src/lib/catalog/appLinks.test.ts` (stale file, an end with no record, no source, a link missing its other end) |
+| Link between two things (owner, 2026-11-24: everything links both ways, from one source) | Authored links on catalog records, selected by the graph and read in both directions from SQLite | `scripts/graph/evaluation/phoneHistory.ts` |
 | Hadith drawn as bubbles in the app (owner, 2026-12-02: speaker chips above, then the full printed isnad and the bubbles as one run; no name over a bubble) | `DrawnReport` (page, feed card) and `scenePictures` (share pictures) in `mobile/src/components/HadithScene.tsx`, given the whole report (they take its isnad and lines themselves) | `shared/oneScene.test.ts` |
 | Page-to-page swipe (owner, 2026-12-04: the quiz's hand-made swipe left a question half off the screen) | `ui/Pager` (the native paging list); a drag inside a page holds it with `useHoldPager()`, a page whose own drawing swipes sets `locked` | `shared/onePager.test.ts`: every paging list, pan, fling and PanResponder in `mobile/src` is listed in `shared/onePager.allow.ts` with its reason (`STAYS`), or in `TO_MOVE`, which only shrinks; the hand-made pagers keep today's importers only; no pager package |
 | A page of one thing: person, battle, story, Sahih hadith, ayah, prophet's story (feature map rules 6 and 8: a name opens its page, and the same thing opens the same way everywhere) | `openPerson`, `openBattle`, `openStory`, `openSahih`, `openAyahPage`, `openProphetStory` in `mobile/src/lib/ways.ts` | `e2e/featureRules.test.ts` (no route to these pages outside `ways.ts`); `e2e/app/featureCrawl.spec.ts` (every name on every screen, tapped) |
 | A book's words (owner, 2026-12-04: never add or drop a word of a book, and none of ours inside it; the Quran keeps its own module) | a `Passage` (`shared/bookText.ts`: its text is an opaque `BookText`, not a string) made only by the named readers, drawn only by `Preserved` (`mobile/src/ui/Preserved.tsx`); a cut is a named rule in its reader with a test; the book's name, the speaker, «» and the reference sit beside it in the parent | `shared/preserved.test.ts` (readers and drawers named, no casts, screens still on strings or importing book data only shrink, every passage's runs join back to the stored text) |
-| Work a quiz kind does before its first question (owner, 2026-12-07: a kind never reads a whole book to ask one question) | `quizPools()` in `shared/quiz/pools.ts`, written to `shared/quiz/pools.json` by `npm run model:quiz-pools`; kinds read `POOLS` and build only the questions they draw ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)) | `shared/quiz/firstQuestion.test.ts` (counts what loading the kinds and one question read from Mukhtar, the corpus words, mutashabih groups and people) |
+| Work a quiz kind does before its first question (owner, 2026-12-07: a kind never reads a whole book to ask one question) | `writePools()` in `scripts/app/pools.ts`, written to SQLite by `npm run phone:db`; kinds call `pool()` in `shared/quiz/poolReader.ts` and build only the questions they draw ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)) | `shared/quiz/firstQuestion.test.ts` (counts what loading the kinds and one question read from Mukhtar, the corpus words, mutashabih groups and people) |
 
 ### Quran text
 
@@ -403,11 +407,11 @@ everything else. Features store places (surah:ayah:word), never copies of the
 text. The pages are the only stored Quran text: a feature that needs an ayah's
 words reads them from the pages (`ayahWordsOf` in
 `shared/quran/quranText/ayahWords.ts`), never from a regrouped copy. Built
-data keeps positions only: trees.json holds keys, pages, roots and word
+tree data in SQLite holds keys, pages, roots and word
 ranges, and `shared/quran/quranText/corpus.ts` puts the page words back (import
-it, never trees.json). The same ayahWords file maps the corpus's word split onto
+it for tree words). The same ayahWords file maps the corpus's word split onto
 the page words. Only the module sets the Quran font. The exceptions are Quran quoted
-inside a book, the other readers' readings (qiraat.json), and the Quranic
+inside a book, the other readers' readings, and the Quranic
 Arabic Corpus's dictionary forms of a word (words, lemmas, similar ayat): none
 of them is the Hafs page text. The readings and dictionary forms are stored
 in the Madina page's spelling (`scripts/quran/madinaSpelling.ts` at build

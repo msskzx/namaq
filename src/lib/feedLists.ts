@@ -1,10 +1,10 @@
+import { singleAyahPassages } from '@/lib/phoneContent';
 // The website feed's item lists, the app's LIST_OF (mobile/src/components/HomeFeed.tsx): each content card kind's items by
 // their lasting ids (shared/feedItems.ts), so the browser walks them as the app does and skips what it has seen.
 import surahRows from '@shared/data/quran/surahs.json';
 import itqan from '@shared/data/quran/itqanBalagha';
 import { allAyat, itqanSureAyat } from '@shared/quran/ayahNotes';
 import { qiraatAyat } from '@shared/quran/qiraatData';
-import { singleAyahPassages } from '@shared/quran/tafsirSadiData';
 import { EXAMPLES, exampleKey } from '@shared/quran/iltifat';
 import { listStart, type ListKind } from '@shared/homeFeed';
 import { TERMS } from '@/lib/balaghaTerms';

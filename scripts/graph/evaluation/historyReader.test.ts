@@ -1,0 +1,56 @@
+import { mkdtempSync,rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { expect,it } from 'vitest';
+import { loadModel } from '../../../src/lib/model/load';
+import { corpus } from '../assembly/corpus';
+import { sqliteWriter } from '../writers/sqlite';
+import { historyReader } from './historyReader';
+
+it('returns the same evidence for both directions of kinship and keeps the name on its own subject',async()=>{
+  const folders=loadModel('.');
+  const unit=folders.flatMap(f=>f.units).find(file=>file.assertions.some(a=>a.predicate==='CHILD_OF'&&a.status==='PROPOSED')&&
+    file.assertions.some(a=>a.predicate==='sex'&&a.status==='PROPOSED')&&
+    file.assertions.some(a=>a.predicate==='name.full'&&a.status==='PROPOSED'))!;
+  const {graph}=corpus(folders,[unit]);
+  const edge=graph.relations.find(r=>r.kind==='CHILD_OF')!;
+  const dir=mkdtempSync(join(tmpdir(),'graph-history-'));
+  try{
+    const {schema,projection,target,witnesses}=graph;
+    await sqliteWriter.write(dir,{schema,projection,target,witnesses},'test',[
+      {kind:'entities',records:graph.entities},{kind:'relations',records:graph.relations},{kind:'evidence',records:graph.evidence},
+    ]);
+    const db=new DatabaseSync(join(dir,'content.sqlite'));
+    try{
+      const reader=historyReader(db);
+      expect(reader.person('missing')).toBeUndefined();
+      const child=reader.person(JSON.parse(edge.from)[1])!;
+      expect(child.id).toBe(edge.from);
+      const forward=child.links.find(link=>link.id===edge.id)!;
+      const reverse=reader.person(JSON.parse(edge.to)[1])!.links.find(link=>link.id===edge.id)!;
+      expect(forward).toMatchObject({direction:'outgoing',other:edge.to,ref:edge.evidence[0]});
+      expect(reverse).toMatchObject({direction:'incoming',other:edge.from,ref:forward.ref});
+      const proof=reader.source(reverse.ref);
+      expect(forward.status).toBe(reverse.status);
+      expect(proof).toMatchObject({evidence:{assertion:{status:forward.status}}});
+      expect(proof).toMatchObject({evidence:{subject:{key:edge.from},object:{key:edge.to},assertion:{predicate:'CHILD_OF'}}});
+      const named=graph.entities.find(e=>e.facts.some(f=>f.predicate==='name.full'))!;
+      const name=reader.properties(named.id).find(f=>f.predicate==='name.full')!;
+      expect(reader.source(name.ref)).toMatchObject({evidence:{subject:{key:named.id},assertion:{predicate:'name.full'}}});
+      const profile=graph.entities.map(e=>reader.biography(JSON.parse(e.id)[1])).find(p=>p)!;
+      expect(profile).toBeDefined();
+      const slug=JSON.parse(profile.id)[1];
+      for(const [path,value] of [['subject.mention.role','REFERENT'],['assertion.status','DISPUTED']]){
+        db.exec('SAVEPOINT mention');
+        for(const reading of profile.readings){
+          db.prepare("UPDATE evidence SET record=json_set(record,?,?) WHERE id=?").run('$.evidence.'+path,value,reading.ref);
+        }
+        expect(reader.biography(slug)).toBeUndefined();
+        expect(reader.person(slug)?.id).toBe(profile.id);
+        db.exec('ROLLBACK TO mention; RELEASE mention');
+      }
+      expect(()=>reader.source('missing')).toThrow(/missing source/);
+    }finally{db.close();}
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});

@@ -20,7 +20,7 @@ import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
 import { pageTitle, personName, sentenceName, unvowelled } from '@/lib/tarajim';
-import { bareName } from '@shared/tarajimLine';
+import { bareName, disputedFather } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLifeAndStories } from '@/lib/life';
 import { battleOf } from '@/lib/battles';
@@ -198,7 +198,11 @@ export function PersonBrief({ person, palette, onOpen }: { person: AppPerson; pa
     </View>
   );
 }
-export const nameLine = (person: AppPerson) => (person.fullName && bareName(person.fullName.text) !== bareName(personName(person)) ? person.fullName.text : undefined);
+export function nameLine(person: AppPerson) {
+  const name = person.fullName?.text;
+  if (!name || bareName(name) === bareName(personName(person))) return;
+  return disputedFather(person) && person.nasab.length > 1 ? name + ' (في النسب خلاف)' : name;
+}
 export const briefFacts = (person: AppPerson) => [...(person.fullName ? [person.fullName] : []), ...person.virtues, ...person.died.year, ...person.died.place, ...person.died.age];
 
 function Line({ label, palette, children }: { label: string; palette: Palette; children: React.ReactNode }) {

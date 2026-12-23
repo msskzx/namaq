@@ -1,7 +1,9 @@
+import { gharibData } from '../quran/quranData';
 import { describe, expect, it } from 'vitest';
 import { inJuzRange } from '../quran/juz';
-import gharib from '../data/quran/gharib';
 import { meaningQuiz } from './meaning';
+
+const gharib = gharibData();
 
 const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 const whole = { range: null, filters: {} };

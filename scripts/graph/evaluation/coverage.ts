@@ -39,7 +39,7 @@ import { jsonWriter } from '../writers/json';
 
 const read=(path:string)=>JSON.parse(readFileSync(path,'utf8'));
 const output='.cache/graph/evaluation';
-const baselineInputs=['shared/data','shared/tarajimGraph.ts','data/entities','data/catalog','data/history/batches','data/works','src/lib/catalog'];
+const baselineInputs=['data/entities','data/catalog','data/history/batches','data/works'];
 const key=(kind:string,from:string,to:string)=>canonical([relationKind(kind),...(['MARRIED','SIBLING_OF','PATERNAL_COUSIN'].includes(kind)?[from,to].sort():[from,to])]);
 const relation=(row:Written)=>key(...triple(row) as [string,string,string]);
 
@@ -47,10 +47,9 @@ export function profileEvent(slug:string,events:Set<string>,battles:Set<string>)
   return (events.has(slug)&&!battles.has(slug)?'event:':'battle:')+slug;
 }
 
-function current(people:AppPerson[],battles:AppBattle[],catalog:Awaited<ReturnType<typeof loadCatalog>>) {
+function current(people:AppPerson[],battles:AppBattle[],links:LinkIndex,catalog:Awaited<ReturnType<typeof loadCatalog>>) {
   const eventIds=new Set(catalog.events.map(e=>e.slug));
   const battleIds=new Set(catalog.battles.map(b=>b.slug));
-  const links:LinkIndex=read('shared/data/links.json');
   const rows=withDatabase(catalog,db=>[...statedPlaces(db,battleIds),...battleAssertions(db,battleIds)]);
   for(const [from,items] of Object.entries(links)) for(const {t,to,src,at} of items)
     if(from.startsWith('event:')||from.startsWith('person:')&&to.startsWith('ayah:'))
@@ -369,15 +368,17 @@ export function eventStatus(name:string,assigned:string[],suggested:string[],rea
 type Build={graph:Graph;build:string};
 
 function comparisonBuild(graph:Graph):Build{
-  verify(graph,graph);
+  verify(graph);
   return {graph,build:digest(canonical(packageIdentity(graph,writers)))};
 }
 
 async function compareBuild(phase:'pages'|'reuse',main:string,base:Build,reuse:Build,decisions:Decision[]) {
   const before=index(base.graph),after=index(reuse.graph);
-  const people:AppPerson[]=read('shared/data/tarajim/people.json'),battles:AppBattle[]=read('shared/data/battles/battles.json');
+  const baseline = <T>(file:string):T => JSON.parse(execFileSync('git',['show',main+':shared/data/'+file+'.json'],{encoding:'utf8',maxBuffer:64*1024*1024}));
+  const people = baseline<AppPerson[]>('tarajim/people');
+  const battles = baseline<AppBattle[]>('battles/battles');
   const catalog=await loadCatalog();
-  const input=current(people,battles,catalog);
+  const input=current(people,battles,baseline<LinkIndex>('links'),catalog);
   const rows=compareRows('Main links',input,before,after,decisions);
   const frozen=join(output,'frozen/main.json');
   if(existsSync(frozen)) rows.push(...compareRows('Frozen links',verifyMain(frozen),before,after,decisions));

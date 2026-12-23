@@ -1,0 +1,6 @@
+{"steps": [
+  ["open","/"],
+  ["open","/story?slug=islam-of-abu-dharr"],
+  ["tap","أبو ذر الغفاري"],
+  ["tap","السابقون، نصه في الكتاب"]
+]}

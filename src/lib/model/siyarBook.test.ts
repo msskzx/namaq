@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import people from '@shared/data/tarajim/people.json';
+import { allPeople } from '@shared/peopleDirectory';
+const people = allPeople();
 import { SIYAR_PAGES } from '@shared/siyarCites';
 import { hasTarjama } from '@shared/tarjamaText';
 import { siyarPages } from './siyarPages';

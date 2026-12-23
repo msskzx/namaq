@@ -163,3 +163,17 @@ test.describe('«من التراجم»', () => {
     await expect(page).toHaveURL(/\/person\?slug=abu-bakrah-al-thaqafi/);
   });
 });
+
+test.describe('a saved timeline pair after a role correction', () => {
+  const pair = 'jabir-ibn-abdullah,anas-ibn-malik';
+  test.use({ seed: saved('lives', pair) });
+
+  test('opens both people even when the feed no longer suggests the pair', async ({ page }) => {
+    await open(page, '/library');
+    await page.getByRole('button', { name: /^قارن حياة/ }).click();
+    await expect(page).toHaveURL(/\/life\?/);
+    expect(new URL(page.url()).searchParams.get('slugs')).toBe(pair);
+    await expect(page.getByRole('link', { name: named('افتح ترجمة جابر بن عبد الله') })).toBeVisible();
+    await expect(page.getByRole('link', { name: named('افتح ترجمة أنس بن مالك') })).toBeVisible();
+  });
+});

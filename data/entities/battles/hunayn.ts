@@ -1,3 +1,4 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // Carried from the old seed when its rows were retired. The year is now al-Dhahabi's
@@ -6,7 +7,7 @@ import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 const hunayn = {
   kind: 'BATTLE',
   slug: 'hunayn',
-  name: 'غزوة حنين',
+  name: names['hunayn'],
   place: { value: 'hunayn', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Hunayn',
   participants: [

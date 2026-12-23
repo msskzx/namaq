@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import peopleJson from '../data/tarajim/people.json';
-import lifeData from '../data/events/life.json';
+import { allPeople } from '../peopleDirectory';
+const peopleJson = allPeople();
+import { allLife } from '../history';
+const lifeData = allLife();
 import type { AppPerson } from '../tarajim';
 import type { AppLife } from '../events/life';
 import { personLifeItems } from '../events/lifeTimeline';

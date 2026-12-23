@@ -24,8 +24,8 @@ entry says is read here. The sketch is `/mnt/project-files/person-sections/tarja
 - Pages 535–549 of volume 6 are missing from our copy, so the book stops at page 534, in the middle of entry 140.
 - `src/lib/model/siyarBook.test.ts` checks every page word for word, a contents row for every numbered entry, and the
   first page of every person whose «ترجمته» the app shows.
-- `npm run model:app-people` writes `shared/data/tarajim/tarjama.json` through `scripts/model/buildTarjama.ts`. The
-  phone reads it only when a person page asks for it (`shared/lazyDataFiles.json`).
+- `npm run phone:db` attaches each selected entry to its person in the SQLite database.
+  [The biography reader](../mobile/src/lib/tarjama.ts) opens it when the person page asks for it.
 - An entry runs from its heading to the next entry's heading: the next numbered heading in the Siyar's own volumes,
   and the next «[- …]» chapter heading in the caliphs' volume.
 - Al-Dhahabi often leads into the next entry with a whole line before its heading, such as «وَأَخُوْهُ:» or
@@ -54,7 +54,7 @@ A long lead folds to three lines with «النص كاملًا» (`Fold`). A sayi
 
 ## What «مناقبه» leaves out
 
-The Siyar model files every line of praise and many plain facts under one predicate, `virtue`. The owner read all of them (2026-12-13) and ruled that anything that raises a person's standing is a virtue: a task or role the Prophet ﷺ gave him, a kindness or prayer from the Prophet ﷺ, being early to Islam, emigration, fighting beside the Prophet ﷺ, conquests, martyrdom, and knowledge. Nineteen lines are plain facts. They are listed in `shared/data/tarajim/virtueNotPraise.json`, and `appPeople` leaves them out of `virtues`, so they appear only in «ترجمته», in al-Dhahabi's order. This also covers the two contradicting reports of who gave Umm Salamah in marriage (Salamah per Ibn Ishaq, Siyar 3/408; Umar per al-Nasa'i, 3/407), which the owner chose to leave out rather than mark «على خلاف». A test checks that every id on the list names a `virtue` assertion in the model and that none of them is shown.
+The Siyar model files every line of praise and many plain facts under one predicate, `virtue`. The owner read all of them (2026-12-13) and ruled that anything that raises a person's standing is a virtue: a task or role the Prophet ﷺ gave him, a kindness or prayer from the Prophet ﷺ, being early to Islam, emigration, fighting beside the Prophet ﷺ, conquests, martyrdom, and knowledge. Nineteen lines are plain facts. They are listed in `data/graph/decisions/virtueNotPraise.json`, and `appPeople` leaves them out of `virtues`, so they appear only in «ترجمته», in al-Dhahabi's order. This also covers the two contradicting reports of who gave Umm Salamah in marriage (Salamah per Ibn Ishaq, Siyar 3/408; Umar per al-Nasa'i, 3/407), which the owner chose to leave out rather than mark «على خلاف». A test checks that every id on the list names a `virtue` assertion in the model and that none of them is shown.
 
 A virtue's span runs to the end of its sentence when the sentence's meaning needs it. For example, Abdullah ibn Amr's «وكتب الكثير بإذن النبي ﷺ…» runs through «…سوى القرآن، وسوّغ ذلك ﷺ».
 

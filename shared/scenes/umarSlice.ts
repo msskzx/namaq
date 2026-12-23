@@ -1,0 +1,43 @@
+import { bareHadith } from '../hadith';
+import type { UmarText } from './umar';
+
+function find(source: string, words: string, from: number): number {
+  const kept: number[] = [];
+  let bare = '';
+  for (let i = 0; i < source.length; i++) {
+    const letter = bareHadith(source[i]);
+    if (letter) { bare += letter; kept.push(i); }
+  }
+  const at = bare.indexOf(bareHadith(words), kept.findIndex(i => i >= from));
+  return at < 0 ? -1 : kept[at];
+}
+
+function endAfter(source: string, words: string, start: number): number {
+  const at = find(source, words, start);
+  if (at < 0) return -1;
+  const letters = bareHadith(words).length;
+  let seen = 0;
+  let i = at;
+  while (seen < letters) if (bareHadith(source[i++])) seen++;
+  while (i < source.length && !bareHadith(source[i]) && source[i] !== ' ') i++;
+  return i;
+}
+
+const NUMBERED = /^[٠-٩]+ - /;
+
+function isnadFrom(source: string, text: UmarText, start: number): string | undefined {
+  if (text.book === 'siyar') return undefined;
+  const line = source.lastIndexOf('\n', start) + 1;
+  const head = source.slice(line, start);
+  const isnad = head.replace(NUMBERED, '').replace(/[\s«"]+$/, '').trim();
+  if (!bareHadith(isnad).startsWith(bareHadith('حدثنا'))) throw new Error(`${text.book} ${text.n}: no printed isnad before «${text.opens}»`);
+  return isnad;
+}
+
+export function sliceUmarText(text: UmarText, source: string): { text: string; isnad?: string } {
+  const start = find(source, text.opens, 0);
+  const end = text.ends ? endAfter(source, text.ends, start) : source.lastIndexOf('»');
+  if (start < 0 || end <= start) throw new Error(`${text.book} ${text.n} does not hold «${text.opens}» … «${text.ends ?? '»'}»`);
+  const isnad = isnadFrom(source, text, start);
+  return { text: source.slice(start, end), ...(isnad && { isnad }) };
+}

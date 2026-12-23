@@ -16,8 +16,7 @@ import { revealedIn, type AppStory, type AppStoryAyat } from '@shared/stories/st
 import { ayahOf } from './branches';
 import { compareTargetsOfAyah } from './compare';
 import { BOTH_KINDS_LIST, branchList } from './branchList';
-import { storyOf } from './stories';
-import { idKey, inAyat, linksOf } from './links';
+import { inAyat, storiesOfAyah } from './links';
 import { allPeople } from './tarajim';
 import { bookState } from './books';
 import { itqanParagraphsAt } from '@shared/quran/balaghaBooks';
@@ -96,10 +95,8 @@ function scan(key: string): AyahSection[] {
       if (event.segments.some(segment => holds(surah, ayah, segment))) sections.push({ id: 'prophet', slug, at, event });
     });
   }
-  const links = linksOf(`ayah:${key}`);
-  for (const slug of new Set(links.filter(link => link.to.startsWith('event:')).map(link => idKey(link.to)))) {
-    const story = storyOf(slug);
-    for (const ayat of story?.ayat.filter(each => inAyat(key, each.from, each.to)) ?? []) sections.push({ id: 'sira', story: story!, ayat });
+  for (const story of storiesOfAyah(key)) {
+    for (const ayat of story.ayat.filter(each => inAyat(key, each.from, each.to))) sections.push({ id: 'sira', story, ayat });
   }
   const named = new Set(sections.flatMap(section => (section.id === 'sira' && revealedIn(section.ayat) && section.ayat.about ? [section.ayat.about.slug] : [])));
   for (const { slug, kind } of personAyat().get(key) ?? []) if (!named.has(slug)) sections.push({ id: 'person', slug, kind });

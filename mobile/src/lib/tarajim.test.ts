@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chainSentence, genitive } from '@shared/tarajimGraph';
-import { tiesGraph, allPeople, personName, sentenceName, TIE_PAIRS, tiePair } from './tarajim';
+import { tiesGraph, allPeople, personName, sentenceName, tiePairs, tiePair } from './tarajim';
 
 const MARKS = /[ً-ْٰ]/u;
 
@@ -14,7 +14,7 @@ describe('names in our own sentences', () => {
 
   it('never carry a vowelled name into a chain sentence: the book\'s nominative endings do not sit in a genitive slot', () => {
     const vowelled = allPeople().filter(person => person.vowelled && MARKS.test(person.vowelled)).map(person => person.vowelled!);
-    const sentences = TIE_PAIRS.flatMap(id => { const pair = tiePair(id); return pair ? [chainSentence(tiesGraph(), pair.steps, sentenceName)] : []; });
+    const sentences = tiePairs().flatMap(id => { const pair = tiePair(id); return pair ? [chainSentence(tiesGraph(), pair.steps, sentenceName)] : []; });
     expect(sentences.length).toBeGreaterThan(0);
     for (const sentence of sentences) expect(vowelled.filter(name => sentence.includes(name)), sentence).toEqual([]);
     expect(sentences.filter(sentence => /(?:ابنُ|بنتُ|ولدُ|زوجُ|زوجةُ|أخو|أختُ)\s+أبو\s/u.test(sentence))).toEqual([]);

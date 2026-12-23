@@ -59,7 +59,7 @@ function OwnWords({ text, quran, style }: { text: string; quran: string; style: 
 function PromptWords({ words, quran, lines, style }: { words: readonly BookPiece[]; quran: string; lines?: number; style: TextStyle }) {
   return (
     <Text numberOfLines={lines} style={style}>
-      {words.map((piece, i) => ('words' in piece ? <Preserved key={i} passage={piece.words} quran={quran} selectable={false} style={style} /> : piece.mark))}
+      {words.map((piece, i) => ('words' in piece ? <Preserved inline key={i} passage={piece.words} quran={quran} selectable={false} style={style} /> : piece.mark))}
     </Text>
   );
 }

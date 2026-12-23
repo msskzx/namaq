@@ -1,3 +1,5 @@
+import { mushafPages } from './buildMushaf';
+import { pageAyat } from '../../shared/quran/branches';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Outputs, writeBuild } from '../build/manifest';
@@ -11,27 +13,11 @@ import type { KashshafData } from '../../shared/quran/kashshaf';
 const VERSION = '2026-08-10';
 const OUT = 'shared/data/quran';
 
-type Item = { surah?: number; line?: (string | number)[] };
-
 export function kashshafOutputs(): Outputs {
   const dump = pinnedJson<Dump & { license: { version: string } }>('quranpedia-tafsir-book-346');
   if (dump.license.version !== VERSION) throw new Error(`dump version ${dump.license.version}, expected ${VERSION}`);
 
-  const words = new Map<string, string[]>();
-  let surah = 0;
-  let next = 1;
-  for (let page = 1; page <= 604; page++) {
-    const items: Item[] = JSON.parse(readFileSync(join(__dirname, '../..', OUT, 'mushaf', `${page}.json`), 'utf8')).items;
-    for (const item of items) {
-      if (item.surah) [surah, next] = [item.surah, 1];
-      for (const token of item.line ?? []) {
-        if (typeof token === 'number') { next = token + 1; continue; }
-        if (token === '۞') continue;
-        const key = `${surah}:${next}`;
-        words.set(key, [...(words.get(key) ?? []), token]);
-      }
-    }
-  }
+  const words = new Map(pageAyat(mushafPages()).map(ayah => [ayah.key, ayah.words]));
   const quranWords = new Set([...words.values()].flat().map(skeleton));
   const exclusions: Exclusion[] = JSON.parse(readFileSync(join(__dirname, 'kashshafExclusions.json'), 'utf8'));
 
@@ -58,4 +44,4 @@ export function kashshafOutputs(): Outputs {
   };
 }
 
-if (process.argv[1]?.endsWith('buildKashshaf.ts')) writeBuild('quran:kashshaf', ['shared/data/quran/mushaf', 'shared/data/quran/surahs.json', 'scripts/quran/kashshafExclusions.json'], kashshafOutputs);
+if (process.argv[1]?.endsWith('buildKashshaf.ts')) writeBuild('quran:kashshaf', ['shared/data/quran/surahs.json', 'scripts/quran/kashshafExclusions.json'], kashshafOutputs);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import people from '@shared/data/tarajim/people.json';
+import { allPeople } from '@shared/peopleDirectory';
+const people = allPeople();
 import { loadModel } from '../model/load';
 import { nameFromMention } from '../model/name';
 import { profilesFromModel } from '../model/profile';

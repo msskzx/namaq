@@ -1,12 +1,13 @@
+import { once } from '@shared/once';
 import { FILM_AT, MEETS, MEETS_AT, NARRATOR_AT, nasab, phraseAt, PROPHET_NASAB, PROPHET_STAGGER, ROOTS, SCENE_END, spokenAt, TITLE } from '@shared/scenes/umar';
 import { umarHadithPhrases, umarHadithWords, umarIsnad } from '@shared/scenes/umarText';
 import { gridOf, mix, on, PUSH, REVEAL, sceneLine, type Box, type Frame, type When } from './model';
-import { laterApp, laterFilm, LATER_KEYS, laterMark, type LaterBoxes } from './laterModel';
+import { laterApp, laterFilm, LATER_KEYS, laterMark, umarKeys, type LaterBoxes } from './laterModel';
 
 export const NAMES = nasab();
-export const HADITH = umarHadithWords();
-export const COMPANION_ISNAD = umarIsnad('companion');
-export const PHRASES = umarHadithPhrases(HADITH);
+export const companion = once(umarHadithWords);
+export const companionIsnad = once(() => umarIsnad('companion'));
+const phraseCount = once(() => umarHadithPhrases(companion()));
 export const LAST_NAME = NAMES.length - 1;
 export const LAST_PROPHET = PROPHET_NASAB.length - 1;
 export const ROOTS_ROW = NAMES.findIndex(name => name.text === ROOTS);
@@ -30,7 +31,7 @@ export function filmWhen(): When {
   PROPHET_NASAB.forEach((_, k) => { when[`p${k}`] = when.kSettle + k * PROPHET_STAGGER; });
   when.pEnd = when[`p${LAST_PROPHET}`] + PROPHET_STAGGER;
   TITLE_AT.forEach((at, i) => { when[`t${i}`] = at; });
-  for (let k = 0; k < PHRASES; k++) when[`h${k}`] = phraseAt(k, PHRASES);
+  for (let k = 0; k < phraseCount(); k++) when[`h${k}`] = phraseAt(k, phraseCount());
   laterFilm(when);
   return when;
 }
@@ -58,14 +59,14 @@ export function appWhen(): { when: When; end: number } {
   put(['companion', 't0']); step++;
   for (let i = 1; i < TITLE.length; i++) { put([`t${i}`]); step++; }
   put(['narrator']); step++;
-  for (let k = 0; k < PHRASES; k++) { put([`h${k}`]); step++; }
+  for (let k = 0; k < phraseCount(); k++) { put([`h${k}`]); step++; }
   laterApp(when, keys => { put(keys); step++; });
   return { when, end: step - 1 };
 }
 
-export const FILM_WHEN = filmWhen();
+const filmTimes = once(filmWhen);
 export const FILM_END = SCENE_END;
-export const APP = appWhen();
+export const appTimes = once(appWhen);
 
 export const rowY = (f: Frame, i: number) => { 'worklet'; return i === 0 ? f.colBottom - (UMAR_ROW * f.rowH) / 2 : f.colBottom - UMAR_ROW * f.rowH - (i - 0.5) * f.rowH; };
 export const prophetY = (f: Frame, j: number) => { 'worklet'; return rowY(f, j + 1); };
@@ -119,7 +120,7 @@ export function frameOf(W: number, H: number, film: boolean, insetTop: number, i
   return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, colW, kMax, big, umarBig: film ? 66 : 80,
     text: film ? 20 : H >= 860 ? 25 : 23, title: film ? 36 : 52, line: sceneLine(big), small, bigRight, pSpine, pRight,
     areaL: grid.left, areaR, mid: snap((top + bottom) / 2), person: film ? 20 : 26, nameSize: film ? 16 : 20, nameRow: film ? 30 : 40,
-    later: film ? { zuhri: 20, rashidun: 15, ashara: 16, mahbub: 18 } : { zuhri: 22, rashidun: 20, ashara: 20, mahbub: 22 }, grid, quick, film, when: film ? FILM_WHEN : APP.when, end: film ? FILM_END : APP.end };
+    later: film ? { zuhri: 20, rashidun: 15, ashara: 16, mahbub: 18 } : { zuhri: 22, rashidun: 20, ashara: 20, mahbub: 22 }, grid, quick, film, umarKeys: umarKeys(), when: film ? filmTimes() : appTimes().when, end: film ? FILM_END : appTimes().end };
 }
 
 export const LINE = 2;

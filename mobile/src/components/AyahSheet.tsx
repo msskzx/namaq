@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { ScanSearch } from 'lucide-react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import { num } from '@shared/quran/arabicNumber';
 import { lemmasAtMushafWord } from '@shared/quran/words';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
@@ -60,6 +61,7 @@ function AyahParts({ start, onClose, palette }: { start: AyahSheetOpen; onClose:
     [facts.readings, facts.trees, facts.compare]);
   const [part, setPart] = useState(start.part);
   const at = Math.max(0, parts.findIndex(each => each.part === part));
+  const progress = useSharedValue(at);
   const words = useMemo(() => ayahMushafWords(key), [key]);
   const [word, setWord] = useState(Math.min(start.word ?? 0, Math.max(0, words.length - 1)));
   const [surah, ayah] = key.split(':').map(Number);
@@ -78,8 +80,8 @@ function AyahParts({ start, onClose, palette }: { start: AyahSheetOpen; onClose:
   );
   return (
     <View style={{ flex: 1, overflow: 'hidden' }}>
-      <StripTabs labels={parts.map(each => each.name)} icons={parts.map(each => each.Icon)} at={at} onPick={i => setPart(parts[i].part)} palette={palette} />
-      <Pager data={parts} index={at} onIndex={i => setPart(parts[i].part)} keyOf={each => each.part} locked={part === 'trees'}
+      <StripTabs labels={parts.map(each => each.name)} icons={parts.map(each => each.Icon)} at={at} onPick={i => setPart(parts[i].part)} progress={progress} palette={palette} />
+      <Pager data={parts} index={at} progress={progress} onIndex={i => setPart(parts[i].part)} keyOf={each => each.part} locked={part === 'trees'}
         renderPage={each => <SheetHead.Provider value={headOf(each.part)}><PartBody part={each.part} ayahKey={key} word={word} onWord={setWord} onClose={onClose} palette={palette} /></SheetHead.Provider>} />
     </View>
   );

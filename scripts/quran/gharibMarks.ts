@@ -1,0 +1,61 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import type { GharibData, GharibWord, GharibWordsData } from '../../shared/quran/gharib';
+
+type Mark = { at: number; mark: 'words' | 'phrase' | 'unclear'; words?: string[] };
+const DIR = join(__dirname, 'gharibWords');
+export function gharibMarks(data: GharibData) {
+  const source = JSON.parse(readFileSync(join(DIR, 'source.json'), 'utf8')) as GharibData['source'];
+  if (source.sha !== data.source.sha) throw new Error(`the marks were made on gharib ${source.sha}, not ${data.source.sha}: mark again`);
+
+  const quotedOf = (at: number) => new Set(data.entries[at][4].flatMap(([ayah, from, to]) => Array.from({ length: to - from + 1 }, (_, i) => `${ayah}:${from + i}`)));
+  const phrases = new Set(data.entries.flatMap((_, at) => (quotedOf(at).size > 1 ? [at] : [])));
+  function read(name: string, only?: Set<number>) {
+    const marks = new Map<number, Mark>();
+    for (const line of readFileSync(join(DIR, name), 'utf8').split('\n').filter(Boolean)) {
+      const mark = JSON.parse(line) as Mark;
+      if (marks.has(mark.at)) throw new Error(`${name}: entry ${mark.at} twice`);
+      if (!phrases.has(mark.at) || (only && !only.has(mark.at))) throw new Error(`${name}: entry ${mark.at} is not one to mark here`);
+      if (!['words', 'phrase', 'unclear'].includes(mark.mark)) throw new Error(`${name}: entry ${mark.at} has mark ${mark.mark}`);
+      if (mark.mark === 'words' && !mark.words?.length) throw new Error(`${name}: entry ${mark.at} marks no word`);
+      marks.set(mark.at, mark);
+    }
+    const expected = only ?? phrases;
+    if (marks.size !== expected.size) throw new Error(`${name}: ${expected.size - marks.size} entries unmarked`);
+    return marks;
+  }
+  const a = read('passA.jsonl');
+  const b = read('passB.jsonl');
+  const owner: Record<string, string[]> = existsSync(join(DIR, 'owner.json')) ? JSON.parse(readFileSync(join(DIR, 'owner.json'), 'utf8')) : {};
+  const off = (mark: Mark) => mark.mark !== 'words';
+  const ids = (mark: Mark) => (off(mark) ? '' : [...mark.words!].sort().join(' '));
+  const alike = (x: Mark, y: Mark) => ids(x) === ids(y);
+  const differ = new Set([...phrases].filter(at => !alike(a.get(at)!, b.get(at)!)));
+  const c = existsSync(join(DIR, 'passC.jsonl')) ? read('passC.jsonl', differ) : new Map<number, Mark>();
+
+  const words: Record<string, GharibWord[]> = {};
+  const phraseOnly: number[] = [];
+  let agreed = 0;
+  let third = 0;
+  let answered = 0;
+  let open = 0;
+  for (const at of phrases) {
+    const [first, second] = [a.get(at)!, b.get(at)!];
+    const tie = c.get(at);
+    let chosen: string[] | null = null;
+    if (owner[at]) { answered++; chosen = owner[at]; }
+    else if (alike(first, second)) { agreed++; chosen = first.words ?? []; }
+    else if (tie && (alike(tie, first) || alike(tie, second))) { third++; chosen = tie.words ?? []; }
+    else open++;
+    if (!chosen?.length) {
+      if (!owner[at] && [first, second, tie].filter(mark => mark?.mark === 'phrase').length >= 2) phraseOnly.push(at);
+      continue;
+    }
+    const quoted = quotedOf(at);
+    for (const id of chosen) if (!quoted.has(id)) throw new Error(`entry ${at}: ${id} is not a word it quotes`);
+    words[at] = chosen.map(id => id.split(':').map(Number) as GharibWord);
+  }
+  for (const at of Object.keys(owner)) if (!phrases.has(Number(at))) throw new Error(`owner.json: entry ${at} quotes no phrase`);
+  const out: GharibWordsData = { source, words, phrases: phraseOnly };
+  return { out, agreed, third, answered, open, count: phrases.size };
+}

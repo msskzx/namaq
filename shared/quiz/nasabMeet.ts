@@ -1,3 +1,4 @@
+import { plain, nameOf } from './personName';
 import { pageSources, type AppPerson } from '../tarajim';
 import { bareName, chainOf, lineOf, meetingOf } from '../tarajimLine';
 import { chainSentence, genitive, pairTie, peopleGraph, type PeopleGraph } from '../tarajimGraph';
@@ -7,8 +8,7 @@ import type { ChoiceQuestion } from './choiceKinds';
 
 export const TARAJIM_NASAB = 'TARAJIM_NASAB';
 
-export const plain = (text: string) => text.replace(/[ً-ْٰـ]/g, '');
-export const nameOf = (person: AppPerson) => (person.slug === 'prophet-muhammad' && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name);
+export { plain, nameOf } from './personName';
 const words = (text: string) => text.split(/\s+/).length;
 const hasName = (text: string, name: string) => ` ${bareName(text)} `.includes(` ${bareName(name)} `);
 

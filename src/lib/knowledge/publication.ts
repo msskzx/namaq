@@ -15,25 +15,31 @@ export type Policy = z.infer<typeof policySchema>;
 export type Selected = {evidence:Evidence; hash:string; publication:z.infer<typeof publication>; review?:z.infer<typeof review>};
 export type Exclusion = {id:string;reason:'rejected'|'legacy'|'unresolved'|'missing attestation'|'unpublished'|'expired'|'pending'|'reserved'};
 
-export function select(records: Evidence[], input: Policy) {
+export function selectRevisions<T>(records: T[], input: Policy, describe:(record:T)=>{id:string;hash:string;status?:string}) {
   const policy = policySchema.parse(input);
   if (policy.target === 'prod' && !policy.reviews) throw new Error('Prod requires review records');
-  const selected: Selected[] = [];
+  const selected: (Omit<Selected,'evidence'> & {record:T})[] = [];
   const excluded: Exclusion[] = [];
+  const publications=Map.groupBy(policy.publications,p=>p.record);
+  const reviews=Map.groupBy(policy.reviews??[],r=>r.record);
   const seen = new Set<string>();
-  for (const evidence of records) {
-    const {id,assertion} = evidence;
+  for (const record of records) {
+    const {id,hash,status} = describe(record);
     if (seen.has(id)) throw new Error('duplicate evidence '+id);
     seen.add(id);
-    const hash = revision(evidence);
-    const published = policy.publications.find(p => p.record === id && p.revision === hash);
-    const history = policy.reviews?.filter(r => r.record === id) ?? [];
+    const published = publications.get(id)?.find(p => p.revision === hash);
+    const history = reviews.get(id) ?? [];
     const current = history.find(r => r.revision === hash);
-    if (assertion.status === 'REJECTED') excluded.push({id,reason:'rejected'});
-    else if (assertion.status === 'LEGACY') excluded.push({id,reason:'legacy'});
+    if (status === 'REJECTED') excluded.push({id,reason:'rejected'});
+    else if (status === 'LEGACY') excluded.push({id,reason:'legacy'});
     else if (!published) excluded.push({id,reason:'unpublished'});
     else if (policy.target === 'prod' && !current) excluded.push({id,reason:history.length ? 'expired':'pending'});
-    else selected.push({evidence,hash,publication:published,review:current});
+    else selected.push({record,hash,publication:published,review:current});
   }
   return {target:policy.target,selected,excluded};
+}
+
+export function select(records: Evidence[], input: Policy) {
+  const result=selectRevisions(records,input,e=>({id:e.id,hash:revision(e),status:e.assertion.status}));
+  return {...result,selected:result.selected.map(({record,...rest})=>({evidence:record,...rest}))};
 }

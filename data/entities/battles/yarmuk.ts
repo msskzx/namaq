@@ -1,9 +1,10 @@
+import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 const yarmuk = {
   kind: 'BATTLE',
   slug: 'yarmuk',
-  name: 'معركة اليرموك',
+  name: names['yarmuk'],
   place: { value: 'yarmuk', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Yarmuk',
   // Carried from the old seed, which an earlier agent extracted from this same

@@ -8,11 +8,13 @@ export type MaqayisData = { source: { book: number; sha: string }; entries: Maqa
 export const MAQAYIS_ID = 21710;
 export const MAQAYIS_BOOK = 'مقاييس اللغة';
 export const MAQAYIS_EDITION = 'أحمد بن فارس (ت ٣٩٥هـ)، تحقيق عبد السلام محمد هارون، دار الفكر، ١٣٩٩هـ/١٩٧٩م';
-export const maqayisPlace = ([, vol, from, to]: MaqayisEntry) => `ج ${num(vol)} ص ${num(from)}${to !== from ? `–${num(to)}` : ''}`;
-export const maqayisCredit = (entry: MaqayisEntry) => `${MAQAYIS_BOOK}، ${maqayisPlace(entry)}`;
-export const maqayisPage = (entry: MaqayisEntry) => `https://shamela.ws/book/${MAQAYIS_ID}/${entry[5]}`;
+export type MaqayisReading = { ordinal: number; from: number; to: number; page: number; volume: number; raw: string };
+export const maqayisPlace = ({ volume, from, to }: MaqayisReading) => `ج ${num(volume)} ص ${num(from)}${to !== from ? `–${num(to)}` : ''}`;
+export const maqayisCredit = (entry: MaqayisReading) => `${MAQAYIS_BOOK}، ${maqayisPlace(entry)}`;
+export const maqayisPage = (entry: MaqayisReading) => `https://shamela.ws/book/${MAQAYIS_ID}/${entry.page}`;
 
-export type MaqayisAt = { at: number; entry: MaqayisEntry; passage: Passage };
+export type MaqayisAt = { at: number; entry: MaqayisReading; passage: Passage };
 
-export const maqayisEntry = (data: MaqayisData, index: number): MaqayisAt => ({ at: index, entry: data.entries[index], passage: passage('maqayis', index, data.entries[index][4]) });
-export const maqayisOfRoot = (data: MaqayisData, root: string): MaqayisAt | null => (root in data.roots ? maqayisEntry(data, data.roots[root]) : null);
+export const maqayisEntry = (entry: MaqayisReading): MaqayisAt => ({
+  at: entry.ordinal, entry, passage: passage('maqayis', entry.ordinal, entry.raw),
+});

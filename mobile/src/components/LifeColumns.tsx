@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { lifeColumns, type LifeItem } from '@shared/events/lifeTimeline';
+import { lifeColumns, lifeLabel, type LifeItem } from '@shared/events/lifeTimeline';
 import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
 import { MIN_TAP } from '@/ui/tapSize';
@@ -21,7 +21,7 @@ function Cell({ item, palette, show }: { item?: LifeItem; palette: Palette; show
         style={{ flexGrow: 1, minHeight: MIN_TAP, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Svg width={7} height={7}><Circle cx={3.5} cy={3.5} r={3.5} fill={lifeColor(palette, item.kind)} /></Svg>
         <Text style={{ flex: 1, color: item.kind === 'own' ? palette.muted : palette.ink, fontSize: 15, lineHeight: 22, textAlign: 'center' }}>
-          {item.name}
+          {lifeLabel(item)}
           {item.disputed ? <Text style={{ color: palette.muted, fontSize: 13 }}>{`\n(${DOUBT})`}</Text> : null}
         </Text>
       </Card>

@@ -109,3 +109,28 @@ export function arrange(nodes: readonly string[], pairs: readonly Pair[], rows: 
   const best = starts.map(start => relax(nodes, pairs, start, size)).reduce((a, b) => (mess(b) < mess(a) || (mess(b) === mess(a) && tall(b) < tall(a)) ? b : a));
   return !fits || mess(best) < mess(rows) ? { at: best, relaxed: true } : { at: rows, relaxed: false };
 }
+
+export function mirrored<P extends Point>(at: ReadonlyMap<string, P>, before: ReadonlyMap<string, Point> | undefined, size: { width: number; height: number; upright: boolean }): ReadonlyMap<string, P> {
+  if (!before) return at;
+  const turned = (x: boolean, y: boolean) => new Map([...at].map(([id, p]) => [id, { ...p, x: x ? size.width - p.x : p.x, y: y ? size.height - p.y : p.y }]));
+  const moved = (now: ReadonlyMap<string, Point>) => [...now].reduce((sum, [id, p]) => { const was = before.get(id); return was ? sum + (p.x - was.x) ** 2 + (p.y - was.y) ** 2 : sum; }, 0);
+  const ways = [at, turned(true, false), ...(size.upright ? [] : [turned(false, true), turned(true, true)])];
+  return ways.reduce((best, way) => (moved(way) < moved(best) - 1 ? way : best));
+}
+
+export function edge(a: Point, b: Point, hw: number, hh: number) {
+  'worklet';
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const t = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity, 1);
+  return { x: a.x + dx * t, y: a.y + dy * t };
+}
+
+export const ARROW = 9;
+const ARROW_HALF = 5;
+export function arrowHead(tip: Point, u: Point) {
+  'worklet';
+  const back = { x: tip.x - u.x * ARROW, y: tip.y - u.y * ARROW };
+  const head = [tip, { x: back.x - u.y * ARROW_HALF, y: back.y + u.x * ARROW_HALF }, { x: back.x + u.y * ARROW_HALF, y: back.y - u.x * ARROW_HALF }];
+  return { back, head: head.map(pt => `${pt.x},${pt.y}`).join(' ') };
+}

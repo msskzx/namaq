@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { allPeople } from '@shared/peopleDirectory';
 import { describe, expect, it } from 'vitest';
 import type { AppPerson } from '@shared/tarajim';
 import { identityRoot, loadIdentities } from '../catalog/identity';
@@ -65,7 +65,7 @@ describe('a person\'s sex from the book\'s words', () => {
   }, 60_000);
 
   it('gives every parent, spouse and cousin in the app a sex', () => {
-    const people: AppPerson[] = JSON.parse(readFileSync('shared/data/tarajim/people.json', 'utf8'));
+    const people: AppPerson[] = allPeople();
     const unsexed = people.flatMap((person) => [...person.parents, ...person.spouses, ...person.cousins]
       .filter((link) => !link.sex).map((link) => `${person.slug} → ${link.slug}`));
     expect(unsexed).toEqual([]);

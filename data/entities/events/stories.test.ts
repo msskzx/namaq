@@ -1,11 +1,17 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { siyarUrl } from '@/lib/catalog/siyarPages';
+import { siyarUrl } from '@shared/siyarPages';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '@/lib/catalog/loadCatalog';
 import { plainName } from '@shared/quran/normalize';
-import { appStories, HADITH_URL } from '@/lib/catalog/appStories';
+import { allStories } from '@shared/history';
+import { drawnReport, drawnRoute, reportHadith } from '@shared/stories/story';
+import { findHadith } from '@shared/sahih';
+import { sahihBook, type SahihBook } from '@/lib/catalog/sahihText';
+import { sahihVolume } from '@/lib/knowledge/domains/hadith';
+import { sadiPassages } from '@/lib/knowledge/domains/tafsir';
+import { siraHeading } from '../../../scripts/graph/assembly/siraChapters';
 import { STORY_WHEN } from '@/lib/catalog/storyWhen';
-import { CHAPTER_OF_STORY, chapterOfBab, OTHER_CHAPTER, siraBab } from '@/lib/catalog/storyChapters';
+import { CHAPTER_OF_STORY, chapterOfBab, OTHER_CHAPTER } from '@/lib/catalog/storyChapters';
 import { isHadithSource } from '@/lib/catalog/types';
 
 // A story is told whole (owner, 2026-11-18: nothing is cut): each report's moments, joined, are the pages' text.
@@ -18,13 +24,16 @@ const paragraphs = (slug: string, volume: number, page: number) => {
 };
 const pagesText = (slug: string, volume: number, from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => paragraphs(slug, volume, from + i)).flat().join(' ');
-// The two Sahihs are the app's own copies (scripts/hadith/buildSahihayn.ts): a hadith's text is its first printed route, chain and all.
-type SahihText = { kitabs: { hadith: { n: number; routes: { text: string }[] }[] }[] };
-const sahih = (book: string) => (JSON.parse(readFileSync(`data/hadith/sahih/${book}.json`, 'utf8')) as SahihText).kitabs.flatMap(kitab => kitab.hadith);
+const sahih = (book: SahihBook) => sahihBook(book).kitabs.flatMap(kitab => kitab.hadith);
+const hadithUrl = (slug: string, n: number) => {
+  if (slug === 'sahih-al-bukhari') return 'https://sunnah.com/bukhari:' + n;
+  if (slug === 'sahih-muslim') return 'https://sunnah.com/muslim:' + n;
+  throw Error('Unknown report source ' + slug);
+};
 const SAHIH: Record<string, ReturnType<typeof sahih>> = { 'sahih-al-bukhari': sahih('bukhari'), 'sahih-muslim': sahih('muslim') };
 const hadithText = (slug: string, hadith: number) => SAHIH[slug].find(item => item.n === hadith)!.routes[0].text;
 const bare = (text: string) => text.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
-const sadi = (JSON.parse(readFileSync('shared/data/quran/tafsirSadi.json', 'utf8')) as { passages: [number, number, number, number, number, string][] }).passages;
+const sadi = sadiPassages();
 const reports = stories.flatMap(story => story.reports!.map((report, i) => [`${story.slug} report ${i + 1}`, report] as const));
 
 describe('sira stories', () => {
@@ -54,13 +63,13 @@ describe('sira stories', () => {
   it('links each report to its page', () => {
     for (const report of stories.flatMap(story => story.reports!)) {
       const { source } = report;
-      expect(source.url).toBe(isHadithSource(source) ? HADITH_URL[source.slug](source.hadith) : siyarUrl(source.volume, source.page));
+      expect(source.url).toBe(isHadithSource(source) ? hadithUrl(source.slug, source.hadith) : siyarUrl(source.volume, source.page));
     }
   });
 
   it('links the evidence for its ayat to its page', () => {
     for (const evidence of stories.flatMap(story => story.ayat ?? []).flatMap(ayat => [...ayat.evidence, ...(ayat.others ?? []).flatMap(other => other.evidence)])) {
-      if ('hadith' in evidence) expect(evidence.url).toBe(HADITH_URL[evidence.source](evidence.hadith));
+      if ('hadith' in evidence) expect(evidence.url).toBe(hadithUrl(evidence.source, evidence.hadith));
       else if (evidence.source === 'siyar-alam-al-nubala-risalah') expect(evidence.url).toBe(siyarUrl(evidence.volume!, evidence.page));
     }
   });
@@ -71,7 +80,7 @@ describe('sira stories', () => {
         'hadith' in evidence
           ? hadithText(evidence.source, evidence.hadith)
           : evidence.source === 'tafsir-sadi'
-          ? sadi.filter(passage => passage[3] <= evidence.page && evidence.page <= passage[4]).map(passage => passage[5]).join('\n')
+          ? sadi.filter(passage => passage.first <= evidence.page && evidence.page <= passage.last).map(passage => passage.text).join('\n')
           : pagesText(evidence.source, evidence.volume!, evidence.page, evidence.page);
       expect(text).toContain(evidence.quote);
     }
@@ -124,9 +133,18 @@ describe('sira stories', () => {
 });
 
 // «قصص السيرة» (owner, 2026-11-23): a story is on a year only where a source gives it that year, and al-Bukhari's chapters keep his order.
-const built = appStories(await loadCatalog());
+const built = allStories();
 describe('sira stories by year and chapter', () => {
   const slugs = new Set(built.map(story => story.slug));
+
+  it('draws its bubbles on the Sahih hadith page too, because its words are one whole route of that hadith (owner, 2026-12-21)', () => {
+    const drawn = built.flatMap(story => story.reports.filter(drawnReport).flatMap(told => {
+      const cited = reportHadith(told);
+      return cited ? [{ story: story.slug, told, routes: findHadith(sahihBook(cited.book), cited.n)?.hadith.routes ?? [] }] : [];
+    }));
+    expect(drawn.length).toBeGreaterThan(0);
+    expect(drawn.filter(({ told, routes }) => drawnRoute(told, routes) < 0).map(({ story, told }) => `${story} ${told.cite}`)).toEqual([]);
+  });
 
   it('dates and places only stories that exist', () => {
     expect(Object.keys(STORY_WHEN).filter(slug => !slugs.has(slug))).toEqual([]);
@@ -145,17 +163,16 @@ describe('sira stories by year and chapter', () => {
   });
 
   it("takes a year from al-Bukhari's heading only where the heading names a year", () => {
-    for (const when of Object.values(STORY_WHEN)) if (when.kind === 'bab') expect(siraBab(when.hadith)?.title).toContain('سنة');
+    for (const when of Object.values(STORY_WHEN)) if (when.kind === 'bab') expect(siraHeading(when.hadith)).toContain('سنة');
   });
 
   it('has a chapter for every heading of the sira in al-Bukhari, from «باب مبعث النبي ﷺ» on', () => {
-    type Kitab = { n: number; from: number; to: number; babs: { title: string; from: number }[] };
-    const kitabs = (JSON.parse(readFileSync('shared/data/hadith/bukhari.json', 'utf8')) as { kitabs: Kitab[] }).kitabs;
+    const { kitabs } = sahihVolume('bukhari');
     const start = kitabs.find(kitab => kitab.n === 63)!.babs.find(bab => plainName(bab.title).includes('مبعث'))!.from;
     const end = kitabs.find(kitab => kitab.n === 64)!.to;
     for (let hadith = start; hadith <= end; hadith++) {
-      const bab = siraBab(hadith);
-      if (bab) expect(() => chapterOfBab(bab.title), bab.title).not.toThrow();
+      const bab = siraHeading(hadith);
+      if (bab) expect(() => chapterOfBab(bab), bab).not.toThrow();
     }
   });
 

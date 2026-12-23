@@ -94,3 +94,18 @@ describe('downloaded books', () => {
     expect(disk.size).toBe(0);
   });
 });
+
+it('enables bundled optional books offline and remembers their visibility', async () => {
+  const books = await import('./books');
+  for (const id of ['bukhari', 'muslim', 'maqayis'] as const) {
+    expect(books.bookState(id)).toBe('off');
+    await books.addBook(id);
+    expect(books.bookState(id)).toBe('on');
+    expect(disk.size).toBe(0);
+    vi.resetModules();
+    const reopened = await import('./books');
+    expect(reopened.bookState(id)).toBe('on');
+    reopened.removeBook(id);
+    expect(reopened.bookState(id)).toBe('off');
+  }
+});

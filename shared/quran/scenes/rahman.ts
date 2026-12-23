@@ -1,7 +1,6 @@
 import { mushafPlacesOf, type WordPlace, type WordsData } from '../words';
 import { normalizeWord } from '../normalize';
-import mutashabihFile from '../../data/quran/mutashabih.json';
-import { dataOf } from '../../appData';
+import { groupData } from '../quranData';
 
 export const RAHMAN_KEY = 'rahman';
 export const RAHMAN_NAME = 'الرحمن';
@@ -10,7 +9,7 @@ export const RAHMAN_LEMMA = 'رَّحۡمَٰن';
 
 export function rahmanPlaces(data: WordsData): WordPlace[] {
   const id = data.lemmas.findIndex(([name]) => name === RAHMAN_LEMMA);
-  if (id < 0) throw new Error(`no lemma ${RAHMAN_LEMMA} in words.json`);
+  if (id < 0) throw new Error(`no lemma ${RAHMAN_LEMMA} in the Quran`);
   return mushafPlacesOf(data, id);
 }
 
@@ -146,20 +145,13 @@ export function hadithNumbers(hadith: SceneHadith): { book: SahihBookSlug; numbe
   return books.map(book => ({ book, numbers: refs.filter(ref => ref.book === book).map(ref => ref.n) }));
 }
 
-export function mostPlaces(places: WordPlace[]): { surah: number; count: number } {
-  const counts = new Map<number, number>();
-  for (const place of places) { const surah = Number(place.key.split(':')[0]); counts.set(surah, (counts.get(surah) ?? 0) + place.words.length); }
-  const [surah, count] = [...counts].reduce((best, each) => (each[1] > best[1] ? each : best));
-  return { surah, count };
-}
-
 export const MERCY_PARTS = 100;
 export const MERCY_KEPT = 99;
 
 type KirmaniCitation = { book: string; quote: string; locator: string; places: string[] };
 
 export function kirmaniOn(key: string): KirmaniCitation {
-  const groups = dataOf(mutashabihFile) as unknown as { citations: KirmaniCitation[] }[];
+  const groups = groupData();
   const found = groups.flatMap(group => group.citations)
     .filter(citation => citation.book.includes('الكرماني') && citation.places.includes(key))
     .sort((x, y) => y.places.length - x.places.length)[0];

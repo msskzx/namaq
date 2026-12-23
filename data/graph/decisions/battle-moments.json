@@ -1,0 +1,285 @@
+[
+  {
+    "event": "badr",
+    "source": "siyar-alam-al-nubala-risalah",
+    "volume": 1,
+    "selections": [
+      {
+        "id": "be9745ba11f99e0e",
+        "title": "عدة أهل بدر",
+        "people": [
+          "al-baraa-ibn-azib"
+        ],
+        "pages": [
+          {
+            "page": 324,
+            "hash": "5e4e1696effa09ad8a62b8dd3e22e39569992b41ac81ea2d358241b13e30f1d4"
+          }
+        ],
+        "chain": [
+          {
+            "page": 324,
+            "start": 765,
+            "end": 798
+          }
+        ],
+        "quote": [
+          {
+            "page": 324,
+            "start": 799,
+            "end": 946
+          }
+        ],
+        "grading": [
+          {
+            "page": 324,
+            "start": 947,
+            "end": 960
+          }
+        ]
+      },
+      {
+        "id": "a13086a6a3f79766",
+        "title": "الدعاء في القبة",
+        "people": [
+          "prophet-muhammad",
+          "abu-bakr-as-siddiq"
+        ],
+        "pages": [
+          {
+            "page": 329,
+            "hash": "94b22841f13415eef183cd6427cb0891f1e2e8351f28fe3138e18d041ea5aee0"
+          },
+          {
+            "page": 330,
+            "hash": "63e5cedc146cfc26e8b46d0207925d14a5aae063f1717cff32b066e486a0c6dd"
+          }
+        ],
+        "chain": [
+          {
+            "page": 329,
+            "start": 1155,
+            "end": 1188
+          }
+        ],
+        "quote": [
+          {
+            "page": 329,
+            "start": 1189,
+            "end": 1228
+          },
+          {
+            "page": 330,
+            "start": 0,
+            "end": 298
+          }
+        ],
+        "grading": [
+          {
+            "page": 330,
+            "start": 301,
+            "end": 314
+          }
+        ]
+      },
+      {
+        "id": "efe99b4fe5f4b438",
+        "title": "المبارزة",
+        "people": [
+          "hamzah-ibn-abd-al-muttalib",
+          "ali-ibn-abi-talib",
+          "ubaydah-ibn-al-harith"
+        ],
+        "pages": [
+          {
+            "page": 335,
+            "hash": "8c0eab9a5c10c760b2644686b9196d98fb8ce1491d7aa70783c3b29aef21d027"
+          },
+          {
+            "page": 336,
+            "hash": "4141a1b95b33511d016bf563e92902b0d3d900d73e856acd2a12e03aee566df0"
+          }
+        ],
+        "chain": [
+          {
+            "page": 335,
+            "start": 543,
+            "end": 907
+          }
+        ],
+        "quote": [
+          {
+            "page": 335,
+            "start": 908,
+            "end": 1125
+          }
+        ],
+        "grading": [
+          {
+            "page": 336,
+            "start": 0,
+            "end": 13
+          }
+        ]
+      },
+      {
+        "id": "6faf5ec5da941bb0",
+        "title": "جبريل يوم بدر",
+        "people": [
+          "prophet-muhammad"
+        ],
+        "pages": [
+          {
+            "page": 331,
+            "hash": "267c9969c1d4af54c649795f149d5f59ec635add070ca2ba63534f53b6336cc6"
+          }
+        ],
+        "chain": [
+          {
+            "page": 331,
+            "start": 508,
+            "end": 532
+          }
+        ],
+        "quote": [
+          {
+            "page": 331,
+            "start": 533,
+            "end": 617
+          }
+        ],
+        "grading": [
+          {
+            "page": 331,
+            "start": 618,
+            "end": 631
+          }
+        ]
+      },
+      {
+        "id": "a8c13767ba9b98f9",
+        "title": "تمرات عمير بن الحمام",
+        "people": [
+          "umayr-ibn-al-humam",
+          "prophet-muhammad"
+        ],
+        "pages": [
+          {
+            "page": 334,
+            "hash": "d12f867dfb03cd8a06669a1dc1503e937a06ed79057aab4a20da02d4e3322029"
+          },
+          {
+            "page": 335,
+            "hash": "8c0eab9a5c10c760b2644686b9196d98fb8ce1491d7aa70783c3b29aef21d027"
+          }
+        ],
+        "chain": [
+          {
+            "page": 334,
+            "start": 960,
+            "end": 1000
+          }
+        ],
+        "quote": [
+          {
+            "page": 334,
+            "start": 1001,
+            "end": 1289
+          },
+          {
+            "page": 335,
+            "start": 0,
+            "end": 121
+          }
+        ],
+        "grading": [
+          {
+            "page": 335,
+            "start": 122,
+            "end": 132
+          }
+        ]
+      },
+      {
+        "id": "7f3d87013c884e44",
+        "title": "مقتل أبي جهل",
+        "people": [
+          "abdullah-ibn-masud",
+          "abu-jahl-ibn-hisham"
+        ],
+        "pages": [
+          {
+            "page": 339,
+            "hash": "f8274f1cac50a30b010f0418269c30c7f2f19c407dbad630582a4dc706530837"
+          }
+        ],
+        "chain": [
+          {
+            "page": 339,
+            "start": 0,
+            "end": 66
+          }
+        ],
+        "quote": [
+          {
+            "page": 339,
+            "start": 67,
+            "end": 247
+          }
+        ],
+        "grading": [
+          {
+            "page": 339,
+            "start": 248,
+            "end": 267
+          }
+        ]
+      },
+      {
+        "id": "61446d8d3788bdbf",
+        "title": "الأسرى",
+        "people": [
+          "umar-ibn-al-khattab",
+          "abu-bakr-as-siddiq",
+          "prophet-muhammad"
+        ],
+        "pages": [
+          {
+            "page": 353,
+            "hash": "6b31bbeaae1f4771cd1bc477533793f200acc4f887ae834821528b86f4ce28c9"
+          },
+          {
+            "page": 354,
+            "hash": "20a78f58fbb50f712f483ea20af9f8ebf9ffe28cbba4c3030fd4f5f0fd16c271"
+          }
+        ],
+        "chain": [
+          {
+            "page": 353,
+            "start": 806,
+            "end": 906
+          }
+        ],
+        "quote": [
+          {
+            "page": 353,
+            "start": 907,
+            "end": 1078
+          },
+          {
+            "page": 354,
+            "start": 0,
+            "end": 860
+          }
+        ],
+        "grading": [
+          {
+            "page": 354,
+            "start": 861,
+            "end": 871
+          }
+        ]
+      }
+    ]
+  }
+]

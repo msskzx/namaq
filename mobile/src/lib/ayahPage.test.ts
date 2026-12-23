@@ -1,14 +1,14 @@
+import { gharibData } from '@shared/quran/quranData';
 import { describe, expect, it, vi } from 'vitest';
 import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
 import { OATHS } from '@shared/quran/oaths';
 import { OPENING_CARDS } from '@shared/quran/openingKinds';
 import { OATH_ALL, SUYUTI_OATH_CARDS } from '@shared/quran/oathReadings';
 import { ayahSections, ORDER, type AyahSection } from './ayahPage';
-import { allStories } from './stories';
+import { allStories } from '@shared/history';
 import { allPeople } from './tarajim';
 import { inAyat } from './links';
 import { revealedIn } from '@shared/stories/story';
-import gharib from '@shared/data/quran/gharib';
 import mufradat from '@shared/data/quran/mufradat';
 import { gharibAt, mufradatOf } from '@shared/quran/gharib';
 import ukbari from '@shared/data/quran/irabUkbari';
@@ -16,6 +16,8 @@ import kashshaf from '@shared/data/quran/kashshaf';
 import { ukbariAt } from '@shared/quran/irab';
 import { kashshafAt } from '@shared/quran/kashshaf';
 import { nowPage } from './later';
+
+const gharib = gharibData();
 
 vi.mock('./books', () => ({ bookState: () => 'on' }));
 

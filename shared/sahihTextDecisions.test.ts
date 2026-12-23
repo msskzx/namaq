@@ -1,13 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { sahihVolume } from '../src/lib/knowledge/domains/hadith';
 import { describe, expect, it } from 'vitest';
 import { readDecisions } from '../scripts/hadith/decisions';
-import { findHadith, type SahihText } from './sahih';
+import { findHadith, type SahihSlug } from './sahih';
 
-const ROOT = join(__dirname, '..');
 const decisions = readDecisions();
-const fixedText = (book: string, n: number, route?: string) => {
-  const text = JSON.parse(readFileSync(join(ROOT, `data/hadith/sahih/${book}.json`), 'utf8')) as SahihText;
+const fixedText = (book: SahihSlug, n: number, route?: string) => {
+  const text = sahihVolume(book).data;
   return (findHadith(text, n)?.hadith.routes.filter(each => !route || each.route === route) ?? []).map(each => each.text).join(' ');
 };
 

@@ -5,6 +5,7 @@ import { num } from '../../shared/quran/arabicNumber';
 import * as adhan from 'adhan';
 import { DEFAULT_PRAYER_SETTINGS, prayerDay, type Adhan } from '../../shared/prayer';
 import { ABOUT_INTRO, ATTRIBUTIONS_INTRO } from '../../shared/infoPages';
+import { PRIVACY } from '../../shared/privacy';
 import { HADITH_TERMS } from '../../shared/hadith/bayquniyya';
 import { LATER_CARDS } from '../../mobile/src/lib/later';
 import generated from '../../shared/data/quran/compareCards';
@@ -14,6 +15,9 @@ import { compareMatrixOnly } from '../../shared/quran/compareViews';
 import type { StoredCards } from '../../shared/quran/compareCards';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { FEED_QUIZ_NAMES } from '../../shared/quiz/feedQuiz';
+import { openContent } from '../phoneContent';
+
+test.beforeAll(async () => { await openContent(); });
 
 test.describe('a new user', () => {
   test('home shows the few buttons, the reading card with the date, and the feed', async ({ page }) => {
@@ -713,7 +717,7 @@ test.describe('a new user', () => {
   });
 
   // About, privacy and the sources are pages of the app, offline (owner, 2026-11-18), not links to the website.
-  for (const [label, text] of [['عن نمق', ABOUT_INTRO.ar], ['المصادر والتراخيص', ATTRIBUTIONS_INTRO.ar], ['سياسة الخصوصية', 'ما يحفظه التطبيق']]) {
+  for (const [label, text] of [['عن نمق', ABOUT_INTRO.ar], ['المصادر والتراخيص', ATTRIBUTIONS_INTRO.ar], ['سياسة الخصوصية', PRIVACY[0].body.ar]]) {
     test(`the settings page opens «${label}» in the app`, async ({ page }) => {
       await open(page, '/');
       await page.getByRole('button', { name: 'الإعدادات' }).click();
@@ -788,7 +792,8 @@ test.describe('a returning user', () => {
   test('a saved ayah opens its own page from «افتح», with its tafsir and the mushaf one tap away', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
-    await page.getByRole('button', { name: 'افتح صفحة الآية' }).first().click();
+    await page.getByRole('tab', { name: 'المحفوظات', exact: true }).click();
+    await page.getByRole('button', { name: 'افتح صفحة الآية', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'التفسير', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'في المصحف' }).filter({ visible: true }).click();
     await mushafAt(page, '2:255', 42);

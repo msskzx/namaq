@@ -1,8 +1,9 @@
+import { printedPages } from '@/lib/phoneContent';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { surahList } from '@/lib/quran/surahList';
-import { spreadOf, type MushafPage } from '@shared/quran/readerPage';
+import { spreadOf } from '@shared/quran/readerPage';
 import ReaderView, { MarkedReaderView } from '../ReaderView';
 import { garamond } from '../font';
 import { ayahLinksFor, pageAyat } from '../ayahLinks';
@@ -23,7 +24,8 @@ export default async function QuranReadPage({ params }: { params: Promise<{ page
   const number = Number(page);
   if (String(number) !== page || number < 1 || number > 604) notFound();
   const spread = [...new Set(spreadOf(number))];
-  const [datas, surahs] = await Promise.all([Promise.all(spread.map(async at => (await import(`../../../../../shared/data/quran/mushaf/${at}.json`)).default as MushafPage)), surahList()]);
+  const datas = spread.map(at => printedPages()[at - 1]);
+  const surahs = await surahList();
   const before = (at: number) => surahs.findLast(surah => surah.page != null && surah.page < at);
   const shown = new Set([...datas.flatMap(data => data.items.flatMap(item => ('surah' in item ? [item.surah] : []))), ...spread.flatMap(at => before(at)?.number ?? [])]);
   const names = Object.fromEntries(surahs.filter(surah => shown.has(surah.number)).map(surah => [surah.number, SURAH_TITLES[surah.number]]));
