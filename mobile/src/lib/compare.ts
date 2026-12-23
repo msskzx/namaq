@@ -7,6 +7,7 @@ import { compareBookmarkId, savedAs, savedSurahPairs } from '@shared/compareBook
 import { readBookmarks, toggleBookmark, type Bookmark } from '@shared/bookmarks';
 import { juzOf } from '@shared/quran/juz';
 import { normalizeWord, plainName } from '@shared/quran/normalize';
+import { holdsTyped } from '@shared/quran/joinedNames';
 import { runsLabel, sideTitle } from '@shared/quran/compareCardLook';
 import { surahName } from '@shared/quran/surahNames';
 import { sharedByAll } from '@shared/quran/ayahContext';
@@ -100,11 +101,12 @@ export function landingIndex(visits: Visit[], at: Pick<Visit, 'lead' | 'other'> 
 }
 
 const terms = (query: string) => query.trim().split(/\s+/).filter(Boolean).map(term => normalizeWord(term.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x660))));
-const surahMatches = (n: number, term: string) => (/^\d+$/.test(term) ? String(n) === term : normalizeWord(plainName(surahName(n))).includes(term));
+const holdsSpacedOrJoined = (name: string, term: string) => [name, name.replace(/\s/g, '')].some(written => written.includes(term));
+const surahMatches = (n: number, term: string) => (/^\d+$/.test(term) ? String(n) === term : holdsSpacedOrJoined(normalizeWord(plainName(surahName(n))), term));
 
 export function pairMatches(pair: { a: number; b: number }, query: string) {
   const story = curatedComparisons.find(item => item.a === pair.a && item.b === pair.b);
-  return terms(query).every(term => surahMatches(pair.a, term) || surahMatches(pair.b, term) || (!!story && normalizeWord(story.name.ar).includes(term)));
+  return terms(query).every(term => surahMatches(pair.a, term) || surahMatches(pair.b, term) || (!!story && holdsTyped(normalizeWord(story.name.ar), term)));
 }
 
 export const storiesIn = (pairs: SurahPair[], query: string) => {
