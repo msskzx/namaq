@@ -1,7 +1,7 @@
 import RowScroll from '@/ui/RowScroll';
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Check, CheckCheck, Pencil, RotateCcw, Sparkles } from 'lucide-react-native';
+import { Check, CheckCheck, Pencil, RotateCcw, Shuffle, Sparkles } from 'lucide-react-native';
 import { newVisit } from '@shared/feedSeen';
 import { ALL_ITEMS, CARD_NAMES, DAILY_SECTION, DAILY_TOPICS, FIRST_ITEMS, INTERESTS, narrowedInterests, pickedItems, SECTIONS, surpriseMe, toggledItem, type ItemKind } from '@shared/interests';
 import { FEED_QUIZ_NAMES, type FeedKind } from '@shared/quiz/feedQuiz';
@@ -58,7 +58,7 @@ export function InterestPicker({ palette }: { palette: Palette }) {
 
 function SurpriseToggle({ palette }: { palette: Palette }) {
   const on = useSyncExternalStore(surpriseMe.subscribe, surpriseMe.read, surpriseMe.server);
-  return <Toggle on={on} onChange={value => { surpriseMe.write(value); newVisit(); }} label="فاجئني من غير اهتماماتي" palette={palette} />;
+  return <Toggle on={on} onChange={value => { surpriseMe.write(value); newVisit(); }} label="فاجئني من غير اهتماماتي" Icon={Shuffle} palette={palette} />;
 }
 
 export function InterestsSheet({ open, onClose, palette }: { open: boolean; onClose: () => void; palette: Palette }) {

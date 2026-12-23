@@ -5,6 +5,7 @@ import FitLine from '@/ui/FitLine';
 import { num } from '@shared/quran/arabicNumber';
 import type { WriteBlank } from '@shared/quiz/writeBlanks';
 import type { WriteBlanks } from '../../recite/useRecite';
+import { MIN_TAP } from '@/ui/tapSize';
 import { useAyahSize } from './AyahFlow';
 import { QURAN_FONT, type Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -22,16 +23,19 @@ export function Veil({ text, size, palette, next, faint = false }: { text: strin
   );
 }
 
-export function WriteBox({ text, size, palette, typed, active, onPress, onActive, hint, label }: { text: string; size: number; palette: Palette; typed: string; active: boolean; onPress: () => void; onActive?: (y: number, height: number) => void;
+export function WriteBox({ text, size, palette, typed, active, onPress, onActive, hint, label, wide = 0 }: { text: string; size: number; palette: Palette; typed: string; active: boolean; onPress: () => void; onActive?: (y: number, height: number) => void;
   hint?: string;
-  label?: string }) {
+  label?: string;
+  wide?: number }) {
   const box = useRef<ComponentRef<typeof View>>(null);
+  const height = size * 1.25;
+  const reach = Math.max(0, (MIN_TAP - height) / 2);
   useOnChange([active, onActive], () => {
     if (active) box.current?.measureInWindow((_x: number, y: number, _w: number, h: number) => onActive?.(y, h));
   });
   return (
-    <Pressable ref={box} onPress={onPress} accessibilityRole="button" accessibilityLabel={label ? `${label}${typed ? `: ${typed}` : ''}` : typed ? `كلمة مكتوبة: ${typed}` : 'اكتب هذه الكلمة'} accessibilityState={{ selected: active }}
-      style={{ height: size * 1.25, overflow: 'hidden', justifyContent: 'center', borderRadius: 5, backgroundColor: palette.paper, borderWidth: active ? 2 : 1, borderColor: active ? palette.accent : palette.rule }}>
+    <Pressable ref={box} onPress={onPress} hitSlop={{ top: reach, bottom: reach }} accessibilityRole="button" accessibilityLabel={label ? `${label}${typed ? `: ${typed}` : ''}` : typed ? `كلمة مكتوبة: ${typed}` : 'اكتب هذه الكلمة'} accessibilityState={{ selected: active }}
+      style={{ height, minWidth: wide, overflow: 'hidden', justifyContent: 'center', borderRadius: 5, backgroundColor: palette.paper, borderWidth: active ? 2 : 1, borderColor: active ? palette.accent : palette.rule }}>
       <Text selectable={false} style={{ fontFamily: QURAN_FONT, fontSize: size, color: 'transparent', marginVertical: -size }}>{text}</Text>
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
         <FitLine text={typed || hint || ''} size={size * 0.72} lineHeight={size * 1.1} style={{ color: typed ? palette.ink : palette.muted }} />
@@ -39,6 +43,8 @@ export function WriteBox({ text, size, palette, typed, active, onPress, onActive
     </Pressable>
   );
 }
+
+const BLANK_WIDTH = 30;
 
 export function BlankBoxes({ blank, index, write, size: given, palette, hint, name }: { blank: WriteBlank; index: number; write?: WriteBlanks;
   size?: number; palette: Palette; hint?: string;
@@ -49,7 +55,7 @@ export function BlankBoxes({ blank, index, write, size: given, palette, hint, na
     if (at >= blank.write) return <Veil key={at} text={word} size={size} palette={palette} next={false} faint />;
     if (!write) return <Veil key={at} text={word} size={size} palette={palette} next />;
     const box = write.box(index, at);
-    return <WriteBox key={at} text={word} size={size} palette={palette} typed={box.typed} active={box.active} onPress={box.pick} hint={at === 0 ? hint : undefined} label={`${name}، الكلمة ${num(at + 1)}`} />;
+    return <WriteBox key={at} text={word} size={size} palette={palette} typed={box.typed} active={box.active} onPress={box.pick} hint={at === 0 ? hint : undefined} label={`${name}، الكلمة ${num(at + 1)}`} wide={BLANK_WIDTH} />;
   })}</>;
 }
 

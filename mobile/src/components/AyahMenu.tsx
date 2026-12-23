@@ -9,6 +9,7 @@ import type { Palette } from '@/lib/theme';
 import ActButton, { type ButtonBox } from '@/ui/ActButton';
 import FloatingMenu from '@/ui/FloatingMenu';
 import Chip from '@/ui/Chip';
+import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
 import { FEATURE_ICON } from './featureIcons';
@@ -60,7 +61,7 @@ export function ayahMenuGroups(facts: ReturnType<typeof useAyahMenuFacts>, act: 
   const surahs = new Set(act.ayat?.keys.map(key => key.split(':')[0]));
   const ayahName = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return surahs.size > 1 ? `${surahName(surah)} ${num(ayah)}` : num(ayah); };
   return [
-    ...(act.ayat ? [<View key="ayat" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, maxWidth: 4 * 56 }}>
+    ...(act.ayat ? [<View key="ayat" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: CHIP_ROW_GAP, maxWidth: 4 * 56 }}>
       {act.ayat.keys.map(key => <Chip key={key} small role="radio" label={ayahName(key)} on={key === act.ayat!.picked} onPress={() => act.ayat!.onPick(key)} palette={palette}
         accessibilityLabel={`الآية ${ayahName(key)}`} />)}
     </View>] : []),
