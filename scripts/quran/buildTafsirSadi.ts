@@ -5,7 +5,12 @@ import { FIRST_PAGE, LAST_PAGE, cleanPiece, joinPieces } from './sadiClean';
 import { audit, fillGaps, indexShamela, loadShamela } from './sadiShamela';
 
 // see docs/plans/sadi-tafsir.md
-const VERSION = '2026-08-10';
+const VERSION = '2026-12-22';
+
+const AS_PRINTED = [
+  { surah: 25, from: 63, page: 588, dump: 'وَجَعَلْنَا مِنْهُمْ أَئِمَّةً', print: 'وَجَعَلْنَاهم أَئِمَّةً' },
+  { surah: 54, from: 23, page: 826, dump: 'قالت لهم رسلهم', print: 'قالت رسلهم' },
+];
 
 export function sadiEdition() {
   const dump = pinnedJson<{
@@ -96,6 +101,12 @@ export function sadiEdition() {
     if (left) fills.push(`${p.surah}:${p.from}-${p.to} ${left} gap(s) not found in Shamela`);
     return tidy(whole);
   });
+  for (const { surah, from, page, dump, print } of AS_PRINTED) {
+    const i = passages.findIndex(p => p.surah === surah && p.from === from);
+    const parts = filledTexts[i]?.split(dump) ?? [];
+    if (parts.length !== 2) throw new Error(`${surah}:${from}: «${dump}» found ${Math.max(parts.length - 1, 0)} times, expected once: read printed page ${page} again`);
+    filledTexts[i] = parts.join(print);
+  }
 
   const short = audit(filledTexts, shamela).filter(({ from, to }) => !/المجلد \S+ من/.test(shamela.text.slice(from, to))).map(({ index, missing, where, from, to }) =>
     `${passages[index].surah}:${passages[index].from}-${passages[index].to} lacks ~${missing} letters ${where}: «${shamela.text.slice(from, to).replace(/\s+/g, ' ')}»`);
