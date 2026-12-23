@@ -641,7 +641,7 @@ export const SOURCES: Source[] = [
     id: 'gulzar', group: 'fonts', files: ['scripts/covers/Gulzar-Regular.ttf'],
     title: { ar: 'خط گلزار', en: 'Gulzar' }, author: { ar: 'برنا إيزدبناه وفيونا روس وأليس سافوا وسايمون كوزنز', en: 'Borna Izadpanah, Fiona Ross, Alice Savoie, Simon Cozens' },
     link: { url: 'https://github.com/simoncozens/Gulzar', label: 'simoncozens/Gulzar' },
-    licence: { ar: 'SIL Open Font License 1.1', en: 'SIL Open Font License 1.1' }, uses: [{ ar: 'عناوين أغلفة المكتبة', en: 'the titles on the library covers' }],
+    licence: { ar: 'SIL Open Font License 1.1', en: 'SIL Open Font License 1.1' }, uses: [{ ar: 'عناوين أغلفة المكتبة', en: 'the titles on the library covers' }, { ar: 'ألقاب الأشخاص في التراجم', en: 'the titles of people in the biographies' }],
   },
   {
     id: 'kitab', group: 'fonts', files: ['public/fonts/namaq-honorifics.woff'],

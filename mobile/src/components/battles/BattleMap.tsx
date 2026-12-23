@@ -13,7 +13,7 @@ export type { MapPlace, PinLook } from './MapMarks';
 export const MAP_ASPECT = 0.85;
 export const FEED_MAP_ASPECT = 0.6;
 
-const RELIEF: Record<Palette['scheme'], number> = {
+export const RELIEF: Record<Palette['scheme'], number> = {
   dark: require('../../../assets/maps/relief-dark.webp'),
   light: require('../../../assets/maps/relief-light.webp'),
 };

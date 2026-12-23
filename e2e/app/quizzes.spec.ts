@@ -18,7 +18,7 @@ test.beforeAll(async () => { await openContent(); });
 
 const chapters = numberVerses(poemData as Poem);
 const anyMarkOrder = (title: string) => new RegExp(`^${title.replace(/[\u064B-\u0652]/g, '').split('').join('[\\u064B-\\u0652]*')}[\\u064B-\\u0652]*$`);
-import { backToQuestion, closeSource, drag, expect, firstBoxes, middle, onScreen, open, stored, swipePager, tab, test, writeBlank } from './fixtures';
+import { backToQuestion, closeSource, drag, expect, firstBoxes, middle, named, onScreen, open, stored, swipePager, tab, test, writeBlank } from './fixtures';
 
 type Run = { questions: { tree: Branch; asked: number[] }[]; current: number };
 
@@ -609,6 +609,18 @@ test.describe('«مجموعات الصحابة»', () => {
     await card.getByRole('button', { name: 'رجوع' }).click();
     await page.getByRole('button', { name: 'تحقق' }).click();
     await expect(page.getByText('اضغط أي اسم لترى بطاقته.').and(shown)).toBeVisible();
+  });
+
+  test('the hint shows the whole group, and no name in it leaves the question', async ({ page }) => {
+    await open(page, '/quiz/solo');
+    await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+    await turnTo(page, 'من كان من العشرة المبشرين بالجنة؟ اختر كل ما يصح.');
+    const shown = page.locator(':not([aria-hidden="true"] *)');
+    await page.getByRole('button', { name: 'ابحث عن الجواب' }).and(shown).click();
+    const hint = page.getByRole('dialog');
+    await expect(hint.getByText(named('سعد بن أبي وقاص')).first()).toBeVisible();
+    await expect(page.getByRole('link')).toHaveCount(0);
+    await backToQuestion(page);
   });
 });
 

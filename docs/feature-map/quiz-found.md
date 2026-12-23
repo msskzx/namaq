@@ -80,7 +80,7 @@ flowchart RL
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:121](../../mobile/src/components/battles/BattleParts.tsx#L121) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
 | `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:24](../../mobile/src/components/tarajim/NameChips.tsx#L24) |
-| `PersonRows` | (way) | [الترجمة](person.md) | [components/tarajim/PersonRows.tsx:19](../../mobile/src/components/tarajim/PersonRows.tsx#L19) |
+| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:34](../../mobile/src/components/tarajim/PersonCards.tsx#L34) |
 | `FoundScreen` | (back) | [الاختبارات](quizzes.md) | [screens/quiz/found.tsx:26](../../mobile/src/screens/quiz/found.tsx#L26) |
 
 ## Sheets

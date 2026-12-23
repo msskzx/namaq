@@ -9,8 +9,9 @@ export type NameFact<P = AppPerson, F = PersonFact> = { person: P; name: string;
 
 const PROPHET = 'prophet-muhammad';
 const SKIP: Record<string, string> = namesSkip.skip;
-const inName = (person: { name: string }, name: string) => ` ${bareName(person.name)} `.includes(` ${bareName(name)} `);
-const settled = (fact: Reading) => !fact.anonymous && !fact.disputed && !(fact.id && SKIP[fact.id]);
+export const inName = (person: { name: string }, name: string) => ` ${bareName(person.name)} `.includes(` ${bareName(name)} `);
+export const agreed = (fact: Pick<Reading, 'anonymous' | 'disputed'>) => !fact.anonymous && !fact.disputed;
+const settled = (fact: Reading) => agreed(fact) && !(fact.id && SKIP[fact.id]);
 
 export function kunyaFacts<P extends Bearer<Reading>>(people: readonly P[]): NameFact<P, P["kunya"][number]>[] {
   return people.flatMap(person => {
@@ -61,6 +62,8 @@ export function nameSayings(name: CardName): { said: Passage; lit: string[] }[] 
 
 export type CardName = { key: string; name: string; facts: PersonFact[]; title?: string; shared: boolean };
 
+export const laqabKey = (name: string) => `laqab:${bareName(name)}`;
+
 export function cardNames(person: AppPerson): CardName[] {
   const laqabs = new Map<string, CardName>();
   for (const fact of person.laqab) {
@@ -68,7 +71,7 @@ export function cardNames(person: AppPerson): CardName[] {
     const key = bareName(name);
     if (person.titles.some(title => bareName(title.name) === key)) continue;
     const seen = laqabs.get(key);
-    if (seen) seen.facts.push(fact); else laqabs.set(key, { key: `laqab:${key}`, name, facts: [fact], shared: false });
+    if (seen) seen.facts.push(fact); else laqabs.set(key, { key: laqabKey(name), name, facts: [fact], shared: false });
   }
   return [...laqabs.values(), ...person.titles.map(title => ({ key: `title:${title.title}`, name: title.name, facts: [title], title: title.title, shared: !!title.shared }))];
 }

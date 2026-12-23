@@ -46,7 +46,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/book`, name: 'الكتاب', section: 'الرئيسية', from: [['المكتبة', '‹اسم الكتاب›'], ['الرئيسية', 'افتح تفسير السعدي']], sample: '?id=sadi' },
 
   { file: '(tabs)/(tarajim)/tarajim', name: 'التراجم', section: 'التراجم', tabBar: 'التراجم' },
-  { file: `${IN_EVERY_TAB}/people`, name: 'كل التراجم', section: 'التراجم', from: [['التراجم', 'كل التراجم']] },
+  { file: `${IN_EVERY_TAB}/people`, name: 'كل التراجم', section: 'التراجم', from: [['التراجم', 'كل التراجم'], ['التراجم', '‹اسم المجموعة›']] },
   { file: `${IN_EVERY_TAB}/person`, name: 'الترجمة', section: 'التراجم', from: [['كل التراجم', '‹اسم الشخص›'], ['التراجم', '‹اكتب الاسم في البحث›', '‹اسم الشخص›']], sample: '?slug=abu-bakr-as-siddiq' },
   { file: `${IN_EVERY_TAB}/person-ayat`, name: 'آيات في الشخص', section: 'التراجم', from: [['الترجمة', '‹افتح آيات فيه، أو آية منها›']], sample: '?slug=abu-bakr-as-siddiq' },
   { file: `${IN_EVERY_TAB}/virtues`, name: 'المناقب', section: 'التراجم', from: [['الترجمة', 'افتح مناقبه']], sample: '?slug=abu-bakr-as-siddiq' },
@@ -58,7 +58,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/atlas`, name: 'الغزوات والمعارك', section: 'التراجم', from: [['التراجم', 'الغزوات والمعارك']] },
   { file: `${IN_EVERY_TAB}/nasab`, name: 'النسب', section: 'التراجم', from: [['التراجم', 'النسب']] },
   { file: `${IN_EVERY_TAB}/between`, name: 'بين عدة أشخاص', section: 'التراجم', from: [['التراجم', 'بين عدة أشخاص']] },
-  { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم جنبًا إلى جنب', section: 'التراجم', from: [['التراجم', 'حياتهم جنبًا إلى جنب'], ['الترجمة', 'افتح حياته']] },
+  { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم جنبًا إلى جنب', section: 'التراجم', from: [['التراجم', 'حياتهم معًا'], ['الترجمة', 'افتح حياته']] },
 
   { file: '(tabs)/(quizzes)/quizzes', name: 'الاختبارات', section: 'الاختبارات', tabBar: 'الاختبارات' },
   { file: '(tabs)/(quizzes)/quiz/science', name: 'العلم', section: 'الاختبارات', from: [['الاختبارات', '‹اسم العلم›']], sample: '?id=history' },
