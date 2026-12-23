@@ -1,10 +1,10 @@
+import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { loadModel } from '../../../src/lib/model/load';
 import { unitLookup } from '../../../src/lib/model/review';
 import { resolveEvidence,UnresolvedMention,keyOf } from '../../../src/lib/knowledge/evidence';
 import { inventory,progress } from '../extraction/pages';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { researchGlossary } from '../extraction/glossary';
 import { currentPlan,hash,type Work } from './plan';
 
 export type Run = Work & {outcome:'found'|'absent'|'ambiguous'|'unsupported'|'failed';evidence:string[];complete:boolean};
@@ -76,7 +76,7 @@ async function reportCoverage() {
   const path = process.argv.slice(2).find(arg=>arg.startsWith('--ledger='))?.slice(9);
   const log = readingLog(path ? JSON.parse(readFileSync(path,'utf8')) : {runs:[],intervals:[]});
   const work = currentPlan();
-  const excluded = researchGlossary().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
+  const excluded = readingDefinitions().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
   const {pages,missing,unmapped,...scope} = inventory();
   const details = process.argv.includes('--details');
   console.log(JSON.stringify({...coverage(work,confirmedRuns(work,log,pages,overlay?.folders??folders)),researchFindings:overlay?.added.size,excluded,pages:progress(pages,log.intervals),...(details && {pageIndex:pages}),...scope,

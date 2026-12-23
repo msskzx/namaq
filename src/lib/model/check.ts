@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import surahs from '@shared/data/quran/surahs.json';
 import { join } from 'node:path';
+import { predicateMetadata } from '../glossary/generated';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
 import { dateParts, dateReaders, isCount, readYearHeading } from './dateReader';
 import { kinKindOf } from './kin';
@@ -460,9 +461,17 @@ function checkUnit(
       if (wrong) fail(`${owner}: the object of ${assertion.predicate} must be identified as ${takes}, not ${wrong}`);
       if (takes === 'place' && !named.some((i) => i.place !== undefined)) fail(`${owner}: its object is not identified as a place`);
     }
-    const ofEvent = assertion.predicate.startsWith('event.');
+    const definition = predicateMetadata[assertion.predicate];
+    if ('values' in definition) {
+      if (!('classified' in value)) fail(`${owner}: ${assertion.predicate} needs a classified value`);
+      else oneOf(`${owner} ${assertion.predicate}`, value.classified, definition.values);
+    }
+    const from: readonly string[] = definition.from;
+    const ofEvent = from.includes('EVENT');
     const subjects = file.identifications.filter((i) => i.mention === assertion.subject && i.status !== 'REJECTED');
-    if (subjects.some((i) => i.place !== undefined)) fail(`${owner}: the subject is identified as a place`);
+    if (!from.includes('PLACE') && subjects.some((i) => i.place !== undefined)) fail(`${owner}: the subject is identified as a place`);
+    if (from.length === 1 && from[0] === 'PLACE' && !subjects.some((i) => i.place !== undefined))
+      fail(`${owner}: ${assertion.predicate} needs a subject identified as a place`);
     if (!ofEvent && subjects.some((i) => i.event !== undefined)) fail(`${owner}: the subject is identified as an event`);
     if (ofEvent && !subjects.some((i) => i.event !== undefined)) fail(`${owner}: ${assertion.predicate} needs a subject identified as an event`);
     if (ofEvent) for (const id of silentOn(assertion)) fail(`${owner}: it rests on ${id}, which does not say it`);

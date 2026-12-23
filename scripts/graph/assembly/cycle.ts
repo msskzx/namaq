@@ -1,7 +1,7 @@
 import { existsSync,mkdirSync,readFileSync,renameSync,writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
-import { registry,readingChecklist } from '../../../src/lib/glossary/registry';
+import { loadRegistry,registry,readingChecklist } from '../../../src/lib/glossary/registry';
 import type { Definition } from '../../../src/lib/glossary/schema';
 import { writers } from '../writers';
 import { canonical,openPackage,packageGraph,verify,type Graph } from './package';
@@ -37,6 +37,7 @@ export async function cycle(root:string,definitions:Definition[],work:Work[],inp
   const graph = structuredClone(input);
   verify(graph);
   const glossary = registry(definitions);
+  const {values} = loadRegistry();
   const predicates = new Set(glossary.filter(d=>'shape' in d && d.shape!=='reserved' && d.shape!=='reading').map(d=>d.id));
   if (graph.evidence.some(r=>!predicates.has(r.evidence.assertion.predicate))) throw new Error('inactive predicate');
   if (work.some(job=>!predicates.has(job.predicate))) throw new Error('unsupported assertion work');
@@ -48,7 +49,7 @@ export async function cycle(root:string,definitions:Definition[],work:Work[],inp
   for (const job of work) {
     const {id,...key} = job;
     const pair = canonical([job.unit,job.predicate]);
-    const [rule] = plan(glossary,[{...job,dependencies:[]}],job.predicate,job.extractor);
+    const [rule] = plan(glossary,[{...job,dependencies:[]}],job.predicate,job.extractor,values);
     if (rule.definition!==job.definition || hash(key)!==id || unique.has(pair)) throw new Error('invalid work');
     unique.add(pair);
 
@@ -65,8 +66,8 @@ export async function cycle(root:string,definitions:Definition[],work:Work[],inp
     write(path,canonical(run));
     runs.push(run);
   }
-  const directory = hash([glossary,graph,process.versions.node,process.versions.sqlite]);
-  const build = await packageGraph(join(root,directory),graph,writers,fingerprints(glossary));
+  const directory = hash([glossary,values,graph,process.versions.node,process.versions.sqlite]);
+  const build = await packageGraph(join(root,directory),graph,writers,fingerprints(glossary,values));
   const state = {glossary,runs,build,directory};
   const id = hash(state);
   write(join(root,id+'.json'),canonical(state));

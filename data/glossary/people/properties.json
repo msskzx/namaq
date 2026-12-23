@@ -13,7 +13,8 @@
     "shape": "spans",
     "evidence": "statement",
     "from": [
-      "PERSON"
+      "PERSON",
+      "PLACE"
     ],
     "cardinality": "multiple"
   },
@@ -40,7 +41,7 @@
     "kind": "property",
     "domain": "people",
     "label": "اللقب",
-    "definition": "Byname as printed",
+    "definition": "A byname or title attributed to a person, including shared titles",
     "adr": "0022",
     "revision": 1,
     "status": "active",
@@ -67,7 +68,8 @@
     "shape": "spans",
     "evidence": "statement",
     "from": [
-      "PERSON"
+      "PERSON",
+      "PLACE"
     ],
     "cardinality": "multiple"
   },
@@ -285,7 +287,8 @@
     "from": [
       "PERSON"
     ],
-    "cardinality": "multiple"
+    "cardinality": "multiple",
+    "projectsTo": "name.laqab"
   },
   {
     "id": "is-sahabi",

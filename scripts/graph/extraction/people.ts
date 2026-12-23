@@ -1,3 +1,4 @@
+import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import reviewed from '../../../data/graph/decisions/people-work.json';
 import { extendLineage,nameKey } from '../resolution/identity';
 import { normalizeWord } from '../../../shared/quran/normalize';
@@ -6,7 +7,6 @@ import { existsSync,mkdirSync,readFileSync,readdirSync,renameSync,writeFileSync 
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { pageAnchors,sourcesRoot } from '../../../src/lib/history/sourceStore';
-import { researchGlossary } from './glossary';
 import { canonical,digest,type Graph } from '../assembly/records';
 import { scanner } from '../discovery/discover';
 
@@ -41,7 +41,7 @@ export type PersonMention=Extract<Reading,{person:string}>&{
 };
 
 export function peopleReader() {
-  const glossary=researchGlossary().filter(d=>d.domain==='people');
+  const glossary=readingDefinitions().filter(d=>d.domain==='people');
   if(!glossary.some(d=>d.id==='PERSON'&&d.kind==='entity'&&d.status==='active'))throw Error('inactive person definition');
   const {scan}=scanner(glossary);
   const rules=hash([work,glossary,...['scripts/graph/extraction/people.ts','scripts/graph/resolution/identity.ts','scripts/graph/discovery/discover.ts',

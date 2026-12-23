@@ -1,7 +1,6 @@
 import { closeSync, mkdirSync, openSync, readFileSync, writeSync } from 'node:fs';
 import { normalizeWord } from '../../../shared/quran/normalize';
-import { researchGlossary } from '../extraction/glossary';
-import { readingChecklist } from '../../../src/lib/glossary/registry';
+import { readingDefinitions, readingChecklist } from '../../../src/lib/glossary/registry';
 import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
 import { digest } from '../assembly/records';
 import { inventory } from '../extraction/pages';
@@ -10,7 +9,7 @@ const words=(text:string)=>Array.from(text.matchAll(/[\p{L}\p{M}ـ]+/gu),m=>({
   word:normalizeWord(m[0]),start:m.index,end:m.index+m[0].length,
 })).filter(t=>t.word);
 
-export function scanner(entries=researchGlossary()) {
+export function scanner(entries=readingDefinitions()) {
   const guides=entries.filter(e=>'shape' in e && e.shape!=='reserved').map(e=>readingChecklist(entries,e.id));
   const cues=guides.flatMap(g=> (['include','exclude'] as const).flatMap(kind=>g[kind].map(cue=>({
     predicate:g.target.id,kind,cue,terms:words(cue).map(w=>w.word),

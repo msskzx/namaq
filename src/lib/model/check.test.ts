@@ -119,6 +119,29 @@ describe('checkModel', () => {
     expect(issuesFor(() => {})).toEqual([]);
   });
 
+  it('uses glossary endpoints and approved values for places', () => {
+    const file = unit();
+    const identity = file.identifications[0];
+    delete identity.agent;
+    identity.place = 'site';
+    const check = () => {
+      write(file);
+      return checkModel(loadModel(root), root, undefined, new Set(['site']));
+    };
+    expect(check()).toEqual([]);
+    const assertion = file.assertions[0];
+    assertion.predicate = 'name.kunya';
+    expect(check().join()).toMatch(/subject is identified as a place/);
+    assertion.predicate = 'place.type';
+    assertion.value = { spans: ['sp1'], classified: 'مدينة' };
+    expect(check()).toEqual([]);
+    assertion.value.classified = 'OTHER';
+    expect(check().join()).toMatch(/place.type.*not one of/);
+    delete identity.place;
+    identity.agent = 'person';
+    expect(check().join()).toMatch(/needs a subject identified as a place/);
+  });
+
   it('fails a span that does not resolve', () => {
     expect(issuesFor((f) => (f.spans[0].exact = `${NAME} بنِ زَيْدٍ`)).join()).toMatch(
       /span sp1.*0 times/,

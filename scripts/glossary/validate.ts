@@ -1,4 +1,10 @@
-import { loadGlossary } from '../../src/lib/glossary/registry';
+import { readFileSync } from 'node:fs';
+import { loadRegistry } from '../../src/lib/glossary/registry';
+import { generate } from './generate';
+import { validateReferences } from './references';
 
-const definitions = loadGlossary();
-console.log(definitions.length, 'validated definitions');
+const {entries,values} = loadRegistry();
+validateReferences(entries);
+if (generate(entries,values) !== readFileSync('src/lib/glossary/generated.ts','utf8'))
+  throw new Error('stale predicates, run npm run glossary:generate');
+console.log(entries.length, 'validated definitions');

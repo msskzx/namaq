@@ -1,9 +1,9 @@
+import { readingDefinitions } from '../../../src/lib/glossary/registry';
 import { nameKey } from '../resolution/identity';
 import { sahihReader,sahihReference } from './sahihLinks';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
-import { researchGlossary } from './glossary';
 import { references,verifiedPassages } from './eventReadings';
 import { canonical,digest,ordered,type Graph } from '../assembly/records';
 
@@ -33,7 +33,7 @@ export const historical=(edge:Graph['relations'][number])=>edge.id.startsWith('[
 
 export function historyLinks(graph:Graph,input:unknown=JSON.parse(readFileSync('data/graph/readings/history-links.json','utf8'))){
   const layer:Graph={schema:1,target:'research',projection:'integrated',entities:[],relations:[],witnesses:[],evidence:[]};
-  const glossary=researchGlossary();
+  const glossary=readingDefinitions();
   const ids=new Map(graph.entities.map(e=>[e.id,e.kind]));
   const seen=new Set(graph.relations.map(e=>e.id));
   const read=sahihReader();
