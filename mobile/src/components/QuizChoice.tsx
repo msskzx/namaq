@@ -104,7 +104,7 @@ export default function QuizChoice(props: ChoiceProps) {
   if (props.scroll === false || orders(props.question)) return <ChoiceBody {...props} />;
   return (
     <ScrollView contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
-      <CardWithRow palette={props.palette} pad={0} clip><ChoiceBody {...props} scroll={false} /></CardWithRow>
+      <CardWithRow uncapped="task" palette={props.palette} pad={0} clip><ChoiceBody {...props} scroll={false} /></CardWithRow>
     </ScrollView>
   );
 }

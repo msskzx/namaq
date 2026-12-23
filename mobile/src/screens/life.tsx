@@ -50,7 +50,7 @@ export default function LifeScreen() {
           <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />
         </View>
         {picked.length > 1 && (
-          <CardWithRow palette={palette} pad={[14, 8]} gap={6} source={sourcesOf(lifeSources(picked.flatMap(s => personLife(findPerson(s)!))))}>
+          <CardWithRow uncapped="home" palette={palette} pad={[14, 8]} gap={6} source={sourcesOf(lifeSources(picked.flatMap(s => personLife(findPerson(s)!))))}>
             <LifeColumns slugs={picked} palette={palette} show={setShown} />
             {picked.filter(s => lifeOf(s).length === 0).map(s => (
               <Text key={s} style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لا أحداث مؤرخة بعد لـ{ofName(findPerson(s)!)} في التراجم المضافة.</Text>
@@ -58,7 +58,7 @@ export default function LifeScreen() {
           </CardWithRow>
         )}
         {picked.length === 1 && (
-          <CardWithRow palette={palette} gap={10} source={sourcesOf(lifeSources(personLifeAndStories(findPerson(picked[0])!).items))}>
+          <CardWithRow uncapped="home" palette={palette} gap={10} source={sourcesOf(lifeSources(personLifeAndStories(findPerson(picked[0])!).items))}>
             <PersonLife person={findPerson(picked[0])!} palette={palette} linked onPerson={openPerson} />
           </CardWithRow>
         )}

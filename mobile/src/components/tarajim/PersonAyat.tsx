@@ -100,7 +100,7 @@ export function AyahCard({ item, names, palette, linked, mark }: { item: PersonA
   const openAyah = () => openAyahPage(item.keys[0]);
   const ayat = <LitAyat ayat={item.keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={item.keys} palette={palette} />;
   return (
-    <SharedCard palette={palette} gap={12} source={sourcesOf(itemSources(item))} shareLabel={`شارك ${place}`}>
+    <SharedCard uncapped="home" palette={palette} gap={12} source={sourcesOf(itemSources(item))} shareLabel={`شارك ${place}`}>
       {linked ? <OpenPart onPress={openAyah} hint="يفتح صفحة الآية">{ayat}</OpenPart> : ayat}
       {linked
         ? <Button variant="plain" label={place} Icon={ChevronLeft} onPress={openAyah} />

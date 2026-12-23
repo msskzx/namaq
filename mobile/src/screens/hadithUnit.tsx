@@ -98,19 +98,19 @@ export default function HadithUnitScreen() {
             <View key={report.id} style={{ gap: 10 }}>
               {drawing ? <ReportChips report={{ unit: view, report }} palette={palette} /> : null}
               {drawing
-                ? <CardWithRow palette={palette} gap={10} row={<>{saves && <SaveButton saves={saves} />}{sharePaged(report)}</>} source={source}>{words}</CardWithRow>
-                : <SharedCard palette={palette} gap={10} source={source} shareHead={head} shareLabel="شارك الحديث" saves={saves}>{words}</SharedCard>}
+                ? <CardWithRow uncapped="home" palette={palette} gap={10} row={<>{saves && <SaveButton saves={saves} />}{sharePaged(report)}</>} source={source}>{words}</CardWithRow>
+                : <SharedCard uncapped="home" palette={palette} gap={10} source={source} shareHead={head} shareLabel="شارك الحديث" saves={saves}>{words}</SharedCard>}
             </View>
           );
         })}
         {!isSharh && remarks.map(report => (
-          <Section key={report.id} title="تعليق المصنف" palette={palette} source={source} share={share}>
+          <Section key={report.id} uncapped="home" title="تعليق المصنف" palette={palette} source={source} share={share}>
             <UnitWords unit={view} report={report} palette={palette} />
           </Section>
         ))}
-        {sharh.reader.length > 0 && <Section title="نص الكتاب كما طُبع" palette={palette} source={source}><Pages pages={sharh.reader} palette={palette} /></Section>}
+        {sharh.reader.length > 0 && <Section uncapped="home" title="نص الكتاب كما طُبع" palette={palette} source={source}><Pages pages={sharh.reader} palette={palette} /></Section>}
         {sharh.notes.length > 0 && (
-          <Section title="ما يقوله الشارح عن هذا الحديث" palette={palette} source={source} share={share}>
+          <Section uncapped="home" title="ما يقوله الشارح عن هذا الحديث" palette={palette} source={source} share={share}>
             {sharh.notes.map((note, i) => (
               <View key={i}>
                 <Preserved passage={note.words} quran={palette.quote} style={body(palette)} />
@@ -120,19 +120,19 @@ export default function HadithUnitScreen() {
           </Section>
         )}
         {sharh.explains.map(item => (
-          <Section key={item.unit} title="الحديث الذي يشرحه" palette={palette} source={source} row={read(item.unit, 'اقرأ الحديث')} share={share} press={{ onPress: () => open(item.unit), hint: 'يقرأ الحديث' }}>
+          <Section key={item.unit} title="الحديث الذي يشرحه" palette={palette} source={source} lead={read(item.unit, 'اقرأ الحديث')} share={share} press={{ onPress: () => open(item.unit), hint: 'يقرأ الحديث' }}>
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>هذا النص شرحٌ لحديث في {item.book}، ويحدده بما طُبع في أوله:</Text>
             <Preserved passage={item.basis} quran={palette.quote} selectable={false} style={body(palette)} />
           </Section>
         ))}
         {sharh.sameEvent.map(item => (
-          <Section key={item.unit} title={`الواقعة نفسها في ${item.book}`} palette={palette} row={read(item.unit, `اقرأ الحديث في ${item.book}`)} press={{ onPress: () => open(item.unit), hint: `يقرأ الحديث في ${item.book}` }}>
+          <Section key={item.unit} title={`الواقعة نفسها في ${item.book}`} palette={palette} lead={read(item.unit, `اقرأ الحديث في ${item.book}`)} press={{ onPress: () => open(item.unit), hint: `يقرأ الحديث في ${item.book}` }}>
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>حسب {item.source}:</Text>
             <Preserved passage={item.basis} quran={palette.quote} selectable={false} style={body(palette)} />
           </Section>
         ))}
         {sharh.explainedBy.map(item => (
-          <Section key={item.unit} title="ما قاله ابن حجر عن هذا الحديث" palette={palette} row={read(item.unit, 'اقرأ صفحات الشرح')} press={{ onPress: () => open(item.unit), hint: 'يقرأ صفحات الشرح' }}>
+          <Section key={item.unit} title="ما قاله ابن حجر عن هذا الحديث" palette={palette} lead={read(item.unit, 'اقرأ صفحات الشرح')} press={{ onPress: () => open(item.unit), hint: 'يقرأ صفحات الشرح' }}>
             {item.texts.map((text, i) => <Preserved key={i} passage={text} quran={palette.quote} selectable={false} style={body(palette)} />)}
           </Section>
         ))}

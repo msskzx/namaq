@@ -42,11 +42,11 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
   const press = opens && !studio ? { onPress: () => openSahih(hadith.book, hadith.n), accessibilityHint: `يفتح ${main.cite}` } : {};
   const saves = { kind: 'sira', item: story.slug, text: story.name } as const;
   const card = main && (drawn ? (
-    <CardWithRow {...press} palette={palette} pad={16} gap={0} cap={opens} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, drawing, placeRefs)} row={<><PassageSave saves={saves} /><StoryShare story={story} report={main} palette={palette} /></>}>
+    <CardWithRow {...press} palette={palette} pad={16} gap={0} uncapped={opens ? undefined : 'home'} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, drawing, placeRefs)} row={<><PassageSave saves={saves} /><StoryShare story={story} report={main} palette={palette} /></>}>
       {studio ? <HadithStudio told={main} title={story.name} source={main.cite} palette={palette} /> : drawing ? <ReportScene report={main} slots={slots} palette={palette} selectable={!opens} /> : <Report report={main} palette={palette} plain selectable={!opens} />}
     </CardWithRow>
   ) : (
-    <SharedCard {...press} palette={palette} pad={16} gap={0} cap={opens} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, false, placeRefs)}
+    <SharedCard {...press} palette={palette} pad={16} gap={0} uncapped={opens ? undefined : 'home'} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, false, placeRefs)}
       shareLabel={`شارك ${story.name}`} saves={saves} shareHead={<ShareHead title={story.name} sub={main.cite} palette={palette} />}>
       <Report report={main} palette={palette} plain selectable={!opens} />
     </SharedCard>
@@ -63,7 +63,7 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
     {hadith ? <View style={{ gap: 14, marginTop: 10 }}><SahihHead book={SAHIH[hadith.book]} n={hadith.n} palette={palette} />{card}</View> : card}
     {story.ayat.map(ayat => (
       <Fragment key={ayat.from}>
-        <CardWithRow palette={palette}><StoryAyat ayat={ayat} palette={palette} alone /></CardWithRow>
+        <CardWithRow uncapped="home" palette={palette}><StoryAyat ayat={ayat} palette={palette} alone /></CardWithRow>
         <StoryAyatOthers ayat={ayat} palette={palette} />
       </Fragment>
     ))}
@@ -72,7 +72,7 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
         <PostHead Icon={Layers} title={rest.length === 1 ? 'رواية أخرى في الكتاب' : 'روايات أخرى في الكتاب'} palette={palette} />
         {rest.map((report, i) => {
           const hadith = reportHadith(report);
-          return <CardWithRow key={`${report.url} ${i}`} palette={palette} pad={16} gap={0} source={reportSource(report)} lead={<HadithOpen report={report} />}
+          return <CardWithRow key={`${report.url} ${i}`} palette={palette} pad={16} gap={0} source={reportSource(report)} uncapped={hadith && linked ? undefined : 'home'} lead={hadith && linked ? <HadithOpen report={report} /> : undefined}
             onPress={hadith ? () => openSahih(hadith.book, hadith.n) : undefined} accessibilityHint={hadith ? `يفتح ${report.cite}` : undefined}>
             <Report report={report} palette={palette} plain selectable={!hadith} />
           </CardWithRow>;

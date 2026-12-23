@@ -67,7 +67,7 @@ function QiraatPlace({ ayah, words, mark, bare = false, named = true, palette, o
     </View>
   );
   return bare ? <View style={{ paddingHorizontal: 14 }}>{body}</View> : (
-    <SharedCard palette={palette} pad={[10, 14]} source={sourcesOf(qiraatSources(ayah))} shareLabel={`شارك قراءات ${surahName(surah)} ${num(number)}`}
+    <SharedCard uncapped="home" palette={palette} pad={[10, 14]} source={sourcesOf(qiraatSources(ayah))} shareLabel={`شارك قراءات ${surahName(surah)} ${num(number)}`}
       shareHead={<ShareHead title={`${surahName(surah)} ${num(number)}`} sub="القراءات العشر" palette={palette} />}
       saves={{ kind: 'note-qiraat', item: ayah, text: `القراءات في ${surahName(surah)} ${num(number)}` }}>{body}</SharedCard>
   );
