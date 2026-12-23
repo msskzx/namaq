@@ -10,7 +10,7 @@ order. «جعل الله الرحمة» did not bring al-Bukhari 6000 first.
 
 `shared/search` now holds one set of word rules, the tables, the query and the
 order of the hits. The tables are SQLite's FTS5, in the phone's one database.
-Each area (`hadith`, `entry`) has an FTS5 table, which finds a row, and an
+Each area (`hadith`, `entry`, `ayah`) has an FTS5 table, which finds a row, and an
 ordinary table, which says which record the row is. The builder that fills the
 tables and the query that reads them take their words from the same code in
 `shared/search/words.ts`.
@@ -33,6 +33,27 @@ tables and the query that reads them take their words from the same code in
 - **Some words are never cut**, such as «الذي», «بلال», «والده» and «اليه» typed
   without its hamza. They are listed in `words.ts`.
 
+## The mushaf
+
+An ayah is known by heart, and the mushaf spells its words in its own way. The
+`ayah` area therefore keeps more than the other two:
+
+- Each word goes in with every spelling `shared/quran/searchText.ts` knows for
+  it, so «السموت» and «السماوات» both find it, and once more with its hamza left
+  loose. The loose column is read only when the exact ones find nothing.
+- The long «أٓ» of «ٱلۡأٓخِرَة» also goes in as «ءا», the way a typed «الآخرة» is
+  read.
+- «يا» comes off «يَٰمُوسَىٰ», and the ل of «لَغَفُورٞ» and «وَلَلۡأٓخِرَةُ» comes off too.
+- A joined letter comes off a word of two letters as well («وَقُل», «وَهَبۡ»), so
+  «قل رب» finds «وَقُل رَّبِّ». The mushaf prints every vowel, so there is no guess.
+- A column with the consonants alone holds one word for each printed word. It
+  says whether the typed words stand together.
+- Ayat stay in mushaf order instead of BM25's, first those with the words
+  together, then those with the words apart.
+- A single word is also found inside another («سأل» in «يَسۡـَٔلُونَكَ»), after all the
+  ayat that hold it whole. FTS5's own list of words (`fts5vocab`) gives the words
+  that hold the letters.
+
 ## Considered options
 
 - Scanning the text for the typed letters, as before. It cannot tell a word from
@@ -50,7 +71,7 @@ words to mark in the printed text.
 
 A change in the word rules needs the database built again.
 
-Both Sahihs, 14,778 routes, take 4.9 MB.
+Both Sahihs, 14,778 routes, take 5.0 MB, and the mushaf 1.9 MB.
 
 `expo-sqlite`'s web build has no FTS5. A page that uses this search needs our
 own build of it there first.

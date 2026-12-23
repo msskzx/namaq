@@ -23,6 +23,8 @@ describe('wordForms', () => {
     ['والذي', ['الذي']],
     ['وَإِلَيْهِ', ['اليه']],
     ['الِاثْنَيْنِ', ['اثنين']],
+    ['فَإِنَّ', ['ان']],
+    ['بِمَا', ['ما']],
   ])('finds %s under the word it was joined to', (printed, forms) => {
     expect(formsOf(printed)).toEqual(forms);
   });
@@ -45,12 +47,18 @@ describe('wordForms', () => {
     expect(formsOf(printed)).toEqual([]);
   });
 
-  it.each(['فُلَانٌ', 'فُتِحَتْ', 'بَابِي', 'فِرَاسٌ', 'بَنَاتٌ', 'لَعْنَةُ'])('sees from its vowel that the first letter of %s is its own', printed => {
+  it.each(['فُلَانٌ', 'فُتِحَتْ', 'بَابِي', 'فِرَاسٌ', 'بَنَاتٌ', 'لَعْنَةُ', 'لَمَّا'])('sees from its vowel that the first letter of %s is its own', printed => {
     expect(formsOf(printed)).toEqual([]);
   });
 
-  it.each(['والله', 'بالله', 'لله', 'ولله', 'تالله'])('finds %s under the name of Allah', printed => {
-    expect(formsOf(printed)).toEqual(['الله']);
+  it.each([
+    ['والله', ['الله']],
+    ['بالله', ['الله']],
+    ['لله', ['الله']],
+    ['تالله', ['الله']],
+    ['ولله', ['لله', 'الله']],
+  ])('finds %s under the name of Allah', (printed, forms) => {
+    expect(formsOf(printed)).toEqual(forms);
   });
 });
 

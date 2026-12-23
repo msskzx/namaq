@@ -64,6 +64,11 @@ describe('searchAyat', () => {
     expect(covered('التوراة', '3:3')).toEqual(['التوريه']);
   });
 
+  it('finds «الليل», which the mushaf writes with one ل', () => {
+    expect(covered('الليل', '2:164')).toEqual(['اليل']);
+    expect(covered('والليل', '92:1')).toEqual(['واليل']);
+  });
+
   it('still finds the rasm spelling, and mixes both in one phrase', () => {
     expect(searchAyat(ayat, 'صرط').total).toBe(searchAyat(ayat, 'صراط').total);
     expect(covered('ذلك الكتاب', '2:2')).toEqual(['ذلك', 'الكتب']);
