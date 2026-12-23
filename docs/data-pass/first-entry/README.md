@@ -18,14 +18,14 @@ This is a test of the reading method on one whole entry, from the first word to 
 | Reader B, reading and quote check | 3 min 40 s |
 | Matching, comparing and settling, done together | 2 min 20 s |
 
-The entry has about 1,900 words. The readers can work at the same time. The review on the pull request is not in the table. Reader A wrote the format, and saw reader B's closing notes before starting, so A was not fully independent. For the real pass both readers must be fresh.
+The entry has about 1,900 words. The readers can work at the same time. The review on the pull request took about one more minute, with scripts for the quotes. It found facts I had settled wrongly, so settling needs its own check. Reader A wrote the format, and saw reader B's closing notes before starting, so A was not fully independent. For the real pass both readers must be fresh.
 
 ## What the two readings show
 
-- The readers agree on the speaker of every saying they both marked except two, which stay open below. Other differences are two names for the same speaker.
+- The readers differ on the speaker in three places. Two stay open below (99 and 126). In 106 the chain ends «عن آبائهم، عن أجدادهم», so the grandfathers tell the report, as reader A had it. Other differences are two names for the same speaker.
 - Reader B found many facts that A left out. Most are steps of the story, but some are real misses, such as Bilal's wife at his death (158) and his staying in al-Sham with Umar's leave (133). A single reader is not enough.
 - Both readers recorded every named place. In this entry places are the safest kind of fact.
-- Our present record of Bilal has his parents, siblings, kunyas, Badr, and the views on the year and place of his death. It does not have his origin, his freeing, his pact brother, his marriage, his journeys, where he called to prayer, or the views on his grave. The entry has all of these.
+- Our present record of Bilal has his parents, siblings, kunyas, Badr, and the views on the year and place of his death. It does not have his origin, his freeing, his pact brother, his marriage, his journeys, where he called to prayer, or the views on his grave. The entry has all of these. The pact brother, Darayya and the marriage rest on one report, and al-Dhahabi says of it «إسناده لين، وهو منكر» (146). They can only be shown with his judgment.
 
 ## Matching names cannot be left to a script
 
@@ -67,6 +67,8 @@ To the format:
 - Say what a step of a story is, with an example. This caused most of the difference between the readers.
 - Put only the nearest name in "passed on by". The script adds the rest of the chain.
 - Add relations for the price paid, for torture for the faith, for gifts, and for the call to prayer at a place.
+- Name the paragraphs a judgment covers. One line can reject a whole report, and every fact in that report must carry it.
+- Keep both answers when two reports disagree on a step of the story. Whether Abu Bakr let Bilal go is told two ways (112 and 122).
 - Mark a place each time it appears, not once per wording, so each fact keeps its own.
 - Rejoin sentences cut by a page break before reading (67, 93, 113, 148, 165).
 - Give the readers the editor's notes. They name the books a report is in and explain hard words, and neither reader saw them.
