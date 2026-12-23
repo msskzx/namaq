@@ -28,7 +28,7 @@ The `checks` job in `.github/workflows/ci.yml` picks its scope from the branch a
 - A pull request into `main` runs the app scope: `npm run lint:app`, `npm run typecheck:app` and `npm run test:app`. These leave out website-only code and tests.
 - A pull request into any other branch, `release-2` and the main-to-release-2 sync PRs included, runs everything: `npm run lint`, `npx tsc --noEmit` and `npm test`.
 
-Every pull request also runs the `app-ui` job: the app half of the Playwright UI tests (`E2E_ONLY=app`, e2e/README.md), about 10 minutes (owner, 2026-12-12). A pull request whose every changed file is documentation (`docs/`, `agents/`, a `.md` file at the root or in `.github/`) runs only the feature map and records tests, inside `checks`, and skips `mobile` and the UI tests (owner, 2026-12-23). The book text in `data/` is not documentation.
+Every pull request also runs the `app-ui` job: the app half of the Playwright UI tests (`E2E_ONLY=app`, e2e/README.md), about 10 minutes (owner, 2026-12-12). A pull request into `main` whose every changed file is documentation (a `.md`, `.json`, `.png` or `.jpg` file in `docs/` or `agents/`, or a `.md` file at the root or in `.github/`) runs only the feature map and records tests, inside `checks`, and skips `mobile` and the UI tests (owner, 2026-12-23). The book text in `data/` is not documentation. A pull request into another branch always runs everything, because its base can change to `main` later and the finished checks stay.
 
 The `Protect main` ruleset requires `checks`, `mobile` and `app-ui`.
 
