@@ -788,7 +788,8 @@ test.describe('a returning user', () => {
   test('a saved ayah opens its own page from «افتح», with its tafsir and the mushaf one tap away', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
-    await page.getByRole('button', { name: 'افتح صفحة الآية' }).filter({ visible: true }).first().click();
+    await page.getByRole('tab', { name: 'المحفوظات', exact: true }).click();
+    await page.getByRole('button', { name: 'افتح صفحة الآية', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'التفسير', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'في المصحف' }).filter({ visible: true }).click();
     await mushafAt(page, '2:255', 42);
