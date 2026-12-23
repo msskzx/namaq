@@ -1,3 +1,4 @@
+import { verifyAyahSearch } from './ayahSearch';
 import { deepStrictEqual as equal } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,6 +21,7 @@ async function verifyPhone(dir: string) {
     const source = nodeGraphDb(db);
     await installContent(source);
     checkAppData(db, expected);
+    verifyAyahSearch(db);
     const people = allPeople();
     equal(checksum(people), expected.people, 'Biographies and citations');
     verifyPeople(db, people);
