@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { FlatList, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, Send } from 'lucide-react-native';
@@ -27,8 +27,8 @@ import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { openAyahPage, goTo } from '@/lib/ways';
-import { citedHadith, sahihIndex, fortyOf, isSahihSlug, rememberOpened, useLinkedHadith, useSahihState } from '@/lib/sahih';
-import { EnableSahih, SahihHadithView, SahihHead } from '@/components/Sahih';
+import { sahihIndex, fortyOf, isSahihSlug, rememberOpened, useLinkedHadith } from '@/lib/sahih';
+import { SahihHadithView, SahihHead } from '@/components/Sahih';
 import HadithVideo from '@/components/HadithVideo';
 import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import OpenButton from '@/ui/OpenButton';
@@ -37,7 +37,7 @@ import { compilerOf, recordedIn } from '@shared/hadith';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-function SahihPage({ book, hadith, width, above, steps, palette }: { book: SahihIndex; hadith: SahihHadith; width?: number; above?: ReactNode; steps?: { before?: Step; after?: Step }; palette: Palette }) {
+function SahihPage({ book, hadith, width, steps, palette }: { book: SahihIndex; hadith: SahihHadith; width?: number; steps?: { before?: Step; after?: Step }; palette: Palette }) {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
@@ -53,7 +53,6 @@ function SahihPage({ book, hadith, width, above, steps, palette }: { book: Sahih
   const drawn = telling && mode === 'drawing' ? { route: telling.route, node: <DrawnReport report={telling.report} palette={palette} /> } : undefined;
   return (
     <ScrollView style={width ? { width, direction: 'rtl' } : { flex: 1, direction: 'rtl' }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
-      {above}
       <SahihHead book={book} n={hadith.n} also={hadith.also} palette={palette} />
       {telling ? <Tabs label="طريقة العرض" options={STORY_MODES} value={mode} onChange={setMode} palette={palette} fill /> : null}
       {telling && mode === 'studio' ? (
@@ -115,7 +114,7 @@ function InHadith({ book, n, palette }: { book: string; n: number; palette: Pale
 }
 
 function NumberedPage({ n, ...props }: Omit<Parameters<typeof SahihPage>[0], 'hadith'> & { n: number }) {
-  const { hadith } = useLinkedHadith(props.book.slug, n, true);
+  const hadith = useLinkedHadith(props.book.slug, n);
   return hadith ? <SahihPage {...props} hadith={hadith} /> : <View style={{ width: props.width }}><LoadingDots fill /></View>;
 }
 
@@ -123,13 +122,11 @@ export default function HadithSahihScreen() {
   const palette = usePalette();
   const { book: slug = '', n: at = '' } = useLocalSearchParams<{ book?: string; n?: string }>();
   const book = isSahihSlug(slug) ? sahihIndex(slug) : undefined;
-  const state = useSahihState(book?.slug);
   const all = book?.numbers ?? [];
   const start = all.findIndex(group => group.includes(Number(at)));
-  const linked = useLinkedHadith(book?.slug, Number(at), !!book && state !== 'on' && start >= 0 && citedHadith(book.slug, all[start]));
   const [index, setIndex] = useState(-1);
   const shown = index >= 0 ? index : start;
-  const n = state === 'on' ? all[shown]?.[0] : linked.hadith?.n;
+  const n = all[shown]?.[0];
   useOnChange([book, n], () => { if (book && n) rememberOpened(book.slug, n); });
   const [width, setWidth] = useState(0);
   const list = useRef<FlatList<number[]>>(null);
@@ -150,9 +147,6 @@ export default function HadithSahihScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
       {!book ? null
-        : linked.hadith ? <SahihPage book={book} hadith={linked.hadith} above={<EnableSahih slug={book.slug} around palette={palette} />} palette={palette} />
-        : linked.reading ? <LoadingDots fill />
-        : state !== 'on' ? <View style={{ padding: 16, paddingTop: topSpace + 16 }}><EnableSahih slug={book.slug} palette={palette} /></View>
         : start < 0 ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'center', padding: 16, paddingTop: topSpace + 16 }}>{`ليس في ${book.title} المطبوع حديث بهذا الرقم.`}</Text>
         : <View key={book.slug} style={{ flex: 1, direction: 'ltr' }} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
           {width > 0 && <FlatList ref={list} data={all} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false}

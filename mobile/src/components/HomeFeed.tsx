@@ -125,7 +125,7 @@ import { juzLabel, openJuz } from '@/lib/juz';
 import { penRule, prayerPlace, prayerSettings } from '@/lib/settings';
 import { timesFor, useMinute } from '@/lib/prayer';
 import { bookState, useBooks } from '@/lib/books';
-import { sahihIndex, isSahihSlug, useLinkedHadith, useSahihState } from '@/lib/sahih';
+import { sahihIndex, useLinkedHadith } from '@/lib/sahih';
 import { sahihPage, SahihHadithView, SahihRouteView } from '@/components/Sahih';
 import { placeOf, sahihName, type SahihHadith, type SahihSlug } from '@shared/sahih';
 import type { BookId } from '@shared/books';
@@ -1086,7 +1086,7 @@ function JuzPost({ palette }: { palette: Palette }) {
   const { day, date, juz } = useToday();
   const [read, setRead] = useState(() => juzRead(day));
   const virtue = virtueOfDay(day);
-  const { hadith } = useLinkedHadith(virtue.book, virtue.n, true);
+  const hadith = useLinkedHadith(virtue.book, virtue.n);
   const screen = usePageWidth();
   const [ayatWidth, setAyatWidth] = useState(0);
   if (!juz) return null;
@@ -1128,7 +1128,7 @@ function JuzPost({ palette }: { palette: Palette }) {
 
 function KahfPost({ palette }: { palette: Palette }) {
   const { date } = useToday();
-  const { hadith } = useLinkedHadith(KAHF_HADITH.book, KAHF_HADITH.n, true);
+  const hadith = useLinkedHadith(KAHF_HADITH.book, KAHF_HADITH.n);
   const page = pageOfAyah('18:1') ?? 293;
   const read = () => openIntent({ tab: 'read', at: '18:1' });
   return (
@@ -1310,9 +1310,8 @@ function HadithPost({ id, palette }: { id: string; palette: Palette }) {
 const sahihNumbers = (slug: SahihSlug) => sahihIndex(slug).kitabs.flatMap(kitab => (kitab.from ? Array.from({ length: kitab.to - kitab.from + 1 }, (_, i) => String(kitab.from + i)) : []));
 
 function SahihPost({ slug, id, palette }: { slug: SahihSlug; id: string; palette: Palette }) {
-  const state = useSahihState(slug);
   const book = sahihIndex(slug);
-  const { hadith } = useLinkedHadith(slug, Number(id), state === 'on');
+  const hadith = useLinkedHadith(slug, Number(id));
   const place = placeOf(book, Number(id));
   if (!hadith || !place) return null;
   const open = () => openSahih(slug, Number(id));
@@ -1974,7 +1973,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
         item = items[slot.kind as ListKind]?.list[at];
         key = `${slot.kind}:${item ?? at}`;
         const note = NOTE_OF[slot.kind];
-        post = item !== undefined && (!note || noteBookOn(note)) && (!isSahihSlug(slot.kind) || bookState(slot.kind) === 'on') ? <ContentPost kind={slot.kind as ListKind} item={item} day={seedDay} palette={palette} /> : null;
+        post = item !== undefined && (!note || noteBookOn(note)) ? <ContentPost kind={slot.kind as ListKind} item={item} day={seedDay} palette={palette} /> : null;
       }
       if (!post) return;
       if (removedKeys.has(key)) {

@@ -95,17 +95,22 @@ describe('downloaded books', () => {
   });
 });
 
-it('enables bundled optional books offline and remembers their visibility', async () => {
-  const books = await import('./books');
-  for (const id of ['bukhari', 'muslim', 'maqayis'] as const) {
-    expect(books.bookState(id)).toBe('off');
-    await books.addBook(id);
-    expect(books.bookState(id)).toBe('on');
-    expect(disk.size).toBe(0);
-    vi.resetModules();
-    const reopened = await import('./books');
-    expect(reopened.bookState(id)).toBe('on');
-    reopened.removeBook(id);
-    expect(reopened.bookState(id)).toBe('off');
-  }
+describe('the books that moved into the app (owner, 2026-12-23: always shown)', () => {
+  const inApp = ['bukhari', 'muslim', 'maqayis'] as const;
+
+  it('shows them on a new phone, and on one whose older version had hidden them', async () => {
+    store.set('books-hidden', JSON.stringify(inApp));
+    const books = await import('./books');
+    expect(inApp.map(books.bookState)).toEqual(['on', 'on', 'on']);
+  });
+
+  it('frees the space of a copy an older version downloaded, and keeps the other downloads', async () => {
+    store.set('books-saved', JSON.stringify(['bukhari', 'kashshaf', 'maqayis']));
+    for (const id of ['bukhari', 'kashshaf', 'maqayis']) disk.set(`doc/books/${id}.json`, book(id));
+    const books = await import('./books');
+    expect(books.bookState('bukhari')).toBe('on');
+    expect(books.bookState('kashshaf')).toBe('on');
+    expect([...disk.keys()]).toEqual(['doc/books/kashshaf.json']);
+    expect(JSON.parse(store.get('books-saved')!)).toEqual(['kashshaf']);
+  });
 });

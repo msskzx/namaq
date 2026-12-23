@@ -1,12 +1,10 @@
 import { maqayisEntry } from '@shared/lexicon/maqayis';
-import { bookState, useBooks } from './books';
 import { useLoaded } from './hooks/useLoaded';
 import { graphDictionary } from './graph/dictionaries';
 import { bookDirectory } from './bookDirectory';
 
 export function useMaqayis(roots: string[]) {
-  useBooks();
-  const key = bookState('maqayis') === 'on' && roots.length ? JSON.stringify(roots) : null;
+  const key = roots.length ? JSON.stringify(roots) : null;
   return useLoaded(key, async () => {
     const dictionary = graphDictionary(bookDirectory().db, 'maqayis');
     const entries = await Promise.all(roots.map(root => dictionary.lookup(root)));
@@ -15,8 +13,7 @@ export function useMaqayis(roots: string[]) {
 }
 
 export function useMaqayisEntry(at: number) {
-  useBooks();
-  return useLoaded(bookState('maqayis') === 'on' && Number.isInteger(at) ? String(at) : null, async () => {
+  return useLoaded(Number.isInteger(at) ? String(at) : null, async () => {
     const entry = await graphDictionary(bookDirectory().db, 'maqayis').at(at);
     return entry && maqayisEntry(entry);
   });

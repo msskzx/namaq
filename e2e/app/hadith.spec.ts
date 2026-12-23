@@ -1,5 +1,4 @@
 import { hadithDirectory } from '../../shared/hadith/directory';
-import { bookUrl } from '../../shared/books';
 import { termNamed, verseOf } from '../../shared/hadith/bayquniyya';
 import type { Page } from '@playwright/test';
 import { openContent, stories } from '../phoneContent';
@@ -162,43 +161,38 @@ test('the bar is Quran, hadith, home, tarajim and quizzes, and the mushaf opens 
 
 // Owner, 2026-12-02: on a Sahih hadith «من أخرجه» is a list; the hadith itself is marked and does not open itself, the
 // other books open theirs, and the Forty is named like every book, «الأربعين النووية ١». No line over the list (owner, 2026-12-03) and nothing of ours, such as «بعضه».
-test.describe('with al-Bukhari enabled', () => {
-  test.use({ seed: { 'books-saved': ['bukhari'] } });
-
-  test('a Sahih hadith lists the books al-Nawawi names, its own row marked', async ({ page }) => {
-    await page.route(bookUrl('bukhari'), route => route.abort());
-    await open(page, '/hadith-sahih?book=bukhari&n=1');
-    await expect(page.getByText('هذا الحديث', { exact: true })).toBeVisible();
-    await expect(page.getByText(/ذكرها النووي|كما ذكر/)).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /^البخاري ١(،|$)/ })).toHaveCount(0);
-    await expect(page.getByText('بعضه')).toHaveCount(0);
-    await page.getByRole('link', { name: 'البخاري ٥٤', exact: true }).click();
-    await expect(page).toHaveURL(/hadith-sahih\?book=bukhari&n=54/);
-    await page.goBack();
-    await page.getByRole('button', { name: 'افتح الأربعين النووية ١' }).click();
-    await expect(page).toHaveURL(/hadith-forty\?n=1/);
-  });
+test('a Sahih hadith lists the books al-Nawawi names, its own row marked', async ({ page }) => {
+  await open(page, '/hadith-sahih?book=bukhari&n=1');
+  await expect(page.getByText('هذا الحديث', { exact: true })).toBeVisible();
+  await expect(page.getByText(/ذكرها النووي|كما ذكر/)).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /^البخاري ١(،|$)/ })).toHaveCount(0);
+  await expect(page.getByText('بعضه')).toHaveCount(0);
+  await page.getByRole('link', { name: 'البخاري ٥٤', exact: true }).click();
+  await expect(page).toHaveURL(/hadith-sahih\?book=bukhari&n=54/);
+  await page.goBack();
+  await page.getByRole('button', { name: 'افتح الأربعين النووية ١' }).click();
+  await expect(page).toHaveURL(/hadith-forty\?n=1/);
 });
 
-test('a linked Sahih hadith opens in full while its book is hidden', async ({ page }) => {
-  await page.route(bookUrl('bukhari'), route => route.abort());
-  await open(page, '/hadith-sahih?book=bukhari&n=1149');
-  await expect(page.getByRole('heading', { name: 'صحيح البخاري ١١٤٩' })).toBeVisible();
-  await expect(page.getByText(/حَدِّثْنِي بِأَرْجَى/).filter({ visible: true }).first()).toBeVisible();
-  await expect(page.getByText(/لتقرأ ما قبل هذا الحديث وما بعده/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'أظهر الكتاب' })).toBeVisible();
+test('the two Sahihs open on a new phone with no step to show them (owner, 2026-12-23)', async ({ page }) => {
   await open(page, '/hadith-sahih?book=bukhari&n=2');
-  await expect(page.getByRole('button', { name: 'أظهر الكتاب' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'صحيح البخاري ٢' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'أظهر الكتاب' }).click();
   await expect(page.getByRole('heading', { name: 'صحيح البخاري ٢' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'أظهر الكتاب' })).toHaveCount(0);
+  await open(page, '/hadith-kitab?book=muslim&kitab=2&bab=1');
+  await expect(page.getByRole('heading', { name: /^(حديث|أحاديث) الباب$/ })).toBeVisible();
+  await open(page, '/books');
+  await page.getByRole('button', { name: 'تعديل الكتب' }).click();
+  await expect(page.getByRole('button', { name: 'أخفِ تيسير الكريم الرحمن' })).toBeVisible();
+  for (const title of ['صحيح البخاري', 'صحيح مسلم', 'مقاييس اللغة']) {
+    await expect(page.getByText(title, { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: title })).toHaveCount(0);
+  }
 });
 
 // Owner, 2026-12-21: Dimad's story drew Muslim 868 as speaker bubbles while the hadith's own page showed only text. The
 // Sahih page now draws the same telling from the story's speaker split, with «النص» to read it plain; the commentary
 // that names a speaker is cited under the drawing, as on the story page.
 test('a Sahih hadith told in a sira story is drawn with its speakers on its own page', async ({ page }) => {
-  await page.route(bookUrl('muslim'), route => route.abort());
   await open(page, '/hadith-sahih?book=muslim&n=868');
   await expect(page.getByRole('heading', { name: 'صحيح مسلم ٨٦٨' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveAttribute('aria-selected', 'true');
@@ -259,7 +253,6 @@ function drawnWell(seen: Filmed) {
 }
 
 test('a hadith told with speakers shares as a video: every word once, inside the safe band, at the pace picked (owner, 2026-12-21)', async ({ page }) => {
-  await page.route(bookUrl('muslim'), route => route.abort());
   await open(page, '/hadith-sahih?book=muslim&n=868');
   await page.getByRole('button', { name: 'شارك صحيح مسلم ٨٦٨' }).click();
   await page.getByRole('button', { name: 'شارك كفيديو' }).click();

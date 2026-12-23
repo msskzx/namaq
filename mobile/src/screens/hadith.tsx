@@ -20,8 +20,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { fortyCollection } from '@/lib/hadith';
 import { sahihIndex, SAHIH_SLUGS, lastRead, useLinkedHadith, useSahihSearch, type LastRead } from '@/lib/sahih';
-import { bookState } from '@/lib/books';
-import { EnableSahih, SahihShape } from '@/components/Sahih';
+import { SahihShape } from '@/components/Sahih';
 import { babWords, openingWords } from '@shared/hadith/reportText';
 import type { Passage } from '@shared/bookText';
 import Preserved from '@/ui/Preserved';
@@ -38,7 +37,7 @@ import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
 
 function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
   const book = sahihIndex(read.slug);
-  const { hadith } = useLinkedHadith(read.slug, read.n, bookState(read.slug) === 'on');
+  const hadith = useLinkedHadith(read.slug, read.n);
   const kitab = placeOf(book, read.n)?.kitab;
   const name = `${book.title} ${num(read.n)}`;
   return (
@@ -91,7 +90,7 @@ const FOUND: readonly Found[] = ['hadith', 'babs', 'forty'];
 const SEARCH_STEP = 40;
 
 function ReportHit({ hit, palette }: { hit: SahihHit; palette: Palette }) {
-  const { hadith } = useLinkedHadith(hit.book, hit.n, true);
+  const hadith = useLinkedHadith(hit.book, hit.n);
   return <Hit hit={hit} words={hadith ? openingWords(hit.book, hadith) : undefined} palette={palette} />;
 }
 
@@ -115,11 +114,11 @@ export default function HadithScreen() {
   useTabRetap('hadith', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
-  const { found, missing, reading } = useSahihSearch(typed);
+  const { found, reading } = useSahihSearch(typed);
   const forty = useMemo(() => (/[ء-ي]/.test(typed) ? searchForty(fortyCollection().entries, typed) : []), [typed]);
   const [picked, setPicked] = useState<{ typed: string; key: Found } | null>(null);
   const lists = found ? ([
-    { key: 'hadith', label: reading || missing.length === SAHIH_SLUGS.length ? 'الأحاديث' : `الأحاديث ${num(found.hadith.length)}`, size: found.hadith.length },
+    { key: 'hadith', label: reading ? 'الأحاديث' : `الأحاديث ${num(found.hadith.length)}`, size: found.hadith.length },
     { key: 'babs', label: `الأبواب ${num(found.babs.length)}`, size: found.babs.length },
     { key: 'forty', label: `الأربعون ${num(forty.length)}`, size: forty.length },
   ] as const).filter(list => list.key === 'hadith' || list.size) : [];
@@ -151,8 +150,7 @@ export default function HadithScreen() {
             {list === 'hadith' && <>
               {found.hadith.slice(0, count).map(hit => <ReportHit key={`h-${hit.book}-${hit.n}`} hit={hit} palette={palette} />)}
               {reading ? <LoadingDots label="يقرأ نص الصحيحين" />
-                : !found.hadith.length && missing.length < SAHIH_SLUGS.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
-              {missing.map(slug => <EnableSahih key={slug} slug={slug} palette={palette} />)}
+                : !found.hadith.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
             </>}
           </Animated.View>
         </> : <>
