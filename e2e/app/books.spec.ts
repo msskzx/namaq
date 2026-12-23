@@ -80,9 +80,9 @@ test('the two books of meanings open غريب القرآن, and the short irab s
   await expect(page.getByRole('img', { name: 'الإعراب القصير لكل كلمة' })).toBeVisible();
   await expect(page.getByLabel('اضغط مطوّلًا على كلمة في المصحف', { exact: true })).toBeVisible();
   for (const name of ['تفسير غريب القرآن', 'المفردات في غريب القرآن']) {
+    await open(page, '/books');
     await page.getByRole('link', { name, exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'ابحث عن كلمة في القرآن' }).filter({ visible: true })).toBeVisible();
-    await page.goBack();
   }
 });
 
