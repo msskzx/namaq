@@ -10,6 +10,11 @@ covers the SQLite checks. The app opens the database through `src/lib/phoneDb.na
 on a device and `src/lib/phoneDb.ts` on the web. The [loader](src/lib/installContent.ts)
 uses the [readers](src/lib/graph/) to supply shared modules with content.
 
+Metro packages the SQLite file as a gzip archive (`namaq.dbz`) for iOS and Android.
+The native app unpacks a new database into a temporary file and checks its size and
+SHA-256 before installing it. It keeps the previous database until the new one opens.
+An offline restart reuses the installed file. The web export reads `namaq.db` directly.
+
 ## Layout
 
 - `src/app/` holds the screens (Expo Router). `(tabs)/` holds one page stack per tab: `(home)`, `(quran)`, `(hadith)`, `(tarajim)`, `(quizzes)`, the mushaf `(read)` and the library `(library)`. A page opened from many tabs (the ayah page, a prophet's story) lives in `(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/` and opens inside the tab the person is in (`openAyahPage`, `openProphetStory` in `src/lib/ways.ts`), so the tab bar stays and back returns there. Only pages that fill the screen on purpose cover the bar (owner, 2026-11-29; `e2e/featureMap.test.ts` checks it): a scene sits in the root stack, and a quiz in progress and the group room stay in the quizzes tab, where the bar hides itself (`HIDES_BAR` in `src/lib/tabGroups.ts`), so a page opened from them opens over them. On iPhone a swipe from the right edge goes back with the page before peeking under it (`src/lib/stackOptions.ts`).

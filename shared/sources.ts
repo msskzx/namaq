@@ -657,6 +657,13 @@ export const SOURCES: Source[] = [
     licence: { ar: 'MIT', en: 'MIT' }, uses: [{ ar: 'تطبيق الهاتف كله، وتحديثاته', en: 'the whole phone app, and its updates' }],
   },
   {
+    id: 'fflate', group: 'code',
+    title: { ar: 'fflate', en: 'fflate' }, author: { ar: 'Arjun Barrett', en: 'Arjun Barrett' },
+    link: { url: 'https://github.com/101arrowz/fflate', label: '101arrowz/fflate' },
+    licence: { ar: 'MIT', en: 'MIT' },
+    uses: [{ ar: 'فك ضغط قاعدة بيانات الهاتف', en: 'Unpacking the phone database' }],
+  },
+  {
     id: 'react-native', group: 'code',
     title: { ar: 'React Native', en: 'React Native' }, author: { ar: 'Meta', en: 'Meta' },
     link: { url: 'https://github.com/facebook/react-native', label: 'facebook/react-native' },
