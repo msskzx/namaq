@@ -73,7 +73,7 @@ export function locate(c:ClaimRecord['citations'][number]) {
     exact:start>=0 && !!c.excerptArabic.trim() && paragraph.lastIndexOf(c.excerptArabic)===start};
 }
 
-const holds=new Map([
+export const holds=new Map([
   ['abu-hudhayfah-siyar13/brother-musab','pronoun follows Abu Hashim in the preceding paragraphs'],
   ['abu-bardah-ibn-niyar-siyar13/maternalUncle','subject is maternal uncle'],
   ['abu-sufyan-ibn-harb-siyar13/father-in-law','subject is father-in-law'],
