@@ -19,6 +19,12 @@ describe('namesApart', () => {
     for (const [joined, apart] of Object.entries(names)) expect(namesApart(joined), joined).toBe(apart);
   });
 
+  it('leaves a word that ends in a pronoun, but not a name that begins with its letters', () => {
+    for (const typed of ['ابوها', 'أبيها', 'امهم', 'ابنهما', 'بناتهن', 'ابوكم', 'ابونا']) expect(namesApart(typed), typed).toBeNull();
+    expect(namesApart('امهانئ')).toBe('ام هانئ');
+    expect(namesApart('ابوهاشم')).toBe('ابو هاشم');
+  });
+
   it('leaves a word that is no joined name, and a name that is already apart', () => {
     for (const typed of ['ابوه', 'امه', 'عبده', 'مالك', 'البنات', 'قال', 'ابو بكر', '', 'Abu Bakr']) expect(namesApart(typed), typed).toBeNull();
   });

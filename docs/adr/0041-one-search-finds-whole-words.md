@@ -30,7 +30,8 @@ tables and the query that reads them take their words from the same code in
   printed weighs more than a form of it, and a title more than a text.
 - **A name typed as one word finds the name written apart.** «ابوبكر» finds «أبو
   بكر», and «عبدالله» finds «عبد الله». The two words must stand side by side, so
-  «امها» does not bring every «ام». The rule is in `shared/quran/joinedNames.ts`,
+  «ابوبكر» does not bring «أبو حفص وبكر», and a word that only ends in a pronoun
+  («ابوها») is left as it is. The rule is in `shared/quran/joinedNames.ts`,
   and it works on what was typed, so it needs no change in the tables. The pages
   that still search in their own way use the same file.
 - **Endings stay.** Taking off suffixes would join «علي» with «عليه».
