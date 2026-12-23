@@ -17,7 +17,7 @@ export function writeQuran(db: DatabaseSync, study: ReturnType<typeof prepareQur
   db.exec(`CREATE TABLE app_ayah(address TEXT PRIMARY KEY REFERENCES ayah(address),
       branch TEXT NOT NULL CHECK(json_valid(branch)), lemma_ids TEXT NOT NULL, word_keys TEXT NOT NULL) STRICT;
     CREATE TABLE quran_item(kind TEXT NOT NULL, ordinal INTEGER NOT NULL,
-      record TEXT NOT NULL CHECK(json_valid(record)), PRIMARY KEY(kind, ordinal)) STRICT, WITHOUT ROWID`);
+      record TEXT NOT NULL CHECK(json_valid(record)), PRIMARY KEY(kind, ordinal)) STRICT`);
   const insertAyah = db.prepare('INSERT INTO app_ayah VALUES (?, ?, ?, ?)');
   const annotations = ayat.map(({ key, page: _page, words: _words, next: _next, ...branch }, i) => {
     const location = locations[i];

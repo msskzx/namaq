@@ -37,11 +37,11 @@ type Layout = {
 type VerseRow = { address: string; page: number; record: string };
 type PageRow = { page: number; record: string };
 
-const verseSql = 'SELECT a.address, a.page, e.record FROM ayah a JOIN evidence e ON a.ref = e.id';
-const wordsSql = "SELECT a.address, json_extract(e.record, '$.witness.payload.text') AS text FROM ayah a JOIN evidence e ON a.ref = e.id";
+const verseSql = 'SELECT a.address, a.page, e.record FROM ayah a JOIN source_record e ON a.ref = e.id';
+const wordsSql = "SELECT a.address, json_extract(e.record, '$.witness.payload.text') AS text FROM ayah a JOIN source_record e ON a.ref = e.id";
 const readingsSql = `
   SELECT r.target, e.record FROM relation r JOIN citation c ON c.edge = r.id
-  JOIN evidence e ON e.id = c.ref WHERE r.source = ? AND r.kind = 'HAS_READING'`;
+  JOIN source_record e ON e.id = c.ref WHERE r.source = ? AND r.kind = 'HAS_READING'`;
 
 function verseOf(row: VerseRow): GraphAyah {
   const verse: GraphAyah = JSON.parse(row.record).witness.payload;

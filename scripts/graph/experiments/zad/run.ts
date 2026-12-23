@@ -1,3 +1,4 @@
+import { jsonWriter } from '../../writers/json';
 import { readFileSync,writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -11,7 +12,7 @@ import { keyOf,resolveEvidence } from '../../../../src/lib/knowledge/evidence';
 import { revision } from '../../../../src/lib/knowledge/closure';
 import { peopleRecords } from '../../../../src/lib/knowledge/domains/people';
 import { writers } from '../../writers';
-import { canonical,digest,packageGraph } from '../../assembly/package';
+import { canonical,digest,ordered,packageGraph } from '../../assembly/package';
 import { currentPlan } from '../../discovery/plan';
 import a from './zadA.json';
 import b from './zadB.json';
@@ -58,6 +59,40 @@ export function overlap(first:string,second:string) {
   return a===b && Number(i)<Number(l) && Number(k)<Number(j);
 }
 
+type Pair = {kind:string; from:string; to:string};
+type Prior = {id:string; statements:{quotes:{anchor:string}[]}[]};
+
+export function comparePairs(relations:(Pair & {id:string; evidence:readonly string[]})[], records:{evidence:Prior}[]) {
+  const sources=new Map(records.map(({evidence})=>[evidence.id,evidence]));
+  return (edge:Pair,anchor:string)=>{
+    const matches=relations.filter(r=>r.kind===edge.kind && ((r.from===edge.from && r.to===edge.to) ||
+      (edge.kind==='MARRIED' && r.from===edge.to && r.to===edge.from)));
+    assert(matches.length,'expected an existing pair');
+    for (const match of matches) for (const ref of match.evidence) {
+      const prior=sources.get(ref);
+      assert(prior,'missing evidence '+ref);
+      assert(!prior.statements.some(s=>s.quotes.some(q=>overlap(q.anchor,anchor))),'existing statement');
+    }
+    return matches.map(({id})=>({id}));
+  };
+}
+
+export function readControl(base:string,reviewHash:string,build:string) {
+  assert(['3a3dc5815e3f03e4690faa7453201451eaac70b958ccd9817699f02162dae035','4e518be35146f5332812f6e6486c93c7567b9cf4f2ccceb0a66672601a58e424','ba289f28d7c72724eb2408f05ce84bde80c8182f52f9ca55783a517567bd678b'].includes(build));
+  assert.match(reviewHash,/^[a-f0-9]{64}$/);
+  const path=join(base,reviewHash,'history',build);
+  const {artifacts,build:recorded,counts:_counts,...identity}=JSON.parse(readFileSync(join(path,'manifest.json'),'utf8'));
+  assert.equal(recorded,build);
+  assert.equal(digest(canonical(identity)),build);
+  const database=join(path,'sqlite/content.sqlite');
+  assert.equal(digest(readFileSync(database)),artifacts.sqlite['content.sqlite']);
+  const db=new DatabaseSync(database,{readOnly:true});
+  try {assert.equal(db.prepare('SELECT build FROM metadata').get()?.build,build);} finally {db.close();}
+  const graph=jsonWriter.read(join(path,'json'),build);
+  assert.equal(digest(canonical(ordered(graph))),identity.graphHash);
+  return comparePairs(graph.relations,graph.evidence);
+}
+
 export async function experiment() {
   compareReadings([a,b]);
   const folders=loadModel('.');
@@ -98,31 +133,14 @@ export async function experiment() {
   const graph=peopleRecords(records);
   const base=join(root,'recovered');
   const {reviewHash,build}=JSON.parse(readFileSync(join(base,'current.json'),'utf8'));
-  assert(['3a3dc5815e3f03e4690faa7453201451eaac70b958ccd9817699f02162dae035','4e518be35146f5332812f6e6486c93c7567b9cf4f2ccceb0a66672601a58e424','ba289f28d7c72724eb2408f05ce84bde80c8182f52f9ca55783a517567bd678b'].includes(build));
-  assert.match(reviewHash,/^[a-f0-9]{64}$/);
-  const path=join(base,reviewHash,'history',build);
-  const {artifacts,build:recorded,counts:_counts,...identity}=JSON.parse(readFileSync(join(path,'manifest.json'),'utf8'));
-  assert.equal(recorded,build);
-  assert.equal(digest(canonical(identity)),build);
-  const database=join(path,'sqlite/content.sqlite');
-  assert.equal(digest(readFileSync(database)),artifacts.sqlite['content.sqlite']);
-  const db=new DatabaseSync(database,{readOnly:true});
-  assert.equal(db.prepare('SELECT build FROM metadata').get()?.build,build);
+  const matchesFor=readControl(base,reviewHash,build);
   const comparison=graph.relations.map(edge=>{
-    const matches=db.prepare('SELECT id FROM relation WHERE kind=? AND ((source=? AND target=?) OR (? AND source=? AND target=?))')
-      .all(edge.kind,edge.from,edge.to,Number(edge.kind==='MARRIED'),edge.to,edge.from);
-    assert(matches.length,'expected an existing pair');
     const evidence=records.find(r=>r.evidence.id===edge.evidence[0])!.evidence;
     const quote=evidence.statements[0].quotes[0];
     assert.equal(quote.printing.slug,edition);
-    const existing=matches.flatMap(m=>db.prepare('SELECT record FROM evidence JOIN citation ON ref=id WHERE edge=?').all(m.id));
-    for (const row of existing) {
-      const prior=JSON.parse(String(row.record)).evidence as typeof evidence;
-      assert(!prior.statements.some(s=>s.quotes.some(q=>overlap(q.anchor,quote.anchor))),'existing statement');
-    }
+    const matches=matchesFor(edge,quote.anchor);
     return {edge:edge.id,from:edge.from,to:edge.to,predicate:edge.kind,quote:quote.raw,anchor:quote.anchor,matches};
   });
-  db.close();
   assert.equal(new Set(comparison.map(e=>keyOf(e.from,e.predicate,e.to))).size,comparison.length);
   const out=join(root,'zad-family',build);
   const result=await packageGraph(out,{schema:1,projection:'zad-family',target:'research',...graph},writers);

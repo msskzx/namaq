@@ -10,9 +10,9 @@ type Reading=ReturnType<typeof readingAt>;
 export function quranReader(db:DatabaseSync){
   const page=db.prepare('SELECT record FROM mushaf_page WHERE page=?');
   const start=db.prepare('SELECT page FROM ayah WHERE address=?');
-  const verse=db.prepare('SELECT record FROM ayah a JOIN evidence e ON a.ref=e.id WHERE address=?');
+  const verse=db.prepare('SELECT record FROM ayah a JOIN source_record e ON a.ref=e.id WHERE address=?');
   const readings=db.prepare(`SELECT e.record FROM relation r JOIN citation c ON c.edge=r.id
-    JOIN evidence e ON e.id=c.ref WHERE r.source=? AND r.kind='HAS_READING'`);
+    JOIN source_record e ON e.id=c.ref WHERE r.source=? AND r.kind='HAS_READING'`);
   function ayah(address:string):Verse|undefined{
     const row=verse.get(address);
     return row&&JSON.parse(String(row.record)).witness.payload;

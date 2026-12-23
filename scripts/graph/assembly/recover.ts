@@ -2,6 +2,7 @@ import { readFileSync,mkdirSync,writeFileSync,renameSync,existsSync } from 'node
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { resolvePassages, type PassageRow } from '../../../mobile/src/lib/graph/passages';
 import { append } from './core';
 import { writers } from '../writers';
 import { assemble } from './integrated';
@@ -23,9 +24,21 @@ export function checkTables(controlFile:string,historyFile:string) {
     db.prepare('ATTACH DATABASE ? AS prior').run(controlFile);
     if (db.prepare('PRAGMA integrity_check').get()?.integrity_check!=='ok' || db.prepare('PRAGMA foreign_key_check').get())
       throw new Error('invalid database');
-    for (const table of ['entity','relation','fact','citation','evidence']) {
+    for (const table of ['entity','relation','fact','citation']) {
       if (db.prepare('SELECT * FROM prior.'+table+' EXCEPT SELECT * FROM main.'+table+' LIMIT 1').get())
         throw new Error('missing control row in '+table);
+    }
+    const passages = (schema:'main'|'prior') =>
+      resolvePassages(db.prepare('SELECT * FROM '+schema+'.source_passage').all() as PassageRow[]);
+    const resolve = passages('main');
+    const normalized = db.prepare("SELECT 1 FROM prior.sqlite_schema WHERE type='view' AND name='source_record'").get();
+    const resolvePrior = normalized ? passages('prior') : (record:unknown)=>record;
+    const control = normalized ? 'prior.source_record' : 'prior.evidence';
+    const current = db.prepare('SELECT record FROM main.source_record WHERE id=?');
+    for (const { id, record } of db.prepare('SELECT id,record FROM '+control).iterate()) {
+      const row = current.get(id);
+      if (!row || canonical(resolve(JSON.parse(String(row.record)))) !== canonical(resolvePrior(JSON.parse(String(record)))))
+        throw new Error('missing control row in evidence ' + id);
     }
   } finally {db.close();}
 }

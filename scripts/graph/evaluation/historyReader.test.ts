@@ -1,3 +1,5 @@
+import { readSources } from '../../../mobile/src/lib/graph/db';
+import { nodeGraphDb } from '../nodeGraphDb';
 import { mkdtempSync,rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -32,6 +34,15 @@ it('returns the same evidence for both directions of kinship and keeps the name 
       expect(forward).toMatchObject({direction:'outgoing',other:edge.to,ref:edge.evidence[0]});
       expect(reverse).toMatchObject({direction:'incoming',other:edge.from,ref:forward.ref});
       const proof=reader.source(reverse.ref);
+      const ids = graph.evidence.map(row => row.evidence.id);
+      const sources = await readSources(nodeGraphDb(db), ids);
+      expect(ids.map(id => sources.get(id))).toEqual(JSON.parse(JSON.stringify(graph.evidence)));
+      const repeated = db.prepare(`SELECT source, data FROM passage GROUP BY source, data HAVING count(*) > 1`).get();
+      expect(repeated).toBeUndefined();
+      db.exec('SAVEPOINT missing');
+      db.exec('DELETE FROM passage');
+      await expect(readSources(nodeGraphDb(db), ids)).rejects.toThrow('Missing evidence passage');
+      db.exec('ROLLBACK TO missing; RELEASE missing');
       expect(forward.status).toBe(reverse.status);
       expect(proof).toMatchObject({evidence:{assertion:{status:forward.status}}});
       expect(proof).toMatchObject({evidence:{subject:{key:edge.from},object:{key:edge.to},assertion:{predicate:'CHILD_OF'}}});

@@ -37,7 +37,7 @@ function aliasBase(from, specifier) {
 
 function resolveLocal(root, from, specifier, platform) {
   const base = aliasBase(from, specifier);
-  if (base === null) return null;
+  if (base === null || base.endsWith('.json')) return base;
   const extensions = platform ? ['.' + platform + '.ts', '.' + platform + '.tsx', ...RESOLVE_AS] : RESOLVE_AS;
   return extensions.map(ending => base + ending).find(path => existsSync(join(root, path)) && statSync(join(root, path)).isFile()) ?? null;
 }
