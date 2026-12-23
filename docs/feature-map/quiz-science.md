@@ -55,7 +55,7 @@ flowchart RL
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:89](../../mobile/src/components/LifeTimeline.tsx#L89) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:129](../../mobile/src/components/LifeTimeline.tsx#L129) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:129](../../mobile/src/components/LifeTimeline.tsx#L129) |
-| `Box` | (onPress) | [الترجمة](person.md) | [components/NasabTree.tsx:28](../../mobile/src/components/NasabTree.tsx#L28) |
+| `Box` | (onPress) | [الترجمة](person.md) | [components/NasabTree.tsx:39](../../mobile/src/components/NasabTree.tsx#L39) |
 | `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [components/PersonView.tsx:158](../../mobile/src/components/PersonView.tsx#L158) |
 | `PersonHero` | شجرة نسبه، وقارنه بغيره | [النسب](nasab.md) | [components/PersonView.tsx:270](../../mobile/src/components/PersonView.tsx#L270) |
 | `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:300](../../mobile/src/components/PersonView.tsx#L300) |

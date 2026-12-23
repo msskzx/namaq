@@ -2,6 +2,10 @@
 
 Rules for any agent (Claude Code or otherwise) making changes in this repo.
 
+Before starting any implementation or documentation change, read and follow the
+[collaboration skill](agents/collaboration/SKILL.md). It covers issue ownership,
+concurrent work, draft PRs and dependencies.
+
 ## Release plan
 
 - [docs/release-plan.md](docs/release-plan.md) holds everything the owner agreed for release 1,
@@ -90,24 +94,24 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
 - A change to the phone app, or to a website page the UI tests visit, also runs
   `npm run test:ui` (Playwright, about 10 minutes for the app half; see [e2e/README.md](e2e/README.md)).
   The app half is also the `app-ui` CI job on every pull request, a required check on `main` (owner, 2026-12-12,
-  after #1518 broke seven UI tests that no CI job ran). Run it before opening the PR anyway: CI is the backstop, not
-  the first run. In a cloud container run `./e2e/cloud-db.sh` first and export the two URLs it prints, or the
+  after #1518 broke seven UI tests that no CI job ran). Run it locally before marking the PR ready for review.
+  In a cloud container run `./e2e/cloud-db.sh` first and export the two URLs it prints, or the
   website's database pages skip. A flow you add or change gets a test there.
 
-## Review before a PR
+## Review and merge
 
-- Run [docs/ship-checklist.md](docs/ship-checklist.md) before opening any PR:
+- Run [docs/ship-checklist.md](docs/ship-checklist.md) before marking a PR ready for review:
   tick the sections your change touches and paste them under `## Checks` in
   the PR body. It holds the owner's standing feedback; rules a test could
   check are proposed in [docs/plans/guard-proposals.md](docs/plans/guard-proposals.md).
-- Review then merge (owner, 2026-11-28 and 2026-12-02). After the writer opens a pull request,
+- Review then merge (owner, 2026-11-28 and 2026-12-02). Once the writer requests review,
   a reviewer who did not write it reviews the PR on GitHub with fresh context. Two independent
   reviewers when the PR touches source text, the text pipelines (AyahFlow, hadith and isnad
   display) or guard tests. The writer fixes the notes. Once the reviewers approve, every check run
   on the PR head has finished green and no open question remains for the owner, the last reviewer
   to approve merges. The writer never merges its own PR.
-- Opening the PR means the work is finished: the checks under "Before considering a change
-  finished" pass. CI runs on every pull request; which checks run on which branch is in
+- Mark the draft ready for review only after the work is complete and all checks under
+  "Before considering a change finished" pass. CI runs on every pull request; which checks run on which branch is in
   [docs/branches.md](docs/branches.md), "CI". A migration the
   owner applies is not a reason to hold the merge: write the change so the app
   works before the migration is applied. Do not open a PR to ask whether the
@@ -217,8 +221,9 @@ the sources disagree on as settled.
   asked word (a meaning the ayah states next to it), or picked out by the choices' look (the only long
   choice, the only one with a second reading). `shared/quiz/giveaway.test.ts` runs every registered kind
   through `givesAway` (`shared/quiz/giveaway.ts`); what only the subject shows (names, a page's reading)
-  is checked in the kind's own builder and test. Before a PR that adds or changes a kind, its author and
-  its reviewer each read twenty of its questions as a reader would, and the PR says so.
+  is checked in the kind's own builder and test. For a PR that adds or changes a kind, the author
+  reads twenty questions as a reader would before requesting review. The reviewer does the same
+  before approval. Record both checks in the PR.
 - **Wrong choices come from the part of the Quran the quiz is set to** (owner, 2026-11-19): a juz 30
   quiz offers no surah or ayah of juz 29. A kind whose choices are places checks them against the scope,
   as `whichSurah`, `tafsirQuiz`, `meaningQuiz` and `compareQuiz` do; `giveaway.test.ts` checks it.
@@ -252,17 +257,11 @@ the sources disagree on as settled.
 
 ## Git
 
-**Trunk-based development.** `main` is always up to date and always works.
-- Work in short branches from the latest `main`. On each day you work on one, bring what is finished to `main` in a pull request.
-- One pull request does one thing. Split work that would change the whole app or its architecture into steps, and agree on the steps before starting.
-- If a step isn't ready for users, merge it unused or switched off, and turn it on in the last step.
-- When a new version replaces an old one, both may stay on `main` until the switch. The last step deletes the old one.
-- Before starting, check the open pull requests and branches. Don't start work on files that another branch is changing.
-
 - Before planning or editing in a new or reused worktree, run `git fetch origin main`
   and integrate the fetched `origin/main`, preserving existing work. Verify with
   `git merge-base --is-ancestor origin/main HEAD` before editing. Fetch again
-  before opening a PR and integrate any new commits, then rerun the required checks.
+  before opening a draft and before marking it ready. Integrate new commits and
+  rerun the required checks before review.
 
 - Keep worktrees inside the main checkout, under a root named for the agent that
   creates them: Codex uses `.codex/worktrees/<branch-name>` with
@@ -289,11 +288,9 @@ the sources disagree on as settled.
   just a list of touched files.
 - Target `main` for release-1 work (fixes, polish, search) and `release-2` for new
   features and deferred work ([docs/branches.md](docs/branches.md)). Never merge
-  `release-2` into `main`. Stack a PR on another branch only when it needs
-  that branch's unmerged commits, and expect it to conflict once the base is
-  squash-merged, because the squash rewrites the base's history.
-- An agent that is merging a conflicting PR rebases it without waiting for the
-  author. For a stacked PR whose base was squash-merged, run
+  `release-2` into `main`.
+- The PR author rebases a conflicting branch or explicitly delegates the rebase.
+  For a stacked PR whose base was squash-merged, run
   `git rebase --onto main <old-base-branch>` so the commits the squash already took
   drop out, re-run the checks under "Before considering a change finished", and push with
   `--force-with-lease`. Stop and report when two PRs changed the same lines, when

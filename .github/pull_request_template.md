@@ -1,3 +1,5 @@
+Closes #<issue-number>
+
 ## What
 
 ## Checks

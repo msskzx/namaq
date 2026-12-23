@@ -12,7 +12,8 @@ import Button from '@/ui/Button';
 import type { Palette } from '@/lib/theme';
 import { findPerson, tiesGraph, nameCut, personName } from '@/lib/tarajim';
 import { unvowelled } from '@shared/tarajimGroups';
-import { arrowHead, DOUBT, DOUBT_DASH, DoubtKey, edge, kindColor } from './TiesChain';
+import { DOUBT, DOUBT_DASH, DoubtKey, kindColor } from './TiesChain';
+import { arrowHead, edge } from '@/lib/tiesLayout';
 
 const NODE_H = 62;
 const GROW = 26;
