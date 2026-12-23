@@ -236,7 +236,7 @@ the sources disagree on as settled.
   the answer too (owner, 2026-12-05, «في أي مادة؟»). `shared/quiz/sources.test.ts` runs every registered kind and the trees.
 
 - **A kind reads no whole book to ask one question** (owner, 2026-12-07): data-only work goes in
-  `quizPools()` at build time; `shared/quiz/firstQuestion.test.ts` holds it ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)).
+  `writePools()` at build time; `shared/quiz/firstQuestion.test.ts` holds it ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)).
 
 ## Local verification
 

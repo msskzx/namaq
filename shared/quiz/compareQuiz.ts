@@ -4,8 +4,6 @@ import type { BranchAyah } from '../quran/branches';
 import { braidOf } from '../quran/braid';
 import { shownCards, type StoredCards } from '../quran/compareCards';
 import { filteredAyat } from '../quran/mutashabih/browse';
-import { branchInventory } from '../quran/branchInventory';
-import { QUIZ_CATEGORIES } from './scopeParams';
 import { byDifficulty } from './difficulty';
 import { COMPARE_QUIZ, compareLabel, type CompareAsk } from './compareAnswers';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
@@ -14,20 +12,14 @@ import { citationSource, mushafSource, uniqueSources } from './sources';
 import type { Citation } from '../quran/mutashabih/types';
 import { pool } from './poolReader';
 import { mutashabihGroups } from '../quran/mutashabih/data';
+import { lines, blanksOf, type CitedIn, type CompareEntry } from './comparePool';
 
-
-import {lines,blanksOf,comparePool,type CitedIn,type CompareEntry} from './comparePool';
-export type {CitedIn,CompareEntry} from './comparePool';
 const stored = generated as unknown as StoredCards;
 let ayatMap: Map<string, BranchAyah> | undefined;
 const ayatOf = () => (ayatMap ??= new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah])));
 const wordsOf = (key: string) => ayatOf().get(key)?.words;
-const quizPieces = () => branchInventory({ categories: QUIZ_CATEGORIES }, null);
 
 const citationsOf = (cited: CitedIn[]): Citation[] => cited.map(([group, id]) => mutashabihGroups()[group].citations.find(citation => citation.id === id)!);
-
-export const compareEntries=()=>comparePool(stored,wordsOf,quizPieces(),mutashabihGroups(),shownCards);
-
 
 function candidates(scope: ChoiceScope, random: Random): CompareEntry[] {
   const inScope = filteredAyat(ayatOf(), scope.filters, scope.range);

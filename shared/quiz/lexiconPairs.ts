@@ -7,7 +7,7 @@ import { shuffle, type Random } from './random';
 import { spelledIn } from './lexiconRoot';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 import { WRONG, type Pair, bareWord } from './lexiconScan';
-export { WRONG, type Pair, type StoredPair, type Make, STOP, bareWord, sideOf, type LexiconPools } from './lexiconScan';
+export { WRONG, type Pair, type StoredPair, type Make, STOP, bareWord, sideOf } from './lexiconScan';
 import { oppositeWrong, readPair, type StoredPair } from './lexiconScan';
 export const unstore = (stored: StoredPair) => readPair(stored, mukhtarDirectory().entry(stored.at).raw);
 export const LEXICON_OPPOSITE = 'LEXICON_OPPOSITE';

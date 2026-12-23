@@ -4,12 +4,12 @@ import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
 import { byDifficulty, HARD_FROM, type Difficulty } from './difficulty';
 import { shuffle, type Random } from './random';
-import { quizTrees } from './treeScope';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 import { mushafSource } from './sources';
 import { SURAH_NAMES } from '../quran/surahNames';
 import { SURAHS } from '../quran/words';
 import { pool } from './poolReader';
+import type { Alike } from './surahPool';
 
 export const WHICH_SURAH = 'SURAH';
 const CHOICES = 4;
@@ -18,10 +18,6 @@ const FAR = 10;
 
 const names = SURAH_NAMES;
 const surahOf = (key: string) => Number(key.split(':')[0]);
-
-import {surahPool,type Alike} from './surahPool';
-export {namesItsSurah,type WhichSurahPool} from './surahPool';
-export const whichSurahPool=()=>surahPool(corpus.ayat,quizTrees());
 
 let ayatMap: Map<string, BranchAyah> | undefined;
 const ayatOf = () => (ayatMap ??= new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah])));

@@ -38,8 +38,7 @@ It passes or fails on read counts, not on time, so a slow machine does not
 change the verdict (it can only hit the 60 s limit per kind).
 
 When the guard came in, five kinds still scanned (COMPARE, RECITE,
-LEXICON_ROOT, TARAJIM_NASAB_FILL, TARAJIM_VIRTUE). They were moved to
-`quizPools()` right after, so every kind must now pass.
+LEXICON_ROOT, TARAJIM_NASAB_FILL, TARAJIM_VIRTUE). Their scans now run at build time. Every kind must pass.
 
 The second seed catches a scan that only some draws reach; most scans are
 cached after the first call.
@@ -47,6 +46,5 @@ cached after the first call.
 ## Not caught
 
 A kind that does slow work on small data shows no read count. `HADITH_CHAIN`
-was one: it compared all chains in pairs on every call (60 to 109 ms). It was
-moved to `quizPools()` by hand (`chainAsks`). Such a kind is found by
-measuring first-question time, as the start-up work did (PR #1488).
+was one: it compared all chains in pairs on every call (60 to 109 ms). The [chain builder](../../scripts/graph/assembly/chainQuiz.ts) now compares them
+at build time. Measuring time to the first question caught this case (PR #1488).

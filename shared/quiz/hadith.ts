@@ -1,5 +1,4 @@
-import { bare, plain, shownName, chainPool, type ChainAsk } from './chainPool';
-export type { ChainAsk } from './chainPool';
+import { bare, plain, shownName, type ChainAsk } from './chainPool';
 import { hadithDirectory } from '../hadith/directory';
 import { compilerOf, recordName, type AppForty, type FortyEntry, type FortyRecord, type HadithUnitView } from '../hadith';
 import { SOURCES } from '../sources';
@@ -111,8 +110,6 @@ const chainOf = (record: FortyRecord) => {
 type Chain = { entry: FortyEntry; record: FortyRecord; chain: ReturnType<typeof chainOf> };
 let chainList: Chain[] | undefined;
 const chains = () => (chainList ??= bukhari().flatMap(({ entry, record }) => (record.isnad ? [{ entry, record, chain: chainOf(record) }] : [])));
-
-export const chainAsks = () => chainPool(chains().map(({entry,chain}) => ({chain,texts:entry.records.map(r=>r.text)})));
 
 function chainQuestion([which, at, wrong]: ChainAsk, random: Random): ChoiceQuestion {
   const { entry, record, chain } = chains()[which];

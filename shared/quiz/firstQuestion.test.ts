@@ -116,7 +116,7 @@ describe('a quiz kind reads no whole book to ask one question; data-only work go
 
   for (const { id } of kinds) {
     it(id, async () => {
-      expect(await scans(id), `${id}: build this in writePools() (scripts/graph/phone/pools.ts), then draw from POOLS`).toEqual([]);
+      expect(await scans(id), `${id}: build this in writePools() (scripts/graph/phone/pools.ts), then draw from pool()`).toEqual([]);
     }, 60_000);
   }
 });

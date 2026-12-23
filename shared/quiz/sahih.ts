@@ -1,6 +1,5 @@
 import { once } from '../once';
 import { hadithDirectory } from '../hadith/directory';
-import { chapterAsks } from './chapterAsks';
 import { num } from '../quran/arabicNumber';
 import type { SahihIndex, SahihKitab } from '../sahih';
 import { babWords } from '../hadith/reportText';
@@ -14,9 +13,6 @@ const CHOICES = 4;
 const books = (): SahihIndex[] => Object.values(hadithDirectory().indexes);
 
 const label = (kitab: SahihKitab) => kitab.title.replace(/[ً-ْٰ]/g, '').replace(/[.،]+$/, '').trim();
-
-export type { SahihAsk } from './chapterAsks';
-export const sahihKitabAsks = () => chapterAsks(books());
 
 const asks = once(() => books().flatMap(book => pool('sahihKitab')[book.slug].map(ask => ({ book, ask }))));
 

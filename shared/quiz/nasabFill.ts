@@ -6,11 +6,9 @@ import { nasabFathers as fathers, nasabFillIds as fillIds, fillOf, bySlugOf, wro
 import { BOX_ASKED as ASKED, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { pool } from './poolReader';
 
-
 export const TARAJIM_NASAB_FILL = 'TARAJIM_NASAB_FILL';
 export const TARAJIM_NASAB_FILL_NAME = 'أكمل النسب';
 const CHOICES = 4;
-export { ownName, type Father } from './lineagePool';
 export const nasabFathers = (people: AppPerson[] = allPeople()) => fathers(people);
 export const nasabFillIds = (people: AppPerson[] = allPeople()) => fillIds(people);
 

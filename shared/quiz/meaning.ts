@@ -8,7 +8,7 @@ import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceScope } from './choiceKinds';
 import { pool } from './poolReader';
 
-import { MEANING, MEANING_NAME, meaningQuestion, meaningPool, placeOf } from './meaningPool';
+import { MEANING, MEANING_NAME, meaningQuestion, placeOf } from './meaningPool';
 export { MEANING, MEANING_NAME } from './meaningPool';
 
 let ayat: Map<string, BranchAyah> | undefined;
@@ -20,7 +20,6 @@ function candidates(scope: ChoiceScope, random: Random) {
   return shuffle(gharib.questions.filter(question => question.every(at => inScope.has(placeOf(gharib.entries[at], ayatByKey()).key))), random);
 }
 
-export const meaningAsks = () => meaningPool(gharibData(), ayatByKey());
 const askedKeys = once(() => new Set(pool('meaning')));
 
 export const meaningQuiz: ChoiceKind = {

@@ -1,4 +1,4 @@
-import { openingLengths, MIN_LEFT } from './openingLengths';
+import { MIN_LEFT } from './openingLengths';
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
@@ -9,12 +9,6 @@ import { mushafSource } from './sources';
 import { pool } from './poolReader';
 
 const EXTRA: Record<Difficulty, number> = { easy: 2, medium: 1, hard: 0 };
-
-
-export function reciteOpenings(): number[] {
-  const all = corpus.ayat as BranchAyah[];
-  return openingLengths(all);
-}
 
 type Index = { ayat: Map<string, BranchAyah>; opening: Map<string, number> };
 let built: Index | undefined;

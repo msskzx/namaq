@@ -1,8 +1,7 @@
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
-import { ASKED, TOLD_TOGETHER, prophetPool, storeProphets, type ProphetAyah } from './prophetPool';
-export type { ProphetAyah, StoredProphetAyah } from './prophetPool';
+import { ASKED, TOLD_TOGETHER, prophetPool, type ProphetAyah } from './prophetPool';
 import { prophetName } from '../quran/prophets';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
@@ -20,7 +19,6 @@ const ayatByKey = () => (ayat ??= new Map((corpus.ayat as BranchAyah[]).map(ayah
 const wordsOf = (key: string) => ayatByKey().get(key)?.words ?? [];
 let built: ProphetAyah[] | undefined;
 export const prophetAyat = () => (built ??= prophetPool(ayatByKey()));
-export const storedProphetAyat = () => storeProphets(prophetAyat());
 
 function question(item: ProphetAyah, random: Random): ChoiceQuestion {
   const others = shuffle(ASKED.filter(prophet => prophet.slug !== item.slug && prophet.slug !== TOLD_TOGETHER[item.slug] && !item.nearby.includes(prophet.slug)), random).slice(0, CHOICES - 1);
