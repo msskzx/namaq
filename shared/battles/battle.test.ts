@@ -37,3 +37,20 @@ describe('unitFor', () => {
     for (const most of sides) expect(Math.ceil(most / unitFor(most))).toBeLessThanOrEqual(100);
   });
 });
+
+describe('a year the author sets aside', () => {
+  it.each([
+    ['khaybar', 'وهذا لا يصح إلا إذا جعلنا ذلك في السنة السادسة من ساعة قدومه المدينة. والله أعلم.'],
+    ['khandaq', 'فهذا هو المقطوع به وقول موسى وعروة إنها في سنة أربع وهم بين'],
+    ['banu-qurayzah', 'فهذا هو المقطوع به وقول موسى وعروة إنها في سنة أربع وهم بين'],
+  ])('stands with his answer to it: %s', (slug, answer) => {
+    const others = battles.find(battle => battle.slug === slug)?.year?.others ?? [];
+    expect(others).toHaveLength(1);
+    expect(others[0].refs.map(ref => ref.text)).toContain(answer);
+  });
+
+  it('shows the answer in the reading itself where there is no summary of it', () => {
+    const [reading] = battles.find(battle => battle.slug === 'khaybar')!.year!.others!;
+    expect(reading.text).toMatch(/من سنة ست\. وهذا لا يصح .+ والله أعلم\.$/);
+  });
+});
