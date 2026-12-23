@@ -2887,7 +2887,7 @@
  },
  {
   "file": "mobile/src/components/NasabTree.tsx",
-  "line": 28,
+  "line": 39,
   "owner": "Box",
   "key": "onPress",
   "label": null,
@@ -3871,7 +3871,7 @@
  },
  {
   "file": "mobile/src/components/TiesBetween.tsx",
-  "line": 79,
+  "line": 80,
   "owner": "TiesBetween",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",
@@ -3885,7 +3885,7 @@
  },
  {
   "file": "mobile/src/components/TiesChain.tsx",
-  "line": 181,
+  "line": 182,
   "owner": "TiesChain",
   "key": "open",
   "label": null,

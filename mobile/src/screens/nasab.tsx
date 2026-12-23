@@ -47,7 +47,7 @@ export default function NasabScreen() {
           <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />
         </View>
         <TieLine ties={ties} palette={palette} />
-        <NasabTree slugs={picked} palette={palette} credit={stepSources(ties)} />
+        <NasabTree lit slugs={picked} palette={palette} credit={stepSources(ties)} />
         <NasabSuggestions drawn={picked} palette={palette} onPick={swap} />
       </ScrollView>
       <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked([...picked, slug])} palette={palette} />
