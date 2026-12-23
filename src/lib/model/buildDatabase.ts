@@ -7,7 +7,7 @@ import { loadModel } from './load';
 
 // see docs/data-pipelines.md
 export function buildDatabase(catalog: Catalog, folders = loadModel('.')): DatabaseSync {
-  const { db, problems } = openDatabase(folders, entitiesOf(catalog, undefined, undefined, folders));
+  const { db, problems } = openDatabase(folders, entitiesOf(catalog, undefined, folders));
   if (!problems.length) return db;
   db.close();
   throw new Error(`the build database refuses rows (npm run data:check):\n${problems.join('\n')}`);

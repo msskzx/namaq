@@ -30,6 +30,15 @@ export function catalogProvenance(catalog: Catalog): ValueProvenance[] {
   );
 }
 
+export function catalogCitations(catalog: Catalog) {
+  const orderings = (catalog.orderings ?? []).map(({ earlier, later, claims }) => ({
+    subject: 'orderings/' + earlier + '-before-' + later, path: '', claims,
+  }));
+  return [...catalogProvenance(catalog), ...orderings].flatMap(({ subject, path, claims }) =>
+    claims === legacyUnreviewed ? [] : [{ subject, path, claims }],
+  );
+}
+
 /** Values in use whose evidence is still owed. */
 export function awaitingEvidence(catalog: Catalog): ValueProvenance[] {
   return catalogProvenance(catalog).filter((value) => value.claims === legacyUnreviewed);

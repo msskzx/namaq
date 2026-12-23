@@ -49,7 +49,7 @@ describe('the whole catalog', () => {
     }
   });
 
-  it('passes the catalog validator', async () => {
-    expect((await checkCatalog(catalog)).issues).toEqual([]);
+  it('passes the catalog validator', () => {
+    expect(checkCatalog(catalog)).toEqual([]);
   });
 });

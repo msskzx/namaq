@@ -5,7 +5,8 @@ import { expect,it } from 'vitest';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { canonical,digest,verify } from '../assembly/package';
 import { sourceGraph } from '../evaluation/sourceCoverage';
-import { locateWords,readSelection,utteranceLayer } from './utterances';
+import { locateWords,readSelection } from '../../../src/lib/history/siyarSelection';
+import { utteranceLayer } from './utterances';
 
 it('keeps the printed words and leaves punctuation outside closing quotes in the source',()=>{
   const body='قال: "هنا\n\n كلمة".';
