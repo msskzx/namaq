@@ -4,7 +4,7 @@ import {writePools} from './pools';
 import {deepStrictEqual as equal} from 'node:assert';
 import {siyarPages} from '../../src/lib/model/siyarPages';
 import {writeHistory} from './history';
-import {writeQuran,writeGharib} from './quran';
+import {writeQuran} from './quran';
 import {writeHadith} from './hadith';
 import { presentBiographies, writeBiographies } from './biographies';
 import {publishPhone} from './publishPhone';
@@ -46,13 +46,12 @@ async function buildPhone(){
       db.exec('PRAGMA foreign_keys=ON; BEGIN');
       writeBiographies(db,profiles,siyarPages());
       if(!selection.quran)throw Error('Missing Quran selection');
-      const annotations=writeQuran(db,selection.quran.study);
-      const gharib=writeGharib(db,selection.quran.gharib);
+      const {annotations,items}=writeQuran(db,selection.quran.study,selection.quran.gharib);
       writeHadith(db);
-      const history=await writeHistory(db,subset,selection);
+      const {history,quotes}=await writeHistory(db,subset,selection);
       const pools=await writePools(db,selection,history);
       db.exec('COMMIT');
-      expected={graph:fingerprint,tables,state,annotations:checksum(annotations),gharib:checksum(gharib),
+      expected={graph:fingerprint,tables,state,annotations:checksum(annotations),items:checksum(items),quotes:checksum(quotes),
         people:checksum(profiles),pools:poolChecksums(pools)};
     }finally{db.close();}
     execFileSync(process.execPath,['--max-old-space-size=8192','--import','tsx','scripts/app/verifyPhone.ts',dir],
@@ -60,4 +59,7 @@ async function buildPhone(){
   });
   console.log({target:header.target,source:build,graph:fingerprint,entities:entities.length,profiles:profiles.length,relations:relations.length});
 }
-void buildPhone();
+void buildPhone().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

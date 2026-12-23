@@ -1,14 +1,12 @@
 import { deepStrictEqual as equal, ok } from 'node:assert';
-import { DatabaseSync } from 'node:sqlite';
-import { readDirectory } from '../../../mobile/src/lib/graph/people';
+import type { DatabaseSync } from 'node:sqlite';
+import type { AppPerson } from '../../../shared/tarajim';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { namesHay } from '../../../shared/tarajimLine';
 import { tarjamaOf } from '../../../src/lib/model/tarjama';
 import { siyarPages } from '../../../src/lib/model/siyarPages';
-import { nodeGraphDb } from '../nodeGraphDb';
 
-export async function verifyPeople(db: DatabaseSync) {
-  const people = await readDirectory(nodeGraphDb(db));
+export function verifyPeople(db: DatabaseSync, people: AppPerson[]) {
   const ids = db.prepare('SELECT person AS id, heading FROM app_biography ORDER BY json_extract(biography, \'$.position\')').all();
   equal(people.map(p => p.slug), ids.map(row => JSON.parse(String(row.id))[1]));
   people.forEach((person, i) => {
@@ -32,9 +30,4 @@ export async function verifyPeople(db: DatabaseSync) {
   }
   equal(entries.size, 0);
   return { profiles: people.length, links };
-}
-
-if (process.argv[1]?.endsWith('/phonePeople.ts')) {
-  const db = new DatabaseSync('.cache/graph/phone/namaq.db', { readOnly: true });
-  void verifyPeople(db).then(result => console.log(JSON.stringify(result))).finally(() => db.close());
 }

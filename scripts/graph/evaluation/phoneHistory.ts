@@ -1,7 +1,6 @@
 import { savedBookText } from '../../../shared/bookText';
 import { deepStrictEqual as equal, ok } from 'node:assert';
-import { DatabaseSync } from 'node:sqlite';
-import { loadHistory } from '../../../mobile/src/lib/graph/history';
+import type { DatabaseSync } from 'node:sqlite';
 import { graphEvents } from '../../../mobile/src/lib/graph/events';
 import { graphStories } from '../../../mobile/src/lib/graph/stories';
 import { allLife, allStories, BATTLES, PLACES } from '../../../shared/history';
@@ -11,7 +10,6 @@ import { nodeGraphDb } from '../nodeGraphDb';
 
 export async function comparePhoneHistory(db: DatabaseSync) {
   const source = nodeGraphDb(db);
-  await loadHistory(source);
   const stories = graphStories(source);
   const events = graphEvents(source);
   const directory = await events.all();
@@ -60,9 +58,4 @@ export async function comparePhoneHistory(db: DatabaseSync) {
   }
   return { battles: BATTLES.length, places: Object.keys(PLACES).length, stories: selected.length,
     moments: moments.length, life: life.length, questions: quiz.size };
-}
-
-if (process.argv[1]?.endsWith('/phoneHistory.ts')) {
-  const db = new DatabaseSync('.cache/graph/phone/namaq.db', { readOnly: true });
-  void comparePhoneHistory(db).then(result => console.log(JSON.stringify(result))).finally(() => db.close());
 }

@@ -114,6 +114,7 @@ export async function writeHistory(db: DatabaseSync, graph: Graph, selection: Re
   const history = await readHistory(nodeGraphDb(db));
   db.exec('CREATE TABLE siyar_quote (page TEXT PRIMARY KEY, passages TEXT NOT NULL CHECK(json_valid(passages)))');
   const save = db.prepare('INSERT INTO siyar_quote VALUES (?, ?)');
-  for (const [page, passages] of Object.entries(heldQuotes(citesOf(history), siyarPage))) save.run(page, JSON.stringify(passages));
-  return history;
+  const quotes = heldQuotes(citesOf(history), siyarPage);
+  for (const [page, passages] of Object.entries(quotes)) save.run(page, JSON.stringify(passages));
+  return { history, quotes };
 }

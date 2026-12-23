@@ -7,7 +7,7 @@ import type { prepareQuran } from '../graph/assembly/comparisonPools';
 import { wordKey } from '../../src/lib/quran/similar';
 import { spellingForWords } from '../quran/madinaSpelling';
 
-export function writeQuran(db: DatabaseSync, study: ReturnType<typeof prepareQuran>) {
+export function writeQuran(db: DatabaseSync, study: ReturnType<typeof prepareQuran>, gharib: GharibData) {
   const { morphology, locations, corpus: { ayat, trees, subtrees }, groups } = study;
   const verses = db.prepare('SELECT address FROM ayah ORDER BY surah, verse').all();
   if (verses.length !== locations.length || locations.some(({ surah, ayah }, i) => verses[i].address !== surah + ':' + ayah))
@@ -27,20 +27,20 @@ export function writeQuran(db: DatabaseSync, study: ReturnType<typeof prepareQur
     insertAyah.run(...row);
     return row;
   });
-  const insert = db.prepare('INSERT INTO quran_item VALUES (?, ?, ?)');
-  const put = (kind: string, i: number, item: unknown) => insert.run(kind, i, JSON.stringify(item));
-  put('notice', 0, morphology.split(/\r?\n/).filter(line => line.startsWith('#')).join('\n'));
-  lemmas.forEach(([name, count, root], i) => put('lemma', i, [spell(name), count, root]));
-  trees.forEach(({ text, ...tree }, i) => put('tree', i, tree.family ? { ...tree, text } : tree));
-  subtrees.forEach(({ text, ...subtree }, i) => put('subtree', i, { ...subtree, length: text.split(' ').length }));
-  groups.forEach(({ text: _text, tree: { text: _title, ...tree }, ...group }, i) => put('group', i, { ...group, tree }));
-  Object.entries(verdicts.trees).forEach((entry, i) => put('verdict', i, entry));
-  return annotations;
-}
-
-export function writeGharib(db: DatabaseSync, gharib: GharibData) {
-  db.prepare("INSERT INTO quran_item VALUES ('gharib', 0, ?)").run(JSON.stringify(gharib));
   const { out } = gharibMarks(gharib);
-  db.prepare("INSERT INTO quran_item VALUES ('gharibWords', 0, ?)").run(JSON.stringify(out));
-  return { book: gharib, marks: out };
+  const items = {
+    notice: [morphology.split(/\r?\n/).filter(line => line.startsWith('#')).join('\n')],
+    lemma: lemmas.map(([name, count, root]) => [spell(name), count, root]),
+    tree: trees.map(({ text, ...tree }) => tree.family ? { ...tree, text } : tree),
+    subtree: subtrees.map(({ text, ...subtree }) => ({ ...subtree, length: text.split(' ').length })),
+    group: groups.map(({ text: _text, tree: { text: _title, ...tree }, ...group }) => ({ ...group, tree })),
+    verdict: Object.entries(verdicts.trees),
+    gharib: [gharib],
+    gharibWords: [out],
+  };
+  const insert = db.prepare('INSERT INTO quran_item VALUES (?, ?, ?)');
+  for (const [kind, records] of Object.entries(items)) {
+    records.forEach((record, ordinal) => insert.run(kind, ordinal, JSON.stringify(record)));
+  }
+  return { annotations, items };
 }

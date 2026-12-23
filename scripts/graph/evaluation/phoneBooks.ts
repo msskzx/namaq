@@ -1,6 +1,6 @@
 import { deepStrictEqual as equal,ok } from 'node:assert';
-import { DatabaseSync } from 'node:sqlite';
-import { installBookDirectory, bookDirectory } from '../../../mobile/src/lib/bookDirectory';
+import type { DatabaseSync } from 'node:sqlite';
+import { bookDirectory } from '../../../mobile/src/lib/bookDirectory';
 import { fold } from '../../../shared/lexicon/entry';
 import { mukhtarDirectory } from '../../../shared/lexicon/directory';
 import { rahmanReading,umarReading } from '../../../shared/hadith/sceneReadings';
@@ -18,7 +18,6 @@ import { lexicon } from '../../../src/lib/knowledge/domains/lexicon';
 import { nodeGraphDb } from '../nodeGraphDb';
 
 export async function comparePhoneBooks(db:DatabaseSync){
-  await installBookDirectory(nodeGraphDb(db));
   const built=buildForty();
   equal(hadithDirectory().forty.books,built.books);
   equal(hadithDirectory().forty.entries,appForty(built).entries.filter(entry=>!entry.source));
@@ -116,9 +115,4 @@ export async function comparePhoneBooks(db:DatabaseSync){
     dictionaries.push({book,entries:entries.length,roots,pointers});
   }
   return {reports,dictionaries};
-}
-
-if(process.argv[1]?.endsWith('/phoneBooks.ts')){
-  const db=new DatabaseSync('.cache/graph/phone/namaq.db',{readOnly:true});
-  void comparePhoneBooks(db).then(result=>console.log(JSON.stringify(result))).finally(()=>db.close());
 }

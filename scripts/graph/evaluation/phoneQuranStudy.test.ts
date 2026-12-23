@@ -12,7 +12,7 @@ import source from '../../../shared/quran/mutashabih/evidence.json';
 import { ayahIndex, mushafLayout } from '../../../src/lib/knowledge/domains/quran';
 import { readFileSync } from 'node:fs';
 import { prepareQuran } from '../assembly/comparisonPools';
-import { writeGharib, writeQuran } from '../../app/quran';
+import { writeQuran } from '../../app/quran';
 import { nodeGraphDb } from '../nodeGraphDb';
 
 it('keeps branch references, reviewed omissions, word positions and attributed comparisons with the selected verses', async () => {
@@ -36,18 +36,17 @@ it('keeps branch references, reviewed omissions, word positions and attributed c
     const prepared = prepareQuran([...index.values()].map(v => ({
       key: v.address, page: v.start.page, words: wordsOnly(v.text.split(' ')),
     })), readFileSync('data/quran/quranic-corpus-morphology-0.4.txt', 'utf8'));
-    db.exec('SAVEPOINT incomplete; DELETE FROM ayah WHERE rowid = 1');
-    expect(() => writeQuran(db, prepared)).toThrow('Quran morphology does not match');
-    db.exec('ROLLBACK TO incomplete; RELEASE incomplete');
-    writeQuran(db, prepared);
-    const phone = nodeGraphDb(db);
-    const study = quranStudyReader(phone);
     const mushaf = [...index.values()].flatMap(({ address, text }) => {
       const [surah, ayah] = address.split(':').map(Number);
       return wordsOnly(text.split(' ')).map((token, at) => ({ surah, ayah, text: token, at, skeleton: skeleton(token) }));
     });
-    const { gharib } = buildMeanings(mushaf, (await study.branches()).ayat);
-    writeGharib(db, gharib);
+    const { gharib } = buildMeanings(mushaf, prepared.corpus.ayat);
+    db.exec('SAVEPOINT incomplete; DELETE FROM ayah WHERE rowid = 1');
+    expect(() => writeQuran(db, prepared, gharib)).toThrow('Quran morphology does not match');
+    db.exec('ROLLBACK TO incomplete; RELEASE incomplete');
+    writeQuran(db, prepared, gharib);
+    const phone = nodeGraphDb(db);
+    const study = quranStudyReader(phone);
     db.exec("SAVEPOINT marks; DELETE FROM quran_item WHERE kind='gharibWords'");
     await expect(study.gharib()).rejects.toThrow('Missing or mismatched Gharib edition');
     db.exec('ROLLBACK TO marks; RELEASE marks');

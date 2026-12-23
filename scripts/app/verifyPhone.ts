@@ -3,14 +3,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { installContent } from '../../mobile/src/lib/installContent';
-import { readDirectory } from '../../mobile/src/lib/graph/people';
-import { quranStudyReader } from '../../mobile/src/lib/graph/quranStudy';
+import { allPeople } from '../../shared/peopleDirectory';
 import { sqliteWriter } from '../graph/writers/sqlite';
 import { nodeGraphDb } from '../graph/nodeGraphDb';
 import { comparePhoneBooks } from '../graph/evaluation/phoneBooks';
 import { comparePhoneHistory } from '../graph/evaluation/phoneHistory';
 import { verifyPeople } from '../graph/evaluation/phonePeople';
-import { checkStudy, checksum, graphState, type PhoneChecks } from './checks';
+import { checkAppData, checksum, graphState, type PhoneChecks } from './checks';
 
 async function verifyPhone(dir: string) {
   const expected: PhoneChecks = JSON.parse(readFileSync(0, 'utf8'));
@@ -20,10 +19,10 @@ async function verifyPhone(dir: string) {
     equal(graphState(db, expected.tables), expected.state, 'Graph schema and rows');
     const source = nodeGraphDb(db);
     await installContent(source);
-    checkStudy(db, expected.annotations, expected.pools);
-    equal(checksum(await quranStudyReader(source).gharib()), expected.gharib, 'Gharib');
-    equal(checksum(await readDirectory(source)), expected.people, 'Biographies and citations');
-    await verifyPeople(db);
+    checkAppData(db, expected);
+    const people = allPeople();
+    equal(checksum(people), expected.people, 'Biographies and citations');
+    verifyPeople(db, people);
     await comparePhoneHistory(db);
     await comparePhoneBooks(db);
   } finally {
@@ -31,4 +30,7 @@ async function verifyPhone(dir: string) {
   }
 }
 
-void verifyPhone(process.argv[2]);
+void verifyPhone(process.argv[2]).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

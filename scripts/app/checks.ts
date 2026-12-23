@@ -11,7 +11,8 @@ export type PhoneChecks = {
   tables: string[];
   state: string;
   annotations: string;
-  gharib: string;
+  items: string;
+  quotes: string;
   people: string;
   pools: Record<string, string>;
 };
@@ -39,10 +40,20 @@ export function poolChecksums(pools: PhonePools) {
   return Object.fromEntries(Object.entries(pools).map(([kind, rows]) => [kind, checksum(rows)]));
 }
 
-export function checkStudy(db: DatabaseSync, annotations: string, pools: Record<string, string>) {
+export function checkAppData(db: DatabaseSync, expected: Pick<PhoneChecks, 'annotations' | 'items' | 'quotes' | 'pools'>) {
+  const { annotations, pools } = expected;
   const rows = db.prepare(`SELECT address, branch, lemma_ids, word_keys
     FROM ayah JOIN app_ayah USING(address) ORDER BY surah, verse`).all();
   equal(checksum(rows.map(row => [row.address, row.branch, row.lemma_ids, row.word_keys])), annotations, 'Ayah study data');
+  const items: Record<string, unknown[]> = Object.create(null);
+  for (const { kind, ordinal, record } of db.prepare('SELECT kind, ordinal, record FROM quran_item ORDER BY kind, ordinal').iterate()) {
+    const records = items[String(kind)] ??= [];
+    equal(ordinal, records.length, 'Quran item order: ' + kind);
+    records.push(JSON.parse(String(record)));
+  }
+  equal(checksum(items), expected.items, 'Quran study items');
+  const quotes = db.prepare('SELECT page, passages FROM siyar_quote').all();
+  equal(checksum(Object.fromEntries(quotes.map(row => [row.page, JSON.parse(String(row.passages))]))), expected.quotes, 'Siyar quotations');
   equal(db.prepare('SELECT kind FROM quiz_pool ORDER BY kind').all().map(row => row.kind), Object.keys(pools).sort());
   const read = readPools(nodeGraphDb(db));
   for (const kind of Object.keys(pools) as (keyof PhonePools)[]) equal(checksum(read(kind)), pools[kind], kind);
