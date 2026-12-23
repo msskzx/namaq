@@ -11,14 +11,14 @@ import StepBar from '@/ui/StepBar';
 const next = <T,>(list: T[], value: T) => list[(list.indexOf(value) + 1) % list.length];
 
 const LABELS: Record<StudioKind, { studio: string; watch: string; ask: string; askName: string; from: string }> = {
-  tree: { studio: 'استوديو النمو', watch: 'شاهد الشجرة تنمو', ask: 'اكمل الآيات', askName: 'اختبرني', from: 'من الآية' },
-  read: { studio: 'استوديو القراءة', watch: 'اقرأ مع التظليل', ask: '', askName: '', from: 'من الآية' },
+  tree: { studio: 'التحريك، نمو الشجرة', watch: 'شاهد الشجرة تنمو', ask: 'اكمل الآيات', askName: 'اختبرني', from: 'من الآية' },
+  read: { studio: 'التحريك، القراءة', watch: 'اقرأ مع التظليل', ask: '', askName: '', from: 'من الآية' },
 };
 
 export function StudioButton(_: { palette: Palette }) {
   const growth = useGrowth();
   if (!growth.total) return null;
-  return <IconButton name="استوديو" label={LABELS[growth.kind].studio} onPress={openStudio} Icon={Clapperboard} tone="ink" />;
+  return <IconButton name="التحريك" label={LABELS[growth.kind].studio} onPress={openStudio} Icon={Clapperboard} tone="ink" />;
 }
 
 export function StudioControls({ palette, onVideo }: { palette: Palette; onVideo?: () => void }) {
@@ -38,7 +38,7 @@ export function StudioControls({ palette, onVideo }: { palette: Palette; onVideo
       <IconButton name="أعِد" label="إعادة ضبط" onPress={stop} Icon={RotateCcw} tone="ink" />
       {onVideo && <IconButton name="فيديو" label="شارك كفيديو" onPress={onVideo} Icon={Send} tone="ink" />}
       <View style={{ flex: 1 }} />
-      <StandardButton label="إغلاق الاستوديو" onPress={closeStudio} kind="close" tone="ink" />
+      <StandardButton label="إغلاق التحريك" onPress={closeStudio} kind="close" tone="ink" />
     </View>
   );
 }

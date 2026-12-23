@@ -200,12 +200,12 @@ test('every matrix has one studio, the read-along, a book matrix too', async ({ 
   };
   await openCards(page);
   await expect(page.getByLabel(/^الشجرة ١ من /)).toBeAttached();
-  await expect.poll(async () => (await onScreen('استوديو القراءة')).length).toBe(1);
+  await expect.poll(async () => (await onScreen('التحريك، القراءة')).length).toBe(1);
   expect(await onScreen('استوديو الروابط')).toHaveLength(0);
-  await (await onScreen('استوديو القراءة'))[0].click();
+  await (await onScreen('التحريك، القراءة'))[0].click();
   await page.getByRole('button', { name: 'اقرأ مع التظليل' }).click();
   await expect(page.getByRole('button', { name: 'إيقاف مؤقت' })).toBeVisible();
-  await page.getByRole('button', { name: 'إغلاق الاستوديو' }).click();
+  await page.getByRole('button', { name: 'إغلاق التحريك' }).click();
   // A swipe turns to the next card.
   await page.mouse.move(80, 400);
   await page.mouse.down();
@@ -218,7 +218,7 @@ test('every matrix has one studio, the read-along, a book matrix too', async ({ 
   await box.fill('سواء عليهم أأنذرتهم أم لم تنذرهم لا يؤمنون');
   await box.press('Enter');
   await expect(page.getByRole('button', { name: `${S(36)} ١٠`, exact: true }).filter({ visible: true }).first()).toBeInViewport();
-  await expect.poll(async () => (await onScreen('استوديو القراءة')).length).toBe(1);
+  await expect.poll(async () => (await onScreen('التحريك، القراءة')).length).toBe(1);
   expect(await onScreen('استوديو الروابط')).toHaveLength(0);
   await expect(page.getByRole('checkbox', { name: /^اربط مواضع / })).toHaveCount(0);
 });
@@ -306,7 +306,7 @@ test.describe('branches', () => {
 
   test('the studio grows a tree to its end', async ({ page }) => {
     await search(page, 'إن المتقين في');
-    await page.getByRole('button', { name: 'استوديو النمو' }).first().click();
+    await page.getByRole('button', { name: 'التحريك، نمو الشجرة' }).first().click();
     await page.getByRole('button', { name: 'السرعة 1×' }).click();
     await page.getByRole('button', { name: 'شاهد الشجرة تنمو' }).click();
     await expect(page.getByRole('button', { name: 'إيقاف مؤقت' })).toBeVisible();
@@ -317,7 +317,7 @@ test.describe('branches', () => {
 
   test('the tree video draws each box from where the app laid out its labels and words', async ({ page }) => {
     await search(page, 'إن المتقين في');
-    await page.getByRole('button', { name: 'استوديو النمو' }).first().click();
+    await page.getByRole('button', { name: 'التحريك، نمو الشجرة' }).first().click();
     await page.getByRole('button', { name: 'شارك كفيديو' }).click();
     await expect.poll(() => page.frames().length).toBeGreaterThan(1);
     const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
@@ -342,7 +342,7 @@ test.describe('branches', () => {
 
   test('the tree video draws a braid as the app does: each strand outlined with its words, and its curves; the tree whole in the frame', async ({ page }) => {
     await search(page, 'عليكم الميتة والدم ولحم الخنزير وما أهل');
-    await page.getByRole('button', { name: 'استوديو النمو' }).first().click();
+    await page.getByRole('button', { name: 'التحريك، نمو الشجرة' }).first().click();
     await page.getByRole('button', { name: 'شارك كفيديو' }).click();
     await expect.poll(() => page.frames().length).toBeGreaterThan(1);
     const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
@@ -423,7 +423,7 @@ test.describe('branches', () => {
 test('compare shows a pair and its card actions', async ({ page }) => {
   await open(page, '/compare');
   await expect(page.getByRole('button', { name: /^اختر سورتين:/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'استوديو القراءة' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'التحريك، القراءة' }).first()).toBeVisible();
   await page.getByRole('button', { name: /^اختر سورتين:/ }).click();
   await page.getByLabel(/^ابحث عن سورة/).fill('الطور');
   await expect(page.getByText(`${S(52)}`).first()).toBeVisible();
@@ -432,11 +432,11 @@ test('compare shows a pair and its card actions', async ({ page }) => {
 test('a compare card kept as its matrix has no tree and no tree button', async ({ page }) => {
   // al-Fatiha and al-Nisa open first, and their one card (1:6 against 4:68) shares no two words in a row.
   await open(page, '/compare');
-  await expect(page.getByRole('button', { name: 'استوديو القراءة' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'التحريك، القراءة' }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: new RegExp(`^اختر سورتين:.*${S(1)}`) })).toBeVisible();
   // The pager keeps the next pair's card drawn beside the screen, with its own buttons: only the card on screen counts,
   // once its row is there.
-  await expect.poll(async () => (await onScreen(page, page.getByRole('button', { name: 'استوديو القراءة' }))).length).toBeGreaterThan(0);
+  await expect.poll(async () => (await onScreen(page, page.getByRole('button', { name: 'التحريك، القراءة' }))).length).toBeGreaterThan(0);
   for (const name of ['عرض المصفوفة', 'عرض الشجرة']) expect(await onScreen(page, page.getByRole('button', { name }))).toEqual([]);
 });
 

@@ -25,10 +25,11 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
+- [قصص السيرة](stories.md)
 - [حديث الصحيح](hadith-sahih.md)
 - [آيات في الشخص](person-ayat.md)
 - [صفحة الآية](ayah.md)
-- [قصص السيرة](stories.md)
+- [باب من قصص السيرة](story-chapter.md)
 
 ## What it opens
 

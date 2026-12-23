@@ -23,7 +23,6 @@ import Toggle from '@/ui/Toggle';
 import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
 import QuestionDots from '@/components/QuestionDots';
-import QrCode from '@/components/QrCode';
 import QuizExplainer from '@/components/QuizExplainer';
 import { DifficultyPicker, KindPicker, LeavesPicker, Section, usesDifficulty } from '@/components/QuizForm';
 import { DEFAULT_DIFFICULTY, DIFFICULTY_NAMES } from '@shared/quiz/difficulty';
@@ -33,7 +32,6 @@ import { QuizFeedback, QuizInputs, type TreeQuestion } from '@/components/QuizTr
 import { CompareFeedback, CompareInputs } from '@/components/QuizCompare';
 import { emptyCompareAnswers, type CompareAsk } from '@shared/quiz/compareAnswers';
 import { useKeyboardShown } from '@/lib/keyboard';
-import { WEBSITE } from '@/lib/website';
 import { scopeSummary } from '@shared/quiz/scopeSummary';
 import { partyUrl, playerId, saveName, savedName, usePartySocket, type PartyStatus } from '@/lib/party';
 import { partyQuiz, type QuestionState } from '@/lib/quiz';
@@ -166,15 +164,11 @@ function Leaderboard({ players, you, palette, final, answering }: { players: Pla
 }
 
 function Invite({ code, palette }: { code: string; palette: Palette }) {
-  const link = `${WEBSITE}/quizzes/party/${code}`;
   return (
     <Section uncapped="task" title="رقم الاختبار" palette={palette}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <QrCode value={link} size={128} ink={palette.ink} paper={palette.card} />
-        <View style={{ flex: 1, gap: 10, alignItems: 'flex-start' }}>
-          <Text style={{ color: palette.ink, fontSize: 34, fontWeight: '700', letterSpacing: 6, writingDirection: 'ltr' }}>{code}</Text>
-          <Button Icon={Send} label="شارك الرابط" onPress={() => void Share.share({ message: `اختبار جماعي في نمق: ${code}\n${link}` })} />
-        </View>
+      <View style={{ gap: 10, alignItems: 'flex-start' }}>
+        <Text style={{ color: palette.ink, fontSize: 34, fontWeight: '700', letterSpacing: 6, writingDirection: 'ltr' }}>{code}</Text>
+        <Button Icon={Send} label="شارك الرقم" onPress={() => void Share.share({ message: `اختبار جماعي في نمق، رقمه: ${code}` })} />
       </View>
     </Section>
   );

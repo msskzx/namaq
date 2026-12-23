@@ -1,8 +1,9 @@
-import { num } from '../quran/arabicNumber';
+import { counted, num } from '../quran/arabicNumber';
 import type { AppCite } from '../battles/battle';
-import type { AppStory, StoryPage } from './story';
+import { PROPHET_AGENT } from '../hadith';
+import { whenName, type AppStory, type StoryPage } from './story';
 
-export type PageKey = StoryPage | 'none';
+export type PageKey = 'all' | StoryPage | 'none';
 
 export type StoryChapter = { name: string; stories: AppStory[] };
 
@@ -22,9 +23,27 @@ const chaptersOf = (stories: AppStory[]): StoryChapter[] => {
 
 export const storyChapters = (stories: AppStory[]) => chaptersOf(stories);
 
+export const allPage = (stories: AppStory[]): StoriesPage => ({ key: 'all', label: 'الكل', title: 'كل الأبواب', chapters: chaptersOf(stories), refs: [] });
+
+const storiesCount = (count: number) => (count === 1 ? 'قصة واحدة' : counted(count, ['قصة', 'قصتان', 'قصص']));
+
+const sharedYear = (stories: AppStory[]) => {
+  const years = new Set(stories.map(whenName));
+  return years.size === 1 ? [...years][0] : undefined;
+};
+
+export const chapterLine = ({ stories }: StoryChapter) => [sharedYear(stories), storiesCount(stories.length)].filter(Boolean).join(' · ');
+
+const PEOPLE_SHOWN = 2;
+
+export function storyLine(story: AppStory, chapter: StoryChapter): string {
+  const others = story.people.filter(person => person.slug !== PROPHET_AGENT && !story.name.includes(person.name)).slice(0, PEOPLE_SHOWN).map(person => person.name);
+  return [sharedYear(chapter.stories) ? undefined : whenName(story), others.join('، ')].filter(Boolean).join(' · ');
+}
+
 export function storyPages(stories: AppStory[]): StoriesPage[] {
   const years = [...new Set(stories.flatMap(story => story.when?.pages ?? []).filter((page): page is number => page !== 'before'))].sort((a, b) => a - b);
-  const keys: PageKey[] = [...(stories.some(story => story.when?.pages.includes('before')) ? ['before' as const] : []), ...years,
+  const keys: Exclude<PageKey, 'all'>[] = [...(stories.some(story => story.when?.pages.includes('before')) ? ['before' as const] : []), ...years,
     ...(stories.some(story => !story.when) ? ['none' as const] : [])];
   return keys.map(key => {
     const on = stories.filter(story => (key === 'none' ? !story.when : story.when?.pages.includes(key)));

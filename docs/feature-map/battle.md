@@ -24,6 +24,7 @@ flowchart RL
 - [القرآن](quran.md)
 - [الغزوات والمعارك](atlas.md)
 - [قصص السيرة](stories.md)
+- [باب من قصص السيرة](story-chapter.md)
 - [بين عدة أشخاص](between.md)
 - [الصلات](ties.md)
 
