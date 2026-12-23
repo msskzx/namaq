@@ -13,6 +13,12 @@ export function predicateSources(paths = ['data/works','data/graph'].flatMap(fil
     };
     JSON.parse(readFileSync(path,'utf8'), (key,value) => {
       if (key === 'predicate' && typeof value === 'string') add(value);
+      if ((path.endsWith('/person-readings.json') || path.endsWith('/siyar-v4-16-25.json')) && value?.status === 'accepted') {
+        add('name.full');
+        add('name.kunya');
+        if (value.reportedVariant) add('name.variant');
+        if (value.laqab) add('name.laqab');
+      }
       if (path.endsWith('/place-excerpts.json')) {
         if (key === 'name') add('name.full');
         if (key === 'at') { add('latitude'); add('longitude'); }

@@ -43,3 +43,12 @@ it('stops a build when approved values change without regenerating the model',()
   current.values['event.type'].push('FIXTURE');
   expect(()=>checkGenerated(current)).toThrow(/stale predicates/);
 });
+
+it('keeps combined reading cues stable when definition files change order',()=>{
+  const rows = loadGlossary();
+  const reversed = rows.toReversed();
+  expect(fingerprints(reversed)).toEqual(fingerprints(rows));
+  for (const predicate of new Set(rows.filter(d=>d.kind==='vocabulary').map(d=>d.predicate))) {
+    expect(readingChecklist(reversed,predicate)).toEqual(readingChecklist(rows,predicate));
+  }
+});

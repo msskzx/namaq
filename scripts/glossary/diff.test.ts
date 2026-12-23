@@ -29,3 +29,13 @@ it('tracks coordinates implied by saved map pins',()=>{
   const sources = predicateSources(['data/graph/readings/place-excerpts.json']);
   expect(()=>validateReferences(entries.filter(d=>d.id!=='latitude'),sources)).toThrow(/latitude.*place-excerpts/);
 });
+
+it('tracks names inferred from accepted person readings in both saved formats',()=>{
+  const people = 'data/graph/readings/person-readings.json';
+  const batch = 'data/graph/readings/siyar-v4-16-25.json';
+  const sources = predicateSources([people,batch]);
+  for (const predicate of ['name.full','name.kunya']) {
+    expect(sources.get(predicate)).toEqual(new Set([people,batch]));
+  }
+  expect(sources.get('name.variant')).toContain(people);
+});

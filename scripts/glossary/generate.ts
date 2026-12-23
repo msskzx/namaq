@@ -1,13 +1,13 @@
 import type { Vocabulary } from './values';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { loadRegistry, registry } from '../../src/lib/glossary/registry';
+import { byDefinitionId, loadRegistry, registry } from '../../src/lib/glossary/registry';
 import type { Definition } from '../../src/lib/glossary/schema';
 
 const hash = (data: unknown) => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 
 export function fingerprints(entries: Definition[], values: Vocabulary = {}) {
-  const rows = entries.toSorted((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const rows = entries.toSorted(byDefinitionId);
   return {
     display: hash(rows.map(row => [row.id,row.label,'reverseLabel' in row && row.reverseLabel])),
     extraction: hash(rows.filter(row => row.kind === 'vocabulary').map(row =>

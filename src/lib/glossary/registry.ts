@@ -99,12 +99,14 @@ export function readingPredicate(d: Definition) {
   return d.kind === 'vocabulary' ? d.predicate : d.id;
 }
 
+export const byDefinitionId = (a: Definition,b: Definition) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+
 export function readingChecklist(entries: Definition[], predicate: string) {
   const definition = entries.find(d => d.id === predicate && 'order' in d);
   if (!definition || ('shape' in definition && definition.shape === 'reserved')) throw new Error('unavailable predicate '+predicate);
   const target = {...definition};
   if (target.kind === 'property') delete target.unitFrom;
-  const prompts = entries.filter(d => d.kind === 'vocabulary').filter(d => d.predicate === predicate);
+  const prompts = entries.filter(d => d.kind === 'vocabulary').filter(d => d.predicate === predicate).sort(byDefinitionId);
   return { target, include: prompts.flatMap(d => d.include), exclude: prompts.flatMap(d => d.exclude),
     contexts: prompts.flatMap(d => d.context ?? []) };
 }
