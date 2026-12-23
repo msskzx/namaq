@@ -10,6 +10,7 @@ import type { CardEnd } from '@/ui/Card';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
+import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Button from '@/ui/Button';
 import BattleMap from '@/components/battles/BattleMap';
 import { openBookPage, goTo, openBattle } from '@/lib/ways';
@@ -356,7 +357,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   return <View ref={page} style={{ gap: 18 }}>
     <PersonHero person={person} palette={palette} linked={linked} />
     {jump && parts.length >= PARTS_FOR_INDEX && (
-      <View accessibilityRole="toolbar" accessibilityLabel="أقسام الصفحة" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <View accessibilityRole="toolbar" accessibilityLabel="أقسام الصفحة" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
         {parts.map(title => <Chip key={title} label={title} on={false} small palette={palette} onPress={() => { const to = spots.current.get(title); if (to && page.current) to.measureLayout(page.current, (_x, y) => jump(y), () => {}); }} />)}
       </View>
     )}
@@ -386,7 +387,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
       <Part head={head} n={++n} title={f ? 'أماكنها' : 'أماكنه'} uncapped="home" palette={palette} pad={0} gap={0} bleed onSpot={onSpot} source={placesSources(places, person, lifeItems)}>
         <BattleMap places={places.map(battle => ({ name: battle.place!.name, at: battle.place!.at }))} palette={palette}
           onPin={names => { const at = places.find(battle => names.includes(battle.place!.name)); if (at && linked) openBattle(at.slug); }} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP, paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
           {places.map(battle => <Chip key={battle.slug} label={battle.name} on={false} small palette={palette} onPress={linked ? () => openBattle(battle.slug) : undefined} />)}
         </View>
       </Part>

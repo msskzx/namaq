@@ -8,6 +8,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Card, { useInsideCard } from '@/ui/Card';
 import Chip from '@/ui/Chip';
+import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Button from '@/ui/Button';
 import type { Palette } from '@/lib/theme';
 import { findPerson, tiesGraph, nameCut, personName } from '@/lib/tarajim';
@@ -184,7 +185,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
   return (
     <View style={{ gap: 12 }}>
         {open && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
             {groups.map(g => (
               <Chip key={g.kind} small label={`${groupWord(g.kind, person.sex, g.ties.length, g.ties.map(tie => tie.kin))} ${num(g.ties.length)}`} on={g.kind === open} palette={palette}
                 onPress={() => setOpen(g.kind === open ? undefined : { slug, kind: g.kind })} />

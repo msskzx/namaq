@@ -7,6 +7,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { bukhariOrder } from '@shared/battles/roster';
 import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
+import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Reference from '@/ui/Reference';
 import { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
@@ -65,7 +66,7 @@ function Side({ name, value, unit, color, palette }: { name: string; value?: num
   return (
     <View style={{ flex: 1, gap: 6 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <Text style={{ color: value === undefined ? palette.muted : color, fontSize: 26 }}>{value === undefined ? '—' : num(value)}</Text>
+        <Text style={{ color: value === undefined ? palette.muted : palette.ink, fontSize: 26 }}>{value === undefined ? '—' : num(value)}</Text>
         <Text style={{ color: palette.muted, fontSize: 14 }}>{name}</Text>
       </View>
       {value === undefined
@@ -112,7 +113,7 @@ export function People({ people, palette, tints, more = [], roster = false, firs
   const linked = useLinked();
   const shown = roster ? bukhariOrder(people, slug => findPerson(slug)?.nasab?.[0], first) : people;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: CHIP_ROW_GAP }}>
       {shown.map(person => {
         const tint = tints?.get(person.slug);
         const page = linked && !!findPerson(person.slug);

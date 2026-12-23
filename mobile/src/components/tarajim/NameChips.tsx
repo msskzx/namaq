@@ -4,6 +4,7 @@ import type { AppPerson } from '@shared/tarajim';
 import { cardNames, nameParts, nameSayings, type CardName } from '@shared/tarajimNames';
 import { siyarPlace } from '@shared/readerBooks';
 import Chip from '@/ui/Chip';
+import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Sheet from '@/ui/Sheet';
 import Preserved from '@/ui/Preserved';
 import QuoteBar from '@/ui/QuoteBar';
@@ -48,7 +49,7 @@ export default function NameChips({ person, linked, titlesOnly = false, palette 
   const [used, setUsed] = useState(false);
   if (!names.length) return null;
   return <>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
       {names.map(name => (
         <Chip key={name.key} label={labelOf(name)} on={open?.key === name.key} small palette={palette}
           accessibilityLabel={`${labelOf(name)}، نصه في الكتاب`} onPress={() => { setUsed(true); setOpen(name); }} />

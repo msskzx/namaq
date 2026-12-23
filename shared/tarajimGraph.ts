@@ -156,6 +156,8 @@ const UNCLE: Record<CousinSide, string> = { amm: 'عم', amma: 'عمت', khal: '
 const UNCLE_OF: Record<CousinSide, string> = { amm: 'عمِّ', amma: 'عمةِ', khal: 'خالِ' };
 const UNCLE_NAME: Record<CousinSide, string> = { amm: 'عم', amma: 'عمة', khal: 'خال' };
 
+export const uncleWord = (toSex: GraphNode['sex'], fromSex: GraphNode['sex']) => `${UNCLE[toSex === 'FEMALE' ? 'amma' : 'amm']}${fromSex === 'FEMALE' ? 'ها' : 'ه'}`;
+
 export function tieWord(kind: StepKind, toSex: GraphNode['sex'], fromSex: GraphNode['sex'], kin?: CousinSide) {
   const f = toSex === 'FEMALE';
   const s = fromSex === 'FEMALE' ? 'ها' : 'ه';

@@ -8,7 +8,7 @@ import handVowels from './qiraatVowels.json';
 import { trimShared } from './qiraatTrim';
 
 // see docs/plans/quran-qiraat.md
-const VERSION = '2026-12-21';
+const VERSION = '2026-12-22';
 
 type DumpWord = { ayah_word: string; qiraat: { qiraa_text: string; rewayat: { rawi: { id: number } }[] }[] };
 export function qiraatEdition(pages: MushafPage[]) {

@@ -10,6 +10,8 @@ import type { BranchAyah } from '../../shared/quran/branches';
 import type { TreeGroup } from '../../shared/quran/phraseTrees';
 import { branchQuestions } from '../../shared/quiz/branchQuestions';
 import { askedNodes } from '../../shared/quiz/branchAnswers';
+import { narratorQuestions } from '../../shared/quiz/hadith';
+import { seededRandom } from '../../shared/quiz/feedQuiz';
 import { openContent } from '../phoneContent';
 
 test.beforeAll(async () => { await openContent(); });
@@ -162,7 +164,11 @@ test('the solo setup shows every kind in the full science tree, open at first, e
 });
 
 test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered writes nothing of ours under the choices and no «الشاهد» (owner, 2026-12-12), and one «افتح» to the place', async ({ page }) => {
-  await open(page, '/quiz/science?id=hadith&kind=HADITH_NARRATOR&seed=3');
+  const pastThreeLines = 250;
+  const longAt = (seed: number) => narratorQuestions(seededRandom(seed))[0].promptArabic.length > pastThreeLines;
+  let seed = 1;
+  while (!longAt(seed)) seed++;
+  await open(page, `/quiz/science?id=hadith&kind=HADITH_NARRATOR&seed=${seed}`);
   // The hadith opens folded, «النص كاملًا» under it (owner, 2026-11-24: sketch question-look design أ),
   // only when it runs past three lines, and the button opens and folds it (owner, 2026-12-12: it did nothing).
   const ask = page.getByText('عن أي صحابي روى البخاري هذا الحديث؟');
