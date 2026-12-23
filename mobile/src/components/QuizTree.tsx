@@ -46,7 +46,7 @@ export function treeBlanks(question: TreeQuestion): WriteBlank[] {
   return nodes.flatMap((node, index) => isAsked(question, index) ? [writeBlank(index, node.words, node.children.length > 0)] : []);
 }
 
-const QUESTION_ABOVE = { borderTopWidth: 0 };
+const QUESTION_ABOVE = { style: { borderTopWidth: 0 }, testID: 'under-question' };
 
 type MatrixRow = { leaf: Branch; path: number[]; words: string[]; before: string[]; ayahKeys: string[] };
 
@@ -83,7 +83,7 @@ export function MatrixInputs({ question, values, hints, write, palette, names }:
         const spans = shownAyat(leaf, words);
         const label = ayahKeys.map(key => ayatLabel(spans[key], names)).join(' · ');
         return (
-          <Card key={`${path.join('-')}:${ayahKeys[0]}`} palette={palette} pad={10} gap={2} style={inside && row === 0 ? QUESTION_ABOVE : undefined}>
+          <Card key={`${path.join('-')}:${ayahKeys[0]}`} palette={palette} pad={10} gap={2} {...(inside && row === 0 ? QUESTION_ABOVE : null)}>
             {label ? <Text style={{ color: palette.muted, fontSize: 13 }}>{label}</Text> : null}
             <AyahFlow row color={palette.ink} menu={false}>
               {before.length > 0 && <AyahWords>{before.join(' ')}</AyahWords>}
