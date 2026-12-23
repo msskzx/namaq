@@ -34,9 +34,12 @@ definition with its name hidden, four terms to pick from, each choice linking to
 directly or through one parent, child, spouse or sibling (`pairTie` in `shared/tarajimGraph.ts`), and says that tie in a
 line above the question so the reader knows why the two are asked together (owner, 2026-12-18); في أي سنة كان؟, `shared/quiz/life.ts`:
 the year of an event or story of someone's «حياته», or of a person's death (battles are the sira quiz's); two years where
-the sources give two, the wrong choices of the same shape and none near; the look-up his timeline; أكمل النسب,
+the sources give two, the wrong choices of the same shape, from the five nearest years: 2 or more away for an event, as the sira quiz does, 4 or more for a death, since the
+books often differ there by a year or more (owner, 2026-12-23); the look-up his timeline; أكمل النسب,
 `shared/quiz/nasabFill.ts`: a person's nasab as boxes, every other one blank, one blank asked at a time from other fathers
-the entries name, of the answer's shape; the look-up the nasab written out), بمَ لُقّب؟ and ما كنيته؟ (each its own interest), أسماء النبي ﷺ (several right choices, under السيرة), and the three hadith questions (من راوي الحديث؟, أكمل الحديث and من حدّث به؟; «من أخرجه؟» waits on branch `release-2` until more books give it real choices: al-Bukhari's chain
+the entries name, of the answer's shape; the look-up the nasab written out), مجموعات الصحابة (`shared/quiz/groups.ts`, owner 2026-12-23: pick every one of the Ten promised Paradise,
+of the Mothers of the Believers or of the Prophet's daughters ﷺ among six names, and put the four caliphs in order. A group is asked only while the app
+holds all of it, `TITLE_COUNTS` in `shared/peopleCards.ts`; the look-up the group's list, and for the caliphs each one's page), بمَ لُقّب؟ and ما كنيته؟ (each its own interest), أسماء النبي ﷺ (several right choices, under السيرة), and the three hadith questions (من راوي الحديث؟, أكمل الحديث and من حدّث به؟; «من أخرجه؟» waits on branch `release-2` until more books give it real choices: al-Bukhari's chain
 with one narrator left out, the wrong choices narrators of other chains named nowhere in this hadith's records;
 `shared/quiz/hadith.ts`), في أيّ كتاب؟ (`shared/quiz/sahih.ts`: a bab heading of either Sahih and the kitab it stands in), and أكمل الذكر
 (`shared/quiz/adhkar.ts`: a text dhikr of the adhkar page with its last clause or last three words hidden, the wrong choices the

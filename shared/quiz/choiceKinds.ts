@@ -87,6 +87,7 @@ export type QuizLook =
   | { view: 'page'; page: number; mark?: string }
   | { view: 'order'; juz: number[]; mark?: number }
   | { view: 'person'; slug: string; mark?: { virtue?: number; tie?: string; life?: string } }
+  | { view: 'group'; title: string; mark?: undefined }
   | { view: 'dhikr'; id: string; mark?: undefined }
   | { view: 'own'; mark?: undefined };
 
