@@ -2,7 +2,7 @@ import type { Bi } from './sources';
 
 export const PRIVACY_TITLE: Bi = { ar: 'سياسة الخصوصية لتطبيق نمق', en: 'Privacy policy of the Namaq app' };
 
-export const PRIVACY_UPDATED: Bi = { ar: 'آخر تحديث: ٢٢ ديسمبر ٢٠٢٦', en: 'Last updated: 22 December 2026' };
+export const PRIVACY_UPDATED: Bi = { ar: 'آخر تحديث: ٢٣ ديسمبر ٢٠٢٦', en: 'Last updated: 23 December 2026' };
 
 export type PrivacySection = { title: Bi; body: Bi; points?: Bi[]; link?: { url: string; label: Bi } };
 
@@ -66,8 +66,8 @@ export const PRIVACY: PrivacySection[] = [
         en: 'Recitations: the audio comes from verses.quran.com and quranicaudio.com. When you download a recitation, the app asks Namaq’s site on Vercel for that reciter’s list of files. It sends only what is needed to name the file it wants.',
       },
       {
-        ar: 'الكتب: تُنزَّل من مستودع نمق على GitHub حين تطلبها.',
-        en: 'Books: they are downloaded from Namaq’s repository on GitHub when you ask for them.',
+        ar: 'الكتب: تُنزَّل من خادم نمق على Cloudflare حين تطلبها.',
+        en: 'Books: they are downloaded from Namaq’s server on Cloudflare when you ask for them.',
       },
       {
         ar: 'التسميع بالصوت: يُنزَّل ملف التعرّف على التلاوة مرة واحدة من Hugging Face، ثم يعمل على جهازك.',
