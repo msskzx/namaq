@@ -1,16 +1,31 @@
 import { factSources } from '@shared/tarajim';
 import { joinAll, type JoinOptions } from '@shared/tarajimGraph';
 import { sourceNames } from '@shared/video/quizFilm';
-import { TIES_SAFE, TIES_ROOM, type TiesFilm, type TiesStep } from '@shared/video/tiesVideo';
+import { TIES_SAFE, TIES_SIZES, TIES_ROOM, type TiesFilm, type TiesStep } from '@shared/video/tiesVideo';
 import { DOUBT, kindColor } from './tieColours';
 import { personName, PROPHET, tiesGraph } from './tarajim';
 import { draw, layout, NODE_H, type Drawing } from './tiesDrawing';
+import { edge } from './tiesLayout';
+import { placeWords, wordWidth } from './tieWords';
 import type { Palette } from './theme';
 
 const WIDTH = TIES_SAFE.right - TIES_SAFE.left;
 const ALONE = 200;
 
 export const filmOrder = (picked: readonly string[]) => (picked.includes(PROPHET) ? [PROPHET, ...picked.filter(slug => slug !== PROPHET)] : [...picked]);
+
+function alongs({ place, lines }: Drawing, doubtOf: (line: Drawing['lines'][number]) => string) {
+  const { name, pill, pillSide, widest, word, line: row } = TIES_SIZES;
+  const names = new Map([...place].map(([slug, { x, y }]) => {
+    const whole = wordWidth(personName(tiesGraph().nodes.get(slug)!), name) + 2 * pillSide;
+    return [slug, { x, y, w: Math.min(widest, whole), h: whole > widest ? pill + row : pill }];
+  }));
+  return placeWords(lines.map(line => {
+    const [a, b] = [names.get(line.who)!, names.get(line.of)!];
+    const doubt = doubtOf(line);
+    return { from: edge(a, b, a.w / 2, a.h / 2), to: edge(b, a, b.w / 2, b.h / 2), w: Math.max(wordWidth(line.word, word), wordWidth(doubt, word)), h: doubt ? 2 * row : row };
+  }), [...names.values()]);
+}
 
 export type TiesFilmed = { film: TiesFilm | null; brought: string[] };
 
@@ -34,13 +49,15 @@ export function tiesFilm(asked: readonly string[], options: JoinOptions, palette
     if (!fresh.length && ties === shown) continue;
     shown = ties;
     last = draw(layout(nodes, joined.steps, order[0], WIDTH, () => NODE_H), joined.steps, WIDTH, last);
+    const doubtOf = ({ step, doubt }: Drawing['lines'][number]) => (step.link.disputed ? DOUBT : doubt);
+    const along = alongs(last, doubtOf);
     const ys = [...last.place.values()].map(spot => spot.y);
     height = Math.max(height, Math.max(...ys) - Math.min(...ys) + NODE_H);
     steps.push({
       place: Object.fromEntries([...last.place].map(([slug, { x, y }]) => [slug, { x, y }])),
       enters: fresh.filter(slug => now.includes(slug)),
       brings: fresh.filter(slug => !now.includes(slug)),
-      lines: last.lines.map(({ pair, who, of, word, doubt, step }) => ({ pair, who, of, word, colour: kindColor(palette, step.kind), doubt: step.link.disputed ? DOUBT : doubt, dashed: !!step.link.disputed })),
+      lines: last.lines.map((line, i) => ({ pair: line.pair, who: line.who, of: line.of, word: line.word, colour: kindColor(palette, line.step.kind), doubt: doubtOf(line), dashed: !!line.step.link.disputed, along: along[i] })),
     });
   }
   if (height > TIES_ROOM) return { film: null, brought };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TIES_HOLD, tiesTimeline, type TiesLine, type TiesStep } from './tiesVideo';
 
-const line = (who: string, of: string): TiesLine => ({ pair: [who, of].sort().join('|'), who, of, word: 'أخت', doubt: '', colour: '#ffffff', dashed: false });
+const line = (who: string, of: string): TiesLine => ({ pair: [who, of].sort().join('|'), who, of, word: 'أخت', doubt: '', colour: '#ffffff', dashed: false, along: 0.5 });
 const place = (...slugs: string[]) => Object.fromEntries(slugs.map((slug, i) => [slug, { x: i, y: i }]));
 const steps: TiesStep[] = [
   { place: place('a'), enters: ['a'], brings: [], lines: [] },

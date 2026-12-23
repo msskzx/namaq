@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { joinAll, FAMILY_KINDS, type JoinOptions } from '@shared/tarajimGraph';
 import { dark } from './palette';
 import { PROPHET, tiesGraph } from './tarajim';
+import { draw, layout, NODE_H, WORD_SIZE } from './tiesDrawing';
+import { wordWidth } from './tieWords';
 import { filmOrder, tiesFilm } from './tiesFilm';
 
 const AISHA = 'aisha-bint-abi-bakr';
@@ -66,5 +68,22 @@ describe('what a relations video draws', () => {
     const family = [PROPHET, AISHA, ABU_BAKR, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib'];
     expect(filmed(family).film).toBeNull();
     expect(filmed(family, { ...options, hop: false }).film).not.toBeNull();
+  });
+});
+
+describe('the word on a tie', () => {
+  it('never covers the word of a tie that crosses it, so no line is read with another\'s word', () => {
+    for (const family of [
+      ['yazid-ibn-abi-sufyan', 'muawiyah-ibn-abi-sufyan', 'umm-habibah', 'abu-sufyan-ibn-harb'],
+      ['umar-ibn-abi-salamah', 'zaynab-bint-abi-salamah', 'umm-salamah', 'abu-salamah'],
+    ]) {
+      const { steps, nodes } = joinAll(tiesGraph(), family, options);
+      const { lines } = draw(layout(nodes, steps, family[0], 408, () => NODE_H), steps, 408);
+      const labels = lines.map(line => line.label);
+      const covered = labels.flatMap((a, i) => labels.slice(i + 1).filter(b => a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height));
+      expect(labels.length).toBeGreaterThan(3);
+      expect(covered).toEqual([]);
+      for (const { word, label } of lines) expect(label.width).toBeGreaterThanOrEqual(wordWidth(word, WORD_SIZE));
+    }
   });
 });

@@ -3,7 +3,7 @@ import { QUIZ_FRAME, QUIZ_POINTS } from './quizVideo';
 import { QUIZ_SAFE, QUIZ_SIZES } from './quizFilm';
 import { OUTRO, PAUSE, PROGRESS, READY, RECORD, VIDEO_TYPES } from './recorder';
 
-export type TiesLine = { pair: string; who: string; of: string; word: string; doubt: string; colour: string; dashed: boolean };
+export type TiesLine = { pair: string; who: string; of: string; word: string; doubt: string; colour: string; dashed: boolean; along: number };
 export type TiesStep = { place: Record<string, { x: number; y: number }>; enters: string[]; brings: string[]; lines: TiesLine[] };
 export type TiesFilm = { names: Record<string, string>; steps: TiesStep[]; source: string[] };
 export type TiesLook = { paper: string; card: string; ink: string; muted: string; rule: string; ui: string; logo: string };
@@ -115,10 +115,20 @@ function edge(a, b, pill) {
   var dx = b.x - a.x, dy = b.y - a.y, t = Math.min(dx ? pill.w / 2 / Math.abs(dx) : Infinity, dy ? pill.h / 2 / Math.abs(dy) : Infinity, 1);
   return { x: a.x + dx * t, y: a.y + dy * t };
 }
-function drawLine(line, at, drawn, said, alpha) {
+function ends(line, at) {
   var a = at[line.who], b = at[line.of];
-  if (!a || !b || drawn <= 0 || alpha <= 0) return;
-  var from = edge(a, b, pills[line.who]), to = edge(b, a, pills[line.of]), long = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  return { from: edge(a, b, pills[line.who]), to: edge(b, a, pills[line.of]) };
+}
+function wordsOf(line, at, along) {
+  var tie = ends(line, at), rows = line.doubt ? [line.word, line.doubt] : [line.word], x = lerp(tie.from.x, tie.to.x, along), y = lerp(tie.from.y, tie.to.y, along);
+  return rows.map(function (row, i) {
+    var w = wide(row, Z.word) + 10, middle = y + (i - (rows.length - 1) / 2) * Z.line;
+    return { text: row, x: x, y: middle, left: x - w / 2, right: x + w / 2, top: middle - Z.line / 2, bottom: middle + Z.line / 2 };
+  });
+}
+function drawLine(line, at, drawn, said, alpha, along) {
+  if (!at[line.who] || !at[line.of] || drawn <= 0 || alpha <= 0) return;
+  var tie = ends(line, at), from = tie.from, to = tie.to, long = Math.hypot(to.x - from.x, to.y - from.y) || 1;
   var ux = (to.x - from.x) / long, uy = (to.y - from.y) / long, reach = long * drawn;
   if (reach <= Z.arrow) return;
   var tip = { x: from.x + ux * reach, y: from.y + uy * reach }, back = { x: tip.x - ux * Z.arrow, y: tip.y - uy * Z.arrow };
@@ -127,12 +137,10 @@ function drawLine(line, at, drawn, said, alpha) {
   ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(back.x, back.y); ctx.stroke(); ctx.setLineDash([]);
   ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.lineTo(back.x - uy * Z.arrowHalf, back.y + ux * Z.arrowHalf); ctx.lineTo(back.x + uy * Z.arrowHalf, back.y - ux * Z.arrowHalf); ctx.fill();
   if (said <= 0) return;
-  var rows = line.doubt ? [line.word, line.doubt] : [line.word], x = (from.x + to.x) / 2, y = (from.y + to.y) / 2;
   ctx.globalAlpha = alpha * said;
-  rows.forEach(function (row, i) {
-    var w = wide(row, Z.word) + 10, middle = y + (i - (rows.length - 1) / 2) * Z.line;
-    ctx.fillStyle = look.paper; ctx.fillRect(x - w / 2, middle - Z.line / 2, w, Z.line);
-    ctx.fillStyle = i ? look.muted : line.colour; ctx.fillText(row, x, middle + 1);
+  wordsOf(line, at, along).forEach(function (row, i) {
+    ctx.fillStyle = look.paper; ctx.fillRect(row.left, row.top, row.right - row.left, row.bottom - row.top);
+    ctx.fillStyle = i ? look.muted : line.colour; ctx.fillText(row.text, row.x, row.y + 1);
   });
 }
 function drawPill(slug, at, shown, scale) {
@@ -162,12 +170,12 @@ function drawTies(t) {
     var to = step.place[slug], from = old[slug] || to;
     at[slug] = { x: lerp(from.x, to.x, s.gone), y: lerp(from.y, to.y, s.gone) };
   });
-  var left = 1 - part(s.now, 0, H.leave), stays = {};
+  var left = 1 - part(s.now, 0, H.leave), stays = {}, sat = {};
   step.lines.forEach(function (line) { stays[line.pair] = true; });
-  if (s.was) s.was.lines.forEach(function (line) { if (!stays[line.pair]) drawLine(line, at, 1, 1, left); });
+  if (s.was) s.was.lines.forEach(function (line) { sat[line.pair] = line.along; if (!stays[line.pair]) drawLine(line, at, 1, 1, left, line.along); });
   step.lines.forEach(function (line) {
     var from = clock.draws[line.pair];
-    drawLine(line, at, from === undefined ? 1 : settle(part(s.now, from, M.drawing)), from === undefined ? 1 : part(s.now, from + M.drawing * 0.45, M.named), 1);
+    drawLine(line, at, from === undefined ? 1 : settle(part(s.now, from, M.drawing)), from === undefined ? 1 : part(s.now, from + M.drawing * 0.45, M.named), 1, from === undefined ? lerp(sat[line.pair], line.along, s.gone) : line.along);
   });
   Object.keys(old).forEach(function (slug) { if (!step.place[slug]) drawPill(slug, at[slug], left, 1); });
   Object.keys(step.place).forEach(function (slug) {
@@ -200,7 +208,7 @@ var logo = new Image(); logo.src = look.logo;
 record(canvas, INPUT.types, draw, function (go) {
   ready(logo, [UI], function () {
     build();
-    window.filmed = { speed: INPUT.speed, safe: SAFE, source: source, steps: T.clocks.map(function (clock) { return boxesAt(clock.end - 1); }), scales: views.map(function (view) { return view.k; }) };
+    window.filmed = { speed: INPUT.speed, safe: SAFE, source: source, steps: T.clocks.map(function (clock) { return boxesAt(clock.end - 1); }), words: film.steps.map(function (step) { return step.lines.map(function (line) { return wordsOf(line, step.place, line.along); }); }), scales: views.map(function (view) { return view.k; }) };
     draw(0); go(T.total);
   });
 });

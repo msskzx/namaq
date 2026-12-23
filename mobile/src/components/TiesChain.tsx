@@ -12,7 +12,7 @@ import type { Palette } from '@/lib/theme';
 import { tiesGraph, personName, sentenceName } from '@/lib/tarajim';
 import { useLinked } from '@/lib/linksOff';
 import { DOUBT, kindColor } from '@/lib/tieColours';
-import { draw, layout, LABEL_H, NODE_H, pairOf, type Drawing, type Label } from '@/lib/tiesDrawing';
+import { draw, layout, LABEL_H, NODE_H, pairOf, WORD_SIZE, type Drawing, type Label } from '@/lib/tiesDrawing';
 import { drawnFrom, MovedPart, TieStroke, TiesFrame, useKept, useTiesTurn } from './TiesMotion';
 
 const DIM = 0.25;
@@ -66,7 +66,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
       </Svg>
       {lines.map(({ pair, step, word, doubt, label }) => {
         const said = steps.filter(other => pairOf(other) === pair).map(other => stepClause(tiesGraph(), other, firstName)).join('، و');
-        const text = { textAlign: 'center' as const, color: kindColor(palette, step.kind), fontSize: 13, lineHeight: LABEL_H };
+        const text = { textAlign: 'center' as const, color: kindColor(palette, step.kind), fontSize: WORD_SIZE, lineHeight: LABEL_H };
         const words = (
           <>
             <Text numberOfLines={1} style={text}>{word}</Text>

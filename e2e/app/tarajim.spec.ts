@@ -531,7 +531,7 @@ test('the words of a person\'s card open what the button under them opens: a Sah
 
 // The relations drawing as a video (owner, 2026-12-23): people come in as they were added, the Prophet ﷺ first, unless the
 // reader drags them into another order; every name stays inside the band the platforms leave clear.
-type TiesFilmed = { safe: { left: number; right: number; top: number; bottom: number }; source: string; steps: { name: string; left: number; right: number; top: number; bottom: number }[][] };
+type TiesFilmed = { safe: { left: number; right: number; top: number; bottom: number }; source: string; steps: { name: string; left: number; right: number; top: number; bottom: number }[][]; words: { left: number; right: number; top: number; bottom: number }[][][] };
 async function tiesFilmed(page: Page): Promise<TiesFilmed> {
   await expect.poll(() => page.frames().length).toBeGreaterThan(1);
   const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
@@ -572,4 +572,17 @@ test('a drawing with more people than the video holds offers to hide those it ad
   await page.getByRole('button', { name: 'شارك كفيديو' }).click();
   await page.getByRole('button', { name: 'أخفِ من أضافهم الرسم للوصل' }).click();
   expect((await tiesFilmed(page)).steps.at(-1)).toHaveLength(5);
+});
+
+// Two lines that crossed near their middles put one word over the other, and a father's line read «أخ» (review of #1820).
+test('no word of a tie covers another in the video, where the lines cross', async ({ page }) => {
+  await open(page, '/ties?slugs=yazid-ibn-abi-sufyan,muawiyah-ibn-abi-sufyan,umm-habibah,abu-sufyan-ibn-harb');
+  await page.getByRole('button', { name: 'شارك الصلة' }).click();
+  await page.getByRole('button', { name: 'شارك كفيديو' }).click();
+  const { words } = await tiesFilmed(page);
+  expect(words.at(-1)!.length).toBeGreaterThan(3);
+  for (const ties of words) {
+    const covered = ties.flatMap((tie, i) => ties.slice(i + 1).flatMap(other => tie.flatMap(a => other.filter(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom))));
+    expect(covered).toEqual([]);
+  }
 });

@@ -1,5 +1,6 @@
 import { tieName, turned, type JoinStep as Step } from '@shared/tarajimGraph';
 import { tiesGraph } from './tarajim';
+import { onLine, placeWords, wordWidth, type Spot } from './tieWords';
 import { arrange, ARROW, edge, mirrored, type Box } from './tiesLayout';
 
 const NODE_W = 220;
@@ -9,6 +10,7 @@ const ROW = 116;
 const LABEL_W = 90;
 const CROWDED = 48;
 export const LABEL_H = 28;
+export const WORD_SIZE = 13;
 const ROW_FAN = 124;
 const READABLE_W = 120;
 const LOOSE_W = 132;
@@ -72,22 +74,32 @@ export function draw({ place: placed, height, upright, fanned }: ReturnType<type
     const q = place.get(of)!;
     const a = edge(p, q, p.w / 2, p.h / 2);
     const tip = edge(q, p, q.w / 2, q.h / 2);
-    return { pair: pairOf(step), step, word, doubt: step.link.disputed ? '' : doubt, who, of, p, q, mid: { x: (a.x + tip.x) / 2, y: (a.y + tip.y) / 2 } };
-  }).reduce<{ pair: string; step: Step; word: string; doubt: string; who: string; of: string; p: Place; q: Place; mid: { x: number; y: number } }[]>((kept, line) => {
+    return { pair: pairOf(step), step, word, doubt: step.link.disputed ? '' : doubt, who, of, p, q, from: a, to: tip };
+  }).reduce<{ pair: string; step: Step; word: string; doubt: string; who: string; of: string; p: Place; q: Place; from: Spot; to: Spot }[]>((kept, line) => {
     const same = kept.find(other => other.pair === line.pair);
     if (same) same.word = `${same.word} · ${line.who === same.who ? line.word : tieName(tiesGraph(), turned(tiesGraph(), line.step)).word}`;
     else kept.push(line);
     return kept;
   }, []);
-  const label = ({ step, doubt, p, q, mid }: typeof lines[number], i: number): Label => {
-    const high = doubt ? 2 * LABEL_H : LABEL_H;
-    if (fanned(step)) {
-      const lower = p.y > q.y ? p : q;
-      const clear = lower === q ? ARROW + 2 : 2;
-      return { left: lower.x - lower.w / 2, top: lower.y - lower.h / 2 - clear - high, width: lower.w, height: high };
-    }
-    const room = Math.min(LABEL_W, ...lines.filter((_, j) => j !== i).map(other => (Math.abs(other.mid.y - mid.y) < LABEL_H ? Math.abs(other.mid.x - mid.x) - 6 : Infinity)));
-    return { left: Math.max(0, Math.min(width - room, mid.x - room / 2)), top: mid.y - high / 2, width: room, height: high };
+  const tallOf = (doubt: string) => (doubt ? 2 * LABEL_H : LABEL_H);
+  const beside = ({ step, doubt, p, q }: typeof lines[number]): Label | null => {
+    if (!fanned(step)) return null;
+    const lower = p.y > q.y ? p : q;
+    const clear = lower === q ? ARROW + 2 : 2;
+    return { left: lower.x - lower.w / 2, top: lower.y - lower.h / 2 - clear - tallOf(doubt), width: lower.w, height: tallOf(doubt) };
+  };
+  const besides = lines.map(beside);
+  const along = placeWords(lines.map(({ from, to, word, doubt }, i) => {
+    const set = besides[i];
+    return { from, to, w: Math.max(wordWidth(word, WORD_SIZE), wordWidth(doubt, WORD_SIZE)), h: tallOf(doubt), fixed: set ? { x: set.left + set.width / 2, y: set.top + set.height / 2 } : undefined };
+  }), [...place.values()]);
+  const mids = lines.map((line, i) => onLine(line, along[i]));
+  const label = ({ doubt }: typeof lines[number], i: number): Label => {
+    const set = besides[i];
+    if (set) return set;
+    const mid = mids[i];
+    const room = Math.min(LABEL_W, ...mids.filter((_, j) => j !== i).map(other => (Math.abs(other.y - mid.y) < LABEL_H ? Math.abs(other.x - mid.x) - 6 : Infinity)));
+    return { left: Math.max(0, Math.min(width - room, mid.x - room / 2)), top: mid.y - tallOf(doubt) / 2, width: room, height: tallOf(doubt) };
   };
   return { place, height, lines: lines.map((line, i) => ({ pair: line.pair, step: line.step, word: line.word, doubt: line.doubt, who: line.who, of: line.of, label: label(line, i) })) };
 }
