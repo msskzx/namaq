@@ -18,7 +18,7 @@ export const HADITH_LAYOUT = {
   gap: 0.6,
   pad: { x: 0.6, y: 0.35 },
   radius: 0.6,
-  border: 4,
+  border: 8,
   title: 0.12 * HADITH_FRAME.width,
   titleSmallest: 0.08 * HADITH_FRAME.width,
   source: 0.06 * HADITH_FRAME.width,
@@ -309,7 +309,7 @@ function drawHead(t) {
     font(cover.title.size, true); ctx.fillStyle = look.ink;
     cover.title.lines.forEach(function (l) { ctx.fillText(l.text, S.right, l.y); });
     font(L.source); ctx.fillStyle = look.muted; ctx.fillText(film.source, S.right, cover.source);
-    ctx.fillRect(S.right - W * 0.18, cover.rule, W * 0.18, L.border / 2);
+    ctx.fillRect(S.right - W * 0.18, cover.rule, W * 0.18, L.border / 4);
     ctx.restore();
   }
   var p = current(t), swap = p > 0 ? ease((t - starts[p]) / M.chips) : 1;

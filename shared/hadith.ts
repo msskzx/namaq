@@ -117,28 +117,24 @@ export const speakerLabel = (speaker: string, agent?: string) =>
   (agent === PROPHET_AGENT ? PROPHET_LABEL : HONOURED[normalizeWord(speaker).replace(/[^\u0621-\u064a]/g, '')] ?? speaker);
 
 export function sceneSlots(scenes: SceneView[], count: number): Map<string, number>[] {
-  const earlier = new Map<string, number>();
-  return scenes.map((scene) => {
-    const taken = new Set<number>();
-    const slots = new Map<string, number>();
-    const speakers = sceneSpeakers(scene.lines);
-    for (const { names, prophet } of speakers) {
-      if (prophet) { names.forEach(name => slots.set(name, 0)); taken.add(0); }
-    }
-    const others = Math.max(1, count - 1);
-    let shared = 0;
-    for (const { who, names, prophet } of speakers) {
-      if (prophet) continue;
-      const kept = earlier.get(who);
-      let at = kept !== undefined && !taken.has(kept) ? kept : undefined;
-      for (let i = 1; at === undefined && i < count; i++) if (!taken.has(i)) at = i;
-      at ??= 1 + (shared++ % others);
-      taken.add(at);
-      earlier.set(who, at);
-      names.forEach(name => slots.set(name, at % count));
-    }
-    return slots;
-  });
+  const slots = spreadSlots(scenes.flatMap(scene => scene.lines), count);
+  return scenes.map(scene => new Map(sceneSpeakers(scene.lines).flatMap(({ names }) => names.map(name => [name, slots.get(name)!] as const))));
+}
+
+function spreadSlots(lines: SceneView['lines'], count: number): Map<string, number> {
+  const turns = lines.filter(line => line.kind === 'turn' && line.speaker).map(whoOf);
+  const people = sceneSpeakers(lines).map(one => ({ ...one, turns: turns.flatMap((who, at) => (who === one.who ? [at] : [])) }));
+  const slots = new Map<string, number>();
+  const taken = Array.from({ length: Math.max(2, count) }, () => [] as number[]);
+  const give = (names: string[], slot: number) => names.forEach(name => slots.set(name, slot));
+  people.filter(one => one.prophet).forEach(one => give(one.names, 0));
+  for (const one of people.filter(({ prophet }) => !prophet).sort((a, b) => b.turns.length - a.turns.length)) {
+    const apart = taken.slice(1).map(others => Math.min(Infinity, ...others.flatMap(other => one.turns.map(turn => Math.abs(turn - other)))));
+    const slot = 1 + apart.indexOf(Math.max(...apart));
+    taken[slot].push(...one.turns);
+    give(one.names, slot);
+  }
+  return slots;
 }
 
 export function sceneSpeakers(lines: Pick<SceneLine, 'kind' | 'speaker' | 'agent'>[]): { who: string; speaker: string; names: string[]; prophet: boolean }[] {
