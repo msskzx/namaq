@@ -1,4 +1,4 @@
-import { tarjamaPages, type TarjamaBook, type TarjamaPage } from '@shared/tarjamaText';
+import { tarjamaPages, type TarjamaEntry, type TarjamaPage } from '@shared/tarjamaText';
 import { openPhoneDb } from './phoneDb';
 import { useLoaded } from './hooks/useLoaded';
 
@@ -7,7 +7,7 @@ async function tarjamaOf(slug: string): Promise<TarjamaPage[]> {
   const row = await db.getFirstAsync<{ siyar: string | null }>(
     "SELECT siyar FROM entity WHERE id = ? AND biography IS NOT NULL", JSON.stringify(['PERSON', slug]),
   );
-  return row?.siyar ? tarjamaPages(JSON.parse(row.siyar) as TarjamaBook['entries'][string]) : [];
+  return row?.siyar ? tarjamaPages(JSON.parse(row.siyar) as TarjamaEntry) : [];
 }
 
 export const useTarjama = (slug: string | null) => useLoaded(slug, tarjamaOf);
