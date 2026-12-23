@@ -3,15 +3,15 @@ import OpenButton from '@/ui/OpenButton';
 import { View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/Text';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
-import { Bookmark, Clapperboard, Columns2, GalleryHorizontal, Rows2, Pause, UnfoldHorizontal, Play, RotateCcw, Send } from 'lucide-react-native';
+import { Bookmark, ChevronDown, ChevronUp, Clapperboard, Columns2, GalleryHorizontal, Rows2, Pause, UnfoldHorizontal, Play, RotateCcw, Send } from 'lucide-react-native';
 import type { CardAyah, CardSide, PairCard } from '@shared/quran/compareCards';
 import { ayahStarts, isRefrain, type ReadStep } from '@shared/quran/readPlan';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { num } from '@shared/quran/arabicNumber';
-import { aloneNote, aroundOf, besideRows, partLabel, rowSides, runsLabel, savedIdsOf, shownAyat, sideKeys, silentNote, surahName, toggleCardSaved, type AroundAyah } from '@/lib/compare';
+import { aroundOf, besideRows, opensBeside, partLabel, rowSides, runsLabel, savedIdsOf, shownAyat, sideKeys, sideLabel, silentNote, surahName, toggleCardSaved, type AroundAyah } from '@/lib/compare';
 import { around as aroundSetting, besideLayout, type BranchView } from '@/lib/settings';
 import CompareTree from './CompareTree';
-import { Gap, PartRule, Silent, StartRule } from './StoryParts';
+import { Gap, PartRule, StartRule } from './StoryParts';
 import type { Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import AyahPlace from './quran/text/AyahPlace';
@@ -54,10 +54,6 @@ function ayahTextWords({ ayah, surah, palette, light, plain = false }: { ayah: C
     }),
     <AyahWords key="n" look={{ color: palette.muted }}>{`\u00A0${num(ayah.number)}`}</AyahWords>,
   ];
-}
-
-function AyahText({ ayah, surah, palette, light, plain = false }: { ayah: CardAyah; surah: number; palette: Palette; light?: Light; plain?: boolean }) {
-  return <AyahFlow center menu={`${surah}:${ayah.number}`} color={plain ? palette.muted : palette.ink}>{ayahTextWords({ ayah, surah, palette, light, plain })}</AyahFlow>;
 }
 
 function neighbourWords(ayah: AroundAyah, palette: Palette) {
@@ -114,8 +110,9 @@ function Studio({ read, palette, record }: { read: ReturnType<typeof useReadAlon
   );
 }
 
-function CompareCard({ card, palette, onPageVideo, onOpen, aside, capped = false }: { card: PairCard; palette: Palette; onPageVideo?: () => void;
+function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped = false }: { card: PairCard; palette: Palette; onPageVideo?: () => void;
   onOpen?: () => void;
+  fold?: { open: boolean; onToggle: () => void };
   aside?: React.ReactNode;
   capped?: boolean }) {
   const { height: screen } = useWindowDimensions();
@@ -131,11 +128,11 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, capped = false
   const selected = step?.option ?? picked;
   const onWord = (link: string) => { if (!step) setTapped(current => (current === link ? null : link)); };
   const [view, setView] = useState<BranchView>('matrix');
-  const [beside, setBeside] = useState(besideLayout.get);
   const one = useMemo(() => oneText(card), [card]);
   const matrixOnly = compareMatrixOnly(card) || !!one;
   const tree = view === 'tree' && !read.studio && !matrixOnly;
   const sides = shownAyat(card, selected);
+  const [beside, setBeside] = useState(() => besideLayout.get() || opensBeside(sides));
   const [aroundOn, setAround] = useState(aroundSetting.get);
   const around = aroundOn ? aroundOf(sides) : undefined;
   const written = useMemo(() => writtenLinks(card, selected), [card, selected]);
@@ -158,52 +155,13 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, capped = false
     } else lastTap.current = now;
   };
 
-  const place = (i: 0 | 1, still: boolean, half = false) => {
+  const place = (i: 0 | 1, still: boolean, end?: ReactNode) => {
     const { name } = sideView(card, i, selected, []);
-    return <AyahPlace keys={keysOf(name)} at={readAt(name, sides[i], selected)} read={still ? 'none' : 'tap'} pad={half ? 10 : COMPARE_CARD.padding} style={half && { flex: 1 }} palette={palette} />;
+    return <AyahPlace keys={keysOf(name)} at={readAt(name, sides[i], selected)} read={still ? 'none' : 'tap'} pad={10} aside={end} style={{ flex: 1 }} palette={palette} />;
   };
-  const halves = (still: boolean) => <View style={{ flexDirection: 'row', gap: 2 }}>{place(0, still, true)}{place(1, still, true)}</View>;
+  const halves = (still: boolean, end?: ReactNode) => <View style={{ flexDirection: 'row', gap: 2 }}>{place(0, still)}{place(1, still, end)}</View>;
 
-  const side = (cardSide: CardSide, i: 0 | 1, still: boolean) => {
-    const view = sideView(card, i, selected, folded);
-    const light = (ayah: CardAyah) => lightFor(lit, step, i, ayah.number, onWord, written);
-    const many = card.many && card.many.side === i && !view.refrain;
-    return (
-      <View key={i}>
-        {place(i, still)}
-        <View style={{ ...inner, gap: many ? COMPARE_CARD.optionsGap : COMPARE_CARD.sideGap }}>
-        {view.back && <Text style={{ color: palette.muted, fontSize: COMPARE_CARD.noteSize, textAlign: 'right' }}>قبلُ في السورة</Text>}
-        {view.pieces.map((piece, k) => {
-          switch (piece.kind) {
-            case 'part': return <PartRule key={k} label={piece.label} folded={piece.folded} onToggle={() => toggle(piece.row)} name={partName(cardSide, piece.row)} palette={palette} />;
-            case 'gap': return <Gap key={k} label={piece.label} palette={palette} />;
-            case 'range': return <Text key={k} style={{ color: palette.muted, fontSize: COMPARE_CARD.noteSize, textAlign: 'center' }}>{piece.label}</Text>;
-            case 'dash': return <Rule key={k} dashed color={palette.rule} />;
-            case 'silent': return <Silent key={k} note={silentNote(piece.surah)} palette={palette} />;
-            case 'around': {
-              const ayah = (piece.which === 'before' ? around?.before : around?.after)?.[i];
-              return ayah ? <RunningAyat key={k} ayat={[]} surah={cardSide.surah} {...{ [piece.which]: ayah }} palette={palette} light={() => ({ lit: null })} /> : null;
-            }
-            case 'ayat': {
-              if (piece.option === undefined) return <RunningAyat key={k} ayat={piece.ayat} surah={cardSide.surah} before={piece.before ? around?.before[i] : undefined} after={piece.after ? around?.after[i] : undefined} palette={palette} light={light} />;
-              const row = piece.option;
-              const ayah = piece.ayat[0];
-              return (
-                <Tap key={k} onPress={() => { if (!step && row !== selected) { setPicked(row); setTapped(null); } }} accessibilityRole="button" accessibilityState={{ selected: piece.picked }}
-                  accessibilityLabel={`${surahName(cardSide.surah)} ${num(ayah.number)}`}
-                  style={{ borderRightWidth: COMPARE_CARD.pickBar, borderRightColor: piece.picked ? palette.accent : 'transparent', paddingRight: COMPARE_CARD.pickPad }}>
-                  <AyahText ayah={ayah} surah={cardSide.surah} palette={palette} plain={piece.plain} light={piece.picked ? light(ayah) : undefined} />
-                </Tap>
-              );
-            }
-          }
-        })}
-        </View>
-      </View>
-    );
-  };
-
-  const besideBody = (still: boolean) => {
+  const rowsBody = (still: boolean) => {
     const lane = (cardSide: CardSide, i: 0 | 1, wide = false) => {
       const stretches = cardSide.ayat.reduce<CardAyah[][]>((all, ayah) => {
         const last = all[all.length - 1];
@@ -221,40 +179,47 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, capped = false
     const same = card.sides[0].surah === card.sides[1].surah;
     const twoLanes = (render: (i: 0 | 1) => ReactNode) => (
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <View style={{ flex: 1 }}>{render(0)}</View>
+        <View style={{ flex: 1, gap: 4, paddingBottom: COMPARE_CARD.gap }}>{render(0)}</View>
         {same ? <View style={{ width: 1, overflow: 'hidden' }}><View style={{ flex: 1, width: 3, borderWidth: 1, borderColor: palette.rule, borderStyle: 'dashed' }} /></View>
           : <View style={{ width: 1, backgroundColor: palette.rule }} />}
-        <View style={{ flex: 1 }}>{render(1)}</View>
+        <View style={{ flex: 1, gap: 4, paddingBottom: COMPARE_CARD.gap }}>{render(1)}</View>
       </View>
     );
     const backs = ([0, 1] as const).map(i => sideView(card, i, selected, []).back);
     return <>
       {halves(still)}
-      <View style={{ ...inner, gap: COMPARE_CARD.gap }}>
+      <View style={{ ...inner, gap: beside ? 0 : COMPARE_CARD.gap }}>
       {pickers}
-      {backs.some(Boolean) && <View style={{ flexDirection: 'row', gap: 9 }}>
+      {beside && backs.some(Boolean) && <View style={{ flexDirection: 'row', gap: 9 }}>
         {backs.map((back, i) => <Text key={i} style={{ flex: 1, color: palette.muted, fontSize: COMPARE_CARD.noteSize, textAlign: 'center' }}>{back ? 'قبلُ في السورة' : ''}</Text>)}
       </View>}
       {besideRows(sides).map((row, r) => {
         const shut = !!parts && folded.includes(r);
-        if ('alone' in row) return (
-          <View key={r} style={{ gap: 4 }}>
-            {parts && <StartRule label={partLabel(row.alone.surah, card.sides[row.side].rows![r])} note={aloneNote(row.silent)} folded={shut} onToggle={() => toggle(r)} palette={palette} />}
-            {!shut && lane(row.alone, row.side, true)}
-          </View>
-        );
-        return (
-          <View key={r} style={{ gap: 4 }}>
-            {parts && <View style={{ flexDirection: 'row', gap: 9 }}>
-              {([0, 1] as const).map(i => (
-                <View key={i} style={{ flex: 1 }}>
-                  <StartRule label={partLabel(row.lanes[i].surah, card.sides[i].rows![r])} folded={shut} onToggle={() => toggle(r)} palette={palette} />
-                </View>
-              ))}
-            </View>}
-            {!shut && twoLanes(i => lane(row.lanes[i], i))}
-          </View>
-        );
+        if ('alone' in row) {
+          const { alone, side } = row;
+          const label = partLabel(alone.surah, card.sides[side].rows![r], beside ? '' : ' وحدها');
+          const rule = <StartRule label={beside ? label : `في ${label}`} folded={shut} onToggle={() => toggle(r)} palette={palette} />;
+          return beside
+            ? <View key={r}>{twoLanes(i => i === side && <>{rule}{!shut && lane(alone, side)}</>)}</View>
+            : <View key={r} style={{ gap: 4 }}>{rule}{!shut && lane(alone, side, true)}</View>;
+        }
+        if (!beside) {
+          const [first, second] = parts ? ([0, 1] as const).map(i => partLabel(row.lanes[i].surah, card.sides[i].rows![r])) : row.lanes.map((lane, i) => `${sideLabel(lane)}${backs[i] ? '، قبلُ في السورة' : ''}`);
+          return (
+            <View key={r} style={{ gap: 4 }}>
+              <StartRule label={shut ? `${first}، ${second}` : first} folded={shut} onToggle={parts && (() => toggle(r))} palette={palette} />
+              {!shut && <>
+                {lane(row.lanes[0], 0, true)}
+                <StartRule label={second} palette={palette} />
+                {lane(row.lanes[1], 1, true)}
+              </>}
+            </View>
+          );
+        }
+        return <View key={r}>{twoLanes(i => <>
+          {parts && <StartRule label={partLabel(row.lanes[i].surah, card.sides[i].rows![r])} folded={shut} onToggle={() => toggle(r)} palette={palette} />}
+          {!shut && lane(row.lanes[i], i)}
+        </>)}</View>;
       })}
       </View>
     </>;
@@ -296,10 +261,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, capped = false
       )) : <CompareTree sides={sides} palette={palette} around={around} />}
     </View>
   </>;
-  const bodyOf = (still: boolean) => (one ? oneBody(still) : tree ? treeBody(still) : beside ? besideBody(still) : <>
-    {side(card.sides[0], 0, still)}
-    {side(card.sides[1], 1, still)}
-  </>);
+  const bodyOf = (still: boolean) => (one ? oneBody(still) : tree ? treeBody(still) : rowsBody(still));
   const cardFrame = { backgroundColor: palette.card, borderWidth: COMPARE_CARD.border, borderColor: palette.rule, borderRadius: COMPARE_CARD.radius, overflow: 'hidden' as const };
   const link = card.book ? tanasubLink(card.book) : undefined;
   const sources = useMemo(() => (link ? sourcesOf([tanasubSource(link)]) : []), [link]);
@@ -314,6 +276,12 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, capped = false
     ...(parts ? [] : [{ key: 'around', Icon: UnfoldHorizontal, name: 'ما حولها', label: 'الآيات المحيطة', on: aroundOn, onPress: () => setAround(!aroundOn) }]),
     ...(one ? [] : [{ key: 'studio', Icon: Clapperboard, name: 'التحريك', label: 'التحريك، القراءة', on: false, onPress: read.open }]),
   ];
+  const chevron = <View style={{ justifyContent: 'center', paddingEnd: COMPARE_CARD.padding }}><ChevronDown size={18} color={palette.muted} /></View>;
+  if (fold && !fold.open) return (
+    <Tap onPress={fold.onToggle} accessibilityRole="button" accessibilityState={{ expanded: false }} accessibilityLabel={`افتح مقارنة ${sideLabel(card.sides[0])} و${sideLabel(card.sides[1])}`} style={({ pressed }) => [cardFrame, { opacity: pressed ? 0.6 : 1 }]}>
+      {one ? <AyahPlace keys={one.flatMap(keysOf)} read="none" pad={COMPARE_CARD.padding} aside={chevron} palette={palette} /> : halves(true, chevron)}
+    </Tap>
+  );
   return (
     <View style={{ gap: 4 }}>
       {link && <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right', paddingHorizontal: 6 }}>{TANASUB_KIND}</Text>}
@@ -337,6 +305,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, capped = false
           {saveButton}
           <IconButton name="شارك" Icon={Send} label="شارك" onPress={() => share()} />
           {card.group && <IconButton name="المتشابهات" Icon={FEATURE_ICON.trees} label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: card.group } })} />}
+          {fold && <><View style={{ flex: 1 }} /><IconButton name="اطوِ" Icon={ChevronUp} label="اطوِ البطاقة" onPress={fold.onToggle} expanded /></>}
           {aside ? <><View style={{ flex: 1 }} />{aside}</> : null}
         </View>
       )}
@@ -347,12 +316,3 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside, capped = false
 }
 
 export default memo(CompareCard);
-
-function Rule({ dashed, color }: { dashed?: boolean; color: string }) {
-  if (!dashed) return <View style={{ height: 1, backgroundColor: color }} />;
-  return (
-    <View style={{ height: 1, overflow: 'hidden' }}>
-      <View style={{ height: 3, borderWidth: 1, borderColor: color, borderStyle: 'dashed' }} />
-    </View>
-  );
-}
