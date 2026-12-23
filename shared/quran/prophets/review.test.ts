@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { droppedVerdict, eventPlaceKeys, keptEvents, keptViews, placeKeyOf, type PlaceVerdicts } from './review';
-import { seg, placesOf, type EventView, type StoryEvent } from './story';
+import { droppedVerdict, eventPlaceKeys, keptViews, placeKeyOf, type PlaceVerdicts } from './review';
+import { buildStory, seg, placesOf, type EventView, type StoryEvent } from './story';
 import { STORIES } from './stories';
+import { quranStoryText } from './storyText';
 import data from './verdicts.json';
 
 const verdicts = data.places as PlaceVerdicts;
@@ -20,7 +21,7 @@ describe('story verdicts', () => {
   });
 
   it('never leaves a story without events for readers', () => {
-    for (const [slug, story] of Object.entries(STORIES)) expect(keptEvents(slug, story.events, verdicts).length, slug).toBeGreaterThan(0);
+    for (const [slug, story] of Object.entries(STORIES)) expect(keptViews(slug, buildStory(story.events, quranStoryText), verdicts).length, slug).toBeGreaterThan(0);
   });
 });
 
@@ -34,14 +35,8 @@ describe('hiding dropped dots', () => {
     expect(eventPlaceKeys('x', events[0])).toEqual([{ surah: 7, key: 'x/7:80' }, { surah: 11, key: 'x/11:84' }]);
   });
 
-  it('drops a dot with all its segments, and an event once nothing is left', () => {
-    const cut = keptEvents('x', events, { 'x/7:80': { keep: false, why: '' }, 'x/9:70': { keep: false, why: '', checked: true } });
-    expect(cut).toEqual([{ phase: 0, title: 'one', segments: [seg(11, 84)] }]);
-  });
-
   it('keeps a dropped dot that still has a question for the owner', () => {
     expect(droppedVerdict({ keep: false, why: '', ask: 'owner: discuss' })).toBe(false);
-    expect(keptEvents('x', events, { 'x/9:70': { keep: false, why: '', ask: 'owner: discuss' } })).toHaveLength(2);
   });
 
   it('cuts the built story the same way, recounting ayat and numbering events again', () => {

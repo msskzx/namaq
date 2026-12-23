@@ -16,7 +16,6 @@ export function counting(state: Counting, event: CountEvent): Counting {
 }
 
 export const countOf = (state: Counting, id: string) => (state?.done[id] ?? (state?.id === id ? state.count : 0));
-export const isDone = (state: Counting, id: string) => !!state && id in state.done;
 
 export type SaidToday = { day: string; counts: Readonly<Record<string, { n: number; of: number }>> };
 

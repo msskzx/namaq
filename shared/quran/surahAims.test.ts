@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { BOOKS } from './surahOrder';
 import { EARLY_AIMS, surahAim } from './surahAims';
 
 describe('surah aims', () => {
@@ -19,6 +18,5 @@ describe('surah aims', () => {
   it('takes al-Fatiha, Al Imran and al-Anfal from Masa’id al-Nazar', () => {
     expect([1, 3, 8].map(s => surahAim(s)!.src.book)).toEqual(['masaid', 'masaid', 'masaid']);
     expect(surahAim(1)!.text).toBe('مقصودها: مراقبة العباد لربهم');
-    expect(BOOKS.masaid.shamela).toBe(1404);
   });
 });

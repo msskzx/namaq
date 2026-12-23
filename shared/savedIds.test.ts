@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { LIST_KINDS, type ListKind } from './homeFeed';
 import { SAMPLE } from './savedIds.fixture';
-import { feedCardOf, feedSaveId, PAGE_KINDS, readerParagraphId, saveId, savedCardOf, savedRef, type PageKind } from './savedIds';
+import { feedSaveId, PAGE_KINDS, readerParagraphId, saveId, savedCardOf, savedRef, type PageKind } from './savedIds';
 
 
 describe('saved ids', () => {
   it('a card saved anywhere comes back as a card drawing the same thing', () => {
     for (const kind of LIST_KINDS) {
       const id = feedSaveId(kind, SAMPLE[kind]);
-      const card = feedCardOf(id);
+      const card = savedCardOf(id);
       expect(card, `${kind} ${id}`).not.toBeNull();
       expect(card!.item, kind).toBe(SAMPLE[kind]);
-      expect(feedSaveId(card!.kind, card!.item), kind).toBe(id);
+      expect(saveId(card!.kind, card!.item), kind).toBe(id);
     }
   });
 
@@ -25,10 +25,9 @@ describe('saved ids', () => {
   });
 
   it('keeps a book reader paragraph apart from the tafsir card of an ayah', () => {
-    expect(feedCardOf(readerParagraphId('sadi', 2, 14))).toBeNull();
     expect(savedCardOf(readerParagraphId('sadi', 2, 14))).toEqual({ kind: 'paragraph', item: 'sadi:p2.14' });
     expect(savedCardOf(feedSaveId('note-tafsir', '2:255'))).toEqual({ kind: 'note-tafsir', item: '2:255' });
-    expect(feedCardOf('ayah:2:255')).toBeNull();
+    expect(savedCardOf('ayah:2:255')).toBeNull();
     expect(savedRef('not-a-type:x')).toBeNull();
   });
 });

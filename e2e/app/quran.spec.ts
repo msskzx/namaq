@@ -3,6 +3,7 @@ import { closeSource, expect, mushafAt, onScreen, open, openSource, readerPage, 
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { nowPage } from '../../mobile/src/lib/later';
+import { DARK_SEA_KEY, darkSeaTitle } from '../../shared/quran/scenes/darkSea';
 import { surahTopicsOf } from '../../shared/quran/surahTopics';
 
 // «قصص الأنبياء» waits for release 2 (owner, 2026-12-08, #1518): its tile shows only on the branch that ships the page.
@@ -86,7 +87,7 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
   test.setTimeout(90_000);
   await open(page, '/scenes');
   await expect(page.getByText(/وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ.*جامع البيان ١٧\/٣٢٩/)).toBeVisible();
-  await page.getByRole('link', { name: /^افتح مشهد (?!الرحمن|عُمَرُ)/ }).click();
+  await page.getByRole('link', { name: `افتح مشهد ${darkSeaTitle(S(Number(DARK_SEA_KEY.split(':')[0])))}` }).click();
   await expect(page).toHaveURL(/\/scene/);
   await expect(page.getByRole('button', { name: /^استمع إلى/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'شغّل' })).toHaveCount(0);

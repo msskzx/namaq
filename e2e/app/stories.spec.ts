@@ -1,9 +1,13 @@
 import { expect, innerHeight, open, shown, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { stories, openContent } from '../phoneContent';
-import { storyOrder, storyPages } from '../../shared/stories/pages';
+import { CHAPTER_BATTLE } from '../../shared/stories/chapterBattles';
+import { allPage, storyOrder, storyPages } from '../../shared/stories/pages';
+import { drawnReport, rangeName } from '../../shared/stories/story';
 
 test.beforeAll(async () => { await openContent(); });
+
+const dimad = () => stories.find(story => story.slug === 'islam-of-dimad')!;
 
 test('a page turn keeps the words of a speech bubble and the plain report together', async ({ page }) => {
   await open(page, '/story?slug=islam-of-abu-dharr');
@@ -15,35 +19,39 @@ test('a page turn keeps the words of a speech bubble and the plain report togeth
   }
 });
 
-test('the tarajim tab lists the sira stories, and Utbah\'s opens whole with Fussilat 1-13 and the other reports folded', async ({ page }) => {
+test('the tarajim tab lists the sira stories, and one opens whole with its ayat and its other reports', async ({ page }) => {
+  // Any story printed as text, told by more than one report and holding ayat; the words looked for are read from the story itself.
+  const story = stories.find(({ reports, ayat }) => reports.length > 1 && ayat.length > 0 && !drawnReport(reports[0]))!;
+  const [report, ...others] = story.reports;
+  const [recited] = story.ayat;
+  const opening = (text: string) => text.trim().split(/\s+/).slice(0, 4).join(' ');
   await open(page, '/');
   await tab(page, 'التراجم').click();
   await page.getByRole('link', { name: 'قصص السيرة' }).click();
   await expect(page.getByRole('textbox', { name: 'ابحث في قصص السيرة' }).filter({ visible: true })).toBeVisible();
   // The page opens on «الكل», a card for each of al-Bukhari's chapters; a card opens its chapter's stories (owner, 2026-12-23).
-  await page.getByRole('link', { name: 'أذى المشركين بمكة' }).first().click();
+  await page.getByRole('link', { name: story.chapter }).first().click();
   await expect(page).toHaveURL(/\/story-chapter\?name=/);
-  await page.getByRole('link', { name: 'عتبة بن ربيعة يعرض على النبي ﷺ' }).filter({ visible: true }).first().click();
-  await expect(page).toHaveURL(/\/story\?slug=utbah-offers-and-hears-fussilat$/);
-  await expect(page.getByRole('heading', { name: 'عتبة بن ربيعة يعرض على النبي ﷺ' })).toBeVisible();
+  await page.getByRole('link', { name: story.name }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/story\\?slug=${story.slug}$`));
+  await expect(page.getByRole('heading', { name: story.name })).toBeVisible();
   // The home tab stays drawn under this page, hidden from VoiceOver, and its feed shows reports from the stories and battles
   // on some days, so the report checks read only the shown page.
-  await expect(shown(page.getByText('عن جابر بن عبد الله', { exact: false }))).toBeVisible();
-  await expect(shown(page.getByText('فأمسك عتبة على فيه', { exact: false }))).toBeVisible();
+  for (const moment of report.moments) await expect(shown(page.getByText(opening(moment.text), { exact: false })).first()).toBeVisible();
   // The ayat he recited show at first, and fold.
-  const ayat = page.getByRole('button', { name: /^ما قرأه في رواية جابر: / });
+  const ayat = page.getByRole('button', { name: `${recited.label}: ${rangeName(recited.from, recited.to)}` });
   await expect(ayat).toHaveAttribute('aria-expanded', 'true');
-  await expect(shown(page.getByText('وفي رواية محمد بن كعب القرظي', { exact: false }))).toBeVisible();
+  for (const other of recited.others ?? []) await expect(shown(page.getByText(opening(other.text), { exact: false })).first()).toBeVisible();
   // The other reports show open under their heading, drawn outside the book's text (owner, 2026-12-12).
-  await expect(page.getByRole('heading', { name: 'روايات أخرى في الكتاب' })).toBeVisible();
-  await expect(shown(page.getByText('لما أسلم حمزة', { exact: false }))).toBeVisible();
+  await expect(page.getByRole('heading', { name: others.length === 1 ? 'رواية أخرى في الكتاب' : 'روايات أخرى في الكتاب' })).toBeVisible();
+  for (const other of others) await expect(shown(page.getByText(opening(other.moments[0].text), { exact: false })).first()).toBeVisible();
 });
 
 // Owner, 2026-11-21: a story whose speakers a book names is drawn as a conversation («الرسم»), each saying in its
 // speaker's bubble in his colour, with no name over it (owner, 2026-12-02: colour only, the chips name them); «النص» is the
 // source's text as printed. Owner, 2026-12-02: the chain is never cut, so both show it whole, before the story.
 test('Dimad\'s story is drawn by speaker under its whole chain, and «النص» shows it as Muslim prints it', async ({ page }) => {
-  const report = stories.find(story => story.slug === 'islam-of-dimad')!.reports[0];
+  const report = dimad().reports[0];
   const chain = report.isnad!.slice(0, 30);
   const saying = report.moments.flatMap(moment => moment.turns ?? []).find(turn => turn.speaker?.name === 'ضماد')!.text;
   await open(page, '/story?slug=islam-of-dimad');
@@ -103,7 +111,7 @@ test.describe('with Reduce Motion on', () => {
 
 test('a drawn story is shared as several pictures', async ({ page }) => {
   await open(page, '/story?slug=islam-of-dimad');
-  await page.getByRole('button', { name: 'شارك إسلام ضماد الأزدي' }).click();
+  await page.getByRole('button', { name: `شارك ${dimad().name}` }).click();
   const pictures = page.getByRole('tab', { name: /^الصورة / });
   await expect(pictures.first()).toBeVisible({ timeout: 20_000 });
   expect(await pictures.count()).toBeGreaterThan(1);
@@ -139,7 +147,7 @@ test('the years\' line moves with the swipe, and the years hide on the way down'
   await pager.evaluate(div => { const held = div as HTMLElement; held.scrollLeft -= held.clientWidth / 2; });
   await expect.poll(async () => Math.abs(await line() - await from(0))).toBeLessThan(2);
 
-  const read = (by: number) => page.getByText('أذى المشركين بمكة').filter({ visible: true }).first().evaluate((row, step) => {
+  const read = (by: number) => page.getByText(allPage(stories).chapters[0].name).filter({ visible: true }).first().evaluate((row, step) => {
     let scroller = row.parentElement!;
     while (!(scroller.scrollHeight > scroller.clientHeight + 100 && getComputedStyle(scroller).overflowY === 'auto')) scroller = scroller.parentElement!;
     scroller.scrollTop += step;
@@ -152,15 +160,17 @@ test('the years\' line moves with the swipe, and the years hide on the way down'
 });
 
 test('a chapter of one story opens the story itself', async ({ page }) => {
+  const { name, stories: [only] } = allPage(stories).chapters.find(chapter => chapter.stories.length === 1)!;
   await open(page, '/stories');
-  await page.getByRole('link', { name: 'انشقاق القمر' }).filter({ visible: true }).first().click();
-  await expect(page).toHaveURL(/\/story\?slug=/);
+  await page.getByRole('link', { name }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/story\\?slug=${only.slug}$`));
 });
 
 test('a battle\'s chapter opens the battle\'s page', async ({ page }) => {
-  await open(page, `/story-chapter?name=${encodeURIComponent('غزوة بدر')}`);
+  const { name } = allPage(stories).chapters.find(chapter => chapter.name in CHAPTER_BATTLE)!;
+  await open(page, `/story-chapter?name=${encodeURIComponent(name)}`);
   await page.getByRole('button', { name: 'صفحة الغزوة' }).click();
-  await expect(page).toHaveURL(/\/battle\?slug=badr$/);
+  await expect(page).toHaveURL(new RegExp(`/battle\\?slug=${CHAPTER_BATTLE[name]}$`));
 });
 
 // Owner, 2026-12-12: «احفظ» sits before «شارك» on every card, and what a page saves «مدونتي» draws as that kind's card.
@@ -169,12 +179,12 @@ test('a story saved from its page comes up in «مدونتي»', async ({ page }
   await page.getByRole('button', { name: 'احفظ البطاقة' }).first().click();
   await expect(page.getByRole('button', { name: 'أزلها من المحفوظات' }).first()).toBeVisible();
   await open(page, '/library');
-  await expect(page.getByText('إسلام ضماد الأزدي').first()).toBeVisible();
+  await expect(page.getByText(dimad().name).first()).toBeVisible();
 });
 
 // One home per content (owner, 2026-12-18; go 2026-12-20): a story told by a Sahih report stops at the card cap, and «افتح» goes to the report's home, the Sahih hadith page.
 test('a story\'s Sahih report is capped and opens the Sahih page', async ({ page }) => {
-  const report = stories.find(story => story.slug === 'islam-of-dimad')!.reports[0];
+  const report = dimad().reports[0];
   await open(page, '/story?slug=islam-of-dimad');
   const go = page.getByRole('button', { name: `افتح ${report.cite}`, exact: true }).first();
   await go.scrollIntoViewIfNeeded();

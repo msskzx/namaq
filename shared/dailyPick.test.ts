@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyIndex, dailyTree, dayNumber } from './dailyPick';
+import { dailyIndex, dayNumber, feedTrees } from './dailyPick';
 
 describe('daily pick', () => {
   it('is one number for the whole local day', () => {
@@ -12,11 +12,9 @@ describe('daily pick', () => {
     expect(dailyIndex(5, 0)).toBe(-1);
   });
 
-  it('picks a mid-sized tree, the same all day', () => {
+  it('gives the feed only mid-sized trees, counting an ayah once', () => {
     const keys = (n: number) => Array.from({ length: n }, (_, i) => `1:${i + 1}`);
-    const pieces = [{ keys: keys(2) }, { keys: keys(3) }, { keys: keys(9) }, { keys: keys(8) }];
-    for (let day = 0; day < 20; day++) expect([3, 8]).toContain(dailyTree(pieces, day)!.keys.length);
-    expect(dailyTree(pieces, 4)).toBe(dailyTree(pieces, 4));
-    expect(dailyTree([{ keys: keys(2) }], 1)).toBeUndefined();
+    const sizes = [2, 3, 8, 9].map(n => ({ keys: keys(n) }));
+    expect(feedTrees([...sizes, { keys: [...keys(2), ...keys(2)] }])).toEqual([sizes[1], sizes[2]]);
   });
 });
