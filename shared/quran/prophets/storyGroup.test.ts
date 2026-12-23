@@ -11,4 +11,12 @@ describe('the prophets card', () => {
       expect(count).toBeLessThanOrEqual(STORY_CARD_EVENTS);
     }
   });
+
+  it('leaves out only the parts of a story with one event or too many', () => {
+    const taken = new Set(STORY_GROUPS.map(({ slug, phase }) => `${slug}/${phase}`));
+    for (const [slug, story] of Object.entries(STORIES)) story.phases.forEach((_, phase) => {
+      const count = story.events.filter(event => event.phase === phase).length;
+      if (!taken.has(`${slug}/${phase}`)) expect(count < 2 || count > STORY_CARD_EVENTS, `${slug}/${phase}`).toBe(true);
+    });
+  });
 });

@@ -11,7 +11,7 @@ describe('daily pair', () => {
   });
 
   it('changes from day to day', () => {
-    const ids = new Set(Array.from({ length: 14 }, (_, i) => dailyPair(new Date(2026, 10, 1 + i))?.id));
-    expect(ids.size).toBeGreaterThan(1);
+    const ids = Array.from({ length: 14 }, (_, i) => dailyPair(new Date(2026, 10, 1 + i))!.id);
+    expect(ids.filter((id, i) => id === ids[i - 1])).toEqual([]);
   });
 });

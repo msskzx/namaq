@@ -48,6 +48,7 @@ describe('hiding dropped dots', () => {
     ];
     const cut = keptViews('x', built, { 'x/9:70': { keep: false, why: '' }, 'x/11:84': { keep: false, why: '' } });
     expect(cut.map(e => [e.n, e.title, e.count, e.segments.map(g => g.surah)])).toEqual([[1, 'one', 2, [7]]]);
+    expect(keptViews('x', built, { 'x/9:70': { keep: false, why: '', ask: 'owner: discuss' } })).toEqual(built);
     expect(placesOf(built[1]).map(p => placeKeyOf('x', p))).toEqual(['x/7:85', 'x/11:84']);
   });
 });

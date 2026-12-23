@@ -16,8 +16,8 @@ describe('oaths', () => {
     }
   });
 
-  it('names who swears in every oath quoted from others', () => {
-    expect(OTHER_OATHS.length).toBeGreaterThan(0);
+  it('holds the 12 oaths quoted from others, each with who swears', () => {
+    expect(OTHER_OATHS).toHaveLength(12);
     expect(OTHER_OATHS.filter(o => !o.who)).toEqual([]);
   });
 

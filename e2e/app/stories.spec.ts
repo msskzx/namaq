@@ -20,8 +20,8 @@ test('a page turn keeps the words of a speech bubble and the plain report togeth
 });
 
 test('the tarajim tab lists the sira stories, and one opens whole with its ayat and its other reports', async ({ page }) => {
-  // Any story printed as text, told by more than one report and holding ayat; the words looked for are read from the story itself.
-  const story = stories.find(({ reports, ayat }) => reports.length > 1 && ayat.length > 0 && !drawnReport(reports[0]))!;
+  // Any story printed as text, told by more than one report, whose first ayat a second narration also tells of; the words looked for are read from the story itself.
+  const story = stories.find(({ reports, ayat }) => reports.length > 1 && !!ayat[0]?.others?.length && !drawnReport(reports[0]))!;
   const [report, ...others] = story.reports;
   const [recited] = story.ayat;
   const opening = (text: string) => text.trim().split(/\s+/).slice(0, 4).join(' ');
@@ -41,7 +41,7 @@ test('the tarajim tab lists the sira stories, and one opens whole with its ayat 
   // The ayat he recited show at first, and fold.
   const ayat = page.getByRole('button', { name: `${recited.label}: ${rangeName(recited.from, recited.to)}` });
   await expect(ayat).toHaveAttribute('aria-expanded', 'true');
-  for (const other of recited.others ?? []) await expect(shown(page.getByText(opening(other.text), { exact: false })).first()).toBeVisible();
+  for (const other of recited.others!) await expect(shown(page.getByText(opening(other.text), { exact: false })).first()).toBeVisible();
   // The other reports show open under their heading, drawn outside the book's text (owner, 2026-12-12).
   await expect(page.getByRole('heading', { name: others.length === 1 ? 'رواية أخرى في الكتاب' : 'روايات أخرى في الكتاب' })).toBeVisible();
   for (const other of others) await expect(shown(page.getByText(opening(other.moments[0].text), { exact: false })).first()).toBeVisible();
