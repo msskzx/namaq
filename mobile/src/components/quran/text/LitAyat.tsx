@@ -12,9 +12,9 @@ type LitAyah = { key?: string; words: string[]; lit: [number, number][]; number?
 const runMenu = (menu: AyahMenuKeys, run: LitAyah[]): AyahMenuKeys =>
   menu === false ? false : run.flatMap(ayah => (ayah.key ? [ayah.key] : []));
 
-function Flow({ ayat, menu, palette }: { ayat: LitAyah[]; menu: AyahMenuKeys; palette: Palette }) {
+function Flow({ ayat, menu, lines, palette }: { ayat: LitAyah[]; menu: AyahMenuKeys; lines?: number; palette: Palette }) {
   return (
-    <AyahFlow color={palette.ink} menu={menu}>
+    <AyahFlow color={palette.ink} menu={menu} lines={lines} fades={!!lines}>
       {ayat.map((ayah, k) => ayah.words.map((word, i) => (
         <AyahWords key={`${k}/${i}`} place={ayah.key && menu !== false ? { key: ayah.key, word: i } : undefined} lit={ayah.lit.some(([from, to]) => i >= from && i <= to)} forgot={ayah.forgot?.(i)}>{`${k || i ? ' ' : ''}${word}`}</AyahWords>
       )).concat(ayah.number !== undefined ? [<AyahWords key={`${k}#`} saved={ayah.saved}>{` ${num(ayah.number)}`}</AyahWords>] : []))}
@@ -22,11 +22,11 @@ function Flow({ ayat, menu, palette }: { ayat: LitAyah[]; menu: AyahMenuKeys; pa
   );
 }
 
-export default function LitAyat({ ayat, menu, named = false, read = 'none', readLabel, note, edge = 0, onOpen, palette }: { ayat: LitAyah[];
-  menu: AyahMenuKeys; named?: boolean; read?: 'tap' | 'none'; readLabel?: (keys: string[]) => string; note?: string; edge?: number; onOpen?: { onPress: () => void; hint: string }; palette: Palette }) {
+export default function LitAyat({ ayat, menu, named = false, read = 'none', readLabel, note, edge = 0, lines, onOpen, palette }: { ayat: LitAyah[];
+  menu: AyahMenuKeys; named?: boolean; read?: 'tap' | 'none'; readLabel?: (keys: string[]) => string; note?: string; edge?: number; lines?: number; onOpen?: { onPress: () => void; hint: string }; palette: Palette }) {
   const runs = ayahRuns(ayat, ayah => ayah.key);
   const flow = (run: LitAyah[], keys: AyahMenuKeys) => {
-    const text = <Flow ayat={run} menu={keys} palette={palette} />;
+    const text = <Flow ayat={run} menu={keys} lines={lines} palette={palette} />;
     return onOpen ? <OpenPart {...onOpen}>{text}</OpenPart> : text;
   };
   if (runs.length === 1 && !named) return flow(ayat, menu);

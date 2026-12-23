@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breakLines, landingPage, MAX_ZOOM, settleZoom } from './pageZoom';
+import { breakLines, landingPage, linesAround, MAX_ZOOM, settleZoom } from './pageZoom';
 
 describe('mushaf text size', () => {
   it('snaps a pinch near the printed page back to it and stops at the biggest size', () => {
@@ -14,6 +14,20 @@ describe('mushaf text size', () => {
     expect(breakLines([30, 30, 30], 100, 5)).toEqual([0]);
     expect(breakLines([40, 120, 40], 100, 5)).toEqual([0, 1, 2]);
     expect(breakLines([], 100, 5)).toEqual([]);
+  });
+
+  it('cuts a text to a few lines with the marked line in none of the faded ones', () => {
+    const shown = 3;
+    for (let lines = shown + 1; lines < 20; lines += 1) {
+      for (let line = 0; line < lines; line += 1) {
+        const top = linesAround(line, lines, shown);
+        const bottom = top + shown - 1;
+        expect(line).toBeGreaterThanOrEqual(top > 0 ? top + 1 : top);
+        expect(line).toBeLessThanOrEqual(bottom < lines - 1 ? bottom - 1 : bottom);
+        expect(top).toBeGreaterThanOrEqual(0);
+        expect(bottom).toBeLessThan(lines);
+      }
+    }
   });
 
   it('turns the page only on a far drag or a flick, and not past the ends', () => {

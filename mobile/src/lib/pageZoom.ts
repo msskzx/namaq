@@ -23,6 +23,8 @@ export function breakLines(widths: number[], width: number, gap: number) {
   return starts;
 }
 
+export const linesAround = (line: number, lines: number, shown: number) => Math.max(0, Math.min(line - Math.floor(shown / 2), lines - shown));
+
 export function landingPage(at: number, moved: number, velocity: number, width: number, count: number) {
   'worklet';
   const flick = Math.abs(velocity) > 500;

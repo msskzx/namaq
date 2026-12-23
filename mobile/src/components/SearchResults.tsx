@@ -2,7 +2,6 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { Pressable, View } from 'react-native';
 import { ArrowLeftRight, ChevronDown, ChevronLeft, HandHeart, History, List, NotebookPen, ScrollText, TextSearch, type LucideProps } from 'lucide-react-native';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
-import { mukhtarHead } from '@shared/lexicon/mukhtar';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Preserved from '@/ui/Preserved';
@@ -10,8 +9,9 @@ import Card from '@/ui/Card';
 import TapRow from '@/ui/TapRow';
 import TreeIcon from '@/components/TreeIcon';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
-import AyahPlace from '@/components/quran/text/AyahPlace';
+import AyahPlace, { PLACE_HEIGHT, PlaceBand } from '@/components/quran/text/AyahPlace';
 import LitAyat from '@/components/quran/text/LitAyat';
+import { SETS } from '@/components/SearchSets';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { surahName } from '@/lib/compare';
 import { GROUP_MAX, searchApp, warmSearch, type AppGroup as SearchGroup, type AppHit as SearchHit, type AppKind as SearchKind } from '@/lib/searchAll';
@@ -19,13 +19,13 @@ import { openDhikr } from '@/lib/adhkar';
 import { bookState, useBooks } from '@/lib/books';
 import { dhikrById, dhikrSaying } from '@shared/adhkar';
 import { tuhfaHalves, tuhfaVerse } from '@shared/tajwid/tuhfaText';
-import { storyChapterOf } from '@/lib/stories';
-import { openIntent as go, openMushaf, openProphetStory, goTo, openPerson, openBattle, openStory, openSahih, openWay, chapterWay, pushPage } from '@/lib/ways';
+import { openIntent as go, openMushaf, openProphetStory, goTo, openSahih, pushPage } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useAfter } from '@/lib/hooks/useAfter';
 import { useDebounced } from '@/lib/hooks/useDebounced';
 
 export const GROUP_SHOWN = 3;
+const AYAH_LINES = 3;
 
 export const GROUPS: Record<SearchKind, { title: string; Icon: (props: LucideProps) => React.ReactNode }> = {
   surah: { title: 'السور', Icon: List },
@@ -52,33 +52,28 @@ export const GROUPS: Record<SearchKind, { title: string; Icon: (props: LucidePro
 
 const ayahLabel = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return `${surahName(surah)} ${num(ayah)}`; };
 
-function HitRow({ hit, palette, onPick }: { hit: SearchHit; palette: Palette; onPick?: () => void }) {
+type RowHit = Exclude<SearchHit, { kind: keyof typeof SETS }>;
+
+const isRow = (hit: SearchHit): hit is RowHit => !(hit.kind in SETS);
+
+function Hits({ kind, hits, ...given }: { kind: SearchKind; hits: SearchHit[]; onPick?: () => void; palette: Palette }) {
+  const Set = kind in SETS ? SETS[kind as keyof typeof SETS] : undefined;
+  return Set ? <Set hits={hits} {...given} /> : hits.filter(isRow).map(hit => <HitRow key={hitKey(hit)} hit={hit} {...given} />);
+}
+
+function HitRow({ hit, palette, onPick }: { hit: RowHit; palette: Palette; onPick?: () => void }) {
   const act = (run: () => void) => () => { onPick?.(); run(); };
   const row = { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 6, paddingVertical: 6, borderBottomWidth: 1, borderColor: `${palette.rule}60` } as const;
   const pressed = (on: boolean) => (on ? { backgroundColor: palette.paperDeep } : null);
   switch (hit.kind) {
-    case 'surah':
-      return (
-        <Pressable onPress={act(() => openMushaf(`${hit.number}:1`))} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
-          <Text style={{ width: 30, color: palette.muted, fontSize: 13, textAlign: 'center' }}>{num(hit.number)}</Text>
-          <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{hit.name}</Text>
-        </Pressable>
-      );
     case 'ayah':
       return (
         <Card palette={palette} pad={0} clip onPress={act(() => openMushaf(hit.key, { from: hit.from, to: hit.to }))} accessibilityRole="link" accessibilityHint="يفتح المصحف" style={{ marginBottom: 8 }}>
           <AyahPlace keys={[hit.key]} read="cue" pad={12} palette={palette} />
           <View style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
-            <LitAyat ayat={[{ key: hit.key, words: hit.words, lit: [[hit.from, hit.to]], number: Number(hit.key.split(':')[1]) }]} menu={hit.key} palette={palette} />
+            <LitAyat ayat={[{ key: hit.key, words: hit.words, lit: [[hit.from, hit.to]], number: Number(hit.key.split(':')[1]) }]} menu={hit.key} lines={AYAH_LINES} palette={palette} />
           </View>
         </Card>
-      );
-    case 'word':
-      return (
-        <Pressable onPress={act(() => goTo({ pathname: '/word', params: { ids: String(hit.id) } }))} accessibilityRole="link" accessibilityLabel={`${hit.name}، ${num(hit.count)} مرة`} style={({ pressed: on }) => [row, pressed(on)]}>
-          <QuranWord look={{ color: palette.ink }} place={{ flex: 1, textAlign: 'right' }}>{hit.name}</QuranWord>
-          <Text style={{ color: palette.muted, fontSize: 16 }}>{num(hit.count)}</Text>
-        </Pressable>
       );
     case 'tree':
       return (
@@ -92,32 +87,25 @@ function HitRow({ hit, palette, onPick }: { hit: SearchHit; palette: Palette; on
           <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{hit.title}</Text>
         </Pressable>
       );
-    case 'event': case 'sira':
+    case 'event':
       return (
-        <Pressable accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]} onPress={act(() => (hit.kind === 'event'
-          ? openProphetStory(hit.slug, hit.event)
-          : hit.slug ? openStory(hit.slug) : openWay(chapterWay(storyChapterOf(hit.chapter!)!))))}>
+        <Pressable accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]} onPress={act(() => openProphetStory(hit.slug, hit.event))}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{hit.title}</Text>
-          <Text style={{ color: palette.muted, fontSize: 13 }}>{hit.kind === 'event' ? hit.prophet : hit.chapter ? 'باب' : ''}</Text>
+          <Text style={{ color: palette.muted, fontSize: 13 }}>{hit.prophet}</Text>
         </Pressable>
-      );
-    case 'person': case 'battle':
-      return (
-        <TapRow role="link" style={row} onPress={act(() => (hit.kind === 'person' ? openPerson(hit.slug) : openBattle(hit.slug)))}>
-          <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{hit.name}</Text>
-          {hit.line ? <Text numberOfLines={1} style={{ flexShrink: 1, maxWidth: '50%', color: palette.muted, fontSize: 13, textAlign: 'left' }}>{hit.line}</Text> : null}
-        </TapRow>
       );
     case 'hadith':
       return (
-        <TapRow role="link" style={row} onPress={act(() => (hit.book === 'forty'
+        <Card palette={palette} pad={0} clip accessibilityRole="link" style={{ marginBottom: 8 }} onPress={act(() => (hit.book === 'forty'
           ? goTo({ pathname: '/hadith-forty', params: { n: String(hit.n) } })
           : hit.n ? openSahih(hit.book, hit.n) : goTo({ pathname: '/hadith-kitab', params: { book: hit.book, kitab: String(hit.kitab) } })))}>
-          <View style={{ flex: 1, gap: 2 }}>
-            {hit.title ? <Preserved passage={hit.title} quran={palette.quote} lines={2} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} /> : null}
-            <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{hit.place}</Text>
-          </View>
-        </TapRow>
+          <PlaceBand style={{ alignItems: 'center', minHeight: PLACE_HEIGHT, paddingHorizontal: 12, paddingVertical: 6 }} palette={palette}>
+            <Text style={{ flex: 1, color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>{hit.place}</Text>
+          </PlaceBand>
+          {hit.title ? <View style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
+            <Preserved passage={hit.title} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }} />
+          </View> : null}
+        </Card>
       );
     case 'tuhfa': {
       const verse = tuhfaVerse(hit.verse);
@@ -163,14 +151,6 @@ function HitRow({ hit, palette, onPick }: { hit: SearchHit; palette: Palette; on
           <Text style={{ color: palette.muted, fontSize: 13 }}>{ayahLabel(hit.key)}</Text>
         </TapRow>
       );
-    case 'lexicon':
-      return (
-        <TapRow role="link" style={row} onPress={act(() => goTo({ pathname: '/lexicon-entry', params: { at: String(hit.at) } }))}>
-          <View style={{ flex: 1 }}>
-            <Preserved passage={mukhtarHead(hit.at)} quran={palette.quote} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right', writingDirection: 'rtl' }} />
-          </View>
-        </TapRow>
-      );
     case 'note':
       return (
         <Pressable onPress={act(() => openMushaf(hit.key))} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
@@ -183,19 +163,14 @@ function HitRow({ hit, palette, onPick }: { hit: SearchHit; palette: Palette; on
   }
 }
 
-const hitKey = (hit: SearchHit) => {
+const hitKey = (hit: RowHit) => {
   switch (hit.kind) {
-    case 'surah': return `s${hit.number}`;
     case 'ayah': case 'note': return `${hit.kind}${hit.key}`;
-    case 'word': return `w${hit.id}`;
     case 'tree': return `t${hit.id}`;
     case 'compare': return `c${hit.a}:${hit.b}`;
     case 'event': return `e${hit.slug}${hit.event}`;
-    case 'sira': return `q${hit.slug ?? hit.chapter}`;
     case 'tuhfa': return `v${hit.verse}`;
     case 'adhkar': return `d${hit.id}`;
-    case 'person': return `p${hit.slug}`;
-    case 'battle': return `b${hit.slug}`;
     case 'hadith': return `h${hit.book}${hit.n}:${hit.kitab ?? ''}:${hit.bab ?? ''}`;
     case 'balagha': return `g${hit.name}`;
     case 'mustalah': return `m${hit.name}`;
@@ -203,7 +178,6 @@ const hitKey = (hit: SearchHit) => {
     case 'opening': return `o${hit.id}`;
     case 'oath': return `a${hit.id}`;
     case 'scene': return `x${hit.id}`;
-    case 'lexicon': return `l${hit.at}`;
   }
 };
 
@@ -242,7 +216,7 @@ export function SearchResults({ groups, open, onOpen, onPick, palette }: {
               </View>
               {open ? <ChevronDown size={22} color={palette.ink} /> : more ? <ChevronLeft size={22} color={palette.ink} /> : null}
             </Pressable>
-            {shown.map(hit => <HitRow key={hitKey(hit)} hit={hit} palette={palette} onPick={onPick} />)}
+            <Hits kind={group.kind} hits={shown} onPick={onPick} palette={palette} />
             {open && group.hits.length > GROUP_MAX && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'center', marginTop: 6 }}>{`أول ${num(GROUP_MAX)} نتيجة، زد كلمة لتضييق البحث.`}</Text>}
           </View>
         );
