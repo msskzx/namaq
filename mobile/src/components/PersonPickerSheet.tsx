@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Sheet from '@/ui/Sheet';
-import { PersonPickRows } from '@/components/tarajim/PersonRows';
+import PersonPickRows from '@/components/tarajim/PersonPickRows';
 import { SearchField } from '@/ui/Field';
 import { useMoreOnScroll } from '@/lib/hooks/useMoreOnScroll';
 import type { Palette } from '@/lib/theme';

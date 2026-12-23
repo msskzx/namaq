@@ -122,6 +122,7 @@ export const personWay = (slug: string): Way => ({ pathname: '/person', params: 
 export const battleWay = (slug: string): Way => ({ pathname: '/battle', params: { slug } });
 export const storyWay = (slug: string): Way => ({ pathname: '/story', params: { slug } });
 export const chapterWay = ({ name, stories }: StoryChapter): Way => (stories.length === 1 ? storyWay(stories[0].slug) : { pathname: '/story-chapter', params: { name } });
+export const groupWay = (title: string): Way => ({ pathname: '/people', params: { title } });
 export const pageWay = (pathname: string): Way => ({ pathname, params: {} });
 export const sahihWay = (book: SahihSlug, n: number): Way => ({ pathname: '/hadith-sahih', params: { book, n: String(n) } });
 export const fortyWay = (n: number): Way => ({ pathname: '/hadith-forty', params: { n: String(n) } });

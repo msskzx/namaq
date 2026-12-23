@@ -1,8 +1,6 @@
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { CHAPTER_ART } from '@/lib/palette';
 
-export const SCENE_SHAPE = 200 / 112;
-
 export default function ChapterScene() {
   return (
     <Svg width="100%" height="100%" viewBox="0 0 200 112" preserveAspectRatio="xMidYMax slice" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

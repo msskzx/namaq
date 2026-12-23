@@ -3,31 +3,12 @@ import Svg, { G, Path, Rect } from 'react-native-svg';
 import { Tap } from '@/ui/Tap';
 import { Text } from '@/ui/Text';
 import { COVER_ART } from '@/lib/theme';
+import { placeLines } from '@/lib/nastaliq';
 import titles from '@/lib/coverTitles.json';
 
 export const COVER_SHAPE = 1.46;
-const EM = 1000;
-const JOINING = 0.72;
 const LARGEST = 46;
 const LINE_GAP = 4;
-const joins = (line: string) => /^(في|عن|لكل) /.test(line);
-
-type Drawn = { outline: string; box: number[] };
-const DRAWN: Readonly<Record<string, Drawn>> = titles;
-
-function titleLines(lines: readonly string[], room: { top: number; width: number; height: number }, middle: number) {
-  const drawn = lines.map(line => ({ ...DRAWN[line], share: joins(line) ? JOINING : 1 }));
-  const tall = (room.height - LINE_GAP * (lines.length - 1)) / drawn.reduce((sum, { box, share }) => sum + box[3] * share, 0);
-  const size = Math.min(LARGEST / EM, tall, ...drawn.map(({ box, share }) => room.width / (box[2] * share)));
-  const height = drawn.reduce((sum, { box, share }) => sum + box[3] * share * size, LINE_GAP * (lines.length - 1));
-  let y = room.top + (room.height - height) / 2;
-  return drawn.map(({ outline, box: [left, top, across, down], share }) => {
-    const scale = size * share;
-    const place = `translate(${middle - (left + across / 2) * scale} ${y - top * scale}) scale(${scale})`;
-    y += down * scale + LINE_GAP;
-    return { outline, place };
-  });
-}
 
 const square = (x: number, y: number, radius: number, turn: number) => `${[0, 1, 2, 3].map(corner => {
   const angle = turn + (corner * Math.PI) / 2;
@@ -47,7 +28,7 @@ export default function Cover({ label, onPress, lines, under, color, width, fade
   const height = Math.round(width * COVER_SHAPE);
   const middle = width / 2;
   const starAt = height - INNER - BY_ROOM - STAR;
-  const title = titleLines(lines, { top: TITLE_TOP, width: width - 2 * INNER - 14, height: starAt - STAR - TITLE_TOP - 5 }, middle);
+  const title = placeLines(titles, lines, { top: TITLE_TOP, width: width - 2 * INNER - 14, height: starAt - STAR - TITLE_TOP - 5, largest: LARGEST, gap: LINE_GAP }, middle);
   const gold = COVER_ART.gold;
   return (
     <Tap onPress={onPress} accessibilityRole={onPress ? 'link' : 'image'} accessibilityLabel={label} accessibilityValue={{ text: under.join('، ') }}
