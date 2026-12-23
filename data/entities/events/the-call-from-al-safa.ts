@@ -31,15 +31,6 @@ const theCallFromAlSafa = {
       ],
     },
     {
-      isnad: sahih('bukhari', 4971, 0, 187),
-      source: { slug: 'sahih-al-bukhari', hadith: 4971, url: 'https://sunnah.com/bukhari:4971' },
-      moments: [
-        { title: "«يا صباحاه»", text: sahih('bukhari', 4971, 188, 402), people: ['prophet-muhammad'] },
-        { title: "«ما جربنا عليك كذبا»", text: sahih('bukhari', 4971, 403, 625), people: ['prophet-muhammad'] },
-        { title: "﴿تبت يدا أبي لهب وتب﴾", text: sahih('bukhari', 4971, 626, 873), people: ['abu-lahab-ibn-abd-al-muttalib'] },
-      ],
-    },
-    {
       isnad: sahih('bukhari', 4771, 0, 186),
       source: { slug: 'sahih-al-bukhari', hadith: 4771, url: 'https://sunnah.com/bukhari:4771' },
       moments: [

@@ -33,7 +33,7 @@ const theRevelationOfAlMuddaththir = {
       isnad: sahih('bukhari', 4922, 0, 104),
       source: { slug: 'sahih-al-bukhari', hadith: 4922, url: 'https://sunnah.com/bukhari:4922' },
       moments: [
-        { title: "أول ما نزل من القرآن", text: sahih('bukhari', 4922, 105, 416), people: [] },
+        { title: "سؤال أبي سلمة لجابر", text: sahih('bukhari', 4922, 105, 416), people: [] },
         { title: "«جاورت بحراء»", text: sahih('bukhari', 4922, 417, 777), people: ['prophet-muhammad'] },
         { title: "«دثروني»", text: sahih('bukhari', 4922, 778, 1000), people: ['prophet-muhammad', 'khadijah-bint-khuwaylid'] },
       ],

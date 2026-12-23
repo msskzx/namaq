@@ -23,12 +23,6 @@ const changeOfTheQiblah = {
     },
     {
       kind: 'REVEALED_ABOUT',
-      from: '2:142',
-      to: '2:142',
-      evidence: [{ source: 'sahih-al-bukhari', hadith: 399, url: 'https://sunnah.com/bukhari:399', quote: sahih('bukhari', 399, 407, 604) }],
-    },
-    {
-      kind: 'REVEALED_ABOUT',
       from: '2:143',
       to: '2:143',
       evidence: [{ source: 'sahih-al-bukhari', hadith: 40, url: 'https://sunnah.com/bukhari:40', quote: sahih('bukhari', 40, 938, 1118) }],
