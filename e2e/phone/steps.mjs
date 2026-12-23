@@ -85,9 +85,9 @@ export async function run(page, [command, arg]) {
       break;
     }
     case 'press': {
-      const box = await (await find(page, arg))?.boundingBox({ timeout: 5000 });
-      if (!box) throw new Error(`Nothing called "${arg}" to press.`);
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      const target = await find(page, arg);
+      if (!target) stuck(`Nothing called "${arg}" to press.`);
+      await target.hover({ timeout: 5000 });
       await page.mouse.down();
       await page.waitForTimeout(900);
       await page.mouse.up();
