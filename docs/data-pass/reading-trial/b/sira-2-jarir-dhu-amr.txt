@@ -1,0 +1,46 @@
+L | chain | حَدَّثَنِي عَبْدُ اللهِ بْنُ أَبِي شَيْبَةَ
+L | report: Jarir, Dhu Kala and Dhu Amr | كُنْتُ بِالْبَحْرِ
+L | saying of Dhu Amr on rule | يَا جَرِيرُ إِنَّ بِكَ
+N | ذَا كَلَاعٍ | man of Yemen
+N | ذَا عَمْرٍو | man of Yemen who spoke of the Prophet's death
+N | ذُو عَمْرٍو | the same
+N | رَسُولِ اللهِ | the Prophet ﷺ
+N | صَاحِبِكَ | the Prophet ﷺ, in Dhu Amr's words
+N | صَاحِبَكَ | Abu Bakr, in the words of the two
+N | رَكْبٌ | riders coming from Madinah, not named
+N | أَبُو بَكْرٍ | the caliph
+N | أَبَا بَكْرٍ | the same
+N | جَرِيرُ | the narrator, addressed by Dhu Amr
+N | مَعْشَرَ الْعَرَبِ | the Arabs
+P | بِالْبَحْرِ | by the sea; the text quoted in the commentary has باليمن
+P | الْيَمَنِ | Yemen
+P | الْمَدِينَةِ | Madinah
+P | بَعْضِ الطَّرِيقِ | on the road to Madinah
+F | البخاري | NARRATED_FROM | عبد الله بن ابي شيبة العبسي | - | - | البخاري | - | حَدَّثَنِي عَبْدُ اللهِ بْنُ أَبِي شَيْبَةَ الْعَبْسِيُّ
+F | عبد الله بن ابي شيبة العبسي | NARRATED_FROM | ابن ادريس | - | - | البخاري | - | عَبْدُ اللهِ بْنُ أَبِي شَيْبَةَ الْعَبْسِيُّ: حَدَّثَنَا ابْنُ إِدْرِيسَ
+F | ابن ادريس | NARRATED_FROM | اسماعيل بن ابي خالد | - | - | البخاري | - | ابْنُ إِدْرِيسَ، عَنْ إِسْمَاعِيلَ بْنِ أَبِي خَالِدٍ
+F | اسماعيل بن ابي خالد | NARRATED_FROM | قيس | - | - | البخاري | - | إِسْمَاعِيلَ بْنِ أَبِي خَالِدٍ، عَنْ قَيْسٍ
+F | قيس | NARRATED_FROM | جرير | - | - | البخاري | - | قَيْسٍ، عَنْ جَرِيرٍ
+F | جرير | NEW: was at | البحر | البحر | when the Prophet ﷺ died | جرير | قيس | كُنْتُ بِالْبَحْرِ
+F | جرير | NEW: met | ذو كلاع | البحر | - | جرير | قيس | فَلَقِيتُ رَجُلَيْنِ مِنْ أَهْلِ الْيَمَنِ: ذَا كَلَاعٍ
+F | جرير | NEW: met | ذو عمرو | البحر | - | جرير | قيس | ذَا كَلَاعٍ وَذَا عَمْرٍو
+F | ذو كلاع | NEW: comes from | أهل اليمن | اليمن | - | جرير | قيس | مِنْ أَهْلِ الْيَمَنِ: ذَا كَلَاعٍ
+F | ذو عمرو | NEW: comes from | أهل اليمن | اليمن | - | جرير | قيس | مِنْ أَهْلِ الْيَمَنِ: ذَا كَلَاعٍ وَذَا عَمْرٍو
+F | جرير | NEW: told about the Prophet ﷺ to | ذو كلاع وذو عمرو | البحر | - | جرير | قيس | فَجَعَلْتُ أُحَدِّثُهُمْ عَنْ رَسُولِ اللهِ
+F | رسول الله ﷺ | NEW: had died three days before | the talk with Dhu Amr | - | three days before | ذو عمرو | جرير | لَقَدْ مَرَّ عَلَى أَجَلِهِ مُنْذُ ثَلَاثٍ
+F | ذو كلاع وذو عمرو | COMPANION_OF | جرير | road to Madinah | - | جرير | قيس | وَأَقْبَلَا مَعِي
+F | the riders | NEW: brought news of the death of | رسول الله ﷺ | road to Madinah | - | the riders | جرير | قُبِضَ رَسُولُ اللهِ
+F | أبو بكر | office | caliph | المدينة | after the Prophet's death | the riders | جرير | وَاسْتُخْلِفَ أَبُو بَكْرٍ
+F | ذو كلاع وذو عمرو | NEW: returned to | اليمن | اليمن | on hearing of the Prophet's death | جرير | قيس | وَرَجَعَا إِلَى الْيَمَنِ
+F | جرير | NEW: told what happened to | أبو بكر | - | after the return | جرير | قيس | فَأَخْبَرْتُ أَبَا بَكْرٍ بِحَدِيثِهِمْ
+F | العرب | NEW: stay in good while they choose a leader after one dies | - | - | - | ذو عمرو | جرير | مَا كُنْتُمْ إِذَا هَلَكَ أَمِيرٌ تَأَمَّرْتُمْ فِي آخَرَ
+F | rule taken by the sword | NEW: turns rulers into | kings | - | - | ذو عمرو | جرير | فَإِذَا كَانَتْ بِالسَّيْفِ كَانُوا مُلُوكًا
+S | قَالَ: «كُنْتُ بِالْبَحْرِ | جرير | قيس | text
+S | فَقَالَ لَهُ ذُو عَمْرٍو: لَئِنْ كَانَ | ذو عمرو | جرير | text
+S | فَقَالُوا: قُبِضَ رَسُولُ اللهِ | the riders from Madinah | جرير | text
+S | فَقَالَا: أَخْبِرْ صَاحِبَكَ | ذو كلاع وذو عمرو | جرير | text
+S | قَالَ: أَفَلَا جِئْتَ بِهِمْ | أبو بكر | جرير | text
+S | قَالَ لِي ذُو عَمْرٍو: يَا جَرِيرُ | ذو عمرو | جرير | text
+X | the riders say the people are in good order | وَالنَّاسُ صَالِحُونَ
+X | the two promise they may come back | وَلَعَلَّنَا سَنَعُودُ إِنْ شَاءَ اللهُ
+X | Dhu Amr says he owes Jarir honour | إِنَّ بِكَ عَلَيَّ كَرَامَةً

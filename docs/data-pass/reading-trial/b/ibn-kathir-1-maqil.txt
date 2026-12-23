@@ -1,0 +1,105 @@
+L | report from Ibn Abbas on who the ayah came down about, and those who agree | قال علي بن أبي طلحة
+L | author's words: the ayah shows a woman needs a wali | وهذا الذي قالوه
+L | author's introduction to the report of Maqil | وقد روي أن هذه الآية
+L | chain of al-Bukhari | حدثنا عبيد الله بن سعيد
+L | report (Maqil's sister, wording of al-Bukhari) | أن أخت معقل بن يسار طلقها
+L | ayah | فَلا تَعْضُلُوهُنَّ
+L | takhrij by the author | وهكذا رواه أبو داود
+L | report (Maqil's sister, wording of al-Tirmidhi) | أنه زوج أخته رجلا
+L | reports on the sister's name | وروى ابن جرير
+L | author's words: the report of al-Suddi and his judgement | وقال السدي
+N | علي بن أبي طلحة | passes on from Ibn Abbas
+N | ابن عباس | عبد الله بن عباس, holder of the first opinion
+N | العوفي | passes on the same from Ibn Abbas
+N | مسروق | scholar who held the same opinion
+N | إبراهيم النخعي | scholar who held the same opinion
+N | الزهري | scholar who held the same opinion
+N | الضحاك | scholar who held the same opinion
+N | الترمذي | hadith collector
+N | ابن جرير | author of a tafsir
+N | معقل بن يسار المزني | the man whose sister was divorced
+N | معقل بن يسار | the same
+N | معقل ابن يسار | the same
+N | معقل | the same
+N | أخته | Maqil's sister
+N | البخاري | author of the Sahih
+N | أبو داود | hadith collector
+N | ابن ماجه | hadith collector
+N | ابن أبي حاتم | author of a tafsir
+N | ابن مردويه | collector
+N | رجلا من المسلمين | the sister's husband, not named here
+N | رسول الله | the Prophet ﷺ
+N | ابن جريج | says the sister is Juml
+N | جمل بنت يسار | the sister's name according to Ibn Jurayj
+N | أبي البداح | her husband according to Ibn Jurayj
+N | سفيان الثوري | passes on from Abu Ishaq
+N | أبي إسحاق السبيعي | says the sister is Fatimah
+N | فاطمة بنت يسار | the sister's name according to Abu Ishaq
+N | السدي | says it came down about Jabir
+N | جابر بن عبد الله | the man of al-Suddi's report
+N | وابنة عم له | Jabir's paternal cousin, not named
+F | البخاري | NARRATED_FROM | عبيد الله بن سعيد | - | - | البخاري | - | حدثنا عبيد الله بن سعيد
+F | عبيد الله بن سعيد | NARRATED_FROM | ابو عامر العقدي | - | - | البخاري | - | عبيد الله بن سعيد، حدثنا أبو عامر العقدي
+F | ابو عامر العقدي | NARRATED_FROM | عباد بن راشد | - | - | البخاري | - | أبو عامر العقدي، حدثنا عباد بن راشد
+F | عباد بن راشد | NARRATED_FROM | الحسن | - | - | البخاري | - | عباد بن راشد، حدثنا الحسن
+F | الحسن | NARRATED_FROM | معقل بن يسار | - | - | البخاري | - | الحسن قال: حدثني معقل بن يسار
+F | البخاري | NARRATED_FROM | ابراهيم | - | - | البخاري | - | وقال إبراهيم
+F | ابراهيم | NARRATED_FROM | يونس | - | - | البخاري | - | إبراهيم، عن يونس
+F | يونس | NARRATED_FROM | الحسن | - | - | البخاري | - | يونس، عن الحسن
+F | الحسن | NARRATED_FROM | معقل بن يسار | - | - | البخاري | - | الحسن: حدثني معقل بن يسار
+F | البخاري | NARRATED_FROM | ابو معمر | - | - | البخاري | - | وحدثنا أبو مَعْمَر
+F | ابو معمر | NARRATED_FROM | عبد الوارث | - | - | البخاري | - | أبو مَعْمَر، حدثنا عبد الوارث
+F | عبد الوارث | NARRATED_FROM | يونس | - | - | البخاري | - | عبد الوارث، حدثنا يونس
+F | a man who divorces his wife once or twice, her waiting period ends, then both want to remarry and her guardians prevent it | REVEALED_ABOUT | فلا تعضلوهن أن ينكحن أزواجهن | - | - | ابن عباس | علي بن أبي طلحة | نزلت هذه الآية في الرجل يطلق امرأته طلقة أو طلقتين
+F | same case | REVEALED_ABOUT | فلا تعضلوهن أن ينكحن أزواجهن | - | - | ابن عباس | العوفي | وكذا روى العوفي، عنه
+F | same case | REVEALED_ABOUT | فلا تعضلوهن أن ينكحن أزواجهن | - | - | مسروق | ابن كثير | وكذا قال مسروق
+F | same case | REVEALED_ABOUT | فلا تعضلوهن أن ينكحن أزواجهن | - | - | إبراهيم النخعي | ابن كثير | قال مسروق، وإبراهيم النخعي
+F | same case | REVEALED_ABOUT | فلا تعضلوهن أن ينكحن أزواجهن | - | - | الزهري | ابن كثير | والزهري والضحاك إنها أنزلت في ذلك
+F | same case | REVEALED_ABOUT | فلا تعضلوهن أن ينكحن أزواجهن | - | - | الضحاك | ابن كثير | والضحاك إنها أنزلت في ذلك
+F | فلا تعضلوهن أن ينكحن أزواجهن | NEW: forbids | guardians to prevent the woman from remarrying him | - | - | ابن عباس | علي بن أبي طلحة | فنهى الله أن يمنعوها
+F | فلا تعضلوهن أن ينكحن أزواجهن | NEW: is evidence for the ruling | a woman may not marry herself off; a wali is needed | - | - | ابن كثير | - | وفيها دلالة على أن المرأة لا تملك أن تزوج نفسها
+F | فلا تعضلوهن أن ينكحن أزواجهن | NEW: is evidence for the ruling | a wali is needed in marriage | - | - | الترمذي | ابن كثير | كما قاله الترمذي وابن جرير
+F | فلا تعضلوهن أن ينكحن أزواجهن | NEW: is evidence for the ruling | a wali is needed in marriage | - | - | ابن جرير | ابن كثير | وابن جرير عند هذه الآية
+F | need for a wali in marriage | NEW: scholars differ on | - | - | - | ابن كثير | - | وفي هذه المسألة نزاع بين العلماء
+F | ابن كثير | NEW: wrote a book | الأحكام | - | - | ابن كثير | - | وقد قررنا ذلك في كتاب "الأحكام
+F | معقل بن يسار وأخته | REVEALED_ABOUT | فلا تعضلوهن أن ينكحن أزواجهن | - | - | معقل بن يسار | الحسن | نزلت في معقل بن يسار المزني وأخته
+F | معقل بن يسار وأخته | REVEALED_ABOUT | وإذا طلقتم النساء فبلغن أجلهن | - | - | more than one of the salaf | ابن كثير | هكذا ذكر غير واحد من السلف
+F | جابر بن عبد الله وابنة عم له | REVEALED_ABOUT | وإذا طلقتم النساء فبلغن أجلهن | - | - | السدي | ابن كثير | نزلت في جابر بن عبد الله، وابنة عم له
+F | the opinion that it is about معقل | NEW: judged the correct one | against al-Suddi's | - | - | ابن كثير | - | والصحيح الأول
+F | معقل بن يسار | AFFILIATED_WITH | مزينة (المزني) | - | - | ابن كثير | - | معقل بن يسار المزني
+F | معقل بن يسار | SIBLING_OF | his sister (unspecified kind) | - | - | معقل بن يسار | الحسن | كانت لي أخت تخطب إلي
+F | the sister's husband | NEW: divorced | أخت معقل بن يسار | - | - | الحسن | يونس | أن أخت معقل بن يسار طلقها زوجها
+F | the sister's husband | NEW: asked to marry her again | أخت معقل بن يسار | - | after her waiting period ended | الحسن | يونس | حتى انقضت عدتها، فخطبها
+F | معقل بن يسار | NEW: refused the marriage of | his sister to her former husband | - | - | الحسن | يونس | فأبى معقل
+F | معقل بن يسار | NEW: gave in marriage | his sister, to a Muslim man | - | in the time of the Prophet ﷺ | معقل بن يسار | الترمذي | أنه زوج أخته رجلا من المسلمين، على عهد رسول الله
+F | the sister's husband | NEW: divorced once and did not take back in time | أخت معقل | - | - | معقل بن يسار | الترمذي | ثم طلقها تطليقة لم يراجعها حتى انقضت العدة
+F | the husband and the sister | NEW: each wanted the other | - | - | - | معقل بن يسار | الترمذي | فهويها وهويته
+F | معقل بن يسار | NEW: gave back in marriage after hearing the ayah | his sister, to her former husband | - | - | معقل بن يسار | الترمذي | فقال: أزوجك وأكرمك
+F | معقل بن يسار | NEW: made expiation for his oath | - | - | - | معقل بن يسار | ابن مردويه | زاد ابن مردويه: وكفرت عن يميني
+F | أخت معقل | name.full | جمل بنت يسار | - | - | ابن جريج | ابن جرير | هي جمل بنت يسار
+F | جمل بنت يسار | CHILD_OF | يسار | - | - | ابن جريج | ابن جرير | جمل بنت يسار
+F | أبو البداح | MARRIED | جمل بنت يسار | - | - | ابن جريج | ابن جرير | كانت تحت أبي البداح
+F | أخت معقل | name.full | فاطمة بنت يسار | - | - | أبو إسحاق السبيعي | سفيان الثوري | هي فاطمة بنت يسار
+F | سفيان الثوري | NARRATED_FROM | أبو إسحاق السبيعي | - | - | ابن كثير | - | سفيان الثوري، عن أبي إسحاق السبيعي
+F | جابر بن عبد الله | PATERNAL_COUSIN | a woman, not named | - | - | السدي | ابن كثير | وابنة عم له
+F | hadith of Maqil | NEW: recorded by | البخاري | - | - | ابن كثير | - | فقال البخاري، ﵀، في كتابه الصحيح
+F | hadith of Maqil | NEW: recorded by | أبو داود، الترمذي، ابن ماجه، ابن أبي حاتم، ابن جرير، ابن مردويه | - | - | ابن كثير | - | وهكذا رواه أبو داود، والترمذي، وابن ماجه، وابن أبي حاتم، وابن جرير، وابن مردويه
+F | hadith of Maqil | NEW: graded sahih by | الترمذي | - | - | الترمذي | ابن كثير | وصححه الترمذي أيضًا
+S | قال علي بن أبي طلحة | علي بن أبي طلحة | ابن كثير | text
+S | نزلت هذه الآية في الرجل | ابن عباس | علي بن أبي طلحة | text
+S | لا تزوج المرأةُ المرأةَ | the hadith; speaker not named | ابن كثير | own view
+S | لا نكاح إلا بولي | "the other athar"; speaker not named | ابن كثير | own view
+S | قال: كانت لي أخت | معقل بن يسار | الحسن | text
+S | قال البخاري: وقال إبراهيم | البخاري | ابن كثير | text
+S | فقال له: يا لكع | معقل بن يسار, to the former husband | الترمذي | text
+S | قال: فعلم الله حاجته | الحسن or معقل; the text leaves it open, taken as معقل's report | الترمذي | own view
+S | قال: سَمْعٌ لربي وطاعة | معقل بن يسار | الترمذي | text
+S | فقال: أزوجك وأكرمك | معقل بن يسار | الترمذي | text
+S | وكفرت عن يميني | معقل بن يسار | ابن مردويه | text
+S | قال: هي جمل | ابن جريج | ابن جرير | text
+S | قال: هي فاطمة | أبو إسحاق السبيعي | سفيان الثوري | text
+S | وقال السدي: نزلت | السدي | ابن كثير | text
+S | والصحيح الأول، والله أعلم | ابن كثير | - | text
+X | hadith text on marriage, no source named | لا تزوج المرأةُ المرأةَ، ولا تزوج المرأة نفسها
+X | athar: marriage needs a guiding wali and two upright witnesses | لا نكاح إلا بولي مرشد، وشاهدي عدل
+X | the text of Maqil's oath never to return her | والله لا ترجع إليك أبدًا

@@ -1,0 +1,90 @@
+L | title: third kind, day and night | النَّوْعُ الثَّالِثُ
+L | author's words with a quoted scholar | أَمْثِلَةُ النَّهَارِيِّ كَثِيرَةٌ
+L | report of Ibn Umar: qiblah news at Quba | مِنْهَا: آيَةُ تَحْوِيلِ الْقِبْلَةِ
+L | reports of Anas and al-Bara, and the author's reading | وَرَوَى مُسْلِمٌ عَنْ أَنَسٍ
+L | quoted scholar: it was at night | قَالَ الْقَاضِي جَلَالُ الدِّينِ
+L | quoted scholar: it was by day | وَقَالَ ابْنُ حَجَرٍ
+L | author's words with the report of Abu Said ibn al-Mualla | قُلْتُ: وَيُؤَيِّدُ هَذَا
+L | report of Aishah: end of Al Imran | وَمِنْهَا: أَوَاخِرُ آلِ عِمْرَانَ
+L | report of Aishah: Allah will protect you | وَمِنْهَا: ﴿وَاللَّهُ يَعْصِمُكَ
+N | ابْنُ حَبِيبٍ | scholar
+N | ابْنِ عُمَرَ | Companion
+N | آتٍ | the messenger at Quba, not named
+N | النَّبِيَّ | the Prophet ﷺ
+N | رَسُولِ الِلَّهِ | the Prophet ﷺ
+N | مُسْلِمٌ | author of the Sahih
+N | أَنَسٍ | Companion
+N | بَنِي سَلَمَةَ | clan of the man who passed by
+N | الْبَرَاءِ | Companion
+N | رَجُلٌ مِمَّنْ صَلَّى مَعَهُ | the man who carried the news, not named
+N | الْقَاضِي جَلَالُ الدِّينِ | scholar who holds it was at night
+N | ابْنُ حَجَرٍ | scholar who holds it was by day
+N | بَنُو حَارِثَةَ | people inside Madinah who heard at Asr
+N | بَنُو عَمْرِو بْنِ عَوْفٍ | the people of Quba, who heard at Subh
+N | أَهْلِ قُبَاءَ | the people of Quba
+N | النَّسَائِيُّ | hadith collector
+N | أَبِي سَعِيدِ بْنِ الْمُعَلَّى | Companion
+N | ابْنُ حِبَّانَ | hadith collector
+N | ابْنُ الْمُنْذِرِ | collector
+N | ابْنُ مَرْدَوَيْهِ | collector
+N | ابْنُ أَبِي الدُّنْيَا | author of كتاب التفكر
+N | عَائِشَةَ | the Prophet's wife
+N | بِلَالًا | the caller to prayer
+N | التِّرْمِذِيُّ | hadith collector
+N | الْحَاكِمُ | hadith collector
+P | قُبَاءَ | Quba
+P | بَيْتُ الْمَقْدِسِ | Jerusalem, the first qiblah
+P | الْبَيْتِ | the Kaaba
+P | الْكَعْبَةِ | the Kaaba
+P | مَسْجِدٍ | a mosque whose people were bowing, not named
+P | الْمَدِينَةِ | Madinah
+P | دَاخِلَ الْمَدِينَةِ | inside Madinah, home of Banu Harithah
+P | خَارِجَ الْمَدِينَةِ | outside Madinah, home of Banu Amr ibn Awf
+P | الْمِنْبَرِ | the Prophet's pulpit
+P | الْقُبَّةِ | the tent the Prophet was in
+F | most of the Quran | NEW: revealed at time of day | by day | - | day | ابن حبيب | المصنف | نَزَلَ أَكْثَرُ الْقُرْآنِ نَهَارًا
+F | ayah of the change of qiblah | NEW: revealed at time of day | night | - | night | ابن عمر | الصحيحان | قَدْ أُنْزِلَ عَلَيْهِ اللَّيْلَةَ قُرْآنٌ
+F | the people at Quba | NEW: received the news of the change of qiblah at | قباء | قباء | صلاة الصبح | ابن عمر | الصحيحان | بَيْنَمَا النَّاسُ بقباء في صلاة الصبح
+F | النبي ﷺ | NEW: used to pray toward | بيت المقدس | بيت المقدس | before قد نرى تقلب وجهك | أنس | مسلم | كَانَ يصلي ببيت الْمَقْدِسِ
+F | قد نرى تقلب وجهك في السماء | REVEALED_ABOUT_EVENT | the change of qiblah | - | - | أنس | مسلم | فَنَزَلَتْ: ﴿قَدْ نَرَى تَقَلُّبَ وَجْهِكَ
+F | a man of Banu Salimah | NEW: brought the news of the change of qiblah to | people at prayer | - | صلاة الفجر, second rakah | أنس | مسلم | فَمَرَّ رَجُلٌ مِنْ بَنِي سَلَمَةَ
+F | a man, not named | AFFILIATED_WITH | بنو سلمة | - | - | أنس | مسلم | رَجُلٌ مِنْ بَنِي سَلَمَةَ
+F | النبي ﷺ | NEW: prayed toward it for a length of time | بيت المقدس | بيت المقدس | sixteen or seventeen months | البراء | الصحيحان | سِتَّةَ عَشْرَ - أَوْ سَبْعَةَ عَشْرَ - شَهْرًا
+F | النبي ﷺ | NEW: liked his qiblah to be | البيت | الكعبة | - | البراء | الصحيحان | وَكَانَ يُعْجِبُهُ أَنْ تَكُونَ قِبْلَتُهُ قِبَلَ الْبَيْتِ
+F | النبي ﷺ | NEW: first prayer toward the Kaaba | صلاة العصر | الكعبة | Asr | البراء | الصحيحان | أَوَّلُ صَلَاةٍ صَلَّاهَا الْعَصْرَ
+F | a man who prayed with him | NEW: brought the news of the change of qiblah to | people of a mosque, while bowing | a mosque, not named | after Asr | البراء | الصحيحان | فَمَرَّ عَلَى أَهْلِ مَسْجِدٍ وَهُمْ رَاكِعُونَ
+F | ayah of the change of qiblah | NEW: revealed at time of day | by day, between Zuhr and Asr | - | between Zuhr and Asr | المصنف, from al-Bara's report | - | أَنَّهَا نَزَلَتْ نَهَارًا بَيْنَ الظُّهْرِ وَالْعَصْرِ
+F | ayah of the change of qiblah | NEW: revealed at time of day | night | - | night | القاضي جلال الدين | المصنف | نُزُولُهَا بِاللَّيْلِ لِأَنَّ قَضِيَّةَ أَهْلِ قُبَاءَ كَانَتْ فِي الصُّبْحِ
+F | قباء | location.description | near Madinah | قباء؛ المدينة | - | القاضي جلال الدين | المصنف | وَقُبَاءُ قَرِيبَةٌ مِنَ الْمَدِينَةِ
+F | ayah of the change of qiblah | NEW: revealed at time of day | by day | - | day | ابن حجر | المصنف | الْأَقْوَى أَنَّ نُزُولَهَا كَانَ نَهَارًا
+F | بنو حارثة | NEW: received the news of the change of qiblah at | inside Madinah | المدينة | Asr | ابن حجر | المصنف | وَصَلَ وَقْتَ الْعَصْرِ إِلَى مَنْ هُوَ دَاخِلَ الْمَدِينَةِ وَهُمْ بَنُو حَارِثَةَ
+F | بنو حارثة | NEW: live in | inside Madinah | المدينة | - | ابن حجر | المصنف | دَاخِلَ الْمَدِينَةِ وَهُمْ بَنُو حَارِثَةَ
+F | بنو عمرو بن عوف | NEW: received the news of the change of qiblah at | outside Madinah, Quba | قباء | Subh | ابن حجر | المصنف | وَوَصَلَ وَقْتَ الصُّبْحِ إِلَى مَنْ هُوَ خَارِجَ الْمَدِينَةِ وَهُمْ بَنُو عَمْرِو بْنِ عَوْفٍ
+F | بنو عمرو بن عوف | NEW: live in | قباء | قباء | - | ابن حجر | المصنف | وَهُمْ بَنُو عَمْرِو بْنِ عَوْفٍ أَهْلُ قُبَاءَ
+F | الليلة in Ibn Umar's report | NEW: word explained as | part of the past day and what follows it | - | - | ابن حجر | المصنف | مَجَازٌ مِنْ إِطْلَاقِ اللَّيْلَةِ عَلَى بَعْضِ الْيَوْمِ الْمَاضِي
+F | رسول الله ﷺ | NEW: recited from the pulpit | قد نرى تقلب وجهك في السماء | المنبر | before Zuhr | أبو سعيد بن المعلى | النسائي | فَقَرَأَ رَسُولُ الِلَّهِ ﷺ هَذِهِ الْآيَةَ
+F | رسول الله ﷺ | NEW: came down and prayed | صلاة الظهر | المنبر | Zuhr | أبو سعيد بن المعلى | النسائي | ثُمَّ نَزَلَ فَصَلَّى الظُّهْرَ
+F | أواخر آل عمران | NEW: revealed at time of day | night | - | the night before Subh | النبي ﷺ | عائشة | وَقَدْ أُنْزِلَ عَلَيَّ هَذِهِ اللَّيْلَةَ: ﴿إِنَّ فِي خَلْقِ السَّمَاوَاتِ
+F | بلال | NEW: came to call him to | صلاة الصبح | - | Subh | عائشة | ابن حبان، ابن المنذر، ابن مردويه، ابن أبي الدنيا | أَنَّ بِلَالًا أَتَى النَّبِيَّ
+F | النبي ﷺ | NEW: wept over | إن في خلق السماوات والأرض | - | Subh | عائشة | ابن حبان، ابن المنذر، ابن مردويه، ابن أبي الدنيا | فَوَجَدَهُ يَبْكِي
+F | والله يعصمك من الناس | NEW: revealed at time of day | night | - | night | المصنف, by listing it here | - | وَمِنْهَا: ﴿وَاللَّهُ يَعْصِمُكَ مِنَ النَّاسِ
+F | النبي ﷺ | REVEALED_ABOUT | والله يعصمك من الناس | - | - | عائشة | الترمذي، الحاكم | كَانَ النَّبِيُّ ﷺ ﷺ يُحْرَسُ حَتَّى نَزَلَتْ
+F | النبي ﷺ | NEW: sent his guards away | - | القبة | when the ayah came down | عائشة | الترمذي، الحاكم | فَأَخْرَجَ رَأْسَهُ مِنَ الْقُبَّةِ
+F | ابن أبي الدنيا | NEW: wrote a book | كتاب التفكر | - | - | المصنف | - | وَابْنُ أَبِي الدُّنْيَا فِي كِتَابِ التَّفَكُّرِ
+S | قَالَ ابْنُ حَبِيبٍ نَزَلَ | ابن حبيب | المصنف | text
+S | فَقَالَ إِنَّ النَّبِيَّ ﷺ قَدْ أُنْزِلَ | the man who came to Quba | ابن عمر | text
+S | فَنَادَى أَلَا إِنَّ الْقِبْلَةَ | the man of Banu Salimah | أنس | text
+S | فَقَالَ: أَشْهَدُ بِالِلَّهِ | the man who had prayed with the Prophet ﷺ | البراء | text
+S | قَالَ الْقَاضِي جَلَالُ الدِّينِ: وَالْأَرْجَحُ | القاضي جلال الدين | المصنف | text
+S | وَقَالَ ابْنُ حَجَرٍ: الْأَقْوَى | ابن حجر | المصنف | text
+S | قُلْتُ: وَيُؤَيِّدُ هَذَا | المصنف | - | text
+S | قَالَ: مَرَرْنَا يَوْمًا | أبو سعيد بن المعلى | النسائي | text
+S | فَقُلْتُ: لَقَدْ حَدَثَ أَمْرٌ | أبو سعيد بن المعلى | النسائي | text
+S | فَقَالَ: يَا رَسُولَ الِلَّهِ مَا يُبْكِيكَ | بلال | عائشة | text
+S | قَالَ وَمَا يَمْنَعُنِي أَنْ أَبْكِيَ | النبي ﷺ | عائشة | text
+S | ثُمَّ قَالَ: وَيْلٌ لِمَنْ قَرَأَهَا | النبي ﷺ | عائشة | text
+S | قَالَتْ: كَانَ النَّبِيُّ ﷺ ﷺ يُحْرَسُ | عائشة | الترمذي، الحاكم | text
+S | فَقَالَ: "أَيُّهَا النَّاسُ انْصَرِفُوا | النبي ﷺ | عائشة | text
+X | how the reports are fitted: news reached the inner town at Asr, Quba at Subh | وَالْجَوَابُ عَنْ حَدِيثِ ابْنِ عُمَرَ
+X | argument: the Prophet would not have delayed telling them from Asr to Subh | أَخَّرَ الْبَيَانَ لَهُمْ مِنَ الْعَصْرِ إِلَى الصُّبْحِ
+X | warning to whoever recites the ayah without reflecting | وَيْلٌ لِمَنْ قَرَأَهَا وَلَمْ يَتَفَكَّرْ
