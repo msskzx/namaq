@@ -40,6 +40,11 @@ Leave these out, because the data never leaves the device or no server keeps it 
 - Photos. The app only adds to the library.
 - Bookmarks, reflections and memorisation marks. They stay in the device's database.
 
+The policy's sentence on processors rests on [Expo's terms](https://expo.dev/terms), section 3.2, which make Expo a
+processor of user data under the EU standard contractual clauses and let it use aggregated data for its own products, and on
+[Cloudflare's data processing addendum](https://www.cloudflare.com/cloudflare-customer-dpa/), which is part of its
+self-serve agreement.
+
 ## Google Play, Data safety
 
 Google's form needs its own answers when the Android build is prepared. The same data applies: Device or other IDs and

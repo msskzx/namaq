@@ -82,8 +82,8 @@ export const PRIVACY: PrivacySection[] = [
   {
     title: { ar: 'من يعالج البيانات معنا', en: 'Who handles data for us' },
     body: {
-      ar: 'تعالج Expo بيانات التحديث، وتعالج Cloudflare بيانات الاختبار الجماعي، نيابةً عنا ولتشغيل التطبيق وحده. وكلتاهما ملزمة باتفاقية معالجة بيانات بأن تحميها حمايةً لا تقل عما في هذه السياسة. ولا نشارك بيانات مع معلنين ولا مع وسطاء بيانات.',
-      en: 'Expo handles the update data and Cloudflare handles the group quiz data, on our behalf and only to run the app. Each is bound by a data processing agreement to protect it at least as well as this policy does. We share no data with advertisers or data brokers.',
+      ar: 'تعالج Expo بيانات التحديث، وتعالج Cloudflare بيانات الاختبار الجماعي، نيابةً عنا. وكلتاهما ملزمة بشروط عقدها معنا بأن تحميها حمايةً لا تقل عما في هذه السياسة. وقد تستعمل Expo أرقامًا مجمّعة لا تدل على أحد لتحسين خدماتها. ولا نشارك بيانات مع معلنين ولا مع وسطاء بيانات.',
+      en: 'Expo handles the update data and Cloudflare handles the group quiz data, on our behalf. Each is bound by the terms of its contract with us to protect it at least as well as this policy does. Expo may use combined figures that identify no one to improve its services. We share no data with advertisers or data brokers.',
     },
   },
   {
