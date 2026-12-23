@@ -29,7 +29,7 @@ flowchart RL
 |  | (onPress) | [مقارنة السور](compare.md) | [components/SearchResults.tsx:91](../../mobile/src/components/SearchResults.tsx#L91) |
 |  | (onPress) | [قصة النبي](prophets-slug.md) | [components/SearchResults.tsx:98](../../mobile/src/components/SearchResults.tsx#L98) |
 |  | (onPress) | [القصة](story.md) | [components/SearchResults.tsx:99](../../mobile/src/components/SearchResults.tsx#L99) |
-|  | (onPress) | [قصص السيرة](stories.md) | [components/SearchResults.tsx:99](../../mobile/src/components/SearchResults.tsx#L99) |
+|  | (onPress) | [باب من قصص السيرة](story-chapter.md) | [components/SearchResults.tsx:99](../../mobile/src/components/SearchResults.tsx#L99) |
 |  | (onPress) | [الترجمة](person.md) | [components/SearchResults.tsx:106](../../mobile/src/components/SearchResults.tsx#L106) |
 |  | (onPress) | [الغزوة](battle.md) | [components/SearchResults.tsx:106](../../mobile/src/components/SearchResults.tsx#L106) |
 |  | (onPress) | [حديث الأربعين](hadith-forty.md) | [components/SearchResults.tsx:114](../../mobile/src/components/SearchResults.tsx#L114) |

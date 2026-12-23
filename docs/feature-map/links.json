@@ -3427,9 +3427,9 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "goTo",
-  "route": "/stories",
-  "opens": "قصص السيرة",
+  "how": "inTab",
+  "route": "/story-chapter",
+  "opens": "باب من قصص السيرة",
   "on": [
    "البحث",
    "القرآن"
@@ -3924,6 +3924,32 @@
    "مدونتي",
    "مشاهد",
    "المشهد"
+  ]
+ },
+ {
+  "file": "mobile/src/components/stories/ChapterCard.tsx",
+  "line": 13,
+  "owner": "ChapterCard",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "قصص السيرة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/stories/ChapterCard.tsx",
+  "line": 13,
+  "owner": "ChapterCard",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/story-chapter",
+  "opens": "باب من قصص السيرة",
+  "on": [
+   "قصص السيرة"
   ]
  },
  {
@@ -5290,7 +5316,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 36,
+  "line": 35,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -5303,7 +5329,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 45,
+  "line": 44,
   "owner": "BattleLink",
   "key": "onPress",
   "label": "صفحة الغزوة",
@@ -5315,16 +5341,29 @@
   ]
  },
  {
-  "file": "mobile/src/screens/stories.tsx",
-  "line": 64,
-  "owner": "ChapterCard",
+  "file": "mobile/src/screens/storyChapter.tsx",
+  "line": 41,
+  "owner": "StoryChapterScreen",
   "key": "onPress",
-  "label": null,
+  "label": "صفحة الغزوة",
   "how": "inTab",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
-   "قصص السيرة"
+   "باب من قصص السيرة"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/storyChapter.tsx",
+  "line": 47,
+  "owner": "StoryChapterScreen",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "باب من قصص السيرة"
   ]
  },
  {
@@ -5561,6 +5600,7 @@
    "الإعدادات",
    "زمن الفتح",
    "قصص السيرة",
+   "باب من قصص السيرة",
    "القصة",
    "المصطلح",
    "مصطلحات البلاغة",
@@ -5634,6 +5674,7 @@
    "الإعدادات",
    "زمن الفتح",
    "قصص السيرة",
+   "باب من قصص السيرة",
    "القصة",
    "المصطلح",
    "مصطلحات البلاغة",
@@ -5707,6 +5748,7 @@
    "الإعدادات",
    "زمن الفتح",
    "قصص السيرة",
+   "باب من قصص السيرة",
    "القصة",
    "المصطلح",
    "مصطلحات البلاغة",

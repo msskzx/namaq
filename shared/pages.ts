@@ -48,6 +48,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'battles', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/atlas.tsx'], web: ['battles'] },
   { id: 'battle', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/battle.tsx'], web: ['battles/[slug]'] },
   { id: 'stories', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/stories.tsx'], web: ['stories'] },
+  { id: 'story-chapter', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story-chapter.tsx'], only: { side: 'app', why: 'other-form', note: 'a chapter\'s stories, opened from its card on the phone; the website\'s stories page lists them in place (frozen until release 2)' } },
   { id: 'story', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story.tsx'], web: ['stories/[slug]'] },
   { id: 'events', web: ['events', 'events/[slug]'] },
   { id: 'titles', web: ['titles'] },
