@@ -6,7 +6,7 @@ import { readHistory } from '../../../mobile/src/lib/graph/history';
 import { graphForty } from '../../../mobile/src/lib/graph/hadithSelections';
 import { quranStudyReader } from '../../../mobile/src/lib/graph/quranStudy';
 import { readDirectory } from '../../../mobile/src/lib/graphPeople';
-import { nodeGraphDb } from '../evaluation/nodeGraphDb';
+import { nodeGraphDb } from '../nodeGraphDb';
 import { kunyaFacts, laqabFacts } from '../../../shared/tarajimNames';
 import { peoplePairs, tiesFor } from '../../../shared/peoplePairs';
 import { buildFeedLists } from '../../../shared/buildFeedLists';

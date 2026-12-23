@@ -1,7 +1,6 @@
-import type { DictionaryDb } from './dictionaries';
 import type { AppForty, AppHadith, AppHadithUnit, FortyBook, FortyEntry, FortyRecord, RajabChapter, ReportView } from '@shared/hadith';
 import type { SahihSlug } from '@shared/sahih';
-import type { GraphDb } from './db';
+import type { GraphDb, SyncDb } from './db';
 
 type Selection = { record: string; body: string | null };
 type Span = [number, number];
@@ -100,7 +99,7 @@ export async function graphHadithUnits(db: GraphDb) {
   return rows.map(readUnit);
 }
 
-export function graphRajabFeed(db: DictionaryDb) {
+export function graphRajabFeed(db: SyncDb) {
   return {
     ids: () => db.getAllSync<{ id: string }>('SELECT id FROM rajab_passage ORDER BY n, first').map(row => row.id),
     passage(id: string): RajabChapter | undefined {

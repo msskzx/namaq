@@ -2,12 +2,12 @@ import { installScenes } from '@shared/hadith/sceneReadings';
 import { graphHadithScenes } from './graph/hadithScenes';
 import { installHadith } from '@shared/hadith/directory';
 import { installMukhtar } from '@shared/lexicon/directory';
-import type { GraphDb } from './graph/db';
+import type { GraphDb, SyncDb } from './graph/db';
 import { graphHadith } from './graph/hadith';
 import { graphForty, graphHadithUnits } from './graph/hadithSelections';
-import { graphMukhtar, type DictionaryDb } from './graph/dictionaries';
+import { graphMukhtar } from './graph/dictionaries';
 
-async function readDirectory(db: GraphDb & DictionaryDb) {
+async function readDirectory(db: GraphDb & SyncDb) {
   const forty = graphForty(db);
   const [bukhari, muslim, books, entries, units, citations] = await Promise.all([
     graphHadith(db, 'bukhari').index(), graphHadith(db, 'muslim').index(),
@@ -19,7 +19,7 @@ async function readDirectory(db: GraphDb & DictionaryDb) {
 
 let directory: Awaited<ReturnType<typeof readDirectory>> | undefined;
 
-export async function installBookDirectory(db: GraphDb & DictionaryDb) {
+export async function installBookDirectory(db: GraphDb & SyncDb) {
   const data = await readDirectory(db);
   installMukhtar(graphMukhtar(db));
   installHadith(data);

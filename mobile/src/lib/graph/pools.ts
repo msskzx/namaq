@@ -1,8 +1,7 @@
 import type { PhonePools } from '../../../../shared/quiz/poolData';
+import type { SyncDb } from './db';
 
-type PoolDb = { getFirstSync<T>(sql: string, kind: string): T | null };
-
-export function readPools(db: PoolDb) {
+export function readPools(db: Pick<SyncDb, 'getFirstSync'>) {
   const loaded = new Map<keyof PhonePools, PhonePools[keyof PhonePools]>();
   return function read<K extends keyof PhonePools>(kind: K): PhonePools[K] {
     if (!loaded.has(kind)) {

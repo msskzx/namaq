@@ -11,7 +11,7 @@ import verdicts from '../../../shared/data/quran/branchVerdicts.json';
 import source from '../../../shared/quran/mutashabih/evidence.json';
 import { ayahIndex, mushafLayout } from '../../../src/lib/knowledge/domains/quran';
 import { writeGharibWords, writeQuran } from '../assembly/phoneQuran';
-import { nodeGraphDb } from './nodeGraphDb';
+import { nodeGraphDb } from '../nodeGraphDb';
 
 it('keeps branch references, reviewed omissions, word positions and attributed comparisons with the selected verses', async () => {
   const db = new DatabaseSync(':memory:');

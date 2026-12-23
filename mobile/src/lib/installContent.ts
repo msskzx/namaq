@@ -6,10 +6,9 @@ import { installBookDirectory } from './bookDirectory';
 import { loadHistory } from './graph/history';
 import { readDirectory } from './graphPeople';
 import { loadQuran } from './loadQuran';
-import type { GraphDb } from './graph/db';
-import type { DictionaryDb } from './graph/dictionaries';
+import type { GraphDb, SyncDb } from './graph/db';
 
-export async function installContent(db: GraphDb & DictionaryDb) {
+export async function installContent(db: GraphDb & SyncDb) {
   installPeople(await timeStartup('read biographies', () => readDirectory(db)));
   await timeStartup('read Quran', () => loadQuran(db));
   await timeStartup('read book directory', () => installBookDirectory(db));

@@ -6,7 +6,7 @@ import { expect, it } from 'vitest';
 import { graphEvents } from '../../../mobile/src/lib/graph/events';
 import { graphStories } from '../../../mobile/src/lib/graph/stories';
 import { sqliteWriter } from '../writers/sqlite';
-import { nodeGraphDb } from './nodeGraphDb';
+import { nodeGraphDb } from '../nodeGraphDb';
 
 async function history(run: (db: DatabaseSync) => Promise<void>) {
   const dir = mkdtempSync(join(tmpdir(), 'phone-history-'));

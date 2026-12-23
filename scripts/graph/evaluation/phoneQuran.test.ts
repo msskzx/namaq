@@ -12,7 +12,7 @@ import { mushafPages } from '../../quran/buildMushaf';
 import { verseRecords } from '../assembly/library';
 import { canonical, digest } from '../assembly/records';
 import { sqliteWriter } from '../writers/sqlite';
-import { nodeGraphDb } from './nodeGraphDb';
+import { nodeGraphDb } from '../nodeGraphDb';
 
 it('keeps printed signs, reading positions and both explanations for a shared ayah through the phone queries', async () => {
   const markers = new Map<string, number[]>();

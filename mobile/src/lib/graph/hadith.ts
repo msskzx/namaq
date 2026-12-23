@@ -1,5 +1,5 @@
 import { holdsNumber, plainText, type SahihBook, type SahihHadith, type SahihHit, type SahihKitab, type SahihSlug } from '@shared/sahih';
-import type { GraphDb } from './db';
+import type { GraphDb, SyncDb } from './db';
 
 export interface HadithReport {
   id: string;
@@ -32,7 +32,7 @@ function checkedReport(book: SahihSlug, { n, ref, record }: ReportRow) {
   return report;
 }
 
-export type ReportLookup = { getFirstSync<T>(sql: string, ...args: (string | number)[]): T | null };
+export type ReportLookup = Pick<SyncDb, 'getFirstSync'>;
 
 export function reportNow(db: ReportLookup, book: SahihSlug, n: number) {
   const row = db.getFirstSync<ReportRow>(reportSql + ' WHERE r.book = ? AND r.n = ?', book, n);

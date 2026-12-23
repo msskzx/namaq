@@ -1,10 +1,6 @@
+import type { GraphDb, SyncDb } from './graph/db';
 import type { AppPerson as Person, PersonFact as Fact, PersonLink } from '../../../shared/tarajim';
 import { biographyEvidence, type BiographyEvidence } from '../../../shared/biographyEvidence';
-
-type GraphDatabase = {
-  getAllSync<T>(sql: string, ...parameters: string[]): T[];
-  getFirstSync<T>(sql: string, ...parameters: string[]): T | null;
-};
 
 type Support = { ref: string; status: string | null };
 type Property = Support & { id: string; predicate: string; value: string };
@@ -26,7 +22,7 @@ const linksSql = `
   WHERE r.source = ? OR r.target = ?
   ORDER BY r.kind, r.id, c.ordinal`;
 
-export function graphPeople(db: GraphDatabase) {
+export function graphPeople(db: SyncDb) {
   function properties(id: string) {
     return db.getAllSync<Property>(propertiesSql, id).map(row => ({
       ...row, value: JSON.parse(row.value) as string | number | boolean,
@@ -73,7 +69,6 @@ export function graphPeople(db: GraphDatabase) {
   return { person, biography, properties, links, source };
 }
 
-type DirectoryDatabase = { getAllAsync<T>(sql: string): Promise<T[]> };
 type Header = Pick<Person, 'entry' | 'name' | 'vowelled' | 'nasab' | 'fullName'>;
 type Row = { owner: string; other: string | null; predicate: string; direction: string; ref: string; display: string };
 
@@ -93,7 +88,7 @@ const accountsSql = `
   SELECT r.target, r.source, r.kind, 'incoming', c.ref, c.reverse_display
   FROM relation r JOIN citation c ON c.edge = r.id JOIN evidence e ON e.id = c.ref WHERE c.reverse_display IS NOT NULL`;
 
-export async function readDirectory(db: DirectoryDatabase): Promise<Person[]> {
+export async function readDirectory(db: Pick<GraphDb, 'getAllAsync'>): Promise<Person[]> {
   const headers = await db.getAllAsync<{ id: string; biography: string; sex: string }>(directorySql);
   const rows = await db.getAllAsync<Row>(accountsSql);
   const profiles = new Map<string, Person>();

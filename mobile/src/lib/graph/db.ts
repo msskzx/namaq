@@ -3,6 +3,11 @@ export interface GraphDb {
   getFirstAsync<T>(sql: string, ...args: (string | number)[]): Promise<T | null>;
 }
 
+export interface SyncDb {
+  getFirstSync<T>(sql: string, ...args: (string | number)[]): T | null;
+  getAllSync<T>(sql: string, ...args: (string | number)[]): T[];
+}
+
 export async function evidence<T>(db: GraphDb, ref: string): Promise<T> {
   const row = await db.getFirstAsync<{ record: string }>('SELECT record FROM evidence WHERE id = ?', ref);
   if (!row) throw Error('Missing source ' + ref);

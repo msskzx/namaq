@@ -1,3 +1,4 @@
+import { nodeGraphDb } from '../nodeGraphDb';
 import {graphPeople} from '../../../mobile/src/lib/graphPeople';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Evidence } from '../../../src/lib/knowledge/evidence';
@@ -7,10 +8,7 @@ import type { EventIndex } from '../assembly/events';
 type RecordSource={evidence:Evidence}|{witness:Witness};
 
 export function historyReader(db:DatabaseSync){
-  const people=graphPeople({
-    getAllSync<T>(sql:string,...params:string[]){return db.prepare(sql).all(...params) as T[];},
-    getFirstSync<T>(sql:string,...params:string[]){return (db.prepare(sql).get(...params)??null) as T|null;},
-  });
+  const people=graphPeople(nodeGraphDb(db));
   const events=db.prepare('SELECT record FROM event_reader WHERE event=?');
   function event(id:string):Omit<EventIndex[number],'event'>|undefined{
     const row=events.get(id);

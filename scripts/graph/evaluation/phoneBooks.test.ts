@@ -16,7 +16,7 @@ import { appHadith } from '../../../src/lib/model/appHadith';
 import { appForty, buildForty } from '../../hadith/buildForty';
 import { writeHadith } from '../assembly/phoneHadith';
 import { sahihSchema } from '../writers/sahih';
-import { nodeGraphDb } from './nodeGraphDb';
+import { nodeGraphDb } from '../nodeGraphDb';
 
 it('reads the printed Forty selections, grades and Jibril scenes from the numbered Sahih routes and authored books', async () => {
   const db = new DatabaseSync(':memory:');

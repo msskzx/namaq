@@ -4,7 +4,7 @@ import { readDirectory } from '../../../mobile/src/lib/graphPeople';
 import { namesHay } from '../../../shared/tarajimLine';
 import { tarjamaOf } from '../../../src/lib/model/tarjama';
 import { siyarPages } from '../../../src/lib/model/siyarPages';
-import { nodeGraphDb } from './nodeGraphDb';
+import { nodeGraphDb } from '../nodeGraphDb';
 
 async function verifyPeople() {
   const db = new DatabaseSync('.cache/graph/phone/namaq.db', { readOnly: true });

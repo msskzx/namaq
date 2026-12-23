@@ -7,7 +7,7 @@ import { graphStories } from '../../../mobile/src/lib/graph/stories';
 import { allLife, allStories, BATTLES, PLACES } from '../../../shared/history';
 import { siraQuestions } from '../../../shared/quiz/sira';
 import type { ChoiceQuestion } from '../../../shared/quiz/choiceKinds';
-import { nodeGraphDb } from './nodeGraphDb';
+import { nodeGraphDb } from '../nodeGraphDb';
 
 export async function comparePhoneHistory(db: DatabaseSync) {
   const source = nodeGraphDb(db);

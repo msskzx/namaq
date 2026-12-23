@@ -15,7 +15,7 @@ import { graphHadith } from '../../../mobile/src/lib/graph/hadith';
 import { searchSahih } from '../../../shared/sahih';
 import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
 import { lexicon } from '../../../src/lib/knowledge/domains/lexicon';
-import { nodeGraphDb } from './nodeGraphDb';
+import { nodeGraphDb } from '../nodeGraphDb';
 
 export async function comparePhoneBooks(db:DatabaseSync){
   await installBookDirectory(nodeGraphDb(db));

@@ -1,3 +1,4 @@
+import { nodeGraphDb } from './nodeGraphDb';
 import {deepStrictEqual} from 'node:assert';
 import {readDirectory} from '../../mobile/src/lib/graphPeople';
 import type {AppPerson,PersonFact} from '../../shared/tarajim';
@@ -53,6 +54,6 @@ export async function phoneBiographies(db:DatabaseSync,people:AppPerson[]){
   });
   db.exec('COMMIT');
   deepStrictEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
-  const reopened=await readDirectory({async getAllAsync<T>(sql:string){return db.prepare(sql).all() as T[];}});
+  const reopened=await readDirectory(nodeGraphDb(db));
   deepStrictEqual(JSON.parse(JSON.stringify(reopened)),JSON.parse(JSON.stringify(people)));
 }

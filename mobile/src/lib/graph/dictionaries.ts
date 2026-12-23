@@ -1,6 +1,6 @@
 import type { MukhtarDirectory } from '@shared/lexicon/directory';
 import { fold } from '@shared/lexicon/entry';
-import { evidence, type GraphDb } from './db';
+import { evidence, type GraphDb, type SyncDb } from './db';
 
 export type Dictionary = 'mukhtar' | 'maqayis';
 
@@ -71,12 +71,7 @@ export function graphDictionary(db: GraphDb, book: Dictionary) {
   return { at, byId, lookup, size, exact, search };
 }
 
-export interface DictionaryDb {
-  getFirstSync<T>(sql: string, ...args: (string | number)[]): T | null;
-  getAllSync<T>(sql: string, ...args: (string | number)[]): T[];
-}
-
-export function graphMukhtar(db: DictionaryDb): MukhtarDirectory {
+export function graphMukhtar(db: SyncDb): MukhtarDirectory {
   const locate = (column: 'heading' | 'ref', value: string) => db.getFirstSync<{ ordinal: number }>(
     `SELECT ordinal FROM dictionary_entry WHERE book = 'mukhtar' AND ${column} = ? ORDER BY ordinal LIMIT 1`, value)?.ordinal;
   const size = db.getFirstSync<{ total: number }>("SELECT count(*) AS total FROM dictionary_entry WHERE book = 'mukhtar'")?.total;

@@ -1,3 +1,4 @@
+import { nodeGraphDb } from './nodeGraphDb';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -37,7 +38,7 @@ it('reads one cited parent edge both ways and rejects an incomplete directory wh
       db.prepare("INSERT INTO relation VALUES ('edge','CHILD_OF',?,?)").run(id('child'),id('parent'));
       db.prepare("INSERT INTO citation VALUES (NULL,'edge',NULL,0,?)").run(tie);
       await phoneBiographies(db,people);
-      const read=()=>readDirectory({async getAllAsync<T>(sql:string){return db.prepare(sql).all() as T[];}});
+      const read=()=>readDirectory(nodeGraphDb(db));
       expect(await read()).toEqual(people);
       db.exec("DELETE FROM citation WHERE edge='edge'");
       await expect(read()).rejects.toThrow(/Incomplete biography/);
