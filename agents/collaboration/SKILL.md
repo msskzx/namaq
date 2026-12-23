@@ -1,6 +1,6 @@
 ---
 name: collaboration
-description: Coordinate GitHub issues and pull requests when starting, updating or finishing work in a shared repository. Use for issue ownership, concurrent edits and dependent branches.
+description: Coordinate GitHub issues and pull requests when starting, updating or finishing work in a shared repository. Use for issue ownership, preventing overlapping edits and dependent branches.
 ---
 
 # Contributor workflow
@@ -41,7 +41,9 @@ Keep the target branch working. Use short-lived branches and submit finished wor
 
 Use a separate branch and worktree for each active task. Open one PR per issue. With the first commit, open a draft PR using the issue title format. Include `Closes #<issue-number>` for your own issue.
 
-If another branch changes a file you need, agree on separate edits with its owner before touching it, or wait for it to merge. Sharing a file alone does not make one task depend on the other. Announce scope changes that affect others in a new issue comment. Get permission before changing another contributor's branch.
+**Only one active branch may edit a file at a time.** Check the files changed by open PRs and active branches before editing and whenever scope changes. If another branch is changing a file, wait until its PR merges or it drops the file from its changes. Refresh your base before editing it. This applies even to different lines and stacked PRs. You may continue work on other files.
+
+Announce scope changes that affect others in a new issue comment. Get permission before changing another contributor's branch.
 
 ## Finish the work
 
@@ -67,8 +69,11 @@ flowchart TD
     X -- Yes --> B{Needs unmerged code?}
     B -- No --> C[Branch from the target branch]
     B -- Yes --> D[Link the base issue and branch from its PR]
-    C --> E[Open a linked draft PR]
-    D --> E
+    C --> L{Another branch editing this file?}
+    D --> L
+    L -- Yes --> M[Wait for merge or release, then refresh the base]
+    M --> L
+    L -- No --> E[Commit and open a linked draft PR]
     E --> F[Finish checks and request review]
     F --> G{Base PR still open?}
     G -- Yes --> H[Wait for the base PR to merge]
