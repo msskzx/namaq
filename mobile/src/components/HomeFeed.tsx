@@ -1869,6 +1869,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const view = `${visit}|${only ?? ''}`;
   const [whole, setWhole] = useState<string | null>(() => (only ? null : view));
   const drawn = whole === view;
+  const [begun, setBegun] = useState(!!only);
   const wholeLater = useLater();
   useOnChange([drawn, view], () => {
     wholeLater.cancel();
@@ -1909,14 +1910,24 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   }, [frozen, only]);
   const step = Math.max(1, Math.ceil(STEP_CARDS / Math.max(1, active.length + (others.length ? 1 : 0))));
   useOnChange([nearEnd], () => {
-    if (nearEnd && drawn) whenAllCome(turns, () => setMore(now => ({ view, batches: (now.view === view && now.batches ? now.batches : step) + step })));
+    if (nearEnd && drawn && begun) whenAllCome(turns, () => setMore(now => ({ view, batches: (now.view === view && now.batches ? now.batches : step) + step })));
   });
   const batches = more.view === view && more.batches ? more.batches : step;
   const [removed, setRemoved] = useState<{ visit: number; keys: ReadonlyMap<string, readonly ItemKind[]> }>({ visit, keys: new Map() });
   const removedKeys = removed.visit === visit ? removed.keys : new Map<string, readonly ItemKind[]>();
   const showing = new Set(narrowedInterests(picked).map(interest => interest.id));
   const daily = (kind: DailyKind) => dailyOn(picked, kind);
-  const rounds = useMemo(() => Array.from({ length: batches }, (_, round) => feedRound(active, round, seedDay, others)), [active, others, batches, seedDay]);
+  const allRounds = useMemo(() => Array.from({ length: batches }, (_, round) => feedRound(active, round, seedDay, others)), [active, others, batches, seedDay]);
+  const rounds = useMemo(() => (begun ? allRounds : [allRounds[0].slice(0, FIRST_CARDS)]), [begun, allRounds]);
+  useOnChange([], () => {
+    if (begun) return;
+    const kinds = new Set(allRounds.flat().filter(slot => !slot.quiz).map(slot => slot.kind));
+    runWhenIdle([
+      ...LIST_KINDS.filter(kind => kinds.has(kind)).map(kind => () => itemsOf(kind)),
+      ...(kinds.has('tree') ? [() => treeOfDay(seedDay)] : []),
+      () => setBegun(true),
+    ], 0, 'home: the cards after the first');
+  });
   const missed = useMemo(() => ({ list: readMissed(), at: visit }), [visit]);
   useWhileOpen(() => {
     const listener = AppState.addEventListener('change', state => (state === 'active' ? backToVisit() : leftVisit()));
@@ -1950,7 +1961,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const rendered: string[] = [];
   const used: Record<string, number> = {};
   const next = (kind: string) => { const at = used[kind] ?? 0; used[kind] = at + 1; return at; };
-  for (let round = 0; round < batches; round++) {
+  for (let round = 0; round < rounds.length; round++) {
     if (round === 0 && !only) {
       if (asked?.review && daily('recall')) posts.push(<ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} review={reviewForgotten} palette={palette} />);
       else if (asked && daily('recall')) posts.push(<ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} palette={palette} />);
@@ -2004,7 +2015,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
         </CardMenuContext.Provider>,
       );
     });
-    if (!only && round % step === step - 1) {
+    if (!only && begun && round % step === step - 1) {
       const at = (round + 1) / step - 1;
       const savedItem = savedOfSlot([...saved, ...savedCards], seedDay, at);
       if (savedItem && daily('saved')) posts.push(<SavedPost key={`b${savedItem.id}-${at}`} item={savedItem} palette={palette} />);

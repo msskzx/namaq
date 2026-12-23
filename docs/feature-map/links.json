@@ -1,7 +1,7 @@
 [
  {
   "file": "mobile/src/app/(tabs)/(home)/index.tsx",
-  "line": 62,
+  "line": 64,
   "owner": "HomeScreen",
   "key": "onSettings",
   "label": null,
@@ -14,7 +14,7 @@
  },
  {
   "file": "mobile/src/app/(tabs)/(home)/index.tsx",
-  "line": 62,
+  "line": 64,
   "owner": "HomeScreen",
   "key": "search",
   "label": null,
@@ -2640,7 +2640,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1955,
+  "line": 1966,
   "owner": "Feed",
   "key": "review",
   "label": null,
