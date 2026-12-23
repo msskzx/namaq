@@ -1,15 +1,16 @@
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { loadIdentities, loadTitles } from '../../../src/lib/catalog/identity';
+import archive from '../../../data/graph/decisions/history/origins.json';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { historicalOrigins, type ClaimRecord, type CitationRecord } from './historicalClaims';
 import contexts from '../../../data/graph/readings/utterance-context.json';
 import decisions from '../../../data/graph/decisions/history-passages.json';
 import links from '../../../data/graph/readings/history-links.json';
 import people from '../../../data/graph/readings/person-readings.json';
 import { loadCatalog } from '../../../src/lib/catalog/loadCatalog';
 import { catalogCitations } from '../../../src/lib/catalog/provenance';
-import { catalogSelections } from '../../../src/lib/model/checkInputs';
+import { catalogSelections, claimQuotes } from '../../../src/lib/model/checkInputs';
 import { predicateMetadata } from '../../../src/lib/glossary/generated';
 import { loadGlossary } from '../../../src/lib/glossary/registry';
-import { checkApproval, type CitationRecord, type ClaimRecord } from '../../../src/lib/history/batchSchema';
-import { loadBatch } from '../../../src/lib/history/loadBatch';
 import { loadStorePage, pageAnchors } from '../../../src/lib/history/sourceStore';
 import { keyOf, resolveEvidence, UnresolvedMention, type Evidence } from '../../../src/lib/knowledge/evidence';
 import { loadModel } from '../../../src/lib/model/load';
@@ -82,6 +83,14 @@ async function siyarEvidence() {
 export async function historyLedger() {
   const { evidence, unresolved } = await siyarEvidence();
   const catalog = await loadCatalog();
+  const entities = {
+    PERSON: loadIdentities(), TITLE: loadTitles(),
+    BATTLE: new Set(catalog.battles.map(b => b.slug)),
+    EVENT: new Set(catalog.events.map(e => e.slug)),
+  };
+  for (const { dir, people } of archive.origins) {
+    if (!people.length || people.some(slug => !entities.PERSON.has(slug))) throw Error('Missing account identity ' + dir);
+  }
   const uses = new Map<string, string[]>();
   for (const { subject, path, claims } of catalogCitations(catalog)) {
     for (const key of claims) {
@@ -89,6 +98,7 @@ export async function historyLedger() {
       uses.set(key, [...(uses.get(key) ?? []), location]);
     }
   }
+  claimQuotes(catalog);
   const selected = new Map(catalogSelections(catalog).map(row => [row.key, row]));
   const byId = new Map(evidence.map(e => [e.id, e]));
   const context = new Map(contexts.map(c => [c.key, c]));
@@ -98,19 +108,22 @@ export async function historyLedger() {
   const glossary = loadGlossary();
   const utterances = utteranceLayer().witnesses!;
   const seen = new Set<string>();
-  const root = 'data/history/batches/';
-  const batches = readdirSync(root).sort().map(dir => {
-    const { batch } = loadBatch(root + dir);
+  const batches = historicalOrigins().map(({ dir, approval, claims }) => {
     const records = reviewClaims(glossary, (predicate, from, to) => evidence.filter(e => {
       if (predicate !== e.assertion.predicate) return false;
       const value = e.assertion.value;
       const target = predicate === 'title' && 'classified' in value ? keyOf('TITLE', value.classified) : e.object?.key;
       return (from === e.subject.key && to === target) ||
         (['MARRIED','SIBLING_OF'].includes(predicate) && to === e.subject.key && from === target);
-    }).map(e => e.id), batch.claims);
+    }).map(e => e.id), claims);
     const rows = records.map(({claim, field, matches, from, to}) => {
       if (seen.has(claim.key) || !claim.citations.length) throw Error('Duplicate or uncited claim ' + claim.key);
       seen.add(claim.key);
+      const missingIdentities: string[] = [];
+      if (!entities[claim.subjectKind].has(claim.subjectSlug)) missingIdentities.push(claim.subjectKind + '/' + claim.subjectSlug);
+      if (claim.relatedSubjectKind && claim.relatedSubjectSlug && !entities[claim.relatedSubjectKind].has(claim.relatedSubjectSlug)) {
+        missingIdentities.push(claim.relatedSubjectKind + '/' + claim.relatedSubjectSlug);
+      }
       const subject = keyOf(claim.subjectKind === 'BATTLE' ? 'EVENT' : claim.subjectKind, claim.subjectSlug);
       const predicates = claim.field === 'ayat' ? ['ABOUT_AYAH','REVEALED_ABOUT'] : [eventFields.get(claim.field ?? '') ?? field];
       const properties = field ? evidence.filter(e => e.subject.key === subject && predicates.includes(e.assertion.predicate)) : [];
@@ -133,7 +146,6 @@ export async function historyLedger() {
       const consumers = uses.get(claim.key) ?? [];
       const support = selected.get(claim.key);
       if (consumers.length && support?.claimHash !== hash) throw Error('Recheck catalog evidence ' + claim.key);
-      uses.delete(claim.key);
       if (selection) {
         if (claim.field !== 'utterance' || selection.claimHash !== hash || selection.passages.length !== citations.length ||
             pending.has(claim.key)) throw Error('Recheck utterance ' + claim.key);
@@ -146,7 +158,6 @@ export async function historyLedger() {
             throw Error('Unmatched utterance citation ' + claim.key);
           }
         }
-        context.delete(claim.key);
       }
       const decision = pending.get(claim.key);
       const retained = decision?.assertions.map(id => {
@@ -165,17 +176,15 @@ export async function historyLedger() {
         pending.delete(claim.key);
       }
       const migrated = selection && readings.utterances.length && !contested;
-      return { ...record, hash, contested, disposition: decision?.disposition ?? (migrated ? 'migrated' : 'held'),
+      return { ...record, hash, contested, missingIdentities, disposition: decision?.disposition ?? (migrated ? 'migrated' : 'held'),
         consumers, context: selection?.passages ?? support?.passages,
         reason: decision?.reason ?? (migrated ? 'Retain the full passages alongside the selected words.' :
           selection ? 'Source located. Check why no catalog selection uses this claim.' : reason), retained: retained.map(e => ({ assertion: e.id,
           statements: e.statements.map(s => ({ report: s.report.id, statement: s.statement.id, spans: s.quotes.map(q => q.id) })) })),
         candidates: candidates.map(e => e.id), readings, citations };
     });
-    return { dir, approval: checkApproval(batch), rows };
+    return { dir, approval, rows };
   });
-  if (uses.size) throw Error('Missing catalog claims ' + [...uses.keys()].join(', '));
-  if (context.size) throw Error('Missing utterances ' + [...context.keys()].join(', '));
   if (pending.size) throw Error('Missing claims ' + [...pending.keys()].join(', '));
   return { batches, unresolved };
 }
@@ -186,5 +195,9 @@ if (process.argv[1]?.endsWith('/historyLedger.ts')) void historyLedger().then(le
   const rows = ledger.batches.flatMap(b => b.rows);
   console.log({ batches: ledger.batches.length, claims: rows.length, citations: rows.flatMap(r => r.citations).length,
     catalogClaims: rows.filter(r => r.consumers.length).length, catalogValues: new Set(rows.flatMap(r => r.consumers)).size,
+    missingIdentities: rows.flatMap(r => r.missingIdentities),
+    unapprovedOrigins: ledger.batches.filter(b => !b.approval.approved).map(({ dir, rows, approval }) => ({
+      dir, reason: approval.reason, values: new Set(rows.flatMap(row => row.consumers)).size,
+    })),
     held: rows.filter(r => r.disposition === 'held').length, contested: rows.filter(r => r.contested).length, unresolved: ledger.unresolved.length });
 });

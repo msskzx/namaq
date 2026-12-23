@@ -1,8 +1,6 @@
-import { readdirSync } from 'node:fs';
+import { historicalClaims, type ClaimRecord } from './historicalClaims';
 import { normalizeWord } from '../../../shared/quran/normalize';
 import type { Catalog } from '../../../src/lib/catalog/types';
-import { loadBatch } from '../../../src/lib/history/loadBatch';
-import type { ClaimRecord } from '../../../src/lib/history/batchSchema';
 import { loadStorePage,pageAnchors } from '../../../src/lib/history/sourceStore';
 import { locate } from '../extraction/historyRecovery';
 import { digest } from '../assembly/records';
@@ -41,7 +39,7 @@ export function excerptLocation(c:ClaimRecord['citations'][number]){
 }
 
 export function entityGaps(catalog:Catalog){
-  const claims=readdirSync('data/history/batches').flatMap(d=>loadBatch('data/history/batches/'+d).batch.claims);
+  const claims=historicalClaims();
 
   return (item:string)=>{
     const [kind,slug]=item.split(':');

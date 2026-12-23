@@ -1,56 +1,14 @@
-import { readFileSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { loadIdentities } from '@/lib/catalog/identity';
-import { legacyUnreviewed, type Provenance } from '@/lib/catalog/types';
+import { expect, it } from 'vitest';
+import { loadCatalog } from '@/lib/catalog/loadCatalog';
+import { catalogCitations } from '@/lib/catalog/provenance';
+import { claimQuotes } from '@/lib/model/checkInputs';
+import passages from '../graph/readings/catalog-passages.json';
 
-// Checked against the batches themselves, so editing either side alone fails.
-const batchesRoot = 'data/history/batches';
-const batches = readdirSync(batchesRoot).map((dir) => ({
-  dir,
-  ...(JSON.parse(readFileSync(join(batchesRoot, dir, 'batch.json'), 'utf8')) as {
-    claims: { key: string; subjectKind: string; subjectSlug: string }[];
-    accounts: { subjectKind: string; subjectSlug: string }[];
-  }),
-}));
-const identities = loadIdentities();
-const declared = new Set(batches.flatMap((batch) => batch.claims.map((claim) => claim.key)));
-
-function modules(dir: string) {
-  return readdirSync(dir)
-    .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
-    .map((file) => `${dir}/${file}`);
-}
-
-const paths = [...modules('data/entities/battles'), ...modules('data/entities/events'), ...modules('data/catalog/utterances')];
-
-/** Every `claims` array anywhere in a module, however deeply nested. */
-function provenances(node: unknown, where: string): [string, Provenance][] {
-  if (Array.isArray(node)) return node.flatMap((item, i) => provenances(item, `${where}[${i}]`));
-  if (node === null || typeof node !== 'object') return [];
-
-  return Object.entries(node).flatMap(([key, value]) =>
-    key === 'claims' ? [[where, value as Provenance]] : provenances(value, `${where}.${key}`),
-  );
-}
-
-describe('every catalog module', () => {
-  it.each(paths)('%s cites only claims a batch declares', async (path) => {
-    const file = (await import(resolve(path))).default;
-    const cited = provenances(file, path);
-
-    const unknown = cited.flatMap(([where, claims]) =>
-      claims === legacyUnreviewed ? [] : claims.filter((key) => !declared.has(key)).map((key) => `${where}: ${key}`),
-    );
-    expect(unknown).toEqual([]);
-  });
-
-  // A batch reads an entry about someone, who has a record (docs/person-identity.md).
-  it.each(batches.map((batch) => batch.dir))('%s has a record for the person its account covers', (dir) => {
-    const batch = batches.find((candidate) => candidate.dir === dir)!;
-    const people = batch.accounts.filter((account) => account.subjectKind === 'PERSON');
-
-    expect(people.length).toBeGreaterThan(0);
-    people.forEach((account) => expect(identities.has(account.subjectSlug), account.subjectSlug).toBe(true));
-  });
+it('backs battle, event and ordering claims with their own catalog passages', async () => {
+  const catalog = { ...await loadCatalog(), utterances: [] };
+  const declared = new Set(passages.map(({ key }) => key));
+  const claims = new Set(catalogCitations(catalog).flatMap(({ claims }) => claims));
+  expect(claims.size).toBeGreaterThan(0);
+  expect([...claims].filter((key) => !declared.has(key))).toEqual([]);
+  expect(new Set(claimQuotes(catalog).map(({ key }) => key))).toEqual(claims);
 });
