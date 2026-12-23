@@ -6,6 +6,7 @@ import { normalizeWord, plainName } from './normalize';
 import surahRows from '../data/quran/surahs.json';
 import type { AyahWordsOf } from './quranText/ayahWords';
 import { SURAH_NAMES } from './surahNames';
+import { once } from '../once';
 
 // see docs/plans/quran-order-sources.md
 export type Book = 'nazm' | 'masaid' | 'tanasuq' | 'burhan';
@@ -341,13 +342,16 @@ export function orderSurahs(ayahWords: AyahWordsOf, num: (n: number) => string):
   };
   return Object.keys(ORDER_AIMS).map(Number).sort((a, b) => a - b).map(surah => {
     const link = ORDER_LINKS[surah];
+    const opening = once(() => openingKeys(surah).map(key => ({ ayah: Number(key.split(':')[1]), text: text(key) })));
+    const aim = once(() => ({ ...ORDER_AIMS[surah], runs: quoteRuns(ORDER_AIMS[surah].text, surah, ayahWords) }));
+    const linkView = once(() => link && { ...link, pairs: link.pairs.map(pair), runs: quoteRuns(link.text, surah, ayahWords) });
     return {
       surah,
       name: names[surah],
       juz: [juzOf(`${surah}:1`), juzOf(`${surah}:${counts[surah]}`)] as [number, number],
-      opening: openingKeys(surah).map(key => ({ ayah: Number(key.split(':')[1]), text: text(key) })),
-      aim: { ...ORDER_AIMS[surah], runs: quoteRuns(ORDER_AIMS[surah].text, surah, ayahWords) },
-      link: link && { ...link, pairs: link.pairs.map(pair), runs: quoteRuns(link.text, surah, ayahWords) },
+      get opening() { return opening(); },
+      get aim() { return aim(); },
+      get link() { return linkView(); },
     };
   });
 }
