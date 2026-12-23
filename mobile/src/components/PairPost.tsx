@@ -25,7 +25,7 @@ export default function PairPost({ pair, head, aside, onLeave, palette }: { pair
   return (
     <View>
       {head}
-      <CompareCard card={pair} palette={palette} onOpen={compare} aside={aside} headed={!!head} />
+      <CompareCard card={pair} palette={palette} onOpen={compare} aside={aside} capped={!!head} />
       <SourceLine named={sources} sources={sources} palette={palette} />
     </View>
   );

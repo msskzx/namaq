@@ -151,14 +151,14 @@ function SidewaysSection({ id, children }: { id: AyahSection['id']; children: Re
   return SWIPES_ITSELF.has(id) ? <HoldPagerWhileTouched>{children}</HoldPagerWhileTouched> : children;
 }
 
-function Part({ Icon, title, sub, open, label, more = true, press = false, source, saves, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open?: () => void; label: string;
+function Part({ Icon, title, sub, open, label, more = true, press = false, source, saves, onAt, palette, flush = false, children }: { Icon: Icon; title: string; flush?: boolean; sub?: string; open?: () => void; label: string;
   more?: boolean; press?: boolean; source?: Source[]; saves?: Saves; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
   const button = open && <OpenButton label={label} onPress={open} />;
   const save = saves && savable(saves.kind, saves.item) ? <SaveButton saves={saves} /> : undefined;
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
       <PostHead Icon={Icon} title={title} sub={sub} palette={palette} />
-      <CardWithRow palette={palette} pad={[10, 14]} gap={6} uncapped={open ? undefined : 'later'} onPress={press ? open : undefined} accessibilityHint={press ? label : undefined} lead={more ? button : undefined} row={save} whole={button} source={source}>{children}</CardWithRow>
+      <CardWithRow palette={palette} pad={flush ? 0 : [10, 14]} clip={flush} gap={6} uncapped={open ? undefined : 'later'} onPress={press ? open : undefined} accessibilityHint={press ? label : undefined} lead={more ? button : undefined} row={save} whole={button} source={source}>{children}</CardWithRow>
     </View>
   );
 }
@@ -201,7 +201,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
       return (
         <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات في صفحتها" more={false} open={() => goTo({ pathname: '/qiraat', params: { ayah } })}
           saves={{ kind: 'note-qiraat', item: ayah, text: `القراءات: ${ayahName(ayah)}` }}>
-          <QiraatPlace ayah={ayah} palette={palette} onOpen={() => goTo({ pathname: '/qiraat', params: { ayah } })} hint="يفتح القراءات في صفحتها" />
+          <QiraatPlace ayah={ayah} named={false} palette={palette} onOpen={() => goTo({ pathname: '/qiraat', params: { ayah } })} hint="يفتح القراءات في صفحتها" />
         </Part>
       );
     case 'trees':
@@ -219,10 +219,10 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
     case 'opening': {
       const card = openingList().find(each => each.id === section.card);
       return (
-        <Part {...common} Icon={FEATURE_ICON.openings} title="فاتحة السورة" sub={section.title} label={`افتح «${section.title}» في فواتح السور`}
+        <Part {...common} flush={!!card} Icon={FEATURE_ICON.openings} title="فاتحة السورة" sub={section.title} label={`افتح «${section.title}» في فواتح السور`}
           open={() => goTo({ pathname: '/openings', params: { at: section.card } })} source={card ? sourcesOf(openingSources(card)) : undefined}
           saves={{ kind: 'opening', item: section.card, text: `فاتحة السورة: ${section.title}` }}>
-          {card ? <OpeningRows card={card} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{section.title}</Text>}
+          {card ? <View style={{ paddingHorizontal: 14 }}><OpeningRows card={card} palette={palette} edge={14} /></View> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{section.title}</Text>}
         </Part>
       );
     }

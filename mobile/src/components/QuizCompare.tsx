@@ -5,17 +5,18 @@ import { BookSearch, type LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { num } from '@shared/quran/arabicNumber';
 import { byMushaf } from '@shared/quran/growth';
-import { addCompareHint, blankWords, compareCorrections, compareHintsOf, compareLabel, comparePieces, type CompareAsk, type CompareLine } from '@shared/quiz/compareAnswers';
+import { addCompareHint, blankWords, compareCorrections, compareHintsOf, comparePieces, type CompareAsk, type CompareLine } from '@shared/quiz/compareAnswers';
 import { neededCut, verdict, type Correction } from '@shared/quiz/feedback';
 import type { Hints } from '@shared/quiz/hints';
 import { useKeyboardShown } from '@/lib/keyboard';
 import { openCompare } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 import { type Palette } from '@/lib/theme';
+import QuizAyah, { QuizAyat } from './quran/text/QuizAyah';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
 import QuizStrip, { QUESTION_PAGE } from './QuizStrip';
 import IconButton from '@/ui/IconButton';
-import Card, { CardWithRow, UnderCard, useCardRow } from '@/ui/Card';
+import { CardWithRow, UnderCard, useCardRow } from '@/ui/Card';
 import OpenButton from '@/ui/OpenButton';
 import { BlankBoxes } from './quran/text/WriteBoxes';
 import { useWriteBlanks } from './recite/useRecite';
@@ -32,14 +33,13 @@ const wordsOf = (line: CompareLine, at: number[], palette: Palette, key = '') =>
 
 function Line({ line, palette, children, after }: { line: CompareLine; palette: Palette; children: React.ReactNode; after?: React.ReactNode }) {
   return (
-    <Card palette={palette} pad={10} gap={2}>
-      <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{compareLabel(line.key)}</Text>
+    <QuizAyah keys={[line.key]} palette={palette}>
       <AyahFlow row color={palette.ink} menu={false}>
         {children}
         <AyahWords look={{ color: palette.muted }}>{num(ayahOf(line.key))}</AyahWords>
       </AyahFlow>
       {after}
-    </Card>
+    </QuizAyah>
   );
 }
 
@@ -72,14 +72,14 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
   const typing = useKeyboardShown();
   const hint = () => (onHints ?? setOwn)(addCompareHint(ask, typed, hints));
   const lines = (
-    <View style={{ gap: 10, padding: 12 }}>
+    <QuizAyat>
       {inMushafOrder(ask, <Line key="shown" line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>,
         <Line key="asked" line={ask.asked} palette={palette}>
           {pieces.map((piece, i) => 'given' in piece
             ? wordsOf(ask.asked, piece.given, palette, String(i))
             : <RowItem key={i}><BlankBoxes blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} /></RowItem>)}
         </Line>)}
-    </View>
+    </QuizAyat>
   );
   const strip = !typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} empty={!typed.some(text => text.trim() !== '')} check={checkAs} />;
   if (row !== undefined) return (
@@ -147,7 +147,7 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
     <View style={{ flex: 1 }}>
       <ScrollView {...fit} style={{ flex: 1 }}>
         {header}
-        <View style={{ gap: 10, padding: 12 }}>
+        <QuizAyat>
           {inMushafOrder(ask, <Line key="shown" line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>,
           <Line key="asked" line={ask.asked} palette={palette}
             after={<View style={{ gap: 6, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderColor: palette.rule }}>
@@ -163,8 +163,8 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
               ))];
             })}
           </Line>)}
-          <QuizSources sources={question.sources} palette={palette} />
-        </View>
+        </QuizAyat>
+        <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}><QuizSources sources={question.sources} palette={palette} /></View>
         {linked && !hosted && <Buttons>
           <OpenButton label="افتح في مقارنة السور" onPress={open} />
         </Buttons>}
