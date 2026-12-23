@@ -36,7 +36,7 @@ test('the nasab\'s «النص» has a line between its meetings and none over th
   await expect.poll(async () => (await innerCards(page)).map(({ line }) => line)).toEqual([false, true]);
 });
 
-for (const path of ['/', '/ayah?key=2:255', '/ayah?key=1:1']) {
+for (const path of ['/', '/ayah?key=2:255', '/ayah?key=1:1', '/quiz/science?id=quran&kind=BRANCHES&seed=1']) {
   test(`every inner card on ${path} draws its line exactly when one is due`, async ({ page }) => {
     await open(page, path);
     await expect.poll(async () => (await innerCards(page)).length, { message: 'the page draws inner cards' }).toBeGreaterThan(0);
