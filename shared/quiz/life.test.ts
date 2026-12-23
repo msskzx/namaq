@@ -6,7 +6,7 @@ const lifeData = allLife();
 import type { AppPerson } from '../tarajim';
 import type { AppLife } from '../events/life';
 import { personLifeItems } from '../events/lifeTimeline';
-import { datedThings, lifeQuestions, yearsName } from './life';
+import { datedThings, leastApart, lifeQuestions, yearsName } from './life';
 
 const PEOPLE = peopleJson as AppPerson[];
 const LIFE = lifeData as AppLife;
@@ -54,9 +54,29 @@ describe('«في أي سنة كان؟»', () => {
       const count = (label: string) => label.split(' أو ').length;
       expect(new Set(q.choices.map(choice => count(choice.labelArabic))).size).toBe(1);
       for (const choice of q.choices.filter(choice => choice.value !== q.correctAnswer)) {
-        expect(yearsOf(choice.labelArabic).every(year => thing.years.every(given => Math.abs(year - given) > 1))).toBe(true);
+        expect(yearsOf(choice.labelArabic).every(year => thing.years.every(given => Math.abs(year - given) >= leastApart(thing))), q.key).toBe(true);
       }
       expect(q.sources).toEqual(expect.arrayContaining(thing.sources));
+    }
+  });
+
+  it('never says the year in the question', () => {
+    for (const q of questions) expect(q.promptArabic.replace(/^في أي سنة /u, ''), q.key).not.toMatch(/(?:^|\s)سنة\s/u);
+  });
+
+  it('offers years near the right one, so its century alone does not tell it (owner, 2026-12-23), and a death\'s farther off, since the books differ there', () => {
+    const at = (key: string) => things.find(thing => thing.key === key)!;
+    expect(leastApart(at('death:umar-ibn-al-khattab'))).toBeGreaterThan(leastApart(things.find(thing => thing.name === 'صلح الحديبية')!));
+    const known = things.filter(thing => thing.key.startsWith('death:')).flatMap(thing => thing.years).filter(year => year > 0);
+    for (const q of questions) {
+      const thing = at(q.key.replace(/^TARAJIM_LIFE:/u, ''));
+      if (!thing.key.startsWith('death:') || new Set(thing.years).size > 1) continue;
+      const [year] = thing.years;
+      const nearer = new Set(known.filter(each => Math.abs(each - year) >= leastApart(thing)).map(each => Math.abs(each - year)));
+      for (const choice of q.choices.filter(choice => choice.value !== q.correctAnswer)) {
+        const off = Math.abs(yearsOf(choice.labelArabic)[0] - year);
+        expect([...nearer].filter(each => each < off).length, `${q.key} ${choice.labelArabic}`).toBeLessThan(q.choices.length + 1);
+      }
     }
   });
 

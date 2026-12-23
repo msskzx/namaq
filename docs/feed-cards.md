@@ -34,7 +34,8 @@ definition with its name hidden, four terms to pick from, each choice linking to
 directly or through one parent, child, spouse or sibling (`pairTie` in `shared/tarajimGraph.ts`), and says that tie in a
 line above the question so the reader knows why the two are asked together (owner, 2026-12-18); في أي سنة كان؟, `shared/quiz/life.ts`:
 the year of an event or story of someone's «حياته», or of a person's death (battles are the sira quiz's); two years where
-the sources give two, the wrong choices of the same shape and none near; the look-up his timeline; أكمل النسب,
+the sources give two, the wrong choices of the same shape, from the five nearest years: 2 or more away for an event, as the sira quiz does, 4 or more for a death, since the
+books often differ there by a year or more (owner, 2026-12-23); the look-up his timeline; أكمل النسب,
 `shared/quiz/nasabFill.ts`: a person's nasab as boxes, every other one blank, one blank asked at a time from other fathers
 the entries name, of the answer's shape; the look-up the nasab written out), مجموعات الصحابة (`shared/quiz/groups.ts`, owner 2026-12-23: pick every one of the Ten promised Paradise,
 of the Mothers of the Believers or of the Prophet's daughters ﷺ among six names, and put the four caliphs in order. A group is asked only while the app

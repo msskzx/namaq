@@ -21,19 +21,22 @@ export { yearsName } from './yearsName';
 
 const was = (name: string) => (/^\S+ة(\s|$)/u.test(name) ? 'كانت' : 'كان');
 
+const TELLS_ITS_YEAR = /(?:^|\s)سنة\s/u;
+const DEATH = 'death:';
+
 export function datedThings(people: AppPerson[] = allPeople(), life: AppLife = allLife()): Dated[] {
   const things = new Map<string, Dated>();
   for (const person of people) {
     for (const entry of (life[person.slug] ?? []) as AppLifeEntry[]) {
       const key = `${entry.kind}:${entry.slug}`;
-      if (entry.kind === 'battle' || !entry.year || entry.year.others?.length || things.has(key)) continue;
+      if (entry.kind === 'battle' || !entry.year || entry.year.others?.length || things.has(key) || TELLS_ITS_YEAR.test(entry.name)) continue;
       const { name } = entry;
       things.set(key, { key, name, ...(entry.kind === 'story' && { story: true as const }), years: [entry.year.value], sources: entry.year.refs.map(citeSource), slug: person.slug, mark: key });
     }
     const deaths = person.died.year.filter((fact): fact is PersonFact & { value: number } => typeof fact.value === 'number');
     if (deaths.length) {
-      things.set(`death:${person.slug}`, {
-        key: `death:${person.slug}`, name: `وفاة ${genitive(nameOf(person))}`, years: deaths.map(fact => fact.value),
+      things.set(`${DEATH}${person.slug}`, {
+        key: `${DEATH}${person.slug}`, name: `وفاة ${genitive(nameOf(person))}`, years: deaths.map(fact => fact.value),
         sources: deaths.flatMap(fact => pageSources(fact.refs, { text: fact.text })), slug: person.slug, mark: 'own:death',
       });
     }
@@ -41,19 +44,29 @@ export function datedThings(people: AppPerson[] = allPeople(), life: AppLife = a
   return [...things.values()];
 }
 
-const APART = 3;
+const NEAREST = 5;
+const isDeath = (thing: Dated) => thing.key.startsWith(DEATH);
+export const leastApart = (thing: Dated) => (isDeath(thing) || thing.years.some(year => year < 1) ? 4 : 2);
 
-function wrongYears(thing: Dated, pool: number[]) {
+type Pools = { deaths: number[]; events: number[] };
+const poolsOf = (things: Dated[]): Pools => {
+  const yearsIn = (some: Dated[]) => [...new Set(some.flatMap(thing => thing.years))].filter(year => year > 0);
+  return { deaths: yearsIn(things.filter(isDeath)), events: yearsIn(things.filter(thing => !isDeath(thing))) };
+};
+
+function wrongYears(thing: Dated, pools: Pools) {
   const given = [...new Set(thing.years)].sort((a, b) => a - b);
   if (given.length > 2) return null;
-  const far = (year: number) => given.every(each => Math.abs(year - each) > APART);
+  const off = (year: number) => Math.min(...given.map(each => Math.abs(year - each)));
+  const far = (year: number) => off(year) >= leastApart(thing);
   const gap = given.length === 2 ? given[1] - given[0] : 0;
-  const years = [...new Set(pool)].filter(year => far(year) && (!gap || far(year + gap)));
+  const years = (isDeath(thing) ? pools.deaths : pools.events).filter(year => far(year) && (!gap || far(year + gap)))
+    .sort((a, b) => off(a) - off(b) || a - b).slice(0, NEAREST);
   return years.length < CHOICES - 1 ? null : { given, gap, years };
 }
 
-export function yearQuestion(thing: Dated, pool: number[], random: Random): ChoiceQuestion | null {
-  const found = wrongYears(thing, pool);
+export function yearQuestion(thing: Dated, pools: Pools, random: Random): ChoiceQuestion | null {
+  const found = wrongYears(thing, pools);
   if (!found) return null;
   const { given, gap, years } = found;
   const right = yearsName(given);
@@ -73,16 +86,16 @@ export function yearQuestion(thing: Dated, pool: number[], random: Random): Choi
 
 export function lifeQuestions(people: AppPerson[] = allPeople(), random: Random = Math.random): ChoiceQuestion[] {
   const things = datedThings(people);
-  const pool = [...new Set(things.flatMap(thing => thing.years))];
-  return things.map(thing => yearQuestion(thing, pool, random)).filter((q): q is ChoiceQuestion => q !== null);
+  const pools = poolsOf(things);
+  return things.map(thing => yearQuestion(thing, pools, random)).filter((q): q is ChoiceQuestion => q !== null);
 }
 
-let dated: { things: Dated[]; pool: number[] } | undefined;
+let dated: { things: Dated[]; pools: Pools } | undefined;
 function appDated() {
   if (!dated) {
     const things = datedThings(allPeople());
-    const pool = [...new Set(things.flatMap(thing => thing.years))];
-    dated = { things: things.filter(thing => wrongYears(thing, pool)), pool };
+    const pools = poolsOf(things);
+    dated = { things: things.filter(thing => wrongYears(thing, pools)), pools };
   }
   return dated;
 }
@@ -92,8 +105,8 @@ export const tarajimLife: ChoiceKind = {
   name: TARAJIM_LIFE_NAME,
   party: true,
   questions: (_scope, _difficulty, random, limit = Infinity) => {
-    const { things, pool } = appDated();
-    return shuffle(things, random).slice(0, limit).map(thing => yearQuestion(thing, pool, random)!);
+    const { things, pools } = appDated();
+    return shuffle(things, random).slice(0, limit).map(thing => yearQuestion(thing, pools, random)!);
   },
   count: () => appDated().things.length,
 };
