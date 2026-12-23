@@ -246,7 +246,7 @@ test('a sideways swipe on the ayah page turns to the next ayah, across the end o
 });
 
 // «معانيها في القرآن» on the word page (owner, 2026-12-18): Ibn Qutaybah's meanings of the word, one place at a time behind
-// its chip, in a card that stops at 2/3 of the screen; «افتح» takes the picked place to the mushaf. «زوج» has the most places.
+// its chip, in a card that stops at 2/3 of the screen; the band over the ayah takes the picked place to the mushaf. «زوج» has the most places.
 test('«معانيها في القرآن» shows one place at a time and stops at the cap', async ({ page }) => {
   await open(page, '/word?ids=141');
   const head = page.getByRole('heading', { name: 'معانيها في القرآن', exact: true });
@@ -260,7 +260,8 @@ test('«معانيها في القرآن» shows one place at a time and stops a
   await last.click();
   await expect(last).toHaveAttribute('aria-selected', 'true');
   const place = (await last.textContent())!.replace(/\s*\(.*\)$/, '').trim();
-  await expect(card.getByText(new RegExp(`^${place} · معناها:`))).toBeVisible();
+  await expect(card.getByRole('button', { name: `افتح ${place} في المصحف`, exact: true })).toBeVisible();
+  await expect(card.getByText(/^معناها:/)).toHaveCount(1);
 });
 
 // A card never scrolls inside (owner, 2026-12-18): al-A'raf 109 sits in a tree with more places than its card holds, so

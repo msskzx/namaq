@@ -55,9 +55,9 @@ test('«الآيات» opens every ayah page: a surah, then its ayah, or a typed
 
 test('the surah order narrows to a juz and cites its books', async ({ page }) => {
   await open(page, '/order');
-  await expect(page.getByRole('heading', { name: `سورة ${S(1)}`, exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: S(1), exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: '١', exact: true }).click();
-  await expect(page.getByRole('heading', { name: `سورة ${S(2)}`, exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: S(2), exact: true }).first()).toBeVisible();
   // Our headings stand outside the book's quote, as the app's (owner, 2026-12-12).
   await expect(page.getByRole('heading', { name: `الصلة بين ${S(1)} و${S(2)}` })).toBeVisible();
   // The ayah above a surah's name is the last of the surah before it, so its small head names that surah (owner, 2026-12-02).
@@ -569,7 +569,8 @@ test("a word's page opens with al-Raghib's words on its root and Ibn Qutaybah's 
   await expect(places.first()).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText(/والفتنة تتصرف على وجوه/)).toHaveCount(0);
   await places.filter({ hasText: `${S(3)} ٧` }).click();
-  await expect(page.getByText(`${S(3)} ٧ · معناها: الكفر`, { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: `افتح ${S(3)} ٧ في المصحف`, exact: true }).first()).toBeVisible();
+  await expect(page.getByText('معناها: الكفر', { exact: true })).toBeVisible();
   await expect(page.getByText(/والفتنة تتصرف على وجوه/).filter({ visible: true })).toBeVisible();
   // «كاملًا» brings al-Raghib's whole article in the page's own section.
   await page.getByRole('button', { name: 'كلام الراغب فيها كاملًا' }).click();
