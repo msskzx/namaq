@@ -1477,12 +1477,12 @@ function MomentWords({ moment, palette, people = true, selectable = true }: { mo
   const body = { color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' as const };
   return <>
     {told.isnad ? <IsnadText isnad={told.isnad} palette={palette} selectable={selectable} /> : null}
-    {'whole' in told ? <Preserved passage={told.whole} quran={palette.quote} selectable={selectable} style={body} /> : <>
-      <Preserved passage={told.lead} quran={palette.quote} selectable={selectable} style={body} />
+    {'whole' in told ? <Preserved inline passage={told.whole} quran={palette.quote} selectable={selectable} style={body} /> : <>
+      <Preserved inline passage={told.lead} quran={palette.quote} selectable={selectable} style={body} />
       <QuoteBar tone={palette.amber} palette={palette}>
-        <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 18 * 1.7, textAlign: 'right' }}>«<Preserved passage={told.saying} quran={palette.quote} selectable={false} />»{told.mark ? <Preserved passage={told.mark} quran={palette.quote} selectable={false} /> : null}</Text>
+        <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 18 * 1.7, textAlign: 'right' }}>«<Preserved inline passage={told.saying} quran={palette.quote} selectable={false} />»{told.mark ? <Preserved inline passage={told.mark} quran={palette.quote} selectable={false} /> : null}</Text>
       </QuoteBar>
-      {told.rest ? <Preserved passage={told.rest} quran={palette.quote} selectable={selectable} style={body} /> : null}
+      {told.rest ? <Preserved inline passage={told.rest} quran={palette.quote} selectable={selectable} style={body} /> : null}
     </>}
     <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{moment.grading}</Text>
     {people && moment.people.length ? <People people={moment.people} palette={palette} /> : null}
