@@ -10,7 +10,7 @@ import { usePalette } from '@/lib/theme';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useBooks } from '@/lib/books';
-import { goTo } from '@/lib/ways';
+import { goTo, pushPage } from '@/lib/ways';
 import { DEFAULT_SOLO, startSolo } from '@/lib/quiz';
 import { setRun } from '@/lib/soloStore';
 import { useReplaceQuiz } from '@/lib/hooks/useReplaceQuiz';
@@ -46,7 +46,7 @@ export default function ScienceScreen() {
   const five = useReplaceQuiz(() => {
     if (!asked) return;
     setRun(startSolo({ ...DEFAULT_SOLO, kinds: [asked.kind as QuizTopic], length: 5, list }));
-    router.push('/quiz/play');
+    pushPage('/quiz/play');
   });
   const branches = shownBranches(branchesOf(section.id));
   const back = () => (router.canGoBack() ? router.back() : goTo('/quizzes'));

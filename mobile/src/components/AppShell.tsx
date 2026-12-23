@@ -1,7 +1,7 @@
 import { AppState, Dimensions, Platform, View } from 'react-native';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { isTablet } from '@/ui/column';
-import { Stack, ThemeProvider, DarkTheme, DefaultTheme, LocaleProvider } from 'expo-router';
+import { Stack, ThemeProvider, DarkTheme, DefaultTheme, LocaleProvider, useNavigationContainerRef } from 'expo-router';
 import { usePalette } from '@/lib/theme';
 import { startAlerts } from '@/lib/adhan';
 import { syncPacks } from '@/lib/listenFiles';
@@ -12,6 +12,7 @@ import AyahMenuHost from '@/components/AyahMenuHost';
 import ListenHost from '@/components/ListenHost';
 import { useStackOptions } from '@/lib/stackOptions';
 import { noteRootPage } from '@/lib/ways';
+import { pageShown } from '@/lib/openOnce';
 import { leave } from '@/lib/storage';
 import { reportError } from '@shared/errors';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
@@ -22,6 +23,7 @@ const WARM_AFTER_MS = 1500;
 export default function AppShell({ onReady }: { onReady: () => void }) {
   const palette = usePalette();
   const stack = useStackOptions();
+  const navigation = useNavigationContainerRef();
   useWhileOpen(() => {
     onReady();
     startAlerts();
@@ -30,7 +32,8 @@ export default function AppShell({ onReady }: { onReady: () => void }) {
     if (Platform.OS !== 'web' && !isTablet(width, height) && !readerHoldsOrientation()) void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(error => reportError('app: lock portrait', error));
     const sub = AppState.addEventListener('change', state => { if (state !== 'active') leave(); });
     const stopWarming = warmScreens(WARM_AFTER_MS);
-    return () => { sub.remove(); stopWarming(); };
+    const stopWatching = navigation.addListener('state', pageShown);
+    return () => { sub.remove(); stopWarming(); stopWatching(); };
   });
   const base = palette.scheme === 'dark' ? DarkTheme : DefaultTheme;
   const theme = { ...base, colors: { ...base.colors, background: palette.paper, card: palette.paper, text: palette.ink, border: palette.rule, primary: palette.accent } };

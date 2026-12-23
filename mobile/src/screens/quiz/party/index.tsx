@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { router } from 'expo-router';
+import { pushPage } from '@/lib/ways';
 import { ArrowLeft } from 'lucide-react-native';
 import { NAME_MAX } from '@shared/party/rules';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -31,7 +32,7 @@ export default function PartyStart() {
     setError(null);
     saveName(name);
     try {
-      router.push(`/quiz/party/${await startParty(playerId(), name.trim())}`);
+      pushPage(`/quiz/party/${await startParty(playerId(), name.trim())}`);
     } catch (problem) {
       setError(problem instanceof NoPartyServer ? 'لم يُضبط خادم الاختبار الجماعي في هذه النسخة.' : 'تعذر بدء الاختبار. تحقق من الاتصال وحاول مرة أخرى.');
     }
@@ -40,7 +41,7 @@ export default function PartyStart() {
   const join = () => {
     if (!/^\d{6}$/.test(code)) return;
     if (name.trim()) saveName(name);
-    router.push(`/quiz/party/${code}`);
+    pushPage(`/quiz/party/${code}`);
   };
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

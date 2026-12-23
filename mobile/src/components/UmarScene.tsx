@@ -17,10 +17,10 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import type { QuizSource } from '@shared/quiz/sources';
 import { StandardButton } from '@/ui/IconButton';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
-import { goTo } from '@/lib/ways';
+import { goTo, pushPage } from '@/lib/ways';
 import { dark, ForcePalette, PAGE_GUTTER, UI_FONT, UMAR_ART, type Palette } from '@/lib/theme';
 
-export const openUmar = () => router.push({ pathname: '/scene', params: { id: UMAR_KEY } });
+export const openUmar = () => pushPage({ pathname: '/scene', params: { id: UMAR_KEY } });
 
 
 function Name({ index, f, t }: { index: number; f: Frame; t: SharedValue<number> }) {

@@ -18,8 +18,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `PartyStart` | ابدأ | [غرفة الاختبار الجماعي](quiz-party-code.md) | [screens/quiz/party/index.tsx:34](../../mobile/src/screens/quiz/party/index.tsx#L34) |
-|  | انضم | [غرفة الاختبار الجماعي](quiz-party-code.md) | [screens/quiz/party/index.tsx:43](../../mobile/src/screens/quiz/party/index.tsx#L43) |
+| `PartyStart` | ابدأ | [غرفة الاختبار الجماعي](quiz-party-code.md) | [screens/quiz/party/index.tsx:35](../../mobile/src/screens/quiz/party/index.tsx#L35) |
+|  | انضم | [غرفة الاختبار الجماعي](quiz-party-code.md) | [screens/quiz/party/index.tsx:44](../../mobile/src/screens/quiz/party/index.tsx#L44) |
 
 ## Sheets
 
