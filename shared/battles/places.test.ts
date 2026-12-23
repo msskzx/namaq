@@ -29,12 +29,16 @@ describe('the places on the battle maps', () => {
   });
 });
 
-it('quotes the location source on a battle map, even when the same book also reports the battle', () => {
-  const shown = BATTLES.flatMap(battle => battle.place ?? []);
+it('says where a battle was in the words of a book of places, never in a report of the battle', () => {
+  const shown = BATTLES.filter(battle => battle.place);
   expect(shown.length).toBeGreaterThan(0);
-  for (const place of shown) {
-    const pin = Object.values(PLACES).find(p => p.name === place.name);
-    expect(place.quote?.text, place.name).toBeTruthy();
-    expect(pin?.refs, place.name).toContainEqual(place.quote);
+  for (const { slug, place } of shown) {
+    const pin = Object.values(PLACES).find(p => p.name === place!.name);
+    expect(place!.quote?.text, slug).toBeTruthy();
+    expect(pin?.refs, slug).toContainEqual(place!.quote);
+    expect(place!.quote!.cite, slug).not.toMatch(/^سير أعلام النبلاء/);
   }
+  const line = (slug: string) => BATTLES.find(battle => battle.slug === slug)?.place?.quote?.text;
+  expect(line('khandaq')).toBe('طيبة، هي مدينة رسول الله ﷺ');
+  expect(line('mutah')).toBe('مؤتة: بلدة أردنية، تقع جنوب الكرك غير بعيدة منها');
 });
