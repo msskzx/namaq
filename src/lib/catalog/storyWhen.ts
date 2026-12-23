@@ -30,6 +30,14 @@ const FAREWELL_HAJJ: StoryWhen = { kind: 'siyar', year: 10, volume: 2, page: 269
 const DEATH: StoryWhen = { kind: 'siyar', year: 11, volume: 2, page: 299, quote: '[سنة إحدى عشرة:]' };
 
 export const STORY_WHEN: Record<string, StoryWhen> = {
+  // Before the calling, in his boyhood.
+  'the-opening-of-his-chest': BEFORE,
+
+  // At Makkah: the revelation begins.
+  'first-revelation-of-the-quran': BEFORE,
+  'the-revelation-of-al-muddaththir': BEFORE,
+  'the-call-from-al-safa': BEFORE,
+
   // At Makkah: Quraysh, the Ka'bah, those who believed there, al-Isra', al-'Aqabah.
   'al-walid-hears-the-quran': BEFORE,
   'utbah-offers-and-hears-fussilat': BEFORE,
@@ -59,6 +67,7 @@ export const STORY_WHEN: Record<string, StoryWhen> = {
   'islam-of-abdullah-ibn-salam': event('islam-of-abdullah-ibn-salam'),
   'death-of-uthman-ibn-mazun': event('death-of-uthman-ibn-mazun'),
   'hamzah-and-alis-two-camels': event('marriage-of-ali-and-fatimah'), // «فلما أردت أن أبتني بفاطمة»
+  'change-of-the-qiblah': { kind: 'siyar', year: 2, volume: 1, page: 297, quote: '[سنة اثنتين من الهجرة:]' },
   'killing-of-kaab-ibn-al-ashraf': event('killing-of-kaab-ibn-al-ashraf'),
 
   // Badr.

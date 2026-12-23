@@ -5,7 +5,7 @@ export type SahihBook = 'bukhari' | 'muslim';
 /** The catalog's source slug for each book. */
 export const SAHIH_SOURCE: Record<SahihBook, string> = { bukhari: 'sahih-al-bukhari', muslim: 'sahih-muslim' };
 
-export const ANCHORED: Record<SahihBook, string> = { bukhari: 'dea2d807ea9b2298', muslim: '31f4e3aed02c8b8b' };
+export const ANCHORED: Record<SahihBook, string> = { bukhari: 'dea2d807ea9b2298', muslim: '1f6db6f1b460967e' };
 
 export const sahihBook = (name: SahihBook) => sahihVolume(name).data;
 

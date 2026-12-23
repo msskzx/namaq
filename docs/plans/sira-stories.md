@@ -108,6 +108,27 @@ the website.
    the chapter before hadith 3571), and its reference names him. A story takes the tag only when its source
    files it under such a chapter.
 
+## Well-known stories added later (2026-12-23)
+
+The batches read the sira kitabs only, so the page began at the persecution. The owner asked for the well-known
+stories that were missing. Seven were added, each with its main report first:
+
+| Story | Main report | Also told | Chapter |
+|---|---|---|---|
+| The opening of his chest as a boy | Muslim 162, route 261 | | مبعثه ﷺ |
+| The first revelation | al-Bukhari 3 | al-Bukhari 4953 | مبعثه ﷺ |
+| The revelation of al-Muddaththir | al-Bukhari 4926 | al-Bukhari 4922 | مبعثه ﷺ |
+| The call from al-Safa | al-Bukhari 4770 | al-Bukhari 4971, 4771 | مبعثه ﷺ |
+| The change of the qiblah | al-Bukhari 40 | al-Bukhari 399 | مقدمه ﷺ المدينة |
+| The trunk that wept | al-Bukhari 2095 | al-Bukhari 3585, 3583 | قصص أخرى |
+| The death of his son Ibrahim | al-Bukhari 1303 | Muslim 2315, al-Bukhari 1043 | قصص أخرى |
+
+- al-Dhahabi tells the change of the qiblah under his heading «سنة اثنتين من الهجرة», so it is on year 2. The first four are
+  before the hijra. The trunk and Ibrahim have no year.
+- al-Bukhari 6982 tells the first revelation too, with a sentence al-Zuhri passes on without a chain («فيما بلغنا»). It is left out.
+- Muslim 160 is left out because our copy has an editor's query inside its text.
+- What else to read is open: the rest of al-Bukhari and Muslim, and al-Dhahabi's sira after p. 162.
+
 ## Tests for new stories
 
 These notes come from the test audit (2026-11-22) and apply to every batch:
