@@ -1,3 +1,5 @@
+import { holdsTyped } from './joinedNames';
+
 // see docs/plans/quran-relations-page.md
 const MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ⁠࣓-ࣿ]/g;
 const BASMALA = 'بسم الله الرحمن الرحيم';
@@ -39,7 +41,7 @@ export function searchTerm(typed: string, normalized: string): SearchTerm {
   return article ? { term: normalized, bare: normalized.slice(2) } : { term: normalized };
 }
 
-export const holdsWord = (normalizedHay: string, { term, bare }: SearchTerm) => normalizedHay.includes(term) || (!!bare && normalizedHay.includes(bare));
+export const holdsWord = (normalizedHay: string, { term, bare }: SearchTerm) => holdsTyped(normalizedHay, term) || (!!bare && normalizedHay.includes(bare));
 
 export type AyahWords = { display: string[]; norm: string[] };
 

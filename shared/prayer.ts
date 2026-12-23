@@ -1,3 +1,5 @@
+import { holdsTyped } from './quran/joinedNames';
+
 // see docs/prayer-times.md
 
 export type PrayerKey = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
@@ -218,5 +220,5 @@ export const CITIES: Place[] = [
 const fold = (text: string) => text.replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/^ال/, '').trim();
 export function searchPlaces(query: string, places: Place[] = CITIES) {
   const needle = fold(query);
-  return needle ? places.filter(place => fold(place.name).includes(needle) || place.name.includes(query.trim())) : places;
+  return needle ? places.filter(place => holdsTyped(fold(place.name), needle) || place.name.includes(query.trim())) : places;
 }
