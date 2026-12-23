@@ -27,7 +27,7 @@ jobs:
 
   checks:
     needs: [changes, phone-content]
-    if: ${{ !cancelled() && (needs.changes.outputs.docs-only == 'true' || needs.phone-content.result == 'success') }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
       SCOPE: ${{ needs.changes.outputs.docs-only == 'true' && 'docs' || (github.base_ref || github.ref_name) == 'main' && 'app' || 'full' }}
@@ -106,7 +106,7 @@ jobs:
 
   phone-content:
     needs: changes
-    if: needs.changes.outputs.docs-only != 'true'
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -135,7 +135,7 @@ jobs:
 
   app-ui-shard:
     needs: [changes, phone-content]
-    if: needs.changes.outputs.docs-only != 'true'
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     name: app-ui (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     timeout-minutes: 40
