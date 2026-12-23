@@ -141,21 +141,19 @@ export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: Perso
     const exact = file.mentions.find((m) => m.id === identification.mention)?.exact;
     if (identification.agent && exact && !mentioned.has(identification.agent)) mentioned.set(identification.agent, exact);
   }
-  // Links others' entries state toward this person (their CHILD_OF is this person's child, and so on), from the build
-  // database's person_tie view, in the order the profiles meet their sayers.
   const byAssertion = new Map([...profiles.values()].flat().map((entry) => [`${entry.unit}#${entry.assertionId}`, entry]));
   const towards = new Map<string, PersonTie[]>();
   const seen = new Map([...profiles.keys()].map((slug, index) => [slug, index]));
   const sayer = (tie: PersonTie) => {
     const index = seen.get(tie.subject);
-    if (index === undefined) throw new Error(`${tie.unit}#${tie.assertion}: the build database's person_tie row names ${tie.subject}, whom no profile holds (docs/data-pipelines.md)`);
+    if (index === undefined) throw new Error(`${tie.unit}#${tie.assertion}: the selected tie names ${tie.subject}, whom no profile holds (docs/data-pipelines.md)`);
     return index;
   };
   for (const tie of [...ties].sort((a, b) => sayer(a) - sayer(b))) towards.set(`${tie.object} ${tie.predicate}`, [...(towards.get(`${tie.object} ${tie.predicate}`) ?? []), tie]);
   const reverse = (slug: string, predicate: ProfileEntry['predicate']) => (towards.get(`${slug} ${predicate}`) ?? [])
     .map((tie) => {
       const entry = byAssertion.get(`${tie.unit}#${tie.assertion}`);
-      if (!entry) throw new Error(`${tie.unit}#${tie.assertion}: the build database's person_tie row has no profile entry (docs/data-pipelines.md)`);
+      if (!entry) throw new Error(`${tie.unit}#${tie.assertion}: the selected tie has no profile entry (docs/data-pipelines.md)`);
       return { other: tie.subject, entry };
     });
 

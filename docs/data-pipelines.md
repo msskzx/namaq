@@ -427,23 +427,21 @@ that says nothing against his absence. Anyone disputed is left out of the «مم
 `with` names the mention in its own quote of whom he fought beside (model check: only on `PARTICIPATED_IN`, identified as
 an agent, inside a span the attendance rests on); the view `attendance_side` turns it into a side, and the one named is listed first
 in his own side. A person whose quotes put him on two sides is on neither: he goes to the no-side list marked «على خلاف»,
-so both reports stay (owner, 2026-12-20: state both). `appBattles` gives `sides` (one list per person named),
+so both reports stay (owner, 2026-12-20: state both). The phone groups the roster into `sides` (one list per person named),
 and `present` keeps those whose quotes name no side (owner card, 2026-12-20).
 When the quote puts a man with the enemy («مع المشركين», «مع قومه»), `with` names that side in the book's word, with no
 person behind it, and the view `opponent` keeps him off the roster. What befell a man is its own fact, never a mark on his
 attendance, since one book may say he was there and another that he fell: `KILLED_IN`, `INJURED_IN` and `CAPTURED_IN`,
 each with the book's own word in `said` («استشهد» and «قتل» are not the same). An absence keeps its reason there in the
 book's words, if the book gives one. The view `battle_fate` holds them.
-`battleRosters` (`src/lib/model/buildDatabase.ts`) reads it, and refuses to build while `data:check`
-has any failing row, even one far from battles or parked in `data/known-failures.json` (a refused row can stay in
-its table and reach a view). A mention
-has at most one live identification (index `one_reading`), so an ambiguous name is never two attendances. `appBattles` lists them by name; the phone puts
-them in its own order. A battle file holds no attendance any more: its `participants` are only the people still owed a quote
+The validation database allows at most one live identification per mention (index `one_reading`).
+The phone reads the roster selected by [rosterPublication](../scripts/graph/assembly/rosterPublication.ts).
+A battle file holds no attendance any more: its `participants` are only the people still owed a quote
 (`legacy-unreviewed`, on the unsourced list, never shown; owner card, 2026-12-19). A man goes under «الشهداء» when a
 `KILLED_IN` assertion says so in the book's word, and `KILLED_IN` alone is enough to put him on the roster. A man whose unit so far
 only says he was there stays under «ممن شهدها» until the word for his death is entered (docs/data-pass/battle-places.md).
-«حياته» (`appLife`) reads the same roster with the same quotes (view `roster_quote`), so a battle and a person's page never
-disagree. The person page's «شهد» line (`appPeople`) leaves out whom his quote puts with the enemy, and a quote held inside a
+The battle page and «حياته» read the same roster and quotes through [graphEvents](../mobile/src/lib/graph/events.ts).
+The person page's «شهد» line leaves out whom his quote puts with the enemy, and a quote held inside a
 longer one is not repeated. A person only al-Bukhari's list names has no line there, since the list is not a quote about him.
 For Badr, al-Bukhari's «تسمية من سمي من أهل بدر» in our edition is a source too (its names are the `named_in` rows): `bukhariNamed` in
 `shared/battles/roster.ts` splits the chapter into its entries and takes a person only where an entry starts with one of
@@ -455,18 +453,15 @@ was killed (Ikrimah at Ajnadayn or al-Yarmuk) are marked `DISPUTED` in the model
 Sahih report, whose number a CHECK holds), `story_person` (a person the story names, on a claim or on the report whose
 moment names them; `speaks` for a turn's speaker) and `story_ayah` (one row per ayah of a recited or revealed range, with
 the person it was revealed about). A range that runs backwards becomes one `from..to` row that no ayah matches, so
-`data:check` refuses it. The view `link_end` gives each link from both ends, and `appLinks` groups it into
-`shared/data/links.json`. The comparison tests keep this file. The phone now builds both directions from the selected
-stories in [links.ts](../mobile/src/lib/links.ts) and reads rosters from the graph.
+`data:check` refuses it. The validation view `link_end` gives each link from both ends. On the phone,
+[links.ts](../mobile/src/lib/links.ts) builds both directions from the selected stories.
 
 **Person ties** (data plan step 6, PR 3): the view `person_tie` is each stated kin tie (`CHILD_OF`, `SIBLING_OF`,
 `MARRIED`, `PATERNAL_COUSIN`, not `REJECTED`) whose two mentions read as people. A mention reads as a person through its
 live identification, or, when the unit identifies it nowhere, through its standing name («رسول الله», «النبي»: the
-table `standing_referent`, filled from `standingAgent` as the profiles do). A person page's reverse ties (children, and
-the other side of siblings, spouses and cousins) read this view. The tie's word and its inverse name stay where they
-were (`cousinSide`, `peopleGraph`), so `people.json` and `tarajimTiePairs.json` are byte-identical; a test holds the view
-and the profiles to the same ties. A mention has at most one live reading (the unique index `one_reading`), so no tie or
-roster row is doubled. The people build opens the whole build database, so a row `data:check` refuses anywhere stops it too.
+table `standing_referent`, filled from `standingAgent` as the profiles do). The view checks that ties have source text.
+For the phone, [presentBiographies](../scripts/graph/phone/biographies.ts) collects ties from the selected graph.
+[presentPeople](../src/lib/model/appPeople.ts) uses them to show children and the other side of sibling, spouse and cousin ties.
 
 **Every shown row keeps its source text** (owner, 2026-12-20: a fact with no reference is the gap he warned against).
 The batches' claims load as `claim` with their quoted citations in `claim_quote`; a battle-file entry's claims are
