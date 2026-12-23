@@ -10,8 +10,8 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openBab, openKitab } from '@/lib/ways';
 import { fortyCollection } from '@/lib/hadith';
-import { sahihIndex, isSahihSlug, useSahihState } from '@/lib/sahih';
-import { EnableSahih, SahihKitabList, SahihShape } from '@/components/Sahih';
+import { sahihIndex, isSahihSlug } from '@/lib/sahih';
+import { SahihKitabList, SahihShape } from '@/components/Sahih';
 import Card from '@/ui/Card';
 import Empty from '@/ui/Empty';
 import { kitabsHolding } from '@shared/sahih';
@@ -24,7 +24,6 @@ export default function HadithBookScreen() {
   const topSpace = useTopBarSpace();
   const { book: slug = '' } = useLocalSearchParams<{ book?: string }>();
   const sahih = isSahihSlug(slug) ? sahihIndex(slug) : undefined;
-  const state = useSahihState(sahih?.slug);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   const [query, setQuery] = useState('');
   const [, setSeen] = useState(0);
@@ -45,7 +44,6 @@ export default function HadithBookScreen() {
           {!found && <>
             <Card palette={palette}><SahihShape book={sahih} onOpenKitab={kitab => openKitab(sahih.slug, kitab)} palette={palette} /></Card>
             {sahih.headingsBy === 'nawawi' && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تراجم الأبواب من وضع النووي، كما في طبعة عبد الباقي.</Text>}
-            {state !== 'on' && <EnableSahih slug={sahih.slug} palette={palette} />}
           </>}
           {found && !found.size && <Empty text="لا كتاب ولا باب فيه هذه الكلمات" palette={palette} />}
           <SahihKitabList book={sahih} found={found} here onOpen={kitab => openKitab(sahih.slug, kitab)} onOpenBab={(kitab, bab) => openBab(sahih.slug, kitab, bab)} palette={palette}

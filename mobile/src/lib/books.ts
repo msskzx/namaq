@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
-import { bookOf, bookUrl, isBookId, optInBook, type BookId } from '@shared/books';
+import { APP_BOOKS, alwaysShown, bookOf, bookUrl, isBookId, type BookId } from '@shared/books';
 import { readJson, writeJson } from './storage';
 import { reportError } from '@shared/errors';
 
@@ -29,7 +29,8 @@ const subscribe = (listener: () => void) => { listeners.add(listener); return ()
 export function bookState(id: BookId): BookState {
   const doing = busy.get(id);
   if (doing) return doing;
-  return bookOf(id).builtIn && !optInBook(id) ? (hidden.includes(id) ? 'off' : 'on') : saved.includes(id) ? 'on' : 'off';
+  if (alwaysShown(id)) return 'on';
+  return bookOf(id).builtIn ? (hidden.includes(id) ? 'off' : 'on') : saved.includes(id) ? 'on' : 'off';
 }
 
 export const useBooks = () => useSyncExternalStore(subscribe, () => version);
@@ -48,16 +49,21 @@ const readable = (id: BookId, data: unknown) => {
 };
 const fileOf = (id: BookId) => new File(folder(), `${id}.json`);
 const web = Platform.OS === 'web';
+const deleteFile = (id: BookId) => {
+  if (web) return;
+  try { const file = fileOf(id); if (file.exists) file.delete(); } catch (error) { reportError('books: delete book file', error); }
+};
+
+APP_BOOKS.forEach(({ id }) => { if (alwaysShown(id)) deleteFile(id); });
+if (saved.some(alwaysShown)) {
+  saved = saved.filter(id => !alwaysShown(id));
+  writeJson(SAVED, saved);
+}
 
 export async function addBook(id: BookId) {
   if (bookOf(id).builtIn) {
-    if (optInBook(id)) {
-      saved = [...saved.filter(other => other !== id), id];
-      writeJson(SAVED, saved);
-    } else {
-      hidden = hidden.filter(other => other !== id);
-      writeJson(HIDDEN, hidden);
-    }
+    hidden = hidden.filter(other => other !== id);
+    writeJson(HIDDEN, hidden);
     revise(id);
     changed();
     return;
@@ -112,10 +118,7 @@ export const stopBook = (id: BookId) => stops.get(id)?.abort();
 
 export function removeBook(id: BookId) {
   revise(id);
-  if (optInBook(id)) {
-    saved = saved.filter(other => other !== id);
-    writeJson(SAVED, saved);
-  } else if (bookOf(id).builtIn) {
+  if (bookOf(id).builtIn) {
     hidden = [...hidden.filter(other => other !== id), id];
     writeJson(HIDDEN, hidden);
   } else {
@@ -123,7 +126,7 @@ export function removeBook(id: BookId) {
     writeJson(SAVED, saved);
     loaded.delete(id);
     busy.delete(id);
-    if (!web) { try { const file = fileOf(id); if (file.exists) file.delete(); } catch (error) { reportError('books: delete book file', error); } }
+    deleteFile(id);
   }
   changed();
 }

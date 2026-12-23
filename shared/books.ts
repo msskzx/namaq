@@ -1,4 +1,4 @@
-import { BOOK_SOURCE, GITHUB_FILES, WEBSITE, type BookSource } from './downloadSources';
+import { BOOK_SOURCE, PUBLISHED_BOOKS, WEBSITE, type BookSource } from './downloadSources';
 
 export type BookKind = 'tafsir' | 'irab' | 'balagha' | 'gharib' | 'lexicon' | 'mutashabih' | 'hadith' | 'tarajim';
 export type BookId = 'sadi' | 'irab-words' | 'ukbari' | 'itqan' | 'kashshaf' | 'gharib' | 'mufradat' | 'mukhtar' | 'maqayis' | 'bukhari' | 'muslim' | 'kirmani' | 'iskafi' | 'zubayr' | 'siyar';
@@ -37,7 +37,7 @@ export const BOOK_KINDS: { kind: BookKind; title: string }[] = [
   { kind: 'tarajim', title: 'التراجم' },
 ];
 
-export const optInBook = (id: BookId) => id === 'maqayis' || id === 'bukhari' || id === 'muslim';
+export const alwaysShown = (id: BookId) => id === 'maqayis' || id === 'bukhari' || id === 'muslim';
 
 export const bookOf = (id: BookId) => APP_BOOKS.find(book => book.id === id)!;
 export const isBookId = (value: unknown): value is BookId => APP_BOOKS.some(book => book.id === value);
@@ -45,6 +45,6 @@ export const isBookId = (value: unknown): value is BookId => APP_BOOKS.some(book
 export const bookFile = (id: BookId) => `data/books/${id}.json`;
 export const BOOK_SOURCES: Record<BookSource, (id: BookId) => string> = {
   website: id => `${WEBSITE}/api/books/${id}`,
-  github: id => `${GITHUB_FILES}${bookFile(id)}`,
+  worker: id => `${PUBLISHED_BOOKS}${bookFile(id)}`,
 };
 export const bookUrl = (id: BookId) => BOOK_SOURCES[BOOK_SOURCE](id);
