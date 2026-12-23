@@ -9,12 +9,12 @@ import { graphMukhtar } from './graph/dictionaries';
 
 async function readDirectory(db: GraphDb & SyncDb) {
   const forty = graphForty(db);
-  const [bukhari, muslim, books, entries, units, citations] = await Promise.all([
+  const [bukhari, muslim, books, entries, units] = await Promise.all([
     graphHadith(db, 'bukhari').index(), graphHadith(db, 'muslim').index(),
-    forty.books(), forty.collection(), graphHadithUnits(db), forty.citations(),
+    forty.books(), forty.collection(), graphHadithUnits(db),
   ]);
   if (!entries.length || !units.length) throw Error('Missing hadith selections');
-  return { db, indexes: { bukhari, muslim }, forty: { books, entries }, units, citations };
+  return { db, indexes: { bukhari, muslim }, forty: { books, entries }, units };
 }
 
 let directory: Awaited<ReturnType<typeof readDirectory>> | undefined;

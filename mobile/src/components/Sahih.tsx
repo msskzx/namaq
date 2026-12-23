@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { Check, Eye } from 'lucide-react-native';
-import { bookOf } from '@shared/books';
+import { Check } from 'lucide-react-native';
 import { placeOf, sahihName, searchSahih, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import type { Passage } from '@shared/bookText';
@@ -23,7 +22,6 @@ import Empty from '@/ui/Empty';
 import { SearchField } from '@/ui/Field';
 import ZoomOpen from '@/ui/ZoomOpen';
 import type { Palette } from '@/lib/theme';
-import { addBook } from '@/lib/books';
 import { lastOpened } from '@/lib/sahih';
 import { openBab, openKitab, sahihWay } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
@@ -93,18 +91,6 @@ export function SahihHadithCard({ book, hadith, palette }: { book: SahihIndex['s
       <Preserved passage={routeWords(book, hadith.n, hadith.routes[0]).words} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }} />
       {hadith.routes.length > 1 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${num(hadith.routes.length)} طرق`}</Text>}
     </Card>}</ZoomOpen>
-  );
-}
-
-export function EnableSahih({ slug, around = false, palette }: { slug: SahihIndex['slug']; around?: boolean; palette: Palette }) {
-  const book = bookOf(slug);
-  return (
-    <Card palette={palette} gap={8}>
-      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-        {around ? `أظهر ${book.title} لتقرأ ما قبل هذا الحديث وما بعده.` : `${book.title} مع التطبيق. أظهره لتقرأه بلا إنترنت.`}
-      </Text>
-      <View style={{ flexDirection: 'row' }}><Button Icon={Eye} variant="primary" label="أظهر الكتاب" onPress={() => { void addBook(slug); }} /></View>
-    </Card>
   );
 }
 

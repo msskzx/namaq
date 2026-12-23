@@ -19,7 +19,7 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openBab, replaceInTab } from '@/lib/ways';
 import { sahihIndex, isSahihSlug, useSahihSection } from '@/lib/sahih';
-import { EnableSahih, SahihHadithCard } from '@/components/Sahih';
+import { SahihHadithCard } from '@/components/Sahih';
 
 const babNumber = (kitab: SahihKitab, at: number) => kitab.babs.slice(0, at + 1).filter(bab => bab.title).length;
 
@@ -86,7 +86,7 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
-  const { state, section } = useSahihSection(book.slug, kitab.n, at);
+  const section = useSahihSection(book.slug, kitab.n, at);
   const [whole, setWhole] = useState(false);
   const bab = kitab.babs[at];
   const said = section?.said ?? '';
@@ -108,7 +108,7 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
         {bab.opening && <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 40, textAlign: 'right' }}>{bab.opening}</Text>}
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, lineHeight: 44, textAlign: 'right' }}>{bab.title || 'في أول الكتاب، قبل أول باب'}</Text>
         {book.headingsBy === 'nawawi' && bab.title !== '' && <View style={{ flexDirection: 'row' }}><Chip label="تبويب النووي" on={false} small role="text" palette={palette} /></View>}
-        {state !== 'on' ? <EnableSahih slug={book.slug} palette={palette} /> : !section ? <LoadingDots /> : <>
+        {!section ? <LoadingDots /> : <>
           {said !== '' && (
             <CardWithRow palette={palette} gap={6} {...(said.length > 260 ? { onPress: () => setWhole(was => !was), accessibilityState: { expanded: whole }, accessibilityLabel: `${saidBy}، ${whole ? 'اطوِها' : 'افتحها كاملة'}` } : {})}
               lead={said.length > 260 && !whole ? <OpenButton label={`${saidBy} كاملة`} onPress={() => setWhole(true)} /> : undefined}>
