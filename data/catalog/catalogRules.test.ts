@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '@/lib/catalog/loadCatalog';
+import { catalogSelections } from '@/lib/model/checkInputs';
 import { checkCatalog } from '@/lib/catalog/catalogCheck';
 import { ANCHORED, hadithText, type SahihBook } from '@/lib/catalog/sahihText';
 import { sahihVolume } from '@/lib/knowledge/domains/hadith';
@@ -49,7 +50,17 @@ describe('the whole catalog', () => {
     }
   });
 
-  it('passes the catalog validator', async () => {
-    expect((await checkCatalog(catalog)).issues).toEqual([]);
+  it('requires a passage even for a date with no participant link', () => {
+    const fields = { hijriYear: { value: 1, claims: ['missing/date'] as const } };
+    expect(() => catalogSelections({ ...catalog, battles: [{ ...catalog.battles[0], fields }] })).toThrow('missing/date');
+  });
+
+  it('leaves model span references in orderings to the span check', () => {
+    const ordering = { kind: 'ORDERING', earlier: 'a', later: 'b', source: 'book', claims: ['unit#span'] } as const;
+    expect(catalogSelections({ battles: [], events: [], utterances: [], orderings: [ordering] })).toEqual([]);
+  });
+
+  it('passes the catalog validator', () => {
+    expect(checkCatalog(catalog)).toEqual([]);
   });
 });

@@ -54,8 +54,6 @@ export const subscribeSavedParagraphs = subscribeBookmarks;
 const NO_SAVED: SavedParagraph[] = [];
 export const serverSavedParagraphs = () => NO_SAVED;
 
-export const isParagraphSaved = (book: ReaderBookId, spot: Spot) => isBookmarked(readerParagraphId(book, spot.entry, spot.at));
-
 export function toggleSavedParagraph({ book, entry, at, part, page, text }: Omit<SavedParagraph, 'savedAt'>): boolean {
   const id = readerParagraphId(book, entry, at);
   if (isBookmarked(id)) {

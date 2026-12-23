@@ -465,8 +465,13 @@ For the phone, [presentBiographies](../scripts/app/biographies.ts) collects ties
 [presentPeople](../src/lib/model/appPeople.ts) uses them to show children and the other side of sibling, spouse and cousin ties.
 
 **Every shown row keeps its source text** (owner, 2026-12-20: a fact with no reference is the gap he warned against).
-The batches' claims load as `claim` with their quoted citations in `claim_quote`; a battle-file entry's claims are
-`event_person_claim`; al-Bukhari's list keeps the words that name each person (`named_in.entry`). The view
+The validation database loads each claim key the catalog cites into `claim`. The Siyar reader checks page hashes
+and reads the selected words into `claim_quote` from the stored edition. The selections live in
+`data/graph/readings/catalog-passages.json` and `utterance-context.json`. An ordering can also cite a model
+span directly. The CLI (`npm run catalog:validate`) still checks batch publication approvals separately.
+
+A battle entry links to its claims through `event_person_claim`. Al-Bukhari's list keeps the words that name
+each person (`named_in.entry`). The view
 `roster_source` gives each roster name with every source that puts it there (a claim, a model assertion, a list
 entry), and `assertion_quote` gives each assertion's spans, its own or its statements'. The view `unquoted` lists
 every shown row with no source text it can open: a roster name whose claims have no quoted citation and no other

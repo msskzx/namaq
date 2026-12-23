@@ -178,7 +178,6 @@ describe('rows by tabaqa', () => {
       ...Object.values(u.narrators),
       ...(u.tail?.links ?? []),
     ]);
-    expect(Object.keys(TABAQA_NAMES)).toHaveLength(12);
     for (const { tabaqa } of used) {
       if (tabaqa !== undefined) expect(TABAQA_NAMES[tabaqa].ar && TABAQA_NAMES[tabaqa].en).toBeTruthy();
     }

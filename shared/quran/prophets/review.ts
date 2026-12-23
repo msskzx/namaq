@@ -14,15 +14,6 @@ export function eventPlaceKeys(slug: string, event: StoryEvent): { surah: number
 
 export const droppedVerdict = (verdict: Verdict | undefined) => verdict?.keep === false && !verdict.ask;
 
-export function keptEvents(slug: string, events: StoryEvent[], verdicts: PlaceVerdicts): StoryEvent[] {
-  return events.flatMap(event => {
-    const dropped = new Set(eventPlaceKeys(slug, event).filter(({ key }) => droppedVerdict(verdicts[key])).map(({ surah }) => surah));
-    if (!dropped.size) return [event];
-    const segments = event.segments.filter(({ surah }) => !dropped.has(surah));
-    return segments.length ? [{ ...event, segments }] : [];
-  });
-}
-
 export const placeKeyOf = (slug: string, place: { surah: number; segments: { range: [number, number] }[] }) => placeKey(slug, place.surah, place.segments[0].range[0]);
 
 export function keptViews(slug: string, events: EventView[], verdicts: PlaceVerdicts): EventView[] {

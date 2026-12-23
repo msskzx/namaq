@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MUSA } from './musa';
 import { quranStoryText } from './storyText';
-import { buildStory, dotSize, phasePlaces, placeIn, placesOf, rangeText, seg, sharedWords, storedText, storyMap } from './story';
+import { buildStory, dotSize, phasePlaces, placesOf, rangeText, seg, sharedWords, storedText, storyMap } from './story';
 import { STORIES } from './stories';
 
 const events = [
@@ -36,8 +36,8 @@ describe('storyMap', () => {
   const map = storyMap(buildStory(MUSA.events, quranStoryText));
 
   it('has a row for each surah that tells part of the story, in mushaf order', () => {
-    expect(map.surahs.length).toBe(45);
-    expect(map.surahs.map(s => s.surah)).toEqual([...map.surahs.map(s => s.surah)].sort((a, b) => a - b));
+    const told = new Set(MUSA.events.flatMap(event => event.segments).map(({ surah }) => surah));
+    expect(map.surahs.map(s => s.surah)).toEqual([...told].sort((a, b) => a - b));
     expect(map.surahs[0]).toEqual({ surah: 2, name: 'البَقَرَةْ' });
     expect(map.surahs[1]).toEqual({ surah: 3, name: 'آلِ عِمْرَانْ' });
   });
@@ -45,12 +45,6 @@ describe('storyMap', () => {
   it('puts every ayah of the story in exactly one place', () => {
     const total = MUSA.events.flatMap(e => e.segments).reduce((t, g) => t + g.range[1] - g.range[0] + 1, 0);
     expect(map.places.flat().reduce((t, p) => t + p.count, 0)).toBe(total);
-  });
-
-  it('finds the place of a surah in an event', () => {
-    const magicians = MUSA.events.findIndex(e => e.title === 'السحرة يؤمنون');
-    expect(placeIn(map, magicians, 20)?.count).toBe(21);
-    expect(placeIn(map, magicians, 28)).toBeUndefined();
   });
 });
 

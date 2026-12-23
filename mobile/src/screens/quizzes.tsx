@@ -1,10 +1,9 @@
 import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { router } from 'expo-router';
 import { History, PartyPopper, Target } from 'lucide-react-native';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { ZoomTile } from '@/ui/IconTile';
-import { pageWay } from '@/lib/ways';
+import { pageWay, pushPage } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -26,7 +25,7 @@ import { ALL_KINDS, QuestionResults } from '@/components/QuestionResults';
 const STEP = 30;
 
 const openScience = (id: SectionId, kind?: FeedQuizKind) =>
-  router.push({ pathname: '/quiz/science', params: { id, ...(kind && { kind, seed: String(freshSeed()) }) } });
+  pushPage({ pathname: '/quiz/science', params: { id, ...(kind && { kind, seed: String(freshSeed()) }) } });
 
 export default function QuizzesScreen() {
   const palette = usePalette();

@@ -77,10 +77,7 @@ Decided in the ADRs:
   status.
 - **Citing the Siyar from the catalog.** A `CatalogOrdering` may cite a batch claim key or
   a model span reference `unit#span`. `catalog:validate` resolves the span and fails when
-  it does not exist. `orderingRevision` hashes the ordering and the rendered text of every
-  cited span, the way a model assertion's revision hashes its spans, so a cited span whose
-  text changes changes the revision. The catalog has no review records yet, so nothing
-  consumes the revision until they exist.
+  it does not exist.
 - **Placement.** A pure function places an undated event between the latest dated event it
   follows and the earliest dated event it precedes. The display names both premise
   events with their quotes, links them, marks the interval as derived and never as a

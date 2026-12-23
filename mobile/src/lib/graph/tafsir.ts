@@ -21,12 +21,12 @@ type SadiPassage = {
 };
 
 const passagesSql = `
-  SELECT record FROM evidence WHERE json_extract(record,'$.witness.payload.first') IS NOT NULL`;
+  SELECT record FROM source_record WHERE json_extract(stored,'$.witness.payload.first') IS NOT NULL`;
 const rangeSql = `
-  AND json_extract(record,'$.witness.payload.surah') = ?
-  AND json_extract(record,'$.witness.payload.from') <= ?
-  AND json_extract(record,'$.witness.payload.to') >= ?`;
-const inBookOrder = " ORDER BY json_extract(record,'$.witness.payload.ordinal')";
+  AND json_extract(stored,'$.witness.payload.surah') = ?
+  AND json_extract(stored,'$.witness.payload.from') <= ?
+  AND json_extract(stored,'$.witness.payload.to') >= ?`;
+const inBookOrder = " ORDER BY json_extract(stored,'$.witness.payload.ordinal')";
 
 function passageOf({ record }: { record: string }): SadiPassage {
   const passage: SadiPassage = JSON.parse(record).witness.payload;

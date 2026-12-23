@@ -266,7 +266,7 @@ export function packageIdentity(graph:Graph,writers:Writer[],researchHashes?:Rec
   const sources = Object.fromEntries(graph.evidence.flatMap(({evidence}) =>
     evidence.citations.map(c=>[c.source.filePath,c.pageHash])));
   const tools = {node:process.versions.node,sqlite:process.versions.sqlite,neo4j:neo4jImage};
-  return {formatRevision:10,tools,sources,extractor:graph.projection+'-v1',schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes:researchHashes??glossaryHashes,
+  return {formatRevision:11,tools,sources,extractor:graph.projection+'-v1',schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes:researchHashes??glossaryHashes,
     graphHash:digest(canonical(graph)),writers:names};
 }
 
@@ -311,7 +311,7 @@ export function openPackage(root:string,writer:Writer,target:Graph['target'],bui
   const dir = join(root,build);
   const {artifacts,counts,build:recorded,...identity} = JSON.parse(readFileSync(join(dir,'manifest.json'),'utf8'));
   const names = Object.keys(artifacts).sort();
-  if (build !== recorded || digest(canonical(identity)) !== build || identity.formatRevision !== 10 ||
+  if (build !== recorded || digest(canonical(identity)) !== build || identity.formatRevision !== 11 ||
       !names.includes(writer.name) || canonical(identity.writers) !== canonical(names) || identity.target !== target)
     throw new Error('package mismatch');
   for (const name of names) {

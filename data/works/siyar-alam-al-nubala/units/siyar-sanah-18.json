@@ -1,0 +1,120 @@
+{
+  "unit": {
+    "id": "siyar-sanah-18",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 3,
+      "from": {
+        "page": "120",
+        "heading": "سنة ثماني عشرة:"
+      },
+      "to": {
+        "page": "121",
+        "heading": "سنة تسع عشرة:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "120",
+      "layer": "MAIN",
+      "exact": "سنة ثماني عشرة:"
+    },
+    {
+      "id": "account",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "121",
+      "layer": "MAIN",
+      "exact": "وفيها: كان طاعون عمواس بناحية الأردن، فاستشهد فيه خلق من المسلمين. ويقال: إنه لم يقع بمكة ولا بالمدينة طاعون."
+    },
+    {
+      "id": "name",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "121",
+      "layer": "MAIN",
+      "exact": "كان طاعون عمواس بناحية الأردن"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r",
+      "unit": "siyar-sanah-18",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "account",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    }
+  ],
+  "statements": [
+    {
+      "id": "year",
+      "report": "r",
+      "spans": [
+        "heading"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "report",
+      "report": "r",
+      "spans": [
+        "account"
+      ],
+      "role": "AUTHOR_REPORT"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "amwas",
+      "parent": "name",
+      "exact": "طاعون عمواس",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_amwas",
+      "mention": "amwas",
+      "event": "plague-of-amwas",
+      "basis": [
+        {
+          "span": "account",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_amwas_year",
+      "subject": "amwas",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 18,
+        "spans": [
+          "account"
+        ],
+        "yearFrom": "heading"
+      },
+      "restsOn": [
+        "report",
+        "year"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}

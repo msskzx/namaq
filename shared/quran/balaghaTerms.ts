@@ -1,5 +1,5 @@
 import { num } from './arabicNumber';
-import { ITQAN_BOOK, ITQAN_EDITION, itqanCredit, itqanInBook, itqanPage, itqanPassage, type ItqanData } from './itqanBalagha';
+import { ITQAN_BOOK, ITQAN_EDITION, itqanInBook, itqanPage, itqanPassage, type ItqanData } from './itqanBalagha';
 import { closingOf, openingOf, passage, piecesOf, type BookPiece, type Hidden, type Passage } from '../bookText';
 import type { QuizSource } from '../quiz/sources';
 
@@ -27,15 +27,11 @@ export type BalaghaTermsData = { terms: BalaghaTerm[] };
 
 export const plainName = (name: string) => name.replace(/[ً-ٰٟ]/g, '');
 
-const TALKHIS_SHORT = 'تلخيص المفتاح للقزويني';
 const TALKHIS_EDITION = 'تلخيص المفتاح لجلال الدين القزويني (ت ٧٣٩هـ)، متنًا فوق شرح بهاء الدين السبكي «عروس الأفراح في شرح تلخيص المفتاح»، تحقيق عبد الحميد هنداوي، المكتبة العصرية، ١٤٢٣هـ/٢٠٠٣م';
 const TERM_EDITION: Record<TermQuote['book'], string> = {
   itqan: `${ITQAN_BOOK}، ${ITQAN_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث، الفقرة كاملة كما في الكتاب.`,
   talkhis: `${TALKHIS_EDITION}. كلام القزويني في أعلى الصفحة، من نسخة المكتبة الشاملة التي نشرها موقع تراث. لم يعرّفه السيوطي في الإتقان، فنقلنا تعريف القزويني.`,
 };
-export const termCredit = (quote: TermQuote) => quote.book === 'itqan'
-  ? itqanCredit(quote)
-  : `${TALKHIS_SHORT}، في عروس الأفراح ${num(quote.part)}/${num(quote.pages[0])}${quote.pages[1] !== quote.pages[0] ? `–${num(quote.pages[1])}` : ''}`;
 export const termSource = (quote: TermQuote): QuizSource => {
   const at = `${num(quote.part)}/${num(quote.pages[0])}${quote.pages[1] !== quote.pages[0] ? `–${num(quote.pages[1])}` : ''}`;
   return quote.book === 'itqan'

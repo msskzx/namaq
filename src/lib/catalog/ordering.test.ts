@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { legacyUnreviewed, type CatalogOrdering, type CatalogBattle, type CatalogEvent } from './types';
-import { orderingProblems, orderingRevision } from './ordering'; // docs/adr/0028-a-stated-ordering-is-recorded-and-its-placement-is-derived.md
+import { orderingProblems } from './ordering'; // docs/adr/0028-a-stated-ordering-is-recorded-and-its-placement-is-derived.md
 
 const event = (slug: string, hijriYear: number): CatalogEvent => ({
   kind: 'EVENT',
@@ -252,75 +252,6 @@ describe('orderingProblems', () => {
       expect(disputed).toContain('first');
       expect(disputed).toContain('second');
     });
-  });
-});
-
-describe('orderingRevision', () => {
-  it('produces the same hash for identical orderings', () => {
-    const order = ordering('event-a', 'event-b', 'source-one', ['order/one']);
-    const spanTexts = {};
-
-    const hash1 = orderingRevision(order, spanTexts);
-    const hash2 = orderingRevision(order, spanTexts);
-
-    expect(hash1).toBe(hash2);
-  });
-
-  it('produces different hashes when claims differ', () => {
-    const order1 = ordering('event-a', 'event-b', 'source-one', ['order/one']);
-    const order2 = ordering('event-a', 'event-b', 'source-one', ['order/two']);
-    const spanTexts = {};
-
-    const hash1 = orderingRevision(order1, spanTexts);
-    const hash2 = orderingRevision(order2, spanTexts);
-
-    expect(hash1).not.toBe(hash2);
-  });
-
-  it('includes span text in the hash when a unit#span ref is cited', () => {
-    const order = ordering('event-a', 'event-b', 'source-one', ['unit#span-one'] as unknown as CatalogOrdering['claims']);
-    const spanTexts1 = { 'unit#span-one': 'text one' };
-    const spanTexts2 = { 'unit#span-one': 'text two' };
-
-    const hash1 = orderingRevision(order, spanTexts1);
-    const hash2 = orderingRevision(order, spanTexts2);
-
-    expect(hash1).not.toBe(hash2);
-  });
-
-  it('ignores span text for references not cited', () => {
-    const order = ordering('event-a', 'event-b', 'source-one', ['order/one']);
-    const spanTexts = { 'unit#span-one': 'text', 'unit#span-two': 'more' };
-
-    const hash1 = orderingRevision(order, spanTexts);
-    const hash2 = orderingRevision(order, {});
-
-    expect(hash1).toBe(hash2);
-  });
-
-  it('handles legacyUnreviewed claims', () => {
-    const order: CatalogOrdering = {
-      kind: 'ORDERING',
-      earlier: 'event-a',
-      later: 'event-b',
-      source: 'source-one',
-      claims: legacyUnreviewed,
-    };
-    const spanTexts = {};
-
-    const hash = orderingRevision(order, spanTexts);
-
-    expect(typeof hash).toBe('string');
-    expect(hash.length).toBe(16);
-  });
-
-  it('returns a 16-character hex string', () => {
-    const order = ordering('event-a', 'event-b', 'source-one', ['order/one']);
-    const spanTexts = {};
-
-    const hash = orderingRevision(order, spanTexts);
-
-    expect(/^[0-9a-f]{16}$/.test(hash)).toBe(true);
   });
 });
 

@@ -1,6 +1,8 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import catalogPassages from '../../../data/graph/readings/catalog-passages.json';
+import contexts from '../../../data/graph/readings/utterance-context.json';
+import { readSelection, siyarSource } from '../history/siyarSelection';
 import surahs from '@shared/data/quran/surahs.json';
+import { catalogCitations } from '../catalog/provenance';
 import { badrNamed } from '../catalog/badr';
 import { loadIdentities, loadTitles } from '../catalog/identity';
 import { loadCatalog } from '../catalog/loadCatalog';
@@ -34,14 +36,26 @@ export const storyPersonSources = (event: CatalogEvent) => [
 ];
 
 export const BUKHARI_BADR = 'bukhari:tasmiyat-ahl-badr';
-const BATCHES = 'data/history/batches';
 const cited = (claims: Provenance | undefined) => (claims === undefined || claims === legacyUnreviewed ? [] : claims);
 
-interface BatchCitation { readonly sourceSlug?: string; readonly volume?: string; readonly pageReference?: string; readonly excerptArabic?: string }
+export function catalogSelections(catalog: Catalog) {
+  const keys = new Set(catalogCitations(catalog).flatMap(value => value.claims));
+  const selected = [...catalogPassages, ...contexts].filter(row => keys.has(row.key));
+  for (const row of selected) {
+    if (!keys.delete(row.key)) throw Error('Duplicate catalog evidence ' + row.key);
+  }
+  if (keys.size) throw Error('Missing catalog evidence ' + [...keys].join(', '));
+  return selected;
+}
 
-export function claimQuotes(root = BATCHES) {
-  return readdirSync(root).sort().flatMap(dir => (JSON.parse(readFileSync(join(root, dir, 'batch.json'), 'utf8')) as { claims: { key: string; citations?: BatchCitation[] }[] }).claims
-    .map(claim => ({ key: claim.key, quotes: (claim.citations ?? []).filter(cite => cite.excerptArabic?.trim()).map(cite => ({ source: cite.sourceSlug ?? '', volume: cite.volume, page: cite.pageReference, quote: cite.excerptArabic! })) })));
+export function claimQuotes(catalog: Catalog) {
+  return catalogSelections(catalog).map(({ key, passages }) => {
+    if (!passages.length) throw Error('Missing catalog evidence ' + key);
+    const quotes = passages.map(part => ({
+      source: siyarSource, volume: String(part.volume), page: part.range, quote: readSelection(part, key).text,
+    }));
+    return { key, quotes };
+  });
 }
 
 /** The people a book's own words put at an event. */
@@ -53,7 +67,7 @@ export const attending = (folders: readonly WorkFolder[], event: string) =>
       .flatMap(each => live.get(each.subject)?.agent ?? []);
   })));
 
-export function entitiesOf(catalog: Catalog, identities = loadIdentities(), batchesRoot = BATCHES, folders: readonly WorkFolder[] = loadModel('.')): Entities {
+export function entitiesOf(catalog: Catalog, identities = loadIdentities(), folders: readonly WorkFolder[] = loadModel('.')): Entities {
   const badr = catalog.battles.find(battle => battle.slug === 'badr');
   const { named, entries } = badrNamed([...identities.values()], new Set([...(badr?.participants.map(entry => entry.person) ?? []), ...attending(folders, 'badr')]));
   const order = mushafAyat();
@@ -73,7 +87,7 @@ export function entitiesOf(catalog: Catalog, identities = loadIdentities(), batc
       ...catalog.events.flatMap(event => event.people.map(entry => ({ event: event.slug, agent: entry.person, role: 'STORY' as const, claims: cited(entry.claims) }))),
     ],
     namedIn: badr ? [...named].map(agent => ({ event: badr.slug, agent, source: BUKHARI_BADR, entry: entries.get(agent)! })) : [],
-    claims: claimQuotes(batchesRoot),
+    claims: claimQuotes(catalog),
   };
 }
 

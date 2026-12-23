@@ -10,13 +10,13 @@ const entry = (slug: string, kind: AppLifeEntry['kind'], year?: number): AppLife
 const kinds: Record<string, string> = { badr: 'غزوة', hamzah: 'سرية', jamal: 'معركة' };
 
 describe('a life on the timeline', () => {
-  it('keeps a contextual date and its separate evidence in the event sheet without repeating the same passage', () => {
+  it.each([true, undefined] as const)('shows separate year evidence once in an event sheet (contextual: %s)', contextual => {
     const event = { text: 'الخبر', cite: '١' };
     const date = { text: 'السنة', cite: '٢' };
     const [item] = lifeItems([{
-      ...entry('event', 'event'), refs: [event], year: { value: 11, contextual: true, refs: [{ ...event }, date] },
+      ...entry('event', 'event'), refs: [event], year: { value: 11, contextual, refs: [{ ...event }, date] },
     }], () => undefined);
-    expect(item.contextual).toBe(true);
+    expect(item.contextual).toBe(contextual);
     expect(lifeCitations(item)).toEqual([event, date]);
   });
 

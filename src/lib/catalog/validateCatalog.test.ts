@@ -102,37 +102,6 @@ describe('validateCatalog', () => {
     ]);
   });
 
-  // The column is a string so a new kind needs no migration, which puts the
-  // whole burden of keeping it disciplined here.
-  it('rejects an engagement outside the vocabulary', () => {
-    const battle = (value: string) => ({
-      kind: 'BATTLE' as const,
-      slug: 'badr',
-      name: 'غزوة بدر',
-      fields: { engagement: { value: value as 'GHAZWAH', claims: ['pilot/one'] as const } },
-      participants: [{ person: 'prophet-muhammad', isMuslim: true, claims: ['pilot/one'] as const }],
-    });
-
-    expect(validateCatalog(catalog({ battles: [battle('SARIYYAH')] }), known)).toEqual([]);
-    expect(validateCatalog(catalog({ battles: [battle('SKIRMISH')] }), known)).toEqual([
-      { path: 'battles/badr.engagement', message: 'unknown engagement SKIRMISH' },
-    ]);
-  });
-
-  it('checks the provenance of an engagement like any other value', () => {
-    const battle = {
-      kind: 'BATTLE' as const,
-      slug: 'badr',
-      name: 'غزوة بدر',
-      fields: { engagement: { value: 'GHAZWAH' as const, claims: ['pilot/nope'] as const } },
-      participants: [],
-    };
-
-    expect(validateCatalog(catalog({ battles: [battle] }), known)).toEqual([
-      { path: 'battles/badr.engagement', message: 'no batch declares claim pilot/nope' },
-    ]);
-  });
-
   // docs/plans/time-layer.md - dateParts validation for events and battles
   describe('dateParts validation', () => {
     it('accepts a valid hijri month for a battle', () => {

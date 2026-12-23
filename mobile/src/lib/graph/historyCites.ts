@@ -3,7 +3,7 @@ import { GEONAMES } from '../../../../shared/battles/geonames';
 import { sourceById } from '../../../../shared/sources';
 import { siyarQuoteCite, siyarUrl } from '../../../../shared/siyarPages';
 import { graphStories, type GraphStory } from './stories';
-import type { GraphDb } from './db';
+import { readSources, type GraphDb } from './db';
 
 export const digits = (line: string) => line.replace(/\d/g, n => '٠١٢٣٤٥٦٧٨٩'[Number(n)]);
 
@@ -14,9 +14,9 @@ export function siyar(volume: number, page: number, text: string, end?: number):
   return { text, cite: siyarQuoteCite(cite, text), url: siyarUrl(volume, page) };
 }
 
-export function anchored({ anchor, quote }: { anchor: string; quote: string }) {
+export function anchored({ anchor, endPage, quote }: { anchor: string; endPage?: number; quote: string }) {
   const [volume, page] = anchor.split('-')[0].split('/').map(Number);
-  return siyar(volume, page, quote);
+  return siyar(volume, page, quote, endPage);
 }
 
 export function hadith(book: string, number: number, text: string) {
@@ -82,11 +82,8 @@ export async function historyCites(db: GraphDb, keys: Set<string>, reports: Repo
   const accounts = new Map<string, { disputed: boolean; refs: AppCite[] }>();
   const ids = [...keys];
   for (let i = 0; i < ids.length; i += 200) {
-    const rows = await db.getAllAsync<{ id: string; record: string }>(
-      'SELECT id,record FROM evidence WHERE id IN (SELECT value FROM json_each(?))', JSON.stringify(ids.slice(i, i + 200)));
-    for (const { id, record } of rows) {
-      const source: HistorySource = JSON.parse(record);
-      if ((source.evidence?.id ?? source.witness?.id) !== id) throw Error('Mismatched history source ' + id);
+    const sources = await readSources<HistorySource>(db, ids.slice(i, i + 200));
+    for (const [id, source] of sources) {
       const report = source.witness?.payload.story;
       if (report && !reports.has(report)) reports.set(report, await stories.roleSource(report));
       accounts.set(id, { disputed: source.evidence?.assertion.status === 'DISPUTED', refs: citations(source, reports) });

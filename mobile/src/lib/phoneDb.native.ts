@@ -1,27 +1,46 @@
 import { Asset } from 'expo-asset';
-import { Directory, File } from 'expo-file-system';
-import { defaultDatabaseDirectory, importDatabaseFromAssetAsync, openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
+import { Directory, File, FileMode } from 'expo-file-system';
+import { defaultDatabaseDirectory, openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 import { reportError } from '@shared/errors';
 import { partName, phoneDbName, staleDatabases } from '@shared/phoneDb';
+import { inflatePhone } from './inflatePhone';
 
-const FILE = require('../../.appdata/namaq.db');
+const FILE = require('../../.appdata/namaq.dbz');
+const { size, sha256 }: { size: number; sha256: string } = require('../../.appdata/namaq.json');
 
 let opening: Promise<SQLiteDatabase> | undefined;
 
-async function place(again: boolean) {
+async function install(folder: Directory, name: string, copy: File) {
   const asset = await Asset.fromModule(FILE).downloadAsync();
-  if (!asset.hash || !asset.localUri) throw new Error('the phone database asset has no hash or file');
-  const size = new File(asset.localUri).size;
-  const name = phoneDbName(asset.hash);
+  if (!asset.localUri) throw Error('Missing phone database archive');
+  folder.create({ intermediates: true, idempotent: true });
+  const part = new File(folder, partName(name));
+  part.create({ overwrite: true });
+  try {
+    const input = new File(asset.localUri).open(FileMode.ReadOnly);
+    try {
+      const output = part.open(FileMode.WriteOnly);
+      try {
+        await inflatePhone(n => input.readBytes(n), bytes => output.writeBytesSync(bytes), size);
+      } finally {
+        output.close();
+      }
+    } finally {
+      input.close();
+    }
+    if (part.size !== size || await part.digest('SHA-256') !== sha256) throw Error('Invalid phone database');
+    await part.move(copy, { overwrite: true });
+  } catch (error) {
+    if (part.exists) part.delete();
+    throw error;
+  }
+}
+
+async function place(again: boolean) {
+  const name = phoneDbName(sha256);
   const folder = new Directory(defaultDatabaseDirectory);
   const copy = new File(folder, name);
-  if (again || !copy.exists || copy.size !== size) {
-    const part = new File(folder, partName(name));
-    await importDatabaseFromAssetAsync(part.name, { assetId: FILE, forceOverwrite: true });
-    if (part.size !== size) throw new Error(`the phone database copy holds ${part.size} of ${size} bytes`);
-    if (copy.exists) copy.delete();
-    await part.move(copy);
-  }
+  if (again || !copy.exists || copy.size !== size) await install(folder, name, copy);
   const db = await openDatabaseAsync(name);
   try {
     await db.execAsync('PRAGMA query_only = ON');

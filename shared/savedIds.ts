@@ -90,16 +90,6 @@ export const FEED_SAVES: Record<ListKind, Rule> = {
 
 export const feedSaveId = (kind: ListKind, item: string) => savedId(FEED_SAVES[kind].ref(item));
 
-export function feedCardOf(id: string): { kind: ListKind; item: string } | null {
-  const ref = savedRef(id);
-  if (!ref) return null;
-  for (const kind of LIST_KINDS) {
-    const item = FEED_SAVES[kind].item(ref);
-    if (item !== null) return { kind, item };
-  }
-  return null;
-}
-
 export const PAGE_KINDS = ['person', 'mukhtar', 'maqayis', 'paragraph', 'mufradat', 'itqan', 'tuhfa-part', 'irab-word'] as const;
 export type PageKind = (typeof PAGE_KINDS)[number];
 export type SaveKind = ListKind | PageKind;

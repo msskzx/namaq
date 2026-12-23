@@ -82,7 +82,7 @@ export function graphMukhtar(db: SyncDb): MukhtarDirectory {
     const cached = cache.get(ordinal);
     if (cached) return cached;
     const row = db.getFirstSync<{ ref: string; record: string }>(`
-      SELECT d.ref, e.record FROM dictionary_entry d JOIN evidence e ON d.ref = e.id
+      SELECT d.ref, e.record FROM dictionary_entry d JOIN source_record e ON d.ref = e.id
       WHERE d.book = 'mukhtar' AND d.ordinal = ?`, ordinal);
     if (!row) throw Error('Missing Mukhtar entry ' + ordinal);
     const { witness }: { witness: { id: string; payload: DictionaryEntry } } = JSON.parse(row.record);

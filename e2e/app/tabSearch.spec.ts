@@ -1,3 +1,5 @@
+import type { Locator, Page } from '@playwright/test';
+import { holdsTerms } from '../../shared/quran/searchAll';
 import { expect, loose, named, open, tab, test } from './fixtures';
 
 // A tab's search sits in the top bar, never in the scrolling page, and the tab has no page title (owner, 2026-11-22:
@@ -62,20 +64,60 @@ test('the hadith tab lists its finds by kind, the Forty among them', async ({ pa
 });
 
 // Every list page searches from the top bar, its placeholder naming the page (owner, 2026-11-23), and keeps only what
-// holds the words typed (owner, 2026-11-24: these pages had no search, and the stories' opened the app's search).
-for (const [route, field, typed, found, gone] of [
-  ['/hadith-book?book=forty', 'ابحث في الأربعين النووية', 'الأعمال', 'الحديث الأول', 'الحديث الثاني'],
-  ['/books', 'ابحث في المكتبة', 'الإتقان', 'الإتقان في علوم القرآن', 'تحفة الأطفال'],
-  ['/order', 'ابحث في ترتيب السور', 'الكهف', 'الكَهْفْ', 'البَقَرَةْ'],
-  ['/stories', 'ابحث في قصص السيرة', 'الهجرة', 'هجرة إلى المدينة', 'البعوث'],
-] as const) {
+// holds the words typed (owner, 2026-11-24: these pages had no search, and the stories' opened the app's search). The word
+// typed is a name the page itself shows, never one written here: /stories went from a list of stories to chapter cards and
+// this test failed while search worked (owner, 2026-12-23).
+const unmarked = (text: string) => text.replace(/[\u064B-\u0652]/g, '');
+
+/** What is shown of a list's cards, each by its name (its label, or its first line; a surah's stands in its aim's title) and
+ * all its words. */
+const cardsOf = (list: Locator) => list.filter({ visible: true }).evaluateAll(cards => cards.map(card => {
+  const label = card.getAttribute('aria-label') ?? '';
+  const words = (card as HTMLElement).innerText ?? '';
+  return { name: (label || words.trim().split('\n')[0]).replace(/^مقصود سورة /, '').trim(), words: `${label} ${words}` };
+}));
+
+for (const [route, field, list] of [
+  ['/hadith-book?book=forty', 'ابحث في الأربعين النووية', page => page.getByRole('link')],
+  ['/books', 'ابحث في المكتبة', page => page.locator('[aria-label]:is([role="link"], [role="img"])')],
+  // A surah's aim, one for each: its ayat cards also quote the surah before it, under that surah's name.
+  ['/order', 'ابحث في ترتيب السور', page => page.getByRole('heading', { name: /^مقصود سورة / })],
+  // A chapter's card; the stories a search finds are rows, which carry a label.
+  ['/stories', 'ابحث في قصص السيرة', page => page.locator('[role="link"]:not([aria-label])')],
+] as [string, string, (page: Page) => Locator][]) {
   test(`${route} searches its list from the top bar`, async ({ page }) => {
     await open(page, route);
-    const search = page.getByRole('textbox', { name: field }).filter({ visible: true });
-    const shown = (name: string) => page.getByText(name, { exact: true }).or(page.getByLabel(name, { exact: true })).filter({ visible: true });
-    await expect(shown(gone)).not.toHaveCount(0);
-    await search.fill(typed);
-    await expect(shown(found).first()).toBeVisible();
-    await expect(shown(gone)).toHaveCount(0);
+    const cards = list(page);
+    await expect(cards.filter({ visible: true }).first()).toBeVisible();
+    const before = await cardsOf(cards);
+    // One from the middle, so a page that keeps only its first or last card fails.
+    const { name } = before[Math.floor(before.length / 2)];
+    const typed = unmarked(name);
+    const lacking = (shown: typeof before) => shown.filter(card => !holdsTerms(card.words, typed)).map(card => card.name);
+    expect(lacking(before), `cards without «${typed}» before searching`).not.toEqual([]);
+    await page.getByRole('textbox', { name: field }).filter({ visible: true }).fill(typed);
+    await expect.poll(async () => {
+      const shown = await cardsOf(cards);
+      return { kept: shown.some(card => card.name === name), lacking: lacking(shown) };
+    }, `the cards after searching for «${typed}»`).toEqual({ kept: true, lacking: [] });
   });
 }
+
+// The stories page opens on chapters, and its search finds the stories inside them too, and only those that hold the words.
+test('/stories finds a story by its name, and none for words no story holds', async ({ page }) => {
+  await open(page, '/stories');
+  await page.locator('[role="link"]:not([aria-label])').filter({ visible: true, hasText: 'قصص' }).first().click();
+  await expect(page).toHaveURL(/\/story-chapter\?name=/);
+  // A story's row there: its number, then its name.
+  const [, story] = (await page.getByRole('link').filter({ visible: true }).first().innerText()).split('\n').filter(line => line.trim());
+  await open(page, '/stories');
+  const row = page.getByRole('link', { name: story, exact: true }).filter({ visible: true });
+  await expect(page.locator('[role="link"]:not([aria-label])').filter({ visible: true }).first()).toBeVisible();
+  await expect(row).toHaveCount(0);
+  const search = page.getByRole('textbox', { name: 'ابحث في قصص السيرة' }).filter({ visible: true });
+  await search.fill(story);
+  await expect(row).toBeVisible();
+  await search.fill('ظظظظظ');
+  await expect(page.getByText('لا قصة ولا باب فيه هذه الكلمات').filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole('link').filter({ visible: true })).toHaveCount(0);
+});

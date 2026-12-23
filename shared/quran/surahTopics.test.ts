@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import surahRows from '../data/quran/surahs.json';
-import { surahTopicsCredit, surahTopicsOf, sectionAt, sectionsStartingAt, type TopicSection } from './surahTopics';
+import { surahTopicsCredit, surahTopicsOf, sectionAt, type TopicSection } from './surahTopics';
 
 const flat = (list: TopicSection[]): TopicSection[] => list.flatMap(s => [s, ...flat(s.parts ?? [])]);
 
@@ -46,16 +46,11 @@ describe('surah topics', () => {
     expect(flat(surahTopicsOf(2)!.sections)).toHaveLength(18);
   });
 
-  it('finds the section that starts at an ayah, and credits the book', () => {
-    expect(sectionsStartingAt(78, 6)).toEqual([1]);
-    expect(sectionsStartingAt(78, 7)).toEqual([]);
-    expect(sectionsStartingAt(1, 1)).toEqual([]);
-    expect(sectionsStartingAt(1, 5)).toEqual([2, 3]);
+  it('finds the section an ayah falls in, and credits the book', () => {
     expect(sectionAt(78, 20)).toBe(2);
     expect(sectionAt(1, 1)).toBe(-1);
     expect(sectionAt(1, 5)).toBe(2);
     expect(sectionAt(8, 1)).toBe(0);
-    expect(sectionsStartingAt(8, 1)).toEqual([0]);
     expect(surahTopicsCredit(surahTopicsOf(78)!)).toBe('التفسير الموضوعي لسور القرآن الكريم، جامعة الشارقة، ج ٩ ص ٤');
   });
 });

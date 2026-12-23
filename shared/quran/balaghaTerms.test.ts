@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import terms from '../data/quran/balaghaTerms';
 import itqan from '../data/quran/itqanBalagha';
-import { itqanAt } from './itqanBalagha';
+import { ITQAN_BOOK, itqanAt } from './itqanBalagha';
 import { bookText, closingOf, passage } from '../bookText';
-import { exampleLead, exampleRest, exampleWords, examplesOf, termOfParagraph, plainName, searchTerms, termCredit, termExamples, termNamed, termOf, termPage, termsByChapter } from './balaghaTerms';
+import { exampleLead, exampleRest, exampleWords, examplesOf, termOfParagraph, plainName, searchTerms, termExamples, termNamed, termOf, termPage, termSource, termsByChapter } from './balaghaTerms';
 
 describe('balagha terms', () => {
   it('holds a term for every heading the balagha cards use, each with words quoted from a book', () => {
@@ -23,14 +23,14 @@ describe('balagha terms', () => {
     const jinas = termNamed(terms, 'الجناس');
     expect(jinas?.defines).toBe(true);
     expect(jinas?.quotes[0].text.startsWith('هُوَ تَشَابُهُ اللَّفْظَيْنِ فِي اللَّفْظِ')).toBe(true);
-    expect(jinas && termCredit(jinas.quotes[0])).toBe('الإتقان للسيوطي ٣/٣١٠');
+    expect(jinas && termSource(jinas.quotes[0])).toMatchObject({ book: ITQAN_BOOK, author: 'السيوطي', at: '٣/٣١٠' });
     expect(jinas && termPage(jinas.quotes[0])).toBe('https://shamela.ws/book/11728/1074');
   });
 
   it("gives al-Qazwini's words first where al-Suyuti does not define the device", () => {
     const term = termNamed(terms, 'تأكيد المدح بما يشبه الذم');
     expect(term?.quotes[0].book).toBe('talkhis');
-    expect(term && termCredit(term.quotes[0])).toBe('تلخيص المفتاح للقزويني، في عروس الأفراح ٢/٢٦٩–٢٧١');
+    expect(term && termSource(term.quotes[0])).toMatchObject({ book: 'تلخيص المفتاح', author: 'القزويني', at: 'في عروس الأفراح ٢/٢٦٩–٢٧١' });
     expect(term?.quotes.at(-1)?.book).toBe('itqan');
   });
 
