@@ -28,11 +28,16 @@ export function checkTables(controlFile:string,historyFile:string) {
       if (db.prepare('SELECT * FROM prior.'+table+' EXCEPT SELECT * FROM main.'+table+' LIMIT 1').get())
         throw new Error('missing control row in '+table);
     }
-    const resolve = resolvePassages(db.prepare('SELECT * FROM main.source_passage').all() as PassageRow[]);
+    const passages = (schema:'main'|'prior') =>
+      resolvePassages(db.prepare('SELECT * FROM '+schema+'.source_passage').all() as PassageRow[]);
+    const resolve = passages('main');
+    const normalized = db.prepare("SELECT 1 FROM prior.sqlite_schema WHERE type='view' AND name='source_record'").get();
+    const resolvePrior = normalized ? passages('prior') : (record:unknown)=>record;
+    const control = normalized ? 'prior.source_record' : 'prior.evidence';
     const current = db.prepare('SELECT record FROM main.source_record WHERE id=?');
-    for (const { id, record } of db.prepare('SELECT id,record FROM prior.evidence').iterate()) {
+    for (const { id, record } of db.prepare('SELECT id,record FROM '+control).iterate()) {
       const row = current.get(id);
-      if (!row || canonical(resolve(JSON.parse(String(row.record)))) !== canonical(JSON.parse(String(record))))
+      if (!row || canonical(resolve(JSON.parse(String(row.record)))) !== canonical(resolvePrior(JSON.parse(String(record)))))
         throw new Error('missing control row in evidence ' + id);
     }
   } finally {db.close();}
