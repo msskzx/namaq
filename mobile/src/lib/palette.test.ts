@@ -4,7 +4,7 @@ import { CARD_TINTS } from '@shared/cardTint';
 import { MARK_MODES } from '@shared/quran/wordMatch';
 import { contrastRatio, over, parseHex } from './contrast';
 import { hereTones } from './marks';
-import { ON_FILL, FILL_EDGE, paletteOf, RAHMAN_PAPER, ROLE, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
+import { COVER_ART, ON_FILL, FILL_EDGE, paletteOf, RAHMAN_PAPER, ROLE, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
 
 const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
 const WCAG_1_4_11_NON_TEXT_MINIMUM = 3;
@@ -138,5 +138,11 @@ describe('the party score bar: earlier points in one colour, the new points flas
       contrastRatio(palette.ink, palette.scoreBar) < WCAG_1_4_11_NON_TEXT_MINIMUM ? [`${name}: ink ${palette.ink} on scoreBar ${palette.scoreBar}`] : [],
     ].flat());
     expect(faint).toEqual([]);
+  });
+});
+
+describe('the covers of books', () => {
+  it.each(Object.entries(COVER_ART.leather))('gold is readable on the %s cover', (_, leather) => {
+    expect(contrastRatio(COVER_ART.gold, leather)).toBeGreaterThanOrEqual(WCAG_1_4_3_TEXT_MINIMUM);
   });
 });

@@ -20,7 +20,8 @@ import { openDhikr } from '@/lib/adhkar';
 import { bookState, useBooks } from '@/lib/books';
 import { dhikrById, dhikrSaying } from '@shared/adhkar';
 import { tuhfaHalves, tuhfaVerse } from '@shared/tajwid/tuhfaText';
-import { openIntent as go, openMushaf, openProphetStory, goTo, openPerson, openBattle, openStory, openSahih } from '@/lib/ways';
+import { storyChapterOf } from '@/lib/stories';
+import { openIntent as go, openMushaf, openProphetStory, goTo, openPerson, openBattle, openStory, openSahih, openWay, chapterWay } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useAfter } from '@/lib/hooks/useAfter';
 import { useDebounced } from '@/lib/hooks/useDebounced';
@@ -96,7 +97,7 @@ function HitRow({ hit, palette, onPick }: { hit: SearchHit; palette: Palette; on
       return (
         <Pressable accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]} onPress={act(() => (hit.kind === 'event'
           ? openProphetStory(hit.slug, hit.event)
-          : hit.slug ? openStory(hit.slug) : goTo({ pathname: '/stories', params: { chapter: hit.chapter! } })))}>
+          : hit.slug ? openStory(hit.slug) : openWay(chapterWay(storyChapterOf(hit.chapter!)!))))}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{hit.title}</Text>
           <Text style={{ color: palette.muted, fontSize: 13 }}>{hit.kind === 'event' ? hit.prophet : hit.chapter ? 'باب' : ''}</Text>
         </Pressable>
