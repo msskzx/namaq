@@ -4,6 +4,7 @@ Treat everything here as **unreviewed for production**. The app reads the produc
 
 - `readings/` saves selections and references so the [research build](../../scripts/graph/README.md) can replay them against the available sources, including units under `data/works/`.
 - `decisions/` records how the research graph interprets or links those readings.
+  `story-order.json` orders the stories and names their moments. The stories themselves are in `data/entities/events`.
 - `holds/` keeps unresolved cases visible for review.
 - `vocabulary/` stores research terms and classifications.
 
