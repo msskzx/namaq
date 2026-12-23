@@ -1,0 +1,103 @@
+import { normalizeWord } from '../quran/normalize';
+import { loosen, searchable, searchQuery, spelledWords, type Level } from '../quran/searchText';
+import { areaTables, groupsOf, quoted, type HitRow, type SearchDb, type SearchGroup, type SearchItem, type SearchRequest } from './tables';
+import { askedForms, isAsked, waits, wordForms, type AskedForm, type Span } from './words';
+
+export type AyahRow = SearchItem & { words: string[] };
+
+// see docs/adr/0041-one-search-finds-whole-words.md
+export const AYAH_COLUMNS = ['text', 'text_forms', 'text_order', 'text_loose'] as const;
+export const AYAH_SCHEMA = `${areaTables('ayah', AYAH_COLUMNS)}CREATE VIRTUAL TABLE search_ayah_word USING fts5vocab(search_ayah, 'col');\n`;
+
+const CALLED = /^(?:[وف]َ)?[يه]َـ?ٰ/;
+const CALLING = /^[وف]?[يه]ا?/;
+const EMPHASIZED = /^(?:[وف]َ)?لَ/;
+const EMPHASIS = /^[وف]?ل(?=...)/;
+const SILENT_IN_ORDER = /[اءؤئ]|[يو](?=.)/g;
+const WEAK = /[اءؤئيو]/g;
+const NO_LETTER = 'ا';
+const NO_MATCH = '""';
+
+const unique = (values: string[]) => [...new Set(values.filter(Boolean))];
+
+type AyahWord = { text: string[]; forms: string[]; order: string; loose: string[] };
+
+function ayahWord(printed: string): AyahWord {
+  const spelled = spelledWords(printed);
+  const text = unique(spelled.map(({ word }) => word));
+  const without = (said: RegExp, letters: RegExp) => (said.test(printed) ? text.map(word => word.replace(letters, '')) : []);
+  const forms = unique([...spelled.flatMap(wordForms), ...without(CALLED, CALLING), ...without(EMPHASIZED, EMPHASIS)]);
+  return { text, forms, order: text.length ? text[0].replace(SILENT_IN_ORDER, '') || NO_LETTER : '', loose: unique([...text, ...forms].map(loosen)) };
+}
+
+const partsOf = (words: string[]) => words.flatMap((word, at) => word.split(/\s+/).map(part => ({ at, ...ayahWord(part) }))).filter(({ text }) => text.length);
+
+export function ayahValues({ words }: AyahRow): string[] {
+  const parts = partsOf(words);
+  const joined = (of: (part: AyahWord) => string[]) => parts.flatMap(of).join(' ');
+  return [joined(({ text }) => text), joined(({ forms }) => forms), joined(({ order }) => [order]), joined(({ loose }) => loose)];
+}
+
+type AskedAyah = { typed: string[][]; order: string | null } & Record<Level, AskedForm[][]>;
+
+function askedAyah(query: string): AskedAyah | null {
+  const words = query.trim().split(/\s+/);
+  const { typed, strict, seat, loose } = searchQuery((waits(normalizeWord(words[words.length - 1])) ? words.slice(0, -1) : words).join(' '));
+  if (!strict.length || !searchable(query)) return null;
+  const formsOf = (word: string, at: number) => askedForms({ word, printed: typed[at] }, at === strict.length - 1);
+  const order = strict.map((word, at) => (at === strict.length - 1 ? word.replace(WEAK, '') : word.replace(SILENT_IN_ORDER, '') || NO_LETTER)).filter(Boolean);
+  return {
+    typed: strict.map((word, at) => unique([word, seat[at]])),
+    order: strict.length > 1 ? quoted(order.join(' '), true) : null,
+    strict: strict.map((word, at) => [...formsOf(word, at), ...formsOf(seat[at], at)]),
+    loose: loose.map(formsOf),
+  };
+}
+
+const COLUMNS: Record<Level, string> = { strict: '{text text_forms}', loose: 'text_loose' };
+const wordsIn = (level: Level, asked: AskedAyah) =>
+  asked[level].map(forms => `(${forms.map(({ form, begun }) => `${COLUMNS[level]} : ${quoted(form, begun)}`).join(' OR ')})`).join(' AND ');
+
+async function insideWords(db: SearchDb, typed: string[]) {
+  const holds = typed.map(() => 'instr(term, ?)').join(' OR ');
+  const terms = await db.getAllAsync<{ term: string }>(`SELECT term FROM search_ayah_word WHERE col = 'text' AND (${holds})`, ...typed);
+  return terms.length ? `text : (${terms.map(({ term }) => quoted(term, false)).join(' OR ')})` : NO_MATCH;
+}
+
+export async function searchAyat(db: SearchDb, { query, kinds, parent, limit, offset = 0 }: SearchRequest): Promise<SearchGroup[]> {
+  const asked = askedAyah(query);
+  if (!asked || (kinds && !kinds.includes('ayah'))) return [];
+  const matching = 'SELECT rowid AS id FROM search_ayah WHERE search_ayah MATCH ?';
+  const find = (whole: string, inside: string, limit: number, offset: number) => db.getAllAsync<HitRow>(`
+    WITH whole AS MATERIALIZED (${matching}), part AS MATERIALIZED (${matching}), typed AS MATERIALIZED (${matching}),
+    found AS (SELECT id, id NOT IN whole AS inside, id IN whole AND id IN typed AS together FROM (SELECT id FROM whole UNION SELECT id FROM part))
+    SELECT kind, ref, part, together, inside, count(*) OVER () AS total FROM found JOIN search_ayah_item USING (id)
+    WHERE ? OR parent = ? ORDER BY inside, together DESC, id LIMIT ? OFFSET ?`,
+  whole, inside, asked.order ? `text_order : ${asked.order}` : whole, parent === undefined ? 1 : 0, parent ?? '', limit, offset);
+  const [whole, inside] = [wordsIn('strict', asked), asked.typed.length === 1 ? await insideWords(db, asked.typed[0]) : NO_MATCH];
+  const strict = await find(whole, inside, limit, offset);
+  const pastTheEnd = !strict.length && offset > 0 && (await find(whole, inside, 1, 0)).length > 0;
+  return groupsOf(strict.length || pastTheEnd ? strict : await find(wordsIn('loose', asked), NO_MATCH, limit, offset));
+}
+
+export function matchedAyahWords(words: string[], query: string): Span[] {
+  const asked = askedAyah(query);
+  if (!asked) return [];
+  const parts = partsOf(words);
+  const spans = (found: typeof parts) => [...new Set(found.map(({ at }) => at))].map(at => ({ from: at, to: at }));
+  for (const level of ['strict', 'loose'] as const) {
+    const isWhole = (part: AyahWord, i: number) => isAsked(level === 'strict' ? [...part.text, ...part.forms] : part.loose, asked[level][i]);
+    const runs = parts.flatMap((_, at) => {
+      const run = parts.slice(at, at + asked[level].length);
+      return run.length === asked[level].length && run.every(isWhole) ? [{ from: run[0].at, to: run[run.length - 1].at }] : [];
+    });
+    if (runs.length) return runs;
+    const apart = asked[level].map((_, i) => parts.filter(part => isWhole(part, i)));
+    if (apart.every(found => found.length)) return spans(parts.filter(part => apart.some(found => found.includes(part))));
+    if (level === 'strict' && asked.typed.length === 1) {
+      const inside = parts.filter(({ text }) => text.some(word => asked.typed[0].some(typed => word.includes(typed))));
+      if (inside.length) return spans(inside);
+    }
+  }
+  return [];
+}

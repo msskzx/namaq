@@ -12,7 +12,7 @@ const smallLetters = (word: string) =>
     .replace(/[ۦۧ]/g, 'ي')
     .replace(/هُۥ/g, 'هُ')
     .replace(/ۥ/g, 'و')
-    .replace(/ٱلَّيْل/g, 'ٱللَّيْل');
+    .replace(/ٱلَّي(?=[ْ\u06E1]ل)/g, 'ٱللَّي');
 
 export function spellings(word: string): string[] {
   const text = word.normalize('NFC');
@@ -42,20 +42,28 @@ const textSeatKeys = (word: string) => {
 };
 const asText = (word: string) => word.normalize('NFC').replace(/آ/g, 'ا');
 const asQuery = (word: string) => word.normalize('NFC').replace(/آ/g, 'ءا');
-const loosen = (value: string) => value.replace(/[ءؤئ]/g, 'ا').replace(/ا+/g, 'ا').replace(/وا$/, 'و');
+export const loosen = (value: string) => value.replace(/[ءؤئ]/g, 'ا').replace(/ا+/g, 'ا').replace(/وا$/, 'و');
 
 export type WordKeys = { strict: string[]; seat: string[]; loose: string[] };
 
 const unique = (values: string[]) => [...new Set(values.filter(Boolean))];
 
-export function wordKeys(word: string): WordKeys {
+function writtenForms(word: string) {
   const forms = spellings(word);
-  const written = [word, ...forms, withoutSilent(forms.at(-1)!)].map(asText);
+  return [word, ...forms, withoutSilent(forms.at(-1)!)].map(asText);
+}
+
+const UTHMANI_SUKUN = /\u06E1/g;
+export const spelledWords = (word: string) => writtenForms(word).flatMap(written =>
+  unique([key(written), ...textSeatKeys(written)]).map(spelled => ({ word: spelled, printed: written.replace(UTHMANI_SUKUN, 'ْ') })));
+
+export function wordKeys(word: string): WordKeys {
+  const written = writtenForms(word);
   const strict = unique(written.map(key));
   return { strict, seat: unique(written.flatMap(textSeatKeys)), loose: unique(strict.map(loosen)) };
 }
 
-export type SearchQuery = { strict: string[]; seat: string[]; loose: string[] };
+export type SearchQuery = { typed: string[]; strict: string[]; seat: string[]; loose: string[] };
 
 export function searchQuery(text: string): SearchQuery {
   const words = text.normalize('NFC').trim().split(/\s+/).map(asQuery).filter(word => key(word));
@@ -66,7 +74,7 @@ export function searchQuery(text: string): SearchQuery {
     else joined.push(word);
   }
   const strict = joined.map(key);
-  return { strict, seat: joined.map(seatKey), loose: strict.map(loosen) };
+  return { typed: joined, strict, seat: joined.map(seatKey), loose: strict.map(loosen) };
 }
 
 export const searchable = (query: string) => searchQuery(query).strict.join('').length >= 2;

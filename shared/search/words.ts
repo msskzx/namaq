@@ -7,8 +7,9 @@ const NAME_OF_ALLAH = /^[وف]?[وبتل]?ا?لله$/;
 const ARTICLE = /^([بك]?)ال(?=..)/;
 const ARTICLE_AFTER_LAM = /^لل(?=..)/;
 const BEFORE_ARTICLE = /^[وف](?=[بك]?ال..|لل..)/;
-const JOINED_AND = /^[وف](?=...)/;
-const JOINED_TO = /^[بل](?=...)/;
+const PARTICLES = '(?:ان|من|ما|لا|لم|لن|هو|هي|هم|قد|في|عن|لو|هل|كل|اذ)$';
+const JOINED_AND = new RegExp(`^[وف](?=...|${PARTICLES})`);
+const JOINED_TO = new RegExp(`^[بل](?=...|${PARTICLES})`);
 const SAID: Record<string, PrintedLetter['says'][]> = { و: ['فتح'], ف: ['فتح'], ك: ['فتح'], ب: ['كسر'], ل: ['كسر'] };
 const SUN_LETTERS = 'تثدذرزسشصضطظلن';
 const WHOLE = new Set([
@@ -65,24 +66,31 @@ export function wordForms({ word, printed }: Pick<PrintedWord, 'word' | 'printed
 export type AskedForm = { form: string; begun: boolean };
 export type AskedWord = { word: string; forms: AskedForm[]; begun: boolean };
 
-function askedForms({ word, printed }: PrintedWord): string[] {
+export function askedForms({ word, printed }: Pick<PrintedWord, 'word' | 'printed'>, begun: boolean): AskedForm[] {
+  return [{ form: word, begun }, ...bareForms(word, printed).map(form => ({ form, begun: begun && form.length >= SHORTEST_BEGUN_FORM }))];
+}
+
+function bareForms(word: string, printed: string): string[] {
   if (WHOLE.has(word) || NAME_OF_ALLAH.test(word)) return [];
   const letters = printedLetters(printed);
   if (beginsWithItsOwnWaw(word, letters)) return [];
   return withoutArticle(word, letters, BEFORE_ARTICLE.test(word) && isJoined(word, letters, 0) ? 1 : 0);
 }
 
+export const waits = (word: string) => WAITS.test(word);
+
 export function askedWords(query: string): AskedWord[] {
-  const words = printedWords(query).filter(({ word }) => !WAITS.test(word));
+  const words = printedWords(query).filter(({ word }) => !waits(word));
   return words.map((asked, at) => {
     const begun = at === words.length - 1;
-    return { word: asked.word, begun, forms: [{ form: asked.word, begun }, ...askedForms(asked).map(form => ({ form, begun: begun && form.length >= SHORTEST_BEGUN_FORM }))] };
+    return { word: asked.word, begun, forms: askedForms(asked, begun) };
   });
 }
 
 const isTyped = (word: string, asked: AskedWord) => (asked.begun ? word.startsWith(asked.word) : word === asked.word);
-const isFound = (word: PrintedWord, asked: AskedWord) =>
-  [word.word, ...wordForms(word)].some(form => asked.forms.some(wanted => (wanted.begun ? form.startsWith(wanted.form) : form === wanted.form)));
+export const isAsked = (forms: string[], asked: AskedForm[]) =>
+  forms.some(form => asked.some(wanted => (wanted.begun ? form.startsWith(wanted.form) : form === wanted.form)));
+const isFound = (word: PrintedWord, asked: AskedWord) => isAsked([word.word, ...wordForms(word)], asked.forms);
 
 export function matchedWords(printed: string, query: string): Span[] {
   const words = printedWords(printed);

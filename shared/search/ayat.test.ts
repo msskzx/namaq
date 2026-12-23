@@ -1,0 +1,81 @@
+import { DatabaseSync } from 'node:sqlite';
+import { describe, expect, it } from 'vitest';
+import { nodeGraphDb } from '../../scripts/graph/nodeGraphDb';
+import { indexAyat, searchAyat } from '../quran/ayahSearch';
+import { pageAyat } from '../quran/branches';
+import { normalizeWord } from '../quran/normalize';
+import { printedPages } from '../quran/quranData';
+import { matchedAyahWords } from './ayat';
+import { insertSearch, search, searchSchema } from './search';
+import type { SearchRequest } from './tables';
+
+const ayat = pageAyat(printedPages());
+const indexed = indexAyat(ayat);
+const wordsAt = new Map(ayat.map(({ key, words }) => [key, words]));
+const raw = new DatabaseSync(':memory:');
+raw.exec(searchSchema('ayah'));
+insertSearch(raw, 'ayah', ayat.map(({ key, words }) => ({ kind: 'ayah', ref: key, parent: key.split(':')[0], words })));
+const db = nodeGraphDb(raw);
+
+const ALL = ayat.length;
+const find = async (query: string, more: Partial<SearchRequest> = {}) => (await search(db, 'ayah', { query, limit: ALL, ...more }))[0] ?? { total: 0, hits: [] };
+const refs = async (query: string, more?: Partial<SearchRequest>) => (await find(query, more)).hits.map(({ ref }) => ref);
+const marked = (ref: string, query: string) => matchedAyahWords(wordsAt.get(ref)!, query).map(({ from, to }) => wordsAt.get(ref)!.slice(from, to + 1).map(normalizeWord).join(' '));
+
+describe('the search of the ayat', () => {
+  it.each(['الحي القيوم', 'لا تأخذه سنة', 'حمد لله رب', 'خلق السماوات', 'السموات', 'فبأي آلاء ربكما تكذبان', 'صرط', 'صراط', 'الصلاة', 'الزكاة',
+    'غلام', 'إبراهيم', 'آدم', 'موسى', 'التوراة', 'كتاب', 'مالك', 'القرآن', 'الذين امنوا', 'يا أيها الذين', 'هؤلاء', 'ماء', 'سأل', 'الملائكة', 'غفور رحيم', 'ق والقرآن',
+  ])('finds every ayah that the search in memory finds for «%s»', async query => {
+    const found = new Set(await refs(query));
+    expect(searchAyat(indexed, query, ALL).hits.map(({ key }) => key).filter(key => !found.has(key))).toEqual([]);
+  });
+
+  it('puts the words together in their typed order first, each part in mushaf order', async () => {
+    const { hits } = await find('الصراط المستقيم');
+    expect(hits.slice(0, 2)).toEqual(['1:6', '37:118'].map(ref => ({ ref, part: 0, together: true, inside: false })));
+    expect(hits[2]).toMatchObject({ together: false, inside: false });
+  });
+
+  it('puts an ayah with the letters inside another word after those with the word', async () => {
+    const { hits } = await find('سأل');
+    const inside = hits.findIndex(hit => hit.inside);
+    expect(hits.findIndex(({ ref }) => ref === '70:1')).toBeLessThan(inside);
+    expect(hits.findIndex(({ ref }) => ref === '2:189')).toBeGreaterThanOrEqual(inside);
+    expect(hits.slice(inside).every(hit => hit.inside)).toBe(true);
+  });
+
+  it('finds «الليل», which the mushaf writes with one ل', async () => {
+    expect(await refs('الليل')).toContain('92:1');
+    expect(await refs('والليل')).toContain('92:1');
+  });
+
+  it('stays inside one surah, and pages without changing the way it matches', async () => {
+    const { total, hits } = await find('الرحمن', { parent: '55', limit: 1 });
+    expect([total, hits.map(({ ref }) => ref)]).toEqual([1, ['55:1']]);
+    expect(await refs('الرحمن', { limit: 5, offset: ALL })).toEqual([]);
+    expect(await refs('الرحمن', { limit: 2, offset: 1 })).toEqual((await refs('الرحمن')).slice(1, 3));
+  });
+
+  it('waits for a letter after the first, and after the article', async () => {
+    for (const query of ['', 'ق', 'ال', '"', 'baqara']) expect(await refs(query)).toEqual([]);
+  });
+});
+
+describe('matchedAyahWords', () => {
+  it.each([
+    ['2:255', 'الحي القيوم', ['الحي القيوم']],
+    ['2:164', 'خلق السماوات', ['خلق السموت']],
+    ['2:181', 'بعد ما سمعه', ['بعد ما سمعه']],
+    ['2:189', 'سأل', ['يسلونك']],
+    ['1:7', 'صراط', ['صرط']],
+    ['50:1', 'ق والقرآن', ['ق والقرءان']],
+    ['2:2', 'المتقين الكتاب', ['الكتب', 'للمتقين']],
+  ])('marks in %s the words of «%s»', (ref, query, words) => {
+    expect(marked(ref, query)).toEqual(words);
+  });
+
+  it('marks something in every ayah found', async () => {
+    for (const query of ['ماء', 'الذين امنوا', 'موسى', 'رحم'])
+      expect((await refs(query)).filter(ref => !marked(ref, query).length)).toEqual([]);
+  });
+});

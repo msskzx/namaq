@@ -23,6 +23,8 @@ describe('wordForms', () => {
     ['والذي', ['الذي']],
     ['وَإِلَيْهِ', ['اليه']],
     ['الِاثْنَيْنِ', ['اثنين']],
+    ['فَإِنَّ', ['ان']],
+    ['بِمَا', ['ما']],
   ])('finds %s under the word it was joined to', (printed, forms) => {
     expect(formsOf(printed)).toEqual(forms);
   });
@@ -45,7 +47,7 @@ describe('wordForms', () => {
     expect(formsOf(printed)).toEqual([]);
   });
 
-  it.each(['فُلَانٌ', 'فُتِحَتْ', 'بَابِي', 'فِرَاسٌ', 'بَنَاتٌ', 'لَعْنَةُ'])('sees from its vowel that the first letter of %s is its own', printed => {
+  it.each(['فُلَانٌ', 'فُتِحَتْ', 'بَابِي', 'فِرَاسٌ', 'بَنَاتٌ', 'لَعْنَةُ', 'لَمَّا'])('sees from its vowel that the first letter of %s is its own', printed => {
     expect(formsOf(printed)).toEqual([]);
   });
 
