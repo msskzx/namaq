@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import type { Fact } from '../../../src/lib/knowledge/types';
 import type { Graph } from '../assembly/records';
-import { controlledValues,loadRegistry,term,valueKey,type Vocabulary } from '../../../src/lib/glossary/registry';
+import { controlledValues,normalizedTerm,term,valueKey,type Vocabulary } from '../../glossary/values';
+import { loadRegistry } from '../../../src/lib/glossary/registry';
 
 export function vocabulary(){
   return loadRegistry().values;
@@ -18,7 +19,7 @@ export function classifier(values:Vocabulary){
   const pending=new Map<string,Group>();
   function resolve(predicate:string,raw:string,use:Use){
     if(!allowed.get(predicate)?.includes(JSON.parse(use.entity)[0]))throw Error('wrong classification target '+predicate);
-    const value=term.parse(raw).normalize('NFC').replace(/\s+/gu,' ');
+    const value=normalizedTerm(term.parse(raw));
     const key=valueKey(predicate,value);
     const accepted=known.get(key);
     if(accepted)return accepted;

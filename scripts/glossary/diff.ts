@@ -1,5 +1,6 @@
+import type { Vocabulary } from './values';
 import { execFileSync } from 'node:child_process';
-import { loadRegistry,registry,vocabularyPath,type Vocabulary } from '../../src/lib/glossary/registry';
+import { loadRegistry,registry,vocabularyPath } from '../../src/lib/glossary/registry';
 import type { Definition } from '../../src/lib/glossary/schema';
 import { fingerprints } from './generate';
 import { predicateSources } from './references';

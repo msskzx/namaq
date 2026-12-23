@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { z } from 'zod';
+import { controlledValues } from '../../../scripts/glossary/values';
 import { definition, type Definition } from './schema';
 
 export function registry(input: unknown[]): Definition[] {
@@ -62,30 +62,6 @@ export function registry(input: unknown[]): Definition[] {
 
 const valuesFile = 'values.json';
 export const vocabularyPath = join('data/glossary',valuesFile);
-export const term = z.string().trim().min(1).max(80).refine(v => v.toUpperCase() !== 'OTHER' && !/[\r\n]/.test(v));
-const dictionary = z.record(z.string(), z.array(term));
-export type Vocabulary = z.infer<typeof dictionary>;
-export const valueKey = (predicate:string, value:string) =>
-  JSON.stringify([predicate,value.normalize('NFC').trim().replace(/\s+/gu,' ').toUpperCase()]);
-
-export function controlledValues(entries: Definition[], input: unknown) {
-  const values = dictionary.parse(input);
-  const known = new Map<string,string>();
-  const allowed = new Map<string,string[]>();
-  for (const [predicate, terms] of Object.entries(values)) {
-    const property = entries.find(d => d.id === predicate);
-    if (property?.kind !== 'property' || property.shape !== 'classified' || property.projectsTo)
-      throw new Error('uncontrolled property '+predicate);
-    allowed.set(predicate, property.from);
-    for (const value of terms) {
-      const key = valueKey(predicate,value);
-      if (known.has(key)) throw new Error('duplicate vocabulary value '+key);
-      known.set(key,value);
-    }
-  }
-  return {values,known,allowed};
-}
-
 export function loadRegistry(root = 'data/glossary') {
   const records: unknown[] = [];
   const categories: Record<string,string> = {

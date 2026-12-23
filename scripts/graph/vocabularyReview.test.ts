@@ -67,6 +67,7 @@ it('rejects unknown, non-classified and duplicate controlled values before a rea
   expect(()=>classifier({MISSING:['test']})).toThrow(/uncontrolled/);
   expect(()=>classifier({'name.full':['test']})).toThrow(/uncontrolled/);
   expect(()=>classifier({'event.type':['PLEDGE',' pledge ']})).toThrow(/duplicate/);
+  expect(()=>classifier({'place.type':['أرض','ا\u0654رض']})).toThrow(/duplicate/);
   expect(()=>classifier({'event.type':['OTHER']})).toThrow();
 });
 

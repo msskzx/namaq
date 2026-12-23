@@ -1,6 +1,7 @@
+import type { Vocabulary } from './values';
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
-import { loadRegistry, registry, type Vocabulary } from '../../src/lib/glossary/registry';
+import { loadRegistry, registry } from '../../src/lib/glossary/registry';
 import type { Definition } from '../../src/lib/glossary/schema';
 
 const hash = (data: unknown) => createHash('sha256').update(JSON.stringify(data)).digest('hex');

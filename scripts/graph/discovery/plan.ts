@@ -1,7 +1,8 @@
+import type { Vocabulary } from '../../glossary/values';
 import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
 import { readFileSync } from 'node:fs';
 import { filesIn } from '../../build/manifest';
-import { readingDefinitions, readingChecklist, loadRegistry, type Vocabulary } from '../../../src/lib/glossary/registry';
+import { readingDefinitions, readingChecklist, loadRegistry } from '../../../src/lib/glossary/registry';
 import type { Definition } from '../../../src/lib/glossary/schema';
 import { loadModel } from '../../../src/lib/model/load';
 import { splitRef } from '../../../src/lib/model/refs';
