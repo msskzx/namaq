@@ -1,0 +1,95 @@
+{
+ "id": "zill",
+ "surah": 25,
+ "pages": [
+  {
+   "from": 45,
+   "to": 45,
+   "until": 11,
+   "start": 2.5,
+   "stop": 19.32,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 45,
+     "word": 5,
+     "phrase": "مَدَّ ٱلظِّلَّ",
+     "meaning": "وامتدادُه: ما بين طلوع الفجر إلى طلوع الشمس"
+    },
+    {
+     "ayah": 45,
+     "word": 10,
+     "phrase": "سَاكِنٗا",
+     "meaning": "مستَقِرًّا دائمًا لا تَنْسَخُهُ الشمس"
+    }
+   ]
+  },
+  {
+   "from": 45,
+   "to": 45,
+   "skip": 11,
+   "start": 20.22,
+   "stop": 26.59,
+   "darkInk": true,
+   "meanings": []
+  },
+  {
+   "from": 46,
+   "to": 46,
+   "start": 27.39,
+   "stop": 34.96,
+   "darkInk": true,
+   "meanings": [
+    {
+     "ayah": 46,
+     "word": 4,
+     "phrase": "يَسِيرٗا",
+     "meaning": "خفيًّا"
+    }
+   ]
+  },
+  {
+   "from": 47,
+   "to": 47,
+   "start": 36.36,
+   "stop": 54.22,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 47,
+     "word": 5,
+     "phrase": "لِبَاسٗا",
+     "meaning": "سِترًا"
+    },
+    {
+     "ayah": 47,
+     "word": 7,
+     "phrase": "سُبَاتٗا",
+     "meaning": "راحةً"
+    },
+    {
+     "ayah": 47,
+     "word": 10,
+     "phrase": "نُشُورٗا",
+     "meaning": "ينتشِرُون فيه"
+    }
+   ]
+  },
+  {
+   "from": 48,
+   "to": 48,
+   "start": 55.62,
+   "stop": 70.2,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 49,
+   "to": 49,
+   "start": 71.6,
+   "stop": 86.65,
+   "darkInk": true,
+   "meanings": []
+  }
+ ]
+}
