@@ -3,6 +3,7 @@ const STORY = {
   title: ['كالأترجة'],
   sub: 'صحيح البخاري ٥٠٢٠',
   ref: 'صحيح البخاري ٥٠٢٠',
+  meaningsFrom: 'المعنيان من «المعجم الوسيط»',
   isnad: 1,
   silent: 1,
   cover: 1.2,
@@ -11,7 +12,7 @@ const STORY = {
   fps: 15,
   flat: 1,
   colors: { ink: '#2f261c', gold: '#8a5317' },
-  pages: { 0: page(3, 62), 1: page(6.2), 2: page(6.4), 3: page(6.9, 74), 4: page(7.6, 72) },
+  pages: { 0: page(3, 62), 1: page(7.6, 70), 2: page(6.4, 72), 3: page(6.9, 70), 4: page(9.4, 66) },
   shots: [
     { n: 'citron' },
     { n: 'date', from: [2, -0.6], fade: 1.2 },

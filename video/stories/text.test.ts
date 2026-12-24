@@ -20,7 +20,10 @@ it('every video has the words of its ayat or its hadith, and explains only words
       for (const [phrase] of list) expect(` ${spaced([pages[Number(page)]])} `, `${story}, page ${page}`).toContain(` ${phrase} `);
   }
   for (const [story, [book, number]] of Object.entries(HADITH)) {
-    const told = spaced(textOf(story).pages), printed = spaced([hadithText(book as 'bukhari' | 'muslim', number)]);
+    const { pages, meanings } = textOf(story);
+    for (const [page, list] of Object.entries(meanings))
+      for (const [phrase] of list) expect(spaced([pages[Number(page)]]), `${story}, page ${page}`).toContain(phrase);
+    const told = spaced(pages), printed = spaced([hadithText(book as 'bukhari' | 'muslim', number)]);
     expect(STOPS_EARLY.includes(story) ? printed.slice(0, told.length) : printed, story).toBe(told);
   }
 });

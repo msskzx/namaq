@@ -128,9 +128,10 @@ function lay() {
         p.g.push({ k, f, bright, x, y });
         x -= m + gap;
       };
-      put('﴿', '46px Am', false, 2);
-      word.split(' ').forEach((k, i, all) => put(k, '50px Hf', true, i === all.length - 1 ? 2 : 12));
-      put('﴾', '46px Am');
+      const [opening, closing] = p.f === 'Hf' ? '﴿﴾' : '«»';
+      put(opening, '46px Am', false, 2);
+      word.split(' ').forEach((k, i, all) => put(k, `50px ${p.f}`, true, i === all.length - 1 ? 2 : 12));
+      put(closing, '46px Am');
       meaning.split(' ').forEach((k) => put(k, '46px Am'));
     }
     p.ry = y + (p.m.length ? 92 : 48);
