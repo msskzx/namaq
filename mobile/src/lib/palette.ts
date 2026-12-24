@@ -79,7 +79,7 @@ export const SEA_ART = {
   sea: { horizon: '#edb885', zenith: '#334f6e', sunHalo: '#ffc98a', disc: '#fff0d4', cloudCrown: '#c7bdb3', cloudBelly: '#3d3d45',
     stormCrown: '#5c616b', stormBelly: '#0d0f14', seaLit: '#8cd9f2', ray: '#a6deeb', film: '#9ebdcc', foam: '#dfedf2', seaDeep: '#052138',
     lift: '#0a292b', layerTint: '#b8d1f2', layerBand: '#597380', waveNear: '#6b8c99' },
-  gold: '#f0d29e', ink: '#ece4d4', inkDim: '#d4cbb9', shade: 'rgba(0,0,0,0.9)', muted: '#9a948a', source: '#7d776e', dotRule: 'rgba(236,228,212,0.3)',
+  gold: '#f0d29e', ink: '#ece4d4', inkDim: '#d4cbb9', shade: 'rgba(0,0,0,0.9)', muted: '#9a948a', source: '#7d776e', dotRule: 'rgba(236,228,212,0.3)', veil: '#1b252e',
   black: '#000',
 } as const;
 
