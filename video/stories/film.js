@@ -316,23 +316,11 @@ function render(t) {
   x.drawImage(PIC.c, 0, 0);
   if (BARE) return;
   text(t);
-  if (t > STORY.END2)
-    closingFrame(x, LOGO, {
-      width: W,
-      height: H,
-      k: W / 405,
-      alpha: ease((t - STORY.END2) / 0.6),
-      paper: '#15191b',
-      ink: '#fcfbf8',
-      muted: '#c0b7a8',
-      ui: 'Am',
-    });
 }
 window.ready = (async () => {
   await document.fonts.load('60px Am', 'ا');
   await document.fonts.load('700 60px Am', 'ا');
   if (STORY.pages[0]?.f) await document.fonts.load('60px Hf', 'ا');
-  await LOGO.decode();
   lay();
   const only = new URLSearchParams(location.search).get('only')?.split(',');
   for (const s of STORY.shots) if (!S[s.n] && (!only || only.includes(s.n))) S[s.n] = SCENES[s.n]();
@@ -340,6 +328,8 @@ window.ready = (async () => {
     total: STORY.TOTAL2,
     old: STORY.TOTAL,
     stops: stops(),
+    title: STORY.title.join(' '),
+    isnad: STORY.isnad || 0,
     texts: TEXT,
     meanings: STORY.P.map((p) => p.m),
     darkInk: STORY.P.map(darkInk),

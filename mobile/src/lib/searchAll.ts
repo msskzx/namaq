@@ -13,6 +13,7 @@ import { ayahKeysFound } from './ayahSearch';
 import { babsFound, fortyFound, isTypedNumber } from './hadithSearch';
 import { allStories, BATTLES } from '@shared/history';
 import { storyChapterList } from './stories';
+import { hadithRoutes } from './drawnHadith';
 import { personLine, personName, searchPeople } from './tarajim';
 import { hadithDirectory } from '@shared/hadith/directory';
 import { ayahOf, surahNames } from './branches';
@@ -26,7 +27,8 @@ import { buildOaths, oathPlace, oathSearchText, type OathView } from '@shared/qu
 import { DARK_SEA_KEY, darkSeaTitle } from '@shared/quran/scenes/darkSea';
 import { CALIPHS } from '@shared/scenes/caliphs';
 import { UMAR_KEY, UMAR_NAME } from '@shared/scenes/umar';
-import { DRAWN_SCENES, drawnName, pageKeys } from '@shared/scenes/drawn';
+import { DRAWN_SCENES, drawnName, ofHadith, pageKeys } from '@shared/scenes/drawn';
+import { hadithWords } from '@shared/scenes/drawn/hadith';
 import { RAHMAN_KEY, RAHMAN_NAME } from '@shared/quran/scenes/rahman';
 import { mukhtarSearch } from '@shared/lexicon/mukhtar';
 import { num } from '@shared/quran/arabicNumber';
@@ -95,7 +97,7 @@ const sceneList = () => (scenes ??= [
   { id: UMAR_KEY, name: UMAR_NAME, text: UMAR_NAME },
   ...CALIPHS.map(({ key, name, about }) => ({ id: key, name, text: `${name} ${about}` })),
   ...DRAWN_SCENES.map(scene => ({ id: scene.id, name: drawnName(scene),
-    text: [...new Set(scene.pages.flatMap(page => pageKeys(scene, page)))].flatMap(ayahWords).map(plainSpelling).join(' ') })),
+    text: ofHadith(scene) ? plainSpelling(`${scene.title} ${hadithWords(scene, hadithRoutes).text}`) : [...new Set(scene.pages.flatMap(page => pageKeys(scene, page)))].flatMap(ayahWords).map(plainSpelling).join(' ') })),
 ]);
 
 const scenesNamed = nameSearch<{ name: string; text: string }>(({ name, text }) => [`مشهد ${name}`, 'مشاهد', text]);

@@ -21,9 +21,7 @@ const GR = (() => {
   };
   return [mk(5), mk(17), mk(29)];
 })();
-const LT = INK.map((q) =>
-    [0, 1, 2].map((i) => Float32Array.from({ length: 256 }, (_, e) => 1 - (e / 255) * (1 - ((q[i] / 255) * 0.94 + 0.03)))),
-  ),
+const LT = INK.map((q) => [0, 1, 2].map((i) => Float32Array.from({ length: 256 }, (_, e) => 1 - (e / 255) * (1 - ((q[i] / 255) * 0.94 + 0.03))))),
   MX = 0.62;
 const EV = (() => {
   const o = new Uint8Array(512);
@@ -51,11 +49,7 @@ function print(x) {
       e = EV[k > a[i] ? k + 256 : k],
       g = EV[l > b[i] ? l + 256 : l],
       h = EV[m > c[i] ? m + 256 : m];
-    O32[i] =
-      (255 << 24) |
-      ((p2 * P[2][e] * Q[2][g] * R[2][h]) << 16) |
-      ((p1 * P[1][e] * Q[1][g] * R[1][h]) << 8) |
-      (p0 * P[0][e] * Q[0][g] * R[0][h]);
+    O32[i] = (255 << 24) | ((p2 * P[2][e] * Q[2][g] * R[2][h]) << 16) | ((p1 * P[1][e] * Q[1][g] * R[1][h]) << 8) | (p0 * P[0][e] * Q[0][g] * R[0][h]);
   }
   OUT.putImageData(IM, 0, 0);
   x.drawImage(OUT.c, 0, 0);
@@ -70,12 +64,7 @@ const spl = (P, st = 12) => {
       m = Math.max(2, (Math.hypot(c[0] - b[0], c[1] - b[1]) / st) | 0);
     for (let k = 0; k < m; k++) {
       const t = k / m,
-        f2 = (j) =>
-          0.5 *
-          (2 * b[j] +
-            (c[j] - a[j]) * t +
-            (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t +
-            (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t);
+        f2 = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t);
       O.push([f2(0), f2(1)]);
     }
   }
@@ -120,15 +109,16 @@ const line = (P, w, c) => {
   P.forEach((p, i) => (i ? G.lineTo(p[0], p[1]) : G.moveTo(p[0], p[1])));
   G.stroke();
 };
-const scene = (fn) => () => (x, t, d, T) => {
+const printed = (draw) => {
   G.setTransform(1, 0, 0, 1, 0, 0);
+  G.clearRect(0, 0, W, H);
   G.globalAlpha = 1;
-  fn(t, d, T);
+  draw();
   G.setTransform(1, 0, 0, 1, 0, 0);
-  print(x);
-};
-const zoom = (z, cx, cy) => {
-  G.translate(cx, cy);
-  G.scale(z, z);
-  G.translate(-cx, -cy);
+  const own = cv(W, H);
+  print(own);
+  own.globalCompositeOperation = 'destination-in';
+  own.drawImage(PL.c, 0, 0);
+  own.globalCompositeOperation = 'source-over';
+  return own.c;
 };

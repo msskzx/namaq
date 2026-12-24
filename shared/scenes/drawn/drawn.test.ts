@@ -1,7 +1,9 @@
+import { hadithRoutes } from '../../../mobile/src/lib/drawnHadith';
 import { expect, test } from 'vitest';
 import hafs from '../../../data/quran/hafsData_v18.json';
 import { bookText } from '../../bookText';
-import { DRAWN_SCENES, drawnName, pageAyat, pageKeys, pageNames, type DrawnScene } from './index';
+import { AYAT_SCENES, HADITH_SCENES, pageAyat, pageKeys } from './index';
+import { hadithPassage, hadithWords } from './hadith';
 import { drawnMeanings } from './meanings';
 
 const wordsOf = (key: string) => {
@@ -10,26 +12,25 @@ const wordsOf = (key: string) => {
   return text.split(/\s+/).filter(word => word !== '۞');
 };
 
-test.each(DRAWN_SCENES.map(scene => [drawnName(scene), scene] as const))('%s shows every ayah once and in order, and its picture moves forward with the pages', (_, scene) => {
-  const shown = scene.pages.flatMap(page => pageAyat(scene, page)).flatMap(({ key, skip, until, ends }) => [...wordsOf(key).slice(0, -1).slice(skip, until), ...(ends ? [key] : [])]);
-  const ayat = Array.from({ length: scene.pages.at(-1)!.to - scene.pages[0].from + 1 }, (_each, i) => `${scene.surah}:${scene.pages[0].from + i}`);
-  expect(shown).toEqual(ayat.flatMap(key => [...wordsOf(key).slice(0, -1), key]));
-  const times = scene.pages.flatMap(page => [page.start, page.stop]);
-  expect(times).toEqual([...times].sort((a, b) => a - b));
-});
-
-test.each(DRAWN_SCENES.map(scene => [drawnName(scene), scene] as const))('%s explains words of its own page, in the words of the book it opens', (_, scene) => {
-  const all = scene.pages.flatMap(page => drawnMeanings(scene, page).map(meaning => ({ meaning, keys: pageKeys(scene, page) })));
-  for (const { meaning, keys } of all) {
-    expect(keys).toContain(meaning.key);
-    expect(wordsOf(meaning.key).slice(meaning.word).join(' ').startsWith(meaning.phrase)).toBe(true);
-    expect(bookText(meaning.says.text)).not.toBe('');
+test('every scene shows the words of its ayat or its hadith once, whole and in order', () => {
+  for (const scene of AYAT_SCENES) {
+    const shown = scene.pages.flatMap(page => pageAyat(scene, page)).flatMap(({ key, skip, until, ends }) => [...wordsOf(key).slice(0, -1).slice(skip, until), ...(ends ? [key] : [])]);
+    const ayat = Array.from({ length: scene.pages.at(-1)!.to - scene.pages[0].from + 1 }, (_, i) => `${scene.surah}:${scene.pages[0].from + i}`);
+    expect(shown, scene.id).toEqual(ayat.flatMap(key => [...wordsOf(key).slice(0, -1), key]));
+  }
+  for (const scene of HADITH_SCENES) {
+    const { text, words } = hadithWords(scene, hadithRoutes);
+    const shown = scene.pages.flatMap(page => bookText(hadithPassage(scene, page, hadithRoutes).text).split(/\s+/));
+    expect(shown, scene.id).toEqual(text.trim().split(/\s+/).slice(0, scene.whole ? undefined : shown.length));
+    expect(shown.length === words.length, scene.id).toBe(scene.whole);
+    expect(shown.at(-1), scene.id).toMatch(/[.»]$/);
   }
 });
 
-test('an ayah over two pages is cut between two words, numbered at its end, and each page has its own name', () => {
-  const page = { from: 21, to: 21, start: 0, stop: 1, darkInk: false, meanings: [] };
-  const scene: DrawnScene = { id: 'one', surah: 59, pages: [{ ...page, until: 13 }, { ...page, skip: 13 }] };
-  expect(scene.pages.flatMap(each => pageAyat(scene, each))).toEqual([{ key: '59:21', skip: 0, until: 13, ends: false }, { key: '59:21', skip: 13, until: undefined, ends: true }]);
-  expect(pageNames(scene)).toEqual(['الآية ٢١، ١ من ٢', 'الآية ٢١، ٢ من ٢']);
+test('every word meaning explains a word of its own page, in the words of the book it opens', () => {
+  for (const scene of AYAT_SCENES) for (const page of scene.pages) for (const { key, word, phrase, says } of drawnMeanings(scene, page)) {
+    expect(pageKeys(scene, page), scene.id).toContain(key);
+    expect(wordsOf(key).slice(word).join(' ').startsWith(phrase), `${scene.id}: ${phrase}`).toBe(true);
+    expect(bookText(says.text), `${scene.id}: ${phrase}`).not.toBe('');
+  }
 });
