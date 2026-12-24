@@ -16,7 +16,7 @@ test.describe('the mushaf card', () => {
   test('says where the reader stopped, and its index opens a surah', async ({ page }) => {
     await open(page, '/quran');
     const card = page.getByRole('link', { name: 'المصحف', exact: true });
-    for (const text of [S(3), 'الآية ٧ · الجزء الثالث · ص ٥٠']) await expect(card.getByText(text, { exact: true })).toBeVisible();
+    for (const text of [S(3), 'الآية ٧ · الجزء ٣ · ص ٥٠']) await expect(card.getByText(text, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'فهرس المصحف' }).click();
     await page.getByText(S(18), { exact: true }).first().click();
     await expect.poll(() => readerPage(page)).toBe(293);
