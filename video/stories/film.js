@@ -140,7 +140,11 @@ function lay() {
     p.bottom = p.ry + 14;
   }
 }
-const groundOf = (page) => (page.ink ? 'rgba(255,250,238,.62)' : `rgba(${STORY.shade || '6,10,18'},.62)`);
+const darkInk = (page) => {
+  const [r, g, b] = (page.ink || CO.ink).match(/[\da-f]{2}/gi).map((part) => parseInt(part, 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+};
+const groundOf = (page) => (darkInk(page) ? 'rgba(255,250,238,.62)' : `rgba(${STORY.shade || '6,10,18'},.62)`);
 function backing(x, wide, base, below, page) {
   x.beginPath();
   x.roundRect(RIGHT - wide - 34, base - 50, wide + 68, 50 + below, 24);
@@ -338,7 +342,7 @@ window.ready = (async () => {
     stops: stops(),
     texts: TEXT,
     meanings: STORY.P.map((p) => p.m),
-    darkInk: STORY.P.map((p) => !!p.ink),
+    darkInk: STORY.P.map(darkInk),
     starts: STORY.P.map((p) => p.a),
     clock: Array.from({ length: Math.ceil(STORY.TOTAL2 * 10) + 1 }, (_, i) => +STORY.PIX(i / 10).toFixed(4)),
     pages: STORY.P.map((p, i) => [i, +p.A.toFixed(1), +(p.B - p.A).toFixed(1), Math.round(p.bottom)].join(':')).join(' '),
