@@ -15,6 +15,12 @@ describe('the search and filter of «المشاهد»', () => {
     expect(shownScenes('مشاهد').sort()).toEqual(allScenes().map(({ id }) => id).sort());
   });
 
+  it('finds a surah\'s scene by the word «سورة», and its ayah in either digits', () => {
+    expect(shownScenes('سورة القلم')).toEqual(shownScenes('القلم ١٧'));
+    expect(shownScenes('سورة القلم')).toHaveLength(1);
+    expect(shownScenes('النور 40')).toEqual([DARK_SEA_KEY]);
+  });
+
   it('keeps the filter while searching', () => {
     expect(shownScenes('عمر', 'people')).toEqual([UMAR_KEY]);
     expect(shownScenes('عمر', 'quran')).toEqual([]);
