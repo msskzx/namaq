@@ -13,7 +13,7 @@ export function Nur({ k, t, life }: Shot) {
 
 export function Nurayn({ k, t, life, cue }: Shot) {
   const art = CALIPH_LAYERS.nurayn;
-  const { lights, door } = cue;
+  const { lights, house } = cue;
   const star = (now: number, beat: number, from: number, to: number, lag: number) => {
     'worklet';
     const p = part(now, lights, from, to);
@@ -24,7 +24,7 @@ export function Nurayn({ k, t, life, cue }: Shot) {
     <Layer art={art.one} k={k} t={t} life={life} pose={(now, beat) => { 'worklet'; return star(now, beat, 0.05, 0.6, 0); }} />
     <Layer art={art.two} k={k} t={t} life={life} pose={(now, beat) => { 'worklet'; return star(now, beat, 0.4, 1, 2); }} />
     <Layer art={art.land} k={k} />
-    <Layer art={art.windows} k={k} t={t} pose={(now) => { 'worklet'; return { o: go(now, door) }; }} />
+    <Layer art={art.windows} k={k} t={t} pose={(now) => { 'worklet'; return { o: go(now, house) }; }} />
   </>;
 }
 

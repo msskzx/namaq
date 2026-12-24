@@ -99,15 +99,15 @@ const APART = 13;
 
 export function Habbah({ k, t, life, cue }: Shot) {
   const art = CALIPH_LAYERS.habbah;
-  const { split, grow, promise, loves } = cue;
+  const { split, promise, loves } = cue;
   const half = (now: number, side: number) => { 'worklet'; const p = go(now, split); return { o: Math.min(1, p * 8), x: side * 5 * p, r: side * APART * p }; };
   const leaf = (now: number, beat: number, step: number, from: number, sway: number) => { 'worklet'; const p = part(now, step, from, from + 0.55); return { s: p, o: Math.min(1, p * 4), r: sway * Math.sin(beat * 0.9) }; };
   return <>
     <Layer art={art.dim} k={k} />
     <Layer art={art.bright} k={k} t={t} pose={(now) => { 'worklet'; return { o: 0.4 * go(now, promise) + 0.6 * go(now, loves) }; }} />
     <Layer art={art.soil} k={k} />
-    <Grow art={art.root} k={k} t={t} grown={(now) => { 'worklet'; return go(now, grow); }} />
-    <Grow art={art.stem} k={k} up t={t} grown={(now) => { 'worklet'; return 0.45 * go(now, grow) + 0.55 * go(now, promise); }} />
+    <Grow art={art.root} k={k} t={t} grown={(now) => { 'worklet'; return part(now, split, 0.35, 1); }} />
+    <Grow art={art.stem} k={k} up t={t} grown={(now) => { 'worklet'; return 0.45 * part(now, split, 0.35, 1) + 0.55 * go(now, promise); }} />
     <Layer art={art.leafR} k={k} pivot={[220, 214]} t={t} life={life} pose={(now, beat) => { 'worklet'; return leaf(now, beat, promise, 0.45, 1.4); }} />
     <Layer art={art.leafL} k={k} pivot={[220, 186]} t={t} life={life} pose={(now, beat) => { 'worklet'; return leaf(now, beat, loves, 0.05, -1.4); }} />
     <Layer art={art.leafT} k={k} pivot={[220, 156]} t={t} life={life} pose={(now, beat) => { 'worklet'; return leaf(now, beat, loves, 0.4, 1.8); }} />

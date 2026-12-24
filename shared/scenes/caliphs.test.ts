@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildCaliphTexts } from '../../scripts/scenes/caliphScenes';
+import { sahih } from '../../src/lib/knowledge/domains/hadith';
 import { bookText } from '../bookText';
 import corpus from '../quran/quranText/corpus';
 import { CALIPH_TEXT_KEYS, CALIPH_TEXTS, CALIPHS, prophetColumn } from './caliphs';
@@ -32,8 +33,27 @@ describe('the scenes of Abu Bakr, Uthman and Ali', () => {
         continue;
       }
       const lit = chunks.flatMap(chunk => chunk.words).filter(word => word.lit).map(word => bookText(word.words.text));
-      if (page.text === 'nurayn') expect(readFileSync(join(SIYAR, 'v3/149.md'), 'utf8')).toContain(page.title);
+      if (page.text === 'nurayn') expect(buildCaliphTexts().nurayn.text).toContain(page.title);
       else expect(lit.join(' ').normalize('NFC').replace(/[،."]/g, ''), page.title).toBe(page.title.replace('\n', ' ').normalize('NFC'));
+    }
+  });
+
+  it('stops no hadith before its printed end', () => {
+    const built = buildCaliphTexts();
+    for (const key of CALIPH_TEXT_KEYS) {
+      const { book, n } = CALIPH_TEXTS[key];
+      if (book === 'siyar') continue;
+      const printed = sahih(book, n).hadith.routes[0].text;
+      const [, inside] = printed.split(/[«»]/);
+      const words = book === 'bukhari' ? inside : printed.slice(printed.indexOf(built[key].isnad!) + built[key].isnad!.length);
+      expect(built[key].text, key).toBe(words.trim());
+    }
+  });
+
+  it('closes every quotation mark it opens', () => {
+    for (const [key, { text }] of Object.entries(buildCaliphTexts())) {
+      expect(text.split('"').length % 2, key).toBe(1);
+      expect(text.split('«').length, key).toBe(text.split('»').length);
     }
   });
 
@@ -56,7 +76,9 @@ describe('the scenes of Abu Bakr, Uthman and Ali', () => {
 
   it('vowels every ancestor as a cited Siyar page does, and joins the Prophet’s column ﷺ at the shared one', () => {
     for (const caliph of CALIPHS) {
-      const cited = new Set(caliph.siyar.flatMap(([volume, page]) => readFileSync(join(SIYAR, `v${volume}/${page}.md`), 'utf8').split(/\s+/).map(stem)));
+      const pages = caliph.siyar.map(([volume, page]) => readFileSync(join(SIYAR, `v${volume}/${page}.md`), 'utf8'));
+      const cited = new Set(pages.flatMap(page => page.split(/\s+/).map(stem)));
+      expect(pages.some(page => page.includes('محمد بن عبد الله بن عبد المطلب')), caliph.key).toBe(true);
       const names = [caliph.name, ...caliph.nasab, ...prophetColumn(caliph).slice(1)].flatMap(name => name.split(' '));
       for (const word of names) expect(cited.has(stem(word)), `${caliph.key}: ${word}`).toBe(true);
       expect(prophetColumn(caliph).length, caliph.key).toBeGreaterThan(1);

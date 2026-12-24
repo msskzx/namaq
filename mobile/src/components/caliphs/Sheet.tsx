@@ -46,7 +46,7 @@ function Chunk({ chunk, sheet, first, last, f, t, tones, here }: { chunk: Caliph
           <Preserved passage={sheet.isnad} quran={tones.mute} selectable={false} style={{ fontFamily: UI_FONT, fontSize: f.isnad, lineHeight: f.isnad * 1.75, color: tones.mute, textAlign: 'center' }} />
         </Animated.View>
       ) : null}
-      <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: f.text * 0.28 }}>
+      <View accessible style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: f.text * 0.28 }}>
         {chunk.words.map((word, i) => <Word key={i} word={word} t={t} size={f.text} tones={tones} />)}
       </View>
     </Animated.View>

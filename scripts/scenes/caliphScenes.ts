@@ -4,7 +4,7 @@ import { sliceSceneText } from '@shared/scenes/sceneSlice';
 import type { CaliphReading } from '@shared/hadith/sceneReadings';
 import { sahih } from '../../src/lib/knowledge/domains/hadith';
 
-export const caliphExcerptFiles = { nurayn: 'data/history/sources/siyar-alam-al-nubala-risalah/v3/151.md' };
+export const caliphExcerptFiles = { nurayn: 'data/history/sources/siyar-alam-al-nubala-risalah/v3/149.md' };
 
 function printed(key: CaliphTextKey): CaliphReading {
   const source = CALIPH_TEXTS[key];

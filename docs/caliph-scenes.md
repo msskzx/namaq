@@ -11,7 +11,10 @@ Umar's scene is made of words alone. The scenes of Abu Bakr, Uthman and Ali add 
 
 ## Rules
 
-- The whole report and its whole printed isnad appear, from the hadith book's own text.
+- The narration and its whole printed isnad appear, from the hadith book's own text, with no word left out inside it.
+- A page ends where its narration ends. Three pages leave out what al-Bukhari adds after it: Umar's words on his endowment (2778), Hammad's second route with Asim's addition (3695), and «وقال أبو داود…» (4416).
+- al-Bukhari 2778 opens with «وقال عبدان», so al-Bukhari does not say that he heard it from him (معلّق). The page prints that opening.
+- The Siyar page is al-Dhahabi's own line on Uthman (3/149), so it has no isnad.
 - No people, no animals, no glow or particles, and no red line.
 - Names carry al-Dhahabi's vowels or none.
 - A style's `pose` receives the scroll position and the clock as arguments. Reanimated does not watch a shared value that is read only inside a function passed as a prop, so the picture would stay still.
@@ -23,12 +26,12 @@ Umar's scene is made of words alone. The scenes of Abu Bakr, Uthman and Ali add 
 | cave (al-Bukhari 3653) | the cave, the view from it | the dawn, the mountains outside |
 | uhud (3675) | Uhud shakes, then holds still | its colours |
 | doors (466) | doors closed, one left open | five doors, the wall, the palms |
-| nurayn (Siyar) | the two lights, the door | lights as stars, the house |
+| nurayn (Siyar 3/149) | the two lights, the marriages | lights as stars, a house whose windows light |
 | rumah (2778) | the well dug, water | its shape |
 | gate (3695) | the garden, its gate, three times | the palm-stalk door, the well inside |
 | afaq (4987) | the sheets, the mushaf, a copy to every horizon | five roads, the cover |
 | masjid (441) | the mosque, the dust | the light shafts |
-| rayah (4210) | the night, the morning, the banner | its dark colour, the fort's shape |
+| rayah (4210) | the night, the morning, the banner | its dark colour, the fort's shape, the tents, their lamps, the palms |
 | tabuk (4416) | the road out, those left in the town | the lamps |
 | habbah (Muslim 78) | the grain splits, life comes out | the plant's leaves |
 
