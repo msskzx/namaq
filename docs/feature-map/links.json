@@ -3085,7 +3085,7 @@
  },
  {
   "file": "mobile/src/components/MushafCard.tsx",
-  "line": 32,
+  "line": 31,
   "owner": "MushafCard",
   "key": "read",
   "label": "المصحف",
@@ -3098,7 +3098,7 @@
  },
  {
   "file": "mobile/src/components/MushafCard.tsx",
-  "line": 34,
+  "line": 33,
   "owner": "MushafCard",
   "key": "jump",
   "label": null,
@@ -5573,7 +5573,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 50,
+  "line": 53,
   "owner": "OathCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",

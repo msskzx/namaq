@@ -1,7 +1,7 @@
 import type { LucideProps } from 'lucide-react-native';
-import PostHead from '@/ui/PostHead';
+import SectionHead from '@/ui/SectionHead';
 import { Tap } from '@/ui/Tap';
-import { HeadPictures, type HeadArt } from '@/ui/headArt';
+import type { HeadArt } from '@/ui/headArt';
 import type { Palette } from '@/lib/theme';
 
 export default function PictureLink({ Icon, art, title, sub, label = title, hint, onPress, palette }: {
@@ -9,9 +9,7 @@ export default function PictureLink({ Icon, art, title, sub, label = title, hint
 }) {
   return (
     <Tap onPress={onPress} accessibilityRole="link" accessibilityLabel={label} accessibilityHint={hint} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-      <HeadPictures.Provider value>
-        <PostHead Icon={Icon} art={art} title={title} sub={sub} join={false} palette={palette} />
-      </HeadPictures.Provider>
+      <SectionHead Icon={Icon} art={art} title={title} sub={sub} palette={palette} />
     </Tap>
   );
 }
