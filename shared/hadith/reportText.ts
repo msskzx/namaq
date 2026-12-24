@@ -28,7 +28,7 @@ export function citedPlace(url: string): Place {
   throw new Error(`no book for ${url}`);
 }
 
-const PLACE_BOOKS: Record<string, BookId> = { 9777: 'biladi', 23735: 'yaqut', 23677: 'shurrab', 36540: 'lughat' };
+const PLACE_BOOKS: Record<string, BookId> = { 9777: 'biladi', 23735: 'yaqut', 23677: 'shurrab', 36540: 'lughat', 71: 'asakir' };
 
 export function placeWords({ text, url = '' }: AppCite): Passage {
   const [, id = '', page] = /^https:\/\/shamela\.ws\/book\/(\d+)\/(\d+)$/.exec(url) ?? [];

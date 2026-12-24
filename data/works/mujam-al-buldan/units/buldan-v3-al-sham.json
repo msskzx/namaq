@@ -1,0 +1,162 @@
+{
+  "unit": {
+    "id": "buldan-v3-al-sham",
+    "work": "mujam-al-buldan",
+    "type": "madkhal",
+    "numbers": {}
+  },
+  "spans": [
+    {
+      "id": "sp_head",
+      "edition": "buldan-sadir-1995",
+      "volume": 3,
+      "page": "311",
+      "layer": "MAIN",
+      "exact": "الشّأمُ:\n\nبفتح أوّله، وسكون همزته"
+    },
+    {
+      "id": "sp_claim",
+      "edition": "buldan-sadir-1995",
+      "volume": 3,
+      "page": "312",
+      "layer": "MAIN",
+      "exact": "وبها من أمّهات المدن منبج وحلب وحماة وحمص ودمشق والبيت المقدس والمعرّة"
+    },
+    {
+      "id": "sp_outer",
+      "edition": "buldan-sadir-1995",
+      "volume": 3,
+      "page": "311",
+      "layer": "MAIN",
+      "exact": "الشّأمُ",
+      "suffix": ":\n\nبفتح أوّله"
+    },
+    {
+      "id": "sp_aleppo",
+      "edition": "buldan-sadir-1995",
+      "volume": 3,
+      "page": "312",
+      "layer": "MAIN",
+      "exact": "أمّهات المدن منبج وحلب"
+    },
+    {
+      "id": "sp_damascus",
+      "edition": "buldan-sadir-1995",
+      "volume": 3,
+      "page": "312",
+      "layer": "MAIN",
+      "exact": "وحماة وحمص ودمشق"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "buldan-v3-al-sham",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "sp_claim",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_head",
+        "sp_claim"
+      ],
+      "role": "AUTHOR_REPORT"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_outer",
+      "parent": "sp_head",
+      "exact": "الشّأمُ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_aleppo",
+      "parent": "sp_claim",
+      "exact": "وحلب",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_damascus",
+      "parent": "sp_claim",
+      "exact": "ودمشق",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_outer",
+      "mention": "m_outer",
+      "place": "al-sham",
+      "basis": [
+        {
+          "span": "sp_outer",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_aleppo",
+      "mention": "m_aleppo",
+      "place": "aleppo",
+      "basis": [
+        {
+          "span": "sp_aleppo",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_damascus",
+      "mention": "m_damascus",
+      "place": "damascus",
+      "basis": [
+        {
+          "span": "sp_damascus",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_aleppo_part",
+      "subject": "m_aleppo",
+      "predicate": "PART_OF",
+      "value": {
+        "object": "m_outer"
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_damascus_part",
+      "subject": "m_damascus",
+      "predicate": "PART_OF",
+      "value": {
+        "object": "m_outer"
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}

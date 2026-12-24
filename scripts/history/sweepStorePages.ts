@@ -18,6 +18,7 @@ const BOOKS: Record<string, Book> = {
   'kawkab-wahhaj': { input: 'turath-18268', volume: String, footnotes: true, wholeVolumes: false },
   'zad-al-maad-risalah': { input: 'turath-21713', volume: String, footnotes: true, wholeVolumes: false },
   'al-itqan-abu-al-fadl': { input: 'turath-11728', volume: String, footnotes: false, wholeVolumes: false },
+  'mujam-al-buldan-sadir': { input: 'turath-23735', volume: String, footnotes: false, wholeVolumes: false },
 };
 const NOT_SWEPT: Record<string, string> = {
   'sunan-al-tirmidhi-shakir': 'its pages are cut at the print marks inside the export pages, so an export page is not a printed page',

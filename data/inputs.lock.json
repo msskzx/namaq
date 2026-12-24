@@ -217,6 +217,11 @@
     "sha256": "35d8257c65e9e5fcaf975f7bbdbebf36a3ff2227f5e5d4e9610fe0e0121dc296",
     "what": "al-Mufradat, al-Raghib, turath digital copy"
   },
+  "turath-23735": {
+    "url": "https://files.turath.io/books-v3/23735.json",
+    "sha256": "b8462693012cba707fc5f149a333782ee191d0da916fb1dff23c2a1e3b097989",
+    "what": "Mu'jam al-Buldan, Yaqut; scripts/history/sweepStorePages.ts compares the page store against it"
+  },
   "turath-25794": {
     "url": "https://files.turath.io/books-v3/25794.json",
     "sha256": "bfa9db97099d0a046385e9c81ce8d7f6a2492469566510f1c2c3b0bcfc279815",
