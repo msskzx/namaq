@@ -10,7 +10,7 @@ export { PLACES } from '../history';
 
 export const LANDMARKS = ['madinah', 'makkah', 'damascus', 'jerusalem', 'ctesiphon'] as const;
 
-const PLACE_BOOKS = ['biladi-maalim', 'yaqut-buldan', 'shurrab-maalim', 'lughat-al-arab'].map(id => sourceById(id)!.title.ar + '، ');
+const PLACE_BOOKS = ['biladi-maalim', 'shurrab-maalim', 'lughat-al-arab', 'yaqut-buldan'].map(id => sourceById(id)!.title.ar + '، ');
 
 export const placeQuote = (refs: AppCite[]): AppCite | undefined =>
-  refs.find(ref => ref.text && PLACE_BOOKS.some(book => ref.cite.startsWith(book)));
+  PLACE_BOOKS.flatMap(book => refs.filter(ref => ref.text && ref.cite.startsWith(book)))[0];

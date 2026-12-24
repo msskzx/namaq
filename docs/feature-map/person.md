@@ -41,6 +41,7 @@ flowchart RL
 - [حديث الصحيح](hadith-sahih.md)
 - [القصة](story.md)
 - [كل التراجم](people.md)
+- [صفحة الموضع](place.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [التراجم](tarajim.md)

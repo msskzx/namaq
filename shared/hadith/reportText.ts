@@ -1,7 +1,7 @@
 import { passage, type BookId, type Passage } from '../bookText';
 import { printedIsnad, splitLead, type HadithUnitView, type ReportView, type SceneLine } from '../hadith';
 import { reportLines, type AppReport } from '../stories/story';
-import { prophetSaying, type AppMoment } from '../battles/battle';
+import { prophetSaying, type AppCite, type AppMoment } from '../battles/battle';
 import type { SahihHadith, SahihRoute } from '../sahih';
 import { namePieces, type SahihQuote } from '../tarajim';
 
@@ -26,6 +26,14 @@ export function citedPlace(url: string): Place {
   const siyar = SIYAR.exec(url);
   if (siyar) return { book: 'siyar', at: Number(siyar[1]) };
   throw new Error(`no book for ${url}`);
+}
+
+const PLACE_BOOKS: Record<string, BookId> = { 9777: 'biladi', 23735: 'yaqut', 23677: 'shurrab', 36540: 'lughat' };
+
+export function placeWords({ text, url = '' }: AppCite): Passage {
+  const [, id = '', page] = /^https:\/\/shamela\.ws\/book\/(\d+)\/(\d+)$/.exec(url) ?? [];
+  if (!PLACE_BOOKS[id]) throw new Error(`no book of places for ${url}`);
+  return passage(PLACE_BOOKS[id], Number(page), text, true);
 }
 
 export function siyarQuote(text: string, url: string, held: Readonly<Record<string, readonly string[]>>): Passage[] | undefined {
