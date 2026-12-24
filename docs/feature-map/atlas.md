@@ -6,21 +6,17 @@
 flowchart RL
   me["الغزوات والمعارك"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
-  in1(["سؤال من البحث"]) --> me
-  in2(["عادت إليك"]) --> me
-  in3(["العلم"]) --> me
-  in4(["مدونتي"]) --> me
-  in5(["البحث"]) --> me
-  in6(["التراجم"]) --> me
   me -- "افتح ‹›" --> out0["الغزوة"]
 ```
 
 ## Ways in
 
 - [الرئيسية](home.md)
+- [الغزوة](battle.md)
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
+- [غرفة الاختبار الجماعي](quiz-party-code.md)
+- [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [البحث](search.md)

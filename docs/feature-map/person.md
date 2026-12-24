@@ -38,6 +38,7 @@ flowchart RL
 - [الصلات](ties.md)
 - [صفحة الآية](ayah.md)
 - [حديث الصحيح](hadith-sahih.md)
+- [مادة المعجم](lexicon-entry.md)
 - [القصة](story.md)
 - [الغزوة](battle.md)
 - [كل التراجم](people.md)
@@ -45,6 +46,7 @@ flowchart RL
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [التراجم](tarajim.md)
+- [الكتاب](book.md)
 
 ## What it opens
 

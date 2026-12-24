@@ -1,6 +1,15 @@
 import { ayatOf, drawnRoute, reportHadith, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
 import { allStories } from '@shared/history';
 import { once } from '@shared/once';
+import type { FortyEntry } from '@shared/hadith';
+import { mukhtarOfHeading } from '@shared/lexicon/mukhtar';
+import { rahmanPlaces } from '@shared/quran/scenes/rahman';
+import { linkKey, sceneLinks, type SceneLink } from '@shared/scenes/links';
+import type { AppPerson } from '@shared/tarajim';
+import { hasTarjama } from '@shared/tarjamaText';
+import { traitWords } from '@shared/tarajimTraits';
+import { allPeople } from './tarajim';
+import { words } from './words';
 
 export { ayatOf };
 
@@ -56,6 +65,31 @@ export function storyAyatOf(slug: string, given: readonly string[] = []): { stor
   }
   return [...sets.values()].sort((a, b) => ayahOrder(a.keys[0]) - ayahOrder(b.keys[0]));
 }
+
+function gather<T>(pairs: Iterable<readonly [string | number, T]>) {
+  const index = new Map<string | number, Set<T>>();
+  for (const [key, item] of pairs) index.set(key, (index.get(key) ?? new Set<T>()).add(item));
+  return (key: string | number): T[] => [...index.get(key) ?? []];
+}
+
+export const allScenes = once(() => sceneLinks(rahmanPlaces(words).map(place => place.key)));
+const scenesByLink = once(() => gather(allScenes().flatMap(({ id, links }) => links.map(link => [linkKey(link), id] as const))));
+export const scenesOf = (...links: SceneLink[]): string[] => [...new Set(links.flatMap(link => scenesByLink()(linkKey(link))))];
+export const scenesOfForty = ({ records }: FortyEntry): string[] =>
+  scenesOf(...records.flatMap(({ book, number }) => (book === 'bukhari' || book === 'muslim' || book === 'tirmidhi' ? [{ book, n: number }] : [])));
+
+const praised = once(() => gather<AppPerson>(allPeople().flatMap(person => person.virtues.flatMap(fact => (fact.sahih ?? []).map(quote => [`${quote.book}:${quote.n}`, person] as const)))));
+export const peoplePraisedIn = (book: string, numbers: number[]): AppPerson[] => [...new Set(numbers.flatMap(n => praised()(`${book}:${n}`)))];
+
+const entered = once(() => gather<AppPerson>(allPeople().filter(person => hasTarjama(person.entry)).map(person => [`${person.entry.volume}:${Number(person.entry.from)}`, person] as const)));
+export const personOfEntry = (volume: number, page: number, head = ''): AppPerson | undefined =>
+  entered()(`${volume}:${page}`).find(({ entry }) => (entry.number ? head.startsWith(`${entry.number} - `) : !/^[٠-٩\d]/.test(head)));
+
+const described = once(() => gather<AppPerson>(allPeople().flatMap(person => traitWords(person.appearance).flatMap(({ heading }) => {
+  const entry = mukhtarOfHeading(heading);
+  return entry ? [[entry.at, person] as const] : [];
+}))));
+export const peopleDescribedWith = (at: number): AppPerson[] => described()(at);
 
 const ayahOrder = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return surah * 1000 + ayah; };
 

@@ -6,7 +6,8 @@
 flowchart RL
   me["مادة المعجم"]
   style me stroke-width:3px
-  me -- "…" --> out0["الكلمة"]
+  me -- "…" --> out0["الترجمة"]
+  me -- "…" --> out1["الكلمة"]
 ```
 
 ## Ways in
@@ -27,7 +28,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `LexiconEntryScreen` | ‹›، ‹› مرة | [الكلمة](word.md) | [screens/lexiconEntry.tsx:70](../../mobile/src/screens/lexiconEntry.tsx#L70) |
+| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:165](../../mobile/src/components/battles/BattleParts.tsx#L165) |
+| `LexiconEntryScreen` | ‹›، ‹› مرة | [الكلمة](word.md) | [screens/lexiconEntry.tsx:73](../../mobile/src/screens/lexiconEntry.tsx#L73) |
 
 ## Sheets
 

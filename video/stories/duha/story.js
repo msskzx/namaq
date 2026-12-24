@@ -3,21 +3,21 @@ const STORY = {
   title: ['والضحى'],
   sub: 'سورة الضحى',
   ref: 'سورة الضحى، الآيات ١ إلى ١١',
-  meaningsFrom: 'المعاني من «تفسير غريب القرآن» لابن قتيبة',
+  meaningsFrom: 'المعاني من «تفسير غريب القرآن» لابن قتيبة و«المفردات» للراغب',
   hold: 3,
   fps: 15,
   shade: '20,10,4',
   colors: { ink: '#fff6e2', gold: '#fff0c8' },
   pages: Object.fromEntries(Array.from({ length: 11 }, (_, i) => [i, page([5, 6.5, 6, 6, 6.5, 6, 6, 6, 6, 6, 6.5][i], [130, 110, 100, 92, 92, 100, 100, 100, 100, 100, 104][i])])),
   shots: [
-    { n: 'duha', shade: 0.85 },
-    { n: 'night', from: [1, -0.7], fade: 1.6, shade: 0.7 },
-    { n: 'dawn', from: [3, -0.7], fade: 1.6, shade: 0.7 },
-    { n: 'home', from: [5, -0.6], fade: 1.3, shade: 0.7 },
-    { n: 'path', from: [6, -0.6], fade: 1.3, shade: 0.7 },
-    { n: 'harvest', from: [7, -0.6], fade: 1.3, shade: 0.7 },
-    { n: 'threshold', from: [8, -0.6], fade: 1.3, shade: 0.7 },
-    { n: 'duha', from: [10, -0.6], fade: 1.6, shade: 1.25 },
+    { n: 'duha', shade: 0 },
+    { n: 'night', from: [1, -0.7], fade: 1.6, shade: 0 },
+    { n: 'dawn', from: [3, -0.7], fade: 1.6, shade: 0 },
+    { n: 'home', from: [5, -0.6], fade: 1.3, shade: 0 },
+    { n: 'path', from: [6, -0.6], fade: 1.3, shade: 0 },
+    { n: 'harvest', from: [7, -0.6], fade: 1.3, shade: 0 },
+    { n: 'threshold', from: [8, -0.6], fade: 1.3, shade: 0 },
+    { n: 'last', from: [10, -0.6], fade: 1.6, shade: 0 },
   ],
 };
 const HZ = 1330;
@@ -103,22 +103,8 @@ const lands = (S, C) => {
   S.raise(hill(MID), { level: 14, tall: 20, round: 16, metal: C[1] }).cut(punched(MID, 420, 170, 4), 6);
   S.raise(hill(NEAR), { level: 22, tall: 20, round: 16, metal: C[2] });
 };
-const turned = (S, from, to, low = 0.62, dims = [1, 1]) => [S.lit(from, low, dims[0]), S.lit(to, low, dims[1])];
-/** Two lightings of one sheet; the light passes slowly from the first to the second. */
-const plate = (make, o = {}) => () => {
-  const [A, B] = make();
-  return (x, t, d) => {
-    const u = ease(t / (d + 0.6)),
-      z = 1 + (o.zoom ?? 0.045) * (o.out ? 1 - u : u);
-    x.translate(o.cx ?? 540, o.cy ?? 1200);
-    x.scale(z, z);
-    x.translate(-(o.cx ?? 540), -(o.cy ?? 1200));
-    x.drawImage(A, 0, 0);
-    x.globalAlpha = u;
-    x.drawImage(B, 0, 0);
-    x.globalAlpha = 1;
-  };
-};
+/** One sheet under two lights. The app and the video pass from the first to the second. */
+const turned = (S, from, to, low = 0.62, dims = [1, 1]) => ({ first: { ...placed(S.lit(from, low, dims[0])), scale: 0.75 }, second: { ...placed(S.lit(to, low, dims[1])), scale: 0.75 } });
 const stars = (S, seed, n, low) => {
   const r = rng(seed);
   S.raise((x) => {
@@ -127,31 +113,33 @@ const stars = (S, seed, n, low) => {
         b = 30 + r() * low,
         s = 5 + r() * r() * 17,
         P = [];
-      if (b > 180 && b < 560 && a > 70 && a < 930) continue;
+      if (b > 120 && b < 700) continue;
       for (let k = 0; k < 16; k++) P.push([a + Math.cos((k / 16) * TAU) * (k % 2 ? s * 0.42 : s), b + Math.sin((k / 16) * TAU) * (k % 2 ? s * 0.42 : s)]);
       shapeOf(x, P);
     }
   }, { level: 4, tall: 12, round: 3, metal: 'silver' });
 };
-const SCENES = {
-  duha: plate(() => {
-    const S = new Sheet('gold', 3).shape(rays(700, 1010, 28));
-    S.raise((x) => ball(x, 700, 1010, 116), { level: 12, tall: 26, round: 26, metal: 'gold' });
-    S.cut((x) => {
-      x.lineWidth = 5;
-      for (const r of [88, 134]) {
-        x.beginPath();
-        x.arc(700, 1010, r, 0, TAU);
-        x.stroke();
-      }
-    }, 7);
-    lands(S, ['copper', 'bronze', 'gold']);
-    field(S, 'copper', 8);
-    palmAt(S, 170, HZ + 150, 1, 46, 'bronze', 'copper');
-    palmAt(S, 330, HZ + 100, 0.7, -26, 'bronze', 'copper');
-    return turned(S, -2.7, -0.9, 0.62, [1.22, 1.5]);
-  }),
-  night: plate(() => {
+const noon = () => {
+  const S = new Sheet('gold', 3).shape(rays(700, 1010, 28));
+  S.raise((x) => ball(x, 700, 1010, 116), { level: 12, tall: 26, round: 26, metal: 'gold' });
+  S.cut((x) => {
+    x.lineWidth = 5;
+    for (const r of [88, 134]) {
+      x.beginPath();
+      x.arc(700, 1010, r, 0, TAU);
+      x.stroke();
+    }
+  }, 7);
+  lands(S, ['copper', 'bronze', 'gold']);
+  field(S, 'copper', 8);
+  palmAt(S, 170, HZ + 150, 1, 46, 'bronze', 'copper');
+  palmAt(S, 330, HZ + 100, 0.7, -26, 'bronze', 'copper');
+  return turned(S, -2.7, -0.9, 0.62, [1.22, 1.5]);
+};
+let NOON;
+const LAYERS = {
+  duha: () => (NOON ??= noon()),
+  night: () => {
     const S = new Sheet('steel', 5);
     S.shape((a, b) => (b < HZ ? Math.sin(Math.hypot(a - 300, b - 980) * 0.05) * 1.7 : 0));
     stars(S, 12, 74, 1080);
@@ -178,14 +166,14 @@ const SCENES = {
     palmAt(S, 930, HZ + 90, 0.95, -44, 'steel');
     palmAt(S, 800, HZ + 84, 0.7, 20, 'steel');
     return turned(S, -2.5, -1.5, 0.62, [1, 0.94]);
-  }, { zoom: 0.03 }),
-  dawn: plate(() => {
+  },
+  dawn: () => {
     const S = new Sheet('bronze', 7).shape(rays(540, HZ - 90, 24));
     S.raise((x) => ball(x, 540, HZ - 90, 128), { level: 10, tall: 26, round: 26, metal: 'gold' });
     lands(S, ['bronze', 'bronze', 'copper']);
     return turned(S, -2.2, -1.57, 0.66, [0.62, 1.4]);
-  }),
-  home: plate(() => {
+  },
+  home: () => {
     const S = new Sheet('steel', 9);
     stars(S, 23, 60, 960);
     S.raise(hill(FAR), { level: 6, tall: 18, round: 16, metal: 'steel' }).cut(punched(FAR, 320, 130, 5), 5);
@@ -219,8 +207,8 @@ const SCENES = {
     palmAt(S, 120, 1560, 1, 30, 'steel');
     palmAt(S, 985, 1580, 1.05, -30, 'steel');
     return turned(S, -2.6, -1.2, 0.62, [0.9, 1.25]);
-  }, { cy: 1400, zoom: 0.07 }),
-  path: plate(() => {
+  },
+  path: () => {
     const S = new Sheet('steel', 11).shape(rays(610, HZ - 60, 22));
     stars(S, 31, 40, 820);
     S.raise((x) => ball(x, 610, HZ - 60, 76), { level: 10, tall: 22, round: 18, metal: 'gold' });
@@ -240,8 +228,8 @@ const SCENES = {
     S.raise((x) => shapeOf(x, [...L, ...R]), { level: 20, tall: 14, round: 9, metal: 'gold' });
     S.cut((x) => { for (const k of [0.3, 0.7]) wire(x, L.map(([a, b], i) => [lerp(a, R[60 - i][0], k), b]), 3); }, 4);
     return turned(S, -2.4, -1.4, 0.6, [1, 1.3]);
-  }, { cx: 600, cy: 1290, zoom: 0.08 }),
-  harvest: plate(() => {
+  },
+  harvest: () => {
     const S = new Sheet('bronze', 13).shape(rays(300, 1000, 26));
     S.raise((x) => ball(x, 300, 1000, 88), { level: 10, tall: 24, round: 20, metal: 'gold' });
     lands(S, ['copper', 'bronze', 'bronze']);
@@ -262,8 +250,8 @@ const SCENES = {
       }), { level: 32 + j * 5, tall: 11, round: 3, metal: 'gold' });
     }
     return turned(S, -2.8, -1, 0.62, [1.2, 1.45]);
-  }),
-  threshold: plate(() => {
+  },
+  threshold: () => {
     const S = new Sheet('bronze', 17);
     S.cut((x) => {
       for (let j = 0; j < 26; j++) {
@@ -297,5 +285,7 @@ const SCENES = {
     S.raise((x) => shapeOf(x, arcOf([[268, 1620], [420, 1646], [572, 1620], [534, 1700], [470, 1734], [370, 1734], [306, 1700], [268, 1620]], 8)), { level: 48, tall: 28, round: 18, metal: 'silver' });
     S.cut((x) => { wire(x, arcOf([[286, 1654], [420, 1680], [554, 1654]], 8), 5); for (let i = 0; i < 9; i++) ball(x, 318 + i * 25, 1682 + Math.sin((i / 8) * Math.PI) * 16, 5); }, 7);
     return turned(S, -2.6, -1.1, 0.62, [1.12, 1.32]);
-  }, { cy: 1500 }),
+  },
+  last: () => (NOON ??= noon()),
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.duha);

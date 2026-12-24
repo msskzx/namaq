@@ -4,20 +4,19 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import type { QuizSource } from '@shared/quiz/sources';
 import { calledBy, type Caliph } from '@shared/scenes/caliphs';
-import { caliphSources } from '@shared/scenes/caliphSources';
 import { caliphTimeline, type CaliphTimeline } from '@shared/scenes/caliphText';
 import { RADI } from '@shared/scenes/umar';
-import Card from '@/ui/Card';
+import Card, { useInsideCard } from '@/ui/Card';
 import { StandardButton } from '@/ui/IconButton';
+import SceneWay from './scenes/SceneWay';
+import { caliphPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
-import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
-import { goTo, pushPage } from '@/lib/ways';
-import { CALIPH_ART, dark, ForcePalette, UI_FONT, type Palette } from '@/lib/theme';
+import { goTo } from '@/lib/ways';
+import { CALIPH_ART, dark, ForcePalette, PAGE_GUTTER, UI_FONT, type Palette } from '@/lib/theme';
 import { caliphFrame, type CaliphFrame } from './caliphs/frame';
 import { Nasab } from './caliphs/Nasab';
 import { go, GroundFade, part, type Shot } from './caliphs/parts';
@@ -29,8 +28,6 @@ const STEP_PX = 64;
 const TURN_MOST = 0.9;
 const INTO = 3.4;
 const NEAR = 1;
-
-const openCaliph = (key: string) => pushPage({ pathname: '/scene', params: { id: key } });
 
 const filmStep = (seconds: readonly number[], now: number) => {
   'worklet';
@@ -109,6 +106,8 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
         {filming ? null : (
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center' }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
+            <View style={{ flex: 1 }} />
+            {at < 0 ? null : <SceneWay links={caliphPageLinks(caliph.pages[at])} />}
           </View>
         )}
       </View>
@@ -138,18 +137,16 @@ function Cover({ caliph, width, height }: { caliph: Caliph; width: number; heigh
   );
 }
 
-export function CaliphCard({ caliph, palette, width }: { caliph: Caliph; palette: Palette; width: number }) {
+export function CaliphCard({ caliph, palette, width, onPress, bleed = false }: { caliph: Caliph; palette: Palette; width: number; onPress: () => void; bleed?: boolean }) {
+  const inside = useInsideCard();
   const height = useSceneHeight(width);
-  const sources: QuizSource[] = useMemo(() => caliphSources(caliph), [caliph]);
+  const cover = <Cover caliph={caliph} width={width} height={height} />;
   return (
-    <View style={{ gap: 6 }}>
-      <TapRow onPress={() => openCaliph(caliph.key)} role="link" label={`افتح مشهد ${caliph.name}`} style={{ flexDirection: 'column' }}>
-        <View style={{ gap: 10 }}>
-          <Card palette={palette} pad={0} clip bleed><Cover caliph={caliph} width={width} height={height} /></Card>
-          <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{`${caliph.name} ${RADI}: ${caliph.about}`}</Text>
-        </View>
-      </TapRow>
-      <SourceLine sources={sourcesOf(sources)} palette={palette} />
-    </View>
+    <TapRow onPress={onPress} role="link" label={`افتح مشهد ${caliph.name}`} style={{ flexDirection: 'column' }}>
+      <View style={{ gap: 10 }}>
+        {bleed && inside ? cover : <Card palette={palette} pad={0} clip bleed={bleed}>{cover}</Card>}
+        <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>{`${caliph.name} ${RADI}: ${caliph.about}`}</Text>
+      </View>
+    </TapRow>
   );
 }
