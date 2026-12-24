@@ -13,6 +13,7 @@ import { StandardButton } from '@/ui/IconButton';
 import Pager from '@/ui/Pager';
 import StepBar from '@/ui/StepBar';
 import { dark, DRAWN_ART, ForcePalette } from '@/lib/theme';
+import { ayahMushafWords } from '@/lib/mushaf';
 import { prophetWay, goTo } from '@/lib/ways';
 import AyahSheet, { type AyahSheetOpen } from '../AyahSheet';
 import SceneMeanings from '../scenes/SceneMeanings';
@@ -37,7 +38,7 @@ function ScenePage({ slug, scene, onWord }: { slug: string; scene: ToldScene; on
           <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 28, gap: 14 }}>
             <SceneAyat ayat={scene.ayat} color={DRAWN_ART.onDark} center zoom={ZOOM} />
             <Text style={{ color: DRAWN_ART.onDarkQuiet, fontSize: 16, textAlign: 'center' }}>{placeName(scene.ayat)}</Text>
-            <SceneMeanings meanings={storyMeanings(scene.ayat)} darkInk={false} onOpen={onWord} />
+            <SceneMeanings meanings={storyMeanings(scene.ayat, ayahMushafWords)} darkInk={false} onOpen={onWord} />
           </View>
         </View>
       </ScrollView>

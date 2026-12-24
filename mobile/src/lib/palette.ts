@@ -86,7 +86,10 @@ export const SEA_ART = {
 export const DRAWN_ART = { onDark: '#fbf6ea', onDarkSoft: '#f0cf8c', onLight: '#1d1a22', onLightSoft: '#6d3a1c', onDarkQuiet: '#d9d5cb', onLightQuiet: '#4a3d38', black: '#000', cream: '#f4ecdc' } as const;
 
 export const veilTone = ({ veil }: { veil: number[] }) => `rgb(${veil.join(',')})`;
-export const NUH_VEIL = { plain: '#23232c', '71:5': '#1d2b37', '11:38': '#24292e', '11:41': '#202a31', '11:42': '#202a32', '11:44': '#222a2e', '11:48': '#202b2d' } as const;
+export const PROPHET_VEIL = {
+  nuh: { plain: '#23232c', '71:5': '#1d2b37', '11:38': '#24292e', '11:41': '#202a31', '11:42': '#202a32', '11:44': '#222a2e', '11:48': '#202b2d' },
+  hud: { plain: '#120e0d', '7:65': '#19120f', '26:128': '#16100e', '69:6': '#18110f' },
+} as const;
 
 export const CHAPTER_ART = { sky: '#a4573f', far: '#7d3f3a', mid: '#5b2f37', near: '#33202b', sun: '#ffd9a0' } as const;
 

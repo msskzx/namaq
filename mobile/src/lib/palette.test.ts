@@ -6,7 +6,7 @@ import { CARD_TINTS } from '@shared/cardTint';
 import { MARK_MODES } from '@shared/quran/wordMatch';
 import { contrastRatio, over, parseHex } from './contrast';
 import { hereTones } from './marks';
-import { COVER_ART, DRAWN_ART, NUH_VEIL, ON_FILL, FILL_EDGE, paletteOf, RAHMAN_PAPER, ROLE, SEA_ART, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
+import { COVER_ART, DRAWN_ART, ON_FILL, FILL_EDGE, paletteOf, PROPHET_VEIL, RAHMAN_PAPER, ROLE, SEA_ART, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
 
 const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
 const WCAG_1_4_11_NON_TEXT_MINIMUM = 3;
@@ -152,9 +152,9 @@ describe('the covers of books', () => {
 it('reads the words of every scene page over its veil, whatever the picture does behind it', () => {
   const hex = (channels: number[]) => channels.map(channel => Math.round(channel).toString(16).padStart(2, '0')).join('');
   const drawn = DRAWN_SCENES.flatMap(({ id, pages }) => pages.map(({ veil, darkInk }, i) => ({ page: `${id} ${i + 1}`, tone: `#${hex(veil)}`, darkInk })));
-  const nuh = Object.entries(NUH_VEIL).map(([page, tone]) => ({ page, tone: tone as string, darkInk: false }));
+  const prophets = Object.entries(PROPHET_VEIL).flatMap(([slug, veils]) => Object.entries(veils).map(([page, tone]) => ({ page: `${slug} ${page}`, tone: tone as string, darkInk: false })));
   const sea = { page: 'sea', tone: SEA_ART.veil, darkInk: false };
-  const faint = [...drawn, ...nuh, sea].filter(({ tone, darkInk }) => {
+  const faint = [...drawn, ...prophets, sea].filter(({ tone, darkInk }) => {
     const ground = over(`${tone}${hex([SCENE_VEIL * 255])}`, darkInk ? '#000000' : '#ffffff');
     const inks = darkInk ? [DRAWN_ART.onLight, DRAWN_ART.onLightQuiet] : [DRAWN_ART.onDark, DRAWN_ART.onDarkQuiet];
     return inks.some(ink => contrastRatio(ink, ground) < WCAG_1_4_3_TEXT_MINIMUM);
