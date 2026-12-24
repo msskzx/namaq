@@ -53,6 +53,7 @@ Use the same naming convention for issues, PRs and commits.
 
 - Open a linked draft PR with the first meaningful commit. Include `Closes #<issue-number>`.
 - Complete the required checks and checklist before marking the PR ready for review.
+- Add few tests, each about something important. The reviewer asks for the removal of a test that only checks a word, button or heading is there. The rule and the guards it does not cover are in `AGENTS.md`, Testing.
 - Merge dependent PRs in order, starting with the parent.
 - After the parent merges, verify the dependent PR's base and changes. Rebase and retarget when necessary.
 - The last independent approving reviewer merges once all required checks and approvals pass.

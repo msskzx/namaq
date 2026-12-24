@@ -1,3 +1,4 @@
+import { TIES_SIZES } from '../../shared/video/tiesVideo';
 import type { Page } from '@playwright/test';
 import { drag, expect, open, openSource, shown, tab, tapOutside, test, loose, named } from './fixtures';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
@@ -45,14 +46,6 @@ test('the tarajim tab opens the list of converted people, filters by title, and 
   await page.getByRole('link', { name: loose(/^ابنها: الزبير/) }).click();
   await expect(page).toHaveURL(/slug=az-zubayr-ibn-al-awwam/);
   await expect(page.getByRole('heading', { name: /مناقبه/ })).toBeVisible();
-});
-
-// «ترجمته» (owner, 2026-12-12): al-Dhahabi's entry at the end of the page, its opening in the card; «افتح ترجمته» opens the Siyar in the reader (test below).
-test("a person's page ends with the opening of al-Dhahabi's entry", async ({ page }) => {
-  await open(page, '/person?slug=abdullah-ibn-as-saib');
-  await expect(page.getByRole('heading', { name: /ترجمته/ })).toBeVisible();
-  await expect(page.getByText(loose(/^عبد الله بن السائب القرشي \(بخ، م، ٤\)/)).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'افتح ترجمته' })).toBeVisible();
 });
 
 test('the nasab tree shows where two lines meet', async ({ page }) => {
@@ -239,14 +232,6 @@ test('between filters the kinds of tie it draws', async ({ page }) => {
   await expect(page.getByText(/فيما اخترت من الصلات\.$/)).toBeVisible();
   await page.getByRole('button', { name: 'اختر الصلات التي تظهر' }).click();
   await expect(sheet.getByRole('button', { name: 'الإخوة' })).toBeVisible();
-});
-
-// «خَتَن» (Lisan al-Arab: «أبو بكر وعمر ختنا رسول الله»): the wife's father and her husband, drawn as one line
-// from the two sourced facts when she is not added herself (owner, 2026-12-04).
-test('between draws the wife\'s father as «خَتَن» of her husband', async ({ page }) => {
-  await open(page, '/between?slugs=prophet-muhammad,abu-bakr-as-siddiq');
-  await expect(page.getByText('خَتَن', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: named('عائشة بنت أبي بكر') })).toHaveCount(0);
 });
 
 // A tie between two people on one row once had an 8-pixel line, its word laid over both names (owner, 2026-12-04:
@@ -525,13 +510,6 @@ test('all the people come in steps while scrolling, to the last of them', async 
   await expect.poll(async () => { await page.mouse.wheel(0, 4000); return rows.count(); }, { timeout: 25_000 }).toBeGreaterThanOrEqual(people.length);
 });
 
-test('the settings keep haptics and sounds in a card of their own', async ({ page }) => {
-  await open(page, '/settings');
-  const card = page.getByTestId('card').filter({ hasText: 'أصوات الاختبار' });
-  await expect(card).toHaveCount(1);
-  await expect(card.getByText('المصحف والآيات')).toHaveCount(0);
-});
-
 // Owner, 2026-12-22 («Check this pattern»): the words of a card open what the button under them opens, not only the button.
 test('the words of a person\'s card open what the button under them opens: a Sahih hadith its page, a virtue his virtues, an ayah its page', async ({ page }) => {
   const words = (hint: string) => shown(page.locator('[role="button"]:not([aria-label])').filter({ hasText: drawn(hint) })).first();
@@ -563,7 +541,7 @@ test('his virtues page gives each report a card, and one hadith in both Sahihs o
 
 // The relations drawing as a video (owner, 2026-12-23): people come in as they were added, the Prophet ﷺ first, unless the
 // reader drags them into another order; every name stays inside the band the platforms leave clear.
-type TiesFilmed = { safe: { left: number; right: number; top: number; bottom: number }; source: string; steps: { name: string; left: number; right: number; top: number; bottom: number }[][]; words: { left: number; right: number; top: number; bottom: number }[][][] };
+type TiesFilmed = { safe: { left: number; right: number; top: number; bottom: number }; source: string; steps: { name: string; left: number; right: number; top: number; bottom: number }[][]; words: { left: number; right: number; top: number; bottom: number }[][][]; scales: number[] };
 async function tiesFilmed(page: Page): Promise<TiesFilmed> {
   await expect.poll(() => page.frames().length).toBeGreaterThan(1);
   const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
@@ -599,11 +577,11 @@ test('the ties between several people share as a video, in the order they were a
 });
 
 test('a drawing with more people than the video holds offers to hide those it added by itself', async ({ page }) => {
-  await open(page, '/ties?slugs=prophet-muhammad,aisha-bint-abi-bakr,abu-bakr-as-siddiq,fatimah-bint-muhammad,ali-ibn-abi-talib');
+  await open(page, '/ties?slugs=prophet-muhammad,aisha-bint-abi-bakr,abu-bakr-as-siddiq,umar-ibn-al-khattab,fatimah-bint-muhammad,ali-ibn-abi-talib,uthman-ibn-affan,al-hasan-ibn-ali,al-husayn-ibn-ali');
   await page.getByRole('button', { name: 'شارك الصلة' }).click();
   await page.getByRole('button', { name: 'شارك كفيديو' }).click();
   await page.getByRole('button', { name: 'أخفِ من أضافهم الرسم للوصل' }).click();
-  expect((await tiesFilmed(page)).steps.at(-1)).toHaveLength(5);
+  expect((await tiesFilmed(page)).steps.at(-1)).toHaveLength(9);
 });
 
 // Two lines that crossed near their middles put one word over the other, and a father's line read «أخ» (review of #1820).
@@ -616,5 +594,21 @@ test('no word of a tie covers another in the video, where the lines cross', asyn
   for (const ties of words) {
     const covered = ties.flatMap((tie, i) => ties.slice(i + 1).flatMap(other => tie.flatMap(a => other.filter(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom))));
     expect(covered).toEqual([]);
+  }
+});
+
+// The owner's own eight people on the iPhone (2026-12-24): refused at first, they fit at a readable size, clear of the platforms' buttons.
+test('eight people share as a video, readable and inside the band', async ({ page }) => {
+  await open(page, '/ties?slugs=prophet-muhammad,aisha-bint-abi-bakr,abu-bakr-as-siddiq,umar-ibn-al-khattab,hafsa-bint-umar,uthman-ibn-affan,ruqayyah-bint-muhammad,umm-kulthum-bint-muhammad');
+  await page.getByRole('button', { name: 'شارك الصلة' }).click();
+  await page.getByRole('button', { name: 'شارك كفيديو' }).click();
+  const { steps, safe, scales } = await tiesFilmed(page);
+  expect(steps.at(-1)).toHaveLength(8);
+  expect(Math.min(...scales) * TIES_SIZES.word).toBeGreaterThanOrEqual(TIES_SIZES.least);
+  for (const box of steps.flat()) {
+    expect(box.left).toBeGreaterThanOrEqual(safe.left);
+    expect(box.right).toBeLessThanOrEqual(safe.right);
+    expect(box.top).toBeGreaterThanOrEqual(safe.top);
+    expect(box.bottom).toBeLessThanOrEqual(safe.bottom);
   }
 });

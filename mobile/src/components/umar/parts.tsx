@@ -5,7 +5,7 @@ import type { HadithWord } from '@shared/scenes/umarText';
 import { MovingText, Text } from '@/ui/Text';
 import Preserved from '@/ui/Preserved';
 import { UI_FONT, UMAR_ART } from '@/lib/theme';
-import { leaving, mix, on, past, FAINT, REVEAL, RISE, sceneLine, type Box, type Frame, type Placed, type Slots } from './model';
+import { leaving, mix, on, FAINT, REVEAL, RISE, sceneLine, type Box, type Frame, type Placed, type Slots } from './model';
 
 export * from './model';
 
@@ -68,13 +68,12 @@ export function Fade({ t, f, from, to, style, children, hidden }: { t: SharedVal
   return <Animated.View pointerEvents="none" aria-hidden={hidden} accessibilityElementsHidden={hidden} style={[{ position: 'absolute' }, style, animated]}>{children}</Animated.View>;
 }
 
-export function Rise({ t, f, when, span = REVEAL, rise = RISE, gone, dim, onLayout, children }: { t: SharedValue<number>; f: Frame; when: string; span?: number; rise?: number;
-  gone?: string; dim?: string; onLayout?: (event: LayoutChangeEvent) => void; children: React.ReactNode }) {
+export function Rise({ t, f, when, span = REVEAL, rise = RISE, dim, onLayout, children }: { t: SharedValue<number>; f: Frame; when: string; span?: number; rise?: number;
+  dim?: string; onLayout?: (event: LayoutChangeEvent) => void; children: React.ReactNode }) {
   const style = useAnimatedStyle(() => {
     const now = t.get();
     const p = on(f, now, when, span);
-    const left = gone && past(f, now, gone) ? 0 : 1;
-    return { opacity: p * left * (dim ? mix(1, FAINT, on(f, now, dim, 0.5)) : 1), transform: [{ translateY: (1 - p) * rise }] };
+    return { opacity: p * (dim ? mix(1, FAINT, on(f, now, dim, 0.5)) : 1), transform: [{ translateY: (1 - p) * rise }] };
   });
   return <Animated.View onLayout={onLayout} style={style}>{children}</Animated.View>;
 }

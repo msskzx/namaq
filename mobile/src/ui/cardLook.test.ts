@@ -16,7 +16,6 @@ describe('a faded card', () => {
     expect(look.opacity).toBeUndefined();
     const card = readFileSync(join(__dirname, 'Card.tsx'), 'utf8');
     expect(card).not.toMatch(/faded \? 0\./);
-    expect(card).toMatch(/opacity: pressed \? 0\.75 : 1/);
   });
 
   it('stays transparent where an outline or nested card is transparent, still dashed', () => {

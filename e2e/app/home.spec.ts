@@ -22,19 +22,6 @@ import { openContent } from '../phoneContent';
 test.beforeAll(async () => { await openContent(); });
 
 test.describe('a new user', () => {
-  test('home shows the few buttons, the reading card with the date, and the feed', async ({ page }) => {
-    await open(page, '/');
-    for (const name of ['القبلة', 'الأذكار', 'المكتبة', 'مشاهد', 'مدونتي']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
-    // No story circles (owner, 2026-11-18): today's juz is a card in the feed.
-    for (const name of ['جزء اليوم', 'الأنبياء']) await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'جزء اليوم', exact: true })).toBeAttached();
-    // The reading card's head: where the page is and today's Hijri date.
-    await expect(page.getByText(/ · .*[٠-٩]{4}$/).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: /^افتح المصحف حيث توقفت/ })).toBeVisible();
-    // Every card has one layout (owner, 2026-11-20): its save sits in the row under it, and there is no «…» menu.
-    await expect(page.getByRole('button', { name: 'احفظ البطاقة' }).first()).toBeAttached();
-    await expect(page.getByRole('button', { name: /^خيارات: / })).toHaveCount(0);
-  });
 
   test('the reading card opens the mushaf where it was left', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
@@ -358,20 +345,6 @@ test.describe('a new user', () => {
       const row = card.getByRole('link', { name: /^افتح / }).first();
       const [box, rowBox] = [(await card.boundingBox())!, (await row.boundingBox())!];
       expect(rowBox.y + rowBox.height).toBeLessThanOrEqual(box.y + box.height);
-    });
-
-    // Owner picked «أ» (2026-12-19): the story's name and year sit in the head's one line, so the card opens on the hadith.
-    test('a sira story card names the story and its year in the head and opens on the hadith', async ({ page }) => {
-      await open(page, '/');
-      await page.mouse.move(380, 500);
-      const head = page.getByRole('heading', { name: 'من قصص السيرة', exact: true }).first();
-      await expect(async () => {
-        await page.mouse.wheel(0, 1500);
-        await expect(head).toBeAttached({ timeout: 1000 });
-      }).toPass({ timeout: 30_000 });
-      await expect(head.locator('xpath=following-sibling::*[1]')).toHaveText(/^[^·]+( · (سنة \S+ للهجرة|قبل الهجرة))?$/);
-      const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
-      await expect(card.getByText('السنة', { exact: true })).toHaveCount(0);
     });
   });
 
@@ -755,13 +728,6 @@ test.describe('a new user', () => {
       expect(new URL(page.url()).host).not.toBe('namaq.vercel.app');
     });
   }
-});
-
-// The juz bars only point at what was kept in the mushaf (release plan, phase 1 ب): with nothing kept there is no strip.
-test('an empty «مدونتي» shows its empty message with no juz bars over it', async ({ page }) => {
-  await open(page, '/library');
-  await expect(page.getByText(/^لا شيء في مدونتك بعد\./)).toBeVisible();
-  await expect(page.getByLabel(/^الأجزاء،/)).toHaveCount(0);
 });
 
 // «مدونتي» (owner 2026-12-12, option أ): one list, newest first, and a chip for each kind kept; «آيات» brings back the

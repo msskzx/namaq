@@ -1,0 +1,135 @@
+{
+ "id": "shams",
+ "surah": 91,
+ "pages": [
+  {
+   "from": 1,
+   "to": 1,
+   "start": 2.5,
+   "stop": 8.94,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 1,
+     "word": 1,
+     "phrase": "وَضُحَىٰهَا",
+     "meaning": "نهارُها كلُّه"
+    }
+   ]
+  },
+  {
+   "from": 2,
+   "to": 2,
+   "start": 8.94,
+   "stop": 15.92,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 2,
+     "word": 2,
+     "phrase": "تَلَىٰهَا",
+     "meaning": "تَبِع الشمسَ"
+    }
+   ]
+  },
+  {
+   "from": 3,
+   "to": 3,
+   "start": 15.92,
+   "stop": 23.77,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 3,
+     "word": 2,
+     "phrase": "جَلَّىٰهَا",
+     "meaning": "جَلَّى الظُّلمة، أو الدنيا"
+    }
+   ]
+  },
+  {
+   "from": 4,
+   "to": 4,
+   "start": 23.77,
+   "stop": 29.77,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 5,
+   "to": 5,
+   "start": 29.77,
+   "stop": 35.77,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 6,
+   "to": 6,
+   "start": 35.77,
+   "stop": 42.45,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 6,
+     "word": 2,
+     "phrase": "طَحَىٰهَا",
+     "meaning": "بَسَطها"
+    }
+   ]
+  },
+  {
+   "from": 7,
+   "to": 7,
+   "start": 42.45,
+   "stop": 48.45,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 8,
+   "to": 8,
+   "start": 48.45,
+   "stop": 57.35,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 8,
+     "word": 0,
+     "phrase": "فَأَلۡهَمَهَا",
+     "meaning": "عرَّفها في الفطرة"
+    }
+   ]
+  },
+  {
+   "from": 9,
+   "to": 9,
+   "start": 57.35,
+   "stop": 64.06,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 9,
+     "word": 3,
+     "phrase": "زَكَّىٰهَا",
+     "meaning": "زَكَّى نفسه"
+    }
+   ]
+  },
+  {
+   "from": 10,
+   "to": 10,
+   "start": 64.06,
+   "stop": 74.17,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 10,
+     "word": 3,
+     "phrase": "دَسَّىٰهَا",
+     "meaning": "دسَّ نفسَه- أي أخفاها- بالفجور والمعصية"
+    }
+   ]
+  }
+ ]
+}

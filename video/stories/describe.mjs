@@ -7,10 +7,10 @@ const { stops, texts, meanings, darkInk } = JSON.parse(fs.readFileSync(film, 'ut
 const [surah, first] = AYAT[story];
 const digits = (text) => Number(text.replace(/[٠-٩]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
 
-function placeOf(text, phrase, ayah) {
+function placeOf(text, phrase, ayah, skip) {
   const spoken = phrase.split(/\s+/);
   const tokens = text.split(/\s+/).filter((token) => token !== '۞');
-  let word = 0;
+  let word = skip;
   for (let i = 0; i < tokens.length; i++) {
     if (spoken.every((each, k) => tokens[i + k] === each)) return { ayah, word };
     if (/^[٠-٩]+$/.test(tokens[i])) {
@@ -22,13 +22,27 @@ function placeOf(text, phrase, ayah) {
 }
 
 let from = first;
+let skip = 0;
 const pages = texts.map((text, i) => {
-  const to = digits(text.match(/[٠-٩]+(?=\s*$)/)?.[0] ?? '');
-  if (!to) throw new Error(`${story}: page ${i + 1} does not end with an ayah number`);
-  const page = { from, to, ...stops[i], darkInk: darkInk[i], meanings: meanings[i].map(([phrase, meaning]) => ({ ...placeOf(text, phrase, from), phrase, meaning })) };
-  from = to + 1;
+  const tokens = text.split(/\s+/).filter((token) => token && token !== '۞');
+  const ends = tokens.flatMap((token, at) => (/^[٠-٩]+$/.test(token) ? [at] : []));
+  const left = tokens.length - 1 - (ends.at(-1) ?? -1);
+  const to = left ? (ends.length ? digits(tokens[ends.at(-1)]) + 1 : from) : digits(tokens.at(-1));
+  const until = ends.length ? left : skip + left;
+  const page = {
+    from,
+    to,
+    ...(skip && { skip }),
+    ...(left && { until }),
+    ...stops[i],
+    darkInk: darkInk[i],
+    meanings: meanings[i].map(([phrase, meaning]) => ({ ...placeOf(text, phrase, from, skip), phrase, meaning: meaning.replace(/^«(.*)»$/, '$1') })),
+  };
+  from = left ? to : to + 1;
+  skip = left ? until : 0;
   return page;
 });
+if (skip) throw new Error(`${story}: the last page does not end with an ayah number`);
 const out = path.join(import.meta.dirname, '../../shared/scenes/drawn');
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, `${story}.json`), `${JSON.stringify({ id: story, surah, pages }, null, 1)}\n`);
@@ -37,7 +51,8 @@ const layers = JSON.parse(fs.readFileSync(path.join(film.replace(/\.json$/, ''),
 const phone = path.join(import.meta.dirname, '../../mobile/src/components/scenes/drawn');
 fs.writeFileSync(path.join(phone, `${story}.places.json`), `[\n${Object.values(layers).map((page) => JSON.stringify(page)).join(',\n')}\n]\n`);
 const asset = (file) => `require('../../../../assets/scenes/${story}${file}') as number`;
-const sheets = [...new Set(Object.values(layers).flatMap((page) => Object.values(page).map(([sheet]) => sheet))), 'paper'];
+const sheets = [...new Set(Object.values(layers).flatMap((page) => Object.values(page).map(([sheet]) => sheet)))];
+if (fs.existsSync(path.join(film.replace(/\.json$/, ''), 'paper.webp'))) sheets.push('paper');
 fs.writeFileSync(
   path.join(phone, `${story}.ts`),
   `import type { SceneAssets } from './assets';
