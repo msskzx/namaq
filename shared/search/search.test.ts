@@ -21,7 +21,7 @@ describe('the search of the hadith area', () => {
     ]);
     const [{ total, hits }] = await search(db, 'hadith', { query: 'جعل الله الرحمة', limit: 5 });
     expect(total).toBe(2);
-    expect(hits).toEqual([{ ref: '6000', part: 0, together: true, inside: false }, { ref: '1', part: 0, together: false, inside: false }]);
+    expect(hits).toEqual([{ ref: '6000', part: 0, together: true, inside: false, order: 0 }, { ref: '1', part: 0, together: false, inside: false, order: 1 }]);
   });
 
   it('puts the whole last word before a longer word that begins with it', async () => {
@@ -44,7 +44,7 @@ describe('the search of the hadith area', () => {
     const db = searchDb('hadith', [route('bukhari', '1', 'النية في الأعمال كلها', 0), route('bukhari', '1', 'إنما الأعمال بالنية', 1), route('bukhari', '2', 'الأعمال')]);
     const [{ total, hits }] = await search(db, 'hadith', { query: 'الأعمال بالنية', limit: 5 });
     expect(total).toBe(1);
-    expect(hits).toEqual([{ ref: '1', part: 1, together: true, inside: false }]);
+    expect(hits).toEqual([{ ref: '1', part: 1, together: true, inside: false, order: 0 }]);
   });
 
   it('limits each kind by itself, counts all its matches, and pages through them', async () => {
@@ -55,6 +55,14 @@ describe('the search of the hadith area', () => {
     expect(first.map(({ total }) => total)).toEqual([3, 1]);
     expect(refsOf(await search(db, 'hadith', { query, limit: 2, offset: 2 }))).toEqual([['bukhari', ['3']]]);
     expect(refsOf(await search(db, 'hadith', { query, kinds: ['muslim'], limit: 2 }))).toEqual([['muslim', ['1']]]);
+  });
+
+  it('gives every match when no limit is asked, with one order across the kinds', async () => {
+    const db = searchDb('hadith', [route('bukhari', '1', 'ضياء كله الصبر'), route('bukhari', '2', 'الصبر عند الصدمة وهو ضياء'), route('muslim', '1', 'الصبر ضياء')]);
+    const hits = (await search(db, 'hadith', { query: 'الصبر ضياء' })).flatMap(({ kind, hits }) => hits.map(({ ref, order }) => ({ kind, ref, order })));
+    expect(hits).toHaveLength(3);
+    expect(hits.find(({ order }) => order === 0)).toMatchObject({ kind: 'muslim', ref: '1' });
+    expect(hits.map(({ order }) => order).sort()).toEqual([0, 1, 2]);
   });
 
   it('answers an unfinished or odd query without an error', async () => {

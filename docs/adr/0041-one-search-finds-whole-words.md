@@ -32,8 +32,7 @@ tables and the query that reads them take their words from the same code in
   بكر», and «عبدالله» finds «عبد الله». The two words must stand side by side, so
   «ابوبكر» does not bring «أبو حفص وبكر», and a word that only ends in a pronoun
   («ابوها») is left as it is. The rule is in `shared/quran/joinedNames.ts`,
-  and it works on what was typed, so it needs no change in the tables. The pages
-  that still search in their own way use the same file.
+  and it works on what was typed, so it needs no change in the tables.
 - **A hamza on a و or a ي is optional.** «عايشة» finds «عائشة», and «المومنين»
   finds «المؤمنين». `printedWords` folds both, as
   [Meilisearch does](https://docs.rs/crate/charabia/0.10.0), so the
@@ -74,6 +73,17 @@ An ayah is known by heart, and the mushaf spells its words in its own way. The
 - A single word is also found inside another («سأل» in «يَسۡـَٔلُونَكَ»), after all the
   ayat that hold it whole. FTS5's own list of words (`fts5vocab`) gives the words
   that hold the letters.
+
+## The pages
+
+Every page of the app reads the tables through `mobile/src/lib/hadithSearch.ts` and
+`mobile/src/lib/ayahSearch.ts`, and `useSearch` waits until the typing pauses. It
+keeps the last results on the page until the next arrive. The hadith tab lists the
+hits of both Sahihs in one order, and a typed number opens the hadith that has it.
+The web build's SQLite file, and why `phoneDb.ts` removes `Atomics.pause`, are in
+[mobile/README.md](../../mobile/README.md).
+The website still uses the older searches in `shared/quran/ayahSearch.ts`,
+`shared/sahih.ts` and `shared/hadith.ts`.
 
 ## Lists of names
 

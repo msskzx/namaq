@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Check } from 'lucide-react-native';
-import { placeOf, sahihName, searchSahih, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
+import { placeOf, sahihName, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import type { Passage } from '@shared/bookText';
 import { babWords, routeWords } from '@shared/hadith/reportText';
@@ -23,6 +23,8 @@ import { SearchField } from '@/ui/Field';
 import ZoomOpen from '@/ui/ZoomOpen';
 import type { Palette } from '@/lib/theme';
 import { lastOpened } from '@/lib/sahih';
+import { babsFound } from '@/lib/hadithSearch';
+import { useTextSearch } from '@/lib/hooks/useSearch';
 import { openBab, openKitab, sahihWay } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 
@@ -191,7 +193,8 @@ export function SahihKitabList({ book, onOpen, onOpenBab, mark, open, found, her
 export function SahihLook({ book, mark, palette }: { book: SahihIndex; mark?: number; palette: Palette }) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<number | undefined>();
-  const found = query.trim() ? searchSahih([{ index: book }], query, Infinity).babs : null;
+  const search = useCallback(async (typed: string) => (await babsFound(typed)).filter(hit => hit.book === book.slug), [book.slug]);
+  const { found } = useTextSearch(query, search);
   return (
     <View style={{ gap: 12 }}>
       <SearchField palette={palette} label={`ابحث في أبواب ${book.title}`} placeholder="ابحث بكلمات من الباب" value={query} onChangeText={setQuery} />
@@ -201,7 +204,7 @@ export function SahihLook({ book, mark, palette }: { book: SahihIndex; mark?: nu
           return (
             <Card key={`${hit.kitab}-${hit.bab}`} palette={palette} pad={[10, 14]} gap={4}>
               <Text style={{ color: hit.kitab === mark ? palette.green : palette.muted, fontSize: 13, textAlign: 'right' }}>{kitab.title}</Text>
-              <Preserved passage={babWords(book.slug, kitab.n, kitab.babs[hit.bab ?? 0].title)} quran={palette.quote} selectable={false} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} />
+              <Preserved passage={babWords(book.slug, kitab.n, kitab.babs[hit.bab].title)} quran={palette.quote} selectable={false} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} />
             </Card>
           );
         }) : <Empty text="لا باب فيه هذه الكلمات." palette={palette} />

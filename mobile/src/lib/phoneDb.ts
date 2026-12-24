@@ -4,7 +4,6 @@ import { configureWeb, deserializeDatabaseAsync } from 'expo-sqlite';
 // see docs/adr/0041-one-search-finds-whole-words.md
 configureWeb({ wasmURL: require('../../assets/wa-sqlite-fts5.wasm') });
 
-// see mobile/README.md
 Reflect.deleteProperty(Atomics, 'pause');
 
 async function open() {
