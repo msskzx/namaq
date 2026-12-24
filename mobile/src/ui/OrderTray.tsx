@@ -51,7 +51,7 @@ function Row({ id, at, open, instant, lifted, from, target, palette, onTap, grab
   const actions = [...(onUp ? [{ name: 'up', label: 'انقل إلى أعلى' }] : []), ...(onDown ? [{ name: 'down', label: 'انقل إلى أسفل' }] : []), ...(onTap ? [{ name: 'activate' }] : [])];
   return (
     <GestureDetector gesture={Gesture.Exclusive(lift, tap)}>
-      <Animated.View accessible accessibilityRole={onTap ? 'button' : undefined} accessibilityLabel={accessibilityLabel} accessibilityActions={actions}
+      <Animated.View testID="order-row" accessible accessibilityRole={onTap ? 'button' : undefined} accessibilityLabel={accessibilityLabel} accessibilityActions={actions}
         onAccessibilityAction={event => { const name = event.nativeEvent.actionName; if (name === 'up') onUp?.(); else if (name === 'down') onDown?.(); else if (name === 'activate') onTap?.(); }}
         style={[{ height: ROW, justifyContent: 'center', paddingHorizontal: 12, paddingLeft: open ? GRIP_ROOM : 12, backgroundColor: palette.card, ...CARD }, look]}>
         <Animated.View style={words}>
