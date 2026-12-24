@@ -39,7 +39,7 @@ books often differ there by a year or more (owner, 2026-12-23); the look-up his 
 `shared/quiz/nasabFill.ts`: a person's nasab as boxes, every other one blank, one blank asked at a time from other fathers
 the entries name, of the answer's shape; the look-up the nasab written out), مجموعات الصحابة (`shared/quiz/groups.ts`, owner 2026-12-23: pick every one of the Ten promised Paradise,
 of the Mothers of the Believers or of the Prophet's daughters ﷺ among six names, and put the four caliphs in order. A group is asked only while the app
-holds all of it, `TITLE_COUNTS` in `shared/peopleCards.ts`; the look-up the group's list, and for the caliphs each one's page), بمَ لُقّب؟ and ما كنيته؟ (each its own interest), أسماء النبي ﷺ (several right choices, under السيرة), and the three hadith questions (من راوي الحديث؟, أكمل الحديث and من حدّث به؟; «من أخرجه؟» waits on branch `release-2` until more books give it real choices: al-Bukhari's chain
+holds all of it, `TITLE_COUNTS` in `shared/peopleCards.ts`; the look-up the group's list, and for the caliphs each one's page), بمَ لُقّب؟ and ما كنيته؟ (each its own interest), أسماء النبي ﷺ (several right choices, under السيرة), and the three hadith questions (من راوي الحديث؟, أكمل الحديث and من حدّث به؟: al-Bukhari's chain
 with one narrator left out, the wrong choices narrators of other chains named nowhere in this hadith's records;
 `shared/quiz/hadith.ts`), في أيّ كتاب؟ (`shared/quiz/sahih.ts`: a bab heading of either Sahih and the kitab it stands in), and أكمل الذكر
 (`shared/quiz/adhkar.ts`: a text dhikr of the adhkar page with its last clause or last three words hidden, the wrong choices the
@@ -133,7 +133,7 @@ An item whose own data names no source is left out:
 - مسار السورة (`SurahTopicsPost`, under التفسير, phone only): one surah's topics as «التفسير الموضوعي لسور القرآن الكريم»
   (University of Sharjah) divides it, drawn by the shared `SurahTopics` view of the ayah page and the mushaf's topic sheet;
   a row opens the mushaf at that section, «افتح» at the surah's start. No quiz kind in release 1 (owner, 2026-12-13: its
-  questions are on the release-2 list).
+  questions wait for release 2).
 - A prophet's event (`EventPost`, under قصص الأنبياء): an event told in more than one surah, its places side by side. The
   story card draws the map of the whole story; this one draws one event's ayat.
 

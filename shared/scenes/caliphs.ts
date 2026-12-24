@@ -1,5 +1,5 @@
 import type { SceneSource } from './sceneSlice';
-import { PROPHET_NASAB, siyarLine, type SiyarPage } from './umar';
+import { KHALIFA_PERSONS, PROPHET_NASAB, siyarLine, type SiyarPage } from './umar';
 
 export const CALIPH_TEXTS = {
   cave: { book: 'bukhari', n: 3653, opens: 'عَنْ أَبِي بَكْرٍ' },
@@ -28,7 +28,7 @@ const FOR_THE_PROPHETS_COLUMN: readonly SiyarPage[] = [[1, 29], [6, 332]];
 
 export const CALIPHS: readonly Caliph[] = [
   {
-    key: 'abu-bakr', name: 'أَبُو بَكْرٍ الصِّدِّيْقُ', kunya: 'أَبُو بَكْرٍ', about: 'الغار، وأُحد، وبابه في المسجد',
+    key: 'abu-bakr', name: KHALIFA_PERSONS.abuBakr, kunya: 'أَبُو بَكْرٍ', about: 'الغار، وأُحد، وبابه في المسجد',
     nasab: ['عَبْدُ اللهِ', 'أَبِي قُحَافَةَ', 'عَامِرِ', 'عَمْرِو', 'كَعْبِ', 'سَعْدِ', 'تَيْمِ', COLUMN.murrah], siyar: [[4, 144], [5, 135], [5, 287], ...FOR_THE_PROPHETS_COLUMN],
     pages: [
       { text: 'cave', title: 'ثَانِيَ ٱثۡنَيۡنِ إِذۡ هُمَا فِي ٱلۡغَارِ', ayah: { key: '9:40', words: 'ثَانِيَ ٱثۡنَيۡنِ إِذۡ هُمَا فِي ٱلۡغَارِ' }, ref: 'صحيح البخاري ٣٦٥٣',

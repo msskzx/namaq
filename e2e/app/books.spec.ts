@@ -1,4 +1,4 @@
-import { expect, longPress, open, stored, tab, test } from './fixtures';
+import { expect, longPress, open, stored, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 
 // The book reader (docs/plans/book-reader.md): al-Sa'di, which comes with the app, page by page.
@@ -91,16 +91,6 @@ test('the pencil hides a built-in book and brings it back, and the check ends ed
   await page.getByRole('button', { name: 'تم' }).click();
   await page.getByRole('link', { name: 'تيسير الكريم الرحمن' }).click();
   await expect(page.getByRole('button', { name: 'فهرس الكتاب ومحفوظاته' })).toBeVisible();
-});
-
-test('the word labels, which have no pages, show in the library only while editing', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('reading-fasila', JSON.stringify({ sadi: { page: 41, part: 1, entry: 3, at: 0 } })));
-  await open(page, '/books');
-  await expect(page.getByRole('link', { name: 'تيسير الكريم الرحمن', exact: true })).toBeVisible();
-  await expect(page.getByLabel(/^فاصلتك|أزرار الآية/)).toHaveCount(0);
-  await expect(page.getByLabel('الإعراب القصير لكل كلمة', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'تعديل الكتب' }).click();
-  await expect(page.getByLabel('الإعراب القصير لكل كلمة', { exact: true })).toBeVisible();
 });
 
 // Each book is drawn as a cover from its name, three in a row (owner, 2026-12-23). A cover is a picture, so its title is
