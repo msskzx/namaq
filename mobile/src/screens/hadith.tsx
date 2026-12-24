@@ -57,7 +57,7 @@ function FortyShape({ onOpenBook, palette }: { onOpenBook: () => void; palette: 
   const { title } = books.nawawi;
   const own = entries.filter(entry => !entry.source);
   const grid = (shown: typeof entries) => <NumberGrid numbers={shown.map(entry => entry.n)} label={n => shown.find(entry => entry.n === n)?.heading ?? num(n)} palette={palette} wayOf={fortyWay} />;
-  return (
+  return <>
     <Card palette={palette} gap={12}>
       <TapRow role="link" label={title} onPress={onOpenBook}>
         <View style={{ flex: 1, gap: 2 }}>
@@ -66,10 +66,12 @@ function FortyShape({ onOpenBook, palette }: { onOpenBook: () => void; palette: 
         </View>
       </TapRow>
       {grid(own)}
-      <AddedHead size={18} palette={palette} />
+    </Card>
+    <Card palette={palette} gap={12}>
+      <AddedHead size={24} palette={palette} />
       {grid(entries.filter(entry => entry.source))}
     </Card>
-  );
+  </>;
 }
 
 function BayquniyyaShape({ palette }: { palette: Palette }) {

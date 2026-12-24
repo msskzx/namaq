@@ -28,14 +28,14 @@ export function FortyList({ entries, palette, onOpen }: { entries: FortyEntry[];
   const added = entries.filter(entry => entry.source);
   return <>
     {entries.filter(entry => !entry.source).map(card)}
-    {added.length > 0 && <AddedHead size={22} palette={palette} />}
+    {added.length > 0 && <View style={{ marginTop: 8 }}><AddedHead size={22} palette={palette} /></View>}
     {added.map(card)}
   </>;
 }
 
 export function AddedHead({ size, palette }: { size: number; palette: Palette }) {
   return (
-    <View style={{ gap: 2, marginTop: 8 }}>
+    <View style={{ gap: 2 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: size, textAlign: 'right' }}>{RAJAB_ADDED}</Text>
       <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{fortyCollection().books.ibnrajab.title}</Text>
     </View>
