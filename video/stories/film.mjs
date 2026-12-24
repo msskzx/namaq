@@ -26,6 +26,7 @@ const STYLES = {
   naziat: 'knife',
   zawra: 'marble',
   qiblah: 'gilt',
+  jidh: 'inlay',
   citron: 'botanical',
   ship: 'fresco',
   ghayth: 'weave',
@@ -57,33 +58,14 @@ if (!STYLES[story] || !['stills', 'frames', 'scene'].includes(mode)) {
   process.exit(1);
 }
 
-async function closingFrame() {
-  const { outputFiles } = await build({
-    stdin: {
-      contents: `import { outroDrawer } from '../../shared/video/recorder';
-        import { logoUrl } from '../../mobile/src/lib/logo';
-        window.closingFrame = outroDrawer();
-        window.LOGO = Object.assign(new Image(), { src: logoUrl('#fcfbf8') });`,
-      resolveDir: here,
-      loader: 'ts',
-    },
-    bundle: true,
-    write: false,
-    tsconfigRaw: {},
-    alias: { '@shared': path.join(here, '../../shared') },
-  });
-  return outputFiles[0].text;
-}
-
 const face = (family, file, weight = 400) => `@font-face{font-family:${family};font-weight:${weight};src:url(/fonts/${file})}`;
-const scripts = ['core.js', `styles/${STYLES[story]}.js`, 'live.js', 'pen.js', 'closing.js', `${story}/text.js`]
+const scripts = ['core.js', `styles/${STYLES[story]}.js`, 'live.js', 'pen.js', `${story}/text.js`]
   .concat(fs.existsSync(path.join(here, story, 'lib.js')) ? `${story}/lib.js` : [])
   .concat(`${story}/story.js`, 'film.js', 'sheets.js');
 const page = `<!doctype html><meta charset="utf-8"><style>
 ${face('Am', 'Amiri-Regular.ttf')}${face('Am', 'Amiri-Bold.ttf', 700)}${face('Hf', 'UthmanicHafs1Ver18.ttf')}
 body{margin:0}canvas{width:405px;display:block}</style><canvas id="c" width="1080" height="1920"></canvas>
 ${scripts.map((src) => `<script src="/${src}"></script>`).join('\n')}`;
-const closing = await closingFrame();
 const { outputFiles: live } = await build({
   entryPoints: [path.join(here, '../../shared/scenes/live/index.ts')],
   bundle: true,
@@ -96,7 +78,6 @@ const server = http
   .createServer((request, response) => {
     const { pathname } = new URL(request.url, 'http://localhost');
     if (pathname === '/') return response.setHeader('content-type', 'text/html').end(page);
-    if (pathname === '/closing.js') return response.end(closing);
     if (pathname === '/live.js') return response.end(live[0].text);
     const file = pathname.startsWith('/fonts/') ? path.join(fonts, path.basename(pathname)) : path.join(here, pathname);
     if (!fs.existsSync(file)) return response.writeHead(404).end();

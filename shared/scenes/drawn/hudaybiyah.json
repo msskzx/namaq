@@ -1,0 +1,79 @@
+{
+ "id": "hudaybiyah",
+ "title": "بئر الحديبية",
+ "book": "bukhari",
+ "hadith": 4150,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    16
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 9.26,
+   "darkInk": false
+  },
+  {
+   "words": [
+    16,
+    33
+   ],
+   "isnad": false,
+   "start": 9.26,
+   "stop": 16.95,
+   "darkInk": false
+  },
+  {
+   "words": [
+    33,
+    40
+   ],
+   "isnad": false,
+   "start": 17.94,
+   "stop": 21,
+   "darkInk": false
+  },
+  {
+   "words": [
+    40,
+    47
+   ],
+   "isnad": false,
+   "start": 21.9,
+   "stop": 26.4,
+   "darkInk": false
+  },
+  {
+   "words": [
+    47,
+    55
+   ],
+   "isnad": false,
+   "start": 27.3,
+   "stop": 31.2,
+   "darkInk": false
+  },
+  {
+   "words": [
+    55,
+    67
+   ],
+   "isnad": false,
+   "start": 31.3,
+   "stop": 38,
+   "darkInk": false
+  },
+  {
+   "words": [
+    67,
+    77
+   ],
+   "isnad": false,
+   "start": 38,
+   "stop": 46.6,
+   "darkInk": false
+  }
+ ]
+}

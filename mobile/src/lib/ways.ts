@@ -18,8 +18,8 @@ export const noteTab = (name: string) => { openTab = name; };
 let readTabs: () => TabsState | undefined = () => undefined;
 export const noteTabs = (read: () => TabsState) => { readTabs = read; };
 
-const HUBS = new Set(['/', '/quran', '/hadith', '/tarajim', '/quizzes', '/books', '/read']);
-const RESETS = new Set(['/', '/read', '/books']);
+const HUBS = new Set(['/', '/quran', '/hadith', '/tarajim', '/scenes', '/quizzes', '/books', '/read']);
+const RESETS = new Set(['/', '/read', '/books', '/quizzes']);
 export const switchesTab = (path: string) => HUBS.has(path) || path.startsWith('/quiz/');
 
 function openInTab(pathname: string, params: Record<string, string> = {}) {

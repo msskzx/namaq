@@ -1,0 +1,189 @@
+{
+ "id": "trench",
+ "title": "كدية الخندق",
+ "book": "bukhari",
+ "hadith": 4101,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    18
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 9.98,
+   "darkInk": false
+  },
+  {
+   "words": [
+    18,
+    25
+   ],
+   "isnad": false,
+   "start": 9.98,
+   "stop": 13.92,
+   "darkInk": false
+  },
+  {
+   "words": [
+    25,
+    37
+   ],
+   "isnad": false,
+   "start": 13.92,
+   "stop": 19.59,
+   "darkInk": false
+  },
+  {
+   "words": [
+    37,
+    48
+   ],
+   "isnad": false,
+   "start": 20.43,
+   "stop": 25.28,
+   "darkInk": false
+  },
+  {
+   "words": [
+    48,
+    58
+   ],
+   "isnad": false,
+   "start": 25.98,
+   "stop": 30.82,
+   "darkInk": false
+  },
+  {
+   "words": [
+    58,
+    79
+   ],
+   "isnad": false,
+   "start": 31.69,
+   "stop": 40.62,
+   "darkInk": false
+  },
+  {
+   "words": [
+    79,
+    83
+   ],
+   "isnad": false,
+   "start": 41.46,
+   "stop": 44.3,
+   "darkInk": false
+  },
+  {
+   "words": [
+    83,
+    92
+   ],
+   "isnad": false,
+   "start": 44.3,
+   "stop": 48.68,
+   "darkInk": false
+  },
+  {
+   "words": [
+    92,
+    106
+   ],
+   "isnad": false,
+   "start": 49.62,
+   "stop": 55.96,
+   "darkInk": false
+  },
+  {
+   "words": [
+    106,
+    122
+   ],
+   "isnad": false,
+   "start": 55.96,
+   "stop": 63.68,
+   "darkInk": false
+  },
+  {
+   "words": [
+    122,
+    137
+   ],
+   "isnad": false,
+   "start": 63.68,
+   "stop": 70.61,
+   "darkInk": false
+  },
+  {
+   "words": [
+    137,
+    142
+   ],
+   "isnad": false,
+   "start": 71.43,
+   "stop": 74.28,
+   "darkInk": false
+  },
+  {
+   "words": [
+    142,
+    155
+   ],
+   "isnad": false,
+   "start": 74.28,
+   "stop": 80.74,
+   "darkInk": false
+  },
+  {
+   "words": [
+    155,
+    164
+   ],
+   "isnad": false,
+   "start": 80.74,
+   "stop": 85.21,
+   "darkInk": false
+  },
+  {
+   "words": [
+    164,
+    170
+   ],
+   "isnad": false,
+   "start": 85.94,
+   "stop": 89.04,
+   "darkInk": false
+  },
+  {
+   "words": [
+    170,
+    181
+   ],
+   "isnad": false,
+   "start": 89.04,
+   "stop": 94.66,
+   "darkInk": false
+  },
+  {
+   "words": [
+    181,
+    190
+   ],
+   "isnad": false,
+   "start": 94.66,
+   "stop": 99.11,
+   "darkInk": false
+  },
+  {
+   "words": [
+    190,
+    198
+   ],
+   "isnad": false,
+   "start": 100,
+   "stop": 105,
+   "darkInk": false
+  }
+ ]
+}

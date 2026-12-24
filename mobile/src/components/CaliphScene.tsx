@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { Image, useWindowDimensions, View } from 'react-native';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -20,9 +20,10 @@ import { goTo } from '@/lib/ways';
 import { CALIPH_ART, dark, ForcePalette, PAGE_GUTTER, UI_FONT, type Palette } from '@/lib/theme';
 import { caliphFrame, type CaliphFrame } from './caliphs/frame';
 import { Nasab } from './caliphs/Nasab';
+import { COVERS } from './caliphs/packs';
 import { go, GroundFade, part, type Shot } from './caliphs/parts';
 import { Sheet } from './caliphs/Sheet';
-import { COVER_SHOTS, NAME_SHOTS, SHOTS } from './caliphs/shots';
+import { NAME_SHOTS } from './caliphs/shots';
 import { sceneLine } from './umar/model';
 
 const STEP_PX = 64;
@@ -118,18 +119,16 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
 }
 
 
+const COVER_TALL = 620;
+
 function Cover({ caliph, width, height }: { caliph: Caliph; width: number; height: number }) {
   const { ground, ink, lit } = CALIPH_ART[caliph.key];
-  const sheet = useMemo(() => caliphTimeline(caliph).sheets.find(one => one.page.text === COVER_SHOTS[caliph.key])!, [caliph]);
-  const t = useSharedValue(sheet.end);
-  const life = useSharedValue(0);
-  const Drawn = SHOTS[sheet.page.text];
   const k = width / 440;
   const first = calledBy(caliph);
   const size = width * 0.15;
   return (
     <View style={{ width, height, backgroundColor: ground, overflow: 'hidden', direction: 'ltr' }}>
-      <View style={{ position: 'absolute', left: 0, top: Math.min(0, height * 0.82 - 500 * k) }}><Drawn k={k} t={t} life={life} from={sheet.start} cue={sheet.cue} /></View>
+      <Image source={COVERS[caliph.key]} accessible={false} style={{ position: 'absolute', left: 0, top: Math.min(0, height * 0.82 - 500 * k), width, height: COVER_TALL * k }} />
       <GroundFade height={height} solid={0.18} fade={0.36} tone={ground} />
       <View style={{ position: 'absolute', left: 16, right: 16, bottom: 8, alignItems: 'center' }}>
         <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: sceneLine(size) * 0.8, color: ink, textAlign: 'center' }}>{first}<Text style={{ fontSize: size * 0.4 }}>{` ${RADI}`}</Text></Text>

@@ -13,9 +13,9 @@ that leads in.
 
 A section groups screens by topic under the tab bar button that leads to them. The tab bar shows on every screen
 (owner, 2026-11-29), except the few that fill the whole screen on purpose; the table marks those `covered` with the
-reason. A quiz in progress and the group room stay in the quizzes tab, where the bar hides itself (`HIDES_BAR` in
+reason. A quiz in progress and the group room stay in the quizzes stack, where the bar hides itself (`HIDES_BAR` in
 `mobile/src/lib/tabGroups.ts`), so a page opened from them opens over them and back returns there. A screen opened from many tabs, such as «صفحة الآية», lives in
-`(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)`, so it opens inside the tab the person is in and the way back returns there.
+`(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)`, so it opens inside the tab the person is in and the way back returns there.
 The mushaf also slides the bar away while a person reads.
 
 ## القرآن
@@ -38,13 +38,11 @@ flowchart TB
   s13["مادة المعجم"]
   s14["الكلمة"]
   s15["الأقسام"]
-  s16["مشاهد"]
-  s17["المشهد"]
-  s18["مصطلحات البلاغة"]
-  s19["المصطلح"]
-  s20["القراءات"]
-  s21["فواتح السور"]
-  s22["ترتيب السور"]
+  s16["مصطلحات البلاغة"]
+  s17["المصطلح"]
+  s18["القراءات"]
+  s19["فواتح السور"]
+  s20["ترتيب السور"]
   bars0{{"شريط التبويب: القرآن"}} --> s0
   s0 -- "المصحف" --> s1
   s5 -- "في المصحف" --> s2
@@ -53,37 +51,30 @@ flowchart TB
   s3 -- "‹اسم السورة›" --> s4
   s4 -- "‹الآية›" --> s5
   s1 -- "‹اضغط مطولًا على آية› ← صفحة الآية" --> s5
-  s31(["الرئيسية"])
-  class s31 elsewhere
-  s31 -- "افتح صفحة الآية" --> s5
+  s29(["الرئيسية"])
+  class s29 elsewhere
+  s29 -- "افتح صفحة الآية" --> s5
   s0 -- "متشابهات القرآن" --> s6
   s5 -- "متشابهات الآية ← افتح في المتشابهات" --> s6
   s0 -- "مقارنة السور" --> s7
-  s31 -- "افتح الآيات المتشابهة" --> s7
+  s29 -- "افتح الآيات المتشابهة" --> s7
   s0 -- "قصص الأنبياء" --> s8
   s8 -- "‹اسم النبي›" --> s9
   s0 -- "تحفة الأطفال" --> s10
   s0 -- "غريب القرآن" --> s11
   s0 -- "المعجم" --> s12
-  s36(["المكتبة"])
-  class s36 elsewhere
-  s36 -- "مختار الصحاح" --> s12
+  s34(["المكتبة"])
+  class s34 elsewhere
+  s34 -- "مختار الصحاح" --> s12
   s12 -- "‹مادة›" --> s13
   s14 -- "مختار الصحاح ← افتح المادة" --> s13
   s11 -- "‹الكلمة›" --> s14
   s0 -- "الأقسام" --> s15
-  s31 -- "مشاهد" --> s16
-  s16 -- "‹غلاف المشهد›" --> s17
-  s5 -- "‹غلاف المشهد›" --> s17
-  s26(["حديث الصحيح"])
-  class s26 elsewhere
-  s26 -- "‹غلاف المشهد›" --> s17
-  s9 -- "‹مشهد من القصة›" --> s17
-  s0 -- "مصطلحات البلاغة" --> s18
-  s18 -- "‹اسم المصطلح›" --> s19
-  s0 -- "القراءات" --> s20
-  s0 -- "فواتح السور" --> s21
-  s0 -- "ترتيب السور" --> s22
+  s0 -- "مصطلحات البلاغة" --> s16
+  s16 -- "‹اسم المصطلح›" --> s17
+  s0 -- "القراءات" --> s18
+  s0 -- "فواتح السور" --> s19
+  s0 -- "ترتيب السور" --> s20
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -91,30 +82,30 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s23["الحديث"]
-  s24["كتاب الحديث"]
-  s25["أبواب الكتاب"]
-  s26["حديث الصحيح"]
-  s27["حديث الأربعين"]
-  s28["منظومة البيقوني"]
-  s29["مصطلحات الحديث"]
-  s30["رواية الصحيح"]
-  bars23{{"شريط التبويب: الحديث"}} --> s23
-  s23 -- "‹اسم الكتاب›" --> s24
-  s23 -- "‹كتاب من الصحيح›" --> s25
-  s24 -- "‹كتاب من الصحيح›" --> s25
-  s25 -- "‹الحديث›" --> s26
-  s32(["البحث"])
-  class s32 elsewhere
-  s32 -- "‹اكتب من نص الحديث› ← ‹الحديث›" --> s26
-  s23 -- "‹رقم الحديث›" --> s27
-  s23 -- "المنظومة كاملة" --> s28
-  s23 -- "المصطلحات" --> s29
-  s28 -- "‹بيت›" --> s29
-  s31(["الرئيسية"])
-  class s31 elsewhere
-  s31 -- "‹بطاقة مصطلح›" --> s29
-  s27 -- "المشاهد في صحيح مسلم" --> s30
+  s21["الحديث"]
+  s22["كتاب الحديث"]
+  s23["أبواب الكتاب"]
+  s24["حديث الصحيح"]
+  s25["حديث الأربعين"]
+  s26["منظومة البيقوني"]
+  s27["مصطلحات الحديث"]
+  s28["رواية الصحيح"]
+  bars21{{"شريط التبويب: الحديث"}} --> s21
+  s21 -- "‹اسم الكتاب›" --> s22
+  s21 -- "‹كتاب من الصحيح›" --> s23
+  s22 -- "‹كتاب من الصحيح›" --> s23
+  s23 -- "‹الحديث›" --> s24
+  s30(["البحث"])
+  class s30 elsewhere
+  s30 -- "‹اكتب من نص الحديث› ← ‹الحديث›" --> s24
+  s21 -- "‹رقم الحديث›" --> s25
+  s21 -- "المنظومة كاملة" --> s26
+  s21 -- "المصطلحات" --> s27
+  s26 -- "‹بيت›" --> s27
+  s29(["الرئيسية"])
+  class s29 elsewhere
+  s29 -- "‹بطاقة مصطلح›" --> s27
+  s25 -- "المشاهد في صحيح مسلم" --> s28
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -122,29 +113,29 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s31["الرئيسية"]
-  s32["البحث"]
-  s33["الأدوات والأذكار"]
-  s34["الذكر"]
-  s35["مدونتي"]
-  s36["المكتبة"]
-  s37["الكتاب"]
+  s29["الرئيسية"]
+  s30["البحث"]
+  s31["الأدوات والأذكار"]
+  s32["الذكر"]
+  s33["مدونتي"]
+  s34["المكتبة"]
+  s35["الكتاب"]
   s61["الإعدادات"]
   s62["عن نمق"]
   s63["سياسة الخصوصية"]
   s64["المصادر والتراخيص"]
   s65["زمن الفتح"]
-  bars31{{"شريط التبويب: الرئيسية"}} --> s31
-  s31 -- "البحث" --> s32
-  s31 -- "القبلة" --> s33
-  s31 -- "الأذكار" --> s33
-  s33 -- "‹الذكر›" --> s34
-  s31 -- "افتح الذكر في الأذكار" --> s34
-  s31 -- "مدونتي" --> s35
-  s31 -- "المكتبة" --> s36
-  s36 -- "‹اسم الكتاب›" --> s37
-  s31 -- "افتح تفسير السعدي" --> s37
-  s31 -- "الإعدادات" --> s61
+  bars29{{"شريط التبويب: الرئيسية"}} --> s29
+  s29 -- "البحث" --> s30
+  s29 -- "القبلة" --> s31
+  s29 -- "الأذكار" --> s31
+  s31 -- "‹الذكر›" --> s32
+  s29 -- "افتح الذكر في الأذكار" --> s32
+  s29 -- "مدونتي" --> s33
+  s29 -- "المكتبة" --> s34
+  s34 -- "‹اسم الكتاب›" --> s35
+  s29 -- "افتح تفسير السعدي" --> s35
+  s29 -- "الإعدادات" --> s61
   s61 -- "عن نمق" --> s62
   s61 -- "سياسة الخصوصية" --> s63
   s61 -- "المصادر والتراخيص" --> s64
@@ -156,46 +147,66 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s38["التراجم"]
-  s39["كل التراجم"]
-  s40["الترجمة"]
-  s41["آيات في الشخص"]
-  s42["المناقب"]
-  s43["الصلات"]
-  s44["قصص السيرة"]
-  s45["باب من قصص السيرة"]
-  s46["القصة"]
-  s47["الغزوة"]
-  s48["صفحة الموضع"]
-  s49["الغزوات والمعارك"]
-  s50["النسب"]
-  s51["شبكة الصلات"]
-  s52["حياتهم جنبًا إلى جنب"]
-  bars38{{"شريط التبويب: التراجم"}} --> s38
-  s38 -- "كل التراجم" --> s39
-  s38 -- "‹اسم المجموعة›" --> s39
-  s39 -- "‹اسم الشخص›" --> s40
-  s38 -- "‹اكتب الاسم في البحث› ← ‹اسم الشخص›" --> s40
-  s26(["حديث الصحيح"])
-  class s26 elsewhere
-  s26 -- "‹اسم الشخص›" --> s40
+  s36["التراجم"]
+  s37["كل التراجم"]
+  s38["الترجمة"]
+  s39["آيات في الشخص"]
+  s40["المناقب"]
+  s41["الصلات"]
+  s42["قصص السيرة"]
+  s43["باب من قصص السيرة"]
+  s44["القصة"]
+  s45["الغزوة"]
+  s46["صفحة الموضع"]
+  s47["الغزوات والمعارك"]
+  s48["النسب"]
+  s49["شبكة الصلات"]
+  s50["حياتهم جنبًا إلى جنب"]
+  bars36{{"شريط التبويب: التراجم"}} --> s36
+  s36 -- "كل التراجم" --> s37
+  s36 -- "‹اسم المجموعة›" --> s37
+  s37 -- "‹اسم الشخص›" --> s38
+  s36 -- "‹اكتب الاسم في البحث› ← ‹اسم الشخص›" --> s38
+  s24(["حديث الصحيح"])
+  class s24 elsewhere
+  s24 -- "‹اسم الشخص›" --> s38
   s13(["مادة المعجم"])
   class s13 elsewhere
-  s13 -- "‹اسم الشخص›" --> s40
-  s40 -- "‹افتح آيات فيه، أو آية منها›" --> s41
-  s40 -- "افتح مناقبه" --> s42
-  s40 -- "افتح صلاته" --> s43
-  s38 -- "قصص السيرة" --> s44
-  s44 -- "‹اسم الباب›" --> s45
-  s45 -- "‹اسم القصة›" --> s46
-  s49 -- "‹اسم الغزوة›" --> s47
-  s47 -- "صفحة الموضع" --> s48
-  s38 -- "الغزوات والمعارك" --> s49
-  s47 -- "‹خريطة سنة الغزوة›" --> s49
-  s38 -- "النسب" --> s50
-  s38 -- "شبكة الصلات" --> s51
-  s38 -- "حياتهم معًا" --> s52
-  s40 -- "افتح حياته" --> s52
+  s13 -- "‹اسم الشخص›" --> s38
+  s38 -- "‹افتح آيات فيه، أو آية منها›" --> s39
+  s38 -- "افتح مناقبه" --> s40
+  s38 -- "افتح صلاته" --> s41
+  s36 -- "قصص السيرة" --> s42
+  s42 -- "‹اسم الباب›" --> s43
+  s43 -- "‹اسم القصة›" --> s44
+  s47 -- "‹اسم الغزوة›" --> s45
+  s45 -- "صفحة الموضع" --> s46
+  s36 -- "الغزوات والمعارك" --> s47
+  s45 -- "‹خريطة سنة الغزوة›" --> s47
+  s36 -- "النسب" --> s48
+  s36 -- "شبكة الصلات" --> s49
+  s36 -- "حياتهم معًا" --> s50
+  s38 -- "افتح حياته" --> s50
+  classDef elsewhere stroke-dasharray: 4 3
+```
+
+## المشاهد
+
+```mermaid
+flowchart TB
+  s51["المشاهد"]
+  s52["المشهد"]
+  bars51{{"شريط التبويب: المشاهد"}} --> s51
+  s51 -- "‹غلاف المشهد›" --> s52
+  s5(["صفحة الآية"])
+  class s5 elsewhere
+  s5 -- "‹غلاف المشهد›" --> s52
+  s24(["حديث الصحيح"])
+  class s24 elsewhere
+  s24 -- "‹غلاف المشهد›" --> s52
+  s9(["قصة النبي"])
+  class s9 elsewhere
+  s9 -- "‹مشهد من القصة›" --> s52
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -211,7 +222,9 @@ flowchart TB
   s58["الاختبار"]
   s59["اختبار جماعي"]
   s60["غرفة الاختبار الجماعي"]
-  bars53{{"شريط التبويب: الاختبارات"}} --> s53
+  s29(["الرئيسية"])
+  class s29 elsewhere
+  s29 -- "الاختبارات" --> s53
   s53 -- "‹اسم العلم›" --> s54
   s53 -- "عادت إليك" --> s55
   s53 -- "ابحث في الاختبارات ← ‹سؤال›" --> s56
@@ -238,58 +251,58 @@ flowchart TB
 | --- | --- | --- | --- | --- |
 | [القرآن](feature-map/quran.md) | `/quran` | shown | شريط التبويب: القرآن | `mobile/src/app/(tabs)/(quran)/quran.tsx` |
 | [المصحف](feature-map/read.md) | `/read` | shown | القرآن ← المصحف | `mobile/src/app/(tabs)/(read)/read.tsx` |
-| [المصحف عند آية](feature-map/mushaf.md) | `/mushaf?at=2:255` | shown | صفحة الآية ← في المصحف<br>صفحة الآية ← ‹موضوع من مسار السورة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/mushaf.tsx` |
-| [الآيات](feature-map/ayat.md) | `/ayat` | shown | القرآن ← الآيات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ayat.tsx` |
-| [آيات السورة](feature-map/ayat-surah.md) | `/ayat-surah?surah=2` | shown | الآيات ← ‹اسم السورة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ayat-surah.tsx` |
-| [صفحة الآية](feature-map/ayah.md) | `/ayah?key=1:1` | shown | آيات السورة ← ‹الآية›<br>المصحف ← ‹اضغط مطولًا على آية› ← صفحة الآية<br>الرئيسية ← افتح صفحة الآية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ayah.tsx` |
-| [متشابهات القرآن](feature-map/branches.md) | `/branches` | shown | القرآن ← متشابهات القرآن<br>صفحة الآية ← متشابهات الآية ← افتح في المتشابهات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/branches.tsx` |
-| [مقارنة السور](feature-map/compare.md) | `/compare` | shown | القرآن ← مقارنة السور<br>الرئيسية ← افتح الآيات المتشابهة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/compare.tsx` |
-| [قصص الأنبياء](feature-map/prophets.md) | `/prophets` | shown | القرآن ← قصص الأنبياء | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets.tsx` |
-| [قصة النبي](feature-map/prophets-slug.md) | `/prophets/nuh` | shown | قصص الأنبياء ← ‹اسم النبي› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets/[slug].tsx` |
-| [تحفة الأطفال](feature-map/tuhfa.md) | `/tuhfa` | shown | القرآن ← تحفة الأطفال | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/tuhfa.tsx` |
-| [غريب القرآن](feature-map/words.md) | `/words` | shown | القرآن ← غريب القرآن | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/words.tsx` |
-| [المعجم](feature-map/lexicon.md) | `/lexicon` | shown | القرآن ← المعجم<br>المكتبة ← مختار الصحاح | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/lexicon.tsx` |
-| [مادة المعجم](feature-map/lexicon-entry.md) | `/lexicon-entry?at=2780` | shown | المعجم ← ‹مادة›<br>الكلمة ← مختار الصحاح ← افتح المادة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/lexicon-entry.tsx` |
-| [الكلمة](feature-map/word.md) | `/word?ids=814` | shown | غريب القرآن ← ‹الكلمة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/word.tsx` |
-| [الأقسام](feature-map/oaths.md) | `/oaths` | shown | القرآن ← الأقسام | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/oaths.tsx` |
-| [مشاهد](feature-map/scenes.md) | `/scenes` | shown | الرئيسية ← مشاهد | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/scenes.tsx` |
-| [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | مشاهد ← ‹غلاف المشهد›<br>صفحة الآية ← ‹غلاف المشهد›<br>حديث الصحيح ← ‹غلاف المشهد›<br>قصة النبي ← ‹مشهد من القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/scene.tsx` |
-| [مصطلحات البلاغة](feature-map/terms.md) | `/terms` | shown | القرآن ← مصطلحات البلاغة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/terms.tsx` |
-| [المصطلح](feature-map/term.md) | `/term?name=الجناس` | shown | مصطلحات البلاغة ← ‹اسم المصطلح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/term.tsx` |
-| [القراءات](feature-map/qiraat.md) | `/qiraat` | shown | القرآن ← القراءات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/qiraat.tsx` |
-| [فواتح السور](feature-map/openings.md) | `/openings` | shown | القرآن ← فواتح السور | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/openings.tsx` |
-| [ترتيب السور](feature-map/order.md) | `/order` | shown | القرآن ← ترتيب السور | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/order.tsx` |
+| [المصحف عند آية](feature-map/mushaf.md) | `/mushaf?at=2:255` | shown | صفحة الآية ← في المصحف<br>صفحة الآية ← ‹موضوع من مسار السورة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/mushaf.tsx` |
+| [الآيات](feature-map/ayat.md) | `/ayat` | shown | القرآن ← الآيات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayat.tsx` |
+| [آيات السورة](feature-map/ayat-surah.md) | `/ayat-surah?surah=2` | shown | الآيات ← ‹اسم السورة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayat-surah.tsx` |
+| [صفحة الآية](feature-map/ayah.md) | `/ayah?key=1:1` | shown | آيات السورة ← ‹الآية›<br>المصحف ← ‹اضغط مطولًا على آية› ← صفحة الآية<br>الرئيسية ← افتح صفحة الآية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayah.tsx` |
+| [متشابهات القرآن](feature-map/branches.md) | `/branches` | shown | القرآن ← متشابهات القرآن<br>صفحة الآية ← متشابهات الآية ← افتح في المتشابهات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/branches.tsx` |
+| [مقارنة السور](feature-map/compare.md) | `/compare` | shown | القرآن ← مقارنة السور<br>الرئيسية ← افتح الآيات المتشابهة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/compare.tsx` |
+| [قصص الأنبياء](feature-map/prophets.md) | `/prophets` | shown | القرآن ← قصص الأنبياء | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophets.tsx` |
+| [قصة النبي](feature-map/prophets-slug.md) | `/prophets/nuh` | shown | قصص الأنبياء ← ‹اسم النبي› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophets/[slug].tsx` |
+| [تحفة الأطفال](feature-map/tuhfa.md) | `/tuhfa` | shown | القرآن ← تحفة الأطفال | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/tuhfa.tsx` |
+| [غريب القرآن](feature-map/words.md) | `/words` | shown | القرآن ← غريب القرآن | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/words.tsx` |
+| [المعجم](feature-map/lexicon.md) | `/lexicon` | shown | القرآن ← المعجم<br>المكتبة ← مختار الصحاح | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/lexicon.tsx` |
+| [مادة المعجم](feature-map/lexicon-entry.md) | `/lexicon-entry?at=2780` | shown | المعجم ← ‹مادة›<br>الكلمة ← مختار الصحاح ← افتح المادة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/lexicon-entry.tsx` |
+| [الكلمة](feature-map/word.md) | `/word?ids=814` | shown | غريب القرآن ← ‹الكلمة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/word.tsx` |
+| [الأقسام](feature-map/oaths.md) | `/oaths` | shown | القرآن ← الأقسام | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/oaths.tsx` |
+| [مصطلحات البلاغة](feature-map/terms.md) | `/terms` | shown | القرآن ← مصطلحات البلاغة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/terms.tsx` |
+| [المصطلح](feature-map/term.md) | `/term?name=الجناس` | shown | مصطلحات البلاغة ← ‹اسم المصطلح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/term.tsx` |
+| [القراءات](feature-map/qiraat.md) | `/qiraat` | shown | القرآن ← القراءات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/qiraat.tsx` |
+| [فواتح السور](feature-map/openings.md) | `/openings` | shown | القرآن ← فواتح السور | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/openings.tsx` |
+| [ترتيب السور](feature-map/order.md) | `/order` | shown | القرآن ← ترتيب السور | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/order.tsx` |
 | [الحديث](feature-map/hadith.md) | `/hadith` | shown | شريط التبويب: الحديث | `mobile/src/app/(tabs)/(hadith)/hadith.tsx` |
-| [كتاب الحديث](feature-map/hadith-book.md) | `/hadith-book?book=bukhari` | shown | الحديث ← ‹اسم الكتاب› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-book.tsx` |
-| [أبواب الكتاب](feature-map/hadith-kitab.md) | `/hadith-kitab?book=bukhari&kitab=2` | shown | الحديث ← ‹كتاب من الصحيح›<br>كتاب الحديث ← ‹كتاب من الصحيح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-kitab.tsx` |
-| [حديث الصحيح](feature-map/hadith-sahih.md) | `/hadith-sahih?book=bukhari&n=1` | shown | أبواب الكتاب ← ‹الحديث›<br>البحث ← ‹اكتب من نص الحديث› ← ‹الحديث› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-sahih.tsx` |
-| [حديث الأربعين](feature-map/hadith-forty.md) | `/hadith-forty?n=1` | shown | الحديث ← ‹رقم الحديث› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-forty.tsx` |
-| [منظومة البيقوني](feature-map/bayquniyya.md) | `/bayquniyya` | shown | الحديث ← المنظومة كاملة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/bayquniyya.tsx` |
-| [مصطلحات الحديث](feature-map/hadith-terms.md) | `/hadith-terms` | shown | الحديث ← المصطلحات<br>منظومة البيقوني ← ‹بيت›<br>الرئيسية ← ‹بطاقة مصطلح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-terms.tsx` |
-| [رواية الصحيح](feature-map/hadith-unit.md) | `/hadith-unit?unit=muslim-jibril` | shown | حديث الأربعين ← المشاهد في صحيح مسلم | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-unit.tsx` |
+| [كتاب الحديث](feature-map/hadith-book.md) | `/hadith-book?book=bukhari` | shown | الحديث ← ‹اسم الكتاب› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-book.tsx` |
+| [أبواب الكتاب](feature-map/hadith-kitab.md) | `/hadith-kitab?book=bukhari&kitab=2` | shown | الحديث ← ‹كتاب من الصحيح›<br>كتاب الحديث ← ‹كتاب من الصحيح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-kitab.tsx` |
+| [حديث الصحيح](feature-map/hadith-sahih.md) | `/hadith-sahih?book=bukhari&n=1` | shown | أبواب الكتاب ← ‹الحديث›<br>البحث ← ‹اكتب من نص الحديث› ← ‹الحديث› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-sahih.tsx` |
+| [حديث الأربعين](feature-map/hadith-forty.md) | `/hadith-forty?n=1` | shown | الحديث ← ‹رقم الحديث› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-forty.tsx` |
+| [منظومة البيقوني](feature-map/bayquniyya.md) | `/bayquniyya` | shown | الحديث ← المنظومة كاملة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/bayquniyya.tsx` |
+| [مصطلحات الحديث](feature-map/hadith-terms.md) | `/hadith-terms` | shown | الحديث ← المصطلحات<br>منظومة البيقوني ← ‹بيت›<br>الرئيسية ← ‹بطاقة مصطلح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-terms.tsx` |
+| [رواية الصحيح](feature-map/hadith-unit.md) | `/hadith-unit?unit=muslim-jibril` | shown | حديث الأربعين ← المشاهد في صحيح مسلم | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-unit.tsx` |
 | [الرئيسية](feature-map/home.md) | `/` | shown | شريط التبويب: الرئيسية | `mobile/src/app/(tabs)/(home)/index.tsx` |
-| [البحث](feature-map/search.md) | `/search` | shown | الرئيسية ← البحث | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/search.tsx` |
-| [الأدوات والأذكار](feature-map/utilities.md) | `/utilities` | shown | الرئيسية ← القبلة<br>الرئيسية ← الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/utilities.tsx` |
-| [الذكر](feature-map/dhikr.md) | `/dhikr?occasion=waking&id=waking-life` | shown | الأدوات والأذكار ← ‹الذكر›<br>الرئيسية ← افتح الذكر في الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/dhikr.tsx` |
-| [مدونتي](feature-map/library.md) | `/library` | shown | الرئيسية ← مدونتي | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/library.tsx` |
+| [البحث](feature-map/search.md) | `/search` | shown | الرئيسية ← البحث | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/search.tsx` |
+| [الأدوات والأذكار](feature-map/utilities.md) | `/utilities` | shown | الرئيسية ← القبلة<br>الرئيسية ← الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/utilities.tsx` |
+| [الذكر](feature-map/dhikr.md) | `/dhikr?occasion=waking&id=waking-life` | shown | الأدوات والأذكار ← ‹الذكر›<br>الرئيسية ← افتح الذكر في الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/dhikr.tsx` |
+| [مدونتي](feature-map/library.md) | `/library` | shown | الرئيسية ← مدونتي | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/library.tsx` |
 | [المكتبة](feature-map/books.md) | `/books` | shown | الرئيسية ← المكتبة | `mobile/src/app/(tabs)/(library)/books.tsx` |
-| [الكتاب](feature-map/book.md) | `/book?id=sadi` | shown | المكتبة ← ‹اسم الكتاب›<br>الرئيسية ← افتح تفسير السعدي | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/book.tsx` |
+| [الكتاب](feature-map/book.md) | `/book?id=sadi` | shown | المكتبة ← ‹اسم الكتاب›<br>الرئيسية ← افتح تفسير السعدي | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/book.tsx` |
 | [التراجم](feature-map/tarajim.md) | `/tarajim` | shown | شريط التبويب: التراجم | `mobile/src/app/(tabs)/(tarajim)/tarajim.tsx` |
-| [كل التراجم](feature-map/people.md) | `/people` | shown | التراجم ← كل التراجم<br>التراجم ← ‹اسم المجموعة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/people.tsx` |
-| [الترجمة](feature-map/person.md) | `/person?slug=abu-bakr-as-siddiq` | shown | كل التراجم ← ‹اسم الشخص›<br>التراجم ← ‹اكتب الاسم في البحث› ← ‹اسم الشخص›<br>حديث الصحيح ← ‹اسم الشخص›<br>مادة المعجم ← ‹اسم الشخص› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/person.tsx` |
-| [آيات في الشخص](feature-map/person-ayat.md) | `/person-ayat?slug=abu-bakr-as-siddiq` | shown | الترجمة ← ‹افتح آيات فيه، أو آية منها› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/person-ayat.tsx` |
-| [المناقب](feature-map/virtues.md) | `/virtues?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح مناقبه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/virtues.tsx` |
-| [الصلات](feature-map/ties.md) | `/ties?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح صلاته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ties.tsx` |
-| [قصص السيرة](feature-map/stories.md) | `/stories` | shown | التراجم ← قصص السيرة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/stories.tsx` |
-| [باب من قصص السيرة](feature-map/story-chapter.md) | `/story-chapter?name=%D8%BA%D8%B2%D9%88%D8%A9%20%D8%A8%D8%AF%D8%B1` | shown | قصص السيرة ← ‹اسم الباب› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story-chapter.tsx` |
-| [القصة](feature-map/story.md) | `/story?slug=islam-of-dimad` | shown | باب من قصص السيرة ← ‹اسم القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story.tsx` |
-| [الغزوة](feature-map/battle.md) | `/battle?slug=badr` | shown | الغزوات والمعارك ← ‹اسم الغزوة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/battle.tsx` |
-| [صفحة الموضع](feature-map/place.md) | `/place?name=بدر` | shown | الغزوة ← صفحة الموضع | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/place.tsx` |
-| [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك<br>الغزوة ← ‹خريطة سنة الغزوة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/atlas.tsx` |
-| [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/nasab.tsx` |
-| [شبكة الصلات](feature-map/between.md) | `/between` | shown | التراجم ← شبكة الصلات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/between.tsx` |
-| [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/life.tsx` |
-| [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | شريط التبويب: الاختبارات | `mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` |
+| [كل التراجم](feature-map/people.md) | `/people` | shown | التراجم ← كل التراجم<br>التراجم ← ‹اسم المجموعة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/people.tsx` |
+| [الترجمة](feature-map/person.md) | `/person?slug=abu-bakr-as-siddiq` | shown | كل التراجم ← ‹اسم الشخص›<br>التراجم ← ‹اكتب الاسم في البحث› ← ‹اسم الشخص›<br>حديث الصحيح ← ‹اسم الشخص›<br>مادة المعجم ← ‹اسم الشخص› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/person.tsx` |
+| [آيات في الشخص](feature-map/person-ayat.md) | `/person-ayat?slug=abu-bakr-as-siddiq` | shown | الترجمة ← ‹افتح آيات فيه، أو آية منها› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/person-ayat.tsx` |
+| [المناقب](feature-map/virtues.md) | `/virtues?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح مناقبه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/virtues.tsx` |
+| [الصلات](feature-map/ties.md) | `/ties?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح صلاته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ties.tsx` |
+| [قصص السيرة](feature-map/stories.md) | `/stories` | shown | التراجم ← قصص السيرة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/stories.tsx` |
+| [باب من قصص السيرة](feature-map/story-chapter.md) | `/story-chapter?name=%D8%BA%D8%B2%D9%88%D8%A9%20%D8%A8%D8%AF%D8%B1` | shown | قصص السيرة ← ‹اسم الباب› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/story-chapter.tsx` |
+| [القصة](feature-map/story.md) | `/story?slug=islam-of-dimad` | shown | باب من قصص السيرة ← ‹اسم القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/story.tsx` |
+| [الغزوة](feature-map/battle.md) | `/battle?slug=badr` | shown | الغزوات والمعارك ← ‹اسم الغزوة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/battle.tsx` |
+| [صفحة الموضع](feature-map/place.md) | `/place?name=بدر` | shown | الغزوة ← صفحة الموضع | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/place.tsx` |
+| [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك<br>الغزوة ← ‹خريطة سنة الغزوة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx` |
+| [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/nasab.tsx` |
+| [شبكة الصلات](feature-map/between.md) | `/between` | shown | التراجم ← شبكة الصلات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/between.tsx` |
+| [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` |
+| [المشاهد](feature-map/scenes.md) | `/scenes` | shown | شريط التبويب: المشاهد | `mobile/src/app/(tabs)/(scenes)/scenes.tsx` |
+| [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | المشاهد ← ‹غلاف المشهد›<br>صفحة الآية ← ‹غلاف المشهد›<br>حديث الصحيح ← ‹غلاف المشهد›<br>قصة النبي ← ‹مشهد من القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/scene.tsx` |
+| [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | الرئيسية ← الاختبارات | `mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` |
 | [العلم](feature-map/quiz-science.md) | `/quiz/science?id=history` | shown | الاختبارات ← ‹اسم العلم› | `mobile/src/app/(tabs)/(quizzes)/quiz/science.tsx` |
 | [عادت إليك](feature-map/quiz-missed.md) | `/quiz/missed` | shown | الاختبارات ← عادت إليك | `mobile/src/app/(tabs)/(quizzes)/quiz/missed.tsx` |
 | [سؤال من البحث](feature-map/quiz-found.md) | `/quiz/found?kind=TARAJIM_KUNYA&at=0` | shown | الاختبارات ← ابحث في الاختبارات ← ‹سؤال› | `mobile/src/app/(tabs)/(quizzes)/quiz/found.tsx` |
@@ -297,11 +310,11 @@ flowchart TB
 | [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered: a quiz in progress is left only on purpose | اختبار فردي ← ابدأ الاختبار | `mobile/src/app/(tabs)/(quizzes)/quiz/play.tsx` |
 | [اختبار جماعي](feature-map/quiz-party.md) | `/quiz/party` | shown | الاختبارات ← اختبار جماعي | `mobile/src/app/(tabs)/(quizzes)/quiz/party/index.tsx` |
 | [غرفة الاختبار الجماعي](feature-map/quiz-party-code.md) | `/quiz/party/000000` | covered: a group room in progress is left only on purpose | اختبار جماعي ← ابدأ<br>اختبار جماعي ← انضم | `mobile/src/app/(tabs)/(quizzes)/quiz/party/[code].tsx` |
-| [الإعدادات](feature-map/settings.md) | `/settings` | shown | الرئيسية ← الإعدادات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/settings.tsx` |
-| [عن نمق](feature-map/about.md) | `/about` | shown | الإعدادات ← عن نمق | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/about.tsx` |
-| [سياسة الخصوصية](feature-map/privacy.md) | `/privacy` | shown | الإعدادات ← سياسة الخصوصية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/privacy.tsx` |
-| [المصادر والتراخيص](feature-map/attributions.md) | `/attributions` | shown | الإعدادات ← المصادر والتراخيص | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/attributions.tsx` |
-| [زمن الفتح](feature-map/startup.md) | `/startup` | shown | الإعدادات ← زمن الفتح | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/startup.tsx` |
+| [الإعدادات](feature-map/settings.md) | `/settings` | shown | الرئيسية ← الإعدادات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/settings.tsx` |
+| [عن نمق](feature-map/about.md) | `/about` | shown | الإعدادات ← عن نمق | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/about.tsx` |
+| [سياسة الخصوصية](feature-map/privacy.md) | `/privacy` | shown | الإعدادات ← سياسة الخصوصية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/privacy.tsx` |
+| [المصادر والتراخيص](feature-map/attributions.md) | `/attributions` | shown | الإعدادات ← المصادر والتراخيص | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/attributions.tsx` |
+| [زمن الفتح](feature-map/startup.md) | `/startup` | shown | الإعدادات ← زمن الفتح | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/startup.tsx` |
 | [صفحة غير موجودة](feature-map/+not-found.md) | `/+not-found` | covered: an address the app does not know, with only a way home | لا يُفتح من التطبيق (an old or mistyped link opens it) | `mobile/src/app/+not-found.tsx` |
 | [مقاسات الأشجار](feature-map/tree-sizes.md) | `/tree-sizes` | covered: a tool for measuring the trees, not a page of the app | لا يُفتح من التطبيق (npm run tree-sizes opens it to measure every tree) | `mobile/src/app/tree-sizes.tsx` |
 
@@ -396,9 +409,9 @@ a sira story (`e2e/featureCrawl.mjs`), and taps it, or the control in its card t
 «افتح ترجمة …»). Breaks known today are in `e2e/featureCrawl.baseline.json`, which only shrinks.
 
 - A person's name opens their page wherever it shows.
-- A battle or a story opens its own page, never a sheet or a page built for the place. One
-  exception: on «قصص السيرة» a card named after one of al-Bukhari's chapters («غزوة بدر») opens that same chapter, whose
-  page leads to the battle.
+- A battle or a story opens its own page, never a sheet or a page built for the place. Two
+  exceptions: on «قصص السيرة» a card named after one of al-Bukhari's chapters («غزوة بدر») opens that same chapter, whose
+  page leads to the battle, and a card with a scene's own title («بئر الحديبية») opens that scene.
 
 Out of both: a choice in a question (picking it answers), a name picked into a field (the chip with «إزالة»), a name
 inside a line of text (a book's words, where a marked name stays part of the text), a button whose label only mentions

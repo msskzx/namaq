@@ -7,7 +7,7 @@ The owner chose «every link pushes in your tab». A link opens its page on top 
 ## Rule
 
 - A link to a content page pushes it into the open tab's stack.
-- A link to a tab's hub (`/`, `/quran`, `/hadith`, `/tarajim`, `/quizzes`, `/books`) still switches tabs. A hub is a section, not a page you read.
+- A link to a tab's hub (`/`, `/quran`, `/hadith`, `/tarajim`, `/scenes`, `/quizzes`, `/books`) still switches tabs. A hub is a section, not a page you read.
 - The mushaf tab stays as the reader's own reading. Its saved place (`reader-place`) moves only there.
 - A mushaf opened from a link is a pushed page, `mushaf`, at the given ayah. It does not move the saved place. Its long-press tools push on top of it, and back returns to the same mushaf page.
 - Two kinds of mushaf link (owner's defaults, 2026-12-03). **Show this ayah** («في المصحف», a search hit, a topic row, a book's ayah) pushes the mushaf in the open tab. **Start reading or reciting** (continue reading, «سمّع», a juz, review of forgotten ayat) still switches to the mushaf tab, since that is the reader's own place.
@@ -26,7 +26,7 @@ Owner, 2026-12-23: two quick presses on a link opened its page twice. The page u
 
 ## Steps
 
-1. **Pushed mushaf** (first PR, with the topic rows): add a `mushaf` route to the shared array group `(home,quran,hadith,tarajim,library,read,quizzes)/`.
+1. **Pushed mushaf** (first PR, with the topic rows): add a `mushaf` route to the shared array group `(home,quran,hadith,tarajim,library,read,quizzes,scenes)/`.
    - It renders `Reader` with a `start` (ayah and word) from route params. A reader with a start writes neither `reader-place` nor the last recite, ignores the global `Intent`, and shows a back button.
    - The TabBar hides on `mushaf` as on `read`. The immersive flag counts its holders, so two mounted readers never undo each other.
    - "Show this ayah" calls go through `openMushaf(at, word)` (`lib/ways.ts`), which pushes it with `openInTab`. "Start reading" calls keep `openIntent({ tab: 'read', … })`.
@@ -42,7 +42,7 @@ Owner, 2026-12-23: two quick presses on a link opened its page twice. The page u
 
    The about 30 bare `router.push` calls to those pages (BattleLine, PersonRows, ties, person, atlas, the hadith pages, tarajim, `openBook`, `openKitab`, `openBab`) also go through `openInTab`, whose path type widens to cover them.
 3. **Intents are taken only on screen.** `compare` and `branches` read a global `Intent` store that one screen consumes. With a copy of the screen in every tab, the store would go to whichever copy reads it first. So a screen takes the intent only while it is focused (`useIntent`'s `on`), and the qibla request on the utilities page likewise. This keeps the intent shapes as they are; moving them into route params stays open if a second consumer appears.
-4. **Singular screens.** `dangerouslySingular` now works per stack: in the array group each tab has its own copy. Tools that are singular today (`one(name)`), the book, and utilities stay singular inside each tab's stack. The `dangerouslySingular` list is written once and shared by all seven tab layouts.
+4. **Singular screens.** `dangerouslySingular` now works per stack: in the array group each tab has its own copy. Tools that are singular today (`one(name)`), the book, and utilities stay singular inside each tab's stack. The `dangerouslySingular` list is written once and shared by every tab layout.
 5. **Guards and tests.**
    - `e2e/featureMap.mjs` and its test, which check that tab folders match the array group, get updated.
    - The e2e specs that expect a tab switch change.

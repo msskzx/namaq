@@ -1,6 +1,6 @@
 # مصطلحات الحديث
 
-`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-terms.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-terms.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

@@ -1,6 +1,6 @@
 # المصحف عند آية
 
-`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/mushaf.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/mushaf.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
