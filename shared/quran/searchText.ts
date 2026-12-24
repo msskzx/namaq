@@ -30,7 +30,7 @@ export function spellings(word: string): string[] {
   });
 }
 
-export const plainSpelling = (word: string) => spellings(word).at(-1)!;
+export const plainSpelling = (word: string) => spellings(word).at(-1)!.replace(/ءَا/g, 'آ');
 
 const withoutSilent = (word: string) => word.replace(/[اوي]۟/g, '');
 
