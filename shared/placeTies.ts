@@ -9,6 +9,9 @@ export type PlaceTies = { ayat: AyahTie[]; people: PersonTie[]; within: { place:
 export const PERSON_AT: Record<PersonAt, string> = {
   BORN_AT: 'وُلد في', ORIGIN: 'أصله من', LIVED_AT: 'نزل في', WENT_TO: 'ذهب إلى', GOVERNED: 'وَلِيَ', DIED_AT: 'مات في', BURIED_AT: 'دُفن في',
 };
+export const HER_PLACES: Record<PersonAt, string> = {
+  BORN_AT: 'وُلدت في', ORIGIN: 'أصلها من', LIVED_AT: 'نزلت في', WENT_TO: 'ذهبت إلى', GOVERNED: 'وَلِيَت', DIED_AT: 'ماتت في', BURIED_AT: 'دُفنت في',
+};
 export const PERSON_AT_ORDER = Object.keys(PERSON_AT) as PersonAt[];
 
 const unique = (refs: AppCite[]) => refs.filter((ref, i) => refs.findIndex(each => each.text === ref.text && each.cite === ref.cite && each.isnad === ref.isnad) === i);
