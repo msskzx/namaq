@@ -34,8 +34,13 @@ import { zill } from './zill';
 import { suraqah } from './suraqah';
 import { trench } from './trench';
 import { zawra } from './zawra';
+import { citron } from './citron';
+import { ship } from './ship';
+import { ghayth } from './ghayth';
+import { river } from './river';
+import { sabeel } from './sabeel';
 
 export const DRAWN_ASSETS: Record<string, SceneAssets> = {
-  dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh,
+  dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh, citron, ship, ghayth, river, sabeel,
   habbah, rabwah, falaq, fulk, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat,
 };

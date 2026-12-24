@@ -34,6 +34,11 @@ import { wadiShots } from './wadi';
 import { waqiahShots } from './waqiah';
 import { zawraShots } from './zawra';
 import { zillShots } from './zill';
+import { citronShots } from './citron';
+import { shipShots } from './ship';
+import { ghaythShots } from './ghayth';
+import { riverShots } from './river';
+import { sabeelShots } from './sabeel';
 
 export { TINTS } from './pen';
 export { waqiahFrames } from './waqiah';
@@ -70,6 +75,11 @@ export * as trench from './trench';
 export * as wadi from './wadi';
 export * as zawra from './zawra';
 export * as zill from './zill';
+export * as citron from './citron';
+export * as ship from './ship';
+export * as ghayth from './ghayth';
+export * as river from './river';
+export * as sabeel from './sabeel';
 
 export type { Shot } from './shots';
 export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
@@ -83,6 +93,11 @@ export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
   zawra: zawraShots,
   qiblah: qiblahShots,
   jidh: jidhShots,
+  citron: citronShots,
+  ship: shipShots,
+  ghayth: ghaythShots,
+  river: riverShots,
+  sabeel: sabeelShots,
   waqiah: waqiahShots.map((shot, i) => ({ ...shot, picture: i, begin: 0 })),
   qaf: qafShots,
   qamar: qamarShots,
