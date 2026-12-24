@@ -59,7 +59,7 @@ it('cites for a place the sources that place it, not the report of a man who die
     INSERT INTO evidence VALUES ('died','{"evidence":{"id":"died"}}'), ('yaqut','{"witness":{"id":"yaqut"}}'), ('geonames','{"witness":{"id":"geonames"}}');
     INSERT INTO relation VALUES ('tie','DIED_AT','p','["PLACE","damascus"]');
     INSERT INTO fact VALUES ('name','["PLACE","damascus"]',NULL,0,'name.full','"دمشق"'), ('lat','["PLACE","damascus"]',NULL,1,'latitude','33.5');
-    INSERT INTO citation VALUES ('["PLACE","damascus"]',NULL,NULL,0,'died'), ('["PLACE","damascus"]',NULL,NULL,1,'yaqut'),
+    INSERT INTO citation VALUES ('e',NULL,NULL,0,'died'), ('["PLACE","damascus"]',NULL,NULL,0,'died'), ('["PLACE","damascus"]',NULL,NULL,1,'yaqut'),
       (NULL,'tie',NULL,0,'died'), (NULL,NULL,'name',0,'yaqut'), (NULL,NULL,'lat',0,'geonames');
   `);
   const { places: [place] } = await graphEvents(nodeGraphDb(db)).all();
