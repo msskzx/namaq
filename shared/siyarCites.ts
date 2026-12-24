@@ -1,6 +1,8 @@
 export const SIYAR_PAGES = 'data/history/sources/siyar-alam-al-nubala-risalah';
 export const SIYAR_URL = /^https:\/\/shamela\.ws\/book\/10906\/(\d+)$/;
 export const flat = (text: string) => text.replace(/\s+/g, ' ').trim();
+const NOTE_MARK = /\s*\(\s*[٠-٩]+\s*\)/g;
+export const withoutNoteMarks = (text: string) => text.replace(NOTE_MARK, '');
 export const siyarPieces = (text: string) => text.split('…').map(flat).filter(Boolean);
 
 export type Cite = { text: string; url: string; cite: string };
@@ -53,7 +55,7 @@ export function heldQuotes(cites: readonly Cite[], pageText: (volume: number, pa
   for (const { text, url, cite } of cites) {
     const key = `${pageId(url)}\n${text}`;
     const { volume, pages } = citedPages(cite);
-    const near = flat([...pages, pages[pages.length - 1] + 1].map(page => pageText(volume, page) ?? '').join(' '));
+    const near = flat(withoutNoteMarks([...pages, pages[pages.length - 1] + 1].map(page => pageText(volume, page) ?? '').join(' ')));
     const pieces = siyarPieces(text);
     if (!pieces.length || !pieces.every(piece => holdsWhole(near, piece))) failed.add(key);
     else held.set(key, new Set());

@@ -42,9 +42,11 @@ import { findPerson, personName, sentenceName } from '@/lib/tarajim';
 import { People } from '@/components/battles/BattleParts';
 import { drawnReport, reportHadith, revealedIn } from '@shared/stories/story';
 import { factSources } from '@shared/tarajim';
+import { placeOf } from '@shared/history';
+import { contested } from '@shared/placeTies';
 import { bookState } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
-import { openBookAt, openIntent, openMushaf, openProphetStory, openSahih, openTreesOf, goTo, openPerson, openStory } from '@/lib/ways';
+import { openBookAt, openIntent, openMushaf, openProphetStory, openSahih, openTreesOf, goTo, openPerson, openPlace, openStory } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import LitAyat from '@/components/quran/text/LitAyat';
 import OathWords from '@/components/OathWords';
@@ -269,6 +271,19 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
               <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{fact.text}</Text>
             </QuoteBar>
           ))}
+        </Part>
+      );
+    }
+    case 'place': {
+      const { ties } = section;
+      const places = [...new Set(ties.flatMap(tie => tie.place ?? []))].flatMap(slug => placeOf(slug) ?? []);
+      const events = [...new Map(ties.flatMap(tie => (tie.event ? [[tie.event.slug, tie.event] as const] : []))).values()];
+      const refs = [...new Map(ties.flatMap(tie => tie.refs).map(ref => [ref.text, ref])).values()];
+      const [place] = places;
+      return (
+        <Part {...common} Icon={FEATURE_ICON.place} title={places.length ? 'أين نزلت' : 'متى نزلت'} sub={[...[...places, ...events].map(each => each.name), ...(contested(ties) ? ['على خلاف'] : [])].join(' · ')} press
+          label={place ? `افتح ${place.name}` : ''} open={place && (() => openPlace(place.name))} source={sourcesOf(refs.map(citeSource))}>
+          {refs.map(ref => <QuoteBar key={ref.text} pieces={[{ text: ref.text }]} size={17} palette={palette} />)}
         </Part>
       );
     }
