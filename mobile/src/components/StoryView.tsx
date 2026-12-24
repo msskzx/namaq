@@ -5,7 +5,7 @@ import { CardWithRow } from '@/ui/Card';
 import { PassageSave, SharedCard, ShareHead } from '@/ui/CardShare';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
-import { type Palette } from '@/lib/theme';
+import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { openSahih } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 import type { AppReport, AppStory } from '@shared/stories/story';
@@ -16,11 +16,15 @@ import { Report, ReportScene, reportSource, StoryAyat, StoryAyatOthers, StorySha
 import Tabs from '@/ui/Tabs';
 import { drawnReport, reportHadith, reportLines, reportSlots, speakerChip } from '@shared/stories/story';
 import OpenButton from '@/ui/OpenButton';
-import { SahihHead } from '@/components/Sahih';
+import { SahihBab } from '@/components/Sahih';
 import { sahihIndex } from '@/lib/sahih';
 import { STORY_MODES, type StoryMode } from '@shared/hadith';
 import HadithStudio from '@/components/HadithStudio';
 import { StoryHero } from '@/components/Hero';
+import PictureTitle from '@/components/stories/PictureTitle';
+
+const PICTURE_SHAPE = 2.1;
+const ONE_LINE_TITLE = 22;
 
 export function StoryView({ story, palette, textOnly }: { story: AppStory; palette: Palette; textOnly?: boolean }) {
   const [main, ...rest] = story.reports;
@@ -51,16 +55,29 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
       <Report report={main} palette={palette} plain selectable={!opens} />
     </SharedCard>
   ));
+  const people = story.people.length + more.length > 0;
   return <>
+    {textOnly ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{story.name}</Text> : (
+      <View style={{ marginHorizontal: -PAGE_GUTTER, marginTop: -PAGE_GUTTER }}>
+        <PictureTitle chapter={story.chapter} shape={PICTURE_SHAPE} inset={PAGE_GUTTER} palette={palette}>
+          <Text accessibilityRole="header" style={{ color: palette.ink, ...(story.name.length > ONE_LINE_TITLE ? { fontSize: 30, lineHeight: 44 } : { fontSize: 38, lineHeight: 56 }), textAlign: 'right' }}>{story.name}</Text>
+        </PictureTitle>
+      </View>
+    )}
     {!textOnly ? <StoryHero slug={story.slug} palette={palette} /> : null}
-    <View style={{ gap: 6 }}>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{story.name}</Text>
-      {story.place ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{story.place.value}</Text> : null}
-      {!main && place.length ? <SourceLine named={place} sources={place} palette={palette} /> : null}
-      {drawing || studio ? <People people={story.people} tints={tints} more={more} palette={palette} /> : <People people={story.people} palette={palette} />}
-      {drawn ? <Tabs label="طريقة العرض" options={STORY_MODES} value={mode} onChange={setMode} palette={palette} fill /> : null}
-    </View>
-    {hadith ? <View style={{ gap: 14, marginTop: 10 }}><SahihHead book={sahihIndex(hadith.book)} n={hadith.n} palette={palette} />{card}</View> : card}
+    {drawn ? <Tabs label="طريقة العرض" options={STORY_MODES} value={mode} onChange={setMode} palette={palette} fill /> : null}
+    {card}
+    {people || story.place || hadith ? (
+      <View style={{ gap: 6 }}>
+        {people ? <People people={story.people} {...(drawing || studio ? { tints, more } : {})} palette={palette} /> : null}
+        {story.place ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{story.place.value}</Text> : null}
+        {!main && place.length ? <SourceLine named={place} sources={place} palette={palette} /> : null}
+        {hadith ? <>
+          <SahihBab book={sahihIndex(hadith.book)} n={hadith.n} palette={palette} />
+          <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{main.cite}</Text>
+        </> : null}
+      </View>
+    ) : null}
     {story.ayat.map(ayat => (
       <Fragment key={ayat.from}>
         <CardWithRow uncapped="home" palette={palette}><StoryAyat ayat={ayat} palette={palette} alone /></CardWithRow>

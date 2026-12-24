@@ -35,18 +35,18 @@ function footOf(book: Book, state: BookState, editing: boolean, fasila: string |
   return fasila ? { text: fasila, fasila: true } : null;
 }
 
-export function BookCard({ book, palette, editing, fasila = null, width }: { book: Book; palette: Palette; editing: boolean; fasila?: string | null; width?: number }) {
+export function BookCard({ book, palette, editing, fasila = null }: { book: Book; palette: Palette; editing: boolean; fasila?: string | null }) {
   const state = bookState(book.id);
   const open = book.kind === 'hadith' ? () => goTo({ pathname: '/hadith-book', params: { book: book.id } })
     : book.kind === 'lexicon' && state === 'on' ? () => goTo('/lexicon')
     : isReaderBook(book.id) && state === 'on' ? () => goTo({ pathname: '/book', params: { id: book.id } }) : undefined;
   return (
     <Shelf palette={palette} label={book.title} onPress={editing ? undefined : open} leather={book.kind} cover={BOOK_COVERS[book.id]} by={book.by}
-      faded={state === 'off' && book.builtIn} foot={footOf(book, state, editing, fasila)} loading={state === 'downloading'} width={width} />
+      faded={state === 'off' && book.builtIn} foot={footOf(book, state, editing, fasila)} loading={state === 'downloading'} />
   );
 }
 
-const SHELF_GAP = 12;
+export const SHELF_GAP = 12;
 const ROW = 3;
 const WIDE_COVER = 150;
 
@@ -61,11 +61,15 @@ function ShelfFoot({ foot, palette }: { foot: NonNullable<Foot>; palette: Palett
   );
 }
 
-export function Shelf({ palette, label, onPress, leather, cover, by, foot = null, loading = false, faded = false, width }: { palette: Palette; label: string; onPress?: () => void;
-  leather: Leather; cover: readonly string[]; by: string; foot?: Foot; loading?: boolean; faded?: boolean; width?: number }) {
+export function useShelfRow() {
   const room = usePageWidth() - 32;
   const across = Math.max(ROW, Math.floor((room + SHELF_GAP) / (WIDE_COVER + SHELF_GAP)));
-  const side = width ?? Math.floor((room - SHELF_GAP * (across - 1)) / across);
+  return { across, side: Math.floor((room - SHELF_GAP * (across - 1)) / across) };
+}
+
+export function Shelf({ palette, label, onPress, leather, cover, by, foot = null, loading = false, faded = false }: { palette: Palette; label: string; onPress?: () => void;
+  leather: Leather; cover: readonly string[]; by: string; foot?: Foot; loading?: boolean; faded?: boolean }) {
+  const { side } = useShelfRow();
   return (
     <View style={{ width: side, direction: 'rtl' }}>
       <Cover label={label} onPress={onPress} lines={cover} under={by.replace(')', '').split(' (')} color={COVER_ART.leather[leather]} width={side} faded={faded} />
