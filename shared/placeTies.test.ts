@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ayatAt, peopleAt, type PlaceTies } from './placeTies';
+import { ayatAt, contested, peopleAt, tiesOfAyah, type PlaceTies } from './placeTies';
 
 const ref = (text: string) => ({ text, cite: 'الإتقان' });
 
 const ties: PlaceTies = {
+  within: [{ place: 'daraya', outer: 'damascus' }, { place: 'damascus', outer: 'al-sham' }],
   ayat: [
     { ayah: '16:126', place: 'uhud', refs: [ref('نزلت بأحد')] },
     { ayah: '16:127', place: 'uhud', refs: [ref('نزلت بأحد')] },
@@ -13,6 +14,7 @@ const ties: PlaceTies = {
   people: [
     { person: 'bilal', place: 'damascus', kind: 'DIED_AT', disputed: false, refs: [ref('توفي بدمشق')] },
     { person: 'bilal', place: 'daraya', kind: 'DIED_AT', disputed: false, refs: [ref('بداريا')] },
+    { person: 'bilal', place: 'aleppo', kind: 'DIED_AT', disputed: false, refs: [ref('بحلب')] },
     { person: 'bilal', place: 'daraya', kind: 'LIVED_AT', disputed: true, refs: [ref('نزل داريا')] },
     { person: 'bilal', place: 'hijaz', kind: 'ORIGIN', disputed: false, refs: [ref('أصله من الحجاز')] },
     { person: 'bilal', place: 'sarat', kind: 'ORIGIN', disputed: false, refs: [ref('من مولدي السراة')] },
@@ -30,6 +32,15 @@ describe('ayatAt', () => {
   });
 });
 
+describe('contested', () => {
+  it('is an ayah whose places come from different words, not one told with its place and its event', () => {
+    const both = ref('نزلت يوم الفتح في جوف الكعبة');
+    expect(contested(tiesOfAyah(ties, '2:196'))).toBe(true);
+    expect(contested([{ ayah: '4:58', place: 'al-kabah', refs: [both] }, { ayah: '4:58', event: { slug: 'fath-makkah', name: 'فتح مكة', kind: 'battle' }, refs: [both] }])).toBe(false);
+    expect(contested(tiesOfAyah(ties, '16:126'))).toBe(false);
+  });
+});
+
 describe('peopleAt', () => {
   it('marks a place of death as disputed when another place is told too', () => {
     expect(peopleAt(ties, 'damascus')).toEqual([{ kind: 'DIED_AT', rows: [{ person: 'bilal', disputed: true, refs: [ref('توفي بدمشق')] }] }]);
@@ -37,6 +48,12 @@ describe('peopleAt', () => {
 
   it('marks an origin as disputed when another origin is told too', () => {
     expect(peopleAt(ties, 'hijaz')).toEqual([{ kind: 'ORIGIN', rows: [{ person: 'bilal', disputed: true, refs: [ref('أصله من الحجاز')] }] }]);
+  });
+
+  it('does not mark a place of death when the other places told lie inside it', () => {
+    const syria = { ...ties, people: [...ties.people, { person: 'bilal', place: 'al-sham', kind: 'DIED_AT' as const, disputed: false, refs: [ref('مات بالشام')] }] };
+    const marked = (place: string) => peopleAt(syria, place).find(({ kind }) => kind === 'DIED_AT')?.rows[0].disputed;
+    expect([marked('al-sham'), marked('damascus')]).toEqual([false, true]);
   });
 
   it('marks living in a place as disputed only when its own report is', () => {

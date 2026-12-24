@@ -43,6 +43,7 @@ import { People } from '@/components/battles/BattleParts';
 import { drawnReport, reportHadith, revealedIn } from '@shared/stories/story';
 import { factSources } from '@shared/tarajim';
 import { placeOf } from '@shared/history';
+import { contested } from '@shared/placeTies';
 import { bookState } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
 import { openBookAt, openIntent, openMushaf, openProphetStory, openSahih, openTreesOf, goTo, openPerson, openPlace, openStory } from '@/lib/ways';
@@ -280,7 +281,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
       const refs = [...new Map(ties.flatMap(tie => tie.refs).map(ref => [ref.text, ref])).values()];
       const [place] = places;
       return (
-        <Part {...common} Icon={FEATURE_ICON.place} title={places.length ? 'أين نزلت' : 'متى نزلت'} sub={[...places, ...events].map(each => each.name).join(' · ')} press
+        <Part {...common} Icon={FEATURE_ICON.place} title={places.length ? 'أين نزلت' : 'متى نزلت'} sub={[...[...places, ...events].map(each => each.name), ...(contested(ties) ? ['على خلاف'] : [])].join(' · ')} press
           label={place ? `افتح ${place.name}` : ''} open={place && (() => openPlace(place.name))} source={sourcesOf(refs.map(citeSource))}>
           {refs.map(ref => <QuoteBar key={ref.text} pieces={[{ text: ref.text }]} size={17} palette={palette} />)}
         </Part>

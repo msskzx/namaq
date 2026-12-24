@@ -3,7 +3,7 @@ import type { LonLat } from './map';
 import { num } from '../quran/arabicNumber';
 import { nameSearch } from '../search/names';
 
-export type AppCite = { text: string; cite: string; url?: string };
+export type AppCite = { text: string; cite: string; url?: string; isnad?: string };
 export type AppReading = { text: string; refs: AppCite[] };
 export type AppCited<T> = { value: T; refs: AppCite[]; others?: AppReading[] };
 

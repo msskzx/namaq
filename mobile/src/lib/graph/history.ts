@@ -111,8 +111,9 @@ function lifeOf(events: GraphEvent[], stories: History['stories'], sources: Sour
 }
 
 const isTie = ({ kind }: { kind: string }) => kind === 'REVEALED_AT' || kind === 'REVEALED_DURING' || kind in PERSON_AT;
+const isInside = ({ kind }: { kind: string }) => kind === 'PART_OF';
 
-function tiesOf(edges: GraphEvent['links'], events: Map<string, GraphEvent>, sources: Sources): PlaceTies {
+function tiesOf(edges: GraphEvent['links'], events: Map<string, GraphEvent>, sources: Sources): Omit<PlaceTies, 'within'> {
   const ayat: PlaceTies['ayat'] = [];
   const people: PlaceTies['people'] = [];
   for (const { kind, source, target, evidence } of edges) {
@@ -148,6 +149,7 @@ export async function readHistory(db: GraphDb): Promise<History> {
     }
   }
   const ties = [...new Map([...records, ...locations].flatMap(each => each.links).filter(isTie).map(edge => [edge.id, edge])).values()];
+  const within = locations.flatMap(({ id, links }) => links.filter(isInside).flatMap(({ source, target }) => source === id ? [{ place: slug(source), outer: slug(target) }] : []));
   for (const edge of ties) for (const ref of edge.evidence) refs.add(ref);
   const mapped = [];
   for (const place of locations) {
@@ -173,7 +175,7 @@ export async function readHistory(db: GraphDb): Promise<History> {
   const byId = new Map(records.map(e => [e.id, e]));
   const years = (event: string) => sources.refs(byId.get(event)!.years.map(y => y.ref));
   const stories = selected.map(story => storyView(story, byId.get(story.event)!, person, years));
-  return { battles, stories, places, unpinned, placeTies: tiesOf(ties, byId, sources), life: lifeOf(records, stories, sources) };
+  return { battles, stories, places, unpinned, placeTies: { ...tiesOf(ties, byId, sources), within }, life: lifeOf(records, stories, sources) };
 }
 
 export async function loadHistory(db: GraphDb) {

@@ -130,7 +130,7 @@ export default function PlaceScreen() {
                         <Text style={{ flex: 1, color: palette.ink, fontSize: 18, textAlign: 'right' }}>{personName(who)}</Text>
                         {disputed && <Text style={{ color: palette.muted, fontSize: 14 }}>على خلاف</Text>}
                       </TapRow>
-                      {refs.map(ref => <QuoteBar key={ref.text} pieces={[{ text: ref.text }]} size={17} palette={palette} />)}
+                      {refs.map(ref => <QuoteBar key={`${ref.isnad} ${ref.text}`} isnad={ref.isnad} pieces={[{ text: ref.text }]} size={17} palette={palette} />)}
                       <Reference sources={sourcesOf(refs.map(citeSource))} palette={palette} />
                     </View>
                   );
