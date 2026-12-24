@@ -8,6 +8,11 @@
    "start": 2.5,
    "stop": 9.72,
    "darkInk": false,
+   "veil": [
+    36,
+    41,
+    44
+   ],
    "meanings": [
     {
      "ayah": 6,
@@ -23,6 +28,11 @@
    "start": 9.72,
    "stop": 16.43,
    "darkInk": false,
+   "veil": [
+    36,
+    41,
+    44
+   ],
    "meanings": [
     {
      "ayah": 7,
@@ -38,6 +48,11 @@
    "start": 16.43,
    "stop": 22.87,
    "darkInk": false,
+   "veil": [
+    36,
+    41,
+    44
+   ],
    "meanings": [
     {
      "ayah": 8,
@@ -53,6 +68,11 @@
    "start": 22.87,
    "stop": 30.39,
    "darkInk": false,
+   "veil": [
+    42,
+    37,
+    48
+   ],
    "meanings": [
     {
      "ayah": 9,
@@ -68,6 +88,11 @@
    "start": 30.39,
    "stop": 37.64,
    "darkInk": false,
+   "veil": [
+    24,
+    38,
+    75
+   ],
    "meanings": [
     {
      "ayah": 10,
@@ -83,6 +108,11 @@
    "start": 37.64,
    "stop": 43.63,
    "darkInk": false,
+   "veil": [
+    34,
+    42,
+    46
+   ],
    "meanings": []
   },
   {
@@ -91,7 +121,19 @@
    "start": 43.63,
    "stop": 50.43,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    25,
+    44,
+    59
+   ],
+   "meanings": [
+    {
+     "ayah": 12,
+     "word": 2,
+     "phrase": "سَبۡعٗا شِدَادٗا",
+     "meaning": "سبع سموات، في غاية القوة، والصلابة والشدة"
+    }
+   ]
   },
   {
    "from": 13,
@@ -99,6 +141,11 @@
    "start": 50.43,
    "stop": 57.65,
    "darkInk": false,
+   "veil": [
+    28,
+    43,
+    55
+   ],
    "meanings": [
     {
      "ayah": 13,
@@ -114,6 +161,11 @@
    "start": 57.65,
    "stop": 68.53,
    "darkInk": false,
+   "veil": [
+    34,
+    42,
+    48
+   ],
    "meanings": [
     {
      "ayah": 14,
@@ -135,6 +187,11 @@
    "start": 68.53,
    "stop": 74.25,
    "darkInk": false,
+   "veil": [
+    28,
+    43,
+    55
+   ],
    "meanings": []
   },
   {
@@ -143,6 +200,11 @@
    "start": 74.25,
    "stop": 82.05,
    "darkInk": false,
+   "veil": [
+    28,
+    43,
+    55
+   ],
    "meanings": [
     {
      "ayah": 16,

@@ -8,6 +8,7 @@ rm -rf "$work"
 mkdir -p "$work" "$app"
 
 node film.mjs "$story" scene "$work"
+node pages.mjs "$story" "$work.json"
 node describe.mjs "$story" "$work.json" "$cover"
 ffmpeg -v error -y -i "$work/$cover.jpg" -vf scale=720:-2 -q:v 5 "$app/$story.jpg"
 if [ ! -f "$app/$story.m4a" ]; then

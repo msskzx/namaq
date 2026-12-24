@@ -215,5 +215,30 @@
   "absent": [],
   "unstored": [],
   "findings": []
+ },
+ {
+  "book": "al-itqan-abu-al-fadl",
+  "input": "turath-11728",
+  "pages": 9,
+  "absent": [],
+  "unstored": [],
+  "findings": [
+   {
+    "page": "al-itqan-abu-al-fadl/v1/74",
+    "lacks": [],
+    "adds": [],
+    "differs": [
+     "واتقوا | اتقوا"
+    ]
+   },
+   {
+    "page": "al-itqan-abu-al-fadl/v1/76",
+    "lacks": [],
+    "adds": [],
+    "differs": [
+     "السابعة | السابقة"
+    ]
+   }
+  ]
  }
 ]

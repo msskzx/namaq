@@ -9,6 +9,11 @@
    "start": 2.5,
    "stop": 11,
    "darkInk": false,
+   "veil": [
+    27,
+    39,
+    49
+   ],
    "meanings": []
   },
   {
@@ -18,7 +23,19 @@
    "start": 12.3,
    "stop": 26.13,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    27,
+    39,
+    49
+   ],
+   "meanings": [
+    {
+     "ayah": 42,
+     "word": 10,
+     "phrase": "فِي مَعۡزِلٖ",
+     "meaning": "مبتعدا"
+    }
+   ]
   },
   {
    "from": 43,
@@ -27,6 +44,11 @@
    "start": 26.13,
    "stop": 46.29,
    "darkInk": false,
+   "veil": [
+    27,
+    38,
+    49
+   ],
    "meanings": [
     {
      "ayah": 43,
@@ -49,6 +71,11 @@
    "start": 47.49,
    "stop": 55.52,
    "darkInk": false,
+   "veil": [
+    28,
+    40,
+    51
+   ],
    "meanings": []
   },
   {
@@ -58,6 +85,11 @@
    "start": 56.82,
    "stop": 72.64,
    "darkInk": false,
+   "veil": [
+    32,
+    42,
+    51
+   ],
    "meanings": [
     {
      "ayah": 44,
@@ -80,6 +112,11 @@
    "start": 74.04,
    "stop": 88.19,
    "darkInk": false,
+   "veil": [
+    32,
+    42,
+    49
+   ],
    "meanings": [
     {
      "ayah": 44,

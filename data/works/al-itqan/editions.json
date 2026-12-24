@@ -1,0 +1,22 @@
+{
+  "editions": [
+    {
+      "slug": "itqan-hayah-1394-abu-al-fadl",
+      "work": "al-itqan",
+      "publisher": "al-hayah-al-misriyyah-al-ammah-lil-kitab",
+      "editors": [
+        "muhammad-abu-al-fadl-ibrahim"
+      ],
+      "printing": "1394-1974"
+    }
+  ],
+  "witnesses": [
+    {
+      "slug": "al-itqan-abu-al-fadl",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "vowelled": true,
+      "hasFootnotes": false,
+      "checkedAgainstPrint": false
+    }
+  ]
+}

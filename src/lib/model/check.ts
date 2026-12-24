@@ -1,16 +1,16 @@
 // docs/plans/data-model/plan.md, sections 2.3 to 2.7
 import { existsSync } from 'node:fs';
-import surahs from '@shared/data/quran/surahs.json';
 import { join } from 'node:path';
 import { predicateMetadata } from '../glossary/generated';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
+import { ayatIn } from './ayat';
 import { dateParts, dateReaders, isCount, readYearHeading } from './dateReader';
 import { kinKindOf } from './kin';
 import { locateSpanRecord, runsOn } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
 import { splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
-import { eventKinds, isFate, isPlaceTie, ofBattle, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
+import { eventKinds, isAyahTie, isFate, isPlaceTie, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
 
 type Placed = ReturnType<typeof locateSpanRecord>;
 const holds = (outer: Placed, inner: Placed) => outer.key === inner.key && outer.start <= inner.start && inner.end <= outer.end;
@@ -353,16 +353,17 @@ function checkUnit(
     const owner = `identification ${identification.id}`;
     const mention = file.mentions.find((m) => m.id === identification.mention);
     if (!mention) fail(`${owner}: unknown mention`);
-    const targets = [identification.agent, identification.event, identification.place].filter((t) => t !== undefined);
+    const targets = [identification.agent, identification.event, identification.place, identification.ayat].filter((t) => t !== undefined);
     const target = targets[0];
-    if (targets.length > 1) fail(`${owner}: names more than one of an agent, an event and a place`);
-    else if (!target?.trim()) fail(`${owner}: no agent, event or place`);
+    if (targets.length > 1) fail(`${owner}: names more than one of an agent, an event, a place and an ayah`);
+    else if (!target?.trim()) fail(`${owner}: no agent, event, place or ayah`);
     if (identification.place !== undefined && !places?.has(identification.place)) {
       fail(`${owner}: no place "${identification.place}" in the catalog`);
     }
     if (identification.event !== undefined && !events?.has(identification.event)) {
       fail(`${owner}: no battle or event "${identification.event}" in the catalog`);
     }
+    if (identification.ayat !== undefined && !ayatIn(identification.ayat)) fail(`${owner}: ${identification.ayat} is not in the mushaf`);
     const twin = file.identifications.find(
       (i) =>
         i.id < identification.id &&
@@ -370,6 +371,7 @@ function checkUnit(
         i.agent === identification.agent &&
         i.event === identification.event &&
         i.place === identification.place &&
+        i.ayat === identification.ayat &&
         i.status !== 'REJECTED' &&
         identification.status !== 'REJECTED',
     );
@@ -456,12 +458,14 @@ function checkUnit(
       else oneOf(`${owner} office kind`, value.classified, officeKinds);
     }
     if ('object' in value) {
-      const takes =
-        assertion.predicate === 'event.place' || isPlaceTie(assertion.predicate) ? 'place' : ofBattle(assertion.predicate) ? 'event' : 'agent';
+      const target = predicateMetadata[assertion.predicate];
+      const to: readonly string[] = 'to' in target ? target.to : [];
+      const takes = to.includes('PLACE') ? 'place' : to.includes('EVENT') ? 'event' : 'agent';
       const named = file.identifications.filter((i) => i.mention === value.object && i.status !== 'REJECTED');
-      const wrong = (['agent', 'event', 'place'] as const).find((kind) => kind !== takes && named.some((i) => i[kind] !== undefined));
+      const wrong = (['agent', 'event', 'place', 'ayat'] as const).find((kind) => kind !== takes && named.some((i) => i[kind] !== undefined));
       if (wrong) fail(`${owner}: the object of ${assertion.predicate} must be identified as ${takes}, not ${wrong}`);
       if (takes === 'place' && !named.some((i) => i.place !== undefined)) fail(`${owner}: its object is not identified as a place`);
+      if (isAyahTie(assertion.predicate) && takes === 'event' && !named.some((i) => i.event !== undefined)) fail(`${owner}: its object is not identified as an event`);
     }
     const definition = predicateMetadata[assertion.predicate];
     if ('values' in definition) {
@@ -477,7 +481,12 @@ function checkUnit(
       fail(`${owner}: ${assertion.predicate} needs a subject identified as a place`);
     if (!ofEvent && subjects.some((i) => i.event !== undefined)) fail(`${owner}: the subject is identified as an event`);
     if (ofEvent && !subjects.some((i) => i.event !== undefined)) fail(`${owner}: ${assertion.predicate} needs a subject identified as an event`);
-    if (ofEvent || isPlaceTie(assertion.predicate)) for (const id of silentOn(assertion)) fail(`${owner}: it rests on ${id}, which does not say it`);
+    const ofAyah = isAyahTie(assertion.predicate);
+    if (!ofAyah && subjects.some((i) => i.ayat !== undefined)) fail(`${owner}: the subject is identified as an ayah`);
+    if (ofAyah && !subjects.some((i) => i.ayat !== undefined)) fail(`${owner}: ${assertion.predicate} needs a subject identified as an ayah`);
+    if (ofAyah && !('object' in value)) fail(`${owner}: ${assertion.predicate} needs its place or event as an identified mention`);
+    if (ofAyah) for (const id of silentOn(assertion, assertion.subject)) fail(`${owner}: it rests on ${id}, which does not quote its ayah`);
+    if (ofEvent || ofAyah || isPlaceTie(assertion.predicate)) for (const id of silentOn(assertion)) fail(`${owner}: it rests on ${id}, which does not say it`);
     if (isPlaceTie(assertion.predicate) && from.includes('PLACE'))
       for (const id of silentOn(assertion, assertion.subject)) fail(`${owner}: it rests on ${id}, which does not name its first place`);
     if ((assertion.predicate === 'event.place' || isPlaceTie(assertion.predicate)) && !('object' in value)) fail(`${owner}: ${assertion.predicate} needs its place as an identified mention`);
@@ -613,10 +622,7 @@ function checkEventLinks(folders: WorkFolder[], issues: string[]) {
   }
 }
 
-const isAyah = (key: string) => {
-  const [, surah, ayah] = /^(\d+):(\d+)$/.exec(key)?.map(Number) ?? [];
-  return surah >= 1 && ayah >= 1 && ayah <= (surahs[surah - 1]?.numberOfAyat ?? 0);
-};
+const isAyah = (key: string) => !key.includes('-') && !!ayatIn(key);
 
 /** Places that lie inside each other in a loop. A DISPUTED view may contradict another scholar's, so it closes no loop. */
 function checkPlaceLoops(folders: WorkFolder[], issues: string[]) {

@@ -8,7 +8,7 @@ const scholar = { reviewer: 'test-scholar', qualification: 'test', date: '2026-0
 
 function setup() {
   const folders = loadModel('.');
-  const folder = folders[0];
+  const folder = folders.find((each) => each.work.slug === 'siyar-alam-al-nubala')!;
   const file = folder.units.find((u) => u.unit.id === 'siyar-v4-3-az-zubayr')!;
   const review = (id: string): ReviewRecord => ({
     record: id,
@@ -95,7 +95,7 @@ describe('selectForProd', () => {
     expect(
       selectForProd(
         folders,
-        [{ ...rejected, revision: revisionOf(folders[0], file, file.assertions[0], '.') }],
+        [{ ...rejected, revision: revisionOf(folders.find((each) => each.work.slug === 'siyar-alam-al-nubala')!, file, file.assertions[0], '.') }],
         '.',
       ),
     ).toEqual([]);

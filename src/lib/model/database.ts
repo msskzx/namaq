@@ -53,9 +53,9 @@ CREATE TABLE statement_span (unit TEXT NOT NULL, statement TEXT NOT NULL, span T
   ${inUnit('statement', 'statement')}, ${inUnit('span', 'span')});
 CREATE TABLE mention (unit TEXT NOT NULL, id TEXT NOT NULL, parent TEXT NOT NULL, role TEXT NOT NULL ${among('role', mentionRoles)},
   PRIMARY KEY (unit, id), ${inUnit('parent', 'span')});
-CREATE TABLE identification (unit TEXT NOT NULL, id TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT REFERENCES agent, event TEXT REFERENCES event, place TEXT REFERENCES place,
+CREATE TABLE identification (unit TEXT NOT NULL, id TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT REFERENCES agent, event TEXT REFERENCES event, place TEXT REFERENCES place, ayat TEXT,
   status TEXT NOT NULL ${among('status', identificationStatuses)}, PRIMARY KEY (unit, id), ${inUnit('mention', 'mention')},
-  CHECK ((agent IS NOT NULL) + (event IS NOT NULL) + (place IS NOT NULL) = 1));
+  CHECK ((agent IS NOT NULL) + (event IS NOT NULL) + (place IS NOT NULL) + (ayat IS NOT NULL) = 1));
 CREATE TABLE standing_referent (unit TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT NOT NULL REFERENCES agent, UNIQUE (unit, mention), ${inUnit('mention', 'mention')});
 CREATE TABLE identification_basis (unit TEXT NOT NULL, identification TEXT NOT NULL, span_unit TEXT NOT NULL, span TEXT NOT NULL,
   role TEXT NOT NULL ${among('role', basisRoles)}, ${inUnit('identification', 'identification')},
@@ -211,8 +211,8 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
         if (agent) add('standing_referent', { unit, mention: mention.id, agent });
       }
       for (const identification of file.identifications) {
-        const { id, mention, agent, event, place, status } = identification;
-        add('identification', { unit, id, mention, agent, event, place, status });
+        const { id, mention, agent, event, place, ayat, status } = identification;
+        add('identification', { unit, id, mention, agent, event, place, ayat, status });
         for (const basis of identification.basis) {
           const ref = splitRef(basis.span);
           add('identification_basis', { unit, identification: id, span_unit: ref.unit ?? unit, span: ref.span, role: basis.role });
