@@ -26,12 +26,16 @@ jobs:
           if [ -n "$files" ] && [ -z "$others" ]; then echo docs-only=true >> "$GITHUB_OUTPUT"; fi
 
   checks:
-    needs: [changes, phone-content]
+    needs: [changes, graph, phone-content]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
       SCOPE: ${{ needs.changes.outputs.docs-only == 'true' && 'docs' || (github.base_ref || github.ref_name) == 'main' && 'app' || 'full' }}
     steps:
+      - run: |
+          test "${{ needs.changes.result }}" = success
+          test "${{ needs.graph.result }}" = "${{ env.SCOPE == 'docs' && 'skipped' || 'success' }}"
+          test "${{ needs.phone-content.result }}" = "${{ env.SCOPE == 'docs' && 'skipped' || 'success' }}"
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -104,7 +108,7 @@ jobs:
       - run: npm ci && npm run typecheck
         working-directory: party
 
-  phone-content:
+  graph:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
@@ -125,6 +129,25 @@ jobs:
       - run: npm run graph:typecheck
       - run: npm run graph:lint
       - run: npm run graph:test
+
+  phone-content:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/inputs
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}
+          restore-keys: pinned-inputs-
+      - run: npm run graph:ingest
       - run: npm run graph:build -- --target=phone --offline --frozen-lock
       - run: npm run graph:test-phone
       - uses: actions/upload-artifact@v4
