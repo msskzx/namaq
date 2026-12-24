@@ -24,7 +24,7 @@ import { findPerson, searchPeople } from '@/lib/tarajim';
 import PersonCards from '@/components/tarajim/PersonCards';
 import { plainName } from '@shared/quran/balaghaTerms';
 import { fortyFound } from '@/lib/hadithSearch';
-import { useSearch } from '@/lib/hooks/useSearch';
+import { useTextSearch } from '@/lib/hooks/useSearch';
 import { fortyCollection, fortyEntry } from '@/lib/hadith';
 import { FortyHadith } from '@/components/FortyHadith';
 import { NasabTree } from '@/components/NasabTree';
@@ -85,7 +85,7 @@ function TermsLook({ names, mark, palette }: { names: string[]; mark?: string; p
 
 function HadithLook({ mark, palette }: { mark?: number; palette: Palette }) {
   const [query, setQuery] = useState('');
-  const found = useSearch(query, fortyFound).found ?? fortyCollection().entries;
+  const found = useTextSearch(query, fortyFound).found ?? fortyCollection().entries;
   const [open, setOpen] = useState(mark);
   const entry = open !== undefined ? fortyEntry(open) : undefined;
   if (entry) return (

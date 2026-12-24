@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { reportError } from '@shared/errors';
+import { onlyWaits } from '@shared/search/words';
 import { useDebounced } from './useDebounced';
 
 const SETTLE_MS = 150;
@@ -18,3 +19,5 @@ export function useSearch<T>(typed: string, search: (query: string) => Promise<T
   const shown = query ? last : null;
   return { query: shown?.query ?? '', found: shown?.found ?? null, waiting: query !== (shown?.query ?? '') };
 }
+
+export const useTextSearch = <T>(typed: string, search: (query: string) => Promise<T>) => useSearch(onlyWaits(typed) ? '' : typed, search);

@@ -15,7 +15,7 @@ import { SahihKitabList, SahihShape } from '@/components/Sahih';
 import Card from '@/ui/Card';
 import Empty from '@/ui/Empty';
 import { fortyFound, kitabsHolding } from '@/lib/hadithSearch';
-import { useSearch } from '@/lib/hooks/useSearch';
+import { useTextSearch } from '@/lib/hooks/useSearch';
 import { FortyCard } from '@/components/FortyCard';
 
 export default function HadithBookScreen() {
@@ -30,7 +30,7 @@ export default function HadithBookScreen() {
   const [, setSeen] = useState(0);
   useFocusEffect(useCallback(() => { setSeen(was => was + 1); }, []));
   const search = useCallback(async (typed: string) => (isSahihSlug(slug) ? { kitabs: await kitabsHolding(slug, typed) } : { forty: await fortyFound(typed) }), [slug]);
-  const searched = useSearch(query, search).found;
+  const searched = useTextSearch(query, search).found;
   const found = searched?.kitabs;
   const forty = searched?.forty ?? fortyCollection().entries;
   const title = sahih?.title ?? fortyCollection().books.nawawi.title;

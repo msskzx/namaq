@@ -15,7 +15,7 @@ import { useLoaded } from './useLoaded';
 import { useNow } from './useNow';
 import { useOnChange } from './useOnChange';
 import { useOnLeave } from './useOnLeave';
-import { useSearch } from './useSearch';
+import { useSearch, useTextSearch } from './useSearch';
 import { useWindowEvent } from './useWindowEvent';
 import { useWhileOpen } from './useWhileOpen';
 import { SCROLL_QUIET_MS, useWebScrollEnd } from './useWebScrollEnd';
@@ -356,6 +356,20 @@ describe('useSearch', () => {
     wait(150);
     view.rerender({ typed: 'نوح' });
     expect(view.seen.current).toEqual({ query: '', found: null, waiting: true });
+  });
+
+  it('leaves the page as it is while a text search has only a first letter or the article, and still opens a typed number', async () => {
+    const search = async (query: string) => query;
+    const view = mount(({ typed }: { typed: string }) => useTextSearch(typed, search), { typed: 'ا' });
+    for (const typed of ['ا', 'ال']) {
+      view.rerender({ typed });
+      wait(150);
+      expect(view.seen.current).toEqual({ query: '', found: null, waiting: false });
+    }
+    view.rerender({ typed: '7' });
+    wait(150);
+    await act(async () => {});
+    expect(view.seen.current.found).toBe('7');
   });
 });
 

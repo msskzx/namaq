@@ -20,7 +20,7 @@ import { useTabRetap } from '@/lib/tabRetap';
 import { fortyCollection } from '@/lib/hadith';
 import { sahihIndex, SAHIH_SLUGS, lastRead, useLinkedHadith, type LastRead } from '@/lib/sahih';
 import { hadithFound, type BabHit, type ReportHit } from '@/lib/hadithSearch';
-import { useSearch } from '@/lib/hooks/useSearch';
+import { useTextSearch } from '@/lib/hooks/useSearch';
 import { SahihShape } from '@/components/Sahih';
 import { babWords, openingWords } from '@shared/hadith/reportText';
 import type { Passage } from '@shared/bookText';
@@ -114,7 +114,7 @@ export default function HadithScreen() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useTabRetap('hadith', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const [query, setQuery] = useState('');
-  const { query: typed, found } = useSearch(query, hadithFound);
+  const { query: typed, found, waiting } = useTextSearch(query, hadithFound);
   const [picked, setPicked] = useState<{ typed: string; key: Found } | null>(null);
   const lists = found ? ([
     { key: 'hadith', label: `الأحاديث ${num(found.hadith.length)}`, size: found.hadith.length },
@@ -151,7 +151,7 @@ export default function HadithScreen() {
               {!found.hadith.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
             </>}
           </Animated.View>
-        </> : query.trim() ? <LoadingDots label="يبحث في الصحيحين" /> : <>
+        </> : waiting ? <LoadingDots label="يبحث في الصحيحين" /> : <>
           {read && <ContinueCard read={read} palette={palette} />}
           {SAHIH_SLUGS.map((slug, i) => (
             <Card key={slug} palette={palette}>

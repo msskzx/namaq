@@ -4,6 +4,7 @@ import { Text } from '@/ui/Text';
 import { ayatCount, num } from '@shared/quran/arabicNumber';
 import { juzGroups, matchesSurah, parseReference, type IndexSurah } from '@shared/quran/juzIndex';
 import { searchable } from '@shared/quran/searchText';
+import { onlyWaits } from '@shared/search/words';
 import { ayahKeysFound, litAyah } from '@/lib/ayahSearch';
 import { GESTURES, MODE_ACTIONS, readGestures, serverGestures, setGesture, subscribeGestures, type Gesture, type GestureAction, type ReaderMode } from '@shared/readerGestures';
 import Sheet from '@/ui/Sheet';
@@ -98,7 +99,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
             <Text style={{ color: palette.ink, fontSize: 16 }}>افتح {name(reference.surah)} {num(reference.ayah)}</Text>
           </Pressable>
         )}
-        {query.trim() && rows.length === 0 && !waiting && <Empty text="لا توجد سورة ولا آية بهذا النص." palette={palette} />}
+        {query.trim() && rows.length === 0 && !waiting && !onlyWaits(query) && <Empty text="لا توجد سورة ولا آية بهذا النص." palette={palette} />}
       </View>
       <FlatList data={rows} keyExtractor={row => (row.kind === 'count' ? row.kind : row.kind === 'juz' ? `j${row.juz}` : row.kind === 'surah' ? `s${row.number}-${row.from}` : `a${row.key}`)}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={30} style={{ flex: 1 }}

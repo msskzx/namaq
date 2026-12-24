@@ -24,7 +24,7 @@ import ZoomOpen from '@/ui/ZoomOpen';
 import type { Palette } from '@/lib/theme';
 import { lastOpened } from '@/lib/sahih';
 import { babsFound } from '@/lib/hadithSearch';
-import { useSearch } from '@/lib/hooks/useSearch';
+import { useTextSearch } from '@/lib/hooks/useSearch';
 import { openBab, openKitab, sahihWay } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 
@@ -194,7 +194,7 @@ export function SahihLook({ book, mark, palette }: { book: SahihIndex; mark?: nu
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<number | undefined>();
   const search = useCallback(async (typed: string) => (await babsFound(typed)).filter(hit => hit.book === book.slug), [book.slug]);
-  const { found } = useSearch(query, search);
+  const { found } = useTextSearch(query, search);
   return (
     <View style={{ gap: 12 }}>
       <SearchField palette={palette} label={`ابحث في أبواب ${book.title}`} placeholder="ابحث بكلمات من الباب" value={query} onChangeText={setQuery} />

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, View } from 'react-native';
 import { SURAHS, type SurahRow } from '@shared/quran/ayatList';
+import { onlyWaits } from '@shared/search/words';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -34,7 +35,7 @@ export default function AyatScreen() {
       <FlatList ref={list} data={rows} keyExtractor={row => (row.kind === 'surah' ? `s${row.surah.number}` : row.key)} initialNumToRender={16} windowSize={7}
         onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: topSpace, paddingBottom: bottom }}
-        ListEmptyComponent={<Empty text="لا توجد نتيجة مطابقة." palette={palette} />}
+        ListEmptyComponent={onlyWaits(query) ? undefined : <Empty text="لا توجد نتيجة مطابقة." palette={palette} />}
         renderItem={({ item }) => (item.kind === 'surah'
           ? <SurahListRow surah={item.surah} onOpen={() => openSurah(item.surah.number)} palette={palette} />
           : <AyahListRow ayahKey={item.key} named palette={palette} />)} />

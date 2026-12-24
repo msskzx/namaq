@@ -12,7 +12,7 @@ import { usePalette } from '@/lib/theme';
 import { back } from '@/lib/ways';
 import { surahName } from '@shared/quran/surahNames';
 import { surahAyatFound } from '@/lib/ayahSearch';
-import { useSearch } from '@/lib/hooks/useSearch';
+import { useTextSearch } from '@/lib/hooks/useSearch';
 import { AyahListRow } from '@/components/AyahListRow';
 
 export default function AyatSurahScreen() {
@@ -38,7 +38,7 @@ function SurahAyat({ surah }: { surah: SurahRow }) {
   const list = useRef<ComponentRef<typeof FlatList<string>>>(null);
   const top = useRef(0);
   const [query, setQuery] = useState('');
-  const { found } = useSearch(query, useCallback((typed: string) => surahAyatFound(surah.number, typed), [surah.number]));
+  const { found } = useTextSearch(query, useCallback((typed: string) => surahAyatFound(surah.number, typed), [surah.number]));
   const all = useMemo(() => surahAyat(surah.number).map(ayah => ayah.key), [surah.number]);
   const keys = found ?? all;
   return (
