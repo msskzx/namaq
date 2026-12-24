@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { num } from '@shared/quran/arabicNumber';
 import { prophetName, type Prophet } from '@shared/quran/prophets';
+import type { QuizSource } from '@shared/quiz/sources';
 import { storyMeanings } from '@shared/quran/prophets/meanings';
 import type { ToldScene, ToldStory } from '@shared/quran/prophets/told';
 import { Text } from '@/ui/Text';
@@ -11,21 +12,23 @@ import { COLUMN } from '@/ui/column';
 import Button from '@/ui/Button';
 import { StandardButton } from '@/ui/IconButton';
 import Pager from '@/ui/Pager';
+import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import StepBar from '@/ui/StepBar';
 import { dark, DRAWN_ART, ForcePalette } from '@/lib/theme';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { prophetWay, goTo } from '@/lib/ways';
 import AyahSheet, { type AyahSheetOpen } from '../AyahSheet';
-import SceneMeanings from '../scenes/SceneMeanings';
+import SceneMeanings, { meaningSources, quietInk, SCENE_ZOOM } from '../scenes/SceneMeanings';
 import Veil from '../scenes/Veil';
 import PictureBand from './PictureBand';
 import { sceneName, scenePicture } from './pictures';
 import { explainName, placeName, SceneAyat, SceneSheet, sceneTitle } from './SceneText';
 
 const HEAD = 84;
-const ZOOM = 1.2;
 
-function ScenePage({ slug, scene, onWord }: { slug: string; scene: ToldScene; onWord: (at: AyahSheetOpen) => void }) {
+const meaningsOf = (scene: ToldScene) => storyMeanings(scene.ayat, ayahMushafWords);
+
+function ScenePage({ slug, scene, books, onWord }: { slug: string; scene: ToldScene; books: QuizSource[]; onWord: (at: AyahSheetOpen) => void }) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const picture = scenePicture(slug, scene);
@@ -36,9 +39,10 @@ function ScenePage({ slug, scene, onWord }: { slug: string; scene: ToldScene; on
         <View style={{ paddingTop: insets.top + HEAD + 24, paddingBottom: 14 }}>
           <Veil tone={picture.tone} palette={dark} />
           <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 28, gap: 14 }}>
-            <SceneAyat ayat={scene.ayat} color={DRAWN_ART.onDark} center zoom={ZOOM} />
+            <SceneAyat ayat={scene.ayat} color={DRAWN_ART.onDark} center zoom={SCENE_ZOOM} />
             <Text style={{ color: DRAWN_ART.onDarkQuiet, fontSize: 16, textAlign: 'center' }}>{placeName(scene.ayat)}</Text>
-            <SceneMeanings meanings={storyMeanings(scene.ayat, ayahMushafWords)} darkInk={false} onOpen={onWord} />
+            <SceneMeanings meanings={meaningsOf(scene)} darkInk={false} onOpen={onWord} />
+            <SourceLine sources={sourcesOf(books)} palette={{ ...dark, muted: quietInk(false) }} />
           </View>
         </View>
       </ScrollView>
@@ -55,7 +59,7 @@ export default function ProphetScenes({ prophet, story: { scenes }, start }: { p
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: DRAWN_ART.black }}>
-        <Pager data={scenes} index={at} onIndex={setAt} keyOf={sceneName} renderPage={scene => <ScenePage slug={slug} scene={scene} onWord={setWord} />} />
+        <Pager data={scenes} index={at} onIndex={setAt} keyOf={sceneName} renderPage={scene => <ScenePage slug={slug} scene={scene} books={scene === scenes.at(-1) ? meaningSources(scenes.flatMap(meaningsOf)) : []} onWord={setWord} />} />
         <View style={{ position: 'absolute', top: insets.top + 4, left: 16, right: 16 }}>
           <StepBar count={scenes.length} at={at} done={i => i <= at} onStep={setAt} label={i => `المشهد ${num(i + 1)}: ${sceneTitle(scenes[i])}`} palette={dark} tone={DRAWN_ART.onDark} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
