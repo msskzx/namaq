@@ -13,7 +13,7 @@ picture, its title from the ayah, the surah and ayah, under التفسير; «ا
 `DarkSeaCard` from `components/DarkSea`, the list's own card; for «الرحمن» its first page and al-Sa'di's line, `RahmanCard`
 from `components/RahmanScene`, sharing that page), saved and forgotten
 ayat, surah openings, a balagha term (من مصطلحات البلاغة: its name, its definition in the scholar's words and one of
-al-Suyuti's examples, opening the term's page in «مصطلحات البلاغة»; `TermPost`), a battle's moment (من غزوة …, opening the battle's page), a sira story (من قصص السيرة, its first report with
+al-Suyuti's examples, opening the term's page in «مصطلحات البلاغة»; `TermPost`), a battle's moment (من غزوة …, opening the battle's page), a sira story (من قصص السيرة, its chapter's picture in the head's circle, its first report with
 the ayat folded under it, opening the story's page), one of al-Nawawi's Forty (من الحديث, his text for an entry he takes whole
 from the Sahihayn, opening the hadith's page; `HadithPost`), a passage of Ibn Rajab's
 commentary (من شرح ابن رجب, a paragraph where he explains a phrase of one of those hadith, opening the hadith's page;
@@ -34,9 +34,12 @@ definition with its name hidden, four terms to pick from, each choice linking to
 directly or through one parent, child, spouse or sibling (`pairTie` in `shared/tarajimGraph.ts`), and says that tie in a
 line above the question so the reader knows why the two are asked together (owner, 2026-12-18); في أي سنة كان؟, `shared/quiz/life.ts`:
 the year of an event or story of someone's «حياته», or of a person's death (battles are the sira quiz's); two years where
-the sources give two, the wrong choices of the same shape and none near; the look-up his timeline; أكمل النسب,
+the sources give two, the wrong choices of the same shape, from the five nearest years: 2 or more away for an event, as the sira quiz does, 4 or more for a death, since the
+books often differ there by a year or more (owner, 2026-12-23); the look-up his timeline; أكمل النسب,
 `shared/quiz/nasabFill.ts`: a person's nasab as boxes, every other one blank, one blank asked at a time from other fathers
-the entries name, of the answer's shape; the look-up the nasab written out), بمَ لُقّب؟ and ما كنيته؟ (each its own interest), أسماء النبي ﷺ (several right choices, under السيرة), and the three hadith questions (من راوي الحديث؟, أكمل الحديث and من حدّث به؟; «من أخرجه؟» waits on branch `release-2` until more books give it real choices: al-Bukhari's chain
+the entries name, of the answer's shape; the look-up the nasab written out), مجموعات الصحابة (`shared/quiz/groups.ts`, owner 2026-12-23: pick every one of the Ten promised Paradise,
+of the Mothers of the Believers or of the Prophet's daughters ﷺ among six names, and put the four caliphs in order. A group is asked only while the app
+holds all of it, `TITLE_COUNTS` in `shared/peopleCards.ts`; the look-up the group's list, and for the caliphs each one's page), بمَ لُقّب؟ and ما كنيته؟ (each its own interest), أسماء النبي ﷺ (several right choices, under السيرة), and the three hadith questions (من راوي الحديث؟, أكمل الحديث and من حدّث به؟; «من أخرجه؟» waits on branch `release-2` until more books give it real choices: al-Bukhari's chain
 with one narrator left out, the wrong choices narrators of other chains named nowhere in this hadith's records;
 `shared/quiz/hadith.ts`), في أيّ كتاب؟ (`shared/quiz/sahih.ts`: a bab heading of either Sahih and the kitab it stands in), and أكمل الذكر
 (`shared/quiz/adhkar.ts`: a text dhikr of the adhkar page with its last clause or last three words hidden, the wrong choices the
@@ -91,8 +94,8 @@ phone only (`PHONE_ONLY_KINDS`), lists and rules in `shared/peopleCards.ts`:
   al-Ma'ad 1/101), those words go on that book's line in the references instead, so the card keeps the home layout
   (owner, 2026-11-22; `RING_NOTES`). A ring whose names do not fit the phone's width is not shown.
 
-Inside an interest, a drawn card and a text card take turns (`DRAWN_KINDS` in `shared/interests.ts`, `slotOf` in
-`shared/homeFeed.ts`). These cards add no quiz kind: their questions already exist («أين يلتقي النسبان؟», «ما صلته به؟»).
+Inside an interest, a drawn card and a text card take turns (`DRAWN_KINDS` in `shared/interests.ts`, `feedRounds` in
+`shared/feedPlan.ts`). These cards add no quiz kind: their questions already exist («أين يلتقي النسبان؟», «ما صلته به؟»).
 
 لقب وصاحبه (`LaqabPost`, interest «الألقاب»; owner picked ج 2026-12-05): the person page's name head (`PersonNames`), a chip
 per laqab of theirs (the card's own one chosen, the others switch it), and al-Dhahabi's sentences that give the chosen laqab
@@ -143,12 +146,28 @@ Khaldun names the sciences («السيرة والتاريخ» and some chips are
 A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same PR, with its item list in `LIST_OF`
 (`mobile/src/components/HomeFeed.tsx`).
 
-- A round (`feedRound` in `shared/homeFeed.ts`) has one card from each interest picked (all when none is), content and
-  questions taking turns, never two questions side by side, the order turning with the day. With «فاجئني من غير اهتماماتي»
-  (on by default) one card a round comes from an interest not picked, with «أضفه».
-- Only three open rules move a card up: what is picked, a question answered wrong comes back after the ayah rests
-  (`shared/quiz/missedQuestions.ts`), and a story opened goes on from where it stopped. Nothing is learned from taps.
-- Every card walks its own list with what was seen (`shared/feedSeen.ts`), so a card is new until the list is done.
+- A round (`feedRounds` in `shared/feedPlan.ts`) has one card from each interest picked (all when none is), content and
+  questions taking turns, never two questions side by side and never one interest twice in a row. Each place goes to the
+  interest whose cards (or questions) the reader has waited longest for, and inside it to the kind that waited longest.
+  The day only breaks ties. So a reader who sees a few cards a day still meets every kind of every interest picked. With
+  «فاجئني من غير اهتماماتي» (on by default) one card a round comes from an interest not picked, with «أضفه».
+  A kind whose book the reader hid takes no place (`drawable` in `mobile/src/components/HomeFeed.tsx`). A kind with
+  nothing to draw today gives up its turn once the reader passes its place.
+- A card counts as seen, and its kind as shown, after one second on the screen with at least half of it showing, or half
+  the screen filled by it (`shared/onScreen.ts`, `useSeenOnScreen`). A card that was only drawn below the screen does not
+  count. The order and the items are read once a visit, so nothing moves under the reader.
+- Only three open rules move a card up: what is picked, a question answered wrong comes back, and a story opened goes on
+  from where it stopped, also after the app is closed (`feed-opened` in `shared/feedSeen.ts`). Nothing is learned from
+  taps.
+- A question answered wrong is due the next day and takes the first place a question can have. Each right answer when it
+  is due makes the rest longer (1, 3, 7, then 30 days), and after the last one it is gone. A wrong answer starts the rests
+  again, and a right answer before the day it is due changes nothing (`shared/quiz/missedQuestions.ts`).
+- A dhikr whose only occasions are waking, the morning, the evening or sleep comes in its time: by the prayer times of the
+  reader's place, or by the clock when no place is set (`shared/adhkarTime.ts`). Every other dhikr comes at any hour.
+- Every card walks its own list with what was seen (`shared/feedSeen.ts`), so a card is new until the list is done. Then the
+  item seen longest ago comes first.
+- The feed stops preparing cards and questions when the reader leaves the home page, and goes on when the reader comes
+  back (`homeGate`, a gate of `mobile/src/lib/idle.ts`), so the next page does not wait for it.
 - Each card's row under it (owner 2026-11-20, like an Instagram post; the rule is in docs/ship-checklist.md section 4)
   holds, from the right, the button that opens the item in its own reader, the card's tools, «احفظ» (a `card:` bookmark,
   shown in the library and among the saved cards) and share; a «⋯» alone at the left opens a small menu with «ليس من

@@ -1,4 +1,5 @@
 import { normalizeWord } from './quran/normalize';
+import { holdsTyped } from './quran/joinedNames';
 
 export type SahihSlug = 'bukhari' | 'muslim';
 
@@ -96,7 +97,7 @@ export function searchSahih(books: { index: SahihIndex; text?: SahihText | null 
   const babs: SahihHit[] = [];
   const hadith: SahihHit[] = [];
   if (!words.length) return { babs, hadith };
-  const holds = (hay: string) => words.every(word => hay.includes(word));
+  const holds = (hay: string) => words.every(word => holdsTyped(hay, word));
   for (const { index, text } of books) {
     for (const kitab of index.kitabs) kitab.babs.forEach((bab, i) => {
       if (babs.length < limit && bab.title && holds(headingOf(kitab, bab))) babs.push({ book: index.slug, n: bab.from, kitab: kitab.n, bab: i });
@@ -113,7 +114,7 @@ export function kitabsHolding(index: SahihIndex, query: string): Map<number, num
   const words = plainText(query).split(' ').filter(Boolean);
   const found = new Map<number, number[]>();
   if (!words.length) return found;
-  for (const kitab of index.kitabs) if (words.every(word => plainText(kitab.title).includes(word))) found.set(kitab.n, []);
+  for (const kitab of index.kitabs) if (words.every(word => holdsTyped(plainText(kitab.title), word))) found.set(kitab.n, []);
   for (const hit of searchSahih([{ index }], query).babs) {
     const babs = found.get(hit.kitab);
     if (!babs) found.set(hit.kitab, [hit.bab ?? 0]);

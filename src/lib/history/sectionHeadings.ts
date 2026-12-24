@@ -1,13 +1,5 @@
 import { matchForm } from '../model/span';
 
-/**
- * A page's body is stored as plain paragraphs, with a source's own section
- * headings marked the same way the batches do: a paragraph that is nothing
- * but a bracketed phrase, per data/history/batches/*\/headingSweep.test.ts.
- * This reads that same convention back out so the reader can offer a section
- * index instead of only flipping pages one at a time.
- */
-
 export interface SectionHeading {
   /** Position within the page, in case a page carries more than one heading. */
   paragraphIndex: number;

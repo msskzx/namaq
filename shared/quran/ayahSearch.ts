@@ -1,5 +1,6 @@
 import type { BranchAyah } from './branches';
-import { findText, firstLevel, searchQuery, wordKeys, type WordKeys } from './searchText';
+import { typedOrApart } from './joinedNames';
+import { findText, firstLevel, searchable, searchQuery, wordKeys, type WordKeys } from './searchText';
 
 export { searchable } from './searchText';
 
@@ -17,11 +18,13 @@ export function indexAyat(ayat: BranchAyah[]): IndexedAyah[] {
 }
 
 export function searchAyat(ayat: IndexedAyah[], query: string, limit = 30): AyahSearch {
-  const wanted = searchQuery(query);
-  if (wanted.strict.join('').length < 2) return { total: 0, hits: [] };
-  const hits = firstLevel(wanted, level => ayat.flatMap(({ key, page, words, keys, owner }) => {
-    const found = findText(keys, wanted, level);
-    return found ? [{ key, page, words, from: owner[found.from], to: owner[found.to] }] : [];
-  }));
+  if (!searchable(query)) return { total: 0, hits: [] };
+  const hits = typedOrApart(query, typed => {
+    const wanted = searchQuery(typed);
+    return firstLevel(wanted, level => ayat.flatMap(({ key, page, words, keys, owner }) => {
+      const found = findText(keys, wanted, level);
+      return found ? [{ key, page, words, from: owner[found.from], to: owner[found.to] }] : [];
+    }));
+  });
   return { total: hits.length, hits: hits.slice(0, limit) };
 }

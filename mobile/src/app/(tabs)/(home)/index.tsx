@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { RefreshControl, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { newVisit } from '@shared/feedSeen';
@@ -6,7 +7,7 @@ import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import WhenRead from '@/components/WhenRead';
 import Welcome from '@/components/Welcome';
-import { ContinueReading, Feed } from '@/components/HomeFeed';
+import { ContinueReading, Feed, homeGate } from '@/components/HomeFeed';
 import HomeButtons from '@/components/HomeButtons';
 import { MemorizedPrompt } from '@/components/Memorized';
 import { InterestChips, onlyOf, usePicked } from '@/components/Interests';
@@ -17,6 +18,8 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import { useLater } from '@/lib/hooks/useLater';
+import { signal } from '@/lib/hooks/useSeenOnScreen';
+import { setOpen } from '@/lib/idle';
 import { feedColumn, PageWidthProvider } from '@/ui/column';
 
 const NEAR_END = 1200;
@@ -32,6 +35,7 @@ export default function HomeScreen() {
   const askedAt = useRef(0);
   const seenTo = useRef({ y: 0, height: 0 });
   const content = useRef(0);
+  const [moved] = useState(signal);
   const check = (contentHeight: number) => {
     content.current = contentHeight;
     if (!contentHeight || !seenTo.current.height) return;
@@ -47,6 +51,7 @@ export default function HomeScreen() {
     const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
     seenTo.current = { y: contentOffset.y, height: layoutMeasurement.height };
     check(contentSize.height);
+    moved.tell();
   };
   const bottom = useTabBarSpace();
   const window = useWindowDimensions();
@@ -58,6 +63,10 @@ export default function HomeScreen() {
   const [refreshes, setRefreshes] = useState(0);
   const later = useLater();
   const refresh = () => { setRefreshing(true); askedAt.current = 0; setNearEnd({}); setRefreshes(was => was + 1); newVisit(); later.after(600, () => setRefreshing(false)); };
+  useFocusEffect(useCallback(() => {
+    setOpen(homeGate, true);
+    return () => setOpen(homeGate, false);
+  }, []));
   useTabRetap('index', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
@@ -75,7 +84,7 @@ export default function HomeScreen() {
             {!view && dailyOn(picked, 'continue') && <ContinueReading palette={palette} />}
             {!view && <MemorizedPrompt palette={palette} />}
             <WhenRead draw={() => <Feed palette={palette} nearEnd={nearEnd[view ?? ''] ?? 0} only={view} shown={view === only} refresh={refreshes}
-              screenBottom={screenBottom} />} />
+              screenBottom={screenBottom} moved={moved} topSpace={topSpace} bottomSpace={bottom} />} />
           </View>
         ))}
         </View>

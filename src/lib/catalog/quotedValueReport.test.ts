@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CitationRecord } from '@/lib/history/batchSchema';
-import { checkQuotedValues, collectQuotedValues, type LoadPage } from './quotedValueReport';
+import { checkQuotedValues, collectQuotedValues } from './quotedValueReport';
 import { legacyUnreviewed, type Catalog, type Provenance } from './types';
 
 const heading = '٣ - الزُّبَيْرُ بنُ العَوَّامِ بنِ خُوَيْلِدِ بنِ أَسَدِ بنِ عَبْدِ العُزَّى * (ع)';
@@ -8,20 +7,9 @@ const continuation = 'ابْنِ قُصَيِّ بنِ كِلاَبِ بنِ م�
 const seamed =
   'الزُّبَيْرُ بنُ العَوَّامِ بنِ خُوَيْلِدِ بنِ أَسَدِ بنِ عَبْدِ العُزَّى بنِ قُصَيِّ بنِ كِلاَبِ بنِ مُرَّةَ بنِ كَعْبِ بنِ لُؤَيِّ بنِ غَالِبٍ';
 
-const source = 'siyar-alam-al-nubala-risalah';
-const pages: Record<string, string> = { [`${source}/v4/41`]: `${heading}\n\n${continuation}` };
-const loadPage: LoadPage = (sourceSlug, volume, printedPage) => pages[`${sourceSlug}/v${volume}/${printedPage}`] ?? null;
-
-const citation = (anchor: string): CitationRecord => ({
-  sourceSlug: source,
-  passageAnchor: anchor,
-  extractionUrl: `https://shamela.ws/book/10906/${anchor}`,
-  excerptArabic: heading,
-  accessedAt: '2026-01-01',
-});
-
 const claimKey = 'events/islam-of-az-zubayr.description';
-const citationsByClaim = new Map<string, CitationRecord[]>([[claimKey, [citation('4/41-p1')]]]);
+const passage = { volume: '4', quote: heading + '\n\n' + continuation };
+const citationsByClaim = new Map([[claimKey, [passage]]]);
 
 const catalog = (description?: { value: string; claims: Provenance }): Catalog => ({
   battles: [],
@@ -60,7 +48,7 @@ describe('collectQuotedValues', () => {
 
 describe('checkQuotedValues', () => {
   const check = (value: string, claims: Provenance, citations = citationsByClaim) =>
-    checkQuotedValues(collectQuotedValues(catalog({ value, claims })), citations, loadPage);
+    checkQuotedValues(collectQuotedValues(catalog({ value, claims })), citations);
 
   it('passes a value joined across the seam', () => {
     expect(check(seamed, [claimKey])).toEqual([
@@ -75,16 +63,22 @@ describe('checkQuotedValues', () => {
   });
 
   it('skips a value whose citations are outside volumes 4 and 5', () => {
-    const [row] = check(seamed, [claimKey], new Map(citationsByClaim).set(claimKey, [citation('1/5-p1')]));
+    const [row] = check(seamed, [claimKey], new Map(citationsByClaim).set(claimKey, [{ ...passage, volume: '1' }]));
     expect(row.status).toBe('out-of-scope');
   });
 
-  it('reports a page the store does not hold as unresolved', () => {
-    const [row] = check(seamed, [claimKey], new Map(citationsByClaim).set(claimKey, [citation('4/999-p1')]));
-    expect(row).toMatchObject({ status: 'unresolved', detail: 'unresolved «4/999-p1»' });
+  it('does not join words from separate selections', () => {
+    const split = [heading, continuation].map((quote) => ({ ...passage, quote }));
+    const [row] = check(seamed, [claimKey], new Map([[claimKey, split]]));
+    expect(row.status).toBe('fail');
   });
 
-  it('reports a value whose claims no batch declares as having no evidence', () => {
+  it('reports a missing selection even when another supports the value', () => {
+    const [row] = check(seamed, [claimKey, 'nobody/claims']);
+    expect(row).toMatchObject({ status: 'unresolved', detail: 'nobody/claims' });
+  });
+
+  it('reports a value with no evidence', () => {
     const [row] = check(seamed, ['nobody/claims']);
     expect(row.status).toBe('no-evidence');
   });

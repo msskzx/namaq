@@ -1,7 +1,7 @@
 import { printedWords } from '../quran/normalize';
 import { AYAH_COLUMNS, AYAH_SCHEMA, ayahValues, searchAyat, type AyahRow } from './ayat';
 import { areaTables, groupsOf, insertRows, quoted, type HitRow, type SearchDb, type SearchGroup, type SearchItem, type SearchRequest, type SearchWriter } from './tables';
-import { askedWords, wordForms, type AskedWord } from './words';
+import { askedWords, typedWays, wordForms, type AskedWord } from './words';
 
 export type { SearchDb, SearchGroup, SearchHit, SearchRequest, SearchWriter } from './tables';
 
@@ -41,13 +41,13 @@ export function insertSearch<Area extends SearchArea>(db: SearchWriter, area: Ar
   else insertRows(db, area, columnsOf(area), rows as Iterable<SearchRow[TextArea]>, row => textValues(area, row));
 }
 
-const inAnyForm = ({ forms }: AskedWord) => `(${forms.map(({ form, begun }) => quoted(form, begun)).join(' OR ')})`;
+const inAnyForm = ({ forms, apart, begun }: AskedWord) =>
+  `(${[...forms.map(each => quoted(each.form, each.begun)), ...apart.map(way => quoted(way, begun))].join(' OR ')})`;
 
 async function searchTexts(db: SearchDb, area: TextArea, { query, kinds, parent, limit, offset = 0 }: SearchRequest): Promise<SearchGroup[]> {
   const asked = askedWords(query);
   if (!asked.length) return [];
-  const typed = asked.map(({ word }) => word).join(' ');
-  const typedIn = (begun: boolean) => `{${fieldsOf(area).join(' ')}} : ${quoted(typed, begun)}`;
+  const typedIn = (begun: boolean) => `{${fieldsOf(area).join(' ')}} : (${typedWays(asked).map(way => quoted(way, begun)).join(' OR ')})`;
   const matching = `SELECT rowid AS id FROM search_${area} WHERE search_${area} MATCH ?`;
   return groupsOf(await db.getAllAsync<HitRow>(`
     WITH found AS MATERIALIZED (SELECT rowid AS id, bm25(search_${area}, ${weightsOf(area).join(', ')}) AS score FROM search_${area} WHERE search_${area} MATCH ?),

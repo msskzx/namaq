@@ -1,0 +1,18 @@
+L | chain | حَدَّثَنَا أَبُو الْيَمَانِ
+L | report (time of the Asr prayer) | كَانَ رَسُولُ اللهِ
+L | narrator's added note on the distance of al-Awali | وَبَعْضُ الْعَوَالِي مِنَ الْمَدِينَةِ
+N | رَسُولُ اللهِ | the Prophet ﷺ
+P | الْعَوَالِي | al-Awali, the upper villages of Madinah
+P | الْمَدِينَةِ | Madinah
+F | البخاري | NARRATED_FROM | ابو اليمان | - | - | البخاري | - | حَدَّثَنَا أَبُو الْيَمَانِ
+F | ابو اليمان | NARRATED_FROM | شعيب | - | - | البخاري | - | أَبُو الْيَمَانِ قَالَ: أَخْبَرَنَا شُعَيْبٌ
+F | شعيب | NARRATED_FROM | الزهري | - | - | البخاري | - | شُعَيْبٌ، عَنِ الزُّهْرِيِّ
+F | الزهري | NARRATED_FROM | انس بن مالك | - | - | البخاري | - | الزُّهْرِيِّ قَالَ: حَدَّثَنِي أَنَسُ بْنُ مَالِكٍ
+F | أنس بن مالك | NARRATED | hadith of praying Asr while the sun is high | - | - | أنس بن مالك | الزهري | كَانَ رَسُولُ اللهِ ﷺ يُصَلِّي الْعَصْرَ
+F | رسول الله ﷺ | NEW: used to pray at this time | صلاة العصر | - | while the sun was high and bright | أنس بن مالك | الزهري | يُصَلِّي الْعَصْرَ، وَالشَّمْسُ مُرْتَفِعَةٌ حَيَّةٌ
+F | one who prayed Asr with him | NEW: could walk there and arrive before the sun dropped | العوالي | العوالي | after Asr, sun still high | أنس بن مالك | الزهري | فَيَذْهَبُ الذَّاهِبُ إِلَى الْعَوَالِي، فَيَأْتِيهِمْ وَالشَّمْسُ مُرْتَفِعَةٌ
+F | بعض العوالي | NEW: distance from | المدينة, about four miles | العوالي؛ المدينة | - | narrator, not named | - | وَبَعْضُ الْعَوَالِي مِنَ الْمَدِينَةِ عَلَى أَرْبَعَةِ أَمْيَالٍ، أَوْ نَحْوِهِ
+S | قَالَ: أَخْبَرَنَا شُعَيْبٌ | أبو اليمان | البخاري | text
+S | قَالَ: حَدَّثَنِي أَنَسُ | الزهري | شعيب | text
+S | قَالَ: «كَانَ رَسُولُ اللهِ | أنس بن مالك | الزهري | text
+S | وَبَعْضُ الْعَوَالِي مِنَ الْمَدِينَةِ | a later narrator in the chain, not named (outside the quotation marks) | البخاري | own view

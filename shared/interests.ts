@@ -46,7 +46,7 @@ export const INTERESTS: readonly Interest[] = [
   { id: 'prophets', name: 'قصص الأنبياء', section: 'history', ours: true, cards: ['prophets', 'event'], quizzes: ['PROPHET_STORY'] },
   { id: 'sira', name: 'السيرة والمغازي', section: 'history', cards: ['sira', 'moment', 'battle', 'battle-year', 'battle-armies'], quizzes: ['SIRA', 'PROPHET_NAMES', 'ATLAS_WHERE'] },
   { id: 'tarajim', name: 'التراجم', section: 'history', cards: ['tarajim', 'tie', 'life', 'nasab', 'ties', 'group', 'lives', 'meet', 'ring', 'laqab', 'kunya'],
-    quizzes: ['TARAJIM_VIRTUE', 'TARAJIM_TIE', 'TARAJIM_LAQAB', 'TARAJIM_KUNYA', 'TARAJIM_NASAB_FILL', 'TARAJIM_NASAB', 'TARAJIM_LIFE'] },
+    quizzes: ['TARAJIM_VIRTUE', 'TARAJIM_GROUP', 'TARAJIM_TIE', 'TARAJIM_LAQAB', 'TARAJIM_KUNYA', 'TARAJIM_NASAB_FILL', 'TARAJIM_NASAB', 'TARAJIM_LIFE'] },
 ];
 
 export const interestById = (id: string) => INTERESTS.find(interest => interest.id === id);
@@ -122,7 +122,7 @@ export const FIRST_PICKS: Record<ItemKind, boolean> = {
   sira: true, moment: true, battle: true, 'battle-year': true, 'battle-armies': true, SIRA: true, PROPHET_NAMES: true, ATLAS_WHERE: true,
   tarajim: true, tie: true, life: true, ties: true, group: true, ring: true, laqab: true,
   nasab: false, lives: false, meet: false, kunya: false,
-  TARAJIM_VIRTUE: true, TARAJIM_TIE: true, TARAJIM_LAQAB: true, TARAJIM_KUNYA: false, TARAJIM_NASAB_FILL: false, TARAJIM_NASAB: false, TARAJIM_LIFE: false,
+  TARAJIM_VIRTUE: true, TARAJIM_GROUP: true, TARAJIM_TIE: true, TARAJIM_LAQAB: true, TARAJIM_KUNYA: false, TARAJIM_NASAB_FILL: false, TARAJIM_NASAB: false, TARAJIM_LIFE: false,
 };
 
 export const FIRST_ITEMS = (Object.keys(FIRST_PICKS) as ItemKind[]).filter(kind => FIRST_PICKS[kind]);

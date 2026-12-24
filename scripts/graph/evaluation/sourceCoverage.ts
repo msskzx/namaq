@@ -1,6 +1,5 @@
+import { historicalClaims } from './historicalClaims';
 import { BUKHARI_BADR,entitiesOf } from '../../../src/lib/model/checkInputs';
-import { readdirSync } from 'node:fs';
-import { loadBatch } from '../../../src/lib/history/loadBatch';
 import type { Catalog } from '../../../src/lib/catalog/types';
 import type { AppPerson } from '../../../shared/tarajim';
 import type { Graph } from '../assembly/records';
@@ -18,7 +17,7 @@ export function sourceOf(ref:string):Source|undefined {
 }
 
 export function sourceBaseline(input:Written[],catalog:Catalog,people:AppPerson[]){
-  const claims=new Map(readdirSync('data/history/batches').flatMap(d=>loadBatch('data/history/batches/'+d).batch.claims.map(c=>[c.key,c.citations.map(t=>t.sourceSlug)] as const)));
+  const claims=new Map(historicalClaims().map(c=>[c.key,c.citations.map(t=>t.sourceSlug)] as const));
   const roster=new Map<string,string[]>();
   for(const b of catalog.battles)for(const p of b.participants){
     const key=b.slug+'/'+p.person;

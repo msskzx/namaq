@@ -1,5 +1,6 @@
 import type { MukhtarDirectory } from '@shared/lexicon/directory';
 import { fold } from '@shared/lexicon/entry';
+import { namesApart, typedOrApart } from '@shared/quran/joinedNames';
 import { evidence, type GraphDb, type SyncDb } from './db';
 
 export type Dictionary = 'mukhtar' | 'maqayis';
@@ -26,6 +27,11 @@ const searchSql = `
       WHERE book = ? AND ((folded <> '' AND folded = ?) OR instr(search, ?) > 0)
       ORDER BY CASE WHEN folded <> '' AND folded = ? THEN 0 WHEN instr(search, ?) = 1 THEN 1 ELSE 2 END,
         ordinal LIMIT ? OFFSET ?`;
+
+const searchArgs = (book: Dictionary, typed: string) => {
+  const root = typed.replace(/\s/g, '');
+  return [book, root, typed, root, typed];
+};
 
 export function graphDictionary(db: GraphDb, book: Dictionary) {
   async function readEntry({ ref, ordinal }: EntryRow) {
@@ -62,10 +68,11 @@ export function graphDictionary(db: GraphDb, book: Dictionary) {
 
   async function search(query: string, limit = -1, offset = 0) {
     if (book !== 'mukhtar') throw Error('Full-text search requires Mukhtar');
+    const rows = (typed: string) => db.getAllAsync<{ ordinal: number }>(searchSql, ...searchArgs(book, typed), limit, offset);
     const typed = fold(query.trim());
-    const root = typed.replace(/\s/g, '');
-    const rows = await db.getAllAsync<{ ordinal: number }>(searchSql, book, root, typed, root, typed, limit, offset);
-    return rows.map(row => row.ordinal);
+    const apart = namesApart(typed);
+    const found = await rows(typed);
+    return (found.length || !apart ? found : await rows(apart)).map(row => row.ordinal);
   }
 
   return { at, byId, lookup, size, exact, search };
@@ -108,9 +115,7 @@ export function graphMukhtar(db: SyncDb): MukhtarDirectory {
       return target;
     }),
     search(query) {
-      const typed = fold(query.trim());
-      const root = typed.replace(/\s/g, '');
-      return db.getAllSync<{ ordinal: number }>(searchSql, 'mukhtar', root, typed, root, typed, -1, 0).map(row => row.ordinal);
+      return typedOrApart(fold(query.trim()), typed => db.getAllSync<{ ordinal: number }>(searchSql, ...searchArgs('mukhtar', typed), -1, 0)).map(row => row.ordinal);
     },
   };
 }

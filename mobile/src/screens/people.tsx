@@ -13,7 +13,7 @@ import { back } from '@/lib/ways';
 import { byVolume, heldGroups, searchPeople, titleFilters } from '@/lib/tarajim';
 import PersonCards from '@/components/tarajim/PersonCards';
 import ChapterScene from '@/components/stories/ChapterScene';
-import { PICTURE_SHAPE } from '@/ui/PictureCard';
+import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import { useMoreOnScroll } from '@/lib/hooks/useMoreOnScroll';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 

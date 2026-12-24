@@ -1,3 +1,4 @@
+import { namesApart, typedOrApart } from '../quran/joinedNames';
 import { withoutQuestion } from '../quran/questionLetter';
 import { emphasizedArticle, loosen, searchable, searchQuery, spelledWords, type Level } from '../quran/searchText';
 import { areaTables, groupsOf, quoted, type HitRow, type SearchDb, type SearchGroup, type SearchItem, type SearchRequest } from './tables';
@@ -77,7 +78,7 @@ async function insideWords(db: SearchDb, typed: string[]) {
   return terms.length ? `text : (${terms.map(({ term }) => quoted(term, false)).join(' OR ')})` : NO_MATCH;
 }
 
-export async function searchAyat(db: SearchDb, { query, kinds, parent, limit, offset = 0 }: SearchRequest): Promise<SearchGroup[]> {
+async function ayatWritten(db: SearchDb, { query, kinds, parent, limit, offset = 0 }: SearchRequest): Promise<SearchGroup[]> {
   const asked = askedAyah(query);
   if (!asked || (kinds && !kinds.includes('ayah'))) return [];
   const matching = 'SELECT rowid AS id FROM search_ayah WHERE search_ayah MATCH ?';
@@ -93,7 +94,17 @@ export async function searchAyat(db: SearchDb, { query, kinds, parent, limit, of
   return groupsOf(strict.length || pastTheEnd ? strict : await find(wordsIn('loose', asked), NO_MATCH, limit, offset));
 }
 
-export function matchedAyahWords(words: string[], query: string): Span[] {
+export async function searchAyat(db: SearchDb, request: SearchRequest): Promise<SearchGroup[]> {
+  const found = await ayatWritten(db, request);
+  const apart = namesApart(request.query);
+  if (found.length || !apart) return found;
+  const pastTheEnd = !!request.offset && (await ayatWritten(db, { ...request, limit: 1, offset: 0 })).length > 0;
+  return pastTheEnd ? found : ayatWritten(db, { ...request, query: apart });
+}
+
+export const matchedAyahWords = (words: string[], query: string): Span[] => typedOrApart(query, typed => wordsWritten(words, typed));
+
+function wordsWritten(words: string[], query: string): Span[] {
   const asked = askedAyah(query);
   if (!asked) return [];
   const parts = partsOf(words);

@@ -1,0 +1,66 @@
+L | author's words: who built the harmful mosque and why | كان أناس من المنافقين
+L | ayah in parts with its explanation | وَتَفْرِيقًا بَيْنَ الْمُؤْمِنِينَ
+L | author's words: Abu Amir the Monk | وذلك كأبي عامر الراهب
+L | author's words: what became of the mosque | فلما لم يدرك مطلوبه
+L | ayah with explanation: their oath | قال تعالى بعدما بين
+L | ayah with explanation: do not stand in it | لا تَقُمْ فِيهِ أَبَدًا
+L | ayah with explanation: the mosque of Quba | لَمَسْجِدٌ أُسِّسَ عَلَى التَّقْوَى
+L | author's words: virtues of its people | ومن المعلوم أن من أحب
+L | author's words: the Prophet's question about their cleanliness | وسألهم النبي ﷺ بعد ما نزلت
+N | أناس من المنافقين من أهل قباء | hypocrites who built the harmful mosque
+N | أبي عامر الراهب | man of Madinah who fought the Prophet
+N | اللعين | the same, Abu Amir
+N | المشركين | the polytheists he went to
+N | قيصر | Caesar, whose help he sought
+N | النبي | the Prophet ﷺ
+N | رسول الله | the Prophet ﷺ
+N | المنافقون | the hypocrites in league with Abu Amir
+N | الضعيف، والعاجز والضرير | those the builders claimed to help
+P | قباء | Quba
+P | مسجد قباء | the mosque of Quba
+P | المدينة | Madinah
+P | مسجد الضرار | the mosque of harm, beside the mosque of Quba
+P | ذلك المسجد | the mosque of harm
+P | جنب مسجد قباء | where the harmful mosque stood
+P | الطريق | the road to Caesar, where Abu Amir died
+F | hypocrites of Quba | NEW: built | مسجد الضرار | قباء, beside مسجد قباء | - | السعدي | - | اتخذوا مسجدا إلى جنب مسجد قباء
+F | مسجد الضرار | location.description | beside the mosque of Quba | قباء | - | السعدي | - | إلى جنب مسجد قباء
+F | مسجد الضرار | NEW: built for the purpose of | harming and dividing the believers | قباء | - | السعدي | - | يريدون به المضارة والمشاقة بين المؤمنين
+F | مسجد الضرار | NEW: built for the purpose of | a stronghold for those fighting Allah and His Messenger | قباء | - | السعدي | - | يكون لهم حصنا عند الاحتياج إليه
+F | hypocrites of Quba | REVEALED_ABOUT | والذين اتخذوا مسجدا ضرارا | قباء | - | السعدي | - | فبين تعالى خزيهم
+F | أبو عامر الراهب | ABOUT_AYAH | لمن حارب الله ورسوله من قبل | - | - | السعدي | - | وذلك كأبي عامر الراهب
+F | أبو عامر | name.laqab | الراهب | - | - | السعدي | - | أبي عامر الراهب
+F | أبو عامر الراهب | NEW: comes from | أهل المدينة | المدينة | - | السعدي | - | الذي كان من أهل المدينة
+F | النبي ﷺ | NEW: emigrated to | المدينة | المدينة | - | السعدي | - | فلما قدم النبي ﷺ وهاجر إلى المدينة
+F | أبو عامر الراهب | NEW: disbelieved in | النبي ﷺ | المدينة | when the Prophet ﷺ came to Madinah | السعدي | - | وهاجر إلى المدينة، كفر به
+F | أبو عامر الراهب | NEW: was a devout worshipper before Islam | - | - | الجاهلية | السعدي | - | وكان متعبدا في الجاهلية
+F | أبو عامر الراهب | NEW: sought help from | المشركون, for war on the Prophet ﷺ | - | - | السعدي | - | فذهب إلى المشركين يستعين بهم على حرب رسول الله
+F | أبو عامر الراهب | NEW: set out to seek help from | قيصر | - | after failing with the polytheists | السعدي | - | ذهب إلى قيصر
+F | أبو عامر الراهب | died.place | on the road to Caesar | on the road to Caesar | - | السعدي | - | فهلك اللعين في الطريق
+F | أبو عامر الراهب | NEW: in league with | المنافقون | - | - | السعدي | - | وكان على وعد وممالأة، هو والمنافقون
+F | hypocrites | NEW: prepared for | أبو عامر الراهب, the mosque of harm | قباء | - | السعدي | - | فكان مما أعدوا له مسجد الضرار
+F | والذين اتخذوا مسجدا ضرارا | REVEALED_ABOUT_EVENT | building of the mosque of harm | قباء | - | السعدي | - | فنزل الوحي بذلك
+F | النبي ﷺ | NEW: sent men to destroy and burn | مسجد الضرار | قباء | after the revelation | السعدي | - | فبعث إليه النبي ﷺ من يهدمه ويحرقه
+F | مسجد الضرار | NEW: was destroyed, burned, then became | a rubbish dump | قباء | - | السعدي | - | فهدم وحرق، وصار بعد ذلك مزبلة
+F | النبي ﷺ | NEW: was forbidden to pray in | مسجد الضرار | قباء | - | السعدي | - | لا تصل في ذلك المسجد الذي بني ضرارا أبدا
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد قباء | قباء | - | السعدي | - | وهو مسجد "قباء" أسس على إخلاص الدين لله
+F | قباء | NEW: Islam appeared in it from the first day | - | قباء | from the first day | السعدي | - | ظهر فيه الإسلام في "قباء
+F | أهل مسجد قباء | REVEALED_ABOUT | فيه رجال يحبون أن يتطهروا | قباء | - | السعدي | - | ولهذا مدحهم الله بقوله
+F | أهل قباء | virtue | among the earliest to accept Islam | قباء | - | السعدي | - | كانوا ممن سبق إسلامه
+F | أهل قباء | virtue | kept up prayer and jihad with the Prophet ﷺ | قباء | - | السعدي | - | محافظين على الجهاد، مع رسول الله
+F | النبي ﷺ | NEW: asked about their cleanliness | أهل قباء | قباء | after فيه رجال يحبون أن يتطهروا came down | السعدي | - | وسألهم النبي ﷺ بعد ما نزلت هذه الآية في مدحهم
+F | أهل قباء | NEW: used to clean themselves with | stones, then water | قباء | - | the people of Quba | السعدي | فأخبروه أنهم يتبعون الحجارة الماء
+F | النبي ﷺ | NEW: praised | أهل قباء, for what they did | قباء | - | السعدي | - | فحمدهم على صنيعهم
+F | ضرارا | NEW: word explained as | مضارة للمؤمنين ولمسجدهم | - | - | السعدي | - | مضارة للمؤمنين ولمسجدهم الذي يجتمعون فيه
+F | كفرا | NEW: word explained as | قصدهم فيه الكفر | - | - | السعدي | - | قصدهم فيه الكفر
+F | تفريقا | NEW: word explained as | ليتشعبوا ويتفرقوا ويختلفوا | - | - | السعدي | - | ليتشعبوا ويتفرقوا ويختلفوا
+F | إرصادا | NEW: word explained as | إعدادا | - | - | السعدي | - | وَإِرْصَادًا﴾ أي: إعدادا
+F | الحسنى | NEW: word explained as | الإحسان إلى الضعيف والعاجز والضرير | - | - | السعدي | - | الإحسان إلى الضعيف، والعاجز والضرير
+F | لا تقم فيه | NEW: word explained as | لا تصل فيه | - | - | السعدي | - | لا تصل في ذلك المسجد
+F | يتطهروا | NEW: word explained as | from sins, dirt, impurities and ritual states | - | - | السعدي | - | من الذنوب، ويتطهروا من الأوساخ، والنجاسات والأحداث
+S | فقال: ﴿وَالَّذِينَ اتَّخَذُوا | Allah, in the Quran | السعدي | text
+S | قال تعالى بعدما بين | Allah, in the Quran | السعدي | text
+S | إِنْ أَرَدْنَا | the builders of the mosque of harm | the ayah | text
+S | مدحهم الله بقوله: ﴿فِيهِ رِجَالٌ | Allah, in the Quran | السعدي | text
+X | page mark inside the sentence, not part of the text | الفاسدة في ذلك المسجد
+X | the ayah's testimony against them is truer than their oath | فشهادة الله عليهم أصدق من حلفهم

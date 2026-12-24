@@ -1,29 +1,14 @@
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
 import { checkQuotedValues, collectQuotedValues, type ReportRow } from '../../src/lib/catalog/quotedValueReport';
-import type { CitationRecord } from '../../src/lib/history/batchSchema';
-import { loadBatch } from '../../src/lib/history/loadBatch';
-import { loadStorePage } from '../../src/lib/history/sourceStore';
-
-const batchesRoot = 'data/history/batches';
-
-function citationsByClaim() {
-  const byClaim = new Map<string, CitationRecord[]>();
-  for (const dir of readdirSync(batchesRoot)) {
-    const { batch } = loadBatch(join(batchesRoot, dir));
-    batch.claims.forEach((claim) => byClaim.set(claim.key, claim.citations));
-  }
-  return byClaim;
-}
+import { claimQuotes } from '../../src/lib/model/checkInputs';
 
 async function main() {
   const subjectAt = process.argv.indexOf('--subject');
   const subject = subjectAt === -1 ? undefined : process.argv[subjectAt + 1];
-  const values = collectQuotedValues(await loadCatalog()).filter((value) => !subject || value.subject.endsWith(subject));
-  const rows = checkQuotedValues(values, citationsByClaim(), (sourceSlug, volume, printedPage) =>
-    loadStorePage('.', sourceSlug, volume, printedPage)?.body ?? null,
-  );
+  const catalog = await loadCatalog();
+  const quotes = new Map(claimQuotes(catalog).map(({ key, quotes }) => [key, quotes]));
+  const values = collectQuotedValues(catalog).filter((value) => !subject || value.subject.endsWith(subject));
+  const rows = checkQuotedValues(values, quotes);
 
   if (process.argv.includes('--json')) {
     console.log(JSON.stringify(rows, null, 2));

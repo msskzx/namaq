@@ -465,27 +465,45 @@ test.describe('a saved compare card', () => {
 test.describe('a long story compare', () => {
   test.use({ seed: { 'compare-place': { lead: 2, other: 7 } } });
 
-  test('a card switches to side by side: lanes for shared parts, one surah across the card with the other named', async ({ page }) => {
+  // Owner, 2026-12-23: the page was too long to see where a card ends. Every card but the first is folded to its top stripe.
+  test('the page is a list of folded cards, each opened and folded by a tap', async ({ page }) => {
     await open(page, '/compare');
-    await expect(page.getByText(`سورة ${S(7)} لا تذكر هذا الجزء`)).toHaveCount(0);
-    // The story card's own switch: the first one on screen in the row under its «اقرأ» (the pairs either side are drawn off screen).
-    const read = page.getByRole('button', { name: `اقرأ ${S(2)} ٣٠–٣٤ في المصحف` });
-    await expect.poll(async () => (await onScreen(page, read)).length).toBe(1);
-    const top = (await read.nth((await onScreen(page, read))[0]).boundingBox())!.y;
-    const switches = page.getByRole('button', { name: 'السورتان جنبًا إلى جنب' });
-    const below = [];
-    for (const at of await onScreen(page, switches)) {
-      const box = (await switches.nth(at).boundingBox())!;
-      if (box.y > top) below.push({ at, y: box.y });
-    }
-    if (!below.length) throw new Error('no side-by-side switch under the story card');
-    await switches.nth(below.reduce((a, b) => (b.y < a.y ? b : a)).at).click();
-    await expect(page.getByText(`سورة ${S(7)} لا تذكر هذا الجزء`).first()).toBeVisible();
-    await expect(page.getByText(`${S(2)} ٣٠–٣٣`, { exact: true }).first()).toBeVisible();
-    await expect(page.getByText(`${S(2)} ٣٤`, { exact: true }).first()).toBeVisible();
-    await expect(page.getByText(`${S(7)} ١١`, { exact: true }).first()).toBeVisible();
-    await page.getByRole('button', { name: 'السورتان بعضهما تحت بعض' }).first().click();
-    await expect(page.getByText(`سورة ${S(7)} لا تذكر هذا الجزء`)).toHaveCount(0);
+    const fold = page.getByRole('button', { name: 'اطوِ البطاقة' });
+    await expect.poll(async () => (await onScreen(page, fold)).length).toBe(1);
+    const stripe = page.getByRole('button', { name: `افتح مقارنة ${S(2)} ٣٠–٣٤ و${S(7)} ١١–١٨`, exact: true });
+    await expect.poll(async () => (await onScreen(page, stripe)).length).toBe(1);
+    const [at] = await onScreen(page, stripe);
+    await stripe.nth(at).click();
+    await expect.poll(async () => (await onScreen(page, page.getByRole('button', { name: `اقرأ ${S(2)} ٣٠–٣٤ في المصحف` }))).length).toBe(1);
+    const folds = await onScreen(page, fold);
+    await fold.nth(folds[folds.length - 1]).click();
+    // Folding a card longer than the screen brings its stripe back into view, not a place further down the list.
+    await expect.poll(async () => (await onScreen(page, stripe)).length).toBe(1);
+  });
+
+  // Owner, 2026-12-23: a story opens side by side, and a part only one surah tells faces an empty space, with no sentence about it.
+  test('a story opens in two lanes, a part one surah tells beside an empty one, and stacks by its switch', async ({ page }) => {
+    await open(page, '/compare');
+    const stripe = page.getByRole('button', { name: `افتح مقارنة ${S(2)} ٣٠–٣٤ و${S(7)} ١١–١٨`, exact: true });
+    await expect.poll(async () => (await onScreen(page, stripe)).length).toBe(1);
+    const [at] = await onScreen(page, stripe);
+    await stripe.nth(at).click();
+    const lone = page.getByText(`${S(2)} ٣٠–٣٣`, { exact: true });
+    const shared = page.getByText(`${S(2)} ٣٤`, { exact: true });
+    const other = page.getByText(`${S(7)} ١١`, { exact: true });
+    await expect(lone).toHaveCount(1);
+    const box = async (of: typeof lone) => (await of.boundingBox())!;
+    const middle = page.viewportSize()!.width / 2;
+    expect((await box(lone)).x).toBeGreaterThan(middle);
+    expect((await box(shared)).x).toBeGreaterThan(middle);
+    expect((await box(other)).x).toBeLessThan(middle);
+    expect(Math.abs((await box(shared)).y - (await box(other)).y)).toBeLessThan(2);
+    await expect(page.getByText('لا تذكر هذا الجزء')).toHaveCount(0);
+    const stack = page.getByRole('button', { name: 'السورتان بعضهما تحت بعض' });
+    const rows = await onScreen(page, stack);
+    await stack.nth(rows[rows.length - 1]).click();
+    await expect(page.getByText(`في ${S(2)} وحدها ٣٠–٣٣`, { exact: true })).toHaveCount(1);
+    expect((await box(other)).y).toBeGreaterThan((await box(shared)).y + 20);
   });
 });
 

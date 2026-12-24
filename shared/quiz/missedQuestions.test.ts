@@ -1,36 +1,48 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { answeredQuestion, dueSeeds, readMissed } from './missedQuestions';
+import { answeredQuestion, dueQuestions, readMissed } from './missedQuestions';
 
 const DAY = 86_400_000;
 
 describe('missed feed questions', () => {
   beforeEach(() => localStorage.clear());
 
-  it('brings a missed question back after the ayah rests, longer each time it is missed again', () => {
+  const dueKeys = (now: number) => dueQuestions(readMissed(), now).map(({ kind, seed }) => `${kind}:${seed}`);
+
+  it('brings a missed question back the next day, then after longer rests while it is answered right, then lets it go', () => {
     let now = 1_000_000;
     const rests: number[] = [];
-    for (let i = 0; i < 5; i++) {
-      answeredQuestion('TAFSIR', 7, false, now);
+    answeredQuestion('TAFSIR', 7, false, now);
+    while (readMissed()['TAFSIR:7']) {
       const due = readMissed()['TAFSIR:7'].due;
-      expect(dueSeeds(readMissed(), 'TAFSIR', due - 1)).toEqual([]);
-      expect(dueSeeds(readMissed(), 'TAFSIR', due)).toEqual([7]);
+      expect(dueKeys(due - 1)).toEqual([]);
+      expect(dueKeys(due)).toEqual(['TAFSIR:7']);
       rests.push((due - now) / DAY);
       now = due;
+      answeredQuestion('TAFSIR', 7, true, now);
     }
-    expect(rests).toEqual([1, 3, 7, 30, 30]);
+    expect(rests).toEqual([1, 3, 7, 30]);
   });
 
-  it('lets a question go once it is answered right, and keeps kinds apart', () => {
+  it('starts the rests again when the question is missed again', () => {
+    answeredQuestion('TAFSIR', 7, false, 0);
+    answeredQuestion('TAFSIR', 7, true, DAY);
+    answeredQuestion('TAFSIR', 7, false, 4 * DAY);
+    expect(readMissed()['TAFSIR:7']).toMatchObject({ step: 1, due: 5 * DAY });
+  });
+
+  it('does not count a right answer before the question is due, nor one to a question never missed', () => {
     answeredQuestion('SIRA', 3, false, 0);
-    answeredQuestion('TAFSIR', 3, false, 0);
+    const before = readMissed();
+    answeredQuestion('SIRA', 3, true, 1000);
+    answeredQuestion('IRAB', 1, true, DAY);
+    expect(readMissed()).toEqual(before);
+  });
+
+  it('gives the question due longest first', () => {
     answeredQuestion('SIRA', 9, false, DAY);
-    expect(dueSeeds(readMissed(), 'SIRA', 10 * DAY)).toEqual([3, 9]);
-    answeredQuestion('SIRA', 3, true);
-    expect(dueSeeds(readMissed(), 'SIRA', 10 * DAY)).toEqual([9]);
-    expect(dueSeeds(readMissed(), 'TAFSIR', 10 * DAY)).toEqual([3]);
-    answeredQuestion('IRAB', 1, true);
-    expect(Object.keys(readMissed())).toHaveLength(2);
+    answeredQuestion('TAFSIR', 3, false, 0);
+    expect(dueKeys(10 * DAY)).toEqual(['TAFSIR:3', 'SIRA:9']);
   });
 
   it('reads a broken store as empty', () => {

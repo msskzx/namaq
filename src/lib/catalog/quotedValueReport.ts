@@ -1,16 +1,9 @@
-// Rules: docs/plans/tashkeel-and-literal-wording-audit.md; terms: CONTEXT.md (Seam, Quoted value, Known name).
-
-import type { CitationRecord } from '@/lib/history/batchSchema';
-import { pageAnchors } from '@/lib/history/sourceStore';
 import { matchQuotedValue } from './quotedValue';
 import { legacyUnreviewed, type Catalog, type Cited } from './types';
 
-/** Shamela serves these two vowelled and the sira volumes without; see the plan's scope. */
 const IN_SCOPE_VOLUMES = [4, 5];
 
 const UTTERANCE_TEXT_FIELDS = ['speakerName', 'grading', 'occasion'] as const;
-
-const ANCHOR = /^(\d+)\/(\d+)-p\d+$/;
 
 export interface QuotedValue {
   readonly subject: string;
@@ -19,7 +12,7 @@ export interface QuotedValue {
   readonly claims: readonly string[];
 }
 
-export type LoadPage = (sourceSlug: string, volume: number, printedPage: string) => string | null;
+type Quote = { volume: string; quote: string };
 
 export type ReportStatus = 'pass' | 'fail' | 'out-of-scope' | 'no-evidence' | 'unresolved';
 
@@ -30,13 +23,6 @@ export interface ReportRow {
   readonly detail?: string;
 }
 
-export interface PassageGroups {
-  readonly volumes: number[];
-  readonly groups: string[][];
-  readonly unresolved: string[];
-}
-
-/** Every text value the plan holds to the quoted-value rule; nothing structured or authored. */
 export function collectQuotedValues(catalog: Catalog): QuotedValue[] {
   const values: QuotedValue[] = [];
   const add = (subject: string, path: string, cited: Cited<string> | undefined) => {
@@ -64,55 +50,9 @@ export function collectQuotedValues(catalog: Catalog): QuotedValue[] {
   return values;
 }
 
-/**
- * One group per cited passage: the paragraphs of its page, plus the opening
- * paragraph of the next, so a name that runs over a page break matches whole.
- * The next paragraph is what the plan calls a seam.
- */
-export function passageGroups(
-  claims: readonly string[],
-  citationsByClaim: ReadonlyMap<string, readonly CitationRecord[]>,
-  loadPage: LoadPage,
-): PassageGroups {
-  const volumes = new Set<number>();
-  const groups: string[][] = [];
-  const unresolved: string[] = [];
-  const seen = new Set<string>();
-  const paragraphs = (sourceSlug: string, volume: number, printedPage: string) => {
-    const body = loadPage(sourceSlug, volume, printedPage);
-    return body === null ? [] : [...pageAnchors(volume, printedPage, body).values()];
-  };
-
-  claims.forEach((key) => {
-    (citationsByClaim.get(key) ?? []).forEach((citation) => {
-      const anchor = citation.passageAnchor ?? '';
-      const parsed = ANCHOR.exec(anchor);
-      if (!parsed) {
-        unresolved.push(`unresolved «${citation.passageAnchor ?? key}»`);
-        return;
-      }
-      const volume = Number(parsed[1]);
-      const printed = parsed[2];
-      volumes.add(volume);
-      if (seen.has(anchor)) return;
-      seen.add(anchor);
-      const page = paragraphs(citation.sourceSlug, volume, printed);
-      if (page.length === 0) {
-        unresolved.push(`unresolved «${anchor}»`);
-        return;
-      }
-      const next = String(Number(printed) + 1);
-      groups.push([...page, ...paragraphs(citation.sourceSlug, volume, next).slice(0, 1)]);
-    });
-  });
-
-  return { volumes: [...volumes].sort((a, b) => a - b), groups, unresolved };
-}
-
 export function checkQuotedValues(
   values: readonly QuotedValue[],
-  citationsByClaim: ReadonlyMap<string, readonly CitationRecord[]>,
-  loadPage: LoadPage,
+  quotesByClaim: ReadonlyMap<string, readonly Quote[]>,
 ): ReportRow[] {
   return values.map((value) => {
     const row = (status: ReportStatus, detail?: string): ReportRow => ({
@@ -121,14 +61,13 @@ export function checkQuotedValues(
       status,
       ...(detail === undefined ? {} : { detail }),
     });
-    const claims = value.claims.flatMap((key) => citationsByClaim.get(key) ?? []);
-    if (claims.length === 0) return row('no-evidence');
+    const missing = value.claims.filter((key) => !quotesByClaim.get(key)?.length);
+    if (missing.length === value.claims.length) return row('no-evidence');
+    if (missing.length) return row('unresolved', missing.join(', '));
+    const quotes = value.claims.flatMap((key) => quotesByClaim.get(key)!);
+    if (quotes.some(({ volume }) => !IN_SCOPE_VOLUMES.includes(Number(volume)))) return row('out-of-scope');
 
-    const { volumes, groups, unresolved } = passageGroups(value.claims, citationsByClaim, loadPage);
-    if (volumes.some((volume) => !IN_SCOPE_VOLUMES.includes(volume))) return row('out-of-scope');
-    if (unresolved.length > 0) return row('unresolved', unresolved.join(', '));
-
-    const match = matchQuotedValue(value.value, groups);
+    const match = matchQuotedValue(value.value, quotes.map(({ quote }) => quote.split(/\n+/u)));
     if (match.ok) return row('pass');
     return row('fail', `matched «${match.matched}» | next «${match.next}» (${match.reason})`);
   });

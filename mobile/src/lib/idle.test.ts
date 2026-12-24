@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inTurn, turnGroup, whenAllCome } from './idle';
+import { gate, inTurn, runWhenIdle, setOpen, turnGroup, whenAllCome } from './idle';
 
 describe('inTurn', () => {
   beforeEach(() => { vi.useFakeTimers(); });
@@ -48,5 +48,39 @@ describe('inTurn', () => {
     expect(done).toBe(1);
     whenAllCome(group, () => { done++; });
     expect(done).toBe(2);
+  });
+});
+
+describe('a page the reader left', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.runAllTimers(); vi.useRealTimers(); });
+
+  it('stops its steps, and goes on from the same step on the way back', () => {
+    const page = gate();
+    const ran: string[] = [];
+    runWhenIdle([() => { ran.push('a'); setOpen(page, false); }, () => ran.push('b'), () => ran.push('c')], 0, 'test', page);
+    vi.runAllTimers();
+    expect(ran).toEqual(['a']);
+    setOpen(page, true);
+    vi.runAllTimers();
+    expect(ran).toEqual(['a', 'b', 'c']);
+  });
+
+  it('holds its drawings while another page draws its own', () => {
+    const page = gate();
+    const group = turnGroup(page);
+    const drew: string[] = [];
+    const draw = (name: string, of?: typeof group) => inTurn(finish => { drew.push(name); finish(); }, of);
+    setOpen(page, false);
+    draw('home 1', group);
+    draw('home 2', group);
+    draw('other');
+    vi.runAllTimers();
+    expect(drew).toEqual(['other']);
+    draw('other again');
+    vi.runAllTimers();
+    setOpen(page, true);
+    vi.runAllTimers();
+    expect(drew).toEqual(['other', 'other again', 'home 1', 'home 2']);
   });
 });

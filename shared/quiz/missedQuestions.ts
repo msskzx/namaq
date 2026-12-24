@@ -29,16 +29,12 @@ const idOf = (kind: string, seed: number) => `${kind}:${seed}`;
 export function answeredQuestion(kind: string, seed: number, right: boolean, now = Date.now()) {
   const missed = readMissed();
   const id = idOf(kind, seed);
-  if (right) {
-    if (!(id in missed)) return;
-    const rest = { ...missed };
-    delete rest[id];
-    store.write(JSON.stringify(rest));
-    return;
-  }
-  const step = Math.min((missed[id]?.step ?? 0) + 1, REST_DAYS.length);
-  store.write(JSON.stringify({ ...missed, [id]: { kind, seed, step, due: now + REST_DAYS[step - 1] * DAY } }));
+  const was = missed[id];
+  if (right && (!was || was.due > now)) return;
+  const step = right ? was.step + 1 : 1;
+  const { [id]: _, ...rest } = missed;
+  store.write(JSON.stringify(step > REST_DAYS.length ? rest : { ...rest, [id]: { kind, seed, step, due: now + REST_DAYS[step - 1] * DAY } }));
 }
 
-export const dueSeeds = (missed: Missed, kind: string, now = Date.now()) =>
-  Object.values(missed).filter(item => item.kind === kind && item.due <= now).sort((a, b) => a.due - b.due).map(item => item.seed);
+export const dueQuestions = (missed: Missed, now = Date.now()) =>
+  Object.values(missed).filter(item => item.due <= now).sort((a, b) => a.due - b.due).map(({ kind, seed }) => ({ kind, seed }));
