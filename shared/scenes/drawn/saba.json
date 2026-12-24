@@ -1,0 +1,76 @@
+{
+ "id": "saba",
+ "surah": 34,
+ "pages": [
+  {
+   "from": 15,
+   "to": 15,
+   "until": 10,
+   "start": 2.5,
+   "stop": 14.16,
+   "darkInk": true,
+   "meanings": []
+  },
+  {
+   "from": 15,
+   "to": 15,
+   "skip": 10,
+   "start": 14.16,
+   "stop": 25.05,
+   "darkInk": true,
+   "meanings": []
+  },
+  {
+   "from": 16,
+   "to": 16,
+   "until": 5,
+   "start": 26.25,
+   "stop": 35.24,
+   "darkInk": true,
+   "meanings": [
+    {
+     "ayah": 16,
+     "word": 4,
+     "phrase": "ٱلۡعَرِمِ",
+     "meaning": "المُسَنَّاةُ"
+    }
+   ]
+  },
+  {
+   "from": 16,
+   "to": 16,
+   "skip": 5,
+   "start": 36.54,
+   "stop": 57.13,
+   "darkInk": true,
+   "meanings": [
+    {
+     "ayah": 16,
+     "word": 9,
+     "phrase": "أُكُلٍ",
+     "meaning": "الثمر"
+    },
+    {
+     "ayah": 16,
+     "word": 10,
+     "phrase": "خَمۡطٖ",
+     "meaning": "شجرُ العِضَاهِ. وهي: كل شجرة ذاتِ شوك"
+    },
+    {
+     "ayah": 16,
+     "word": 11,
+     "phrase": "وَأَثۡلٖ",
+     "meaning": "شبيهٌ بالطَّرْفاء إلا أنه أعظم منه"
+    }
+   ]
+  },
+  {
+   "from": 17,
+   "to": 17,
+   "start": 58.43,
+   "stop": 69.94,
+   "darkInk": true,
+   "meanings": []
+  }
+ ]
+}
