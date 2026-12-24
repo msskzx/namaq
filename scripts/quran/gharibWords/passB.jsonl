@@ -1870,7 +1870,7 @@
 {"at":2261,"mark":"words","words":["19:18"],"why":"سلقوكم = آذوكم; root notes"}
 {"at":2262,"mark":"phrase","why":"idiom قضى نحبه = قتل"}
 {"at":2263,"mark":"words","words":["26:7"],"why":"صياصي = حصون"}
-{"at":2264,"mark":"phrase","why":"how many times the doubling is, about the whole phrase"}
+{"at":2264,"mark":"words","words":["30:10"],"why":"nearly the whole entry says what ضعفين means: مثلين"}
 {"at":2265,"mark":"words","words":["32:9","32:15","32:18"],"why":"تخضعن, مرض, معروفا each glossed"}
 {"at":2266,"mark":"words","words":["33:0"],"why":"وقرن derivation"}
 {"at":2267,"mark":"words","words":["38:7"],"why":"فرض = أحل"}
@@ -1942,17 +1942,17 @@
 {"at":2348,"mark":"words","words":["9:4","9:7"],"why":"السد = الجبل"}
 {"at":2350,"mark":"words","words":["12:7"],"why":"آثارهم = ما استن به"}
 {"at":2351,"mark":"words","words":["14:5"],"why":"عززنا = قوينا"}
-{"at":2352,"mark":"phrase","why":"paraphrase of the clause"}
+{"at":2352,"mark":"phrase","why":"second reading, by the first reviewer of #1875"}
 {"at":2353,"mark":"words","words":["19:1"],"why":"الطائر = العمل والرزق"}
 {"at":2354,"mark":"words","words":["25:3"],"why":"اسمعون = اشهدوا"}
-{"at":2355,"mark":"phrase","why":"paraphrase of the clause"}
+{"at":2355,"mark":"phrase","why":"second reading, by the first reviewer of #1875"}
 {"at":2356,"mark":"words","words":["36:3"],"why":"الأزواج = الأجناس"}
 {"at":2357,"mark":"words","words":["37:8"],"why":"مظلمون = داخلون في الظلام"}
 {"at":2358,"mark":"words","words":["38:2"],"why":"مستقر = موضع تنتهي إليه"}
 {"at":2360,"mark":"phrase","why":"consequence added"}
 {"at":2361,"mark":"phrase","why":"paraphrase of clause"}
 {"at":2362,"mark":"words","words":["40:14"],"why":"يسبحون = يجرون"}
-{"at":2363,"mark":"words","words":["43:4"],"why":"صريخ = مغيث"}
+{"at":2363,"mark":"words","words":["43:4"],"why":"second reading, by the first reviewer of #1875"}
 {"at":2364,"mark":"phrase","why":"paraphrase of clause"}
 {"at":2369,"mark":"words","words":["55:6"],"why":"فاكهون discussed"}
 {"at":2370,"mark":"words","words":["56:3"],"why":"ظلال جمع ظل"}
@@ -2321,8 +2321,8 @@
 {"at":2799,"mark":"words","words":["44:8"],"why":"ركام glosses مركوم"}
 {"at":2801,"mark":"phrase","why":"referent of النجم إذا هوى"}
 {"at":2802,"mark":"words","words":["5:2"],"why":"قوى from قوى الحبل"}
-{"at":2803,"mark":"words","words":["6:1"],"why":"مرة = قوة"}
-{"at":2804,"mark":"unclear","why":"the quoted words listed are not the ones he glosses"}
+{"at":2803,"mark":"words","words":["6:1"],"why":"second reading, by the first reviewer of #1875"}
+{"at":2804,"mark":"unclear","why":"second reading, by the first reviewer of #1875"}
 {"at":2805,"mark":"phrase","why":"complement of clause"}
 {"at":2806,"mark":"phrase","why":"interpretation of clause"}
 {"at":2807,"mark":"words","words":["12:0"],"why":"تجادلونه glosses تمارونه"}
@@ -2358,9 +2358,9 @@
 {"at":2841,"mark":"phrase","why":"explains clause"}
 {"at":2843,"mark":"phrase","why":"idiom بمرأى منا"}
 {"at":2844,"mark":"phrase","why":"referent نوح"}
-{"at":2846,"mark":"words","words":["15:5","51:5"],"why":"مدكر = معتبر ومتعظ"}
-{"at":2847,"mark":"words","words":["16:3","18:5","21:3","30:3"],"why":"نذر = جمع نذير"}
-{"at":2848,"mark":"words","words":["17:1","22:1","32:1","40:1"],"why":"يسرنا = سهلناه"}
+{"at":2846,"mark":"words","words":["15:5","51:5"],"why":"second reading, by the first reviewer of #1875"}
+{"at":2847,"mark":"words","words":["16:3","18:5","21:3","30:3"],"why":"second reading, by the first reviewer of #1875"}
+{"at":2848,"mark":"words","words":["17:1","17:3","22:1","22:3","32:1","32:3","40:1","40:3"],"why":"he replaces both words: سهلناه للتلاوة"}
 {"at":2850,"mark":"words","words":["19:7"],"why":"شؤم glosses نحس"}
 {"at":2852,"mark":"words","words":["20:0"],"why":"تقلعهم glosses تنزع"}
 {"at":2853,"mark":"phrase","why":"explains whole phrase"}
@@ -2394,7 +2394,7 @@
 {"at":2900,"mark":"words","words":["44:3","44:4"],"why":"حميم and آن each defined"}
 {"at":2901,"mark":"words","words":["46:4"],"why":"بستانان glosses جنتان"}
 {"at":2902,"mark":"words","words":["54:3","54:5"],"why":"بطائن discussed, إستبرق defined"}
-{"at":2903,"mark":"words","words":["56:4","74:1"],"why":"يطمثهن = يمسسهن"}
+{"at":2903,"mark":"words","words":["56:4","74:1"],"why":"second reading, by the first reviewer of #1875"}
 {"at":2906,"mark":"words","words":["70:1"],"why":"خيرات = خيرات lightened"}
 {"at":2909,"mark":"words","words":["76:2"],"why":"رفرف meanings"}
 {"at":2912,"mark":"words","words":["2:2"],"why":"مردود glosses كاذبة"}
@@ -2405,11 +2405,11 @@
 {"at":2917,"mark":"words","words":["7:1"],"why":"أصناف glosses أزواجا"}
 {"at":2918,"mark":"phrase","why":"construction of wonder"}
 {"at":2919,"mark":"words","words":["9:1"],"why":"الشمال for المشأمة"}
-{"at":2920,"mark":"words","words":["13:0","39:0","40:0"],"why":"ثلة = جماعة"}
+{"at":2920,"mark":"words","words":["13:0","39:0","40:0"],"why":"second reading, by the first reviewer of #1875"}
 {"at":2921,"mark":"words","words":["15:2"],"why":"منسوجة glosses موضونة"}
 {"at":2922,"mark":"words","words":["17:3"],"why":"مخلدون meanings"}
 {"at":2923,"mark":"phrase","why":"joint description of vessels"}
-{"at":2924,"mark":"words","words":["19:1"],"why":"يصدعون = يتفرقون, then الصداع"}
+{"at":2924,"mark":"words","words":["19:1"],"why":"second reading, by the first reviewer of #1875"}
 {"at":2925,"mark":"unclear","why":"deferred to earlier note"}
 {"at":2926,"mark":"words","words":["28:2"],"why":"لا شوك for مخضود"}
 {"at":2927,"mark":"words","words":["29:0","29:1"],"why":"طلح and منضود defined"}
@@ -2458,7 +2458,7 @@
 {"at":2980,"mark":"words","words":["3:1"],"why":"يظاهرون explained"}
 {"at":2981,"mark":"words","words":["3:8"],"why":"عتق glosses تحرير"}
 {"at":2982,"mark":"unclear","why":"no gloss given"}
-{"at":2984,"mark":"words","words":["8:6","10:1"],"why":"النجوى = السرار"}
+{"at":2984,"mark":"words","words":["8:6","10:1"],"why":"second reading, by the first reviewer of #1875"}
 {"at":2987,"mark":"phrase","why":"paraphrase of clause"}
 {"at":2988,"mark":"words","words":["19:0"],"why":"غلب glosses استحوذ"}
 {"at":2989,"mark":"words","words":["21:0"],"why":"كتب = قضى"}
@@ -2626,7 +2626,7 @@
 {"at":3190,"mark":"phrase","why":"referent"}
 {"at":3191,"mark":"words","words":["1:0"],"why":"لا صلة, particle note"}
 {"at":3192,"mark":"words","words":["2:3"],"why":"اللوامة = تلوم نفسها"}
-{"at":3193,"mark":"unclear","why":"only sends the reader to another book"}
+{"at":3193,"mark":"unclear","why":"second reading, by the first reviewer of #1875"}
 {"at":3194,"mark":"words","words":["6:1"],"why":"أيان = متى"}
 {"at":3195,"mark":"words","words":["7:1"],"why":"برق = حار"}
 {"at":3196,"mark":"words","words":["8:0"],"why":"خسف = كسف"}
@@ -2772,14 +2772,14 @@
 {"at":3405,"mark":"words","words":["3:1"],"why":"أنقض = أثقل"}
 {"at":3406,"mark":"phrase","why":"clause paraphrase"}
 {"at":3408,"mark":"words","words":["3:2"],"why":"الأمين = الآمن"}
-{"at":3409,"mark":"phrase","why":"referent of the whole phrase"}
+{"at":3409,"mark":"phrase","why":"second reading, by the first reviewer of #1875"}
 {"at":3410,"mark":"phrase","why":"clause explanation"}
 {"at":3411,"mark":"words","words":["6:8"],"why":"ممنون = مقطوع"}
 {"at":3412,"mark":"phrase","why":"construction paraphrase"}
 {"at":3414,"mark":"words","words":["15:4"],"why":"نسفع = نأخذ"}
 {"at":3415,"mark":"words","words":["17:1"],"why":"النادي = المجلس"}
 {"at":3416,"mark":"words","words":["18:1"],"why":"الزبانية = الشرط"}
-{"at":3417,"mark":"words","words":["1:4","2:4","3:1"],"why":"القدر = الحكم"}
+{"at":3417,"mark":"words","words":["1:4","2:4","3:1"],"why":"second reading, by the first reviewer of #1875"}
 {"at":3418,"mark":"phrase","why":"clause explanation"}
 {"at":3419,"mark":"words","words":["4:6"],"why":"من = ل"}
 {"at":3420,"mark":"words","words":["5:0"],"why":"سلام = خير"}
