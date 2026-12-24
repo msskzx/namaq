@@ -304,7 +304,7 @@ flowchart TB
 | [شبكة الصلات](feature-map/between.md) | `/between` | shown | التراجم ← شبكة الصلات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/between.tsx` |
 | [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` |
 | [المشاهد](feature-map/scenes.md) | `/scenes` | shown | شريط التبويب: المشاهد | `mobile/src/app/(tabs)/(scenes)/scenes.tsx` |
-| [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | المشاهد ← ‹غلاف المشهد›<br>صفحة الآية ← ‹غلاف المشهد›<br>حديث الصحيح ← ‹غلاف المشهد›<br>قصة النبي ← ‹مشهد من القصة› | `mobile/src/app/scene.tsx` |
+| [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | المشاهد ← ‹غلاف المشهد›<br>صفحة الآية ← ‹غلاف المشهد›<br>حديث الصحيح ← ‹غلاف المشهد›<br>قصة النبي ← ‹مشهد من القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/scene.tsx` |
 | [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | الرئيسية ← الاختبارات | `mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` |
 | [العلم](feature-map/quiz-science.md) | `/quiz/science?id=history` | shown | الاختبارات ← ‹اسم العلم› | `mobile/src/app/(tabs)/(quizzes)/quiz/science.tsx` |
 | [عادت إليك](feature-map/quiz-missed.md) | `/quiz/missed` | shown | الاختبارات ← عادت إليك | `mobile/src/app/(tabs)/(quizzes)/quiz/missed.tsx` |
@@ -327,7 +327,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 
 | Part | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `AppShell` |  | [القبلة والأذكار](feature-map/utilities.md) | [components/AppShell.tsx:29](../mobile/src/components/AppShell.tsx#L29) |
+| `AppShell` |  | [القبلة والأذكار](feature-map/utilities.md) | [components/AppShell.tsx:28](../mobile/src/components/AppShell.tsx#L28) |
 | `AyahMenuHost` | (page) | [صفحة الآية](feature-map/ayah.md) | [components/AyahMenuHost.tsx:93](../mobile/src/components/AyahMenuHost.tsx#L93) |
 | `AyahMenuHost` | (mushaf) | [المصحف عند آية](feature-map/mushaf.md) | [components/AyahMenuHost.tsx:94](../mobile/src/components/AyahMenuHost.tsx#L94) |
 | `AyahMenuHost` | (recite) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:95](../mobile/src/components/AyahMenuHost.tsx#L95) |
@@ -352,7 +352,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:64](../mobile/src/ui/TopBar.tsx#L64) |
 | `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:70](../mobile/src/ui/TopBar.tsx#L70) |
 | `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:71](../mobile/src/ui/TopBar.tsx#L71) |
-| `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:51](../mobile/src/components/AppShell.tsx#L51) |
+| `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:49](../mobile/src/components/AppShell.tsx#L49) |
 | `PartChoice` |  | sheet `FloatingMenu` | [components/AyahMenu.tsx:40](../mobile/src/components/AyahMenu.tsx#L40) |
 | `AyahMenuHost` | الآية ‹› من السورة ‹› | sheet `FloatingMenu` | [components/AyahMenuHost.tsx:89](../mobile/src/components/AyahMenuHost.tsx#L89) |
 | `AyahMenuHost` |  | sheet `IndexSheet` | [components/AyahMenuHost.tsx:124](../mobile/src/components/AyahMenuHost.tsx#L124) |

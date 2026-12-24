@@ -10,12 +10,10 @@ import { DrawnCard, drawnSourceList } from '@/components/DrawnScene';
 import { RahmanCard, rahmanSourceList } from '@/components/RahmanScene';
 import { UmarCard, umarSources } from '@/components/UmarScene';
 import type { Palette } from '@/lib/theme';
-import { pushPage } from '@/lib/ways';
+import { openScene } from '@/lib/ways';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 
 type Look = { palette: Palette; width: number; bleed: true; onPress: () => void };
-
-export const openScene = (id: string) => pushPage({ pathname: '/scene', params: { id } });
 
 export function sceneOf(id: string) {
   const caliph = caliphOf(id);
