@@ -179,7 +179,7 @@ const SCENES = {
       }, 0.4),
       STARS = (() => {
         const r = rng(44);
-        return Array.from({ length: 150 }, () => [r() * W, 24 + r() * 1080, 0.14 + r() * r() * 0.55, r()]).filter(([a, b]) => (b < 180 || b > 660 || a > 930 || a < 60) && Math.hypot(a - 400, (b - 945) * 0.75) > 190);
+        return Array.from({ length: 150 }, () => [r() * W, 24 + r() * 1080, 0.14 + r() * r() * 0.55, r()]).filter(([a, b]) => (b < 180 || b > 810 || a > 930 || a < 60) && Math.hypot(a - 400, (b - 1020) * 0.75) > 190);
       })(),
       tents = inlay(420, 200, 210, 170, (x) => {
         const r = rng(5);
@@ -239,7 +239,7 @@ const SCENES = {
         if (on > 0) set(x, star, a, b, 0.5 + 0.5 * Math.sin(clock * 0.9 + i), on * (0.7 + 0.3 * Math.sin(clock * (0.6 + q) + i)), s);
       });
       if (out > 0) {
-        const y = lerp(1010, 880, full);
+        const y = lerp(1060, 985, full);
         x.globalAlpha = out * (0.25 + 0.75 * full);
         x.drawImage(GLOW, 400 - 300, y - 300);
         x.globalAlpha = out;

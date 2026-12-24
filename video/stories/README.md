@@ -43,6 +43,10 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `river` | al-Bukhari 528 | coloured pencil |
 | `duha` | al-Duha 1 to 11 | beaten brass |
 | `inshiqaq` | al-Inshiqaq 16 to 19 | mother-of-pearl inlay |
+| `maeen` | al-Mulk 30 | coloured sand |
+| `mahd` | al-Zukhruf 10 to 14 | patchwork quilt |
+| `farsh` | al-Dhariyat 47 to 49 | pointillist dots |
+| `sabeel` | al-Bukhari 6416 | aquatint |
 
 ## How a video is made
 
@@ -75,6 +79,9 @@ The app holds the sheets of the page being read and its two neighbours only, up 
 - Al-'Adiyat 6 is drawn as barren ground because Ibn Qutaybah explains «الأرض الكنود» as ground that grows nothing. The last four ayat of al-Shams 1 to 10, on the soul, keep the same calm picture and add no symbol.
 - `river` shows five skies for the five prayers, and only Zuhr and 'Asr have a sun above the horizon.
 - `duha` and `inshiqaq` keep stars away from the ayah, where a small dot reads as a mark on a letter.
+- A meaning keeps the book's whole headword. «وَمَا قَلَىٰ» is explained as «ما أبْغَضك», and dropping «ما» from either side reverses it. The test doesn't compare meanings with the book, so read each one beside it before filming.
+- `farsh` doesn't show the sky growing at al-Dhariyat 47, because Ibn Qutaybah explains «لموسعون» as «قادرون». Its sweet dates and sour lemons at 49 come from his «وحلْوًا وحامضًا».
+- `mahd` shows only the ship for al-Zukhruf 12, since no animals are drawn.
 - No people, no animals, no picture of the unseen, and the Prophet ﷺ is never drawn.
 - Each video has its own drawing style.
 - Text stays between y 230 and y 1490 and left of x 888, clear of the social apps' buttons.
