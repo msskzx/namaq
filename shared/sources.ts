@@ -42,6 +42,7 @@ const USE = {
   rahman: { ar: 'مشاهد: «الرحمن» في تطبيق الهاتف', en: 'scenes: «al-Rahman», in the phone app' },
   drawn: { ar: 'مشاهد: الآيات المرسومة، في تطبيق الهاتف', en: 'scenes: the drawn ayat, in the phone app' },
   umar: { ar: 'مشاهد: عمر بن الخطاب، في تطبيق الهاتف', en: 'scenes: Umar ibn al-Khattab, in the phone app' },
+  caliphs: { ar: 'مشاهد: أبو بكر وعثمان وعلي، في تطبيق الهاتف', en: 'scenes: Abu Bakr, Uthman and Ali, in the phone app' },
   galaxy: { ar: 'مشاهد: رسم المجرة في «الرحمن»، في تطبيق الهاتف', en: 'scenes: the galaxy drawing in «al-Rahman», in the phone app' },
   branches: { ar: 'شواهد المتشابه في الفروع', en: 'the cited cases in branches', href: '/quran/branches' },
   prophets: { ar: 'ترتيب الأنبياء في قصصهم', en: 'the order of the prophets’ stories', href: '/quran/prophets' },
@@ -126,12 +127,12 @@ export const SOURCES: Source[] = [
   {
     id: 'sahih-bukhari', group: 'books', files: ['data/hadith/bukhari-numbers.json', 'data/hadith/sahih-text-decisions.json', 'data/graph/decisions/virtueSahih.json'],
     title: { ar: 'صحيح البخاري', en: 'Sahih al-Bukhari' }, author: { ar: 'محمد بن إسماعيل البخاري', en: 'al-Bukhari' },
-    edition: 'الطبعة السلطانية، بولاق ١٣١١هـ، مصوّرة دار طوق النجاة ١٤٢٢هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1681), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.umar],
+    edition: 'الطبعة السلطانية، بولاق ١٣١١هـ، مصوّرة دار طوق النجاة ١٤٢٢هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1681), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.umar, USE.caliphs],
   },
   {
     id: 'sahih-muslim', group: 'books', files: ['data/hadith/muslim-numbers.json', 'data/hadith/sahih-text-decisions.json', 'data/graph/decisions/virtueSahih.json'],
     title: { ar: 'صحيح مسلم', en: 'Sahih Muslim' }, author: { ar: 'مسلم بن الحجاج النيسابوري', en: 'Muslim' },
-    edition: 'تحقيق محمد فؤاد عبد الباقي، مطبعة عيسى البابي الحلبي، القاهرة ١٣٧٤هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1727), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman],
+    edition: 'تحقيق محمد فؤاد عبد الباقي، مطبعة عيسى البابي الحلبي، القاهرة ١٣٧٤هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1727), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.caliphs],
   },
   {
     id: 'kawkab-wahhaj', group: 'books', files: ['data/history/sources/kawkab-wahhaj/'],
@@ -210,7 +211,7 @@ export const SOURCES: Source[] = [
     id: 'siyar', group: 'books', files: ['data/books/siyar.json', 'data/graph/decisions/virtueNotPraise.json', 'shared/data/tarajim/otherYears.json'],
     title: { ar: 'سير أعلام النبلاء', en: 'Siyar A‘lam al-Nubala’' }, author: { ar: 'شمس الدين الذهبي', en: 'al-Dhahabi' },
     edition: 'مؤسسة الرسالة، الطبعة الثالثة، ١٤٠٥هـ/١٩٨٥م', link: shamela(10906), licence: PUBLIC_DOMAIN,
-    uses: [USE.people, USE.stories, USE.battles, { ar: 'الأحاديث', en: 'hadith', href: '/hadith' }, USE.umar], shelf: 'siyar-alam-al-nubala-risalah',
+    uses: [USE.people, USE.stories, USE.battles, { ar: 'الأحاديث', en: 'hadith', href: '/hadith' }, USE.umar, USE.caliphs], shelf: 'siyar-alam-al-nubala-risalah',
   },
   {
     id: 'biladi-maalim', group: 'books', files: ['data/entities/places/'],

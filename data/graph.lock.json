@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "3d11089e15051cebd5b4cbc18c5999c2cd97889b3744b7c0ceb6f87ac7b31cf7",
+    "dependenciesHash": "040cc6dded55e67c85ee3cf9d932672dff44fdd8b0ea22925d8df439080aff9c",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -72,7 +72,7 @@
       "scripts/graph/extraction": "5b476eede1daa7b3e4a522cab5e207f6dbc98b945119c3b4eedefde71be81175",
       "scripts/graph/resolution": "e7a0f66bdf10d987b4fa13bc4e9680b78ba970473cb608cf48433f35d5c6b914",
       "scripts/graph/writers": "bc6714f461f1e920214e789ca741230844aef2d7437e07f2eba8131d8275250d",
-      "scripts/app": "5587c9f6a9b4ac0515e2ace6b678f9898b9d2ca5a02cc460d7a3f219dd113e2f",
+      "scripts/app": "3c3bdc0e25a22b74e58bcae2b1cebe96396a370308ea251b44f7ce47d1b32a03",
       "src/lib/model": "0f6e4786f2ef840c7d01b177c0e6b607d9606b840c7cc3b85c7e64e5944a8015",
       "src/lib/knowledge": "c03f5c7e71b78ac920be93d34261e871b002ce7898ef9b1ac5e053f8418ab74e"
     }
@@ -114,7 +114,7 @@
         "relation": "7c7509f76d7322c01f353987f2aae47e732440926a8621bbf0426457d02866ee",
         "report_number": "8bc10cb0af90fb92468b7f11222acc7644a56ec1a336bf516e68c80bc38a822c",
         "route_search": "f98344f5a732ae1d9e4f1ab5567e91b588997df7874bc3ffe6f11c503c368711",
-        "scene_excerpt": "7c118ff6385109c8895956c3ef3379c7364da4879e33198b834869a0e34b126a",
+        "scene_excerpt": "88a4e6c46cae96cbd4b7986e27436349b0e566594688f41c55883b72d7364155",
         "siyar_quote": "9149ffc93191937507b90325ce879b328eedffc97ea0d4f7fb6fd187c4bebec4",
         "source_data": "73a2a4569a9db773cc3a998bc61bb0f65d8e2905831c0599f9f5317450721232",
         "story": "77aaddd7aa5f91833b20d7a1d121ba92336c9f78d8d989f3761afcd6593df098"
