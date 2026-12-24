@@ -278,7 +278,7 @@ test.describe('a new user', () => {
     }
     await openTool(page, 'المكتبة');
     await expect(page).toHaveURL(/\/books$/);
-    for (const [name, url] of [['مدونتي', /\/library$/], ['الأذكار', /\/utilities$/], ['القبلة والصلاة', /\/utilities$/]] as const) {
+    for (const [name, url] of [['الأذكار', /\/utilities$/], ['مدونتي', /\/library$/], ['القبلة والصلاة', /\/utilities$/]] as const) {
       await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).click();
       await page.getByRole('button', { name, exact: true }).filter({ visible: true }).click();
       await expect(page).toHaveURL(url);
