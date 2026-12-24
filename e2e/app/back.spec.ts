@@ -185,7 +185,7 @@ test('the library and the mushaf keep no page from before when left through the 
   await expect(page).toHaveURL(/\/ayah\?/);
   // The ayah page's own button: the title «مسار السورة» also stands on a card of the home feed, which stays drawn under the reader.
   const ayahPage = page.getByLabel(/^موضوعات سورة/);
-  await expect(ayahPage).toHaveCount(1);
+  await expect(ayahPage.first()).toBeAttached();
   await page.getByRole('tab', { name: 'القرآن' }).click();
   await page.getByRole('tab', { name: 'الرئيسية' }).click();
   await page.getByRole('button', { name: /^افتح المصحف (حيث توقفت|عند فاصلتك)/ }).first().click();

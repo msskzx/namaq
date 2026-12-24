@@ -6,12 +6,10 @@ import { hasQiraat } from '@shared/quran/qiraatData';
 import { irabWordsAt } from '@shared/quran/irabData';
 import { ukbariAt, type BookPassage, type UkbariData } from '@shared/quran/irab';
 import { OATHS, type OathKind } from '@shared/quran/oaths';
-import { PROPHET_EVENTS } from './later';
 import { kindOf, openingKeys, openingLike, OPENING_CARDS } from '@shared/quran/openingKinds';
 import { OATH_ALL } from '@shared/quran/oathReadings';
 import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
-import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
-import type { StoryEvent } from '@shared/quran/prophets/story';
+import { toldOfAyah, type ToldScene } from '@shared/quran/prophets/told';
 import { revealedIn, type AppStory, type AppStoryAyat } from '@shared/stories/story';
 import { placeTies } from '@shared/history';
 import { tiesOfAyah, type AyahTie } from '@shared/placeTies';
@@ -34,7 +32,7 @@ export type AyahSection =
   | { id: 'compare'; count: number }
   | { id: 'opening'; card: string; title: string }
   | { id: 'oath'; oath: string; kind: OathKind; by: string[]; range: [number, number] }
-  | { id: 'prophet'; slug: string; at: number; event: StoryEvent }
+  | { id: 'prophet'; slug: string; at: number; scene: ToldScene }
   | { id: 'sira'; story: AppStory; ayat: AppStoryAyat }
   | { id: 'person'; slug: string; kind: string }
   | { id: 'place'; ties: AyahTie[] }
@@ -94,11 +92,7 @@ function scan(key: string): AyahSection[] {
       if (holds(surah, ayah, oath)) sections.push({ id: 'oath', oath: `${oath.surah}:${oath.range[0]}`, kind, by: oath.by, range: oath.range });
     }
   }
-  for (const [slug, story] of PROPHET_EVENTS ? Object.entries(PROPHET_STORIES) : []) {
-    story.events.forEach((event, at) => {
-      if (event.segments.some(segment => holds(surah, ayah, segment))) sections.push({ id: 'prophet', slug, at, event });
-    });
-  }
+  for (const told of toldOfAyah(key)) sections.push({ id: 'prophet', ...told });
   for (const story of storiesOfAyah(key)) {
     for (const ayat of story.ayat.filter(each => inAyat(key, each.from, each.to))) sections.push({ id: 'sira', story, ayat });
   }
