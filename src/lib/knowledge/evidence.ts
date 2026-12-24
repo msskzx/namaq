@@ -70,8 +70,9 @@ export function attestation(lookup: UnitLookup, unit: string, id: string, root =
   const agent = standing ?? identification?.agent;
   const event = identification?.event;
   const place = identification?.place;
-  if ([agent,event,place].filter(Boolean).length !== 1 || (!standing && !identification?.basis.length)) throw new UnresolvedMention(path,'missing attestation');
-  const key = agent ? keyOf('PERSON',agent) : place ? keyOf('PLACE',place) : keyOf('EVENT',event!);
+  const ayat = identification?.ayat;
+  if ([agent,event,place,ayat].filter(Boolean).length !== 1 || (!standing && !identification?.basis.length)) throw new UnresolvedMention(path,'missing attestation');
+  const key = agent ? keyOf('PERSON',agent) : ayat ? keyOf(ayat.includes('-') ? 'AYAT' : 'AYAH',ayat) : place ? keyOf('PLACE',place) : keyOf('EVENT',event!);
   if (expectedKey !== undefined && key !== expectedKey) throw new Error('wrong identity '+path);
   return { id:keyOf('mention',unit,id), key, mention, quote, identification, standing,
     basis:identification?.basis.map(b => citation(lookup,unit,b.span,root)) ?? [] };

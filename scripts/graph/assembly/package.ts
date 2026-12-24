@@ -1,6 +1,7 @@
 import { sadiPassages } from '../../../src/lib/knowledge/domains/tafsir';
 import { sahihChapters } from './sahih';
-import { isPlaceTie,ofBattle } from '../../../src/lib/model/types';
+import { ayatIn } from '../../../src/lib/model/ayat';
+import { isAyahTie,isPlaceTie,ofBattle } from '../../../src/lib/model/types';
 import { eventIndex } from './events';
 import { storyIndex } from './stories';
 import { laqabFacts } from '../resolution/laqab';
@@ -231,7 +232,16 @@ export function verify(expected: Graph, snapshot: Graph = expected) {
   }
   const tied=(predicate:string)=>ofBattle(predicate)||isPlaceTie(predicate);
   const ties=new Set(actual.evidence.filter(r=>tied(r.evidence.assertion.predicate)).map(r=>r.evidence.id));
+  const revealed=new Set(actual.evidence.flatMap(({evidence:e})=>isAyahTie(e.assertion.predicate)?
+    (ayatIn(e.subject.identification?.ayat??'')??[]).map(address=>canonical([e.id,e.assertion.predicate,JSON.stringify(['AYAH',address]),e.object?.key])):[]));
   for (const edge of core.relations) {
+    if (isAyahTie(edge.kind)) {
+      const [ref]=edge.evidence;
+      if (edge.evidence.length!==1 || !ids.has(edge.to) || !ayat.has(edge.from) || !revealed.delete(canonical([ref,edge.kind,edge.from,edge.to])) ||
+          canonical(edge.qualifiers)!==canonical(tieQualifiers(index.get(ref)!)))
+        throw Error('invalid ayah tie '+edge.id);
+      continue;
+    }
     if (['INVOLVED_IN','TOLD_IN','REVEALED_ABOUT_EVENT'].includes(edge.kind)) continue;
     if (edge.kind==='HAS_READING') {
       const [ref] = edge.evidence;
@@ -254,6 +264,7 @@ export function verify(expected: Graph, snapshot: Graph = expected) {
     }
   }
   if (ties.size) throw Error('missing tie projection '+ties.values().next().value);
+  if (revealed.size) throw Error('missing ayah tie '+revealed.values().next().value);
 }
 
 function hashes(dir:string) {
