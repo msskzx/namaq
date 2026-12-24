@@ -24,6 +24,8 @@ const STYLES = {
   shams: 'impress',
   abasa: 'tile',
   naziat: 'knife',
+  zawra: 'marble',
+  qiblah: 'gilt',
 };
 const FPS = 30;
 const here = import.meta.dirname;

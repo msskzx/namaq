@@ -30,7 +30,13 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `qaf` | Qaf 6 to 11 | wool felt |
 | `hashr` | al-Hashr 21 | batik |
 | `naba` | al-Naba 6 to 16 | gouache |
-| `adiyat` | al-'Adiyat 1 to 5 | scratchboard |
+| `adiyat` | al-'Adiyat 1 to 8 | scratchboard |
+| `qamar` | al-Qamar 11 to 15 | inlaid wood |
+| `shams` | al-Shams 1 to 10 | impressionist strokes |
+| `abasa` | 'Abasa 17 to 32 | glazed tiles |
+| `naziat` | al-Nazi'at 27 to 33 | palette knife |
+| `zawra` | al-Bukhari 3572 | paper marbling |
+| `qiblah` | al-Bukhari 40 | dark ink with gold lines |
 
 ## How a video is made
 
@@ -48,6 +54,7 @@ There are two clocks. Every page stays long enough to be read aloud (`READ` in `
 - The words are the book's, whole and in order. The smallest moving piece is a word. Ayat are in the Hafs font.
 - The reference is on the title and on the last page only. The title is one line.
 - Al-Hashr 21 says «لو», so its mountain splits only on the first page and stands whole on the second. No picture shows the seven heavens of al-Naba 12, only the open sky.
+- Al-'Adiyat 6 is drawn as barren ground because Ibn Qutaybah explains «الأرض الكنود» as ground that grows nothing. The last four ayat of al-Shams 1 to 10, on the soul, keep the same calm picture and add no symbol.
 - No people, no animals, no picture of the unseen, and the Prophet ﷺ is never drawn.
 - Each video has its own drawing style.
 - Text stays between y 230 and y 1490 and left of x 888, clear of the social apps' buttons.
