@@ -1,0 +1,59 @@
+{
+ "id": "citron",
+ "title": "كالأترجة",
+ "book": "bukhari",
+ "hadith": 5020,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    19
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 10.34,
+   "darkInk": true
+  },
+  {
+   "words": [
+    19,
+    28
+   ],
+   "isnad": false,
+   "start": 10.34,
+   "stop": 17.75,
+   "darkInk": true
+  },
+  {
+   "words": [
+    28,
+    38
+   ],
+   "isnad": false,
+   "start": 18.94,
+   "stop": 25.74,
+   "darkInk": true
+  },
+  {
+   "words": [
+    38,
+    49
+   ],
+   "isnad": false,
+   "start": 26.94,
+   "stop": 34.24,
+   "darkInk": true
+  },
+  {
+   "words": [
+    49,
+    62
+   ],
+   "isnad": false,
+   "start": 35.44,
+   "stop": 46.44,
+   "darkInk": true
+  }
+ ]
+}

@@ -12,18 +12,10 @@ const STORY = {
   shots: [
     { n: 'door' },
     { n: 'cloth', from: [3, -0.6], fade: 1.2 },
-    { n: 'door', from: [5, -0.6], fade: 1.3 },
+    { n: 'five', from: [5, -0.6], fade: 1.3 },
   ],
 };
-const BANK = 1400;
-/** The five times of prayer: where the light stands, its colour, and how dark the land is under it. */
-const TIMES = [
-  { x: 960, y: 1190, sky: 'dawn', disc: 'low', dark: 0.3 },
-  { x: 610, y: 800, sky: 'day', disc: 'high', dark: 0 },
-  { x: 330, y: 890, sky: 'day', disc: 'high', dark: 0.04 },
-  { x: 130, y: 1330, sky: 'sunset', disc: 'low', dark: 0.24 },
-  { x: 560, y: 830, sky: 'night', disc: 'moon', dark: 0.56 },
-];
+const BANK = LIVE.river.RIVERBANK;
 const heaven = (C) =>
   pencilled(W, BANK + 40, 0, 0, (x) => {
     const g = x.createLinearGradient(0, 0, 0, BANK);
@@ -116,116 +108,81 @@ const flowing = (seed, n, C) =>
       for (const k of [0, W]) scribe(x, along([[a + k, b], [a + k + l * 0.3, b - 5 - u * 6], [a + k + l * 0.7, b + 4 + u * 5], [a + k + l, b]], 6), 3 + u * 4, C[i % C.length], 0.75);
     }
   }, -0.25);
-const wind = (clock, i, k = 1) => (Math.sin(clock * 0.8 + i * 1.7) * 0.6 + Math.sin(clock * 0.43 + i) * 0.4) * 0.03 * k;
-const river = (x, L, clock) => {
-  show(x, L.water, 0, BANK + 66);
-  L.streams.forEach((l, i) => {
-    const go = (clock * (26 + i * 16)) % W;
-    x.save();
-    x.beginPath();
-    x.rect(0, BANK + 74, W, H);
-    x.clip();
-    show(x, l, go - W, BANK + 78 + Math.sin(clock * 0.5 + i) * 3);
-    x.restore();
+const own = (l, a = 0, b = 0) => placed(l.c, a - l.px, b - l.py);
+const many = (name, pieces) => Object.fromEntries(pieces.map((l, i) => [`${name}${i}`, own(l)]));
+let FLOWING;
+const WATERS = () =>
+  (FLOWING ??= {
+    water: placed(pencilled(W, H - BANK - 60, 0, 0, (x) => area(x, [[-10, -10], [W + 10, -10], [W + 10, 700], [-10, 700]], '#7db4c2', '#2f6f8f')).c, 0, BANK + 66),
+    stream0: placed(flowing(3, 46, ['#eaf4f0', '#4f93a8']).c, 0, BANK + 78),
+    stream1: placed(flowing(5, 40, ['#cfe6e6', '#2b6480']).c, 0, BANK + 78),
   });
-};
-const WATERS = () => ({
-  water: pencilled(W, H - BANK - 60, 0, 0, (x) => area(x, [[-10, -10], [W + 10, -10], [W + 10, 700], [-10, 700]], '#7db4c2', '#2f6f8f')),
-  streams: [flowing(3, 46, ['#eaf4f0', '#4f93a8']), flowing(5, 40, ['#cfe6e6', '#2b6480'])],
-});
-const SCENES = {
-  door() {
-    const SKY = { dawn: heaven(['#8fa9c0', '#b9bfc4', '#e9cdb0', '#f0b98c']), day: heaven(['#9cc7d6', '#b9d8dc', '#d9e6da', '#f0ead0']), sunset: heaven(['#8f9fb8', '#d0a79c', '#e99c68', '#e57f45']), night: heaven(['#92a1c6', '#7c8dba', '#6276ab', '#52679c']) },
-      DISC = { low: orb('#f0923f', '#c9662a', 62, 1), high: orb('#f8d25a', '#d99a2f', 58, 1), moon: crescent() },
-      land = pencilled(W, H, 0, 0, (x) => {
-        area(x, along([[-20, 1330], [160, 1262], [330, 1300], [520, 1240], [760, 1290], [1100, 1250]], 10).concat([[1100, 1420], [-20, 1420]]), '#a9b58a', '#8f9f6c');
-        HOUSE(x);
-        area(x, along([[-20, BANK - 10], [300, BANK - 2], [700, BANK + 4], [1100, BANK - 4]], 10).concat([[1100, BANK + 84], [-20, BANK + 74]]), '#d9b47e', '#b98f5c');
-        area(x, [[606, BANK + 2], [794, BANK + 2], [822, BANK + 44], [578, BANK + 44]], '#d9c6a4', '#bfa57e', 3);
-        area(x, [[578, BANK + 44], [822, BANK + 44], [852, BANK + 90], [548, BANK + 90]], '#c9b48e', '#a88d66', 3);
-        for (const [a, b, s, c] of [[888, BANK + 36, 1, '#b5642e'], [958, BANK + 44, 0.8, '#c98a4a']])
-          area(x, along([[-14, -84], [-16, -70], [-40, -48], [-40, -22], [-18, 0], [18, 0], [40, -22], [40, -48], [16, -70], [14, -84], [-14, -84]].map(([u, v]) => [a + u * s, b + v * s]), 5), c, '#8a4722', 3);
-      }),
-      P = palm(0.88, 50),
-      Q = palm(0.76, -34),
-      grass = [pencilled(W, 340, 0, 260, (x) => { reeds(x, 90, 70, 26, 210, 4); reeds(x, 380, 60, 12, 110, 8); reeds(x, 1010, 70, 18, 170, 6); })],
-      stars = pencilled(W, 1200, 0, 0, (x) => {
-        const r = rng(4);
-        for (let i = 0; i < 70; i++) {
-          const a = r() * W,
-            b = 20 + r() * 1100,
-            s = 2 + r() * 5;
-          scribe(x, [[a - s, b], [a + s, b]], 3, '#fdf6da', 0.95);
-          scribe(x, [[a, b - s], [a, b + s]], 3, '#fdf6da', 0.95);
-        }
-      }, -0.4),
-      SEALS = [
-        ['#8fa9c0', '#f0b98c'],
-        ['#8fc4d8', '#cfe4dc', 0, -14, '#f8d25a'],
-        ['#a5cdd6', '#ecdcae', 26, 6, '#f8c94e'],
-        ['#c08f96', '#ee7f3f'],
-        ['#33447a', '#6478ac', 4, -12],
-      ].map(([top, low, a, b, disc]) =>
-        pencilled(170, 170, 85, 85, (x) => {
-          const O = Array.from({ length: 48 }, (_, i) => [Math.cos((i / 48) * TAU) * 66, Math.sin((i / 48) * TAU) * 66]);
-          x.save();
-          x.beginPath();
-          O.forEach((p) => x.lineTo(...p));
-          x.clip();
-          area(x, O, top, low);
-          if (disc) area(x, Array.from({ length: 24 }, (_, i) => [a + Math.cos((i / 24) * TAU) * 19, b + Math.sin((i / 24) * TAU) * 19]), disc, 0, 2, '#d99a2f');
-          else if (a) x.drawImage(DISC.moon.c, a - 46, b - 46, 92, 92);
-          area(x, along([[-70, 30], [-20, 18], [30, 32], [70, 22]], 6).concat([[70, 70], [-70, 70]]), a === 4 ? '#3d5470' : '#93a873');
-          x.restore();
-          scribe(x, [...O, O[0]], 4, '#8a4a22', 0.9);
-        }, -0.2),
-      ),
-      L = WATERS();
-    return (x, t, d, clock = t) => {
-      const last = STORY.shots.at(-1).a,
-        step = (STORY.P[3].a - STORY.P[2].a - 1) / 4.5,
-        five = clock >= last - 0.01,
-        k = five ? cl((clock - last) / 1.4) : cl((clock - STORY.P[2].a - 1.2) / step, 0, 4),
-        now = Math.min(4, Math.floor(k)),
-        go = five ? 0 : ease(((k - now) - 0.45) / 0.55),
-        A = TIMES[five ? 1 : now],
-        B = TIMES[five ? 1 : Math.min(4, now + 1)];
-      show(x, SKY[A.sky]);
-      if (B.sky !== A.sky) show(x, SKY[B.sky], 0, 0, go);
-      if (!five) {
-        const night = A.disc === 'moon' ? 1 : B.disc === 'moon' ? go : 0;
-        show(x, stars, 0, 0, night * 0.9);
-        const lowA = A.disc === 'low' ? 1 : 0,
-          lowB = B.disc === 'low' ? 1 : 0,
-          low = lerp(lowA, lowB, go),
-          a = lerp(A.x, B.disc === 'moon' ? A.x : B.x, go),
-          b = lerp(A.y, B.disc === 'moon' ? 1450 : B.y, go);
-        if (A.disc !== 'moon') {
-          show(x, DISC.high, a, b);
-          show(x, DISC.low, a, b, low);
-        }
-        show(x, DISC.moon, 560, lerp(880, 830, night), night);
-      } else
-        SEALS.forEach((l, i) => {
-          const q = ease((clock - last - 0.8 - i * 0.55) / 0.9);
-          show(x, l, 815 - i * 152, 735 + (1 - q) * 18, q);
-        });
-      show(x, Q.trunk, 330, BANK + 10);
-      show(x, Q.crown, 330 + Q.top[0], BANK + 10 + Q.top[1], 1, wind(clock, 3));
-      show(x, land);
-      river(x, L, clock);
-      show(x, P.trunk, 190, BANK + 50);
-      show(x, P.crown, 190 + P.top[0], BANK + 50 + P.top[1], 1, wind(clock, 1));
-      show(x, grass[0], 0, BANK + 30, 1, wind(clock, 5, 1.6));
-      const dark = lerp(A.dark, B.dark, go);
-      if (dark > 0) {
-        const g = x.createLinearGradient(0, 950, 0, 1300);
-        g.addColorStop(0, 'rgba(38,48,92,0)');
-        g.addColorStop(1, `rgba(38,48,92,${dark})`);
-        x.fillStyle = g;
-        x.fillRect(0, 950, W, H - 950);
+let DOOR;
+const bankside = () => (DOOR ??= painted());
+const painted = () => {
+  const SKY = { dawn: heaven(['#8fa9c0', '#b9bfc4', '#e9cdb0', '#f0b98c']), day: heaven(['#9cc7d6', '#b9d8dc', '#d9e6da', '#f0ead0']), sunset: heaven(['#8f9fb8', '#d0a79c', '#e99c68', '#e57f45']), night: heaven(['#92a1c6', '#7c8dba', '#6276ab', '#52679c']) },
+    DISC = { low: orb('#f0923f', '#c9662a', 62, 1), high: orb('#f8d25a', '#d99a2f', 58, 1), moon: crescent() },
+    land = pencilled(W, H, 0, 0, (x) => {
+      area(x, along([[-20, 1330], [160, 1262], [330, 1300], [520, 1240], [760, 1290], [1100, 1250]], 10).concat([[1100, 1420], [-20, 1420]]), '#a9b58a', '#8f9f6c');
+      HOUSE(x);
+      area(x, along([[-20, BANK - 10], [300, BANK - 2], [700, BANK + 4], [1100, BANK - 4]], 10).concat([[1100, BANK + 84], [-20, BANK + 74]]), '#d9b47e', '#b98f5c');
+      area(x, [[606, BANK + 2], [794, BANK + 2], [822, BANK + 44], [578, BANK + 44]], '#d9c6a4', '#bfa57e', 3);
+      area(x, [[578, BANK + 44], [822, BANK + 44], [852, BANK + 90], [548, BANK + 90]], '#c9b48e', '#a88d66', 3);
+      for (const [a, b, s, c] of [[888, BANK + 36, 1, '#b5642e'], [958, BANK + 44, 0.8, '#c98a4a']])
+        area(x, along([[-14, -84], [-16, -70], [-40, -48], [-40, -22], [-18, 0], [18, 0], [40, -22], [40, -48], [16, -70], [14, -84], [-14, -84]].map(([u, v]) => [a + u * s, b + v * s]), 5), c, '#8a4722', 3);
+    }),
+    P = palm(0.88, 50),
+    Q = palm(0.76, -34),
+    grass = pencilled(W, 340, 0, 260, (x) => { reeds(x, 90, 70, 26, 210, 4); reeds(x, 380, 60, 12, 110, 8); reeds(x, 1010, 70, 18, 170, 6); }),
+    stars = pencilled(W, 1200, 0, 0, (x) => {
+      const r = rng(4);
+      for (let i = 0; i < 30; i++) {
+        const a = r() * W,
+          b = 720 + r() * 400,
+          s = 2 + r() * 5;
+        scribe(x, [[a - s, b], [a + s, b]], 3, '#fdf6da', 0.95);
+        scribe(x, [[a, b - s], [a, b + s]], 3, '#fdf6da', 0.95);
       }
-    };
+    }, -0.4),
+    SEALS = [
+      ['#8fa9c0', '#f0b98c'],
+      ['#8fc4d8', '#cfe4dc', 0, -14, '#f8d25a'],
+      ['#a5cdd6', '#ecdcae', 26, 6, '#f8c94e'],
+      ['#c08f96', '#ee7f3f'],
+      ['#33447a', '#6478ac', 4, -12],
+    ].map(([top, low, a, b, disc]) =>
+      pencilled(170, 170, 85, 85, (x) => {
+        const O = Array.from({ length: 48 }, (_, i) => [Math.cos((i / 48) * TAU) * 66, Math.sin((i / 48) * TAU) * 66]);
+        x.save();
+        x.beginPath();
+        O.forEach((p) => x.lineTo(...p));
+        x.clip();
+        area(x, O, top, low);
+        if (disc) area(x, Array.from({ length: 24 }, (_, i) => [a + Math.cos((i / 24) * TAU) * 19, b + Math.sin((i / 24) * TAU) * 19]), disc, 0, 2, '#d99a2f');
+        else if (a) x.drawImage(DISC.moon.c, a - 46, b - 46, 92, 92);
+        area(x, along([[-70, 30], [-20, 18], [30, 32], [70, 22]], 6).concat([[70, 70], [-70, 70]]), a === 4 ? '#3d5470' : '#93a873');
+        x.restore();
+        scribe(x, [...O, O[0]], 4, '#8a4a22', 0.9);
+      }, -0.2),
+    ),
+    L = WATERS();
+  return {
+    ...Object.fromEntries(Object.entries({ ...SKY, ...DISC }).map(([name, l]) => [name, own(l)])),
+    stars: own(stars),
+    seals: SEALS,
+    farTrunk: own(Q.trunk),
+    farCrown: own(Q.crown),
+    land: own(land),
+    ...L,
+    trunk: own(P.trunk),
+    crown: own(P.crown),
+    reeds: own(grass),
+  };
+};
+const LAYERS = {
+  door() {
+    const { seals: _, ...layers } = bankside();
+    return layers;
   },
   cloth() {
     const L = WATERS(),
@@ -260,15 +217,11 @@ const SCENES = {
           }
       }),
       grass = pencilled(W, 340, 0, 260, (x) => { reeds(x, 60, 70, 20, 170, 4); reeds(x, 1030, 70, 16, 190, 6); });
-    return (x, t, d, clock = t) => {
-      const wash = ease((clock - STORY.P[4].a + 0.2) / 3.2),
-        lean = wind(clock, 2, 0.9);
-      show(x, back);
-      show(x, posts);
-      show(x, robe, 520, 846, 1, lean);
-      show(x, stain, 520, 846, 1 - wash, lean);
-      river(x, L, clock);
-      show(x, grass, 0, BANK + 30, 1, wind(clock, 5, 1.6));
-    };
+    return { back: own(back), posts: own(posts), robe: own(robe), stain: own(stain), grass: own(grass), ...L };
+  },
+  five() {
+    const { day, farTrunk, farCrown, land, water, stream0, stream1, trunk, crown, reeds: grass, seals } = bankside();
+    return { day, farTrunk, farCrown, land, water, stream0, stream1, trunk, crown, reeds: grass, ...many('seal', seals) };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.river);

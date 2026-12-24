@@ -37,25 +37,8 @@ const ridgeOf = (y, C, low = H) =>
     shape(x, [...P, [W + 80, H], [-80, H]], wash(x, Math.min(...P.map((p) => p[1])), low, C));
   });
 const way = (u) => [470 + 150 * Math.sin(u * 3.4 + 0.4) * (0.35 + u) - 60 * u, lerp(LAND + 6, H + 60, u * u * 0.55 + u * 0.45), 5 + 235 * u * u + 26 * u];
-const boughs = (seed, s) => {
-  const r = rng(seed),
-    WOOD = [],
-    TIPS = [];
-  const grow = (a, b, q, l, w, n) => {
-    const c = a + Math.cos(q) * l,
-      d = b + Math.sin(q) * l,
-      m = [(a + c) / 2 + (r() - 0.5) * l * 0.24, (b + d) / 2 + (r() - 0.5) * l * 0.14];
-    WOOD.push([a, b, ...m, c, d, w]);
-    if (n < 3) TIPS.push([c, d, n]);
-    if (!n) return;
-    const kids = n > 3 ? 3 : 2;
-    for (let i = 0; i < kids; i++) grow(c, d, lerp(q, -Math.PI / 2, 0.12) + (i - (kids - 1) / 2) * (0.62 + r() * 0.3), l * (0.68 + r() * 0.14), w * 0.62, n - 1);
-  };
-  grow(0, 0, -Math.PI / 2 + 0.07, 190 * s, 40 * s, 5);
-  return { WOOD, TIPS };
-};
 const treeOf = (hour, s, seed) => {
-  const { WOOD, TIPS } = boughs(seed, s),
+  const { wood: WOOD, tips: TIPS } = LIVE.sabeel.boughs(seed, s),
     n = Math.ceil(700 * s);
   const tuft = (part) =>
     plate(2 * n, 2 * n, n, Math.ceil(1.6 * n), (x) => {
@@ -88,7 +71,6 @@ const treeOf = (hour, s, seed) => {
       shape(x, [[-20 * s, -60 * s], [20 * s, -60 * s], [58 * s, 16 * s], [-54 * s, 16 * s]], hour.wood);
     }),
     leaves: [0, 1, 2].map(tuft),
-    tips: TIPS,
   };
 };
 const packOf = (hour) =>
@@ -136,6 +118,9 @@ const packOf = (hour) =>
     x.bezierCurveTo(20, -190, 20, -90, 40, -50);
     x.stroke();
   });
+const own = (l, a = 0, b = 0) => placed(l.c, a - l.px, b - l.py);
+/** A range only down to where the ground always covers it. */
+const ridged = (l) => seenIn(own(l), 900, LAND + 50);
 const plateOf = (name, { near = false, fall = false } = {}) => () => {
   const hour = HOURS[name],
     [da, db] = hour.at,
@@ -175,9 +160,7 @@ const plateOf = (name, { near = false, fall = false } = {}) => () => {
         }
       }
     }),
-    TREE = treeOf(hour, near ? 1 : 0.7, 21),
-    [ta, tb] = near ? [700, 1700] : [840, 1560],
-    PACK = packOf(hour),
+    TREE = treeOf(hour, near ? 1 : 0.7, LIVE.sabeel.TREE_SEED),
     MIST = plate(1500, 260, 750, 130, (x) => {
       x.scale(1, 0.16);
       lamp(x, 0, 0, 740, hour.sky[3], 0.62);
@@ -187,46 +170,26 @@ const plateOf = (name, { near = false, fall = false } = {}) => () => {
       x.beginPath();
       x.ellipse(0, 0, 21, 9, 0, 0, TAU);
       x.fill();
-    }, 0.6),
-    r = rng(17),
-    LOOSE = fall ? Array.from({ length: 16 }, (_, i) => [TREE.tips[(r() * TREE.tips.length) | 0], i * 0.55 + r() * 0.5, r()]) : [],
-    STARS = name === 'dusk' ? Array.from({ length: 40 }, () => [r() * W, 700 + r() * 330, 1.6 + r() * 2.4, r()]) : [];
-  return (x, t, d, clock) => {
-    const sink = name === 'dusk' || name === 'eve' ? ease(t / (d + 3)) * 110 : name === 'dawn' ? -ease(t / (d + 3)) * 90 : 0;
-    put(x, SKY, 0, 0);
-    STARS.forEach(([a, b, s, q], i) => {
-      x.globalAlpha = 0.6 * ease((t - 1.2 - q * 3) / 2) * (0.75 + 0.25 * Math.sin(clock * 0.8 + i));
-      x.fillStyle = '#f4ead6';
-      x.beginPath();
-      x.arc(a, b, s, 0, TAU);
-      x.fill();
-    });
-    x.globalAlpha = 1;
-    const come = name === 'day' && !near ? 1 : ease((t - 1.2) / 1.2),
-      go = fall ? 0 : ease((t - d + 1.1) / 1);
-    put(x, DISC, da, db + sink, { alpha: come * (1 - go) });
-    put(x, FAR, 0, 0);
-    put(x, MIST, 420 + Math.sin(clock * 0.11) * 90, 1200, { alpha: 0.8 });
-    put(x, MID, 0, 0);
-    put(x, MIST, 700 - Math.sin(clock * 0.13 + 1) * 110, 1262, { alpha: 0.7 });
-    put(x, CLOSE, 0, 0);
-    put(x, FIELD, 0, 0);
-    put(x, TREE.wood, ta, tb);
-    TREE.leaves.forEach((l, i) => put(x, l, ta, tb, { skew: -Math.sin(clock * (0.62 + i * 0.13) + i * 1.7) * 0.007 }));
-    LOOSE.forEach(([[a, b], at, q], i) => {
-      const u = (t - at) / 5.5;
-      if (u <= 0) return;
-      const v = Math.min(1, u),
-        go = 1 - Math.pow(1 - v, 1.4);
-      put(x, LEAF, ta + a + Math.sin(v * 7 + i) * 38 - go * (60 + q * 170), lerp(tb + b, tb + 20 + q * 130, v), { alpha: Math.min(1, u * 8), turn: v * 5 * (q - 0.3) + i });
-    });
-    if (!near) put(x, PACK, ta - 96, tb + 58, { s: 0.86 });
+    }, 0.6);
+  return {
+    sky: own(SKY),
+    disc: own(DISC),
+    far: ridged(FAR),
+    mist: own(MIST),
+    mid: ridged(MID),
+    close: ridged(CLOSE),
+    field: own(FIELD),
+    wood: own(TREE.wood),
+    ...Object.fromEntries(TREE.leaves.map((l, i) => [`leaves${i}`, own(l)])),
+    ...(fall && { leaf: own(LEAF) }),
+    ...(!near && { pack: own(packOf(hour)) }),
   };
 };
-const SCENES = {
+const LAYERS = {
   road: plateOf('day'),
   dusk: plateOf('dusk'),
   dawn: plateOf('dawn'),
   tree: plateOf('day', { near: true }),
   eve: plateOf('eve', { near: true, fall: true }),
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.sabeel);

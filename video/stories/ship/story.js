@@ -19,7 +19,7 @@ const STORY = {
 };
 const WOOD = ['#b87a42', '#9a5c30', '#7b4526'],
   SEA = ['#6f97a0', '#4f7f8f', '#3b6a80', '#2c5169'],
-  LEVEL = 1480;
+  { LEVEL } = LIVE.ship;
 const HULL = smooth([[-420, -330], [-250, -236], [0, -206], [230, -236], [450, -380]]),
   KEEL = smooth([[450, -380], [408, -170], [290, 40], [90, 140], [-120, 146], [-290, 74], [-392, -110], [-420, -330]]);
 const inside = (P, k) => P.map(([a, b]) => [a * k, b * k + (1 - k) * -120]);
@@ -162,27 +162,18 @@ const bank = (a, b, s, colour, seed) =>
     P.push([260, 30]);
     fill(x, P, colour, { edge: 4, contour: '#8a6a55' });
   });
-const drift = (clock, i, wide) => Math.sin(clock * (0.34 + i * 0.05) + i * 1.9) * wide;
-const heave = (clock, i, tall) => Math.sin(clock * (0.62 + i * 0.04) + i * 1.3) * tall;
-const afloat = (x, a, b, s, clock, { tilt = 0, cut = 0, sway = 1 } = {}) => {
-  x.save();
-  x.translate(a, b + heave(clock, 0, 7 * sway));
-  x.rotate(tilt + Math.sin(clock * 0.55) * 0.016 * sway);
-  x.scale(s, s);
-  x.save();
-  x.transform(1, 0, 0, 0.82, 0, -36);
-  place(x, SHIP.rig);
-  x.transform(1, 0, Math.sin(clock * 0.7) * 0.012, 1, 0, 0);
-  place(x, SHIP.sail);
-  x.restore();
-  place(x, SHIP.body);
-  place(x, SHIP.cut, 0, 0, 0, 1, cut);
-  x.restore();
-};
-const overlay = (x) => x.drawImage(WALL, 0, 0);
-const SCENES = {
+const own = (l, a = 0, b = 0) => placed(l.c, a - l.px, b - l.py);
+const many = (name, pieces) => Object.fromEntries(pieces.map((l, i) => [`${name}${i}`, own(l)]));
+const afloat = () => Object.fromEntries(Object.entries((SHIP ??= ship())).map(([name, l]) => [name, own(l)]));
+const wall = { ...placed(WALL), scale: 0.5 };
+/** The sea's swells. Each but the last reaches only as deep as the next one always hides. */
+const swells = (name, rows, deep) =>
+  Object.fromEntries(rows.map((l, i) => {
+    const all = own(l);
+    return [`${name}${i}`, { ...(deep[i] ? seenIn(all, all.y, all.y + deep[i], all.x, all.x + WIDE) : all), scale: 0.65 }];
+  }));
+const LAYERS = {
   sea() {
-    SHIP ??= ship();
     const sky = heaven('#a9c0b9', '#efdcae'),
       disc = sun('#e2a146'),
       puffs = [bank(0, 0, 1, '#f3e8cf', 3), bank(0, 0, 1, '#ead8b6', 8)],
@@ -204,41 +195,7 @@ const SCENES = {
         line(x, [[-29, 98], [29, 98]], 5, '#e0b06a');
       });
     const water = painted(120, 60, 60, 20, (x) => fill(x, smooth([[-32, 2], [0, -8], [32, 2], [0, 10], [-32, 2]], 6), '#9cc6cc', { edge: 3 }));
-    return (x, _, __, t) => {
-      const open = ease((t - STORY.P[2].a - 0.2) / 2.4),
-        come = ease(t / (STORY.P[2].a + 0.5)),
-        s = lerp(0.86, 1, ease((t - STORY.P[2].a) / 3)),
-        a = lerp(620, 520, come),
-        b = LEVEL + 20;
-      place(x, sky);
-      place(x, disc, 210, 1010);
-      place(x, puffs[0], 860 - t * 2.4, 1130, 0, 0.9);
-      place(x, puffs[1], 180 + t * 1.6, 1236, 0, 0.7);
-      back.forEach((l, i) => place(x, l, drift(t, i, 26), heave(t, i, 5)));
-      place(x, depth, 0, 0, 0, 1, open);
-      afloat(x, a, b, s, t, { cut: open, sway: 1 - open * 0.6 });
-      front.forEach((l, i) => place(x, l, drift(t, i + 2, 40), heave(t, i + 2, 8), 0, 1, i ? 1 - open * 0.5 : 1 - open));
-      const u = t - STORY.P[3].a - 0.6;
-      if (u > -0.6) {
-        const over = a - 446 * s,
-          rail = b - 368 * s,
-          down = ease(u / 2.4) - ease((u - 3) / 2.4),
-          across = ease((u - 5.4) / 1.4),
-          under = ease((u - 6.8) / 2.2),
-          c = lerp(over, a - 6 * s, across),
-          d = lerp(rail + 26, LEVEL - 26, down) + under * 330 * s,
-          full = ease((u - 2.6) / 0.6),
-          top = rail - 60;
-        x.globalAlpha = cl(u + 0.6);
-        line(x, [[a - 380 * s, b - 300 * s], [over, top], [a - 6 * s, top - 6]], 12, CONTOUR);
-        line(x, [[a - 380 * s, b - 300 * s], [over, top], [a - 6 * s, top - 6]], 7, '#9a5c30');
-        line(x, [[c, top], [c, d + 4]], 4, '#5b3a24');
-        x.globalAlpha = 1;
-        place(x, pail, c, d, 0, 0.8 * s, cl(u + 0.6));
-        place(x, water, c, d + 40 * s, 0, 0.8 * s, full);
-      }
-      overlay(x);
-    };
+    return { sky: own(sky), sun: own(disc), ...many('cloud', puffs), ...swells('back', back, [220]), depth: own(depth), ...afloat(), ...swells('front', front, []), pail: own(pail), drawn: own(water), wall };
   },
   hold() {
     const room = painted(W, H, 0, 0, (x) => {
@@ -292,44 +249,17 @@ const SCENES = {
         x.fill();
         return x.c;
       })();
-    return (x, t, d) => {
-      const z = 1 + 0.05 * ease(t / (d + 1));
-      x.save();
-      x.translate(560, 1240);
-      x.scale(z, z);
-      x.rotate(Math.sin(t * 0.55) * 0.008);
-      x.translate(-560, -1240);
-      place(x, room, 0, 0, 0, 1);
-      place(x, mark, 546, 1180, 0, 1, ease((t - 2.4) / 2.2) * 0.9);
-      place(x, adze, 690, 1500, 0.1);
-      x.globalAlpha = 0.9 + 0.1 * Math.sin(t * 0.9);
-      x.drawImage(ray, 0, 0);
-      x.globalAlpha = 1;
-      x.restore();
-      overlay(x);
-    };
+    return { room: own(room), mark: own(mark), adze: own(adze), ray: placed(ray), wall };
   },
   sink() {
-    SHIP ??= ship();
     const sky = heaven('#2c3f52', '#8b8478', 0.4),
       puffs = [bank(0, 0, 1, '#56626a', 3), bank(0, 0, 1, '#48545f', 8), bank(0, 0, 1, '#616b6e', 5)],
       DEEP = ['#456677', '#33526a', '#274459', '#1b3349'],
       back = [swell(LEVEL - 60, 20, [DEEP[0], DEEP[1]], 2, '#cfd3c6')],
       front = [swell(LEVEL + 20, 30, [DEEP[1], DEEP[2]], 5, '#cfd3c6'), swell(LEVEL + 160, 42, [DEEP[2], DEEP[3]], 9, '#cfd3c6')];
-    return (x, t, d) => {
-      const u = ease(t / (d + 0.6));
-      place(x, sky);
-      place(x, puffs[1], 760 - t * 5, 960, 0, 1.3);
-      place(x, puffs[0], 240 - t * 4, 1040, 0, 1.2);
-      place(x, puffs[2], 900 - t * 3, 1170, 0, 0.9);
-      back.forEach((l, i) => place(x, l, drift(t, i, 40), heave(t, i, 10)));
-      afloat(x, 540, LEVEL + lerp(90, 420, u), 0.86, t, { tilt: lerp(0.06, 0.34, u) });
-      front.forEach((l, i) => place(x, l, drift(t, i + 1, 56), heave(t, i + 1, 12)));
-      overlay(x);
-    };
+    return { sky: own(sky), ...many('cloud', puffs), ...swells('back', back, [260]), ...afloat(), ...swells('front', front, [340]), wall };
   },
   safe() {
-    SHIP ??= ship();
     const sky = heaven('#9fc0c4', '#f6e2b0'),
       disc = sun('#eab24f', 80),
       puffs = [bank(0, 0, 1, '#f7eed8', 3), bank(0, 0, 1, '#f1e2c0', 8)],
@@ -348,17 +278,7 @@ const SCENES = {
       }),
       back = [swell(LEVEL - 14, 12, ['#7fa9ac', SEA[0]], 2), swell(LEVEL + 24, 16, [SEA[0], SEA[1]], 5)],
       front = [swell(LEVEL + 84, 20, [SEA[1], SEA[2]], 7), swell(LEVEL + 200, 28, [SEA[2], SEA[3]], 9)];
-    return (x, t, d) => {
-      const u = ease(t / (d + 2));
-      place(x, sky);
-      place(x, disc, 830, lerp(1120, 1020, u));
-      place(x, puffs[0], 300 + t * 2, 1070, 0, 0.9);
-      place(x, puffs[1], 720 - t * 2, 1220, 0, 0.6);
-      place(x, coast);
-      back.forEach((l, i) => place(x, l, drift(t, i, 24), heave(t, i, 4)));
-      afloat(x, lerp(700, 590, u), LEVEL + 34, 0.86, t);
-      front.forEach((l, i) => place(x, l, drift(t, i + 2, 34), heave(t, i + 2, 6)));
-      overlay(x);
-    };
+    return { sky: own(sky), sun: own(disc), ...many('cloud', puffs), coast: own(coast), ...swells('back', back, [200, 210]), ...afloat(), ...swells('front', front, [260]), wall };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.ship);
