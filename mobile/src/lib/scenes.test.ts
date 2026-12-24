@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
+import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
+import { plainSpelling } from '@shared/quran/searchText';
 import { UMAR_KEY } from '@shared/scenes/umar';
+import { ayahOf } from './branches';
 import { allScenes } from './links';
 import { heldSections, shownScenes } from './scenes';
 
@@ -19,6 +22,13 @@ describe('the search and filter of «المشاهد»', () => {
     expect(shownScenes('سورة').sort()).toEqual(shownScenes('', 'quran').sort());
     expect(shownScenes('سورة القلم')).toEqual(shownScenes('القلم ١٧'));
     expect(shownScenes('النور 40')).toEqual([DARK_SEA_KEY]);
+  });
+
+  it('finds every scene by the first words of each ayah it shows', () => {
+    for (const { id, links } of allScenes().filter(scene => shownScenes('', 'quran').includes(scene.id)))
+      for (const { ayah } of links.filter(link => 'ayah' in link))
+        expect(shownScenes(ayahOf(ayah)!.words.slice(0, 4).map(plainSpelling).join(' ')), ayah).toContain(id);
+    expect(shownScenes('علمه البيان')).toEqual([RAHMAN_KEY]);
   });
 
   it('keeps the filter while searching', () => {
