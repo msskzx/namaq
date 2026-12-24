@@ -1,0 +1,79 @@
+{
+ "id": "hijr",
+ "title": "المرور بالحِجر",
+ "book": "bukhari",
+ "hadith": 4419,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    23
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 11.78,
+   "darkInk": false
+  },
+  {
+   "words": [
+    23,
+    29
+   ],
+   "isnad": false,
+   "start": 11.78,
+   "stop": 16.18,
+   "darkInk": false
+  },
+  {
+   "words": [
+    29,
+    35
+   ],
+   "isnad": false,
+   "start": 16.18,
+   "stop": 21.58,
+   "darkInk": false
+  },
+  {
+   "words": [
+    35,
+    39
+   ],
+   "isnad": false,
+   "start": 21.58,
+   "stop": 25.98,
+   "darkInk": false
+  },
+  {
+   "words": [
+    39,
+    43
+   ],
+   "isnad": false,
+   "start": 25.98,
+   "stop": 30.78,
+   "darkInk": false
+  },
+  {
+   "words": [
+    43,
+    48
+   ],
+   "isnad": false,
+   "start": 30.78,
+   "stop": 37.38,
+   "darkInk": false
+  },
+  {
+   "words": [
+    48,
+    51
+   ],
+   "isnad": false,
+   "start": 37.38,
+   "stop": 44.58,
+   "darkInk": false
+  }
+ ]
+}

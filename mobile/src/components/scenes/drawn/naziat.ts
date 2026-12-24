@@ -7,7 +7,7 @@ export const naziat: SceneAssets = {
   coverPage: 6,
   sheets: {
     file: require('../../../../assets/scenes/naziat.pack') as number,
-    places: { world: [0, 879428] },
+    places: { world: [0, 878428] },
   },
   places: places as unknown as SceneAssets['places'],
 };

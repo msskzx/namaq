@@ -9,15 +9,14 @@ const STORY = {
   colors: { gold: '#f3cf86' },
   pages: { 0: { s: 66, d: 3.6 }, 1: { d: 6.6 }, 2: { s: 92, d: 4 }, 3: { d: 5.4 }, 4: { d: 4.4 }, 5: { d: 6.8 }, 6: { d: 7, s: 80 } },
   shots: [
-    { n: 'tree' },
-    { n: 'camp', from: [2, -0.4], fade: 0.9 },
-    { n: 'dry', from: [3, -0.4], fade: 0.9 },
-    { n: 'rim', from: [4, -0.4], fade: 0.9 },
-    { n: 'fill', from: [5, 3.4], fade: 0.8 },
-    { n: 'full', from: [6, 4.1], fade: 1.1 },
+    { n: 'tree', shade: 0 },
+    { n: 'camp', from: [2, -0.4], fade: 0.9, shade: 0 },
+    { n: 'dry', from: [3, -0.4], fade: 0.9, shade: 0 },
+    { n: 'rim', from: [4, -0.4], fade: 0.9, shade: 0 },
+    { n: 'pour', from: [5, 0], fade: 0.1, shade: 0 },
   ],
 };
-const V = (z, fx = 540, fy = 1200) => [fx - fx / z, fy - fy / z, z];
+const { WELL, BOWL, earth: EARTH } = LIVE.hudaybiyah;
 const EV = ['#2b1f45', '#4d2b55', '#8c4257', '#cf6a4a', '#f0a257', '#ffd68a'],
   SUN = '#ffe2a0';
 const dome =
@@ -26,7 +25,7 @@ const dome =
     const k = Math.exp(-Math.pow((x - cx) / R, 2)) * Math.exp(-Math.pow((y - cy + 220) / 420, 2));
     return y + A * k + 10 * Math.sin(x * 9e-3 + y * 3e-3);
   };
-function sky(U, h, sx, sy, t) {
+function sky(U, h, sx, sy) {
   U.grad(
     0,
     h,
@@ -41,7 +40,7 @@ function sky(U, h, sx, sy, t) {
   const r = rng(6);
   for (let i = 0; i < 7; i++) {
     const y = h * 0.52 + i * h * 0.062,
-      X0 = r() * 1100 - 60 + t * 7 * (1 + r()),
+      X0 = r() * 1100 - 60,
       L = 170 + r() * 330;
     U.sh((q) => q.ellipse(X0, y, L / 2, 9 + r() * 9, 0, 0, 7), ['#f0a860', '#93495a', '#d97f4c'][i % 3], { al: 0.8 });
   }
@@ -88,17 +87,21 @@ const ground = (U, y) => {
     U.sh((q) => q.ellipse(r() * 1080, b, 60 + r() * 200, 6 + (b - y) * 0.03, 0, 0, 7), r() < 0.5 ? '#e3b06c' : '#9a5f3b', { al: 0.55 });
   }
 };
+const baked = (M, how) => {
+  const x = cv(W, H);
+  M.draw(x, undefined, how);
+  return { ...placed(x.c), scale: 0.75 };
+};
+const lights = (M, name, colour, where) =>
+  Object.fromEntries([0, 1].map((i) => [`${name}${i}`, baked(M, { lit: colour, picked: (s, wet) => where(s, wet) && ((s.k * 97) | 0) % 9 === i })]));
 const tree = () => {
   const U = new Under(W),
     M = new Mosaic(U, { seed: 2, g: 12.5, field: dome(740, 1060) });
-  return (x, t, d) => {
-    const p = ease(t / d);
-    sky(U, 1200, 740, 1010 - 30 * p, t);
-    hills(U, 1170);
-    ground(U, 1290);
-    acacia(U, 430, 1520, 1.22);
-    M.draw(x, V(lerp(1, 1.09, p), 480, 1350), t);
-  };
+  sky(U, 1200, 740, 1000);
+  hills(U, 1170);
+  ground(U, 1290);
+  acacia(U, 430, 1520, 1.22);
+  return { base: baked(M), ...lights(M, 'light', '255,236,190', (s) => s.y < 1050 && Math.hypot(s.x - 740, s.y - 1000) < 430) };
 };
 function tent(U, x, y, s, k) {
   const [c, d] = k < 0.45 ? ['#ecd9b4', '#a88465'] : k < 0.75 ? ['#7d3440', '#4d2230'] : ['#d8a566', '#8e5a40'],
@@ -151,24 +154,18 @@ const camp = () => {
     }
   }
   T.sort((a, b) => a[1] - b[1]);
-  return (x, t, d) => {
-    const p = ease(t / d);
-    sky(U, 1180, 300, 985, t);
-    hills(U, 1130, 17);
-    ground(U, 1215);
-    const n = T.length;
-    T.forEach((q, i) => {
-      if (t > 0.15 + (i / n) * 1.7 - 1) tent(U, ...q);
-    });
-    M.draw(x, V(lerp(1.16, 1, p), 540, 1300), t);
-  };
+  sky(U, 1180, 300, 985);
+  hills(U, 1130, 17);
+  ground(U, 1215);
+  const land = baked(M);
+  T.forEach((q) => tent(U, ...q));
+  return { land, tents: seenIn(baked(M), 1170, H) };
 };
-const TOPY = 1010,
-  BOT = 1640,
-  SX = 540,
-  SW = 178;
-function section(U, t, { lv, bucket, stream, wet = 0, rope = true }) {
-  sky(U, TOPY + 20, 820, 900, t);
+const { top: TOPY, floor: BOT, x: SX, half: SW } = WELL;
+function section(U, lv) {
+  const wet = lv,
+    t = 0;
+  sky(U, TOPY + 20, 820, 900);
   hills(U, TOPY - 70, 29);
   U.sh(
     [
@@ -308,89 +305,61 @@ function section(U, t, { lv, bucket, stream, wet = 0, rope = true }) {
       U.sh((z) => z.ellipse(a, b, 20 + q() * 34, 5, 0, 0, 7), i % 4 ? '#5cc0bd' : '#f0d08a', { al: 0.8, s: 0.9 });
     }
   }
-  if (bucket !== void 0) {
-    for (const c of [U.c, U.d]) {
-      c.save();
-      c.beginPath();
-      c.rect(0, TOPY - 60, W, H);
-      c.clip();
-    }
-    U.sh(
-      [
-        [SX - 7, TOPY - 300],
-        [SX + 7, TOPY - 300],
-        [SX + 7, bucket],
-        [SX - 7, bucket],
-      ],
-      '#e2c48e',
-    );
-    U.sh(
-      [
-        [SX - 46, bucket],
-        [SX + 46, bucket],
-        [SX + 36, bucket + 78],
-        [SX - 36, bucket + 78],
-      ],
-      '#7c4630',
-    );
-    U.sh(
-      [
-        [SX - 50, bucket - 4],
-        [SX + 50, bucket - 4],
-        [SX + 48, bucket + 14],
-        [SX - 48, bucket + 14],
-      ],
-      '#d79a5c',
-    );
-    U.sh(
-      [
-        [SX - 42, bucket + 20],
-        [SX - 20, bucket + 20],
-        [SX - 22, bucket + 74],
-        [SX - 34, bucket + 74],
-      ],
-      '#b06a42',
-    );
-    U.c.restore();
-    U.d.restore();
-  }
-  if (stream) {
-    const [y0, y1] = stream;
-    if (y1 > y0)
-      U.sh(
-        [
-          [SX - 8, y0],
-          [SX + 8, y0],
-          [SX + 10 + Math.sin(t * 9) * 2, y1],
-          [SX - 10, y1],
-        ],
-        '#bfe9e2',
-        { s: 1 },
-      );
-  }
 }
-const EARTH = (x, y) =>
-  y + (y < TOPY ? 0 : 26 * Math.sin((x - 540) * 58e-4) * Math.min(1, (y - TOPY) / 300)) + 6 * Math.sin(x * 0.02 + y * 0.01);
 const mk = () => {
   const U = new Under(W, H, 3);
   return [U, new Mosaic(U, { seed: 6, g: 12, field: EARTH })];
 };
-const dry = () => {
-  const [U, M] = mk();
-  return (x, t, d) => {
-    const p = cl((t - 0.3) / (d - 1.4)),
-      trip = p * 2,
-      k = trip % 1,
-      lv = 0.42 * (1 - ease(p)),
-      y = lerp(BOT + 30, TOPY + 6, lv);
-    const up = TOPY - 170,
-      dn = Math.min(y - 24, BOT - 86);
-    const b = p >= 1 ? dn : k < 0.45 ? lerp(up, dn, ease(k / 0.45)) : lerp(dn, up, ease((k - 0.45) / 0.55));
-    section(U, t, { lv: p >= 1 ? 0 : lv, bucket: p >= 1 ? up : b });
-    M.draw(x, V(lerp(1, 1.12, ease(t / d)), 540, 1500), t);
-  };
+const pail = () => {
+  const [U, M] = mk(),
+    top = TOPY - 170;
+  const rope = cv(60, 900);
+  for (let y = 0; y < 900; y += 12) {
+    rope.fillStyle = '#3b2a24';
+    rope.fillRect(20, y, 20, 12);
+    rope.fillStyle = ['#e2c48e', '#cfae76', '#ecd3a2'][(y / 12) % 3];
+    rope.fillRect(22 + ((y / 12) % 2), y + 1, 16, 10);
+  }
+  U.sh(
+    [
+      [SX - 46, top],
+      [SX + 46, top],
+      [SX + 36, top + 78],
+      [SX - 36, top + 78],
+    ],
+    '#7c4630',
+  );
+  U.sh(
+    [
+      [SX - 50, top - 4],
+      [SX + 50, top - 4],
+      [SX + 48, top + 14],
+      [SX - 48, top + 14],
+    ],
+    '#d79a5c',
+  );
+  U.sh(
+    [
+      [SX - 42, top + 20],
+      [SX - 20, top + 20],
+      [SX - 22, top + 74],
+      [SX - 34, top + 74],
+    ],
+    '#b06a42',
+  );
+  return { rope: placed(rope.c, SX - 30, top - 896), bucket: baked(M, { cut: true }) };
 };
-function rimwell(U, cx, cy, s, water, t) {
+let well;
+const wells = () => {
+  if (well) return well;
+  const [U, M] = mk();
+  section(U, 0);
+  const dry = baked(M);
+  section(U, 1);
+  return (well = { dry, filled: baked(M), M });
+};
+const dry = () => ({ dry: wells().dry, filled: wells().filled, ...pail() });
+function rimwell(U, cx, cy, s, water) {
   const E = (rx, ry, dy, c, o) => U.sh((q) => q.ellipse(cx, cy + dy * s, rx * s, ry * s, 0, 0, 7), c, o);
   E(420, 120, 130, '#8a5535', { al: 0.8 });
   const r = rng(9);
@@ -444,7 +413,7 @@ function rimwell(U, cx, cy, s, water, t) {
     }
   }
 }
-function bowl(U, x, y, s, t) {
+function bowl(U, x, y, s) {
   const B = (w, h, o) => (q) => {
     q.moveTo(x - w * s, y - 26 * s);
     q.bezierCurveTo(x - (w - 4) * s, y + (h - 16) * s, x - w * 0.5 * s, y + h * s, x, y + h * s);
@@ -463,53 +432,27 @@ function bowl(U, x, y, s, t) {
   U.sh((q) => q.ellipse(x, y - 24 * s, 70 * s, 17 * s, 0, 0, 7), '#2f8fa8', { s: 0.8 });
   U.sh((q) => q.ellipse(x - 14 * s, y - 28 * s, 36 * s, 6 * s, 0, 0, 7), '#c9ecdd', { s: 0.9 });
 }
+const ROUND = (x, y) => y + (y > 1180 ? -46 * Math.cos((x - 520) * 45e-4) * Math.min(1, (y - 1180) / 160) : 0) + 8 * Math.sin(x * 0.012);
+let empty;
 const rim = () => {
   const U = new Under(W, H, 3),
-    M = new Mosaic(U, {
-      seed: 8,
-      g: 12,
-      field: (x, y) => y + (y > 1180 ? -46 * Math.cos((x - 520) * 45e-4) * Math.min(1, (y - 1180) / 160) : 0) + 8 * Math.sin(x * 0.012),
-    });
-  return (x, t, d) => {
-    const tb = STORY.P[5].a - STORY.shots.find((s) => s.n === 'rim').a;
-    sky(U, 1130, 250, 960, t);
-    hills(U, 1100, 43);
-    ground(U, 1190);
-    rimwell(U, 520, 1430, 1.12, 0, t);
-    const k = ease((t - tb - 0.5) / 0.8);
-    if (k > 0) {
-      for (const c of [U.c, U.d]) {
-        c.save();
-        c.beginPath();
-        c.arc(812, 1700, 240 * k, 0, 7);
-        c.clip();
-      }
-      bowl(U, 812, 1690, 1.7, t);
-      U.c.restore();
-      U.d.restore();
-    }
-    M.draw(x, V(lerp(1, 1.13, ease(t / d)), 640, 1450), t);
-  };
+    M = new Mosaic(U, { seed: 8, g: 12, field: ROUND });
+  sky(U, 1130, 250, 960);
+  hills(U, 1100, 43);
+  ground(U, 1190);
+  rimwell(U, 520, 1430, 1.12, 0);
+  empty = { rim: baked(M) };
+  bowl(U, BOWL.x, BOWL.y, 1.7);
+  empty.bowl = seenIn(baked(M), BOWL.y - 180, BOWL.y + 180, BOWL.x - 220, BOWL.x + 220);
+  return { rim: empty.rim };
 };
-const fill = () => {
-  const [U, M] = mk();
-  return (x, t, d) => {
-    const f = t - 0.9,
-      yb = BOT - 30,
-      hd = lerp(TOPY - 90, yb, cl(f / 0.8) ** 2),
-      end = lerp(TOPY - 90, yb, cl((f - 1.6) / 0.7) ** 2);
-    const rise = ease((t - 2.6) / (d - 2.2)),
-      lv = cl(cl((f - 0.8) / 2.4) * 0.035 + rise * 0.97);
-    section(U, t, { lv: Math.max(0, lv), stream: f > 0 && f < 2.3 ? [end, hd] : null, wet: rise });
-    M.draw(x, V(lerp(1.12, 1, ease(t / d)), 540, 1500), t);
-  };
-};
-const full = () => {
+const pour = () => {
+  if (!empty) rim();
   const U = new Under(W, H, 3),
     M = new Mosaic(U, {
       seed: 9,
       g: 12,
-      field: (x, y) => y + (y > 1180 ? -46 * Math.cos((x - 520) * 45e-4) * Math.min(1, (y - 1180) / 160) : 0) + 8 * Math.sin(x * 0.012),
+      field: ROUND,
     }),
     T = [],
     r = rng(37);
@@ -518,40 +461,46 @@ const full = () => {
       n = 9 - i;
     for (let j = 0; j < n; j++) T.push([(((j + 0.5 * (i % 2) + (r() - 0.5) * 0.5) * 1080) / n) * 1.05, 1196 + i * 30, s, r()]);
   }
-  return (x, t, d) => {
-    const p = ease(t / d);
-    sky(U, 1130, 540, 985, t);
-    hills(U, 1090, 51);
-    ground(U, 1170);
-    T.forEach((q) => tent(U, ...q));
-    rimwell(U, 520, 1500, 1.12, 0.35 + 0.65 * p, t);
-    for (const [a, b, s] of [
-      [850, 1740, 1.7],
-      [1e3, 1690, 1.35],
-      [120, 1730, 1.5],
-    ]) {
-      U.sh((q) => q.ellipse(a + 8, b + 34 * s, 64 * s, 10 * s, 0, 0, 7), '#7a4a34', { al: 0.8 });
-      U.sh((q) => {
-        q.moveTo(a - 58 * s, b + 30 * s);
-        q.bezierCurveTo(a - 76 * s, b - 34 * s, a - 30 * s, b - 58 * s, a + 6 * s, b - 54 * s);
-        q.bezierCurveTo(a + 60 * s, b - 48 * s, a + 66 * s, b + 6 * s, a + 52 * s, b + 32 * s);
-      }, '#4a2227');
-      U.sh((q) => {
-        q.moveTo(a - 46 * s, b + 10 * s);
-        q.bezierCurveTo(a - 56 * s, b - 26 * s, a - 22 * s, b - 44 * s, a + 2 * s, b - 42 * s);
-        q.bezierCurveTo(a - 18 * s, b - 26 * s, a - 30 * s, b - 8 * s, a - 28 * s, b + 14 * s);
-      }, '#b56a4a');
-      U.sh(
-        [
-          [a + 2 * s, b - 50 * s],
-          [a + 20 * s, b - 48 * s],
-          [a + 34 * s, b - 84 * s],
-          [a + 18 * s, b - 88 * s],
-        ],
-        '#4a2227',
-      );
-    }
-    M.draw(x, V(lerp(1.14, 1, p), 520, 1500), t);
+  sky(U, 1130, 540, 985);
+  hills(U, 1090, 51);
+  ground(U, 1170);
+  T.forEach((q) => tent(U, ...q));
+  rimwell(U, 520, 1500, 1.12, 1);
+  for (const [a, b, s] of [
+    [850, 1740, 1.7],
+    [1e3, 1690, 1.35],
+    [120, 1730, 1.5],
+  ]) {
+    U.sh((q) => q.ellipse(a + 8, b + 34 * s, 64 * s, 10 * s, 0, 0, 7), '#7a4a34', { al: 0.8 });
+    U.sh((q) => {
+      q.moveTo(a - 58 * s, b + 30 * s);
+      q.bezierCurveTo(a - 76 * s, b - 34 * s, a - 30 * s, b - 58 * s, a + 6 * s, b - 54 * s);
+      q.bezierCurveTo(a + 60 * s, b - 48 * s, a + 66 * s, b + 6 * s, a + 52 * s, b + 32 * s);
+    }, '#4a2227');
+    U.sh((q) => {
+      q.moveTo(a - 46 * s, b + 10 * s);
+      q.bezierCurveTo(a - 56 * s, b - 26 * s, a - 22 * s, b - 44 * s, a + 2 * s, b - 42 * s);
+      q.bezierCurveTo(a - 18 * s, b - 26 * s, a - 30 * s, b - 8 * s, a - 28 * s, b + 14 * s);
+    }, '#b56a4a');
+    U.sh(
+      [
+        [a + 2 * s, b - 50 * s],
+        [a + 20 * s, b - 48 * s],
+        [a + 34 * s, b - 84 * s],
+        [a + 18 * s, b - 88 * s],
+      ],
+      '#4a2227',
+    );
+  }
+  const { dry, filled, M: section } = wells();
+  return {
+    ...empty,
+    dry,
+    filled,
+    ...lights(section, 'deep', '190,240,232', (s, wet) => wet > 0.5),
+    full: baked(M),
+    ...lights(M, 'light', '215,246,238', (s, wet) => wet > 0.5),
   };
 };
-const SCENES = { tree, camp, dry, rim, fill, full };
+const LAYERS = { tree, camp, dry, rim, pour };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.hudaybiyah);

@@ -326,7 +326,7 @@
  },
  {
   "file": "mobile/src/components/CaliphScene.tsx",
-  "line": 108,
+  "line": 109,
   "owner": "CaliphScene",
   "key": "onPress",
   "label": "رجوع",
@@ -402,7 +402,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 162,
+  "line": 194,
   "owner": "DrawnScene",
   "key": "onPress",
   "label": "رجوع",
@@ -415,7 +415,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 210,
+  "line": 239,
   "owner": "DrawnActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",

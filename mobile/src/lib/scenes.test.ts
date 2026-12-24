@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { plainSpelling } from '@shared/quran/searchText';
+import { HADITH_SCENES } from '@shared/scenes/drawn';
+import { hadithWords } from '@shared/scenes/drawn/hadith';
 import { UMAR_KEY } from '@shared/scenes/umar';
 import { ayahOf } from './branches';
+import { hadithRoutes } from './drawnHadith';
 import { allScenes } from './links';
 import { heldSections, shownScenes } from './scenes';
 
@@ -30,6 +33,13 @@ describe('the search and filter of «المشاهد»', () => {
         expect(shownScenes(ayahOf(ayah)!.words.slice(0, 4).map(plainSpelling).join(' ').replace(/ءَا/g, 'آ')), ayah).toContain(id);
     for (const typed of ['علمه البيان', 'فبأي آلاء ربكما', 'القرآن']) expect(shownScenes(typed), typed).toContain(RAHMAN_KEY);
     expect(shownScenes('وآية لهم الليل')).toHaveLength(1);
+  });
+
+  it('finds every hadith scene by its title and by the words it shows, under the hadith', () => {
+    for (const scene of HADITH_SCENES) {
+      const { words } = hadithWords(scene, hadithRoutes), at = scene.pages[0].words[0];
+      for (const typed of [scene.title, words.slice(at, at + 6).map(([word]) => word).join(' ')]) expect(shownScenes(typed, 'hadith'), typed).toContain(scene.id);
+    }
   });
 
   it('keeps the filter while searching', () => {

@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { FadeEdge } from '@/ui/FadeCut';
+import { usePackedPicture } from '@/lib/hooks/usePackedPicture';
 import { dark } from '@/lib/theme';
 import { ease } from '../umar/model';
 import type { Art } from './art';
+import { PACKS } from './packs';
 
 export type Shot = { k: number; t: SharedValue<number>; life: SharedValue<number>; from: number; cue: Readonly<Record<string, number>> };
 export type Pose = { o?: number; x?: number; y?: number; s?: number; sx?: number; sy?: number; r?: number };
@@ -27,10 +29,15 @@ const turned = (pose: Pose, k: number) => {
 const boxed = ({ k, x, y, w, h }: Place) => ({ position: 'absolute' as const, left: x * k, top: y * k, width: w * k, height: h * k });
 const about = ({ k, x, y }: Place, pivot?: readonly [number, number]) => (pivot ? { transformOrigin: [(pivot[0] - x) * k, (pivot[1] - y) * k, 0] } : undefined);
 
+export function Picture({ art, style }: { art: Art; style: ComponentProps<typeof Animated.Image>['style'] }) {
+  const uri = usePackedPicture(PACKS[art.pack], art.name);
+  return <Animated.Image source={uri ? { uri } : undefined} resizeMode="stretch" fadeDuration={0} accessible={false} style={style} />;
+}
+
 export function Layer({ art, k, pivot, t, life, pose }: Moved & { art: Art; k: number; pivot?: readonly [number, number] }) {
   const place = { k, ...art };
   const style = useAnimatedStyle(() => (pose ? turned(pose(t ? t.get() : 0, life ? life.get() : 0), k) : {}));
-  return <Animated.Image source={art.source} resizeMode="stretch" fadeDuration={0} accessible={false} style={[boxed(place), about(place, pivot), style]} />;
+  return <Picture art={art} style={[boxed(place), about(place, pivot), style]} />;
 }
 
 export function Group({ k, pivot, t, pose, children }: { k: number; pivot?: readonly [number, number]; t: SharedValue<number>; pose: (now: number) => Pose; children: ReactNode }) {
@@ -52,7 +59,7 @@ export function Grow({ art, k, up = false, t, grown }: { art: Art; k: number; up
   return (
     <View style={[boxed({ k, ...art }), { overflow: 'hidden' }]}>
       <Animated.View style={[{ width: art.w * k, height: tall, overflow: 'hidden' }, outer]}>
-        <Animated.Image source={art.source} resizeMode="stretch" fadeDuration={0} accessible={false} style={[{ width: art.w * k, height: tall }, inner]} />
+        <Picture art={art} style={[{ width: art.w * k, height: tall }, inner]} />
       </Animated.View>
     </View>
   );

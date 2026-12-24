@@ -10,15 +10,15 @@ const STORY = {
   colors: { gold: '#ffd58a' },
   pages: { 0: { s: 66, d: 3.8 }, 3: { d: 5.4 }, 4: { d: 5.6 }, 12: { d: 5 }, 13: { d: 4.6 }, 16: { d: 4.6 } },
   shots: [
-    { n: 'dig' },
-    { n: 'days', from: [3, -0.3], fade: 0.7 },
-    { n: 'strike', from: [4, -0.3], fade: 0.7 },
-    { n: 'house', from: [5, -0.3], fade: 0.7 },
-    { n: 'grain', from: [6, -0.3], fade: 0.7 },
-    { n: 'pot', from: [8, -0.3], fade: 0.7 },
-    { n: 'door', from: [11, -0.3], fade: 0.7 },
-    { n: 'spread', from: [14, -0.3], fade: 0.7 },
-    { n: 'rest', from: [17, -0.3], fade: 0.8 },
+    { n: 'dig', shade: 0 },
+    { n: 'days', from: [3, -0.3], fade: 0.7, shade: 0 },
+    { n: 'strike', from: [4, -0.3], fade: 0.7, shade: 0 },
+    { n: 'house', from: [5, -0.3], fade: 0.7, shade: 0 },
+    { n: 'grain', from: [6, -0.3], fade: 0.7, shade: 0 },
+    { n: 'pot', from: [8, -0.3], fade: 0.7, shade: 0 },
+    { n: 'door', from: [11, -0.3], fade: 0.7, shade: 0 },
+    { n: 'spread', from: [14, -0.3], fade: 0.7, shade: 0 },
+    { n: 'rest', from: [17, -0.3], fade: 0.8, shade: 0 },
   ],
 };
 const SKYD = ['#12303c', '#1a4350', '#2b6068', '#4d8480', '#93ab8d', '#e4c489'],
@@ -42,7 +42,30 @@ function skyL(C, y0 = 150, y1 = 1e3) {
         ),
   );
 }
-const drawSky = (x, L, t, k = 1) => L.forEach((p, i) => put(x, p, Math.sin(t * 0.25 + i * 1.3) * 9 * k, i * -2));
+const { FACETS, SOLES, PICK, TRAY } = LIVE.trench;
+const group = (...pieces) => {
+  const P = pieces.flat(3),
+    left = Math.min(...P.map((p) => p.ox)),
+    top = Math.min(...P.map((p) => p.oy)),
+    x = cv(Math.max(...P.map((p) => p.ox + p.c.width)) - left, Math.max(...P.map((p) => p.oy + p.c.height)) - top);
+  for (const p of P) x.drawImage(p.c, p.ox - left, p.oy - top);
+  return placed(x.c, left, top);
+};
+const moved = (dx, dy, ...pieces) => pieces.flat(3).map((p) => ({ ...p, ox: p.ox + dx, oy: p.oy + dy }));
+const backdrop = (...pieces) => seenIn(group(...pieces), 0, H, -110, W + 110);
+const footed = (...pieces) => {
+  const all = group(...pieces);
+  return seenIn(all, Math.max(0, Math.floor(all.y)), H + 40, -110, W + 110);
+};
+const numbered = (name, pieces) => Object.fromEntries(pieces.map((p, i) => [`${name}${i}`, group(p)]));
+const leaning = (angle, size, cx, cy, layer) => {
+  const x = cv(900, 900);
+  x.translate(450, 450);
+  x.rotate(angle);
+  x.scale(size, size);
+  x.drawImage(layer.c, layer.x - cx, layer.y - cy);
+  return x.c;
+};
 const palm = (x0, y0, h, s = 1, c = ['#5b3a2c', '#2f5a46', '#3f7552']) => {
   const o = [
     cut(
@@ -288,47 +311,18 @@ function trenchSet() {
     ),
   ];
   return {
-    back(x, t, par) {
-      const L = (k, f) => {
-        x.save();
-        cam(x, 1 + (par - 1) * k, 540, 1400);
-        f();
-        x.restore();
-      };
-      L(0.2, () => {
-        drawSky(x, S0, t);
-        sun.forEach((p) => put(x, p));
-      });
-      L(0.4, () => {
-        put(x, h1);
-        put(x, h2);
-      });
-      L(0.7, () => {
-        put(x, g, 0, -12);
-        town.forEach((p) => put(x, p));
-      });
-      L(1, () => {
-        put(x, g);
-        st.forEach((p) => put(x, p));
-        put(x, hole);
-        put(x, fl);
-      });
-    },
-    front(x, t, par, bk = 1) {
-      x.save();
-      cam(x, 1 + (par - 1) * 1.15, 540, 1400);
-      put(x, wl);
-      put(x, wr);
-      put(x, fg);
-      if (bk) basket.forEach((p) => put(x, p));
-      put(x, fg2);
-      x.restore();
-    },
+    sky: backdrop(S0, sun),
+    hills: footed(h1, h2),
+    town: group(moved(0, -12, g), town),
+    pit: footed(g, st, hole, fl),
+    front: footed(wl, wr, fg, basket, fg2),
+    pick: placed(leaning(-0.34, 1, 300, 1660, group(pick(300, 1660))), PICK.x - 450, PICK.y - 450),
   };
 }
+let trench;
+const dug = () => (trench ??= trenchSet());
 const dig = () => {
-  const T = trenchSet(),
-    R = mkRock(),
+  const R = mkRock(),
     cover = ['#8f5a3b', '#a56a42', '#b97c4d'].map((c, i) =>
       cut(
         spl([
@@ -343,31 +337,8 @@ const dig = () => {
         c,
         { sh: 20 },
       ),
-    ),
-    pk = pick(300, 1660);
-  return (x, t, d) => {
-    const a = STORY.P[1].a,
-      b = STORY.P[2].a,
-      z = 1 + 0.05 * ease(t / a) + 0.13 * ease((t - b + 0.3) / 3);
-    T.back(x, t, z);
-    x.save();
-    cam(x, z, 540, 1400);
-    R.forEach((p) => put(x, p));
-    cover.forEach((p, i) => put(x, p, 0, 430 * ease((t - a - 0.2 - (2 - i) * 0.4) / 1.5)));
-    x.restore();
-    T.front(x, t, z);
-    x.save();
-    cam(x, z * 1.02, 540, 1400);
-    pk.forEach((p) => {
-      x.save();
-      x.translate(250, 1690);
-      x.rotate(-0.34);
-      x.translate(-300, -1660);
-      put(x, p);
-      x.restore();
-    });
-    x.restore();
-  };
+    );
+  return { ...dug(), rock: group(R), ...numbered('cover', cover) };
 };
 const days = () => {
   const D = skyL(['#205a70', '#2f7486', '#5f9a9a', '#a3b893', '#ecd39a'], 180, 1040),
@@ -397,38 +368,13 @@ const days = () => {
       ),
     );
   const pot2 = potPieces(560, 1500, 1.05, 1);
-  return (x, t, d) => {
-    const u = ((t - 0.2) / (d - 0.5)) * 3;
-    x.save();
-    cam(x, 1 + (0.06 * t) / d, 540, 1500);
-    drawSky(x, D, t);
-    for (let i = 0; i < 3; i++) {
-      const v = u - i;
-      if (v > -0.1 && v < 1.1) {
-        const p = cl(v, -0.1, 1.1);
-        const a = lerp(1180, -100, p),
-          b = 1080 - Math.sin(cl(p) * Math.PI) * 330;
-        sun.forEach((q) => put(x, q, a, b));
-      }
-    }
-    const nk = Math.max(...[1, 2].map((i) => 1 - Math.abs(u - i) / 0.36), 0);
-    if (nk > 0) N.forEach((p, i) => put(x, p, 0, 0, 0, 1, ease(nk * 1.25)));
-    put(x, h);
-    put(x, g);
-    put(x, g2);
-    ash.forEach((p) => put(x, p));
-    put(x, stones[0]);
-    put(x, stones[1]);
-    x.save();
-    x.translate(560, 1500);
-    x.rotate(1.92);
-    x.scale(0.92, 0.92);
-    x.translate(-560, -1440);
-    pot2.body.forEach((p) => put(x, p));
-    x.restore();
-    put(x, stones[2], -190, 40);
-    put(x, g3);
-    x.restore();
+  const spilt = placed(leaning(1.92, 0.92, 560, 1440, group(pot2.body)), 560 - 450, 1500 - 450);
+  const whole = (l) => ({ c: l.c, ox: l.x, oy: l.y });
+  return {
+    day: backdrop(D),
+    sun: group(sun),
+    night: backdrop(N),
+    camp: footed(h, g, g2, ash, stones[0], stones[1], whole(spilt), moved(-190, 40, stones[2]), g3),
   };
 };
 function potPieces(a, b, s = 1, empty) {
@@ -483,9 +429,6 @@ function potPieces(a, b, s = 1, empty) {
   };
 }
 const strike = () => {
-  const T = trenchSet(),
-    R = mkRock(),
-    pk = pick(300, 1660);
   const heap = [
     [350, 262, 540, 1580, '#b97f49'],
     [250, 196, 392, 1592, '#cb9559'],
@@ -510,92 +453,31 @@ const strike = () => {
       { sh: 14 },
     ),
   );
-  const run = [];
-  {
-    const r = rng(8);
-    for (let i = 0; i < 26; i++) {
-      const sd = r() < 0.5 ? -1 : 1;
-      run.push([
+  const { sky, hills, town, pit, front, pick } = dug();
+  return {
+    sky,
+    hills,
+    town,
+    pit,
+    front,
+    pick,
+    ...numbered('heap', heap),
+    ...numbered('facet', mkRock().slice(0, FACETS)),
+    ...numbered(
+      'grain',
+      ['#f7dba6', '#e2b579', '#c78f55'].map((c) =>
         cut(
           spl([
-            [540 - 26, 1400],
-            [540, 1392],
-            [540 + 30, 1400],
-            [540, 1408],
+            [-26, 0],
+            [0, -8],
+            [30, 0],
+            [0, 8],
           ]),
-          ['#f7dba6', '#e2b579', '#c78f55'][i % 3],
+          c,
           { sh: 4, rim: 1 },
         ),
-        sd,
-        r(),
-        r(),
-      ]);
-    }
-  }
-  return (x, t, d) => {
-    const z = 1.18,
-      h0 = 1.9,
-      u = t - h0;
-    T.back(x, t, z);
-    x.save();
-    const shk = u > 0 && u < 0.25 ? Math.sin(u * 70) * 5 * (1 - u / 0.25) : 0;
-    cam(x, z, 540, 1400, shk, 0);
-    const k = ease(u / 1.7);
-    heap.forEach((p, i) => {
-      const q = ease((u - 0.15 - i * 0.13) / 1.5);
-      if (q > 0) {
-        x.save();
-        x.translate(540, 1590);
-        x.scale(0.72 + 0.42 * q, q * 1.1);
-        x.translate(-540, -1590);
-        put(x, p);
-        x.restore();
-      }
-    });
-    if (u < 2.4)
-      R.map((p, i) => [p, i]).forEach(([p, i]) => {
-        const dl = [0.5, 0.35, 0.2, 0, 0.15, 0.4, 0.6, 0.7, 0.3, 0.25][i],
-          v = Math.max(0, u - 0.12 - dl * 0.8),
-          f = v * v * 560,
-          ap = u > 0 ? ease(u / 0.3) * 7 : 0,
-          dx = (p.cx - 540) / 300;
-        put(
-          x,
-          p,
-          dx * ap + dx * v * 90,
-          ap * 0.3 + Math.min(f, 330),
-          dx * Math.min(v, 0.8) * 0.35,
-          1 - cl((f - 150) / 260) * 0.5,
-          cl(1 - (f - 190) / 140),
-        );
-      });
-    if (u > 0.6)
-      run.forEach(([p, sd, a, b]) => {
-        const v = (u * 0.34 + a) % 1;
-        const al = cl(v * 6) * cl((1 - v) * 5) * cl((u - 1) / 1) * cl(1.2 - (u - 1) * 0.22);
-        put(
-          x,
-          p,
-          sd * (14 + v * 250 * (0.5 + b * 0.5)),
-          -22 + Math.pow(v, 1.15) * 172 * 1 - 30 * (1 - v),
-          sd * 0.55 * Math.min(1, v * 2),
-          0.8 + 0.3 * b,
-          al,
-        );
-      });
-    x.restore();
-    T.front(x, t, z);
-    x.save();
-    cam(x, z * 1.02, 540, 1400);
-    pk.forEach((p) => {
-      x.save();
-      x.translate(212, 1690);
-      x.rotate(-0.34);
-      x.translate(-300, -1660);
-      put(x, p);
-      x.restore();
-    });
-    x.restore();
+      ),
+    ),
   };
 };
 const house = () => {
@@ -701,39 +583,13 @@ const house = () => {
     ),
     P1 = palm(150, 1440, 330, 1.7),
     P2 = palm(1e3, 1420, 250, 1.3);
-  return (x, t, d) => {
-    const p = ease(t / d),
-      L = (k, f) => {
-        x.save();
-        cam(x, 1 + (0.02 + 0.22 * p) * k, 540, 1330);
-        f();
-        x.restore();
-      };
-    L(0.2, () => {
-      drawSky(x, S0, t);
-      sun.forEach((q) => put(x, q, 0, 14 * p));
-    });
-    L(0.45, () => put(x, h));
-    L(0.8, () => {
-      P2.forEach((q, i) => put(x, q, 0, 0, i ? Math.sin(t * 0.9 + i) * 0.012 : 0));
-    });
-    L(1, () => {
-      put(x, g);
-      put(x, side);
-      put(x, wall);
-      put(x, roof);
-      beams.forEach((q) => put(x, q));
-      put(x, dr);
-      put(x, glow);
-      put(x, leaf);
-      put(x, win);
-      put(x, path);
-    });
-    L(1.15, () => {
-      P1.forEach((q, i) => put(x, q, 0, 0, i ? Math.sin(t * 1.1 + i) * 0.014 : 0));
-      put(x, g2, 0, 90);
-      put(x, g3);
-    });
+  return {
+    dusk: backdrop(S0, sun),
+    ridge: footed(h),
+    farPalm: group(P2),
+    home: footed(g, side, wall, roof, beams, dr, glow, leaf, win, path),
+    nearPalm: group(P1),
+    yard: footed(moved(0, 90, g2), g3),
   };
 };
 function room(c0, c1, fy = 1330) {
@@ -754,13 +610,7 @@ function room(c0, c1, fy = 1330) {
     f = cut(wave(fy, 8, 33), '#a86c48', { sh: 20 }),
     f2 = cut(wave(fy + 230, 14, 35), '#7f4b3b', { sh: 20 }),
     f3 = cut(wave(fy + 430, 14, 36), '#4e2d34', { sh: 22 });
-  return (x) => {
-    put(x, w);
-    pl.forEach((p) => put(x, p));
-    put(x, f);
-    put(x, f2);
-    return () => put(x, f3);
-  };
+  return { back: [w, pl, f, f2], floor: f3 };
 }
 const grain = () => {
   const R = room('#2a1a30', '#7a4448'),
@@ -810,35 +660,32 @@ const grain = () => {
         },
       }),
     ];
-  const ears = [-0.42, -0.16, 0.1, 0.36].map((a, i) => {
-    const L = [
-      cut(
-        seg([
-          [258, 1190],
-          [262, 1190],
-          [264, 960],
-          [256, 960],
-        ]),
-        '#c99a4c',
-        { sh: 6, rim: 1 },
+  const ear = [
+    cut(
+      seg([
+        [258, 1190],
+        [262, 1190],
+        [264, 960],
+        [256, 960],
+      ]),
+      '#c99a4c',
+      { sh: 6, rim: 1 },
+    ),
+    ...[0, 1, 2, 3, 4, 5, 6].flatMap((j) =>
+      [-1, 1].map((s) =>
+        cut(
+          spl([
+            [260, 1e3 - j * 17],
+            [260 + s * 20, 984 - j * 17],
+            [260 + s * 12, 962 - j * 17],
+            [260, 978 - j * 17],
+          ]),
+          j % 2 ? '#e6bb62' : '#f3cf82',
+          { sh: 4, rim: 1 },
+        ),
       ),
-    ];
-    for (let j = 0; j < 7; j++)
-      for (const s of [-1, 1])
-        L.push(
-          cut(
-            spl([
-              [260, 1e3 - j * 17],
-              [260 + s * 20, 984 - j * 17],
-              [260 + s * 12, 962 - j * 17],
-              [260, 978 - j * 17],
-            ]),
-            j % 2 ? '#e6bb62' : '#f3cf82',
-            { sh: 4, rim: 1 },
-          ),
-        );
-    return [a, L];
-  });
+    ),
+  ];
   const ST = '#8d8088',
     base = cut(
       spl([
@@ -879,87 +726,36 @@ const grain = () => {
       '#8a5638',
       { sh: 12 },
     ),
-    dots = [0, 1, 2, 3, 4, 5].map((i) => cut(ell(0, 0, 22, 5), '#7f7280', { sh: 0, rim: 1 }));
-  const bowl = potPieces(200, 1700, 0.8);
-  return (x, t, d) => {
-    const a = STORY.P[7].a - STORY.shots.find((s) => s.n === 'grain').a,
-      pan = ease((t - a + 0.4) / 1.2);
-    x.save();
-    cam(x, 1.06 + 0.08 * pan, lerp(300, 760, pan), 1450, lerp(120, -60, pan));
-    const fr = R(x);
-    ears.forEach(([r, L]) => {
-      x.save();
-      x.translate(260, 1196);
-      x.rotate(r + Math.sin(t * 0.8 + r * 5) * 0.015);
-      x.translate(-260, -1196);
-      L.forEach((p) => put(x, p));
-      x.restore();
-    });
-    sack.forEach((p) => put(x, p));
-    const g = ease((t - a) / 2.6);
-    flour.forEach((p, i) => {
-      x.save();
-      x.translate(720, 1650);
-      x.scale(0.92 + 0.24 * g, 0.8 + 0.75 * g);
-      x.translate(-720, -1650);
-      if (g > i * 0.2) put(x, p);
-      x.restore();
-    });
-    put(x, base);
-    put(x, top);
-    put(x, face);
-    const w = Math.max(0, t - a + 0.3) * 2.1;
-    dots.forEach((p, i) => {
-      const q = w + (i * TAU) / 6;
-      put(x, p, 720 + Math.cos(q) * 140 - p.cx + 0, 1486 + Math.sin(q) * 29, 0);
-    });
-    put(x, eye);
-    x.save();
-    x.translate(720 + Math.cos(w) * 158, 1486 + Math.sin(w) * 33);
-    put(x, hnd);
-    x.restore();
-    fr();
-    x.restore();
+    dot = cut(ell(0, 0, 22, 5), '#7f7280', { sh: 0, rim: 1 });
+  return {
+    store: backdrop(R.back),
+    ear: group(ear),
+    sack: group(sack),
+    ...numbered('flour', flour),
+    mill: group(base, top, face),
+    mark: group(dot),
+    eye: group(eye),
+    handle: group(hnd),
+    sill: footed(R.floor),
   };
 };
-const steam = (n, seed) => {
-  const r = rng(seed),
-    A = [];
-  for (let i = 0; i < n; i++) {
-    A.push([
-      cut(
-        spl([
-          [0, 0],
-          [20, -50],
-          [-8, -110],
-          [14, -176],
-          [24, -172],
-          [8, -106],
-          [38, -52],
-          [16, 4],
-        ]),
-        '#f1e4cf',
-        { sh: 6, sa: 0.25, rim: 0 },
-      ),
-      r(),
-      r(),
-    ]);
-  }
-  return (x, a, b, w, t, k = 0.5) =>
-    A.forEach(([p, u, v], i) => {
-      const q = (t * 0.2 + u) % 1;
-      put(x, p, a + (v * 2 - 1) * w - p.cx, b - q * 230 - p.cy - 60, Math.sin(t + i) * 0.12, 0.7 + q * 0.6, k * Math.sin(q * Math.PI));
-    });
-};
-const flame = (t, a, b, s, F) => (x) =>
-  F.forEach((p, i) => {
-    x.save();
-    x.translate(a + ((i % 3) - 1) * 62 * s, b);
-    x.scale(s * (0.9 + 0.1 * Math.sin(t * 5 + i * 2)), s * (0.82 + 0.2 * Math.sin(t * 6.3 + i * 1.7)));
-    x.rotate(Math.sin(t * 3 + i) * 0.05);
-    put(x, p);
-    x.restore();
-  });
+const steam = () =>
+  group(
+    cut(
+      spl([
+        [-10, 88],
+        [10, 38],
+        [-18, -22],
+        [4, -88],
+        [14, -84],
+        [-2, -18],
+        [28, 36],
+        [6, 92],
+      ]),
+      '#f1e4cf',
+      { sh: 6, sa: 0.25, rim: 0 },
+    ),
+  );
 const mkFlames = () =>
   ['#c9482f', '#d9582f', '#c9482f', '#f08a3a', '#f5a144', '#f08a3a', '#ffd070', '#ffe08e', '#ffd070'].map((c, i) => {
     const k = 1 - ((i / 3) | 0) * 0.27;
@@ -977,11 +773,11 @@ const mkFlames = () =>
       { sh: 8, sa: 0.3, rim: 1 },
     );
   });
-const pot = () => {
+let cooked;
+const cook = () => {
   const R = room('#21182e', '#6d3a42'),
     P = potPieces(400, 1420, 1.2),
     F = mkFlames(),
-    st = steam(6, 5),
     stones = [
       [220, 1610, 86, 74],
       [590, 1612, 88, 72],
@@ -1001,44 +797,43 @@ const pot = () => {
       ),
     );
   const ov = [
-      cut(
-        spl([
-          [790, 1640],
-          [800, 1380],
-          [860, 1220],
-          [980, 1176],
-          [1110, 1220],
-          [1170, 1380],
-          [1180, 1640],
-          [980, 1670],
-        ]),
-        '#b3694a',
-        {
-          sh: 26,
-          rim: 4,
-          deco: (q) => {
-            q.fillStyle = 'rgba(30,5,20,.28)';
-            q.beginPath();
-            q.ellipse(1130, 1440, 110, 260, 0, 0, TAU);
-            q.fill();
-          },
+    cut(
+      spl([
+        [790, 1640],
+        [800, 1380],
+        [860, 1220],
+        [980, 1176],
+        [1110, 1220],
+        [1170, 1380],
+        [1180, 1640],
+        [980, 1670],
+      ]),
+      '#b3694a',
+      {
+        sh: 26,
+        rim: 4,
+        deco: (q) => {
+          q.fillStyle = 'rgba(30,5,20,.28)';
+          q.beginPath();
+          q.ellipse(1130, 1440, 110, 260, 0, 0, TAU);
+          q.fill();
         },
-      ),
-      cut(ell(980, 1210, 118, 30), '#3a1c20', { sh: 0, rim: 3 }),
-      cut(ell(980, 1214, 92, 20), '#f08a3a', { sh: 0, rim: 0 }),
-      cut(
-        spl([
-          [906, 1640],
-          [910, 1560],
-          [980, 1520],
-          [1050, 1560],
-          [1054, 1640],
-        ]),
-        '#2c1520',
-        { sh: 0, rim: 3 },
-      ),
-    ],
-    F2 = mkFlames();
+      },
+    ),
+    cut(ell(980, 1210, 118, 30), '#3a1c20', { sh: 0, rim: 3 }),
+    cut(ell(980, 1214, 92, 20), '#f08a3a', { sh: 0, rim: 0 }),
+    cut(
+      spl([
+        [906, 1640],
+        [910, 1560],
+        [980, 1520],
+        [1050, 1560],
+        [1054, 1640],
+      ]),
+      '#2c1520',
+      { sh: 0, rim: 3 },
+    ),
+  ];
   const br = [
     [884, 1700],
     [1e3, 1712],
@@ -1057,34 +852,17 @@ const pot = () => {
       },
     }),
   );
-  return (x, t, d) => {
-    const a = STORY.P[10].a - STORY.shots.find((s) => s.n === 'pot').a,
-      pan = ease((t - a + 0.2) / 2.4);
-    x.save();
-    cam(x, 1.05 + 0.06 * ease(t / d), 540, 1450, lerp(110, -150, pan));
-    const fr = R(x);
-    const gl = x.createRadialGradient(400, 1600, 0, 400, 1600, 520);
-    gl.addColorStop(0, `rgba(255,160,80,${0.34 + 0.05 * Math.sin(t * 5)})`);
-    gl.addColorStop(1, 'rgba(255,140,70,0)');
-    x.fillStyle = gl;
-    x.fillRect(-200, 1e3, 1500, 900);
-    put(x, stones[0]);
-    put(x, stones[1]);
-    flame(t, 400, 1660, 1, F)(x);
-    P.body.forEach((p) => put(x, p));
-    put(x, P.mouth);
-    put(x, stones[2], 0, 26);
-    st(x, 400, 1240, 80, t, 0.6);
-    put(x, ov[0]);
-    put(x, ov[1]);
-    put(x, ov[2]);
-    put(x, ov[3]);
-    flame(t + 3, 980, 1636, 0.62, F2)(x);
-    br.forEach((p) => put(x, p));
-    fr();
-    x.restore();
+  return {
+    kitchen: backdrop(R.back),
+    stones: group(stones[0], stones[1]),
+    ...numbered('flame', F),
+    pot: group(P.body, P.mouth, moved(0, 26, stones[2])),
+    steam: steam(),
+    oven: group(ov),
+    loaves: footed(br, R.floor),
   };
 };
+const pot = () => (cooked ??= cook());
 const door = () => {
   const R = [
     cut(
@@ -1270,86 +1048,26 @@ const door = () => {
       ),
     ],
     K = [sole('#8a5236', '#4b2a28'), sole('#b57d4b', '#6b3b2c'), sole('#5f3a35', '#c08a55'), sole('#a3643f', '#3d2328')];
-  const A = [],
-    r = rng(12);
-  for (let i = 0; i < 4; i++)
-    for (let j = 0; j < 5 + (i % 2); j++) {
-      const y = 1530 + i * 84;
-      A.push([
-        540 + (j - (4 + (i % 2)) / 2) * (112 + i * 16) + (r() - 0.5) * 20,
-        y + (r() - 0.5) * 14,
-        0.52 + i * 0.11,
-        (r() - 0.5) * 0.22,
-        (r() * 4) | 0,
-      ]);
-    }
-  A.sort((a, b) => r() - 0.5);
-  const N = A.length;
-  return (x, t, d) => {
-    const b = STORY.P[12].a - STORY.shots.find((s) => s.n === 'door').a;
-    x.save();
-    cam(x, 1.02 + 0.07 * ease(t / d), 540, 1300);
-    R.forEach((p) => put(x, p));
-    put(x, out0);
-    sk.forEach((p) => put(x, p));
-    put(x, hl);
-    put(x, gr);
-    pm.forEach((p) => put(x, p));
-    put(x, fl);
-    x.globalAlpha = 0.55;
-    put(x, lt, 0, 0, 0, 1, 0.55);
-    fr.forEach((p) => put(x, p));
-    put(x, leaf);
-    const vis = A.map((s, i) => [s, (t - b * 0.55 - (i * (d - b * 0.55 - 1.6)) / N) / 0.45])
-      .filter((v) => v[1] > 0)
-      .sort((p, q) => p[0][1] - q[0][1]);
-    for (const [[a, y, s, ro, k], q] of vis) {
-      const e = out(q);
-      for (const sd of [-1, 1]) {
-        x.save();
-        x.translate(a + sd * 30 * s * 1.25, y + (1 - e) * 40);
-        x.scale(s * (sd < 0 ? -1 : 1), s * 0.82);
-        x.rotate(ro * sd + 0.06);
-        K[k].forEach((p) => put(x, p, 0, 0, 0, 1, cl(q * 2)));
-        x.restore();
-      }
-    }
-    put(x, fg);
-    x.restore();
+  const light = { ...lt, c: cv(lt.c.width, lt.c.height) };
+  light.c.globalAlpha = 0.55;
+  light.c.drawImage(lt.c, 0, 0);
+  light.c = light.c.c;
+  return {
+    outside: backdrop(R, out0, sk, hl, gr),
+    palm: group(pm),
+    entry: footed(fl, light, fr, leaf),
+    ...numbered('sole', K.slice(0, SOLES)),
+    step: footed(fg),
   };
 };
 const spread = () => {
-  const M = [
-    cut(
-      seg(
-        [
-          [-120, -120],
-          [1200, -120],
-          [1200, H + 100],
-          [-120, H + 100],
-        ],
-        60,
-      ),
-      '#241a2c',
-      { sh: 0 },
-    ),
-    cut(ell(540, 1330, 560, 560), '#5b2f36', { sh: 26, rim: 4 }),
-    cut(ell(540, 1330, 505, 505), '#7d4238', { sh: 14, rim: 3 }),
-    cut(ell(540, 1330, 380, 380), '#93523f', { sh: 10, rim: 2 }),
-  ];
-  const bread = (R, c) =>
-    cut(ell(0, 0, R), c, {
-      sh: 10,
-      deco: (q) => {
-        const r = rng(R | 0);
-        q.fillStyle = 'rgba(140,70,25,.42)';
-        for (let k = 0; k < 14; k++) {
-          q.beginPath();
-          q.ellipse((r() * 2 - 1) * R * 0.8, (r() * 2 - 1) * R * 0.8, R * 0.09, R * 0.06, r() * 3, 0, TAU);
-          q.fill();
-        }
-      },
-    });
+  const R = room('#21182e', '#5d3444', 1290),
+    M = [
+      [560, '#5b2f36', 26, 4],
+      [505, '#7d4238', 14, 3],
+      [380, '#93523f', 10, 2],
+    ].map(([r, c, sh, rim]) => cut(ell(540, 900, r), c, { sh, rim })),
+    P = potPieces(TRAY.x, 1370, 0.92);
   const dish = (k) => [
     cut(ell(0, 0, 104), '#c98f5f', { sh: 18, rim: 4 }),
     cut(ell(0, 0, 84), '#8a5140', { sh: 4, rim: 2 }),
@@ -1398,54 +1116,7 @@ const spread = () => {
       { sh: 5 },
     ),
   ];
-  const D = [0, 1, 2, 3, 4, 5, 6, 7].map(dish),
-    pt = [
-      cut(ell(540, 1330, 178), '#8c4a38', { sh: 26, rim: 4 }),
-      cut(ell(540, 1330, 150), '#b0654a', { sh: 6, rim: 3 }),
-      cut(ell(540, 1330, 128), '#5a2c26', { sh: 0, rim: 2 }),
-    ],
-    stew = [0, 1, 2, 3, 4, 5, 6].map((i) =>
-      cut(
-        spl([
-          [-26, -16],
-          [10, -26],
-          [32, -2],
-          [12, 24],
-          [-24, 16],
-        ]),
-        ['#a9563c', '#8c3f30', '#c77a4b'][i % 3],
-        { sh: 6 },
-      ),
-    ),
-    cov = cut(
-      spl([
-        [-190, -40],
-        [-120, -160],
-        [30, -186],
-        [170, -110],
-        [196, 40],
-        [110, 170],
-        [-50, 184],
-        [-180, 96],
-      ]),
-      '#d8b98a',
-      {
-        sh: 22,
-        rim: 3,
-        deco: (q) => {
-          q.strokeStyle = '#a24a43';
-          q.lineWidth = 9;
-          for (const u of [-90, 0, 90]) {
-            q.beginPath();
-            q.moveTo(u - 40, -200);
-            q.lineTo(u + 30, 200);
-            q.stroke();
-          }
-        },
-      },
-    ),
-    st = steam(5, 9),
-    lf = [bread(82, '#e2ad68'), bread(78, '#efc287')],
+  const D = [0, 1, 2].map(dish),
     half = [
       cut(
         [
@@ -1494,49 +1165,51 @@ const spread = () => {
         { sh: 10 },
       ),
     ];
-  return (x, t, d, T) => {
-    const p1 = STORY.P[15].a - STORY.shots.find((s) => s.n === 'spread').a,
-      p2 = STORY.P[16].a - STORY.shots.find((s) => s.n === 'spread').a;
-    x.save();
-    cam(x, 1.03 + 0.05 * ease(t / d), 540, 1330);
-    M.forEach((p) => put(x, p));
-    const at = [0.9, 2, 3.1, 4.6, 6, 7.2, 8.4, 9.6];
-    const sc = (d - 1.5) / 10.2;
-    D.forEach((ds, i) => {
-      const q2 = (t - at[i] * sc) / 0.6;
-      if (q2 <= 0) return;
-      const e = out(q2),
-        a = -Math.PI / 2 + ([0, 4, 2, 6, 1, 5, 3, 7][i] * TAU) / 8 + TAU / 16,
-        R = lerp(210, 356, e);
-      x.save();
-      x.translate(540 + Math.cos(a) * R, 1330 + Math.sin(a) * R);
-      x.rotate(a * 0.7);
-      const s = 0.62 + 0.38 * e;
-      x.scale(s * 1.02, s * 1.02);
-      ds.forEach((p) => put(x, p, 0, 0, 0, 1, cl(q2 * 2.2)));
-      x.restore();
-    });
-    pt.forEach((p) => put(x, p));
-    stew.forEach((p, i) => {
-      const a = i * 0.9 + 0.3,
-        R = i ? 74 : 0;
-      put(x, p, 540 + Math.cos(a) * R - 0, 1330 + Math.sin(a) * R + Math.sin(t * 1.2 + i) * 3, a + Math.sin(t * 0.7 + i) * 0.06);
-    });
-    const cv0 = ease((t - p1 - 0.5) / 0.7) * (1 - ease((t - p2 - 0.1) / 0.7));
-    if (cv0 > 0) put(x, cov, lerp(1e3, 540, cv0), lerp(1180, 1330, cv0), lerp(0.5, 0, cv0), 1, cl(cv0 * 3));
-    else st(x, 540, 1330, 70, t, 0.42);
-    const q = ease((t - 0.5) / 0.6),
-      o = 1 - ease((t - 3.2) / 0.8);
-    if (o > 0) {
-      x.globalAlpha = o;
-      half.forEach((p, i) => put(x, p, 300 + (i ? 6 : -6) * q * 2, 1010 + (i ? 1 : -1) * q * 16, (i ? -1 : 1) * q * 0.1, 1, o));
-    }
-    x.restore();
+  const stew = [-60, -24, 14, 50].map((a, i) => cut(ell(TRAY.x + a, 1243 + (i % 2) * 5, 19, 8), ['#a9563c', '#c77a4b', '#8c3f30'][i % 3], { sh: 3, rim: 1 }));
+  return {
+    dining: backdrop(R.back),
+    tray: group(moved(-540, -900, M)),
+    ...numbered('dish', D),
+    server: group(P.body, P.mouth, stew),
+    steam: pot().steam,
+    cover: group(moved(TRAY.x - 380, 1370 - 1500 + 20, cloth())),
+    ...numbered('half', half),
   };
 };
+const cloth = () =>
+  cut(
+    spl([
+      [200, 1370],
+      [230, 1310],
+      [380, 1282],
+      [530, 1310],
+      [566, 1376],
+      [540, 1450],
+      [500, 1396],
+      [450, 1470],
+      [390, 1400],
+      [320, 1476],
+      [270, 1398],
+      [222, 1452],
+    ]),
+    '#e2c493',
+    {
+      sh: 18,
+      rim: 3,
+      deco: (q) => {
+        q.strokeStyle = '#a24a43';
+        q.lineWidth = 8;
+        for (const u of [270, 350, 430, 510]) {
+          q.beginPath();
+          q.moveTo(u, 1270);
+          q.quadraticCurveTo(u - 14, 1380, u - 6, 1490);
+          q.stroke();
+        }
+      },
+    },
+  );
 const rest = () => {
-  const S0 = skyL(SKYE, 900, 1200),
-    R = room('#2a1a30', '#7a4448'),
+  const R = room('#2a1a30', '#7a4448'),
     wn = [
       cut(
         seg([
@@ -1613,40 +1286,7 @@ const rest = () => {
       ),
     ];
   const P = potPieces(380, 1500, 1.1),
-    cl2 = cut(
-      spl([
-        [200, 1370],
-        [230, 1310],
-        [380, 1282],
-        [530, 1310],
-        [566, 1376],
-        [540, 1450],
-        [500, 1396],
-        [450, 1470],
-        [390, 1400],
-        [320, 1476],
-        [270, 1398],
-        [222, 1452],
-      ]),
-      '#e2c493',
-      {
-        sh: 18,
-        rim: 3,
-        deco: (q) => {
-          q.strokeStyle = '#a24a43';
-          q.lineWidth = 8;
-          for (const u of [270, 350, 430, 510]) {
-            q.beginPath();
-            q.moveTo(u, 1270);
-            q.quadraticCurveTo(u - 14, 1380, u - 6, 1490);
-            q.stroke();
-          }
-        },
-      },
-    ),
-    br = [0, 1, 2, 3].map((i) =>
-      cut(ell(780 + (i % 2) * 12, 1660 - i * 26, 128 - i * 5, 34), ['#d99c55', '#efc287', '#e2ad68', '#f5cf98'][i], { sh: 12 }),
-    ),
+    br = [0, 1, 2, 3].map((i) => cut(ell(780 + (i % 2) * 12, 1660 - i * 26, 128 - i * 5, 34), ['#d99c55', '#efc287', '#e2ad68', '#f5cf98'][i], { sh: 12 })),
     tie = [
       cut(
         spl([
@@ -1685,22 +1325,13 @@ const rest = () => {
       ]),
       '#7d3b3c',
       { sh: 16, rim: 4 },
-    ),
-    st = steam(5, 15);
-  return (x, t, d) => {
-    x.save();
-    cam(x, 1.12 - 0.08 * ease(t / d), 540, 1480);
-    const f = R(x);
-    wn.forEach((p) => put(x, p));
-    wf.forEach((p) => put(x, p));
-    put(x, mat);
-    P.body.forEach((p) => put(x, p));
-    st(x, 380, 1330, 80, t, 0.5);
-    put(x, cl2);
-    br.forEach((p) => put(x, p));
-    tie.forEach((p) => put(x, p, 0, 26));
-    f();
-    x.restore();
+    );
+  return {
+    evening: backdrop(R.back, wn, wf),
+    gift: group(mat, P.body),
+    steam: pot().steam,
+    wrap: footed(cloth(), br, moved(0, 26, tie), R.floor),
   };
 };
-const SCENES = { dig, days, strike, house, grain, pot, door, spread, rest };
+const LAYERS = { dig, days, strike, house, grain, pot, door, spread, rest };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.trench);

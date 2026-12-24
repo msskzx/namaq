@@ -4,10 +4,12 @@ import { DARK_SEA_KEY, darkSeaTitle } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY, RAHMAN_NAME } from '@shared/quran/scenes/rahman';
 import { plainSpelling } from '@shared/quran/searchText';
 import { CALIPHS, caliphOf } from '@shared/scenes/caliphs';
-import { DRAWN_SCENES, drawnName, pageKeys } from '@shared/scenes/drawn';
+import { DRAWN_SCENES, drawnName, ofHadith, pageKeys } from '@shared/scenes/drawn';
+import { hadithWords } from '@shared/scenes/drawn/hadith';
 import { UMAR_KEY, UMAR_NAME } from '@shared/scenes/umar';
 import { nameSearch } from '@shared/search/names';
 import { ayahOf, surahNames } from './branches';
+import { hadithRoutes } from './drawnHadith';
 import { allScenes } from './links';
 
 type NamedScene = { id: string; name: string; text: string; ofSurah?: true };
@@ -21,7 +23,9 @@ const namedScenes = once((): NamedScene[] => [
   { id: RAHMAN_KEY, name: RAHMAN_NAME, text: wordsOf(ayatShown(RAHMAN_KEY)), ofSurah: true },
   { id: UMAR_KEY, name: UMAR_NAME, text: UMAR_NAME },
   ...CALIPHS.map(({ key, name, about }) => ({ id: key, name, text: `${name} ${about}` })),
-  ...DRAWN_SCENES.map(scene => ({ id: scene.id, name: drawnName(scene), text: wordsOf([...new Set(scene.pages.flatMap(page => pageKeys(scene, page)))]), ofSurah: true as const })),
+  ...DRAWN_SCENES.map(scene => (ofHadith(scene)
+    ? { id: scene.id, name: scene.title, text: plainSpelling(hadithWords(scene, hadithRoutes).text) }
+    : { id: scene.id, name: drawnName(scene), text: wordsOf([...new Set(scene.pages.flatMap(page => pageKeys(scene, page)))]), ofSurah: true as const })),
 ]);
 
 const scenesNamed = nameSearch<NamedScene>(({ name, text, ofSurah }) => [`مشهد ${ofSurah ? 'سورة ' : ''}${name}`, 'مشاهد', text]);

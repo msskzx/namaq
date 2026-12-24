@@ -1,5 +1,5 @@
 const STORY = {
-  title: ['قبل البيت'],
+  title: ['قِبَلَ البيت'],
   sub: 'صحيح البخاري ٤٠',
   ref: 'صحيح البخاري ٤٠',
   isnad: 1,
@@ -9,21 +9,42 @@ const STORY = {
   colors: { ink: '#fdf4df', gold: '#eac479' },
   pages: { 2: { d: 9 }, 8: { d: 8 }, 13: { d: 5 }, 14: { d: 7 } },
   shots: [
-    { n: 'city', shade: 0.8 },
-    { n: 'months', from: [2, -0.5], fade: 1.4, shade: 0.8 },
-    { n: 'road', from: [5, -0.4], fade: 1.2, shade: 0.8 },
-    { n: 'turning', from: [6, -0.4], fade: 1.2, shade: 0.8 },
-    { n: 'south', from: [9, -0.6], fade: 1.6, shade: 0.8 },
+    { n: 'city', shade: 0 },
+    { n: 'months', from: [2, -0.5], fade: 1.4, shade: 0 },
+    { n: 'road', from: [5, -0.4], fade: 1.2, shade: 0 },
+    { n: 'turning', from: [6, -0.4], fade: 1.2, shade: 0 },
+    { n: 'south', from: [9, -0.6], fade: 1.6, shade: 0 },
   ],
 };
-const INK = { sky0: '#0a1036', sky1: '#1d2c66', far: '#26356e', mid: '#1b2756', near: '#121b42', clay: '#5d4a5c', clay2: '#3a3052', leaf: '#1f4f56', leaf2: '#12353f' };
+const INK = {
+  sky0: '#0a1036',
+  sky1: '#1d2c66',
+  far: '#26356e',
+  mid: '#1b2756',
+  near: '#121b42',
+  clay: '#5d4a5c',
+  clay2: '#3a3052',
+  leaf: '#1f4f56',
+  leaf2: '#12353f',
+};
 const layer = (paint, w = W) => {
   const x = cv(w, H);
   paint(x);
   return x.c;
 };
 const night = (x, w, top, bottom, end) =>
-  wash(x, [[-10, -10], [w + 10, -10], [w + 10, end], [-10, end]], top, bottom, { gold: 0 });
+  wash(
+    x,
+    [
+      [-10, -10],
+      [w + 10, -10],
+      [w + 10, end],
+      [-10, end],
+    ],
+    top,
+    bottom,
+    { gold: 0 },
+  );
 const crags = (x, x0, x1, base, amp, sd, top, bottom) => {
   const P = ridge(x0, x1, base, amp, sd, 30);
   wash(x, [...P, [x1 + 60, base + 160], [x0 - 60, base + 160]], top, bottom, { gold: 0 });
@@ -31,7 +52,17 @@ const crags = (x, x0, x1, base, amp, sd, top, bottom) => {
   const r = rng(sd);
   for (let i = 2; i < P.length - 2; i += 2) {
     const [a, b] = P[i];
-    gilt(x, [[a, b + 8], [a + 10 + r() * 16, b + 34 + r() * 26], [a + r() * 20 - 14, b + 76 + r() * 40]], 1.3, false, 0.5);
+    gilt(
+      x,
+      [
+        [a, b + 8],
+        [a + 10 + r() * 16, b + 34 + r() * 26],
+        [a + r() * 20 - 14, b + 76 + r() * 40],
+      ],
+      1.3,
+      false,
+      0.5,
+    );
   }
 };
 const palm = (x, a, b, s, lean = 0) => {
@@ -40,23 +71,89 @@ const palm = (x, a, b, s, lean = 0) => {
     const [p, q] = T[i],
       [u, v] = T[i + 1],
       w = (15 - i * 0.45) * s;
-    wash(x, [[p - w * 0.8, q], [p + w * 0.8, q], [u + w, v], [u - w, v]], INK.clay, INK.clay2, { gold: 1.3 * s });
+    wash(
+      x,
+      [
+        [p - w * 0.8, q],
+        [p + w * 0.8, q],
+        [u + w, v],
+        [u - w, v],
+      ],
+      INK.clay,
+      INK.clay2,
+      { gold: 1.3 * s },
+    );
   }
   const [p, q] = T.at(-1);
   for (let i = 0; i < 13; i++) {
     const m = -Math.PI / 2 + (i - 6) * 0.33,
       l = (150 + ((i * 37) % 30)) * s,
-      S = bend(p, q, p + Math.cos(m) * l * 0.7, q + Math.sin(m) * l * 0.9 - 26 * s, p + Math.cos(m) * l, q + Math.sin(m) * l * 0.5 + 58 * s * Math.abs(Math.cos(m)), 18),
-      side = (d) => S.map(([c, e], k) => { const n = Math.min(k, 17), g = Math.atan2(S[n + 1][1] - S[n][1], S[n + 1][0] - S[n][0]), z = 25 * s * Math.sin(Math.PI * Math.pow(k / 18, 0.7)) * (k % 2 ? 1 : 0.45); return [c - Math.sin(g) * z * d, e + Math.cos(g) * z * d]; });
+      S = bend(
+        p,
+        q,
+        p + Math.cos(m) * l * 0.7,
+        q + Math.sin(m) * l * 0.9 - 26 * s,
+        p + Math.cos(m) * l,
+        q + Math.sin(m) * l * 0.5 + 58 * s * Math.abs(Math.cos(m)),
+        18,
+      ),
+      side = (d) =>
+        S.map(([c, e], k) => {
+          const n = Math.min(k, 17),
+            g = Math.atan2(S[n + 1][1] - S[n][1], S[n + 1][0] - S[n][0]),
+            z = 25 * s * Math.sin(Math.PI * Math.pow(k / 18, 0.7)) * (k % 2 ? 1 : 0.45);
+          return [c - Math.sin(g) * z * d, e + Math.cos(g) * z * d];
+        });
     wash(x, [...side(1), ...side(-1).reverse()], INK.leaf, INK.leaf2, { gold: 1.3 * s });
     gilt(x, S, 1.6 * s);
   }
 };
 const home = (x, a, b, w, h, d = 0.28) => {
-  wash(x, [[a, b - h], [a + w, b - h], [a + w, b], [a, b]], '#6b5566', '#463a58', { gold: 2.6 });
-  wash(x, [[a + w, b - h], [a + w * (1 + d), b - h - 8], [a + w * (1 + d), b - 10], [a + w, b]], '#352c50', '#262145', { gold: 2.6 });
-  wash(x, [[a + w * 0.38, b - h * 0.52], [a + w * 0.6, b - h * 0.52], [a + w * 0.6, b], [a + w * 0.38, b]], '#0b0f2c', '#0b0f2c', { gold: 2 });
-  for (let i = 0; i < 4; i++) gilt(x, [[a + w * (0.14 + i * 0.24), b - h - 1], [a + w * (0.14 + i * 0.24), b - h + 12]], 3);
+  wash(
+    x,
+    [
+      [a, b - h],
+      [a + w, b - h],
+      [a + w, b],
+      [a, b],
+    ],
+    '#6b5566',
+    '#463a58',
+    { gold: 2.6 },
+  );
+  wash(
+    x,
+    [
+      [a + w, b - h],
+      [a + w * (1 + d), b - h - 8],
+      [a + w * (1 + d), b - 10],
+      [a + w, b],
+    ],
+    '#352c50',
+    '#262145',
+    { gold: 2.6 },
+  );
+  wash(
+    x,
+    [
+      [a + w * 0.38, b - h * 0.52],
+      [a + w * 0.6, b - h * 0.52],
+      [a + w * 0.6, b],
+      [a + w * 0.38, b],
+    ],
+    '#0b0f2c',
+    '#0b0f2c',
+    { gold: 2 },
+  );
+  for (let i = 0; i < 4; i++)
+    gilt(
+      x,
+      [
+        [a + w * (0.14 + i * 0.24), b - h - 1],
+        [a + w * (0.14 + i * 0.24), b - h + 12],
+      ],
+      3,
+    );
 };
 const moon = (x, a, b, R, phase = 0.36) => {
   const P = [];
@@ -86,6 +183,7 @@ const stars = (x, sd, n, w, top, bottom) => {
       s = 2 + r() * 5;
     x.fillStyle = r() < 0.6 ? GOLD : '#f6ecd0';
     x.globalAlpha = 0.45 + r() * 0.5;
+    if (b > 110 && b < 710) continue;
     x.beginPath();
     for (let k = 0; k < 8; k++) {
       const m = k % 2 ? s * 0.36 : s;
@@ -96,9 +194,35 @@ const stars = (x, sd, n, w, top, bottom) => {
   x.globalAlpha = 1;
 };
 const town = (x) => {
-  wash(x, [[-10, 1396], [W + 10, 1380], [W + 10, H + 10], [-10, H + 10]], '#2b2f5e', '#10163a', { gold: 0 });
-  gilt(x, [[-10, 1396], [W + 10, 1380]], 2);
-  const list = [[40, 1440, 150, 86], [300, 1428, 120, 78], [520, 1446, 168, 98], [800, 1432, 134, 84], [150, 1560, 190, 116], [470, 1590, 210, 126], [800, 1570, 176, 112]];
+  wash(
+    x,
+    [
+      [-10, 1396],
+      [W + 10, 1380],
+      [W + 10, H + 10],
+      [-10, H + 10],
+    ],
+    '#2b2f5e',
+    '#10163a',
+    { gold: 0 },
+  );
+  gilt(
+    x,
+    [
+      [-10, 1396],
+      [W + 10, 1380],
+    ],
+    2,
+  );
+  const list = [
+    [40, 1440, 150, 86],
+    [300, 1428, 120, 78],
+    [520, 1446, 168, 98],
+    [800, 1432, 134, 84],
+    [150, 1560, 190, 116],
+    [470, 1590, 210, 126],
+    [800, 1570, 176, 112],
+  ];
   palm(x, 250, 1444, 0.66, -20);
   palm(x, 1000, 1452, 0.72, 24);
   palm(x, 760, 1440, 0.56, 10);
@@ -111,12 +235,39 @@ const town = (x) => {
 const interior = () => {
   const V = W * 3;
   return layer((x) => {
-    wash(x, [[0, 0], [V, 0], [V, 1500], [0, 1500]], '#1b1c44', '#54445c', { gold: 0 });
+    wash(
+      x,
+      [
+        [0, 0],
+        [V, 0],
+        [V, 1500],
+        [0, 1500],
+      ],
+      '#1b1c44',
+      '#54445c',
+      { gold: 0 },
+    );
     for (let row = 0; row < 11; row++) {
       const y = 1010 + row * 46;
-      for (let a = (row % 2) * -60; a < V; a += 124) gilt(x, [[a, y], [a + 124, y], [a + 124, y + 46]], 1, false, 0.34);
+      for (let a = (row % 2) * -60; a < V; a += 124)
+        gilt(
+          x,
+          [
+            [a, y],
+            [a + 124, y],
+            [a + 124, y + 46],
+          ],
+          1,
+          false,
+          0.34,
+        );
     }
-    const door = [[1440, 1500], [1440, 1110], [1800, 1110], [1800, 1500]];
+    const door = [
+      [1440, 1500],
+      [1440, 1110],
+      [1800, 1110],
+      [1800, 1500],
+    ];
     wash(x, door, '#f0b765', '#f7dda0', { gold: 0 });
     x.save();
     path(x, door);
@@ -125,15 +276,64 @@ const interior = () => {
     x.beginPath();
     x.arc(1690, 1264, 46, 0, TAU);
     x.fill();
-    gilt(x, Array.from({ length: 40 }, (_, i) => [1690 + Math.cos((i / 40) * TAU) * 46, 1264 + Math.sin((i / 40) * TAU) * 46]), 3, true);
+    gilt(
+      x,
+      Array.from({ length: 40 }, (_, i) => [1690 + Math.cos((i / 40) * TAU) * 46, 1264 + Math.sin((i / 40) * TAU) * 46]),
+      3,
+      true,
+    );
     const R = ridge(1400, 1840, 1440, 80, 7, 26);
     wash(x, [...R, [1860, 1520], [1400, 1520]], '#7a5668', '#4b3a5a', { gold: 2 });
     palm(x, 1500, 1500, 0.72, 14);
     x.restore();
-    wash(x, [[1420, 1500], [1420, 1086], [1820, 1086], [1820, 1500], [1800, 1500], [1800, 1110], [1440, 1110], [1440, 1500]], '#4a3440', '#2c2140', { gold: 3 });
-    wash(x, [[0, 1500], [V, 1500], [V, H], [0, H]], '#8a6a5c', '#332a4a', { gold: 0 });
-    gilt(x, [[0, 1500], [V, 1500]], 4);
-    wash(x, [[1440, 1502], [1800, 1502], [2040, H], [1230, H]], '#e8b871', '#93705f', { gold: 0 });
+    wash(
+      x,
+      [
+        [1420, 1500],
+        [1420, 1086],
+        [1820, 1086],
+        [1820, 1500],
+        [1800, 1500],
+        [1800, 1110],
+        [1440, 1110],
+        [1440, 1500],
+      ],
+      '#4a3440',
+      '#2c2140',
+      { gold: 3 },
+    );
+    wash(
+      x,
+      [
+        [0, 1500],
+        [V, 1500],
+        [V, H],
+        [0, H],
+      ],
+      '#8a6a5c',
+      '#332a4a',
+      { gold: 0 },
+    );
+    gilt(
+      x,
+      [
+        [0, 1500],
+        [V, 1500],
+      ],
+      4,
+    );
+    wash(
+      x,
+      [
+        [1440, 1502],
+        [1800, 1502],
+        [2040, H],
+        [1230, H],
+      ],
+      '#e8b871',
+      '#93705f',
+      { gold: 0 },
+    );
     const r = rng(3);
     for (let i = 0; i < 560; i++) {
       const b = 1512 + Math.pow(r(), 1.3) * 400,
@@ -146,25 +346,81 @@ const interior = () => {
     }
     x.globalAlpha = 1;
     for (const c of [540, 2700]) {
-      wash(x, [[c - 250, 1560], [c + 250, 1560], [c + 330, 1760], [c - 330, 1760]], '#a98a62', '#7d6150', { gold: 3 });
-      for (let i = 1; i < 9; i++) gilt(x, [[c - 250 + (i * 500) / 9, 1562], [c - 330 + (i * 660) / 9, 1758]], 1.4, false, 0.6);
+      wash(
+        x,
+        [
+          [c - 250, 1560],
+          [c + 250, 1560],
+          [c + 330, 1760],
+          [c - 330, 1760],
+        ],
+        '#a98a62',
+        '#7d6150',
+        { gold: 3 },
+      );
+      for (let i = 1; i < 9; i++)
+        gilt(
+          x,
+          [
+            [c - 250 + (i * 500) / 9, 1562],
+            [c - 330 + (i * 660) / 9, 1758],
+          ],
+          1.4,
+          false,
+          0.6,
+        );
     }
     for (const c of [150, 930, 1240, 2000, 2310, 3090]) {
       for (let i = 0; i < 15; i++) {
         const y = 1660 - i * 60,
           w = 43 - i * 0.7;
-        wash(x, [[c - w * 0.86, y], [c + w * 0.86, y], [c + w, y - 60], [c - w, y - 60]], '#6d5058', '#3b2d48', { gold: 2.2 });
+        wash(
+          x,
+          [
+            [c - w * 0.86, y],
+            [c + w * 0.86, y],
+            [c + w, y - 60],
+            [c - w, y - 60],
+          ],
+          '#6d5058',
+          '#3b2d48',
+          { gold: 2.2 },
+        );
       }
     }
     for (let i = 0; i < 100; i++) {
       const a = i * 33 - 20,
         l = 80 + r() * 60;
-      wash(x, bend(a, 800, a + 24, 800 + l * 0.6, a + 6 + r() * 30, 800 + l).concat(bend(a + 20 + r() * 20, 800 + l * 0.8, a + 44, 800 + l * 0.4, a + 36, 800)), INK.leaf, INK.leaf2, { gold: 1.2 });
+      wash(
+        x,
+        bend(a, 800, a + 24, 800 + l * 0.6, a + 6 + r() * 30, 800 + l).concat(bend(a + 20 + r() * 20, 800 + l * 0.8, a + 44, 800 + l * 0.4, a + 36, 800)),
+        INK.leaf,
+        INK.leaf2,
+        { gold: 1.2 },
+      );
     }
-    wash(x, [[0, 736], [V, 736], [V, 812], [0, 812]], '#4a3546', '#2b2140', { gold: 3 });
+    wash(
+      x,
+      [
+        [0, 736],
+        [V, 736],
+        [V, 812],
+        [0, 812],
+      ],
+      '#4a3546',
+      '#2b2140',
+      { gold: 3 },
+    );
   }, V);
 };
-const SCENES = {
+let drawnMoon;
+const crescent = () =>
+  (drawnMoon ??= placed(
+    layer((x) => moon(x, 80, 80, 52), 160),
+    -80,
+    -80,
+  ));
+const LAYERS = {
   city() {
     const back = layer((x) => {
         night(x, W, INK.sky0, '#4a4a86', 1420);
@@ -172,45 +428,37 @@ const SCENES = {
         crags(x, -40, W + 40, 1330, 190, 12, '#39457f', '#1f2a5c');
       }),
       front = layer(town);
-    return (x, t, d) => {
-      const u = ease(t / (d + 1));
-      x.drawImage(back, 0, -10 + u * 10);
-      x.save();
-      x.translate(540, 1500);
-      x.scale(1.12 - u * 0.12, 1.12 - u * 0.12);
-      x.translate(-540, -1500);
-      x.drawImage(front, 0, 0);
-      x.restore();
-    };
+    return { sky: placed(back), town: placed(front) };
   },
   months() {
     const back = layer((x) => {
-        night(x, W, INK.sky0, '#2c3a78', 1700);
-        stars(x, 8, 110, W, 20, 1500);
-        crags(x, -40, W + 40, 1600, 190, 31, '#2e3b74', '#161f4c');
-        wash(x, [[-10, 1650], [W + 10, 1640], [W + 10, H + 10], [-10, H + 10]], '#1a2350', '#0c1132', { gold: 0 });
-        gilt(x, [[-10, 1650], [W + 10, 1640]], 2);
-        palm(x, 120, 1740, 0.9, 16);
-        palm(x, 960, 1760, 1, -20);
-      }),
-      M = Array.from({ length: 17 }, (_, i) => {
-        const row = Math.floor(i / 6),
-          k = i % 6,
-          n = row === 2 ? 5 : 6;
-        return [900 - (k + (6 - n) / 2) * 144, 940 + row * 165 + Math.sin(((k + 0.5) / n) * Math.PI) * -34];
-      });
-    const ONE = layer((x) => moon(x, 80, 80, 50), 160);
-    return (x, t, d) => {
-      x.drawImage(back, 0, 0);
-      const step = (STORY.P[3].a - STORY.P[2].a - 3) / 16;
-      M.forEach(([a, b], i) => {
-        const k = ease((t - 0.8 - i * step - (i === 16 ? 0.9 : 0)) / 0.7);
-        if (k <= 0) return;
-        x.globalAlpha = i === 16 ? k * 0.62 : k;
-        x.drawImage(ONE, 0, 0, 160, 160, a - 80, b - 80 + (1 - k) * 16, 160, 160);
-      });
-      x.globalAlpha = 1;
-    };
+      night(x, W, INK.sky0, '#2c3a78', 1700);
+      stars(x, 8, 110, W, 20, 1500);
+      crags(x, -40, W + 40, 1600, 190, 31, '#2e3b74', '#161f4c');
+      wash(
+        x,
+        [
+          [-10, 1650],
+          [W + 10, 1640],
+          [W + 10, H + 10],
+          [-10, H + 10],
+        ],
+        '#1a2350',
+        '#0c1132',
+        { gold: 0 },
+      );
+      gilt(
+        x,
+        [
+          [-10, 1650],
+          [W + 10, 1640],
+        ],
+        2,
+      );
+      palm(x, 120, 1740, 0.9, 16);
+      palm(x, 960, 1760, 1, -20);
+    });
+    return { sky: placed(back), moon: crescent() };
   },
   road() {
     const V = W * 1.5,
@@ -221,11 +469,34 @@ const SCENES = {
         x.beginPath();
         x.arc(420, 1120, 60, 0, TAU);
         x.fill();
-        gilt(x, Array.from({ length: 44 }, (_, i) => [420 + Math.cos((i / 44) * TAU) * 60, 1120 + Math.sin((i / 44) * TAU) * 60]), 4, true);
+        gilt(
+          x,
+          Array.from({ length: 44 }, (_, i) => [420 + Math.cos((i / 44) * TAU) * 60, 1120 + Math.sin((i / 44) * TAU) * 60]),
+          4,
+          true,
+        );
       }, V),
       front = layer((x) => {
-        wash(x, [[-10, 1400], [V + 10, 1400], [V + 10, H + 10], [-10, H + 10]], '#6b5268', '#1f1c44', { gold: 0 });
-        gilt(x, [[-10, 1400], [V + 10, 1400]], 2);
+        wash(
+          x,
+          [
+            [-10, 1400],
+            [V + 10, 1400],
+            [V + 10, H + 10],
+            [-10, H + 10],
+          ],
+          '#6b5268',
+          '#1f1c44',
+          { gold: 0 },
+        );
+        gilt(
+          x,
+          [
+            [-10, 1400],
+            [V + 10, 1400],
+          ],
+          2,
+        );
         wash(x, [...bend(-10, 1700, 700, 1620, V + 10, 1690), ...bend(V + 10, 1840, 700, 1760, -10, 1880)], '#b98d72', '#7c5f66', { gold: 3 });
         home(x, 60, 1560, 230, 150);
         home(x, 640, 1540, 200, 130);
@@ -234,45 +505,19 @@ const SCENES = {
         palm(x, 1080, 1600, 0.95, 24);
         palm(x, 1560, 1620, 1.1, -20);
       }, V);
-    return (x, t, d) => {
-      const u = ease(t / (d + 0.8)),
-        go = -u * (V - W);
-      x.drawImage(back, go * 0.35, 0);
-      x.drawImage(front, go, 0);
-      for (let i = 0; i < 22; i++) {
-        const at = 0.3 + i * 0.2,
-          k = cl((t - at) * 5);
-        if (k <= 0) continue;
-        const a = 120 + i * 62;
-        x.save();
-        x.translate(a + go, 1752 - Math.sin((a / V) * Math.PI) * 38 + (i % 2 ? 22 : -20));
-        x.rotate(1.5);
-        x.globalAlpha = k * 0.85;
-        x.fillStyle = '#3a2a48';
-        x.beginPath();
-        x.ellipse(0, -8, 9, 16, 0, 0, TAU);
-        x.ellipse(0, 14, 7, 9, 0, 0, TAU);
-        x.fill();
-        x.restore();
-      }
-      x.globalAlpha = 1;
-    };
+    return { sky: placed(back), road: placed(front) };
   },
   turning() {
     const room = interior();
-    return (x, _, __, t) => {
-      const u = ease((t - STORY.P[8].a - 0.3) / 6.4),
-        look = (1 - u) * W * 2,
-        lean = Math.sin(u * Math.PI);
-      x.drawImage(room, look, 0, W, H, 0, 0, W, H);
-      const g = x.createLinearGradient(0, 0, W, 0);
-      g.addColorStop(0, `rgba(7,10,34,${0.36 + lean * 0.2})`);
-      g.addColorStop(0.3, 'rgba(7,10,34,0)');
-      g.addColorStop(0.7, 'rgba(7,10,34,0)');
-      g.addColorStop(1, `rgba(7,10,34,${0.36 + lean * 0.2})`);
-      x.fillStyle = g;
-      x.fillRect(0, 700, W, H);
-    };
+    return Object.fromEntries(
+      ['makkah', 'door', 'jerusalem'].map((name, i) => [
+        name,
+        placed(
+          layer((x) => x.drawImage(room, -i * W, 0)),
+          i * W,
+        ),
+      ]),
+    );
   },
   south() {
     const back = layer((x) => {
@@ -280,7 +525,18 @@ const SCENES = {
         stars(x, 21, 120, W, 20, 1180);
         crags(x, -40, W + 40, 1300, 210, 63, '#39457f', '#222d62');
         crags(x, -40, W + 40, 1400, 130, 71, '#283368', '#18204e');
-        wash(x, [[-10, 1420], [W + 10, 1420], [W + 10, H + 10], [-10, H + 10]], '#232c60', '#0d1236', { gold: 0 });
+        wash(
+          x,
+          [
+            [-10, 1420],
+            [W + 10, 1420],
+            [W + 10, H + 10],
+            [-10, H + 10],
+          ],
+          '#232c60',
+          '#0d1236',
+          { gold: 0 },
+        );
         const L = [],
           R = [];
         for (let i = 0; i <= 30; i++) {
@@ -297,26 +553,8 @@ const SCENES = {
         palm(x, 110, 1700, 1.15, 26);
         palm(x, 985, 1720, 1.2, -30);
         palm(x, 250, 1560, 0.7, -14);
-      }),
-      LIGHT = layer((x) => {
-        moon(x, 80, 80, 54);
-      }, 160);
-    return (x, t, d) => {
-      const u = ease(t / (d + 3)),
-        z = 1 + 0.1 * u;
-      x.save();
-      x.translate(560, 1380);
-      x.scale(z, z);
-      x.translate(-560, -1380);
-      x.drawImage(back, 0, 0);
-      x.restore();
-      x.drawImage(LIGHT, 0, 0, 160, 160, 480, 1010 - u * 60, 160, 160);
-      x.save();
-      x.translate(560, 1500);
-      x.scale(1 + 0.2 * u, 1 + 0.2 * u);
-      x.translate(-560, -1500);
-      x.drawImage(sides, 0, 0);
-      x.restore();
-    };
+      });
+    return { land: placed(back), palms: placed(sides), moon: crescent() };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.qiblah);

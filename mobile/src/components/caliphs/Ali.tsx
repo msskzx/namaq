@@ -3,7 +3,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { CALIPH_ART } from '@/lib/theme';
 import { mix } from '../umar/model';
 import { CALIPH_LAYERS } from './art';
-import { go, Group, Grow, Layer, part, Veil, type Shot } from './parts';
+import { go, Group, Grow, Layer, Picture, part, Veil, type Shot } from './parts';
 
 const GROUND = CALIPH_ART.ali.ground;
 
@@ -44,7 +44,7 @@ function Slice({ i, shot: { k, life } }: { i: number; shot: Shot }) {
   });
   return (
     <Animated.View style={[{ position: 'absolute', left: cloth.x * k + i * wide, top: cloth.y * k, width: wide + 0.6, height: cloth.h * k, overflow: 'hidden' }, style]}>
-      <Animated.Image source={cloth.source} resizeMode="stretch" fadeDuration={0} accessible={false} style={{ position: 'absolute', left: -i * wide, top: 0, width: cloth.w * k, height: cloth.h * k }} />
+      <Picture art={cloth} style={{ position: 'absolute', left: -i * wide, top: 0, width: cloth.w * k, height: cloth.h * k }} />
     </Animated.View>
   );
 }
