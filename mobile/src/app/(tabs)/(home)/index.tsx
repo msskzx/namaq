@@ -8,6 +8,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import WhenRead from '@/components/WhenRead';
 import Welcome from '@/components/Welcome';
 import { ContinueReading, Feed, homeGate } from '@/components/HomeFeed';
+import { HeadPictures } from '@/ui/headArt';
 import HomeButtons from '@/components/HomeButtons';
 import { MemorizedPrompt } from '@/components/Memorized';
 import { InterestChips, onlyOf, usePicked } from '@/components/Interests';
@@ -76,6 +77,7 @@ export default function HomeScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} progressViewOffset={topSpace} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.card} />}
         contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom }}>
         <PageWidthProvider value={feedW}>
+        <HeadPictures.Provider value>
         <View style={{ width: '100%', maxWidth: feedW - 32, alignSelf: 'center', gap: 20 }}>
         <HomeButtons palette={palette} />
         <InterestChips only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
@@ -88,6 +90,7 @@ export default function HomeScreen() {
           </View>
         ))}
         </View>
+        </HeadPictures.Provider>
         </PageWidthProvider>
       </ScrollView>
       <Welcome palette={palette} />

@@ -3,18 +3,11 @@ import places from './naziat.places.json';
 
 export const naziat: SceneAssets = {
   sound: require('../../../../assets/scenes/naziat.m4a') as number,
-  cover: 6,
-  stills: [
-    require('../../../../assets/scenes/naziat-1.jpg') as number,
-    require('../../../../assets/scenes/naziat-2.jpg') as number,
-    require('../../../../assets/scenes/naziat-3.jpg') as number,
-    require('../../../../assets/scenes/naziat-4.jpg') as number,
-    require('../../../../assets/scenes/naziat-5.jpg') as number,
-    require('../../../../assets/scenes/naziat-6.jpg') as number,
-    require('../../../../assets/scenes/naziat-7.jpg') as number,
-  ],
+  cover: require('../../../../assets/scenes/naziat.jpg') as number,
+  coverPage: 6,
   sheets: {
-    world: require('../../../../assets/scenes/naziat-world.webp') as number,
+    file: require('../../../../assets/scenes/naziat.pack') as number,
+    places: { world: [0, 878428] },
   },
   places: places as unknown as SceneAssets['places'],
 };

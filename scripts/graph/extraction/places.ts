@@ -120,9 +120,9 @@ export function placeLayer(records:readonly PlaceInput[]=JSON.parse(readFileSync
 export function verifyPlaces(graph:Graph){
   const entities=graph.entities.filter(e=>e.kind==='PLACE');
   const witnesses=graph.witnesses?.filter(w=>'place' in w.payload)??[];
-  const links=new Map(graph.relations.filter(r=>r.kind==='event.place').flatMap(r=>r.evidence.map(id=>[id,r.to])));
+  const links=new Set(graph.relations.flatMap(r=>r.evidence.flatMap(id=>[keyOf(id,r.from),keyOf(id,r.to)])));
   const excerpts=entities.flatMap(entity=>{
-    const refs=entity.attestations.filter(id=>links.get(id)!==entity.id);
+    const refs=entity.attestations.filter(id=>!links.has(keyOf(id,entity.id)));
     if(!refs.length){
       if(entity.facts.length)throw Error('place selection missing evidence');
       return [];

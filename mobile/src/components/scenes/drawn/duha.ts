@@ -3,28 +3,11 @@ import places from './duha.places.json';
 
 export const duha: SceneAssets = {
   sound: require('../../../../assets/scenes/duha.m4a') as number,
-  cover: 0,
-  stills: [
-    require('../../../../assets/scenes/duha-1.jpg') as number,
-    require('../../../../assets/scenes/duha-2.jpg') as number,
-    require('../../../../assets/scenes/duha-3.jpg') as number,
-    require('../../../../assets/scenes/duha-4.jpg') as number,
-    require('../../../../assets/scenes/duha-5.jpg') as number,
-    require('../../../../assets/scenes/duha-6.jpg') as number,
-    require('../../../../assets/scenes/duha-7.jpg') as number,
-    require('../../../../assets/scenes/duha-8.jpg') as number,
-    require('../../../../assets/scenes/duha-9.jpg') as number,
-    require('../../../../assets/scenes/duha-10.jpg') as number,
-    require('../../../../assets/scenes/duha-11.jpg') as number,
-  ],
+  cover: require('../../../../assets/scenes/duha.jpg') as number,
+  coverPage: 0,
   sheets: {
-    duha: require('../../../../assets/scenes/duha-duha.webp') as number,
-    night: require('../../../../assets/scenes/duha-night.webp') as number,
-    dawn: require('../../../../assets/scenes/duha-dawn.webp') as number,
-    home: require('../../../../assets/scenes/duha-home.webp') as number,
-    path: require('../../../../assets/scenes/duha-path.webp') as number,
-    harvest: require('../../../../assets/scenes/duha-harvest.webp') as number,
-    threshold: require('../../../../assets/scenes/duha-threshold.webp') as number,
+    file: require('../../../../assets/scenes/duha.pack') as number,
+    places: { duha: [0, 487844], night: [487844, 172848], dawn: [660692, 188060], home: [848752, 210384], path: [1059136, 226624], harvest: [1285760, 441424], threshold: [1727184, 251710] },
   },
   places: places as unknown as SceneAssets['places'],
 };

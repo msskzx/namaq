@@ -1,0 +1,209 @@
+{
+ "id": "suraqah",
+ "title": "أمان سراقة",
+ "book": "bukhari",
+ "hadith": 3906,
+ "whole": false,
+ "pages": [
+  {
+   "words": [
+    0,
+    26
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 12.86,
+   "darkInk": true
+  },
+  {
+   "words": [
+    26,
+    41
+   ],
+   "isnad": false,
+   "start": 12.86,
+   "stop": 20.16,
+   "darkInk": true
+  },
+  {
+   "words": [
+    41,
+    55
+   ],
+   "isnad": false,
+   "start": 20.16,
+   "stop": 27.04,
+   "darkInk": true
+  },
+  {
+   "words": [
+    55,
+    75
+   ],
+   "isnad": false,
+   "start": 27.04,
+   "stop": 36.44,
+   "darkInk": true
+  },
+  {
+   "words": [
+    75,
+    91
+   ],
+   "isnad": false,
+   "start": 36.44,
+   "stop": 44.16,
+   "darkInk": true
+  },
+  {
+   "words": [
+    91,
+    110
+   ],
+   "isnad": false,
+   "start": 44.16,
+   "stop": 53.14,
+   "darkInk": true
+  },
+  {
+   "words": [
+    110,
+    122
+   ],
+   "isnad": false,
+   "start": 53.14,
+   "stop": 59.18,
+   "darkInk": true
+  },
+  {
+   "words": [
+    122,
+    132
+   ],
+   "isnad": false,
+   "start": 59.18,
+   "stop": 64.38,
+   "darkInk": true
+  },
+  {
+   "words": [
+    132,
+    137
+   ],
+   "isnad": false,
+   "start": 64.38,
+   "stop": 67.98,
+   "darkInk": true
+  },
+  {
+   "words": [
+    137,
+    153
+   ],
+   "isnad": false,
+   "start": 67.98,
+   "stop": 75.7,
+   "darkInk": true
+  },
+  {
+   "words": [
+    153,
+    173
+   ],
+   "isnad": false,
+   "start": 75.7,
+   "stop": 85.1,
+   "darkInk": true
+  },
+  {
+   "words": [
+    173,
+    183
+   ],
+   "isnad": false,
+   "start": 85.1,
+   "stop": 90.3,
+   "darkInk": true
+  },
+  {
+   "words": [
+    183,
+    190
+   ],
+   "isnad": false,
+   "start": 90.3,
+   "stop": 94.24,
+   "darkInk": true
+  },
+  {
+   "words": [
+    190,
+    202
+   ],
+   "isnad": false,
+   "start": 94.24,
+   "stop": 100.28,
+   "darkInk": true
+  },
+  {
+   "words": [
+    202,
+    214
+   ],
+   "isnad": false,
+   "start": 100.28,
+   "stop": 106.32,
+   "darkInk": true
+  },
+  {
+   "words": [
+    214,
+    230
+   ],
+   "isnad": false,
+   "start": 106.32,
+   "stop": 114.04,
+   "darkInk": true
+  },
+  {
+   "words": [
+    230,
+    248
+   ],
+   "isnad": false,
+   "start": 114.04,
+   "stop": 122.6,
+   "darkInk": true
+  },
+  {
+   "words": [
+    248,
+    257
+   ],
+   "isnad": false,
+   "start": 122.6,
+   "stop": 127.38,
+   "darkInk": true
+  },
+  {
+   "words": [
+    257,
+    272
+   ],
+   "isnad": false,
+   "start": 127.38,
+   "stop": 134.68,
+   "darkInk": true
+  },
+  {
+   "words": [
+    272,
+    277
+   ],
+   "isnad": false,
+   "start": 134.68,
+   "stop": 141.08,
+   "darkInk": true
+  }
+ ]
+}

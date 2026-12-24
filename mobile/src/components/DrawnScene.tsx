@@ -8,7 +8,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION, gharibPage } from '@shared/quran/gharib';
-import { drawnName, drawnRange, pageAyat, pageKeys, pageNames, type DrawnPage, type DrawnScene as Scene } from '@shared/scenes/drawn';
+import { drawnName, drawnRange, hadithBook, hadithPlace, ofHadith, pageAyat, pageKeys, pageNames, type AyatScene, type DrawnPage, type DrawnScene as Scene, type HadithPage, type HadithScene } from '@shared/scenes/drawn';
+import { hadithPassage } from '@shared/scenes/drawn/hadith';
 import { drawnMeanings, type PlacedMeaning } from '@shared/scenes/drawn/meanings';
 import { LIVE_SHOTS } from '@shared/scenes/live';
 import { brushed, gust } from '@shared/scenes/live/growth';
@@ -24,6 +25,7 @@ import StepDots from '@/ui/StepDots';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import { ayahMushafWords } from '@/lib/mushaf';
+import { hadithRoutes } from '@/lib/drawnHadith';
 import { useSceneSound } from '@/lib/hooks/useSceneSound';
 import { sceneSounds } from '@/lib/settings';
 import { shareCard } from '@/lib/shareImage';
@@ -43,12 +45,15 @@ import { useSceneHeight } from './scenes/sceneHeight';
 
 const SIDE = 44;
 const BAR = 88;
+const BUTTONS = 66;
 const ZOOM = 1.2;
 const TURN = 14;
+const WORDS_ROOM = 0.44;
 
 export const openDrawn = (scene: Scene) => pushPage({ pathname: '/scene', params: { id: scene.id } });
 
 export function drawnSourceList(scene: Scene) {
+  if (ofHadith(scene)) return sourcesOf([{ ...hadithBook(scene), at: num(scene.hadith) }]);
   const meanings = scene.pages.flatMap(page => drawnMeanings(scene, page));
   const book = (id: PlacedMeaning['says']['book']) => {
     const held = meanings.filter(each => each.says.book === id);
@@ -72,10 +77,16 @@ function Meaning({ meaning, page, onOpen }: { meaning: PlacedMeaning; page: Draw
   );
 }
 
-function PageWords({ scene, page, last, onOpen }: { scene: Scene; page: DrawnPage; last: boolean; onOpen: (at: AyahSheetOpen) => void }) {
+const groundOf = (darkInk: boolean) => (darkInk ? DRAWN_ART.boxOnLight : DRAWN_ART.boxOnDark);
+
+function Sources({ sources, label, darkInk }: { sources: ReturnType<typeof sourcesOf>; label?: string; darkInk: boolean }) {
+  return <Shade fill={groundOf(darkInk)} style={{ paddingVertical: 4 }}><SourceLine sources={sources} label={label} palette={darkInk ? light : dark} /></Shade>;
+}
+
+function AyatWords({ scene, page, last, onOpen }: { scene: AyatScene; page: DrawnPage; last: boolean; onOpen: (at: AyahSheetOpen) => void }) {
   const keys = pageKeys(scene, page);
   const soft = page.darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft;
-  const ground = page.darkInk ? DRAWN_ART.boxOnLight : DRAWN_ART.boxOnDark;
+  const ground = groundOf(page.darkInk);
   const [mushaf, ...books] = last ? drawnSourceList(scene) : [];
   return (
     <View style={{ gap: 22 }}>
@@ -93,7 +104,21 @@ function PageWords({ scene, page, last, onOpen }: { scene: Scene; page: DrawnPag
           ))}
         </Shade>
       ) : null}
-      {last ? <Shade fill={ground} style={{ paddingVertical: 4 }}><SourceLine sources={[...books, mushaf]} palette={page.darkInk ? light : dark} /></Shade> : null}
+      {last ? <Sources sources={[...books, mushaf]} darkInk={page.darkInk} /> : null}
+    </View>
+  );
+}
+
+function HadithWords({ scene, page, last, room }: { scene: HadithScene; page: HadithPage; last: boolean; room: number }) {
+  const [size, setSize] = useState(page.isnad ? 22 : 27);
+  const ink = page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark;
+  return (
+    <View style={{ gap: 14 }}>
+      <View onLayout={({ nativeEvent: { layout } }) => { if (layout.height > room) setSize(size * Math.sqrt(room / layout.height) * 0.98); }}>
+        <Preserved passage={hadithPassage(scene, page, hadithRoutes)} quran={ink} selectable={false} style={{ color: ink, fontSize: size, lineHeight: size * 1.8, textAlign: 'right', writingDirection: 'rtl' }} />
+        {last && !scene.whole ? <Text accessible={false} style={{ color: ink, fontSize: size, textAlign: 'right' }}>…</Text> : null}
+      </View>
+      {last ? <Sources sources={drawnSourceList(scene)} label={hadithPlace(scene)} darkInk={page.darkInk} /> : null}
     </View>
   );
 }
@@ -121,7 +146,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   const last = pages.length - 1;
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
-  const { width, height: screen } = useWindowDimensions();
+  const { width, height: screen, fontScale } = useWindowDimensions();
   const [height, setHeight] = useState(screen);
   const [page, setPage] = useState(0);
   const [sheet, setSheet] = useState<AyahSheetOpen | null>(null);
@@ -130,7 +155,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   const assets = DRAWN_ASSETS[scene.id];
   const shots = LIVE_SHOTS[scene.id];
   const at = useDerivedValue(() => Math.max(0, Math.min(last, scroll.get() / height)));
-  const grown = useSharedValue(shots.map(() => 0));
+  const grown = useSharedValue(shots.map(shot => (still ? shot.length : 0)));
   const wind = useSharedValue(0);
   const held = useSharedValue(false);
   const brush = { grown, wind, held };
@@ -139,35 +164,37 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   });
   const name = drawnName(scene);
   const names = pageNames(scene);
+  const dotsTop = insets.top + BUTTONS;
   const palette = pages[page].darkInk ? light : dark;
   return (
     <ForcePalette value={palette}>
-      <View style={{ flex: 1, backgroundColor: DRAWN_ART.black }} accessibilityLabel={`${name}: ${names[page]}`}>
-        <Image source={assets.stills[page]} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" accessible={false} />
-        {still ? null : <DrawnArt assets={assets} shots={shots} at={at} page={page} width={width} height={height} brush={brush} />}
+      <View style={{ flex: 1, backgroundColor: pages[page].darkInk ? DRAWN_ART.cream : DRAWN_ART.black }} accessibilityLabel={`${name}: ${names[page]}`}>
+        <DrawnArt assets={assets} shots={shots} at={at} page={page} width={width} height={height} brush={brush} still={still} />
         {still ? null : <Sounding scene={scene} page={page} />}
         <Animated.ScrollView ref={ref} style={{ flex: 1 }} showsVerticalScrollIndicator={false} decelerationRate="fast"
           snapToOffsets={pages.map((_, i) => i * height)} snapToEnd={false}
           onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }}>
-          {pages.map((each, i) => (
-            <Pinned key={names[i]} index={i} last={last} here={i === page} scroll={scroll} height={height}>
+          {names.map((each, i) => (
+            <Pinned key={each} index={i} last={last} here={i === page} scroll={scroll} height={height}>
               {still ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} />}
               <View style={{ paddingTop: insets.top + BAR, paddingHorizontal: SIDE }}>
-                <PageWords scene={scene} page={each} last={i === last} onOpen={setSheet} />
+                {ofHadith(scene)
+                  ? <HadithWords key={`${fontScale}/${height}`} scene={scene} page={scene.pages[i]} last={i === last} room={height * WORDS_ROOM - insets.top - BAR} />
+                  : <AyatWords scene={scene} page={scene.pages[i]} last={i === last} onOpen={setSheet} />}
               </View>
             </Pinned>
           ))}
         </Animated.ScrollView>
+        <View style={{ position: 'absolute', left: 0, top: dotsTop, bottom: insets.bottom, justifyContent: 'center' }}>
+          <StepDots column room={height - dotsTop - insets.bottom} names={names} at={page} onPick={k => ref.current?.scrollTo({ y: k * height, animated: !still })}
+            palette={{ ...palette, highlight: pages[page].darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft }} />
+        </View>
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
           <View style={{ flex: 1 }} />
-          <SceneWay links={drawnPageLinks(scene, pages[page])} />
+          <SceneWay links={drawnPageLinks(scene, page)} />
           {still ? null : <SoundButton of="المشهد" />}
           <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${name}`} onPress={() => shareDrawn(scene, palette)} />
-        </View>
-        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
-          <StepDots column names={names} at={page} onPick={k => ref.current?.scrollTo({ y: k * height, animated: !still })}
-            palette={{ ...palette, highlight: pages[page].darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft }} />
         </View>
         <AyahSheet open={sheet} onClose={() => setSheet(null)} palette={dark} />
       </View>
@@ -182,18 +209,19 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const height = useSceneHeight(width, caption);
   const name = drawnName(scene);
   const assets = DRAWN_ASSETS[scene.id];
-  const key = pageKeys(scene, scene.pages[assets.cover])[0];
+  const key = ofHadith(scene) ? '' : pageKeys(scene, scene.pages[assets.coverPage])[0];
   const picture = (
     <View style={{ width, height, overflow: 'hidden', backgroundColor: DRAWN_ART.black }}>
-      <Image source={assets.stills[assets.cover]} style={{ width, height }} resizeMode="cover" accessible={false} />
+      <Image source={assets.cover} style={{ width, height }} resizeMode="cover" accessible={false} />
     </View>
   );
   const body = (
     <View style={{ gap: 10 }}>
       {bleed && inside ? picture : <Card palette={palette} pad={0} clip bleed={bleed}>{picture}</Card>}
       <View onLayout={event => setCaption(Math.ceil(event.nativeEvent.layout.height))} style={{ gap: 4, paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
-        <AyahFlow menu={key} color={palette.ink}>{ayahMushafWords(key).map((word, i) => <AyahWords key={i}>{`${word} `}</AyahWords>)}</AyahFlow>
-        <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`سورة ${name}`}</Text>
+        {ofHadith(scene) ? <Text style={{ color: palette.ink, fontSize: 20, textAlign: 'right' }}>{name}</Text>
+          : <AyahFlow menu={key} color={palette.ink}>{ayahMushafWords(key).map((word, i) => <AyahWords key={i}>{`${word} `}</AyahWords>)}</AyahFlow>}
+        <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{ofHadith(scene) ? hadithPlace(scene) : `سورة ${name}`}</Text>
       </View>
     </View>
   );

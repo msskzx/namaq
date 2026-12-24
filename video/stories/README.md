@@ -41,12 +41,13 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `habbah` | al-Baqarah 261 | straw inlay |
 | `falak` | Ya-Sin 33 to 40 | quilled paper strips |
 | `wadi` | al-Ra'd 17 | flat coloured triangles |
-| `fulk` | Hud 42 to 44 | folk patterns |
+| `fulk` | Hud 42 to 44 | oil painting |
 | `falaq` | al-An'am 95 to 99 | cyanotype sun print |
 | `rabwah` | al-Baqarah 265 and 266 | geometric shapes |
 | `zill` | al-Furqan 45 to 49 | white plaster relief under a moving sun |
 | `zawra` | al-Bukhari 3572 | paper marbling |
 | `qiblah` | al-Bukhari 40 | dark ink with gold lines |
+| `jidh` | al-Bukhari 2095 | inlaid palm wood |
 | `citron` | al-Bukhari 5020 | engraved botanical plates |
 | `ship` | al-Bukhari 2493 | fresco |
 | `ghayth` | al-Bukhari 79 | woven tapestry |
@@ -66,21 +67,24 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 - `MEANINGS` in an ayat `text.js` gives word meanings for a page, shown under the ayah after its words. Each word is copied from its page. Each meaning is copied from «تفسير غريب القرآن» of Ibn Qutaybah, or from al-Raghib's «المفردات» where he has none (`hashr`, two words in `rabwah`), and the last page names the book. For some words he adds a second view that the page leaves out: `adiyat` 1, `qalam` 20 and 25, `naba` 14, `waqiah` 65, `mahd` 13 and `saba` 16.
 - The meanings stand in a box of their own under the ayah, headed «معاني الكلمات», with its own ground and edge, so that nobody reads them as part of the ayah (owner, 2026-12-24). The app draws the same box.
 - `<story>/sound.py` makes the sound with `sndlib.py`. There are no recordings, no recitation and no music.
-- `film.js` draws the title, the words and the closing frame, and works out the timing. The closing frame is the app's own (`shared/video/recorder.ts`).
+- `film.js` draws the title and the words, and works out the timing.
+- `make.sh` lays the 2-second moving logo of `video/logo/` over the last two seconds, while the picture goes on under its waves (owner, 2026-12-24).
 
 There are two clocks. Every page stays long enough to be read aloud (`READ` in `film.js`), since the owner may put his own voice on a video. The pictures and sounds keep the times written in the story, and `STORY.PIX` stretches those to the length of the pages.
 
 ## The app's scenes
 
-A scene in «مشاهد» draws the picture live on the phone, so it follows the reader's finger. The ayat stories are made for it, all but `qamar` and `fulk` so far. Their `story.js` has only the painted layers (`LAYERS`). How they move is in `shared/scenes/live/<story>.ts`, which the video and the app both run. Each has its own pen (`pen.js` here on a canvas, `mobile/src/components/scenes/drawnPen.ts` in the app with Skia), with the same few actions, listed in `shared/scenes/live/pen.ts`.
+A scene in «مشاهد» draws the picture live on the phone, so it follows the reader's finger. The ayat stories are all made for it. Their `story.js` has only the painted layers (`LAYERS`). How they move is in `shared/scenes/live/<story>.ts`, which the video and the app both run. Each has its own pen (`pen.js` here on a canvas, `mobile/src/components/scenes/drawnPen.ts` in the app with Skia), with the same few actions, listed in `shared/scenes/live/pen.ts`.
 
 A frame gets two clocks. `grown` is how far the page's picture has come, which the finger moves back and forth. `clock` never stops, and moves the wind, the rain and the fire. In a video both are the video's time.
 
 `overPages` (`shared/scenes/live/shots.ts`) spreads one picture over several pages. `grown` then goes on from page to page, and `since` says how far one thing has come since its page began. Dragging to the next page moves the same picture on, without a fade.
 
-`./scene.sh waqiah 3` prepares the app's files, with page 3 as the cover. It packs the layers of each page into one sheet, without their empty edges, and writes the sheets, the last frame of every page and the sound to `mobile/assets/scenes/`. It writes the list of those files and the place of every layer to `mobile/src/components/scenes/drawn/`, and the pages, their sound times and the word meanings to `shared/scenes/drawn/<story>.json`. Never edit those by hand. It keeps a sound file that is already there; delete the file to make it again. A new scene is then added to `DRAWN_SCENES` in `shared/scenes/drawn/index.ts`, `LIVE_SHOTS` in `shared/scenes/live/index.ts` and `DRAWN_ASSETS` in `mobile/src/components/scenes/drawn/index.ts`. The app draws the words itself, from its own mushaf and its own copy of the book.
+`./scene.sh waqiah 3` prepares the app's files, with page 3 as the cover. It puts the layers of each page on one sheet, without their empty edges, and writes three files to `mobile/assets/scenes/`: the cover, the sound and a pack with all the sheets. An Expo update holds at most 1,000 files, so a scene never adds more (the app passed that number on 2026-12-24). It writes the place of every sheet in the pack and of every layer on its sheet to `mobile/src/components/scenes/drawn/`, and the pages, their sound times and the word meanings to `shared/scenes/drawn/<story>.json`. Never edit those by hand. It keeps a sound file that is already there; delete the file to make it again. A new scene is then added to `DRAWN_SCENES` in `shared/scenes/drawn/index.ts`, `LIVE_SHOTS` in `shared/scenes/live/index.ts` and `DRAWN_ASSETS` in `mobile/src/components/scenes/drawn/index.ts`. The app draws the words itself, from its own mushaf and its own copy of the book. A hadith scene reads its words from the app's copy of the Sahih, and its last page names the hadith's number.
 
 A page usually ends with an ayah number. One that does not is carried on by the next page, and `describe.mjs` writes at which word the ayah is cut (`until`, then `skip`).
+
+A pack is files joined end to end (`pack.mjs`). The app reads one of them by its place (`readPacked` in `mobile/src/lib/pack.ts`), so it opens only what a page needs. With Reduce Motion on, the scene draws each page's finished picture and does not move.
 
 The app holds the sheets of the page being read and its two neighbours only, at most 51 MB by their pixel sizes. A layer that fills the canvas is packed at half size, and the rest at three quarters. A layer can ask for another size with `scale`, as `duha` does for its fine relief. So cut a sky to the canvas, and cut land that the next strip hides, both with `seenIn` (`pen.js`). A scene is 2 to 4 MB on disk with its sound.
 

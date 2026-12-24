@@ -12,8 +12,8 @@ it('returns the matching route and keeps the original bab number across untitled
       CREATE TABLE evidence(id TEXT, record TEXT);
       CREATE TABLE report_number(book TEXT, n INTEGER, ref TEXT);
       CREATE TABLE route_search(book TEXT, kitab INTEGER, position INTEGER, route INTEGER, n INTEGER);
-      CREATE TABLE nawawi_entry(n INTEGER, record TEXT);
-      INSERT INTO nawawi_entry VALUES (1, '{"n":1,"heading":"الأعمال","companion":"عمر","text":"بالنيات"}');
+      CREATE TABLE forty_entry(n INTEGER, record TEXT);
+      INSERT INTO forty_entry VALUES (1, '{"n":1,"heading":"الأعمال","companion":"عمر","text":"بالنيات"}');
       INSERT INTO evidence VALUES ('a', '{"witness":{"payload":{"hadith":{"routes":[{"text":"الصبر"},{"text":"الرحمة"}]}}}}');
       INSERT INTO report_number VALUES ('bukhari', 1, 'a');
       INSERT INTO route_search VALUES ('bukhari', 1, 0, 0, 1), ('bukhari', 1, 0, 1, 1)`);

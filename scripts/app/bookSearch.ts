@@ -12,7 +12,7 @@ function* routes(db: DatabaseSync): Generator<SearchRow['hadith']> {
     if (typeof text !== 'string' || !text) throw Error('Missing route text for ' + book + ' ' + n);
     yield { kind: String(book), ref: String(n), part: Number(route), text };
   }
-  for (const { record } of db.prepare('SELECT record FROM nawawi_entry ORDER BY n').iterate()) {
+  for (const { record } of db.prepare('SELECT record FROM forty_entry ORDER BY n').iterate()) {
     const { n, heading, companion, text }: FortyEntry = JSON.parse(String(record));
     yield { kind: 'forty', ref: String(n), text: [heading, companion, text].join(' ') };
   }

@@ -1,5 +1,6 @@
 // See docs/feature-map.md, "Rules".
 const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+import fs from 'node:fs';
 import path from 'node:path';
 import { SCREENS, urlNamed } from './featureMap.mjs';
 
@@ -22,7 +23,7 @@ export const PICKS = new Map([
 const CHAPTERS = { screen: 'قصص السيرة', path: '/story-chapter' };
 const opensItsChapter = (screenName, text, went) => screenName === CHAPTERS.screen && went.path === CHAPTERS.path && went.name === text;
 
-const PAGE_OF = { person: '/person', battle: '/battle', story: '/story' };
+const PAGE_OF = { person: '/person', battle: '/battle', story: '/story', scene: '/scene' };
 
 export const bare = text => text.replace(/[ً-ٰٟـ]/g, '').replace(/ﷺ|عليهما? السلام|رضي الله عنهما?/g, '')
   .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/[«»():،.]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -49,6 +50,11 @@ export function itemNames(repo) {
     }
   } finally {
     db.close();
+  }
+  const scenes = path.join(repo, 'shared/scenes/drawn');
+  for (const file of fs.readdirSync(scenes).filter(each => each.endsWith('.json'))) {
+    const { id, title } = JSON.parse(fs.readFileSync(path.join(scenes, file), 'utf8'));
+    if (title) names.get(bare(title))?.push({ kind: 'scene', slug: id });
   }
   return names;
 }
@@ -170,7 +176,7 @@ async function tapAndSee(page, id) {
   await settle(page);
   if (page.url() !== before) {
     const after = new URL(page.url());
-    return { path: after.pathname.replace(/\/\([^)]+\)/g, ''), slug: after.searchParams.get('slug'), name: after.searchParams.get('name') };
+    return { path: after.pathname.replace(/\/\([^)]+\)/g, ''), slug: after.searchParams.get('slug') ?? after.searchParams.get('id'), name: after.searchParams.get('name') };
   }
   return { sheet: await page.evaluate(() => !!document.querySelector('[role="dialog"]:not([aria-hidden="true"] *), [aria-modal="true"]')) };
 }

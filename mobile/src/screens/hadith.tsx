@@ -30,7 +30,7 @@ import ZoomOpen from '@/ui/ZoomOpen';
 import QuoteBar from '@/ui/QuoteBar';
 import TapRow from '@/ui/TapRow';
 import NumberGrid from '@/ui/NumberGrid';
-import { FortyCard } from '@/components/FortyCard';
+import { AddedHead, FortyList } from '@/components/FortyCard';
 import { AdhkarBook } from '@/components/Adhkar';
 import Button from '@/ui/Button';
 import { Library, ScrollText } from 'lucide-react-native';
@@ -52,19 +52,26 @@ function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
   );
 }
 
-function FortyShape({ title, by, numbers, onOpenBook, tone, palette }: { title: string; by: string; numbers: number[]; onOpenBook: () => void; tone?: string; palette: Palette }) {
-  return (
+function FortyShape({ onOpenBook, palette }: { onOpenBook: () => void; palette: Palette }) {
+  const { books, entries } = fortyCollection();
+  const { title } = books.nawawi;
+  const own = entries.filter(entry => !entry.source);
+  const grid = (shown: typeof entries) => <NumberGrid numbers={shown.map(entry => entry.n)} label={n => shown.find(entry => entry.n === n)?.heading ?? num(n)} palette={palette} wayOf={fortyWay} />;
+  return <>
     <Card palette={palette} gap={12}>
       <TapRow role="link" label={title} onPress={onOpenBook}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{title}</Text>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{by}</Text>
+          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${NAWAWI}، ${num(own.length)} حديثًا`}</Text>
         </View>
       </TapRow>
-      <NumberGrid numbers={numbers} tone={tone} label={n => fortyCollection().entries.find(entry => entry.n === n)?.heading ?? num(n)} palette={palette}
-        wayOf={fortyWay} />
+      {grid(own)}
     </Card>
-  );
+    <Card palette={palette} gap={12}>
+      <AddedHead size={24} palette={palette} />
+      {grid(entries.filter(entry => entry.source))}
+    </Card>
+  </>;
 }
 
 function BayquniyyaShape({ palette }: { palette: Palette }) {
@@ -145,7 +152,7 @@ export default function HadithScreen() {
               const title = sahihIndex(hit.book).kitabs.find(each => each.n === hit.kitab)?.babs[hit.bab]?.title;
               return <Hit key={`b-${hit.book}-${hit.kitab}-${hit.bab}`} hit={hit} words={title ? babWords(hit.book, hit.kitab, title) : undefined} palette={palette} />;
             })}
-            {list === 'forty' && found.forty.slice(0, count).map(entry => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />)}
+            {list === 'forty' && <FortyList entries={found.forty.slice(0, count)} palette={palette} onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} />}
             {list === 'hadith' && <>
               {found.hadith.slice(0, count).map(hit => <ReportCard key={`h-${hit.book}-${hit.n}`} hit={hit} palette={palette} />)}
               {!found.hadith.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
@@ -158,8 +165,7 @@ export default function HadithScreen() {
               <SahihShape book={sahihIndex(slug)} note={i === 0} onOpenBook={() => openBook(slug)} onOpenKitab={kitab => openKitab(slug, kitab)} palette={palette} />
             </Card>
           ))}
-          <FortyShape title={fortyCollection().books.nawawi.title} by={`${NAWAWI}، ${num(fortyCollection().entries.length)} حديثًا`}
-            numbers={fortyCollection().entries.map(entry => entry.n)} onOpenBook={() => openBook('forty')} palette={palette} />
+          <FortyShape onOpenBook={() => openBook('forty')} palette={palette} />
           <AdhkarBook palette={palette} />
           <BayquniyyaShape palette={palette} />
         </>}

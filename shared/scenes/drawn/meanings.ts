@@ -3,11 +3,11 @@ import { gharibOfWord } from '../../quran/gharib';
 import { gharibOfAyah, mufradatOfAyah } from '../../quran/wordBooks';
 import { sadiText } from '../../quran/quranData';
 import { sadiPassages } from '../../quran/tafsirSadiData';
-import type { DrawnPage, DrawnScene } from './index';
+import type { AyatScene, DrawnPage } from './index';
 
 export type PlacedMeaning = { key: string; word: number; phrase: string; says: Passage; page: number; id: number };
 
-export function drawnMeanings(scene: DrawnScene, page: DrawnPage): PlacedMeaning[] {
+export function drawnMeanings(scene: AyatScene, page: DrawnPage): PlacedMeaning[] {
   return page.meanings.map(({ ayah, word, phrase, meaning }) => {
     const key = `${scene.surah}:${ayah}`;
     const entries = gharibOfAyah(key);
