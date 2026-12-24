@@ -70,7 +70,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 - `film.js` draws the title and the words, and works out the timing.
 - `make.sh` lays the 2-second moving logo of `video/logo/` over the last two seconds, while the picture goes on under its waves (owner, 2026-12-24).
 
-There are two clocks. Every page stays long enough to be read aloud (`READ` in `film.js`), since the owner may put his own voice on a video. The pictures and sounds keep the times written in the story, and `STORY.PIX` stretches those to the length of the pages.
+There are two clocks. Every page stays long enough to be read aloud (`READ` in `film.js`), since the owner may put his own voice on a video. A video without his voice sets `silent` in its `STORY`: each page then lasts exactly its `d`, and `cover` shortens the title. `citron` does so, and its hadith starts at 4.2 seconds. The pictures and sounds keep the times written in the story, and `STORY.PIX` stretches those to the length of the pages.
 
 ## The app's scenes
 

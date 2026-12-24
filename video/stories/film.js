@@ -1,7 +1,7 @@
 const RIGHT = 888,
   LEFT = 96,
   TOP = 236,
-  COVER = 2.5,
+  COVER = STORY.cover ?? 2.5,
   OUTRO = 2;
 const isIsnad = (i) => i < (STORY.isnad || 0);
 const words = (s) => s.split(' ').length;
@@ -17,7 +17,7 @@ const READ = (s, o, i) =>
     const o = STORY.pages?.[i] || {},
       n = words(s),
       d0 = o.d ?? Math.max(3.3, isIsnad(i) ? 1.2 + n * 0.17 : (STORY.pace || [1.7, 0.23])[0] + n * (STORY.pace || [1.7, 0.23])[1]);
-    const need = READ(s, o, i),
+    const need = STORY.silent ? 0 : READ(s, o, i),
       d = o.f === 'Hf' ? Math.max(d0, need) : d0,
       D = Math.max(d, need);
     const p = {
