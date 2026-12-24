@@ -10,8 +10,6 @@ const KIND_DIR = {
   orderings: 'data/catalog/orderings',
 } as const;
 
-export const CATALOG_DIRS = Object.values(KIND_DIR);
-
 /** Sorted, so repeated runs visit the same files in the same order. */
 function moduleFiles(dir: string) {
   let entries: string[];

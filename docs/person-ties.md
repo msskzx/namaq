@@ -21,7 +21,7 @@ keeps the book's word in its unit file, as the page prints it:
 }
 ```
 
-- `exact` is the word in the span, letter for letter: `model:check` fails when it
+- `exact` is the word in the span, letter for letter: `npm run graph:validate -- --only=model` fails when it
   is not there, or when `kind` is not what it reads (`src/lib/model/kin.ts`).
 - `of` is whose word it is: al-Zubayr is «ابن عمتي» (the subject), and in
   «كاتب ابن عمه عثمان» it is Uthman (the object).
@@ -29,7 +29,7 @@ keeps the book's word in its unit file, as the page prints it:
   `IBN_AMMA`, `BINT_AMMA`.
 
 A wrong word is fixed in that one line, and both pages and the quiz follow it.
-`model:app-people` fails on a cousin tie with no word.
+[presentPeople](../src/lib/model/appPeople.ts) fails on a cousin tie with no word.
 
 Before the word was kept, the app called every cousin «قريب», which no book says,
 and the quiz asked 17 questions with that answer.
@@ -39,9 +39,3 @@ and the quiz asked 17 questions with that answer.
 [links.ts](../mobile/src/lib/links.ts) builds story links in both directions.
 The phone reads person ties from the [selected graph](../scripts/app/biographies.ts).
 Inferring the reverse tie from the catalog type alone once listed al-Kilabiyya as the Prophet's ﷺ wife.
-
-## Checking the two sources
-
-`npm run model:diff -- --all` compares the catalog's ties with the model's from
-both ends (`src/lib/model/tiesDiff.ts`), so a FATHER written on the father meets
-the CHILD_OF written in the son's entry.

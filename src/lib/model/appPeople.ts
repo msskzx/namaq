@@ -25,13 +25,6 @@ const AUTHOR = '\u0000author';
  * tanwin of the two, since «عُمَر» is diptote, so a tanwin «عمر» is always «عمرو».
  */
 export {nominativeName} from './nasab';
-// A kunya after «عن» or «حدثنا» («عن أبي هريرة») is named as it is said alone: «أبو هريرة».
-
-/**
- * The fathers in a full name as printed, from the person up: «الزبير بن العوام بن خويلد» → الزبير، العوام، خويلد.
- * The book's asides are not fathers: «واسمه عمرو» after a name, «واسم عبد المطلب شيبة», and a nisba («القرشي»).
- */
-/** A person with no catalog entry is named by the name and the father, as the book does: «عبد الله بن أبي طلحة». */
 /**
  * A battle the book gives both ways (Sa'd ibn Ubadah at Badr: Urwah says he was there, Ibn Sa'd that he was not)
  * stays in both lists, each marked «على خلاف», with its own sayers.
@@ -44,10 +37,6 @@ function attendance(battles: PersonLink[], absentFrom: PersonLink[]) {
 
 /** The same page of the same book. */
 const sameRef = (a: PageRef, b: PageRef) => a.volume === b.volume && a.page === b.page && a.work === b.work;
-
-export function shortName(nasab: string[], sex?: string) {
-  return nasab.slice(0, 2).join(sex === 'FEMALE' ? ' بنت ' : ' بن ');
-}
 
 // The name as al-Dhahabi vowels it (owner, 2026-12-06: names follow the book's vowelling): the words that open his own
 // line, or another of his names, when they are the name itself. A line in the genitive or accusative («جَعْفَرِ بنِ …»,
