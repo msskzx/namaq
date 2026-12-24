@@ -1,5 +1,4 @@
-import { useCallback, useMemo } from 'react';
-import { View } from 'react-native';
+import { useCallback, useContext, useMemo } from 'react';
 import type { PairCard } from '@shared/quran/compareCards';
 import { pieceSources } from '@shared/quran/pieceSources';
 import { tanasubLink, tanasubSource } from '@shared/quran/tanasubCards';
@@ -9,10 +8,13 @@ import { sideKeys } from '@/lib/compare';
 import { openIntent } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
+import { HeadPictures } from '@/ui/headArt';
+import { PostGround } from '@/ui/PostHead';
 import CompareCard from './CompareCard';
 
 export default function PairPost({ pair, head, aside, onLeave, palette }: { pair: PairCard; head?: React.ReactNode; aside?: React.ReactNode; onLeave?: () => void; palette: Palette }) {
   const [a, b] = pair.sides;
+  const pictures = useContext(HeadPictures);
   const compare = useCallback(() => {
     onLeave?.();
     openIntent({ tab: 'compare', lead: a.surah, other: b.surah, ayat: [...sideKeys(a), ...sideKeys(b)] });
@@ -23,10 +25,10 @@ export default function PairPost({ pair, head, aside, onLeave, palette }: { pair
     return sourcesOf([...pieceSources([...sideKeys(a), ...sideKeys(b)], group), ...(link ? [tanasubSource(link)] : [])]);
   }, [a, b, pair.group, pair.book]);
   return (
-    <View>
+    <PostGround palette={palette}>
       {head}
-      <CompareCard card={pair} palette={palette} onOpen={compare} aside={aside} capped={!!head} />
+      <CompareCard card={pair} palette={palette} onOpen={compare} aside={aside} capped={!!head} frameless={pictures} />
       <SourceLine named={sources} sources={sources} palette={palette} />
-    </View>
+    </PostGround>
   );
 }

@@ -64,6 +64,7 @@ export default function ShareSheet() {
         .then(next => { if (live()) setShot(next); }, () => { if (live()) setFailed(true); });
     });
   });
+  const ground = request?.palette ?? palette;
   const frameWidth = request?.paged ? PAGED_FRAME : Math.min(FRAME, width - 24);
   const frameSide = request?.bleed ? 0 : PAGE_GUTTER;
   const cardWidth = frameWidth - 2 * frameSide;
@@ -94,9 +95,9 @@ export default function ShareSheet() {
           )}
           {request && !paged && !shot && !failed && (
             <View testID="share-picture" pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0 }}>
-              <View ref={frame} collapsable={false} style={{ width: frameWidth, backgroundColor: palette.paper, paddingHorizontal: frameSide, paddingTop: 20, paddingBottom: 12, gap: 10, direction: 'rtl' }}>
+              <View ref={frame} collapsable={false} style={{ width: frameWidth, backgroundColor: ground.paper, paddingHorizontal: frameSide, paddingTop: 20, paddingBottom: 12, gap: 10, direction: 'rtl' }}>
                 <Fit width={cardWidth} onReady={() => setDrawn(true)}>{request.content(cardWidth)}</Fit>
-                <View style={{ paddingHorizontal: PAGE_GUTTER - frameSide }}><ShareBrand palette={palette} /></View>
+                <View style={{ paddingHorizontal: PAGE_GUTTER - frameSide }}><ShareBrand palette={ground} /></View>
               </View>
             </View>
           )}

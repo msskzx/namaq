@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
+import type { Palette } from './palette';
 
-export type ShareRequest = { content: (width: number) => ReactNode; bleed?: boolean; onVideo?: () => void; onPageVideo?: () => void;
+export type ShareRequest = { content: (width: number) => ReactNode; palette?: Palette; bleed?: boolean; onVideo?: () => void; onPageVideo?: () => void;
   paged?: (width: number) => SharePaged };
 
 export type SharePaged = { head: ReactNode; blocks: ReactNode[]; tailFrom?: number; foot?: ReactNode;

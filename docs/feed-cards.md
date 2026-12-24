@@ -214,6 +214,9 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   share the Quran only: the recall card its ayah's lines (never what is hidden or whether you remembered), «تابع القراءة»
   its page under the surah's name (not where you stopped). The prayer card shares nothing. A long card shares whole as
   one tall picture.
+- On home a card is one colour from its picture down to the next picture, with no frame (owner, 2026-12-24). The 30 pairs of
+  colours are `PICTURE_GROUND` in `mobile/src/lib/palette.ts`, and `usePictured` gives a card its palette.
+  «تابع القراءة» shows three lines from the page where you stopped.
 - The chips over the feed: «لك» and each interest picked; a tap shows that interest's cards alone.
 - The website has the same picker (first open, settings, the chip row and its pencil, `src/components/homepage/Interests.tsx`);
   «فاجئني» is the app's alone, since the website's feed has no surprise card.
@@ -235,8 +238,8 @@ timeline), رتّب, من شهدها؟ / من أمير السرية؟, فيمَ 
 
 - Audio: a play button on the ayah cards instead of a card of its own.
 - Qibla: already on the prayer card.
-- «قصص الأنبياء»: its question «في قصة مَن هذه الآيات؟» opens the story; its cards wait until every prophet's story is told from Ibn Kathir
-  (`LATER_CARDS`), because the old cards draw events we named ourselves.
+- «قصص الأنبياء»: a story card opens a prophet's page under his cover picture and the words of its ayah. Only told prophets have one
+  (`toldSlugs`), and the rest join as their stories are told. The cards of events wait (`LATER_CARDS`), because they draw events we named ourselves.
 - Search, share and videos, settings, «ما أحفظه», «اهتماماتي»: tools, not content.
 - Party quizzes: played with others, not from the feed.
 - «الآيات» (the list of surahs and their ayat on the Quran tab): an index into the ayah page, which has its own cards («افتح صفحة الآية»).

@@ -121,7 +121,7 @@ export const FIRST_PICKS: Record<ItemKind, boolean> = {
   HADITH_NARRATOR: false, HADITH_COMPLETE: false, HADITH_CHAIN: false, SAHIH_KITAB: false,
   adhkar: true, ADHKAR_COMPLETE: true,
   'hadith-term': false, BAYQUNIYYA_COMPLETE: false,
-  prophets: false, event: false, PROPHET_STORY: true,
+  prophets: true, event: false, PROPHET_STORY: true,
   sira: true, moment: true, battle: true, 'battle-year': true, 'battle-armies': true, SIRA: true, PROPHET_NAMES: true, ATLAS_WHERE: true,
   tarajim: true, tie: true, life: true, ties: true, group: true, ring: true, laqab: true,
   nasab: false, lives: false, meet: false, kunya: false,

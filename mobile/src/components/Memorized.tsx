@@ -141,7 +141,7 @@ export function MemorizedPrompt({ palette }: { palette: Palette }) {
   if ((asked || memorized) && !picking) return null;
   return (
     <>
-      <Card palette={palette} dashed pad={12} gap={8}>
+      <Card palette={palette} dashed pad={12} gap={8} style={{ marginVertical: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <BookOpenCheck size={20} color={palette.ink} />
           <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>ما الذي تحفظه؟</Text>

@@ -7,7 +7,6 @@ import { DEFAULT_PRAYER_SETTINGS, prayerDay, type Adhan } from '../../shared/pra
 import { ABOUT_INTRO, ATTRIBUTIONS_INTRO } from '../../shared/infoPages';
 import { PRIVACY } from '../../shared/privacy';
 import { HADITH_TERMS } from '../../shared/hadith/bayquniyya';
-import { LATER_CARDS } from '../../mobile/src/lib/later';
 import generated from '../../shared/data/quran/compareCards';
 import corpus from '../../shared/quran/quranText/corpus';
 import { dailyPair } from '../../shared/dailyPick';
@@ -301,7 +300,7 @@ test.describe('a new user', () => {
     await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
     await open(page, '/');
     // The juz on the head's second line beside the surah, and on the reference line with the page (owner, 2026-11-22).
-    await expect(page.getByText(/ · الجزء ١٥ · /).first()).toBeVisible();
+    await expect(page.getByText(/ · الجزء ١٥\n/).first()).toBeVisible();
     await expect(page.getByText(/^سورة .+، الجزء ١٥، الصفحة ٣٠٠$/).first()).toBeVisible();
     const juz = page.getByRole('button', { name: /^اقرأ الجزءا?ن? .*، جزء اليوم$/ });
     await juz.scrollIntoViewIfNeeded();
@@ -698,33 +697,18 @@ test.describe('a new user', () => {
   test.describe('with the prophets picked', () => {
     test.use({ seed: { interests: '["prophets"]', 'interests-surprise': '0' } });
 
-    // Each cell is labelled by its event, its surah and its ayat (home feed audit, 2026-12-06: no sideways titles, no empty surah rows).
-    const cellsOf = (page: Page) => page.getByLabel(/^[^،]+، [^،]+، [^،]*آي[^،]*$/);
-
-    // The prophets card waits for release 2 with its page (owner, 2026-12-08, #1518); the interest keeps its quiz on main.
-    test('the prophets card lists its group\'s events across, a cell per surah with its ayat, and opens the story at its top, where the stories page ships', async ({ page }) => {
-      const shipped = !LATER_CARDS.includes('prophets');
+    test('a story card opens the page of a told prophet', async ({ page }) => {
       await open(page, '/');
+      const card = page.getByRole('button', { name: /^افتح قصة .+ عليه(ما)? السلام$/ }).first();
       await page.mouse.move(380, 500);
-      if (!shipped) {
-        const quiz = page.getByRole('heading', { name: 'في قصة مَن هذه الآيات؟' }).first();
-        await expect(async () => {
-          await page.mouse.wheel(0, 3000);
-          await expect(quiz).toBeAttached({ timeout: 1000 });
-        }).toPass({ timeout: 20_000 });
-        await expect(cellsOf(page)).toHaveCount(0);
-        return;
-      }
-      const cells = cellsOf(page);
       await expect(async () => {
-        await page.mouse.wheel(0, 3000);
-        await expect(cells.first()).toBeAttached({ timeout: 1000 });
+        await page.mouse.wheel(0, 2000);
+        await expect(card).toBeAttached({ timeout: 1000 });
       }).toPass({ timeout: 20_000 });
-      expect(await cells.count()).toBeGreaterThan(1);
-      await cells.first().scrollIntoViewIfNeeded();
-      await cells.first().click();
-      // A new reader lands on the story's top, not scrolled to an event (owner, 2026-11-14).
+      const name = (await card.getAttribute('aria-label'))!.replace('افتح قصة ', '');
+      await card.click();
       await expect(page).toHaveURL(/\/prophets\/[^/?]+$/);
+      await expect(page.getByText(name, { exact: true }).filter({ visible: true }).first()).toBeVisible();
     });
   });
 

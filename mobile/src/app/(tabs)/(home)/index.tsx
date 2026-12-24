@@ -82,7 +82,7 @@ export default function HomeScreen() {
         <HomeSections palette={palette} />
         <InterestChips lead={<SectionsChip palette={palette} />} only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
         {kept.filter(view => onlyOf(view, picked) === view).map(view => (
-          <View key={view ?? ''} style={view === only ? { gap: 20 } : { display: 'none' }}>
+          <View key={view ?? ''} style={view === only ? undefined : { display: 'none' }}>
             {!view && dailyOn(picked, 'continue') && <ContinueReading palette={palette} />}
             {!view && <MemorizedPrompt palette={palette} />}
             <WhenRead draw={() => <Feed palette={palette} nearEnd={nearEnd[view ?? ''] ?? 0} only={view} shown={view === only} refresh={refreshes}

@@ -22,5 +22,6 @@ export default function AyahShare({ ayahKey, note, palette, width }: { ayahKey: 
 }
 
 export const shareAyah = (ayahKey: string, palette: Palette, note?: string, later = false) => (later ? shareCardLater : shareCard)({
+  palette,
   content: width => <AyahShare ayahKey={ayahKey} note={note} palette={palette} width={width} />,
 });
