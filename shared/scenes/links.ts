@@ -6,14 +6,14 @@ import type { SceneSource } from './sceneSlice';
 import { LATER, UMAR_KEY, UMAR_PAGES, UMAR_TEXTS, type UmarTextKey } from './umar';
 
 export type SceneHadithLink = HadithRef | { book: 'tirmidhi'; n: number };
-export type SceneLink = { ayah: string } | SceneHadithLink;
+export type SceneLink = { ayah: string } | { person: string } | SceneHadithLink;
 
 const ayah = (key: string): SceneLink => ({ ayah: key });
 const report = ({ book, n }: Pick<SceneSource, 'book' | 'n'>): SceneLink[] => (book === 'siyar' ? [] : [{ book, n }]);
 
 export const DARK_SEA_LINKS: SceneLink[] = [ayah(DARK_SEA_KEY)];
 
-export const drawnPageLinks = (scene: DrawnScene, at: number): SceneLink[] => (!ofBook(scene) ? pageKeys(scene, scene.pages[at]).map(ayah) : scene.book === 'siyar' ? [] : [{ book: scene.book, n: scene.hadith }]);
+export const drawnPageLinks = (scene: DrawnScene, at: number): SceneLink[] => (!ofBook(scene) ? pageKeys(scene, scene.pages[at]).map(ayah) : scene.book === 'siyar' ? [{ person: scene.person }] : [{ book: scene.book, n: scene.hadith }]);
 
 export const rahmanBlockLinks = (block: RahmanBlock): SceneLink[] => {
   if (block.kind !== 'hadith') return blockAyat(block).map(ayah);
@@ -43,4 +43,4 @@ export function sceneLinks(rahmanKeys: string[]): SceneLinks[] {
   ];
 }
 
-export const linkKey = (link: SceneLink) => ('ayah' in link ? link.ayah : `${link.book}:${link.n}`);
+export const linkKey = (link: SceneLink) => ('ayah' in link ? link.ayah : 'person' in link ? `person:${link.person}` : `${link.book}:${link.n}`);

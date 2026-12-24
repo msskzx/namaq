@@ -4,7 +4,7 @@ import { DARK_SEA_KEY, darkSeaTitle } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY, RAHMAN_NAME } from '@shared/quran/scenes/rahman';
 import { plainSpelling } from '@shared/quran/searchText';
 import { CALIPHS, caliphOf } from '@shared/scenes/caliphs';
-import { DRAWN_SCENES, drawnName, drawnScene, ofBook, pageKeys } from '@shared/scenes/drawn';
+import { DRAWN_SCENES, drawnName, ofBook, pageKeys } from '@shared/scenes/drawn';
 import { shownText } from '@shared/scenes/drawn/words';
 import { UMAR_KEY, UMAR_NAME } from '@shared/scenes/umar';
 import { nameSearch } from '@shared/search/names';
@@ -35,13 +35,8 @@ export const scenesFound = (typed: string) => scenesNamed(namedScenes(), plainSp
 const SECTIONS = [{ id: 'quran', name: 'القرآن' }, { id: 'hadith', name: 'الحديث والسيرة' }, { id: 'people', name: 'الأعلام' }] as const;
 export type SceneSection = (typeof SECTIONS)[number]['id'];
 
-const ofPerson = (id: string) => {
-  const scene = drawnScene(id);
-  return id === UMAR_KEY || !!caliphOf(id) || (!!scene && 'person' in scene);
-};
-
 const sections = once(() => new Map(allScenes().map(({ id, links }): [string, SceneSection] =>
-  [id, ofPerson(id) ? 'people' : links[0] && !('ayah' in links[0]) ? 'hadith' : 'quran'])));
+  [id, id === UMAR_KEY || caliphOf(id) || links.some(link => 'person' in link) ? 'people' : links[0] && !('ayah' in links[0]) ? 'hadith' : 'quran'])));
 
 export const heldSections = once(() => SECTIONS.filter(({ id }) => [...sections().values()].includes(id)));
 

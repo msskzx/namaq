@@ -4320,6 +4320,7 @@
    "حديث الأربعين",
    "حديث الصحيح",
    "مدونتي",
+   "الترجمة",
    "المشهد",
    "المشاهد"
   ]
@@ -4349,12 +4350,13 @@
   "on": [
    "صفحة الآية",
    "حديث الأربعين",
-   "حديث الصحيح"
+   "حديث الصحيح",
+   "الترجمة"
   ]
  },
  {
   "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 19,
+  "line": 20,
   "owner": "SceneWay",
   "key": "hadith",
   "label": null,
@@ -4367,7 +4369,7 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 19,
+  "line": 20,
   "owner": "SceneWay",
   "key": "hadith",
   "label": null,
@@ -4380,13 +4382,26 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 22,
+  "line": 24,
   "owner": "SceneWay",
   "key": "onPress",
   "label": "افتح صفحة ‹› ‹›",
   "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
+  "on": [
+   "المشهد"
+  ]
+ },
+ {
+  "file": "mobile/src/components/scenes/SceneWay.tsx",
+  "line": 26,
+  "owner": "SceneWay",
+  "key": "onPress",
+  "label": "افتح صفحة ‹›",
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
   "on": [
    "المشهد"
   ]
@@ -5586,7 +5601,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 23,
+  "line": 25,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
@@ -5599,7 +5614,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 29,
+  "line": 31,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,
