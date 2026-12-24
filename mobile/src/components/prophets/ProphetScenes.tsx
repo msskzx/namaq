@@ -4,40 +4,41 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { num } from '@shared/quran/arabicNumber';
 import { prophetName, type Prophet } from '@shared/quran/prophets';
+import { storyMeanings } from '@shared/quran/prophets/meanings';
 import type { ToldScene, ToldStory } from '@shared/quran/prophets/told';
 import { Text } from '@/ui/Text';
 import { COLUMN } from '@/ui/column';
 import Button from '@/ui/Button';
-import { FadeEdge } from '@/ui/FadeCut';
 import { StandardButton } from '@/ui/IconButton';
 import Pager from '@/ui/Pager';
 import StepBar from '@/ui/StepBar';
 import { dark, DRAWN_ART, ForcePalette } from '@/lib/theme';
 import { prophetWay, goTo } from '@/lib/ways';
+import AyahSheet, { type AyahSheetOpen } from '../AyahSheet';
+import SceneMeanings from '../scenes/SceneMeanings';
+import Veil from '../scenes/Veil';
 import PictureBand from './PictureBand';
 import { sceneName, scenePicture } from './pictures';
 import { explainName, placeName, SceneAyat, SceneSheet, sceneTitle } from './SceneText';
 
 const HEAD = 84;
-const FADE = 180;
-const DARKER = 0.6;
 const ZOOM = 1.2;
 
-function ScenePage({ slug, scene }: { slug: string; scene: ToldScene }) {
+function ScenePage({ slug, scene, onWord }: { slug: string; scene: ToldScene; onWord: (at: AyahSheetOpen) => void }) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const [words, setWords] = useState(0);
+  const picture = scenePicture(slug, scene);
   return (
     <View style={{ flex: 1 }}>
-      <View style={StyleSheet.absoluteFill}><PictureBand picture={scenePicture(slug, scene)} shape={width / height} low /></View>
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: DARKER }]}>
-        <View style={{ height: words, backgroundColor: DRAWN_ART.black }} />
-        <View style={{ height: FADE }}><FadeEdge height={FADE} palette={dark} side="top" tone={DRAWN_ART.black} /></View>
-      </View>
+      <View style={StyleSheet.absoluteFill}><PictureBand picture={picture} shape={width / height} low /></View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}>
-        <View onLayout={event => setWords(event.nativeEvent.layout.height)} style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingTop: insets.top + HEAD + 24, paddingHorizontal: 28, gap: 8 }}>
-          <SceneAyat ayat={scene.ayat} color={DRAWN_ART.onDark} center zoom={ZOOM} />
-          <Text style={{ color: DRAWN_ART.onDarkSoft, fontSize: 16, textAlign: 'center' }}>{placeName(scene.ayat)}</Text>
+        <View style={{ paddingTop: insets.top + HEAD + 24, paddingBottom: 14 }}>
+          <Veil tone={picture.tone} palette={dark} />
+          <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 28, gap: 14 }}>
+            <SceneAyat ayat={scene.ayat} color={DRAWN_ART.onDark} center zoom={ZOOM} />
+            <Text style={{ color: DRAWN_ART.onDarkQuiet, fontSize: 16, textAlign: 'center' }}>{placeName(scene.ayat)}</Text>
+            <SceneMeanings meanings={storyMeanings(scene.ayat)} darkInk={false} onOpen={onWord} />
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -48,11 +49,12 @@ export default function ProphetScenes({ prophet, story: { scenes }, start }: { p
   const insets = useSafeAreaInsets();
   const [at, setAt] = useState(Math.max(0, Math.min(scenes.length - 1, start)));
   const [open, setOpen] = useState(false);
+  const [word, setWord] = useState<AyahSheetOpen | null>(null);
   const { slug } = prophet;
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: DRAWN_ART.black }}>
-        <Pager data={scenes} index={at} onIndex={setAt} keyOf={sceneName} renderPage={scene => <ScenePage slug={slug} scene={scene} />} />
+        <Pager data={scenes} index={at} onIndex={setAt} keyOf={sceneName} renderPage={scene => <ScenePage slug={slug} scene={scene} onWord={setWord} />} />
         <View style={{ position: 'absolute', top: insets.top + 4, left: 16, right: 16 }}>
           <StepBar count={scenes.length} at={at} done={i => i <= at} onStep={setAt} label={i => `المشهد ${num(i + 1)}: ${sceneTitle(scenes[i])}`} palette={dark} tone={DRAWN_ART.onDark} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -66,6 +68,7 @@ export default function ProphetScenes({ prophet, story: { scenes }, start }: { p
           </View>
         ) : null}
         <SceneSheet scene={scenes[at]} open={open} onClose={() => setOpen(false)} palette={dark} />
+        <AyahSheet open={word} onClose={() => setWord(null)} palette={dark} />
       </View>
     </ForcePalette>
   );

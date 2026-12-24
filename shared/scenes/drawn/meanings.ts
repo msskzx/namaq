@@ -3,13 +3,13 @@ import { gharibOfWord } from '../../quran/gharib';
 import { gharibOfAyah, mufradatOfAyah } from '../../quran/wordBooks';
 import { sadiText } from '../../quran/quranData';
 import { sadiPassages } from '../../quran/tafsirSadiData';
-import type { AyatScene, DrawnPage } from './index';
+import type { AyatScene, DrawnMeaning, DrawnPage } from './index';
 
+export type WordMeaning = Omit<DrawnMeaning, 'ayah'>;
 export type PlacedMeaning = { key: string; word: number; phrase: string; says: Passage; page: number; id: number };
 
-export function drawnMeanings(scene: AyatScene, page: DrawnPage): PlacedMeaning[] {
-  return page.meanings.map(({ ayah, word, phrase, meaning }) => {
-    const key = `${scene.surah}:${ayah}`;
+export function placedMeanings(key: string, meanings: WordMeaning[]): PlacedMeaning[] {
+  return meanings.map(({ word, phrase, meaning }) => {
     const entries = gharibOfAyah(key);
     const end = word + phrase.split(' ').length;
     for (const entry of [...gharibOfWord(entries, word), ...entries]) {
@@ -25,3 +25,5 @@ export function drawnMeanings(scene: AyatScene, page: DrawnPage): PlacedMeaning[
     throw new Error(`«${meaning}» for «${phrase}» (${key}) is in none of the three books`);
   });
 }
+
+export const drawnMeanings = (scene: AyatScene, page: DrawnPage) => page.meanings.flatMap(({ ayah, ...meaning }) => placedMeanings(`${scene.surah}:${ayah}`, [meaning]));

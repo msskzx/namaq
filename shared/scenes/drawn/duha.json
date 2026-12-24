@@ -8,6 +8,11 @@
    "start": 2.5,
    "stop": 6.8,
    "darkInk": false,
+   "veil": [
+    48,
+    39,
+    25
+   ],
    "meanings": [
     {
      "ayah": 1,
@@ -23,6 +28,11 @@
    "start": 8.4,
    "stop": 14.87,
    "darkInk": false,
+   "veil": [
+    35,
+    41,
+    49
+   ],
    "meanings": [
     {
      "ayah": 2,
@@ -38,6 +48,11 @@
    "start": 14.87,
    "stop": 21.42,
    "darkInk": false,
+   "veil": [
+    42,
+    39,
+    39
+   ],
    "meanings": [
     {
      "ayah": 3,
@@ -59,6 +74,11 @@
    "start": 23.02,
    "stop": 28.92,
    "darkInk": false,
+   "veil": [
+    52,
+    38,
+    22
+   ],
    "meanings": [
     {
      "ayah": 4,
@@ -74,6 +94,11 @@
    "start": 28.92,
    "stop": 34.82,
    "darkInk": false,
+   "veil": [
+    46,
+    39,
+    30
+   ],
    "meanings": []
   },
   {
@@ -82,6 +107,11 @@
    "start": 36.12,
    "stop": 40.82,
    "darkInk": false,
+   "veil": [
+    36,
+    41,
+    47
+   ],
    "meanings": [
     {
      "ayah": 6,
@@ -97,6 +127,11 @@
    "start": 42.12,
    "stop": 49.03,
    "darkInk": false,
+   "veil": [
+    43,
+    39,
+    36
+   ],
    "meanings": [
     {
      "ayah": 7,
@@ -112,6 +147,11 @@
    "start": 50.33,
    "stop": 55.98,
    "darkInk": false,
+   "veil": [
+    52,
+    38,
+    22
+   ],
    "meanings": [
     {
      "ayah": 8,
@@ -127,6 +167,11 @@
    "start": 57.28,
    "stop": 62.58,
    "darkInk": false,
+   "veil": [
+    52,
+    37,
+    21
+   ],
    "meanings": [
     {
      "ayah": 9,
@@ -142,6 +187,11 @@
    "start": 62.58,
    "stop": 67.98,
    "darkInk": false,
+   "veil": [
+    53,
+    37,
+    20
+   ],
    "meanings": [
     {
      "ayah": 10,
@@ -157,6 +207,11 @@
    "start": 69.58,
    "stop": 78.08,
    "darkInk": false,
+   "veil": [
+    53,
+    38,
+    18
+   ],
    "meanings": []
   }
  ]

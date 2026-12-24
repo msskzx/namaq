@@ -8,6 +8,11 @@
    "start": 2.5,
    "stop": 9.72,
    "darkInk": false,
+   "veil": [
+    27,
+    41,
+    71
+   ],
    "meanings": [
     {
      "ayah": 17,
@@ -23,6 +28,11 @@
    "start": 9.72,
    "stop": 14.72,
    "darkInk": false,
+   "veil": [
+    27,
+    41,
+    70
+   ],
    "meanings": []
   },
   {
@@ -31,6 +41,11 @@
    "start": 14.72,
    "stop": 20.17,
    "darkInk": false,
+   "veil": [
+    27,
+    41,
+    68
+   ],
    "meanings": [
     {
      "ayah": 19,
@@ -46,6 +61,11 @@
    "start": 20.17,
    "stop": 25.17,
    "darkInk": false,
+   "veil": [
+    27,
+    41,
+    66
+   ],
    "meanings": [
     {
      "ayah": 20,
@@ -61,6 +81,11 @@
    "start": 25.17,
    "stop": 32.18,
    "darkInk": false,
+   "veil": [
+    27,
+    42,
+    65
+   ],
    "meanings": [
     {
      "ayah": 21,
@@ -76,6 +101,11 @@
    "start": 32.18,
    "stop": 38.59,
    "darkInk": false,
+   "veil": [
+    28,
+    42,
+    64
+   ],
    "meanings": [
     {
      "ayah": 22,
@@ -91,6 +121,11 @@
    "start": 38.59,
    "stop": 46.51,
    "darkInk": false,
+   "veil": [
+    26,
+    43,
+    61
+   ],
    "meanings": [
     {
      "ayah": 23,
@@ -106,6 +141,11 @@
    "start": 47.91,
    "stop": 53.41,
    "darkInk": false,
+   "veil": [
+    25,
+    45,
+    55
+   ],
    "meanings": []
   },
   {
@@ -114,6 +154,11 @@
    "start": 54.61,
    "stop": 59.53,
    "darkInk": false,
+   "veil": [
+    29,
+    42,
+    57
+   ],
    "meanings": []
   },
   {
@@ -122,6 +167,11 @@
    "start": 59.53,
    "stop": 64.98,
    "darkInk": false,
+   "veil": [
+    22,
+    45,
+    61
+   ],
    "meanings": []
   },
   {
@@ -130,6 +180,11 @@
    "start": 64.98,
    "stop": 70.16,
    "darkInk": false,
+   "veil": [
+    22,
+    45,
+    61
+   ],
    "meanings": []
   },
   {
@@ -138,6 +193,11 @@
    "start": 70.16,
    "stop": 75.76,
    "darkInk": false,
+   "veil": [
+    22,
+    45,
+    61
+   ],
    "meanings": [
     {
      "ayah": 28,
@@ -153,6 +213,11 @@
    "start": 75.76,
    "stop": 80.76,
    "darkInk": false,
+   "veil": [
+    21,
+    45,
+    61
+   ],
    "meanings": []
   },
   {
@@ -161,6 +226,11 @@
    "start": 80.76,
    "stop": 87.26,
    "darkInk": false,
+   "veil": [
+    21,
+    46,
+    61
+   ],
    "meanings": [
     {
      "ayah": 30,
@@ -176,6 +246,11 @@
    "start": 87.26,
    "stop": 92.59,
    "darkInk": false,
+   "veil": [
+    21,
+    46,
+    61
+   ],
    "meanings": [
     {
      "ayah": 31,
@@ -191,6 +266,11 @@
    "start": 92.59,
    "stop": 100.64,
    "darkInk": false,
+   "veil": [
+    21,
+    46,
+    61
+   ],
    "meanings": []
   }
  ]

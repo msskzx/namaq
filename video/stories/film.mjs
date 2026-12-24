@@ -53,8 +53,8 @@ const here = import.meta.dirname;
 const fonts = path.join(here, '../../mobile/assets/fonts');
 
 const [story, mode, ...rest] = process.argv.slice(2);
-if (!STYLES[story] || !['stills', 'frames', 'scene'].includes(mode)) {
-  console.error('node film.mjs <story> stills <seconds,…> <folder> [only]\nnode film.mjs <story> frames <folder> <part> <parts>\nnode film.mjs <story> scene <folder>');
+if (!STYLES[story] || !['stills', 'frames', 'scene', 'pages'].includes(mode)) {
+  console.error('node film.mjs <story> stills <seconds,…> <folder> [only]\nnode film.mjs <story> frames <folder> <part> <parts>\nnode film.mjs <story> scene <folder>\nnode film.mjs <story> pages <file.json>');
   process.exit(1);
 }
 
@@ -112,6 +112,8 @@ try {
     console.log(info.pages, info.shots);
     fs.mkdirSync(folder, { recursive: true });
     for (const time of times.split(',')) await save(Number(time), path.join(folder, `${time.padStart(6, '0')}.jpg`));
+  } else if (mode === 'pages') {
+    fs.writeFileSync(rest[0], JSON.stringify(await open()));
   } else if (mode === 'scene') {
     const [folder] = rest;
     const info = await open();

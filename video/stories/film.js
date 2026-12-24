@@ -112,38 +112,65 @@ function lay() {
     }
     p.g = [];
     if (p.m.length) {
-      p.box = { top: y + 44 };
-      y = p.box.top + 74;
-      p.g.push({ k: 'معاني الكلمات', f: '36px Am', head: true, x: RIGHT, y: p.box.top + 58 });
+      p.rule = y + 40;
+      y = p.rule + 6;
     }
     for (const [word, meaning] of p.m) {
       let x = RIGHT;
       y += 78;
-      const put = (k, f, head) => {
+      const put = (k, f, bright, gap = 12) => {
         X.font = f;
         const m = X.measureText(k).width;
         if (x - m < LEFT) {
           x = RIGHT;
           y += 70;
         }
-        p.g.push({ k, f, head, x, y });
-        x -= m + 12;
+        p.g.push({ k, f, bright, x, y });
+        x -= m + gap;
       };
-      put(word + ':', '52px Hf', true);
-      meaning.split(' ').forEach((k) => put(k, '48px Am'));
+      put('﴿', '46px Am', false, 2);
+      word.split(' ').forEach((k, i, all) => put(k, '50px Hf', true, i === all.length - 1 ? 2 : 12));
+      put('﴾', '46px Am');
+      meaning.split(' ').forEach((k) => put(k, '46px Am'));
     }
-    if (p.box) {
-      p.box.bottom = y + 40;
-      y = p.box.bottom;
-    }
-    p.ry = y + (p.m.length ? 66 : 48);
-    p.bottom = p.ry + 14;
+    p.ry = y + (p.m.length ? 92 : 48);
+    p.bottom = y + 40 + (p === STORY.P.at(-1) ? 52 + sourceLines().length * 58 : 0);
   }
 }
 const darkInk = (page) => {
   const [r, g, b] = (page.ink || CO.ink).match(/[\da-f]{2}/gi).map((part) => parseInt(part, 16));
   return 0.299 * r + 0.587 * g + 0.114 * b < 128;
 };
+const quiet = (page) => (darkInk(page) ? '#4a3d38' : '#d9d5cb');
+const sourceLines = () => [STORY.ref, ...(STORY.meaningsFrom || '').split('\n')].filter(Boolean);
+const VEIL = 0.78,
+  VEIL_FADE = 190;
+const LIGHTEST = 40,
+  DARKEST = 240,
+  CREAM = [255, 249, 236];
+const light = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
+function veilOf(page) {
+  picture(page.b - 1 / 30);
+  const small = cv(16, 16);
+  small.drawImage(PIC.c, 0, 0, W, 1000, 0, 0, 16, 16);
+  const { data } = small.getImageData(0, 0, 16, 16);
+  const mean = [0, 1, 2].map((k) => data.reduce((sum, value, i) => (i % 4 === k ? sum + value : sum), 0) / 256);
+  const level = light(mean);
+  const toned = darkInk(page)
+    ? mean.map((value, k) => lerp(value, CREAM[k], cl((DARKEST - level) / (light(CREAM) - level))))
+    : mean.map((value) => value * Math.min(1, LIGHTEST / level));
+  return toned.map((value) => Math.round(value));
+}
+function layVeil(x, page) {
+  const colour = (a) => `rgba(${page.veil.join(',')},${a})`;
+  const fall = x.createLinearGradient(0, page.bottom, 0, page.bottom + VEIL_FADE);
+  fall.addColorStop(0, colour(VEIL));
+  fall.addColorStop(1, colour(0));
+  x.fillStyle = colour(VEIL);
+  x.fillRect(0, 0, W, page.bottom);
+  x.fillStyle = fall;
+  x.fillRect(0, page.bottom, W, VEIL_FADE);
+}
 const groundOf = (page) => (darkInk(page) ? 'rgba(255,250,238,.62)' : `rgba(${STORY.shade || '6,10,18'},.62)`);
 function backing(x, wide, base, below, page) {
   x.beginPath();
@@ -167,6 +194,8 @@ function text(t) {
       u = t - p.A,
       d0 = 0.35,
       st = Math.min(0.24, ((p.B - p.A) * 0.5 - d0) / p.w.length);
+    x.globalAlpha = ex * ease(u / 0.5);
+    layVeil(x, p);
     p.w.forEach((k, i) => {
       const q = out((u - d0 - i * st) / 0.4);
       if (q <= 0) return;
@@ -184,37 +213,25 @@ function text(t) {
       }
     });
     const after = d0 + p.w.length * st + 0.5;
-    if (p.box) {
-      x.globalAlpha = ex * ease((u - after + 0.3) / 0.6);
-      x.beginPath();
-      x.roundRect(LEFT - 34, p.box.top, RIGHT - LEFT + 68, p.box.bottom - p.box.top, 30);
-      x.fillStyle = groundOf(p);
-      x.fill();
-      x.strokeStyle = p.au || CO.gold;
-      x.lineWidth = 2;
-      x.globalAlpha *= 0.55;
-      x.stroke();
+    if (p.rule) {
+      x.globalAlpha = 0.6 * ex * ease((u - after + 0.3) / 0.6);
+      x.fillStyle = quiet(p);
+      x.fillRect(RIGHT - 110, p.rule, 110, 2);
     }
     p.g.forEach((k, i) => {
       const q = out((u - after - i * 0.09) / 0.5);
       if (q <= 0) return;
       x.globalAlpha = ex * q;
       x.font = k.f;
-      x.fillStyle = k.head ? p.au || CO.gold : p.ink || CO.ink;
-      sh(16, 0.75);
+      x.fillStyle = k.bright ? p.ink || CO.ink : quiet(p);
       x.fillText(k.k, k.x, k.y);
     });
     sh(0, 0);
     if (p !== STORY.P.at(-1)) continue;
     x.globalAlpha = ex * ease((u - 0.5) / 0.5);
     x.font = '40px Am';
-    const lines = [STORY.ref, STORY.meaningsFrom].filter(Boolean),
-      wide = Math.max(...lines.map((line) => x.measureText(line).width));
-    backing(x, wide, p.ry, 24 + (lines.length - 1) * 58, p);
-    x.fillStyle = p.au || CO.gold;
-    sh(12, 0.7);
-    lines.forEach((line, i) => x.fillText(line, RIGHT, p.ry + i * 58));
-    sh(0, 0);
+    x.fillStyle = quiet(p);
+    sourceLines().forEach((line, i) => x.fillText(line, RIGHT, p.ry + i * 58));
     x.globalAlpha = 1;
   }
   if (t < COVER) {
@@ -324,6 +341,9 @@ window.ready = (async () => {
   lay();
   const only = new URLSearchParams(location.search).get('only')?.split(',');
   for (const s of STORY.shots) if (!S[s.n] && (!only || only.includes(s.n))) S[s.n] = SCENES[s.n]();
+  if (!only) for (const page of STORY.P) page.veil = veilOf(page);
+  else for (const page of STORY.P) page.veil = darkInk(page) ? [250, 242, 226] : [14, 22, 34];
+  last = -1;
   return {
     total: STORY.TOTAL2,
     old: STORY.TOTAL,
@@ -333,6 +353,7 @@ window.ready = (async () => {
     texts: TEXT,
     meanings: STORY.P.map((p) => p.m),
     darkInk: STORY.P.map(darkInk),
+    veils: STORY.P.map((page) => page.veil),
     starts: STORY.P.map((p) => p.a),
     clock: Array.from({ length: Math.ceil(STORY.TOTAL2 * 10) + 1 }, (_, i) => +STORY.PIX(i / 10).toFixed(4)),
     pages: STORY.P.map((p, i) => [i, +p.A.toFixed(1), +(p.B - p.A).toFixed(1), Math.round(p.bottom)].join(':')).join(' '),

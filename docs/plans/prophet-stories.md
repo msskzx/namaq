@@ -21,6 +21,8 @@ is a scene. It replaces the table of events by surahs, which stays in the code o
   printed ones, and the print wins. The scans are `https://files.turath.io/pdf/shamela/bn01.pdf` and `bn02.pdf`, and a PDF
   page's number is the printed page's number.
 - A scene that Ibn Kathir explains only with a hadith of al-Bukhari quotes al-Bukhari's own text and names him.
+- Full screen, a scene also explains the words that need it, from Ibn Qutaybah or al-Sa'di, as the other scenes do
+  (`shared/quran/prophets/meanings.json`).
 - Weak reports, disputed details and reports from the People of the Book stay in the book.
 
 ## The pictures

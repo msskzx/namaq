@@ -37,7 +37,7 @@ import zawra from './zawra.json';
 import zill from './zill.json';
 
 export type DrawnMeaning = { ayah: number; word: number; phrase: string; meaning: string };
-type Shown = { start: number; stop: number; darkInk: boolean };
+type Shown = { start: number; stop: number; darkInk: boolean; veil: number[] };
 export type DrawnPage = Shown & { from: number; to: number; skip?: number; until?: number; meanings: DrawnMeaning[] };
 export type HadithPage = Shown & { words: number[]; isnad: boolean };
 export type AyatScene = { id: string; surah: number; pages: DrawnPage[] };
