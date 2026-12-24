@@ -1,0 +1,159 @@
+{
+ "id": "dimad",
+ "title": "إسلام ضماد",
+ "book": "muslim",
+ "hadith": 868,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    33
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 15.38,
+   "darkInk": false
+  },
+  {
+   "words": [
+    33,
+    46
+   ],
+   "isnad": false,
+   "start": 15.38,
+   "stop": 21.19,
+   "darkInk": false
+  },
+  {
+   "words": [
+    46,
+    55
+   ],
+   "isnad": false,
+   "start": 22.49,
+   "stop": 26.62,
+   "darkInk": false
+  },
+  {
+   "words": [
+    55,
+    66
+   ],
+   "isnad": false,
+   "start": 26.62,
+   "stop": 32.24,
+   "darkInk": false
+  },
+  {
+   "words": [
+    66,
+    85
+   ],
+   "isnad": false,
+   "start": 32.24,
+   "stop": 40.32,
+   "darkInk": false
+  },
+  {
+   "words": [
+    85,
+    105
+   ],
+   "isnad": false,
+   "start": 42.41,
+   "stop": 50.62,
+   "darkInk": false
+  },
+  {
+   "words": [
+    105,
+    121
+   ],
+   "isnad": false,
+   "start": 50.62,
+   "stop": 57.72,
+   "darkInk": false
+  },
+  {
+   "words": [
+    121,
+    134
+   ],
+   "isnad": false,
+   "start": 59.14,
+   "stop": 64.96,
+   "darkInk": false
+  },
+  {
+   "words": [
+    134,
+    149
+   ],
+   "isnad": false,
+   "start": 66.17,
+   "stop": 72.84,
+   "darkInk": false
+  },
+  {
+   "words": [
+    149,
+    153
+   ],
+   "isnad": false,
+   "start": 72.84,
+   "stop": 78.39,
+   "darkInk": false
+  },
+  {
+   "words": [
+    153,
+    162
+   ],
+   "isnad": false,
+   "start": 79.98,
+   "stop": 83.82,
+   "darkInk": false
+  },
+  {
+   "words": [
+    162,
+    171
+   ],
+   "isnad": false,
+   "start": 83.82,
+   "stop": 87.97,
+   "darkInk": false
+  },
+  {
+   "words": [
+    171,
+    179
+   ],
+   "isnad": false,
+   "start": 89.34,
+   "stop": 92.31,
+   "darkInk": false
+  },
+  {
+   "words": [
+    179,
+    195
+   ],
+   "isnad": false,
+   "start": 93.64,
+   "stop": 100.3,
+   "darkInk": false
+  },
+  {
+   "words": [
+    195,
+    201
+   ],
+   "isnad": false,
+   "start": 101.73,
+   "stop": 105.2,
+   "darkInk": false
+  }
+ ]
+}

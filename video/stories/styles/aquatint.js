@@ -9,13 +9,13 @@ const RESIN = (() => {
     for (let i = 0; i < n; i++) F[j * n + i] = (at(i, j) * 2 + at(i + 1, j) + at(i - 1, j) + at(i, j + 1) + at(i, j - 1)) / 6;
   return (i, j) => F[(j & 511) * n + (i & 511)];
 })();
-const PAPER = '#efe6d4';
+const LAID = '#efe6d4';
 /** Prints a flat layer as an aquatint: the darker the tone, the more ink sits round the grains, and the wash is a little uneven. */
 function bitten(x, grain = 1) {
   const { width: w, height: h } = x.c,
     p = x.getImageData(0, 0, w, h),
     d = p.data,
-    L = hex(PAPER);
+    L = hex(LAID);
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++) {
       const o = (j * w + i) * 4;

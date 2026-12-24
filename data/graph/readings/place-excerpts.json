@@ -1,5 +1,57 @@
 [
   {
+    "name": "الحجاز",
+    "slug": "al-hijaz",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 2,
+        "page": 218,
+        "shamela": 749,
+        "text": "جبل ممتدّ حالّ بين الغور غور تهامة ونجد"
+      }
+    ]
+  },
+  {
+    "name": "السراة",
+    "slug": "al-sarah",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 3,
+        "page": 205,
+        "shamela": 1279,
+        "text": "جبال متصلة على شقّ واحد من أقصى اليمن إلى الشام"
+      }
+    ]
+  },
+  {
+    "name": "الشام",
+    "slug": "al-sham",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 3,
+        "page": 312,
+        "shamela": 1386,
+        "text": "وأمّا حدّها فمن الفرات إلى العريش المتاخم للدّيار المصريّة"
+      }
+    ]
+  },
+  {
+    "name": "حلب",
+    "slug": "aleppo",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 2,
+        "page": 282,
+        "shamela": 813,
+        "text": "مدينة عظيمة واسعة كثيرة الخيرات طيبة الهواء صحيحة الأديم والماء، وهي قصبة جند قنّسرين"
+      }
+    ]
+  },
+  {
     "name": "الإسكندرية",
     "slug": "alexandria",
     "books": [
@@ -17,6 +69,45 @@
     ],
     "geonames": [
       361058
+    ]
+  },
+  {
+    "name": "باب الأربعين",
+    "slug": "bab-al-arbain",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 2,
+        "page": 286,
+        "shamela": 817,
+        "text": "ولها في أيامنا هذه سبعة أبواب: باب الأربعين"
+      }
+    ]
+  },
+  {
+    "name": "باب الصغير",
+    "slug": "bab-al-saghir",
+    "books": [
+      {
+        "source": "ibn-asakir-dimashq",
+        "volume": 2,
+        "page": 407,
+        "shamela": 863,
+        "text": "الباب القبلي المعروف بالباب الصغير سمي بذلك لأنه كان أصغر أبوابها حين بنيت"
+      }
+    ]
+  },
+  {
+    "name": "باب كيسان",
+    "slug": "bab-kaysan",
+    "books": [
+      {
+        "source": "ibn-asakir-dimashq",
+        "volume": 2,
+        "page": 407,
+        "shamela": 863,
+        "text": "الباب الذي يليه من القبلة بشرق يعرف بباب كيسان ينسب إلى كيسان مولى معاوية"
+      }
     ]
   },
   {
@@ -96,6 +187,19 @@
     ],
     "geonames": [
       170654
+    ]
+  },
+  {
+    "name": "داريا",
+    "slug": "darayya",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 2,
+        "page": 431,
+        "shamela": 961,
+        "text": "قرية كبيرة مشهورة من قرى دمشق بالغوطة"
+      }
     ]
   },
   {

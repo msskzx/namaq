@@ -332,7 +332,7 @@
   "label": "رجوع",
   "how": "goTo",
   "route": "/scenes",
-  "opens": "مشاهد",
+  "opens": "المشاهد",
   "on": [
    "المشهد"
   ]
@@ -367,7 +367,7 @@
   "label": "رجوع",
   "how": "goTo",
   "route": "/scenes",
-  "opens": "مشاهد",
+  "opens": "المشاهد",
   "on": [
    "المشهد"
   ]
@@ -402,20 +402,20 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 161,
+  "line": 194,
   "owner": "DrawnScene",
   "key": "onPress",
   "label": "رجوع",
   "how": "goTo",
   "route": "/scenes",
-  "opens": "مشاهد",
+  "opens": "المشاهد",
   "on": [
    "المشهد"
   ]
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 209,
+  "line": 239,
   "owner": "DrawnActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -554,10 +554,10 @@
   "line": 12,
   "owner": "BUTTONS",
   "key": "open",
-  "label": "مشاهد",
+  "label": "الاختبارات",
   "how": "goTo",
-  "route": "/scenes",
-  "opens": "مشاهد",
+  "route": "/quizzes",
+  "opens": "الاختبارات",
   "on": [
    "الرئيسية"
   ]
@@ -2081,7 +2081,7 @@
   "label": "افتح المشاهد",
   "how": "goTo",
   "route": "/scenes",
-  "opens": "مشاهد",
+  "opens": "المشاهد",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -2109,7 +2109,7 @@
   "label": "افتح المشاهد",
   "how": "goTo",
   "route": "/scenes",
-  "opens": "مشاهد",
+  "opens": "المشاهد",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -2137,7 +2137,7 @@
   "label": "افتح المشاهد",
   "how": "goTo",
   "route": "/scenes",
-  "opens": "مشاهد",
+  "opens": "المشاهد",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -3412,7 +3412,7 @@
   "label": "رجوع",
   "how": "goTo",
   "route": "/scenes",
-  "opens": "مشاهد",
+  "opens": "المشاهد",
   "on": [
    "المشهد"
   ]
@@ -4078,7 +4078,7 @@
   "label": "رجوع",
   "how": "goTo",
   "route": "/scenes",
-  "opens": "مشاهد",
+  "opens": "المشاهد",
   "on": [
    "المشهد"
   ]
@@ -4240,7 +4240,7 @@
    "حديث الأربعين",
    "حديث الصحيح",
    "مدونتي",
-   "مشاهد",
+   "المشاهد",
    "المشهد"
   ]
  },
@@ -4254,12 +4254,12 @@
   "route": "/scene",
   "opens": "المشهد",
   "on": [
-   "مشاهد"
+   "المشاهد"
   ]
  },
  {
   "file": "mobile/src/components/scenes/SceneLinkCard.tsx",
-  "line": 13,
+  "line": 14,
   "owner": "SceneLinkCard",
   "key": "open",
   "label": "افتح مشهد ‹›",
@@ -5753,7 +5753,20 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 72,
+  "line": 63,
+  "owner": "QuizzesScreen",
+  "key": "back",
+  "label": null,
+  "how": "goTo",
+  "route": "/",
+  "opens": "الرئيسية",
+  "on": [
+   "الاختبارات"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quizzes.tsx",
+  "line": 70,
   "owner": "QuizzesScreen",
   "key": "onPick",
   "label": null,
@@ -5766,7 +5779,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 79,
+  "line": 77,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار فردي",
@@ -5779,7 +5792,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 80,
+  "line": 78,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار جماعي",
@@ -5792,7 +5805,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 83,
+  "line": 81,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "عادت إليك",
@@ -6124,7 +6137,6 @@
    "قصص الأنبياء",
    "قصة النبي",
    "القراءات",
-   "مشاهد",
    "البحث",
    "الإعدادات",
    "زمن الفتح",
@@ -6148,6 +6160,7 @@
    "الاختبارات",
    "القرآن",
    "المصحف",
+   "المشاهد",
    "التراجم"
   ]
  },
@@ -6199,7 +6212,6 @@
    "قصص الأنبياء",
    "قصة النبي",
    "القراءات",
-   "مشاهد",
    "البحث",
    "الإعدادات",
    "زمن الفتح",
@@ -6223,6 +6235,7 @@
    "الاختبارات",
    "القرآن",
    "المصحف",
+   "المشاهد",
    "التراجم"
   ]
  },
@@ -6274,7 +6287,6 @@
    "قصص الأنبياء",
    "قصة النبي",
    "القراءات",
-   "مشاهد",
    "البحث",
    "الإعدادات",
    "زمن الفتح",
@@ -6298,6 +6310,7 @@
    "الاختبارات",
    "القرآن",
    "المصحف",
+   "المشاهد",
    "التراجم"
   ]
  }

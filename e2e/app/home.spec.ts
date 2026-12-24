@@ -269,7 +269,7 @@ test.describe('a new user', () => {
   });
 
   test('the home buttons open their pages', async ({ page }) => {
-    for (const [name, url] of [['مشاهد', /\/scenes/], ['المكتبة', /\/books/], ['مدونتي', /\/library/], ['القبلة', /\/utilities/]] as const) {
+    for (const [name, url] of [['الاختبارات', /\/quizzes/], ['المكتبة', /\/books/], ['مدونتي', /\/library/], ['القبلة', /\/utilities/]] as const) {
       await open(page, '/');
       await page.getByRole('button', { name, exact: true }).click();
       await expect(page).toHaveURL(url);

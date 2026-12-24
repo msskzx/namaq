@@ -25,10 +25,53 @@
   },
   "excerpts": [
     {
+      "slug": "al-hijaz",
+      "source": "yaqut-buldan",
+      "shamela": 749,
+      "hash": "3c8f15fbc364df321d7642c28e82dfc4ddeb4d4e34768dafe9334a67cc589d7b"
+    },
+    {
+      "slug": "al-sarah",
+      "source": "yaqut-buldan",
+      "shamela": 1279,
+      "hash": "81bd414aaf0d9b6d44f49b5b14235f547a9f32af62b2a6ed231d67d5b15f26bc"
+    },
+    {
+      "slug": "al-sham",
+      "source": "yaqut-buldan",
+      "shamela": 1386,
+      "hash": "dd3f2cbecb13000d164aac038f2787ad6fa0118f95cfb9a331b58bbdf9eae1a8"
+    },
+    {
+      "slug": "aleppo",
+      "source": "yaqut-buldan",
+      "shamela": 813,
+      "hash": "39b9214cdc37fb8ed045c3cfe32f6d67f9374d989de7c9634ef9c3e36ae40e9a",
+      "type": "مدينة"
+    },
+    {
       "slug": "alexandria",
       "source": "yaqut-buldan",
       "shamela": 183,
       "hash": "c3182ec30b61b97e8310d8d65786266593d1cf956951507b934c5f1719e737a9"
+    },
+    {
+      "slug": "bab-al-arbain",
+      "source": "yaqut-buldan",
+      "shamela": 817,
+      "hash": "3e1d17a8a4bada759c685ef2012ec379fb3c8d2ee546ea81b7bf81aea2a819e0"
+    },
+    {
+      "slug": "bab-al-saghir",
+      "source": "ibn-asakir-dimashq",
+      "shamela": 863,
+      "hash": "92562cadb2014023041ed71107d25a63f0f59bc101ab7ad1aa400913239c379c"
+    },
+    {
+      "slug": "bab-kaysan",
+      "source": "ibn-asakir-dimashq",
+      "shamela": 863,
+      "hash": "7fdfb9b79697fb7b9ef431707489791d78df9456a9ca3e48a37c50379305390d"
     },
     {
       "slug": "badr",
@@ -63,6 +106,13 @@
       "hash": "4e71d14da7c0e9463df64bc87ec526b2249b980fcdeb9bbd98da8323958a3232",
       "type": "بلدة",
       "description": "قصبة الشام"
+    },
+    {
+      "slug": "darayya",
+      "source": "yaqut-buldan",
+      "shamela": 961,
+      "hash": "7eb7c5a1d610adfdc69cb78857cd0a42fd56c2896144869f9e1511575d4f1c50",
+      "description": "من قرى دمشق بالغوطة"
     },
     {
       "slug": "fihl",

@@ -30,14 +30,14 @@ class Mosaic {
     }
     this.T = T;
   }
-  draw(x, [vx, vy, z], t, { glint = 0 } = {}) {
+  draw(x, [vx, vy, z] = [0, 0, 1], { cut = false, lit = null, alpha = 0.5, picked = () => true } = {}) {
     const U = this.U;
     U.read();
     const { C, D } = U;
     x.save();
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.fillStyle = this.grout;
-    x.fillRect(0, 0, W, H);
+    if (!cut && !lit) x.fillRect(0, 0, W, H);
     x.setTransform(z, 0, 0, z, -vx * z, -vy * z);
     const x1 = vx + W / z + 30,
       y1 = vy + H / z + 30;
@@ -45,20 +45,31 @@ class Mosaic {
       if (s.x < vx - 30 || s.x > x1 || s.y < vy - 30 || s.y > y1) continue;
       const i = U.at(s.x, s.y),
         wet = D[i + 1] / 255;
-      let j = s.j * 15 + (wet > 0.05 ? Math.sin(t * (1.1 + s.k * 0.9) + s.k * 20) * 13 * wet : 0),
+      if ((cut && C[i + 3] < 128) || !picked(s, wet)) continue;
+      const j = s.j * 15 + (wet > 0.05 ? Math.sin(s.k * 20) * 13 * wet : 0),
         h = s.h * 8;
       const Q = (v) => Math.round(v / 9) * 9;
       const R = cl(Q(C[i]) + j + h, 0, 255),
         G = cl(Q(C[i + 1]) + j, 0, 255),
         B = cl(Q(C[i + 2]) + j * 0.9 - h, 0, 255);
       const p = s.p;
-      x.fillStyle = `rgb(${R | 0},${G | 0},${B | 0})`;
+      if (cut) {
+        x.fillStyle = x.strokeStyle = this.grout;
+        x.lineWidth = 2;
+        x.beginPath();
+        for (const q of p) x.lineTo(q[0], q[1]);
+        x.closePath();
+        x.fill();
+        x.stroke();
+      }
+      x.fillStyle = lit ? `rgba(${lit},${alpha})` : `rgb(${R | 0},${G | 0},${B | 0})`;
       x.beginPath();
       x.moveTo(p[0][0], p[0][1]);
       x.lineTo(p[1][0], p[1][1]);
       x.lineTo(p[2][0], p[2][1]);
       x.lineTo(p[3][0], p[3][1]);
       x.fill();
+      if (lit) continue;
       x.fillStyle = `rgba(255,248,225,${0.06 + s.k * 0.12})`;
       x.beginPath();
       x.moveTo(p[0][0], p[0][1]);

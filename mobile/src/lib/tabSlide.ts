@@ -1,8 +1,8 @@
 import { tapOnOpen, type BarTab } from './tabGroups';
 
-export const SWIPE_ORDER: readonly BarTab[] = ['(quran)', '(hadith)', '(home)', '(tarajim)', '(quizzes)'];
+export const SWIPE_ORDER: readonly BarTab[] = ['(quran)', '(hadith)', '(home)', '(tarajim)', '(scenes)'];
 
-const AWAY = ['(read)', '(library)'];
+const AWAY = ['(read)', '(library)', '(quizzes)'];
 const AWAY_FROM = 100;
 
 export const START = 16;
