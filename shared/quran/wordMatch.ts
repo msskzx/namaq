@@ -5,7 +5,19 @@ import { bare } from './quranText/ayahWords';
 export type Likeness = 'exact' | 'written' | 'root';
 
 const JOINED_TANWEEN: Record<string, string> = { '\u0657': '\u064B', '\u065E': '\u064C', '\u0656': '\u064D' };
-const writing = (word: string) => bare(word).replace(/[ـ⁠]/g, '').replace(/[\u0656\u0657\u065E]/g, sign => JOINED_TANWEEN[sign]).normalize('NFC');
+const writings = new Map<string, string>();
+const WRITINGS_MAX = 60_000;
+
+export function writing(word: string): string {
+  let value = writings.get(word);
+  if (value === undefined) {
+    if (writings.size >= WRITINGS_MAX) writings.clear();
+    writings.set(word, (value = writingUncached(word)));
+  }
+  return value;
+}
+
+const writingUncached = (word: string) => bare(word).replace(/[ـ⁠]/g, '').replace(/[\u0656\u0657\u065E]/g, sign => JOINED_TANWEEN[sign]).normalize('NFC');
 
 export function likeness(words: string[]): Likeness {
   const written = words.map(writing);
