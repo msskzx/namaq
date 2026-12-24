@@ -1,0 +1,363 @@
+{
+  "style": "flat colour",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 2,
+        "to": 3
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 395,
+          "first": "أمر رسوله ﷺ أن يقص",
+          "last": "من فضل الله ورحمته"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 4
+      },
+      "title": [
+        2,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 396,
+          "first": "ضعف وخار من الكبر",
+          "last": "من الكبر"
+        },
+        {
+          "vol": 2,
+          "page": 396,
+          "first": "استعارة من اشتعال النار",
+          "last": "سواد الشعر شيبه"
+        },
+        {
+          "vol": 2,
+          "page": 396,
+          "first": "ما عودتني فيما أسألك",
+          "last": "إلا الإجابة"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 3,
+        "from": 37,
+        "words": [
+          9,
+          34
+        ]
+      },
+      "title": [
+        9,
+        17
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 396,
+          "first": "وكان الباعث له على هذه",
+          "last": "قد طعن في سنه"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "وجد عندها رزقا",
+        "draws": "the chamber of the mihrab, light falling on a bowl of fruit; the room, the light and the kinds of fruit are imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 5,
+        "to": 6,
+        "words": [
+          8,
+          21
+        ]
+      },
+      "title": [
+        8,
+        13
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 397,
+          "first": "فسأل وجود ولد من صلبه",
+          "last": "برا تقيا مرضيا"
+        },
+        {
+          "vol": 2,
+          "page": 397,
+          "first": "كما كان آباؤه وأسلافه",
+          "last": "النبوة والوحي"
+        }
+      ],
+      "others": [
+        {
+          "surah": 3,
+          "from": 38
+        },
+        {
+          "surah": 21,
+          "from": 89,
+          "page": 394
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 7,
+        "to": 8
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 399,
+          "first": "فلما بشر بالولد وتحقق",
+          "last": "والحالة هذه له"
+        },
+        {
+          "vol": 2,
+          "page": 399,
+          "first": "كيف يوجد ولد",
+          "last": "شيخ كبير"
+        }
+      ],
+      "others": [
+        {
+          "surah": 3,
+          "from": 39,
+          "to": 40,
+          "page": 394
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 9
+      },
+      "title": [
+        1,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 399,
+          "first": "هذا سهل يسير عليه",
+          "last": "يسير عليه"
+        },
+        {
+          "vol": 2,
+          "page": 399,
+          "first": "قدرته أوجدتك بعد",
+          "last": "شيخا كبيرا"
+        }
+      ],
+      "others": [
+        {
+          "surah": 21,
+          "from": 90
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 10
+      },
+      "title": [
+        5,
+        13
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 400,
+          "first": "علامة ذلك أن يعتريك",
+          "last": "معتدل البنية"
+        },
+        {
+          "vol": 2,
+          "page": 400,
+          "first": "وأمر بكثرة الذكر",
+          "last": "بالعشي والإبكار"
+        }
+      ],
+      "others": [
+        {
+          "surah": 3,
+          "from": 41,
+          "page": 394
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 11
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 400,
+          "first": "فلما بشر بهذه البشارة",
+          "last": "من محرابه"
+        },
+        {
+          "vol": 2,
+          "page": 400,
+          "first": "والوحي هاهنا هو الأمر الخفي",
+          "last": "الأمر الخفي"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "فخرج على قومه من المحراب",
+        "draws": "the open door of the mihrab seen from outside, light inside, nobody in it; the building is imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 12
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 400,
+          "first": "يخبر تعالى عن وجود الولد",
+          "last": "في حال صباه"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "خذ الكتاب بقوة",
+        "draws": "a closed book on a wooden stand in the light, no writing on it; the binding, the stand and the light are imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 13,
+        "to": 14
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 401,
+          "first": "وأما الزكاة فهو طهارة",
+          "last": "قولا وفعلا",
+          "print": [
+            [
+              "الْخُلُقِ",
+              "الْقَلْبِ"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 15
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 401,
+          "first": "هذه الأوقات الثلاثة أشد",
+          "last": "من عالم إلى عالم آخر"
+        },
+        {
+          "vol": 2,
+          "page": 402,
+          "first": "ولما كانت هذه المواطن",
+          "last": "في كل موطن منها"
+        }
+      ],
+      "others": [],
+      "picture": null
+    }
+  ],
+  "places": [
+    {
+      "surah": 19,
+      "from": 1,
+      "to": 15,
+      "vol": 2,
+      "page": 393
+    },
+    {
+      "surah": 3,
+      "from": 37,
+      "to": 41,
+      "vol": 2,
+      "page": 394
+    },
+    {
+      "surah": 21,
+      "from": 89,
+      "to": 90,
+      "vol": 2,
+      "page": 394
+    },
+    {
+      "surah": 6,
+      "from": 85,
+      "vol": 2,
+      "page": 394
+    }
+  ],
+  "hadith": [
+    {
+      "number": 3430,
+      "page": 162
+    }
+  ]
+}

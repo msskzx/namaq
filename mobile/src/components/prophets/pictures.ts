@@ -70,6 +70,62 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
       '19:57': { file: require('../../../assets/prophets/idris-19-57.webp'), focus: 0.68 },
     },
   },
+  ayyub: {
+    cover: '38:42',
+    plain: { file: require('../../../assets/prophets/ayyub-plain.webp'), focus: 0.5 },
+    scenes: {
+      '38:42': { file: require('../../../assets/prophets/ayyub-38-42.webp'), focus: 0.66 },
+      '38:44': { file: require('../../../assets/prophets/ayyub-38-44.webp'), focus: 0.7 },
+    },
+  },
+  yunus: {
+    cover: '37:140',
+    plain: { file: require('../../../assets/prophets/yunus-plain.webp'), focus: 0.5 },
+    scenes: {
+      '37:139': { file: require('../../../assets/prophets/yunus-37-139.webp'), focus: 0.6 },
+      '10:98': { file: require('../../../assets/prophets/yunus-10-98.webp'), focus: 0.64 },
+      '37:140': { file: require('../../../assets/prophets/yunus-37-140.webp'), focus: 0.61 },
+      '37:142': { file: require('../../../assets/prophets/yunus-37-142.webp'), focus: 0.7 },
+      '21:87-10': { file: require('../../../assets/prophets/yunus-21-87-10.webp'), focus: 0.62 },
+      '37:145': { file: require('../../../assets/prophets/yunus-37-145.webp'), focus: 0.66 },
+      '37:146': { file: require('../../../assets/prophets/yunus-37-146.webp'), focus: 0.68 },
+    },
+  },
+  ilyas: {
+    cover: '37:123',
+    plain: { file: require('../../../assets/prophets/ilyas-plain.webp'), focus: 0.5 },
+    scenes: {
+      '37:123': { file: require('../../../assets/prophets/ilyas-37-123.webp'), focus: 0.62 },
+    },
+  },
+  'dhul-kifl': {
+    plain: { file: require('../../../assets/prophets/dhul-kifl-plain.webp'), focus: 0.5 },
+    scenes: {},
+  },
+  alyasa: {
+    plain: { file: require('../../../assets/prophets/alyasa-plain.webp'), focus: 0.5 },
+    scenes: {},
+  },
+  salih: {
+    cover: '7:74',
+    plain: { file: require('../../../assets/prophets/salih-plain.webp'), focus: 0.72 },
+    scenes: {
+      '7:73': { file: require('../../../assets/prophets/salih-7-73.webp'), focus: 0.67 },
+      '7:74': { file: require('../../../assets/prophets/salih-7-74.webp'), focus: 0.71 },
+      '26:146': { file: require('../../../assets/prophets/salih-26-146.webp'), focus: 0.7 },
+      '26:155': { file: require('../../../assets/prophets/salih-26-155.webp'), focus: 0.745 },
+      '7:79': { file: require('../../../assets/prophets/salih-7-79.webp'), focus: 0.67 },
+    },
+  },
+  zakariyya: {
+    cover: '3:37',
+    plain: { file: require('../../../assets/prophets/zakariyya-plain.webp'), focus: 0.8 },
+    scenes: {
+      '3:37': { file: require('../../../assets/prophets/zakariyya-3-37.webp'), focus: 0.7 },
+      '19:11': { file: require('../../../assets/prophets/zakariyya-19-11.webp'), focus: 0.7 },
+      '19:12': { file: require('../../../assets/prophets/zakariyya-19-12.webp'), focus: 0.71 },
+    },
+  },
 };
 
 export const scenePicture = (slug: string, scene: ToldScene): Picture => PROPHET_PICTURES[slug].scenes[sceneName(scene)] ?? PROPHET_PICTURES[slug].plain;

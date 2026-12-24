@@ -1,0 +1,214 @@
+{
+  "style": "gouache",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 21,
+        "from": 83
+      },
+      "title": [
+        1,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 508,
+          "first": "ولم يزد هذا كله",
+          "last": "ليضرب بصبره"
+        }
+      ],
+      "others": [
+        {
+          "surah": 38,
+          "from": 41
+        },
+        {
+          "surah": 6,
+          "from": 84,
+          "words": [
+            10,
+            18
+          ],
+          "page": 506
+        },
+        {
+          "surah": 4,
+          "from": 163,
+          "words": [
+            0,
+            19
+          ],
+          "page": 506
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 38,
+        "from": 42
+      },
+      "title": [
+        0,
+        2
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 513,
+          "first": "أي اضرب الأرض برجلك",
+          "last": "ويشرب منها"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "عينا باردة الماء",
+        "draws": "a cold spring breaking out of dry cracked ground and running down over it; the rocks and hills are imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 21,
+        "from": 84,
+        "words": [
+          0,
+          7
+        ]
+      },
+      "title": [
+        2,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 513,
+          "first": "فأذهب الله عنه",
+          "last": "ظاهرة وباطنة"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 21,
+        "from": 84,
+        "words": [
+          7,
+          16
+        ]
+      },
+      "title": [
+        7,
+        11
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 513,
+          "first": "وأخلف الله له أهله",
+          "last": "وأخلف الله له أهله"
+        },
+        {
+          "vol": 1,
+          "page": 513,
+          "first": "أي رفعنا عنه شدته",
+          "last": "ورأفة وإحسانا",
+          "print": [
+            [
+              "شِدَّتَهُ، وَكَشَفْنَا مَا بِهِ مِنْ ضُرٍّ",
+              "شِدَّتَهُ ﴿فَكَشَفْنَا مَا بِهِ مِنْ ضُرٍّ﴾"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 513,
+          "first": "أي تذكرة لمن ابتلي",
+          "last": "حتى فرج الله عنه"
+        }
+      ],
+      "others": [
+        {
+          "surah": 38,
+          "from": 43,
+          "page": 507
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 38,
+        "from": 44
+      },
+      "title": [
+        0,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 514,
+          "first": "هذه رخصة من الله",
+          "last": "مائة سوط"
+        },
+        {
+          "vol": 1,
+          "page": 514,
+          "first": "وهو كالعثكال",
+          "last": "البارة الراشدة"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "ضغثا",
+        "draws": "a bundle of thin dry stems tied with a cord, lying on dry cracked ground; the ground and the cord are imagined"
+      }
+    }
+  ],
+  "places": [
+    {
+      "surah": 6,
+      "from": 84,
+      "vol": 1,
+      "page": 506,
+      "words": [
+        10,
+        18
+      ]
+    },
+    {
+      "surah": 4,
+      "from": 163,
+      "vol": 1,
+      "page": 506,
+      "words": [
+        0,
+        19
+      ]
+    },
+    {
+      "surah": 21,
+      "from": 83,
+      "to": 84,
+      "vol": 1,
+      "page": 507
+    },
+    {
+      "surah": 38,
+      "from": 41,
+      "to": 44,
+      "vol": 1,
+      "page": 507
+    }
+  ],
+  "hadith": [
+    {
+      "number": 3391,
+      "page": 151
+    }
+  ]
+}
