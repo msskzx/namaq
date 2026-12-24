@@ -94,3 +94,12 @@ Conflicts, to resolve in the plan:
 ## Addendum, 2026-10-05: read the text, and stop where it is unclear
 
 Decided after the hadith pilot, recorded in [ADR 0024](../../adr/0024-read-the-text-and-stop-where-it-is-unclear.md). Rules guard what is unclear or contradictory. Where the text, its headings or its sharh make a reading clear, an agent records it directly with its basis spans, shown as not reviewed. Gap 1 above narrows to what the text does not present. A commentator's own statement that two reports are one event is recorded, attributed to that commentary, and does not break R2. Open for later: the Siyar parsing target (span model or catalog), identity rules for Companions, and the timeline layer.
+
+## Addendum, 2026-12-24: which books come in, and how much of each
+
+From the owner's messages of 2026-12-23 and 2026-12-24.
+
+- **What the app gives.** The basics of each field for an everyday person, help in understanding them, and the connections between things. It does not recreate المكتبة الشاملة, and it does not cover every book of a field: it takes the best-known ones, such as the two Sahihs and سير أعلام النبلاء.
+- **The mushaf.** Readers expect the long-press menu of an ayah to offer what other Quran apps offer (tafsir, i'rab, balagha), so those books are there for reading.
+- **The books we already have.** The data extraction takes everything out of them in one pass. Relations between surahs and between ayat come from there.
+- **A new book.** It comes in for a feature that our books do not cover, such as an atlas for the borders on the map, and it need not be read in every detail.
