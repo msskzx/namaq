@@ -99,7 +99,7 @@ import { atlasPins, layerOf } from '@shared/battles/atlas';
 import { battleOf } from '@/lib/battles';
 import { DrawnReport } from './HadithScene';
 import IsnadText from '@/ui/IsnadText';
-import { forPhone, nowPage, nowQuiz } from '@/lib/later';
+import { forPhone, nowQuiz } from '@/lib/later';
 import { treeList, surahNames as shortNames } from '@/lib/branches';
 import OathWords from './OathWords';
 import { oathPlace } from '@shared/quran/oaths';
@@ -173,6 +173,7 @@ import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran
 import { momentItem, nameItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
 import { STORY_GROUPS } from '@shared/quran/prophets/storyGroup';
+import { toldStory } from '@shared/quran/prophets/told';
 import { check, DEFAULT_LIST, DEFAULT_SOLO, isCompare, isTree, pick, questionState, reveal, startSolo, typeAnswer, type SoloQuestion, type SoloRun } from '@/lib/quiz';
 import { readAyah } from '@/lib/openReader';
 import QuizChoice, { QuizPrompt } from './QuizChoice';
@@ -421,7 +422,7 @@ function openAnswer(question: SoloQuestion) {
     return openIntent({ tab: 'compare', lead: Number(a.split(':')[0]), other: Number(b.split(':')[0]), ayat: [a, b] });
   }
   if (question.map) return goTo({ pathname: '/atlas', params: { place: question.correctAnswer, ...askedNow() } });
-  if (question.family === PROPHET_STORY && nowPage('/prophets')) return openProphetStory(question.correctAnswer);
+  if (question.family === PROPHET_STORY && toldStory(question.correctAnswer)) return openProphetStory(question.correctAnswer);
   const look = question.look;
   switch (look?.view) {
     case 'person': return person(look.slug);
