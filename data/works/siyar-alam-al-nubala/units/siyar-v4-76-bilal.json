@@ -390,6 +390,15 @@
       "exact": "وَفِي وَفَاتِهِ أَقْوَالٌ، أَحَدُهَا: بِدَارَيَّا، فِي سَنَةِ عِشْرِيْنَ"
     },
     {
+      "id": "sp_bl_auth_d_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "347",
+      "layer": "MAIN",
+      "exact": "أَحَدُهَا",
+      "suffix": ": بِدَارَيَّا"
+    },
+    {
       "id": "sp_bl_tat_frame",
       "edition": "siyar-risalah-1405-arnaut",
       "volume": 4,
@@ -712,6 +721,23 @@
       "page": "358",
       "layer": "MAIN",
       "exact": "سَأَلَ بِلاَلٌ أَنْ يُقِرَّهُ بِهِ"
+    },
+    {
+      "id": "sp_bl_darda_sham",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "358",
+      "layer": "MAIN",
+      "exact": "لَمَّا دَخَلَ عُمَرُ الشَّامَ، سَأَلَ بِلاَلٌ أَنْ يُقِرَّهُ بِهِ، فَفَعَلَ"
+    },
+    {
+      "id": "sp_bl_darda_shw",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "358",
+      "layer": "MAIN",
+      "exact": "لَمَّا دَخَلَ عُمَرُ",
+      "suffix": " الشَّامَ"
     },
     {
       "id": "sp_bl_darda_dar",
@@ -1043,6 +1069,19 @@
         "mention": "m_bl_darda"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_bl_ahad",
+      "unit": "siyar-v4-76-bilal",
+      "ordinal": 23,
+      "voice": "REPORTED_ANONYMOUS",
+      "frame": [
+        "sp_bl_auth_d_frame"
+      ],
+      "origin": {
+        "mention": "m_bl_ahad"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -1193,11 +1232,11 @@
     },
     {
       "id": "st_bl_auth_d",
-      "report": "r_bl0",
+      "report": "r_bl_ahad",
       "spans": [
         "sp_bl_auth_d"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "TRANSMITTED"
     },
     {
       "id": "st_bl_d21",
@@ -1300,6 +1339,14 @@
       "report": "r_bl_darda",
       "spans": [
         "sp_bl_darda_dar"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_darda_sham",
+      "report": "r_bl_darda",
+      "spans": [
+        "sp_bl_darda_sham"
       ],
       "role": "TRANSMITTED"
     },
@@ -1672,6 +1719,13 @@
       "role": "REFERENT"
     },
     {
+      "id": "m_bl_ahad",
+      "parent": "sp_bl_auth_d_frame",
+      "exact": "أَحَدُهَا",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
       "id": "m_bl_dar2",
       "parent": "sp_bl_tat",
       "exact": "دَارَيَّا",
@@ -1800,8 +1854,8 @@
     {
       "id": "m_bl_darda",
       "parent": "sp_bl_darda_isnad",
-      "exact": "عَنْ أَبِي الدَّرْدَاءِ",
-      "occurrence": 1,
+      "exact": "أَبِي الدَّرْدَاءِ",
+      "occurrence": 2,
       "role": "SPEAKER"
     },
     {
@@ -1815,6 +1869,20 @@
       "id": "m_bl_dar4",
       "parent": "sp_bl_darda_dar",
       "exact": "دَارَيَّا",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_dsh",
+      "parent": "sp_bl_darda_sham",
+      "exact": "بِلاَلٌ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_sham3",
+      "parent": "sp_bl_darda_sham",
+      "exact": "الشَّامَ",
       "occurrence": 1,
       "role": "REFERENT"
     },
@@ -2469,6 +2537,34 @@
       "basis": [
         {
           "span": "sp_bl_darda_dw",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_dsh",
+      "mention": "m_bl_dsh",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_darda_who",
+          "role": "SAME_WORK_EXPLICIT"
+        },
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_sham3",
+      "mention": "m_bl_sham3",
+      "place": "al-sham",
+      "basis": [
+        {
+          "span": "sp_bl_darda_shw",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -3174,6 +3270,21 @@
       },
       "restsOn": [
         "st_bl_darda_dar"
+      ],
+      "status": "DISPUTED",
+      "rejectedBy": [
+        "st_bl_munkar"
+      ]
+    },
+    {
+      "id": "a_bl_li_sham",
+      "subject": "m_bl_dsh",
+      "predicate": "LIVED_AT",
+      "value": {
+        "object": "m_bl_sham3"
+      },
+      "restsOn": [
+        "st_bl_darda_sham"
       ],
       "status": "DISPUTED",
       "rejectedBy": [

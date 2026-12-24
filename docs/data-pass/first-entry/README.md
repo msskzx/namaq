@@ -56,9 +56,15 @@ Place facts that are not in the unit yet, and why:
 | Paragraph | Fact | Why |
 | --- | --- | --- |
 | 9 | «إنه حبشي» | It names a people, not a place. |
-| 126, 127 | Bilal at al-Sham until Umar came to al-Jabiyah | The narrator who says it is still open. |
-| 130, 133 | Umar's journeys to al-Sham | They belong to Umar's entry. |
-| 16, 104, 130, 140 | Where he was tortured, and where he called to prayer | Each needs an event of its own. |
+| 126 | Bilal at al-Sham until Umar came to al-Jabiyah | The narrator who says it is still open. |
+| 87 | The Prophet ﷺ came to Madinah | It belongs to his own entry. |
+| 126, 130, 133 | Umar came to al-Jabiyah and to al-Sham | They belong to Umar's entry. |
+| 130 | Aslam came to al-Sham with Umar | It belongs to Aslam's entry. |
+| 131 | Muhammad ibn al-Fayd narrated at Damascus | It is part of the chain, and chains are saved later. |
+| 134 | Khawlan lived at Darayya | A tribe has no relation to a place yet. |
+| 138 | Bilal visited the grave of the Prophet ﷺ | The visit is one journey with the saved tie to Madinah. The grave has no record. |
+| 164 | Bilal was carried from Darayya | The quote is in the burial tie. No relation says where a body was carried from. |
+| 16, 104, 127, 130, 140 | Where he was tortured, and where he called to prayer | Each needs an event of its own. |
 
 ## Changes the next reading needs
 
