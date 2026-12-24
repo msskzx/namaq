@@ -32,7 +32,7 @@ const hadithUrl = (slug: string, n: number) => {
   throw Error('Unknown report source ' + slug);
 };
 const SAHIH: Record<string, ReturnType<typeof sahih>> = { 'sahih-al-bukhari': sahih('bukhari'), 'sahih-muslim': sahih('muslim') };
-const hadithText = (slug: string, hadith: number) => SAHIH[slug].find(item => item.n === hadith)!.routes[0].text;
+const hadithRoutes = (slug: string, hadith: number) => SAHIH[slug].find(item => item.n === hadith)!.routes.map(route => route.text);
 const bare = (text: string) => text.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
 const sadi = sadiPassages();
 const reports = stories.flatMap(story => story.reports!.map((report, i) => [`${story.slug} report ${i + 1}`, report] as const));
@@ -43,8 +43,8 @@ describe('sira stories', () => {
   it.each(reports)('%s is the pages word for word, chain and all', (_, report) => {
     const body = report.moments.map(moment => moment.text).join(' ');
     const told = report.isnad ? `${report.isnad} ${body}` : body;
-    // A hadith is told whole, from its chain to its last word.
-    if (isHadithSource(report.source)) return expect(told).toBe(hadithText(report.source.slug, report.source.hadith));
+    // A hadith is told whole, from its chain to its last word: one of the routes its number has in the book.
+    if (isHadithSource(report.source)) return expect(hadithRoutes(report.source.slug, report.source.hadith)).toContain(told);
     const { slug, volume, page, endPage = page } = report.source;
     expect(pagesText(slug, volume, page, endPage)).toContain(told);
     expect(pagesText(slug, volume, page, page)).toContain((report.isnad ?? body).slice(0, 20));
@@ -79,7 +79,7 @@ describe('sira stories', () => {
     for (const evidence of stories.flatMap(story => story.ayat ?? []).flatMap(ayat => [...ayat.evidence, ...(ayat.others ?? []).flatMap(other => other.evidence)])) {
       const text =
         'hadith' in evidence
-          ? hadithText(evidence.source, evidence.hadith)
+          ? hadithRoutes(evidence.source, evidence.hadith).join('\n')
           : evidence.source === 'tafsir-sadi'
           ? sadi.filter(passage => passage.first <= evidence.page && evidence.page <= passage.last).map(passage => passage.text).join('\n')
           : pagesText(evidence.source, evidence.volume!, evidence.page, evidence.page);

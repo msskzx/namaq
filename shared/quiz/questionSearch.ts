@@ -1,4 +1,5 @@
 import { plainText } from '../sahih';
+import { holdsTyped } from '../quran/joinedNames';
 import { BOX_ASKED, RECITE_SNIPPET, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { CHOICE_KINDS } from './kinds';
 import { DEFAULT_DIFFICULTY } from './difficulty';
@@ -46,7 +47,7 @@ export function findQuestions(entries: readonly QuestionEntry[], query: string):
   if (!words.length) return [];
   const seen = new Set<string>();
   return entries.filter(entry => {
-    if (!words.every(word => entry.words.includes(word)) || seen.has(`${entry.kind}|${entry.words}`)) return false;
+    if (!words.every(word => holdsTyped(entry.words, word)) || seen.has(`${entry.kind}|${entry.words}`)) return false;
     seen.add(`${entry.kind}|${entry.words}`);
     return true;
   });

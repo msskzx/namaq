@@ -26,6 +26,12 @@ describe('the app search on the bundled data', () => {
   });
 });
 
+it('finds the people and the stories of a name typed as one word', () => {
+  expect(group('ابوبكر', 'person')).toEqual(group('ابو بكر', 'person'));
+  expect(group('ابوبكر', 'person')).toContainEqual(expect.objectContaining({ slug: 'abu-bakr-as-siddiq' }));
+  expect(group('ابوبكر', 'sira')).toEqual(group('ابو بكر', 'sira'));
+});
+
 describe('adhkar in the app search', () => {
   it('finds an adhkar card by its words, with the tab it opens on', () => {
     expect(group('أنت السلام ومنك السلام', 'adhkar')).toEqual([expect.objectContaining({ id: 'prayer-peace', occasion: 'after-prayer' })]);
