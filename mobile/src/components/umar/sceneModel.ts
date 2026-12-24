@@ -118,7 +118,7 @@ export function frameOf(W: number, H: number, film: boolean, insetTop: number, i
   const big = film ? 50 : 62;
   const areaR = spineX + SHRUNK * (pRight - small * 6.8 - spineX) - 18;
   return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, colW, kMax, big, umarBig: film ? 66 : 80,
-    text: film ? 20 : H >= 860 ? 25 : 23, title: film ? 36 : 52, line: sceneLine(big), small, bigRight, pSpine, pRight,
+    text: film ? 20 : Math.min(25, Math.sqrt((W - 20 - side) * (bottom - top - 150)) / 19.5), title: film ? 36 : Math.min(52, (W - 20 - side) / 7.6), line: sceneLine(big), small, bigRight, pSpine, pRight,
     areaL: grid.left, areaR, mid: snap((top + bottom) / 2), person: film ? 20 : 26, nameSize: film ? 16 : 20, nameRow: film ? 30 : 40,
     later: film ? { zuhri: 20, rashidun: 15, ashara: 16, mahbub: 18 } : { zuhri: 22, rashidun: 20, ashara: 20, mahbub: 22 }, grid, quick, film, umarKeys: umarKeys(), when: film ? filmTimes() : appTimes().when, end: film ? FILM_END : appTimes().end };
 }
