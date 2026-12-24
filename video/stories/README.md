@@ -47,6 +47,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `zill` | al-Furqan 45 to 49 | white plaster relief under a moving sun |
 | `zawra` | al-Bukhari 3572 | paper marbling |
 | `qiblah` | al-Bukhari 40 | dark ink with gold lines |
+| `jidh` | al-Bukhari 2095 | inlaid palm wood |
 | `citron` | al-Bukhari 5020 | engraved botanical plates |
 | `ship` | al-Bukhari 2493 | fresco |
 | `ghayth` | al-Bukhari 79 | woven tapestry |
@@ -66,7 +67,8 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 - `MEANINGS` in an ayat `text.js` gives word meanings for a page, shown under the ayah after its words. Each word is copied from its page. Each meaning is copied from «تفسير غريب القرآن» of Ibn Qutaybah, or from al-Raghib's «المفردات» where he has none (`hashr`, two words in `rabwah`), and the last page names the book. For some words he adds a second view that the page leaves out: `adiyat` 1, `qalam` 20 and 25, `naba` 14, `waqiah` 65, `mahd` 13 and `saba` 16.
 - The meanings stand in a box of their own under the ayah, headed «معاني الكلمات», with its own ground and edge, so that nobody reads them as part of the ayah (owner, 2026-12-24). The app draws the same box.
 - `<story>/sound.py` makes the sound with `sndlib.py`. There are no recordings, no recitation and no music.
-- `film.js` draws the title, the words and the closing frame, and works out the timing. The closing frame is the app's own (`shared/video/recorder.ts`).
+- `film.js` draws the title and the words, and works out the timing.
+- `make.sh` lays the 2-second moving logo of `video/logo/` over the last two seconds, while the picture goes on under its waves (owner, 2026-12-24).
 
 There are two clocks. Every page stays long enough to be read aloud (`READ` in `film.js`), since the owner may put his own voice on a video. The pictures and sounds keep the times written in the story, and `STORY.PIX` stretches those to the length of the pages.
 
@@ -78,7 +80,7 @@ A frame gets two clocks. `grown` is how far the page's picture has come, which t
 
 `overPages` (`shared/scenes/live/shots.ts`) spreads one picture over several pages. `grown` then goes on from page to page, and `since` says how far one thing has come since its page began. Dragging to the next page moves the same picture on, without a fade.
 
-`./scene.sh waqiah 3` prepares the app's files, with page 3 as the cover. It puts the layers of each page on one sheet, without their empty edges, and writes three files to `mobile/assets/scenes/`: the cover, the sound and a pack with all the sheets. An Expo update holds at most 1,000 files, so a scene never adds more (the app passed that number on 2026-12-24). It writes the place of every sheet in the pack and of every layer on its sheet to `mobile/src/components/scenes/drawn/`, and the pages, their sound times and the word meanings to `shared/scenes/drawn/<story>.json`. Never edit those by hand. It keeps a sound file that is already there; delete the file to make it again. A new scene is then added to `DRAWN_SCENES` in `shared/scenes/drawn/index.ts`, `LIVE_SHOTS` in `shared/scenes/live/index.ts` and `DRAWN_ASSETS` in `mobile/src/components/scenes/drawn/index.ts`. The app draws the words itself, from its own mushaf and its own copy of the book.
+`./scene.sh waqiah 3` prepares the app's files, with page 3 as the cover. It puts the layers of each page on one sheet, without their empty edges, and writes three files to `mobile/assets/scenes/`: the cover, the sound and a pack with all the sheets. An Expo update holds at most 1,000 files, so a scene never adds more (the app passed that number on 2026-12-24). It writes the place of every sheet in the pack and of every layer on its sheet to `mobile/src/components/scenes/drawn/`, and the pages, their sound times and the word meanings to `shared/scenes/drawn/<story>.json`. Never edit those by hand. It keeps a sound file that is already there; delete the file to make it again. A new scene is then added to `DRAWN_SCENES` in `shared/scenes/drawn/index.ts`, `LIVE_SHOTS` in `shared/scenes/live/index.ts` and `DRAWN_ASSETS` in `mobile/src/components/scenes/drawn/index.ts`. The app draws the words itself, from its own mushaf and its own copy of the book. A hadith scene reads its words from the app's copy of the Sahih, and its last page names the hadith's number.
 
 A page usually ends with an ayah number. One that does not is carried on by the next page, and `describe.mjs` writes at which word the ayah is cut (`until`, then `skip`).
 

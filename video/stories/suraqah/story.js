@@ -12,11 +12,9 @@ const STORY = {
   pages: { 0: { s: 60, d: 5.6 }, 8: { d: 3.6 }, 13: { d: 6 }, 19: { d: 4.6 } },
   shots: [{ n: 'scroll' }],
 };
-const PX = 56,
-  PY = 858,
-  PW = 968,
-  PH = 850,
-  L = 9400;
+const { VIEW, LAND, PLACES: T, HOLE } = LIVE.suraqah;
+const { x: PX, y: PY, w: PW, h: PH } = VIEW;
+const { length: L, horizon: GX } = LAND;
 const C = {
   sand: '#ecd3a0',
   sand2: '#dcb87e',
@@ -436,25 +434,20 @@ function hoof(x, a, b, s, q) {
   );
   x.restore();
 }
-const GX = 430;
-const T = {
-  tents: 8560,
-  spear0: 8090,
-  spear1: 7480,
-  hill: 6960,
-  run0: 6760,
-  run1: 5990,
-  fall: 5760,
-  lots: 5420,
-  run2: 5130,
-  run3: 4140,
-  sink: 3860,
-  lots2: 3280,
-  run4: 3560,
-  run5: 2960,
-  packs: 2420,
-  letter: 1590,
-  road: 520,
+const parted = (name, c) => {
+  const wide = Math.ceil(c.width / LAND.pieces);
+  return Object.fromEntries(
+    Array.from({ length: LAND.pieces }, (_, i) => [
+      `${name}${i}`,
+      seenIn(placed(c, PX, PY), PY, PY + PH, PX + i * wide, PX + Math.min(c.width, (i + 1) * wide + 4)),
+    ]),
+  );
+};
+const sprite = (size, draw) => {
+  const x = cv(size, size);
+  x.translate(size / 2, size / 2);
+  draw(x);
+  return placed(x.c, -size / 2, -size / 2);
 };
 const scroll = () => {
   const far = cv((PW + L * 0.28) | 0, PH),
@@ -773,22 +766,6 @@ const scroll = () => {
       { ink: 2.6 },
     );
   }
-  const prints = [];
-  const lane = (x0, x1) => {
-    const r = rng(x0 | 0);
-    for (let a = x0, i = 0; a > x1; a -= 88, i++) {
-      for (const [d, e] of [
-        [0, 0],
-        [34, 26],
-        [70, 6],
-        [104, 34],
-      ].slice(0, i % 2 ? 2 : 4))
-        prints.push([a - d, GX + 262 + e + Math.sin(a * 4e-3) * 26 + (r() - 0.5) * 8, 1 + (r() - 0.5) * 0.1]);
-    }
-  };
-  lane(T.run0, T.run1);
-  lane(T.run2, T.run3);
-  lane(T.run4, T.run5);
   const hp = (() => {
     const x = cv(60, 60);
     x.translate(30, 30);
@@ -908,99 +885,6 @@ const scroll = () => {
     pen(x, Q, 3, INK, false, 0.6);
     return x.c;
   });
-  const at = (i) => STORY.P[i].a;
-  const K = [
-    [0, T.tents + 60],
-    [at(1), T.tents + 110],
-    [at(1) + 1.6, T.tents + 190],
-    [at(2), T.tents + 170],
-    [at(2) + 1.6, T.tents - 20],
-    [at(3) + 1.2, T.tents - 90],
-    [at(3) + 3.6, 7700],
-    [at(4), 7660],
-    [at(4) + 1.8, T.tents - 180],
-    [at(5), T.tents - 190],
-    [at(5) + 3.5, T.tents - 330],
-    [at(6), T.spear0 + 20],
-    [at(7) - 0.4, T.spear1 - 60],
-    [at(7) + 0.5, T.hill - 10],
-    [at(8) - 0.2, T.run1 + 30],
-    [at(8) + 1.2, T.fall],
-    [at(9) - 0.2, T.fall - 30],
-    [at(9) + 1.3, T.lots + 20],
-    [at(10), T.lots - 20],
-    [at(11) - 0.3, T.run3 + 30],
-    [at(11) + 0.9, T.sink],
-    [at(14) - 0.2, T.sink - 30],
-    [at(14) + 1.2, T.lots2],
-    [at(15), T.lots2 - 120],
-    [at(16), T.packs + 260],
-    [at(16) + 1.4, T.packs + 20],
-    [at(17) + 1, T.packs - 60],
-    [at(18), T.letter + 230],
-    [at(18) + 1.3, T.letter],
-    [at(19) - 0.2, T.letter - 40],
-    [at(19) + 2.2, T.road + 60],
-    [STORY.END + 3, T.road + 10],
-  ];
-  const cx = (t) => {
-    let i = 0;
-    while (i < K.length - 2 && t >= K[i + 1][0]) i++;
-    const m = (j) => {
-      const a2 = K[Math.max(0, j - 1)],
-        b2 = K[Math.min(K.length - 1, j + 1)];
-      const s1 = j > 0 ? (K[j][1] - a2[1]) / (K[j][0] - a2[0]) : 0,
-        s2 = j < K.length - 1 ? (b2[1] - K[j][1]) / (b2[0] - K[j][0]) : 0;
-      return s1 * s2 <= 0 ? 0 : (2 * s1 * s2) / (s1 + s2);
-    };
-    const [a, p] = K[i],
-      [b, q] = K[i + 1],
-      h = b - a,
-      u = cl((t - a) / h),
-      u2 = u * u,
-      u3 = u2 * u;
-    return (2 * u3 - 3 * u2 + 1) * p + (u3 - 2 * u2 + u) * h * m(i) + (-2 * u3 + 3 * u2) * q + (u3 - u2) * h * m(i + 1);
-  };
-  const ZK = [
-    [0, 1.12],
-    [at(1), 1.2],
-    [at(1) + 1.6, 1.5],
-    [at(2), 1.52],
-    [at(2) + 1.6, 1.2],
-    [at(3) + 1, 1.22],
-    [at(3) + 3.6, 1.12],
-    [at(4), 1.14],
-    [at(4) + 1.8, 1.4],
-    [at(5) + 3, 1.45],
-    [at(6), 1.25],
-    [at(7), 1.25],
-    [at(7) + 1, 1.1],
-    [at(8), 1.12],
-    [at(8) + 1, 1.3],
-    [at(9) + 1.5, 1.4],
-    [at(10), 1.4],
-    [at(10) + 1.4, 1.12],
-    [at(11) - 0.2, 1.12],
-    [at(11) + 1.4, 1.42],
-    [at(13), 1.36],
-    [at(13) + 2, 1.12],
-    [at(14), 1.12],
-    [at(14) + 1.5, 1.34],
-    [at(15) + 1, 1.16],
-    [at(16), 1.18],
-    [at(16) + 1.6, 1.4],
-    [at(17), 1.4],
-    [at(18), 1.3],
-    [at(18) + 1.5, 1.5],
-    [at(19) - 0.2, 1.46],
-    [at(19) + 2.4, 1.14],
-    [STORY.END + 3, 1.12],
-  ];
-  const zz = (t) => {
-    let i = 0;
-    while (i < ZK.length - 2 && t >= ZK[i + 1][0]) i++;
-    return lerp(ZK[i][1], ZK[i + 1][1], ease((t - ZK[i][0]) / (ZK[i + 1][0] - ZK[i][0])));
-  };
   const frame = (() => {
     const x = cv(W, H);
     const R = (d, w, c) => {
@@ -1015,193 +899,33 @@ const scroll = () => {
     R(24, 1.6, C.verm);
     return x.c;
   })();
-  return (x, t) => {
-    const X0 = cx(t) - PW / 2,
-      q = (k, o = 0) => -X0 * k + o;
-    x.drawImage(paperL, 0, 0);
-    x.save();
-    x.beginPath();
-    x.rect(PX, PY, PW, PH);
-    x.clip();
-    x.translate(PX, PY);
-    const Z = zz(t),
-      FX = PW / 2,
-      FY = GX + lerp(0, 250, cl((Z - 1.1) / 0.4) * 0.8 + 0.2);
-    x.translate(FX, FY);
-    x.scale(Z, Z);
-    x.translate(-FX, -FY);
-    x.drawImage(far.c, q(0.28), 0);
-    x.drawImage(sun, q(0.05, lerp(640, 330, t / STORY.TOTAL) + 0), 52);
-    x.drawImage(mid.c, q(0.6, -PW * 0), 0);
-    x.drawImage(gr.c, q(1), 0);
-    const S = (a) => a - X0;
-    const sp = t < at(6) ? 0 : ease((t - at(6) - 0.5) / (at(7) - at(6) - 0.9)),
-      sxp = lerp(T.spear0, T.spear1, sp),
-      sy = (a) => GX + 300 + Math.sin(a * 0.012) * 9;
-    if (t > at(6) - 0.6 && t < at(8)) {
-      const P = [];
-      for (let a = T.spear0; a >= sxp; a -= 14) P.push([S(a), sy(a)]);
-      if (P.length > 2) {
-        SD = 900;
-        pen(x, P, 5, '#8a5530', false, 0.95);
-        SD = 901;
-        pen(
-          x,
-          P.map((p) => [p[0], p[1] + 4]),
-          2,
-          '#fff3d2',
-          false,
-          0.7,
-        );
-      }
-      x.save();
-      x.globalAlpha = cl((t - at(6) + 0.6) / 0.5);
-      x.translate(S(sxp), sy(sxp));
-      x.rotate(-0.13 + Math.sin(t * 4) * 4e-3 * (sp > 0 && sp < 1 ? 1 : 0));
-      x.drawImage(spear, -20, -45);
-      x.restore();
+  const hole = sprite(420, (x) => {
+    wash(x, ell(0, 0, HOLE * 1.3, HOLE * 0.52), '#c08a54', { ink: 3 });
+    wash(x, ell(0, 4, HOLE, HOLE * 0.38), '#2a1816', { ink: 2.6 });
+    for (let i = 0; i < 7; i++) {
+      const q = (i / 7) * TAU + 0.3,
+        l = HOLE * (1.3 + 0.5 * (i % 2 ? 1 : 0.6)),
+        P = [
+          [Math.cos(q) * HOLE * 1.2, Math.sin(q) * HOLE * 0.48],
+          [Math.cos(q + 0.1) * l * 1.15, Math.sin(q + 0.1) * l * 0.46],
+          [Math.cos(q - 0.05) * l * 1.4, Math.sin(q - 0.05) * l * 0.56],
+        ];
+      pen(x, spl(P, false), 3, INK, false, 0.8);
     }
-    const hd =
-      t < at(7) + 0.3
-        ? T.run0 + 99
-        : t < at(8) + 0.1
-          ? lerp(T.run0, T.run1 - 60, ease((t - at(7) - 0.3) / (at(8) - at(7) - 0.2)))
-          : t < at(10) + 0.2
-            ? T.run1 - 60
-            : t < at(11)
-              ? lerp(T.run2 + 60, T.run3 - 60, ease((t - at(10) - 0.2) / (at(11) - at(10) - 0.3)))
-              : t < at(14) + 1.6
-                ? T.run3 - 60
-                : lerp(T.run4, T.run5 - 60, ease((t - at(14) - 1.6) / (at(15) - at(14) - 1.4)));
-    for (const [a, b, s] of prints) {
-      if (a < X0 - 60 || a > X0 + PW + 60) continue;
-      const k = cl((a - hd) / 30);
-      if (k <= 0) continue;
-      x.globalAlpha = k;
-      x.drawImage(hp, S(a) - 30, b - 30);
-    }
-    x.globalAlpha = 1;
-    {
-      const u = ease((t - at(8) - 0.1) / 0.8);
-      if (u > 0 && t < at(11)) {
-        SD = 700;
-        for (const d of [0, 30]) {
-          const P = [];
-          for (let i = 0; i <= 20 * u; i++) {
-            const v = i / 20;
-            P.push([S(T.fall + 170 - v * 250), GX + 268 + d + Math.sin(v * 5) * 10]);
-          }
-          if (P.length > 2) pen(x, P, 15 * (1 - 0.2), '#a87444', false, 0.75);
-        }
-        x.save();
-        x.globalAlpha = u;
-        x.translate(S(T.fall - 150), GX + 212 + (1 - u) * -30);
-        x.rotate(0.1);
-        x.drawImage(spear, -20, -45, 560, 79);
-        x.restore();
-      }
-    }
-    const lots = (a, t0, b, n) => {
-      const u = t - t0;
-      if (u < 0) return;
-      [
-        [0, -60, 0.25],
-        [0.3, 20, -0.12],
-        [0.6, 96, 0.5],
-      ]
-        .slice(0, n)
-        .forEach(([d, dx, ro], i) => {
-          const e = out((u - d) / 0.6);
-          if (e <= 0) return;
-          SD = 800 + i;
-          x.save();
-          x.globalAlpha = cl(e * 2);
-          arrow(
-            x,
-            S(a - 190 + dx),
-            b + i * 24 - (1 - e) * 46,
-            170,
-            ro + (1 - e) * 0.5 + Math.PI * (i === 1 ? 0 : 0),
-            [C.verm, C.lapis, C.mal][i],
-          );
-          x.restore();
-        });
-    };
-    lots(T.lots, at(9) + 1.5, GX + 282, 3);
-    lots(T.lots2 + 40, at(14) + 0.7, GX + 290, 3);
-    {
-      const u = ease((t - at(11) - 0.7) / 1.3),
-        v = ease((t - at(12) - 0.6) / 1.4);
-      if (u > 0)
-        for (const [dx, dy] of [
-          [-54, 0],
-          [62, 26],
-        ]) {
-          const a = S(T.sink + dx),
-            b = GX + 262 + dy,
-            R = 74 * u + 16 * v;
-          SD = 600 + dx;
-          wash(x, ell(a, b, R * 1.3, R * 0.52), '#c08a54', { ink: 3 });
-          SD = 620 + dx;
-          wash(x, ell(a, b + 4, R, R * 0.38), '#2a1816', { ink: 2.6 });
-          SD = 640 + dx;
-          for (let i = 0; i < 7; i++) {
-            const q2 = (i / 7) * TAU + 0.3,
-              l = R * (1.3 + 0.5 * v * (i % 2 ? 1 : 0.6));
-            pen(
-              x,
-              spl(
-                [
-                  [a + Math.cos(q2) * R * 1.2, b + Math.sin(q2) * R * 0.48],
-                  [a + Math.cos(q2 + 0.1) * l * 1.15, b + Math.sin(q2 + 0.1) * l * 0.46],
-                  [a + Math.cos(q2 - 0.05) * l * 1.4, b + Math.sin(q2 - 0.05) * l * 0.56],
-                ],
-                false,
-              ),
-              3,
-              INK,
-              false,
-              0.8 * u,
-            );
-          }
-        }
-    }
-    x.restore();
-    x.drawImage(frame, 0, 0);
-    x.save();
-    const w = t - at(13) - 0.4,
-      off = t > at(14) ? ease((t - at(14)) / 1.4) : 0;
-    if (w > 0 && off < 1) {
-      const MX = (a) => PX + FX + (a - cx(t) + PW / 2 - FX) * Z,
-        MY = (b) => PY + FY + (b - FY) * Z;
-      x.beginPath();
-      x.rect(PX + 6, 712, PW - 12, PY + PH - 718);
-      x.clip();
-      const r = rng(44),
-        n = 46;
-      for (let i = 0; i < n; i++) {
-        const lim = 1 - i / (n - 1),
-          lf = w - (1 - lim) * 0.5 - lim * 0.15;
-        const j1 = r(),
-          j2 = r();
-        if (lf < 0) continue;
-        const p = 1 - Math.exp(-lf * (0.75 + 0.25 * lim)),
-          sd = i % 2 ? 62 : -54,
-          top = lerp(MY(GX + 250), 862, lim);
-        const a = lerp(MX(T.sink + sd), MX(T.sink + 4) + (j1 - 0.5) * 250 * lim - 60 * lim, p) + Math.sin(t * 0.7 + i * 1.9) * 12 * p,
-          b = lerp(MY(GX + 262), top, p),
-          s = lerp(0.16, 0.42 + 0.62 * lim, p);
-        x.globalAlpha = cl(lf * 4) * (1 - off);
-        x.save();
-        x.translate(a, b);
-        x.rotate(Math.sin(i * 2.1) * 0.5 + Math.sin(t * 0.4 + i) * 0.08);
-        x.scale(s, s * 0.92);
-        x.drawImage(puff[(i * 3 + ((j2 * 2) | 0)) % 4], -160, -160);
-        x.restore();
-      }
-    }
-    x.restore();
-    x.globalAlpha = 1;
+  });
+  return {
+    paper: placed(paperL),
+    far: placed(far.c, PX, PY),
+    sun: placed(sun, PX, PY + 52),
+    ...parted('middle', mid.c),
+    ...parted('ground', gr.c),
+    hoof: placed(hp, -30, -30),
+    spear: placed(spear, -20, -45),
+    ...Object.fromEntries([C.verm, C.lapis, C.mal].map((c, i) => [`arrow${i}`, sprite(400, (x) => arrow(x, 0, 0, 170, 0, c))])),
+    hole,
+    frame: placed(frame),
+    ...Object.fromEntries(puff.map((c, i) => [`puff${i}`, placed(c, -160, -160)])),
   };
 };
-const SCENES = { scroll };
+const LAYERS = { scroll };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.suraqah);

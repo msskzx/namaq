@@ -36,6 +36,7 @@ export const HADITH = {
   hijr: ['bukhari', 4419],
   zawra: ['bukhari', 3572],
   qiblah: ['bukhari', 40],
+  jidh: ['bukhari', 2095],
   citron: ['bukhari', 5020],
   ship: ['bukhari', 2493],
   ghayth: ['bukhari', 79],

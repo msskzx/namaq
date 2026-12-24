@@ -1,0 +1,79 @@
+{
+ "id": "zawra",
+ "title": "ينبع من بين أصابعه",
+ "book": "bukhari",
+ "hadith": 3572,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    18
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 9.98,
+   "darkInk": false
+  },
+  {
+   "words": [
+    18,
+    24
+   ],
+   "isnad": false,
+   "start": 9.98,
+   "stop": 13.5,
+   "darkInk": false
+  },
+  {
+   "words": [
+    24,
+    28
+   ],
+   "isnad": false,
+   "start": 13.5,
+   "stop": 16.8,
+   "darkInk": false
+  },
+  {
+   "words": [
+    28,
+    34
+   ],
+   "isnad": false,
+   "start": 16.8,
+   "stop": 24.3,
+   "darkInk": false
+  },
+  {
+   "words": [
+    34,
+    36
+   ],
+   "isnad": false,
+   "start": 24.3,
+   "stop": 29.3,
+   "darkInk": false
+  },
+  {
+   "words": [
+    36,
+    42
+   ],
+   "isnad": false,
+   "start": 29.3,
+   "stop": 34.8,
+   "darkInk": false
+  },
+  {
+   "words": [
+    42,
+    47
+   ],
+   "isnad": false,
+   "start": 34.8,
+   "stop": 43.2,
+   "darkInk": false
+  }
+ ]
+}

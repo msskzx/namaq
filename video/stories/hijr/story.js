@@ -8,44 +8,24 @@ const STORY = {
   shade: '22,26,36',
   colors: { ink: '#fbf2e0', gold: '#f4c98a' },
   pages: { 0: { s: 66, d: 4.4 }, 1: { d: 4.4 }, 2: { d: 5.4 }, 3: { d: 4.4 }, 4: { d: 4.8 }, 5: { d: 6.6 }, 6: { d: 5.6 } },
-  shots: [{ n: 'valley', shade: 0.75 }],
+  shots: [{ n: 'valley', shade: 0 }],
 };
 const Y0 = 640,
   HH = H - Y0;
-const SCENES = {
+const { STOP, VALLEY_ENDS, WALL, FAR, GROUND, PIECES } = LIVE.hijr;
+const parted = (name, c, { width, y }) => {
+  const wide = Math.ceil(width / PIECES);
+  return Object.fromEntries(
+    Array.from({ length: PIECES }, (_, i) => [
+      `${name}${i}`,
+      seenIn(placed(c, W - width, y), y, y + c.height, W - width + i * wide, W - width + Math.min(width, (i + 1) * wide + 4)),
+    ]),
+  );
+};
+const LAYERS = {
   valley() {
-    const pg = (i) => STORY.P[i].a;
-    const V = [
-        [0, 46],
-        [pg(1) - 0.3, 60],
-        [pg(1) + 1.2, 200],
-        [pg(2) - 0.6, 200],
-        [pg(2) + 1.4, 0],
-        [pg(5) + 1, 0],
-        [pg(5) + 3.2, 430],
-        [pg(6) + 1.6, 430],
-        [pg(6) + 4.6, 50],
-        [99, 24],
-      ],
-      sp = (t) => {
-        for (let i = 0; i < V.length - 1; i++)
-          if (t < V[i + 1][0]) return lerp(V[i][1], V[i + 1][1], ease((t - V[i][0]) / (V[i + 1][0] - V[i][0])));
-        return 0;
-      };
-    const DT = 1 / 60,
-      D = [0];
-    for (let i = 1; i <= STORY.TOTAL * 60 + 4; i++) D.push(D[i - 1] + sp(i * DT) * DT);
-    const dist = (t) => {
-      const u = cl(t / DT, 0, D.length - 2),
-        i = u | 0;
-      return lerp(D[i], D[i + 1], u - i);
-    };
-    const stop = dist(pg(3)),
-      end = dist(STORY.TOTAL),
-      WW = Math.ceil(end + 1500) - 900,
-      OPEN = WW - 1080 - stop;
-    const X = (d) => WW - 1080 - d + 900 - 900;
-    const wallL = 1430;
+    const WW = WALL.width,
+      wallL = VALLEY_ENDS;
     const r = rng(14),
       TW = [];
     {
@@ -56,7 +36,7 @@ const SCENES = {
         x -= w * (0.74 + r() * 0.12);
       }
     }
-    const cs = X(stop) + 540,
+    const cs = WW - 540 - STOP,
       HO = [
         [cs, 372, 470, 2],
         [cs - 560, 220, 300, 1],
@@ -70,11 +50,7 @@ const SCENES = {
         [cs - 2700, 200, 260, 0],
       ].filter((h) => h[0] > wallL + 420 && h[0] < WW);
     for (const [c, w, h, kd] of HO)
-      TW.push([
-        c - w * (kd === 2 ? 0.86 : 0.98),
-        c + w * (kd === 2 ? 0.86 : 0.98),
-        cl((h + 215 - 330) / 310 + (kd === 2 ? 0 : 0.05), 0, 1.25),
-      ]);
+      TW.push([c - w * (kd === 2 ? 0.86 : 0.98), c + w * (kd === 2 ? 0.86 : 0.98), cl((h + 215 - 330) / 310 + (kd === 2 ? 0 : 0.05), 0, 1.25)]);
     const top = (q, x0, x1) => {
       const h = HH - 300 - lerp(330, 640, q);
       const w = x1 - x0,
@@ -195,15 +171,12 @@ const SCENES = {
         if (kd === 2) for (const u of [-0.37, 0.37]) x.fillRect(c + w * u - 15, f - h * 0.58, 30, h * 0.08);
       });
     };
-    const wall = slab(
-      WW,
-      HH,
-      hp,
-      cp,
-      (x) => mask.forEach(([P]) => P.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])))),
-      { seed: 4, z: 0.17, drop: 1.2 },
-    );
-    const FW = Math.ceil(1080 + end * 0.22 + 60),
+    const wall = slab(WW, HH, hp, cp, (x) => mask.forEach(([P]) => P.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])))), {
+      seed: 4,
+      z: 0.17,
+      drop: 1.2,
+    });
+    const FW = FAR.width,
       fr = ridge(-60, FW + 60, 560, 250, 9, 46),
       far = slab(
         FW,
@@ -276,7 +249,7 @@ const SCENES = {
       );
     const S1 = sk(['#34475c', '#3f5368', '#66707c', '#b08d7c'], 12),
       S2 = sk(['#3f6078', '#5d8296', '#a9b3a8', '#f0cf9a'], 12);
-    const GW = Math.ceil(1080 + end * 1.12 + 80),
+    const GW = GROUND.width,
       GH = 420,
       gp = [];
     {
@@ -363,12 +336,6 @@ const SCENES = {
       (x) => x.ellipse(53, 32, 48, 28, 0, 0, TAU),
       { dab: 1e9, soft: 2, z: 0.13 },
     );
-    const PR = [];
-    {
-      const k = rng(50);
-      for (let d = -900; d < end + 260; d += 118)
-        for (const l of [0, 1]) PR.push([d + l * 57 + k() * 16, 1716 + l * 62 + (k() - 0.5) * 16, 0.8 + l * 0.24]);
-    }
     const BW = 520,
       bl = [1, 2, 3].map((s) => {
         const k = rng(s * 77),
@@ -400,56 +367,23 @@ const SCENES = {
           { seed: s, soft: 5, z: 0.12 },
         );
       });
-    const NB = [
-      [-130, 0],
-      [stop * 1.7 + 1500, 2],
-      [stop * 1.7 + 2500, 0],
-      [stop * 1.7 + 3400, 1],
-      [stop * 1.7 + 4600, 2],
-    ];
-    return (c, t) => {
-      const d = dist(t),
-        open = ease((d - (OPEN + stop - wallL - 500 + 0)) / 900),
-        ho = ease((t - pg(2) - 0.6) / 6) * (1 - ease((t - pg(5) - 0.6) / 2.4)),
-        dim = ease((t - pg(4) + 0.4) / 2.6) * (1 - ease((t - pg(5) - 1) / 2.4));
-      c.drawImage(S1, 0, 0);
-      if (open > 0) {
-        const a = c.globalAlpha;
-        c.globalAlpha = a * open;
-        c.drawImage(S2, 0, 0);
-        c.globalAlpha = a;
-      }
-      c.save();
-      c.translate(540, 1500);
-      c.scale(1 + 0.09 * ho, 1 + 0.09 * ho);
-      c.translate(-540, -1500);
-      c.drawImage(far, -(FW - 1080 - d * 0.22) | 0, Y0 + 30);
-      const x = X(d);
-      c.drawImage(wall, -x, Y0);
-      c.drawImage(gnd, -(GW - 1080 - 40 - d * 1.12), 1530);
-      for (const [p, y, s] of PR) {
-        if (p > d * 1.12 - 10) continue;
-        const u = 1080 - 560 + (d * 1.12 - p);
-        if (u < -120 || u > 1200) continue;
-        c.save();
-        c.translate(u, y);
-        c.scale(-s, s);
-        c.drawImage(pr, -55, -32);
-        c.restore();
-      }
-      if (dim > 0) {
-        const g = c.createLinearGradient(0, Y0 - 300, 0, H);
-        g.addColorStop(0, 'rgba(24,28,46,0)');
-        g.addColorStop(0.3, `rgba(24,28,46,${0.34 * dim})`);
-        g.addColorStop(1, `rgba(20,18,34,${0.58 * dim})`);
-        c.fillStyle = g;
-        c.fillRect(-200, Y0 - 300, W + 400, H);
-      }
-      for (const [p, k] of NB) {
-        const u = -560 + (d * 1.7 - p) + 0;
-        if (u > -600 && u < 1200) c.drawImage(bl[k], u, 1650);
-      }
-      c.restore();
+    const print = (size) => {
+      const x = cv(120, 70);
+      x.translate(60, 35);
+      x.scale(-size, size);
+      x.drawImage(pr, -55, -32);
+      return placed(x.c, -60, -35);
+    };
+    return {
+      sky: placed(S1),
+      dawn: placed(S2),
+      far: placed(far, W - FW, FAR.y),
+      ...parted('wall', wall, WALL),
+      ...parted('ground', gnd, { width: GW - 40, y: GROUND.y }),
+      print0: print(0.8),
+      print1: print(1.04),
+      ...Object.fromEntries(bl.map((c, i) => [`rock${i}`, placed(c, -560, 1650)])),
     };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.hijr);

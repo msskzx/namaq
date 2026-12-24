@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { closeSource, expect, mushafAt, onScreen, open, openSource, readerPage, swipePager, tab, test, openCards, shown } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
-import { DRAWN_SCENES, drawnName, pageNames } from '../../shared/scenes/drawn';
+import { AYAT_SCENES, drawnName, pageNames } from '../../shared/scenes/drawn';
 import { DARK_SEA_KEY, darkSeaTitle } from '../../shared/quran/scenes/darkSea';
 
 // Owner 2026-12-15: the mushaf card names where the reader stopped; «الفهرس» on it
@@ -127,7 +127,7 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
 });
 
 test('a drawn scene opens from «مشاهد», turns to its pages, and a word\'s meaning opens the ayah\'s sheet', async ({ page }) => {
-  const scene = DRAWN_SCENES.find(({ pages }) => pages.slice(1).some(each => each.meanings.length > 0))!;
+  const scene = AYAT_SCENES.find(({ pages }) => pages.slice(1).some(each => each.meanings.length > 0))!;
   const at = scene.pages.findIndex((each, i) => i > 0 && each.meanings.length > 0);
   const explained = scene.pages[at], name = pageNames(scene)[at];
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -139,6 +139,8 @@ test('a drawn scene opens from «مشاهد», turns to its pages, and a word\'s
   await page.getByRole('button', { name: explained.meanings[0].meaning }).click();
   await expect(page.getByRole('tab', { name: 'المعنى' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tab', { name: 'التفسير' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/scenes$/);
 });
 
 // «الرحمن» (owner, 2026-11-24): still pages, the first with the name and its counts, the hadith pages each naming it; the

@@ -47,6 +47,7 @@ class Under {
     this.w = w;
     this.h = h;
     this.q = q;
+    this.solid = 0.45;
     this.cw = Math.ceil(w / q);
     this.ch = Math.ceil(h / q);
     const o = { willReadFrequently: true };
@@ -60,7 +61,7 @@ class Under {
       [this.c, col],
       [this.d, `rgb(${((a / TAU) * 255) | 0},${(s * 255) | 0},${(f * 255) | 0})`],
     ]) {
-      k.globalAlpha = k === this.c ? al : al > 0.45 ? 1 : 0;
+      k.globalAlpha = k === this.c ? al : al > this.solid ? 1 : 0;
       k.beginPath();
       if (typeof p === 'function') p(k);
       else {
