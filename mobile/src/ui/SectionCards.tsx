@@ -4,20 +4,32 @@ import Card from '@/ui/Card';
 import { HEAD_ART, HEAD_ART_SHAPE, type HeadArt } from '@/ui/headArt';
 import { ON_PICTURE } from '@/lib/palette';
 import type { Palette } from '@/lib/theme';
+import type { Way } from '@/lib/ways';
+import ZoomOpen from '@/ui/ZoomOpen';
 
 const WINDOW_SHAPE = 2;
 const DRAWN_PART = 0.56;
 
-export type SectionLink = { label: string; art: HeadArt; open: () => void };
+export type SectionLink = { label: string; art: HeadArt } & ({ open: () => void; way?: undefined } | { way: Way; open?: undefined });
 
-function SectionCard({ label, art, open, palette }: SectionLink & { palette: Palette }) {
+function PictureCard({ label, art, open, role, palette }: { label: string; art: HeadArt; open: () => void; role: 'button' | 'link'; palette: Palette }) {
   return (
-    <Card palette={palette} pad={0} clip onPress={open} accessibilityRole="button" accessibilityLabel={label} style={{ flex: 1 }}>
+    <Card palette={palette} pad={0} clip onPress={open} accessibilityRole={role} accessibilityLabel={label} style={{ flexGrow: 1 }}>
       <View style={{ aspectRatio: WINDOW_SHAPE, backgroundColor: ON_PICTURE.ground, overflow: 'hidden' }}>
         <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width: `${100 / DRAWN_PART}%`, height: `${(100 / DRAWN_PART) * HEAD_ART_SHAPE * WINDOW_SHAPE}%` }} />
       </View>
-      <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16, lineHeight: 32, textAlign: 'center' }}>{label}</Text>
+      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 24, textAlign: 'center', paddingHorizontal: 4, paddingVertical: 4 }}>{label}</Text>
     </Card>
+  );
+}
+
+function SectionCard({ label, art, open, way, palette }: SectionLink & { palette: Palette }) {
+  return (
+    <View style={{ flex: 1 }}>
+      {way
+        ? <ZoomOpen way={way} fill>{openWay => <PictureCard label={label} art={art} open={openWay} role="link" palette={palette} />}</ZoomOpen>
+        : <PictureCard label={label} art={art} open={open} role="button" palette={palette} />}
+    </View>
   );
 }
 
