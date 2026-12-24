@@ -13,10 +13,12 @@ import Chip from '@/ui/Chip';
 import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Button from '@/ui/Button';
 import BattleMap from '@/components/battles/BattleMap';
-import { openBookPage, goTo, openBattle } from '@/lib/ways';
+import { openBookPage, goTo, openBattle, openPlace } from '@/lib/ways';
 import { siyarPlace } from '@shared/readerBooks';
 import { placeSources } from '@shared/drawingCards';
 import type { AppBattle } from '@shared/battles/battle';
+import { placeOf, placeTies } from '@shared/history';
+import { PERSON_AT, placesOfPerson } from '@shared/placeTies';
 import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
@@ -44,7 +46,7 @@ import { MUKHTAR_BOOK, mukhtarOfHeading, mukhtarSentence } from '@shared/lexicon
 import { traitWords } from '@shared/tarajimTraits';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
-import type { QuizSource } from '@shared/quiz/sources';
+import { citeSource, type QuizSource } from '@shared/quiz/sources';
 import TiesRing, { TieSheet } from '@/components/TiesRing';
 import { groupWord, tieWord, type Tie } from '@shared/tarajimGraph';
 import { settledTies } from '@shared/peopleCards';
@@ -341,7 +343,9 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const drawn = new Set(lifeItems.map(item => item.open?.slug));
   const battles = uniq(person.battles).filter(b => !drawn.has(b.slug));
   const life = [...battles, ...person.absentFrom];
-  const places = mapBattles(person, lifeItems);
+  const fought = mapBattles(person, lifeItems);
+  const lived = placesOfPerson(placeTies(), person.slug);
+  const pins = pinsOf(fought, lived);
   const ayahItems = personAyat(person);
   const openTarjama = () => openBookPage('siyar', siyarPlace(person.entry.volume, Number(person.entry.from)), person.entry.number ? { head: `${person.entry.number} - ` } : {});
   const openVirtues = () => goTo({ pathname: '/virtues', params: { slug: person.slug } });
@@ -356,7 +360,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     person.virtues.length > 0 && (f ? 'مناقبها' : 'مناقبه'),
     person.appearance.length > 0 && (f ? 'صفتها' : 'صفته'),
     hasLife && (f ? 'حياتها' : 'حياته'),
-    places.length > 0 && (f ? 'أماكنها' : 'أماكنه'),
+    (fought.length > 0 || lived.length > 0) && (f ? 'أماكنها' : 'أماكنه'),
     tieList.length > 0 && (f ? 'صلاتها' : 'صلاته'),
     ayahItems.items.length > 0 && ayahItems.title,
     hasTarjama(person.entry) && (f ? 'ترجمتها' : 'ترجمته'),
@@ -390,12 +394,28 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
       </Part>
     )}
 
-    {places.length > 0 && (
-      <Part head={head} big={!!jump} title={f ? 'أماكنها' : 'أماكنه'} uncapped="home" palette={palette} pad={0} gap={0} bleed onSpot={onSpot} source={placesSources(places, person, lifeItems)}>
-        <BattleMap places={places.map(battle => ({ name: battle.place!.name, at: battle.place!.at }))} palette={palette}
-          onPin={names => { const at = places.find(battle => names.includes(battle.place!.name)); if (at && linked) openBattle(at.slug); }} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP, paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
-          {places.map(battle => <Chip key={battle.slug} label={battle.name} on={false} small palette={palette} onPress={linked ? () => openBattle(battle.slug) : undefined} />)}
+    {(fought.length > 0 || lived.length > 0) && (
+      <Part head={head} big={!!jump} title={f ? 'أماكنها' : 'أماكنه'} uncapped="home" palette={palette} pad={0} gap={0} bleed onSpot={onSpot}
+        source={[...lived.flatMap(({ rows }) => rows.flatMap(row => row.refs.map(citeSource))), ...placesSources(fought, person, lifeItems)]}>
+        {pins.length > 0 && <BattleMap places={pins} palette={palette} onPin={names => {
+          if (!linked) return;
+          const at = fought.find(battle => names.includes(battle.place!.name));
+          if (at) openBattle(at.slug); else openPlace(names[0]);
+        }} />}
+        <View style={{ gap: 14, paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
+          {lived.map(({ kind, rows, disputed: all }) => (
+            <PlaceRow key={kind} label={all ? `${PERSON_AT[kind]}، على خلاف` : PERSON_AT[kind]} palette={palette}>
+              {rows.map(({ place, disputed }) => {
+                const { name } = placeOf(place)!;
+                return <Chip key={place} label={disputed && !all ? `${name} (على خلاف)` : name} on={false} small palette={palette} onPress={linked ? () => openPlace(name) : undefined} />;
+              })}
+            </PlaceRow>
+          ))}
+          {fought.length > 0 && (
+            <PlaceRow label={lived.length > 0 ? 'الغزوات والمعارك' : undefined} palette={palette}>
+              {fought.map(battle => <Chip key={battle.slug} label={battle.name} on={false} small palette={palette} onPress={linked ? () => openBattle(battle.slug) : undefined} />)}
+            </PlaceRow>
+          )}
         </View>
       </Part>
     )}
@@ -438,6 +458,20 @@ function heroSources(person: AppPerson) {
   const facts = [...(person.fullName ? [person.fullName] : []), ...(person.otherNames ?? []), ...person.nameVariants, ...person.kunya, ...person.laqab,
     ...person.titles, ...person.islamAge, ...person.died.year, ...person.died.month, ...person.died.place, ...person.died.age];
   return sourcesOf([entry, ...factSources(facts, true)]);
+}
+
+function PlaceRow({ label, palette, children }: { label?: string; palette: Palette; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 6 }}>
+      {label && <Text style={muted(palette)}>{label}</Text>}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>{children}</View>
+    </View>
+  );
+}
+
+function pinsOf(fought: AppBattle[], lived: ReturnType<typeof placesOfPerson>) {
+  const all = [...fought.map(battle => battle.place!), ...lived.flatMap(({ rows }) => rows.map(row => placeOf(row.place)!))];
+  return [...new Map(all.flatMap(({ name, at }) => (at ? [[name, { name, at }] as const] : []))).values()];
 }
 
 function mapBattles(person: AppPerson, life: LifeItem[]) {
