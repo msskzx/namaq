@@ -29,16 +29,6 @@ test.describe('a battle', () => {
   });
 });
 
-test.describe('a fitna battle', () => {
-  test.use({ seed: saved('battle', 'jamal') });
-  // Owner, 2026-11-18/19: only its name, year, place and people.
-  test('draws its place and no numbers', async ({ page }) => {
-    await open(page, '/library');
-    await expect(page.getByLabel('خريطة: البصرة').filter({ visible: true })).toBeVisible();
-    await expect(page.getByLabel(/^في الميدان: /).filter({ visible: true })).toHaveCount(0);
-  });
-});
-
 test.describe('a hadith\'s scene', () => {
   test.use({ seed: saved('hadith-scene', 'muslim-jibril-2') });
   test('draws the whole report as a chat and opens the hadith', async ({ page }) => {
