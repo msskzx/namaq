@@ -11,7 +11,7 @@ describe('downloadable book files', () => {
     expect(existsSync(path.join(process.cwd(), bookFile(id)))).toBe(true);
   });
 
-  it.each(downloaded.map(book => book.id))('%s file matches the book (else run npm run books:files)', async id => {
+  it.each(downloaded.map(book => book.id))('%s file matches the book (else run npm run graph:build -- --artifact=books:files)', async id => {
     const file = JSON.parse(readFileSync(path.join(process.cwd(), bookFile(id)), 'utf8'));
     expect(file).toEqual(await BOOK_DATA[id]!());
   });

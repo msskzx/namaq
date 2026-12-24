@@ -4,6 +4,7 @@ export type Lineage = {
   nasab: string[];
   parents: { name: string; slug: string; sex?: string; disputed?: boolean }[];
 };
+import { holdsTyped } from './quran/joinedNames';
 import slipsJson from './data/tarajim/nasabSlips.json';
 
 const SLIPS: Record<string, { at: string; note: string }> = slipsJson.slips;
@@ -31,7 +32,7 @@ const bareOf = (name: string) =>
 const bareWords = (text: string) => text.split(/\s+/u).filter(Boolean).map(bareName);
 export const namesHay = (person: { name: string; fullName?: { text: string }; kunya: { text: string }[]; laqab: { text: string }[] }) =>
   bareWords([person.name, person.fullName?.text, ...person.kunya.map(k => k.text), ...person.laqab.map(l => l.text)].filter(Boolean).join(' ')).join(' ');
-export const matchesQuery = (hay: string, query: string) => bareWords(query).every(word => hay.includes(word));
+export const matchesQuery = (hay: string, query: string) => bareWords(query).every(word => holdsTyped(hay, word));
 
 const COMPOUND = /^(?:عبد|ابي|ابو|ام|ذي|ذو|امري|امرئ)$/u;
 

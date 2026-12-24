@@ -31,12 +31,12 @@ it('follows dependent units while keeping unrelated IDs stable',()=>{
   expect(plan(glossary,units,'CHILD_OF','v2').some((w,i)=>w.id===work[i].id)).toBe(false);
 });
 
-it('falls back to the entire scope when a dependency is missing and reports mixed results',()=>{
+it('falls back to every input for a job with an unresolved dependency while preserving independent jobs',()=>{
   const partial = structuredClone(units);
   partial[0].dependencies.push('unknown');
   const first = plan(glossary,partial,'CHILD_OF','v1');
   partial[2].source = 'edit';
-  expect(plan(glossary,partial,'CHILD_OF','v1').every((w,i)=>w.id!==first[i].id)).toBe(true);
+  expect(plan(glossary,partial,'CHILD_OF','v1').filter((w,i)=>w.id!==first[i].id).map(w=>w.unit)).toEqual(['a','c']);
   const runs = work.map((w,i)=>({...w,outcome:'found' as const,complete:i!==0,evidence:i===1 ? []:['ref']}));
   expect(coverage(work,runs).complete).toBe(1);
 });

@@ -48,7 +48,7 @@ export default function HelpSheet({ topic, note, onClose, palette }: { topic: He
             <Legend palette={palette} />
           </View>
         </> : <>
-          <Text style={paragraph}>كل صفحة تجمع سورتين، وكل بطاقة تضع آية من كل سورة جنبًا إلى جنب. اختيرت البطاقات لأن الآيتين في المشهد نفسه أو تشتركان في عبارة نادرة، لا لعدد الكلمات المشتركة. اضغط كلمة ملوّنة لتضيء نظيرتها في الآية الأخرى. النص برواية حفص.</Text>
+          <Text style={paragraph}>كل صفحة تجمع سورتين، وكل بطاقة تقابل موضعًا من كل سورة، واضغط البطاقة المطوية لتفتحها. اختيرت البطاقات لأن الآيتين في المشهد نفسه أو تشتركان في عبارة نادرة، لا لعدد الكلمات المشتركة. اضغط كلمة ملوّنة لتضيء نظيرتها في الآية الأخرى. النص برواية حفص.</Text>
           <View style={{ gap: 4, borderTopWidth: 1, borderColor: palette.rule, paddingTop: 10 }}>
             <Legend palette={palette} />
             {markTone(palette, { kind: 'root' }) && <Key word="بَيَانٌ" band={markTone(palette, { kind: 'root' })} text="من جذر مشترك بلفظ مختلف، وقد يختلف المعنى" palette={palette} />}

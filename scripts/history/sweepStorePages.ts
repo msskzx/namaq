@@ -86,4 +86,4 @@ for (const [slug, book] of Object.entries(BOOKS)) {
 }
 for (const slug of readdirSync(sourcesRoot).filter(slug => !BOOKS[slug] && !slug.includes('.')))
   console.log(`${slug}: not swept, ${NOT_SWEPT[slug] ?? 'no export is named for it here'}`);
-writeFileSync(process.argv[2] ?? 'data/history/store-sweep.json', `${JSON.stringify(report, null, 1)}\n`);
+writeFileSync(process.argv[2] ?? '.cache/store-sweep.json', `${JSON.stringify(report, null, 1)}\n`);

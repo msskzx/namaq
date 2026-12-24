@@ -1,6 +1,6 @@
-import { execFileSync } from 'node:child_process';
+import { buildArtifacts } from '../build/artifacts';
 import { applyReviewLog } from '../../src/lib/quran/curation/reviewLog';
 
-const presses = applyReviewLog(() => execFileSync('npx', ['tsx', 'scripts/quran/buildCompareCards.ts'], { stdio: 'inherit' }));
+const presses = applyReviewLog(() => buildArtifacts('quran:compare-cards',[]));
 for (const { page, action } of presses) console.log(`${page} ${action}`);
 console.log(`applied ${presses.length} presses`);

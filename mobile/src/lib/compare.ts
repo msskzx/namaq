@@ -7,6 +7,7 @@ import { compareBookmarkId, savedAs, savedSurahPairs } from '@shared/compareBook
 import { readBookmarks, toggleBookmark, type Bookmark } from '@shared/bookmarks';
 import { juzOf } from '@shared/quran/juz';
 import { normalizeWord, plainName } from '@shared/quran/normalize';
+import { holdsTyped } from '@shared/quran/joinedNames';
 import { runsLabel, sideTitle } from '@shared/quran/compareCardLook';
 import { surahName } from '@shared/quran/surahNames';
 import { sharedByAll } from '@shared/quran/ayahContext';
@@ -42,17 +43,18 @@ export { runsLabel };
 export const sideLabel = (side: CardSide) => sideTitle({ surah: side.surah, numbers: side.ayat.map(ayah => ayah.number) }, surahName);
 
 export const silentNote = (surah: number) => `لا تذكر سورة ${surahName(surah)} هذا الجزء`;
-export const partLabel = (surah: number, numbers: number[]) => `${surahName(surah)} ${runsLabel(numbers)}`.trim();
-export const aloneNote = (surah: number) => `سورة ${surahName(surah)} لا تذكر هذا الجزء`;
+export const partLabel = (surah: number, numbers: number[], note = '') => `${surahName(surah)}${note} ${runsLabel(numbers)}`.trim();
 
-export type BesideRow = { lanes: [CardSide, CardSide] } | { alone: CardSide; side: 0 | 1; silent: number };
+export const opensBeside = (sides: [CardSide, CardSide]) => sides.some(side => side.ayat.length > 1);
+
+export type BesideRow = { lanes: [CardSide, CardSide] } | { alone: CardSide; side: 0 | 1 };
 
 export function besideRows(sides: [CardSide, CardSide]): BesideRow[] {
   return rowSides(sides).map(row => {
     const told = row.map(side => side.ayat.length > 0);
     if (told[0] === told[1]) return { lanes: row };
     const side = told[0] ? 0 : 1;
-    return { alone: row[side], side, silent: row[1 - side].surah };
+    return { alone: row[side], side };
   });
 }
 
@@ -99,11 +101,12 @@ export function landingIndex(visits: Visit[], at: Pick<Visit, 'lead' | 'other'> 
 }
 
 const terms = (query: string) => query.trim().split(/\s+/).filter(Boolean).map(term => normalizeWord(term.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x660))));
-const surahMatches = (n: number, term: string) => (/^\d+$/.test(term) ? String(n) === term : normalizeWord(plainName(surahName(n))).includes(term));
+const holdsSpacedOrJoined = (name: string, term: string) => [name, name.replace(/\s/g, '')].some(written => written.includes(term));
+const surahMatches = (n: number, term: string) => (/^\d+$/.test(term) ? String(n) === term : holdsSpacedOrJoined(normalizeWord(plainName(surahName(n))), term));
 
 export function pairMatches(pair: { a: number; b: number }, query: string) {
   const story = curatedComparisons.find(item => item.a === pair.a && item.b === pair.b);
-  return terms(query).every(term => surahMatches(pair.a, term) || surahMatches(pair.b, term) || (!!story && normalizeWord(story.name.ar).includes(term)));
+  return terms(query).every(term => surahMatches(pair.a, term) || surahMatches(pair.b, term) || (!!story && holdsTyped(normalizeWord(story.name.ar), term)));
 }
 
 export const storiesIn = (pairs: SurahPair[], query: string) => {

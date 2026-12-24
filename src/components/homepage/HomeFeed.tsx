@@ -60,8 +60,9 @@ import { LAST_PAGE_KEY } from '@/app/quran/read/ReaderView';
 import { lastPage } from '@/app/quran/read/OpenLastPage';
 import { placeStore, prayerTimes, settingsStore, useNow } from '@/components/utilities/Utilities';
 import { clock, DEFAULT_PRAYER_SETTINGS, FIVE, METHODS, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
-import { feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, feedBooks, LIST_KINDS, prayerSoon, type FeedSlot, type ListKind } from '@shared/homeFeed';
-import { answeredQuestion, dueSeeds, readMissed } from '@shared/quiz/missedQuestions';
+import { hasBooksCard, hasJuzCard, inMinutes, insertAt, feedBooks, LIST_KINDS, prayerSoon, type ListKind } from '@shared/homeFeed';
+import { answeredQuestion, dueQuestions, readMissed } from '@shared/quiz/missedQuestions';
+import { feedRounds, type FeedSlot } from '@shared/feedPlan';
 import { questionPoints } from '@shared/quiz/score';
 import type { NoteBody } from '@shared/quran/ayahNoteBody';
 import AyahPreviewSheet, { type Preview } from '@/app/quran/read/AyahPreviewSheet';
@@ -111,7 +112,7 @@ import { termSource } from '@shared/quran/balaghaTerms';
 
 /**
  * The website's home feed, as the app's (mobile/src/components/HomeFeed.tsx): the page the mushaf was left on, then the
- * app's feed in its order (shared/homeFeed.ts feedRound), skipping what this browser has seen (shared/feedSeen.ts) and loading more near the end.
+ * app's feed in its order (shared/feedPlan.ts feedRounds), skipping what this browser has seen (shared/feedSeen.ts) and loading more near the end.
  */
 
 const names: Record<number, string> = SURAH_NAMES;
@@ -934,7 +935,7 @@ function useListItems(counts: Record<string, number>, day: number | undefined, s
 /**
  * The home feed, the app's (mobile/src/components/HomeFeed.tsx Feed, owner 2026-11-19): the reader's own cards at the top (a
  * forgotten ayah that is due, today's juz, the prayer when near), then rounds, each one card from every interest picked
- * (shared/homeFeed.ts feedRound), content and questions taking turns, with a card from outside the interests when the
+ * (shared/feedPlan.ts feedRounds), content and questions taking turns, with a card from outside the interests when the
  * reader allows it, a saved item and the books now and then; more rounds as the page nears its end. What was shown before is
  * skipped (shared/feedSeen.ts), a question answered wrong comes back after a rest, and a story opened continues.
  * `only`: one interest's id, its cards alone (the chip row over the feed).
@@ -972,9 +973,9 @@ export function Feed({ only = null }: { only?: string | null } = {}) {
   const questions = useSyncExternalStore(memorizedQuestions.subscribe, memorizedQuestions.read, memorizedQuestions.server);
   const prefer = useSyncExternalStore(memorizedPrefer.subscribe, memorizedPrefer.read, memorizedPrefer.server);
   const recall = useMemo(() => (memorized && day ? recallOfDay(questions ? memorized : { all: true }, day) : undefined), [memorized, questions, day]);
-  const rounds = useMemo(() => (day ? Array.from({ length: batches }, (_, round) => feedRound(active.map(onWebsite), round, day, others.map(onWebsite))) : []), [active, others, batches, day]);
   // The questions answered wrong that are due again, as they were when the visit began.
-  const missed = useMemo(() => ({ list: readMissed(), at: Date.now() }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
+  const missed = useMemo(() => dueQuestions(readMissed()), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
+  const rounds = useMemo(() => (day ? feedRounds(active.map(onWebsite), batches, { day, due: missed, others: others.map(onWebsite) }) : []), [active, others, batches, day, missed]);
   // A tab hidden for long and shown again starts a new visit (shared/feedSeen.ts).
   useEffect(() => {
     const change = () => (document.hidden ? leftVisit() : backToVisit());
@@ -1027,7 +1028,7 @@ export function Feed({ only = null }: { only?: string | null } = {}) {
       let item: string | undefined;
       if (slot.quiz) {
         const kind = slot.kind as FeedQuizKind;
-        const seed = dueSeeds(missed.list, kind, missed.at)[at] ?? feedQuizSeed(day!, round);
+        const seed = slot.seed ?? feedQuizSeed(day!, round);
         key = `q${kind}-${seed}-${round}`;
         post = kind === OPENINGS
           ? <OpeningPost seed={seed} memorized={questions ? memorized : null} />

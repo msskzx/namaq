@@ -1,4 +1,5 @@
 import { holdsNumber, plainText, type SahihBook, type SahihHadith, type SahihHit, type SahihKitab, type SahihSlug } from '@shared/sahih';
+import { holdsTyped, waysWritten } from '@shared/quran/joinedNames';
 import type { GraphDb, SyncDb } from './db';
 
 interface HadithReport {
@@ -99,7 +100,7 @@ export function graphHadith(db: GraphDb, book: SahihSlug) {
     for (const { kitab, title, bab, heading, n } of rows) {
       if (!heading) continue;
       const text = plainText(title + ' ' + heading);
-      if (words.every(word => text.includes(word))) hits.push({ book, kitab, bab, n });
+      if (words.every(word => holdsTyped(text, word))) hits.push({ book, kitab, bab, n });
       if (hits.length === limit) break;
     }
     return hits;
@@ -110,9 +111,10 @@ export function graphHadith(db: GraphDb, book: SahihSlug) {
     if (!words.length) return [];
     return db.getAllAsync<SahihHit>(`
       SELECT book, kitab, n, bab FROM route_search
-      WHERE book = ? AND NOT EXISTS (SELECT 1 FROM json_each(?) WHERE instr(search, value) = 0)
+      WHERE book = ? AND NOT EXISTS (SELECT 1 FROM json_each(?) word
+        WHERE NOT EXISTS (SELECT 1 FROM json_each(word.value) WHERE instr(' ' || search, value) > 0))
       GROUP BY book, kitab, position, n, bab ORDER BY kitab, position LIMIT ? OFFSET ?`,
-    book, JSON.stringify(words), limit, offset);
+    book, JSON.stringify(words.map(waysWritten)), limit, offset);
   }
 
   return { index, kitab, kitabs, report, reports, section, headings, search };
