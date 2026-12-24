@@ -136,7 +136,7 @@ export function CountField({ battle, killed = false, palette }: { battle: AppBat
   ];
   return (
     <View style={{ gap: 4 }}>
-      <View style={{ gap: 26 }} accessibilityLabel={`${about}: المسلمون ${said(ours?.value)}، ${said(theirs?.value)}`}>{killed ? fields.reverse() : fields}</View>
+      <View style={{ gap: 26 }} accessibilityLabel={`${about}: المسلمون ${said(ours?.value)}، ${enemy} ${said(theirs?.value)}`}>{killed ? fields.reverse() : fields}</View>
       <View style={{ paddingHorizontal: PROSE_INSET }}>
         <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`كل نقطة ${UNIT_WORDS[unit]}`}</Text>
         <Refs refs={[ours, theirs].flatMap(value => value?.refs ?? [])} palette={palette} />

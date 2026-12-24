@@ -214,7 +214,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 144,
+  "line": 147,
   "owner": "Ending",
   "key": "onPress",
   "label": null,
@@ -233,7 +233,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 167,
+  "line": 170,
   "owner": "BattleView",
   "key": "onPress",
   "label": "صفحة الموضع",
@@ -2833,7 +2833,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 45,
+  "line": 46,
   "owner": "LifePeople",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",
@@ -2846,7 +2846,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 69,
+  "line": 70,
   "owner": "ItemRow",
   "key": "onPress",
   "label": null,
@@ -2859,7 +2859,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 69,
+  "line": 70,
   "owner": "ItemRow",
   "key": "onPress",
   "label": null,
@@ -2872,7 +2872,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 87,
+  "line": 88,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2885,7 +2885,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 87,
+  "line": 88,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2898,7 +2898,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 87,
+  "line": 88,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2911,7 +2911,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 87,
+  "line": 88,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2924,7 +2924,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 87,
+  "line": 88,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2937,7 +2937,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 121,
+  "line": 122,
   "owner": "OwnItems",
   "key": "onPress",
   "label": "‹›: ‹›",
@@ -2950,7 +2950,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 121,
+  "line": 122,
   "owner": "OwnItems",
   "key": "onPress",
   "label": "‹›: ‹›",

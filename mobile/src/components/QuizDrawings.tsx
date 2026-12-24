@@ -24,6 +24,7 @@ const DASH = '5 5';
 const LINE = 2;
 const ASKED = 46;
 const SEAL = 72;
+const SEAL_NAME = 28;
 
 function Asked({ size, palette }: { size: number; palette: Palette }) {
   return (
@@ -40,16 +41,23 @@ function Answer({ says, color, palette }: { says: string; color: string; palette
   return <Animated.View style={useMarkIn(true)}><Chip role="text" on lit tint={color} label={says} palette={palette} /></Animated.View>;
 }
 
-function Name({ slug, seals = false, palette }: { slug: string; seals?: boolean; palette: Palette }) {
-  const person = findPerson(slug)!;
-  const { seal } = personSeal(person);
-  if (seals && seal) return (
-    <View style={{ flexShrink: 1, alignItems: 'center', gap: 2 }}>
+function Name({ slug, palette }: { slug: string; palette: Palette }) {
+  return <View style={{ flexShrink: 1 }}><Chip role="text" on={false} label={personName(findPerson(slug)!)} palette={palette} /></View>;
+}
+
+const sealOf = (slug: string) => personSeal(findPerson(slug)!).seal;
+
+function SealedName({ slug, palette }: { slug: string; palette: Palette }) {
+  const shown = useMarkIn(true);
+  const seal = sealOf(slug);
+  const name = personName(findPerson(slug)!);
+  if (!seal) return <Name slug={slug} palette={palette} />;
+  return (
+    <Animated.View style={[{ flexShrink: 1, alignItems: 'center' }, shown]}>
       <TitleSeal written={seal.written} size={SEAL} palette={palette} />
-      {seal.said === personName(person) ? null : <Text style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{personName(person)}</Text>}
-    </View>
+      <View style={{ minHeight: SEAL_NAME, justifyContent: 'center' }}>{seal.said === name ? null : <Text style={{ color: palette.ink, fontSize: 14, lineHeight: 24, textAlign: 'center' }}>{name}</Text>}</View>
+    </Animated.View>
   );
-  return <View style={{ flexShrink: 1 }}><Chip role="text" on={false} label={personName(person)} palette={palette} /></View>;
 }
 
 function Thread({ solid, palette }: { solid?: string; palette: Palette }) {
@@ -64,13 +72,14 @@ function Tie({ people: [a, b], answer, palette }: Shown & { people: [string, str
   const [of, to] = [findPerson(a)!, findPerson(b)!];
   const tie = answer === undefined ? undefined : tiesGraph().ties.get(b)?.find(each => each.to === a && tieWord(each.kind, of.sex, to.sex, each.kin) === answer);
   const color = answer === undefined ? undefined : tie ? kindColor(palette, tie.kind) : palette.green;
+  const Person = answer === undefined ? Name : SealedName;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <Name slug={a} seals palette={palette} />
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: sealOf(a) || sealOf(b) ? SEAL + SEAL_NAME : undefined }}>
+      <Person slug={a} palette={palette} />
       <Thread solid={color} palette={palette} />
       {answer === undefined ? <Asked size={ASKED} palette={palette} /> : <Answer says={answer} color={color!} palette={palette} />}
       <Thread solid={color} palette={palette} />
-      <Name slug={b} seals palette={palette} />
+      <Person slug={b} palette={palette} />
     </View>
   );
 }

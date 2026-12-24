@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { ChevronDown, ChevronLeft, ChevronUp, Plus } from 'lucide-react-native';
 import { lifeLabel, lifeStop, yearsTogether, type LifeItem, type SharedItem } from '@shared/events/lifeTimeline';
-import { num } from '@shared/quran/arabicNumber';
+import { counted, num } from '@shared/quran/arabicNumber';
 import { CHAPTER_BATTLE } from '@shared/stories/chapterBattles';
 import { personSeal } from '@shared/titleSeals';
 import { byChapter, personLife } from '@/lib/life';
@@ -12,7 +12,7 @@ import type { Palette } from '@/lib/theme';
 import { DOUBT } from '@/lib/tieColours';
 import { battleWay, chapterWay, openPerson, storyWay } from '@/lib/ways';
 import Card from '@/ui/Card';
-import IconButton, { StandardButton } from '@/ui/IconButton';
+import IconButton, { ICON_BUTTON, StandardButton } from '@/ui/IconButton';
 import PictureCard from '@/ui/PictureCard';
 import SizeEase from '@/ui/SizeEase';
 import TapRow from '@/ui/TapRow';
@@ -31,6 +31,7 @@ const HALF = '48.5%';
 const NAME = { fontSize: 17, lineHeight: 26, textAlign: 'right' } as const;
 
 const nameOf = (slug: string) => personName(findPerson(slug)!);
+const doubted = (words: string, disputed = false) => (disputed ? `${words} (${DOUBT})` : words);
 
 function Seal({ slug, size, palette }: { slug: string; size: number; palette: Palette }) {
   const { seal } = personSeal(findPerson(slug)!);
@@ -43,7 +44,7 @@ export function LifePeople({ slugs, onAdd, onRemove, palette }: { slugs: readonl
       {slugs.map(slug => (
         <View key={slug} style={{ flexGrow: 1, flexBasis: '28%' }}>
           <TapRow role="link" label={`افتح ترجمة ${ofName(findPerson(slug)!)}`} onPress={() => openPerson(slug)}
-            style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 4, paddingHorizontal: 4 }}>
+            style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 4, paddingHorizontal: 4, paddingTop: personSeal(findPerson(slug)!).seal ? 0 : ICON_BUTTON.small.box }}>
             <Seal slug={slug} size={HEAD_SEAL} palette={palette} />
             <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'center' }}>{nameOf(slug)}</Text>
           </TapRow>
@@ -61,7 +62,7 @@ export function LifePeople({ slugs, onAdd, onRemove, palette }: { slugs: readonl
 
 function aboutPeople({ who, disputedBy }: SharedItem, slugs: readonly string[]) {
   const named = who.length < slugs.length ? who : disputedBy;
-  return named.map(at => nameOf(slugs[at]) + (disputedBy.includes(at) ? ` (${DOUBT})` : '')).join('، ');
+  return named.map(at => doubted(nameOf(slugs[at]), disputedBy.includes(at))).join('، ');
 }
 
 function ItemRow({ item, line, first = false, show, palette }: { item: LifeItem; line?: string; first?: boolean; show: Show; palette: Palette }) {
@@ -114,10 +115,10 @@ function OwnItems({ slug, items, show, palette }: { slug: string; items: LifeIte
   const name = nameOf(slug);
   const sealed = !!personSeal(findPerson(slug)!).seal;
   const Arrow = only ? ChevronLeft : open ? ChevronUp : ChevronDown;
-  const words = items.map(lifeLabel).join('، ');
+  const words = items.map(item => doubted(lifeLabel(item), item.disputed)).join('، ');
   return (
     <View>
-      <TapRow role={only?.open ? 'link' : 'button'} expanded={only ? undefined : open} label={`${name}: ${only ? words : `${num(items.length)} أحداث`}`}
+      <TapRow role={only?.open ? 'link' : 'button'} expanded={only ? undefined : open} label={`${name}: ${only ? words : counted(items.length, ['حدث', 'حدثان', 'أحداث', 'حدثًا'])}`}
         onPress={() => (only ? openItem(only, show) : setOpen(was => !was))} onLongPress={only && (() => show(only))} style={{ alignItems: 'center', gap: 10, minHeight: 52 }}>
         <Seal slug={slug} size={ROW_SEAL} palette={palette} />
         <Text numberOfLines={only ? undefined : 1} style={{ ...NAME, flex: 1, fontSize: 16, color: palette.muted }}>

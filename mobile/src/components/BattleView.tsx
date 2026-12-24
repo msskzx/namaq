@@ -12,6 +12,7 @@ import { CountField, Names, PROSE_INSET, Readings, Refs } from '@/components/bat
 import { BattleHero } from '@/components/Hero';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import ChapterScene from '@/components/stories/ChapterScene';
+import { useLinked } from '@/lib/linksOff';
 import { sentenceName } from '@/lib/tarajim';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { openPlace, openStoryChapter } from '@/lib/ways';
@@ -67,7 +68,8 @@ function PlaceWords({ battle, palette }: { battle: AppBattle; palette: Palette }
   const { place, kind, year } = battle;
   return (
     <View style={{ paddingHorizontal: PROSE_INSET, gap: 4 }}>
-      {place ? <Text style={{ color: palette.ink, fontSize: 21, lineHeight: 42, textAlign: 'right' }}>{place.quote?.text ?? place.name}</Text> : null}
+      {place ? <Text style={{ color: palette.muted, fontSize: 17, textAlign: 'right' }}>{place.name}</Text> : null}
+      {place?.quote ? <Text style={{ color: palette.ink, fontSize: 21, lineHeight: 42, textAlign: 'right' }}>{place.quote.text}</Text> : null}
       <Refs refs={headRefs(battle)} palette={palette} />
       <Readings values={[kind, year]} palette={palette} />
     </View>
@@ -137,10 +139,11 @@ function Roster({ title, more = 'كل الأسماء', palette, children }: { ti
 }
 
 function Ending({ battle, palette }: { battle: AppBattle; palette: Palette }) {
+  const linked = useLinked();
   const chapter = battleChapter(battle.slug);
   return (
     <View>
-      {chapter ? (
+      {chapter && linked ? (
         <TapRow role="link" onPress={() => openStoryChapter(chapter)} style={{ alignItems: 'center', minHeight: 60, paddingHorizontal: PROSE_INSET }}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 21, textAlign: 'right' }}>{`قصص ${battle.name}`}</Text>
           <ChevronLeft size={20} color={palette.muted} />

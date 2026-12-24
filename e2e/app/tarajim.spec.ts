@@ -329,6 +329,11 @@ test('his life beside another\'s shows what they shared once, and folds the rest
   await expect(page).toHaveURL(/\/battle\?slug=badr$/);
 });
 
+test('a disputed event beside another life says so, though it is the only one of its year', async ({ page }) => {
+  await open(page, '/life?slugs=aban-ibn-said,abu-masud-al-badri');
+  await expect(page.getByRole('link', { name: 'غزوة بدر (على خلاف)' })).toBeVisible();
+});
+
 // A long life stays short on the person page (owner, 2026-11-23: the Prophet's ﷺ is long): the year ruler shows one year at a
 // time (owner, 2026-12-04, #1393), so Tabuk waits for its year.
 test('a long life on the person page shows one year at a time, and its year on the ruler shows the rest', async ({ page }) => {

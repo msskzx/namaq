@@ -22,7 +22,7 @@ test('the maps list the battles with their numbers, and Badr opens with its map,
   await expect(page.getByRole('heading', { name: 'غزوة بدر', exact: true })).toBeVisible();
   await expect(page.getByText('غزوة · السنة ٢ للهجرة').filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByRole('img', { name: 'خريطة: بدر' })).toBeVisible();
-  await expect(page.getByLabel(new RegExp(`^في الميدان: المسلمون ${muslims}، ${others}`))).toBeVisible();
+  await expect(page.getByLabel(new RegExp(`^في الميدان: المسلمون ${muslims}، المشركون ${others}`))).toBeVisible();
   // The home tab stays drawn under this page, hidden from VoiceOver, and its feed shows reports from the stories and battles
   // on some days, so the report checks read only the shown page.
   await expect(shown(page.getByText('هذا جبريل آخذ برأس فرسه، عليه أداة الحرب', { exact: false }))).toBeVisible();
@@ -53,12 +53,14 @@ test('a passage shared by the battle kind and date appears once with its attribu
 });
 
 // Owner, 2026-12-24: a battle's page reads down like an illustrated article, with no card or frame around any part of it.
-for (const slug of ['badr', 'uhud', 'mutah', 'ghazwah-buwat']) {
+// Its place is named in words too: most quotes describe the place without naming it.
+for (const slug of ['badr', 'uhud', 'khandaq', 'mutah', 'ghazwah-buwat']) {
   test(`the page of ${slug} has no cards`, async ({ page }) => {
     await open(page, `/battle?slug=${slug}`);
     const battle = BATTLES.find(each => each.slug === slug)!;
     await expect(shown(page.getByRole('heading', { name: battle.name, exact: true }))).toBeVisible();
     await expect(shown(page.getByTestId('card'))).toHaveCount(0);
+    if (battle.place) await expect(shown(page.getByText(battle.place.name, { exact: true }).and(page.locator(':not(svg *)')))).toBeVisible();
     const martyrs = shown(page.getByRole('heading', { name: 'من استشهد يومئذ' }));
     await expect(martyrs).toHaveCount(battle.martyrs.length ? 1 : 0);
   });
