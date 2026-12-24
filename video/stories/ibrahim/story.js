@@ -349,9 +349,9 @@ const LAYERS = {
       hills: sheet((x) => dune(x, swell(1380, 30, 4), '#8fb39a', '#4b8580', '#f7eab6', 19, 160)),
       soil: soil(1),
       roots: roots(548, 5),
-      trunk: trunk(540, 975, GROUND + 14, 70, 14, 5),
-      ...crown(540, 975, 330, 200),
-      dates: bunches(540, 975, 330, DATES.yellow),
+      trunk: trunk(540, 1075, GROUND + 14, 70, 14, 5),
+      ...crown(540, 1075, 300, 200),
+      dates: bunches(540, 1075, 300, DATES.yellow),
     };
   },
   fruit() {
@@ -359,11 +359,11 @@ const LAYERS = {
     return {
       sky,
       land: sheet((x) => dune(x, swell(1730, 26, 2.2), '#a8623f', '#4a2530', '#ffc981', 23, 240)),
-      trunk: trunk(540, 1235, 1960, 128, 10, 9),
-      ...crown(540, 1235, 520, 300),
-      young: bunches(540, 1250, 520, DATES.young),
-      yellow: bunches(540, 1250, 520, DATES.yellow),
-      ripe: bunches(540, 1250, 520, DATES.ripe),
+      trunk: trunk(540, 1275, 1960, 128, 10, 9),
+      ...crown(540, 1275, 520, 300),
+      young: bunches(540, 1290, 520, DATES.young),
+      yellow: bunches(540, 1290, 520, DATES.yellow),
+      ripe: bunches(540, 1290, 520, DATES.ripe),
     };
   },
   cut() {
@@ -408,17 +408,17 @@ const FRAMES = {
       pen.layer('hills');
       pen.layer('soil');
       pen.layer('roots', ease((grown - 0.4) / 3.4));
-      whole(pen, 540, 975, clock, wind);
+      whole(pen, 540, 1075, clock, wind);
     });
   },
   fruit(pen, { grown, clock, wind }) {
     pen.layer('sky');
     pen.layer('land');
-    const part = sway(pen, 540, 1235, clock, wind, 0.7);
+    const part = sway(pen, 540, 1275, clock, wind, 0.7);
     pen.layer('trunk');
     part.left();
     part.right();
-    pen.within(540, 1250, 1, 1, Math.sin(clock * 0.7 + 1) * 0.008 - wind * 0.5, () => {
+    pen.within(540, 1290, 1, 1, Math.sin(clock * 0.7 + 1) * 0.008 - wind * 0.5, () => {
       pen.layer('young');
       pen.layer('yellow', ease((grown - 1.5) / 3));
       pen.layer('ripe', ease((grown - 5.5) / 3.5));

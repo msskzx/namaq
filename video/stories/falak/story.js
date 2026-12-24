@@ -211,10 +211,10 @@ const PHASES = Array.from({ length: 9 }, (_, i) => {
   const a = Math.PI * (0.06 + (0.88 * i) / 8);
   return [540 + Math.cos(a) * 430, 1290 - Math.sin(a) * 340, 46 + 16 * Math.sin(a), 0.07 + (0.86 * i) / 8];
 });
-const SPIN = [540, 1450],
+const SPIN = [540, 1420],
   RINGS = [
-    405,
-    262,
+    345,
+    218,
   ];
 const LAYERS = {
   ground() {
@@ -453,7 +453,7 @@ const FRAMES = {
     pen.layer('sky');
     pen.layer('stars', 0.75 + 0.25 * Math.sin(clock * 0.8));
     pen.layer('rings');
-    const s = -0.7 - grown * 0.12,
+    const s = 3.1 - grown * 0.12,
       m = 2.2 - grown * 0.2,
       [big, small] = RINGS;
     pen.glow(SPIN[0] + Math.cos(s) * (big + 6), SPIN[1] + Math.sin(s) * (big + 6), 300, [[255, 214, 130], [240, 170, 90], [200, 120, 80]], [0.45, 0.15, 0], [0, 0.45, 1]);
