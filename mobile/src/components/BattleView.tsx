@@ -10,10 +10,12 @@ import { battleChapter } from '@shared/stories/chapterBattles';
 import BattleMap, { MAP_ASPECT } from '@/components/battles/BattleMap';
 import { CountField, Names, PROSE_INSET, Readings, Refs } from '@/components/battles/BattleParts';
 import { BattleHero } from '@/components/Hero';
+import { FEATURE_ICON } from '@/components/featureIcons';
 import ChapterScene from '@/components/stories/ChapterScene';
 import { sentenceName } from '@/lib/tarajim';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
-import { openStoryChapter } from '@/lib/ways';
+import { openPlace, openStoryChapter } from '@/lib/ways';
+import Button from '@/ui/Button';
 import { PassageMenu, PassageSave, PassageShare, ShareHead } from '@/ui/CardShare';
 import { FadeEdge } from '@/ui/FadeCut';
 import { HeightFold } from '@/ui/Fold';
@@ -162,6 +164,7 @@ export function BattleView({ battle, palette, page = false, brief = false }: { b
     <View style={{ gap: PART_GAP }}>
       <View style={{ gap: 18, ...(page ? { marginTop: -PAGE_GUTTER } : null) }}>
         <Opening battle={battle} bleed={bleed} palette={palette} />
+        {page && battle.place ? <View style={{ alignItems: 'flex-start', paddingHorizontal: PROSE_INSET }}><Button label="صفحة الموضع" Icon={FEATURE_ICON.place} onPress={() => openPlace(battle.place!.name)} /></View> : null}
         {page ? <BattleHero slug={battle.slug} palette={palette} /> : null}
       </View>
       {brief ? null : <>

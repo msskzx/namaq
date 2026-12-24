@@ -23,6 +23,7 @@ flowchart RL
 - [البحث](search.md)
 - [قصص السيرة](stories.md)
 - [القرآن](quran.md)
+- [صفحة الموضع](place.md)
 
 ## What it opens
 

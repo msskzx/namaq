@@ -7,7 +7,8 @@ flowchart RL
   me["الغزوة"]
   style me stroke-width:3px
   me -- "…" --> out0["باب من قصص السيرة"]
-  me -- "…" --> out1["الترجمة"]
+  me -- "صفحة الموضع" --> out1["صفحة الموضع"]
+  me -- "…" --> out2["الترجمة"]
   me -.-> sheet0{{"MoreMenu"}}
   me -.-> sheet1{{"PassageMenu"}}
 ```
@@ -26,6 +27,7 @@ flowchart RL
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [الغزوات والمعارك](atlas.md)
+- [صفحة الموضع](place.md)
 - [قصص السيرة](stories.md)
 - [باب من قصص السيرة](story-chapter.md)
 - [شبكة الصلات](between.md)
@@ -35,7 +37,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Ending` | (onPress) | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:142](../../mobile/src/components/BattleView.tsx#L142) |
+| `Ending` | (onPress) | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:144](../../mobile/src/components/BattleView.tsx#L144) |
+| `BattleView` | صفحة الموضع | [صفحة الموضع](place.md) | [components/BattleView.tsx:167](../../mobile/src/components/BattleView.tsx#L167) |
 | `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:181](../../mobile/src/components/battles/BattleParts.tsx#L181) |
 
 ## Sheets

@@ -3,6 +3,4 @@ export const CHAPTER_BATTLE: Record<string, string> = {
   'غزوة خيبر': 'khaybar', 'غزوة مؤتة': 'mutah', 'فتح مكة': 'fath-makkah', 'غزوة حنين': 'hunayn', 'غزوة الطائف': 'taif', 'غزوة تبوك': 'tabuk',
 };
 
-const chapters = new Map(Object.entries(CHAPTER_BATTLE).map(([chapter, battle]) => [battle, chapter]));
-
-export const battleChapter = (battle: string): string | undefined => chapters.get(battle);
+export const battleChapter = (slug: string) => Object.keys(CHAPTER_BATTLE).find(name => CHAPTER_BATTLE[name] === slug);

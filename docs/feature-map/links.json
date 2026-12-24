@@ -214,13 +214,32 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 142,
+  "line": 144,
   "owner": "Ending",
   "key": "onPress",
   "label": null,
   "how": "inTab",
   "route": "/story-chapter",
   "opens": "باب من قصص السيرة",
+  "on": [
+   "الرئيسية",
+   "الغزوة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/BattleView.tsx",
+  "line": 167,
+  "owner": "BattleView",
+  "key": "onPress",
+  "label": "صفحة الموضع",
+  "how": "inTab",
+  "route": "/place",
+  "opens": "صفحة الموضع",
   "on": [
    "الرئيسية",
    "الغزوة",
@@ -4176,6 +4195,7 @@
   "on": [
    "الرئيسية",
    "كل التراجم",
+   "صفحة الموضع",
    "البحث",
    "سؤال من البحث",
    "عادت إليك",
@@ -5283,6 +5303,84 @@
   ]
  },
  {
+  "file": "mobile/src/screens/place.tsx",
+  "line": 54,
+  "owner": "BattleParts",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/place.tsx",
+  "line": 59,
+  "owner": "BattleParts",
+  "key": "onPress",
+  "label": "كل قصص ‹›",
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/place.tsx",
+  "line": 59,
+  "owner": "BattleParts",
+  "key": "onPress",
+  "label": "كل قصص ‹›",
+  "how": "inTab",
+  "route": "/story-chapter",
+  "opens": "باب من قصص السيرة",
+  "on": [
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/place.tsx",
+  "line": 65,
+  "owner": "BattleParts",
+  "key": "onPress",
+  "label": "كل من استشهد في ‹›",
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/place.tsx",
+  "line": 104,
+  "owner": "PlaceScreen",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/place.tsx",
+  "line": 110,
+  "owner": "PlaceScreen",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "صفحة الموضع"
+  ]
+ },
+ {
   "file": "mobile/src/screens/prophets/slug.tsx",
   "line": 8,
   "owner": "ProphetScreen",
@@ -5806,6 +5904,7 @@
    "كل التراجم",
    "آيات في الشخص",
    "الترجمة",
+   "صفحة الموضع",
    "سياسة الخصوصية",
    "قصص الأنبياء",
    "قصة النبي",
@@ -5880,6 +5979,7 @@
    "كل التراجم",
    "آيات في الشخص",
    "الترجمة",
+   "صفحة الموضع",
    "سياسة الخصوصية",
    "قصص الأنبياء",
    "قصة النبي",
@@ -5954,6 +6054,7 @@
    "كل التراجم",
    "آيات في الشخص",
    "الترجمة",
+   "صفحة الموضع",
    "سياسة الخصوصية",
    "قصص الأنبياء",
    "قصة النبي",
