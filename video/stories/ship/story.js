@@ -117,7 +117,7 @@ const heaven = (top, bottom, worn, low = LEVEL) =>
   }, worn);
 const WIDE = 1400;
 const swell = (y, tall, C, seed, foam = '#efe5cd') =>
-  painted(WIDE, H - y + 80, 160, 80 - y, (x) => {
+  painted(WIDE, H - y + 140, 160, 80 - y, (x) => {
     const r = rng(seed),
       P = [];
     const n = Math.round(1500 / (tall * 5.2)),
@@ -129,7 +129,7 @@ const swell = (y, tall, C, seed, foam = '#efe5cd') =>
         P.push([a + u * step, y - tall * Math.pow(Math.sin(Math.PI * u), 0.8) * (0.8 + 0.3 * Math.sin(i * 2.3 + seed))]);
       }
     }
-    fill(x, [...P, [1300, H + 20], [-200, H + 20]], C[0], { to: C[1], edge: 0 });
+    fill(x, [...P, [1300, H + 80], [-200, H + 80]], C[0], { to: C[1], edge: 0 });
     line(x, P, 7, foam, 0.9);
     line(x, P.map(([a, b]) => [a, b + 15]), 3, foam, 0.55);
     for (let i = 0; i < n; i++)

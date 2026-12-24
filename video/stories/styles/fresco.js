@@ -1,8 +1,8 @@
 const LIME = '#ece0c8',
   CONTOUR = '#4a2a20';
-/** Cloudy values from 0 to 1 over the whole picture, at half size. */
+/** Cloudy values from 0 to 1 over a picture two screens wide, at half size, so no layer shows them mirrored or seamed. */
 const clouds = (seed, cell, octaves = 4) => {
-  const w = W / 2,
+  const w = W,
     h = H / 2,
     F = new Float32Array(w * h),
     r = rng(seed);
@@ -44,7 +44,7 @@ function fresco(x, worn = 1) {
     for (let i = 0; i < w; i++) {
       const o = (j * w + i) * 4;
       if (!d[o + 3]) continue;
-      const k = (((j % H) >> 1) * W) / 2 + ((i < W ? i : 2 * W - 1 - i) >> 1),
+      const k = ((j % H) >> 1) * W + Math.min(i >> 1, W - 1),
         wash = (WASH[k] - 0.5) * 0.34 + (RUB[k] - 0.5) * 0.22 + (r() - 0.5) * 0.07,
         thin = cl((RUB[k] - 0.57) * 3.2) * 0.42 * worn;
       for (let c = 0; c < 3; c++) d[o + c] = lerp(d[o + c] * (1 + wash), L[c], thin);
