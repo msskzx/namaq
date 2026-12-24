@@ -235,6 +235,8 @@ timeline), رتّب, من شهدها؟ / من أمير السرية؟, فيمَ 
 
 - Audio: a play button on the ayah cards instead of a card of its own.
 - Qibla: already on the prayer card.
+- «قصص الأنبياء»: its question «في قصة مَن هذه الآيات؟» opens the story; its cards wait until every prophet's story is told from Ibn Kathir
+  (`LATER_CARDS`), because the old cards draw events we named ourselves.
 - Search, share and videos, settings, «ما أحفظه», «اهتماماتي»: tools, not content.
 - Party quizzes: played with others, not from the feed.
 - «الآيات» (the list of surahs and their ayat on the Quran tab): an index into the ayah page, which has its own cards («افتح صفحة الآية»).

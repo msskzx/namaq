@@ -15,7 +15,7 @@ import { storyChapterList } from './stories';
 import { personLine, personName, searchPeople } from './tarajim';
 import { hadithDirectory } from '@shared/hadith/directory';
 import { ayahOf, surahNames } from './branches';
-import { nowPage } from './later';
+import { PROPHET_EVENTS } from './later';
 import { plainName } from '@shared/quran/balaghaTerms';
 import { termsMatching } from '@shared/hadith/bayquniyya';
 import { qiraatWordsFound } from '@shared/quran/qiraatPlaces';
@@ -118,7 +118,7 @@ const MORE: { kind: AppKind; find: (query: string) => AppHit[] }[] = [
 export function searchApp(query: string, keep: (kind: AppKind) => boolean = () => true): AppGroup[] {
   const typed = query.trim();
   if (!typed) return [];
-  const groups: AppGroup[] = searchAll(appSources(), typed).filter(group => keep(group.kind) && (group.kind !== 'event' || nowPage('/prophets')));
+  const groups: AppGroup[] = searchAll(appSources(), typed).filter(group => keep(group.kind) && (group.kind !== 'event' || PROPHET_EVENTS));
   const more = MORE.filter(each => keep(each.kind)).map(each => ({ kind: each.kind, hits: each.find(typed) }));
   return [...groups, ...more.filter(group => group.hits.length)].sort((a, b) => APP_ORDER.indexOf(a.kind) - APP_ORDER.indexOf(b.kind));
 }
