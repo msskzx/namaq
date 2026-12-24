@@ -36,9 +36,9 @@ The pilot did not authorize publication.
 
 ### Reader inventory before the pilot
 
-The [inventory](../../scripts/graph/evaluation/readerInventory.ts) lists 33 manifest builders and 667 outputs. It groups repeated paths such as Mushaf pages under the existing registry patterns. It found 93 importing files in mobile/src and shared across 60 of 76 file groups. It records literal imports, declared build dependencies and content tables. Dynamic downloads and indirect callers need separate checks. An empty import list never authorizes deletion.
+The [inventory](../../scripts/graph/evaluation/readerInventory.ts) listed 33 manifest builders and 667 outputs before migration. For current inputs and outputs, run the inventory above against [the build manifest](../../data/build-manifest.json). It groups repeated paths such as Mushaf pages under the existing registry patterns. It found 93 importing files in mobile/src and shared across 60 of 76 file groups. It records literal imports, declared build dependencies and content tables. Dynamic downloads and indirect callers need separate checks. An empty import list never authorizes deletion.
 
-| Path today | What to preserve or move |
+| Path before migration | What to preserve or move |
 | --- | --- |
 | [Startup](../../mobile/src/lib/appData.ts) and [phone writer](../../scripts/app/buildPhone.ts) | Nine files supply tafsir, mutashabih, trees, branch verdicts, Ibn Rajab, stories, people, life and links. Replace each asset read with a graph query. Trees use three tables. |
 | [Native database](../../mobile/src/lib/phoneDb.native.ts) | Startup checks the person count in the background. Replace that check when the schema changes. Opening this file today proves nothing about the data shown on screen. Keep verified asset installation and personal storage separate. |
@@ -101,7 +101,7 @@ Each writer serializes the same selection and reopens its output for comparison.
 
 ### 1. Record what readers actually ask for
 
-- [x] Run the [reader inventory](../../scripts/graph/evaluation/readerInventory.ts). It lists 33 builders, 667 outputs, 76 grouped paths and nine inputs to phone content tables. Retain the dependencies above until their last callers move.
+- [x] Run the [reader inventory](../../scripts/graph/evaluation/readerInventory.ts). See the [pre-migration results](#reader-inventory-before-the-pilot).
 - [x] Compare the reopened Preview against phone outputs from an isolated archive of main at `2dbc8949a`. The [offline report](graph-migration/offline.md) lists the queries, answer checks, reader limits and exceptions. The coverage baseline at `6ca2feff1` has identical dashboard inputs.
 - [x] Record the observed differences and their sources in [review](graph-migration/review.md). Keep the two reproduced UI failures separate from the dashboard corrections. Recheck saved routes and on-device behavior during migration.
 

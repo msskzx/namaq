@@ -296,25 +296,23 @@ one that just got a source. After adding sources, `npm run graph:validate -- --o
 any new value is unlisted. On 2026-12-19: 114 battle values, 22 event values, 0 utterance values, 1 LEGACY assertion,
 536 person sex values.
 
-`model:check` also fails a `REVEALED_ABOUT` or `ABOUT_AYAH` tie whose ayah is not `surah:ayah` of the mushaf (the surah's count in `shared/data/quran/surahs.json`); all 54 ties passed when it was added (2026-12-12). Since step 7 `data:check` covers the same rule (`assertion_ayah`), so this copy leaves `model:check` in the next PR that removes its link rules.
-
 **The ayah is an entity** (data plan step 7, 2026-12-19), keyed `surah:ayah`. The database gets one `ayah` row for each
 of the mushaf's 6,236 ayat (`mushafAyat()` in `src/lib/model/checkInputs.ts`, from the ayah counts in
 `shared/data/quran/surahs.json`; no file per ayah, since the key is the whole entity and its text stays in the mushaf
-files). Every tie to an ayah has a foreign key to it: a `REVEALED_ABOUT` or `ABOUT_AYAH` assertion (`assertion_ayah`,
-54 today) and each end of an ayah range a catalog event names (`event_ayah`, 86 ends). A tie to an ayah the mushaf does
-not have fails `data:check`. Later ties (Ibn Kathir's «نزلت في», quoted ayat in book text, saved ayat) use the same key.
+files). Every tie to an ayah has a foreign key to it: a `REVEALED_ABOUT` or `ABOUT_AYAH` assertion (`assertion_ayah`)
+and each end of an ayah range a catalog event names (`event_ayah`). A tie to an ayah the mushaf does
+not have fails `npm run graph:validate -- --only=integrity`. Later ties (Ibn Kathir's «نزلت في», quoted ayat in book text, saved ayat) use the same key.
 `checkedEntities()` in the same file gathers every entity the check needs, for both `scripts/data/check.ts` and its test.
 
 **Battles, events and places** (data plan step 5, PR 2) have rows too: a `place` row per record in
 `data/entities/places`, `event_place` for a battle's place key, and `event_person` for each person a battle file names
 (role = the entry's relation, `PARTICIPATED_IN` or `ABSENT_FROM`, so an absence never reads as attendance) or a story names
-among its people (role `STORY`). A battle at no place record, or a battle or story person with no person record, fails `data:check`; these three rules left `catalog:validate`. A
-model participation naming no battle or event already fails through `identification.event`.
+among its people (role `STORY`). The integrity check rejects missing place and person records.
+The key on `identification.event` rejects a participation that names no known battle or event.
 
 **A fact about a battle or event** (step 6b) is a model assertion on the words of a book: `event.year`, `event.month`,
 `event.day`, `event.kind`, `event.place`, `event.force.*`, `event.killed.*` and `event.captives.others`, each resting on
-statements that name who said it. The rules `model:check` holds:
+statements that name who said it. The model checks the following rules.
 
 - Each statement a fact rests on says it: the fact's own words (or its place, or its year's heading) stand inside the
   statement, or inside one of the same report that it runs on with. So no one is credited with what he did not say.
@@ -325,12 +323,12 @@ statements that name who said it. The rules `model:check` holds:
   «من عناوين المحققين».
 - A kind is stated only where the quote says «غزوة» or «سرية».
 - Readings that differ are sibling assertions. One value is accepted and each other is `DISPUTED`; two accepted values
-  fail `data:check` (view `undecided_fact`). `rejectedBy` names the statements in which the book's author sets a reading
+  fail the integrity check (view `undecided_fact`). `rejectedBy` names the statements in which the book's author sets a reading
   aside in his own words.
 
 The view `event_fact` holds them, and `src/lib/model/eventFacts.ts` gives each reader (battle page, stories, «حياته»)
 the value, its quotes as printed and its rivals. The entity file keeps what no quote says yet, never a fact the model
-states (`catalog:validate` refuses both). Its `readings` hold our one-line summary of a rival, naming the assertions it
+states (the catalog check refuses both). Its `readings` hold our one-line summary of a rival, naming the assertions it
 sums up; a rival with no summary shows the book's words.
 
 **A battle's place** (data plan step 5, PR 3) is an `event.place` assertion, or, where no sentence ties it yet, its place
@@ -340,9 +338,9 @@ the place record's name. A tie with no sentence yet is `legacy-unreviewed` and o
 place key is listed as «battle with no place». In the app, `place.tied` says the tie has a sentence, whose quote comes
 first in `place.refs`; the quiz asks «أين كانت ...؟» only for a tied place.
 
-**A battle's roster** (data plan step 5, PR 4) names only people a quote places there. Since step 6 the
-build database decides who: `openDatabase` (`src/lib/model/database.ts`) is the same database `data:check` fills, and
-its view `model_attendance` holds every `PARTICIPATED_IN` assertion in `data/works` whose subject and object are
+**A battle's roster** names only people a quote places there. [graphRoster](../scripts/graph/assembly/graphRoster.ts)
+loads graph relations and evidence into memory and applies the [same views](../src/lib/model/battleViews.ts)
+as the catalog integrity check. The view `model_attendance` holds every `PARTICIPATED_IN` assertion in `data/works` whose subject and object are
 identified (al-Dhahabi's «شهد بدرًا» and the like), leaving out `DISPUTED` and `REJECTED` ones. The view `battle_roster`
 is that, plus cited battle-file entries and named lists (`named_in`), plus `DISPUTED` attendances. When the sources disagree, the roster
 states both and favours neither (owner, 2026-12-20). A pair is `disputed` («على خلاف» on its chip; each report shows on the person's page)
@@ -379,7 +377,7 @@ was killed (Ikrimah at Ajnadayn or al-Yarmuk) are marked `DISPUTED` in the model
 Sahih report, whose number a CHECK holds), `story_person` (a person the story names, on a claim or on the report whose
 moment names them; `speaks` for a turn's speaker) and `story_ayah` (one row per ayah of a recited or revealed range, with
 the person it was revealed about). A range that runs backwards becomes one `from..to` row that no ayah matches, so
-`data:check` refuses it. The validation view `link_end` gives each link from both ends. On the phone,
+The integrity check rejects it. The validation view `link_end` gives each link from both ends. On the phone,
 [links.ts](../mobile/src/lib/links.ts) builds both directions from the selected stories.
 
 **Person ties** (data plan step 6, PR 3): the view `person_tie` is each stated kin tie (`CHILD_OF`, `SIBLING_OF`,
@@ -402,7 +400,7 @@ entry), and `assertion_quote` gives each assertion's spans, its own or its state
 every shown row with no source text it can open: a roster name whose claims have no quoted citation and no other
 source, a person tie no sentence states (for a marriage, sibling or cousin tie the other side's sentence counts), a
 story person whose only claims have no quoted citation. A list entry, a report and a hadith count as text we hold.
-`data:check` refuses each one, and so does every build that opens the database. The check asks that a text exists,
+The integrity check rejects each one. The check asks that a text exists,
 not that it supports the row; reading that is the data pass.
 
 A catalog entry marked `legacy-unreviewed` is no source. `storyPersonSources` (`src/lib/model/checkInputs.ts`) is the
@@ -420,27 +418,28 @@ The [phone build guide](../scripts/graph/APP.md) explains when to update `data/g
 
 **The phone database** comes from `npm run graph:build -- --target=phone --offline`. This builds the graph and selects
 Preview revisions for [one SQLite file](../scripts/app/buildPhone.ts). When the research package is already current,
-`npm run graph:export -- --target=phone --writer=sqlite --build=current` runs just the selection and phone build. Metro copies `.cache/graph/phone/namaq.db` into
+`npm run graph:export -- --target=phone --writer=sqlite --build=current` repeats selection and replaces the same phone database without comparing it to the committed lock. Metro copies `.cache/graph/phone/namaq.db` into
 the bundle. Restart Metro after a rebuild. The app opens the content database read-only. Personal data lives separately.
 
-The graph writer checks the selected entities, facts, relationships and supporting evidence after reopening
-the database. It verifies the People presentation before replacing the previous file. The catalog build
-database still serves the remaining builders. It is never packaged as a second phone database.
+The writer reads the selected graph back and compares its checksum. Before replacement, a separate
+[verifier](../scripts/app/verifyPhone.ts) opens the candidate read-only and checks the graph tables,
+phone readers, search indexes and quiz pools. Catalog validation and research comparisons use an
+in-memory database.
 
-The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
-The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
+Run `npm run graph:validate` for the glossary, model, catalog, integrity and graph checks.
+The integrity check uses keys to catch many of the same errors as the model check, including an unknown span (mention parent, statement, turn, frame, isnad, voice basis,
 chain mode, marker and tahwil, assertion value, `decadeFrom`, kin word, sharh and event basis), unknown mention (turn
 speaker and addressee, chain narrator, report origin, identification, assertion subject and object), unknown statement
 and report, a report naming another unit, a scene quoted in an unknown turn, an unknown event, an unknown sharh or event
-link unit, a duplicate id in a unit, a duplicate sharh link, an edition with two witnesses, an ayah that is not in the mushaf. The agent key is new:
-`model:check` never asked that an identified person have a record (owner, 2026-12-01: a tie joins only people who both
+link unit, a duplicate id in a unit, a duplicate sharh link, an edition with two witnesses, an ayah that is not in the mushaf. The agent key also requires
+a record for each identified person (owner, 2026-12-01: a tie joins only people who both
 have records; a missing record is fixed by adding it, and a record is a name, not a profile page).
 
 ## Built files
 
 A builder that has moved onto the pipeline is listed in `scripts/build/builders.ts` as a function that returns its
 files, and writes them through `writeBuild` (`scripts/build/manifest.ts`). That also records, in
-`data/build-manifest.json` under the builder's npm script, the sha256 of every outside input it read through
+`data/build-manifest.json` under the artifact name, the sha256 of every outside input it read through
 `scripts/inputs/pinned.ts`, of the repo data files it names, and of each file it wrote.
 
 `scripts/build/manifest.test.ts` judges a file stale the standard way for generated files kept in the repo: it reruns
@@ -508,15 +507,15 @@ through [poolReader.ts](../shared/quiz/poolReader.ts). See the [first question c
 
 ### Imported data and downloaded books
 
-`scripts/build/appFiles.ts` lists the data files the app imports or downloads and what makes it: a builder (`built`, the npm
-script), the owner's review presses applied by a script (`reviewed`; the press log stays local, so the committed file is
-the record), or a file kept by hand (`authored`, with the reason). A file counts when the app's own code reaches it
-through imports (`appImports` in `scripts/ci/testScope.mjs`), or when the app downloads it as a book (`data/books`,
-`data/hadith/sahih`, see `bookFile` in `shared/books.ts`). `scripts/build/appFiles.test.ts` fails on a file the app
-reads that the list does not name, on an entry that matches no file, and on a builder or review script that
-`package.json` lacks. Data written in TypeScript (`shared/adhkar.ts`, `shared/quran/surahOrder.ts`) is not covered:
-no rule tells it apart from code. This is step 1a of the data plan; step 1b puts each listed builder on the manifest
-above, family by family.
+[APP_FILES](../scripts/build/appFiles.ts) lists imported data and downloadable books. Each entry names
+a builder, a review script or the reason an editor maintains the file by hand. The review logs stay local.
+
+[The registry test](../scripts/build/appFiles.test.ts) follows imports through `appImports` and adds
+the downloads that [bookFile](../shared/books.ts) maps to `data/books/`. It checks both directions.
+Every file needs an entry and each entry must match a file. The test looks up builders in the
+[artifact registry](../scripts/build/artifacts.ts) or the root and mobile npm scripts. It checks
+review scripts against the root package. The inventory cannot distinguish data written in TypeScript
+from other code.
 
 ## The Sahihayn text
 
