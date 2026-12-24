@@ -14,11 +14,12 @@ export const WORD_SIZE = 13;
 const ROW_FAN = 124;
 const READABLE_W = 120;
 const LOOSE_W = 132;
-const LINK = 150;
+export type Spacing = { w: number; gapX: number; gapY: number; link: number; enough?: number };
+const PAGE: Spacing = { w: LOOSE_W, gapX: 90, gapY: 52, link: 150 };
 
 type Place = Box;
 
-export function layout(nodes: readonly string[], steps: readonly Step[], first: string, width: number, tall: (slug: string) => number) {
+export function layout(nodes: readonly string[], steps: readonly Step[], first: string, width: number, tall: (slug: string) => number, spacing = PAGE) {
   const depth = new Map<string, number>([[first, 0]]);
   for (let changed = true; changed;) {
     changed = false;
@@ -53,9 +54,9 @@ export function layout(nodes: readonly string[], steps: readonly Step[], first: 
   const sideways = steps.some(step => depth.get(step.from) === depth.get(step.to));
   const fits = !apart && !sideways && [...xs.values()].every(at => at.w >= READABLE_W);
   const pairs = steps.map(step => ({ a: step.from, b: step.to }));
-  const { at, relaxed } = arrange(nodes, pairs, place, fits, { w: LOOSE_W, h: NODE_H, width, link: LINK });
+  const { at, relaxed } = arrange(nodes, pairs, place, fits, { ...spacing, h: NODE_H, width });
   if (relaxed) {
-    const loose = new Map<string, Place>(nodes.map(node => [node, { ...at.get(node)!, w: LOOSE_W, h: Math.max(NODE_H, tall(node)) }]));
+    const loose = new Map<string, Place>(nodes.map(node => [node, { ...at.get(node)!, w: spacing.w, h: Math.max(NODE_H, tall(node)) }]));
     return { place: loose, height: Math.max(...[...loose.values()].map(p => p.y + p.h / 2)) + 8, upright: false, fanned: () => false };
   }
   return { place, height: top.get(lastRow)! + half(lastRow) + 8, upright: true, fanned: (step: Step) => depth.get(step.from) !== depth.get(step.to) && crowded.has(Math.min(depth.get(step.from)!, depth.get(step.to)!)) };

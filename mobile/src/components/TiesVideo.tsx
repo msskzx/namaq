@@ -6,18 +6,22 @@ import { num } from '@shared/quran/arabicNumber';
 import { picksOf } from '@shared/quiz/choiceKinds';
 import { sentList } from '@shared/quiz/orderList';
 import { FILM_SPEEDS } from '@shared/video/hadithFilm';
-import { tiesVideoPage } from '@shared/video/tiesVideo';
+import { tiesVideoPage, type TiesFilm } from '@shared/video/tiesVideo';
 import Button from '@/ui/Button';
 import CycleChip from '@/ui/CycleChip';
 import IconButton from '@/ui/IconButton';
+import LoadingDots from '@/ui/LoadingDots';
 import OrderTray from '@/ui/OrderTray';
 import { Text } from '@/ui/Text';
+import { useLater } from '@/lib/hooks/useLater';
+import { useOnChange } from '@/lib/hooks/useOnChange';
 import { logoUrl } from '@/lib/logo';
 import { personName, PROPHET, tiesGraph } from '@/lib/tarajim';
 import { UI_FONT, type Palette } from '@/lib/theme';
 import { filmOrder, tiesFilm } from '@/lib/tiesFilm';
 import VideoSheet from './VideoSheet';
 
+type Made = { film: TiesFilm | null; hides: boolean };
 type Speed = (typeof FILM_SPEEDS)[number];
 
 export default function TiesVideo({ picked, options, onClose, palette }: { picked: string[]; options: JoinOptions; onClose: () => void; palette: Palette }) {
@@ -25,7 +29,16 @@ export default function TiesVideo({ picked, options, onClose, palette }: { picke
   const [ordering, setOrdering] = useState(false);
   const [hop, setHop] = useState(options.hop);
   const [speed, setSpeed] = useState<Speed>(1);
-  const { film, brought } = useMemo(() => tiesFilm(order, { ...options, hop }, palette), [order, options, hop, palette]);
+  const [made, setMade] = useState<Made | null>(null);
+  const work = useLater();
+  useOnChange([order, options, hop, palette], () => {
+    setMade(null);
+    work.afterPaint(() => {
+      const { film, brought } = tiesFilm(order, { ...options, hop }, palette);
+      setMade({ film, hides: hop && !film && brought.length > 0 && !!tiesFilm(order, { ...options, hop: false }, palette).film });
+    });
+  });
+  const film = made?.film ?? null;
   const page = useMemo(() => (film && !ordering ? tiesVideoPage({
     film, speed,
     look: { paper: palette.paper, card: palette.card, ink: palette.ink, muted: palette.muted, rule: palette.rule, ui: `"${UI_FONT}"`, logo: logoUrl(palette.ink) },
@@ -34,7 +47,6 @@ export default function TiesVideo({ picked, options, onClose, palette }: { picke
   const first = order[0] === PROPHET ? 1 : 0;
   const moved = order.slice(first);
   const rows = moved.map((slug, i) => ({ value: String(i + first + 1), labelArabic: names.get(slug)! }));
-  const hides = useMemo(() => hop && !film && brought.length > 0 && !!tiesFilm(order, { ...options, hop: false }, palette).film, [hop, film, brought, order, options, palette]);
 
   const tray = (
     <View style={{ flex: 1, paddingTop: 12 }}>
@@ -49,12 +61,18 @@ export default function TiesVideo({ picked, options, onClose, palette }: { picke
       <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'center' }}>
         في الرسم أشخاص أكثر مما يتسع له الفيديو بخط مقروء.
       </Text>
-      {hides
+      {made?.hides
         ? <Button variant="primary" label="أخفِ من أضافهم الرسم للوصل" onPress={() => setHop(false)} />
         : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center' }}>أزل بعضهم من الصفحة ثم أعد المشاركة.</Text>}
     </View>
   );
-  return <VideoSheet page={page} instead={ordering ? tray : film ? undefined : tooMany} onClose={onClose} palette={palette} tools={<>
+  const preparing = (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16 }}>
+      <LoadingDots label="جارٍ تجهيز الفيديو" />
+      <Text style={{ color: palette.muted, fontSize: 15 }}>جارٍ تجهيز الفيديو</Text>
+    </View>
+  );
+  return <VideoSheet page={page} instead={ordering ? tray : !made ? preparing : film ? undefined : tooMany} onClose={onClose} palette={palette} tools={<>
     {moved.length > 1 && <IconButton name="الترتيب" Icon={ArrowUpDown} label="رتّب ظهور الأشخاص" onPress={() => setOrdering(true)} tone="ink" />}
     <CycleChip label={`سرعة الفيديو ${num(speed)}×`} text={`${num(speed)}×`} onPress={() => setSpeed(FILM_SPEEDS[(FILM_SPEEDS.indexOf(speed) + 1) % FILM_SPEEDS.length])} palette={palette} />
   </>} />;
