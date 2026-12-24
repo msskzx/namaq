@@ -26,7 +26,7 @@ const said = (value:string) => value==='-'?[]:[value];
 function oursFor(kind:LeadKind,fact:Fact) {
   if (kind==='class') return fact.relation==='CLASS'?said(fact.value):[];
   if (kind==='place') return PLACE_RELATION.test(fact.relation)?said(fact.value):said(fact.place);
-  if (kind==='event') return /^REVEALED_(?:DURING|WHEN|AT)$/.test(fact.relation)?[...said(fact.value),...said(fact.when)]:said(fact.when);
+  if (kind==='event') return /^REVEALED_(?:DURING|WHEN|AT|ABOUT_EVENT)$/.test(fact.relation)?[...said(fact.value),...said(fact.when)]:said(fact.when);
   if (kind==='except') return /^(?:EXCEPT|CLASS|REVEALED_AT|REVEALED_WHEN|REVEALED_DURING)$/.test(fact.relation)?said(fact.relation):[];
   return fact.relation==='REVEALED_ABOUT'?said(fact.value):[];
 }

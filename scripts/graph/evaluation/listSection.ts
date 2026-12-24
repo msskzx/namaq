@@ -37,12 +37,16 @@ export function readParagraphs(text:string):Omit<Paragraph,'ayat'>[] {
 const surahWords = surahs.map(surah => normalizeWord(surah.name));
 const latin = (text:string) => text.replace(/[٠-٩]/gu,digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
 
-export function ayatOf(subject:string):string[] {
-  const text = latin(subject).replace(/^\?/,'');
-  const named = /^(\p{L}[\p{L}\p{M} ]*) (\d+(?:-\d+)?)$/u.exec(text);
-  if (named) {
-    const surah = surahWords.indexOf(normalizeWord(named[1]!))+1;
-    return surah ? ayatIn(`${surah}:${named[2]}`)??[] : [];
+type Find = ReturnType<typeof ayahFinder>;
+
+export function ayatOf(subject:string,find:Find):string[] {
+  const text = latin(subject).replace(/^\?/,'').replace(/ *- */gu,'-');
+  if (/^[{﴿]/u.test(text)) return quotedAyat(text,find);
+  const [,word,name,ayat] = /^(?:(سورة|آية) )?(\p{L}[\p{L}\p{M} ]*?)(?::? (\d+(?:-\d+)?))?$/u.exec(text)??[];
+  if (name&&(ayat||word==='سورة')) {
+    const surah = surahWords.indexOf(normalizeWord(name))+1;
+    if (!surah) return [];
+    return ayat ? ayatIn(`${surah}:${ayat}`)??[] : [`${surah}`];
   }
   if (!/^[\d:;,-]+$/.test(text)) return [];
   let surah = '';
@@ -53,15 +57,15 @@ export function ayatOf(subject:string):string[] {
   });
 }
 
-export function readFacts(text:string):Fact[] {
+export function readFacts(text:string,find:Find):Fact[] {
   return text.split('\n').filter(line => line.startsWith('F | ')).map(line => {
     const [,paragraph,subject,relation,value,place,when] = line.split(' | ') as string[];
     return {paragraph:Number(paragraph),relation:relation!,value:value!,place:place!,when:when!,all:line,
-      at:[...new Set([...ayatOf(subject!),...relation==='REVEALED_ABOUT'?ayatOf(value!):[]])]};
+      at:[...new Set([...ayatOf(subject!,find),...relation!.startsWith('REVEALED_ABOUT')?ayatOf(value!,find):[]])]};
   });
 }
 
-export function loadSections(root:string,book:string,range:string,find:ReturnType<typeof ayahFinder>):Section[] {
+export function loadSections(root:string,book:string,range:string,find:Find):Section[] {
   const [first,last] = pageRange(range);
   return readdirSync(root,{withFileTypes:true}).flatMap(entry => {
     const folder = join(root,entry.name);
@@ -73,7 +77,7 @@ export function loadSections(root:string,book:string,range:string,find:ReturnTyp
       .map(paragraph => ({...paragraph,ayat:quotedAyat(paragraph.text,find)}));
     if (!paragraphs.length) return [];
     const kept = new Set(paragraphs.map(({number}) => number));
-    const facts = readFacts(readFileSync(join(folder,info.facts),'utf8'));
+    const facts = readFacts(readFileSync(join(folder,info.facts),'utf8'),find);
     return [{folder,book,pages:info.pages,people:info.people,paragraphs,
       facts:facts.filter(({paragraph}) => kept.has(paragraph)),elsewhere:facts.filter(({paragraph}) => !kept.has(paragraph))}];
   });

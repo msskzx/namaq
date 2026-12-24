@@ -18,6 +18,8 @@ npm run graph:coverage -- --lists --book=al-itqan --pages=1/36-1/90 \
 
 A reading takes part when its folder has a `section.json`. It names the book, the pages, the text, the settled facts, and the people the section is about, if it is about a person.
 
+The command finds the ayah of a fact when its subject is a number such as `48:24`, a surah and a number such as «الفتح: ٢٤», «سورة الفتح», or a quote in braces. It does not count a fact whose subject is written another way.
+
 ## Answer a difference
 
 Open the paragraphs the command names, then write one answer and a short note.

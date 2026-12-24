@@ -9,8 +9,8 @@ const find = ayahFinder(JSON.parse(readFileSync('data/quran/hafsData_v18.json','
 const paragraphs = readParagraphs('[1] (1/10) نزلت ﴿تبت يدا أبي لهب﴾ في أبي لهب\n[2] (1/10-1/11) ﴿إنا أعطيناك الكوثر﴾ نزلت في العاص بن وائل بمكة')
   .map(paragraph => ({...paragraph,ayat:[...paragraph.text.matchAll(/﴿([^﴾]+)﴾/gu)].flatMap(([,quote]) => find(quote!))}));
 const section = {folder:'',book:'',pages:'',people:[],paragraphs,
-  facts:readFacts('F | 1 | 111:1 | REVEALED_ABOUT | أبو لهب | - | - | المؤلف | - | - | في أبي لهب | both'),
-  elsewhere:readFacts('F | 9 | 108:1 | REVEALED_ABOUT | عقبة بن أبي معيط | - | - | المؤلف | - | - | في عقبة | both')};
+  facts:readFacts('F | 1 | 111:1 | REVEALED_ABOUT | أبو لهب | - | - | المؤلف | - | - | في أبي لهب | both',find),
+  elsewhere:readFacts('F | 9 | سورة الكوثر: ١ | REVEALED_ABOUT | عقبة بن أبي معيط | - | - | المؤلف | - | - | في عقبة | both',find)};
 const leadsOf = reportLeads({places:['مكة','المدينة'],events:['غزوة بدر'],people:['العاص بن وائل','أبو لهب','عقبة بن أبي معيط']});
 const report = (at:string,text:string) => leadsOf({list:'quranpedia',at:[at],text,record:at});
 
