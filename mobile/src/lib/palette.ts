@@ -93,6 +93,11 @@ export const RAHMAN_PAPER: Palette = { ...light, paper: '#f3ead8', paperDeep: '#
   rule: '#cdbd9c', accent: '#9e3f2a', accentFill: '#9e3f2a', amber: '#785c36', phases: ['#426578', '#7e5b1d', '#783d49', '#506449', '#665177'] };
 export const RAHMAN_ART = { table: '#2a2724', frame: '#b9a888', title: '#8a5a2e', mark: '#d9ccb2', lit: '#2f6b5e' } as const;
 export const UMAR_ART = { ground: '#121212', ink: '#f2f0eb', mute: '#8d8a84', red: '#e2483d', grid: 'rgba(0,160,220,0.55)', gridFill: 'rgba(0,160,220,0.08)' } as const;
+export const CALIPH_ART = {
+  'abu-bakr': { ground: '#15100e', ink: '#f3ebe0', mute: '#a79a8c', lit: '#e9bd7c' },
+  uthman: { ground: '#0b1719', ink: '#ecefe8', mute: '#8fa5a4', lit: '#e8d3a0' },
+  ali: { ground: '#17100f', ink: '#f3e9e0', mute: '#a8978d', lit: '#eaa06a' },
+} as const;
 
 export const COVER_ART = {
   gold: '#e2c07a',
