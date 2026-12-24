@@ -402,7 +402,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 161,
+  "line": 162,
   "owner": "DrawnScene",
   "key": "onPress",
   "label": "رجوع",
@@ -4259,7 +4259,7 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneLinkCard.tsx",
-  "line": 13,
+  "line": 14,
   "owner": "SceneLinkCard",
   "key": "open",
   "label": "افتح مشهد ‹›",
