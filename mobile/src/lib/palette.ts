@@ -83,7 +83,7 @@ export const SEA_ART = {
   black: '#000', backing: 'rgba(0,0,0,0.45)',
 } as const;
 
-export const DRAWN_ART = { onDark: '#fbf6ea', onDarkSoft: '#f0cf8c', onLight: '#1d1a22', onLightSoft: '#6d3a1c', boxOnDark: 'rgba(10,13,24,0.66)', boxOnLight: 'rgba(255,250,238,0.72)', black: '#000' } as const;
+export const DRAWN_ART = { onDark: '#fbf6ea', onDarkSoft: '#f0cf8c', onLight: '#1d1a22', onLightSoft: '#6d3a1c', boxOnDark: 'rgba(10,13,24,0.66)', boxOnLight: 'rgba(255,250,238,0.72)', black: '#000', cream: '#f4ecdc' } as const;
 
 export const CHAPTER_ART = { sky: '#a4573f', far: '#7d3f3a', mid: '#5b2f37', near: '#33202b', sun: '#ffd9a0' } as const;
 

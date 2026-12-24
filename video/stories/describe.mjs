@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pack } from './pack.mjs';
 import { AYAT } from './texts.mjs';
 
 const [story, film, coverPage] = process.argv.slice(2);
@@ -50,22 +51,24 @@ fs.writeFileSync(path.join(out, `${story}.json`), `${JSON.stringify({ id: story,
 const layers = JSON.parse(fs.readFileSync(path.join(film.replace(/\.json$/, ''), 'layers.json'), 'utf8'));
 const phone = path.join(import.meta.dirname, '../../mobile/src/components/scenes/drawn');
 fs.writeFileSync(path.join(phone, `${story}.places.json`), `[\n${Object.values(layers).map((page) => JSON.stringify(page)).join(',\n')}\n]\n`);
-const asset = (file) => `require('../../../../assets/scenes/${story}${file}') as number`;
-const sheets = [...new Set(Object.values(layers).flatMap((page) => Object.values(page).map(([sheet]) => sheet)))];
-if (fs.existsSync(path.join(film.replace(/\.json$/, ''), 'paper.webp'))) sheets.push('paper');
+const work = film.replace(/\.json$/, '');
+const app = path.join(import.meta.dirname, '../../mobile/assets/scenes');
+const names = [...new Set(Object.values(layers).flatMap((page) => Object.values(page).map(([sheet]) => sheet)))];
+if (fs.existsSync(path.join(work, 'paper.webp'))) names.push('paper');
+const places = pack(Object.fromEntries(names.map((name) => [name, path.join(work, `${name}.webp`)])), path.join(app, `${story}.pack`));
+const asset = (ending) => `require('../../../../assets/scenes/${story}.${ending}') as number`;
 fs.writeFileSync(
   path.join(phone, `${story}.ts`),
   `import type { SceneAssets } from './assets';
 import places from './${story}.places.json';
 
 export const ${story}: SceneAssets = {
-  sound: ${asset('.m4a')},
-  cover: ${Number(coverPage) - 1},
-  stills: [
-${stops.map((_, i) => `    ${asset(`-${i + 1}.jpg`)},`).join('\n')}
-  ],
+  sound: ${asset('m4a')},
+  cover: ${asset('jpg')},
+  coverPage: ${Number(coverPage) - 1},
   sheets: {
-${sheets.map((sheet) => `    ${sheet}: ${asset(`-${sheet}.webp`)},`).join('\n')}
+    file: ${asset('pack')},
+    places: { ${Object.entries(places).map(([name, place]) => `${name}: [${place.join(', ')}]`).join(', ')} },
   },
   places: places as unknown as SceneAssets['places'],
 };

@@ -3,21 +3,11 @@ import places from './shams.places.json';
 
 export const shams: SceneAssets = {
   sound: require('../../../../assets/scenes/shams.m4a') as number,
-  cover: 1,
-  stills: [
-    require('../../../../assets/scenes/shams-1.jpg') as number,
-    require('../../../../assets/scenes/shams-2.jpg') as number,
-    require('../../../../assets/scenes/shams-3.jpg') as number,
-    require('../../../../assets/scenes/shams-4.jpg') as number,
-    require('../../../../assets/scenes/shams-5.jpg') as number,
-    require('../../../../assets/scenes/shams-6.jpg') as number,
-    require('../../../../assets/scenes/shams-7.jpg') as number,
-    require('../../../../assets/scenes/shams-8.jpg') as number,
-    require('../../../../assets/scenes/shams-9.jpg') as number,
-    require('../../../../assets/scenes/shams-10.jpg') as number,
-  ],
+  cover: require('../../../../assets/scenes/shams.jpg') as number,
+  coverPage: 1,
   sheets: {
-    pond: require('../../../../assets/scenes/shams-pond.webp') as number,
+    file: require('../../../../assets/scenes/shams.pack') as number,
+    places: { pond: [0, 348466] },
   },
   places: places as unknown as SceneAssets['places'],
 };
