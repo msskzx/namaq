@@ -120,5 +120,53 @@
       "قرأها"
     ],
     "context": "Require explicit revelation wording, the identified person and the verified verse. Preserve the speaker of a first-person claim. Use the event predicate when only an event is identified."
+  },
+  {
+    "id": "prompt.REVEALED_AT",
+    "kind": "vocabulary",
+    "domain": "quran",
+    "label": "نزلت في",
+    "definition": "Manual reading cues only",
+    "adr": "0043",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "REVEALED_AT",
+    "evidence": "reading only",
+    "include": [
+      "نزلت ب",
+      "أنزلت ب",
+      "نزل عليه ب",
+      "نزلت بين"
+    ],
+    "exclude": [
+      "مكية",
+      "مدنية",
+      "نزلت في فلان"
+    ],
+    "context": "Record a place only when the passage names it. «مكية» and «مدنية» are classes that scholars define in three ways, so they never give Makkah or Madinah. «نزلت في» is most often followed by a person or a matter, which is REVEALED_ABOUT. Each view keeps its own holder. The passage must quote the ayah."
+  },
+  {
+    "id": "prompt.REVEALED_DURING",
+    "kind": "vocabulary",
+    "domain": "quran",
+    "label": "نزلت أثناء",
+    "definition": "Manual reading cues only",
+    "adr": "0043",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "REVEALED_DURING",
+    "evidence": "reading only",
+    "include": [
+      "نزلت يوم",
+      "نزلت عام",
+      "نزلت في سفر",
+      "في غزوة"
+    ],
+    "exclude": [
+      "نزلت في شأن"
+    ],
+    "context": "Record the event during which the ayah came down. When the source says the ayah is about the event, use REVEALED_ABOUT_EVENT. An event alone gives no place."
   }
 ]

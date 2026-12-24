@@ -25,10 +25,28 @@
   },
   "excerpts": [
     {
+      "slug": "al-bayda",
+      "source": "yaqut-buldan",
+      "shamela": 518,
+      "hash": "ce2e97010a7292b98b38e6200d12018c0691ca584c837a6ebf69f26396762a67"
+    },
+    {
       "slug": "al-hijaz",
       "source": "yaqut-buldan",
       "shamela": 749,
       "hash": "3c8f15fbc364df321d7642c28e82dfc4ddeb4d4e34768dafe9334a67cc589d7b"
+    },
+    {
+      "slug": "al-juhfah",
+      "source": "yaqut-buldan",
+      "shamela": 642,
+      "hash": "092730922029bdecc48da94ee2e007bb2d4c5994236fc935ae7100c1bfc541c2"
+    },
+    {
+      "slug": "al-kabah",
+      "source": "yaqut-buldan",
+      "shamela": 2000,
+      "hash": "042f11b15d8df06f6eb39360eacf24309798d0d85e863a771fca003739cb1fd8"
     },
     {
       "slug": "al-sarah",
@@ -80,6 +98,13 @@
       "hash": "2f8405f243a4e60b50d49dd23ae8fbc291bf8b19e7c4b5c48d0aa124ad2e632e",
       "type": "بلدة",
       "description": "بأسفل وادي الصفراء، تبعد عن المدينة (١٥٥) كيلا"
+    },
+    {
+      "slug": "batn-nakhl",
+      "source": "yaqut-buldan",
+      "shamela": 444,
+      "hash": "6387f10c8d0204ab246b1a2f6994e9f964b6d0b89e941e907fb64873234decae",
+      "type": "قرية"
     },
     {
       "slug": "ctesiphon",
@@ -136,6 +161,12 @@
       "description": "جنوب المدينة على (٢٠) كيلا"
     },
     {
+      "slug": "hira",
+      "source": "yaqut-buldan",
+      "shamela": 764,
+      "hash": "5bd6a31dcdfecc87ee094b956bdaf09cc1a0d4ba2e7e79b160d72397955ef881"
+    },
+    {
       "slug": "hudaybiyyah",
       "source": "biladi-maalim",
       "shamela": 77,
@@ -174,6 +205,12 @@
       "description": "ويبعد عن المدينة (١٦٥) كيلا شمالا على طريق الشام"
     },
     {
+      "slug": "kura-al-ghamim",
+      "source": "yaqut-buldan",
+      "shamela": 1980,
+      "hash": "1413d79407c8e024c714a47c3e1a928135a1092c63c4922c40825589dcd0169a"
+    },
+    {
       "slug": "madinah",
       "source": "biladi-maalim",
       "shamela": 148,
@@ -192,6 +229,12 @@
         "مكة المكرمة",
         "أم القرى"
       ]
+    },
+    {
+      "slug": "mina",
+      "source": "yaqut-buldan",
+      "shamela": 2231,
+      "hash": "ee16765c7388202c213e951052746e7c2e8389c4ae9dff023a0c1a6b01d6c643"
     },
     {
       "slug": "mutah",
@@ -273,6 +316,12 @@
       "type": "جبل",
       "description": "يشرف على المدينة من الشمال",
       "typeBasis": "جبال"
+    },
+    {
+      "slug": "usfan",
+      "source": "yaqut-buldan",
+      "shamela": 1659,
+      "hash": "5d8caf95bf2f44ad8298407a266810e3e7ec3fa7c2d2ddcb7c021ce14f572c4d"
     },
     {
       "slug": "yarmuk",

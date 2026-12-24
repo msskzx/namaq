@@ -1,5 +1,18 @@
 [
   {
+    "name": "البيداء",
+    "slug": "al-bayda",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 1,
+        "page": 523,
+        "shamela": 518,
+        "text": "اسم لأرض ملساء بين مكة والمدينة، وهي إلى مكة أقرب، تعدّ من الشّرف أمام ذي الحليفة"
+      }
+    ]
+  },
+  {
     "name": "الحجاز",
     "slug": "al-hijaz",
     "books": [
@@ -9,6 +22,32 @@
         "page": 218,
         "shamela": 749,
         "text": "جبل ممتدّ حالّ بين الغور غور تهامة ونجد"
+      }
+    ]
+  },
+  {
+    "name": "الجحفة",
+    "slug": "al-juhfah",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 2,
+        "page": 111,
+        "shamela": 642,
+        "text": "كانت قرية كبيرة ذات منبر على طريق المدينة من مكة على أربع مراحل"
+      }
+    ]
+  },
+  {
+    "name": "الكعبة",
+    "slug": "al-kabah",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 4,
+        "page": 463,
+        "shamela": 2000,
+        "text": "بيت الله الحرام"
       }
     ]
   },
@@ -127,6 +166,19 @@
     ],
     "geonames": [
       107744
+    ]
+  },
+  {
+    "name": "بطن نخل",
+    "slug": "batn-nakhl",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 1,
+        "page": 449,
+        "shamela": 444,
+        "text": "قرية قريبة من المدينة على طريق البصرة"
+      }
     ]
   },
   {
@@ -249,6 +301,19 @@
     ]
   },
   {
+    "name": "حراء",
+    "slug": "hira",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 2,
+        "page": 233,
+        "shamela": 764,
+        "text": "جبل من جبال مكة على ثلاثة أميال"
+      }
+    ]
+  },
+  {
     "name": "الحديبية",
     "slug": "hudaybiyyah",
     "books": [
@@ -331,6 +396,19 @@
     ]
   },
   {
+    "name": "كراع الغميم",
+    "slug": "kura-al-ghamim",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 4,
+        "page": 443,
+        "shamela": 1980,
+        "text": "موضع بناحية الحجاز بين مكة والمدينة وهو واد أمام عسفان بثمانية أميال"
+      }
+    ]
+  },
+  {
     "name": "المدينة",
     "slug": "madinah",
     "books": [
@@ -366,6 +444,19 @@
     ],
     "geonames": [
       104515
+    ]
+  },
+  {
+    "name": "منى",
+    "slug": "mina",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 5,
+        "page": 198,
+        "shamela": 2231,
+        "text": "في درج الوادي الذي ينزله الحاجّ ويرمي فيه الجمار من الحرم"
+      }
     ]
   },
   {
@@ -549,6 +640,19 @@
     ],
     "geonames": [
       101215
+    ]
+  },
+  {
+    "name": "عسفان",
+    "slug": "usfan",
+    "books": [
+      {
+        "source": "yaqut-buldan",
+        "volume": 4,
+        "page": 122,
+        "shamela": 1659,
+        "text": "عسفان على مرحلتين من مكة على طريق المدينة"
+      }
     ]
   },
   {

@@ -126,3 +126,21 @@ it('leads a tie to a place back to the statement that names it, and keeps the wo
   graph.relations=graph.relations.filter(r=>r!==origin);
   expect(()=>verify(graph)).toThrow(/place selection mismatch/);
 });
+
+it('ties each ayah of a quoted run to its place, all resting on one view',()=>{
+  const folders=loadModel('.');
+  const file=folders.flatMap(f=>f.units).find(f=>f.unit.id==='siyar-v4-76-bilal')!;
+  const span='sp_bl_d20';
+  const basis=[{span:'sp_bl_auth_d',role:'SAME_WORK_EXPLICIT' as const}];
+  file.mentions.push({id:'city',parent:span,exact:'دِمَشْقَ',occurrence:1,role:'REFERENT'},{id:'ayat',parent:span,exact:'عِشْرِيْنَ',occurrence:1,role:'REFERENT'});
+  file.identifications.push({id:'i_city',mention:'city',place:'damascus',basis,status:'PROPOSED'},{id:'i_ayat',mention:'ayat',ayat:'2:285-286',basis,status:'PROPOSED'});
+  file.assertions=[{id:'came',subject:'ayat',restsOn:['st_bl_taymi'],status:'PROPOSED',predicate:'REVEALED_AT',value:{object:'city'}}];
+  const {graph,excluded}=corpus(folders,[file]);
+  expect(excluded).toEqual([]);
+  verify(graph);
+  const edges=graph.relations.filter(r=>r.kind==='REVEALED_AT');
+  expect(edges.map(r=>[r.from,r.to])).toEqual([['["AYAH","2:285"]','["PLACE","damascus"]'],['["AYAH","2:286"]','["PLACE","damascus"]']]);
+  expect(new Set(edges.flatMap(r=>r.evidence)).size).toBe(1);
+  expect(()=>verify({...graph,relations:graph.relations.filter(r=>r!==edges[1])})).toThrow(/missing ayah tie/);
+  expect(()=>verify({...graph,relations:graph.relations.map(r=>r===edges[1]?{...r,to:edges[1].from}:r)})).toThrow(/invalid ayah tie/);
+});
