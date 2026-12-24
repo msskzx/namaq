@@ -1,0 +1,447 @@
+{
+  "style": "sand and dust grain",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 65
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 282,
+          "first": "وكانوا عربا يسكنون",
+          "last": "جبال الرمل",
+          "print": [
+            [
+              "عَرَبَا",
+              "عَرَبًا"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 283,
+          "first": "فبعث الله فيهم أخاهم",
+          "last": "فدعاهم إلى الله"
+        }
+      ],
+      "others": [
+        {
+          "surah": 11,
+          "from": 50
+        },
+        {
+          "surah": 26,
+          "from": 124,
+          "to": 126,
+          "page": 285
+        }
+      ],
+      "picture": {
+        "words": "جبال الرمل",
+        "draws": "high sand dunes, one behind the other, calm air; the light and the shapes are imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 69,
+        "words": [
+          10,
+          27
+        ]
+      },
+      "title": [
+        10,
+        18
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 287,
+          "first": "جعلهم أشد أهل زمانهم",
+          "last": "والبطش"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 66,
+        "to": 67
+      },
+      "title": [
+        0,
+        10
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 288,
+          "first": "هذا الأمر الذي تدعونا إليه",
+          "last": "أن الله أرسلك"
+        },
+        {
+          "vol": 1,
+          "page": 288,
+          "first": "ليس الأمر كما تظنون",
+          "last": "ولا ما تعتقدون"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 51
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 289,
+          "first": "ما لكم عقل تميزون به",
+          "last": "فطركم التي خلقتم عليها"
+        }
+      ],
+      "others": [
+        {
+          "surah": 26,
+          "from": 127,
+          "page": 285
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 54,
+        "to": 55
+      },
+      "title": [
+        7,
+        16
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 289,
+          "first": "وهذا تحد منه لهم",
+          "last": "حكمها حكمه",
+          "print": [
+            [
+              "وَبَيَانُ",
+              "وَبَيَانٌ"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 56
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 290,
+          "first": "أنا متوكل على الله",
+          "last": "ولا أعبد إلا إياه",
+          "print": [
+            [
+              "يَضِيعُ",
+              "يُضِيعُ"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 26,
+        "from": 128
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 291,
+          "first": "أتبنون بكل مكان مرتفع",
+          "last": "لا حاجة لكم فيه",
+          "print": [
+            [
+              "بَنَاءً",
+              "بناءً"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "بكل مكان مرتفع بناء عظيما هائلا",
+        "draws": "a huge building alone on a high place above the dunes; its shape is imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 70
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 292,
+          "first": "أجئتنا لنعبد الله وحده ونخالف",
+          "last": "ولا نصدقك",
+          "print": [
+            [
+              "وَنُخَالِفُ",
+              "وَنُخَالِفَ"
+            ],
+            [
+              "عَلَيْهِ فَإِنْ",
+              "عَلَيْهِ؟ فَإِنْ"
+            ],
+            [
+              "نَتْبَعُكَ",
+              "نَتَّبِعُكَ"
+            ]
+          ]
+        }
+      ],
+      "others": [
+        {
+          "surah": 26,
+          "from": 136,
+          "to": 138
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 71,
+        "to": 72,
+        "words": [
+          20,
+          38
+        ]
+      },
+      "title": [
+        20,
+        25
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 293,
+          "first": "فانتظروا الآن عذاب الله",
+          "last": "لا يصد"
+        }
+      ],
+      "others": [
+        {
+          "surah": 11,
+          "from": 58
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 69,
+        "from": 6,
+        "to": 7
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 298,
+          "first": "وقد قال ابن مسعود وابن عباس",
+          "last": "الشديدة الهبوب"
+        },
+        {
+          "vol": 1,
+          "page": 298,
+          "first": "كوامل متتابعات",
+          "last": "متتابعات"
+        },
+        {
+          "vol": 1,
+          "page": 298,
+          "first": "شبههم بأعجاز النخل",
+          "last": "لا رءوس لها"
+        }
+      ],
+      "others": [
+        {
+          "surah": 54,
+          "from": 18,
+          "to": 20
+        },
+        {
+          "surah": 41,
+          "from": 16
+        }
+      ],
+      "picture": {
+        "words": "بريح صرصر عاتية",
+        "draws": "a wall of wind-driven sand coming over the dunes, nothing else; the dunes are from al-Ahqaf (1/282), the light is imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 51,
+        "from": 41,
+        "to": 42
+      },
+      "title": [
+        0,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 299,
+          "first": "التي لا تنتج خيرا",
+          "last": "لا نتيجة خير لها",
+          "print": [
+            [
+              "خَيْرًا فَإِنَّ",
+              "خَيْرًا. فَإِنَّ"
+            ],
+            [
+              "تُلَقِّحُ",
+              "تَلْقِحُ"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 299,
+          "first": "كالشيء البالي",
+          "last": "بالكلية"
+        }
+      ],
+      "others": [],
+      "picture": null
+    }
+  ],
+  "places": [
+    {
+      "surah": 7,
+      "from": 65,
+      "to": 72,
+      "vol": 1,
+      "page": 283
+    },
+    {
+      "surah": 11,
+      "from": 50,
+      "to": 60,
+      "vol": 1,
+      "page": 284
+    },
+    {
+      "surah": 23,
+      "from": 31,
+      "to": 41,
+      "vol": 1,
+      "page": 285
+    },
+    {
+      "surah": 26,
+      "from": 123,
+      "to": 140,
+      "vol": 1,
+      "page": 285
+    },
+    {
+      "surah": 41,
+      "from": 15,
+      "to": 16,
+      "vol": 1,
+      "page": 286
+    },
+    {
+      "surah": 46,
+      "from": 21,
+      "to": 25,
+      "vol": 1,
+      "page": 286
+    },
+    {
+      "surah": 51,
+      "from": 41,
+      "to": 42,
+      "vol": 1,
+      "page": 286
+    },
+    {
+      "surah": 53,
+      "from": 50,
+      "vol": 1,
+      "page": 286
+    },
+    {
+      "surah": 54,
+      "from": 18,
+      "to": 22,
+      "vol": 1,
+      "page": 287
+    },
+    {
+      "surah": 69,
+      "from": 6,
+      "to": 8,
+      "vol": 1,
+      "page": 287
+    },
+    {
+      "surah": 89,
+      "from": 6,
+      "to": 8,
+      "vol": 1,
+      "page": 287
+    }
+  ],
+  "hadith": [
+    {
+      "number": 3343,
+      "page": 137
+    }
+  ]
+}
