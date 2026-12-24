@@ -3,6 +3,7 @@ import { abasa } from './abasa';
 import { adiyat } from './adiyat';
 import { falak } from './falak';
 import { falaq } from './falaq';
+import { fulk } from './fulk';
 import { habbah } from './habbah';
 import { hashr } from './hashr';
 import { ibrahim } from './ibrahim';
@@ -24,4 +25,4 @@ import { wadi } from './wadi';
 import { waqiah } from './waqiah';
 import { zill } from './zill';
 
-export const DRAWN_ASSETS: Record<string, SceneAssets> = { habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat };
+export const DRAWN_ASSETS: Record<string, SceneAssets> = { habbah, rabwah, falaq, fulk, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat };

@@ -14,7 +14,7 @@ picture, its title from the ayah, the surah and ayah, under التفسير; «ا
 from `components/RahmanScene`, sharing that page; for a drawn scene its cover and the first ayah of the cover's page, `DrawnCard` from `components/DrawnScene`), saved and forgotten
 ayat, surah openings, a balagha term (من مصطلحات البلاغة: its name, its definition in the scholar's words and one of
 al-Suyuti's examples, opening the term's page in «مصطلحات البلاغة»; `TermPost`), a battle's moment (من غزوة …, opening the battle's page), a sira story (من قصص السيرة, its chapter's picture in the head's circle, its first report with
-the ayat folded under it, opening the story's page), one of al-Nawawi's Forty (من الحديث, his text for an entry he takes whole
+the ayat folded under it, opening the story's page), one of the Forty (من الحديث, the text of al-Nawawi, or of Ibn Rajab in the eight he added, for an entry whole
 from the Sahihayn, opening the hadith's page; `HadithPost`), a passage of Ibn Rajab's
 commentary (من شرح ابن رجب, a paragraph where he explains a phrase of one of those hadith, opening the hadith's page;
 `RajabPost` drawn by `components/IbnRajab`, the page's own view), the books that record one of the Forty (من أخرجه, the
