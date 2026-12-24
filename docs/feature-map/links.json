@@ -4527,7 +4527,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 83,
+  "line": 84,
   "owner": "AyahScreen",
   "key": "back",
   "label": null,
@@ -4540,7 +4540,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 90,
+  "line": 91,
   "owner": "AyahScreen",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -4553,7 +4553,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 118,
+  "line": 119,
   "owner": "AyahPage",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -4566,26 +4566,13 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 120,
+  "line": 121,
   "owner": "AyahPage",
   "key": "onPress",
   "label": "سمّع من هذه الآية",
   "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
-  "on": [
-   "صفحة الآية"
-  ]
- },
- {
-  "file": "mobile/src/screens/ayah.tsx",
-  "line": 126,
-  "owner": "AyahPage",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
   "on": [
    "صفحة الآية"
   ]
@@ -4605,7 +4592,20 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 170,
+  "line": 128,
+  "owner": "AyahPage",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 171,
   "owner": "TreesPart",
   "key": "onPress",
   "label": "افتح متشابهات الآية",
@@ -4618,7 +4618,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 191,
+  "line": 192,
   "owner": "SectionPart",
   "key": "open",
   "label": "التفسير في الكتاب",
@@ -4631,7 +4631,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 204,
+  "line": 205,
   "owner": "SectionPart",
   "key": "open",
   "label": "القراءات في صفحتها",
@@ -4644,7 +4644,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 206,
+  "line": 207,
   "owner": "SectionPart",
   "key": "onOpen",
   "label": null,
@@ -4657,7 +4657,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 217,
+  "line": 218,
   "owner": "SectionPart",
   "key": "onPress",
   "label": "كل مقارنات ‹›، ‹›",
@@ -4670,7 +4670,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 225,
+  "line": 226,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
@@ -4683,7 +4683,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 238,
+  "line": 239,
   "owner": "SectionPart",
   "key": "openTold",
   "label": "افتح ‹›",
@@ -4696,7 +4696,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 248,
+  "line": 249,
   "owner": "SectionPart",
   "key": "onPress",
   "label": null,
@@ -4709,7 +4709,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 266,
+  "line": 267,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹›",
@@ -4722,7 +4722,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 284,
+  "line": 285,
   "owner": "SectionPart",
   "key": "open",
   "label": null,
@@ -4735,7 +4735,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 299,
+  "line": 300,
   "owner": "SectionPart",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -4748,7 +4748,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 311,
+  "line": 312,
   "owner": "OathPart",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
@@ -4761,7 +4761,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 336,
+  "line": 337,
   "owner": "ProphetPart",
   "key": "go",
   "label": null,
@@ -4774,7 +4774,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 355,
+  "line": 356,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -4787,7 +4787,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 355,
+  "line": 356,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -4800,7 +4800,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 371,
+  "line": 372,
   "owner": "IrabPart",
   "key": "open",
   "label": "العكبري في الكتاب",
@@ -4813,7 +4813,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 385,
+  "line": 386,
   "owner": "WordsPart",
   "key": "open",
   "label": null,

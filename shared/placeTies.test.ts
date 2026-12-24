@@ -4,7 +4,7 @@ import { ayatAt, contested, peopleAt, tiesOfAyah, type PlaceTies } from './place
 const ref = (text: string) => ({ text, cite: 'الإتقان' });
 
 const ties: PlaceTies = {
-  within: [{ place: 'daraya', outer: 'damascus' }, { place: 'damascus', outer: 'al-sham' }],
+  within: [{ place: 'daraya', outer: 'damascus' }, { place: 'aleppo', outer: 'al-sham' }, { place: 'damascus', outer: 'al-sham' }],
   ayat: [
     { ayah: '16:126', place: 'uhud', refs: [ref('نزلت بأحد')] },
     { ayah: '16:127', place: 'uhud', refs: [ref('نزلت بأحد')] },
