@@ -10,7 +10,7 @@ export function buildDatabase(catalog: Catalog, folders = loadModel('.')): Datab
   const { db, problems } = openDatabase(folders, entitiesOf(catalog, undefined, folders));
   if (!problems.length) return db;
   db.close();
-  throw new Error(`the build database refuses rows (npm run data:check):\n${problems.join('\n')}`);
+  throw new Error(`the build database refuses rows (npm run graph:validate -- --only=integrity):\n${problems.join('\n')}`);
 }
 
 export interface PersonTie { readonly unit: string; readonly assertion: string; readonly predicate: (typeof TIE_PREDICATES)[number]; readonly subject: string; readonly object: string }

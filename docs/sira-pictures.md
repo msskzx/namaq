@@ -25,3 +25,10 @@ Each chapter of «قصص السيرة» has one picture. The chapter's card, its
 3. Add its crop to `shared/stories/chapterPictures.ts` as left, top and side. Left is a fraction of the width. Top and side are fractions of the height.
 
 `shared/stories/chapterPictures.test.ts` checks the names, the crops and the files.
+
+## The pictures of the التراجم page
+
+They follow the same rules and are 1200 by 672 WebP too, in `mobile/assets/tarajim/`. `mobile/src/components/tarajim/PeoplePicture.tsx` matches each group to its file. The owner chose what they show (2026-12-23).
+
+- «العشرة المبشرون بالجنة» is ten stars over a mountain, and «كل التراجم» is a sky of many stars. The words behind the stars are Sahih Muslim 2531, «النجوم أمنة للسماء». Never cite «أصحابي كالنجوم» for them, because hadith scholars reject it.
+- «النقباء» uses the picture of the chapter «بيعة العقبة», so a new version of that picture shows in both places.

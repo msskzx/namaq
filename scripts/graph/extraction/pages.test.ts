@@ -29,15 +29,17 @@ it('accepts recorded intervals without assuming any findings',async()=>{
 
 it('requires complete work-specific pages and resolvable evidence before recording completed units',async()=>{
   const {confirmedRuns} = await import('../discovery/coverage');
-  const {currentPlan} = await import('../discovery/plan');
+  const {currentPlan,readingPages} = await import('../discovery/plan');
   const {pages} = inventory();
   const job = currentPlan('MARRIED').find(w=>w.unit==='siyar-v6-114-umm-kulthum-bint-ali')!;
   const run = {...job,complete:true,outcome:'found' as const,evidence:['missing']};
-  const intervals = pages.filter(p=>p.key.includes('/siyar-alam-al-nubala-risalah/v6/')).map(p=>({
+  const {loadModel} = await import('../../../src/lib/model/load');
+  const folder = loadModel('.').find(f=>f.units.some(u=>u.unit.id===job.unit))!;
+  const unit = folder.units.find(f=>f.unit.id===job.unit)!;
+  const keys = new Set(readingPages(folder,unit));
+  const intervals = pages.filter(p=>keys.has(p.key)).map(p=>({
     work:job.id,key:p.key,hash:p.hash,from:0,to:p.length,outcome:'found' as const}));
   expect(confirmedRuns([job],{runs:[run],intervals},pages)[0].complete).toBe(false);
-  const {loadModel} = await import('../../../src/lib/model/load');
-  const unit = loadModel('.').flatMap(f=>f.units).find(f=>f.unit.id===job.unit)!;
   const evidence = unit.assertions.filter(a=>a.predicate===job.predicate && a.status!=='REJECTED').map(a=>JSON.stringify(['assertion',job.unit,a.id]));
   const runs = [{...run,evidence}];
   expect(confirmedRuns([job],{runs,intervals},pages)[0].complete).toBe(true);

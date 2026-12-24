@@ -6,7 +6,7 @@ import { checkPilot, peopleFixture } from './experiments/pilot';
 
 export const fixturePath = '.cache/graph/fixtures/people.json';
 
-if (process.argv[1]?.endsWith('/buildFixture.ts')) {
+export function buildFixture() {
   const graph = ordered(peopleFixture(loadModel('.')));
   verify(graph);
   checkPilot(graph);

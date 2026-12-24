@@ -25,7 +25,7 @@ async function main() {
     .slice(2)
     .filter((arg, i, argv) => !arg.startsWith('--') && argv[i - 1] !== '--book');
   if (queries.length === 0) {
-    throw new Error('usage: npm run history:search -- <term> [<term> ...] [--book <id>]');
+    throw new Error('usage: npm run graph:inspect -- --report=search <term> [<term> ...] [--book <id>]');
   }
 
   for (const pageId of tocPages) {

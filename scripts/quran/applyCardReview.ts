@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { tool,buildArtifacts } from '../build/artifacts';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { applyCardPresses } from '../../src/lib/quran/curation/cardApply';
 import { readCardPresses } from '../../src/lib/quran/curation/cardReviewLog';
@@ -12,7 +12,6 @@ const writeJson = (path: string, data: object) => {
   writeFileSync(`${path}.tmp`, `${JSON.stringify(data, null, 1)}\n`);
   renameSync(`${path}.tmp`, path);
 };
-const run = (script: string) => execFileSync('npx', ['tsx', script], { stdio: 'inherit' });
 
 const folded = applyReviewLog(() => {});
 console.log(`older compare review log: ${folded.length} presses folded in`);
@@ -30,5 +29,5 @@ for (const { kind, action } of result.applied) counts.set(`${kind} ${action}`, (
 for (const [key, n] of [...counts].sort()) console.log(`applied ${key}: ${n}`);
 for (const { id, action, why } of result.skipped) console.log(`skipped ${id} ${action}: ${why}`);
 
-run('scripts/quran/buildCompareCards.ts');
-run('scripts/quran/buildCardReview.ts');
+buildArtifacts('quran:compare-cards',[]);
+tool('scripts/quran/buildCardReview.ts',[],true);

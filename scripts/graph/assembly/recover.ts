@@ -51,8 +51,8 @@ export function replayPath(args:string[]) {
   return path;
 }
 
-async function run() {
-  const replay=replayPath(process.argv.slice(2));
+export async function recover(args:string[]) {
+  const replay=replayPath(args);
   const pin=baseline();
   const {graph,folders,review,excluded,held}=await assemble();
   if (digest(canonical({...review,excluded,held}))!==control.reviewHash || digest(canonical(graph))!==pin.graphHash)
@@ -96,4 +96,3 @@ async function run() {
   publish(root,'current.json',canonical(summary));
   console.log(summary);
 }
-if (process.argv[1]?.endsWith('/recover.ts')) void run();

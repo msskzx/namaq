@@ -32,7 +32,7 @@ Owner, 2026-11-30 (data plan step 5): a person's name and sex live in one place,
 
 ## A new person
 
-When a new entry is converted, run `npm run people:identity`. It writes a record for every person who has an entry and
+When a new entry is converted, run `npm run graph:extract -- --identity`. It writes a record for every person who has an entry and
 no record yet. The name follows the app's earlier rule: the person's name and the father's name, with the grandfather's
 added when another record already holds that name. Read the name it writes before the PR, and correct the file by hand
 if it reads wrong.
@@ -40,7 +40,7 @@ if it reads wrong.
 ## A person named only inside another entry
 
 Owner, 2026-12-08: every person the book names has a record, also a son or a wife the book names only inside someone
-else's entry. `npm run people:identity` writes these too. The name is the fullest form a mention of them prints,
+else's entry. `npm run graph:extract -- --identity` writes these too. The name is the fullest form a mention of them prints,
 read in the nominative: «أبي سعيد» is «أبو سعيد», «عَوْناً» is «عون» and «عَاصِماً بنَ عُمَرَ» is «عاصم بن عمر»,
 because a case ending is the word's place in the sentence, not another word. A list's «و» is left out
 («وَحَمْزَةُ» is «حمزة», «وَالوَلِيْدُ» is «الوليد», «وَوَهْبٌ» is «وهب»). A single «و» before any other letter stays
@@ -78,6 +78,6 @@ The chip shows the entity's name, and a tap shows the book's sentence.
 
 ## The check
 
-`npm run data:check` loads the records into the throwaway database beside the units. An identification names a person
+`npm run graph:validate -- --only=integrity` loads the records into the throwaway database beside the units. An identification names a person
 record, a title assertion names a title entity, and `nameFrom` names a mention that exists. Each is a foreign key, and
 `data/known-failures.json` is empty. `src/lib/catalog/identity.test.ts` guards the names and sexes in the records.

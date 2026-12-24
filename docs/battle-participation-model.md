@@ -25,7 +25,7 @@ An empty list means the same thing on both: the relationship is recorded and
 nothing further is. The graph filter already calls that "status not recorded".
 
 Nothing in PostgreSQL enforces the partition — `status` is an unconstrained
-array — so `npm run catalog:validate` rejects a status its relationship cannot
+array — so `npm run graph:validate -- --only=catalog` rejects a status its relationship cannot
 carry. A participation that claims both attendance and absence is the
 contradiction this change exists to prevent, so it fails the catalog rather than
 reaching a store.

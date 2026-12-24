@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { importsFrom } from '../ci/testScope.mjs';
 import { APP_FILES, entryFor } from './appFiles';
+import { artifacts } from './artifacts';
 import { BUILDERS } from './builders';
 import { filesIn, readManifest, readsOf, rebuilt, unnamedReads } from './manifest';
 
@@ -10,8 +11,6 @@ const manifest = readManifest();
 const names = Object.keys(BUILDERS);
 const ROOT = join(__dirname, '../..');
 const under = (path: string) => (statSync(join(ROOT, path)).isDirectory() ? filesIn(path) : [path]);
-const SCRIPTS: Record<string, string> = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).scripts;
-const scriptOf = (name: string) => /tsx (scripts\/\S+\.ts)/.exec(SCRIPTS[name])?.[1];
 const isData = (path: string) => path.endsWith('.json') || path.startsWith('shared/data/') || path.startsWith('data/');
 const declares = (name: string, path: string) => Object.keys(manifest[name].files).some(file => path === file || path.startsWith(`${file}/`));
 const builderOf = (path: string) => names.find(name => path in manifest[name].outputs);
@@ -65,8 +64,8 @@ describe('the built files', () => {
 
   it('names every data file its code imports among the files it reads', () => {
     const undeclared = names.flatMap(name => {
-      const script = scriptOf(name);
-      if (!script) return [`${name}: no tsx script in package.json`];
+      const script = artifacts[name];
+      if (!script) return [`${name}: missing artifact builder`];
       const reached = [...(importsFrom(ROOT, [script]) as Set<string>)].filter(isData);
       return reached.filter(path => !(path in manifest[name].outputs) && !declares(name, path)).map(path => `${name} imports ${path} without naming it`);
     });

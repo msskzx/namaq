@@ -214,7 +214,7 @@
  },
  {
   "file": "mobile/src/components/BookShelf.tsx",
-  "line": 41,
+  "line": 40,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -228,13 +228,27 @@
  },
  {
   "file": "mobile/src/components/BookShelf.tsx",
-  "line": 42,
+  "line": 41,
   "owner": "BookCard",
   "key": "open",
   "label": null,
   "how": "goTo",
   "route": "/lexicon",
   "opens": "المعجم",
+  "on": [
+   "الرئيسية",
+   "المكتبة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/BookShelf.tsx",
+  "line": 42,
+  "owner": "BookCard",
+  "key": "open",
+  "label": null,
+  "how": "goTo",
+  "route": "/words",
+  "opens": "غريب القرآن",
   "on": [
    "الرئيسية",
    "المكتبة"
@@ -291,7 +305,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 296,
+  "line": 278,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -305,7 +319,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 297,
+  "line": 279,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -1121,7 +1135,7 @@
   "label": "ارسم الصلة بين ‹› و‹›",
   "how": "goTo",
   "route": "/between",
-  "opens": "بين عدة أشخاص",
+  "opens": "شبكة الصلات",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -1275,7 +1289,7 @@
   "label": "ارسم الصلة بينهم",
   "how": "goTo",
   "route": "/between",
-  "opens": "بين عدة أشخاص",
+  "opens": "شبكة الصلات",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -3160,7 +3174,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 187,
+  "line": 186,
   "owner": "RahmanScene",
   "key": "onPress",
   "label": "رجوع",
@@ -3173,7 +3187,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 263,
+  "line": 253,
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3677,7 +3691,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 69,
+  "line": 71,
   "owner": "SettingsList",
   "key": "replay",
   "label": "اعرض الترحيب من جديد",
@@ -3690,7 +3704,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 62,
+  "line": 63,
   "owner": "LINKS",
   "key": null,
   "label": "عن نمق",
@@ -3703,7 +3717,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 63,
+  "line": 64,
   "owner": "LINKS",
   "key": null,
   "label": "المصادر والتراخيص",
@@ -3716,7 +3730,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 64,
+  "line": 65,
   "owner": "LINKS",
   "key": null,
   "label": "سياسة الخصوصية",
@@ -3729,7 +3743,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 65,
+  "line": 66,
   "owner": "LINKS",
   "key": null,
   "label": "زمن الفتح",
@@ -3825,7 +3839,7 @@
   "route": "/person",
   "opens": "الترجمة",
   "on": [
-   "بين عدة أشخاص",
+   "شبكة الصلات",
    "الصلات"
   ]
  },
@@ -3840,7 +3854,7 @@
   "opens": "الترجمة",
   "on": [
    "الرئيسية",
-   "بين عدة أشخاص",
+   "شبكة الصلات",
    "مدونتي",
    "الصلات"
   ]
@@ -3869,7 +3883,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 308,
+  "line": 309,
   "owner": "UmarScene",
   "key": "onPress",
   "label": "رجوع",
@@ -3942,7 +3956,7 @@
  },
  {
   "file": "mobile/src/components/scenes/RahmanPage.tsx",
-  "line": 114,
+  "line": 116,
   "owner": "Hadith",
   "key": "onPress",
   "label": "افتح الحديث كاملًا: ‹›",
@@ -4015,7 +4029,7 @@
   "opens": "كل التراجم",
   "on": [
    "الرئيسية",
-   "بين عدة أشخاص",
+   "شبكة الصلات",
    "مدونتي",
    "الترجمة",
    "الصلات",
@@ -4074,7 +4088,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 85,
+  "line": 84,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -4087,7 +4101,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 108,
+  "line": 107,
   "owner": "BattleCard",
   "key": "onPress",
   "label": null,
@@ -4438,7 +4452,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 35,
+  "line": 34,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -4451,7 +4465,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 44,
+  "line": 40,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": null,
@@ -5417,7 +5431,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 54,
+  "line": 56,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "قصص السيرة",
@@ -5430,7 +5444,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 55,
+  "line": 57,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "الغزوات والمعارك",
@@ -5443,7 +5457,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 59,
+  "line": 61,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "كل التراجم",
@@ -5456,7 +5470,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 60,
+  "line": 62,
   "owner": "TarajimScreen",
   "key": "way",
   "label": null,
@@ -5469,7 +5483,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 64,
+  "line": 66,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "النسب",
@@ -5482,20 +5496,20 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 65,
+  "line": 67,
   "owner": "TarajimScreen",
   "key": "way",
-  "label": "بين عدة أشخاص",
+  "label": "شبكة الصلات",
   "how": "inTab",
   "route": "/between",
-  "opens": "بين عدة أشخاص",
+  "opens": "شبكة الصلات",
   "on": [
    "التراجم"
   ]
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 66,
+  "line": 68,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "حياتهم معًا",
@@ -5516,7 +5530,7 @@
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
-   "بين عدة أشخاص",
+   "شبكة الصلات",
    "الصلات"
   ]
  },
@@ -5530,7 +5544,7 @@
   "route": "/person",
   "opens": "الترجمة",
   "on": [
-   "بين عدة أشخاص",
+   "شبكة الصلات",
    "الصلات"
   ]
  },
@@ -5544,7 +5558,7 @@
   "route": "/nasab",
   "opens": "النسب",
   "on": [
-   "بين عدة أشخاص",
+   "شبكة الصلات",
    "الصلات"
   ]
  },
@@ -5558,7 +5572,7 @@
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
-   "بين عدة أشخاص",
+   "شبكة الصلات",
    "الصلات"
   ]
  },
@@ -5630,7 +5644,7 @@
    "الآيات",
    "الغزوة",
    "منظومة البيقوني",
-   "بين عدة أشخاص",
+   "شبكة الصلات",
    "الكتاب",
    "متشابهات القرآن",
    "مقارنة السور",
@@ -5704,7 +5718,7 @@
    "الآيات",
    "الغزوة",
    "منظومة البيقوني",
-   "بين عدة أشخاص",
+   "شبكة الصلات",
    "الكتاب",
    "متشابهات القرآن",
    "مقارنة السور",
@@ -5778,7 +5792,7 @@
    "الآيات",
    "الغزوة",
    "منظومة البيقوني",
-   "بين عدة أشخاص",
+   "شبكة الصلات",
    "الكتاب",
    "متشابهات القرآن",
    "مقارنة السور",

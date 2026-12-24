@@ -18,15 +18,15 @@ import {jsonWriter} from '../graph/writers/json';
 import {sqliteWriter} from '../graph/writers/sqlite';
 import {previewSubset,readerSelection,previewDecisions} from '../graph/assembly/readerSelection';
 
-async function inputGraph(){
-  if(process.argv.includes('--snapshot'))return openPackage('.cache/graph/research/pages',jsonWriter,'research');
+async function inputGraph(snapshot?:string){
+  if(snapshot)return openPackage('.cache/graph/research/pages',jsonWriter,'research',snapshot==='current'?undefined:snapshot);
   const graph=ordered(enrich(await buildHistory(),true));
   verify(graph);
   return {graph,build:checksum(graph)};
 }
 
-async function buildPhone(){
-  const {graph,build}=await inputGraph();
+export async function buildPhone(snapshot?:string, finish?:(file:string,graph:string,selection:string)=>string|undefined){
+  const {graph,build}=await inputGraph(snapshot);
   const selection=readerSelection(graph,previewDecisions(graph));
   const subset=previewSubset(graph,selection);
   const {entities,relations,evidence,...header}=subset;
@@ -56,10 +56,6 @@ async function buildPhone(){
     }finally{db.close();}
     execFileSync(process.execPath,['--max-old-space-size=8192','--import','tsx','scripts/app/verifyPhone.ts',dir],
       {input:JSON.stringify(expected),stdio:['pipe','inherit','inherit']});
-  });
+  },finish?file=>finish(file,build,fingerprint):undefined);
   console.log({target:header.target,source:build,graph:fingerprint,entities:entities.length,profiles:profiles.length,relations:relations.length});
 }
-void buildPhone().catch(error => {
-  console.error(error);
-  process.exitCode = 1;
-});
