@@ -383,7 +383,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 153,
+  "line": 160,
   "owner": "DrawnScene",
   "key": "onPress",
   "label": "رجوع",
@@ -396,7 +396,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 199,
+  "line": 206,
   "owner": "DrawnActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -4072,7 +4072,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 309,
+  "line": 302,
   "owner": "UmarScene",
   "key": "onPress",
   "label": "رجوع",
@@ -4315,7 +4315,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 67,
+  "line": 66,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -4328,7 +4328,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 84,
+  "line": 83,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -4341,7 +4341,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 107,
+  "line": 106,
   "owner": "BattleCard",
   "key": "onPress",
   "label": null,
@@ -4692,7 +4692,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 34,
+  "line": 36,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -4705,7 +4705,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 40,
+  "line": 42,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": null,
@@ -5580,7 +5580,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 70,
+  "line": 72,
   "owner": "QuizzesScreen",
   "key": "onPick",
   "label": null,
@@ -5593,7 +5593,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 77,
+  "line": 79,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار فردي",
@@ -5606,7 +5606,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 78,
+  "line": 80,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار جماعي",
@@ -5619,7 +5619,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 81,
+  "line": 83,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "عادت إليك",
@@ -5710,7 +5710,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 35,
+  "line": 34,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -5723,7 +5723,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 44,
+  "line": 43,
   "owner": "BattleLink",
   "key": "onPress",
   "label": "صفحة الغزوة",

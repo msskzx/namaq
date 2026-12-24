@@ -1,0 +1,118 @@
+{
+ "id": "qalam",
+ "surah": 68,
+ "pages": [
+  {
+   "from": 17,
+   "to": 18,
+   "start": 2.5,
+   "stop": 20.86,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 17,
+     "word": 8,
+     "phrase": "لَيَصۡرِمُنَّهَا",
+     "meaning": "ليَجُذُّنَّ ثمرها"
+    }
+   ]
+  },
+  {
+   "from": 19,
+   "to": 19,
+   "start": 22.26,
+   "stop": 29.55,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 20,
+   "to": 20,
+   "start": 30.95,
+   "stop": 36.56,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 20,
+     "word": 1,
+     "phrase": "كَٱلصَّرِيمِ",
+     "meaning": "سوداءَ كالليل مُحْتَرِقَةً"
+    }
+   ]
+  },
+  {
+   "from": 21,
+   "to": 22,
+   "start": 37.56,
+   "stop": 48.49,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 23,
+   "to": 25,
+   "start": 49.49,
+   "stop": 69.09,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 23,
+     "word": 2,
+     "phrase": "يَتَخَٰفَتُونَ",
+     "meaning": "يتسارون"
+    },
+    {
+     "ayah": 25,
+     "word": 2,
+     "phrase": "حَرۡدٖ",
+     "meaning": "منعٍ"
+    }
+   ]
+  },
+  {
+   "from": 26,
+   "to": 27,
+   "start": 70.09,
+   "stop": 79.94,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 28,
+   "to": 29,
+   "start": 81.14,
+   "stop": 98.68,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 28,
+     "word": 1,
+     "phrase": "أَوۡسَطُهُمۡ",
+     "meaning": "خيرُهم"
+    },
+    {
+     "ayah": 28,
+     "word": 5,
+     "phrase": "لَوۡلَا تُسَبِّحُونَ",
+     "meaning": "هلا تسبحون"
+    }
+   ]
+  },
+  {
+   "from": 30,
+   "to": 32,
+   "start": 99.88,
+   "stop": 122.22,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 33,
+   "to": 33,
+   "start": 123.62,
+   "stop": 136.05,
+   "darkInk": false,
+   "meanings": []
+  }
+ ]
+}

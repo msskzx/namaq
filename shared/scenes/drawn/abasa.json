@@ -1,0 +1,183 @@
+{
+ "id": "abasa",
+ "surah": 80,
+ "pages": [
+  {
+   "from": 17,
+   "to": 17,
+   "start": 2.5,
+   "stop": 9.72,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 17,
+     "word": 0,
+     "phrase": "قُتِلَ",
+     "meaning": "لُعِنَ"
+    }
+   ]
+  },
+  {
+   "from": 18,
+   "to": 18,
+   "start": 9.72,
+   "stop": 14.72,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 19,
+   "to": 19,
+   "start": 14.72,
+   "stop": 20.17,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 20,
+   "to": 20,
+   "start": 20.17,
+   "stop": 25.17,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 21,
+   "to": 21,
+   "start": 25.17,
+   "stop": 32.18,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 21,
+     "word": 2,
+     "phrase": "فَأَقۡبَرَهُۥ",
+     "meaning": "جعله ممَّن يُقْبرُ"
+    }
+   ]
+  },
+  {
+   "from": 22,
+   "to": 22,
+   "start": 32.18,
+   "stop": 38.59,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 22,
+     "word": 3,
+     "phrase": "أَنشَرَهُۥ",
+     "meaning": "أحياه"
+    }
+   ]
+  },
+  {
+   "from": 23,
+   "to": 23,
+   "start": 38.59,
+   "stop": 46.51,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 23,
+     "word": 1,
+     "phrase": "لَمَّا يَقۡضِ مَآ أَمَرَهُۥ",
+     "meaning": "لم يقض ما أمره به"
+    }
+   ]
+  },
+  {
+   "from": 24,
+   "to": 24,
+   "start": 47.91,
+   "stop": 53.41,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 25,
+   "to": 25,
+   "start": 54.61,
+   "stop": 59.53,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 26,
+   "to": 26,
+   "start": 59.53,
+   "stop": 64.98,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 27,
+   "to": 27,
+   "start": 64.98,
+   "stop": 70.16,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 28,
+   "to": 28,
+   "start": 70.16,
+   "stop": 75.76,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 28,
+     "word": 1,
+     "phrase": "وَقَضۡبٗا",
+     "meaning": "القَتُّ"
+    }
+   ]
+  },
+  {
+   "from": 29,
+   "to": 29,
+   "start": 75.76,
+   "stop": 80.76,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 30,
+   "to": 30,
+   "start": 80.76,
+   "stop": 87.26,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 30,
+     "word": 1,
+     "phrase": "غُلۡبٗا",
+     "meaning": "الغِلاظُ الأعناقِ؛ يعني النخلَ"
+    }
+   ]
+  },
+  {
+   "from": 31,
+   "to": 31,
+   "start": 87.26,
+   "stop": 92.59,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 31,
+     "word": 1,
+     "phrase": "وَأَبّٗا",
+     "meaning": "المَرْعَى"
+    }
+   ]
+  },
+  {
+   "from": 32,
+   "to": 32,
+   "start": 92.59,
+   "stop": 100.64,
+   "darkInk": false,
+   "meanings": []
+  }
+ ]
+}

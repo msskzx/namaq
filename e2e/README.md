@@ -21,6 +21,8 @@ The web build does not show native gestures, haptics, the native fonts' exact sh
 
 ## The test suite
 
+A test here does what a reader does and checks the result: a page opens, an answer is graded, a saved thing comes back. Do not add one that only checks a word, button or heading is there (AGENTS.md, Testing).
+
 Playwright clicks through the main flows of the phone app (its web export at iPhone 17 Pro Max size, 440×956) and the website. Run it before merging a change to the app or to the pages below:
 
 ```bash

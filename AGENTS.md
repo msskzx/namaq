@@ -10,8 +10,8 @@ concurrent work, draft PRs and dependencies.
 
 - [docs/release-plan.md](docs/release-plan.md) holds everything the owner agreed for release 1,
   release 2 and later, and his answers to open questions. Read it before starting work, and add
-  new agreements there. Fixes, polish and search go to release 1 (`main`); new features and
-  deferred work go to release 2 (`release-2`), see [docs/branches.md](docs/branches.md). For
+  new agreements there. Everything built now is for release 1, on `main`. New features and
+  deferred work wait for release 2, see [docs/branches.md](docs/branches.md). For
   researched or new work the owner decides the release: say which you would suggest and why.
 
 ## Writing
@@ -63,6 +63,16 @@ concurrent work, draft PRs and dependencies.
   becomes a rule that holds for every item plus "there is at least one". A
   guard's shrink-only baseline is not a magic number.
   [docs/ship-checklist.md](docs/ship-checklist.md) section 9 has examples.
+- Few tests, each about something important (owner, 2026-12-24). A test is worth
+  adding when a reader would lose something if it failed: wrong or missing source
+  text, a wrong answer, lost data, a page that does not open, an action that does
+  nothing. Do not write a test that only checks a word, button, heading or card is
+  there or is gone. Write one general test over every item, not one per item, and
+  extend a test that already walks the flow before adding another.
+- The guards that make every screen use our shared pieces stay, and new ones follow
+  the guard rule (owner, 2026-12-24): a book's words through `Preserved`, ayat
+  through AyahFlow, presses through `Tap`. They protect every page at once, so the
+  rule above does not cover them.
 - Catalog data (people, battles, events, sira stories) has no per-person,
   per-chapter or per-story test files (owner, 2026-11-22): they froze what one
   batch decided, so a correct fix from a source broke them. A new rule is
@@ -70,15 +80,15 @@ concurrent work, draft PRs and dependencies.
   (which runs the catalog validator), beside `claimProvenance.test.ts` and
   `events/stories.test.ts`. After a catalog change and before running the app tests, rebuild
   the phone database with `npm run graph:build -- --target=phone --offline` (see [phone build](scripts/graph/APP.md)).
-- New functionality must be covered by automated tests.
+- New functionality has a test for what matters in it, by the rule above. A change to
+  wording, layout or looks needs none: check it by eye.
 - Colocate tests next to the code they cover, named `<file>.test.ts(x)`
   (see `src/lib/subjectSearch.test.ts`, `src/lib/model/database.test.ts`).
   Run with `npm test` (Vitest).
 - Before considering a change finished, run the checks of the branch it targets. A PR into
   `main` passes `npm run lint:app`, `npm run typecheck:app` and `npm run test:app`, plus
-  `npm run lint` and `npm run typecheck` in `mobile/`. A PR into `release-2` passes the full
-  `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build`, plus the `mobile/` checks,
-  since only that branch changes the website; `npm run build` catches Next.js's page-export-shape errors (a `page.tsx`
+  `npm run lint` and `npm run typecheck` in `mobile/`. A PR that changes the website passes the full
+  `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build`, plus the `mobile/` checks; `npm run build` catches Next.js's page-export-shape errors (a `page.tsx`
   may only export `default`, `metadata` and the other names Next recognizes) that the other three
   miss. CI runs the same split ([docs/branches.md](docs/branches.md), "CI").
 - [docs/feature-map.md](docs/feature-map.md) names every screen of the phone app and the tap that opens it. Use those
@@ -96,7 +106,8 @@ concurrent work, draft PRs and dependencies.
   The app half is also the `app-ui` CI job on every pull request, a required check on `main` (owner, 2026-12-12,
   after #1518 broke seven UI tests that no CI job ran). Run it locally before marking the PR ready for review.
   In a cloud container run `./e2e/cloud-db.sh` first and export the two URLs it prints, or the
-  website's database pages skip. A flow you add or change gets a test there.
+  website's database pages skip. A new flow a reader depends on gets one test there that does what
+  the reader does and checks the result, unless a test already walks it.
 
 ## Review and merge
 
@@ -110,6 +121,8 @@ concurrent work, draft PRs and dependencies.
   display) or guard tests. The writer fixes the notes. Once the reviewers approve, every check run
   on the PR head has finished green and no open question remains for the owner, the last reviewer
   to approve merges. The writer never merges its own PR.
+- The reviewer reads every test the PR adds and asks for the removal of one that breaks the rules under
+  Testing, such as a test that only checks a word or a button is there. The PR does not merge with it.
 - Mark the draft ready for review only after the work is complete and all checks under
   "Before considering a change finished" pass. CI runs on every pull request; which checks run on which branch is in
   [docs/branches.md](docs/branches.md), "CI". A migration the
@@ -286,9 +299,8 @@ the sources disagree on as settled.
   matching existing history.
 - PR descriptions must include a summary of what changed and why, not
   just a list of touched files.
-- Target `main` for release-1 work (fixes, polish, search) and `release-2` for new
-  features and deferred work ([docs/branches.md](docs/branches.md)). Never merge
-  `release-2` into `main`.
+- Target `main`, or the branch of the open PR yours builds on
+  ([docs/branches.md](docs/branches.md)).
 - The PR author rebases a conflicting branch or explicitly delegates the rebase.
   For a stacked PR whose base was squash-merged, run
   `git rebase --onto main <old-base-branch>` so the commits the squash already took

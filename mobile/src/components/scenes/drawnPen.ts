@@ -9,6 +9,16 @@ function tone(colour: Rgb, alpha: number) {
   return Float32Array.of(colour[0] / 255, colour[1] / 255, colour[2] / 255, Math.max(0, Math.min(1, alpha)));
 }
 
+function outline(points: readonly number[]) {
+  'worklet';
+  const path = Skia.PathBuilder.Make();
+  for (let i = 0; i < points.length; i += 2) {
+    if (i) path.lineTo(points[i], points[i + 1]);
+    else path.moveTo(points[0], points[1]);
+  }
+  return path.close().detach();
+}
+
 export function drawnPen(canvas: SkCanvas, sheets: Record<string, SkImage>, places: Places): Pen {
   'worklet';
   const ink = Skia.Paint();
@@ -32,6 +42,37 @@ export function drawnPen(canvas: SkCanvas, sheets: Record<string, SkImage>, plac
       draw();
       canvas.restore();
     },
+    turned(cx, cy, angle, size, draw) {
+      'worklet';
+      canvas.save();
+      canvas.translate(cx, cy);
+      canvas.rotate((angle * 180) / Math.PI, 0, 0);
+      canvas.scale(size, size);
+      canvas.translate(-cx, -cy);
+      draw();
+      canvas.restore();
+    },
+    clipped(points, draw) {
+      'worklet';
+      canvas.save();
+      canvas.clipPath(outline(points), ClipOp.Intersect, true);
+      draw();
+      canvas.restore();
+    },
+    shape(points, colour, alpha) {
+      'worklet';
+      ink.setColor(tone(colour, alpha));
+      canvas.drawPath(outline(points), ink);
+    },
+    ring(cx, cy, rx, ry, width, colour, alpha) {
+      'worklet';
+      const paint = Skia.Paint();
+      paint.setAntiAlias(true);
+      paint.setStyle(PaintStyle.Stroke);
+      paint.setStrokeWidth(width);
+      paint.setColor(tone(colour, alpha));
+      canvas.drawOval(Skia.XYWHRect(cx - rx, cy - ry, 2 * rx, 2 * ry), paint);
+    },
     glow(cx, cy, radius, colours, alphas, stops) {
       'worklet';
       const paint = Skia.Paint();
@@ -42,6 +83,7 @@ export function drawnPen(canvas: SkCanvas, sheets: Record<string, SkImage>, plac
     shade(top, height, from, to, alphaFrom, alphaTo) {
       'worklet';
       const paint = Skia.Paint();
+      paint.setAntiAlias(false);
       paint.setShader(Skia.Shader.MakeLinearGradient({ x: 0, y: top }, { x: 0, y: top + height }, [tone(from, alphaFrom), tone(to, alphaTo)], null, TileMode.Clamp));
       canvas.drawRect(Skia.XYWHRect(0, top, WIDTH, height), paint);
     },

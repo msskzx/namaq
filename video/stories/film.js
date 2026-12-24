@@ -111,26 +111,45 @@ function lay() {
       y += lh;
     }
     p.g = [];
-    if (p.m.length) y += 26;
+    if (p.m.length) {
+      p.box = { top: y + 44 };
+      y = p.box.top + 74;
+      p.g.push({ k: 'معاني الكلمات', f: '36px Am', head: true, x: RIGHT, y: p.box.top + 58 });
+    }
     for (const [word, meaning] of p.m) {
       let x = RIGHT;
-      y += 72;
+      y += 78;
       const put = (k, f, head) => {
         X.font = f;
         const m = X.measureText(k).width;
         if (x - m < LEFT) {
           x = RIGHT;
-          y += 68;
+          y += 70;
         }
         p.g.push({ k, f, head, x, y });
         x -= m + 12;
       };
       put(word + ':', '52px Hf', true);
-      meaning.split(' ').forEach((k) => put(k, '47px Am'));
+      meaning.split(' ').forEach((k) => put(k, '48px Am'));
     }
-    p.ry = y + (p.m.length ? 74 : 48);
+    if (p.box) {
+      p.box.bottom = y + 40;
+      y = p.box.bottom;
+    }
+    p.ry = y + (p.m.length ? 66 : 48);
     p.bottom = p.ry + 14;
   }
+}
+const darkInk = (page) => {
+  const [r, g, b] = (page.ink || CO.ink).match(/[\da-f]{2}/gi).map((part) => parseInt(part, 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+};
+const groundOf = (page) => (darkInk(page) ? 'rgba(255,250,238,.62)' : `rgba(${STORY.shade || '6,10,18'},.62)`);
+function backing(x, wide, base, below, page) {
+  x.beginPath();
+  x.roundRect(RIGHT - wide - 34, base - 50, wide + 68, 50 + below, 24);
+  x.fillStyle = groundOf(page);
+  x.fill();
 }
 function text(t) {
   const x = X;
@@ -165,15 +184,16 @@ function text(t) {
       }
     });
     const after = d0 + p.w.length * st + 0.5;
-    if (p.g.length && !p.ink) {
-      const y0 = p.g[0].y - 130,
-        y1 = p.g.at(-1).y + 110,
-        g = x.createLinearGradient(0, y0, 0, y1);
-      const veil = STORY.veil ?? 0.34;
-      [0, veil, veil, 0].forEach((v, i) => g.addColorStop([0, 0.35, 0.7, 1][i], `rgba(${STORY.shade || '6,10,18'},${v})`));
-      x.globalAlpha = ex * ease((u - after + 0.3) / 0.8);
-      x.fillStyle = g;
-      x.fillRect(0, y0, W, y1 - y0);
+    if (p.box) {
+      x.globalAlpha = ex * ease((u - after + 0.3) / 0.6);
+      x.beginPath();
+      x.roundRect(LEFT - 34, p.box.top, RIGHT - LEFT + 68, p.box.bottom - p.box.top, 30);
+      x.fillStyle = groundOf(p);
+      x.fill();
+      x.strokeStyle = p.au || CO.gold;
+      x.lineWidth = 2;
+      x.globalAlpha *= 0.55;
+      x.stroke();
     }
     p.g.forEach((k, i) => {
       const q = out((u - after - i * 0.09) / 0.5);
@@ -187,11 +207,13 @@ function text(t) {
     sh(0, 0);
     if (p !== STORY.P.at(-1)) continue;
     x.globalAlpha = ex * ease((u - 0.5) / 0.5);
+    x.font = '40px Am';
+    const lines = [STORY.ref, STORY.meaningsFrom].filter(Boolean),
+      wide = Math.max(...lines.map((line) => x.measureText(line).width));
+    backing(x, wide, p.ry, 24 + (lines.length - 1) * 58, p);
     x.fillStyle = p.au || CO.gold;
-    x.font = '34px Am';
     sh(12, 0.7);
-    x.fillText(STORY.ref, RIGHT, p.ry);
-    if (STORY.meaningsFrom) x.fillText(STORY.meaningsFrom, RIGHT, p.ry + 52);
+    lines.forEach((line, i) => x.fillText(line, RIGHT, p.ry + i * 58));
     sh(0, 0);
     x.globalAlpha = 1;
   }
@@ -205,9 +227,12 @@ function text(t) {
     sh(30, 0.6);
     x.fillText(tt, RIGHT, 470);
     x.font = '40px Am';
+    sh(0, 0);
+    const under = 470 + s * 0.42 + 82;
+    backing(x, x.measureText(STORY.sub).width, under, 24, { ink: STORY.tink });
     x.fillStyle = STORY.tau || CO.gold;
     sh(12, 0.7);
-    x.fillText(STORY.sub, RIGHT - 6, 470 + s * 0.42 + 62);
+    x.fillText(STORY.sub, RIGHT, under);
     sh(0, 0);
     x.globalAlpha = 1;
   }
@@ -317,7 +342,7 @@ window.ready = (async () => {
     stops: stops(),
     texts: TEXT,
     meanings: STORY.P.map((p) => p.m),
-    darkInk: STORY.P.map((p) => !!p.ink),
+    darkInk: STORY.P.map(darkInk),
     starts: STORY.P.map((p) => p.a),
     clock: Array.from({ length: Math.ceil(STORY.TOTAL2 * 10) + 1 }, (_, i) => +STORY.PIX(i / 10).toFixed(4)),
     pages: STORY.P.map((p, i) => [i, +p.A.toFixed(1), +(p.B - p.A).toFixed(1), Math.round(p.bottom)].join(':')).join(' '),

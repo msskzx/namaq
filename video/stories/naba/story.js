@@ -9,7 +9,7 @@ const STORY = {
   shade: '14,32,58',
   colors: { ink: '#fff8e8', gold: '#ffd98f' },
   pages: Object.fromEntries(Array.from({ length: 11 }, (_, i) => [i, page(5.2, i === 8 ? 82 : 92)])),
-  shots: [{ n: 'land', shade: 0.72 }],
+  shots: [{ n: 'land', shade: 0 }],
 };
 const rolling = (y, amp, sd, f = 1) => {
   const k = rng(sd)() * 9,
@@ -145,16 +145,6 @@ const wheat = (a, b, s, sd) => {
   }
   return { c: x.c, x: a - 75 * s, y: b - 228 * s, w: 150 * s, h: 230 * s, a, b };
 };
-const raise = (x, p, k, sway = 0) => {
-  if (k <= 0) return;
-  x.save();
-  x.translate(p.a, p.b);
-  x.rotate(sway);
-  x.scale(0.55 + 0.45 * k, k);
-  x.translate(-p.a, -p.b);
-  dab(x, p, 0, 0, cl(k * 3));
-  x.restore();
-};
 const house = (a, b, w, h, colour) => {
   const x = cv(w + 60, h + 60);
   const wall = coat(
@@ -181,189 +171,49 @@ const house = (a, b, w, h, colour) => {
   dab(x, side);
   x.fillStyle = '#4b3340';
   x.fillRect(30 + w * 0.26, 30 + h * 0.5, w * 0.2, h * 0.5);
-  return { c: x.c, x: a - 30, y: b - h - 30, w: w + 60, h: h + 60, window: [a + w * 0.36, b - h * 0.25] };
+  return { c: x.c, x: a - 30, y: b - h - 30, w: w + 60, h: h + 60 };
 };
 const GREEN = ['#1f4a3c', '#2f6846', '#4f8b4f', '#8bb45c', '#c4d37a'];
-const SCENES = {
+const { ROOTS, FIELD } = LIVE.naba;
+const row = (name, list, make) => Object.fromEntries(list.map((each, i) => [name + i, make(each, i)]));
+const LANDS = [[1220, 1500], [1360, 1710], [1580, H]];
+const LAYERS = {
   land() {
-    const SKY = {
-        first: heavens('#4a7392', '#8bb0b4', '#e9cfa6', '#f3dcb4'),
-        dusk: heavens('#33406e', '#7b5f86', '#dd9078', '#f3bd8a'),
-        night: heavens('#0d1638', '#182656', '#2b3c70', '#41527f'),
-        morning: heavens('#3f7ba0', '#7db4c4', '#f0d6a8', '#f8e2b4'),
-        noon: heavens('#1c5f9c', '#3a8cc0', '#8cc6dc', '#cfe6e4'),
-        storm: heavens('#334a5e', '#566f7e', '#8a9c9e', '#b4bdb2'),
-      },
-      G = [
+    return {
+      first: seenIn(heavens('#4a7392', '#8bb0b4', '#e9cfa6', '#f3dcb4'), 0, H),
+      dusk: seenIn(heavens('#33406e', '#7b5f86', '#dd9078', '#f3bd8a'), 0, H),
+      night: seenIn(heavens('#0d1638', '#182656', '#2b3c70', '#41527f'), 0, H),
+      morning: seenIn(heavens('#3f7ba0', '#7db4c4', '#f0d6a8', '#f8e2b4'), 0, H),
+      noon: seenIn(heavens('#1c5f9c', '#3a8cc0', '#8cc6dc', '#cfe6e4'), 0, H),
+      storm: seenIn(heavens('#334a5e', '#566f7e', '#8a9c9e', '#b4bdb2'), 0, H),
+      ...row('dry', [
         coat(rolling(1290, 24, 3), '#c9a368', { light: '#e6c98e', dir: 0.06, long: 150, wide: 16, tone: 0.2 }),
         coat(rolling(1430, 30, 5), '#b98a55', { light: '#dcb377', dir: -0.05, long: 170, wide: 18, tone: 0.2 }),
         coat(rolling(1640, 26, 8), '#9a6c48', { light: '#c0905f', dir: 0.06, long: 180, wide: 20, tone: 0.2 }),
-      ],
-      GG = [
+      ], (each, i) => seenIn(each, ...LANDS[i])),
+      ...row('green', [
         coat(rolling(1290, 24, 3), '#8fae68', { light: '#c3cf87', dir: 0.06, long: 150, wide: 16, tone: 0.2 }),
         coat(rolling(1430, 30, 5), '#6f9a58', { light: '#a9c176', dir: -0.05, long: 170, wide: 18, tone: 0.2 }),
         coat(rolling(1640, 26, 8), '#4a7a4c', { light: '#86a963', dir: 0.06, long: 180, wide: 20, tone: 0.2 }),
-      ],
-      M = [
+      ], (each, i) => seenIn(each, ...LANDS[i])),
+      ...row('peak', [
         crag(560, 1200, 1330, 400, 21, '#6d7396', '#c7b8b4'),
         crag(-140, 460, 1335, 450, 8, '#5f6a90', '#bdb0b4'),
         crag(300, 800, 1345, 290, 33, '#87809a', '#dcc6b4'),
-      ],
-      PAIR = [
-        palm(150, 1500, 330, 1),
-        palm(290, 1520, 270, 2),
-        shrub(880, 1580, 1, 3, GREEN),
-        shrub(1000, 1596, 0.86, 4, ['#7a3a4a', '#b0535a', '#d9806a', '#f0b08a']),
-      ],
-      HOMES = [house(560, 1445, 190, 118, '#dcb27c'), house(735, 1456, 130, 160, '#cf9f6c'), house(452, 1452, 120, 92, '#e4c08c')],
-      r = rng(5),
-      STARS = Array.from({ length: 90 }, () => [r() * W, 60 + r() * 1150, 1.4 + r() * 2.8, r()]).filter(([a, b]) => b > 700 || b < 215),
-      FIELD = [];
-    let n = 0;
-    for (const [y, s, count] of [
-      [1660, 0.62, 13],
-      [1760, 0.8, 11],
-      [1880, 1.02, 9],
-    ])
-      for (let i = 0; i < count; i++) FIELD.push(wheat(((i + 0.5 + (r() - 0.5) * 0.3) / count) * (W + 60) - 30, y, s, ++n));
-    const GARDEN = [
-        [60, 1500, 0.8],
-        [235, 1470, 0.72],
-        [420, 1492, 0.78],
-        [860, 1486, 0.8],
-        [1010, 1470, 0.76],
-        [-10, 1640, 1.1],
-        [190, 1668, 1.05],
-        [905, 1670, 1.12],
-        [1080, 1640, 1.1],
-        [385, 1700, 0.95],
-        [715, 1705, 0.98],
-      ].map(([a, b, s], i) => tree(a, b, s, i + 30, i % 3 === 1 ? ['#2a5a3c', '#4a8347', '#86ab4f', '#cdd277'] : GREEN)),
-      CLOUDS = [
-        [260, 900, 250, 92],
-        [800, 880, 290, 104],
-        [540, 960, 300, 90],
-        [80, 980, 190, 74],
-        [1010, 985, 200, 78],
-      ].map(([a, b, rx, ry], i) => dabs(a, b, rx, ry, ['#4f6274', '#6e8290', '#93a4ac', '#bcc6c6', '#dfe2dc'], 520, 62, i + 60)),
-      RAIN = Array.from({ length: 150 }, () => [r() * (W + 200) - 60, r(), 0.75 + r() * 0.6, r()]),
-      SUN = coat(ellipse(0, 0, 78), '#ffe9a8', { light: '#fff8dc', dark: '#ffd27a', dir: 0.4, long: 60, tone: 0.3 }),
-      BASKET = basketOf();
-    return (x, t) => {
-      const at = (i, wait, length) => ease((t - STORY.P[i].a - wait) / length),
-        rest = at(3, 0.2, 4),
-        cover = at(4, 0.1, 4.2),
-        day = at(5, 0, 3.4),
-        high = at(6, 0, 3.5),
-        lamp = at(7, 0, 3.6),
-        storm = at(8, 0, 2.8) * (1 - at(9, 2.2, 3)),
-        rain = at(8, 1.4, 2) * (1 - at(9, 0.8, 3)),
-        green = at(9, 0.4, 5),
-        spread = at(0, 0.2, 4.4),
-        dim = Math.max(rest * 0.32, cover * 0.72) * (1 - day);
-      dab(x, SKY.first);
-      dab(x, SKY.dusk, 0, 0, rest * (1 - day));
-      if (cover > 0 && day < 1) {
-        x.save();
-        x.beginPath();
-        const edge = lerp(W + 160, -260, cover);
-        x.moveTo(W + 40, -40);
-        for (let y = -40; y <= H; y += 60) x.lineTo(edge + Math.sin(y * 0.005 + t * 0.35) * 70, y);
-        x.lineTo(W + 40, H);
-        x.clip();
-        dab(x, SKY.night, 0, 0, 1 - day);
-        STARS.forEach(([a, b, s, q]) => {
-          x.globalAlpha = (0.5 + q * 0.5) * (1 - day);
-          x.fillStyle = '#fdf3d4';
-          x.beginPath();
-          x.arc(a, b, s, 0, TAU);
-          x.fill();
-        });
-        x.restore();
-        x.globalAlpha = 1;
-      }
-      dab(x, SKY.morning, 0, 0, day);
-      dab(x, SKY.noon, 0, 0, high);
-      if (lamp > 0) {
-        const a = 800,
-          b = lerp(1180, 860, lamp),
-          g = x.createRadialGradient(a, b, 60, a, b, 520);
-        g.addColorStop(0, `rgba(255,236,176,${0.6 * lamp * (1 - storm * 0.8)})`);
-        g.addColorStop(1, 'rgba(255,236,176,0)');
-        x.fillStyle = g;
-        x.fillRect(a - 520, b - 520, 1040, 1040);
-        dab(x, SUN, a, b, cl(lamp * 3));
-      }
-      dab(x, SKY.storm, 0, 0, storm * 0.92);
-      M.forEach((m, i) => {
-        const k = at(1, 0.2 + i * 0.7, 2.4);
-        dab(x, m, 0, 130 * (1 - k), cl(k * 2.5));
-      });
-      G.forEach((g, i) => {
-        const shift = (1 - ease(spread * 1.5 - i * 0.22)) * (W + 160);
-        dab(x, g, shift, 0);
-        dab(x, GG[i], shift, 0, green);
-        if (i === 0) HOMES.forEach((h) => dab(x, h, 0, 0, at(3, -0.4, 1.8)));
-        if (i === 0 && rest > 0)
-          HOMES.slice(0, 2).forEach(({ window: [a, b] }, k) => {
-            x.globalAlpha = at(3, 0.8 + k * 0.4, 1) * (1 - at(3, 3 + k * 0.8, 1.2));
-            x.fillStyle = '#ffd98a';
-            x.fillRect(a - 9, b - 11, 18, 22);
-            x.globalAlpha = 1;
-          });
-        if (i === 1) {
-          GARDEN.slice(0, 5).forEach((g2, k) => raise(x, g2, at(10, 0.1 + k * 0.18, 2.6), Math.sin(t * 0.9 + k) * 0.008));
-          PAIR.slice(0, 2).forEach((p, k) => raise(x, p, at(2, 0.2 + k * 0.7, 2.6), Math.sin(t * 0.8 + k) * 0.012));
-        }
-      });
-      PAIR.slice(2).forEach((p, k) => raise(x, p, at(2, 1.8 + k * 0.6, 2), Math.sin(t + k) * 0.01));
-      for (let i = 0; i < 9; i++) {
-        const k = at(5, 0.8 + i * 0.14, 1.4) * (1 - green * 0.5);
-        if (k <= 0) continue;
-        x.globalAlpha = 0.5 * k;
-        x.strokeStyle = '#6d4632';
-        x.lineWidth = 9;
-        x.beginPath();
-        x.moveTo(540 + (i - 4) * 62, 1690);
-        x.lineTo(540 + (i - 4) * lerp(62, 176, k), lerp(1690, H + 10, k));
-        x.stroke();
-        x.globalAlpha = 1;
-      }
-      FIELD.forEach((f, i) => raise(x, f, at(9, 0.9 + (i % 7) * 0.22, 2.8), Math.sin(t * 1.2 + i * 0.6) * 0.03));
-      GARDEN.slice(5).forEach((g, k) => raise(x, g, at(10, 0.8 + k * 0.26, 2.8), Math.sin(t * 0.8 + k * 2) * 0.007));
-      dab(x, BASKET, 0, 0, at(5, 1.6, 1.4) * (1 - at(9, 0.5, 1.5)));
-      if (dim > 0) {
-        x.fillStyle = `rgba(14,20,58,${dim * 0.8})`;
-        x.fillRect(0, 1000, W, H);
-        const g = x.createLinearGradient(0, 860, 0, 1000);
-        g.addColorStop(0, 'rgba(14,20,58,0)');
-        g.addColorStop(1, `rgba(14,20,58,${dim * 0.8})`);
-        x.fillStyle = g;
-        x.fillRect(0, 860, W, 140);
-      }
-      if (rain > 0) {
-        x.lineCap = 'round';
-        x.strokeStyle = '#e3edf0';
-        RAIN.forEach(([a, u, s, q]) => {
-          if (q > rain) return;
-          const v = (u + t * s * 0.9) % 1,
-            y = 960 + v * 1000;
-          x.globalAlpha = 0.6 * Math.min(1, v * 6);
-          x.lineWidth = 3.4 * s;
-          x.beginPath();
-          x.moveTo(a, y);
-          x.lineTo(a - 12 * s, y + 62 * s);
-          x.stroke();
-        });
-        x.globalAlpha = 1;
-      }
-      CLOUDS.forEach((c, i) => {
-        const k = at(8, i * 0.25, 2.6);
-        dab(x, c, (i % 2 ? 1 : -1) * 420 * (1 - k) + Math.sin(t * 0.3 + i) * 10, 0, k * (1 - at(9, 1.2 + i * 0.3, 3)));
-      });
+      ], (each) => each),
+      ...row('palm', ROOTS.palms, ([a, b], i) => palm(a, b, [330, 270][i], i + 1)),
+      ...row('shrub', ROOTS.shrubs, ([a, b], i) => shrub(a, b, [1, 0.86][i], i + 3, [GREEN, ['#7a3a4a', '#b0535a', '#d9806a', '#f0b08a']][i])),
+      ...row('house', [[560, 1445, 190, 118, '#dcb27c'], [735, 1456, 130, 160, '#cf9f6c'], [452, 1452, 120, 92, '#e4c08c']], (each) => house(...each)),
+      ...row('wheat', FIELD, ({ x, y, size }, i) => wheat(x, y, size, i + 1)),
+      ...row('tree', ROOTS.garden, ([a, b], i) => tree(a, b, [0.8, 0.72, 0.78, 0.8, 0.76, 1.1, 1.05, 1.12, 1.1, 0.95, 0.98][i], i + 30, i % 3 === 1 ? ['#2a5a3c', '#4a8347', '#86ab4f', '#cdd277'] : GREEN)),
+      ...row('cloud', [[260, 900, 250, 92], [800, 880, 290, 104], [540, 960, 300, 90], [80, 980, 190, 74], [1010, 985, 200, 78]], ([a, b, rx, ry], i) =>
+        dabs(a, b, rx, ry, ['#4f6274', '#6e8290', '#93a4ac', '#bcc6c6', '#dfe2dc'], 520, 62, i + 60)),
+      sun: coat(ellipse(0, 0, 78), '#ffe9a8', { light: '#fff8dc', dark: '#ffd27a', dir: 0.4, long: 60, tone: 0.3 }),
+      basket: basketOf(),
     };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.naba);
 function ellipse(a, b, R) {
   return Array.from({ length: 30 }, (_, i) => [a + Math.cos((i / 30) * TAU) * R, b + Math.sin((i / 30) * TAU) * R]);
 }

@@ -6,14 +6,13 @@ const STORY = {
   meaningsFrom: 'المعاني من «تفسير غريب القرآن» لابن قتيبة',
   hold: 2.6,
   fps: 15,
-  veil: 0.2,
   shade: '10,22,62',
   colors: { ink: '#fff8e6', gold: '#ffd77f' },
   pages: Object.fromEntries(Array.from({ length: 16 }, (_, i) => [i, page(5)])),
   shots: [
-    { n: 'path', shade: 0.5 },
-    { n: 'food', from: [7, -0.5], fade: 1.4, shade: 0.6 },
-    { n: 'earth', from: [8, -0.4], fade: 1.2, shade: 0.55 },
+    { n: 'path', shade: 0 },
+    { n: 'food', from: [7, -0.5], fade: 1.4, shade: 0 },
+    { n: 'earth', from: [8, -0.4], fade: 1.2, shade: 0 },
   ],
 };
 const G = ['#2f7d5b', '#4a9a5c', '#1f6660', '#7bb35a'];
@@ -45,17 +44,7 @@ const part = (a, b, w, h, paint) => {
   const x = cv(w, h);
   x.translate(w / 2, h - 30);
   paint(x);
-  return { c: x.c, a, b, w, h };
-};
-const grow = (x, p, k, sway = 0) => {
-  if (k <= 0) return;
-  x.save();
-  x.translate(p.a, p.b);
-  x.rotate(sway);
-  x.scale(0.4 + 0.6 * k, k);
-  x.globalAlpha = cl(k * 4);
-  x.drawImage(p.c, -p.w / 2, 30 - p.h);
-  x.restore();
+  return placed(x.c, a - w / 2, b + 30 - h);
 };
 const wheat = (a, b, s, sd) =>
   part(a, b, 280 * s, 440 * s, (x) => {
@@ -184,9 +173,17 @@ const grass = (a, b, s, sd) =>
     x.scale(s, s);
     for (let i = 0; i < 9; i++) leaf(x, (i - 4) * 14, 6, -1.57 + (i - 4) * 0.13 + (r() - 0.5) * 0.2, 70 + r() * 50, 8, G[(i + sd) % 4], 2.6);
   });
-const SCENES = {
+const { ROOTS } = LIVE.abasa;
+const tiles = () => {
+  const x = cv(W, H);
+  x.drawImage(kiln, 0, 0);
+  return placed(x.c);
+};
+const row = (name, roots, make) => Object.fromEntries(roots.map((root, i) => [name + i, make(root, i)]));
+const LAYERS = {
   path() {
-    const back = sheet((x) => {
+    return {
+      back: placed(sheet((x) => {
         heaven(x, ['#16265c', '#20407c', '#3f6b9e', '#8fb0b8', '#e9d3a4'], 1330);
         hills(x, 1300, 230, 19, ['#5b7fae', '#2f4f86']);
         glaze(x, land(1290, 18, 1), '#c99d62', { line: 6 });
@@ -211,33 +208,13 @@ const SCENES = {
           if (Math.abs(a - 520) < 270) continue;
           glaze(x, [[a - s, b], [a - s * 0.5, b - s * 0.7], [a + s * 0.5, b - s * 0.8], [a + s, b]], '#d8b98a', { line: 3 });
         }
-      }),
-      grave = part(885, 1600, 420, 240, (x) => {
+      })),
+      grave: part(...ROOTS.grave, 420, 240, (x) => {
         glaze(x, [...curve(-165, 8, -120, -92, 10, -88), ...curve(10, -88, 130, -80, 170, 8), [0, 22]], '#d0a06a', { line: 6 });
         glaze(x, [[126, 10], [130, -44], [146, -66], [164, -60], [178, -34], [182, 12]], '#93a5b4', { line: 5 });
         for (let i = 0; i < 9; i++) line(x, [[-120 + i * 24, -14 - (i % 3) * 16], [-104 + i * 24, -17 - (i % 3) * 16]], 4, '#9c6d44');
       }),
-      r = rng(3),
-      STARS = Array.from({ length: 46 }, () => [r() * W, 40 + r() * 960, 4 + r() * 6, r()]).filter(([, b]) => b < 205 || b > 640);
-    return (x, t) => {
-      x.drawImage(back, 0, 0);
-      const dawn = ease((t - STORY.P[1].a) / (STORY.P[7].a - STORY.P[1].a));
-      STARS.forEach(([a, b, s, q]) => {
-        x.globalAlpha = 1 - dawn * (0.6 + q * 0.4);
-        x.fillStyle = '#ffeebd';
-        x.beginPath();
-        for (let i = 0; i < 8; i++) {
-          const m = i % 2 ? s * 0.42 : s * 1.25;
-          x.lineTo(a + Math.cos((i / 8) * TAU) * m, b + Math.sin((i / 8) * TAU) * m);
-        }
-        x.fill();
-      });
-      x.globalAlpha = 1;
-      grow(x, grave, ease((t - STORY.P[4].a - 0.4) / 2.4));
-      const night = 0.42 * (1 - dawn);
-      x.fillStyle = `rgba(14,26,74,${night})`;
-      x.fillRect(0, 0, W, H);
-      x.drawImage(kiln, 0, 0);
+      kiln: tiles(),
     };
   },
   food() {
@@ -284,16 +261,9 @@ const SCENES = {
       for (const [a, b] of [[-300, -90], [-318, -150], [-280, -226]]) leaf(x, a, b, -2.4, 70, 14, '#7f9a6a', 3);
       for (const [a, b] of [[-270, -104], [-240, -120], [-262, -66], [-226, -76]]) disc(x, a, b, 22, '#5b7a35', 3.6);
     });
-    return (x, t, d) => {
-      const z = 1 + 0.06 * ease(t / (d + 1));
-      x.save();
-      x.translate(540, 1500);
-      x.scale(z, z);
-      x.translate(-540, -1500);
-      x.drawImage(table, 0, 0);
-      x.drawImage(bowl, 0, 0);
-      x.restore();
-      x.drawImage(kiln, 0, 0);
+    return {
+      table: placed(sheet((x) => { x.drawImage(table, 0, 0); x.drawImage(bowl, 0, 0); })),
+      kiln: tiles(),
     };
   },
   earth() {
@@ -302,77 +272,29 @@ const SCENES = {
       fair = SKY(['#1668a8', '#2f8fc0', '#7cc0cc', '#f0e2b4']),
       ground = (C) => sheet((x) => { glaze(x, land(1370, 18, 2), C[0], { line: 6 }); glaze(x, land(1530, 20, 4), C[1], { line: 6 }); glaze(x, land(1720, 20, 7), C[2], { line: 6 }); }),
       dry = ground(['#c08a54', '#a87042', '#8c5836']),
-      green = ground(['#8fb45c', '#6a9c50', '#4a8450']),
-      r = rng(14),
-      CLOUDS = [[230, 860, 1], [760, 830, 1.15], [500, 930, 0.95]].map(([a, b, s]) =>
+      green = ground(['#8fb45c', '#6a9c50', '#4a8450']);
+    return {
+      wet: placed(wet),
+      fair: placed(fair),
+      dry: placed(dry),
+      green: placed(green),
+      ...row('back', ROOTS.back, ([a, b], i) => (i < 4 ? bush(a, b, [0.9, 0.8, 0.82, 0.95][i], [2, 3, 5, 4][i]) : palm(a, b, [0.72, 0.76][i - 4], i + 4, false))),
+      palm: palm(...ROOTS.palm, 0.86, 4),
+      olive: olive(...ROOTS.olive, 0.92),
+      fruit: fruit(...ROOTS.fruit, 0.72),
+      vine: vine(...ROOTS.vine, 0.88),
+      ...row('wheat', ROOTS.wheat, ([a, b], i) => wheat(a, b, [1, 1.05, 0.95, 1.1, 1.1][i], 31 + i)),
+      ...row('clover', ROOTS.clover, ([a, b], i) => clover(a, b, [1, 1.05, 1.1][i], 41 + i)),
+      ...row('grass', ROOTS.grass, ([a, b], i) => grass(a, b, 0.9 + (i % 2) * 0.2, 51 + i)),
+      ...row('cloud', [[230, 860, 1], [760, 830, 1.15], [500, 930, 0.95]], ([a, b, s]) =>
         part(a, b, 640 * s, 330 * s, (x) => {
           x.scale(s, s);
           glaze(x, Array.from({ length: 60 }, (_, i) => { const q = Math.PI + (i / 59) * Math.PI; return [Math.cos(q) * 270, -30 + Math.sin(q) * (120 + 34 * Math.abs(Math.sin(i * 0.36)))]; }), '#dfe6dc', { line: 6, pool: 0.4 });
           for (const u of [-120, 10, 140]) line(x, curve(u - 60, -70, u, -140, u + 60, -76), 5, '#7f9cac');
         }),
       ),
-      RAIN = Array.from({ length: 95 }, () => [r() * W, r(), 0.7 + r() * 0.6, r()]),
-      CRACK = Array.from({ length: 13 }, (_, i) => [540 + Math.sin(i * 0.9) * (16 + i * 5) + ((i * 7) % 5) * (4 + i), 1530 + i * 34]),
-      BACK = [bush(90, 1420, 0.9, 2), bush(300, 1405, 0.8, 3), bush(800, 1400, 0.82, 5), bush(1000, 1425, 0.95, 4), palm(400, 1440, 0.72, 8, false), palm(690, 1435, 0.76, 9, false)],
-      PALM = palm(560, 1530, 0.86, 4),
-      OLIVE = olive(190, 1560, 0.92),
-      FRUIT = fruit(640, 1720, 0.72),
-      VINE = vine(885, 1640, 0.88),
-      WHEAT = [[90, 1850, 1], [250, 1880, 1.05], [400, 1870, 0.95], [170, 1930, 1.1], [330, 1950, 1.1]].map(([a, b, s], i) => wheat(a, b, s, 31 + i)),
-      CLOVER = [[830, 1860, 1], [990, 1880, 1.05], [910, 1930, 1.1]].map(([a, b, s], i) => clover(a, b, s, 41 + i)),
-      GRASS = Array.from({ length: 13 }, (_, i) => grass(20 + i * 86, 1900 + (i % 3) * 22, 0.9 + (i % 2) * 0.2, 51 + i));
-    return (x, _, __, t) => {
-      const at = (i, wait, length) => ease((t - STORY.P[i].a - wait) / length),
-        rain = 1 - at(9, 2.4, 3),
-        split = at(9, 0.3, 3),
-        lush = at(10, 0, 9),
-        sway = (i) => Math.sin(t * 0.8 + i * 1.3) * 0.008;
-      x.drawImage(wet, 0, 0);
-      x.globalAlpha = 1 - rain;
-      x.drawImage(fair, 0, 0);
-      x.globalAlpha = 1;
-      x.drawImage(dry, 0, 0);
-      x.globalAlpha = lush;
-      x.drawImage(green, 0, 0);
-      x.globalAlpha = 1;
-      BACK.forEach((p, i) => grow(x, p, at(13, 0.1 + i * 0.25, 2.2), sway(i)));
-      grow(x, PALM, at(12, 1.2, 2.6), sway(3));
-      grow(x, OLIVE, at(12, 0.1, 2.4), sway(5));
-      if (split > 0 && lush < 1) {
-        const L = CRACK.map(([a, b], i) => [a - split * (10 + i * 5.4) * (0.8 + 0.3 * Math.sin(i * 2)), b]),
-          R = CRACK.map(([a, b], i) => [a + split * (10 + i * 5.4) * (0.8 + 0.3 * Math.cos(i * 3)), b]).reverse();
-        x.globalAlpha = 1 - lush;
-        glaze(x, [[CRACK[0][0], 1490], ...L, ...R], '#4a2c2c', { line: 6 });
-        [2, 5, 8, 11].forEach((i, n) => {
-          const k = at(9, 1.8 + n * 0.4, 1.8);
-          if (k <= 0) return;
-          const [a, b] = CRACK[i];
-          line(x, [[a, b + 16], [a, b + 16 - 74 * k]], 8, '#4a9a5c');
-          for (const d of [-1, 1]) leaf(x, a, b + 16 - 72 * k, -1.57 + d * 0.8, 52 * k + 1, 13 * k + 1, '#7bb35a', 3);
-        });
-        x.globalAlpha = 1;
-      }
-      grow(x, FRUIT, at(14, 0.1, 2.4), sway(7));
-      grow(x, VINE, at(11, 0.1, 2.6));
-      GRASS.forEach((p, i) => grow(x, p, at(14, 1.4 + i * 0.12, 1.8), sway(i) * 3));
-      WHEAT.forEach((p, i) => grow(x, p, at(10, 0.2 + i * 0.35, 2.4), sway(i) * 2.4));
-      CLOVER.forEach((p, i) => grow(x, p, at(11, 1.6 + i * 0.35, 2), sway(i) * 2.4));
-      if (rain > 0) {
-        RAIN.forEach(([a, u, s, q]) => {
-          if (q > rain * at(8, 0.2, 1.6)) return;
-          const v = (u + t * s * 0.75) % 1,
-            y = 880 + v * 1000;
-          x.globalAlpha = Math.min(1, v * 6) * 0.9;
-          leaf(x, a, y, 1.6, 44 * s, 6 * s, '#cfe6e4', 2);
-        });
-        x.globalAlpha = 1;
-        CLOUDS.forEach((c, i) => {
-          x.globalAlpha = cl(rain * 1.4);
-          x.drawImage(c.c, c.a - c.w / 2 + (i % 2 ? 1 : -1) * 500 * (1 - rain) + Math.sin(t * 0.3 + i) * 12, c.b - c.h + 30);
-        });
-        x.globalAlpha = 1;
-      }
-      x.drawImage(kiln, 0, 0);
+      kiln: tiles(),
     };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.abasa);
