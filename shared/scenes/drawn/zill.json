@@ -9,6 +9,11 @@
    "start": 2.5,
    "stop": 19.32,
    "darkInk": false,
+   "veil": [
+    35,
+    40,
+    50
+   ],
    "meanings": [
     {
      "ayah": 45,
@@ -31,7 +36,19 @@
    "start": 20.22,
    "stop": 26.59,
    "darkInk": true,
-   "meanings": []
+   "veil": [
+    246,
+    239,
+    228
+   ],
+   "meanings": [
+    {
+     "ayah": 45,
+     "word": 15,
+     "phrase": "دَلِيلٗا",
+     "meaning": "فلولا وجود الشمس لما عرف الظل فإن الضد يعرف بضده"
+    }
+   ]
   },
   {
    "from": 46,
@@ -39,6 +56,11 @@
    "start": 27.39,
    "stop": 34.96,
    "darkInk": true,
+   "veil": [
+    245,
+    240,
+    228
+   ],
    "meanings": [
     {
      "ayah": 46,
@@ -54,6 +76,11 @@
    "start": 36.36,
    "stop": 54.22,
    "darkInk": false,
+   "veil": [
+    35,
+    40,
+    50
+   ],
    "meanings": [
     {
      "ayah": 47,
@@ -81,7 +108,19 @@
    "start": 55.62,
    "stop": 70.2,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    39,
+    40,
+    43
+   ],
+   "meanings": [
+    {
+     "ayah": 48,
+     "word": 4,
+     "phrase": "بُشۡرَۢا بَيۡنَ يَدَيۡ رَحۡمَتِهِۦۚ",
+     "meaning": "مبشرات بين يدي رحمته وهو المطر"
+    }
+   ]
   },
   {
    "from": 49,
@@ -89,7 +128,19 @@
    "start": 71.6,
    "stop": 86.65,
    "darkInk": true,
-   "meanings": []
+   "veil": [
+    249,
+    238,
+    224
+   ],
+   "meanings": [
+    {
+     "ayah": 49,
+     "word": 8,
+     "phrase": "وَأَنَاسِيَّ",
+     "meaning": "وجمع الإنس أَناسيُّ"
+    }
+   ]
   }
  ]
 }

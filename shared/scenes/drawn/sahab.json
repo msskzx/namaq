@@ -9,6 +9,11 @@
    "start": 2.5,
    "stop": 10.3,
    "darkInk": false,
+   "veil": [
+    28,
+    43,
+    58
+   ],
    "meanings": [
     {
      "ayah": 43,
@@ -26,7 +31,18 @@
    "start": 11.5,
    "stop": 19.74,
    "darkInk": false,
+   "veil": [
+    27,
+    43,
+    61
+   ],
    "meanings": [
+    {
+     "ayah": 43,
+     "word": 7,
+     "phrase": "يُؤَلِّفُ بَيۡنَهُۥ",
+     "meaning": "بين تلك القطع، فيجعله سحابا متراكما، مثل الجبال"
+    },
     {
      "ayah": 43,
      "word": 11,
@@ -43,6 +59,11 @@
    "start": 21.04,
    "stop": 29.87,
    "darkInk": false,
+   "veil": [
+    26,
+    42,
+    64
+   ],
    "meanings": [
     {
      "ayah": 43,
@@ -66,7 +87,19 @@
    "start": 31.17,
    "stop": 46.12,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    26,
+    43,
+    63
+   ],
+   "meanings": [
+    {
+     "ayah": 43,
+     "word": 23,
+     "phrase": "مِنۢ بَرَدٖ",
+     "meaning": "وتارة ينزل الله من ذلك السحاب بردا يتلف ما يصيبه"
+    }
+   ]
   },
   {
    "from": 43,
@@ -75,6 +108,11 @@
    "start": 47.52,
    "stop": 58.02,
    "darkInk": false,
+   "veil": [
+    20,
+    38,
+    69
+   ],
    "meanings": [
     {
      "ayah": 43,

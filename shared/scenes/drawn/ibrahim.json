@@ -9,6 +9,11 @@
    "start": 2.5,
    "stop": 18.22,
    "darkInk": false,
+   "veil": [
+    23,
+    47,
+    48
+   ],
    "meanings": [
     {
      "ayah": 24,
@@ -31,6 +36,11 @@
    "start": 19.52,
    "stop": 27.33,
    "darkInk": false,
+   "veil": [
+    24,
+    47,
+    46
+   ],
    "meanings": [
     {
      "ayah": 24,
@@ -46,6 +56,11 @@
    "start": 28.63,
    "stop": 46.88,
    "darkInk": false,
+   "veil": [
+    29,
+    45,
+    41
+   ],
    "meanings": [
     {
      "ayah": 25,
@@ -61,6 +76,11 @@
    "start": 48.18,
    "stop": 70.61,
    "darkInk": false,
+   "veil": [
+    27,
+    44,
+    50
+   ],
    "meanings": [
     {
      "ayah": 26,
@@ -79,6 +99,12 @@
      "word": 5,
      "phrase": "ٱجۡتُثَّتۡ مِن فَوۡقِ ٱلۡأَرۡضِ",
      "meaning": "اسْتُؤْصِلَتْ وقُطعتْ"
+    },
+    {
+     "ayah": 26,
+     "word": 9,
+     "phrase": "مَا لَهَا مِن قَرَارٖ",
+     "meaning": "فما لَها من أصل"
     }
    ]
   }

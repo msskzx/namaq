@@ -79,11 +79,17 @@ export const SEA_ART = {
   sea: { horizon: '#edb885', zenith: '#334f6e', sunHalo: '#ffc98a', disc: '#fff0d4', cloudCrown: '#c7bdb3', cloudBelly: '#3d3d45',
     stormCrown: '#5c616b', stormBelly: '#0d0f14', seaLit: '#8cd9f2', ray: '#a6deeb', film: '#9ebdcc', foam: '#dfedf2', seaDeep: '#052138',
     lift: '#0a292b', layerTint: '#b8d1f2', layerBand: '#597380', waveNear: '#6b8c99' },
-  gold: '#f0d29e', goldGlow: 'rgba(240,200,120,0.8)', ink: '#ece4d4', inkDim: '#d4cbb9', shade: 'rgba(0,0,0,0.9)', muted: '#9a948a', source: '#7d776e', dotRule: 'rgba(236,228,212,0.3)',
-  black: '#000', backing: 'rgba(0,0,0,0.45)',
+  gold: '#f0d29e', ink: '#ece4d4', inkDim: '#d4cbb9', shade: 'rgba(0,0,0,0.9)', muted: '#9a948a', source: '#7d776e', dotRule: 'rgba(236,228,212,0.3)', veil: '#1b252e',
+  black: '#000',
 } as const;
 
-export const DRAWN_ART = { onDark: '#fbf6ea', onDarkSoft: '#f0cf8c', onLight: '#1d1a22', onLightSoft: '#6d3a1c', boxOnDark: 'rgba(10,13,24,0.66)', boxOnLight: 'rgba(255,250,238,0.72)', black: '#000', cream: '#f4ecdc' } as const;
+export const DRAWN_ART = { onDark: '#fbf6ea', onDarkSoft: '#f0cf8c', onLight: '#1d1a22', onLightSoft: '#6d3a1c', onDarkQuiet: '#d9d5cb', onLightQuiet: '#4a3d38', boxOnDark: 'rgba(10,13,24,0.66)', black: '#000', cream: '#f4ecdc' } as const;
+
+export const veilTone = ({ veil }: { veil: number[] }) => `rgb(${veil.join(',')})`;
+export const PROPHET_VEIL = {
+  nuh: { plain: '#23232c', '71:5': '#1d2b37', '11:38': '#24292e', '11:41': '#202a31', '11:42': '#202a32', '11:44': '#222a2e', '11:48': '#202b2d' },
+  hud: { plain: '#120e0d', '7:65': '#19120f', '26:128': '#16100e', '69:6': '#18110f' },
+} as const;
 
 export const CHAPTER_ART = { sky: '#a4573f', far: '#7d3f3a', mid: '#5b2f37', near: '#33202b', sun: '#ffd9a0' } as const;
 

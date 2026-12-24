@@ -8,6 +8,11 @@
    "start": 2.5,
    "stop": 10.65,
    "darkInk": false,
+   "veil": [
+    33,
+    41,
+    54
+   ],
    "meanings": []
   },
   {
@@ -16,7 +21,19 @@
    "start": 10.65,
    "stop": 16.65,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    32,
+    41,
+    56
+   ],
+   "meanings": [
+    {
+     "ayah": 28,
+     "word": 1,
+     "phrase": "سَمۡكَهَا",
+     "meaning": "جرمها وصورتها"
+    }
+   ]
   },
   {
    "from": 29,
@@ -24,6 +41,11 @@
    "start": 16.65,
    "stop": 26.65,
    "darkInk": false,
+   "veil": [
+    29,
+    43,
+    54
+   ],
    "meanings": [
     {
      "ayah": 29,
@@ -39,6 +61,11 @@
    "start": 26.65,
    "stop": 34.14,
    "darkInk": false,
+   "veil": [
+    29,
+    43,
+    54
+   ],
    "meanings": [
     {
      "ayah": 30,
@@ -54,7 +81,19 @@
    "start": 34.14,
    "stop": 42.14,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    29,
+    43,
+    54
+   ],
+   "meanings": [
+    {
+     "ayah": 31,
+     "word": 3,
+     "phrase": "وَمَرۡعَىٰهَا",
+     "meaning": "موضع الرّعي"
+    }
+   ]
   },
   {
    "from": 32,
@@ -62,7 +101,19 @@
    "start": 42.14,
    "stop": 49.14,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    29,
+    43,
+    54
+   ],
+   "meanings": [
+    {
+     "ayah": 32,
+     "word": 1,
+     "phrase": "أَرۡسَىٰهَا",
+     "meaning": "ثبتها في الأرض"
+    }
+   ]
   },
   {
    "from": 33,
@@ -70,6 +121,11 @@
    "start": 49.14,
    "stop": 58.79,
    "darkInk": false,
+   "veil": [
+    29,
+    43,
+    54
+   ],
    "meanings": [
     {
      "ayah": 33,

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PROPHETS } from '@shared/quran/prophets';
 import { STORIES } from '@shared/quran/prophets/stories';
 import { storyKeys } from '@shared/quran/prophets/story';
+import { STORY_MEANINGS, storyMeanings } from '@shared/quran/prophets/meanings';
 import { spanWords, toldSlugs, toldStory } from '@shared/quran/prophets/told';
 import { ayahMushafWords } from './mushaf';
 import { prophetStory } from './prophets';
@@ -23,4 +24,10 @@ it('every ayah a told scene names is on the page, with its number when its last 
     expect(parts.every(({ words }) => words.length), ayat.join(':')).toBe(true);
     expect(parts.slice(0, -1).every(({ whole }) => whole), ayat.join(':')).toBe(true);
   }
+});
+
+it('every word meaning of a told story explains a word its scene shows, in the words of the book it opens', () => {
+  const shown = toldSlugs().flatMap(slug => toldStory(slug)!.scenes.flatMap(({ ayat }) => storyMeanings(ayat, ayahMushafWords)));
+  expect(shown.map(({ key, word }) => `${key}/${word}`).sort()).toEqual(Object.entries(STORY_MEANINGS).flatMap(([key, list]) => list.map(({ word }) => `${key}/${word}`)).sort());
+  for (const { key, word, phrase } of shown) expect(ayahMushafWords(key).slice(word).join(' ').startsWith(phrase), `${key}: ${phrase}`).toBe(true);
 });
