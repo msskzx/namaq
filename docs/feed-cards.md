@@ -11,7 +11,7 @@ repository; update it in the PR that adds a feature, a card, a quiz kind or an e
 Continue reading, today's juz, prayer time, books, scenes (من المشاهد: a «مشاهد» scene's card as on the list, its still
 picture, its title from the ayah, the surah and ayah, under التفسير; «افتح» opens the scene full screen; `ScenePost` drawing
 `DarkSeaCard` from `components/DarkSea`, the list's own card; for «الرحمن» its first page and al-Sa'di's line, `RahmanCard`
-from `components/RahmanScene`, sharing that page; for a drawn scene its cover and first ayah, `DrawnCard` from `components/DrawnScene`), saved and forgotten
+from `components/RahmanScene`, sharing that page; for a drawn scene its cover and the first ayah of the cover's page, `DrawnCard` from `components/DrawnScene`), saved and forgotten
 ayat, surah openings, a balagha term (من مصطلحات البلاغة: its name, its definition in the scholar's words and one of
 al-Suyuti's examples, opening the term's page in «مصطلحات البلاغة»; `TermPost`), a battle's moment (من غزوة …, opening the battle's page), a sira story (من قصص السيرة, its chapter's picture in the head's circle, its first report with
 the ayat folded under it, opening the story's page), one of al-Nawawi's Forty (من الحديث, his text for an entry he takes whole

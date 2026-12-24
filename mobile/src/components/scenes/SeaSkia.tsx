@@ -1,9 +1,10 @@
 import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
 import { View } from 'react-native';
 import { useIsFocused } from 'expo-router';
-import { useDerivedValue, useFrameCallback, useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useDerivedValue, useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { reportError } from '@shared/errors';
 import { useAppActive } from '@/lib/hooks/useAppActive';
+import { useFrames } from '@/lib/hooks/useFrames';
 import { SEA_SKSL } from './seaShader';
 import { CLOUD_START, SEA_COLOURS, cloudSpeed, shotAt } from './seaShots';
 
@@ -23,7 +24,8 @@ export default function SeaSkia({ look, recited, width: W, height: H, still = fa
   const clock = useSharedValue(3);
   const drift = useSharedValue(CLOUD_START);
   const last = useSharedValue(0);
-  useFrameCallback(now => {
+  useFrames(now => {
+    'worklet';
     const before = last.get();
     if (before && now.timestamp - before < frame * 1000) return;
     last.set(now.timestamp);
