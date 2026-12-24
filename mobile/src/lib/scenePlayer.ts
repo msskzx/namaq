@@ -6,6 +6,8 @@ import { reciting, setAmbientAudioMode } from './listen';
 const TICK = 100;
 const NEAR = 0.4;
 const FADE = 0.12;
+const HUSH = 1;
+const SETTLE = 3;
 
 export type ClipStop = { start: number; stop: number };
 export type SceneAssets = { clip: number; sound: number; cover: number; stills: number[] };
@@ -24,38 +26,45 @@ function loadSound(source: number): AudioPlayer | null {
 export class ScenePlayer {
   readonly video: VideoPlayer;
   private readonly sound: AudioPlayer | null;
-  private readonly timer: ReturnType<typeof setInterval>;
+  private timer: ReturnType<typeof setInterval> | null = null;
   private page = 0;
   private arrived = false;
   private loud = false;
   private volume = 0;
+  private settled = 0;
 
   constructor(source: Pick<SceneAssets, 'clip' | 'sound'>, private readonly stops: readonly ClipStop[]) {
     this.video = createVideoPlayer(source.clip);
     this.video.muted = true;
     this.video.audioMixingMode = 'mixWithOthers';
+    this.video.addListener('playingChange', () => {
+      this.settled = 0;
+      this.hush();
+    });
     this.sound = loadSound(source.sound);
-    this.timer = setInterval(() => this.tick(), TICK);
   }
 
   show(page: number) {
     const { start, stop } = this.stops[page];
     const now = this.video.currentTime;
+    const holds = page === this.page && this.arrived && now >= stop;
+    if (holds) return;
     const resumes = now >= start && now < stop;
     const follows = page > 0 && Math.abs(now - this.stops[page - 1].stop) < NEAR;
     this.page = page;
+    this.timer ??= setInterval(() => this.tick(), TICK);
     this.arrived = resumes || follows;
-    if (!this.arrived) this.video.currentTime = start;
+    if (!this.arrived) {
+      this.hush();
+      this.video.currentTime = start;
+    }
     this.video.play();
-    if (!this.sound) return;
-    setAmbientAudioMode();
-    Promise.resolve(this.sound.seekTo(this.arrived ? now : start)).catch(error => reportError('scene sound: seek', error));
-    this.sound.play();
   }
 
   pause() {
+    this.hush();
     this.video.pause();
-    this.sound?.pause();
+    this.stopTimer();
   }
 
   hear(loud: boolean) {
@@ -63,7 +72,7 @@ export class ScenePlayer {
   }
 
   release() {
-    clearInterval(this.timer);
+    this.stopTimer();
     this.video.release();
     this.sound?.remove();
   }
@@ -73,10 +82,29 @@ export class ScenePlayer {
     const now = this.video.currentTime;
     this.arrived ||= now >= start - NEAR && now < stop;
     if (this.arrived && now >= stop && this.video.playing) this.video.pause();
-    if (!this.sound?.playing) return;
-    const target = this.loud && this.video.playing && !reciting() ? 1 : 0;
+    if (!this.sound) return;
+    this.settled++;
+    const audible = this.loud && this.arrived && this.video.playing && now < stop - HUSH && this.settled >= SETTLE && !reciting();
+    const target = audible ? 1 : 0;
     this.volume = target > this.volume ? Math.min(target, this.volume + FADE) : Math.max(target, this.volume - FADE);
     this.sound.volume = this.volume;
-    if (this.volume === 0 && !this.video.playing) this.sound.pause();
+    if (this.volume > 0 && !this.sound.playing) {
+      setAmbientAudioMode();
+      Promise.resolve(this.sound.seekTo(now)).catch(error => reportError('scene sound: seek', error));
+      this.sound.play();
+    }
+    if (this.volume === 0 && this.sound.playing) this.sound.pause();
+  }
+
+  private stopTimer() {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+  }
+
+  private hush() {
+    this.volume = 0;
+    if (!this.sound) return;
+    this.sound.volume = 0;
+    this.sound.pause();
   }
 }

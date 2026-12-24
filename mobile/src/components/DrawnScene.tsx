@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useReducedMotion, useScrollOffset, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedReaction, useAnimatedRef, useReducedMotion, useScrollOffset } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Send, Volume2, VolumeX } from 'lucide-react-native';
+import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION, gharibPage } from '@shared/quran/gharib';
 import { drawnName, drawnRange, pageKeys, pageName, type DrawnPage, type DrawnScene as Scene } from '@shared/scenes/drawn';
@@ -20,14 +20,15 @@ import StepDots from '@/ui/StepDots';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import { ayahMushafWords } from '@/lib/mushaf';
-import { sceneSounds } from '@/lib/settings';
 import { shareCard } from '@/lib/shareImage';
 import { dark, DRAWN_ART, ForcePalette, light, PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { goTo, pushPage } from '@/lib/ways';
 import AyahFlow, { AyahWords, QuranWord } from './quran/text/AyahFlow';
 import AyahSheet, { type AyahSheetOpen } from './AyahSheet';
 import { DRAWN_ASSETS } from './scenes/drawn';
+import Pinned from './scenes/Pinned';
 import SceneClip from './scenes/SceneClip';
+import SoundButton from './scenes/SoundButton';
 import { useSceneHeight } from './scenes/sceneHeight';
 
 const SIDE = 44;
@@ -38,7 +39,10 @@ export const openDrawn = (scene: Scene) => pushPage({ pathname: '/scene', params
 
 export function drawnSourceList(scene: Scene) {
   const meanings = scene.pages.flatMap(page => drawnMeanings(scene, page));
-  const book = (id: PlacedMeaning['says']['book']) => meanings.filter(each => each.says.book === id);
+  const book = (id: PlacedMeaning['says']['book']) => {
+    const held = meanings.filter(each => each.says.book === id);
+    return held.filter((each, i) => held.findIndex(other => other.id === each.id) === i);
+  };
   return sourcesOf([
     { book: MUSHAF_BOOK, at: `${surahName(scene.surah)} ${drawnRange(scene)}` },
     ...book('gharib').map(each => ({ book: GHARIB_BOOK, author: 'ابن قتيبة', edition: GHARIB_EDITION, at: `ص ${num(each.page)}`, url: gharibPage(each) })),
@@ -59,6 +63,7 @@ function Meaning({ meaning, page, onOpen }: { meaning: PlacedMeaning; page: Draw
 
 function PageWords({ scene, page, last, onOpen }: { scene: Scene; page: DrawnPage; last: boolean; onOpen: (at: AyahSheetOpen) => void }) {
   const keys = pageKeys(scene, page);
+  const [mushaf, ...books] = last ? drawnSourceList(scene) : [];
   return (
     <View style={{ gap: 14 }}>
       <AyahFlow menu={keys} color={page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark} center zoom={ZOOM} style={{ alignSelf: 'stretch' }}>
@@ -72,29 +77,9 @@ function PageWords({ scene, page, last, onOpen }: { scene: Scene; page: DrawnPag
           <Meaning key={`${meaning.key}/${meaning.word}`} meaning={meaning} page={page} onOpen={() => onOpen({ key: meaning.key, part: 'meaning', word: meaning.word })} />
         ))}
       </View>
-      {last ? <SourceLine sources={drawnSourceList(scene)} palette={page.darkInk ? light : dark} /> : null}
+      {last ? <SourceLine sources={[...books, mushaf]} palette={page.darkInk ? light : dark} /> : null}
     </View>
   );
-}
-
-function Pinned({ index, last, here, scroll, height, children }: { index: number; last: number; here: boolean; scroll: SharedValue<number>; height: number; children: React.ReactNode }) {
-  const style = useAnimatedStyle(() => {
-    const at = Math.max(0, Math.min(scroll.get(), last * height)) / height;
-    return { opacity: Math.max(0, 1 - Math.abs(at - index) * 2.5) };
-  });
-  return (
-    <View style={{ height }}>
-      <Animated.View style={[{ height }, style]} pointerEvents={here ? 'box-none' : 'none'} aria-hidden={!here}
-        accessibilityElementsHidden={!here} importantForAccessibility={here ? 'auto' : 'no-hide-descendants'}>
-        {children}
-      </Animated.View>
-    </View>
-  );
-}
-
-function SoundButton() {
-  const [on, set] = sceneSounds.use();
-  return <IconButton name="المؤثرات" Icon={on ? Volume2 : VolumeX} on={on} label={on ? 'أطفئ صوت المشهد' : 'شغّل صوت المشهد'} onPress={() => set(!on)} />;
 }
 
 export default function DrawnScene({ scene }: { scene: Scene }) {
@@ -133,7 +118,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
           <View style={{ flex: 1 }} />
-          <SoundButton />
+          {still ? null : <SoundButton of="المشهد" />}
           <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${name}`} onPress={() => shareDrawn(scene, palette)} />
         </View>
         <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
@@ -150,9 +135,9 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   sources?: boolean; bleed?: boolean }) {
   const inside = useInsideCard();
   const height = useSceneHeight(width);
-  const key = pageKeys(scene, scene.pages[0])[0];
   const name = drawnName(scene);
   const assets = DRAWN_ASSETS[scene.id];
+  const key = pageKeys(scene, scene.pages[assets.cover])[0];
   const picture = (
     <View style={{ width, height, overflow: 'hidden', backgroundColor: DRAWN_ART.black }}>
       <Image source={assets.stills[assets.cover]} style={{ width, height }} resizeMode="cover" accessible={false} />

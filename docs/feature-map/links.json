@@ -278,7 +278,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 238,
+  "line": 219,
   "owner": "DarkSea",
   "key": "onPress",
   "label": "رجوع",
@@ -291,7 +291,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 278,
+  "line": 259,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -305,7 +305,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 279,
+  "line": 260,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -319,7 +319,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 134,
+  "line": 119,
   "owner": "DrawnScene",
   "key": "onPress",
   "label": "رجوع",
@@ -332,7 +332,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 180,
+  "line": 165,
   "owner": "DrawnActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
