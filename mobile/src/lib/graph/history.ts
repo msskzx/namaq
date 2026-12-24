@@ -6,6 +6,7 @@ import { placeQuote } from '../../../../shared/battles/places';
 import { installQuotes } from '../../../../shared/hadith/siyarQuoteText';
 import { installHistory, type History } from '../../../../shared/history';
 import type { AppLife, AppLifeEntry } from '../../../../shared/events/life';
+import { PERSON_AT, type PersonAt, type PlaceTies } from '../../../../shared/placeTies';
 import type { GraphDb } from './db';
 import { graphEvents, placeSources, type GraphEvent } from './events';
 import { graphStories } from './stories';
@@ -109,6 +110,24 @@ function lifeOf(events: GraphEvent[], stories: History['stories'], sources: Sour
   return life;
 }
 
+const isTie = ({ kind }: { kind: string }) => kind === 'REVEALED_AT' || kind === 'REVEALED_DURING' || kind in PERSON_AT;
+
+function tiesOf(edges: GraphEvent['links'], events: Map<string, GraphEvent>, sources: Sources): PlaceTies {
+  const ayat: PlaceTies['ayat'] = [];
+  const people: PlaceTies['people'] = [];
+  for (const { kind, source, target, evidence } of edges) {
+    const refs = sources.refs(evidence);
+    if (!refs.length) throw Error('Missing place tie source ' + source + ' ' + target);
+    if (kind === 'REVEALED_AT') ayat.push({ ayah: slug(source), place: slug(target), refs });
+    else if (kind === 'REVEALED_DURING') {
+      const { label, category } = events.get(target)!;
+      ayat.push({ ayah: slug(source), event: { slug: slug(target), name: label, kind: category }, refs });
+    }
+    else people.push({ person: slug(source), place: slug(target), kind: kind as PersonAt, disputed: evidence.some(sources.disputed), refs });
+  }
+  return { ayat, people };
+}
+
 export async function readHistory(db: GraphDb): Promise<History> {
   const events = graphEvents(db);
   const narratives = graphStories(db);
@@ -128,29 +147,33 @@ export async function readHistory(db: GraphDb): Promise<History> {
       }
     }
   }
+  const ties = [...new Map([...records, ...locations].flatMap(each => each.links).filter(isTie).map(edge => [edge.id, edge])).values()];
+  for (const edge of ties) for (const ref of edge.evidence) refs.add(ref);
   const mapped = [];
   for (const place of locations) {
     const { id } = place;
     const get = (predicate: string) => place.facts.find(f => f.predicate === predicate)?.value;
     const name = get('name.full'), lon = get('longitude'), lat = get('latitude');
-    if (typeof name !== 'string' || typeof lon !== 'number' || typeof lat !== 'number') continue;
+    if (typeof name !== 'string') continue;
     const own = placeSources(place);
     for (const ref of own) refs.add(ref);
-    mapped.push({ id, name, lon, lat, refs: own });
+    mapped.push({ id, name, at: typeof lon === 'number' && typeof lat === 'number' ? [lon, lat] as [number, number] : undefined, refs: own });
   }
   const selected = await narratives.all();
   const reports = new Map(selected.flatMap(s => s.reports.map(r => [r.id, r] as const)));
   const sources = await historyCites(db, refs, reports);
   const places: History['places'] = {};
-  for (const place of mapped) places[slug(place.id)] = {
-    name: place.name, at: [place.lon, place.lat], refs: sources.refs(place.refs),
-  };
+  const unpinned: History['unpinned'] = {};
+  for (const { id, name, at, refs } of mapped) {
+    if (at) places[slug(id)] = { name, at, refs: sources.refs(refs) };
+    else unpinned[slug(id)] = { name, refs: sources.refs(refs) };
+  }
   const battles = records.filter(e => e.category === 'battle').map(e => battleView(e, sources, places, person, date(e, sources)))
     .sort((a, b) => (a.year?.value ?? Infinity) - (b.year?.value ?? Infinity) || a.name.localeCompare(b.name, 'ar'));
   const byId = new Map(records.map(e => [e.id, e]));
   const years = (event: string) => sources.refs(byId.get(event)!.years.map(y => y.ref));
   const stories = selected.map(story => storyView(story, byId.get(story.event)!, person, years));
-  return { battles, stories, places, life: lifeOf(records, stories, sources) };
+  return { battles, stories, places, unpinned, placeTies: tiesOf(ties, byId, sources), life: lifeOf(records, stories, sources) };
 }
 
 export async function loadHistory(db: GraphDb) {

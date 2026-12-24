@@ -27,7 +27,8 @@ export function hadith(book: string, number: number, text: string) {
 
 type Printed = { source: string; citation: string; passage: string };
 type Reports = Map<string, Pick<GraphStory['reports'][number], 'start' | 'end' | 'hadith' | 'source' | 'quote'>>;
-type Statement = { quotes: { volume: number; page: string; raw: string }[] };
+type Quote = { volume: number; page: string; raw: string; anchor: string; work: { slug: string } };
+type Statement = { quotes: Quote[] };
 type HistorySource = {
   evidence?: { id: string; assertion: { status: string }; statements: Statement[]; judgments?: Statement[] };
   witness?: { id: string; payload: Printed & {
@@ -44,8 +45,30 @@ function placeCitation({ source, citation, passage }: Printed): AppCite {
   return { text: passage, cite: book.title.ar + '، ' + digits(page), url: book.link.url + '/' + match[3] };
 }
 
+const AYAH_ONLY = /^﴿[^﴾]*﴾$/;
+
+function besideAyah(quotes: Quote[]): AppCite[] {
+  const said = quotes.filter(({ raw }) => !AYAH_ONLY.test(raw));
+  if (!said.length) return [];
+  const text = said.reduce((words, { raw, anchor }, i) => {
+    if (!i) return raw;
+    const [place, start] = JSON.parse(anchor);
+    const [before, , end] = JSON.parse(said[i - 1].anchor);
+    return words + (place === before && Number(start) - Number(end) <= 1 ? ' ' : ' … ') + raw;
+  }, '');
+  const { title, link } = sourceById('itqan')!;
+  return [{ text, cite: title.ar + '، ' + digits(said[0].volume + '/' + said[0].page), url: link.url }];
+}
+
+function quoted({ quotes }: Statement): AppCite[] {
+  const book = quotes[0]?.work.slug;
+  if (book === 'al-itqan') return besideAyah(quotes);
+  if (book && book !== 'siyar-alam-al-nubala') throw Error('Unknown book ' + book);
+  return quotes.map(q => siyar(q.volume, Number(q.page), q.raw));
+}
+
 function citations(source: HistorySource, reports: Reports): AppCite[] {
-  if (source.evidence) return [...source.evidence.statements, ...source.evidence.judgments ?? []].flatMap(s => s.quotes.map(q => siyar(q.volume, Number(q.page), q.raw)));
+  if (source.evidence) return [...source.evidence.statements, ...source.evidence.judgments ?? []].flatMap(quoted);
   const p = source.witness?.payload;
   if (!p) return [];
   if (p.story) {
