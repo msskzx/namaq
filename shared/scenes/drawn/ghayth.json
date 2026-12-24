@@ -1,0 +1,99 @@
+{
+ "id": "ghayth",
+ "title": "كمثل الغيث",
+ "book": "bukhari",
+ "hadith": 79,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    24
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 11.37,
+   "darkInk": true
+  },
+  {
+   "words": [
+    24,
+    37
+   ],
+   "isnad": false,
+   "start": 12.97,
+   "stop": 20.65,
+   "darkInk": false
+  },
+  {
+   "words": [
+    37,
+    46
+   ],
+   "isnad": false,
+   "start": 21.94,
+   "stop": 28.14,
+   "darkInk": true
+  },
+  {
+   "words": [
+    46,
+    58
+   ],
+   "isnad": false,
+   "start": 29.34,
+   "stop": 37.14,
+   "darkInk": true
+  },
+  {
+   "words": [
+    58,
+    71
+   ],
+   "isnad": false,
+   "start": 38.34,
+   "stop": 46.14,
+   "darkInk": true
+  },
+  {
+   "words": [
+    71,
+    85
+   ],
+   "isnad": false,
+   "start": 47.34,
+   "stop": 54.64,
+   "darkInk": true
+  },
+  {
+   "words": [
+    85,
+    98
+   ],
+   "isnad": false,
+   "start": 55.84,
+   "stop": 63.14,
+   "darkInk": true
+  },
+  {
+   "words": [
+    98,
+    109
+   ],
+   "isnad": false,
+   "start": 64.34,
+   "stop": 71.14,
+   "darkInk": true
+  },
+  {
+   "words": [
+    109,
+    116
+   ],
+   "isnad": false,
+   "start": 71.14,
+   "stop": 80.14,
+   "darkInk": true
+  }
+ ]
+}

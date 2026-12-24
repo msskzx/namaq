@@ -23,7 +23,7 @@ export function tieQualifiers(evidence:Evidence):Relation['qualifiers'] {
 
 export function historyRefs(folders:WorkFolder[]):EvidenceRef[] {
   return folders.flatMap(folder=>folder.units.flatMap(file=>file.assertions.flatMap(a=>
-    ofBattle(a.predicate)||isPlaceTie(a.predicate) ? [{unit:file.unit.id,assertion:a.id,predicate:a.predicate}] : [])));
+    ofBattle(a.predicate) ? [{unit:file.unit.id,assertion:a.id,predicate:a.predicate}] : [])));
 }
 
 export function location(battle:Pick<CatalogBattle,'slug'|'place'>,places:readonly CatalogPlace[],facts?:EventFacts) {

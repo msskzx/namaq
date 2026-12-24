@@ -1,6 +1,6 @@
 # صفحة الموضع
 
-`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/place.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/place.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

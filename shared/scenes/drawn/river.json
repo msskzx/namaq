@@ -1,0 +1,69 @@
+{
+ "id": "river",
+ "title": "نهر بباب أحدكم",
+ "book": "bukhari",
+ "hadith": 528,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    31
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 14.66,
+   "darkInk": true
+  },
+  {
+   "words": [
+    31,
+    37
+   ],
+   "isnad": false,
+   "start": 14.66,
+   "stop": 21.16,
+   "darkInk": true
+  },
+  {
+   "words": [
+    37,
+    42
+   ],
+   "isnad": false,
+   "start": 21.16,
+   "stop": 32.56,
+   "darkInk": true
+  },
+  {
+   "words": [
+    42,
+    48
+   ],
+   "isnad": false,
+   "start": 33.76,
+   "stop": 39.16,
+   "darkInk": true
+  },
+  {
+   "words": [
+    48,
+    54
+   ],
+   "isnad": false,
+   "start": 39.16,
+   "stop": 45.06,
+   "darkInk": true
+  },
+  {
+   "words": [
+    54,
+    63
+   ],
+   "isnad": false,
+   "start": 46.36,
+   "stop": 56.66,
+   "darkInk": true
+  }
+ ]
+}

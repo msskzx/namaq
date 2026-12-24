@@ -27,13 +27,14 @@ export const flowLine = (width: number) => flowFontSize(width) * FLOW_LINE;
 
 export const cardFlowWidth = (screen: number) => screen - CARD_MARGINS;
 
-export default function AyahFlow({ children, color, menu, row = false, center = false, screen: fromScreen = false, lines, fades = false, zoom = 1, sweep, style }: { children: ReactNode; color: string;
+export default function AyahFlow({ children, color, menu, row = false, center = false, screen: fromScreen = false, lines, fades = false, ground, zoom = 1, sweep, style }: { children: ReactNode; color: string;
   menu: AyahMenuKeys;
   row?: boolean;
   center?: boolean;
   screen?: boolean;
   lines?: number;
   fades?: boolean;
+  ground?: string;
   zoom?: number;
   sweep?: SharedValue<number>;
   style?: ViewStyle }) {
@@ -55,7 +56,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
       <FlowSize.Provider value={{ size, color, row }}>
         {row
           ? <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * WORD_GAP }}>{joined(palette, children, holds)}</View>
-          : <FlowText size={size} color={color} center={center} lines={lines} fades={fades} guess={width} holds={holds} sweep={sweep}>{children}</FlowText>}
+          : <FlowText size={size} color={color} center={center} lines={lines} fades={fades} ground={ground} guess={width} holds={holds} sweep={sweep}>{children}</FlowText>}
       </FlowSize.Provider>
       </InItem.Provider>
       </HoldWord.Provider>
@@ -106,7 +107,7 @@ function markedRuns(pieces: ReturnType<typeof piecesOf>): [number, number][] {
   return starts.length ? starts.map((from, i) => [from, ends[i]]) : [[0, 0]];
 }
 
-function FlowText({ children, size, color, center, lines, fades, guess, holds, sweep }: { children: ReactNode; size: number; color: string; center: boolean; lines?: number; fades: boolean; guess: number;
+function FlowText({ children, size, color, center, lines, fades, ground, guess, holds, sweep }: { children: ReactNode; size: number; color: string; center: boolean; lines?: number; fades: boolean; ground?: string; guess: number;
   holds?: Holds; sweep?: SharedValue<number> }) {
   const palette = usePalette();
   const runs = runsOf(children);
@@ -116,7 +117,7 @@ function FlowText({ children, size, color, center, lines, fades, guess, holds, s
   const pressed = pieces.some(piece => piece.words.some(run => run.onPress));
   const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
   return (
-    <QuranLines pieces={pieces} size={size} color={color} guess={guess} center={center} lines={lines} fade={fades ? palette : undefined} around={marked} label={pressed ? undefined : mushafText(pieces.map(piece => piece.text).join(' '))}
+    <QuranLines pieces={pieces} size={size} color={color} guess={guess} center={center} lines={lines} fade={fades ? palette : undefined} ground={ground} around={marked} label={pressed ? undefined : mushafText(pieces.map(piece => piece.text).join(' '))}
       band={bandOf} sweep={sweep} tailOf={tailOf}
       draw={(piece, at) => {
         const place = piece.words.find(run => run.place)?.place;

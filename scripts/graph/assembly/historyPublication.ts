@@ -4,6 +4,7 @@ import { quizPassages } from './quizPassages';
 import { loadIdentities } from '../../../src/lib/catalog/identity';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { select,selectRevisions,type Policy } from '../../../src/lib/knowledge/publication';
+import { isPlaceTie } from '../../../src/lib/model/types';
 import { canonical,digest,type Graph } from './records';
 
 
@@ -107,6 +108,9 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
     for(const ref of r.evidence)attached.add(ref);
     return [{event:r.from,place:r.to,edge:r.id,refs:r.evidence,facts}];
   });
+  const placeTies=graph.relations.filter(r=>isPlaceTie(r.kind)&&(people.has(r.from)||places.has(r.from))&&places.has(r.to)&&
+    r.evidence.every(id=>claims.has(id))&&r.qualifiers.every(q=>q.evidence.every(id=>claims.has(id))));
+  for(const r of placeTies)for(const id of r.evidence)attached.add(id);
   const yearAccounts=new Map<string,NonNullable<Graph['events']>[number]['years']>();
   const battleYears=new Map([...events.values()].flatMap(({event,years})=>{
     const open=years.filter(y=>!y.setAside);
@@ -139,7 +143,7 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
   const timeline=placements.selected.map(({record:{event,when,years},review})=>({event,when,years,reviewed:!!review}));
   for(const row of timeline)for(const y of row.years)attached.add(y.ref);
   return {target:policy.target,held,passageRevisions:passages.revisions,revisions:candidates.map(c=>({record:c.id,revision:c.hash})),excluded:placements.excluded,
-    reader:{passages:passages.selected,people,places,directory,timeline,yearAccounts,battleYears,battlePlaces,source,
+    reader:{passages:passages.selected,people,places,directory,timeline,yearAccounts,battleYears,battlePlaces,placeTies,source,
       properties(id:string){
         return (people.get(id)?.facts??[]).flatMap(f=>f.evidence.map(ref=>({id:f.id,predicate:f.predicate,value:f.value,ref})));
       },

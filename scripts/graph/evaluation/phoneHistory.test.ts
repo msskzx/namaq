@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
-import { graphEvents } from '../../../mobile/src/lib/graph/events';
+import { graphEvents, placeSources } from '../../../mobile/src/lib/graph/events';
 import { graphStories } from '../../../mobile/src/lib/graph/stories';
 import { sqliteWriter } from '../writers/sqlite';
 import { nodeGraphDb } from '../nodeGraphDb';
@@ -51,6 +51,20 @@ it('keeps competing years and both directions of a qualified roster account', ()
   db.exec("DELETE FROM citation WHERE property='side'");
   await expect(reader.byId('e')).rejects.toThrow('Missing history citation');
   await expect(reader.all()).rejects.toThrow('Missing history citation');
+}));
+
+it('cites for a place the sources that place it, not the report of a man who died there', () => history(async db => {
+  db.exec(`
+    INSERT INTO entity VALUES ('["PLACE","damascus"]','PLACE');
+    INSERT INTO evidence VALUES ('died','{"evidence":{"id":"died"}}'), ('yaqut','{"witness":{"id":"yaqut"}}'), ('geonames','{"witness":{"id":"geonames"}}');
+    INSERT INTO relation VALUES ('tie','DIED_AT','p','["PLACE","damascus"]');
+    INSERT INTO fact VALUES ('name','["PLACE","damascus"]',NULL,0,'name.full','"دمشق"'), ('lat','["PLACE","damascus"]',NULL,1,'latitude','33.5');
+    INSERT INTO citation VALUES ('e',NULL,NULL,0,'died'), ('["PLACE","damascus"]',NULL,NULL,0,'died'), ('["PLACE","damascus"]',NULL,NULL,1,'yaqut'),
+      (NULL,'tie',NULL,0,'died'), (NULL,NULL,'name',0,'yaqut'), (NULL,NULL,'lat',0,'geonames');
+  `);
+  const { places: [place] } = await graphEvents(nodeGraphDb(db)).all();
+  expect(place.attestations).toContain('died');
+  expect(placeSources(place)).toEqual(['yaqut', 'geonames']);
 }));
 
 it('opens the selected alternate passage at its printed offset and rejects unattested text', () => history(async db => {

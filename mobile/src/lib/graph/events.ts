@@ -30,6 +30,9 @@ type EventRow = {
 type Property = { id: string; predicate: string; value: string | number | boolean; evidence: string[] };
 type Link = { id: string; kind: string; source: string; target: string; evidence: string[]; qualifiers: Property[] };
 type Reading = { id: string; facts: Property[]; attestations: string[]; links: Link[] };
+
+export const placeSources = (place: Pick<Reading, 'facts'>) => [...new Set(place.facts.flatMap(f => f.evidence))];
+
 export type GraphEvent = Reading & ReturnType<typeof eventIndex>;
 
 const eventSql = `
