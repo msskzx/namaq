@@ -5,6 +5,7 @@ import type { SectionId } from '@shared/interests';
 import TreeIcon from './TreeIcon';
 import NibIcon from './NibIcon';
 import LifeIcon from './LifeIcon';
+import type { HeadArt } from '@/ui/headArt';
 
 type Icon = (props: LucideProps) => React.ReactNode;
 
@@ -15,16 +16,18 @@ export const FEATURE_ICON = {
   chain: GitCommitVertical, stories: ScrollText, adhkar: SunMoon, atlas: MapIcon, place: MapPin, mustalah: Library, lexicon: BookSearch,
 } satisfies Record<string, Icon>;
 
-export const QUIZ_ICON = {
-  SURAH: FEATURE_ICON.mushaf, RECITE: FEATURE_ICON.mushaf, ENDS: FEATURE_ICON.mushaf, ORDER: FEATURE_ICON.order,
-  SURAH_AIM: FEATURE_ICON.order, BRANCHES: FEATURE_ICON.trees, COMPARE: FEATURE_ICON.compare, OPENINGS: FEATURE_ICON.openings,
-  MEANING: FEATURE_ICON.words, LEXICON_ROOT: FEATURE_ICON.lexicon, TAFSIR: FEATURE_ICON.tafsir, BALAGHA: FEATURE_ICON.balagha, TERM: FEATURE_ICON.balagha, IRAB: FEATURE_ICON.irab,
-  QIRAAT: FEATURE_ICON.qiraat, QIRAAT_WHO: FEATURE_ICON.qiraat, TUHFA_COMPLETE: FEATURE_ICON.tuhfa, TUHFA_NEXT: FEATURE_ICON.tuhfa,
-  TUHFA_RULE: FEATURE_ICON.tuhfa, TARAJIM_NASAB: FEATURE_ICON.nasab, TARAJIM_NASAB_FILL: FEATURE_ICON.nasab, TARAJIM_VIRTUE: FEATURE_ICON.person,
-  TARAJIM_TIE: FEATURE_ICON.ties, TARAJIM_LIFE: FEATURE_ICON.life, TARAJIM_LAQAB: FEATURE_ICON.person, TARAJIM_KUNYA: FEATURE_ICON.person, TARAJIM_GROUP: FEATURE_ICON.person,
-  PROPHET_NAMES: FEATURE_ICON.person, PROPHET_STORY: FEATURE_ICON.prophets, SIRA: FEATURE_ICON.battles, HADITH_NARRATOR: FEATURE_ICON.hadith, HADITH_COMPLETE: FEATURE_ICON.hadith,
-  HADITH_CHAIN: FEATURE_ICON.chain, SAHIH_KITAB: FEATURE_ICON.hadith,
-  ADHKAR_COMPLETE: FEATURE_ICON.adhkar, ATLAS_WHERE: FEATURE_ICON.atlas, BAYQUNIYYA_COMPLETE: FEATURE_ICON.mustalah, LEXICON_OPPOSITE: FEATURE_ICON.lexicon, LEXICON_THING: FEATURE_ICON.lexicon, LEXICON_MEANING: FEATURE_ICON.lexicon, LEXICON_SAME: FEATURE_ICON.lexicon, LEXICON_NO_SINGULAR: FEATURE_ICON.lexicon, LEXICON_VOWEL: FEATURE_ICON.lexicon, LEXICON_PLURAL: FEATURE_ICON.lexicon, LEXICON_DEFINITION: FEATURE_ICON.lexicon,
-} satisfies Record<FeedKind, Icon>;
+export const QUIZ_FEATURE = {
+  SURAH: 'mushaf', RECITE: 'mushaf', ENDS: 'mushaf', ORDER: 'order',
+  SURAH_AIM: 'order', BRANCHES: 'trees', COMPARE: 'compare', OPENINGS: 'openings',
+  MEANING: 'words', LEXICON_ROOT: 'lexicon', TAFSIR: 'tafsir', BALAGHA: 'balagha', TERM: 'balagha', IRAB: 'irab',
+  QIRAAT: 'qiraat', QIRAAT_WHO: 'qiraat', TUHFA_COMPLETE: 'tuhfa', TUHFA_NEXT: 'tuhfa',
+  TUHFA_RULE: 'tuhfa', TARAJIM_NASAB: 'nasab', TARAJIM_NASAB_FILL: 'nasab', TARAJIM_VIRTUE: 'person',
+  TARAJIM_TIE: 'ties', TARAJIM_LIFE: 'life', TARAJIM_LAQAB: 'person', TARAJIM_KUNYA: 'person', TARAJIM_GROUP: 'person',
+  PROPHET_NAMES: 'person', PROPHET_STORY: 'prophets', SIRA: 'battles', HADITH_NARRATOR: 'hadith', HADITH_COMPLETE: 'hadith',
+  HADITH_CHAIN: 'chain', SAHIH_KITAB: 'hadith',
+  ADHKAR_COMPLETE: 'adhkar', ATLAS_WHERE: 'atlas', BAYQUNIYYA_COMPLETE: 'mustalah', LEXICON_OPPOSITE: 'lexicon', LEXICON_THING: 'lexicon', LEXICON_MEANING: 'lexicon', LEXICON_SAME: 'lexicon', LEXICON_NO_SINGULAR: 'lexicon', LEXICON_VOWEL: 'lexicon', LEXICON_PLURAL: 'lexicon', LEXICON_DEFINITION: 'lexicon',
+} as const satisfies Record<FeedKind, HeadArt>;
+
+export const QUIZ_ICON = Object.fromEntries(Object.entries(QUIZ_FEATURE).map(([kind, feature]) => [kind, FEATURE_ICON[feature]])) as Record<FeedKind, Icon>;
 
 export const SECTION_ICON = { quran: FEATURE_ICON.mushaf, lisan: NibIcon, hadith: FEATURE_ICON.hadith, history: FEATURE_ICON.prophets } satisfies Record<SectionId, Icon>;

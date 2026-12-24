@@ -3,22 +3,11 @@ import places from './zill.places.json';
 
 export const zill: SceneAssets = {
   sound: require('../../../../assets/scenes/zill.m4a') as number,
-  cover: 5,
-  stills: [
-    require('../../../../assets/scenes/zill-1.jpg') as number,
-    require('../../../../assets/scenes/zill-2.jpg') as number,
-    require('../../../../assets/scenes/zill-3.jpg') as number,
-    require('../../../../assets/scenes/zill-4.jpg') as number,
-    require('../../../../assets/scenes/zill-5.jpg') as number,
-    require('../../../../assets/scenes/zill-6.jpg') as number,
-  ],
+  cover: require('../../../../assets/scenes/zill.jpg') as number,
+  coverPage: 5,
   sheets: {
-    shade: require('../../../../assets/scenes/zill-shade.webp') as number,
-    sun: require('../../../../assets/scenes/zill-sun.webp') as number,
-    drawn: require('../../../../assets/scenes/zill-drawn.webp') as number,
-    night: require('../../../../assets/scenes/zill-night.webp') as number,
-    wind: require('../../../../assets/scenes/zill-wind.webp') as number,
-    alive: require('../../../../assets/scenes/zill-alive.webp') as number,
+    file: require('../../../../assets/scenes/zill.pack') as number,
+    places: { shade: [0, 20276], sun: [20276, 136606], drawn: [156882, 293416], night: [450298, 16830], wind: [467128, 50810], alive: [517938, 264598] },
   },
   places: places as unknown as SceneAssets['places'],
 };

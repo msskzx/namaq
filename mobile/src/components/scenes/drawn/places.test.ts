@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { DRAWN_SCENES } from '@shared/scenes/drawn';
 import { LIVE_SHOTS } from '@shared/scenes/live';
@@ -56,4 +58,17 @@ test.each(Object.entries(LIVE_SHOTS))('%s: a picture that goes on over several p
     const before = shots[i - 1];
     expect(shot.begin).toBeCloseTo(before?.picture === shot.picture ? before.begin + before.length : 0);
   });
+});
+
+test('a scene adds three files to the app, and its pack holds every sheet its pages load', () => {
+  const app = join(__dirname, '../../../../assets/scenes');
+  const ids = DRAWN_SCENES.map(({ id }) => id);
+  expect(readdirSync(app).sort()).toEqual(ids.flatMap(id => [`${id}.jpg`, `${id}.m4a`, `${id}.pack`]).sort());
+  for (const id of ids) {
+    const packed = readFileSync(join(app, `${id}.pack`));
+    const listed = [...readFileSync(join(__dirname, `${id}.ts`), 'utf8').matchAll(/(\w+): \[(\d+), (\d+)\]/g)];
+    const sheets = listed.map(([, name, from, length]) => ({ name, start: packed.toString('latin1', Number(from), Number(from) + 4), size: packed.readUInt32LE(Number(from) + 4) + 8, length: Number(length) }));
+    for (const { name, start, size, length } of sheets) expect({ start, size }, `${id} ${name}`).toEqual({ start: 'RIFF', size: length });
+    expect(sheets.map(({ name }) => name)).toEqual(expect.arrayContaining(LIVE_SHOTS[id].flatMap(shot => [...shot.sheets])));
+  }
 });

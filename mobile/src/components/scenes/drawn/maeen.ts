@@ -3,14 +3,11 @@ import places from './maeen.places.json';
 
 export const maeen: SceneAssets = {
   sound: require('../../../../assets/scenes/maeen.m4a') as number,
-  cover: 1,
-  stills: [
-    require('../../../../assets/scenes/maeen-1.jpg') as number,
-    require('../../../../assets/scenes/maeen-2.jpg') as number,
-  ],
+  cover: require('../../../../assets/scenes/maeen.jpg') as number,
+  coverPage: 1,
   sheets: {
-    well: require('../../../../assets/scenes/maeen-well.webp') as number,
-    spring: require('../../../../assets/scenes/maeen-spring.webp') as number,
+    file: require('../../../../assets/scenes/maeen.pack') as number,
+    places: { well: [0, 215602], spring: [215602, 257950] },
   },
   places: places as unknown as SceneAssets['places'],
 };
