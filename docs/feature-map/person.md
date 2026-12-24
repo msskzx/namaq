@@ -6,18 +6,6 @@
 flowchart RL
   me["الترجمة"]
   style me stroke-width:3px
-  me -- "…" --> out0["الغزوة"]
-  me -- "…" --> out1["القصة"]
-  me -- "افتح المادة كاملة في ‹›" --> out2["مادة المعجم"]
-  me -- "شجرة نسبه، وقارنه بغيره" --> out3["النسب"]
-  me -- "افتح ترجمته" --> out4["الكتاب"]
-  me -- "افتح مناقبه" --> out5["المناقب"]
-  me -- "…" --> out6["آيات في الشخص"]
-  me -- "افتح حياته" --> out7["حياتهم جنبًا إلى جنب"]
-  me -- "افتح صلاته" --> out8["الصلات"]
-  me -- "افتح ‹›" --> out9["حديث الصحيح"]
-  me -- "…" --> out10["كل التراجم"]
-  me -- "…" --> out11["التراجم"]
   me -.-> sheet0{{"LifeSheet"}}
   me -.-> sheet1{{"NameSheet"}}
   me -.-> sheet2{{"TieSheet"}}
@@ -56,16 +44,18 @@ flowchart RL
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
-| `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [components/PersonView.tsx:167](../../mobile/src/components/PersonView.tsx#L167) |
-| `PersonHero` | شجرة نسبه، وقارنه بغيره | [النسب](nasab.md) | [components/PersonView.tsx:279](../../mobile/src/components/PersonView.tsx#L279) |
-| `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:309](../../mobile/src/components/PersonView.tsx#L309) |
-| `PersonPage` | افتح ترجمته | [الكتاب](book.md) | [components/PersonView.tsx:346](../../mobile/src/components/PersonView.tsx#L346) |
-|  | افتح مناقبه | [المناقب](virtues.md) | [components/PersonView.tsx:347](../../mobile/src/components/PersonView.tsx#L347) |
-|  | (openAyat) | [آيات في الشخص](person-ayat.md) | [components/PersonView.tsx:348](../../mobile/src/components/PersonView.tsx#L348) |
-|  | افتح حياته | [حياتهم جنبًا إلى جنب](life.md) | [components/PersonView.tsx:388](../../mobile/src/components/PersonView.tsx#L388) |
-|  | (onPin) | [الغزوة](battle.md) | [components/PersonView.tsx:396](../../mobile/src/components/PersonView.tsx#L396) |
-|  | (onPress) | [الغزوة](battle.md) | [components/PersonView.tsx:398](../../mobile/src/components/PersonView.tsx#L398) |
-|  | افتح صلاته | [الصلات](ties.md) | [components/PersonView.tsx:406](../../mobile/src/components/PersonView.tsx#L406) |
+| `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [components/PersonView.tsx:170](../../mobile/src/components/PersonView.tsx#L170) |
+| `PersonHero` | شجرة نسبه، وقارنه بغيره | [النسب](nasab.md) | [components/PersonView.tsx:282](../../mobile/src/components/PersonView.tsx#L282) |
+| `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:312](../../mobile/src/components/PersonView.tsx#L312) |
+| `PersonPage` | افتح ترجمته | [الكتاب](book.md) | [components/PersonView.tsx:350](../../mobile/src/components/PersonView.tsx#L350) |
+|  | افتح مناقبه | [المناقب](virtues.md) | [components/PersonView.tsx:351](../../mobile/src/components/PersonView.tsx#L351) |
+|  | (openAyat) | [آيات في الشخص](person-ayat.md) | [components/PersonView.tsx:352](../../mobile/src/components/PersonView.tsx#L352) |
+|  | افتح حياته | [حياتهم جنبًا إلى جنب](life.md) | [components/PersonView.tsx:392](../../mobile/src/components/PersonView.tsx#L392) |
+|  | افتح صلاته | [الصلات](ties.md) | [components/PersonView.tsx:407](../../mobile/src/components/PersonView.tsx#L407) |
+| `Places` | (open) | [الغزوة](battle.md) | [components/PersonView.tsx:462](../../mobile/src/components/PersonView.tsx#L462) |
+|  | (open) | [صفحة الموضع](place.md) | [components/PersonView.tsx:462](../../mobile/src/components/PersonView.tsx#L462) |
+|  | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/PersonView.tsx:477](../../mobile/src/components/PersonView.tsx#L477) |
+|  | (onPress) | [الغزوة](battle.md) | [components/PersonView.tsx:479](../../mobile/src/components/PersonView.tsx#L479) |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:49](../../mobile/src/components/SahihSaying.tsx#L49) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
 | `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:24](../../mobile/src/components/tarajim/NameChips.tsx#L24) |

@@ -462,22 +462,21 @@ function Places({ fought, lived, f, linked, palette }: { fought: AppBattle[]; li
     if (battle) openBattle(battle.slug); else openPlace(pinned[0]);
   };
   const row = { gap: 8, paddingVertical: 10, paddingHorizontal: PAGE_GUTTER, alignItems: 'center' } as const;
-  const solid = { borderRadius: 999, backgroundColor: palette.card };
   return (
     <View>
       {all.length > 0 && <BattleMap places={pinsOf(battles, shown)} frame={roomAround(all.map(({ at }) => at))} palette={palette} onPin={open} />}
       {lived.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="ما يظهر من الأماكن" contentContainerStyle={row}
           style={all.length > 0 && { position: 'absolute', top: 0, left: 0, right: 0 }}>
-          {kinds.map(({ key, label }) => <View key={key} style={solid}><Chip role="radio" label={label} on={key === picked} small palette={palette} onPress={() => setPicked(key)} /></View>)}
+          {kinds.map(({ key, label }) => <Chip key={key} solid role="radio" label={label} on={key === picked} small palette={palette} onPress={() => setPicked(key)} />)}
         </ScrollView>
       )}
       <ScrollView key={picked} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={row} style={all.length > 0 && { position: 'absolute', bottom: 0, left: 0, right: 0 }}>
-        {told?.disputed && <View style={{ ...solid, paddingHorizontal: 10, paddingVertical: 4 }}><Text style={muted(palette)}>على خلاف</Text></View>}
+        {told?.disputed && <Chip role="text" label="على خلاف" on={false} small solid muted palette={palette} />}
         {names.map(name => (
-          <View key={name} style={solid}><Chip label={doubted.has(name) ? `${name} (على خلاف)` : name} on={false} small palette={palette} onPress={linked ? () => openPlace(name) : undefined} /></View>
+          <Chip key={name} solid label={doubted.has(name) ? `${name} (على خلاف)` : name} on={false} small palette={palette} onPress={linked ? () => openPlace(name) : undefined} />
         ))}
-        {battles.map(battle => <View key={battle.slug} style={solid}><Chip label={battle.name} on={false} small palette={palette} onPress={linked ? () => openBattle(battle.slug) : undefined} /></View>)}
+        {battles.map(battle => <Chip key={battle.slug} solid label={battle.name} on={false} small palette={palette} onPress={linked ? () => openBattle(battle.slug) : undefined} />)}
       </ScrollView>
     </View>
   );
