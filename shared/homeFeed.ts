@@ -16,7 +16,7 @@ export const virtueOfDay = (day: number) => QURAN_VIRTUES[((day % QURAN_VIRTUES.
 
 export const CARD_CAP_SHARE = 2 / 3;
 
-export function feedBooks<T extends { id: string }>(books: readonly T[], hasFasila: (id: string) => boolean, day: number, count = 4): T[] {
+export function feedBooks<T extends { id: string }>(books: readonly T[], hasFasila: (id: string) => boolean, day: number, count: number): T[] {
   const marked = books.filter(book => hasFasila(book.id));
   const rest = books.filter(book => !hasFasila(book.id));
   const turn = rest.length ? ((day % rest.length) + rest.length) % rest.length : 0;
