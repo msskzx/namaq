@@ -35,6 +35,16 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `shams` | al-Shams 1 to 10 | impressionist strokes |
 | `abasa` | 'Abasa 17 to 32 | glazed tiles |
 | `naziat` | al-Nazi'at 27 to 33 | palette knife |
+| `ibrahim` | Ibrahim 24 to 26 | stippled dots |
+| `saba` | Saba 15 to 17 | Arabic manuscript miniature |
+| `sahab` | al-Nur 43 | block print with fading colours |
+| `habbah` | al-Baqarah 261 | straw inlay |
+| `falak` | Ya-Sin 33 to 40 | quilled paper strips |
+| `wadi` | al-Ra'd 17 | flat coloured triangles |
+| `fulk` | Hud 42 to 44 | folk patterns |
+| `falaq` | al-An'am 95 to 99 | cyanotype sun print |
+| `rabwah` | al-Baqarah 265 and 266 | geometric shapes |
+| `zill` | al-Furqan 45 to 49 | white plaster relief under a moving sun |
 | `zawra` | al-Bukhari 3572 | paper marbling |
 | `qiblah` | al-Bukhari 40 | dark ink with gold lines |
 | `citron` | al-Bukhari 5020 | engraved botanical plates |
@@ -53,7 +63,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 - `styles/` has one file per drawing style. A style knows nothing of any story.
 - `<story>/story.js` has the pictures (`SCENES`), and says when each one shows and how it moves (`STORY`).
 - `<story>/text.js` has the pages of text. For a hadith, `pages.py` cuts it from the printed text at the first words listed in `cuts.txt`, and stops if the joined pages differ from the print. `python3 pages.py <book.json> <page indexes> <first words> <story>/cuts.txt <out.js>` reads a JSON list of printed pages, each with its `text`.
-- `MEANINGS` in an ayat `text.js` gives word meanings for a page, shown under the ayah after its words. Each word is copied from its page. Each meaning is copied from «تفسير غريب القرآن» of Ibn Qutaybah, or from al-Raghib's «المفردات» in `hashr`, and the last page names the book. For some words he adds a second view that the page leaves out: `adiyat` 1, `qalam` 20 and 25, `naba` 14, `waqiah` 65 and `mahd` 13.
+- `MEANINGS` in an ayat `text.js` gives word meanings for a page, shown under the ayah after its words. Each word is copied from its page. Each meaning is copied from «تفسير غريب القرآن» of Ibn Qutaybah, or from al-Raghib's «المفردات» in `hashr`, and the last page names the book. For some words he adds a second view that the page leaves out: `adiyat` 1, `qalam` 20 and 25, `naba` 14, `waqiah` 65, `mahd` 13 and `saba` 16.
 - The meanings stand in a box of their own under the ayah, headed «معاني الكلمات», with its own ground and edge, so that nobody reads them as part of the ayah (owner, 2026-12-24). The app draws the same box.
 - `<story>/sound.py` makes the sound with `sndlib.py`. There are no recordings, no recitation and no music.
 - `film.js` draws the title, the words and the closing frame, and works out the timing. The closing frame is the app's own (`shared/video/recorder.ts`).
@@ -84,6 +94,15 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - Al-'Adiyat 6 is drawn as barren ground because Ibn Qutaybah explains «الأرض الكنود» as ground that grows nothing. The last four ayat of al-Shams 1 to 10, on the soul, keep the same calm picture and add no symbol.
 - `river` shows five skies for the five prayers, and only Zuhr and 'Asr have a sun above the horizon.
 - Stars stay away from the ayah, where a small dot reads as a mark on a letter. A live scene filters its stars with `clearOfWords` (`shared/scenes/live/shots.ts`), since the words reach further to the sides in the app than in the video.
+- Ibrahim 24 to 26 draws a date palm and an uprooted colocynth because Ibn Qutaybah names them («يقال: هي النخلة», and the colocynth from Anas ibn Malik). The dam and houses of Saba 15 to 17 are imagined.
+- The first two pages of `zill` follow Ibn Qutaybah: the shade spreads from dawn to sunrise, so the land lies in one even shade until the sun rises.
+- Lightning in `sahab` brightens slowly, once in about four seconds, never as a fast flicker.
+- `habbah` draws what the ayah counts: seven ears, and exactly 100 grains (20 rows of 5) in every ear.
+- `falak` says what Ibn Qutaybah says of the old «عرجون»: a date stalk a year old that has bent and grown thin, drawn beside the last moon. The rings of its last page stand for «فلك» and are no map of the sky.
+- `wadi` follows Ibn Qutaybah: a wide and a narrow valley each fill to their own size, the foam rides above the water, and it ends on the two banks («ما رمى به الوادي إلى جنباته»).
+- `fulk` shows the ship, the waves and the mountains only, and nobody in or near them. The shape of the ship is imagined.
+- `falaq` draws nothing for al-An'am 98, on the creation of man: the night sky of ayah 97 stays.
+- `rabwah` draws the garden and the fire only, never the old man or his children. Its whirlwind is a column because Ibn Qutaybah describes it so («كأنه عمود»).
 - A page may explain fewer words than the book's headword, as `maeen` does with «غَوۡرٗا» from «أَصْبَحَ مَاؤُكُمْ غَوْرًا», but it never splits a word from what changes its meaning. «وَمَا قَلَىٰ» is explained as «ما أبْغَضك», and dropping «ما» from either side reverses it. The test doesn't compare meanings with the book, so read each one beside it before filming.
 - `farsh` doesn't show the sky growing at al-Dhariyat 47, because Ibn Qutaybah explains «لموسعون» as «قادرون». Its sweet dates and sour lemons at 49 come from his «وحلْوًا وحامضًا».
 - `mahd` shows only the ship for al-Zukhruf 12, since no animals are drawn.

@@ -543,8 +543,8 @@ test('his virtues page gives each report a card, and one hadith in both Sahihs o
 // reader drags them into another order; every name stays inside the band the platforms leave clear.
 type TiesFilmed = { safe: { left: number; right: number; top: number; bottom: number }; source: string; steps: { name: string; left: number; right: number; top: number; bottom: number }[][]; words: { left: number; right: number; top: number; bottom: number }[][][]; scales: number[] };
 async function tiesFilmed(page: Page): Promise<TiesFilmed> {
-  await expect.poll(() => page.frames().length).toBeGreaterThan(1);
-  const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
+  // Found by its title: making the picture that opens the share sheet draws in a passing frame of its own.
+  const recorder = page.frameLocator('iframe[title="video"]').locator('html');
   await expect.poll(() => recorder.evaluate(() => typeof (window as unknown as { filmed?: unknown }).filmed), { timeout: 20_000 }).toBe('object');
   return recorder.evaluate(() => (window as unknown as { filmed: TiesFilmed }).filmed);
 }

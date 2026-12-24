@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "40a5ce8641ed94d3e7161a6a052cdf01d9fcb295ef8b9283a81b3c7dbd1dd694",
+    "dependenciesHash": "a002841e9c94895f01eb3a5cfc4e8782f667e035554d55f61f82af4ad5b54b30",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -64,7 +64,7 @@
       "data/entities": "0d96cad2c002687de94a713ed1881bd632929e5dff4976a19b26954fbe46e340",
       "data/hadith": "31416fa693957e2567805f88c577584ecf89a42e56c63d279ad2953b36ea6417",
       "data/quran": "6b021e8a893baa09402ec2693abaceb4d313994589b36e17f7810f1f7cc14cbb",
-      "shared/data": "83b638828789f495b9e8ccb88b0b9b15eb48105694f70927f0ad8013bceffe74"
+      "shared/data": "13ec2eef14d867546c0797bf11f12d010768ae8a556e826120b63ac1aae7030c"
     },
     "tools": {
       "scripts/graph/assembly": "43a75101c7c7c77f5d19787cfdfb1b3d420c339b080e766322ffdf306672c4b6",
@@ -72,7 +72,7 @@
       "scripts/graph/extraction": "5b476eede1daa7b3e4a522cab5e207f6dbc98b945119c3b4eedefde71be81175",
       "scripts/graph/resolution": "e7a0f66bdf10d987b4fa13bc4e9680b78ba970473cb608cf48433f35d5c6b914",
       "scripts/graph/writers": "bc6714f461f1e920214e789ca741230844aef2d7437e07f2eba8131d8275250d",
-      "scripts/app": "3c3bdc0e25a22b74e58bcae2b1cebe96396a370308ea251b44f7ce47d1b32a03",
+      "scripts/app": "c8b01d75cf6fde2482687681e50a84183609bc55a856509259ffc99702458f99",
       "src/lib/model": "0f6e4786f2ef840c7d01b177c0e6b607d9606b840c7cc3b85c7e64e5944a8015",
       "src/lib/knowledge": "c03f5c7e71b78ac920be93d34261e871b002ce7898ef9b1ac5e053f8418ab74e"
     }
@@ -82,7 +82,7 @@
     "policy": "preview",
     "selection": "202f3a3eeb981d693b2945df295468e8ce0224d47a322fba6d50b33a59a2f805",
     "content": {
-      "schema": "d7b48434322c17dd962ced71577d1ce6fa6936132fb6ab141d326b0822d6069b",
+      "schema": "a55f54961179f6386b5bc453fefc8217e20a91978022e9b6fb6b1dd7adc24f1e",
       "tables": {
         "app_ayah": "a1bd353eb253ad196ec6ef879a97579d711d812d2f3643eded4baa65cfb8ffff",
         "app_biography": "e8d40b29d33ec582890d9fd8d4f3563d04f0ab46c8aaf50ab2bea170be3d3a59",
@@ -107,14 +107,33 @@
         "metadata": "e372f3929381aa721aed10397cfd2a927dbe8fd246588496e4809f879430a7cf",
         "mushaf_page": "0afe71a2f416db8377d9a7aeb4f040d3b8485bcb985b4b80c09eb94b093575ab",
         "passage": "1a2742d342e36eb17cc802aee0d27fb826cd2234685ee53d41042d7dd880a88a",
-        "quiz_pool": "57314a9b58c467b0827c189ebcdc9f1f5485bd4f8a3c04bb48c9f01aa7d61fe1",
-        "quran_item": "1f1908fcd42e4d8bfbb8c81ca2f72cb621f5eb3f568840aa246fb69afd403354",
+        "quiz_pool": "a14254af9ea82c55a7a876f31788cb36cbd3895d151f1fd8b23c87db40cb1df2",
+        "quran_item": "017d751316d715cbf8d2583cae8c52d364d7c3200bea10b4633d8cbdd9136819",
         "rajab_chapter": "0cbb1bf0c69562b6692fb7d0f346422d00ddf65eb2d511c1ec34152aa59708df",
         "rajab_passage": "1ad5aa7400592ae4796104e5ed12e1a71cfd6fd642f89bdcee4e744b58601a01",
         "relation": "7c7509f76d7322c01f353987f2aae47e732440926a8621bbf0426457d02866ee",
         "report_number": "8bc10cb0af90fb92468b7f11222acc7644a56ec1a336bf516e68c80bc38a822c",
         "route_search": "f98344f5a732ae1d9e4f1ab5567e91b588997df7874bc3ffe6f11c503c368711",
         "scene_excerpt": "88a4e6c46cae96cbd4b7986e27436349b0e566594688f41c55883b72d7364155",
+        "search_ayah": "e815dbdbae414bf770276a7fd0b4969b05e78eafa2a39cd3558e467969cd783b",
+        "search_ayah_config": "756c92c2cdbdddc20ef0fe8713974731a08470d68ddf1bd4041a187aace0dbe6",
+        "search_ayah_data": "e706b217bfa9b516c5a4996618d420323b5c55562e863310c29639935cb00238",
+        "search_ayah_docsize": "68ef18433529dc3c4e9e048444963fd8ac3c9f41492cf13d006d405c713ea960",
+        "search_ayah_idx": "be677288a7d453c765d98deae803afa0ba6a6ffc78c6fb64fb4bb79acf1bd4d6",
+        "search_ayah_item": "633d348c155b7fdeb876d009f1ba5b9f43376f5abd92a4ae9fe3e1262564348f",
+        "search_ayah_word": "f4410b721af01d39cee0e03b3ee46bd4185db5433eb18de87dce44e70595a77d",
+        "search_entry": "7f3e9dcd4f793fc5e7bf11fff8052ca5845e3ae368fc7611da711be767d9dba8",
+        "search_entry_config": "756c92c2cdbdddc20ef0fe8713974731a08470d68ddf1bd4041a187aace0dbe6",
+        "search_entry_data": "66d99517d904f4267797f64d8f8b371a8492df674bf7c75d6bac45c71a67f8ff",
+        "search_entry_docsize": "4b038d836257f3827738bf4571ea0f5c8ad21af77220e7c4cb344621a62a3cb0",
+        "search_entry_idx": "951e596f6275629fc7e8ac672bf55d7f429d8b4f38bcebf2a6075b655623070c",
+        "search_entry_item": "4272bc1ea2471a67baebfdc864af3e58a47b3bb70da559eaee39bbfe5b6a3514",
+        "search_hadith": "c49cca0acd492822f989e73244cbc8574a55bad56a45cf503a19368983783771",
+        "search_hadith_config": "756c92c2cdbdddc20ef0fe8713974731a08470d68ddf1bd4041a187aace0dbe6",
+        "search_hadith_data": "d6597571e522c77dcd51abb3ae7730b966930ee9a690457c03c795c8c50a6a69",
+        "search_hadith_docsize": "7f170d0bce210bf6d37c9963cef1ff5868fd7a796bb8684988441b1562f3aebb",
+        "search_hadith_idx": "8e4ba892e94eb434f08b537ff091a41c117a9e24235de8a85f9db51b35036f2f",
+        "search_hadith_item": "88693c752a4a9442f51b1d4afeae94237d1e4bd3780d950ff8c7eda85e7fc18b",
         "siyar_quote": "9149ffc93191937507b90325ce879b328eedffc97ea0d4f7fb6fd187c4bebec4",
         "source_data": "73a2a4569a9db773cc3a998bc61bb0f65d8e2905831c0599f9f5317450721232",
         "story": "77aaddd7aa5f91833b20d7a1d121ba92336c9f78d8d989f3761afcd6593df098"
