@@ -18,6 +18,15 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
       '11:48': { file: require('../../../assets/prophets/nuh-11-48.webp'), focus: 0.75, tone: NUH_VEIL['11:48'] },
     },
   },
+  hud: {
+    cover: '69:6',
+    plain: { file: require('../../../assets/prophets/hud-plain.webp'), focus: 0.5 },
+    scenes: {
+      '7:65': { file: require('../../../assets/prophets/hud-7-65.webp'), focus: 0.62 },
+      '26:128': { file: require('../../../assets/prophets/hud-26-128.webp'), focus: 0.57 },
+      '69:6': { file: require('../../../assets/prophets/hud-69-6.webp'), focus: 0.57 },
+    },
+  },
 };
 
 export const sceneName = ({ ayat: [surah, from] }: ToldScene) => `${surah}:${from}`;
