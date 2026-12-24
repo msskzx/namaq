@@ -163,7 +163,7 @@ test('the ring names a child without the father in the middle', async ({ page })
 test('between opens on people, not on its search', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
-  await page.getByRole('link', { name: 'بين عدة أشخاص' }).click();
+  await page.getByRole('link', { name: 'شبكة الصلات' }).click();
   await expect(page.getByRole('button', { name: /^عائشة/ }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: loose(/^حفصة/) }).first()).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);

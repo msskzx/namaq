@@ -707,7 +707,7 @@ export const SOURCES: Source[] = [
     id: 'd3-force', group: 'code',
     title: { ar: 'd3-force', en: 'd3-force' }, author: { ar: 'Mike Bostock', en: 'Mike Bostock' },
     link: { url: 'https://github.com/d3/d3-force', label: 'd3/d3-force' },
-    licence: { ar: 'ISC', en: 'ISC' }, uses: [{ ar: 'رسم الصلات في «بين عدة أشخاص»', en: 'the drawing of ties in «بين عدة أشخاص»' }],
+    licence: { ar: 'ISC', en: 'ISC' }, uses: [{ ar: 'رسم الصلات في «شبكة الصلات»', en: 'the drawing of ties in «شبكة الصلات»' }],
   },
   {
     id: 'font-awesome', group: 'code', websiteOnly: true,
