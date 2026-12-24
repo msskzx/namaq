@@ -12,7 +12,7 @@ One picture for each نوع of al-Itqan: 52 a lantern whose openings are stars, 
 
 ## مصطلحات الحديث
 
-Each picture follows what the term's verse in al-Bayquniyya says. The isnad is a chain. Gold, silver and rusted iron belong to الصحيح, الحسن and the weak (الضعيف and المتروك) only. Every other chain is green, and a red one, or a red link, is only there to stand out from the green.
+Each picture follows what the term's verse in al-Bayquniyya says. The isnad is a chain. Gold, silver and rusted iron belong to الصحيح, الحسن and the weak (الضعيف and المتروك) only. Every other chain in this table is green, and a red one, or a red link, is only there to stand out from the green.
 
 | Verse | Term | Picture |
 |---|---|---|
@@ -64,11 +64,11 @@ The drawing stays in the left half. The right half is dark enough for the light 
 | lexicon | a plant and its roots |
 | balagha | a lantern that throws stars |
 | irab | an arch held by its keystone |
-| qiraat | streams from one spring |
+| qiraat | one light through a window of many colours |
 | tuhfa | a pupil's writing board |
-| prophets | a ship on the water at night |
+| prophets | four stories side by side: Nuh's ship, Yusuf's well, the sea parted for Musa, the palm of Maryam and Isa |
 | hadith | books and an inkwell |
-| chain | a chain |
+| chain | a coral chain, so that it stands out from the blue. It is no grade |
 | mustalah | scales that weigh a sound link against a broken one |
 | person | a bright star among others |
 | life | one road from morning to night |
@@ -82,3 +82,5 @@ The drawing stays in the left half. The right half is dark enough for the light 
 | prayer | a mosque at night |
 | library | a shelf of books |
 | saved | a book with a ribbon in it |
+
+A thing that stands must rest on what is under it, and a mushaf rests on its stand (owner, 2026-12-24).
