@@ -104,7 +104,7 @@ function lay() {
       L = q;
     }
     let y = TOP + p.dy;
-    const lh = p.s * (p.f === 'Hf' ? 1.78 : 1.62);
+    const lh = p.s * (p.f === 'Hf' ? 1.78 : (STORY.leading ?? 1.62));
     p.w = [];
     for (const l of L) {
       for (const [k, a] of l) p.w.push({ k, x: RIGHT - a, y: y + lh * 0.62 });

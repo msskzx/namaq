@@ -6,6 +6,7 @@ const STORY = {
   isnad: 1,
   silent: 1,
   cover: 1.2,
+  leading: 2.05,
   hold: 0.6,
   fps: 15,
   flat: 1,
