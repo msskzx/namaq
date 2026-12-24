@@ -1,14 +1,14 @@
-import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, View } from 'react-native';
-import { ayatFound, SURAHS, type SurahRow } from '@shared/quran/ayatList';
+import { SURAHS, type SurahRow } from '@shared/quran/ayatList';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
 import { goTo } from '@/lib/ways';
-import { useAfter } from '@/lib/hooks/useAfter';
-import { warmSearch } from '@/lib/searchAll';
+import { ayatFound } from '@/lib/ayahSearch';
+import { useSearch } from '@/lib/hooks/useSearch';
 import { AyahListRow, SurahListRow } from '@/components/AyahListRow';
 
 type Row = { kind: 'surah'; surah: SurahRow } | { kind: 'ayah'; key: string };
@@ -22,14 +22,12 @@ export default function AyatScreen() {
   const topSpace = useTopBarSpace();
   const list = useRef<ComponentRef<typeof FlatList<Row>>>(null);
   const top = useRef(0);
-  useAfter(400, warmSearch);
   const [query, setQuery] = useState('');
-  const typed = useDeferredValue(query.trim());
+  const { found } = useSearch(query, ayatFound);
   const rows = useMemo<Row[]>(() => {
-    if (!typed) return SURAHS.map(surah => ({ kind: 'surah', surah }));
-    const found = ayatFound(typed);
+    if (!found) return SURAHS.map(surah => ({ kind: 'surah', surah }));
     return [...found.surahs.map(surah => ({ kind: 'surah' as const, surah })), ...found.ayat.map(key => ({ kind: 'ayah' as const, key }))];
-  }, [typed]);
+  }, [found]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الآيات', label: 'ابحث عن سورة أو آية' }} />

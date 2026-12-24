@@ -23,11 +23,16 @@ export function breakLines(widths: number[], width: number, gap: number) {
   return starts;
 }
 
-export function linesAround([from, to]: readonly [number, number], lines: number, shown: number) {
+type Rows = readonly [number, number];
+
+export function linesAround([[from, to], ...later]: readonly Rows[], lines: number, shown: number): { top: number; count: number } {
   const above = Math.max(0, from - 1);
   const needed = Math.min(lines - 1, Math.min(to, from + shown - 1) + 1) - above + 1;
   const count = Math.min(lines, Math.max(shown, needed));
-  return { top: Math.max(0, Math.min(above - Math.floor((count - needed) / 2), lines - count)), count };
+  const top = Math.max(0, Math.min(above - Math.floor((count - needed) / 2), lines - count));
+  const faded = top + count < lines ? top + count - 1 : lines;
+  const next = later.find(([start, end]) => end > to && start <= faded && end >= faded);
+  return next ? linesAround([[from, next[1]], ...later], lines, shown) : { top, count };
 }
 
 export function landingPage(at: number, moved: number, velocity: number, width: number, count: number) {

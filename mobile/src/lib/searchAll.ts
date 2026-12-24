@@ -1,15 +1,15 @@
 import { once } from '@shared/once';
 import { notesByDate, readAyahNotes } from '@shared/ayahNotes';
-import { searchAll, SEARCH_ORDER, type SearchHit, type SearchSources } from '@shared/quran/searchAll';
+import { searchAll, SEARCH_ORDER, type SearchGroup, type SearchHit, type SearchSources } from '@shared/quran/searchAll';
 import { ADHKAR_ITEMS, bundledSources, GROUP_MAX } from '@shared/quran/searchSources';
 import { battleLine, searchBattles } from '@shared/battles/battle';
-import { searchSahih, type SahihSlug } from '@shared/sahih';
-
-import { searchForty } from '@shared/hadith';
+import type { SahihSlug } from '@shared/sahih';
 import { fortyOpening } from '@shared/hadith/fortyText';
 import { babWords } from '@shared/hadith/reportText';
 import type { Passage } from '@shared/bookText';
 import { listedPairs } from './compare';
+import { ayahKeysFound } from './ayahSearch';
+import { babsFound, fortyFound, isTypedNumber } from './hadithSearch';
 import { allStories, BATTLES } from '@shared/history';
 import { storyChapterList } from './stories';
 import { personLine, personName, searchPeople } from './tarajim';
@@ -36,17 +36,17 @@ import { balaghaTermsFound } from '@shared/quran/balaghaBooks';
 
 const siraItems = once(() => [...storyChapterList().map(chapter => ({ title: chapter.name, chapter: chapter.name })), ...allStories().map(story => ({ title: story.name, slug: story.slug }))]);
 
-export { GROUP_MAX, warmSearch } from '@shared/quran/searchSources';
+export { GROUP_MAX } from '@shared/quran/searchSources';
 
 let bundled: SearchSources | undefined;
 
 
-export function appSources(): SearchSources {
-  const notes = readAyahNotes();
+function appSources(notes: ReturnType<typeof readAyahNotes>): SearchSources {
   return { ...(bundled ??= bundledSources(listedPairs)), adhkar: ADHKAR_ITEMS, sira: siraItems(), notes: notesByDate(notes).map(key => ({ key, text: notes[key].text })) };
 }
 
-export type AppHit = SearchHit
+export type AppHit = Exclude<SearchHit, { kind: 'ayah' }>
+  | { kind: 'ayah'; key: string; typed: string }
   | { kind: 'person'; slug: string; name: string; line: string }
   | { kind: 'battle'; slug: string; name: string; line: string }
   | { kind: 'hadith'; book: SahihSlug | 'forty'; n: number; kitab?: number; bab?: number; title?: Passage; place: string }
@@ -69,16 +69,16 @@ export const APP_ORDER: AppKind[] = (['surah', 'person', 'battle', ...SEARCH_ORD
   .flatMap(kind => [kind, ...(AFTER[kind] ?? [])]);
 
 const FIND = GROUP_MAX + 1;
-const SAHIH_SLUGS: SahihSlug[] = ['bukhari', 'muslim'];
 
-function hadithHits(query: string): Extract<AppHit, { kind: 'hadith' }>[] {
-  const forty = (/[ء-ي]/.test(query) ? searchForty(hadithDirectory().forty.entries.filter(entry => !entry.source), query) : [])
-    .map(entry => ({ kind: 'hadith' as const, book: 'forty' as const, n: entry.n, title: fortyOpening(entry), place: `${hadithDirectory().forty.books.nawawi.title}، ${entry.heading}` }));
-  const babs = SAHIH_SLUGS.flatMap(slug => searchSahih([{ index: hadithDirectory().indexes[slug] }], query, FIND).babs).map(hit => {
+async function hadithHits(query: string): Promise<Extract<AppHit, { kind: 'hadith' }>[]> {
+  if (isTypedNumber(query)) return [];
+  const [entries, headings] = await Promise.all([fortyFound(query), babsFound(query, FIND)]);
+  const forty = entries.filter(entry => !entry.source).map(entry => ({ kind: 'hadith' as const, book: 'forty' as const, n: entry.n, title: fortyOpening(entry), place: `${hadithDirectory().forty.books.nawawi.title}، ${entry.heading}` }));
+  const babs = headings.map(hit => {
     const book = hadithDirectory().indexes[hit.book];
     const kitab = book.kitabs.find(each => each.n === hit.kitab);
-    const title = kitab?.babs[hit.bab ?? 0]?.title;
-    return { kind: 'hadith' as const, book: hit.book, n: hit.n, kitab: hit.kitab, bab: hit.bab ?? 0, ...(title ? { title: babWords(hit.book, hit.kitab, title) } : {}), place: `${book.title}، ${kitab?.title ?? ''}` };
+    const title = kitab?.babs[hit.bab]?.title;
+    return { kind: 'hadith' as const, book: hit.book, n: hit.n, kitab: hit.kitab, bab: hit.bab, ...(title ? { title: babWords(hit.book, hit.kitab, title) } : {}), place: `${book.title}، ${kitab?.title ?? ''}` };
   });
   return [...forty, ...babs];
 }
@@ -99,7 +99,8 @@ const sceneList = () => (scenes ??= [
 
 const scenesNamed = nameSearch<{ name: string; text: string }>(({ name, text }) => [`مشهد ${name}`, 'مشاهد', text]);
 
-const MORE: { kind: AppKind; find: (query: string) => AppHit[] }[] = [
+const MORE: { kind: AppKind; find: (query: string) => AppHit[] | Promise<AppHit[]> }[] = [
+  { kind: 'ayah', find: async typed => (await ayahKeysFound(typed, FIND)).map(key => ({ kind: 'ayah', key, typed })) },
   { kind: 'person', find: typed => searchPeople(typed).slice(0, FIND).map(person => ({ kind: 'person', slug: person.slug, name: personName(person), line: personLine(person) })) },
   { kind: 'battle', find: typed => searchBattles(BATTLES, typed).slice(0, FIND).map(battle => ({ kind: 'battle', slug: battle.slug, name: battle.name, line: battleLine(battle) })) },
   { kind: 'hadith', find: hadithHits },
@@ -115,10 +116,12 @@ const MORE: { kind: AppKind; find: (query: string) => AppHit[] }[] = [
   { kind: 'lexicon', find: typed => mukhtarSearch(typed).slice(0, FIND).map(at => ({ kind: 'lexicon', at })) },
 ];
 
-export function searchApp(query: string, keep: (kind: AppKind) => boolean = () => true): AppGroup[] {
+const withoutAyat = (group: SearchGroup): group is SearchGroup & AppGroup => group.kind !== 'ayah';
+
+export async function searchApp(query: string, keep: (kind: AppKind) => boolean = () => true, notes = readAyahNotes()): Promise<AppGroup[]> {
   const typed = query.trim();
   if (!typed) return [];
-  const groups: AppGroup[] = searchAll(appSources(), typed).filter(group => keep(group.kind) && (group.kind !== 'event' || nowPage('/prophets')));
-  const more = MORE.filter(each => keep(each.kind)).map(each => ({ kind: each.kind, hits: each.find(typed) }));
+  const groups: AppGroup[] = searchAll(appSources(notes), typed).filter(withoutAyat).filter(group => keep(group.kind) && (group.kind !== 'event' || nowPage('/prophets')));
+  const more = await Promise.all(MORE.filter(each => keep(each.kind)).map(async each => ({ kind: each.kind, hits: await each.find(typed) })));
   return [...groups, ...more.filter(group => group.hits.length)].sort((a, b) => APP_ORDER.indexOf(a.kind) - APP_ORDER.indexOf(b.kind));
 }

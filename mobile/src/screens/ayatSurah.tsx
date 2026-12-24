@@ -1,8 +1,8 @@
-import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { FlatList, View } from 'react-native';
 import { ayatCount } from '@shared/quran/arabicNumber';
-import { SURAHS, surahAyat, surahAyatFound, type SurahRow } from '@shared/quran/ayatList';
+import { SURAHS, surahAyat, type SurahRow } from '@shared/quran/ayatList';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
@@ -11,8 +11,8 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
 import { back } from '@/lib/ways';
 import { surahName } from '@shared/quran/surahNames';
-import { useAfter } from '@/lib/hooks/useAfter';
-import { warmSearch } from '@/lib/searchAll';
+import { surahAyatFound } from '@/lib/ayahSearch';
+import { useSearch } from '@/lib/hooks/useSearch';
 import { AyahListRow } from '@/components/AyahListRow';
 
 export default function AyatSurahScreen() {
@@ -34,13 +34,13 @@ function SurahAyat({ surah }: { surah: SurahRow }) {
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
-  useAfter(400, warmSearch);
   const name = surahName(surah.number);
   const list = useRef<ComponentRef<typeof FlatList<string>>>(null);
   const top = useRef(0);
   const [query, setQuery] = useState('');
-  const typed = useDeferredValue(query.trim());
-  const keys = useMemo(() => (typed ? surahAyatFound(surah.number, typed) : surahAyat(surah.number).map(ayah => ayah.key)), [surah.number, typed]);
+  const { found } = useSearch(query, useCallback((typed: string) => surahAyatFound(surah.number, typed), [surah.number]));
+  const all = useMemo(() => surahAyat(surah.number).map(ayah => ayah.key), [surah.number]);
+  const keys = found ?? all;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: `ابحث في آيات ${name}`, label: `ابحث في آيات سورة ${name}` }} />

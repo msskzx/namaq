@@ -21,7 +21,7 @@ describe('mushaf text size', () => {
     for (let lines = shown + 1; lines < 20; lines += 1) {
       for (let from = 0; from + long <= lines; from += 1) {
         const to = from + long - 1;
-        const { top, count } = linesAround([from, to], lines, shown);
+        const { top, count } = linesAround([[from, to]], lines, shown);
         const bottom = top + count - 1;
         expect(count).toBeGreaterThanOrEqual(shown);
         expect(count).toBeLessThanOrEqual(Math.max(shown, long + 2));
@@ -30,6 +30,16 @@ describe('mushaf text size', () => {
         expect(top).toBeGreaterThanOrEqual(0);
         expect(bottom).toBeLessThan(lines);
       }
+    }
+  });
+
+  it('keeps a second marked word that follows the first closely out of the faded line too', () => {
+    const [lines, shown] = [20, 3];
+    for (let first = 0; first < lines; first += 1) for (let second = first + 1; second < Math.min(first + shown, lines); second += 1) {
+      const { top, count } = linesAround([[first, first], [second, second]], lines, shown);
+      const bottom = top + count - 1;
+      expect(second === bottom && bottom < lines - 1, `${first} ${second}`).toBe(false);
+      expect(first > top || top === 0, `${first} ${second}`).toBe(true);
     }
   });
 

@@ -15,6 +15,7 @@ import { useLoaded } from './useLoaded';
 import { useNow } from './useNow';
 import { useOnChange } from './useOnChange';
 import { useOnLeave } from './useOnLeave';
+import { useSearch } from './useSearch';
 import { useWindowEvent } from './useWindowEvent';
 import { useWhileOpen } from './useWhileOpen';
 import { SCROLL_QUIET_MS, useWebScrollEnd } from './useWebScrollEnd';
@@ -325,6 +326,36 @@ describe('useLater', () => {
     wait(100);
     expect(run).not.toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('useSearch', () => {
+  it('keeps the last results until those of the settled words arrive, and drops a late answer to older words', async () => {
+    const asked = new Map<string, (found: string) => void>();
+    const search = (query: string) => new Promise<string>(resolve => asked.set(query, resolve));
+    const view = mount(({ typed }: { typed: string }) => useSearch(typed, search), { typed: ' نور ' });
+    await act(async () => { asked.get('نور')!('النور'); });
+    expect(view.seen.current).toEqual({ query: 'نور', found: 'النور', waiting: false });
+    view.rerender({ typed: 'نو' });
+    wait(150);
+    view.rerender({ typed: 'نوح' });
+    wait(100);
+    expect(view.seen.current).toEqual({ query: 'نور', found: 'النور', waiting: true });
+    wait(50);
+    await act(async () => { asked.get('نوح')!('نوح'); });
+    await act(async () => { asked.get('نو')!('قديم'); });
+    expect(view.seen.current).toEqual({ query: 'نوح', found: 'نوح', waiting: false });
+  });
+
+  it('shows nothing as soon as the field is cleared, and not the old results when typing starts again', async () => {
+    const search = async (query: string) => query;
+    const view = mount(({ typed }: { typed: string }) => useSearch(typed, search), { typed: 'نور' });
+    await act(async () => {});
+    view.rerender({ typed: '' });
+    expect(view.seen.current).toEqual({ query: '', found: null, waiting: false });
+    wait(150);
+    view.rerender({ typed: 'نوح' });
+    expect(view.seen.current).toEqual({ query: '', found: null, waiting: true });
   });
 });
 

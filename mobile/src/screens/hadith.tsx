@@ -1,12 +1,11 @@
 import { NAWAWI } from '@/lib/nawawi';
-import { useCallback, useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSwitchIn } from '@/ui/switchIn';
 import { useFocusEffect } from 'expo-router';
 import { fortyWay, openBab, openBook, openKitab, openSahih, goTo, sahihWay } from '@/lib/ways';
-import { searchForty } from '@shared/hadith';
-import { placeOf, type SahihHit } from '@shared/sahih';
+import { placeOf } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
@@ -19,7 +18,9 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { fortyCollection } from '@/lib/hadith';
-import { sahihIndex, SAHIH_SLUGS, lastRead, useLinkedHadith, useSahihSearch, type LastRead } from '@/lib/sahih';
+import { sahihIndex, SAHIH_SLUGS, lastRead, useLinkedHadith, type LastRead } from '@/lib/sahih';
+import { hadithFound, type BabHit, type ReportHit } from '@/lib/hadithSearch';
+import { useSearch } from '@/lib/hooks/useSearch';
 import { SahihShape } from '@/components/Sahih';
 import { babWords, openingWords } from '@shared/hadith/reportText';
 import type { Passage } from '@shared/bookText';
@@ -89,17 +90,17 @@ const FOUND: readonly Found[] = ['hadith', 'babs', 'forty'];
 
 const SEARCH_STEP = 40;
 
-function ReportHit({ hit, palette }: { hit: SahihHit; palette: Palette }) {
+function ReportCard({ hit, palette }: { hit: ReportHit; palette: Palette }) {
   const hadith = useLinkedHadith(hit.book, hit.n);
   return <Hit hit={hit} words={hadith ? openingWords(hit.book, hadith) : undefined} palette={palette} />;
 }
 
-function Hit({ hit, words, palette }: { hit: SahihHit; words?: Passage; palette: Palette }) {
+function Hit({ hit, words, palette }: { hit: ReportHit | BabHit; words?: Passage; palette: Palette }) {
   const book = sahihIndex(hit.book);
-  const place = placeOf(book, hit.n);
+  const kitab = 'kitab' in hit && !hit.n ? book.kitabs.find(each => each.n === hit.kitab) : placeOf(book, hit.n)?.kitab;
   return (
-    <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" onPress={() => (hit.n ? openSahih(hit.book, hit.n) : hit.bab !== undefined ? openBab(hit.book, hit.kitab, hit.bab) : openKitab(hit.book, hit.kitab))}>
-      <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{hit.n ? `${book.title} ${num(hit.n)}، ${place?.kitab.title ?? ''}` : `${book.title}، ${book.kitabs.find(each => each.n === hit.kitab)?.title ?? ''}`}</Text>
+    <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" onPress={() => ('kitab' in hit && !hit.n ? openBab(hit.book, hit.kitab, hit.bab) : openSahih(hit.book, hit.n))}>
+      <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${book.title}${hit.n ? ` ${num(hit.n)}` : ''}، ${kitab?.title ?? ''}`}</Text>
       {words ? <Preserved passage={words} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} /> : null}
     </Card>
   );
@@ -113,17 +114,15 @@ export default function HadithScreen() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useTabRetap('hadith', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const [query, setQuery] = useState('');
-  const typed = useDeferredValue(query.trim());
-  const { found, reading } = useSahihSearch(typed);
-  const forty = useMemo(() => (/[ء-ي]/.test(typed) ? searchForty(fortyCollection().entries, typed) : []), [typed]);
+  const { query: typed, found } = useSearch(query, hadithFound);
   const [picked, setPicked] = useState<{ typed: string; key: Found } | null>(null);
   const lists = found ? ([
-    { key: 'hadith', label: reading ? 'الأحاديث' : `الأحاديث ${num(found.hadith.length)}`, size: found.hadith.length },
+    { key: 'hadith', label: `الأحاديث ${num(found.hadith.length)}`, size: found.hadith.length },
     { key: 'babs', label: `الأبواب ${num(found.babs.length)}`, size: found.babs.length },
-    { key: 'forty', label: `الأربعون ${num(forty.length)}`, size: forty.length },
+    { key: 'forty', label: `الأربعون ${num(found.forty.length)}`, size: found.forty.length },
   ] as const).filter(list => list.key === 'hadith' || list.size) : [];
   const list: Found = (picked?.typed === typed ? lists.find(each => each.key === picked.key)?.key : undefined)
-    ?? (reading ? 'hadith' : lists.find(each => each.size)?.key ?? 'hadith');
+    ?? lists.find(each => each.size)?.key ?? 'hadith';
   const switchIn = useSwitchIn(list, FOUND);
   const [drawn, setDrawn] = useState({ typed: '', list, count: SEARCH_STEP });
   const count = drawn.typed === typed && drawn.list === list ? drawn.count : SEARCH_STEP;
@@ -143,17 +142,16 @@ export default function HadithScreen() {
           {lists.length > 1 && <Tabs label="نتائج البحث" options={lists.map(({ key, label }) => ({ key, label }))} value={list} onChange={key => setPicked({ typed, key })} palette={palette} fill />}
           <Animated.View key={list} entering={switchIn} style={{ gap: 12 }}>
             {list === 'babs' && found.babs.slice(0, count).map(hit => {
-              const title = sahihIndex(hit.book).kitabs.find(each => each.n === hit.kitab)?.babs[hit.bab ?? 0]?.title;
+              const title = sahihIndex(hit.book).kitabs.find(each => each.n === hit.kitab)?.babs[hit.bab]?.title;
               return <Hit key={`b-${hit.book}-${hit.kitab}-${hit.bab}`} hit={hit} words={title ? babWords(hit.book, hit.kitab, title) : undefined} palette={palette} />;
             })}
-            {list === 'forty' && forty.slice(0, count).map(entry => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />)}
+            {list === 'forty' && found.forty.slice(0, count).map(entry => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />)}
             {list === 'hadith' && <>
-              {found.hadith.slice(0, count).map(hit => <ReportHit key={`h-${hit.book}-${hit.n}`} hit={hit} palette={palette} />)}
-              {reading ? <LoadingDots label="يقرأ نص الصحيحين" />
-                : !found.hadith.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
+              {found.hadith.slice(0, count).map(hit => <ReportCard key={`h-${hit.book}-${hit.n}`} hit={hit} palette={palette} />)}
+              {!found.hadith.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
             </>}
           </Animated.View>
-        </> : <>
+        </> : query.trim() ? <LoadingDots label="يبحث في الصحيحين" /> : <>
           {read && <ContinueCard read={read} palette={palette} />}
           {SAHIH_SLUGS.map((slug, i) => (
             <Card key={slug} palette={palette}>

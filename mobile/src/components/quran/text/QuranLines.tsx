@@ -45,7 +45,7 @@ export type Tail<W> = { head: Piece<W>; tail: Piece<W> };
 
 const widthKey = (piece: { text: string; bold: boolean }, scale: number) => `${scale}${piece.bold ? 'b' : 'r'}${piece.text}`;
 
-const START = [0, 0] as const;
+const START = [[0, 0]] as const;
 
 export default function QuranLines<W>({ pieces, size, color, draw, band, sweep, tailOf, center = false, lines, fade, around = START, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
   draw: (piece: Piece<W>, at: number) => ReactNode;
@@ -55,7 +55,7 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, sweep, 
   center?: boolean;
   lines?: number;
   fade?: Palette;
-  around?: readonly [number, number];
+  around?: readonly (readonly [number, number])[];
   label?: string;
   guess?: number }) {
   const { fontScale } = useWindowDimensions();
@@ -83,7 +83,7 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, sweep, 
   const rows = starts.map((from, n) => ({ from, to: starts[n + 1] ?? pieces.length }));
   const cut = !!lines && rows.length > lines;
   const rowOf = (piece: number) => rows.findIndex(({ to }) => piece < to);
-  const { top, count } = cut && fade ? linesAround([rowOf(around[0]), rowOf(around[1])], rows.length, lines) : { top: 0, count: rows.length };
+  const { top, count } = cut && fade ? linesAround(around.map(([from, to]) => [rowOf(from), rowOf(to)] as const), rows.length, lines) : { top: 0, count: rows.length };
   const below = top + count < rows.length;
   const room = width - gap - sized({ text: ELLIPSIS, bold: false });
   const fit = (from: number, to: number): number => to - from > 1 && span(from, to) > room ? fit(from, to - 1) : to;

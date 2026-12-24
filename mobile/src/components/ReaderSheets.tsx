@@ -3,21 +3,20 @@ import { FlatList, Pressable, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { ayatCount, num } from '@shared/quran/arabicNumber';
 import { juzGroups, matchesSurah, parseReference, type IndexSurah } from '@shared/quran/juzIndex';
-import { searchAyat, searchable, type AyahSearch } from '@shared/quran/ayahSearch';
-import { corpusIndex as ayahIndex } from '@shared/quran/corpusIndex';
+import { searchable } from '@shared/quran/searchText';
+import { ayahKeysFound, litAyah } from '@/lib/ayahSearch';
 import { GESTURES, MODE_ACTIONS, readGestures, serverGestures, setGesture, subscribeGestures, type Gesture, type GestureAction, type ReaderMode } from '@shared/readerGestures';
 import Sheet from '@/ui/Sheet';
 import { pageOfAyah, surahs } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
-import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
-import { quranText } from '@/lib/quranText';
+import LitAyat from './quran/text/LitAyat';
 import { surahName } from '@shared/quran/surahNames';
 import Tabs from '@/ui/Tabs';
 import Chip from '@/ui/Chip';
 import { SearchField } from '@/ui/Field';
 import Empty from '@/ui/Empty';
 import { hereRow } from '@/ui/hereRow';
-import { useDebounced } from '@/lib/hooks/useDebounced';
+import { useSearch } from '@/lib/hooks/useSearch';
 import { readFasilas, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
 import IconButton from '@/ui/IconButton';
 import FasilaIcon from './FasilaIcon';
@@ -27,7 +26,6 @@ export type Jump = { page: number; key: string; mark: boolean; through?: string 
 
 const name = (surah: { number: number }) => surahName(surah.number);
 const ayahPlace = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return `${surahName(surah)} ${num(ayah)}`; };
-const join = (words: string[]) => words.map(word => `${quranText(word)} `).join('');
 const JUZ_ROW = 48;
 const SURAH_ROW = 44;
 
@@ -36,7 +34,7 @@ type Row =
   | { kind: 'juz'; juz: number; page: number; key: string }
   | { kind: 'surah'; number: number; name: string; from: number; page: number }
   | { kind: 'count'; count: number }
-  | { kind: 'ayah'; key: string; page: number; words: string[]; from: number; to: number };
+  | { kind: 'ayah'; key: string; page: number };
 
 export function IndexSheet({ open, onClose, onJump, palette, page, recite, query: asked }: {
   open: boolean;
@@ -52,8 +50,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
   const groups = useMemo(() => juzGroups(surahs), []);
   const reference = parseReference(query, surahs);
   const words = !reference && searchable(query) ? query.trim() : '';
-  const settled = useDebounced(words, 150);
-  const found = useMemo<AyahSearch | null>(() => (settled && settled === words ? searchAyat(ayahIndex(), words, Infinity) : null), [settled, words]);
+  const { query: typed, found, waiting } = useSearch(words, ayahKeysFound);
 
   const rows = useMemo<Row[]>(() => {
     const keep = (surah: IndexSurah) => (reference ? surah.number === reference.surah.number : !query.trim() || matchesSurah(surah, query));
@@ -65,8 +62,8 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
         ...entries.map(entry => ({ kind: 'surah', number: entry.surah.number, name: name(entry.surah), from: entry.from, page: entry.page }) as Row),
       ];
     });
-    if (!found?.hits.length) return list;
-    return [...list, { kind: 'count', count: found.total }, ...found.hits.map((hit): Row => ({ kind: 'ayah', key: hit.key, page: pageOfAyah(hit.key) ?? hit.page, words: hit.words, from: hit.from, to: hit.to }))];
+    if (!found?.length) return list;
+    return [...list, { kind: 'count', count: found.length }, ...found.map((key): Row => ({ kind: 'ayah', key, page: pageOfAyah(key) ?? 1 }))];
   }, [groups, query, reference, found]);
 
   const plain = !rows.some(row => row.kind === 'ayah');
@@ -101,7 +98,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
             <Text style={{ color: palette.ink, fontSize: 16 }}>افتح {name(reference.surah)} {num(reference.ayah)}</Text>
           </Pressable>
         )}
-        {query.trim() && rows.length === 0 && (!words || found) && <Empty text="لا توجد سورة ولا آية بهذا النص." palette={palette} />}
+        {query.trim() && rows.length === 0 && !waiting && <Empty text="لا توجد سورة ولا آية بهذا النص." palette={palette} />}
       </View>
       <FlatList data={rows} keyExtractor={row => (row.kind === 'count' ? row.kind : row.kind === 'juz' ? `j${row.juz}` : row.kind === 'surah' ? `s${row.number}-${row.from}` : `a${row.key}`)}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={30} style={{ flex: 1 }}
@@ -133,11 +130,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
             <Pressable onPress={() => go({ page: row.page, key: row.key, mark: true })} accessibilityRole="link"
               style={{ paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderColor: palette.rule, gap: 2 }}>
               <Text style={{ color: palette.ink, fontSize: 13 }}>{name(surahs[surah - 1])} {num(ayah)}</Text>
-              <AyahFlow color={palette.ink} menu={false}>
-                <AyahWords>{join(row.words.slice(0, row.from))}</AyahWords>
-                <AyahWords lit>{join(row.words.slice(row.from, row.to + 1))}</AyahWords>
-                <AyahWords>{join(row.words.slice(row.to + 1))}</AyahWords>
-              </AyahFlow>
+              <LitAyat ayat={[litAyah(row.key, typed)]} menu={false} palette={palette} />
             </Pressable>
           );
         }} />

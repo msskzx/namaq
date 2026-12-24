@@ -23,7 +23,8 @@ import type { Palette } from '@/lib/theme';
 import { findPerson, searchPeople } from '@/lib/tarajim';
 import PersonCards from '@/components/tarajim/PersonCards';
 import { plainName } from '@shared/quran/balaghaTerms';
-import { searchForty } from '@shared/hadith';
+import { fortyFound } from '@/lib/hadithSearch';
+import { useSearch } from '@/lib/hooks/useSearch';
 import { fortyCollection, fortyEntry } from '@/lib/hadith';
 import { FortyHadith } from '@/components/FortyHadith';
 import { NasabTree } from '@/components/NasabTree';
@@ -84,6 +85,7 @@ function TermsLook({ names, mark, palette }: { names: string[]; mark?: string; p
 
 function HadithLook({ mark, palette }: { mark?: number; palette: Palette }) {
   const [query, setQuery] = useState('');
+  const found = useSearch(query, fortyFound).found ?? fortyCollection().entries;
   const [open, setOpen] = useState(mark);
   const entry = open !== undefined ? fortyEntry(open) : undefined;
   if (entry) return (
@@ -92,7 +94,6 @@ function HadithLook({ mark, palette }: { mark?: number; palette: Palette }) {
       <FortyHadith entry={entry} palette={palette} />
     </View>
   );
-  const found = searchForty(fortyCollection().entries, query);
   return (
     <View style={{ gap: 12 }}>
       <SearchField palette={palette} label="ابحث في الأربعين" placeholder="ابحث بكلمات من الحديث" value={query} onChangeText={setQuery} />

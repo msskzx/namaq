@@ -1,15 +1,13 @@
 import surahRows from '../data/quran/surahs.json';
 import corpus from './quranText/corpus';
-import { corpusIndex } from './corpusIndex';
-import { searchAyat } from './ayahSearch';
+import { search } from '../search/search';
+import type { SearchDb } from '../search/tables';
 import { compactQuery } from './searchText';
 import { searchSurahs, surahRank, westernDigits } from './surahSearch';
 
 export type SurahRow = { number: number; name: string; nameTransliterated?: string | null; numberOfAyat: number };
 
 export const SURAHS: SurahRow[] = surahRows;
-
-const FOUND = 60;
 
 const inSurah = (surah: number) => (ayah: { key: string }) => ayah.key.startsWith(`${surah}:`);
 
@@ -33,21 +31,21 @@ export function typedAyah(query: string): string | null {
   return surah && ayah >= 1 && ayah <= surah.numberOfAyat ? `${surah.number}:${ayah}` : null;
 }
 
-const byWords = (query: string, ayat: () => ReturnType<typeof corpusIndex>) => (searchable(query) ? searchAyat(ayat(), query, FOUND).hits.map(hit => hit.key) : []);
-const searchable = (query: string) => compactQuery(westernDigits(query).replace(/\d/g, '')).join('').length >= 2;
+const byWords = async (db: SearchDb, query: string, surah?: number) =>
+  (await search(db, 'ayah', { query, parent: surah?.toString() })).flatMap(({ hits }) => hits.map(({ ref }) => ref));
 
-export function ayatFound(query: string) {
+export async function ayatFound(db: SearchDb, query: string) {
   const ref = typedAyah(query);
-  if (ref) return { surahs: [], ayat: [ref, ...byWords(query, corpusIndex).filter(key => key !== ref)] };
+  if (ref) return { surahs: [], ayat: [ref, ...(await byWords(db, query)).filter(key => key !== ref)] };
   const numbered = /^سور[ةه]\s*\d+$/.test(westernDigits(query.trim())) ? surahNamed(query.trim()) : undefined;
-  return { surahs: numbered ? [numbered] : searchSurahs(SURAHS, query), ayat: byWords(query, corpusIndex) };
+  return { surahs: numbered ? [numbered] : searchSurahs(SURAHS, query), ayat: await byWords(db, query) };
 }
 
-export function surahAyatFound(surah: number, query: string) {
+export async function surahAyatFound(db: SearchDb, surah: number, query: string) {
   const typed = westernDigits(query.trim());
   const count = SURAHS[surah - 1]?.numberOfAyat ?? 0;
   if (/^\d+$/.test(typed)) return Number(typed) >= 1 && Number(typed) <= count ? [`${surah}:${Number(typed)}`] : [];
   const ref = typedAyah(query);
   if (ref?.startsWith(`${surah}:`)) return [ref];
-  return byWords(query, () => corpusIndex().filter(inSurah(surah)));
+  return byWords(db, query, surah);
 }

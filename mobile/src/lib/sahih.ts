@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import { searchSahih, type SahihSlug } from '@shared/sahih';
+import type { SahihSlug } from '@shared/sahih';
 import { readJson, writeJson } from './storage';
 import { bookDirectory } from './bookDirectory';
 import { graphHadith } from './graph/hadith';
@@ -14,12 +13,6 @@ const reader = (slug: SahihSlug) => graphHadith(bookDirectory().db, slug);
 
 export const useSahihSection = (slug: SahihSlug, kitab: number, bab: number) =>
   useLoaded(`${slug}:${kitab}:${bab}`, () => reader(slug).section(kitab, bab));
-
-export function useSahihSearch(query: string) {
-  const results = useLoaded(query || null, async () => (await Promise.all(SAHIH_SLUGS.map(slug => reader(slug).search(query)))).flat());
-  const babs = useMemo(() => query ? searchSahih(SAHIH_SLUGS.map(slug => ({ index: sahihIndex(slug) })), query, Infinity).babs : [], [query]);
-  return { found: query ? { babs, hadith: results ?? [] } : null, reading: !!query && !results };
-}
 
 export function useLinkedHadith(slug: SahihSlug, n: number) {
   return useLoaded(Number.isInteger(n) ? `${slug}:${n}` : null, async () => (await reader(slug).report(n))?.hadith) ?? undefined;

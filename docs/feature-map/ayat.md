@@ -20,7 +20,7 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `AyahListRow` | ‹›: ‹› | [صفحة الآية](ayah.md) | [components/AyahListRow.tsx:40](../../mobile/src/components/AyahListRow.tsx#L40) |
-| `AyatScreen` | (onOpen) | [آيات السورة](ayat-surah.md) | [screens/ayat.tsx:41](../../mobile/src/screens/ayat.tsx#L41) |
+| `AyatScreen` | (onOpen) | [آيات السورة](ayat-surah.md) | [screens/ayat.tsx:39](../../mobile/src/screens/ayat.tsx#L39) |
 
 ## Sheets
 

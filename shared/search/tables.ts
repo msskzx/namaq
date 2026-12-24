@@ -1,7 +1,7 @@
 export type SearchItem = { kind: string; ref: string; part?: number; parent?: string };
 
-export type SearchRequest = { query: string; kinds?: readonly string[]; parent?: string; limit: number; offset?: number };
-export type SearchHit = { ref: string; part: number; together: boolean; inside: boolean };
+export type SearchRequest = { query: string; kinds?: readonly string[]; parent?: string; limit?: number; offset?: number };
+export type SearchHit = { ref: string; part: number; together: boolean; inside: boolean; order: number };
 export type SearchGroup = { kind: string; total: number; hits: SearchHit[] };
 
 export interface SearchDb {
@@ -33,10 +33,10 @@ export const quoted = (words: string, begun: boolean) => `"${words}"${begun ? '*
 
 export function groupsOf(rows: HitRow[]): SearchGroup[] {
   const groups = new Map<string, SearchGroup>();
-  for (const { kind, total, ref, part, together, inside } of rows) {
+  for (const [order, { kind, total, ref, part, together, inside }] of rows.entries()) {
     const group = groups.get(kind) ?? { kind, total, hits: [] };
     groups.set(kind, group);
-    group.hits.push({ ref, part, together: Boolean(together), inside: Boolean(inside) });
+    group.hits.push({ ref, part, together: Boolean(together), inside: Boolean(inside), order });
   }
   return [...groups.values()];
 }
