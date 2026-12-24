@@ -1,0 +1,48 @@
+L | chain | حَدَّثَنَا عَبْدُ اللهِ بْنُ يُوسُفَ
+L | report: Thumamah captured, freed, accepts Islam | بَعَثَ النَّبِيُّ ﷺ خَيْلًا
+N | النَّبِيُّ | the Prophet ﷺ
+N | رَجُلٍ مِنْ بَنِي حَنِيفَةَ | Thumamah
+N | ثُمَامَةُ بْنُ أُثَالٍ | the captive
+N | ثُمَامَةُ | the same
+N | مُحَمَّدُ | the Prophet ﷺ
+N | مُحَمَّدًا | the Prophet ﷺ
+N | رَسُولُ اللهِ | the Prophet ﷺ
+N | قَائِلٌ | a man of Makkah, not named
+P | نَجْدٍ | Najd
+P | سَارِيَةٍ مِنْ سَوَارِي الْمَسْجِدِ | a pillar of the Prophet's mosque
+P | الْمَسْجِدِ | the Prophet's mosque
+P | نَجْلٍ قَرِيبٍ مِنَ الْمَسْجِدِ | water near the mosque; the text quoted in the commentary has نخل, palm trees
+P | مَكَّةَ | Makkah
+P | الْيَمَامَةِ | al-Yamamah
+P | بَلَدِكَ | the Prophet's town, in Thumamah's words
+F | البخاري | NARRATED_FROM | عبد الله بن يوسف | - | - | البخاري | - | حَدَّثَنَا عَبْدُ اللهِ بْنُ يُوسُفَ
+F | عبد الله بن يوسف | NARRATED_FROM | الليث | - | - | البخاري | - | عَبْدُ اللهِ بْنُ يُوسُفَ: حَدَّثَنَا اللَّيْثُ
+F | الليث | NARRATED_FROM | سعيد بن ابي سعيد | - | - | البخاري | - | اللَّيْثُ قَالَ: حَدَّثَنِي سَعِيدُ بْنُ أَبِي سَعِيدٍ
+F | سعيد بن ابي سعيد | NARRATED_FROM | أبو هريرة | - | - | البخاري | - | سَعِيدُ بْنُ أَبِي سَعِيدٍ: أَنَّهُ سَمِعَ أَبَا هُرَيْرَةَ
+F | النبي ﷺ | NEW: sent horsemen toward | نجد | نجد | - | أبو هريرة | سعيد بن أبي سعيد | بَعَثَ النَّبِيُّ ﷺ خَيْلًا قِبَلَ نَجْدٍ
+F | ثمامة بن أثال | CAPTURED_IN | the expedition toward Najd | نجد | - | أبو هريرة | سعيد بن أبي سعيد | فَجَاءَتْ بِرَجُلٍ مِنْ بَنِي حَنِيفَةَ
+F | ثمامة | CHILD_OF | أثال | - | - | أبو هريرة | سعيد بن أبي سعيد | ثُمَامَةُ بْنُ أُثَالٍ
+F | ثمامة بن أثال | AFFILIATED_WITH | بنو حنيفة | - | - | أبو هريرة | سعيد بن أبي سعيد | بِرَجُلٍ مِنْ بَنِي حَنِيفَةَ يُقَالُ لَهُ ثُمَامَةُ بْنُ أُثَالٍ
+F | ثمامة بن أثال | NEW: was tied to a pillar in | المسجد | المسجد | - | أبو هريرة | سعيد بن أبي سعيد | فَرَبَطُوهُ بِسَارِيَةٍ مِنْ سَوَارِي الْمَسْجِدِ
+F | النبي ﷺ | NEW: questioned on three days | ثمامة بن أثال | المسجد | three days in a row | أبو هريرة | سعيد بن أبي سعيد | فَتَرَكَهُ حَتَّى كَانَ بَعْدَ الْغَدِ
+F | النبي ﷺ | NEW: set free | ثمامة بن أثال | المسجد | the third day | أبو هريرة | سعيد بن أبي سعيد | أَطْلِقُوا ثُمَامَةَ
+F | ثمامة بن أثال | NEW: washed before accepting Islam at | water near the mosque | near المسجد | the third day | أبو هريرة | سعيد بن أبي سعيد | فَاغْتَسَلَ ثُمَّ دَخَلَ الْمَسْجِدَ
+F | ثمامة بن أثال | NEW: accepted Islam at | المسجد | المسجد | the third day | أبو هريرة | سعيد بن أبي سعيد | ثُمَّ دَخَلَ الْمَسْجِدَ، فَقَالَ: أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ
+F | ثمامة بن أثال | NEW: was on his way to umrah when captured | - | - | before his capture | ثمامة بن أثال | أبو هريرة | وَإِنَّ خَيْلَكَ أَخَذَتْنِي، وَأَنَا أُرِيدُ الْعُمْرَةَ
+F | النبي ﷺ | NEW: gave good news to and told to do umrah | ثمامة بن أثال | - | after he accepted Islam | أبو هريرة | سعيد بن أبي سعيد | فَبَشَّرَهُ رَسُولُ اللهِ ﷺ وَأَمَرَهُ أَنْ يَعْتَمِرَ
+F | ثمامة بن أثال | NEW: came to | مكة | مكة | after he accepted Islam | أبو هريرة | سعيد بن أبي سعيد | فَلَمَّا قَدِمَ مَكَّةَ
+F | ثمامة بن أثال | NEW: stopped the grain going to Makkah from | اليمامة | اليمامة؛ مكة | until the Prophet ﷺ allows it | ثمامة بن أثال | أبو هريرة | لَا يَأْتِيكُمْ مِنَ الْيَمَامَةِ حَبَّةُ حِنْطَةٍ
+F | اليمامة | NEW: supplied wheat to | مكة | اليمامة؛ مكة | - | ثمامة بن أثال | أبو هريرة | مِنَ الْيَمَامَةِ حَبَّةُ حِنْطَةٍ
+S | قَالَ: «بَعَثَ النَّبِيُّ ﷺ خَيْلًا | أبو هريرة | سعيد بن أبي سعيد | text
+S | فَقَالَ: مَا عِنْدَكَ يَا ثُمَامَةُ | النبي ﷺ, first day | أبو هريرة | text
+S | فَقَالَ: عِنْدِي خَيْرٌ | ثمامة | أبو هريرة | text
+S | قَالَ لَهُ: مَا عِنْدَكَ | النبي ﷺ, second day | أبو هريرة | text
+S | قَالَ: مَا قُلْتُ لَكَ | ثمامة | أبو هريرة | commentary/fath-4372.txt
+S | فَقَالَ: مَا عِنْدَكَ يَا ثُمَامَةُ | النبي ﷺ, third day | أبو هريرة | text
+S | فَقَالَ: عِنْدِي مَا قُلْتُ لَكَ | ثمامة | أبو هريرة | commentary/fath-4372.txt
+S | فَقَالَ: أَطْلِقُوا ثُمَامَةَ | النبي ﷺ | أبو هريرة | commentary/fath-4372.txt
+S | فَقَالَ: أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ | ثمامة | أبو هريرة | text
+S | قَالَ لَهُ قَائِلٌ: صَبَوْتَ | a man of Makkah, not named | أبو هريرة | text
+S | قَالَ: لَا، وَلَكِنْ أَسْلَمْتُ | ثمامة | أبو هريرة | commentary/fath-4372.txt
+X | he moved from hating the Prophet's face, religion and town to loving them most | فَقَدْ أَصْبَحَ وَجْهُكَ أَحَبَّ الْوُجُوهِ إِلَيَّ
+X | his answer: kill a man whose blood matters, favour a grateful one, or ask for wealth | إِنْ تَقْتُلْنِي تَقْتُلْ ذَا دَمٍ

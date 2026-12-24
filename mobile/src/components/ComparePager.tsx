@@ -41,6 +41,7 @@ const PairPage = memo(function PairPage({ visit, width, height, top, palette, sa
   const list = useRef<FlatList<(typeof cards)[number]>>(null);
   const note = savedOnly ? undefined : pairNote(visit.lead, visit.other);
   const target = focus ? focusIndex(cards, focus) : -1;
+  const [opened, setOpened] = useState(() => new Set(cards[Math.max(0, target)] && [cards[Math.max(0, target)].id]));
   const landedRef = useLatest(onLanded);
   const pending = useRef(target);
   const heights = useRef<number[]>([]);
@@ -51,24 +52,34 @@ const PairPage = memo(function PairPage({ visit, width, height, top, palette, sa
     if (target < 0) giveUp.cancel();
     else giveUp.after(3000, () => { pending.current = -1; landedRef.current?.(); });
   });
+  const topOf = useCallback((at: number) => heights.current.slice(0, at).reduce((sum, height) => sum + height + GAP, header.current + top - line), [top, line]);
   const land = useCallback(() => {
     const at = pending.current;
     if (at <= 0 || heights.current.slice(0, at).filter(Boolean).length < at) return;
-    const offset = heights.current.slice(0, at).reduce((sum, height) => sum + height + GAP, header.current + top - line);
-    appScroll(() => list.current?.scrollToOffset({ offset, animated: false }), false);
-  }, [top, line]);
+    appScroll(() => list.current?.scrollToOffset({ offset: topOf(at), animated: false }), false);
+  }, [topOf]);
   const stop = useCallback(() => { pending.current = -1; landedRef.current?.(); }, [landedRef]);
   const shrink = useShrinkOnScroll();
+  const y = useRef(0);
+  const scrolled = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    y.current = event.nativeEvent.contentOffset.y;
+    shrink(event);
+  }, [shrink]);
+  const toggle = (id: string, index: number) => {
+    const head = topOf(index);
+    if (opened.has(id) && y.current > head) appScroll(() => list.current?.scrollToOffset({ offset: Math.max(0, head), animated: false }), false);
+    setOpened(current => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
+  };
   const [video, setVideo] = useState(false);
   const pageVideo = useCallback(() => setVideo(true), []);
   return (
     <View style={{ width, height, direction: 'rtl' }}>
       <PageVideo lead={visit.lead} other={visit.other} cards={cards} open={video} onClose={() => setVideo(false)} palette={palette} />
-      <FlatList ref={list} data={cards} keyExtractor={card => card.id} initialNumToRender={Math.max(4, target + 2)} windowSize={5} onContentSizeChange={land} onLayout={land} onScrollBeginDrag={stop} onScroll={shrink} scrollEventThrottle={16}
+      <FlatList ref={list} data={cards} extraData={opened} keyExtractor={card => card.id} initialNumToRender={Math.max(4, target + 2)} windowSize={5} onContentSizeChange={land} onLayout={land} onScrollBeginDrag={stop} onScroll={scrolled} scrollEventThrottle={16}
         contentContainerStyle={{ padding: 12, paddingTop: top + 12, gap: GAP, paddingBottom: bottom + 24 }}
         ListHeaderComponent={note && <View onLayout={event => { header.current = event.nativeEvent.layout.height + GAP; land(); }}><PairNote link={note} palette={palette} /></View>}
         ListEmptyComponent={<Empty palette={palette} text={savedOnly ? 'لا بطاقات محفوظة بين السورتين.' : 'لا آيات متشابهة بين السورتين.'} />}
-        renderItem={({ item, index }) => <View onLayout={event => { heights.current[index] = event.nativeEvent.layout.height; land(); }}><CompareCard card={item} palette={palette} onPageVideo={pageVideo} /></View>} />
+        renderItem={({ item, index }) => <View onLayout={event => { heights.current[index] = event.nativeEvent.layout.height; land(); }}><CompareCard card={item} palette={palette} onPageVideo={pageVideo} fold={cards.length > 1 ? { open: opened.has(item.id), onToggle: () => toggle(item.id, index) } : undefined} /></View>} />
     </View>
   );
 });

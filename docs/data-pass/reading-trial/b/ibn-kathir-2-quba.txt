@@ -1,0 +1,152 @@
+L | hadiths on the merit of the mosque of Quba | في الحديث الصحيح أن رسول الله
+L | chain of Abu Dawud | وقال أبو داود
+L | report of Abu Hurayrah: ayah about the people of Quba | نزلت هذه الآية في أهل قباء
+L | takhrij and grading | ورواه الترمذي وابن ماجه
+L | chain and report of al-Tabarani | وقال الطبراني
+L | chain and report of Ahmad (Uwaym) | وقال الإمام أحمد
+L | takhrij | ورواه ابن خُزيمة
+L | report of Hushaym | وقال هُشَيْم
+L | chain and report of Ibn Jarir (Khuzaymah) | وقال ابن جرير
+L | another hadith, Ahmad (Muhammad ibn Abdullah ibn Salam) | حديث آخر: قال الإمام أحمد بن حنبل
+L | author's list of those who say it is the mosque of Quba | وقد صرح بأنه مسجد قباء
+L | author's words: the hadith on the Prophet's mosque and how both fit | وقد ورد في الحديث الصحيح
+L | chain and report of Ahmad (Ubayy) | حدثنا أبو نُعيم
+L | another hadith, Ahmad (Sahl, two men disagreed) | حديث آخر: قال الإمام أحمد: حدثنا وَكِيع
+N | رسول الله | the Prophet ﷺ
+N | النبي | the Prophet ﷺ
+N | بني عمرو بن عوف | the clan the Prophet stayed with on arrival
+N | جبريل | the angel
+N | أهل قباء | the people of Quba
+N | الترمذي | hadith collector
+N | ابن ماجه | hadith collector
+N | يونس بن الحارث | narrator called weak
+N | عُوَيم بن ساعدة | man of Quba whom the Prophet asked
+N | عُوَيم بن ساعدة الأنصاري | the same
+N | جيران من اليهود | Jewish neighbours of the people of Quba
+N | ابن خُزيمة | hadith collector
+N | ابن عباس | says it is the mosque of Quba
+N | عُرْوَة بن الزبير | says it is the mosque of Quba
+N | عطية العوفي | says it is the mosque of Quba
+N | عبد الرحمن بن زيد بن أسلم | says it is the mosque of Quba
+N | الشعبي | says it is the mosque of Quba
+N | الحسن البصري | says it is the mosque of Quba
+N | البغوي | passes on from Said ibn Jubayr and Qatadah
+N | سعيد بن جُبَير | says it is the mosque of Quba
+N | قتادة | says it is the mosque of Quba
+N | رجلان | two men who disagreed, not named
+P | مسجد قُباء | the mosque of Quba
+P | قُباء | Quba
+P | مسجد رسول الله | the Prophet's mosque in Madinah
+P | مسجدي هذا | the Prophet's mosque
+P | جوف المدينة | the inside of Madinah
+P | المدينة | Madinah
+P | المسجد الذي أسس على التقوى | the mosque founded on piety (disputed which)
+F | أبو داود | NARRATED_FROM | محمد بن العلاء | - | - | أبو داود | - | حدثنا محمد بن العلاء
+F | محمد بن العلاء | NARRATED_FROM | معاوية بن هشام | - | - | أبو داود | - | محمد بن العلاء، حدثنا معاوية بن هشام
+F | معاوية بن هشام | NARRATED_FROM | يونس بن الحارث | - | - | أبو داود | - | معاوية بن هشام، عن يونس بن الحارث
+F | يونس بن الحارث | NARRATED_FROM | ابراهيم بن ابي ميمونة | - | - | أبو داود | - | يونس بن الحارث، عن إبراهيم بن أبي ميمونة
+F | ابراهيم بن ابي ميمونة | NARRATED_FROM | ابي صالح | - | - | أبو داود | - | إبراهيم بن أبي ميمونة، عن أبي صالح
+F | ابي صالح | NARRATED_FROM | ابي هريرة | - | - | أبو داود | - | أبي صالح، عن أبي هريرة
+F | ابي هريرة | NARRATED_FROM | النبي | - | - | أبو داود | - | أبي هريرة، ﵁، عن النبي
+F | الطبراني | NARRATED_FROM | الحسن بن علي المعمري | - | - | الطبراني | - | حدثنا الحسن بن علي المعمري
+F | الحسن بن علي المعمري | NARRATED_FROM | محمد بن حميد الرازي | - | - | الطبراني | - | الحسن بن علي المعمري، حدثنا محمد بن حميد الرازي
+F | محمد بن حميد الرازي | NARRATED_FROM | سلمة بن الفضل | - | - | الطبراني | - | محمد بن حميد الرازي، حدثنا سلمة بن الفضل
+F | سلمة بن الفضل | NARRATED_FROM | محمد بن اسحاق | - | - | الطبراني | - | سلمة بن الفضل، عن محمد بن إسحاق
+F | محمد بن اسحاق | NARRATED_FROM | الاعمش | - | - | الطبراني | - | محمد بن إسحاق، عن الأعمش
+F | الاعمش | NARRATED_FROM | مجاهد | - | - | الطبراني | - | الأعمش، عن مجاهد
+F | مجاهد | NARRATED_FROM | ابن عباس | - | - | الطبراني | - | مجاهد، عن ابن عباس
+F | أحمد بن حنبل | NARRATED_FROM | حسين بن محمد | - | - | أحمد بن حنبل | - | حدثنا حُسَين بن محمد
+F | حسين بن محمد | NARRATED_FROM | ابو اويس | - | - | أحمد بن حنبل | - | حُسَين بن محمد، حدثنا أبو أويس
+F | ابو اويس | NARRATED_FROM | شرحبيل | - | - | أحمد بن حنبل | - | أبو أويس، حدثنا شرحبيل
+F | شرحبيل | NARRATED_FROM | عويم بن ساعدة الانصاري | - | - | أحمد بن حنبل | - | شرحبيل، عن عُوَيم بن ساعدة الأنصاري
+F | هشيم | NARRATED_FROM | عبد الحميد المدني | - | - | ابن كثير | - | هُشَيْم، عن عبد الحميد المدني
+F | عبد الحميد المدني | NARRATED_FROM | ابراهيم بن اسماعيل الانصاري | - | - | ابن كثير | - | عبد الحميد المدني، عن إبراهيم بن إسماعيل الأنصاري
+F | ابن جرير | NARRATED_FROM | محمد بن عمارة الاسدي | - | - | ابن جرير | - | حدثني محمد بن عُمارة الأسدي
+F | محمد بن عمارة الاسدي | NARRATED_FROM | محمد بن سعد | - | - | ابن جرير | - | محمد بن عُمارة الأسدي، حدثنا محمد بن سعد
+F | محمد بن سعد | NARRATED_FROM | ابراهيم بن محمد | - | - | ابن جرير | - | محمد بن سعد، حدثنا إبراهيم بن محمد
+F | ابراهيم بن محمد | NARRATED_FROM | شرحبيل بن سعد | - | - | ابن جرير | - | إبراهيم بن محمد، عن شرحبيل بن سعد
+F | شرحبيل بن سعد | NARRATED_FROM | خزيمة بن ثابت | - | - | ابن جرير | - | شرحبيل بن سعد قال: سمعت خُزَيمة بن ثابت
+F | أحمد بن حنبل | NARRATED_FROM | يحيى بن ادم | - | - | أحمد بن حنبل | - | حدثنا يحيى بن آدم
+F | يحيى بن ادم | NARRATED_FROM | مالك بن مغول | - | - | أحمد بن حنبل | - | يحيى بن آدم، حدثنا مالك
+F | مالك بن مغول | NARRATED_FROM | سيار أبو الحكم | - | - | أحمد بن حنبل | - | مالك -يعني: ابن مغْوَل -سمعت سيارا أبا الحكم
+F | سيار أبو الحكم | NARRATED_FROM | شهر بن حوشب | - | - | أحمد بن حنبل | - | سيارا أبا الحكم، عن شهر بن حوشب
+F | شهر بن حوشب | NARRATED_FROM | محمد بن عبد الله بن سلام | - | - | أحمد بن حنبل | - | شهر بن حوشب، عن محمد بن عبد الله بن سلام
+F | أحمد بن حنبل | NARRATED_FROM | ابو نعيم | - | - | أحمد بن حنبل | - | حدثنا أبو نُعيم
+F | ابو نعيم | NARRATED_FROM | عبد الله بن عامر الاسلمي | - | - | أحمد بن حنبل | - | أبو نُعيم، حدثنا عبد الله بن عامر الأسلمي
+F | عبد الله بن عامر الاسلمي | NARRATED_FROM | عمران بن ابي انس | - | - | أحمد بن حنبل | - | عبد الله بن عامر الأسلمي، عن عمران بن أبي أنس
+F | عمران بن ابي انس | NARRATED_FROM | سهل بن سعد | - | - | أحمد بن حنبل | - | عمران بن أبي أنس، عن سهل بن سعد
+F | سهل بن سعد | NARRATED_FROM | ابي بن كعب | - | - | أحمد بن حنبل | - | سهل بن سعد، عن أبيّ بن كعب
+F | ابي بن كعب | NARRATED_FROM | النبي | - | - | أحمد بن حنبل | - | أبيّ بن كعب: أن النبي
+F | أحمد بن حنبل | NARRATED_FROM | وكيع | - | - | أحمد بن حنبل | - | حدثنا وَكِيع
+F | وكيع | NARRATED_FROM | ربيعة بن عثمان التيمي | - | - | أحمد بن حنبل | - | وَكِيع، حدثنا ربيعة بن عثمان التيمي
+F | ربيعة بن عثمان التيمي | NARRATED_FROM | عمران بن ابي انس | - | - | أحمد بن حنبل | - | ربيعة بن عثمان التيمي، عن عمران بن أبي أنس
+F | عمران بن ابي انس | NARRATED_FROM | سهل بن سعد الساعدي | - | - | أحمد بن حنبل | - | عمران بن أبي أنس، عن سهل بن سعد الساعدي
+F | عبد الرزاق | NARRATED_FROM | معمر | - | - | ابن كثير | - | عبد الرزاق، عن مَعْمَر
+F | معمر | NARRATED_FROM | الزهري | - | - | ابن كثير | - | مَعْمَر، عن الزهري
+F | الزهري | NARRATED_FROM | عروة بن الزبير | - | - | ابن كثير | - | الزهري، عن عُرْوَة بن الزبير
+F | علي بن ابي طلحة | NARRATED_FROM | ابن عباس | - | - | ابن كثير | - | علي بن أبي طلحة، عن ابن عباس
+F | prayer in the mosque of Quba | NEW: has the reward of | an umrah | مسجد قباء | - | النبي ﷺ | ابن كثير | صلاة في مسجد قُباء كعُمرة
+F | رسول الله ﷺ | NEW: used to visit, riding and walking | مسجد قباء | مسجد قباء | - | the hadith in the Sahih | ابن كثير | كان يزورُ مسجد قُباء راكبًا وماشيًا
+F | رسول الله ﷺ | NEW: built and founded | مسجد قباء | مسجد قباء | when he first arrived | a hadith | ابن كثير | لما بناه وأسسه أول قدومه
+F | رسول الله ﷺ | NEW: stayed with | بنو عمرو بن عوف | قباء | when he first arrived | a hadith | ابن كثير | ونزوله على بني عمرو بن عوف
+F | جبريل | NEW: showed him the direction of the qiblah of | مسجد قباء | مسجد قباء | when it was built | a hadith | ابن كثير | كان جبريل هو الذي عَيَّن له جِهَة القبلة
+F | أهل قباء | REVEALED_ABOUT | فيه رجال يحبون أن يتطهروا | قباء | - | النبي ﷺ | أبو هريرة | نزلت هذه الآية في أهل قباء
+F | أهل قباء | NEW: used to clean themselves with | water | قباء | - | أبو هريرة | أبو صالح | كانوا يستنجون بالماء، فنزلت فيهم الآية
+F | hadith of Abu Hurayrah | NEW: recorded by | أبو داود | - | - | ابن كثير | - | وقال أبو داود: حدثنا محمد بن العلاء
+F | hadith of Abu Hurayrah | NEW: recorded by | الترمذي | - | - | ابن كثير | - | ورواه الترمذي وابن ماجه
+F | hadith of Abu Hurayrah | NEW: recorded by | ابن ماجه | - | - | ابن كثير | - | ورواه الترمذي وابن ماجه
+F | يونس بن الحارث | NEW: judged weak as a narrator | - | - | - | ابن كثير | - | يونس بن الحارث، وهو ضعيف
+F | hadith of Abu Hurayrah | NEW: graded gharib by | الترمذي | - | - | الترمذي | ابن كثير | غريب من هذا الوجه
+F | رسول الله ﷺ | NEW: sent for and asked | عويم بن ساعدة | - | when فيه رجال يحبون أن يتطهروا came down | ابن عباس | مجاهد | بعث رسول الله ﷺ إلى عُوَيم بن ساعدة
+F | the men and women of Uwaym's people | NEW: wash after relieving themselves | - | - | - | عويم بن ساعدة | ابن عباس | ما خرج منا رجل ولا امرأة من الغائط إلا غسل فرجه
+F | النبي ﷺ | NEW: came to them at | مسجد قباء | مسجد قباء | - | عويم بن ساعدة | شرحبيل | أن النبي ﷺ أتاهم في مسجد قُباء
+F | أهل قباء | NEW: had as neighbours | Jews, who washed with water | قباء | - | the people of Quba | عويم بن ساعدة | كان لنا جيران من اليهود
+F | أهل قباء | NEW: learned the washing from | their Jewish neighbours | قباء | - | the people of Quba | عويم بن ساعدة | فغسلنا كما غسلوا
+F | عويم بن ساعدة | AFFILIATED_WITH | الأنصار | - | - | أحمد بن حنبل | ابن كثير | عُوَيم بن ساعدة الأنصاري
+F | hadith of Uwaym | NEW: recorded by | ابن خزيمة in his Sahih | - | - | ابن كثير | - | ورواه ابن خُزيمة في صحيحه
+F | the people of Uwaym | NEW: wash with water | - | - | - | the people of Uwaym | إبراهيم بن إسماعيل الأنصاري | إنا نغسل الأدبار بالماء
+F | the men who washed with water | REVEALED_ABOUT | فيه رجال يحبون أن يتطهروا | - | - | خزيمة بن ثابت | شرحبيل بن سعد | كانوا يغسلون أدبارهم من الغائط
+F | رسول الله ﷺ | NEW: came to | قباء | قباء | - | محمد بن عبد الله بن سلام | شهر بن حوشب | لما قدم رسول الله ﷺ، يعني: قباء
+F | أهل قباء | NEW: found it written for them in | التوراة | قباء | - | the people of Quba | محمد بن عبد الله بن سلام | إنا نجده مكتوبًا علينا في التوراة
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد قباء | مسجد قباء | - | ابن عباس | علي بن أبي طلحة | رواه علي بن أبي طلحة، عن ابن عباس
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد قباء | مسجد قباء | - | عروة بن الزبير | الزهري | عن الزهري، عن عُرْوَة بن الزبير
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد قباء | مسجد قباء | - | عطية العوفي | ابن كثير | وقاله عطية العوفي
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد قباء | مسجد قباء | - | عبد الرحمن بن زيد بن أسلم | ابن كثير | وعبد الرحمن بن زيد بن أسلم
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد قباء | مسجد قباء | - | الشعبي | ابن كثير | والشعبي
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد قباء | مسجد قباء | - | الحسن البصري | ابن كثير | والحسن البصري
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد قباء | مسجد قباء | - | سعيد بن جبير | البغوي | ونقله البغوي عن سعيد بن جُبَير
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد قباء | مسجد قباء | - | قتادة | البغوي | عن سعيد بن جُبَير، وقتادة
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد رسول الله ﷺ | المدينة | - | a sound hadith | ابن كثير | أن مسجد رسول الله ﷺ الذي هو في جوف المدينة، هو المسجد الذي أسس على التقوى
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد رسول الله ﷺ | المدينة | - | النبي ﷺ | أبي بن كعب | المسجد الذي أسس على التقوى مسجدي هذا
+F | المسجد الذي أسس على التقوى | NEW: is identified as | both mosques, the Prophet's with more right | مسجد قباء؛ المدينة | - | ابن كثير | - | فمسجد رسول الله ﷺ بطريق الأولى والأحرى
+F | مسجد قباء | NEW: founded on piety from the first day | - | مسجد قباء | from the first day | ابن كثير | - | مسجد قباء قد أسس على التقوى من أول يوم
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد رسول الله ﷺ | المدينة | in the time of the Prophet ﷺ | one of the two men | سهل بن سعد الساعدي | فقال أحدهما: هو مسجد رسول الله
+F | المسجد الذي أسس على التقوى | NEW: is identified as | مسجد قباء | مسجد قباء | in the time of the Prophet ﷺ | the other man | سهل بن سعد الساعدي | وقال الآخر: هو مسجد قباء
+F | مسجد رسول الله ﷺ | location.description | inside Madinah | المدينة | - | ابن كثير | - | هو في جوف المدينة
+F | hadith of Ubayy | NEW: recorded only by | أحمد بن حنبل | - | - | ابن كثير | - | تفرد به أحمد
+S | قال: "صلاة في مسجد قُباء | النبي ﷺ | ابن كثير | text
+S | قال: "نزلت هذه الآية في أهل قباء | النبي ﷺ as the text runs | أبو هريرة | text
+S | قال: كانوا يستنجون بالماء | أبو هريرة | أبو صالح | own view
+S | وقال الترمذي: غريب | الترمذي | ابن كثير | text
+S | قال: لما نزلت هذه الآية | ابن عباس | مجاهد | text
+S | فقال: "ما هذا الطهور | النبي ﷺ | ابن عباس | text
+S | فقال: يا رسول الله، ما خرج منا | عويم بن ساعدة | ابن عباس | text
+S | أو قال: مقعدته | a narrator unsure of the word | الطبراني | own view
+S | هو هذا | النبي ﷺ | ابن عباس | text
+S | فقال: "إن الله تعالى قد أحسن | النبي ﷺ | عويم بن ساعدة | text
+S | فقالوا: والله | the people of the mosque of Quba | عويم بن ساعدة | text
+S | ما هذا الذي أثنى الله عليكم | النبي ﷺ | إبراهيم بن إسماعيل الأنصاري | text
+S | قالوا: يا رسول الله، إنا نغسل | the people of Uwaym | إبراهيم بن إسماعيل الأنصاري | text
+S | يقول: نزلت هذه الآية | خزيمة بن ثابت | شرحبيل بن سعد | text
+S | قال: كانوا يغسلون أدبارهم | خزيمة بن ثابت | شرحبيل بن سعد | text
+S | يعني: ابن مغْوَل | a narrator below يحيى بن آدم explaining the name | أحمد بن حنبل | own view
+S | قال: لما قدم رسول الله | محمد بن عبد الله بن سلام | شهر بن حوشب | text
+S | فقال: "إن الله، ﷿، قد أثنى عليكم | النبي ﷺ | محمد بن عبد الله بن سلام | text
+S | فقالوا: يا رسول الله، إنا نجده | the people of Quba | محمد بن عبد الله بن سلام | text
+S | قال: "المسجد الذي أسس على التقوى | النبي ﷺ | أبي بن كعب | text
+S | قال: اختلف رجلان | سهل بن سعد الساعدي | عمران بن أبي أنس | text
+S | فقال أحدهما: هو | one of the two men | سهل بن سعد الساعدي | text
+S | وقال الآخر: هو | the other man | سهل بن سعد الساعدي | text
+X | how both opinions fit: if Quba was founded on piety, the Prophet's mosque is so with more right | ولا منافاة بين الآية وبين هذا
+X | editor's addition in brackets in Ahmad's wording | عليكم الثناء
+X | the last report breaks off before the Prophet's answer | وقال الآخر: هو مسجد قباء

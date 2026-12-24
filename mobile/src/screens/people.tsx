@@ -38,13 +38,12 @@ export default function PeopleScreen() {
     const before = all.slice(0, i).reduce((sum, each) => sum + each.people.length, 0);
     return { ...part, people: part.people.slice(0, Math.max(0, more.shown - before)) };
   }).filter(part => part.people.length > 0);
-  const heading = (title && (groupName(title) ?? groups.find(group => group.key === title)?.name)) || 'كل التراجم';
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: group ? `ابحث في ${insideGroup(group)}` : title ? 'ابحث في هذه المجموعة' : 'ابحث في التراجم', label: 'ابحث في التراجم' }} />
       <ScrollView onScroll={event => { onScroll(event); more.onScroll(event); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: PAGE_GUTTER, paddingTop: topSpace + PAGE_GUTTER, paddingBottom: bottom, gap: 10 }}>
         {group && !query.trim() ? <View style={{ aspectRatio: PICTURE_SHAPE, marginHorizontal: -PAGE_GUTTER, marginTop: -PAGE_GUTTER }}><PeoplePicture of={title!} /></View> : null}
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{heading}</Text>
+        {group ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{group}</Text> : null}
         {!group && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           <Chip label="الكل" on={!title} onPress={() => setTitle(undefined)} palette={palette} />
           {groups.map(group => (

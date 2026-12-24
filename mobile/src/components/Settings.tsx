@@ -18,6 +18,7 @@ import { InterestsSetting } from './Interests';
 import { PEN_NAMES, PenSetting } from './recite/PenSetting';
 import type { Palette } from '@/lib/theme';
 import { runWhenIdle } from '@/lib/idle';
+import { STORE_BUILD } from '@/lib/storeBuild';
 
 export function MushafSettings({ palette }: { palette: Palette }) {
   const [theme] = themeChoice.use();
@@ -29,7 +30,7 @@ export function MushafSettings({ palette }: { palette: Palette }) {
   const { width, height } = useWindowDimensions();
   const tablet = isTablet(width, height);
   const lookLabel = `${THEME_TILES.find(tile => tile.key === currentTile(theme, tints))?.ar ?? ''} · ${MARK_MODE_NAMES[marks].ar}`;
-  const mushafLabel = [...(tablet ? [spread ? 'صفحتان حين يُمال الجهاز' : 'صفحة واحدة'] : []), beside ? 'المقارنة جنبًا إلى جنب' : 'المقارنة بعضها تحت بعض'].join(' · ');
+  const mushafLabel = [...(tablet ? [spread ? 'صفحتان حين يُمال الجهاز' : 'صفحة واحدة'] : []), beside ? 'المقارنة جنبًا إلى جنب دائمًا' : 'المقارنة بحسب طولها'].join(' · ');
   return (
     <>
       <SettingRow Icon={PaletteIcon} title="المظهر" value={lookLabel} palette={palette}>
@@ -64,6 +65,7 @@ const LINKS = [
   { href: '/privacy' as const, label: 'سياسة الخصوصية', Icon: ShieldCheck },
   { href: '/startup' as const, label: 'زمن الفتح', Icon: Timer },
 ];
+const SHOWN_LINKS = LINKS.filter(link => link.href !== '/startup' || !STORE_BUILD);
 
 export default function SettingsList({ palette }: { palette: Palette }) {
   const replay = () => { goTo('/'); runWhenIdle([() => { hintsSeen.set([]); interestsAsked.again(); }], REPLAY_AFTER, 'settings: show the welcome again'); };
@@ -86,9 +88,9 @@ export default function SettingsList({ palette }: { palette: Palette }) {
           <Play size={20} color={palette.ink} />
           <Text style={{ flex: 1, color: palette.ink, fontSize: 16 }}>اعرض الترحيب من جديد</Text>
         </Pressable>
-        {LINKS.map((link, i) => (
+        {SHOWN_LINKS.map((link, i) => (
           <Pressable key={link.href} onPress={() => goTo(link.href)} accessibilityRole="link" accessibilityLabel={link.label}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: i < LINKS.length - 1 ? 1 : 0, borderColor: `${palette.rule}55`, opacity: pressed ? 0.6 : 1 })}>
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: i < SHOWN_LINKS.length - 1 ? 1 : 0, borderColor: `${palette.rule}55`, opacity: pressed ? 0.6 : 1 })}>
             {link.Icon ? <link.Icon size={20} color={palette.ink} /> : <Logo size={22} />}
             <Text style={{ flex: 1, color: palette.ink, fontSize: 16 }}>{link.label}</Text>
             <ChevronLeft size={16} color={palette.muted} />
@@ -106,7 +108,7 @@ function AroundSetting({ palette }: { palette: Palette }) {
 
 function BesideSetting({ palette }: { palette: Palette }) {
   const [on, setOn] = besideLayout.use();
-  return <Toggle on={on} onChange={setOn} label="عرض آيات المقارنة جنبًا إلى جنب افتراضيًا" palette={palette} />;
+  return <Toggle on={on} onChange={setOn} label="المقارنة جنبًا إلى جنب دائمًا، ولو كانت آية بآية" palette={palette} />;
 }
 
 function SpreadSetting({ palette }: { palette: Palette }) {

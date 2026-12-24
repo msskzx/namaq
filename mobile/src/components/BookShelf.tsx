@@ -32,14 +32,14 @@ function footOf(book: Book, state: BookState, editing: boolean, fasila: string |
     return book.builtIn ? add('أظهر', Eye, 'أظهر') : add('نزّل', Download, size(book));
   }
   if (state === 'off') return book.builtIn ? null : add('نزّل', Download, size(book));
-  if (fasila) return { text: fasila, fasila: true };
-  return isReaderBook(book.id) || book.kind === 'lexicon' || book.kind === 'hadith' ? null : { text: 'من أزرار الآية' };
+  return fasila ? { text: fasila, fasila: true } : null;
 }
 
-export function BookCard({ book, palette, editing, fasila, width }: { book: Book; palette: Palette; editing: boolean; fasila: string | null; width?: number }) {
+export function BookCard({ book, palette, editing, fasila = null, width }: { book: Book; palette: Palette; editing: boolean; fasila?: string | null; width?: number }) {
   const state = bookState(book.id);
   const open = book.kind === 'hadith' ? () => goTo({ pathname: '/hadith-book', params: { book: book.id } })
     : book.kind === 'lexicon' && state === 'on' ? () => goTo('/lexicon')
+    : book.kind === 'gharib' && state === 'on' ? () => goTo('/words')
     : isReaderBook(book.id) && state === 'on' ? () => goTo({ pathname: '/book', params: { id: book.id } }) : undefined;
   return (
     <Shelf palette={palette} label={book.title} onPress={editing ? undefined : open} leather={book.kind} cover={BOOK_COVERS[book.id]} by={book.by}

@@ -1,0 +1,37 @@
+L | ayat 27-28 | لَقَدْ صَدَقَ اللَّهُ رَسُولَهُ
+L | author's words: the vision and al-Hudaybiyah | وذلك أن رسول الله ﷺ رأى
+L | exchange between the Companions and the Prophet | ألم تخبرنا أنا سنأتي البيت
+L | ayah with explanation | لا بد من وقوعها وصدقها
+L | author's words: the wisdom of the event | ولما كانت هذه الواقعة
+L | ayah with explanation: guidance and the true religion | أخبر بحكم عام
+N | رسول الله | the Prophet ﷺ
+N | أصحابه | his Companions
+N | بعض المؤمنين | believers whose hearts were troubled
+P | المدينة | Madinah
+P | مكة | Makkah
+P | الْمَسْجِدَ الْحَرَامَ | the Sacred Mosque
+P | البيت | the Kaaba
+P | البيت الحرام | the Kaaba
+P | يوم الحديبية | al-Hudaybiyah (event)
+F | رسول الله ﷺ | NEW: saw a vision in | المدينة | المدينة | before al-Hudaybiyah | السعدي | - | رأى في المدينة رؤيا أخبر بها أصحابه
+F | رسول الله ﷺ | NEW: told his Companions they would | enter Makkah and circle the House | مكة | before al-Hudaybiyah | السعدي | - | أنهم سيدخلون مكة ويطوفون بالبيت
+F | the Muslims | NEW: returned without entering | مكة | مكة | يوم الحديبية | السعدي | - | ورجعوا من غير دخول لمكة
+F | the Companions | NEW: asked about the vision | رسول الله ﷺ | الحديبية | after the return from al-Hudaybiyah | السعدي | - | حتى إنهم قالوا ذلك لرسول الله
+F | لقد صدق الله رسوله الرؤيا بالحق | REVEALED_ABOUT_EVENT | the vision and the return from al-Hudaybiyah | الحديبية | - | السعدي | - | قال الله هنا: ﴿لَقَدْ صَدَقَ اللَّهُ رَسُولَهُ الرُّؤْيَا
+F | the vision | NEW: its fulfilment was delayed | - | مكة | - | السعدي | - | ولا يقدح في ذلك تأخر تأويلها
+F | some believers | NEW: were troubled by | the event of al-Hudaybiyah | الحديبية | - | السعدي | - | مما تشوشت بها قلوب بعض المؤمنين
+F | من دون ذلك | NEW: word explained as | الدخول بتلك الصفة | - | - | السعدي | - | مِنْ دُونِ ذَلِكَ﴾ الدخول بتلك الصفة
+F | صدق الله رسوله الرؤيا | NEW: word explained as | it must happen and be true | - | - | السعدي | - | لا بد من وقوعها وصدقها
+F | ما لم تعلموا | NEW: word explained as | المصلحة والمنافع | - | - | السعدي | - | من المصلحة والمنافع
+F | الهدى | NEW: word explained as | العلم النافع | - | - | السعدي | - | الذي هو العلم النافع
+F | دين الحق | NEW: word explained as | العدل والإحسان والرحمة | - | - | السعدي | - | وهو العدل والإحسان والرحمة
+F | ليظهره على الدين كله | NEW: word explained as | by proof, and by sword and spear | - | - | السعدي | - | بالحجة والبرهان
+S | لرسول الله ﷺ: ألم تخبرنا | the Companions | السعدي | text
+S | فقال: " أخبرتكم أنه العام | رسول الله ﷺ | السعدي | text
+S | قالوا: لا | the Companions | السعدي | text
+S | قال: "فإنكم ستأتونه | رسول الله ﷺ | السعدي | text
+S | قال الله هنا: ﴿لَقَدْ صَدَقَ | Allah, in the Quran | السعدي | text
+S | يقول تعالى: ﴿لَقَدْ صَدَقَ | Allah, in the Quran | السعدي | text
+S | فقال: ﴿هُوَ الَّذِي أَرْسَلَ | Allah, in the Quran | السعدي | text
+X | general rule: all His rulings are guidance and mercy | وهكذا سائر أحكامه الشرعية
+X | the rites named in the ayah: entering safe, shaving and shortening the hair | مُحَلِّقِينَ رُءُوسَكُمْ وَمُقَصِّرِينَ
