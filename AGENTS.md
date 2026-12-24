@@ -10,8 +10,8 @@ concurrent work, draft PRs and dependencies.
 
 - [docs/release-plan.md](docs/release-plan.md) holds everything the owner agreed for release 1,
   release 2 and later, and his answers to open questions. Read it before starting work, and add
-  new agreements there. Fixes, polish and search go to release 1 (`main`); new features and
-  deferred work go to release 2 (`release-2`), see [docs/branches.md](docs/branches.md). For
+  new agreements there. Everything built now is for release 1, on `main`. New features and
+  deferred work wait for release 2, see [docs/branches.md](docs/branches.md). For
   researched or new work the owner decides the release: say which you would suggest and why.
 
 ## Writing
@@ -87,9 +87,8 @@ concurrent work, draft PRs and dependencies.
   Run with `npm test` (Vitest).
 - Before considering a change finished, run the checks of the branch it targets. A PR into
   `main` passes `npm run lint:app`, `npm run typecheck:app` and `npm run test:app`, plus
-  `npm run lint` and `npm run typecheck` in `mobile/`. A PR into `release-2` passes the full
-  `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build`, plus the `mobile/` checks,
-  since only that branch changes the website; `npm run build` catches Next.js's page-export-shape errors (a `page.tsx`
+  `npm run lint` and `npm run typecheck` in `mobile/`. A PR that changes the website passes the full
+  `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build`, plus the `mobile/` checks; `npm run build` catches Next.js's page-export-shape errors (a `page.tsx`
   may only export `default`, `metadata` and the other names Next recognizes) that the other three
   miss. CI runs the same split ([docs/branches.md](docs/branches.md), "CI").
 - [docs/feature-map.md](docs/feature-map.md) names every screen of the phone app and the tap that opens it. Use those
@@ -300,9 +299,8 @@ the sources disagree on as settled.
   matching existing history.
 - PR descriptions must include a summary of what changed and why, not
   just a list of touched files.
-- Target `main` for release-1 work (fixes, polish, search) and `release-2` for new
-  features and deferred work ([docs/branches.md](docs/branches.md)). Never merge
-  `release-2` into `main`.
+- Target `main`, or the branch of the open PR yours builds on
+  ([docs/branches.md](docs/branches.md)).
 - The PR author rebases a conflicting branch or explicitly delegates the rebase.
   For a stacked PR whose base was squash-merged, run
   `git rebase --onto main <old-base-branch>` so the commits the squash already took
