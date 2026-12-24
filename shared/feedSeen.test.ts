@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { hasSavedCard, savedOfSlot, backToVisit, freshPicks, growPicks, growingPicks, isFresh, leftVisit, newVisit, visitStart } from './feedSeen';
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest';
+import { continueAfter, markFeedSeen, markShown, readFeedSeen, readOpened, readShown, hasSavedCard, savedOfSlot, backToVisit, freshPicks, growPicks, growingPicks, isFresh, leftVisit, newVisit, visitStart } from './feedSeen';
 
 describe('feed seen', () => {
   const items = ['a', 'b', 'c', 'd', 'e'];
@@ -86,5 +87,35 @@ describe('saved cards in the feed', () => {
   it('take each saved item once, newest first, starting further on each day', () => {
     expect([2, 4, 6, 8].map(slot => savedOfSlot(items, 0, slot)?.id)).toEqual(['b', 'c', 'a', undefined]);
     expect([2, 4, 6].map(slot => savedOfSlot(items, 1, slot)?.id)).toEqual(['c', 'a', 'b']);
+  });
+});
+
+describe('what the feed remembers', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('goes round a finished list from the item seen longest ago, so an opened story does not lead every day', () => {
+    const list = ['a', 'b', 'c'];
+    const firstOf = (now: number) => {
+      newVisit(now);
+      const [first] = freshPicks(offset => list[offset % list.length], item => item, readFeedSeen(), 1, { tries: list.length });
+      markFeedSeen([first], now);
+      return first;
+    };
+    expect([10, 20, 30, 40, 50, 60].map(firstOf)).toEqual(['a', 'b', 'c', 'a', 'b', 'c']);
+  });
+
+  it('keeps when each kind was last shown', () => {
+    markShown(['tafsir', 'SIRA'], 5);
+    markShown(['tafsir'], 9);
+    expect(readShown()).toEqual({ tafsir: 9, SIRA: 5 });
+  });
+
+  it('keeps the last story opened of each kind, and reads a broken store as empty', () => {
+    continueAfter('sira', 'hijra');
+    continueAfter('sira', 'badr');
+    continueAfter('prophets', 'yusuf');
+    expect(readOpened()).toEqual({ sira: 'badr', prophets: 'yusuf' });
+    localStorage.setItem('feed-opened', '[oops');
+    expect(readOpened()).toEqual({});
   });
 });
