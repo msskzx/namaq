@@ -1,0 +1,66 @@
+{
+ "id": "inshiqaq",
+ "surah": 84,
+ "pages": [
+  {
+   "from": 16,
+   "to": 16,
+   "start": 2.5,
+   "stop": 10.5,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 16,
+     "word": 2,
+     "phrase": "بِٱلشَّفَقِ",
+     "meaning": "الحمرة [التي ترى] بعد مغيب الشمس"
+    }
+   ]
+  },
+  {
+   "from": 17,
+   "to": 17,
+   "start": 10.5,
+   "stop": 19.5,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 17,
+     "word": 2,
+     "phrase": "وَسَقَ",
+     "meaning": "جَمع وحَمل"
+    }
+   ]
+  },
+  {
+   "from": 18,
+   "to": 18,
+   "start": 19.5,
+   "stop": 29.5,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 18,
+     "word": 2,
+     "phrase": "ٱتَّسَقَ",
+     "meaning": "امتلأ في الليالي البيض"
+    }
+   ]
+  },
+  {
+   "from": 19,
+   "to": 19,
+   "start": 29.5,
+   "stop": 40.9,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 19,
+     "word": 1,
+     "phrase": "طَبَقًا عَن طَبَقٖ",
+     "meaning": "حالا بعد حال"
+    }
+   ]
+  }
+ ]
+}

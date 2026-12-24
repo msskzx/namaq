@@ -72,7 +72,7 @@ A frame gets two clocks. `grown` is how far the page's picture has come, which t
 
 A page usually ends with an ayah number. One that does not is carried on by the next page, and `describe.mjs` writes at which word the ayah is cut (`until`, then `skip`).
 
-The app holds the sheets of the page being read and its two neighbours only, at most 51 MB by their pixel sizes. A layer that fills the canvas is packed at half size, and the rest at three quarters. So cut a sky to the canvas, and cut land that the next strip hides, both with `seenIn` (`pen.js`). A scene is 2 to 4 MB on disk with its sound.
+The app holds the sheets of the page being read and its two neighbours only, at most 51 MB by their pixel sizes. A layer that fills the canvas is packed at half size, and the rest at three quarters. A layer can ask for another size with `scale`, as `duha` does for its fine relief. So cut a sky to the canvas, and cut land that the next strip hides, both with `seenIn` (`pen.js`). A scene is 2 to 4 MB on disk with its sound.
 
 ## Rules
 
