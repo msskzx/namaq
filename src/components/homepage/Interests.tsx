@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Check, Pencil, Sparkles, X } from 'lucide-react';
 import { newVisit } from '@shared/feedSeen';
-import { INTERESTS, interestsAsked, pickedInterests, SECTIONS, toggledInterest } from '@shared/interests';
+import { interestsAsked, pickedInterests, SECTIONS, toggledInterest, WEBSITE_INTERESTS } from '@shared/interests';
 import Button from '@/components/common/Button';
 import Chip from '@/components/common/Chip';
 import Sheet from '@/components/common/Sheet';
@@ -20,7 +20,7 @@ export const usePicked = () => useSyncExternalStore(pickedInterests.subscribe, p
 
 /** A short line for what is picked: the names, or «الكل» while nothing is. */
 export const interestsLabel = (picked: readonly string[]) =>
-  picked.length ? INTERESTS.filter(interest => picked.includes(interest.id)).map(interest => interest.name).join('، ') : 'الكل';
+  picked.length ? WEBSITE_INTERESTS.filter(interest => picked.includes(interest.id)).map(interest => interest.name).join('، ') : 'الكل';
 
 /** The interests under their sections; each click is kept at once. */
 export function InterestPicker() {
@@ -29,7 +29,7 @@ export function InterestPicker() {
     {SECTIONS.map(section => <div key={section.id} className="flex flex-col gap-2">
       <h3 className="text-sm font-normal text-[var(--home-muted)]">{section.name}</h3>
       <div className="flex flex-wrap gap-2">
-        {INTERESTS.filter(interest => interest.section === section.id).map(interest =>
+        {WEBSITE_INTERESTS.filter(interest => interest.section === section.id).map(interest =>
           <Chip key={interest.id} label={interest.name} on={picked.includes(interest.id)} check onClick={() => pickedInterests.write(toggledInterest(picked, interest.id))} />)}
       </div>
     </div>)}
@@ -102,7 +102,7 @@ export function InterestChips({ only, onOnly }: { only: string | null; onOnly: (
   const picked = usePicked();
   const [editing, setEditing] = useState(false);
   const { mark, refresh } = useRefreshOnChange();
-  const shown = INTERESTS.filter(interest => !picked.length || picked.includes(interest.id));
+  const shown = WEBSITE_INTERESTS.filter(interest => !picked.length || picked.includes(interest.id));
   return <>
     <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" dir="rtl">
       <div role="radiogroup" aria-label="اهتماماتي" className="contents">

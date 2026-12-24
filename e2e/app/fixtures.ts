@@ -170,6 +170,12 @@ export async function onScreen(page: Page, target: Locator): Promise<number[]> {
   return shown;
 }
 
+/** From home, through the tools page. */
+export async function openTool(page: Page, name: 'مدونتي' | 'المكتبة' | 'الأذكار' | 'القبلة والصلاة') {
+  await page.getByRole('button', { name: 'الأدوات', exact: true }).filter({ visible: true }).click();
+  await page.getByRole('button', { name, exact: true }).filter({ visible: true }).click();
+}
+
 /** The tab bar at the bottom (mobile/src/ui/TabBar.tsx). */
 export const tab = (page: Page, name: 'القرآن' | 'الحديث' | 'الرئيسية' | 'التراجم' | 'المشاهد') => page.getByRole('tab', { name, exact: true });
 

@@ -38,10 +38,11 @@ export const SCREENS = [
 
   { file: '(tabs)/(home)/index', name: 'الرئيسية', section: 'الرئيسية', tabBar: 'الرئيسية' },
   { file: `${IN_EVERY_TAB}/search`, name: 'البحث', section: 'الرئيسية', from: [['الرئيسية', 'البحث']] },
-  { file: `${IN_EVERY_TAB}/utilities`, name: 'الأدوات والأذكار', section: 'الرئيسية', from: [['الرئيسية', 'القبلة'], ['الرئيسية', 'الأذكار']] },
-  { file: `${IN_EVERY_TAB}/dhikr`, name: 'الذكر', section: 'الرئيسية', from: [['الأدوات والأذكار', '‹الذكر›'], ['الرئيسية', 'افتح الذكر في الأذكار']], sample: '?occasion=waking&id=waking-life' },
-  { file: `${IN_EVERY_TAB}/library`, name: 'مدونتي', section: 'الرئيسية', from: [['الرئيسية', 'مدونتي']] },
-  { file: '(tabs)/(library)/books', name: 'المكتبة', section: 'الرئيسية', from: [['الرئيسية', 'المكتبة']] },
+  { file: `${IN_EVERY_TAB}/tools`, name: 'الأدوات', section: 'الرئيسية', from: [['الرئيسية', 'الأدوات']] },
+  { file: `${IN_EVERY_TAB}/utilities`, name: 'القبلة والأذكار', section: 'الرئيسية', from: [['الأدوات', 'القبلة والصلاة'], ['الأدوات', 'الأذكار']] },
+  { file: `${IN_EVERY_TAB}/dhikr`, name: 'الذكر', section: 'الرئيسية', from: [['القبلة والأذكار', '‹الذكر›'], ['الرئيسية', 'افتح الذكر في الأذكار']], sample: '?occasion=waking&id=waking-life' },
+  { file: `${IN_EVERY_TAB}/library`, name: 'مدونتي', section: 'الرئيسية', from: [['الأدوات', 'مدونتي']] },
+  { file: '(tabs)/(library)/books', name: 'المكتبة', section: 'الرئيسية', from: [['الأدوات', 'المكتبة']] },
   { file: `${IN_EVERY_TAB}/book`, name: 'الكتاب', section: 'الرئيسية', from: [['المكتبة', '‹اسم الكتاب›'], ['الرئيسية', 'افتح تفسير السعدي']], sample: '?id=sadi' },
 
   { file: '(tabs)/(tarajim)/tarajim', name: 'التراجم', section: 'التراجم', tabBar: 'التراجم' },

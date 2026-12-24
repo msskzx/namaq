@@ -1,11 +1,11 @@
-import { expect, longPress, open, stored, test } from './fixtures';
+import { expect, longPress, open, openTool, stored, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 
 // The book reader (docs/plans/book-reader.md): al-Sa'di, which comes with the app, page by page.
 // The فاصلة is a page, set from the ribbon in the top bar (owner, 2026-11-17).
 test('a book opens from the shelf, its فاصلة stays on its page while the reader turns pages, and its button comes back to it', async ({ page }) => {
   await open(page, '/');
-  await page.getByRole('button', { name: 'المكتبة', exact: true }).click();
+  await openTool(page, 'المكتبة');
   await page.getByRole('link', { name: 'تيسير الكريم الرحمن' }).click();
   await page.getByRole('button', { name: 'ضع الفاصلة في هذه الصفحة: هنا توقفت' }).click();
   await expect(page.getByRole('button', { name: 'أزل الفاصلة من هذه الصفحة' })).toBeVisible();
@@ -51,7 +51,7 @@ test('the search finds a word in the book whatever its vowel marks, and opens it
 
 test('the two books of word meanings open from the library as books, on their first page, and turn to a word from the contents', async ({ page }) => {
   await open(page, '/');
-  await page.getByRole('button', { name: 'المكتبة', exact: true }).click();
+  await openTool(page, 'المكتبة');
   await page.getByRole('link', { name: 'تفسير غريب القرآن' }).click();
   await expect(page).toHaveURL(/\/book\?id=gharib/);
   await expect(page.getByText('ص ٣', { exact: true })).toBeAttached();
