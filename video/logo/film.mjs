@@ -12,10 +12,10 @@ const work = path.join(here, '../.work/logo');
 const FPS = 30;
 const SHAPES = { tall: [1080, 1920], square: [1080, 1080], wide: [1920, 1080] };
 
-const short = process.argv.includes('--short');
-const [shape, mode = 'film', times] = process.argv.slice(2).filter((word) => word !== '--short');
-if (!SHAPES[shape] || !['film', 'clear', 'stills'].includes(mode)) {
-  console.error('node film.mjs tall|square|wide [film|clear|stills <seconds,…>] [--short]');
+const cut = ['short', 'social'].find((name) => process.argv.includes(`--${name}`));
+const [shape, mode = 'film', times] = process.argv.slice(2).filter((word) => !word.startsWith('--'));
+if (!SHAPES[shape] || !['film', 'clear', 'stills'].includes(mode) || (mode === 'stills' && !times)) {
+  console.error('node film.mjs tall|square|wide [film|clear|stills <seconds,…>] [--short|--social]');
   process.exit(1);
 }
 const [width, height] = SHAPES[shape];
@@ -55,10 +55,10 @@ try {
     { 400: font('Amiri-Regular.ttf'), 700: font('Amiri-Bold.ttf') },
   );
   const { seconds, clock } = await page.evaluate(
-    (brief) => (brief ? { seconds: sea.SHORT_CLOCK.short.at(-1), clock: sea.SHORT_CLOCK } : { seconds: sea.LOGO_SEA_SECONDS }),
-    short,
+    (name) => (name ? { seconds: sea.CUTS[name].film.at(-1), clock: sea.CUTS[name] } : { seconds: sea.LOGO_SEA_SECONDS }),
+    cut,
   );
-  frames = path.join(work, `${shape}-${mode}${short ? '-short' : ''}`);
+  frames = path.join(work, `${shape}-${mode}${cut ? `-${cut}` : ''}`);
   fs.rmSync(frames, { recursive: true, force: true });
   fs.mkdirSync(frames, { recursive: true });
   const moments = mode === 'stills' ? times.split(',').map(Number) : Array.from({ length: Math.round(seconds * FPS) }, (_, i) => i / FPS);
@@ -66,16 +66,16 @@ try {
     const data = await page.evaluate(
       (o) => {
         const canvas = document.getElementById('c');
-        sea.drawLogoSea(canvas.getContext('2d'), { ...o, t: o.short ? sea.fullTime(o.t) : o.t });
+        sea.drawLogoSea(canvas.getContext('2d'), { ...o, t: o.cut ? sea.fullTime(o.t, o.cut) : o.t });
         return canvas.toDataURL('image/png').split(',')[1];
       },
-      { width, height, t, short, font: 'Am', clear: mode === 'clear' },
+      { width, height, t, cut, font: 'Am', clear: mode === 'clear' },
     );
     fs.writeFileSync(path.join(frames, `${String(i).padStart(4, '0')}.png`), Buffer.from(data, 'base64'));
   }
   if (mode !== 'stills') {
     fs.mkdirSync(out, { recursive: true });
-    const name = `logo-sea-${shape}${short ? '-short' : ''}`;
+    const name = `logo-sea-${shape}${cut ? `-${cut}` : ''}`;
     const sound = path.join(frames, 'sea.wav');
     run('python3', [path.join(here, 'sound.py'), sound, String(seconds), ...(clock ? [JSON.stringify(clock)] : [])]);
     const input = ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(frames, '%04d.png'), '-i', sound];

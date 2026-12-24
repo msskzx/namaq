@@ -68,8 +68,9 @@ In film mode the scene runs on its own clock, from the first animation frame, at
 cd video/logo
 node film.mjs tall             # 1080×1920, video/out/logo-sea-tall.mp4; also square (1080×1080) and wide (1920×1080)
 node film.mjs tall clear       # a ProRes 4444 .mov that starts see-through, to lay over the last seconds of a video
-node film.mjs tall --short     # 3.5 seconds, for social media; works with clear too
+node film.mjs tall --social    # 2 seconds, for videos shared on social media; works with clear too
+node film.mjs tall --short     # 3 seconds, for other videos
 node film.mjs tall stills 1,2  # only those seconds, as PNGs in video/.work/logo/
 ```
 
-The first wave needs about 1.2 seconds to cover the picture under the clear version (0.7 in the short one). `drawLogoSea(ctx, { width, height, t, font, clear })` in `sea.ts` draws any moment on a canvas, so another film can draw it itself. The nib comes from the app's `nibMark.ts`. The growing wave in `geometry.ts` is the same curve as its `WAVE`, so a change to the logo's wave has to be made in both.
+The first wave needs about 0.7 seconds to cover the picture under the clear version (0.3 in the short cut, 0.2 in the social one). `drawLogoSea(ctx, { width, height, t, font, clear })` in `sea.ts` draws any moment on a canvas, so another film can draw it itself. The nib comes from the app's `nibMark.ts`. The growing wave in `geometry.ts` is the same curve as its `WAVE`, so a change to the logo's wave has to be made in both.

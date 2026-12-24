@@ -3,7 +3,10 @@ import { SLOGAN, WORDMARK } from '../../shared/brand';
 import { breaker, swell, type Point } from './geometry';
 
 export const LOGO_SEA_SECONDS = 5.5;
-export const SHORT_CLOCK = { short: [0, 0.45, 1.5, 2.35, 3.5], full: [0.1, 0.9, 2.2, 3.55, 4.7] };
+export const CUTS = {
+  short: { film: [0, 0.38, 1.25, 2.05, 3], full: [0.1, 0.9, 2.2, 4, 4.8] },
+  social: { film: [0, 0.25, 0.85, 1.4, 2], full: [0.15, 0.9, 2.2, 4, 4.6] },
+};
 
 const SEA = '#215a76';
 const CREAM = '#f6f3ea';
@@ -42,15 +45,15 @@ function floor(points: Point[], bottom: number) {
   return path;
 }
 
-export function fullTime(t: number) {
-  const { short, full } = SHORT_CLOCK;
-  const slope = (i: number) => (full[i + 1] - full[i]) / (short[i + 1] - short[i]);
-  const last = short.length - 2;
+export function fullTime(t: number, cut: keyof typeof CUTS) {
+  const { film, full } = CUTS[cut];
+  const slope = (i: number) => (full[i + 1] - full[i]) / (film[i + 1] - film[i]);
+  const last = film.length - 2;
   const pace = (i: number) => (slope(Math.max(0, i - 1)) + slope(Math.min(last, i))) / 2;
-  const i = Math.min(last, Math.max(0, short.findIndex((_, n) => t < short[n + 1])));
-  if (t >= short[last + 1]) return full[last + 1] + t - short[last + 1];
-  const span = short[i + 1] - short[i];
-  const k = (t - short[i]) / span;
+  const i = Math.min(last, Math.max(0, film.findIndex((_, n) => t < film[n + 1])));
+  if (t >= film[last + 1]) return full[last + 1] + t - film[last + 1];
+  const span = film[i + 1] - film[i];
+  const k = (t - film[i]) / span;
   return full[i] * (1 + 2 * k) * (1 - k) ** 2 + span * pace(i) * k * (1 - k) ** 2 + full[i + 1] * k * k * (3 - 2 * k) + span * pace(i + 1) * k * k * (k - 1);
 }
 
