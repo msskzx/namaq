@@ -1,7 +1,7 @@
 import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import Preserved from '@/ui/Preserved';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { FlatList, Pressable, ScrollView, Share, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSwitchIn } from '@/ui/switchIn';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -309,6 +309,9 @@ const TABS = [
   { tab: 'search', label: 'البحث', Icon: Search },
 ] as const;
 
+const HEAD_ROW = 44;
+const ONE_LINE = 20;
+
 function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, saved, onGo }: {
   open: 'contents' | 'saved' | 'search' | null; onTab: (tab: 'contents' | 'saved' | 'search') => void; onClose: () => void;
   id: ReaderBookId; entries: BookEntry[]; pages: BookPage[]; page: number; palette: Palette;
@@ -325,6 +328,8 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
   }, [entries]);
   const here = pages[page]?.slices[0]?.entry ?? 0;
   const hereKey = entries[here]?.head !== undefined ? here : entries[here]?.surah;
+  const line = HEAD_ROW * Math.max(1, useWindowDimensions().fontScale);
+  const oneLine = useMemo(() => heads.every(({ label }) => label.length <= ONE_LINE), [heads]);
   const [query, setQuery] = useState('');
   const recent = useRecentSearches(`book:${id}`);
   const settled = useDebounced(query, 250);
@@ -339,14 +344,15 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
         {kept === 'contents' && (
           <FlatList data={heads} keyExtractor={item => String(item.key)} style={{ flex: 1 }} initialNumToRender={40}
             initialScrollIndex={Math.max(0, heads.findIndex(item => item.key === hereKey))} onScrollToIndexFailed={() => {}}
+            getItemLayout={oneLine ? (_, index) => ({ length: line, offset: line * index, index }) : undefined}
             renderItem={({ item: { key, number, label, spot } }) => {
               const at = pages[pageOfSpot(pages, spot)];
               const mark = hereRow(palette, key === hereKey, { padding: 16, label: `${label}، ${pageName(id, at.part, at.page)}` });
               return (
                 <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
-                  style={[{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
+                  style={[oneLine ? { height: line } : { minHeight: HEAD_ROW }, { flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
                   {number ? <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{number}</Text> : null}
-                  <Text numberOfLines={2} style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{label}</Text>
+                  <Text numberOfLines={oneLine ? 1 : 2} style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{label}</Text>
                   <Text style={{ color: palette.muted, fontSize: 13 }}>{pageName(id, at.part, at.page)}</Text>
                 </Pressable>
               );

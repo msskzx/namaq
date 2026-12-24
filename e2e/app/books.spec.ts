@@ -60,7 +60,9 @@ test('the two books of word meanings open from the library as books, on their fi
 
   await open(page, '/book?id=mufradat&printed=1:499');
   await page.getByRole('button', { name: 'فهرس الكتاب ومحفوظاته' }).click();
-  await page.getByRole('link', { name: 'كتاب الضّاد، ص ٥٠١' }).click();
+  const chapter = page.getByRole('link', { name: 'كتاب الضّاد، ص ٥٠١' });
+  await chapter.click();
+  await expect(chapter).toHaveCount(0);
   await expect(page.getByText('كتاب الضّاد', { exact: true })).toBeVisible();
   await expect(page.getByText('ص ٥٠١', { exact: true })).toBeAttached();
 });
