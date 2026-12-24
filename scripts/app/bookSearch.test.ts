@@ -11,12 +11,12 @@ it('returns the matching route and keeps the original bab number across untitled
     db.exec(`CREATE TABLE kitab(book TEXT, n INTEGER, record TEXT);
       CREATE TABLE evidence(id TEXT, record TEXT);
       CREATE TABLE report_number(book TEXT, n INTEGER, ref TEXT);
-      CREATE TABLE route_search(book TEXT, kitab INTEGER, position INTEGER, route INTEGER, n INTEGER);
+      CREATE TABLE report_route(book TEXT, kitab INTEGER, position INTEGER, route INTEGER, n INTEGER);
       CREATE TABLE forty_entry(n INTEGER, record TEXT);
       INSERT INTO forty_entry VALUES (1, '{"n":1,"heading":"الأعمال","companion":"عمر","text":"بالنيات"}');
       INSERT INTO evidence VALUES ('a', '{"witness":{"payload":{"hadith":{"routes":[{"text":"الصبر"},{"text":"الرحمة"}]}}}}');
       INSERT INTO report_number VALUES ('bukhari', 1, 'a');
-      INSERT INTO route_search VALUES ('bukhari', 1, 0, 0, 1), ('bukhari', 1, 0, 1, 1)`);
+      INSERT INTO report_route VALUES ('bukhari', 1, 0, 0, 1), ('bukhari', 1, 0, 1, 1)`);
     for (const book of ['bukhari', 'muslim']) {
       db.prepare('INSERT INTO kitab VALUES (?,1,?)').run(book, JSON.stringify({
         kitab: { n: 1, title: 'كتاب الإيمان', babs: [{ title: '' }, { title: 'باب الصبر' }] },

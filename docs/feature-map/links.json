@@ -5519,7 +5519,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 51,
+  "line": 50,
   "owner": "OathCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
