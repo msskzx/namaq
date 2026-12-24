@@ -28,6 +28,7 @@ export function sha256(bytes: Buffer): string {
 }
 
 export function download(url: string): Buffer {
+  if (process.env.NAMAQ_OFFLINE==='1') throw Error('Offline build cannot download '+url);
   return execFileSync('curl', ['-fsSL', url], { maxBuffer: 256 * 1024 * 1024 });
 }
 
@@ -41,6 +42,14 @@ export function intactCopy(path: string, sha: string): Buffer | undefined {
   return sha256(bytes) === sha ? bytes : undefined;
 }
 
+export function missingInputs(names:string[]) {
+  const lock = readLock();
+  return names.filter(name=>{
+    const input = lock[name];
+    return !input || !intactCopy(join(CACHE,input.sha256),input.sha256);
+  });
+}
+
 export function servedBytes(name: string): Buffer {
   const input = readLock()[name];
   if (!input) throw new Error(`no input named ${name} in data/inputs.lock.json`);
@@ -52,10 +61,11 @@ export function servedBytes(name: string): Buffer {
     verified.add(input.sha256);
     return kept;
   }
+  if (process.env.NAMAQ_OFFLINE==='1') throw Error('Missing or corrupt input '+name);
   const bytes = download(input.url);
   const got = sha256(bytes);
   if (got !== input.sha256)
-    throw new Error(`${name}: ${input.url} now serves sha256 ${got}, pinned ${input.sha256}. Run npm run inputs:pin -- ${name} to take the new copy on purpose.`);
+    throw new Error(`${name}: ${input.url} now serves sha256 ${got}, pinned ${input.sha256}. Run npm run graph:ingest -- --pin ${name} to take the new copy on purpose.`);
   mkdirSync(CACHE, { recursive: true });
   writeFileSync(`${cached}.part`, bytes);
   renameSync(`${cached}.part`, cached);

@@ -25,7 +25,7 @@ export function mutashabihBooksOutputs(): Outputs {
     const data: MutashabihBookData = { source: { book: turath, sha }, entries: chapters.map(({ surah, text }) => [surah, text]), breaks };
     const name = `mutashabih${id[0].toUpperCase()}${id.slice(1)}`;
     outputs[`${OUT}/${name}.js`] = `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`;
-    outputs[`${OUT}/${name}.d.ts`] = `// Generated next to this file by \`npm run quran:mutashabih-books\`.\nimport type { MutashabihBookData } from '../../readerBooks';\ndeclare const data: MutashabihBookData;\nexport default data;\n`;
+    outputs[`${OUT}/${name}.d.ts`] = `// Generated next to this file by \`npm run graph:build -- --artifact=quran:mutashabih-books\`.\nimport type { MutashabihBookData } from '../../readerBooks';\ndeclare const data: MutashabihBookData;\nexport default data;\n`;
   }
   return outputs;
 }

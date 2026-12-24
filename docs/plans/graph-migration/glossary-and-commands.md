@@ -6,7 +6,7 @@ Release 1 implementation plan · `codex/graph-migration` · Baseline `f68355bc0`
 
 An editor changes a definition once under `data/glossary/`. Discovery, extraction, validation, coverage and every writer use the same registry revision. One build from saved inputs produces the phone database. Adding a book, accepting knowledge and publishing a release remain separate actions.
 
-The proposed commands below describe the end state. For the commands that work today, see the [phone build](../../../scripts/graph/APP.md), [graph tools](../../../scripts/graph/README.md) and [npm scripts](../../../package.json). The [pipeline diagram](../data-pipeline/diagram.md) defines L0–L7. The five phases below describe the implementation order.
+The inventory below records the original planning baseline. After #1799 removed three batch scripts, #1749 consolidated the remaining 61 knowledge entries into ten commands. See [the generation lock](../../../scripts/graph/APP.md#verify-a-generation) for frozen builds and explicit updates. For the commands that work today, see the [phone build](../../../scripts/graph/APP.md), [graph tools](../../../scripts/graph/README.md) and [npm scripts](../../../package.json). The [pipeline diagram](../data-pipeline/diagram.md) defines L0–L7. The five phases below describe the implementation order.
 
 ```mermaid
 flowchart TD
@@ -166,15 +166,15 @@ CI can build and verify from a clean checkout. A developer can rebuild a phone d
 
 Keep the glossary migration, CLI changes, build changes and caller switch in separate reviewable commits. On a mismatch, retain the failing report and the last verified package. Revert the affected code together with its generated files and rerun the baseline checks. Preserve newer source readings and owner decisions. Never overwrite personal data during a rebuild.
 
-## Proposed usage after implementation
+## Command examples
 
 ```sh
 npm run graph:glossary -- --diff --base=origin/main
-npm run graph:ingest -- --source=siyar
-npm run graph:extract -- --source=siyar --plan
+npm run graph:ingest -- --source=siyar-alam-al-nubala
+npm run graph:extract -- --source=siyar-alam-al-nubala --plan
 npm run graph:review -- --type=vocabulary
 npm run graph:inspect -- --entity=abu-bakr-as-siddiq
-npm run graph:validate -- --source=siyar
+npm run graph:validate -- --source=siyar-alam-al-nubala
 npm run graph:build -- --target=phone --offline
 npm run graph:build -- --domain=people --target=phone --offline
 npm run graph:export -- --build="${BUILD_ID}" --target=research --writer=json

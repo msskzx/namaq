@@ -86,7 +86,7 @@ for (const { page, card } of compareCards()) {
   });
 }
 
-const index: CardReviewIndex = { built: 'npm run quran:card-review', cards: markBookCards(oneTwinPerPair(entries)) };
+const index: CardReviewIndex = { built: 'npm run graph:review -- --cards', cards: markBookCards(oneTwinPerPair(entries)) };
 writeFileSync(OUT, `${JSON.stringify(index)}\n`);
 console.log(`${index.cards.length} cards → ${OUT}`);
 

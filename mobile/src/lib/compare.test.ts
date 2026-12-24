@@ -82,6 +82,12 @@ describe('moving between surah pairs', () => {
     expect(pairMatches(turQalam, 'البقرة')).toBe(false);
     expect(pairMatches({ a: 7, b: 26 }, 'موسى')).toBe(true);
   });
+
+  it('finds a pair by a name typed as one word', () => {
+    expect(pairMatches({ a: 2, b: 3 }, 'العمران')).toBe(true);
+    expect(pairMatches({ a: 2, b: 4 }, 'العمران')).toBe(false);
+    expect(pairMatches({ a: 2, b: 7 }, 'بنواسرائيل')).toBe(true);
+  });
 });
 
 describe('saved cards', () => {
