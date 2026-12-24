@@ -1,0 +1,48 @@
+# Story and ayat videos
+
+`make.sh` films one hadith story or passage of ayat into a 1080×1920 MP4 with drawn pictures, the book's words and synthesised sound. These are social media videos. The app does not use this folder.
+
+```bash
+cd video
+npm install
+cd stories
+./make.sh qaf                          # films video/out/qaf.mp4 (gitignored)
+PARTS=1 ./make.sh night                # the embroidery sews in rising time, so one browser draws every frame
+node film.mjs qaf stills 1,5,20 /tmp/q # only those seconds, as JPEGs, to look before filming
+node check-ayat.mjs                    # compares the ayat with data/quran/hafsData_v18.json
+```
+
+In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs Python with numpy, and the MP4 needs ffmpeg.
+
+## The videos
+
+| Folder | Text | Drawn as |
+| --- | --- | --- |
+| `dimad` | Muslim 868 | brush strokes |
+| `hudaybiyah` | al-Bukhari 4150 | stone mosaic |
+| `trench` | al-Bukhari 4101 | torn paper |
+| `suraqah` | al-Bukhari 3906 | manuscript ink |
+| `rain` | al-Bukhari 1013 | risograph, three inks |
+| `night` | al-Bukhari 2530 | embroidery |
+| `hijr` | al-Bukhari 4419 | clay relief |
+| `waqiah` | al-Waqi'ah 57 to 74 | watercolour |
+| `qalam` | al-Qalam 17 to 33 | flat colour |
+| `qaf` | Qaf 6 to 11 | wool felt |
+
+## How a video is made
+
+- `styles/` has one file per drawing style. A style knows nothing of any story.
+- `<story>/story.js` has the pictures (`SCENES`), and says when each one shows and how it moves (`STORY`).
+- `<story>/text.js` has the pages of text. For a hadith, `pages.py` cuts it from the printed text at the first words listed in `cuts.txt`, and stops if the joined pages differ from the print.
+- `<story>/sound.py` makes the sound with `sndlib.py`. There are no recordings, no recitation and no music.
+- `film.js` draws the title, the words and the closing frame, and works out the timing. The closing frame is the app's own (`shared/video/recorder.ts`).
+
+There are two clocks. Every page stays long enough to be read aloud (`READ` in `film.js`), since the owner may put his own voice on a video. The pictures and sounds keep the times written in the story, and `STORY.PIX` stretches those to the length of the pages.
+
+## Rules
+
+- The words are the book's, whole and in order. The smallest moving piece is a word. Ayat are in the Hafs font.
+- The reference is on the title and on the last page only. The title is one line.
+- No people, no animals, no picture of the unseen, and the Prophet ﷺ is never drawn.
+- Each video has its own drawing style.
+- Text stays between y 230 and y 1490 and left of x 888, clear of the social apps' buttons.
