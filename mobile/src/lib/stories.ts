@@ -16,7 +16,9 @@ export function chaptersFound(hits: readonly { slug?: string; chapter?: string }
   for (const hit of hits) {
     const story = hit.slug ? storyOf(hit.slug) : undefined;
     const name = story?.chapter ?? hit.chapter;
-    if (name) found.set(name, [...(found.get(name) ?? []), ...(story && story.name !== name ? [story] : [])]);
+    if (!name) continue;
+    const opensIt = story?.name === name && storyChapterOf(name)!.stories.length === 1;
+    found.set(name, [...(found.get(name) ?? []), ...(story && !opensIt ? [story] : [])]);
   }
   return [...found].map(([name, stories]) => ({ chapter: storyChapterOf(name)!, stories }));
 }

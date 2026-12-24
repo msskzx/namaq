@@ -45,7 +45,9 @@ export type Tail<W> = { head: Piece<W>; tail: Piece<W> };
 
 const widthKey = (piece: { text: string; bold: boolean }, scale: number) => `${scale}${piece.bold ? 'b' : 'r'}${piece.text}`;
 
-export default function QuranLines<W>({ pieces, size, color, draw, band, sweep, tailOf, center = false, lines, fade, around = 0, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
+const START = [0, 0] as const;
+
+export default function QuranLines<W>({ pieces, size, color, draw, band, sweep, tailOf, center = false, lines, fade, around = START, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
   draw: (piece: Piece<W>, at: number) => ReactNode;
   band?: (piece: Piece<W>) => string | undefined;
   sweep?: SharedValue<number>;
@@ -53,7 +55,7 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, sweep, 
   center?: boolean;
   lines?: number;
   fade?: Palette;
-  around?: number;
+  around?: readonly [number, number];
   label?: string;
   guess?: number }) {
   const { fontScale } = useWindowDimensions();
@@ -80,11 +82,12 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, sweep, 
   const starts = ready ? paragraphs(pieces).flatMap(([from, to]) => breakLines(pieces.slice(from, to).map(sized), width, gap).map(at => at + from)) : [];
   const rows = starts.map((from, n) => ({ from, to: starts[n + 1] ?? pieces.length }));
   const cut = !!lines && rows.length > lines;
-  const top = cut && fade ? linesAround(rows.findIndex(({ to }) => around < to), rows.length, lines) : 0;
-  const below = cut && fade ? top + lines < rows.length : false;
+  const rowOf = (piece: number) => rows.findIndex(({ to }) => piece < to);
+  const { top, count } = cut && fade ? linesAround([rowOf(around[0]), rowOf(around[1])], rows.length, lines) : { top: 0, count: rows.length };
+  const below = top + count < rows.length;
   const room = width - gap - sized({ text: ELLIPSIS, bold: false });
   const fit = (from: number, to: number): number => to - from > 1 && span(from, to) > room ? fit(from, to - 1) : to;
-  const shown = cut && fade ? rows.slice(top, top + lines) : cut ? rows.slice(0, lines).map((row, n) => n === lines - 1 ? { ...row, to: fit(row.from, row.to) } : row) : rows;
+  const shown = cut && fade ? rows.slice(top, top + count) : cut ? rows.slice(0, lines).map((row, n) => n === lines - 1 ? { ...row, to: fit(row.from, row.to) } : row) : rows;
   const swept = sweep ? shown.flatMap(({ from, to }) => runsOf(from, to, toneAt, at => !!tails[at]).filter(run => run.tone).map(run => ({ start: run.start, length: span(run.start, run.end) }))) : [];
   const sweptLength = swept.reduce((sum, run) => sum + run.length, 0);
   const sweptTo = (start: number) => swept.filter(run => run.start < start).reduce((sum, run) => sum + run.length, 0) / sweptLength;

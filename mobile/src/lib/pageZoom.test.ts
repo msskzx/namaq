@@ -16,14 +16,17 @@ describe('mushaf text size', () => {
     expect(breakLines([], 100, 5)).toEqual([]);
   });
 
-  it('cuts a text to a few lines with the marked line in none of the faded ones', () => {
+  it.each([1, 2, 3])('cuts a text to a few lines with a marked phrase of %i lines in none of the faded ones', long => {
     const shown = 3;
     for (let lines = shown + 1; lines < 20; lines += 1) {
-      for (let line = 0; line < lines; line += 1) {
-        const top = linesAround(line, lines, shown);
-        const bottom = top + shown - 1;
-        expect(line).toBeGreaterThanOrEqual(top > 0 ? top + 1 : top);
-        expect(line).toBeLessThanOrEqual(bottom < lines - 1 ? bottom - 1 : bottom);
+      for (let from = 0; from + long <= lines; from += 1) {
+        const to = from + long - 1;
+        const { top, count } = linesAround([from, to], lines, shown);
+        const bottom = top + count - 1;
+        expect(count).toBeGreaterThanOrEqual(shown);
+        expect(count).toBeLessThanOrEqual(Math.max(shown, long + 2));
+        expect(from).toBeGreaterThanOrEqual(top > 0 ? top + 1 : top);
+        expect(to).toBeLessThanOrEqual(bottom < lines - 1 ? bottom - 1 : bottom);
         expect(top).toBeGreaterThanOrEqual(0);
         expect(bottom).toBeLessThan(lines);
       }

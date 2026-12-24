@@ -13,9 +13,10 @@ describe('the chapters of the stories a search finds', () => {
     }
   });
 
-  it('does not repeat under a chapter a story that has its name', () => {
-    const same = storyChapterList().flatMap(chapter => chapter.stories.filter(story => story.name === chapter.name));
-    for (const story of same) expect(chaptersFound([{ slug: story.slug }])[0].stories).toEqual([]);
+  it('leaves out a story with its chapter\'s name only when the chapter\'s picture opens that story', () => {
+    const same = storyChapterList().flatMap(chapter => chapter.stories.filter(story => story.name === chapter.name).map(story => ({ story, alone: chapter.stories.length === 1 })));
+    expect(new Set(same.map(({ alone }) => alone)).size).toBe(2);
+    for (const { story, alone } of same) expect(chaptersFound([{ slug: story.slug }])[0].stories).toEqual(alone ? [] : [story]);
   });
 
   it('keeps the order the search found them in', () => {

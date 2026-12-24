@@ -99,17 +99,24 @@ const BOLD = new Set<TextStyle['fontWeight']>(['700', 'bold']);
 const piecesOf = (runs: Run[]): Piece<Run>[] => flowPieces<Run>(runs, text => ({ text, lit: false }))
   .map(piece => ({ text: piece.text, bold: piece.runs.some(run => BOLD.has(run.look?.fontWeight)), words: piece.runs, newLine: piece.newLine }));
 
+function firstMarked(pieces: ReturnType<typeof piecesOf>): [number, number] {
+  const isMarked = (piece: typeof pieces[number]) => piece.words.some(run => run.lit || run.mark);
+  const from = Math.max(0, pieces.findIndex(isMarked));
+  const after = pieces.findIndex((piece, at) => at > from && !isMarked(piece));
+  return [from, (after < 0 ? pieces.length : after) - 1];
+}
+
 function FlowText({ children, size, color, center, lines, fades, guess, holds, sweep }: { children: ReactNode; size: number; color: string; center: boolean; lines?: number; fades: boolean; guess: number;
   holds?: Holds; sweep?: SharedValue<number> }) {
   const palette = usePalette();
   const runs = runsOf(children);
   const pieces = piecesOf(runs.map(run => held(run, holds)).map(run => ({ ...run, look: wordLook(palette, run) })));
-  const marked = fades ? piecesOf(runs).findIndex(piece => piece.words.some(run => run.lit || run.mark)) : 0;
+  const marked = fades ? firstMarked(piecesOf(runs)) : undefined;
   const hold = useContext(HoldWord);
   const pressed = pieces.some(piece => piece.words.some(run => run.onPress));
   const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
   return (
-    <QuranLines pieces={pieces} size={size} color={color} guess={guess} center={center} lines={lines} fade={fades ? palette : undefined} around={Math.max(0, marked)} label={pressed ? undefined : mushafText(pieces.map(piece => piece.text).join(' '))}
+    <QuranLines pieces={pieces} size={size} color={color} guess={guess} center={center} lines={lines} fade={fades ? palette : undefined} around={marked} label={pressed ? undefined : mushafText(pieces.map(piece => piece.text).join(' '))}
       band={bandOf} sweep={sweep} tailOf={tailOf}
       draw={(piece, at) => {
         const place = piece.words.find(run => run.place)?.place;

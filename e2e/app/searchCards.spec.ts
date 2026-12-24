@@ -34,9 +34,12 @@ test('a long ayah is cut short in the results with its marked word in a clear li
     const middle = (box: DOMRect) => (box.top + box.bottom) / 2;
     const parts = [...card.querySelectorAll('*')];
     const fades = parts.filter(part => part.tagName === 'svg' && part.querySelector('linearGradient')).map(part => part.getBoundingClientRect());
-    const marked = parts.find(part => marks.includes(getComputedStyle(part).backgroundColor))?.getBoundingClientRect();
-    return { cut: fades.length > 0, clear: !!marked && fades.every(fade => middle(marked) < fade.top || middle(marked) > fade.bottom) };
+    const [first, second] = parts.filter(part => marks.includes(getComputedStyle(part).backgroundColor)).map(part => part.getBoundingClientRect());
+    const wraps = !!second && second.top >= middle(first) && second.top - first.top < 1.5 * second.height + first.height && first.left < second.left;
+    const phrase = [first, ...(wraps ? [second] : [])].filter(Boolean);
+    return { cut: fades.length > 0, wraps, clear: phrase.length > 0 && phrase.every(band => fades.every(fade => middle(band) < fade.top || middle(band) > fade.bottom)) };
   }), [dark, light].map(palette => rgb(palette.bands.mark)));
   expect(seen.some(card => card.cut)).toBe(true);
+  expect(seen.some(card => card.wraps)).toBe(true);
   expect(seen.filter(card => !card.clear)).toEqual([]);
 });
