@@ -95,6 +95,42 @@ test('a tap on the map shows the map alone with its year, and the year pill brin
   await expect(page.getByLabel('ابحث في الغزوات والمعارك')).toBeVisible();
 });
 
+// Owner, 2026-12-23: a quick drag counted as a tap, so moving the map hid the bars and the next drag brought them back.
+test('a quick drag moves the map and leaves the bars as they are, shown or hidden', async ({ page }) => {
+  await open(page, '/atlas?year=8');
+  await expect(pickedStop(page, 'السنة ٨')).toBeVisible();
+  const { width, height } = page.viewportSize()!;
+  const [x, y] = [width * 0.7, height * 0.62];
+  const pin = page.getByRole('button', { name: 'مؤتة', exact: true });
+  const pill = page.getByRole('button', { name: 'السنة ٨، أظهر الأدوات' });
+  const drag = async () => {
+    const before = (await pin.boundingBox())!;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 40, y - 30, { steps: 3 });
+    await page.mouse.move(x - 90, y - 60, { steps: 3 });
+    await page.mouse.up();
+    await expect.poll(async () => (await pin.boundingBox())!.x).toBeLessThan(before.x - 20);
+    await page.waitForTimeout(600);
+  };
+  await drag();
+  await expect(pill).toHaveCount(0);
+  await page.mouse.click(x, y);
+  await expect(pill).toBeVisible();
+  await drag();
+  await expect(pill).toBeVisible();
+});
+
+// PR 1810's CI, 2026-12-23: on a slow run the map's own tap came long after the pin's and hid the card the pin had just opened.
+test('a tap on a pin keeps the bars on a slow phone too', async ({ page }) => {
+  await open(page, '/atlas?year=8');
+  await page.getByRole('button', { name: 'مؤتة', exact: true }).click();
+  await page.evaluate(() => { const end = performance.now() + 900; while (performance.now() < end); });
+  await page.waitForTimeout(800);
+  await expect(page.getByRole('button', { name: /أظهر الأدوات$/ })).toHaveCount(0);
+  await expect(page.getByLabel('ابحث في الغزوات والمعارك')).toBeVisible();
+});
+
 test.describe('the year card', () => {
   test.use({ seed: { bookmarks: [{ id: 'view:battle-year:5', text: '', href: '', savedAt: Date.now() }] } satisfies Seed });
   test('shows the year on the map, its button under the card, and opens the maps at that year', async ({ page }) => {
