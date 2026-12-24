@@ -3085,7 +3085,7 @@
  },
  {
   "file": "mobile/src/components/MushafCard.tsx",
-  "line": 33,
+  "line": 32,
   "owner": "MushafCard",
   "key": "read",
   "label": "المصحف",
@@ -3098,7 +3098,7 @@
  },
  {
   "file": "mobile/src/components/MushafCard.tsx",
-  "line": 35,
+  "line": 34,
   "owner": "MushafCard",
   "key": "jump",
   "label": null,

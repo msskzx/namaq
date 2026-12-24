@@ -44,6 +44,15 @@ Each picture follows what the term's verse in al-Bayquniyya says. The isnad is a
 
 The writing in the pictures is strokes, not words, except «عن».
 
+## The Quran tab
+
+Every door on the tab has a picture (owner, 2026-12-24): the one its subject has on the home feed below, and two of its own. The mushaf heads the page with the place where the reader stopped.
+
+| Picture (`mobile/assets/heads`) | What it shows |
+|---|---|
+| ayat | three of the roundels that close an ayah |
+| forgotten | a row of lamps, one of them out and waiting to be lit again |
+
 ## The home feed
 
 Every card in the feed opens with a picture of its kind, as wide as the screen, with the card's title beside the drawing (owner, 2026-12-24). A question has the picture of the subject it asks about. The same card in the library, on a quiz page or in a shared picture keeps its small icon.
