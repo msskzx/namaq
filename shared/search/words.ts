@@ -23,11 +23,12 @@ const WHOLE = new Set([
 
 export type Span = { from: number; to: number };
 
-const isJoined = (word: string, letters: PrintedLetter[], at: number) => letters[at].says === null || SAID[word[at]].includes(letters[at].says);
-const hasVowel = ({ says }: PrintedLetter) => says !== null && says !== 'سكون';
+const isJoined = (word: string, letters: PrintedLetter[], at: number) => !letters[at] || letters[at].says === null || (SAID[word[at]]?.includes(letters[at].says) ?? false);
+const hasVowel = (letter?: PrintedLetter) => !!letter && letter.says !== null && letter.says !== 'سكون';
 
 function isArticle(word: string, letters: PrintedLetter[], alif: number) {
   const [lam, next] = [letters[alif + 1], letters[alif + 2]];
+  if (!letters[alif] || !lam || !next) return false;
   if (letters[alif].hamza || letters[alif].says === 'كسر' || letters[alif].says === 'ضم') return false;
   if (hasVowel(lam)) return word[alif + 2] === 'ا';
   return !(lam.says === 'سكون' && SUN_LETTERS.includes(word[alif + 2]) && !next.doubled);
@@ -45,12 +46,13 @@ function withoutArticle(word: string, letters: PrintedLetter[], at: number): str
   if (WHOLE.has(`ال${bare}`)) return [`ال${bare}`];
   if (article) return [bare];
   const lam = letters[at + 1];
+  if (!lam) return [bare];
   if (lam.doubled || hasVowel(lam)) return [`ل${bare}`];
-  return lam.says === 'سكون' || letters[at + 2].doubled ? [bare] : [bare, `ل${bare}`];
+  return lam.says === 'سكون' || letters[at + 2]?.doubled ? [bare] : [bare, `ل${bare}`];
 }
 
 const beginsWithItsOwnWaw = (word: string, letters: PrintedLetter[]) =>
-  /^[وف]ال./.test(word) && !letters[1].hamza && hasVowel(letters[2]) && !letters[2].doubled && word[3] !== 'ا';
+  /^[وف]ال./.test(word) && !!letters[1] && !letters[1].hamza && hasVowel(letters[2]) && !letters[2]?.doubled && word[3] !== 'ا';
 
 // see docs/adr/0041-one-search-finds-whole-words.md
 export function wordForms({ word, printed }: Pick<PrintedWord, 'word' | 'printed'>): string[] {
