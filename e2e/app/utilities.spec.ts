@@ -1,9 +1,9 @@
 import { dhikrById } from '../../shared/adhkar';
 import type { Locator, Page } from '@playwright/test';
-import { expect, open, swipePager, test } from './fixtures';
+import { expect, open, openTool, swipePager, test } from './fixtures';
 
-// The utilities open from home's buttons (owner, 2026-11-18): «القبلة» on the qibla, «الأذكار» on the adhkar. Two pages
-// since 2026-11-23: «الأدوات» (the date, the prayer times, the qibla under them) and «الأذكار».
+// The utilities open from the tools page (owner, 2026-12-24): «القبلة والصلاة» on the qibla, «الأذكار» on the adhkar. Two
+// pages since 2026-11-23: «القبلة والصلاة» (the date, the prayer times, the qibla under them) and «الأذكار».
 /** A dhikr's row in a list is named by its first words. */
 const rowOf = (id: string) => {
   const content = dhikrById(id)!.content;
@@ -12,8 +12,8 @@ const rowOf = (id: string) => {
 };
 
 const tools = async (page: import('@playwright/test').Page) => {
-  await page.getByRole('button', { name: 'القبلة', exact: true }).filter({ visible: true }).first().click();
-  await expect(page.getByRole('radio', { name: 'الأدوات' })).toBeChecked();
+  await openTool(page, 'القبلة والصلاة');
+  await expect(page.getByRole('radio', { name: 'القبلة والصلاة' })).toBeChecked();
 };
 
 test('the tools page: prayer times for a picked city, the qibla under them, and the Hijri month', async ({ page }) => {
@@ -28,7 +28,7 @@ test('the tools page: prayer times for a picked city, the qibla under them, and 
   // The times are drawn round a dial or down the day's line (owner, 2026-11-24); the line is kept after a reload, bells and all.
   await page.getByRole('tab', { name: 'خط' }).filter({ visible: true }).first().click();
   await page.reload();
-  await expect(page.getByRole('radio', { name: 'الأدوات' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'القبلة والصلاة' })).toBeChecked();
   await expect(page.getByRole('tab', { name: 'خط' }).filter({ visible: true }).first()).toHaveAttribute('aria-selected', 'true');
   for (const prayer of ['الفجر', 'العشاء']) await expect(page.getByLabel(new RegExp(`^${prayer} `)).filter({ visible: true }).first()).toBeVisible();
 
@@ -49,7 +49,7 @@ test('a sideways swipe moves to the adhkar and its icon', async ({ page }) => {
   await swipePager(page, 1);
   await expect(page.getByRole('radio', { name: 'الأذكار' })).toBeChecked();
   // A tap on an icon moves the pages the other way.
-  await page.getByRole('radio', { name: 'الأدوات' }).click();
+  await page.getByRole('radio', { name: 'القبلة والصلاة' }).click();
   await expect(page.getByRole('button', { name: 'التقويم الهجري' }).filter({ visible: true })).toBeInViewport();
 });
 

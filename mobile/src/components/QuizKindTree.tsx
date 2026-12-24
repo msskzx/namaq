@@ -14,7 +14,7 @@ export type TreeLeaf<K extends string> = { key: K; name: string };
 export type TreeBranch<K extends string> = { id: string; name: string; Icon: (props: LucideProps) => React.ReactNode; leaves: TreeLeaf<K>[] };
 export type TreeSection<K extends string> = { id: string; name: string; branches: TreeBranch<K>[]; leaves?: TreeLeaf<K>[] };
 
-export const branchesOf = (section: SectionId): TreeBranch<FeedQuizKind>[] => INTERESTS.filter(interest => interest.section === section).map(forPhone)
+export const branchesOf = (section: SectionId): TreeBranch<FeedQuizKind>[] => INTERESTS.filter(interest => interest.section === section).map(forPhone).filter(interest => interest.quizzes.length)
   .map(interest => ({ id: interest.id, name: interest.name, Icon: QUIZ_ICON[interest.quizzes[0] as FeedKind],
     leaves: interest.quizzes.map(kind => ({ key: kind, name: FEED_QUIZ_NAMES[kind] })) }));
 

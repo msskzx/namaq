@@ -9,7 +9,7 @@ import WhenRead from '@/components/WhenRead';
 import Welcome from '@/components/Welcome';
 import { ContinueReading, Feed, homeGate } from '@/components/HomeFeed';
 import { HeadPictures } from '@/ui/headArt';
-import HomeButtons from '@/components/HomeButtons';
+import HomeSections, { SectionsChip } from '@/components/HomeSections';
 import { MemorizedPrompt } from '@/components/Memorized';
 import { InterestChips, onlyOf, usePicked } from '@/components/Interests';
 import { goTo } from '@/lib/ways';
@@ -79,8 +79,8 @@ export default function HomeScreen() {
         <PageWidthProvider value={feedW}>
         <HeadPictures.Provider value>
         <View style={{ width: '100%', maxWidth: feedW - 32, alignSelf: 'center', gap: 20 }}>
-        <HomeButtons palette={palette} />
-        <InterestChips only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
+        <HomeSections palette={palette} />
+        <InterestChips lead={<SectionsChip palette={palette} />} only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
         {kept.filter(view => onlyOf(view, picked) === view).map(view => (
           <View key={view ?? ''} style={view === only ? { gap: 20 } : { display: 'none' }}>
             {!view && dailyOn(picked, 'continue') && <ContinueReading palette={palette} />}

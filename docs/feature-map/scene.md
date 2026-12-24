@@ -33,7 +33,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `CaliphScene` | رجوع | [المشاهد](scenes.md) | [components/CaliphScene.tsx:109](../../mobile/src/components/CaliphScene.tsx#L109) |
 | `DarkSea` | رجوع | [المشاهد](scenes.md) | [components/DarkSea.tsx:221](../../mobile/src/components/DarkSea.tsx#L221) |
-| `DrawnScene` | رجوع | [المشاهد](scenes.md) | [components/DrawnScene.tsx:194](../../mobile/src/components/DrawnScene.tsx#L194) |
+| `DrawnScene` | رجوع | [المشاهد](scenes.md) | [components/DrawnScene.tsx:193](../../mobile/src/components/DrawnScene.tsx#L193) |
 | `RahmanScene` | رجوع | [المشاهد](scenes.md) | [components/RahmanScene.tsx:189](../../mobile/src/components/RahmanScene.tsx#L189) |
 | `UmarScene` | رجوع | [المشاهد](scenes.md) | [components/UmarScene.tsx:302](../../mobile/src/components/UmarScene.tsx#L302) |
 | `ProphetScenes` | إغلاق | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetScenes.tsx:59](../../mobile/src/components/prophets/ProphetScenes.tsx#L59) |

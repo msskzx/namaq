@@ -14,7 +14,7 @@ import SettingRow from '@/ui/SettingRow';
 import type { Palette } from '@/lib/theme';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { forPhone } from '@/lib/later';
-import { QUIZ_ICON } from '@/components/featureIcons';
+import { FEATURE_ICON, QUIZ_ICON } from '@/components/featureIcons';
 import { SectionsTree, type TreeSection } from '@/components/QuizKindTree';
 
 export const usePicked = () => useSyncExternalStore(pickedItems.subscribe, pickedItems.read, pickedItems.server);
@@ -24,7 +24,7 @@ export const INTEREST_TREE: readonly TreeSection<ItemKind>[] = [
   ...SECTIONS.map(section => ({
     id: section.id, name: section.name,
     branches: INTERESTS.filter(interest => interest.section === section.id).map(forPhone).map(interest => ({
-      id: interest.id, name: interest.name, Icon: QUIZ_ICON[interest.quizzes[0] as FeedKind],
+      id: interest.id, name: interest.name, Icon: interest.quizzes.length ? QUIZ_ICON[interest.quizzes[0] as FeedKind] : FEATURE_ICON.scenes,
       leaves: [...interest.cards.map(kind => ({ key: kind as ItemKind, name: CARD_NAMES[kind] })), ...interest.quizzes.map(kind => ({ key: kind as ItemKind, name: FEED_QUIZ_NAMES[kind] }))],
     })),
   })),
@@ -99,13 +99,14 @@ const shownInterests = (picked: readonly ItemKind[]) => narrowedInterests(picked
 
 export const onlyOf = (only: string | null, picked: readonly ItemKind[]) => (only && shownInterests(picked).includes(only) ? only : null);
 
-export function InterestChips({ only, onOnly, palette }: { only: string | null; onOnly: (id: string | null) => void; palette: Palette }) {
+export function InterestChips({ lead, only, onOnly, palette }: { lead: React.ReactNode; only: string | null; onOnly: (id: string | null) => void; palette: Palette }) {
   const picked = usePicked();
   const [editing, setEditing] = useState(false);
   const shown = new Set(shownInterests(picked));
   return (
     <>
       <RowScroll>
+        {lead}
         <Chip label="لك" role="radio" on={!only} onPress={() => onOnly(null)} palette={palette} />
         {INTERESTS.filter(interest => shown.has(interest.id)).map(interest => <Chip key={interest.id} role="radio" label={interest.name} on={only === interest.id} onPress={() => onOnly(only === interest.id ? null : interest.id)} palette={palette} />)}
         <Chip label="" Icon={Pencil} on={false} onPress={() => setEditing(true)} accessibilityLabel="عدّل اهتماماتي" palette={palette} />

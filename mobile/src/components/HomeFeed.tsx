@@ -128,6 +128,10 @@ import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahP
 import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
+import { allScenes } from '@/lib/links';
+import { UMAR_KEY } from '@shared/scenes/umar';
+import { caliphOf } from '@shared/scenes/caliphs';
+import { openScene, sceneOf as listedScene } from './scenes/SceneCard';
 import { FEATURE_ICON, QUIZ_FEATURE, QUIZ_ICON } from './featureIcons';
 import { HeadPictures, type HeadArt } from '@/ui/headArt';
 import { juzLabel, openJuz } from '@/lib/juz';
@@ -142,7 +146,7 @@ import { BookCard, SHELF_GAP, Shelf, TUHFA, useShelfRow } from '@/components/Boo
 import { DarkSeaActions, DarkSeaCard, darkSeaName, darkSeaSourceList, openDarkSea } from './DarkSea';
 import { DrawnActions, DrawnCard, drawnSourceList, openDrawn } from './DrawnScene';
 import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
-import { DRAWN_SCENES, drawnScene } from '@shared/scenes/drawn';
+import { drawnScene } from '@shared/scenes/drawn';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './RahmanScene';
 import { prophetStory } from '@/lib/prophets';
@@ -1259,6 +1263,16 @@ const ScenePost = memo(function ScenePost({ id, palette }: { id: string; palette
       <View style={{ paddingBottom: 12 }}><DrawnCard scene={drawn} palette={palette} width={width} bleed onPress={() => openDrawn(drawn)} /></View>
     </Post>
   );
+  if (id === UMAR_KEY || caliphOf(id)) {
+    const { name, sources, card } = listedScene(id);
+    const show = () => openScene(id);
+    return (
+      <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} art="scenes" title="من المشاهد" palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
+        open={<OpenButton label={`افتح مشهد ${name}`} onPress={show} />} share={false} source={sources}>
+        <View style={{ paddingBottom: 12 }}>{card({ palette, width, bleed: true, onPress: show })}</View>
+      </Post>
+    );
+  }
   if (id !== DARK_SEA_KEY) return null;
   return (
     <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} art="scenes" title="من المشاهد" sub={darkSeaName()} palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
@@ -1614,7 +1628,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   'note-tafsir': () => noteList('tafsir'), 'note-qiraat': () => noteList('qiraat'), 'note-irab': () => noteList('irab'), 'note-balagha': () => noteList('balagha'),
   term: () => balaghaTerms().map(term => term.name),
   scene: () => [],
-  mashahid: () => [DARK_SEA_KEY, RAHMAN_KEY, ...DRAWN_SCENES.map(scene => scene.id)],
+  mashahid: () => allScenes().map(scene => scene.id),
   hadith: () => feedForty().map(entry => String(entry.n)),
   bukhari: () => sahihNumbers('bukhari'),
   muslim: () => sahihNumbers('muslim'),

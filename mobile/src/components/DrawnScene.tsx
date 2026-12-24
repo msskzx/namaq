@@ -59,12 +59,11 @@ export function drawnSourceList(scene: Scene) {
     const held = meanings.filter(each => each.says.book === id);
     return held.filter((each, i) => held.findIndex(other => other.id === each.id) === i);
   };
-  const [mushaf, ...books] = sourcesOf([
+  return sourcesOf([
     { book: MUSHAF_BOOK, at: `${surahName(scene.surah)} ${drawnRange(scene)}` },
     ...book('gharib').map(each => ({ book: GHARIB_BOOK, author: 'ابن قتيبة', edition: GHARIB_EDITION, at: `ص ${num(each.page)}`, url: gharibPage(each) })),
     ...book('mufradat').map(each => ({ book: MUFRADAT_BOOK, author: 'الراغب الأصفهاني', edition: MUFRADAT_EDITION, at: `ص ${num(each.page)}` })),
   ]);
-  return [{ ...mushaf, fit: [`سورة ${drawnName(scene)}`] }, ...books];
 }
 
 function Meaning({ meaning, page, onOpen }: { meaning: PlacedMeaning; page: DrawnPage; onOpen: () => void }) {

@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import { openContent, stories } from '../phoneContent';
 import { speakerLabel } from '../../shared/hadith';
 import type { AppStory } from '../../shared/stories/story';
-import { expect, innerHeight, open, tab, test } from './fixtures';
+import { expect, innerHeight, open, openTool, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { num } from '../../shared/quran/arabicNumber';
 
@@ -120,9 +120,9 @@ test('the hadith of Jibril opens its scenes in al-Bukhari and in Muslim', async 
   await expect(page).toHaveURL(/\/hadith-forty\?n=2/);
 });
 
-test('the library opens from home and goes back to it', async ({ page }) => {
+test('the library opens from the tools and goes back to them', async ({ page }) => {
   await open(page, '/');
-  await page.getByRole('button', { name: 'المكتبة', exact: true }).click();
+  await openTool(page, 'المكتبة');
   await expect(page).toHaveURL(/\/books/);
   await page.getByRole('button', { name: 'رجوع' }).click();
   await expect(page.getByRole('button', { name: 'مدونتي', exact: true })).toBeVisible();
