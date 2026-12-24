@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import { usePalette } from './theme';
 import { useColumnSide } from '@/ui/column';
 
-const EDGE_TO_EDGE = new Set(['read', 'mushaf']);
+const EDGE_TO_EDGE = new Set(['read', 'mushaf', 'atlas']);
 
 export function useStackOptions(column?: number) {
   const palette = usePalette();
