@@ -1870,929 +1870,945 @@
 {"at":2261,"mark":"words","words":["19:18"],"why":"سلقوكم -> آذوكم, root صلق"}
 {"at":2262,"mark":"words","words":["23:11"],"why":"أصل النحب النذر"}
 {"at":2263,"mark":"words","words":["26:7"],"why":"صياصي -> حصون"}
-{"at":2264,"mark":"words","words":["32:9","32:15","32:18"],"why":"تخضعن تلن, مرض فجور, معروفا صحيحا"}
-{"at":2265,"mark":"words","words":["33:0"],"why":"قرن from القرار"}
-{"at":2266,"mark":"words","words":["38:7"],"why":"فرض -> أحل"}
-{"at":2267,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2269,"mark":"words","words":["43:2"],"why":"يصلي -> يبارك"}
-{"at":2271,"mark":"words","words":["50:8"],"why":"أجور -> مهور"}
-{"at":2272,"mark":"words","words":["51:0"],"why":"ترجي -> تؤخر"}
-{"at":2273,"mark":"words","words":["51:4"],"why":"تؤوي -> تضم"}
-{"at":2274,"mark":"phrase","why":"interpretation of clause"}
-{"at":2275,"mark":"words","words":["53:14","53:15"],"why":"ناظرين منتظرين, إناه وقت إدراكه"}
-{"at":2276,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2277,"mark":"words","words":["60:11"],"why":"نغرين -> نسلطن"}
-{"at":2278,"mark":"words","words":["70:7"],"why":"سديدا -> قصدا"}
-{"at":2279,"mark":"phrase","why":"referent الفرائض"}
-{"at":2280,"mark":"phrase","why":"interpretation"}
+{"at":2264,"mark":"phrase","why":"how many times the doubling is, about the whole phrase"}
+{"at":2265,"mark":"words","words":["32:9","32:15","32:18"],"why":"تخضعن تلن, مرض فجور, معروفا صحيحا"}
+{"at":2266,"mark":"words","words":["33:0"],"why":"قرن from القرار"}
+{"at":2267,"mark":"words","words":["38:7"],"why":"فرض -> أحل"}
+{"at":2268,"mark":"phrase","why":"paraphrase of clause"}
+{"at":2270,"mark":"words","words":["43:2"],"why":"يصلي -> يبارك"}
+{"at":2272,"mark":"words","words":["50:8"],"why":"أجور -> مهور"}
+{"at":2273,"mark":"words","words":["51:0"],"why":"ترجي -> تؤخر"}
+{"at":2274,"mark":"words","words":["51:4"],"why":"تؤوي -> تضم"}
+{"at":2275,"mark":"phrase","why":"interpretation of clause"}
+{"at":2276,"mark":"words","words":["53:14","53:15"],"why":"ناظرين منتظرين, إناه وقت إدراكه"}
+{"at":2277,"mark":"phrase","why":"paraphrase of clause"}
+{"at":2278,"mark":"words","words":["60:11"],"why":"نغرين -> نسلطن"}
+{"at":2279,"mark":"words","words":["70:7"],"why":"سديدا -> قصدا"}
+{"at":2280,"mark":"phrase","why":"referent الفرائض"}
 {"at":2281,"mark":"phrase","why":"interpretation"}
-{"at":2282,"mark":"words","words":["2:2"],"why":"يلج -> يدخل"}
-{"at":2283,"mark":"words","words":["2:13"],"why":"يعرج -> يصعد"}
-{"at":2284,"mark":"words","words":["3:13"],"why":"يعزب -> يبعد"}
-{"at":2285,"mark":"words","words":["3:15","3:16"],"why":"مثقال وزن, ذرة نملة"}
-{"at":2287,"mark":"words","words":["9:19"],"why":"كسفا -> قطعا"}
-{"at":2288,"mark":"words","words":["10:6"],"why":"أوبي -> سبحي"}
-{"at":2290,"mark":"words","words":["11:5"],"why":"السرد -> النسج"}
-{"at":2291,"mark":"words","words":["12:6"],"why":"أسلنا -> أذبنا"}
-{"at":2294,"mark":"words","words":["13:10"],"why":"راسيات -> ثوابت"}
-{"at":2296,"mark":"words","words":["14:14","14:15"],"why":"خر سقط, تبينت علمت"}
-{"at":2302,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2303,"mark":"words","words":["19:8"],"why":"أحاديث -> عظة"}
-{"at":2304,"mark":"words","words":["19:9"],"why":"مزقناهم -> فرقناهم"}
-{"at":2305,"mark":"phrase","why":"explanation of clause"}
-{"at":2306,"mark":"words","words":["23:10"],"why":"فزع -> خفف عنها الفزع"}
-{"at":2308,"mark":"words","words":["26:5"],"why":"يفتح -> يقضي"}
-{"at":2309,"mark":"words","words":["28:3"],"why":"كافة -> عامة"}
-{"at":2310,"mark":"phrase","why":"construction note"}
-{"at":2311,"mark":"words","words":["33:17"],"why":"أسروا -> أظهروا, أضداد"}
-{"at":2313,"mark":"words","words":["37:7"],"why":"زلفى -> قربى"}
-{"at":2314,"mark":"words","words":["37:16"],"why":"الضعف = الزيادة"}
-{"at":2315,"mark":"words","words":["45:6"],"why":"معشار -> عشر"}
-{"at":2316,"mark":"words","words":["45:13"],"why":"نكير -> إنكاري"}
-{"at":2317,"mark":"words","words":["46:7","46:8"],"why":"مثنى اثنين, فرادى واحدا"}
-{"at":2318,"mark":"words","words":["48:3"],"why":"يقذف -> يلقي"}
-{"at":2319,"mark":"phrase","why":"referent الشيطان"}
-{"at":2320,"mark":"phrase","why":"time of the clause"}
-{"at":2321,"mark":"phrase","why":"referent القبور"}
-{"at":2322,"mark":"words","words":["52:5"],"why":"التناوش -> تناول"}
-{"at":2323,"mark":"phrase","why":"referent of مكان بعيد"}
-{"at":2324,"mark":"words","words":["53:6"],"why":"الغيب -> الظن"}
-{"at":2325,"mark":"phrase","why":"interpretation of clause"}
-{"at":2326,"mark":"phrase","why":"referent غيث"}
-{"at":2327,"mark":"words","words":["3:2"],"why":"اذكروا -> احفظوا"}
-{"at":2328,"mark":"words","words":["8:1"],"why":"زين -> شبه"}
-{"at":2330,"mark":"words","words":["10:23"],"why":"يبور -> يبطل"}
-{"at":2331,"mark":"words","words":["12:22"],"why":"مواخر -> جواري"}
-{"at":2332,"mark":"words","words":["13:27"],"why":"قطمير defined"}
-{"at":2333,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2334,"mark":"phrase","why":"parable referent"}
+{"at":2282,"mark":"phrase","why":"interpretation"}
+{"at":2283,"mark":"words","words":["2:2"],"why":"يلج -> يدخل"}
+{"at":2284,"mark":"words","words":["2:13"],"why":"يعرج -> يصعد"}
+{"at":2285,"mark":"words","words":["3:13"],"why":"يعزب -> يبعد"}
+{"at":2286,"mark":"words","words":["3:15","3:16"],"why":"مثقال وزن, ذرة نملة"}
+{"at":2288,"mark":"words","words":["9:19"],"why":"كسفا -> قطعا"}
+{"at":2289,"mark":"words","words":["10:6"],"why":"أوبي -> سبحي"}
+{"at":2291,"mark":"words","words":["11:5"],"why":"السرد -> النسج"}
+{"at":2292,"mark":"words","words":["12:6"],"why":"أسلنا -> أذبنا"}
+{"at":2295,"mark":"words","words":["13:10"],"why":"راسيات -> ثوابت"}
+{"at":2297,"mark":"words","words":["14:14","14:15"],"why":"خر سقط, تبينت علمت"}
+{"at":2303,"mark":"phrase","why":"paraphrase of clause"}
+{"at":2304,"mark":"words","words":["19:8"],"why":"أحاديث -> عظة"}
+{"at":2305,"mark":"words","words":["19:9"],"why":"مزقناهم -> فرقناهم"}
+{"at":2306,"mark":"phrase","why":"explanation of clause"}
+{"at":2307,"mark":"words","words":["23:10"],"why":"فزع -> خفف عنها الفزع"}
+{"at":2309,"mark":"words","words":["26:5"],"why":"يفتح -> يقضي"}
+{"at":2310,"mark":"words","words":["28:3"],"why":"كافة -> عامة"}
+{"at":2311,"mark":"phrase","why":"construction note"}
+{"at":2312,"mark":"words","words":["33:17"],"why":"أسروا -> أظهروا, أضداد"}
+{"at":2314,"mark":"words","words":["37:7"],"why":"زلفى -> قربى"}
+{"at":2315,"mark":"words","words":["37:16"],"why":"الضعف = الزيادة"}
+{"at":2316,"mark":"words","words":["45:6"],"why":"معشار -> عشر"}
+{"at":2317,"mark":"words","words":["45:13"],"why":"نكير -> إنكاري"}
+{"at":2318,"mark":"words","words":["46:7","46:8"],"why":"مثنى اثنين, فرادى واحدا"}
+{"at":2319,"mark":"words","words":["48:3"],"why":"يقذف -> يلقي"}
+{"at":2320,"mark":"phrase","why":"referent الشيطان"}
+{"at":2321,"mark":"phrase","why":"time of the clause"}
+{"at":2322,"mark":"phrase","why":"referent القبور"}
+{"at":2323,"mark":"words","words":["52:5"],"why":"التناوش -> تناول"}
+{"at":2324,"mark":"phrase","why":"referent of مكان بعيد"}
+{"at":2325,"mark":"words","words":["53:6"],"why":"الغيب -> الظن"}
+{"at":2326,"mark":"phrase","why":"interpretation of clause"}
+{"at":2327,"mark":"phrase","why":"referent غيث"}
+{"at":2328,"mark":"words","words":["3:2"],"why":"اذكروا -> احفظوا"}
+{"at":2329,"mark":"words","words":["8:1"],"why":"زين -> شبه"}
+{"at":2331,"mark":"words","words":["10:23"],"why":"يبور -> يبطل"}
+{"at":2332,"mark":"words","words":["12:22"],"why":"مواخر -> جواري"}
+{"at":2333,"mark":"words","words":["13:27"],"why":"قطمير defined"}
+{"at":2334,"mark":"phrase","why":"paraphrase of clause"}
 {"at":2335,"mark":"phrase","why":"parable referent"}
 {"at":2336,"mark":"phrase","why":"parable referent"}
 {"at":2337,"mark":"phrase","why":"parable referent"}
-{"at":2338,"mark":"words","words":["24:9","24:11"],"why":"خلا سلف, نذير نبي"}
-{"at":2339,"mark":"words","words":["27:15","27:20"],"why":"جدد خطوط, غرابيب شديد السواد"}
-{"at":2340,"mark":"phrase","why":"construction note"}
-{"at":2341,"mark":"phrase","why":"idiom بين يديه"}
-{"at":2342,"mark":"words","words":["35:3"],"why":"المقامة = الإقامة"}
-{"at":2343,"mark":"phrase","why":"referent محمد or الشيب"}
-{"at":2344,"mark":"words","words":["43:12"],"why":"ينظرون -> ينتظرون"}
-{"at":2345,"mark":"words","words":["7:1"],"why":"حق -> وجب"}
-{"at":2346,"mark":"words","words":["8:9"],"why":"المقمح defined"}
-{"at":2347,"mark":"words","words":["9:4","9:7"],"why":"السد = الجبل"}
-{"at":2349,"mark":"words","words":["12:7"],"why":"آثار = ما استن به بعدهم"}
-{"at":2350,"mark":"words","words":["14:5"],"why":"عززنا -> قوينا"}
-{"at":2351,"mark":"words","words":["19:1"],"why":"الطائر = العمل والرزق"}
-{"at":2352,"mark":"words","words":["25:3"],"why":"اسمعون -> اشهدوا"}
-{"at":2353,"mark":"words","words":["36:3"],"why":"الأزواج -> الأجناس"}
-{"at":2354,"mark":"words","words":["37:8"],"why":"مظلمون -> داخلون في الظلام"}
-{"at":2355,"mark":"words","words":["38:2"],"why":"مستقر -> موضع تنتهي إليه"}
-{"at":2357,"mark":"phrase","why":"brief clause note"}
-{"at":2358,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2359,"mark":"words","words":["40:14"],"why":"يسبحون -> يجرون"}
-{"at":2360,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2365,"mark":"words","words":["55:6"],"why":"فاكهون discussed"}
-{"at":2366,"mark":"words","words":["56:3"],"why":"ظلال جمع ظل"}
-{"at":2368,"mark":"words","words":["57:5"],"why":"يدعون -> يتمنون"}
-{"at":2369,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2370,"mark":"words","words":["59:0"],"why":"امتازوا -> تميزوا"}
-{"at":2371,"mark":"words","words":["60:1"],"why":"أعهد -> آمر أوصي"}
-{"at":2372,"mark":"words","words":["62:3"],"why":"جبلا -> خلقا"}
-{"at":2373,"mark":"words","words":["66:2"],"why":"المطموس defined"}
-{"at":2374,"mark":"phrase","why":"purpose note"}
-{"at":2375,"mark":"words","words":["66:7"],"why":"أنى -> كيف"}
-{"at":2376,"mark":"words","words":["67:4"],"why":"مكانة = مكان"}
-{"at":2377,"mark":"words","words":["68:2"],"why":"ننكسه -> نرده إلى أرذل العمر"}
-{"at":2378,"mark":"words","words":["70:3"],"why":"حيا -> مؤمنا عاقلا"}
-{"at":2379,"mark":"words","words":["71:7"],"why":"أيدي = القدرة والقوة"}
-{"at":2380,"mark":"words","words":["72:3"],"why":"ركوب -> ما يركبون"}
-{"at":2381,"mark":"words","words":["78:10"],"why":"رميم -> بالية"}
-{"at":2382,"mark":"phrase","why":"referent الزنود"}
-{"at":2384,"mark":"words","words":["8:1"],"why":"يسمعون -> يتسمعون"}
-{"at":2385,"mark":"phrase","why":"referent ملائكة"}
-{"at":2387,"mark":"words","words":["9:3"],"why":"واصب -> دائم"}
-{"at":2389,"mark":"words","words":["10:5","10:6"],"why":"شهاب كوكب, ثاقب مضيء"}
-{"at":2391,"mark":"words","words":["11:11"],"why":"لازب -> لاصق لازم"}
-{"at":2392,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2393,"mark":"words","words":["14:3"],"why":"يستسخرون -> يسخرون"}
-{"at":2394,"mark":"words","words":["22:3"],"why":"أزواج -> أشكال"}
-{"at":2395,"mark":"phrase","why":"idiom عن اليمين"}
-{"at":2396,"mark":"words","words":["47:2"],"why":"غول defined"}
-{"at":2397,"mark":"words","words":["47:6"],"why":"ينزفون, نزف الرجل"}
-{"at":2398,"mark":"words","words":["48:1"],"why":"قاصرات, أصل القصر الحبس"}
-{"at":2400,"mark":"words","words":["49:2"],"why":"مكنون -> مصون"}
-{"at":2401,"mark":"words","words":["51:6"],"why":"قرين -> صاحب"}
-{"at":2402,"mark":"words","words":["53:6"],"why":"مدينون -> مجزيون"}
-{"at":2403,"mark":"words","words":["55:3"],"why":"سواء -> وسط"}
-{"at":2404,"mark":"words","words":["56:4"],"why":"تردين -> تهلكني"}
-{"at":2405,"mark":"words","words":["57:5"],"why":"المحضرين في النار"}
-{"at":2406,"mark":"words","words":["62:2"],"why":"نزل -> رزق"}
-{"at":2407,"mark":"words","words":["63:2"],"why":"فتنة -> عذاب"}
-{"at":2409,"mark":"words","words":["67:4","67:6"],"why":"شوب خلط, حميم ماء حار"}
-{"at":2410,"mark":"words","words":["69:1"],"why":"ألفوا -> وجدوا"}
-{"at":2411,"mark":"words","words":["70:3"],"why":"يهرعون -> يسرعون"}
-{"at":2412,"mark":"phrase","why":"ellipsis, ذكرا حسنا"}
-{"at":2413,"mark":"words","words":["78:3"],"why":"الآخرين -> الباقين"}
-{"at":2414,"mark":"unclear","why":"refers to other book"}
-{"at":2415,"mark":"words","words":["93:0"],"why":"راغ -> مال"}
-{"at":2416,"mark":"words","words":["94:2"],"why":"يزفون -> يسرعون"}
-{"at":2417,"mark":"words","words":["97:6"],"why":"الجحيم -> الجمر"}
-{"at":2418,"mark":"words","words":["102:3"],"why":"السعي -> ينصرف معه ويعينه"}
-{"at":2419,"mark":"phrase","why":"tense note on clause"}
-{"at":2420,"mark":"words","words":["103:1"],"why":"أسلما -> استسلما"}
-{"at":2421,"mark":"words","words":["103:2","103:3"],"why":"تله صرعه, جبين defined"}
-{"at":2422,"mark":"words","words":["105:1"],"why":"صدقت -> حققت"}
-{"at":2423,"mark":"words","words":["106:3"],"why":"البلاء -> الاختبار"}
-{"at":2424,"mark":"words","words":["107:1"],"why":"ذبح اسم ما ذبح"}
-{"at":2425,"mark":"words","words":["125:1"],"why":"بعل -> رب"}
-{"at":2426,"mark":"words","words":["140:3","140:4"],"why":"الفلك السفينة, المشحون المملوءة"}
-{"at":2428,"mark":"words","words":["141:3"],"why":"المدحضين -> المقروعين"}
-{"at":2429,"mark":"words","words":["142:3"],"why":"مليم -> مذنب"}
-{"at":2430,"mark":"words","words":["143:4"],"why":"المسبحين -> المصلين"}
-{"at":2436,"mark":"words","words":["156:2"],"why":"سلطان -> حجة"}
-{"at":2437,"mark":"phrase","why":"interpretation of clause"}
-{"at":2438,"mark":"phrase","why":"referents"}
-{"at":2439,"mark":"words","words":["162:3"],"why":"فاتنين -> مضلين"}
-{"at":2440,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2441,"mark":"phrase","why":"speaker note"}
-{"at":2442,"mark":"words","words":["166:2"],"why":"المسبحون -> المصلون"}
-{"at":2443,"mark":"phrase","why":"referent أهل مكة"}
-{"at":2444,"mark":"phrase","why":"referent محمد"}
-{"at":2445,"mark":"words","words":["1:3"],"why":"الذكر -> الشرف"}
-{"at":2447,"mark":"words","words":["3:9"],"why":"مناص -> مهرب"}
-{"at":2449,"mark":"words","words":["10:9"],"why":"الأسباب -> أبواب السماء"}
-{"at":2450,"mark":"words","words":["12:7"],"why":"الأوتاد discussed"}
-{"at":2452,"mark":"phrase","why":"referent"}
-{"at":2453,"mark":"words","words":["15:9"],"why":"فواق defined"}
-{"at":2454,"mark":"words","words":["16:4"],"why":"القط = الصحيفة"}
-{"at":2455,"mark":"words","words":["17:10"],"why":"أواب -> رجاع"}
-{"at":2456,"mark":"phrase","why":"referent of phrase"}
-{"at":2457,"mark":"words","words":["21:5"],"why":"تسوروا -> صعدوا"}
-{"at":2458,"mark":"words","words":["22:18"],"why":"تشطط -> تجر"}
-{"at":2459,"mark":"words","words":["22:21","22:22"],"why":"سواء قصد, الصراط الطريق"}
-{"at":2460,"mark":"words","words":["23:11"],"why":"أكفلنيها -> ضمها إلي"}
-{"at":2461,"mark":"words","words":["23:12","23:14"],"why":"عزني غلبني, الخطاب القول"}
-{"at":2462,"mark":"phrase","why":"construction note"}
-{"at":2464,"mark":"words","words":["25:6"],"why":"زلفى -> قربة"}
-{"at":2465,"mark":"words","words":["31:4"],"why":"الصافن defined"}
-{"at":2466,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2467,"mark":"phrase","why":"referent of جسدا"}
-{"at":2469,"mark":"words","words":["36:7"],"why":"أصاب -> أراد"}
-{"at":2473,"mark":"words","words":["42:0"],"why":"اركض -> اضرب"}
-{"at":2478,"mark":"words","words":["58:2"],"why":"شكله -> نحوه"}
-{"at":2480,"mark":"words","words":["61:3"],"why":"قدم -> سن"}
-{"at":2481,"mark":"words","words":["63:1"],"why":"سخريا from سخر"}
-{"at":2482,"mark":"words","words":["4:6"],"why":"اصطفى -> اختار"}
-{"at":2483,"mark":"words","words":["5:4"],"why":"يكور, أصل التكوير"}
-{"at":2484,"mark":"words","words":["6:13"],"why":"أزواج -> أصناف"}
-{"at":2485,"mark":"phrase","why":"stages referent"}
-{"at":2486,"mark":"phrase","why":"referent of three darknesses"}
-{"at":2488,"mark":"words","words":["9:3"],"why":"آناء -> ساعات"}
-{"at":2489,"mark":"words","words":["21:8","21:9"],"why":"سلكه أدخله, ينابيع عيون"}
-{"at":2490,"mark":"words","words":["21:19"],"why":"يهيج -> ييبس"}
-{"at":2491,"mark":"words","words":["21:24"],"why":"حطام = رفات"}
-{"at":2492,"mark":"words","words":["23:5"],"why":"متشابه defined"}
-{"at":2494,"mark":"phrase","why":"interpretation of clause"}
-{"at":2495,"mark":"words","words":["29:6"],"why":"متشاكسون -> مختلفون"}
-{"at":2496,"mark":"words","words":["29:8"],"why":"سلما = سلم إليه"}
-{"at":2497,"mark":"phrase","why":"referent النبي"}
-{"at":2498,"mark":"phrase","why":"referent أصحابه"}
-{"at":2499,"mark":"phrase","why":"interpretation of clause"}
-{"at":2500,"mark":"words","words":["61:4"],"why":"مفازة -> منجاة"}
-{"at":2501,"mark":"words","words":["63:1"],"why":"مقاليد -> مفاتيح, واحدها إقليد"}
-{"at":2502,"mark":"words","words":["68:3"],"why":"صعق -> ماتوا"}
-{"at":2503,"mark":"phrase","why":"referent الشهداء"}
-{"at":2504,"mark":"words","words":["69:0"],"why":"أشرقت -> أضاءت"}
-{"at":2505,"mark":"phrase","why":"referent أرض الجنة"}
-{"at":2506,"mark":"words","words":["74:8"],"why":"نتبوأ -> ننزل"}
-{"at":2508,"mark":"words","words":["4:10"],"why":"تقلب -> تصرف"}
-{"at":2509,"mark":"words","words":["5:11"],"why":"ليأخذوه -> ليهلكوه"}
-{"at":2510,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2511,"mark":"unclear","why":"gloss cut off"}
-{"at":2512,"mark":"words","words":["12:6"],"why":"كفرتم -> كذبتم"}
-{"at":2513,"mark":"words","words":["12:10"],"why":"تؤمنوا -> تصدقوا"}
-{"at":2514,"mark":"words","words":["15:5"],"why":"الروح -> الوحي"}
-{"at":2516,"mark":"words","words":["19:1"],"why":"خائنة = خيانة"}
-{"at":2517,"mark":"words","words":["32:5"],"why":"التناد -> يتنادى الناس"}
-{"at":2518,"mark":"words","words":["36:8","37:0"],"why":"أسباب -> أبواب"}
-{"at":2519,"mark":"words","words":["37:22"],"why":"تباب -> بطلان"}
-{"at":2520,"mark":"words","words":["40:22"],"why":"حساب -> تقدير"}
-{"at":2521,"mark":"phrase","why":"referent الملائكة"}
-{"at":2522,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2524,"mark":"words","words":["75:3"],"why":"تفرحون -> تبطرون"}
-{"at":2525,"mark":"phrase","why":"referent of حاجة"}
-{"at":2526,"mark":"words","words":["83:4"],"why":"فرحوا -> رضوا"}
-{"at":2527,"mark":"phrase","why":"interpretation of clause"}
-{"at":2528,"mark":"words","words":["5:9"],"why":"وقر -> صمم"}
-{"at":2529,"mark":"words","words":["10:9"],"why":"أقوات جمع قوت"}
-{"at":2530,"mark":"phrase","why":"interpretation of phrase"}
-{"at":2531,"mark":"words","words":["11:1"],"why":"استوى -> عمد"}
-{"at":2532,"mark":"words","words":["12:0"],"why":"قضاهن -> صنعهن"}
-{"at":2533,"mark":"phrase","why":"interpretation of clause"}
-{"at":2534,"mark":"words","words":["16:3"],"why":"صرصر -> شديدة"}
-{"at":2535,"mark":"words","words":["16:6"],"why":"نحسات -> مشئومات"}
-{"at":2536,"mark":"words","words":["17:2"],"why":"هديناهم -> دعوناهم"}
-{"at":2537,"mark":"words","words":["17:10"],"why":"الهون -> الهوان"}
-{"at":2540,"mark":"words","words":["26:7"],"why":"الغوا -> الغطوا"}
-{"at":2541,"mark":"phrase","why":"referents"}
-{"at":2542,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2543,"mark":"words","words":["32:0"],"why":"نزل -> رزق"}
-{"at":2546,"mark":"phrase","why":"interpretation of clause"}
-{"at":2547,"mark":"phrase","why":"interpretation of clause"}
-{"at":2548,"mark":"words","words":["44:5"],"why":"لولا → هلا"}
-{"at":2549,"mark":"phrase","why":"idiom of whole phrase"}
-{"at":2551,"mark":"words","words":["47:23"],"why":"آذناك → أعلمناك"}
-{"at":2552,"mark":"phrase","why":"clause paraphrase"}
-{"at":2553,"mark":"words","words":["51:12"],"why":"عريض → كثير"}
-{"at":2554,"mark":"phrase","why":"referents per Mujahid"}
-{"at":2555,"mark":"words","words":["54:3"],"why":"مرية → شك"}
-{"at":2557,"mark":"phrase","why":"construction note and referent"}
-{"at":2558,"mark":"phrase","why":"referent الإناث"}
-{"at":2559,"mark":"phrase","why":"clause paraphrase"}
-{"at":2560,"mark":"words","words":["11:11"],"why":"يذرؤكم → يخلقكم"}
-{"at":2561,"mark":"phrase","why":"construction note on مثل"}
-{"at":2562,"mark":"words","words":["12:1"],"why":"مقاليد → مفاتيح, واحدها"}
-{"at":2563,"mark":"words","words":["17:5"],"why":"الميزان → العدل"}
-{"at":2564,"mark":"words","words":["18:8"],"why":"مشفقون → خائفون"}
-{"at":2565,"mark":"words","words":["20:3"],"why":"حرث → عمل"}
-{"at":2566,"mark":"phrase","why":"clause paraphrase"}
-{"at":2567,"mark":"phrase","why":"clause paraphrase"}
-{"at":2568,"mark":"phrase","why":"referent and construction"}
-{"at":2569,"mark":"words","words":["21:3"],"why":"شرعوا → ابتدعوا"}
-{"at":2570,"mark":"phrase","why":"explains كلمة الفصل together"}
-{"at":2571,"mark":"phrase","why":"adds في الدنيا"}
-{"at":2572,"mark":"phrase","why":"clause paraphrase"}
-{"at":2573,"mark":"words","words":["23:19"],"why":"يقترف → يكتسب"}
-{"at":2574,"mark":"words","words":["26:0"],"why":"يستجيب → يجيب"}
-{"at":2575,"mark":"words","words":["29:6"],"why":"بث → نشر"}
-{"at":2576,"mark":"phrase","why":"referent السفن"}
-{"at":2578,"mark":"words","words":["33:5"],"why":"رواكد → سواكن"}
-{"at":2580,"mark":"phrase","why":"clause paraphrase"}
-{"at":2581,"mark":"phrase","why":"paraphrase of phrase"}
-{"at":2582,"mark":"words","words":["50:1"],"why":"يزوجهم with root note زوجت"}
-{"at":2583,"mark":"phrase","why":"adds في المنام"}
-{"at":2584,"mark":"phrase","why":"referent example"}
-{"at":2585,"mark":"phrase","why":"referent ملكا and paraphrase"}
-{"at":2586,"mark":"phrase","why":"أم الكتاب together"}
-{"at":2587,"mark":"words","words":["5:0","5:3"],"why":"نضرب → نمسك, صفحا → إعراضا"}
-{"at":2588,"mark":"phrase","why":"grammar note"}
-{"at":2589,"mark":"words","words":["13:19"],"why":"مقرنين → مطيقين"}
-{"at":2590,"mark":"words","words":["15:4"],"why":"جزءا → نصيبا"}
-{"at":2591,"mark":"phrase","why":"paraphrase"}
-{"at":2592,"mark":"words","words":["18:1"],"why":"ينشأ → ربي"}
-{"at":2594,"mark":"phrase","why":"adds للحجة"}
-{"at":2595,"mark":"words","words":["19:4"],"why":"عباد → عبيد"}
-{"at":2596,"mark":"words","words":["22:6"],"why":"أمة → دين"}
-{"at":2597,"mark":"words","words":["22:6"],"why":"أمة → دين"}
-{"at":2598,"mark":"phrase","why":"referent"}
-{"at":2599,"mark":"phrase","why":"paraphrase"}
-{"at":2601,"mark":"words","words":["33:16"],"why":"يظهرون → يعلون"}
-{"at":2603,"mark":"words","words":["36:1"],"why":"يعش → يظلم بصره"}
-{"at":2604,"mark":"words","words":["44:1"],"why":"ذكر → شرف"}
-{"at":2605,"mark":"phrase","why":"adds object"}
-{"at":2606,"mark":"phrase","why":"paraphrase and referent"}
-{"at":2607,"mark":"words","words":["52:0"],"why":"أم → بل"}
-{"at":2608,"mark":"words","words":["55:1"],"why":"آسفونا → أغضبونا"}
-{"at":2609,"mark":"words","words":["56:1"],"why":"سلفا → قوما تقدموا"}
-{"at":2611,"mark":"words","words":["57:8"],"why":"يصدون → يضجون"}
-{"at":2612,"mark":"phrase","why":"referent of clause"}
-{"at":2615,"mark":"words","words":["75:5"],"why":"مبلسون → يائسون"}
-{"at":2616,"mark":"words","words":["79:1"],"why":"أبرموا → أحكموه"}
-{"at":2617,"mark":"words","words":["81:7"],"why":"العابدين glossed, root عبد"}
-{"at":2618,"mark":"words","words":["89:0"],"why":"اصفح → أعرض"}
-{"at":2620,"mark":"words","words":["10:4"],"why":"دخان → جدب"}
-{"at":2621,"mark":"phrase","why":"adds destination"}
-{"at":2622,"mark":"phrase","why":"referent يوم بدر"}
-{"at":2623,"mark":"words","words":["20:5"],"why":"ترجمون → تقتلون"}
-{"at":2624,"mark":"phrase","why":"paraphrase"}
-{"at":2625,"mark":"words","words":["24:2"],"why":"رهوا → ساكنا"}
-{"at":2626,"mark":"unclear","why":"refers to other book"}
-{"at":2627,"mark":"words","words":["33:5","33:6"],"why":"بلاء → نعم, مبين → بينة"}
-{"at":2628,"mark":"words","words":["35:7"],"why":"منشرين → محيين"}
-{"at":2629,"mark":"words","words":["41:3","41:5"],"why":"مولى → ولي"}
-{"at":2630,"mark":"words","words":["44:1"],"why":"الأثيم → الفاجر"}
-{"at":2633,"mark":"words","words":["47:1"],"why":"اعتلوه → ردوه بالعنف"}
-{"at":2634,"mark":"words","words":["47:3"],"why":"سواء → وسط"}
-{"at":2636,"mark":"words","words":["54:1"],"why":"زوجناهم → قرناهم"}
-{"at":2637,"mark":"unclear","why":"refers to other book"}
-{"at":2639,"mark":"words","words":["59:2"],"why":"مرتقبون → منتظرون"}
-{"at":2640,"mark":"words","words":["10:1"],"why":"وراء → أمام"}
-{"at":2641,"mark":"words","words":["18:3"],"why":"شريعة → ملة"}
-{"at":2642,"mark":"words","words":["21:3"],"why":"اجترحوا → اكتسبوا"}
-{"at":2643,"mark":"words","words":["24:11"],"why":"الدهر defined"}
-{"at":2644,"mark":"words","words":["28:3"],"why":"جاثية → باركة على الركب"}
-{"at":2645,"mark":"words","words":["28:8"],"why":"كتابها → حسابها"}
-{"at":2646,"mark":"phrase","why":"explains figurative clause"}
-{"at":2647,"mark":"words","words":["29:7"],"why":"نستنسخ → نكتب"}
-{"at":2648,"mark":"phrase","why":"clause paraphrase"}
-{"at":2649,"mark":"phrase","why":"compares ayah, clause sense"}
-{"at":2650,"mark":"words","words":["34:2"],"why":"ننساكم → نترككم"}
-{"at":2651,"mark":"words","words":["4:23"],"why":"أثارة → بقية"}
-{"at":2652,"mark":"words","words":["9:3"],"why":"بدعا → بدءا"}
-{"at":2653,"mark":"words","words":["15:6"],"why":"كرها → مشقة"}
-{"at":2654,"mark":"words","words":["15:8"],"why":"كرها → مشقة"}
-{"at":2655,"mark":"unclear","why":"refers back"}
-{"at":2656,"mark":"words","words":["15:22"],"why":"أوزعني → ألهمني"}
-{"at":2657,"mark":"words","words":["21:6"],"why":"أحقاف, واحدها حقف"}
-{"at":2658,"mark":"words","words":["22:2"],"why":"تأفكنا → تصرفنا"}
-{"at":2659,"mark":"words","words":["24:2"],"why":"العارض: السحاب"}
-{"at":2660,"mark":"words","words":["26:3"],"why":"note on particle إن"}
-{"at":2661,"mark":"phrase","why":"clause paraphrase"}
-{"at":2662,"mark":"words","words":["29:13"],"why":"قضي → فرغ"}
-{"at":2663,"mark":"words","words":["1:6"],"why":"أضل → أبطل"}
-{"at":2664,"mark":"words","words":["2:13"],"why":"كفر → ستر"}
-{"at":2665,"mark":"words","words":["2:17"],"why":"بال → حال"}
-{"at":2666,"mark":"words","words":["4:19"],"why":"أوزار → سلاح"}
-{"at":2667,"mark":"words","words":["6:2"],"why":"عرفها → بينها/طيبها"}
-{"at":2668,"mark":"words","words":["8:2"],"why":"تعس root note"}
-{"at":2669,"mark":"words","words":["11:3"],"why":"مولى → ولي"}
-{"at":2670,"mark":"words","words":["11:9"],"why":"مولى → ولي"}
-{"at":2671,"mark":"words","words":["12:20"],"why":"مثوى → منزل"}
-{"at":2672,"mark":"phrase","why":"construction note"}
-{"at":2673,"mark":"words","words":["15:10"],"why":"آسن → متغير"}
-{"at":2674,"mark":"words","words":["15:20"],"why":"لذة → لذيذة"}
-{"at":2675,"mark":"phrase","why":"note on clause"}
-{"at":2676,"mark":"words","words":["18:9"],"why":"أشراط → علامات"}
-{"at":2677,"mark":"phrase","why":"clause paraphrase"}
-{"at":2678,"mark":"unclear","why":"refers to other book"}
-{"at":2679,"mark":"phrase","why":"idiom of threat"}
-{"at":2680,"mark":"words","words":["25:12"],"why":"سول → زين"}
-{"at":2681,"mark":"words","words":["25:14"],"why":"أملى → أطال الأمل"}
-{"at":2682,"mark":"words","words":["30:7"],"why":"لحن → نحو"}
-{"at":2683,"mark":"words","words":["35:1"],"why":"تهنوا → تضعفوا"}
-{"at":2684,"mark":"words","words":["35:4"],"why":"السلم → الصلح"}
-{"at":2685,"mark":"words","words":["35:10"],"why":"يتركم → ينقصكم"}
-{"at":2686,"mark":"words","words":["37:2"],"why":"يحفكم → يلح"}
-{"at":2688,"mark":"words","words":["1:1","1:3"],"why":"فتح → قضاء"}
-{"at":2689,"mark":"words","words":["4:3"],"why":"السكينة → السكون"}
-{"at":2691,"mark":"words","words":["12:19"],"why":"بور → هلكى"}
-{"at":2692,"mark":"words","words":["17:3"],"why":"حرج → إثم"}
-{"at":2693,"mark":"words","words":["18:16"],"why":"أثابهم → جازاهم"}
-{"at":2694,"mark":"phrase","why":"clause paraphrase"}
-{"at":2695,"mark":"phrase","why":"referent مكة"}
-{"at":2696,"mark":"words","words":["25:8"],"why":"معكوفا → محبوسا"}
-{"at":2697,"mark":"words","words":["25:11"],"why":"محله → منحره"}
-{"at":2698,"mark":"unclear","why":"refers to other book"}
-{"at":2699,"mark":"phrase","why":"referent"}
-{"at":2700,"mark":"words","words":["29:25"],"why":"مثل → صفة"}
-{"at":2703,"mark":"words","words":["29:38"],"why":"سوق جمع ساق"}
-{"at":2704,"mark":"phrase","why":"idiom"}
-{"at":2705,"mark":"phrase","why":"clause paraphrase"}
-{"at":2706,"mark":"phrase","why":"grammar note لئلا"}
-{"at":2707,"mark":"words","words":["3:9"],"why":"امتحن → أخلص"}
-{"at":2708,"mark":"words","words":["4:5"],"why":"حجرات واحدها حجرة"}
-{"at":2709,"mark":"words","words":["7:11"],"why":"عنتم from العنت"}
-{"at":2710,"mark":"words","words":["9:16"],"why":"تفيء → ترجع"}
-{"at":2712,"mark":"words","words":["11:23"],"why":"تلمزوا → تعيبوا"}
-{"at":2713,"mark":"words","words":["11:26","11:27"],"why":"تنابزوا → تتداعوا, ألقاب = أنباز"}
-{"at":2715,"mark":"words","words":["14:8"],"why":"أسلمنا → استسلمنا"}
-{"at":2716,"mark":"words","words":["14:19"],"why":"يلتكم → ينقصكم"}
-{"at":2717,"mark":"phrase","why":"referent and sense of clause"}
-{"at":2718,"mark":"phrase","why":"clause paraphrase"}
-{"at":2719,"mark":"words","words":["5:8"],"why":"مريج → مختلط"}
-{"at":2720,"mark":"words","words":["6:11"],"why":"فروج → صدوع"}
-{"at":2721,"mark":"words","words":["7:9","7:10"],"why":"زوج → جنس, بهيج → حسن"}
-{"at":2722,"mark":"phrase","why":"grammar of construct"}
-{"at":2723,"mark":"words","words":["10:1"],"why":"باسقات → طوالا"}
-{"at":2724,"mark":"words","words":["10:4"],"why":"نضيد → منضود"}
-{"at":2725,"mark":"phrase","why":"clause paraphrase"}
-{"at":2726,"mark":"words","words":["15:6"],"why":"لبس → شك"}
-{"at":2727,"mark":"phrase","why":"referent البعث"}
-{"at":2728,"mark":"words","words":["16:13"],"why":"الوريد defined"}
-{"at":2729,"mark":"phrase","why":"paraphrase and referent"}
-{"at":2730,"mark":"words","words":["17:7"],"why":"قعيد بمعنى قاعد"}
-{"at":2731,"mark":"words","words":["22:11"],"why":"حديد → حاد"}
-{"at":2732,"mark":"unclear","why":"refers to other book"}
-{"at":2733,"mark":"words","words":["31:0"],"why":"أزلفت → أدنيت"}
-{"at":2734,"mark":"words","words":["36:9"],"why":"نقبوا → طافوا"}
-{"at":2735,"mark":"phrase","why":"clause paraphrase"}
-{"at":2736,"mark":"words","words":["37:7"],"why":"قلب → فهم وعقل"}
-{"at":2737,"mark":"phrase","why":"clause paraphrase"}
-{"at":2738,"mark":"phrase","why":"referent of place"}
-{"at":2739,"mark":"phrase","why":"referent of day"}
-{"at":2740,"mark":"words","words":["45:7"],"why":"جبار → مسلط"}
-{"at":2741,"mark":"words","words":["1:0"],"why":"الذاريات الرياح, root ذرت"}
-{"at":2742,"mark":"phrase","why":"referent السحاب"}
-{"at":2743,"mark":"phrase","why":"referent and paraphrase"}
-{"at":2744,"mark":"phrase","why":"referent الملائكة"}
-{"at":2745,"mark":"words","words":["6:1"],"why":"الدين → الجزاء, دنته"}
-{"at":2746,"mark":"words","words":["7:2"],"why":"الحبك → الطرائق"}
-{"at":2747,"mark":"words","words":["9:0","9:3"],"why":"يؤفك/أفك → يصرف/حرم"}
-{"at":2748,"mark":"words","words":["10:0","10:1"],"why":"قتل → لعن, الخراصون → الكذابون"}
-{"at":2750,"mark":"words","words":["14:1"],"why":"فتنتكم → عذابكم"}
-{"at":2751,"mark":"phrase","why":"adds في الدنيا"}
-{"at":2753,"mark":"words","words":["18:2"],"why":"يستغفرون → يصلون"}
-{"at":2754,"mark":"phrase","why":"referent الطواف"}
-{"at":2756,"mark":"words","words":["26:0"],"why":"راغ → عدل في خفية"}
-{"at":2759,"mark":"phrase","why":"adds إذا كبر"}
-{"at":2760,"mark":"words","words":["29:3"],"why":"صرة → صيحة"}
-{"at":2761,"mark":"words","words":["29:4"],"why":"صكت → ضربت"}
-{"at":2762,"mark":"phrase","why":"supplies elided verb"}
-{"at":2763,"mark":"phrase","why":"referent الآجر"}
-{"at":2765,"mark":"words","words":["39:1"],"why":"ركنه = جانبه"}
-{"at":2766,"mark":"words","words":["40:6"],"why":"مليم → مذنب"}
-{"at":2767,"mark":"phrase","why":"clause paraphrase"}
-{"at":2768,"mark":"words","words":["47:2"],"why":"أيد → قوة"}
-{"at":2769,"mark":"words","words":["47:4"],"why":"موسعون → قادرون"}
-{"at":2770,"mark":"words","words":["49:4"],"why":"زوجين → ضدين"}
-{"at":2771,"mark":"words","words":["56:5"],"why":"يعبدون → يوحدون"}
-{"at":2772,"mark":"phrase","why":"clause paraphrase"}
-{"at":2773,"mark":"phrase","why":"clause paraphrase"}
-{"at":2777,"mark":"words","words":["2:1"],"why":"مسطور → مكتوب"}
-{"at":2778,"mark":"phrase","why":"referent الصحائف"}
-{"at":2779,"mark":"phrase","why":"referent"}
-{"at":2780,"mark":"phrase","why":"referent السماء"}
-{"at":2781,"mark":"words","words":["6:1"],"why":"المسجور → المملوء"}
-{"at":2782,"mark":"words","words":["9:1"],"why":"تمور → تدور"}
-{"at":2783,"mark":"phrase","why":"adds عن وجه الأرض"}
-{"at":2784,"mark":"words","words":["13:1","13:5"],"why":"يدعون دعا → يدفعون, root دععته"}
-{"at":2785,"mark":"words","words":["18:0"],"why":"فاكهين → ناعمين"}
-{"at":2786,"mark":"words","words":["21:9"],"why":"ألتناهم → نقصناهم"}
-{"at":2787,"mark":"words","words":["23:0"],"why":"يتنازعون → يتعاطون"}
-{"at":2788,"mark":"phrase","why":"clause paraphrase"}
-{"at":2789,"mark":"words","words":["26:6"],"why":"مشفقين → خائفين"}
-{"at":2790,"mark":"phrase","why":"construction note"}
-{"at":2791,"mark":"words","words":["30:5","30:6"],"why":"ريب → حوادث, المنون → الدهر"}
-{"at":2793,"mark":"words","words":["38:2"],"why":"سلم → درج"}
-{"at":2794,"mark":"unclear","why":"refers back"}
-{"at":2795,"mark":"words","words":["44:8"],"why":"مركوم → ركام بعضه على بعض"}
-{"at":2797,"mark":"phrase","why":"referents of oath"}
-{"at":2798,"mark":"phrase","why":"referent جبريل, rest other ayat"}
-{"at":2799,"mark":"phrase","why":"adds source"}
-{"at":2800,"mark":"phrase","why":"interpretive note"}
-{"at":2801,"mark":"words","words":["12:0"],"why":"تمارونه → تجادلونه"}
-{"at":2802,"mark":"phrase","why":"adds من أمر الله"}
-{"at":2803,"mark":"words","words":["17:1"],"why":"زاغ → عدل"}
-{"at":2804,"mark":"words","words":["17:4"],"why":"طغى → زاد"}
-{"at":2805,"mark":"phrase","why":"paraphrase of passage"}
-{"at":2806,"mark":"words","words":["22:3"],"why":"ضيزى → جائرة"}
-{"at":2807,"mark":"words","words":["23:12"],"why":"سلطان → حجة"}
-{"at":2809,"mark":"words","words":["34:2"],"why":"أكدى → قطع"}
-{"at":2810,"mark":"phrase","why":"clause paraphrase"}
-{"at":2811,"mark":"words","words":["37:2"],"why":"وفى → بلغ"}
-{"at":2812,"mark":"words","words":["39:5"],"why":"سعى → عمل"}
-{"at":2813,"mark":"words","words":["40:1"],"why":"سعيه → عمله"}
-{"at":2814,"mark":"words","words":["40:3"],"why":"يرى → يعلم"}
-{"at":2815,"mark":"phrase","why":"grammar note"}
-{"at":2816,"mark":"words","words":["46:3"],"why":"تمنى → تقدر"}
-{"at":2817,"mark":"phrase","why":"النشأة الأخرى together"}
-{"at":2818,"mark":"words","words":["48:3"],"why":"أقنى → أعطى ما يقتنى"}
-{"at":2819,"mark":"words","words":["49:3"],"why":"الشعرى defined as star"}
-{"at":2822,"mark":"phrase","why":"adds what covered"}
-{"at":2823,"mark":"phrase","why":"referent"}
-{"at":2824,"mark":"phrase","why":"referent"}
-{"at":2825,"mark":"words","words":["57:0","57:1"],"why":"أزفت → قربت, الآزفة → القيامة"}
-{"at":2826,"mark":"phrase","why":"clause paraphrase"}
-{"at":2827,"mark":"words","words":["61:1"],"why":"سامدون → لاهون"}
-{"at":2828,"mark":"words","words":["1:0"],"why":"اقتربت → قربت"}
-{"at":2829,"mark":"words","words":["2:6"],"why":"مستمر → شديد"}
-{"at":2830,"mark":"words","words":["4:6"],"why":"مزدجر → متعظ"}
-{"at":2831,"mark":"words","words":["6:7"],"why":"نكر → منكر"}
-{"at":2832,"mark":"words","words":["8:0"],"why":"مهطعين → مسرعين"}
-{"at":2834,"mark":"words","words":["11:4"],"why":"منهمر → كثير سريع الانصباب"}
-{"at":2835,"mark":"phrase","why":"clause explanation"}
-{"at":2837,"mark":"phrase","why":"idiom بأعيننا"}
-{"at":2838,"mark":"phrase","why":"referent"}
-{"at":2841,"mark":"words","words":["19:7"],"why":"نحس → شؤم"}
-{"at":2843,"mark":"words","words":["20:0"],"why":"تنزع → تقلع"}
-{"at":2844,"mark":"phrase","why":"whole phrase أصول نخل"}
-{"at":2846,"mark":"words","words":["24:9"],"why":"سعر → جنون"}
-{"at":2848,"mark":"words","words":["27:1"],"why":"مرسلو → مخرجو"}
-{"at":2849,"mark":"unclear","why":"no gloss"}
-{"at":2850,"mark":"phrase","why":"clause explanation"}
-{"at":2851,"mark":"words","words":["28:6"],"why":"شرب → حظ"}
-{"at":2855,"mark":"words","words":["31:6","31:7"],"why":"هشيم and محتظر each defined"}
-{"at":2856,"mark":"words","words":["36:3"],"why":"تماروا → شكوا"}
-{"at":2857,"mark":"phrase","why":"clause paraphrase"}
-{"at":2858,"mark":"phrase","why":"adds من العذاب"}
-{"at":2859,"mark":"words","words":["43:8"],"why":"الزبر → الكتب, واحدها زبور"}
-{"at":2860,"mark":"phrase","why":"adds time referent"}
-{"at":2862,"mark":"words","words":["54:4"],"why":"نهر note and meaning"}
-{"at":2863,"mark":"words","words":["4:1"],"why":"البيان → الكلام"}
-{"at":2864,"mark":"words","words":["5:2"],"why":"حسبان → حساب"}
-{"at":2868,"mark":"words","words":["7:3"],"why":"الميزان → العدل"}
-{"at":2869,"mark":"words","words":["8:1"],"why":"تطغوا → تجوروا"}
-{"at":2870,"mark":"words","words":["9:2"],"why":"القسط → العدل"}
-{"at":2871,"mark":"words","words":["9:4"],"why":"تخسروا → تنقصوا"}
-{"at":2873,"mark":"words","words":["11:4"],"why":"أكمام → كفرى, كم"}
-{"at":2879,"mark":"words","words":["19:0"],"why":"مرج → خلى"}
-{"at":2880,"mark":"words","words":["20:1"],"why":"برزخ → حاجز"}
-{"at":2883,"mark":"words","words":["24:1","24:2"],"why":"الجوار السفن, المنشآت glossed"}
-{"at":2884,"mark":"unclear","why":"about another reading"}
-{"at":2886,"mark":"words","words":["33:8"],"why":"أقطار → جوانب"}
-{"at":2887,"mark":"words","words":["33:15"],"why":"سلطان → ملك وقهر"}
-{"at":2889,"mark":"words","words":["37:4","37:5"],"why":"وردة → حمراء, الدهان جمع دهن"}
-{"at":2890,"mark":"words","words":["41:2"],"why":"سيماهم → علامات"}
-{"at":2891,"mark":"words","words":["44:3","44:4"],"why":"حميم and آن each defined"}
-{"at":2892,"mark":"words","words":["46:4"],"why":"جنتان → بستانان"}
-{"at":2893,"mark":"words","words":["54:3","54:5"],"why":"بطائن discussed, إستبرق defined"}
-{"at":2896,"mark":"words","words":["70:1"],"why":"خيرات → خيرات مخففة"}
-{"at":2899,"mark":"words","words":["76:2"],"why":"رفرف → رياض/فرش, جمعه رفارف"}
-{"at":2902,"mark":"words","words":["2:2"],"why":"كاذبة → مردود"}
-{"at":2903,"mark":"phrase","why":"clause paraphrase"}
-{"at":2904,"mark":"words","words":["4:1"],"why":"رجت → زلزلت"}
-{"at":2905,"mark":"words","words":["5:0"],"why":"بست → فتتت"}
-{"at":2906,"mark":"words","words":["6:1","6:2"],"why":"هباء → تراب, منبثا → منتشرا"}
-{"at":2907,"mark":"words","words":["7:1"],"why":"أزواجا → أصنافا"}
-{"at":2908,"mark":"phrase","why":"construction of wonder"}
-{"at":2909,"mark":"words","words":["9:1"],"why":"المشأمة → الشمال"}
-{"at":2910,"mark":"words","words":["15:2"],"why":"موضونة → منسوجة"}
-{"at":2911,"mark":"words","words":["17:3"],"why":"مخلدون glossed"}
-{"at":2912,"mark":"phrase","why":"description of both together"}
-{"at":2913,"mark":"unclear","why":"refers back"}
-{"at":2914,"mark":"words","words":["28:2"],"why":"مخضود → لا شوك فيه"}
-{"at":2915,"mark":"words","words":["29:0","29:1"],"why":"طلح and منضود each defined"}
-{"at":2916,"mark":"phrase","why":"ظل ممدود together"}
-{"at":2917,"mark":"words","words":["31:1"],"why":"مسكوب → جار"}
-{"at":2918,"mark":"words","words":["33:1"],"why":"مقطوعة explained"}
-{"at":2919,"mark":"words","words":["33:3"],"why":"ممنوعة → محظورة"}
-{"at":2920,"mark":"phrase","why":"construction note"}
-{"at":2921,"mark":"words","words":["37:0","37:1"],"why":"أترابا → سنا واحدا, عربا جمع عروب"}
-{"at":2922,"mark":"words","words":["42:1"],"why":"سموم → حر النار"}
-{"at":2923,"mark":"words","words":["43:2"],"why":"يحموم → دخان أسود"}
-{"at":2924,"mark":"words","words":["46:1","46:3"],"why":"يصرون → يقيمون, الحنث → الشرك"}
-{"at":2926,"mark":"words","words":["56:1"],"why":"نزل → رزق"}
-{"at":2927,"mark":"words","words":["58:2"],"why":"تمنون → تصبون من المني"}
-{"at":2928,"mark":"words","words":["60:6"],"why":"مسبوقين → مغلوبين"}
-{"at":2929,"mark":"words","words":["63:2"],"why":"تحرثون → تزرعون"}
-{"at":2930,"mark":"words","words":["65:5"],"why":"تفكهون → تعجبون/تندمون"}
-{"at":2931,"mark":"words","words":["66:1"],"why":"مغرمون → معذبون"}
-{"at":2934,"mark":"words","words":["71:3"],"why":"تورون → تستخرجون"}
-{"at":2935,"mark":"phrase","why":"referent of tree"}
-{"at":2936,"mark":"phrase","why":"clause paraphrase"}
-{"at":2939,"mark":"phrase","why":"referents of phrase"}
-{"at":2940,"mark":"words","words":["81:3"],"why":"مدهنون → مداهنون"}
-{"at":2941,"mark":"words","words":["82:1"],"why":"رزقكم → شكركم"}
-{"at":2942,"mark":"phrase","why":"clause paraphrase"}
-{"at":2943,"mark":"words","words":["83:0"],"why":"لولا → هلا"}
-{"at":2944,"mark":"words","words":["86:4"],"why":"مدينين → مملوكين"}
-{"at":2948,"mark":"words","words":["4:14"],"why":"يلج → يدخل"}
-{"at":2949,"mark":"phrase","why":"referent الأعراف"}
-{"at":2950,"mark":"words","words":["14:7"],"why":"فتنتم → أنمتم"}
-{"at":2952,"mark":"words","words":["15:12"],"why":"مولاكم → أولى بكم"}
-{"at":2953,"mark":"words","words":["16:1"],"why":"يأن → يحن"}
-{"at":2954,"mark":"words","words":["16:22"],"why":"الأمد → الغاية"}
-{"at":2955,"mark":"words","words":["20:16"],"why":"الكفار → الزراع"}
-{"at":2956,"mark":"words","words":["21:6","21:7"],"why":"عرض → سعة"}
-{"at":2957,"mark":"words","words":["22:15"],"why":"نبرأها → نخلقها"}
-{"at":2958,"mark":"words","words":["23:1"],"why":"تأسوا → تحزنوا"}
-{"at":2959,"mark":"words","words":["25:10"],"why":"القسط → العدل"}
-{"at":2960,"mark":"phrase","why":"report of what was sent down"}
-{"at":2961,"mark":"phrase","why":"adds للقتال"}
-{"at":2962,"mark":"phrase","why":"examples"}
-{"at":2964,"mark":"words","words":["27:21"],"why":"كتبناها → أمرناهم"}
-{"at":2965,"mark":"words","words":["28:8"],"why":"كفلين → نصيبين"}
-{"at":2966,"mark":"phrase","why":"construction note لئلا"}
-{"at":2967,"mark":"words","words":["1:8"],"why":"تشتكي → تشكو"}
-{"at":2968,"mark":"words","words":["3:1"],"why":"يظاهرون explained"}
-{"at":2969,"mark":"words","words":["3:8"],"why":"تحرير → عتق"}
-{"at":2970,"mark":"unclear","why":"no gloss"}
-{"at":2974,"mark":"phrase","why":"clause paraphrase"}
-{"at":2975,"mark":"words","words":["19:0"],"why":"استحوذ → غلب"}
-{"at":2976,"mark":"words","words":["21:0"],"why":"كتب → قضى"}
-{"at":2977,"mark":"words","words":["22:9"],"why":"حاد = شاقه"}
-{"at":2978,"mark":"phrase","why":"narration about the whole clause, الحشر/الجلاء"}
-{"at":2980,"mark":"words","words":["6:7"],"why":"root note on الإيجاف"}
-{"at":2981,"mark":"words","words":["7:19"],"why":"دولة from التداول"}
-{"at":2982,"mark":"phrase","why":"construction note on بالمودة"}
-{"at":2983,"mark":"words","words":["4:3"],"why":"أسوة → عبرة وائتمام"}
-{"at":2984,"mark":"phrase","why":"exegesis of the exception"}
-{"at":2985,"mark":"words","words":["10:39"],"why":"عصم → حبال, singular عصمة"}
-{"at":2986,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2987,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2988,"mark":"words","words":["11:7"],"why":"فعاقبتم glossed separately"}
-{"at":2989,"mark":"phrase","why":"paraphrase and referent المهر"}
-{"at":2990,"mark":"phrase","why":"meaning of whole idiom"}
-{"at":2991,"mark":"words","words":["12:29"],"why":"معروف → أمر تأمرهن به"}
-{"at":2992,"mark":"phrase","why":"paraphrase of clause"}
-{"at":2993,"mark":"phrase","why":"simile explained as whole"}
-{"at":2994,"mark":"words","words":["14:14"],"why":"particle إلى → مع"}
-{"at":2995,"mark":"words","words":["14:17"],"why":"الحواريون with root note التحوير"}
-{"at":2996,"mark":"words","words":["14:34"],"why":"ظاهرين → غالبين"}
-{"at":2997,"mark":"words","words":["5:10"],"why":"أسفار → كتب, واحدها سفر"}
-{"at":2998,"mark":"words","words":["6:12"],"why":"تمنوا → ادعوا, note on التمني"}
-{"at":2999,"mark":"words","words":["9:9"],"why":"اسعوا → بادروا"}
-{"at":3000,"mark":"words","words":["10:1"],"why":"قضيت → فرغ منها"}
-{"at":3002,"mark":"words","words":["11:5"],"why":"انفضوا → تفرقوا"}
-{"at":3003,"mark":"phrase","why":"contextual addition تخطب"}
-{"at":3004,"mark":"phrase","why":"paraphrase of whole clause plus reading"}
-{"at":3005,"mark":"words","words":["4:9"],"why":"خشب جمع خشبة"}
-{"at":3006,"mark":"phrase","why":"paraphrase of clause"}
-{"at":3007,"mark":"phrase","why":"explains the whole clause"}
-{"at":3008,"mark":"words","words":["15:3"],"why":"فتنة → إغرام"}
-{"at":3009,"mark":"words","words":["16:11"],"why":"الشح: الظلم"}
-{"at":3010,"mark":"phrase","why":"note on address construction"}
-{"at":3011,"mark":"phrase","why":"referent of what is counted"}
-{"at":3012,"mark":"phrase","why":"paraphrase of clauses"}
-{"at":3013,"mark":"phrase","why":"paraphrase of clause"}
-{"at":3014,"mark":"words","words":["2:2"],"why":"أجل → منتهى العدة"}
-{"at":3015,"mark":"words","words":["4:7"],"why":"ارتبتم → شككتم"}
-{"at":3016,"mark":"words","words":["6:5"],"why":"وجد → سعة, مقدرة"}
-{"at":3017,"mark":"unclear","why":"refers to Baqarah gloss"}
-{"at":3018,"mark":"words","words":["6:24"],"why":"ائتمروا → هموا به"}
-{"at":3019,"mark":"words","words":["6:28"],"why":"تعاسرتم → تضايقتم"}
-{"at":3020,"mark":"words","words":["7:6"],"why":"قدر → ضيق"}
-{"at":3021,"mark":"words","words":["8:0"],"why":"كأين → كم"}
-{"at":3022,"mark":"words","words":["8:13"],"why":"نكرا → منكرا"}
-{"at":3023,"mark":"words","words":["9:6"],"why":"خسرا → هلكة"}
-{"at":3024,"mark":"words","words":["2:1","2:4"],"why":"فرض → أوجب, تحلة → الكفارة"}
-{"at":3025,"mark":"words","words":["4:5"],"why":"صغت → عدلت ومالت"}
-{"at":3026,"mark":"words","words":["4:8"],"why":"تظاهرا → تتعاونا"}
-{"at":3027,"mark":"words","words":["4:13"],"why":"مولاه → وليه"}
-{"at":3030,"mark":"phrase","why":"paraphrase of clause"}
-{"at":3031,"mark":"words","words":["8:7"],"why":"نصوحا → تنصحون فيها"}
-{"at":3032,"mark":"words","words":["12:16"],"why":"القانتين → المطيعين"}
-{"at":3033,"mark":"words","words":["2:4"],"why":"يبلوكم → يختبركم"}
-{"at":3034,"mark":"words","words":["3:11"],"why":"تفاوت → اضطراب, root الفوت"}
-{"at":3035,"mark":"words","words":["3:17"],"why":"فطور → صدوع"}
-{"at":3037,"mark":"words","words":["4:9"],"why":"حسير → كليل"}
-{"at":3038,"mark":"words","words":["8:1"],"why":"تميز → تنشق"}
-{"at":3040,"mark":"words","words":["15:8"],"why":"مناكب → جوانب"}
-{"at":3041,"mark":"words","words":["16:10"],"why":"تمور → تدور"}
-{"at":3042,"mark":"words","words":["17:11"],"why":"نذير → إنذاري"}
-{"at":3043,"mark":"words","words":["18:7"],"why":"نكير → إنكاري"}
-{"at":3046,"mark":"phrase","why":"description of whole, referent الأعمى"}
-{"at":3047,"mark":"words","words":["27:2","27:12"],"why":"زلفة → قريبا, تدعون → تدعون"}
-{"at":3048,"mark":"words","words":["30:5"],"why":"غورا → غائرا"}
-{"at":3049,"mark":"words","words":["30:9"],"why":"معين → ظاهر"}
-{"at":3051,"mark":"words","words":["1:3"],"why":"يسطرون → يكتبون"}
-{"at":3052,"mark":"words","words":["3:4"],"why":"ممنون → مقطوع"}
-{"at":3053,"mark":"words","words":["6:1"],"why":"المفتون → فتن بالجنون"}
-{"at":3054,"mark":"words","words":["9:2","9:3"],"why":"تدهن/يدهنون → تلين"}
-{"at":3057,"mark":"phrase","why":"whole phrase → بخيل"}
-{"at":3060,"mark":"phrase","why":"paraphrase of clause"}
-{"at":3061,"mark":"words","words":["20:1"],"why":"الصريم → الليل"}
-{"at":3062,"mark":"words","words":["23:2"],"why":"يتخافتون → يتسارون"}
-{"at":3063,"mark":"words","words":["25:2"],"why":"حرد → منع, قصد"}
-{"at":3065,"mark":"words","words":["28:1","28:5"],"why":"أوسطهم → خيرهم, لولا → هلا"}
-{"at":3066,"mark":"words","words":["40:3"],"why":"زعيم → كفيل"}
-{"at":3067,"mark":"phrase","why":"idiom كشف عن ساق"}
-{"at":3068,"mark":"words","words":["43:2"],"why":"ترهقهم → تغشاهم"}
-{"at":3069,"mark":"words","words":["44:5"],"why":"نستدرجهم → نأخذهم قليلا"}
-{"at":3070,"mark":"words","words":["45:0"],"why":"أملي → أطيل وأمهل"}
-{"at":3071,"mark":"words","words":["45:3","45:4"],"why":"متين → شديد, الكيد: الحيلة"}
-{"at":3072,"mark":"words","words":["48:10"],"why":"مكظوم من الغم"}
-{"at":3074,"mark":"phrase","why":"explains whole clause"}
-{"at":3076,"mark":"words","words":["5:3"],"why":"الطاغية → الطغيان"}
-{"at":3078,"mark":"phrase","why":"whole phrase أصول نخل"}
-{"at":3080,"mark":"words","words":["8:4"],"why":"باقية → أثر, بقاء"}
-{"at":3082,"mark":"words","words":["10:5"],"why":"رابية → عالية"}
-{"at":3084,"mark":"words","words":["17:2"],"why":"أرجاء → جوانب"}
-{"at":3085,"mark":"words","words":["19:6"],"why":"هاؤم = هاكم"}
-{"at":3086,"mark":"words","words":["23:0"],"why":"قطوف → ثمر, واحدها قطف"}
-{"at":3087,"mark":"words","words":["27:2"],"why":"القاضية → المنية"}
-{"at":3088,"mark":"words","words":["36:4"],"why":"غسلين فعلين من غسلت"}
-{"at":3089,"mark":"phrase","why":"note on whole statement"}
-{"at":3090,"mark":"unclear","why":"refers to another book"}
-{"at":3092,"mark":"words","words":["1:0","1:1"],"why":"سأل سائل → دعا داع"}
-{"at":3093,"mark":"unclear","why":"gloss is on المعارج, not quoted"}
-{"at":3095,"mark":"words","words":["9:2"],"why":"العهن → الصوف"}
-{"at":3096,"mark":"words","words":["10:2","10:3","11:0"],"why":"حميم → ذو قرابة, يبصرونهم → يعرفونهم"}
-{"at":3097,"mark":"words","words":["10:2","10:3","11:0"],"why":"حميم → ذو قرابة, يبصرونهم → يعرفونهم"}
-{"at":3099,"mark":"words","words":["16:1"],"why":"الشوى → جلود الرءوس, واحدها شواة"}
-{"at":3102,"mark":"words","words":["43:7"],"why":"النصب defined"}
-{"at":3104,"mark":"words","words":["13:3","13:5"],"why":"ترجون → تخافون, وقارا → عظمة"}
-{"at":3105,"mark":"words","words":["14:2"],"why":"أطوارا → ضروبا"}
-{"at":3106,"mark":"words","words":["22:2"],"why":"كبارا → كبيرا"}
-{"at":3109,"mark":"words","words":["25:0"],"why":"ما زائدة in مما"}
-{"at":3111,"mark":"words","words":["28:14"],"why":"تبارا → هلاكا"}
-{"at":3112,"mark":"words","words":["1:5"],"why":"النفر defined"}
-{"at":3113,"mark":"words","words":["3:2"],"why":"جد → جلال, عظمة"}
-{"at":3114,"mark":"words","words":["4:3"],"why":"سفيهنا → جاهلنا"}
-{"at":3115,"mark":"words","words":["4:6"],"why":"شططا → جورا"}
-{"at":3116,"mark":"words","words":["6:10"],"why":"رهقا → ضلالا"}
-{"at":3118,"mark":"words","words":["9:12"],"why":"رصد → أرصد للرجم"}
-{"at":3119,"mark":"words","words":["11:7","11:8"],"why":"طرائق → فرق, قدد جمع قدة"}
-{"at":3120,"mark":"words","words":["12:1"],"why":"ظننا → استيقنا"}
-{"at":3121,"mark":"words","words":["13:11"],"why":"بخسا → نقصا"}
-{"at":3122,"mark":"words","words":["13:13"],"why":"رهقا → ظلما"}
-{"at":3124,"mark":"words","words":["14:8"],"why":"تحروا → توخوه"}
-{"at":3126,"mark":"words","words":["16:6"],"why":"الغدق: الكثير"}
-{"at":3127,"mark":"words","words":["17:0"],"why":"نفتنهم → نختبرهم"}
-{"at":3128,"mark":"words","words":["17:9"],"why":"صعدا → شاقا"}
-{"at":3129,"mark":"words","words":["18:1"],"why":"المساجد → السجود"}
-{"at":3130,"mark":"phrase","why":"referent النبي"}
-{"at":3131,"mark":"words","words":["19:9"],"why":"لبدا جمع لبدة"}
-{"at":3132,"mark":"words","words":["22:11"],"why":"ملتحدا → معدلا"}
-{"at":3133,"mark":"phrase","why":"construction note on exception"}
-{"at":3134,"mark":"words","words":["25:10"],"why":"أمدا → غاية"}
-{"at":3135,"mark":"phrase","why":"paraphrase of clauses"}
-{"at":3138,"mark":"unclear","why":"refers to another book"}
-{"at":3139,"mark":"unclear","why":"refers to earlier surah"}
-{"at":3140,"mark":"phrase","why":"sense of whole phrase"}
-{"at":3141,"mark":"words","words":["6:1"],"why":"ناشئة → ساعاته, from نشأت"}
-{"at":3142,"mark":"phrase","why":"أشد وطئا → أثقل together"}
-{"at":3143,"mark":"phrase","why":"explanation of clause, reading note"}
-{"at":3144,"mark":"words","words":["7:4"],"why":"سبحا → تصرفا"}
-{"at":3145,"mark":"words","words":["8:3"],"why":"تبتل → انقطع"}
-{"at":3148,"mark":"words","words":["13:2"],"why":"غصة → تغص به الحلوق"}
-{"at":3149,"mark":"words","words":["14:6","14:7"],"why":"كثيبا → رملا, مهيلا → سائلا"}
-{"at":3150,"mark":"words","words":["16:5"],"why":"وبيلا → شديدا"}
-{"at":3151,"mark":"phrase","why":"word order note"}
-{"at":3152,"mark":"words","words":["18:1"],"why":"منفطر → منشق"}
-{"at":3153,"mark":"words","words":["19:8"],"why":"سبيلا → طريقا"}
-{"at":3154,"mark":"words","words":["20:22"],"why":"تحصوه → تطيقوه"}
-{"at":3156,"mark":"phrase","why":"metonymy for the whole"}
-{"at":3157,"mark":"words","words":["5:0"],"why":"الرجز → الأوثان, أصله العذاب"}
-{"at":3158,"mark":"phrase","why":"paraphrase of clause"}
-{"at":3159,"mark":"phrase","why":"paraphrase نفخ في الصور"}
-{"at":3160,"mark":"words","words":["11:3"],"why":"وحيدا → فردا"}
-{"at":3161,"mark":"words","words":["16:4"],"why":"عنيدا → معاندا"}
-{"at":3162,"mark":"words","words":["17:0","17:1"],"why":"أرهقه → أغشيه, الصعود: العقبة"}
-{"at":3163,"mark":"phrase","why":"context of clause"}
-{"at":3166,"mark":"words","words":["29:0"],"why":"لواحة → مغيرة"}
-{"at":3167,"mark":"phrase","why":"occasion of revelation"}
-{"at":3168,"mark":"phrase","why":"explains whole clause"}
-{"at":3169,"mark":"phrase","why":"explains whole clause"}
-{"at":3170,"mark":"words","words":["33:2"],"why":"أدبر/دبر → جاء بعد"}
-{"at":3171,"mark":"words","words":["34:2"],"why":"أسفر → أضاء"}
-{"at":3172,"mark":"words","words":["35:2"],"why":"الكبر جمع كبرى"}
-{"at":3173,"mark":"words","words":["42:1"],"why":"سلككم → أدخلكم"}
-{"at":3174,"mark":"words","words":["50:2"],"why":"مستنفرة → مذعورة"}
-{"at":3175,"mark":"words","words":["51:2"],"why":"قسورة → الأسد"}
-{"at":3176,"mark":"phrase","why":"occasion of the clause"}
-{"at":3177,"mark":"phrase","why":"referent القرآن"}
-{"at":3178,"mark":"words","words":["1:0"],"why":"note on particle لا صلة"}
-{"at":3179,"mark":"words","words":["2:3"],"why":"اللوامة → تلوم نفسها"}
-{"at":3180,"mark":"words","words":["6:1"],"why":"أيان → متى"}
-{"at":3181,"mark":"words","words":["7:1"],"why":"برق → حار, أصله الدهش"}
-{"at":3182,"mark":"words","words":["8:0"],"why":"خسف = كسف"}
-{"at":3183,"mark":"words","words":["11:2"],"why":"وزر → ملجأ"}
-{"at":3184,"mark":"phrase","why":"completes the clause"}
-{"at":3186,"mark":"phrase","why":"paraphrase and construction"}
-{"at":3187,"mark":"words","words":["17:3"],"why":"قرآنه → ضمه وجمعه"}
-{"at":3188,"mark":"words","words":["18:1"],"why":"قرأناه → جمعناه"}
-{"at":3189,"mark":"words","words":["18:3"],"why":"قرآنه → جمعه"}
-{"at":3190,"mark":"words","words":["22:2"],"why":"ناضرة → مشرقة"}
-{"at":3191,"mark":"words","words":["24:2"],"why":"باسرة → عابسة"}
-{"at":3193,"mark":"phrase","why":"referent النفس, paraphrase"}
-{"at":3194,"mark":"phrase","why":"idiom"}
-{"at":3195,"mark":"phrase","why":"construction لا → لم"}
-{"at":3197,"mark":"phrase","why":"function of whole expression"}
-{"at":3198,"mark":"words","words":["36:4"],"why":"سدى → يهمل"}
-{"at":3199,"mark":"words","words":["1:0"],"why":"هل → قد"}
-{"at":3202,"mark":"words","words":["7:6"],"why":"مستطيرا → فاشيا"}
-{"at":3203,"mark":"words","words":["10:5"],"why":"عبوسا explained"}
-{"at":3205,"mark":"words","words":["14:3","14:4"],"why":"ذللت → أدنيت, القطوف: الثمر"}
-{"at":3208,"mark":"unclear","why":"refers to another book"}
-{"at":3209,"mark":"phrase","why":"explains clause"}
-{"at":3210,"mark":"words","words":["17:5"],"why":"زنجبيل name of spring"}
-{"at":3212,"mark":"words","words":["28:3"],"why":"أسر → خلق"}
-{"at":3216,"mark":"phrase","why":"referent الملائكة"}
-{"at":3217,"mark":"phrase","why":"referent الملائكة"}
-{"at":3219,"mark":"words","words":["8:2"],"why":"طمست → ذهب ضوءها"}
-{"at":3220,"mark":"words","words":["9:2"],"why":"فرجت → فتحت"}
-{"at":3221,"mark":"words","words":["11:2"],"why":"أقتت → جمعت لوقت"}
-{"at":3222,"mark":"words","words":["12:2"],"why":"أجلت → أخرت"}
-{"at":3223,"mark":"words","words":["20:4"],"why":"مهين → حقير"}
-{"at":3224,"mark":"words","words":["23:0"],"why":"قدرنا = قدرنا مشددة"}
-{"at":3225,"mark":"words","words":["25:3"],"why":"كفاتا, الكفت: الضم"}
-{"at":3226,"mark":"phrase","why":"construction with كفاتا"}
-{"at":3228,"mark":"words","words":["27:6"],"why":"فراتا → عذبا"}
-{"at":3229,"mark":"unclear","why":"refers to another book"}
-{"at":3230,"mark":"words","words":["32:3"],"why":"القصر من البناء"}
-{"at":3233,"mark":"words","words":["39:3","39:4"],"why":"كيد → حيلة, كيدون → احتالوا"}
-{"at":3234,"mark":"phrase","why":"referent القرآن/القيامة"}
-{"at":3236,"mark":"phrase","why":"adds للأرض, no word meaning"}
-{"at":3237,"mark":"words","words":["8:1"],"why":"أزواجا → أصنافا"}
-{"at":3238,"mark":"words","words":["9:2"],"why":"سباتا → راحة, أصل السبت"}
-{"at":3239,"mark":"words","words":["10:2"],"why":"لباسا → سترا"}
-{"at":3240,"mark":"words","words":["13:2"],"why":"وهاجا → وقادا"}
-{"at":3241,"mark":"words","words":["14:2"],"why":"المعصرات → السحاب, root notes"}
-{"at":3242,"mark":"words","words":["14:4"],"why":"ثجاجا → سيالا"}
-{"at":3243,"mark":"words","words":["16:1"],"why":"ألفافا → ملتفة, واحدها لف"}
-{"at":3244,"mark":"words","words":["23:2"],"why":"الحقب ثمانون سنة"}
-{"at":3245,"mark":"words","words":["24:3"],"why":"بردا → نوما"}
-{"at":3246,"mark":"words","words":["25:1"],"why":"حميم: الماء الحار"}
-{"at":3248,"mark":"words","words":["26:1"],"why":"وفاقا لأعمالهم"}
-{"at":3249,"mark":"words","words":["27:3"],"why":"يرجون → يخافون"}
-{"at":3254,"mark":"words","words":["34:1"],"why":"دهاقا → مترعة"}
-{"at":3255,"mark":"words","words":["36:4"],"why":"حسابا → كثيرا"}
-{"at":3256,"mark":"words","words":["38:4"],"why":"صفا → صفوفا"}
-{"at":3257,"mark":"words","words":["39:8"],"why":"مآبا → مرجعا"}
-{"at":3258,"mark":"phrase","why":"referent الملائكة"}
-{"at":3259,"mark":"phrase","why":"referent الملائكة"}
-{"at":3260,"mark":"phrase","why":"referent الملائكة"}
-{"at":3261,"mark":"phrase","why":"description of referent"}
-{"at":3262,"mark":"phrase","why":"referents"}
-{"at":3263,"mark":"phrase","why":"referent الأرض"}
-{"at":3264,"mark":"words","words":["7:1"],"why":"الرادفة → تردفها"}
-{"at":3265,"mark":"words","words":["8:2"],"why":"واجفة → تخفق"}
-{"at":3266,"mark":"words","words":["10:4"],"why":"الحافرة → أول أمرنا"}
-{"at":3267,"mark":"words","words":["12:3","12:4"],"why":"كرة → رجعة, خاسرة → يخسر فيها"}
-{"at":3269,"mark":"phrase","why":"referents of the two"}
-{"at":3270,"mark":"words","words":["29:0"],"why":"أغطش → جعله مظلما"}
-{"at":3271,"mark":"words","words":["30:3"],"why":"دحاها → بسطها"}
-{"at":3272,"mark":"words","words":["33:0"],"why":"متاعا → منفعة"}
-{"at":3273,"mark":"words","words":["42:3","42:4"],"why":"أيان → متى, مرساها → تستقر"}
-{"at":3274,"mark":"phrase","why":"sense of whole question"}
-{"at":3276,"mark":"phrase","why":"referent السورة"}
-{"at":3277,"mark":"phrase","why":"referent القرآن"}
-{"at":3278,"mark":"words","words":["15:1"],"why":"سفرة → كتبة, واحدهم سافر"}
-{"at":3279,"mark":"words","words":["17:0"],"why":"قتل → لعن"}
-{"at":3280,"mark":"words","words":["21:2"],"why":"أقبره explained"}
-{"at":3282,"mark":"words","words":["23:1"],"why":"لما → لم"}
-{"at":3287,"mark":"words","words":["37:5"],"why":"يغنيه → يصرفه"}
-{"at":3288,"mark":"words","words":["41:0","41:1"],"why":"ترهقها → تغشاها, قترة → غبرة"}
-{"at":3293,"mark":"words","words":["7:2"],"why":"زوجت → قرنت"}
-{"at":3295,"mark":"words","words":["11:2"],"why":"كشطت → نزعت"}
-{"at":3297,"mark":"words","words":["15:2","16:1"],"why":"تخنس ترجع, تكنس تستتر"}
-{"at":3298,"mark":"words","words":["17:2"],"why":"عسعس → أقبل/أدبر"}
-{"at":3304,"mark":"words","words":["9:3"],"why":"الدين → الجزاء"}
-{"at":3308,"mark":"words","words":["7:5"],"why":"سجين فعيل من سجنت"}
-{"at":3309,"mark":"words","words":["14:2"],"why":"ران → غلب"}
-{"at":3312,"mark":"words","words":["26:0"],"why":"ختامه → آخر طعمه"}
-{"at":3313,"mark":"words","words":["27:2"],"why":"تسنيم explained"}
-{"at":3314,"mark":"words","words":["36:1"],"why":"ثوب → جزوا"}
-{"at":3315,"mark":"words","words":["2:0","2:2"],"why":"أذنت → استمعت, حقت → حق لها"}
-{"at":3316,"mark":"words","words":["6:3"],"why":"كادح → عامل ناصب"}
-{"at":3317,"mark":"words","words":["11:2"],"why":"ثبور: الهلكة"}
-{"at":3318,"mark":"words","words":["14:4"],"why":"يحور → يرجع"}
-{"at":3320,"mark":"words","words":["17:2"],"why":"وسق → جمع وحمل"}
-{"at":3321,"mark":"words","words":["18:2"],"why":"اتسق → امتلأ"}
-{"at":3322,"mark":"phrase","why":"idiom طبقا عن طبق"}
-{"at":3323,"mark":"words","words":["23:3"],"why":"يوعون → يجمعون"}
-{"at":3324,"mark":"words","words":["25:8"],"why":"ممنون → مقطوع"}
-{"at":3326,"mark":"phrase","why":"referent يوم القيامة"}
-{"at":3330,"mark":"words","words":["10:2"],"why":"فتنوا → عذبوا"}
-{"at":3334,"mark":"words","words":["9:1"],"why":"تبلى → تختبر"}
-{"at":3335,"mark":"words","words":["11:2"],"why":"الرجع → المطر"}
-{"at":3336,"mark":"words","words":["12:2"],"why":"الصدع → تصدع بالنبات"}
-{"at":3337,"mark":"words","words":["15:1","15:2"],"why":"يكيدون كيدا → يحتالون حيلة"}
-{"at":3338,"mark":"phrase","why":"interpretive paraphrase"}
-{"at":3339,"mark":"words","words":["5:1"],"why":"غثاء → يبس"}
-{"at":3341,"mark":"phrase","why":"note on whole statement"}
-{"at":3344,"mark":"words","words":["11:3"],"why":"لاغية → قائلة لغوا"}
-{"at":3349,"mark":"words","words":["22:2"],"why":"مصيطر → مسلط"}
-{"at":3351,"mark":"phrase","why":"referent عشر الأضحى"}
-{"at":3354,"mark":"words","words":["4:2"],"why":"يسر → يسرى فيه"}
-{"at":3355,"mark":"words","words":["5:5"],"why":"حجر → عقل"}
-{"at":3356,"mark":"words","words":["9:2"],"why":"جابوا → نقبوا"}
-{"at":3357,"mark":"words","words":["16:4"],"why":"قدر → ضيق"}
-{"at":3359,"mark":"words","words":["19:3"],"why":"لما → شديدا, from لممت"}
-{"at":3360,"mark":"words","words":["20:3"],"why":"جما → كثيرا"}
-{"at":3361,"mark":"words","words":["21:2"],"why":"دكت → دقت"}
-{"at":3362,"mark":"phrase","why":"referent آدم وولده"}
-{"at":3363,"mark":"words","words":["4:4"],"why":"كبد → شدة ومكابدة"}
-{"at":3364,"mark":"words","words":["6:3"],"why":"لبدا → كثيرا"}
-{"at":3365,"mark":"words","words":["10:1"],"why":"النجد: الطريق في ارتفاع"}
-{"at":3366,"mark":"phrase","why":"construction of فلا"}
-{"at":3367,"mark":"words","words":["13:0"],"why":"فك → عتق"}
-{"at":3368,"mark":"words","words":["14:5"],"why":"مسغبة → مجاعة"}
-{"at":3369,"mark":"words","words":["15:2"],"why":"مقربة → قرابة"}
-{"at":3370,"mark":"words","words":["16:3"],"why":"متربة → فقر"}
-{"at":3371,"mark":"words","words":["20:2"],"why":"مؤصدة → مطبقة"}
-{"at":3373,"mark":"words","words":["2:2"],"why":"تلاها → تبع"}
-{"at":3374,"mark":"phrase","why":"referent of the pronoun"}
-{"at":3375,"mark":"words","words":["6:2"],"why":"طحاها → بسطها"}
-{"at":3376,"mark":"words","words":["8:0"],"why":"ألهمها → عرفها"}
-{"at":3377,"mark":"phrase","why":"paraphrase of clause"}
-{"at":3378,"mark":"words","words":["10:3"],"why":"دساها → أخفاها, from دسست"}
-{"at":3379,"mark":"words","words":["11:2"],"why":"طغوى → طغيان"}
-{"at":3380,"mark":"words","words":["12:1","12:2"],"why":"انبعث → نهض, أشقاها → الشقي"}
-{"at":3381,"mark":"phrase","why":"construction احذروا"}
-{"at":3382,"mark":"words","words":["4:1","4:2"],"why":"سعيكم → عملكم, شتى → مختلف"}
-{"at":3383,"mark":"phrase","why":"interpretive referent"}
-{"at":3384,"mark":"phrase","why":"referent الجنة"}
-{"at":3386,"mark":"words","words":["2:2"],"why":"سجى → سكن"}
-{"at":3387,"mark":"words","words":["3:4"],"why":"قلى → أبغض"}
-{"at":3391,"mark":"words","words":["3:1"],"why":"أنقض → أثقل, نقيض"}
-{"at":3392,"mark":"phrase","why":"paraphrase of clauses"}
-{"at":3394,"mark":"words","words":["3:2"],"why":"الأمين → الآمن"}
-{"at":3395,"mark":"phrase","why":"explains the exception"}
-{"at":3396,"mark":"words","words":["6:8"],"why":"ممنون → مقطوع"}
-{"at":3397,"mark":"phrase","why":"construction note"}
-{"at":3399,"mark":"words","words":["15:4"],"why":"نسفعا → نأخذن"}
-{"at":3400,"mark":"words","words":["17:1"],"why":"النادي: المجلس"}
-{"at":3401,"mark":"words","words":["18:1"],"why":"الزبانية → الشرط, from الزبن"}
-{"at":3402,"mark":"phrase","why":"qualifies whole phrase"}
-{"at":3403,"mark":"words","words":["4:6"],"why":"particle من → ل"}
-{"at":3404,"mark":"words","words":["5:0"],"why":"سلام → خير"}
-{"at":3406,"mark":"words","words":["3:2"],"why":"قيمة → عادلة"}
-{"at":3407,"mark":"words","words":["2:2"],"why":"أثقالها → موتاها"}
-{"at":3408,"mark":"phrase","why":"paraphrase of clause"}
-{"at":3409,"mark":"words","words":["5:2"],"why":"أوحى → أذن"}
-{"at":3410,"mark":"words","words":["6:1","6:3"],"why":"يصدر → يرجعون, أشتاتا → فرقا"}
-{"at":3411,"mark":"words","words":["7:2","7:3"],"why":"مثقال → وزن, ذرة → نملة صغيرة"}
-{"at":3413,"mark":"phrase","why":"paraphrase of clause"}
-{"at":3415,"mark":"phrase","why":"paraphrase of clause"}
-{"at":3417,"mark":"phrase","why":"referent of pronoun"}
-{"at":3418,"mark":"words","words":["8:2","8:3"],"why":"الخير → المال, شديد → بخيل"}
-{"at":3419,"mark":"words","words":["9:3"],"why":"بعثر → قلب وأثير"}
-{"at":3420,"mark":"words","words":["10:0"],"why":"حصل → ميز"}
-{"at":3425,"mark":"phrase","why":"metaphor of whole phrase"}
-{"at":3426,"mark":"phrase","why":"specifies scope"}
-{"at":3427,"mark":"phrase","why":"paraphrase of clause"}
-{"at":3428,"mark":"phrase","why":"referent الأمن والصحة"}
-{"at":3430,"mark":"words","words":["2:3"],"why":"خسر → نقص"}
-{"at":3431,"mark":"phrase","why":"completes exception"}
-{"at":3434,"mark":"unclear","why":"refers to another book"}
-{"at":3436,"mark":"words","words":["4:3"],"why":"سجيل → آجر"}
-{"at":3440,"mark":"words","words":["2:2"],"why":"يدع → يدفع"}
-{"at":3443,"mark":"phrase","why":"time context"}
-{"at":3445,"mark":"words","words":["3:1"],"why":"شانئك → مبغضك"}
-{"at":3446,"mark":"words","words":["3:3"],"why":"الأبتر → لا عقب له"}
-{"at":3448,"mark":"words","words":["2:5"],"why":"ولد replaces كسب, وما is repeated"}
-{"at":3449,"mark":"phrase","why":"idiom: the whole phrase means النميمة"}
-{"at":3450,"mark":"words","words":["5:1"],"why":"جيد = عنق; the gloss on حبل من مسد fits no single word"}
-{"at":3455,"mark":"words","words":["3:4"],"why":"وقب = دخل"}
-{"at":3457,"mark":"words","words":["4:3"],"why":"خنس = أقصر وكف; إبليس is only a referent, and يوسوس repeats الوسواس without a meaning"}
+{"at":2338,"mark":"phrase","why":"parable referent"}
+{"at":2339,"mark":"words","words":["24:9","24:11"],"why":"خلا سلف, نذير نبي"}
+{"at":2340,"mark":"words","words":["27:15","27:20"],"why":"جدد خطوط, غرابيب شديد السواد"}
+{"at":2341,"mark":"phrase","why":"construction note"}
+{"at":2342,"mark":"phrase","why":"idiom بين يديه"}
+{"at":2343,"mark":"words","words":["35:3"],"why":"المقامة = الإقامة"}
+{"at":2344,"mark":"phrase","why":"referent محمد or الشيب"}
+{"at":2345,"mark":"words","words":["43:12"],"why":"ينظرون -> ينتظرون"}
+{"at":2346,"mark":"words","words":["7:1"],"why":"حق -> وجب"}
+{"at":2347,"mark":"words","words":["8:9"],"why":"المقمح defined"}
+{"at":2348,"mark":"words","words":["9:4","9:7"],"why":"السد = الجبل"}
+{"at":2350,"mark":"words","words":["12:7"],"why":"آثار = ما استن به بعدهم"}
+{"at":2351,"mark":"words","words":["14:5"],"why":"عززنا -> قوينا"}
+{"at":2352,"mark":"phrase","why":"paraphrase of the clause"}
+{"at":2353,"mark":"words","words":["19:1"],"why":"الطائر = العمل والرزق"}
+{"at":2354,"mark":"words","words":["25:3"],"why":"اسمعون -> اشهدوا"}
+{"at":2355,"mark":"phrase","why":"paraphrase of the clause"}
+{"at":2356,"mark":"words","words":["36:3"],"why":"الأزواج -> الأجناس"}
+{"at":2357,"mark":"words","words":["37:8"],"why":"مظلمون -> داخلون في الظلام"}
+{"at":2358,"mark":"words","words":["38:2"],"why":"مستقر -> موضع تنتهي إليه"}
+{"at":2360,"mark":"phrase","why":"brief clause note"}
+{"at":2361,"mark":"phrase","why":"paraphrase of clause"}
+{"at":2362,"mark":"words","words":["40:14"],"why":"يسبحون -> يجرون"}
+{"at":2363,"mark":"words","words":["43:4"],"why":"صريخ = مغيث"}
+{"at":2364,"mark":"phrase","why":"paraphrase of clause"}
+{"at":2369,"mark":"words","words":["55:6"],"why":"فاكهون discussed"}
+{"at":2370,"mark":"words","words":["56:3"],"why":"ظلال جمع ظل"}
+{"at":2372,"mark":"words","words":["57:5"],"why":"يدعون -> يتمنون"}
+{"at":2373,"mark":"phrase","why":"paraphrase of clause"}
+{"at":2374,"mark":"words","words":["59:0"],"why":"امتازوا -> تميزوا"}
+{"at":2375,"mark":"words","words":["60:1"],"why":"أعهد -> آمر أوصي"}
+{"at":2376,"mark":"words","words":["62:3"],"why":"جبلا -> خلقا"}
+{"at":2377,"mark":"words","words":["66:2"],"why":"المطموس defined"}
+{"at":2378,"mark":"phrase","why":"purpose note"}
+{"at":2379,"mark":"words","words":["66:7"],"why":"أنى -> كيف"}
+{"at":2380,"mark":"words","words":["67:4"],"why":"مكانة = مكان"}
+{"at":2381,"mark":"words","words":["68:2"],"why":"ننكسه -> نرده إلى أرذل العمر"}
+{"at":2382,"mark":"words","words":["70:3"],"why":"حيا -> مؤمنا عاقلا"}
+{"at":2383,"mark":"words","words":["71:7"],"why":"أيدي = القدرة والقوة"}
+{"at":2384,"mark":"words","words":["72:3"],"why":"ركوب -> ما يركبون"}
+{"at":2385,"mark":"words","words":["78:10"],"why":"رميم -> بالية"}
+{"at":2386,"mark":"phrase","why":"referent الزنود"}
+{"at":2388,"mark":"words","words":["8:1"],"why":"يسمعون -> يتسمعون"}
+{"at":2389,"mark":"phrase","why":"referent ملائكة"}
+{"at":2391,"mark":"words","words":["9:3"],"why":"واصب -> دائم"}
+{"at":2393,"mark":"words","words":["10:5","10:6"],"why":"شهاب كوكب, ثاقب مضيء"}
+{"at":2395,"mark":"words","words":["11:11"],"why":"لازب -> لاصق لازم"}
+{"at":2396,"mark":"phrase","why":"paraphrase of clause"}
+{"at":2397,"mark":"words","words":["14:3"],"why":"يستسخرون -> يسخرون"}
+{"at":2398,"mark":"words","words":["22:3"],"why":"أزواج -> أشكال"}
+{"at":2399,"mark":"phrase","why":"idiom عن اليمين"}
+{"at":2400,"mark":"words","words":["47:2"],"why":"غول defined"}
+{"at":2401,"mark":"words","words":["47:6"],"why":"ينزفون, نزف الرجل"}
+{"at":2402,"mark":"words","words":["48:1"],"why":"قاصرات, أصل القصر الحبس"}
+{"at":2404,"mark":"words","words":["49:2"],"why":"مكنون -> مصون"}
+{"at":2405,"mark":"words","words":["51:6"],"why":"قرين -> صاحب"}
+{"at":2406,"mark":"words","words":["53:6"],"why":"مدينون -> مجزيون"}
+{"at":2407,"mark":"words","words":["55:3"],"why":"سواء -> وسط"}
+{"at":2408,"mark":"words","words":["56:4"],"why":"تردين -> تهلكني"}
+{"at":2409,"mark":"words","words":["57:5"],"why":"المحضرين في النار"}
+{"at":2410,"mark":"words","words":["62:2"],"why":"نزل -> رزق"}
+{"at":2411,"mark":"words","words":["63:2"],"why":"فتنة -> عذاب"}
+{"at":2413,"mark":"words","words":["67:4","67:6"],"why":"شوب خلط, حميم ماء حار"}
+{"at":2414,"mark":"words","words":["69:1"],"why":"ألفوا -> وجدوا"}
+{"at":2415,"mark":"words","words":["70:3"],"why":"يهرعون -> يسرعون"}
+{"at":2416,"mark":"phrase","why":"ellipsis, ذكرا حسنا"}
+{"at":2417,"mark":"words","words":["78:3"],"why":"الآخرين -> الباقين"}
+{"at":2418,"mark":"unclear","why":"refers to other book"}
+{"at":2419,"mark":"words","words":["93:0"],"why":"راغ -> مال"}
+{"at":2420,"mark":"words","words":["94:2"],"why":"يزفون -> يسرعون"}
+{"at":2421,"mark":"words","words":["97:6"],"why":"الجحيم -> الجمر"}
+{"at":2422,"mark":"words","words":["102:3"],"why":"السعي -> ينصرف معه ويعينه"}
+{"at":2423,"mark":"phrase","why":"tense note on clause"}
+{"at":2424,"mark":"words","words":["103:1"],"why":"أسلما -> استسلما"}
+{"at":2425,"mark":"words","words":["103:2","103:3"],"why":"تله صرعه, جبين defined"}
+{"at":2426,"mark":"words","words":["105:1"],"why":"صدقت -> حققت"}
+{"at":2427,"mark":"words","words":["106:3"],"why":"البلاء -> الاختبار"}
+{"at":2428,"mark":"words","words":["107:1"],"why":"ذبح اسم ما ذبح"}
+{"at":2429,"mark":"words","words":["125:1"],"why":"بعل -> رب"}
+{"at":2430,"mark":"words","words":["140:3","140:4"],"why":"الفلك السفينة, المشحون المملوءة"}
+{"at":2432,"mark":"words","words":["141:3"],"why":"المدحضين -> المقروعين"}
+{"at":2433,"mark":"words","words":["142:3"],"why":"مليم -> مذنب"}
+{"at":2434,"mark":"words","words":["143:4"],"why":"المسبحين -> المصلين"}
+{"at":2440,"mark":"words","words":["156:2"],"why":"سلطان -> حجة"}
+{"at":2441,"mark":"phrase","why":"interpretation of clause"}
+{"at":2442,"mark":"phrase","why":"referents"}
+{"at":2443,"mark":"words","words":["162:3"],"why":"فاتنين -> مضلين"}
+{"at":2444,"mark":"phrase","why":"paraphrase of clause"}
+{"at":2445,"mark":"phrase","why":"speaker note"}
+{"at":2446,"mark":"words","words":["166:2"],"why":"المسبحون -> المصلون"}
+{"at":2447,"mark":"phrase","why":"referent أهل مكة"}
+{"at":2448,"mark":"phrase","why":"referent محمد"}
+{"at":2449,"mark":"words","words":["1:3"],"why":"الذكر -> الشرف"}
+{"at":2451,"mark":"words","words":["3:9"],"why":"مناص -> مهرب"}
+{"at":2453,"mark":"words","words":["10:9"],"why":"الأسباب -> أبواب السماء"}
+{"at":2454,"mark":"words","words":["12:7"],"why":"الأوتاد discussed"}
+{"at":2456,"mark":"phrase","why":"referent"}
+{"at":2457,"mark":"words","words":["15:9"],"why":"فواق defined"}
+{"at":2458,"mark":"words","words":["16:4"],"why":"القط = الصحيفة"}
+{"at":2459,"mark":"words","words":["17:10"],"why":"أواب -> رجاع"}
+{"at":2460,"mark":"phrase","why":"referent of phrase"}
+{"at":2461,"mark":"words","words":["21:5"],"why":"تسوروا -> صعدوا"}
+{"at":2462,"mark":"words","words":["22:18"],"why":"تشطط -> تجر"}
+{"at":2463,"mark":"words","words":["22:21","22:22"],"why":"سواء قصد, الصراط الطريق"}
+{"at":2464,"mark":"words","words":["23:11"],"why":"أكفلنيها -> ضمها إلي"}
+{"at":2465,"mark":"words","words":["23:12","23:14"],"why":"عزني غلبني, الخطاب القول"}
+{"at":2466,"mark":"phrase","why":"construction note"}
+{"at":2468,"mark":"words","words":["25:6"],"why":"زلفى -> قربة"}
+{"at":2469,"mark":"words","words":["31:4"],"why":"الصافن defined"}
+{"at":2470,"mark":"phrase","why":"paraphrase of clause"}
+{"at":2471,"mark":"phrase","why":"referent of جسدا"}
+{"at":2473,"mark":"words","words":["36:7"],"why":"أصاب -> أراد"}
+{"at":2477,"mark":"words","words":["42:0"],"why":"اركض -> اضرب"}
+{"at":2482,"mark":"words","words":["58:2"],"why":"شكله -> نحوه"}
+{"at":2484,"mark":"words","words":["61:3"],"why":"قدم -> سن"}
+{"at":2485,"mark":"words","words":["63:1"],"why":"سخريا from سخر"}
+{"at":2486,"mark":"words","words":["4:6"],"why":"اصطفى -> اختار"}
+{"at":2487,"mark":"words","words":["5:4"],"why":"يكور, أصل التكوير"}
+{"at":2488,"mark":"words","words":["6:13"],"why":"أزواج -> أصناف"}
+{"at":2489,"mark":"phrase","why":"stages referent"}
+{"at":2490,"mark":"phrase","why":"referent of three darknesses"}
+{"at":2492,"mark":"words","words":["9:3"],"why":"آناء -> ساعات"}
+{"at":2493,"mark":"words","words":["21:8","21:9"],"why":"سلكه أدخله, ينابيع عيون"}
+{"at":2494,"mark":"words","words":["21:19"],"why":"يهيج -> ييبس"}
+{"at":2495,"mark":"words","words":["21:24"],"why":"حطام = رفات"}
+{"at":2496,"mark":"words","words":["23:5"],"why":"متشابه defined"}
+{"at":2498,"mark":"phrase","why":"interpretation of clause"}
+{"at":2499,"mark":"words","words":["29:6"],"why":"متشاكسون -> مختلفون"}
+{"at":2500,"mark":"words","words":["29:8"],"why":"سلما = سلم إليه"}
+{"at":2501,"mark":"phrase","why":"referent النبي"}
+{"at":2502,"mark":"phrase","why":"referent أصحابه"}
+{"at":2503,"mark":"phrase","why":"interpretation of clause"}
+{"at":2504,"mark":"words","words":["61:4"],"why":"مفازة -> منجاة"}
+{"at":2505,"mark":"words","words":["63:1"],"why":"مقاليد -> مفاتيح, واحدها إقليد"}
+{"at":2506,"mark":"words","words":["68:3"],"why":"صعق -> ماتوا"}
+{"at":2507,"mark":"phrase","why":"referent الشهداء"}
+{"at":2508,"mark":"words","words":["69:0"],"why":"أشرقت -> أضاءت"}
+{"at":2509,"mark":"phrase","why":"referent أرض الجنة"}
+{"at":2510,"mark":"words","words":["74:8"],"why":"نتبوأ -> ننزل"}
+{"at":2512,"mark":"words","words":["4:10"],"why":"تقلب -> تصرف"}
+{"at":2513,"mark":"words","words":["5:11"],"why":"ليأخذوه -> ليهلكوه"}
+{"at":2514,"mark":"phrase","why":"paraphrase of clause"}
+{"at":2515,"mark":"unclear","why":"gloss cut off"}
+{"at":2516,"mark":"words","words":["12:6"],"why":"كفرتم -> كذبتم"}
+{"at":2517,"mark":"words","words":["12:10"],"why":"تؤمنوا -> تصدقوا"}
+{"at":2518,"mark":"words","words":["15:5"],"why":"الروح -> الوحي"}
+{"at":2520,"mark":"words","words":["19:1"],"why":"خائنة = خيانة"}
+{"at":2521,"mark":"words","words":["32:5"],"why":"التناد -> يتنادى الناس"}
+{"at":2522,"mark":"words","words":["36:8","37:0"],"why":"أسباب -> أبواب"}
+{"at":2523,"mark":"words","words":["37:22"],"why":"تباب -> بطلان"}
+{"at":2524,"mark":"words","words":["40:22"],"why":"حساب -> تقدير"}
+{"at":2525,"mark":"phrase","why":"referent الملائكة"}
+{"at":2526,"mark":"phrase","why":"paraphrase of clause"}
+{"at":2528,"mark":"words","words":["75:3"],"why":"تفرحون -> تبطرون"}
+{"at":2529,"mark":"phrase","why":"referent of حاجة"}
+{"at":2530,"mark":"words","words":["83:4"],"why":"فرحوا -> رضوا"}
+{"at":2531,"mark":"phrase","why":"interpretation of clause"}
+{"at":2532,"mark":"words","words":["5:9"],"why":"وقر -> صمم"}
+{"at":2533,"mark":"words","words":["10:9"],"why":"أقوات جمع قوت"}
+{"at":2534,"mark":"phrase","why":"interpretation of phrase"}
+{"at":2535,"mark":"words","words":["11:1"],"why":"استوى -> عمد"}
+{"at":2536,"mark":"words","words":["12:0"],"why":"قضاهن -> صنعهن"}
+{"at":2537,"mark":"phrase","why":"interpretation of clause"}
+{"at":2538,"mark":"words","words":["16:3"],"why":"صرصر -> شديدة"}
+{"at":2539,"mark":"words","words":["16:6"],"why":"نحسات -> مشئومات"}
+{"at":2540,"mark":"words","words":["17:2"],"why":"هديناهم -> دعوناهم"}
+{"at":2541,"mark":"words","words":["17:10"],"why":"الهون -> الهوان"}
+{"at":2544,"mark":"words","words":["26:7"],"why":"الغوا -> الغطوا"}
+{"at":2545,"mark":"phrase","why":"referents"}
+{"at":2546,"mark":"phrase","why":"paraphrase of clause"}
+{"at":2547,"mark":"words","words":["32:0"],"why":"نزل -> رزق"}
+{"at":2550,"mark":"phrase","why":"interpretation of clause"}
+{"at":2551,"mark":"phrase","why":"interpretation of clause"}
+{"at":2552,"mark":"words","words":["44:5"],"why":"لولا → هلا"}
+{"at":2553,"mark":"phrase","why":"idiom of whole phrase"}
+{"at":2555,"mark":"words","words":["47:23"],"why":"آذناك → أعلمناك"}
+{"at":2556,"mark":"phrase","why":"clause paraphrase"}
+{"at":2557,"mark":"words","words":["51:12"],"why":"عريض → كثير"}
+{"at":2558,"mark":"phrase","why":"referents per Mujahid"}
+{"at":2559,"mark":"words","words":["54:3"],"why":"مرية → شك"}
+{"at":2561,"mark":"phrase","why":"construction note and referent"}
+{"at":2562,"mark":"phrase","why":"referent الإناث"}
+{"at":2563,"mark":"phrase","why":"clause paraphrase"}
+{"at":2564,"mark":"words","words":["11:11"],"why":"يذرؤكم → يخلقكم"}
+{"at":2565,"mark":"phrase","why":"construction note on مثل"}
+{"at":2566,"mark":"words","words":["12:1"],"why":"مقاليد → مفاتيح, واحدها"}
+{"at":2567,"mark":"words","words":["17:5"],"why":"الميزان → العدل"}
+{"at":2568,"mark":"words","words":["18:8"],"why":"مشفقون → خائفون"}
+{"at":2569,"mark":"words","words":["20:3"],"why":"حرث → عمل"}
+{"at":2570,"mark":"phrase","why":"clause paraphrase"}
+{"at":2571,"mark":"phrase","why":"clause paraphrase"}
+{"at":2572,"mark":"phrase","why":"referent and construction"}
+{"at":2573,"mark":"words","words":["21:3"],"why":"شرعوا → ابتدعوا"}
+{"at":2574,"mark":"phrase","why":"explains كلمة الفصل together"}
+{"at":2575,"mark":"phrase","why":"adds في الدنيا"}
+{"at":2576,"mark":"phrase","why":"clause paraphrase"}
+{"at":2577,"mark":"words","words":["23:19"],"why":"يقترف → يكتسب"}
+{"at":2578,"mark":"words","words":["26:0"],"why":"يستجيب → يجيب"}
+{"at":2579,"mark":"words","words":["29:6"],"why":"بث → نشر"}
+{"at":2580,"mark":"phrase","why":"referent السفن"}
+{"at":2582,"mark":"words","words":["33:5"],"why":"رواكد → سواكن"}
+{"at":2584,"mark":"phrase","why":"clause paraphrase"}
+{"at":2585,"mark":"phrase","why":"paraphrase of phrase"}
+{"at":2586,"mark":"words","words":["50:1"],"why":"يزوجهم with root note زوجت"}
+{"at":2587,"mark":"phrase","why":"adds في المنام"}
+{"at":2588,"mark":"phrase","why":"referent example"}
+{"at":2589,"mark":"phrase","why":"referent ملكا and paraphrase"}
+{"at":2590,"mark":"phrase","why":"أم الكتاب together"}
+{"at":2591,"mark":"words","words":["5:0","5:3"],"why":"نضرب → نمسك, صفحا → إعراضا"}
+{"at":2592,"mark":"phrase","why":"grammar note"}
+{"at":2593,"mark":"words","words":["13:19"],"why":"مقرنين → مطيقين"}
+{"at":2594,"mark":"words","words":["15:4"],"why":"جزءا → نصيبا"}
+{"at":2595,"mark":"phrase","why":"paraphrase"}
+{"at":2596,"mark":"words","words":["18:1"],"why":"ينشأ → ربي"}
+{"at":2598,"mark":"phrase","why":"adds للحجة"}
+{"at":2599,"mark":"words","words":["19:4"],"why":"عباد → عبيد"}
+{"at":2600,"mark":"words","words":["22:6"],"why":"أمة → دين"}
+{"at":2601,"mark":"words","words":["22:6"],"why":"أمة → دين"}
+{"at":2602,"mark":"phrase","why":"referent"}
+{"at":2603,"mark":"phrase","why":"paraphrase"}
+{"at":2605,"mark":"words","words":["33:16"],"why":"يظهرون → يعلون"}
+{"at":2607,"mark":"words","words":["36:1"],"why":"يعش → يظلم بصره"}
+{"at":2608,"mark":"words","words":["44:1"],"why":"ذكر → شرف"}
+{"at":2609,"mark":"phrase","why":"adds object"}
+{"at":2610,"mark":"phrase","why":"paraphrase and referent"}
+{"at":2611,"mark":"words","words":["52:0"],"why":"أم → بل"}
+{"at":2612,"mark":"words","words":["55:1"],"why":"آسفونا → أغضبونا"}
+{"at":2613,"mark":"words","words":["56:1"],"why":"سلفا → قوما تقدموا"}
+{"at":2615,"mark":"words","words":["57:8"],"why":"يصدون → يضجون"}
+{"at":2616,"mark":"phrase","why":"referent of clause"}
+{"at":2619,"mark":"words","words":["75:5"],"why":"مبلسون → يائسون"}
+{"at":2620,"mark":"words","words":["79:1"],"why":"أبرموا → أحكموه"}
+{"at":2621,"mark":"words","words":["81:7"],"why":"العابدين glossed, root عبد"}
+{"at":2622,"mark":"words","words":["89:0"],"why":"اصفح → أعرض"}
+{"at":2624,"mark":"words","words":["10:4"],"why":"دخان → جدب"}
+{"at":2625,"mark":"phrase","why":"adds destination"}
+{"at":2626,"mark":"phrase","why":"referent يوم بدر"}
+{"at":2627,"mark":"words","words":["20:5"],"why":"ترجمون → تقتلون"}
+{"at":2628,"mark":"phrase","why":"paraphrase"}
+{"at":2629,"mark":"words","words":["24:2"],"why":"رهوا → ساكنا"}
+{"at":2630,"mark":"unclear","why":"refers to other book"}
+{"at":2631,"mark":"words","words":["33:5","33:6"],"why":"بلاء → نعم, مبين → بينة"}
+{"at":2632,"mark":"words","words":["35:7"],"why":"منشرين → محيين"}
+{"at":2633,"mark":"words","words":["41:3","41:5"],"why":"مولى → ولي"}
+{"at":2634,"mark":"words","words":["44:1"],"why":"الأثيم → الفاجر"}
+{"at":2637,"mark":"words","words":["47:1"],"why":"اعتلوه → ردوه بالعنف"}
+{"at":2638,"mark":"words","words":["47:3"],"why":"سواء → وسط"}
+{"at":2640,"mark":"words","words":["54:1"],"why":"زوجناهم → قرناهم"}
+{"at":2641,"mark":"unclear","why":"refers to other book"}
+{"at":2643,"mark":"words","words":["59:2"],"why":"مرتقبون → منتظرون"}
+{"at":2644,"mark":"words","words":["10:1"],"why":"وراء → أمام"}
+{"at":2645,"mark":"words","words":["18:3"],"why":"شريعة → ملة"}
+{"at":2646,"mark":"words","words":["21:3"],"why":"اجترحوا → اكتسبوا"}
+{"at":2647,"mark":"words","words":["24:11"],"why":"الدهر defined"}
+{"at":2648,"mark":"words","words":["28:3"],"why":"جاثية → باركة على الركب"}
+{"at":2649,"mark":"words","words":["28:8"],"why":"كتابها → حسابها"}
+{"at":2650,"mark":"phrase","why":"explains figurative clause"}
+{"at":2651,"mark":"words","words":["29:7"],"why":"نستنسخ → نكتب"}
+{"at":2652,"mark":"phrase","why":"clause paraphrase"}
+{"at":2653,"mark":"phrase","why":"compares ayah, clause sense"}
+{"at":2654,"mark":"words","words":["34:2"],"why":"ننساكم → نترككم"}
+{"at":2655,"mark":"words","words":["4:23"],"why":"أثارة → بقية"}
+{"at":2656,"mark":"words","words":["9:3"],"why":"بدعا → بدءا"}
+{"at":2657,"mark":"words","words":["15:6"],"why":"كرها → مشقة"}
+{"at":2658,"mark":"words","words":["15:8"],"why":"كرها → مشقة"}
+{"at":2659,"mark":"unclear","why":"refers back"}
+{"at":2660,"mark":"words","words":["15:22"],"why":"أوزعني → ألهمني"}
+{"at":2661,"mark":"words","words":["21:6"],"why":"أحقاف, واحدها حقف"}
+{"at":2662,"mark":"words","words":["22:2"],"why":"تأفكنا → تصرفنا"}
+{"at":2663,"mark":"words","words":["24:2"],"why":"العارض: السحاب"}
+{"at":2664,"mark":"words","words":["26:3"],"why":"note on particle إن"}
+{"at":2665,"mark":"phrase","why":"clause paraphrase"}
+{"at":2666,"mark":"words","words":["29:13"],"why":"قضي → فرغ"}
+{"at":2667,"mark":"words","words":["1:6"],"why":"أضل → أبطل"}
+{"at":2668,"mark":"words","words":["2:13"],"why":"كفر → ستر"}
+{"at":2669,"mark":"words","words":["2:17"],"why":"بال → حال"}
+{"at":2670,"mark":"words","words":["4:19"],"why":"أوزار → سلاح"}
+{"at":2671,"mark":"words","words":["6:2"],"why":"عرفها → بينها/طيبها"}
+{"at":2672,"mark":"words","words":["8:2"],"why":"تعس root note"}
+{"at":2673,"mark":"words","words":["11:3"],"why":"مولى → ولي"}
+{"at":2674,"mark":"words","words":["11:9"],"why":"مولى → ولي"}
+{"at":2675,"mark":"words","words":["12:20"],"why":"مثوى → منزل"}
+{"at":2676,"mark":"phrase","why":"construction note"}
+{"at":2677,"mark":"words","words":["15:10"],"why":"آسن → متغير"}
+{"at":2678,"mark":"words","words":["15:20"],"why":"لذة → لذيذة"}
+{"at":2679,"mark":"phrase","why":"note on clause"}
+{"at":2680,"mark":"words","words":["18:9"],"why":"أشراط → علامات"}
+{"at":2681,"mark":"phrase","why":"clause paraphrase"}
+{"at":2682,"mark":"unclear","why":"refers to other book"}
+{"at":2683,"mark":"phrase","why":"idiom of threat"}
+{"at":2684,"mark":"words","words":["25:12"],"why":"سول → زين"}
+{"at":2685,"mark":"words","words":["25:14"],"why":"أملى → أطال الأمل"}
+{"at":2686,"mark":"words","words":["30:7"],"why":"لحن → نحو"}
+{"at":2687,"mark":"words","words":["35:1"],"why":"تهنوا → تضعفوا"}
+{"at":2688,"mark":"words","words":["35:4"],"why":"السلم → الصلح"}
+{"at":2689,"mark":"words","words":["35:10"],"why":"يتركم → ينقصكم"}
+{"at":2690,"mark":"words","words":["37:2"],"why":"يحفكم → يلح"}
+{"at":2692,"mark":"words","words":["1:1","1:3"],"why":"فتح → قضاء"}
+{"at":2693,"mark":"words","words":["4:3"],"why":"السكينة → السكون"}
+{"at":2695,"mark":"words","words":["12:19"],"why":"بور → هلكى"}
+{"at":2696,"mark":"words","words":["17:3"],"why":"حرج → إثم"}
+{"at":2697,"mark":"words","words":["18:16"],"why":"أثابهم → جازاهم"}
+{"at":2698,"mark":"phrase","why":"clause paraphrase"}
+{"at":2699,"mark":"phrase","why":"referent مكة"}
+{"at":2700,"mark":"words","words":["25:8"],"why":"معكوفا → محبوسا"}
+{"at":2701,"mark":"words","words":["25:11"],"why":"محله → منحره"}
+{"at":2702,"mark":"unclear","why":"refers to other book"}
+{"at":2703,"mark":"phrase","why":"referent"}
+{"at":2704,"mark":"words","words":["29:25"],"why":"مثل → صفة"}
+{"at":2707,"mark":"words","words":["29:38"],"why":"سوق جمع ساق"}
+{"at":2708,"mark":"phrase","why":"idiom"}
+{"at":2709,"mark":"phrase","why":"clause paraphrase"}
+{"at":2710,"mark":"phrase","why":"grammar note لئلا"}
+{"at":2711,"mark":"words","words":["3:9"],"why":"امتحن → أخلص"}
+{"at":2712,"mark":"words","words":["4:5"],"why":"حجرات واحدها حجرة"}
+{"at":2713,"mark":"words","words":["7:11"],"why":"عنتم from العنت"}
+{"at":2714,"mark":"words","words":["9:16"],"why":"تفيء → ترجع"}
+{"at":2716,"mark":"words","words":["11:23"],"why":"تلمزوا → تعيبوا"}
+{"at":2717,"mark":"words","words":["11:26","11:27"],"why":"تنابزوا → تتداعوا, ألقاب = أنباز"}
+{"at":2719,"mark":"words","words":["14:8"],"why":"أسلمنا → استسلمنا"}
+{"at":2720,"mark":"words","words":["14:19"],"why":"يلتكم → ينقصكم"}
+{"at":2721,"mark":"phrase","why":"referent and sense of clause"}
+{"at":2722,"mark":"phrase","why":"clause paraphrase"}
+{"at":2723,"mark":"words","words":["5:8"],"why":"مريج → مختلط"}
+{"at":2724,"mark":"words","words":["6:11"],"why":"فروج → صدوع"}
+{"at":2725,"mark":"words","words":["7:9","7:10"],"why":"زوج → جنس, بهيج → حسن"}
+{"at":2726,"mark":"phrase","why":"grammar of construct"}
+{"at":2727,"mark":"words","words":["10:1"],"why":"باسقات → طوالا"}
+{"at":2728,"mark":"words","words":["10:4"],"why":"نضيد → منضود"}
+{"at":2729,"mark":"phrase","why":"clause paraphrase"}
+{"at":2730,"mark":"words","words":["15:6"],"why":"لبس → شك"}
+{"at":2731,"mark":"phrase","why":"referent البعث"}
+{"at":2732,"mark":"words","words":["16:13"],"why":"الوريد defined"}
+{"at":2733,"mark":"phrase","why":"paraphrase and referent"}
+{"at":2734,"mark":"words","words":["17:7"],"why":"قعيد بمعنى قاعد"}
+{"at":2735,"mark":"words","words":["22:11"],"why":"حديد → حاد"}
+{"at":2736,"mark":"unclear","why":"refers to other book"}
+{"at":2737,"mark":"words","words":["31:0"],"why":"أزلفت → أدنيت"}
+{"at":2738,"mark":"words","words":["36:9"],"why":"نقبوا → طافوا"}
+{"at":2739,"mark":"phrase","why":"clause paraphrase"}
+{"at":2740,"mark":"words","words":["37:7"],"why":"قلب → فهم وعقل"}
+{"at":2741,"mark":"phrase","why":"clause paraphrase"}
+{"at":2742,"mark":"phrase","why":"referent of place"}
+{"at":2743,"mark":"phrase","why":"referent of day"}
+{"at":2744,"mark":"words","words":["45:7"],"why":"جبار → مسلط"}
+{"at":2745,"mark":"words","words":["1:0"],"why":"الذاريات الرياح, root ذرت"}
+{"at":2746,"mark":"phrase","why":"referent السحاب"}
+{"at":2747,"mark":"phrase","why":"referent and paraphrase"}
+{"at":2748,"mark":"phrase","why":"referent الملائكة"}
+{"at":2749,"mark":"words","words":["6:1"],"why":"الدين → الجزاء, دنته"}
+{"at":2750,"mark":"words","words":["7:2"],"why":"الحبك → الطرائق"}
+{"at":2751,"mark":"words","words":["9:0","9:3"],"why":"يؤفك/أفك → يصرف/حرم"}
+{"at":2752,"mark":"words","words":["10:0","10:1"],"why":"قتل → لعن, الخراصون → الكذابون"}
+{"at":2754,"mark":"words","words":["14:1"],"why":"فتنتكم → عذابكم"}
+{"at":2755,"mark":"phrase","why":"adds في الدنيا"}
+{"at":2757,"mark":"words","words":["18:2"],"why":"يستغفرون → يصلون"}
+{"at":2758,"mark":"phrase","why":"referent الطواف"}
+{"at":2760,"mark":"words","words":["26:0"],"why":"راغ → عدل في خفية"}
+{"at":2763,"mark":"phrase","why":"adds إذا كبر"}
+{"at":2764,"mark":"words","words":["29:3"],"why":"صرة → صيحة"}
+{"at":2765,"mark":"words","words":["29:4"],"why":"صكت → ضربت"}
+{"at":2766,"mark":"phrase","why":"supplies elided verb"}
+{"at":2767,"mark":"phrase","why":"referent الآجر"}
+{"at":2769,"mark":"words","words":["39:1"],"why":"ركنه = جانبه"}
+{"at":2770,"mark":"words","words":["40:6"],"why":"مليم → مذنب"}
+{"at":2771,"mark":"phrase","why":"clause paraphrase"}
+{"at":2772,"mark":"words","words":["47:2"],"why":"أيد → قوة"}
+{"at":2773,"mark":"words","words":["47:4"],"why":"موسعون → قادرون"}
+{"at":2774,"mark":"words","words":["49:4"],"why":"زوجين → ضدين"}
+{"at":2775,"mark":"words","words":["56:5"],"why":"يعبدون → يوحدون"}
+{"at":2776,"mark":"phrase","why":"clause paraphrase"}
+{"at":2777,"mark":"phrase","why":"clause paraphrase"}
+{"at":2781,"mark":"words","words":["2:1"],"why":"مسطور → مكتوب"}
+{"at":2782,"mark":"phrase","why":"referent الصحائف"}
+{"at":2783,"mark":"phrase","why":"referent"}
+{"at":2784,"mark":"phrase","why":"referent السماء"}
+{"at":2785,"mark":"words","words":["6:1"],"why":"المسجور → المملوء"}
+{"at":2786,"mark":"words","words":["9:1"],"why":"تمور → تدور"}
+{"at":2787,"mark":"phrase","why":"adds عن وجه الأرض"}
+{"at":2788,"mark":"words","words":["13:1","13:5"],"why":"يدعون دعا → يدفعون, root دععته"}
+{"at":2789,"mark":"words","words":["18:0"],"why":"فاكهين → ناعمين"}
+{"at":2790,"mark":"words","words":["21:9"],"why":"ألتناهم → نقصناهم"}
+{"at":2791,"mark":"words","words":["23:0"],"why":"يتنازعون → يتعاطون"}
+{"at":2792,"mark":"phrase","why":"clause paraphrase"}
+{"at":2793,"mark":"words","words":["26:6"],"why":"مشفقين → خائفين"}
+{"at":2794,"mark":"phrase","why":"construction note"}
+{"at":2795,"mark":"words","words":["30:5","30:6"],"why":"ريب → حوادث, المنون → الدهر"}
+{"at":2797,"mark":"words","words":["38:2"],"why":"سلم → درج"}
+{"at":2798,"mark":"unclear","why":"refers back"}
+{"at":2799,"mark":"words","words":["44:8"],"why":"مركوم → ركام بعضه على بعض"}
+{"at":2801,"mark":"phrase","why":"referents of oath"}
+{"at":2802,"mark":"phrase","why":"referent جبريل, rest other ayat"}
+{"at":2803,"mark":"words","words":["6:1"],"why":"مرة = قوة"}
+{"at":2804,"mark":"unclear","why":"the quoted words listed are not the ones he glosses"}
+{"at":2805,"mark":"phrase","why":"adds source"}
+{"at":2806,"mark":"phrase","why":"interpretive note"}
+{"at":2807,"mark":"words","words":["12:0"],"why":"تمارونه → تجادلونه"}
+{"at":2808,"mark":"phrase","why":"adds من أمر الله"}
+{"at":2809,"mark":"words","words":["17:1"],"why":"زاغ → عدل"}
+{"at":2810,"mark":"words","words":["17:4"],"why":"طغى → زاد"}
+{"at":2811,"mark":"phrase","why":"paraphrase of passage"}
+{"at":2812,"mark":"words","words":["22:3"],"why":"ضيزى → جائرة"}
+{"at":2813,"mark":"words","words":["23:12"],"why":"سلطان → حجة"}
+{"at":2815,"mark":"words","words":["34:2"],"why":"أكدى → قطع"}
+{"at":2816,"mark":"phrase","why":"clause paraphrase"}
+{"at":2817,"mark":"words","words":["37:2"],"why":"وفى → بلغ"}
+{"at":2818,"mark":"words","words":["39:5"],"why":"سعى → عمل"}
+{"at":2819,"mark":"words","words":["40:1"],"why":"سعيه → عمله"}
+{"at":2820,"mark":"words","words":["40:3"],"why":"يرى → يعلم"}
+{"at":2821,"mark":"phrase","why":"grammar note"}
+{"at":2822,"mark":"words","words":["46:3"],"why":"تمنى → تقدر"}
+{"at":2823,"mark":"phrase","why":"النشأة الأخرى together"}
+{"at":2824,"mark":"words","words":["48:3"],"why":"أقنى → أعطى ما يقتنى"}
+{"at":2825,"mark":"words","words":["49:3"],"why":"الشعرى defined as star"}
+{"at":2828,"mark":"phrase","why":"adds what covered"}
+{"at":2829,"mark":"phrase","why":"referent"}
+{"at":2830,"mark":"phrase","why":"referent"}
+{"at":2831,"mark":"words","words":["57:0","57:1"],"why":"أزفت → قربت, الآزفة → القيامة"}
+{"at":2832,"mark":"phrase","why":"clause paraphrase"}
+{"at":2833,"mark":"words","words":["61:1"],"why":"سامدون → لاهون"}
+{"at":2834,"mark":"words","words":["1:0"],"why":"اقتربت → قربت"}
+{"at":2835,"mark":"words","words":["2:6"],"why":"مستمر → شديد"}
+{"at":2836,"mark":"words","words":["4:6"],"why":"مزدجر → متعظ"}
+{"at":2837,"mark":"words","words":["6:7"],"why":"نكر → منكر"}
+{"at":2838,"mark":"words","words":["8:0"],"why":"مهطعين → مسرعين"}
+{"at":2840,"mark":"words","words":["11:4"],"why":"منهمر → كثير سريع الانصباب"}
+{"at":2841,"mark":"phrase","why":"clause explanation"}
+{"at":2843,"mark":"phrase","why":"idiom بأعيننا"}
+{"at":2844,"mark":"phrase","why":"referent"}
+{"at":2846,"mark":"words","words":["15:5","51:5"],"why":"مدكر = معتبر ومتعظ"}
+{"at":2847,"mark":"words","words":["16:3","18:5","21:3","30:3"],"why":"نذر = جمع نذير"}
+{"at":2848,"mark":"words","words":["17:1","22:1","32:1","40:1"],"why":"يسرنا = سهلناه"}
+{"at":2850,"mark":"words","words":["19:7"],"why":"نحس → شؤم"}
+{"at":2852,"mark":"words","words":["20:0"],"why":"تنزع → تقلع"}
+{"at":2853,"mark":"phrase","why":"whole phrase أصول نخل"}
+{"at":2855,"mark":"words","words":["24:9"],"why":"سعر → جنون"}
+{"at":2857,"mark":"words","words":["27:1"],"why":"مرسلو → مخرجو"}
+{"at":2858,"mark":"unclear","why":"no gloss"}
+{"at":2859,"mark":"phrase","why":"clause explanation"}
+{"at":2860,"mark":"words","words":["28:6"],"why":"شرب → حظ"}
+{"at":2864,"mark":"words","words":["31:6","31:7"],"why":"هشيم and محتظر each defined"}
+{"at":2865,"mark":"words","words":["36:3"],"why":"تماروا → شكوا"}
+{"at":2866,"mark":"phrase","why":"clause paraphrase"}
+{"at":2867,"mark":"phrase","why":"adds من العذاب"}
+{"at":2868,"mark":"words","words":["43:8"],"why":"الزبر → الكتب, واحدها زبور"}
+{"at":2869,"mark":"phrase","why":"adds time referent"}
+{"at":2871,"mark":"words","words":["54:4"],"why":"نهر note and meaning"}
+{"at":2872,"mark":"words","words":["4:1"],"why":"البيان → الكلام"}
+{"at":2873,"mark":"words","words":["5:2"],"why":"حسبان → حساب"}
+{"at":2877,"mark":"words","words":["7:3"],"why":"الميزان → العدل"}
+{"at":2878,"mark":"words","words":["8:1"],"why":"تطغوا → تجوروا"}
+{"at":2879,"mark":"words","words":["9:2"],"why":"القسط → العدل"}
+{"at":2880,"mark":"words","words":["9:4"],"why":"تخسروا → تنقصوا"}
+{"at":2882,"mark":"words","words":["11:4"],"why":"أكمام → كفرى, كم"}
+{"at":2888,"mark":"words","words":["19:0"],"why":"مرج → خلى"}
+{"at":2889,"mark":"words","words":["20:1"],"why":"برزخ → حاجز"}
+{"at":2892,"mark":"words","words":["24:1","24:2"],"why":"الجوار السفن, المنشآت glossed"}
+{"at":2893,"mark":"unclear","why":"about another reading"}
+{"at":2895,"mark":"words","words":["33:8"],"why":"أقطار → جوانب"}
+{"at":2896,"mark":"words","words":["33:15"],"why":"سلطان → ملك وقهر"}
+{"at":2898,"mark":"words","words":["37:4","37:5"],"why":"وردة → حمراء, الدهان جمع دهن"}
+{"at":2899,"mark":"words","words":["41:2"],"why":"سيماهم → علامات"}
+{"at":2900,"mark":"words","words":["44:3","44:4"],"why":"حميم and آن each defined"}
+{"at":2901,"mark":"words","words":["46:4"],"why":"جنتان → بستانان"}
+{"at":2902,"mark":"words","words":["54:3","54:5"],"why":"بطائن discussed, إستبرق defined"}
+{"at":2903,"mark":"words","words":["56:4","74:1"],"why":"يطمثهن = يمسسهن"}
+{"at":2906,"mark":"words","words":["70:1"],"why":"خيرات → خيرات مخففة"}
+{"at":2909,"mark":"words","words":["76:2"],"why":"رفرف → رياض/فرش, جمعه رفارف"}
+{"at":2912,"mark":"words","words":["2:2"],"why":"كاذبة → مردود"}
+{"at":2913,"mark":"phrase","why":"clause paraphrase"}
+{"at":2914,"mark":"words","words":["4:1"],"why":"رجت → زلزلت"}
+{"at":2915,"mark":"words","words":["5:0"],"why":"بست → فتتت"}
+{"at":2916,"mark":"words","words":["6:1","6:2"],"why":"هباء → تراب, منبثا → منتشرا"}
+{"at":2917,"mark":"words","words":["7:1"],"why":"أزواجا → أصنافا"}
+{"at":2918,"mark":"phrase","why":"construction of wonder"}
+{"at":2919,"mark":"words","words":["9:1"],"why":"المشأمة → الشمال"}
+{"at":2920,"mark":"words","words":["13:0","39:0","40:0"],"why":"ثلة = جماعة"}
+{"at":2921,"mark":"words","words":["15:2"],"why":"موضونة → منسوجة"}
+{"at":2922,"mark":"words","words":["17:3"],"why":"مخلدون glossed"}
+{"at":2923,"mark":"phrase","why":"description of both together"}
+{"at":2924,"mark":"words","words":["19:1"],"why":"يصدعون = يتفرقون, then الصداع"}
+{"at":2925,"mark":"unclear","why":"refers back"}
+{"at":2926,"mark":"words","words":["28:2"],"why":"مخضود → لا شوك فيه"}
+{"at":2927,"mark":"words","words":["29:0","29:1"],"why":"طلح and منضود each defined"}
+{"at":2928,"mark":"phrase","why":"ظل ممدود together"}
+{"at":2929,"mark":"words","words":["31:1"],"why":"مسكوب → جار"}
+{"at":2930,"mark":"words","words":["33:1"],"why":"مقطوعة explained"}
+{"at":2931,"mark":"words","words":["33:3"],"why":"ممنوعة → محظورة"}
+{"at":2932,"mark":"phrase","why":"construction note"}
+{"at":2933,"mark":"words","words":["37:0","37:1"],"why":"أترابا → سنا واحدا, عربا جمع عروب"}
+{"at":2934,"mark":"words","words":["42:1"],"why":"سموم → حر النار"}
+{"at":2935,"mark":"words","words":["43:2"],"why":"يحموم → دخان أسود"}
+{"at":2936,"mark":"words","words":["46:1","46:3"],"why":"يصرون → يقيمون, الحنث → الشرك"}
+{"at":2938,"mark":"words","words":["56:1"],"why":"نزل → رزق"}
+{"at":2939,"mark":"words","words":["58:2"],"why":"تمنون → تصبون من المني"}
+{"at":2940,"mark":"words","words":["60:6"],"why":"مسبوقين → مغلوبين"}
+{"at":2941,"mark":"words","words":["63:2"],"why":"تحرثون → تزرعون"}
+{"at":2942,"mark":"words","words":["65:5"],"why":"تفكهون → تعجبون/تندمون"}
+{"at":2943,"mark":"words","words":["66:1"],"why":"مغرمون → معذبون"}
+{"at":2946,"mark":"words","words":["71:3"],"why":"تورون → تستخرجون"}
+{"at":2947,"mark":"phrase","why":"referent of tree"}
+{"at":2948,"mark":"phrase","why":"clause paraphrase"}
+{"at":2951,"mark":"phrase","why":"referents of phrase"}
+{"at":2952,"mark":"words","words":["81:3"],"why":"مدهنون → مداهنون"}
+{"at":2953,"mark":"words","words":["82:1"],"why":"رزقكم → شكركم"}
+{"at":2954,"mark":"phrase","why":"clause paraphrase"}
+{"at":2955,"mark":"words","words":["83:0"],"why":"لولا → هلا"}
+{"at":2956,"mark":"words","words":["86:4"],"why":"مدينين → مملوكين"}
+{"at":2960,"mark":"words","words":["4:14"],"why":"يلج → يدخل"}
+{"at":2961,"mark":"phrase","why":"referent الأعراف"}
+{"at":2962,"mark":"words","words":["14:7"],"why":"فتنتم → أنمتم"}
+{"at":2964,"mark":"words","words":["15:12"],"why":"مولاكم → أولى بكم"}
+{"at":2965,"mark":"words","words":["16:1"],"why":"يأن → يحن"}
+{"at":2966,"mark":"words","words":["16:22"],"why":"الأمد → الغاية"}
+{"at":2967,"mark":"words","words":["20:16"],"why":"الكفار → الزراع"}
+{"at":2968,"mark":"words","words":["21:6","21:7"],"why":"عرض → سعة"}
+{"at":2969,"mark":"words","words":["22:15"],"why":"نبرأها → نخلقها"}
+{"at":2970,"mark":"words","words":["23:1"],"why":"تأسوا → تحزنوا"}
+{"at":2971,"mark":"words","words":["25:10"],"why":"القسط → العدل"}
+{"at":2972,"mark":"phrase","why":"report of what was sent down"}
+{"at":2973,"mark":"phrase","why":"adds للقتال"}
+{"at":2974,"mark":"phrase","why":"examples"}
+{"at":2976,"mark":"words","words":["27:21"],"why":"كتبناها → أمرناهم"}
+{"at":2977,"mark":"words","words":["28:8"],"why":"كفلين → نصيبين"}
+{"at":2978,"mark":"phrase","why":"construction note لئلا"}
+{"at":2979,"mark":"words","words":["1:8"],"why":"تشتكي → تشكو"}
+{"at":2980,"mark":"words","words":["3:1"],"why":"يظاهرون explained"}
+{"at":2981,"mark":"words","words":["3:8"],"why":"تحرير → عتق"}
+{"at":2982,"mark":"unclear","why":"no gloss"}
+{"at":2984,"mark":"words","words":["8:6","10:1"],"why":"النجوى = السرار"}
+{"at":2987,"mark":"phrase","why":"clause paraphrase"}
+{"at":2988,"mark":"words","words":["19:0"],"why":"استحوذ → غلب"}
+{"at":2989,"mark":"words","words":["21:0"],"why":"كتب → قضى"}
+{"at":2990,"mark":"words","words":["22:9"],"why":"حاد = شاقه"}
+{"at":2991,"mark":"phrase","why":"narration about the whole clause, الحشر/الجلاء"}
+{"at":2993,"mark":"words","words":["6:7"],"why":"root note on الإيجاف"}
+{"at":2994,"mark":"words","words":["7:19"],"why":"دولة from التداول"}
+{"at":2995,"mark":"phrase","why":"construction note on بالمودة"}
+{"at":2996,"mark":"words","words":["4:3"],"why":"أسوة → عبرة وائتمام"}
+{"at":2997,"mark":"phrase","why":"exegesis of the exception"}
+{"at":2998,"mark":"words","words":["10:39"],"why":"عصم → حبال, singular عصمة"}
+{"at":2999,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3000,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3001,"mark":"words","words":["11:7"],"why":"فعاقبتم glossed separately"}
+{"at":3002,"mark":"phrase","why":"paraphrase and referent المهر"}
+{"at":3003,"mark":"phrase","why":"meaning of whole idiom"}
+{"at":3004,"mark":"words","words":["12:29"],"why":"معروف → أمر تأمرهن به"}
+{"at":3005,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3006,"mark":"phrase","why":"simile explained as whole"}
+{"at":3007,"mark":"words","words":["14:14"],"why":"particle إلى → مع"}
+{"at":3008,"mark":"words","words":["14:17"],"why":"الحواريون with root note التحوير"}
+{"at":3009,"mark":"words","words":["14:34"],"why":"ظاهرين → غالبين"}
+{"at":3010,"mark":"words","words":["5:10"],"why":"أسفار → كتب, واحدها سفر"}
+{"at":3011,"mark":"words","words":["6:12"],"why":"تمنوا → ادعوا, note on التمني"}
+{"at":3012,"mark":"words","words":["9:9"],"why":"اسعوا → بادروا"}
+{"at":3013,"mark":"words","words":["10:1"],"why":"قضيت → فرغ منها"}
+{"at":3015,"mark":"words","words":["11:5"],"why":"انفضوا → تفرقوا"}
+{"at":3016,"mark":"phrase","why":"contextual addition تخطب"}
+{"at":3017,"mark":"phrase","why":"paraphrase of whole clause plus reading"}
+{"at":3018,"mark":"words","words":["4:9"],"why":"خشب جمع خشبة"}
+{"at":3019,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3020,"mark":"phrase","why":"explains the whole clause"}
+{"at":3021,"mark":"words","words":["15:3"],"why":"فتنة → إغرام"}
+{"at":3022,"mark":"words","words":["16:11"],"why":"الشح: الظلم"}
+{"at":3023,"mark":"phrase","why":"note on address construction"}
+{"at":3024,"mark":"phrase","why":"referent of what is counted"}
+{"at":3025,"mark":"phrase","why":"paraphrase of clauses"}
+{"at":3026,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3027,"mark":"words","words":["2:2"],"why":"أجل → منتهى العدة"}
+{"at":3028,"mark":"words","words":["4:7"],"why":"ارتبتم → شككتم"}
+{"at":3029,"mark":"words","words":["6:5"],"why":"وجد → سعة, مقدرة"}
+{"at":3030,"mark":"unclear","why":"refers to Baqarah gloss"}
+{"at":3031,"mark":"words","words":["6:24"],"why":"ائتمروا → هموا به"}
+{"at":3032,"mark":"words","words":["6:28"],"why":"تعاسرتم → تضايقتم"}
+{"at":3033,"mark":"words","words":["7:6"],"why":"قدر → ضيق"}
+{"at":3034,"mark":"words","words":["8:0"],"why":"كأين → كم"}
+{"at":3035,"mark":"words","words":["8:13"],"why":"نكرا → منكرا"}
+{"at":3036,"mark":"words","words":["9:6"],"why":"خسرا → هلكة"}
+{"at":3037,"mark":"words","words":["2:1","2:4"],"why":"فرض → أوجب, تحلة → الكفارة"}
+{"at":3038,"mark":"words","words":["4:5"],"why":"صغت → عدلت ومالت"}
+{"at":3039,"mark":"words","words":["4:8"],"why":"تظاهرا → تتعاونا"}
+{"at":3040,"mark":"words","words":["4:13"],"why":"مولاه → وليه"}
+{"at":3043,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3044,"mark":"words","words":["8:7"],"why":"نصوحا → تنصحون فيها"}
+{"at":3045,"mark":"words","words":["12:16"],"why":"القانتين → المطيعين"}
+{"at":3046,"mark":"words","words":["2:4"],"why":"يبلوكم → يختبركم"}
+{"at":3047,"mark":"words","words":["3:11"],"why":"تفاوت → اضطراب, root الفوت"}
+{"at":3048,"mark":"words","words":["3:17"],"why":"فطور → صدوع"}
+{"at":3050,"mark":"words","words":["4:9"],"why":"حسير → كليل"}
+{"at":3051,"mark":"words","words":["8:1"],"why":"تميز → تنشق"}
+{"at":3053,"mark":"words","words":["15:8"],"why":"مناكب → جوانب"}
+{"at":3054,"mark":"words","words":["16:10"],"why":"تمور → تدور"}
+{"at":3055,"mark":"words","words":["17:11"],"why":"نذير → إنذاري"}
+{"at":3056,"mark":"words","words":["18:7"],"why":"نكير → إنكاري"}
+{"at":3059,"mark":"phrase","why":"description of whole, referent الأعمى"}
+{"at":3060,"mark":"words","words":["27:2","27:12"],"why":"زلفة → قريبا, تدعون → تدعون"}
+{"at":3061,"mark":"words","words":["30:5"],"why":"غورا → غائرا"}
+{"at":3062,"mark":"words","words":["30:9"],"why":"معين → ظاهر"}
+{"at":3064,"mark":"words","words":["1:3"],"why":"يسطرون → يكتبون"}
+{"at":3065,"mark":"words","words":["3:4"],"why":"ممنون → مقطوع"}
+{"at":3066,"mark":"words","words":["6:1"],"why":"المفتون → فتن بالجنون"}
+{"at":3067,"mark":"words","words":["9:2","9:3"],"why":"تدهن/يدهنون → تلين"}
+{"at":3070,"mark":"phrase","why":"whole phrase → بخيل"}
+{"at":3073,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3074,"mark":"words","words":["20:1"],"why":"الصريم → الليل"}
+{"at":3075,"mark":"words","words":["23:2"],"why":"يتخافتون → يتسارون"}
+{"at":3076,"mark":"words","words":["25:2"],"why":"حرد → منع, قصد"}
+{"at":3078,"mark":"words","words":["28:1","28:5"],"why":"أوسطهم → خيرهم, لولا → هلا"}
+{"at":3079,"mark":"words","words":["40:3"],"why":"زعيم → كفيل"}
+{"at":3080,"mark":"phrase","why":"idiom كشف عن ساق"}
+{"at":3081,"mark":"words","words":["43:2"],"why":"ترهقهم → تغشاهم"}
+{"at":3082,"mark":"words","words":["44:5"],"why":"نستدرجهم → نأخذهم قليلا"}
+{"at":3083,"mark":"words","words":["45:0"],"why":"أملي → أطيل وأمهل"}
+{"at":3084,"mark":"words","words":["45:3","45:4"],"why":"متين → شديد, الكيد: الحيلة"}
+{"at":3085,"mark":"words","words":["48:10"],"why":"مكظوم من الغم"}
+{"at":3087,"mark":"phrase","why":"explains whole clause"}
+{"at":3089,"mark":"words","words":["5:3"],"why":"الطاغية → الطغيان"}
+{"at":3091,"mark":"phrase","why":"whole phrase أصول نخل"}
+{"at":3093,"mark":"words","words":["8:4"],"why":"باقية → أثر, بقاء"}
+{"at":3095,"mark":"words","words":["10:5"],"why":"رابية → عالية"}
+{"at":3097,"mark":"words","words":["17:2"],"why":"أرجاء → جوانب"}
+{"at":3098,"mark":"words","words":["19:6"],"why":"هاؤم = هاكم"}
+{"at":3099,"mark":"words","words":["23:0"],"why":"قطوف → ثمر, واحدها قطف"}
+{"at":3100,"mark":"words","words":["27:2"],"why":"القاضية → المنية"}
+{"at":3101,"mark":"words","words":["36:4"],"why":"غسلين فعلين من غسلت"}
+{"at":3102,"mark":"phrase","why":"note on whole statement"}
+{"at":3103,"mark":"unclear","why":"refers to another book"}
+{"at":3105,"mark":"words","words":["1:0","1:1"],"why":"سأل سائل → دعا داع"}
+{"at":3106,"mark":"unclear","why":"gloss is on المعارج, not quoted"}
+{"at":3108,"mark":"words","words":["9:2"],"why":"العهن → الصوف"}
+{"at":3109,"mark":"words","words":["10:2","10:3","11:0"],"why":"حميم → ذو قرابة, يبصرونهم → يعرفونهم"}
+{"at":3110,"mark":"words","words":["10:2","10:3","11:0"],"why":"حميم → ذو قرابة, يبصرونهم → يعرفونهم"}
+{"at":3112,"mark":"words","words":["16:1"],"why":"الشوى → جلود الرءوس, واحدها شواة"}
+{"at":3115,"mark":"words","words":["43:7"],"why":"النصب defined"}
+{"at":3117,"mark":"words","words":["13:3","13:5"],"why":"ترجون → تخافون, وقارا → عظمة"}
+{"at":3118,"mark":"words","words":["14:2"],"why":"أطوارا → ضروبا"}
+{"at":3119,"mark":"words","words":["22:2"],"why":"كبارا → كبيرا"}
+{"at":3122,"mark":"words","words":["25:0"],"why":"ما زائدة in مما"}
+{"at":3124,"mark":"words","words":["28:14"],"why":"تبارا → هلاكا"}
+{"at":3125,"mark":"words","words":["1:5"],"why":"النفر defined"}
+{"at":3126,"mark":"words","words":["3:2"],"why":"جد → جلال, عظمة"}
+{"at":3127,"mark":"words","words":["4:3"],"why":"سفيهنا → جاهلنا"}
+{"at":3128,"mark":"words","words":["4:6"],"why":"شططا → جورا"}
+{"at":3129,"mark":"words","words":["6:10"],"why":"رهقا → ضلالا"}
+{"at":3131,"mark":"words","words":["9:12"],"why":"رصد → أرصد للرجم"}
+{"at":3132,"mark":"words","words":["11:7","11:8"],"why":"طرائق → فرق, قدد جمع قدة"}
+{"at":3133,"mark":"words","words":["12:1"],"why":"ظننا → استيقنا"}
+{"at":3134,"mark":"words","words":["13:11"],"why":"بخسا → نقصا"}
+{"at":3135,"mark":"words","words":["13:13"],"why":"رهقا → ظلما"}
+{"at":3137,"mark":"words","words":["14:8"],"why":"تحروا → توخوه"}
+{"at":3139,"mark":"words","words":["16:6"],"why":"الغدق: الكثير"}
+{"at":3140,"mark":"words","words":["17:0"],"why":"نفتنهم → نختبرهم"}
+{"at":3141,"mark":"words","words":["17:9"],"why":"صعدا → شاقا"}
+{"at":3142,"mark":"words","words":["18:1"],"why":"المساجد → السجود"}
+{"at":3143,"mark":"phrase","why":"referent النبي"}
+{"at":3144,"mark":"words","words":["19:9"],"why":"لبدا جمع لبدة"}
+{"at":3145,"mark":"words","words":["22:11"],"why":"ملتحدا → معدلا"}
+{"at":3146,"mark":"phrase","why":"construction note on exception"}
+{"at":3147,"mark":"words","words":["25:10"],"why":"أمدا → غاية"}
+{"at":3148,"mark":"phrase","why":"paraphrase of clauses"}
+{"at":3151,"mark":"unclear","why":"refers to another book"}
+{"at":3152,"mark":"unclear","why":"refers to earlier surah"}
+{"at":3153,"mark":"phrase","why":"sense of whole phrase"}
+{"at":3154,"mark":"words","words":["6:1"],"why":"ناشئة → ساعاته, from نشأت"}
+{"at":3155,"mark":"phrase","why":"أشد وطئا → أثقل together"}
+{"at":3156,"mark":"phrase","why":"explanation of clause, reading note"}
+{"at":3157,"mark":"words","words":["7:4"],"why":"سبحا → تصرفا"}
+{"at":3158,"mark":"words","words":["8:3"],"why":"تبتل → انقطع"}
+{"at":3161,"mark":"words","words":["13:2"],"why":"غصة → تغص به الحلوق"}
+{"at":3162,"mark":"words","words":["14:6","14:7"],"why":"كثيبا → رملا, مهيلا → سائلا"}
+{"at":3163,"mark":"words","words":["16:5"],"why":"وبيلا → شديدا"}
+{"at":3164,"mark":"phrase","why":"word order note"}
+{"at":3165,"mark":"words","words":["18:1"],"why":"منفطر → منشق"}
+{"at":3166,"mark":"words","words":["19:8"],"why":"سبيلا → طريقا"}
+{"at":3167,"mark":"words","words":["20:22"],"why":"تحصوه → تطيقوه"}
+{"at":3169,"mark":"phrase","why":"metonymy for the whole"}
+{"at":3170,"mark":"words","words":["5:0"],"why":"الرجز → الأوثان, أصله العذاب"}
+{"at":3171,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3172,"mark":"phrase","why":"paraphrase نفخ في الصور"}
+{"at":3173,"mark":"words","words":["11:3"],"why":"وحيدا → فردا"}
+{"at":3174,"mark":"words","words":["16:4"],"why":"عنيدا → معاندا"}
+{"at":3175,"mark":"words","words":["17:0","17:1"],"why":"أرهقه → أغشيه, الصعود: العقبة"}
+{"at":3176,"mark":"phrase","why":"context of clause"}
+{"at":3179,"mark":"words","words":["29:0"],"why":"لواحة → مغيرة"}
+{"at":3180,"mark":"phrase","why":"occasion of revelation"}
+{"at":3181,"mark":"phrase","why":"explains whole clause"}
+{"at":3182,"mark":"phrase","why":"explains whole clause"}
+{"at":3183,"mark":"words","words":["33:2"],"why":"أدبر/دبر → جاء بعد"}
+{"at":3184,"mark":"words","words":["34:2"],"why":"أسفر → أضاء"}
+{"at":3185,"mark":"words","words":["35:2"],"why":"الكبر جمع كبرى"}
+{"at":3186,"mark":"words","words":["42:1"],"why":"سلككم → أدخلكم"}
+{"at":3187,"mark":"words","words":["50:2"],"why":"مستنفرة → مذعورة"}
+{"at":3188,"mark":"words","words":["51:2"],"why":"قسورة → الأسد"}
+{"at":3189,"mark":"phrase","why":"occasion of the clause"}
+{"at":3190,"mark":"phrase","why":"referent القرآن"}
+{"at":3191,"mark":"words","words":["1:0"],"why":"note on particle لا صلة"}
+{"at":3192,"mark":"words","words":["2:3"],"why":"اللوامة → تلوم نفسها"}
+{"at":3193,"mark":"unclear","why":"only sends the reader to another book"}
+{"at":3194,"mark":"words","words":["6:1"],"why":"أيان → متى"}
+{"at":3195,"mark":"words","words":["7:1"],"why":"برق → حار, أصله الدهش"}
+{"at":3196,"mark":"words","words":["8:0"],"why":"خسف = كسف"}
+{"at":3197,"mark":"words","words":["11:2"],"why":"وزر → ملجأ"}
+{"at":3198,"mark":"phrase","why":"completes the clause"}
+{"at":3200,"mark":"phrase","why":"paraphrase and construction"}
+{"at":3201,"mark":"words","words":["17:3"],"why":"قرآنه → ضمه وجمعه"}
+{"at":3202,"mark":"words","words":["18:1"],"why":"قرأناه → جمعناه"}
+{"at":3203,"mark":"words","words":["18:3"],"why":"قرآنه → جمعه"}
+{"at":3204,"mark":"words","words":["22:2"],"why":"ناضرة → مشرقة"}
+{"at":3205,"mark":"words","words":["24:2"],"why":"باسرة → عابسة"}
+{"at":3207,"mark":"phrase","why":"referent النفس, paraphrase"}
+{"at":3208,"mark":"phrase","why":"idiom"}
+{"at":3209,"mark":"phrase","why":"construction لا → لم"}
+{"at":3211,"mark":"phrase","why":"function of whole expression"}
+{"at":3212,"mark":"words","words":["36:4"],"why":"سدى → يهمل"}
+{"at":3213,"mark":"words","words":["1:0"],"why":"هل → قد"}
+{"at":3216,"mark":"words","words":["7:6"],"why":"مستطيرا → فاشيا"}
+{"at":3217,"mark":"words","words":["10:5"],"why":"عبوسا explained"}
+{"at":3219,"mark":"words","words":["14:3","14:4"],"why":"ذللت → أدنيت, القطوف: الثمر"}
+{"at":3222,"mark":"unclear","why":"refers to another book"}
+{"at":3223,"mark":"phrase","why":"explains clause"}
+{"at":3224,"mark":"words","words":["17:5"],"why":"زنجبيل name of spring"}
+{"at":3226,"mark":"words","words":["28:3"],"why":"أسر → خلق"}
+{"at":3230,"mark":"phrase","why":"referent الملائكة"}
+{"at":3231,"mark":"phrase","why":"referent الملائكة"}
+{"at":3233,"mark":"words","words":["8:2"],"why":"طمست → ذهب ضوءها"}
+{"at":3234,"mark":"words","words":["9:2"],"why":"فرجت → فتحت"}
+{"at":3235,"mark":"words","words":["11:2"],"why":"أقتت → جمعت لوقت"}
+{"at":3236,"mark":"words","words":["12:2"],"why":"أجلت → أخرت"}
+{"at":3237,"mark":"words","words":["20:4"],"why":"مهين → حقير"}
+{"at":3238,"mark":"words","words":["23:0"],"why":"قدرنا = قدرنا مشددة"}
+{"at":3239,"mark":"words","words":["25:3"],"why":"كفاتا, الكفت: الضم"}
+{"at":3240,"mark":"phrase","why":"construction with كفاتا"}
+{"at":3242,"mark":"words","words":["27:6"],"why":"فراتا → عذبا"}
+{"at":3243,"mark":"unclear","why":"refers to another book"}
+{"at":3244,"mark":"words","words":["32:3"],"why":"القصر من البناء"}
+{"at":3247,"mark":"words","words":["39:3","39:4"],"why":"كيد → حيلة, كيدون → احتالوا"}
+{"at":3248,"mark":"phrase","why":"referent القرآن/القيامة"}
+{"at":3250,"mark":"phrase","why":"adds للأرض, no word meaning"}
+{"at":3251,"mark":"words","words":["8:1"],"why":"أزواجا → أصنافا"}
+{"at":3252,"mark":"words","words":["9:2"],"why":"سباتا → راحة, أصل السبت"}
+{"at":3253,"mark":"words","words":["10:2"],"why":"لباسا → سترا"}
+{"at":3254,"mark":"words","words":["13:2"],"why":"وهاجا → وقادا"}
+{"at":3255,"mark":"words","words":["14:2"],"why":"المعصرات → السحاب, root notes"}
+{"at":3256,"mark":"words","words":["14:4"],"why":"ثجاجا → سيالا"}
+{"at":3257,"mark":"words","words":["16:1"],"why":"ألفافا → ملتفة, واحدها لف"}
+{"at":3258,"mark":"words","words":["23:2"],"why":"الحقب ثمانون سنة"}
+{"at":3259,"mark":"words","words":["24:3"],"why":"بردا → نوما"}
+{"at":3260,"mark":"words","words":["25:1"],"why":"حميم: الماء الحار"}
+{"at":3262,"mark":"words","words":["26:1"],"why":"وفاقا لأعمالهم"}
+{"at":3263,"mark":"words","words":["27:3"],"why":"يرجون → يخافون"}
+{"at":3268,"mark":"words","words":["34:1"],"why":"دهاقا → مترعة"}
+{"at":3269,"mark":"words","words":["36:4"],"why":"حسابا → كثيرا"}
+{"at":3270,"mark":"words","words":["38:4"],"why":"صفا → صفوفا"}
+{"at":3271,"mark":"words","words":["39:8"],"why":"مآبا → مرجعا"}
+{"at":3272,"mark":"phrase","why":"referent الملائكة"}
+{"at":3273,"mark":"phrase","why":"referent الملائكة"}
+{"at":3274,"mark":"phrase","why":"referent الملائكة"}
+{"at":3275,"mark":"phrase","why":"description of referent"}
+{"at":3276,"mark":"phrase","why":"referents"}
+{"at":3277,"mark":"phrase","why":"referent الأرض"}
+{"at":3278,"mark":"words","words":["7:1"],"why":"الرادفة → تردفها"}
+{"at":3279,"mark":"words","words":["8:2"],"why":"واجفة → تخفق"}
+{"at":3280,"mark":"words","words":["10:4"],"why":"الحافرة → أول أمرنا"}
+{"at":3281,"mark":"words","words":["12:3","12:4"],"why":"كرة → رجعة, خاسرة → يخسر فيها"}
+{"at":3283,"mark":"phrase","why":"referents of the two"}
+{"at":3284,"mark":"words","words":["29:0"],"why":"أغطش → جعله مظلما"}
+{"at":3285,"mark":"words","words":["30:3"],"why":"دحاها → بسطها"}
+{"at":3286,"mark":"words","words":["33:0"],"why":"متاعا → منفعة"}
+{"at":3287,"mark":"words","words":["42:3","42:4"],"why":"أيان → متى, مرساها → تستقر"}
+{"at":3288,"mark":"phrase","why":"sense of whole question"}
+{"at":3290,"mark":"phrase","why":"referent السورة"}
+{"at":3291,"mark":"phrase","why":"referent القرآن"}
+{"at":3292,"mark":"words","words":["15:1"],"why":"سفرة → كتبة, واحدهم سافر"}
+{"at":3293,"mark":"words","words":["17:0"],"why":"قتل → لعن"}
+{"at":3294,"mark":"words","words":["21:2"],"why":"أقبره explained"}
+{"at":3296,"mark":"words","words":["23:1"],"why":"لما → لم"}
+{"at":3301,"mark":"words","words":["37:5"],"why":"يغنيه → يصرفه"}
+{"at":3302,"mark":"words","words":["41:0","41:1"],"why":"ترهقها → تغشاها, قترة → غبرة"}
+{"at":3307,"mark":"words","words":["7:2"],"why":"زوجت → قرنت"}
+{"at":3309,"mark":"words","words":["11:2"],"why":"كشطت → نزعت"}
+{"at":3311,"mark":"words","words":["15:2","16:1"],"why":"تخنس ترجع, تكنس تستتر"}
+{"at":3312,"mark":"words","words":["17:2"],"why":"عسعس → أقبل/أدبر"}
+{"at":3318,"mark":"words","words":["9:3"],"why":"الدين → الجزاء"}
+{"at":3322,"mark":"words","words":["7:5"],"why":"سجين فعيل من سجنت"}
+{"at":3323,"mark":"words","words":["14:2"],"why":"ران → غلب"}
+{"at":3326,"mark":"words","words":["26:0"],"why":"ختامه → آخر طعمه"}
+{"at":3327,"mark":"words","words":["27:2"],"why":"تسنيم explained"}
+{"at":3328,"mark":"words","words":["36:1"],"why":"ثوب → جزوا"}
+{"at":3329,"mark":"words","words":["2:0","2:2"],"why":"أذنت → استمعت, حقت → حق لها"}
+{"at":3330,"mark":"words","words":["6:3"],"why":"كادح → عامل ناصب"}
+{"at":3331,"mark":"words","words":["11:2"],"why":"ثبور: الهلكة"}
+{"at":3332,"mark":"words","words":["14:4"],"why":"يحور → يرجع"}
+{"at":3334,"mark":"words","words":["17:2"],"why":"وسق → جمع وحمل"}
+{"at":3335,"mark":"words","words":["18:2"],"why":"اتسق → امتلأ"}
+{"at":3336,"mark":"phrase","why":"idiom طبقا عن طبق"}
+{"at":3337,"mark":"words","words":["23:3"],"why":"يوعون → يجمعون"}
+{"at":3338,"mark":"words","words":["25:8"],"why":"ممنون → مقطوع"}
+{"at":3340,"mark":"phrase","why":"referent يوم القيامة"}
+{"at":3344,"mark":"words","words":["10:2"],"why":"فتنوا → عذبوا"}
+{"at":3348,"mark":"words","words":["9:1"],"why":"تبلى → تختبر"}
+{"at":3349,"mark":"words","words":["11:2"],"why":"الرجع → المطر"}
+{"at":3350,"mark":"words","words":["12:2"],"why":"الصدع → تصدع بالنبات"}
+{"at":3351,"mark":"words","words":["15:1","15:2"],"why":"يكيدون كيدا → يحتالون حيلة"}
+{"at":3352,"mark":"phrase","why":"interpretive paraphrase"}
+{"at":3353,"mark":"words","words":["5:1"],"why":"غثاء → يبس"}
+{"at":3355,"mark":"phrase","why":"note on whole statement"}
+{"at":3358,"mark":"words","words":["11:3"],"why":"لاغية → قائلة لغوا"}
+{"at":3363,"mark":"words","words":["22:2"],"why":"مصيطر → مسلط"}
+{"at":3365,"mark":"phrase","why":"referent عشر الأضحى"}
+{"at":3368,"mark":"words","words":["4:2"],"why":"يسر → يسرى فيه"}
+{"at":3369,"mark":"words","words":["5:5"],"why":"حجر → عقل"}
+{"at":3370,"mark":"words","words":["9:2"],"why":"جابوا → نقبوا"}
+{"at":3371,"mark":"words","words":["16:4"],"why":"قدر → ضيق"}
+{"at":3373,"mark":"words","words":["19:3"],"why":"لما → شديدا, from لممت"}
+{"at":3374,"mark":"words","words":["20:3"],"why":"جما → كثيرا"}
+{"at":3375,"mark":"words","words":["21:2"],"why":"دكت → دقت"}
+{"at":3376,"mark":"phrase","why":"referent آدم وولده"}
+{"at":3377,"mark":"words","words":["4:4"],"why":"كبد → شدة ومكابدة"}
+{"at":3378,"mark":"words","words":["6:3"],"why":"لبدا → كثيرا"}
+{"at":3379,"mark":"words","words":["10:1"],"why":"النجد: الطريق في ارتفاع"}
+{"at":3380,"mark":"phrase","why":"construction of فلا"}
+{"at":3381,"mark":"words","words":["13:0"],"why":"فك → عتق"}
+{"at":3382,"mark":"words","words":["14:5"],"why":"مسغبة → مجاعة"}
+{"at":3383,"mark":"words","words":["15:2"],"why":"مقربة → قرابة"}
+{"at":3384,"mark":"words","words":["16:3"],"why":"متربة → فقر"}
+{"at":3385,"mark":"words","words":["20:2"],"why":"مؤصدة → مطبقة"}
+{"at":3387,"mark":"words","words":["2:2"],"why":"تلاها → تبع"}
+{"at":3388,"mark":"phrase","why":"referent of the pronoun"}
+{"at":3389,"mark":"words","words":["6:2"],"why":"طحاها → بسطها"}
+{"at":3390,"mark":"words","words":["8:0"],"why":"ألهمها → عرفها"}
+{"at":3391,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3392,"mark":"words","words":["10:3"],"why":"دساها → أخفاها, from دسست"}
+{"at":3393,"mark":"words","words":["11:2"],"why":"طغوى → طغيان"}
+{"at":3394,"mark":"words","words":["12:1","12:2"],"why":"انبعث → نهض, أشقاها → الشقي"}
+{"at":3395,"mark":"phrase","why":"construction احذروا"}
+{"at":3396,"mark":"words","words":["4:1","4:2"],"why":"سعيكم → عملكم, شتى → مختلف"}
+{"at":3397,"mark":"phrase","why":"interpretive referent"}
+{"at":3398,"mark":"phrase","why":"referent الجنة"}
+{"at":3400,"mark":"words","words":["2:2"],"why":"سجى → سكن"}
+{"at":3401,"mark":"words","words":["3:4"],"why":"قلى → أبغض"}
+{"at":3405,"mark":"words","words":["3:1"],"why":"أنقض → أثقل, نقيض"}
+{"at":3406,"mark":"phrase","why":"paraphrase of clauses"}
+{"at":3408,"mark":"words","words":["3:2"],"why":"الأمين → الآمن"}
+{"at":3409,"mark":"phrase","why":"referent of the whole phrase"}
+{"at":3410,"mark":"phrase","why":"explains the exception"}
+{"at":3411,"mark":"words","words":["6:8"],"why":"ممنون → مقطوع"}
+{"at":3412,"mark":"phrase","why":"construction note"}
+{"at":3414,"mark":"words","words":["15:4"],"why":"نسفعا → نأخذن"}
+{"at":3415,"mark":"words","words":["17:1"],"why":"النادي: المجلس"}
+{"at":3416,"mark":"words","words":["18:1"],"why":"الزبانية → الشرط, from الزبن"}
+{"at":3417,"mark":"words","words":["1:4","2:4","3:1"],"why":"القدر = الحكم"}
+{"at":3418,"mark":"phrase","why":"qualifies whole phrase"}
+{"at":3419,"mark":"words","words":["4:6"],"why":"particle من → ل"}
+{"at":3420,"mark":"words","words":["5:0"],"why":"سلام → خير"}
+{"at":3422,"mark":"words","words":["3:2"],"why":"قيمة → عادلة"}
+{"at":3423,"mark":"words","words":["2:2"],"why":"أثقالها → موتاها"}
+{"at":3424,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3425,"mark":"words","words":["5:2"],"why":"أوحى → أذن"}
+{"at":3426,"mark":"words","words":["6:1","6:3"],"why":"يصدر → يرجعون, أشتاتا → فرقا"}
+{"at":3427,"mark":"words","words":["7:2","7:3"],"why":"مثقال → وزن, ذرة → نملة صغيرة"}
+{"at":3429,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3431,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3433,"mark":"phrase","why":"referent of pronoun"}
+{"at":3434,"mark":"words","words":["8:2","8:3"],"why":"الخير → المال, شديد → بخيل"}
+{"at":3435,"mark":"words","words":["9:3"],"why":"بعثر → قلب وأثير"}
+{"at":3436,"mark":"words","words":["10:0"],"why":"حصل → ميز"}
+{"at":3441,"mark":"phrase","why":"metaphor of whole phrase"}
+{"at":3442,"mark":"phrase","why":"specifies scope"}
+{"at":3443,"mark":"phrase","why":"paraphrase of clause"}
+{"at":3444,"mark":"phrase","why":"referent الأمن والصحة"}
+{"at":3446,"mark":"words","words":["2:3"],"why":"خسر → نقص"}
+{"at":3447,"mark":"phrase","why":"completes exception"}
+{"at":3450,"mark":"unclear","why":"refers to another book"}
+{"at":3452,"mark":"words","words":["4:3"],"why":"سجيل → آجر"}
+{"at":3456,"mark":"words","words":["2:2"],"why":"يدع → يدفع"}
+{"at":3459,"mark":"phrase","why":"time context"}
+{"at":3461,"mark":"words","words":["3:1"],"why":"شانئك → مبغضك"}
+{"at":3462,"mark":"words","words":["3:3"],"why":"الأبتر → لا عقب له"}
+{"at":3464,"mark":"words","words":["2:5"],"why":"ولد replaces كسب, وما is repeated"}
+{"at":3465,"mark":"phrase","why":"idiom: the whole phrase means النميمة"}
+{"at":3466,"mark":"words","words":["5:1"],"why":"جيد = عنق; the gloss on حبل من مسد fits no single word"}
+{"at":3471,"mark":"words","words":["3:4"],"why":"وقب = دخل"}
+{"at":3473,"mark":"words","words":["4:3"],"why":"خنس = أقصر وكف; إبليس is only a referent, and يوسوس repeats الوسواس without a meaning"}

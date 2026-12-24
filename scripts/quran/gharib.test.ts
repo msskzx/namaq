@@ -15,6 +15,11 @@ describe("placing Ibn Qutaybah's entries", () => {
     expect(placeEntry(entry('(الرَّبْوة): الارتفاع.'), mushaf, first, 265)).toEqual([[265, 2, 2]]);
     expect(placeEntry(entry('﴿أُكُلَهَا﴾: ثَمَرُها.'), mushaf, first, 265)).toEqual([[265, 6, 6]]);
   });
+
+  it('puts an entry numbered for several ayat on its word in each, and on the ayah alone where the word is not there', () => {
+    const listed = { ...entry('٢٦٥و٢٧٥- ﴿مِنْ رَبِّهِ﴾ من عنده.'), numbered: true, from: 265, to: 275, listed: [265, 275] };
+    expect(placeEntry(listed, mushaf, first, 0)).toEqual([[265, -1, -1], [275, 3, 4]]);
+  });
 });
 
 describe("Ibn Qutaybah's text", () => {
@@ -29,6 +34,11 @@ describe("Ibn Qutaybah's text", () => {
       [1, 2, false, 'و﴿رَبِّ﴾ المالك.\nقال الشاعر: بيت'],
       [2, 2, true, '٢- ﴿لا رَيْبَ﴾ لا شك فيه.'],
     ]);
+  });
+
+  it('opens an entry on a line numbered for several ayat', () => {
+    const entries = readGharib([page(36, 'سورة الحمد\nسورة البقرة\n١٤- ﴿كُفِرَ﴾ جحد.\n١٥و٥١- ﴿مُدَّكِرٍ﴾ معتبر.\n١٦، ١٨- ﴿وَنُذُرِ﴾ إنذاري.\n٣، ٤، ٥ ﴿أَيَحْسَبُ﴾ أيظن.')]);
+    expect(entries.map(({ from, listed }) => listed ?? from)).toEqual([14, [15, 51], [16, 18], [3, 4, 5]]);
   });
 
   it('reads the quotes on the first line, or a word in parentheses', () => {

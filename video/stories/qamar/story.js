@@ -9,9 +9,9 @@ const STORY = {
   shade: '20,14,16',
   colors: { ink: '#fff2dc', gold: '#f2c078' },
   pages: { 0: page(8), 1: page(9), 2: page(8), 3: page(9), 4: page(8) },
-  shots: [{ n: 'flood', shade: 0.85 }],
+  shots: [{ n: 'flood', shade: 0 }],
 };
-const SPAN = 1440;
+const { SPAN, SPRINGS } = LIVE.qamar;
 const swell = (y, amp, crests, colours, sd) => {
   const w = SPAN / crests;
   return panel(0, y - amp - 20, SPAN, H - y + amp + 260, (x) => {
@@ -95,7 +95,7 @@ const ark = () =>
     }
     for (const s of [-1, 1]) veneer(x, [[s * 424, -110], [s * 446, -104], [s * 372, 40], [s * 350, 34]], '#6b3d25', { dir: 1.9, edge: 3 });
   });
-const SCENES = {
+const LAYERS = {
   flood() {
     const sheet = (C, dir) => panel(-60, -60, W + 120, 1700, (x) => {
         const r = rng(C.length * 7 + 1);
@@ -130,12 +130,8 @@ const SCENES = {
         swell(1476, 58, 6, ['#21363f', '#345059', '#4b6b70', '#6a8782'], 3),
         swell(1640, 72, 5, ['#182a33', '#284149', '#3c5a61', '#587672'], 4),
       ],
-      ARK = ark(),
-      r = rng(8),
-      SPRINGS = [[150, 1560, 1], [420, 1690, 1.3], [905, 1600, 1.05], [660, 1780, 1.45], [1010, 1760, 1.2]].map(([a, b, s]) => ({
-        a,
-        b,
-        art: panel(-240, -90, 480, 180, (x) => {
+      pools = SPRINGS.map(([a]) =>
+        panel(-240, -90, 480, 180, (x) => {
           [[1, '#2f4c56'], [0.8, '#476872'], [0.58, '#64878c'], [0.36, '#8fada9'], [0.17, '#dbe2cf']].forEach(([k, c], n) =>
             veneer(
               x,
@@ -149,87 +145,17 @@ const SCENES = {
             ),
           );
         }),
-        s,
-      })),
-      RAIN = Array.from({ length: 190 }, () => [r() * (W + 420), r(), 0.7 + r() * 0.7, r()]);
-    return (x, t) => {
-      const at = (i, wait, length) => ease((t - STORY.P[i].a - wait) / length),
-        pour = ease((t - 0.4) / 3) * (1 - at(4, 0, 3)),
-        well = at(1, 0.4, 3.6),
-        rise = at(1, 3, 6),
-        close = at(2, 0, 3.4) * (1 - at(3, 0.2, 3.6)),
-        go = at(3, 0, 9),
-        calm = at(4, 0.2, 4.6),
-        level = lerp(760, 0, rise) + calm * 40,
-        rough = lerp(1, 0.28, calm),
-        bob = Math.sin(t * 0.9) * 12 * rise * rough,
-        ax = lerp(560, 470, close) - go * 150 + calm * 60,
-        ay = lerp(1400, 1372, rise) + bob + calm * 40,
-        zoom = lerp(0.62, 0.94, close) - go * 0.06 * (1 - close);
-      x.save();
-      place(x, STORM);
-      place(x, CALM, 0, 0, calm);
-      place(x, FAR, 0, 46 * rise);
-      place(x, NEAR, 0, 150 * rise, 1);
-      place(x, LAND);
-      SPRINGS.forEach(({ a, b, art, s }, i) => {
-        const k = cl(well * 1.8 - i * 0.18);
-        if (k <= 0 || rise >= 1) return;
-        x.save();
-        x.translate(a, b);
-        x.scale(s * (0.15 + 1.15 * ease(k)), s * (0.15 + 1.15 * ease(k)));
-        place(x, art);
-        x.strokeStyle = '#dbe2cf';
-        for (let n = 0; n < 3; n++) {
-          const q = (t * 0.55 + n / 3 + i * 0.2) % 1;
-          x.globalAlpha = 0.6 * (1 - q) * cl(k * 2);
-          x.lineWidth = 5 * (1 - q) + 1;
-          x.beginPath();
-          x.ellipse(0, -6, 30 + q * 175, 9 + q * 55, 0, 0, TAU);
-          x.stroke();
-        }
-        x.globalAlpha = 1;
-        x.restore();
-      });
-      const drift = (i) => (((t * (16 + i * 9) * (0.45 + 0.55 * rough) + i * 330) % SPAN) + SPAN) % SPAN,
-        wave = (i) => {
-          const y = level + Math.sin(t * (0.8 - i * 0.07) + i * 1.7) * (8 + i * 4) * rough;
-          for (const k of [0, 1]) place(x, SEA[i], k * SPAN - drift(i), y);
-        };
-      if (rise > 0) {
-        wave(0);
-        wave(1);
-      }
-      x.save();
-      x.translate(ax, ay);
-      x.rotate((Math.sin(t * 0.7 + 1) * 0.026 + 0.012) * rise * rough);
-      x.scale(zoom, zoom);
-      place(x, ARK);
-      x.restore();
-      if (rise > 0) {
-        x.save();
-        x.translate(0, 60 * close);
-        wave(2);
-        wave(3);
-        x.restore();
-      }
-      if (pour > 0) {
-        x.lineCap = 'round';
-        RAIN.forEach(([a, u, s, q]) => {
-          if (q > pour) return;
-          const v = (u + t * s * 1.15) % 1,
-            y = -80 + v * 2060;
-          x.globalAlpha = 0.5 * s;
-          x.strokeStyle = q < 0.3 ? '#e8d3ac' : '#a9b6b4';
-          x.lineWidth = 3.4 * s;
-          x.beginPath();
-          x.moveTo(a - v * 330, y);
-          x.lineTo(a - v * 330 - 13 * s, y + 84 * s);
-          x.stroke();
-        });
-        x.globalAlpha = 1;
-      }
-      x.restore();
+      );
+    return {
+      storm: STORM,
+      calm: CALM,
+      far: FAR,
+      near: NEAR,
+      land: LAND,
+      ...Object.fromEntries(SEA.map((each, i) => [`sea${i}`, each])),
+      ark: ark(),
+      ...Object.fromEntries(pools.map((each, i) => [`spring${i}`, each])),
     };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.qamar);

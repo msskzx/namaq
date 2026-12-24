@@ -20,6 +20,7 @@ export const authorText = (text: string) =>
     .normalize('NFC');
 
 const NUMBERED = /^([٠-٩]+)(?:\s*-\s*([٠-٩]+))?\s*-\s*/;
+const LISTED = /^([٠-٩]+(?:\s*[و،]\s*[٠-٩]+)+)\s*(?:-\s*|(?=﴿))/;
 export const OPENS = /^(?:و\s*)?[﴿(]/;
 export const SURAH_TITLE = /^سُ?ورة\s/;
 const UNTITLED = [109, 110];
@@ -36,7 +37,7 @@ export function printedGharib<Page extends TurathPage>(served: readonly Page[]):
   });
 }
 
-export type RawEntry = { surah: number; from: number; to: number; numbered: boolean; page: number; id: number; text: string };
+export type RawEntry = { surah: number; from: number; to: number; numbered: boolean; listed?: number[]; page: number; id: number; text: string };
 
 export function readGharib(pages: (TurathPage & { id: number })[]): RawEntry[] {
   const entries: RawEntry[] = [];
@@ -49,8 +50,12 @@ export function readGharib(pages: (TurathPage & { id: number })[]): RawEntry[] {
       if (!line || /^\*(\s*\*)*$/.test(line)) continue;
       if (SURAH_TITLE.test(line)) { surah = surahAfter(surah); from = to = 0; continue; }
       if (!surah) continue;
+      const listed = line.match(LISTED)?.[1].match(/[٠-٩]+/g)?.map(number);
       const head = line.match(NUMBERED);
-      if (head) {
+      if (listed) {
+        [from, to] = [listed[0], listed.at(-1)!];
+        entries.push({ surah, from, to, numbered: true, listed, page: page.page, id: page.id, text: line });
+      } else if (head) {
         from = number(head[1]);
         to = head[2] ? number(head[2]) : from;
         entries.push({ surah, from, to, numbered: true, page: page.page, id: page.id, text: line });
@@ -68,7 +73,7 @@ export function quotesOf(text: string): string[] {
   const line = text.split('\n')[0];
   const marked = [...line.matchAll(/﴿([^﴾]*)﴾/g)].map(match => match[1]);
   if (marked.length) return marked.flatMap(quote => quote.split('*').map(part => part.trim()).filter(Boolean));
-  const paren = line.replace(NUMBERED, '').match(/^(?:و\s*)?\(([^)]+)\)/);
+  const paren = line.replace(LISTED, '').replace(NUMBERED, '').match(/^(?:و\s*)?\(([^)]+)\)/);
   return paren ? [paren[1]] : [];
 }
 
@@ -102,6 +107,13 @@ function looseRun(quote: string[], ayah: MushafWord[]): [number, number] | null 
 }
 
 export function placeEntry(entry: RawEntry, mushaf: MushafWord[], first: Map<string, number[]>, after: number): GharibPlace[] {
+  if (entry.listed) {
+    const { listed, ...one } = entry;
+    const all = listed.flatMap(ayah => placeEntry({ ...one, from: ayah, to: ayah }, mushaf, first, after));
+    const worded = all.filter(place => place[1] >= 0);
+    const bare = all.filter(place => place[1] < 0 && !worded.some(other => other[0] === place[0]));
+    return [...new Map([...worded, ...bare].map(place => [place.join(), place])).values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  }
   const places: GharibPlace[] = [];
   const add = (ayah: number, from: number, to: number) => {
     const run = places.find(place => place[0] === ayah && place[2] === from - 1);
@@ -203,7 +215,7 @@ export type MeaningPick = { asked: number; others: [number, number, number] };
 
 export function meaningOf(entry: { text: string; places: GharibPlace[] }): string | null {
   if (!entry.places.length || entry.places[0][1] < 0) return null;
-  const voweled = entry.text.split('\n')[0].replace(NUMBERED, '');
+  const voweled = entry.text.split('\n')[0].replace(LISTED, '').replace(NUMBERED, '');
   const at: number[] = [];
   let line = '';
   [...voweled].forEach((char, i) => { if (!VOWELS.test(char)) { at.push(i); line += char; } });

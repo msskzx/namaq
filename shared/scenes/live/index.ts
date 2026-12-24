@@ -10,6 +10,7 @@ import { nabaShots } from './naba';
 import { naziatShots } from './naziat';
 import { qafShots } from './qaf';
 import { qalamShots } from './qalam';
+import { qamarShots } from './qamar';
 import { rabwahShots } from './rabwah';
 import { sabaShots } from './saba';
 import { sahabShots } from './sahab';
@@ -36,6 +37,7 @@ export * as naba from './naba';
 export * as naziat from './naziat';
 export * as qaf from './qaf';
 export * as qalam from './qalam';
+export * as qamar from './qamar';
 export * as rabwah from './rabwah';
 export * as saba from './saba';
 export * as sahab from './sahab';
@@ -51,6 +53,7 @@ export type { Shot } from './shots';
 export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
   waqiah: waqiahShots.map((shot, i) => ({ ...shot, picture: i, begin: 0 })),
   qaf: qafShots,
+  qamar: qamarShots,
   hashr: hashrShots,
   qalam: qalamShots,
   naba: nabaShots,

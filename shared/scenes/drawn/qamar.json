@@ -1,0 +1,87 @@
+{
+ "id": "qamar",
+ "surah": 54,
+ "pages": [
+  {
+   "from": 11,
+   "to": 11,
+   "start": 2.5,
+   "stop": 12.75,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 11,
+     "word": 4,
+     "phrase": "مُّنۡهَمِرٖ",
+     "meaning": "كثير سريع الانصباب"
+    }
+   ]
+  },
+  {
+   "from": 12,
+   "to": 12,
+   "start": 12.75,
+   "stop": 27.11,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 12,
+     "word": 3,
+     "phrase": "فَٱلۡتَقَى",
+     "meaning": "التقى ماء الأرض وماء السماء"
+    }
+   ]
+  },
+  {
+   "from": 13,
+   "to": 13,
+   "start": 27.11,
+   "stop": 38.11,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 13,
+     "word": 4,
+     "phrase": "وَدُسُرٖ",
+     "meaning": "المسامير؛ واحدها: \"دِسار\". وهي أيضًا الشُّرُط التي تُشَدُّ بها السفينة"
+    }
+   ]
+  },
+  {
+   "from": 14,
+   "to": 14,
+   "start": 38.11,
+   "stop": 50.49,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 14,
+     "word": 1,
+     "phrase": "بِأَعۡيُنِنَا",
+     "meaning": "بمرأى منا وحفظٍ"
+    },
+    {
+     "ayah": 14,
+     "word": 5,
+     "phrase": "كُفِرَ",
+     "meaning": "جُحِد ما جاء به"
+    }
+   ]
+  },
+  {
+   "from": 15,
+   "to": 15,
+   "start": 50.49,
+   "stop": 61.9,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 15,
+     "word": 5,
+     "phrase": "مُّدَّكِرٖ",
+     "meaning": "معتبِر ومتعِظ"
+    }
+   ]
+  }
+ ]
+}
