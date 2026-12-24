@@ -1,0 +1,26 @@
+export const AYAT = {
+  waqiah: [56, 57, 74],
+  qalam: [68, 17, 33],
+  qaf: [50, 6, 11],
+  hashr: [59, 21, 21],
+  naba: [78, 6, 16],
+  adiyat: [100, 1, 8],
+  qamar: [54, 11, 15],
+  shams: [91, 1, 10],
+  abasa: [80, 17, 32],
+  naziat: [79, 27, 33],
+};
+
+export const HADITH = {
+  dimad: ['muslim', 868],
+  hudaybiyah: ['bukhari', 4150],
+  trench: ['bukhari', 4101],
+  suraqah: ['bukhari', 3906],
+  rain: ['bukhari', 1013],
+  night: ['bukhari', 2530],
+  hijr: ['bukhari', 4419],
+  zawra: ['bukhari', 3572],
+  qiblah: ['bukhari', 40],
+};
+
+export const STOPS_EARLY = ['suraqah'];
