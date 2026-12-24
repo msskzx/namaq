@@ -7,8 +7,9 @@ flowchart RL
   me["باب من قصص السيرة"]
   style me stroke-width:3px
   in0(["البحث"]) --> me
-  in1(["القرآن"]) --> me
-  in2(["قصص السيرة"]) --> me
+  in1(["قصص السيرة"]) --> me
+  in2(["القرآن"]) --> me
+  in3(["صفحة الموضع"]) --> me
   me -- "صفحة الغزوة" --> out0["الغزوة"]
   me -- "…" --> out1["القصة"]
 ```
@@ -16,8 +17,9 @@ flowchart RL
 ## Ways in
 
 - [البحث](search.md)
-- [القرآن](quran.md)
 - [قصص السيرة](stories.md)
+- [القرآن](quran.md)
+- [صفحة الموضع](place.md)
 
 ## What it opens
 

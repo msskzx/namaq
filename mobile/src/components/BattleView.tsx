@@ -1,6 +1,7 @@
 import { useWindowDimensions, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { Text } from '@/ui/Text';
+import Button from '@/ui/Button';
 import QuoteBar from '@/ui/QuoteBar';
 import PullQuote from '@/ui/PullQuote';
 import { PassageSave, PassageShare, ShareHead } from '@/ui/CardShare';
@@ -16,15 +17,22 @@ import { num } from '@shared/quran/arabicNumber';
 import BattleMap, { MAP_ASPECT } from '@/components/battles/BattleMap';
 import { Counts, People, Readings, Refs } from '@/components/battles/BattleParts';
 import { BattleHero } from '@/components/Hero';
+import { FEATURE_ICON } from '@/components/featureIcons';
 import { sentenceName } from '@/lib/tarajim';
+import { openPlace } from '@/lib/ways';
 
-function HeadBody({ battle, palette }: { battle: AppBattle; palette: Palette }) {
+function HeadBody({ battle, palette, page = false }: { battle: AppBattle; palette: Palette; page?: boolean }) {
   const said = battle.place?.quote;
   return (
     <View style={{ gap: 8 }}>
       <Text style={{ color: palette.amber, fontSize: 15, textAlign: 'right' }}>{battleLine(battle)}</Text>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 44, textAlign: 'right' }}>{battle.name}</Text>
-      {battle.place ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{battle.place.name}</Text> : null}
+      {battle.place ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <Text style={{ flexShrink: 1, color: palette.muted, fontSize: 16, textAlign: 'right' }}>{battle.place.name}</Text>
+          {page ? <Button label="صفحة الموضع" Icon={FEATURE_ICON.place} onPress={() => openPlace(battle.place!.name)} /> : null}
+        </View>
+      ) : null}
       {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={17} palette={palette} /> : null}
       <Refs refs={[battle.kind, battle.year, battle.place].flatMap(value => value?.refs ?? [])} palette={palette} />
       <Readings values={[battle.kind, battle.year]} palette={palette} />
@@ -32,10 +40,10 @@ function HeadBody({ battle, palette }: { battle: AppBattle; palette: Palette }) 
   );
 }
 
-function Head({ battle, palette }: { battle: AppBattle; palette: Palette }) {
+function Head({ battle, palette, page }: { battle: AppBattle; palette: Palette; page: boolean }) {
   return (
     <View style={{ gap: 4 }}>
-      <HeadBody battle={battle} palette={palette} />
+      <HeadBody battle={battle} palette={palette} page={page} />
       <View style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 8 }}>
         <PassageSave saves={{ kind: 'battle', item: battle.slug, text: battle.name }} />
         <PassageShare label={`شارك ${battle.name}`} palette={palette} gap={10} sources={sourcesOf(uniqueSources([battle.kind, battle.year, battle.place]
@@ -97,7 +105,7 @@ export function BattleView({ battle, palette, page = false, brief = false }: { b
   return <>
     {battle.place ? <View style={page ? { marginHorizontal: -PAGE_GUTTER, marginTop: -PAGE_GUTTER, aspectRatio: 1 / aspect } : { aspectRatio: 1 / aspect }}><BattleMap places={[battle.place]} palette={palette} aspect={aspect} /></View> : null}
     {page ? <BattleHero slug={battle.slug} palette={palette} /> : null}
-    <Head battle={battle} palette={palette} />
+    <Head battle={battle} palette={palette} page={page} />
     {!brief && battle.moments.length ? <>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right', marginTop: 10 }}>{courseTitle(battle.kind?.value)}</Text>
       {battle.moments.map((moment, i) => <Scene key={`scene-${moment.title}`} battle={battle} moment={moment} n={i + 1} palette={palette} head={head} />)}
