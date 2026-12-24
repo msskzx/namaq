@@ -482,6 +482,13 @@ describe('checkModel', () => {
 
     it('fails a tie resting on words that do not name the place', () => {
       expect(issues((f) => (f.assertions[1].restsOn = ['st1']))).toMatch(/a2: it rests on st1, which does not say it/);
+      const named = (f: UnitFile) => {
+        f.spans.push({ id: 'later', edition: 'ed', volume: 4, page: '41', layer: 'MAIN', exact: 'مِنْ أَرْضِ العِرَاقِ' });
+        f.statements.push({ id: 'st3', report: 'r1', spans: ['later'], role: 'AUTHOR_REPORT' });
+        f.mentions[2].parent = 'later';
+        f.assertions[2].restsOn = ['st3'];
+      };
+      expect(issues(named)).toMatch(/a3: it rests on st3, which does not name its first place/);
     });
 
     it("keeps the book's own word for an origin", () => {

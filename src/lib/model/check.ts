@@ -401,13 +401,13 @@ function checkUnit(
       const found = placed.get(id);
       return span && found ? [{ ...found, volume: span.volume, page: Number(span.page) }] : [];
     });
-  /** The statements an event fact rests on that say none of it, alone or run on with one of the same report. */
-  const silentOn = (assertion: UnitFile['assertions'][number]) => {
+  /** The statements a fact rests on that say none of it (or do not name this end of it), alone or run on with one of the same report. */
+  const silentOn = (assertion: UnitFile['assertions'][number], end?: string) => {
     const { value } = assertion;
     const said = placesOf([
       ...('spans' in value ? value.spans : []),
       ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : []),
-      ...('object' in value ? file.mentions.filter((each) => each.id === value.object).map((each) => each.parent) : []),
+      ...('object' in value ? file.mentions.filter((each) => each.id === (end ?? value.object)).map((each) => each.parent) : []),
     ]);
     const held = file.statements
       .filter((statement) => assertion.restsOn.includes(statement.id))
@@ -478,6 +478,8 @@ function checkUnit(
     if (!ofEvent && subjects.some((i) => i.event !== undefined)) fail(`${owner}: the subject is identified as an event`);
     if (ofEvent && !subjects.some((i) => i.event !== undefined)) fail(`${owner}: ${assertion.predicate} needs a subject identified as an event`);
     if (ofEvent || isPlaceTie(assertion.predicate)) for (const id of silentOn(assertion)) fail(`${owner}: it rests on ${id}, which does not say it`);
+    if (isPlaceTie(assertion.predicate) && from.includes('PLACE'))
+      for (const id of silentOn(assertion, assertion.subject)) fail(`${owner}: it rests on ${id}, which does not name its first place`);
     if ((assertion.predicate === 'event.place' || isPlaceTie(assertion.predicate)) && !('object' in value)) fail(`${owner}: ${assertion.predicate} needs its place as an identified mention`);
     if (assertion.predicate === 'event.kind') {
       const word = 'classified' in value ? eventKinds[value.classified as keyof typeof eventKinds] : undefined;

@@ -12,7 +12,7 @@ place is tied to a place by `PART_OF`, `NEAR` and `SAME_PLACE_AS`. Each scholar'
 the statement that names the place. `model:check` fails a tie when:
 
 - an end is not a person or a place as the glossary asks
-- a statement it rests on does not name the place
+- a statement it rests on does not name the place, or for a tie between places does not name both
 - places lie inside each other, unless the views are recorded as disputed
 
 `ORIGIN` keeps the book's own word («من مولدي السراة»), because a word for origin is not always a birthplace. `NEAR`

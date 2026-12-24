@@ -270,14 +270,18 @@
       "مات ب",
       "توفي ب",
       "مات في",
-      "توفي في"
+      "توفي في",
+      "استشهد ب",
+      "قتل ب"
     ],
     "exclude": [
       "دفن",
       "قبره",
-      "حمل"
+      "حمل",
+      "مات في خلافة",
+      "قتل يوم"
     ],
-    "context": "Record the place of the death itself. A burial place or the place where the news arrived is a different fact. Each view keeps its own holder."
+    "context": "Record the place of the death itself, also when the person was killed there. «مات في» is most often followed by a time («في خلافة عثمان»), which is not a place. «قتل يوم اليمامة» names the battle, so it is KILLED_IN. A sentence such as «مات بمكة، ودفن بفخ» gives two ties, DIED_AT and BURIED_AT, each with its own place. Each view keeps its own holder."
   },
   {
     "id": "prompt.BURIED_AT",
@@ -300,7 +304,7 @@
       "مات ب",
       "توفي ب"
     ],
-    "context": "Keep the burial separate from the death, since views on the two can differ."
+    "context": "Keep the burial separate from the death, since views on the two can differ. A sentence such as «مات بمكة، ودفن بفخ» gives two ties, DIED_AT and BURIED_AT, each with its own place."
   },
   {
     "id": "prompt.LIVED_AT",
@@ -318,7 +322,8 @@
       "سكن",
       "نزل",
       "أقام ب",
-      "استوطن"
+      "استوطن",
+      "نزيل"
     ],
     "exclude": [
       "مر ب",
@@ -372,9 +377,10 @@
     ],
     "exclude": [
       "أمره على الجيش",
-      "عرض عليه"
+      "عرض عليه",
+      "ولي قضاء"
     ],
-    "context": "Require an office over the place. Command of an army or an offer that was refused is not enough."
+    "context": "Require rule over the place. A judge («ولي قضاء دمشق»), command of an army or an offer that was refused is not enough."
   },
   {
     "id": "prompt.ORIGIN",
@@ -395,9 +401,12 @@
     ],
     "exclude": [
       "ولد ب",
-      "نزيل"
+      "نزيل",
+      "من أهل الجنة",
+      "من أهل بدر",
+      "من أهل بيعة"
     ],
-    "context": "Keep the exact word in said. An origin does not by itself give a birthplace or a residence."
+    "context": "Keep the exact word in said. «من أهل» counts only before a town or a region, not in «من أهل الجنة» or «من أهل بدر». An origin does not by itself give a birthplace or a residence."
   },
   {
     "id": "prompt.PART_OF",
