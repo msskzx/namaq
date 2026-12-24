@@ -26,7 +26,7 @@ export function cardLook(palette: Palette, { nested, bleed, frameless = false, a
   };
   const edge = frameless ? palette.card : palette.rule;
   if (bleed) return {
-    marginHorizontal: -PAGE_GUTTER, borderTopWidth: 1, borderBottomWidth: 1, borderColor: edge,
+    marginHorizontal: -PAGE_GUTTER, borderTopWidth: frameless ? 0 : 1, borderBottomWidth: frameless ? 0 : 1, borderColor: palette.rule,
     backgroundColor: faded ? palette.paperDeep : palette.card, gap,
     ...(faded || dashed ? { borderStyle: 'dashed' as const } : null),
     paddingVertical: padTop, paddingHorizontal: (typeof pad === 'number' ? pad : pad[1]) > 0 ? PAGE_GUTTER : 0,

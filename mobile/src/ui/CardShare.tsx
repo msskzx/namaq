@@ -79,7 +79,7 @@ type Shared = { head?: React.ReactNode; sources?: Source[]; palette: Palette; pa
 
 function shareAsPicture({ head, sources, palette, pad, gap, bleed = false, onVideo, children }: Shared) {
   const side = typeof pad === 'number' ? pad : Array.isArray(pad) ? pad[1] : 0;
-  shareCard({ bleed, onVideo, content: width => (
+  shareCard({ palette, bleed, onVideo, content: width => (
     <CardPicture head={head} sources={sources} width={width} palette={palette} pad={pad} gap={gap} bleed={bleed}>{typeof children === 'function' ? children(width - 2 * side) : children}</CardPicture>
   ) });
 }

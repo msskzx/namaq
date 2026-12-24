@@ -269,7 +269,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped =
   const link = card.book ? tanasubLink(card.book) : undefined;
   const sources = useMemo(() => (link ? sourcesOf([tanasubSource(link)]) : []), [link]);
   const quote = link && <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right', writingDirection: 'rtl', borderTopWidth: tree ? 0 : 1, borderTopColor: palette.rule, paddingTop: 6, marginHorizontal: COMPARE_CARD.padding, marginBottom: COMPARE_CARD.padding }}>«{link.text}»</Text>;
-  const share = () => shareCard({ content: width => <View style={{ width, gap: 6 }}><View style={cardFrame}>{bodyOf(true)}{quote}</View><PictureRefs sources={sources} palette={palette} /></View>, onVideo: record, onPageVideo });
+  const share = () => shareCard({ palette, content: width => <View style={{ width, gap: 6 }}><View style={cardFrame}>{bodyOf(true)}{quote}</View><PictureRefs sources={sources} palette={palette} /></View>, onVideo: record, onPageVideo });
   const saveButton = <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'إزالة من المحفوظة' : 'حفظ'} onPress={() => toggleCardSaved(card)} on={saved} fill
     render={icon => <Animated.View style={popped}><Bookmark {...icon} /></Animated.View>} />;
   const tools: { key: string; Icon: ComponentProps<typeof StripHalf>['Icon']; name: string; label: string; on: boolean; onPress: () => void }[] = [

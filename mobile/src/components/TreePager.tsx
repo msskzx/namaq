@@ -274,11 +274,11 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
   const share = (at: BranchPiece) => {
     if (modeOf(at) === 'matrix') {
       const { presentation } = cardOf(at, list);
-      shareCard({ content: width => <MatrixShare presentation={presentation} palette={palette} width={width} /> });
+      shareCard({ palette, content: width => <MatrixShare presentation={presentation} palette={palette} width={width} /> });
       return;
     }
     const draw = shareRef.current;
-    if (draw) shareCard({ content: () => draw(), onVideo: embedded ? undefined : () => void openVideo() });
+    if (draw) shareCard({ palette, content: () => draw(), onVideo: embedded ? undefined : () => void openVideo() });
   };
 
   const track = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
