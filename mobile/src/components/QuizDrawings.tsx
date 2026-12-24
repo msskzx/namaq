@@ -11,12 +11,12 @@ import { personSeal, TITLE_SEALS } from '@shared/titleSeals';
 import { bandTone } from '@/lib/marks';
 import { findPerson, personName, tiesGraph } from '@/lib/tarajim';
 import type { Palette } from '@/lib/theme';
+import { kindColor } from '@/lib/tieColours';
 import Chip from '@/ui/Chip';
 import { useMarkIn } from '@/ui/motion';
 import { Text } from '@/ui/Text';
 import TitleSeal from '@/ui/TitleSeal';
 import { NasabTree } from './NasabTree';
-import { kindColor } from './TiesChain';
 
 type Shown = { answer?: string; palette: Palette };
 

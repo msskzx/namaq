@@ -15,8 +15,9 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 
 type Video = { data: string; mime: string };
 
-export default function VideoSheet({ input, page, onClose, palette, part, onNext, tools }: { input?: VideoInput | null; page?: ((font: string) => string) | null; onClose: () => void; palette: Palette; part?: string; onNext?: () => void; tools?: ReactNode }) {
-  const open = !!input || !!page;
+export default function VideoSheet({ input, page, onClose, palette, part, onNext, tools, instead }: { input?: VideoInput | null; page?: ((font: string) => string) | null; onClose: () => void; palette: Palette; part?: string; onNext?: () => void; tools?: ReactNode; instead?: ReactNode }) {
+  const filming = !!input || !!page;
+  const open = filming || !!instead;
   const [font, setFont] = useState<string | null>(null);
   const [video, setVideo] = useState<Video | null>(null);
   const [failed, setFailed] = useState(false);
@@ -29,7 +30,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
   const request = useRef(0);
   const [own, setOwn] = useState(0);
   const begin = () => { request.current++; setOwn(request.current); return request.current; };
-  useOnChange([input, page, open], () => {
+  useOnChange([input, page, filming], () => {
     const own = begin();
     setVideo(null);
     setFailed(false);
@@ -38,7 +39,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
     setShareFailed(false);
     setMade(null);
     setFont(null);
-    if (!open) return;
+    if (!filming) return;
     fontFace().then(face => { if (request.current === own) setFont(face); }, error => { reportError('video: load font', error); if (request.current === own) setFont(''); });
   });
   const message = useCallback((own: number, data: string) => {
@@ -59,9 +60,9 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
   const toggle = () => { frame.current?.send({ type: paused ? 'resume' : 'pause' }); setPaused(!paused); };
   return (
     <FullScreen open={open} onClose={onClose} end="إلغاء" title={part ? `مشاركة كفيديو · ${part}` : 'مشاركة كفيديو'} palette={palette}>
-      <View style={{ flex: 1 }}>
+      {instead ?? <View style={{ flex: 1 }}>
         <View style={{ flex: 1, marginHorizontal: 12, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule }}>
-          {open && font !== null && <VideoFrame ref={frame} key={own} html={page ? page(font) : recorderPage(input!, font)} onMessage={data => message(own, data)} />}
+          {filming && font !== null && <VideoFrame ref={frame} key={own} html={page ? page(font) : recorderPage(input!, font)} onMessage={data => message(own, data)} />}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 64, paddingHorizontal: 20 }}>
           {long ? <Text style={{ color: palette.muted }}>هذا السؤال أطول من أن يتّسع له الفيديو.</Text>
@@ -89,7 +90,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
               </View>
             </>}
         </View>
-      </View>
+      </View>}
     </FullScreen>
   );
 }

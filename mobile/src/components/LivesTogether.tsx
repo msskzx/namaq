@@ -8,6 +8,7 @@ import { byChapter, personLife } from '@/lib/life';
 import { storyChapterOf } from '@/lib/stories';
 import { findPerson, ofName, personName } from '@/lib/tarajim';
 import type { Palette } from '@/lib/theme';
+import { DOUBT } from '@/lib/tieColours';
 import { battleWay, chapterWay, openPerson, storyWay } from '@/lib/ways';
 import Card from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
@@ -19,7 +20,6 @@ import TitleSeal from '@/ui/TitleSeal';
 import { stopTitle } from './battles/YearRuler';
 import { openItem } from './LifeTimeline';
 import ChapterScene from './stories/ChapterScene';
-import { DOUBT } from './TiesChain';
 
 type Show = (item: LifeItem) => void;
 

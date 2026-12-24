@@ -15,7 +15,7 @@ import Chip from '@/ui/Chip';
 import Sheet from '@/ui/Sheet';
 import Button, { Row } from '@/ui/Button';
 import ExternalLink from '@/ui/ExternalLink';
-import { DOUBT } from './TiesChain';
+import { DOUBT } from '@/lib/tieColours';
 import type { Palette } from '@/lib/theme';
 import { openBattle, openStory } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';

@@ -1,7 +1,7 @@
 import { num } from '../quran/arabicNumber';
 import { plainName } from '../quran/normalize';
 import { recited, ticks, type ChoiceQuestion } from '../quiz/choiceKinds';
-import { sourceEntries } from '../quiz/sources';
+import { sourceEntries, type QuizSource } from '../quiz/sources';
 
 export type FilmWord = { text: string; quran?: true; muted?: true; marked?: true; br?: true };
 
@@ -61,7 +61,7 @@ function blank(body: FilmWord[], box: boolean): FilmGap | undefined {
   return { at: at[0], before, after, box };
 }
 
-const sourceNames = (question: ChoiceQuestion) => [...new Set(sourceEntries(question.sources ?? []).flatMap(entry => entry.fit ?? [entry.line]))].filter(Boolean);
+export const sourceNames = (sources: QuizSource[]) => [...new Set(sourceEntries(sources).flatMap(entry => entry.fit ?? [entry.line]))].filter(Boolean);
 
 const HEADED = new Set(['SURAH', 'HADITH_NARRATOR']);
 
@@ -107,7 +107,7 @@ function filmOrRefusal(question: ChoiceQuestion, title: string): QuizFilm | Film
       ...(question.choices.every(choice => /^\d+$/.test(choice.value)) && { tags: question.choices.map(choice => num(Number(choice.value))) }),
     }),
     ...(gap && { gap }),
-    source: sourceNames(question),
+    source: sourceNames(question.sources ?? []),
     ...(HEADED.has(question.family) && body.length && { heading: true }),
   };
   return fits(film) ? film : 'long';

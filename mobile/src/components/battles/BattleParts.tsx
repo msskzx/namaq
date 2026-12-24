@@ -17,7 +17,7 @@ import SplitBar from '@/ui/SplitBar';
 import UnitDots from '@/ui/UnitDots';
 import type { Palette } from '@/lib/theme';
 import { useLinked } from '@/lib/linksOff';
-import { DOUBT } from '@/components/TiesChain';
+import { DOUBT } from '@/lib/tieColours';
 
 export const PROSE_INSET = 18;
 
