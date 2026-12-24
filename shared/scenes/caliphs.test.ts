@@ -45,7 +45,7 @@ describe('the scenes of the four caliphs', () => {
   it('titles each page with words the page quotes', () => {
     for (const { page, chunks } of SHEETS) {
       const quoted = page.ayah ? corpus.ayat.find(ayah => ayah.key === page.ayah!.key)!.words.join(' ') : chunks.flatMap(chunk => chunk.words).map(word => bookText(word.words.text)).join(' ');
-      expect(bareHadith(quoted).replace(/[،."]/g, ''), page.text).toContain(bareHadith(page.title.replace('\n', ' ')));
+      expect(quoted.normalize('NFC').replace(/[،."]/g, ''), page.text).toContain(page.title.replace('\n', ' ').normalize('NFC'));
     }
   });
 
