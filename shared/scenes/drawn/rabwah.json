@@ -1,0 +1,102 @@
+{
+ "id": "rabwah",
+ "surah": 2,
+ "pages": [
+  {
+   "from": 265,
+   "to": 265,
+   "until": 10,
+   "start": 2.5,
+   "stop": 19.27,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 265,
+     "word": 7,
+     "phrase": "وَتَثۡبِيتٗا مِّنۡ أَنفُسِهِمۡ",
+     "meaning": "تحقيقًا من أنفسهم"
+    }
+   ]
+  },
+  {
+   "from": 265,
+   "to": 265,
+   "skip": 10,
+   "until": 18,
+   "start": 20.47,
+   "stop": 35.76,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 265,
+     "word": 12,
+     "phrase": "بِرَبۡوَةٍ",
+     "meaning": "الارتفاع"
+    },
+    {
+     "ayah": 265,
+     "word": 14,
+     "phrase": "وَابِلٞ",
+     "meaning": "المطر الثّقيل القطار"
+    },
+    {
+     "ayah": 265,
+     "word": 16,
+     "phrase": "أُكُلَهَا",
+     "meaning": "ثَمَرُها"
+    }
+   ]
+  },
+  {
+   "from": 265,
+   "to": 265,
+   "skip": 18,
+   "start": 37.06,
+   "stop": 48.41,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 265,
+     "word": 22,
+     "phrase": "فَطَلّٞۗ",
+     "meaning": "أضعف المطر"
+    }
+   ]
+  },
+  {
+   "from": 266,
+   "to": 266,
+   "until": 18,
+   "start": 49.71,
+   "stop": 67.36,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 266,
+   "to": 266,
+   "skip": 18,
+   "until": 28,
+   "start": 68.66,
+   "stop": 85.62,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 266,
+     "word": 24,
+     "phrase": "إِعۡصَارٞ",
+     "meaning": "ريح شديدة تعصف وترفع ترابا إلى السماء كأنه عمود"
+    }
+   ]
+  },
+  {
+   "from": 266,
+   "to": 266,
+   "skip": 28,
+   "start": 87.02,
+   "stop": 98.46,
+   "darkInk": false,
+   "meanings": []
+  }
+ ]
+}

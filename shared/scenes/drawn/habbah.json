@@ -1,0 +1,44 @@
+{
+ "id": "habbah",
+ "surah": 2,
+ "pages": [
+  {
+   "from": 261,
+   "to": 261,
+   "until": 7,
+   "start": 2.5,
+   "stop": 11.5,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 261,
+   "to": 261,
+   "skip": 7,
+   "until": 12,
+   "start": 12.8,
+   "stop": 21.5,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 261,
+   "to": 261,
+   "skip": 12,
+   "until": 17,
+   "start": 22.8,
+   "stop": 32.5,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 261,
+   "to": 261,
+   "skip": 17,
+   "start": 33.9,
+   "stop": 46.4,
+   "darkInk": false,
+   "meanings": []
+  }
+ ]
+}

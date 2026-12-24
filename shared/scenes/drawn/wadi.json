@@ -1,0 +1,98 @@
+{
+ "id": "wadi",
+ "surah": 13,
+ "pages": [
+  {
+   "from": 17,
+   "to": 17,
+   "until": 7,
+   "start": 2.5,
+   "stop": 14.47,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 17,
+     "word": 6,
+     "phrase": "بِقَدَرِهَا",
+     "meaning": "على قدرها في الصغر والكبر"
+    }
+   ]
+  },
+  {
+   "from": 17,
+   "to": 17,
+   "skip": 7,
+   "until": 11,
+   "start": 15.67,
+   "stop": 23.67,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 17,
+     "word": 9,
+     "phrase": "زَبَدٗا رَّابِيٗاۖ",
+     "meaning": "زبدًا عاليًا على الماء"
+    }
+   ]
+  },
+  {
+   "from": 17,
+   "to": 17,
+   "skip": 11,
+   "until": 22,
+   "start": 24.97,
+   "stop": 40.18,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 17,
+     "word": 17,
+     "phrase": "حِلۡيَةٍ",
+     "meaning": "حلى"
+    },
+    {
+     "ayah": 17,
+     "word": 19,
+     "phrase": "مَتَٰعٖ",
+     "meaning": "آنية"
+    }
+   ]
+  },
+  {
+   "from": 17,
+   "to": 17,
+   "skip": 22,
+   "until": 27,
+   "start": 40.18,
+   "stop": 47.68,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 17,
+   "to": 17,
+   "skip": 27,
+   "until": 31,
+   "start": 48.98,
+   "stop": 56.94,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 17,
+     "word": 30,
+     "phrase": "جُفَآءٗۖ",
+     "meaning": "ما رَمَى به الوادي إلى جَنَبَاتِهِ"
+    }
+   ]
+  },
+  {
+   "from": 17,
+   "to": 17,
+   "skip": 31,
+   "start": 58.34,
+   "stop": 73.66,
+   "darkInk": false,
+   "meanings": []
+  }
+ ]
+}

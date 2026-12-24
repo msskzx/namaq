@@ -1,0 +1,86 @@
+{
+ "id": "ibrahim",
+ "surah": 14,
+ "pages": [
+  {
+   "from": 24,
+   "to": 24,
+   "until": 10,
+   "start": 2.5,
+   "stop": 18.22,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 24,
+     "word": 6,
+     "phrase": "كَلِمَةٗ طَيِّبَةٗ",
+     "meaning": "شهادة أن لا إله إلا الله"
+    },
+    {
+     "ayah": 24,
+     "word": 8,
+     "phrase": "كَشَجَرَةٖ طَيِّبَةٍ",
+     "meaning": "يقال: هي النخلةُ"
+    }
+   ]
+  },
+  {
+   "from": 24,
+   "to": 24,
+   "skip": 10,
+   "start": 19.52,
+   "stop": 27.33,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 24,
+     "word": 12,
+     "phrase": "وَفَرۡعُهَا",
+     "meaning": "أعلاها"
+    }
+   ]
+  },
+  {
+   "from": 25,
+   "to": 25,
+   "start": 28.63,
+   "stop": 46.88,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 25,
+     "word": 2,
+     "phrase": "كُلَّ حِينِۭ",
+     "meaning": "يقال: كلَّ ستةِ أشهر؛ ويقال: كلَّ سنةٍ"
+    }
+   ]
+  },
+  {
+   "from": 26,
+   "to": 26,
+   "start": 48.18,
+   "stop": 70.61,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 26,
+     "word": 1,
+     "phrase": "كَلِمَةٍ خَبِيثَةٖ",
+     "meaning": "يعني: الشرك"
+    },
+    {
+     "ayah": 26,
+     "word": 3,
+     "phrase": "كَشَجَرَةٍ خَبِيثَةٍ",
+     "meaning": "قال أنس بن مالك: هي الحَنْظَلَةُ"
+    },
+    {
+     "ayah": 26,
+     "word": 5,
+     "phrase": "ٱجۡتُثَّتۡ مِن فَوۡقِ ٱلۡأَرۡضِ",
+     "meaning": "اسْتُؤْصِلَتْ وقُطعتْ"
+    }
+   ]
+  }
+ ]
+}

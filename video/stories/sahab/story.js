@@ -18,6 +18,7 @@ const STORY = {
     { n: 'lightning', from: [4, -0.5], fade: 1.4 },
   ],
 };
+const { HEAP } = LIVE.sahab;
 const fin = (x, fn) => {
   x.save();
   fn();
@@ -81,14 +82,6 @@ const country = (far, near, field, river, seed) =>
     }
     washi(x, seed + 9, [0, 1400, W, 520]);
   });
-const HEAP = [
-  [560, 1010, 420, 270, 5, -780, 60],
-  [340, 1130, 520, 300, 12, -900, -40],
-  [760, 1140, 540, 300, 13, 860, -70],
-  [540, 1190, 480, 260, 18, 700, 110],
-  [370, 1300, 620, 260, 16, -820, 30],
-  [730, 1310, 620, 250, 5, 780, 20],
-];
 const LAYERS = {
   driven() {
     return {
@@ -173,81 +166,4 @@ const LAYERS = {
     };
   },
 };
-const scatter = rng(17),
-  DROPS = Array.from({ length: 330 }, () => [scatter(), scatter(), 0.8 + scatter() * 0.5, scatter()]);
-const downpour = (pen, clock, wind, amount, from, alpha) => {
-  const near = [],
-    far = [];
-  for (const [u, phase, speed, first] of DROPS) {
-    if (first > amount) continue;
-    const down = (phase + clock * speed * 0.62) % 1,
-      y = from + down * (1920 - from),
-      x = u * 1300 - 110 - down * (120 - wind * 900),
-      l = 70 + speed * 60,
-      ends = first < 0.45 ? near : far;
-    ends.push(x, y, x - l * (0.15 - wind), y + l);
-  }
-  pen.streaks(far, 2, [226, 236, 238], 0.5 * alpha);
-  pen.streaks(near, 3.4, [244, 247, 240], 0.72 * alpha);
-};
-const flash = (clock) => {
-  const u = clock % 4.2;
-  return Math.pow(ease(u / 0.35), 1) * (1 - ease((u - 0.5) / 1.7));
-};
-const FRAMES = {
-  driven(pen, { clock, grown, wind }) {
-    pen.layer('sky');
-    pen.layer('land');
-    [
-      ['c4', 7, 0.6],
-      ['c3', 8, 1.2],
-      ['c0', 15, 2.1],
-      ['c2', 12, 3.2],
-      ['c1', 19, 4],
-    ].forEach(([name, speed, phase]) => pen.layer(name, 1, 90 - grown * speed + wind * speed * 40, Math.sin(clock * 0.5 + phase) * 5));
-  },
-  heaped(pen, { clock, grown, wind }) {
-    pen.layer('sky');
-    pen.layer('land');
-    HEAP.forEach(([, , , , , dx, dy], i) => {
-      const come = ease((grown - i * 0.55) / 4.6);
-      pen.layer(`h${i}`, 1, dx * (1 - come) + Math.sin(clock * 0.4 + i) * 6 + wind * 120, 80 + dy * (1 - come) + Math.sin(clock * 0.5 + i * 1.3) * 4);
-    });
-  },
-  rain(pen, { clock, grown, wind }) {
-    pen.layer('sky');
-    pen.layer('land');
-    downpour(pen, clock, wind, ease((grown - 0.6) / 3), 1010, 1);
-    pen.layer('back', 1, Math.sin(clock * 0.3) * 10 + wind * 90, 60);
-    pen.layer('left', 1, -90 * (1 - ease(grown / 4)) + Math.sin(clock * 0.27) * 12 + wind * 140, 60);
-    pen.layer('right', 1, 90 * (1 - ease(grown / 4)) - Math.sin(clock * 0.24) * 12 + wind * 140, 60);
-  },
-  hail(pen, { clock, grown, wind }) {
-    pen.layer('sky');
-    pen.layer('land');
-    pen.layer('white', ease((grown - 3) / 6));
-    const falling = ease((grown - 1) / 3);
-    for (const [u, phase, speed, first] of DROPS) {
-      if (first > falling * 0.75) continue;
-      const down = (phase + clock * speed * 0.55) % 1;
-      pen.dot(20 + u * 600 - down * (90 - wind * 700), 1180 + down * 600, 3.5 + first * 6, [252, 250, 242], 0.95);
-    }
-    const drift = Math.sin(clock * 0.25) * 10 + wind * 110;
-    pen.layer('peak0', 1, drift);
-    pen.layer('peak1', 1, drift * 1.4);
-    pen.layer('peak2', 1, drift * 0.7);
-  },
-  lightning(pen, { clock, grown, wind }) {
-    const lit = flash(clock) * ease(grown / 1.5);
-    pen.layer('sky');
-    pen.glow(600, 1230, 800, [[255, 236, 190], [190, 200, 230], [90, 120, 180]], [0.75 * lit, 0.32 * lit, 0], [0, 0.4, 1]);
-    pen.layer('land');
-    downpour(pen, clock, wind, 0.8, 1130, 0.6);
-    pen.layer('back', 1, Math.sin(clock * 0.3) * 8 + wind * 90);
-    pen.layer('bolt', lit);
-    pen.layer('left', 1, Math.sin(clock * 0.27) * 10 + wind * 140);
-    pen.layer('right', 1, -Math.sin(clock * 0.24) * 10 + wind * 140);
-    pen.glow(600, 1170, 520, [[255, 240, 205], [220, 215, 225], [120, 140, 190]], [0.42 * lit, 0.2 * lit, 0], [0, 0.45, 1]);
-  },
-};
-const SCENES = live(LAYERS, FRAMES);
+const SCENES = live(LAYERS, LIVE.sahab.frames);
