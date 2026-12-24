@@ -26,6 +26,7 @@ const STYLES = {
   naziat: 'knife',
   zawra: 'marble',
   qiblah: 'gilt',
+  jidh: 'inlay',
   citron: 'botanical',
   ship: 'fresco',
   ghayth: 'weave',

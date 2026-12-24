@@ -24,6 +24,7 @@ import { shamsShots } from './shams';
 import { duhaShots } from './duha';
 import { farshShots } from './farsh';
 import { inshiqaqShots } from './inshiqaq';
+import { jidhShots } from './jidh';
 import { maeenShots } from './maeen';
 import { mahdShots } from './mahd';
 import { suraqahShots } from './suraqah';
@@ -59,6 +60,7 @@ export * as sahab from './sahab';
 export * as shams from './shams';
 export * as farsh from './farsh';
 export * as inshiqaq from './inshiqaq';
+export * as jidh from './jidh';
 export * as maeen from './maeen';
 export * as mahd from './mahd';
 export * as suraqah from './suraqah';
@@ -78,6 +80,7 @@ export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
   hijr: hijrShots,
   zawra: zawraShots,
   qiblah: qiblahShots,
+  jidh: jidhShots,
   waqiah: waqiahShots.map((shot, i) => ({ ...shot, picture: i, begin: 0 })),
   qaf: qafShots,
   qamar: qamarShots,

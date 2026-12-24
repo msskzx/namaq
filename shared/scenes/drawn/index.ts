@@ -25,6 +25,7 @@ import shams from './shams.json';
 import duha from './duha.json';
 import farsh from './farsh.json';
 import inshiqaq from './inshiqaq.json';
+import jidh from './jidh.json';
 import maeen from './maeen.json';
 import mahd from './mahd.json';
 import suraqah from './suraqah.json';
@@ -45,7 +46,7 @@ export type DrawnScene = AyatScene | HadithScene;
 const SAHIH = { bukhari: { book: 'صحيح البخاري', author: 'البخاري' }, muslim: { book: 'صحيح مسلم', author: 'مسلم' } };
 
 export const AYAT_SCENES: AyatScene[] = [habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat];
-export const HADITH_SCENES = [dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah] as HadithScene[];
+export const HADITH_SCENES = [dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh] as HadithScene[];
 export const DRAWN_SCENES: DrawnScene[] = [...HADITH_SCENES, ...AYAT_SCENES];
 export const ofHadith = (scene: DrawnScene): scene is HadithScene => 'hadith' in scene;
 export const drawnScene = (id?: string) => DRAWN_SCENES.find(scene => scene.id === id);

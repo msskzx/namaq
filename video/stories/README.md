@@ -47,6 +47,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `zill` | al-Furqan 45 to 49 | white plaster relief under a moving sun |
 | `zawra` | al-Bukhari 3572 | paper marbling |
 | `qiblah` | al-Bukhari 40 | dark ink with gold lines |
+| `jidh` | al-Bukhari 2095 | inlaid palm wood |
 | `citron` | al-Bukhari 5020 | engraved botanical plates |
 | `ship` | al-Bukhari 2493 | fresco |
 | `ghayth` | al-Bukhari 79 | woven tapestry |
