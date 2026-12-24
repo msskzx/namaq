@@ -205,7 +205,7 @@ for (const year of [...MAP_YEARS, 'الكل'] as const) test(`no name on the map
     await expect(pickedStop(page, `السنة ${num(year)}`)).toBeVisible();
   }
   const map = page.getByRole('img', { name: /^خريطة: / });
-  const { clashes, lit, named } = await map.evaluate(async (frame, mark) => {
+  const { clashes, lit, covered, named } = await map.evaluate(async (frame, mark) => {
     await document.fonts.load(`${mark.pinName}px Amiri`);
     const pen = document.createElement('canvas').getContext('2d')!;
     pen.direction = 'ltr';
@@ -248,10 +248,11 @@ for (const year of [...MAP_YEARS, 'الكل'] as const) test(`no name on the map
         ...names.slice(i + 1).filter(other => meet(label.box, other.box)).map(other => `${label.name} on ${other.name}`),
       ])],
       lit: circles.filter(dot => dot.r === mark.litGlow && dot.glow).length,
+      covered: [...frame.querySelectorAll('[role="button"]')].filter(button => !button.parentElement!.querySelector('circle')).length,
       named: names.filter(label => label.size === mark.pinName).length,
     };
   }, MAP_MARK);
   expect(clashes, `year ${year}`).toEqual([]);
   expect(lit, `year ${year} lights a pin`).toBeGreaterThan(0);
-  expect(named, `year ${year}: every lit pin is named, and a place under the ringed pin keeps its name alone`).toBeGreaterThanOrEqual(lit);
+  expect(named, `year ${year}: every lit pin is named, and a place under the ringed pin keeps its name alone`).toBe(lit + covered);
 });
