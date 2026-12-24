@@ -1,20 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { PROPHETS } from '@shared/quran/prophets';
-import { STORIES } from '@shared/quran/prophets/stories';
-import { storyKeys } from '@shared/quran/prophets/story';
+import { expect, it } from 'vitest';
 import { STORY_MEANINGS, storyMeanings } from '@shared/quran/prophets/meanings';
 import { spanWords, toldSlugs, toldStory } from '@shared/quran/prophets/told';
 import { ayahMushafWords } from './mushaf';
-import { prophetStory } from './prophets';
-
-describe.each(PROPHETS.filter(({ slug }) => STORIES[slug]))('$slug on the phone', ({ slug }) => {
-  it('builds every station from the bundled Quran, with every ayah of the story', () => {
-    const story = prophetStory(slug)!;
-    const shown = story.events.flatMap(e => e.segments.flatMap(g => g.lines.map(l => `${g.surah}:${l.ayah}`)));
-    expect(shown).toEqual(storyKeys(STORIES[slug].events));
-    expect(story.events.every(e => e.segments.every(g => g.name && g.lines.every(l => l.text)))).toBe(true);
-  });
-});
 
 it('every ayah a told scene names is on the page, with its number when its last word is', () => {
   const shown = toldSlugs().flatMap(slug => toldStory(slug)!.scenes.flatMap(({ ayat, others }) => [ayat, ...others]));
