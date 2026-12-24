@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { calledBy, type Caliph } from '@shared/scenes/caliphs';
 import { caliphTimeline, type CaliphTimeline } from '@shared/scenes/caliphText';
@@ -14,6 +14,7 @@ import { caliphPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
+import { useFrames } from '@/lib/hooks/useFrames';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
 import { goTo } from '@/lib/ways';
 import { CALIPH_ART, dark, ForcePalette, PAGE_GUTTER, UI_FONT, type Palette } from '@/lib/theme';
@@ -72,16 +73,17 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
   const [height, setHeight] = useState(screen);
   const ref = useAnimatedRef<Animated.ScrollView>();
   const scroll = useScrollOffset(ref);
+  const focused = useIsFocused();
   const life = useSharedValue(0);
   const began = useSharedValue(-1);
   const [step, setStep] = useState(0);
   const times = useMemo(() => caliphTimeline(caliph), [caliph]);
   const { rests, seconds, end } = times;
   const f = useMemo(() => caliphFrame(width, height, filming, insets.top, insets.bottom), [width, height, filming, insets.top, insets.bottom]);
-  useFrameCallback(frame => {
+  useFrames(frame => {
     if (began.get() < 0) began.set(frame.timestamp);
     life.set((frame.timestamp - began.get()) / 1000);
-  }, !quick);
+  }, !quick && focused);
   const stride = quick ? height : STEP_PX;
   const stops = quick ? rests.length - 1 : end;
   const t = useDerivedValue(() => {

@@ -19,6 +19,17 @@ export const toldInHadith = (n: number): string[] => toldSlugs().filter(slug => 
 
 export const spanKeys = ([surah, from, to]: AyatSpan): string[] => Array.from({ length: to - from + 1 }, (_, i) => `${surah}:${from + i}`);
 
+export function spanWords(ayat: AyatSpan, wordsOf: (key: string) => readonly string[]) {
+  const [from, until] = ayat[3] ?? [0, Infinity];
+  let before = 0;
+  return spanKeys(ayat).map(key => {
+    const all = wordsOf(key);
+    const [start, end] = [from, until].map(at => Math.max(0, Math.min(all.length, at - before)));
+    before += all.length;
+    return { key, from: start, whole: end === all.length, words: all.slice(start, end) };
+  });
+}
+
 export const storyPassage = ([, page, text, bukhari]: StoryWords): Passage => (bukhari ? passage('bukhari', bukhari, text, true) : passage('bidaya', page, text, true));
 
 export const isHadith = (words: StoryWords): boolean => words[3] !== undefined;
