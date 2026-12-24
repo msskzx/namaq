@@ -80,6 +80,8 @@ Every page of the app reads the tables through `mobile/src/lib/hadithSearch.ts` 
 `mobile/src/lib/ayahSearch.ts`, and `useSearch` waits until the typing pauses. It
 keeps the last results on the page until the next arrive. The hadith tab lists the
 hits of both Sahihs in one order, and a typed number opens the hadith that has it.
+The web build's SQLite file, and why `phoneDb.ts` removes `Atomics.pause`, are in
+[mobile/README.md](../../mobile/README.md).
 The website still uses the older searches in `shared/quran/ayahSearch.ts`,
 `shared/sahih.ts` and `shared/hadith.ts`.
 

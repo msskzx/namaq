@@ -9,7 +9,6 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { goTo, pageWay, switchesTab } from '@/lib/ways';
-import { nowPage } from '@/lib/later';
 import { usePalette, type Palette } from '@/lib/theme';
 import IconTile, { ZoomTile } from '@/ui/IconTile';
 import Empty from '@/ui/Empty';
@@ -36,12 +35,15 @@ export const QURAN_SECTIONS: { title: string; tiles: QuranTile[] }[] = [
     tile('/openings', 'فواتح السور', FEATURE_ICON.openings),
     tile('/oaths', 'الأقسام', FEATURE_ICON.oaths),
   ] },
+  { title: 'القصص', tiles: [
+    tile('/prophets', 'قصص الأنبياء', FEATURE_ICON.prophets),
+  ] },
   { title: 'اللغة والبيان', tiles: [
     tile('/terms', 'مصطلحات البلاغة', FEATURE_ICON.balagha),
     tile('/words', 'غريب القرآن', FEATURE_ICON.words),
     tile('/lexicon', 'المعجم', FEATURE_ICON.lexicon),
   ] },
-].map(section => ({ ...section, tiles: section.tiles.filter(each => nowPage(each.route)) }));
+];
 
 export const QURAN_TILES: QuranTile[] = [tile('/read', 'المصحف', FEATURE_ICON.mushaf), ...QURAN_SECTIONS.flatMap(section => section.tiles)];
 

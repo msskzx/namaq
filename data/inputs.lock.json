@@ -247,6 +247,11 @@
     "sha256": "f3a323b6aa1eae9cba9a147c9aa46478696b909be6f6619434a9e1a23654b95c",
     "what": "Jami' al-Ulum wa-l-Hikam, Ibn Rajab, turath digital copy"
   },
+  "turath-4445": {
+    "url": "https://files.turath.io/books-v3/4445.json",
+    "sha256": "dbd532384dca770acb5fd8e431e35f33b8b52b2eb1025b9dfb485eb58e3c72f6",
+    "what": "al-Bidaya wa al-Nihaya (al-Turki, Hajr), turath digital copy"
+  },
   "turath-573": {
     "url": "https://files.turath.io/books-v3/573.json",
     "sha256": "28d6db745e28ff2b5d86f2ca447425ca8590147be4c977cf176123ffca032c66",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { searchApp, type AppHit } from './searchAll';
-import { nowPage } from './later';
+import { PROPHET_EVENTS } from './later';
 
 const group = async (query: string, kind: string) => (await searchApp(query)).find(found => found.kind === kind)?.hits ?? [];
 
@@ -16,7 +16,7 @@ describe('the app search on the bundled data', () => {
     expect(await group('فرعون', 'word')).toContainEqual(expect.objectContaining({ name: 'فِرۡعَوۡن', count: 74 }));
     expect((await group('فرعون', 'tree')).length).toBeGreaterThan(0);
     const drowning = expect.objectContaining({ slug: 'musa', title: 'إغراق فرعون وجنوده' });
-    if (nowPage('/prophets')) expect(await group('فرعون', 'event')).toContainEqual(drowning);
+    if (PROPHET_EVENTS) expect(await group('فرعون', 'event')).toContainEqual(drowning);
     else expect(await group('فرعون', 'event')).toEqual([]);
   });
 
