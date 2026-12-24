@@ -73,6 +73,7 @@ export function readerSelection(graph:Graph,policy:Policy){
     ...[...links.reader.outgoing.values()].flat().map(e=>e.id),
     ...[...reader.people.keys()].flatMap(id=>reader.links(id).map(e=>e.id)),
     ...reader.battlePlaces.map(p=>p.edge),
+    ...reader.placeTies.map(r=>r.id),
     ...graph.events!.flatMap(e=>roster.reader.links(e.event).map(r=>r.id)),
   ]);
   const claims=new Set(select(graph.evidence.map(e=>e.evidence),policy).selected.map(e=>e.evidence.id));

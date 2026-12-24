@@ -7,7 +7,7 @@ import { installQuotes } from '../../../../shared/hadith/siyarQuoteText';
 import { installHistory, type History } from '../../../../shared/history';
 import type { AppLife, AppLifeEntry } from '../../../../shared/events/life';
 import type { GraphDb } from './db';
-import { graphEvents, type GraphEvent } from './events';
+import { graphEvents, placeSources, type GraphEvent } from './events';
 import { graphStories } from './stories';
 import { anchored, historyCites, siyar } from './historyCites';
 import { storyView } from './historyStories';
@@ -134,8 +134,9 @@ export async function readHistory(db: GraphDb): Promise<History> {
     const get = (predicate: string) => place.facts.find(f => f.predicate === predicate)?.value;
     const name = get('name.full'), lon = get('longitude'), lat = get('latitude');
     if (typeof name !== 'string' || typeof lon !== 'number' || typeof lat !== 'number') continue;
-    for (const ref of place.attestations) refs.add(ref);
-    mapped.push({ id, name, lon, lat, refs: place.attestations });
+    const own = placeSources(place);
+    for (const ref of own) refs.add(ref);
+    mapped.push({ id, name, lon, lat, refs: own });
   }
   const selected = await narratives.all();
   const reports = new Map(selected.flatMap(s => s.reports.map(r => [r.id, r] as const)));

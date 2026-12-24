@@ -390,6 +390,15 @@
       "exact": "وَفِي وَفَاتِهِ أَقْوَالٌ، أَحَدُهَا: بِدَارَيَّا، فِي سَنَةِ عِشْرِيْنَ"
     },
     {
+      "id": "sp_bl_auth_d_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "347",
+      "layer": "MAIN",
+      "exact": "أَحَدُهَا",
+      "suffix": ": بِدَارَيَّا"
+    },
+    {
       "id": "sp_bl_tat_frame",
       "edition": "siyar-risalah-1405-arnaut",
       "volume": 4,
@@ -447,6 +456,346 @@
       "page": "351",
       "layer": "MAIN",
       "exact": "بِلاَلُ بنُ عَبْدِ اللهِ"
+    },
+    {
+      "id": "sp_bl_hijaz_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "347",
+      "layer": "MAIN",
+      "exact": "وَقِيْلَ",
+      "suffix": ": مِنْ مُوَلَّدِي الحِجَازِ"
+    },
+    {
+      "id": "sp_bl_hijaz",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "347",
+      "layer": "MAIN",
+      "exact": "مِنْ مُوَلَّدِي الحِجَازِ"
+    },
+    {
+      "id": "sp_bl_hijaz_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "347",
+      "layer": "MAIN",
+      "exact": "مِنْ مُوَلَّدِي",
+      "suffix": " الحِجَازِ"
+    },
+    {
+      "id": "sp_bl_sarah",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "بِلاَلُ بنُ عَبْدِ اللهِ مِنْ مُوَلَّدِي السَّرَاةِ"
+    },
+    {
+      "id": "sp_bl_sarah_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "مِنْ مُوَلَّدِي",
+      "suffix": " السَّرَاةِ"
+    },
+    {
+      "id": "sp_bl_died_in",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "351",
+      "layer": "MAIN",
+      "exact": "مَاتَ بِ",
+      "suffix": "الشَّامِ"
+    },
+    {
+      "id": "sp_bl_musayyab_isnad",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "357",
+      "layer": "MAIN",
+      "exact": "حَمَّادُ بنُ سَلَمَةَ: عَنْ عَلِيِّ بنِ زَيْدٍ، عَنْ سَعِيْدِ بنِ المُسَيِّبِ"
+    },
+    {
+      "id": "sp_bl_musayyab",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "357",
+      "layer": "MAIN",
+      "exact": "فَذَهَبَ إِلَى الشَّامِ، فَمَاتَ ثَمَّ (٢)"
+    },
+    {
+      "id": "sp_bl_musayyab_went",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "357",
+      "layer": "MAIN",
+      "exact": "فَذَهَبَ إِلَى",
+      "suffix": " الشَّامِ"
+    },
+    {
+      "id": "sp_bl_musayyab_who",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "357",
+      "layer": "MAIN",
+      "exact": "قَالَ لَهُ بِلاَلٌ",
+      "suffix": ":\n\nأَعْتَقْتَنِي"
+    },
+    {
+      "id": "sp_bl_auth_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "347",
+      "layer": "MAIN",
+      "exact": "وَفِي وَفَاتِهِ أَقْوَالٌ"
+    },
+    {
+      "id": "sp_bl_tat_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "360",
+      "layer": "MAIN",
+      "exact": "مَاتَ بِلاَلٌ فِي",
+      "suffix": " دَارَيَّا"
+    },
+    {
+      "id": "sp_bl_halab_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "360",
+      "layer": "MAIN",
+      "exact": "مَاتَ بِلاَلٌ بِ",
+      "suffix": "حَلَبٍ"
+    },
+    {
+      "id": "sp_bl_tat_q",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "360",
+      "layer": "MAIN",
+      "exact": "وَحُمِلَ، فَقُبِرَ فِي بَابِ الصَّغِيْرِ"
+    },
+    {
+      "id": "sp_bl_tat_qw",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "360",
+      "layer": "MAIN",
+      "exact": "فَقُبِرَ فِي",
+      "suffix": " بَابِ الصَّغِيْرِ"
+    },
+    {
+      "id": "sp_bl_waq_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "359",
+      "layer": "MAIN",
+      "exact": "قَالَ الوَاقِدِيُّ",
+      "suffix": ": وَدُفِنَ"
+    },
+    {
+      "id": "sp_bl_waq",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "359",
+      "layer": "MAIN",
+      "exact": "وَدُفِنَ بِبَابِ الصَّغِيْرِ"
+    },
+    {
+      "id": "sp_bl_waq_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "359",
+      "layer": "MAIN",
+      "exact": "وَدُفِنَ بِ",
+      "suffix": "بَابِ الصَّغِيْرِ"
+    },
+    {
+      "id": "sp_bl_tam_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "359",
+      "layer": "MAIN",
+      "exact": "وَقَالَ عَلِيُّ بنُ عَبْدِ اللهِ التَّمِيْمِيُّ"
+    },
+    {
+      "id": "sp_bl_tam",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "359",
+      "layer": "MAIN",
+      "exact": "دُفِنَ بِبَابِ كِيْسَانَ (٥)",
+      "prefix": "التَّمِيْمِيُّ: "
+    },
+    {
+      "id": "sp_bl_tam_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "359",
+      "layer": "MAIN",
+      "exact": "دُفِنَ بِ",
+      "prefix": "التَّمِيْمِيُّ: "
+    },
+    {
+      "id": "sp_bl_zayd_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "359",
+      "layer": "MAIN",
+      "exact": "وَقَالَ ابْنُ زَيْدٍ",
+      "suffix": ": حُمِلَ"
+    },
+    {
+      "id": "sp_bl_zayd",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "359",
+      "layer": "MAIN",
+      "exact": "حُمِلَ مِنْ دَارَيَّا، فَدُفِنَ بِبَابِ كِيْسَانَ"
+    },
+    {
+      "id": "sp_bl_zayd_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "359",
+      "layer": "MAIN",
+      "exact": "فَدُفِنَ بِ",
+      "prefix": "دَارَيَّا، "
+    },
+    {
+      "id": "sp_bl_khawlan_isnad",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "360",
+      "layer": "MAIN",
+      "exact": "وَقَالَ عَبْدُ الجَبَّارِ بنُ مُحَمَّدٍ فِي (تَارِيْخِ دَارَيَّا) : سَمِعْتُ جَمَاعَةً مِنْ خَوْلاَنَ يَقُوْلُوْنَ"
+    },
+    {
+      "id": "sp_bl_khawlan",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "360",
+      "layer": "MAIN",
+      "exact": "إِنَّ قَبْرَهُ بِدَارَيَّا، بِمَقْبَرَةِ خَوْلاَنَ"
+    },
+    {
+      "id": "sp_bl_khawlan_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "360",
+      "layer": "MAIN",
+      "exact": "إِنَّ قَبْرَهُ بِ",
+      "suffix": "دَارَيَّا"
+    },
+    {
+      "id": "sp_bl_halab_q",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "360",
+      "layer": "MAIN",
+      "exact": "وَدُفِنَ بِبَابِ الأَرْبَعِيْنَ"
+    },
+    {
+      "id": "sp_bl_halab_qw",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "360",
+      "layer": "MAIN",
+      "exact": "وَدُفِنَ بِ",
+      "suffix": "بَابِ الأَرْبَعِيْنَ"
+    },
+    {
+      "id": "sp_bl_darda_isnad",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "358",
+      "layer": "MAIN",
+      "exact": "إِبْرَاهِيْمُ بنُ مُحَمَّدِ بنِ سُلَيْمَانَ بنِ أَبِي الدَّرْدَاءِ، حَدَّثَنِي أَبِي، عَنْ جَدِّي سُلَيْمَانَ، عَنْ أُمِّ الدَّرْدَاءِ، عَنْ أَبِي الدَّرْدَاءِ"
+    },
+    {
+      "id": "sp_bl_darda_who",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "358",
+      "layer": "MAIN",
+      "exact": "سَأَلَ بِلاَلٌ أَنْ يُقِرَّهُ بِهِ"
+    },
+    {
+      "id": "sp_bl_darda_sham",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "358",
+      "layer": "MAIN",
+      "exact": "لَمَّا دَخَلَ عُمَرُ الشَّامَ، سَأَلَ بِلاَلٌ أَنْ يُقِرَّهُ بِهِ، فَفَعَلَ"
+    },
+    {
+      "id": "sp_bl_darda_shw",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "358",
+      "layer": "MAIN",
+      "exact": "لَمَّا دَخَلَ عُمَرُ",
+      "suffix": " الشَّامَ"
+    },
+    {
+      "id": "sp_bl_darda_dar",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "358",
+      "layer": "MAIN",
+      "exact": "فَنَزَلَ بِدَارَيَّا فِي خَوْلاَنَ"
+    },
+    {
+      "id": "sp_bl_darda_dw",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "358",
+      "layer": "MAIN",
+      "exact": "فَنَزَلَ بِ",
+      "suffix": "دَارَيَّا"
+    },
+    {
+      "id": "sp_bl_darda_mad",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "358",
+      "layer": "MAIN",
+      "exact": "وَقَصَدَ المَدِيْنَةَ، فَأَتَى قَبْرَ النَّبِيِّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ-"
+    },
+    {
+      "id": "sp_bl_darda_mw",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "358",
+      "layer": "MAIN",
+      "exact": "فَأَتَى قَبْرَ النَّبِيِّ"
+    },
+    {
+      "id": "sp_bl_darda_who2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "358",
+      "layer": "MAIN",
+      "exact": "ثُمَّ إِنَّ بِلاَلاً رَأَى النَّبِيَّ"
+    },
+    {
+      "id": "sp_bl_munkar",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "358",
+      "layer": "MAIN",
+      "exact": "إِسْنَادُهُ لَيِّنٌ، وَهُوَ مُنْكَرٌ"
+    },
+    {
+      "id": "sp_bl_d20_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "359",
+      "layer": "MAIN",
+      "exact": "تُوُفِّيَ بِلاَلٌ سَنَةَ عِشْرِيْنَ بِ",
+      "suffix": "دِمَشْقَ"
     }
   ],
   "reports": [
@@ -635,6 +984,104 @@
         "mention": "m_bl_jamaah"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_bl_hijaz",
+      "unit": "siyar-v4-76-bilal",
+      "ordinal": 16,
+      "voice": "REPORTED_ANONYMOUS",
+      "frame": [
+        "sp_bl_hijaz_frame"
+      ],
+      "origin": {
+        "mention": "m_bl_qila2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_bl_musayyab",
+      "unit": "siyar-v4-76-bilal",
+      "ordinal": 17,
+      "voice": "TRANSMITTED",
+      "isnadSpan": "sp_bl_musayyab_isnad",
+      "origin": {
+        "mention": "m_bl_musayyab"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_bl_waq",
+      "unit": "siyar-v4-76-bilal",
+      "ordinal": 18,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_bl_waq_frame"
+      ],
+      "origin": {
+        "mention": "m_bl_waq"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_bl_tam",
+      "unit": "siyar-v4-76-bilal",
+      "ordinal": 19,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_bl_tam_frame"
+      ],
+      "origin": {
+        "mention": "m_bl_tam"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_bl_zayd",
+      "unit": "siyar-v4-76-bilal",
+      "ordinal": 20,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_bl_zayd_frame"
+      ],
+      "origin": {
+        "mention": "m_bl_zayd"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_bl_khawlan",
+      "unit": "siyar-v4-76-bilal",
+      "ordinal": 21,
+      "voice": "TRANSMITTED",
+      "isnadSpan": "sp_bl_khawlan_isnad",
+      "origin": {
+        "mention": "m_bl_khawlan"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_bl_darda",
+      "unit": "siyar-v4-76-bilal",
+      "ordinal": 22,
+      "voice": "TRANSMITTED",
+      "isnadSpan": "sp_bl_darda_isnad",
+      "origin": {
+        "mention": "m_bl_darda"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_bl_ahad",
+      "unit": "siyar-v4-76-bilal",
+      "ordinal": 23,
+      "voice": "REPORTED_ANONYMOUS",
+      "frame": [
+        "sp_bl_auth_d_frame"
+      ],
+      "origin": {
+        "mention": "m_bl_ahad"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -785,11 +1232,11 @@
     },
     {
       "id": "st_bl_auth_d",
-      "report": "r_bl0",
+      "report": "r_bl_ahad",
       "spans": [
         "sp_bl_auth_d"
       ],
-      "role": "AUTHOR_REPORT"
+      "role": "TRANSMITTED"
     },
     {
       "id": "st_bl_d21",
@@ -814,6 +1261,110 @@
         "sp_bl_halab"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_hijaz",
+      "report": "r_bl_hijaz",
+      "spans": [
+        "sp_bl_hijaz"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_sarah",
+      "report": "r_bl_saad",
+      "spans": [
+        "sp_bl_sarah"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_musayyab",
+      "report": "r_bl_musayyab",
+      "spans": [
+        "sp_bl_musayyab"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_tat_q",
+      "report": "r_bl_tat",
+      "spans": [
+        "sp_bl_tat_q"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_waq",
+      "report": "r_bl_waq",
+      "spans": [
+        "sp_bl_waq"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_tam",
+      "report": "r_bl_tam",
+      "spans": [
+        "sp_bl_tam"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_zayd",
+      "report": "r_bl_zayd",
+      "spans": [
+        "sp_bl_zayd"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_khawlan",
+      "report": "r_bl_khawlan",
+      "spans": [
+        "sp_bl_khawlan"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_halab_q",
+      "report": "r_bl_halab",
+      "spans": [
+        "sp_bl_halab_q"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_darda_dar",
+      "report": "r_bl_darda",
+      "spans": [
+        "sp_bl_darda_dar"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_darda_sham",
+      "report": "r_bl_darda",
+      "spans": [
+        "sp_bl_darda_sham"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_darda_mad",
+      "report": "r_bl_darda",
+      "spans": [
+        "sp_bl_darda_mad"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_bl_munkar",
+      "report": "r_bl0",
+      "spans": [
+        "sp_bl_munkar"
+      ],
+      "role": "AUTHOR_SYNTHESIS"
     }
   ],
   "mentions": [
@@ -1082,6 +1633,272 @@
       "exact": "أَنَا",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_qila2",
+      "parent": "sp_bl_hijaz_frame",
+      "exact": "وَقِيْلَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_bl_hj",
+      "parent": "sp_bl_hijaz",
+      "exact": "مُوَلَّدِي",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_hijaz",
+      "parent": "sp_bl_hijaz",
+      "exact": "الحِجَازِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_sr",
+      "parent": "sp_bl_sarah",
+      "exact": "بِلاَلُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_sarah",
+      "parent": "sp_bl_sarah",
+      "exact": "السَّرَاةِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_sham",
+      "parent": "sp_bl_bukh",
+      "exact": "الشَّامِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_musayyab",
+      "parent": "sp_bl_musayyab_isnad",
+      "exact": "سَعِيْدِ بنِ المُسَيِّبِ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_bl_mus",
+      "parent": "sp_bl_musayyab",
+      "exact": "فَذَهَبَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_sham2",
+      "parent": "sp_bl_musayyab",
+      "exact": "الشَّامِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_dim",
+      "parent": "sp_bl_d20",
+      "exact": "دِمَشْقَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_au",
+      "parent": "sp_bl_auth_d",
+      "exact": "وَفَاتِهِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_dar",
+      "parent": "sp_bl_auth_d",
+      "exact": "دَارَيَّا",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_ahad",
+      "parent": "sp_bl_auth_d_frame",
+      "exact": "أَحَدُهَا",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_bl_dar2",
+      "parent": "sp_bl_tat",
+      "exact": "دَارَيَّا",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_halab",
+      "parent": "sp_bl_halab",
+      "exact": "حَلَبٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_tq",
+      "parent": "sp_bl_tat_q",
+      "exact": "وَحُمِلَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_saghir2",
+      "parent": "sp_bl_tat_q",
+      "exact": "بَابِ الصَّغِيْرِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_waq",
+      "parent": "sp_bl_waq_frame",
+      "exact": "الوَاقِدِيُّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_bl_wq",
+      "parent": "sp_bl_waq",
+      "exact": "وَدُفِنَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_saghir",
+      "parent": "sp_bl_waq",
+      "exact": "بَابِ الصَّغِيْرِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_tam",
+      "parent": "sp_bl_tam_frame",
+      "exact": "عَلِيُّ بنُ عَبْدِ اللهِ التَّمِيْمِيُّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_bl_tm",
+      "parent": "sp_bl_tam",
+      "exact": "دُفِنَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_kaysan",
+      "parent": "sp_bl_tam",
+      "exact": "بَابِ كِيْسَانَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_zayd",
+      "parent": "sp_bl_zayd_frame",
+      "exact": "ابْنُ زَيْدٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_bl_zd",
+      "parent": "sp_bl_zayd",
+      "exact": "حُمِلَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_kaysan2",
+      "parent": "sp_bl_zayd",
+      "exact": "بَابِ كِيْسَانَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_khawlan",
+      "parent": "sp_bl_khawlan_isnad",
+      "exact": "جَمَاعَةً مِنْ خَوْلاَنَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_bl_kw",
+      "parent": "sp_bl_khawlan",
+      "exact": "قَبْرَهُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_dar3",
+      "parent": "sp_bl_khawlan",
+      "exact": "دَارَيَّا",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_hq",
+      "parent": "sp_bl_halab_q",
+      "exact": "وَدُفِنَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_arbain",
+      "parent": "sp_bl_halab_q",
+      "exact": "بَابِ الأَرْبَعِيْنَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_darda",
+      "parent": "sp_bl_darda_isnad",
+      "exact": "أَبِي الدَّرْدَاءِ",
+      "occurrence": 2,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_bl_dd",
+      "parent": "sp_bl_darda_dar",
+      "exact": "فَنَزَلَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_dar4",
+      "parent": "sp_bl_darda_dar",
+      "exact": "دَارَيَّا",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_dsh",
+      "parent": "sp_bl_darda_sham",
+      "exact": "بِلاَلٌ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_sham3",
+      "parent": "sp_bl_darda_sham",
+      "exact": "الشَّامَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_bl_dm",
+      "parent": "sp_bl_darda_mad",
+      "exact": "وَقَصَدَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_bl_mad",
+      "parent": "sp_bl_darda_mad",
+      "exact": "المَدِيْنَةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -1397,6 +2214,386 @@
         {
           "span": "siyar-v4-5-saad-ibn-abi-waqqas#sp_sd_anam_isnad",
           "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_hj",
+      "mention": "m_bl_hj",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_hijaz",
+      "mention": "m_bl_hijaz",
+      "place": "al-hijaz",
+      "basis": [
+        {
+          "span": "sp_bl_hijaz_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_sr",
+      "mention": "m_bl_sr",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_sarah",
+      "mention": "m_bl_sarah",
+      "place": "al-sarah",
+      "basis": [
+        {
+          "span": "sp_bl_sarah_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_sham",
+      "mention": "m_bl_sham",
+      "place": "al-sham",
+      "basis": [
+        {
+          "span": "sp_bl_died_in",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_mus",
+      "mention": "m_bl_mus",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_musayyab_who",
+          "role": "SAME_WORK_EXPLICIT"
+        },
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_sham2",
+      "mention": "m_bl_sham2",
+      "place": "al-sham",
+      "basis": [
+        {
+          "span": "sp_bl_musayyab_went",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_dim",
+      "mention": "m_bl_dim",
+      "place": "damascus",
+      "basis": [
+        {
+          "span": "sp_bl_d20_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_au",
+      "mention": "m_bl_au",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_dar",
+      "mention": "m_bl_dar",
+      "place": "darayya",
+      "basis": [
+        {
+          "span": "sp_bl_auth_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_dar2",
+      "mention": "m_bl_dar2",
+      "place": "darayya",
+      "basis": [
+        {
+          "span": "sp_bl_tat_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_halab",
+      "mention": "m_bl_halab",
+      "place": "aleppo",
+      "basis": [
+        {
+          "span": "sp_bl_halab_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_tq",
+      "mention": "m_bl_tq",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_saghir2",
+      "mention": "m_bl_saghir2",
+      "place": "bab-al-saghir",
+      "basis": [
+        {
+          "span": "sp_bl_tat_qw",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_wq",
+      "mention": "m_bl_wq",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_saghir",
+      "mention": "m_bl_saghir",
+      "place": "bab-al-saghir",
+      "basis": [
+        {
+          "span": "sp_bl_waq_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_tm",
+      "mention": "m_bl_tm",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_kaysan",
+      "mention": "m_bl_kaysan",
+      "place": "bab-kaysan",
+      "basis": [
+        {
+          "span": "sp_bl_tam_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_zd",
+      "mention": "m_bl_zd",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_kaysan2",
+      "mention": "m_bl_kaysan2",
+      "place": "bab-kaysan",
+      "basis": [
+        {
+          "span": "sp_bl_zayd_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_kw",
+      "mention": "m_bl_kw",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_dar3",
+      "mention": "m_bl_dar3",
+      "place": "darayya",
+      "basis": [
+        {
+          "span": "sp_bl_khawlan_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_hq",
+      "mention": "m_bl_hq",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_arbain",
+      "mention": "m_bl_arbain",
+      "place": "bab-al-arbain",
+      "basis": [
+        {
+          "span": "sp_bl_halab",
+          "role": "SAME_WORK_EXPLICIT"
+        },
+        {
+          "span": "sp_bl_halab_qw",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_dd",
+      "mention": "m_bl_dd",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_darda_who",
+          "role": "SAME_WORK_EXPLICIT"
+        },
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_dar4",
+      "mention": "m_bl_dar4",
+      "place": "darayya",
+      "basis": [
+        {
+          "span": "sp_bl_darda_dw",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_dsh",
+      "mention": "m_bl_dsh",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_darda_who",
+          "role": "SAME_WORK_EXPLICIT"
+        },
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_sham3",
+      "mention": "m_bl_sham3",
+      "place": "al-sham",
+      "basis": [
+        {
+          "span": "sp_bl_darda_shw",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_dm",
+      "mention": "m_bl_dm",
+      "agent": "bilal-ibn-rabah",
+      "basis": [
+        {
+          "span": "sp_bl_darda_who2",
+          "role": "SAME_WORK_EXPLICIT"
+        },
+        {
+          "span": "sp_bl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_m_bl_mad",
+      "mention": "m_bl_mad",
+      "place": "madinah",
+      "basis": [
+        {
+          "span": "sp_bl_darda_mw",
+          "role": "SAME_WORK_EXPLICIT"
         }
       ],
       "status": "PROPOSED"
@@ -1878,6 +3075,236 @@
         "st_bl_saad2"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_or_hijaz",
+      "subject": "m_bl_hj",
+      "predicate": "ORIGIN",
+      "value": {
+        "object": "m_bl_hijaz",
+        "said": "sp_bl_hijaz_w"
+      },
+      "restsOn": [
+        "st_bl_hijaz"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_or_sarah",
+      "subject": "m_bl_sr",
+      "predicate": "ORIGIN",
+      "value": {
+        "object": "m_bl_sarah",
+        "said": "sp_bl_sarah_w"
+      },
+      "restsOn": [
+        "st_bl_sarah"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_di_sham",
+      "subject": "m_bl_b",
+      "predicate": "DIED_AT",
+      "value": {
+        "object": "m_bl_sham"
+      },
+      "restsOn": [
+        "st_bl_bukh"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_we_sham",
+      "subject": "m_bl_mus",
+      "predicate": "WENT_TO",
+      "value": {
+        "object": "m_bl_sham2"
+      },
+      "restsOn": [
+        "st_bl_musayyab"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_di_sham2",
+      "subject": "m_bl_mus",
+      "predicate": "DIED_AT",
+      "value": {
+        "object": "m_bl_sham2"
+      },
+      "restsOn": [
+        "st_bl_musayyab"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_di_dim",
+      "subject": "m_bl_d",
+      "predicate": "DIED_AT",
+      "value": {
+        "object": "m_bl_dim"
+      },
+      "restsOn": [
+        "st_bl_taymi",
+        "st_bl_ishaq",
+        "st_bl_darir",
+        "st_bl_jamaah"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_di_dar",
+      "subject": "m_bl_au",
+      "predicate": "DIED_AT",
+      "value": {
+        "object": "m_bl_dar"
+      },
+      "restsOn": [
+        "st_bl_auth_d"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_di_dar2",
+      "subject": "m_bl_ta",
+      "predicate": "DIED_AT",
+      "value": {
+        "object": "m_bl_dar2"
+      },
+      "restsOn": [
+        "st_bl_tat"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_di_halab",
+      "subject": "m_bl_h",
+      "predicate": "DIED_AT",
+      "value": {
+        "object": "m_bl_halab"
+      },
+      "restsOn": [
+        "st_bl_halab"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_bu_saghir2",
+      "subject": "m_bl_tq",
+      "predicate": "BURIED_AT",
+      "value": {
+        "object": "m_bl_saghir2"
+      },
+      "restsOn": [
+        "st_bl_tat_q"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_bu_saghir",
+      "subject": "m_bl_wq",
+      "predicate": "BURIED_AT",
+      "value": {
+        "object": "m_bl_saghir"
+      },
+      "restsOn": [
+        "st_bl_waq"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_bu_kaysan",
+      "subject": "m_bl_tm",
+      "predicate": "BURIED_AT",
+      "value": {
+        "object": "m_bl_kaysan"
+      },
+      "restsOn": [
+        "st_bl_tam"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_bu_kaysan2",
+      "subject": "m_bl_zd",
+      "predicate": "BURIED_AT",
+      "value": {
+        "object": "m_bl_kaysan2"
+      },
+      "restsOn": [
+        "st_bl_zayd"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_bu_dar",
+      "subject": "m_bl_kw",
+      "predicate": "BURIED_AT",
+      "value": {
+        "object": "m_bl_dar3"
+      },
+      "restsOn": [
+        "st_bl_khawlan"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_bu_arbain",
+      "subject": "m_bl_hq",
+      "predicate": "BURIED_AT",
+      "value": {
+        "object": "m_bl_arbain"
+      },
+      "restsOn": [
+        "st_bl_halab_q"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_bl_li_dar",
+      "subject": "m_bl_dd",
+      "predicate": "LIVED_AT",
+      "value": {
+        "object": "m_bl_dar4"
+      },
+      "restsOn": [
+        "st_bl_darda_dar"
+      ],
+      "status": "DISPUTED",
+      "rejectedBy": [
+        "st_bl_munkar"
+      ]
+    },
+    {
+      "id": "a_bl_li_sham",
+      "subject": "m_bl_dsh",
+      "predicate": "LIVED_AT",
+      "value": {
+        "object": "m_bl_sham3"
+      },
+      "restsOn": [
+        "st_bl_darda_sham"
+      ],
+      "status": "DISPUTED",
+      "rejectedBy": [
+        "st_bl_munkar"
+      ]
+    },
+    {
+      "id": "a_bl_we_mad",
+      "subject": "m_bl_dm",
+      "predicate": "WENT_TO",
+      "value": {
+        "object": "m_bl_mad"
+      },
+      "restsOn": [
+        "st_bl_darda_mad"
+      ],
+      "status": "DISPUTED",
+      "rejectedBy": [
+        "st_bl_munkar"
+      ]
     }
   ]
 }
