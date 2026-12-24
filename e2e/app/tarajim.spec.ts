@@ -315,11 +315,17 @@ test('a timeline event shows the account dating the event separately from the pe
   await expect(page.getByText('تُفهم السنة من سياق الرواية.')).toHaveCount(0);
 });
 
-test('his life beside another\'s puts what they shared on one row', async ({ page }) => {
+test('his life beside another\'s shows what they shared once, and folds the rest of a year under the one it belongs to', async ({ page }) => {
   await open(page, '/life?slugs=az-zubayr-ibn-al-awwam,abu-bakr-as-siddiq');
-  // Both were at Badr: one box each, side by side; only al-Zubayr at the Camel.
-  await expect(page.getByRole('link', { name: 'غزوة بدر' })).toHaveCount(2);
-  await expect(page.getByRole('link', { name: 'معركة الجمل' })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'غزوة بدر' })).toHaveCount(1);
+  const camel = page.getByRole('link', { name: 'معركة الجمل' });
+  await expect(camel).toHaveCount(0);
+  const hisYear = page.getByRole('button', { name: /الزُّبَيْرُ/, expanded: false }).last();
+  await hisYear.scrollIntoViewIfNeeded();
+  await hisYear.click();
+  await expect(camel).toBeVisible();
+  await page.getByRole('link', { name: 'غزوة بدر' }).click();
+  await expect(page).toHaveURL(/\/battle\?slug=badr$/);
 });
 
 // A long life stays short on the person page (owner, 2026-11-23: the Prophet's ﷺ is long): the year ruler shows one year at a
@@ -526,4 +532,16 @@ test('the words of a person\'s card open what the button under them opens: a Sah
   await open(page, '/person-ayat?slug=saad-ibn-abi-waqqas&at=8%3A1');
   await words('ٱلۡأَنفَالِ').click();
   await expect(page).toHaveURL(/\/ayah\?key=8(%3A|:)1/);
+});
+
+test('his virtues page gives each report a card, and one hadith in both Sahihs one card with a tab for each', async ({ page }) => {
+  await open(page, '/virtues?slug=abu-bakr-as-siddiq');
+  const wordings = page.getByRole('tablist', { name: 'رواية الحديث' });
+  await expect(wordings).toHaveCount(1);
+  const muslims = page.getByText(loose(/لا تبقين في المسجد خوخة إلا خوخة أبي بكر/));
+  await expect(muslims).toHaveCount(0);
+  await wordings.getByRole('tab', { name: 'مسلم ٢٣٨٢' }).click();
+  await expect(muslims).toBeVisible();
+  await page.getByRole('link', { name: 'افتح صحيح البخاري (٧٣٦٠)' }).click();
+  await expect(page).toHaveURL(/\/hadith-sahih\?book=bukhari&n=7360$/);
 });

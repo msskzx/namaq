@@ -336,7 +336,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `PathAyat` |  | sheet `CompareTargetsSheet` | [components/PathAyat.tsx:80](../mobile/src/components/PathAyat.tsx#L80) |
 | `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:342](../mobile/src/components/TreePager.tsx#L342) |
 | `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:343](../mobile/src/components/TreePager.tsx#L343) |
-| `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:65](../mobile/src/ui/Card.tsx#L65) |
+| `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:67](../mobile/src/ui/Card.tsx#L67) |
 | `useAsk` |  | sheet `AskSheet` | [ui/ModalBar.tsx:19](../mobile/src/ui/ModalBar.tsx#L19) |
 | `MoreMenu` |  | sheet `FloatingMenu` | [ui/MoreMenu.tsx:21](../mobile/src/ui/MoreMenu.tsx#L21) |
 

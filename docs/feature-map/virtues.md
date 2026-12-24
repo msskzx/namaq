@@ -14,7 +14,8 @@ flowchart RL
   in5(["الاختبار"]) --> me
   in6(["العلم"]) --> me
   me -- "افتح ‹›" --> out0["حديث الصحيح"]
-  me -- "…" --> out1["التراجم"]
+  me -- "…" --> out1["الكتاب"]
+  me -- "…" --> out2["التراجم"]
 ```
 
 ## Ways in
@@ -31,8 +32,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:36](../../mobile/src/components/SahihSaying.tsx#L36) |
-| `VirtuesScreen` | (back) | [التراجم](tarajim.md) | [screens/virtues.tsx:20](../../mobile/src/screens/virtues.tsx#L20) |
+| `SahihCard` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/tarajim/VirtueCards.tsx:28](../../mobile/src/components/tarajim/VirtueCards.tsx#L28) |
+| `BookCard` | (open) | [الكتاب](book.md) | [components/tarajim/VirtueCards.tsx:48](../../mobile/src/components/tarajim/VirtueCards.tsx#L48) |
+| `VirtuesScreen` | (back) | [التراجم](tarajim.md) | [screens/virtues.tsx:19](../../mobile/src/screens/virtues.tsx#L19) |
 
 ## Sheets
 

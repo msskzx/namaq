@@ -4,7 +4,8 @@ import { BookMarked, Send } from 'lucide-react-native';
 import Card, { CARD_PAD, CardWithRow } from '@/ui/Card';
 import { useInsideCard } from '@/ui/cardContext';
 import IconButton from '@/ui/IconButton';
-import SaveButton, { type Saves } from '@/ui/SaveButton';
+import MoreMenu from '@/ui/MoreMenu';
+import SaveButton, { useSave, type Saves } from '@/ui/SaveButton';
 import { Text } from '@/ui/Text';
 import { RowSlot, type Slot } from '@/ui/cardContext';
 import { SourceSlotContext } from '@/ui/sourceSlot';
@@ -73,13 +74,18 @@ export function PictureRefs({ sources, palette }: { sources: Source[]; palette: 
   );
 }
 
-export default function CardShare({ label = 'شارك البطاقة', head, sources, palette, pad, gap, bleed = false, onVideo, children }: { label?: string; head?: React.ReactNode;
-  sources?: Source[]; palette: Palette; pad?: React.ComponentProps<typeof Card>['pad']; gap?: number; bleed?: boolean; onVideo?: () => void;
-  children: React.ReactNode | ((inner: number) => React.ReactNode) }) {
+type Shared = { head?: React.ReactNode; sources?: Source[]; palette: Palette; pad?: React.ComponentProps<typeof Card>['pad']; gap?: number; bleed?: boolean; onVideo?: () => void;
+  children: React.ReactNode | ((inner: number) => React.ReactNode) };
+
+function shareAsPicture({ head, sources, palette, pad, gap, bleed = false, onVideo, children }: Shared) {
   const side = typeof pad === 'number' ? pad : Array.isArray(pad) ? pad[1] : 0;
-  return <IconButton name="شارك" Icon={Send} label={label} onPress={() => shareCard({ bleed, onVideo, content: width => (
+  shareCard({ bleed, onVideo, content: width => (
     <CardPicture head={head} sources={sources} width={width} palette={palette} pad={pad} gap={gap} bleed={bleed}>{typeof children === 'function' ? children(width - 2 * side) : children}</CardPicture>
-  ) })} />;
+  ) });
+}
+
+export default function CardShare({ label = 'شارك البطاقة', ...shared }: Shared & { label?: string }) {
+  return <IconButton name="شارك" Icon={Send} label={label} onPress={() => shareAsPicture(shared)} />;
 }
 
 export function SharedCard({ shareHead, shareLabel, saves, row, children, ...card }: React.ComponentProps<typeof CardWithRow> & {
@@ -102,6 +108,13 @@ export function PassageSave({ saves }: { saves: Saves }) {
   const inside = useInsideCard();
   const quiet = useContext(NoShare);
   return inside || quiet ? null : <SaveButton saves={saves} />;
+}
+
+export function PassageMenu({ label, shareLabel, saves, ...shared }: Shared & { label: string; shareLabel: string; saves: Saves }) {
+  const inside = useInsideCard();
+  const quiet = useContext(NoShare);
+  const save = useSave(saves);
+  return inside || quiet ? null : <MoreMenu label={label} items={[save, { Icon: Send, name: 'شارك', label: shareLabel, onPress: () => shareAsPicture({ pad: CARD_PAD, ...shared }) }]} />;
 }
 
 export const NoShare = createContext(false);

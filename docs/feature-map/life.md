@@ -9,7 +9,8 @@ flowchart RL
   me -- "…" --> out0["الغزوة"]
   me -- "…" --> out1["القصة"]
   me -- "افتح ترجمة ‹›" --> out2["الترجمة"]
-  me -- "…" --> out3["التراجم"]
+  me -- "…" --> out3["باب من قصص السيرة"]
+  me -- "…" --> out4["التراجم"]
   me -.-> sheet0{{"LifeSheet"}}
   me -.-> sheet1{{"PersonPickerSheet"}}
   me -.-> sheet2{{"TieSheet"}}
@@ -31,17 +32,23 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Cell` | (onPress) | [الغزوة](battle.md) | [components/LifeColumns.tsx:20](../../mobile/src/components/LifeColumns.tsx#L20) |
-|  | (onPress) | [القصة](story.md) | [components/LifeColumns.tsx:20](../../mobile/src/components/LifeColumns.tsx#L20) |
-| `LifeColumns` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LifeColumns.tsx:40](../../mobile/src/components/LifeColumns.tsx#L40) |
 | `Item` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
-| `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:301](../../mobile/src/components/PersonView.tsx#L301) |
+| `LifePeople` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LivesTogether.tsx:44](../../mobile/src/components/LivesTogether.tsx#L44) |
+| `ItemRow` | (onPress) | [الغزوة](battle.md) | [components/LivesTogether.tsx:68](../../mobile/src/components/LivesTogether.tsx#L68) |
+|  | (onPress) | [القصة](story.md) | [components/LivesTogether.tsx:68](../../mobile/src/components/LivesTogether.tsx#L68) |
+| `ChapterGroup` | (way) | [الغزوة](battle.md) | [components/LivesTogether.tsx:85](../../mobile/src/components/LivesTogether.tsx#L85) |
+|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:85](../../mobile/src/components/LivesTogether.tsx#L85) |
+|  | (way) | [القصة](story.md) | [components/LivesTogether.tsx:85](../../mobile/src/components/LivesTogether.tsx#L85) |
+|  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/LivesTogether.tsx:85](../../mobile/src/components/LivesTogether.tsx#L85) |
+| `OwnItems` | ‹›: ‹› | [الغزوة](battle.md) | [components/LivesTogether.tsx:119](../../mobile/src/components/LivesTogether.tsx#L119) |
+|  | ‹›: ‹› | [القصة](story.md) | [components/LivesTogether.tsx:119](../../mobile/src/components/LivesTogether.tsx#L119) |
+| `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:302](../../mobile/src/components/PersonView.tsx#L302) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
-| `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:42](../../mobile/src/screens/life.tsx#L42) |
-|  | (onPerson) | [الترجمة](person.md) | [screens/life.tsx:63](../../mobile/src/screens/life.tsx#L63) |
+| `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:39](../../mobile/src/screens/life.tsx#L39) |
+|  | (onPerson) | [الترجمة](person.md) | [screens/life.tsx:57](../../mobile/src/screens/life.tsx#L57) |
 
 ## Sheets
 

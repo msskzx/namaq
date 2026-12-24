@@ -42,8 +42,8 @@ export default function Fold({ long, palette, children }: { long: boolean; palet
   );
 }
 
-export function HeightFold({ most, palette, more, open: opened = false, children }: {
-  most: number; palette: Palette; more: string; open?: boolean; children: ReactNode;
+export function HeightFold({ most, palette, more, tone, open: opened = false, children }: {
+  most: number; palette: Palette; more: string; tone?: string; open?: boolean; children: ReactNode;
 }) {
   const [open, setOpen] = useState(opened);
   useAdjustOn([opened], () => { if (opened) setOpen(true); });
@@ -55,7 +55,7 @@ export function HeightFold({ most, palette, more, open: opened = false, children
       <SizeEase>
         <View style={{ maxHeight: open ? undefined : most, overflow: 'hidden' }}>
           <View onLayout={event => setTall(event.nativeEvent.layout.height)}>{children}</View>
-          {hides && !open && <FadeEdge height={FADE} palette={palette} />}
+          {hides && !open && <FadeEdge height={FADE} palette={palette} tone={tone} />}
         </View>
       </SizeEase>
       {hides && (

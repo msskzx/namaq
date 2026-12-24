@@ -29,7 +29,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:121](../../mobile/src/components/battles/BattleParts.tsx#L121) |
+| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:165](../../mobile/src/components/battles/BattleParts.tsx#L165) |
 | `AyahScreen` | (back) | [الرئيسية](home.md) | [screens/ayah.tsx:81](../../mobile/src/screens/ayah.tsx#L81) |
 |  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:88](../../mobile/src/screens/ayah.tsx#L88) |
 | `AyahPage` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:116](../../mobile/src/screens/ayah.tsx#L116) |

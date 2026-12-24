@@ -213,6 +213,25 @@
   "on": "every screen"
  },
  {
+  "file": "mobile/src/components/BattleView.tsx",
+  "line": 142,
+  "owner": "Ending",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/story-chapter",
+  "opens": "باب من قصص السيرة",
+  "on": [
+   "الرئيسية",
+   "الغزوة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
   "file": "mobile/src/components/BookShelf.tsx",
   "line": 40,
   "owner": "BookCard",
@@ -367,8 +386,8 @@
  },
  {
   "file": "mobile/src/components/FortyHadith.tsx",
-  "line": 55,
-  "owner": "BookRecords",
+  "line": 60,
+  "owner": "BookWording",
   "key": "open",
   "label": "افتح ‹›",
   "how": "inTab",
@@ -386,8 +405,8 @@
  },
  {
   "file": "mobile/src/components/FortyHadith.tsx",
-  "line": 141,
-  "owner": "FortyHadith",
+  "line": 64,
+  "owner": "BookWording",
   "key": "onOpen",
   "label": null,
   "how": "inTab",
@@ -2678,8 +2697,7 @@
   "opens": "الغزوة",
   "on": [
    "الرئيسية",
-   "مدونتي",
-   "حياتهم جنبًا إلى جنب"
+   "مدونتي"
   ]
  },
  {
@@ -2693,8 +2711,7 @@
   "opens": "القصة",
   "on": [
    "الرئيسية",
-   "مدونتي",
-   "حياتهم جنبًا إلى جنب"
+   "مدونتي"
   ]
  },
  {
@@ -2708,92 +2725,208 @@
   "opens": "الترجمة",
   "on": [
    "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/LifeTimeline.tsx",
+  "line": 90,
+  "owner": "Item",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "الرئيسية",
    "مدونتي",
+   "حياتهم جنبًا إلى جنب",
+   "الترجمة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/LifeTimeline.tsx",
+  "line": 90,
+  "owner": "Item",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "الرئيسية",
+   "مدونتي",
+   "حياتهم جنبًا إلى جنب",
+   "الترجمة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/LifeTimeline.tsx",
+  "line": 130,
+  "owner": "LifeSheet",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "الرئيسية",
+   "مدونتي",
+   "حياتهم جنبًا إلى جنب",
+   "الترجمة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/LifeTimeline.tsx",
+  "line": 130,
+  "owner": "LifeSheet",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "الرئيسية",
+   "مدونتي",
+   "حياتهم جنبًا إلى جنب",
+   "الترجمة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/LivesTogether.tsx",
+  "line": 44,
+  "owner": "LifePeople",
+  "key": "onPress",
+  "label": "افتح ترجمة ‹›",
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
    "حياتهم جنبًا إلى جنب"
   ]
  },
  {
-  "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 90,
-  "owner": "Item",
+  "file": "mobile/src/components/LivesTogether.tsx",
+  "line": 68,
+  "owner": "ItemRow",
   "key": "onPress",
   "label": null,
   "how": "inTab",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
-   "الرئيسية",
-   "مدونتي",
-   "حياتهم جنبًا إلى جنب",
-   "الترجمة",
-   "سؤال من البحث",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
+   "حياتهم جنبًا إلى جنب"
   ]
  },
  {
-  "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 90,
-  "owner": "Item",
+  "file": "mobile/src/components/LivesTogether.tsx",
+  "line": 68,
+  "owner": "ItemRow",
   "key": "onPress",
   "label": null,
   "how": "inTab",
   "route": "/story",
   "opens": "القصة",
   "on": [
-   "الرئيسية",
-   "مدونتي",
-   "حياتهم جنبًا إلى جنب",
-   "الترجمة",
-   "سؤال من البحث",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
+   "حياتهم جنبًا إلى جنب"
   ]
  },
  {
-  "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 130,
-  "owner": "LifeSheet",
-  "key": "onPress",
+  "file": "mobile/src/components/LivesTogether.tsx",
+  "line": 85,
+  "owner": "ChapterGroup",
+  "key": "way",
   "label": null,
   "how": "inTab",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
-   "الرئيسية",
-   "مدونتي",
-   "حياتهم جنبًا إلى جنب",
-   "الترجمة",
-   "سؤال من البحث",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
+   "حياتهم جنبًا إلى جنب"
   ]
  },
  {
-  "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 130,
-  "owner": "LifeSheet",
-  "key": "onPress",
+  "file": "mobile/src/components/LivesTogether.tsx",
+  "line": 85,
+  "owner": "ChapterGroup",
+  "key": "way",
   "label": null,
   "how": "inTab",
   "route": "/story",
   "opens": "القصة",
   "on": [
-   "الرئيسية",
-   "مدونتي",
-   "حياتهم جنبًا إلى جنب",
-   "الترجمة",
-   "سؤال من البحث",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
+   "حياتهم جنبًا إلى جنب"
+  ]
+ },
+ {
+  "file": "mobile/src/components/LivesTogether.tsx",
+  "line": 85,
+  "owner": "ChapterGroup",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "حياتهم جنبًا إلى جنب"
+  ]
+ },
+ {
+  "file": "mobile/src/components/LivesTogether.tsx",
+  "line": 85,
+  "owner": "ChapterGroup",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/story-chapter",
+  "opens": "باب من قصص السيرة",
+  "on": [
+   "حياتهم جنبًا إلى جنب"
+  ]
+ },
+ {
+  "file": "mobile/src/components/LivesTogether.tsx",
+  "line": 119,
+  "owner": "OwnItems",
+  "key": "onPress",
+  "label": "‹›: ‹›",
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "حياتهم جنبًا إلى جنب"
+  ]
+ },
+ {
+  "file": "mobile/src/components/LivesTogether.tsx",
+  "line": 119,
+  "owner": "OwnItems",
+  "key": "onPress",
+  "label": "‹›: ‹›",
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "حياتهم جنبًا إلى جنب"
   ]
  },
  {
@@ -2901,7 +3034,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 159,
+  "line": 160,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2920,7 +3053,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 271,
+  "line": 272,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2940,7 +3073,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 301,
+  "line": 302,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -2960,7 +3093,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 338,
+  "line": 339,
   "owner": "PersonPage",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -2979,7 +3112,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 339,
+  "line": 340,
   "owner": "PersonPage",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -2998,7 +3131,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 340,
+  "line": 341,
   "owner": "PersonPage",
   "key": "openAyat",
   "label": null,
@@ -3017,7 +3150,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 381,
+  "line": 382,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3036,7 +3169,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 389,
+  "line": 390,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -3055,7 +3188,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 391,
+  "line": 392,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3074,7 +3207,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 399,
+  "line": 400,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3254,7 +3387,7 @@
  },
  {
   "file": "mobile/src/components/SahihSaying.tsx",
-  "line": 36,
+  "line": 49,
   "owner": "SahihSaying",
   "key": "openHadith",
   "label": "افتح ‹›",
@@ -3266,7 +3399,6 @@
    "مدونتي",
    "آيات في الشخص",
    "الترجمة",
-   "المناقب",
    "سؤال من البحث",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
@@ -3439,7 +3571,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 114,
+  "line": 112,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3453,7 +3585,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 126,
+  "line": 124,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3467,7 +3599,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 132,
+  "line": 130,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3481,7 +3613,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 133,
+  "line": 131,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3495,7 +3627,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 134,
+  "line": 132,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3509,7 +3641,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 135,
+  "line": 133,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3523,7 +3655,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 136,
+  "line": 134,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3537,7 +3669,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 146,
+  "line": 144,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›، ‹›",
@@ -3551,7 +3683,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 155,
+  "line": 153,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3877,7 +4009,7 @@
  },
  {
   "file": "mobile/src/components/battles/BattleParts.tsx",
-  "line": 121,
+  "line": 165,
   "owner": "People",
   "key": "onPress",
   "label": null,
@@ -3887,10 +4019,28 @@
   "on": [
    "الرئيسية",
    "صفحة الآية",
-   "الغزوة",
    "حديث الصحيح",
    "مدونتي",
    "القصة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/battles/BattleParts.tsx",
+  "line": 181,
+  "owner": "Names",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "الرئيسية",
+   "الغزوة",
    "سؤال من البحث",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
@@ -4021,6 +4171,32 @@
    "العلم",
    "القرآن",
    "التراجم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/tarajim/VirtueCards.tsx",
+  "line": 28,
+  "owner": "SahihCard",
+  "key": "open",
+  "label": "افتح ‹›",
+  "how": "inTab",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": [
+   "المناقب"
+  ]
+ },
+ {
+  "file": "mobile/src/components/tarajim/VirtueCards.tsx",
+  "line": 48,
+  "owner": "BookCard",
+  "key": "open",
+  "label": null,
+  "how": "goTo",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": [
+   "المناقب"
   ]
  },
  {
@@ -4991,7 +5167,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 42,
+  "line": 39,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
@@ -5004,7 +5180,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 63,
+  "line": 57,
   "owner": "LifeScreen",
   "key": "onPerson",
   "label": null,
@@ -5528,7 +5704,7 @@
  },
  {
   "file": "mobile/src/screens/virtues.tsx",
-  "line": 20,
+  "line": 19,
   "owner": "VirtuesScreen",
   "key": "back",
   "label": null,

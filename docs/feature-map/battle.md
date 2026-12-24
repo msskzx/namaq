@@ -6,7 +6,10 @@
 flowchart RL
   me["الغزوة"]
   style me stroke-width:3px
-  me -- "…" --> out0["الترجمة"]
+  me -- "…" --> out0["باب من قصص السيرة"]
+  me -- "…" --> out1["الترجمة"]
+  me -.-> sheet0{{"MoreMenu"}}
+  me -.-> sheet1{{"PassageMenu"}}
 ```
 
 ## Ways in
@@ -32,8 +35,10 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:121](../../mobile/src/components/battles/BattleParts.tsx#L121) |
+| `Ending` | (onPress) | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:142](../../mobile/src/components/BattleView.tsx#L142) |
+| `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:181](../../mobile/src/components/battles/BattleParts.tsx#L181) |
 
 ## Sheets
 
-None of its own.
+- `MoreMenu`
+- `PassageMenu`
