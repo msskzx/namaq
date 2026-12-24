@@ -114,6 +114,17 @@ export function tellStory(file: StoryFile, books: Books): ToldStory {
   return { scenes, places: file.places.map(span), hadith: file.hadith.map(each => each.number), ...(headings?.length ? { headings } : {}) };
 }
 
+function joinPlaces(places: readonly (Ayat & Place)[]): (Ayat & Place)[] {
+  const joined: (Ayat & Place)[] = [];
+  for (const place of places) {
+    const last = (each: Ayat) => each.to ?? each.from;
+    const same = joined.findIndex(each => each.surah === place.surah && !each.words && !place.words && each.from <= last(place) && place.from <= last(each));
+    if (same < 0) joined.push(place);
+    else joined[same] = { ...joined[same], from: Math.min(joined[same].from, place.from), to: Math.max(last(joined[same]), last(place)) };
+  }
+  return joined;
+}
+
 export function joinParts(files: Readonly<Record<string, StoryFile>>): Record<string, StoryFile> {
   const joined: Record<string, StoryFile> = {};
   for (const [name, file] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b, 'en'))) {
@@ -123,7 +134,7 @@ export function joinParts(files: Readonly<Record<string, StoryFile>>): Record<st
     joined[slug] = before ? {
       style: before.style,
       scenes: [...before.scenes, ...file.scenes],
-      places: [...before.places, ...file.places],
+      places: joinPlaces([...before.places, ...file.places]),
       hadith: [...before.hadith, ...file.hadith.filter(({ number }) => !seen.includes(number))],
       headings: [...before.headings ?? [], ...(file.headings ?? []).map(each => ({ ...each, scenes: each.scenes.map(scene => scene + before.scenes.length) }))],
     } : file;

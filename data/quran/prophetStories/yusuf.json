@@ -1,0 +1,528 @@
+{
+  "style": "fresco",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 4
+      },
+      "title": [
+        5,
+        10
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 460,
+          "first": "قال المفسرون وغيرهم رأى يوسف",
+          "last": "في الدنيا والآخرة",
+          "print": [
+            [
+              "وَالْقَمَرَ هُمَا",
+              "وَالْقَمَرَ وَهُمَا"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 460,
+          "first": "فأمره بكتمانها",
+          "last": "بأنواع الحيل والمكر"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "أحد عشر كوكبا والشمس والقمر",
+        "draws": "eleven stars, the sun and the moon low over the hills. The hills are imagination. Nothing is drawn bowing"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 15
+      },
+      "title": [
+        3,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 463,
+          "first": "وأجمعوا على إلقائه",
+          "last": "في وسطه"
+        },
+        {
+          "vol": 1,
+          "page": 463,
+          "first": "فلما ألقوه فيه أوحى الله إليه",
+          "last": "خائفون منك",
+          "print": [
+            [
+              "فَرَجٍ وَمَخْرَجٍ",
+              "فَرَجٍ وَمَخْلَصٍ وَمَخْرَجٍ"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "في غيابت الجب",
+        "draws": "a well dug in hard ground, alone in empty land, its sides bare earth and not built with stones, since al-Raghib and Ibn Qutaybah say al-jubb is that. Its mouth is dark. The land, the thrown stones and the light are imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 18
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 464,
+          "first": "أي مكذوب مفتعل",
+          "last": "أنه أكله الذئب"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 19
+      },
+      "title": [
+        0,
+        2
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 466,
+          "first": "فلما أدلى أحدهم دلوه",
+          "last": "من جملة متجرهم"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "فأدلى دلوه",
+        "draws": "the bucket going down into the well on its rope, the ground cut open, so that the shaft, the rock and the water are seen. The cut and the light are imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 21,
+        "words": [
+          0,
+          23
+        ]
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 466,
+          "first": "أي أحسني إليه",
+          "last": "من خيري الدنيا والآخرة",
+          "print": [
+            [
+              "خَيْرَيِ الدُّنْيَا",
+              "خَيْرِ الدُّنْيَا"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 467,
+          "first": "أي وكما قيضنا هذا العزيز",
+          "last": "في أرض مصر"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "من مصر",
+        "draws": "the land of Egypt: the river, its bank and palms. No pyramids, no temples. The hour is imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 23
+      },
+      "title": [
+        12,
+        15
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 469,
+          "first": "والمقصود أنها دعته إليها",
+          "last": "مقامي عنده",
+          "print": [
+            [
+              "مَعَاذَ اللَّهِ إِنَّهُ رَبِّي.",
+              "﴿مَعَاذَ اللَّهِ إِنَّهُ رَبِّي﴾"
+            ],
+            [
+              "أَحْسَنَ مَثْوَايَ",
+              "﴿أَحْسَنَ مَثْوَايَ﴾"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 470,
+          "first": "والذي يجب أن يعتقد",
+          "last": "وصانه منها"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "وغلقت الأبواب",
+        "draws": "a great shut door with its bolt across it, and two more shut doors in the side walls, with light under them. The room, its painted bands and the light are imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 33
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 473,
+          "first": "يعني إن وكلتني إلى نفسي",
+          "last": "بحولك وقوتك"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 39
+      },
+      "title": [
+        0,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 474,
+          "first": "يذكر تعالى عن العزيز وامرأته",
+          "last": "مما قدر الله له",
+          "print": [
+            [
+              "بَعْدَ مَا عَلِمُوا",
+              "بَعْدَمَا عَلِمُوا"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 475,
+          "first": "ثم دعاهم إلى التوحيد",
+          "last": "وضعف أمرها"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "السجن",
+        "draws": "the corner of a prison of great stones, with one narrow barred window and its light on the floor. The light is imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 47
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 481,
+          "first": "وعبر لهم ما كان من منام الملك",
+          "last": "ويعقبها سبع جدب"
+        },
+        {
+          "vol": 1,
+          "page": 481,
+          "first": "فعبر لهم وعلى الخير دلهم",
+          "last": "إلا ما يرصد بسبب الأكل"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "فذروه في سنبله",
+        "draws": "wheat tied in sheaves and stored in its ears in a dark store. The store is imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 50
+      },
+      "title": [
+        7,
+        11
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 481,
+          "first": "فلما جاءه الرسول بذلك",
+          "last": "مما نسبوه إليه بهتانا"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 54,
+        "to": 55
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 483,
+          "first": "أي أجعله من خاصتي",
+          "last": "ومن أعيان حاشيتي"
+        },
+        {
+          "vol": 1,
+          "page": 483,
+          "first": "طلب أن يوليه النظر",
+          "last": "والرفق بهم"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "خزائن الأرض",
+        "draws": "grain stores of mud and a heap of grain, seen through a dark gate. Their shape and the gate are imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 58
+      },
+      "title": [
+        0,
+        3
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 485,
+          "first": "يخبر تعالى عن قدوم إخوة يوسف",
+          "last": "من المكانة والعظمة"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "سني الجدب",
+        "draws": "dry cracked fields and withered stalks. The hills are imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 86
+      },
+      "title": [
+        0,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 493,
+          "first": "يقول لبنيه لست أشكو إليكم",
+          "last": "فرجا ومخرجا",
+          "print": [
+            [
+              "أَشْكُو إِلَى اللَّهِ",
+              "أَشْكُوهُ إِلَى اللَّهِ"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 90
+      },
+      "title": [
+        4,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 495,
+          "first": "أي بإحسانه إلينا",
+          "last": "وشفقته علينا"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 92
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 495,
+          "first": "أي لست أعاتبكم",
+          "last": "بعد يومكم هذا"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 96
+      },
+      "title": [
+        0,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 496,
+          "first": "أي بمجرد ما جاء ألقى القميص",
+          "last": "بعد ما كان ضريرا"
+        },
+        {
+          "vol": 1,
+          "page": 496,
+          "first": "أي أعلم أن الله سيجمع شملي",
+          "last": "ما يسرني"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 100,
+        "words": [
+          0,
+          18
+        ]
+      },
+      "title": [
+        9,
+        12
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 500,
+          "first": "أي هذا تعبير ما كنت قصصته عليك",
+          "last": "رأيتهم لي ساجدين"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 12,
+        "from": 101
+      },
+      "title": [
+        0,
+        5
+      ],
+      "at": {
+        "vol": 1,
+        "page": 498
+      },
+      "explain": [
+        {
+          "vol": 1,
+          "page": 502,
+          "first": "ثم لما رأى يوسف",
+          "last": "بعباده الصالحين",
+          "print": [
+            [
+              "أَي حِينَ يَتَوَفَّاهُ عَلَى",
+              "- أَيْ حِينَ يَتَوَفَّاهُ - عَلَى"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": null
+    }
+  ],
+  "places": [
+    {
+      "surah": 6,
+      "from": 84,
+      "vol": 1,
+      "page": 384
+    },
+    {
+      "surah": 12,
+      "from": 4,
+      "to": 101,
+      "vol": 1,
+      "page": 458
+    }
+  ],
+  "hadith": [
+    {
+      "number": 3383,
+      "page": 149
+    },
+    {
+      "number": 3387,
+      "page": 150
+    },
+    {
+      "number": 3390,
+      "page": 151
+    }
+  ]
+}
