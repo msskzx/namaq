@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { joinAll, FAMILY_KINDS, type JoinOptions } from '@shared/tarajimGraph';
+import { TIES_SAFE, TIES_WHOLE } from '@shared/video/tiesVideo';
 import { dark } from './palette';
 import { PROPHET, tiesGraph } from './tarajim';
 import { draw, layout, NODE_H, WORD_SIZE } from './tiesDrawing';
@@ -64,8 +65,14 @@ describe('what a relations video draws', () => {
     }
   });
 
-  it('refuses a drawing too tall to read in the frame, and films it once the people it added are hidden', () => {
-    const family = [PROPHET, AISHA, ABU_BAKR, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib'];
+  it('keeps a small group clear of the platforms\' buttons, and gives a large one the whole 9:16 frame (owner, 2026-12-24)', () => {
+    expect(filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA]).film!.band).toEqual(TIES_SAFE);
+    const eight = [PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'uthman-ibn-affan', 'ruqayyah-bint-muhammad', 'umm-kulthum-bint-muhammad'];
+    expect(filmed(eight).film!.band).toEqual(TIES_WHOLE);
+  });
+
+  it('refuses a drawing too tall to read in the whole frame, and films it once the people it added are hidden', () => {
+    const family = [PROPHET, AISHA, ABU_BAKR, UMAR, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib', 'uthman-ibn-affan'];
     expect(filmed(family).film).toBeNull();
     expect(filmed(family, { ...options, hop: false }).film).not.toBeNull();
   });

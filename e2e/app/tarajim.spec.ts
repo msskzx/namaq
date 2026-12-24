@@ -1,3 +1,4 @@
+import { TIES_SIZES } from '../../shared/video/tiesVideo';
 import type { Page } from '@playwright/test';
 import { drag, expect, open, openSource, shown, tab, tapOutside, test, loose, named } from './fixtures';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
@@ -554,7 +555,7 @@ test('his virtues page gives each report a card, and one hadith in both Sahihs o
 
 // The relations drawing as a video (owner, 2026-12-23): people come in as they were added, the Prophet ﷺ first, unless the
 // reader drags them into another order; every name stays inside the band the platforms leave clear.
-type TiesFilmed = { safe: { left: number; right: number; top: number; bottom: number }; source: string; steps: { name: string; left: number; right: number; top: number; bottom: number }[][]; words: { left: number; right: number; top: number; bottom: number }[][][] };
+type TiesFilmed = { safe: { left: number; right: number; top: number; bottom: number }; source: string; steps: { name: string; left: number; right: number; top: number; bottom: number }[][]; words: { left: number; right: number; top: number; bottom: number }[][][]; scales: number[] };
 async function tiesFilmed(page: Page): Promise<TiesFilmed> {
   await expect.poll(() => page.frames().length).toBeGreaterThan(1);
   const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
@@ -590,11 +591,11 @@ test('the ties between several people share as a video, in the order they were a
 });
 
 test('a drawing with more people than the video holds offers to hide those it added by itself', async ({ page }) => {
-  await open(page, '/ties?slugs=prophet-muhammad,aisha-bint-abi-bakr,abu-bakr-as-siddiq,fatimah-bint-muhammad,ali-ibn-abi-talib');
+  await open(page, '/ties?slugs=prophet-muhammad,aisha-bint-abi-bakr,abu-bakr-as-siddiq,umar-ibn-al-khattab,fatimah-bint-muhammad,ali-ibn-abi-talib,uthman-ibn-affan');
   await page.getByRole('button', { name: 'شارك الصلة' }).click();
   await page.getByRole('button', { name: 'شارك كفيديو' }).click();
   await page.getByRole('button', { name: 'أخفِ من أضافهم الرسم للوصل' }).click();
-  expect((await tiesFilmed(page)).steps.at(-1)).toHaveLength(5);
+  expect((await tiesFilmed(page)).steps.at(-1)).toHaveLength(7);
 });
 
 // Two lines that crossed near their middles put one word over the other, and a father's line read «أخ» (review of #1820).
@@ -607,5 +608,21 @@ test('no word of a tie covers another in the video, where the lines cross', asyn
   for (const ties of words) {
     const covered = ties.flatMap((tie, i) => ties.slice(i + 1).flatMap(other => tie.flatMap(a => other.filter(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom))));
     expect(covered).toEqual([]);
+  }
+});
+
+// The owner's own eight people on the iPhone (2026-12-24): too many for the band clear of buttons, they fill the 9:16 frame at a readable size.
+test('eight people share as a video over the whole frame', async ({ page }) => {
+  await open(page, '/ties?slugs=prophet-muhammad,aisha-bint-abi-bakr,abu-bakr-as-siddiq,umar-ibn-al-khattab,hafsa-bint-umar,uthman-ibn-affan,ruqayyah-bint-muhammad,umm-kulthum-bint-muhammad');
+  await page.getByRole('button', { name: 'شارك الصلة' }).click();
+  await page.getByRole('button', { name: 'شارك كفيديو' }).click();
+  const { steps, safe, scales } = await tiesFilmed(page);
+  expect(steps.at(-1)).toHaveLength(8);
+  expect(Math.min(...scales) * TIES_SIZES.word).toBeGreaterThanOrEqual(TIES_SIZES.least);
+  for (const box of steps.flat()) {
+    expect(box.left).toBeGreaterThanOrEqual(safe.left);
+    expect(box.right).toBeLessThanOrEqual(safe.right);
+    expect(box.top).toBeGreaterThanOrEqual(safe.top);
+    expect(box.bottom).toBeLessThanOrEqual(safe.bottom);
   }
 });

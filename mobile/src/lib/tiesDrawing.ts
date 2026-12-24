@@ -13,7 +13,7 @@ export const LABEL_H = 28;
 export const WORD_SIZE = 13;
 const ROW_FAN = 124;
 const READABLE_W = 120;
-const LOOSE_W = 132;
+export const LOOSE_W = 132;
 const LINK = 150;
 
 type Place = Box;

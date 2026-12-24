@@ -5,12 +5,14 @@ import { OUTRO, PAUSE, PROGRESS, READY, RECORD, VIDEO_TYPES } from './recorder';
 
 export type TiesLine = { pair: string; who: string; of: string; word: string; doubt: string; colour: string; dashed: boolean; along: number };
 export type TiesStep = { place: Record<string, { x: number; y: number }>; enters: string[]; brings: string[]; lines: TiesLine[] };
-export type TiesFilm = { names: Record<string, string>; steps: TiesStep[]; source: string[] };
+export type TiesBand = { left: number; right: number; top: number; bottom: number };
+export type TiesFilm = { band: TiesBand; names: Record<string, string>; steps: TiesStep[]; source: string[] };
 export type TiesLook = { paper: string; card: string; ink: string; muted: string; rule: string; ui: string; logo: string };
 
-export const TIES_SAFE = QUIZ_SAFE;
+export const TIES_SAFE: TiesBand = QUIZ_SAFE;
+export const TIES_WHOLE: TiesBand = { left: 12, right: QUIZ_POINTS.width - 12, top: 24, bottom: QUIZ_POINTS.height - 24 };
 export const TIES_SIZES = { name: 18, nameLeast: 16, word: 16, ref: 14, pill: 42, pillSide: 13, widest: 150, line: 24, arrow: 9, arrowHalf: 5, foot: 34, largest: 1.5, least: 14 };
-export const TIES_ROOM = (TIES_SAFE.bottom - TIES_SAFE.top - TIES_SIZES.foot) / (TIES_SIZES.least / TIES_SIZES.word);
+export const tiesRoom = ({ top, bottom }: TiesBand) => (bottom - top - TIES_SIZES.foot) / (TIES_SIZES.least / TIES_SIZES.word);
 
 export const TIES_HOLD = { first: 900, person: 950, end: 1100, brought: 120, outro: 1500, fade: 400, leave: 260, source: 300 };
 
@@ -48,7 +50,7 @@ export function tiesTimeline(steps: readonly TiesStep[], speed = 1): { clocks: T
 }
 
 export function tiesVideoPage({ film, look, speed, types = VIDEO_TYPES }: { film: TiesFilm; look: TiesLook; speed: number; types?: string[] }) {
-  const data = { film, look, types, frame: QUIZ_FRAME, points: QUIZ_POINTS, safe: TIES_SAFE, sizes: TIES_SIZES, pace: TIES_PACE, hold: TIES_HOLD, timeline: tiesTimeline(film.steps, speed), rest: QUIZ_SIZES.rest, speed };
+  const data = { film, look, types, frame: QUIZ_FRAME, points: QUIZ_POINTS, safe: film.band, sizes: TIES_SIZES, pace: TIES_PACE, hold: TIES_HOLD, timeline: tiesTimeline(film.steps, speed), rest: QUIZ_SIZES.rest, speed };
   return (fontFace = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
 <body><canvas width="${QUIZ_FRAME.width}" height="${QUIZ_FRAME.height}"></canvas><script>
