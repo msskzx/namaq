@@ -1,14 +1,13 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { ScrollView } from 'react-native';
-import { prophetName, type Prophet } from '@shared/quran/prophets';
-import type { ToldScene, ToldStory } from '@shared/quran/prophets/told';
+import { pageName, type Prophet } from '@shared/quran/prophets';
+import { sceneName, type ToldScene, type ToldStory } from '@shared/quran/prophets/told';
 import PageTitle from '@/ui/PageTitle';
 import { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
-import { sceneName } from './pictures';
-import { SceneInText, SceneSheet } from './SceneText';
+import { ChapterHeading, SceneInText, SceneSheet } from './SceneText';
 
 export default function ProphetText({ prophet, story }: { prophet: Prophet; story: ToldStory }) {
   const palette = usePalette();
@@ -20,8 +19,16 @@ export default function ProphetText({ prophet, story }: { prophet: Prophet; stor
   return (
     <>
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: top + 16, paddingBottom: bottom, paddingHorizontal: 16, gap: 26 }}>
-        <PageTitle text={`قصة ${prophetName(prophet)}`} />
-        {story.scenes.map(scene => <SceneInText key={sceneName(scene)} scene={scene} palette={palette} onOthers={() => { setOthers(scene); setOpen(true); }} />)}
+        <PageTitle text={`قصة ${pageName(prophet)}`} />
+        {story.scenes.map((scene, at) => {
+          const heading = story.headings?.find(({ from }) => from === at);
+          return (
+            <Fragment key={sceneName(scene)}>
+              {heading ? <ChapterHeading words={heading.words} palette={palette} /> : null}
+              <SceneInText scene={scene} palette={palette} onOthers={() => { setOthers(scene); setOpen(true); }} />
+            </Fragment>
+          );
+        })}
       </ScrollView>
       {others ? <SceneSheet scene={others} only="others" open={open} onClose={() => setOpen(false)} palette={palette} /> : null}
     </>

@@ -1,0 +1,45 @@
+{
+  "style": "wool felt",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 6,
+        "from": 86
+      },
+      "title": [
+        1,
+        2
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 285,
+          "first": "وقد ذكره الله تعالى",
+          "last": "مع الأنبياء"
+        }
+      ],
+      "others": [
+        {
+          "surah": 38,
+          "from": 48
+        }
+      ],
+      "picture": null
+    }
+  ],
+  "places": [
+    {
+      "surah": 6,
+      "from": 86,
+      "vol": 2,
+      "page": 285
+    },
+    {
+      "surah": 38,
+      "from": 48,
+      "vol": 2,
+      "page": 285
+    }
+  ],
+  "hadith": []
+}

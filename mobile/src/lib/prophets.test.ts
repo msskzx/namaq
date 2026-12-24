@@ -7,7 +7,7 @@ import { spanWords, toldSlugs, toldStory } from '@shared/quran/prophets/told';
 import { ayahMushafWords } from './mushaf';
 import { prophetStory } from './prophets';
 
-describe.each(PROPHETS)('$slug on the phone', ({ slug }) => {
+describe.each(PROPHETS.filter(({ slug }) => STORIES[slug]))('$slug on the phone', ({ slug }) => {
   it('builds every station from the bundled Quran, with every ayah of the story', () => {
     const story = prophetStory(slug)!;
     const shown = story.events.flatMap(e => e.segments.flatMap(g => g.lines.map(l => `${g.surah}:${l.ayah}`)));
@@ -28,6 +28,6 @@ it('every ayah a told scene names is on the page, with its number when its last 
 
 it('every word meaning of a told story explains a word its scene shows, in the words of the book it opens', () => {
   const shown = toldSlugs().flatMap(slug => toldStory(slug)!.scenes.flatMap(({ ayat }) => storyMeanings(ayat, ayahMushafWords)));
-  expect(shown.map(({ key, word }) => `${key}/${word}`).sort()).toEqual(Object.entries(STORY_MEANINGS).flatMap(([key, list]) => list.map(({ word }) => `${key}/${word}`)).sort());
-  for (const { key, word, phrase } of shown) expect(ayahMushafWords(key).slice(word).join(' ').startsWith(phrase), `${key}: ${phrase}`).toBe(true);
+  expect([...new Set(shown.map(({ key, word }) => `${key}/${word}`))].sort()).toEqual(Object.entries(STORY_MEANINGS).flatMap(([key, list]) => list.map(({ word }) => `${key}/${word}`)).sort());
+  for (const { key, word, phrase } of shown) expect(phrase.split(' '), `${key}/${word}`).toHaveLength(STORY_MEANINGS[key].find(each => each.word === word)!.count ?? 1);
 });

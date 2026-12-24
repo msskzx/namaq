@@ -9,7 +9,7 @@ const built = new Map<string, ProphetStory>();
 
 export function prophetStory(slug: string): ProphetStory | undefined {
   const prophet = findProphet(slug);
-  if (!prophet) return undefined;
+  if (!prophet || !STORIES[slug]) return undefined;
   let found = built.get(slug);
   if (!found) {
     const story = STORIES[slug];
