@@ -26,6 +26,10 @@ const STYLES = {
   naziat: 'knife',
   zawra: 'marble',
   qiblah: 'gilt',
+  citron: 'botanical',
+  ship: 'fresco',
+  ghayth: 'weave',
+  river: 'pencil',
 };
 const FPS = 30;
 const here = import.meta.dirname;

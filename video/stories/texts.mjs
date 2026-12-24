@@ -21,6 +21,10 @@ export const HADITH = {
   hijr: ['bukhari', 4419],
   zawra: ['bukhari', 3572],
   qiblah: ['bukhari', 40],
+  citron: ['bukhari', 5020],
+  ship: ['bukhari', 2493],
+  ghayth: ['bukhari', 79],
+  river: ['bukhari', 528],
 };
 
 export const STOPS_EARLY = ['suraqah'];
