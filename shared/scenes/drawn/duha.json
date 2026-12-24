@@ -1,0 +1,122 @@
+{
+ "id": "duha",
+ "surah": 93,
+ "pages": [
+  {
+   "from": 1,
+   "to": 1,
+   "start": 2.5,
+   "stop": 6.8,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 2,
+   "to": 2,
+   "start": 8.4,
+   "stop": 14.87,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 2,
+     "word": 2,
+     "phrase": "سَجَىٰ",
+     "meaning": "سكَن. وذلك عند تناهي ظلامِه ورُكودِه"
+    }
+   ]
+  },
+  {
+   "from": 3,
+   "to": 3,
+   "start": 14.87,
+   "stop": 21.42,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 3,
+     "word": 3,
+     "phrase": "وَمَا قَلَىٰ",
+     "meaning": "ما أبْغَضك"
+    }
+   ]
+  },
+  {
+   "from": 4,
+   "to": 4,
+   "start": 23.02,
+   "stop": 28.92,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 5,
+   "to": 5,
+   "start": 28.92,
+   "stop": 34.82,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 6,
+   "to": 6,
+   "start": 36.12,
+   "stop": 40.82,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 7,
+   "to": 7,
+   "start": 42.12,
+   "stop": 49.03,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 7,
+     "word": 1,
+     "phrase": "ضَآلّٗا",
+     "meaning": "غير مهتد لما سيق إليك من النّبوّة"
+    }
+   ]
+  },
+  {
+   "from": 8,
+   "to": 8,
+   "start": 50.33,
+   "stop": 55.98,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 8,
+     "word": 1,
+     "phrase": "عَآئِلٗا",
+     "meaning": "فقيرًا"
+    }
+   ]
+  },
+  {
+   "from": 9,
+   "to": 9,
+   "start": 57.28,
+   "stop": 62.58,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 10,
+   "to": 10,
+   "start": 62.58,
+   "stop": 67.98,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 11,
+   "to": 11,
+   "start": 69.58,
+   "stop": 78.08,
+   "darkInk": false,
+   "meanings": []
+  }
+ ]
+}

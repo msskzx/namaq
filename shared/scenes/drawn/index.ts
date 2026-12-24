@@ -15,6 +15,11 @@ import rabwah from './rabwah.json';
 import saba from './saba.json';
 import sahab from './sahab.json';
 import shams from './shams.json';
+import duha from './duha.json';
+import farsh from './farsh.json';
+import inshiqaq from './inshiqaq.json';
+import maeen from './maeen.json';
+import mahd from './mahd.json';
 import wadi from './wadi.json';
 import waqiah from './waqiah.json';
 import zill from './zill.json';
@@ -23,7 +28,7 @@ export type DrawnMeaning = { ayah: number; word: number; phrase: string; meaning
 export type DrawnPage = { from: number; to: number; skip?: number; until?: number; start: number; stop: number; darkInk: boolean; meanings: DrawnMeaning[] };
 export type DrawnScene = { id: string; surah: number; pages: DrawnPage[] };
 
-export const DRAWN_SCENES: DrawnScene[] = [qaf, waqiah, hashr, qalam, naba, naziat, abasa, shams, adiyat, habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak];
+export const DRAWN_SCENES: DrawnScene[] = [habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat];
 export const drawnScene = (id?: string) => DRAWN_SCENES.find(scene => scene.id === id);
 
 const range = (from: number, to: number) => (from === to ? num(from) : `${num(from)} إلى ${num(to)}`);

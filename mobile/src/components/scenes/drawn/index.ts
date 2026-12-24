@@ -14,8 +14,13 @@ import { rabwah } from './rabwah';
 import { saba } from './saba';
 import { sahab } from './sahab';
 import { shams } from './shams';
+import { duha } from './duha';
+import { farsh } from './farsh';
+import { inshiqaq } from './inshiqaq';
+import { maeen } from './maeen';
+import { mahd } from './mahd';
 import { wadi } from './wadi';
 import { waqiah } from './waqiah';
 import { zill } from './zill';
 
-export const DRAWN_ASSETS: Record<string, SceneAssets> = { qaf, waqiah, hashr, qalam, naba, naziat, abasa, shams, adiyat, habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak };
+export const DRAWN_ASSETS: Record<string, SceneAssets> = { habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat };

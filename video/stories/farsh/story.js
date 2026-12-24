@@ -32,7 +32,8 @@ const cloudOf = (w, C, seed) =>
       x.fill();
     }
   }, { seed, split: 16, bed: 0.96 });
-const SCENES = {
+const own = (l, a = 0, b = 0) => placed(l.c, a - l.px, b - l.py);
+const LAYERS = {
   sky() {
     const LOW = 1500,
       NIGHT = dotted(W, H, 0, 0, (x) => {
@@ -69,21 +70,11 @@ const SCENES = {
         }
         return x.c;
       });
-    return (x, t, _, clock) => {
-      put(x, NIGHT, 0, 0);
-      GLOW.forEach((c, i) => {
-        x.globalAlpha = 0.62 + 0.38 * Math.sin(clock * (0.7 + i * 0.16) + i * 2.1);
-        x.drawImage(c, 0, 0);
-      });
-      x.globalAlpha = 1;
-      put(x, LANDS, 0, 0);
-    };
+    return { night: own(NIGHT), ...Object.fromEntries(GLOW.map((c, i) => [`glow${i}`, placed(c)])), lands: own(LANDS) };
   },
   plain() {
     const LOW = 1080,
-      mid = (u) => 640 - 330 * Math.sin(u * 3.1) * (1 - u * 0.55) - 160 * u,
-      wide = (u) => 6 + 30 * u + 205 * u * u,
-      run = (u) => lerp(LOW + 66, H + 30, Math.pow(u, 1.25)),
+      { riverMiddle: mid, riverReach: wide, riverRun: run } = LIVE.farsh,
       SKY = dotted(W, LOW + 60, 0, 0, (x) => {
         x.fillStyle = wash(x, 0, LOW, ['#a8cbe6', '#bcd9ea', '#d6e6e4', '#f3e7c6', '#fbdcae']);
         x.fillRect(0, 0, W, LOW + 60);
@@ -140,21 +131,8 @@ const SCENES = {
         x.scale(1, 0.2);
         lamp(x, 450, 500, 440, '#2c2f66', 0.34);
         return x.c;
-      })(),
-      r = rng(12),
-      G = Array.from({ length: 26 }, () => [r(), (r() - 0.5) * 1.2]);
-    return (x, t, _, clock) => {
-      put(x, SKY, 0, 0);
-      put(x, CLOUDS[1], 250 + clock * 5, 955, { s: 0.8 });
-      put(x, CLOUDS[0], 700 + clock * 7, 890);
-      put(x, LAND, 0, 0);
-      x.drawImage(SHADE, -400 + clock * 26, 1240);
-      x.drawImage(SHADE, 200 + clock * 38, 1560, 1200, 260);
-      for (const [a, e] of G) {
-        const u = (a + clock * 0.022) % 1;
-        put(x, GLINT, mid(u) + e * wide(u) * 0.6, run(u), { alpha: 0.85 * Math.sin(u * Math.PI), s: 0.16 + u * 1.1 });
-      }
-    };
+      })();
+    return { sky: own(SKY), small: own(CLOUDS[1]), large: own(CLOUDS[0]), land: own(LAND), shadow: placed(SHADE, -450, -100), glint: own(GLINT) };
   },
   pairs() {
     const LEDGE = 1430,
@@ -274,28 +252,17 @@ const SCENES = {
         const x = cv(600, 600);
         lamp(x, 300, 300, 300, '#f6eed6', 0.34);
         return x.c;
-      })(),
-      r = rng(4),
-      STARS = Array.from({ length: 34 }, () => [r() * 620, 860 + r() * 330, 2 + r() * 3.4, r()]).filter(([a, b]) => Math.hypot(a - 190, b - 1050) > 110);
-    return (x, t, d, clock) => {
-      const u = ease(t / (d + 2));
-      put(x, SKY, 0, 0);
-      STARS.forEach(([a, b, s, q], i) => {
-        x.globalAlpha = (0.3 + 0.6 * u) * (0.7 + 0.3 * Math.sin(clock * 0.9 + i)) * (1 - a / 900);
-        x.fillStyle = '#fff4d8';
-        x.beginPath();
-        x.arc(a, b, s, 0, TAU);
-        x.fill();
-      });
-      x.globalAlpha = 0.5 + 0.5 * u;
-      x.drawImage(HALO, 190 - 300, 1050 - 300);
-      x.globalAlpha = 1;
-      put(x, MOON, 190, 1050, { alpha: 0.6 + 0.4 * u, turn: 0.35 });
-      put(x, SUN, 880, 1130 + u * 130);
-      put(x, FAR, 0, 0);
-      put(x, TABLE, 0, 0);
-      put(x, DATES, 300, 1740);
-      put(x, LEMONS, 790, 1740);
+      })();
+    return {
+      sky: own(SKY),
+      halo: placed(HALO, -110, 750),
+      moon: own(MOON),
+      sun: own(SUN),
+      far: own(FAR),
+      table: own(TABLE),
+      dates: own(DATES, 300, 1740),
+      lemons: own(LEMONS, 790, 1740),
     };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.farsh);
