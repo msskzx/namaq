@@ -4488,7 +4488,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 66,
+  "line": 71,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -4501,7 +4501,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 83,
+  "line": 88,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -4514,7 +4514,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 106,
+  "line": 112,
   "owner": "BattleCard",
   "key": "onPress",
   "label": null,

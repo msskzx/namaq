@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import Svg, { Circle, Line } from 'react-native-svg';
 import { num } from '@shared/quran/arabicNumber';
-import { dotKind, DOT_NAMES, legendKinds, MADINAH_YEARS, yearLabel, type DotKind, type TimelineYear } from '@shared/battles/timeline';
+import { MADINAH_YEARS, yearLabel, type TimelineYear } from '@shared/battles/timeline';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import RowScroll from '@/ui/RowScroll';
@@ -15,20 +15,13 @@ const DOT = 8;
 const STEP = DOT + 3;
 const ABOVE_AXIS = 6;
 const SKIP = 28;
-const NAME_DOT = 12;
-const BIG_DOT = 20;
-
-export function DotShape({ kind, palette, cx, cy, size = DOT }: { kind: DotKind; palette: Palette; cx: number; cy: number; size?: number }) {
-  const color = kind === 'battle' ? palette.muted : palette.accent;
-  return <Circle cx={cx} cy={cy} r={size / 2 - 0.75} fill={kind === 'sariyyah' ? 'none' : color} stroke={color} strokeWidth={1.5} />;
-}
 
 function Year({ column, height, width, lit, palette, onYear }: { column: TimelineYear; height: number; width: number; lit: boolean; palette: Palette; onYear: (year: number) => void }) {
   const drawing = (
     <>
       <Svg width={width} height={height}>
         <Line x1={0} x2={width} y1={height - 0.5} y2={height - 0.5} stroke={lit ? palette.accent : palette.rule} strokeWidth={lit ? 2 : 1} />
-        {column.dots.map((dot, i) => <DotShape key={dot.slug} kind={dot.kind} palette={palette} cx={width / 2} cy={height - ABOVE_AXIS - DOT / 2 - i * STEP} />)}
+        {column.dots.map((dot, i) => <Circle key={dot.slug} cx={width / 2} cy={height - ABOVE_AXIS - DOT / 2 - i * STEP} r={DOT / 2} fill={lit ? palette.accent : palette.muted} />)}
       </Svg>
       <Text style={{ color: lit ? palette.ink : palette.muted, fontSize: lit ? 15 : 12, fontWeight: lit ? '700' : '400', textAlign: 'center', marginTop: 4 }}>{num(column.year)}</Text>
     </>
@@ -62,39 +55,16 @@ function Axis({ columns, width = MIN_TAP, lit, palette, onYear }: { columns: Tim
   );
 }
 
-export function Legend({ kinds, palette }: { kinds: DotKind[]; palette: Palette }) {
-  return (
-    <View style={{ direction: 'ltr', flexDirection: 'row-reverse', gap: 14 }}>
-      {kinds.map(kind => (
-        <View key={kind} style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 5 }}>
-          <Svg width={DOT} height={DOT}><DotShape kind={kind} palette={palette} cx={DOT / 2} cy={DOT / 2} /></Svg>
-          <Text style={{ color: palette.muted, fontSize: 13 }}>{DOT_NAMES[kind]}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 export function BattleYears({ columns, lit, width, palette, onYear }: { columns: TimelineYear[]; lit: number; width: number; palette: Palette; onYear: (year: number) => void }) {
   return (
     <View style={{ gap: 10 }}>
       {lit > MADINAH_YEARS && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>بعد السنة {num(MADINAH_YEARS)}</Text>}
       <Axis columns={columns} width={Math.floor((width - skips(columns) * SKIP) / columns.length)} lit={lit} palette={palette} onYear={onYear} />
-      <Legend kinds={legendKinds(columns)} palette={palette} />
     </View>
   );
 }
 
 export const isBigBattle = (battle: AppBattle) => !!(battle.moments.length || (battle.counts.muslims && battle.counts.others));
-
-export function KindDot({ battle, palette }: { battle: AppBattle; palette: Palette }) {
-  const size = isBigBattle(battle) ? BIG_DOT : NAME_DOT;
-  return (
-    <Svg width={size} height={size}>
-      <DotShape kind={dotKind(battle.kind?.value)} palette={palette} cx={size / 2} cy={size / 2} size={size} />
-    </Svg>
-  );
-}
 
 export function ArmyNumbers({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   const { muslims, others } = battle.counts;

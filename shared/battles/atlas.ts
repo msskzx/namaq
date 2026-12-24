@@ -1,6 +1,6 @@
 import type { AppBattle } from './battle';
 import { frameOf, PIN_JOIN, projector, type Box, type LonLat } from './map';
-import { MADINAH_YEARS } from './timeline';
+import { battleKind, MADINAH_YEARS, type BattleKind } from './timeline';
 
 export type AtlasLayer = 'life' | 'after';
 
@@ -63,9 +63,18 @@ export function rulerMarks<S extends RulerStop>(stops: readonly S[]): RulerMark<
   });
 }
 
-export function stopPins(battles: readonly AppBattle[], stop: AtlasStop): AtlasPin[] {
-  const pins = new Map<string, AtlasPin>();
-  for (const battle of battles) if (battle.place && atStop(battle, stop)) pins.set(battle.place.name, { name: battle.place.name, at: battle.place.at, look: 'lit' });
+export type StopPin = AtlasPin & { kind?: BattleKind };
+
+export const sharedKind = (kinds: readonly (BattleKind | undefined)[]) => (kinds.every(kind => kind === kinds[0]) ? kinds[0] : undefined);
+
+export function stopPins(battles: readonly AppBattle[], stop: AtlasStop): StopPin[] {
+  const pins = new Map<string, StopPin>();
+  for (const battle of battles) {
+    if (!battle.place || !atStop(battle, stop)) continue;
+    const { name, at } = battle.place;
+    const kind = battleKind(battle);
+    pins.set(name, { name, at, look: 'lit', kind: sharedKind([pins.has(name) ? pins.get(name)!.kind : kind, kind]) });
+  }
   for (const battle of battles) if (battle.place && !pins.has(battle.place.name)) pins.set(battle.place.name, { name: battle.place.name, at: battle.place.at, look: 'quiet' });
   return [...pins.values()];
 }
