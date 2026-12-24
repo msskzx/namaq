@@ -35,6 +35,7 @@ export const diagnostics:Record<string,Record<string,string>> = {
   },
   coverage:{
     '--model':'scripts/model/coverage.ts',
+    '--lists':'scripts/graph/evaluation/compareLists.ts',
   },
   approve:{
     'cards':'scripts/quran/applyCardReview.ts',
