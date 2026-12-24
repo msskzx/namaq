@@ -141,6 +141,12 @@ function lay() {
   }
 }
 const groundOf = (page) => (page.ink ? 'rgba(255,250,238,.62)' : `rgba(${STORY.shade || '6,10,18'},.62)`);
+function backing(x, wide, base, below, page) {
+  x.beginPath();
+  x.roundRect(RIGHT - wide - 34, base - 50, wide + 68, 50 + below, 24);
+  x.fillStyle = groundOf(page);
+  x.fill();
+}
 function text(t) {
   const x = X;
   x.textAlign = 'right';
@@ -200,10 +206,7 @@ function text(t) {
     x.font = '40px Am';
     const lines = [STORY.ref, STORY.meaningsFrom].filter(Boolean),
       wide = Math.max(...lines.map((line) => x.measureText(line).width));
-    x.beginPath();
-    x.roundRect(RIGHT - wide - 34, p.ry - 50, wide + 68, 74 + (lines.length - 1) * 58, 24);
-    x.fillStyle = groundOf(p);
-    x.fill();
+    backing(x, wide, p.ry, 24 + (lines.length - 1) * 58, p);
     x.fillStyle = p.au || CO.gold;
     sh(12, 0.7);
     lines.forEach((line, i) => x.fillText(line, RIGHT, p.ry + i * 58));
@@ -220,9 +223,12 @@ function text(t) {
     sh(30, 0.6);
     x.fillText(tt, RIGHT, 470);
     x.font = '40px Am';
+    sh(0, 0);
+    const under = 470 + s * 0.42 + 82;
+    backing(x, x.measureText(STORY.sub).width, under, 24, { ink: STORY.tink });
     x.fillStyle = STORY.tau || CO.gold;
     sh(12, 0.7);
-    x.fillText(STORY.sub, RIGHT - 6, 470 + s * 0.42 + 62);
+    x.fillText(STORY.sub, RIGHT, under);
     sh(0, 0);
     x.globalAlpha = 1;
   }
