@@ -19,6 +19,21 @@ export const toldInHadith = (n: number): string[] => toldSlugs().filter(slug => 
 
 export const spanKeys = ([surah, from, to]: AyatSpan): string[] => Array.from({ length: to - from + 1 }, (_, i) => `${surah}:${from + i}`);
 
+export type SurahPart = { surah: number; places: AyatSpan[]; ayat: number; told: { at: number; ayat: AyatSpan }[] };
+
+const meet = (a: AyatSpan, b: AyatSpan) => a[0] === b[0] && a[1] <= b[2] && b[1] <= a[2];
+
+const spansOf = ({ ayat, title, others }: ToldScene): { whole: AyatSpan; shown: AyatSpan }[] =>
+  [{ whole: ayat, shown: [ayat[0], ayat[1], ayat[1], title] }, ...others.map(other => ({ whole: other, shown: other }))];
+
+export function storyBySurah({ scenes, places }: ToldStory): SurahPart[] {
+  return [...new Set(places.map(([surah]) => surah))].sort((a, b) => a - b).map(surah => {
+    const own = places.filter(place => place[0] === surah);
+    const told = scenes.flatMap((scene, at) => spansOf(scene).filter(({ whole }) => own.some(place => meet(whole, place))).map(({ shown }) => ({ at, ayat: shown })));
+    return { surah, places: own, ayat: new Set(own.flatMap(spanKeys)).size, told: told.sort((a, b) => a.ayat[1] - b.ayat[1]) };
+  });
+}
+
 export const storyPassage = ([, page, text, bukhari]: StoryWords): Passage => (bukhari ? passage('bukhari', bukhari, text, true) : passage('bidaya', page, text, true));
 
 export const isHadith = (words: StoryWords): boolean => words[3] !== undefined;

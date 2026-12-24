@@ -30,7 +30,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'openings', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/openings.tsx'], web: ['quran/openings'] },
   { id: 'order', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/order.tsx'], web: ['quran/order'] },
   { id: 'prophets', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets.tsx'], web: ['quran/prophets'] },
-  { id: 'prophet', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets/[slug].tsx'], web: ['quran/prophets/[slug]'] },
+  { id: 'prophet', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets/[slug].tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophet-text.tsx'], web: ['quran/prophets/[slug]'] },
   { id: 'qiraat', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/qiraat.tsx'], web: ['quran/qiraat'] },
   { id: 'terms', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/terms.tsx'], web: ['quran/terms'] },
   { id: 'term', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/term.tsx'], web: ['quran/terms/[name]'] },

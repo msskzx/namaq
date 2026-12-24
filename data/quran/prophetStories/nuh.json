@@ -244,7 +244,43 @@
           ]
         }
       ],
-      "others": [],
+      "others": [
+        {
+          "surah": 7,
+          "from": 64
+        },
+        {
+          "surah": 10,
+          "from": 73
+        },
+        {
+          "surah": 21,
+          "from": 77
+        },
+        {
+          "surah": 26,
+          "from": 119,
+          "to": 122
+        },
+        {
+          "surah": 29,
+          "from": 15
+        },
+        {
+          "surah": 37,
+          "from": 82
+        },
+        {
+          "surah": 54,
+          "from": 15,
+          "to": 17
+        },
+        {
+          "surah": 71,
+          "from": 25,
+          "to": 27
+        }
+      ],
       "picture": {
         "words": "واستوت على الجودي",
         "draws": "the ark resting on the mountain, calm water"

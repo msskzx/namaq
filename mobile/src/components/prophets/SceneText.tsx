@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { BookOpen } from 'lucide-react-native';
-import { num } from '@shared/quran/arabicNumber';
+import { counted, num } from '@shared/quran/arabicNumber';
 import { MUSHAF_BOOK } from '@shared/quiz/sources';
 import { isHadith, spanKeys, storyPassage, storySource, type AyatSpan, type ToldScene } from '@shared/quran/prophets/told';
 import { placesLabel } from '@shared/quran/branches';
@@ -82,7 +82,10 @@ export function SceneSheet({ scene, open, only, onClose, palette }: { scene: Tol
   );
 }
 
-const andNames = (names: string[]) => names.map((name, i) => (i ? `و${name}` : name)).join(' ');
+const NAMED = 3;
+const andNames = (names: string[]) => (names.length > NAMED
+  ? `${counted(names.length, ['سورة', 'سورتين', 'سور'])} أخرى`
+  : names.map((name, i) => (i ? `و${name}` : name)).join(' '));
 
 export function SceneInText({ scene, onOthers, palette }: { scene: ToldScene; onOthers: () => void; palette: Palette }) {
   const names = [...new Set(scene.others.map(([surah]) => surahName(surah)))];

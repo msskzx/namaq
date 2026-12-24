@@ -9,6 +9,7 @@ flowchart RL
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
   in2(["قصة النبي"]) --> me
+  in3(["نص قصة النبي"]) --> me
   me -- "…" --> out0["قصص السيرة"]
   me -- "…" --> out1["قصة النبي"]
 ```
@@ -18,6 +19,7 @@ flowchart RL
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
 - [قصة النبي](prophets-slug.md)
+- [نص قصة النبي](prophet-text.md)
 
 ## What it opens
 

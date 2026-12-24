@@ -4175,20 +4175,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 31,
-  "owner": "SceneRow",
-  "key": "onPress",
-  "label": null,
-  "how": "push",
-  "route": "/scene",
-  "opens": "المشهد",
-  "on": [
-   "قصة النبي"
-  ]
- },
- {
-  "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 44,
+  "line": 29,
   "owner": "Hadith",
   "key": "open",
   "label": "افتح ‹›",
@@ -4201,20 +4188,33 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 85,
+  "line": 58,
   "owner": "ProphetPage",
   "key": "onPress",
-  "label": "‹›:‹›",
+  "label": "شاهد القصة",
+  "how": "push",
+  "route": "/scene",
+  "opens": "المشهد",
+  "on": [
+   "قصة النبي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/prophets/ProphetPage.tsx",
+  "line": 59,
+  "owner": "ProphetPage",
+  "key": "onPress",
+  "label": "اقرأ القصة",
   "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
+  "route": "/prophet-text",
+  "opens": "نص قصة النبي",
   "on": [
    "قصة النبي"
   ]
  },
  {
   "file": "mobile/src/components/prophets/ProphetScenes.tsx",
-  "line": 59,
+  "line": 60,
   "owner": "ProphetScenes",
   "key": "onPress",
   "label": "إغلاق",
@@ -4223,6 +4223,45 @@
   "opens": "قصة النبي",
   "on": [
    "المشهد"
+  ]
+ },
+ {
+  "file": "mobile/src/components/prophets/SceneCards.tsx",
+  "line": 22,
+  "owner": "SceneCards",
+  "key": "onPress",
+  "label": null,
+  "how": "push",
+  "route": "/scene",
+  "opens": "المشهد",
+  "on": [
+   "قصة النبي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/prophets/SurahParts.tsx",
+  "line": 35,
+  "owner": "Part",
+  "key": "onPress",
+  "label": null,
+  "how": "push",
+  "route": "/scene",
+  "opens": "المشهد",
+  "on": [
+   "قصة النبي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/prophets/SurahParts.tsx",
+  "line": 42,
+  "owner": "Part",
+  "key": "onPress",
+  "label": "‹›:‹›",
+  "how": "inTab",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
+  "on": [
+   "قصة النبي"
   ]
  },
  {
@@ -5475,6 +5514,7 @@
   "route": "/",
   "opens": "الرئيسية",
   "on": [
+   "نص قصة النبي",
    "صفحة غير موجودة"
   ]
  },
@@ -5645,6 +5685,19 @@
   "opens": "قصص الأنبياء",
   "on": [
    "قصة النبي"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/prophets/text.tsx",
+  "line": 19,
+  "owner": "ProphetTextScreen",
+  "key": "back",
+  "label": null,
+  "how": "goTo",
+  "route": "/prophets",
+  "opens": "قصص الأنبياء",
+  "on": [
+   "نص قصة النبي"
   ]
  },
  {
@@ -6121,6 +6174,7 @@
    "الترجمة",
    "صفحة الموضع",
    "سياسة الخصوصية",
+   "نص قصة النبي",
    "قصص الأنبياء",
    "قصة النبي",
    "القراءات",
@@ -6196,6 +6250,7 @@
    "الترجمة",
    "صفحة الموضع",
    "سياسة الخصوصية",
+   "نص قصة النبي",
    "قصص الأنبياء",
    "قصة النبي",
    "القراءات",
@@ -6271,6 +6326,7 @@
    "الترجمة",
    "صفحة الموضع",
    "سياسة الخصوصية",
+   "نص قصة النبي",
    "قصص الأنبياء",
    "قصة النبي",
    "القراءات",

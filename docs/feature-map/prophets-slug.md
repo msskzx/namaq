@@ -8,12 +8,12 @@ flowchart RL
   style me stroke-width:3px
   me -- "…" --> out0["المصحف عند آية"]
   me -- "قارن ‹›" --> out1["مقارنة السور"]
-  me -- "…" --> out2["المشهد"]
-  me -- "افتح ‹›" --> out3["حديث الصحيح"]
-  me -- "…" --> out4["قصص الأنبياء"]
+  me -- "افتح ‹›" --> out2["حديث الصحيح"]
+  me -- "شاهد القصة" --> out3["المشهد"]
+  me -- "اقرأ القصة" --> out4["نص قصة النبي"]
+  me -- "…" --> out5["قصص الأنبياء"]
   me -.-> sheet0{{"CompareTargetsSheet"}}
   me -.-> sheet1{{"HelpSheet"}}
-  me -.-> sheet2{{"SceneSheet"}}
 ```
 
 ## Ways in
@@ -37,13 +37,15 @@ flowchart RL
 | `EventPlaces` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/EventPlaces.tsx:102](../../mobile/src/components/EventPlaces.tsx#L102) |
 |  | (onPick) | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:115](../../mobile/src/components/EventPlaces.tsx#L115) |
 | `CompareButton` | قارن ‹› | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:125](../../mobile/src/components/EventPlaces.tsx#L125) |
-| `SceneRow` | (onPress) | [المشهد](scene.md) | [components/prophets/ProphetPage.tsx:31](../../mobile/src/components/prophets/ProphetPage.tsx#L31) |
-| `Hadith` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/prophets/ProphetPage.tsx:44](../../mobile/src/components/prophets/ProphetPage.tsx#L44) |
-| `ProphetPage` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/prophets/ProphetPage.tsx:85](../../mobile/src/components/prophets/ProphetPage.tsx#L85) |
+| `Hadith` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/prophets/ProphetPage.tsx:29](../../mobile/src/components/prophets/ProphetPage.tsx#L29) |
+| `ProphetPage` | شاهد القصة | [المشهد](scene.md) | [components/prophets/ProphetPage.tsx:58](../../mobile/src/components/prophets/ProphetPage.tsx#L58) |
+|  | اقرأ القصة | [نص قصة النبي](prophet-text.md) | [components/prophets/ProphetPage.tsx:59](../../mobile/src/components/prophets/ProphetPage.tsx#L59) |
+| `SceneCards` | (onPress) | [المشهد](scene.md) | [components/prophets/SceneCards.tsx:22](../../mobile/src/components/prophets/SceneCards.tsx#L22) |
+| `Part` | (onPress) | [المشهد](scene.md) | [components/prophets/SurahParts.tsx:35](../../mobile/src/components/prophets/SurahParts.tsx#L35) |
+|  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/prophets/SurahParts.tsx:42](../../mobile/src/components/prophets/SurahParts.tsx#L42) |
 | `ProphetScreen` | (back) | [قصص الأنبياء](prophets.md) | [screens/prophets/slug.tsx:14](../../mobile/src/screens/prophets/slug.tsx#L14) |
 
 ## Sheets
 
 - `CompareTargetsSheet`
 - `HelpSheet`
-- `SceneSheet`

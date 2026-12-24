@@ -30,6 +30,7 @@ flowchart RL
 - [المصادر والتراخيص](attributions.md)
 - [سياسة الخصوصية](privacy.md)
 - [مدونتي](library.md)
+- [نص قصة النبي](prophet-text.md)
 - [صفحة غير موجودة](+not-found.md)
 - [زمن الفتح](startup.md)
 
