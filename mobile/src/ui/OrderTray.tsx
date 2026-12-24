@@ -67,7 +67,7 @@ function Grip({ palette }: { palette: Palette }) {
   return <View pointerEvents="none" style={{ position: 'absolute', left: GRIP_AT, top: 0, bottom: 0, justifyContent: 'center' }}><GripVertical size={GRIP} color={palette.muted} /></View>;
 }
 
-export default function OrderTray({ question, picked, palette, onPick, onDraft, onRetry, onLook, onBox, pinned = false, start, header, footer, moves = 'اسحب السورة إلى مكانها', taps }: {
+export default function OrderTray({ question, picked, palette, onPick, onDraft, onRetry, onLook, onBox, pinned = false, start, header, footer, moves = 'اسحب السورة إلى مكانها', taps, done = 'تحقق' }: {
   question: { key: string; choices: Choice[]; order?: string[] };
   picked: string | undefined;
   palette: Palette;
@@ -82,6 +82,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   footer?: React.ReactNode;
   moves?: string;
   taps?: string;
+  done?: string;
 }) {
   const values = question.choices.map(choice => choice.value);
   const numbers = boxNumbers(values);
@@ -236,7 +237,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
       </Animated.ScrollView>
       {open && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: pinned ? 10 : 0 }}>
-          <Button variant="primary" Icon={Check} label="تحقق" onPress={() => onPick(sentList(list))} />
+          <Button variant="primary" Icon={Check} label={done} onPress={() => onPick(sentList(list))} />
         </View>
       )}
       {footer && <View style={{ paddingHorizontal: 16 }}>{footer}</View>}

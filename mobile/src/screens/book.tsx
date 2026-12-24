@@ -1,14 +1,14 @@
 import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import Preserved from '@/ui/Preserved';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { FlatList, Pressable, ScrollView, Share, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSwitchIn } from '@/ui/switchIn';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bookmark, BookOpenText, List, Search, Send } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
-import { entryLabel, entryOfAyah, pageOfPrinted, pageOfSpot, paragraphWords, paragraphsOf, searchBook, spotOnPage, type BookEntry, type BookPage, type ReaderBookId, type Spot } from '@shared/bookReader';
+import { entryLabel, entryOfAyah, opensPassage, pageOfPrinted, pageOfSpot, paragraphWords, paragraphsOf, passageLabel, searchBook, spotOnPage, type BookEntry, type BookPage, type ReaderBookId, type Spot } from '@shared/bookReader';
 import { isReaderBook, pageName } from '@shared/readerBooks';
 import { readFasilas, readSavedParagraphs, serverFasilas, serverSavedParagraphs, setBookFasila, setLastBookSpot, lastBookSpot, subscribeFasilas, subscribeSavedParagraphs, toggleSavedParagraph } from '@shared/readingMarks';
 import { num } from '@shared/quran/arabicNumber';
@@ -269,16 +269,16 @@ const BookPageView = memo(function BookPageView({ book, entries, page, index, pa
       {page.slices.map(slice => {
         const entry = entries[slice.entry];
         const previous = entries[slice.entry - 1];
-        const heads = slice.from === 0 && entry.surah > 0 && !(previous && previous.surah === entry.surah && previous.from === entry.from && book === 'ukbari');
+        const heads = slice.from === 0 && entry.surah > 0 && opensPassage(book, entry, previous);
         const ayah = entry.from || 1;
         const aimsSlice = aim?.entry === slice.entry && aim.at === slice.from;
         return (
           <View key={`${slice.entry}:${slice.from}`} ref={aimsSlice ? aimAt : undefined} onLayout={aimsSlice ? measureAim : undefined}>
             {heads && (
-              <Tap onPress={() => onAyah(entry.surah, ayah)} accessibilityRole="link" accessibilityLabel={`افتح ${entryLabel(entry, surahNames[entry.surah] ?? '')} في المصحف`}
+              <Tap onPress={() => onAyah(entry.surah, ayah)} accessibilityRole="link" accessibilityLabel={`افتح ${passageLabel(book, entry, surahNames[entry.surah] ?? '')} في المصحف`}
                 style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 10, marginBottom: 4, paddingHorizontal: 10, height: 28, borderRadius: 14, borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.card }}>
                 <BookOpenText size={14} color={palette.muted} />
-                <Text style={{ color: palette.ink, fontSize: 14 }}>{entryLabel(entry, surahNames[entry.surah] ?? num(entry.surah))}</Text>
+                <Text style={{ color: palette.ink, fontSize: 14 }}>{passageLabel(book, entry, surahNames[entry.surah] ?? num(entry.surah))}</Text>
               </Tap>
             )}
             {paragraphsOf(entry.text, slice).map(({ at, end }) => {
@@ -291,7 +291,7 @@ const BookPageView = memo(function BookPageView({ book, entries, page, index, pa
                   style={{ marginVertical: 3, borderRadius: 8, paddingHorizontal: 4, marginHorizontal: -4, backgroundColor: on ? washOf(palette, 'ink') : 'transparent' }}>
                   {saved.has(key) && <View style={{ position: 'absolute', right: -MARGIN + 4, top: 6 }}><FasilaRibbon color={palette.root} height={16} width={8} /></View>}
                   <Preserved passage={words} quranOpen={open} quran={palette.quote} selectable={false} onQuran={entry.surah ? () => onAyah(entry.surah, ayah) : undefined}
-                    style={{ color: palette.ink, fontSize: 18, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl' }} />
+                    style={{ color: palette.ink, fontSize: 18, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', ...(at === 0 && entry.text.slice(0, end) === entry.head && { fontWeight: '700' }) }} />
                 </Pressable>
               );
             })}
@@ -309,6 +309,9 @@ const TABS = [
   { tab: 'search', label: 'البحث', Icon: Search },
 ] as const;
 
+const HEAD_ROW = 44;
+const ONE_LINE = 20;
+
 function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, saved, onGo }: {
   open: 'contents' | 'saved' | 'search' | null; onTab: (tab: 'contents' | 'saved' | 'search') => void; onClose: () => void;
   id: ReaderBookId; entries: BookEntry[]; pages: BookPage[]; page: number; palette: Palette;
@@ -325,6 +328,8 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
   }, [entries]);
   const here = pages[page]?.slices[0]?.entry ?? 0;
   const hereKey = entries[here]?.head !== undefined ? here : entries[here]?.surah;
+  const line = HEAD_ROW * Math.max(1, useWindowDimensions().fontScale);
+  const oneLine = useMemo(() => heads.every(({ label }) => label.length <= ONE_LINE), [heads]);
   const [query, setQuery] = useState('');
   const recent = useRecentSearches(`book:${id}`);
   const settled = useDebounced(query, 250);
@@ -339,14 +344,15 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
         {kept === 'contents' && (
           <FlatList data={heads} keyExtractor={item => String(item.key)} style={{ flex: 1 }} initialNumToRender={40}
             initialScrollIndex={Math.max(0, heads.findIndex(item => item.key === hereKey))} onScrollToIndexFailed={() => {}}
+            getItemLayout={oneLine ? (_, index) => ({ length: line, offset: line * index, index }) : undefined}
             renderItem={({ item: { key, number, label, spot } }) => {
               const at = pages[pageOfSpot(pages, spot)];
               const mark = hereRow(palette, key === hereKey, { padding: 16, label: `${label}، ${pageName(id, at.part, at.page)}` });
               return (
                 <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
-                  style={[{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
+                  style={[oneLine ? { height: line } : { minHeight: HEAD_ROW }, { flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
                   {number ? <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{number}</Text> : null}
-                  <Text numberOfLines={2} style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{label}</Text>
+                  <Text numberOfLines={oneLine ? 1 : 2} style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{label}</Text>
                   <Text style={{ color: palette.muted, fontSize: 13 }}>{pageName(id, at.part, at.page)}</Text>
                 </Pressable>
               );

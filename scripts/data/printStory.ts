@@ -2,7 +2,7 @@ import { loadCatalog } from "../../src/lib/catalog/loadCatalog";
 
 const slug = process.argv[2];
 if (!slug) {
-  console.error("Usage: npm run catalog:story -- <event slug>");
+  console.error("Usage: npm run graph:inspect -- --report=story <event slug>");
   process.exit(1);
 }
 void loadCatalog().then((catalog) => {

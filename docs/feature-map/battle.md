@@ -27,7 +27,7 @@ flowchart RL
 - [صفحة الموضع](place.md)
 - [قصص السيرة](stories.md)
 - [باب من قصص السيرة](story-chapter.md)
-- [بين عدة أشخاص](between.md)
+- [شبكة الصلات](between.md)
 - [الصلات](ties.md)
 
 ## What it opens

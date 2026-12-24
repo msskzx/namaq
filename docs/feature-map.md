@@ -166,7 +166,7 @@ flowchart TB
   s48["صفحة الموضع"]
   s49["الغزوات والمعارك"]
   s50["النسب"]
-  s51["بين عدة أشخاص"]
+  s51["شبكة الصلات"]
   s52["حياتهم جنبًا إلى جنب"]
   bars38{{"شريط التبويب: التراجم"}} --> s38
   s38 -- "كل التراجم" --> s39
@@ -183,7 +183,7 @@ flowchart TB
   s47 -- "صفحة الموضع" --> s48
   s38 -- "الغزوات والمعارك" --> s49
   s38 -- "النسب" --> s50
-  s38 -- "بين عدة أشخاص" --> s51
+  s38 -- "شبكة الصلات" --> s51
   s38 -- "حياتهم معًا" --> s52
   s40 -- "افتح حياته" --> s52
   classDef elsewhere stroke-dasharray: 4 3
@@ -277,7 +277,7 @@ flowchart TB
 | [صفحة الموضع](feature-map/place.md) | `/place?name=بدر` | shown | الغزوة ← صفحة الموضع | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/place.tsx` |
 | [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/atlas.tsx` |
 | [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/nasab.tsx` |
-| [بين عدة أشخاص](feature-map/between.md) | `/between` | shown | التراجم ← بين عدة أشخاص | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/between.tsx` |
+| [شبكة الصلات](feature-map/between.md) | `/between` | shown | التراجم ← شبكة الصلات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/between.tsx` |
 | [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/life.tsx` |
 | [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | شريط التبويب: الاختبارات | `mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` |
 | [العلم](feature-map/quiz-science.md) | `/quiz/science?id=history` | shown | الاختبارات ← ‹اسم العلم› | `mobile/src/app/(tabs)/(quizzes)/quiz/science.tsx` |
@@ -392,7 +392,7 @@ a sira story (`e2e/featureCrawl.mjs`), and taps it, or the control in its card t
 Out of both: a choice in a question (picking it answers), a name picked into a field (the chip with «إزالة»), a name
 inside a line of text (a book's words, where a marked name stays part of the text), a button whose label only mentions
 a name («ارسم نسب …»), and the drawings that pick a person on a tap and open the page from «ترجمته» (`PICKS`:
-الصلات, بين عدة أشخاص). Sheets and the home feed on other days are not walked by the test; `npm run feature-crawl`
+الصلات, شبكة الصلات). Sheets and the home feed on other days are not walked by the test; `npm run feature-crawl`
 walks the same screens from `mobile/dist-phone` (built by `npm run phone -- start`), and `DAYS=14 npm run
 feature-crawl -- الرئيسية` walks the feed on fourteen days.
 

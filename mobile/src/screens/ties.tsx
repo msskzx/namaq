@@ -52,7 +52,7 @@ export default function TiesScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
-        <PageTitle text={picked.length > 1 ? 'بين عدة أشخاص' : 'الصلات'} />
+        <PageTitle text={picked.length > 1 ? 'شبكة الصلات' : 'الصلات'} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
           {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={picked.length > 1 ? () => pick(picked.filter(p => p !== s)) : undefined} />)}
           <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />

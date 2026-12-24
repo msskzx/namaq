@@ -1,4 +1,4 @@
-import { entryAyah, entryLabel, paragraphsOf, runsIn, type BookEntry, type BookPage, type ReaderBookId } from '@shared/bookReader';
+import { entryAyah, opensPassage, paragraphsOf, passageLabel, runsIn, type BookEntry, type BookPage, type ReaderBookId } from '@shared/bookReader';
 import { ayahHref } from '@shared/ayahMarks';
 import { SURAH_NAMES } from '@shared/quran/surahNames';
 
@@ -15,12 +15,11 @@ export function pageView(book: ReaderBookId, entries: BookEntry[], page: BookPag
   return page.slices.map(slice => {
     const entry = entries[slice.entry];
     const previous = entries[slice.entry - 1];
-    // Al-'Ukbari speaks on several words of one ayah in a row: the pill shows over the first only.
-    const heads = slice.from === 0 && !(book === 'ukbari' && previous && previous.surah === entry.surah && previous.from === entry.from);
+    const heads = slice.from === 0 && opensPassage(book, entry, previous);
     const ayah = entryAyah(entry) ?? '';
     return {
       key: `${slice.entry}:${slice.from}`,
-      head: heads && ayah ? { label: entryLabel(entry, surahName(entry.surah)), href: ayahHref(ayah) } : undefined,
+      head: heads && ayah ? { label: passageLabel(book, entry, surahName(entry.surah)), href: ayahHref(ayah) } : undefined,
       ayah,
       paragraphs: paragraphsOf(entry.text, slice).map(({ at, end }) => ({ entry: slice.entry, at, runs: runsIn(entry.text, at, end) })),
     };

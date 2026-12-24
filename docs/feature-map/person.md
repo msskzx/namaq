@@ -34,9 +34,7 @@ flowchart RL
 - [النسب](nasab.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [البحث](search.md)
-- [القرآن](quran.md)
-- [بين عدة أشخاص](between.md)
+- [شبكة الصلات](between.md)
 - [الصلات](ties.md)
 - [صفحة الآية](ayah.md)
 - [الغزوة](battle.md)
@@ -44,6 +42,8 @@ flowchart RL
 - [القصة](story.md)
 - [كل التراجم](people.md)
 - [صفحة الموضع](place.md)
+- [البحث](search.md)
+- [القرآن](quran.md)
 - [التراجم](tarajim.md)
 
 ## What it opens

@@ -53,15 +53,15 @@ jobs:
         id: inputs
         with:
           path: .cache/inputs
-          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}
           restore-keys: pinned-inputs-
       - if: env.SCOPE != 'docs'
-        run: npm run inputs:fetch
+        run: npm run graph:ingest
       - if: env.SCOPE != 'docs' && steps.inputs.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: .cache/inputs
-          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}
       - if: env.SCOPE != 'docs'
         uses: actions/download-artifact@v4
         with:
@@ -119,13 +119,13 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: .cache/inputs
-          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}
           restore-keys: pinned-inputs-
-      - run: npm run inputs:fetch
+      - run: npm run graph:ingest
       - run: npm run graph:typecheck
       - run: npm run graph:lint
       - run: npm run graph:test
-      - run: npm run phone:db
+      - run: npm run graph:build -- --target=phone --offline --frozen-lock
       - run: npm run graph:test-phone
       - uses: actions/upload-artifact@v4
         with:
@@ -162,9 +162,9 @@ jobs:
         id: inputs
         with:
           path: .cache/inputs
-          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}
           restore-keys: pinned-inputs-
-      - run: npm run inputs:fetch
+      - run: npm run graph:ingest
       - uses: actions/download-artifact@v4
         with:
           name: phone-content

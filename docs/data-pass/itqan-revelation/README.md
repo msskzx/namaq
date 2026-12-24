@@ -1,0 +1,75 @@
+# al-Itqan: where and when the ayat came down
+
+This is a full reading of one part of al-Itqan by al-Suyuti, volume 1, pages 36 to 90 of our edition. It covers the chapters on Makki and Madani, at home and on a journey, by night and by day, summer and winter, in bed and asleep, and on earth and in the sky. Nothing here feeds the app. The relation names are provisional, and the owner has not read the plan yet.
+
+## Files
+
+- `text.txt` has the text, cut into numbered paragraphs with their pages.
+- `labels.md` and `format.md` are the label list and the instructions, as both readers had them.
+- `a/reading.txt` and `b/reading.txt` are the two readings, made apart from each other.
+- `settled-facts.txt` has the facts after the two readings were compared. The last field names the reader or readers who found the fact. A judgment names the paragraphs it covers, such as `(covers 18)`.
+- `views.md` shows the surahs with more than one view and the places named, taken from the settled facts by a script.
+
+## Time
+
+| Step | Time |
+| --- | --- |
+| Reader A, reading and quote check | 11 min 20 s |
+| Reader B, reading and quote check | 10 min |
+
+The text has about 9,200 words. The readers worked at the same time and saw nothing of each other's work. I did not time the comparing and settling.
+
+## What the two readings show
+
+- The readers gave the same place for almost every ayah that has one, and nearly the same excepted ayat. These are the safest facts here.
+- Most differences are in how a fact is named, or in whether a reader also wrote a fact that follows from another one.
+- «نزلت بمكة» is kept as a place and never turned into a Makki class. The book itself gives three definitions of Makki, so the two are different claims.
+- A fact only one reader found is kept and marked with that reader, unless a kept fact already says the same thing under another name. A single reader would have missed these.
+- I dropped reader B's Makki and Madani classes in 18 where the text only says «نزلت بمكة» or «نزل بالمدينة». The places are kept.
+- Reader B took «فاتحة الكتاب بمكة» (24) as a claim about surat al-Fatihah. The sentence means the opening of any surah, so that fact is dropped.
+
+## Check against outside data
+
+I compared the result with the Tafsir Center's notes on each surah (`quran.db`, CC BY 4.0), used only to look for misses. Every surah for which those notes cite this part of al-Itqan has a fact in ours. This shows that no surah was skipped. It does not show that every view on a surah is there. No wording from those notes is in these files.
+
+I also listed every stretch of 14 words or more that no fact quotes, and read the list. They are chains, the openings of reports, and surah names inside the long lists, whose facts are recorded.
+
+## Settling still needs its own check
+
+One worker compared and settled the readings. The review on the pull request found two ayah numbers in 136 that both readers had right and the settling wrote over, and one lost disagreement (134 and 135). All are fixed. The settling script should refuse a subject that neither reader wrote.
+
+A quote does not always carry the whole claim. In the poem (40 to 68) and in the long lists, the class or the place is said once, in an earlier line of the same passage. The holder is the first person who tells the view, and "passed on by" is the nearest person after him.
+
+I did not settle the readers' labels or their speaker lines. Both are in the two readings as written.
+
+## Left open
+
+| Paragraph | Question |
+| --- | --- |
+| 18 | It names five ayat at the end of al-Shu'ara, but the ayat it quotes are four in the Hafs count. |
+| 18 | It speaks of two ayat in al-Muzzammil, but the ayah it quotes is one in the Hafs count. |
+| 18 | al-Saff and al-Taghabun appear in both the Makki and the Madani list. Both are kept. |
+| 28, 66 | Ibn al-Hassar counts twelve disputed surahs, and 66 lists eleven. The twelfth is al-Fatihah (37). |
+| 24 | «فاتحة الكتاب بمكة» may be a misprint for «فاتحة سورة بمكة». It needs the printed page. |
+
+Some ranges are not certain, because the text says only «آخرها» or «الآيات». They have a question mark before the ayah, for example `?64:14-18`.
+
+## Changes the next reading needs
+
+- Add a relation for an ordered list of surahs. The book gives whole lists of the order of revelation, and pairs of "before" and "after" do not hold them well.
+- Add a way to record "either this or that" as one view.
+- Give a rule for «أول السورة» and «آخرها» when no ayah is named.
+- Allow an exception that gives only a number, such as «إلا عشر آيات».
+- Keep words such as الجمهور, الأشهر and المشهور as the holder, in the book's words. They are not people.
+- Say that «الصحيح» and «الصواب» and «المختار» are the author's own verdict when he names nobody.
+- Allow a subject that is a group of surahs, such as المفصل.
+- Say whether a reader writes a fact that follows from another one. This caused the largest difference between the readers.
+
+## More that can come from the same reading
+
+The readers also marked these, and they were not in the first plan:
+
+- the judgment on a report's chain, tied to the facts in that report, such as «بسند صحيح» or «حديث منكر»
+- the reason a scholar rejects a view, tied to that view
+- the book each report is cited from, which gives a list of al-Suyuti's sources
+- the general rules for telling Makki from Madani, each with its holder

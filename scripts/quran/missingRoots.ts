@@ -1,11 +1,11 @@
 import { writeFileSync } from 'node:fs';
-import treeData from '../../shared/quran/quranText/corpus';
+import { studyCorpus } from './studyCorpus';
 import type { BranchAyah } from '../../shared/quran/branches';
 import { listedPairs, pairCards } from '../../src/lib/quran/compare/pairCards';
 import { rootGaps, rootTable, rootTableMarkdown } from '../../src/lib/quran/missingRoots';
 import { rootWeights, withAliases } from '../../src/lib/quran/mutashabih/similar';
 
-const ayat = (treeData.ayat as BranchAyah[]).map(withAliases);
+const ayat = (studyCorpus().corpus.ayat as BranchAyah[]).map(withAliases);
 const info = new Map(ayat.map(ayah => [ayah.key, ayah]));
 const gaps = listedPairs.flatMap(({ a, b }) => pairCards(a, b).flatMap(card => rootGaps(card, info, [a, b])));
 const markdown = rootTableMarkdown(rootTable(gaps, rootWeights(ayat)));

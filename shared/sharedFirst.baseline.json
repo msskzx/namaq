@@ -16,7 +16,7 @@
     "mobile/src/components/QuestionDots.tsx": 1,
     "mobile/src/components/QuizChoice.tsx": 1,
     "mobile/src/components/ReaderSheets.tsx": 4,
-    "mobile/src/components/SearchResults.tsx": 8,
+    "mobile/src/components/SearchResults.tsx": 6,
     "mobile/src/components/Settings.tsx": 2,
     "mobile/src/components/StoryMap.tsx": 2,
     "mobile/src/components/TabHint.tsx": 2,

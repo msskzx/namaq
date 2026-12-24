@@ -46,10 +46,12 @@ export function generate(input: Definition[], values: Vocabulary) {
 
 export function checkGenerated({entries,values}=loadRegistry()) {
   if (generate(entries,values) !== readFileSync('src/lib/glossary/generated.ts','utf8'))
-    throw new Error('stale predicates, run npm run glossary:generate');
+    throw new Error('stale predicates, run npm run graph:glossary -- --generate');
 }
 
-if (process.argv[1]?.endsWith('/generate.ts')) {
+export function generateGlossary() {
   const {entries,values} = loadRegistry();
   writeFileSync('src/lib/glossary/generated.ts',generate(entries,values));
 }
+
+if (process.argv[1]?.endsWith('/generate.ts')) generateGlossary();

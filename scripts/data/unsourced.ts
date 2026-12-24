@@ -71,7 +71,7 @@ async function main() {
     console.log(`${UNSOURCED_FILE}: ${sourced.length} value(s) taken off`);
     return;
   }
-  for (const line of sourced) console.error(`SOURCED ${line} (run npm run data:unsourced -- --shrink)`);
+  for (const line of sourced) console.error(`SOURCED ${line} (run npm run graph:validate -- --only=unsourced --shrink)`);
   for (const [family, ids] of Object.entries(now)) console.log(`${String(ids.length).padStart(5)}  ${family}`);
   if (added.length || sourced.length) process.exitCode = 1;
 }

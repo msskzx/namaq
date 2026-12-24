@@ -3,3 +3,4 @@ out/
 .work/
 .work-galaxy/
 .work-umar/
+__pycache__/
