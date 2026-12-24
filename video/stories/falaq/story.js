@@ -251,7 +251,7 @@ const LAYERS = {
         bead(x, 250, 1010, 70, 70, 0.95);
         x.globalCompositeOperation = 'destination-out';
         x.beginPath();
-        x.arc(282, 992, 63, 0, TAU);
+        x.arc(220, 988, 63, 0, TAU);
         x.fill();
       }),
       land: layerOf((x) => {
