@@ -1,5 +1,5 @@
 import { clamp, dimmed, ease, lerp, ridge, seeded, WIDTH, type Frame, type Pen, type Rgb } from './pen';
-import { overPages, since, startsOf } from './shots';
+import { clearOfWords, overPages, since, startsOf } from './shots';
 
 const HORIZON = 1240;
 const LIGHTS = ['forenoon', 'dusk', 'day', 'night', 'dawn', 'day', 'forenoon', 'forenoon', 'forenoon', 'forenoon'];
@@ -26,7 +26,7 @@ const OVER_HILLS = [-40, 0, ...HILLS, WIDTH + 40, 0];
 const random = seeded(9);
 const GLINT = Array.from({ length: 260 }, () => ({ x: random() * WIDTH, y: 1330 + random() * 250, turn: random() * Math.PI * 2, size: random() }))
   .filter(({ x, y, size }) => y >= shoreline(x) + 6 && y <= bank(x) - 6 && !(x < 420 && y > 1340 && size < 0.8));
-const STARS = Array.from({ length: 170 }, () => ({ x: random() * WIDTH, y: 40 + random() * 1080, size: random(), turn: random() })).filter(({ x, y }) => y < 1010 || x > 440);
+const STARS = Array.from({ length: 170 }, () => ({ x: random() * WIDTH, y: 40 + random() * 1080, size: random(), turn: random() })).filter(star => clearOfWords(star) && (star.y < 1010 || star.x > 440));
 const REEDS = Array.from({ length: 64 }, () => {
   const x = 560 + random() * 520;
   return { x, y: bank(x) + 20 + random() * 60, height: 90 + random() * 120, turn: random() * Math.PI * 2, tone: random() };

@@ -7,6 +7,8 @@ export const startsOf = (lengths: readonly number[]) => lengths.map((_, i) => le
 export const overPages = (picture: number, frame: Frame, sheets: readonly string[], lengths: readonly number[]): Shot[] =>
   startsOf(lengths).map((begin, i) => ({ frame, sheets, length: lengths[i], picture, begin }));
 
+export const clearOfWords = ({ y }: { y: number }) => y < 120 || y > 700;
+
 export function since(grown: number, start: number, wait: number, length: number) {
   'worklet';
   return ease((grown - start - wait) / length);

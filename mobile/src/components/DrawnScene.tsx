@@ -177,7 +177,6 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const inside = useInsideCard();
   const height = useSceneHeight(width);
   const name = drawnName(scene);
-  const names = pageNames(scene);
   const assets = DRAWN_ASSETS[scene.id];
   const key = pageKeys(scene, scene.pages[assets.cover])[0];
   const picture = (
@@ -204,7 +203,6 @@ const shareDrawn = (scene: Scene, palette: Palette) => shareCard({ content: widt
 
 export function DrawnActions({ scene, palette, only }: { scene: Scene; palette: Palette; only: 'open' | 'share' }) {
   const name = drawnName(scene);
-  const names = pageNames(scene);
   return only === 'open' ? <OpenButton label={`افتح مشهد ${name}`} onPress={() => openDrawn(scene)} />
     : <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${name}`} onPress={() => shareDrawn(scene, palette)} />;
 }

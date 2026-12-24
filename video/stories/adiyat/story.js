@@ -86,7 +86,7 @@ const LAYERS = {
     for (let i = 0; i < 60; i++) {
       const a = r() * W,
         b = r() * 1050;
-      if (b > 205 && b < 780) continue;
+      if (b > 120 && b < 780) continue;
       sky.fillStyle = '#fbeecb';
       sky.globalAlpha = 0.5 + r() * 0.5;
       sky.beginPath();

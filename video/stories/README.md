@@ -43,13 +43,17 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `river` | al-Bukhari 528 | coloured pencil |
 | `duha` | al-Duha 1 to 11 | beaten brass |
 | `inshiqaq` | al-Inshiqaq 16 to 19 | mother-of-pearl inlay |
+| `maeen` | al-Mulk 30 | coloured sand |
+| `mahd` | al-Zukhruf 10 to 14 | patchwork quilt |
+| `farsh` | al-Dhariyat 47 to 49 | pointillist dots |
+| `sabeel` | al-Bukhari 6416 | aquatint |
 
 ## How a video is made
 
 - `styles/` has one file per drawing style. A style knows nothing of any story.
 - `<story>/story.js` has the pictures (`SCENES`), and says when each one shows and how it moves (`STORY`).
 - `<story>/text.js` has the pages of text. For a hadith, `pages.py` cuts it from the printed text at the first words listed in `cuts.txt`, and stops if the joined pages differ from the print. `python3 pages.py <book.json> <page indexes> <first words> <story>/cuts.txt <out.js>` reads a JSON list of printed pages, each with its `text`.
-- `MEANINGS` in an ayat `text.js` gives word meanings for a page, shown under the ayah after its words. Each word is copied from its page. Each meaning is copied from «تفسير غريب القرآن» of Ibn Qutaybah, or from al-Raghib's «المفردات» in `hashr`, and the last page names the book. For some words he adds a second view that the page leaves out: `adiyat` 1, `qalam` 25, `naba` 14 and `waqiah` 65.
+- `MEANINGS` in an ayat `text.js` gives word meanings for a page, shown under the ayah after its words. Each word is copied from its page. Each meaning is copied from «تفسير غريب القرآن» of Ibn Qutaybah, or from al-Raghib's «المفردات» in `hashr`, and the last page names the book. For some words he adds a second view that the page leaves out: `adiyat` 1, `qalam` 20 and 25, `naba` 14, `waqiah` 65 and `mahd` 13.
 - The meanings stand in a box of their own under the ayah, headed «معاني الكلمات», with its own ground and edge, so that nobody reads them as part of the ayah (owner, 2026-12-24). The app draws the same box.
 - `<story>/sound.py` makes the sound with `sndlib.py`. There are no recordings, no recitation and no music.
 - `film.js` draws the title, the words and the closing frame, and works out the timing. The closing frame is the app's own (`shared/video/recorder.ts`).
@@ -79,7 +83,10 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - Al-Hashr 21 says «لو», so its mountain splits only on the first page and stands whole on the second. No picture shows the seven heavens of al-Naba 12, only the open sky.
 - Al-'Adiyat 6 is drawn as barren ground because Ibn Qutaybah explains «الأرض الكنود» as ground that grows nothing. The last four ayat of al-Shams 1 to 10, on the soul, keep the same calm picture and add no symbol.
 - `river` shows five skies for the five prayers, and only Zuhr and 'Asr have a sun above the horizon.
-- `duha` and `inshiqaq` keep stars away from the ayah, where a small dot reads as a mark on a letter.
+- Stars stay away from the ayah, where a small dot reads as a mark on a letter. A live scene filters its stars with `clearOfWords` (`shared/scenes/live/shots.ts`), since the words reach further to the sides in the app than in the video.
+- A page may explain fewer words than the book's headword, as `maeen` does with «غَوۡرٗا» from «أَصْبَحَ مَاؤُكُمْ غَوْرًا», but it never splits a word from what changes its meaning. «وَمَا قَلَىٰ» is explained as «ما أبْغَضك», and dropping «ما» from either side reverses it. The test doesn't compare meanings with the book, so read each one beside it before filming.
+- `farsh` doesn't show the sky growing at al-Dhariyat 47, because Ibn Qutaybah explains «لموسعون» as «قادرون». Its sweet dates and sour lemons at 49 come from his «وحلْوًا وحامضًا».
+- `mahd` shows only the ship for al-Zukhruf 12, since no animals are drawn.
 - No people, no animals, no picture of the unseen, and the Prophet ﷺ is never drawn.
 - Each video has its own drawing style.
 - Text stays between y 230 and y 1490 and left of x 888, clear of the social apps' buttons.

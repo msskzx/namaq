@@ -1,5 +1,5 @@
 import { clamp, ease, HEIGHT, lerp, seeded, WIDTH, type Frame, type Pen, type Rgb } from './pen';
-import { overPages, since } from './shots';
+import { clearOfWords, overPages, since } from './shots';
 
 export const BOUGH = [1160, 1010];
 export const SPROUT = [470, 1690];
@@ -22,7 +22,7 @@ const STAR: Rgb = [244, 237, 220];
 
 const SMOKE = [[150, 1700], [330, 1500], [455, 1330], [640, 1350], [800, 1540], [960, 1730]];
 const skyward = seeded(31);
-const STARS = Array.from({ length: 190 }, () => ({ alpha: 0.3 + skyward() * 0.6, x: skyward() * WIDTH, y: 50 + skyward() * 1000, size: 1 + Math.pow(skyward(), 2) * 2.4 }));
+const STARS = Array.from({ length: 190 }, () => ({ alpha: 0.3 + skyward() * 0.6, x: skyward() * WIDTH, y: 50 + skyward() * 1000, size: 1 + Math.pow(skyward(), 2) * 2.4 })).filter(clearOfWords);
 
 function dusk(pen: Pen, colour: Rgb, strength: number) {
   'worklet';

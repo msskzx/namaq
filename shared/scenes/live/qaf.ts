@@ -1,5 +1,5 @@
 import { clamp, dimmed, ease, HEIGHT, lerp, seeded, type Frame, type Pen, type Rgb } from './pen';
-import { overPages, since, startsOf } from './shots';
+import { clearOfWords, overPages, since, startsOf } from './shots';
 
 type Rooted = { x: number; y: number; size: number };
 const rows = (seed: number, lines: readonly (readonly [number, number, number])[]): Rooted[] => {
@@ -25,8 +25,8 @@ const DROP: Rgb = [207, 223, 234];
 const lights = seeded(12);
 const STARS = Array.from({ length: 74 }, () => {
   const y = 70 + Math.pow(lights(), 0.9) * 1500, x = lights() * 1040 + 20;
-  return { x, y, name: `star${Math.floor(lights() * 3)}${lights() < 0.55 ? 0 : lights() < 0.7 ? 1 : 2}`, late: lights() };
-}).filter(({ x, y }) => y <= 205 || y >= 700 || x <= 90 || x >= 900);
+  return { x, y, late: lights() };
+}).filter(clearOfWords).map((star, i) => ({ ...star, name: `star${i % 3}${[0, 0, 0, 1, 2][i % 5]}` }));
 const falling = seeded(41);
 const DROPS = Array.from({ length: 120 }, () => ({ x: falling() * 1160 - 30, along: falling(), size: 0.7 + falling() * 0.6, late: falling() }));
 

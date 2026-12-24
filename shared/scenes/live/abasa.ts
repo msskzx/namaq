@@ -1,5 +1,5 @@
 import { clamp, dimmed, HEIGHT, seeded, WIDTH, type Frame, type Pen, type Rgb } from './pen';
-import { overPages, since, startsOf } from './shots';
+import { clearOfWords, overPages, since, startsOf } from './shots';
 
 export const CRACK = Array.from({ length: 13 }, (_, i): [number, number] => [540 + Math.sin(i * 0.9) * (16 + i * 5) + ((i * 7) % 5) * (4 + i), 1530 + i * 34]);
 export const ROOTS = {
@@ -29,7 +29,7 @@ const SPROUT: Rgb = [123, 179, 90];
 
 const skyward = seeded(3);
 const STARS = Array.from({ length: 46 }, () => ({ x: skyward() * WIDTH, y: 40 + skyward() * 960, size: 4 + skyward() * 6, faint: skyward() }))
-  .filter(({ y }) => y < 205 || y > 640)
+  .filter(clearOfWords)
   .map(({ x, y, size, faint }) => ({ faint, points: Array.from({ length: 16 }, (_, i) => {
     const turn = ((i >> 1) / 8) * Math.PI * 2, reach = (i >> 1) % 2 ? size * 0.42 : size * 1.25;
     return i % 2 ? y + Math.sin(turn) * reach : x + Math.cos(turn) * reach;

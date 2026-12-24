@@ -1,5 +1,5 @@
 import { clamp, dimmed, ease, HEIGHT, lerp, seeded, WIDTH, type Frame, type Pen, type Rgb } from './pen';
-import { overPages, since, startsOf } from './shots';
+import { clearOfWords, overPages, since, startsOf } from './shots';
 
 export const ROOTS = {
   palms: [[150, 1500], [290, 1520]],
@@ -22,7 +22,7 @@ const FURROW: Rgb = [109, 70, 50];
 const DROP: Rgb = [227, 237, 240];
 
 const skyward = seeded(6);
-const STARS = Array.from({ length: 90 }, () => ({ x: skyward() * WIDTH, y: 60 + skyward() * 1150, size: 1.4 + skyward() * 2.8, faint: skyward() })).filter(({ y }) => y > 700 || y < 215);
+const STARS = Array.from({ length: 90 }, () => ({ x: skyward() * WIDTH, y: 60 + skyward() * 1150, size: 1.4 + skyward() * 2.8, faint: skyward() })).filter(clearOfWords);
 const falling = seeded(7);
 const RAIN = Array.from({ length: 150 }, () => ({ x: falling() * (WIDTH + 200) - 60, along: falling(), size: 0.75 + falling() * 0.6, late: falling() }));
 

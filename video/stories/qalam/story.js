@@ -492,7 +492,7 @@ const LAYERS = {
       x.fillRect(-60, Y + 150, W + 120, H);
       mist(x, Y + 160, 70, P.m, 0.4);
     }),
-    bough: painted((x) => bough(x, { t: '#3a2036', d: '#4c5f3a', l: '#7f9148', f: '#d3422f', h: '#ffc09a' }), 1260, 900, -60, 860),
+    bough: painted((x) => bough(x, { t: '#3a2036', d: '#4c5f3a', l: '#7f9148', f: '#d3422f', h: '#ffc09a' }), 1260, 1040, -60, 720),
   }),
   night: () => ({ rows: painted((x) => inside(x, WITHIN.night, 1)), dark: haze('#010208', 70) }),
   morn: () => ({ rows: painted((x) => inside(x, WITHIN.burnt, 0)), smoke: haze('#8d8890', 40) }),

@@ -1,5 +1,5 @@
 import { clamp, dimmed, ease, HEIGHT, lerp, seeded, WIDTH, type Frame, type Pen, type Rgb } from './pen';
-import { overPages, since, startsOf } from './shots';
+import { clearOfWords, overPages, since, startsOf } from './shots';
 
 export const HORIZON = 1330;
 export const BANDS = { peak: 6, land: 11, water: 10, green: 12 };
@@ -18,7 +18,7 @@ export const stream = (u: number): [number, number] => {
 };
 
 const random = seeded(61);
-const STARS = Array.from({ length: 90 }, () => ({ x: random() * WIDTH, y: 20 + random() * 1180, size: random() })).filter(({ y }) => y < 205 || y > 560);
+const STARS = Array.from({ length: 90 }, () => ({ x: random() * WIDTH, y: 20 + random() * 1180, size: random() })).filter(clearOfWords);
 const GLINT = Array.from({ length: 60 }, () => ({ along: random(), across: random() - 0.5, turn: random() * Math.PI * 2 }));
 
 function laid(pen: Pen, name: string, bands: number, share: number, drop: number) {
