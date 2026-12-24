@@ -8,9 +8,9 @@ type Ayat = { surah: number; from: number; to?: number; words?: [number, number]
 type Place = { vol: number; page: number };
 type Span = { first: string; last: string; page: number; vol?: number; book?: 'bukhari'; number?: number; print?: [ours: string, printed: string][] };
 type Scene = { ayah: Ayat; at?: Place; title: [number, number]; explain: Span[]; others: Ayat[]; picture: { words: string; draws: string } | null };
-export type StoryFile = { style: string; scenes: Scene[]; places: (Ayat & Place)[]; hadith: { number: number; page: number }[] };
+export type StoryFile = { style: string; scenes: Scene[]; places: (Ayat & Place)[]; hadith: { number: number; page: number }[]; headings?: (Span & { scenes: number[] })[] };
 
-export type Books = { bidaya: (vol: number, page: number) => string; bukhari: (page: number) => string; ayah: (key: string) => readonly string[] | undefined };
+export type Books = { bidaya: (vol: number, page: number) => string; bukhari: (vol: number, page: number) => string; ayah: (key: string) => readonly string[] | undefined };
 
 const BUKHARI_VOLUME = 4;
 const NEAR = 2;
@@ -50,8 +50,8 @@ function wordsOn(text: string) {
 }
 
 function cut(span: Span, books: Books): StoryWords {
-  const vol = span.book ? BUKHARI_VOLUME : span.vol!;
-  const page = (at: number) => wordsOn(span.book ? books.bukhari(at) : books.bidaya(vol, at));
+  const vol = span.vol ?? BUKHARI_VOLUME;
+  const page = (at: number) => wordsOn((span.book ? books.bukhari : books.bidaya)(vol, at));
   const own = page(span.page);
   const words = [...own, ...page(span.page + 1)];
   const letters = words.map(each => each.plain);
@@ -106,9 +106,40 @@ export function tellStory(file: StoryFile, books: Books): ToldStory {
   for (const place of file.places) checkQuoted(place, place, books);
   for (const { number, page } of file.hadith) {
     const printed = String(number).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
-    if (!new RegExp(`(?<![٠-٩])${printed}(?![٠-٩])`).test(books.bukhari(page))) throw new Error(`hadith ${number} is not on ${BUKHARI_VOLUME}/${page}`);
+    if (!new RegExp(`(?<![٠-٩])${printed}(?![٠-٩])`).test(books.bukhari(BUKHARI_VOLUME, page))) throw new Error(`hadith ${number} is not on ${BUKHARI_VOLUME}/${page}`);
   }
-  return { scenes, places: file.places.map(span), hadith: file.hadith.map(each => each.number) };
+  const headed = file.headings?.flatMap(each => each.scenes) ?? [];
+  if (headed.length && (headed.length !== scenes.length || headed.some((scene, i) => scene !== i + 1))) throw new Error('the headings do not hold every scene once, in order');
+  const headings = file.headings?.map(each => ({ words: cut(each, books), from: each.scenes[0] - 1 }));
+  return { scenes, places: file.places.map(span), hadith: file.hadith.map(each => each.number), ...(headings?.length ? { headings } : {}) };
+}
+
+function joinPlaces(places: readonly (Ayat & Place)[]): (Ayat & Place)[] {
+  const joined: (Ayat & Place)[] = [];
+  for (const place of places) {
+    const last = (each: Ayat) => each.to ?? each.from;
+    const same = joined.findIndex(each => each.surah === place.surah && !each.words && !place.words && each.from <= last(place) && place.from <= last(each));
+    if (same < 0) joined.push(place);
+    else joined[same] = { ...joined[same], from: Math.min(joined[same].from, place.from), to: Math.max(last(joined[same]), last(place)) };
+  }
+  return joined;
+}
+
+export function joinParts(files: Readonly<Record<string, StoryFile>>): Record<string, StoryFile> {
+  const joined: Record<string, StoryFile> = {};
+  for (const [name, file] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b, 'en'))) {
+    const slug = name.replace(/-\d+$/, '');
+    const before = joined[slug];
+    const seen = before?.hadith.map(({ number }) => number) ?? [];
+    joined[slug] = before ? {
+      style: before.style,
+      scenes: [...before.scenes, ...file.scenes],
+      places: joinPlaces([...before.places, ...file.places]),
+      hadith: [...before.hadith, ...file.hadith.filter(({ number }) => !seen.includes(number))],
+      headings: [...before.headings ?? [], ...(file.headings ?? []).map(each => ({ ...each, scenes: each.scenes.map(scene => scene + before.scenes.length) }))],
+    } : file;
+  }
+  return joined;
 }
 
 export const tellAll = (files: Readonly<Record<string, StoryFile>>, books: Books): ToldData =>

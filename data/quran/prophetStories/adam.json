@@ -1,0 +1,758 @@
+{
+  "style": "earth colours, broad dry brush",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 30
+      },
+      "title": [
+        0,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 165,
+          "first": "أعلم بما يريد أن يخلق",
+          "last": "يخلف بعضهم بعضا",
+          "print": [
+            [
+              "يُخْلِفُ",
+              "يَخْلُفُ"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 165,
+          "first": "فقالت الملائكة سائلين",
+          "last": "والحسد لهم"
+        },
+        {
+          "vol": 1,
+          "page": 166,
+          "first": "أعلم من المصلحة الراجحة",
+          "last": "والصديقون والشهداء"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "في الأرض",
+        "draws": "the bare earth: one low broken rise and open ground, nothing on it. Its shape, the colours and the light are imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 31,
+        "to": 32
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 167,
+          "first": "والصحيح أنه علمه أسماء الذوات",
+          "last": "مكبرها ومصغرها",
+          "print": [
+            [
+              "الذَّوَاتِ، وَأَفْعَالَهَا مُكَبَّرَهَا",
+              "الذَّوَاتِ وَأَفْعَالَهَا؛ مُكَبَّرَهَا"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 167,
+          "first": "سبحانك أن يحيط أحد",
+          "last": "من غير تعليمك"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 33
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 168,
+          "first": "أعلم السر",
+          "last": "أعلم العلانية"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 15,
+        "from": 28,
+        "to": 31
+      },
+      "title": [
+        4,
+        12
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 168,
+          "first": "هذا إكرام عظيم",
+          "last": "ونفخ فيه من روحه"
+        },
+        {
+          "vol": 1,
+          "page": 168,
+          "first": "فهذه أربع تشريفات",
+          "last": "أسماء الأشياء"
+        }
+      ],
+      "others": [
+        {
+          "surah": 15,
+          "from": 26,
+          "page": 163
+        },
+        {
+          "surah": 3,
+          "from": 59,
+          "page": 161
+        },
+        {
+          "surah": 2,
+          "from": 34
+        },
+        {
+          "surah": 7,
+          "from": 11,
+          "page": 169
+        },
+        {
+          "surah": 18,
+          "from": 50,
+          "page": 170
+        },
+        {
+          "surah": 38,
+          "from": 71,
+          "to": 74,
+          "page": 171
+        },
+        {
+          "surah": 20,
+          "from": 116,
+          "page": 173
+        }
+      ],
+      "picture": {
+        "words": "صلصال من حمإ مسنون",
+        "draws": "clay only: dark wet clay along the bottom, dry cracked clay behind it, low hills far away. The shape of the ground, the colours and the light are imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 12
+      },
+      "title": [
+        7,
+        17
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 169,
+          "first": "ومعنى هذا أنه نظر نفسه",
+          "last": "فامتنع من السجود له"
+        },
+        {
+          "vol": 1,
+          "page": 169,
+          "first": "فإن الطين أنفع وخير",
+          "last": "والسرعة والإحراق",
+          "print": [
+            [
+              "فِيهِ; الرَّزَانَةُ",
+              "فِيهِ الرَّزَانَةُ"
+            ],
+            [
+              "فِيهَا; الطَّيْشُ",
+              "فِيهَا الطَّيْشُ"
+            ]
+          ]
+        }
+      ],
+      "others": [
+        {
+          "surah": 15,
+          "from": 27,
+          "page": 163
+        },
+        {
+          "surah": 15,
+          "from": 32,
+          "to": 33
+        },
+        {
+          "surah": 17,
+          "from": 61
+        },
+        {
+          "surah": 38,
+          "from": 75,
+          "to": 76
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 16,
+        "to": 17
+      },
+      "title": [
+        0,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 171,
+          "first": "بسبب إغوائك إياي",
+          "last": "والشقي من اتبعه",
+          "print": [
+            [
+              "وَلِآتِيَنَّهُمْ",
+              "وَلَآتِيَنَّهُمْ"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 172,
+          "first": "فأمر بالهبوط منها والخروج",
+          "last": "مذءوما مدحورا",
+          "print": [
+            [
+              "سَلَبَ",
+              "سُلِبَ"
+            ]
+          ]
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 13,
+          "to": 15,
+          "page": 163
+        },
+        {
+          "surah": 7,
+          "from": 18
+        },
+        {
+          "surah": 15,
+          "from": 34,
+          "to": 44,
+          "page": 163
+        },
+        {
+          "surah": 17,
+          "from": 62,
+          "to": 65
+        },
+        {
+          "surah": 38,
+          "from": 77,
+          "to": 85
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 35
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 172,
+          "first": "وأمر الله آدم",
+          "last": "وزوجته الجنة"
+        },
+        {
+          "vol": 1,
+          "page": 175,
+          "first": "وقد أبهم الله ذكرها",
+          "last": "لعينها لنا"
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 19
+        },
+        {
+          "surah": 20,
+          "from": 117,
+          "to": 119
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 20,
+        "from": 120
+      },
+      "title": [
+        0,
+        3
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 181,
+          "first": "هل أدلك على الشجرة التي",
+          "last": "بخلاف الواقع"
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 20,
+          "to": 21
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 22
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 183,
+          "first": "وقد دل القرآن العظيم",
+          "last": "كان عليهما لباس"
+        },
+        {
+          "vol": 1,
+          "page": 213,
+          "first": "فلما أكلا من الشجرة",
+          "last": "من اللباس"
+        }
+      ],
+      "others": [
+        {
+          "surah": 20,
+          "from": 121
+        },
+        {
+          "surah": 7,
+          "from": 27,
+          "words": [
+            0,
+            15
+          ],
+          "page": 183
+        },
+        {
+          "surah": 20,
+          "from": 115,
+          "page": 164
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 23
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 184,
+          "first": "وهذا اعتراف ورجوع",
+          "last": "في دنياه وأخراه"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 24
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 184,
+          "first": "وهذا خطاب لآدم",
+          "last": "وحواء وإبليس"
+        },
+        {
+          "vol": 1,
+          "page": 180,
+          "first": "فأخرجهما مما كانا فيه أي من النعيم",
+          "last": "والكد والنكد"
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 25,
+          "page": 163
+        },
+        {
+          "surah": 20,
+          "from": 55,
+          "page": 163
+        },
+        {
+          "surah": 2,
+          "from": 36
+        },
+        {
+          "surah": 20,
+          "from": 123
+        }
+      ],
+      "picture": {
+        "words": "ولكم في الأرض مستقر",
+        "draws": "the earth: a valley with a dry stream bed between rugged mountains. Its shape, the colours and the light are imagined, no landing place is meant"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 37,
+        "to": 38
+      },
+      "title": [
+        0,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 190,
+          "first": "وهذه الآية كقوله تعالى وعصى",
+          "last": "فتاب عليه وهدى"
+        },
+        {
+          "vol": 1,
+          "page": 186,
+          "first": "والصحيح أنه كرره لفظا",
+          "last": "فهو الشقي",
+          "print": [
+            [
+              "حُكْمًا; فَنَاطَ بِالْأَوَّلِ: عَدَاوَتَهُمْ",
+              "حُكْمًا، فَنَاطَ بِالْأَوَّلِ عَدَاوَتَهُمْ"
+            ],
+            [
+              "وَبِالثَّانِي: الِاشْتِرَاطَ عَلَيْهِمْ أَنَّ",
+              "وَبِالثَّانِي الِاشْتِرَاطَ عَلَيْهِمْ، أَنَّ"
+            ],
+            [
+              "هُوَ السَّعِيدُ",
+              "فَهُوَ السَّعِيدُ"
+            ]
+          ]
+        }
+      ],
+      "others": [
+        {
+          "surah": 2,
+          "from": 39,
+          "page": 185
+        },
+        {
+          "surah": 20,
+          "from": 122
+        },
+        {
+          "surah": 20,
+          "from": 123,
+          "to": 126,
+          "page": 164
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 5,
+        "from": 27,
+        "to": 28
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 217,
+          "first": "دل على خلق حسن",
+          "last": "أخوه مثله",
+          "print": [
+            [
+              "مِثْلُهُ",
+              "مِثْلَهُ"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 5,
+        "from": 29,
+        "to": 31
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 218,
+          "first": "إني أريد ترك مقاتلتك",
+          "last": "المتقدمة قبل ذلك",
+          "print": [
+            [
+              "مُقَاتَلَتِكَ، وَإِنْ",
+              "مُقَاتَلَتِكَ وَإِنْ"
+            ],
+            [
+              "مِنْكَ، وَأَقْوَى إِذْ",
+              "مِنْكَ وَأَقْوَى، إِذْ"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 4,
+        "from": 1,
+        "words": [
+          0,
+          17
+        ]
+      },
+      "title": [
+        4,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 224,
+          "first": "ثم انتشر الناس بعد ذلك",
+          "last": "في الأرض ونموا"
+        }
+      ],
+      "others": [
+        {
+          "surah": 49,
+          "from": 13,
+          "page": 162
+        },
+        {
+          "surah": 7,
+          "from": 189,
+          "words": [
+            0,
+            11
+          ]
+        }
+      ],
+      "picture": {
+        "words": "وامتدوا في الأرض",
+        "draws": "the same earth from higher up, plain beyond plain to the horizon, no people and no houses. Its shape, the colours and the light are imagined"
+      }
+    }
+  ],
+  "places": [
+    {
+      "surah": 2,
+      "from": 30,
+      "to": 39,
+      "vol": 1,
+      "page": 161
+    },
+    {
+      "surah": 3,
+      "from": 59,
+      "vol": 1,
+      "page": 161
+    },
+    {
+      "surah": 4,
+      "from": 1,
+      "vol": 1,
+      "page": 162
+    },
+    {
+      "surah": 49,
+      "from": 13,
+      "vol": 1,
+      "page": 162
+    },
+    {
+      "surah": 7,
+      "from": 189,
+      "vol": 1,
+      "page": 162
+    },
+    {
+      "surah": 7,
+      "from": 11,
+      "to": 25,
+      "vol": 1,
+      "page": 162
+    },
+    {
+      "surah": 20,
+      "from": 55,
+      "vol": 1,
+      "page": 163
+    },
+    {
+      "surah": 15,
+      "from": 26,
+      "to": 44,
+      "vol": 1,
+      "page": 163
+    },
+    {
+      "surah": 17,
+      "from": 61,
+      "to": 65,
+      "vol": 1,
+      "page": 163
+    },
+    {
+      "surah": 18,
+      "from": 50,
+      "vol": 1,
+      "page": 164
+    },
+    {
+      "surah": 20,
+      "from": 115,
+      "to": 126,
+      "vol": 1,
+      "page": 164
+    },
+    {
+      "surah": 38,
+      "from": 67,
+      "to": 88,
+      "vol": 1,
+      "page": 165
+    },
+    {
+      "surah": 5,
+      "from": 27,
+      "to": 31,
+      "vol": 1,
+      "page": 216
+    }
+  ],
+  "hadith": [
+    {
+      "number": 3326,
+      "page": 131
+    },
+    {
+      "number": 3335,
+      "page": 133
+    },
+    {
+      "number": 3340,
+      "page": 134
+    }
+  ],
+  "headings": [
+    {
+      "vol": 1,
+      "page": 161,
+      "first": "باب ما ورد",
+      "last": "خلق آدم",
+      "scenes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "vol": 1,
+      "page": 216,
+      "first": "ذكر قصة ابني آدم",
+      "last": "قابيل وهابيل",
+      "print": [
+        [
+          "ابْنِي",
+          "ابْنَيْ"
+        ]
+      ],
+      "scenes": [
+        13,
+        14,
+        15
+      ]
+    }
+  ]
+}

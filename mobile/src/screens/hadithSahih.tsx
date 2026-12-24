@@ -19,7 +19,7 @@ import { reportSource, StoryLinkRow, witnessSources } from '@/components/stories
 import { rangeName, reportHadith } from '@shared/stories/story';
 import { placeOf, type SahihHadith, type SahihIndex } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
-import { PROPHETS, prophetName } from '@shared/quran/prophets';
+import { PROPHETS, pageName } from '@shared/quran/prophets';
 import { toldInHadith } from '@shared/quran/prophets/told';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
@@ -123,7 +123,7 @@ function InHadith({ book, n, palette }: { book: string; n: number; palette: Pale
           ))}
         </CardWithRow>
       ))}
-      {prophets.length ? <Row>{prophets.map(prophet => <Button key={prophet.slug} Icon={ChevronLeft} label={`قصة ${prophetName(prophet)}`} onPress={() => openProphetStory(prophet.slug)} />)}</Row> : null}
+      {prophets.length ? <Row>{prophets.map(prophet => <Button key={prophet.slug} Icon={ChevronLeft} label={`قصة ${pageName(prophet)}`} onPress={() => openProphetStory(prophet.slug)} />)}</Row> : null}
     </View>
   );
 }

@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { prophetName, type Prophet } from '@shared/quran/prophets';
+import { pageName, type Prophet } from '@shared/quran/prophets';
 import type { QuizSource } from '@shared/quiz/sources';
 import { storyMeanings } from '@shared/quran/prophets/meanings';
-import type { ToldScene, ToldStory } from '@shared/quran/prophets/told';
+import { chapterAt, sceneName, type ToldScene, type ToldStory } from '@shared/quran/prophets/told';
 import { Text } from '@/ui/Text';
 import { COLUMN } from '@/ui/column';
 import Button from '@/ui/Button';
@@ -20,7 +20,7 @@ import AyahSheet, { type AyahSheetOpen } from '../AyahSheet';
 import SceneMeanings, { meaningSources, quietInk, SCENE_ZOOM } from '../scenes/SceneMeanings';
 import Veil from '../scenes/Veil';
 import PictureBand from './PictureBand';
-import { sceneName, scenePicture } from './pictures';
+import { scenePicture } from './pictures';
 import { explainName, placeName, SceneAyat, SceneSheet, sceneTitle } from './SceneText';
 
 const HEAD = 56;
@@ -34,13 +34,15 @@ function ScenePage({ slug, scene, books, room, onWord }: { slug: string; scene: 
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [words, setWords] = useState(0);
+  const head = insets.top + HEAD;
   const foot = insets.bottom + FOOT;
   const picture = scenePicture(slug, scene);
   return (
     <View style={{ flex: 1 }}>
       <View style={StyleSheet.absoluteFill}><PictureBand picture={picture} shape={width / height} low /></View>
-      <ScrollView nestedScrollEnabled bounces={false} scrollEnabled={words + foot > room} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: foot }}>
-        <View onLayout={event => setWords(event.nativeEvent.layout.height)} style={{ paddingTop: insets.top + HEAD + 24, paddingBottom: 14 }}>
+      <View style={{ height: head, overflow: 'hidden' }}><Veil tone={picture.tone} palette={dark} /></View>
+      <ScrollView nestedScrollEnabled bounces={false} scrollEnabled={head + words + foot > room} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: foot }}>
+        <View onLayout={event => setWords(event.nativeEvent.layout.height)} style={{ paddingTop: 24, paddingBottom: 14 }}>
           <Veil tone={picture.tone} palette={dark} />
           <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: SIDE, gap: 14 }}>
             <SceneAyat ayat={scene.ayat} color={DRAWN_ART.onDark} center zoom={SCENE_ZOOM} />
@@ -54,7 +56,8 @@ function ScenePage({ slug, scene, books, room, onWord }: { slug: string; scene: 
   );
 }
 
-export default function ProphetScenes({ prophet, story: { scenes }, start }: { prophet: Prophet; story: ToldStory; start: number }) {
+export default function ProphetScenes({ prophet, story, start }: { prophet: Prophet; story: ToldStory; start: number }) {
+  const { scenes } = story;
   const insets = useSafeAreaInsets();
   const [at, setAt] = useState(Math.max(0, Math.min(scenes.length - 1, start)));
   const [open, setOpen] = useState(false);
@@ -63,17 +66,20 @@ export default function ProphetScenes({ prophet, story: { scenes }, start }: { p
   const top = insets.top + HEAD;
   const bottom = insets.bottom + FOOT;
   const { slug } = prophet;
+  const { from, to } = chapterAt(story, at);
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: DRAWN_ART.black }}>
         <Pager vertical data={scenes} index={at} onIndex={setAt} keyOf={sceneName} renderPage={(scene, { height }) => <ScenePage slug={slug} scene={scene} books={scene === scenes.at(-1) ? meaningSources(scenes.flatMap(meaningsOf)) : []} room={height} onWord={setWord} />} />
         <View style={{ position: 'absolute', top: insets.top + 4, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <StandardButton kind="close" label="إغلاق" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo(prophetWay(slug)))} />
-          <Text style={{ color: DRAWN_ART.onDark, fontSize: 16 }}>{prophetName(prophet)}</Text>
+          <Text style={{ color: DRAWN_ART.onDark, fontSize: 16 }}>{pageName(prophet)}</Text>
         </View>
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top, bottom, justifyContent: 'center' }}>
-          <StepDots column backed room={height - top - bottom} names={scenes.map(sceneTitle)} at={at} onPick={setAt} palette={DOTS} />
-        </View>
+        {to - from > 1 ? (
+          <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top, bottom, justifyContent: 'center' }}>
+            <StepDots column backed room={height - top - bottom} names={scenes.slice(from, to).map(sceneTitle)} at={at - from} onPick={step => setAt(from + step)} palette={DOTS} />
+          </View>
+        ) : null}
         {scenes[at].explain.length || scenes[at].others.length ? (
           <View style={{ position: 'absolute', bottom: insets.bottom + 24, alignSelf: 'center' }}>
             <Button variant="primary" big label={explainName(scenes[at])} onPress={() => setOpen(true)} />

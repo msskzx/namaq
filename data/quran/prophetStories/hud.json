@@ -40,6 +40,12 @@
           "from": 124,
           "to": 126,
           "page": 285
+        },
+        {
+          "surah": 89,
+          "from": 6,
+          "to": 8,
+          "page": 282
         }
       ],
       "picture": {
@@ -95,7 +101,12 @@
           "last": "ولا ما تعتقدون"
         }
       ],
-      "others": [],
+      "others": [
+        {
+          "surah": 7,
+          "from": 68
+        }
+      ],
       "picture": null
     },
     {
@@ -152,7 +163,12 @@
           ]
         }
       ],
-      "others": [],
+      "others": [
+        {
+          "surah": 11,
+          "from": 53
+        }
+      ],
       "picture": null
     },
     {
@@ -216,7 +232,20 @@
           ]
         }
       ],
-      "others": [],
+      "others": [
+        {
+          "surah": 26,
+          "from": 129,
+          "to": 135,
+          "page": 292
+        },
+        {
+          "surah": 89,
+          "from": 6,
+          "to": 8,
+          "page": 292
+        }
+      ],
       "picture": {
         "words": "بكل مكان مرتفع بناء عظيما هائلا",
         "draws": "a huge building alone on a high place above the dunes; its shape is imagined"
@@ -287,7 +316,14 @@
       "others": [
         {
           "surah": 11,
-          "from": 58
+          "from": 58,
+          "to": 60
+        },
+        {
+          "surah": 26,
+          "from": 139,
+          "to": 140,
+          "page": 294
         }
       ],
       "picture": null

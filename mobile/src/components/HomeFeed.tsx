@@ -178,7 +178,7 @@ import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran
 import { momentItem, nameItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
 import { STORY_GROUPS } from '@shared/quran/prophets/storyGroup';
-import { toldStory } from '@shared/quran/prophets/told';
+import { toldPage } from '@shared/quran/prophets/told';
 import { check, DEFAULT_LIST, DEFAULT_SOLO, isCompare, isTree, pick, questionState, reveal, startSolo, typeAnswer, type SoloQuestion, type SoloRun } from '@/lib/quiz';
 import { readAyah } from '@/lib/openReader';
 import QuizChoice, { QuizPrompt } from './QuizChoice';
@@ -430,7 +430,7 @@ function openAnswer(question: SoloQuestion) {
     return openIntent({ tab: 'compare', lead: Number(a.split(':')[0]), other: Number(b.split(':')[0]), ayat: [a, b] });
   }
   if (question.map) return goTo({ pathname: '/atlas', params: { place: question.correctAnswer, ...askedNow() } });
-  if (question.family === PROPHET_STORY && toldStory(question.correctAnswer)) return openProphetStory(question.correctAnswer);
+  if (question.family === PROPHET_STORY && toldPage(question.correctAnswer)) return openProphetStory(question.correctAnswer);
   const look = question.look;
   switch (look?.view) {
     case 'person': return person(look.slug);

@@ -1,0 +1,49 @@
+{
+  "style": "risograph",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 21,
+        "from": 85,
+        "to": 86
+      },
+      "title": [
+        2,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 516,
+          "first": "فالظاهر من ذكره في القرآن",
+          "last": "وهذا هو المشهور"
+        }
+      ],
+      "others": [
+        {
+          "surah": 38,
+          "from": 45,
+          "to": 48
+        }
+      ],
+      "picture": null
+    }
+  ],
+  "places": [
+    {
+      "surah": 21,
+      "from": 85,
+      "to": 86,
+      "vol": 1,
+      "page": 516
+    },
+    {
+      "surah": 38,
+      "from": 45,
+      "to": 48,
+      "vol": 1,
+      "page": 516
+    }
+  ],
+  "hadith": []
+}

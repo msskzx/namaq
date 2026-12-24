@@ -1,0 +1,526 @@
+{
+  "style": "stone relief",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 73,
+        "words": [
+          0,
+          13
+        ]
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 304,
+          "first": "وكانوا عربا من العاربة",
+          "last": "الحجاز وتبوك"
+        },
+        {
+          "vol": 1,
+          "page": 304,
+          "first": "فدعاهم إلى عبادة الله",
+          "last": "ولا يشركوا به شيئا"
+        }
+      ],
+      "others": [
+        {
+          "surah": 11,
+          "from": 61
+        },
+        {
+          "surah": 26,
+          "from": 142,
+          "to": 144
+        },
+        {
+          "surah": 27,
+          "from": 45
+        }
+      ],
+      "picture": {
+        "words": "الحجر الذي بين الحجاز وتبوك",
+        "draws": "the rock mountains of al-Hijr, nothing built yet; the light is imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 74
+      },
+      "title": [
+        7,
+        17
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 308,
+          "first": "إنما جعلكم خلفاء من بعدهم",
+          "last": "بخلاف عملهم"
+        },
+        {
+          "vol": 1,
+          "page": 308,
+          "first": "وأباح لكم هذه الأرض",
+          "last": "وإتقانها وإحكامها"
+        }
+      ],
+      "others": [
+        {
+          "surah": 26,
+          "from": 149,
+          "to": 152,
+          "page": 309
+        },
+        {
+          "surah": 15,
+          "from": 82,
+          "page": 305
+        },
+        {
+          "surah": 89,
+          "from": 9,
+          "page": 287
+        }
+      ],
+      "picture": {
+        "words": "وتنحتون الجبال بيوتا",
+        "draws": "houses cut into a rugged cliff: doorways, windows and steps, all part of the rock; the shape of the houses is imagined, not the later tombs that stand at al-Hijr"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 26,
+        "from": 146,
+        "to": 148
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 309,
+          "first": "متراكم كثير حسن",
+          "last": "ناضج"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "ونخل طلعها هضيم",
+        "draws": "palms heavy with fruit clusters, a spring and crops at the foot of the mountains; how the place is laid out is imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 62
+      },
+      "title": [
+        2,
+        8
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 309,
+          "first": "قد كنا نرجو أن يكون",
+          "last": "الآباء والأجداد"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 63
+      },
+      "title": [
+        2,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 309,
+          "first": "وهذا تلطف منه لهم",
+          "last": "إلى الخير"
+        },
+        {
+          "vol": 1,
+          "page": 309,
+          "first": "فما ظنكم إن كان الأمر",
+          "last": "ولا ينصرني"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 26,
+        "from": 154
+      },
+      "title": [
+        5,
+        11
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 310,
+          "first": "سألوا منه أن يأتيهم",
+          "last": "ما جاءهم به",
+          "print": [
+            [
+              "سَأَلُوا مِنْهُ",
+              "سَأَلُوهُ"
+            ]
+          ]
+        }
+      ],
+      "others": [
+        {
+          "surah": 26,
+          "from": 153
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 26,
+        "from": 155,
+        "to": 156
+      },
+      "title": [
+        1,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 312,
+          "first": "فاتفق الحال على أن تبقى",
+          "last": "في يومهم لغدهم",
+          "print": [
+            [
+              "وَتَرِدُ",
+              "وَتَرِدَ"
+            ]
+          ]
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 73,
+          "words": [
+            13,
+            34
+          ],
+          "page": 310
+        },
+        {
+          "surah": 11,
+          "from": 64
+        },
+        {
+          "surah": 17,
+          "from": 59
+        },
+        {
+          "surah": 54,
+          "from": 27,
+          "to": 28
+        }
+      ],
+      "picture": {
+        "words": "ماء البئر",
+        "draws": "the well in the rock, full of water, nobody and no animal near it; its shape and rim are imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 77
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 312,
+          "first": "فلما طال عليهم الحال",
+          "last": "وزين لهم الشيطان أعمالهم"
+        }
+      ],
+      "others": [
+        {
+          "surah": 54,
+          "from": 29,
+          "to": 30,
+          "page": 314
+        },
+        {
+          "surah": 91,
+          "from": 12,
+          "to": 15,
+          "page": 314
+        },
+        {
+          "surah": 26,
+          "from": 157,
+          "page": 306
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 65
+      },
+      "title": [
+        2,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 315,
+          "first": "غير يومهم ذلك",
+          "last": "الوعد الأكيد"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 27,
+        "from": 49,
+        "to": 50
+      },
+      "title": [
+        1,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 315,
+          "first": "لنكبسنه في داره",
+          "last": "أولياؤه بدمه"
+        }
+      ],
+      "others": [
+        {
+          "surah": 27,
+          "from": 48,
+          "page": 313
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 66,
+        "to": 68
+      },
+      "title": [
+        3,
+        10
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 316,
+          "first": "جاءتهم صيحة من السماء",
+          "last": "جثثا لا أرواح فيها"
+        },
+        {
+          "vol": 1,
+          "page": 317,
+          "first": "لم يقيموا فيها",
+          "last": "ورزق وغناء"
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 78
+        },
+        {
+          "surah": 27,
+          "from": 51,
+          "to": 53
+        },
+        {
+          "surah": 54,
+          "from": 31,
+          "page": 307
+        },
+        {
+          "surah": 15,
+          "from": 83,
+          "to": 84,
+          "page": 305
+        },
+        {
+          "surah": 41,
+          "from": 17,
+          "to": 18,
+          "page": 307
+        },
+        {
+          "surah": 26,
+          "from": 158,
+          "page": 306
+        },
+        {
+          "surah": 53,
+          "from": 51,
+          "page": 286
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 79
+      },
+      "title": [
+        0,
+        10
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 319,
+          "first": "إخبار عن صالح",
+          "last": "عن محلتهم إلى غيرها"
+        },
+        {
+          "vol": 1,
+          "page": 319,
+          "first": "جهدت في هدايتكم",
+          "last": "وفعلي ونيتي"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "عن محلتهم",
+        "draws": "the same carved houses seen from far away, empty, one path-less valley between; the place is imagined"
+      }
+    }
+  ],
+  "places": [
+    {
+      "surah": 7,
+      "from": 73,
+      "to": 79,
+      "vol": 1,
+      "page": 304
+    },
+    {
+      "surah": 11,
+      "from": 61,
+      "to": 68,
+      "vol": 1,
+      "page": 305
+    },
+    {
+      "surah": 14,
+      "from": 9,
+      "vol": 1,
+      "page": 308
+    },
+    {
+      "surah": 15,
+      "from": 80,
+      "to": 84,
+      "vol": 1,
+      "page": 305
+    },
+    {
+      "surah": 17,
+      "from": 59,
+      "vol": 1,
+      "page": 305
+    },
+    {
+      "surah": 26,
+      "from": 141,
+      "to": 159,
+      "vol": 1,
+      "page": 306
+    },
+    {
+      "surah": 27,
+      "from": 45,
+      "to": 53,
+      "vol": 1,
+      "page": 306
+    },
+    {
+      "surah": 41,
+      "from": 17,
+      "to": 18,
+      "vol": 1,
+      "page": 307
+    },
+    {
+      "surah": 53,
+      "from": 51,
+      "vol": 1,
+      "page": 286
+    },
+    {
+      "surah": 54,
+      "from": 23,
+      "to": 32,
+      "vol": 1,
+      "page": 307
+    },
+    {
+      "surah": 89,
+      "from": 9,
+      "vol": 1,
+      "page": 287
+    },
+    {
+      "surah": 91,
+      "from": 11,
+      "to": 15,
+      "vol": 1,
+      "page": 307
+    }
+  ],
+  "hadith": [
+    {
+      "number": 3377,
+      "page": 148
+    },
+    {
+      "number": 3379,
+      "page": 149
+    },
+    {
+      "number": 3380,
+      "page": 149
+    }
+  ]
+}
