@@ -52,6 +52,7 @@ export function nasabQuestion(a: AppPerson, b: AppPerson, people: AppPerson[]): 
     correctAnswer: answer,
     note: { label: 'النسبان', text: `${chainOf(a, la, at.a)}\n${chainOf(b, lb, at.b)}` },
     sources: uniqueSources([...stepSources(tie), ...[a, b].flatMap(p => (p.fullName ? pageSources(p.fullName.refs, { text: p.fullName.text }) : []))]),
+    drawing: { kind: 'meet', people: [a.slug, b.slug] },
     look: { view: 'nasab', slugs: [a.slug, b.slug], mark: true },
     evidence: { claimKeys: [] },
   };

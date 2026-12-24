@@ -6,18 +6,24 @@
 flowchart RL
   me["باب من قصص السيرة"]
   style me stroke-width:3px
-  in0(["البحث"]) --> me
-  in1(["القرآن"]) --> me
-  in2(["قصص السيرة"]) --> me
   me -- "صفحة الغزوة" --> out0["الغزوة"]
   me -- "…" --> out1["القصة"]
 ```
 
 ## Ways in
 
+- [الرئيسية](home.md)
+- [الغزوة](battle.md)
+- [سؤال من البحث](quiz-found.md)
+- [عادت إليك](quiz-missed.md)
+- [غرفة الاختبار الجماعي](quiz-party-code.md)
+- [الاختبار](quiz-play.md)
+- [العلم](quiz-science.md)
+- [حياتهم جنبًا إلى جنب](life.md)
 - [البحث](search.md)
-- [القرآن](quran.md)
 - [قصص السيرة](stories.md)
+- [القرآن](quran.md)
+- [صفحة الموضع](place.md)
 
 ## What it opens
 

@@ -42,6 +42,10 @@ node galaxy-loop.mjs --seconds 5 --out test.mp4
 
 The page is a screenshot of the app with the galaxy hidden. Each frame of the galaxy is drawn at its exact time with the app's own shader (`galaxyShader.ts`), the uniforms from `galaxyLook.ts` and the bulge orbits from `shared/scenes/galaxy.ts`, on the app's CanvasKit in Chromium, then laid over the page. The time is never rounded: frame `i` is at `i / 30` s, times the app's `TIME_SCALE`. The script films one second more than the loop and fades that last second into the first, so the end meets the start.
 
+## Story and ayat videos
+
+`stories/` films hadith stories and ayat, drawn for social media only. See [its README](stories/README.md).
+
 ## The Umar scene
 
 `umar.mjs` films the Umar ibn al-Khattab scene (`/scene?id=umar&film=1`) into a 1080×1920 MP4 at `video/out/umar-scene.mp4`, with the owner's recording as its sound.
@@ -55,3 +59,18 @@ node umar.mjs --encode-only            # makes the MP4 again from the last filmi
 ```
 
 In film mode the scene runs on its own clock, from the first animation frame, at the recording's time. The script holds every animation frame until it asks for one, so the clock starts with the first filmed frame, and it hides the app's opening screen. The sound is the recording as it was spoken, from `RECORDING_START` (`shared/scenes/umar.ts`), padded with silence under the closing logo frame. `--stills 5,8,12` saves only those moments to `video/out/stills/`, and `--base http://localhost:8081` films the app Metro is serving instead of a fresh web build. `--grid` draws the scene's layout grid over every frame (the app shows it at `/scene?id=umar&grid=1`).
+
+## The moving logo
+
+`logo/` draws the logo as a sea: blue waves rise over the frame, a breaker curls, the nib drops in behind it, and the water closes so that only the logo is left, with «نمّق» and the slogan. It is 5.5 seconds, with synthesised water sound, for the end of any video.
+
+```bash
+cd video/logo
+node film.mjs tall             # 1080×1920, video/out/logo-sea-tall.mp4; also square (1080×1080) and wide (1920×1080)
+node film.mjs tall clear       # a ProRes 4444 .mov that starts see-through, to lay over the last seconds of a video
+node film.mjs tall --social    # 2 seconds, for videos shared on social media; works with clear too
+node film.mjs tall --short     # 3 seconds, for other videos
+node film.mjs tall stills 1,2  # only those seconds, as PNGs in video/.work/logo/
+```
+
+The first wave needs about 0.7 seconds to cover the picture under the clear version (0.3 in the short cut, 0.2 in the social one). `drawLogoSea(ctx, { width, height, t, font, clear })` in `sea.ts` draws any moment on a canvas, so another film can draw it itself. The nib comes from the app's `nibMark.ts`. The growing wave in `geometry.ts` is the same curve as its `WAVE`, so a change to the logo's wave has to be made in both.

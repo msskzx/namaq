@@ -4,7 +4,7 @@ import type { KashshafData } from './quran/kashshaf';
 import { aimWords, type BookEntry, type PageBreak, type ReaderBookId } from './bookReader';
 
 // see docs/plans/book-reader.md
-export const READER_BOOKS: ReaderBookId[] = ['sadi', 'ukbari', 'kashshaf', 'iskafi', 'kirmani', 'zubayr', 'siyar', 'itqan'];
+export const READER_BOOKS: ReaderBookId[] = ['sadi', 'ukbari', 'kashshaf', 'iskafi', 'kirmani', 'zubayr', 'siyar', 'itqan', 'gharib', 'mufradat'];
 export const isReaderBook = (value: unknown): value is ReaderBookId => READER_BOOKS.includes(value as ReaderBookId);
 
 export const kashshafEntries = (data: KashshafData): BookEntry[] => data.entries.map(([surah, from, to, , , , text]) => ({ surah, from, to, text }));
@@ -22,7 +22,7 @@ export const siyarVolumeName = (part: number) => SIYAR_VOLUMES[part] ?? `ج ${nu
 export const siyarPlace = (volume: number, page: number) => `${volume}:${page}`;
 
 const QURANPEDIA: Partial<Record<ReaderBookId, number>> = { sadi: 3, kashshaf: 346, ukbari: 309 };
-const SHAMELA: Partial<Record<ReaderBookId, number>> = { kirmani: 3580, iskafi: 1340, zubayr: 1419, siyar: 10906, itqan: 11728 };
+const SHAMELA: Partial<Record<ReaderBookId, number>> = { kirmani: 3580, iskafi: 1340, zubayr: 1419, siyar: 10906, itqan: 11728, gharib: 3259, mufradat: 23636 };
 export const quranpediaPage = (book: ReaderBookId, part: number, page: number) =>
   SHAMELA[book] ? `https://shamela.ws/book/${SHAMELA[book]}` : `https://quranpedia.net/book/${QURANPEDIA[book]}/${part}/${page}`;
 

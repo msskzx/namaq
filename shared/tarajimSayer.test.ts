@@ -1,5 +1,6 @@
+import { allPeople } from './peopleDirectory';
 import { describe, expect, it } from 'vitest';
-import { namePieces, onePerHadith, saidBy, virtueGroups, type PersonFact } from './tarajim';
+import { namePieces, onePerHadith, saidBy, virtueGroups, virtueReports, type PersonFact } from './tarajim';
 
 const fact = (by: string[], more: Partial<PersonFact> = {}) => ({ id: 'x', text: 'x', refs: [], by, ...more }) as PersonFact;
 
@@ -58,6 +59,30 @@ describe('virtues from one Sahih hadith', () => {
       { fact: fact(['رسول الله ﷺ'], { text: 'خوخة', sahih: [route('٣')] }), at: 1 },
     ];
     expect(onePerHadith(items).map(item => item.at)).toEqual([0, 1]);
+  });
+});
+
+describe('virtues as separate reports', () => {
+  it('joins the two Sahihs\' wordings of what al-Dhahabi tells once, and keeps every virtue in some report', () => {
+    const sahih = (book: 'bukhari' | 'muslim', n: number) => [{ book, n }] as NonNullable<PersonFact['sahih']>;
+    const isnad = 'مالك، عن أبي النضر، أن رسول الله ﷺ جلس على المنبر فقال:';
+    const refs = [{ volume: 3, page: '10' }];
+    const told = { isnad, refs };
+    const facts = [
+      fact([], { text: 'أول من آمن' }),
+      fact(['رسول الله ﷺ'], { text: 'أمن الناس', sahih: sahih('bukhari', 3654), ...told }),
+      fact(['رسول الله ﷺ'], { text: 'خليلا', sahih: sahih('muslim', 2382), refs, isnad: `${isnad} إن أمن الناس` }),
+      fact(['رسول الله ﷺ'], { text: 'خوخة', sahih: sahih('muslim', 2382), ...told }),
+      fact(['رسول الله ﷺ'], { text: 'صاحبي', sahih: sahih('bukhari', 4640), isnad, refs: [{ volume: 3, page: '13' }] }),
+      fact(['رسول الله ﷺ'], { text: 'فأتي أبا بكر', sahih: sahih('bukhari', 7360) }),
+    ];
+    expect(virtueReports(facts).map(({ versions }) => versions.map(({ text }) => text)))
+      .toEqual([['أمن الناس', 'خليلا'], ['صاحبي'], ['فأتي أبا بكر'], ['أول من آمن']]);
+  });
+
+  it('finds such a pair in the book itself, and only of one hadith each', () => {
+    const joined = allPeople().flatMap(person => virtueReports(person.virtues).filter(({ versions }) => versions.length > 1).map(({ versions }) => versions.map(({ sahih }) => `${sahih![0].book} ${sahih![0].n}`)));
+    expect(joined).toEqual([['bukhari 3654', 'muslim 2382']]);
   });
 });
 

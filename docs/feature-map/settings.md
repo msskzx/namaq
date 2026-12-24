@@ -22,11 +22,11 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SettingsList` | اعرض الترحيب من جديد | [الرئيسية](home.md) | [components/Settings.tsx:69](../../mobile/src/components/Settings.tsx#L69) |
-| `LINKS` | عن نمق | [عن نمق](about.md) | [components/Settings.tsx:62](../../mobile/src/components/Settings.tsx#L62) |
-|  | المصادر والتراخيص | [المصادر والتراخيص](attributions.md) | [components/Settings.tsx:63](../../mobile/src/components/Settings.tsx#L63) |
-|  | سياسة الخصوصية | [سياسة الخصوصية](privacy.md) | [components/Settings.tsx:64](../../mobile/src/components/Settings.tsx#L64) |
-|  | زمن الفتح | [زمن الفتح](startup.md) | [components/Settings.tsx:65](../../mobile/src/components/Settings.tsx#L65) |
+| `SettingsList` | اعرض الترحيب من جديد | [الرئيسية](home.md) | [components/Settings.tsx:71](../../mobile/src/components/Settings.tsx#L71) |
+| `LINKS` | عن نمق | [عن نمق](about.md) | [components/Settings.tsx:63](../../mobile/src/components/Settings.tsx#L63) |
+|  | المصادر والتراخيص | [المصادر والتراخيص](attributions.md) | [components/Settings.tsx:64](../../mobile/src/components/Settings.tsx#L64) |
+|  | سياسة الخصوصية | [سياسة الخصوصية](privacy.md) | [components/Settings.tsx:65](../../mobile/src/components/Settings.tsx#L65) |
+|  | زمن الفتح | [زمن الفتح](startup.md) | [components/Settings.tsx:66](../../mobile/src/components/Settings.tsx#L66) |
 | `SettingsScreen` | (back) | [الرئيسية](home.md) | [screens/settings.tsx:18](../../mobile/src/screens/settings.tsx#L18) |
 
 ## Sheets

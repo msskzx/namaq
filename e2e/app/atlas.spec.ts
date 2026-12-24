@@ -86,6 +86,10 @@ test('a tap on the map shows the map alone with its year, and the year pill brin
   await expect(pickedStop(page, 'السنة ٨')).toBeVisible();
   const map = page.getByRole('img', { name: /^خريطة: / });
   const { width, height } = page.viewportSize()!;
+  await page.waitForFunction(([x, y]) => {
+    for (let at = document.elementFromPoint(x, y); at; at = at.parentElement) if (getComputedStyle(at).touchAction === 'none') return true;
+    return false;
+  }, [width * 0.7, height * 0.62]);
   await page.mouse.click(width * 0.7, height * 0.62);
   const pill = page.getByRole('button', { name: 'السنة ٨، أظهر الأدوات' });
   await expect(pill).toBeVisible();

@@ -1,4 +1,5 @@
-import { expect, open, openSource, shown, tab, tapOutside, test, loose, named } from './fixtures';
+import type { Page } from '@playwright/test';
+import { drag, expect, open, openSource, shown, tab, tapOutside, test, loose, named } from './fixtures';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { openContent, people } from '../phoneContent';
 import { laqabFacts, type NameFact } from '../../shared/tarajimNames';
@@ -163,7 +164,7 @@ test('the ring names a child without the father in the middle', async ({ page })
 test('between opens on people, not on its search', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
-  await page.getByRole('link', { name: 'بين عدة أشخاص' }).click();
+  await page.getByRole('link', { name: 'شبكة الصلات' }).click();
   await expect(page.getByRole('button', { name: /^عائشة/ }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: loose(/^حفصة/) }).first()).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -315,11 +316,31 @@ test('a timeline event shows the account dating the event separately from the pe
   await expect(page.getByText('تُفهم السنة من سياق الرواية.')).toHaveCount(0);
 });
 
-test('his life beside another\'s puts what they shared on one row', async ({ page }) => {
+test('his life beside another\'s shows what they shared once, and folds the rest of a year under the one it belongs to', async ({ page }) => {
   await open(page, '/life?slugs=az-zubayr-ibn-al-awwam,abu-bakr-as-siddiq');
-  // Both were at Badr: one box each, side by side; only al-Zubayr at the Camel.
-  await expect(page.getByRole('link', { name: 'غزوة بدر' })).toHaveCount(2);
-  await expect(page.getByRole('link', { name: 'معركة الجمل' })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'غزوة بدر' })).toHaveCount(1);
+  const camel = page.getByRole('link', { name: 'معركة الجمل' });
+  await expect(camel).toHaveCount(0);
+  const hisYear = page.getByRole('button', { name: /الزُّبَيْرُ/, expanded: false }).last();
+  await hisYear.scrollIntoViewIfNeeded();
+  await hisYear.click();
+  await expect(camel).toBeVisible();
+  await page.getByRole('link', { name: 'غزوة بدر' }).click();
+  await expect(page).toHaveURL(/\/battle\?slug=badr$/);
+});
+
+// Owner's phone, 2026-12-24: beside a card with rows, a card without them ran down over the next year. iOS stretches a card that
+// grows to the height of the whole wrapping row, which the browser doesn't, so this reads the style and not the height.
+test('a card with no rows on the shared lives page keeps its own height', async ({ page }) => {
+  await open(page, '/life');
+  const lone = page.getByRole('link', { name: 'أبو بكر يدفع عقبة عن النبي ﷺ' });
+  await expect(lone).toBeVisible();
+  await expect(lone).toHaveCSS('flex-grow', '0');
+});
+
+test('a disputed event beside another life says so, though it is the only one of its year', async ({ page }) => {
+  await open(page, '/life?slugs=aban-ibn-said,abu-masud-al-badri');
+  await expect(page.getByRole('link', { name: 'غزوة بدر (على خلاف)' })).toBeVisible();
 });
 
 // A long life stays short on the person page (owner, 2026-11-23: the Prophet's ﷺ is long): the year ruler shows one year at a
@@ -526,4 +547,74 @@ test('the words of a person\'s card open what the button under them opens: a Sah
   await open(page, '/person-ayat?slug=saad-ibn-abi-waqqas&at=8%3A1');
   await words('ٱلۡأَنفَالِ').click();
   await expect(page).toHaveURL(/\/ayah\?key=8(%3A|:)1/);
+});
+
+test('his virtues page gives each report a card, and one hadith in both Sahihs one card with a tab for each', async ({ page }) => {
+  await open(page, '/virtues?slug=abu-bakr-as-siddiq');
+  const wordings = page.getByRole('tablist', { name: 'رواية الحديث' });
+  await expect(wordings).toHaveCount(1);
+  const muslims = page.getByText(loose(/لا تبقين في المسجد خوخة إلا خوخة أبي بكر/));
+  await expect(muslims).toHaveCount(0);
+  await wordings.getByRole('tab', { name: 'مسلم ٢٣٨٢' }).click();
+  await expect(muslims).toBeVisible();
+  await page.getByRole('link', { name: 'افتح صحيح البخاري (٧٣٦٠)' }).click();
+  await expect(page).toHaveURL(/\/hadith-sahih\?book=bukhari&n=7360$/);
+});
+
+// The relations drawing as a video (owner, 2026-12-23): people come in as they were added, the Prophet ﷺ first, unless the
+// reader drags them into another order; every name stays inside the band the platforms leave clear.
+type TiesFilmed = { safe: { left: number; right: number; top: number; bottom: number }; source: string; steps: { name: string; left: number; right: number; top: number; bottom: number }[][]; words: { left: number; right: number; top: number; bottom: number }[][][] };
+async function tiesFilmed(page: Page): Promise<TiesFilmed> {
+  await expect.poll(() => page.frames().length).toBeGreaterThan(1);
+  const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
+  await expect.poll(() => recorder.evaluate(() => typeof (window as unknown as { filmed?: unknown }).filmed), { timeout: 20_000 }).toBe('object');
+  return recorder.evaluate(() => (window as unknown as { filmed: TiesFilmed }).filmed);
+}
+const joining = ({ steps }: TiesFilmed) => steps.map((step, i) => step.map(box => box.name).filter(name => !steps[i - 1]?.some(box => box.name === name)).join());
+
+test('the ties between several people share as a video, in the order they were added or the one asked', async ({ page }) => {
+  await open(page, '/ties?slugs=aisha-bint-abi-bakr,prophet-muhammad,abu-bakr-as-siddiq');
+  await page.getByRole('button', { name: 'شارك الصلة' }).click();
+  await page.getByRole('button', { name: 'شارك كفيديو' }).click();
+  await expect(page.getByRole('progressbar', { name: 'صنع الفيديو' })).toBeVisible({ timeout: 15_000 });
+  const added = await tiesFilmed(page);
+  expect(joining(added)).toEqual([expect.stringMatching(/^رسول الله ﷺ$/), expect.stringMatching(loose(/^عائشة/)), expect.stringMatching(loose(/^أبو بكر/))]);
+  expect(added.source).not.toBe('');
+  for (const box of added.steps.flat()) {
+    expect(box.left).toBeGreaterThanOrEqual(added.safe.left);
+    expect(box.right).toBeLessThanOrEqual(added.safe.right);
+    expect(box.top).toBeGreaterThanOrEqual(added.safe.top);
+    expect(box.bottom).toBeLessThanOrEqual(added.safe.bottom);
+  }
+
+  await page.getByRole('button', { name: 'رتّب ظهور الأشخاص' }).click();
+  const rows = page.getByLabel(/^[٠-٩]+، /);
+  await expect(rows).toHaveCount(2);
+  const last = (await rows.nth(1).boundingBox())!;
+  await drag(page, rows.nth(0), { x: last.x + last.width / 2, y: last.y + last.height / 2 });
+  await expect(rows.nth(0)).toHaveAccessibleName(loose(/أبو بكر/));
+  await page.getByRole('button', { name: 'اصنع الفيديو' }).click();
+  await expect.poll(async () => joining(await tiesFilmed(page))[1]).toMatch(loose(/^أبو بكر/));
+  await expect(page.getByRole('button', { name: 'شارك الفيديو' })).toBeVisible({ timeout: 40_000 });
+});
+
+test('a drawing with more people than the video holds offers to hide those it added by itself', async ({ page }) => {
+  await open(page, '/ties?slugs=prophet-muhammad,aisha-bint-abi-bakr,abu-bakr-as-siddiq,fatimah-bint-muhammad,ali-ibn-abi-talib');
+  await page.getByRole('button', { name: 'شارك الصلة' }).click();
+  await page.getByRole('button', { name: 'شارك كفيديو' }).click();
+  await page.getByRole('button', { name: 'أخفِ من أضافهم الرسم للوصل' }).click();
+  expect((await tiesFilmed(page)).steps.at(-1)).toHaveLength(5);
+});
+
+// Two lines that crossed near their middles put one word over the other, and a father's line read «أخ» (review of #1820).
+test('no word of a tie covers another in the video, where the lines cross', async ({ page }) => {
+  await open(page, '/ties?slugs=yazid-ibn-abi-sufyan,muawiyah-ibn-abi-sufyan,umm-habibah,abu-sufyan-ibn-harb');
+  await page.getByRole('button', { name: 'شارك الصلة' }).click();
+  await page.getByRole('button', { name: 'شارك كفيديو' }).click();
+  const { words } = await tiesFilmed(page);
+  expect(words.at(-1)!.length).toBeGreaterThan(3);
+  for (const ties of words) {
+    const covered = ties.flatMap((tie, i) => ties.slice(i + 1).flatMap(other => tie.flatMap(a => other.filter(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom))));
+    expect(covered).toEqual([]);
+  }
 });

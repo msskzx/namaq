@@ -79,15 +79,15 @@ export function yearQuestion(thing: Dated, pools: Pools, random: Random): Choice
   const found = wrongYears(thing, pools);
   if (!found) return null;
   const { given, gap, years } = found;
-  const right = yearsName(given);
-  const wrong = shuffle(years, random).slice(0, CHOICES - 1).map(year => yearsName(gap ? [year, year + gap] : [year]));
-  const choices = shuffle([right, ...wrong], random);
+  const wrong = shuffle(years, random).slice(0, CHOICES - 1).map(year => (gap ? [year, year + gap] : [year]));
+  const choices = shuffle([given, ...wrong], random);
   return {
     key: `${TARAJIM_LIFE}:${thing.key}`,
     family: TARAJIM_LIFE,
     promptArabic: thing.story ? `في أي سنة كانت ${storyNamed(thing.name)}؟` : `في أي سنة ${was(thing.name)} ${thing.name}؟`,
-    choices: choices.map((label, i) => ({ value: String(i), labelArabic: label })),
-    correctAnswer: String(choices.indexOf(right)),
+    choices: choices.map((each, i) => ({ value: String(i), labelArabic: yearsName(each) })),
+    correctAnswer: String(choices.indexOf(given)),
+    ...(choices.flat().every(year => year > 0) && { drawing: { kind: 'years' as const, years: Object.fromEntries(choices.map((each, i) => [i, each])) } }),
     sources: uniqueSources(thing.sources),
     look: { view: 'person', slug: thing.slug, mark: { life: thing.mark } },
     evidence: { claimKeys: [] },

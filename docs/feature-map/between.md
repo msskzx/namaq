@@ -1,10 +1,10 @@
-# بين عدة أشخاص
+# شبكة الصلات
 
 `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/between.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
-  me["بين عدة أشخاص"]
+  me["شبكة الصلات"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
@@ -17,6 +17,7 @@ flowchart RL
   me -.-> sheet0{{"NameSheet"}}
   me -.-> sheet1{{"PersonPickerSheet"}}
   me -.-> sheet2{{"TieSheet"}}
+  me -.-> sheet3{{"VideoSheet"}}
 ```
 
 ## Ways in
@@ -29,8 +30,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TiesBetween` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/TiesBetween.tsx:80](../../mobile/src/components/TiesBetween.tsx#L80) |
-| `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:182](../../mobile/src/components/TiesChain.tsx#L182) |
+| `TiesBetween` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/TiesBetween.tsx:84](../../mobile/src/components/TiesBetween.tsx#L84) |
+| `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:91](../../mobile/src/components/TiesChain.tsx#L91) |
 | `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:24](../../mobile/src/components/tarajim/NameChips.tsx#L24) |
 | `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:45](../../mobile/src/screens/ties.tsx#L45) |
 |  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:70](../../mobile/src/screens/ties.tsx#L70) |
@@ -42,3 +43,4 @@ flowchart RL
 - `NameSheet`
 - `PersonPickerSheet`
 - `TieSheet`
+- `VideoSheet`

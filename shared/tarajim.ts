@@ -139,6 +139,24 @@ export function onePerHadith<T extends { fact: PersonFact; at: number }>(items: 
   return kept;
 }
 
+export type VirtueReport = { at: number; prophet: boolean; versions: PersonFact[] };
+
+const toldOnce = (a: PersonFact, b: PersonFact) => !!a.isnad && !!b.isnad && (a.isnad.startsWith(b.isnad) || b.isnad.startsWith(a.isnad))
+  && a.refs.some(ref => b.refs.some(other => other.volume === ref.volume && other.page === ref.page));
+
+export function virtueReports(virtues: readonly PersonFact[]): VirtueReport[] {
+  const all = virtueGroups(virtues).flatMap(({ by, items }) => items.map(item => ({ ...item, prophet: by === PROPHET_SAYS })));
+  const alone = all.filter(({ fact }) => !fact.sahih).map(({ fact, at, prophet }) => ({ at, prophet, versions: [fact] }));
+  const sahih: VirtueReport[] = [];
+  for (const { fact, at, prophet } of onePerHadith(all.filter(({ fact }) => fact.sahih))) {
+    const told = sahih.find(({ versions }) => toldOnce(versions[0], fact));
+    if (told) told.versions.push(fact);
+    else sahih.push({ at, prophet, versions: [fact] });
+  }
+  sahih.sort((a, b) => Number(b.prophet) - Number(a.prophet) || a.at - b.at);
+  return [...alone.filter(each => each.prophet), ...sahih, ...alone.filter(each => !each.prophet)];
+}
+
 export const unmarked = (text: string) => text.replace(/[\u064B-\u0652\u0670\u0640]/gu, '');
 
 export function namePieces(text: string, names: readonly string[]): { text: string; name: boolean }[] {
@@ -244,6 +262,8 @@ export function sahihPlace(quote: SahihQuote) {
   const title = sourceById(SAHIH_SOURCE[quote.book])!.title.ar;
   return `${title} (${arabic(quote.n)})`;
 }
+
+export const sahihShort = ({ book, n }: SahihQuote) => `${book === 'bukhari' ? 'البخاري' : 'مسلم'} ${arabic(n)}`;
 
 export const sahihLabel = (fact: PersonFact) => `${sahihPlace(fact.sahih![0])}، وذكره غيره`;
 

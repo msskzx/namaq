@@ -15,9 +15,11 @@ import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { PAGE_GUTTER, usePalette } from '@/lib/theme';
 import { openPerson } from '@/lib/ways';
 import { findPerson, tiesGraph, sentenceName, PROPHET } from '@/lib/tarajim';
-import TiesChain, { DoubtKey, kindColor } from '@/components/TiesChain';
+import TiesChain, { DoubtKey } from '@/components/TiesChain';
+import { kindColor } from '@/lib/tieColours';
 import { Group } from '@/components/FilterFields';
 import Toggle from '@/ui/Toggle';
+import TiesVideo from '@/components/TiesVideo';
 import { Credit } from '@/components/Credit';
 
 const ABU_BAKR = 'abu-bakr-as-siddiq';
@@ -49,11 +51,13 @@ export function TiesBetween({ picked }: { picked: string[] }) {
   const [on, setOn] = useState<string[]>(FAMILY);
   const [hop, setHop] = useState(true);
   const [filtering, setFiltering] = useState(false);
+  const [filming, setFilming] = useState(false);
   const companions = on.includes('الصحبة');
   const filtered = !hop || FAMILY.some(label => !on.includes(label));
   const kinds = useMemo(() => SHOWN.filter(group => on.includes(group.label)).flatMap(group => group.kinds), [on]);
   const [lit, setLit] = useState<string[]>([]);
-  const { nodes, steps, apart } = useMemo(() => joinAll(tiesGraph(), picked, { kinds, hop }), [picked, kinds, hop]);
+  const options = useMemo(() => ({ kinds, hop }), [kinds, hop]);
+  const { nodes, steps, apart } = useMemo(() => joinAll(tiesGraph(), picked, options), [picked, options]);
   const drawn = useMemo(() => nodes.filter(node => !apart.includes(node)), [nodes, apart]);
   const companionsJoin = useMemo(() => !companions && apart.length > 0 && joinAll(tiesGraph(), picked, { kinds: [...kinds, 'companion', 'accompanied'], hop }).apart.length < apart.length, [picked, companions, apart, kinds, hop]);
   const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || (tiesGraph().ties.get(b)?.length ?? 0) - (tiesGraph().ties.get(a)?.length ?? 0) || a.localeCompare(b))[0];
@@ -78,7 +82,7 @@ export function TiesBetween({ picked }: { picked: string[] }) {
           {clauses.length > 0 && <CardWithRow uncapped="home" palette={palette} bleed={shown === 'drawing'} row={<>
             <IconButton name="الصلات" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />
             {one && shown === 'drawing' && <IconButton name={tiesGraph().nodes.get(one)!.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={`افتح ترجمة ${plain(one)}`} onPress={() => openPerson(one)} />}
-            <CardShare label="شارك الصلة" head={<ShareHead title={picked.map(plain).join(' و')} sub="الصلة بينهم" palette={palette} />} palette={palette}>
+            <CardShare label="شارك الصلة" onVideo={() => setFilming(true)} head={<ShareHead title={picked.map(plain).join(' و')} sub="الصلة بينهم" palette={palette} />} palette={palette}>
               {clauses.map((clause, i) => <Text key={i} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{clause}.</Text>)}
             </CardShare>
           </>}>
@@ -89,6 +93,7 @@ export function TiesBetween({ picked }: { picked: string[] }) {
             <Credit facts={steps.flatMap(step => (step.via ? [step.link, step.via] : [step.link]))} palette={palette} quotes />
           </CardWithRow>}
         </>}
+      {filming && <TiesVideo picked={picked.filter(slug => !apart.includes(slug))} options={options} onClose={() => setFilming(false)} palette={palette} />}
       <Sheet open={filtering} onClose={() => setFiltering(false)} palette={palette} title="الصلات التي تظهر">
         <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 16 }}>
           <Group title="اعرض" palette={palette}>

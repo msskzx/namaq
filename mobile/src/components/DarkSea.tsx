@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue, withDelay, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Pause, Play, Send, Volume2, VolumeX } from 'lucide-react-native';
+import { Pause, Play, Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
 import { DARK_SEA_KEY, DARK_SEA_STEPS, DARK_SEA_TEASER, darkSeaSources, darkSeaTitle, darkSeaWords, type SceneSaying, type SceneWord } from '@shared/quran/scenes/darkSea';
@@ -23,10 +23,12 @@ import { shareCard } from '@/lib/shareImage';
 import { listen, stopListening, useHeardShare, useListening } from '@/lib/listen';
 import { dark, ForcePalette, PAGE_GUTTER, SEA_ART, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, type WordLook } from './quran/text/AyahFlow';
+import Pinned from './scenes/Pinned';
 import SeaArt from './scenes/SeaArt';
 import { ambience, LOOK, NIGHT_STEP } from './scenes/seaShots';
 import { useAmbience } from '@/lib/hooks/useAmbience';
 import { sceneSounds } from '@/lib/settings';
+import SoundButton from './scenes/SoundButton';
 import SeaCover, { useSceneWords } from './scenes/SeaCover';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -83,22 +85,6 @@ function Words({ words, glow }: { words: SceneWord[]; glow: boolean }) {
     <AyahFlow menu={DARK_SEA_KEY} color={SEA_ART.gold} center style={{ alignSelf: 'stretch' }}>
       {words.map((word, i) => <AyahWords key={i} look={glow ? GLOW : undefined}>{`${i ? ' ' : ''}${word.text}`}</AyahWords>)}
     </AyahFlow>
-  );
-}
-
-function Pinned({ index, here, scroll, height, children }: { index: number; here: boolean; scroll: SharedValue<number>; height: number;
-  children: React.ReactNode }) {
-  const style = useAnimatedStyle(() => {
-    const at = Math.min(scroll.get(), LAST * height);
-    return { opacity: clamp(1 - Math.abs(at / height - index) * 2.5) };
-  });
-  return (
-    <View style={{ height }}>
-      <Animated.View style={[{ height }, style]} pointerEvents={here ? 'box-none' : 'none'} aria-hidden={!here}
-        accessibilityElementsHidden={!here} importantForAccessibility={here ? 'auto' : 'no-hide-descendants'}>
-        {children}
-      </Animated.View>
-    </View>
   );
 }
 
@@ -168,11 +154,6 @@ function SeaSoundForFilm({ look }: { look: SharedValue<number> }) {
   return null;
 }
 
-function SoundButton() {
-  const [on, set] = sceneSounds.use();
-  return <IconButton name="المؤثرات" Icon={on ? Volume2 : VolumeX} on={on} label={on ? 'أطفئ صوت الريح والموج' : 'شغّل صوت الريح والموج'} onPress={() => set(!on)} />;
-}
-
 function FollowRecitation({ overview }: { overview: SharedValue<number> }) {
   const reciting = recitingHere(useListening());
   const heard = useHeardShare();
@@ -227,7 +208,7 @@ export default function DarkSea() {
           {PAGES.map((step, i) => {
             const own = step.phrase ? words.filter(word => word.step === i) : [];
             return (
-              <Pinned key={i} index={i} here={i === page} scroll={scroll} height={height}>
+              <Pinned key={i} index={i} last={LAST} here={i === page} scroll={scroll} height={height}>
                 {i === 0 ? <Overview words={words} name={name} height={height} filming={filming} /> : <Stop index={i} words={own} height={height} night={night} end={end} />}
               </Pinned>
             );
@@ -237,7 +218,7 @@ export default function DarkSea() {
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : openPage('/scenes'))} />
             <View style={{ flex: 1 }} />
-            <SoundButton />
+            <SoundButton of="الريح والموج" />
             <IconButton name="شارك" Icon={Send} label={`شارك ${name}`} onPress={() => shareDarkSea(palette)} />
           </View>
           <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
@@ -249,37 +230,19 @@ export default function DarkSea() {
   );
 }
 
-export function DarkSeaCard({ palette, onPress, cover = false, bleed = false }: { palette: Palette; onPress?: () => void;
-  cover?: boolean; bleed?: boolean }) {
+export function DarkSeaCard({ palette, onPress, bleed = false }: { palette: Palette; onPress?: () => void; bleed?: boolean }) {
   const inside = useInsideCard();
-  const picture = (art: React.ReactNode) => (bleed && inside ? <View>{art}</View> : <Card palette={palette} pad={0} clip bleed={bleed}>{art}</Card>);
-  const side = bleed && inside ? PAGE_GUTTER : 0;
   const title = useSceneWords('sea');
-  const [surah, ayah] = DARK_SEA_KEY.split(':').map(Number);
-  const authors = [...new Set(darkSeaSources().map(source => source.author))].join(' · ');
-  const Icon = FEATURE_ICON.scenes;
-  const body = cover
-    ? <View style={{ gap: 10 }}>
-      {picture(<SeaCover place={darkSeaName()} />)}
-      <View style={{ gap: 4, paddingHorizontal: side }}>
+  const cover = <SeaCover place={darkSeaName()} watch={!!onPress} />;
+  const body = (
+    <View style={{ gap: 10 }}>
+      {bleed && inside ? cover : <Card palette={palette} pad={0} clip bleed={bleed}>{cover}</Card>}
+      <View style={{ gap: 4, paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
         <AyahFlow menu={DARK_SEA_KEY} color={palette.ink}>{title.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}</AyahFlow>
-        <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-          <Text style={{ color: palette.ink }}>{DARK_SEA_TEASER.by}: </Text>«{DARK_SEA_TEASER.text}»
-          <Text style={{ color: palette.muted, fontSize: 14 }}> {DARK_SEA_TEASER.source.book} {DARK_SEA_TEASER.source.at}</Text>
-        </Text>
+        <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{DARK_SEA_TEASER.text}»</Text>
       </View>
     </View>
-    : <View style={{ gap: 10 }}>
-      {picture(<SeaCover thumb place={darkSeaName()} />)}
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingHorizontal: side }}>
-        <Icon size={22} color={palette.ink} style={{ marginTop: 6 }} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <AyahFlow menu={DARK_SEA_KEY} color={palette.ink}>{title.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}</AyahFlow>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`سورة ${surahName(surah)} · الآية ${num(ayah)}`}</Text>
-          <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{authors}</Text>
-        </View>
-      </View>
-    </View>;
+  );
   return onPress
     ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${darkSeaName()}`} style={{ flexDirection: 'column' }}>{body}</TapRow>
     : body;
