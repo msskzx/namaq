@@ -4,7 +4,7 @@ import { overPages, since } from './shots';
 export const STONES = [[120, 1400, 130, 46], [900, 1386, 210, 92], [470, 1452, 96, 38], [290, 1600, 250, 118], [760, 1590, 130, 54], [640, 1770, 330, 140], [40, 1800, 190, 84], [1040, 1720, 150, 76]];
 export const FAR = 1190;
 export const LOW = 1640;
-export const CAMP = { x: 390, y: 1480, r: 240 };
+export const CAMP = { x: 450, y: 1480, r: 240 };
 const STRUCK = [7, 1, 4, 5, 2, 3, 5, 1];
 const BEAT = 0.46;
 const CROSSED = 7;

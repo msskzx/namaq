@@ -110,7 +110,7 @@ const puff = (R, sd, lit, dim, [lx, ly] = [-0.5, -0.72]) => {
   return placed(x.c, -wide / 2, -wide / 2);
 };
 const puffs = (R, sd, lit, dim, light) => ({ puff0: puff(R, sd, lit, dim, light), puff1: puff(R, sd + 1, lit, dim, light), puff2: puff(R, sd + 2, mix(lit, dim, 0.5), mix(dim, BOARD, 0.35), light) });
-const NIGHT = ['#8d95cc', '#363e6c'];
+const NIGHT = ['#b0a3ae', '#473f58'];
 const DAWNING = ['#f2b488', '#7a5c74'];
 const RISEN = ['#ffe2a8', '#a56f5a'];
 const tents = (x, a, b, s, sd, lit) => {
@@ -165,9 +165,16 @@ const LAYERS = {
       dir: 0.02,
       gap: 8.5,
       long: 190,
-      colour: (a, b, k) => mix('#666594', '#3d4678', cl((b - FAR) / 700 + (k - 0.5) * 0.4)),
+      colour: (a, b, k) => mix('#8a7578', '#4c4358', cl((b - FAR) / 700 + (k - 0.5) * 0.4)),
       tone: (a, b) => 0.5 - (b - FAR) / 1500 + 0.12 * Math.sin(b * 0.03 + a * 0.004),
     });
+    for (let i = 0; i < 34; i++) {
+      const u = (i + r()) / 34,
+        [a, b, size] = [r() * W, lerp(1370, 1880, u), lerp(7, 34, u) * (0.6 + r() * 0.7)],
+        P = Array.from({ length: 9 }, (_, k) => [a + Math.cos((k / 9) * TAU) * size * (0.85 + r() * 0.4), b + Math.sin((k / 9) * TAU) * size * (k < 5 ? 0.3 : 0.6 + r() * 0.3)]);
+      scratches(back, P, { sd: 60 + i, dir: 0.6, gap: 5, long: 20, width: 1.8, colour: '#9a8c9a', tone: (u, v) => 0.75 - (v - b + size) / (2 * size) });
+      scratchedEdge(back, P.slice(4), '#9a8c9a', 90 + i, 1.6);
+    }
     return { night: placed(back.c), ...puffs(120, 11, ...NIGHT) };
   },
   sparks() {

@@ -7,7 +7,7 @@ export const adiyat: SceneAssets = {
   coverPage: 3,
   sheets: {
     file: require('../../../../assets/scenes/adiyat.pack') as number,
-    places: { run: [0, 101300], sparks: [101300, 247726], dawn: [349026, 300162], dust: [649188, 286436], midst: [935624, 239048], barren: [1174672, 271906] },
+    places: { run: [0, 102914], sparks: [102914, 245962], dawn: [348876, 300162], dust: [649038, 286436], midst: [935474, 240542], barren: [1176016, 271906] },
   },
   places: places as unknown as SceneAssets['places'],
 };
