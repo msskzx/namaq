@@ -7,7 +7,9 @@ import { usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { findPerson } from '@/lib/tarajim';
+import { scenesOf } from '@/lib/links';
 import { PersonPage } from '@/components/PersonView';
+import SceneLinkCard from '@/components/scenes/SceneLinkCard';
 
 const PAGE_TOP = 16;
 const JUMP_ROOM = 12;
@@ -27,6 +29,7 @@ export default function PersonScreen() {
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + PAGE_TOP, paddingBottom: bottom, gap: 18 }}>
         <PersonPage person={person} palette={palette} onPerson={open => openPerson(open)} jump={y => scroll.current?.scrollTo({ y: Math.max(0, y + PAGE_TOP - JUMP_ROOM), animated: true })} />
+        {scenesOf({ person: slug }).map(id => <SceneLinkCard key={id} id={id} palette={palette} />)}
       </ScrollView>
     </View>
   );
