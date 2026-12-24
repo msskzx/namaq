@@ -15,7 +15,7 @@ export default function TitleSeal({ written, size = SIZE, palette }: { written: 
   const { width, height } = written.length > 2 ? ROOM.three : written.length > 1 ? ROOM.two : ROOM.one;
   const lines = placeLines(titles, written, { top: MIDDLE - height / 2, width, height, largest: LARGEST, gap: LINE_GAP }, MIDDLE);
   return (
-    <Svg width={size} height={size} viewBox={`0 0 ${SIZE} ${SIZE}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg testID="title-seal" width={size} height={size} viewBox={`0 0 ${SIZE} ${SIZE}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Circle cx={MIDDLE} cy={MIDDLE} r={MIDDLE - EDGE} fill="none" stroke={palette.amber} strokeWidth={EDGE} />
       <Circle cx={MIDDLE} cy={MIDDLE} r={MIDDLE - INSET} fill="none" stroke={palette.amber} strokeWidth={0.7} opacity={0.4} />
       {lines.map(({ outline, place }) => <G key={place} transform={place}><Path d={outline} fill={palette.amber} /></G>)}

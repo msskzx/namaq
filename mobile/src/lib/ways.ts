@@ -129,6 +129,7 @@ export const sahihWay = (book: SahihSlug, n: number): Way => ({ pathname: '/hadi
 export const fortyWay = (n: number): Way => ({ pathname: '/hadith-forty', params: { n: String(n) } });
 
 export const openWay = (way: Way) => openInTab(way.pathname, way.params);
+export const openStoryChapter = (name: string) => openInTab('/story-chapter', { name });
 
 export function useWayHref(way: Way): Href | null {
   const [root, tab] = useSegments() as string[];

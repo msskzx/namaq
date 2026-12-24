@@ -6,8 +6,11 @@
 flowchart RL
   me["الغزوة"]
   style me stroke-width:3px
-  me -- "صفحة الموضع" --> out0["صفحة الموضع"]
-  me -- "…" --> out1["الترجمة"]
+  me -- "…" --> out0["باب من قصص السيرة"]
+  me -- "صفحة الموضع" --> out1["صفحة الموضع"]
+  me -- "…" --> out2["الترجمة"]
+  me -.-> sheet0{{"MoreMenu"}}
+  me -.-> sheet1{{"PassageMenu"}}
 ```
 
 ## Ways in
@@ -34,9 +37,11 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `HeadBody` | صفحة الموضع | [صفحة الموضع](place.md) | [components/BattleView.tsx:33](../../mobile/src/components/BattleView.tsx#L33) |
-| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:121](../../mobile/src/components/battles/BattleParts.tsx#L121) |
+| `Ending` | (onPress) | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:147](../../mobile/src/components/BattleView.tsx#L147) |
+| `BattleView` | صفحة الموضع | [صفحة الموضع](place.md) | [components/BattleView.tsx:170](../../mobile/src/components/BattleView.tsx#L170) |
+| `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:181](../../mobile/src/components/battles/BattleParts.tsx#L181) |
 
 ## Sheets
 
-None of its own.
+- `MoreMenu`
+- `PassageMenu`

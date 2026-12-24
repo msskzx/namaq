@@ -9,7 +9,7 @@ import Card from '@/ui/Card';
 import TapRow from '@/ui/TapRow';
 import TreeIcon from '@/components/TreeIcon';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
-import AyahPlace, { PLACE_HEIGHT, PlaceBand } from '@/components/quran/text/AyahPlace';
+import AyahPlace, { PlaceHead } from '@/components/quran/text/AyahPlace';
 import LitAyat from '@/components/quran/text/LitAyat';
 import { HitSet, isSet } from '@/components/SearchSets';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -98,9 +98,7 @@ function HitRow({ hit, palette, onPick }: { hit: RowHit; palette: Palette; onPic
         <Card palette={palette} pad={0} clip accessibilityRole="link" style={{ marginBottom: 8 }} onPress={act(() => (hit.book === 'forty'
           ? goTo({ pathname: '/hadith-forty', params: { n: String(hit.n) } })
           : hit.n ? openSahih(hit.book, hit.n) : goTo({ pathname: '/hadith-kitab', params: { book: hit.book, kitab: String(hit.kitab) } })))}>
-          <PlaceBand style={{ alignItems: 'center', minHeight: PLACE_HEIGHT, paddingHorizontal: 12, paddingVertical: 6 }} palette={palette}>
-            <Text style={{ flex: 1, color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>{hit.place}</Text>
-          </PlaceBand>
+          <PlaceHead label={hit.place} palette={palette} />
           {hit.title ? <View style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
             <Preserved passage={hit.title} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }} />
           </View> : null}

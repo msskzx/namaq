@@ -28,12 +28,12 @@ flowchart RL
 - [أبواب الكتاب](hadith-kitab.md)
 - [آيات في الشخص](person-ayat.md)
 - [الترجمة](person.md)
-- [المناقب](virtues.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [القصة](story.md)
 - [مشاهد](scenes.md)
 - [المشهد](scene.md)
+- [المناقب](virtues.md)
 - [صفحة الآية](ayah.md)
 - [الحديث](hadith.md)
 
@@ -43,7 +43,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `SahihHead` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:63](../../mobile/src/components/Sahih.tsx#L63) |
 |  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:63](../../mobile/src/components/Sahih.tsx#L63) |
-| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:121](../../mobile/src/components/battles/BattleParts.tsx#L121) |
+| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:165](../../mobile/src/components/battles/BattleParts.tsx#L165) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
 | `SahihPage` | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [screens/hadithSahih.tsx:82](../../mobile/src/screens/hadithSahih.tsx#L82) |
 |  | افتح ‹› ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:84](../../mobile/src/screens/hadithSahih.tsx#L84) |

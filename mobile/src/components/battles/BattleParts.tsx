@@ -11,11 +11,15 @@ import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Reference from '@/ui/Reference';
 import { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
+import Folded from '@/ui/Folded';
+import TapRow from '@/ui/TapRow';
 import SplitBar from '@/ui/SplitBar';
 import UnitDots from '@/ui/UnitDots';
 import type { Palette } from '@/lib/theme';
 import { useLinked } from '@/lib/linksOff';
 import { DOUBT } from '@/lib/tieColours';
+
+export const PROSE_INSET = 18;
 
 export { battleLine } from '@shared/battles/battle';
 
@@ -104,14 +108,54 @@ export function Counts({ battle, palette }: { battle: AppBattle; palette: Palett
   );
 }
 
+const DOTS_ROOM = 1000;
+
+function Field({ label, value, unit, color, palette }: { label: string; value?: number; unit: number; color: string; palette: Palette }) {
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12, paddingHorizontal: PROSE_INSET }}>
+        {value === undefined ? null : <Text style={{ color: palette.ink, fontSize: 60, lineHeight: 84 }}>{num(value)}</Text>}
+        <Text style={{ flexShrink: 1, color: palette.muted, fontSize: 21 }}>{value === undefined ? `${label}: لم يذكره المصدر` : label}</Text>
+      </View>
+      {value ? <UnitDots count={Math.max(1, Math.round(value / unit))} color={color} /> : null}
+    </View>
+  );
+}
+
+export function CountField({ battle, killed = false, palette }: { battle: AppBattle; killed?: boolean; palette: Palette }) {
+  const { muslims, others, muslimsKilled, othersKilled } = battle.counts;
+  const [ours, theirs] = killed ? [muslimsKilled, othersKilled] : [muslims, others];
+  if (!ours && !theirs) return null;
+  const [, enemy] = sideNames(battle);
+  const unit = unitFor(Math.max(ours?.value ?? 0, theirs?.value ?? 0), DOTS_ROOM);
+  const about = killed ? 'القتلى' : 'في الميدان';
+  const said = (value?: number) => (value === undefined ? 'غير مذكور' : num(value));
+  const fields = [
+    <Field key="ours" label={killed ? 'استشهد من المسلمين' : 'المسلمون'} value={ours?.value} unit={unit} color={palette.accent} palette={palette} />,
+    <Field key="theirs" label={killed ? `قُتل من ${enemy === 'العدو' ? 'العدو' : 'المشركين'}` : enemy} value={theirs?.value} unit={unit} color={palette.rule} palette={palette} />,
+  ];
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={{ gap: 26 }} accessibilityLabel={`${about}: المسلمون ${said(ours?.value)}، ${enemy} ${said(theirs?.value)}`}>{killed ? fields.reverse() : fields}</View>
+      <View style={{ paddingHorizontal: PROSE_INSET }}>
+        <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`كل نقطة ${UNIT_WORDS[unit]}`}</Text>
+        <Refs refs={[ours, theirs].flatMap(value => value?.refs ?? [])} palette={palette} />
+        {[ours, theirs].some(value => value?.others?.length) ? <Folded bare credit="الروايات في العدد" palette={palette}><Readings values={[ours, theirs]} palette={palette} /></Folded> : null}
+      </View>
+    </View>
+  );
+}
+
 const chipLabel = (person: AppPersonLink) =>
   person.slug === PROPHET_AGENT ? PROPHET_LABEL : person.disputed ? `${personName(person)} (${DOUBT})` : personName(person);
+
+const inRoster = (people: AppPersonLink[], first: string) => bukhariOrder(people, slug => findPerson(slug)?.nasab?.[0], first);
 
 export function People({ people, palette, tints, more = [], roster = false, first = PROPHET_AGENT }: { people: AppPersonLink[]; palette: Palette; roster?: boolean; first?: string;
   tints?: Map<string, string>;
   more?: { name: string; tint: string }[] }) {
   const linked = useLinked();
-  const shown = roster ? bukhariOrder(people, slug => findPerson(slug)?.nasab?.[0], first) : people;
+  const shown = roster ? inRoster(people, first) : people;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: CHIP_ROW_GAP }}>
       {shown.map(person => {
@@ -121,6 +165,24 @@ export function People({ people, palette, tints, more = [], roster = false, firs
           role={page ? 'button' : 'text'} onPress={page ? () => openPerson(person.slug) : undefined} />;
       })}
       {more.map(one => <Chip key={one.name} label={one.name} on lit tint={one.tint} role="text" small palette={palette} />)}
+    </View>
+  );
+}
+
+export function Names({ people, listed = false, roster = false, first = PROPHET_AGENT, size = 19, palette }: { people: AppPersonLink[]; listed?: boolean; roster?: boolean; first?: string; size?: number; palette: Palette }) {
+  const linked = useLinked();
+  const shown = roster ? inRoster(people, first) : people;
+  return (
+    <View style={listed ? { alignItems: 'center' } : { flexDirection: 'row', flexWrap: 'wrap', columnGap: 6 }}>
+      {shown.map((person, at) => {
+        const page = linked && !!findPerson(person.slug);
+        const name = `${chipLabel(person)}${listed || at === shown.length - 1 ? '' : '،'}`;
+        return (
+          <TapRow key={person.slug} role={page ? 'link' : 'button'} disabled={!page} label={chipLabel(person)} onPress={() => openPerson(person.slug)} style={{ alignItems: 'center' }}>
+            <Text style={{ color: palette.ink, fontSize: size, textAlign: listed ? 'center' : 'right' }}>{name}</Text>
+          </TapRow>
+        );
+      })}
     </View>
   );
 }

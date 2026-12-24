@@ -26,6 +26,7 @@ const SHOWN: Record<string, string> = {
   page: 'how the mushaf page is drawn; it names no surah',
   ways: 'the readings of the asked word and which one is asked; the ayah\'s place, which would look the readers up, comes only at the reveal',
   reveal: 'a recited snippet\'s rest, which the reader opens and grades himself',
+  drawing: 'the two people the prompt names, or the years of the offered choices',
   map: 'which of the atlas\'s layers the pins are drawn on; it names no place',
   marked: 'the word the question asks about, marked on screen',
   look: 'the look-up view, its mark removed',

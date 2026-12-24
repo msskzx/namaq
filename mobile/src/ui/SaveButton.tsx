@@ -6,8 +6,12 @@ import { saveId, type SaveKind } from '@shared/savedIds';
 
 export type Saves = { kind: SaveKind; item: string; text: string };
 
-export default function SaveButton({ saves: { kind, item, text } }: { saves: Saves }) {
+export function useSave({ kind, item, text }: Saves) {
   const id = saveId(kind, item);
   const on = useSyncExternalStore(subscribeBookmarks, readBookmarks).some(item => item.id === id);
-  return <IconButton name={on ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={on ? 'أزلها من المحفوظات' : 'احفظ البطاقة'} on={on} fill onPress={() => toggleBookmark({ id, text, href: '' })} />;
+  return { on, name: on ? 'محفوظة' : 'احفظ', label: on ? 'أزلها من المحفوظات' : 'احفظ البطاقة', Icon: Bookmark, onPress: () => toggleBookmark({ id, text, href: '' }) };
+}
+
+export default function SaveButton({ saves }: { saves: Saves }) {
+  return <IconButton {...useSave(saves)} fill />;
 }
