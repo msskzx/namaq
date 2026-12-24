@@ -107,7 +107,12 @@ export type LaterBoxes = {
 
 export const vTitle = (f: Frame) => { 'worklet'; return f.film ? 34 : Math.min(46, areaW(f) / 7.5); };
 export const vNames = (f: Frame) => { 'worklet'; return f.film ? 44 : 56; };
-export const vSizes = (f: Frame) => { 'worklet'; return f.film ? { rashidun: 18, ashara: 18, mahbub: 21 } : { rashidun: 23, ashara: 23, mahbub: 27 }; };
+export const vSizes = (f: Frame) => {
+  'worklet';
+  if (f.film) return { rashidun: 18, ashara: 18, mahbub: 21 };
+  const fits = Math.sqrt(areaW(f) * (f.bottom - f.top - 191)) / 19.4;
+  return { rashidun: Math.min(23, fits), ashara: Math.min(23, fits), mahbub: Math.min(27, fits * 1.17) };
+};
 
 export const vGeom = (f: Frame, titleH: number) => {
   'worklet';

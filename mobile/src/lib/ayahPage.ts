@@ -16,7 +16,7 @@ import { revealedIn, type AppStory, type AppStoryAyat } from '@shared/stories/st
 import { ayahOf } from './branches';
 import { compareTargetsOfAyah } from './compare';
 import { BOTH_KINDS_LIST, branchList } from './branchList';
-import { inAyat, storiesOfAyah } from './links';
+import { inAyat, scenesOf, storiesOfAyah } from './links';
 import { allPeople } from './tarajim';
 import { bookState } from './books';
 import { itqanParagraphsAt } from '@shared/quran/balaghaBooks';
@@ -35,6 +35,7 @@ export type AyahSection =
   | { id: 'prophet'; slug: string; at: number; event: StoryEvent }
   | { id: 'sira'; story: AppStory; ayat: AppStoryAyat }
   | { id: 'person'; slug: string; kind: string }
+  | { id: 'scene'; scene: string }
   | { id: 'topic'; section: number };
 
 export type AyahSectionId = AyahSection['id'];
@@ -100,6 +101,7 @@ function scan(key: string): AyahSection[] {
   }
   const named = new Set(sections.flatMap(section => (section.id === 'sira' && revealedIn(section.ayat) && section.ayat.about ? [section.ayat.about.slug] : [])));
   for (const { slug, kind } of personAyat().get(key) ?? []) if (!named.has(slug)) sections.push({ id: 'person', slug, kind });
+  for (const scene of scenesOf({ ayah: key })) sections.push({ id: 'scene', scene });
   const topic = topicOf(surah, ayah);
   if (topic) sections.push(topic);
   scanned.set(key, sections);
@@ -124,7 +126,7 @@ export function ayahSections(key: string, books: AyahBooks = {}): AyahSection[] 
   return sections;
 }
 
-export const ORDER: AyahSectionId[] = ['tafsir', 'gharib', 'irab', 'balagha', 'qiraat', 'trees', 'compare', 'opening', 'oath', 'prophet', 'sira', 'person', 'topic'];
+export const ORDER: AyahSectionId[] = ['tafsir', 'gharib', 'irab', 'balagha', 'qiraat', 'trees', 'compare', 'opening', 'oath', 'prophet', 'sira', 'person', 'scene', 'topic'];
 
 export const sectionOn = (section: AyahSection) =>
   section.id === 'tafsir' ? bookState('sadi') === 'on'

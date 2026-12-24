@@ -14,6 +14,7 @@ flowchart RL
 
 - [آيات السورة](ayat-surah.md)
 - [الآيات](ayat.md)
+- [المصطلح](term.md)
 - [مدونتي](library.md)
 - [الرئيسية](home.md)
 - [سؤال من البحث](quiz-found.md)
@@ -22,6 +23,7 @@ flowchart RL
 - [فواتح السور](openings.md)
 - [المصحف عند آية](mushaf.md)
 - [المصحف](read.md)
+- [المشهد](scene.md)
 - [آيات في الشخص](person-ayat.md)
 - [حديث الصحيح](hadith-sahih.md)
 
@@ -30,28 +32,30 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:165](../../mobile/src/components/battles/BattleParts.tsx#L165) |
-| `AyahScreen` | (back) | [الرئيسية](home.md) | [screens/ayah.tsx:81](../../mobile/src/screens/ayah.tsx#L81) |
-|  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:88](../../mobile/src/screens/ayah.tsx#L88) |
-| `AyahPage` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:116](../../mobile/src/screens/ayah.tsx#L116) |
-|  | سمّع من هذه الآية | [المصحف](read.md) | [screens/ayah.tsx:118](../../mobile/src/screens/ayah.tsx#L118) |
-|  | (onPress) | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:124](../../mobile/src/screens/ayah.tsx#L124) |
+| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
+| `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:13](../../mobile/src/components/scenes/SceneLinkCard.tsx#L13) |
+| `AyahScreen` | (back) | [الرئيسية](home.md) | [screens/ayah.tsx:82](../../mobile/src/screens/ayah.tsx#L82) |
+|  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:89](../../mobile/src/screens/ayah.tsx#L89) |
+| `AyahPage` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:117](../../mobile/src/screens/ayah.tsx#L117) |
+|  | سمّع من هذه الآية | [المصحف](read.md) | [screens/ayah.tsx:119](../../mobile/src/screens/ayah.tsx#L119) |
 |  | (onPress) | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:125](../../mobile/src/screens/ayah.tsx#L125) |
-| `TreesPart` | افتح متشابهات الآية | [متشابهات القرآن](branches.md) | [screens/ayah.tsx:168](../../mobile/src/screens/ayah.tsx#L168) |
-| `SectionPart` | التفسير في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:189](../../mobile/src/screens/ayah.tsx#L189) |
-|  | القراءات في صفحتها | [القراءات](qiraat.md) | [screens/ayah.tsx:202](../../mobile/src/screens/ayah.tsx#L202) |
-|  | (onOpen) | [القراءات](qiraat.md) | [screens/ayah.tsx:204](../../mobile/src/screens/ayah.tsx#L204) |
-|  | كل مقارنات ‹›، ‹› | [مقارنة السور](compare.md) | [screens/ayah.tsx:215](../../mobile/src/screens/ayah.tsx#L215) |
-|  | افتح «‹›» في فواتح السور | [فواتح السور](openings.md) | [screens/ayah.tsx:223](../../mobile/src/screens/ayah.tsx#L223) |
-|  | افتح ‹› | [القصة](story.md) | [screens/ayah.tsx:236](../../mobile/src/screens/ayah.tsx#L236) |
-|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/ayah.tsx:246](../../mobile/src/screens/ayah.tsx#L246) |
-|  | افتح ‹› | [الترجمة](person.md) | [screens/ayah.tsx:264](../../mobile/src/screens/ayah.tsx#L264) |
-|  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:282](../../mobile/src/screens/ayah.tsx#L282) |
-| `OathPart` | افتح ‹› في الأقسام | [الأقسام](oaths.md) | [screens/ayah.tsx:294](../../mobile/src/screens/ayah.tsx#L294) |
-| `ProphetPart` | (go) | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:319](../../mobile/src/screens/ayah.tsx#L319) |
-| `BalaghaPart` | الكشاف في الكتاب | [المصطلح](term.md) | [screens/ayah.tsx:338](../../mobile/src/screens/ayah.tsx#L338) |
-|  | الكشاف في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:338](../../mobile/src/screens/ayah.tsx#L338) |
-| `IrabPart` | العكبري في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:354](../../mobile/src/screens/ayah.tsx#L354) |
-| `WordsPart` | (open) | [الكلمة](word.md) | [screens/ayah.tsx:368](../../mobile/src/screens/ayah.tsx#L368) |
+|  | (onPress) | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:126](../../mobile/src/screens/ayah.tsx#L126) |
+| `TreesPart` | افتح متشابهات الآية | [متشابهات القرآن](branches.md) | [screens/ayah.tsx:169](../../mobile/src/screens/ayah.tsx#L169) |
+| `SectionPart` | التفسير في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:190](../../mobile/src/screens/ayah.tsx#L190) |
+|  | القراءات في صفحتها | [القراءات](qiraat.md) | [screens/ayah.tsx:203](../../mobile/src/screens/ayah.tsx#L203) |
+|  | (onOpen) | [القراءات](qiraat.md) | [screens/ayah.tsx:205](../../mobile/src/screens/ayah.tsx#L205) |
+|  | كل مقارنات ‹›، ‹› | [مقارنة السور](compare.md) | [screens/ayah.tsx:216](../../mobile/src/screens/ayah.tsx#L216) |
+|  | افتح «‹›» في فواتح السور | [فواتح السور](openings.md) | [screens/ayah.tsx:224](../../mobile/src/screens/ayah.tsx#L224) |
+|  | افتح ‹› | [القصة](story.md) | [screens/ayah.tsx:237](../../mobile/src/screens/ayah.tsx#L237) |
+|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/ayah.tsx:247](../../mobile/src/screens/ayah.tsx#L247) |
+|  | افتح ‹› | [الترجمة](person.md) | [screens/ayah.tsx:265](../../mobile/src/screens/ayah.tsx#L265) |
+|  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:285](../../mobile/src/screens/ayah.tsx#L285) |
+| `OathPart` | افتح ‹› في الأقسام | [الأقسام](oaths.md) | [screens/ayah.tsx:297](../../mobile/src/screens/ayah.tsx#L297) |
+| `ProphetPart` | (go) | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:322](../../mobile/src/screens/ayah.tsx#L322) |
+| `BalaghaPart` | الكشاف في الكتاب | [المصطلح](term.md) | [screens/ayah.tsx:341](../../mobile/src/screens/ayah.tsx#L341) |
+|  | الكشاف في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:341](../../mobile/src/screens/ayah.tsx#L341) |
+| `IrabPart` | العكبري في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:357](../../mobile/src/screens/ayah.tsx#L357) |
+| `WordsPart` | (open) | [الكلمة](word.md) | [screens/ayah.tsx:371](../../mobile/src/screens/ayah.tsx#L371) |
 
 ## Sheets
 
