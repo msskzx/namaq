@@ -39,11 +39,12 @@ export type CardEnd =
   | { uncapped?: Uncapped; lead?: React.ReactNode; whole: React.ReactNode; bare?: false }
   | { uncapped?: undefined; lead?: React.ReactNode; whole?: React.ReactNode; bare: true };
 
-export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sourceLine, foot, bare = false, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children' | 'uncapped'> & CardEnd & {
+export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sourceLine, over, foot, bare = false, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children' | 'uncapped'> & CardEnd & {
   row?: React.ReactNode;
   menu?: MoreItem[];
   source?: Source[];
   sourceLine?: (named: Source[], all: Source[]) => React.ReactNode;
+  over?: React.ReactNode;
   foot?: React.ReactNode;
   children: React.ReactNode }) {
   const [lifted, slot] = useLifted();
@@ -51,7 +52,8 @@ export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sou
   const sourceSlot = useMemo(() => ({ set: (id: string, given: Source[] | null) => setHanded(now => keyed(now, id, given)) }), []);
   const inner = handed.flatMap(([, given]) => given);
   const own = source ?? [];
-  const most = useCardCap();
+  const [overTall, setOverTall] = useState(0);
+  const most = useCardCap() - (over ? overTall + (card.gap ?? 0) : 0);
   const [tall, setTall] = useState(0);
   const linked = useLinked();
   const cuts = linked && !uncapped && (!!lead || !!cut);
@@ -74,6 +76,7 @@ export function CardWithRow({ lead, row, menu, uncapped, whole: cut, source, sou
       <SourceSlotContext.Provider value={sourceSlot}>
         <RowSlot.Provider value={slot}>
           {bare ? children : <Card testID="feed-card" uncapped={uncapped} {...card}>
+            {over ? <View onLayout={event => setOverTall(event.nativeEvent.layout.height)}>{over}</View> : null}
             {cuts ? (
               <CutWindow most={most} fade={CARD_FADE} palette={palette} gap={card.gap} onTall={setTall}>{children}</CutWindow>
             ) : children}

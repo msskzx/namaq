@@ -1,10 +1,12 @@
 import { allLife } from '@shared/history';
 import type { AppLifeEntry } from '@shared/events/life';
-import { personLifeItems, type LifeItem } from '@shared/events/lifeTimeline';
+import { personLifeItems, type LifeItem, type SharedItem } from '@shared/events/lifeTimeline';
 import type { AppPerson } from '@shared/tarajim';
 import { battleOf } from './battles';
+import { battleChapter } from '@shared/stories/chapterBattles';
 import type { AppStory } from '@shared/stories/story';
 import { storiesOfPerson } from './links';
+import { storyOf } from './stories';
 
 export const lifeOf = (slug: string): AppLifeEntry[] => allLife()[slug] ?? [];
 
@@ -35,4 +37,18 @@ export function lifePartner(slug: string): string | undefined {
     .filter(({ count }) => count > 0)
     .sort((a, b) => b.count - a.count || a.other.localeCompare(b.other));
   return shared[0]?.other;
+}
+
+export const itemChapter = ({ open }: LifeItem) => open && (open.to === 'battle' ? battleChapter(open.slug) : storyOf(open.slug)?.chapter);
+
+export function byChapter(shared: readonly SharedItem[]): { chapter?: string; items: SharedItem[] }[] {
+  const groups = new Map<string, { chapter?: string; items: SharedItem[] }>();
+  for (const each of shared) {
+    const chapter = itemChapter(each.item);
+    const key = chapter ?? each.item.key;
+    const group = groups.get(key) ?? { chapter, items: [] };
+    group.items.push(each);
+    groups.set(key, group);
+  }
+  return [...groups.values()].sort((a, b) => Number(!a.chapter) - Number(!b.chapter));
 }

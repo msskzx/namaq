@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { sliceUmarText } from '@shared/scenes/umarSlice';
+import { sliceSceneText } from '@shared/scenes/sceneSlice';
 import { sahih } from '../../src/lib/knowledge/domains/hadith';
 import { buildForty } from '../hadith/buildForty';
 import { UMAR_TEXTS, type UmarText, type UmarTextKey } from '@shared/scenes/umar';
@@ -21,7 +21,7 @@ function sourceOf(text: UmarText): string {
   return record.text;
 }
 
-export const umarSlice = (text: UmarText) => sliceUmarText(text, sourceOf(text));
+export const umarSlice = (text: UmarText) => sliceSceneText(text, sourceOf(text));
 
 export const buildUmarTexts = () => Object.fromEntries((Object.keys(UMAR_TEXTS) as UmarTextKey[]).map(key => {
   const { book, n } = UMAR_TEXTS[key];

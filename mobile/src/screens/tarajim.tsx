@@ -12,6 +12,8 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { PROPHET, findPerson, searchPeople } from '@/lib/tarajim';
 import PersonCards, { PersonCard } from '@/components/tarajim/PersonCards';
+import PeoplePicture from '@/components/tarajim/PeoplePicture';
+import { storyChapterList } from '@/lib/stories';
 import ChapterScene from '@/components/stories/ChapterScene';
 import ReliefPicture from '@/components/battles/ReliefPicture';
 import PictureCard from '@/ui/PictureCard';
@@ -51,18 +53,18 @@ export default function TarajimScreen() {
           <>
             {prophet && <PersonCard person={prophet} palette={palette} />}
             <View style={GRID}>
-              <PictureCard way={pageWay('/stories')} picture={<ChapterScene />} label="قصص السيرة" palette={palette} width={HALF} />
+              <PictureCard way={pageWay('/stories')} picture={<ChapterScene chapter={storyChapterList()[0].name} />} label="قصص السيرة" palette={palette} width={HALF} />
               <PictureCard way={pageWay('/atlas')} picture={<ReliefPicture palette={palette} />} label="الغزوات والمعارك" palette={palette} width={HALF} />
             </View>
             <HubHeading text="الأعلام" palette={palette} />
             <View style={GRID}>
-              <PictureCard way={pageWay('/people')} picture={<ChapterScene />} label="كل التراجم" palette={palette} width={HALF} />
-              {PICTURED_GROUPS.map(({ key, name }) => <PictureCard key={key} way={groupWay(key)} picture={<ChapterScene />} label={name} palette={palette} width={HALF} />)}
+              <PictureCard way={pageWay('/people')} picture={<PeoplePicture of="all" />} label="كل التراجم" palette={palette} width={HALF} />
+              {PICTURED_GROUPS.map(({ key, name }) => <PictureCard key={key} way={groupWay(key)} picture={<PeoplePicture of={key} />} label={name} palette={palette} width={HALF} />)}
             </View>
             <HubHeading text="الصلات بينهم" palette={palette} />
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <ZoomTile way={pageWay('/nasab')} third label="النسب" Icon={FEATURE_ICON.nasab} palette={palette} />
-              <ZoomTile way={pageWay('/between')} third label="بين عدة أشخاص" Icon={FEATURE_ICON.ties} palette={palette} />
+              <ZoomTile way={pageWay('/between')} third label="شبكة الصلات" Icon={FEATURE_ICON.ties} palette={palette} />
               <ZoomTile way={pageWay('/life')} third label="حياتهم معًا" Icon={FEATURE_ICON.life} palette={palette} />
             </View>
           </>

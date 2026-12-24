@@ -235,6 +235,7 @@ test('on the ayah page, a tap on a book\'s words on a word opens the word\'s pag
 
 test('on a Forty hadith\'s page, a tap on al-Bukhari\'s words opens the hadith in his book', async ({ page }) => {
   await open(page, '/hadith-forty?n=1');
+  await page.getByRole('tab', { name: 'البخاري ١', exact: true }).click();
   await page.getByRole('button', { name: /^١ - / }).first().click();
   await expect(page).toHaveURL(/\/hadith-sahih\?/);
 });

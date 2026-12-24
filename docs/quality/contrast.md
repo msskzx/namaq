@@ -17,7 +17,7 @@ checks, from the role of each token in `ROLE` (`mobile/src/lib/palette.ts`):
   a marked reading, a selected paragraph). `LINE_WASHES` hold lines only and are not checked as backgrounds;
 - the ink on every `band` (`bands.*` and `marks.*`). A see-through band is laid over each surface first;
 - each fill with the text drawn on it (`ON_FILL` in `palette.ts`): `onAccent` on `accentFill`, `onHighlight` on `highlight`;
-- `onTint` on every text token, for a chip filled with a content colour (a kind of tie in «بين عدة أشخاص»).
+- `onTint` on every text token, for a chip filled with a content colour (a kind of tie in «شبكة الصلات»).
 
 There is no exception list. A colour that falls short is changed.
 

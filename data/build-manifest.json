@@ -66,14 +66,17 @@
   "pinned": {
    "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
    "quran-qcf4-1.1.0": "59ebe0b551f4948d4143970d88abd1dc05339a766ce76ea669455196efdd1207",
-   "turath-23636": "35d8257c65e9e5fcaf975f7bbdbebf36a3ff2227f5e5d4e9610fe0e0121dc296"
+   "turath-23636": "35d8257c65e9e5fcaf975f7bbdbebf36a3ff2227f5e5d4e9610fe0e0121dc296",
+   "turath-3259": "80470a2c1cc8a81fd6d30379ef6901635c3c3c5b399c0b0ebb87675f1159c749"
   },
   "files": {
-   "data/quran/quranic-corpus-morphology-0.4.txt": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46"
+   "data/quran/quranic-corpus-morphology-0.4.txt": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46",
+   "scripts/quran/meaningReview.json": "a57ffbe79092b3591016ce6f9055e0db2485d689f0d608fc8b93070025d2b53c"
   },
   "outputs": {
+   "shared/data/quran/meaningBooks.json": "66a0c84560813254f7aea1cd0f270da98353f1d767a0b6fbcc688bb6dc34b021",
    "shared/data/quran/mufradat.d.ts": "3a6d2140e0c00d2ca0df968aa6add1cd08e1358f830836bd14b1381b4dd6ae67",
-   "shared/data/quran/mufradat.js": "491993ae33361d36c0e2dd4040dae4754d75bcf1e302417075cf8836aee1abc0"
+   "shared/data/quran/mufradat.js": "fc98798b8a66ed064f2347efd206d9cdf9ce0376fd3629f7c68d74809ac61742"
   }
  },
  "quran:itqan-balagha": {

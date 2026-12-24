@@ -13,7 +13,7 @@ import type { Palette } from '@/lib/theme';
 import { openSahih } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 
-function Route({ quote, names, palette, size, tone, marked, selectable = true }: { quote: SahihQuote; names: readonly string[]; palette: Palette; size: number; tone?: string; marked?: boolean; selectable?: boolean }) {
+export function Route({ quote, names, palette, size, tone, marked, selectable = true }: { quote: SahihQuote; names: readonly string[]; palette: Palette; size: number; tone?: string; marked?: boolean; selectable?: boolean }) {
   const { isnad, lead, words } = sahihQuoteWords(quote, names);
   return (
     <View style={{ gap: 4 }}>
@@ -25,6 +25,19 @@ function Route({ quote, names, palette, size, tone, marked, selectable = true }:
         </Text>
       </EdgeBar>
     </View>
+  );
+}
+
+export function OtherRoutes({ quotes, names, palette }: { quotes: readonly SahihQuote[]; names: readonly string[]; palette: Palette }) {
+  if (!quotes.length) return null;
+  return (
+    <Folded credit={`روايات أخرى في الصحيحين (${num(quotes.length)})`} palette={palette}>
+      {quotes.map(quote => (
+        <Folded key={`${quote.book}${quote.n}${quote.route ?? ''}`} credit={sahihPlace(quote)} palette={palette}>
+          <Route quote={quote} names={names} palette={palette} size={16} tone={palette.rule} />
+        </Folded>
+      ))}
+    </Folded>
   );
 }
 
@@ -43,15 +56,7 @@ export default function SahihSaying({ fact, names, palette, tone, marked, onOpen
         <OpenButton what="الحديث" label={`افتح ${place}`} onPress={openHadith} />
       </View>
       <SourceLine label={sahihLabel(fact)} sources={books} named={books} palette={palette} small />
-      {rest.length > 0 && (
-        <Folded credit={`روايات أخرى في الصحيحين (${num(rest.length)})`} palette={palette}>
-          {rest.map(quote => (
-            <Folded key={`${quote.book}${quote.n}${quote.route ?? ''}`} credit={sahihPlace(quote)} palette={palette}>
-              <Route quote={quote} names={names} palette={palette} size={16} tone={palette.rule} />
-            </Folded>
-          ))}
-        </Folded>
-      )}
+      <OtherRoutes quotes={rest} names={names} palette={palette} />
     </View>
   );
 }

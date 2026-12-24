@@ -7,7 +7,7 @@ const five = 'prophet-muhammad,aisha-bint-abi-bakr,hafsa-bint-umar,abu-bakr-as-s
 const pair = 'prophet-muhammad,ali-ibn-abi-talib';
 const lit = (page: Page) => page.getByTestId('lit-edge').evaluateAll(edges => edges.map(edge => Number(getComputedStyle(edge).opacity)));
 
-test('a person added to «بين عدة أشخاص» leaves the Prophet ﷺ above the others, never the drawing upside down (owner, 2026-12-23)', async ({ page }) => {
+test('a person added to «شبكة الصلات» leaves the Prophet ﷺ above the others, never the drawing upside down (owner, 2026-12-23)', async ({ page }) => {
   await open(page, `/between?slugs=${five}`);
   const top = async (name: RegExp) => (await page.getByRole('button', { name }).last().boundingBox())!.y;
   await expect.poll(async () => await top(/^رسول الله ﷺ$/) < await top(/^عمر بن الخطاب$/)).toBe(true);

@@ -2791,3 +2791,8 @@
 {"at":3443,"mark":"phrase","why":"time context"}
 {"at":3445,"mark":"words","words":["3:1"],"why":"شانئك → مبغضك"}
 {"at":3446,"mark":"words","words":["3:3"],"why":"الأبتر → لا عقب له"}
+{"at":3448,"mark":"words","words":["2:5"],"why":"ولد replaces كسب, وما is repeated"}
+{"at":3449,"mark":"phrase","why":"idiom: the whole phrase means النميمة"}
+{"at":3450,"mark":"words","words":["5:1"],"why":"جيد = عنق; the gloss on حبل من مسد fits no single word"}
+{"at":3455,"mark":"words","words":["3:4"],"why":"وقب = دخل"}
+{"at":3457,"mark":"words","words":["4:3"],"why":"خنس = أقصر وكف; إبليس is only a referent, and يوسوس repeats الوسواس without a meaning"}

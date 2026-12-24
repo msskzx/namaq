@@ -1,14 +1,22 @@
 import { useMemo } from 'react';
+import { useWindowDimensions } from 'react-native';
 import Card, { useInsideCard } from '@/ui/Card';
-import { atlasPins, layerBox, type AtlasLayer } from '@shared/battles/atlas';
+import { atlasPins, LAYER_ASPECT, layerBox, type AtlasLayer } from '@shared/battles/atlas';
 import { BATTLES } from '@shared/history';
 import type { Palette } from '@/lib/theme';
+import { usePageWidth } from '@/ui/column';
 import BattleMap, { type MapPlace } from './BattleMap';
+
+const TALL_ASPECT = 1;
+const MOST_OF_SCREEN = 0.6;
 
 export default function AtlasQuizMap({ layer, choices, picked, right, onPick, palette }: {
   layer: AtlasLayer; choices: string[]; picked?: string; right?: string; onPick?: (name: string) => void; palette: Palette;
 }) {
-  const box = useMemo(() => layerBox(BATTLES, layer), [layer]);
+  const width = usePageWidth();
+  const { height: screen } = useWindowDimensions();
+  const aspect = Math.max(LAYER_ASPECT[layer], Math.min(TALL_ASPECT, (screen * MOST_OF_SCREEN) / width));
+  const box = useMemo(() => layerBox(BATTLES, layer, aspect), [layer, aspect]);
   const at = useMemo(() => new Map(atlasPins(BATTLES, layer, Infinity).map(pin => [pin.name, pin.at])), [layer]);
   const places: MapPlace[] = choices.flatMap(name => {
     const where = at.get(name);

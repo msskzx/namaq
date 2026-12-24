@@ -40,7 +40,9 @@ const USE = {
   darkSea: { ar: 'مشاهد: ظلمات البحر في تطبيق الهاتف', en: 'scenes: the dark sea, in the phone app' },
   wordBooks: { ar: 'مادة الكلمة في المعجم، في تطبيق الهاتف', en: 'a word’s dictionary entry, in the phone app' },
   rahman: { ar: 'مشاهد: «الرحمن» في تطبيق الهاتف', en: 'scenes: «al-Rahman», in the phone app' },
+  drawn: { ar: 'مشاهد: الآيات المرسومة، في تطبيق الهاتف', en: 'scenes: the drawn ayat, in the phone app' },
   umar: { ar: 'مشاهد: عمر بن الخطاب، في تطبيق الهاتف', en: 'scenes: Umar ibn al-Khattab, in the phone app' },
+  caliphs: { ar: 'مشاهد: أبو بكر وعثمان وعلي، في تطبيق الهاتف', en: 'scenes: Abu Bakr, Uthman and Ali, in the phone app' },
   galaxy: { ar: 'مشاهد: رسم المجرة في «الرحمن»، في تطبيق الهاتف', en: 'scenes: the galaxy drawing in «al-Rahman», in the phone app' },
   branches: { ar: 'شواهد المتشابه في الفروع', en: 'the cited cases in branches', href: '/quran/branches' },
   prophets: { ar: 'ترتيب الأنبياء في قصصهم', en: 'the order of the prophets’ stories', href: '/quran/prophets' },
@@ -125,12 +127,12 @@ export const SOURCES: Source[] = [
   {
     id: 'sahih-bukhari', group: 'books', files: ['data/hadith/bukhari-numbers.json', 'data/hadith/sahih-text-decisions.json', 'data/graph/decisions/virtueSahih.json'],
     title: { ar: 'صحيح البخاري', en: 'Sahih al-Bukhari' }, author: { ar: 'محمد بن إسماعيل البخاري', en: 'al-Bukhari' },
-    edition: 'الطبعة السلطانية، بولاق ١٣١١هـ، مصوّرة دار طوق النجاة ١٤٢٢هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1681), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.umar],
+    edition: 'الطبعة السلطانية، بولاق ١٣١١هـ، مصوّرة دار طوق النجاة ١٤٢٢هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1681), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.umar, USE.caliphs],
   },
   {
     id: 'sahih-muslim', group: 'books', files: ['data/hadith/muslim-numbers.json', 'data/hadith/sahih-text-decisions.json', 'data/graph/decisions/virtueSahih.json'],
     title: { ar: 'صحيح مسلم', en: 'Sahih Muslim' }, author: { ar: 'مسلم بن الحجاج النيسابوري', en: 'Muslim' },
-    edition: 'تحقيق محمد فؤاد عبد الباقي، مطبعة عيسى البابي الحلبي، القاهرة ١٣٧٤هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1727), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman],
+    edition: 'تحقيق محمد فؤاد عبد الباقي، مطبعة عيسى البابي الحلبي، القاهرة ١٣٧٤هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1727), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.caliphs],
   },
   {
     id: 'kawkab-wahhaj', group: 'books', files: ['data/history/sources/kawkab-wahhaj/'],
@@ -209,7 +211,7 @@ export const SOURCES: Source[] = [
     id: 'siyar', group: 'books', files: ['data/books/siyar.json', 'data/graph/decisions/virtueNotPraise.json', 'shared/data/tarajim/otherYears.json'],
     title: { ar: 'سير أعلام النبلاء', en: 'Siyar A‘lam al-Nubala’' }, author: { ar: 'شمس الدين الذهبي', en: 'al-Dhahabi' },
     edition: 'مؤسسة الرسالة، الطبعة الثالثة، ١٤٠٥هـ/١٩٨٥م', link: shamela(10906), licence: PUBLIC_DOMAIN,
-    uses: [USE.people, USE.stories, USE.battles, { ar: 'الأحاديث', en: 'hadith', href: '/hadith' }, USE.umar], shelf: 'siyar-alam-al-nubala-risalah',
+    uses: [USE.people, USE.stories, USE.battles, { ar: 'الأحاديث', en: 'hadith', href: '/hadith' }, USE.umar, USE.caliphs], shelf: 'siyar-alam-al-nubala-risalah',
   },
   {
     id: 'biladi-maalim', group: 'books', files: ['data/entities/places/'],
@@ -522,24 +524,24 @@ export const SOURCES: Source[] = [
     uses: [USE.qiraat, USE.reader, USE.tafsir, USE.topics, USE.irab, USE.qiraatQuiz, USE.qiraatWhoQuiz],
   },
   {
-    id: 'gharib-ibn-qutaybah', group: 'books', files: ['scripts/quran/buildGharib.ts'],
+    id: 'gharib-ibn-qutaybah', group: 'books', files: ['scripts/quran/buildGharib.ts', 'shared/data/quran/meaningBooks.json'],
     title: { ar: 'تفسير غريب القرآن', en: 'Tafsir Gharib al-Quran' }, author: { ar: 'ابن قتيبة الدينوري', en: 'Ibn Qutaybah' },
     edition: 'تحقيق السيد أحمد صقر، دار الكتب العلمية، ١٣٩٨هـ/١٩٧٨م', link: shamela(3259),
     licence: {
       ar: 'توفي المؤلف سنة ٢٧٦هـ، فنصه في الملك العام. نعرض كلامه وحده بلا حواشي المحقق، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع رقم الصفحة ورابطها. كل خيار في اختبار «ما المعنى؟» من كلامه.',
       en: 'The author died in 889, so his text is in the public domain. We show his words alone, without the editor’s notes, from the Shamela copy published by Turath, with the page number and a link. Every choice in the «what does it mean?» quiz is his own wording.',
     },
-    uses: [USE.meaning, USE.meaningQuiz],
+    uses: [USE.meaning, USE.meaningQuiz, USE.drawn],
   },
   {
-    id: 'mufradat-raghib', group: 'books', files: ['shared/data/quran/mufradat.js', 'shared/data/quran/mufradat.d.ts'],
+    id: 'mufradat-raghib', group: 'books', files: ['shared/data/quran/mufradat.js', 'shared/data/quran/mufradat.d.ts', 'shared/data/quran/meaningBooks.json'],
     title: { ar: 'المفردات في غريب القرآن', en: 'al-Mufradat fi Gharib al-Quran' }, author: { ar: 'الراغب الأصفهاني', en: 'al-Raghib al-Isfahani' },
     edition: 'تحقيق صفوان عدنان الداودي، دار القلم والدار الشامية، الطبعة الأولى ١٤١٢هـ', link: shamela(23636),
     licence: {
       ar: 'توفي المؤلف سنة ٥٠٢هـ، فنصه في الملك العام. نعرض مادته كاملة تحت عنوانه، كلامه وحده بلا حواشي المحقق، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع رقم الصفحة ورابطها. وتوصل الكلمة بمادتها من جذرها في المدونة القرآنية العربية.',
       en: 'The author died in 1108, so his text is in the public domain. We show his whole article under his own heading, his words alone without the editor’s notes, from the Shamela copy published by Turath, with the page number and a link. A word is linked to its article by its root in the Quranic Arabic Corpus.',
     },
-    uses: [USE.meaning, USE.darkSea],
+    uses: [USE.meaning, USE.darkSea, USE.drawn],
   },
   {
     id: 'mukhtar-razi', group: 'books', files: ['scripts/lexicon/aliases.json', 'scripts/lexicon/mukhtar.ts'],
@@ -568,15 +570,25 @@ export const SOURCES: Source[] = [
     licence: { ar: 'ملك عام.', en: 'Public domain.' }, uses: [USE.battles],
   },
   {
-    id: 'natural-earth-relief', group: 'data', files: ['mobile/assets/maps/', 'scripts/battles/relief.py'],
-    title: { ar: 'Natural Earth: تضاريس مظللة بألوان الارتفاع', en: 'Natural Earth: shaded relief with hypsometric tints' },
-    edition: 'HYP_LR_SR_OB_DR بمقياس ١:١٠ ملايين، مقصوصة على ما بين مصر وفارس، ونسخة داكنة منها', link: { url: 'https://www.naturalearthdata.com', label: 'naturalearthdata.com' },
+    id: 'blue-marble', group: 'data', files: ['mobile/assets/maps/', 'scripts/battles/relief_tiles.py'],
+    title: { ar: 'Blue Marble Next Generation: ألوان الأرض من القمر الصناعي', en: 'Blue Marble: Next Generation, land colours from satellite' },
+    edition: 'يوليو ٢٠٠٤، ٥٠٠ متر لكل نقطة، مقصوصة على ما بين مصر وفارس، ونسخة داكنة منها', link: { url: 'https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/', label: 'science.nasa.gov' },
+    licence: {
+      ar: 'صور ناسا متاحة للاستعمال مع ذكر المصدر: NASA Earth Observatory، ريتو شتوكلي (Reto Stöckli).',
+      en: 'NASA imagery, free to use with credit: NASA Earth Observatory, Reto Stöckli.',
+    },
+    uses: [USE.battles],
+  },
+  {
+    id: 'natural-earth-coast', group: 'data', files: ['mobile/assets/maps/', 'scripts/battles/relief_tiles.py'],
+    title: { ar: 'Natural Earth: السواحل والجزر والبحيرات والأنهار بمقياس ١:١٠ ملايين', en: 'Natural Earth: 1:10m coasts, islands, lakes and rivers' },
+    edition: 'ne_10m_land وne_10m_minor_islands وne_10m_lakes وne_10m_rivers_lake_centerlines، بلا بحيرات السدود الحديثة', link: { url: 'https://www.naturalearthdata.com', label: 'naturalearthdata.com' },
     licence: { ar: 'ملك عام.', en: 'Public domain.' }, uses: [USE.battles],
   },
   {
-    id: 'terrain-tiles', group: 'data', files: ['mobile/assets/maps/tiles/', 'scripts/battles/relief_tiles.py', 'scripts/battles/buildReliefTiles.ts'],
+    id: 'terrain-tiles', group: 'data', files: ['mobile/assets/maps/', 'scripts/battles/relief_tiles.py', 'scripts/battles/buildReliefTiles.ts'],
     title: { ar: 'بلاطات الارتفاع (Terrain Tiles) على AWS: SRTM وGMTED2010 وETOPO1', en: 'Terrain Tiles on AWS: SRTM, GMTED2010 and ETOPO1' },
-    edition: 'terrarium، المستوى ٩، لما بين مصر وفارس؛ منها ظلال التضاريس الدقيقة عند التكبير', link: { url: 'https://registry.opendata.aws/terrain-tiles/', label: 'registry.opendata.aws' },
+    edition: 'terrarium، المستويات ٥ و٨ و٩، لما بين مصر وفارس؛ منها ظلال الجبال وأعماق البحر', link: { url: 'https://registry.opendata.aws/terrain-tiles/', label: 'registry.opendata.aws' },
     licence: {
       ar: 'ملك عام: بيانات SRTM وGMTED2010 بإذن هيئة المساحة الجيولوجية الأمريكية (USGS)، وETOPO1 من الإدارة الوطنية للمحيطات والغلاف الجوي (NOAA).',
       en: 'Public domain: SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; ETOPO1 from the U.S. National Oceanic and Atmospheric Administration.',
@@ -701,13 +713,13 @@ export const SOURCES: Source[] = [
     id: 'react-native-skia', group: 'code',
     title: { ar: 'React Native Skia', en: 'React Native Skia' }, author: { ar: 'Shopify', en: 'Shopify' },
     link: { url: 'https://github.com/Shopify/react-native-skia', label: 'Shopify/react-native-skia' },
-    licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.darkSea, USE.galaxy],
+    licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.darkSea, USE.galaxy, USE.drawn],
   },
   {
     id: 'd3-force', group: 'code',
     title: { ar: 'd3-force', en: 'd3-force' }, author: { ar: 'Mike Bostock', en: 'Mike Bostock' },
     link: { url: 'https://github.com/d3/d3-force', label: 'd3/d3-force' },
-    licence: { ar: 'ISC', en: 'ISC' }, uses: [{ ar: 'رسم الصلات في «بين عدة أشخاص»', en: 'the drawing of ties in «بين عدة أشخاص»' }],
+    licence: { ar: 'ISC', en: 'ISC' }, uses: [{ ar: 'رسم الصلات في «شبكة الصلات»', en: 'the drawing of ties in «شبكة الصلات»' }],
   },
   {
     id: 'font-awesome', group: 'code', websiteOnly: true,

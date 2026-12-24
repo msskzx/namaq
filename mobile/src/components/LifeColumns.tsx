@@ -11,7 +11,7 @@ import { openPerson } from '@/lib/ways';
 import TapRow from '@/ui/TapRow';
 import { personLife } from '@/lib/life';
 import { lifeColor, openItem, placeLabel } from './LifeTimeline';
-import { DOUBT } from './TiesChain';
+import { DOUBT } from '@/lib/tieColours';
 
 function Cell({ item, palette, show }: { item?: LifeItem; palette: Palette; show: (item: LifeItem) => void }) {
   if (!item) return <View style={{ flex: 1 }} />;

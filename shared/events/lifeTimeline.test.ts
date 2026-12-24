@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppLifeEntry } from './life';
-import { lifeCitations, lifeColumns, lifeFilters, lifeItems, lifeRail, lifeStrip, personLifeItems, readingCites, stripLabels } from './lifeTimeline';
+import { lifeCitations, lifeColumns, lifeFilters, lifeItems, lifeRail, lifeStrip, personLifeItems, readingCites, stripLabels, yearsTogether } from './lifeTimeline';
 import type { AppPerson } from '../tarajim';
 import { allLife, BATTLES } from '../history';
 import { allPeople } from '../peopleDirectory';
@@ -68,6 +68,17 @@ describe('a life on the timeline', () => {
     expect(year2.rows.map(row => [row.key, row.shared, row.cells.map(Boolean)])).toEqual([
       ['battle:badr', true, [true, true]], ['battle:hamzah', false, [true, false]], ['own:death', false, [false, true]],
     ]);
+  });
+
+  it('writes a shared thing once with everyone\'s sentences and says whose presence is disputed', () => {
+    const [mine, his] = [['أ', undefined], ['ب', true]].map(([text, disputed]) => lifeItems([
+      { ...entry('badr', 'battle', 2), refs: [{ text: text as string, cite: '١' }], ...(disputed ? { disputed: true as const } : {}) },
+      ...(disputed ? [entry('hamzah', 'battle', 2)] : []),
+    ], slug => kinds[slug]));
+    const [year] = yearsTogether([mine, his]);
+    expect(year.shared.map(({ item, who, disputedBy }) => [item.key, item.disputed, item.refs.map(ref => ref.text), who, disputedBy]))
+      .toEqual([['battle:badr', undefined, ['أ', 'ب'], [0, 1], [1]]]);
+    expect(year.own.map(items => items.map(item => item.key))).toEqual([[], ['battle:hamzah']]);
   });
 
   it('draws each thing in the catalog once per person, keeping the sentences of an entry listed twice', () => {

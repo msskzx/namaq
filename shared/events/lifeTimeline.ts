@@ -142,3 +142,23 @@ export function lifeColumns(lives: LifeItem[][]) {
     return { key: place.key, year: place.year, before: place.before, rows };
   });
 }
+
+export type SharedItem = { item: LifeItem; who: number[]; disputedBy: number[] };
+export type YearTogether = { key: string; year?: number; before?: boolean; shared: SharedItem[]; own: LifeItem[][] };
+
+function mergedCells(cells: (LifeItem | undefined)[]): SharedItem {
+  const held = cells.flatMap((cell, who) => cell ? [{ cell, who }] : []);
+  const refs = held.flatMap(({ cell }) => cell.refs);
+  const { disputed: _, ...item } = held[0].cell;
+  return {
+    item: { ...item, refs: refs.filter((ref, i) => refs.findIndex(other => other.text === ref.text && other.cite === ref.cite) === i) },
+    who: held.map(({ who }) => who),
+    disputedBy: held.filter(({ cell }) => cell.disputed).map(({ who }) => who),
+  };
+}
+
+export const yearsTogether = (lives: LifeItem[][]): YearTogether[] => lifeColumns(lives).map(({ rows, ...place }) => ({
+  ...place,
+  shared: rows.filter(row => row.shared).map(row => mergedCells(row.cells)),
+  own: lives.map((_, who) => rows.flatMap(row => (!row.shared && row.cells[who]) || [])),
+}));

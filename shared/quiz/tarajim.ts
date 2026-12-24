@@ -140,6 +140,7 @@ export function tieQuestions(people: AppPerson[] = allPeople()): ChoiceQuestion[
         choices: [word(answer), ...wrong.slice(0, 3)].map(w => ({ value: w, labelArabic: w })),
         correctAnswer: word(answer),
         sources: pageSources(link.refs, { text: link.text, by: saidBy(link) }),
+        drawing: { kind: 'tie', people: [a.slug, b.slug] },
         look: { view: 'person', slug: b.slug, mark: { tie: a.slug } },
         evidence: { claimKeys: [] },
       });
@@ -218,6 +219,7 @@ export function nameQuestion(family: NameFamily, k: number, people: AppPerson[] 
     promptArabic,
     choices: shuffle([name, ...others.map(other => other.name)], random).map(each => ({ value: each, labelArabic: each })),
     correctAnswer: name,
+    ...(family === TARAJIM_LAQAB && { drawing: { kind: 'laqab' as const } }),
     look: { view: 'person', slug: person.slug },
     whereOf: Object.fromEntries([[name, nameOf(person)], ...wrong.map(each => [each.name, each.names])]),
     sources: uniqueSources([...pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }), ...wrong.flatMap(each => each.sources)]),
