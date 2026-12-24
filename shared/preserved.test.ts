@@ -22,7 +22,7 @@ import answers from './data/quran/mutashabihAnswers';
 import quotes from './data/quran/mutashabihQuotes';
 import { cardAnswers, citationAt } from './quran/mutashabih/bookAnswer';
 import { siyarQuote } from './hadith/reportText';
-import { citesOf, heldQuotes, citedPages, flat, holdsWhole, pageId } from './siyarCites';
+import { citesOf, heldQuotes, citedPages, flat, holdsWhole, pageId, withoutNoteMarks } from './siyarCites';
 import { siyarPage } from '../scripts/books/buildSiyarCites';
 import { siyarQuote as displayQuote } from './hadith/siyarQuoteText';
 import { mutashabihQuote } from './quran/mutashabih/quoteText';
@@ -52,7 +52,7 @@ import { headedEntries, kashshafEntries, mutashabihEntries, READER_BOOKS, ukbari
 import type { UkbariData } from './quran/irab';
 import { appHadith } from '../src/lib/model/appHadith';
 import { bookDirectory } from '../mobile/src/lib/bookDirectory';
-import { allStories, allLife, PLACES } from './history';
+import { allStories, allLife, PLACES, placeTies, unpinned } from './history';
 const stories = allStories();
 import { BATTLES as moments } from './history';
 import { momentWords, openingWords, reportWords, routeWords, sahihQuoteWords, sceneText, unitSharh, unitWords, type SceneText } from './hadith/reportText';
@@ -224,7 +224,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
   });
 
   it("draws a Siyar quote in a source line as al-Dhahabi's words only where its own cited page holds every piece, word for word", () => {
-    const cites = citesOf([stories, moments, PLACES, allLife()]);
+    const cites = citesOf([stories, moments, PLACES, unpinned(), placeTies(), allLife()]);
     const held = heldQuotes(cites, siyarPage);
     let drawn = 0;
     for (const { text, url, cite } of cites) {
@@ -234,7 +234,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       drawn++;
       expect(words!.map(each => flat(bookText(each.text))).join(' … '), text).toBe(text.split('…').map(flat).filter(Boolean).join(' … '));
       const { volume, pages } = citedPages(cite);
-      const near = flat([...pages, pages[pages.length - 1] + 1].map(page => siyarPage(volume, page) ?? '').join(' '));
+      const near = flat(withoutNoteMarks([...pages, pages[pages.length - 1] + 1].map(page => siyarPage(volume, page) ?? '').join(' ')));
       for (const each of words!) expect(holdsWhole(near, flat(bookText(each.text))), `${cite}: ${text}`).toBe(true);
     }
     expect(drawn).toBeGreaterThan(0);

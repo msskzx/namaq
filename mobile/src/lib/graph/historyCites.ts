@@ -1,13 +1,15 @@
 import type { AppCite } from '../../../../shared/battles/battle';
 import { GEONAMES } from '../../../../shared/battles/geonames';
 import { sourceById } from '../../../../shared/sources';
+import { withoutNoteMarks } from '../../../../shared/siyarCites';
 import { siyarQuoteCite, siyarUrl } from '../../../../shared/siyarPages';
 import { graphStories, type GraphStory } from './stories';
 import { readSources, type GraphDb } from './db';
 
 export const digits = (line: string) => line.replace(/\d/g, n => '٠١٢٣٤٥٦٧٨٩'[Number(n)]);
 
-export function siyar(volume: number, page: number, text: string, end?: number): AppCite {
+export function siyar(volume: number, page: number, words: string, end?: number): AppCite {
+  const text = withoutNoteMarks(words);
   const part = volume <= 2 ? 'السيرة ' + volume : volume === 3 ? 'سيرة الخلفاء الراشدين' : 'ج ' + (volume - 3);
   const range = end && end !== page ? page + '–' + end : page;
   const cite = digits('سير أعلام النبلاء، ' + part + '، ص ' + range);

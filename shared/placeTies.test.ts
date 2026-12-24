@@ -14,6 +14,8 @@ const ties: PlaceTies = {
     { person: 'bilal', place: 'damascus', kind: 'DIED_AT', disputed: false, refs: [ref('توفي بدمشق')] },
     { person: 'bilal', place: 'daraya', kind: 'DIED_AT', disputed: false, refs: [ref('بداريا')] },
     { person: 'bilal', place: 'daraya', kind: 'LIVED_AT', disputed: true, refs: [ref('نزل داريا')] },
+    { person: 'bilal', place: 'hijaz', kind: 'ORIGIN', disputed: false, refs: [ref('أصله من الحجاز')] },
+    { person: 'bilal', place: 'sarat', kind: 'ORIGIN', disputed: false, refs: [ref('من مولدي السراة')] },
     { person: 'khawlan', place: 'daraya', kind: 'LIVED_AT', disputed: false, refs: [ref('خولان')] },
   ],
 };
@@ -31,6 +33,10 @@ describe('ayatAt', () => {
 describe('peopleAt', () => {
   it('marks a place of death as disputed when another place is told too', () => {
     expect(peopleAt(ties, 'damascus')).toEqual([{ kind: 'DIED_AT', rows: [{ person: 'bilal', disputed: true, refs: [ref('توفي بدمشق')] }] }]);
+  });
+
+  it('marks an origin as disputed when another origin is told too', () => {
+    expect(peopleAt(ties, 'hijaz')).toEqual([{ kind: 'ORIGIN', rows: [{ person: 'bilal', disputed: true, refs: [ref('أصله من الحجاز')] }] }]);
   });
 
   it('marks living in a place as disputed only when its own report is', () => {

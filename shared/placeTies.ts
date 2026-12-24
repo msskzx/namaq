@@ -36,7 +36,7 @@ export function peopleAt({ people }: PlaceTies, place: string) {
     const rows = slugs.map(person => {
       const all = people.filter(tie => tie.person === person && tie.kind === kind);
       const here = all.filter(tie => tie.place === place);
-      const elsewhere = (kind === 'DIED_AT' || kind === 'BURIED_AT' || kind === 'BORN_AT') && all.some(tie => tie.place !== place);
+      const elsewhere = (kind === 'ORIGIN' || kind === 'DIED_AT' || kind === 'BURIED_AT' || kind === 'BORN_AT') && all.some(tie => tie.place !== place);
       return { person, disputed: elsewhere || here.some(tie => tie.disputed), refs: unique(here.flatMap(tie => tie.refs)) };
     });
     return rows.length ? [{ kind, rows }] : [];

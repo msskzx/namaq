@@ -26,5 +26,6 @@ function opened() {
 export const allStories = () => opened().stories;
 export const allLife = () => opened().life;
 export const placeTies = () => opened().placeTies;
+export const unpinned = () => opened().unpinned;
 export const placeOf = (slug: string): NamedPlace | undefined => opened().places[slug] ?? opened().unpinned[slug];
 export const placeSlugOf = (name: string) => [opened().places, opened().unpinned].flatMap(Object.entries).find(([, place]) => place.name === name)?.[0];
