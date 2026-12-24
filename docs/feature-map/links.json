@@ -4568,7 +4568,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 82,
+  "line": 84,
   "owner": "AyahScreen",
   "key": "back",
   "label": null,
@@ -4581,7 +4581,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 89,
+  "line": 91,
   "owner": "AyahScreen",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -4594,7 +4594,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 117,
+  "line": 119,
   "owner": "AyahPage",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -4607,7 +4607,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 119,
+  "line": 121,
   "owner": "AyahPage",
   "key": "onPress",
   "label": "سمّع من هذه الآية",
@@ -4620,7 +4620,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 125,
+  "line": 127,
   "owner": "AyahPage",
   "key": "onPress",
   "label": null,
@@ -4633,7 +4633,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 126,
+  "line": 128,
   "owner": "AyahPage",
   "key": "onPress",
   "label": null,
@@ -4646,7 +4646,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 169,
+  "line": 171,
   "owner": "TreesPart",
   "key": "onPress",
   "label": "افتح متشابهات الآية",
@@ -4659,7 +4659,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 190,
+  "line": 192,
   "owner": "SectionPart",
   "key": "open",
   "label": "التفسير في الكتاب",
@@ -4672,7 +4672,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 203,
+  "line": 205,
   "owner": "SectionPart",
   "key": "open",
   "label": "القراءات في صفحتها",
@@ -4685,7 +4685,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 205,
+  "line": 207,
   "owner": "SectionPart",
   "key": "onOpen",
   "label": null,
@@ -4698,7 +4698,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 216,
+  "line": 218,
   "owner": "SectionPart",
   "key": "onPress",
   "label": "كل مقارنات ‹›، ‹›",
@@ -4711,7 +4711,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 224,
+  "line": 226,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
@@ -4724,7 +4724,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 237,
+  "line": 239,
   "owner": "SectionPart",
   "key": "openTold",
   "label": "افتح ‹›",
@@ -4737,7 +4737,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 247,
+  "line": 249,
   "owner": "SectionPart",
   "key": "onPress",
   "label": null,
@@ -4750,7 +4750,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 265,
+  "line": 267,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹›",
@@ -4765,6 +4765,19 @@
   "file": "mobile/src/screens/ayah.tsx",
   "line": 285,
   "owner": "SectionPart",
+  "key": "open",
+  "label": null,
+  "how": "inTab",
+  "route": "/place",
+  "opens": "صفحة الموضع",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 300,
+  "owner": "SectionPart",
   "key": "onJump",
   "label": "‹›:‹›",
   "how": "inTab",
@@ -4776,7 +4789,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 297,
+  "line": 312,
   "owner": "OathPart",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
@@ -4789,7 +4802,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 322,
+  "line": 337,
   "owner": "ProphetPart",
   "key": "go",
   "label": null,
@@ -4802,7 +4815,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 341,
+  "line": 356,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -4815,7 +4828,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 341,
+  "line": 356,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -4828,7 +4841,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 357,
+  "line": 372,
   "owner": "IrabPart",
   "key": "open",
   "label": "العكبري في الكتاب",
@@ -4841,7 +4854,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 371,
+  "line": 386,
   "owner": "WordsPart",
   "key": "open",
   "label": null,
@@ -5612,7 +5625,7 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 54,
+  "line": 58,
   "owner": "BattleParts",
   "key": "onPress",
   "label": null,
@@ -5625,7 +5638,7 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 59,
+  "line": 63,
   "owner": "BattleParts",
   "key": "onPress",
   "label": "كل قصص ‹›",
@@ -5638,7 +5651,7 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 59,
+  "line": 63,
   "owner": "BattleParts",
   "key": "onPress",
   "label": "كل قصص ‹›",
@@ -5651,7 +5664,7 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 65,
+  "line": 69,
   "owner": "BattleParts",
   "key": "onPress",
   "label": "كل من استشهد في ‹›",
@@ -5664,7 +5677,33 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 104,
+  "line": 79,
+  "owner": "AyatHereCard",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/ayah",
+  "opens": "صفحة الآية",
+  "on": [
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/place.tsx",
+  "line": 129,
+  "owner": "PlaceScreen",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/place.tsx",
+  "line": 145,
   "owner": "PlaceScreen",
   "key": "way",
   "label": null,
@@ -5677,7 +5716,7 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 110,
+  "line": 151,
   "owner": "PlaceScreen",
   "key": "onPress",
   "label": null,

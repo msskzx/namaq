@@ -2,7 +2,7 @@
 const BOOK = Symbol('bookText');
 
 export type BookText = { readonly [BOOK]: string };
-export type BookId = 'gharib' | 'mufradat' | 'adhkar' | 'bayquniyya' | 'mukhtar' | 'maqayis' | 'itqan' | 'talkhis' | 'iskafi' | 'kirmani' | 'zubayr' | 'sadi' | 'ukbari' | 'bukhari' | 'muslim' | 'siyar' | 'fath' | 'kashshaf' | 'tirmidhi' | 'abudawud' | 'nasai' | 'ibnmajah' | 'ahmad' | 'darimi' | 'muwatta' | 'daraqutni' | 'bayhaqi' | 'abd' | 'nawawi' | 'ibnrajab' | 'tuhfa' | 'nataij' | 'mustu' | 'tibyan' | 'biladi' | 'yaqut' | 'shurrab' | 'lughat' | 'bidaya';
+export type BookId = 'gharib' | 'mufradat' | 'adhkar' | 'bayquniyya' | 'mukhtar' | 'maqayis' | 'itqan' | 'talkhis' | 'iskafi' | 'kirmani' | 'zubayr' | 'sadi' | 'ukbari' | 'bukhari' | 'muslim' | 'siyar' | 'fath' | 'kashshaf' | 'tirmidhi' | 'abudawud' | 'nasai' | 'ibnmajah' | 'ahmad' | 'darimi' | 'muwatta' | 'daraqutni' | 'bayhaqi' | 'abd' | 'nawawi' | 'ibnrajab' | 'tuhfa' | 'nataij' | 'mustu' | 'tibyan' | 'biladi' | 'yaqut' | 'shurrab' | 'lughat' | 'asakir' | 'bidaya';
 export type Passage = { readonly book: BookId; readonly at: number; readonly text: BookText; readonly cut?: boolean };
 
 const SAVED = '§bookText';

@@ -1,13 +1,15 @@
 import type { AppCite } from '../../../../shared/battles/battle';
 import { GEONAMES } from '../../../../shared/battles/geonames';
 import { sourceById } from '../../../../shared/sources';
+import { flat, withoutNoteMarks } from '../../../../shared/siyarCites';
 import { siyarQuoteCite, siyarUrl } from '../../../../shared/siyarPages';
 import { graphStories, type GraphStory } from './stories';
 import { readSources, type GraphDb } from './db';
 
 export const digits = (line: string) => line.replace(/\d/g, n => '٠١٢٣٤٥٦٧٨٩'[Number(n)]);
 
-export function siyar(volume: number, page: number, text: string, end?: number): AppCite {
+export function siyar(volume: number, page: number, words: string, end?: number): AppCite {
+  const text = withoutNoteMarks(words);
   const part = volume <= 2 ? 'السيرة ' + volume : volume === 3 ? 'سيرة الخلفاء الراشدين' : 'ج ' + (volume - 3);
   const range = end && end !== page ? page + '–' + end : page;
   const cite = digits('سير أعلام النبلاء، ' + part + '، ص ' + range);
@@ -27,9 +29,11 @@ export function hadith(book: string, number: number, text: string) {
 
 type Printed = { source: string; citation: string; passage: string };
 type Reports = Map<string, Pick<GraphStory['reports'][number], 'start' | 'end' | 'hadith' | 'source' | 'quote'>>;
-type Statement = { quotes: { volume: number; page: string; raw: string }[] };
+type Quote = { volume: number; page: string; raw: string; anchor: string; work: { slug: string } };
+type Statement = { quotes: Quote[]; report?: { frame?: string[]; isnadSpan?: string } };
+type Citation = { selector: { id: string }; raw: string };
 type HistorySource = {
-  evidence?: { id: string; assertion: { status: string }; statements: Statement[]; judgments?: Statement[] };
+  evidence?: { id: string; assertion: { status: string }; statements: Statement[]; judgments?: Statement[]; citations?: Citation[] };
   witness?: { id: string; payload: Printed & {
     story?: string; start: number; end: number; report?: string; quote?: string; passages?: { anchor: string; passage: string }[];
   } };
@@ -44,8 +48,45 @@ function placeCitation({ source, citation, passage }: Printed): AppCite {
   return { text: passage, cite: book.title.ar + '، ' + digits(page), url: book.link.url + '/' + match[3] };
 }
 
+const AYAH_ONLY = /^﴿[^﴾]*﴾$/;
+
+function besideAyah(quotes: Quote[]): AppCite[] {
+  const said = quotes.filter(({ raw }) => !AYAH_ONLY.test(raw));
+  if (!said.length) return [];
+  const text = said.reduce((words, { raw, anchor }, i) => {
+    if (!i) return raw;
+    const [place, start] = JSON.parse(anchor);
+    const [before, , end] = JSON.parse(said[i - 1].anchor);
+    return words + (place === before && Number(start) - Number(end) <= 1 ? ' ' : ' … ') + raw;
+  }, '');
+  const { title, link } = sourceById('itqan')!;
+  return [{ text, cite: title.ar + '، ' + digits(said[0].volume + '/' + said[0].page), url: link.url }];
+}
+
+function isnadOf({ quotes, report }: Statement, citations: Citation[]): string | undefined {
+  const ids = report?.frame ?? (report?.isnadSpan ? [report.isnadSpan] : []);
+  const words = ids.map(id => {
+    const found = citations.find(({ selector }) => selector.id === id);
+    if (!found) throw Error('Missing isnad ' + id);
+    return found.raw;
+  }).filter(raw => !quotes.some(quote => quote.raw.includes(raw)));
+  return words.length ? flat(withoutNoteMarks(words.join(' '))) : undefined;
+}
+
+function quoted(statement: Statement, citations: Citation[]): AppCite[] {
+  const { quotes } = statement;
+  const book = quotes[0]?.work.slug;
+  if (book === 'al-itqan') return besideAyah(quotes);
+  if (book && book !== 'siyar-alam-al-nubala') throw Error('Unknown book ' + book);
+  const isnad = isnadOf(statement, citations);
+  return quotes.map(q => ({ ...siyar(q.volume, Number(q.page), q.raw), ...(isnad && { isnad }) }));
+}
+
 function citations(source: HistorySource, reports: Reports): AppCite[] {
-  if (source.evidence) return [...source.evidence.statements, ...source.evidence.judgments ?? []].flatMap(s => s.quotes.map(q => siyar(q.volume, Number(q.page), q.raw)));
+  if (source.evidence) {
+    const { statements, judgments = [], citations: cited = [] } = source.evidence;
+    return [...statements, ...judgments].flatMap(each => quoted(each, cited));
+  }
   const p = source.witness?.payload;
   if (!p) return [];
   if (p.story) {
