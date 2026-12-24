@@ -149,6 +149,7 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
 test('a drawn scene opens from «مشاهد», turns to its pages, and a word\'s meaning opens the ayah\'s sheet', async ({ page }) => {
   const [scene] = DRAWN_SCENES;
   const second = scene.pages[1];
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, '/scenes');
   await page.getByRole('link', { name: `افتح مشهد ${drawnName(scene)}` }).click();
   await expect(page).toHaveURL(/\/scene/);
