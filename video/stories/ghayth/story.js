@@ -21,8 +21,8 @@ const STORY = {
     { n: 'sheet', from: [7, -0.5], fade: 1.2 },
   ],
 };
-const LAND = 1330,
-  EDGE = 1764,
+const LAND = LIVE.ghayth.GROUND_LINE,
+  EDGE = LIVE.ghayth.HEM,
   FOOT = EDGE + 6;
 const RED = '#9c3428',
   SAFFRON = '#d99a35',
@@ -39,16 +39,13 @@ const bands = (x, C, top, low) => {
 const sky = (C) => woven(W, H, 0, 0, (x) => bands(x, C, 0, LAND + 30));
 const border = () =>
   woven(W, H, 0, 0, (x) => {
-    for (const [top, h, up] of [[-10, 118, -1], [EDGE, 170, 1]]) {
-      block(x, 0, top, W, h, RED);
-      const y = up > 0 ? top : top + h;
-      block(x, 0, up > 0 ? y : y - 18, W, 18, DARK);
-      block(x, 0, up > 0 ? y + 18 : y - 30, W, 12, SAFFRON);
-      const m = up > 0 ? top + 98 : 42;
-      for (let a = -20; a < W + 90; a += 122) {
-        for (const [s, c] of [[54, DARK], [42, UNDYED], [28, INDIGO], [13, SAFFRON]]) poly(x, [[a, m - s], [a + s, m], [a, m + s], [a - s, m]], c);
-        poly(x, [[a + 61, m - 24], [a + 72, m], [a + 61, m + 24], [a + 50, m]], SAFFRON);
-      }
+    block(x, 0, EDGE, W, 170, RED);
+    block(x, 0, EDGE, W, 18, DARK);
+    block(x, 0, EDGE + 18, W, 12, SAFFRON);
+    const m = EDGE + 98;
+    for (let a = -20; a < W + 90; a += 122) {
+      for (const [s, c] of [[54, DARK], [42, UNDYED], [28, INDIGO], [13, SAFFRON]]) poly(x, [[a, m - s], [a + s, m], [a, m + s], [a - s, m]], c);
+      poly(x, [[a + 61, m - 24], [a + 72, m], [a + 61, m + 24], [a + 50, m]], SAFFRON);
     }
   });
 const steps = (P) => P.flatMap(([a, b], i) => (i ? [[a, P[i - 1][1]], [a, b]] : [[a, b]]));
@@ -137,24 +134,11 @@ const ripples = (x, top, low, from, to) => {
   const r = rng(6);
   for (let b = top; b < low; b += 24) for (let a = from + r() * 90; a < to - 40; a += 110 + r() * 120) block(x, a, b, 50 + r() * 50, 6, r() < 0.6 ? '#a9ccc8' : '#79aab6');
 };
-const drops = (sd, n = 120) => {
-  const r = rng(sd);
-  return Array.from({ length: n }, () => [r() * W, r(), 0.75 + r() * 0.45, r() < 0.7 ? '#cfe0de' : '#8fb6c6']);
-};
-const falling = (x, D, clock, alpha, low = LAND + 130) => {
-  if (alpha <= 0) return;
-  x.globalAlpha = alpha;
-  for (const [a, p, s, c] of D) {
-    const b = lerp(LAND - 420, low, (p + clock * s * 0.34) % 1),
-      edge = Math.min(1, (b - LAND + 420) / 70, (low - b) / 50);
-    x.globalAlpha = alpha * cl(edge);
-    block(x, a, b, 5, 34 * s, c);
-  }
-  x.globalAlpha = 1;
-};
-const breeze = (clock, i) => Math.sin(clock * 0.75 + i * 1.1) * 0.05 + Math.sin(clock * 0.41 + i * 2.3) * 0.03;
-let FRAME;
-const frame = (x) => x.drawImage((FRAME ??= border()).c, 0, 0);
+const own = (l, a = 0, b = 0) => placed(l.c, a - l.px, b - l.py);
+const many = (name, pieces) => Object.fromEntries(pieces.map((l, i) => [`${name}${i}`, own(l)]));
+let HEMS;
+const hems = () =>
+  (HEMS ??= { foot: seenIn(own(border()), EDGE, H) });
 const CLEAR = ['#f0e4c8', '#efe0bd', '#eed9ab', '#ecd096', '#e6bf7c', '#dda864'],
   AFTER = ['#e6e2cb', '#dde0c8', '#d0dcc6', '#c2d6c5', '#b7cfc4', '#e3d3a2'],
   DUST = ['#c98d55', '#bb7a47', '#a9673c', '#8f5333'],
@@ -172,58 +156,29 @@ const cracks = (x) => {
     }
   }
 };
-const SCENES = {
+const LAYERS = {
   dry() {
     const back = sky(CLEAR),
       far = range(LAND + 30, 200, ['#b98a6c', '#a87558', '#96634a'], 4),
       near = soil(DUST, 1, cracks),
       sun = disc([RED, SAFFRON, '#f0c96c']),
       C = [cloud(1, ['#5e6f8c', '#7d8ba0']), cloud(0.8, ['#7d8ba0', '#a3aab0'])];
-    return (x, t, d) => {
-      const u = t / (d + 1);
-      lay3(x, back);
-      lay3(x, sun, 270, 1010);
-      lay3(x, C[1], 1130 - u * 150, 960);
-      lay3(x, far);
-      lay3(x, C[0], 1240 - u * 330, 1090);
-      lay3(x, near);
-      frame(x);
-    };
+    return { sky: own(back), sun: own(sun), ...many('cloud', C), far: own(far), near: own(near), ...hems() };
   },
   rain() {
     const back = sky(['#1f2b4c', '#26375f', '#2f4670', '#3b5a80', '#517590', '#7693a0']),
       far = range(LAND + 30, 200, ['#54586e', '#474a62', '#3b3d55'], 4),
       near = soil(['#8a5b42', '#774b38', '#643d30', '#503028'], 1),
-      C = [cloud(1.1, ['#141d38', '#2b3a5c', '#465a7c']), cloud(1, ['#1a2544', '#364868', '#5a6d8a']), cloud(1.2, ['#141d38', '#30416a'])],
-      D = drops(5, 170);
-    return (x, t, d, clock = t) => {
-      lay3(x, back);
-      lay3(x, far);
-      lay3(x, near);
-      falling(x, D, clock, ease(t / 1.6), LAND + 360);
-      lay3(x, C[2], 560 + t * 3, 900);
-      lay3(x, C[0], 230 + t * 7, 960);
-      lay3(x, C[1], 900 - t * 6, 985);
-      frame(x);
-    };
+      C = [cloud(1.1, ['#141d38', '#2b3a5c', '#465a7c']), cloud(1, ['#1a2544', '#364868', '#5a6d8a']), cloud(1.2, ['#141d38', '#30416a'])];
+    return { sky: own(back), far: own(far), near: own(near), ...many('cloud', C), ...hems() };
   },
   pure() {
     const back = sky(AFTER),
       far = range(LAND + 30, 170, ['#8aa08c', '#75907a', '#617c68'], 4),
       near = soil(LOAM, 1),
       M = meadow(),
-      D = drops(8, 70),
       C = [cloud(1, ['#9fb0b4', '#c8cfc6', '#e6e2cf']), cloud(0.8, ['#b0bdbb', '#dcdccb'])];
-    return (x, t, d, clock = t) => {
-      lay3(x, back);
-      lay3(x, C[0], 280 + t * 5, 985);
-      lay3(x, C[1], 850 + t * 4, 1080);
-      lay3(x, far);
-      lay3(x, near);
-      falling(x, D, clock, 0.9 * (1 - ease((t - 2) / 2.2)), LAND + 330);
-      M.forEach(([b, l], i) => lay3(x, l, 0, b, ease((t - 0.7 - i * 0.35) / 3.6), 1, -breeze(clock, i)));
-      frame(x);
-    };
+    return { sky: own(back), ...many('cloud', C), far: own(far), near: own(near), ...many('row', M.map(([, l]) => l)), ...hems() };
   },
   rock() {
     const back = sky(AFTER),
@@ -263,23 +218,7 @@ const SCENES = {
         block(x, -40, -40, 80, 12, SAFFRON);
         block(x, -44, -112, 88, 12, BLUE[2]);
       });
-    return (x, t, d, clock = t) => {
-      const up = ease((t - 0.3) / 3.4),
-        out = ease((t - 3.6) / 1.8);
-      lay3(x, back);
-      lay3(x, far);
-      lay3(x, ledge);
-      x.save();
-      x.beginPath();
-      x.rect(0, LAND + 44 + (1 - up) * 206, W, 400);
-      x.clip();
-      lay3(x, water, Math.sin(clock * 0.6) * 3, LAND + 44);
-      x.restore();
-      lay3(x, plots, 0, 0, 1, out);
-      crop.forEach((l, i) => lay3(x, l, 0, LAND + 366 + i * 62, ease((t - 4.6 - i * 0.4) / 3), 1, -breeze(clock, i)));
-      lay3(x, pail, 886, LAND + 26, 1, ease((t - 3.2) / 1));
-      frame(x);
-    };
+    return { sky: own(back), far: own(far), ledge: own(ledge), water: own(water, 0, LAND + 44), plots: own(plots), ...many('crop', crop), pail: own(pail), ...hems() };
   },
   plain() {
     const back = sky(CLEAR),
@@ -290,27 +229,8 @@ const SCENES = {
         x.globalCompositeOperation = 'source-atop';
         ripples(x, -46, 50, -340, 340);
       })),
-      D = drops(11, 80),
       C = [cloud(1, ['#6f7f92', '#94a0a6']), cloud(0.9, ['#8794a0', '#b2b8b6'])];
-    return (x, t, d, clock = t) => {
-      const fill = ease(t / 2),
-        go = ease((t - 2.6) / 4.6);
-      lay3(x, back);
-      lay3(x, C[0], 300 - t * 14, 1010, 1, 1 - go);
-      lay3(x, C[1], 860 + t * 12, 1070, 1, 1 - go);
-      lay3(x, near);
-      falling(x, D, clock, 1 - ease((t - 2) / 1.6), LAND + 300);
-      [[360, LAND + 130, 0.7], [760, LAND + 230, 0.9], [330, LAND + 330, 1]].forEach(([a, b, s], i) => {
-        const k = s * fill * (1 - ease((t - 2.6 - i * 0.7) / 3.4));
-        if (k <= 0.01) return;
-        x.save();
-        x.translate(a, b);
-        x.scale(k, k);
-        lay3(x, pool[i], 0, 0);
-        x.restore();
-      });
-      frame(x);
-    };
+    return { sky: own(back), ...many('cloud', C), near: own(near), ...many('pool', pool), ...hems() };
   },
   gives() {
     const back = sky(AFTER),
@@ -333,41 +253,14 @@ const SCENES = {
         ripples(x, LAND + 40, EDGE, 380, 800);
       }),
       sun = disc([RED, SAFFRON, '#f0c96c'], 80);
-    return (x, t, d, clock = t) => {
-      lay3(x, back);
-      lay3(x, sun, 800, 1030);
-      lay3(x, far);
-      lay3(x, near);
-      M.slice(0, 2).forEach(([b, l], i) => lay3(x, l, 0, b, 1, 1, -breeze(clock, i)));
-      lay3(x, T[2], 420, LAND + 130, 0.6 + 0.4 * ease((t - 0.4) / 3), 1, -breeze(clock, 6) * 0.25);
-      lay3(x, stream);
-      M.slice(2).forEach(([b, l], i) => {
-        x.save();
-        x.beginPath();
-        x.rect(0, 0, 470 - i * 60, H);
-        x.rect(790 + i * 40, 0, W, H);
-        x.clip();
-        lay3(x, l, 0, b, 1, 1, -breeze(clock, i + 2));
-        x.restore();
-      });
-      lay3(x, T[0], 200, LAND + 250, 0.6 + 0.4 * ease(t / 3), 1, -breeze(clock, 4) * 0.25);
-      lay3(x, T[1], 920, LAND + 270, 0.6 + 0.4 * ease((t - 0.2) / 3), 1, -breeze(clock, 5) * 0.25);
-      frame(x);
-    };
+    return { sky: own(back), sun: own(sun), far: own(far), near: own(near), ...many('row', M.map(([, l]) => l)), ...many('tree', T), stream: own(stream), ...hems() };
   },
   bare() {
     const back = sky(['#e9d9b8', '#e6cc9e', '#e0ba82', '#d6a068', '#c78353', '#b46844']),
       far = range(LAND + 16, 60, ['#a8704e', '#935c42'], 14),
       near = soil(SALT.map((c) => mix(c, '#a8683f', 0.34)), 0),
       sun = disc([RED, SAFFRON, '#f0c96c']);
-    return (x, t, d) => {
-      const u = ease(t / (d + 0.6));
-      lay3(x, back);
-      lay3(x, sun, 540, lerp(1100, 1270, u));
-      lay3(x, far);
-      lay3(x, near);
-      frame(x);
-    };
+    return { sky: own(back), sun: own(sun), far: own(far), near: own(near), ...hems() };
   },
   sheet() {
     const back = sky(CLEAR),
@@ -379,19 +272,7 @@ const SCENES = {
         block(x, 0, 290, W, 300, BLUE[0]);
         ripples(x, 24, 470, 0, W);
       });
-    return (x, t, d, clock = t) => {
-      const turn = STORY.P[8].a - STORY.P[7].a,
-        cover = ease((t - 0.4) / 3.4) * (1 - ease((t - turn - 0.2) / 3));
-      lay3(x, back);
-      lay3(x, far);
-      lay3(x, near);
-      x.save();
-      x.beginPath();
-      x.rect(0, lerp(EDGE, LAND + 24, cover), W, H);
-      x.clip();
-      lay3(x, water, 0, LAND + 24, 1, 1);
-      x.restore();
-      frame(x);
-    };
+    return { sky: own(back), far: own(far), near: own(near), water: own(water, 0, LAND + 24), ...hems() };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.ghayth);
