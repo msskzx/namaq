@@ -19,6 +19,7 @@ export const artifacts:Record<string,string> = {
   'quran:passage-pairs':'scripts/quran/buildPassagePairs.ts',
   'quran:compare-cards':'scripts/quran/buildCompareCards.ts',
   'quran:similar':'scripts/quran/buildSimilar.ts',
+  'quran:prophet-stories':'scripts/quran/buildProphetStories.ts',
   'hadith:bayquniyya':'scripts/hadith/buildBayquniyya.ts',
   'battles:land':'scripts/battles/buildLand.ts',
 };

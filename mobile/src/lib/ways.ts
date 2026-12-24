@@ -141,6 +141,8 @@ export const openAyahPage = (key: string, at?: string, word?: number, scholar?: 
 export const openMushaf = (at: string, word?: number | WordSpan, through?: string) =>
   openInTab('/mushaf', { at, ...(word !== undefined ? { word: wordSpanParam(word) } : {}), ...(through && through !== at ? { through } : {}) });
 
+export const prophetWay = (slug: string): Way => ({ pathname: '/prophets/[slug]', params: { slug } });
+export const openProphetScene = (slug: string, at: number) => pushPage({ pathname: '/scene', params: { id: slug, at: String(at) } });
 export const openProphetStory = (slug: string, event?: number) =>
   openInTab('/prophets/[slug]', { slug, ...(event !== undefined ? { event: String(event) } : {}) });
 

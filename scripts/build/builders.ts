@@ -8,6 +8,7 @@ import { kashshafOutputs } from '../quran/buildKashshaf';
 import { mutashabihAnswersOutputs } from '../quran/buildMutashabihAnswers';
 import { mutashabihBooksOutputs } from '../quran/buildMutashabihBooks';
 import { mutashabihQuotesOutputs } from '../quran/buildMutashabihQuotes';
+import { prophetStoriesOutputs } from '../quran/buildProphetStories';
 import { surahTopicsOutputs } from '../quran/buildSurahTopics';
 import type { Builder } from './manifest';
 
@@ -23,6 +24,7 @@ export const BUILDERS: Record<string, Builder> = {
   'quran:mutashabih-answers': mutashabihAnswersOutputs,
   'quran:mutashabih-quotes': mutashabihQuotesOutputs,
   'quran:compare-cards': compareCardsOutputs,
+  'quran:prophet-stories': prophetStoriesOutputs,
   'hadith:bayquniyya': bayquniyyaOutputs,
   'battles:land': landOutputs,
 };

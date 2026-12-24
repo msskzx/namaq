@@ -45,6 +45,7 @@ const USE = {
   caliphs: { ar: 'مشاهد: أبو بكر وعثمان وعلي، في تطبيق الهاتف', en: 'scenes: Abu Bakr, Uthman and Ali, in the phone app' },
   galaxy: { ar: 'مشاهد: رسم المجرة في «الرحمن»، في تطبيق الهاتف', en: 'scenes: the galaxy drawing in «al-Rahman», in the phone app' },
   branches: { ar: 'شواهد المتشابه في الفروع', en: 'the cited cases in branches', href: '/quran/branches' },
+  told: { ar: 'قصص الأنبياء في تطبيق الهاتف', en: 'the prophets’ stories, in the phone app' },
   prophets: { ar: 'ترتيب الأنبياء في قصصهم', en: 'the order of the prophets’ stories', href: '/quran/prophets' },
   qiraat: { ar: 'القراءات', en: 'the readings', href: '/quran/qiraat' },
   reader: { ar: 'المصحف', en: 'the mushaf reader', href: '/quran/read' },
@@ -127,7 +128,7 @@ export const SOURCES: Source[] = [
   {
     id: 'sahih-bukhari', group: 'books', files: ['data/hadith/bukhari-numbers.json', 'data/hadith/sahih-text-decisions.json', 'data/graph/decisions/virtueSahih.json'],
     title: { ar: 'صحيح البخاري', en: 'Sahih al-Bukhari' }, author: { ar: 'محمد بن إسماعيل البخاري', en: 'al-Bukhari' },
-    edition: 'الطبعة السلطانية، بولاق ١٣١١هـ، مصوّرة دار طوق النجاة ١٤٢٢هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1681), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.umar, USE.caliphs],
+    edition: 'الطبعة السلطانية، بولاق ١٣١١هـ، مصوّرة دار طوق النجاة ١٤٢٢هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1681), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.umar, USE.caliphs, USE.told],
   },
   {
     id: 'sahih-muslim', group: 'books', files: ['data/hadith/muslim-numbers.json', 'data/hadith/sahih-text-decisions.json', 'data/graph/decisions/virtueSahih.json'],
@@ -341,6 +342,11 @@ export const SOURCES: Source[] = [
       en: 'The author died centuries ago, so his text is in the public domain. The book reader shows his words alone and whole, without the editor’s footnotes and additions (numbers of entries and ayat, references, and what he put in square brackets), with the page number. It does not ship with the app; whoever wants it downloads it to their phone.',
     },
     uses: [USE.branches, USE.books],
+  },
+  {
+    id: 'al-bidaya', group: 'books', files: ['data/quran/prophetStories/', 'shared/data/quran/prophetStories.js', 'shared/data/quran/prophetStories.d.ts'],
+    title: { ar: 'البداية والنهاية', en: 'al-Bidaya wa al-Nihaya' }, author: { ar: 'ابن كثير', en: 'Ibn Kathir' },
+    edition: 'تحقيق عبد الله بن عبد المحسن التركي، دار هجر، الطبعة الأولى ١٤١٧هـ؛ من نسخة turath.io، ٢٠٢٦-١٢-٢٤، مقابلة على صور المطبوع', link: shamela(4445), licence: PUBLIC_DOMAIN, uses: [USE.told],
   },
   {
     id: 'qisas-al-anbiya', group: 'books',
