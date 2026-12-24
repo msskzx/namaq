@@ -31,7 +31,14 @@
    "start": 14.72,
    "stop": 20.17,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 19,
+     "word": 3,
+     "phrase": "فَقَدَّرَهُۥ",
+     "meaning": "ثم قدر خلقه، وسواه بشرا سويا"
+    }
+   ]
   },
   {
    "from": 20,
@@ -39,7 +46,14 @@
    "start": 20.17,
    "stop": 25.17,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 20,
+     "word": 1,
+     "phrase": "ٱلسَّبِيلَ يَسَّرَهُۥ",
+     "meaning": "يسر له الأسباب الدينية والدنيوية، وهداه السبيل"
+    }
+   ]
   },
   {
    "from": 21,

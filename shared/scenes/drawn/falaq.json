@@ -9,7 +9,14 @@
    "start": 2.5,
    "stop": 10,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 95,
+     "word": 2,
+     "phrase": "فَالِقُ",
+     "meaning": "شقّ الشيء وإبانة بعضه عن بعض"
+    }
+   ]
   },
   {
    "from": 95,
@@ -18,7 +25,14 @@
    "start": 11.2,
    "stop": 24.63,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 95,
+     "word": 15,
+     "phrase": "فَأَنَّىٰ تُؤۡفَكُونَ",
+     "meaning": "فأنى تصرفون، وتصدون عن عبادة من هذا شأنه"
+    }
+   ]
   },
   {
    "from": 96,
@@ -27,6 +41,12 @@
    "stop": 44,
    "darkInk": false,
    "meanings": [
+    {
+     "ayah": 96,
+     "word": 4,
+     "phrase": "سَكَنٗا",
+     "meaning": "يسكن فيه الآدميون إلى دورهم ومنامهم"
+    },
     {
      "ayah": 96,
      "word": 7,
@@ -71,7 +91,14 @@
    "start": 85.18,
    "stop": 104.45,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 99,
+     "word": 17,
+     "phrase": "مُّتَرَاكِبٗا",
+     "meaning": "ما ركب بعضه بعضا"
+    }
+   ]
   },
   {
    "from": 99,
@@ -98,6 +125,12 @@
    "stop": 144.06,
    "darkInk": false,
    "meanings": [
+    {
+     "ayah": 99,
+     "word": 33,
+     "phrase": "إِلَىٰ ثَمَرِهِۦٓ إِذَآ أَثۡمَرَ",
+     "meaning": "وهو غضّ"
+    },
     {
      "ayah": 99,
      "word": 37,

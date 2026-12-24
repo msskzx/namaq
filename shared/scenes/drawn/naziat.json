@@ -16,7 +16,14 @@
    "start": 10.65,
    "stop": 16.65,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 28,
+     "word": 1,
+     "phrase": "سَمۡكَهَا",
+     "meaning": "رفعه"
+    }
+   ]
   },
   {
    "from": 29,
@@ -54,7 +61,14 @@
    "start": 34.14,
    "stop": 42.14,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 31,
+     "word": 3,
+     "phrase": "وَمَرۡعَىٰهَا",
+     "meaning": "موضع الرّعي"
+    }
+   ]
   },
   {
    "from": 32,
@@ -62,7 +76,14 @@
    "start": 42.14,
    "stop": 49.14,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 32,
+     "word": 1,
+     "phrase": "أَرۡسَىٰهَا",
+     "meaning": "ثبتها في الأرض"
+    }
+   ]
   },
   {
    "from": 33,

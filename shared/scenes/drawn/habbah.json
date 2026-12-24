@@ -9,7 +9,14 @@
    "start": 2.5,
    "stop": 11.5,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 261,
+     "word": 4,
+     "phrase": "فِي سَبِيلِ ٱللَّهِ",
+     "meaning": "في طاعته ومرضاته، وأولاها إنفاقها في الجهاد في سبيله"
+    }
+   ]
   },
   {
    "from": 261,
@@ -38,7 +45,14 @@
    "start": 33.9,
    "stop": 46.4,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 261,
+     "word": 18,
+     "phrase": "يُضَٰعِفُ لِمَن يَشَآءُۚ",
+     "meaning": "بحسب حال المنفق وإخلاصه وصدقه"
+    }
+   ]
   }
  ]
 }

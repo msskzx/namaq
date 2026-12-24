@@ -14,6 +14,12 @@
      "word": 8,
      "phrase": "لَيَصۡرِمُنَّهَا",
      "meaning": "ليَجُذُّنَّ ثمرها"
+    },
+    {
+     "ayah": 18,
+     "word": 0,
+     "phrase": "وَلَا يَسۡتَثۡنُونَ",
+     "meaning": "من غير استثناء"
     }
    ]
   },
@@ -23,7 +29,14 @@
    "start": 22.26,
    "stop": 29.55,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 19,
+     "word": 2,
+     "phrase": "طَآئِفٞ مِّن رَّبِّكَ",
+     "meaning": "عذاب نزل عليها ليلا"
+    }
+   ]
   },
   {
    "from": 20,
@@ -46,7 +59,14 @@
    "start": 37.56,
    "stop": 48.49,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 22,
+     "word": 3,
+     "phrase": "حَرۡثِكُمۡ",
+     "meaning": "ويسمّى المحروث حرثا"
+    }
+   ]
   },
   {
    "from": 23,
@@ -66,6 +86,12 @@
      "word": 2,
      "phrase": "حَرۡدٖ",
      "meaning": "منعٍ"
+    },
+    {
+     "ayah": 25,
+     "word": 3,
+     "phrase": "قَٰدِرِينَ",
+     "meaning": "واجدون"
     }
    ]
   },
@@ -75,7 +101,14 @@
    "start": 70.09,
    "stop": 79.94,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 26,
+     "word": 4,
+     "phrase": "لَضَآلُّونَ",
+     "meaning": "تائهون"
+    }
+   ]
   },
   {
    "from": 28,
@@ -104,7 +137,20 @@
    "start": 99.88,
    "stop": 122.22,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 30,
+     "word": 4,
+     "phrase": "يَتَلَٰوَمُونَ",
+     "meaning": "أن يلوم بعضهم بعضا"
+    },
+    {
+     "ayah": 31,
+     "word": 4,
+     "phrase": "طَٰغِينَ",
+     "meaning": "متجاوزين للحد في حق الله، وحق عباده"
+    }
+   ]
   },
   {
    "from": 33,

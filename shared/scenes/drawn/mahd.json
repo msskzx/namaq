@@ -8,7 +8,20 @@
    "start": 2.5,
    "stop": 15.35,
    "darkInk": true,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 10,
+     "word": 4,
+     "phrase": "مَهۡدٗا",
+     "meaning": "المكان المُمَهَّد الموطَّأ"
+    },
+    {
+     "ayah": 10,
+     "word": 8,
+     "phrase": "سُبُلٗا",
+     "meaning": "الطّريق الذي فيه سهولة، وجمعه سُبُلٌ"
+    }
+   ]
   },
   {
    "from": 11,
@@ -16,7 +29,20 @@
    "start": 16.95,
    "stop": 30.35,
    "darkInk": true,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 11,
+     "word": 5,
+     "phrase": "بِقَدَرٖ",
+     "meaning": "لا يزيد ولا ينقص"
+    },
+    {
+     "ayah": 11,
+     "word": 6,
+     "phrase": "فَأَنشَرۡنَا",
+     "meaning": "أحييناها بعد موتها"
+    }
+   ]
   },
   {
    "from": 12,
@@ -24,7 +50,14 @@
    "start": 31.95,
    "stop": 45.14,
    "darkInk": true,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 12,
+     "word": 2,
+     "phrase": "ٱلۡأَزۡوَٰجَ كُلَّهَا",
+     "meaning": "الأصناف جميعها"
+    }
+   ]
   },
   {
    "from": 13,
@@ -33,6 +66,12 @@
    "stop": 69.38,
    "darkInk": true,
    "meanings": [
+    {
+     "ayah": 13,
+     "word": 0,
+     "phrase": "لِتَسۡتَوُۥاْ",
+     "meaning": "لتستقروا عليها"
+    },
     {
      "ayah": 13,
      "word": 19,

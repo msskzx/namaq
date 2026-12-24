@@ -8,7 +8,14 @@
    "start": 2.5,
    "stop": 6.8,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 1,
+     "word": 0,
+     "phrase": "وَٱلضُّحَىٰ",
+     "meaning": "انبساطُ الشمس وامتداد النهار"
+    }
+   ]
   },
   {
    "from": 2,
@@ -34,6 +41,12 @@
    "meanings": [
     {
      "ayah": 3,
+     "word": 0,
+     "phrase": "مَا وَدَّعَكَ",
+     "meaning": "ما تركك منذ اعتنى بك"
+    },
+    {
+     "ayah": 3,
      "word": 3,
      "phrase": "وَمَا قَلَىٰ",
      "meaning": "ما أبْغَضك"
@@ -46,7 +59,14 @@
    "start": 23.02,
    "stop": 28.92,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 4,
+     "word": 0,
+     "phrase": "وَلَلۡأٓخِرَةُ",
+     "meaning": "كل حالة متأخرة من أحوالك، فإن لها الفضل على الحالة السابقة"
+    }
+   ]
   },
   {
    "from": 5,
@@ -62,7 +82,14 @@
    "start": 36.12,
    "stop": 40.82,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 6,
+     "word": 3,
+     "phrase": "فَـَٔاوَىٰ",
+     "meaning": "فآواه الله، وكفله جده عبد المطلب"
+    }
+   ]
   },
   {
    "from": 7,
@@ -100,7 +127,14 @@
    "start": 57.28,
    "stop": 62.58,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 9,
+     "word": 2,
+     "phrase": "فَلَا تَقۡهَرۡ",
+     "meaning": "لا تذلل"
+    }
+   ]
   },
   {
    "from": 10,
@@ -108,7 +142,14 @@
    "start": 62.58,
    "stop": 67.98,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 10,
+     "word": 3,
+     "phrase": "تَنۡهَرۡ",
+     "meaning": "الزّجر بمغالظة"
+    }
+   ]
   },
   {
    "from": 11,
