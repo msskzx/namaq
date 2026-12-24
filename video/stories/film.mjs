@@ -129,7 +129,8 @@ try {
       places[shot] = layers;
       if (image) fs.writeFileSync(path.join(folder, `${shot}.webp`), Buffer.from(image, 'base64'));
     }
-    fs.writeFileSync(path.join(folder, 'paper.webp'), Buffer.from(await tab.evaluate(() => paperTile()), 'base64'));
+    const paper = await tab.evaluate(() => (typeof PAPER === 'undefined' ? null : paperTile()));
+    if (paper) fs.writeFileSync(path.join(folder, 'paper.webp'), Buffer.from(paper, 'base64'));
     fs.writeFileSync(path.join(folder, 'layers.json'), `${JSON.stringify(places)}\n`);
   } else {
     const [folder, part, parts] = rest;

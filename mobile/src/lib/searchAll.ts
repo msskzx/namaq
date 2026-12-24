@@ -93,7 +93,7 @@ const sceneList = () => (scenes ??= [
   { id: UMAR_KEY, name: UMAR_NAME, text: UMAR_NAME },
   ...CALIPHS.map(({ key, name, about }) => ({ id: key, name, text: `${name} ${about}` })),
   ...DRAWN_SCENES.map(scene => ({ id: scene.id, name: drawnName(scene),
-    text: scene.pages.flatMap(page => pageKeys(scene, page)).flatMap(ayahWords).map(plainSpelling).join(' ') })),
+    text: [...new Set(scene.pages.flatMap(page => pageKeys(scene, page)))].flatMap(ayahWords).map(plainSpelling).join(' ') })),
 ]);
 
 const MORE: { kind: AppKind; find: (query: string) => AppHit[] }[] = [

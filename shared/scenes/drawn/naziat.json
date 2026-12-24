@@ -1,0 +1,83 @@
+{
+ "id": "naziat",
+ "surah": 79,
+ "pages": [
+  {
+   "from": 27,
+   "to": 27,
+   "start": 2.5,
+   "stop": 10.65,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 28,
+   "to": 28,
+   "start": 10.65,
+   "stop": 16.65,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 29,
+   "to": 29,
+   "start": 16.65,
+   "stop": 26.65,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 29,
+     "word": 0,
+     "phrase": "وَأَغۡطَشَ",
+     "meaning": "جعله مظلمًا"
+    }
+   ]
+  },
+  {
+   "from": 30,
+   "to": 30,
+   "start": 26.65,
+   "stop": 34.14,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 30,
+     "word": 3,
+     "phrase": "دَحَىٰهَآ",
+     "meaning": "بَسَطها"
+    }
+   ]
+  },
+  {
+   "from": 31,
+   "to": 31,
+   "start": 34.14,
+   "stop": 42.14,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 32,
+   "to": 32,
+   "start": 42.14,
+   "stop": 49.14,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 33,
+   "to": 33,
+   "start": 49.14,
+   "stop": 58.79,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 33,
+     "word": 0,
+     "phrase": "مَتَٰعٗا لَّكُمۡ",
+     "meaning": "منفعةً لكم"
+    }
+   ]
+  }
+ ]
+}

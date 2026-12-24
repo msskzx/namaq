@@ -10,16 +10,14 @@ const STORY = {
   colors: { ink: '#fff4dd', gold: '#f2bd6b' },
   pages: { 0: beat(6), 1: beat(5.5), 2: beat(5.5), 3: beat(5.5), 4: beat(6), 5: beat(6), 6: beat(6), 7: beat(6.5) },
   shots: [
-    { n: 'run', shade: 0.6 },
-    { n: 'sparks', from: [1, -0.4], fade: 0.6, shade: 0.6 },
-    { n: 'dawn', from: [2, -0.6], fade: 1.2, shade: 0.55 },
-    { n: 'dust', from: [3, -0.5], fade: 0.9, shade: 0.6 },
-    { n: 'midst', from: [4, -0.5], fade: 0.9, shade: 0.6 },
-    { n: 'barren', from: [5, -0.6], fade: 1.6, shade: 0.55 },
+    { n: 'run', shade: 0 },
+    { n: 'sparks', from: [1, -0.4], fade: 0.6, shade: 0 },
+    { n: 'dawn', from: [2, -0.6], fade: 1.2, shade: 0 },
+    { n: 'dust', from: [3, -0.5], fade: 0.9, shade: 0 },
+    { n: 'midst', from: [4, -0.5], fade: 0.9, shade: 0 },
+    { n: 'barren', from: [5, -0.6], fade: 1.6, shade: 0 },
   ],
 };
-const GAIT = [0, 0.15, 0.3, 0.48];
-const STRIDE = 0.92;
 const wall = (x0, y0, x1, y1) => [
   [x0, y0],
   [x1, y0],
@@ -30,12 +28,9 @@ const range = (y, amp, sd, width = W) => {
   const P = ridge(-40, width + 40, y, amp, sd, 34);
   return [...P, [width + 40, H + 40], [-40, H + 40]];
 };
-const print = (x, a, b, s, q, colour, alpha = 1) => {
-  x.save();
-  x.translate(a, b);
-  x.rotate(q);
-  x.scale(s, s * 0.62);
-  x.globalAlpha = alpha;
+const print = (colour) => {
+  const x = cv(80, 80);
+  x.translate(40, 40);
   x.fillStyle = '#050409';
   x.beginPath();
   x.ellipse(0, 0, 25, 30, 0, 0, TAU);
@@ -51,8 +46,7 @@ const print = (x, a, b, s, q, colour, alpha = 1) => {
     x.arc(0, 0, R, Math.PI * 0.74, Math.PI * 2.26);
     x.stroke();
   }
-  x.restore();
-  x.globalAlpha = 1;
+  return placed(x.c, -40, -40);
 };
 const tents = (x, a, b, s, sd, lit) => {
   const r = rng(sd),
@@ -74,7 +68,8 @@ const tents = (x, a, b, s, sd, lit) => {
   x.lineTo(a + 12 * s, b);
   x.fill();
 };
-const SCENES = {
+const { STONES } = LIVE.adiyat;
+const LAYERS = {
   run() {
     const sky = cv(W, H),
       far = cv(W * 2, H),
@@ -133,51 +128,12 @@ const SCENES = {
         x.drawImage(seam.c, dx, 0);
       }
     }
-    const marks = Array.from({ length: 26 }, () => [r() * W * 1.8, 1500 + r() * 400, 120 + r() * 300, r()]);
-    return (x, t) => {
-      const go = t * 420;
-      x.fillStyle = BOARD;
-      x.fillRect(0, 0, W, H);
-      x.drawImage(sky.c, 0, 0);
-      x.drawImage(far.c, ((go * 0.12) % W) - W, 0);
-      x.drawImage(near.c, ((go * 0.55) % W) - W, 0);
-      x.lineCap = 'round';
-      marks.forEach(([a, b, l, q]) => {
-        const f = 0.7 + ((b - 1500) / 400) * 0.9,
-          u = ((a + go * f) % (W * 1.8)) - 460;
-        x.globalAlpha = 0.25 + q * 0.4;
-        x.strokeStyle = '#e0b57c';
-        x.lineWidth = 1.6 + q * 2;
-        x.beginPath();
-        x.moveTo(u, b);
-        x.lineTo(u + l, b + 3);
-        x.stroke();
-      });
-      const first = Math.floor(t / STRIDE) - 4;
-      for (let k = first; k <= first + 4; k++)
-        GAIT.forEach((g, i) => {
-          const born = (k + g) * STRIDE,
-            age = t - born;
-          if (age < 0 || k < 0) return;
-          const a = 350 - i * 66 + age * 420,
-            b = 1650 + (i % 2) * 88;
-          print(x, a, b, 1.35, -1.57, '#ffdf9f', cl(1.3 - age / 2.4));
-          const u = age / 0.75;
-          if (u < 1)
-            for (let j = 0; j < 9; j++) {
-              const q = -0.5 - j * 0.24;
-              x.globalAlpha = (1 - u) * 0.8;
-              x.strokeStyle = '#f0cf9a';
-              x.lineWidth = 2.6;
-              x.beginPath();
-              const m = 26 + out(u) * (46 + ((j * 37) % 40));
-              x.moveTo(a + Math.cos(q) * m, b + Math.sin(q) * m * 0.7);
-              x.lineTo(a + Math.cos(q) * (m + 20), b + Math.sin(q) * (m + 20) * 0.7);
-              x.stroke();
-            }
-        });
-      x.globalAlpha = 1;
+    const tile = ({ c }) => {
+      const x = cv(W + 4, H);
+      x.drawImage(c, 0, 0);
+      return placed(x.c);
     };
+    return { sky: placed(sky.c), far: tile(far), near: tile(near), print: print('#ffdf9f') };
   },
   sparks() {
     const still = cv(W, H),
@@ -200,16 +156,7 @@ const SCENES = {
       colour: '#7d6250',
       tone: (a, b) => 0.5 - (b - 1370) / 1400,
     });
-    const stones = [
-      [120, 1400, 130, 46],
-      [900, 1386, 210, 92],
-      [470, 1452, 96, 38],
-      [290, 1600, 250, 118],
-      [760, 1590, 130, 54],
-      [640, 1770, 330, 140],
-      [40, 1800, 190, 84],
-      [1040, 1720, 150, 76],
-    ].map(([a, b, w, h], i) => {
+    STONES.forEach(([a, b, w, h], i) => {
       const P = Array.from({ length: 13 }, (_, k) => {
         const q = (k / 13) * TAU + r() * 0.34;
         return [a + Math.cos(q) * w * (0.74 + r() * 0.36), b + Math.sin(q) * h * (Math.sin(q) > 0 ? 0.6 + r() * 0.2 : 0.7 + r() * 0.5)];
@@ -224,43 +171,8 @@ const SCENES = {
         tone: (u, v) => 1.1 - (v - b + h) / (1.9 * h),
       });
       scratchedEdge(still, [...P, P[0]], '#cbb089', 30 + i, 2);
-      return [a, b - h * 0.8];
     });
-    const order = [5, 3, 1, 4, 5, 7, 3, 1];
-    return (x, t) => {
-      x.drawImage(still.c, 0, 0);
-      x.lineCap = 'round';
-      const n = Math.floor(t / 0.46);
-      for (let k = Math.max(0, n - 3); k <= n; k++) {
-        const age = t - k * 0.46 - (k % 2) * 0.06;
-        if (age < 0 || age > 1.3) continue;
-        const [a, b] = stones[order[k % 8]],
-          s = rng(k * 7 + 3),
-          warm = x.createRadialGradient(a, b, 0, a, b, 260);
-        warm.addColorStop(0, `rgba(240,150,70,${0.16 * Math.exp(-age * 3) * cl(age * 9)})`);
-        warm.addColorStop(1, 'rgba(240,150,70,0)');
-        x.fillStyle = warm;
-        x.fillRect(a - 260, b - 260, 520, 520);
-        for (let j = 0; j < 34; j++) {
-          const q = -Math.PI * (0.05 + 0.8 * s()),
-            v = 380 + s() * 680,
-            life = 0.4 + s() * 0.8,
-            u = age / life;
-          if (u >= 1) continue;
-          const pos = (e) => [a + Math.cos(q) * v * e * (1 - e * 0.25), b + Math.sin(q) * v * e * (1 - e * 0.25) + 420 * e * e],
-            p = pos(age),
-            w = pos(Math.max(0, age - 0.075));
-          x.globalAlpha = (1 - u) * 0.95;
-          x.strokeStyle = s() < 0.4 ? '#fff1c4' : '#f6b457';
-          x.lineWidth = 2 + 4.5 * (1 - u);
-          x.beginPath();
-          x.moveTo(...w);
-          x.lineTo(...p);
-          x.stroke();
-        }
-        x.globalAlpha = 1;
-      }
-    };
+    return { stones: placed(still.c) };
   },
   dawn() {
     const make = (day) => {
@@ -300,35 +212,7 @@ const SCENES = {
       ].forEach(([a, b, s], i) => tents(x, a, b, s, 40 + i, day ? '#ffe0a8' : '#8f86a4'));
       return x.c;
     };
-    const night = make(false),
-      day = make(true);
-    return (x, t, d) => {
-      const k = ease((t - 0.6) / (d * 0.75)),
-        z = 1 + 0.1 * ease(t / d);
-      x.translate(540, 1430);
-      x.scale(z, z);
-      x.translate(-540, -1430);
-      x.drawImage(night, 0, 0);
-      x.globalAlpha = k;
-      x.drawImage(day, 0, 0);
-      x.globalAlpha = 1;
-      for (let i = 0; i < 15; i++) {
-        const u = i / 15,
-          age = t - 0.5 - i * 0.32;
-        if (age < 0) continue;
-        const e = Math.pow(u, 0.8),
-          s = lerp(1.35, 0.2, e);
-        print(
-          x,
-          lerp(330, 545, e) + Math.sin(u * 5) * 40 * (1 - e) + (i % 2 ? 48 : -48) * s,
-          lerp(1890, 1490, e),
-          s,
-          0.35 * (1 - e),
-          mix('#c99a6c', '#ffe2ad', k),
-          cl(age * 5),
-        );
-      }
-    };
+    return { early: placed(make(false)), day: placed(make(true)), dim: print('#c99a6c'), print: print('#ffe2ad') };
   },
   dust() {
     const back = cv(W, H);
@@ -350,8 +234,7 @@ const SCENES = {
       colour: '#c78f60',
       tone: (a, b) => 0.75 - (b - 1420) / 800,
     });
-    const r = rng(31),
-      puff = (R, sd) => {
+    const puff = (R, sd) => {
         const x = cv(R * 2, R * 2),
           s = rng(sd);
         x.translate(R, R);
@@ -367,34 +250,9 @@ const SCENES = {
           x.arc(0, 0, m, q, q + (14 + s() * 34) / (m + 12));
           x.stroke();
         }
-        return x.c;
-      },
-      KIND = [puff(150, 1), puff(210, 2), puff(270, 3)],
-      CLOUD = Array.from({ length: 46 }, (_, i) => [
-        1180 - (i / 46) * 1280 + (r() - 0.5) * 160,
-        1560 - Math.pow(r(), 1.5) * 470,
-        (r() * 3) | 0,
-        r(),
-        r() * TAU,
-      ]).sort((a, b) => a[1] - b[1]);
-    return (x, t, d) => {
-      x.drawImage(back.c, 0, 0);
-      CLOUD.forEach(([a, b, k, q, spin]) => {
-        const age = (t - 0.2 - (1 - a / 1280) * d * 0.45 - q * 0.5) / 3.2;
-        if (age <= 0) return;
-        const g = out(cl(age)),
-          R = KIND[k].width / 2,
-          s = 0.35 + 0.85 * g + age * 0.05;
-        x.save();
-        x.translate(a + 40 * age, lerp(1590, b, g) - age * 14);
-        x.rotate(spin + age * 0.22);
-        x.scale(s, s);
-        x.globalAlpha = 0.72 * cl(age * 3);
-        x.drawImage(KIND[k], -R, -R);
-        x.restore();
-      });
-      x.globalAlpha = 1;
-    };
+        return placed(x.c, -R, -R);
+      };
+    return { plain: placed(back.c), puff0: puff(150, 1), puff1: puff(210, 2), puff2: puff(270, 3) };
   },
   midst() {
     const back = cv(W, H),
@@ -440,34 +298,7 @@ const SCENES = {
       back.fill();
       tents(back, a, b, s, 60 + i, mix('#d0a88c', '#ffe2ae', cl((b - 1350) / 250)));
     });
-    return (x, t, d) => {
-      const z = 1 + 0.1 * ease(t / d);
-      x.translate(540, 1350);
-      x.scale(z, z);
-      x.translate(-540, -1350);
-      x.drawImage(back.c, 0, 0);
-      const n = 18;
-      for (let i = 0; i < n; i++) {
-        const age = t - 0.4 - i * 0.25;
-        if (age < 0) continue;
-        const e = Math.pow(i / (n - 1), 0.75),
-          s = lerp(1.35, 0.16, e),
-          b = lerp(1880, 1368, e),
-          a = 540 + (i % 2 ? 52 : -52) * s;
-        print(x, a, b, s, 0, '#fff0c8', cl(age * 5));
-        const q = age / 1.5;
-        if (q < 1)
-          for (let j = 0; j < 6; j++) {
-            x.globalAlpha = (1 - q) * 0.6;
-            x.strokeStyle = '#ffe6b8';
-            x.lineWidth = 2.2;
-            x.beginPath();
-            x.arc(a, b, (20 + out(q) * 54) * s, -0.4 - j * 0.45, -0.14 - j * 0.45);
-            x.stroke();
-          }
-        x.globalAlpha = 1;
-      }
-    };
+    return { camp: placed(back.c), print: print('#fff0c8') };
   },
   barren() {
     const make = (day) => {
@@ -524,17 +355,7 @@ const SCENES = {
         }
       return x.c;
     };
-    const early = make(false),
-      day = make(true);
-    return (x, t, d) => {
-      const z = 1.08 - 0.08 * ease(t / d);
-      x.translate(540, 1320);
-      x.scale(z, z);
-      x.translate(-540, -1320);
-      x.drawImage(early, 0, 0);
-      x.globalAlpha = ease((t - 1) / (d * 0.8));
-      x.drawImage(day, 0, 0);
-      x.globalAlpha = 1;
-    };
+    return { low: placed(make(false)), high: placed(make(true)) };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.adiyat);

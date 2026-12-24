@@ -8,7 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION, gharibPage } from '@shared/quran/gharib';
-import { drawnName, drawnRange, pageKeys, pageName, type DrawnPage, type DrawnScene as Scene } from '@shared/scenes/drawn';
+import { drawnName, drawnRange, pageAyat, pageKeys, pageNames, type DrawnPage, type DrawnScene as Scene } from '@shared/scenes/drawn';
 import { drawnMeanings, type PlacedMeaning } from '@shared/scenes/drawn/meanings';
 import { LIVE_SHOTS } from '@shared/scenes/live';
 import { brushed, gust } from '@shared/scenes/live/growth';
@@ -75,9 +75,9 @@ function PageWords({ scene, page, last, onOpen }: { scene: Scene; page: DrawnPag
   return (
     <View style={{ gap: 14 }}>
       <AyahFlow menu={keys} color={page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark} center zoom={ZOOM} style={{ alignSelf: 'stretch' }}>
-        {keys.flatMap(key => [
-          ...ayahMushafWords(key).map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: i }}>{`${word} `}</AyahWords>),
-          <AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>,
+        {pageAyat(scene, page).flatMap(({ key, skip, until, ends }) => [
+          ...ayahMushafWords(key).slice(skip, until).map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: skip + i }}>{`${word} `}</AyahWords>),
+          ...(ends ? [<AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>] : []),
         ])}
       </AyahFlow>
       <View>
@@ -130,10 +130,11 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
     if (now !== before) scheduleOnRN(setPage, now);
   });
   const name = drawnName(scene);
+  const names = pageNames(scene);
   const palette = pages[page].darkInk ? light : dark;
   return (
     <ForcePalette value={palette}>
-      <View style={{ flex: 1, backgroundColor: DRAWN_ART.black }} accessibilityLabel={`${name}: ${pageName(pages[page])}`}>
+      <View style={{ flex: 1, backgroundColor: DRAWN_ART.black }} accessibilityLabel={`${name}: ${names[page]}`}>
         <Image source={assets.stills[page]} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" accessible={false} />
         {still ? null : <DrawnArt assets={assets} shots={shots} at={at} page={page} width={width} height={height} brush={brush} />}
         {still ? null : <Sounding scene={scene} page={page} />}
@@ -141,7 +142,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
           snapToOffsets={pages.map((_, i) => i * height)} snapToEnd={false}
           onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }}>
           {pages.map((each, i) => (
-            <Pinned key={each.from} index={i} last={last} here={i === page} scroll={scroll} height={height}>
+            <Pinned key={names[i]} index={i} last={last} here={i === page} scroll={scroll} height={height}>
               {still ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} />}
               <View style={{ paddingTop: insets.top + BAR, paddingHorizontal: SIDE }}>
                 <PageWords scene={scene} page={each} last={i === last} onOpen={setSheet} />
@@ -156,7 +157,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
           <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${name}`} onPress={() => shareDrawn(scene, palette)} />
         </View>
         <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
-          <StepDots column names={pages.map(pageName)} at={page} onPick={k => ref.current?.scrollTo({ y: k * height, animated: !still })}
+          <StepDots column names={names} at={page} onPick={k => ref.current?.scrollTo({ y: k * height, animated: !still })}
             palette={{ ...palette, highlight: pages[page].darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft }} />
         </View>
         <AyahSheet open={sheet} onClose={() => setSheet(null)} palette={dark} />
@@ -170,6 +171,7 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const inside = useInsideCard();
   const height = useSceneHeight(width);
   const name = drawnName(scene);
+  const names = pageNames(scene);
   const assets = DRAWN_ASSETS[scene.id];
   const key = pageKeys(scene, scene.pages[assets.cover])[0];
   const picture = (
@@ -196,6 +198,7 @@ const shareDrawn = (scene: Scene, palette: Palette) => shareCard({ content: widt
 
 export function DrawnActions({ scene, palette, only }: { scene: Scene; palette: Palette; only: 'open' | 'share' }) {
   const name = drawnName(scene);
+  const names = pageNames(scene);
   return only === 'open' ? <OpenButton label={`افتح مشهد ${name}`} onPress={() => openDrawn(scene)} />
     : <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${name}`} onPress={() => shareDrawn(scene, palette)} />;
 }

@@ -10,7 +10,7 @@ const STORY = {
   shade: '22,26,56',
   colors: { ink: '#fff7e4', gold: '#ffdc93' },
   pages: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i, page(6)])),
-  shots: [{ n: 'pond', shade: 0.62 }],
+  shots: [{ n: 'pond', shade: 0 }],
 };
 const LIGHT = {
   forenoon: {
@@ -60,10 +60,9 @@ const LIGHT = {
   },
 };
 const HORIZON = 1240;
-const HILLS = ridge(-40, W + 40, HORIZON, 210, 27, 44);
+const { shoreline, bank } = LIVE.shams;
+const HILLS = Array.from({ length: LIVE.shams.HILLS.length / 2 }, (_, i) => LIVE.shams.HILLS.slice(i * 2, i * 2 + 2));
 const TREE = [[210, 1210, 150, 120], [120, 1130, 120, 110], [300, 1140, 118, 96], [205, 1050, 128, 100], [70, 1230, 90, 84], [330, 1235, 84, 66]];
-const shoreline = (a) => 1316 + Math.sin(a * 0.006 + 1) * 16 + (a < 420 ? (420 - a) * 0.09 : 0);
-const bank = (a) => 1610 + Math.sin(a * 0.005 + 2) * 34 - cl((a - 560) / 520) * 95;
 const paint = (L) => {
   const x = cv(W, H),
     top = (a) => {
@@ -94,14 +93,8 @@ const paint = (L) => {
   }
   return x.c;
 };
-const SCENES = {
+const LAYERS = {
   pond() {
-    const A = Object.fromEntries(Object.entries(LIGHT).map(([k, L]) => [k, paint(L)])),
-      order = ['forenoon', 'dusk', 'day', 'night', 'dawn', 'day', 'forenoon', 'forenoon', 'forenoon', 'forenoon'],
-      r = rng(9),
-      GLINT = Array.from({ length: 260 }, () => [r() * W, 1330 + r() * 250, r() * TAU, r()]),
-      STARS = Array.from({ length: 170 }, () => [r() * W, 40 + r() * 1080, r(), r() * TAU]).filter(([a, b]) => b < 1010 || a > 440),
-      REEDS = Array.from({ length: 64 }, () => { const a = 560 + r() * 520; return [a, bank(a) + 20 + r() * 60, 90 + r() * 120, r() * TAU, r()]; });
     const disc = (sd, R, C) => {
       const x = cv(R * 2 + 40, R * 2 + 40);
       x.translate(R + 20, R + 20);
@@ -118,71 +111,12 @@ const SCENES = {
         x.fill();
         return x.c;
       })();
-    return (x, t) => {
-      const w = Object.fromEntries(Object.keys(A).map((k) => [k, 0]));
-      let now = 0;
-      STORY.P.forEach((p, i) => t >= p.a && (now = i));
-      x.drawImage(A[order[0]], 0, 0);
-      w[order[0]] = 1;
-      for (let i = 1; i <= now; i++) {
-        if (order[i] === order[i - 1]) continue;
-        const k = ease((t - STORY.P[i].a + 0.3) / 3.2);
-        for (const n in w) w[n] *= 1 - k;
-        w[order[i]] += k;
-        x.globalAlpha = k;
-        x.drawImage(A[order[i]], 0, 0);
-        x.globalAlpha = 1;
-      }
-      const night = w.night;
-      if (night > 0.02)
-        STARS.forEach(([a, b, s, q]) => touch(x, a, b, q, 3 + s * 6, 4 + s * 4, s > 0.8 ? '#ffe9b8' : '#cdd6f4', night * (0.45 + 0.5 * s)));
-      const put = (c, a, b, k) => {
-        x.globalAlpha = cl(k);
-        x.drawImage(c, a - c.width / 2, b - c.height / 2);
-        x.globalAlpha = 1;
-      };
-      const P = STORY.P,
-        climb = ease(t / (P[1].a + 0.4)),
-        down = ease((t - P[1].a) / 7);
-      put(SUN.high, 800, lerp(1130, 1010, climb), Math.pow(w.forenoon, 2.5) * (now < 2 ? 1 : 0));
-      if (w.dusk > 0) {
-        x.save();
-        x.beginPath();
-        x.moveTo(-40, 0);
-        HILLS.forEach(([a, b]) => x.lineTo(a, b));
-        x.lineTo(W + 40, 0);
-        x.clip();
-        put(SUN.low, 640, lerp(1040, 1170, down), w.dusk);
-        x.restore();
-        put(MOON, 760, lerp(860, 950, down), w.dusk * ease((t - P[1].a - 1.4) / 2.4));
-      }
-      if (now > 1) put(SUN.high, 770, now >= 6 ? 1010 : 960, Math.pow(w.day + (now >= 6 ? w.forenoon : 0), 2.5));
-      const gold = w.dusk > 0.5 ? '#ffd08a' : night > 0.5 ? '#8f9fd0' : '#fff6d8',
-        column = w.dusk > 0.4 ? 640 : night > 0.4 ? -900 : 790;
-      GLINT.forEach(([a, b, q, s]) => {
-        if (a < 420 && b > 1340 && s < 0.8) return;
-        const near = Math.exp(-Math.pow((a - column) / (70 + (b - 1300) * 0.35), 2)),
-          k = (0.12 + near * 0.8) * (0.5 + 0.5 * Math.sin(t * (0.9 + s) + q));
-        if (b < shoreline(a) + 6 || b > bank(a) - 6) return;
-        touch(x, a + Math.sin(t * 0.5 + q) * 10, b, 0, 34 + s * 44, 5 + s * 4, gold, k);
-      });
-      REEDS.forEach(([a, b, h, q, s]) => {
-        const sway = Math.sin(t * 0.9 + q + a * 0.01) * 0.05 + (s - 0.5) * 0.25;
-        for (let i = 0; i < 4; i++) {
-          const u = (i + 0.5) / 4;
-          touch(x, a + Math.sin(sway) * h * u * u * 1.4, b - h * u, -Math.PI / 2 + sway * (0.6 + u), h / 3.2, 9 - i * 1.8, BLEND(w, 'field', i > 2 ? 0 : 2, s));
-        }
-      });
+    return {
+      ...Object.fromEntries(Object.entries(LIGHT).map(([name, light]) => [name, placed(paint(light))])),
+      sunLow: placed(SUN.low, -82, -82),
+      sunHigh: placed(SUN.high, -78, -78),
+      moon: placed(MOON, -60, -60),
     };
   },
 };
-const BLEND = (w, part, row, s) => {
-  const c = [0, 0, 0];
-  for (const k in w) {
-    const [a, b, d] = hex(LIGHT[k][part][row][(s * 3) | 0]);
-    c[0] += a * w[k];
-    c[1] += b * w[k];
-    c[2] += d * w[k];
-  }
-  return `rgb(${c.map((v) => v | 0)})`;
-};
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.shams);

@@ -3,23 +3,41 @@ import { DRAWN_SCENES } from '@shared/scenes/drawn';
 import { LIVE_SHOTS } from '@shared/scenes/live';
 import type { Pen } from '@shared/scenes/live/pen';
 import type { Places } from '../drawnPen';
+import abasa from './abasa.places.json';
+import adiyat from './adiyat.places.json';
+import naba from './naba.places.json';
+import naziat from './naziat.places.json';
+import qaf from './qaf.places.json';
+import qalam from './qalam.places.json';
+import shams from './shams.places.json';
 import waqiah from './waqiah.places.json';
 
-const PLACES: Record<string, Places[]> = { waqiah: waqiah as unknown as Places[] };
+const PLACES = { abasa, adiyat, naba, naziat, qaf, qalam, shams, waqiah } as unknown as Record<string, Places[]>;
 const MOMENTS = [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1];
 
-test.each(DRAWN_SCENES.map(({ id, pages }) => ({ id, pages })))('$id: every page has its picture, and each piece of it is drawn, from a sheet the page loads', ({ id, pages }) => {
+test.each(DRAWN_SCENES.map(({ id, pages }) => ({ id, pages })))('$id: every page has its picture, and each piece of a picture is drawn, from a sheet the page loads', ({ id, pages }) => {
   const shots = LIVE_SHOTS[id];
   expect(shots.length).toBe(pages.length);
-  expect(PLACES[id].length).toBe(pages.length);
-  shots.forEach(({ frame, length, sheets }, page) => {
-    const places = PLACES[id][page], used = new Set<string>(), loaded = new Set<string>();
-    const pen: Pen = {
-      layer: name => { used.add(name); loaded.add(places[name]?.[0]); },
-      within: (_x, _y, _sx, _sy, _skew, paint) => paint(), glow: () => {}, shade: () => {}, dot: () => {}, streaks: () => {},
-    };
-    for (const share of MOMENTS) frame(pen, { grown: share * length, length, clock: share * 40, wind: 0.1 });
-    expect([...used].sort(), `page ${page + 1}`).toEqual(Object.keys(places).sort());
-    expect([...loaded].sort(), `page ${page + 1}`).toEqual([...sheets].sort());
+  PLACES[id].forEach((places, picture) => {
+    const own = shots.filter(shot => shot.picture === picture), used = new Set<string>();
+    for (const { frame, length, sheets, begin } of own) {
+      const loaded = new Set<string>();
+      const paint = (draw: () => void) => draw();
+      const pen: Pen = {
+        layer: name => { used.add(name); loaded.add(places[name]?.[0]); },
+        within: (_x, _y, _sx, _sy, _skew, draw) => paint(draw), turned: (_x, _y, _angle, _size, draw) => paint(draw), clipped: (_points, draw) => paint(draw),
+        shape: () => {}, ring: () => {}, glow: () => {}, shade: () => {}, dot: () => {}, streaks: () => {},
+      };
+      for (const share of MOMENTS) frame(pen, { grown: begin + share * length, length, clock: share * 40, wind: 0.1 });
+      expect([...loaded].sort(), `${id}, from ${begin}`).toEqual([...sheets].sort());
+    }
+    expect([...used].sort(), `picture ${picture + 1}`).toEqual(Object.keys(places).sort());
+  });
+});
+
+test.each(Object.entries(LIVE_SHOTS))('%s: a picture that goes on over several pages starts each page where the one before ended', (_, shots) => {
+  shots.forEach((shot, i) => {
+    const before = shots[i - 1];
+    expect(shot.begin).toBeCloseTo(before?.picture === shot.picture ? before.begin + before.length : 0);
   });
 });
