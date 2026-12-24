@@ -8,6 +8,7 @@ import { KUNYA_LABEL, MEETS, NARRATOR, NASAB_LABEL, PICTURE_LEAD, PROPHET_NASAB,
 import Preserved from '@/ui/Preserved';
 import { at, boxOf, Fade, GridLines, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, Word, type Box, type Frame, sceneLine } from './umar/parts';
 import { appTimes, companionIsnad, ENTER, FILM_END, companion, LAST_PROPHET, MEETS_LINE, MEETS_ROW, MOVE, NAMES, ROOTS_ROW, SALLA, SHRUNK, SMALL_LINE, STEP_PX, UMAR_ROW, bigY, markAt, colsAt, frameOf, junctionY, meetsSize, meetsTall, pageEnd, pageOf, prophetY, rowY, settleOf, shrunkX, shrunkY, stretch, zoomY } from './umar/sceneModel';
+import { CoverLand, Land } from './umar/Land';
 import { Black, Khalifa, useLaterBoxes, Virtues } from './umar/later';
 import { type LaterBoxes } from './umar/laterModel';
 import { Text } from '@/ui/Text';
@@ -201,7 +202,7 @@ function Companion({ f, t, umar, flow, lifted, sahib }: { f: Frame; t: SharedVal
   );
 }
 
-function Stage({ f, t, page, later, grid }: { f: Frame; t: SharedValue<number>; page: number; later: LaterBoxes; grid: boolean }) {
+function Stage({ f, t, life, page, later, grid }: { f: Frame; t: SharedValue<number>; life: SharedValue<number>; page: number; later: LaterBoxes; grid: boolean }) {
   const sahib = useSharedValue<Box>(NO_BOX);
   const kunyaW = useSharedValue(0);
   const umar = useSharedValue<Box>({ x: 0, y: 0, w: 0, h: 0 });
@@ -231,6 +232,7 @@ function Stage({ f, t, page, later, grid }: { f: Frame; t: SharedValue<number>; 
   });
   return (
     <View style={{ width: f.W, height: f.H, backgroundColor: UMAR_ART.ground, overflow: 'hidden', direction: 'ltr' }}>
+      <Land f={f} t={t} life={life} page={page} />
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }, past]} aria-hidden={third} accessibilityElementsHidden={third}
         importantForAccessibility={third ? 'no-hide-descendants' : 'auto'}>
         <Fade t={t} f={f} to="family" style={{ right: f.side, top: f.top - 11 }}>
@@ -271,17 +273,17 @@ export default function UmarScene() {
   const [height, setHeight] = useState(screen);
   const ref = useAnimatedRef<Animated.ScrollView>();
   const scroll = useScrollOffset(ref);
-  const clock = useSharedValue(RECORDING_START + PICTURE_LEAD);
+  const life = useSharedValue(0);
   const [page, setPage] = useState(0);
   const later = useLaterBoxes();
   const began = useSharedValue(-1);
   useFrameCallback(frame => {
     if (began.get() < 0) began.set(frame.timestamp);
-    clock.set(Math.min(FILM_END, RECORDING_START + PICTURE_LEAD + (frame.timestamp - began.get()) / 1000));
-  }, filming);
+    life.set((frame.timestamp - began.get()) / 1000);
+  }, filming || !quick);
   const f = useMemo(() => frameOf(width, height, filming, insets.top, insets.bottom, quick), [width, height, filming, insets.top, insets.bottom, quick]);
   const t = useDerivedValue(() => {
-    const raw = filming ? clock.get() : Math.min(f.end, Math.max(0, scroll.get()) / STEP_PX);
+    const raw = filming ? Math.min(FILM_END, RECORDING_START + PICTURE_LEAD + life.get()) : Math.min(f.end, Math.max(0, scroll.get()) / STEP_PX);
     return quick ? pageEnd(f, pageOf(f, raw)) : raw;
   });
   useAnimatedReaction(() => pageOf(f, t.get()), (now, before) => { if (now !== before) scheduleOnRN(setPage, now); });
@@ -292,7 +294,7 @@ export default function UmarScene() {
         onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }}>
         <Animated.ScrollView ref={ref} style={{ flex: 1 }} stickyHeaderIndices={[0]} showsVerticalScrollIndicator={false} scrollEnabled={!filming}
           snapToOffsets={steps} snapToEnd={false} decelerationRate="fast">
-          <Stage f={f} t={t} page={page} later={later} grid={grid === '1'} />
+          <Stage f={f} t={t} life={life} page={page} later={later} grid={grid === '1'} />
           <View style={{ height: appTimes().end * STEP_PX }} />
         </Animated.ScrollView>
         {filming ? null : (
@@ -324,7 +326,8 @@ function UmarCover({ width, height }: { width: number; height: number }) {
   const room = height - COVER_PAD * 2;
   const shrink = tall > room ? room / tall : 1;
   return (
-    <View style={{ width, height, backgroundColor: UMAR_ART.ground, padding: COVER_PAD, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width, height, backgroundColor: UMAR_ART.ground, padding: COVER_PAD, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <CoverLand width={width} height={height} />
       <View onLayout={event => setTall(event.nativeEvent.layout.height)} style={{ width: '100%', alignItems: 'center', flexShrink: 0, transform: [{ scale: shrink }] }}>
         <Text style={{ fontFamily: UI_FONT, fontSize: huge, lineHeight: sceneLine(huge), color: UMAR_ART.ink, textAlign: 'center', marginBottom: -huge * 0.5 }}>
           {FIRST_NAME}<Text style={{ fontFamily: UI_FONT, fontSize: huge * 0.22, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>

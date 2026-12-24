@@ -71,10 +71,10 @@
   },
   "files": {
    "data/quran/quranic-corpus-morphology-0.4.txt": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46",
-   "scripts/quran/meaningReview.json": "a57ffbe79092b3591016ce6f9055e0db2485d689f0d608fc8b93070025d2b53c"
+   "scripts/quran/meaningReview.json": "96fd9b106e02bd5ccfbfd61a8693671004233089f83741158f9ed6aab457a65f"
   },
   "outputs": {
-   "shared/data/quran/meaningBooks.json": "66a0c84560813254f7aea1cd0f270da98353f1d767a0b6fbcc688bb6dc34b021",
+   "shared/data/quran/meaningBooks.json": "c5545a8a612b5b1c33f524032df7f9db73d75eda548dcef97cbe2f737552204e",
    "shared/data/quran/mufradat.d.ts": "3a6d2140e0c00d2ca0df968aa6add1cd08e1358f830836bd14b1381b4dd6ae67",
    "shared/data/quran/mufradat.js": "fc98798b8a66ed064f2347efd206d9cdf9ce0376fd3629f7c68d74809ac61742"
   }
@@ -159,6 +159,22 @@
   "outputs": {
    "shared/data/quran/mutashabihQuotes.d.ts": "4dde98b3ab50fc04089804e50ae02b3093e949868e34137fe749ad5647e6bc69",
    "shared/data/quran/mutashabihQuotes.js": "6b51c4316cb0622e74f993f5a7e5086c56fe242d556dd560c37df02dc512cd0a"
+  }
+ },
+ "quran:prophet-stories": {
+  "command": "npm run graph:build -- --artifact=quran:prophet-stories",
+  "pinned": {
+   "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
+   "quran-qcf4-1.1.0": "59ebe0b551f4948d4143970d88abd1dc05339a766ce76ea669455196efdd1207",
+   "turath-1681": "4c996e02ce331188a332b4716ba9196ffb9646eb582d0873da4a8c57ab95665e",
+   "turath-4445": "dbd532384dca770acb5fd8e431e35f33b8b52b2eb1025b9dfb485eb58e3c72f6"
+  },
+  "files": {
+   "data/quran/prophetStories": "7766ec4880d0d419c73b843d86395335b4e2333979867a95a2ab615f2b73eede"
+  },
+  "outputs": {
+   "shared/data/quran/prophetStories.d.ts": "31ea274c56d3dd92351a731dfe2afe6c18550836a6f59f1bb2a8e0d6dd4a1d8a",
+   "shared/data/quran/prophetStories.js": "854eaaa06441aabad974c3bdd8fa6c9ecdb17dbbaf9bec4c3779baec51db5760"
   }
  },
  "quran:topics": {

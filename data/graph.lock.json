@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "1ee2600aa5a14aceb21ed5ff94b7936642236bee0b5d9e33bab2553a3ffa9c8e",
+    "dependenciesHash": "a364bcfe6f7b7aae0a83477afbf9256b2a12559b19a13c68d7b8a357cdd86555",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -63,8 +63,8 @@
       "data/catalog": "1f3aeebc90a0e25a3e9706f22f0d664ac477b9aaf3dd9a57e62f9fcb91850e6d",
       "data/entities": "0d96cad2c002687de94a713ed1881bd632929e5dff4976a19b26954fbe46e340",
       "data/hadith": "31416fa693957e2567805f88c577584ecf89a42e56c63d279ad2953b36ea6417",
-      "data/quran": "6b021e8a893baa09402ec2693abaceb4d313994589b36e17f7810f1f7cc14cbb",
-      "shared/data": "13ec2eef14d867546c0797bf11f12d010768ae8a556e826120b63ac1aae7030c"
+      "data/quran": "91ea4e6d82aa164734e9c812b3ffddd4a8734e5ad0966a3cb991d1482ee4c450",
+      "shared/data": "ea8985b6454294285c6ff60c132537de2fc146bb946003dc5c70d8fdce2ed802"
     },
     "tools": {
       "scripts/graph/assembly": "9726099f783ffd055e390299a9951d80192d804b629d83975883ec4457747f95",
@@ -107,8 +107,8 @@
         "metadata": "e372f3929381aa721aed10397cfd2a927dbe8fd246588496e4809f879430a7cf",
         "mushaf_page": "0afe71a2f416db8377d9a7aeb4f040d3b8485bcb985b4b80c09eb94b093575ab",
         "passage": "1a2742d342e36eb17cc802aee0d27fb826cd2234685ee53d41042d7dd880a88a",
-        "quiz_pool": "a14254af9ea82c55a7a876f31788cb36cbd3895d151f1fd8b23c87db40cb1df2",
-        "quran_item": "017d751316d715cbf8d2583cae8c52d364d7c3200bea10b4633d8cbdd9136819",
+        "quiz_pool": "57314a9b58c467b0827c189ebcdc9f1f5485bd4f8a3c04bb48c9f01aa7d61fe1",
+        "quran_item": "1f1908fcd42e4d8bfbb8c81ca2f72cb621f5eb3f568840aa246fb69afd403354",
         "rajab_chapter": "0cbb1bf0c69562b6692fb7d0f346422d00ddf65eb2d511c1ec34152aa59708df",
         "rajab_passage": "1ad5aa7400592ae4796104e5ed12e1a71cfd6fd642f89bdcee4e744b58601a01",
         "relation": "7c7509f76d7322c01f353987f2aae47e732440926a8621bbf0426457d02866ee",

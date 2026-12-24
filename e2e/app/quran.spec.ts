@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { closeSource, expect, mushafAt, onScreen, open, openSource, readerPage, swipePager, tab, test, openCards } from './fixtures';
+import { closeSource, expect, mushafAt, onScreen, open, openSource, readerPage, swipePager, tab, test, openCards, shown } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { DRAWN_SCENES, drawnName, pageNames } from '../../shared/scenes/drawn';
@@ -127,7 +127,7 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
 });
 
 test('a drawn scene opens from «مشاهد», turns to its pages, and a word\'s meaning opens the ayah\'s sheet', async ({ page }) => {
-  const [scene] = DRAWN_SCENES;
+  const scene = DRAWN_SCENES.find(({ pages }) => pages.slice(1).some(each => each.meanings.length > 0))!;
   const at = scene.pages.findIndex((each, i) => i > 0 && each.meanings.length > 0);
   const explained = scene.pages[at], name = pageNames(scene)[at];
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -238,6 +238,8 @@ test('the mutashabih tab opens on its index by surah; a row opens its card, whic
 });
 
 test.describe('branches', () => {
+  // The first-visit hint lies over the chips under a full-height tree, and closes by itself after a while.
+  test.use({ seed: { 'hints-seen': ['branches'] } });
   // These tests are about the tree. Every card opens as its matrix (no setting picks the tree since 2026-11-23), so each
   // test switches the open card to its tree with the card's own button.
   const showTree = async (page: Page) => {
@@ -380,8 +382,6 @@ test.describe('branches', () => {
     await search(page, 'إن المتقين في');
     const save = page.getByRole('button', { name: 'حفظ الشجرة' }).first();
     await expect(save).toBeVisible();
-    // The tab's first-visit hint lies over the chips under a full-height tree.
-    await page.getByRole('button', { name: /اضغط لإخفاء التلميح/ }).click();
     // Measured once the fonts are in, so a late font's width is not taken for a move.
     await page.evaluate(() => document.fonts.ready);
     const before = await save.boundingBox();
@@ -398,7 +398,6 @@ test.describe('branches', () => {
 
   test('leaves under one branch share one width, and the surah chips head the tree, clear of its buttons', async ({ page }) => {
     await search(page, 'إن المتقين في');
-    await page.getByRole('button', { name: /اضغط لإخفاء التلميح/ }).click();
     await page.evaluate(() => document.fonts.ready);
     const tur = (await page.getByRole('button', { name: new RegExp(`^${S(52)} ١٧ `) }).first().boundingBox())!;
     const qamar = (await page.getByRole('button', { name: new RegExp(`^${S(54)} ٥٤ `) }).first().boundingBox())!;
@@ -496,23 +495,20 @@ test.describe('a long story compare', () => {
   });
 });
 
-test('a prophet story dot shows its ayat, which open in the mushaf', async ({ page }) => {
+// see docs/plans/prophet-stories.md
+test('a prophet found by an ayah of his story opens as scenes with the book\'s words, as text, and at his places in the mushaf', async ({ page }) => {
   await open(page, '/prophets');
-  await expect(page.getByRole('tab', { name: 'موسى عليه السلام' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('button', { name: new RegExp(`^إغراق فرعون وجنوده، ${S(2)}`) }).click();
-  const read = page.getByRole('button', { name: new RegExp(`^افتح ${S(2)}`) }).first();
-  await expect(read).toBeVisible();
-  await read.click();
-  await mushafAt(page, '2', 8);
-});
-
-// The prophets page searches in its top bar, with no title (owner, 2026-11-23 top bar rule; layout ب١ 2026-12-06).
-test('the prophets page finds an event of another prophet and opens it there', async ({ page }) => {
-  await open(page, '/prophets');
-  await page.getByLabel('ابحث في قصص الأنبياء').fill('السفينة');
-  await page.getByRole('link', { name: /، نوح عليه السلام$/ }).first().click();
-  await expect(page.getByRole('tab', { name: 'نوح عليه السلام' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('button', { name: /^افتح / }).first()).toBeVisible();
+  await page.getByLabel('ابحث في قصص الأنبياء').fill('اركبوا فيها');
+  await page.getByRole('link', { name: /^نوح عليه السلام/ }).click();
+  await page.getByRole('link', { name: /ٱرۡكَبُواْ فِيهَا/ }).click();
+  await expect(page).toHaveURL(/\/scene\?id=nuh&at=5/);
+  await page.getByRole('button', { name: 'شرح ابن كثير' }).click();
+  await expect(page.getByText(drawn('ابْتِدَاءُ سَيْرِهَا'), { exact: false })).toBeVisible();
+  await page.goBack();
+  await page.getByRole('tab', { name: 'النص', exact: true }).click();
+  await expect(shown(page.getByText(drawn('ابْتِدَاءُ سَيْرِهَا'), { exact: false }))).toBeAttached();
+  await page.getByRole('button', { name: new RegExp(`^اقرأ ${S(54)} .* في المصحف$`) }).click();
+  await mushafAt(page, '54', 529);
 });
 
 test("the words page opens on the words Ibn Qutaybah explains, in his book's order, each with his words (owner, 2026-12-06)", async ({ page }) => {

@@ -1,0 +1,88 @@
+{
+ "id": "sahab",
+ "surah": 24,
+ "pages": [
+  {
+   "from": 43,
+   "to": 43,
+   "until": 6,
+   "start": 2.5,
+   "stop": 10.3,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 43,
+     "word": 4,
+     "phrase": "يُزۡجِي سَحَابٗا",
+     "meaning": "يَسُوقُه"
+    }
+   ]
+  },
+  {
+   "from": 43,
+   "to": 43,
+   "skip": 6,
+   "until": 12,
+   "start": 11.5,
+   "stop": 19.74,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 43,
+     "word": 11,
+     "phrase": "رُكَامٗا",
+     "meaning": "بعضَه فوق بعض"
+    }
+   ]
+  },
+  {
+   "from": 43,
+   "to": 43,
+   "skip": 12,
+   "until": 17,
+   "start": 21.04,
+   "stop": 29.87,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 43,
+     "word": 13,
+     "phrase": "ٱلۡوَدۡقَ",
+     "meaning": "يعني المطرَ"
+    },
+    {
+     "ayah": 43,
+     "word": 15,
+     "phrase": "مِنۡ خِلَٰلِهِۦ",
+     "meaning": "من خَلَلِه"
+    }
+   ]
+  },
+  {
+   "from": 43,
+   "to": 43,
+   "skip": 17,
+   "until": 33,
+   "start": 31.17,
+   "stop": 46.12,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 43,
+   "to": 43,
+   "skip": 33,
+   "start": 47.52,
+   "stop": 58.02,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 43,
+     "word": 34,
+     "phrase": "سَنَا بَرۡقِهِۦ",
+     "meaning": "ضوءُه"
+    }
+   ]
+  }
+ ]
+}

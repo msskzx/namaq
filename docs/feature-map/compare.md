@@ -15,7 +15,6 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
-- [قصص الأنبياء](prophets.md)
 - [قصة النبي](prophets-slug.md)
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)

@@ -52,7 +52,7 @@ export default function HadithStudio({ told, title, source, palette }: { told: T
   const changeSpeed = () => { setSpeed(nextSpeed(speed)); setDone(false); setPaused(false); setPage({ at: 0, count: 0 }); };
   return (
     <View style={{ gap: 8 }}>
-      {page.count > 1 && <StepBar count={page.count} done={i => i <= page.at} onStep={i => { send({ type: 'page', at: i }); setDone(false); }}
+      {page.count > 1 && <StepBar count={page.count} at={page.at} done={i => i <= page.at} onStep={i => { send({ type: 'page', at: i }); setDone(false); }}
         label={i => `الصفحة ${num(i + 1)} من ${num(page.count)}`} palette={palette} />}
       <View style={{ aspectRatio: HADITH_FRAME.width / HADITH_FRAME.height }}>
         {html !== null && <VideoFrame key={speed} ref={frame} html={html} onMessage={heard} />}

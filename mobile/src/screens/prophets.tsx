@@ -1,76 +1,49 @@
 import { useDeferredValue, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { ChevronLeft } from 'lucide-react-native';
-import { Text } from '@/ui/Text';
-import { findProphet, PROPHETS, prophetName } from '@shared/quran/prophets';
-import { STORY_EVENTS } from '@shared/quran/prophets/stories';
-import { eventsNamed } from '@shared/quran/searchAll';
-import ProphetStory from '@/components/ProphetStory';
-import HelpSheet from '@/components/HelpSheet';
-import { prophetStory } from '@/lib/prophets';
-import Card from '@/ui/Card';
+import { FlatList, View } from 'react-native';
+import { PROPHETS, prophetName, type Prophet } from '@shared/quran/prophets';
+import { toldStory } from '@shared/quran/prophets/told';
+import { nameSearch } from '@shared/search/names';
+import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
+import ChapterScene from '@/components/stories/ChapterScene';
+import PictureBand from '@/components/prophets/PictureBand';
+import { coverPicture } from '@/components/prophets/pictures';
+import { sceneTitle } from '@/components/prophets/SceneText';
 import Empty from '@/ui/Empty';
-import StripTabs from '@/ui/StripTabs';
-import TapRow from '@/ui/TapRow';
+import PictureCard from '@/ui/PictureCard';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { isString, readJson, writeJson } from '@/lib/storage';
-import { usePalette, type Palette } from '@/lib/theme';
+import { usePageWidth } from '@/ui/column';
+import { useShrinkOnScroll } from '@/lib/chrome';
+import { usePalette } from '@/lib/theme';
+import { pageWay, prophetWay } from '@/lib/ways';
 
-const PICKED = 'prophets-picked';
 const SEARCH = 'ابحث في قصص الأنبياء';
+const LAST_PROPHET = 'muhammad';
+const REVELATION = 'مبعثه ﷺ';
+const HIS_LIFE = 'سيرة رسول الله ﷺ';
+const GAP = 12;
 
-function Found({ query, onOpen, palette }: { query: string; onOpen: (slug: string, event: number) => void; palette: Palette }) {
-  const found = eventsNamed(STORY_EVENTS, query);
-  if (!found.length) return <Empty text="لا حدث في القصص فيه هذه الكلمات" palette={palette} />;
-  return (
-    <Card palette={palette} pad={[4, 14]} gap={0}>
-      {found.map((item, i) => (
-        <TapRow key={`${item.slug}:${item.event}`} onPress={() => onOpen(item.slug, item.event)} role="link" label={`${item.title}، ${item.prophet}`}
-          style={{ alignItems: 'center', gap: 6, borderTopWidth: i ? 1 : 0, borderColor: `${palette.rule}70`, paddingVertical: 6 }}>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{item.title}</Text>
-            <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{item.prophet}</Text>
-          </View>
-          <ChevronLeft size={18} color={palette.muted} />
-        </TapRow>
-      ))}
-    </Card>
-  );
-}
+const shown = PROPHETS.filter(({ slug }) => slug === LAST_PROPHET || toldStory(slug));
+const prophetsNamed = nameSearch<Prophet>(prophet => [prophet.slug === LAST_PROPHET ? HIS_LIFE : prophetName(prophet), toldStory(prophet.slug)?.scenes.map(sceneTitle)]);
 
-export default function ProphetsTab() {
+export default function ProphetsScreen() {
   const palette = usePalette();
+  const onScroll = useShrinkOnScroll();
+  const top = useTopBarSpace();
   const bottom = useTabBarSpace();
-  const barSpace = useTopBarSpace();
-  const [topSpace, setUnder] = useUnderBarSpace();
-  const [slug, setSlug] = useState(() => findProphet(readJson(PICKED, isString) ?? '')?.slug ?? 'musa');
-  const [start, setStart] = useState<{ event: number; visit: number }>();
+  const width = (usePageWidth() - 32 - GAP) / 2;
   const [query, setQuery] = useState('');
-  const [help, setHelp] = useState(false);
   const typed = useDeferredValue(query.trim());
-  const at = Math.max(0, PROPHETS.findIndex(p => p.slug === slug));
-  const pick = (next: string, event?: number) => {
-    setSlug(next);
-    setStart(event === undefined ? undefined : { event, visit: (start?.visit ?? 0) + 1 });
-    writeJson(PICKED, next);
-  };
+  const found = typed ? prophetsNamed(shown, typed) : shown;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <ProphetStory key={`${slug}:${start?.visit ?? ''}`} slug={slug} inTab startEvent={start?.event} top={topSpace} header={() => null} />
-      <TopBar hub help={() => setHelp(true)} search={{ value: query, onChangeText: setQuery, placeholder: SEARCH, label: SEARCH }} />
-      {typed ? (
-        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={[StyleSheet.absoluteFill, { zIndex: 1, backgroundColor: palette.paper }]}
-          contentContainerStyle={{ padding: 16, paddingTop: barSpace + 16, paddingBottom: bottom, gap: 10 }}>
-          <Found query={typed} palette={palette} onOpen={(next, event) => { setQuery(''); pick(next, event); }} />
-        </ScrollView>
-      ) : (
-        <UnderBar onHeight={setUnder}>
-          <StripTabs labels={PROPHETS.map(p => p.name)} names={PROPHETS.map(prophetName)} at={at} onPick={i => pick(PROPHETS[i].slug)} palette={palette} />
-        </UnderBar>
-      )}
-      <HelpSheet topic={help ? 'prophets' : null} note={prophetStory(slug)?.story.intro} onClose={() => setHelp(false)} palette={palette} />
+      <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: SEARCH, label: SEARCH }} />
+      <FlatList data={found} numColumns={2} keyExtractor={prophet => prophet.slug} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+        contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom, gap: GAP }} columnWrapperStyle={{ gap: GAP }}
+        ListEmptyComponent={<Empty text="لا قصة فيها هذه الكلمات" palette={palette} />}
+        renderItem={({ item: prophet }) => (prophet.slug === LAST_PROPHET
+          ? <PictureCard way={pageWay('/stories')} picture={<ChapterScene chapter={REVELATION} />} label={HIS_LIFE} line="قصص السيرة" palette={palette} width={width} />
+          : <PictureCard way={prophetWay(prophet.slug)} picture={<PictureBand picture={coverPicture(prophet.slug)} shape={PICTURE_SHAPE} />} label={prophetName(prophet)} palette={palette} width={width} />)} />
     </View>
   );
 }
