@@ -12,6 +12,8 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
 import { num } from '@shared/quran/arabicNumber';
 import { fortyCollection, JIBRIL } from '@/lib/hadith';
+import SceneLinkCard from '@/components/scenes/SceneLinkCard';
+import { scenesOfForty } from '@/lib/links';
 import { FortyHadith } from '@/components/FortyHadith';
 import type { FortyEntry } from '@shared/hadith';
 
@@ -33,6 +35,7 @@ function FortyPage({ entry, at, onStep }: { entry: FortyEntry; at: number; onSte
           <Button Icon={MessagesSquare} label="رواية أبي هريرة في البخاري" onPress={() => unit(JIBRIL.bukhari)} />
         </View>
       )} />
+      {scenesOfForty(entry).map(id => <SceneLinkCard key={id} id={id} palette={palette} />)}
       <PrevNext before={step(at - 1, 'الحديث السابق')} after={step(at + 1, 'الحديث التالي')} where={`${num(at + 1)} من ${num(fortyCollection().entries.length)}`} />
     </ScrollView>
   );

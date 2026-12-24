@@ -37,6 +37,8 @@ import DrawnArt from './scenes/DrawnArt';
 import type { Brush } from './scenes/DrawnSkia';
 import Pinned from './scenes/Pinned';
 import SoundButton from './scenes/SoundButton';
+import SceneWay from './scenes/SceneWay';
+import { drawnPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
 
 const SIDE = 44;
@@ -159,6 +161,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
           <View style={{ flex: 1 }} />
+          <SceneWay links={drawnPageLinks(scene, pages[page])} />
           {still ? null : <SoundButton of="المشهد" />}
           <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${name}`} onPress={() => shareDrawn(scene, palette)} />
         </View>

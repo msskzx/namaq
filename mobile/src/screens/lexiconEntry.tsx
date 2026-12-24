@@ -17,6 +17,8 @@ import { useMaqayis } from '@/lib/maqayis';
 import { MAQAYIS_BOOK } from '@shared/lexicon/maqayis';
 import { num } from '@shared/quran/arabicNumber';
 import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHead, mukhtarPointsAt, mukhtarRootOf, mukhtarSize } from '@shared/lexicon/mukhtar';
+import { People } from '@/components/battles/BattleParts';
+import { peopleDescribedWith } from '@/lib/links';
 import PostHead from '@/ui/PostHead';
 import Preserved from '@/ui/Preserved';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -39,6 +41,7 @@ export default function LexiconEntryScreen() {
     const known = new Set(roots);
     return words.lemmas.flatMap(([name, count, root], id) => (known.has(root) ? [{ id, name, count }] : []));
   }, [roots]);
+  const described = useMemo(() => [...new Set(shown.flatMap(peopleDescribedWith))], [shown]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
@@ -70,6 +73,10 @@ export default function LexiconEntryScreen() {
                 onPress={() => goTo({ pathname: '/word', params: { ids: String(id) } })} />
             ))}
           </View>
+        </>}
+        {described.length > 0 && <>
+          <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: 4 }}>في صفة</Text>
+          <People people={described} palette={palette} />
         </>}
       </ScrollView>
     </View>
