@@ -11,7 +11,8 @@ flowchart RL
   me -- "…" --> out2["القصة"]
   me -- "افتح ‹› ‹›" --> out3["حديث الأربعين"]
   me -- "…" --> out4["صفحة الآية"]
-  me -- "…" --> out5["الحديث"]
+  me -- "قصة ‹›" --> out5["قصة النبي"]
+  me -- "…" --> out6["الحديث"]
   me -.-> sheet0{{"VideoSheet"}}
 ```
 
@@ -31,6 +32,7 @@ flowchart RL
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [القصة](story.md)
+- [قصة النبي](prophets-slug.md)
 - [مشاهد](scenes.md)
 - [المشهد](scene.md)
 - [المناقب](virtues.md)
@@ -45,10 +47,11 @@ flowchart RL
 |  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:63](../../mobile/src/components/Sahih.tsx#L63) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:165](../../mobile/src/components/battles/BattleParts.tsx#L165) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
-| `SahihPage` | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [screens/hadithSahih.tsx:82](../../mobile/src/screens/hadithSahih.tsx#L82) |
-|  | افتح ‹› ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:84](../../mobile/src/screens/hadithSahih.tsx#L84) |
-| `InHadith` | ‹› · ‹› | [صفحة الآية](ayah.md) | [screens/hadithSahih.tsx:108](../../mobile/src/screens/hadithSahih.tsx#L108) |
-| `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:140](../../mobile/src/screens/hadithSahih.tsx#L140) |
+| `SahihPage` | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [screens/hadithSahih.tsx:84](../../mobile/src/screens/hadithSahih.tsx#L84) |
+|  | افتح ‹› ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:86](../../mobile/src/screens/hadithSahih.tsx#L86) |
+| `InHadith` | ‹› · ‹› | [صفحة الآية](ayah.md) | [screens/hadithSahih.tsx:112](../../mobile/src/screens/hadithSahih.tsx#L112) |
+|  | قصة ‹› | [قصة النبي](prophets-slug.md) | [screens/hadithSahih.tsx:116](../../mobile/src/screens/hadithSahih.tsx#L116) |
+| `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:145](../../mobile/src/screens/hadithSahih.tsx#L145) |
 
 ## Sheets
 

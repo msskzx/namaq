@@ -61,10 +61,7 @@ flowchart TB
   s0 -- "مقارنة السور" --> s7
   s31 -- "افتح الآيات المتشابهة" --> s7
   s0 -- "قصص الأنبياء" --> s8
-  s32(["البحث"])
-  class s32 elsewhere
-  s32 -- "‹اكتب اسم النبي› ← ‹اسم النبي›" --> s9
-  s31 -- "‹بطاقة قصة نبي›" --> s9
+  s8 -- "‹اسم النبي›" --> s9
   s0 -- "تحفة الأطفال" --> s10
   s0 -- "غريب القرآن" --> s11
   s0 -- "المعجم" --> s12
@@ -76,6 +73,7 @@ flowchart TB
   s0 -- "الأقسام" --> s15
   s31 -- "مشاهد" --> s16
   s16 -- "‹غلاف المشهد›" --> s17
+  s9 -- "‹مشهد من القصة›" --> s17
   s0 -- "مصطلحات البلاغة" --> s18
   s18 -- "‹اسم المصطلح›" --> s19
   s0 -- "القراءات" --> s20
@@ -235,7 +233,7 @@ flowchart TB
 | [متشابهات القرآن](feature-map/branches.md) | `/branches` | shown | القرآن ← متشابهات القرآن<br>صفحة الآية ← متشابهات الآية ← افتح في المتشابهات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/branches.tsx` |
 | [مقارنة السور](feature-map/compare.md) | `/compare` | shown | القرآن ← مقارنة السور<br>الرئيسية ← افتح الآيات المتشابهة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/compare.tsx` |
 | [قصص الأنبياء](feature-map/prophets.md) | `/prophets` | shown | القرآن ← قصص الأنبياء | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets.tsx` |
-| [قصة النبي](feature-map/prophets-slug.md) | `/prophets/musa` | shown | البحث ← ‹اكتب اسم النبي› ← ‹اسم النبي›<br>الرئيسية ← ‹بطاقة قصة نبي› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets/[slug].tsx` |
+| [قصة النبي](feature-map/prophets-slug.md) | `/prophets/nuh` | shown | قصص الأنبياء ← ‹اسم النبي› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets/[slug].tsx` |
 | [تحفة الأطفال](feature-map/tuhfa.md) | `/tuhfa` | shown | القرآن ← تحفة الأطفال | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/tuhfa.tsx` |
 | [غريب القرآن](feature-map/words.md) | `/words` | shown | القرآن ← غريب القرآن | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/words.tsx` |
 | [المعجم](feature-map/lexicon.md) | `/lexicon` | shown | القرآن ← المعجم<br>المكتبة ← مختار الصحاح | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/lexicon.tsx` |
@@ -243,7 +241,7 @@ flowchart TB
 | [الكلمة](feature-map/word.md) | `/word?ids=814` | shown | غريب القرآن ← ‹الكلمة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/word.tsx` |
 | [الأقسام](feature-map/oaths.md) | `/oaths` | shown | القرآن ← الأقسام | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/oaths.tsx` |
 | [مشاهد](feature-map/scenes.md) | `/scenes` | shown | الرئيسية ← مشاهد | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/scenes.tsx` |
-| [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | مشاهد ← ‹غلاف المشهد› | `mobile/src/app/scene.tsx` |
+| [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | مشاهد ← ‹غلاف المشهد›<br>قصة النبي ← ‹مشهد من القصة› | `mobile/src/app/scene.tsx` |
 | [مصطلحات البلاغة](feature-map/terms.md) | `/terms` | shown | القرآن ← مصطلحات البلاغة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/terms.tsx` |
 | [المصطلح](feature-map/term.md) | `/term?name=الجناس` | shown | مصطلحات البلاغة ← ‹اسم المصطلح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/term.tsx` |
 | [القراءات](feature-map/qiraat.md) | `/qiraat` | shown | القرآن ← القراءات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/qiraat.tsx` |

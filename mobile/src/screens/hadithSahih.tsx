@@ -18,15 +18,17 @@ import { reportSource, StoryLinkRow, witnessSources } from '@/components/stories
 import { rangeName, reportHadith } from '@shared/stories/story';
 import { placeOf, type SahihHadith, type SahihIndex } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
+import { PROPHETS, prophetName } from '@shared/quran/prophets';
+import { toldInHadith } from '@shared/quran/prophets/told';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { PictureRefs, SharedCard, ShareHead } from '@/ui/CardShare';
-import Button from '@/ui/Button';
+import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { openAyahPage, goTo } from '@/lib/ways';
+import { openAyahPage, openProphetStory, goTo } from '@/lib/ways';
 import { sahihIndex, fortyOf, isSahihSlug, rememberOpened, useLinkedHadith } from '@/lib/sahih';
 import { SahihHadithView, SahihHead } from '@/components/Sahih';
 import HadithVideo from '@/components/HadithVideo';
@@ -93,7 +95,9 @@ function SahihPage({ book, hadith, width, steps, palette }: { book: SahihIndex; 
 
 function InHadith({ book, n, palette }: { book: string; n: number; palette: Palette }) {
   const stories = storiesOfHadith(book, n);
-  if (!stories.length) return null;
+  const told = book === 'bukhari' ? toldInHadith(n) : [];
+  const prophets = PROPHETS.filter(prophet => told.includes(prophet.slug));
+  if (!stories.length && !prophets.length) return null;
   return (
     <View style={{ gap: 8 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>في هذا الحديث</Text>
@@ -109,6 +113,7 @@ function InHadith({ book, n, palette }: { book: string; n: number; palette: Pale
           ))}
         </CardWithRow>
       ))}
+      {prophets.length ? <Row>{prophets.map(prophet => <Button key={prophet.slug} Icon={ChevronLeft} label={`قصة ${prophetName(prophet)}`} onPress={() => openProphetStory(prophet.slug)} />)}</Row> : null}
     </View>
   );
 }

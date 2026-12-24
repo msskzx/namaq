@@ -1,0 +1,38 @@
+# The prophets' stories
+
+Owner, 2026-12-24 (issue #1882, part of #1871). A prophet's story is told from a book, never from us, and each ayah
+is a scene. It replaces the table of events by surahs, which stays in the code only until every prophet is told.
+
+## The page
+
+- «قصص الأنبياء» shows the told prophets as picture cards, in the order of `PROPHETS`. The Prophet's ﷺ card opens «قصص السيرة».
+- A prophet's page has the shared «الرسم» and «النص» switch. «الرسم» lists the scenes, each named by the ayah's own
+  words, and a tap opens the scene full screen. «النص» is the whole story as text: the ayah, then the book's words.
+- The end of the page has what al-Bukhari narrates about the prophet, and the places of the story in the Quran.
+
+## The words
+
+- Ibn Kathir, «البداية والنهاية», edited by Abdullah al-Turki (Dar Hajr), turath book 4445. In each story he gathers the
+  passages of the surahs and tells it in the order of events, so the scenes follow him.
+- `data/quran/prophetStories/<slug>.json` names the ayat and points to the book's words by volume, page, first words and
+  last words. `scripts/quran/buildProphetStories.ts` cuts them from the pinned book. It fails when a span is not found
+  exactly once, or when the book does not quote the ayah within two pages (`at` names another page).
+- Every span is compared with the scan of the printed edition. Where our copy differs, `print` holds our words and the
+  printed ones, and the print wins. The scans are `https://files.turath.io/pdf/shamela/bn01.pdf` and `bn02.pdf`, and a PDF
+  page's number is the printed page's number.
+- A scene that Ibn Kathir explains only with a hadith of al-Bukhari quotes al-Bukhari's own text and names him.
+- Weak reports, disputed details and reports from the People of the Book stay in the book.
+
+## The pictures
+
+- A picture draws only what the scene's words name. `picture.words` holds those words, and the builder looks for them in
+  the scene. `picture.draws` says what is drawn.
+- A scene that names nothing visible has colour only (`plain`), with no place and no time of day.
+- No people, no animals, nothing of the unseen. Each prophet's story has a style of its own.
+- Files: `mobile/assets/prophets/<slug>-<surah>-<ayah>.webp`, 1080×1920, with a calm dark area at the top for the ayah.
+  `mobile/src/components/prophets/pictures.ts` gives each one its `focus`, the height a cropped card centres on.
+
+## Adding a prophet
+
+Add the story's JSON, its pictures and its entry in `pictures.ts`, then run
+`npm run graph:build -- --artifact=quran:prophet-stories`. The general tests cover it, so a story adds no test.

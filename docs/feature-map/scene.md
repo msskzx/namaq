@@ -11,9 +11,12 @@ flowchart RL
   in2(["مدونتي"]) --> me
   in3(["البحث"]) --> me
   in4(["القرآن"]) --> me
+  in5(["قصة النبي"]) --> me
   me -- "رجوع" --> out0["مشاهد"]
-  me -- "افتح الحديث كاملًا: ‹›" --> out1["حديث الصحيح"]
+  me -- "إغلاق" --> out1["قصة النبي"]
+  me -- "افتح الحديث كاملًا: ‹›" --> out2["حديث الصحيح"]
   me -.-> sheet0{{"AyahSheet"}}
+  me -.-> sheet1{{"SceneSheet"}}
 ```
 
 ## Ways in
@@ -23,6 +26,7 @@ flowchart RL
 - [مدونتي](library.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
+- [قصة النبي](prophets-slug.md)
 
 ## What it opens
 
@@ -33,8 +37,10 @@ flowchart RL
 | `DrawnScene` | رجوع | [مشاهد](scenes.md) | [components/DrawnScene.tsx:160](../../mobile/src/components/DrawnScene.tsx#L160) |
 | `RahmanScene` | رجوع | [مشاهد](scenes.md) | [components/RahmanScene.tsx:186](../../mobile/src/components/RahmanScene.tsx#L186) |
 | `UmarScene` | رجوع | [مشاهد](scenes.md) | [components/UmarScene.tsx:302](../../mobile/src/components/UmarScene.tsx#L302) |
+| `ProphetScenes` | إغلاق | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetScenes.tsx:45](../../mobile/src/components/prophets/ProphetScenes.tsx#L45) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
 
 ## Sheets
 
 - `AyahSheet`
+- `SceneSheet`

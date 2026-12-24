@@ -1,0 +1,97 @@
+import { View } from 'react-native';
+import { BookOpen } from 'lucide-react-native';
+import { num } from '@shared/quran/arabicNumber';
+import { MUSHAF_BOOK } from '@shared/quiz/sources';
+import { isHadith, spanKeys, storyPassage, storySource, type AyatSpan, type ToldScene } from '@shared/quran/prophets/told';
+import { placesLabel } from '@shared/quran/branches';
+import { SURAH_NAMES, surahName } from '@shared/quran/surahNames';
+import { Text } from '@/ui/Text';
+import Button from '@/ui/Button';
+import Preserved from '@/ui/Preserved';
+import SourceLine, { sourcesOf } from '@/ui/SourceLine';
+import Sheet from '@/ui/Sheet';
+import SwipeCards from '@/ui/SwipeCards';
+import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
+import AyahPlace from '@/components/quran/text/AyahPlace';
+import { ayahMushafWords } from '@/lib/mushaf';
+import type { Palette } from '@/lib/theme';
+
+const wordsAt = (key: string, words: AyatSpan[3]) => {
+  const all = ayahMushafWords(key);
+  const [from, until] = words ?? [0, all.length];
+  return { from, until, whole: until === all.length, words: all.slice(from, until) };
+};
+
+export const placeName = (ayat: AyatSpan) => placesLabel(spanKeys(ayat), SURAH_NAMES);
+
+export const sceneTitle = ({ ayat: [surah, from], title }: ToldScene) => ayahMushafWords(`${surah}:${from}`).slice(...title).join(' ');
+
+export function SceneAyat({ ayat, color, center, zoom, lines }: { ayat: AyatSpan; color: string; center?: boolean; zoom?: number; lines?: number }) {
+  const keys = spanKeys(ayat);
+  return (
+    <AyahFlow menu={keys} color={color} center={center} zoom={zoom} lines={lines} fades={!!lines}>
+      {keys.flatMap(key => {
+        const { from, whole, words } = wordsAt(key, ayat[3]);
+        return [
+          ...words.map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: from + i }}>{`${word} `}</AyahWords>),
+          ...(whole ? [<AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>] : []),
+        ];
+      })}
+    </AyahFlow>
+  );
+}
+
+export function Explained({ scene, palette }: { scene: ToldScene; palette: Palette }) {
+  if (!scene.explain.length) return null;
+  return <Preserved passage={scene.explain.map(storyPassage)} between=" … " quran={palette.quote} style={{ color: palette.quote, fontSize: 18, lineHeight: 34, textAlign: 'right' }} />;
+}
+
+export const sceneSources = (scene: ToldScene) => sourcesOf([{ book: MUSHAF_BOOK, at: placeName(scene.ayat) }, ...scene.explain.map(storySource)]);
+
+const Heading = ({ text, palette }: { text: string; palette: Palette }) => (
+  <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 19, fontWeight: '700', textAlign: 'right' }}>{text}</Text>
+);
+
+export function OtherAyat({ ayat, palette }: { ayat: AyatSpan[]; palette: Palette }) {
+  return (
+    <View style={{ gap: 10 }}>
+      <Heading text="في سور أخرى" palette={palette} />
+      <SwipeCards data={ayat} keyOf={each => each.slice(0, 3).join(':')} label={placeName} palette={palette}
+        head={each => <AyahPlace keys={spanKeys(each)} palette={palette} />}
+        body={each => <SceneAyat ayat={each} color={palette.ink} lines={7} />} />
+    </View>
+  );
+}
+
+export const explainName = ({ explain }: ToldScene) => (!explain.length ? 'في سور أخرى' : explain.every(isHadith) ? 'من صحيح البخاري' : 'شرح ابن كثير');
+
+export function SceneSheet({ scene, open, only, onClose, palette }: { scene: ToldScene; open: boolean; only?: 'others'; onClose: () => void; palette: Palette }) {
+  return (
+    <Sheet open={open} onClose={onClose} palette={palette}>
+      <View style={{ paddingHorizontal: 16, paddingBottom: 28, gap: 18 }}>
+        {only || !scene.explain.length ? null : (
+          <View style={{ gap: 6 }}>
+            <Heading text={explainName(scene)} palette={palette} />
+            <Explained scene={scene} palette={palette} />
+            <SourceLine sources={sceneSources(scene)} palette={palette} small />
+          </View>
+        )}
+        {scene.others.length ? <OtherAyat ayat={scene.others} palette={palette} /> : null}
+      </View>
+    </Sheet>
+  );
+}
+
+const andNames = (names: string[]) => names.map((name, i) => (i ? `و${name}` : name)).join(' ');
+
+export function SceneInText({ scene, onOthers, palette }: { scene: ToldScene; onOthers: () => void; palette: Palette }) {
+  const names = [...new Set(scene.others.map(([surah]) => surahName(surah)))];
+  return (
+    <View style={{ gap: 4 }}>
+      <SceneAyat ayat={scene.ayat} color={palette.ink} />
+      <Explained scene={scene} palette={palette} />
+      <SourceLine sources={sceneSources(scene)} palette={palette} small />
+      {names.length ? <View style={{ flexDirection: 'row' }}><Button variant="plain" Icon={BookOpen} label={`وفي ${andNames(names)}`} onPress={onOthers} /></View> : null}
+    </View>
+  );
+}

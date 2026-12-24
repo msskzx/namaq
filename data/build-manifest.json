@@ -161,6 +161,22 @@
    "shared/data/quran/mutashabihQuotes.js": "6b51c4316cb0622e74f993f5a7e5086c56fe242d556dd560c37df02dc512cd0a"
   }
  },
+ "quran:prophet-stories": {
+  "command": "npm run graph:build -- --artifact=quran:prophet-stories",
+  "pinned": {
+   "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
+   "quran-qcf4-1.1.0": "59ebe0b551f4948d4143970d88abd1dc05339a766ce76ea669455196efdd1207",
+   "turath-1681": "4c996e02ce331188a332b4716ba9196ffb9646eb582d0873da4a8c57ab95665e",
+   "turath-4445": "dbd532384dca770acb5fd8e431e35f33b8b52b2eb1025b9dfb485eb58e3c72f6"
+  },
+  "files": {
+   "data/quran/prophetStories": "e1988192161fcd32de81fadc1c49fe2d6df3e4808f404894daff7b3428db3953"
+  },
+  "outputs": {
+   "shared/data/quran/prophetStories.d.ts": "31ea274c56d3dd92351a731dfe2afe6c18550836a6f59f1bb2a8e0d6dd4a1d8a",
+   "shared/data/quran/prophetStories.js": "4e156e852141dad62bc1c2699bfc4c2b7519cd29422f9a5135d05fa030fec4cb"
+  }
+ },
  "quran:topics": {
   "command": "npm run graph:build -- --artifact=quran:topics",
   "pinned": {
