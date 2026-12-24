@@ -4,16 +4,45 @@ import { QUIZ_SIZES } from './quizFilm';
 import { OUTRO, PAUSE, PROGRESS, READY, RECORD, VIDEO_TYPES } from './recorder';
 
 export type TiesLine = { pair: string; who: string; of: string; word: string; doubt: string; colour: string; dashed: boolean; along: number };
-export type TiesStep = { place: Record<string, { x: number; y: number }>; enters: string[]; brings: string[]; lines: TiesLine[] };
-export type TiesBand = { left: number; right: number; top: number; bottom: number };
+export type TiesView = { k: number; x: number; y: number };
+export type TiesStep = { view: TiesView; place: Record<string, { x: number; y: number }>; enters: string[]; brings: string[]; lines: TiesLine[] };
+export type TiesBand = { left: number; right: number; top: number; bottom: number; beside?: { top: number; left: number; right: number } };
 export type TiesFilm = { band: TiesBand; names: Record<string, string>; steps: TiesStep[]; source: string[] };
 export type TiesLook = { paper: string; card: string; ink: string; muted: string; rule: string; ui: string; logo: string };
 
-export const TIES_SAFE: TiesBand = { left: 14, right: 357, top: 80, bottom: 592 };
-export const TIES_WHOLE: TiesBand = { left: 12, right: QUIZ_POINTS.width - 12, top: 24, bottom: QUIZ_POINTS.height - 24 };
+export const TIES_SAFE: TiesBand = { left: 26, right: 379, top: 84, bottom: 592, beside: { top: 388, left: 67, right: 338 } };
+export const TIES_WHOLE: TiesBand = { left: 24, right: QUIZ_POINTS.width - 24, top: 24, bottom: QUIZ_POINTS.height - 24 };
 export const TIES_SIZES = { name: 18, nameLeast: 16, word: 16, ref: 14, pill: 42, pillSide: 13, widest: 150, line: 24, arrow: 9, arrowHalf: 5, foot: 34, largest: 1.5, least: 14 };
-export const tiesScale = ({ left, right, top, bottom }: TiesBand, wide: number, tall: number) =>
-  Math.min(TIES_SIZES.largest, (right - left - 2) / wide, (bottom - top - TIES_SIZES.foot - 2) / tall);
+const HALVINGS = 8;
+const DROP = 8;
+
+export function tiesView(boxes: readonly { x: number; y: number; w: number; h: number }[], { left, right, top, bottom, beside }: TiesBand): TiesView {
+  const foot = bottom - TIES_SIZES.foot;
+  const [high, low] = [Math.min(...boxes.map(({ y, h }) => y - h / 2)), Math.max(...boxes.map(({ y, h }) => y + h / 2))];
+  const placed = (k: number): TiesView | null => {
+    const spare = foot - top - (low - high) * k;
+    for (let off = 0; off <= spare / 2; off += DROP) {
+      for (const y of [top + spare / 2 - off - high * k, top + spare / 2 + off - high * k]) {
+        let [from, to] = [-Infinity, Infinity];
+        for (const box of boxes) {
+          const row = beside && y + (box.y + box.h / 2) * k > beside.top ? beside : { left, right };
+          from = Math.max(from, row.left - (box.x - box.w / 2) * k);
+          to = Math.min(to, row.right - (box.x + box.w / 2) * k);
+        }
+        if (from <= to) return { k, x: (from + to) / 2, y };
+      }
+    }
+    return null;
+  };
+  let [small, large] = [0, Math.min(TIES_SIZES.largest, (foot - top) / (low - high))];
+  let best = placed(large);
+  for (let i = 0; i < HALVINGS && !(best && best.k === large); i += 1) {
+    const middle = (small + large) / 2;
+    const next = placed(middle);
+    if (next) { best = next; small = middle; } else large = middle;
+  }
+  return best ?? { k: 0, x: 0, y: 0 };
+}
 export const TIES_READABLE = TIES_SIZES.least / TIES_SIZES.word;
 
 export const TIES_HOLD = { first: 900, person: 950, end: 1100, brought: 120, outro: 1500, fade: 400, leave: 260, source: 300 };
@@ -68,7 +97,7 @@ ${PAUSE}
 
 const FILM = String.raw`
 var film = INPUT.film, look = INPUT.look, F = INPUT.frame, SAFE = INPUT.safe, Z = INPUT.sizes, M = INPUT.pace, H = INPUT.hold, T = INPUT.timeline;
-var K = F.width / INPUT.points.width, UI = look.ui, CX = (SAFE.left + SAFE.right) / 2, W = SAFE.right - SAFE.left, FOOT = SAFE.bottom - Z.foot;
+var K = F.width / INPUT.points.width, UI = look.ui, CX = (SAFE.left + SAFE.right) / 2, LOW = SAFE.beside || SAFE, W = LOW.right - LOW.left, FOOT = SAFE.bottom - Z.foot;
 var canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
 var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
 var lerp = function (a, b, p) { return a + (b - a) * p; };
@@ -100,15 +129,7 @@ function split(words, count) {
 var pills = {}, views = [], source = '';
 function build() {
   Object.keys(film.names).forEach(function (slug) { pills[slug] = pillOf(film.names[slug]); });
-  views = film.steps.map(function (step) {
-    var left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
-    Object.keys(step.place).forEach(function (slug) {
-      var at = step.place[slug], pill = pills[slug];
-      left = Math.min(left, at.x - pill.w / 2); right = Math.max(right, at.x + pill.w / 2);
-      top = Math.min(top, at.y - pill.h / 2); bottom = Math.max(bottom, at.y + pill.h / 2);
-    });
-    return { x: (left + right) / 2, y: (top + bottom) / 2, k: Math.min(Z.largest, (W - 2) / (right - left), (FOOT - SAFE.top - 2) / (bottom - top)) };
-  });
+  views = film.steps.map(function (step) { return step.view; });
   for (var n = film.source.length; n > 0; n--) {
     source = film.source.slice(0, n).join('، ') + (n < film.source.length ? '، ' + INPUT.rest : '');
     if (wide(source, Z.ref) <= W) break;
@@ -167,7 +188,7 @@ function stateAt(t) {
 }
 function drawTies(t) {
   var s = stateAt(t), step = film.steps[s.i], clock = T.clocks[s.i], old = s.was ? s.was.place : {}, at = {};
-  ctx.setTransform(K * s.view.k, 0, 0, K * s.view.k, K * (CX - s.view.x * s.view.k), K * ((SAFE.top + FOOT) / 2 - s.view.y * s.view.k));
+  ctx.setTransform(K * s.view.k, 0, 0, K * s.view.k, K * s.view.x, K * s.view.y);
   ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   Object.keys(old).forEach(function (slug) { at[slug] = old[slug]; });
   Object.keys(step.place).forEach(function (slug) {
@@ -201,9 +222,9 @@ function draw(t) {
 }
 
 function boxesAt(t) {
-  var s = stateAt(t), step = film.steps[s.i], k = s.view.k, top = (SAFE.top + FOOT) / 2;
+  var s = stateAt(t), step = film.steps[s.i], k = s.view.k;
   return Object.keys(step.place).map(function (slug) {
-    var at = step.place[slug], pill = pills[slug], x = CX + (at.x - s.view.x) * k, y = top + (at.y - s.view.y) * k;
+    var at = step.place[slug], pill = pills[slug], x = s.view.x + at.x * k, y = s.view.y + at.y * k;
     return { name: pill.rows.join(' '), left: x - pill.w / 2 * k, right: x + pill.w / 2 * k, top: y - pill.h / 2 * k, bottom: y + pill.h / 2 * k };
   });
 }

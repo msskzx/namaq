@@ -4,10 +4,10 @@ import places from './adiyat.places.json';
 export const adiyat: SceneAssets = {
   sound: require('../../../../assets/scenes/adiyat.m4a') as number,
   cover: require('../../../../assets/scenes/adiyat.jpg') as number,
-  coverPage: 4,
+  coverPage: 3,
   sheets: {
     file: require('../../../../assets/scenes/adiyat.pack') as number,
-    places: { run: [0, 145716], sparks: [145716, 61522], dawn: [207238, 173204], dust: [380442, 253212], midst: [633654, 119436], barren: [753090, 271906] },
+    places: { run: [0, 102914], sparks: [102914, 245962], dawn: [348876, 301254], dust: [650130, 286436], midst: [936566, 240542], barren: [1177108, 271906] },
   },
   places: places as unknown as SceneAssets['places'],
 };

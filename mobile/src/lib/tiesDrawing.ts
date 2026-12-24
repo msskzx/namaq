@@ -1,7 +1,7 @@
 import { tieName, turned, type JoinStep as Step } from '@shared/tarajimGraph';
 import { tiesGraph } from './tarajim';
 import { onLine, placeWords, wordWidth, type Spot } from './tieWords';
-import { arrange, ARROW, edge, mirrored, type Box } from './tiesLayout';
+import { arrange, ARROW, edge, mirrored, type Box, type Spots } from './tiesLayout';
 
 const NODE_W = 220;
 const GAP = 8;
@@ -14,7 +14,7 @@ export const WORD_SIZE = 13;
 const ROW_FAN = 124;
 const READABLE_W = 120;
 const LOOSE_W = 132;
-export type Spacing = { w: number; gapX: number; gapY: number; link: number; enough?: number };
+export type Spacing = { w: number; gapX: number; gapY: number; link: number; scale?: (at: Spots) => number; pill?: (slug: string) => { w: number; h: number } };
 const PAGE: Spacing = { w: LOOSE_W, gapX: 90, gapY: 52, link: 150 };
 
 type Place = Box;
@@ -57,9 +57,9 @@ export function layout(nodes: readonly string[], steps: readonly Step[], first: 
   const { at, relaxed } = arrange(nodes, pairs, place, fits, { ...spacing, h: NODE_H, width });
   if (relaxed) {
     const loose = new Map<string, Place>(nodes.map(node => [node, { ...at.get(node)!, w: spacing.w, h: Math.max(NODE_H, tall(node)) }]));
-    return { place: loose, height: Math.max(...[...loose.values()].map(p => p.y + p.h / 2)) + 8, upright: false, fanned: () => false };
+    return { place: loose, height: Math.max(...[...loose.values()].map(p => p.y + p.h / 2)) + 8, upright: false, scale: spacing.scale, fanned: () => false };
   }
-  return { place, height: top.get(lastRow)! + half(lastRow) + 8, upright: true, fanned: (step: Step) => depth.get(step.from) !== depth.get(step.to) && crowded.has(Math.min(depth.get(step.from)!, depth.get(step.to)!)) };
+  return { place, height: top.get(lastRow)! + half(lastRow) + 8, upright: true, scale: spacing.scale, fanned: (step: Step) => depth.get(step.from) !== depth.get(step.to) && crowded.has(Math.min(depth.get(step.from)!, depth.get(step.to)!)) };
 }
 
 export const pairOf = (step: Step) => [step.from, step.to].sort().join('|');
@@ -67,8 +67,8 @@ export type Label = { left: number; top: number; width: number; height: number }
 type TieDrawn = { pair: string; step: Step; word: string; doubt: string; who: string; of: string; label: Label };
 export type Drawing = { place: ReadonlyMap<string, Place>; height: number; lines: TieDrawn[] };
 
-export function draw({ place: placed, height, upright, fanned }: ReturnType<typeof layout>, steps: readonly Step[], width: number, last?: Drawing): Drawing {
-  const place = mirrored(placed, last?.place, { width, height, upright });
+export function draw({ place: placed, height, upright, scale, fanned }: ReturnType<typeof layout>, steps: readonly Step[], width: number, last?: Drawing): Drawing {
+  const place = mirrored(placed, last?.place, { width, height, upright, scale });
   const lines = steps.map(step => {
     const { word, doubt, who, of } = tieName(tiesGraph(), step);
     const p = place.get(who)!;
