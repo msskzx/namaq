@@ -5,14 +5,15 @@ import { TIES_READABLE, TIES_SAFE, TIES_SIZES, TIES_WHOLE, tiesScale, type TiesB
 import { DOUBT, kindColor } from './tieColours';
 import { personName, PROPHET, tiesGraph } from './tarajim';
 import { draw, layout, NODE_H, type Drawing, type Spacing } from './tiesDrawing';
-import { edge, untidy, type Box } from './tiesLayout';
+import { behind, crossings, edge, type Box } from './tiesLayout';
 import { nameWidth, onLine, placeWords, wordWidth } from './tieWords';
 import type { Palette } from './theme';
 
+const ENOUGH = 3;
 const CLOSER: Spacing[] = [
-  { w: TIES_SIZES.widest, gapX: 2, gapY: 40, link: 80 },
-  { w: TIES_SIZES.widest, gapX: 2, gapY: 40, link: 100 },
-  { w: TIES_SIZES.widest, gapX: 20, gapY: 44, link: 120 },
+  { w: TIES_SIZES.widest, gapX: 2, gapY: 40, link: 80, enough: ENOUGH },
+  { w: TIES_SIZES.widest, gapX: 2, gapY: 40, link: 100, enough: ENOUGH },
+  { w: TIES_SIZES.widest, gapX: 20, gapY: 44, link: 120, enough: ENOUGH },
 ];
 const CLEAR = 6;
 const ALONE = 200;
@@ -55,8 +56,8 @@ function hiddenWords(drawing: Drawing) {
   return spots.filter((spot, i) => spots.some((other, j) => j !== i && meet(spot, other)) || pills.some(pill => meet({ ...spot, h: TIES_SIZES.word }, pill))).length;
 }
 
-const tangles = ({ place, lines }: Drawing) =>
-  untidy([...place.keys()], lines.map(line => ({ a: line.who, b: line.of })), place, { w: TIES_SIZES.widest, h: TIES_SIZES.pill });
+const pairsOf = ({ lines }: Drawing) => lines.map(line => ({ a: line.who, b: line.of }));
+const linesBehind = (drawing: Drawing) => behind(pairsOf(drawing), pillsOf(drawing.place));
 
 export type TiesFilmed = { film: TiesFilm | null; brought: string[] };
 
@@ -67,17 +68,23 @@ export function tiesFilm(asked: readonly string[], options: JoinOptions, palette
   const brought = whole.nodes.filter(slug => !asked.includes(slug));
   if (order.length < 2) return { film: null, brought };
 
+  const nodes = whole.nodes.filter(slug => !whole.apart.includes(slug));
   for (const band of [TIES_SAFE, TIES_WHOLE]) {
     const width = band.right - band.left;
-    const drawnAt = (nodes: readonly string[], ties: readonly JoinStep[], spacing: Spacing, last?: Drawing) =>
-      draw(layout(nodes, ties, order[0], width, () => NODE_H, spacing), ties, width, last);
-    const nodes = whole.nodes.filter(slug => !whole.apart.includes(slug));
     const views = CLOSER.map(spacing => {
-      const drawing = drawnAt(nodes, whole.steps, spacing);
-      return { spacing, scale: scaleOf(drawing.place, band), hidden: hiddenWords(drawing), tangled: tangles(drawing) };
-    }).filter(view => view.scale >= TIES_READABLE).sort((a, b) => a.hidden - b.hidden || a.tangled - b.tangled || b.scale - a.scale);
-    for (const { spacing } of views) {
-      const steps = replayed(order, options, palette, width, (at, ties, last) => drawnAt(at, ties, spacing, last), drawing => scaleOf(drawing.place, band) >= TIES_READABLE);
+      const laid = new Map<string, ReturnType<typeof layout>>();
+      const drawnAt = (people: readonly string[], ties: readonly JoinStep[], last?: Drawing) => {
+        const key = `${people.join()} ${ties.map(tieKey).join()}`;
+        const placed = laid.get(key) ?? layout(people, ties, order[0], width, () => NODE_H, spacing);
+        laid.set(key, placed);
+        return draw(placed, ties, width, last);
+      };
+      const drawing = drawnAt(nodes, whole.steps);
+      return { drawnAt, scale: scaleOf(drawing.place, band), hidden: hiddenWords(drawing), crossed: crossings(pairsOf(drawing), drawing.place) };
+    })
+      .filter(view => view.scale >= TIES_READABLE).sort((a, b) => a.hidden - b.hidden || a.crossed - b.crossed || b.scale - a.scale);
+    for (const { drawnAt } of views) {
+      const steps = replayed(order, options, palette, width, drawnAt, drawing => scaleOf(drawing.place, band) >= TIES_READABLE && !linesBehind(drawing));
       if (!steps) continue;
       return {
         film: {
@@ -92,7 +99,9 @@ export function tiesFilm(asked: readonly string[], options: JoinOptions, palette
   return { film: null, brought };
 }
 
-function replayed(order: readonly string[], options: JoinOptions, palette: Palette, width: number, drawnAt: (nodes: readonly string[], ties: readonly JoinStep[], last: Drawing) => Drawing, readable: (drawing: Drawing) => boolean): TiesStep[] | null {
+const tieKey = (step: JoinStep) => `${step.from}|${step.to}|${step.kind}`;
+
+function replayed(order: readonly string[], options: JoinOptions, palette: Palette, width: number, drawnAt: (nodes: readonly string[], ties: readonly JoinStep[], last: Drawing) => Drawing, clear: (drawing: Drawing) => boolean): TiesStep[] | null {
   const steps: TiesStep[] = [{ place: { [order[0]]: { x: width / 2, y: NODE_H / 2 } }, enters: [order[0]], brings: [], lines: [] }];
   let last: Drawing = { place: new Map([[order[0], { x: width / 2, y: NODE_H / 2, w: ALONE, h: NODE_H }]]), height: NODE_H, lines: [] };
   let shown = '';
@@ -101,11 +110,11 @@ function replayed(order: readonly string[], options: JoinOptions, palette: Palet
     const joined = joinAll(tiesGraph(), now, options);
     const nodes = joined.nodes.filter(slug => slug === order[0] || !joined.apart.includes(slug));
     const fresh = nodes.filter(slug => !last.place.has(slug));
-    const ties = joined.steps.map(step => `${step.from}|${step.to}|${step.kind}`).sort().join();
+    const ties = joined.steps.map(tieKey).sort().join();
     if (!fresh.length && ties === shown) continue;
     shown = ties;
     last = drawnAt(nodes, joined.steps, last);
-    if (!readable(last)) return null;
+    if (!clear(last)) return null;
     const { along } = wordsOf(last);
     steps.push({
       place: Object.fromEntries([...last.place].map(([slug, { x, y }]) => [slug, { x, y }])),

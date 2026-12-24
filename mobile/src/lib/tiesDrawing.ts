@@ -14,7 +14,7 @@ export const WORD_SIZE = 13;
 const ROW_FAN = 124;
 const READABLE_W = 120;
 const LOOSE_W = 132;
-export type Spacing = { w: number; gapX: number; gapY: number; link: number };
+export type Spacing = { w: number; gapX: number; gapY: number; link: number; enough?: number };
 const PAGE: Spacing = { w: LOOSE_W, gapX: 90, gapY: 52, link: 150 };
 
 type Place = Box;

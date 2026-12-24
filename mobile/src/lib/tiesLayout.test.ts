@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrange, crossings, mirrored, relax, untidy } from './tiesLayout';
+import { arrange, behind, crossings, mirrored, relax } from './tiesLayout';
 
 const square = new Map([['a', { x: 0, y: 0 }], ['b', { x: 100, y: 100 }], ['c', { x: 100, y: 0 }], ['d', { x: 0, y: 100 }]]);
 
@@ -10,11 +10,12 @@ describe('crossings', () => {
   });
 });
 
-describe('untidy', () => {
-  it('counts a line that runs through someone else, as well as two lines that cross', () => {
-    const row = new Map([['a', { x: 0, y: 0 }], ['b', { x: 150, y: 0 }], ['c', { x: 300, y: 0 }]]);
-    expect(untidy(['a', 'b', 'c'], [{ a: 'a', b: 'c' }], row, { w: 120, h: 44 })).toBe(1);
-    expect(untidy(['a', 'b', 'c'], [{ a: 'a', b: 'b' }, { a: 'b', b: 'c' }], row, { w: 120, h: 44 })).toBe(0);
+describe('behind', () => {
+  it('counts a line that runs behind someone else, where it reads as their tie', () => {
+    const box = { y: 0, w: 120, h: 44 };
+    const row = new Map([['a', { ...box, x: 0 }], ['b', { ...box, x: 150 }], ['c', { ...box, x: 300 }]]);
+    expect(behind([{ a: 'a', b: 'c' }], row)).toBe(1);
+    expect(behind([{ a: 'a', b: 'b' }, { a: 'b', b: 'c' }], row)).toBe(0);
   });
 });
 
@@ -44,7 +45,8 @@ describe('arrange', () => {
   it('draws a small tangled family with no line crossing another or running through a person (owner, 2026-12-04: small graphs must read well)', () => {
     const family = [...chain, { a: 'f', b: 'a' }, { a: 'b', b: 'e' }];
     const { at } = arrange(nodes, family, row, false, size);
-    expect(untidy(nodes, family, at, size)).toBe(0);
+    expect(crossings(family, at)).toBe(0);
+    expect(behind(family, new Map([...at].map(([id, p]) => [id, { ...p, w: size.w, h: size.h }])))).toBe(0);
   });
 
   it('never lets two people cover each other, even when many crowd a narrow card', () => {
