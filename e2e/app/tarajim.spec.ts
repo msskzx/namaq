@@ -541,7 +541,7 @@ test('his virtues page gives each report a card, and one hadith in both Sahihs o
 
 // The relations drawing as a video (owner, 2026-12-23): people come in as they were added, the Prophet ﷺ first, unless the
 // reader drags them into another order; every name stays inside the band the platforms leave clear.
-type TiesFilmed = { safe: { left: number; right: number; top: number; bottom: number }; source: string; steps: { name: string; left: number; right: number; top: number; bottom: number }[][]; words: { left: number; right: number; top: number; bottom: number }[][][]; scales: number[] };
+type TiesFilmed = { safe: { left: number; right: number; top: number; bottom: number; beside: { top: number; left: number; right: number } }; source: string; steps: { name: string; left: number; right: number; top: number; bottom: number }[][]; words: { left: number; right: number; top: number; bottom: number }[][][]; scales: number[] };
 async function tiesFilmed(page: Page): Promise<TiesFilmed> {
   // Found by its title: making the picture that opens the share sheet draws in a passing frame of its own.
   const recorder = page.frameLocator('iframe[title="video"]').locator('html');
@@ -606,8 +606,9 @@ test('eight people share as a video, readable and inside the band', async ({ pag
   expect(steps.at(-1)).toHaveLength(8);
   expect(Math.min(...scales) * TIES_SIZES.word).toBeGreaterThanOrEqual(TIES_SIZES.least);
   for (const box of steps.flat()) {
-    expect(box.left).toBeGreaterThanOrEqual(safe.left);
-    expect(box.right).toBeLessThanOrEqual(safe.right);
+    const row = box.bottom > safe.beside.top ? safe.beside : safe;
+    expect(box.left).toBeGreaterThanOrEqual(row.left);
+    expect(box.right).toBeLessThanOrEqual(row.right);
     expect(box.top).toBeGreaterThanOrEqual(safe.top);
     expect(box.bottom).toBeLessThanOrEqual(safe.bottom);
   }

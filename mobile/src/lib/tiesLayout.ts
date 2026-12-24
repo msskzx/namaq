@@ -3,6 +3,9 @@ import { forceLink, forceManyBody, forceSimulation, forceX, forceY, type Simulat
 export type Point = { x: number; y: number };
 export type Box = { x: number; y: number; w: number; h: number };
 export type Pair = { a: string; b: string };
+export type Spots = ReadonlyMap<string, Point>;
+
+export const lineLength = (pairs: readonly Pair[], at: Spots) => pairs.reduce((sum, { a, b }) => sum + Math.hypot(at.get(a)!.x - at.get(b)!.x, at.get(a)!.y - at.get(b)!.y), 0);
 
 const side = (p: Point, q: Point, r: Point) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
 
@@ -20,7 +23,7 @@ export function crossings(pairs: readonly Pair[], at: ReadonlyMap<string, Point>
 
 const TICKS = 300;
 const SETTLE = 200;
-export type Room = { w: number; h: number; width: number; link: number; gapX: number; gapY: number; enough?: number };
+export type Room = { w: number; h: number; width: number; link: number; gapX: number; gapY: number; scale?: (at: Spots) => number; pill?: (id: string) => { w: number; h: number } };
 
 type Body = SimulationNodeDatum & { id: string };
 
@@ -97,18 +100,21 @@ export const behind = (pairs: readonly Pair[], boxes: ReadonlyMap<string, Box>) 
 const SMALL = 8;
 const TRIES = 24;
 const CROWD_TRIES = 8;
+const LAST_TRIES = 40;
 const SLOTS = 7;
 
 export function arrange(nodes: readonly string[], pairs: readonly Pair[], rows: ReadonlyMap<string, Point>, fits: boolean, size: Room) {
-  const tall = (at: ReadonlyMap<string, Point>) => Math.max(...[...at.values()].map(p => p.y));
-  const judged = (at: ReadonlyMap<string, Point>) => ({ at, faults: [behind(pairs, new Map([...at].map(([id, p]) => [id, { ...p, w: size.w, h: size.h }]))), crossings(pairs, at)] });
+  const tall = (at: Spots) => Math.max(...[...at.values()].map(p => p.y));
+  const roomier = (a: Spots, b: Spots) => (size.scale ? size.scale(b) - size.scale(a) || lineLength(pairs, a) - lineLength(pairs, b) : tall(a) - tall(b));
+  const judged = (at: ReadonlyMap<string, Point>) => ({ at, faults: [behind(pairs, new Map([...at].map(([id, p]) => [id, { ...p, ...(size.pill?.(id) ?? { w: size.w, h: size.h }) }]))), crossings(pairs, at)] });
   const worse = (a: readonly number[], b: readonly number[]) => a[0] - b[0] || a[1] - b[1];
   const tidy = ([hidden, crossed]: readonly number[]) => !hidden && !crossed;
   const still = judged(rows);
   if (fits && tidy(still.faults)) return { at: rows, relaxed: false };
   let seed = 1;
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const starts = [rows, ...Array.from({ length: nodes.length <= SMALL ? TRIES : size.enough ? CROWD_TRIES : 0 }, () => new Map(nodes.map(id => [id, { x: random() * size.width, y: random() * size.link * nodes.length / 2 }])))];
+  const scattered = () => new Map(nodes.map(id => [id, { x: random() * size.width, y: random() * size.link * nodes.length / 2 }]));
+  const tries = nodes.length <= SMALL ? TRIES : size.scale ? CROWD_TRIES : 0;
   const slots = Array.from({ length: SLOTS }, (_, i) => size.w / 2 + (i / (SLOTS - 1)) * Math.max(0, size.width - size.w));
   const free = (id: string, spot: Point, at: ReadonlyMap<string, Point>) =>
     [...at].every(([other, p]) => other === id || Math.abs(p.x - spot.x) >= size.w + size.gapX || Math.abs(p.y - spot.y) >= size.h + size.gapY);
@@ -123,25 +129,23 @@ export function arrange(nodes: readonly string[], pairs: readonly Pair[], rows: 
     }
     return now;
   };
-  let best = repaired(judged(relax(nodes, pairs, starts[0], size)));
-  let found = tidy(best.faults) ? 1 : 0;
-  for (const start of starts.slice(1)) {
-    if (found >= (size.enough ?? Infinity)) break;
-    const next = repaired(judged(relax(nodes, pairs, start, size)));
-    if (tidy(next.faults)) found += 1;
+  let best = repaired(judged(relax(nodes, pairs, rows, size)));
+  for (let i = 0; i < tries || (size.scale && best.faults[0] && i < LAST_TRIES); i += 1) {
+    const next = repaired(judged(relax(nodes, pairs, scattered(), size)));
     const by = worse(next.faults, best.faults);
-    if (by < 0 || (by === 0 && tall(next.at) < tall(best.at))) best = next;
+    if (by < 0 || (by === 0 && roomier(next.at, best.at) < 0)) best = next;
   }
   if (best.faults[0]) best = repaired(best, true);
   return !fits || worse(best.faults, still.faults) < 0 ? { at: best.at, relaxed: true } : { at: rows, relaxed: false };
 }
 
-export function mirrored<P extends Point>(at: ReadonlyMap<string, P>, before: ReadonlyMap<string, Point> | undefined, size: { width: number; height: number; upright: boolean }): ReadonlyMap<string, P> {
+export function mirrored<P extends Point>(at: ReadonlyMap<string, P>, before: ReadonlyMap<string, Point> | undefined, size: { width: number; height: number; upright: boolean; scale?: (at: Spots) => number }): ReadonlyMap<string, P> {
   if (!before) return at;
   const turned = (x: boolean, y: boolean) => new Map([...at].map(([id, p]) => [id, { ...p, x: x ? size.width - p.x : p.x, y: y ? size.height - p.y : p.y }]));
   const moved = (now: ReadonlyMap<string, Point>) => [...now].reduce((sum, [id, p]) => { const was = before.get(id); return was ? sum + (p.x - was.x) ** 2 + (p.y - was.y) ** 2 : sum; }, 0);
   const ways = [at, turned(true, false), ...(size.upright ? [] : [turned(false, true), turned(true, true)])];
-  return ways.reduce((best, way) => (moved(way) < moved(best) - 1 ? way : best));
+  const { scale } = size;
+  return ways.filter(way => !scale || scale(way) >= scale(at)).reduce((best, way) => (moved(way) < moved(best) - 1 ? way : best));
 }
 
 export function edge(a: Point, b: Point, hw: number, hh: number) {
