@@ -5,9 +5,11 @@ import { nodeGraphDb } from '../graph/nodeGraphDb';
 
 function verifyRows(db: DatabaseSync, area: SearchArea, source: string) {
   const table = 'search_' + area;
-  const wrong = db.prepare(`WITH expected(kind, ref, part, parent) AS (${source})
+  const wrong = db.prepare(`WITH records(kind, ref, part, parent, volume, chapter, position) AS (${source}),
+    expected AS (SELECT kind, ref, part, parent,
+      row_number() OVER (ORDER BY volume NULLS LAST, chapter, position, part) AS id FROM records)
     SELECT expected.* FROM expected LEFT JOIN ${table}_item i
-      ON i.kind = expected.kind AND i.ref = expected.ref AND i.part = expected.part AND i.parent IS expected.parent
+      ON i.id = expected.id AND i.kind = expected.kind AND i.ref = expected.ref AND i.part = expected.part AND i.parent IS expected.parent
     LEFT JOIN ${table} ON ${table}.rowid = i.id WHERE ${table}.rowid IS NULL LIMIT 1`).get();
   if (wrong) throw Error('Missing ' + area + ' search row ' + JSON.stringify(wrong));
   const counts = db.prepare(`SELECT (SELECT count(*) FROM (${source})) AS expected,
@@ -16,14 +18,14 @@ function verifyRows(db: DatabaseSync, area: SearchArea, source: string) {
 }
 
 export function verifyAyahSearch(db: DatabaseSync) {
-  verifyRows(db, 'ayah', "SELECT 'ayah', address, 0, CAST(surah AS TEXT) FROM ayah");
+  verifyRows(db, 'ayah', "SELECT 'ayah', address, 0, CAST(surah AS TEXT), surah, verse, 0 FROM ayah");
 }
 
 export function verifyBookSearch(db: DatabaseSync) {
-  verifyRows(db, 'hadith', `SELECT book, CAST(n AS TEXT), route, NULL FROM route_search
-    UNION ALL SELECT 'forty', CAST(n AS TEXT), 0, NULL FROM nawawi_entry`);
-  verifyRows(db, 'entry', `SELECT 'kitab', book || '/' || n, 0, book FROM kitab
-    UNION ALL SELECT 'bab', book || '/' || n || '/' || b.key, 0, book || '/' || n
+  verifyRows(db, 'hadith', `SELECT book, CAST(n AS TEXT), route, NULL, book, kitab, position FROM route_search
+    UNION ALL SELECT 'forty', CAST(n AS TEXT), 0, NULL, NULL, n, 0 FROM nawawi_entry`);
+  verifyRows(db, 'entry', `SELECT 'kitab', book || '/' || n, 0, book, book, n, -1 FROM kitab
+    UNION ALL SELECT 'bab', book || '/' || n || '/' || b.key, 0, book || '/' || n, book, n, b.key
       FROM kitab, json_each(record, '$.kitab.babs') b WHERE json_extract(b.value, '$.title') <> ''`);
 }
 
