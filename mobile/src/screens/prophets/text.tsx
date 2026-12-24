@@ -1,8 +1,7 @@
 import { View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { findProphet } from '@shared/quran/prophets';
 import { toldStory } from '@shared/quran/prophets/told';
-import NotFound from '@/screens/notFound';
 import ProphetText from '@/components/prophets/ProphetText';
 import { usePalette } from '@/lib/theme';
 import { goTo } from '@/lib/ways';
@@ -13,7 +12,7 @@ export default function ProphetTextScreen() {
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
   const prophet = findProphet(slug);
   const story = toldStory(slug);
-  if (!prophet || !story) return <NotFound />;
+  if (!prophet || !story) return <Redirect href="/prophets" />;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/prophets'))} />

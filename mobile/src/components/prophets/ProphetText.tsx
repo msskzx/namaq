@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { prophetName, type Prophet } from '@shared/quran/prophets';
 import type { ToldScene, ToldStory } from '@shared/quran/prophets/told';
 import PageTitle from '@/ui/PageTitle';
