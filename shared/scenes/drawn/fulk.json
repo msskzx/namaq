@@ -1,0 +1,93 @@
+{
+ "id": "fulk",
+ "surah": 11,
+ "pages": [
+  {
+   "from": 42,
+   "to": 42,
+   "until": 6,
+   "start": 2.5,
+   "stop": 11,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 42,
+   "to": 42,
+   "skip": 6,
+   "start": 12.3,
+   "stop": 26.13,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 43,
+   "to": 43,
+   "until": 17,
+   "start": 26.13,
+   "stop": 46.29,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 43,
+     "word": 4,
+     "phrase": "يَعۡصِمُنِي",
+     "meaning": "يمنعني"
+    },
+    {
+     "ayah": 43,
+     "word": 8,
+     "phrase": "لَا عَاصِمَ ٱلۡيَوۡمَ",
+     "meaning": "لا معصوم اليوم"
+    }
+   ]
+  },
+  {
+   "from": 43,
+   "to": 43,
+   "skip": 17,
+   "start": 47.49,
+   "stop": 55.52,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 44,
+   "to": 44,
+   "until": 10,
+   "start": 56.82,
+   "stop": 72.64,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 44,
+     "word": 6,
+     "phrase": "وَغِيضَ ٱلۡمَآءُ",
+     "meaning": "نقص"
+    },
+    {
+     "ayah": 44,
+     "word": 8,
+     "phrase": "وَقُضِيَ ٱلۡأَمۡرُ",
+     "meaning": "فُرِغ منه"
+    }
+   ]
+  },
+  {
+   "from": 44,
+   "to": 44,
+   "skip": 10,
+   "start": 74.04,
+   "stop": 88.19,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 44,
+     "word": 12,
+     "phrase": "ٱلۡجُودِيِّۖ",
+     "meaning": "جبل بالجزيرة"
+    }
+   ]
+  }
+ ]
+}

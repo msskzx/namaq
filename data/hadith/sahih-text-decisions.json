@@ -5,5 +5,17 @@
   "right": "قسمت الصلاة بيني وَبَيْنَ عَبْدِي",
   "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ١/٢٩٦ (shamela.ws/book/1727/823); the owner, 2026-11-25",
   "note": "the turath.io export drops the ي of «بيني»"
+ },
+ {
+  "book": "muslim", "n": 58, "route": "١٠٦", "decision": "fix",
+  "wrong": "كان منافق خَالِصًا", "right": "كان منافقا خَالِصًا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ١/٧٨ (shamela.ws/book/1727/173); scan, second reading on PR #1889",
+  "note": "the print has «كَانَ مُنَافِقًا خَالِصًا»; the turath.io export drops the alif"
+ },
+ {
+  "book": "muslim", "n": 1444, "route": "١", "decision": "fix",
+  "wrong": "لو كان فلانا حَيًّا", "right": "لو كان فلان حَيًّا",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٢/١٠٦٨ (shamela.ws/book/1727/3495); scan, second reading on PR #1889",
+  "note": "the print has «لَوْ كَانَ فُلَانٌ حَيًّا»"
  }
 ]

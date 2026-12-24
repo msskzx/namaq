@@ -37,15 +37,16 @@ test('the hadith tab lists the Forty, and one opens with its whole printed chain
   await expect(page).toHaveURL(/\/hadith$/);
 });
 
-// Ibn Rajab's eight (Jami' al-'Ulum wal-Hikam, chapters 43–50) are out of the app for now (owner, 2026-11-24: a later
-// release, perhaps with his whole book): the tab shows al-Nawawi's book only, and no. 47 has no page.
-test('the hadith tab holds al-Nawawi\'s Forty only, not the eight Ibn Rajab added', async ({ page }) => {
+// Owner, 2026-12-24: Ibn Rajab's eight (43–50) are in the app as his additions, and a grade names the book it is read in:
+// Ibn Rajab quotes al-Tirmidhi's «حسن» on no. 47 where al-Tirmidhi's own book has «حسن صحيح».
+test('the eight Ibn Rajab added open from the hadith tab, each grade under the book it comes from', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'الحديث').click();
   await expect(page.getByRole('link', { name: 'الأربعون النووية', exact: true }).first()).toBeVisible();
-  await expect(page.getByText('الأحاديث المزيدة على ما ذكره الشيخ')).toHaveCount(0);
-  await open(page, '/hadith-forty?n=47');
-  await expect(page.getByLabel(/^الترمذي ٢٣٨٠/)).toHaveCount(0);
+  const added = hadithDirectory().forty.entries.find(entry => entry.source && new Set(entry.grades?.map(grade => grade.quote)).size > 1)!;
+  await page.getByRole('link', { name: added.heading, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/hadith-forty\\?n=${added.n}$`));
+  for (const grade of added.grades!) await expect(page.getByText(grade.quote, { exact: true })).toBeVisible();
 });
 
 test('a book\'s tab on a Forty page lists his other places, and a book with no text of its own is still named', async ({ page }) => {
