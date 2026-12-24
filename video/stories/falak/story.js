@@ -317,6 +317,12 @@ const LAYERS = {
       edge: layerOf(
         (x) => {
           for (let i = 0; i < 5; i++) strip(x, [[30 + i * 15, -10], [30 + i * 15, H + 10]], ['#fff6dd', '#f4d58c', '#efb95c', '#e08c3c', '#b85f3a'][i], 11);
+          const words = x.createLinearGradient(0, 920, 0, 1060);
+          words.addColorStop(0, '#000');
+          words.addColorStop(1, '#0000');
+          x.globalCompositeOperation = 'destination-out';
+          x.fillStyle = words;
+          x.fillRect(0, -20, 140, 1090);
         },
         140,
         H,
