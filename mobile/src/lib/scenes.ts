@@ -30,7 +30,7 @@ const namedScenes = once((): NamedScene[] => [
 
 const scenesNamed = nameSearch<NamedScene>(({ name, text, ofSurah }) => [`مشهد ${ofSurah ? 'سورة ' : ''}${name}`, 'مشاهد', text]);
 
-export const scenesFound = (typed: string) => scenesNamed(namedScenes(), typed.replace(/\d+/g, digits => num(Number(digits))));
+export const scenesFound = (typed: string) => scenesNamed(namedScenes(), plainSpelling(typed).replace(/\d+/g, digits => num(Number(digits))));
 
 const SECTIONS = [{ id: 'quran', name: 'القرآن' }, { id: 'hadith', name: 'الحديث والسيرة' }, { id: 'people', name: 'الأعلام' }] as const;
 export type SceneSection = (typeof SECTIONS)[number]['id'];
