@@ -33,6 +33,8 @@ export const HEAD_ART = {
   words: require('../../assets/heads/words.webp') as number,
 };
 
+export const HEAD_ART_SHAPE = 760 / 1360;
+
 export type HeadArt = keyof typeof HEAD_ART;
 
 export const HeadPictures = createContext(false);

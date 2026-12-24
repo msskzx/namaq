@@ -50,6 +50,8 @@ Every card in the feed opens with a picture of its kind, as wide as the screen, 
 
 The drawing stays in the left half. The right half is dark enough for the light title at 4.5 to 1 or more, in light and in dark mode, so a new picture needs the same.
 
+The title takes at most 45% of the width, so it never reaches the drawing. A long title goes onto more lines and the heading grows upwards: each file is taller than the usual band and shows more of its wall or sky, so the drawing keeps its size and place. On a narrow screen or with large text (less than 360 points of width at the reader's text size), the title goes under the picture.
+
 | Picture (`mobile/assets/heads`) | What it shows |
 |---|---|
 | mushaf | an open mushaf on its stand |
