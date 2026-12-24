@@ -20,10 +20,11 @@ import { pageWay, prophetWay } from '@/lib/ways';
 const SEARCH = 'ابحث في قصص الأنبياء';
 const LAST_PROPHET = 'muhammad';
 const REVELATION = 'مبعثه ﷺ';
+const HIS_LIFE = 'سيرة رسول الله ﷺ';
 const GAP = 12;
 
 const shown = PROPHETS.filter(({ slug }) => slug === LAST_PROPHET || toldStory(slug));
-const prophetsNamed = nameSearch<Prophet>(prophet => [prophetName(prophet), toldStory(prophet.slug)?.scenes.map(sceneTitle)]);
+const prophetsNamed = nameSearch<Prophet>(prophet => [prophet.slug === LAST_PROPHET ? HIS_LIFE : prophetName(prophet), toldStory(prophet.slug)?.scenes.map(sceneTitle)]);
 
 export default function ProphetsScreen() {
   const palette = usePalette();
@@ -41,7 +42,7 @@ export default function ProphetsScreen() {
         contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom, gap: GAP }} columnWrapperStyle={{ gap: GAP }}
         ListEmptyComponent={<Empty text="لا قصة فيها هذه الكلمات" palette={palette} />}
         renderItem={({ item: prophet }) => (prophet.slug === LAST_PROPHET
-          ? <PictureCard way={pageWay('/stories')} picture={<ChapterScene chapter={REVELATION} />} label={prophetName(prophet)} line="قصص السيرة" palette={palette} width={width} />
+          ? <PictureCard way={pageWay('/stories')} picture={<ChapterScene chapter={REVELATION} />} label={HIS_LIFE} line="قصص السيرة" palette={palette} width={width} />
           : <PictureCard way={prophetWay(prophet.slug)} picture={<PictureBand picture={coverPicture(prophet.slug)} shape={PICTURE_SHAPE} />} label={prophetName(prophet)} palette={palette} width={width} />)} />
     </View>
   );
