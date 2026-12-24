@@ -81,7 +81,7 @@ export function laterApp(when: When, step: (keys: string[]) => void) {
 export const band = (f: Frame) => { 'worklet'; return f.bottom - f.top; };
 export const areaW = (f: Frame) => { 'worklet'; return f.W - f.areaL - f.side; };
 export const kTitle = (f: Frame) => { 'worklet'; return Math.min(f.film ? 60 : 76, areaW(f) / 4.8); };
-export const person = (f: Frame) => { 'worklet'; return f.film ? 26 : 34; };
+export const person = (f: Frame) => { 'worklet'; return f.film ? 26 : Math.min(34, areaW(f) * 0.095); };
 
 export const kGeom = (f: Frame) => {
   'worklet';
