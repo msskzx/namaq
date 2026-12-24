@@ -15,6 +15,7 @@ import { fortyCollection, useRajabChapter, shamelaPage } from '@/lib/hadith';
 import IbnRajab from '@/components/IbnRajab';
 import HadithBooks, { bookPlace, openRecord } from '@/components/HadithBooks';
 import Card from '@/ui/Card';
+import { RAJAB_ADDED } from '@/components/FortyCard';
 import { useLinked } from '@/lib/linksOff';
 import OpenPart from '@/ui/OpenPart';
 import OpenButton from '@/ui/OpenButton';
@@ -159,6 +160,7 @@ export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; pal
   return <>
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, textAlign: 'right' }}>{entry.heading}</Text>
     <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginTop: -8 }}>{fromCompanion(entry.companion)}</Text>
+    {entry.source && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: -8 }}>{RAJAB_ADDED}</Text>}
     <Wordings entry={entry} head={head} palette={palette} />
     {jibril}
     {entry.grades && <Grades grades={entry.grades} head={head} palette={palette} />}

@@ -38,16 +38,16 @@ flowchart RL
 |  | أذكار ‹› | [الأدوات والأذكار](utilities.md) | [components/Adhkar.tsx:98](../../mobile/src/components/Adhkar.tsx#L98) |
 |  | الأذكار كلها | [الأدوات والأذكار](utilities.md) | [components/Adhkar.tsx:99](../../mobile/src/components/Adhkar.tsx#L99) |
 | `ContinueCard` | (way) | [حديث الصحيح](hadith-sahih.md) | [screens/hadith.tsx:45](../../mobile/src/screens/hadith.tsx#L45) |
-| `FortyShape` | (wayOf) | [حديث الأربعين](hadith-forty.md) | [screens/hadith.tsx:65](../../mobile/src/screens/hadith.tsx#L65) |
-| `BayquniyyaShape` | (onPress) | [منظومة البيقوني](bayquniyya.md) | [screens/hadith.tsx:73](../../mobile/src/screens/hadith.tsx#L73) |
-|  | المنظومة كاملة | [منظومة البيقوني](bayquniyya.md) | [screens/hadith.tsx:80](../../mobile/src/screens/hadith.tsx#L80) |
-|  | المصطلحات | [مصطلحات الحديث](hadith-terms.md) | [screens/hadith.tsx:81](../../mobile/src/screens/hadith.tsx#L81) |
-| `Hit` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadith.tsx:102](../../mobile/src/screens/hadith.tsx#L102) |
-|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/hadith.tsx:102](../../mobile/src/screens/hadith.tsx#L102) |
-| `HadithScreen` | (onPress) | [حديث الأربعين](hadith-forty.md) | [screens/hadith.tsx:148](../../mobile/src/screens/hadith.tsx#L148) |
-|  | (onOpenBook) | [كتاب الحديث](hadith-book.md) | [screens/hadith.tsx:158](../../mobile/src/screens/hadith.tsx#L158) |
-|  | (onOpenKitab) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadith.tsx:158](../../mobile/src/screens/hadith.tsx#L158) |
-|  | (onOpenBook) | [كتاب الحديث](hadith-book.md) | [screens/hadith.tsx:162](../../mobile/src/screens/hadith.tsx#L162) |
+| `FortyShape` | (wayOf) | [حديث الأربعين](hadith-forty.md) | [screens/hadith.tsx:59](../../mobile/src/screens/hadith.tsx#L59) |
+| `BayquniyyaShape` | (onPress) | [منظومة البيقوني](bayquniyya.md) | [screens/hadith.tsx:80](../../mobile/src/screens/hadith.tsx#L80) |
+|  | المنظومة كاملة | [منظومة البيقوني](bayquniyya.md) | [screens/hadith.tsx:87](../../mobile/src/screens/hadith.tsx#L87) |
+|  | المصطلحات | [مصطلحات الحديث](hadith-terms.md) | [screens/hadith.tsx:88](../../mobile/src/screens/hadith.tsx#L88) |
+| `Hit` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadith.tsx:109](../../mobile/src/screens/hadith.tsx#L109) |
+|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/hadith.tsx:109](../../mobile/src/screens/hadith.tsx#L109) |
+| `HadithScreen` | (onOpen) | [حديث الأربعين](hadith-forty.md) | [screens/hadith.tsx:155](../../mobile/src/screens/hadith.tsx#L155) |
+|  | (onOpenBook) | [كتاب الحديث](hadith-book.md) | [screens/hadith.tsx:165](../../mobile/src/screens/hadith.tsx#L165) |
+|  | (onOpenKitab) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadith.tsx:165](../../mobile/src/screens/hadith.tsx#L165) |
+|  | (onOpenBook) | [كتاب الحديث](hadith-book.md) | [screens/hadith.tsx:168](../../mobile/src/screens/hadith.tsx#L168) |
 
 ## Sheets
 

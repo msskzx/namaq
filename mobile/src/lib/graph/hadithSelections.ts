@@ -25,13 +25,13 @@ export function graphForty(db: GraphDb) {
   }
 
   async function entries(): Promise<Omit<FortyEntry, 'records'>[]> {
-    const rows = await db.getAllAsync<{ record: string }>('SELECT record FROM nawawi_entry ORDER BY n');
+    const rows = await db.getAllAsync<{ record: string }>('SELECT record FROM forty_entry ORDER BY n');
     return rows.map(row => JSON.parse(row.record));
   }
 
   async function collection(): Promise<FortyEntry[]> {
     const rows = await db.getAllAsync<Selection & { n: number }>(`
-      SELECT s.n, s.record, ${routeBody} FROM forty_record s JOIN nawawi_entry f ON f.n = s.n LEFT JOIN evidence e ON e.id = s.ref ORDER BY s.n, s.position`);
+      SELECT s.n, s.record, ${routeBody} FROM forty_record s JOIN forty_entry f ON f.n = s.n LEFT JOIN evidence e ON e.id = s.ref ORDER BY s.n, s.position`);
     const records = new Map<number, FortyRecord[]>();
     for (const row of rows) {
       const list = records.get(row.n) ?? [];
@@ -42,7 +42,7 @@ export function graphForty(db: GraphDb) {
   }
 
   async function entry(n: number): Promise<FortyEntry | undefined> {
-    const row = await db.getFirstAsync<{ record: string }>('SELECT record FROM nawawi_entry WHERE n = ?', n);
+    const row = await db.getFirstAsync<{ record: string }>('SELECT record FROM forty_entry WHERE n = ?', n);
     if (!row) return undefined;
     const records = await db.getAllAsync<Selection>(`
       SELECT s.record, ${routeBody}
@@ -57,7 +57,7 @@ export function graphForty(db: GraphDb) {
 
   async function forReport(book: SahihSlug, n: number): Promise<Omit<FortyEntry, 'records'>[]> {
     const rows = await db.getAllAsync<{ record: string }>(`
-      SELECT f.record FROM nawawi_entry f WHERE f.n IN (
+      SELECT f.record FROM forty_entry f WHERE f.n IN (
         SELECT s.n FROM forty_record s JOIN report_number r ON r.ref = s.ref WHERE r.book = ? AND r.n = ?
       ) ORDER BY f.n`, book, n);
     return rows.map(row => JSON.parse(row.record));
