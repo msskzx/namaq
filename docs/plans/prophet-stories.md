@@ -31,6 +31,8 @@ is a scene. It replaces the table of events by surahs, which stays in the code o
 - Every span is compared with the scan of the printed edition. Where our copy differs, `print` holds our words and the
   printed ones, and the print wins. The scans are `https://files.turath.io/pdf/shamela/bn01.pdf` and `bn02.pdf`, and a PDF
   page's number is the printed page's number.
+- A span keeps its speaker. When Ibn Kathir reports what others said, it opens at their name («قال أهل التفسير»), so the
+  words never read as his own. A span also holds the words it explains, and never points at something it leaves out.
 - A scene that Ibn Kathir explains only with a hadith of al-Bukhari quotes al-Bukhari's own text and names him.
 - Full screen, a scene also explains the words that need it, from Ibn Qutaybah or al-Sa'di, as the other scenes do
   (`shared/quran/prophets/meanings.json`).

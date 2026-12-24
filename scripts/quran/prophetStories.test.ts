@@ -3,7 +3,7 @@ import { joinParts, readPages, tellStory, type Books, type StoryFile } from './p
 
 const PAGE = 'فَلَمَّا بَعَثَهُ اللَّهُ دَعَاهُمْ إِلَى التَّوْحِيدِ ﵇، قَالَ: قَالَ رَبِّ إِنِّي دَعَوْتُ قَوْمِي لَيْلًا وَنَهَارًا';
 const bidaya = readPages([{ vol: '1', page: 10, text: 'أول الصفحة' }, { vol: '1', page: 10, text: PAGE }, { vol: '1', page: 20, text: 'غير ذلك' }]);
-const books: Books = { bidaya, bukhari: page => (page === 7 ? '٣٣٣٩ - حَدَّثَنَا' : ''), ayah: key => (key === '71:5' ? ['قَالَ', 'رَبِّ', 'إِنِّي', 'دَعَوۡتُ', 'قَوۡمِي', 'لَيۡلٗا', 'وَنَهَارٗا'] : undefined) };
+const books: Books = { bidaya, bukhari: (_, page) => (page === 7 ? '٣٣٣٩ - حَدَّثَنَا' : ''), ayah: key => (key === '71:5' ? ['قَالَ', 'رَبِّ', 'إِنِّي', 'دَعَوۡتُ', 'قَوۡمِي', 'لَيۡلٗا', 'وَنَهَارٗا'] : undefined) };
 const span = { vol: 1, page: 10, first: 'دعاهم إلى', last: 'التوحيد' };
 const scene: StoryFile['scenes'][number] = { ayah: { surah: 71, from: 5 }, title: [0, 5], explain: [span], others: [], picture: { words: 'ليلا ونهارا', draws: 'half night, half day' } };
 const story = (change: Partial<typeof scene> = {}, file: Partial<StoryFile> = {}): StoryFile => ({ style: '', scenes: [{ ...scene, ...change }], places: [], hadith: [{ number: 3339, page: 7 }], ...file });

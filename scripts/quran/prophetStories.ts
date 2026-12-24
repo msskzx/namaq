@@ -10,7 +10,7 @@ type Span = { first: string; last: string; page: number; vol?: number; book?: 'b
 type Scene = { ayah: Ayat; at?: Place; title: [number, number]; explain: Span[]; others: Ayat[]; picture: { words: string; draws: string } | null };
 export type StoryFile = { style: string; scenes: Scene[]; places: (Ayat & Place)[]; hadith: { number: number; page: number }[]; headings?: (Span & { scenes: number[] })[] };
 
-export type Books = { bidaya: (vol: number, page: number) => string; bukhari: (page: number) => string; ayah: (key: string) => readonly string[] | undefined };
+export type Books = { bidaya: (vol: number, page: number) => string; bukhari: (vol: number, page: number) => string; ayah: (key: string) => readonly string[] | undefined };
 
 const BUKHARI_VOLUME = 4;
 const NEAR = 2;
@@ -50,8 +50,8 @@ function wordsOn(text: string) {
 }
 
 function cut(span: Span, books: Books): StoryWords {
-  const vol = span.book ? BUKHARI_VOLUME : span.vol!;
-  const page = (at: number) => wordsOn(span.book ? books.bukhari(at) : books.bidaya(vol, at));
+  const vol = span.vol ?? BUKHARI_VOLUME;
+  const page = (at: number) => wordsOn((span.book ? books.bukhari : books.bidaya)(vol, at));
   const own = page(span.page);
   const words = [...own, ...page(span.page + 1)];
   const letters = words.map(each => each.plain);
@@ -106,7 +106,7 @@ export function tellStory(file: StoryFile, books: Books): ToldStory {
   for (const place of file.places) checkQuoted(place, place, books);
   for (const { number, page } of file.hadith) {
     const printed = String(number).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
-    if (!new RegExp(`(?<![٠-٩])${printed}(?![٠-٩])`).test(books.bukhari(page))) throw new Error(`hadith ${number} is not on ${BUKHARI_VOLUME}/${page}`);
+    if (!new RegExp(`(?<![٠-٩])${printed}(?![٠-٩])`).test(books.bukhari(BUKHARI_VOLUME, page))) throw new Error(`hadith ${number} is not on ${BUKHARI_VOLUME}/${page}`);
   }
   const headed = file.headings?.flatMap(each => each.scenes) ?? [];
   if (headed.length && (headed.length !== scenes.length || headed.some((scene, i) => scene !== i + 1))) throw new Error('the headings do not hold every scene once, in order');
