@@ -249,37 +249,19 @@ export default function DarkSea() {
   );
 }
 
-export function DarkSeaCard({ palette, onPress, cover = false, bleed = false }: { palette: Palette; onPress?: () => void;
-  cover?: boolean; bleed?: boolean }) {
+export function DarkSeaCard({ palette, onPress, bleed = false }: { palette: Palette; onPress?: () => void; bleed?: boolean }) {
   const inside = useInsideCard();
-  const picture = (art: React.ReactNode) => (bleed && inside ? <View>{art}</View> : <Card palette={palette} pad={0} clip bleed={bleed}>{art}</Card>);
-  const side = bleed && inside ? PAGE_GUTTER : 0;
   const title = useSceneWords('sea');
-  const [surah, ayah] = DARK_SEA_KEY.split(':').map(Number);
-  const authors = [...new Set(darkSeaSources().map(source => source.author))].join(' · ');
-  const Icon = FEATURE_ICON.scenes;
-  const body = cover
-    ? <View style={{ gap: 10 }}>
-      {picture(<SeaCover place={darkSeaName()} />)}
-      <View style={{ gap: 4, paddingHorizontal: side }}>
+  const cover = <SeaCover place={darkSeaName()} watch={!!onPress} />;
+  const body = (
+    <View style={{ gap: 10 }}>
+      {bleed && inside ? cover : <Card palette={palette} pad={0} clip bleed={bleed}>{cover}</Card>}
+      <View style={{ gap: 4, paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
         <AyahFlow menu={DARK_SEA_KEY} color={palette.ink}>{title.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}</AyahFlow>
-        <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-          <Text style={{ color: palette.ink }}>{DARK_SEA_TEASER.by}: </Text>«{DARK_SEA_TEASER.text}»
-          <Text style={{ color: palette.muted, fontSize: 14 }}> {DARK_SEA_TEASER.source.book} {DARK_SEA_TEASER.source.at}</Text>
-        </Text>
+        <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{DARK_SEA_TEASER.text}»</Text>
       </View>
     </View>
-    : <View style={{ gap: 10 }}>
-      {picture(<SeaCover thumb place={darkSeaName()} />)}
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingHorizontal: side }}>
-        <Icon size={22} color={palette.ink} style={{ marginTop: 6 }} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <AyahFlow menu={DARK_SEA_KEY} color={palette.ink}>{title.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}</AyahFlow>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`سورة ${surahName(surah)} · الآية ${num(ayah)}`}</Text>
-          <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{authors}</Text>
-        </View>
-      </View>
-    </View>;
+  );
   return onPress
     ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${darkSeaName()}`} style={{ flexDirection: 'column' }}>{body}</TapRow>
     : body;

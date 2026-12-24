@@ -7,13 +7,15 @@ flowchart RL
   me["غريب القرآن"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
-  in1(["مدونتي"]) --> me
+  in1(["المكتبة"]) --> me
+  in2(["مدونتي"]) --> me
   me -- "…" --> out0["الكلمة"]
 ```
 
 ## Ways in
 
 - [الرئيسية](home.md)
+- [المكتبة](books.md)
 - [مدونتي](library.md)
 
 ## What it opens

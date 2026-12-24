@@ -11,6 +11,7 @@ import { caliphTimeline, type CaliphTimeline } from '@shared/scenes/caliphText';
 import { RADI } from '@shared/scenes/umar';
 import Card from '@/ui/Card';
 import { StandardButton } from '@/ui/IconButton';
+import { useSceneHeight } from './scenes/sceneHeight';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
@@ -115,8 +116,6 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
   );
 }
 
-const CARD_RATIO = 5 / 4;
-const CARD_MOST_OF_SCREEN = 0.6;
 
 function Cover({ caliph, width, height }: { caliph: Caliph; width: number; height: number }) {
   const { ground, ink, lit } = CALIPH_ART[caliph.key];
@@ -140,13 +139,13 @@ function Cover({ caliph, width, height }: { caliph: Caliph; width: number; heigh
 }
 
 export function CaliphCard({ caliph, palette, width }: { caliph: Caliph; palette: Palette; width: number }) {
-  const { height: screen } = useWindowDimensions();
+  const height = useSceneHeight(width);
   const sources: QuizSource[] = useMemo(() => caliphSources(caliph), [caliph]);
   return (
     <View style={{ gap: 6 }}>
       <TapRow onPress={() => openCaliph(caliph.key)} role="link" label={`افتح مشهد ${caliph.name}`} style={{ flexDirection: 'column' }}>
         <View style={{ gap: 10 }}>
-          <Card palette={palette} pad={0} clip bleed><Cover caliph={caliph} width={width} height={Math.min(width * CARD_RATIO, screen * CARD_MOST_OF_SCREEN)} /></Card>
+          <Card palette={palette} pad={0} clip bleed><Cover caliph={caliph} width={width} height={height} /></Card>
           <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{`${caliph.name} ${RADI}: ${caliph.about}`}</Text>
         </View>
       </TapRow>

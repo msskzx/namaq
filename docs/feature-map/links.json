@@ -214,7 +214,7 @@
  },
  {
   "file": "mobile/src/components/BookShelf.tsx",
-  "line": 41,
+  "line": 40,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -228,13 +228,27 @@
  },
  {
   "file": "mobile/src/components/BookShelf.tsx",
-  "line": 42,
+  "line": 41,
   "owner": "BookCard",
   "key": "open",
   "label": null,
   "how": "goTo",
   "route": "/lexicon",
   "opens": "المعجم",
+  "on": [
+   "الرئيسية",
+   "المكتبة"
+  ]
+ },
+ {
+  "file": "mobile/src/components/BookShelf.tsx",
+  "line": 42,
+  "owner": "BookCard",
+  "key": "open",
+  "label": null,
+  "how": "goTo",
+  "route": "/words",
+  "opens": "غريب القرآن",
   "on": [
    "الرئيسية",
    "المكتبة"
@@ -256,7 +270,7 @@
  },
  {
   "file": "mobile/src/components/CaliphScene.tsx",
-  "line": 110,
+  "line": 111,
   "owner": "CaliphScene",
   "key": "onPress",
   "label": "رجوع",
@@ -269,7 +283,7 @@
  },
  {
   "file": "mobile/src/components/CaliphScene.tsx",
-  "line": 147,
+  "line": 146,
   "owner": "CaliphCard",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -317,7 +331,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 296,
+  "line": 278,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -331,7 +345,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 297,
+  "line": 279,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -3186,7 +3200,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 187,
+  "line": 186,
   "owner": "RahmanScene",
   "key": "onPress",
   "label": "رجوع",
@@ -3199,7 +3213,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 263,
+  "line": 253,
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3703,7 +3717,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 69,
+  "line": 71,
   "owner": "SettingsList",
   "key": "replay",
   "label": "اعرض الترحيب من جديد",
@@ -3716,7 +3730,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 62,
+  "line": 63,
   "owner": "LINKS",
   "key": null,
   "label": "عن نمق",
@@ -3729,7 +3743,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 63,
+  "line": 64,
   "owner": "LINKS",
   "key": null,
   "label": "المصادر والتراخيص",
@@ -3742,7 +3756,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 64,
+  "line": 65,
   "owner": "LINKS",
   "key": null,
   "label": "سياسة الخصوصية",
@@ -3755,7 +3769,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 65,
+  "line": 66,
   "owner": "LINKS",
   "key": null,
   "label": "زمن الفتح",
@@ -3895,7 +3909,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 308,
+  "line": 309,
   "owner": "UmarScene",
   "key": "onPress",
   "label": "رجوع",
@@ -3968,7 +3982,7 @@
  },
  {
   "file": "mobile/src/components/scenes/RahmanPage.tsx",
-  "line": 114,
+  "line": 116,
   "owner": "Hadith",
   "key": "onPress",
   "label": "افتح الحديث كاملًا: ‹›",
@@ -4100,7 +4114,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 85,
+  "line": 84,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -4113,7 +4127,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 108,
+  "line": 107,
   "owner": "BattleCard",
   "key": "onPress",
   "label": null,
@@ -4464,7 +4478,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 35,
+  "line": 34,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -4477,7 +4491,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 44,
+  "line": 40,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": null,

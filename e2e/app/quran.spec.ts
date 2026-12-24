@@ -86,7 +86,8 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
   // The scene walks every stop of the ayah, as the «الرحمن» test below walks its scene, so it gets the same budget.
   test.setTimeout(90_000);
   await open(page, '/scenes');
-  await expect(page.getByText(/وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ.*جامع البيان ١٧\/٣٢٩/)).toBeVisible();
+  await expect(page.getByText('«وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ»')).toBeVisible();
+  await expect(page.getByText(/^جامع البيان · الطبري/).first()).toBeVisible();
   await page.getByRole('link', { name: `افتح مشهد ${darkSeaTitle(S(Number(DARK_SEA_KEY.split(':')[0])))}` }).click();
   await expect(page).toHaveURL(/\/scene/);
   await expect(page.getByRole('button', { name: /^استمع إلى/ })).toBeVisible();
