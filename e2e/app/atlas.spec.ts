@@ -27,7 +27,7 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('button', { name: /^غزوة تبوك/ })).toBeVisible();
   // The colour key waits behind its button so the year row stays one line, as in a maps app (owner, 2026-12-20).
   await expect(page.getByText('مواضع السنة المختارة')).toHaveCount(0);
-  await page.getByRole('button', { name: 'مفتاح الألوان' }).click();
+  await page.getByRole('button', { name: 'الطبقات' }).click();
   await expect(page.getByText('مواضع السنة المختارة')).toBeVisible();
   await page.getByRole('button', { name: 'السنة ١٥' }).click();
   await expect(page.getByRole('button', { name: /^معركة القادسية/ })).toBeVisible();
@@ -205,7 +205,7 @@ for (const year of [...MAP_YEARS, 'الكل'] as const) test(`no name on the map
     await expect(pickedStop(page, `السنة ${num(year)}`)).toBeVisible();
   }
   const map = page.getByRole('img', { name: /^خريطة: / });
-  const { clashes, lit, named } = await map.evaluate(async (frame, mark) => {
+  const { clashes, lit, covered, named } = await map.evaluate(async (frame, mark) => {
     await document.fonts.load(`${mark.pinName}px Amiri`);
     const pen = document.createElement('canvas').getContext('2d')!;
     pen.direction = 'ltr';
@@ -228,7 +228,7 @@ for (const year of [...MAP_YEARS, 'الكل'] as const) test(`no name on the map
     });
     const pins = circles.filter(dot => dot.edge === '2').map(dot => {
       const r = dot.r + 1;
-      return { what: 'pin', box: [dot.x - r, dot.y - r, dot.x + r, dot.y + r] };
+      return { x: dot.x, y: dot.y, r };
     });
     const cities = [...frame.querySelectorAll('svg rect')].filter(square => Number(square.getAttribute('width')) === mark.city).map(square => {
       const [dx, dy] = shift(square);
@@ -239,17 +239,20 @@ for (const year of [...MAP_YEARS, 'الكل'] as const) test(`no name on the map
       const r = dot.r + (dot.edge ? Number(dot.edge) / 2 : 0);
       return { what: 'pin', box: [dot.x - r, dot.y - r, dot.x + r, dot.y + r] };
     }), ...cities];
+    const under = ([left, top, right, bottom]: number[], pin: { x: number; y: number; r: number }) =>
+      Math.hypot(Math.max(left - pin.x, 0, pin.x - right), Math.max(top - pin.y, 0, pin.y - bottom)) < pin.r;
     const meet = (a: number[], b: number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
     return {
-      clashes: [...cities.flatMap(city => pins.filter(dot => meet(city.box, dot.box)).map(() => 'a city under a pin')), ...names.flatMap((label, i) => [
+      clashes: [...cities.flatMap(city => pins.filter(pin => under(city.box, pin)).map(() => 'a city under a pin')), ...names.flatMap((label, i) => [
         ...marks.filter(each => meet(label.box, each.box)).map(each => `${label.name} on a ${each.what}`),
         ...names.slice(i + 1).filter(other => meet(label.box, other.box)).map(other => `${label.name} on ${other.name}`),
       ])],
       lit: circles.filter(dot => dot.r === mark.litGlow && dot.glow).length,
+      covered: [...frame.querySelectorAll('[role="button"]')].filter(button => !button.parentElement!.querySelector('circle')).length,
       named: names.filter(label => label.size === mark.pinName).length,
     };
   }, MAP_MARK);
   expect(clashes, `year ${year}`).toEqual([]);
   expect(lit, `year ${year} lights a pin`).toBeGreaterThan(0);
-  expect(named, `year ${year}: every lit pin is named`).toBe(lit);
+  expect(named, `year ${year}: every lit pin is named, and a place under the ringed pin keeps its name alone`).toBe(lit + covered);
 });
