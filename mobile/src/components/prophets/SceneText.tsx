@@ -13,14 +13,8 @@ import Sheet from '@/ui/Sheet';
 import SwipeCards from '@/ui/SwipeCards';
 import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
 import AyahPlace from '@/components/quran/text/AyahPlace';
-import { ayahMushafWords } from '@/lib/mushaf';
+import { ayahMushafWords, spanWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
-
-const wordsAt = (key: string, words: AyatSpan[3]) => {
-  const all = ayahMushafWords(key);
-  const [from, until] = words ?? [0, all.length];
-  return { from, until, whole: until === all.length, words: all.slice(from, until) };
-};
 
 export const placeName = (ayat: AyatSpan) => placesLabel(spanKeys(ayat), SURAH_NAMES);
 
@@ -30,13 +24,10 @@ export function SceneAyat({ ayat, color, center, zoom, lines }: { ayat: AyatSpan
   const keys = spanKeys(ayat);
   return (
     <AyahFlow menu={keys} color={color} center={center} zoom={zoom} lines={lines} fades={!!lines}>
-      {keys.flatMap(key => {
-        const { from, whole, words } = wordsAt(key, ayat[3]);
-        return [
-          ...words.map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: from + i }}>{`${word} `}</AyahWords>),
-          ...(whole ? [<AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>] : []),
-        ];
-      })}
+      {spanWords(keys, ayat[3]).flatMap(({ key, from, whole, words }) => [
+        ...words.map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: from + i }}>{`${word} `}</AyahWords>),
+        ...(whole ? [<AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>] : []),
+      ])}
     </AyahFlow>
   );
 }

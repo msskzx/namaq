@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { PROPHETS } from '@shared/quran/prophets';
 import { STORIES } from '@shared/quran/prophets/stories';
 import { storyKeys } from '@shared/quran/prophets/story';
+import { spanKeys, toldSlugs, toldStory } from '@shared/quran/prophets/told';
+import { spanWords } from './mushaf';
 import { prophetStory } from './prophets';
 
 describe.each(PROPHETS)('$slug on the phone', ({ slug }) => {
@@ -13,3 +15,12 @@ describe.each(PROPHETS)('$slug on the phone', ({ slug }) => {
   });
 });
 
+it('every ayah a told scene names is on the page, with its number when its last word is', () => {
+  const shown = toldSlugs().flatMap(slug => toldStory(slug)!.scenes.flatMap(({ ayat, others }) => [ayat, ...others]));
+  expect(shown.length).toBeGreaterThan(0);
+  for (const ayat of shown) {
+    const parts = spanWords(spanKeys(ayat), ayat[3]);
+    expect(parts.every(({ words }) => words.length), ayat.join(':')).toBe(true);
+    expect(parts.slice(0, -1).every(({ whole }) => whole), ayat.join(':')).toBe(true);
+  }
+});

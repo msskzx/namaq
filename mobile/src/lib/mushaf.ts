@@ -45,6 +45,16 @@ export const HIZB_MARK = '۞';
 
 export const ayahMushafWords = (key: string): string[] => ayahMushafTokens(key).filter(word => word !== HIZB_MARK);
 
+export function spanWords(keys: readonly string[], [from, until]: readonly [number, number] = [0, Infinity]) {
+  let before = 0;
+  return keys.map(key => {
+    const all = ayahMushafWords(key);
+    const [start, end] = [from, until].map(at => Math.max(0, Math.min(all.length, at - before)));
+    before += all.length;
+    return { key, from: start, whole: end === all.length, words: all.slice(start, end) };
+  });
+}
+
 export function ayahMushafTokens(key: string): string[] {
   const start = pageOfAyah(key);
   if (!start) return [];
