@@ -1,6 +1,7 @@
 import { inAppOrder, type AppPerson, type PersonFact } from '@shared/tarajim';
 import { byVolume, heldGroups as heldIn, personLine, unvowelled } from '@shared/tarajimGroups';
-import { bareName, matchesQuery, namesHay } from '@shared/tarajimLine';
+import { bareName } from '@shared/tarajimLine';
+import { nameSearch } from '@shared/search/names';
 import { chainBetween, genitive, peopleGraph } from '@shared/tarajimGraph';
 import { allPeople as directory } from '@shared/peopleDirectory';
 import { pool } from '@shared/quiz/poolReader';
@@ -63,11 +64,12 @@ export function titleFilters(people: AppPerson[] = allPeople()) {
   return [...seen].map(([key, name]) => ({ key, name }));
 }
 
+const peopleNamed = nameSearch<AppPerson>(person => [
+  pageTitle(person), person.kunya.map(({ text }) => text), person.laqab.map(({ text }) => text), person.titles.map(({ name }) => name), person.fullName?.text,
+]);
+
 export function searchPeople(query: string, title?: string, people: AppPerson[] = allPeople()) {
-  return people.filter(person => {
-    if (title && !person.titles.some(t => t.title === title)) return false;
-    return !query.trim() || matchesQuery(namesHay(person), query);
-  });
+  return peopleNamed(title ? people.filter(person => person.titles.some(held => held.title === title)) : people, query);
 }
 
 export const refsOf = (facts: PersonFact[]) => facts.flatMap(fact => fact.refs);

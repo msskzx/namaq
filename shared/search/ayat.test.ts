@@ -51,6 +51,25 @@ describe('the search of the ayat', () => {
     expect(hits.slice(inside).every(hit => hit.inside)).toBe(true);
   });
 
+  it.each([['المومنون', 'المؤمنون'], ['مومنين', 'مؤمنين'], ['الملايكة', 'الملائكة'], ['بني اسراييل', 'بني إسرائيل']])('finds «%s», typed without its hamza, like «%s»', async (typed, written) => {
+    expect((await refs(typed)).slice(0, 5)).toEqual((await refs(written)).slice(0, 5));
+  });
+
+  it('finds «القران» in more than the one ayah that spells it so (owner, 2026-12-24)', async () => {
+    expect(await refs('القران')).toEqual(expect.arrayContaining(['2:185', '17:9', '75:18']));
+    expect(searchAyat(indexed, 'القران', ALL).hits.map(({ key }) => key)).toEqual(expect.arrayContaining(['2:185', '17:9']));
+  });
+
+  it('puts a finished last word before a longer one', async () => {
+    expect((await refs('الم'))[0]).toBe('2:1');
+    const said = await refs('قل هو');
+    expect(said.indexOf('112:1')).toBeLessThan(said.indexOf('2:111'));
+  });
+
+  it.each([['ذو القرنين', '18:83'], ['ابو لهب', '111:1'], ['عيسى بن مريم', '2:87']])('finds «%s» in %s, where the name is declined or written with ابن', async (query, ref) => {
+    expect(await refs(query)).toContain(ref);
+  });
+
   it('finds «الليل», which the mushaf writes with one ل', async () => {
     expect(await refs('الليل')).toContain('92:1');
     expect(await refs('والليل')).toContain('92:1');

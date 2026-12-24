@@ -35,6 +35,11 @@ describe('the search of the hadith area', () => {
     expect(await search(db, 'hadith', { query: 'تاب', limit: 5 })).toEqual([]);
   });
 
+  it.each(['عايشة', 'عايشه', 'ام المومنين', 'ابو هريرة', 'بن عباس', 'سوال'])('finds «%s», whatever its hamza or its case (owner, 2026-12-24)', async query => {
+    const db = searchDb('hadith', [route('bukhari', '1', 'عَنْ أَبِي هُرَيْرَةَ وَابْنِ عَبَّاسٍ عَنْ عَائِشَةَ أُمِّ الْمُؤْمِنِينَ: السُّؤَالُ'), route('bukhari', '2', 'قال أبو بكر')]);
+    expect(refsOf(await search(db, 'hadith', { query, limit: 5 }))).toEqual([['bukhari', ['1']]]);
+  });
+
   it('gives a hadith once, with its route that matches best', async () => {
     const db = searchDb('hadith', [route('bukhari', '1', 'النية في الأعمال كلها', 0), route('bukhari', '1', 'إنما الأعمال بالنية', 1), route('bukhari', '2', 'الأعمال')]);
     const [{ total, hits }] = await search(db, 'hadith', { query: 'الأعمال بالنية', limit: 5 });

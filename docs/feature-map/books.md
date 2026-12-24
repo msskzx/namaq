@@ -27,8 +27,8 @@ flowchart RL
 | `BookCard` | (open) | [كتاب الحديث](hadith-book.md) | [components/BookShelf.tsx:40](../../mobile/src/components/BookShelf.tsx#L40) |
 |  | (open) | [المعجم](lexicon.md) | [components/BookShelf.tsx:41](../../mobile/src/components/BookShelf.tsx#L41) |
 |  | (open) | [الكتاب](book.md) | [components/BookShelf.tsx:42](../../mobile/src/components/BookShelf.tsx#L42) |
-| `LibraryScreen` | (back) | [الرئيسية](home.md) | [screens/books.tsx:34](../../mobile/src/screens/books.tsx#L34) |
-|  | (onPress) | [تحفة الأطفال](tuhfa.md) | [screens/books.tsx:40](../../mobile/src/screens/books.tsx#L40) |
+| `LibraryScreen` | (back) | [الرئيسية](home.md) | [screens/books.tsx:36](../../mobile/src/screens/books.tsx#L36) |
+|  | (onPress) | [تحفة الأطفال](tuhfa.md) | [screens/books.tsx:42](../../mobile/src/screens/books.tsx#L42) |
 
 ## Sheets
 

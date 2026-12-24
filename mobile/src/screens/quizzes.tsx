@@ -14,7 +14,7 @@ import { SECTION_ICON } from '@/components/featureIcons';
 import { freshSeed, Heading, sectionOf, shownBranches, useDue } from '@/components/quizSections';
 import { SECTIONS, type SectionId } from '@shared/interests';
 import type { FeedQuizKind } from '@shared/quiz/feedQuiz';
-import { bareName, matchesQuery } from '@shared/tarajimLine';
+import { nameSearch } from '@shared/search/names';
 import { findQuestions, kindCounts } from '@shared/quiz/questionSearch';
 import { buildQuestionIndex, useQuestionIndex } from '@/lib/questionIndex';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -27,6 +27,8 @@ const STEP = 30;
 const openScience = (id: SectionId, kind?: FeedQuizKind) =>
   pushPage({ pathname: '/quiz/science', params: { id, ...(kind && { kind, seed: String(freshSeed()) }) } });
 
+const quizzesNamed = nameSearch<{ name: string }>(({ name }) => [name]);
+
 export default function QuizzesScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
@@ -38,7 +40,7 @@ export default function QuizzesScreen() {
   const [query, setQuery] = useState('');
   const due = useDue();
 
-  const typed = bareName(query.trim());
+  const typed = query.trim();
   const asked = useDeferredValue(query.trim());
   const questionIndex = useQuestionIndex();
   useOnChange([!!asked], () => { if (asked) buildQuestionIndex(kind => nowQuiz(kind.id) && quizBookOn(kind.id as FeedQuizKind)); });
@@ -55,7 +57,7 @@ export default function QuizzesScreen() {
     if (asked && contentOffset.y + layoutMeasurement.height > contentSize.height - 800) setDrawn({ asked, kind, count: count + STEP });
   };
   const found = useMemo(() => !typed ? null : SECTIONS.map(each => ({ ...each, branches: shownBranches(branchesOf(each.id)
-    .map(branch => matchesQuery(bareName(branch.name), typed) ? branch : { ...branch, leaves: branch.leaves.filter(leaf => matchesQuery(bareName(leaf.name), typed)) })
+    .map(branch => quizzesNamed([branch], typed).length ? branch : { ...branch, leaves: quizzesNamed(branch.leaves, typed) })
     .filter(branch => branch.leaves.length)) })).filter(each => each.branches.length), [typed]);
 
   return (

@@ -56,14 +56,16 @@ export function searchWords(data: WordsData, query: string, limit: number): numb
   const needle = normalizeWord(typed);
   if (!needle) return [];
   const term = searchTerm(typed, needle);
-  const whole: number[] = [];
-  const bare: number[] = [];
-  for (let id = 0; id < data.lemmas.length && whole.length < limit; id++) {
-    const forms = lemmaForms(data.lemmas[id][0]);
-    if (forms.some(form => form.includes(needle))) whole.push(id);
-    else if (bare.length < limit && forms.some(form => holdsWord(form, term))) bare.push(id);
-  }
-  return [...whole, ...bare].slice(0, limit);
+  const wanted = [needle, term.bare].flatMap(each => each ?? []);
+  const [whole, begun, inside, bare]: number[][] = [[], [], [], []];
+  data.lemmas.forEach(([lemma], id) => {
+    const words = lemmaForms(lemma).flatMap(form => form.split(/[\s()]+/));
+    if (words.some(word => wanted.includes(word))) whole.push(id);
+    else if (words.some(word => wanted.some(each => word.startsWith(each)))) begun.push(id);
+    else if (words.some(word => word.includes(needle))) inside.push(id);
+    else if (words.some(word => holdsWord(word, term))) bare.push(id);
+  });
+  return [...whole, ...begun, ...inside, ...bare].slice(0, limit);
 }
 
 const SPACING: Record<string, { at: number; mushaf: 'two' | 'one' }> = {

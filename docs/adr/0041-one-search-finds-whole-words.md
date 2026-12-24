@@ -34,6 +34,13 @@ tables and the query that reads them take their words from the same code in
   («ابوها») is left as it is. The rule is in `shared/quran/joinedNames.ts`,
   and it works on what was typed, so it needs no change in the tables. The pages
   that still search in their own way use the same file.
+- **A hamza on a و or a ي is optional.** «عايشة» finds «عائشة», and «المومنين»
+  finds «المؤمنين». `printedWords` folds both, as
+  [Meilisearch does](https://docs.rs/crate/charabia/0.10.0), so the
+  tables hold the folded word.
+- **A name is found in all its cases.** «أبو», «أبي» and «أبا» find each other
+  before another word, as do «ذو», «ذي» and «ذا», and «ابن» and «بن». The rule
+  works on what was typed and is in `shared/quran/joinedNames.ts`.
 - **Endings stay.** Taking off suffixes would join «علي» with «عليه».
 - **A lone ك stays too**, because it begins too many words of its own.
 - **Some words are never cut**, such as «الذي», «بلال», «والده» and «اليه» typed
@@ -59,10 +66,38 @@ An ayah is known by heart, and the mushaf spells its words in its own way. The
   says whether the typed words stand together, also when the first of them has a
   letter joined to it («لِرَبِّ ٱلۡعَٰلَمِينَ»).
 - Ayat stay in mushaf order instead of BM25's, first those with the words
-  together, then those with the words apart.
+  together, then those with the words apart. In each part, an ayah with the last
+  word finished comes before one with a longer word, so «الم» brings al-Baqarah 1
+  before «المستقيم».
+- When no ayah has the typed word whole, the loose column adds those that have it
+  with another hamza. «القران» is whole only there.
 - A single word is also found inside another («سأل» in «يَسۡـَٔلُونَكَ»), after all the
   ayat that hold it whole. FTS5's own list of words (`fts5vocab`) gives the words
   that hold the letters.
+
+## Lists of names
+
+A list of people, battles, stories, books or chapters is short and already in
+memory, and its reader is still typing. BM25 has little to count there.
+`nameSearch` in `shared/search/names.ts` searches these lists with the same word
+rules and the
+[ranking rules of Meilisearch](https://www.meilisearch.com/docs/capabilities/full_text_search/relevancy/ranking_rules),
+in their documented order. Each rule decides only what the ones before it left equal.
+
+1. Words. Every typed word must be found, and
+   [only the last may be unfinished](https://www.meilisearch.com/docs/resources/internals/prefix).
+2. Proximity. Words side by side and in their typed order come first.
+3. Attribute rank. The shown name comes before the kunya, laqab and titles, and
+   these before the full nasab.
+4. Word position. A name that begins with the typed words comes before one that
+   holds them later.
+5. Exactness. A finished word comes before a longer one that begins with it.
+
+The rule for typos is left out, because one letter makes another name («عمر»,
+«عمرو»). Equal names keep the order of the list.
+
+One thing is ours. The position counts names instead of words, so «عبد الله» is one
+step, and «ابن عباس» brings «عبد الله بن عباس» no later than «معبد بن عباس».
 
 ## Considered options
 
@@ -72,6 +107,11 @@ An ayah is known by heart, and the mushaf spells its words in its own way. The
 - Giving FTS5 the printed text. Its tokenizer splits a word at its harakat.
 - Roots or a stemmer. They join words that a reader keeps apart, and each
   mistake is hidden in the index.
+
+- Elasticsearch's `search_as_you_type` for the lists of names. It ranks by the
+  words in their order but gives no rule for the place of a word in a name.
+- Learned ranking. It needs what many readers searched for, and the app sends
+  nothing out.
 
 ## Consequences
 
