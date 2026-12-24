@@ -85,7 +85,7 @@ function Stories({ hits, onPick, palette }: Found) {
   return (
     <View style={{ ...PAIR, alignItems: 'flex-start' }}>
       {chapters.map(({ chapter, stories }) => (
-        <ChapterCard key={chapter.name} chapter={chapter} onPick={onPick} palette={palette} width={chapters.length > 1 ? HALF : '100%'}>
+        <ChapterCard key={chapter.name} chapter={chapter} onPick={onPick} palette={palette} width={chapters.length > 1 ? HALF : '100%'} fill={false}>
           {stories.length > 0 && stories.map(story => (
             <TapRow key={story.slug} role="link" onPress={() => { onPick?.(); openStory(story.slug); }} style={{ alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderTopWidth: 1, borderColor: `${palette.rule}60` }}>
               <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{story.name}</Text>
