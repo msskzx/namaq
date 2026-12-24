@@ -62,7 +62,7 @@ There are two clocks. Every page stays long enough to be read aloud (`READ` in `
 
 ## The app's scenes
 
-A scene in «مشاهد» draws the picture live on the phone, so it follows the reader's finger. The ayat stories are made for it, all but `qamar` so far. Their `story.js` has only the painted layers (`LAYERS`). How they move is in `shared/scenes/live/<story>.ts`, which the video and the app both run. Each has its own pen (`pen.js` here on a canvas, `mobile/src/components/scenes/drawnPen.ts` in the app with Skia), with the same few actions, listed in `shared/scenes/live/pen.ts`.
+A scene in «مشاهد» draws the picture live on the phone, so it follows the reader's finger. The ayat stories are made for it. Their `story.js` has only the painted layers (`LAYERS`). How they move is in `shared/scenes/live/<story>.ts`, which the video and the app both run. Each has its own pen (`pen.js` here on a canvas, `mobile/src/components/scenes/drawnPen.ts` in the app with Skia), with the same few actions, listed in `shared/scenes/live/pen.ts`.
 
 A frame gets two clocks. `grown` is how far the page's picture has come, which the finger moves back and forth. `clock` never stops, and moves the wind, the rain and the fire. In a video both are the video's time.
 

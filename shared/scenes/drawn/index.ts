@@ -7,6 +7,7 @@ import naba from './naba.json';
 import naziat from './naziat.json';
 import qaf from './qaf.json';
 import qalam from './qalam.json';
+import qamar from './qamar.json';
 import shams from './shams.json';
 import waqiah from './waqiah.json';
 
@@ -14,7 +15,7 @@ export type DrawnMeaning = { ayah: number; word: number; phrase: string; meaning
 export type DrawnPage = { from: number; to: number; skip?: number; until?: number; start: number; stop: number; darkInk: boolean; meanings: DrawnMeaning[] };
 export type DrawnScene = { id: string; surah: number; pages: DrawnPage[] };
 
-export const DRAWN_SCENES: DrawnScene[] = [qaf, waqiah, hashr, qalam, naba, naziat, abasa, shams, adiyat];
+export const DRAWN_SCENES: DrawnScene[] = [qaf, qamar, waqiah, hashr, qalam, naba, naziat, abasa, shams, adiyat];
 export const drawnScene = (id?: string) => DRAWN_SCENES.find(scene => scene.id === id);
 
 const range = (from: number, to: number) => (from === to ? num(from) : `${num(from)} إلى ${num(to)}`);
