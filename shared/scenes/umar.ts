@@ -121,7 +121,7 @@ const titleTimes = () => {
 };
 export const LATER_AT = titleTimes();
 
-export const KHALIFA_PERSONS = { umar: 'عُمَرُ', abuBakr: 'أبو بكر الصديق', abuBakrRadi: 'رَضِيَ اللهُ عَنْهُ', rasul: 'رَسُولِ اللهِ ﷺ' } as const;
+export const KHALIFA_PERSONS = { umar: 'عُمَرُ', abuBakr: 'أَبُو بَكْرٍ الصِّدِّيْقُ', rasul: 'رَسُولِ اللهِ ﷺ' } as const;
 export const KHALIFA_PIECES = ['خَلِيفَةُ', 'خَلِيفَتِـ', 'ـهِ'] as const;
 export const AMIR_LINES = [['وَأَوَّلُ', 'مَنْ', 'سُمِّيَ'], ['أَمِيرَ', 'المُؤْمِنِينَ']] as const;
 

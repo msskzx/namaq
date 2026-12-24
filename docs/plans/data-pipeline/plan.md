@@ -171,7 +171,7 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 - `concurrency` with `cancel-in-progress`, so a new push cancels the old run.
 - `data:check` and the stale-file test join when they exist.
 - Visible but not required until main is green; then required.
-- Since 2026-12-07 a pull request into `main` skips website-only lint, type checks and tests; `release-2` runs them all (docs/branches.md, "CI").
+- Since 2026-12-07 a pull request into `main` skips website-only lint, type checks and tests (docs/branches.md, "CI").
 - Pinned inputs (2026-12-21). CI runs only on pull requests, and a cache a PR saves is visible only to that PR, so every PR used to download all inputs (about 300 MB) again. Then any host that had replaced a file at an unversioned URL (quranpedia dumps, turath.io books) failed every PR until someone re-pinned it. Now:
   - The workflow `inputs-cache.yml` fills a main-branch cache on each lock change on main and every Monday. A run keeps the cache from GitHub's 7-day eviction.
   - Every run restores the newest cache by prefix (`restore-keys`), so after a re-pin it downloads only the new file.
