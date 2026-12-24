@@ -33,7 +33,7 @@ const known = () => LANDMARKS.map(key => PLACES[key].name);
 const named = (look: PinLook) => look === 'found' || look === 'lit' || look === 'right' || look === 'wrong';
 
 type Mark = {
-  key: string; name: string; text: string; look: PinLook | 'city'; kind?: BattleKind;
+  key: string; name: string; text: string; look: PinLook | 'city'; kind?: BattleKind; covered?: boolean;
   world: [number, number]; screen: [number, number]; label: PlacedLabel | null;
 };
 
@@ -55,6 +55,7 @@ export function placeMarks({ places, cities, world, view, width, height, room }:
   const pins = LOOK_ORDER.flatMap(look => pinsOf(places.filter(place => (place.look ?? 'lit') === look)
     .map(place => { const [x, y] = onScreen(view, toWorld(place.at)); return { name: place.name, x, y }; }), PIN_JOIN).map(pin => ({ ...pin, look, kind: kindAt(pin.name, look) })))
     .filter((pin, _, all) => pin.look !== 'quiet' || all.every(other => other.look === 'quiet' || Math.hypot(other.x - pin.x, other.y - pin.y) >= PIN_JOIN));
+  const covered = (pin: (typeof pins)[number]) => pin.look !== 'found' && pins.some(other => other.look === 'found' && Math.hypot(other.x - pin.x, other.y - pin.y) < PIN_JOIN);
   const shown = clearOfPins(cities.map(city => { const [x, y] = onScreen(view, toWorld(city.at)); return { name: city.name, x, y }; }),
     pins.map(pin => ({ x: pin.x, y: pin.y, r: radiusOf(pin.look, pin.kind) + DOT_EDGE / 2 })), MAP_MARK.city / 2);
   const labels = placeLabels([
@@ -65,7 +66,7 @@ export function placeMarks({ places, cities, world, view, width, height, room }:
     ...shown.map((city, i): Mark => ({ key: `city:${city.name}`, name: city.name, text: city.name, look: 'city', screen: [city.x, city.y], world: fromWorld([city.x, city.y]), label: labels[pins.length + i] })),
     ...[...pins.keys()].reverse().map((i): Mark => {
       const pin = pins[i];
-      return { key: `${pin.look}:${pin.name}`, name: pin.name, text: pinLabel(pin.name.split('، '), known()), look: pin.look, kind: pin.kind, screen: [pin.x, pin.y], world: fromWorld([pin.x, pin.y]), label: named(pin.look) ? labels[i] : null };
+      return { key: `${pin.look}:${pin.name}`, name: pin.name, text: pinLabel(pin.name.split('، '), known()), look: pin.look, kind: pin.kind, covered: covered(pin), screen: [pin.x, pin.y], world: fromWorld([pin.x, pin.y]), label: named(pin.look) ? labels[i] : null };
     }),
   ];
 }
@@ -139,10 +140,10 @@ function OneMark({ mark, camera, palette, onPin, places }: {
       <Svg width={right - left} height={bottom - top} style={{ direction: 'ltr' }} pointerEvents="none">
         {look === 'city'
           ? <Rect x={sx + dx - MAP_MARK.city / 2} y={sy + dy - MAP_MARK.city / 2} width={MAP_MARK.city} height={MAP_MARK.city} fill={palette.ink} />
-          : <Dot look={look} kind={mark.kind} x={sx + dx} y={sy + dy} palette={palette} />}
+          : !mark.covered && <Dot look={look} kind={mark.kind} x={sx + dx} y={sy + dy} palette={palette} />}
         {mark.label && <Label at={mark.label} dx={dx} dy={dy} text={mark.label.text} size={look === 'city' ? MAP_MARK.cityName : MAP_MARK.pinName} palette={palette} />}
       </Svg>
-      {mark.kind && (
+      {mark.kind && !mark.covered && (
         <View pointerEvents="none" style={{ position: 'absolute', left: sx + dx - KIND_ICON / 2, top: sy + dy - KIND_ICON / 2 }}>
           <KindIcon kind={mark.kind} size={KIND_ICON} color={palette.paper} />
         </View>

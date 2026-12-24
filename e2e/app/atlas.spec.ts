@@ -253,5 +253,5 @@ for (const year of [...MAP_YEARS, 'الكل'] as const) test(`no name on the map
   }, MAP_MARK);
   expect(clashes, `year ${year}`).toEqual([]);
   expect(lit, `year ${year} lights a pin`).toBeGreaterThan(0);
-  expect(named, `year ${year}: every lit pin is named`).toBe(lit);
+  expect(named, `year ${year}: every lit pin is named, and a place under the ringed pin keeps its name alone`).toBeGreaterThanOrEqual(lit);
 });

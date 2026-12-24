@@ -61,9 +61,9 @@ const stopOf = (battle: Pick<AppBattle, 'year'>): AtlasStop => (typeof battle.ye
 
 const NO_PLACE = 'لم يُعيَّن موضعها';
 
-function KindWord({ battle, palette }: { battle: AppBattle; palette: Palette }) {
-  const word = kindBesideName(battle);
-  return word ? <Text style={{ color: palette.muted, fontSize: 14 }}>{word}</Text> : null;
+function NameNote({ battle, palette }: { battle: AppBattle; palette: Palette }) {
+  const note = [kindBesideName(battle), battle.place ? '' : NO_PLACE].filter(Boolean).join(' · ');
+  return note ? <Text style={{ color: palette.muted, fontSize: 14 }}>{note}</Text> : null;
 }
 
 function BattleRow({ battle, onPress, grouped = false, palette }: { battle: AppBattle; onPress?: () => void; grouped?: boolean; palette: Palette }) {
@@ -89,8 +89,7 @@ function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBatt
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <BattleKindIcon battle={battle} palette={palette} />
           <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
-          <KindWord battle={battle} palette={palette} />
-          {!battle.place && <Text style={{ color: palette.muted, fontSize: 13 }}>{NO_PLACE}</Text>}
+          <NameNote battle={battle} palette={palette} />
         </View>
         {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
         {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
@@ -113,8 +112,7 @@ function BattleCard({ battle, height, peeks, dated, palette }: { battle: AppBatt
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <BattleKindIcon battle={battle} palette={palette} />
               <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
-              <KindWord battle={battle} palette={palette} />
-              {!battle.place && <Text style={{ color: palette.muted, fontSize: 13 }}>{NO_PLACE}</Text>}
+              <NameNote battle={battle} palette={palette} />
             </View>
             {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
             {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
