@@ -95,6 +95,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - The smallest moving piece is a word. Ayat are in the Hafs font.
 - The reference is on the title and on the last page only. The title is one line.
 - Al-Hashr 21 says «لو», so its mountain splits only on the first page and stands whole on the second. No picture shows the seven heavens of al-Naba 12, only the open sky.
+- `adiyat` draws no horse and no lone hoofprint (owner, 2026-12-24). The horses are far off in the night or hidden in their own dust, and each of ayat 1 to 5 looks from another place: afar, among the stones, between the tents, under the dust and from above. The tents are imagined.
 - Al-'Adiyat 6 is drawn as barren ground because Ibn Qutaybah explains «الأرض الكنود» as ground that grows nothing. The last four ayat of al-Shams 1 to 10, on the soul, keep the same calm picture and add no symbol.
 - `river` shows five skies for the five prayers, and only Zuhr and 'Asr have a sun above the horizon.
 - Stars stay away from the ayah, where a small dot reads as a mark on a letter. A live scene filters its stars with `clearOfWords` (`shared/scenes/live/shots.ts`), since the words reach further to the sides in the app than in the video.

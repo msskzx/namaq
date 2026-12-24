@@ -1,85 +1,93 @@
-import { clamp, dimmed, ease, HEIGHT, lerp, seeded, WIDTH, type Frame, type Pen, type Rgb } from './pen';
+import { clamp, dimmed, ease, lerp, seeded, type Frame, type Pen, type Rgb } from './pen';
 import { overPages, since } from './shots';
 
 export const STONES = [[120, 1400, 130, 46], [900, 1386, 210, 92], [470, 1452, 96, 38], [290, 1600, 250, 118], [760, 1590, 130, 54], [640, 1770, 330, 140], [40, 1800, 190, 84], [1040, 1720, 150, 76]];
-const STRUCK = [5, 3, 1, 4, 5, 7, 3, 1];
-const GAIT = [0, 0.15, 0.3, 0.48];
-const STRIDE = 0.92;
-const PACE = 420;
+export const FAR = 1190;
+export const LOW = 1640;
+export const CAMP = { x: 390, y: 1480, r: 240 };
+const STRUCK = [7, 1, 4, 5, 2, 3, 5, 1];
 const BEAT = 0.46;
+const CROSSED = 7;
+const SWEPT = 5;
 const DAWN = 5.5;
 const DUST = 6;
 const REACHED = 6.2;
 const BARREN = [5, 5, 3];
 const BRIGHTENED = 12;
 const SHADE: Rgb = [12, 10, 18];
-const BOARD: Rgb = [16, 14, 22];
-const TRACK: Rgb = [224, 181, 124];
-const CLOD: Rgb = [240, 207, 154];
 const FLASH: Rgb = [240, 150, 70];
 const HOT: Rgb = [255, 241, 196];
 const EMBER: Rgb = [246, 180, 87];
-const PUFF: Rgb = [255, 230, 184];
+const SUNRISE: Rgb = [255, 190, 116];
 
-const marked = seeded(24);
-const MARKS = Array.from({ length: 26 }, () => ({ x: marked() * WIDTH * 1.8, y: 1500 + marked() * 400, long: 120 + marked() * 300, bold: marked() }));
 const SPARKS = STRUCK.map((_, k) => {
   const random = seeded(k * 7 + 3);
   return Array.from({ length: 34 }, () => ({ turn: -Math.PI * (0.05 + 0.8 * random()), speed: 380 + random() * 680, life: 0.4 + random() * 0.8, hot: random() < 0.4 }));
 });
 const blown = seeded(31);
-const CLOUD = Array.from({ length: 46 }, (_, i) => ({
-  x: 1180 - (i / 46) * 1280 + (blown() - 0.5) * 160, y: 1560 - Math.pow(blown(), 1.5) * 470, kind: Math.floor(blown() * 3), late: blown(), turn: blown() * Math.PI * 2,
-})).sort((a, b) => a.y - b.y);
+const GRAINS = Array.from({ length: 64 }, () => ({ aside: blown() * 2 - 1, up: blown(), size: 0.55 + Math.pow(blown(), 1.6) * 0.9, turn: blown() * Math.PI * 2, kind: Math.floor(blown() * 3) }));
+const TOWER = Array.from({ length: 60 }, (_, i) => {
+  const along = i / 60, high = Math.pow(blown(), 1.25);
+  return { x: 1190 - along * 1010 + (blown() - 0.5) * 150, y: LOW + 60 - high * lerp(940, 190, Math.pow(along, 0.8)), late: blown(), size: 0.42 + Math.pow(blown(), 1.5) * 0.75, turn: blown() * Math.PI * 2, kind: blown() < 0.75 - high * 0.75 ? 2 : Math.floor(blown() * 2) };
+}).sort((a, b) => a.y - b.y);
+const WAY = [[1240, 900], [980, 960], [690, 1150], [CAMP.x, CAMP.y]];
+const wayAt = (u: number) => {
+  const [a, b, c, d] = WAY, v = 1 - u;
+  return [0, 1].map(k => v * v * v * a[k] + 3 * v * v * u * b[k] + 3 * v * u * u * c[k] + u * u * u * d[k]);
+};
+const TRAIL = Array.from({ length: 58 }, (_, i) => {
+  const along = i / 57, [x, y] = wayAt(along), wide = lerp(120, 78, along);
+  return { along, x: x + (blown() - 0.5) * wide * 1.5, y: y + (blown() - 0.5) * wide * 1.5, size: lerp(1.15, 0.72, along) * (0.6 + blown() * 0.6), turn: blown() * Math.PI * 2, kind: Math.floor(blown() * 3) };
+}).sort((a, b) => a.y - b.y);
 
 function out(t: number) {
   'worklet';
   return 1 - Math.pow(1 - clamp(t), 3);
 }
 
-function print(pen: Pen, name: string, x: number, y: number, size: number, turn: number, alpha: number) {
+function puff(pen: Pen, kind: number, x: number, y: number, size: number, turn: number, alpha: number) {
   'worklet';
-  pen.turned(x, y, turn, 1, () => pen.within(x, y, size, size * 0.62, 0, () => pen.layer(name, alpha, x, y)));
+  if (alpha > 0.01) pen.turned(x, y, turn, size, () => pen.layer(`puff${kind}`, alpha, x, y));
 }
 
-const run: Frame = (pen, { clock, wind }) => {
+function trailing(pen: Pen, clock: number, many: number, lasts: number, place: (age: number, grain: (typeof GRAINS)[number]) => readonly [number, number, number]) {
   'worklet';
-  const time = clock + wind * 3 + STRIDE * 4, gone = time * PACE;
-  pen.shade(0, HEIGHT, BOARD, BOARD, 1, 1);
-  pen.layer('sky');
-  for (const [name, speed] of [['far', 0.12], ['near', 0.55]] as const)
-    for (const tile of [-1, 0]) pen.layer(name, 1, ((gone * speed) % WIDTH) + tile * WIDTH);
-  for (const { x, y, long, bold } of MARKS) {
-    const at = ((x + gone * (0.7 + ((y - 1500) / 400) * 0.9)) % (WIDTH * 1.8)) - 460;
-    pen.streaks([at, y, at + long, y + 3], 1.6 + bold * 2, TRACK, 0.25 + bold * 0.4);
+  const born = (clock / lasts) * many, last = Math.floor(born);
+  for (let j = many - 1; j >= 0; j--) {
+    const age = (j + born - last) / many, grain = GRAINS[(((last - j) % 64) + 64) % 64];
+    const [x, y, size] = place(age, grain);
+    puff(pen, grain.kind, x, y, size * grain.size, Math.sin(grain.turn + age * 2.4) * 0.22, clamp(age * 9) * clamp((1 - age) * 3.2));
   }
-  const first = Math.floor(time / STRIDE) - 4;
-  for (let k = first; k <= first + 4; k++)
-    for (let i = 0; i < GAIT.length; i++) {
-      const age = time - (k + GAIT[i]) * STRIDE;
-      if (age < 0) continue;
-      const x = 350 - i * 66 + age * PACE, y = 1650 + (i % 2) * 88, burst = age / 0.75;
-      print(pen, 'print', x, y, 1.35, -1.57, clamp(1.3 - age / 2.4));
-      if (burst >= 1) continue;
-      const clods: number[] = [];
-      for (let j = 0; j < 9; j++) {
-        const turn = -0.5 - j * 0.24, reach = 26 + out(burst) * (46 + ((j * 37) % 40));
-        clods.push(x + Math.cos(turn) * reach, y + Math.sin(turn) * reach * 0.7, x + Math.cos(turn) * (reach + 20), y + Math.sin(turn) * (reach + 20) * 0.7);
-      }
-      pen.streaks(clods, 2.6, CLOD, (1 - burst) * 0.8);
-    }
+}
+
+const run: Frame = (pen, { grown, clock, wind }) => {
+  'worklet';
+  const head = lerp(900, 330, ease(grown / CROSSED)), near = lerp(0.7, 1.25, ease(grown / CROSSED)), foot = lerp(1236, 1300, ease(grown / CROSSED));
+  pen.layer('night');
+  trailing(pen, clock, 40, 12, (age, { aside, up }) => {
+    'worklet';
+    return [head + (Math.pow(age, 0.9) * 760 + aside * 16) * near + wind * 200 * age, foot - (12 + Math.pow(age, 0.6) * (24 + up * 70)) * near, lerp(0.2, 0.62, Math.pow(age, 0.5)) * near] as const;
+  });
   dimmed(pen, SHADE, 0.6);
 };
 
-const sparks: Frame = (pen, { clock, wind }) => {
+const sparks: Frame = (pen, { grown, clock, wind }) => {
   'worklet';
+  const front = lerp(1240, 60, ease(grown / SWEPT));
+  pen.layer('ground');
+  for (let i = 0; i < 40; i++) {
+    const { aside, up, size, turn, kind } = GRAINS[i], x = 1220 - (i / 40) * 1300 + aside * 60, came = clamp((x - front) / 260);
+    if (came <= 0) continue;
+    puff(pen, kind, x + Math.sin(clock * 0.35 + turn) * 26 + wind * 240, 1560 - out(came) * (60 + up * 330) + Math.sin(clock * 0.5 + turn * 2) * 12, size * lerp(0.4, 1, out(came)), Math.sin(clock * 0.22 + turn) * 0.2, came * 0.9);
+  }
   pen.layer('stones');
   const now = Math.floor(clock / BEAT);
   for (let k = Math.max(0, now - 3); k <= now; k++) {
     const age = clock - k * BEAT - (k % 2) * 0.06;
     if (age < 0 || age > 1.3) continue;
     const [x, foot, , high] = STONES[STRUCK[k % STRUCK.length]], y = foot - high * 0.8;
-    pen.glow(x, y, 260, [FLASH, FLASH], [0.22 * Math.exp(-age * 3) * clamp(age * 9), 0], [0, 1]);
+    if (x < front - 120) continue;
+    pen.glow(x, y, 420, [FLASH, FLASH, FLASH], [0.42 * Math.exp(-age * 3) * clamp(age * 9), 0.13 * Math.exp(-age * 3) * clamp(age * 9), 0], [0, 0.4, 1]);
     for (const { turn, speed, life, hot } of SPARKS[k % SPARKS.length]) {
       const u = age / life;
       if (u >= 1) continue;
@@ -94,20 +102,20 @@ const sparks: Frame = (pen, { clock, wind }) => {
   dimmed(pen, SHADE, 0.6);
 };
 
-const dawn: Frame = (pen, { grown }) => {
+const dawn: Frame = (pen, { grown, clock, wind }) => {
   'worklet';
-  const lit = since(grown, 0, 0.6, 4.2), closer = 1 + 0.1 * ease(grown / DAWN);
-  pen.within(540, 1430, closer, closer, 0, () => {
-    pen.layer('early');
-    pen.layer('day', lit);
-    for (let i = 0; i < 15; i++) {
-      const age = grown - 0.5 - i * 0.32;
-      if (age < 0) continue;
-      const far = Math.pow(i / 15, 0.8), size = lerp(1.35, 0.2, far);
-      const x = lerp(330, 545, far) + Math.sin(i / 3) * 40 * (1 - far) + (i % 2 ? 48 : -48) * size, y = lerp(1890, 1490, far);
-      print(pen, 'dim', x, y, size, 0.35 * (1 - far), clamp(age * 5));
-      print(pen, 'print', x, y, size, 0.35 * (1 - far), clamp(age * 5) * lit);
-    }
+  const lit = since(grown, 0, 0.4, 4.2), near = ease(grown / DAWN), closer = 1 + 0.06 * near;
+  pen.layer('early');
+  pen.layer('day', lit);
+  pen.glow(540, 1230, 620, [SUNRISE, SUNRISE], [0.5 * lit, 0], [0, 1]);
+  for (let i = 0; i < 48; i++) {
+    const { aside, up, size, turn, kind } = GRAINS[i], wide = lerp(110, 600, near), lifted = 1 - Math.abs(aside) * 0.7;
+    const x = 540 + aside * wide + Math.sin(clock * 0.4 + turn) * 8 + wind * 120, y = lerp(1328, 1400, near) - up * lifted * lerp(34, 210, near) + Math.sin(clock * 0.6 + turn) * 5;
+    puff(pen, kind, x, y, size * lerp(0.18, 0.8, near) * (0.7 + lifted * 0.4), Math.sin(clock * 0.3 + turn) * 0.18, lerp(0.4, 1, lit));
+  }
+  pen.within(540, 1500, closer, closer, 0, () => {
+    pen.layer('dim');
+    pen.layer('lit', lit * 0.8);
   });
   dimmed(pen, SHADE, 0.55);
 };
@@ -115,29 +123,25 @@ const dawn: Frame = (pen, { grown }) => {
 const dust: Frame = (pen, { grown, clock, wind }) => {
   'worklet';
   pen.layer('plain');
-  for (const { x, y, kind, late, turn } of CLOUD) {
-    const age = (grown - 0.2 - (1 - x / 1280) * DUST * 0.45 - late * 0.5) / 3.2;
+  for (const { x, y, size, kind, late, turn } of TOWER) {
+    const age = (grown - (1 - x / 1200) * DUST * 0.4 - late * 0.6 + 0.3) / 2.8;
     if (age <= 0) continue;
-    const risen = out(age), at = x + 40 * age + wind * 260 * (0.4 + late), up = lerp(1590, y, risen) - age * 14 + Math.sin(clock * 0.5 + turn) * 6;
-    pen.turned(at, up, turn + age * 0.22 + Math.sin(clock * 0.3 + late * 6) * 0.05, 0.35 + 0.85 * risen + age * 0.05, () => pen.layer(`puff${kind}`, 0.72 * clamp(age * 3), at, up));
+    const risen = out(age), at = x + (1 - risen) * 190 + wind * 260 * (0.4 + late) + Math.sin(clock * 0.3 + turn) * 14, up = lerp(LOW + 60, y, risen) + Math.sin(clock * 0.45 + turn * 2) * 9;
+    puff(pen, kind, at, up, size * lerp(0.35, 1.1, risen), Math.sin(clock * 0.2 + turn) * 0.2, clamp(age * 4));
   }
   dimmed(pen, SHADE, 0.6);
 };
 
-const midst: Frame = (pen, { grown }) => {
+const midst: Frame = (pen, { grown, clock, wind }) => {
   'worklet';
-  const closer = 1 + 0.1 * ease(grown / REACHED);
-  pen.within(540, 1350, closer, closer, 0, () => {
-    pen.layer('camp');
-    for (let i = 0; i < 18; i++) {
-      const age = grown - 0.4 - i * 0.25;
-      if (age < 0) continue;
-      const far = Math.pow(i / 17, 0.75), size = lerp(1.35, 0.16, far), y = lerp(1880, 1368, far), x = 540 + (i % 2 ? 52 : -52) * size, burst = age / 1.5;
-      print(pen, 'print', x, y, size, 0, clamp(age * 5));
-      if (burst >= 1) continue;
-      const rise: number[] = [], reach = (20 + out(burst) * 54) * size;
-      for (let j = 0; j < 6; j++) for (const turn of [-0.4 - j * 0.45, -0.14 - j * 0.45]) rise.push(x + Math.cos(turn) * reach, y + Math.sin(turn) * reach);
-      pen.streaks(rise, 2.2, PUFF, (1 - burst) * 0.6);
+  const closer = 1 + 0.09 * ease(grown / REACHED), head = ease((grown + 1) / (REACHED - 0.6));
+  pen.within(CAMP.x, CAMP.y, closer, closer, 0, () => {
+    pen.layer('land');
+    for (const { along, x, y, size, kind, turn } of TRAIL) {
+      const age = (head - along) * 6;
+      if (age <= 0) continue;
+      const risen = out(age);
+      puff(pen, kind, x + Math.sin(clock * 0.35 + turn) * 8 + wind * 90, y + Math.cos(clock * 0.3 + turn) * 8, size * lerp(0.3, 1, risen) * (1 + 0.05 * Math.sin(clock * 0.5 + turn)), Math.sin(clock * 0.25 + turn) * 0.2, clamp(age * 3));
     }
   });
   dimmed(pen, SHADE, 0.6);
@@ -154,8 +158,8 @@ const barren: Frame = (pen, { grown }) => {
 };
 
 export const adiyatShots = [
-  ...overPages(0, run, ['run'], [2]),
-  ...overPages(1, sparks, ['sparks'], [2]),
+  ...overPages(0, run, ['run'], [CROSSED]),
+  ...overPages(1, sparks, ['sparks'], [SWEPT]),
   ...overPages(2, dawn, ['dawn'], [DAWN]),
   ...overPages(3, dust, ['dust'], [DUST]),
   ...overPages(4, midst, ['midst'], [REACHED]),
