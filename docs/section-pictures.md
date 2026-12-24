@@ -1,6 +1,6 @@
 # Section pictures
 
-Pictures that head the sections of three pages (owner, 2026-12-24). All of them are imagined. None shows a person or a named place.
+Pictures that head the sections of three pages and the cards of the home feed (owner, 2026-12-24). All of them are imagined. None shows a person or a named place.
 
 ## A person's page
 
@@ -12,7 +12,7 @@ One picture for each نوع of al-Itqan: 52 a lantern whose openings are stars, 
 
 ## مصطلحات الحديث
 
-Each picture follows what the term's verse in al-Bayquniyya says. The isnad is a chain. Gold, silver and rusted iron belong to الصحيح, الحسن and the weak (الضعيف and المتروك) only. Every other chain is green, and a red one, or a red link, is only there to stand out from the green.
+Each picture follows what the term's verse in al-Bayquniyya says. The isnad is a chain. Gold, silver and rusted iron belong to الصحيح, الحسن and the weak (الضعيف and المتروك) only. Every other chain in this table is green, and a red one, or a red link, is only there to stand out from the green.
 
 | Verse | Term | Picture |
 |---|---|---|
@@ -43,3 +43,46 @@ Each picture follows what the term's verse in al-Bayquniyya says. The isnad is a
 | 32 | الموضوع | a chain made of paper |
 
 The writing in the pictures is strokes, not words, except «عن».
+
+## The home feed
+
+Every card in the feed opens with a picture of its kind, as wide as the screen, with the card's title beside the drawing (owner, 2026-12-24). A question has the picture of the subject it asks about. The same card in the library, on a quiz page or in a shared picture keeps its small icon.
+
+The drawing stays in the left half. The right half is dark enough for the light title at 4.5 to 1 or more, in light and in dark mode, so a new picture needs the same.
+
+The title takes at most 45% of the width, so it never reaches the drawing. A long title goes onto more lines and the heading grows upwards: each file is taller than the usual band and shows more of its wall or sky, so the drawing keeps its size and place. On a narrow screen or with large text (less than 360 points of width at the reader's text size), the title goes under the picture.
+
+| Picture (`mobile/assets/heads`) | What it shows |
+|---|---|
+| mushaf | an open mushaf on its stand |
+| kahf | the way out of a cave, seen from inside |
+| order | doors in a row, each a little smaller than the one before |
+| trees | one branch that parts into three, with one fruit unlike the others |
+| compare | two tiles alike but for one petal |
+| openings | an open door |
+| oaths | the sun and the moon |
+| tafsir | an open book by a lamp |
+| words | a pearl in its shell |
+| lexicon | a plant and its roots |
+| balagha | a lantern that throws stars |
+| irab | an arch held by its keystone |
+| qiraat | one open mushaf with ten beams of light, gold and green in turn, for the ten readers. One Quran, so never several mushafs, and no rainbow (owner, 2026-12-24) |
+| tuhfa | a pupil's writing board |
+| prophets | four stories side by side: Nuh's ship, Yusuf's well, the sea parted for Musa, the palm of Maryam and Isa |
+| hadith | books and an inkwell |
+| chain | a golden chain (owner, 2026-12-24), so that it stands out from the blue. It is no grade, unlike the gold in the table above |
+| mustalah | scales that weigh a sound link against a broken one |
+| person | a bright star among others |
+| life | one road from morning to night |
+| nasab | a tree |
+| ties | two ropes looped through each other |
+| battles | a camp, a black banner and a white one, as in Jami al-Tirmidhi 1681 (his raya was black and his liwa white) |
+| atlas | a map with a marked place |
+| stories | a scroll with a road through palms |
+| scenes | a framed picture |
+| adhkar | morning and evening in one sky |
+| prayer | a mosque at night |
+| library | a shelf of books |
+| saved | a book with a ribbon in it |
+
+A thing that stands must rest on what is under it, and a mushaf rests on its stand (owner, 2026-12-24).
