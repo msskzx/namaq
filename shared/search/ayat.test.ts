@@ -64,6 +64,13 @@ describe('the search of the ayat', () => {
     expect((await find('كم')).hits.find(({ ref }) => ref === '109:6')).toMatchObject({ inside: true });
   });
 
+  it('finds a name typed as one word, on every page of the hits', async () => {
+    const apart = await refs('بني اسرائيل');
+    expect(await refs('بنياسرائيل')).toEqual(apart);
+    expect(await refs('بنياسرائيل', { limit: 3, offset: 3 })).toEqual(apart.slice(3, 6));
+    expect(marked('19:34', 'ابنمريم')).toEqual(marked('19:34', 'ابن مريم'));
+  });
+
   it('stays inside one surah, and pages without changing the way it matches', async () => {
     const { total, hits } = await find('الرحمن', { parent: '55', limit: 1 });
     expect([total, hits.map(({ ref }) => ref)]).toEqual([1, ['55:1']]);

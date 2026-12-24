@@ -10,7 +10,7 @@ entry says is read here. The sketch is `/mnt/project-files/person-sections/tarja
 
 ## The Siyar in the book reader
 
-- `npm run books:files` writes `data/books/siyar.json` from the edition's pages (`src/lib/model/siyarBook.ts`): the
+- `npm run graph:build -- --artifact=books:files` writes `data/books/siyar.json` from the edition's pages (`src/lib/model/siyarBook.ts`): the
   six volumes we hold (the two sira volumes, the caliphs' volume, and the Siyar's own volumes 1–3), as a download like
   al-Kashshaf. One reader entry runs from one heading to the next, and the reader's contents list those headings.
 - The page shows al-Dhahabi's words only, by the same rule as the card: no footnote marks «(١)», no «*» after a name,
@@ -24,7 +24,7 @@ entry says is read here. The sketch is `/mnt/project-files/person-sections/tarja
 - Pages 535–549 of volume 6 are missing from our copy, so the book stops at page 534, in the middle of entry 140.
 - `src/lib/model/siyarBook.test.ts` checks every page word for word, a contents row for every numbered entry, and the
   first page of every person whose «ترجمته» the app shows.
-- `npm run phone:db` attaches each selected entry to its person in the SQLite database.
+- `npm run graph:build -- --target=phone --offline` attaches each selected entry to its person in the SQLite database.
   [The biography reader](../mobile/src/lib/tarjama.ts) opens it when the person page asks for it.
 - An entry runs from its heading to the next entry's heading: the next numbered heading in the Siyar's own volumes,
   and the next «[- …]» chapter heading in the caliphs' volume.

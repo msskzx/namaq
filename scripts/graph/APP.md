@@ -1,13 +1,13 @@
 # Build and check the phone database
 
-Use Node 22 at the repository root. The graph checks before `phone:db` run without a built phone database.
+Use Node 22 at the repository root. The graph checks before `graph:build -- --target=phone` run without a built phone database.
 
 ```sh
-npm run inputs:fetch
+npm run graph:ingest
 npm run graph:typecheck
 npm run graph:lint
 npm run graph:test
-npm run phone:db
+npm run graph:build -- --target=phone --offline
 npm run graph:test-phone
 ```
 
@@ -23,14 +23,29 @@ and compares their results with the prepared data. Only then does the builder re
 Ship the matching readers and database together. Roll back both together.
 
 To repeat selection and writing from a current [research package](README.md), use
-`npm run graph:phone`. The ordinary build needs no research package. The
+`npm run graph:export -- --target=phone --writer=sqlite --build=current`. The ordinary build needs no research package. The
 [review list](../../docs/plans/graph-migration/review.md) tracks editorial decisions.
 The owner decides publication before a production build.
+
+## Verify a generation
+
+Run `npm run graph:inspect -- --status` to see missing inputs, changed revisions and drift in the installed database. The report compares [the committed lock](../../data/graph.lock.json) with local files. A fresh checkout can reproduce the lock without a previous database.
+
+```sh
+npm run graph:build -- --target=phone --offline --frozen-lock
+npm run graph:validate -- --only=phone
+```
+
+CI and Expo use the frozen command. A mismatch fails before replacement. For an intended change, build with `--update-lock` instead of `--frozen-lock`. Check the diff before committing it. An ordinary build leaves the lock alone. A scoped build such as `--domain=people` currently rebuilds all cross-domain links from saved readings and produces the complete database.
+
+The lock tracks pinned inputs, witnesses, saved work, glossary revisions, decisions, build code, graph content, Preview selection and hashes of the schema and ordered rows. It records a technical check. Editorial approval still belongs to the named decision and its evidence. The independent phone snapshot below stays under separate review.
+
+The builder stages a new database and lock together. If publication stops between renames, the next phone build uses the previous file in the publication directory to recover. Keep that directory until recovery finishes.
 
 ## Reader checks
 
 - `graph:test` includes the isolated SQLite fixtures and checks the saved story readings against the catalog. Use `graph:test-readers` for a focused local run.
-- `phone:db` checks people, history and books before replacement.
+- `graph:build -- --target=phone` checks people, history and books before replacement.
 - `graph:test-phone` opens it with the Expo web readers for search, navigation and quiz tests.
 - `npm run test:app` uses the same database for tests that import content.
   When moving a content module, update the roots in [testScope.mjs](../ci/testScope.mjs)

@@ -33,6 +33,17 @@ The owner put it in the reader for release 1 on 2026-12-22. It is a download (`d
 
 The balagha paragraphs stay in the app, so the balagha sheet, quizzes and feed cards work without the download.
 
+## The two books of word meanings
+
+Ibn Qutaybah's «تفسير غريب القرآن» and al-Raghib's «المفردات» come with the app and open from the library in the reader (agreed 2026-12-18, built 2026-12-24). «غريب القرآن» in the Quran tab stays the list of words.
+
+- The app already holds their entries, for the word sheets and the quiz. `shared/data/quran/meaningBooks.json` (60 KB) holds the rest of each book and where every printed page starts. The rest is the author's introduction, the surah titles, the lines on where a surah was revealed, the entries that fit no word of the mushaf, and al-Raghib's letter titles. `wordBook` in `shared/quran/wordBooks.ts` puts the two together, so no text is stored twice.
+- `npm run graph:build -- --artifact=quran:gharib` writes the file. The build stops if an entry is not on the pages, or if a page is out of its place. `scripts/quran/meaningBooks.test.ts` compares every letter and vowel mark with the pinned copies, and with the entries in the phone's database.
+- Ibn Qutaybah's pill names the surah only, once, because his own numbers name the ayat. Under it comes the book's own title, which is sometimes another name («سورة بني إسرائيل»).
+- He has no title for al-Kafirun and al-Nasr, so `surahAfter` in `scripts/quran/gharib.ts` names the two. The build stops if a surah has no quote found in its own ayat.
+- `printedGharib` corrects two slips of Turath's copy: printed page 284 is labelled 234, and the closing line «تم الكتاب بحمد الله تعالى» is in ayah brackets, where Shamela has braces.
+- The editors' introductions, notes, verse numbers and indexes are left out.
+
 ## Website
 
 `/quran/books` is the shelf and `/quran/books/<book>/<page>` is one printed page, counted from the book's first. The server builds the page (`src/lib/books/`) and reads the books from disk, so `next.config.ts` lists them for file tracing. `/quran/books/<book>?ayah=2:5` opens the page of the passage on an ayah (the tafsir, i'rab and balagha panels link there), and `?spot=entry:at` opens a فاصلة or saved paragraph, lit. A click on a paragraph shows its buttons. Search goes through `/api/books/<book>/search`. The mushaf's فاصلة is set from an ayah's buttons, and its pill shows on any other page.

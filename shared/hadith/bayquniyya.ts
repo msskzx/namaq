@@ -1,6 +1,7 @@
 import data from '../data/hadith/bayquniyya.json';
 import { passage, type Passage } from '../bookText';
 import { normalizeWord } from '../quran/normalize';
+import { holdsTyped } from '../quran/joinedNames';
 
 export type BayquniyyaVerse = { n: number; page: number; halves: [string, string] };
 export type BayquniyyaData = { title: string; author: string; edition: string; turath: number; verses: BayquniyyaVerse[] };
@@ -42,14 +43,14 @@ const plain = (text: string) => text.split(/\s+/).map(normalizeWord).filter(Bool
 
 export const versesMatching = (query: string) => {
   const asked = plain(query);
-  return asked ? BAYQUNIYYA.verses.filter(verse => plain(verse.halves.join(' ')).includes(asked)) : BAYQUNIYYA.verses;
+  return asked ? BAYQUNIYYA.verses.filter(verse => holdsTyped(plain(verse.halves.join(' ')), asked)) : BAYQUNIYYA.verses;
 };
 
 export const termsMatching = (query: string) => {
   const asked = plain(query);
   if (!asked) return HADITH_TERMS;
   const verses = new Set(versesMatching(query).map(verse => verse.n));
-  return HADITH_TERMS.filter(term => plain(term.name).includes(asked) || term.verses.some(n => verses.has(n)));
+  return HADITH_TERMS.filter(term => holdsTyped(plain(term.name), asked) || term.verses.some(n => verses.has(n)));
 };
 
 export const pagesOf = (verses: number[]) => [...new Set(verses.map(n => verseOf(n).page))];

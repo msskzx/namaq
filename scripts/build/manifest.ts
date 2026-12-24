@@ -65,7 +65,7 @@ export async function writeBuild(name: string, files: string[], build: Builder) 
   }
   const lock = readLock();
   const record: Build = {
-    command: `npm run ${name}`,
+    command: `npm run graph:build -- --artifact=${name}`,
     pinned: sorted([...readInputs].map(input => [input, lock[input].sha256])),
     files: sorted(files.map(path => [path, hashOf(path)])),
     outputs: sorted(Object.keys(outputs).map(path => [path, fileHash(path)])),

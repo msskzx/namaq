@@ -14,7 +14,7 @@ import { SECTION_ICON } from '@/components/featureIcons';
 import { freshSeed, Heading, sectionOf, shownBranches, useDue } from '@/components/quizSections';
 import { SECTIONS, type SectionId } from '@shared/interests';
 import type { FeedQuizKind } from '@shared/quiz/feedQuiz';
-import { bareName } from '@shared/tarajimLine';
+import { bareName, matchesQuery } from '@shared/tarajimLine';
 import { findQuestions, kindCounts } from '@shared/quiz/questionSearch';
 import { buildQuestionIndex, useQuestionIndex } from '@/lib/questionIndex';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -55,7 +55,7 @@ export default function QuizzesScreen() {
     if (asked && contentOffset.y + layoutMeasurement.height > contentSize.height - 800) setDrawn({ asked, kind, count: count + STEP });
   };
   const found = useMemo(() => !typed ? null : SECTIONS.map(each => ({ ...each, branches: shownBranches(branchesOf(each.id)
-    .map(branch => bareName(branch.name).includes(typed) ? branch : { ...branch, leaves: branch.leaves.filter(leaf => bareName(leaf.name).includes(typed)) })
+    .map(branch => matchesQuery(bareName(branch.name), typed) ? branch : { ...branch, leaves: branch.leaves.filter(leaf => matchesQuery(bareName(leaf.name), typed)) })
     .filter(branch => branch.leaves.length)) })).filter(each => each.branches.length), [typed]);
 
   return (

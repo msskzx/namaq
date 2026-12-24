@@ -36,7 +36,7 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
-- [بين عدة أشخاص](between.md)
+- [شبكة الصلات](between.md)
 - [الصلات](ties.md)
 - [صفحة الآية](ayah.md)
 - [الغزوة](battle.md)
