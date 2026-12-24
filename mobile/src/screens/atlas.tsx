@@ -22,7 +22,7 @@ import Pager from '@/ui/Pager';
 import StepDots from '@/ui/StepDots';
 import ZoomPan from '@/ui/ZoomPan';
 import IconButton from '@/ui/IconButton';
-import { Shapes } from 'lucide-react-native';
+import { Layers } from 'lucide-react-native';
 import type { Camera } from '@/lib/camera';
 import { CutWindow } from '@/ui/FadeCut';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
@@ -271,7 +271,7 @@ export default function AtlasScreen() {
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1, minWidth: 0 }}><YearRuler marks={marks} picked={stop} onPick={pickStop} titled palette={palette} /></View>
-        <IconButton Icon={Shapes} name="الرموز" onPress={() => setKeyOpen(open => !open)} expanded={keyOpen} on={keyOpen} />
+        <IconButton Icon={Layers} name="الطبقات" onPress={() => setKeyOpen(open => !open)} expanded={keyOpen} on={keyOpen} />
       </View>
       {keyOpen && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 }}>
         <KindLegend palette={palette} />

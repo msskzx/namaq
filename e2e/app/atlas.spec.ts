@@ -27,7 +27,7 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('button', { name: /^غزوة تبوك/ })).toBeVisible();
   // The colour key waits behind its button so the year row stays one line, as in a maps app (owner, 2026-12-20).
   await expect(page.getByText('مواضع السنة المختارة')).toHaveCount(0);
-  await page.getByRole('button', { name: 'الرموز' }).click();
+  await page.getByRole('button', { name: 'الطبقات' }).click();
   await expect(page.getByText('مواضع السنة المختارة')).toBeVisible();
   await page.getByRole('button', { name: 'السنة ١٥' }).click();
   await expect(page.getByRole('button', { name: /^معركة القادسية/ })).toBeVisible();

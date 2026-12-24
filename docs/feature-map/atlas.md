@@ -28,7 +28,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:71](../../mobile/src/screens/atlas.tsx#L71) |
 | `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:88](../../mobile/src/screens/atlas.tsx#L88) |
-| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:112](../../mobile/src/screens/atlas.tsx#L112) |
+| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:111](../../mobile/src/screens/atlas.tsx#L111) |
 
 ## Sheets
 
