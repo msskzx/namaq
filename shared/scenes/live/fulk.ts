@@ -24,10 +24,19 @@ function clouds(pen: Pen, clock: number, wind: number, seen = 1, dx = 0) {
   pen.layer('clouds', seen, Math.sin(clock * 0.12) * 30 + wind * 120 + dx);
 }
 
+function drift(clock: number, wind: number, i: number, reach: number) {
+  'worklet';
+  return Math.sin(clock * (0.32 + i * 0.05) + i * 1.9) * reach + wind * (120 + i * 30);
+}
+function lift(clock: number, i: number) {
+  'worklet';
+  return Math.sin(clock * (0.5 + i * 0.06) + i * 2.3) * 16;
+}
+
 function wave(pen: Pen, clock: number, wind: number, i: number, reach: number, dy: number, spray = 1) {
   'worklet';
-  const dx = Math.sin(clock * (0.32 + i * 0.05) + i * 1.9) * reach + wind * (120 + i * 30),
-    up = Math.sin(clock * (0.5 + i * 0.06) + i * 2.3) * 16 + dy;
+  const dx = drift(clock, wind, i, reach),
+    up = lift(clock, i) + dy;
   pen.layer(`w${i}`, 1, dx, up);
   if (spray > 0) pen.layer(`s${i}`, spray * (0.65 + 0.35 * Math.sin(clock * 0.9 + i * 2)), dx + 8 * Math.sin(clock * 0.9 + i * 2), up - 6 * Math.sin(clock * 0.9 + i * 2));
 }
@@ -42,7 +51,7 @@ const waves: Frame = (pen, { clock, grown, wind }) => {
   pen.layer('sky');
   clouds(pen, clock, wind);
   wave(pen, clock, wind, 0, 60, 0);
-  ark(pen, -30 + grown * 8 + wind * 160, 10 + Math.sin(clock * 0.62) * 22, 1, -0.05 + Math.sin(clock * 0.62 + 1) * 0.07);
+  ark(pen, -30 + grown * 8 + drift(clock, wind, 0, 60), 48 + lift(clock, 0), 1, -0.05 + Math.sin(clock * 0.5 + 1) * 0.06);
   wave(pen, clock, wind, 1, 60, 0);
   wave(pen, clock, wind, 2, 60, 0);
   rain(pen, clock, wind, 0.9);
@@ -55,7 +64,7 @@ const apart: Frame = (pen, { clock, grown, wind }) => {
   clouds(pen, clock, wind);
   pen.layer('mountain', 1, -190);
   wave(pen, clock, wind, 0, 36, 290 + rise);
-  ark(pen, 160 + Math.sin(clock * 0.3) * 16 + wind * 120, 285 + rise + Math.sin(clock * 0.7) * 14, 0.6, Math.sin(clock * 0.7 + 1) * 0.06);
+  ark(pen, 160 + drift(clock, wind, 0, 36), 325 + rise + lift(clock, 0), 0.6, Math.sin(clock * 0.7 + 1) * 0.06);
   wave(pen, clock, wind, 1, 50, 130 + rise * 0.8);
   wave(pen, clock, wind, 2, 60, 60 + rise * 0.5);
   rain(pen, clock, wind, 0.9);
@@ -68,7 +77,7 @@ const covered: Frame = (pen, { clock, grown, wind }) => {
   clouds(pen, clock, wind);
   pen.layer('mountain', 1, -190);
   wave(pen, clock, wind, 0, 36, 210);
-  ark(pen, 160 + 150 * up + Math.sin(clock * 0.3) * 16 + wind * 120, 205 - 30 * up + Math.sin(clock * 0.7) * 14, 0.6, Math.sin(clock * 0.7 + 1) * 0.06);
+  ark(pen, 160 + 150 * up + drift(clock, wind, 0, 36), 245 - 30 * up + lift(clock, 0), 0.6, Math.sin(clock * 0.7 + 1) * 0.06);
   const dx = Math.sin(clock * 0.3) * 30 + wind * 120 - 150 * up,
     dy = 700 * (1 - up) + Math.sin(clock * 0.5) * 12;
   pen.layer('wall', 1, dx, dy);
