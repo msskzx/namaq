@@ -29,7 +29,7 @@ import { sceneSounds } from '@/lib/settings';
 import { shareCard } from '@/lib/shareImage';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import { dark, DRAWN_ART, ForcePalette, light, PAGE_GUTTER, type Palette } from '@/lib/theme';
-import { goTo, pushPage } from '@/lib/ways';
+import { goTo, openScene } from '@/lib/ways';
 import AyahFlow, { AyahWords, QuranWord } from './quran/text/AyahFlow';
 import AyahSheet, { type AyahSheetOpen } from './AyahSheet';
 import { DRAWN_ASSETS } from './scenes/drawn';
@@ -46,7 +46,7 @@ const BAR = 88;
 const ZOOM = 1.2;
 const TURN = 14;
 
-export const openDrawn = (scene: Scene) => pushPage({ pathname: '/scene', params: { id: scene.id } });
+export const openDrawn = (scene: Scene) => openScene(scene.id);
 
 export function drawnSourceList(scene: Scene) {
   const meanings = scene.pages.flatMap(page => drawnMeanings(scene, page));

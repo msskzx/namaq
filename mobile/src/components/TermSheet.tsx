@@ -7,7 +7,7 @@ import Button from '@/ui/Button';
 import Chip from '@/ui/Chip';
 import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import { plainName } from '@shared/quran/balaghaTerms';
-import { isOverTabs, goTo } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { TermQuotes } from './BalaghaTerm';
 import { NoShare } from '@/ui/CardShare';
@@ -30,11 +30,9 @@ export default function TermChips({ names, palette }: { names: string[]; palette
           <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
             <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{plainName(term.name)}</Text>
             <NoShare.Provider value><TermQuotes term={term} palette={palette} /></NoShare.Provider>
-            {!isOverTabs() && (
-              <View style={{ alignItems: 'flex-start' }}>
-                <Button Icon={Gem} label="أمثلته في مصطلحات البلاغة" onPress={() => { setOpen(null); goTo({ pathname: '/term', params: { name: term.name } }); }} />
-              </View>
-            )}
+            <View style={{ alignItems: 'flex-start' }}>
+              <Button Icon={Gem} label="أمثلته في مصطلحات البلاغة" onPress={() => { setOpen(null); goTo({ pathname: '/term', params: { name: term.name } }); }} />
+            </View>
           </ScrollView>
         )}
       </Sheet>

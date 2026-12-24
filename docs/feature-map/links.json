@@ -79,7 +79,7 @@
  },
  {
   "file": "mobile/src/components/AppShell.tsx",
-  "line": 29,
+  "line": 28,
   "owner": "AppShell",
   "key": null,
   "label": null,
@@ -326,7 +326,7 @@
  },
  {
   "file": "mobile/src/components/CaliphScene.tsx",
-  "line": 108,
+  "line": 110,
   "owner": "CaliphScene",
   "key": "onPress",
   "label": "رجوع",
@@ -378,7 +378,7 @@
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
-  "how": "push",
+  "how": "goTo",
   "route": "/scene",
   "opens": "المشهد",
   "on": [
@@ -419,7 +419,7 @@
   "owner": "DrawnActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
-  "how": "push",
+  "how": "goTo",
   "route": "/scene",
   "opens": "المشهد",
   "on": [
@@ -2093,7 +2093,7 @@
   "owner": "ScenePost",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/scene",
   "opens": "المشهد",
   "on": [
@@ -2121,7 +2121,7 @@
   "owner": "ScenePost",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/scene",
   "opens": "المشهد",
   "on": [
@@ -2149,7 +2149,7 @@
   "owner": "ScenePost",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/scene",
   "opens": "المشهد",
   "on": [
@@ -3423,7 +3423,7 @@
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
-  "how": "push",
+  "how": "goTo",
   "route": "/scene",
   "opens": "المشهد",
   "on": [
@@ -3772,7 +3772,7 @@
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/scene",
   "opens": "المشهد",
   "on": [
@@ -4002,7 +4002,7 @@
  },
  {
   "file": "mobile/src/components/TermSheet.tsx",
-  "line": 35,
+  "line": 34,
   "owner": "TermChips",
   "key": "onPress",
   "label": "أمثلته في مصطلحات البلاغة",
@@ -4179,7 +4179,7 @@
   "owner": "SceneRow",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/scene",
   "opens": "المشهد",
   "on": [
@@ -4240,17 +4240,17 @@
    "حديث الأربعين",
    "حديث الصحيح",
    "مدونتي",
-   "مشاهد",
-   "المشهد"
+   "المشهد",
+   "مشاهد"
   ]
  },
  {
   "file": "mobile/src/components/scenes/SceneCard.tsx",
-  "line": 34,
+  "line": 33,
   "owner": "SceneCard",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/scene",
   "opens": "المشهد",
   "on": [
@@ -4259,11 +4259,11 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneLinkCard.tsx",
-  "line": 13,
+  "line": 14,
   "owner": "SceneLinkCard",
   "key": "open",
   "label": "افتح مشهد ‹›",
-  "how": "push",
+  "how": "goTo",
   "route": "/scene",
   "opens": "المشهد",
   "on": [

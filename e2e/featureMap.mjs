@@ -21,7 +21,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/word`, name: 'الكلمة', section: 'القرآن', from: [['غريب القرآن', '‹الكلمة›']], sample: '?ids=814' },
   { file: `${IN_EVERY_TAB}/oaths`, name: 'الأقسام', section: 'القرآن', from: [['القرآن', 'الأقسام']] },
   { file: `${IN_EVERY_TAB}/scenes`, name: 'مشاهد', section: 'القرآن', from: [['الرئيسية', 'مشاهد']] },
-  { file: 'scene', name: 'المشهد', section: 'القرآن', covers: 'a scene fills the screen', from: [['مشاهد', '‹غلاف المشهد›'], ['صفحة الآية', '‹غلاف المشهد›'], ['حديث الصحيح', '‹غلاف المشهد›'], ['قصة النبي', '‹مشهد من القصة›']], sample: '?id=rahman' },
+  { file: `${IN_EVERY_TAB}/scene`, name: 'المشهد', section: 'القرآن', covers: 'a scene fills the screen', from: [['مشاهد', '‹غلاف المشهد›'], ['صفحة الآية', '‹غلاف المشهد›'], ['حديث الصحيح', '‹غلاف المشهد›'], ['قصة النبي', '‹مشهد من القصة›']], sample: '?id=rahman' },
   { file: `${IN_EVERY_TAB}/terms`, name: 'مصطلحات البلاغة', section: 'القرآن', from: [['القرآن', 'مصطلحات البلاغة']] },
   { file: `${IN_EVERY_TAB}/term`, name: 'المصطلح', section: 'القرآن', from: [['مصطلحات البلاغة', '‹اسم المصطلح›']], sample: '?name=الجناس' },
   { file: `${IN_EVERY_TAB}/qiraat`, name: 'القراءات', section: 'القرآن', from: [['القرآن', 'القراءات']] },
