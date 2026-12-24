@@ -11,7 +11,7 @@ import { sqliteWriter } from '../writers/sqlite';
 import { compareSahih } from './sahihComparison';
 import { sahihReader } from './sahihReader';
 
-it('keeps alternate numbers, routes and chapter boundaries through export and detects an altered search index',async()=>{
+it('keeps alternate numbers, routes and chapter boundaries through export and detects an altered route',async()=>{
   const graph:Graph={schema:1,target:'research',projection:'integrated',entities:[],relations:[],witnesses:[],evidence:[]};
   for(const book of ['bukhari','muslim'] as const){
     const {data,record}=sahihVolume(book);
@@ -35,9 +35,8 @@ it('keeps alternate numbers, routes and chapter boundaries through export and de
       const [route]=report.hadith.routes;
       expect(route.chain?.[0].name).toBe('عَبْدُ اللهِ بْنُ يُوسُفَ');
       expect(route.text.slice(route.isnadEnd)).toMatch(/^«كَانَ فِي بَرِيرَةَ/);
-      expect(reader.search('بريرة هدية').some(r=>r.n===5097)).toBe(true);
-      db.exec("UPDATE route_search SET search='' WHERE book='bukhari' AND n=5097");
+      db.exec("UPDATE report_route SET bab=bab-1 WHERE book='bukhari' AND n=5097");
     }finally{db.close();}
-    expect(()=>sqliteWriter.read(dir,'test')).toThrow(/wrong route search/);
+    expect(()=>sqliteWriter.read(dir,'test')).toThrow(/wrong report route/);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });

@@ -77,7 +77,7 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
           </Animated.View>
         )}
         {Icon && <Icon size={15} color={color} />}
-        {quran ? <QuranWord look={{ color: words }}>{label}</QuranWord>
+        {!label ? null : quran ? <QuranWord look={{ color: words }}>{label}</QuranWord>
           : <MovingText moving={moving} numberOfLines={small ? 1 : undefined} style={{ flexShrink: 1, fontSize: small ? 14 : 15, color: wordsOff, textAlign: 'center' }}>{label}</MovingText>}
         {count !== undefined && <MovingText moving={counting} style={{ color: palette.muted, fontSize: 11 }}>{num(count)}</MovingText>}
       </Animated.View>

@@ -9,7 +9,7 @@ flowchart RL
   in0(["مدونتي"]) --> me
   in1(["الرئيسية"]) --> me
   in2(["القرآن"]) --> me
-  in3(["الأدوات والأذكار"]) --> me
+  in3(["القبلة والأذكار"]) --> me
   in4(["صفحة الآية"]) --> me
   me -- "…" --> out0["صفحة الآية"]
   me -.-> sheet0{{"AyahSheet"}}
@@ -26,7 +26,7 @@ flowchart RL
 - [مدونتي](library.md)
 - [الرئيسية](home.md)
 - [القرآن](quran.md)
-- [الأدوات والأذكار](utilities.md)
+- [القبلة والأذكار](utilities.md)
 - [صفحة الآية](ayah.md)
 
 ## What it opens

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { atlasStops, atStop, battlesAt, stopBattles, rulerMarks, screenBox, stopPins, type AtlasStop } from '@shared/battles/atlas';
-import { dotKind, yearTitle, type DotKind } from '@shared/battles/timeline';
+import { battleKind, kindBesideName, yearTitle } from '@shared/battles/timeline';
 import { battlesInPlace, courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
 import { homeView, squeezeOf, worldOf } from '@shared/battles/map';
 import { yearPlaceSources } from '@shared/drawingCards';
@@ -22,7 +22,7 @@ import Pager from '@/ui/Pager';
 import StepDots from '@/ui/StepDots';
 import ZoomPan from '@/ui/ZoomPan';
 import IconButton from '@/ui/IconButton';
-import { Palette as PaletteIcon } from 'lucide-react-native';
+import { Layers } from 'lucide-react-native';
 import type { Camera } from '@/lib/camera';
 import { CutWindow } from '@/ui/FadeCut';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
@@ -44,7 +44,8 @@ import { BATTLES } from '@shared/history';
 import { MapFrame, Relief } from '@/components/battles/BattleMap';
 import MapMarks, { placeMarks, useNearCities } from '@/components/battles/MapMarks';
 import YearRuler, { stopTitle } from '@/components/battles/YearRuler';
-import { ArmyNumbers, isBigBattle, KindDot, Legend as KindLegend } from '@/components/battles/BattleTimeline';
+import { ArmyNumbers, isBigBattle } from '@/components/battles/BattleTimeline';
+import { BattleKindIcon, KindLegend } from '@/components/battles/KindIcon';
 
 const PIN_ROOM = 12;
 const PANEL_PAD = 16;
@@ -52,7 +53,6 @@ const GAP = 8;
 const CARDS = 200;
 const CARD_PEEK = 30;
 const MOST_ZOOM = 8;
-const kinds = () => (['ghazwah', 'sariyyah', 'battle'] as const).filter((kind: DotKind) => BATTLES.some(battle => dotKind(battle.kind?.value) === kind));
 
 type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
 
@@ -61,11 +61,16 @@ const stopOf = (battle: Pick<AppBattle, 'year'>): AtlasStop => (typeof battle.ye
 
 const NO_PLACE = 'لم يُعيَّن موضعها';
 
+function NameNote({ battle, palette }: { battle: AppBattle; palette: Palette }) {
+  const note = [kindBesideName(battle), battle.place ? '' : NO_PLACE].filter(Boolean).join(' · ');
+  return note ? <Text style={{ color: palette.muted, fontSize: 14 }}>{note}</Text> : null;
+}
+
 function BattleRow({ battle, onPress, grouped = false, palette }: { battle: AppBattle; onPress?: () => void; grouped?: boolean; palette: Palette }) {
   return (
     <TapRow role={onPress ? 'button' : 'link'} label={onPress ? battle.name : `افتح ${battle.name}`} onPress={onPress ?? (() => openBattle(battle.slug))}
       style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-      {grouped && <KindDot battle={battle} palette={palette} />}
+      {grouped && <BattleKindIcon battle={battle} palette={palette} />}
       <View style={{ flexShrink: 1, flexGrow: 1 }}>
         <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{battle.name}</Text>
         {!grouped && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
@@ -82,9 +87,9 @@ function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBatt
     <EdgeBar tone={battle.place ? palette.accent : palette.rule} width={2} gap={4}>
       <TapRow hint={here ? `${HERE_SAID}، يفتح المعركة` : 'يفتح المعركة'} onPress={() => openBattle(battle.slug)} style={{ flexDirection: 'column', gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <KindDot battle={battle} palette={palette} />
+          <BattleKindIcon battle={battle} palette={palette} />
           <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
-          {!battle.place && <Text style={{ color: palette.muted, fontSize: 13 }}>{NO_PLACE}</Text>}
+          <NameNote battle={battle} palette={palette} />
         </View>
         {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
         {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
@@ -105,9 +110,9 @@ function BattleCard({ battle, height, peeks, dated, palette }: { battle: AppBatt
         <CutWindow most={height - 92} fade={36} palette={palette} gap={6}>
           <TapRow hint="يفتح المعركة" onPress={() => openBattle(battle.slug)} style={{ flexDirection: 'column', gap: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <KindDot battle={battle} palette={palette} />
+              <BattleKindIcon battle={battle} palette={palette} />
               <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
-              {!battle.place && <Text style={{ color: palette.muted, fontSize: 13 }}>{NO_PLACE}</Text>}
+              <NameNote battle={battle} palette={palette} />
             </View>
             {dated && yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
             {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
@@ -170,7 +175,7 @@ export default function AtlasScreen() {
   const world = useMemo(() => (framed ? worldOf(framed, mapW, squeeze) : undefined), [framed, mapW, squeeze]);
   const home = useMemo(() => (world && framed ? homeView(world, framed) : undefined), [world, framed]);
   const goHome = () => { setView(undefined); setHomeTurn(turn => turn + 1); };
-  const battles = stopBattles(BATTLES, stop);
+  const battles = useMemo(() => stopBattles(BATTLES, stop), [stop]);
   const current = wide ? undefined : battles[Math.min(at, battles.length - 1)];
   const unplaced = stop !== 'undated' && battles.every(battle => !battle.place);
   const matches = useMemo(() => searchBattles(BATTLES, query), [query]);
@@ -207,7 +212,7 @@ export default function AtlasScreen() {
   const pickFound = (battle: AppBattle) => { Keyboard.dismiss(); find(stopOf(battle), [battle]); };
   const shown = found?.stop === stop ? found : undefined;
   const ringed = (current?.place ? [current.place.name] : shown?.places ?? []).join('|');
-  const pins = useMemo(() => stopPins(BATTLES, stop).map(pin => (ringed.split('|').includes(pin.name) ? { ...pin, look: 'found' as const } : pin)), [stop, ringed]);
+  const pins = useMemo(() => stopPins(BATTLES, stop).map(pin => (ringed.split('|').includes(pin.name) ? { ...pin, look: 'found' as const, kind: current ? battleKind(current) : pin.kind } : pin)), [stop, ringed, current]);
   const firstFound = battles.find(battle => shown?.slugs.includes(battle.slug));
   const tapMap = useLatest(() => { if (!wide && !searching) setBare(was => !was); });
   useWhileOpen(() => (focused && bare ? holdImmersive() : undefined), [focused, bare]);
@@ -256,7 +261,7 @@ export default function AtlasScreen() {
       </View>
       <YearRuler marks={marks} picked={stop} onPick={pickStop} palette={palette} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 }}>
-        <KindLegend kinds={kinds()} palette={palette} />
+        <KindLegend palette={palette} />
         <Legend palette={palette} />
       </View>
       {unplaced ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text> : null}
@@ -266,10 +271,10 @@ export default function AtlasScreen() {
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1, minWidth: 0 }}><YearRuler marks={marks} picked={stop} onPick={pickStop} titled palette={palette} /></View>
-        <IconButton Icon={PaletteIcon} name="مفتاح الألوان" onPress={() => setKeyOpen(open => !open)} expanded={keyOpen} on={keyOpen} />
+        <IconButton Icon={Layers} name="الطبقات" onPress={() => setKeyOpen(open => !open)} expanded={keyOpen} on={keyOpen} />
       </View>
       {keyOpen && <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 }}>
-        <KindLegend kinds={kinds()} palette={palette} />
+        <KindLegend palette={palette} />
         <Legend palette={palette} />
       </View>}
       {unplaced ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text> : null}

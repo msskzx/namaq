@@ -9,6 +9,7 @@ export type PageEntry = {
 export const PAGES: readonly PageEntry[] = [
   { id: 'home', app: ['(tabs)/(home)/index.tsx'], web: [''] },
   { id: 'search', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/search.tsx'], web: ['search'] },
+  { id: 'tools', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/tools.tsx'], only: { side: 'app', why: 'other-form', note: 'the website lists its tools in its menu' } },
   { id: 'utilities', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/utilities.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/dhikr.tsx'], web: ['utilities'] },
   { id: 'library', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/library.tsx'], web: ['library'] },
   { id: 'ayah', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayah.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayat.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ayat-surah.tsx'] },

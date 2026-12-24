@@ -71,7 +71,7 @@ export function graphHadith(db: GraphDb, book: SahihSlug) {
 
   async function reports(kitabNumber: number, limit = -1, offset = 0) {
     const rows = await db.getAllAsync<ReportRow>(reportSql + `
-      JOIN route_search s ON r.book = s.book AND r.n = s.n
+      JOIN report_route s ON r.book = s.book AND r.n = s.n
       WHERE s.book = ? AND s.kitab = ? AND s.route = 0
       ORDER BY s.position LIMIT ? OFFSET ?`, book, kitabNumber, limit, offset);
     return rows.map(readReport);
@@ -81,7 +81,7 @@ export function graphHadith(db: GraphDb, book: SahihSlug) {
     const chapter = await kitab(kitabNumber);
     if (!chapter?.kitab.babs[bab]) throw Error('Missing bab ' + kitabNumber + ' ' + bab);
     const rows = await db.getAllAsync<ReportRow>(reportSql + `
-      JOIN route_search s ON r.book = s.book AND r.n = s.n
+      JOIN report_route s ON r.book = s.book AND r.n = s.n
       WHERE s.book = ? AND s.kitab = ? AND s.bab = ? AND s.route = 0
       ORDER BY s.position`, book, kitabNumber, bab);
     return { said: chapter.said[bab], hadith: rows.map(row => readReport(row).hadith) };

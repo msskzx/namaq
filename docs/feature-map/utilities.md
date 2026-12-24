@@ -1,16 +1,17 @@
-# الأدوات والأذكار
+# القبلة والأذكار
 
 `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/utilities.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
-  me["الأدوات والأذكار"]
+  me["القبلة والأذكار"]
   style me stroke-width:3px
   in0(["الحديث"]) --> me
   in1(["الرئيسية"]) --> me
   in2(["مدونتي"]) --> me
   in3(["البحث"]) --> me
   in4(["الذكر"]) --> me
+  in5(["الأدوات"]) --> me
   me -- "…" --> out0["الذكر"]
   me -- "اقرأ جزء اليوم: ‹›" --> out1["المصحف"]
   me -.-> sheet0{{"PlaceSheet"}}
@@ -23,6 +24,7 @@ flowchart RL
 - [مدونتي](library.md)
 - [البحث](search.md)
 - [الذكر](dhikr.md)
+- [الأدوات](tools.md)
 
 ## What it opens
 

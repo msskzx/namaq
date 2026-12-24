@@ -35,8 +35,15 @@ describe('every quiz question cites where its answer comes from', () => {
 describe('how a reference is written', () => {
   it('names the mushaf by its ayat on a card\'s line, and a book by its name and author (owner, 2026-11-20)', () => {
     const groups = referenceGroups([{ book: 'تيسير الكريم الرحمن', author: 'السعدي', at: 'ص ٩٣٧' }, mushafSource('112:3', 604)]);
-    expect(groups.map(group => group.title)).toEqual([`المصحف · ${ayahPlace('112:3')}`, 'تيسير الكريم الرحمن · السعدي']);
+    expect(groups.map(group => group.title)).toEqual([`سورة ${ayahPlace('112:3')}`, 'تيسير الكريم الرحمن · السعدي']);
     expect(groups[0].lines.map(line => line.text)).toEqual([MUSHAF_BOOK, `${ayahPlace('112:3')}، ص ٦٠٤`]);
+  });
+
+  it('leaves out an author his book already names, and the surah is said only for a place in one (owner, 2026-12-24)', () => {
+    const titles = (sources: QuizSource[]) => referenceGroups(sources).map(group => group.title);
+    expect(titles([{ book: 'صحيح البخاري', author: 'البخاري' }, { book: 'سنن الترمذي', author: 'الترمذي' }, { book: 'الأربعون النووية', author: 'النووي' }]))
+      .toEqual(['صحيح البخاري', 'سنن الترمذي', 'الأربعون النووية · النووي']);
+    expect(titles([{ book: MUSHAF_BOOK, at: 'ترتيب السور' }])).toEqual(['القرآن الكريم · ترتيب السور']);
   });
 
   it('offers the line one whole mushaf place at a time, so a short line drops whole places, never part of one (owner, 2026-12-04)', () => {
@@ -44,7 +51,7 @@ describe('how a reference is written', () => {
     const [one] = referenceGroups([at('1:1')]);
     expect(one.fit).toBeUndefined();
     const [two] = referenceGroups([at('1:1'), at('112:3')]);
-    expect(two.fit).toEqual([`المصحف · ${ayahPlace('1:1')}، الجزء ١، الصفحة ١`, `${ayahPlace('112:3')}، الجزء ١، الصفحة ١`]);
+    expect(two.fit).toEqual([`سورة ${ayahPlace('1:1')}، الجزء ١، الصفحة ١`, `${ayahPlace('112:3')}، الجزء ١، الصفحة ١`]);
     expect(two.fit!.join('، ')).toBe(two.title);
   });
 

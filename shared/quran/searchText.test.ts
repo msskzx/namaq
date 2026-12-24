@@ -12,6 +12,7 @@ describe('spellings', () => {
     expect(bare(plainSpelling('بِهِۦ'))).toBe('به');
     expect(bare(plainSpelling('دَاوُۥدَ'))).toBe('داوود');
     expect(bare(plainSpelling('ٱلَّيْلِ'))).toBe('ٱلليل');
+    expect(bare(plainSpelling('ٱلْقُرْءَانِ'))).toBe('ٱلقرآن');
   });
 
   it('gives every mix of written and left-out dagger alifs', () => {

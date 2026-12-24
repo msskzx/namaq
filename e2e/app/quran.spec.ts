@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { closeSource, expect, mushafAt, onScreen, open, openSource, readerPage, swipePager, tab, test, openCards, shown } from './fixtures';
+import { closeSource, expect, mushafAt, onScreen, open, openCards, openSource, openTool, readerPage, shown, swipePager, tab, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { AYAT_SCENES, drawnName, pageNames } from '../../shared/scenes/drawn';
@@ -285,7 +285,7 @@ test.describe('branches', () => {
     await openCards(page);
     await page.getByRole('button', { name: 'حفظ الشجرة' }).first().click();
     await tab(page, 'الرئيسية').click();
-    await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
+    await openTool(page, 'مدونتي');
     // Saved, the tree shows in full as the feed draws it (owner, 2026-12-04), and its «افتح» is the tree itself.
     await expect(page.getByRole('button', { name: /^قراءة / }).first()).toBeVisible();
     await page.getByRole('button', { name: /^افتح الشجرة/ }).first().click();
@@ -393,7 +393,7 @@ test.describe('branches', () => {
     // Measured once the fonts are in, so a late font's width is not taken for a move.
     await page.evaluate(() => document.fonts.ready);
     const before = await save.boundingBox();
-    await page.getByRole('button', { name: `سورة ${S(15)}` }).click();
+    await page.getByRole('button', { name: `سورة ${S(15)}`, exact: true }).click();
     await expect(page.getByRole('button', { name: `قارن ${S(15)} ٤٥` })).toBeVisible();
     // In place to the pixel: the lit path's text can settle a fraction of a pixel as its font lays out, never a row's height.
     const after = (await save.boundingBox())!;
@@ -444,7 +444,7 @@ test.describe('a saved compare card', () => {
 
   test('it shows in full with the compare card\'s own way to its tree, while the branches tab opens on its index', async ({ page }) => {
     await open(page, '/');
-    await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
+    await openTool(page, 'مدونتي');
     // Saved, it shows as the compare card itself (owner, 2026-12-04: saved cards in full), with the buttons it has in the feed.
     await expect(page.getByRole('button', { name: 'افتحها في المقارنة' }).filter({ visible: true })).toHaveCount(1);
     await page.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true }).filter({ visible: true }).first().click();
