@@ -231,6 +231,11 @@ export const SOURCES: Source[] = [
     edition: 'دار صادر، بيروت، الطبعة الثانية ١٩٩٥م، ٧ أجزاء؛ من نسخة turath.io، ٢٠٢٦-١١-٢٣', link: shamela(23735), licence: PUBLIC_DOMAIN, uses: [USE.battles],
   },
   {
+    id: 'ibn-asakir-dimashq', group: 'books', files: ['data/entities/places/'],
+    title: { ar: 'تاريخ مدينة دمشق', en: 'Tarikh Madinat Dimashq' }, author: { ar: 'ابن عساكر', en: 'Ibn ‘Asakir' },
+    edition: 'تحقيق محب الدين العمروي، دار الفكر، بيروت، ١٤١٥هـ/١٩٩٥م، ٨٠ جزءًا؛ من نسخة turath.io، ٢٠٢٦-١٢-٢٤', link: shamela(71), licence: PUBLIC_DOMAIN, uses: [USE.people],
+  },
+  {
     id: 'shurrab-maalim', group: 'books', files: ['data/entities/places/'],
     title: { ar: 'المعالم الأثيرة في السنة والسيرة', en: 'al-Ma‘alim al-Athira fi al-Sunna wa-l-Sira' }, author: { ar: 'محمد محمد حسن شرّاب', en: 'Muhammad Hasan Shurrab' },
     edition: 'دار القلم والدار الشامية، دمشق وبيروت، الطبعة الأولى ١٤١١هـ؛ من نسخة turath.io، ٢٠٢٦-١١-٢٣', link: shamela(23677),
