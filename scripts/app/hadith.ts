@@ -1,9 +1,11 @@
 import { rajabFeedPassages } from '../../shared/hadith';
 import { rajabItem } from '../../shared/feedItems';
 import { readFileSync } from 'node:fs';
+import { caliphExcerptFiles } from '../scenes/caliphScenes';
 import { excerptFiles } from '../scenes/umarScene';
+import { CALIPH_TEXTS } from '../../shared/scenes/caliphs';
 import { UMAR_TEXTS } from '../../shared/scenes/umar';
-import { sliceUmarText } from '../../shared/scenes/umarSlice';
+import { sliceSceneText } from '../../shared/scenes/sceneSlice';
 import { sha256 } from '../inputs/pinned';
 import type { DatabaseSync } from 'node:sqlite';
 import { phoneHadith } from '../../mobile/src/lib/later';
@@ -40,11 +42,11 @@ export function writeHadith(db: DatabaseSync) {
       record TEXT NOT NULL CHECK(json_valid(record))) STRICT;
   `);
   const excerptRow = db.prepare('INSERT INTO scene_excerpt VALUES (?,?)');
-  for (const id of ['zuhri', 'ashara'] as const) {
-    const path = excerptFiles[id];
+  const excerpts = [['zuhri', excerptFiles.zuhri, UMAR_TEXTS.zuhri], ['ashara', excerptFiles.ashara, UMAR_TEXTS.ashara], ['nurayn', caliphExcerptFiles.nurayn, CALIPH_TEXTS.nurayn]] as const;
+  for (const [id, path, source] of excerpts) {
     const bytes = readFileSync(path);
-    const { book, n } = UMAR_TEXTS[id];
-    const excerpt = sliceUmarText(UMAR_TEXTS[id], bytes.toString());
+    const { book, n } = source;
+    const excerpt = sliceSceneText(source, bytes.toString());
     excerptRow.run(id, JSON.stringify({ book, n, ...excerpt, source: { path, hash: sha256(bytes) } }));
   }
   const bookRow = db.prepare('INSERT INTO forty_book VALUES (?,?)');

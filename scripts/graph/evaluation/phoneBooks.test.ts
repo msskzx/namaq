@@ -3,6 +3,8 @@ import { rajabFeedPassages } from '../../../shared/hadith';
 import { rajabItem } from '../../../shared/feedItems';
 import { graphHadithScenes } from '../../../mobile/src/lib/graph/hadithScenes';
 import { SCENE_HADITH_BY_ID } from '../../../shared/quran/scenes/rahman';
+import { CALIPH_TEXT_KEYS } from '../../../shared/scenes/caliphs';
+import { buildCaliphTexts } from '../../scenes/caliphScenes';
 import { UMAR_TEXTS, type UmarTextKey } from '../../../shared/scenes/umar';
 import { builtHadith } from '../../quran/rahmanScene';
 import { buildUmarTexts } from '../../scenes/umarScene';
@@ -56,6 +58,8 @@ it('reads the printed Forty selections, grades and Jibril scenes from the number
     for (const [id, scene] of Object.entries(SCENE_HADITH_BY_ID)) expect(scenes.rahman(id)).toEqual(builtHadith(scene));
     const printed = buildUmarTexts();
     for (const key of Object.keys(UMAR_TEXTS) as UmarTextKey[]) expect(scenes.umar(key)).toMatchObject(printed[key]);
+    const caliphs = buildCaliphTexts();
+    for (const key of CALIPH_TEXT_KEYS) expect(scenes.caliph(key)).toMatchObject(caliphs[key]);
     const all = appHadith();
     const { units, size } = phoneHadith(all);
     expect(await graphHadithUnits(reader)).toEqual(units.map(unit => ({ ...unit, size })));

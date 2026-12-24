@@ -293,6 +293,32 @@
   ]
  },
  {
+  "file": "mobile/src/components/CaliphScene.tsx",
+  "line": 111,
+  "owner": "CaliphScene",
+  "key": "onPress",
+  "label": "رجوع",
+  "how": "goTo",
+  "route": "/scenes",
+  "opens": "مشاهد",
+  "on": [
+   "المشهد"
+  ]
+ },
+ {
+  "file": "mobile/src/components/CaliphScene.tsx",
+  "line": 146,
+  "owner": "CaliphCard",
+  "key": "onPress",
+  "label": "افتح مشهد ‹›",
+  "how": "push",
+  "route": "/scene",
+  "opens": "المشهد",
+  "on": [
+   "مشاهد"
+  ]
+ },
+ {
   "file": "mobile/src/components/CompareCard.tsx",
   "line": 309,
   "owner": "CompareCard",
@@ -5606,32 +5632,6 @@
  },
  {
   "file": "mobile/src/screens/scenes.tsx",
-  "line": 29,
-  "owner": "ScenesScreen",
-  "key": "onPress",
-  "label": null,
-  "how": "push",
-  "route": "/scene",
-  "opens": "المشهد",
-  "on": [
-   "مشاهد"
-  ]
- },
- {
-  "file": "mobile/src/screens/scenes.tsx",
-  "line": 32,
-  "owner": "ScenesScreen",
-  "key": "onPress",
-  "label": null,
-  "how": "push",
-  "route": "/scene",
-  "opens": "المشهد",
-  "on": [
-   "مشاهد"
-  ]
- },
- {
-  "file": "mobile/src/screens/scenes.tsx",
   "line": 33,
   "owner": "ScenesScreen",
   "key": "onPress",
@@ -5645,7 +5645,33 @@
  },
  {
   "file": "mobile/src/screens/scenes.tsx",
-  "line": 34,
+  "line": 36,
+  "owner": "ScenesScreen",
+  "key": "onPress",
+  "label": null,
+  "how": "push",
+  "route": "/scene",
+  "opens": "المشهد",
+  "on": [
+   "مشاهد"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/scenes.tsx",
+  "line": 37,
+  "owner": "ScenesScreen",
+  "key": "onPress",
+  "label": null,
+  "how": "push",
+  "route": "/scene",
+  "opens": "المشهد",
+  "on": [
+   "مشاهد"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/scenes.tsx",
+  "line": 39,
   "owner": "ScenesScreen",
   "key": "onPress",
   "label": null,

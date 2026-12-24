@@ -6,11 +6,11 @@
 flowchart RL
   me["المشهد"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
-  in1(["مدونتي"]) --> me
-  in2(["البحث"]) --> me
-  in3(["القرآن"]) --> me
-  in4(["مشاهد"]) --> me
+  in0(["مشاهد"]) --> me
+  in1(["الرئيسية"]) --> me
+  in2(["مدونتي"]) --> me
+  in3(["البحث"]) --> me
+  in4(["القرآن"]) --> me
   me -- "رجوع" --> out0["مشاهد"]
   me -- "افتح الحديث كاملًا: ‹›" --> out1["حديث الصحيح"]
   me -.-> sheet0{{"AyahSheet"}}
@@ -18,16 +18,17 @@ flowchart RL
 
 ## Ways in
 
+- [مشاهد](scenes.md)
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
-- [مشاهد](scenes.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
+| `CaliphScene` | رجوع | [مشاهد](scenes.md) | [components/CaliphScene.tsx:111](../../mobile/src/components/CaliphScene.tsx#L111) |
 | `DarkSea` | رجوع | [مشاهد](scenes.md) | [components/DarkSea.tsx:219](../../mobile/src/components/DarkSea.tsx#L219) |
 | `DrawnScene` | رجوع | [مشاهد](scenes.md) | [components/DrawnScene.tsx:119](../../mobile/src/components/DrawnScene.tsx#L119) |
 | `RahmanScene` | رجوع | [مشاهد](scenes.md) | [components/RahmanScene.tsx:186](../../mobile/src/components/RahmanScene.tsx#L186) |
