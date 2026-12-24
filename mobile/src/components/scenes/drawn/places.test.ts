@@ -9,6 +9,7 @@ import abasa from './abasa.places.json';
 import adiyat from './adiyat.places.json';
 import falak from './falak.places.json';
 import falaq from './falaq.places.json';
+import fulk from './fulk.places.json';
 import habbah from './habbah.places.json';
 import hashr from './hashr.places.json';
 import ibrahim from './ibrahim.places.json';
@@ -30,7 +31,7 @@ import wadi from './wadi.places.json';
 import waqiah from './waqiah.places.json';
 import zill from './zill.places.json';
 
-const PLACES = { habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak, abasa, adiyat, duha, farsh, inshiqaq, maeen, mahd, hashr, naba, naziat, qaf, qalam, qamar, shams, waqiah } as unknown as Record<string, Places[]>;
+const PLACES = { habbah, rabwah, falaq, fulk, wadi, ibrahim, sahab, zill, saba, falak, abasa, adiyat, duha, farsh, inshiqaq, maeen, mahd, hashr, naba, naziat, qaf, qalam, qamar, shams, waqiah } as unknown as Record<string, Places[]>;
 const MOMENTS = [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1];
 
 test.each(DRAWN_SCENES.map(({ id, pages }) => ({ id, pages })))('$id: every page has its picture, and each piece of a picture is drawn, from a sheet the page loads', ({ id, pages }) => {

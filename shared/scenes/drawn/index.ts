@@ -4,6 +4,7 @@ import abasa from './abasa.json';
 import adiyat from './adiyat.json';
 import falak from './falak.json';
 import falaq from './falaq.json';
+import fulk from './fulk.json';
 import habbah from './habbah.json';
 import hashr from './hashr.json';
 import ibrahim from './ibrahim.json';
@@ -29,7 +30,7 @@ export type DrawnMeaning = { ayah: number; word: number; phrase: string; meaning
 export type DrawnPage = { from: number; to: number; skip?: number; until?: number; start: number; stop: number; darkInk: boolean; meanings: DrawnMeaning[] };
 export type DrawnScene = { id: string; surah: number; pages: DrawnPage[] };
 
-export const DRAWN_SCENES: DrawnScene[] = [habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat];
+export const DRAWN_SCENES: DrawnScene[] = [habbah, rabwah, falaq, fulk, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat];
 export const drawnScene = (id?: string) => DRAWN_SCENES.find(scene => scene.id === id);
 
 const range = (from: number, to: number) => (from === to ? num(from) : `${num(from)} إلى ${num(to)}`);
