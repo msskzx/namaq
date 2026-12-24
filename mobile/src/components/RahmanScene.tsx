@@ -7,7 +7,6 @@ import { num } from '@shared/quran/arabicNumber';
 import { sharePages } from '@shared/sharePages';
 import { RAHMAN_KEY, RAHMAN_NAME, SCENE_HADITH_BY_ID, rahmanSections, SADI_OPENING, type RahmanBlock, type RahmanSection } from '@shared/quran/scenes/rahman';
 import { rahmanHadithParts, rahmanTeaserWords, sadiOpeningQuote } from '@shared/quran/scenes/rahmanText';
-import type { Passage } from '@shared/bookText';
 import Preserved from '@/ui/Preserved';
 import { GALAXY_PAPERS } from '@shared/scenes/galaxy';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
