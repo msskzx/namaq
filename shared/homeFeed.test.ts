@@ -20,7 +20,7 @@ describe('home feed cards', () => {
     expect(feedBooks(books, marked, 0, 3).map(book => book.id)).toEqual(['d', 'a', 'b']);
     expect(feedBooks(books, marked, 1, 3).map(book => book.id)).toEqual(['d', 'b', 'c']);
     expect(feedBooks(books, () => false, 5, 5).map(book => book.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
-    expect(feedBooks([], marked, 2)).toEqual([]);
+    expect(feedBooks([], marked, 2, 3)).toEqual([]);
   });
 });
 

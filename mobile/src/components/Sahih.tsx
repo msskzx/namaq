@@ -53,7 +53,7 @@ export function SahihWords({ chain, words, touching = false, palette, big, selec
   );
 }
 
-export function SahihHead({ book, n, also = [], palette }: { book: SahihIndex; n: number; also?: number[]; palette: Palette }) {
+export function SahihBab({ book, n, palette }: { book: SahihIndex; n: number; palette: Palette }) {
   const place = placeOf(book, n);
   const bab = place?.bab?.title ? place.bab : undefined;
   const linked = useLinked();
@@ -63,6 +63,12 @@ export function SahihHead({ book, n, also = [], palette }: { book: SahihIndex; n
       ? <View style={{ flexDirection: 'row' }}><Button variant="plain" label={where!} onPress={() => (bab ? openBab(book.slug, place.kitab.n, place.kitab.babs.indexOf(bab)) : openKitab(book.slug, place.kitab.n))} /></View>
       : <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{where}</Text>)}
     {book.headingsBy === 'nawawi' && bab && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right', marginTop: -10 }}>تبويب النووي</Text>}
+  </>;
+}
+
+export function SahihHead({ book, n, also = [], palette }: { book: SahihIndex; n: number; also?: number[]; palette: Palette }) {
+  return <>
+    <SahihBab book={book} n={n} palette={palette} />
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{`${book.title} ${[n, ...also].map(each => num(each)).join(' - ')}`}</Text>
   </>;
 }

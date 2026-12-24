@@ -315,9 +315,9 @@ test.describe('a new user', () => {
         await expect(books).toBeAttached({ timeout: 1000 });
       }).toPass({ timeout: 30_000 });
       // The card turns to other books each day, so the book looked for is one it shows now.
-      const shelf = books.locator('xpath=following::*[@role="link"][position()<=4]');
+      const shelf = books.locator('xpath=following::*[@role="link"][position()<=3]');
       const titles = await shelf.evaluateAll(links => links.map(link => link.getAttribute('aria-label')));
-      expect(titles).toHaveLength(4);
+      expect(titles).toHaveLength(3);
       const book = BOOKS.find(each => titles.includes(each.title))!;
       const cover = shelf.nth(titles.indexOf(book.title));
       await expect(cover).toContainText(book.by.split(' (')[0]);

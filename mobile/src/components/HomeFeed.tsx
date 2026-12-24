@@ -137,7 +137,7 @@ import { sahihIndex, useLinkedHadith } from '@/lib/sahih';
 import { sahihPage, SahihHadithView, SahihRouteView } from '@/components/Sahih';
 import { placeOf, sahihName, type SahihHadith, type SahihSlug } from '@shared/sahih';
 import type { BookId } from '@shared/books';
-import { BookCard, Shelf, TUHFA } from '@/components/BookShelf';
+import { BookCard, SHELF_GAP, Shelf, TUHFA, useShelfRow } from '@/components/BookShelf';
 import { DarkSeaActions, DarkSeaCard, darkSeaName, darkSeaSourceList, openDarkSea } from './DarkSea';
 import { DrawnActions, DrawnCard, drawnSourceList, openDrawn } from './DrawnScene';
 import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
@@ -189,7 +189,6 @@ import SaveButton, { type Saves } from '@/ui/SaveButton';
 import PostHead, { HEAD_CIRCLE } from '@/ui/PostHead';
 import Card, { CardWithRow } from '@/ui/Card';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
-import RowScroll from '@/ui/RowScroll';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import CardShare from '@/ui/CardShare';
 import type { Source } from '@/ui/sourceSlot';
@@ -1219,24 +1218,23 @@ function usePrayerSoon(): Soon | null {
   return soon;
 }
 
-const FEED_BOOK = 132;
-
 function BooksPost({ day, palette }: { day: number; palette: Palette }) {
   useBooks();
   const fasilas = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas);
   const shelf = [...BOOKS.filter(book => isReaderBook(book.id) && bookState(book.id) === 'on'), TUHFA];
-  const picks = feedBooks(shelf, id => id in fasilas, day);
+  const { across } = useShelfRow();
+  const picks = feedBooks(shelf, id => id in fasilas, day, across);
   return (
     <View style={{ gap: 4 }}>
       <PostHead Icon={LibraryBig} title="من المكتبة" palette={palette} open={{ onPress: () => goTo('/books'), label: 'افتح المكتبة' }} />
-      <RowScroll gap={12}>
-          {picks.map(book => {
-            if (book.id === TUHFA.id) return <Shelf key={book.id} palette={palette} label={TUHFA.title} onPress={() => goTo('/tuhfa')} leather="tajwid" cover={BOOK_COVERS.tuhfa} by={TUHFA.by} width={FEED_BOOK} />;
-            const mark = 'kind' in book && isReaderBook(book.id) ? fasilas[book.id] : undefined;
-            return 'builtIn' in book ? <BookCard key={book.id} book={book} palette={palette} editing={false} width={FEED_BOOK}
-              fasila={mark && isReaderBook(book.id) ? pageName(book.id, mark.part, mark.page) : null} /> : null;
-          })}
-      </RowScroll>
+      <View style={{ flexDirection: 'row', gap: SHELF_GAP }}>
+        {picks.map(book => {
+          if (book.id === TUHFA.id) return <Shelf key={book.id} palette={palette} label={TUHFA.title} onPress={() => goTo('/tuhfa')} leather="tajwid" cover={BOOK_COVERS.tuhfa} by={TUHFA.by} />;
+          const mark = 'kind' in book && isReaderBook(book.id) ? fasilas[book.id] : undefined;
+          return 'builtIn' in book ? <BookCard key={book.id} book={book} palette={palette} editing={false}
+            fasila={mark && isReaderBook(book.id) ? pageName(book.id, mark.part, mark.page) : null} /> : null;
+        })}
+      </View>
     </View>
   );
 }
