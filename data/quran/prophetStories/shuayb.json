@@ -1,0 +1,519 @@
+{
+  "style": "coloured plate: ink outlines and flat brass on dark green, like an old book",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 85,
+        "words": [
+          0,
+          18
+        ]
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 429,
+          "first": "وكان أهل مدين كفارا",
+          "last": "غيضة ملتفة بها"
+        },
+        {
+          "vol": 1,
+          "page": 429,
+          "first": "فبعث الله فيهم رجلا منهم",
+          "last": "لا شريك له"
+        },
+        {
+          "vol": 1,
+          "page": 429,
+          "first": "أي دلالة وحجة واضحة",
+          "last": "وأنه أرسلني"
+        }
+      ],
+      "others": [
+        {
+          "surah": 26,
+          "from": 176,
+          "to": 180
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 85,
+        "words": [
+          18,
+          38
+        ]
+      },
+      "title": [
+        18,
+        21
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 429,
+          "first": "وكانوا من أسوء الناس معاملة",
+          "last": "ويدفعون بالناقص",
+          "print": [
+            [
+              "أَسُوءِ",
+              "أَسْوَإِ"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 429,
+          "first": "أمرهم بالعدل",
+          "last": "على خلاف ذلك"
+        }
+      ],
+      "others": [
+        {
+          "surah": 26,
+          "from": 181,
+          "to": 184
+        }
+      ],
+      "picture": {
+        "words": "الكيل والميزان",
+        "draws": "a balance with two level pans and a full measure at its foot; their shapes are imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 86,
+        "words": [
+          0,
+          14
+        ]
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 430,
+          "first": "أي طريق توعدون",
+          "last": "وتخيفون السبل",
+          "print": [
+            [
+              "السُّبُلَ",
+              "السَّبِيلَ"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 430,
+          "first": "فنهاهم عن قطع الطريق",
+          "last": "والمعنوية الدينية"
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 86,
+          "words": [
+            14,
+            24
+          ]
+        }
+      ],
+      "picture": {
+        "words": "بكل صراط",
+        "draws": "a road winding between rocky hills, empty; the hills are imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 86
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 431,
+          "first": "والمقصود أن الربح الحلال",
+          "last": "لا يجدي وإن كثر",
+          "print": [
+            [
+              "وَإِنَّ قَلَّ",
+              "وَإِنْ قَلَّ"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 431,
+          "first": "أي افعلوا ما آمركم به",
+          "last": "لا لأراكم أنا وغيري"
+        }
+      ],
+      "others": [
+        {
+          "surah": 11,
+          "from": 84,
+          "to": 85
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 87
+      },
+      "title": [
+        2,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 431,
+          "first": "يقولون هذا على سبيل",
+          "last": "وإن كنا نحن نرضاها",
+          "print": [
+            [
+              "فَلَا نَعْبُدُ",
+              "فَلَا نَعْبُدَ"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 88
+      },
+      "title": [
+        21,
+        27
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 432,
+          "first": "هذا تلطف معهم في العبارة",
+          "last": "بأبين إشارة"
+        },
+        {
+          "vol": 1,
+          "page": 432,
+          "first": "أي لست آمركم بالأمر",
+          "last": "أول من يتركه"
+        },
+        {
+          "vol": 1,
+          "page": 433,
+          "first": "أي ما أريد في جميع أمري",
+          "last": "بجهدي وطاقتي",
+          "print": [
+            [
+              "الْفِعَالِ",
+              "الْفَعَالِ"
+            ],
+            [
+              "بِجُهْدِي",
+              "بِجَهْدِي"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 89,
+        "to": 90
+      },
+      "title": [
+        1,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 433,
+          "first": "أي لا تحملنكم مخالفتي",
+          "last": "من المكذبين المخالفين"
+        },
+        {
+          "vol": 1,
+          "page": 434,
+          "first": "أي أقلعوا عما أنتم فيه",
+          "last": "من الوالدة بولدها"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 91,
+        "to": 92
+      },
+      "title": [
+        11,
+        14
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 435,
+          "first": "أي ما نفهمه ولا نتعقله",
+          "last": "ولا إقبال عليه"
+        },
+        {
+          "vol": 1,
+          "page": 435,
+          "first": "أي مضطهدا مهجورا",
+          "last": "مضطهدا مهجورا"
+        },
+        {
+          "vol": 1,
+          "page": 435,
+          "first": "أي تخافون قبيلتي وعشيرتي",
+          "last": "أعز عليكم من الله"
+        }
+      ],
+      "others": [
+        {
+          "surah": 11,
+          "from": 93
+        },
+        {
+          "surah": 7,
+          "from": 87
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 88
+      },
+      "title": [
+        6,
+        8
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 436,
+          "first": "طلبوا بزعمهم",
+          "last": "للمحاجة عن قومه",
+          "print": [
+            [
+              "مَنْ آمَنُ",
+              "مَنْ آمَنَ"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 436,
+          "first": "أي هؤلاء لا يعودون إليكم",
+          "last": "ولا محيد لأحد منه"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 89
+      },
+      "title": [
+        33,
+        39
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 436,
+          "first": "أي فهو كافينا",
+          "last": "ما يستحقونه إليهم",
+          "print": [
+            [
+              "مَلْجَؤُنَا",
+              "مَلْجَأُنَا"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 436,
+          "first": "أي الحاكمين فدعا عليهم",
+          "last": "ورسوله خالفوه"
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 90
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 91
+      },
+      "title": [
+        0,
+        2
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 437,
+          "first": "رجفت بهم أرضهم",
+          "last": "ولا حواس لها",
+          "print": [
+            [
+              "أَجْسَادِهَا",
+              "أَجْسَادِهِمْ"
+            ],
+            [
+              "جُثَّتُهُمْ",
+              "جُثَثُهُمْ"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 437,
+          "first": "سلط الله عليهم رجفة",
+          "last": "أرجائها والجهات"
+        }
+      ],
+      "others": [
+        {
+          "surah": 11,
+          "from": 94,
+          "to": 95
+        },
+        {
+          "surah": 26,
+          "from": 185,
+          "to": 189
+        },
+        {
+          "surah": 26,
+          "from": 190,
+          "to": 191,
+          "page": 427
+        },
+        {
+          "surah": 15,
+          "from": 78,
+          "to": 79,
+          "page": 426
+        }
+      ],
+      "picture": {
+        "words": "رجفت بهم أرضهم",
+        "draws": "bare ground split by a deep crack; the crack is imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 93
+      },
+      "title": [
+        4,
+        10
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 439,
+          "first": "ونجى الله شعيبا",
+          "last": "من المؤمنين"
+        },
+        {
+          "vol": 1,
+          "page": 440,
+          "first": "أي أعرض عنهم موليا",
+          "last": "بعد هلاكهم"
+        },
+        {
+          "vol": 1,
+          "page": 440,
+          "first": "أي قد أديت ما كان واجبا علي",
+          "last": "وأتوصل إليه"
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 92
+        },
+        {
+          "surah": 11,
+          "from": 94,
+          "to": 95
+        }
+      ],
+      "picture": null
+    }
+  ],
+  "places": [
+    {
+      "surah": 7,
+      "from": 85,
+      "to": 93,
+      "vol": 1,
+      "page": 425
+    },
+    {
+      "surah": 11,
+      "from": 84,
+      "to": 95,
+      "vol": 1,
+      "page": 426
+    },
+    {
+      "surah": 15,
+      "from": 78,
+      "to": 79,
+      "vol": 1,
+      "page": 426
+    },
+    {
+      "surah": 26,
+      "from": 176,
+      "to": 191,
+      "vol": 1,
+      "page": 427
+    }
+  ],
+  "hadith": []
+}

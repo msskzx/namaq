@@ -1,0 +1,627 @@
+{
+  "style": "soft pastel",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 7,
+        "from": 80
+      },
+      "title": [
+        4,
+        13
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 408,
+          "first": "فدعاهم لوط إلى عبادة",
+          "last": "على فجورهم وكفرانهم"
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 81,
+          "page": 409
+        },
+        {
+          "surah": 26,
+          "from": 161,
+          "to": 166,
+          "page": 411
+        },
+        {
+          "surah": 27,
+          "from": 54,
+          "to": 55,
+          "page": 411
+        },
+        {
+          "surah": 29,
+          "from": 28,
+          "page": 412
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 29,
+        "from": 29,
+        "words": [
+          0,
+          9
+        ]
+      },
+      "title": [
+        3,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 413,
+          "first": "وكانوا مع ذلك يقطعون الطريق",
+          "last": "على اختلاف أصنافه"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "وتقطعون السبيل",
+        "draws": "a road through a rocky pass, empty; the pass is imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 27,
+        "from": 56
+      },
+      "title": [
+        7,
+        12
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 413,
+          "first": "فجعلوا غاية المدح ذما",
+          "last": "إلا العناد واللجاج"
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 82,
+          "page": 409
+        },
+        {
+          "surah": 26,
+          "from": 167,
+          "to": 168,
+          "page": 411
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 29,
+        "from": 30
+      },
+      "title": [
+        1,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 414,
+          "first": "فطلبوا منه وقوع ما حذرهم",
+          "last": "على القوم المفسدين"
+        }
+      ],
+      "others": [
+        {
+          "surah": 29,
+          "from": 29,
+          "words": [
+            9,
+            23
+          ]
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 74,
+        "to": 76
+      },
+      "title": [
+        7,
+        11
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 414,
+          "first": "وذلك أنه كان يرجو",
+          "last": "ويقلعوا ويرجعوا"
+        },
+        {
+          "vol": 1,
+          "page": 414,
+          "first": "أي أعرض عن هذا",
+          "last": "وتدميرهم وهلاكهم"
+        }
+      ],
+      "others": [
+        {
+          "surah": 51,
+          "from": 31,
+          "to": 34
+        },
+        {
+          "surah": 29,
+          "from": 31,
+          "to": 32
+        },
+        {
+          "surah": 15,
+          "from": 57,
+          "to": 60,
+          "page": 410
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 77
+      },
+      "title": [
+        10,
+        13
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 415,
+          "first": "فخشي إن لم يضفهم",
+          "last": "بشرا من الناس"
+        },
+        {
+          "vol": 1,
+          "page": 415,
+          "first": "قال ابن عباس ومجاهد",
+          "last": "كما كان يصنع بغيرهم معهم"
+        }
+      ],
+      "others": [
+        {
+          "surah": 29,
+          "from": 33,
+          "page": 412
+        },
+        {
+          "surah": 15,
+          "from": 61,
+          "to": 64,
+          "page": 410
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 78,
+        "to": 79
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 417,
+          "first": "أي هذا مع ما سلف لهم",
+          "last": "العظيمة الكبيرة الكثيرة"
+        },
+        {
+          "vol": 1,
+          "page": 417,
+          "first": "يرشدهم إلى غشيان نسائهم",
+          "last": "بمنزلة الوالد"
+        },
+        {
+          "vol": 1,
+          "page": 417,
+          "first": "نهي لهم عن تعاطي",
+          "last": "مسكة ولا فيه خير",
+          "print": [
+            [
+              "رَجُلٌ لَهُ مُسْكَةٌ",
+              "رَجُلٌ رَشِيدٌ لَهُ مُسْكَةٌ"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 418,
+          "first": "لقد علمت يا لوط",
+          "last": "وغرضنا",
+          "print": [
+            [
+              "إِنَّهُ لَا أَرَبَ",
+              "أَنَّهُ لَا أَرَبَ"
+            ]
+          ]
+        }
+      ],
+      "others": [
+        {
+          "surah": 15,
+          "from": 67,
+          "to": 71
+        },
+        {
+          "surah": 26,
+          "from": 165,
+          "to": 166
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 80
+      },
+      "title": [
+        1,
+        11
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 418,
+          "first": "ود أن لو كان له",
+          "last": "على هذا الخطاب"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 54,
+        "from": 37
+      },
+      "title": [
+        1,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 419,
+          "first": "ذكر المفسرون وغيرهم",
+          "last": "من وراء الباب"
+        },
+        {
+          "vol": 1,
+          "page": 419,
+          "first": "وذكروا أن جبريل",
+          "last": "فطمست أعينهم",
+          "print": [
+            [
+              "فَطُمِسَتْ أَعْيُنُهُمْ",
+              "فَطَمَسَتْ أَعْيُنَهُمْ"
+            ]
+          ]
+        }
+      ],
+      "others": [
+        {
+          "surah": 54,
+          "from": 36
+        },
+        {
+          "surah": 15,
+          "from": 72
+        }
+      ],
+      "picture": {
+        "words": "والباب مغلق",
+        "draws": "a closed door in a wall; its look is imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 81
+      },
+      "title": [
+        26,
+        29
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 419,
+          "first": "فذلك أن الملائكة تقدمت",
+          "last": "من آخر الليل"
+        },
+        {
+          "vol": 1,
+          "page": 420,
+          "first": "يعني عند سماع صوت العذاب",
+          "last": "كالساقة لهم"
+        }
+      ],
+      "others": [
+        {
+          "surah": 15,
+          "from": 65,
+          "to": 66,
+          "page": 410
+        },
+        {
+          "surah": 54,
+          "from": 34,
+          "to": 35,
+          "page": 412
+        },
+        {
+          "surah": 37,
+          "from": 134,
+          "to": 135,
+          "page": 412
+        },
+        {
+          "surah": 26,
+          "from": 169,
+          "to": 171,
+          "page": 411
+        },
+        {
+          "surah": 27,
+          "from": 57,
+          "page": 411
+        },
+        {
+          "surah": 7,
+          "from": 83,
+          "page": 409
+        },
+        {
+          "surah": 29,
+          "from": 34,
+          "page": 412
+        }
+      ],
+      "picture": {
+        "words": "أليس الصبح بقريب",
+        "draws": "the last of the night over rugged hills, the first thin light behind them; the hills are imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 82,
+        "to": 83
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 420,
+          "first": "فلما خلصوا من بلادهم",
+          "last": "أن يصد"
+        },
+        {
+          "vol": 1,
+          "page": 421,
+          "first": "والسجيل فارسي معرب",
+          "last": "عليهم من السماء"
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 84,
+          "page": 409
+        },
+        {
+          "surah": 15,
+          "from": 73,
+          "to": 74,
+          "page": 423
+        },
+        {
+          "surah": 53,
+          "from": 53,
+          "to": 54
+        },
+        {
+          "surah": 54,
+          "from": 38,
+          "page": 419
+        },
+        {
+          "surah": 26,
+          "from": 172,
+          "to": 173,
+          "page": 411
+        },
+        {
+          "surah": 27,
+          "from": 58,
+          "page": 411
+        },
+        {
+          "surah": 66,
+          "from": 10,
+          "page": 422
+        }
+      ],
+      "picture": {
+        "words": "وطلعت الشمس",
+        "draws": "the first edge of the sun on bare rock; the rock is imagined"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 15,
+        "from": 76
+      },
+      "title": [
+        0,
+        3
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 423,
+          "first": "وجعل الله مكان تلك البلاد",
+          "last": "لرداءتها ودناءتها"
+        },
+        {
+          "vol": 1,
+          "page": 424,
+          "first": "أي لبطريق مهيع",
+          "last": "مسلوك إلى الآن"
+        }
+      ],
+      "others": [
+        {
+          "surah": 37,
+          "from": 137,
+          "to": 138
+        },
+        {
+          "surah": 29,
+          "from": 35
+        },
+        {
+          "surah": 51,
+          "from": 35,
+          "to": 37
+        },
+        {
+          "surah": 15,
+          "from": 75
+        },
+        {
+          "surah": 15,
+          "from": 77
+        },
+        {
+          "surah": 26,
+          "from": 174,
+          "to": 175
+        }
+      ],
+      "picture": {
+        "words": "بحرة منتنة",
+        "draws": "a still, lifeless lake with a road along its shore; their shapes are imagined"
+      }
+    }
+  ],
+  "places": [
+    {
+      "surah": 7,
+      "from": 80,
+      "to": 84,
+      "vol": 1,
+      "page": 409
+    },
+    {
+      "surah": 11,
+      "from": 69,
+      "to": 83,
+      "vol": 1,
+      "page": 410
+    },
+    {
+      "surah": 15,
+      "from": 51,
+      "to": 77,
+      "vol": 1,
+      "page": 410
+    },
+    {
+      "surah": 26,
+      "from": 160,
+      "to": 175,
+      "vol": 1,
+      "page": 411
+    },
+    {
+      "surah": 27,
+      "from": 54,
+      "to": 58,
+      "vol": 1,
+      "page": 411
+    },
+    {
+      "surah": 29,
+      "from": 28,
+      "to": 35,
+      "vol": 1,
+      "page": 412
+    },
+    {
+      "surah": 37,
+      "from": 133,
+      "to": 138,
+      "vol": 1,
+      "page": 412
+    },
+    {
+      "surah": 51,
+      "from": 31,
+      "to": 37,
+      "vol": 1,
+      "page": 412
+    },
+    {
+      "surah": 54,
+      "from": 33,
+      "to": 40,
+      "vol": 1,
+      "page": 412
+    },
+    {
+      "surah": 53,
+      "from": 53,
+      "to": 54,
+      "vol": 1,
+      "page": 421
+    },
+    {
+      "surah": 66,
+      "from": 10,
+      "to": 10,
+      "vol": 1,
+      "page": 422
+    }
+  ],
+  "hadith": [
+    {
+      "number": 3375,
+      "page": 148
+    },
+    {
+      "number": 3387,
+      "page": 150
+    }
+  ]
+}

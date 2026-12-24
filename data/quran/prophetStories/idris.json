@@ -1,0 +1,77 @@
+{
+  "style": "layered paper",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 56
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 234,
+          "first": "قد أثنى الله عليه ووصفه",
+          "last": "بالنبوة والصديقية"
+        }
+      ],
+      "others": [
+        {
+          "surah": 21,
+          "from": 85,
+          "to": 86,
+          "page": 443
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 57
+      },
+      "title": [
+        0,
+        3
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 234,
+          "first": "هو كما ثبت في الصحيحين",
+          "last": "في السماء الرابعة"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "في السماء",
+        "draws": "the sky we see, in torn paper: cloud above cloud, rising. The clouds and the light are imagined. It is not a drawing of the fourth heaven or of his place"
+      }
+    }
+  ],
+  "places": [
+    {
+      "surah": 19,
+      "from": 56,
+      "to": 57,
+      "vol": 1,
+      "page": 234
+    },
+    {
+      "surah": 21,
+      "from": 85,
+      "to": 86,
+      "vol": 1,
+      "page": 443
+    }
+  ],
+  "hadith": [
+    {
+      "number": 3207,
+      "page": 109
+    }
+  ]
+}
