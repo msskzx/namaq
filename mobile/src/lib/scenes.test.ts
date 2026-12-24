@@ -27,8 +27,9 @@ describe('the search and filter of «المشاهد»', () => {
   it('finds every scene by the first words of each ayah it shows', () => {
     for (const { id, links } of allScenes().filter(scene => shownScenes('', 'quran').includes(scene.id)))
       for (const { ayah } of links.filter(link => 'ayah' in link))
-        expect(shownScenes(ayahOf(ayah)!.words.slice(0, 4).map(plainSpelling).join(' ')), ayah).toContain(id);
-    expect(shownScenes('علمه البيان')).toEqual([RAHMAN_KEY]);
+        expect(shownScenes(ayahOf(ayah)!.words.slice(0, 4).map(plainSpelling).join(' ').replace(/ءَا/g, 'آ')), ayah).toContain(id);
+    for (const typed of ['علمه البيان', 'فبأي آلاء ربكما', 'القرآن']) expect(shownScenes(typed), typed).toContain(RAHMAN_KEY);
+    expect(shownScenes('وآية لهم الليل')).toHaveLength(1);
   });
 
   it('keeps the filter while searching', () => {

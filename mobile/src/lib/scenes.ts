@@ -12,7 +12,7 @@ import { allScenes } from './links';
 
 type NamedScene = { id: string; name: string; text: string; ofSurah?: true };
 
-const wordsOf = (keys: string[]) => keys.flatMap(key => ayahOf(key)?.words ?? []).map(plainSpelling).join(' ');
+const wordsOf = (keys: string[]) => keys.flatMap(key => ayahOf(key)?.words ?? []).map(word => plainSpelling(word).replace(/ءَا/g, 'آ')).join(' ');
 
 const ayatShown = (scene: string) => [...new Set(allScenes().find(({ id }) => id === scene)!.links.flatMap(link => ('ayah' in link ? [link.ayah] : [])))];
 
