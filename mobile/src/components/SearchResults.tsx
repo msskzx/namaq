@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { Pressable, View } from 'react-native';
 import { ArrowLeftRight, ChevronDown, ChevronLeft, HandHeart, History, List, NotebookPen, ScrollText, TextSearch, type LucideProps } from 'lucide-react-native';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
@@ -14,15 +14,16 @@ import LitAyat from '@/components/quran/text/LitAyat';
 import { HitSet, isSet } from '@/components/SearchSets';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { surahName } from '@/lib/compare';
-import { GROUP_MAX, searchApp, warmSearch, type AppGroup as SearchGroup, type AppHit as SearchHit, type AppKind as SearchKind } from '@/lib/searchAll';
+import { GROUP_MAX, searchApp, type AppGroup as SearchGroup, type AppHit as SearchHit, type AppKind as SearchKind } from '@/lib/searchAll';
+import { litAyah } from '@/lib/ayahSearch';
+import type { WordSpan } from '@shared/quran/selection';
 import { openDhikr } from '@/lib/adhkar';
 import { bookState, useBooks } from '@/lib/books';
 import { dhikrById, dhikrSaying } from '@shared/adhkar';
 import { tuhfaHalves, tuhfaVerse } from '@shared/tajwid/tuhfaText';
 import { openIntent as go, openMushaf, openProphetStory, goTo, openSahih, pushPage } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
-import { useAfter } from '@/lib/hooks/useAfter';
-import { useDebounced } from '@/lib/hooks/useDebounced';
+import { useSearch } from '@/lib/hooks/useSearch';
 
 export const GROUP_SHOWN = 3;
 const AYAH_LINES = 3;
@@ -60,20 +61,27 @@ function Hits({ kind, hits, ...given }: { kind: SearchKind; hits: SearchHit[]; o
   return isSet(kind) ? <HitSet kind={kind} hits={hits} {...given} /> : hits.filter(isRow).map(hit => <HitRow key={hitKey(hit)} hit={hit} {...given} />);
 }
 
+const firstSpan = ([span]: [number, number][]) => (span ? { from: span[0], to: span[1] } : undefined);
+
+function AyahHit({ ayah, typed, onOpen, palette }: { ayah: string; typed: string; onOpen: (word?: WordSpan) => void; palette: Palette }) {
+  const { words, lit } = useMemo(() => litAyah(ayah, typed), [ayah, typed]);
+  return (
+    <Card palette={palette} pad={0} clip onPress={() => onOpen(firstSpan(lit))} accessibilityRole="link" accessibilityHint="يفتح المصحف" style={{ marginBottom: 8 }}>
+      <AyahPlace keys={[ayah]} read="cue" pad={12} palette={palette} />
+      <View style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
+        <LitAyat ayat={[{ key: ayah, words, lit, number: Number(ayah.split(':')[1]) }]} menu={ayah} lines={AYAH_LINES} palette={palette} />
+      </View>
+    </Card>
+  );
+}
+
 function HitRow({ hit, palette, onPick }: { hit: RowHit; palette: Palette; onPick?: () => void }) {
   const act = (run: () => void) => () => { onPick?.(); run(); };
   const row = { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 6, paddingVertical: 6, borderBottomWidth: 1, borderColor: `${palette.rule}60` } as const;
   const pressed = (on: boolean) => (on ? { backgroundColor: palette.paperDeep } : null);
   switch (hit.kind) {
     case 'ayah':
-      return (
-        <Card palette={palette} pad={0} clip onPress={act(() => openMushaf(hit.key, { from: hit.from, to: hit.to }))} accessibilityRole="link" accessibilityHint="يفتح المصحف" style={{ marginBottom: 8 }}>
-          <AyahPlace keys={[hit.key]} read="cue" pad={12} palette={palette} />
-          <View style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
-            <LitAyat ayat={[{ key: hit.key, words: hit.words, lit: [[hit.from, hit.to]], number: Number(hit.key.split(':')[1]) }]} menu={hit.key} lines={AYAH_LINES} palette={palette} />
-          </View>
-        </Card>
-      );
+      return <AyahHit ayah={hit.key} typed={hit.typed} onOpen={word => { onPick?.(); openMushaf(hit.key, word); }} palette={palette} />;
     case 'tree':
       return (
         <Pressable onPress={act(() => go({ tab: 'branches', query: hit.text, open: hit.id }))} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
@@ -179,18 +187,12 @@ const hitKey = (hit: RowHit) => {
 };
 
 export function useAppSearch(query: string, keep?: (kind: SearchKind) => boolean) {
-  useAfter(400, warmSearch);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
   useBooks();
   const lexicon = bookState('mukhtar') === 'on';
-  const typed = query.trim();
-  const settled = useDebounced(typed, 150);
-  const found = useMemo<{ query: string; groups: SearchGroup[]; notes: typeof notes }>(() => {
-    if (!settled) return { query: '', groups: [], notes };
-    return { query: settled, groups: searchApp(settled, kind => (kind !== 'lexicon' || lexicon) && (!keep || keep(kind))), notes };
-  }, [settled, keep, notes, lexicon]);
-  if (!typed) return { found: { query: '', groups: [], notes }, waiting: false };
-  return { found, waiting: typed !== found.query };
+  const search = useCallback((typed: string) => searchApp(typed, kind => (kind !== 'lexicon' || lexicon) && (!keep || keep(kind)), notes), [notes, lexicon, keep]);
+  const { query: typed, found, waiting } = useSearch(query, search);
+  return { found: { query: typed, groups: found ?? [] }, waiting };
 }
 
 export function SearchResults({ groups, open, onOpen, onPick, palette }: {

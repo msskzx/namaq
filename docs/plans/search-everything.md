@@ -12,7 +12,7 @@ Owner asked on 2026-11-13 for one search box that finds anything in the app. Sur
 Groups come in this order, and empty groups are hidden: surahs, ayat, words, trees, compare pages, prophets' events, Tuhfa verses, and the reader's notes. Each group shows three results, and its arrow shows the rest, up to 100.
 
 - `shared/quran/searchAll.ts` puts the groups in order and matches the short lists (compare pages, events, Tuhfa, notes). Every typed word must appear in the text. Marks, hamza seats and a typed article are ignored.
-- `shared/quran/searchSources.ts` holds the bundled sources. Ayat use the mushaf index's search (`ayahSearch.ts`) and words use the word counts (`words.ts`). Trees use the trees page's search over the default list. When some trees hold the typed words exactly, only those are shown, because the trees search forgives a leading و/ف («فرعون» finds «راعون»).
+- `shared/quran/searchSources.ts` holds the bundled sources. On the app, ayat, the Forty and the bab headings come from the phone's search tables (`shared/search`, ADR 0041), through `mobile/src/lib/ayahSearch.ts` and `hadithSearch.ts`. The website still searches the ayat in memory (`ayahSearch.ts`). Words use the word counts (`words.ts`). Trees use the trees page's search over the default list. When some trees hold the typed words exactly, only those are shown, because the trees search forgives a leading و/ف («فرعون» finds «راعون»).
 - The app runs everything on the phone, offline. The website asks `/api/search` and adds the browser's notes itself.
 
 ## Where a result opens

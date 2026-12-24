@@ -57,9 +57,9 @@ async function searchTexts(db: SearchDb, area: TextArea, { query, kinds, parent,
     best AS (SELECT *, row_number() OVER (PARTITION BY kind, ref ORDER BY typed DESC, score, id) AS nth FROM ranked),
     placed AS (SELECT *, row_number() OVER (PARTITION BY kind ORDER BY typed DESC, score, id) AS place, count(*) OVER (PARTITION BY kind) AS total
       FROM best WHERE nth = 1)
-    SELECT kind, ref, part, typed > 0 AS together, 0 AS inside, total FROM placed WHERE place > ? AND place <= ? ORDER BY typed DESC, score, id`,
+    SELECT kind, ref, part, typed > 0 AS together, 0 AS inside, total FROM placed WHERE place > ? AND (? OR place <= ?) ORDER BY typed DESC, score, id`,
   asked.map(inAnyForm).join(' AND '), typedIn(false), typedIn(true),
-  kinds ? 0 : 1, JSON.stringify(kinds ?? []), parent === undefined ? 1 : 0, parent ?? '', offset, offset + limit));
+  kinds ? 0 : 1, JSON.stringify(kinds ?? []), parent === undefined ? 1 : 0, parent ?? '', offset, limit === undefined ? 1 : 0, offset + (limit ?? 0)));
 }
 
 export const search = (db: SearchDb, area: SearchArea, request: SearchRequest) => (isAyah(area) ? searchAyat(db, request) : searchTexts(db, area, request));

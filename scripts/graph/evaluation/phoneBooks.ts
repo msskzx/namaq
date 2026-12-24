@@ -12,7 +12,6 @@ import { hadithDirectory } from '../../../shared/hadith/directory';
 import { appForty,buildForty } from '../../hadith/buildForty';
 import { graphDictionary } from '../../../mobile/src/lib/graph/dictionaries';
 import { graphHadith } from '../../../mobile/src/lib/graph/hadith';
-import { searchSahih } from '../../../shared/sahih';
 import { sahihVolume } from '../../../src/lib/knowledge/domains/hadith';
 import { lexicon } from '../../../src/lib/knowledge/domains/lexicon';
 import { nodeGraphDb } from '../nodeGraphDb';
@@ -59,13 +58,6 @@ export async function comparePhoneBooks(db:DatabaseSync){
           numbers++;
         }
       }
-    }
-    for(const query of ['بريرة','هَدِيَّةٌ','إنما الأعمال','الصلاة','ماء الوضوء','الحرة تحت العبد','  ','لايوجدبهذااللفظ']){
-      const {hadith,babs}=searchSahih([{index,text:data}],query);
-      equal(await reader.headings(query),babs);
-      equal(await reader.headings(query,5),babs.slice(0,5));
-      equal((await reader.search(query)).map(row=>({...row})),hadith);
-      equal((await reader.search(query,10,3)).map(row=>({...row})),hadith.slice(3,13));
     }
     reports.push({book,total,routes,numbers,chapters:chapters.length});
   }

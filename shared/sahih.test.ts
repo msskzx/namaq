@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sahihVolume } from '../src/lib/knowledge/domains/hadith';
-import { findHadith, kitabsHolding, placeOf, plainText, searchSahih } from './sahih';
+import { findHadith, placeOf, plainText, searchSahih } from './sahih';
 import { bareHadith } from './hadith';
 import { sahihKitabQuestions } from './quiz/sahih';
 import { seededRandom } from './quiz/feedQuiz';
@@ -84,22 +84,6 @@ describe('where a kitab begins', () => {
 
   it('gives a hadith no page that holds only the next kitab\'s basmala (Muslim 222 ends on 1/202; 1/203 opens «كتاب الطهارة»)', () => {
     expect(findHadith(muslimText, 222)!.hadith.routes.at(-1)!.pages).toEqual([202]);
-  });
-});
-
-describe('a book page\'s search', () => {
-  it('lists a kitab whose name holds the words alone, and under any other kitab only the bab headings that hold them', () => {
-    const found = kitabsHolding(index, 'الحيض');
-    const named = index.kitabs.filter(kitab => plainText(kitab.title).includes('الحيض'));
-    expect(named.length).toBeGreaterThan(0);
-    for (const kitab of named) expect(found.get(kitab.n)).toEqual([]);
-    const others = [...found].filter(([n]) => !named.some(kitab => kitab.n === n));
-    expect(others.length).toBeGreaterThan(0);
-    for (const [n, babs] of others) {
-      expect(babs.length).toBeGreaterThan(0);
-      const kitab = index.kitabs.find(each => each.n === n)!;
-      for (const at of babs) expect(plainText(kitab.babs[at].title)).toContain('الحيض');
-    }
   });
 });
 
