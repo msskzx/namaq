@@ -202,7 +202,7 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   return sources ? <View style={{ gap: 6 }}>{card}<SourceLine sources={drawnSourceList(scene)} palette={palette} /></View> : card;
 }
 
-const shareDrawn = (scene: Scene, palette: Palette) => shareCard({ content: width => (
+const shareDrawn = (scene: Scene, palette: Palette) => shareCard({ palette, content: width => (
   <View style={{ width, padding: 16, backgroundColor: palette.paper }}><DrawnCard scene={scene} palette={palette} width={width - 32} sources /></View>
 ) });
 

@@ -5,7 +5,7 @@ import type { SectionId } from '@shared/interests';
 import TreeIcon from './TreeIcon';
 import NibIcon from './NibIcon';
 import LifeIcon from './LifeIcon';
-import type { HeadArt } from '@/ui/headArt';
+import type { PostArt } from '@/ui/headArt';
 
 type Icon = (props: LucideProps) => React.ReactNode;
 
@@ -26,7 +26,7 @@ export const QUIZ_FEATURE = {
   PROPHET_NAMES: 'person', PROPHET_STORY: 'prophets', SIRA: 'battles', HADITH_NARRATOR: 'hadith', HADITH_COMPLETE: 'hadith',
   HADITH_CHAIN: 'chain', SAHIH_KITAB: 'hadith',
   ADHKAR_COMPLETE: 'adhkar', ATLAS_WHERE: 'atlas', BAYQUNIYYA_COMPLETE: 'mustalah', LEXICON_OPPOSITE: 'lexicon', LEXICON_THING: 'lexicon', LEXICON_MEANING: 'lexicon', LEXICON_SAME: 'lexicon', LEXICON_NO_SINGULAR: 'lexicon', LEXICON_VOWEL: 'lexicon', LEXICON_PLURAL: 'lexicon', LEXICON_DEFINITION: 'lexicon',
-} as const satisfies Record<FeedKind, HeadArt>;
+} as const satisfies Record<FeedKind, PostArt>;
 
 export const QUIZ_ICON = Object.fromEntries(Object.entries(QUIZ_FEATURE).map(([kind, feature]) => [kind, FEATURE_ICON[feature]])) as Record<FeedKind, Icon>;
 

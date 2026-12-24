@@ -74,9 +74,9 @@ import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import FadeCut from '@/ui/FadeCut';
 import StepDots from '@/ui/StepDots';
-import { cardFlowWidth, flowLine } from '@/components/quran/text/AyahFlow';
+import { cardFlowWidth, flowLine, QuranWord } from '@/components/quran/text/AyahFlow';
 import { momentWords } from '@shared/hadith/reportText';
-import { isPictured } from '@shared/stories/chapterPictures';
+import { isPictured, PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
 import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
@@ -133,7 +133,7 @@ import { UMAR_KEY } from '@shared/scenes/umar';
 import { caliphOf } from '@shared/scenes/caliphs';
 import { sceneOf as listedScene } from './scenes/SceneCard';
 import { FEATURE_ICON, QUIZ_FEATURE, QUIZ_ICON } from './featureIcons';
-import { HeadPictures, type HeadArt } from '@/ui/headArt';
+import { HeadPictures, usePictured, type PostArt } from '@/ui/headArt';
 import { juzLabel, openJuz } from '@/lib/juz';
 import { penRule, prayerPlace, prayerSettings } from '@/lib/settings';
 import { timesFor, useMinute } from '@/lib/prayer';
@@ -168,7 +168,6 @@ import LitAyat from './quran/text/LitAyat';
 import { TUHFA_PASSAGES, tuhfaPassage } from '@shared/tajwid/passages';
 import { TuhfaVerses } from '@/components/TuhfaVerse';
 import { PROPHET_STORY } from '@shared/quiz/prophetStory';
-import PhaseChart from './PhaseChart';
 import { ayahPlaces } from '@shared/quran/ayahPlaces';
 import surahCounts from '@shared/data/quran/surahs.json';
 import { allAyat, type AyahNote } from '@shared/quran/ayahNotes';
@@ -177,8 +176,11 @@ import { qiraatAyat } from '@shared/quran/qiraatData';
 import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { momentItem, nameItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
-import { STORY_GROUPS } from '@shared/quran/prophets/storyGroup';
-import { toldPage } from '@shared/quran/prophets/told';
+import { toldPage, toldSlugs } from '@shared/quran/prophets/told';
+import { pageName as prophetPageName } from '@shared/quran/prophets';
+import PictureBand from './prophets/PictureBand';
+import { coverPicture, coverScene, hasCover } from './prophets/pictures';
+import { sceneTitle } from './prophets/SceneText';
 import { check, DEFAULT_LIST, DEFAULT_SOLO, isCompare, isTree, pick, questionState, reveal, startSolo, typeAnswer, type SoloQuestion, type SoloRun } from '@/lib/quiz';
 import { readAyah } from '@/lib/openReader';
 import QuizChoice, { QuizPrompt } from './QuizChoice';
@@ -192,7 +194,7 @@ import { QuizFeedback, QuizInputs } from './QuizTree';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
 import SaveButton, { type Saves } from '@/ui/SaveButton';
-import PostHead, { HEAD_CIRCLE, UNDER_PICTURE } from '@/ui/PostHead';
+import PostHead, { HEAD_CIRCLE, PostGround, UNDER_PICTURE } from '@/ui/PostHead';
 import Card, { CardWithRow } from '@/ui/Card';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
@@ -201,7 +203,6 @@ import type { Source } from '@/ui/sourceSlot';
 import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, withNote, type QuizSource } from '@shared/quiz/sources';
 import { NASAB_NOTE } from '@shared/tarajimLine';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
-import { storySources } from '@shared/quran/pieceSources';
 import { SURAH_NAMES, surahName } from '@shared/quran/surahNames';
 import { juzName } from '@shared/quran/mushafMarks';
 import { sectionsWord, surahTopicsOf, surahTopicsSource, topicSurahs } from '@shared/quran/surahTopics';
@@ -265,21 +266,21 @@ function Post({ head, place, open, opens, press, actions, share, picture, video,
   const pictures = useContext(HeadPictures);
   const body = (openIt: () => void) => (typeof children === 'function' ? children(openIt) : children);
   const card = (lead: React.ReactNode, openIt: () => void, cardPress = press) => (
-      <CardWithRow palette={palette} pad={0} clip bleed={bleed} uncapped={whole ? 'task' : expanded ? 'opened' : undefined} onPress={cardPress?.onPress} accessibilityLabel={cardPress?.label} accessibilityHint={cardPress?.hint}
+      <CardWithRow palette={palette} pad={0} clip bleed={bleed} frameless={pictures} uncapped={whole ? 'task' : expanded ? 'opened' : undefined} onPress={cardPress?.onPress} accessibilityLabel={cardPress?.label} accessibilityHint={cardPress?.hint}
         whole={<OpenButton label="افتحها كاملة" onPress={() => setExpanded(true)} />}
         lead={lead} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
           ? <CardShare head={picture?.head ?? head} sources={source} bleed={bleed} palette={palette} onVideo={video}>{picture?.body ?? body(() => {})}</CardShare>
           : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{body(openIt)}</CardWithRow>
   );
   return (
-    <View style={{ gap: HEAD_GAP }}>
+    <PostGround gap={HEAD_GAP} palette={palette}>
       {pictures && bleed ? <View style={{ marginBottom: -HEAD_GAP - UNDER_PICTURE }}>{head}</View> : head}
       {opens ? <ZoomOpen way={opens.way}>{go => {
         const openIt = () => { opens.first?.(); go(); };
         return card(<OpenButton label={opens.label} onPress={openIt} />, openIt,
           opens.hint ? { onPress: openIt, hint: opens.hint } : press);
       }}</ZoomOpen> : card(open, press?.onPress ?? (() => {}))}
-    </View>
+    </PostGround>
   );
 }
 
@@ -324,25 +325,29 @@ function useToday() {
 }
 
 
-export function ContinueReading({ palette }: { palette: Palette }) {
+const CONTINUE_LINES = 3;
+
+export function ContinueReading({ palette: base }: { palette: Palette }) {
+  const palette = usePictured(base, 'mushaf');
   const { page, fasila } = useReadingPlace();
   const { surah } = useMemo(() => pageStart(pageData(page), surahBefore(page)), [page]);
   const { date } = useToday();
   const juz = pageData(page).juz;
   const read = () => openIntent({ tab: 'read', page });
-  const where = [shortNames[surah], juzLabel([juz]), date?.replace(/ هـ$/, '')].filter(Boolean).join(' · ');
+  const where = [[shortNames[surah], juzLabel([juz])].filter(Boolean).join(' · '), date?.replace(/ هـ$/, '')].filter(Boolean).join('\n');
   return (
     <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" title={fasila || page > 1 ? 'تابع القراءة' : 'ابدأ القراءة'} sub={where} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
       open={<OpenButton label={`افتح المصحف ${fasila ? 'عند فاصلتك' : 'حيث توقفت'}، سورة ${shortNames[surah] ?? ''}`} onPress={read} palette={palette} />} press={{ onPress: read, label: `الصفحة ${num(page)} من المصحف` }}
       source={sourcesOf([mushafPage(surah, page)])}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={juzLabel([juz])} palette={palette} />,
         body: <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} whole /></View> }}>
-      <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} whole /></View>
+      <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} lines={CONTINUE_LINES} /></View>
     </Post>
   );
 }
 
-const FeedPairPost = memo(function FeedPairPost({ pair, palette }: { pair: PairCard; palette: Palette }) {
+const FeedPairPost = memo(function FeedPairPost({ pair, palette: base }: { pair: PairCard; palette: Palette }) {
+  const palette = usePictured(base, 'compare');
   return <PairPost pair={pair} aside={<NotMineMenu />} palette={palette}
     head={<PostHead Icon={FEATURE_ICON.compare} art="compare" title="آيتان متشابهتان" open={topic('/compare', 'افتح الآيات المتشابهة')} palette={palette} />} />;
 });
@@ -352,8 +357,9 @@ const recalled = new Map<string, Recalled>();
 const recalledNow = (ayah: string, key = markAyah(ayah)) => { const entry = recalled.get(key); return entry?.visit === visitStart() ? entry : undefined; };
 const RECALL_WRITE = 'recall-write';
 
-export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل تذكرها؟', Icon = LightbulbOff, art = 'mushaf', head: ownHead, sub, shows, onMark, quiz = false, underSurah = false, palette }: { ayah: string; review?: () => void;
-  due?: boolean; underSurah?: boolean; title?: string; Icon?: IconType; art?: HeadArt; head?: { onPress: () => void; label: string } | null; sub?: string; shows?: number; onMark?: (did: Recalled['did'] | null) => void; quiz?: boolean; palette: Palette }) {
+export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل تذكرها؟', Icon = LightbulbOff, art = 'mushaf', head: ownHead, sub, shows, onMark, quiz = false, underSurah = false, palette: base }: { ayah: string; review?: () => void;
+  due?: boolean; underSurah?: boolean; title?: string; Icon?: IconType; art?: PostArt; head?: { onPress: () => void; label: string } | null; sub?: string; shows?: number; onMark?: (did: Recalled['did'] | null) => void; quiz?: boolean; palette: Palette }) {
+  const palette = usePictured(base, art);
   const ayah = markAyah(asked);
   const key = quiz ? `quiz:${ayah}` : ayah;
   const forgotten = dueOne ?? !!review;
@@ -389,7 +395,7 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
   return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} shows={shows} title={title} Icon={Icon} art={art} head={head} sub={sub} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={graded} underSurah={underSurah} palette={palette} />;
 }
 
-function Recall({ ayah, gaps, shows = 0, title, Icon, art, head, sub, writing, onWriting, open, grades, actions, revealed, underSurah, palette }: { ayah: string; gaps?: readonly number[]; underSurah?: boolean; shows?: number; title: string; Icon: IconType; art: HeadArt; head?: { onPress: () => void; label: string }; sub?: string; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
+function Recall({ ayah, gaps, shows = 0, title, Icon, art, head, sub, writing, onWriting, open, grades, actions, revealed, underSurah, palette }: { ayah: string; gaps?: readonly number[]; underSurah?: boolean; shows?: number; title: string; Icon: IconType; art: PostArt; head?: { onPress: () => void; label: string }; sub?: string; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
   revealed?: boolean; palette: Palette }) {
   const model = useMemo(() => { const page = pageOfAyah(ayah); return page ? pageModel(pageData(page), surahBefore(page)) : null; }, [ayah]);
   const [position, setPosition] = useState<RecitePosition>({ start: ayah, ...(gaps?.length ? { gaps: [...gaps] } : {}), shown: null, words: shows });
@@ -482,10 +488,11 @@ function useFeedMemorized() {
   return fromFeed === undefined ? settled : fromFeed;
 }
 
-const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true, given }: { kind: QuizTopic; seed: number; palette: Palette;
+const QuizPost = memo(function QuizPost({ kind, seed, palette: base, sub, home = true, given }: { kind: QuizTopic; seed: number; palette: Palette;
  sub?: string;
  home?: boolean;
  given?: SoloRun }) {
+  const palette = usePictured(base, QUIZ_FEATURE[kind as FeedKind]);
   const [roomHeight, onFit] = useFitHeight(QUIZ_TREE_HEIGHT);
   const memorized = useFeedMemorized();
   const questions = useSyncExternalStore(memorizedQuestions.subscribe, memorizedQuestions.read);
@@ -544,7 +551,8 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true,
   );
 });
 
-function OpeningPost({ seed, palette }: { seed: number; palette: Palette }) {
+function OpeningPost({ seed, palette: base }: { seed: number; palette: Palette }) {
+  const palette = usePictured(base, QUIZ_FEATURE[OPENINGS]);
   const memorized = useFeedMemorized();
   const questions = useSyncExternalStore(memorizedQuestions.subscribe, memorizedQuestions.read);
   const surah = useMemo(() => openingSurah(seed, memorized && questions && !('all' in memorized)
@@ -552,7 +560,8 @@ function OpeningPost({ seed, palette }: { seed: number; palette: Palette }) {
   return surah ? <ForgottenPost ayah={`${surah}:1`} title={FEED_QUIZ_NAMES[OPENINGS]} Icon={QUIZ_ICON[OPENINGS]} art={QUIZ_FEATURE[OPENINGS]} palette={palette} /> : null;
 }
 
-function TarajimPost({ id, palette }: { id: string; palette: Palette }) {
+function TarajimPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'person');
   const pick = virtueOf(id);
   if (!pick) return null;
   return (
@@ -564,7 +573,8 @@ function TarajimPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-function TiePost({ id, palette }: { id: string; palette: Palette }) {
+function TiePost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'ties');
   const width = usePageWidth();
   const [shown, setShown] = useState<DrawingOrText>('drawing');
   const pair = useMemo(() => tiePair(id), [id]);
@@ -592,7 +602,8 @@ const NAME_CARDS = {
   kunya: { title: 'كنية وصاحبها', group: 'كنى', of: kunyasOf },
 } as const;
 
-function NamePost({ kind, id, palette }: { kind: 'laqab' | 'kunya'; id: string; palette: Palette }) {
+function NamePost({ kind, id, palette: base }: { kind: 'laqab' | 'kunya'; id: string; palette: Palette }) {
+  const palette = usePictured(base, 'person');
   const pick = nameList(kind).find(each => nameId(each) === id);
   const [shown, setShown] = useState(id);
   if (!pick) return null;
@@ -627,7 +638,8 @@ function NamePost({ kind, id, palette }: { kind: 'laqab' | 'kunya'; id: string; 
   );
 }
 
-function LifePost({ slug, palette }: { slug: string; palette: Palette }) {
+function LifePost({ slug, palette: base }: { slug: string; palette: Palette }) {
+  const palette = usePictured(base, 'life');
   const person = findPerson(slug);
   if (!person) return null;
   const items = personLife(person);
@@ -645,7 +657,8 @@ function LifePost({ slug, palette }: { slug: string; palette: Palette }) {
 
 const herOrHis = (slug: string, his: string, hers: string) => (findPerson(slug)?.sex === 'FEMALE' ? hers : his);
 
-function NasabPost({ slug, palette }: { slug: string; palette: Palette }) {
+function NasabPost({ slug, palette: base }: { slug: string; palette: Palette }) {
+  const palette = usePictured(base, 'nasab');
   const person = findPerson(slug);
   if (!person) return null;
   const open = () => goTo({ pathname: '/nasab', params: { slug } });
@@ -658,7 +671,8 @@ function NasabPost({ slug, palette }: { slug: string; palette: Palette }) {
   );
 }
 
-function TiesPost({ slug, palette }: { slug: string; palette: Palette }) {
+function TiesPost({ slug, palette: base }: { slug: string; palette: Palette }) {
+  const palette = usePictured(base, 'ties');
   const width = usePageWidth();
   const [tie, setTie] = useState<Tie | undefined>();
   const person = findPerson(slug);
@@ -680,7 +694,8 @@ function TiesPost({ slug, palette }: { slug: string; palette: Palette }) {
 let groups: GroupSource[] | undefined;
 const groupList = () => (groups ??= groupSources(allStories(), BATTLES));
 
-function GroupPost({ id, palette }: { id: string; palette: Palette }) {
+function GroupPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'ties');
   const width = usePageWidth();
   const [shown, setShown] = useState<DrawingOrText>('drawing');
   const group = useMemo(() => groupOf(tiesGraph(), groupList(), id), [id]);
@@ -709,7 +724,8 @@ function knownPair(slugs: string[]) {
   return slugs.length === 2 && slugs[0] !== slugs[1] && slugs.every(slug => findPerson(slug));
 }
 
-function LivesPost({ id, palette }: { id: string; palette: Palette }) {
+function LivesPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'life');
   const [shown, setShown] = useState<LifeItem | undefined>();
   const slugs = id.split(',');
   if (!knownPair(slugs)) return null;
@@ -729,7 +745,8 @@ function LivesPost({ id, palette }: { id: string; palette: Palette }) {
 
 const MEET_PAD = 14;
 const MEET_GAP = 10;
-function MeetPost({ id, palette }: { id: string; palette: Palette }) {
+function MeetPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'nasab');
   const { height: screen } = useWindowDimensions();
   const [tieRow, setTieRow] = useState(0);
   const slugs = id.split(',');
@@ -763,11 +780,12 @@ const ringList_ = () => {
   return rings.list;
 };
 
-function RingPost({ id, palette }: { id: string; palette: Palette }) {
+function RingPost({ id, palette: base }: { id: string; palette: Palette }) {
   const width = usePageWidth();
   const [tie, setTie] = useState<Tie | undefined>();
   const [doubtedOpen, setDoubtedOpen] = useState(false);
   const ring = ringList_().find(each => each.id === id);
+  const palette = usePictured(base, ring?.by === 'kin' ? 'ties' : 'person');
   if (!ring) return null;
   const go = (slug: string) => openPerson(slug);
   const drawW = width - 2 * PAGE_GUTTER;
@@ -801,7 +819,8 @@ function RingPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-function BattlePost({ slug, palette }: { slug: string; palette: Palette }) {
+function BattlePost({ slug, palette: base }: { slug: string; palette: Palette }) {
+  const palette = usePictured(base, 'battles');
   const found = battleOf(slug);
   if (!found) return null;
   const battle = battleOnCard(found);
@@ -823,7 +842,8 @@ const yearFrame = (places: readonly MapPlace[], life: boolean) => {
   return [...(lit.length ? lit : places).map(place => place.at), ...(life ? [PLACES.madinah.at] : [])];
 };
 
-function BattleYearPost({ id, palette }: { id: string; palette: Palette }) {
+function BattleYearPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'battles');
   const width = usePageWidth();
   const year = Number(id);
   const slice = battleYearSlice(BATTLES, year);
@@ -856,7 +876,8 @@ function BattleYearPost({ id, palette }: { id: string; palette: Palette }) {
 
 const ARMIES_TITLES: Record<ArmiesTab, string> = { field: 'الجيشان في الغزوات', killed: 'القتلى في الغزوات' };
 
-function ArmiesPost({ id, palette }: { id: string; palette: Palette }) {
+function ArmiesPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'battles');
   const tab: ArmiesTab = id === 'killed' ? 'killed' : 'field';
   const battles = armiesBattles(BATTLES, tab);
   if (battles.length < 2) return null;
@@ -884,7 +905,8 @@ function ArmiesPost({ id, palette }: { id: string; palette: Palette }) {
 const wholeReport = (item: string) => sceneItems(hadithUnits()).find(other => sceneOf(hadithUnits(), other)?.report === sceneOf(hadithUnits(), item)?.report) ?? item;
 const savedItem = (kind: string, item: string) => (kind === 'hadith-scene' ? wholeReport(item) : item);
 
-function HadithScenePost({ id, palette }: { id: string; palette: Palette }) {
+function HadithScenePost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'hadith');
   const found = sceneOf(hadithUnits(), id);
   if (!found) return null;
   const { unit, report } = found;
@@ -906,7 +928,8 @@ const placeCell = (value?: string): FactCell[] => (value ? [{ key: 'place', Icon
 const storyYear = (page: StoryPage) => (page === 'before' ? 'قبل الهجرة' : `سنة ${num(page)} للهجرة`);
 export const storyHead = (story: AppStory) => [story.name, (story.when?.pages ?? []).map(storyYear).join(' أو ')].filter(Boolean).join(' · ');
 
-function OpeningCardPost({ id, palette }: { id: string; palette: Palette }) {
+function OpeningCardPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'openings');
   const card = openingList().find(each => each.id === id);
   if (!card) return null;
   const open = () => goTo({ pathname: '/openings', params: { at: id } });
@@ -923,7 +946,8 @@ function OpeningCardPost({ id, palette }: { id: string; palette: Palette }) {
 }
 
 
-function OathPost({ id, palette }: { id: string; palette: Palette }) {
+function OathPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'oaths');
   const oath = oathList().find(each => each.id === id);
   if (!oath) return null;
   const place = oathPlace(oath, num);
@@ -941,7 +965,8 @@ function OathPost({ id, palette }: { id: string; palette: Palette }) {
 const orderSurahOf = (item: string) => orderSurahList().find(each => each.surah === Number(item));
 const openOrder = (s: OrderSurah) => goTo({ pathname: '/order', params: { juz: String(s.juz[0]) } });
 
-function SurahAimPost({ id, palette }: { id: string; palette: Palette }) {
+function SurahAimPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'order');
   const s = orderSurahOf(id);
   if (!s) return null;
   return (
@@ -954,7 +979,8 @@ function SurahAimPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-function SurahLinkPost({ id, palette }: { id: string; palette: Palette }) {
+function SurahLinkPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'order');
   const s = orderSurahOf(id);
   const before = orderSurahOf(String(Number(id) - 1));
   if (!s?.link || !before) return null;
@@ -972,7 +998,8 @@ function SurahLinkPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-function SurahTopicsPost({ id, palette }: { id: string; palette: Palette }) {
+function SurahTopicsPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'order');
   const surah = Number(id);
   const topics = surahTopicsOf(surah);
   if (!topics) return null;
@@ -988,7 +1015,8 @@ function SurahTopicsPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-function EventPost({ id, palette }: { id: string; palette: Palette }) {
+function EventPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'prophets');
   const found = eventOf(STORY_EVENTS, id);
   const prophet = found ? prophetStory(found.slug) : undefined;
   if (!found || !prophet) return null;
@@ -1025,13 +1053,15 @@ export function FoundQuiz({ kind, question, palette }: { kind: QuizTopic; questi
 
 export const quizBookOn = (kind: FeedQuizKind) => { const book = QUIZ_BOOKS[kind]; return !book || bookState(book) === 'on'; };
 
-const TreeFeedPost = memo(function TreeFeedPost({ piece, palette }: { piece: BranchPiece; palette: Palette }) {
+const TreeFeedPost = memo(function TreeFeedPost({ piece, palette: base }: { piece: BranchPiece; palette: Palette }) {
+  const palette = usePictured(base, 'trees');
   const pieces = useMemo(() => [piece], [piece]);
   return <TreePost pieces={pieces} aside={<NotMineMenu />} palette={palette}
     head={<PostHead Icon={FEATURE_ICON.trees} art="trees" title="من متشابهات القرآن" open={topic('/branches', 'افتح متشابهات القرآن')} palette={palette} />} />;
 });
 
-function SavedAyahPost({ ayah, palette }: { ayah: string; palette: Palette }) {
+function SavedAyahPost({ ayah, palette: base }: { ayah: string; palette: Palette }) {
+  const palette = usePictured(base, 'saved');
   const number = Number(ayah.split(':')[1]);
   return (
     <Post palette={palette} head={<PostHead Icon={Bookmark} art="saved" title="من المحفوظات" open={{ onPress: () => goTo('/library'), label: 'افتح المحفوظات' }} palette={palette} />} place={placesOf([ayah])}
@@ -1061,17 +1091,20 @@ function SavedPost({ item, palette }: { item: SavedItem; palette: Palette }) {
   return found.pair ? <FeedPairPost pair={found.pair} palette={palette} /> : null;
 }
 
-const StoryPost = memo(function StoryPost({ slug, phase, palette }: { slug: string; phase: number; palette: Palette }) {
-  const prophet = useMemo(() => prophetStory(slug), [slug]);
-  if (!prophet) return null;
-  const open = () => { continueAfter('prophets', `${slug}-${phase}`); openProphetStory(slug); };
+const StoryPost = memo(function StoryPost({ slug, palette: base }: { slug: string; palette: Palette }) {
+  const palette = usePictured(base, 'prophets');
+  const told = toldPage(slug);
+  if (!told) return null;
+  const name = prophetPageName(told.prophet);
+  const scene = coverScene(slug, told.story.scenes);
+  const drawn = hasCover(slug);
+  const open = () => openProphetStory(slug);
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.prophets} art="prophets" title={prophet.title} sub={prophet.story.phases[phase]} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />}
-      open={<OpenButton label="افتح القصة" onPress={() => open()} palette={palette} />} press={{ onPress: open, hint: 'يفتح القصة' }}
-      source={sourcesOf(storySources(prophet.events, phase))}>
-      <View style={{ paddingVertical: 4 }}>
-        <PhaseChart events={prophet.events} phase={phase} palette={palette} />
-      </View>
+    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.prophets} art="prophets" join={!drawn} title="من قصص الأنبياء" sub={name} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />}
+      open={<OpenButton label={`افتح قصة ${name}`} onPress={open} />} press={{ onPress: open, hint: 'يفتح القصة' }}
+      source={mushafOf(`${scene.ayat[0]}:${scene.ayat[1]}`)}>
+      {drawn ? <PictureBand picture={coverPicture(slug)} shape={PICTURE_SHAPE} /> : null}
+      <View style={{ padding: PAGE_GUTTER }}><QuranWord look={{ color: palette.ink }} place={{ textAlign: 'center' }}>{sceneTitle(scene)}</QuranWord></View>
     </Post>
   );
 });
@@ -1107,7 +1140,8 @@ function juzOpeningEnd(surah: number, ayah: number) {
   return end;
 }
 
-function JuzPost({ palette }: { palette: Palette }) {
+function JuzPost({ palette: base }: { palette: Palette }) {
+  const palette = usePictured(base, 'mushaf');
   const { day, date, juz } = useToday();
   const [read, setRead] = useState(() => juzRead(day));
   const virtue = virtueOfDay(day);
@@ -1151,7 +1185,8 @@ function JuzPost({ palette }: { palette: Palette }) {
   );
 }
 
-function KahfPost({ palette }: { palette: Palette }) {
+function KahfPost({ palette: base }: { palette: Palette }) {
+  const palette = usePictured(base, 'kahf');
   const { date } = useToday();
   const hadith = useLinkedHadith(KAHF_HADITH.book, KAHF_HADITH.n);
   const page = pageOfAyah('18:1') ?? 293;
@@ -1173,7 +1208,8 @@ function KahfPost({ palette }: { palette: Palette }) {
   );
 }
 
-function PrayerPost({ prayer, times, palette }: { prayer: Exclude<PrayerKey, 'sunrise'>; times: PrayerDay; palette: Palette }) {
+function PrayerPost({ prayer, times, palette: base }: { prayer: Exclude<PrayerKey, 'sunrise'>; times: PrayerDay; palette: Palette }) {
+  const palette = usePictured(base, 'prayer');
   const now = useMinute();
   const [place] = prayerPlace.use();
   const [settings] = prayerSettings.use();
@@ -1227,14 +1263,15 @@ function usePrayerSoon(): Soon | null {
   return soon;
 }
 
-function BooksPost({ day, palette }: { day: number; palette: Palette }) {
+function BooksPost({ day, palette: base }: { day: number; palette: Palette }) {
+  const palette = usePictured(base, 'library');
   useBooks();
   const fasilas = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas);
   const shelf = [...BOOKS.filter(book => isReaderBook(book.id) && bookState(book.id) === 'on'), TUHFA];
   const { across } = useShelfRow();
   const picks = feedBooks(shelf, id => id in fasilas, day, across);
   return (
-    <View style={{ gap: 4 }}>
+    <PostGround gap={HEAD_GAP} palette={palette}>
       <PostHead Icon={LibraryBig} art="library" title="من المكتبة" palette={palette} open={{ onPress: () => goTo('/books'), label: 'افتح المكتبة' }} />
       <View style={{ flexDirection: 'row', gap: SHELF_GAP }}>
         {picks.map(book => {
@@ -1244,11 +1281,12 @@ function BooksPost({ day, palette }: { day: number; palette: Palette }) {
             fasila={mark && isReaderBook(book.id) ? pageName(book.id, mark.part, mark.page) : null} /> : null;
         })}
       </View>
-    </View>
+    </PostGround>
   );
 }
 
-const ScenePost = memo(function ScenePost({ id, palette }: { id: string; palette: Palette }) {
+const ScenePost = memo(function ScenePost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'scenes');
   const width = usePageWidth();
   if (id === RAHMAN_KEY) return (
     <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} art="scenes" title="من المشاهد" sub="الرحمن" palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
@@ -1283,7 +1321,8 @@ const ScenePost = memo(function ScenePost({ id, palette }: { id: string; palette
   );
 });
 
-function SiraPost({ id, palette }: { id: string; palette: Palette }) {
+function SiraPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'stories');
   const story = allStories().find(each => each.slug === id);
   if (!story?.reports[0]) return null;
   const report = story.reports[0];
@@ -1316,7 +1355,8 @@ export function SiraBody({ story, palette, inset = 14, onOpen }: { story: AppSto
 
 const feedForty = once(() => fortyCollection().entries.filter(fromSahihayn));
 
-function RajabPost({ id, palette }: { id: string; palette: Palette }) {
+function RajabPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'tafsir');
   const picked = useMemo(() => rajabFeed().passage(id), [id]);
   if (!picked) return null;
   const entry = fortyEntry(picked.n);
@@ -1333,7 +1373,8 @@ function RajabPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-function HadithPost({ id, palette }: { id: string; palette: Palette }) {
+function HadithPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'hadith');
   const entry = feedForty().find(each => String(each.n) === id);
   if (!entry) return null;
   const open = () => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
@@ -1350,7 +1391,8 @@ function HadithPost({ id, palette }: { id: string; palette: Palette }) {
 
 const sahihNumbers = (slug: SahihSlug) => sahihIndex(slug).kitabs.flatMap(kitab => (kitab.from ? Array.from({ length: kitab.to - kitab.from + 1 }, (_, i) => String(kitab.from + i)) : []));
 
-function SahihPost({ slug, id, palette }: { slug: SahihSlug; id: string; palette: Palette }) {
+function SahihPost({ slug, id, palette: base }: { slug: SahihSlug; id: string; palette: Palette }) {
+  const palette = usePictured(base, 'hadith');
   const book = sahihIndex(slug);
   const hadith = useLinkedHadith(slug, Number(id));
   const place = placeOf(book, Number(id));
@@ -1371,7 +1413,8 @@ function SahihPost({ slug, id, palette }: { slug: SahihSlug; id: string; palette
 const RECORDED_LINES = 7;
 const RECORDED_LINE = 32;
 
-function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
+function RecordedPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'chain');
   const entry = feedForty().find(each => String(each.n) === id);
   if (!entry) return null;
   const open = () => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
@@ -1395,7 +1438,8 @@ function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
 const TERM_LINES = 5;
 const TERM_SIZE = 18;
 
-function TermPost({ id, day, palette }: { id: string; day: number; palette: Palette }) {
+function TermPost({ id, day, palette: base }: { id: string; day: number; palette: Palette }) {
+  const palette = usePictured(base, 'balagha');
   const term = balaghaTerms().find(each => each.name === id);
   const examples = useMemo(() => (term ? balaghaExamples(term) : []), [term]);
   if (!term) return null;
@@ -1418,7 +1462,8 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
   );
 }
 
-function GharibPost({ id, palette }: { id: string; palette: Palette }) {
+function GharibPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'words');
   const place = gharibPlace(Number(id));
   if (!place) return null;
   const { surah, page, id: shamelaId, ayah, from, to } = place;
@@ -1444,7 +1489,8 @@ function GharibPost({ id, palette }: { id: string; palette: Palette }) {
 
 const spanOf = (at: number[]): [number, number] => [Math.min(...at), Math.max(...at)];
 
-function LexiconPost({ id, palette }: { id: string; palette: Palette }) {
+function LexiconPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'lexicon');
   const [surah, ayah, word] = id.split(':').map(Number);
   const key = `${surah}:${ayah}`;
   const text = wordCounts.ayat[surah - 1]?.[ayah - 1]?.split(' ')[word];
@@ -1469,7 +1515,8 @@ function LexiconPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-function TuhfaPost({ id, palette }: { id: string; palette: Palette }) {
+function TuhfaPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'tuhfa');
   const passage = tuhfaPassage(id);
   if (!passage) return null;
   const first = passage.verses[0].number;
@@ -1492,7 +1539,8 @@ function TuhfaPost({ id, palette }: { id: string; palette: Palette }) {
 const moments = () => BATTLES.flatMap(battle => battle.moments.map((moment, i) => ({ battle, moment, n: i + 1 })));
 const momentId = (item: ReturnType<typeof moments>[number]) => momentItem(item.battle.slug, item.n);
 
-function MomentPost({ id, palette }: { id: string; palette: Palette }) {
+function MomentPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'battles');
   const item = moments().find(each => momentId(each) === id);
   if (!item) return null;
   const { battle, moment } = item;
@@ -1549,7 +1597,8 @@ const NOTE_TOPICS: Record<AyahNote, { onPress: () => void; label: string }> = {
 
 const noteBookOn = (kind: AyahNote) => (kind === 'tafsir' ? bookState('sadi') === 'on' : kind === 'irab' ? bookState('irab-words') === 'on' : true);
 
-const AyahNotePost = memo(function AyahNotePost({ kind, id, day, word: kept, palette }: { kind: AyahNote; id: string; day: number; word?: number; palette: Palette }) {
+const AyahNotePost = memo(function AyahNotePost({ kind, id, day, word: kept, palette: base }: { kind: AyahNote; id: string; day: number; word?: number; palette: Palette }) {
+  const palette = usePictured(base, kind);
   useBooks();
   const on = noteBookOn(kind);
   const note = useMemo(() => noteBody(kind, id, day, kind === 'irab' ? ayahMushafWords(id) : []), [kind, id, day]);
@@ -1589,7 +1638,8 @@ const nameLists: Partial<Record<'laqab' | 'kunya', NameFact[]>> = {};
 const nameList = (kind: 'laqab' | 'kunya') => (nameLists[kind] ??= kind === 'laqab' ? laqabFacts(allPeople()) : kunyaFacts(allPeople()));
 const nameId = (each: NameFact) => nameItem(each.person.slug, each.name);
 
-function HadithTermPost({ id, palette }: { id: string; palette: Palette }) {
+function HadithTermPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'mustalah');
   const term = termNamed(id);
   if (!term) return null;
   const names = termsSharingVerses(term).map(each => each.name).join(' و');
@@ -1606,7 +1656,8 @@ const openDhikrCard = (item: Dhikr) => openDhikr(ADHKAR_TABS.find(tab => item.oc
 
 const DHIKR_PAD = { paddingHorizontal: 18, paddingVertical: 14, gap: 14 };
 
-function DhikrPost({ id, palette }: { id: string; palette: Palette }) {
+function DhikrPost({ id, palette: base }: { id: string; palette: Palette }) {
+  const palette = usePictured(base, 'adhkar');
   const item = ADHKAR.find(each => each.id === id);
   if (!item) return null;
   const often = item.repeat ? ` · ${counted(item.repeat.count, ['مرة', 'مرتين', 'مرات'])}` : '';
@@ -1635,7 +1686,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   rajab: () => rajabFeed().ids(),
   recorded: () => feedForty().map(entry => String(entry.n)),
   isnad: () => [],
-  prophets: () => STORY_GROUPS.map(group => storyItem(group.slug, group.phase)),
+  prophets: () => toldSlugs().map(slug => storyItem(slug, 0)),
   sira: () => allStories().filter(story => story.reports[0]).map(story => story.slug),
   moment: () => moments().map(momentId),
   tarajim: () => virtueList().filter(each => each.index === 0).map(each => virtueItem(each.person.slug, each.index)),
@@ -1718,7 +1769,7 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
     case 'rajab': return <RajabPost id={item} palette={palette} />;
     case 'bukhari': case 'muslim': return <SahihPost slug={kind} id={item} palette={palette} />;
     case 'recorded': return <RecordedPost id={item} palette={palette} />;
-    case 'prophets': { const at = item.lastIndexOf('-'); return <StoryPost slug={item.slice(0, at)} phase={Number(item.slice(at + 1))} palette={palette} />; }
+    case 'prophets': { const at = item.lastIndexOf('-'); return <StoryPost slug={item.slice(0, at)} palette={palette} />; }
     case 'sira': return <SiraPost id={item} palette={palette} />;
     case 'moment': return <MomentPost id={item} palette={palette} />;
     case 'tarajim': return <TarajimPost id={item} palette={palette} />;
@@ -1751,7 +1802,8 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
   }
 }
 
-function SavedPersonPost({ slug, save, palette }: { slug: string; save: React.ReactNode; palette: Palette }) {
+function SavedPersonPost({ slug, save, palette: base }: { slug: string; save: React.ReactNode; palette: Palette }) {
+  const palette = usePictured(base, 'person');
   const person = findPerson(slug);
   if (!person) return null;
   return (
@@ -1762,7 +1814,8 @@ function SavedPersonPost({ slug, save, palette }: { slug: string; save: React.Re
   );
 }
 
-function SavedMukhtarPost({ at, save, palette }: { at: number; save: React.ReactNode; palette: Palette }) {
+function SavedMukhtarPost({ at, save, palette: base }: { at: number; save: React.ReactNode; palette: Palette }) {
+  const palette = usePictured(base, 'lexicon');
   if (at >= mukhtarSize()) return null;
   return (
     <Post palette={palette} press={{ onPress: () => goTo({ pathname: '/lexicon-entry', params: { at: String(at) } }), hint: 'يفتح المادة' }} head={<PostHead Icon={FEATURE_ICON.lexicon} art="lexicon" title="من المعجم" sub={MUKHTAR_BOOK} open={topic('/lexicon', 'افتح المعجم')} palette={palette} />}
@@ -1772,7 +1825,8 @@ function SavedMukhtarPost({ at, save, palette }: { at: number; save: React.React
   );
 }
 
-function SavedMaqayisPost({ at, save, palette }: { at: number; save: React.ReactNode; palette: Palette }) {
+function SavedMaqayisPost({ at, save, palette: base }: { at: number; save: React.ReactNode; palette: Palette }) {
+  const palette = usePictured(base, 'lexicon');
   const maqayis = useMaqayisEntry(at);
   if (!maqayis) return null;
   return (
@@ -1787,7 +1841,8 @@ function SavedIrabPost({ item, palette }: { item: string; palette: Palette }) {
   return <AyahNotePost kind="irab" id={item.slice(0, at)} day={0} word={Number(item.slice(at + 1))} palette={palette} />;
 }
 
-function SavedMufradatPost({ at, save, palette }: { at: number; save: React.ReactNode; palette: Palette }) {
+function SavedMufradatPost({ at, save, palette: base }: { at: number; save: React.ReactNode; palette: Palette }) {
+  const palette = usePictured(base, 'words');
   const article = mufradatArticle(at);
   if (!article) return null;
   return (
@@ -1797,7 +1852,8 @@ function SavedMufradatPost({ at, save, palette }: { at: number; save: React.Reac
   );
 }
 
-function SavedExamplePost({ entry, save, palette }: { entry: number; save: React.ReactNode; palette: Palette }) {
+function SavedExamplePost({ entry, save, palette: base }: { entry: number; save: React.ReactNode; palette: Palette }) {
+  const palette = usePictured(base, 'balagha');
   const example = balaghaExampleAt(entry);
   if (!example) return null;
   const name = plainName(example.term);
@@ -1813,7 +1869,8 @@ function SavedExamplePost({ entry, save, palette }: { entry: number; save: React
   );
 }
 
-function SavedTuhfaPartPost({ item, save, palette }: { item: string; save: React.ReactNode; palette: Palette }) {
+function SavedTuhfaPartPost({ item, save, palette: base }: { item: string; save: React.ReactNode; palette: Palette }) {
+  const palette = usePictured(base, 'tuhfa');
   const part = tuhfaPart(item);
   if (!part) return null;
   const first = part.verses[0].number;
@@ -1828,7 +1885,8 @@ function SavedTuhfaPartPost({ item, save, palette }: { item: string; save: React
   );
 }
 
-function SavedParagraphPost({ id, save, palette }: { id: string; save: React.ReactNode; palette: Palette }) {
+function SavedParagraphPost({ id, save, palette: base }: { id: string; save: React.ReactNode; palette: Palette }) {
+  const palette = usePictured(base, 'library');
   const place = useSyncExternalStore(subscribeBookmarks, readBookmarks).find(item => item.id === id)?.paragraph;
   if (!place || !isReaderBook(place.book)) return null;
   const { book } = place;
@@ -1892,7 +1950,7 @@ function RemovedLine({ interest, kinds, onUndo, palette }: { interest: string; k
 }
 
 const STEP_CARDS = INTERESTS.length;
-const SURPRISE_ROOM = 14;
+const LINE_ROOM = 14;
 const FIRST_CARDS = 3;
 const EMPTY = 'empty|';
 
@@ -2040,8 +2098,8 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
       }
       if (!post) return;
       if (removedKeys.has(key)) {
-        posts.push(<RemovedLine key={key} interest={slot.interest} kinds={removedKeys.get(key) ?? []} palette={palette}
-          onUndo={() => setRemoved({ visit, keys: new Map([...removedKeys].filter(([each]) => each !== key)) })} />);
+        posts.push(<View key={key} style={{ paddingVertical: LINE_ROOM }}><RemovedLine interest={slot.interest} kinds={removedKeys.get(key) ?? []} palette={palette}
+          onUndo={() => setRemoved({ visit, keys: new Map([...removedKeys].filter(([each]) => each !== key)) })} /></View>);
         return;
       }
       shownCards.set(key, { kind: slot.kind, id: item === undefined || slot.kind === 'pair' || slot.kind === 'tree' ? item : `${slot.kind}:${item}` });
@@ -2056,7 +2114,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
       };
       posts.push(
         <CardMenuContext.Provider key={key} value={menu}>
-          {slot.surprise ? <View style={{ marginTop: SURPRISE_ROOM }}><SurpriseLine interest={slot.interest} added={showing.has(slot.interest)} palette={palette} />{post}</View> : post}
+          {slot.surprise ? <View style={{ paddingTop: LINE_ROOM }}><SurpriseLine interest={slot.interest} added={showing.has(slot.interest)} palette={palette} />{post}</View> : post}
         </CardMenuContext.Provider>,
       );
     });
@@ -2113,7 +2171,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   };
   return (
     <FeedMemorized.Provider value={memorized}>
-      <View ref={cardList} collapsable={false} style={{ gap: 14 }} onLayout={event => { top.current = event.nativeEvent.layout.y; markOnce('home feed laid out'); }}>
+      <View ref={cardList} collapsable={false} onLayout={event => { top.current = event.nativeEvent.layout.y; markOnce('home feed laid out'); }}>
         {posts.map((_post, i) => placed(i))}
       </View>
     </FeedMemorized.Provider>

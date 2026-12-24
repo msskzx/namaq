@@ -1,5 +1,6 @@
-import { useContext } from 'react';
+import { useContext, useId } from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
@@ -13,7 +14,28 @@ const WORDS_SHARE = 0.45;
 const BESIDE_FROM = 360;
 export const UNDER_PICTURE = 6;
 
-export default function PostHead({ Icon, art, picture, title, sub, palette, open }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
+const JOIN = 14;
+const JOIN_STEPS = [0, 0.1, 0.35, 0.65, 0.9, 1];
+
+function PictureBlend({ tone }: { tone: string }) {
+  const id = `join${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
+  return (
+    <Svg pointerEvents="none" width="100%" height={JOIN} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+      <Defs><LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">{JOIN_STEPS.map((opacity, at) => <Stop key={at} offset={at / (JOIN_STEPS.length - 1)} stopColor={tone} stopOpacity={opacity} />)}</LinearGradient></Defs>
+      <Rect width="100%" height="100%" fill={`url(#${id})`} />
+    </Svg>
+  );
+}
+
+const GROUND_END = 18;
+
+export function PostGround({ palette, gap, children }: { palette: Palette; gap?: number; children: React.ReactNode }) {
+  const pictures = useContext(HeadPictures);
+  return <View style={[{ gap }, pictures && { marginHorizontal: -PAGE_GUTTER, paddingHorizontal: PAGE_GUTTER, paddingBottom: GROUND_END, backgroundColor: palette.card }]}>{children}</View>;
+}
+
+export default function PostHead({ Icon, art, picture, title, sub, palette, open, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
+  join?: boolean;
   open?: { onPress: () => void; label: string } }) {
   const pictures = useContext(HeadPictures);
   const width = usePageWidth();
@@ -29,7 +51,8 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
     <View style={{ marginHorizontal: -PAGE_GUTTER, marginBottom: UNDER_PICTURE }}>
       <View style={{ minHeight: banner, justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground }}>
         <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: width * HEAD_ART_SHAPE }} />
-        {beside ? <View style={{ width: width * WORDS_SHARE - PAGE_GUTTER, alignSelf: 'flex-start', marginHorizontal: PAGE_GUTTER, paddingVertical: 8 }}>{words(ON_PICTURE.ink, ON_PICTURE.ink)}</View> : null}
+        {join ? <PictureBlend tone={palette.card} /> : null}
+        {beside ? <View style={{ width: width * WORDS_SHARE - PAGE_GUTTER, alignSelf: 'flex-start', marginHorizontal: PAGE_GUTTER, paddingTop: 8, paddingBottom: join ? JOIN : 8 }}>{words(ON_PICTURE.ink, ON_PICTURE.ink)}</View> : null}
       </View>
       {beside ? null : <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 8 }}>{words(palette.ink, palette.muted)}</View>}
     </View>

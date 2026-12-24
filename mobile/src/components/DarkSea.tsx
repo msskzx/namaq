@@ -267,7 +267,7 @@ export function DarkSeaCard({ palette, onPress, bleed = false }: { palette: Pale
     : body;
 }
 
-const shareDarkSea = (palette: Palette) => shareCard({ content: width => (
+const shareDarkSea = (palette: Palette) => shareCard({ palette, content: width => (
   <View style={{ width, padding: 16, backgroundColor: palette.paper }}><DarkSeaCard palette={palette} /></View>
 ) });
 

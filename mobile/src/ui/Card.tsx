@@ -99,7 +99,7 @@ function keyed<T>(now: [string, T][], id: string, value: T | null): [string, T][
 
 export const CARD_PAD = 14;
 
-export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, bleed = false, style, children, testID, uncapped,
+export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, bleed = false, frameless = false, style, children, testID, uncapped,
   onPress, onLongPress, onLayout, ref, accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState }: {
   palette: Palette;
   pad?: number | [number, number];
@@ -112,6 +112,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   clip?: boolean;
   node?: boolean;
   bleed?: boolean;
+  frameless?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
   testID?: string;
@@ -144,7 +145,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
     else setLaidOut(count => count + 1);
     onLayout?.(event);
   };
-  const look = cardLook(palette, { nested, bleed, atTop, pad, gap, spine, picked, dashed, outline, faded, clip });
+  const look = cardLook(palette, { nested, bleed, frameless, atTop, pad, gap, spine, picked, dashed, outline, faded, clip });
   const a11y = { accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card'), id: uncapped && `${uncapped}-${id}` };
   const both = (view: ComponentRef<typeof View> | null) => {
     own.current = view;
