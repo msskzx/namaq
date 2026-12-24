@@ -4,7 +4,6 @@ import { useFocusEffect } from 'expo-router';
 import { List } from 'lucide-react-native';
 import { continuePage, readFasilas, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
 import { num } from '@shared/quran/arabicNumber';
-import { juzName } from '@shared/quran/mushafMarks';
 import { surahName } from '@shared/quran/surahNames';
 import { firstAyahOfPage, pageData, PAGES } from '@/lib/mushaf';
 import { isNumberIn, isRecord, readJson } from '@/lib/storage';
@@ -27,7 +26,7 @@ export default function MushafCard({ palette }: { palette: Palette }) {
   const { page, fasila } = useReadingPlace();
   const key = (fasila && readFasilas().quran?.key) || firstAyahOfPage(page);
   const [surah, ayah] = key.split(':').map(Number);
-  const where = `الجزء ${juzName(pageData(page).juz)} · ص\u00a0${num(page)}`;
+  const where = `الجزء ${num(pageData(page).juz)} · ص\u00a0${num(page)}`;
   const started = fasila || page > 1;
   const read = () => openIntent({ tab: 'read', page });
   const [indexOpen, setIndexOpen] = useState(false);

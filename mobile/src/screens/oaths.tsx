@@ -21,6 +21,8 @@ import IconButton from '@/ui/IconButton';
 import { CARD_PAD } from '@/ui/Card';
 import { SharedCard } from '@/ui/CardShare';
 import Tabs from '@/ui/Tabs';
+import SectionHead from '@/ui/SectionHead';
+import type { HeadArt } from '@/ui/headArt';
 import Chip from '@/ui/Chip';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useLater } from '@/lib/hooks/useLater';
@@ -28,6 +30,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import Animated from 'react-native-reanimated';
 import { useSwitchIn } from '@/ui/switchIn';
 
+const ON_ART: Partial<Record<ReturnType<typeof oathSections>[number]['on'], HeadArt>> = { tawhid: 'oath_tawhid', quran: 'oath_quran', rasul: 'oath_rasul', jaza: 'oath_jaza', insan: 'oath_insan' };
 const KINDS: { kind: OathKind; label: string }[] = [{ kind: 'allah', label: 'أقسم الله' }, { kind: 'others', label: 'أقسم غيره' }];
 const BUILT = { allah: buildOaths('allah', ayahMushafWords), others: buildOaths('others', ayahMushafWords) };
 const BY_ID = new Map(BUILT.allah.map(oath => [oath.id, oath]));
@@ -111,12 +114,13 @@ export default function OathsScreen() {
             )}
           </View>
         }
-        renderItem={({ item }) => <Animated.View entering={switchIn}>{'head' in item ? (
+        renderItem={({ item }) => { const art = 'head' in item ? ON_ART[item.head.on] : undefined; return <Animated.View entering={switchIn}>{'head' in item ? (
           <View style={{ paddingTop: 8, gap: 2 }}>
-            <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: palette.ink }}>{item.head.title}</Text>
+            {art ? <SectionHead Icon={FEATURE_ICON.oaths} art={art} title={item.head.title} palette={palette} />
+              : <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: palette.ink }}>{item.head.title}</Text>}
             <SourceLine sources={[{ line: citesOf(sectionQuotes(item.head)), quotes: sectionQuotes(item.head) }]} palette={palette} />
           </View>
-        ) : <OathCard oath={item.oath} palette={palette} />}</Animated.View>} />
+        ) : <OathCard oath={item.oath} palette={palette} />}</Animated.View>; }} />
     </View>
   );
 }

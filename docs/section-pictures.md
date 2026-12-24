@@ -53,6 +53,35 @@ Every door on the tab has a picture (owner, 2026-12-24): the one its subject has
 | ayat | three of the roundels that close an ayah |
 | forgotten | a row of lamps, one of them out and waiting to be lit again |
 
+## فواتح السور
+
+One picture for each of the ten kinds of opening (owner, 2026-12-24).
+
+| Kind | What it shows |
+|---|---|
+| الثناء | mountains, palms and the sun, after «سبح لله ما في السماوات وما في الأرض» (al-Hashr 1) |
+| الحروف | three letters, each on its own tile |
+| النداء | the ring of a door, which calls whoever is inside |
+| الخبر | a letter that arrived, its seal open |
+| القسم | the sun and the moon, the picture of الأقسام |
+| الشرط | a lock and its key |
+| الأمر | a pen that starts to write (al-Alaq 4) |
+| الاستفهام | a path in the shape of a question mark |
+| الدعاء | a scale that gives less than it should, after «ويل للمطففين» (al-Mutaffifin 1) |
+| التعليل | loads on a road from winter to summer (Quraysh 2) |
+
+## الأقسام
+
+One picture for each thing Allah swears to. A section with no named answer keeps a plain title.
+
+| Section | What it shows |
+|---|---|
+| على التوحيد | the sun at the edge of the earth, after «ورب المشارق» (al-Saffat 5) |
+| على أن القرآن حق | a mushaf among the places of the stars (al-Waqiah 75) |
+| على أن الرسول حق | a star that falls (al-Najm 1) |
+| على الجزاء والوعد والوعيد | wind that scatters dust, and a cloud heavy with rain (al-Dhariyat 1-2) |
+| على حال الإنسان | two roads that part, one by day and one by night (al-Layl 1-4) |
+
 ## The home feed
 
 Every card in the feed opens with a picture of its kind, as wide as the screen, with the card's title beside the drawing (owner, 2026-12-24). A question has the picture of the subject it asks about. The same card in the library, on a quiz page or in a shared picture keeps its small icon.
