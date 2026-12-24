@@ -12,8 +12,10 @@ import { GALAXY_PAPERS } from '@shared/scenes/galaxy';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { tafsirSadiPage } from '@shared/quran/tafsirSadi';
 import { MUSHAF_BOOK, type QuizSource } from '@shared/quiz/sources';
+import SceneWay from './scenes/SceneWay';
+import { rahmanBlockLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
-import SourceLine, { sourcesOf } from '@/ui/SourceLine';
+import { sourcesOf } from '@/ui/SourceLine';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card, { useInsideCard } from '@/ui/Card';
@@ -145,6 +147,7 @@ export default function RahmanScene() {
     const item = Math.round(event.nativeEvent.contentOffset.y / listHeight);
     setAt(wide ? item * 2 : item);
   }, [listHeight, wide]);
+  const here = pages?.[at];
   const share = () => {
     if (!pages) return;
     const section = pages[at]?.section ?? 0;
@@ -185,6 +188,7 @@ export default function RahmanScene() {
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
             <View style={{ flex: 1 }} />
+            {here ? <SceneWay links={here.blocks.flatMap(i => rahmanBlockLinks(SECTIONS()[here.section].blocks[i]))} /> : null}
             <IconButton name="الفهرس" Icon={List} label={`فهرس مشهد ${RAHMAN_NAME}`} onPress={() => setContents(true)} disabled={!pages} />
             <IconButton name="شارك" Icon={Send} label="شارك هذه الصفحات" onPress={share} disabled={!pages} />
           </View>
@@ -206,8 +210,7 @@ export function RahmanCover({ width, height, brand = false }: { width: number; h
   return <ScaledPage width={width} height={tall}><RahmanPage title={SECTIONS()[0].title} blocks={SECTIONS()[0].blocks} live={false} brand={brand} height={tall} /></ScaledPage>;
 }
 
-export function RahmanCard({ palette, width, onPress, sources = false, bleed = false }: { palette: Palette; width: number; onPress?: () => void;
-  sources?: boolean; bleed?: boolean }) {
+export function RahmanCard({ palette, width, onPress, bleed = false }: { palette: Palette; width: number; onPress?: () => void; bleed?: boolean }) {
   const teaser = rahmanTeaserWords()?.words;
   const inside = useInsideCard();
   const box = useSceneHeight(width);
@@ -228,8 +231,7 @@ export function RahmanCard({ palette, width, onPress, sources = false, bleed = f
       ) : null}
     </View>
   );
-  const card = onPress ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${RAHMAN_NAME}`} style={{ flexDirection: 'column' }}>{body}</TapRow> : body;
-  return sources ? <View style={{ gap: 6 }}>{card}<SourceLine sources={rahmanSourceList()} palette={palette} /></View> : card;
+  return onPress ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${RAHMAN_NAME}`} style={{ flexDirection: 'column' }}>{body}</TapRow> : body;
 }
 
 export function rahmanSources(): QuizSource[] {

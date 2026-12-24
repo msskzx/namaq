@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { KUNYA_LABEL, MEETS, NARRATOR, NASAB_LABEL, PICTURE_LEAD, PROPHET_NASAB, RADI, RECORDING_START, SIYAR_PAGES, siyarBooks, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
+import { KUNYA_LABEL, MEETS, NARRATOR, NASAB_LABEL, PICTURE_LEAD, PROPHET_NASAB, RADI, RECORDING_START, SIYAR_PAGES, siyarBooks, TITLE, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import Preserved from '@/ui/Preserved';
 import { at, boxOf, Fade, GridLines, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, Word, type Box, type Frame, sceneLine } from './umar/parts';
 import { appTimes, companionIsnad, ENTER, FILM_END, companion, LAST_PROPHET, MEETS_LINE, MEETS_ROW, MOVE, NAMES, ROOTS_ROW, SALLA, SHRUNK, SMALL_LINE, STEP_PX, UMAR_ROW, bigY, markAt, colsAt, frameOf, junctionY, meetsSize, meetsTall, pageEnd, pageOf, prophetY, rowY, settleOf, shrunkX, shrunkY, stretch, zoomY } from './umar/sceneModel';
@@ -13,16 +13,14 @@ import { type LaterBoxes } from './umar/laterModel';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card, { useInsideCard } from '@/ui/Card';
+import SceneWay from './scenes/SceneWay';
+import { umarPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
-import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import type { QuizSource } from '@shared/quiz/sources';
 import { StandardButton } from '@/ui/IconButton';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
-import { goTo, pushPage } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { dark, ForcePalette, PAGE_GUTTER, UI_FONT, UMAR_ART, type Palette } from '@/lib/theme';
-
-export const openUmar = () => pushPage({ pathname: '/scene', params: { id: UMAR_KEY } });
-
 
 function Name({ index, f, t }: { index: number; f: Frame; t: SharedValue<number> }) {
   const name = NAMES[index];
@@ -300,6 +298,8 @@ export default function UmarScene() {
         {filming ? null : (
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center' }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
+            <View style={{ flex: 1 }} />
+            <SceneWay links={umarPageLinks(page)} />
           </View>
         )}
       </View>
@@ -337,8 +337,7 @@ function UmarCover({ width, height }: { width: number; height: number }) {
   );
 }
 
-export function UmarCard({ palette, width, onPress, sources = false, bleed = false }: { palette: Palette; width: number; onPress?: () => void;
-  sources?: boolean; bleed?: boolean }) {
+export function UmarCard({ palette, width, onPress, bleed = false }: { palette: Palette; width: number; onPress?: () => void; bleed?: boolean }) {
   const inside = useInsideCard();
   const box = useSceneHeight(width);
   const cover = <UmarCover width={width} height={box} />;
@@ -348,6 +347,5 @@ export function UmarCard({ palette, width, onPress, sources = false, bleed = fal
       <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>{`${UMAR_NAME} ${RADI}: نَسَبُهُ، وكُنْيَتُهُ، وصُحْبَتُهُ`}</Text>
     </View>
   );
-  const card = onPress ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${UMAR_NAME}`} style={{ flexDirection: 'column' }}>{body}</TapRow> : body;
-  return sources ? <View style={{ gap: 6 }}>{card}<SourceLine sources={sourcesOf(umarSources())} palette={palette} /></View> : card;
+  return onPress ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${UMAR_NAME}`} style={{ flexDirection: 'column' }}>{body}</TapRow> : body;
 }

@@ -25,8 +25,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Ending` | (onPress) | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:147](../../mobile/src/components/BattleView.tsx#L147) |
-| `BattleView` | صفحة الموضع | [صفحة الموضع](place.md) | [components/BattleView.tsx:170](../../mobile/src/components/BattleView.tsx#L170) |
+| `Ending` | (onPress) | [باب من قصص السيرة](story-chapter.md) | [components/BattleView.tsx:148](../../mobile/src/components/BattleView.tsx#L148) |
+| `BattleView` | صفحة الموضع | [صفحة الموضع](place.md) | [components/BattleView.tsx:174](../../mobile/src/components/BattleView.tsx#L174) |
+|  | افتح السنة ‹› على الخريطة | [الغزوات والمعارك](atlas.md) | [components/BattleView.tsx:175](../../mobile/src/components/BattleView.tsx#L175) |
 | `BookWording` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/FortyHadith.tsx:60](../../mobile/src/components/FortyHadith.tsx#L60) |
 |  | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [components/FortyHadith.tsx:64](../../mobile/src/components/FortyHadith.tsx#L64) |
 | `ForgottenPost` | افتح صفحة الآية | [صفحة الآية](ayah.md) | [components/HomeFeed.tsx:379](../../mobile/src/components/HomeFeed.tsx#L379) |

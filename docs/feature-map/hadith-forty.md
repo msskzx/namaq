@@ -7,8 +7,9 @@ flowchart RL
   me["حديث الأربعين"]
   style me stroke-width:3px
   me -- "افتح ‹›" --> out0["حديث الصحيح"]
-  me -- "…" --> out1["رواية الصحيح"]
-  me -- "…" --> out2["الحديث"]
+  me -- "افتح مشهد ‹›" --> out1["المشهد"]
+  me -- "…" --> out2["رواية الصحيح"]
+  me -- "…" --> out3["الحديث"]
 ```
 
 ## Ways in
@@ -20,6 +21,7 @@ flowchart RL
 - [مدونتي](library.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
+- [المشهد](scene.md)
 - [الحديث](hadith.md)
 - [كتاب الحديث](hadith-book.md)
 - [حديث الصحيح](hadith-sahih.md)
@@ -30,8 +32,10 @@ flowchart RL
 | --- | --- | --- | --- |
 | `BookWording` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/FortyHadith.tsx:60](../../mobile/src/components/FortyHadith.tsx#L60) |
 |  | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [components/FortyHadith.tsx:64](../../mobile/src/components/FortyHadith.tsx#L64) |
-| `FortyPage` | (unit) | [رواية الصحيح](hadith-unit.md) | [screens/hadithForty.tsx:23](../../mobile/src/screens/hadithForty.tsx#L23) |
-| `HadithFortyScreen` | (back) | [الحديث](hadith.md) | [screens/hadithForty.tsx:46](../../mobile/src/screens/hadithForty.tsx#L46) |
+| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
+| `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:13](../../mobile/src/components/scenes/SceneLinkCard.tsx#L13) |
+| `FortyPage` | (unit) | [رواية الصحيح](hadith-unit.md) | [screens/hadithForty.tsx:25](../../mobile/src/screens/hadithForty.tsx#L25) |
+| `HadithFortyScreen` | (back) | [الحديث](hadith.md) | [screens/hadithForty.tsx:49](../../mobile/src/screens/hadithForty.tsx#L49) |
 
 ## Sheets
 

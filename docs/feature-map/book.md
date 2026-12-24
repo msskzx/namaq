@@ -7,6 +7,7 @@ flowchart RL
   me["الكتاب"]
   style me stroke-width:3px
   me -- "…" --> out0["المصحف عند آية"]
+  me -- "افتح صفحة ‹›" --> out1["الترجمة"]
   me -.-> sheet0{{"BookSheet"}}
   me -.-> sheet1{{"FloatingMenu"}}
 ```
@@ -29,7 +30,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:152](../../mobile/src/screens/book.tsx#L152) |
+| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:155](../../mobile/src/screens/book.tsx#L155) |
+| `BookPageView` | افتح صفحة ‹› | [الترجمة](person.md) | [screens/book.tsx:295](../../mobile/src/screens/book.tsx#L295) |
 
 ## Sheets
 

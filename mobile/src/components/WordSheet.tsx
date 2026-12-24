@@ -20,6 +20,8 @@ import LitAyat from './quran/text/LitAyat';
 import Preserved from '@/ui/Preserved';
 import { Mufradat, gharibSource } from './GharibSheet';
 import MukhtarCard from './MukhtarCard';
+import OpenButton from '@/ui/OpenButton';
+import { goTo } from '@/lib/ways';
 import { MUKHTAR_BOOK, mukhtarOfRoot } from '@shared/lexicon/mukhtar';
 import { useMaqayis } from '@/lib/maqayis';
 import MaqayisCard from '@/components/MaqayisCard';
@@ -103,6 +105,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
   const onSlide = (now: boolean) => { if (!now) settled(); };
   const [name, count, root] = words.lemmas[id];
   const open = (key: string) => { onOpen?.(); readAyah(key); };
+  const openEntry = (at: number) => { onOpen?.(); goTo({ pathname: '/lexicon-entry', params: { at: String(at) } }); };
   const restart = () => { setShown(PLACES_STEP); setSurah(null); tops.current.clear(); pending.current = null; scroll.current?.scrollTo({ y: 0, animated: false }); };
   const pickSurah = (at: number) => {
     setSurah(at);
@@ -181,7 +184,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
           </Fragment>
         ))}
         {showing === 'mufradat' && articles.map(article => <Mufradat key={article.at} article={article} head={head} palette={palette} />)}
-        {showing === 'mukhtar' && lexicon && <MukhtarCard found={lexicon} head={head} palette={palette} />}
+        {showing === 'mukhtar' && lexicon && <MukhtarCard found={lexicon} lead={<OpenButton what="المادة" label={`افتح المادة في ${MUKHTAR_BOOK}`} onPress={() => openEntry(lexicon.at)} />} head={head} palette={palette} />}
         {showing === 'maqayis' && faris && <MaqayisCard found={faris} head={head} palette={palette} />}
         {(showing === 'places' || showing === 'gharib') && shown < total && (
           <Pressable onPress={() => setShown(shown + PLACES_STEP)} accessibilityRole="button"
