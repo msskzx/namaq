@@ -8,6 +8,11 @@
    "start": 2.5,
    "stop": 20.86,
    "darkInk": false,
+   "veil": [
+    50,
+    35,
+    41
+   ],
    "meanings": [
     {
      "ayah": 17,
@@ -23,7 +28,19 @@
    "start": 22.26,
    "stop": 29.55,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    30,
+    36,
+    58
+   ],
+   "meanings": [
+    {
+     "ayah": 19,
+     "word": 2,
+     "phrase": "طَآئِفٞ مِّن رَّبِّكَ",
+     "meaning": "عذاب نزل عليها ليلا"
+    }
+   ]
   },
   {
    "from": 20,
@@ -31,6 +48,11 @@
    "start": 30.95,
    "stop": 36.56,
    "darkInk": false,
+   "veil": [
+    40,
+    39,
+    46
+   ],
    "meanings": [
     {
      "ayah": 20,
@@ -46,7 +68,19 @@
    "start": 37.56,
    "stop": 48.49,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    42,
+    38,
+    42
+   ],
+   "meanings": [
+    {
+     "ayah": 22,
+     "word": 3,
+     "phrase": "حَرۡثِكُمۡ",
+     "meaning": "ويسمّى المحروث حرثا"
+    }
+   ]
   },
   {
    "from": 23,
@@ -54,6 +88,11 @@
    "start": 49.49,
    "stop": 69.09,
    "darkInk": false,
+   "veil": [
+    44,
+    38,
+    41
+   ],
    "meanings": [
     {
      "ayah": 23,
@@ -66,6 +105,12 @@
      "word": 2,
      "phrase": "حَرۡدٖ",
      "meaning": "منعٍ"
+    },
+    {
+     "ayah": 25,
+     "word": 3,
+     "phrase": "قَٰدِرِينَ",
+     "meaning": "مَنَعوا: وهم قادرون، أي واجدون"
     }
    ]
   },
@@ -75,7 +120,19 @@
    "start": 70.09,
    "stop": 79.94,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    41,
+    38,
+    47
+   ],
+   "meanings": [
+    {
+     "ayah": 26,
+     "word": 4,
+     "phrase": "لَضَآلُّونَ",
+     "meaning": "تائهون"
+    }
+   ]
   },
   {
    "from": 28,
@@ -83,6 +140,11 @@
    "start": 81.14,
    "stop": 98.68,
    "darkInk": false,
+   "veil": [
+    37,
+    40,
+    46
+   ],
    "meanings": [
     {
      "ayah": 28,
@@ -104,7 +166,25 @@
    "start": 99.88,
    "stop": 122.22,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    36,
+    41,
+    48
+   ],
+   "meanings": [
+    {
+     "ayah": 30,
+     "word": 4,
+     "phrase": "يَتَلَٰوَمُونَ",
+     "meaning": "أن يلوم بعضهم بعضا"
+    },
+    {
+     "ayah": 31,
+     "word": 4,
+     "phrase": "طَٰغِينَ",
+     "meaning": "متجاوزين للحد في حق الله، وحق عباده"
+    }
+   ]
   },
   {
    "from": 33,
@@ -112,6 +192,11 @@
    "start": 123.62,
    "stop": 136.05,
    "darkInk": false,
+   "veil": [
+    19,
+    29,
+    62
+   ],
    "meanings": []
   }
  ]

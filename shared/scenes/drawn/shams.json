@@ -8,6 +8,11 @@
    "start": 2.5,
    "stop": 8.94,
    "darkInk": false,
+   "veil": [
+    35,
+    41,
+    47
+   ],
    "meanings": [
     {
      "ayah": 1,
@@ -23,6 +28,11 @@
    "start": 8.94,
    "stop": 15.92,
    "darkInk": false,
+   "veil": [
+    45,
+    36,
+    48
+   ],
    "meanings": [
     {
      "ayah": 2,
@@ -38,6 +48,11 @@
    "start": 15.92,
    "stop": 23.77,
    "darkInk": false,
+   "veil": [
+    30,
+    42,
+    54
+   ],
    "meanings": [
     {
      "ayah": 3,
@@ -53,7 +68,19 @@
    "start": 23.77,
    "stop": 29.77,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    31,
+    37,
+    79
+   ],
+   "meanings": [
+    {
+     "ayah": 4,
+     "word": 2,
+     "phrase": "يَغۡشَىٰهَا",
+     "meaning": "يغشى وجه الأرض، فيكون ما عليها مظلمًا"
+    }
+   ]
   },
   {
    "from": 5,
@@ -61,6 +88,11 @@
    "start": 29.77,
    "stop": 35.77,
    "darkInk": false,
+   "veil": [
+    40,
+    39,
+    46
+   ],
    "meanings": []
   },
   {
@@ -69,6 +101,11 @@
    "start": 35.77,
    "stop": 42.45,
    "darkInk": false,
+   "veil": [
+    30,
+    42,
+    54
+   ],
    "meanings": [
     {
      "ayah": 6,
@@ -84,6 +121,11 @@
    "start": 42.45,
    "stop": 48.45,
    "darkInk": false,
+   "veil": [
+    35,
+    41,
+    47
+   ],
    "meanings": []
   },
   {
@@ -92,6 +134,11 @@
    "start": 48.45,
    "stop": 57.35,
    "darkInk": false,
+   "veil": [
+    35,
+    41,
+    47
+   ],
    "meanings": [
     {
      "ayah": 8,
@@ -107,6 +154,11 @@
    "start": 57.35,
    "stop": 64.06,
    "darkInk": false,
+   "veil": [
+    35,
+    41,
+    47
+   ],
    "meanings": [
     {
      "ayah": 9,
@@ -122,6 +174,11 @@
    "start": 64.06,
    "stop": 74.17,
    "darkInk": false,
+   "veil": [
+    35,
+    41,
+    47
+   ],
    "meanings": [
     {
      "ayah": 10,

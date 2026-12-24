@@ -9,6 +9,11 @@
    "start": 2.5,
    "stop": 19.5,
    "darkInk": false,
+   "veil": [
+    20,
+    48,
+    54
+   ],
    "meanings": [
     {
      "ayah": 21,
@@ -25,6 +30,11 @@
    "start": 21.3,
    "stop": 32.01,
    "darkInk": false,
+   "veil": [
+    20,
+    48,
+    54
+   ],
    "meanings": []
   }
  ]

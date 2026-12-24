@@ -7,10 +7,9 @@ import Animated, { useAnimatedReaction, useAnimatedRef, useDerivedValue, useRedu
 import { scheduleOnRN } from 'react-native-worklets';
 import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION, gharibPage } from '@shared/quran/gharib';
 import { drawnName, drawnRange, hadithBook, hadithPlace, ofHadith, pageAyat, pageKeys, pageNames, type AyatScene, type DrawnPage, type DrawnScene as Scene, type HadithPage, type HadithScene } from '@shared/scenes/drawn';
 import { hadithPassage } from '@shared/scenes/drawn/hadith';
-import { drawnMeanings, type PlacedMeaning } from '@shared/scenes/drawn/meanings';
+import { drawnMeanings } from '@shared/scenes/drawn/meanings';
 import { LIVE_SHOTS } from '@shared/scenes/live';
 import { brushed, gust } from '@shared/scenes/live/growth';
 import { surahName } from '@shared/quran/surahNames';
@@ -19,7 +18,6 @@ import Card, { useInsideCard } from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
 import Preserved from '@/ui/Preserved';
-import Shade from '@/ui/Shade';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import StepDots from '@/ui/StepDots';
 import TapRow from '@/ui/TapRow';
@@ -30,23 +28,25 @@ import { useSceneSound } from '@/lib/hooks/useSceneSound';
 import { sceneSounds } from '@/lib/settings';
 import { shareCard } from '@/lib/shareImage';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
-import { dark, DRAWN_ART, ForcePalette, light, PAGE_GUTTER, type Palette } from '@/lib/theme';
+import { dark, DRAWN_ART, ForcePalette, light, PAGE_GUTTER, veilTone, type Palette } from '@/lib/theme';
 import { goTo, openScene } from '@/lib/ways';
-import AyahFlow, { AyahWords, flowLine, QuranWord } from './quran/text/AyahFlow';
+import AyahFlow, { AyahWords, flowLine } from './quran/text/AyahFlow';
 import AyahSheet, { type AyahSheetOpen } from './AyahSheet';
 import { DRAWN_ASSETS } from './scenes/drawn';
 import DrawnArt from './scenes/DrawnArt';
 import type { Brush } from './scenes/DrawnSkia';
 import Pinned from './scenes/Pinned';
 import SoundButton from './scenes/SoundButton';
+import SceneMeanings, { meaningSources, quietInk, SCENE_ZOOM } from './scenes/SceneMeanings';
 import SceneWay from './scenes/SceneWay';
+import Veil from './scenes/Veil';
 import { drawnPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
 
 const SIDE = 44;
+const UNDER = 14;
 const BAR = 88;
 const BUTTONS = 66;
-const ZOOM = 1.2;
 const TURN = 14;
 const WORDS_ROOM = 0.44;
 
@@ -54,57 +54,29 @@ export const openDrawn = (scene: Scene) => openScene(scene.id);
 
 export function drawnSourceList(scene: Scene) {
   if (ofHadith(scene)) return sourcesOf([{ ...hadithBook(scene), at: num(scene.hadith) }]).map(source => ({ ...source, fit: [hadithPlace(scene)] }));
-  const meanings = scene.pages.flatMap(page => drawnMeanings(scene, page));
-  const book = (id: PlacedMeaning['says']['book']) => {
-    const held = meanings.filter(each => each.says.book === id);
-    return held.filter((each, i) => held.findIndex(other => other.id === each.id) === i);
-  };
   const [mushaf, ...books] = sourcesOf([
     { book: MUSHAF_BOOK, at: `${surahName(scene.surah)} ${drawnRange(scene)}` },
-    ...book('gharib').map(each => ({ book: GHARIB_BOOK, author: 'ابن قتيبة', edition: GHARIB_EDITION, at: `ص ${num(each.page)}`, url: gharibPage(each) })),
-    ...book('mufradat').map(each => ({ book: MUFRADAT_BOOK, author: 'الراغب الأصفهاني', edition: MUFRADAT_EDITION, at: `ص ${num(each.page)}` })),
+    ...meaningSources(scene.pages.flatMap(page => drawnMeanings(scene, page))),
   ]);
   return [{ ...mushaf, fit: [`سورة ${drawnName(scene)}`] }, ...books];
 }
 
-function Meaning({ meaning, page, onOpen }: { meaning: PlacedMeaning; page: DrawnPage; onOpen: () => void }) {
-  const ink = page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark;
-  return (
-    <TapRow onPress={onOpen} hint="يفتح معنى الكلمة وتفسير الآية"
-      style={{ flexWrap: 'wrap', alignItems: 'center', columnGap: 10 }}>
-      <QuranWord look={{ color: page.darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft }}>{meaning.phrase}</QuranWord>
-      <Preserved passage={meaning.says} quran={ink} selectable={false} style={{ color: ink, fontSize: 20, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
-    </TapRow>
-  );
-}
-
-const groundOf = (darkInk: boolean) => (darkInk ? DRAWN_ART.boxOnLight : DRAWN_ART.boxOnDark);
-
 function Sources({ sources, label, darkInk }: { sources: ReturnType<typeof sourcesOf>; label?: string; darkInk: boolean }) {
-  return <Shade fill={groundOf(darkInk)} style={{ paddingVertical: 4 }}><SourceLine sources={sources} label={label} palette={darkInk ? light : dark} /></Shade>;
+  return <SourceLine sources={sources} label={label} palette={{ ...(darkInk ? light : dark), muted: quietInk(darkInk) }} />;
 }
 
 function AyatWords({ scene, page, last, onOpen }: { scene: AyatScene; page: DrawnPage; last: boolean; onOpen: (at: AyahSheetOpen) => void }) {
   const keys = pageKeys(scene, page);
-  const soft = page.darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft;
-  const ground = groundOf(page.darkInk);
   const [mushaf, ...books] = last ? drawnSourceList(scene) : [];
   return (
     <View style={{ gap: 22 }}>
-      <AyahFlow menu={keys} color={page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark} center zoom={ZOOM} style={{ alignSelf: 'stretch' }}>
+      <AyahFlow menu={keys} color={page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark} center zoom={SCENE_ZOOM} style={{ alignSelf: 'stretch' }}>
         {pageAyat(scene, page).flatMap(({ key, skip, until, ends }) => [
           ...ayahMushafWords(key).slice(skip, until).map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: skip + i }}>{`${word} `}</AyahWords>),
           ...(ends ? [<AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>] : []),
         ])}
       </AyahFlow>
-      {page.meanings.length ? (
-        <Shade fill={ground} edge={soft} style={{ gap: 0, paddingBottom: 4 }}>
-          <Text style={{ color: soft, fontSize: 14, textAlign: 'right' }}>معاني الكلمات</Text>
-          {drawnMeanings(scene, page).map(meaning => (
-            <Meaning key={`${meaning.key}/${meaning.word}`} meaning={meaning} page={page} onOpen={() => onOpen({ key: meaning.key, part: 'meaning', word: meaning.word })} />
-          ))}
-        </Shade>
-      ) : null}
+      <SceneMeanings meanings={drawnMeanings(scene, page)} darkInk={page.darkInk} onOpen={onOpen} />
       {last ? <Sources sources={[...books, mushaf]} darkInk={page.darkInk} /> : null}
     </View>
   );
@@ -178,7 +150,8 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
           {names.map((each, i) => (
             <Pinned key={each} index={i} last={last} here={i === page} scroll={scroll} height={height}>
               {still ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} />}
-              <View style={{ paddingTop: insets.top + BAR, paddingHorizontal: SIDE }}>
+              <View style={{ paddingTop: insets.top + BAR, paddingHorizontal: SIDE, paddingBottom: UNDER }}>
+                <Veil tone={veilTone(pages[i])} palette={palette} />
                 {ofHadith(scene)
                   ? <HadithWords key={`${fontScale}/${height}`} scene={scene} page={scene.pages[i]} last={i === last} room={height * WORDS_ROOM - insets.top - BAR} />
                   : <AyatWords scene={scene} page={scene.pages[i]} last={i === last} onOpen={setSheet} />}
