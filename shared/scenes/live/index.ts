@@ -8,6 +8,11 @@ import { qafShots } from './qaf';
 import { qalamShots } from './qalam';
 import { qamarShots } from './qamar';
 import { shamsShots } from './shams';
+import { duhaShots } from './duha';
+import { farshShots } from './farsh';
+import { inshiqaqShots } from './inshiqaq';
+import { maeenShots } from './maeen';
+import { mahdShots } from './mahd';
 import { waqiahShots } from './waqiah';
 
 export { TINTS } from './pen';
@@ -21,6 +26,10 @@ export * as qaf from './qaf';
 export * as qalam from './qalam';
 export * as qamar from './qamar';
 export * as shams from './shams';
+export * as farsh from './farsh';
+export * as inshiqaq from './inshiqaq';
+export * as maeen from './maeen';
+export * as mahd from './mahd';
 
 export type { Shot } from './shots';
 export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
@@ -34,4 +43,9 @@ export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
   abasa: abasaShots,
   shams: shamsShots,
   adiyat: adiyatShots,
+  duha: duhaShots,
+  farsh: farshShots,
+  inshiqaq: inshiqaqShots,
+  maeen: maeenShots,
+  mahd: mahdShots,
 };

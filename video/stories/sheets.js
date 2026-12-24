@@ -25,9 +25,10 @@ function packedSheet(shot) {
   const drawn = LAYERS[shot]();
   const fresh = [];
   const layers = {};
-  for (const [name, { c, x, y }] of Object.entries(drawn)) {
+  for (const [name, { c, x, y, scale }] of Object.entries(drawn)) {
     if (!kept.has(c)) {
       const box = inkBox(c);
+      box.scale = scale ?? box.scale;
       const place = { sheet: shot, from: [0, 0, Math.ceil(box.w * box.scale), Math.ceil(box.h * box.scale)], box };
       kept.set(c, place);
       fresh.push([c, place]);

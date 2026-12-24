@@ -1,0 +1,53 @@
+{
+ "id": "mahd",
+ "surah": 43,
+ "pages": [
+  {
+   "from": 10,
+   "to": 10,
+   "start": 2.5,
+   "stop": 15.35,
+   "darkInk": true,
+   "meanings": []
+  },
+  {
+   "from": 11,
+   "to": 11,
+   "start": 16.95,
+   "stop": 30.35,
+   "darkInk": true,
+   "meanings": []
+  },
+  {
+   "from": 12,
+   "to": 12,
+   "start": 31.95,
+   "stop": 45.14,
+   "darkInk": true,
+   "meanings": []
+  },
+  {
+   "from": 13,
+   "to": 13,
+   "start": 45.14,
+   "stop": 69.38,
+   "darkInk": true,
+   "meanings": [
+    {
+     "ayah": 13,
+     "word": 19,
+     "phrase": "مُقۡرِنِينَ",
+     "meaning": "مطيقين"
+    }
+   ]
+  },
+  {
+   "from": 14,
+   "to": 14,
+   "start": 71.38,
+   "stop": 82.58,
+   "darkInk": false,
+   "meanings": []
+  }
+ ]
+}

@@ -128,14 +128,15 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
 
 test('a drawn scene opens from «مشاهد», turns to its pages, and a word\'s meaning opens the ayah\'s sheet', async ({ page }) => {
   const [scene] = DRAWN_SCENES;
-  const second = scene.pages[1], name = pageNames(scene)[1];
+  const at = scene.pages.findIndex((each, i) => i > 0 && each.meanings.length > 0);
+  const explained = scene.pages[at], name = pageNames(scene)[at];
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, '/scenes');
   await page.getByRole('link', { name: `افتح مشهد ${drawnName(scene)}` }).click();
   await expect(page).toHaveURL(/\/scene/);
   await page.getByRole('tab', { name, exact: true }).click();
   await expect(page.getByRole('tab', { name, exact: true })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('button', { name: second.meanings[0].meaning }).click();
+  await page.getByRole('button', { name: explained.meanings[0].meaning }).click();
   await expect(page.getByRole('tab', { name: 'المعنى' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tab', { name: 'التفسير' })).toBeVisible();
 });

@@ -8,6 +8,11 @@ import { qaf } from './qaf';
 import { qalam } from './qalam';
 import { qamar } from './qamar';
 import { shams } from './shams';
+import { duha } from './duha';
+import { farsh } from './farsh';
+import { inshiqaq } from './inshiqaq';
+import { maeen } from './maeen';
+import { mahd } from './mahd';
 import { waqiah } from './waqiah';
 
-export const DRAWN_ASSETS: Record<string, SceneAssets> = { qaf, qamar, waqiah, hashr, qalam, naba, naziat, abasa, shams, adiyat };
+export const DRAWN_ASSETS: Record<string, SceneAssets> = { mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat };

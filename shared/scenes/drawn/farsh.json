@@ -1,0 +1,50 @@
+{
+ "id": "farsh",
+ "surah": 51,
+ "pages": [
+  {
+   "from": 47,
+   "to": 47,
+   "start": 2.5,
+   "stop": 13.83,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 47,
+     "word": 2,
+     "phrase": "بِأَيۡيْدٖ",
+     "meaning": "بقوةٍ"
+    },
+    {
+     "ayah": 47,
+     "word": 4,
+     "phrase": "لَمُوسِعُونَ",
+     "meaning": "قادرون"
+    }
+   ]
+  },
+  {
+   "from": 48,
+   "to": 48,
+   "start": 15.83,
+   "stop": 25.93,
+   "darkInk": true,
+   "meanings": []
+  },
+  {
+   "from": 49,
+   "to": 49,
+   "start": 27.73,
+   "stop": 45.33,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 49,
+     "word": 4,
+     "phrase": "زَوۡجَيۡنِ",
+     "meaning": "ضِدَّين: ذكرًا وأنثى، وحلْوًا وحامضًا؛ وأشباهَ ذلك"
+    }
+   ]
+  }
+ ]
+}

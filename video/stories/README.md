@@ -82,7 +82,7 @@ A frame gets two clocks. `grown` is how far the page's picture has come, which t
 
 A page usually ends with an ayah number. One that does not is carried on by the next page, and `describe.mjs` writes at which word the ayah is cut (`until`, then `skip`).
 
-The app holds the sheets of the page being read and its two neighbours only, at most 51 MB by their pixel sizes. A layer that fills the canvas is packed at half size, and the rest at three quarters. So cut a sky to the canvas, and cut land that the next strip hides, both with `seenIn` (`pen.js`). A scene is 2 to 4 MB on disk with its sound.
+The app holds the sheets of the page being read and its two neighbours only, at most 51 MB by their pixel sizes. A layer that fills the canvas is packed at half size, and the rest at three quarters. A layer can ask for another size with `scale`, as `duha` does for its fine relief. So cut a sky to the canvas, and cut land that the next strip hides, both with `seenIn` (`pen.js`). A scene is 2 to 4 MB on disk with its sound.
 
 ## Rules
 
@@ -106,6 +106,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - A page may explain fewer words than the book's headword, as `maeen` does with «غَوۡرٗا» from «أَصْبَحَ مَاؤُكُمْ غَوْرًا», but it never splits a word from what changes its meaning. «وَمَا قَلَىٰ» is explained as «ما أبْغَضك», and dropping «ما» from either side reverses it. The test doesn't compare meanings with the book, so read each one beside it before filming.
 - `farsh` doesn't show the sky growing at al-Dhariyat 47, because Ibn Qutaybah explains «لموسعون» as «قادرون». Its sweet dates and sour lemons at 49 come from his «وحلْوًا وحامضًا».
 - `mahd` shows only the ship for al-Zukhruf 12, since no animals are drawn.
+- `duha` takes the meaning of «ضَآلّٗا» from al-Raghib, who explains this very ayah, because Ibn Qutaybah has no entry for it. Its last page names both books.
 - No people, no animals, no picture of the unseen, and the Prophet ﷺ is never drawn.
 - Each video has its own drawing style.
 - Text stays between y 230 and y 1490 and left of x 888, clear of the social apps' buttons.
