@@ -45,6 +45,7 @@ import { useSceneHeight } from './scenes/sceneHeight';
 
 const SIDE = 44;
 const BAR = 88;
+const BUTTONS = 66;
 const ZOOM = 1.2;
 const TURN = 14;
 const WORDS_ROOM = 0.5;
@@ -163,6 +164,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   });
   const name = drawnName(scene);
   const names = pageNames(scene);
+  const dotsTop = insets.top + BUTTONS;
   const palette = pages[page].darkInk ? light : dark;
   return (
     <ForcePalette value={palette}>
@@ -183,16 +185,16 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
             </Pinned>
           ))}
         </Animated.ScrollView>
+        <View style={{ position: 'absolute', left: 0, top: dotsTop, bottom: insets.bottom, justifyContent: 'center' }}>
+          <StepDots column room={height - dotsTop - insets.bottom} names={names} at={page} onPick={k => ref.current?.scrollTo({ y: k * height, animated: !still })}
+            palette={{ ...palette, highlight: pages[page].darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft }} />
+        </View>
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
           <View style={{ flex: 1 }} />
           <SceneWay links={drawnPageLinks(scene, page)} />
           {still ? null : <SoundButton of="المشهد" />}
           <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${name}`} onPress={() => shareDrawn(scene, palette)} />
-        </View>
-        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
-          <StepDots column names={names} at={page} onPick={k => ref.current?.scrollTo({ y: k * height, animated: !still })}
-            palette={{ ...palette, highlight: pages[page].darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft }} />
         </View>
         <AyahSheet open={sheet} onClose={() => setSheet(null)} palette={dark} />
       </View>
