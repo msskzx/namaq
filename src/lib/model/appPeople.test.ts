@@ -5,7 +5,7 @@ import { loadModel } from './load';
 import { loadStorePage } from '../history/sourceStore';
 import { locateSpanRecord } from './render';
 import { matchForm } from './span';
-import { nasabOf, nominativeName, shortName, VIRTUE_NOT_PRAISE_FILE, VIRTUE_SAHIH_FILE } from './appPeople';
+import { nasabOf, nominativeName, VIRTUE_NOT_PRAISE_FILE, VIRTUE_SAHIH_FILE } from './appPeople';
 import { PROPHET_NAME } from '@shared/tarajim';
 import { bareName } from '@shared/tarajimLine';
 
@@ -168,10 +168,9 @@ describe('the phone app people', () => {
     expect(nasabOf('الزُّبَيْرُ بنُ العَوَّامِ بنِ خُوَيْلِدِ بنِ عَبْدِ العُزَّى، القُرَشِيُّ')).toEqual(['الزُّبَيْرُ', 'العَوَّامِ', 'خُوَيْلِدِ', 'عَبْدِ العُزَّى']);
     expect(nasabOf('محمد بن عبد الله بن عبد المطلب واسم عبد المطلب شيبة, ابن هاشم واسمه عمرو, ابن عبد مناف واسمه المغيرة، ابن قصي'))
       .toEqual(['محمد', 'عبد الله', 'عبد المطلب', 'هاشم', 'عبد مناف', 'قصي']);
-    // A person with no catalog entry is named by the name and the father.
-    expect(shortName(nasabOf('عبد الله بن أبي طلحة زيد بن سهل'))).toBe('عبد الله بن أبي طلحة زيد');
-    expect(shortName(nasabOf('عبد الرحمن بن الحارث بن هشام'))).toBe('عبد الرحمن بن الحارث');
-    expect(shortName(nasabOf('صفية بنت شيبة بن عثمان'), 'FEMALE')).toBe('صفية بنت شيبة');
+    expect(nasabOf('عبد الله بن أبي طلحة زيد بن سهل')).toEqual(['عبد الله', 'أبي طلحة زيد', 'سهل']);
+    expect(nasabOf('عبد الرحمن بن الحارث بن هشام')).toEqual(['عبد الرحمن', 'الحارث', 'هشام']);
+    expect(nasabOf('صفية بنت شيبة بن عثمان')).toEqual(['صفية', 'شيبة', 'عثمان']);
     expect(nasabOf('أبو ثعلبة الخشني')).toEqual(['أبو ثعلبة']);
     // An aside between dashes is no name.
     expect(nasabOf('عبد الله بن سالم - وسالم هو الذي يقال له الحبلى، لعظم بطنه - بن غنم')).toEqual(['عبد الله', 'سالم', 'غنم']);
@@ -185,9 +184,9 @@ describe('the phone app people', () => {
     expect(nasabOf('سُلَيْمَانُ بنُ صُرَدٍ أَبُو مُطَرِّفٍ الخُزَاعِيُّ الكُوْفِيُّ')).toEqual(['سُلَيْمَانُ', 'صُرَدٍ']);
     expect(nasabOf('عَبْدُ اللهِ بنُ بُسْرِ بنِ أَبِي بُسْرٍ أَبُو صَفْوَانَ المَازِنِيُّ')).toEqual(['عَبْدُ اللهِ', 'بُسْرِ', 'أَبِي بُسْرٍ']);
     expect(nasabOf('علي بن أبي طالب واسم أبي طالب عبد مناف، ابن عبد المطلب')).toEqual(['علي', 'أبي طالب', 'عبد المطلب']);
-    expect(shortName(nasabOf('عَبْدُ اللهِ بنُ أَبِي أَوْفَى عَلْقَمَةَ بنِ خَالِدِ'))).toBe('عَبْدُ اللهِ بن أَبِي أَوْفَى عَلْقَمَةَ');
-    expect(shortName(nasabOf('المِقْدَامُ بنُ مَعْدِ يْكَرِبَ بنِ عَمْرِو'))).toBe('المِقْدَامُ بن مَعْدِ يْكَرِبَ');
-    expect(shortName(nasabOf('العِرْبَاضُ بنُ سَارِيَةَ السُّلَمِيُّ'))).toBe('العِرْبَاضُ بن سَارِيَةَ');
+    expect(nasabOf('عَبْدُ اللهِ بنُ أَبِي أَوْفَى عَلْقَمَةَ بنِ خَالِدِ')).toEqual(['عَبْدُ اللهِ', 'أَبِي أَوْفَى عَلْقَمَةَ', 'خَالِدِ']);
+    expect(nasabOf('المِقْدَامُ بنُ مَعْدِ يْكَرِبَ بنِ عَمْرِو')).toEqual(['المِقْدَامُ', 'مَعْدِ يْكَرِبَ', 'عَمْرِو']);
+    expect(nasabOf('العِرْبَاضُ بنُ سَارِيَةَ السُّلَمِيُّ')).toEqual(['العِرْبَاضُ', 'سَارِيَةَ']);
   });
 
   it('names another reading of a name in the nominative when the book prints it in the accusative', () => {

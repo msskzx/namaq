@@ -11,8 +11,10 @@ const STORY = {
   pages: { 0: page(8), 1: page(9), 2: page(10), 3: page(8) },
   shots: [{ n: 'world' }],
 };
-const SEA = 1340;
-const SCENES = {
+const SEA = LIVE.inshiqaq.SHORE;
+/** An inlay is two layers, one for each light. */
+const both = (name, l) => ({ [name]: placed(l.a, -l.px, -l.py), [`${name}Turned`]: placed(l.b, -l.px, -l.py) });
+const LAYERS = {
   world() {
     const ground = (() => {
         const x = cv(W, H),
@@ -151,7 +153,7 @@ const SCENES = {
       }),
       ONE = palm(1.05, 60, 3),
       TWO = palm(0.8, -38, 9),
-      R = 128,
+      R = LIVE.inshiqaq.FULL_MOON,
       FULL = inlay(300, 300, 150, 150, (x) => {
         const r = rng(6);
         for (let ring = 0; ring < 4; ring++) {
@@ -177,10 +179,6 @@ const SCENES = {
           for (const e of [-1, 1]) piece(x, [[0, 0], [Math.cos(q) * 34, Math.sin(q) * 34], [Math.cos(q + (e * Math.PI) / 4) * 9, Math.sin(q + (e * Math.PI) / 4) * 9]], e > 0 ? '#ffffff' : '#c9d3e6', 1);
         }
       }, 0.4),
-      STARS = (() => {
-        const r = rng(44);
-        return Array.from({ length: 150 }, () => [r() * W, 24 + r() * 1080, 0.14 + r() * r() * 0.55, r()]).filter(([a, b]) => (b < 180 || b > 810 || a > 930 || a < 60) && Math.hypot(a - 400, (b - 1020) * 0.75) > 190);
-      })(),
       tents = inlay(420, 200, 210, 170, (x) => {
         const r = rng(5);
         for (const [a, s] of [[-96, 1], [76, 0.76]]) {
@@ -197,83 +195,23 @@ const SCENES = {
         x.fillStyle = g;
         x.fillRect(0, 0, 600, 600);
         return x.c;
-      })(),
-      MASK = cv(300, 300);
-    const moon = (x, a, b, lit, light) => {
-      const m = MASK;
-      m.setTransform(1, 0, 0, 1, 0, 0);
-      m.clearRect(0, 0, 300, 300);
-      m.globalCompositeOperation = 'source-over';
-      m.save();
-      m.translate(150, 150);
-      m.rotate(0.42);
-      m.fillStyle = '#fff';
-      m.beginPath();
-      m.arc(0, 0, R, -Math.PI / 2, Math.PI / 2);
-      m.ellipse(0, 0, Math.abs(1 - 2 * lit) * R, R, 0, Math.PI / 2, -Math.PI / 2, lit < 0.5);
-      m.fill();
-      m.restore();
-      m.globalCompositeOperation = 'source-in';
-      m.drawImage(FULL.a, 0, 0);
-      m.globalCompositeOperation = 'source-atop';
-      m.globalAlpha = light;
-      m.drawImage(FULL.b, 0, 0);
-      m.globalAlpha = 1;
-      x.drawImage(m.c, a - 150, b - 150);
-    };
-    return (x, t, _, clock) => {
-      const P = STORY.P,
-        shade = ease((clock - P[1].a + 0.6) / 6),
-        full = ease((clock - P[2].a - 0.2) / 7.4),
-        out = ease((clock - P[1].a - 2) / 3),
-        L = 0.5 + 0.5 * Math.sin(clock * 0.5),
-        M = 0.5 + 0.5 * Math.sin(clock * 0.43 + 1.3),
-        z = 1 + 0.035 * ease(clock / STORY.END);
-      x.translate(540, 1300);
-      x.scale(z, z);
-      x.translate(-540, -1300);
-      x.drawImage(ground, 0, 0);
-      set(x, DUSK, 0, 0, L, 1 - shade);
-      STARS.forEach(([a, b, s, q], i) => {
-        const on = ease((clock - P[1].a - 0.4 - q * 5) / 1.6);
-        if (on > 0) set(x, star, a, b, 0.5 + 0.5 * Math.sin(clock * 0.9 + i), on * (0.7 + 0.3 * Math.sin(clock * (0.6 + q) + i)), s);
-      });
-      if (out > 0) {
-        const y = lerp(1060, 985, full);
-        x.globalAlpha = out * (0.25 + 0.75 * full);
-        x.drawImage(GLOW, 400 - 300, y - 300);
-        x.globalAlpha = out;
-        moon(x, 400, y, lerp(0.16, 1, full), M);
-        x.globalAlpha = 1;
-      }
-      set(x, FAR, 0, 0, M);
-      set(x, RED, Math.sin(clock * 0.4) * 5, 0, M, 1 - shade);
-      set(x, NIGHT, Math.sin(clock * 0.4) * 5, 0, M, shade);
-      if (full > 0) {
-        x.save();
-        x.beginPath();
-        x.rect(0, SEA + 8, W, 400);
-        x.clip();
-        x.globalAlpha = full * 0.5;
-        x.translate(400, SEA + 150);
-        x.scale(0.6 + 0.05 * Math.sin(clock), 1.5);
-        x.drawImage(GLOW, -300, -300);
-        x.globalAlpha = full * 0.5;
-        x.drawImage(GLOW, -300, -300);
-        x.restore();
-      }
-      const dark = shade * 0.4;
-      set(x, TWO.trunk, 905, 1640, L);
-      set(x, TWO.crown, 905 + TWO.top[0], 1640 + TWO.top[1], M, 1, 1, Math.sin(clock * 0.7 + 1) * 0.012);
-      set(x, LAND, 0, 0, L);
-      set(x, tents, 420, 1640, M);
-      set(x, ONE.trunk, 130, 1700, M);
-      set(x, ONE.crown, 130 + ONE.top[0], 1700 + ONE.top[1], L, 1, 1, Math.sin(clock * 0.6) * 0.012);
-      const g = x.createLinearGradient(0, 1100, 0, 1500);
-      g.addColorStop(0, 'rgba(10,10,28,0)');
-      g.addColorStop(1, `rgba(10,10,28,${dark})`);
-      x.fillStyle = g;
-      x.fillRect(-20, 1100, W + 40, H);
+      })();
+    return {
+      ground: placed(ground),
+      ...both('dusk', DUSK),
+      ...both('star', star),
+      glow: placed(GLOW, -300, -300),
+      ...both('moon', FULL),
+      ...both('far', FAR),
+      ...both('red', RED),
+      ...both('night', NIGHT),
+      ...both('smallTrunk', TWO.trunk),
+      ...both('smallCrown', TWO.crown),
+      ...both('land', LAND),
+      ...both('tents', tents),
+      ...both('trunk', ONE.trunk),
+      ...both('crown', ONE.crown),
     };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.inshiqaq);

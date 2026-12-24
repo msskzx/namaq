@@ -12,10 +12,11 @@ import { CountField, Names, PROSE_INSET, Readings, Refs } from '@/components/bat
 import { BattleHero } from '@/components/Hero';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import PictureTitle from '@/components/stories/PictureTitle';
+import { askedNow } from '@/lib/openOnce';
 import { useLinked } from '@/lib/linksOff';
 import { sentenceName } from '@/lib/tarajim';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
-import { openPlace, openStoryChapter } from '@/lib/ways';
+import { goTo, openPlace, openStoryChapter } from '@/lib/ways';
 import Button from '@/ui/Button';
 import { PassageMenu, PassageSave, PassageShare, ShareHead } from '@/ui/CardShare';
 import { HeightFold } from '@/ui/Fold';
@@ -146,12 +147,18 @@ function Ending({ battle, palette }: { battle: AppBattle; palette: Palette }) {
 export function BattleView({ battle, palette, page = false, brief = false }: { battle: AppBattle; palette: Palette; page?: boolean; brief?: boolean }) {
   const bleed = page ? PAGE_GUTTER : 0;
   const [first, ...rest] = battle.moments.map((moment, i) => <Scene key={`scene-${moment.title}`} battle={battle} moment={moment} n={i + 1} bleed={bleed} palette={palette} />);
+  const year = typeof battle.year?.value === 'number' ? battle.year.value : undefined;
   const { muslims, others, muslimsKilled, othersKilled } = battle.counts;
   return (
     <View style={{ gap: PART_GAP }}>
       <View style={{ gap: 18, ...(page ? { marginTop: -PAGE_GUTTER } : null) }}>
         <Opening battle={battle} bleed={bleed} palette={palette} />
-        {page && battle.place ? <View style={{ alignItems: 'flex-start', paddingHorizontal: PROSE_INSET }}><Button label="صفحة الموضع" Icon={FEATURE_ICON.place} onPress={() => openPlace(battle.place!.name)} /></View> : null}
+        {page && (battle.place || year) ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: PROSE_INSET }}>
+            {battle.place ? <Button label="صفحة الموضع" Icon={FEATURE_ICON.place} onPress={() => openPlace(battle.place!.name)} /> : null}
+            {year ? <Button label={`خريطة السنة ${num(year)}`} Icon={FEATURE_ICON.atlas} accessibilityLabel={`افتح السنة ${num(year)} على الخريطة`} onPress={() => goTo({ pathname: '/atlas', params: { year: String(year), ...askedNow() } })} /> : null}
+          </View>
+        ) : null}
         {page ? <BattleHero slug={battle.slug} palette={palette} /> : null}
       </View>
       {brief ? null : <>

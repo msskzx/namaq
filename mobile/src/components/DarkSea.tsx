@@ -29,6 +29,8 @@ import { ambience, LOOK, NIGHT_STEP } from './scenes/seaShots';
 import { useAmbience } from '@/lib/hooks/useAmbience';
 import { sceneSounds } from '@/lib/settings';
 import SoundButton from './scenes/SoundButton';
+import SceneWay from './scenes/SceneWay';
+import { DARK_SEA_LINKS } from '@shared/scenes/links';
 import SeaCover, { useSceneWords } from './scenes/SeaCover';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -218,6 +220,7 @@ export default function DarkSea() {
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : openPage('/scenes'))} />
             <View style={{ flex: 1 }} />
+            <SceneWay links={DARK_SEA_LINKS} />
             <SoundButton of="الريح والموج" />
             <IconButton name="شارك" Icon={Send} label={`شارك ${name}`} onPress={() => shareDarkSea(palette)} />
           </View>

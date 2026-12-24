@@ -1,0 +1,38 @@
+{
+ "id": "maeen",
+ "surah": 67,
+ "pages": [
+  {
+   "from": 30,
+   "to": 30,
+   "until": 6,
+   "start": 2.5,
+   "stop": 14.8,
+   "darkInk": true,
+   "meanings": [
+    {
+     "ayah": 30,
+     "word": 5,
+     "phrase": "غَوۡرٗا",
+     "meaning": "غائرًا"
+    }
+   ]
+  },
+  {
+   "from": 30,
+   "to": 30,
+   "skip": 6,
+   "start": 16.4,
+   "stop": 29.5,
+   "darkInk": true,
+   "meanings": [
+    {
+     "ayah": 30,
+     "word": 9,
+     "phrase": "مَّعِينِۭ",
+     "meaning": "ظاهر"
+    }
+   ]
+  }
+ ]
+}

@@ -41,10 +41,8 @@ export const layers = ['MAIN', 'NOTES'] as const;
 export const identificationStatuses = ['PROPOSED', 'DISPUTED', 'REJECTED'] as const;
 export const assertionStatuses = ['LEGACY', 'PROPOSED', 'DISPUTED', 'REJECTED'] as const;
 
-export type Genre = (typeof genres)[number];
 export type Voice = (typeof voices)[number];
 export type StatementRole = (typeof statementRoles)[number];
-export type BasisRole = (typeof basisRoles)[number];
 export type Predicate = (typeof predicates)[number];
 
 export const KIN_KINDS = ['IBN_AMM', 'BINT_AMM', 'IBN_AMMA', 'BINT_AMMA'] as const;
@@ -233,10 +231,8 @@ export type Statement = z.infer<typeof StatementSchema>;
 export type Mention = z.infer<typeof MentionSchema>;
 export type Identification = z.infer<typeof IdentificationSchema>;
 export type KinWord = z.infer<typeof KinWordSchema>;
-export type AssertionValue = z.infer<typeof AssertionValueSchema>;
 export type Assertion = z.infer<typeof AssertionSchema>;
 export type SharhLink = z.infer<typeof SharhLinkSchema>;
-export type EventLink = z.infer<typeof EventLinkSchema>;
 export type UnitFile = z.infer<typeof UnitFileSchema>;
 
 export interface WorkFolder {
