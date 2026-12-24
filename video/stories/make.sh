@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 story=$1 out=$(realpath -m "${2:-../out/$1.mp4}") parts=${PARTS:-4}
 frames=$PWD/../.work/$story
+(cd ../.. && npx vitest run --project unit video/stories/text.test.ts)
 rm -rf "$frames"
 mkdir -p "$frames" "$(dirname "$out")"
 

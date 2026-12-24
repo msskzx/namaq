@@ -79,7 +79,7 @@ function lay() {
     X.font = `${p.s}px ${p.f}`;
     const sp = X.measureText(' ').width,
       K = p.t
-        .replace(/ (?=[:ﷺ﵄﵁…])/g, ' ')
+        .replace(/ (?=[:ﷺ…])/g, ' ')
         .replace(/(رَسُول[\u064b-\u0652]*) (?=الل)/g, '$1 ')
         .split(' ')
         .map((k) => [k, X.measureText(k).width]);
