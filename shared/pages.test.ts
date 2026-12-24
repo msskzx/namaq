@@ -43,10 +43,11 @@ describe('one page list for app and website', () => {
     for (const page of PAGES.filter(each => each.only)) expect(page[page.only!.side === 'app' ? 'web' : 'app'] ?? [], page.id).toEqual([]);
   });
 
-  it('the website\'s menu has the app bar\'s five sections, in its order', () => {
+  it('the website\'s menu has the app bar\'s sections, in its order, with the quizzes still where the app now has the scenes', () => {
+    const websiteStillHas: Record<string, string> = { 'المشاهد': 'الاختبارات' };
     const bar = readFileSync(join(ROOT, 'mobile/src/ui/TabBar.tsx'), 'utf8');
     const buttons = [...bar.slice(bar.indexOf('const BUTTONS'), bar.indexOf('];', bar.indexOf('const BUTTONS'))).matchAll(/label: '([^']+)'/g)].map(match => match[1]);
     expect(buttons.length).toBeGreaterThan(0);
-    expect(NAV_SECTIONS.map(section => section.label.ar)).toEqual(buttons);
+    expect(NAV_SECTIONS.map(section => section.label.ar)).toEqual(buttons.map(label => websiteStillHas[label] ?? label));
   });
 });

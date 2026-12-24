@@ -1,6 +1,6 @@
 # زمن الفتح
 
-`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/startup.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/startup.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

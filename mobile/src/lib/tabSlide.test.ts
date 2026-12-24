@@ -55,17 +55,18 @@ describe('swiping between the main tabs (owner 2026-12-12)', () => {
     expect(swipesFrom('(home)', 'ayah')).toBe(false);
     expect(swipesFrom('(read)', 'read')).toBe(false);
     expect(swipesFrom('(library)', 'books')).toBe(false);
+    expect(swipesFrom('(quizzes)', 'quizzes')).toBe(false);
   });
 
   it('draws only the open tab, and its two neighbours while a finger drags', () => {
     const home = slotOf('(home)');
-    const all = ['(read)', '(library)', ...SWIPE_ORDER].map(slotOf);
+    const all = ['(read)', '(library)', '(quizzes)', ...SWIPE_ORDER].map(slotOf);
     expect(all.filter(slot => shownWhile(home, slot, 0))).toEqual([home]);
     expect(all.filter(slot => shownWhile(home, slot, FAR)).sort()).toEqual([slotOf('(hadith)'), home, slotOf('(tarajim)')].sort());
   });
 
   it('gets ready before a drag exactly the tabs a swipe can bring in, so none slides in empty', () => {
-    for (const tab of ['(read)', '(library)', ...SWIPE_ORDER]) {
+    for (const tab of ['(read)', '(library)', '(quizzes)', ...SWIPE_ORDER]) {
       const from = slotOf(tab);
       const reachable = [WIDTH, -WIDTH].map(dx => settleOn(from, dx, 0, WIDTH)).filter(to => to !== from).map(to => SWIPE_ORDER[to]);
       expect(besideSlot(from).sort()).toEqual(reachable.sort());

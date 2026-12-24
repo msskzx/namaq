@@ -171,7 +171,7 @@ export async function onScreen(page: Page, target: Locator): Promise<number[]> {
 }
 
 /** The tab bar at the bottom (mobile/src/ui/TabBar.tsx). */
-export const tab = (page: Page, name: 'القرآن' | 'الحديث' | 'الرئيسية' | 'التراجم' | 'الاختبارات') => page.getByRole('tab', { name, exact: true });
+export const tab = (page: Page, name: 'القرآن' | 'الحديث' | 'الرئيسية' | 'التراجم' | 'المشاهد') => page.getByRole('tab', { name, exact: true });
 
 /**
  * Reciting hides the mushaf's top bar and the tab bar, whichever way it began (guard proposal 18; Reader.tsx hides them in

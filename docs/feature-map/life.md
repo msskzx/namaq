@@ -1,6 +1,6 @@
 # حياتهم جنبًا إلى جنب
 
-`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/life.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
