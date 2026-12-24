@@ -86,7 +86,7 @@ function ChapterGroup({ chapter, items, wide, slugs, show, palette }: { chapter:
   const battle = CHAPTER_BATTLE[chapter];
   return (
     <PictureCard way={named?.item.open ? itemWay(named.item.open) : battle ? battleWay(battle) : chapterWay(storyChapterOf(chapter)!)} picture={<ChapterScene chapter={chapter} />}
-      label={named ? lifeLabel(named.item) : chapter} line={named && aboutPeople(named, slugs)} onHold={named && (() => show(named.item))} palette={palette} width={wide ? '100%' : HALF}>
+      label={named ? lifeLabel(named.item) : chapter} line={named && aboutPeople(named, slugs)} onHold={named && (() => show(named.item))} palette={palette} width={wide ? '100%' : HALF} fill={false}>
       {rows.length > 0 && rows.map(each => <ItemRow key={each.item.key} item={each.item} line={aboutPeople(each, slugs)} show={show} palette={palette} />)}
     </PictureCard>
   );
