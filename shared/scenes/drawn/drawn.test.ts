@@ -1,3 +1,4 @@
+import { hadithRoutes } from '../../../mobile/src/lib/drawnHadith';
 import { expect, test } from 'vitest';
 import hafs from '../../../data/quran/hafsData_v18.json';
 import { bookText } from '../../bookText';
@@ -18,8 +19,8 @@ test('every scene shows the words of its ayat or its hadith once, whole and in o
     expect(shown, scene.id).toEqual(ayat.flatMap(key => [...wordsOf(key).slice(0, -1), key]));
   }
   for (const scene of HADITH_SCENES) {
-    const { text, words } = hadithWords(scene);
-    const shown = scene.pages.flatMap(page => bookText(hadithPassage(scene, page).text).split(/\s+/));
+    const { text, words } = hadithWords(scene, hadithRoutes);
+    const shown = scene.pages.flatMap(page => bookText(hadithPassage(scene, page, hadithRoutes).text).split(/\s+/));
     expect(shown, scene.id).toEqual(text.trim().split(/\s+/).slice(0, scene.whole ? undefined : shown.length));
     expect(shown.length === words.length, scene.id).toBe(scene.whole);
     expect(shown.at(-1), scene.id).toMatch(/[.»]$/);

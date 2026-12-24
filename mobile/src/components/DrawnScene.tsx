@@ -25,6 +25,7 @@ import StepDots from '@/ui/StepDots';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import { ayahMushafWords } from '@/lib/mushaf';
+import { hadithRoutes } from '@/lib/drawnHadith';
 import { useSceneSound } from '@/lib/hooks/useSceneSound';
 import { sceneSounds } from '@/lib/settings';
 import { shareCard } from '@/lib/shareImage';
@@ -113,7 +114,7 @@ function HadithWords({ scene, page, last, room }: { scene: HadithScene; page: Ha
   return (
     <View style={{ gap: 14 }}>
       <View onLayout={({ nativeEvent: { layout } }) => { if (layout.height > room) setSize(size * Math.sqrt(room / layout.height) * 0.98); }}>
-        <Preserved passage={hadithPassage(scene, page)} quran={ink} selectable={false} style={{ color: ink, fontSize: size, lineHeight: size * 1.8, textAlign: 'right', writingDirection: 'rtl' }} />
+        <Preserved passage={hadithPassage(scene, page, hadithRoutes)} quran={ink} selectable={false} style={{ color: ink, fontSize: size, lineHeight: size * 1.8, textAlign: 'right', writingDirection: 'rtl' }} />
         {last && !scene.whole ? <Text accessible={false} style={{ color: ink, fontSize: size, textAlign: 'right' }}>…</Text> : null}
       </View>
       {last ? <Sources sources={drawnSourceList(scene)} label={hadithPlace(scene)} darkInk={page.darkInk} /> : null}

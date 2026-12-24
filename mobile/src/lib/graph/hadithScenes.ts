@@ -50,5 +50,5 @@ export function graphHadithScenes(db: ReportLookup, entries: FortyEntry[]) {
     return { book, n, ...sliceSceneText(source, text) };
   }
 
-  return { rahman, umar, caliph, whole: reports };
+  return { rahman, umar, caliph };
 }
