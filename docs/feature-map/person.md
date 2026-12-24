@@ -29,6 +29,7 @@ flowchart RL
 - [مادة المعجم](lexicon-entry.md)
 - [القصة](story.md)
 - [الغزوة](battle.md)
+- [المشهد](scene.md)
 - [كل التراجم](people.md)
 - [صفحة الموضع](place.md)
 - [البحث](search.md)
@@ -57,10 +58,12 @@ flowchart RL
 |  | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/PersonView.tsx:477](../../mobile/src/components/PersonView.tsx#L477) |
 |  | (onPress) | [الغزوة](battle.md) | [components/PersonView.tsx:479](../../mobile/src/components/PersonView.tsx#L479) |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:49](../../mobile/src/components/SahihSaying.tsx#L49) |
+| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
+| `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:15](../../mobile/src/components/scenes/SceneLinkCard.tsx#L15) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
 | `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:24](../../mobile/src/components/tarajim/NameChips.tsx#L24) |
-| `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:23](../../mobile/src/screens/person.tsx#L23) |
-|  | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:29](../../mobile/src/screens/person.tsx#L29) |
+| `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:25](../../mobile/src/screens/person.tsx#L25) |
+|  | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:31](../../mobile/src/screens/person.tsx#L31) |
 
 ## Sheets
 

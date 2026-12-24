@@ -1,6 +1,6 @@
 import { dimmed, ease, type Frame, type Rgb } from './pen';
 
-export type Shot = { frame: Frame; sheets: readonly string[]; length: number; picture: number; begin: number };
+export type Shot = { frame: Frame; sheets: readonly string[]; length: number; picture: number; begin: number; below?: boolean };
 
 export const startsOf = (lengths: readonly number[]) => lengths.map((_, i) => lengths.slice(0, i).reduce((sum, length) => sum + length, 0));
 

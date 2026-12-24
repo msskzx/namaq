@@ -17,10 +17,11 @@ class Snd:
         s.o = np.zeros((s.n, 2))
 
     def band(s, lo, hi, tilt=1.0):
-        F = np.fft.rfft(s.r.standard_normal(s.n))
-        f = np.fft.rfftfreq(s.n, 1 / s.sr)
+        n = -(-s.n // s.sr) * s.sr
+        F = np.fft.rfft(s.r.standard_normal(n))
+        f = np.fft.rfftfreq(n, 1 / s.sr)
         g = 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4) / np.maximum(f, 30) ** (tilt / 2)
-        y = np.fft.irfft(F * g, s.n)
+        y = np.fft.irfft(F * g, n)[: s.n]
         return y / y.std()
 
     def env(s, p):

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { AYAT, HADITH, STOPS_EARLY } from './texts.mjs';
+import { AYAT, HADITH, SIYAR, STOPS_EARLY } from './texts.mjs';
 
 const [story, film] = process.argv.slice(2);
 const { stops, texts, meanings, darkInk, veils, title, isnad } = JSON.parse(fs.readFileSync(film, 'utf8'));
@@ -53,17 +53,19 @@ function ayat([surah, first]) {
   return { surah, pages };
 }
 
-function hadith([book, number]) {
+function told({ first = 0, ...source }) {
   const early = STOPS_EARLY.includes(story);
-  let from = 0;
+  let from = first;
   const pages = texts.map((text, i) => {
     const until = from + (early && i === texts.length - 1 ? text.replace(/\s*…»$/, '') : text).split(/\s+/).filter(Boolean).length;
     const page = { words: [from, until], isnad: i < isnad, ...timed[i], darkInk: darkInk[i], veil: veils[i] };
     from = until;
     return page;
   });
-  return { title, book, hadith: number, whole: !early, pages };
+  return { title, ...source, whole: !early, pages };
 }
 
+const report = () => (SIYAR[story] ? { book: 'siyar', ...SIYAR[story] } : { book: HADITH[story][0], hadith: HADITH[story][1] });
+
 fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, `${JSON.stringify({ id: story, ...(AYAT[story] ? ayat(AYAT[story]) : hadith(HADITH[story])) }, null, 1)}\n`);
+fs.writeFileSync(out, `${JSON.stringify({ id: story, ...(AYAT[story] ? ayat(AYAT[story]) : told(report())) }, null, 1)}\n`);
