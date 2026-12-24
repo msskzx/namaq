@@ -11,6 +11,7 @@ The owner chose «every link pushes in your tab». A link opens its page on top 
 - The mushaf tab stays as the reader's own reading. Its saved place (`reader-place`) moves only there.
 - A mushaf opened from a link is a pushed page, `mushaf`, at the given ayah. It does not move the saved place. Its long-press tools push on top of it, and back returns to the same mushaf page.
 - Two kinds of mushaf link (owner's defaults, 2026-12-03). **Show this ayah** («في المصحف», a search hit, a topic row, a book's ayah) pushes the mushaf in the open tab. **Start reading or reciting** (continue reading, «سمّع», a juz, review of forgotten ayat) still switches to the mushaf tab, since that is the reader's own place.
+- A scene («مشاهد») is a page of the open tab with the bar hidden (`HIDES_BAR`), so a page opened inside it goes back to it (2026-12-24). It used to cover the tabs, and a link had to close it first.
 - A hub link keeps the target tab's own history, as a tap on its bar button does.
 - Inside the mushaf tab, a «في المصحف» link pushes a second mushaf on top. Back returns to the page you were reading.
 - The topics view's rows on the ayah page open the pushed mushaf at the section's first ayah. In the mushaf's topics sheet, rows still turn the page.
