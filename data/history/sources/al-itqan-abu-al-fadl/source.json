@@ -1,0 +1,18 @@
+{
+  "slug": "al-itqan-abu-al-fadl",
+  "title": "الإتقان في علوم القرآن",
+  "author": "جلال الدين السيوطي",
+  "editor": "محمد أبو الفضل إبراهيم",
+  "publisher": "الهيئة المصرية العامة للكتاب",
+  "publicationYear": "1394/1974",
+  "digitalHost": "turath.io (المكتبة الشاملة 11728)",
+  "url": "https://shamela.ws/book/11728",
+  "notes": "Pages are the author's text only, from the pinned turath.io export of Shamela 11728 (turath-11728 in data/inputs.lock.json), with the HTML tags taken out and one blank line between paragraphs. The export carries no footnotes on these pages. Only the pages a unit cites are stored.",
+  "volumes": [
+    {
+      "number": 1,
+      "firstPrintedPage": 73,
+      "lastPrintedPage": 81
+    }
+  ]
+}

@@ -26,11 +26,21 @@ export const fates = ['KILLED_IN', 'INJURED_IN', 'CAPTURED_IN'] as const;
 export const isFate = (predicate: string): predicate is (typeof fates)[number] => (fates as readonly string[]).includes(predicate);
 export const ofBattle = (predicate: string) => predicate === 'PARTICIPATED_IN' || predicate === 'ABSENT_FROM' || isFate(predicate);
 
-/** A tie from a person or a place to a place. An event has its own, `event.place`. */
+const definitionOf = (predicate: string) =>
+  Object.hasOwn(predicateMetadata, predicate) ? predicateMetadata[predicate as Predicate] : undefined;
+
+/** A tie from a person or a place to a place. An event has its own, `event.place`, and an ayah its own, `REVEALED_AT`. */
 export const isPlaceTie = (predicate: string) => {
-  const definition = Object.hasOwn(predicateMetadata, predicate) ? predicateMetadata[predicate as Predicate] : undefined;
+  const definition = definitionOf(predicate);
   const [from, to]: readonly (readonly string[])[] = [definition?.from ?? [], definition?.to ?? []];
-  return to.includes('PLACE') && !from.includes('EVENT');
+  return to.includes('PLACE') && !from.includes('EVENT') && !from.includes('AYAH');
+};
+
+/** A tie from an ayah a passage quotes to a place or an event the passage names. */
+export const isAyahTie = (predicate: string) => {
+  const definition = definitionOf(predicate);
+  const from: readonly string[] = definition?.from ?? [];
+  return from.includes('AYAH') && definition?.shape === 'object';
 };
 
 export const officeKinds = ['caliph', 'amir'] as const;
@@ -155,6 +165,8 @@ export const IdentificationSchema = z.strictObject({
   agent: z.string().optional(),
   event: z.string().optional(),
   place: z.string().optional(),
+  /** The ayah the words quote, `5:3`, or the ayat they run over, `2:285-286`. */
+  ayat: z.string().optional(),
   basis: z.array(z.strictObject({ span: z.string(), role: z.enum(basisRoles) })),
   status: z.enum(identificationStatuses),
 });

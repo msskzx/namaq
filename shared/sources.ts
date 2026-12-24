@@ -289,7 +289,7 @@ export const SOURCES: Source[] = [
     link: shamela(1388), licence: PUBLIC_DOMAIN, uses: [USE.order],
   },
   {
-    id: 'itqan', group: 'books', files: ['shared/data/quran/itqanBalagha.js', 'shared/data/quran/itqanBalagha.d.ts', 'data/books/itqan.json'],
+    id: 'itqan', group: 'books', files: ['shared/data/quran/itqanBalagha.js', 'shared/data/quran/itqanBalagha.d.ts', 'data/books/itqan.json', 'data/works/al-itqan/', 'data/history/sources/al-itqan-abu-al-fadl/'],
     title: { ar: 'الإتقان في علوم القرآن', en: 'al-Itqan fi ‘Ulum al-Quran' }, author: { ar: 'جلال الدين السيوطي', en: 'al-Suyuti' },
     edition: 'تحقيق محمد أبو الفضل إبراهيم، الهيئة المصرية العامة للكتاب، ١٣٩٤هـ/١٩٧٤م، ٤ أجزاء', link: shamela(11728), licence: PUBLIC_DOMAIN, uses: [USE.openings, USE.iltifat, USE.oaths, USE.balagha, USE.balaghaQuiz, USE.balaghaTerms],
   },

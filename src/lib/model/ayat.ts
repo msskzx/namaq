@@ -1,0 +1,10 @@
+import surahs from '@shared/data/quran/surahs.json';
+
+/** The ayat of `5:3` or `2:285-286`, each as surah:ayah. Undefined when the mushaf has no such ayat. */
+export function ayatIn(range: string) {
+  const [, surah, first, last = first] = /^([1-9]\d*):([1-9]\d*)(?:-([1-9]\d*))?$/.exec(range) ?? [];
+  const [from, to] = [Number(first), Number(last)];
+  const count = surahs[Number(surah) - 1]?.numberOfAyat ?? 0;
+  if (!surah || to > count || (range.includes('-') ? to <= from : to < from)) return undefined;
+  return Array.from({ length: to - from + 1 }, (_, i) => `${surah}:${from + i}`);
+}

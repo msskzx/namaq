@@ -133,5 +133,47 @@
     "qualifiers": [
       "locus"
     ]
+  },
+  {
+    "id": "REVEALED_AT",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "نزلت في",
+    "definition": "The source names the place where the ayah came down",
+    "adr": "0043",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 79,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "AYAH"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "REVEALED_DURING",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "نزلت أثناء",
+    "definition": "The source says the ayah came down during this event, not that it is about it",
+    "adr": "0043",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 80,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "AYAH"
+    ],
+    "to": [
+      "EVENT"
+    ],
+    "qualifiers": []
   }
 ]
