@@ -1,0 +1,111 @@
+{
+ "id": "falak",
+ "surah": 36,
+ "pages": [
+  {
+   "from": 33,
+   "to": 33,
+   "start": 2.5,
+   "stop": 16.9,
+   "darkInk": true,
+   "meanings": []
+  },
+  {
+   "from": 34,
+   "to": 34,
+   "start": 18.1,
+   "stop": 29.64,
+   "darkInk": true,
+   "meanings": []
+  },
+  {
+   "from": 35,
+   "to": 35,
+   "start": 30.84,
+   "stop": 41.03,
+   "darkInk": true,
+   "meanings": []
+  },
+  {
+   "from": 36,
+   "to": 36,
+   "start": 42.23,
+   "stop": 58.81,
+   "darkInk": true,
+   "meanings": [
+    {
+     "ayah": 36,
+     "word": 3,
+     "phrase": "ٱلۡأَزۡوَٰجَ كُلَّهَا",
+     "meaning": "الأَجناسَ كلَّها"
+    }
+   ]
+  },
+  {
+   "from": 37,
+   "to": 37,
+   "start": 60.01,
+   "stop": 72.3,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 37,
+     "word": 8,
+     "phrase": "مُّظۡلِمُونَ",
+     "meaning": "داخلون في الظلام"
+    }
+   ]
+  },
+  {
+   "from": 38,
+   "to": 38,
+   "start": 73.5,
+   "stop": 87.53,
+   "darkInk": true,
+   "meanings": [
+    {
+     "ayah": 38,
+     "word": 2,
+     "phrase": "لِمُسۡتَقَرّٖ لَّهَاۚ",
+     "meaning": "موضعٍ تنتهي إليهُ فلا تُجَاوزُه؛ ثم ترجع"
+    }
+   ]
+  },
+  {
+   "from": 39,
+   "to": 39,
+   "start": 88.83,
+   "stop": 103.75,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 39,
+     "word": 5,
+     "phrase": "كَٱلۡعُرۡجُونِ",
+     "meaning": "عُودُ الكِبَاسَةِ"
+    },
+    {
+     "ayah": 39,
+     "word": 6,
+     "phrase": "ٱلۡقَدِيمِ",
+     "meaning": "الذي قد أتى عليه حَوْلٌ فاستَقْوَس ودَقَّ"
+    }
+   ]
+  },
+  {
+   "from": 40,
+   "to": 40,
+   "start": 105.05,
+   "stop": 124.74,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 40,
+     "word": 14,
+     "phrase": "يَسۡبَحُونَ",
+     "meaning": "يَجْرُون"
+    }
+   ]
+  }
+ ]
+}

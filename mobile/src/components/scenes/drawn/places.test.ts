@@ -5,15 +5,24 @@ import type { Pen } from '@shared/scenes/live/pen';
 import type { Places } from '../drawnPen';
 import abasa from './abasa.places.json';
 import adiyat from './adiyat.places.json';
+import falak from './falak.places.json';
+import falaq from './falaq.places.json';
+import habbah from './habbah.places.json';
 import hashr from './hashr.places.json';
+import ibrahim from './ibrahim.places.json';
 import naba from './naba.places.json';
 import naziat from './naziat.places.json';
 import qaf from './qaf.places.json';
 import qalam from './qalam.places.json';
+import rabwah from './rabwah.places.json';
+import saba from './saba.places.json';
+import sahab from './sahab.places.json';
 import shams from './shams.places.json';
+import wadi from './wadi.places.json';
 import waqiah from './waqiah.places.json';
+import zill from './zill.places.json';
 
-const PLACES = { abasa, adiyat, hashr, naba, naziat, qaf, qalam, shams, waqiah } as unknown as Record<string, Places[]>;
+const PLACES = { abasa, adiyat, hashr, naba, naziat, qaf, qalam, shams, waqiah, habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak } as unknown as Record<string, Places[]>;
 const MOMENTS = [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1];
 
 test.each(DRAWN_SCENES.map(({ id, pages }) => ({ id, pages })))('$id: every page has its picture, and each piece of a picture is drawn, from a sheet the page loads', ({ id, pages }) => {

@@ -23,6 +23,7 @@ const STORY = {
     { n: 'orbits', from: [7, -0.5], fade: 1.3 },
   ],
 };
+const { KINDS, SPIN, RINGS } = LIVE.falak;
 const fin = (x, fn) => {
   x.save();
   fn();
@@ -154,15 +155,6 @@ const flower = (kind, cx, foot, tall, seed) =>
       coil(x, ...head, round(16), '#ffd98f', { w: 4 });
     }
   });
-const KINDS = [
-  [1, 130, 1870, 520, 3],
-  [0, 300, 1880, 690, 4],
-  [2, 455, 1870, 440, 5],
-  [4, 610, 1880, 760, 6],
-  [3, 770, 1870, 560, 7],
-  [6, 930, 1880, 700, 8],
-  [5, 1030, 1870, 420, 9],
-];
 const stars = (count, seed, low, { from = 700, clear = [] } = {}) =>
   layerOf((x) => {
     const r = rng(seed);
@@ -209,13 +201,8 @@ const moonAt = (x, cx, cy, r, phase, q = 0) => {
 };
 const PHASES = Array.from({ length: 9 }, (_, i) => {
   const a = Math.PI * (0.06 + (0.88 * i) / 8);
-  return [540 + Math.cos(a) * 430, 1290 - Math.sin(a) * 340, 46 + 16 * Math.sin(a), 0.07 + (0.86 * i) / 8];
+  return [540 + Math.cos(a) * 360, 1370 - Math.sin(a) * 340, 42 + 12 * Math.sin(a), 0.07 + (0.86 * i) / 8];
 });
-const SPIN = [540, 1420],
-  RINGS = [
-    345,
-    218,
-  ];
 const LAYERS = {
   ground() {
     return {
@@ -342,7 +329,7 @@ const LAYERS = {
       path: layerOf((x) => {
         for (let i = 0; i < 30; i++) {
           const a = Math.PI * (0.02 + (0.96 * i) / 29);
-          coil(x, 540 + Math.cos(a) * 400, 1540 - Math.sin(a) * 560, round(9), '#c9793f', { w: 3 });
+          coil(x, 540 + Math.cos(a) * 400, 1540 - Math.sin(a) * 510, round(9), '#c9793f', { w: 3 });
         }
       }),
       sun: sunDisc(540, 1540, 118),
@@ -357,13 +344,13 @@ const LAYERS = {
   moon() {
     return {
       sky: card([[0, '#0d1535'], [0.6, '#18244d'], [1, '#2a3664']], 8),
-      stars: stars(44, 16, 1860, { from: 930, clear: [...PHASES, [330, 1480, 165], [830, 1480, 190]] }),
+      stars: stars(44, 16, 1860, { from: 930, clear: [...PHASES, [330, 1550, 165], [830, 1550, 190]] }),
       ...Object.fromEntries(PHASES.map(([a, b, r, p], i) => [`m${i}`, layerOf((x) => moonAt(x, a, b, r, p, p < 0.5 ? 0.35 : -0.35))])),
-      big: layerOf((x) => moonAt(x, 330, 1480, 165, 0.925, -0.35)),
+      big: layerOf((x) => moonAt(x, 330, 1550, 165, 0.925, -0.35)),
       stalk: layerOf((x) => {
         const bow = (k) => Array.from({ length: 40 }, (_, i) => {
           const a = -0.35 + Math.PI / 2 + 0.12 + (i / 39) * (Math.PI - 0.24);
-          return [830 + Math.cos(a) * (165 + k), 1480 + Math.sin(a) * (165 + k)];
+          return [830 + Math.cos(a) * (165 + k), 1550 + Math.sin(a) * (165 + k)];
         });
         [-9, 0, 9].forEach((k, i) => strip(x, bow(k), ['#a9743c', '#d9a65a', '#8a5a2e'][i], 9));
         const [a, b] = bow(0)[0];
@@ -384,81 +371,4 @@ const LAYERS = {
     };
   },
 };
-const FRAMES = {
-  ground(pen, { clock, grown, wind }) {
-    pen.layer('sky');
-    pen.layer('dead');
-    pen.layer('green', ease((grown - 2.6) / 4));
-    for (let i = 0; i < 9; i++) {
-      const up = ease((grown - 4.2 - ((i * 5) % 9) * 0.3) / 3);
-      if (up > 0) pen.within(70 + i * 118, 1700 + (i % 2) * 130, 0.3 + up * 0.7, up, Math.sin(clock * 0.8 + i) * 0.02 - wind * 0.4, () => pen.layer(`w${i}`));
-    }
-  },
-  garden(pen, { clock, grown, wind }) {
-    pen.layer('sky');
-    pen.layer('land');
-    const sway = Math.sin(clock * 0.6) * 0.012 - wind * 0.25;
-    [
-      ['p0', 230, 1500, 0.2],
-      ['p1', 850, 1540, 0.9],
-      ['vine', 540, 1610, 1.7],
-    ].forEach(([name, a, b, late], i) => {
-      const up = ease((grown - late) / 3);
-      pen.within(a, b, 0.4 + up * 0.6, up, i === 2 ? 0 : sway, () => pen.layer(name));
-    });
-    const flow = ease((grown - 4) / 3);
-    pen.layer('w0', flow, Math.sin(clock * 0.7) * 26 + wind * 120, 26 * (1 - flow) + Math.sin(clock) * 4);
-    pen.layer('w1', flow, -Math.sin(clock * 0.6 + 1) * 26 + wind * 160, 40 * (1 - flow) + Math.sin(clock * 0.9 + 2) * 4);
-    pen.layer('bank');
-  },
-  fruit(pen, { clock, grown, wind }) {
-    pen.layer('sky');
-    pen.layer('branch');
-    pen.within(330, 900, 1, 1, Math.sin(clock * 0.7) * 0.02 - wind * 0.4, () => [2, 1, 0].forEach((k) => pen.layer(`g${k}`, ease((grown - 0.3 - k * 1.1) / 1.8))));
-    pen.within(790, 900, 1, 1, Math.sin(clock * 0.6 + 1) * 0.02 - wind * 0.4, () => [0, 1, 2].forEach((k) => pen.layer(`d${k}`, ease((grown - 0.8 - k * 1.1) / 1.8))));
-    pen.layer('leaves');
-  },
-  kinds(pen, { clock, grown, wind }) {
-    pen.layer('sky');
-    KINDS.forEach(([, cx, foot], i) => {
-      const up = ease((grown - 0.2 - ((i * 3) % 7) * 0.7) / 2.8);
-      if (up > 0) pen.within(cx, foot, 0.3 + up * 0.7, up, Math.sin(clock * 0.7 + i * 1.3) * 0.022 - wind * 0.4, () => pen.layer(`k${i}`));
-    });
-    pen.layer('land');
-  },
-  night(pen, { clock, grown }) {
-    const away = ease((grown - 1.4) / 6.4) * 1230;
-    pen.layer('sky');
-    pen.layer('stars', 0.8 + 0.2 * Math.sin(clock * 0.8));
-    pen.layer('dark');
-    pen.layer('day', 1, -away);
-    pen.layer('edge', cl(away / 40), 1080 - away - 30);
-  },
-  sun(pen, { grown }) {
-    const a = Math.PI * (0.2 + 0.72 * ease(grown / 11));
-    pen.layer('sky');
-    pen.layer('path');
-    pen.glow(540 + Math.cos(a) * 400, 1540 - Math.sin(a) * 560, 420, [[255, 226, 150], [255, 200, 120], [240, 160, 90]], [0.5, 0.18, 0], [0, 0.45, 1]);
-    pen.layer('sun', 1, Math.cos(a) * 400, -Math.sin(a) * 560);
-    pen.layer('land');
-  },
-  moon(pen, { clock, grown }) {
-    pen.layer('sky');
-    pen.layer('stars', 0.75 + 0.25 * Math.sin(clock * 0.8));
-    PHASES.forEach((_, i) => pen.layer(`m${i}`, ease((grown - 0.3 - i * 0.6) / 1)));
-    pen.layer('big', ease((grown - 5.8) / 1.6));
-    pen.layer('stalk', ease((grown - 7) / 1.8));
-  },
-  orbits(pen, { clock, grown }) {
-    pen.layer('sky');
-    pen.layer('stars', 0.75 + 0.25 * Math.sin(clock * 0.8));
-    pen.layer('rings');
-    const s = 3.1 - grown * 0.12,
-      m = 2.2 - grown * 0.2,
-      [big, small] = RINGS;
-    pen.glow(SPIN[0] + Math.cos(s) * (big + 6), SPIN[1] + Math.sin(s) * (big + 6), 300, [[255, 214, 130], [240, 170, 90], [200, 120, 80]], [0.45, 0.15, 0], [0, 0.45, 1]);
-    pen.layer('sun', 1, Math.cos(s) * (big + 6), Math.sin(s) * (big + 6));
-    pen.layer('moon', 1, Math.cos(m) * (small + 6), Math.sin(m) * (small + 6));
-  },
-};
-const SCENES = live(LAYERS, FRAMES);
+const SCENES = live(LAYERS, LIVE.falak.frames);
