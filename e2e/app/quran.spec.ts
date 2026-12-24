@@ -237,6 +237,8 @@ test('the mutashabih tab opens on its index by surah; a row opens its card, whic
 });
 
 test.describe('branches', () => {
+  // The first-visit hint lies over the chips under a full-height tree, and closes by itself after a while.
+  test.use({ seed: { 'hints-seen': ['branches'] } });
   // These tests are about the tree. Every card opens as its matrix (no setting picks the tree since 2026-11-23), so each
   // test switches the open card to its tree with the card's own button.
   const showTree = async (page: Page) => {
@@ -379,8 +381,6 @@ test.describe('branches', () => {
     await search(page, 'إن المتقين في');
     const save = page.getByRole('button', { name: 'حفظ الشجرة' }).first();
     await expect(save).toBeVisible();
-    // The tab's first-visit hint lies over the chips under a full-height tree.
-    await page.getByRole('button', { name: /اضغط لإخفاء التلميح/ }).click();
     // Measured once the fonts are in, so a late font's width is not taken for a move.
     await page.evaluate(() => document.fonts.ready);
     const before = await save.boundingBox();
@@ -397,7 +397,6 @@ test.describe('branches', () => {
 
   test('leaves under one branch share one width, and the surah chips head the tree, clear of its buttons', async ({ page }) => {
     await search(page, 'إن المتقين في');
-    await page.getByRole('button', { name: /اضغط لإخفاء التلميح/ }).click();
     await page.evaluate(() => document.fonts.ready);
     const tur = (await page.getByRole('button', { name: new RegExp(`^${S(52)} ١٧ `) }).first().boundingBox())!;
     const qamar = (await page.getByRole('button', { name: new RegExp(`^${S(54)} ٥٤ `) }).first().boundingBox())!;
