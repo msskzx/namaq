@@ -4,7 +4,7 @@ import corpus from './quranText/corpus';
 const pageWords = new Map(corpus.ayat.map(ayah => [ayah.key, ayah.words]));
 const data = (key: string) => pageWords.get(key);
 import { normalizeWord } from './normalize';
-import { ALLAH_OATHS, OTHER_OATHS, buildOaths, isSworn, oathPlace, type OathKind } from './oaths';
+import { ALLAH_OATHS, OTHER_OATHS, buildOaths, isSworn, oathHolds, oathPlace, type OathKind } from './oaths';
 
 const built = (kind: OathKind) => buildOaths(kind, data);
 
@@ -19,6 +19,11 @@ describe('oaths', () => {
   it('holds the 12 oaths quoted from others, each with who swears', () => {
     expect(OTHER_OATHS).toHaveLength(12);
     expect(OTHER_OATHS.filter(o => !o.who)).toEqual([]);
+  });
+
+  it('finds the oaths by the Quran as people write it, and as the mushaf does', () => {
+    for (const typed of ['والقرآن', 'والقرءان', 'وَٱلْقُرْءَانِ'])
+      expect(built('allah').filter(oath => oathHolds(oath, typed, String)).map(oath => oath.surah), typed).toEqual([36, 38, 50]);
   });
 
   it('reads every ayah of every range from the stored text', () => {

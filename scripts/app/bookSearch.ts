@@ -6,7 +6,7 @@ import { insertSearch, searchSchema, type SearchRow } from '../../shared/search/
 function* routes(db: DatabaseSync): Generator<SearchRow['hadith']> {
   const reports = db.prepare(`SELECT s.book, s.n, s.route,
     json_extract(e.record, '$.witness.payload.hadith.routes[' || s.route || '].text') AS text
-    FROM route_search s JOIN report_number r ON r.book = s.book AND r.n = s.n
+    FROM report_route s JOIN report_number r ON r.book = s.book AND r.n = s.n
     JOIN evidence e ON e.id = r.ref ORDER BY s.book, s.kitab, s.position, s.route`);
   for (const { book, n, route, text } of reports.iterate()) {
     if (typeof text !== 'string' || !text) throw Error('Missing route text for ' + book + ' ' + n);

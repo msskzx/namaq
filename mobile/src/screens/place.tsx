@@ -27,7 +27,7 @@ import { findPerson, PROPHET } from '@/lib/tarajim';
 import { storyChapterOf } from '@/lib/stories';
 import { back, battleWay, chapterWay, goTo, openBattle, openStory } from '@/lib/ways';
 import BattleMap, { FEED_MAP_ASPECT } from '@/components/battles/BattleMap';
-import { KindDot } from '@/components/battles/BattleTimeline';
+import { BattleKindIcon } from '@/components/battles/KindIcon';
 import ChapterScene from '@/components/stories/ChapterScene';
 import PersonCards from '@/components/tarajim/PersonCards';
 
@@ -108,7 +108,7 @@ export default function PlaceScreen() {
                 )}
                 {plain.map(battle => (
                   <TapRow key={battle.slug} role="link" onPress={() => openBattle(battle.slug)} style={{ alignItems: 'center', gap: 10 }}>
-                    <KindDot battle={battle} palette={palette} />
+                    <BattleKindIcon battle={battle} palette={palette} />
                     <Text style={{ flex: 1, color: palette.ink, fontSize: 18, textAlign: 'right' }}>{battle.name}</Text>
                     <Text style={{ color: palette.muted, fontSize: 14 }}>{battleLine(battle)}</Text>
                   </TapRow>
