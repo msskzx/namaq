@@ -15,7 +15,9 @@ const STORY = {
 const heavens = (C, sd) => {
   const x = cv(W, H),
     r = rng(sd);
-  x.fillStyle = C[2];
+  const under = x.createLinearGradient(0, 0, 0, 1400);
+  C.forEach((colour, i) => under.addColorStop(i / (C.length - 1), colour));
+  x.fillStyle = under;
   x.fillRect(0, 0, W, H);
   for (let i = 0; i < 620; i++) {
     const b = (i / 620) * 1500 - 30 + (r() - 0.5) * 120,
@@ -80,7 +82,7 @@ const SCENES = {
       own.sort((p, q) => p[6] - q[6] + 0);
       peaks.push(own.map((p) => p.slice(0, 6)));
     }
-    const BARE = new Laid(bare),
+    const BARE = new Laid(bare, H + 360),
       LAND = new Laid(land),
       WATER = new Laid(water),
       GREEN = new Laid(green),
