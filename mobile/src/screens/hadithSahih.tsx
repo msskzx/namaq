@@ -5,7 +5,8 @@ import { ChevronLeft, Send } from 'lucide-react-native';
 import Card, { CardWithRow } from '@/ui/Card';
 import { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
-import { drawnTelling, storiesOfHadith } from '@/lib/links';
+import { drawnTelling, peoplePraisedIn, scenesOf, storiesOfHadith } from '@/lib/links';
+import SceneLinkCard from '@/components/scenes/SceneLinkCard';
 import { DrawnReport, scenePictures } from '@/components/HadithScene';
 import IconButton from '@/ui/IconButton';
 import SaveButton from '@/ui/SaveButton';
@@ -45,7 +46,9 @@ function SahihPage({ book, hadith, width, steps, palette }: { book: SahihIndex; 
   const topSpace = useTopBarSpace();
   const place = placeOf(book, hadith.n);
   const forty = fortyOf(book.slug, hadith.n);
-  const numbers = [hadith.n, ...(hadith.also ?? [])].map(each => num(each)).join(' - ');
+  const all = [hadith.n, ...(hadith.also ?? [])];
+  const numbers = all.map(each => num(each)).join(' - ');
+  const praised = peoplePraisedIn(book.slug, all);
   const telling = drawnTelling(book.slug, hadith);
   const [mode, setMode] = useState<StoryMode>('drawing');
   const [filming, setFilming] = useState(false);
@@ -75,13 +78,20 @@ function SahihPage({ book, hadith, width, steps, palette }: { book: SahihIndex; 
         </SharedCard>
       )}
       <InHadith book={book.slug} n={hadith.n} palette={palette} />
+      {praised.length > 0 && (
+        <View style={{ gap: 8 }}>
+          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>في مناقب</Text>
+          <People people={praised} palette={palette} />
+        </View>
+      )}
+      {scenesOf(...all.map(n => ({ book: book.slug, n }))).map(id => <SceneLinkCard key={id} id={id} palette={palette} />)}
       {forty.length > 0 && (
         <View style={{ gap: 8 }}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>من أخرجه</Text>
           {forty.map(entry => (
             <View key={entry.n} style={{ gap: 10 }}>
               <Card palette={palette} pad={[4, 14]}>
-                <HadithBooks boxes={recordedIn(entry)} here={[hadith.n, ...(hadith.also ?? [])].map(each => `${book.slug}:${each}`)} onOpen={openRecord} palette={palette} />
+                <HadithBooks boxes={recordedIn(entry)} here={all.map(each => `${book.slug}:${each}`)} onOpen={openRecord} palette={palette} />
               </Card>
               <OpenButton what={`${compilerOf(entry).title} ${num(entry.n)}`} label={`افتح ${compilerOf(entry).title} ${num(entry.n)}`} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} palette={palette} />
             </View>

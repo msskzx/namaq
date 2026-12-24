@@ -50,6 +50,7 @@ import LitAyat from '@/components/quran/text/LitAyat';
 import OathWords from '@/components/OathWords';
 import { OathScholarWords, readingOf } from '@/components/OathScholars';
 import { isOathScholar, type OathScholar } from '@shared/quran/oathReadings';
+import SceneLinkCard from '@/components/scenes/SceneLinkCard';
 import StoryMap from '@/components/StoryMap';
 import { OpeningRows } from '@/components/OpeningRows';
 import { savable, SiraBody, storyHead } from '@/components/HomeFeed';
@@ -271,6 +272,8 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
         </Part>
       );
     }
+    case 'scene':
+      return <SceneLinkCard id={section.scene} {...common} />;
     case 'topic': {
       const topics = surahTopicsOf(surah);
       const at = Number(ayah.split(':')[1]);

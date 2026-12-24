@@ -23,11 +23,11 @@ Owner, 2026-11-30 (data plan step 5): a person's name and sex live in one place,
 ## Who reads it
 
 - The catalog has no person files since 2026-12-12 (the last version is at commit `2e85fa70`, tag `pre-model`). Its
-  battles, stories and utterances name people by slug, and `catalog:validate` and `data:check` refuse a slug with no
+  battles, stories and utterances name people by slug, and `npm run graph:validate -- --only=catalog` and `npm run graph:validate -- --only=integrity` refuse a slug with no
   record. The app's battles and stories take the name from the record.
 - What the old person files said and the model does not yet is listed for the data pass in
   [docs/data-pass/catalog-person-values.md](data-pass/catalog-person-values.md).
-- `appPeople` (`npm run model:app-people`) names each person who has an entry of their own from that person's record.
+- [presentPeople](../src/lib/model/appPeople.ts) names each person who has an entry of their own from that person's record.
   It fails when a record is missing.
 
 ## A new person

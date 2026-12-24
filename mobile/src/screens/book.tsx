@@ -26,7 +26,10 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useAwakeWhileFocused } from '@/lib/hooks/useAwakeWhileFocused';
 import { surahNames } from '@/lib/branches';
 import { useReaderBook, type ReaderBook } from '@/lib/readerBook';
-import { openMushaf } from '@/lib/ways';
+import { openMushaf, openPerson } from '@/lib/ways';
+import { personOfEntry } from '@/lib/links';
+import { sentenceName } from '@/lib/tarajim';
+import { FEATURE_ICON } from '@/components/featureIcons';
 import { buzz } from '@/lib/haptics';
 import { usePalette, washOf, type Palette } from '@/lib/theme';
 import IconButton, { StandardButton } from '@/ui/IconButton';
@@ -249,6 +252,16 @@ function BookName({ id }: { id: ReaderBookId }) {
   return <Text accessibilityRole="header" numberOfLines={1} style={{ color: palette.ink, fontSize: 17, fontWeight: '600', textAlign: 'right' }}>{bookOf(id).title}</Text>;
 }
 
+function HeadPill({ Icon, text, label, onPress, palette }: { Icon: React.ComponentProps<typeof IconButton>['Icon']; text: string; label: string; onPress: () => void; palette: Palette }) {
+  return (
+    <Tap onPress={onPress} accessibilityRole="link" accessibilityLabel={label} hitSlop={8}
+      style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 10, marginBottom: 4, paddingHorizontal: 10, height: 28, borderRadius: 14, borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.card }}>
+      <Icon size={14} color={palette.muted} />
+      <Text style={{ color: palette.ink, fontSize: 14 }}>{text}</Text>
+    </Tap>
+  );
+}
+
 const BookPageView = memo(function BookPageView({ book, entries, page, index, palette, minHeight, bottom, top, lit, aim, saved, onHeight, onAim, onLong, onTap, onAyah }: {
   book: ReaderBookId; entries: BookEntry[]; page: BookPage; index: number; palette: Palette; minHeight: number; bottom: number; top: number;
   lit: Spot | null; aim: Spot | null; saved: ReadonlySet<string>;
@@ -271,16 +284,15 @@ const BookPageView = memo(function BookPageView({ book, entries, page, index, pa
         const previous = entries[slice.entry - 1];
         const heads = slice.from === 0 && entry.surah > 0 && opensPassage(book, entry, previous);
         const ayah = entry.from || 1;
+        const person = book === 'siyar' && slice.from === 0 ? personOfEntry(page.part, page.page, entry.head) : undefined;
         const aimsSlice = aim?.entry === slice.entry && aim.at === slice.from;
         return (
           <View key={`${slice.entry}:${slice.from}`} ref={aimsSlice ? aimAt : undefined} onLayout={aimsSlice ? measureAim : undefined}>
             {heads && (
-              <Tap onPress={() => onAyah(entry.surah, ayah)} accessibilityRole="link" accessibilityLabel={`افتح ${passageLabel(book, entry, surahNames[entry.surah] ?? '')} في المصحف`}
-                style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 10, marginBottom: 4, paddingHorizontal: 10, height: 28, borderRadius: 14, borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.card }}>
-                <BookOpenText size={14} color={palette.muted} />
-                <Text style={{ color: palette.ink, fontSize: 14 }}>{passageLabel(book, entry, surahNames[entry.surah] ?? num(entry.surah))}</Text>
-              </Tap>
+              <HeadPill Icon={BookOpenText} text={passageLabel(book, entry, surahNames[entry.surah] ?? num(entry.surah))} palette={palette}
+                label={`افتح ${passageLabel(book, entry, surahNames[entry.surah] ?? '')} في المصحف`} onPress={() => onAyah(entry.surah, ayah)} />
             )}
+            {person && <HeadPill Icon={FEATURE_ICON.person} text={sentenceName(person)} palette={palette} label={`افتح صفحة ${sentenceName(person)}`} onPress={() => openPerson(person.slug)} />}
             {paragraphsOf(entry.text, slice).map(({ at, end }) => {
               const key = `${slice.entry}:${at}`;
               const on = lit?.entry === slice.entry && lit.at === at;

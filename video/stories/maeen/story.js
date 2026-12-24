@@ -52,7 +52,8 @@ const palm = (s, lean) => ({
   }, 4),
   top: [lean, -540 * s],
 });
-const SCENES = {
+const own = (l, a = 0, b = 0) => placed(l.c, a - l.px, b - l.py);
+const LAYERS = {
   well() {
     const C = 560,
       R = 116,
@@ -131,39 +132,19 @@ const SCENES = {
         shape(x, [[-37, 70], [37, 70], [35, 80], [-35, 80]], '#54331f');
       }, 3),
       SHRUB = palm(0.5, -30);
-    return (x, t, _, clock) => {
-      const P = STORY.P,
-        sunk = ease((clock - P[0].a - 1.4) / 8.6),
-        level = lerp(1300, FLOOR + 14, sunk) + Math.sin(clock * 1.5) * 2.4 * (1 - sunk),
-        drop = lerp(1185, 1610, ease((clock - P[0].a - 2.2) / 9.4)),
-        sway = Math.sin(clock * 0.9) * 0.02;
-      put(x, LAND, 0, 0);
-      put(x, SHRUB.trunk, 190, GROUND + 30);
-      put(x, SHRUB.crown, 190 + SHRUB.top[0], GROUND + 30 + SHRUB.top[1], { turn: Math.sin(clock * 0.7) * 0.016 });
-      x.save();
-      x.beginPath();
-      x.rect(C - R, GROUND - 10, 2 * R, FLOOR - GROUND + 10);
-      x.clip();
-      put(x, DAMP, C, 1300);
-      put(x, WATER, C + Math.sin(clock * 0.8) * 6, level);
-      x.restore();
-      put(x, STONES, C, GROUND);
-      put(x, FRAME, C, GROUND - 50);
-      x.strokeStyle = '#a07a52';
-      x.lineWidth = 6;
-      const far = (drop - GROUND + 200) * sway;
-      x.beginPath();
-      x.moveTo(C, GROUND - 176);
-      x.lineTo(C - far, drop - 14);
-      x.stroke();
-      put(x, BUCKET, C - far, drop, { turn: sway });
+    return {
+      land: own(LAND),
+      trunk: own(SHRUB.trunk),
+      crown: own(SHRUB.crown),
+      damp: own(DAMP, C, 1300),
+      water: own(WATER),
+      stones: own(STONES, C, GROUND),
+      frame: own(FRAME, C, GROUND - 50),
+      bucket: own(BUCKET),
     };
   },
   spring() {
-    const Y = 1250,
-      mid = (u) => 610 - 150 * Math.sin(u * 3.2) - 90 * u,
-      wide = (u) => 40 + 330 * u * u + 90 * u,
-      run = (u) => lerp(Y, H + 40, u),
+    const { streamMiddle: mid, streamReach: wide, streamRun: run } = LIVE.maeen,
       LAND = poured(W, H, 0, 0, (x) => {
         heaven(x, 1190);
         for (const [y, c] of [[dune(1110, 120, 0.0046, 0.6), '#dba673'], [dune(1150, 84, 0.006, 2.7), '#c98a58'], [dune(1190, 44, 0.008, 5), '#b9824a']]) bed(x, y, c);
@@ -202,23 +183,18 @@ const SCENES = {
         }
       }, 3),
       A = palm(0.74, -40),
-      B = palm(0.6, 34),
-      r = rng(6),
-      DRIFT = Array.from({ length: 34 }, () => [r(), (r() - 0.5) * 1.3, 0.6 + r() * 0.7]);
-    return (x, t, _, clock) => {
-      put(x, LAND, 0, 0);
-      put(x, B.trunk, 190, 1360);
-      put(x, B.crown, 190 + B.top[0], 1360 + B.top[1], { turn: Math.sin(clock * 0.7 + 1) * 0.018 });
-      put(x, WATER, 0, 0);
-      for (const [a, side, k] of DRIFT) {
-        const u = (a + clock * 0.034 * k) % 1,
-          w = wide(u);
-        put(x, RIPPLE, mid(u) + side * w * 0.62, run(u), { alpha: 0.75 * Math.sin(Math.PI * u), s: 0.12 + (w / 420) * 0.8 });
-      }
-      put(x, ROCKS, 610, 1230);
-      put(x, A.trunk, 960, 1500);
-      put(x, A.crown, 960 + A.top[0], 1500 + A.top[1], { turn: Math.sin(clock * 0.6) * 0.016 });
-      [[330, 1430, 0.7], [96, 1560, 1.1], [880, 1580, 1], [980, 1720, 1.3], [30, 1800, 1.4]].forEach(([a, b, s], i) => put(x, REED, a, b, { s, turn: Math.sin(clock * 0.9 + i) * 0.035 }));
+      B = palm(0.6, 34);
+    return {
+      land: own(LAND),
+      farTrunk: own(B.trunk),
+      farCrown: own(B.crown),
+      stream: own(WATER),
+      ripple: own(RIPPLE),
+      rocks: own(ROCKS, 610, 1230),
+      trunk: own(A.trunk),
+      crown: own(A.crown),
+      reed: own(REED),
     };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.maeen);
