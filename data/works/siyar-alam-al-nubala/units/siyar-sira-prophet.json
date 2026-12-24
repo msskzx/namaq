@@ -2879,6 +2879,13 @@
       "exact": "انطلقت",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_p_grandfather",
+      "parent": "sp_p_name",
+      "exact": "عبد المطلب",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -3874,6 +3881,18 @@
         {
           "span": "sp_wq_uncle",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_p_grandfather",
+      "mention": "m_p_grandfather",
+      "agent": "abd-al-muttalib-ibn-hashim",
+      "basis": [
+        {
+          "span": "sp_p_heading",
+          "role": "NASAB"
         }
       ],
       "status": "PROPOSED"
@@ -5094,6 +5113,18 @@
       },
       "restsOn": [
         "st_wq_cousin"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_p_father_f",
+      "subject": "m_p_father",
+      "predicate": "CHILD_OF",
+      "value": {
+        "object": "m_p_grandfather"
+      },
+      "restsOn": [
+        "st_p_name"
       ],
       "status": "PROPOSED"
     }

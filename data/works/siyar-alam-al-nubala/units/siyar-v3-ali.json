@@ -1016,6 +1016,13 @@
       "exact": "علي",
       "occurrence": 2,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_l_grandfather",
+      "parent": "sp_l_name",
+      "exact": "عبد المطلب",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -1279,6 +1286,18 @@
         {
           "span": "sp_l_heading",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_l_grandfather",
+      "mention": "m_l_grandfather",
+      "agent": "abd-al-muttalib-ibn-hashim",
+      "basis": [
+        {
+          "span": "sp_l_nasab_full",
+          "role": "NASAB"
         }
       ],
       "status": "PROPOSED"
@@ -1650,6 +1669,18 @@
       },
       "restsOn": [
         "st_l_ten"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_l_father_f",
+      "subject": "m_l_father",
+      "predicate": "CHILD_OF",
+      "value": {
+        "object": "m_l_grandfather"
+      },
+      "restsOn": [
+        "st_l_name"
       ],
       "status": "PROPOSED"
     }
