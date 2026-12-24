@@ -47,7 +47,7 @@ const widthKey = (piece: { text: string; bold: boolean }, scale: number) => `${s
 
 const START = [[0, 0]] as const;
 
-export default function QuranLines<W>({ pieces, size, color, draw, band, sweep, tailOf, center = false, lines, fade, around = START, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
+export default function QuranLines<W>({ pieces, size, color, draw, band, sweep, tailOf, center = false, lines, fade, ground, around = START, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
   draw: (piece: Piece<W>, at: number) => ReactNode;
   band?: (piece: Piece<W>) => string | undefined;
   sweep?: SharedValue<number>;
@@ -55,6 +55,7 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, sweep, 
   center?: boolean;
   lines?: number;
   fade?: Palette;
+  ground?: string;
   around?: readonly (readonly [number, number])[];
   label?: string;
   guess?: number }) {
@@ -148,8 +149,8 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, sweep, 
           </View>
         );
       })}
-      {fade && top > 0 && <FadeEdge height={line} palette={fade} side="top" />}
-      {fade && below && <FadeEdge height={line} palette={fade} />}
+      {fade && top > 0 && <FadeEdge height={line} palette={fade} side="top" tone={ground} />}
+      {fade && below && <FadeEdge height={line} palette={fade} tone={ground} />}
     </View>
   );
 }

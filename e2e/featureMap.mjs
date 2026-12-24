@@ -1,7 +1,7 @@
 // See docs/feature-map.md.
-export const SECTIONS = ['القرآن', 'الحديث', 'الرئيسية', 'التراجم', 'الاختبارات', 'خارج الشريط'];
+export const SECTIONS = ['القرآن', 'الحديث', 'الرئيسية', 'التراجم', 'المشاهد', 'الاختبارات', 'خارج الشريط'];
 
-export const IN_EVERY_TAB = '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)';
+export const IN_EVERY_TAB = '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)';
 
 export const SCREENS = [
   { file: '(tabs)/(quran)/quran', name: 'القرآن', section: 'القرآن', tabBar: 'القرآن' },
@@ -21,8 +21,6 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/lexicon-entry`, name: 'مادة المعجم', section: 'القرآن', from: [['المعجم', '‹مادة›'], ['الكلمة', 'مختار الصحاح', 'افتح المادة']], sample: '?at=2780' },
   { file: `${IN_EVERY_TAB}/word`, name: 'الكلمة', section: 'القرآن', from: [['غريب القرآن', '‹الكلمة›']], sample: '?ids=814' },
   { file: `${IN_EVERY_TAB}/oaths`, name: 'الأقسام', section: 'القرآن', from: [['القرآن', 'الأقسام']] },
-  { file: `${IN_EVERY_TAB}/scenes`, name: 'مشاهد', section: 'القرآن', from: [['الرئيسية', 'مشاهد']] },
-  { file: 'scene', name: 'المشهد', section: 'القرآن', covers: 'a scene fills the screen', from: [['مشاهد', '‹غلاف المشهد›'], ['صفحة الآية', '‹غلاف المشهد›'], ['حديث الصحيح', '‹غلاف المشهد›'], ['قصة النبي', 'شاهد القصة'], ['قصة النبي', '‹مشهد من القصة›']], sample: '?id=rahman' },
   { file: `${IN_EVERY_TAB}/terms`, name: 'مصطلحات البلاغة', section: 'القرآن', from: [['القرآن', 'مصطلحات البلاغة']] },
   { file: `${IN_EVERY_TAB}/term`, name: 'المصطلح', section: 'القرآن', from: [['مصطلحات البلاغة', '‹اسم المصطلح›']], sample: '?name=الجناس' },
   { file: `${IN_EVERY_TAB}/qiraat`, name: 'القراءات', section: 'القرآن', from: [['القرآن', 'القراءات']] },
@@ -62,7 +60,10 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/between`, name: 'شبكة الصلات', section: 'التراجم', from: [['التراجم', 'شبكة الصلات']] },
   { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم جنبًا إلى جنب', section: 'التراجم', from: [['التراجم', 'حياتهم معًا'], ['الترجمة', 'افتح حياته']] },
 
-  { file: '(tabs)/(quizzes)/quizzes', name: 'الاختبارات', section: 'الاختبارات', tabBar: 'الاختبارات' },
+  { file: '(tabs)/(scenes)/scenes', name: 'المشاهد', section: 'المشاهد', tabBar: 'المشاهد' },
+  { file: 'scene', name: 'المشهد', section: 'المشاهد', covers: 'a scene fills the screen', from: [['المشاهد', '‹غلاف المشهد›'], ['صفحة الآية', '‹غلاف المشهد›'], ['حديث الصحيح', '‹غلاف المشهد›'], ['قصة النبي', 'شاهد القصة'], ['قصة النبي', '‹مشهد من القصة›']], sample: '?id=rahman' },
+
+  { file: '(tabs)/(quizzes)/quizzes', name: 'الاختبارات', section: 'الاختبارات', from: [['الرئيسية', 'الاختبارات']] },
   { file: '(tabs)/(quizzes)/quiz/science', name: 'العلم', section: 'الاختبارات', from: [['الاختبارات', '‹اسم العلم›']], sample: '?id=history' },
   { file: '(tabs)/(quizzes)/quiz/missed', name: 'عادت إليك', section: 'الاختبارات', from: [['الاختبارات', 'عادت إليك']] },
   { file: '(tabs)/(quizzes)/quiz/found', name: 'سؤال من البحث', section: 'الاختبارات', from: [['الاختبارات', 'ابحث في الاختبارات', '‹سؤال›']], sample: '?kind=TARAJIM_KUNYA&at=0' },
@@ -145,7 +146,7 @@ that leads in.
 
 A section groups screens by topic under the tab bar button that leads to them. The tab bar shows on every screen
 (owner, 2026-11-29), except the few that fill the whole screen on purpose; the table marks those \`covered\` with the
-reason. A quiz in progress and the group room stay in the quizzes tab, where the bar hides itself (\`HIDES_BAR\` in
+reason. A quiz in progress and the group room stay in the quizzes stack, where the bar hides itself (\`HIDES_BAR\` in
 \`mobile/src/lib/tabGroups.ts\`), so a page opened from them opens over them and back returns there. A screen opened from many tabs, such as «صفحة الآية», lives in
 \`${IN_EVERY_TAB}\`, so it opens inside the tab the person is in and the way back returns there.
 The mushaf also slides the bar away while a person reads.

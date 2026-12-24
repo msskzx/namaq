@@ -1,6 +1,6 @@
 # الصلات
 
-`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ties.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/ties.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

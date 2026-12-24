@@ -142,7 +142,7 @@ import { BookCard, SHELF_GAP, Shelf, TUHFA, useShelfRow } from '@/components/Boo
 import { DarkSeaActions, DarkSeaCard, darkSeaName, darkSeaSourceList, openDarkSea } from './DarkSea';
 import { DrawnActions, DrawnCard, drawnSourceList, openDrawn } from './DrawnScene';
 import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
-import { DRAWN_SCENES, drawnName, drawnScene } from '@shared/scenes/drawn';
+import { DRAWN_SCENES, drawnScene } from '@shared/scenes/drawn';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './RahmanScene';
 import { prophetStory } from '@/lib/prophets';
@@ -1254,7 +1254,7 @@ const ScenePost = memo(function ScenePost({ id, palette }: { id: string; palette
   );
   const drawn = drawnScene(id);
   if (drawn) return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} art="scenes" title="من المشاهد" sub={drawnName(drawn)} palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
+    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} art="scenes" title="من المشاهد" palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
       open={<DrawnActions scene={drawn} palette={palette} only="open" />} share={<DrawnActions scene={drawn} palette={palette} only="share" />} source={drawnSourceList(drawn)}>
       <View style={{ paddingBottom: 12 }}><DrawnCard scene={drawn} palette={palette} width={width} bleed onPress={() => openDrawn(drawn)} /></View>
     </Post>

@@ -1,6 +1,6 @@
 # كل التراجم
 
-`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/people.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/people.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

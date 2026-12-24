@@ -1,13 +1,13 @@
-import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { router } from 'expo-router';
 import { History, PartyPopper, Target } from 'lucide-react-native';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { ZoomTile } from '@/ui/IconTile';
-import { pageWay, pushPage } from '@/lib/ways';
+import { goTo, pageWay, pushPage } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { useTabRetap } from '@/lib/tabRetap';
 import { useBooks } from '@/lib/books';
 import QuizKindTree, { branchesOf } from '@/components/QuizKindTree';
 import { SECTION_ICON } from '@/components/featureIcons';
@@ -34,8 +34,6 @@ export default function QuizzesScreen() {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  useTabRetap('quizzes', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   useBooks();
   const [query, setQuery] = useState('');
   const due = useDue();
@@ -62,8 +60,8 @@ export default function QuizzesScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الاختبارات', label: 'ابحث في أنواع الأسئلة ونصوصها' }} />
-      <ScrollView ref={scroll} onScroll={scrolled} scrollEventThrottle={16} keyboardShouldPersistTaps="handled"
+      <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الاختبارات', label: 'ابحث في أنواع الأسئلة ونصوصها' }} />
+      <ScrollView onScroll={scrolled} scrollEventThrottle={16} keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
         {found ? <>
           {found.map(each => (

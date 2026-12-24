@@ -1,10 +1,10 @@
-# مشاهد
+# المشاهد
 
-`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/scenes.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(scenes)/scenes.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
-  me["مشاهد"]
+  me["المشاهد"]
   style me stroke-width:3px
   in0(["المشهد"]) --> me
   in1(["الرئيسية"]) --> me
@@ -15,6 +15,7 @@ flowchart RL
 
 ## Ways in
 
+- The tab bar's «المشاهد».
 - [المشهد](scene.md)
 - [الرئيسية](home.md)
 - [مدونتي](library.md)

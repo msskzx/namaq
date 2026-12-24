@@ -1,6 +1,6 @@
 # قصة النبي
 
-`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets/[slug].tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/prophets/[slug].tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -40,7 +40,7 @@ flowchart RL
 | `Hadith` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/prophets/ProphetPage.tsx:29](../../mobile/src/components/prophets/ProphetPage.tsx#L29) |
 | `ProphetPage` | شاهد القصة | [المشهد](scene.md) | [components/prophets/ProphetPage.tsx:58](../../mobile/src/components/prophets/ProphetPage.tsx#L58) |
 |  | اقرأ القصة | [نص قصة النبي](prophet-text.md) | [components/prophets/ProphetPage.tsx:59](../../mobile/src/components/prophets/ProphetPage.tsx#L59) |
-| `SceneCards` | (onPress) | [المشهد](scene.md) | [components/prophets/SceneCards.tsx:22](../../mobile/src/components/prophets/SceneCards.tsx#L22) |
+| `SceneCards` | (onPress) | [المشهد](scene.md) | [components/prophets/SceneCards.tsx:15](../../mobile/src/components/prophets/SceneCards.tsx#L15) |
 | `Part` | (onPress) | [المشهد](scene.md) | [components/prophets/SurahParts.tsx:35](../../mobile/src/components/prophets/SurahParts.tsx#L35) |
 |  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/prophets/SurahParts.tsx:42](../../mobile/src/components/prophets/SurahParts.tsx#L42) |
 | `ProphetScreen` | (back) | [قصص الأنبياء](prophets.md) | [screens/prophets/slug.tsx:14](../../mobile/src/screens/prophets/slug.tsx#L14) |
