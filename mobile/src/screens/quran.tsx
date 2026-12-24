@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { LayoutGrid, LightbulbOff, type LucideProps } from 'lucide-react-native';
-import { holdsWord, normalizeWord } from '@shared/quran/normalize';
+import { nameSearch } from '@shared/search/names';
 import type { AppKind as SearchKind } from '@/lib/searchAll';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
@@ -54,9 +54,9 @@ const SectionHead = ({ title, palette }: { title: string; palette: Palette }) =>
   <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, marginTop: 4 }}>{title}</Text>
 );
 
-const loose = (text: string) => normalizeWord(text).replace(/\s+/g, ' ').trim();
+const tilesNamed = nameSearch<QuranTile>(({ label }) => [label]);
 
-export const toolsNamed = (query: string) => { const typed = loose(query); return typed ? QURAN_TILES.filter(tile => holdsWord(loose(tile.label), { term: typed })) : []; };
+export const toolsNamed = (query: string) => (query.trim() ? tilesNamed(QURAN_TILES, query) : []);
 
 const quranKind = (kind: SearchKind) => !['adhkar', 'person', 'battle', 'hadith', 'mustalah', 'lexicon'].includes(kind);
 

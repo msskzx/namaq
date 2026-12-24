@@ -1,4 +1,5 @@
 import { holdsWord, normalizeWord, plainName, searchTerm } from './normalize';
+import { nameSearch } from '../search/names';
 import { searchSurahs, type SearchableSurah } from './surahSearch';
 import { searchable } from './searchText';
 import { surahName } from './surahNames';
@@ -50,6 +51,12 @@ export function holdsTerms(text: string, query: string) {
   return wanted.every(term => holdsWord(hay, term));
 }
 
+const comparesNamed = nameSearch<CompareItem>(({ title }) => [title]);
+export const eventsNamed = nameSearch<EventItem>(({ title, prophet }) => [title, prophet]);
+const siraNamed = nameSearch<SiraItem>(({ title }) => [title]);
+const versesHolding = nameSearch<TuhfaItem>(({ first, second }) => [[first, second]]);
+const textsHolding = nameSearch<{ text: string }>(({ text }) => [text]);
+
 export function searchAll(sources: SearchSources, query: string): SearchGroup[] {
   const typed = query.trim();
   if (!typed) return [];
@@ -59,12 +66,12 @@ export function searchAll(sources: SearchSources, query: string): SearchGroup[] 
     ayah: text && sources.ayat ? sources.ayat(typed) : [],
     word: text && sources.words ? sources.words(typed) : [],
     tree: text && sources.trees ? sources.trees(typed) : [],
-    compare: (sources.compare ?? []).filter(item => holdsTerms(item.title, typed)).map(item => ({ kind: 'compare', ...item })),
-    event: (sources.events ?? []).filter(item => holdsTerms(`${item.prophet} ${item.title}`, typed)).map(item => ({ kind: 'event', ...item })),
-    sira: (sources.sira ?? []).filter(item => holdsTerms(item.title, typed)).map(item => ({ kind: 'sira', ...item })),
-    tuhfa: (sources.tuhfa ?? []).filter(item => holdsTerms(`${item.first} ${item.second}`, typed)).map(item => ({ kind: 'tuhfa', ...item })),
-    adhkar: (sources.adhkar ?? []).filter(item => holdsTerms(item.text, typed)).map(item => ({ kind: 'adhkar', ...item })),
-    note: (sources.notes ?? []).filter(item => holdsTerms(item.text, typed)).map(item => ({ kind: 'note', ...item })),
+    compare: comparesNamed(sources.compare ?? [], typed).map(item => ({ kind: 'compare', ...item })),
+    event: eventsNamed(sources.events ?? [], typed).map(item => ({ kind: 'event', ...item })),
+    sira: siraNamed(sources.sira ?? [], typed).map(item => ({ kind: 'sira', ...item })),
+    tuhfa: versesHolding(sources.tuhfa ?? [], typed).map(item => ({ kind: 'tuhfa', ...item })),
+    adhkar: textsHolding(sources.adhkar ?? [], typed).map(item => ({ kind: 'adhkar', ...item })),
+    note: textsHolding(sources.notes ?? [], typed).map(item => ({ kind: 'note', ...item })),
   };
   return SEARCH_ORDER.filter(kind => groups[kind].length).map(kind => ({ kind, hits: groups[kind] }));
 }

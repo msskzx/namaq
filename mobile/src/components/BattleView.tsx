@@ -11,14 +11,13 @@ import BattleMap, { MAP_ASPECT } from '@/components/battles/BattleMap';
 import { CountField, Names, PROSE_INSET, Readings, Refs } from '@/components/battles/BattleParts';
 import { BattleHero } from '@/components/Hero';
 import { FEATURE_ICON } from '@/components/featureIcons';
-import ChapterScene from '@/components/stories/ChapterScene';
+import PictureTitle from '@/components/stories/PictureTitle';
 import { useLinked } from '@/lib/linksOff';
 import { sentenceName } from '@/lib/tarajim';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { openPlace, openStoryChapter } from '@/lib/ways';
 import Button from '@/ui/Button';
 import { PassageMenu, PassageSave, PassageShare, ShareHead } from '@/ui/CardShare';
-import { FadeEdge } from '@/ui/FadeCut';
 import { HeightFold } from '@/ui/Fold';
 import Preserved from '@/ui/Preserved';
 import PullQuote from '@/ui/PullQuote';
@@ -29,7 +28,6 @@ import { usePageWidth } from '@/ui/column';
 
 const PART_GAP = 56;
 const PICTURE_SHAPE = 1.1;
-const PICTURE_SHARE = 0.5;
 const LYING_STRIP = 0.4;
 const SCENE_SHARE = 0.85;
 
@@ -46,20 +44,6 @@ function Title({ battle, palette }: { battle: AppBattle; palette: Palette }) {
     <View style={{ paddingHorizontal: PROSE_INSET }}>
       <Text style={{ color: palette.amber, fontSize: 17, textAlign: 'right' }}>{battleLine(battle)}</Text>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 54, lineHeight: 78, textAlign: 'right' }}>{battle.name}</Text>
-    </View>
-  );
-}
-
-function PictureTitle({ battle, chapter, inset, palette }: { battle: AppBattle; chapter: string; inset: number; palette: Palette }) {
-  const width = usePageWidth();
-  const { height: screen } = useWindowDimensions();
-  const height = Math.min(width / PICTURE_SHAPE, screen * PICTURE_SHARE);
-  return (
-    <View style={{ height, justifyContent: 'flex-end', overflow: 'hidden' }}>
-      <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }}><ChapterScene chapter={chapter} /></View>
-      <FadeEdge height={height * 0.75} palette={palette} tone={palette.paper} />
-      <FadeEdge height={height * 0.5} palette={palette} tone={palette.paper} />
-      <View style={{ paddingHorizontal: inset }}><Title battle={battle} palette={palette} /></View>
     </View>
   );
 }
@@ -81,7 +65,7 @@ function Opening({ battle, bleed, palette }: { battle: AppBattle; bleed: number;
   const chapter = battleChapter(battle.slug);
   const map = battle.place ? <View style={{ marginHorizontal: -bleed, aspectRatio: 1 / aspect }}><BattleMap places={[battle.place]} palette={palette} aspect={aspect} /></View> : null;
   if (!chapter) return <>{map}<Title battle={battle} palette={palette} /><PlaceWords battle={battle} palette={palette} /></>;
-  return <><View style={{ marginHorizontal: -bleed }}><PictureTitle battle={battle} chapter={chapter} inset={bleed} palette={palette} /></View><PlaceWords battle={battle} palette={palette} />{map}</>;
+  return <><View style={{ marginHorizontal: -bleed }}><PictureTitle chapter={chapter} shape={PICTURE_SHAPE} inset={bleed} palette={palette}><Title battle={battle} palette={palette} /></PictureTitle></View><PlaceWords battle={battle} palette={palette} />{map}</>;
 }
 
 const sceneName = (n: number) => `المشهد ${num(n)}`;

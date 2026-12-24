@@ -3,7 +3,7 @@ import { branchInventory, distinctBranchPieces, outsideMatches, type BranchPiece
 import { ALL_KINDS, PAGE_DEFAULT_KIND, PAGE_KINDS, searchSharedPhrases } from '@shared/quran/branchSearch';
 import { textIs } from '@shared/quran/branches';
 import { hasGroupFilters, type GroupFilters } from '@shared/quran/mutashabih/browse';
-import { matchesSurah } from '@shared/quran/surahSearch';
+import { searchSurahs } from '@shared/quran/surahSearch';
 import type { JuzRange } from '@shared/quran/juz';
 import type { Bookmark } from '@shared/bookmarks';
 
@@ -57,7 +57,7 @@ export function suggestions(state: ListState, query: string, bookmarks: Bookmark
   const inventory = branchList({ ...state, query: '' }, bookmarks);
   const counts: Record<number, number> = {};
   inventory.forEach(piece => new Set(piece.keys.map(surahOf)).forEach(number => { counts[number] = (counts[number] ?? 0) + 1; }));
-  const surahs = surahRows.filter(row => counts[row.number] && matchesSurah(row, typed)).slice(0, SURAH_HITS).map(row => ({ number: row.number, count: counts[row.number] }));
+  const surahs = searchSurahs(surahRows.filter(row => counts[row.number]), typed).slice(0, SURAH_HITS).map(row => ({ number: row.number, count: counts[row.number] }));
   const matched = distinctBranchPieces(searchSharedPhrases(inventory, typed));
   return { surahs, phrases: matched.slice(0, SUGGESTIONS), outside: outsideMatches(typed, matched) };
 }

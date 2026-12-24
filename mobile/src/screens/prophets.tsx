@@ -4,7 +4,7 @@ import { ChevronLeft } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { findProphet, PROPHETS, prophetName } from '@shared/quran/prophets';
 import { STORY_EVENTS } from '@shared/quran/prophets/stories';
-import { holdsTerms } from '@shared/quran/searchAll';
+import { eventsNamed } from '@shared/quran/searchAll';
 import ProphetStory from '@/components/ProphetStory';
 import HelpSheet from '@/components/HelpSheet';
 import { prophetStory } from '@/lib/prophets';
@@ -22,7 +22,7 @@ const PICKED = 'prophets-picked';
 const SEARCH = 'ابحث في قصص الأنبياء';
 
 function Found({ query, onOpen, palette }: { query: string; onOpen: (slug: string, event: number) => void; palette: Palette }) {
-  const found = STORY_EVENTS.filter(item => holdsTerms(`${item.prophet} ${item.title}`, query));
+  const found = eventsNamed(STORY_EVENTS, query);
   if (!found.length) return <Empty text="لا حدث في القصص فيه هذه الكلمات" palette={palette} />;
   return (
     <Card palette={palette} pad={[4, 14]} gap={0}>

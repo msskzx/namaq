@@ -99,13 +99,15 @@ export function vowelOf(printed: string, letter: number): 'فتح' | 'كسر' | 
   return null;
 }
 
+export const withoutHamzaSeats = (word: string) => word.replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+
 const PRINTED_WORD = /[\p{L}\p{M}\p{N}\u200c-\u200f\u2060]+/gu;
 const NOT_IN_A_WORD = /[^\p{L}\p{N}]/gu;
 
 export type PrintedWord = { word: string; printed: string; from: number; to: number };
 
 export const printedWords = (text: string): PrintedWord[] => [...text.matchAll(PRINTED_WORD)]
-  .map(match => ({ word: normalizeWord(match[0]).replace(NOT_IN_A_WORD, '').toLowerCase(), printed: match[0], from: match.index, to: match.index + match[0].length }))
+  .map(match => ({ word: withoutHamzaSeats(normalizeWord(match[0])).replace(NOT_IN_A_WORD, '').toLowerCase(), printed: match[0], from: match.index, to: match.index + match[0].length }))
   .filter(({ word }) => word);
 
 const LETTER_WITH_MARKS = /([^ـ\P{L}]|\p{N})([\p{M}ـ]*)/gu;

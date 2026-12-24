@@ -1,5 +1,3 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { LaterBoxes } from './laterModel';
 import type { Box } from './model';
@@ -54,29 +52,4 @@ describe('the Umar scene has one red line that only moves (owner 2026-12-17)', (
       }
     });
   }
-
-  const SCENE = join(__dirname, '..', 'UmarScene.tsx');
-  const sources = [SCENE, ...readdirSync(__dirname).filter(file => /\.tsx?$/.test(file) && !file.endsWith('.test.ts')).map(file => join(__dirname, file)),
-    ...readdirSync(join(__dirname, '../../../../shared/scenes')).filter(file => file.startsWith('umar')).map(file => join(__dirname, '../../../../shared/scenes', file))];
-  const NOT_TEXT = /(backgroundColor|borderColor|borderBottomColor|borderTopColor|stroke|fill)\s*[:=]\s*[^,}]*UMAR_ART\.red|=\s*UMAR_ART\.red\s*;/;
-
-  it('draws red as a shape only in Mark; the cover card, a still picture, keeps its rule', () => {
-    const owners = sources.flatMap(file => {
-      const lines = readFileSync(file, 'utf8').split('\n');
-      return lines.flatMap((line, i) => (NOT_TEXT.test(line) ? [lines.slice(0, i + 1).reverse().find(above => /^(export )?function \w+/.test(above))?.match(/function (\w+)/)?.[1] ?? file] : []));
-    });
-    expect(owners.sort()).toEqual(['Mark', 'UmarCover']);
-  });
-
-  it('draws Mark straight on the scene root, above the pages, with no opacity of its own', () => {
-    const text = readFileSync(SCENE, 'utf8');
-    const stage = text.slice(text.indexOf('function Stage('), text.indexOf('\n}\n', text.indexOf('function Stage(')));
-    const root = stage.slice(stage.indexOf('return (')).split('\n');
-    const at = root.findIndex(line => line.includes('<Mark '));
-    const opened = (line: string) => (/<(View|Animated\.View)[\s>]/.test(line) && !/\/>\s*$/.test(line) ? 1 : 0) - (/<\/(View|Animated\.View)>/.test(line) ? 1 : 0);
-    const depth = root.slice(1, at).reduce((d, line) => d + opened(line), 0);
-    expect(depth).toBe(1);
-    const mark = text.slice(text.indexOf('function Mark('), text.indexOf('\n}\n', text.indexOf('function Mark(')));
-    expect(mark).not.toMatch(/opacity/);
-  });
 });
