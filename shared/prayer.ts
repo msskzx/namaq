@@ -1,4 +1,5 @@
-import { holdsTyped } from './quran/joinedNames';
+import { namesApart } from './quran/joinedNames';
+import { nameSearch } from './search/names';
 
 // see docs/prayer-times.md
 
@@ -217,8 +218,7 @@ export const CITIES: Place[] = [
   { name: 'سيدني', lat: -33.8688, lng: 151.2093 },
 ];
 
-const fold = (text: string) => text.replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/^ال/, '').trim();
+const placesNamed = nameSearch<Place>(({ name }) => [[name, namesApart(name) ?? '']]);
 export function searchPlaces(query: string, places: Place[] = CITIES) {
-  const needle = fold(query);
-  return needle ? places.filter(place => holdsTyped(fold(place.name), needle) || place.name.includes(query.trim())) : places;
+  return placesNamed(places, query);
 }

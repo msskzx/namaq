@@ -4,9 +4,8 @@ import { useSharedValue } from 'react-native-reanimated';
 import { ChevronDown, ChevronLeft, ChevronUp, List } from 'lucide-react-native';
 import type { StoriesPage, StoryChapter } from '@shared/stories/pages';
 import { CHAPTER_BATTLE } from '@shared/stories/chapterBattles';
-import { storySearchText, type AppStory } from '@shared/stories/story';
-import { storyMatch } from '@shared/stories/storyMatch';
-import { holdsTerms } from '@shared/quran/searchAll';
+import { searchStories } from '@shared/stories/searchStories';
+import { nameSearch } from '@shared/search/names';
 import Empty from '@/ui/Empty';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
@@ -105,12 +104,11 @@ function Contents({ open, onClose, palette }: { open: boolean; onClose: () => vo
   );
 }
 
-const STORY_TEXT = new Map<string, string>();
-const textOf = (story: AppStory) => { let text = STORY_TEXT.get(story.slug); if (text === undefined) STORY_TEXT.set(story.slug, text = storySearchText(story)); return text; };
+const chaptersNamed = nameSearch<StoryChapter>(({ name }) => [name]);
 
 function Found({ query, palette }: { query: string; palette: Palette }) {
-  const chapters = storyChapterList().filter(chapter => holdsTerms(chapter.name, query));
-  const stories = allStories().filter(story => storyMatch(JSON.stringify(['EVENT', story.slug]), textOf(story), query));
+  const chapters = chaptersNamed(storyChapterList(), query);
+  const stories = searchStories(allStories(), query);
   if (!chapters.length && !stories.length) return <Empty text="لا قصة ولا باب فيه هذه الكلمات" palette={palette} />;
   return (
     <>

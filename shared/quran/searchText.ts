@@ -1,4 +1,4 @@
-import { normalizeWord, seated } from './normalize';
+import { normalizeWord, seated, withoutHamzaSeats } from './normalize';
 
 
 const MARK = '[\u064B-\u065F\u06D6-\u06ED]';
@@ -43,6 +43,7 @@ const textSeatKeys = (word: string) => {
 const asText = (word: string) => word.normalize('NFC').replace(/آ/g, 'ا');
 const asQuery = (word: string) => word.normalize('NFC').replace(/آ/g, 'ءا');
 export const loosen = (value: string) => value.replace(/[ءؤئ]/g, 'ا').replace(/ا+/g, 'ا').replace(/وا$/, 'و');
+export const looseForms = (value: string) => unique([loosen(value), withoutHamzaSeats(value).replace(/ء(?=ا)/g, '').replace(/ء(?=ي)/g, 'ي').replace(/ا+/g, 'ا')]);
 
 export type WordKeys = { strict: string[]; seat: string[]; loose: string[] };
 
@@ -64,7 +65,7 @@ export const emphasizedArticle = (word: string) => (EMPHASIZED_ARTICLE.test(word
 export function wordKeys(word: string): WordKeys {
   const written = writtenForms(word);
   const strict = unique(written.map(key));
-  return { strict, seat: unique(written.flatMap(textSeatKeys)), loose: unique(strict.map(loosen)) };
+  return { strict, seat: unique(written.flatMap(textSeatKeys)), loose: unique(strict.flatMap(looseForms)) };
 }
 
 export type SearchQuery = { typed: string[]; strict: string[]; seat: string[]; loose: string[] };

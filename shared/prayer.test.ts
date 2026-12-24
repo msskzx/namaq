@@ -119,6 +119,7 @@ describe('searchPlaces', () => {
   it('finds cities without the article or hamza', () => {
     expect(searchPlaces('اسكندرية').map(p => p.name)).toEqual(['الإسكندرية']);
     expect(searchPlaces('مكة').map(p => p.name)).toEqual(['مكة المكرمة']);
+    expect(searchPlaces('ابو ظبي').map(p => p.name)).toEqual(['أبوظبي']);
     expect(searchPlaces('').length).toBe(CITIES.length);
   });
 });
