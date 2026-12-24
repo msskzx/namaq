@@ -47,6 +47,6 @@ Umar's scene is led by its words, with a night landscape behind each page. The s
 | Umar, the ten (al-Tirmidhi 3748) | ten | ten stars between palm fronds, one for each name |
 | Umar, the most loved (al-Bukhari 3662) | the army sent out | the pass and its road |
 
-Umar's landscapes are in `mobile/assets/umar`, placed on a 440 by 956 page by `mobile/src/components/umar/Land.tsx`. On a phone shorter than 900 points the ten stars leave when the report starts, so no star stands behind a letter.
+Umar's landscapes are in `mobile/assets/umar`, placed on a 440 by 956 page by `mobile/src/components/umar/Land.tsx`. The ten stars leave when the report starts, so no star stands behind a letter.
 
 The layers are WebP files in `mobile/assets/caliphs`. `mobile/src/components/caliphs/art.ts` holds each one's place on a 440 by 528 page.

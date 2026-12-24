@@ -13,6 +13,7 @@ type Shot = { f: Frame; k: number; t: SharedValue<number>; life: SharedValue<num
 const PAGE = { w: 440, h: 956 } as const;
 const NEAR = 1;
 const TALL = 900;
+const LOWER = 45;
 const COMES_FROM = 1.06;
 
 const through = (now: number, from: number, to: number) => { 'worklet'; return Math.max(0, Math.min(1, (now - from) / (to - from))); };
@@ -91,19 +92,17 @@ function Mosque({ f, k, t }: Shot) {
 
 const STARS = ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'] as const;
 
-const LOWER = 70;
 
 function Crowns({ f, k, t, life }: Shot) {
   const art = UMAR_LAYERS.crowns;
-  const short = f.H < TALL;
   const sway = (beat: number, lag: number) => { 'worklet'; return { r: 0.7 * Math.sin(beat * 0.5 + lag) }; };
   return <>
     <Layer art={art.sky} k={k} />
     {STARS.map((star, i) => <Layer key={star} art={art[star]} k={k} t={t} life={life} pose={(now, beat) => {
       'worklet';
       const p = on(f, now, i < FOUR ? 'ashara' : `q${i}`, 0.5);
-      const clear = short ? 1 - on(f, now, 'aB', 0.4) : 1;
-      return { o: p * clear * (0.9 + 0.1 * Math.sin(beat * 1.1 + i * 2)), y: short ? LOWER : 0, s: mix(0.5, 1, p) };
+      const clear = 1 - on(f, now, 'aB', 0.4);
+      return { o: p * clear * (0.9 + 0.1 * Math.sin(beat * 1.1 + i * 2)), y: f.H < TALL ? LOWER : 0, s: mix(0.5, 1, p) };
     }} />)}
     <Layer art={art.back} k={k} pivot={[494, 520]} t={t} life={life} pose={(_, beat) => { 'worklet'; return sway(beat, 2); }} />
     <Layer art={art.left} k={k} pivot={[-22, 905]} t={t} life={life} pose={(_, beat) => { 'worklet'; return sway(beat, 0); }} />
