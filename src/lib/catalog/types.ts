@@ -287,17 +287,18 @@ export interface CatalogOrdering {
  * it and says where it is today; its pin is the coordinates of a GeoNames record it links, never ours. Where the book gives
  * only a distance and a direction, or a stretch between two places, the pin follows its words from the records it names,
  * and the record's file says how. The quotes are the books' words without their vowel marks.
+ * A place that a book names but does not fix on the map has no pin: it stays off the map.
  */
 export interface CatalogPlace {
   readonly kind: 'PLACE';
   readonly slug: string;
   readonly name: string;
   /** Longitude, latitude. */
-  readonly at: readonly [number, number];
+  readonly at?: readonly [number, number];
   /** A page of a book in shared/sources.ts (by its id) placing it; `shamela` is that page's id on Shamela. */
   readonly books: readonly { readonly source: string; readonly volume?: number; readonly page: number; readonly shamela: number; readonly text: string }[];
   /** The GeoNames records its pin is taken from. */
-  readonly geonames: readonly number[];
+  readonly geonames?: readonly number[];
 }
 
 export interface Catalog {

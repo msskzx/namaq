@@ -143,12 +143,13 @@ export function validateCatalog(catalog: Catalog, known: KnownSlugs): CatalogIss
   const events = new Set(catalog.events.map((event) => event.slug));
   const battles = new Set(catalog.battles.map((battle) => battle.slug));
 
-  // Every place names the book that places it and the GeoNames records its pin is from (owner, 2026-11-23).
+  // Every place names the book that places it, and a pin names the GeoNames records it is from (owner, 2026-11-23).
   const books = new Set(SOURCES.filter((source) => source.group === 'books').map((source) => source.id));
   (catalog.places ?? []).forEach((place) => {
     const at = `places/${place.slug}`;
     if (place.books.length === 0) issues.push({ path: at, message: 'no book places it' });
-    if (place.geonames.length === 0) issues.push({ path: at, message: 'no GeoNames record for its pin' });
+    if (place.at && !place.geonames?.length) issues.push({ path: at, message: 'no GeoNames record for its pin' });
+    if (!place.at && place.geonames) issues.push({ path: at, message: 'GeoNames records but no pin' });
     place.books.forEach((book) => {
       if (!books.has(book.source)) issues.push({ path: at, message: `unknown book ${book.source}: list it in shared/sources.ts` });
       if (!book.text) issues.push({ path: at, message: `${book.source} p. ${book.page}: no words quoted` });

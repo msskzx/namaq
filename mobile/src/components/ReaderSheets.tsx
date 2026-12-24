@@ -101,7 +101,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
         )}
         {query.trim() && rows.length === 0 && !waiting && !onlyWaits(query) && <Empty text="لا توجد سورة ولا آية بهذا النص." palette={palette} />}
       </View>
-      <FlatList data={rows} keyExtractor={row => (row.kind === 'count' ? row.kind : row.kind === 'juz' ? `j${row.juz}` : row.kind === 'surah' ? `s${row.number}-${row.from}` : `a${row.key}`)}
+      <FlatList key={plain ? 'places' : 'ayat'} data={rows} keyExtractor={row => (row.kind === 'count' ? row.kind : row.kind === 'juz' ? `j${row.juz}` : row.kind === 'surah' ? `s${row.number}-${row.from}` : `a${row.key}`)}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={30} style={{ flex: 1 }}
         initialScrollIndex={start || undefined}
         getItemLayout={plain ? (_, index) => ({ length: rows[index]?.kind === 'juz' ? JUZ_ROW : SURAH_ROW, offset: offsets[index] ?? 0, index }) : undefined}

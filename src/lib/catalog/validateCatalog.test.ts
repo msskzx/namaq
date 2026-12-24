@@ -51,15 +51,19 @@ describe('validateCatalog', () => {
   });
 
   // Owner, 2026-11-23: every place on the map names the book that places it and the GeoNames record of its pin.
-  it('rejects a place with no book or no GeoNames record, and a book not in the sources list (a battle at no known place fails data:check)', () => {
+  it('rejects a place with no book, a pin without its GeoNames record or a record without its pin, and a book not in the sources list (a battle at no known place fails data:check)', () => {
     const bare = { kind: 'PLACE' as const, slug: 'nowhere', name: 'لا مكان', at: [0, 0] as const, books: [], geonames: [] };
     const unlisted = { ...bare, slug: 'unlisted', books: [{ source: 'a-blog', page: 1, shamela: 1, text: 'هنا' }], geonames: [1] };
     const unquoted = { ...bare, slug: 'unquoted', books: [{ source: 'yaqut-buldan', volume: 1, page: 1, shamela: 1, text: '' }], geonames: [1] };
-    expect(validateCatalog(catalog({ places: [bare, unlisted, unquoted] }), known)).toEqual([
+    const books = [{ source: 'yaqut-buldan', volume: 1, page: 1, shamela: 1, text: 'هنا' }];
+    const unpinned = { kind: 'PLACE' as const, slug: 'unpinned', name: 'باب كيسان', books };
+    const unused = { ...unpinned, slug: 'unused', geonames: [1] };
+    expect(validateCatalog(catalog({ places: [bare, unlisted, unquoted, unpinned, unused] }), known)).toEqual([
       { path: 'places/nowhere', message: 'no book places it' },
       { path: 'places/nowhere', message: 'no GeoNames record for its pin' },
       { path: 'places/unlisted', message: 'unknown book a-blog: list it in shared/sources.ts' },
       { path: 'places/unquoted', message: 'yaqut-buldan p. 1: no words quoted' },
+      { path: 'places/unused', message: 'GeoNames records but no pin' },
     ]);
   });
 

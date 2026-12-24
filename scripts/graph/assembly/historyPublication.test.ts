@@ -9,8 +9,11 @@ import { loadModel } from '../../../src/lib/model/load';
 import type { Policy } from '../../../src/lib/knowledge/publication';
 import { corpus } from './corpus';
 import { eventIndex } from './events';
-import { historyPublication } from './historyPublication';
+import { isPlaceTie } from '../../../src/lib/model/types';
+import { historyPublication,historyWitnesses } from './historyPublication';
 import { storyIndex } from './stories';
+import { combine } from './core';
+import { placeLayer } from '../extraction/places';
 import { savedStories } from '../extraction/savedStories';
 
 let research:ReturnType<typeof corpus>['graph'];
@@ -82,6 +85,20 @@ it('withdraws both directions of a tie and holds a placement if a rival year los
   expect(withdrawn.reader.links(parent.from)).toEqual([]);
   expect(()=>withdrawn.reader.source(parent.evidence[0])).toThrow(/unselected/);
   expect(()=>withdrawn.reader.source(disputed)).toThrow(/unselected/);
+});
+
+it('keeps every tie to a place, and withdraws one whose statement loses its decision',()=>{
+  const stories={target:'preview' as const,revisions:[],reader:{stories:[]}};
+  const graph=combine(research,placeLayer());
+  const ties=graph.relations.filter(r=>isPlaceTie(r.kind));
+  expect(ties.length).toBeGreaterThan(0);
+  const publications=[...graph.evidence.map(({evidence,hash})=>({record:evidence.id,revision:hash})),
+    ...historyWitnesses(graph,stories).map(({id,hash})=>({record:id,revision:hash}))].map(r=>({...r,id:'test-'+r.record}));
+  const {reader}=historyPublication(graph,stories,{target:'preview',publications});
+  expect(reader.placeTies.map(r=>r.id)).toEqual(ties.map(r=>r.id));
+  const lost=ties[0].evidence[0];
+  const without=historyPublication(graph,stories,{target:'preview',publications:publications.filter(p=>p.record!==lost)});
+  expect(without.reader.placeTies.map(r=>r.id)).toEqual(ties.filter(r=>!r.evidence.includes(lost)).map(r=>r.id));
 });
 
 it('withdraws a virtue when its selected Sahih wording loses publication',()=>{
