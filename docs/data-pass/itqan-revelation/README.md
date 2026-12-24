@@ -78,16 +78,28 @@ The readers also marked these, and they were not in the first plan:
 
 `data/works/al-itqan/units/itqan-v1-hadari-safari.json` holds the ayat of the second نوع, الحضري والسفري (1/73 to 1/80), that came down at a named place or during a known event. Each view is its own tie, resting on al-Suyuti's words, with the person who tells it as printed. These people are not matched to our records yet.
 
+Which ayat a passage is tied to:
+
+- A quoted ayah is tied by itself, also where the text goes on with «الآيات» (254 for 9:42, 260 for 22:19), because the book does not say where the run ends.
+- «أول السورة» is tied to the first ayah (5:1, 8:1, 48:1). That is the least the words cover.
+- Where the book itself gives the run, the whole run is tied: 22:1-2 and 30:1-5 on the same pages, and 96:1-5 from the hadith on 1/91, «حتى بلغ: ما لم يعلم». That page is outside this chapter, so the unit cannot quote it, and only this line records it.
+
+Paragraph 247 says «إنه كان في غزوة بني المصطلق» of the occasion on which 5:6 came down. It is tied for the three it names, Ibn Abd al-Barr, Ibn Sa'd and Ibn Hibban. The objection that follows it, from «بعض المتأخرين», names nobody and is not tied.
+
+The words were checked against a scan of Abu al-Fadl's edition in another printing. Three misprints of our copy are corrected from it, and `source.json` of the edition lists them.
+
 Left out of it, and why:
 
 | Paragraph | Reason |
 | --- | --- |
-| 243, 267 (first view), 273, 274, 275, 277 | They are about a whole surah, which cannot be tied yet. |
+| 230, 248 | They name no ayah's place or event. |
+| 233 | It names no place or event for 2:196. |
+| 243, 267 (first view), 273, 274, 275, 277, 278 | They are about a whole surah, which cannot be tied yet. |
 | 231, 246 (second wording) | The view is "either this or that", and one tie cannot hold it. |
-| 235, 247, 261, 266, 269 | The view has no name («قيل»، «بعضهم»). |
-| 238, 241, 253, 259 (first view) | The journey has no name («في بعض أسفاره»). |
+| 235, 261, 266, 269 | The view has no name («قيل»، «بعضهم»). |
+| 238, 241, 242 (second view), 253, 259 (first view) | The journey has no name («في بعض أسفاره»، «في مسير له»). |
 | 244 and 245 (Ghadir Khumm) | We have no such event, and al-Suyuti says neither report is sound. |
-| 250 | «في ذات الرقاع بأعلى نخل» can be the battle or a place. It needs a commentary. |
+| 250 | The event is «غزوة بني أنمار», which we have no record of. «ذات الرقاع بأعلى نخل» can be the battle or a place, and needs a commentary. |
+| 251 (the time) | «عقب الوقعة» is after the battle. The place is saved. |
 | 256 | It came down after he ﷺ descended from Thaniyyat Usfan, at his mother's grave. The place of the grave is not named. |
-| 260, 270 | The ayat meant are not certain. |
-| 251, 263 (the time) | «عقب الوقعة» is after the battle, and the journey of the hijra is not an event we have. The places are saved. |
+| 270 | «سفره إلى المدينة» does not say which journey. |

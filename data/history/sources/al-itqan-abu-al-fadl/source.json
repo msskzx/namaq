@@ -7,7 +7,7 @@
   "publicationYear": "1394/1974",
   "digitalHost": "turath.io (المكتبة الشاملة 11728)",
   "url": "https://shamela.ws/book/11728",
-  "notes": "Pages are the author's text only, from the pinned turath.io export of Shamela 11728 (turath-11728 in data/inputs.lock.json), with the HTML tags taken out and one blank line between paragraphs. The export carries no footnotes on these pages. Only the pages a unit cites are stored.",
+  "notes": "Pages are the author's text only, from the pinned turath.io export of Shamela 11728 (turath-11728 in data/inputs.lock.json), with the HTML tags taken out and one blank line between paragraphs. The export carries no footnotes on these pages. Only the pages a unit cites are stored. Three misprints of the export are corrected from the print, read in a scan of Abu al-Fadl's edition in another printing (Ministry of Awqaf, https://archive.org/details/01-3633, volume 1, pages 51 to 53): on page 73 «السُّدِّيِّ» for «السَّدِّيِّ», on page 74 «وَاتَّقُوا يَوْمًا» for «اتَّقُوا يَوْمًا», and on page 76 «الغزوة السابعة» for «الغزوة السابقة».",
   "volumes": [
     {
       "number": 1,

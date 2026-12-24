@@ -97,7 +97,7 @@
       "volume": 1,
       "page": "73",
       "layer": "MAIN",
-      "exact": "وَعَنِ السَّدِّيِّ أَنَّهَا نَزَلَتْ فِي حَجَّةِ الْوَدَاعِ"
+      "exact": "وَعَنِ السُّدِّيِّ أَنَّهَا نَزَلَتْ فِي حَجَّةِ الْوَدَاعِ"
     },
     {
       "id": "sp_buyut_2_hajjat_al_wada_e",
@@ -147,7 +147,7 @@
       "volume": 1,
       "page": "74",
       "layer": "MAIN",
-      "exact": "﴿اتَّقُوا يَوْمًا تُرْجَعُونَ فِيهِ﴾"
+      "exact": "﴿وَاتَّقُوا يَوْمًا تُرْجَعُونَ فِيهِ﴾"
     },
     {
       "id": "sp_turjaun_a",
@@ -155,7 +155,7 @@
       "volume": 1,
       "page": "74",
       "layer": "MAIN",
-      "exact": "اتَّقُوا يَوْمًا تُرْجَعُونَ فِيهِ"
+      "exact": "وَاتَّقُوا يَوْمًا تُرْجَعُونَ فِيهِ"
     },
     {
       "id": "sp_turjaun_c1",
@@ -392,6 +392,22 @@
       "layer": "MAIN",
       "exact": "نَزَلَتْ بِالْبَيْدَاءِ",
       "prefix": "أَنَّهَا "
+    },
+    {
+      "id": "sp_tayammum_c2",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "قَالَ ابْنُ عَبْدِ الْبَرِّ فِي التَّمْهِيدِ: يُقَالُ إِنَّهُ كَانَ فِي غَزْوَةِ بَنِي الْمُصْطَلِقِ وَجَزَمَ بِهِ فِي الَاسْتِذْكَارِ وَسَبَقَهُ إِلَى ذَلِكَ ابْنُ سَعْدٍ وَابْنُ حِبَّانَ"
+    },
+    {
+      "id": "sp_tayammum_2_banu_al_mustaliq_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "إِنَّهُ كَانَ فِي غَزْوَةِ بَنِي الْمُصْطَلِقِ"
     },
     {
       "id": "sp_hamma_q",
@@ -684,6 +700,41 @@
       "exact": "نَزَلَتْ فِي مَسِيرِهِ فِي غَزْوَةِ بَنِي الْمُصْطَلِقِ"
     },
     {
+      "id": "sp_khasman_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "﴿هَذَانِ خَصْمَانِ﴾",
+      "prefix": "ومنها: "
+    },
+    {
+      "id": "sp_khasman_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "هَذَانِ خَصْمَانِ",
+      "prefix": "﴿"
+    },
+    {
+      "id": "sp_khasman_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "قَالَ الْقَاضِي جَلَالُ الدِّينِ الْبَلْقِينِيُّ: الظَّاهِرِ أَنَّهَا نَزَلَتْ يَوْمَ بَدْرٍ وَقْتَ الْمُبَارَزَةِ"
+    },
+    {
+      "id": "sp_khasman_1_badr_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ يَوْمَ بَدْرٍ",
+      "prefix": "أَنَّهَا "
+    },
+    {
       "id": "sp_zill_q",
       "edition": "itqan-hayah-1394-abu-al-fadl",
       "volume": 1,
@@ -748,6 +799,15 @@
       "layer": "MAIN",
       "exact": "نَزَلَتْ بِالْجُحْفَةِ",
       "prefix": "الْقُرْآنَ﴾ "
+    },
+    {
+      "id": "sp_maad_1_hijra_to_medina_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "فِي سَفَرِ الْهِجْرَةِ",
+      "prefix": "بِالْجُحْفَةِ "
     },
     {
       "id": "sp_rum_q",
@@ -1138,9 +1198,39 @@
       "chainState": "DEFERRED"
     },
     {
-      "id": "r_hamma_1",
+      "id": "r_tayammum_2",
       "unit": "itqan-v1-hadari-safari",
       "ordinal": 14,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_tayammum_h2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_tayammum_3",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 15,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_tayammum_h3"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_tayammum_4",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 16,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_tayammum_h4"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_hamma_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 17,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_hamma_h1"
@@ -1150,7 +1240,7 @@
     {
       "id": "r_anfal_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 15,
+      "ordinal": 18,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_anfal_h1"
@@ -1160,7 +1250,7 @@
     {
       "id": "r_istighathah_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 16,
+      "ordinal": 19,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_istighathah_h1"
@@ -1170,7 +1260,7 @@
     {
       "id": "r_arad_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 17,
+      "ordinal": 20,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_arad_h1"
@@ -1180,7 +1270,7 @@
     {
       "id": "r_nakhudu_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 18,
+      "ordinal": 21,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_nakhudu_h1"
@@ -1190,7 +1280,7 @@
     {
       "id": "r_nahl_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 19,
+      "ordinal": 22,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_nahl_h1"
@@ -1200,7 +1290,7 @@
     {
       "id": "r_nahl_2",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 20,
+      "ordinal": 23,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_nahl_h2"
@@ -1210,7 +1300,7 @@
     {
       "id": "r_istifzaz_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 21,
+      "ordinal": 24,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_istifzaz_h1"
@@ -1220,7 +1310,7 @@
     {
       "id": "r_zalzalah_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 22,
+      "ordinal": 25,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_zalzalah_h1"
@@ -1228,9 +1318,19 @@
       "chainState": "DEFERRED"
     },
     {
+      "id": "r_khasman_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 26,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_khasman_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
       "id": "r_zill_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 23,
+      "ordinal": 27,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_zill_h1"
@@ -1240,7 +1340,7 @@
     {
       "id": "r_maad_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 24,
+      "ordinal": 28,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_maad_h1"
@@ -1250,7 +1350,7 @@
     {
       "id": "r_rum_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 25,
+      "ordinal": 29,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_rum_h1"
@@ -1260,7 +1360,7 @@
     {
       "id": "r_isra_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 26,
+      "ordinal": 30,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_isra_h1"
@@ -1270,7 +1370,7 @@
     {
       "id": "r_fath_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 27,
+      "ordinal": 31,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_fath_h1"
@@ -1280,7 +1380,7 @@
     {
       "id": "r_shuub_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 28,
+      "ordinal": 32,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_shuub_h1"
@@ -1290,7 +1390,7 @@
     {
       "id": "r_takdhib_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 29,
+      "ordinal": 33,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_takdhib_h1"
@@ -1300,7 +1400,7 @@
     {
       "id": "r_imtihan_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 30,
+      "ordinal": 34,
       "voice": "TRANSMITTED",
       "origin": {
         "mention": "m_imtihan_h1"
@@ -1310,7 +1410,7 @@
     {
       "id": "r_iqra_1",
       "unit": "itqan-v1-hadari-safari",
-      "ordinal": 31,
+      "ordinal": 35,
       "voice": "AUTHOR",
       "voiceBasis": "sp_iqra_c1",
       "origin": {
@@ -1438,6 +1538,33 @@
       "role": "TRANSMITTED"
     },
     {
+      "id": "st_tayammum_2",
+      "report": "r_tayammum_2",
+      "spans": [
+        "sp_tayammum_q",
+        "sp_tayammum_c2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_tayammum_3",
+      "report": "r_tayammum_3",
+      "spans": [
+        "sp_tayammum_q",
+        "sp_tayammum_c2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_tayammum_4",
+      "report": "r_tayammum_4",
+      "spans": [
+        "sp_tayammum_q",
+        "sp_tayammum_c2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
       "id": "st_hamma_1",
       "report": "r_hamma_1",
       "spans": [
@@ -1515,6 +1642,15 @@
       "spans": [
         "sp_zalzalah_q",
         "sp_zalzalah_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_khasman_1",
+      "report": "r_khasman_1",
+      "spans": [
+        "sp_khasman_q",
+        "sp_khasman_c1"
       ],
       "role": "TRANSMITTED"
     },
@@ -1646,7 +1782,7 @@
     {
       "id": "m_buyut_h2",
       "parent": "sp_buyut_c2",
-      "exact": "السَّدِّيِّ",
+      "exact": "السُّدِّيِّ",
       "occurrence": 1,
       "role": "SPEAKER"
     },
@@ -1688,7 +1824,7 @@
     {
       "id": "m_turjaun",
       "parent": "sp_turjaun_q",
-      "exact": "اتَّقُوا يَوْمًا تُرْجَعُونَ فِيهِ",
+      "exact": "وَاتَّقُوا يَوْمًا تُرْجَعُونَ فِيهِ",
       "occurrence": 1,
       "role": "SUBJECT"
     },
@@ -1845,6 +1981,34 @@
       "exact": "الْبَيْدَاءِ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_tayammum_h2",
+      "parent": "sp_tayammum_c2",
+      "exact": "ابْنُ عَبْدِ الْبَرِّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_tayammum_2_banu_al_mustaliq_e",
+      "parent": "sp_tayammum_c2",
+      "exact": "غَزْوَةِ بَنِي الْمُصْطَلِقِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_tayammum_h3",
+      "parent": "sp_tayammum_c2",
+      "exact": "ابْنُ سَعْدٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_tayammum_h4",
+      "parent": "sp_tayammum_c2",
+      "exact": "ابْنُ حِبَّانَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
     },
     {
       "id": "m_hamma",
@@ -2029,6 +2193,27 @@
       "role": "REFERENT"
     },
     {
+      "id": "m_khasman",
+      "parent": "sp_khasman_q",
+      "exact": "هَذَانِ خَصْمَانِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_khasman_h1",
+      "parent": "sp_khasman_c1",
+      "exact": "الْقَاضِي جَلَالُ الدِّينِ الْبَلْقِينِيُّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_khasman_1_badr_e",
+      "parent": "sp_khasman_c1",
+      "exact": "يَوْمَ بَدْرٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
       "id": "m_zill",
       "parent": "sp_zill_q",
       "exact": "أَلَمْ تَرَ إِلَى رَبِّكَ كَيْفَ مَدَّ الظِّلَّ",
@@ -2067,6 +2252,13 @@
       "id": "m_maad_1_al_juhfah_p",
       "parent": "sp_maad_c1",
       "exact": "الْجُحْفَةِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_maad_1_hijra_to_medina_e",
+      "parent": "sp_maad_c1",
+      "exact": "سَفَرِ الْهِجْرَةِ",
       "occurrence": 1,
       "role": "REFERENT"
     },
@@ -2515,6 +2707,18 @@
       "status": "PROPOSED"
     },
     {
+      "id": "i_tayammum_2_banu_al_mustaliq_e",
+      "mention": "m_tayammum_2_banu_al_mustaliq_e",
+      "event": "banu-al-mustaliq",
+      "basis": [
+        {
+          "span": "sp_tayammum_2_banu_al_mustaliq_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
       "id": "i_hamma",
       "mention": "m_hamma",
       "ayat": "5:11",
@@ -2719,6 +2923,30 @@
       "status": "PROPOSED"
     },
     {
+      "id": "i_khasman",
+      "mention": "m_khasman",
+      "ayat": "22:19",
+      "basis": [
+        {
+          "span": "sp_khasman_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_khasman_1_badr_e",
+      "mention": "m_khasman_1_badr_e",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "sp_khasman_1_badr_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
       "id": "i_zill",
       "mention": "m_zill",
       "ayat": "25:45",
@@ -2761,6 +2989,18 @@
       "basis": [
         {
           "span": "sp_maad_1_al_juhfah_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_maad_1_hijra_to_medina_e",
+      "mention": "m_maad_1_hijra_to_medina_e",
+      "event": "hijra-to-medina",
+      "basis": [
+        {
+          "span": "sp_maad_1_hijra_to_medina_e",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -2937,7 +3177,7 @@
     {
       "id": "i_iqra",
       "mention": "m_iqra",
-      "ayat": "96:1",
+      "ayat": "96:1-5",
       "basis": [
         {
           "span": "sp_iqra_a",
@@ -3165,6 +3405,42 @@
       "status": "PROPOSED"
     },
     {
+      "id": "a_tayammum_2_during",
+      "subject": "m_tayammum",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_tayammum_2_banu_al_mustaliq_e"
+      },
+      "restsOn": [
+        "st_tayammum_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_tayammum_3_during",
+      "subject": "m_tayammum",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_tayammum_2_banu_al_mustaliq_e"
+      },
+      "restsOn": [
+        "st_tayammum_3"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_tayammum_4_during",
+      "subject": "m_tayammum",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_tayammum_2_banu_al_mustaliq_e"
+      },
+      "restsOn": [
+        "st_tayammum_4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
       "id": "a_hamma_1_at",
       "subject": "m_hamma",
       "predicate": "REVEALED_AT",
@@ -3273,6 +3549,18 @@
       "status": "PROPOSED"
     },
     {
+      "id": "a_khasman_1_during",
+      "subject": "m_khasman",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_khasman_1_badr_e"
+      },
+      "restsOn": [
+        "st_khasman_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
       "id": "a_zill_1_at",
       "subject": "m_zill",
       "predicate": "REVEALED_AT",
@@ -3290,6 +3578,18 @@
       "predicate": "REVEALED_AT",
       "value": {
         "object": "m_maad_1_al_juhfah_p"
+      },
+      "restsOn": [
+        "st_maad_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_maad_1_during",
+      "subject": "m_maad",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_maad_1_hijra_to_medina_e"
       },
       "restsOn": [
         "st_maad_1"
