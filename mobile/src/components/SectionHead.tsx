@@ -16,5 +16,5 @@ export default function SectionHead({ picture, shape = SECTION_SHAPE, side, titl
     </View>
   </>;
   if (!picture) return words;
-  return <View style={{ marginHorizontal: -PAGE_GUTTER }}><PictureHead picture={<Image source={picture} resizeMode="cover" fadeDuration={0} accessible={false} style={{ width: '100%', height: '100%' }} />} height={Math.round(width / shape)} side={side && width * side} inset={PAGE_GUTTER} palette={palette}>{words}</PictureHead></View>;
+  return <View style={{ marginHorizontal: -PAGE_GUTTER }}><PictureHead picture={<Image source={picture} resizeMode="cover" fadeDuration={0} accessible={false} style={{ width: '100%', height: '100%' }} />} height={Math.round(width / shape)} side={side && width * side} below={!side} inset={PAGE_GUTTER} palette={palette}>{words}</PictureHead></View>;
 }
