@@ -55,9 +55,3 @@ const panel = (x0, y0, w, h, paint) => {
   paint(x);
   return { c: x.c, x: x0, y: y0, w, h };
 };
-const place = (x, p, dx = 0, dy = 0, alpha = 1) => {
-  if (alpha <= 0) return;
-  x.globalAlpha = alpha;
-  x.drawImage(p.c, p.x + dx, p.y + dy);
-  x.globalAlpha = 1;
-};
