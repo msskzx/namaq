@@ -19,7 +19,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `ProphetTextScreen` | (back) | [قصص الأنبياء](prophets.md) | [screens/prophets/text.tsx:18](../../mobile/src/screens/prophets/text.tsx#L18) |
+| `ProphetTextScreen` | (back) | [قصص الأنبياء](prophets.md) | [screens/prophets/text.tsx:16](../../mobile/src/screens/prophets/text.tsx#L16) |
 
 ## Sheets
 

@@ -10,12 +10,16 @@ is a scene. It replaces the table of events by surahs, which stays in the code o
   opens the scenes full screen from the first one, and the next one comes from below as in every scene of «مشاهد».
   «اقرأ القصة» opens the same scenes as text on a page of its own: the ayah, then the book's words.
 - «المشاهد» is a sideways row of tall cards, one for each scene that has a drawing. The ayah's own words are on the
-  picture, and a tap opens that scene.
+  picture, and a tap opens that scene. A story that names nothing visible has no such row, and its cover is its plain colour.
 - «القصة في سور القرآن» has a row for each surah that tells the story, with its ayat, how many they are, and a bar for
   their number beside the longest. A row opens to the scenes it tells, each in that surah's own words, and to the mushaf.
   A scene belongs to a surah when its ayah or one of its `others` is there, so `others` holds every ayah Ibn Kathir quotes
   for the scene. A surah that no scene quotes opens to the mushaf alone.
 - After it comes what al-Bukhari narrates about the prophet.
+- Ibn Kathir tells three pairs together, so each pair has one page under both names: `toldWith` in `PROPHETS` sends
+  Ya'qub to Ishaq, Harun to Musa and Yahya to Zakariyya.
+- A long story has the chapters of the book. `headings` cuts each one from its page and lists its scenes. The text page
+  prints the heading above its scenes, and the full-screen dots show only the chapter being read.
 
 ## The words
 
@@ -37,9 +41,10 @@ is a scene. It replaces the table of events by surahs, which stays in the code o
 - A scene that names nothing visible has colour only (`plain`), with no place and no time of day.
 - No people, no animals, nothing of the unseen. Each prophet's story has a style of its own.
 - Files: `mobile/assets/prophets/<slug>-<surah>-<ayah>.webp`, 1080×1920, with a calm dark area at the top for the ayah.
+  When a story tells an ayah in two scenes, the second one's name ends with its first word's number: `yunus-21-87-10.webp`.
   `mobile/src/components/prophets/pictures.ts` gives each one its `focus`, the height a cropped card centres on.
 
 ## Adding a prophet
 
-Add the story's JSON, its pictures and its entry in `pictures.ts`, then run
+Add the story's JSON (a story written in two files is `<slug>.json` and `<slug>-2.json`, joined in that order), its pictures and its entry in `pictures.ts`, then run
 `npm run graph:build -- --artifact=quran:prophet-stories`. The general tests cover it, so a story adds no test.

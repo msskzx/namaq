@@ -4,7 +4,7 @@ import { mushafPages } from './buildMushaf';
 import { pageAyat } from '../../shared/quran/branches';
 import { type Outputs, writeBuild } from '../build/manifest';
 import { pinnedJson } from '../inputs/pinned';
-import { readPages, tellAll, type StoryFile } from './prophetStories';
+import { joinParts, readPages, tellAll, type StoryFile } from './prophetStories';
 import type { TurathPage } from './itqanBalagha';
 
 // see docs/plans/prophet-stories.md
@@ -18,7 +18,7 @@ export function prophetStoriesOutputs(): Outputs {
   const mushaf = new Map(pageAyat(mushafPages()).map(({ key, words }) => [key, words]));
   const files = Object.fromEntries(readdirSync(join(ROOT, STORIES)).sort().map(name =>
     [name.replace(/\.json$/, ''), JSON.parse(readFileSync(join(ROOT, STORIES, name), 'utf8')) as StoryFile]));
-  const data = tellAll(files, { bidaya: pages(4445), bukhari: page => bukhari(BUKHARI_VOLUME, page), ayah: key => mushaf.get(key) });
+  const data = tellAll(joinParts(files), { bidaya: pages(4445), bukhari: page => bukhari(BUKHARI_VOLUME, page), ayah: key => mushaf.get(key) });
   for (const [slug, story] of Object.entries(data)) console.log(`${slug}: ${story.scenes.length} scenes, ${story.places.length} places`);
   return {
     'shared/data/quran/prophetStories.js': `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`,

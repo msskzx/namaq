@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { BookOpen } from 'lucide-react-native';
 import { counted, num } from '@shared/quran/arabicNumber';
 import { MUSHAF_BOOK } from '@shared/quiz/sources';
-import { isHadith, spanKeys, spanWords, storyPassage, storySource, type AyatSpan, type ToldScene } from '@shared/quran/prophets/told';
+import { isHadith, spanKeys, spanWords, storyPassage, storySource, type AyatSpan, type StoryWords, type ToldScene } from '@shared/quran/prophets/told';
 import { placesLabel } from '@shared/quran/branches';
 import { SURAH_NAMES, surahName } from '@shared/quran/surahNames';
 import { Text } from '@/ui/Text';
@@ -35,6 +35,10 @@ export function Explained({ scene, palette }: { scene: ToldScene; palette: Palet
   if (!scene.explain.length) return null;
   return <Preserved passage={scene.explain.map(storyPassage)} between=" … " quran={palette.quote} style={{ color: palette.quote, fontSize: 18, lineHeight: 34, textAlign: 'right' }} />;
 }
+
+export const ChapterHeading = ({ words, palette }: { words: StoryWords; palette: Palette }) => (
+  <View accessibilityRole="header"><Preserved passage={storyPassage(words)} quran={palette.ink} style={{ color: palette.ink, fontSize: 21, lineHeight: 36, fontWeight: '700', textAlign: 'right' }} /></View>
+);
 
 export const sceneSources = (scene: ToldScene) => sourcesOf([{ book: MUSHAF_BOOK, at: placeName(scene.ayat) }, ...scene.explain.map(storySource)]);
 

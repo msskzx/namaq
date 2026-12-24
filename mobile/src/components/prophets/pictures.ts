@@ -1,7 +1,7 @@
-import type { ToldScene } from '@shared/quran/prophets/told';
+import { sceneName, type ToldScene } from '@shared/quran/prophets/told';
 
 type Picture = { file: number; focus: number };
-type Pictures = { cover: string; plain: Picture; scenes: Record<string, Picture> };
+type Pictures = { cover?: string; plain: Picture; scenes: Record<string, Picture> };
 
 // see docs/plans/prophet-stories.md
 export const PROPHET_PICTURES: Record<string, Pictures> = {
@@ -28,8 +28,9 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
   },
 };
 
-export const sceneName = ({ ayat: [surah, from] }: ToldScene) => `${surah}:${from}`;
-
 export const scenePicture = (slug: string, scene: ToldScene): Picture => PROPHET_PICTURES[slug].scenes[sceneName(scene)] ?? PROPHET_PICTURES[slug].plain;
 
-export const coverPicture = (slug: string): Picture => PROPHET_PICTURES[slug].scenes[PROPHET_PICTURES[slug].cover];
+export function coverPicture(slug: string): Picture {
+  const { cover, scenes, plain } = PROPHET_PICTURES[slug];
+  return cover ? scenes[cover] : plain;
+}

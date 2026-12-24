@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { prophetName, type Prophet } from '@shared/quran/prophets';
-import type { ToldScene, ToldStory } from '@shared/quran/prophets/told';
+import { pageName, type Prophet } from '@shared/quran/prophets';
+import { chapterAt, sceneName, type ToldScene, type ToldStory } from '@shared/quran/prophets/told';
 import { Text } from '@/ui/Text';
 import { COLUMN } from '@/ui/column';
 import Button from '@/ui/Button';
@@ -14,7 +14,7 @@ import StepDots from '@/ui/StepDots';
 import { dark, DRAWN_ART, ForcePalette } from '@/lib/theme';
 import { prophetWay, goTo } from '@/lib/ways';
 import PictureBand from './PictureBand';
-import { sceneName, scenePicture } from './pictures';
+import { scenePicture } from './pictures';
 import { explainName, placeName, SceneAyat, SceneSheet, sceneTitle } from './SceneText';
 
 const HEAD = 56;
@@ -47,7 +47,8 @@ function ScenePage({ slug, scene, room }: { slug: string; scene: ToldScene; room
   );
 }
 
-export default function ProphetScenes({ prophet, story: { scenes }, start }: { prophet: Prophet; story: ToldStory; start: number }) {
+export default function ProphetScenes({ prophet, story, start }: { prophet: Prophet; story: ToldStory; start: number }) {
+  const { scenes } = story;
   const insets = useSafeAreaInsets();
   const [at, setAt] = useState(Math.max(0, Math.min(scenes.length - 1, start)));
   const [open, setOpen] = useState(false);
@@ -55,16 +56,17 @@ export default function ProphetScenes({ prophet, story: { scenes }, start }: { p
   const top = insets.top + HEAD;
   const bottom = insets.bottom + FOOT;
   const { slug } = prophet;
+  const { from, to } = chapterAt(story, at);
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: DRAWN_ART.black }}>
         <Pager vertical data={scenes} index={at} onIndex={setAt} keyOf={sceneName} renderPage={(scene, { height }) => <ScenePage slug={slug} scene={scene} room={height} />} />
         <View style={{ position: 'absolute', top: insets.top + 4, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <StandardButton kind="close" label="إغلاق" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo(prophetWay(slug)))} />
-          <Text style={{ color: DRAWN_ART.onDark, fontSize: 16 }}>{prophetName(prophet)}</Text>
+          <Text style={{ color: DRAWN_ART.onDark, fontSize: 16 }}>{pageName(prophet)}</Text>
         </View>
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top, bottom, justifyContent: 'center' }}>
-          <StepDots column backed room={height - top - bottom} names={scenes.map(sceneTitle)} at={at} onPick={setAt} palette={DOTS} />
+          <StepDots column backed room={height - top - bottom} names={scenes.slice(from, to).map(sceneTitle)} at={at - from} onPick={step => setAt(from + step)} palette={DOTS} />
         </View>
         {scenes[at].explain.length || scenes[at].others.length ? (
           <View style={{ position: 'absolute', bottom: insets.bottom + 24, alignSelf: 'center' }}>

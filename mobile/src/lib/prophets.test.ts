@@ -6,7 +6,7 @@ import { spanWords, toldSlugs, toldStory } from '@shared/quran/prophets/told';
 import { ayahMushafWords } from './mushaf';
 import { prophetStory } from './prophets';
 
-describe.each(PROPHETS)('$slug on the phone', ({ slug }) => {
+describe.each(PROPHETS.filter(({ slug }) => STORIES[slug]))('$slug on the phone', ({ slug }) => {
   it('builds every station from the bundled Quran, with every ayah of the story', () => {
     const story = prophetStory(slug)!;
     const shown = story.events.flatMap(e => e.segments.flatMap(g => g.lines.map(l => `${g.surah}:${l.ayah}`)));

@@ -4214,7 +4214,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetScenes.tsx",
-  "line": 63,
+  "line": 65,
   "owner": "ProphetScenes",
   "key": "onPress",
   "label": "إغلاق",
@@ -5675,7 +5675,7 @@
  },
  {
   "file": "mobile/src/screens/prophets/slug.tsx",
-  "line": 14,
+  "line": 13,
   "owner": "ProphetScreen",
   "key": "back",
   "label": null,
@@ -5688,7 +5688,7 @@
  },
  {
   "file": "mobile/src/screens/prophets/text.tsx",
-  "line": 18,
+  "line": 16,
   "owner": "ProphetTextScreen",
   "key": "back",
   "label": null,

@@ -54,6 +54,8 @@ const NAMED: Record<string, { words: string[]; also?: string[]; elsewhere?: Reco
   muhammad: { words: ['محمد'] },
 };
 
+const EVENTED = PROPHETS.filter(({ slug }) => STORIES[slug]);
+
 describe('PROPHETS', () => {
   it('names each prophet with «عليه السلام», and the Prophet as «رسول الله ﷺ»', () => {
     expect(PROPHETS.map(prophetName)[0]).toBe('آدم عليه السلام');
@@ -62,24 +64,24 @@ describe('PROPHETS', () => {
 });
 
 describe('STORIES', () => {
-  it('gives every prophet a story', () => {
-    expect(Object.keys(STORIES).sort()).toEqual(PROPHETS.map(p => p.slug).sort());
+  it('tells the events of known prophets only', () => {
+    expect(Object.keys(STORIES).sort()).toEqual(EVENTED.map(p => p.slug).sort());
   });
 
-  it.each(PROPHETS)('$slug puts every event in a phase, in order, and leaves no phase empty', ({ slug }) => {
+  it.each(EVENTED)('$slug puts every event in a phase, in order, and leaves no phase empty', ({ slug }) => {
     const phases = STORIES[slug].events.map(e => e.phase);
     expect(phases).toEqual([...phases].sort((a, b) => a - b));
     expect([...new Set(phases)]).toEqual(STORIES[slug].phases.map((_, i) => i));
   });
 
-  it.each(PROPHETS)('$slug keeps every range ordered and puts no ayah in two events', ({ slug }) => {
+  it.each(EVENTED)('$slug keeps every range ordered and puts no ayah in two events', ({ slug }) => {
     const { events } = STORIES[slug];
     for (const e of events) for (const g of e.segments) expect(g.range[0]).toBeLessThanOrEqual(g.range[1]);
     const keys = storyKeys(events);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it.each(PROPHETS)('$slug holds every ayah that names him', ({ slug }) => {
+  it.each(EVENTED)('$slug holds every ayah that names him', ({ slug }) => {
     const { words, also = [], elsewhere = {} } = NAMED[slug];
     const keys = new Set(storyKeys(STORIES[slug].events));
     const named = [...ayatNaming(words).filter(key => !(key in elsewhere)), ...also];

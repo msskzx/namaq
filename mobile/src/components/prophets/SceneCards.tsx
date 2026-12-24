@@ -1,11 +1,11 @@
-import type { ToldScene } from '@shared/quran/prophets/told';
+import { sceneName, type ToldScene } from '@shared/quran/prophets/told';
 import RowScroll from '@/ui/RowScroll';
 import TallPictureCard, { TALL_SHAPE } from '@/ui/TallPictureCard';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 import { DRAWN_ART } from '@/lib/theme';
 import { openProphetScene } from '@/lib/ways';
 import PictureBand from './PictureBand';
-import { sceneName, scenePicture } from './pictures';
+import { scenePicture } from './pictures';
 import { sceneTitle } from './SceneText';
 
 export default function SceneCards({ slug, scenes }: { slug: string; scenes: ToldScene[] }) {
