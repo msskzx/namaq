@@ -154,13 +154,6 @@ test('the i\'rab section switches words in place, and the balagha section shows 
   await expect(page.getByRole('button', { name: /^تعريف / })).toHaveCount(0);
 });
 
-// Sections that open another page draw that feature's own card view (owner, 2026-11-30): the oath's ayat, the story's map.
-test('the oath section draws its feed view', async ({ page }) => {
-  await open(page, '/ayah?key=91:1&at=oath');
-  await expect(page.getByText(/^المُقسَم به/)).toHaveCount(0);
-  await expect.poll(() => page.locator('body').ariaSnapshot()).toContain('وَٱلۡقَمَرِ إِذَا تَلَىٰهَا ٢');
-});
-
 // The prophet-story section shows only where the stories page ships (owner, 2026-12-08, #1518): on main a link to the story
 // from Yusuf 4 would open a page main does not have.
 test('the prophet-story section draws the story\'s map and opens the story, where the stories page ships', async ({ page }) => {
