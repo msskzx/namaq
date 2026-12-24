@@ -1,7 +1,7 @@
 // see docs/plans/quran-shared-openings.md
 import { wordKeys } from './quranData';
 import type { BranchAyah } from './branches';
-import { likeness, type Likeness } from './wordMatch';
+import { likeness, writing, type Likeness } from './wordMatch';
 import { wordTokens } from './compare';
 import { normalizeWord } from './normalize';
 import { isContent, phraseLinks } from './phraseLinks';
@@ -42,7 +42,7 @@ const rowOf = (passage: BranchAyah[]): Row => ({
   content: passage.flatMap(ayah => ayah.words.map((_, i) => isContent(ayah, i))),
 });
 
-function lcsPairs(a: string[], b: string[], ai: number, aj: number, bi: number, bj: number, pairs: Map<number, number>) {
+function lcsPairs(a: number[], b: number[], ai: number, aj: number, bi: number, bj: number, pairs: Map<number, number>) {
   const n = aj - ai, m = bj - bi;
   const table = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
@@ -52,7 +52,7 @@ function lcsPairs(a: string[], b: string[], ai: number, aj: number, bi: number, 
   }
 }
 
-function alignedPairs(a: string[], b: string[]) {
+function alignedPairs(a: number[], b: number[]) {
   const pairs = new Map<number, number>();
   const split = (ai: number, aj: number, bi: number, bj: number) => {
     if (ai >= aj || bi >= bj) return;
@@ -71,17 +71,23 @@ function alignedPairs(a: string[], b: string[]) {
   return pairs;
 }
 
+function once<T>(size: number, make: (i: number) => T): (i: number) => T {
+  const made = new Array<T | undefined>(size);
+  return i => (made[i] ??= make(i));
+}
+
 type Shared = { indices: (number | undefined)[]; rows: number; kind: Likeness };
 
-function particleMatches(lists: number[][], all: { forms: string[] }[], phrases: Map<number, number>[][]): Shared[] {
+function particleMatches(lists: number[][], all: { forms: string[]; lined: (m: number) => Map<number, number> }[], phrases: (n: number, m: number) => Map<number, number>): Shared[] {
   const used = lists.map(() => new Set<number>());
   const matches: Shared[] = [];
   lists.forEach((list, pivot) => list.forEach(i => {
     if (used[pivot].has(i)) return;
     const indices = lists.map((other, m) => {
       if (m === pivot) return i;
-      const j = phrases[pivot][m].get(i);
-      return j !== undefined && other.includes(j) && !used[m].has(j) ? j : undefined;
+      if (other.every(j => used[m].has(j))) return undefined;
+      const j = all[pivot].lined(m).get(i);
+      return j !== undefined && other.includes(j) && !used[m].has(j) && phrases(pivot, m).has(i) ? j : undefined;
     });
     const forms = indices.flatMap((at, n) => at === undefined ? [] : [all[n].forms[at]]);
     if (forms.length < 2) return;
@@ -99,31 +105,40 @@ export function sharedByAll(contexts: AyahContext[]): AyahContext[] {
   return contexts.map((context, n) => ({ ...context, match: matches[n] }));
 }
 
+function holdersOf(lists: Iterable<string>[]): Map<string, number> {
+  const holders = new Map<string, number>();
+  for (const list of lists) for (const key of list) holders.set(key, (holders.get(key) ?? 0) + 1);
+  return holders;
+}
+
 function sharedRows(rows: Row[]): Match[] {
   const raw = rows.map(row => row.keys);
   const sets = raw.map(keys => new Set(keys));
+  const holders = holdersOf(sets);
+  const inOthers = (key: string, n: number) => (holders.get(key) ?? 0) - (sets[n].has(key) ? 1 : 0) === rows.length - 1;
   const tokenised = raw.map((keys, n) => keys.map(key => {
-    if (!/^[وف]./.test(key) || sets.every((set, m) => m === n || set.has(key))) return key;
+    if (!/^[وف]./.test(key) || inOthers(key, n)) return key;
     const bare = key.slice(1);
-    return sets.every((set, m) => m === n || set.has(bare)) ? bare : key;
+    return inOthers(bare, n) ? bare : key;
   }));
-  const all = rows.map((row, n) => {
-    const keys = tokenised[n];
-    const forms = row.words;
-    const byKey = new Map<string, number[]>();
-    keys.forEach((key, i) => byKey.set(key, [...(byKey.get(key) ?? []), i]));
-    const lined = tokenised.map((other, m) => m === n ? new Map<number, number>() : alignedPairs(keys, other));
-    const rank = (i: number) => -lined.filter(pairs => pairs.has(i)).length;
-    return { forms, byKey, rank, lined };
-  });
-  const listsOf = (key: string) => all.map(ayah => ayah.byKey.get(key) ?? []);
-  const keys = [...new Set(all.flatMap(ayah => [...ayah.byKey.keys()]))];
-  const rooted = keys.filter(key => key.startsWith('r:')).flatMap(key => {
-    const lists = listsOf(key);
+  const numbers = new Map([...new Set(tokenised.flat())].map((key, i) => [key, i]));
+  const numbered = tokenised.map(keys => keys.map(key => numbers.get(key)!));
+  const all = rows.map((row, n) => ({
+    forms: row.words,
+    lined: once(rows.length, m => m === n ? new Map<number, number>() : alignedPairs(numbered[n], numbered[m])),
+  }));
+  const places = new Map<string, number[][]>();
+  for (const [key, held] of holdersOf(tokenised.map(keys => new Set(keys)))) if (held > 1) places.set(key, rows.map(() => []));
+  tokenised.forEach((keys, n) => keys.forEach((key, i) => places.get(key)?.[n].push(i)));
+  const sharedKeys = [...places];
+  const rooted = sharedKeys.filter(([key]) => key.startsWith('r:')).flatMap(([, lists]) => {
     const count = Math.min(...lists.map(list => list.length));
-    const alike = (n: number, i: number) => -lists.filter((other, m) => m !== n && other.some(j => likeness([all[n].forms[i], all[m].forms[j]]) === 'exact')).length;
+    const spelt = holdersOf(lists.map((list, n) => new Set(list.map(i => writing(all[n].forms[i])))));
     const ordered = lists.map((list, n) => {
-      const ranked = [...list].sort((x, y) => alike(n, x) - alike(n, y) || all[n].rank(x) - all[n].rank(y) || x - y);
+      if (list.length === count) return list;
+      const alike = (i: number) => -spelt.get(writing(all[n].forms[i]))!;
+      const rank = once(all[n].forms.length, i => -lists.filter((other, m) => other.length && all[n].lined(m).has(i)).length);
+      const ranked = [...list].sort((x, y) => alike(x) - alike(y) || rank(x) - rank(y) || x - y);
       return [...ranked.slice(0, count).sort((x, y) => x - y), ...ranked.slice(count)];
     });
     return Array.from({ length: Math.max(...lists.map(list => list.length)) }, (_, at) => {
@@ -132,13 +147,15 @@ function sharedRows(rows: Row[]): Match[] {
       return { indices, rows: forms.length, kind: likeness(forms) };
     }).filter(match => match.rows > 1);
   });
-  const phrases = all.map(({ lined }, n) => lined.map((aligned, m) => {
+  const rootedIn = rows.map((_, n) => rooted.filter(({ indices }) => indices[n] !== undefined));
+  const phrasesOf = all.map(({ lined }, n) => once(rows.length, m => {
+    const aligned = lined(m);
     const small = [...aligned].filter(([i]) => !tokenised[n][i].startsWith('r:'));
-    const linked = rooted.flatMap(({ indices }) => m === n || indices[n] === undefined || indices[m] === undefined ? [] : [[indices[n], indices[m]] as const]);
+    const linked = rootedIn[n].flatMap(({ indices }) => m === n || indices[m] === undefined ? [] : [[indices[n]!, indices[m]] as const]);
     const inPhrases = (pairs: Map<number, number>) => phraseLinks(pairs, i => rows[n].content[i], [rows[n].words.length, rows[m].words.length]);
     return new Map([...inPhrases(aligned), ...inPhrases(new Map([...small, ...linked]))]);
   }));
-  const shared = [...rooted, ...keys.filter(key => !key.startsWith('r:')).flatMap(key => particleMatches(listsOf(key), all, phrases))];
+  const shared = [...rooted, ...sharedKeys.filter(([key]) => !key.startsWith('r:')).flatMap(([, lists]) => particleMatches(lists, all, (n, m) => phrasesOf[n](m)))];
   return rows.map((_, n) => {
     const lists: Record<Likeness, number[]> = { exact: [], written: [], root: [] };
     const links: Record<number, WordLink> = {};

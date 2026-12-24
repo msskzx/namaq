@@ -513,8 +513,11 @@ test('a prophet found by an ayah of his story opens as scenes with the book\'s w
   await page.getByRole('button', { name: 'شرح ابن كثير' }).click();
   await expect(page.getByText(drawn('ابْتِدَاءُ سَيْرِهَا'), { exact: false })).toBeVisible();
   await page.goBack();
-  await page.getByRole('tab', { name: 'النص', exact: true }).click();
+  await page.getByRole('button', { name: 'اقرأ القصة' }).click();
+  await expect(page).toHaveURL(/\/prophet-text\?slug=nuh/);
   await expect(shown(page.getByText(drawn('ابْتِدَاءُ سَيْرِهَا'), { exact: false }))).toBeAttached();
+  await page.goBack();
+  await shown(page.getByRole('button', { name: new RegExp(`^${S(54)} `) })).click();
   await page.getByRole('button', { name: new RegExp(`^اقرأ ${S(54)} .* في المصحف$`) }).click();
   await mushafAt(page, '54', 529);
 });

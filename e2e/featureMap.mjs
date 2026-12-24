@@ -14,6 +14,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/compare`, name: 'مقارنة السور', section: 'القرآن', from: [['القرآن', 'مقارنة السور'], ['الرئيسية', 'افتح الآيات المتشابهة']] },
   { file: `${IN_EVERY_TAB}/prophets`, name: 'قصص الأنبياء', section: 'القرآن', from: [['القرآن', 'قصص الأنبياء']] },
   { file: `${IN_EVERY_TAB}/prophets/[slug]`, name: 'قصة النبي', section: 'القرآن', from: [['قصص الأنبياء', '‹اسم النبي›']], sample: '/nuh' },
+  { file: `${IN_EVERY_TAB}/prophet-text`, name: 'نص قصة النبي', section: 'القرآن', from: [['قصة النبي', 'اقرأ القصة']], sample: '?slug=nuh' },
   { file: `${IN_EVERY_TAB}/tuhfa`, name: 'تحفة الأطفال', section: 'القرآن', from: [['القرآن', 'تحفة الأطفال']] },
   { file: `${IN_EVERY_TAB}/words`, name: 'غريب القرآن', section: 'القرآن', from: [['القرآن', 'غريب القرآن']] },
   { file: `${IN_EVERY_TAB}/lexicon`, name: 'المعجم', section: 'القرآن', from: [['القرآن', 'المعجم'], ['المكتبة', 'مختار الصحاح']] },
@@ -60,7 +61,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم جنبًا إلى جنب', section: 'التراجم', from: [['التراجم', 'حياتهم معًا'], ['الترجمة', 'افتح حياته']] },
 
   { file: '(tabs)/(scenes)/scenes', name: 'المشاهد', section: 'المشاهد', tabBar: 'المشاهد' },
-  { file: `${IN_EVERY_TAB}/scene`, name: 'المشهد', section: 'المشاهد', covers: 'a scene fills the screen', from: [['المشاهد', '‹غلاف المشهد›'], ['صفحة الآية', '‹غلاف المشهد›'], ['حديث الصحيح', '‹غلاف المشهد›'], ['قصة النبي', '‹مشهد من القصة›']], sample: '?id=rahman' },
+  { file: `${IN_EVERY_TAB}/scene`, name: 'المشهد', section: 'المشاهد', covers: 'a scene fills the screen', from: [['المشاهد', '‹غلاف المشهد›'], ['صفحة الآية', '‹غلاف المشهد›'], ['حديث الصحيح', '‹غلاف المشهد›'], ['قصة النبي', 'شاهد القصة'], ['قصة النبي', '‹مشهد من القصة›']], sample: '?id=rahman' },
 
   { file: '(tabs)/(quizzes)/quizzes', name: 'الاختبارات', section: 'الاختبارات', from: [['الرئيسية', 'الاختبارات']] },
   { file: '(tabs)/(quizzes)/quiz/science', name: 'العلم', section: 'الاختبارات', from: [['الاختبارات', '‹اسم العلم›']], sample: '?id=history' },

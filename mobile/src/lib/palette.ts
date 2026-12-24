@@ -83,7 +83,7 @@ export const SEA_ART = {
   black: '#000',
 } as const;
 
-export const DRAWN_ART = { onDark: '#fbf6ea', onDarkSoft: '#f0cf8c', onLight: '#1d1a22', onLightSoft: '#6d3a1c', onDarkQuiet: '#d9d5cb', onLightQuiet: '#4a3d38', black: '#000', cream: '#f4ecdc' } as const;
+export const DRAWN_ART = { onDark: '#fbf6ea', onDarkSoft: '#f0cf8c', onLight: '#1d1a22', onLightSoft: '#6d3a1c', onDarkQuiet: '#d9d5cb', onLightQuiet: '#4a3d38', boxOnDark: 'rgba(10,13,24,0.66)', black: '#000', cream: '#f4ecdc' } as const;
 
 export const veilTone = ({ veil }: { veil: number[] }) => `rgb(${veil.join(',')})`;
 export const PROPHET_VEIL = {

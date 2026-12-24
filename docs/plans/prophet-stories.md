@@ -6,9 +6,16 @@ is a scene. It replaces the table of events by surahs, which stays in the code o
 ## The page
 
 - «قصص الأنبياء» shows the told prophets as picture cards, in the order of `PROPHETS`. The Prophet's ﷺ card opens «قصص السيرة».
-- A prophet's page has the shared «الرسم» and «النص» switch. «الرسم» lists the scenes, each named by the ayah's own
-  words, and a tap opens the scene full screen. «النص» is the same scenes as continuous text: the ayah, then the book's words.
-- The end of the page has what al-Bukhari narrates about the prophet, and the places of the story in the Quran.
+- A prophet's page has one layout and no tabs (owner, 2026-12-24): the picture, the name, and two buttons. «شاهد القصة»
+  opens the scenes full screen from the first one, and the next one comes from below as in every scene of «مشاهد».
+  «اقرأ القصة» opens the same scenes as text on a page of its own: the ayah, then the book's words.
+- «المشاهد» is a sideways row of tall cards, one for each scene that has a drawing. The ayah's own words are on the
+  picture, and a tap opens that scene.
+- «القصة في سور القرآن» has a row for each surah that tells the story, with its ayat, how many they are, and a bar for
+  their number beside the longest. A row opens to the scenes it tells, each in that surah's own words, and to the mushaf.
+  A scene belongs to a surah when its ayah or one of its `others` is there, so `others` holds every ayah Ibn Kathir quotes
+  for the scene. A surah that no scene quotes opens to the mushaf alone.
+- After it comes what al-Bukhari narrates about the prophet.
 
 ## The words
 
