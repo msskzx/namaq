@@ -3,7 +3,11 @@ import { closeSource, expect, mushafAt, onScreen, open, openSource, readerPage, 
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { AYAT_SCENES, drawnName, pageNames } from '../../shared/scenes/drawn';
+import { drawnMeanings } from '../../shared/scenes/drawn/meanings';
+import { openContent } from '../phoneContent';
 import { DARK_SEA_KEY, darkSeaTitle } from '../../shared/quran/scenes/darkSea';
+
+test.beforeAll(async () => { await openContent(); });
 
 // Owner 2026-12-15: the mushaf card names where the reader stopped; «الفهرس» on it
 // opens the index over the tab, and a surah picked there opens in the mushaf.
@@ -137,8 +141,10 @@ test('a drawn scene opens from «مشاهد», turns to its pages, and a word\'s
   await page.getByRole('tab', { name, exact: true }).click();
   await expect(page.getByRole('tab', { name, exact: true })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('button', { name: explained.meanings[0].meaning }).click();
-  await expect(page.getByRole('tab', { name: 'المعنى' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('tab', { name: 'التفسير' })).toBeVisible();
+  // A meaning copied from al-Sa'di opens his tafsir, one from the word books opens «المعنى».
+  const [opened, beside] = drawnMeanings(scene, explained)[0].says.book === 'sadi' ? ['التفسير', 'المعنى'] : ['المعنى', 'التفسير'];
+  await expect(page.getByRole('tab', { name: opened })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: beside })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/scenes$/);
 });
