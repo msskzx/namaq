@@ -7,6 +7,11 @@ import type { Page } from '@playwright/test';
 test.beforeAll(async () => { await openContent(); });
 
 const pickedStop = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true }).and(page.locator('[aria-selected="true"]'));
+/** The map is drawn a moment before it listens to the finger: its gestures set `touch-action: none` when they are attached. */
+const untilMapListens = (page: Page, x: number, y: number) => page.waitForFunction(([left, top]) => {
+  for (let at = document.elementFromPoint(left, top); at; at = at.parentElement) if (getComputedStyle(at).touchAction === 'none') return true;
+  return false;
+}, [x, y]);
 
 // The maps page (owner, 2026-12-04; sketch /mnt/project-files/maps-page/sketch/ruler-final-dark.png): one map of every place,
 // one timeline of years on a ruler with the undated last, every pin with its book, a search in the top bar that finds a
@@ -86,6 +91,7 @@ test('a tap on the map shows the map alone with its year, and the year pill brin
   await expect(pickedStop(page, 'السنة ٨')).toBeVisible();
   const map = page.getByRole('img', { name: /^خريطة: / });
   const { width, height } = page.viewportSize()!;
+  await untilMapListens(page, width * 0.7, height * 0.62);
   await page.mouse.click(width * 0.7, height * 0.62);
   const pill = page.getByRole('button', { name: 'السنة ٨، أظهر الأدوات' });
   await expect(pill).toBeVisible();
@@ -113,6 +119,7 @@ test('a quick drag moves the map and leaves the bars as they are, shown or hidde
     await expect.poll(async () => (await pin.boundingBox())!.x).toBeLessThan(before.x - 20);
     await page.waitForTimeout(600);
   };
+  await untilMapListens(page, x, y);
   await drag();
   await expect(pill).toHaveCount(0);
   await page.mouse.click(x, y);
