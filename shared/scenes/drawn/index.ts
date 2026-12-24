@@ -8,13 +8,18 @@ import naziat from './naziat.json';
 import qaf from './qaf.json';
 import qalam from './qalam.json';
 import shams from './shams.json';
+import duha from './duha.json';
+import farsh from './farsh.json';
+import inshiqaq from './inshiqaq.json';
+import maeen from './maeen.json';
+import mahd from './mahd.json';
 import waqiah from './waqiah.json';
 
 export type DrawnMeaning = { ayah: number; word: number; phrase: string; meaning: string };
 export type DrawnPage = { from: number; to: number; skip?: number; until?: number; start: number; stop: number; darkInk: boolean; meanings: DrawnMeaning[] };
 export type DrawnScene = { id: string; surah: number; pages: DrawnPage[] };
 
-export const DRAWN_SCENES: DrawnScene[] = [qaf, waqiah, hashr, qalam, naba, naziat, abasa, shams, adiyat];
+export const DRAWN_SCENES: DrawnScene[] = [mahd, qaf, farsh, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat];
 export const drawnScene = (id?: string) => DRAWN_SCENES.find(scene => scene.id === id);
 
 const range = (from: number, to: number) => (from === to ? num(from) : `${num(from)} إلى ${num(to)}`);
