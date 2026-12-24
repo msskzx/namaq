@@ -25,9 +25,10 @@ flowchart RL
 | --- | --- | --- | --- |
 | `CaliphCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/CaliphScene.tsx:146](../../mobile/src/components/CaliphScene.tsx#L146) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
-| `ScenesScreen` | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:31](../../mobile/src/screens/scenes.tsx#L31) |
-|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:34](../../mobile/src/screens/scenes.tsx#L34) |
+| `ScenesScreen` | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:33](../../mobile/src/screens/scenes.tsx#L33) |
 |  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:36](../../mobile/src/screens/scenes.tsx#L36) |
+|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:37](../../mobile/src/screens/scenes.tsx#L37) |
+|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:39](../../mobile/src/screens/scenes.tsx#L39) |
 
 ## Sheets
 

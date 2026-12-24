@@ -16,13 +16,15 @@ import { SHOTS } from './shots';
 const RISE = 14;
 const WORD_LAG = 0.05;
 const LAG_MOST = 0.4;
+const TITLE_LEAVES = 0.4;
 const LEAVES = 0.42;
 const TEXT_LINE = 1.92;
 
-const Word = memo(function Word({ word, t, size, tones }: { word: CaliphWord; t: SharedValue<number>; size: number; tones: { ink: string; lit: string } }) {
+const Word = memo(function Word({ word, opens, t, size, tones }: { word: CaliphWord; opens: boolean; t: SharedValue<number>; size: number; tones: { ink: string; lit: string } }) {
   const lag = Math.min(LAG_MOST, word.nth * WORD_LAG);
   const { at } = word;
-  const style = useAnimatedStyle(() => { const p = part(t.get(), at, 0.1 + lag, 0.6 + lag); return { opacity: p, transform: [{ translateY: RISE * (1 - p) }] }; });
+  const from = opens ? TITLE_LEAVES + lag / 2 : 0.1 + lag;
+  const style = useAnimatedStyle(() => { const p = part(t.get(), at, from, from + (opens ? 0.4 : 0.5)); return { opacity: p, transform: [{ translateY: RISE * (1 - p) }] }; });
   return (
     <Animated.View style={style}>
       <Preserved passage={word.words} quran={tones.ink} selectable={false} style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: size * TEXT_LINE, color: word.lit ? tones.lit : tones.ink }} />
@@ -34,10 +36,12 @@ const onSheet = (now: number, from: number, next: number) => { 'worklet'; return
 
 function Chunk({ chunk, sheet, first, last, f, t, tones, here }: { chunk: CaliphChunk; sheet: CaliphSheet; first: boolean; last: boolean; f: CaliphFrame; t: SharedValue<number>; tones: { ink: string; mute: string; lit: string };
   here: boolean }) {
-  const from = first ? sheet.start : chunk.from;
   const next = last ? sheet.end + 1 : chunk.to + 1;
   const style = useAnimatedStyle(() => { const now = t.get(); return { opacity: last ? 1 : 1 - part(now, next, 0, LEAVES), transform: [{ translateY: last ? 0 : -RISE * part(now, next, 0, LEAVES) }] }; });
-  const isnad = useAnimatedStyle(() => ({ opacity: go(t.get(), from) }));
+  const isnad = useAnimatedStyle(() => ({ opacity: part(t.get(), chunk.from, TITLE_LEAVES, 1) }));
+  const { note } = sheet.page;
+  const noted = note ? sheet.cue[note.with] : 0;
+  const beside = useAnimatedStyle(() => { const p = go(t.get(), noted); return { opacity: p, transform: [{ translateY: RISE * (1 - p) }] }; });
   return (
     <Animated.View aria-hidden={!here} accessibilityElementsHidden={!here} importantForAccessibility={here ? 'auto' : 'no-hide-descendants'}
       style={[{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, justifyContent: 'center', gap: 8 }, style]}>
@@ -47,8 +51,13 @@ function Chunk({ chunk, sheet, first, last, f, t, tones, here }: { chunk: Caliph
         </Animated.View>
       ) : null}
       <View accessible style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: f.text * 0.28 }}>
-        {chunk.words.map((word, i) => <Word key={i} word={word} t={t} size={f.text} tones={tones} />)}
+        {chunk.words.map((word, i) => <Word key={i} word={word} opens={word.at === sheet.start + 1} t={t} size={f.text} tones={tones} />)}
       </View>
+      {last && note ? (
+        <Animated.View style={[{ marginTop: 10 }, beside]}>
+          <Text style={{ fontFamily: UI_FONT, fontSize: f.text * 0.8, lineHeight: f.text * 1.6, color: tones.lit, textAlign: 'center' }}>{note.words}</Text>
+        </Animated.View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -78,7 +87,9 @@ export function Sheet({ sheet, caliph, f, t, life, step }: { sheet: CaliphSheet;
     const now = t.get();
     return { opacity: onSheet(now, start, next), transform: [{ translateY: f.H * 0.08 * (1 - go(now, start)) - f.H * 0.06 * go(now, next) }] };
   });
+  const title = useAnimatedStyle(() => { const p = part(t.get(), start + 1, 0, TITLE_LEAVES); return { opacity: 1 - p, transform: [{ translateY: -RISE * p }] }; });
   const here = step >= start && step < next;
+  const titled = here && step === start;
   const refs = sheet.page.ayah ? `${ayahPlace(sheet.page.ayah.key)} · ${sheet.page.ref}` : sheet.page.ref;
   return (
     <View pointerEvents={here ? 'box-none' : 'none'} style={{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }} aria-hidden={!here} accessibilityElementsHidden={!here}
@@ -88,10 +99,13 @@ export function Sheet({ sheet, caliph, f, t, life, step }: { sheet: CaliphSheet;
         <GroundFade height={f.art} solid={0.05} fade={0.3} tone={tones.ground} />
       </Animated.View>
       <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', left: f.left, right: f.right, top: f.titleTop, height: f.bottom - f.titleTop }, text]}>
-        <Title sheet={sheet} f={f} caliph={caliph} />
+        <Animated.View pointerEvents={titled ? 'box-none' : 'none'} aria-hidden={!titled} accessibilityElementsHidden={!titled} importantForAccessibility={titled ? 'auto' : 'no-hide-descendants'}
+          style={[{ position: 'absolute', left: 0, right: 0, top: 0 }, title]}>
+          <Title sheet={sheet} f={f} caliph={caliph} />
+        </Animated.View>
         <View pointerEvents="none" style={{ flex: 1 }}>
           {sheet.chunks.map((chunk, i) => (
-            <Chunk key={chunk.from} chunk={chunk} sheet={sheet} first={i === 0} last={i === sheet.chunks.length - 1} f={f} t={t} tones={tones} here={here && step <= chunk.to && (i === 0 || step >= chunk.from)} />
+            <Chunk key={chunk.from} chunk={chunk} sheet={sheet} first={i === 0} last={i === sheet.chunks.length - 1} f={f} t={t} tones={tones} here={here && step >= chunk.from && step <= chunk.to} />
           ))}
         </View>
         <Text style={{ fontFamily: UI_FONT, fontSize: 12, lineHeight: 18, color: tones.mute, textAlign: 'center' }}>{refs}</Text>

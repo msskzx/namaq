@@ -25,6 +25,7 @@ import { buildOaths, oathPlace, oathSearchText, type OathView } from '@shared/qu
 import { DARK_SEA_KEY, darkSeaTitle } from '@shared/quran/scenes/darkSea';
 import { CALIPHS } from '@shared/scenes/caliphs';
 import { UMAR_KEY, UMAR_NAME } from '@shared/scenes/umar';
+import { DRAWN_SCENES, drawnName, pageKeys } from '@shared/scenes/drawn';
 import { RAHMAN_KEY, RAHMAN_NAME } from '@shared/quran/scenes/rahman';
 import { mukhtarSearch } from '@shared/lexicon/mukhtar';
 import { num } from '@shared/quran/arabicNumber';
@@ -91,6 +92,8 @@ const sceneList = () => (scenes ??= [
   { id: RAHMAN_KEY, name: RAHMAN_NAME, text: RAHMAN_NAME },
   { id: UMAR_KEY, name: UMAR_NAME, text: UMAR_NAME },
   ...CALIPHS.map(({ key, name, about }) => ({ id: key, name, text: `${name} ${about}` })),
+  ...DRAWN_SCENES.map(scene => ({ id: scene.id, name: drawnName(scene),
+    text: scene.pages.flatMap(page => pageKeys(scene, page)).flatMap(ayahWords).map(plainSpelling).join(' ') })),
 ]);
 
 const MORE: { kind: AppKind; find: (query: string) => AppHit[] }[] = [

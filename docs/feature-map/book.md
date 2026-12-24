@@ -22,6 +22,7 @@ flowchart RL
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
+- [المناقب](virtues.md)
 - [صفحة الآية](ayah.md)
 
 ## What it opens

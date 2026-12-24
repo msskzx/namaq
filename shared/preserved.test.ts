@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { gharibData, groupData, sadiText } from './quran/quranData';
 const gharib = gharibData();
 import mufradat from './data/quran/mufradat';
+import { wordBook } from './quran/wordBooks';
 import { bookText, type Passage } from './bookText';
 import { AYAH_NUMBER, gharibMeaning, gharibPassage, mufradatPassage } from './quran/gharib';
 import { raghibOpeningPassage } from './quran/wordFace';
@@ -87,7 +88,7 @@ const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/boo
 
 // see docs/release-plan.md
 const READERS = ['shared/adhkar.ts', 'shared/bookReader.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
-  'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/oathReadings.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/scenes/caliphText.ts', 'shared/scenes/umarText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tajwid/tuhfaText.ts', 'shared/tarajimNames.ts', 'shared/tarjamaText.ts'];
+  'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/oathReadings.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/scenes/caliphText.ts', 'shared/scenes/drawn/meanings.ts', 'shared/scenes/umarText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tajwid/tuhfaText.ts', 'shared/tarajimNames.ts', 'shared/tarjamaText.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx', 'shared/video/hadithFilm.ts'];
 const KEEPERS = ['mobile/src/lib/graph/history.ts', 'mobile/src/lib/party.ts', 'mobile/src/lib/soloStore.ts'];
 const HIDERS = ['shared/party/rules.ts'];
@@ -568,6 +569,8 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       zubayr: () => mutashabihEntries(book<MutashabihBookData>('zubayr')),
       siyar: () => headedEntries(book<SiyarBookData>('siyar')),
       itqan: () => headedEntries(book<ItqanBookData>('itqan')),
+      gharib: () => wordBook('gharib').entries,
+      mufradat: () => wordBook('mufradat').entries,
     };
     expect(Object.keys(entriesOf).sort()).toEqual([...READER_BOOKS].sort());
     for (const id of READER_BOOKS) {

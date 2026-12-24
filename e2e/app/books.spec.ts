@@ -49,6 +49,24 @@ test('the search finds a word in the book whatever its vowel marks, and opens it
   await expect(page.getByText('ص ٤١', { exact: true })).toBeVisible();
 });
 
+test('the two books of word meanings open from the library as books, on their first page, and turn to a word from the contents', async ({ page }) => {
+  await open(page, '/');
+  await page.getByRole('button', { name: 'المكتبة', exact: true }).click();
+  await page.getByRole('link', { name: 'تفسير غريب القرآن' }).click();
+  await expect(page).toHaveURL(/\/book\?id=gharib/);
+  await expect(page.getByText('ص ٣', { exact: true })).toBeAttached();
+  await open(page, '/book?id=gharib&ayah=2:7');
+  await expect(page.getByText('ص ٤٠', { exact: true })).toBeAttached();
+
+  await open(page, '/book?id=mufradat&printed=1:499');
+  await page.getByRole('button', { name: 'فهرس الكتاب ومحفوظاته' }).click();
+  const chapter = page.getByRole('link', { name: 'كتاب الضّاد، ص ٥٠١' });
+  await chapter.click();
+  await expect(chapter).toHaveCount(0);
+  await expect(page.getByText('كتاب الضّاد', { exact: true })).toBeVisible();
+  await expect(page.getByText('ص ٥٠١', { exact: true })).toBeAttached();
+});
+
 test('the mushaf keeps its فاصلة on a page apart from the page open', async ({ page }) => {
   await open(page, '/read');
   // A tap on an ayah brings the bars.
@@ -75,7 +93,7 @@ test('the pencil hides a built-in book and brings it back, and the check ends ed
   await expect(page.getByRole('button', { name: 'فهرس الكتاب ومحفوظاته' })).toBeVisible();
 });
 
-test('the two books of meanings open غريب القرآن, and the word labels, which have no pages, show only while editing', async ({ page }) => {
+test('the word labels, which have no pages, show in the library only while editing', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('reading-fasila', JSON.stringify({ sadi: { page: 41, part: 1, entry: 3, at: 0 } })));
   await open(page, '/books');
   await expect(page.getByRole('link', { name: 'تيسير الكريم الرحمن', exact: true })).toBeVisible();
@@ -83,11 +101,6 @@ test('the two books of meanings open غريب القرآن, and the word labels,
   await expect(page.getByLabel('الإعراب القصير لكل كلمة', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'تعديل الكتب' }).click();
   await expect(page.getByLabel('الإعراب القصير لكل كلمة', { exact: true })).toBeVisible();
-  for (const name of ['تفسير غريب القرآن', 'المفردات في غريب القرآن']) {
-    await open(page, '/books');
-    await page.getByRole('link', { name, exact: true }).click();
-    await expect(page.getByRole('textbox', { name: 'ابحث عن كلمة في القرآن' }).filter({ visible: true })).toBeVisible();
-  }
 });
 
 // Each book is drawn as a cover from its name, three in a row (owner, 2026-12-23). A cover is a picture, so its title is

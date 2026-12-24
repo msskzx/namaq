@@ -17,7 +17,7 @@ flowchart RL
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [البحث](search.md)
-- [بين عدة أشخاص](between.md)
+- [شبكة الصلات](between.md)
 - [الترجمة](person.md)
 - [الصلات](ties.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)

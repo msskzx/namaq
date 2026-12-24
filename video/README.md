@@ -42,6 +42,10 @@ node galaxy-loop.mjs --seconds 5 --out test.mp4
 
 The page is a screenshot of the app with the galaxy hidden. Each frame of the galaxy is drawn at its exact time with the app's own shader (`galaxyShader.ts`), the uniforms from `galaxyLook.ts` and the bulge orbits from `shared/scenes/galaxy.ts`, on the app's CanvasKit in Chromium, then laid over the page. The time is never rounded: frame `i` is at `i / 30` s, times the app's `TIME_SCALE`. The script films one second more than the loop and fades that last second into the first, so the end meets the start.
 
+## Story and ayat videos
+
+`stories/` films hadith stories and ayat, drawn for social media only. See [its README](stories/README.md).
+
 ## The Umar scene
 
 `umar.mjs` films the Umar ibn al-Khattab scene (`/scene?id=umar&film=1`) into a 1080×1920 MP4 at `video/out/umar-scene.mp4`, with the owner's recording as its sound.

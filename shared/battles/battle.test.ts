@@ -31,10 +31,10 @@ describe('prophetSaying', () => {
 });
 
 describe('unitFor', () => {
-  it('keeps every side of every battle under a hundred dots', () => {
+  it.each([100, 1000])('keeps every side of every battle under %i dots when that many fit', room => {
     const sides = battles.flatMap(battle => Object.values(battle.counts).map(count => count?.value ?? 0)).filter(Boolean);
     expect(sides.length).toBeGreaterThan(0);
-    for (const most of sides) expect(Math.ceil(most / unitFor(most))).toBeLessThanOrEqual(100);
+    for (const most of sides) expect(Math.ceil(most / unitFor(most, room))).toBeLessThanOrEqual(room);
   });
 });
 

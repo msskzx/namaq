@@ -4,6 +4,7 @@ import type { KashshafData } from '@shared/quran/kashshaf';
 import type { UkbariData } from '@shared/quran/irab';
 import breaks from '@shared/data/quran/bookPages.json';
 import { sadiText } from '@shared/quran/quranData';
+import { wordBook } from '@shared/quran/wordBooks';
 import { bookRevision, bookState, readBook, useBooks } from './books';
 import { useLoaded } from './hooks/useLoaded';
 
@@ -28,6 +29,7 @@ async function load(id: ReaderBookId): Promise<ReaderBook | null> {
   if (known) return known;
   const revision = bookRevision(id);
   if (id === 'sadi') return make(id, sadiText(), revision);
+  if (id === 'gharib' || id === 'mufradat') { const { entries, breaks: own } = wordBook(id); return make(id, entries, revision, own); }
   if (id === 'kashshaf') { const data = await readBook<KashshafData>(id); return data && make(id, kashshafEntries(data), revision); }
   if (id === 'kirmani' || id === 'iskafi' || id === 'zubayr') { const data = await readBook<MutashabihBookData>(id); return data && make(id, mutashabihEntries(data), revision, data.breaks); }
   if (id === 'siyar' || id === 'itqan') { const data = await readBook<SiyarBookData | ItqanBookData>(id); return data && make(id, headedEntries(data), revision, data.breaks); }

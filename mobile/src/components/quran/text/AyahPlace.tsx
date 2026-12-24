@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { placeRuns, placesLabel } from '@shared/quran/branches';
 import { SURAH_NAMES, surahName } from '@shared/quran/surahNames';
@@ -32,6 +33,24 @@ export function PlaceBand({ children, edge = 0, style, palette }: { children: Re
 
 const ROW = { flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: PLACE_HEIGHT, paddingVertical: 6 } as const;
 
+function BandRow({ pad, onPress, role, label, children }: { pad: number; onPress?: () => void; role?: 'button' | 'link'; label?: string; children: React.ReactNode }) {
+  const row = { ...ROW, paddingHorizontal: pad };
+  if (!onPress) return <View style={row}>{children}</View>;
+  return <Tap onPress={onPress} accessibilityRole={role} accessibilityLabel={label} style={({ pressed }) => ({ ...row, opacity: pressed ? 0.6 : 1 })}>{children}</Tap>;
+}
+
+export function PlaceHead({ label, open, palette }: { label: string; open?: { onPress: () => void; label: string }; palette: Palette }) {
+  const linked = useLinked();
+  const words = <Text style={{ flex: 1, color: open ? palette.ink : palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>{label}</Text>;
+  return (
+    <PlaceBand palette={palette}>
+      {open && linked
+        ? <BandRow pad={12} onPress={open.onPress} role="link" label={open.label}>{words}<ChevronLeft size={18} color={palette.muted} /></BandRow>
+        : <BandRow pad={12}>{words}</BandRow>}
+    </PlaceBand>
+  );
+}
+
 export function SurahBand({ surah, says, ring = true, edge, palette }: { surah: number; says: string; ring?: boolean; edge: number; palette: Palette }) {
   return (
     <PlaceBand edge={edge} palette={palette}>
@@ -61,7 +80,6 @@ export default function AyahPlace({ keys, at = keys[0], read = 'tap', onRead = r
 }) {
   const linked = useLinked();
   const shown = linked ? read : 'none';
-  const row = { ...ROW, paddingHorizontal: pad };
   const inside = <>
     <PlaceName keys={keys} note={note} palette={palette} />
     {mark}
@@ -74,8 +92,8 @@ export default function AyahPlace({ keys, at = keys[0], read = 'tap', onRead = r
   return (
     <PlaceBand edge={edge} style={style} palette={palette}>
       {shown === 'tap'
-        ? <Tap onPress={() => onRead(at)} accessibilityRole={role} accessibilityLabel={label ?? `اقرأ ${placesLabel(keys, SURAH_NAMES)} في المصحف`} style={({ pressed }) => ({ ...row, opacity: pressed ? 0.6 : 1 })}>{inside}</Tap>
-        : <View style={row}>{inside}</View>}
+        ? <BandRow pad={pad} onPress={() => onRead(at)} role={role} label={label ?? `اقرأ ${placesLabel(keys, SURAH_NAMES)} في المصحف`}>{inside}</BandRow>
+        : <BandRow pad={pad}>{inside}</BandRow>}
       {aside}
     </PlaceBand>
   );

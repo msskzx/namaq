@@ -61,6 +61,7 @@ const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textA
 
 function Part({ n, title, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false, aside, onSpot, press, ...end }: CardEnd & { n: number; title: string; palette: Palette; children: React.ReactNode;
   aside?: string;
+  sourceLine?: React.ComponentProps<typeof SharedCard>['sourceLine'];
   pad?: number; gap?: number; saves?: Saves; bleed?: boolean; onSpot?: (title: string, view: PartSpot | null) => void;
   press?: { onPress: () => void; hint: string };
   head: React.ReactNode;
@@ -80,7 +81,7 @@ function Part({ n, title, palette, children, above, row, source, head, pad, gap 
   );
 }
 
-const namesOf = (person: AppPerson) => [personName(person), ...person.kunya.map(fact => fact.text), ...person.laqab.map(fact => fact.text)];
+export const namesOf = (person: AppPerson) => [personName(person), ...person.kunya.map(fact => fact.text), ...person.laqab.map(fact => fact.text)];
 
 function PageOf({ fact, palette }: { fact: PersonFact; palette: Palette }) {
   if (!fact.refs.length) return null;
@@ -364,7 +365,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
 
     {person.virtues.length > 0 && (
       <Part head={head} n={++n} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0} onSpot={onSpot} uncapped={marked?.virtue === undefined ? undefined : 'opened'}
-        lead={linked && <OpenButton label={f ? 'افتح مناقبها' : 'افتح مناقبه'} onPress={openVirtues} />}>
+        whole={linked && <OpenButton label={f ? 'افتح مناقبها' : 'افتح مناقبه'} onPress={openVirtues} />} sourceLine={() => null}>
         <Virtues person={person} palette={palette} marked={marked?.virtue} open={linked ? { onPress: openVirtues, hint: f ? 'يفتح مناقبها' : 'يفتح مناقبه' } : undefined} />
       </Part>
     )}

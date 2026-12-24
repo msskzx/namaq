@@ -1,0 +1,326 @@
+const RIGHT = 888,
+  LEFT = 96,
+  TOP = 236,
+  COVER = 2.5,
+  OUTRO = 2;
+const isIsnad = (i) => i < (STORY.isnad || 0);
+const words = (s) => s.split(' ').length;
+const letters = (s) => s.replace(/[^\u0621-\u064a\u0671]/g, '').length;
+const meanings = (i) => (typeof MEANINGS === 'undefined' ? [] : MEANINGS[i] || []);
+const READ = (s, o, i) =>
+  meanings(i).reduce((sum, [, meaning]) => sum + 1.2 + words(meaning) * 0.3, 0) +
+  (o.f === 'Hf' ? 1.4 + letters(s) * 0.27 : 1 + words(s) * (isIsnad(i) ? 0.36 : 0.42));
+{
+  let t = COVER,
+    T = COVER;
+  STORY.P = TEXT.map((s, i) => {
+    const o = STORY.pages?.[i] || {},
+      n = words(s),
+      d0 = o.d ?? Math.max(3.3, isIsnad(i) ? 1.2 + n * 0.17 : (STORY.pace || [1.7, 0.23])[0] + n * (STORY.pace || [1.7, 0.23])[1]);
+    const need = READ(s, o, i),
+      d = o.f === 'Hf' ? Math.max(d0, need) : d0,
+      D = Math.max(d, need);
+    const p = {
+      t: s,
+      a: t,
+      b: t + d,
+      A: T,
+      B: T + D,
+      s: o.s ?? (n > 18 ? 62 : n > 13 ? 68 : n > 9 ? 76 : n > 6 ? 84 : 96),
+      gold: o.gold,
+      ink: o.ink,
+      f: o.f || 'Am',
+      ref: o.ref,
+      au: o.au,
+      dy: o.dy || 0,
+      m: meanings(i),
+    };
+    t += d;
+    T += D;
+    return p;
+  });
+  STORY.END = t + (STORY.hold || 0);
+  STORY.P.at(-1).b = STORY.END;
+  STORY.TOTAL = STORY.END + OUTRO;
+  STORY.END2 = T + (STORY.hold || 0);
+  STORY.P.at(-1).B = STORY.END2;
+  STORY.TOTAL2 = STORY.END2 + OUTRO;
+  const N = [[0, 0], ...STORY.P.map((p) => [p.A, p.a]), [STORY.END2, STORY.END], [STORY.TOTAL2 + 1, STORY.TOTAL + 1]],
+    h = [],
+    m = [];
+  for (let i = 0; i < N.length - 1; i++) {
+    h.push(N[i + 1][0] - N[i][0]);
+    m.push((N[i + 1][1] - N[i][1]) / h[i]);
+  }
+  const k = N.map((_, i) => (i === 0 ? m[0] : i === N.length - 1 ? m.at(-1) : 2 / (1 / m[i - 1] + 1 / m[i])));
+  STORY.PIX = (u) => {
+    let i = 0;
+    while (i < N.length - 2 && u >= N[i + 1][0]) i++;
+    const q = (u - N[i][0]) / h[i],
+      q2 = q * q,
+      q3 = q2 * q;
+    return (
+      N[i][1] * (2 * q3 - 3 * q2 + 1) + k[i] * h[i] * (q3 - 2 * q2 + q) + N[i + 1][1] * (3 * q2 - 2 * q3) + k[i + 1] * h[i] * (q3 - q2)
+    );
+  };
+  const at = (f) => (f === void 0 ? 0 : typeof f === 'number' ? STORY.P[f].a : STORY.P[f[0]].a + f[1]);
+  STORY.shots.forEach((s) => (s.a = at(s.from)));
+  STORY.shots.forEach((s, i) => {
+    const nx = STORY.shots[i + 1];
+    s.b = nx ? nx.a + (nx.fade || 0) : STORY.TOTAL;
+    s.d = (nx ? nx.a : STORY.END) - s.a;
+  });
+}
+const X = document.getElementById('c').getContext('2d', { alpha: false });
+const CO = Object.assign({ ink: '#fbf3e4', gold: '#f0cf8c' }, STORY.colors);
+function lay() {
+  X.direction = 'rtl';
+  for (const p of STORY.P) {
+    X.font = `${p.s}px ${p.f}`;
+    const sp = X.measureText(' ').width,
+      K = p.t
+        .replace(/ (?=[:ﷺ…])/g, ' ')
+        .replace(/(رَسُول[\u064b-\u0652]*) (?=الل)/g, '$1 ')
+        .split(' ')
+        .map((k) => [k, X.measureText(k).width]);
+    const wrap = (mx) => {
+      const L2 = [[]];
+      let w = 0;
+      for (const [k, m] of K) {
+        if (w + m > mx && w) {
+          L2.push([]);
+          w = 0;
+        }
+        L2.at(-1).push([k, w, m]);
+        w += m + sp;
+      }
+      return L2;
+    };
+    let L = wrap(RIGHT - LEFT);
+    const n = L.length;
+    for (let mx = RIGHT - LEFT; mx > 200; mx -= 8) {
+      const q = wrap(mx);
+      if (q.length > n || q.some((l) => l.at(-1)[1] + l.at(-1)[2] > RIGHT - LEFT)) break;
+      L = q;
+    }
+    let y = TOP + p.dy;
+    const lh = p.s * (p.f === 'Hf' ? 1.78 : 1.62);
+    p.w = [];
+    for (const l of L) {
+      for (const [k, a] of l) p.w.push({ k, x: RIGHT - a, y: y + lh * 0.62 });
+      y += lh;
+    }
+    p.g = [];
+    if (p.m.length) y += 26;
+    for (const [word, meaning] of p.m) {
+      let x = RIGHT;
+      y += 72;
+      const put = (k, f, head) => {
+        X.font = f;
+        const m = X.measureText(k).width;
+        if (x - m < LEFT) {
+          x = RIGHT;
+          y += 68;
+        }
+        p.g.push({ k, f, head, x, y });
+        x -= m + 12;
+      };
+      put(word + ':', '52px Hf', true);
+      meaning.split(' ').forEach((k) => put(k, '47px Am'));
+    }
+    p.ry = y + (p.m.length ? 74 : 48);
+    p.bottom = p.ry + 14;
+  }
+}
+function text(t) {
+  const x = X;
+  x.textAlign = 'right';
+  x.textBaseline = 'alphabetic';
+  x.direction = 'rtl';
+  const sh = (b, a) => {
+    if (STORY.flat) return;
+    x.shadowColor = `rgba(0,0,0,${a})`;
+    x.shadowBlur = b;
+  };
+  for (const p of STORY.P) {
+    if (t < p.A || t >= p.B) continue;
+    const ex = cl((p.B - t) / 0.28),
+      u = t - p.A,
+      d0 = 0.35,
+      st = Math.min(0.24, ((p.B - p.A) * 0.5 - d0) / p.w.length);
+    p.w.forEach((k, i) => {
+      const q = out((u - d0 - i * st) / 0.4);
+      if (q <= 0) return;
+      x.globalAlpha = ex * q;
+      x.font = `${p.s}px ${p.f}`;
+      x.fillStyle = p.gold?.test(k.k.replace(/[\u064b-\u0670]/g, '')) ? p.au || CO.gold : p.ink || CO.ink;
+      for (const [b, a] of STORY.flat
+        ? [[0, 0]]
+        : [
+            [26, 0.6],
+            [6, 0.5],
+          ]) {
+        sh(b, a);
+        x.fillText(k.k, k.x, k.y + (1 - q) * 16);
+      }
+    });
+    const after = d0 + p.w.length * st + 0.5;
+    if (p.g.length && !p.ink) {
+      const y0 = p.g[0].y - 130,
+        y1 = p.g.at(-1).y + 110,
+        g = x.createLinearGradient(0, y0, 0, y1);
+      const veil = STORY.veil ?? 0.34;
+      [0, veil, veil, 0].forEach((v, i) => g.addColorStop([0, 0.35, 0.7, 1][i], `rgba(${STORY.shade || '6,10,18'},${v})`));
+      x.globalAlpha = ex * ease((u - after + 0.3) / 0.8);
+      x.fillStyle = g;
+      x.fillRect(0, y0, W, y1 - y0);
+    }
+    p.g.forEach((k, i) => {
+      const q = out((u - after - i * 0.09) / 0.5);
+      if (q <= 0) return;
+      x.globalAlpha = ex * q;
+      x.font = k.f;
+      x.fillStyle = k.head ? p.au || CO.gold : p.ink || CO.ink;
+      sh(16, 0.75);
+      x.fillText(k.k, k.x, k.y);
+    });
+    sh(0, 0);
+    if (p !== STORY.P.at(-1)) continue;
+    x.globalAlpha = ex * ease((u - 0.5) / 0.5);
+    x.fillStyle = p.au || CO.gold;
+    x.font = '34px Am';
+    sh(12, 0.7);
+    x.fillText(STORY.ref, RIGHT, p.ry);
+    if (STORY.meaningsFrom) x.fillText(STORY.meaningsFrom, RIGHT, p.ry + 52);
+    sh(0, 0);
+    x.globalAlpha = 1;
+  }
+  if (t < COVER) {
+    x.globalAlpha = cl((COVER - t) / 0.3);
+    x.fillStyle = STORY.tink || CO.ink;
+    const tt = STORY.title.join(' ');
+    x.font = '700 100px Am';
+    const s = Math.min(190, (100 * (RIGHT - LEFT)) / x.measureText(tt).width);
+    x.font = `700 ${s}px Am`;
+    sh(30, 0.6);
+    x.fillText(tt, RIGHT, 470);
+    x.font = '40px Am';
+    x.fillStyle = STORY.tau || CO.gold;
+    sh(12, 0.7);
+    x.fillText(STORY.sub, RIGHT - 6, 470 + s * 0.42 + 62);
+    sh(0, 0);
+    x.globalAlpha = 1;
+  }
+}
+const TMP = cv(W, H);
+function shade(x, a) {
+  if (STORY.flat) return;
+  const c = STORY.shade || '6,10,18';
+  let g = x.createLinearGradient(0, 0, 0, 1080);
+  [
+    [0, 0.72],
+    [0.55, 0.56],
+    [0.8, 0.24],
+    [1, 0],
+  ].forEach(([p, v]) => g.addColorStop(p, `rgba(${c},${v * a})`));
+  x.fillStyle = g;
+  x.fillRect(0, 0, W, 1080);
+  g = x.createLinearGradient(0, 1450, 0, H);
+  g.addColorStop(0, `rgba(${c},0)`);
+  g.addColorStop(1, `rgba(${c},.5)`);
+  x.fillStyle = g;
+  x.fillRect(0, 1450, W, 470);
+}
+let S = {};
+const PIC = cv(W, H, { alpha: false });
+let last = -1;
+function picture(t) {
+  const x = PIC;
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.globalAlpha = 1;
+  x.fillStyle = '#000';
+  x.fillRect(0, 0, W, H);
+  for (const s of STORY.shots) {
+    if (t < s.a || t >= s.b) continue;
+    const k = s.fade ? ease((t - s.a) / s.fade) : 1,
+      c = k < 1 ? TMP : x;
+    c.save();
+    c.globalAlpha = 1;
+    S[s.n]?.(c, t - s.a, s.d, t);
+    c.restore();
+    c.globalAlpha = 1;
+    shade(c, s.shade ?? 1);
+    if (k < 1) {
+      x.globalAlpha = k;
+      x.drawImage(TMP.c, 0, 0);
+      x.globalAlpha = 1;
+    }
+  }
+}
+const BARE = new URLSearchParams(location.search).has('bare');
+function filmTime(picture) {
+  let a = 0,
+    b = STORY.TOTAL2;
+  for (let i = 0; i < 40; i++) {
+    const middle = (a + b) / 2;
+    if (STORY.PIX(middle) < picture) a = middle;
+    else b = middle;
+  }
+  return +b.toFixed(2);
+}
+function stops() {
+  const turns = STORY.P.map((page, i) => (i ? STORY.shots.find((shot) => shot.a > page.a - 1.5 && shot.a <= page.a) : null));
+  return STORY.P.map((page, i) => {
+    const turn = turns[i],
+      next = turns[i + 1];
+    return {
+      start: turn ? Math.max(page.A, filmTime(turn.a + (turn.fade || 0))) : +page.A.toFixed(2),
+      stop: next ? filmTime(next.a) : +page.B.toFixed(2),
+    };
+  });
+}
+function render(t) {
+  const x = X,
+    ts = STORY.PIX(STORY.fps ? Math.floor(t * STORY.fps + 0.01) / STORY.fps : t);
+  if (ts !== last) {
+    picture(ts);
+    last = ts;
+  }
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.globalAlpha = 1;
+  x.drawImage(PIC.c, 0, 0);
+  if (BARE) return;
+  text(t);
+  if (t > STORY.END2)
+    closingFrame(x, LOGO, {
+      width: W,
+      height: H,
+      k: W / 405,
+      alpha: ease((t - STORY.END2) / 0.6),
+      paper: '#15191b',
+      ink: '#fcfbf8',
+      muted: '#c0b7a8',
+      ui: 'Am',
+    });
+}
+window.ready = (async () => {
+  await document.fonts.load('60px Am', 'ا');
+  await document.fonts.load('700 60px Am', 'ا');
+  if (STORY.pages[0]?.f) await document.fonts.load('60px Hf', 'ا');
+  await LOGO.decode();
+  lay();
+  const only = new URLSearchParams(location.search).get('only')?.split(',');
+  for (const s of STORY.shots) if (!S[s.n] && (!only || only.includes(s.n))) S[s.n] = SCENES[s.n]();
+  return {
+    total: STORY.TOTAL2,
+    old: STORY.TOTAL,
+    stops: stops(),
+    texts: TEXT,
+    meanings: STORY.P.map((p) => p.m),
+    darkInk: STORY.P.map((p) => !!p.ink),
+    starts: STORY.P.map((p) => p.a),
+    clock: Array.from({ length: Math.ceil(STORY.TOTAL2 * 10) + 1 }, (_, i) => +STORY.PIX(i / 10).toFixed(4)),
+    pages: STORY.P.map((p, i) => [i, +p.A.toFixed(1), +(p.B - p.A).toFixed(1), Math.round(p.bottom)].join(':')).join(' '),
+    shots: STORY.shots.map((s) => [s.n, +s.a.toFixed(2), +s.d.toFixed(2)].join(':')).join(' '),
+  };
+})();

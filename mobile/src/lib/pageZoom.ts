@@ -23,6 +23,13 @@ export function breakLines(widths: number[], width: number, gap: number) {
   return starts;
 }
 
+export function linesAround([from, to]: readonly [number, number], lines: number, shown: number) {
+  const above = Math.max(0, from - 1);
+  const needed = Math.min(lines - 1, Math.min(to, from + shown - 1) + 1) - above + 1;
+  const count = Math.min(lines, Math.max(shown, needed));
+  return { top: Math.max(0, Math.min(above - Math.floor((count - needed) / 2), lines - count)), count };
+}
+
 export function landingPage(at: number, moved: number, velocity: number, width: number, count: number) {
   'worklet';
   const flick = Math.abs(velocity) > 500;

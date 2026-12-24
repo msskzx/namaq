@@ -478,14 +478,18 @@ The authored cases in `shared/quran/mutashabih/evidence.json` supply the compari
 The i'rab files and the downloadable books have separate builders. The comparison pair
 builders also run separately. The compare card builder records their files as inputs.
 
-The map's relief picture (`mobile/assets/maps/relief-{dark,light}.webp`) is not on the list: no builder can read
-the 240 MB Natural Earth raster in CI. `python3 scripts/battles/relief.py <HYP_LR_SR_OB_DR.tif> mobile/assets/maps` writes
-both from `HYP_LR_SR_OB_DR.zip` (naturalearthdata.com, 10m raster), and `shared/battles/map.test.ts` checks that
-their size matches the box the map draws them in. The sharp tiles laid over it for the battle region
-(`mobile/assets/maps/tiles/`, owner 2026-12-21) are not on it either, since they download elevation tiles:
-`npx tsx scripts/battles/buildReliefTiles.ts` shades the AWS Terrain Tiles (zoom 9) for every tile
-`shared/battles/reliefTiles.ts` names, colours them from the relief picture, writes the pictures and
-`mobile/src/components/battles/reliefTileFiles.ts`, and `shared/battles/reliefTiles.test.ts` checks that every tile is there.
+The map's pictures (`mobile/assets/maps/`) are not on the list, because the builder downloads about 120 MB of colours
+and hundreds of elevation tiles, which CI can't do. `npx tsx scripts/battles/buildReliefTiles.ts` draws them all in both
+themes (owner, 2026-12-23): the whole picture (`relief-{dark,light}.webp`) and the sharp tiles laid over it for the battle
+region (`tiles/`, owner 2026-12-21), one for every tile `shared/battles/reliefTiles.ts` names. The land's colours are NASA's
+Blue Marble (July 2004), the mountain shadows and sea depth come from the AWS Terrain Tiles, and the coasts, islands and
+lakes from Natural Earth 1:10m. The large modern dam lakes inside the `DAM_LAKES` boxes (Nasser, Toshka, Tharthar, Assad and eastern Turkey's) are filled
+from the land around them, and the river is drawn through from Natural Earth's line. Other dam lakes, as Haditha in Iraq or those in Russia, still
+show as NASA's picture has them. The sea depth is read at zoom 8, because zoom 9
+has none between Cyprus and Syria. The builder keeps its downloads in
+`.cache/terrain-tiles`, needs Python with `numpy`, `scipy`, `pillow` and `pyshp`, and also writes
+`mobile/src/components/battles/reliefTileFiles.ts`. `shared/battles/map.test.ts` checks that the whole picture's size
+matches the box the map draws it in, and `shared/battles/reliefTiles.test.ts` that every tile is there.
 
 **Compare cards and the owner’s review (2026-12-18)**
 

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import land from '../data/battles/land.json';
 import { clearOfPins, clipRing, coastFrame, frameOf, homeView, landPath, landShare, MOST_LAND, onScreen, RELIEF_EXTENT, pinLabel, pinsOf, placeLabels, projector, squeezeOf, worldOf, type LonLat } from './map';
+import { BASE_PER_DEGREE } from './reliefTiles';
 import { PLACES } from './places';
 
 const square: LonLat[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
@@ -177,17 +178,14 @@ describe('the map as one world under a moving camera (owner, 2026-12-21: no blac
 
 describe('the relief picture under the map', () => {
   const root = join(__dirname, '../..');
-  const script = readFileSync(join(root, 'scripts/battles/relief.py'), 'utf8');
-  const perDegree = Number(script.match(/^PIXELS_PER_DEGREE = (\d+)$/m)![1]);
-  const [west, south, east, north] = script.match(/^WEST, SOUTH, EAST, NORTH = (.+)$/m)![1].split(',').map(Number);
+  const [west, south, east, north] = RELIEF_EXTENT;
   const sizeOf = (file: string) => {
     const bytes = readFileSync(join(root, 'mobile/assets/maps', file));
     expect(bytes.toString('ascii', 12, 16)).toBe('VP8 ');
     return [bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff];
   };
 
-  it('is cut from the same box the map places it on, so coasts meet the pins', () => {
-    expect([west, south, east, north]).toEqual([...RELIEF_EXTENT]);
-    for (const file of ['relief-dark.webp', 'relief-light.webp']) expect(sizeOf(file), file).toEqual([(east - west) * perDegree, (north - south) * perDegree]);
+  it('has the size of the box the map places it on, so coasts meet the pins', () => {
+    for (const file of ['relief-dark.webp', 'relief-light.webp']) expect(sizeOf(file), file).toEqual([(east - west) * BASE_PER_DEGREE, (north - south) * BASE_PER_DEGREE]);
   });
 });

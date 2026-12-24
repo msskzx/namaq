@@ -33,6 +33,7 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/data/quran/compareViews.json': { authored: "the owner's choice of view for each compare card, with the reason" },
   'shared/data/quran/irab.*': { built: 'quran:irab' },
   'shared/data/quran/itqanBalagha.*': { built: 'quran:itqan-balagha' },
+  'shared/data/quran/meaningBooks.json': { built: 'quran:gharib' },
   'shared/data/quran/mufradat.*': { built: 'quran:gharib' },
   'shared/data/quran/mutashabihAnswers.*': { built: 'quran:mutashabih-answers' },
   'shared/data/quran/mutashabihQuotes.*': { built: 'quran:mutashabih-quotes' },
@@ -47,6 +48,7 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/data/tarajim/virtueQuizSkip.json': { authored: 'virtues the quiz leaves out, each with its reason' },
   'shared/quran/mutashabih/categories.json': { authored: 'the rules that sort compare cards into categories' },
   'shared/quran/mutashabih/evidence.json': { authored: 'the cases the mutashabih books discuss, each with its book place; quran:mutashabih and quran:mutashabih-answers read it' },
+  'shared/scenes/drawn/*.json': { authored: "a drawn scene's pages, times and explained words; video/stories/clip.sh writes them with the film" },
   'shared/tajwid/tuhfat-al-atfal.json': { authored: 'the poem as transcribed from its named edition' },
 };
 

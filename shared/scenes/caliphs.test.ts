@@ -5,12 +5,13 @@ import { buildCaliphTexts } from '../../scripts/scenes/caliphScenes';
 import { sahih } from '../../src/lib/knowledge/domains/hadith';
 import { bookText } from '../bookText';
 import corpus from '../quran/quranText/corpus';
-import { CALIPH_TEXT_KEYS, CALIPH_TEXTS, CALIPHS, prophetColumn } from './caliphs';
+import { CALIPH_TEXT_KEYS, CALIPH_TEXTS, CALIPHS, calledBy, caliphOf, prophetColumn } from './caliphs';
 import { caliphTimeline } from './caliphText';
 
 const SHEETS = CALIPHS.flatMap(caliph => caliphTimeline(caliph).sheets);
 const SIYAR = join(__dirname, '../../data/history/sources/siyar-alam-al-nubala-risalah');
 const LAST_VOWEL = /[ً-ْٰ]+$/;
+const unquoted = (text: string) => text.replace(/[«»]/g, ' ').replace(/\s+/g, ' ').trim();
 const stem = (word: string) => word.normalize('NFC').replace(/[^ء-ْٰ]/g, '').replace(LAST_VOWEL, '');
 
 describe('the scenes of Abu Bakr, Uthman and Ali', () => {
@@ -19,7 +20,7 @@ describe('the scenes of Abu Bakr, Uthman and Ali', () => {
     expect(SHEETS.map(sheet => sheet.page.text).sort()).toEqual([...CALIPH_TEXT_KEYS].sort());
     for (const sheet of SHEETS) {
       const key = sheet.page.text;
-      expect(sheet.chunks.flatMap(chunk => chunk.words).map(word => bookText(word.words.text)).join(' '), key).toBe(built[key].text);
+      expect(sheet.chunks.flatMap(chunk => chunk.words).map(word => bookText(word.words.text)).join(' '), key).toBe(built[key].text.replace(/ +/g, ' '));
       expect(sheet.isnad && bookText(sheet.isnad.text), key).toBe(built[key].isnad);
       if (CALIPH_TEXTS[key].book !== 'siyar') expect(sheet.isnad, key).toBeDefined();
     }
@@ -44,9 +45,8 @@ describe('the scenes of Abu Bakr, Uthman and Ali', () => {
       const { book, n } = CALIPH_TEXTS[key];
       if (book === 'siyar') continue;
       const printed = sahih(book, n).hadith.routes[0].text;
-      const [, inside] = printed.split(/[«»]/);
-      const words = book === 'bukhari' ? inside : printed.slice(printed.indexOf(built[key].isnad!) + built[key].isnad!.length);
-      expect(built[key].text, key).toBe(words.trim());
+      const whole = book === 'bukhari' ? printed.slice(0, printed.lastIndexOf('»')) : printed;
+      expect(unquoted(`${built[key].isnad} ${built[key].text}`), key).toBe(unquoted(whole.replace(/^[٠-٩]+ - /, '')));
     }
   });
 
@@ -57,6 +57,12 @@ describe('the scenes of Abu Bakr, Uthman and Ali', () => {
     }
   });
 
+  it('names Abu Bakr «عبد الله» in his lineage, as a cited Siyar page does', () => {
+    const { nasab, siyar } = caliphOf('abu-bakr')!;
+    expect(stem(nasab[0].split(' ')[0])).toBe('عَبْد');
+    expect(siyar.some(([volume, page]) => readFileSync(join(SIYAR, `v${volume}/${page}.md`), 'utf8').includes('أَبِي بَكْرٍ عَبْدِ اللهِ بنِ أَبِي قُحَافَةَ'))).toBe(true);
+  });
+
   it('gives every step one phrase, in order, with time to read it in the film', () => {
     for (const caliph of CALIPHS) {
       const { sheets, end, rests, seconds, names } = caliphTimeline(caliph);
@@ -65,6 +71,7 @@ describe('the scenes of Abu Bakr, Uthman and Ali', () => {
       let step = names.meets;
       for (const sheet of sheets) {
         expect(sheet.start).toBe(step + 1);
+        expect(rests).toContain(sheet.start);
         for (const chunk of sheet.chunks) expect(rests).toContain(chunk.to);
         const steps = [...new Set(sheet.chunks.flatMap(chunk => chunk.words).map(word => word.at))];
         expect(steps).toEqual(Array.from({ length: sheet.end - sheet.start }, (_, i) => sheet.start + 1 + i));
@@ -82,7 +89,7 @@ describe('the scenes of Abu Bakr, Uthman and Ali', () => {
       const names = [caliph.name, ...caliph.nasab, ...prophetColumn(caliph).slice(1)].flatMap(name => name.split(' '));
       for (const word of names) expect(cited.has(stem(word)), `${caliph.key}: ${word}`).toBe(true);
       expect(prophetColumn(caliph).length, caliph.key).toBeGreaterThan(1);
-      expect(caliph.name.startsWith(`${caliph.nasab[0]} `)).toBe(true);
+      expect(caliph.name.startsWith(`${calledBy(caliph)} `)).toBe(true);
     }
   });
 });

@@ -60,6 +60,7 @@ export type ChoiceQuestion = {
   whereOf?: Record<string, string>;
   terms?: Record<string, string>;
   note?: { label: string; text: string };
+  drawing?: QuizDrawing;
   map?: { layer: 'life' | 'after' };
   compare?: CompareAsk;
   look: QuizLook;
@@ -67,6 +68,12 @@ export type ChoiceQuestion = {
   sourceAhead?: true;
   evidence: { claimKeys: string[] };
 };
+
+export type QuizDrawing =
+  | { kind: 'tie'; people: [string, string] }
+  | { kind: 'meet'; people: [string, string] }
+  | { kind: 'years'; years: Record<string, number[]> }
+  | { kind: 'laqab' };
 
 export type QuizLook =
   | { view: 'nasab'; slugs: string[]; mark?: boolean; text?: true }

@@ -66,7 +66,6 @@ export const CALIPH_LAYERS = {
     back: { source: require('../../../assets/caliphs/gate-back.webp'), x: -30, y: -30, w: 500, h: 588.18 },
     garden: { source: require('../../../assets/caliphs/gate-garden.webp'), x: 166.82, y: 192.73, w: 110.45, h: 216.36 },
     wall: { source: require('../../../assets/caliphs/gate-wall.webp'), x: -30, y: 175.91, w: 500, h: 382.27 },
-    beam: { source: require('../../../assets/caliphs/gate-beam.webp'), x: 100, y: 405.91, w: 244.09, h: 134.09 },
     door: { source: require('../../../assets/caliphs/gate-door.webp'), x: 170, y: 195.91, w: 104.09, h: 206.36 },
   },
   afaq: {

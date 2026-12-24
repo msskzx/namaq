@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { QuizSource } from '@shared/quiz/sources';
-import type { Caliph } from '@shared/scenes/caliphs';
+import { calledBy, type Caliph } from '@shared/scenes/caliphs';
 import { caliphSources } from '@shared/scenes/caliphSources';
 import { caliphTimeline, type CaliphTimeline } from '@shared/scenes/caliphText';
 import { RADI } from '@shared/scenes/umar';
@@ -124,7 +124,7 @@ function Cover({ caliph, width, height }: { caliph: Caliph; width: number; heigh
   const life = useSharedValue(0);
   const Drawn = SHOTS[sheet.page.text];
   const k = width / 440;
-  const [first] = caliph.nasab;
+  const first = calledBy(caliph);
   const size = width * 0.15;
   return (
     <View style={{ width, height, backgroundColor: ground, overflow: 'hidden', direction: 'ltr' }}>

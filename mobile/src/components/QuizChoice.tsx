@@ -17,6 +17,7 @@ import CardStrip from '@/ui/CardStrip';
 import { alikeDiff, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import OrderTray from '@/ui/OrderTray';
 import { SurahSheet } from './OrderSurah';
+import QuizDrawing, { MeetingTree } from './QuizDrawings';
 import QuizPage from './QuizPage';
 import QuranWords from './quran/text/QuranWords';
 import Preserved from '@/ui/Preserved';
@@ -179,7 +180,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
   const half = (room - PAIR_GAP) / 2;
   const measured = question.choices.map(choice => widths[choice.labelArabic]);
   const chipped = pairable && room > 0 && question.choices.length % 2 === 0 && measured.every(width => width !== undefined && width + PAIR_ROOM <= half);
-  const choicesFirst = inRow && !header && !(passage && pieces) && !question.nasabLine && !question.ayahKey && !question.quran && revealed;
+  const choicesFirst = inRow && !header && !(passage && pieces) && !question.nasabLine && !question.drawing && !question.ayahKey && !question.quran && revealed;
   const alike = answered && !several && picked !== question.correctAnswer ? question.alike?.[picked] : undefined;
   const diff = alike && question.quran ? alikeDiff(question.quran, alike.words) : undefined;
   const name = (value: string) => question.choices.find(choice => choice.value === value)?.labelArabic ?? '';
@@ -211,6 +212,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
           </Fold>
         </View>
       )}
+      {question.drawing && <QuizDrawing drawing={question.drawing} answer={answered ? question.correctAnswer : undefined} picked={answered ? picked : ticked[0]} palette={palette} />}
       {question.nasabLine && <NasabGap line={question.nasabLine} choices={question.choices.map(choice => choice.labelArabic)} answer={question.correctAnswer} answered={answered} spot={gap} clock={nasab} palette={palette} />}
       {question.ayahKey && question.page ? (
         <View style={{ marginHorizontal: 16 }}>
@@ -313,7 +315,8 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
           </AyahFlow>
         </View>
       )}
-      {answered && question.note && (
+      {answered && question.drawing?.kind === 'meet' && <MeetingTree people={question.drawing.people} palette={palette} />}
+      {answered && question.note && question.drawing?.kind !== 'meet' && (
         <View style={{ marginHorizontal: 16, gap: 2 }}>
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{question.note.label}</Text>
           <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{question.note.text}</Text>

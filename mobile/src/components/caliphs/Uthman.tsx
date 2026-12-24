@@ -58,7 +58,6 @@ export function Gate({ k, t, life, cue }: Shot) {
     <Layer art={art.back} k={k} />
     <Layer art={art.garden} k={k} t={t} life={life} pose={(now, beat) => { 'worklet'; return { x: 1.2 * Math.sin(beat * 0.8) }; }} />
     <Layer art={art.wall} k={k} />
-    <Layer art={art.beam} k={k} pivot={[222, 406]} t={t} pose={(now) => { 'worklet'; const p = open(now); return { o: p, sx: mix(0.3, 1, p) }; }} />
     <Layer art={art.door} k={k} pivot={[170, 299]} t={t} pose={(now) => { 'worklet'; return { sx: mix(1, AJAR, open(now)) }; }} />
   </>;
 }

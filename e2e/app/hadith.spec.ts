@@ -24,11 +24,10 @@ test('the hadith tab lists the Forty, and one opens with its whole printed chain
   await expect(page.getByRole('link', { name: /^الحديث الأول.*عمر بن الخطاب/ })).toBeVisible();
   await page.getByRole('link', { name: /^الحديث الخامس عشر.*أبو هريرة/ }).click();
   await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
-  await expect(page.getByRole('heading', { name: 'في صحيح البخاري' })).toBeVisible();
-  // «من أخرجه» (owner, 2026-12-02): a list of the books al-Nawawi names, each «book number», no note of ours; a Sahih row
-  // opens that hadith.
-  await expect(page.getByRole('link', { name: 'البخاري ٦٠١٨', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'مسلم ٤٧', exact: true })).toBeVisible();
+  // One card with a tab for each book al-Nawawi names, «book number» (owner, 2026-12-24); al-Nawawi's own text opens first.
+  await expect(page.getByRole('tab', { name: 'النووي' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'مسلم ٤٧', exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'البخاري ٦٠١٨', exact: true }).click();
   // Owner, 2026-12-02: the chain is never cut and not drawn in release 1; the printed isnad stands whole before the words,
   // with no «الرسم» tab.
   await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(0);
@@ -47,6 +46,16 @@ test('the hadith tab holds al-Nawawi\'s Forty only, not the eight Ibn Rajab adde
   await expect(page.getByText('الأحاديث المزيدة على ما ذكره الشيخ')).toHaveCount(0);
   await open(page, '/hadith-forty?n=47');
   await expect(page.getByLabel(/^الترمذي ٢٣٨٠/)).toHaveCount(0);
+});
+
+test('a book\'s tab on a Forty page lists his other places, and a book with no text of its own is still named', async ({ page }) => {
+  await open(page, '/hadith-forty?n=41');
+  await expect(page.getByRole('tablist', { name: 'نص الحديث في كل كتاب' })).toHaveCount(0);
+  await expect(page.getByText('كتاب الحجة', { exact: true })).toBeVisible();
+  await open(page, '/hadith-forty?n=1');
+  await page.getByRole('tab', { name: 'البخاري ١', exact: true }).click();
+  await page.getByRole('link', { name: 'البخاري ٥٤', exact: true }).click();
+  await expect(page).toHaveURL(/hadith-sahih\?book=bukhari&n=54/);
 });
 
 // Each Sahih's shape on the tab (owner, 2026-11-23: sketch hadith-design): one bar per kitab; a finger slid along it names
@@ -368,6 +377,7 @@ test('a hadith saved on its unit page comes up in «مدونتي» under «أح�
 // One home per content (owner, 2026-12-18; go 2026-12-20): Muslim's wording on a Forty page stops at the card cap, and «افتح» goes to its home, the Sahih hadith page.
 test('Muslim\'s wording on a Forty page is capped and opens Muslim\'s own page', async ({ page }) => {
   await open(page, '/hadith-forty?n=2');
+  await page.getByRole('tab', { name: 'مسلم ٨', exact: true }).click();
   const go = page.getByRole('button', { name: new RegExp(`^افتح .*مسلم ${num(8)}$`) });
   await go.scrollIntoViewIfNeeded();
   const card = page.getByTestId('feed-card').filter({ hasText: 'أَبُو خَيْثَمَةَ' }).first();

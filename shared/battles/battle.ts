@@ -84,7 +84,7 @@ export function prophetSaying(quote: string): { lead: string; saying: string; ma
 }
 
 export const UNITS = [1, 10, 50, 100, 500, 1000] as const;
-export const unitFor = (most: number) => UNITS.find(unit => most / unit <= 100) ?? UNITS[UNITS.length - 1];
+export const unitFor = (most: number, room = 100) => UNITS.find(unit => most / unit <= room) ?? UNITS[UNITS.length - 1];
 export const UNIT_WORDS: Record<(typeof UNITS)[number], string> = {
   1: 'رجل', 10: 'عشرة رجال', 50: 'خمسون رجلًا', 100: 'مئة رجل', 500: 'خمسمئة رجل', 1000: 'ألف رجل',
 };

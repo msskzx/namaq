@@ -65,7 +65,7 @@ export const caliphIsnad = (key: CaliphTextKey): Passage | undefined => {
 
 function sheetOf(page: CaliphPage, start: number, seconds: number[]): CaliphSheet {
   const { book, n, text } = caliphReading(page.text);
-  const words = text.split(' ');
+  const words = text.split(/ +/);
   const cues = Object.entries(page.cues).map(([name, cue]) => [name, cueAt(words, cue)] as const);
   const lit = page.ayah ? -1 : sameWords(words, page.title);
   const titled = page.title.split(/\s/).length;
@@ -96,5 +96,5 @@ export function caliphTimeline(caliph: Caliph): CaliphTimeline {
     sheets.push(sheetOf(page, end + 1, seconds));
     end = sheets[sheets.length - 1].end;
   }
-  return { names: { prophet, meets }, sheets, end, rests: [meets, ...sheets.flatMap(sheet => sheet.chunks.map(chunk => chunk.to))], seconds };
+  return { names: { prophet, meets }, sheets, end, rests: [meets, ...sheets.flatMap(sheet => [sheet.start, ...sheet.chunks.map(chunk => chunk.to)])], seconds };
 }

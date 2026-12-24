@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
-import { MEETS_LINE, nasabRef, prophetColumn, type Caliph } from '@shared/scenes/caliphs';
+import { calledBy, MEETS_LINE, nasabRef, prophetColumn, type Caliph } from '@shared/scenes/caliphs';
 import type { CaliphTimeline } from '@shared/scenes/caliphText';
 import { RADI } from '@shared/scenes/umar';
 import { Text } from '@/ui/Text';
@@ -12,6 +12,8 @@ import { go, part } from './parts';
 const RISE = 16;
 const PITCH_MOST = 92;
 const ABOVE = 3.5;
+const KUNYA = 0.8;
+const KUNYA_BELOW = 1.5;
 const NAME_OF_PITCH = 0.62;
 const LINE = 1.5;
 
@@ -33,7 +35,9 @@ function Arm({ x, to, y, tone, t, grown }: { x: number; to: number; y: number; t
 export const Nasab = memo(function Nasab({ caliph, times, f, t }: { caliph: Caliph; times: CaliphTimeline; f: CaliphFrame; t: SharedValue<number> }) {
   const { ink, mute, lit } = CALIPH_ART[caliph.key];
   const { prophet, meets } = times.names;
-  const [first, ...above] = caliph.nasab;
+  const [given, ...above] = caliph.nasab;
+  const first = calledBy(caliph);
+  const known = first !== given;
   const shared = above[above.length - 1];
   const own = above.slice(0, -1);
   const his = prophetColumn(caliph);
@@ -56,19 +60,21 @@ export const Nasab = memo(function Nasab({ caliph, times, f, t }: { caliph: Cali
   const half = name * 0.78;
   const clear = Math.min(name * 3.2, wide * 0.21);
   const mid = (f.top + low) / 2;
-  const drop = mid - f.big * 0.2 - foot;
+  const settles = known ? foot + name * KUNYA_BELOW : foot;
+  const drop = mid - f.big * 0.2 - settles;
   const line = sceneLine(name);
   const word = { fontFamily: UI_FONT, fontSize: name, lineHeight: line, textAlign: 'center' as const };
   const big = { fontFamily: UI_FONT, fontSize: f.big, lineHeight: sceneLine(f.big), textAlign: 'center' as const };
   const rise = (step: number) => (now: number) => { 'worklet'; const p = go(now, step); return { o: p, y: RISE * (1 - p) }; };
-  const small = name / f.big;
+  const small = (known ? name * KUNYA : name) / f.big;
   return <>
     <Placed x={centre} y={mid + f.big * 1.05} w={wide} h={line * 1.6} t={t} shown={now => { 'worklet'; return { o: 1 - part(now, 1, 0.1, 0.5) }; }}>
       <Text style={{ ...word, fontSize: f.big * 0.5, lineHeight: sceneLine(f.big * 0.5), color: lit }}>{`${rest} `}<Text style={{ fontSize: f.big * 0.34, color: ink }}>{RADI}</Text></Text>
     </Placed>
-    <Placed x={right} y={rowY(0)} w={wide} h={sceneLine(f.big)} t={t} shown={now => { 'worklet'; const p = go(now, 1); return { o: 1, x: mix(centre - right, 0, p), y: mix(drop, 0, p), s: mix(1, small, p) }; }}>
+    <Placed x={right} y={settles} w={wide} h={sceneLine(f.big)} t={t} shown={now => { 'worklet'; const p = go(now, 1); return { o: 1, x: mix(centre - right, 0, p), y: mix(drop, 0, p), s: mix(1, small, p) }; }}>
       <Text style={{ ...big, color: ink }}>{first}</Text>
     </Placed>
+    {known ? <Placed x={right} y={foot} w={wide / 2} h={line} t={t} shown={now => { 'worklet'; const p = part(now, 1, 0.45, 1); return { o: p, y: RISE * (1 - p) }; }}><Text style={{ ...word, color: ink }}>{given}</Text></Placed> : null}
     {own.map((father, i) => <Placed key={`o${i}`} x={right} y={rowY(i + 1)} w={wide / 2} h={line} t={t} shown={rise(i + 1)}><Text style={{ ...word, color: ink }}>{father}</Text></Placed>)}
     {own.map((_, i) => <Stem key={`s${i}`} x={right} from={rowY(i) - half} to={rowY(i + 1) + half} tone={mute} t={t} grown={now => { 'worklet'; return go(now, i + 1); }} />)}
     {his.map((father, i) => (
@@ -87,8 +93,8 @@ export const Nasab = memo(function Nasab({ caliph, times, f, t }: { caliph: Cali
     <Placed x={centre} y={joint - name * 2.3} w={wide} h={line} t={t} shown={rise(meets)}>
       <Text style={{ ...word, fontSize: name * 0.72, color: ink }}>{MEETS_LINE}</Text>
     </Placed>
-    <Placed x={centre} y={f.bottom - 10} w={wide} h={20} t={t} shown={now => { 'worklet'; return { o: go(now, 1) }; }}>
-      <Text style={{ fontFamily: UI_FONT, fontSize: 12, lineHeight: 18, color: mute, textAlign: 'center' }}>{nasabRef(caliph)}</Text>
+    <Placed x={centre} y={f.bottom - 18} w={wide} h={36} t={t} shown={now => { 'worklet'; return { o: go(now, 1) }; }}>
+      <Text style={{ fontFamily: UI_FONT, fontSize: 11, lineHeight: 18, color: mute, textAlign: 'center' }}>{nasabRef(caliph)}</Text>
     </Placed>
   </>;
 });

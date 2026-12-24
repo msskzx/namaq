@@ -38,7 +38,8 @@ function isnadFrom(source: string, text: SceneSource, start: number): string | u
 
 export function sliceSceneText(text: SceneSource, source: string): { text: string; isnad?: string } {
   const start = find(source, text.opens, 0);
-  const end = text.ends ? endAfter(source, text.ends, start) : source.lastIndexOf('»');
+  const closes = source.lastIndexOf('»');
+  const end = text.ends ? endAfter(source, text.ends, start) : start < source.indexOf('«') ? closes + 1 : closes;
   if (start < 0 || end <= start) throw new Error(`${text.book} ${text.n} does not hold «${text.opens}» … «${text.ends ?? '»'}»`);
   const isnad = isnadFrom(source, text, start);
   return { text: source.slice(start, end), ...(isnad && { isnad }) };

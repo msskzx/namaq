@@ -11,6 +11,8 @@ import { RahmanCard, openRahman } from '@/components/RahmanScene';
 import { UmarCard, openUmar } from '@/components/UmarScene';
 import { CaliphCard } from '@/components/CaliphScene';
 import { CALIPHS } from '@shared/scenes/caliphs';
+import { DrawnCard, openDrawn } from '@/components/DrawnScene';
+import { DRAWN_SCENES } from '@shared/scenes/drawn';
 import { usePageWidth } from '@/ui/column';
 
 const [ABU_BAKR, ...AFTER_UMAR] = CALIPHS;
@@ -31,6 +33,7 @@ export default function ScenesScreen() {
           <DarkSeaCard bleed palette={palette} onPress={openDarkSea} />
           <SourceLine sources={darkSeaSourceList()} palette={palette} />
         </View>
+        {DRAWN_SCENES.map(scene => <DrawnCard key={scene.id} scene={scene} palette={palette} width={width} bleed onPress={() => openDrawn(scene)} sources />)}
         <RahmanCard palette={palette} width={width} bleed onPress={openRahman} sources />
         <CaliphCard caliph={ABU_BAKR} palette={palette} width={width} />
         <UmarCard palette={palette} width={width} bleed onPress={openUmar} sources />
