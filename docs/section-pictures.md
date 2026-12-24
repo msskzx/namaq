@@ -66,7 +66,7 @@ The title takes at most 45% of the width, so it never reaches the drawing. A lon
 | lexicon | a plant and its roots |
 | balagha | a lantern that throws stars |
 | irab | an arch held by its keystone |
-| qiraat | one light through a window of many colours |
+| qiraat | one open mushaf with ten beams of the same golden light, for the ten readers. One Quran, so never several mushafs, and no rainbow (owner, 2026-12-24) |
 | tuhfa | a pupil's writing board |
 | prophets | four stories side by side: Nuh's ship, Yusuf's well, the sea parted for Musa, the palm of Maryam and Isa |
 | hadith | books and an inkwell |
