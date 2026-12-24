@@ -81,16 +81,6 @@ test.describe('going back', () => {
     });
   });
 
-  test('only the home page shows the logo; other pages go home by the home tab', async ({ page }) => {
-    await open(page, '/');
-    await expect(page.getByRole('button', { name: 'الصفحة الرئيسية' })).toHaveCount(1);
-    await page.getByRole('tab', { name: 'القرآن' }).click();
-    await expect(page).toHaveURL(/\/quran$/);
-    await expect(page.getByRole('button', { name: 'الصفحة الرئيسية' })).toHaveCount(0);
-    await page.getByRole('tab', { name: 'الرئيسية' }).click();
-    await expect(page).toHaveURL(/\/$/);
-  });
-
   test('a tool opened again comes to the front with what it was opened for, not as a second copy', async ({ page }) => {
     await openCards(page);
     await page.getByRole('button', { name: 'في المقارنة' }).first().click();

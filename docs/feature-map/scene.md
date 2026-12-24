@@ -32,7 +32,7 @@ flowchart RL
 | `DarkSea` | رجوع | [مشاهد](scenes.md) | [components/DarkSea.tsx:219](../../mobile/src/components/DarkSea.tsx#L219) |
 | `DrawnScene` | رجوع | [مشاهد](scenes.md) | [components/DrawnScene.tsx:153](../../mobile/src/components/DrawnScene.tsx#L153) |
 | `RahmanScene` | رجوع | [مشاهد](scenes.md) | [components/RahmanScene.tsx:186](../../mobile/src/components/RahmanScene.tsx#L186) |
-| `UmarScene` | رجوع | [مشاهد](scenes.md) | [components/UmarScene.tsx:309](../../mobile/src/components/UmarScene.tsx#L309) |
+| `UmarScene` | رجوع | [مشاهد](scenes.md) | [components/UmarScene.tsx:302](../../mobile/src/components/UmarScene.tsx#L302) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
 
 ## Sheets

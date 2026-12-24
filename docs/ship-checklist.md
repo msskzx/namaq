@@ -154,28 +154,32 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 ## 9. Tests
 
 The rule itself is in AGENTS.md under Testing ("Only meaningful tests",
-owner 2026-11-19). These lines check it.
+owner 2026-11-19, and "Few tests", owner 2026-12-24). These lines check it.
 
 - [ ] You can say in one sentence what each test in your feature's files protects: an owner rule or a past bug. If you cannot, rewrite it or delete it.
+- [ ] No test you added only checks that a word, button, heading or card is there or is gone, and none repeats another test for one more item. (owner 12-24)
 - [ ] Hard-coded counts are replaced by a rule that holds for every item, plus "there is at least one" so an empty list cannot pass. Or the test is removed.
 - [ ] Removed: render-only, copy, class-name, config-mirror, duplicate and dead-helper tests. Each removal is listed in the PR with what it covered. (owner 11-09, AGENTS)
 - [ ] App changes: you used the feature with `npm run phone`, step by step, looked at each screenshot, and saved the walk if the flow is worth keeping. Gestures, haptics, fonts, audio, notifications and sharing that the web build cannot show are named in the PR for the owner's Expo Go check. (owner 11-21)
-- [ ] App changes, and website pages the UI tests visit, ran `npm run test:ui`. Each flow added or changed has a test there, and a UI test broken by a UI change is fixed in the same PR. (AGENTS)
+- [ ] App changes, and website pages the UI tests visit, ran `npm run test:ui`. A new flow a reader depends on has one test there, and a UI test broken by a UI change is fixed in the same PR. (AGENTS)
 - [ ] Tests read Quran text and surah names from shared data (`surahName`), never hand-typed.
 - [ ] Where a rule must hold for all the data, the test walks every item, not a sample.
 - [ ] A guard counts only if it fails when the old bug is put back. Try that once before keeping it. (AGENTS)
 - [ ] You ran the checks of the branch you target yourself (AGENTS, "Before considering a change finished"). A subagent's "green" is not enough. (AGENTS, R0010)
 - [ ] No new guard written alone. A proposal goes to a skeptic reviewer, then, if the skeptic agrees it is needed, to a second reviewer who checks the guard is correct. (AGENTS)
 
-What counts as a meaningful test (proposal for the owner):
+What counts as a meaningful test:
 
 - Meaningful: it fails when a real mistake comes back, and it is named after that rule or bug. Example: `shared/quiz/branchAnswers.test.ts`, "rejects a different word with the same consonants" (typed «قال» must not pass for «قُلْ»).
 - Meaningful: it checks a rule over all the data (every question, every tree), not a sample or a total. Example: `shared/quiz/integrity.test.ts` rebuilds every ayah of every tree question from prompt plus answer and catches dropped words, changed marks and cut text.
 - Meaningful: it goes through the one real entry point (the shared piece, the real builder), not a copy or mocked internals.
-- Meaningful: a UI test does what a person does and checks what they see.
-- Filler: it repeats a constant. Example: `shared/tapSize.test.ts` checks `MIN_TAP` is 44. The tests after it, which check every press goes through `Tap`, are the meaningful part.
-- Filler: a hard-coded count. Examples: "fifteen distinct items" in `shared/adhkar.test.ts`, `toHaveLength(61 + 60 + 28 * 3)` in `shared/tajwid/questions.test.ts`, `toBeGreaterThan(50)` in `shared/quiz/whichSurah.test.ts`, `> 850` pages in `shared/bookReader.test.ts`, `>= 20` in `shared/quran/oneQuranText.test.ts`. The better version: `whichSurah.test.ts` checks `count(whole)` equals the number of distinct ayat asked, which holds whatever the data size.
-- Filler: class names, styling, or "it renders". Example: `src/components/common/LoadingDots.test.tsx` checks the classes and that there are three dots. Its "tells screen readers it is loading" check is the part worth keeping.
+- Meaningful: a UI test does what a person does and checks the result. Example: `e2e/app/mushaf.spec.ts` picks a look in the mushaf's settings and checks the page under them changes.
+- Meaningful: a guard that makes every screen use a shared piece. Examples: `shared/preserved.test.ts` for a book's words, `shared/tapSize.test.ts` for presses.
+- Filler: a UI test that opens a page and lists the words, buttons or headings on it, or checks that something removed is still gone. It fails when the wording changes and passes when the buttons do nothing.
+- Filler: the same check written again for five battles or five pages, when one test can walk all of them or one of them says it all.
+- Filler: it repeats a constant, such as a check that `MIN_TAP` is 44.
+- Filler: a hard-coded count, such as `toHaveLength(209)`. The better version: `shared/quiz/whichSurah.test.ts` checks the count equals the number of distinct ayat asked, which holds whatever the data size.
+- Filler: class names, styling, or "it renders".
 - Filler: a second test of something another test already covers.
 - Not a magic number: a guard's shrink-only baseline. It is the list of known breaks, and it may only get shorter.
 

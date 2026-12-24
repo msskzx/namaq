@@ -104,12 +104,17 @@ test('the mushaf bars slide away when idle, a tap brings them back, and a touch 
   await expect(index).toBeInViewport();
 });
 
-test('the mushaf settings sheet holds the four mushaf rows and nothing else of the settings page', async ({ page }) => {
+test('a look picked in the mushaf\'s own settings changes the page under them', async ({ page }) => {
   await open(page, '/read');
-  await page.getByText(HAMD, { exact: true }).first().click();
+  const word = page.getByText(HAMD, { exact: true }).first();
+  const ink = () => word.evaluate(element => getComputedStyle(element).color);
+  await word.click();
+  const before = await ink();
   await page.getByRole('button', { name: 'إعدادات المصحف' }).click();
-  for (const row of ['المظهر', 'المصحف والآيات', 'اللمسات في المصحف', 'التسميع بالقلم']) await expect(page.getByText(row, { exact: true })).toBeVisible();
-  await expect(page.getByText('اهتماماتي')).toHaveCount(0);
+  await page.getByRole('dialog').getByText('المظهر', { exact: true }).click();
+  const looks = page.getByRole('radiogroup', { name: 'المظهر' }).getByRole('radio');
+  await looks.last().click();
+  await expect.poll(ink).not.toBe(before);
 });
 
 // Owner, 2026-12-02: the current item in a list is marked one way app-wide, a soft rose band with an accent edge.
