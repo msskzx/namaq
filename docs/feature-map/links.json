@@ -27,10 +27,10 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 91,
+  "line": 92,
   "owner": "AdhkarBook",
   "key": "onPress",
-  "label": "الأذكار",
+  "label": null,
   "how": "goTo",
   "route": "/utilities",
   "opens": "القبلة والأذكار",
@@ -40,7 +40,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 98,
+  "line": 94,
   "owner": "AdhkarBook",
   "key": "onPress",
   "label": "أذكار ‹›",
@@ -53,7 +53,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 99,
+  "line": 95,
   "owner": "AdhkarBook",
   "key": "onPress",
   "label": "الأذكار كلها",
@@ -66,7 +66,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 128,
+  "line": 124,
   "owner": "DhikrRow",
   "key": "onPress",
   "label": "‹›‹›",
@@ -3488,7 +3488,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 65,
+  "line": 66,
   "owner": "SahihBab",
   "key": "onPress",
   "label": null,
@@ -3508,7 +3508,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 65,
+  "line": 66,
   "owner": "SahihBab",
   "key": "onPress",
   "label": null,
@@ -3528,7 +3528,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 97,
+  "line": 98,
   "owner": "SahihHadithCard",
   "key": "way",
   "label": null,
@@ -4971,7 +4971,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 45,
+  "line": 46,
   "owner": "ContinueCard",
   "key": "way",
   "label": null,
@@ -4984,7 +4984,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 59,
+  "line": 60,
   "owner": "FortyShape",
   "key": "wayOf",
   "label": null,
@@ -4997,7 +4997,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 80,
+  "line": 70,
   "owner": "BayquniyyaShape",
   "key": "onPress",
   "label": null,
@@ -5010,7 +5010,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 87,
+  "line": 72,
   "owner": "BayquniyyaShape",
   "key": "onPress",
   "label": "المنظومة كاملة",
@@ -5023,7 +5023,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 88,
+  "line": 73,
   "owner": "BayquniyyaShape",
   "key": "onPress",
   "label": "المصطلحات",
@@ -5036,7 +5036,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 109,
+  "line": 94,
   "owner": "Hit",
   "key": "onPress",
   "label": null,
@@ -5049,7 +5049,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 109,
+  "line": 94,
   "owner": "Hit",
   "key": "onPress",
   "label": null,
@@ -5062,7 +5062,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 155,
+  "line": 140,
   "owner": "HadithScreen",
   "key": "onOpen",
   "label": null,
@@ -5075,7 +5075,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 165,
+  "line": 150,
   "owner": "HadithScreen",
   "key": "onOpenBook",
   "label": null,
@@ -5088,7 +5088,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 165,
+  "line": 150,
   "owner": "HadithScreen",
   "key": "onOpenKitab",
   "label": null,
@@ -5101,7 +5101,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 168,
+  "line": 153,
   "owner": "HadithScreen",
   "key": "onOpenBook",
   "label": null,
@@ -5885,7 +5885,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 63,
+  "line": 67,
   "owner": "QuizzesScreen",
   "key": "back",
   "label": null,
@@ -5898,7 +5898,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 70,
+  "line": 74,
   "owner": "QuizzesScreen",
   "key": "onPick",
   "label": null,
@@ -5911,7 +5911,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 77,
+  "line": 81,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار فردي",
@@ -5924,7 +5924,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 78,
+  "line": 82,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار جماعي",
@@ -5937,10 +5937,10 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 81,
+  "line": 83,
   "owner": "QuizzesScreen",
   "key": "way",
-  "label": "عادت إليك",
+  "label": null,
   "how": "inTab",
   "route": "/quiz/missed",
   "opens": "عادت إليك",

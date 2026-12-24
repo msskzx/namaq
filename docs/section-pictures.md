@@ -82,6 +82,27 @@ One picture for each thing Allah swears to. A section with no named answer keeps
 | على الجزاء والوعد والوعيد | wind that scatters dust, and a cloud heavy with rain (al-Dhariyat 1-2) |
 | على حال الإنسان | two roads that part, one by day and one by night (al-Layl 1-4) |
 
+## The Hadith tab
+
+Each section opens with a picture (owner, 2026-12-24). الأذكار and منظومة البيقوني use `adhkar` and `mustalah` from the home feed.
+
+| Picture (`mobile/assets/heads`) | What it shows |
+|---|---|
+| bukhari | a lamp beside an open book at night. Muhammad ibn Abi Hatim, his copyist, saw him rise fifteen to twenty times in one night, light the lamp and mark hadiths |
+| muslim | several chains that meet in one page, because he gives the routes of a hadith in one place. The chains are green, since gold, silver and rust are grades in the table above |
+| forty | a small box full of gems: few words that hold much |
+| rajab | eight gems, for the eight hadiths Ibn Rajab added |
+
+## The quizzes
+
+Each door has a picture card (owner, 2026-12-24). The four sciences use `mushaf`, `irab`, `hadith` and `stories` from the home feed.
+
+| Picture (`mobile/assets/heads`) | What it shows |
+|---|---|
+| solo | one question card by a candle |
+| party | one question on a table, with a card at each of its four corners |
+| missed | a sand glass and a question card: its time has come again |
+
 ## The home feed
 
 Every card in the feed opens with a picture of its kind, as wide as the screen, with the card's title beside the drawing (owner, 2026-12-24). A question has the picture of the subject it asks about. The same card in the library, on a quiz page or in a shared picture keeps its small icon.

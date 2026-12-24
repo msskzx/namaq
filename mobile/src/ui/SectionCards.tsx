@@ -10,25 +10,26 @@ import ZoomOpen from '@/ui/ZoomOpen';
 const WINDOW_SHAPE = 2;
 const DRAWN_PART = 0.56;
 
-export type SectionLink = { label: string; art: HeadArt } & ({ open: () => void; way?: undefined } | { way: Way; open?: undefined });
+export type SectionLink = { label: string; art: HeadArt; line?: string } & ({ open: () => void; way?: undefined } | { way: Way; open?: undefined });
 
-function PictureCard({ label, art, open, role, palette }: { label: string; art: HeadArt; open: () => void; role: 'button' | 'link'; palette: Palette }) {
+function PictureCard({ label, line, art, open, role, palette }: { label: string; line?: string; art: HeadArt; open: () => void; role: 'button' | 'link'; palette: Palette }) {
   return (
-    <Card palette={palette} pad={0} clip onPress={open} accessibilityRole={role} accessibilityLabel={label} style={{ flexGrow: 1 }}>
+    <Card palette={palette} pad={0} clip onPress={open} accessibilityRole={role} accessibilityLabel={line ? undefined : label} style={{ flexGrow: 1 }}>
       <View style={{ aspectRatio: WINDOW_SHAPE, backgroundColor: ON_PICTURE.ground, overflow: 'hidden' }}>
         <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width: `${100 / DRAWN_PART}%`, height: `${(100 / DRAWN_PART) * HEAD_ART_SHAPE * WINDOW_SHAPE}%` }} />
       </View>
       <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 24, textAlign: 'center', paddingHorizontal: 4, paddingVertical: 4 }}>{label}</Text>
+      {line ? <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 20, textAlign: 'center', paddingHorizontal: 8, paddingBottom: 8 }}>{line}</Text> : null}
     </Card>
   );
 }
 
-function SectionCard({ label, art, open, way, palette }: SectionLink & { palette: Palette }) {
+function SectionCard({ label, line, art, open, way, palette }: SectionLink & { palette: Palette }) {
   return (
     <View style={{ flex: 1 }}>
       {way
-        ? <ZoomOpen way={way} fill>{openWay => <PictureCard label={label} art={art} open={openWay} role="link" palette={palette} />}</ZoomOpen>
-        : <PictureCard label={label} art={art} open={open} role="button" palette={palette} />}
+        ? <ZoomOpen way={way} fill>{openWay => <PictureCard label={label} line={line} art={art} open={openWay} role="link" palette={palette} />}</ZoomOpen>
+        : <PictureCard label={label} line={line} art={art} open={open} role="button" palette={palette} />}
     </View>
   );
 }

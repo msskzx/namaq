@@ -1,16 +1,18 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router } from 'expo-router';
-import { History, PartyPopper, Target } from 'lucide-react-native';
+import { History } from 'lucide-react-native';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import { ZoomTile } from '@/ui/IconTile';
 import { goTo, pageWay, pushPage } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useBooks } from '@/lib/books';
 import QuizKindTree, { branchesOf } from '@/components/QuizKindTree';
-import { SECTION_ICON } from '@/components/featureIcons';
+import ZoomOpen from '@/ui/ZoomOpen';
+import PictureLink from '@/ui/PictureLink';
+import SectionCards from '@/ui/SectionCards';
+import type { HeadArt } from '@/ui/headArt';
 import { freshSeed, Heading, sectionOf, shownBranches, useDue } from '@/components/quizSections';
 import { SECTIONS, type SectionId } from '@shared/interests';
 import type { FeedQuizKind } from '@shared/quiz/feedQuiz';
@@ -23,6 +25,8 @@ import { quizBookOn } from '@/components/HomeFeed';
 import { ALL_KINDS, QuestionResults } from '@/components/QuestionResults';
 
 const STEP = 30;
+
+const SCIENCE_ART: Record<SectionId, HeadArt> = { quran: 'mushaf', lisan: 'irab', hadith: 'hadith', history: 'stories' };
 
 const openScience = (id: SectionId, kind?: FeedQuizKind) =>
   pushPage({ pathname: '/quiz/science', params: { id, ...(kind && { kind, seed: String(freshSeed()) }) } });
@@ -73,21 +77,13 @@ export default function QuizzesScreen() {
           {asked ? <QuestionResults typed={asked} found={questions} kinds={counts} picked={kind} onPick={next => setPicked({ asked, kind: next })}
             count={count} building={building} palette={palette} /> : null}
         </> : <>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-            <ZoomTile way={pageWay('/quiz/solo')} label="اختبار فردي" line="تختار الأنواع والعدد والصعوبة" Icon={Target} palette={palette} />
-            <ZoomTile way={pageWay('/quiz/party')} label="اختبار جماعي" line="مع أصحابك: ابدأ أو انضم برمزه" Icon={PartyPopper} palette={palette} />
-          </View>
-          {due.length > 0 && (
-            <ZoomTile way={pageWay('/quiz/missed')} wide label="عادت إليك" line="أسئلة أخطأتها، حان وقت مراجعتها" Icon={History} palette={palette} />
-          )}
+          <SectionCards palette={palette} rows={[[
+            { label: 'اختبار فردي', line: 'تختار الأنواع والعدد والصعوبة', art: 'solo', way: pageWay('/quiz/solo') },
+            { label: 'اختبار جماعي', line: 'مع أصحابك: ابدأ أو انضم برمزه', art: 'party', way: pageWay('/quiz/party') }]]} />
+          {due.length > 0 && <ZoomOpen way={pageWay('/quiz/missed')}>{go => <PictureLink Icon={History} art="missed" title="عادت إليك" sub="أسئلة أخطأتها، حان وقت مراجعتها" onPress={go} palette={palette} />}</ZoomOpen>}
           <Heading title="العلوم" palette={palette} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-            {SECTIONS.map(each => {
-              const branches = shownBranches(branchesOf(each.id));
-              return <ZoomTile key={each.id} way={{ pathname: '/quiz/science', params: { id: each.id } }} label={each.name}
-                line={branches.map(branch => branch.name).join('، ')} Icon={SECTION_ICON[each.id]} palette={palette} />;
-            })}
-          </View>
+          <SectionCards palette={palette} rows={[SECTIONS.slice(0, 2), SECTIONS.slice(2)].map(row => row.map(each => ({ label: each.name,
+            line: shownBranches(branchesOf(each.id)).map(branch => branch.name).join('، '), art: SCIENCE_ART[each.id], way: { pathname: '/quiz/science', params: { id: each.id } } })))} />
         </>}
       </ScrollView>
     </View>
