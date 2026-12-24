@@ -98,7 +98,7 @@ async function ayatWritten(db: SearchDb, { query, kinds, parent, limit, offset =
     ORDER BY inside, together DESC, ends DESC, id LIMIT ? OFFSET ?`,
   parent === undefined ? 1 : 0, parent ?? '',
   wordsIn('strict', asked, false), wordsIn('strict', asked, true), inside, wordsIn('loose', asked, false), wordsIn('loose', asked, true),
-  asked.order ?? NO_MATCH, asked.wholeOrder ?? NO_MATCH, asked.order ? 0 : 1, asked.wholeOrder ? 0 : 1, limit, offset));
+  asked.order ?? NO_MATCH, asked.wholeOrder ?? NO_MATCH, asked.order ? 0 : 1, asked.wholeOrder ? 0 : 1, limit ?? -1, offset));
 }
 
 export async function searchAyat(db: SearchDb, request: SearchRequest): Promise<SearchGroup[]> {

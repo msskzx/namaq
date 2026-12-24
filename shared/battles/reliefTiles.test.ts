@@ -67,7 +67,7 @@ describe('the sharp relief tiles (owner, 2026-12-21: zoomed places looked low qu
     }
   });
 
-  it('decode only the tiles the screen shows, with one ring around it only at the deepest level of a map that moves (reviewer, PR 1694: a still map held 48 to 74 tiles)', () => {
+  it('decode only the tiles the screen shows, with half a tile around it only at the deepest level of a map that moves (reviewer, PR 1694: a still map held 48 to 74 tiles)', () => {
     const most = (box: Box, level: number, ring: number) => {
       const size = tileDegrees(level);
       return (Math.ceil((box[2] - box[0]) / size) + 1 + 2 * ring) * (Math.ceil((box[3] - box[1]) / size) + 1 + 2 * ring);
@@ -80,7 +80,7 @@ describe('the sharp relief tiles (owner, 2026-12-21: zoomed places looked low qu
       for (let level = 1; level <= deepest; level++) {
         const count = tiles.filter(tile => tile.level === level).length;
         expect(count, `${what}, level ${level}`).toBeGreaterThan(0);
-        expect(count, `${what}, level ${level}`).toBeLessThanOrEqual(most(seen, level, moves && level === deepest ? 1 : 0));
+        expect(count, `${what}, level ${level}`).toBeLessThanOrEqual(most(seen, level, moves && level === deepest ? 0.5 : 0));
       }
     };
     const card = { width: 400, height: 340 };

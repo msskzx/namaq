@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -38,6 +38,6 @@ copyFileSync(join(debian, 'src/extensions/extension-functions.c'), join(source, 
 run('make', ['deps', `SQLITE_TARBALL_URL=${pathToFileURL(sqlite)}.tar.gz`], source);
 
 if (!readFileSync(build()).equals(readFileSync(EXPO))) throw new Error(`expo-sqlite was built from another revision or compiler than this script names; see ${work}`);
-copyFileSync(build('WASQLITE_EXTRA_DEFINES=-DSQLITE_ENABLE_FTS5=1'), OURS);
+writeFileSync(OURS, readFileSync(build('WASQLITE_EXTRA_DEFINES=-DSQLITE_ENABLE_FTS5=1')));
 rmSync(work, { recursive: true });
 console.log(`wrote ${OURS}`);
