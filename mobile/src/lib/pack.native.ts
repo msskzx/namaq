@@ -9,7 +9,7 @@ export async function readPacked(pack: Pack, name: string): Promise<Uint8Array> 
   const file = new File(asset.localUri).open(FileMode.ReadOnly);
   try {
     file.offset = from;
-    return file.readBytes(length);
+    return await file.readBytes(length);
   } finally {
     file.close();
   }
