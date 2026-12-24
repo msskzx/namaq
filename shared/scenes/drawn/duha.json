@@ -68,15 +68,22 @@
    "from": 7,
    "to": 7,
    "start": 42.12,
-   "stop": 46.82,
+   "stop": 49.03,
    "darkInk": false,
-   "meanings": []
+   "meanings": [
+    {
+     "ayah": 7,
+     "word": 1,
+     "phrase": "ضَآلّٗا",
+     "meaning": "غير مهتد لما سيق إليك من النّبوّة"
+    }
+   ]
   },
   {
    "from": 8,
    "to": 8,
-   "start": 48.12,
-   "stop": 53.77,
+   "start": 50.33,
+   "stop": 55.98,
    "darkInk": false,
    "meanings": [
     {
@@ -90,24 +97,24 @@
   {
    "from": 9,
    "to": 9,
-   "start": 55.07,
-   "stop": 60.37,
+   "start": 57.28,
+   "stop": 62.58,
    "darkInk": false,
    "meanings": []
   },
   {
    "from": 10,
    "to": 10,
-   "start": 60.37,
-   "stop": 65.77,
+   "start": 62.58,
+   "stop": 67.98,
    "darkInk": false,
    "meanings": []
   },
   {
    "from": 11,
    "to": 11,
-   "start": 67.37,
-   "stop": 75.87,
+   "start": 69.58,
+   "stop": 78.08,
    "darkInk": false,
    "meanings": []
   }
