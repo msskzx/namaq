@@ -11,7 +11,7 @@ const story = (change: Partial<typeof scene> = {}, file: Partial<StoryFile> = {}
 describe("a prophet's story is cut from the book, never written", () => {
   it('takes the words between the two anchors, with the honorific after them, from a page served in two pieces', () => {
     expect(tellStory(story(), books).scenes[0].explain).toEqual([[1, 10, 'دَعَاهُمْ إِلَى التَّوْحِيدِ عليه السلام']]);
-    expect(tellStory(story({ explain: [{ ...span, print: [['إِلَى التَّوْحِيدِ', 'لِلتَّوْحِيدِ']] }] }), books).scenes[0].explain[0][2]).toBe('دَعَاهُمْ لِلتَّوْحِيدِ عليه السلام');
+    expect(tellStory(story({ explain: [{ ...span, print: [['إِلَى التَّوْحِيدِ'.replace('\u064E\u0651', '\u0651\u064E'), 'لِلتَّوْحِيدِ']] }] }), books).scenes[0].explain[0][2]).toBe('دَعَاهُمْ لِلتَّوْحِيدِ عليه السلام');
   });
 
   it('refuses words, ayat, corrections, pictures and hadith that the books do not hold', () => {

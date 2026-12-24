@@ -17,12 +17,13 @@ const NEAR = 2;
 const QUOTED = 4;
 
 const plain = (text: string) => text.replace(/[^ء-غف-ي\s]/g, '').replace(/[أإآ]/g, 'ا').split(/\s+/).filter(Boolean);
+const clean = (text: string) => text.normalize('NFC').replace(/;/g, '؛');
 const bones = (text: string) => text.replace(/[^ء-ۭ\s]/g, ' ').split(/\s+/).map(skeleton).filter(Boolean);
 
 export function readPages(pages: readonly TurathPage[]): (vol: number, page: number) => string {
   const held = new Map<string, string>();
   for (const { vol, page, text } of pages) {
-    const words = text.replace(/<[^>]+>/g, '').normalize('NFC').trim();
+    const words = clean(text.replace(/<[^>]+>/g, '')).trim();
     const key = `${vol}/${page}`;
     const before = held.get(key);
     if (before?.includes(words)) continue;
@@ -59,7 +60,7 @@ function cut(span: Span, books: Books): StoryWords {
   const [end] = find(letters, plain(span.last), starts[0]);
   if (end === undefined) throw new Error(`${vol}/${span.page}: «${span.last}» does not close the span`);
   let text = spellSigns(words.slice(starts[0], end + plain(span.last).length).map(each => each.word).join(' ')).replace(/ ?[،؛:]$/, '');
-  for (const [ours, printed] of span.print ?? []) {
+  for (const [ours, printed] of (span.print ?? []).map(pair => pair.map(clean))) {
     if (text.split(ours).length !== 2) throw new Error(`${vol}/${span.page}: «${ours}» is not once in the span`);
     text = text.replace(ours, printed);
   }

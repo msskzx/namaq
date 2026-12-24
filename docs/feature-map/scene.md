@@ -36,7 +36,7 @@ flowchart RL
 | `DrawnScene` | رجوع | [مشاهد](scenes.md) | [components/DrawnScene.tsx:162](../../mobile/src/components/DrawnScene.tsx#L162) |
 | `RahmanScene` | رجوع | [مشاهد](scenes.md) | [components/RahmanScene.tsx:189](../../mobile/src/components/RahmanScene.tsx#L189) |
 | `UmarScene` | رجوع | [مشاهد](scenes.md) | [components/UmarScene.tsx:300](../../mobile/src/components/UmarScene.tsx#L300) |
-| `ProphetScenes` | إغلاق | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetScenes.tsx:45](../../mobile/src/components/prophets/ProphetScenes.tsx#L45) |
+| `ProphetScenes` | إغلاق | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetScenes.tsx:59](../../mobile/src/components/prophets/ProphetScenes.tsx#L59) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
 | `SceneWay` | (hadith) | [حديث الصحيح](hadith-sahih.md) | [components/scenes/SceneWay.tsx:19](../../mobile/src/components/scenes/SceneWay.tsx#L19) |
 |  | (hadith) | [حديث الأربعين](hadith-forty.md) | [components/scenes/SceneWay.tsx:19](../../mobile/src/components/scenes/SceneWay.tsx#L19) |

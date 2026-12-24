@@ -7,7 +7,7 @@ is a scene. It replaces the table of events by surahs, which stays in the code o
 
 - «قصص الأنبياء» shows the told prophets as picture cards, in the order of `PROPHETS`. The Prophet's ﷺ card opens «قصص السيرة».
 - A prophet's page has the shared «الرسم» and «النص» switch. «الرسم» lists the scenes, each named by the ayah's own
-  words, and a tap opens the scene full screen. «النص» is the whole story as text: the ayah, then the book's words.
+  words, and a tap opens the scene full screen. «النص» is the same scenes as continuous text: the ayah, then the book's words.
 - The end of the page has what al-Bukhari narrates about the prophet, and the places of the story in the Quran.
 
 ## The words

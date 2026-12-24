@@ -48,7 +48,7 @@ export function StudioProgress({ palette }: { palette: Palette }) {
   if (!growth.studio || !growth.total) return null;
   return (
     <View style={{ paddingHorizontal: 12, paddingTop: 6 }}>
-      <StepBar count={growth.total} done={i => growth.status === 'done' || (growth.status !== 'idle' && i <= growth.at)} onStep={i => void play(i)}
+      <StepBar count={growth.total} at={growth.at} done={i => growth.status === 'done' || (growth.status !== 'idle' && i <= growth.at)} onStep={i => void play(i)}
         label={i => `${LABELS[growth.kind].from} ${num(i + 1)}`} palette={palette} />
     </View>
   );
