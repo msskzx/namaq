@@ -338,16 +338,22 @@ the place record's name. A tie with no sentence yet is `legacy-unreviewed` and o
 place key is listed as «battle with no place». In the app, `place.tied` says the tie has a sentence, whose quote comes
 first in `place.refs`; the quiz asks «أين كانت ...؟» only for a tied place.
 
-**A battle's roster** names only people a quote places there. [graphRoster](../scripts/graph/assembly/graphRoster.ts)
-loads graph relations and evidence into memory and applies the [same views](../src/lib/model/battleViews.ts)
-as the catalog integrity check. The view `model_attendance` holds every `PARTICIPATED_IN` assertion in `data/works` whose subject and object are
-identified (al-Dhahabi's «شهد بدرًا» and the like), leaving out `DISPUTED` and `REJECTED` ones. The view `battle_roster`
-is that, plus cited battle-file entries and named lists (`named_in`), plus `DISPUTED` attendances. When the sources disagree, the roster
-states both and favours neither (owner, 2026-12-20). A pair is `disputed` («على خلاف» on its chip; each report shows on the person's page)
-when it has a `DISPUTED` attendance, or when a report places the person there and a cited battle-file entry or a model
-`ABSENT_FROM` (`roster_absence`) says he was not. A pair whose only source is a named list, against a cited absence, stays
-off: al-Bukhari's list counts Uthman, who stayed behind with his wife and was given his share, among Badr's people, and
-that says nothing against his absence. Anyone disputed is left out of the «ممن شهد» group cards (`groupSources`). At Siffin and the Camel an attendance's
+**A battle's roster** on the phone requires graph evidence. [graphRoster](../scripts/graph/assembly/graphRoster.ts)
+loads model assertions into `model_event_tie` and historical witnesses into `event_person_claim`.
+[historyLinks](../scripts/graph/extraction/historyLinks.ts) reads those links from
+`data/graph/readings/history-links.json`. The phone build leaves `named_in` empty.
+Changing a catalog entry alone cannot add someone to the phone roster.
+
+The [catalog integrity check](../src/lib/model/checkInputs.ts) uses the [same SQL views](../src/lib/model/battleViews.ts)
+with different inputs. It loads cited catalog claims and named lists. For example, al-Bukhari's list
+counts Uthman among Badr's people. He stayed behind with his wife and received a share.
+When a named list is the only evidence for attendance and a source records an absence, the validation
+roster leaves the person out.
+
+The shared views mark a person «على خلاف» when an attendance or death in battle is disputed,
+when a recorded absence conflicts with evidence of participation, or when reports place the person
+on more than one side. The person's page shows each report (owner, 2026-12-20).
+Anyone disputed is left out of the «ممن شهد» group cards (`groupSources`). At Siffin and the Camel an attendance's
 `with` names the mention in its own quote of whom he fought beside (model check: only on `PARTICIPATED_IN`, identified as
 an agent, inside a span the attendance rests on); the view `attendance_side` turns it into a side, and the one named is listed first
 in his own side. A person whose quotes put him on two sides is on neither: he goes to the no-side list marked «على خلاف»,
@@ -367,17 +373,20 @@ only says he was there stays under «ممن شهدها» until the word for his 
 The battle page and «حياته» read the same roster and quotes through [graphEvents](../mobile/src/lib/graph/events.ts).
 The person page's «شهد» line leaves out whom his quote puts with the enemy, and a quote held inside a
 longer one is not repeated. A person only al-Bukhari's list names has no line there, since the list is not a quote about him.
-For Badr, al-Bukhari's «تسمية من سمي من أهل بدر» in our edition is a source too (its names are the `named_in` rows): `bukhariNamed` in
-`shared/battles/roster.ts` splits the chapter into its entries and takes a person only where an entry starts with one of
-their two-word namings, so a name inside a nasab («أبو حذيفة بن عتبة بن ربيعة») or a bare first name never counts; an
-entry two records could be is left unmatched unless a book unit puts one of them at Badr. Two reports of where a person
+For the validation list, [badrNamed](../src/lib/catalog/badr.ts) reads al-Bukhari's «تسمية من سمي من أهل بدر».
+[bukhariNamed](../shared/battles/roster.ts) matches the start of each entry against names of at least two words.
+A bare first name or a name inside a nasab («أبو حذيفة بن عتبة بن ربيعة») cannot establish a match.
+For ambiguous entries, the check prefers people already named in the battle file or identified by
+a participation or death assertion at Badr.
+
+Two reports of where a person
 was killed (Ikrimah at Ajnadayn or al-Yarmuk) are marked `DISPUTED` in the model, so both rosters show him «على خلاف».
 
 **Story links** (data plan step 6, PR 2) are rows too: `story_source` (each report of a story, `hadith = 1` for a numbered
 Sahih report, whose number a CHECK holds), `story_person` (a person the story names, on a claim or on the report whose
 moment names them; `speaks` for a turn's speaker) and `story_ayah` (one row per ayah of a recited or revealed range, with
 the person it was revealed about). A range that runs backwards becomes one `from..to` row that no ayah matches, so
-The integrity check rejects it. The validation view `link_end` gives each link from both ends. On the phone,
+the integrity check rejects it. The validation view `link_end` gives each link from both ends. On the phone,
 [links.ts](../mobile/src/lib/links.ts) builds both directions from the selected stories.
 
 **Person ties** (data plan step 6, PR 3): the view `person_tie` is each stated kin tie (`CHILD_OF`, `SIBLING_OF`,
