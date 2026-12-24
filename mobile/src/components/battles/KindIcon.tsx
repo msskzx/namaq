@@ -1,11 +1,11 @@
 import { View } from 'react-native';
-import { Flag, KeyRound, Send, Swords, type LucideIcon } from 'lucide-react-native';
+import { Flag, Footprints, KeyRound, Swords, type LucideIcon } from 'lucide-react-native';
 import type { AppBattle } from '@shared/battles/battle';
 import { BATTLE_KINDS, battleKind, KIND_NAMES, type BattleKind } from '@shared/battles/timeline';
 import { Text } from '@/ui/Text';
 import type { Palette } from '@/lib/theme';
 
-const ICONS: Record<BattleKind, LucideIcon> = { ghazwah: Flag, sariyyah: Send, battle: Swords, fath: KeyRound };
+const ICONS: Record<BattleKind, LucideIcon> = { ghazwah: Flag, sariyyah: Footprints, battle: Swords, fath: KeyRound };
 
 export function KindIcon({ kind, size = 16, color }: { kind: BattleKind; size?: number; color: string }) {
   const Icon = ICONS[kind];
