@@ -6,7 +6,7 @@ import Preserved from '@/ui/Preserved';
 import { MovingText, Text } from '@/ui/Text';
 import { UI_FONT, UMAR_ART } from '@/lib/theme';
 import { INK_ABOVE, isnad, LABEL_GAP, NAME_PAD, PAGE, PREFIX, RED_WORD, REPORT_FROM, texts, TITLE_BREAK, VIRTUES, aGeom, areaW, kGeom, nameScales, namesPlace, person, vGeom, vNames, vSizes, vTitle, type LaterBoxes, type Virtue } from './laterModel';
-import { boxOf, Fade, HadithWords, LEAVE, mix, NO_BOX, on, past, PUSH, pushOffset, Ref, Rise, Word, type Box, type Frame, useSlots, sceneLine } from './parts';
+import { boxOf, Fade, HadithWords, LEAVE, NO_BOX, on, PUSH, pushOffset, Ref, Rise, type Box, type Frame, useSlots, sceneLine } from './parts';
 
 export function useLaterBoxes(): LaterBoxes {
   const pieces = useSharedValue<Box[]>([NO_BOX, NO_BOX, NO_BOX]);
@@ -29,11 +29,23 @@ const pieceX = (f: Frame, boxes: LaterBoxes, i: number) => {
   return f.areaL + boxes.kRow.get() + box.x + box.w / 2;
 };
 
+const centred = (f: Frame, x: number, w: number) => {
+  'worklet';
+  return Math.max(f.areaL, Math.min(f.W - f.side - w, x - w / 2));
+};
+
+const lineX = (f: Frame, boxes: LaterBoxes, i: number) => {
+  'worklet';
+  const middle = pieceX(f, boxes, i);
+  if (i !== 1) return middle;
+  const w = boxes.labels.get()[2];
+  return Math.min(middle + boxes.pieces.get()[1].w / 2, Math.max(middle, centred(f, pieceX(f, boxes, 2), w) + w + LABEL_GAP));
+};
+
 const labelLeft = (f: Frame, boxes: LaterBoxes, i: number, w: number) => {
   'worklet';
-  let left = Math.max(f.areaL, Math.min(f.W - f.side - w, pieceX(f, boxes, i) - w / 2));
-  if (i < 2) left = Math.max(left, pieceX(f, boxes, i + 1) + LABEL_GAP);
-  return left;
+  const left = centred(f, lineX(f, boxes, i), w);
+  return i === 1 ? Math.max(f.areaL, Math.min(left, lineX(f, boxes, 0) - LABEL_GAP - w)) : left;
 };
 
 function DropLine({ f, t, boxes, index }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes; index: number }) {
@@ -42,7 +54,7 @@ function DropLine({ f, t, boxes, index }: { f: Frame; t: SharedValue<number>; bo
     const g = kGeom(f);
     const reach = g.rows[index] - person(f) * INK_ABOVE - g.start;
     const grow = on(f, now, `l${index}`, 0.35) * (1 - on(f, now, 'amir', 0.35));
-    return { left: pieceX(f, boxes, index) - 1, top: g.start, height: Math.max(0, reach * grow), opacity: boxes.pieces.get()[index].w > 0 ? 1 : 0 };
+    return { left: lineX(f, boxes, index) - 1, top: g.start, height: Math.max(0, reach * grow), opacity: boxes.pieces.get()[index].w > 0 ? 1 : 0 };
   });
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: 2, backgroundColor: UMAR_ART.ink }, style]} />;
 }
@@ -105,6 +117,7 @@ export function Khalifa({ f, t, boxes, shown }: { f: Frame; t: SharedValue<numbe
   };
   const [abuBakr, siddiq] = [KHALIFA_PERSONS.abuBakr.slice(0, KHALIFA_PERSONS.abuBakr.lastIndexOf(' ')), KHALIFA_PERSONS.abuBakr.slice(KHALIFA_PERSONS.abuBakr.lastIndexOf(' ') + 1)];
   const name = { fontFamily: UI_FONT, fontSize: size, lineHeight: sceneLine(size), color: UMAR_ART.ink, textAlign: 'center' as const };
+  const radi = <Text style={{ fontFamily: UI_FONT, fontSize: size * 0.55, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>;
   return (
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }, container]} aria-hidden={!shown} accessibilityElementsHidden={!shown}
       importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}>
@@ -120,12 +133,14 @@ export function Khalifa({ f, t, boxes, shown }: { f: Frame; t: SharedValue<numbe
       </Fade>
       {[0, 1, 2].map(i => <DropLine key={i} f={f} t={t} boxes={boxes} index={i} />)}
       <Person f={f} t={t} boxes={boxes} index={0} when="l0">
-        <Text style={{ ...name, color: UMAR_ART.red }}>{KHALIFA_PERSONS.umar}<Text style={{ fontFamily: UI_FONT, fontSize: size * 0.55, color: UMAR_ART.mute }}>{` ${RADI}`}</Text></Text>
+        <Text style={{ ...name, color: UMAR_ART.red }}>{KHALIFA_PERSONS.umar}{radi}</Text>
       </Person>
       <Person f={f} t={t} boxes={boxes} index={1} when="l1">
         <Text style={name}>{abuBakr}</Text>
-        <Text style={{ ...name, marginTop: -size * 1.1 }}>{siddiq}</Text>
-        <Text style={{ fontFamily: UI_FONT, fontSize: size * 0.5, lineHeight: sceneLine(size * 0.5), color: UMAR_ART.mute, marginTop: -size * 0.6 }}>{KHALIFA_PERSONS.abuBakrRadi}</Text>
+        <Text style={{ ...name, marginTop: -size * 0.8 }}>{siddiq}{radi}</Text>
+      </Person>
+      <Person f={f} t={t} boxes={boxes} index={2} when="l2">
+        <Text style={name}>{KHALIFA_PERSONS.rasul}</Text>
       </Person>
       <Fade t={t} f={f} from="amir" style={{ ...area(f), top: a.leadTop, alignItems: 'center' }}>
         <View style={{ direction: 'rtl', flexDirection: 'row', columnGap: a.lead * 0.3 }}>
@@ -142,20 +157,6 @@ export function Khalifa({ f, t, boxes, shown }: { f: Frame; t: SharedValue<numbe
       </View>
       <Ref f={f} t={t} text={PAGE.khalifa.ref} from="khalifa" />
     </Animated.View>
-  );
-}
-
-export function RasulMove({ f, t, boxes, from }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes; from: SharedValue<{ right: number; cy: number; size: number }> }) {
-  return (
-    <Word text={KHALIFA_PERSONS.rasul} size={person(f)} color={UMAR_ART.ink} f={f} t={t} place={(w, now) => {
-      'worklet';
-      const g = kGeom(f);
-      const start = from.get();
-      const p = on(f, now, 'rasul', 0.6);
-      const x = mix(start.right, labelLeft(f, boxes, 2, w) + w, p);
-      const y = mix(start.cy, g.rows[2], p);
-      return { x, y, s: mix(start.size / person(f), 1, p), o: (past(f, now, 'khalifa') ? 1 : 0) * (1 - on(f, now, 'amir', 0.4)), red: 0 };
-    }} />
   );
 }
 

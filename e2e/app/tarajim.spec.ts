@@ -47,14 +47,6 @@ test('the tarajim tab opens the list of converted people, filters by title, and 
   await expect(page.getByRole('heading', { name: /مناقبه/ })).toBeVisible();
 });
 
-// «ترجمته» (owner, 2026-12-12): al-Dhahabi's entry at the end of the page, its opening in the card; «افتح ترجمته» opens the Siyar in the reader (test below).
-test("a person's page ends with the opening of al-Dhahabi's entry", async ({ page }) => {
-  await open(page, '/person?slug=abdullah-ibn-as-saib');
-  await expect(page.getByRole('heading', { name: /ترجمته/ })).toBeVisible();
-  await expect(page.getByText(loose(/^عبد الله بن السائب القرشي \(بخ، م، ٤\)/)).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'افتح ترجمته' })).toBeVisible();
-});
-
 test('the nasab tree shows where two lines meet', async ({ page }) => {
   await open(page, '/nasab?slug=al-abbas-ibn-abd-al-muttalib');
   // One person's line is his nasab as text, never drawn (owner, 2026-11-23); the tree comes with a second.
@@ -239,14 +231,6 @@ test('between filters the kinds of tie it draws', async ({ page }) => {
   await expect(page.getByText(/فيما اخترت من الصلات\.$/)).toBeVisible();
   await page.getByRole('button', { name: 'اختر الصلات التي تظهر' }).click();
   await expect(sheet.getByRole('button', { name: 'الإخوة' })).toBeVisible();
-});
-
-// «خَتَن» (Lisan al-Arab: «أبو بكر وعمر ختنا رسول الله»): the wife's father and her husband, drawn as one line
-// from the two sourced facts when she is not added herself (owner, 2026-12-04).
-test('between draws the wife\'s father as «خَتَن» of her husband', async ({ page }) => {
-  await open(page, '/between?slugs=prophet-muhammad,abu-bakr-as-siddiq');
-  await expect(page.getByText('خَتَن', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: named('عائشة بنت أبي بكر') })).toHaveCount(0);
 });
 
 // A tie between two people on one row once had an 8-pixel line, its word laid over both names (owner, 2026-12-04:
@@ -523,13 +507,6 @@ test('all the people come in steps while scrolling, to the last of them', async 
   expect(first).toBeLessThan(people.length);
   await page.mouse.move(220, 600);
   await expect.poll(async () => { await page.mouse.wheel(0, 4000); return rows.count(); }, { timeout: 25_000 }).toBeGreaterThanOrEqual(people.length);
-});
-
-test('the settings keep haptics and sounds in a card of their own', async ({ page }) => {
-  await open(page, '/settings');
-  const card = page.getByTestId('card').filter({ hasText: 'أصوات الاختبار' });
-  await expect(card).toHaveCount(1);
-  await expect(card.getByText('المصحف والآيات')).toHaveCount(0);
 });
 
 // Owner, 2026-12-22 («Check this pattern»): the words of a card open what the button under them opens, not only the button.

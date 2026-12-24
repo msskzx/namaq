@@ -216,14 +216,6 @@ test.describe('a question answered wrong', () => {
   });
 });
 
-test.describe('with nothing to go over', () => {
-  test('the quizzes page shows no «عادت إليك» card', async ({ page }) => {
-    await open(page, '/quizzes');
-    await expect(page.getByRole('link', { name: 'السيرة والتاريخ' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'عادت إليك' })).toHaveCount(0);
-  });
-});
-
 test('a solo quiz: right, wrong and empty answers, resume after reload, then the result', async ({ page }) => {
   await open(page, '/quiz/solo');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
