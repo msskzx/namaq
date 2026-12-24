@@ -28,12 +28,13 @@ import Preserved from '@/ui/Preserved';
 import OpenButton from '@/ui/OpenButton';
 import ZoomOpen from '@/ui/ZoomOpen';
 import QuoteBar from '@/ui/QuoteBar';
-import TapRow from '@/ui/TapRow';
 import NumberGrid from '@/ui/NumberGrid';
-import { AddedHead, FortyList } from '@/components/FortyCard';
+import { FortyList, RAJAB_ADDED } from '@/components/FortyCard';
 import { AdhkarBook } from '@/components/Adhkar';
 import Button from '@/ui/Button';
 import { Library, ScrollText } from 'lucide-react-native';
+import PictureLink from '@/ui/PictureLink';
+import SectionHead from '@/ui/SectionHead';
 import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
 
 function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
@@ -58,36 +59,20 @@ function FortyShape({ onOpenBook, palette }: { onOpenBook: () => void; palette: 
   const own = entries.filter(entry => !entry.source);
   const grid = (shown: typeof entries) => <NumberGrid numbers={shown.map(entry => entry.n)} label={n => shown.find(entry => entry.n === n)?.heading ?? num(n)} palette={palette} wayOf={fortyWay} />;
   return <>
-    <Card palette={palette} gap={12}>
-      <TapRow role="link" label={title} onPress={onOpenBook}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{title}</Text>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${NAWAWI}، ${num(own.length)} حديثًا`}</Text>
-        </View>
-      </TapRow>
-      {grid(own)}
-    </Card>
-    <Card palette={palette} gap={12}>
-      <AddedHead size={24} palette={palette} />
-      {grid(entries.filter(entry => entry.source))}
-    </Card>
+    <View><PictureLink Icon={ScrollText} art="forty" title={title} sub={`${NAWAWI}، ${num(own.length)}\u00a0حديثًا`} onPress={onOpenBook} palette={palette} />{grid(own)}</View>
+    <View><SectionHead Icon={ScrollText} art="rajab" title={RAJAB_ADDED} sub={books.ibnrajab.title} palette={palette} />{grid(entries.filter(entry => entry.source))}</View>
   </>;
 }
 
 function BayquniyyaShape({ palette }: { palette: Palette }) {
   return (
-    <Card palette={palette} gap={12}>
-      <TapRow role="link" label={BAYQUNIYYA.title} onPress={() => goTo('/bayquniyya')}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{BAYQUNIYYA.title}</Text>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${BAYQUNIYYA.author}، ${num(BAYQUNIYYA.verses.length)} بيتًا`}</Text>
-        </View>
-      </TapRow>
+    <View style={{ gap: 4 }}>
+      <PictureLink Icon={ScrollText} art="mustalah" title={BAYQUNIYYA.title} sub={`${BAYQUNIYYA.author}، ${num(BAYQUNIYYA.verses.length)}\u00a0بيتًا`} onPress={() => goTo('/bayquniyya')} palette={palette} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Button grow pill Icon={ScrollText} label="المنظومة كاملة" onPress={() => goTo('/bayquniyya')} />
         <Button grow pill Icon={Library} label="المصطلحات" onPress={() => goTo('/hadith-terms')} />
       </View>
-    </Card>
+    </View>
   );
 }
 
@@ -144,7 +129,7 @@ export default function HadithScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأبواب والأحاديث', label: 'ابحث في الصحيحين' }} />
-      <ScrollView ref={scroll} onScroll={scrolled} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
+      <ScrollView ref={scroll} onScroll={scrolled} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: found || waiting || read ? topSpace + 16 : topSpace, paddingBottom: bottom, gap: 24 }}>
         {found ? <>
           {lists.length > 1 && <Tabs label="نتائج البحث" options={lists.map(({ key, label }) => ({ key, label }))} value={list} onChange={key => setPicked({ typed, key })} palette={palette} fill />}
           <Animated.View key={list} entering={switchIn} style={{ gap: 12 }}>
@@ -161,9 +146,9 @@ export default function HadithScreen() {
         </> : waiting ? <LoadingDots label="يبحث في الصحيحين" /> : <>
           {read && <ContinueCard read={read} palette={palette} />}
           {SAHIH_SLUGS.map((slug, i) => (
-            <Card key={slug} palette={palette}>
+            <View key={slug}>
               <SahihShape book={sahihIndex(slug)} note={i === 0} onOpenBook={() => openBook(slug)} onOpenKitab={kitab => openKitab(slug, kitab)} palette={palette} />
-            </Card>
+            </View>
           ))}
           <FortyShape onOpenBook={() => openBook('forty')} palette={palette} />
           <AdhkarBook palette={palette} />
