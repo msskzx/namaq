@@ -37,6 +37,12 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `naziat` | al-Nazi'at 27 to 33 | palette knife |
 | `zawra` | al-Bukhari 3572 | paper marbling |
 | `qiblah` | al-Bukhari 40 | dark ink with gold lines |
+| `citron` | al-Bukhari 5020 | engraved botanical plates |
+| `ship` | al-Bukhari 2493 | fresco |
+| `ghayth` | al-Bukhari 79 | woven tapestry |
+| `river` | al-Bukhari 528 | coloured pencil |
+| `duha` | al-Duha 1 to 11 | beaten brass |
+| `inshiqaq` | al-Inshiqaq 16 to 19 | mother-of-pearl inlay |
 
 ## How a video is made
 
@@ -67,6 +73,8 @@ The app holds the sheets of the page being read and its two neighbours only, up 
 - The reference is on the title and on the last page only. The title is one line.
 - Al-Hashr 21 says «لو», so its mountain splits only on the first page and stands whole on the second. No picture shows the seven heavens of al-Naba 12, only the open sky.
 - Al-'Adiyat 6 is drawn as barren ground because Ibn Qutaybah explains «الأرض الكنود» as ground that grows nothing. The last four ayat of al-Shams 1 to 10, on the soul, keep the same calm picture and add no symbol.
+- `river` shows five skies for the five prayers, and only Zuhr and 'Asr have a sun above the horizon.
+- `duha` and `inshiqaq` keep stars away from the ayah, where a small dot reads as a mark on a letter.
 - No people, no animals, no picture of the unseen, and the Prophet ﷺ is never drawn.
 - Each video has its own drawing style.
 - Text stays between y 230 and y 1490 and left of x 888, clear of the social apps' buttons.
