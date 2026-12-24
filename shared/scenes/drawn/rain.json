@@ -1,0 +1,159 @@
+{
+ "id": "rain",
+ "title": "سحابة مثل الترس",
+ "book": "bukhari",
+ "hadith": 1013,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    24
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 11.58,
+   "darkInk": true
+  },
+  {
+   "words": [
+    24,
+    39
+   ],
+   "isnad": false,
+   "start": 12.66,
+   "stop": 19.02,
+   "darkInk": false
+  },
+  {
+   "words": [
+    39,
+    55
+   ],
+   "isnad": false,
+   "start": 19.87,
+   "stop": 26.75,
+   "darkInk": true
+  },
+  {
+   "words": [
+    55,
+    68
+   ],
+   "isnad": false,
+   "start": 27.56,
+   "stop": 33.62,
+   "darkInk": true
+  },
+  {
+   "words": [
+    68,
+    82
+   ],
+   "isnad": false,
+   "start": 33.62,
+   "stop": 40.5,
+   "darkInk": true
+  },
+  {
+   "words": [
+    82,
+    90
+   ],
+   "isnad": false,
+   "start": 40.5,
+   "stop": 44.86,
+   "darkInk": true
+  },
+  {
+   "words": [
+    90,
+    97
+   ],
+   "isnad": false,
+   "start": 44.86,
+   "stop": 49.66,
+   "darkInk": true
+  },
+  {
+   "words": [
+    97,
+    103
+   ],
+   "isnad": false,
+   "start": 49.66,
+   "stop": 55.26,
+   "darkInk": true
+  },
+  {
+   "words": [
+    103,
+    109
+   ],
+   "isnad": false,
+   "start": 56.15,
+   "stop": 60.51,
+   "darkInk": false
+  },
+  {
+   "words": [
+    109,
+    123
+   ],
+   "isnad": false,
+   "start": 61.23,
+   "stop": 67.33,
+   "darkInk": false
+  },
+  {
+   "words": [
+    123,
+    136
+   ],
+   "isnad": false,
+   "start": 68.14,
+   "stop": 73.83,
+   "darkInk": false
+  },
+  {
+   "words": [
+    136,
+    148
+   ],
+   "isnad": false,
+   "start": 74.69,
+   "stop": 80.24,
+   "darkInk": false
+  },
+  {
+   "words": [
+    148,
+    157
+   ],
+   "isnad": false,
+   "start": 80.24,
+   "stop": 85.24,
+   "darkInk": false
+  },
+  {
+   "words": [
+    157,
+    163
+   ],
+   "isnad": false,
+   "start": 86.24,
+   "stop": 90.64,
+   "darkInk": true
+  },
+  {
+   "words": [
+    163,
+    173
+   ],
+   "isnad": false,
+   "start": 90.64,
+   "stop": 97.04,
+   "darkInk": true
+  }
+ ]
+}

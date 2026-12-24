@@ -1,17 +1,23 @@
 import type { Shot } from './shots';
 import { abasaShots } from './abasa';
 import { adiyatShots } from './adiyat';
+import { dimadShots } from './dimad';
 import { falakShots } from './falak';
 import { falaqShots } from './falaq';
 import { habbahShots } from './habbah';
 import { hashrShots } from './hashr';
+import { hijrShots } from './hijr';
+import { hudaybiyahShots } from './hudaybiyah';
 import { ibrahimShots } from './ibrahim';
 import { nabaShots } from './naba';
 import { naziatShots } from './naziat';
+import { nightShots } from './night';
 import { qafShots } from './qaf';
 import { qalamShots } from './qalam';
 import { qamarShots } from './qamar';
+import { qiblahShots } from './qiblah';
 import { rabwahShots } from './rabwah';
+import { rainShots } from './rain';
 import { sabaShots } from './saba';
 import { sahabShots } from './sahab';
 import { shamsShots } from './shams';
@@ -20,14 +26,18 @@ import { farshShots } from './farsh';
 import { inshiqaqShots } from './inshiqaq';
 import { maeenShots } from './maeen';
 import { mahdShots } from './mahd';
+import { suraqahShots } from './suraqah';
+import { trenchShots } from './trench';
 import { wadiShots } from './wadi';
 import { waqiahShots } from './waqiah';
+import { zawraShots } from './zawra';
 import { zillShots } from './zill';
 
 export { TINTS } from './pen';
 export { waqiahFrames } from './waqiah';
 export * as abasa from './abasa';
 export * as adiyat from './adiyat';
+export * as dimad from './dimad';
 export * as falak from './falak';
 export * as falaq from './falaq';
 export * as habbah from './habbah';
@@ -35,10 +45,15 @@ export * as hashr from './hashr';
 export * as ibrahim from './ibrahim';
 export * as naba from './naba';
 export * as naziat from './naziat';
+export * as hijr from './hijr';
+export * as hudaybiyah from './hudaybiyah';
+export * as night from './night';
 export * as qaf from './qaf';
 export * as qalam from './qalam';
 export * as qamar from './qamar';
+export * as qiblah from './qiblah';
 export * as rabwah from './rabwah';
+export * as rain from './rain';
 export * as saba from './saba';
 export * as sahab from './sahab';
 export * as shams from './shams';
@@ -46,11 +61,23 @@ export * as farsh from './farsh';
 export * as inshiqaq from './inshiqaq';
 export * as maeen from './maeen';
 export * as mahd from './mahd';
+export * as suraqah from './suraqah';
+export * as trench from './trench';
 export * as wadi from './wadi';
+export * as zawra from './zawra';
 export * as zill from './zill';
 
 export type { Shot } from './shots';
 export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
+  dimad: dimadShots,
+  hudaybiyah: hudaybiyahShots,
+  suraqah: suraqahShots,
+  trench: trenchShots,
+  rain: rainShots,
+  night: nightShots,
+  hijr: hijrShots,
+  zawra: zawraShots,
+  qiblah: qiblahShots,
   waqiah: waqiahShots.map((shot, i) => ({ ...shot, picture: i, begin: 0 })),
   qaf: qafShots,
   qamar: qamarShots,

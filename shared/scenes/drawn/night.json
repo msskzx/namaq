@@ -1,0 +1,99 @@
+{
+ "id": "night",
+ "title": "يا ليلةً من طولها",
+ "book": "bukhari",
+ "hadith": 2530,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    21
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 11.06,
+   "darkInk": false
+  },
+  {
+   "words": [
+    21,
+    28
+   ],
+   "isnad": false,
+   "start": 11.06,
+   "stop": 16.06,
+   "darkInk": false
+  },
+  {
+   "words": [
+    28,
+    34
+   ],
+   "isnad": false,
+   "start": 16.06,
+   "stop": 21.66,
+   "darkInk": false
+  },
+  {
+   "words": [
+    34,
+    43
+   ],
+   "isnad": false,
+   "start": 21.66,
+   "stop": 27.26,
+   "darkInk": false
+  },
+  {
+   "words": [
+    43,
+    53
+   ],
+   "isnad": false,
+   "start": 27.26,
+   "stop": 32.46,
+   "darkInk": false
+  },
+  {
+   "words": [
+    53,
+    59
+   ],
+   "isnad": false,
+   "start": 32.46,
+   "stop": 37.66,
+   "darkInk": false
+  },
+  {
+   "words": [
+    59,
+    63
+   ],
+   "isnad": false,
+   "start": 37.66,
+   "stop": 40.66,
+   "darkInk": false
+  },
+  {
+   "words": [
+    63,
+    69
+   ],
+   "isnad": false,
+   "start": 40.66,
+   "stop": 46.26,
+   "darkInk": false
+  },
+  {
+   "words": [
+    69,
+    75
+   ],
+   "isnad": false,
+   "start": 46.26,
+   "stop": 53.66,
+   "darkInk": false
+  }
+ ]
+}

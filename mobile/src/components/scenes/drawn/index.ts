@@ -1,17 +1,23 @@
 import type { SceneAssets } from './assets';
 import { abasa } from './abasa';
 import { adiyat } from './adiyat';
+import { dimad } from './dimad';
 import { falak } from './falak';
 import { falaq } from './falaq';
 import { habbah } from './habbah';
 import { hashr } from './hashr';
+import { hijr } from './hijr';
+import { hudaybiyah } from './hudaybiyah';
 import { ibrahim } from './ibrahim';
 import { naba } from './naba';
 import { naziat } from './naziat';
+import { night } from './night';
 import { qaf } from './qaf';
 import { qalam } from './qalam';
 import { qamar } from './qamar';
+import { qiblah } from './qiblah';
 import { rabwah } from './rabwah';
+import { rain } from './rain';
 import { saba } from './saba';
 import { sahab } from './sahab';
 import { shams } from './shams';
@@ -23,5 +29,11 @@ import { mahd } from './mahd';
 import { wadi } from './wadi';
 import { waqiah } from './waqiah';
 import { zill } from './zill';
+import { suraqah } from './suraqah';
+import { trench } from './trench';
+import { zawra } from './zawra';
 
-export const DRAWN_ASSETS: Record<string, SceneAssets> = { habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat };
+export const DRAWN_ASSETS: Record<string, SceneAssets> = {
+  dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah,
+  habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat,
+};
