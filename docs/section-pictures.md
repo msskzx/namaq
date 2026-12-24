@@ -70,7 +70,7 @@ The title takes at most 45% of the width, so it never reaches the drawing. A lon
 | tuhfa | a pupil's writing board |
 | prophets | four stories side by side: Nuh's ship, Yusuf's well, the sea parted for Musa, the palm of Maryam and Isa |
 | hadith | books and an inkwell |
-| chain | a coral chain, so that it stands out from the blue. It is no grade |
+| chain | a golden chain (owner, 2026-12-24), so that it stands out from the blue. It is no grade, unlike the gold in the table above |
 | mustalah | scales that weigh a sound link against a broken one |
 | person | a bright star among others |
 | life | one road from morning to night |
