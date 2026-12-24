@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { FOUR } from '@shared/scenes/umar';
+import { COVERS } from '../caliphs/packs';
 import { Group, Grow, Layer } from '../caliphs/parts';
 import { UMAR_LAYERS } from './art';
 import { counts } from './laterModel';
@@ -15,6 +16,7 @@ const NEAR = 1;
 const TALL = 900;
 const LOWER = 45;
 const COMES_FROM = 1.06;
+const COVER_TALL = 560;
 
 const through = (now: number, from: number, to: number) => { 'worklet'; return Math.max(0, Math.min(1, (now - from) / (to - from))); };
 
@@ -153,12 +155,6 @@ export function Land({ f, t, life, page }: { f: Frame; t: SharedValue<number>; l
   );
 }
 
-export function CoverLand({ width, height }: { width: number; height: number }) {
-  const art = UMAR_LAYERS.slope;
-  const k = Math.max(width / PAGE.w, height / PAGE.h);
-  return (
-    <View pointerEvents="none" style={{ position: 'absolute', left: (width - PAGE.w * k) / 2, top: height - PAGE.h * k, width: PAGE.w * k, height: PAGE.h * k }}>
-      <Layer art={art.sky} k={k} /><Layer art={art.far} k={k} /><Layer art={art.main} k={k} /><Layer art={art.near} k={k} />
-    </View>
-  );
+export function CoverLand({ width }: { width: number }) {
+  return <Image source={COVERS.umar} accessible={false} style={{ position: 'absolute', left: 0, bottom: 0, width, height: (width * COVER_TALL) / PAGE.w }} />;
 }
