@@ -230,5 +230,253 @@
       "يوم"
     ],
     "context": "Distinguish a location from a battle named after it. Keep places without map coordinates."
+  },
+  {
+    "id": "prompt.BORN_AT",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "وُلد في",
+    "definition": "Manual reading cues only",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "BORN_AT",
+    "evidence": "reading only",
+    "include": [
+      "ولد ب",
+      "ولد في",
+      "مولده ب"
+    ],
+    "exclude": [
+      "من مولدي",
+      "نشأ ب"
+    ],
+    "context": "Require wording about the birth itself. «مولد» alone names an origin, so record it as ORIGIN."
+  },
+  {
+    "id": "prompt.DIED_AT",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "مات في",
+    "definition": "Manual reading cues only",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "DIED_AT",
+    "evidence": "reading only",
+    "include": [
+      "مات ب",
+      "توفي ب",
+      "مات في",
+      "توفي في",
+      "استشهد ب",
+      "قتل ب"
+    ],
+    "exclude": [
+      "دفن",
+      "قبره",
+      "حمل",
+      "مات في خلافة",
+      "قتل يوم"
+    ],
+    "context": "Record the place of the death itself, also when the person was killed there. «مات في» is most often followed by a time («في خلافة عثمان»), which is not a place. «قتل يوم اليمامة» names the battle, so it is KILLED_IN. A sentence such as «مات بمكة، ودفن بفخ» gives two ties, DIED_AT and BURIED_AT, each with its own place. Each view keeps its own holder."
+  },
+  {
+    "id": "prompt.BURIED_AT",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "دُفن في",
+    "definition": "Manual reading cues only",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "BURIED_AT",
+    "evidence": "reading only",
+    "include": [
+      "دفن",
+      "قبره",
+      "حمل فدفن"
+    ],
+    "exclude": [
+      "مات ب",
+      "توفي ب"
+    ],
+    "context": "Keep the burial separate from the death, since views on the two can differ. A sentence such as «مات بمكة، ودفن بفخ» gives two ties, DIED_AT and BURIED_AT, each with its own place."
+  },
+  {
+    "id": "prompt.LIVED_AT",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "سكن",
+    "definition": "Manual reading cues only",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "LIVED_AT",
+    "evidence": "reading only",
+    "include": [
+      "سكن",
+      "نزل",
+      "أقام ب",
+      "استوطن",
+      "نزيل"
+    ],
+    "exclude": [
+      "مر ب",
+      "نزل على",
+      "قدم"
+    ],
+    "context": "Require staying to live there. A visit, a stop on a journey or staying with a person is not enough."
+  },
+  {
+    "id": "prompt.WENT_TO",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "ذهب إلى",
+    "definition": "Manual reading cues only",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "WENT_TO",
+    "evidence": "reading only",
+    "include": [
+      "ذهب إلى",
+      "خرج إلى",
+      "قدم",
+      "رحل إلى",
+      "هاجر إلى"
+    ],
+    "exclude": [
+      "أراد أن يخرج",
+      "خرج من"
+    ],
+    "context": "Require a journey that happened. A wish, a request or a refused journey is not one. The place left behind is not the destination."
+  },
+  {
+    "id": "prompt.GOVERNED",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "ولي",
+    "definition": "Manual reading cues only",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "GOVERNED",
+    "evidence": "reading only",
+    "include": [
+      "استعمله على",
+      "ولي إمرة",
+      "أمره على",
+      "ولاه"
+    ],
+    "exclude": [
+      "أمره على الجيش",
+      "عرض عليه",
+      "ولي قضاء"
+    ],
+    "context": "Require rule over the place. A judge («ولي قضاء دمشق»), command of an army or an offer that was refused is not enough."
+  },
+  {
+    "id": "prompt.ORIGIN",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "أصله من",
+    "definition": "Manual reading cues only",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "ORIGIN",
+    "evidence": "reading only",
+    "include": [
+      "أصله من",
+      "من أهل",
+      "من مولدي"
+    ],
+    "exclude": [
+      "ولد ب",
+      "نزيل",
+      "من أهل الجنة",
+      "من أهل بدر",
+      "من أهل بيعة"
+    ],
+    "context": "Keep the exact word in said. «من أهل» counts only before a town or a region, not in «من أهل الجنة» or «من أهل بدر». An origin does not by itself give a birthplace or a residence."
+  },
+  {
+    "id": "prompt.PART_OF",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "يقع ضمن",
+    "definition": "Manual reading cues only",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "PART_OF",
+    "evidence": "reading only",
+    "include": [
+      "من العوالي",
+      "من أعمال",
+      "من قرى",
+      "محلة ب"
+    ],
+    "exclude": [
+      "قرب",
+      "على أميال من"
+    ],
+    "context": "Require the source to put one place inside the other. Nearness is NEAR."
+  },
+  {
+    "id": "prompt.NEAR",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "قرب",
+    "definition": "Manual reading cues only",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "NEAR",
+    "evidence": "reading only",
+    "include": [
+      "قرب",
+      "بجنب",
+      "على أميال من",
+      "على مرحلة من"
+    ],
+    "exclude": [
+      "من أعمال",
+      "كما بين"
+    ],
+    "context": "Keep a stated distance in said and attribute it to whoever states it. A distance never gives a map point. A distance used as a comparison is not a location."
+  },
+  {
+    "id": "prompt.SAME_PLACE_AS",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "هو نفسه",
+    "definition": "Manual reading cues only",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "SAME_PLACE_AS",
+    "evidence": "reading only",
+    "include": [
+      "هو موضع",
+      "يقال له",
+      "وهو المعروف ب"
+    ],
+    "exclude": [
+      "يشبه",
+      "بجنب"
+    ],
+    "context": "Keep the view under the scholar who holds it. Never merge the two records."
   }
 ]
