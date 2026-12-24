@@ -22,7 +22,7 @@ export function verifyAyahSearch(db: DatabaseSync) {
 }
 
 export function verifyBookSearch(db: DatabaseSync) {
-  verifyRows(db, 'hadith', `SELECT book, CAST(n AS TEXT), route, NULL, book, kitab, position FROM route_search
+  verifyRows(db, 'hadith', `SELECT book, CAST(n AS TEXT), route, NULL, book, kitab, position FROM report_route
     UNION ALL SELECT 'forty', CAST(n AS TEXT), 0, NULL, NULL, n, 0 FROM forty_entry`);
   verifyRows(db, 'entry', `SELECT 'kitab', book || '/' || n, 0, book, book, n, -1 FROM kitab
     UNION ALL SELECT 'bab', book || '/' || n || '/' || b.key, 0, book || '/' || n, book, n, b.key

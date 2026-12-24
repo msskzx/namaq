@@ -15,7 +15,7 @@ test('a sideways swipe on a first page moves along the bar, and stops at its end
   await open(page, '/');
   const lit = (name: string) => expect(page.getByRole('tab', { name, exact: true })).toHaveAttribute('aria-selected', 'true');
   await lit('الرئيسية');
-  await expect(page.getByRole('button', { name: 'القبلة', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'الأدوات', exact: true })).toBeVisible();
   await drag(page, 1);
   await expect(page).toHaveURL(/\/tarajim$/);
   await lit('التراجم');

@@ -23,10 +23,9 @@ import { termsMatching } from '@shared/hadith/bayquniyya';
 import { qiraatWordsFound } from '@shared/quran/qiraatPlaces';
 import { qiraatOf } from '@shared/quran/qiraatData';
 import { OPENING_KINDS, openingCards, openingFound, type OpeningCard } from '@shared/quran/openingKinds';
-import { buildOaths, oathPlace, oathSearchText, type OathView } from '@shared/quran/oaths';
+import { buildOaths, oathHolds, oathPlace, type OathView } from '@shared/quran/oaths';
 import { mukhtarSearch } from '@shared/lexicon/mukhtar';
 import { num } from '@shared/quran/arabicNumber';
-import { holdsTerms } from '@shared/quran/searchAll';
 import { balaghaTermsFound } from '@shared/quran/balaghaBooks';
 
 const siraItems = once(() => [...storyChapterList().map(chapter => ({ title: chapter.name, chapter: chapter.name })), ...allStories().map(story => ({ title: story.name, slug: story.slug }))]);
@@ -93,7 +92,7 @@ const MORE: { kind: AppKind; find: (query: string) => AppHit[] | Promise<AppHit[
     words: place.readings.map(({ word, reading }) => ({ text: qiraatOf(place.key)[word].readings[reading].text, hafs: reading === 0 })) })) },
   { kind: 'opening', find: typed => (openings ??= openingCards(ayahOf)).filter(card => openingFound(card, typed, surah => surahNames[surah]))
     .map(card => ({ kind: 'opening', id: card.id, title: card.title, label: OPENING_KINDS.find(each => each.id === card.kind)?.label ?? '' })) },
-  { kind: 'oath', find: typed => (oaths ??= [...buildOaths('allah', ayahWords), ...buildOaths('others', ayahWords)]).filter(oath => holdsTerms(oathSearchText(oath, num), typed))
+  { kind: 'oath', find: typed => (oaths ??= [...buildOaths('allah', ayahWords), ...buildOaths('others', ayahWords)]).filter(oath => oathHolds(oath, typed, num))
     .map(oath => ({ kind: 'oath', id: oath.id, place: oathPlace(oath, num), by: oath.who ?? (oath.kind === 'allah' ? 'أقسم الله' : '') })) },
   { kind: 'scene', find: typed => scenesFound(typed).map(scene => ({ kind: 'scene', id: scene.id, name: scene.name })) },
   { kind: 'lexicon', find: typed => mukhtarSearch(typed).slice(0, FIND).map(at => ({ kind: 'lexicon', at })) },

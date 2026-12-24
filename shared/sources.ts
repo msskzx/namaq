@@ -226,7 +226,7 @@ export const SOURCES: Source[] = [
     uses: [USE.battles],
   },
   {
-    id: 'yaqut-buldan', group: 'books', files: ['data/entities/places/'],
+    id: 'yaqut-buldan', group: 'books', files: ['data/entities/places/', 'data/works/mujam-al-buldan/', 'data/history/sources/mujam-al-buldan-sadir/'],
     title: { ar: 'معجم البلدان', en: 'Mu‘jam al-Buldan' }, author: { ar: 'ياقوت الحموي', en: 'Yaqut al-Hamawi' },
     edition: 'دار صادر، بيروت، الطبعة الثانية ١٩٩٥م، ٧ أجزاء؛ من نسخة turath.io، ٢٠٢٦-١١-٢٣', link: shamela(23735), licence: PUBLIC_DOMAIN, uses: [USE.battles],
   },

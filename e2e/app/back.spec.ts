@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
-import { expect, longPress, open, test, openCards } from './fixtures';
+import { expect, longPress, open, openCards, openTool, test } from './fixtures';
 
 // The home and Quran buttons hold page stacks, so the back arrow (and the swipe from the right edge on a phone) goes one page back.
 // A Quran tool's grid goes straight to the Quran hub (owner, 2026-11-15).
@@ -126,10 +126,12 @@ test.describe('going back', () => {
     await expect(page).not.toHaveURL(/\/branches/);
   });
 
-  test('the saved list opened from home goes home by its arrow', async ({ page }) => {
+  test('the saved list opened from the tools goes back to them, then home, by its arrow', async ({ page }) => {
     await open(page, '/');
-    await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
+    await openTool(page, 'مدونتي');
     await expect(page).toHaveURL(/\/library/);
+    await page.getByRole('button', { name: 'رجوع' }).last().click();
+    await expect(page).toHaveURL(/\/tools$/);
     await page.getByRole('button', { name: 'رجوع' }).last().click();
     await expect(page).toHaveURL(/\/$/);
   });
@@ -171,10 +173,10 @@ test('the library and the mushaf keep no page from before when left through the 
   await expect(page).toHaveURL(/\/book\?/);
   await page.getByRole('tab', { name: 'الرئيسية' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await page.getByRole('button', { name: 'المكتبة' }).first().click();
+  await openTool(page, 'المكتبة');
   await expect(page).toHaveURL(/\/books$/);
   await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/tools$/);
 
   await open(page, '/read');
   const word = page.getByText('ٱلۡحَمۡدُ', { exact: true }).first();

@@ -1,4 +1,4 @@
-import { drag, expect, innerHeight, longPress, middle, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test, wheelToEnd, type Seed } from './fixtures';
+import { drag, expect, innerHeight, longPress, middle, mushafAt, onScreen, open, openTool, readerPage, reciteBarsHidden, returningUser, stored, tab, test, type Seed, wheelToEnd } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { num } from '../../shared/quran/arabicNumber';
@@ -268,13 +268,33 @@ test.describe('a new user', () => {
     expect(await shown()).toBeLessThan(await cards.count());
   });
 
-  test('the home buttons open their pages', async ({ page }) => {
-    for (const [name, url] of [['الاختبارات', /\/quizzes/], ['المكتبة', /\/books/], ['مدونتي', /\/library/], ['القبلة', /\/utilities/]] as const) {
-      await open(page, '/');
-      await page.getByRole('button', { name, exact: true }).click();
+  // Owner, 2026-12-24: the six main sections as two rows of cards, which one icon beside «لك» folds away for good.
+  test('the section cards and the tools open their pages', async ({ page }) => {
+    await open(page, '/');
+    for (const [name, url] of [['القرآن', /\/quran$/], ['الحديث', /\/hadith$/], ['التراجم', /\/tarajim$/], ['المشاهد', /\/scenes$/], ['الاختبارات', /\/quizzes$/]] as const) {
+      await page.getByRole('button', { name, exact: true }).filter({ visible: true }).click();
+      await expect(page).toHaveURL(url);
+      await tab(page, 'الرئيسية').click();
+    }
+    await openTool(page, 'المكتبة');
+    await expect(page).toHaveURL(/\/books$/);
+    for (const [name, url] of [['الأذكار', /\/utilities$/], ['مدونتي', /\/library$/], ['القبلة والصلاة', /\/utilities$/]] as const) {
+      await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).click();
+      await page.getByRole('button', { name, exact: true }).filter({ visible: true }).click();
       await expect(page).toHaveURL(url);
     }
-    await expect(page.getByRole('radio', { name: 'الأدوات' })).toBeChecked();
+    await expect(page.getByRole('radio', { name: 'القبلة والصلاة' })).toBeChecked();
+  });
+
+  test('the section cards stay folded after a reload, and the same icon brings them back', async ({ page }) => {
+    await open(page, '/');
+    await page.getByRole('button', { name: 'أخفِ الأقسام' }).click();
+    await page.reload();
+    const show = page.getByRole('button', { name: 'أظهر الأقسام' });
+    await expect(show).toBeVisible();
+    await expect(page.getByRole('button', { name: 'الأدوات', exact: true })).toHaveCount(0);
+    await show.click();
+    await expect(page.getByRole('button', { name: 'الأدوات', exact: true })).toBeVisible();
   });
 
   test('the reading card names the juz of its own page, and today\'s juz is a card that opens the mushaf', async ({ page }) => {
@@ -282,7 +302,7 @@ test.describe('a new user', () => {
     await open(page, '/');
     // The juz on the head's second line beside the surah, and on the reference line with the page (owner, 2026-11-22).
     await expect(page.getByText(/ · الجزء ١٥ · /).first()).toBeVisible();
-    await expect(page.getByText(/^المصحف · .+، الجزء ١٥، الصفحة ٣٠٠$/).first()).toBeVisible();
+    await expect(page.getByText(/^سورة .+، الجزء ١٥، الصفحة ٣٠٠$/).first()).toBeVisible();
     const juz = page.getByRole('button', { name: /^اقرأ الجزءا?ن? .*، جزء اليوم$/ });
     await juz.scrollIntoViewIfNeeded();
     await juz.click();
@@ -299,10 +319,18 @@ test.describe('a new user', () => {
     await expect.poll(() => readerPage(page)).toBe(opened);
   });
 
-  // Scenes are one of balagha's cards; with every interest on, the feed holds so many kinds that one may come only after
-  // many screens, so the user here picks balagha alone. The books card stays outside the interests' rounds.
-  test.describe('with tafsir picked', () => {
-    test.use({ seed: { interests: '["tafsir"]', 'interests-surprise': '0' } });
+  // Owner, 2026-12-24: the chips follow the app's sections, so the scenes have their own. The books card stays outside
+  // the interests' rounds.
+  test.describe('with the scenes and tafsir picked', () => {
+    test.use({ seed: { interests: '["scenes","tafsir"]', 'interests-surprise': '0' } });
+
+    test('the scenes chip shows scenes alone', async ({ page }) => {
+      await open(page, '/');
+      await page.getByRole('radio', { name: 'المشاهد', exact: true }).click();
+      const heads = page.getByRole('button', { name: /^افتح (المشاهد|مشهد )/ }).filter({ visible: true });
+      await expect(heads.first()).toBeVisible();
+      await expect(page.getByRole('button', { name: /^افتح (المتشابهات|المقارنة|التفسير)/ }).filter({ visible: true })).toHaveCount(0);
+    });
 
     test('a scene from «مشاهد» and a few books with their authors come up in the feed', async ({ page }) => {
       await open(page, '/');
@@ -497,7 +525,7 @@ test.describe('a new user', () => {
       await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toBeVisible();
       await expect(page.getByRole('link', { name: /^ص [٠-٩]+/ }).last()).toBeVisible();
       // The Quran's own cards have a line too: the mushaf at the ayah.
-      await expect(page.getByRole('button', { name: /^المصدر: المصحف · / }).first()).toBeAttached({ timeout: 20_000 });
+      await expect(page.getByRole('button', { name: /^المصدر: سورة / }).first()).toBeAttached({ timeout: 20_000 });
     });
   });
 
@@ -513,7 +541,7 @@ test.describe('a new user', () => {
       await expect(page.getByRole('heading', { name: 'العصر بعد ١٠ دقائق', exact: true })).toBeAttached();
       for (const prayer of ['الفجر', 'الظهر', 'المغرب', 'العشاء']) await expect(page.getByLabel(new RegExp(`^${prayer} `)).first()).toBeAttached();
       await page.getByRole('button', { name: 'القبلة' }).last().click();
-      await expect(page.getByRole('radio', { name: 'الأدوات' })).toBeChecked();
+      await expect(page.getByRole('radio', { name: 'القبلة والصلاة' })).toBeChecked();
     });
 
     test('far from a prayer there is no prayer card', async ({ page }) => {
@@ -758,7 +786,7 @@ test.describe('a returning user', () => {
   // A saved ayah is a card with its buttons in the row under it, like every card (owner, 2026-11-20).
   test('a saved ayah opens on its mushaf page from the button under its card', async ({ page }) => {
     await open(page, '/');
-    await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
+    await openTool(page, 'مدونتي');
     await expect(page.getByLabel(/^آية: ٱللَّهُ لَآ إِلَٰهَ/)).toBeVisible();
     await page.getByRole('tab', { name: 'المحفوظات', exact: true }).click();
     await page.getByRole('button', { name: 'في المصحف' }).click();
@@ -769,7 +797,7 @@ test.describe('a returning user', () => {
   // above each card (none above a forgotten ayah, owner 2026-12-15), and a strip of the juz whose lit juz takes the list there.
   test('«مدونتي» lists what was kept in the mushaf\'s order under the surahs\' names, and the juz bars go to it', async ({ page }) => {
     await open(page, '/');
-    await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
+    await openTool(page, 'مدونتي');
     const heads = page.getByRole('heading', { name: /^سورة / });
     await expect(heads).toHaveText([`سورة ${S(2)}`, `سورة ${S(18)}`]);
     await expect(page.getByText(/^تأملي · كتبته يوم /)).toBeVisible();
@@ -786,7 +814,7 @@ test.describe('a returning user', () => {
   // Where the ayah is the subject, «افتح» opens its page with everything on it (owner, 2026-11-22).
   test('a saved ayah opens its own page from «افتح», with its tafsir and the mushaf one tap away', async ({ page }) => {
     await open(page, '/');
-    await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
+    await openTool(page, 'مدونتي');
     await page.getByRole('tab', { name: 'المحفوظات', exact: true }).click();
     await page.getByRole('button', { name: 'افتح صفحة الآية', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'التفسير', exact: true })).toBeVisible();
@@ -890,7 +918,7 @@ test.describe('a returning user', () => {
 
   test('the notes list in «مدونتي» lists the notes, and a note can be deleted', async ({ page }) => {
     await open(page, '/');
-    await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
+    await openTool(page, 'مدونتي');
     await page.getByRole('tab', { name: 'تأملاتي', exact: true }).click();
     await expect(page.getByLabel('تأمل: تأمل في الحي القيوم')).toBeVisible();
     await page.getByRole('button', { name: 'احذف التأمل' }).click();

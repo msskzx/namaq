@@ -7,6 +7,20 @@ export type DotKind = 'ghazwah' | 'sariyyah' | 'battle';
 export const dotKind = (kind?: string): DotKind => (kind === 'غزوة' ? 'ghazwah' : kind === 'سرية' ? 'sariyyah' : 'battle');
 export const DOT_NAMES: Record<DotKind, string> = { ghazwah: 'غزوة', sariyyah: 'سرية', battle: 'معركة' };
 
+export type BattleKind = DotKind | 'fath';
+export const KIND_NAMES: Record<BattleKind, string> = { ...DOT_NAMES, fath: 'فتح' };
+export const BATTLE_KINDS = Object.keys(KIND_NAMES) as BattleKind[];
+
+export function battleKind({ name, kind }: Pick<AppBattle, 'name' | 'kind'>): BattleKind {
+  const dot = dotKind(kind?.value);
+  return dot === 'battle' && name.startsWith(KIND_NAMES.fath) ? 'fath' : dot;
+}
+
+export function kindBesideName(battle: Pick<AppBattle, 'name' | 'kind'>): string | undefined {
+  const word = KIND_NAMES[battleKind(battle)];
+  return battle.name.startsWith(word) ? undefined : word;
+}
+
 export type TimelineDot = { slug: string; name: string; kind: DotKind };
 export type TimelineYear = { year: number; dots: TimelineDot[] };
 export type TimelineGroup<B> = { year?: number; title: string; battles: B[] };

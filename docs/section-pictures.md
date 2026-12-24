@@ -84,5 +84,9 @@ The title takes at most 45% of the width, so it never reaches the drawing. A lon
 | prayer | a mosque at night |
 | library | a shelf of books |
 | saved | a book with a ribbon in it |
+| quiz | three question cards, the front one with a question mark |
+| tools | a compass beside a notebook |
+
+The section cards at the top of Home and the cards of the tools page use the same files, cut to the drawing at the left, so both of them must read at about 130 points wide.
 
 A thing that stands must rest on what is under it, and a mushaf rests on its stand (owner, 2026-12-24).

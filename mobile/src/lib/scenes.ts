@@ -14,7 +14,7 @@ import { allScenes } from './links';
 
 type NamedScene = { id: string; name: string; text: string; ofSurah?: true };
 
-const wordsOf = (keys: string[]) => keys.flatMap(key => ayahOf(key)?.words ?? []).map(word => plainSpelling(word).replace(/ءَا/g, 'آ')).join(' ');
+const wordsOf = (keys: string[]) => keys.flatMap(key => ayahOf(key)?.words ?? []).map(plainSpelling).join(' ');
 
 const ayatShown = (scene: string) => [...new Set(allScenes().find(({ id }) => id === scene)!.links.flatMap(link => ('ayah' in link ? [link.ayah] : [])))];
 
@@ -30,7 +30,7 @@ const namedScenes = once((): NamedScene[] => [
 
 const scenesNamed = nameSearch<NamedScene>(({ name, text, ofSurah }) => [`مشهد ${ofSurah ? 'سورة ' : ''}${name}`, 'مشاهد', text]);
 
-export const scenesFound = (typed: string) => scenesNamed(namedScenes(), typed.replace(/\d+/g, digits => num(Number(digits))));
+export const scenesFound = (typed: string) => scenesNamed(namedScenes(), plainSpelling(typed).replace(/\d+/g, digits => num(Number(digits))));
 
 const SECTIONS = [{ id: 'quran', name: 'القرآن' }, { id: 'hadith', name: 'الحديث والسيرة' }, { id: 'people', name: 'الأعلام' }] as const;
 export type SceneSection = (typeof SECTIONS)[number]['id'];

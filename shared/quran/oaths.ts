@@ -1,6 +1,7 @@
 import { normalizeWord } from './normalize';
 import type { AyahWordsOf } from './quranText/ayahWords';
 import { SURAH_NAMES } from './surahNames';
+import { holdsTerms } from './searchAll';
 import { plainSpelling } from './searchText';
 
 // see docs/plans/quran-oaths-full.md
@@ -120,8 +121,10 @@ export function buildOaths(kind: OathKind, ayahWords: AyahWordsOf): OathView[] {
 export const oathPlace = (o: Pick<OathView, 'name' | 'range'>, num: (n: number) => string) =>
   `${o.name} ${num(o.range[0])}${o.range[1] > o.range[0] ? `–${num(o.range[1])}` : ''}`;
 
-export const oathSearchText = (o: OathView, num: (n: number) => string) =>
+const oathSearchText = (o: OathView, num: (n: number) => string) =>
   [oathPlace(o, num), o.who ?? '', ...o.by, ...o.lines.flatMap(l => l.words.map(w => plainSpelling(w.text)))].join(' ');
+
+export const oathHolds = (o: OathView, typed: string, num: (n: number) => string) => holdsTerms(oathSearchText(o, num), plainSpelling(typed));
 
 export const oathShareText = (o: OathView, num: (n: number) => string) =>
   `${o.lines.map(l => l.words.map(w => w.text).join(' ')).join(' ')}\n${oathPlace(o, num)}`;

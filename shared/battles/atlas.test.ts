@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BATTLES } from '../history';
 import { atlasStops, atStop, stopBattles, NARROWEST_MAP, battlesAt, layerBox, layerOf, lonePlaces, rulerMarks, screenBox, stopPins } from './atlas';
 import { searchBattles } from './battle';
-import { MADINAH_YEARS } from './timeline';
+import { battleKind, MADINAH_YEARS } from './timeline';
 import { PIN_JOIN, projector } from './map';
 import land from '../data/battles/land.json';
 
@@ -53,6 +53,16 @@ describe('the atlas', () => {
       expect(new Set(pins.filter(pin => pin.look === 'lit').map(pin => pin.name))).toEqual(lit);
       expect(new Set(pins.map(pin => pin.name))).toEqual(everyPlace);
     }
+  });
+
+  it('marks a lit place with a kind only when every battle there at that stop is of that kind (owner, 2026-12-24)', () => {
+    const [first, second] = BATTLES.filter(battle => battle.place);
+    const mixed = [...BATTLES, { ...first, place: second.place, kind: battleKind(second) === 'sariyyah' ? undefined : { value: 'سرية', cite: [] } }] as unknown as typeof BATTLES;
+    const pins = [BATTLES, mixed].flatMap(battles => atlasStops(battles).flatMap(stop => stopPins(battles, stop).map(pin => ({
+      pin, kinds: new Set(battles.filter(battle => battle.place?.name === pin.name && atStop(battle, stop)).map(battleKind)),
+    }))));
+    expect(pins.some(({ kinds }) => kinds.size > 1)).toBe(true);
+    pins.forEach(({ pin, kinds }) => expect(pin.kind, pin.name).toBe(kinds.size === 1 ? [...kinds][0] : undefined));
   });
 
   it('draws the ruler as the stops in order, one empty year kept and a longer run of empty years folded', () => {

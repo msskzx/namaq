@@ -65,9 +65,9 @@ flowchart TB
   s0 -- "تحفة الأطفال" --> s11
   s0 -- "غريب القرآن" --> s12
   s0 -- "المعجم" --> s13
-  s35(["المكتبة"])
-  class s35 elsewhere
-  s35 -- "مختار الصحاح" --> s13
+  s36(["المكتبة"])
+  class s36 elsewhere
+  s36 -- "مختار الصحاح" --> s13
   s13 -- "‹مادة›" --> s14
   s15 -- "مختار الصحاح ← افتح المادة" --> s14
   s12 -- "‹الكلمة›" --> s15
@@ -117,31 +117,33 @@ flowchart TB
 flowchart TB
   s30["الرئيسية"]
   s31["البحث"]
-  s32["الأدوات والأذكار"]
-  s33["الذكر"]
-  s34["مدونتي"]
-  s35["المكتبة"]
-  s36["الكتاب"]
-  s62["الإعدادات"]
-  s63["عن نمق"]
-  s64["سياسة الخصوصية"]
-  s65["المصادر والتراخيص"]
-  s66["زمن الفتح"]
+  s32["الأدوات"]
+  s33["القبلة والأذكار"]
+  s34["الذكر"]
+  s35["مدونتي"]
+  s36["المكتبة"]
+  s37["الكتاب"]
+  s63["الإعدادات"]
+  s64["عن نمق"]
+  s65["سياسة الخصوصية"]
+  s66["المصادر والتراخيص"]
+  s67["زمن الفتح"]
   bars30{{"شريط التبويب: الرئيسية"}} --> s30
   s30 -- "البحث" --> s31
-  s30 -- "القبلة" --> s32
-  s30 -- "الأذكار" --> s32
-  s32 -- "‹الذكر›" --> s33
-  s30 -- "افتح الذكر في الأذكار" --> s33
-  s30 -- "مدونتي" --> s34
-  s30 -- "المكتبة" --> s35
-  s35 -- "‹اسم الكتاب›" --> s36
-  s30 -- "افتح تفسير السعدي" --> s36
-  s30 -- "الإعدادات" --> s62
-  s62 -- "عن نمق" --> s63
-  s62 -- "سياسة الخصوصية" --> s64
-  s62 -- "المصادر والتراخيص" --> s65
-  s62 -- "زمن الفتح" --> s66
+  s30 -- "الأدوات" --> s32
+  s32 -- "القبلة والصلاة" --> s33
+  s32 -- "الأذكار" --> s33
+  s33 -- "‹الذكر›" --> s34
+  s30 -- "افتح الذكر في الأذكار" --> s34
+  s32 -- "مدونتي" --> s35
+  s32 -- "المكتبة" --> s36
+  s36 -- "‹اسم الكتاب›" --> s37
+  s30 -- "افتح تفسير السعدي" --> s37
+  s30 -- "الإعدادات" --> s63
+  s63 -- "عن نمق" --> s64
+  s63 -- "سياسة الخصوصية" --> s65
+  s63 -- "المصادر والتراخيص" --> s66
+  s63 -- "زمن الفتح" --> s67
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -149,46 +151,46 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s37["التراجم"]
-  s38["كل التراجم"]
-  s39["الترجمة"]
-  s40["آيات في الشخص"]
-  s41["المناقب"]
-  s42["الصلات"]
-  s43["قصص السيرة"]
-  s44["باب من قصص السيرة"]
-  s45["القصة"]
-  s46["الغزوة"]
-  s47["صفحة الموضع"]
-  s48["الغزوات والمعارك"]
-  s49["النسب"]
-  s50["شبكة الصلات"]
-  s51["حياتهم جنبًا إلى جنب"]
-  bars37{{"شريط التبويب: التراجم"}} --> s37
-  s37 -- "كل التراجم" --> s38
-  s37 -- "‹اسم المجموعة›" --> s38
-  s38 -- "‹اسم الشخص›" --> s39
-  s37 -- "‹اكتب الاسم في البحث› ← ‹اسم الشخص›" --> s39
+  s38["التراجم"]
+  s39["كل التراجم"]
+  s40["الترجمة"]
+  s41["آيات في الشخص"]
+  s42["المناقب"]
+  s43["الصلات"]
+  s44["قصص السيرة"]
+  s45["باب من قصص السيرة"]
+  s46["القصة"]
+  s47["الغزوة"]
+  s48["صفحة الموضع"]
+  s49["الغزوات والمعارك"]
+  s50["النسب"]
+  s51["شبكة الصلات"]
+  s52["حياتهم جنبًا إلى جنب"]
+  bars38{{"شريط التبويب: التراجم"}} --> s38
+  s38 -- "كل التراجم" --> s39
+  s38 -- "‹اسم المجموعة›" --> s39
+  s39 -- "‹اسم الشخص›" --> s40
+  s38 -- "‹اكتب الاسم في البحث› ← ‹اسم الشخص›" --> s40
   s25(["حديث الصحيح"])
   class s25 elsewhere
-  s25 -- "‹اسم الشخص›" --> s39
+  s25 -- "‹اسم الشخص›" --> s40
   s14(["مادة المعجم"])
   class s14 elsewhere
-  s14 -- "‹اسم الشخص›" --> s39
-  s39 -- "‹افتح آيات فيه، أو آية منها›" --> s40
-  s39 -- "افتح مناقبه" --> s41
-  s39 -- "افتح صلاته" --> s42
-  s37 -- "قصص السيرة" --> s43
-  s43 -- "‹اسم الباب›" --> s44
-  s44 -- "‹اسم القصة›" --> s45
-  s48 -- "‹اسم الغزوة›" --> s46
-  s46 -- "صفحة الموضع" --> s47
-  s37 -- "الغزوات والمعارك" --> s48
-  s46 -- "‹خريطة سنة الغزوة›" --> s48
-  s37 -- "النسب" --> s49
-  s37 -- "شبكة الصلات" --> s50
-  s37 -- "حياتهم معًا" --> s51
-  s39 -- "افتح حياته" --> s51
+  s14 -- "‹اسم الشخص›" --> s40
+  s40 -- "‹افتح آيات فيه، أو آية منها›" --> s41
+  s40 -- "افتح مناقبه" --> s42
+  s40 -- "افتح صلاته" --> s43
+  s38 -- "قصص السيرة" --> s44
+  s44 -- "‹اسم الباب›" --> s45
+  s45 -- "‹اسم القصة›" --> s46
+  s49 -- "‹اسم الغزوة›" --> s47
+  s47 -- "صفحة الموضع" --> s48
+  s38 -- "الغزوات والمعارك" --> s49
+  s47 -- "‹خريطة سنة الغزوة›" --> s49
+  s38 -- "النسب" --> s50
+  s38 -- "شبكة الصلات" --> s51
+  s38 -- "حياتهم معًا" --> s52
+  s40 -- "افتح حياته" --> s52
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -196,20 +198,20 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s52["المشاهد"]
-  s53["المشهد"]
-  bars52{{"شريط التبويب: المشاهد"}} --> s52
-  s52 -- "‹غلاف المشهد›" --> s53
+  s53["المشاهد"]
+  s54["المشهد"]
+  bars53{{"شريط التبويب: المشاهد"}} --> s53
+  s53 -- "‹غلاف المشهد›" --> s54
   s5(["صفحة الآية"])
   class s5 elsewhere
-  s5 -- "‹غلاف المشهد›" --> s53
+  s5 -- "‹غلاف المشهد›" --> s54
   s25(["حديث الصحيح"])
   class s25 elsewhere
-  s25 -- "‹غلاف المشهد›" --> s53
+  s25 -- "‹غلاف المشهد›" --> s54
   s9(["قصة النبي"])
   class s9 elsewhere
-  s9 -- "شاهد القصة" --> s53
-  s9 -- "‹مشهد من القصة›" --> s53
+  s9 -- "شاهد القصة" --> s54
+  s9 -- "‹مشهد من القصة›" --> s54
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -217,25 +219,25 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s54["الاختبارات"]
-  s55["العلم"]
-  s56["عادت إليك"]
-  s57["سؤال من البحث"]
-  s58["اختبار فردي"]
-  s59["الاختبار"]
-  s60["اختبار جماعي"]
-  s61["غرفة الاختبار الجماعي"]
+  s55["الاختبارات"]
+  s56["العلم"]
+  s57["عادت إليك"]
+  s58["سؤال من البحث"]
+  s59["اختبار فردي"]
+  s60["الاختبار"]
+  s61["اختبار جماعي"]
+  s62["غرفة الاختبار الجماعي"]
   s30(["الرئيسية"])
   class s30 elsewhere
-  s30 -- "الاختبارات" --> s54
-  s54 -- "‹اسم العلم›" --> s55
-  s54 -- "عادت إليك" --> s56
-  s54 -- "ابحث في الاختبارات ← ‹سؤال›" --> s57
-  s54 -- "اختبار فردي" --> s58
-  s58 -- "ابدأ الاختبار" --> s59
-  s54 -- "اختبار جماعي" --> s60
-  s60 -- "ابدأ" --> s61
-  s60 -- "انضم" --> s61
+  s30 -- "الاختبارات" --> s55
+  s55 -- "‹اسم العلم›" --> s56
+  s55 -- "عادت إليك" --> s57
+  s55 -- "ابحث في الاختبارات ← ‹سؤال›" --> s58
+  s55 -- "اختبار فردي" --> s59
+  s59 -- "ابدأ الاختبار" --> s60
+  s55 -- "اختبار جماعي" --> s61
+  s61 -- "ابدأ" --> s62
+  s61 -- "انضم" --> s62
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -243,8 +245,8 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s67["صفحة غير موجودة"]
-  s68["مقاسات الأشجار"]
+  s68["صفحة غير موجودة"]
+  s69["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -284,10 +286,11 @@ flowchart TB
 | [رواية الصحيح](feature-map/hadith-unit.md) | `/hadith-unit?unit=muslim-jibril` | shown | حديث الأربعين ← المشاهد في صحيح مسلم | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-unit.tsx` |
 | [الرئيسية](feature-map/home.md) | `/` | shown | شريط التبويب: الرئيسية | `mobile/src/app/(tabs)/(home)/index.tsx` |
 | [البحث](feature-map/search.md) | `/search` | shown | الرئيسية ← البحث | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/search.tsx` |
-| [الأدوات والأذكار](feature-map/utilities.md) | `/utilities` | shown | الرئيسية ← القبلة<br>الرئيسية ← الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/utilities.tsx` |
-| [الذكر](feature-map/dhikr.md) | `/dhikr?occasion=waking&id=waking-life` | shown | الأدوات والأذكار ← ‹الذكر›<br>الرئيسية ← افتح الذكر في الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/dhikr.tsx` |
-| [مدونتي](feature-map/library.md) | `/library` | shown | الرئيسية ← مدونتي | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/library.tsx` |
-| [المكتبة](feature-map/books.md) | `/books` | shown | الرئيسية ← المكتبة | `mobile/src/app/(tabs)/(library)/books.tsx` |
+| [الأدوات](feature-map/tools.md) | `/tools` | shown | الرئيسية ← الأدوات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/tools.tsx` |
+| [القبلة والأذكار](feature-map/utilities.md) | `/utilities` | shown | الأدوات ← القبلة والصلاة<br>الأدوات ← الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/utilities.tsx` |
+| [الذكر](feature-map/dhikr.md) | `/dhikr?occasion=waking&id=waking-life` | shown | القبلة والأذكار ← ‹الذكر›<br>الرئيسية ← افتح الذكر في الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/dhikr.tsx` |
+| [مدونتي](feature-map/library.md) | `/library` | shown | الأدوات ← مدونتي | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/library.tsx` |
+| [المكتبة](feature-map/books.md) | `/books` | shown | الأدوات ← المكتبة | `mobile/src/app/(tabs)/(library)/books.tsx` |
 | [الكتاب](feature-map/book.md) | `/book?id=sadi` | shown | المكتبة ← ‹اسم الكتاب›<br>الرئيسية ← افتح تفسير السعدي | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/book.tsx` |
 | [التراجم](feature-map/tarajim.md) | `/tarajim` | shown | شريط التبويب: التراجم | `mobile/src/app/(tabs)/(tarajim)/tarajim.tsx` |
 | [كل التراجم](feature-map/people.md) | `/people` | shown | التراجم ← كل التراجم<br>التراجم ← ‹اسم المجموعة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/people.tsx` |
@@ -328,7 +331,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 
 | Part | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `AppShell` |  | [الأدوات والأذكار](feature-map/utilities.md) | [components/AppShell.tsx:28](../mobile/src/components/AppShell.tsx#L28) |
+| `AppShell` |  | [القبلة والأذكار](feature-map/utilities.md) | [components/AppShell.tsx:28](../mobile/src/components/AppShell.tsx#L28) |
 | `AyahMenuHost` | (page) | [صفحة الآية](feature-map/ayah.md) | [components/AyahMenuHost.tsx:93](../mobile/src/components/AyahMenuHost.tsx#L93) |
 | `AyahMenuHost` | (mushaf) | [المصحف عند آية](feature-map/mushaf.md) | [components/AyahMenuHost.tsx:94](../mobile/src/components/AyahMenuHost.tsx#L94) |
 | `AyahMenuHost` | (recite) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:95](../mobile/src/components/AyahMenuHost.tsx#L95) |

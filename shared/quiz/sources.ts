@@ -65,7 +65,13 @@ export function citationSource(citation: Pick<Citation, 'id' | 'book' | 'locator
 
 export type ReferenceLine = { text: string; words?: Passage | readonly Passage[]; cited?: string; cite?: string; url?: string; read?: InBook };
 
-export const MUSHAF_LINE = 'المصحف';
+export const MUSHAF_LINE = 'القرآن الكريم';
+
+const letters = (text: string) => text.replace(/[^ء-ي ]/g, '');
+const OF_SURAH = new RegExp(`^(${Object.values(SURAH_NAMES).map(letters).join('|')}) `);
+const placed = (places: string[]) => (OF_SURAH.test(`${letters(places[0]).trim()} `) ? `سورة ${places[0]}` : `${MUSHAF_LINE} · ${places[0]}`);
+
+const byLine = (book: string, author?: string) => (author && !book.split(' ').includes(author) ? `${book} · ${author}` : book);
 
 export function listedEdition(book: string, url?: string): string | undefined {
   const books = SOURCES.filter(source => source.group === 'books');
@@ -86,8 +92,8 @@ export function referenceGroups(sources: QuizSource[]): { title: string; lines: 
   const mushaf = sources.filter(source => source.book === MUSHAF_BOOK);
   if (mushaf.length) {
     const each = [...new Set(mushaf.flatMap(source => (source.at ? [source.at.split('، ص ')[0]] : [])))];
-    const title = each.length ? `${MUSHAF_LINE} · ${each.join('، ')}` : MUSHAF_LINE;
-    if (each.length > 1) fits.set(title, each.map((place, i) => (i ? place : `${MUSHAF_LINE} · ${place}`)));
+    const title = each.length ? [placed(each), ...each.slice(1)].join('، ') : MUSHAF_LINE;
+    if (each.length > 1) fits.set(title, [placed(each), ...each.slice(1)]);
     groups.set(title, [{ text: MUSHAF_BOOK }, ...mushaf.flatMap(source => (source.at ? [{ text: source.at }] : []))]);
     const pages = [...new Set(mushaf.flatMap(source => (source.at?.includes('، ص ') ? [`ص ${source.at.split('، ص ')[1]}`] : [])))];
     placesOf.set(title, [MUSHAF_BOOK, ...pages]);
@@ -95,7 +101,7 @@ export function referenceGroups(sources: QuizSource[]): { title: string; lines: 
   const editions = new Map<string, string[]>();
   for (const source of sources) {
     if (source.book === MUSHAF_BOOK) continue;
-    const title = source.author ? `${source.book} · ${source.author}` : source.book;
+    const title = byLine(source.book, source.author);
     const at = source.at ?? '';
     const lines = groups.get(title) ?? [];
     const cited = placesOf.get(title) ?? [];

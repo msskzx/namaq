@@ -1,0 +1,114 @@
+{
+  "unit": {
+    "id": "buldan-v2-darayya",
+    "work": "mujam-al-buldan",
+    "type": "madkhal",
+    "numbers": {}
+  },
+  "spans": [
+    {
+      "id": "sp_claim",
+      "edition": "buldan-sadir-1995",
+      "volume": 2,
+      "page": "431",
+      "layer": "MAIN",
+      "exact": "داريّا:\n\nقرية كبيرة مشهورة من قرى دمشق بالغوطة"
+    },
+    {
+      "id": "sp_outer",
+      "edition": "buldan-sadir-1995",
+      "volume": 2,
+      "page": "431",
+      "layer": "MAIN",
+      "exact": "من قرى دمشق بالغوطة"
+    },
+    {
+      "id": "sp_darayya",
+      "edition": "buldan-sadir-1995",
+      "volume": 2,
+      "page": "431",
+      "layer": "MAIN",
+      "exact": "داريّا",
+      "suffix": ":\n\nقرية كبيرة"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_1",
+      "unit": "buldan-v2-darayya",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "sp_claim",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_1",
+      "report": "r_1",
+      "spans": [
+        "sp_claim"
+      ],
+      "role": "AUTHOR_REPORT"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_outer",
+      "parent": "sp_claim",
+      "exact": "دمشق",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_darayya",
+      "parent": "sp_claim",
+      "exact": "داريّا",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_outer",
+      "mention": "m_outer",
+      "place": "damascus",
+      "basis": [
+        {
+          "span": "sp_outer",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_darayya",
+      "mention": "m_darayya",
+      "place": "darayya",
+      "basis": [
+        {
+          "span": "sp_darayya",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_darayya_part",
+      "subject": "m_darayya",
+      "predicate": "PART_OF",
+      "value": {
+        "object": "m_outer"
+      },
+      "restsOn": [
+        "st_1"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}

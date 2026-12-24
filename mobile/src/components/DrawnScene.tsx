@@ -54,11 +54,10 @@ export const openDrawn = (scene: Scene) => openScene(scene.id);
 
 export function drawnSourceList(scene: Scene) {
   if (ofHadith(scene)) return sourcesOf([{ ...hadithBook(scene), at: num(scene.hadith) }]).map(source => ({ ...source, fit: [hadithPlace(scene)] }));
-  const [mushaf, ...books] = sourcesOf([
+  return sourcesOf([
     { book: MUSHAF_BOOK, at: `${surahName(scene.surah)} ${drawnRange(scene)}` },
     ...meaningSources(scene.pages.flatMap(page => drawnMeanings(scene, page))),
   ]);
-  return [{ ...mushaf, fit: [`سورة ${drawnName(scene)}`] }, ...books];
 }
 
 function Sources({ sources, label, darkInk }: { sources: ReturnType<typeof sourcesOf>; label?: string; darkInk: boolean }) {

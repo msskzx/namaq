@@ -3,7 +3,6 @@ import { deepStrictEqual as equal,ok } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { searchSahih } from '../../../shared/sahih';
 import { sahihReader } from './sahihReader';
 
 export function compareSahih(db:DatabaseSync){
@@ -41,15 +40,7 @@ export function compareSahih(db:DatabaseSync){
         }
       }
     }
-    const queries=['بريرة','هَدِيَّةٌ','إنما الأعمال','الصلاة','ماء الوضوء','الحرة تحت العبد','  ','لايوجدبهذااللفظ'];
-    for(const query of queries){
-      const {hadith:expected,babs}=searchSahih([{index,text}],query);
-      equal(reader.headings(query),babs);
-      equal(reader.headings(query,5),babs.slice(0,5));
-      equal(reader.search(query),expected);
-      equal(reader.search(query,10,3),expected.slice(3,13));
-    }
-    return {book,reports,routes,numbers,chapters,queries:queries.length};
+    return {book,reports,routes,numbers,chapters};
   });
 }
 

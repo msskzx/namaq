@@ -56,3 +56,10 @@ test('a battle leads to the page of its place, whose cards open every battle tha
   await shown(page.getByRole('link').filter({ hasText: other.name })).first().click();
   await expect(page).toHaveURL(new RegExp(`/battle\\?slug=${other.slug}$`));
 });
+
+test('an ayah leads to the place it came down at, which leads back to the ayah', async ({ page }) => {
+  await open(page, '/ayah?key=16:126');
+  await shown(page.getByRole('link', { name: 'افتح أحد' }).or(page.getByRole('button', { name: 'افتح أحد' }))).first().click();
+  await expect(page).toHaveURL(/\/place\?/);
+  await expect(shown(page.getByRole('heading', { name: 'آيات نزلت في أحد' }))).toBeVisible();
+});

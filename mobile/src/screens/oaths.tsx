@@ -2,10 +2,9 @@ import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from '
 import { useLocalSearchParams } from 'expo-router';
 import { FlatList, View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { holdsTerms } from '@shared/quran/searchAll';
 import Empty from '@/ui/Empty';
 import { BY_QUOTES, OATH_BY, OATH_QUOTES, citesOf, kindQuotes, oathSections, sectionQuotes, type OathBy } from '@shared/quran/oathSources';
-import { buildOaths, oathPlace, oathSearchText, type OathKind, type OathView } from '@shared/quran/oaths';
+import { buildOaths, oathHolds, oathPlace, type OathKind, type OathView } from '@shared/quran/oaths';
 import { Text } from '@/ui/Text';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { editionsOf, mushafSource } from '@shared/quiz/sources';
@@ -35,7 +34,7 @@ const BY_ID = new Map(BUILT.allah.map(oath => [oath.id, oath]));
 
 type Row = { head: ReturnType<typeof oathSections>[number] } | { oath: OathView };
 const rowsOf = (kind: OathKind, by: OathBy | null, query = ''): Row[] => {
-  const held = (oath: OathView) => !query.trim() || holdsTerms(oathSearchText(oath, num), query);
+  const held = (oath: OathView) => !query.trim() || oathHolds(oath, query, num);
   if (kind === 'others') return BUILT.others.filter(held).map(oath => ({ oath }));
   return oathSections(by).flatMap(head => {
     const oaths = head.oaths.map(id => BY_ID.get(id)!).filter(held);

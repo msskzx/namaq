@@ -31,9 +31,10 @@ export type Interest = {
 
 export const INTERESTS: readonly Interest[] = [
   { id: 'hifz', name: 'الحفظ والمراجعة', section: 'quran', ours: true, cards: ['opening'], quizzes: ['RECITE', 'ENDS', 'OPENINGS', 'SURAH', 'ORDER'] },
+  { id: 'scenes', name: 'المشاهد', section: 'quran', ours: true, cards: ['mashahid'], quizzes: [] },
   { id: 'tanasub', name: 'تناسب السور', section: 'quran', cards: ['surah-link', 'surah-aim'], quizzes: ['SURAH_AIM'] },
   { id: 'mutashabih', name: 'المتشابه اللفظي', section: 'quran', ours: true, cards: ['pair', 'tree'], quizzes: ['BRANCHES', 'COMPARE'] },
-  { id: 'tafsir', name: 'التفسير', section: 'quran', cards: ['note-tafsir', 'oath', 'mashahid', 'surah-topics'], quizzes: ['TAFSIR'] },
+  { id: 'tafsir', name: 'التفسير', section: 'quran', cards: ['note-tafsir', 'oath', 'surah-topics'], quizzes: ['TAFSIR'] },
   { id: 'gharib', name: 'غريب القرآن', section: 'quran', ours: true, cards: ['gharib'], quizzes: ['MEANING'] },
   { id: 'qiraat', name: 'القراءات', section: 'quran', cards: ['note-qiraat'], quizzes: ['QIRAAT', 'QIRAAT_WHO'] },
   { id: 'tajwid', name: 'التجويد', section: 'quran', ours: true, cards: ['tuhfa'], quizzes: ['TUHFA_COMPLETE', 'TUHFA_NEXT', 'TUHFA_RULE'] },
@@ -48,6 +49,8 @@ export const INTERESTS: readonly Interest[] = [
   { id: 'tarajim', name: 'التراجم', section: 'history', cards: ['tarajim', 'tie', 'life', 'nasab', 'ties', 'group', 'lives', 'meet', 'ring', 'laqab', 'kunya'],
     quizzes: ['TARAJIM_VIRTUE', 'TARAJIM_GROUP', 'TARAJIM_TIE', 'TARAJIM_LAQAB', 'TARAJIM_KUNYA', 'TARAJIM_NASAB_FILL', 'TARAJIM_NASAB', 'TARAJIM_LIFE'] },
 ];
+
+export const WEBSITE_INTERESTS = INTERESTS.filter(interest => onWebsite(interest).cards.length + interest.quizzes.length);
 
 export const interestById = (id: string) => INTERESTS.find(interest => interest.id === id);
 export const interestOf = (kind: FeedCardKind | FeedQuizKind) => INTERESTS.find(interest => (interest.cards as readonly string[]).includes(kind) || (interest.quizzes as readonly string[]).includes(kind));

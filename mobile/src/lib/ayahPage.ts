@@ -13,6 +13,8 @@ import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
 import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
 import type { StoryEvent } from '@shared/quran/prophets/story';
 import { revealedIn, type AppStory, type AppStoryAyat } from '@shared/stories/story';
+import { placeTies } from '@shared/history';
+import { tiesOfAyah, type AyahTie } from '@shared/placeTies';
 import { ayahOf } from './branches';
 import { compareTargetsOfAyah } from './compare';
 import { BOTH_KINDS_LIST, branchList } from './branchList';
@@ -35,6 +37,7 @@ export type AyahSection =
   | { id: 'prophet'; slug: string; at: number; event: StoryEvent }
   | { id: 'sira'; story: AppStory; ayat: AppStoryAyat }
   | { id: 'person'; slug: string; kind: string }
+  | { id: 'place'; ties: AyahTie[] }
   | { id: 'scene'; scene: string }
   | { id: 'topic'; section: number };
 
@@ -101,6 +104,8 @@ function scan(key: string): AyahSection[] {
   }
   const named = new Set(sections.flatMap(section => (section.id === 'sira' && revealedIn(section.ayat) && section.ayat.about ? [section.ayat.about.slug] : [])));
   for (const { slug, kind } of personAyat().get(key) ?? []) if (!named.has(slug)) sections.push({ id: 'person', slug, kind });
+  const ties = tiesOfAyah(placeTies(), key);
+  if (ties.length) sections.push({ id: 'place', ties });
   for (const scene of scenesOf({ ayah: key })) sections.push({ id: 'scene', scene });
   const topic = topicOf(surah, ayah);
   if (topic) sections.push(topic);
@@ -126,7 +131,7 @@ export function ayahSections(key: string, books: AyahBooks = {}): AyahSection[] 
   return sections;
 }
 
-export const ORDER: AyahSectionId[] = ['tafsir', 'gharib', 'irab', 'balagha', 'qiraat', 'trees', 'compare', 'opening', 'oath', 'prophet', 'sira', 'person', 'scene', 'topic'];
+export const ORDER: AyahSectionId[] = ['tafsir', 'gharib', 'irab', 'balagha', 'qiraat', 'trees', 'compare', 'opening', 'oath', 'prophet', 'sira', 'person', 'place', 'scene', 'topic'];
 
 export const sectionOn = (section: AyahSection) =>
   section.id === 'tafsir' ? bookState('sadi') === 'on'
