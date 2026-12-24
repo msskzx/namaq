@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Compass, LibraryBig, NotebookPen, Presentation, SunMoon, type LucideProps } from 'lucide-react-native';
+import { Compass, Feather, LibraryBig, NotebookPen, SunMoon, type LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
 import { openUtility, goTo } from '@/lib/ways';
@@ -9,7 +9,7 @@ const BUTTONS: { label: string; Icon: (props: LucideProps) => React.ReactNode; o
   { label: 'القبلة', Icon: Compass, open: () => openUtility('tools', 'qibla') },
   { label: 'الأذكار', Icon: SunMoon, open: () => openUtility('adhkar') },
   { label: 'المكتبة', Icon: LibraryBig, open: () => goTo('/books') },
-  { label: 'مشاهد', Icon: Presentation, open: () => goTo('/scenes') },
+  { label: 'الاختبارات', Icon: Feather, open: () => goTo('/quizzes') },
   { label: 'مدونتي', Icon: NotebookPen, open: () => goTo('/library') },
 ];
 

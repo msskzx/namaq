@@ -18,6 +18,7 @@ describe('tab groups', () => {
     expect(openPage(['(tabs)', '(library)'])).toEqual({ tab: '(library)', page: 'books' });
     expect(openPage(['(tabs)', '(read)'])).toEqual({ tab: '(read)', page: 'read' });
     expect(openPage(['(tabs)', '(quizzes)'])).toEqual({ tab: '(quizzes)', page: 'quizzes' });
+    expect(openPage(['(tabs)', '(scenes)'])).toEqual({ tab: '(scenes)', page: 'scenes' });
     expect(openPage(['(tabs)'])).toEqual({ tab: '(home)', page: 'index' });
   });
 
@@ -26,7 +27,6 @@ describe('tab groups', () => {
     expect(tapOnOpen('(quran)', 'branches')).toBe('root');
     expect(tapOnOpen('(home)', 'search')).toBe('root');
     expect(tapOnOpen('(hadith)', 'prophets/[slug]')).toBe('root');
-    expect(tapOnOpen('(quizzes)', 'quiz/solo')).toBe('root');
   });
 });
 

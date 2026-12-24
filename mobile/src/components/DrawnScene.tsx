@@ -32,7 +32,7 @@ import { shareCard } from '@/lib/shareImage';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import { dark, DRAWN_ART, ForcePalette, light, PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { goTo, pushPage } from '@/lib/ways';
-import AyahFlow, { AyahWords, QuranWord } from './quran/text/AyahFlow';
+import AyahFlow, { AyahWords, flowLine, QuranWord } from './quran/text/AyahFlow';
 import AyahSheet, { type AyahSheetOpen } from './AyahSheet';
 import { DRAWN_ASSETS } from './scenes/drawn';
 import DrawnArt from './scenes/DrawnArt';
@@ -53,17 +53,18 @@ const WORDS_ROOM = 0.44;
 export const openDrawn = (scene: Scene) => pushPage({ pathname: '/scene', params: { id: scene.id } });
 
 export function drawnSourceList(scene: Scene) {
-  if (ofHadith(scene)) return sourcesOf([{ ...hadithBook(scene), at: num(scene.hadith) }]);
+  if (ofHadith(scene)) return sourcesOf([{ ...hadithBook(scene), at: num(scene.hadith) }]).map(source => ({ ...source, fit: [hadithPlace(scene)] }));
   const meanings = scene.pages.flatMap(page => drawnMeanings(scene, page));
   const book = (id: PlacedMeaning['says']['book']) => {
     const held = meanings.filter(each => each.says.book === id);
     return held.filter((each, i) => held.findIndex(other => other.id === each.id) === i);
   };
-  return sourcesOf([
+  const [mushaf, ...books] = sourcesOf([
     { book: MUSHAF_BOOK, at: `${surahName(scene.surah)} ${drawnRange(scene)}` },
     ...book('gharib').map(each => ({ book: GHARIB_BOOK, author: 'ابن قتيبة', edition: GHARIB_EDITION, at: `ص ${num(each.page)}`, url: gharibPage(each) })),
     ...book('mufradat').map(each => ({ book: MUFRADAT_BOOK, author: 'الراغب الأصفهاني', edition: MUFRADAT_EDITION, at: `ص ${num(each.page)}` })),
   ]);
+  return [{ ...mushaf, fit: [`سورة ${drawnName(scene)}`] }, ...books];
 }
 
 function Meaning({ meaning, page, onOpen }: { meaning: PlacedMeaning; page: DrawnPage; onOpen: () => void }) {
@@ -202,11 +203,12 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   );
 }
 
+const AYAH_LINES = 2;
+
 export function DrawnCard({ scene, palette, width, onPress, sources = false, bleed = false }: { scene: Scene; palette: Palette; width: number; onPress?: () => void;
   sources?: boolean; bleed?: boolean }) {
   const inside = useInsideCard();
-  const [caption, setCaption] = useState<number>();
-  const height = useSceneHeight(width, caption);
+  const height = useSceneHeight(width, AYAH_LINES);
   const name = drawnName(scene);
   const assets = DRAWN_ASSETS[scene.id];
   const key = ofHadith(scene) ? '' : pageKeys(scene, scene.pages[assets.coverPage])[0];
@@ -218,10 +220,9 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const body = (
     <View style={{ gap: 10 }}>
       {bleed && inside ? picture : <Card palette={palette} pad={0} clip bleed={bleed}>{picture}</Card>}
-      <View onLayout={event => setCaption(Math.ceil(event.nativeEvent.layout.height))} style={{ gap: 4, paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
+      <View style={{ minHeight: sources || inside || ofHadith(scene) ? undefined : AYAH_LINES * flowLine(width), paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
         {ofHadith(scene) ? <Text style={{ color: palette.ink, fontSize: 20, textAlign: 'right' }}>{name}</Text>
-          : <AyahFlow menu={key} color={palette.ink}>{ayahMushafWords(key).map((word, i) => <AyahWords key={i}>{`${word} `}</AyahWords>)}</AyahFlow>}
-        <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{ofHadith(scene) ? hadithPlace(scene) : `سورة ${name}`}</Text>
+          : <AyahFlow menu={key} color={palette.ink} lines={sources ? undefined : AYAH_LINES} fades={!sources} ground={inside ? palette.card : palette.paper}>{ayahMushafWords(key).map((word, i) => <AyahWords key={i}>{`${word} `}</AyahWords>)}</AyahFlow>}
       </View>
     </View>
   );

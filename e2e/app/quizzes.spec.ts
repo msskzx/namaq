@@ -51,9 +51,9 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("the quizzes tab: a science's tree puts the tapped kind's question on the page, and the setup still mixes the written kinds", async ({ page }) => {
+test("the quizzes page: a science's tree puts the tapped kind's question on the page, and the setup still mixes the written kinds", async ({ page }) => {
   await open(page, '/');
-  await tab(page, 'الاختبارات').click();
+  await page.getByRole('button', { name: 'الاختبارات', exact: true }).click();
   // One page to start from: the solo and group quizzes, then the four sciences, each opening its own page with its tree
   // of kinds on top and the tapped kind's question under it (owner, 2026-12-05: design ب, tree above the question).
   await expect(page.getByRole('link', { name: 'اختبار فردي' })).toBeVisible();
@@ -208,7 +208,7 @@ test.describe('a question answered wrong', () => {
 
   test('comes back in «عادت إليك», a card that opens those questions on a page of their own', async ({ page }) => {
     await open(page, '/');
-    await tab(page, 'الاختبارات').click();
+    await page.getByRole('button', { name: 'الاختبارات', exact: true }).click();
     // Owner, 2026-12-05: the card on the quizzes page, the questions alone on their page.
     await page.getByRole('link', { name: 'عادت إليك' }).click();
     await expect(page).toHaveURL(/\/quiz\/missed/);
