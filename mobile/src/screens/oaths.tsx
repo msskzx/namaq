@@ -21,6 +21,8 @@ import IconButton from '@/ui/IconButton';
 import { CARD_PAD } from '@/ui/Card';
 import { SharedCard } from '@/ui/CardShare';
 import Tabs from '@/ui/Tabs';
+import PostHead from '@/ui/PostHead';
+import { HeadPictures } from '@/ui/headArt';
 import Chip from '@/ui/Chip';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useLater } from '@/lib/hooks/useLater';
@@ -28,6 +30,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import Animated from 'react-native-reanimated';
 import { useSwitchIn } from '@/ui/switchIn';
 
+const ON_ART = { tawhid: 'o_tawhid', quran: 'o_quran', rasul: 'o_rasul', jaza: 'o_jaza', insan: 'o_insan', unnamed: undefined } as const;
 const KINDS: { kind: OathKind; label: string }[] = [{ kind: 'allah', label: 'أقسم الله' }, { kind: 'others', label: 'أقسم غيره' }];
 const BUILT = { allah: buildOaths('allah', ayahMushafWords), others: buildOaths('others', ayahMushafWords) };
 const BY_ID = new Map(BUILT.allah.map(oath => [oath.id, oath]));
@@ -113,7 +116,7 @@ export default function OathsScreen() {
         }
         renderItem={({ item }) => <Animated.View entering={switchIn}>{'head' in item ? (
           <View style={{ paddingTop: 8, gap: 2 }}>
-            <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: palette.ink }}>{item.head.title}</Text>
+            {ON_ART[item.head.on] ? <HeadPictures.Provider value><PostHead Icon={FEATURE_ICON.oaths} art={ON_ART[item.head.on]} title={item.head.title} palette={palette} /></HeadPictures.Provider> : <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: palette.ink }}>{item.head.title}</Text>}
             <SourceLine sources={[{ line: citesOf(sectionQuotes(item.head)), quotes: sectionQuotes(item.head) }]} palette={palette} />
           </View>
         ) : <OathCard oath={item.oath} palette={palette} />}</Animated.View>} />

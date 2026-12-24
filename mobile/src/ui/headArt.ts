@@ -1,6 +1,22 @@
 import { createContext } from 'react';
 
 export const HEAD_ART = {
+  ayat: require('../../assets/heads/ayat.webp') as number,
+  forgot: require('../../assets/heads/forgot.webp') as number,
+  praise: require('../../assets/heads/praise.webp') as number,
+  letters: require('../../assets/heads/letters.webp') as number,
+  call: require('../../assets/heads/call.webp') as number,
+  statement: require('../../assets/heads/statement.webp') as number,
+  condition: require('../../assets/heads/condition.webp') as number,
+  command: require('../../assets/heads/command.webp') as number,
+  question: require('../../assets/heads/question.webp') as number,
+  prayer_against: require('../../assets/heads/prayer_against.webp') as number,
+  reason: require('../../assets/heads/reason.webp') as number,
+  o_tawhid: require('../../assets/heads/o_tawhid.webp') as number,
+  o_quran: require('../../assets/heads/o_quran.webp') as number,
+  o_rasul: require('../../assets/heads/o_rasul.webp') as number,
+  o_jaza: require('../../assets/heads/o_jaza.webp') as number,
+  o_insan: require('../../assets/heads/o_insan.webp') as number,
   adhkar: require('../../assets/heads/adhkar.webp') as number,
   atlas: require('../../assets/heads/atlas.webp') as number,
   balagha: require('../../assets/heads/balagha.webp') as number,

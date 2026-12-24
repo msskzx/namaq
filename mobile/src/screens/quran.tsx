@@ -15,7 +15,29 @@ import Empty from '@/ui/Empty';
 import { SearchResults, useAppSearch } from '@/components/SearchResults';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
-import MushafCard from '@/components/MushafCard';
+import MushafCard, { useReadingPlace } from '@/components/MushafCard';
+import SectionCards from '@/ui/SectionCards';
+import PostHead from '@/ui/PostHead';
+import { HeadPictures, type HeadArt } from '@/ui/headArt';
+import Button from '@/ui/Button';
+import { List } from 'lucide-react-native';
+import { surahName } from '@shared/quran/surahNames';
+import { firstAyahOfPage, pageData } from '@/lib/mushaf';
+import { juzName } from '@shared/quran/mushafMarks';
+import { num } from '@shared/quran/arabicNumber';
+
+const ART: Record<string, HeadArt> = { '/qiraat': 'qiraat', '/ayat': 'ayat', '/library': 'forgot', '/branches': 'trees', '/compare': 'compare', '/tuhfa': 'tuhfa', '/order': 'order', '/openings': 'openings', '/oaths': 'oaths', '/prophets': 'prophets', '/terms': 'balagha', '/words': 'words', '/lexicon': 'lexicon' };
+const SECTION_ART: HeadArt[] = ['mushaf', 'order', 'prophets', 'balagha'];
+const inB = () => typeof location !== 'undefined' && location.search.includes('v=b');
+const openTile = (each: QuranTile) => () => goTo((each.params ? { pathname: each.route, params: each.params } : each.route) as Parameters<typeof goTo>[0]);
+function ReadBand({ palette }: { palette: Palette }) {
+  const { page } = useReadingPlace();
+  const [surah] = firstAyahOfPage(page).split(':').map(Number);
+  const started = page > 1;
+  return <View style={{ marginTop: -16, gap: 6 }}><PostHead Icon={List} art="mushaf" title={surahName(surah)} sub={`الجزء ${juzName(pageData(page).juz)} · ص ${num(page)}`} palette={palette} />
+    <View style={{ flexDirection: 'row', gap: 10 }}><View style={{ flex: 1 }}><Button label={started ? 'تابع القراءة' : 'ابدأ القراءة'} onPress={() => goTo('/read')} /></View><View style={{ flex: 1 }}><Button label="الفهرس" Icon={List} onPress={() => {}} /></View></View></View>;
+}
+
 
 type QuranTile = { route: string; label: string; Icon: (props: LucideProps) => React.ReactNode; params?: Record<string, string> };
 
@@ -98,7 +120,27 @@ export default function QuranHub() {
           <SearchResults groups={rest} open={open} onOpen={setOpen} palette={palette} />
         </> : (
           <View style={{ gap: 10 }}>
-            {QURAN_SECTIONS.map((section, at) => (
+            {!inB() && <HeadPictures.Provider value>
+              <ReadBand palette={palette} />
+              {QURAN_SECTIONS.map(section => (
+                <View key={section.title} style={{ gap: 8, marginBottom: 8 }}>
+                  <SectionHead title={section.title} palette={palette} />
+                  {section.tiles.length === 1
+                    ? <PostHead Icon={section.tiles[0].Icon} art={ART[section.tiles[0].route]} title={section.tiles[0].label} palette={palette} />
+                    : <SectionCards palette={palette} rows={Array.from({ length: Math.ceil(section.tiles.length / 3) }, (_, r) => section.tiles.slice(r * 3, r * 3 + 3).map(each => ({ label: each.label, art: ART[each.route], open: openTile(each) })))} />}
+                </View>
+              ))}
+            </HeadPictures.Provider>}
+            {inB() && <HeadPictures.Provider value>{QURAN_SECTIONS.map((section, at) => (
+              <View key={section.title} style={{ gap: 6, marginTop: at ? 10 : -16 }}>
+                <PostHead Icon={section.tiles[0].Icon} art={SECTION_ART[at]} title={section.title} palette={palette} />
+                {at === 0 && <MushafCard palette={palette} />}
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+                  {section.tiles.map(each => <ToolTile key={each.route} tile={each} third palette={palette} />)}
+                </View>
+              </View>
+            ))}</HeadPictures.Provider>}
+            {[].map((section: { title: string; tiles: QuranTile[] }, at) => (
               <View key={section.title} style={{ gap: 10 }}>
                 <SectionHead title={section.title} palette={palette} />
                 {at === 0 && <MushafCard palette={palette} />}

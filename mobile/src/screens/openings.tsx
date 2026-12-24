@@ -19,6 +19,8 @@ import { CARD_PAD, CardWithRow } from '@/ui/Card';
 import { CardPicture } from '@/ui/CardShare';
 import type { Quote, Source } from '@/ui/sourceSlot';
 import { editionsOf } from '@shared/quiz/sources';
+import PostHead from '@/ui/PostHead';
+import { HeadPictures } from '@/ui/headArt';
 import Chip from '@/ui/Chip';
 import Empty from '@/ui/Empty';
 import { useLater } from '@/lib/hooks/useLater';
@@ -27,6 +29,7 @@ import InTurn from '@/ui/InTurn';
 import MarkLegend from '@/components/MarkLegend';
 import { likenessesIn } from '@shared/quran/wordMatch';
 
+const KIND_ART = { praise: 'praise', letters: 'letters', call: 'call', statement: 'statement', oath: 'oaths', condition: 'condition', command: 'command', question: 'question', prayer: 'prayer_against', reason: 'reason' } as const;
 const FIRST_CARDS = 3;
 
 const quoted = (quotes: readonly Quote[]): Source[] => quotes.map(quote => ({ line: quote.cite ?? '', quotes: [quote], editions: editionsOf([quote]) }));
@@ -101,7 +104,7 @@ export default function OpeningsScreen() {
           return (
             <View key={k.id} onLayout={k.id === atKind ? e => placed('kind', e.nativeEvent.layout.y) : undefined}>
               <View style={{ gap: 4, paddingTop: 8, marginBottom: 10 }}>
-                <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, fontWeight: '700', textAlign: 'right' }}>{k.label}</Text>
+                <HeadPictures.Provider value><PostHead Icon={Send} art={KIND_ART[k.id]} title={k.label} palette={palette} /></HeadPictures.Provider>
                 {k.id === 'oath' && <>
                   <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right', paddingTop: 4 }}>جمّعها على قول</Text>
                   <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
