@@ -130,7 +130,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   const assets = DRAWN_ASSETS[scene.id];
   const shots = LIVE_SHOTS[scene.id];
   const at = useDerivedValue(() => Math.max(0, Math.min(last, scroll.get() / height)));
-  const grown = useSharedValue(shots.map(() => 0));
+  const grown = useSharedValue(shots.map(shot => (still ? shot.length : 0)));
   const wind = useSharedValue(0);
   const held = useSharedValue(false);
   const brush = { grown, wind, held };
@@ -142,9 +142,8 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   const palette = pages[page].darkInk ? light : dark;
   return (
     <ForcePalette value={palette}>
-      <View style={{ flex: 1, backgroundColor: DRAWN_ART.black }} accessibilityLabel={`${name}: ${names[page]}`}>
-        <Image source={assets.stills[page]} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" accessible={false} />
-        {still ? null : <DrawnArt assets={assets} shots={shots} at={at} page={page} width={width} height={height} brush={brush} />}
+      <View style={{ flex: 1, backgroundColor: pages[page].darkInk ? DRAWN_ART.cream : DRAWN_ART.black }} accessibilityLabel={`${name}: ${names[page]}`}>
+        <DrawnArt assets={assets} shots={shots} at={at} page={page} width={width} height={height} brush={brush} still={still} />
         {still ? null : <Sounding scene={scene} page={page} />}
         <Animated.ScrollView ref={ref} style={{ flex: 1 }} showsVerticalScrollIndicator={false} decelerationRate="fast"
           snapToOffsets={pages.map((_, i) => i * height)} snapToEnd={false}
@@ -183,10 +182,10 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const height = useSceneHeight(width, inside ? FEED_AYAH_LINES : 1);
   const name = drawnName(scene);
   const assets = DRAWN_ASSETS[scene.id];
-  const key = pageKeys(scene, scene.pages[assets.cover])[0];
+  const key = pageKeys(scene, scene.pages[assets.coverPage])[0];
   const picture = (
     <View style={{ width, height, overflow: 'hidden', backgroundColor: DRAWN_ART.black }}>
-      <Image source={assets.stills[assets.cover]} style={{ width, height }} resizeMode="cover" accessible={false} />
+      <Image source={assets.cover} style={{ width, height }} resizeMode="cover" accessible={false} />
     </View>
   );
   const body = (

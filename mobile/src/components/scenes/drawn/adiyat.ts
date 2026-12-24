@@ -3,24 +3,11 @@ import places from './adiyat.places.json';
 
 export const adiyat: SceneAssets = {
   sound: require('../../../../assets/scenes/adiyat.m4a') as number,
-  cover: 4,
-  stills: [
-    require('../../../../assets/scenes/adiyat-1.jpg') as number,
-    require('../../../../assets/scenes/adiyat-2.jpg') as number,
-    require('../../../../assets/scenes/adiyat-3.jpg') as number,
-    require('../../../../assets/scenes/adiyat-4.jpg') as number,
-    require('../../../../assets/scenes/adiyat-5.jpg') as number,
-    require('../../../../assets/scenes/adiyat-6.jpg') as number,
-    require('../../../../assets/scenes/adiyat-7.jpg') as number,
-    require('../../../../assets/scenes/adiyat-8.jpg') as number,
-  ],
+  cover: require('../../../../assets/scenes/adiyat.jpg') as number,
+  coverPage: 4,
   sheets: {
-    run: require('../../../../assets/scenes/adiyat-run.webp') as number,
-    sparks: require('../../../../assets/scenes/adiyat-sparks.webp') as number,
-    dawn: require('../../../../assets/scenes/adiyat-dawn.webp') as number,
-    dust: require('../../../../assets/scenes/adiyat-dust.webp') as number,
-    midst: require('../../../../assets/scenes/adiyat-midst.webp') as number,
-    barren: require('../../../../assets/scenes/adiyat-barren.webp') as number,
+    file: require('../../../../assets/scenes/adiyat.pack') as number,
+    places: { run: [0, 145716], sparks: [145716, 61522], dawn: [207238, 173204], dust: [380442, 253212], midst: [633654, 119436], barren: [753090, 271906] },
   },
   places: places as unknown as SceneAssets['places'],
 };

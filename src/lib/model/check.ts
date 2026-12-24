@@ -10,7 +10,7 @@ import { locateSpanRecord, runsOn } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
 import { splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
-import { eventKinds, isFate, ofBattle, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
+import { eventKinds, isFate, isPlaceTie, ofBattle, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
 
 type Placed = ReturnType<typeof locateSpanRecord>;
 const holds = (outer: Placed, inner: Placed) => outer.key === inner.key && outer.start <= inner.start && inner.end <= outer.end;
@@ -401,13 +401,13 @@ function checkUnit(
       const found = placed.get(id);
       return span && found ? [{ ...found, volume: span.volume, page: Number(span.page) }] : [];
     });
-  /** The statements an event fact rests on that say none of it, alone or run on with one of the same report. */
-  const silentOn = (assertion: UnitFile['assertions'][number]) => {
+  /** The statements a fact rests on that say none of it (or do not name this end of it), alone or run on with one of the same report. */
+  const silentOn = (assertion: UnitFile['assertions'][number], end?: string) => {
     const { value } = assertion;
     const said = placesOf([
       ...('spans' in value ? value.spans : []),
       ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : []),
-      ...('object' in value ? file.mentions.filter((each) => each.id === value.object).map((each) => each.parent) : []),
+      ...('object' in value ? file.mentions.filter((each) => each.id === (end ?? value.object)).map((each) => each.parent) : []),
     ]);
     const held = file.statements
       .filter((statement) => assertion.restsOn.includes(statement.id))
@@ -437,11 +437,13 @@ function checkUnit(
     }
     const { value } = assertion;
     if (isFate(assertion.predicate) && !('object' in value && value.said)) fail(`${owner}: ${assertion.predicate} keeps the book's word for it (said)`);
+    if (assertion.predicate === 'ORIGIN' && !('object' in value && value.said)) fail(`${owner}: ORIGIN keeps the book's word for it (said)`);
     if ('object' in value && value.said !== undefined) {
       needSpan(owner, value.said);
       const [word] = placesOf([value.said]);
       const quoted = placesOf(file.statements.filter((statement) => assertion.restsOn.includes(statement.id)).flatMap((statement) => statement.spans));
-      if (!isFate(assertion.predicate) && assertion.predicate !== 'ABSENT_FROM') fail(`${owner}: only a fate or an absence keeps a word (said)`);
+      if (!isFate(assertion.predicate) && !['ABSENT_FROM', 'ORIGIN', 'NEAR'].includes(assertion.predicate))
+        fail(`${owner}: only a fate, an absence, an origin or a distance keeps a word (said)`);
       if (word && !quoted.some((place) => holds(place, word))) fail(`${owner}: its word (said) is not in a statement it rests on`);
       if (word && assertion.predicate === 'KILLED_IN' && !KILLED.test(word.text.replace(HARAKAT, ''))) fail(`${owner}: «${word.text}» does not say he was killed`);
     }
@@ -455,7 +457,7 @@ function checkUnit(
     }
     if ('object' in value) {
       const takes =
-        assertion.predicate === 'event.place' ? 'place' : ofBattle(assertion.predicate) ? 'event' : 'agent';
+        assertion.predicate === 'event.place' || isPlaceTie(assertion.predicate) ? 'place' : ofBattle(assertion.predicate) ? 'event' : 'agent';
       const named = file.identifications.filter((i) => i.mention === value.object && i.status !== 'REJECTED');
       const wrong = (['agent', 'event', 'place'] as const).find((kind) => kind !== takes && named.some((i) => i[kind] !== undefined));
       if (wrong) fail(`${owner}: the object of ${assertion.predicate} must be identified as ${takes}, not ${wrong}`);
@@ -475,8 +477,10 @@ function checkUnit(
       fail(`${owner}: ${assertion.predicate} needs a subject identified as a place`);
     if (!ofEvent && subjects.some((i) => i.event !== undefined)) fail(`${owner}: the subject is identified as an event`);
     if (ofEvent && !subjects.some((i) => i.event !== undefined)) fail(`${owner}: ${assertion.predicate} needs a subject identified as an event`);
-    if (ofEvent) for (const id of silentOn(assertion)) fail(`${owner}: it rests on ${id}, which does not say it`);
-    if (assertion.predicate === 'event.place' && !('object' in value)) fail(`${owner}: event.place needs its place as an identified mention`);
+    if (ofEvent || isPlaceTie(assertion.predicate)) for (const id of silentOn(assertion)) fail(`${owner}: it rests on ${id}, which does not say it`);
+    if (isPlaceTie(assertion.predicate) && from.includes('PLACE'))
+      for (const id of silentOn(assertion, assertion.subject)) fail(`${owner}: it rests on ${id}, which does not name its first place`);
+    if ((assertion.predicate === 'event.place' || isPlaceTie(assertion.predicate)) && !('object' in value)) fail(`${owner}: ${assertion.predicate} needs its place as an identified mention`);
     if (assertion.predicate === 'event.kind') {
       const word = 'classified' in value ? eventKinds[value.classified as keyof typeof eventKinds] : undefined;
       const quote = 'classified' in value ? matchForm(value.spans.map((id) => rendered.get(id) ?? '').join(' ')).replace(HARAKAT, '') : '';
@@ -614,6 +618,26 @@ const isAyah = (key: string) => {
   return surah >= 1 && ayah >= 1 && ayah <= (surahs[surah - 1]?.numberOfAyat ?? 0);
 };
 
+/** Places that lie inside each other in a loop. A DISPUTED view may contradict another scholar's, so it closes no loop. */
+function checkPlaceLoops(folders: WorkFolder[], issues: string[]) {
+  const inside = new Map<string, { place: string; owner: string }[]>();
+  for (const file of folders.flatMap((folder) => folder.units)) {
+    const placeOf = (mention: string) => file.identifications.find((i) => i.mention === mention && i.status !== 'REJECTED')?.place;
+    for (const { id, predicate, subject, value, status } of file.assertions) {
+      if (status === 'REJECTED' || !('object' in value) || !isPlaceTie(predicate)) continue;
+      const [one, other] = [placeOf(subject), placeOf(value.object)];
+      if (!one || !other) continue;
+      const owner = `${file.unit.id}: assertion ${id}`;
+      if (one === other) issues.push(`${owner}: ${predicate} ties ${one} to itself`);
+      else if (predicate === 'PART_OF' && status !== 'DISPUTED') inside.set(one, [...(inside.get(one) ?? []), { place: other, owner }]);
+    }
+  }
+  const reaches = (from: string, to: string, seen = new Set<string>()): boolean =>
+    from === to || (!seen.has(from) && !!seen.add(from) && (inside.get(from) ?? []).some(({ place }) => reaches(place, to, seen)));
+  for (const [place, outer] of inside)
+    for (const each of outer) if (reaches(each.place, place)) issues.push(`${each.owner}: PART_OF puts ${place} inside itself`);
+}
+
 export function checkModel(folders: WorkFolder[], root: string, events?: ReadonlySet<string>, places?: ReadonlySet<string>) {
   const issues: string[] = [];
   const units = new Map(
@@ -623,6 +647,7 @@ export function checkModel(folders: WorkFolder[], root: string, events?: Readonl
   );
   checkSharhLinks(folders, issues);
   checkEventLinks(folders, issues);
+  checkPlaceLoops(folders, issues);
   for (const folder of folders) {
     const slug = folder.work.slug;
     const editions = folder.witnesses.map((w) => w.edition);

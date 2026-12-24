@@ -3,20 +3,11 @@ import places from './sahab.places.json';
 
 export const sahab: SceneAssets = {
   sound: require('../../../../assets/scenes/sahab.m4a') as number,
-  cover: 1,
-  stills: [
-    require('../../../../assets/scenes/sahab-1.jpg') as number,
-    require('../../../../assets/scenes/sahab-2.jpg') as number,
-    require('../../../../assets/scenes/sahab-3.jpg') as number,
-    require('../../../../assets/scenes/sahab-4.jpg') as number,
-    require('../../../../assets/scenes/sahab-5.jpg') as number,
-  ],
+  cover: require('../../../../assets/scenes/sahab.jpg') as number,
+  coverPage: 1,
   sheets: {
-    driven: require('../../../../assets/scenes/sahab-driven.webp') as number,
-    heaped: require('../../../../assets/scenes/sahab-heaped.webp') as number,
-    rain: require('../../../../assets/scenes/sahab-rain.webp') as number,
-    hail: require('../../../../assets/scenes/sahab-hail.webp') as number,
-    lightning: require('../../../../assets/scenes/sahab-lightning.webp') as number,
+    file: require('../../../../assets/scenes/sahab.pack') as number,
+    places: { driven: [0, 70230], heaped: [70230, 97296], rain: [167526, 83072], hail: [250598, 107206], lightning: [357804, 83792] },
   },
   places: places as unknown as SceneAssets['places'],
 };
