@@ -35,7 +35,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { holdImmersive } from '@/lib/chrome';
-import { isWide } from '@/ui/column';
+import { columnSide, isWide } from '@/ui/column';
 import { sourcesOf } from '@/ui/SourceLine';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -159,6 +159,7 @@ export default function AtlasScreen() {
   const wide = isWide(size.width, size.height);
   const panelW = wide ? Math.min(400, Math.round(size.width * 0.36)) : 0;
   const mapW = size.width - panelW;
+  const side = columnSide(size.width);
   const barsEnd = insets.top + TOP_BAR;
   const searching = query.trim() !== '' || listing;
   const cardsTop = size.height - tabBar - CARDS;
@@ -293,7 +294,7 @@ export default function AtlasScreen() {
       <View style={{ position: 'absolute', top: 0, left: 0, width: mapW, bottom: 0, overflow: 'hidden' }}>{map}</View>
       {wide ? (
         size.height > 0 && <View style={{ position: 'absolute', right: 0, top: barsEnd, bottom: 0, width: panelW, backgroundColor: palette.card, borderLeftWidth: 1, borderColor: palette.rule }}>
-          <ScrollView ref={panel} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 12, gap: 12 }}>
+          <ScrollView ref={panel} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: tabBar + 12, gap: 12 }}>
             {searching ? results : <>
               {yearHead}
               {battles.map(battle => <AtlasBattle key={battle.slug} battle={battle} here={!!shown?.slugs.includes(battle.slug)} dated={stop === 'all'} onSpot={y => { spots.current.set(battle.slug, y); if (battle === firstFound) setSpot({ y: battle === battles[0] ? 0 : y }); }} palette={palette} />)}
@@ -301,20 +302,20 @@ export default function AtlasScreen() {
           </ScrollView>
         </View>
       ) : <>
-        <Animated.View {...hiddenProps(bare || searching, 'box-none')} style={[{ position: 'absolute', top: barsEnd + GAP + FLOAT_DROP, left: 12, right: 12 }, topSlide.content]}
+        <Animated.View {...hiddenProps(bare || searching, 'box-none')} style={[{ position: 'absolute', top: barsEnd + GAP + FLOAT_DROP, left: side + 12, right: side + 12 }, topSlide.content]}
           onLayout={event => { if (!keyOpen) setPanelEnd(Math.round(barsEnd + GAP + FLOAT_DROP + event.nativeEvent.layout.height)); }}>
           <GlassBar label="السنة" plain panel>{yearRow}</GlassBar>
         </Animated.View>
-        <Animated.View {...hiddenProps(bare || searching, 'box-none')} style={[{ position: 'absolute', left: 0, right: 0, top: cardsTop, height: CARDS }, cardSlide.content]}>
+        <Animated.View {...hiddenProps(bare || searching, 'box-none')} style={[{ position: 'absolute', left: side, right: side, top: cardsTop, height: CARDS }, cardSlide.content]}>
           {battles.length > 0 && <Pager key={String(stop)} peek={battles.length > 1 ? CARD_PEEK : 0} data={battles} index={Math.min(at, battles.length - 1)} onIndex={setAt} keyOf={battle => battle.slug}
             renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} peeks={battles.length > 1} dated={stop === 'all'} palette={palette} />} />}
         </Animated.View>
         {searching && <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: palette.paper }}>
-          <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: barsEnd + FLOAT_DROP + GAP, paddingBottom: tabBar + 12 }}>{results}</ScrollView>
+          <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: side + 16, paddingTop: barsEnd + FLOAT_DROP + GAP, paddingBottom: tabBar + 12 }}>{results}</ScrollView>
         </View>}
         {bare && <GlassPill small label={`${stopTitle(stop)}، أظهر الأدوات`} text={stopTitle(stop)} onPress={() => setBare(false)} style={{ top: insets.top + 12, right: 16, alignSelf: 'auto' }} />}
       </>}
-      <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
+      <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: wide ? mapW : side, right: wide ? 0 : side }}>
         <TopBar pinned floating away={bare} back={searching ? closeList : back} search={{ value: query, onChangeText: setQuery, onFocus: () => setListing(true), placeholder: 'ابحث في الغزوات والمعارك', label: 'ابحث في الغزوات والمعارك' }} />
       </View>
     </View>
