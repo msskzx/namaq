@@ -29,7 +29,9 @@ const SIDE = 18;
 const HEAD = 28;
 export const BLOCK_W = PAGE_W - EDGE * 2 - SIDE * 2;
 export const BLOCK_GAP = 19;
-export const PAGE_ROOM = PAGE_H - EDGE * 2 - 10 - 6 - HEAD - 8;
+const COVER_CHROME = EDGE * 2 + 10 + 6 + 8;
+const CHROME = COVER_CHROME + HEAD;
+export const PAGE_ROOM = PAGE_H - CHROME;
 const TEXT_SIZE = 22;
 
 const TITLE_ZOOM = 1.8;
@@ -223,15 +225,17 @@ export function RahmanBlockView({ block, live, moving = false }: { block: Rahman
   }
 }
 
-export function RahmanPage({ title, blocks, live, moving = false, brand = false, fit = 1 }: { title: string; blocks: RahmanBlock[]; live: boolean; moving?: boolean;
-  brand?: boolean; fit?: number }) {
+export function RahmanPage({ title, blocks, live, moving = false, brand = false, fit = 1, height = PAGE_H }: { title: string; blocks: RahmanBlock[]; live: boolean; moving?: boolean;
+  brand?: boolean; fit?: number; height?: number }) {
   const [tall, setTall] = useState(0);
-  const shrink = Math.min(fit, tall > PAGE_ROOM ? PAGE_ROOM / tall : 1);
+  const headed = !!title || brand;
+  const room = height - (headed ? CHROME : COVER_CHROME);
+  const shrink = Math.min(fit, tall > room ? room / tall : 1);
   return (
     <ForcePalette value={paper}>
-      <View style={{ width: PAGE_W, height: PAGE_H, backgroundColor: paper.paper, padding: EDGE, direction: 'rtl' }}>
+      <View style={{ width: PAGE_W, height, backgroundColor: paper.paper, padding: EDGE, direction: 'rtl' }}>
         <View style={{ flex: 1, paddingHorizontal: SIDE, paddingTop: 10, paddingBottom: 6, gap: 4 }}>
-          <View style={{ height: HEAD, justifyContent: 'center' }}>
+          <View style={{ height: headed ? HEAD : 0, justifyContent: 'center' }}>
             {title ? <Text accessibilityRole="header" style={{ color: RAHMAN_ART.title, fontSize: 15, textAlign: 'center' }}>{title}</Text> : null}
             {brand ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}><ShareBrand small palette={paper} /></View> : null}
           </View>
@@ -251,11 +255,11 @@ export function RahmanPage({ title, blocks, live, moving = false, brand = false,
   );
 }
 
-export function ScaledPage({ width, children }: { width: number; children: React.ReactNode }) {
+export function ScaledPage({ width, height = PAGE_H, children }: { width: number; height?: number; children: React.ReactNode }) {
   const scale = width / PAGE_W;
   return (
-    <View style={{ width, height: PAGE_H * scale, overflow: 'hidden' }}>
-      <View style={{ position: 'absolute', left: (width - PAGE_W) / 2, top: (PAGE_H * scale - PAGE_H) / 2, width: PAGE_W, height: PAGE_H, transform: [{ scale }] }}>
+    <View style={{ width, height: height * scale, overflow: 'hidden' }}>
+      <View style={{ position: 'absolute', left: (width - PAGE_W) / 2, top: (height * scale - height) / 2, width: PAGE_W, height, transform: [{ scale }] }}>
         {children}
       </View>
     </View>

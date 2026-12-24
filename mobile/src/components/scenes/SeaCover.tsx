@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { CirclePlay } from 'lucide-react-native';
@@ -9,9 +9,10 @@ import { ayahMushafWords } from '@/lib/mushaf';
 import { SEA_ART } from '@/lib/theme';
 import AyahFlow, { AyahWords } from '../quran/text/AyahFlow';
 import SeaArt from './SeaArt';
+import { useSceneHeight } from './sceneHeight';
+import { usePageWidth } from '@/ui/column';
 
 const COVER_LOOK = 4;
-const MOST_OF_SCREEN = 0.6;
 
 export function useSceneWords(layer: string) {
   return useMemo(() => {
@@ -20,14 +21,14 @@ export function useSceneWords(layer: string) {
   }, [layer]);
 }
 
-export default function SeaCover({ place, thumb = false }: { place: string; thumb?: boolean }) {
+export default function SeaCover({ place, watch }: { place: string; watch: boolean }) {
   const words = useSceneWords('night');
   const look = useSharedValue(COVER_LOOK);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const { height: screen } = useWindowDimensions();
+  const height = useSceneHeight(usePageWidth());
   return (
-    <View onLayout={event => { const { width, height } = event.nativeEvent.layout; setSize(was => (Math.round(was.width) === Math.round(width) && Math.round(was.height) === Math.round(height) ? was : { width, height })); }}
-      style={{ aspectRatio: thumb ? 440 / 248 : 4 / 5, width: '100%', maxHeight: thumb ? undefined : screen * MOST_OF_SCREEN, overflow: 'hidden', backgroundColor: SEA_ART.black }}>
+    <View onLayout={event => { const { width, height: tall } = event.nativeEvent.layout; setSize(was => (Math.round(was.width) === Math.round(width) && Math.round(was.height) === Math.round(tall) ? was : { width, height: tall })); }}
+      style={{ width: '100%', height, overflow: 'hidden', backgroundColor: SEA_ART.black }}>
       {size.width > 0 && <SeaArt key={`${size.width}x${size.height}`} look={look} width={size.width} height={size.height} still />}
       <Svg width={size.width} height={size.height} style={StyleSheet.absoluteFill} pointerEvents="none">
         <Defs>
@@ -37,24 +38,18 @@ export default function SeaCover({ place, thumb = false }: { place: string; thum
         </Defs>
         <Rect width="100%" height="100%" fill="url(#cover-vig)" />
       </Svg>
-      <AyahFlow menu={DARK_SEA_KEY} color={SEA_ART.gold} style={thumb
-        ? { position: 'absolute', right: 14, left: 96, bottom: 6 }
-        : { position: 'absolute', right: 16, left: 16, bottom: 44 }}>
+      <AyahFlow menu={DARK_SEA_KEY} color={SEA_ART.gold} style={{ position: 'absolute', right: 16, left: 16, bottom: 44 }}>
         {words.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}
       </AyahFlow>
-      {thumb ? (
-        <View style={{ position: 'absolute', left: 10, bottom: 10, backgroundColor: SEA_ART.backing, paddingHorizontal: 8, paddingVertical: 2 }}>
-          <Text style={{ color: SEA_ART.ink, fontSize: 14 }}>{place}</Text>
-        </View>
-      ) : (
-        <View style={{ position: 'absolute', right: 14, left: 14, bottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ position: 'absolute', right: 14, left: 14, bottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        {watch ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <CirclePlay size={24} color={SEA_ART.gold} />
             <Text style={{ color: SEA_ART.ink, fontSize: 15 }}>شاهد</Text>
           </View>
-          <Text style={{ color: SEA_ART.ink, fontSize: 14 }}>{place}</Text>
-        </View>
-      )}
+        ) : <View />}
+        <Text style={{ color: SEA_ART.ink, fontSize: 14 }}>{place}</Text>
+      </View>
     </View>
   );
 }
