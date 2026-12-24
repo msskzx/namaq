@@ -39,7 +39,6 @@ export function BookCard({ book, palette, editing, fasila = null, width }: { boo
   const state = bookState(book.id);
   const open = book.kind === 'hadith' ? () => goTo({ pathname: '/hadith-book', params: { book: book.id } })
     : book.kind === 'lexicon' && state === 'on' ? () => goTo('/lexicon')
-    : book.kind === 'gharib' && state === 'on' ? () => goTo('/words')
     : isReaderBook(book.id) && state === 'on' ? () => goTo({ pathname: '/book', params: { id: book.id } }) : undefined;
   return (
     <Shelf palette={palette} label={book.title} onPress={editing ? undefined : open} leather={book.kind} cover={BOOK_COVERS[book.id]} by={book.by}

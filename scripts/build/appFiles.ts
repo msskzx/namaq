@@ -33,6 +33,7 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/data/quran/compareViews.json': { authored: "the owner's choice of view for each compare card, with the reason" },
   'shared/data/quran/irab.*': { built: 'quran:irab' },
   'shared/data/quran/itqanBalagha.*': { built: 'quran:itqan-balagha' },
+  'shared/data/quran/meaningBooks.json': { built: 'quran:gharib' },
   'shared/data/quran/mufradat.*': { built: 'quran:gharib' },
   'shared/data/quran/mutashabihAnswers.*': { built: 'quran:mutashabih-answers' },
   'shared/data/quran/mutashabihQuotes.*': { built: 'quran:mutashabih-quotes' },
