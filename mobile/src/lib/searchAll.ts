@@ -16,7 +16,7 @@ import { storyChapterList } from './stories';
 import { personLine, personName, searchPeople } from './tarajim';
 import { hadithDirectory } from '@shared/hadith/directory';
 import { ayahOf, surahNames } from './branches';
-import { PROPHET_EVENTS } from './later';
+import { LAST_PROPHET, prophetLabel, prophetsNamed } from './prophets';
 import { plainName } from '@shared/quran/balaghaTerms';
 import { scenesFound } from './scenes';
 import { termsMatching } from '@shared/hadith/bayquniyya';
@@ -39,7 +39,7 @@ function appSources(notes: ReturnType<typeof readAyahNotes>): SearchSources {
   return { ...(bundled ??= bundledSources(listedPairs)), adhkar: ADHKAR_ITEMS, sira: siraItems(), notes: notesByDate(notes).map(key => ({ key, text: notes[key].text })) };
 }
 
-export type AppHit = Exclude<SearchHit, { kind: 'ayah' }>
+export type AppHit = Exclude<SearchHit, { kind: 'ayah' | 'event' }>
   | { kind: 'ayah'; key: string; typed: string }
   | { kind: 'person'; slug: string; name: string; line: string }
   | { kind: 'battle'; slug: string; name: string; line: string }
@@ -50,6 +50,7 @@ export type AppHit = Exclude<SearchHit, { kind: 'ayah' }>
   | { kind: 'opening'; id: string; title: string; label: string }
   | { kind: 'oath'; id: string; place: string; by: string }
   | { kind: 'scene'; id: string; name: string }
+  | { kind: 'prophet'; slug?: string; name: string }
   | { kind: 'lexicon'; at: number };
 export type AppKind = AppHit['kind'];
 export type AppGroup = { kind: AppKind; hits: AppHit[] };
@@ -59,7 +60,7 @@ const AFTER: Partial<Record<AppKind, AppKind[]>> = {
   sira: ['hadith', 'mustalah'],
   adhkar: ['lexicon'],
 };
-export const APP_ORDER: AppKind[] = (['surah', 'person', 'battle', ...SEARCH_ORDER.filter(kind => kind !== 'surah')] as AppKind[])
+export const APP_ORDER: AppKind[] = (['surah', 'person', 'battle', 'prophet', ...SEARCH_ORDER.filter(kind => kind !== 'surah' && kind !== 'event')] as AppKind[])
   .flatMap(kind => [kind, ...(AFTER[kind] ?? [])]);
 
 const FIND = GROUP_MAX + 1;
@@ -95,15 +96,16 @@ const MORE: { kind: AppKind; find: (query: string) => AppHit[] | Promise<AppHit[
   { kind: 'oath', find: typed => (oaths ??= [...buildOaths('allah', ayahWords), ...buildOaths('others', ayahWords)]).filter(oath => oathHolds(oath, typed, num))
     .map(oath => ({ kind: 'oath', id: oath.id, place: oathPlace(oath, num), by: oath.who ?? (oath.kind === 'allah' ? 'أقسم الله' : '') })) },
   { kind: 'scene', find: typed => scenesFound(typed).map(scene => ({ kind: 'scene', id: scene.id, name: scene.name })) },
+  { kind: 'prophet', find: typed => prophetsNamed(typed).map(prophet => ({ kind: 'prophet', name: prophetLabel(prophet), ...(prophet.slug === LAST_PROPHET ? {} : { slug: prophet.slug }) })) },
   { kind: 'lexicon', find: typed => mukhtarSearch(typed).slice(0, FIND).map(at => ({ kind: 'lexicon', at })) },
 ];
 
-const withoutAyat = (group: SearchGroup): group is SearchGroup & AppGroup => group.kind !== 'ayah';
+const ownKind = (group: SearchGroup): group is SearchGroup & AppGroup => group.kind !== 'ayah' && group.kind !== 'event';
 
 export async function searchApp(query: string, keep: (kind: AppKind) => boolean = () => true, notes = readAyahNotes()): Promise<AppGroup[]> {
   const typed = query.trim();
   if (!typed) return [];
-  const groups: AppGroup[] = searchAll(appSources(notes), typed).filter(withoutAyat).filter(group => keep(group.kind) && (group.kind !== 'event' || PROPHET_EVENTS));
+  const groups: AppGroup[] = searchAll(appSources(notes), typed).filter(ownKind).filter(group => keep(group.kind));
   const more = await Promise.all(MORE.filter(each => keep(each.kind)).map(async each => ({ kind: each.kind, hits: await each.find(typed) })));
   return [...groups, ...more.filter(group => group.hits.length)].sort((a, b) => APP_ORDER.indexOf(a.kind) - APP_ORDER.indexOf(b.kind));
 }

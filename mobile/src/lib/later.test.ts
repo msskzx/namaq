@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INTERESTS } from '@shared/interests';
-import { LATER_CARDS, LATER_QUIZZES, forPhone, PROPHET_EVENTS } from './later';
+import { LATER_CARDS, LATER_QUIZZES, forPhone } from './later';
 import { SOLO_KINDS } from './quiz';
 
 describe('release-2 items stay off the phone', () => {
@@ -20,7 +20,7 @@ describe('release-2 items stay off the phone', () => {
     for (const kind of LATER_QUIZZES) expect(SOLO_KINDS).not.toContain(kind);
   });
 
-  it.skipIf(PROPHET_EVENTS)('keep the events of the prophets\' old table off the feed, while the stories and the quiz stay', () => {
+  it('keep the events of the prophets\' old table off the feed, while the stories and the quiz stay', () => {
     expect(SOLO_KINDS).toContain('PROPHET_STORY');
     expect(INTERESTS.map(forPhone).find(interest => interest.id === 'prophets')).toMatchObject({ cards: ['prophets'], quizzes: ['PROPHET_STORY'] });
   });

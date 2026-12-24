@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { Pressable, View } from 'react-native';
-import { ArrowLeftRight, ChevronDown, ChevronLeft, HandHeart, History, List, NotebookPen, ScrollText, TextSearch, type LucideProps } from 'lucide-react-native';
+import { ArrowLeftRight, ChevronDown, ChevronLeft, HandHeart, List, NotebookPen, ScrollText, TextSearch, type LucideProps } from 'lucide-react-native';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
@@ -34,7 +34,7 @@ export const GROUPS: Record<SearchKind, { title: string; Icon: (props: LucidePro
   word: { title: 'غريب القرآن', Icon: TextSearch },
   tree: { title: 'المتشابهات', Icon: TreeIcon },
   compare: { title: 'المقارنة', Icon: ArrowLeftRight },
-  event: { title: 'قصص الأنبياء', Icon: History },
+  prophet: { title: 'قصص الأنبياء', Icon: FEATURE_ICON.prophets },
   sira: { title: 'قصص السيرة', Icon: ScrollText },
   person: { title: 'التراجم', Icon: FEATURE_ICON.person },
   battle: { title: 'الغزوات والمعارك', Icon: FEATURE_ICON.battles },
@@ -94,13 +94,6 @@ function HitRow({ hit, palette, onPick }: { hit: RowHit; palette: Palette; onPic
           <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{hit.title}</Text>
         </Pressable>
       );
-    case 'event':
-      return (
-        <Pressable accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]} onPress={act(() => openProphetStory(hit.slug, hit.event))}>
-          <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{hit.title}</Text>
-          <Text style={{ color: palette.muted, fontSize: 13 }}>{hit.prophet}</Text>
-        </Pressable>
-      );
     case 'hadith':
       return (
         <Card palette={palette} pad={0} clip accessibilityRole="link" style={{ marginBottom: 8 }} onPress={act(() => (hit.book === 'forty'
@@ -134,12 +127,13 @@ function HitRow({ hit, palette, onPick }: { hit: RowHit; palette: Palette; onPic
         </Card>
       ) : null;
     }
-    case 'balagha': case 'mustalah': case 'opening': case 'oath': case 'scene': {
+    case 'balagha': case 'mustalah': case 'opening': case 'oath': case 'scene': case 'prophet': {
       const [title, line, open] = hit.kind === 'balagha' ? [hit.title, '', () => goTo({ pathname: '/term', params: { name: hit.name } })]
         : hit.kind === 'mustalah' ? [hit.name, '', () => goTo({ pathname: '/hadith-terms', params: { term: hit.name } })]
           : hit.kind === 'opening' ? [hit.title, hit.label, () => goTo({ pathname: '/openings', params: { at: hit.id } })]
             : hit.kind === 'oath' ? [hit.place, hit.by, () => goTo({ pathname: '/oaths', params: { at: hit.id } })]
-              : [hit.name, '', () => openScene(hit.id)];
+              : hit.kind === 'prophet' ? [hit.name, '', () => (hit.slug ? openProphetStory(hit.slug) : goTo('/stories'))]
+                : [hit.name, '', () => openScene(hit.id)];
       return (
         <TapRow role="link" style={row} onPress={act(open)}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{title}</Text>
@@ -173,7 +167,7 @@ const hitKey = (hit: RowHit) => {
     case 'ayah': case 'note': return `${hit.kind}${hit.key}`;
     case 'tree': return `t${hit.id}`;
     case 'compare': return `c${hit.a}:${hit.b}`;
-    case 'event': return `e${hit.slug}${hit.event}`;
+    case 'prophet': return `p${hit.slug}`;
     case 'tuhfa': return `v${hit.verse}`;
     case 'adhkar': return `d${hit.id}`;
     case 'hadith': return `h${hit.book}${hit.n}:${hit.kitab ?? ''}:${hit.bab ?? ''}`;
