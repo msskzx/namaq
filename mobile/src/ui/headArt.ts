@@ -1,4 +1,5 @@
-import { createContext } from 'react';
+import { createContext, useContext } from 'react';
+import { onPicture, type Palette, type PICTURE_GROUND } from '@/lib/palette';
 
 export const HEAD_ART = {
   adhkar: require('../../assets/heads/adhkar.webp') as number,
@@ -62,4 +63,8 @@ export const HEAD_ART_SHAPE = 760 / 1360;
 
 export type HeadArt = keyof typeof HEAD_ART;
 
+export type PostArt = HeadArt & keyof typeof PICTURE_GROUND;
+
 export const HeadPictures = createContext(false);
+
+export const usePictured = (palette: Palette, art: PostArt) => (useContext(HeadPictures) ? onPicture(palette, art) : palette);

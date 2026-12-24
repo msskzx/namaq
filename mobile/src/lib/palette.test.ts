@@ -6,7 +6,7 @@ import { CARD_TINTS } from '@shared/cardTint';
 import { MARK_MODES } from '@shared/quran/wordMatch';
 import { contrastRatio, over, parseHex } from './contrast';
 import { hereTones } from './marks';
-import { COVER_ART, DRAWN_ART, ON_FILL, FILL_EDGE, paletteOf, PROPHET_VEIL, RAHMAN_PAPER, ROLE, SEA_ART, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
+import { COVER_ART, DRAWN_ART, ON_FILL, FILL_EDGE, onPicture, paletteOf, PICTURE_GROUND, PROPHET_VEIL, RAHMAN_PAPER, ROLE, SEA_ART, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
 
 const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
 const WCAG_1_4_11_NON_TEXT_MINIMUM = 3;
@@ -15,9 +15,14 @@ const HERE_ROW_TEXT = ['ink', 'muted'] as const;
 type Tone = { name: string; colour: string };
 type Named = { name: string; label: string; palette: Palette };
 
+const PICTURES = Object.keys(PICTURE_GROUND) as (keyof typeof PICTURE_GROUND)[];
+
 const PALETTES: Named[] = [
   ...(['light', 'dark'] as const).flatMap(scheme => CARD_TINTS[scheme].flatMap(tint => MARK_MODES.map(mode => ({
     name: `${scheme}, ${tint.key} cards, ${mode} marks`, label: scheme, palette: paletteOf(scheme, tint.key, mode),
+  })))),
+  ...(['light', 'dark'] as const).flatMap(scheme => PICTURES.flatMap(art => MARK_MODES.map(mode => ({
+    name: `${scheme}, under the ${art} picture, ${mode} marks`, label: scheme, palette: onPicture(paletteOf(scheme, CARD_TINTS[scheme][0].key, mode), art),
   })))),
   { name: 'Rahman scene', label: 'Rahman scene', palette: RAHMAN_PAPER },
 ];
@@ -69,7 +74,7 @@ const failing = (named: Named) => pairsOf(named)
 
 describe('text colours against what they sit on (WCAG 1.4.3)', () => {
   it('checks every palette the settings can build, and the Rahman scene', () => {
-    expect(PALETTES).toHaveLength(['light', 'dark'].reduce((sum, scheme) => sum + CARD_TINTS[scheme as 'light' | 'dark'].length * MARK_MODES.length, 1));
+    expect(PALETTES).toHaveLength(['light', 'dark'].reduce((sum, scheme) => sum + (CARD_TINTS[scheme as 'light' | 'dark'].length + PICTURES.length) * MARK_MODES.length, 1));
   });
 
   it('pairs every fill with the text drawn on it', () => {

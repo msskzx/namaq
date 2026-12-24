@@ -242,3 +242,7 @@ export function coverPicture(slug: string): Picture {
   const { cover, scenes, plain } = PROPHET_PICTURES[slug];
   return cover ? scenes[cover] : plain;
 }
+
+export const hasCover = (slug: string): boolean => PROPHET_PICTURES[slug].cover !== undefined;
+
+export const coverScene = (slug: string, scenes: ToldScene[]): ToldScene => scenes.find(scene => sceneName(scene) === PROPHET_PICTURES[slug].cover) ?? scenes[0];

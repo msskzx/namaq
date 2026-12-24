@@ -18,7 +18,7 @@ const VIEWS = [
   { feature: 'balagha', view: 'BalaghaBody', sheet: 'components/AyahSheet.tsx' },
   { feature: 'openings', view: 'OpeningRows', sheet: 'screens/openings.tsx' },
   { feature: 'oaths', view: 'OathWords', sheet: 'screens/oaths.tsx' },
-  { feature: 'prophet stories', view: 'StoryMap', sheet: 'components/ProphetStory.tsx' },
+  { feature: 'prophet stories', view: 'Explained', sheet: 'components/prophets/SceneText.tsx' },
   { feature: 'sira', view: 'SiraBody', sheet: 'components/HomeFeed.tsx' },
 ];
 

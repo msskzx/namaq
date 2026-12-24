@@ -110,11 +110,12 @@ function Studio({ read, palette, record }: { read: ReturnType<typeof useReadAlon
   );
 }
 
-function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped = false }: { card: PairCard; palette: Palette; onPageVideo?: () => void;
+function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped = false, frameless = false }: { card: PairCard; palette: Palette; onPageVideo?: () => void;
   onOpen?: () => void;
   fold?: { open: boolean; onToggle: () => void };
   aside?: React.ReactNode;
-  capped?: boolean }) {
+  capped?: boolean;
+  frameless?: boolean }) {
   const { height: screen } = useWindowDimensions();
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const saved = savedIdsOf(card, bookmarks).length > 0;
@@ -264,11 +265,11 @@ function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped =
     </View>
   </>;
   const bodyOf = (still: boolean) => (one ? oneBody(still) : tree ? treeBody(still) : rowsBody(still));
-  const cardFrame = { backgroundColor: palette.card, borderWidth: COMPARE_CARD.border, borderColor: palette.rule, borderRadius: COMPARE_CARD.radius, overflow: 'hidden' as const };
+  const cardFrame = { backgroundColor: palette.card, borderWidth: COMPARE_CARD.border, borderColor: frameless ? palette.card : palette.rule, borderRadius: COMPARE_CARD.radius, overflow: 'hidden' as const };
   const link = card.book ? tanasubLink(card.book) : undefined;
   const sources = useMemo(() => (link ? sourcesOf([tanasubSource(link)]) : []), [link]);
   const quote = link && <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right', writingDirection: 'rtl', borderTopWidth: tree ? 0 : 1, borderTopColor: palette.rule, paddingTop: 6, marginHorizontal: COMPARE_CARD.padding, marginBottom: COMPARE_CARD.padding }}>«{link.text}»</Text>;
-  const share = () => shareCard({ content: width => <View style={{ width, gap: 6 }}><View style={cardFrame}>{bodyOf(true)}{quote}</View><PictureRefs sources={sources} palette={palette} /></View>, onVideo: record, onPageVideo });
+  const share = () => shareCard({ palette, content: width => <View style={{ width, gap: 6 }}><View style={cardFrame}>{bodyOf(true)}{quote}</View><PictureRefs sources={sources} palette={palette} /></View>, onVideo: record, onPageVideo });
   const saveButton = <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'إزالة من المحفوظة' : 'حفظ'} onPress={() => toggleCardSaved(card)} on={saved} fill
     render={icon => <Animated.View style={popped}><Bookmark {...icon} /></Animated.View>} />;
   const tools: { key: string; Icon: ComponentProps<typeof StripHalf>['Icon']; name: string; label: string; on: boolean; onPress: () => void }[] = [

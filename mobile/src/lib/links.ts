@@ -1,3 +1,4 @@
+import { inSpan, type AyatSpan } from '@shared/quran/prophets/told';
 import { ayatOf, drawnRoute, reportHadith, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
 import { allStories } from '@shared/history';
 import { once } from '@shared/once';
@@ -75,6 +76,11 @@ function gather<T>(pairs: Iterable<readonly [string | number, T]>) {
 export const allScenes = once(() => sceneLinks(rahmanPlaces(words).map(place => place.key)));
 const scenesByLink = once(() => gather(allScenes().flatMap(({ id, links }) => links.map(link => [linkKey(link), id] as const))));
 export const scenesOf = (...links: SceneLink[]): string[] => [...new Set(links.flatMap(link => scenesByLink()(linkKey(link))))];
+export const scenesTelling = (places: AyatSpan[]): string[] => allScenes().filter(({ links }) => links.every(link => {
+  if (!('ayah' in link)) return false;
+  const [surah, ayah] = link.ayah.split(':').map(Number);
+  return places.some(place => inSpan(surah, ayah, place));
+})).map(({ id }) => id);
 export const scenesOfForty = ({ records }: FortyEntry): string[] =>
   scenesOf(...records.flatMap(({ book, number }) => (book === 'bukhari' || book === 'muslim' || book === 'tirmidhi' ? [{ book, n: number }] : [])));
 

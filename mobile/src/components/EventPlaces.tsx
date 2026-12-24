@@ -72,7 +72,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
       if (far && (forward ? hasNext : hasPrev)) scheduleOnRN(step, forward);
     });
   const placeSources = (place: Place) => sourcesOf(storySources([{ phase: 0, segments: place.segments.map(g => ({ surah: place.surah, range: g.range })) }], 0));
-  const share = (place: Place) => shareCard({ content: width => (
+  const share = (place: Place) => shareCard({ palette, content: width => (
     <CardPicture palette={palette} gap={4} pad={CARD_PAD} width={width} sources={placeSources(place)}>
       <Text style={{ color: groupColor(palette, event.phase), fontSize: 13, fontWeight: '600' }}>{phase}</Text>
       <Text style={{ color: palette.ink, fontSize: 19, fontWeight: '700', lineHeight: 30 }}>{event.title}</Text>
