@@ -20,6 +20,8 @@ const STYLES = {
   suraqah: 'ink',
   trench: 'paper',
   waqiah: 'water',
+  qamar: 'wood',
+  shams: 'impress',
 };
 const FPS = 30;
 const here = import.meta.dirname;

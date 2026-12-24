@@ -1,20 +1,21 @@
 const beat = (d, s = 100) => ({ d, s, f: 'Hf' });
 const STORY = {
   title: ['والعاديات ضبحا'],
-  sub: 'سورة العاديات، الآيات ١ إلى ٥',
-  ref: 'سورة العاديات، الآيات ١ إلى ٥',
+  sub: 'سورة العاديات، الآيات ١ إلى ٨',
+  ref: 'سورة العاديات، الآيات ١ إلى ٨',
   meaningsFrom: 'المعاني من «تفسير غريب القرآن» لابن قتيبة',
   hold: 2,
   fps: 15,
   shade: '12,10,18',
   colors: { ink: '#fff4dd', gold: '#f2bd6b' },
-  pages: { 0: beat(6), 1: beat(5.5), 2: beat(5.5), 3: beat(5.5), 4: beat(6) },
+  pages: { 0: beat(6), 1: beat(5.5), 2: beat(5.5), 3: beat(5.5), 4: beat(6), 5: beat(6), 6: beat(6), 7: beat(6.5) },
   shots: [
     { n: 'run', shade: 0.6 },
     { n: 'sparks', from: [1, -0.4], fade: 0.6, shade: 0.6 },
     { n: 'dawn', from: [2, -0.6], fade: 1.2, shade: 0.55 },
     { n: 'dust', from: [3, -0.5], fade: 0.9, shade: 0.6 },
-    { n: 'midst', from: [4, -0.5], fade: 0.9, shade: 0.7 },
+    { n: 'midst', from: [4, -0.5], fade: 0.9, shade: 0.6 },
+    { n: 'barren', from: [5, -0.6], fade: 1.6, shade: 0.55 },
   ],
 };
 const GAIT = [0, 0.15, 0.3, 0.48];
@@ -396,63 +397,144 @@ const SCENES = {
     };
   },
   midst() {
-    const ground = cv(W, H + 200),
+    const back = cv(W, H),
       r = rng(44);
-    ground.fillStyle = BOARD;
-    ground.fillRect(0, 0, W, H + 200);
-    scratches(ground, wall(0, 0, W, H + 200), {
+    back.fillStyle = BOARD;
+    back.fillRect(0, 0, W, H);
+    scratches(back, wall(0, 0, W, 1300), {
       sd: 15,
-      dir: 0.35,
-      gap: 11,
-      long: 130,
-      width: 2,
-      colour: (a, b) => mix('#73688c', '#d9a26c', cl((b - 500) / 900)),
-      tone: (a, b) => 0.22 + 0.42 * cl((b - 400) / 700) + 0.14 * Math.sin(a * 0.011 + b * 0.007),
+      gap: 9,
+      long: 180,
+      width: 2.3,
+      colour: (a, b) => mix(mix('#4b5a90', '#e59a6a', cl((b - 460) / 560)), '#ffe3a6', cl((b - 980) / 260)),
+      tone: (a, b) => 0.22 + 0.8 * cl((b - 420) / 700),
+    });
+    const P = range(1270, 110, 29);
+    scratches(back, P, { sd: 16, dir: 0.9, gap: 10, long: 70, colour: '#a07a98', tone: (a, b) => 0.7 - (b - 1160) / 300 });
+    scratchedEdge(back, P.slice(0, -2), '#ffd79a', 18);
+    scratches(back, range(1330, 10, 21), {
+      sd: 17,
+      dir: 0.03,
+      gap: 10,
+      long: 170,
+      colour: '#cf9a68',
+      tone: (a, b) => 0.8 - (b - 1330) / 1000,
     });
     const CAMP = [];
-    for (const [R, n, s] of [
-      [250, 9, 0.8],
-      [400, 14, 0.92],
-      [545, 17, 1],
-    ])
-      for (let i = 0; i < n; i++) {
-        const q = (i / n) * TAU + R;
-        const a = 540 + Math.cos(q) * R,
-          b = 1350 + Math.sin(q) * R * 0.72;
-        if (Math.abs(a - 540 - (b - 1350) * 0.32) < 92 && b > 1350) continue;
-        CAMP.push([a + (r() - 0.5) * 34, b + (r() - 0.5) * 30, s * (0.86 + r() * 0.3)]);
-      }
-    CAMP.sort((a, b) => a[1] - b[1]).forEach(([a, b, s], i) =>
-      tents(ground, a, b, s, 60 + i, mix('#b9a2a8', '#ffe2ae', cl((b - 900) / 700))),
-    );
+    for (let i = 0; i < 9; i++) {
+      const u = Math.pow(1 - i / 8.6, 1.7),
+        b = 1350 + u * 330;
+      for (const side of [-1, 1])
+        for (const row of [1, 2.1])
+          CAMP.push([540 + side * row * (80 + u * 380) + (r() - 0.5) * 40 * (0.3 + u), b + (r() - 0.5) * 20 * u, 0.3 + u * 2.1 * (0.85 + r() * 0.3)]);
+    }
+    CAMP.sort((a, b) => a[1] - b[1]).forEach(([a, b, s], i) => {
+      if (a < -260 || a > W + 260) return;
+      back.fillStyle = BOARD;
+      back.beginPath();
+      back.moveTo(a - 92 * s, b);
+      back.lineTo(a - 50 * s, b - 38 * s);
+      back.lineTo(a, b - 44 * s);
+      back.lineTo(a + 46 * s, b - 36 * s);
+      back.lineTo(a + 92 * s, b);
+      back.fill();
+      tents(back, a, b, s, 60 + i, mix('#d0a88c', '#ffe2ae', cl((b - 1350) / 250)));
+    });
     return (x, t, d) => {
-      const z = 1.12 - 0.12 * ease(t / d);
+      const z = 1 + 0.1 * ease(t / d);
       x.translate(540, 1350);
       x.scale(z, z);
       x.translate(-540, -1350);
-      x.drawImage(ground.c, 0, 0);
-      const n = 17;
+      x.drawImage(back.c, 0, 0);
+      const n = 18;
       for (let i = 0; i < n; i++) {
         const age = t - 0.4 - i * 0.25;
         if (age < 0) continue;
-        const u = i / (n - 1),
-          b = lerp(1960, 1362, out(u * 0.9) / out(0.9)),
-          a = 540 + (b - 1350) * 0.32 + (i % 2 ? 40 : -40) * lerp(1, 0.6, u);
-        print(x, a, b, lerp(1.15, 0.65, u), 0.3, '#fff0c8', cl(age * 5));
-        const e = age / 1.5;
-        if (e < 1)
+        const e = Math.pow(i / (n - 1), 0.75),
+          s = lerp(1.35, 0.16, e),
+          b = lerp(1880, 1368, e),
+          a = 540 + (i % 2 ? 52 : -52) * s;
+        print(x, a, b, s, 0, '#fff0c8', cl(age * 5));
+        const q = age / 1.5;
+        if (q < 1)
           for (let j = 0; j < 6; j++) {
-            const q = -0.4 - j * 0.45,
-              m = 20 + out(e) * 54;
-            x.globalAlpha = (1 - e) * 0.6;
+            x.globalAlpha = (1 - q) * 0.6;
             x.strokeStyle = '#ffe6b8';
             x.lineWidth = 2.2;
             x.beginPath();
-            x.arc(a, b, m, q, q + 0.26);
+            x.arc(a, b, (20 + out(q) * 54) * s, -0.4 - j * 0.45, -0.14 - j * 0.45);
             x.stroke();
           }
         x.globalAlpha = 1;
       }
+    };
+  },
+  barren() {
+    const make = (day) => {
+      const x = cv(W, H),
+        r = rng(52);
+      x.fillStyle = BOARD;
+      x.fillRect(0, 0, W, H);
+      scratches(x, wall(0, 0, W, 1310), {
+        sd: 53,
+        gap: 9,
+        long: 190,
+        width: 2.3,
+        colour: (a, b) => (day ? mix('#5b7aa8', '#ffe2ac', cl((b - 420) / 800)) : mix('#4b5a90', '#e8a070', cl((b - 520) / 700))),
+        tone: (a, b) => 0.24 + (day ? 0.85 : 0.7) * cl((b - 380) / 800),
+      });
+      const P = range(1290, 80, 57);
+      scratches(x, P, { sd: 54, dir: 0.9, gap: 10, long: 60, colour: day ? '#b58f98' : '#8a6c92', tone: (a, b) => 0.7 - (b - 1200) / 300 });
+      scratchedEdge(x, P.slice(0, -2), day ? '#ffe0ac' : '#d9a080', 55);
+      x.fillStyle = BOARD;
+      x.fillRect(0, 1322, W, H);
+      const rows = 9,
+        cols = 16,
+        N = [];
+      for (let j = 0; j <= rows; j++) {
+        const u = Math.pow(j / rows, 1.7),
+          y = 1326 + u * 660,
+          w = 74 + u * 250;
+        N.push(Array.from({ length: cols + 1 }, (_, i) => [540 + (i - cols / 2 + (r() - 0.5) * 0.62) * w, y + (r() - 0.5) * (10 + u * 74)]));
+      }
+      for (let j = 0; j < rows; j++)
+        for (let i = 0; i < cols; i++) {
+          const Q = [N[j][i], N[j][i + 1], N[j + 1][i + 1], N[j + 1][i]],
+            ca = (Q[0][0] + Q[1][0] + Q[2][0] + Q[3][0]) / 4,
+            cb = (Q[0][1] + Q[1][1] + Q[2][1] + Q[3][1]) / 4;
+          if (ca < -160 || ca > W + 160) continue;
+          const plate = Q.flatMap(([a, b], k) => {
+              const [c, d] = Q[(k + 1) % 4];
+              return [0, 0.5].map((q) => [
+                lerp(lerp(a, c, q), ca, 0.07 + (q ? (r() - 0.4) * 0.12 : 0.05)),
+                lerp(lerp(b, d, q), cb, 0.08 + (q ? (r() - 0.4) * 0.12 : 0.05)),
+              ]);
+            }),
+            near = (cb - 1326) / 660;
+          scratches(x, plate, {
+            sd: 100 + j * 20 + i,
+            dir: 0.05 + (r() - 0.5) * 0.3,
+            gap: 5 + near * 5,
+            long: 24 + near * 70,
+            width: 1.4 + near,
+            colour: day ? '#e8bd86' : '#b98662',
+            tone: () => 0.62 + 0.2 * near,
+          });
+          scratchedEdge(x, [...plate.slice(-1), ...plate.slice(0, 4)], day ? '#fff0c8' : '#e0a878', 300 + j * 20 + i, 1.4 + near * 1.6);
+        }
+      return x.c;
+    };
+    const early = make(false),
+      day = make(true);
+    return (x, t, d) => {
+      const z = 1.08 - 0.08 * ease(t / d);
+      x.translate(540, 1320);
+      x.scale(z, z);
+      x.translate(-540, -1320);
+      x.drawImage(early, 0, 0);
+      x.globalAlpha = ease((t - 1) / (d * 0.8));
+      x.drawImage(day, 0, 0);
+      x.globalAlpha = 1;
     };
   },
 };

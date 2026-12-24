@@ -169,7 +169,8 @@ function text(t) {
       const y0 = p.g[0].y - 130,
         y1 = p.g.at(-1).y + 110,
         g = x.createLinearGradient(0, y0, 0, y1);
-      [0, 0.34, 0.34, 0].forEach((v, i) => g.addColorStop([0, 0.35, 0.7, 1][i], `rgba(${STORY.shade || '6,10,18'},${v})`));
+      const veil = STORY.veil ?? 0.34;
+      [0, veil, veil, 0].forEach((v, i) => g.addColorStop([0, 0.35, 0.7, 1][i], `rgba(${STORY.shade || '6,10,18'},${v})`));
       x.globalAlpha = ex * ease((u - after + 0.3) / 0.8);
       x.fillStyle = g;
       x.fillRect(0, y0, W, y1 - y0);
