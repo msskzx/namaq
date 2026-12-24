@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
 import { Canvas, createPicture, Picture, Skia, type SkImage } from '@shopify/react-native-skia';
 import { useIsFocused } from 'expo-router';
-import { useDerivedValue, useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { calm, grow, shown } from '@shared/scenes/live/growth';
 import type { Shot } from '@shared/scenes/live';
 import { useAppActive } from '@/lib/hooks/useAppActive';
+import { useFrames } from '@/lib/hooks/useFrames';
 import { useSceneSheet } from '@/lib/hooks/useSceneSheet';
 import { drawnPen, grainOver, overWhole } from './drawnPen';
 import type { SceneAssets } from './drawn/assets';
@@ -34,7 +35,8 @@ export default function DrawnSkia({ assets, shots, at, page, width, height, brus
   }), []);
   const wanted = [...new Set([PAPER, ...shots.slice(Math.max(0, page - 1), page + 2).flatMap(shot => shot.sheets)])];
   const lengths = shots.map(shot => shot.length);
-  useFrameCallback(now => {
+  useFrames(now => {
+    'worklet';
     const before = last.get();
     if (before && now.timestamp - before < FRAME - SLACK) return;
     last.set(now.timestamp);

@@ -14,6 +14,7 @@ test('the picture follows the finger into a page, and finishes by itself once th
   expect(nearly).toBeGreaterThan(half);
   expect(nearly).toBeLessThan(8);
   expect(settle(nearly, 1)).toBe(8);
+  expect(settle(nearly, 0.9999)).toBe(8);
 });
 
 test('dragging back undoes the picture without a jump, and leaving the page starts it again', () => {

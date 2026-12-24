@@ -57,7 +57,7 @@ A frame gets two clocks. `grown` is how far the page's picture has come, which t
 
 `./scene.sh waqiah 3` prepares the app's files, with page 3 as the cover. It packs the layers of each page into one sheet, without their empty edges, and writes the sheets, the last frame of every page and the sound to `mobile/assets/scenes/`. It writes the list of those files and the place of every layer to `mobile/src/components/scenes/drawn/`, and the pages, their sound times and the word meanings to `shared/scenes/drawn/<story>.json`. Never edit those by hand. It keeps a sound file that is already there; delete the file to make it again. A new scene is then added to `DRAWN_SCENES` in `shared/scenes/drawn/index.ts`, `LIVE_SHOTS` in `shared/scenes/live/index.ts` and `DRAWN_ASSETS` in `mobile/src/components/scenes/drawn/index.ts`. The app draws the words itself, from its own mushaf and its own copy of the book.
 
-The app holds the sheets of the page being read and its two neighbours only, up to 40 MB for `waqiah`. The whole of `waqiah` is 3.3 MB on disk with its sound.
+The app holds the sheets of the page being read and its two neighbours only, up to 51 MB for `waqiah` by their pixel sizes. The whole of `waqiah` is 3.3 MB on disk with its sound.
 
 ## Rules
 

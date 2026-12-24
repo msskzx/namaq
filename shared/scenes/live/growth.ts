@@ -1,5 +1,6 @@
 import { clamp, ease } from './pen';
 
+const ARRIVED = 0.99;
 const LEAD = 0.35;
 const UNDO = 3;
 const CALM = 3;
@@ -9,7 +10,7 @@ const FASTEST = 1600;
 export function grow(now: number, length: number, reach: number, step: number, held: boolean) {
   'worklet';
   if (reach <= 0) return 0;
-  if (reach < 1) {
+  if (reach < ARRIVED) {
     const led = length * LEAD * ease(reach);
     return now > led ? Math.max(led, now - step * length * UNDO) : led;
   }
