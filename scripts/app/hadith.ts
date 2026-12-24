@@ -1,4 +1,3 @@
-import { writeBookSearch } from './bookSearch';
 import { rajabFeedPassages } from '../../shared/hadith';
 import { rajabItem } from '../../shared/feedItems';
 import { readFileSync } from 'node:fs';
@@ -94,5 +93,4 @@ export function writeHadith(db: DatabaseSync) {
     }));
     unitRow.run(unit.id, original.ref, original.route, JSON.stringify({ ...unit, size, reports: selections }));
   }
-  writeBookSearch(db);
 }

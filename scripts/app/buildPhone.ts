@@ -4,6 +4,8 @@ import {writePools} from './pools';
 import {deepStrictEqual as equal} from 'node:assert';
 import {siyarPages} from '../../src/lib/model/siyarPages';
 import {writeHistory} from './history';
+import {writeAyahSearch} from './ayahSearch';
+import {writeBookSearch} from './bookSearch';
 import {writeQuran} from './quran';
 import {writeHadith} from './hadith';
 import { presentBiographies, writeBiographies } from './biographies';
@@ -48,6 +50,8 @@ export async function buildPhone(snapshot?:string, finish?:(file:string,graph:st
       if(!selection.quran)throw Error('Missing Quran selection');
       const {annotations,items}=writeQuran(db,selection.quran.study,selection.quran.gharib);
       writeHadith(db);
+      writeAyahSearch(db,selection.quran.study.corpus.ayat);
+      writeBookSearch(db);
       const {history,quotes}=await writeHistory(db,subset,selection);
       const pools=await writePools(db,selection,history);
       db.exec('COMMIT');

@@ -1,4 +1,3 @@
-import { writeAyahSearch } from './ayahSearch';
 import type { GharibData } from '../../shared/quran/gharib';
 import { gharibMarks } from '../quran/gharibMarks';
 import type { DatabaseSync } from 'node:sqlite';
@@ -13,7 +12,6 @@ export function writeQuran(db: DatabaseSync, study: ReturnType<typeof prepareQur
   const verses = db.prepare('SELECT address FROM ayah ORDER BY surah, verse').all();
   if (verses.length !== locations.length || locations.some(({ surah, ayah }, i) => verses[i].address !== surah + ':' + ayah))
     throw Error('Quran morphology does not match the selected ayat');
-  writeAyahSearch(db, ayat);
   const spell = spellingForWords(ayat.flatMap(v => v.words));
   const { lemmas, ayat: ids } = wordLemmas(morphology);
   db.exec(`CREATE TABLE app_ayah(address TEXT PRIMARY KEY REFERENCES ayah(address),
