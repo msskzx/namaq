@@ -65,8 +65,8 @@
       "data/catalog": "1f3aeebc90a0e25a3e9706f22f0d664ac477b9aaf3dd9a57e62f9fcb91850e6d",
       "data/entities": "66ca9878b3592dbeddd7781ee7cd8c5eb9823aae7eebcf9f4c82d9016cd94e87",
       "data/hadith": "00387a7b1c5deec491dab2823fb34fd56c7a67c78883cf5ce84a0543c6889250",
-      "data/quran": "1f899387a8e23a6263431ea519162bdc9679583c2a1b2069d0adc81926b68311",
-      "shared/data": "99a7efb8c0ef5a4ba4db422900ebbaba1330739c651518502f3a55465ee6c7bd"
+      "data/quran": "0b138fc0d7d56c668bca0bf2e42d5da52ad60336751ed1ddc4c5a8ea84613d4c",
+      "shared/data": "6807a5028f82f1b1105abf881535dba64f26ca399e5a81f344ae35f0a4d46a17"
     },
     "tools": {
       "scripts/graph/assembly": "9c9c113058087b44fb2cebbd0306ab84ac9f8529688ca0b9f3e570b9645d9381",

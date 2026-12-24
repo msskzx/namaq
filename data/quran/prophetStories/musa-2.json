@@ -80,7 +80,13 @@
           ]
         }
       ],
-      "others": [],
+      "others": [
+        {
+          "surah": 5,
+          "from": 20,
+          "page": 124
+        }
+      ],
       "picture": {
         "words": "الأرض المقدسة",
         "draws": "green hills far beyond a dry valley, no building; the hills and the valley are imagination"
@@ -156,7 +162,7 @@
         {
           "vol": 2,
           "page": 135,
-          "first": "ظلل الله عليهم الغمام",
+          "first": "وإذا كان فصل الصيف",
           "last": "وضوءها الباهر"
         }
       ],
@@ -228,7 +234,14 @@
           ]
         }
       ],
-      "others": [],
+      "others": [
+        {
+          "surah": 20,
+          "from": 81,
+          "to": 82,
+          "page": 137
+        }
+      ],
       "picture": {
         "words": "بقلها وقثائها وفومها وعدسها وبصلها",
         "draws": "greens, cucumbers, garlic, lentils and onions on dark earth"
@@ -307,7 +320,14 @@
       "others": [
         {
           "surah": 6,
+          "from": 91,
+          "to": 92,
+          "page": 215
+        },
+        {
+          "surah": 6,
           "from": 154,
+          "to": 155,
           "page": 216
         },
         {
@@ -318,6 +338,7 @@
         {
           "surah": 21,
           "from": 48,
+          "to": 50,
           "page": 217
         }
       ],
@@ -349,7 +370,7 @@
         {
           "surah": 20,
           "from": 87,
-          "to": 88
+          "to": 89
         }
       ],
       "picture": null
@@ -371,7 +392,13 @@
           "last": "فلم يطيعوه ولم يتبعوه"
         }
       ],
-      "others": [],
+      "others": [
+        {
+          "surah": 20,
+          "from": 91,
+          "page": 149
+        }
+      ],
       "picture": null
     },
     {
@@ -399,6 +426,17 @@
         {
           "surah": 20,
           "from": 86
+        },
+        {
+          "surah": 20,
+          "from": 92,
+          "to": 94,
+          "page": 148
+        },
+        {
+          "surah": 7,
+          "from": 151,
+          "page": 148
         }
       ],
       "picture": null
@@ -436,7 +474,13 @@
           "last": "ثم ذراه في البحر"
         }
       ],
-      "others": [],
+      "others": [
+        {
+          "surah": 20,
+          "from": 98,
+          "page": 150
+        }
+      ],
       "picture": {
         "words": "في اليم",
         "draws": "dark open sea, nothing on it"
@@ -931,6 +975,11 @@
       ],
       "others": [
         {
+          "surah": 28,
+          "from": 82,
+          "page": 206
+        },
+        {
           "surah": 29,
           "from": 39,
           "to": 40
@@ -966,7 +1015,9 @@
         },
         {
           "surah": 4,
-          "from": 164
+          "from": 163,
+          "to": 164,
+          "page": 209
         }
       ],
       "picture": null
@@ -1143,7 +1194,7 @@
     },
     {
       "surah": 4,
-      "from": 164,
+      "from": 163,
       "to": 164,
       "vol": 2,
       "page": 209
@@ -1157,8 +1208,15 @@
     },
     {
       "surah": 6,
+      "from": 91,
+      "to": 92,
+      "vol": 2,
+      "page": 215
+    },
+    {
+      "surah": 6,
       "from": 154,
-      "to": 154,
+      "to": 155,
       "vol": 2,
       "page": 216
     },
@@ -1172,7 +1230,7 @@
     {
       "surah": 21,
       "from": 48,
-      "to": 48,
+      "to": 50,
       "vol": 2,
       "page": 217
     },

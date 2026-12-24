@@ -42,6 +42,15 @@
           "from": 57,
           "to": 59,
           "page": 34
+        },
+        {
+          "surah": 7,
+          "from": 129,
+          "words": [
+            0,
+            10
+          ],
+          "page": 34
         }
       ],
       "picture": null
@@ -138,7 +147,7 @@
           "from": 40,
           "words": [
             0,
-            16
+            17
           ],
           "page": 40
         }
@@ -166,7 +175,17 @@
           "last": "زجره وردعه"
         }
       ],
-      "others": [],
+      "others": [
+        {
+          "surah": 20,
+          "from": 40,
+          "words": [
+            17,
+            24
+          ],
+          "page": 40
+        }
+      ],
       "picture": {
         "words": "المدينة على حين غفلة من أهلها",
         "draws": "an empty street between old houses. The hour is not shown, because scholars differ on it. The houses are imagined"
@@ -389,6 +408,11 @@
           "from": 8,
           "to": 9,
           "page": 54
+        },
+        {
+          "surah": 28,
+          "from": 44,
+          "page": 55
         }
       ],
       "picture": null
@@ -488,6 +512,24 @@
           "surah": 19,
           "from": 53,
           "page": 60
+        },
+        {
+          "surah": 33,
+          "from": 69,
+          "words": [
+            12,
+            16
+          ],
+          "page": 60
+        },
+        {
+          "surah": 43,
+          "from": 52,
+          "words": [
+            8,
+            11
+          ],
+          "page": 60
         }
       ],
       "picture": null
@@ -573,6 +615,11 @@
           "surah": 28,
           "from": 38,
           "page": 62
+        },
+        {
+          "surah": 27,
+          "from": 14,
+          "page": 63
         }
       ],
       "picture": {
@@ -654,6 +701,11 @@
           "surah": 10,
           "from": 79,
           "page": 78
+        },
+        {
+          "surah": 26,
+          "from": 40,
+          "page": 72
         }
       ],
       "picture": {
@@ -766,7 +818,7 @@
         {
           "vol": 2,
           "page": 76,
-          "first": "وذلك لأن فرعون لما رأى",
+          "first": "لم يلتفتوا إلى تهويل فرعون",
           "last": "أفزعه ذلك"
         },
         {
@@ -832,6 +884,18 @@
         }
       ],
       "others": [
+        {
+          "surah": 7,
+          "from": 127,
+          "to": 129,
+          "page": 81
+        },
+        {
+          "surah": 10,
+          "from": 84,
+          "to": 86,
+          "page": 82
+        },
         {
           "surah": 11,
           "from": 96,
@@ -1080,14 +1144,14 @@
       ],
       "picture": {
         "words": "فانفلق فكان كل فرق كالطود العظيم",
-        "draws": "parts of the sea standing like great mountains, and the dry way between them. The sunrise is from 2/108. The foam, the bend in the way, the rocks and the low light are imagined"
+        "draws": "parts of the sea standing like great mountains, and the dry way between them. The dark sky, the light on the way, the foam, the bend in the way and the rocks are imagined"
       }
     },
     {
       "ayah": {
         "surah": 26,
         "from": 65,
-        "to": 66
+        "to": 67
       },
       "title": [
         0,
@@ -1183,6 +1247,12 @@
           "from": 84,
           "to": 85,
           "page": 113
+        },
+        {
+          "surah": 10,
+          "from": 96,
+          "to": 97,
+          "page": 113
         }
       ],
       "picture": null
@@ -1223,6 +1293,12 @@
       "to": 102,
       "vol": 2,
       "page": 58
+    },
+    {
+      "surah": 33,
+      "from": 69,
+      "vol": 2,
+      "page": 60
     },
     {
       "surah": 26,
