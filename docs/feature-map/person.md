@@ -34,7 +34,7 @@ flowchart RL
 - [النسب](nasab.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [بين عدة أشخاص](between.md)
+- [شبكة الصلات](between.md)
 - [الصلات](ties.md)
 - [صفحة الآية](ayah.md)
 - [الغزوة](battle.md)

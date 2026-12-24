@@ -26,7 +26,7 @@ if (fs.existsSync(phoneDb)) {
 config.resolver.assetExts = [...config.resolver.assetExts, 'db', 'dbz', 'wasm'];
 const upstream = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (moduleName.includes('.appdata/namaq.') && !fs.existsSync(phoneDb)) throw new Error('The phone database is missing: run npm run phone:db in the repository root, then restart Metro.');
+  if (moduleName.includes('.appdata/namaq.') && !fs.existsSync(phoneDb)) throw new Error('The phone database is missing: run npm run graph:build -- --target=phone --offline in the repository root, then restart Metro.');
   return (upstream ?? context.resolveRequest)(context, moduleName, platform);
 };
 

@@ -3,9 +3,9 @@ import { loadModel } from '../../../src/lib/model/load';
 import { unitLookup } from '../../../src/lib/model/review';
 import { resolveEvidence,UnresolvedMention,keyOf } from '../../../src/lib/knowledge/evidence';
 import { inventory,progress } from '../extraction/pages';
-import { readFileSync } from 'node:fs';
+import { existsSync,readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { currentPlan,hash,type Work } from './plan';
+import { currentPlan,hash,readingPages,type Work } from './plan';
 
 export type Run = Work & {outcome:'found'|'absent'|'ambiguous'|'unsupported'|'failed';evidence:string[];complete:boolean};
 export function coverage(work:Work[],runs:Run[]) {
@@ -37,6 +37,13 @@ export function readingLog(input:unknown) {
   return log;
 }
 
+export const savedLedger = 'data/graph/readings/ledger.json';
+
+export function loadLedger(path?:string) {
+  if (!path&&!existsSync(savedLedger)) return readingLog({runs:[],intervals:[]});
+  return readingLog(JSON.parse(readFileSync(path??savedLedger,'utf8')));
+}
+
 export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,pages:ReturnType<typeof inventory>['pages'],folders=loadModel('.')) {
   if (!log.runs.length) return [];
   const current = new Set(work.map(w=>w.id));
@@ -44,17 +51,15 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
   const lookup = unitLookup(folders);
   const source = new Map(pages.map(p=>[p.key,p]));
   return log.runs.map(run=>{
-    if (!current.has(run.id) || !run.complete || !['found','absent'].includes(run.outcome)) return run;
+    if (!current.has(run.id) || !run.complete || !['found','absent'].includes(run.outcome)) return {...run,complete:false};
     const incomplete = {...run,complete:false};
     const context = lookup(run.unit);
     if (!context) return incomplete;
     const {file,folder} = context;
-    const keys = new Set(file.spans.map(s=>{
-      const witness = folder.witnesses.find(w=>w.edition===s.edition)!;
-      return 'data/history/sources/'+witness.slug+'/v'+s.volume+'/'+s.page+(s.layer==='MAIN'?'.md':'.notes.md');
-    }));
+    const keys = new Set(readingPages(folder,file));
     const required = [...keys].flatMap(k=>source.get(k)??[]);
     const intervals = log.intervals.filter(i=>i.work===run.id);
+    if (intervals.some(i=>!keys.has(i.key)||source.get(i.key)?.hash!==i.hash)) return incomplete;
     if (required.length!==keys.size || !progress(required,intervals).complete) return incomplete;
     const claims = file.assertions.filter(a=>projected.get(a.predicate)===run.predicate && a.status!=='REJECTED');
     if (run.outcome==='absent') return claims.length ? incomplete : run;
@@ -69,19 +74,20 @@ export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,page
   });
 }
 
-async function reportCoverage() {
-  const research=process.argv.includes('--research');
+export async function reportCoverage(args:string[]) {
+  const research=args.includes('--research');
   const folders=loadModel('.');
   const {readAnnotations,researchReading}=await import('../extraction/historyRecovery');
   const overlay=research?await researchReading(folders,readAnnotations()):undefined;
-  const path = process.argv.slice(2).find(arg=>arg.startsWith('--ledger='))?.slice(9);
-  const log = readingLog(path ? JSON.parse(readFileSync(path,'utf8')) : {runs:[],intervals:[]});
+  const path = args.find(arg=>arg.startsWith('--ledger='))?.slice(9);
+  const log = loadLedger(path);
   const work = currentPlan();
   const excluded = readingDefinitions().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
   const {pages,missing,unmapped,...scope} = inventory();
-  const details = process.argv.includes('--details');
-  console.log(JSON.stringify({...coverage(work,confirmedRuns(work,log,pages,overlay?.folders??folders)),researchFindings:overlay?.added.size,excluded,pages:progress(pages,log.intervals),...(details && {pageIndex:pages}),...scope,
+  const details = args.includes('--details');
+  const runs = confirmedRuns(work,log,pages,overlay?.folders??folders);
+  const valid = new Set(runs.filter(r=>coverage([r],[r]).complete===1).map(r=>r.id));
+  const intervals = log.intervals.filter(i=>i.work && valid.has(i.work));
+  console.log(JSON.stringify({...coverage(work,runs),researchFindings:overlay?.added.size,excluded,pages:progress(pages,intervals),...(details && {pageIndex:pages}),...scope,
     missing:details?missing:missing.length,unmapped:details?unmapped:unmapped.length},null,2));
 }
-
-if (process.argv[1]?.endsWith('/coverage.ts')) void reportCoverage();

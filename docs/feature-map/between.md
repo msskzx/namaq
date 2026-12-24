@@ -1,10 +1,10 @@
-# بين عدة أشخاص
+# شبكة الصلات
 
 `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/between.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
-  me["بين عدة أشخاص"]
+  me["شبكة الصلات"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me

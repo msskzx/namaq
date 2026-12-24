@@ -1,8 +1,9 @@
 import { num } from './quran/arabicNumber';
+import { namesApart } from './quran/joinedNames';
 import { passage, type Passage } from './bookText';
 
 // see docs/plans/book-reader.md
-export type ReaderBookId = 'sadi' | 'kashshaf' | 'ukbari' | 'kirmani' | 'iskafi' | 'zubayr' | 'siyar' | 'itqan';
+export type ReaderBookId = 'sadi' | 'kashshaf' | 'ukbari' | 'kirmani' | 'iskafi' | 'zubayr' | 'siyar' | 'itqan' | 'gharib' | 'mufradat';
 export type BookEntry = { surah: number; from: number; to: number; text: string; head?: string };
 export type PageBreak = [number, number, number, number];
 export type Slice = { entry: number; from: number; to: number };
@@ -88,6 +89,11 @@ export function runsIn(text: string, from: number, to: number): { text: string; 
 export const entryLabel = (entry: Pick<BookEntry, 'from' | 'to'>, surahName: string) =>
   !entry.from ? surahName : `${surahName} ${entry.from === entry.to ? num(entry.from) : `${num(entry.from)}–${num(entry.to)}`}`;
 
+export const opensPassage = (book: ReaderBookId, entry: BookEntry, previous: BookEntry | undefined) =>
+  !previous || previous.surah !== entry.surah || (book !== 'gharib' && !(book === 'ukbari' && previous.from === entry.from));
+
+export const passageLabel = (book: ReaderBookId, entry: BookEntry, surahName: string) => (book === 'gharib' ? surahName : entryLabel(entry, surahName));
+
 export const entryAyah = (entry: Pick<BookEntry, 'surah' | 'from'>): string | null => (entry.surah ? `${entry.surah}:${entry.from || 1}` : null);
 
 export function pageOfPrinted(pages: BookPage[], part: number, page: number): number {
@@ -148,12 +154,16 @@ export function spotOnPage(entries: readonly BookEntry[], pages: readonly BookPa
 
 const MARKS = '[\\u064B-\\u065F\\u0670\\u0640\\u06D6-\\u06ED]*';
 const LETTERS: Record<string, string> = { 'ا': '[اأإآٱ]', 'أ': '[اأإآٱ]', 'إ': '[اأإآٱ]', 'آ': '[اأإآٱ]', 'ٱ': '[اأإآٱ]', 'ه': '[هة]', 'ة': '[هة]', 'ي': '[يى]', 'ى': '[يى]' };
+const WORD_BEGINS = `(?<=(?:^|[^ء-ي\\u064B-\\u065F\\u0670\\u0640])(?:[وفبلك]${MARKS})?)`;
 const escape = (c: string) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export function searchPattern(query: string): RegExp | null {
   const letters = [...query.replace(new RegExp(MARKS, 'g'), '').trim().replace(/\s+/g, ' ')];
   if (letters.filter(c => c !== ' ').length < 2) return null;
-  return new RegExp(`${letters.map(c => (c === ' ' ? '\\s+' : LETTERS[c] ?? escape(c))).join(MARKS)}${MARKS}`, 'g');
+  const written = (text: string) => `${[...text].map(c => (c === ' ' ? '\\s+' : LETTERS[c] ?? escape(c))).join(MARKS)}${MARKS}`;
+  const typed = letters.join('');
+  const apart = namesApart(typed);
+  return new RegExp(apart ? `${written(typed)}|${WORD_BEGINS}${written(apart)}` : written(typed), 'g');
 }
 
 export type BookHit = { page: number; entry: number; at: number; length: number; before: string; match: string; after: string };

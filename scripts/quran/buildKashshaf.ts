@@ -40,7 +40,7 @@ export function kashshafOutputs(): Outputs {
   const data: KashshafData = { source: { version: VERSION, book: 346, from: 'الموسوعة القرآنية https://quranpedia.net' }, entries };
   return {
     [`${OUT}/kashshaf.js`]: `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`,
-    [`${OUT}/kashshaf.d.ts`]: `// Generated next to this file by \`npm run quran:kashshaf\`.\nimport type { KashshafData } from '../../quran/kashshaf';\ndeclare const data: KashshafData;\nexport default data;\n`,
+    [`${OUT}/kashshaf.d.ts`]: `// Generated next to this file by \`npm run graph:build -- --artifact=quran:kashshaf\`.\nimport type { KashshafData } from '../../quran/kashshaf';\ndeclare const data: KashshafData;\nexport default data;\n`,
   };
 }
 

@@ -1,6 +1,6 @@
 {
  "battles:land": {
-  "command": "npm run battles:land",
+  "command": "npm run graph:build -- --artifact=battles:land",
   "pinned": {
    "natural-earth-land-50m": "e874b27a51d146452be360cafb3cc50c86001074a67d534113e6534682f9826b"
   },
@@ -10,7 +10,7 @@
   }
  },
  "hadith:bayquniyya": {
-  "command": "npm run hadith:bayquniyya",
+  "command": "npm run graph:build -- --artifact=hadith:bayquniyya",
   "pinned": {
    "turath-573": "28d6db745e28ff2b5d86f2ca447425ca8590147be4c977cf176123ffca032c66"
   },
@@ -22,7 +22,7 @@
   }
  },
  "quran:balagha-terms": {
-  "command": "npm run quran:balagha-terms",
+  "command": "npm run graph:build -- --artifact=quran:balagha-terms",
   "pinned": {
    "turath-11151": "80f9cd10c22d479048ababaf4c29e7e080e8ee3e39a692c8142839b66f2013a2",
    "turath-11728": "56e52b86c23a0d363a6e51d8fee677eec4f582ceb580e14d2beb8c851400d9f9"
@@ -32,12 +32,12 @@
    "shared/data/quran/itqanBalagha.js": "724af01d907a34c556167212b9f7e345f43ba5d49a6360f1ddc330f033bbb8c7"
   },
   "outputs": {
-   "shared/data/quran/balaghaTerms.d.ts": "92dcae0a65219a8006c707a025f1a9839b9c5712483bb788274c384ce329283e",
+   "shared/data/quran/balaghaTerms.d.ts": "1f2ae3bf2ede356b6ccbd993a34901272b313621b4bf999f138ad6c85a15977c",
    "shared/data/quran/balaghaTerms.js": "4a2e755573e18050b6557c4d63ededf1f9d34a36cda14c00d24b354e19da1a2d"
   }
  },
  "quran:compare-cards": {
-  "command": "npm run quran:compare-cards",
+  "command": "npm run graph:build -- --artifact=quran:compare-cards",
   "pinned": {
    "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
    "quran-qcf4-1.1.0": "59ebe0b551f4948d4143970d88abd1dc05339a766ce76ea669455196efdd1207"
@@ -62,22 +62,25 @@
   }
  },
  "quran:gharib": {
-  "command": "npm run quran:gharib",
+  "command": "npm run graph:build -- --artifact=quran:gharib",
   "pinned": {
    "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
    "quran-qcf4-1.1.0": "59ebe0b551f4948d4143970d88abd1dc05339a766ce76ea669455196efdd1207",
-   "turath-23636": "35d8257c65e9e5fcaf975f7bbdbebf36a3ff2227f5e5d4e9610fe0e0121dc296"
+   "turath-23636": "35d8257c65e9e5fcaf975f7bbdbebf36a3ff2227f5e5d4e9610fe0e0121dc296",
+   "turath-3259": "80470a2c1cc8a81fd6d30379ef6901635c3c3c5b399c0b0ebb87675f1159c749"
   },
   "files": {
-   "data/quran/quranic-corpus-morphology-0.4.txt": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46"
+   "data/quran/quranic-corpus-morphology-0.4.txt": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46",
+   "scripts/quran/meaningReview.json": "a57ffbe79092b3591016ce6f9055e0db2485d689f0d608fc8b93070025d2b53c"
   },
   "outputs": {
-   "shared/data/quran/mufradat.d.ts": "238488c2dddce34384df4c344f232c371a9045f4101193f6cc658c6207e09968",
-   "shared/data/quran/mufradat.js": "491993ae33361d36c0e2dd4040dae4754d75bcf1e302417075cf8836aee1abc0"
+   "shared/data/quran/meaningBooks.json": "66a0c84560813254f7aea1cd0f270da98353f1d767a0b6fbcc688bb6dc34b021",
+   "shared/data/quran/mufradat.d.ts": "3a6d2140e0c00d2ca0df968aa6add1cd08e1358f830836bd14b1381b4dd6ae67",
+   "shared/data/quran/mufradat.js": "fc98798b8a66ed064f2347efd206d9cdf9ce0376fd3629f7c68d74809ac61742"
   }
  },
  "quran:itqan-balagha": {
-  "command": "npm run quran:itqan-balagha",
+  "command": "npm run graph:build -- --artifact=quran:itqan-balagha",
   "pinned": {
    "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
    "quran-qcf4-1.1.0": "59ebe0b551f4948d4143970d88abd1dc05339a766ce76ea669455196efdd1207",
@@ -85,12 +88,12 @@
   },
   "files": {},
   "outputs": {
-   "shared/data/quran/itqanBalagha.d.ts": "1ee3174ea1b5f8acbd4c921e882bdd14bb6006dc5f6e5cfb8691d305edc279d8",
+   "shared/data/quran/itqanBalagha.d.ts": "80c969e034a655e976cdc006655e07b8d529da7688a8e68b0aa36c50b49f83a3",
    "shared/data/quran/itqanBalagha.js": "724af01d907a34c556167212b9f7e345f43ba5d49a6360f1ddc330f033bbb8c7"
   }
  },
  "quran:kashshaf": {
-  "command": "npm run quran:kashshaf",
+  "command": "npm run graph:build -- --artifact=quran:kashshaf",
   "pinned": {
    "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
    "quran-qcf4-1.1.0": "59ebe0b551f4948d4143970d88abd1dc05339a766ce76ea669455196efdd1207",
@@ -101,12 +104,12 @@
    "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696"
   },
   "outputs": {
-   "shared/data/quran/kashshaf.d.ts": "01a313bebc0749f75e41d515ee2b46f4596fc75c5b606482669f9a7daf8d089e",
+   "shared/data/quran/kashshaf.d.ts": "60ac61dcb4ae68851e978ff5d9c7aa056ba1b24d449c163276b8bab73777b254",
    "shared/data/quran/kashshaf.js": "9fd430194ce1e4e652a6b7fc55d140c316df5312315459812981a8cac70bc992"
   }
  },
  "quran:mutashabih-answers": {
-  "command": "npm run quran:mutashabih-answers",
+  "command": "npm run graph:build -- --artifact=quran:mutashabih-answers",
   "pinned": {},
   "files": {
    "shared/data/quran/mutashabihIskafi.js": "2027d5c1b2da445a94ceda63e0fde1a4d85e3cd8976f1c4c7219ce98d961abfa",
@@ -115,12 +118,12 @@
    "shared/quran/mutashabih/evidence.json": "2d255966603dab27723da555e870c0a8fe3e536cb5e305a721fd76dfbc6f0bea"
   },
   "outputs": {
-   "shared/data/quran/mutashabihAnswers.d.ts": "0048c731e9a3b9438dcdb24474ccdb28b103f8acfdf08595060f23eba25ab68b",
+   "shared/data/quran/mutashabihAnswers.d.ts": "8c154c39c0cd9d710135d6edec782b8b0ce97e7b89cdbb1a616654cb6fc7b240",
    "shared/data/quran/mutashabihAnswers.js": "5d1c279c45b31bab54b55b3bbee7a451481f6afdd26fc7ac3930be6fda4ac93c"
   }
  },
  "quran:mutashabih-books": {
-  "command": "npm run quran:mutashabih-books",
+  "command": "npm run graph:build -- --artifact=quran:mutashabih-books",
   "pinned": {
    "turath-1340": "fa4e85be5a16f073b1131e6ed3ae7d6b3fca0b60483e2cddf829f5194c727628",
    "turath-1419": "da6eac6d6c79ac3e19ff3005e2fe9564e2ffacba6edcf775cb81797a620e11ce",
@@ -130,16 +133,16 @@
    "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696"
   },
   "outputs": {
-   "shared/data/quran/mutashabihIskafi.d.ts": "aa8ccde67cfd3da6b8acae26decad880b4fbbd2b88529b57a55df54fb569a6a4",
+   "shared/data/quran/mutashabihIskafi.d.ts": "58ed327ddae95aebcee65974c06a46999fd480cbe5cc8d204e38f80e75f05ad0",
    "shared/data/quran/mutashabihIskafi.js": "2027d5c1b2da445a94ceda63e0fde1a4d85e3cd8976f1c4c7219ce98d961abfa",
-   "shared/data/quran/mutashabihKirmani.d.ts": "aa8ccde67cfd3da6b8acae26decad880b4fbbd2b88529b57a55df54fb569a6a4",
+   "shared/data/quran/mutashabihKirmani.d.ts": "58ed327ddae95aebcee65974c06a46999fd480cbe5cc8d204e38f80e75f05ad0",
    "shared/data/quran/mutashabihKirmani.js": "69924a12412f4e216215605908e03ea059406f7febac33fbd080eecf5a215d7a",
-   "shared/data/quran/mutashabihZubayr.d.ts": "aa8ccde67cfd3da6b8acae26decad880b4fbbd2b88529b57a55df54fb569a6a4",
+   "shared/data/quran/mutashabihZubayr.d.ts": "58ed327ddae95aebcee65974c06a46999fd480cbe5cc8d204e38f80e75f05ad0",
    "shared/data/quran/mutashabihZubayr.js": "986ebc953d8dc9186ca0a49e50d4125508d576451d46e5156909aaf971d7c2ce"
   }
  },
  "quran:mutashabih-quotes": {
-  "command": "npm run quran:mutashabih-quotes",
+  "command": "npm run graph:build -- --artifact=quran:mutashabih-quotes",
   "pinned": {
    "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
    "quran-qcf4-1.1.0": "59ebe0b551f4948d4143970d88abd1dc05339a766ce76ea669455196efdd1207"
@@ -154,12 +157,12 @@
    "shared/quran/mutashabih/evidence.json": "2d255966603dab27723da555e870c0a8fe3e536cb5e305a721fd76dfbc6f0bea"
   },
   "outputs": {
-   "shared/data/quran/mutashabihQuotes.d.ts": "41a962c8d07adea772fdf8fb1b5c693489f44729b26a4d340a669aa3d4d43a81",
+   "shared/data/quran/mutashabihQuotes.d.ts": "4dde98b3ab50fc04089804e50ae02b3093e949868e34137fe749ad5647e6bc69",
    "shared/data/quran/mutashabihQuotes.js": "6b51c4316cb0622e74f993f5a7e5086c56fe242d556dd560c37df02dc512cd0a"
   }
  },
  "quran:topics": {
-  "command": "npm run quran:topics",
+  "command": "npm run graph:build -- --artifact=quran:topics",
   "pinned": {
    "quranpedia-surahs": "d704ac8d1db81ea2a9cfd42d9ea6c8bc78ac8e59cdb6f3390b237bff396fd61b"
   },
