@@ -1,5 +1,5 @@
 import { num } from './arabicNumber';
-import { holdsTyped } from './joinedNames';
+import { nameSearch } from '../search/names';
 import { ITQAN_BOOK, ITQAN_EDITION, itqanInBook, itqanPage, itqanPassage, type ItqanData } from './itqanBalagha';
 import { closingOf, openingOf, passage, piecesOf, type BookPiece, type Hidden, type Passage } from '../bookText';
 import type { QuizSource } from '../quiz/sources';
@@ -118,9 +118,7 @@ export function termsByChapter(data: BalaghaTermsData): [number, BalaghaTerm[]][
   return [...chapters];
 }
 
-export const searchTerms = (data: BalaghaTermsData, query: string) => {
-  const plain = plainName(query).trim();
-  return plain ? data.terms.filter(term => holdsTyped(plainName(term.name), plain)) : data.terms;
-};
+const termsNamed = nameSearch<BalaghaTerm>(({ name }) => [name]);
+export const searchTerms = (data: BalaghaTermsData, query: string) => termsNamed(data.terms, query);
 
 export const termNamed = (data: BalaghaTermsData, name: string) => data.terms.find(term => term.name === name || plainName(term.name) === plainName(name));

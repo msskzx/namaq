@@ -1,0 +1,156 @@
+{
+ "id": "naba",
+ "surah": 78,
+ "pages": [
+  {
+   "from": 6,
+   "to": 6,
+   "start": 2.5,
+   "stop": 9.72,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 6,
+     "word": 3,
+     "phrase": "مِهَٰدٗا",
+     "meaning": "فِراشًا"
+    }
+   ]
+  },
+  {
+   "from": 7,
+   "to": 7,
+   "start": 9.72,
+   "stop": 16.43,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 7,
+     "word": 1,
+     "phrase": "أَوۡتَادٗا",
+     "meaning": "أوتادًا للأرض"
+    }
+   ]
+  },
+  {
+   "from": 8,
+   "to": 8,
+   "start": 16.43,
+   "stop": 22.87,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 8,
+     "word": 1,
+     "phrase": "أَزۡوَٰجٗا",
+     "meaning": "أصنافًا وأضدادًا"
+    }
+   ]
+  },
+  {
+   "from": 9,
+   "to": 9,
+   "start": 22.87,
+   "stop": 30.39,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 9,
+     "word": 2,
+     "phrase": "سُبَاتٗا",
+     "meaning": "راحةً لأبدانكم"
+    }
+   ]
+  },
+  {
+   "from": 10,
+   "to": 10,
+   "start": 30.39,
+   "stop": 37.64,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 10,
+     "word": 2,
+     "phrase": "لِبَاسٗا",
+     "meaning": "سِترًا لكم"
+    }
+   ]
+  },
+  {
+   "from": 11,
+   "to": 11,
+   "start": 37.64,
+   "stop": 43.63,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 12,
+   "to": 12,
+   "start": 43.63,
+   "stop": 50.43,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 13,
+   "to": 13,
+   "start": 50.43,
+   "stop": 57.65,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 13,
+     "word": 2,
+     "phrase": "وَهَّاجٗا",
+     "meaning": "وَقَّادًا"
+    }
+   ]
+  },
+  {
+   "from": 14,
+   "to": 14,
+   "start": 57.65,
+   "stop": 68.53,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 14,
+     "word": 2,
+     "phrase": "ٱلۡمُعۡصِرَٰتِ",
+     "meaning": "السحابَ"
+    },
+    {
+     "ayah": 14,
+     "word": 4,
+     "phrase": "ثَجَّاجٗا",
+     "meaning": "سَيَّالا"
+    }
+   ]
+  },
+  {
+   "from": 15,
+   "to": 15,
+   "start": 68.53,
+   "stop": 74.25,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 16,
+   "to": 16,
+   "start": 74.25,
+   "stop": 82.05,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 16,
+     "word": 1,
+     "phrase": "أَلۡفَافًا",
+     "meaning": "مُلْتَفَّةً"
+    }
+   ]
+  }
+ ]
+}

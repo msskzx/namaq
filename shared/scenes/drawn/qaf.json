@@ -1,0 +1,81 @@
+{
+ "id": "qaf",
+ "surah": 50,
+ "pages": [
+  {
+   "from": 6,
+   "to": 6,
+   "start": 2.5,
+   "stop": 19.17,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 6,
+     "word": 11,
+     "phrase": "فُرُوجٖ",
+     "meaning": "صدوع"
+    }
+   ]
+  },
+  {
+   "from": 7,
+   "to": 7,
+   "start": 19.17,
+   "stop": 36.2,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 7,
+     "word": 9,
+     "phrase": "زَوۡجِۭ بَهِيجٖ",
+     "meaning": "جنسٍ حسن يُبْتَهج به"
+    }
+   ]
+  },
+  {
+   "from": 8,
+   "to": 8,
+   "start": 36.2,
+   "stop": 42.5,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 9,
+   "to": 9,
+   "start": 43.5,
+   "stop": 55.51,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 10,
+   "to": 10,
+   "start": 56.51,
+   "stop": 66.48,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 10,
+     "word": 1,
+     "phrase": "بَاسِقَٰتٖ",
+     "meaning": "طوالا"
+    },
+    {
+     "ayah": 10,
+     "word": 4,
+     "phrase": "نَّضِيدٞ",
+     "meaning": "منضودٌ: بعضُه فوق بعض"
+    }
+   ]
+  },
+  {
+   "from": 11,
+   "to": 11,
+   "start": 67.48,
+   "stop": 80.17,
+   "darkInk": false,
+   "meanings": []
+  }
+ ]
+}

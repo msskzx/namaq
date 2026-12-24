@@ -4,6 +4,10 @@ export type Moment = { grown: number; length: number; clock: number; wind: numbe
 export type Pen = {
   layer: (name: string, alpha?: number, dx?: number, dy?: number, tint?: Tint) => void;
   within: (cx: number, cy: number, sx: number, sy: number, skew: number, paint: () => void) => void;
+  turned: (cx: number, cy: number, angle: number, size: number, paint: () => void) => void;
+  clipped: (points: readonly number[], paint: () => void) => void;
+  shape: (points: readonly number[], colour: Rgb, alpha: number) => void;
+  ring: (cx: number, cy: number, rx: number, ry: number, width: number, colour: Rgb, alpha: number) => void;
   glow: (cx: number, cy: number, radius: number, colours: readonly Rgb[], alphas: readonly number[], stops: readonly number[]) => void;
   shade: (top: number, height: number, from: Rgb, to: Rgb, alphaFrom: number, alphaTo: number) => void;
   dot: (x: number, y: number, radius: number, colour: Rgb, alpha: number) => void;
@@ -36,6 +40,25 @@ export function seeded(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+export function dimmed(pen: Pen, colour: Rgb, strength: number) {
+  'worklet';
+  pen.shade(0, 594, colour, colour, 0.72 * strength, 0.56 * strength);
+  pen.shade(594, 270, colour, colour, 0.56 * strength, 0.24 * strength);
+  pen.shade(864, 216, colour, colour, 0.24 * strength, 0);
+  pen.shade(1450, 470, colour, colour, 0, 0.5 * strength);
+}
+
+export function ridge(x0: number, x1: number, base: number, amp: number, seed: number, step = 26): number[] {
+  const random = seeded(seed), points: number[] = [];
+  const phase = [random() * 9, random() * 9, random() * 9, random() * 9];
+  for (let x = x0; x <= x1 + step; x += step * (0.55 + random() * 0.9)) {
+    const u = x * 4e-3;
+    const y = Math.sin(u * 1.1 + phase[0]) * 0.42 + Math.sin(u * 2.7 + phase[1]) * 0.26 + Math.sin(u * 6.1 + phase[2]) * 0.16 + (random() - 0.5) * 0.34;
+    points.push(x, base - amp * (y * 0.5 + 0.5));
+  }
+  return points;
 }
 
 type Matrix = number[];

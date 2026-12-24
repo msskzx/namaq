@@ -8,7 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION, gharibPage } from '@shared/quran/gharib';
-import { drawnName, drawnRange, pageKeys, pageName, type DrawnPage, type DrawnScene as Scene } from '@shared/scenes/drawn';
+import { drawnName, drawnRange, pageAyat, pageKeys, pageNames, type DrawnPage, type DrawnScene as Scene } from '@shared/scenes/drawn';
 import { drawnMeanings, type PlacedMeaning } from '@shared/scenes/drawn/meanings';
 import { LIVE_SHOTS } from '@shared/scenes/live';
 import { brushed, gust } from '@shared/scenes/live/growth';
@@ -18,6 +18,7 @@ import Card, { useInsideCard } from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
 import Preserved from '@/ui/Preserved';
+import Shade from '@/ui/Shade';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import StepDots from '@/ui/StepDots';
 import TapRow from '@/ui/TapRow';
@@ -64,7 +65,7 @@ function Meaning({ meaning, page, onOpen }: { meaning: PlacedMeaning; page: Draw
   const ink = page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark;
   return (
     <TapRow onPress={onOpen} hint="يفتح معنى الكلمة وتفسير الآية"
-      style={{ flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 10 }}>
+      style={{ flexWrap: 'wrap', alignItems: 'center', columnGap: 10 }}>
       <QuranWord look={{ color: page.darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft }}>{meaning.phrase}</QuranWord>
       <Preserved passage={meaning.says} quran={ink} selectable={false} style={{ color: ink, fontSize: 20, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
     </TapRow>
@@ -73,21 +74,26 @@ function Meaning({ meaning, page, onOpen }: { meaning: PlacedMeaning; page: Draw
 
 function PageWords({ scene, page, last, onOpen }: { scene: Scene; page: DrawnPage; last: boolean; onOpen: (at: AyahSheetOpen) => void }) {
   const keys = pageKeys(scene, page);
+  const soft = page.darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft;
+  const ground = page.darkInk ? DRAWN_ART.boxOnLight : DRAWN_ART.boxOnDark;
   const [mushaf, ...books] = last ? drawnSourceList(scene) : [];
   return (
-    <View style={{ gap: 14 }}>
+    <View style={{ gap: 22 }}>
       <AyahFlow menu={keys} color={page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark} center zoom={ZOOM} style={{ alignSelf: 'stretch' }}>
-        {keys.flatMap(key => [
-          ...ayahMushafWords(key).map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: i }}>{`${word} `}</AyahWords>),
-          <AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>,
+        {pageAyat(scene, page).flatMap(({ key, skip, until, ends }) => [
+          ...ayahMushafWords(key).slice(skip, until).map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: skip + i }}>{`${word} `}</AyahWords>),
+          ...(ends ? [<AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>] : []),
         ])}
       </AyahFlow>
-      <View>
-        {drawnMeanings(scene, page).map(meaning => (
-          <Meaning key={`${meaning.key}/${meaning.word}`} meaning={meaning} page={page} onOpen={() => onOpen({ key: meaning.key, part: 'meaning', word: meaning.word })} />
-        ))}
-      </View>
-      {last ? <SourceLine sources={[...books, mushaf]} palette={page.darkInk ? light : dark} /> : null}
+      {page.meanings.length ? (
+        <Shade fill={ground} edge={soft} style={{ gap: 0, paddingBottom: 4 }}>
+          <Text style={{ color: soft, fontSize: 14, textAlign: 'right' }}>معاني الكلمات</Text>
+          {drawnMeanings(scene, page).map(meaning => (
+            <Meaning key={`${meaning.key}/${meaning.word}`} meaning={meaning} page={page} onOpen={() => onOpen({ key: meaning.key, part: 'meaning', word: meaning.word })} />
+          ))}
+        </Shade>
+      ) : null}
+      {last ? <Shade fill={ground} style={{ paddingVertical: 4 }}><SourceLine sources={[...books, mushaf]} palette={page.darkInk ? light : dark} /></Shade> : null}
     </View>
   );
 }
@@ -132,10 +138,11 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
     if (now !== before) scheduleOnRN(setPage, now);
   });
   const name = drawnName(scene);
+  const names = pageNames(scene);
   const palette = pages[page].darkInk ? light : dark;
   return (
     <ForcePalette value={palette}>
-      <View style={{ flex: 1, backgroundColor: DRAWN_ART.black }} accessibilityLabel={`${name}: ${pageName(pages[page])}`}>
+      <View style={{ flex: 1, backgroundColor: DRAWN_ART.black }} accessibilityLabel={`${name}: ${names[page]}`}>
         <Image source={assets.stills[page]} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" accessible={false} />
         {still ? null : <DrawnArt assets={assets} shots={shots} at={at} page={page} width={width} height={height} brush={brush} />}
         {still ? null : <Sounding scene={scene} page={page} />}
@@ -143,7 +150,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
           snapToOffsets={pages.map((_, i) => i * height)} snapToEnd={false}
           onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }}>
           {pages.map((each, i) => (
-            <Pinned key={each.from} index={i} last={last} here={i === page} scroll={scroll} height={height}>
+            <Pinned key={names[i]} index={i} last={last} here={i === page} scroll={scroll} height={height}>
               {still ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} />}
               <View style={{ paddingTop: insets.top + BAR, paddingHorizontal: SIDE }}>
                 <PageWords scene={scene} page={each} last={i === last} onOpen={setSheet} />
@@ -159,7 +166,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
           <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${name}`} onPress={() => shareDrawn(scene, palette)} />
         </View>
         <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
-          <StepDots column names={pages.map(pageName)} at={page} onPick={k => ref.current?.scrollTo({ y: k * height, animated: !still })}
+          <StepDots column names={names} at={page} onPick={k => ref.current?.scrollTo({ y: k * height, animated: !still })}
             palette={{ ...palette, highlight: pages[page].darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft }} />
         </View>
         <AyahSheet open={sheet} onClose={() => setSheet(null)} palette={dark} />

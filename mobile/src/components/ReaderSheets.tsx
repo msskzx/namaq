@@ -35,6 +35,7 @@ const SURAH_ROW = 44;
 type Row =
   | { kind: 'juz'; juz: number; page: number; key: string }
   | { kind: 'surah'; number: number; name: string; from: number; page: number }
+  | { kind: 'count'; count: number }
   | { kind: 'ayah'; key: string; page: number; words: string[]; from: number; to: number };
 
 export function IndexSheet({ open, onClose, onJump, palette, page, recite, query: asked }: {
@@ -64,9 +65,8 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
         ...entries.map(entry => ({ kind: 'surah', number: entry.surah.number, name: name(entry.surah), from: entry.from, page: entry.page }) as Row),
       ];
     });
-    const surahFound = list.length > 0;
-    const ayat = !surahFound && found ? found.hits.map(hit => ({ kind: 'ayah', key: hit.key, page: pageOfAyah(hit.key) ?? hit.page, words: hit.words, from: hit.from, to: hit.to }) as Row) : [];
-    return [...ayat, ...list];
+    if (!found?.hits.length) return list;
+    return [...list, { kind: 'count', count: found.total }, ...found.hits.map((hit): Row => ({ kind: 'ayah', key: hit.key, page: pageOfAyah(hit.key) ?? hit.page, words: hit.words, from: hit.from, to: hit.to }))];
   }, [groups, query, reference, found]);
 
   const plain = !rows.some(row => row.kind === 'ayah');
@@ -75,10 +75,10 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
     rows.forEach((row, index) => { if (row.kind === 'surah' && row.page <= page) at = index; });
     return at;
   }, [rows, page]);
-  const offsets = useMemo(() => {
-    let y = 0;
-    return rows.map(row => { const at = y; y += row.kind === 'juz' ? JUZ_ROW : SURAH_ROW; return at; });
-  }, [rows]);
+  const offsets = useMemo(() => rows.reduce<number[]>((tops, row) => {
+    tops.push(tops[tops.length - 1] + (row.kind === 'juz' ? JUZ_ROW : SURAH_ROW));
+    return tops;
+  }, [0]), [rows]);
   const start = plain && !query.trim() && here > 0 ? Math.max(0, here - 2) : 0;
 
   const fasila = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas).quran;
@@ -102,9 +102,8 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
           </Pressable>
         )}
         {query.trim() && rows.length === 0 && (!words || found) && <Empty text="لا توجد سورة ولا آية بهذا النص." palette={palette} />}
-        {rows[0]?.kind === 'ayah' && <Text style={{ color: palette.muted, fontSize: 14 }}>{ayatCount(rows.length)}</Text>}
       </View>
-      <FlatList data={rows} keyExtractor={row => (row.kind === 'juz' ? `j${row.juz}` : row.kind === 'surah' ? `s${row.number}-${row.from}` : `a${row.key}`)}
+      <FlatList data={rows} keyExtractor={row => (row.kind === 'count' ? row.kind : row.kind === 'juz' ? `j${row.juz}` : row.kind === 'surah' ? `s${row.number}-${row.from}` : `a${row.key}`)}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={30} style={{ flex: 1 }}
         initialScrollIndex={start || undefined}
         getItemLayout={plain ? (_, index) => ({ length: rows[index]?.kind === 'juz' ? JUZ_ROW : SURAH_ROW, offset: offsets[index] ?? 0, index }) : undefined}
@@ -128,6 +127,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
             </Pressable>
             );
           }
+          if (row.kind === 'count') return <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 14, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 }}>{ayatCount(row.count)}</Text>;
           const [surah, ayah] = row.key.split(':').map(Number);
           return (
             <Pressable onPress={() => go({ page: row.page, key: row.key, mark: true })} accessibilityRole="link"

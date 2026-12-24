@@ -38,7 +38,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `CaliphScene` | رجوع | [مشاهد](scenes.md) | [components/CaliphScene.tsx:108](../../mobile/src/components/CaliphScene.tsx#L108) |
 | `DarkSea` | رجوع | [مشاهد](scenes.md) | [components/DarkSea.tsx:221](../../mobile/src/components/DarkSea.tsx#L221) |
-| `DrawnScene` | رجوع | [مشاهد](scenes.md) | [components/DrawnScene.tsx:155](../../mobile/src/components/DrawnScene.tsx#L155) |
+| `DrawnScene` | رجوع | [مشاهد](scenes.md) | [components/DrawnScene.tsx:162](../../mobile/src/components/DrawnScene.tsx#L162) |
 | `RahmanScene` | رجوع | [مشاهد](scenes.md) | [components/RahmanScene.tsx:189](../../mobile/src/components/RahmanScene.tsx#L189) |
 | `UmarScene` | رجوع | [مشاهد](scenes.md) | [components/UmarScene.tsx:300](../../mobile/src/components/UmarScene.tsx#L300) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |

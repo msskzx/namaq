@@ -28,7 +28,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `waqiah` | al-Waqi'ah 57 to 74 | watercolour |
 | `qalam` | al-Qalam 17 to 33 | flat colour |
 | `qaf` | Qaf 6 to 11 | wool felt |
-| `hashr` | al-Hashr 21 | batik |
+| `hashr` | al-Hashr 21 | poster |
 | `naba` | al-Naba 6 to 16 | gouache |
 | `adiyat` | al-'Adiyat 1 to 8 | scratchboard |
 | `qamar` | al-Qamar 11 to 15 | inlaid wood |
@@ -53,7 +53,8 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 - `styles/` has one file per drawing style. A style knows nothing of any story.
 - `<story>/story.js` has the pictures (`SCENES`), and says when each one shows and how it moves (`STORY`).
 - `<story>/text.js` has the pages of text. For a hadith, `pages.py` cuts it from the printed text at the first words listed in `cuts.txt`, and stops if the joined pages differ from the print. `python3 pages.py <book.json> <page indexes> <first words> <story>/cuts.txt <out.js>` reads a JSON list of printed pages, each with its `text`.
-- `MEANINGS` in an ayat `text.js` gives word meanings for a page, shown under the ayah after its words. Each word is copied from its page. Each meaning is copied from «تفسير غريب القرآن» of Ibn Qutaybah, or from al-Raghib's «المفردات» in `hashr`, and the last page names the book. For some words he adds a second view that the page leaves out: `adiyat` 1, `qalam` 25, `naba` 14, `waqiah` 65 and `mahd` 13.
+- `MEANINGS` in an ayat `text.js` gives word meanings for a page, shown under the ayah after its words. Each word is copied from its page. Each meaning is copied from «تفسير غريب القرآن» of Ibn Qutaybah, or from al-Raghib's «المفردات» in `hashr`, and the last page names the book. For some words he adds a second view that the page leaves out: `adiyat` 1, `qalam` 20 and 25, `naba` 14, `waqiah` 65 and `mahd` 13.
+- The meanings stand in a box of their own under the ayah, headed «معاني الكلمات», with its own ground and edge, so that nobody reads them as part of the ayah (owner, 2026-12-24). The app draws the same box.
 - `<story>/sound.py` makes the sound with `sndlib.py`. There are no recordings, no recitation and no music.
 - `film.js` draws the title, the words and the closing frame, and works out the timing. The closing frame is the app's own (`shared/video/recorder.ts`).
 
@@ -61,13 +62,17 @@ There are two clocks. Every page stays long enough to be read aloud (`READ` in `
 
 ## The app's scenes
 
-A scene in «مشاهد» draws the picture live on the phone, so it follows the reader's finger. `waqiah` is the first story made for it. Its `story.js` has only the painted layers (`LAYERS`). How they move is in `shared/scenes/live/waqiah.ts`, which the video and the app both run. Each has its own pen (`pen.js` here on a canvas, `mobile/src/components/scenes/drawnPen.ts` in the app with Skia), with the same few actions, listed in `shared/scenes/live/pen.ts`.
+A scene in «مشاهد» draws the picture live on the phone, so it follows the reader's finger. The ayat stories are made for it, all but `qamar` so far. Their `story.js` has only the painted layers (`LAYERS`). How they move is in `shared/scenes/live/<story>.ts`, which the video and the app both run. Each has its own pen (`pen.js` here on a canvas, `mobile/src/components/scenes/drawnPen.ts` in the app with Skia), with the same few actions, listed in `shared/scenes/live/pen.ts`.
 
 A frame gets two clocks. `grown` is how far the page's picture has come, which the finger moves back and forth. `clock` never stops, and moves the wind, the rain and the fire. In a video both are the video's time.
 
+`overPages` (`shared/scenes/live/shots.ts`) spreads one picture over several pages. `grown` then goes on from page to page, and `since` says how far one thing has come since its page began. Dragging to the next page moves the same picture on, without a fade.
+
 `./scene.sh waqiah 3` prepares the app's files, with page 3 as the cover. It packs the layers of each page into one sheet, without their empty edges, and writes the sheets, the last frame of every page and the sound to `mobile/assets/scenes/`. It writes the list of those files and the place of every layer to `mobile/src/components/scenes/drawn/`, and the pages, their sound times and the word meanings to `shared/scenes/drawn/<story>.json`. Never edit those by hand. It keeps a sound file that is already there; delete the file to make it again. A new scene is then added to `DRAWN_SCENES` in `shared/scenes/drawn/index.ts`, `LIVE_SHOTS` in `shared/scenes/live/index.ts` and `DRAWN_ASSETS` in `mobile/src/components/scenes/drawn/index.ts`. The app draws the words itself, from its own mushaf and its own copy of the book.
 
-The app holds the sheets of the page being read and its two neighbours only, up to 51 MB for `waqiah` by their pixel sizes. The whole of `waqiah` is 3.3 MB on disk with its sound.
+A page usually ends with an ayah number. One that does not is carried on by the next page, and `describe.mjs` writes at which word the ayah is cut (`until`, then `skip`).
+
+The app holds the sheets of the page being read and its two neighbours only, at most 51 MB by their pixel sizes. A layer that fills the canvas is packed at half size, and the rest at three quarters. So cut a sky to the canvas, and cut land that the next strip hides, both with `seenIn` (`pen.js`). A scene is 2 to 4 MB on disk with its sound.
 
 ## Rules
 
@@ -78,7 +83,7 @@ The app holds the sheets of the page being read and its two neighbours only, up 
 - Al-Hashr 21 says «لو», so its mountain splits only on the first page and stands whole on the second. No picture shows the seven heavens of al-Naba 12, only the open sky.
 - Al-'Adiyat 6 is drawn as barren ground because Ibn Qutaybah explains «الأرض الكنود» as ground that grows nothing. The last four ayat of al-Shams 1 to 10, on the soul, keep the same calm picture and add no symbol.
 - `river` shows five skies for the five prayers, and only Zuhr and 'Asr have a sun above the horizon.
-- `duha` and `inshiqaq` keep stars away from the ayah, where a small dot reads as a mark on a letter.
+- Stars stay away from the ayah, where a small dot reads as a mark on a letter. A live scene filters its stars with `clearOfWords` (`shared/scenes/live/shots.ts`), since the words reach further to the sides in the app than in the video.
 - A page may explain fewer words than the book's headword, as `maeen` does with «غَوۡرٗا» from «أَصْبَحَ مَاؤُكُمْ غَوْرًا», but it never splits a word from what changes its meaning. «وَمَا قَلَىٰ» is explained as «ما أبْغَضك», and dropping «ما» from either side reverses it. The test doesn't compare meanings with the book, so read each one beside it before filming.
 - `farsh` doesn't show the sky growing at al-Dhariyat 47, because Ibn Qutaybah explains «لموسعون» as «قادرون». Its sweet dates and sour lemons at 49 come from his «وحلْوًا وحامضًا».
 - `mahd` shows only the ship for al-Zukhruf 12, since no animals are drawn.

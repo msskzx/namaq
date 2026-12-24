@@ -4,6 +4,7 @@ import { useIsFocused } from 'expo-router';
 import { useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { calm, grow, shown } from '@shared/scenes/live/growth';
 import type { Shot } from '@shared/scenes/live';
+import { lerp } from '@shared/scenes/live/pen';
 import { useAppActive } from '@/lib/hooks/useAppActive';
 import { useFrames } from '@/lib/hooks/useFrames';
 import { useSceneSheet } from '@/lib/hooks/useSceneSheet';
@@ -33,7 +34,8 @@ export default function DrawnSkia({ assets, shots, at, page, width, height, brus
     const { [name]: _, ...rest } = before;
     return image ? { ...rest, [name]: image } : rest;
   }), []);
-  const wanted = [...new Set([PAPER, ...shots.slice(Math.max(0, page - 1), page + 2).flatMap(shot => shot.sheets)])];
+  const grainy = PAPER in assets.sheets;
+  const wanted = [...new Set([...(grainy ? [PAPER] : []), ...shots.slice(Math.max(0, page - 1), page + 2).flatMap(shot => shot.sheets)])];
   const lengths = shots.map(shot => shot.length);
   useFrames(now => {
     'worklet';
@@ -49,22 +51,32 @@ export default function DrawnSkia({ assets, shots, at, page, width, height, brus
   const picture = useDerivedValue(() => createPicture(canvas => {
     'worklet';
     const paper = sheets[PAPER];
-    if (!paper) return;
+    if (grainy && !paper) return;
     overWhole(canvas, width, height);
-    const here = at.get();
-    for (let i = Math.max(0, Math.floor(here)); i < Math.min(shots.length, Math.floor(here) + 2); i++) {
-      const { frame, length, sheets: own } = shots[i];
-      const alpha = shown(here, i);
-      if (alpha <= 0 || !own.every(name => sheets[name])) continue;
-      if (alpha < 1) {
-        const veil = Skia.Paint();
-        veil.setAlphaf(alpha);
-        canvas.saveLayer(veil);
-      }
-      frame(drawnPen(canvas, sheets, assets.places[i]), { grown: grown.get()[i], length, clock: clock.get(), wind: wind.get() });
-      grainOver(canvas, paper);
-      if (alpha < 1) canvas.restore();
+    const here = at.get(), first = Math.max(0, Math.min(shots.length - 1, Math.floor(here))), next = first + 1;
+    const alpha = next < shots.length ? shown(here, next) : 0;
+    const draw = (i: number, now: number) => {
+      'worklet';
+      const { frame, length, sheets: own, picture: of } = shots[i];
+      if (!own.every(name => sheets[name])) return;
+      frame(drawnPen(canvas, sheets, assets.places[of]), { grown: now, length, clock: clock.get(), wind: wind.get() });
+      if (grainy) grainOver(canvas, paper);
+    };
+    const reached = (i: number) => {
+      'worklet';
+      return shots[i].begin + grown.get()[i];
+    };
+    if (alpha > 0 && shots[first].picture === shots[next].picture) {
+      draw(next, lerp(reached(first), reached(next), alpha));
+      return;
     }
+    draw(first, reached(first));
+    if (alpha <= 0) return;
+    const veil = Skia.Paint();
+    veil.setAlphaf(alpha);
+    canvas.saveLayer(veil);
+    draw(next, reached(next));
+    canvas.restore();
   }, { width, height }));
   return (
     <>
