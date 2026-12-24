@@ -393,7 +393,7 @@ test.describe('branches', () => {
     // Measured once the fonts are in, so a late font's width is not taken for a move.
     await page.evaluate(() => document.fonts.ready);
     const before = await save.boundingBox();
-    await page.getByRole('button', { name: `سورة ${S(15)}` }).click();
+    await page.getByRole('button', { name: `سورة ${S(15)}`, exact: true }).click();
     await expect(page.getByRole('button', { name: `قارن ${S(15)} ٤٥` })).toBeVisible();
     // In place to the pixel: the lit path's text can settle a fraction of a pixel as its font lays out, never a row's height.
     const after = (await save.boundingBox())!;
