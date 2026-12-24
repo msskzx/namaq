@@ -2,15 +2,15 @@ import type { EventFacts } from '../../model/eventFacts';
 import type { CatalogBattle,CatalogPlace } from '../../catalog/types';
 import { predicates } from '../../glossary/generated';
 import { dateReaders, isCount, readYearHeading } from '../../model/dateReader';
-import { eventKinds, ofBattle } from '../../model/types';
+import { eventKinds, isPlaceTie, ofBattle } from '../../model/types';
 import type { WorkFolder } from '../../model/types';
 import { keyOf,type Evidence } from '../evidence';
 import type { Entity,EvidenceRef,Relation } from '../types';
 import type { DomainAdapter } from './registry';
 
-export function battleQualifiers(evidence:Evidence):Relation['qualifiers'] {
+export function tieQualifiers(evidence:Evidence):Relation['qualifiers'] {
   const {assertion:{value},id}=evidence;
-  if (!('object' in value)) throw Error('missing battle endpoint '+id);
+  if (!('object' in value)) throw Error('missing endpoint '+id);
   const qualifiers:Relation['qualifiers']=[];
   function add(predicate:string,text:string|undefined) {
     if (!text) throw Error('missing '+predicate+' evidence '+id);
@@ -23,7 +23,7 @@ export function battleQualifiers(evidence:Evidence):Relation['qualifiers'] {
 
 export function historyRefs(folders:WorkFolder[]):EvidenceRef[] {
   return folders.flatMap(folder=>folder.units.flatMap(file=>file.assertions.flatMap(a=>
-    ofBattle(a.predicate) ? [{unit:file.unit.id,assertion:a.id,predicate:a.predicate}] : [])));
+    ofBattle(a.predicate)||isPlaceTie(a.predicate) ? [{unit:file.unit.id,assertion:a.id,predicate:a.predicate}] : [])));
 }
 
 export function location(battle:Pick<CatalogBattle,'slug'|'place'>,places:readonly CatalogPlace[],facts?:EventFacts) {
@@ -88,13 +88,14 @@ export function historyRecords<T extends {evidence:Evidence}>(records:T[]) {
   for (const {evidence} of records) {
     const {id,subject,object,assertion:{predicate}}=evidence;
     const event=predicate.startsWith('event.');
-    if (!event && !ofBattle(predicate)) throw Error('unsupported history predicate '+predicate);
-    const from=attest(subject,event?'EVENT':'PERSON',id);
+    const place=isPlaceTie(predicate);
+    if (!event && !place && !ofBattle(predicate)) throw Error('unsupported history predicate '+predicate);
+    const from=attest(subject,event?'EVENT':place&&subject.identification?.place?'PLACE':'PERSON',id);
     if (event && predicate!=='event.place') {
       from.facts.push({id:keyOf('fact',id),predicate,value:eventValue(evidence),evidence:[id]});
     } else {
-      const to=attest(object,event?'PLACE':'EVENT',id);
-      relations.push({kind:predicate,id:keyOf('edge',id),from:from.id,to:to.id,evidence:[id],qualifiers:event?[]:battleQualifiers(evidence)});
+      const to=attest(object,event||place?'PLACE':'EVENT',id);
+      relations.push({kind:predicate,id:keyOf('edge',id),from:from.id,to:to.id,evidence:[id],qualifiers:event?[]:tieQualifiers(evidence)});
     }
   }
   return {entities:[...entities.values()],relations,evidence:records};
@@ -102,7 +103,7 @@ export function historyRecords<T extends {evidence:Evidence}>(records:T[]) {
 
 export const historyAdapter:DomainAdapter = {
   id:'history',
-  applies:()=>predicates.filter(p=>ofBattle(p)||p.startsWith('event.')),
+  applies:()=>predicates.filter(p=>ofBattle(p)||isPlaceTie(p)||p.startsWith('event.')),
   extract:()=>({suggestions:[],unresolved:[],proposals:[]}),
   project:({records})=>{
     const graph = historyRecords(records);

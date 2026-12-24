@@ -1,6 +1,6 @@
 // docs/plans/data-model/plan.md, section 2; docs/plans/data-pipeline/plan.md, L3
 import { z } from 'zod';
-import { predicates } from '../glossary/generated';
+import { predicateMetadata, predicates } from '../glossary/generated';
 
 export { predicates };
 
@@ -25,6 +25,13 @@ export const eventKinds = { GHAZWAH: 'غزوة', SARIYYAH: 'سرية' } as const
 export const fates = ['KILLED_IN', 'INJURED_IN', 'CAPTURED_IN'] as const;
 export const isFate = (predicate: string): predicate is (typeof fates)[number] => (fates as readonly string[]).includes(predicate);
 export const ofBattle = (predicate: string) => predicate === 'PARTICIPATED_IN' || predicate === 'ABSENT_FROM' || isFate(predicate);
+
+/** A tie from a person or a place to a place. An event has its own, `event.place`. */
+export const isPlaceTie = (predicate: string) => {
+  const definition = Object.hasOwn(predicateMetadata, predicate) ? predicateMetadata[predicate as Predicate] : undefined;
+  const [from, to]: readonly (readonly string[])[] = [definition?.from ?? [], definition?.to ?? []];
+  return to.includes('PLACE') && !from.includes('EVENT');
+};
 
 export const officeKinds = ['caliph', 'amir'] as const;
 
@@ -167,7 +174,8 @@ export const AssertionValueSchema = z.xor(
     z.strictObject({ spans: ids }),
     /**
      * `with`: on PARTICIPATED_IN, the mention in its own quote of whom he fought beside («مع علي», «مع المشركين»).
-     * `said`: the span of the book's own word for what befell him («استشهد» is not «قتل»), or for why he stayed away.
+     * `said`: the span of the book's own word for what befell him («استشهد» is not «قتل»), for why he stayed away, for
+     * where he is from («من مولدي السراة» is not a birthplace), or for how far one place is from another.
      */
     z.strictObject({ object: z.string(), word: KinWordSchema.optional(), with: z.string().optional(), said: z.string().optional() }),
     /**

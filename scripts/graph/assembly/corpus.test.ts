@@ -98,7 +98,31 @@ it('rejects a dropped battle outcome or altered wording before export',()=>{
   const edge=graph.relations.find(r=>r.kind==='KILLED_IN')!;
   const [word]=edge.qualifiers;
   word.value='changed';
-  expect(()=>verify(graph)).toThrow(/invalid battle projection/);
+  expect(()=>verify(graph)).toThrow(/invalid tie projection/);
   graph.relations=graph.relations.filter(r=>r!==edge);
-  expect(()=>verify(graph)).toThrow(/missing battle projection/);
+  expect(()=>verify(graph)).toThrow(/missing tie projection/);
+});
+
+it('leads a tie to a place back to the statement that names it, and keeps the word of an origin',()=>{
+  const folders=loadModel('.');
+  const file=folders.flatMap(f=>f.units).find(f=>f.unit.id==='siyar-v4-76-bilal')!;
+  const span='sp_bl_d20';
+  file.mentions.push({id:'city',parent:span,exact:'دِمَشْقَ',occurrence:1,role:'REFERENT'});
+  file.identifications.push({id:'i_city',mention:'city',place:'damascus',basis:[{span:'sp_bl_auth_d',role:'SAME_WORK_EXPLICIT'}],status:'PROPOSED'});
+  const tie={subject:'m_bl_d',restsOn:['st_bl_taymi'],status:'PROPOSED'} as const;
+  file.assertions=[
+    {...tie,id:'died',restsOn:[...tie.restsOn],predicate:'DIED_AT',value:{object:'city'}},
+    {...tie,id:'origin',restsOn:[...tie.restsOn],predicate:'ORIGIN',value:{object:'city',said:span}},
+  ];
+  const {graph,excluded}=corpus(folders,[file]);
+  expect(excluded).toEqual([]);
+  verify(graph);
+  const [died,origin]=['DIED_AT','ORIGIN'].map(kind=>graph.relations.find(r=>r.kind===kind)!);
+  expect(died).toMatchObject({from:'["PERSON","bilal-ibn-rabah"]',to:'["PLACE","damascus"]',qualifiers:[]});
+  expect(graph.evidence.find(r=>r.evidence.id===died.evidence[0])!.evidence.statements[0].report.origin).toEqual({mention:'m_bl_taymi'});
+  expect(origin.qualifiers.map(q=>[q.predicate,q.value])).toEqual([['said',file.spans.find(s=>s.id===span)!.exact]]);
+  origin.qualifiers[0].value='changed';
+  expect(()=>verify(graph)).toThrow(/invalid tie projection/);
+  graph.relations=graph.relations.filter(r=>r!==origin);
+  expect(()=>verify(graph)).toThrow(/place selection mismatch/);
 });
