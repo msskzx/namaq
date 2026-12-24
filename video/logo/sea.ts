@@ -3,6 +3,7 @@ import { SLOGAN, WORDMARK } from '../../shared/brand';
 import { breaker, swell, type Point } from './geometry';
 
 export const LOGO_SEA_SECONDS = 5.5;
+export const SHORT_CLOCK = { short: [0, 0.45, 1.5, 2.35, 3.5], full: [0.1, 0.9, 2.2, 3.55, 4.7] };
 
 const SEA = '#215a76';
 const CREAM = '#f6f3ea';
@@ -39,6 +40,18 @@ function floor(points: Point[], bottom: number) {
   path.lineTo(points[0][0], bottom);
   path.closePath();
   return path;
+}
+
+export function fullTime(t: number) {
+  const { short, full } = SHORT_CLOCK;
+  const slope = (i: number) => (full[i + 1] - full[i]) / (short[i + 1] - short[i]);
+  const last = short.length - 2;
+  const pace = (i: number) => (slope(Math.max(0, i - 1)) + slope(Math.min(last, i))) / 2;
+  const i = Math.min(last, Math.max(0, short.findIndex((_, n) => t < short[n + 1])));
+  if (t >= short[last + 1]) return full[last + 1] + t - short[last + 1];
+  const span = short[i + 1] - short[i];
+  const k = (t - short[i]) / span;
+  return full[i] * (1 + 2 * k) * (1 - k) ** 2 + span * pace(i) * k * (1 - k) ** 2 + full[i + 1] * k * k * (3 - 2 * k) + span * pace(i + 1) * k * k * (k - 1);
 }
 
 type Frame = { width: number; height: number; t: number; font: string; clear?: boolean };

@@ -12,9 +12,10 @@ const work = path.join(here, '../.work/logo');
 const FPS = 30;
 const SHAPES = { tall: [1080, 1920], square: [1080, 1080], wide: [1920, 1080] };
 
-const [shape, mode = 'film', times] = process.argv.slice(2);
+const short = process.argv.includes('--short');
+const [shape, mode = 'film', times] = process.argv.slice(2).filter((word) => word !== '--short');
 if (!SHAPES[shape] || !['film', 'clear', 'stills'].includes(mode)) {
-  console.error('node film.mjs tall|square|wide [film|clear|stills <seconds,…>]');
+  console.error('node film.mjs tall|square|wide [film|clear|stills <seconds,…>] [--short]');
   process.exit(1);
 }
 const [width, height] = SHAPES[shape];
@@ -53,8 +54,11 @@ try {
       ),
     { 400: font('Amiri-Regular.ttf'), 700: font('Amiri-Bold.ttf') },
   );
-  const seconds = await page.evaluate(() => sea.LOGO_SEA_SECONDS);
-  frames = path.join(work, `${shape}-${mode}`);
+  const { seconds, clock } = await page.evaluate(
+    (brief) => (brief ? { seconds: sea.SHORT_CLOCK.short.at(-1), clock: sea.SHORT_CLOCK } : { seconds: sea.LOGO_SEA_SECONDS }),
+    short,
+  );
+  frames = path.join(work, `${shape}-${mode}${short ? '-short' : ''}`);
   fs.rmSync(frames, { recursive: true, force: true });
   fs.mkdirSync(frames, { recursive: true });
   const moments = mode === 'stills' ? times.split(',').map(Number) : Array.from({ length: Math.round(seconds * FPS) }, (_, i) => i / FPS);
@@ -62,24 +66,25 @@ try {
     const data = await page.evaluate(
       (o) => {
         const canvas = document.getElementById('c');
-        sea.drawLogoSea(canvas.getContext('2d'), o);
+        sea.drawLogoSea(canvas.getContext('2d'), { ...o, t: o.short ? sea.fullTime(o.t) : o.t });
         return canvas.toDataURL('image/png').split(',')[1];
       },
-      { width, height, t, font: 'Am', clear: mode === 'clear' },
+      { width, height, t, short, font: 'Am', clear: mode === 'clear' },
     );
     fs.writeFileSync(path.join(frames, `${String(i).padStart(4, '0')}.png`), Buffer.from(data, 'base64'));
   }
   if (mode !== 'stills') {
     fs.mkdirSync(out, { recursive: true });
+    const name = `logo-sea-${shape}${short ? '-short' : ''}`;
     const sound = path.join(frames, 'sea.wav');
-    run('python3', [path.join(here, 'sound.py'), sound, String(seconds)]);
+    run('python3', [path.join(here, 'sound.py'), sound, String(seconds), ...(clock ? [JSON.stringify(clock)] : [])]);
     const input = ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(frames, '%04d.png'), '-i', sound];
     const video = 'scale=out_color_matrix=bt709:out_range=tv';
     const colour = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
     if (mode === 'film') {
-      run('ffmpeg', [...input, '-vf', `${video},format=yuv420p`, ...colour, '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', path.join(out, `logo-sea-${shape}.mp4`)]);
+      run('ffmpeg', [...input, '-vf', `${video},format=yuv420p`, ...colour, '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', path.join(out, `${name}.mp4`)]);
     } else {
-      run('ffmpeg', [...input, '-vf', `${video},format=yuva444p10le`, ...colour, '-c:v', 'prores_ks', '-profile:v', '4444', '-alpha_bits', '16', '-c:a', 'pcm_s16le', '-shortest', path.join(out, `logo-sea-${shape}-clear.mov`)]);
+      run('ffmpeg', [...input, '-vf', `${video},format=yuva444p10le`, ...colour, '-c:v', 'prores_ks', '-profile:v', '4444', '-alpha_bits', '16', '-c:a', 'pcm_s16le', '-shortest', path.join(out, `${name}-clear.mov`)]);
     }
   }
 } finally {
