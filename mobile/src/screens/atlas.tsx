@@ -53,7 +53,6 @@ const GAP = 8;
 const CARDS = 200;
 const CARD_PEEK = 30;
 const MOST_ZOOM = 8;
-const PIN_BEFORE_TAP = 600;
 const kinds = () => (['ghazwah', 'sariyyah', 'battle'] as const).filter((kind: DotKind) => BATTLES.some(battle => dotKind(battle.kind?.value) === kind));
 
 type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
@@ -158,7 +157,6 @@ export default function AtlasScreen() {
   const [homeTurn, setHomeTurn] = useState(0);
   const [bare, setBare] = useState(false);
   const [keyOpen, setKeyOpen] = useState(false);
-  const pinTapped = useRef(0);
   const wide = isWide(size.width, size.height);
   const panelW = wide ? Math.min(400, Math.round(size.width * 0.36)) : 0;
   const mapW = size.width - panelW;
@@ -207,13 +205,13 @@ export default function AtlasScreen() {
     const to = stop === 'all' ? stop : stopOf(battlesAt(BATTLES, names, stop)[0]);
     find(to, battlesAt(BATTLES, names, to).filter(battle => atStop(battle, to)));
   };
-  const tapPin = useLatest((names: string[]) => { pinTapped.current = Date.now(); findPlaces(names); });
+  const tapPin = useLatest(findPlaces);
   const pickFound = (battle: AppBattle) => { Keyboard.dismiss(); find(stopOf(battle), [battle]); };
   const shown = found?.stop === stop ? found : undefined;
   const ringed = (current?.place ? [current.place.name] : shown?.places ?? []).join('|');
   const pins = useMemo(() => stopPins(BATTLES, stop).map(pin => (ringed.split('|').includes(pin.name) ? { ...pin, look: 'found' as const } : pin)), [stop, ringed]);
   const firstFound = battles.find(battle => shown?.slugs.includes(battle.slug));
-  const tapMap = useLatest(() => { if (!wide && !searching && Date.now() - pinTapped.current > PIN_BEFORE_TAP) setBare(was => !was); });
+  const tapMap = useLatest(() => { if (!wide && !searching) setBare(was => !was); });
   useWhileOpen(() => (focused && bare ? holdImmersive() : undefined), [focused, bare]);
   useAdjustOn([params.year, params.place, params.asked, stops], () => {
     clearSearch();
@@ -284,9 +282,10 @@ export default function AtlasScreen() {
   const settled = view ?? home;
   const mapMarks = useMemo(() => (world && settled ? placeMarks({ places: pins, cities, world, view: settled, width: mapW, height: size.height, room: labelRoom }) : []),
     [world, settled, pins, cities, mapW, size.height, labelRoom.top, labelRoom.bottom]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pinSpots = useMemo(() => mapMarks.filter(mark => mark.look !== 'city').map(mark => mark.world), [mapMarks]);
   const map = world && home && (
     <MapFrame places={pins}>
-      <ZoomPan width={mapW} height={size.height} content={world} home={home} homeTurn={homeTurn} most={MOST_ZOOM} onSettle={setView} onTap={() => tapMap.current()}
+      <ZoomPan width={mapW} height={size.height} content={world} home={home} homeTurn={homeTurn} most={MOST_ZOOM} onSettle={setView} onTap={() => tapMap.current()} spots={pinSpots}
         over={camera => <MapMarks marks={mapMarks} camera={camera} palette={palette} onPin={names => tapPin.current(names)} places={pins} />}>
         <Relief world={world} view={view ?? home} size={{ width: mapW, height: size.height }} moves palette={palette} />
       </ZoomPan>

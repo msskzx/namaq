@@ -4075,7 +4075,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 68,
+  "line": 67,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
