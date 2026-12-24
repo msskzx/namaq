@@ -9,6 +9,8 @@ export const AYAT = {
   shams: [91, 1, 10],
   abasa: [80, 17, 32],
   naziat: [79, 27, 33],
+  duha: [93, 1, 11],
+  inshiqaq: [84, 16, 19],
 };
 
 export const HADITH = {
@@ -21,6 +23,10 @@ export const HADITH = {
   hijr: ['bukhari', 4419],
   zawra: ['bukhari', 3572],
   qiblah: ['bukhari', 40],
+  citron: ['bukhari', 5020],
+  ship: ['bukhari', 2493],
+  ghayth: ['bukhari', 79],
+  river: ['bukhari', 528],
 };
 
 export const STOPS_EARLY = ['suraqah'];
