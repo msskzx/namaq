@@ -175,11 +175,12 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   );
 }
 
+const FEED_AYAH_LINES = 2;
+
 export function DrawnCard({ scene, palette, width, onPress, sources = false, bleed = false }: { scene: Scene; palette: Palette; width: number; onPress?: () => void;
   sources?: boolean; bleed?: boolean }) {
   const inside = useInsideCard();
-  const [caption, setCaption] = useState<number>();
-  const height = useSceneHeight(width, caption);
+  const height = useSceneHeight(width, inside ? FEED_AYAH_LINES : 1);
   const name = drawnName(scene);
   const assets = DRAWN_ASSETS[scene.id];
   const key = pageKeys(scene, scene.pages[assets.cover])[0];
@@ -191,7 +192,7 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const body = (
     <View style={{ gap: 10 }}>
       {bleed && inside ? picture : <Card palette={palette} pad={0} clip bleed={bleed}>{picture}</Card>}
-      <View onLayout={event => setCaption(Math.ceil(event.nativeEvent.layout.height))} style={{ gap: 4, paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
+      <View style={{ gap: 4, paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
         <AyahFlow menu={key} color={palette.ink}>{ayahMushafWords(key).map((word, i) => <AyahWords key={i}>{`${word} `}</AyahWords>)}</AyahFlow>
         <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`سورة ${name}`}</Text>
       </View>

@@ -16,7 +16,7 @@ const wordsOf = (keys: string[]) => keys.flatMap(key => ayahOf(key)?.words ?? []
 
 const namedScenes = once((): NamedScene[] => [
   { id: DARK_SEA_KEY, name: darkSeaTitle(surahNames[Number(DARK_SEA_KEY.split(':')[0])]), text: wordsOf([DARK_SEA_KEY]), ofSurah: true },
-  { id: RAHMAN_KEY, name: RAHMAN_NAME, text: RAHMAN_NAME },
+  { id: RAHMAN_KEY, name: RAHMAN_NAME, text: RAHMAN_NAME, ofSurah: true },
   { id: UMAR_KEY, name: UMAR_NAME, text: UMAR_NAME },
   ...CALIPHS.map(({ key, name, about }) => ({ id: key, name, text: `${name} ${about}` })),
   ...DRAWN_SCENES.map(scene => ({ id: scene.id, name: drawnName(scene), text: wordsOf([...new Set(scene.pages.flatMap(page => pageKeys(scene, page)))]), ofSurah: true as const })),

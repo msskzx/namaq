@@ -415,7 +415,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 210,
+  "line": 211,
   "owner": "DrawnActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
