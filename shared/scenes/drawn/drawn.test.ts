@@ -1,9 +1,9 @@
-import { hadithRoutes } from '../../../mobile/src/lib/drawnHadith';
+import { drawnText } from '../../../mobile/src/lib/drawnText';
 import { expect, test } from 'vitest';
 import hafs from '../../../data/quran/hafsData_v18.json';
 import { bookText } from '../../bookText';
-import { AYAT_SCENES, HADITH_SCENES, pageAyat, pageKeys } from './index';
-import { hadithPassage, hadithWords } from './hadith';
+import { AYAT_SCENES, BOOK_SCENES, pageAyat, pageKeys } from './index';
+import { scenePassage, sceneWords, shownText } from './words';
 import { drawnMeanings } from './meanings';
 
 const wordsOf = (key: string) => {
@@ -12,16 +12,16 @@ const wordsOf = (key: string) => {
   return text.split(/\s+/).filter(word => word !== '۞');
 };
 
-test('every scene shows the words of its ayat or its hadith once, whole and in order', () => {
+test('every scene shows the words of its ayat or its report once, whole and in order', () => {
   for (const scene of AYAT_SCENES) {
     const shown = scene.pages.flatMap(page => pageAyat(scene, page)).flatMap(({ key, skip, until, ends }) => [...wordsOf(key).slice(0, -1).slice(skip, until), ...(ends ? [key] : [])]);
     const ayat = Array.from({ length: scene.pages.at(-1)!.to - scene.pages[0].from + 1 }, (_, i) => `${scene.surah}:${scene.pages[0].from + i}`);
     expect(shown, scene.id).toEqual(ayat.flatMap(key => [...wordsOf(key).slice(0, -1), key]));
   }
-  for (const scene of HADITH_SCENES) {
-    const { text, words } = hadithWords(scene, hadithRoutes);
-    const shown = scene.pages.flatMap(page => bookText(hadithPassage(scene, page, hadithRoutes).text).split(/\s+/));
-    expect(shown, scene.id).toEqual(text.trim().split(/\s+/).slice(0, scene.whole ? undefined : shown.length));
+  for (const scene of BOOK_SCENES) {
+    const { text, words } = sceneWords(scene, drawnText);
+    const shown = scene.pages.flatMap(page => bookText(scenePassage(scene, page, drawnText).text).split(/\s+/));
+    expect(shown, scene.id).toEqual((scene.whole ? text.trim() : shownText(scene, drawnText)).split(/\s+/));
     expect(shown.length === words.length, scene.id).toBe(scene.whole);
     expect(shown.at(-1), scene.id).toMatch(/[.»]$/);
   }

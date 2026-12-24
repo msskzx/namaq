@@ -4,12 +4,12 @@ import { DARK_SEA_KEY, darkSeaTitle } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY, RAHMAN_NAME } from '@shared/quran/scenes/rahman';
 import { plainSpelling } from '@shared/quran/searchText';
 import { CALIPHS, caliphOf } from '@shared/scenes/caliphs';
-import { DRAWN_SCENES, drawnName, ofHadith, pageKeys } from '@shared/scenes/drawn';
-import { hadithWords } from '@shared/scenes/drawn/hadith';
+import { DRAWN_SCENES, drawnName, drawnScene, ofBook, pageKeys } from '@shared/scenes/drawn';
+import { shownText } from '@shared/scenes/drawn/words';
 import { UMAR_KEY, UMAR_NAME } from '@shared/scenes/umar';
 import { nameSearch } from '@shared/search/names';
 import { ayahOf, surahNames } from './branches';
-import { hadithRoutes } from './drawnHadith';
+import { drawnText } from './drawnText';
 import { allScenes } from './links';
 
 type NamedScene = { id: string; name: string; text: string; ofSurah?: true };
@@ -23,8 +23,8 @@ const namedScenes = once((): NamedScene[] => [
   { id: RAHMAN_KEY, name: RAHMAN_NAME, text: wordsOf(ayatShown(RAHMAN_KEY)), ofSurah: true },
   { id: UMAR_KEY, name: UMAR_NAME, text: UMAR_NAME },
   ...CALIPHS.map(({ key, name, about }) => ({ id: key, name, text: `${name} ${about}` })),
-  ...DRAWN_SCENES.map(scene => (ofHadith(scene)
-    ? { id: scene.id, name: scene.title, text: plainSpelling(hadithWords(scene, hadithRoutes).text) }
+  ...DRAWN_SCENES.map(scene => (ofBook(scene)
+    ? { id: scene.id, name: scene.title, text: plainSpelling(shownText(scene, drawnText)) }
     : { id: scene.id, name: drawnName(scene), text: wordsOf([...new Set(scene.pages.flatMap(page => pageKeys(scene, page)))]), ofSurah: true as const })),
 ]);
 
@@ -35,8 +35,13 @@ export const scenesFound = (typed: string) => scenesNamed(namedScenes(), plainSp
 const SECTIONS = [{ id: 'quran', name: 'القرآن' }, { id: 'hadith', name: 'الحديث والسيرة' }, { id: 'people', name: 'الأعلام' }] as const;
 export type SceneSection = (typeof SECTIONS)[number]['id'];
 
+const ofPerson = (id: string) => {
+  const scene = drawnScene(id);
+  return id === UMAR_KEY || !!caliphOf(id) || (!!scene && 'person' in scene);
+};
+
 const sections = once(() => new Map(allScenes().map(({ id, links }): [string, SceneSection] =>
-  [id, id === UMAR_KEY || caliphOf(id) ? 'people' : links[0] && !('ayah' in links[0]) ? 'hadith' : 'quran'])));
+  [id, ofPerson(id) ? 'people' : links[0] && !('ayah' in links[0]) ? 'hadith' : 'quran'])));
 
 export const heldSections = once(() => SECTIONS.filter(({ id }) => [...sections().values()].includes(id)));
 

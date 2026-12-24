@@ -58,6 +58,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `mahd` | al-Zukhruf 10 to 14 | patchwork quilt |
 | `farsh` | al-Dhariyat 47 to 49 | pointillist dots |
 | `sabeel` | al-Bukhari 6416 | aquatint |
+| `salman` | Siyar 1/506 to 509 | manhwa panels |
 
 ## How a video is made
 
@@ -70,6 +71,8 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 - `film.js` draws the title and the words, and works out the timing.
 - `make.sh` lays the 2-second moving logo of `video/logo/` over the last two seconds, while the picture goes on under its waves (owner, 2026-12-24).
 
+`beat` in `STORY` gives every page the same number of seconds. `salman` uses it because its 30 pages, timed for reading aloud, would make a sound file of almost six minutes. A video of it needs its own timing.
+
 There are two clocks. Every page stays long enough to be read aloud (`READ` in `film.js`), since the owner may put his own voice on a video. The pictures and sounds keep the times written in the story, and `STORY.PIX` stretches those to the length of the pages.
 
 ## The app's scenes
@@ -80,7 +83,9 @@ A frame gets two clocks. `grown` is how far the page's picture has come, which t
 
 `overPages` (`shared/scenes/live/shots.ts`) spreads one picture over several pages. `grown` then goes on from page to page, and `since` says how far one thing has come since its page began. Dragging to the next page moves the same picture on, without a fade.
 
-`./scene.sh waqiah 3` prepares the app's files, with page 3 as the cover. It puts the layers of each page on one sheet, without their empty edges, and writes three files to `mobile/assets/scenes/`: the cover, the sound and a pack with all the sheets. An Expo update holds at most 1,000 files, so a scene never adds more (the app passed that number on 2026-12-24). It writes the place of every sheet in the pack and of every layer on its sheet to `mobile/src/components/scenes/drawn/`, and the pages, their sound times, their veil colours and the word meanings to `shared/scenes/drawn/<story>.json`. Never edit those by hand. After a change in `text.js` alone, `node film.mjs qaf pages /tmp/qaf.json && node pages.mjs qaf /tmp/qaf.json` writes only that JSON. It keeps a sound file that is already there, and the page times that go with it; delete the file to make both again. A new scene is then added to `DRAWN_SCENES` in `shared/scenes/drawn/index.ts`, `LIVE_SHOTS` in `shared/scenes/live/index.ts` and `DRAWN_ASSETS` in `mobile/src/components/scenes/drawn/index.ts`. The app draws the words itself, from its own mushaf and its own copy of the book. A hadith scene reads its words from the app's copy of the Sahih, and its last page names the hadith's number.
+`./scene.sh waqiah 3` prepares the app's files, with page 3 as the cover. It puts the layers of each page on one sheet, without their empty edges, and writes three files to `mobile/assets/scenes/`: the cover, the sound and a pack with all the sheets. An Expo update holds at most 1,000 files, so a scene never adds more (the app passed that number on 2026-12-24). It writes the place of every sheet in the pack and of every layer on its sheet to `mobile/src/components/scenes/drawn/`, and the pages, their sound times, their veil colours and the word meanings to `shared/scenes/drawn/<story>.json`. Never edit those by hand. After a change in `text.js` alone, `node film.mjs qaf pages /tmp/qaf.json && node pages.mjs qaf /tmp/qaf.json` writes only that JSON. It keeps a sound file that is already there, and the page times that go with it; delete the file to make both again. A new scene is then added to `DRAWN_SCENES` in `shared/scenes/drawn/index.ts`, `LIVE_SHOTS` in `shared/scenes/live/index.ts` and `DRAWN_ASSETS` in `mobile/src/components/scenes/drawn/index.ts`. The app draws the words itself, from its own mushaf and its own copy of the book. A hadith scene reads its words from the app's copy of the Sahih, and its last page names the hadith's number. `salman` reads his entry in the Siyar, from the printed pages in `texts.mjs`, starting at the word `first`.
+
+A manhwa scene is a strip of still panels (owner, 2026-12-24), so that the owner can compare it with the scenes that move. A shot with `below` lies under the one before it. The app pulls the two up together through the black between them, where other scenes fade. In `salman` only the fire and the door move.
 
 A page usually ends with an ayah number. One that does not is carried on by the next page, and `pages.mjs` writes at which word the ayah is cut (`until`, then `skip`).
 
@@ -90,8 +95,8 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 
 ## Rules
 
-- The words are the book's, whole and in order. `text.test.ts` compares them with the mushaf data and with the app's copies of al-Bukhari and Muslim, and `make.sh` runs it before filming. `texts.mjs` names the source of every story.
-- `suraqah` alone stops early. It tells only Suraqah's own narration, and the «…» that `story.js` adds marks where al-Bukhari 3906 goes on. That hadith opens at Ibn Shihab, because al-Bukhari's chain to him is printed with 3905.
+- The words are the book's, whole and in order. `text.test.ts` compares them with the mushaf data and with the app's copies of al-Bukhari, Muslim and the Siyar, and `make.sh` runs it before filming. `texts.mjs` names the source of every story.
+- `suraqah` and `salman` stop early. `salman` ends where he knows Madinah by its description, and the report goes on in the book. `suraqah` tells only Suraqah's own narration, and the «…» that `story.js` adds marks where al-Bukhari 3906 goes on. That hadith opens at Ibn Shihab, because al-Bukhari's chain to him is printed with 3905.
 - The smallest moving piece is a word. Ayat are in the Hafs font.
 - The reference is on the title and on the last page only. The title is one line.
 - Al-Hashr 21 says «لو», so its mountain splits only on the first page and stands whole on the second. No picture shows the seven heavens of al-Naba 12, only the open sky.
@@ -99,6 +104,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - `river` shows five skies for the five prayers, and only Zuhr and 'Asr have a sun above the horizon.
 - Stars stay away from the ayah, where a small dot reads as a mark on a letter. A live scene filters its stars with `clearOfWords` (`shared/scenes/live/shots.ts`), since the words reach further to the sides in the app than in the video.
 - Ibrahim 24 to 26 draws a date palm and an uprooted colocynth because Ibn Qutaybah names them («يقال: هي النخلة», and the colocynth from Anas ibn Malik). The dam and houses of Saba 15 to 17 are imagined.
+- `salman` shows places and things only. The look of its cities, the church and the fire hall is imagined. The seven jars are the «سبع قلال» of the text. The palms between two lava fields appear dark where they are foretold, and in daylight where he arrives.
 - The first two pages of `zill` follow Ibn Qutaybah: the shade spreads from dawn to sunrise, so the land lies in one even shade until the sun rises.
 - Lightning in `sahab` brightens slowly, once in about four seconds, never as a fast flicker.
 - `habbah` draws what the ayah counts: seven ears, and exactly 100 grains (20 rows of 5) in every ear.
