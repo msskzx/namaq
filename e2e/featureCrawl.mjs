@@ -56,7 +56,8 @@ export function itemNames(repo) {
 /**
  * The texts on the screen that are a whole name, each with what a finger can do about it: the control it sits in, or the
  * control nearby that names it: within six levels up, or anywhere in the name's card and the row under that card (a feed
- * card's «افتح ترجمة …», however deep the card draws the name). A choice in a question and a picked name in a field are marked.
+ * card's «افتح ترجمة …», however deep the card draws the name). A choice in a question, a row to put in order (a tap opens its hint)
+ * and a picked name in a field are marked.
  */
 const namesOnScreen = (page, keys) => page.evaluate(({ list, bareSource }) => {
   const bareOf = new Function(`return ${bareSource}`)();
@@ -90,7 +91,7 @@ const namesOnScreen = (page, keys) => page.evaluate(({ list, bareSource }) => {
     const tap = el.closest(TAPPABLE);
     if (tap) {
       const label = labelOf(tap);
-      if (tap.hasAttribute('aria-selected') || tap.hasAttribute('aria-checked')) item.choice = true;
+      if (tap.hasAttribute('aria-selected') || tap.hasAttribute('aria-checked') || tap.dataset.testid === 'order-row') item.choice = true;
       else if (!owns(label, key)) item.action = label;
       found.push({ ...item, id: mark(tap), shape: `${tap.getAttribute('role')}|${tap.className}` });
       continue;
