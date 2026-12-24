@@ -21,6 +21,9 @@ export const AYAT = {
   falaq: [6, 95, 99],
   rabwah: [2, 265, 266],
   saba: [34, 15, 17],
+  maeen: [67, 30, 30],
+  mahd: [43, 10, 14],
+  farsh: [51, 47, 49],
 };
 
 export const HADITH = {
@@ -37,6 +40,7 @@ export const HADITH = {
   ship: ['bukhari', 2493],
   ghayth: ['bukhari', 79],
   river: ['bukhari', 528],
+  sabeel: ['bukhari', 6416],
 };
 
 export const STOPS_EARLY = ['suraqah'];

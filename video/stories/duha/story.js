@@ -6,9 +6,8 @@ const STORY = {
   meaningsFrom: 'المعاني من «تفسير غريب القرآن» لابن قتيبة',
   hold: 3,
   fps: 15,
-  veil: 0.3,
   shade: '20,10,4',
-  colors: { ink: '#fff6e2', gold: '#ffeab8' },
+  colors: { ink: '#fff6e2', gold: '#fff0c8' },
   pages: Object.fromEntries(Array.from({ length: 11 }, (_, i) => [i, page([5, 6.5, 6, 6, 6.5, 6, 6, 6, 6, 6, 6.5][i], [130, 110, 100, 92, 92, 100, 100, 100, 100, 100, 104][i])])),
   shots: [
     { n: 'duha', shade: 0.85 },
@@ -18,7 +17,7 @@ const STORY = {
     { n: 'path', from: [6, -0.6], fade: 1.3, shade: 0.7 },
     { n: 'harvest', from: [7, -0.6], fade: 1.3, shade: 0.7 },
     { n: 'threshold', from: [8, -0.6], fade: 1.3, shade: 0.7 },
-    { n: 'duha', from: [10, -0.6], fade: 1.6, shade: 0.85 },
+    { n: 'duha', from: [10, -0.6], fade: 1.6, shade: 1.25 },
   ],
 };
 const HZ = 1330;

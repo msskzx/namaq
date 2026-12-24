@@ -42,6 +42,10 @@ const STYLES = {
   falaq: 'cyan',
   rabwah: 'shapes',
   saba: 'miniature',
+  maeen: 'sand',
+  mahd: 'quilt',
+  farsh: 'dots',
+  sabeel: 'aquatint',
 };
 const FPS = 30;
 const here = import.meta.dirname;
