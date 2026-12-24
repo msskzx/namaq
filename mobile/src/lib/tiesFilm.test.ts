@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { joinAll, FAMILY_KINDS, type JoinOptions } from '@shared/tarajimGraph';
+import { TIES_SAFE, TIES_SIZES, TIES_WHOLE } from '@shared/video/tiesVideo';
 import { dark } from './palette';
-import { PROPHET, tiesGraph } from './tarajim';
+import { personName, PROPHET, tiesGraph } from './tarajim';
 import { draw, layout, NODE_H, WORD_SIZE } from './tiesDrawing';
-import { wordWidth } from './tieWords';
+import { behind } from './tiesLayout';
+import { nameWidth, wordWidth } from './tieWords';
 import { filmOrder, tiesFilm } from './tiesFilm';
 
 const AISHA = 'aisha-bint-abi-bakr';
@@ -64,8 +66,13 @@ describe('what a relations video draws', () => {
     }
   });
 
-  it('refuses a drawing too tall to read in the frame, and films it once the people it added are hidden', () => {
-    const family = [PROPHET, AISHA, ABU_BAKR, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib'];
+  it('keeps the owner\'s eight people clear of the platforms\' buttons, and gives only a larger drawing the whole 9:16 frame (owner, 2026-12-24)', () => {
+    expect(filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'uthman-ibn-affan', 'ruqayyah-bint-muhammad', 'umm-kulthum-bint-muhammad']).film!.band).toEqual(TIES_SAFE);
+    expect(filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib', 'uthman-ibn-affan']).film!.band).toEqual(TIES_WHOLE);
+  });
+
+  it('refuses a drawing too tall to read in the whole frame, and films it once the people it added are hidden', () => {
+    const family = [PROPHET, AISHA, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib', 'uthman-ibn-affan', ABU_BAKR, UMAR, 'al-hasan-ibn-ali', 'al-husayn-ibn-ali'];
     expect(filmed(family).film).toBeNull();
     expect(filmed(family, { ...options, hop: false }).film).not.toBeNull();
   });
@@ -84,6 +91,32 @@ describe('the word on a tie', () => {
       expect(labels.length).toBeGreaterThan(3);
       expect(covered).toEqual([]);
       for (const { word, label } of lines) expect(label.width).toBeGreaterThanOrEqual(wordWidth(word, WORD_SIZE));
+    }
+  });
+
+  it('comes out from behind a third person its line runs under', () => {
+    const family = ['umm-al-fadl-bint-al-harith', 'al-fadl-ibn-al-abbas', 'al-abbas-ibn-abd-al-muttalib', 'qutham-ibn-al-abbas', 'ubaydullah-ibn-al-abbas'];
+    const { steps, nodes } = joinAll(tiesGraph(), family, options);
+    const { lines, place } = draw(layout(nodes, steps, family[0], 408, () => NODE_H), steps, 408);
+    const hidden = lines.flatMap(({ who, of, label }) => [...place].filter(([slug, spot]) => slug !== who && slug !== of
+      && Math.abs(label.left + label.width / 2 - spot.x) < spot.w / 2 && Math.abs(label.top + label.height / 2 - spot.y) < spot.h / 2));
+    expect(hidden).toEqual([]);
+  });
+});
+
+describe('the line of a tie', () => {
+  it('never runs behind a third person, where it would read as their tie (review of #1864)', () => {
+    for (const family of [
+      ['abu-sufyan-ibn-al-harith', 'rabiah-ibn-al-harith', PROPHET, 'nawfal-ibn-al-harith', 'utbah-ibn-abd-as-sulami', 'saeed-ibn-al-harith'],
+      ['qais-ibn-aidh-abu-kahil', PROPHET, 'umar-ibn-abi-salamah', 'salamah-ibn-abi-salamah', 'umm-salamah', 'abu-salamah'],
+    ]) {
+      const { steps, nodes } = joinAll(tiesGraph(), family, options);
+      const { place } = draw(layout(nodes, steps, family[0], 408, () => NODE_H), steps, 408);
+      expect(behind(steps.map(step => ({ a: step.from, b: step.to })), place)).toBe(0);
+      for (const { place: spots, lines } of filmed(filmOrder(family)).film!.steps) {
+        const pills = new Map(Object.entries(spots).map(([slug, spot]) => [slug, { ...spot, w: nameWidth(personName(tiesGraph().nodes.get(slug)!), TIES_SIZES.name), h: TIES_SIZES.pill }]));
+        expect(behind(lines.map(line => ({ a: line.who, b: line.of })), pills)).toBe(0);
+      }
     }
   });
 });
