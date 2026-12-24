@@ -591,11 +591,11 @@ test('the ties between several people share as a video, in the order they were a
 });
 
 test('a drawing with more people than the video holds offers to hide those it added by itself', async ({ page }) => {
-  await open(page, '/ties?slugs=prophet-muhammad,aisha-bint-abi-bakr,abu-bakr-as-siddiq,umar-ibn-al-khattab,fatimah-bint-muhammad,ali-ibn-abi-talib,uthman-ibn-affan');
+  await open(page, '/ties?slugs=prophet-muhammad,aisha-bint-abi-bakr,abu-bakr-as-siddiq,umar-ibn-al-khattab,fatimah-bint-muhammad,ali-ibn-abi-talib,uthman-ibn-affan,al-hasan-ibn-ali,al-husayn-ibn-ali');
   await page.getByRole('button', { name: 'شارك الصلة' }).click();
   await page.getByRole('button', { name: 'شارك كفيديو' }).click();
   await page.getByRole('button', { name: 'أخفِ من أضافهم الرسم للوصل' }).click();
-  expect((await tiesFilmed(page)).steps.at(-1)).toHaveLength(7);
+  expect((await tiesFilmed(page)).steps.at(-1)).toHaveLength(9);
 });
 
 // Two lines that crossed near their middles put one word over the other, and a father's line read «أخ» (review of #1820).
@@ -611,8 +611,8 @@ test('no word of a tie covers another in the video, where the lines cross', asyn
   }
 });
 
-// The owner's own eight people on the iPhone (2026-12-24): too many for the band clear of buttons, they fill the 9:16 frame at a readable size.
-test('eight people share as a video over the whole frame', async ({ page }) => {
+// The owner's own eight people on the iPhone (2026-12-24): refused at first, they fit at a readable size, clear of the platforms' buttons.
+test('eight people share as a video, readable and inside the band', async ({ page }) => {
   await open(page, '/ties?slugs=prophet-muhammad,aisha-bint-abi-bakr,abu-bakr-as-siddiq,umar-ibn-al-khattab,hafsa-bint-umar,uthman-ibn-affan,ruqayyah-bint-muhammad,umm-kulthum-bint-muhammad');
   await page.getByRole('button', { name: 'شارك الصلة' }).click();
   await page.getByRole('button', { name: 'شارك كفيديو' }).click();

@@ -20,12 +20,11 @@ export function crossings(pairs: readonly Pair[], at: ReadonlyMap<string, Point>
 
 const TICKS = 300;
 const SETTLE = 200;
-const GAP_X = 90;
-const GAP_Y = 52;
+export type Room = { w: number; h: number; width: number; link: number; gapX: number; gapY: number };
 
 type Body = SimulationNodeDatum & { id: string };
 
-function boxes(w: number, h: number) {
+function boxes({ w, h, gapX, gapY }: Room) {
   let bodies: Body[] = [];
   const force = () => {
     for (let i = 0; i < bodies.length; i += 1) {
@@ -33,10 +32,10 @@ function boxes(w: number, h: number) {
         const [p, q] = [bodies[i], bodies[j]];
         const dx = q.x! - p.x!;
         const dy = q.y! - p.y!;
-        const ox = w + GAP_X - Math.abs(dx);
-        const oy = h + GAP_Y - Math.abs(dy);
+        const ox = w + gapX - Math.abs(dx);
+        const oy = h + gapY - Math.abs(dy);
         if (ox <= 0 || oy <= 0) continue;
-        if (ox / (w + GAP_X) < oy / (h + GAP_Y)) {
+        if (ox / (w + gapX) < oy / (h + gapY)) {
           const push = (ox / 2) * (dx < 0 ? -1 : 1);
           p.x! -= push; q.x! += push;
         } else {
@@ -50,7 +49,7 @@ function boxes(w: number, h: number) {
   return force;
 }
 
-export function relax(nodes: readonly string[], pairs: readonly Pair[], start: ReadonlyMap<string, Point>, size: { w: number; h: number; width: number; link: number }) {
+export function relax(nodes: readonly string[], pairs: readonly Pair[], start: ReadonlyMap<string, Point>, size: Room) {
   const [low, high] = [size.w / 2, Math.max(size.w / 2, size.width - size.w / 2)];
   const bodies: Body[] = nodes.map(id => ({ id, x: start.get(id)!.x, y: start.get(id)!.y }));
   const links = pairs.map(pair => ({ source: pair.a, target: pair.b }));
@@ -67,12 +66,12 @@ export function relax(nodes: readonly string[], pairs: readonly Pair[], start: R
     }
   };
   run(TICKS);
-  simulation.force('boxes', boxes(size.w, size.h)).alpha(0.5);
+  simulation.force('boxes', boxes(size)).alpha(0.5);
   run(SETTLE);
   const placed: Body[] = [];
   for (const body of [...bodies].sort((p, q) => p.y! - q.y! || p.x! - q.x!)) {
     for (const other of placed) {
-      if (Math.abs(body.x! - other.x!) < size.w + GAP_X && body.y! - other.y! < size.h + GAP_Y) body.y = other.y! + size.h + GAP_Y;
+      if (Math.abs(body.x! - other.x!) < size.w + size.gapX && body.y! - other.y! < size.h + size.gapY) body.y = other.y! + size.h + size.gapY;
     }
     placed.push(body);
   }
@@ -100,7 +99,7 @@ export function untidy(nodes: readonly string[], pairs: readonly Pair[], at: Rea
 const SMALL = 8;
 const TRIES = 24;
 
-export function arrange(nodes: readonly string[], pairs: readonly Pair[], rows: ReadonlyMap<string, Point>, fits: boolean, size: { w: number; h: number; width: number; link: number }) {
+export function arrange(nodes: readonly string[], pairs: readonly Pair[], rows: ReadonlyMap<string, Point>, fits: boolean, size: Room) {
   const mess = (at: ReadonlyMap<string, Point>) => untidy(nodes, pairs, at, size);
   if (fits && mess(rows) === 0) return { at: rows, relaxed: false };
   let seed = 1;

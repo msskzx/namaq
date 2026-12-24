@@ -19,7 +19,7 @@ describe('untidy', () => {
 });
 
 describe('arrange', () => {
-  const size = { w: 120, h: 44, width: 360, link: 110 };
+  const size = { w: 120, h: 44, width: 360, link: 110, gapX: 90, gapY: 52 };
   const nodes = ['a', 'b', 'c', 'd', 'e', 'f'];
   const chain = [{ a: 'a', b: 'b' }, { a: 'b', b: 'c' }, { a: 'c', b: 'd' }, { a: 'd', b: 'e' }, { a: 'e', b: 'f' }];
   const row = new Map(nodes.map((id, i) => [id, { x: 60 + ((i * 2) % 5) * 140, y: (i % 2) * 120 }]));

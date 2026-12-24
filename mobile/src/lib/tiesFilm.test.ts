@@ -65,14 +65,13 @@ describe('what a relations video draws', () => {
     }
   });
 
-  it('keeps a small group clear of the platforms\' buttons, and gives a large one the whole 9:16 frame (owner, 2026-12-24)', () => {
-    expect(filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA]).film!.band).toEqual(TIES_SAFE);
-    const eight = [PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'uthman-ibn-affan', 'ruqayyah-bint-muhammad', 'umm-kulthum-bint-muhammad'];
-    expect(filmed(eight).film!.band).toEqual(TIES_WHOLE);
+  it('keeps the owner\'s eight people clear of the platforms\' buttons, and gives only a larger drawing the whole 9:16 frame (owner, 2026-12-24)', () => {
+    expect(filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'uthman-ibn-affan', 'ruqayyah-bint-muhammad', 'umm-kulthum-bint-muhammad']).film!.band).toEqual(TIES_SAFE);
+    expect(filmed([PROPHET, AISHA, ABU_BAKR, UMAR, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib', 'uthman-ibn-affan']).film!.band).toEqual(TIES_WHOLE);
   });
 
   it('refuses a drawing too tall to read in the whole frame, and films it once the people it added are hidden', () => {
-    const family = [PROPHET, AISHA, ABU_BAKR, UMAR, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib', 'uthman-ibn-affan'];
+    const family = [PROPHET, AISHA, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib', 'uthman-ibn-affan', ABU_BAKR, UMAR, 'al-hasan-ibn-ali', 'al-husayn-ibn-ali'];
     expect(filmed(family).film).toBeNull();
     expect(filmed(family, { ...options, hop: false }).film).not.toBeNull();
   });
@@ -92,5 +91,14 @@ describe('the word on a tie', () => {
       expect(covered).toEqual([]);
       for (const { word, label } of lines) expect(label.width).toBeGreaterThanOrEqual(wordWidth(word, WORD_SIZE));
     }
+  });
+
+  it('comes out from behind a third person its line runs under', () => {
+    const family = ['umm-al-fadl-bint-al-harith', 'al-fadl-ibn-al-abbas', 'al-abbas-ibn-abd-al-muttalib', 'qutham-ibn-al-abbas', 'ubaydullah-ibn-al-abbas'];
+    const { steps, nodes } = joinAll(tiesGraph(), family, options);
+    const { lines, place } = draw(layout(nodes, steps, family[0], 408, () => NODE_H), steps, 408);
+    const hidden = lines.flatMap(({ who, of, label }) => [...place].filter(([slug, spot]) => slug !== who && slug !== of
+      && Math.abs(label.left + label.width / 2 - spot.x) < spot.w / 2 && Math.abs(label.top + label.height / 2 - spot.y) < spot.h / 2));
+    expect(hidden).toEqual([]);
   });
 });
