@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { BookOpen } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { MUSHAF_BOOK } from '@shared/quiz/sources';
-import { isHadith, spanKeys, storyPassage, storySource, type AyatSpan, type ToldScene } from '@shared/quran/prophets/told';
+import { isHadith, spanKeys, spanWords, storyPassage, storySource, type AyatSpan, type ToldScene } from '@shared/quran/prophets/told';
 import { placesLabel } from '@shared/quran/branches';
 import { SURAH_NAMES, surahName } from '@shared/quran/surahNames';
 import { Text } from '@/ui/Text';
@@ -13,7 +13,7 @@ import Sheet from '@/ui/Sheet';
 import SwipeCards from '@/ui/SwipeCards';
 import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
 import AyahPlace from '@/components/quran/text/AyahPlace';
-import { ayahMushafWords, spanWords } from '@/lib/mushaf';
+import { ayahMushafWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 
 export const placeName = (ayat: AyatSpan) => placesLabel(spanKeys(ayat), SURAH_NAMES);
@@ -21,10 +21,9 @@ export const placeName = (ayat: AyatSpan) => placesLabel(spanKeys(ayat), SURAH_N
 export const sceneTitle = ({ ayat: [surah, from], title }: ToldScene) => ayahMushafWords(`${surah}:${from}`).slice(...title).join(' ');
 
 export function SceneAyat({ ayat, color, center, zoom, lines }: { ayat: AyatSpan; color: string; center?: boolean; zoom?: number; lines?: number }) {
-  const keys = spanKeys(ayat);
   return (
-    <AyahFlow menu={keys} color={color} center={center} zoom={zoom} lines={lines} fades={!!lines}>
-      {spanWords(keys, ayat[3]).flatMap(({ key, from, whole, words }) => [
+    <AyahFlow menu={spanKeys(ayat)} color={color} center={center} zoom={zoom} lines={lines} fades={!!lines}>
+      {spanWords(ayat, ayahMushafWords).flatMap(({ key, from, whole, words }) => [
         ...words.map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: from + i }}>{`${word} `}</AyahWords>),
         ...(whole ? [<AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>] : []),
       ])}
