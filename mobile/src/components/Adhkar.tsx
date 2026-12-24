@@ -1,3 +1,4 @@
+import PictureLink from '@/ui/PictureLink';
 import { NAWAWI } from '@/lib/nawawi';
 import { useMemo } from 'react';
 import { View } from 'react-native';
@@ -87,18 +88,13 @@ const HUB_TIMES: AdhkarOccasion[] = ['morning', 'evening', 'sleep', 'waking', 'a
 
 export function AdhkarBook({ palette }: { palette: Palette }) {
   return (
-    <Card palette={palette} gap={12}>
-      <TapRow role="link" label="الأذكار" onPress={() => openAdhkar(null)}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>الأذكار</Text>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{NAWAWI}</Text>
-        </View>
-      </TapRow>
+    <View style={{ gap: 4 }}>
+      <PictureLink Icon={List} art="adhkar" title="الأذكار" sub={NAWAWI} onPress={() => openAdhkar(null)} palette={palette} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {HUB_TIMES.map(occasion => <Button key={occasion} pill Icon={ADHKAR_ICONS[occasion]} label={ADHKAR_TITLES[occasion]} accessibilityLabel={`أذكار ${ADHKAR_TITLES[occasion]}`} onPress={() => openAdhkar(occasion)} />)}
         <Button pill Icon={List} label="كل الأوقات" accessibilityLabel="الأذكار كلها" onPress={() => openAdhkar(null)} />
       </View>
-    </Card>
+    </View>
   );
 }
 

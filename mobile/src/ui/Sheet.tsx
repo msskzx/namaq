@@ -11,6 +11,7 @@ import { SHADE, type Palette } from '@/lib/theme';
 import { Text } from '@/ui/Text';
 import { SourceSlotContext } from '@/ui/sourceSlot';
 import { AyahMenuContext } from './ayahMenuContext';
+import { HeadPictures } from '@/ui/headArt';
 import { StandardButton } from '@/ui/IconButton';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useCloseOnLeave } from '@/lib/routeLeaf';
@@ -89,6 +90,7 @@ function Presented({ open, onClose, palette, tall, task, title, onDismiss, child
     <Modal visible={shown} transparent animationType="none" supportedOrientations={[...ALL_ORIENTATIONS]} onRequestClose={full ? leaving.ask : onClose} onDismiss={onDismiss} statusBarTranslucent>
       <SourceSlotContext.Provider value={null}>
       <AyahMenuContext.Provider value={null}>
+      <HeadPictures.Provider value={false}>
       <GestureHandlerRootView style={{ flex: 1, paddingBottom: keyboard }}>
         {!full && <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: SHADE.scrim }, dim]}>
           <Pressable accessibilityLabel="إغلاق" onPress={onClose} style={{ flex: 1 }} />
@@ -100,6 +102,7 @@ function Presented({ open, onClose, palette, tall, task, title, onDismiss, child
         </Animated.View>
         {leaving.prompt}
       </GestureHandlerRootView>
+      </HeadPictures.Provider>
       </AyahMenuContext.Provider>
       </SourceSlotContext.Provider>
     </Modal>

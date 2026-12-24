@@ -1,6 +1,7 @@
+import PictureLink from '@/ui/PictureLink';
 import { useCallback, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { Check, ScrollText } from 'lucide-react-native';
 import { placeOf, sahihName, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import type { Passage } from '@shared/bookText';
@@ -122,8 +123,8 @@ export function SahihShape({ book, note = true, onOpenBook, onOpenKitab, palette
   };
   return (
     <View style={{ gap: 12 }}>
-      {onOpenBook ? <TapRow role="link" label={book.title} onPress={onOpenBook}>{head}</TapRow> : head}
-      <View style={{ marginHorizontal: -14 }}>
+      {onOpenBook ? <PictureLink Icon={ScrollText} art={book.slug} title={book.title} sub={`${book.author} (ت\u00a0${num(book.died)}هـ)`} onPress={onOpenBook} palette={palette} /> : head}
+      <View style={{ marginHorizontal: onOpenBook ? 0 : -14 }}>
         <FactCells palette={palette} cells={[
           { key: 'kitabs', label: 'كتبه', readings: [{ value: num(book.kitabs.length) }] },
           { key: 'hadith', label: 'أحاديثه', readings: [{ value: num(book.kitabs[book.kitabs.length - 1].to) }] },

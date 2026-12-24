@@ -3,7 +3,7 @@ import type { FeedCardKind, Interest } from '@shared/interests';
 import type { QuizTopic } from '@shared/quiz/settings';
 
 // see docs/release-plan.md
-export const LATER_CARDS: readonly FeedCardKind[] = ['isnad', 'prophets', 'event'];
+export const LATER_CARDS: readonly FeedCardKind[] = ['isnad', 'event'];
 export const LATER_QUIZZES: readonly QuizTopic[] = ['HADITH_CHAIN'];
 export const LATER_BOOKS: readonly string[] = ['فتح الباري بشرح صحيح البخاري'];
 

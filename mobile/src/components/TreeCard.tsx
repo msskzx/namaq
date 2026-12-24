@@ -53,6 +53,7 @@ type Props = {
   ayatRoom?: { height: number; set: (height: number) => void;
     most?: number };
   framed?: boolean;
+  frameless?: boolean;
   strip?: React.ReactNode;
   onFit?: (overflow: number) => boolean;
 };
@@ -68,7 +69,7 @@ const PULL_FLICK = 600;
 const SETTLE = { duration: 220 };
 const HIDDEN = { position: 'absolute', left: 0, top: 0, opacity: 0 } as const;
 
-export default function TreeCard({ piece, list, palette, view: full, lane, around, rotated = false, growth, sceneRef, shareRef, initialCamera, onCamera, onTap, onMove, onPull, footer, footHeight: rowHeight = 0, actions, chips = false, alongside, inScroll = false, fixed = false, lit, ayatRoom, framed = false, strip: tools, onFit }: Props) {
+export default function TreeCard({ piece, list, palette, view: full, lane, around, rotated = false, growth, sceneRef, shareRef, initialCamera, onCamera, onTap, onMove, onPull, footer, footHeight: rowHeight = 0, actions, chips = false, alongside, inScroll = false, fixed = false, lit, ayatRoom, framed = false, frameless = false, strip: tools, onFit }: Props) {
   const card = useMemo(() => cardOf(piece, list), [piece, list]);
   const hold = useTabSwipeHold();
   const [pinned, setPinned] = useState(() => {
@@ -254,7 +255,7 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
     <GestureDetector gesture={gesture}>
       <View collapsable={false} style={{ width: full.width, height: full.height, overflow: 'hidden', direction: 'ltr' }} onStartShouldSetResponder={() => true} onResponderRelease={() => onTap(null)}>
         <View pointerEvents="box-none" style={[{ position: 'absolute', left: 0, top: 0, width: full.width, height: fixed ? head + view.height + toolsRoom : full.height, overflow: 'hidden' },
-          framed && { borderWidth: 1, borderColor: palette.rule, borderRadius: CARD.borderRadius, backgroundColor: palette.card }]}>
+          framed && { borderWidth: 1, borderColor: frameless ? palette.card : palette.rule, borderRadius: CARD.borderRadius, backgroundColor: palette.card }]}>
           {head > 0 && <View style={{ height: HEAD, justifyContent: 'center', borderBottomWidth: 1, borderColor: palette.rule, opacity: content ? 1 : 0 }}>
             {showChips && (growth
               ? <SurahChips ayahKeys={ayahKeys} palette={palette} lit={surah => growth.lit?.split(':')[0] === String(surah)} />

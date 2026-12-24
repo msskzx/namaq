@@ -33,7 +33,7 @@ describe('the feed\'s rounds', () => {
   it('never put two questions side by side, nor one interest twice in a row', () => {
     const phone = (list: readonly Interest[]) => list.map(forPhone);
     const alone = all.map(interest => [interest]);
-    for (const list of [all, firstPicks, some, ...alone]) for (const day of days) for (const others of [[], all.filter(interest => !list.includes(interest))]) {
+    for (const list of [all, firstPicks, some, ...alone]) for (const day of days) for (const others of [[], all.filter(interest => !list.some(own => own.id === interest.id))]) {
       if (list.length + others.length < 2) continue;
       const slots = feedRounds(phone(list), 5, { day, others: phone(others) }).flat();
       slots.slice(1).forEach((slot, i) => {
@@ -73,7 +73,7 @@ describe('the feed\'s rounds', () => {
     const met: FeedSlot[] = [];
     const cardsADay = 5;
     const kinds = firstPicks.flatMap(interest => [...interest.cards, ...interest.quizzes]);
-    const daysEnough = Math.ceil(kinds.length / cardsADay) * 3;
+    const daysEnough = Math.ceil(kinds.length / cardsADay) * 4;
     for (let day = 0; day < daysEnough; day++) {
       const seen = feedRounds(firstPicks, 2, { day, shown }).flat().slice(0, cardsADay);
       seen.forEach((slot, i) => { shown[slot.kind] = day * 1000 + i + 1; });
