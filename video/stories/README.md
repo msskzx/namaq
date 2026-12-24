@@ -50,6 +50,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 - `<story>/story.js` has the pictures (`SCENES`), and says when each one shows and how it moves (`STORY`).
 - `<story>/text.js` has the pages of text. For a hadith, `pages.py` cuts it from the printed text at the first words listed in `cuts.txt`, and stops if the joined pages differ from the print. `python3 pages.py <book.json> <page indexes> <first words> <story>/cuts.txt <out.js>` reads a JSON list of printed pages, each with its `text`.
 - `MEANINGS` in an ayat `text.js` gives word meanings for a page, shown under the ayah after its words. Each word is copied from its page. Each meaning is copied from «تفسير غريب القرآن» of Ibn Qutaybah, or from al-Raghib's «المفردات» in `hashr`, and the last page names the book. For some words he adds a second view that the page leaves out: `adiyat` 1, `qalam` 25, `naba` 14 and `waqiah` 65.
+- The meanings stand in a box of their own under the ayah, headed «معاني الكلمات», with its own ground and edge, so that nobody reads them as part of the ayah (owner, 2026-12-24). The app draws the same box.
 - `<story>/sound.py` makes the sound with `sndlib.py`. There are no recordings, no recitation and no music.
 - `film.js` draws the title, the words and the closing frame, and works out the timing. The closing frame is the app's own (`shared/video/recorder.ts`).
 

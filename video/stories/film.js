@@ -111,24 +111,32 @@ function lay() {
       y += lh;
     }
     p.g = [];
-    if (p.m.length) y += 26;
+    if (p.m.length) {
+      p.box = { top: y + 44 };
+      y = p.box.top + 74;
+      p.g.push({ k: 'معاني الكلمات', f: '36px Am', head: true, x: RIGHT, y: p.box.top + 58 });
+    }
     for (const [word, meaning] of p.m) {
       let x = RIGHT;
-      y += 72;
+      y += 78;
       const put = (k, f, head) => {
         X.font = f;
         const m = X.measureText(k).width;
         if (x - m < LEFT) {
           x = RIGHT;
-          y += 68;
+          y += 70;
         }
         p.g.push({ k, f, head, x, y });
         x -= m + 12;
       };
       put(word + ':', '52px Hf', true);
-      meaning.split(' ').forEach((k) => put(k, '47px Am'));
+      meaning.split(' ').forEach((k) => put(k, '48px Am'));
     }
-    p.ry = y + (p.m.length ? 74 : 48);
+    if (p.box) {
+      p.box.bottom = y + 40;
+      y = p.box.bottom;
+    }
+    p.ry = y + (p.m.length ? 66 : 48);
     p.bottom = p.ry + 14;
   }
 }
@@ -165,15 +173,16 @@ function text(t) {
       }
     });
     const after = d0 + p.w.length * st + 0.5;
-    if (p.g.length && !p.ink) {
-      const y0 = p.g[0].y - 130,
-        y1 = p.g.at(-1).y + 110,
-        g = x.createLinearGradient(0, y0, 0, y1);
-      const veil = STORY.veil ?? 0.34;
-      [0, veil, veil, 0].forEach((v, i) => g.addColorStop([0, 0.35, 0.7, 1][i], `rgba(${STORY.shade || '6,10,18'},${v})`));
-      x.globalAlpha = ex * ease((u - after + 0.3) / 0.8);
-      x.fillStyle = g;
-      x.fillRect(0, y0, W, y1 - y0);
+    if (p.box) {
+      x.globalAlpha = ex * ease((u - after + 0.3) / 0.6);
+      x.beginPath();
+      x.roundRect(LEFT - 34, p.box.top, RIGHT - LEFT + 68, p.box.bottom - p.box.top, 30);
+      x.fillStyle = p.ink ? 'rgba(255,250,238,.62)' : `rgba(${STORY.shade || '6,10,18'},.62)`;
+      x.fill();
+      x.strokeStyle = p.au || CO.gold;
+      x.lineWidth = 2;
+      x.globalAlpha *= 0.55;
+      x.stroke();
     }
     p.g.forEach((k, i) => {
       const q = out((u - after - i * 0.09) / 0.5);
@@ -188,10 +197,10 @@ function text(t) {
     if (p !== STORY.P.at(-1)) continue;
     x.globalAlpha = ex * ease((u - 0.5) / 0.5);
     x.fillStyle = p.au || CO.gold;
-    x.font = '34px Am';
+    x.font = '40px Am';
     sh(12, 0.7);
     x.fillText(STORY.ref, RIGHT, p.ry);
-    if (STORY.meaningsFrom) x.fillText(STORY.meaningsFrom, RIGHT, p.ry + 52);
+    if (STORY.meaningsFrom) x.fillText(STORY.meaningsFrom, RIGHT, p.ry + 58);
     sh(0, 0);
     x.globalAlpha = 1;
   }

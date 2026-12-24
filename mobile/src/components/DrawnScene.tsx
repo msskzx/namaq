@@ -62,7 +62,7 @@ function Meaning({ meaning, page, onOpen }: { meaning: PlacedMeaning; page: Draw
   const ink = page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark;
   return (
     <TapRow onPress={onOpen} hint="يفتح معنى الكلمة وتفسير الآية"
-      style={{ flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 10 }}>
+      style={{ flexWrap: 'wrap', alignItems: 'center', columnGap: 10 }}>
       <QuranWord look={{ color: page.darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft }}>{meaning.phrase}</QuranWord>
       <Preserved passage={meaning.says} quran={ink} selectable={false} style={{ color: ink, fontSize: 20, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
     </TapRow>
@@ -71,20 +71,24 @@ function Meaning({ meaning, page, onOpen }: { meaning: PlacedMeaning; page: Draw
 
 function PageWords({ scene, page, last, onOpen }: { scene: Scene; page: DrawnPage; last: boolean; onOpen: (at: AyahSheetOpen) => void }) {
   const keys = pageKeys(scene, page);
+  const soft = page.darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft;
   const [mushaf, ...books] = last ? drawnSourceList(scene) : [];
   return (
-    <View style={{ gap: 14 }}>
+    <View style={{ gap: 22 }}>
       <AyahFlow menu={keys} color={page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark} center zoom={ZOOM} style={{ alignSelf: 'stretch' }}>
         {pageAyat(scene, page).flatMap(({ key, skip, until, ends }) => [
           ...ayahMushafWords(key).slice(skip, until).map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: skip + i }}>{`${word} `}</AyahWords>),
           ...(ends ? [<AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>] : []),
         ])}
       </AyahFlow>
-      <View>
-        {drawnMeanings(scene, page).map(meaning => (
-          <Meaning key={`${meaning.key}/${meaning.word}`} meaning={meaning} page={page} onOpen={() => onOpen({ key: meaning.key, part: 'meaning', word: meaning.word })} />
-        ))}
-      </View>
+      {page.meanings.length ? (
+        <View style={{ backgroundColor: page.darkInk ? DRAWN_ART.boxOnLight : DRAWN_ART.boxOnDark, borderColor: soft, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: 16, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 4 }}>
+          <Text style={{ color: soft, fontSize: 14, textAlign: 'right' }}>معاني الكلمات</Text>
+          {drawnMeanings(scene, page).map(meaning => (
+            <Meaning key={`${meaning.key}/${meaning.word}`} meaning={meaning} page={page} onOpen={() => onOpen({ key: meaning.key, part: 'meaning', word: meaning.word })} />
+          ))}
+        </View>
+      ) : null}
       {last ? <SourceLine sources={[...books, mushaf]} palette={page.darkInk ? light : dark} /> : null}
     </View>
   );

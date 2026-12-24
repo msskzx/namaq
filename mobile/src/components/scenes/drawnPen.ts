@@ -83,6 +83,7 @@ export function drawnPen(canvas: SkCanvas, sheets: Record<string, SkImage>, plac
     shade(top, height, from, to, alphaFrom, alphaTo) {
       'worklet';
       const paint = Skia.Paint();
+      paint.setAntiAlias(false);
       paint.setShader(Skia.Shader.MakeLinearGradient({ x: 0, y: top }, { x: 0, y: top + height }, [tone(from, alphaFrom), tone(to, alphaTo)], null, TileMode.Clamp));
       canvas.drawRect(Skia.XYWHRect(0, top, WIDTH, height), paint);
     },

@@ -30,6 +30,7 @@ const HINGES = [150, 420, 640, 930];
 const LEANS = [-1.5, -0.6, 0.6, 1.5];
 const DROPS = [16, 5, 9, 20];
 const HUMBLED = 13;
+const SIZE = 0.9;
 const WHOLE = 6;
 const SHADE: Rgb = [16, 42, 52];
 const DEEP: Rgb = [21, 32, 44];
@@ -56,7 +57,7 @@ const near: Frame = (pen, { grown }) => {
   'worklet';
   const bowed = since(grown, 0, 3, 5), apart = since(grown, 0, 7.6, 5);
   pen.layer('sky');
-  pen.within(540, 1640, 1 + bowed * 0.025, 1 - bowed * 0.085, bowed * 0.035, () => {
+  pen.within(540, 1640, SIZE + bowed * 0.025, SIZE - bowed * 0.085, bowed * 0.035, () => {
     if (apart > 0) pen.layer('depth');
     for (let i = 0; i < 4; i++)
       pen.turned(HINGES[i], 1640, LEANS[i] * apart * 0.012, 1, () => pen.layer(`piece${i}`, 1, LEANS[i] * apart * 6, DROPS[i] * apart));

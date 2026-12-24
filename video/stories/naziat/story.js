@@ -6,7 +6,6 @@ const STORY = {
   meaningsFrom: 'المعاني من «تفسير غريب القرآن» لابن قتيبة',
   hold: 2.4,
   fps: 15,
-  veil: 0.18,
   shade: '16,20,54',
   colors: { ink: '#fff7e6', gold: '#ffd98e' },
   pages: { 0: page(6.5), 1: page(6), 2: page(10), 3: page(7), 4: page(8), 5: page(7), 6: page(6) },

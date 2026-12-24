@@ -6,7 +6,6 @@ const STORY = {
   meaningsFrom: 'المعاني من «تفسير غريب القرآن» لابن قتيبة',
   hold: 2.2,
   fps: 15,
-  veil: 0.16,
   shade: '22,26,56',
   colors: { ink: '#fff7e4', gold: '#ffdc93' },
   pages: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i, page(6)])),

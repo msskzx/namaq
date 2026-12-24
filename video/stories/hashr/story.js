@@ -5,7 +5,6 @@ const STORY = {
   meaningsFrom: 'المعنى من «المفردات في غريب القرآن» للراغب',
   hold: 1.6,
   fps: 15,
-  veil: 0,
   shade: '16,42,52',
   colors: { ink: '#fff3da', gold: '#f6cf8e' },
   pages: { 0: { d: 14, s: 74, f: 'Hf' }, 1: { d: 9, s: 74, f: 'Hf' } },
