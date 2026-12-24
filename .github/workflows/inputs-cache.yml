@@ -4,7 +4,7 @@ name: Pinned inputs cache
 on:
   push:
     branches: [main]
-    paths: [data/inputs.lock.json, scripts/inputs/**]
+    paths: [data/inputs.lock.json, data/build-manifest.json, scripts/graph/lock.ts, scripts/inputs/**]
   schedule:
     - cron: '17 3 * * 1'
   workflow_dispatch:
@@ -24,11 +24,11 @@ jobs:
         id: inputs
         with:
           path: .cache/inputs
-          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}
           restore-keys: pinned-inputs-
-      - run: npm run inputs:fetch
+      - run: npm run graph:ingest
       - if: steps.inputs.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: .cache/inputs
-          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}

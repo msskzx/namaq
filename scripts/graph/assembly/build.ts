@@ -13,7 +13,7 @@ import { peopleLayer } from '../extraction/people';
 import { savedStories } from '../extraction/savedStories';
 import { additions } from '../extraction/catalogStories';
 import { writers } from '../writers';
-import { combine,buildHistory } from './core';
+import { combine } from './core';
 import { packageGraph,type Graph } from './package';
 
 export function enrich(base:Graph,pages:boolean){
@@ -51,5 +51,3 @@ export async function publishGraph(base:Graph,pages:boolean){
   const build=await packageGraph(dir,graph,writers);
   console.log({build,entities:graph.entities.length,relations:graph.relations.length});
 }
-
-if(process.argv[1]?.endsWith('/build.ts')) void buildHistory().then(base=>publishGraph(base,true));

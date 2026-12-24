@@ -1,4 +1,3 @@
-import { publishGraph } from './build';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { openPackage } from './package';
@@ -13,5 +12,3 @@ export function recovered() {
   if(base.build!==build) throw Error('wrong recovery build');
   return {...base,dir};
 }
-
-if(process.argv[1]?.endsWith('/reuse.ts')) void publishGraph(recovered().graph,process.argv.includes('--pages'));

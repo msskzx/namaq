@@ -29,7 +29,7 @@ async function main() {
     return;
   }
   for (const line of fresh) console.error(`FAIL ${line}`);
-  for (const line of fixed) console.error(`FIXED ${line} (run npm run data:check -- --shrink)`);
+  for (const line of fixed) console.error(`FIXED ${line} (run npm run graph:validate -- --only=integrity --shrink)`);
   console.log(`${failing.length} failing rows, ${known.length} known; ${fresh.length} new, ${fixed.length} fixed`);
   if (fresh.length || fixed.length) process.exitCode = 1;
 }

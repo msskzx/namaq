@@ -1,14 +1,14 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import corpus from '../../shared/quran/quranText/corpus';
+import { studyCorpus } from './studyCorpus';
 import type { BranchAyah } from '../../shared/quran/branches';
 import itqan from '../../shared/data/quran/itqanBalagha';
 import { itqanAt, type ItqanData } from '../../shared/quran/itqanBalagha';
-import { singleAyahPassages, tafsirSadiOf } from '../../shared/quran/tafsirSadiData';
+import { sadiPassages } from '../../src/lib/knowledge/domains/tafsir';
 import { withoutOpeningQuote } from '../../shared/quran/ayahNotes';
 import { irabWordsAt } from '../../shared/quran/irabData';
 import { corpusWords } from '../../shared/quran/words';
-import { qiraatAyat, qiraatOf } from '../../shared/quran/qiraatData';
+import { ayahIndex } from '../../src/lib/knowledge/domains/quran';
 import { wholeReaders } from '../../shared/quran/qiraat';
 import { normalizeWord } from '../../shared/quran/normalize';
 import { seededRandom } from '../../shared/quiz/feedQuiz';
@@ -27,7 +27,7 @@ let random = seededRandom(20261118);
 const seedOf = (id: string) => [...id].reduce((hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0, 20261118);
 const reseed = (id: string) => { random = seededRandom(seedOf(id)); };
 
-const ayat = corpus.ayat as BranchAyah[];
+const ayat = studyCorpus().corpus.ayat as BranchAyah[];
 const byKey = new Map(ayat.map(ayah => [ayah.key, ayah]));
 const order = new Map(ayat.map((ayah, i) => [ayah.key, i]));
 const surahOf = (key: string) => Number(key.split(':')[0]);
@@ -39,8 +39,16 @@ const telling = (words: Set<string>) => new Set([...words].filter(word => (seen.
 function tafsirBank() {
   const out: AyahQuizzes['tafsir'] = [];
   const candidates: { key: string; text: string; hidden: number[] }[] = [];
-  for (const key of singleAyahPassages()) {
-    const text = withoutOpeningQuote(tafsirSadiOf(key)!.text);
+  const passages = sadiPassages();
+  const counts = new Map<string,number>();
+  for (const {surah,from,to} of passages) for (let n=from;n<=to;n++) {
+    const key = surah+':'+n;
+    counts.set(key,(counts.get(key)??0)+1);
+  }
+  for (const passage of passages) {
+    const key = passage.surah+':'+passage.from;
+    if (passage.from!==passage.to||counts.get(key)!==1) continue;
+    const text = withoutOpeningQuote(passage.text);
     const own = stems(byKey.get(key)!.words);
     const hidden = quotesOf(text).flatMap((quote, i) => {
       const words = [...stems(quote)];
@@ -206,9 +214,9 @@ function distance(a: string, b: string): number {
 function qiraatBank() {
   const out: AyahQuizzes['qiraat'] = [];
   let mushafTurn = false;
-  for (const key of qiraatAyat()) {
+  for (const [key,verse] of ayahIndex()) {
     const words = byKey.get(key)?.words ?? [];
-    qiraatOf(key).forEach((difference, at) => {
+    verse.variants.forEach((difference, at) => {
       const { readings } = difference;
       const length = difference.at[1] - difference.at[0] + 1;
       if (dropped(`qiraat:${key}:${at}`)) return;
@@ -248,6 +256,6 @@ const tafsir = tafsirBank();
 const bank: AyahQuizzes = { tafsir: tafsir.out, balagha: balaghaBank(), irab: irabBank(), qiraat: qiraatBank() };
 writeFileSync(OUT, JSON.stringify(bank) + '\n');
 if (process.argv.includes('--candidates')) {
-  writeFileSync(process.argv[process.argv.indexOf('--candidates') + 1], JSON.stringify(tafsir.candidates, null, 1));
+  writeFileSync('.cache/ayah-quiz-candidates.json', JSON.stringify(tafsir.candidates, null, 1));
 }
 console.log(`tafsir ${bank.tafsir.length}, balagha ${bank.balagha.questions.length}, irab ${bank.irab.questions.length}, qiraat ${bank.qiraat.length}`);

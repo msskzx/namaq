@@ -54,9 +54,8 @@ export function diff(base:Definition[],next:Definition[],oldValues:Vocabulary={}
   return {display,extraction,meaning,controlled,revisions,removed,reading:[...reading].sort(),impact};
 }
 
-if (process.argv[1]?.endsWith('/diff.ts')) {
-  const ref = process.argv[2]?.match(/^--base=([a-zA-Z0-9_.~^/-]+)$/)?.[1];
-  if (!ref || ref.startsWith('-')) throw new Error('expected --base=<revision>');
+export function compareRegistry(ref:string) {
+  if (!/^[a-zA-Z0-9_.~^/-]+$/.test(ref) || ref.startsWith('-')) throw new Error('expected --base=<revision>');
   const git = (...args:string[])=>execFileSync('git',args,{encoding:'utf8'}).trim();
   const base = git('rev-parse','--verify',ref+'^{commit}');
   const paths = git('ls-tree','-r','--name-only',base,'data/glossary','data/graph/vocabulary/vocabulary.json')
@@ -65,5 +64,5 @@ if (process.argv[1]?.endsWith('/diff.ts')) {
   const terms = paths.find(p=>p===vocabularyPath || p.startsWith('data/graph/'));
   const before = registry(paths.filter(p=>p!==terms).flatMap(read));
   const {entries,values} = loadRegistry();
-  console.log(JSON.stringify(diff(before,entries,terms?read(terms):{},values,predicateSources()),null,2));
+  return diff(before,entries,terms?read(terms):{},values,predicateSources());
 }

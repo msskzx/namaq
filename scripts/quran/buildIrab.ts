@@ -9,7 +9,7 @@ const OUT = join(__dirname, '../../shared/data/quran');
 
 function writeData(name: string, type: string, data: unknown) {
   writeFileSync(join(OUT, `${name}.js`), `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`);
-  writeFileSync(join(OUT, `${name}.d.ts`), `// Generated next to this file by \`npm run quran:irab\`.\nimport type { ${type} } from '../../quran/irab';\ndeclare const data: ${type};\nexport default data;\n`);
+  writeFileSync(join(OUT, `${name}.d.ts`), `// Generated next to this file by \`npm run graph:build -- --artifact=quran:irab\`.\nimport type { ${type} } from '../../quran/irab';\ndeclare const data: ${type};\nexport default data;\n`);
 }
 
 function dump<T>(name: keyof typeof VERSIONS): T & { license: { version: string } } {

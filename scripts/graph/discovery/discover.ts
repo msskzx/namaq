@@ -41,7 +41,7 @@ export function* chapterReadings({kitabs,data}:ReturnType<typeof sahihVolume>){
   }
 }
 
-function discover() {
+export function discover() {
   const {guides,scan}=scanner();
   const dir='.cache/graph/discovery';
   mkdirSync(dir,{recursive:true});
@@ -75,5 +75,3 @@ function discover() {
   } finally {closeSync(fd);}
   console.log(JSON.stringify({sources,withoutPositiveCue:guides.filter(g=>!g.include.length).map(g=>g.target.id)},null,2));
 }
-
-if(process.argv[1]?.endsWith('/discover.ts')) discover();
