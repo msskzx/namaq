@@ -9,14 +9,14 @@ const letters = (s) => s.replace(/[^\u0621-\u064a\u0671]/g, '').length;
 const meanings = (i) => (typeof MEANINGS === 'undefined' ? [] : MEANINGS[i] || []);
 const READ = (s, o, i) =>
   meanings(i).reduce((sum, [, meaning]) => sum + 1.2 + words(meaning) * 0.3, 0) +
-  (o.f === 'Hf' ? 1.4 + letters(s) * 0.27 : 1 + words(s) * (isIsnad(i) ? 0.36 : 0.42));
+  (o.f === 'Hf' ? 1.4 + letters(s) * 0.27 : STORY.beat ?? 1 + words(s) * (isIsnad(i) ? 0.36 : 0.42));
 {
   let t = COVER,
     T = COVER;
   STORY.P = TEXT.map((s, i) => {
     const o = STORY.pages?.[i] || {},
       n = words(s),
-      d0 = o.d ?? Math.max(3.3, isIsnad(i) ? 1.2 + n * 0.17 : (STORY.pace || [1.7, 0.23])[0] + n * (STORY.pace || [1.7, 0.23])[1]);
+      d0 = o.d ?? STORY.beat ?? Math.max(3.3, isIsnad(i) ? 1.2 + n * 0.17 : (STORY.pace || [1.7, 0.23])[0] + n * (STORY.pace || [1.7, 0.23])[1]);
     const need = READ(s, o, i),
       d = o.f === 'Hf' ? Math.max(d0, need) : d0,
       D = Math.max(d, need);
@@ -341,7 +341,7 @@ window.ready = (async () => {
   lay();
   const only = new URLSearchParams(location.search).get('only')?.split(',');
   for (const s of STORY.shots) if (!S[s.n] && (!only || only.includes(s.n))) S[s.n] = SCENES[s.n]();
-  if (!only) for (const page of STORY.P) page.veil = veilOf(page);
+  if (!only) for (const page of STORY.P) page.veil = STORY.veil ?? veilOf(page);
   else for (const page of STORY.P) page.veil = darkInk(page) ? [250, 242, 226] : [14, 22, 34];
   last = -1;
   return {

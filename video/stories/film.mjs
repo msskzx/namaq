@@ -47,6 +47,7 @@ const STYLES = {
   mahd: 'quilt',
   farsh: 'dots',
   sabeel: 'aquatint',
+  salman: 'manhwa',
 };
 const FPS = 30;
 const here = import.meta.dirname;
