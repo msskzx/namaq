@@ -30,6 +30,8 @@ const STYLES = {
   ship: 'fresco',
   ghayth: 'weave',
   river: 'pencil',
+  duha: 'brass',
+  inshiqaq: 'pearl',
 };
 const FPS = 30;
 const here = import.meta.dirname;

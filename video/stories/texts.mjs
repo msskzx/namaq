@@ -9,6 +9,8 @@ export const AYAT = {
   shams: [91, 1, 10],
   abasa: [80, 17, 32],
   naziat: [79, 27, 33],
+  duha: [93, 1, 11],
+  inshiqaq: [84, 16, 19],
 };
 
 export const HADITH = {
