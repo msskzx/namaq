@@ -55,7 +55,7 @@ The drawing stays in the left half. The right half is dark enough for the light 
 | mushaf | an open mushaf on its stand |
 | kahf | the way out of a cave, seen from inside |
 | order | doors in a row, each a little smaller than the one before |
-| trees | one branch that parts into three |
+| trees | one branch that parts into three, with one fruit unlike the others |
 | compare | two tiles alike but for one petal |
 | openings | an open door |
 | oaths | the sun and the moon |
@@ -74,7 +74,7 @@ The drawing stays in the left half. The right half is dark enough for the light 
 | life | one road from morning to night |
 | nasab | a tree |
 | ties | two ropes looped through each other |
-| battles | two banners and a camp |
+| battles | a camp, a black banner and a white one, as in Jami al-Tirmidhi 1681 (his raya was black and his liwa white) |
 | atlas | a map with a marked place |
 | stories | a scroll with a road through palms |
 | scenes | a framed picture |
