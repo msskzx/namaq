@@ -71,10 +71,10 @@
   },
   "files": {
    "data/quran/quranic-corpus-morphology-0.4.txt": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46",
-   "scripts/quran/meaningReview.json": "a57ffbe79092b3591016ce6f9055e0db2485d689f0d608fc8b93070025d2b53c"
+   "scripts/quran/meaningReview.json": "96fd9b106e02bd5ccfbfd61a8693671004233089f83741158f9ed6aab457a65f"
   },
   "outputs": {
-   "shared/data/quran/meaningBooks.json": "66a0c84560813254f7aea1cd0f270da98353f1d767a0b6fbcc688bb6dc34b021",
+   "shared/data/quran/meaningBooks.json": "c5545a8a612b5b1c33f524032df7f9db73d75eda548dcef97cbe2f737552204e",
    "shared/data/quran/mufradat.d.ts": "3a6d2140e0c00d2ca0df968aa6add1cd08e1358f830836bd14b1381b4dd6ae67",
    "shared/data/quran/mufradat.js": "fc98798b8a66ed064f2347efd206d9cdf9ce0376fd3629f7c68d74809ac61742"
   }
