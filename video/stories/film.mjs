@@ -22,6 +22,8 @@ const STYLES = {
   waqiah: 'water',
   qamar: 'wood',
   shams: 'impress',
+  abasa: 'tile',
+  naziat: 'knife',
 };
 const FPS = 30;
 const here = import.meta.dirname;

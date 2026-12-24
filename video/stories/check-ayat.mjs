@@ -2,7 +2,9 @@ import fs from 'node:fs';
 
 const AYAT = { waqiah: [56, 57, 74], qalam: [68, 17, 33], qaf: [50, 6, 11], hashr: [59, 21, 21], naba: [78, 6, 16], adiyat: [100, 1, 8],
   qamar: [54, 11, 15],
-  shams: [91, 1, 10] };
+  shams: [91, 1, 10],
+  abasa: [80, 17, 32],
+  naziat: [79, 27, 33] };
 const read = (file) => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
 const spaced = (texts) => texts.join(' ').replace(/\s+/g, ' ').trim();
 const mushaf = JSON.parse(read('../../data/quran/hafsData_v18.json'));
