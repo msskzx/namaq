@@ -456,12 +456,6 @@ export const SOURCES: Source[] = [
     licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.listen, USE.voice],
   },
   {
-    id: 'expo-video', group: 'code',
-    title: { ar: 'expo-video', en: 'expo-video' }, author: { ar: 'Expo', en: 'Expo' },
-    link: { url: 'https://docs.expo.dev/versions/latest/sdk/video/', label: 'docs.expo.dev' },
-    licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.drawn],
-  },
-  {
     id: 'tajweed-v2', group: 'data',
     title: { ar: 'نموذج HisnLabs Tajweed v2 لسماع التلاوة', en: 'HisnLabs Tajweed v2 recitation model' },
     author: { ar: 'HisnLabs', en: 'HisnLabs' },
@@ -718,7 +712,7 @@ export const SOURCES: Source[] = [
     id: 'react-native-skia', group: 'code',
     title: { ar: 'React Native Skia', en: 'React Native Skia' }, author: { ar: 'Shopify', en: 'Shopify' },
     link: { url: 'https://github.com/Shopify/react-native-skia', label: 'Shopify/react-native-skia' },
-    licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.darkSea, USE.galaxy],
+    licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.darkSea, USE.galaxy, USE.drawn],
   },
   {
     id: 'd3-force', group: 'code',

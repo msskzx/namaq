@@ -33,19 +33,26 @@ const out = path.join(import.meta.dirname, '../../shared/scenes/drawn');
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, `${story}.json`), `${JSON.stringify({ id: story, surah, pages }, null, 1)}\n`);
 
+const layers = JSON.parse(fs.readFileSync(path.join(film.replace(/\.json$/, ''), 'layers.json'), 'utf8'));
+const phone = path.join(import.meta.dirname, '../../mobile/src/components/scenes/drawn');
+fs.writeFileSync(path.join(phone, `${story}.places.json`), `[\n${Object.values(layers).map((page) => JSON.stringify(page)).join(',\n')}\n]\n`);
 const asset = (file) => `require('../../../../assets/scenes/${story}${file}') as number`;
+const sheets = [...new Set(Object.values(layers).flatMap((page) => Object.values(page).map(([sheet]) => sheet))), 'paper'];
 fs.writeFileSync(
-  path.join(import.meta.dirname, `../../mobile/src/components/scenes/drawn/${story}.ts`),
-  `import type { SceneAssets } from '@/lib/scenePlayer';
+  path.join(phone, `${story}.ts`),
+  `import type { SceneAssets } from './assets';
+import places from './${story}.places.json';
 
 export const ${story}: SceneAssets = {
-  clip: ${asset('.mp4')},
   sound: ${asset('.m4a')},
   cover: ${Number(coverPage) - 1},
   stills: [
 ${stops.map((_, i) => `    ${asset(`-${i + 1}.jpg`)},`).join('\n')}
   ],
+  sheets: {
+${sheets.map((sheet) => `    ${sheet}: ${asset(`-${sheet}.webp`)},`).join('\n')}
+  },
+  places: places as unknown as SceneAssets['places'],
 };
 `,
 );
-console.log(stops.map(({ stop }) => String(Math.floor(stop * 30) - 1).padStart(5, '0')).join(' '));

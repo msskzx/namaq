@@ -162,8 +162,7 @@
         {
           "name": "نمق"
         }
-      ],
-      "expo-video"
+      ]
     ],
     "experiments": {
       "typedRoutes": false

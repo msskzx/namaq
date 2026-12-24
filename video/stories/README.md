@@ -1,6 +1,6 @@
 # Story and ayat videos
 
-`make.sh` films one hadith story or passage of ayat into a 1080×1920 MP4 with drawn pictures, the book's words and synthesised sound. These are social media videos. `clip.sh` films the same pictures without words for the app's scenes.
+`make.sh` films one hadith story or passage of ayat into a 1080×1920 MP4 with drawn pictures, the book's words and synthesised sound. These are social media videos. `scene.sh` cuts the same pictures into the pieces that the app's scenes move.
 
 ```bash
 cd video
@@ -51,9 +51,13 @@ There are two clocks. Every page stays long enough to be read aloud (`READ` in `
 
 ## The app's scenes
 
-`./clip.sh waqiah 3` films the pictures and sounds alone for «مشاهد» in the phone app, with page 3 as the cover. It writes the clip, its sound and the last frame of every page to `mobile/assets/scenes/`, the list of those files to `mobile/src/components/scenes/drawn/<story>.ts`, and the pages, their times and the word meanings to `shared/scenes/drawn/<story>.json`. The app draws the words itself, from its own mushaf and its own copy of the book. Never edit these two by hand. A new scene is then added to `DRAWN_SCENES` in `shared/scenes/drawn/index.ts` and to `DRAWN_ASSETS` in `mobile/src/components/scenes/drawn/index.ts`.
+A scene in «مشاهد» draws the picture live on the phone, so it follows the reader's finger. `waqiah` is the first story made for it. Its `story.js` has only the painted layers (`LAYERS`). How they move is in `shared/scenes/live/waqiah.ts`, which the video and the app both run. Each has its own pen (`pen.js` here on a canvas, `mobile/src/components/scenes/drawnPen.ts` in the app with Skia), with the same few actions, listed in `shared/scenes/live/pen.ts`.
 
-The app plays a film of the picture and doesn't run the drawing code, so the phone shows the pixels the owner reviewed and never holds the drawings in memory (up to 774 MB of canvas for `trench`).
+A frame gets two clocks. `grown` is how far the page's picture has come, which the finger moves back and forth. `clock` never stops, and moves the wind, the rain and the fire. In a video both are the video's time.
+
+`./scene.sh waqiah 3` prepares the app's files, with page 3 as the cover. It packs the layers of each page into one sheet, without their empty edges, and writes the sheets, the last frame of every page and the sound to `mobile/assets/scenes/`. It writes the list of those files and the place of every layer to `mobile/src/components/scenes/drawn/`, and the pages, their sound times and the word meanings to `shared/scenes/drawn/<story>.json`. Never edit those by hand. It keeps a sound file that is already there; delete the file to make it again. A new scene is then added to `DRAWN_SCENES` in `shared/scenes/drawn/index.ts`, `LIVE_SHOTS` in `shared/scenes/live/index.ts` and `DRAWN_ASSETS` in `mobile/src/components/scenes/drawn/index.ts`. The app draws the words itself, from its own mushaf and its own copy of the book.
+
+The app holds the sheets of the page being read and its two neighbours only, up to 40 MB for `waqiah`. The whole of `waqiah` is 3.3 MB on disk with its sound.
 
 ## Rules
 

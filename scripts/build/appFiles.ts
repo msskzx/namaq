@@ -48,7 +48,8 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/data/tarajim/virtueQuizSkip.json': { authored: 'virtues the quiz leaves out, each with its reason' },
   'shared/quran/mutashabih/categories.json': { authored: 'the rules that sort compare cards into categories' },
   'shared/quran/mutashabih/evidence.json': { authored: 'the cases the mutashabih books discuss, each with its book place; quran:mutashabih and quran:mutashabih-answers read it' },
-  'shared/scenes/drawn/*.json': { authored: "a drawn scene's pages, times and explained words; video/stories/clip.sh writes them with the film" },
+  'shared/scenes/drawn/*.json': { authored: "a drawn scene's pages, times and explained words; video/stories/scene.sh writes them" },
+  'mobile/src/components/scenes/drawn/*.places.json': { authored: "where each painted layer of a drawn scene lies in its sheet; video/stories/scene.sh writes them with the sheets" },
   'shared/tajwid/tuhfat-al-atfal.json': { authored: 'the poem as transcribed from its named edition' },
 };
 
