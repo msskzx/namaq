@@ -44,7 +44,7 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/data/quran/tanasubTrees.json': { built: 'quran:compare-cards' },
   'shared/data/quran/twinVerdicts.json': { built: 'quran:compare-cards' },
   'shared/data/tarajim/namesQuizSkip.json': { authored: 'titles the quiz leaves out, each with its source' },
-  'shared/data/tarajim/nasabSlips.json': { authored: "where a nasab stops for a printing slip or a disputed link, each with its source" },
+  'shared/data/tarajim/nasabSlips.json': { authored: "where a nasab stops for a printing slip or a disputed link, and a father another book adds to it, each with its source" },
   'shared/data/tarajim/otherYears.json': { authored: 'years other books give for what the year quiz asks, each with its book and page' },
   'shared/data/tarajim/virtueQuizSkip.json': { authored: 'virtues the quiz leaves out, each with its reason' },
   'shared/quran/mutashabih/categories.json': { authored: 'the rules that sort compare cards into categories' },

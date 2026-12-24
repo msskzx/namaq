@@ -1,6 +1,6 @@
 import { plain, nameOf } from './personName';
-import { pageSources, type AppPerson } from '../tarajim';
-import { bareName, chainOf, lineOf, meetingOf } from '../tarajimLine';
+import { factSources, pageSources, type AppPerson } from '../tarajim';
+import { addedFacts, bareName, chainOf, lineOf, meetingOf } from '../tarajimLine';
 import { chainSentence, genitive, pairTie, peopleGraph, type PeopleGraph } from '../tarajimGraph';
 import { stepSources } from '../peopleCards';
 import { uniqueSources } from './sources';
@@ -51,7 +51,8 @@ export function nasabQuestion(a: AppPerson, b: AppPerson, people: AppPerson[]): 
     choices: [answer, ...below.slice(0, 3)].map(name => ({ value: name, labelArabic: name })),
     correctAnswer: answer,
     note: { label: 'النسبان', text: `${chainOf(a, la, at.a)}\n${chainOf(b, lb, at.b)}` },
-    sources: uniqueSources([...stepSources(tie), ...[a, b].flatMap(p => (p.fullName ? pageSources(p.fullName.refs, { text: p.fullName.text }) : []))]),
+    sources: uniqueSources([...stepSources(tie), ...[a, b].flatMap(p => (p.fullName ? pageSources(p.fullName.refs, { text: p.fullName.text }) : [])),
+      ...factSources(addedFacts([...la.slice(0, at.a), ...lb.slice(0, at.b)]), true)]),
     drawing: { kind: 'meet', people: [a.slug, b.slug] },
     look: { view: 'nasab', slugs: [a.slug, b.slug], mark: true },
     evidence: { claimKeys: [] },

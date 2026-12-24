@@ -3,7 +3,7 @@ import { nameItem, tieItem, virtueItem } from '@shared/feedItems';
 import { factSources, inAppOrder, pageLabel, pageSources, saidBy, type AppPerson, type PersonFact } from '@shared/tarajim';
 import { citeSource, sourceEntries, uniqueSources, type QuizSource, type SourceEntry } from '@shared/quiz/sources';
 import { byVolume, heldGroups, kunyaLine, personLine } from '@shared/tarajimGroups';
-import { chainOf, matchesQuery, namesHay, foldTop, lineOf, meetingOf, nasabTree, type NasabNode } from '@shared/tarajimLine';
+import { addedFacts, chainOf, matchesQuery, namesHay, foldTop, lineOf, meetingOf, nasabTree, type NasabNode } from '@shared/tarajimLine';
 import { chainSentence, groupWord, joining, linkedPairs, peopleGraph, stepClause, tieGroups, tieWord, type GraphNode, type Step, type TieKind } from '@shared/tarajimGraph';
 import { allVirtues } from '@shared/homeFeed';
 import { kunyaFacts, laqabFacts, type NameFact } from '@shared/tarajimNames';
@@ -114,7 +114,7 @@ export function nasabView(slugs: string[], meetings = true): NasabView {
       };
     }) : [],
     // Every entry a name on the page comes from: a line carried on through another entry rests on that entry's nasab too.
-    credit: creditOf([...new Set(lines.flatMap(({ line }) => line.map(n => n.from)))].map(s => findPerson(s)?.fullName).filter(f => !!f)),
+    credit: creditOf([...[...new Set(lines.flatMap(({ line }) => line.map(n => n.from)))].map(s => findPerson(s)?.fullName).filter(f => !!f), ...addedFacts(lines.flatMap(({ line }) => line))]),
   };
 }
 

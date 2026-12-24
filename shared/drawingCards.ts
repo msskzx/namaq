@@ -10,13 +10,14 @@ import type { OpeningCard } from './quran/openingKinds';
 import type { StoryEvent } from './quran/prophets/story';
 import { storySources } from './quran/pieceSources';
 import { citeSource, uniqueSources, type QuizSource } from './quiz/sources';
-import { pageSources, type AppPerson } from './tarajim';
+import { factSources, pageSources, type AppPerson } from './tarajim';
 import { tieGroups, type PeopleGraph, type TieGroup } from './tarajimGraph';
-import { lineOf } from './tarajimLine';
+import { addedFacts, lineOf } from './tarajimLine';
 
 export function nasabSources(person: AppPerson, people: readonly AppPerson[]): QuizSource[] {
-  const from = [...new Set(lineOf(person, people).map(name => name.from))];
-  return pageSources(from.flatMap(slug => people.find(each => each.slug === slug)?.fullName?.refs ?? []));
+  const line = lineOf(person, people);
+  const from = [...new Set(line.map(name => name.from))];
+  return [...pageSources(from.flatMap(slug => people.find(each => each.slug === slug)?.fullName?.refs ?? [])), ...factSources(addedFacts(line))];
 }
 export const nasabPeople = (people: readonly AppPerson[]) =>
   people.filter(person => lineOf(person, people).length > 1 && nasabSources(person, people).length > 0).map(person => person.slug);

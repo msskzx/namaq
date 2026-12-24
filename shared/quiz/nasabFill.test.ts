@@ -80,6 +80,15 @@ describe('«أكمل النسب»', () => {
     expect(questions.some(q => q.key === `TARAJIM_NASAB_FILL:khalid-ibn-al-walid:${at}`)).toBe(false);
   });
 
+  it('never asks a father only another book gives, and cites that book where he is shown (owner, 2026-12-24)', () => {
+    const shown = questions.filter(q => lineOf(personOf(q.key), people).slice(0, q.boxes!.length).some(name => name.added));
+    expect(shown.length).toBeGreaterThan(0);
+    for (const question of shown) {
+      expect(lineOf(personOf(question.key), people)[Number(question.key.split(':')[2])].added, question.key).toBeUndefined();
+      expect(question.sources.map(source => source.book), question.key).toContain('الطبقات الكبرى');
+    }
+  });
+
   it('offers four different fathers, none of them in the person\'s own line nor the Prophet\'s ﷺ name', () => {
     for (const question of questions) {
       const line = lineOf(personOf(question.key), people).map(n => bare(n.name));

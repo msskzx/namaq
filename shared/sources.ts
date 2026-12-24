@@ -259,6 +259,12 @@ export const SOURCES: Source[] = [
     id: 'zad-al-maad', group: 'books',
     title: { ar: 'زاد المعاد في هدي خير العباد', en: 'Zad al-Ma‘ad fi Hady Khayr al-‘Ibad' }, author: { ar: 'ابن قيم الجوزية', en: 'Ibn Qayyim al-Jawziyya' },
     edition: 'تحقيق شعيب الأرنؤوط وعبد القادر الأرنؤوط، مؤسسة الرسالة، الإصدار الثاني، الطبعة الأولى ١٤١٧هـ/١٩٩٦م', link: shamela(21713), licence: PUBLIC_DOMAIN,
+    uses: [USE.people],
+  },
+  {
+    id: 'tabaqat-ibn-sad', group: 'books',
+    title: { ar: 'الطبقات الكبرى', en: 'al-Tabaqat al-Kubra' }, author: { ar: 'ابن سعد', en: 'Ibn Sa‘d' },
+    edition: 'تحقيق علي محمد عمر، مكتبة الخانجي، القاهرة، الطبعة الأولى ١٤٢١هـ/٢٠٠١م', link: shamela(146), licence: PUBLIC_DOMAIN,
     uses: [USE.people, USE.umar],
   },
   {
