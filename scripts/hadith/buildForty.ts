@@ -5,6 +5,7 @@ import { pinnedJson, readLock } from '../inputs/pinned';
 import { COLLECTOR, type AppForty, type AppIsnad, type FortyGrade, type FortyRecord } from '../../shared/hadith';
 import { layoutIsnad } from '../../src/lib/model/isnadGraph';
 import { spellSigns } from '../quran/signs';
+import { readDecisions, type TextFix } from './decisions';
 
 interface Page { text: string; vol?: string; page?: number }
 
@@ -150,10 +151,11 @@ function nawawiEntries(pages: Page[]) {
 }
 
 type Ref = number | { n: number; partial?: boolean; routes?: string[] };
-interface OtherRef { book: RecordBook; n: number; near?: string; route?: string; partial?: boolean; from?: string; mursal?: boolean }
+type Erratum = [wrong: string, right: string, witness: string];
+interface OtherRef { book: RecordBook; n: number; errata?: Erratum[]; printed?: { pages: number[]; witness: string }; near?: string; route?: string; partial?: boolean; from?: string; mursal?: boolean }
 interface GradeRef { by: string; say: string; to?: string; in: string }
 interface MapEntry {
-  n: number; companion: string; named: string[]; errata?: [string, string, string][]; alsoFrom?: string[]; bukhari?: Ref[]; muslim?: Ref[];
+  n: number; companion: string; named: string[]; errata?: Erratum[]; alsoFrom?: string[]; bukhari?: Ref[]; muslim?: Ref[];
   others?: OtherRef[]; grades?: GradeRef[]; partial?: boolean; note?: string;
   source?: 'ibnrajab';
 }
@@ -225,6 +227,24 @@ function gradesOf(n: number, refs: GradeRef[], nawawi: { text: string; pages: nu
   });
 }
 
+function corrected<T extends { text: string; isnadEnd?: number; turns?: { at: number; page: number }[] }>(piece: T, errata: readonly (readonly [wrong: string, right: string, ...rest: string[]])[], where: string): T {
+  return errata.reduce((now, [wrong, right]) => {
+    const at = now.text.indexOf(wrong);
+    if (at < 0 || now.text.includes(wrong, at + 1)) throw new Error(`${where}: erratum «${wrong}» is not there exactly once`);
+    const moved = (place: number) => (place > at ? place + right.length - wrong.length : place);
+    return {
+      ...now, text: now.text.replace(wrong, right),
+      ...(now.isnadEnd !== undefined ? { isnadEnd: moved(now.isnadEnd) } : {}),
+      ...(now.turns ? { turns: now.turns.map(turn => ({ ...turn, at: moved(turn.at) })) } : {}),
+    };
+  }, piece);
+}
+
+function decided<T extends { book: string; number: number; route?: string; text: string }>(record: T, fixes: TextFix[]): T {
+  const own = fixes.filter(fix => fix.book === record.book && fix.n === record.number && (fix.route ? fix.route === record.route : record.text.includes(fix.wrong)));
+  return corrected(record, own.map(fix => [fix.wrong, fix.right] as const), `${record.book} ${record.number}`);
+}
+
 export function fortyMap() {
   return (JSON.parse(readFileSync('data/hadith/forty-map.json', 'utf8')) as { entries: MapEntry[] }).entries;
 }
@@ -240,7 +260,12 @@ export function buildForty() {
     if (!others.has(key)) others.set(key, joined(load(BOOKS[key].id), BARE_MARKS[key], NUMBERED_LINE));
     return others.get(key)!;
   };
-  const chapters = ibnRajabChapters(load(BOOKS.ibnrajab.id));
+  const fixes = readDecisions().filter((decision): decision is TextFix => decision.decision === 'fix');
+  const chapters = ibnRajabChapters(load(BOOKS.ibnrajab.id)).map(chapter => {
+    const own = map.find(e => e.n === chapter.n && e.source === 'ibnrajab');
+    const [first, ...rest] = chapter.paragraphs;
+    return { ...chapter, paragraphs: [corrected(first, own?.errata ?? [], `Ibn Rajab ${chapter.n}`), ...rest] };
+  });
   const added = chapters.slice(42).map(chapter => {
     const [first] = chapter.paragraphs;
     return { n: chapter.n, heading: chapter.heading, volume: first.volume, shamela: first.shamela, pages: [first.page, ...(first.turns ?? []).map(turn => turn.page)], text: first.text };
@@ -248,15 +273,12 @@ export function buildForty() {
   const entries = [...nawawi, ...added].map(entry => {
     const m = map.find(e => e.n === entry.n);
     if (!m) throw new Error(`al-Nawawi ${entry.n} is not in forty-map.json`);
-    const text = (m.errata ?? []).reduce((now, [wrong, right]) => {
-      if (!now.includes(wrong)) throw new Error(`al-Nawawi ${entry.n}: erratum «${wrong}» not found`);
-      return now.replace(wrong, right);
-    }, entry.text);
+    const { text } = corrected(entry, m.source ? [] : m.errata ?? [], `al-Nawawi ${entry.n}`);
     const records: BuiltRecord[] = [
-      ...(m.bukhari ?? []).map(refOf).map(r => ({ ...numberedRecord('bukhari', bukhari, r.n), ...(r.partial ? { partial: true } : {}) })),
-      ...(m.muslim ?? []).map(refOf).flatMap(r => muslimRoutes(muslim, r.n, r.routes).map(x => ({ ...x, book: 'muslim' as const, ...(r.partial ? { partial: true } : {}) }))),
+      ...(m.bukhari ?? []).map(refOf).map(r => ({ ...decided(numberedRecord('bukhari', bukhari, r.n), fixes), ...(r.partial ? { partial: true } : {}) })),
+      ...(m.muslim ?? []).map(refOf).flatMap(r => muslimRoutes(muslim, r.n, r.routes).map(x => ({ ...decided(x, fixes), book: 'muslim' as const, ...(r.partial ? { partial: true } : {}) }))),
       ...(m.others ?? []).map(r => ({
-        ...numberedRecord(r.book, other(r.book), r.n, r.near),
+        ...corrected(numberedRecord(r.book, other(r.book), r.n, r.near), r.errata ?? [], `${r.book} ${r.n}`), ...(r.printed ? { pages: r.printed.pages } : {}),
         ...(r.route ? { route: r.route } : {}), ...(r.partial ? { partial: true } : {}), ...(r.from ? { from: r.from } : {}), ...(r.mursal ? { mursal: true } : {}),
       })),
     ];

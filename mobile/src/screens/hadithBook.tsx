@@ -2,7 +2,6 @@ import { NAWAWI } from '@/lib/nawawi';
 import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import type { FortyEntry } from '@shared/hadith';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { usePalette } from '@/lib/theme';
@@ -16,7 +15,7 @@ import Card from '@/ui/Card';
 import Empty from '@/ui/Empty';
 import { fortyFound, kitabsHolding } from '@/lib/hadithSearch';
 import { useTextSearch } from '@/lib/hooks/useSearch';
-import { FortyCard } from '@/components/FortyCard';
+import { FortyList } from '@/components/FortyCard';
 
 export default function HadithBookScreen() {
   const palette = usePalette();
@@ -34,7 +33,6 @@ export default function HadithBookScreen() {
   const found = searched?.kitabs;
   const forty = searched?.forty ?? fortyCollection().entries;
   const title = sahih?.title ?? fortyCollection().books.nawawi.title;
-  const card = (entry: FortyEntry) => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       {sahih
@@ -54,7 +52,7 @@ export default function HadithBookScreen() {
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: -6 }}>
             {NAWAWI}
           </Text>
-          {forty.length ? forty.map(card) : <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
+          {forty.length ? <FortyList entries={forty} palette={palette} onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} /> : <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
         </>}
       </ScrollView>
     </View>

@@ -31,7 +31,6 @@ export function writeHadith(db: DatabaseSync) {
     CREATE TABLE scene_excerpt(id TEXT PRIMARY KEY, record TEXT NOT NULL CHECK(json_valid(record))) STRICT;
     CREATE TABLE forty_book(book TEXT PRIMARY KEY, record TEXT NOT NULL CHECK(json_valid(record))) STRICT;
     CREATE TABLE forty_entry(n INTEGER PRIMARY KEY, record TEXT NOT NULL CHECK(json_valid(record))) STRICT;
-    CREATE VIEW nawawi_entry AS SELECT n, record FROM forty_entry WHERE json_type(record,'$.source') IS NULL;
     CREATE TABLE forty_record(n INTEGER REFERENCES forty_entry(n), position INTEGER, ref TEXT REFERENCES evidence(id),
       route INTEGER, record TEXT NOT NULL CHECK(json_valid(record)), PRIMARY KEY(n,position),
       CHECK((ref IS NULL) = (route IS NULL)), CHECK((ref IS NULL) = (json_type(record,'$.text') IS NOT NULL))) STRICT;

@@ -13,5 +13,3 @@ export const SHOTS: Record<CaliphTextKey, ComponentType<Shot>> = {
 export const NAME_SHOTS: Record<CaliphKey, { Drawn: ComponentType<Shot>; into?: readonly [number, number] }> = {
   'abu-bakr': { Drawn: memo(Thawr), into: THAWR_MOUTH }, uthman: { Drawn: memo(Nur) }, ali: { Drawn: memo(Ard) },
 };
-
-export const COVER_SHOTS: Record<CaliphKey, CaliphTextKey> = { 'abu-bakr': 'doors', uthman: 'nurayn', ali: 'rayah' };

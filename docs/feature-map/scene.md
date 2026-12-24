@@ -31,7 +31,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `CaliphScene` | رجوع | [مشاهد](scenes.md) | [components/CaliphScene.tsx:108](../../mobile/src/components/CaliphScene.tsx#L108) |
+| `CaliphScene` | رجوع | [مشاهد](scenes.md) | [components/CaliphScene.tsx:109](../../mobile/src/components/CaliphScene.tsx#L109) |
 | `DarkSea` | رجوع | [مشاهد](scenes.md) | [components/DarkSea.tsx:221](../../mobile/src/components/DarkSea.tsx#L221) |
 | `DrawnScene` | رجوع | [مشاهد](scenes.md) | [components/DrawnScene.tsx:161](../../mobile/src/components/DrawnScene.tsx#L161) |
 | `RahmanScene` | رجوع | [مشاهد](scenes.md) | [components/RahmanScene.tsx:189](../../mobile/src/components/RahmanScene.tsx#L189) |

@@ -47,6 +47,6 @@ Umar's scene is led by its words, with a night landscape behind each page. The s
 | Umar, the ten (al-Tirmidhi 3748) | ten | ten stars between palm fronds, one for each name |
 | Umar, the most loved (al-Bukhari 3662) | the army sent out | the pass and its road |
 
-Umar's landscapes are in `mobile/assets/umar`, placed on a 440 by 956 page by `mobile/src/components/umar/Land.tsx`. The ten stars leave when the report starts, so no star stands behind a letter.
+Umar's landscapes are placed on a 440 by 956 page by `mobile/src/components/umar/Land.tsx`. The ten stars leave when the report starts, so no star stands behind a letter.
 
-The layers are WebP files in `mobile/assets/caliphs`. `mobile/src/components/caliphs/art.ts` holds each one's place on a 440 by 528 page.
+`mobile/assets/caliphs` holds two files for each caliph: a cover for the card, and a pack with all his WebP layers. An Expo update holds at most 1,000 files, so a new layer goes in the pack. Put each caliph's layers in a folder named after his pack, and `node video/stories/layers.mjs <folder of folders>` writes the packs and `places.json`. `mobile/src/components/caliphs/art.ts` holds each layer's place on a 440 by 528 page, and `umar/art.ts` on Umar's page. The cover is one picture of the finished page, without its words, so make it again when a layer on it changes.
