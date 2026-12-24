@@ -96,7 +96,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 ## Rules
 
 - The words are the book's, whole and in order. `text.test.ts` compares them with the mushaf data and with the app's copies of al-Bukhari, Muslim and the Siyar, and `make.sh` runs it before filming. `texts.mjs` names the source of every story.
-- `suraqah` and `salman` stop early. `salman` ends where he knows Madinah by its description, and the report goes on in the book. `suraqah` tells only Suraqah's own narration, and the «…» that `story.js` adds marks where al-Bukhari 3906 goes on. That hadith opens at Ibn Shihab, because al-Bukhari's chain to him is printed with 3905.
+- `suraqah` and `salman` stop early. `salman` opens at Ibn Ishaq, where al-Dhahabi's chains to the report meet, and leaves out the chains before him. It ends where Salman knows Madinah by its description, and the report goes on in the book. `suraqah` tells only Suraqah's own narration, and the «…» that `story.js` adds marks where al-Bukhari 3906 goes on. That hadith opens at Ibn Shihab, because al-Bukhari's chain to him is printed with 3905.
 - The smallest moving piece is a word. Ayat are in the Hafs font.
 - The reference is on the title and on the last page only. The title is one line.
 - Al-Hashr 21 says «لو», so its mountain splits only on the first page and stands whole on the second. No picture shows the seven heavens of al-Naba 12, only the open sky.

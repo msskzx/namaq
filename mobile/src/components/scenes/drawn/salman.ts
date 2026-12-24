@@ -7,7 +7,7 @@ export const salman: SceneAssets = {
   coverPage: 2,
   sheets: {
     file: require('../../../../assets/scenes/salman.pack') as number,
-    places: { hall: [0, 122286], estate: [122286, 134626], church: [256912, 69208], door: [326120, 187506], sham: [513626, 113036], vault: [626662, 84546], lamp: [711208, 49980], mosul: [761188, 87446], nasibin: [848634, 96040], ammuriyah: [944674, 104074], promise: [1048748, 169838], wadi: [1218586, 132654] },
+    places: { hall: [0, 122286], estate: [122286, 134626], church: [256912, 69208], door: [326120, 187506], sham: [513626, 113036], vault: [626662, 84514], lamp: [711176, 49980], mosul: [761156, 87446], nasibin: [848602, 96040], ammuriyah: [944642, 104074], promise: [1048716, 169838], wadi: [1218554, 132654] },
   },
   places: places as unknown as SceneAssets['places'],
 };

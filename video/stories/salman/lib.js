@@ -414,10 +414,19 @@ function vault(x) {
     oval(a, y, r, r * 0.55, silver ? '#c9d2d6' : '#f2b93a', rr(-0.3, 0.3));
     oval(a - r * 0.2, y - r * 0.14, r * 0.5, r * 0.2, silver ? '#ffffff' : '#fff2b8');
   };
+  const line = (points, wide, colour) => {
+    x.beginPath();
+    for (const point of points) x.lineTo(...point);
+    x.lineWidth = wide;
+    x.lineCap = 'round';
+    x.lineJoin = 'round';
+    x.strokeStyle = colour;
+    x.stroke();
+  };
   const jar = (cx, foot, h, s) => {
     seed(s);
     const w = h * 0.36,
-      half = (t) => w * (0.5 + 0.62 * Math.sin(Math.PI * Math.pow(t, 0.78)) - (t > 0.86 ? (t - 0.86) * 0.9 : 0)),
+      half = (t) => w * (t > 0.84 ? 0.5 : 0.36 + 0.7 * Math.pow(Math.sin(Math.PI * (0.06 + t * 0.92)), 0.8) + 0.14 * smooth(0.7, 0.84, t)),
       left = [],
       right = [];
     for (let i = 0; i <= 26; i++) {
@@ -434,18 +443,18 @@ function vault(x) {
     inside(p, () => {
       poly(p.map(([a, y]) => [a - sun * w * 0.95, y]), '#2a1c13');
       poly(p.map(([a, y]) => [cx + (a - cx) * 0.42 + sun * w * 0.62, y]), '#b9803f');
-      dabs(p, 50, ['#8a5a2e', '#3a2617', '#d39a50'], h * 0.16, 0.45, 0.1);
+      dabs(p, 14, ['#8a5a2e', '#3a2617', '#d39a50'], h * 0.1, 0.35, 0.02);
       for (const t of [0.3, 0.68, 0.72]) pen(cx - w * 1.3, foot - h * t, cx + w * 1.3, foot - h * t + 3, 4, K, h * 0.05);
       hatch(p, 1.2, 15, h * 0.12, 1.8, K, 0.6, 0.35);
       const crack = cx + rr(-0.4, 0.4) * w;
       ink([[crack, top + h * 0.1], [crack + rr(-20, 20), top + h * 0.3], [crack + rr(-26, 26), top + h * 0.44]], 4, K);
     });
-    ink([...p, p[0]], Math.max(4, h * 0.02), K);
+    line([...p, p[0]], h * 0.024, K);
     for (const m of [-1, 1]) {
       const at = (a, t) => [cx + m * a, foot - h * t],
-        loop = [at(mouth, 0.95), at(mouth + w * 0.42, 0.9), at(mouth + w * 0.5, 0.78), at(half(0.68), 0.68)];
-      ink(loop, h * 0.075, K);
-      ink(loop, h * 0.036, m === sun ? '#b9803f' : '#5b3a22');
+        loop = Array.from({ length: 9 }, (_, i) => at(mouth * 0.95 + w * 0.42 * Math.sin((Math.PI * i) / 8) + w * 0.1 * (i / 8), 0.93 - 0.025 * i));
+      line(loop, h * 0.075, K);
+      line(loop, h * 0.036, m === sun ? '#b9803f' : '#5b3a22');
     }
     oval(cx, top, mouth * 1.2 + 5, mouth * 0.36 + 5, K);
     oval(cx, top, mouth * 1.2, mouth * 0.36, '#b9803f');
