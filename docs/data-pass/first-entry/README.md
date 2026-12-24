@@ -1,6 +1,6 @@
 # First whole entry: Bilal ibn Rabah
 
-This is a test of the reading method on one whole entry, from the first word to the settled facts. The entry is no. 76 in volume 4 of our edition of Siyar A'lam al-Nubala, pages 347 to 360. Nothing here feeds the app. The relation names are provisional, and the owner has not read the plan yet.
+This is a test of the reading method on one whole entry, from the first word to the settled facts. The entry is no. 76 in volume 4 of our edition of Siyar A'lam al-Nubala, pages 347 to 360. The files here do not feed the app. The places of Bilal's life were saved from them into his unit (`siyar-v4-76-bilal`) on 24 December 2026, with the relations of ADR 0042.
 
 ## Files
 
@@ -50,6 +50,15 @@ Of the places, only Badr, Madinah, Makkah and Damascus have records. al-Sham, al
 | 10, 48 | Does «من مولدي الحجاز» mean only that he was born there? It is recorded as origin, in the book's words. |
 
 Paragraph 113 was open too: «فرد عليه، فأبى بلال». Ibn Sa'd has the same report in full (3/217): Bilal said to Umar what he had said to Abu Bakr, Umar answered as Abu Bakr had, and Bilal refused. A shortened report should be read beside its longer form.
+
+Place facts that are not in the unit yet, and why:
+
+| Paragraph | Fact | Why |
+| --- | --- | --- |
+| 9 | «إنه حبشي» | It names a people, not a place. |
+| 126, 127 | Bilal at al-Sham until Umar came to al-Jabiyah | The narrator who says it is still open. |
+| 130, 133 | Umar's journeys to al-Sham | They belong to Umar's entry. |
+| 16, 104, 130, 140 | Where he was tortured, and where he called to prayer | Each needs an event of its own. |
 
 ## Changes the next reading needs
 
