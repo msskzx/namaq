@@ -257,6 +257,28 @@ function picture(t) {
     }
   }
 }
+const BARE = new URLSearchParams(location.search).has('bare');
+function filmTime(picture) {
+  let a = 0,
+    b = STORY.TOTAL2;
+  for (let i = 0; i < 40; i++) {
+    const middle = (a + b) / 2;
+    if (STORY.PIX(middle) < picture) a = middle;
+    else b = middle;
+  }
+  return +b.toFixed(2);
+}
+function stops() {
+  const turns = STORY.P.map((page, i) => (i ? STORY.shots.find((shot) => shot.a > page.a - 1.5 && shot.a <= page.a) : null));
+  return STORY.P.map((page, i) => {
+    const turn = turns[i],
+      next = turns[i + 1];
+    return {
+      start: turn ? Math.max(page.A, filmTime(turn.a + (turn.fade || 0))) : +page.A.toFixed(2),
+      stop: next ? filmTime(next.a) : +page.B.toFixed(2),
+    };
+  });
+}
 function render(t) {
   const x = X,
     ts = STORY.PIX(STORY.fps ? Math.floor(t * STORY.fps + 0.01) / STORY.fps : t);
@@ -267,6 +289,7 @@ function render(t) {
   x.setTransform(1, 0, 0, 1, 0, 0);
   x.globalAlpha = 1;
   x.drawImage(PIC.c, 0, 0);
+  if (BARE) return;
   text(t);
   if (t > STORY.END2)
     closingFrame(x, LOGO, {
@@ -291,6 +314,10 @@ window.ready = (async () => {
   return {
     total: STORY.TOTAL2,
     old: STORY.TOTAL,
+    stops: stops(),
+    texts: TEXT,
+    meanings: STORY.P.map((p) => p.m),
+    darkInk: STORY.P.map((p) => !!p.ink),
     starts: STORY.P.map((p) => p.a),
     clock: Array.from({ length: Math.ceil(STORY.TOTAL2 * 10) + 1 }, (_, i) => +STORY.PIX(i / 10).toFixed(4)),
     pages: STORY.P.map((p, i) => [i, +p.A.toFixed(1), +(p.B - p.A).toFixed(1), Math.round(p.bottom)].join(':')).join(' '),

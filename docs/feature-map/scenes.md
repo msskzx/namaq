@@ -24,9 +24,10 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
-| `ScenesScreen` | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:27](../../mobile/src/screens/scenes.tsx#L27) |
-|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:30](../../mobile/src/screens/scenes.tsx#L30) |
-|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:31](../../mobile/src/screens/scenes.tsx#L31) |
+| `ScenesScreen` | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:29](../../mobile/src/screens/scenes.tsx#L29) |
+|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:32](../../mobile/src/screens/scenes.tsx#L32) |
+|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:33](../../mobile/src/screens/scenes.tsx#L33) |
+|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:34](../../mobile/src/screens/scenes.tsx#L34) |
 
 ## Sheets
 

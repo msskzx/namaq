@@ -9,6 +9,8 @@ import SourceLine from '@/ui/SourceLine';
 import { DarkSeaCard, darkSeaSourceList, openDarkSea } from '@/components/DarkSea';
 import { RahmanCard, openRahman } from '@/components/RahmanScene';
 import { UmarCard, openUmar } from '@/components/UmarScene';
+import { DrawnCard, openDrawn } from '@/components/DrawnScene';
+import { DRAWN_SCENES } from '@shared/scenes/drawn';
 import { usePageWidth } from '@/ui/column';
 
 export default function ScenesScreen() {
@@ -27,6 +29,7 @@ export default function ScenesScreen() {
           <DarkSeaCard bleed palette={palette} onPress={openDarkSea} />
           <SourceLine sources={darkSeaSourceList()} palette={palette} />
         </View>
+        {DRAWN_SCENES.map(scene => <DrawnCard key={scene.id} scene={scene} palette={palette} width={width} bleed onPress={() => openDrawn(scene)} sources />)}
         <RahmanCard palette={palette} width={width} bleed onPress={openRahman} sources />
         <UmarCard palette={palette} width={width} bleed onPress={openUmar} sources />
       </ScrollView>
