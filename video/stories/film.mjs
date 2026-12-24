@@ -32,6 +32,16 @@ const STYLES = {
   river: 'pencil',
   duha: 'brass',
   inshiqaq: 'pearl',
+  ibrahim: 'stipple',
+  zill: 'plaster',
+  sahab: 'print',
+  habbah: 'straw',
+  falak: 'quill',
+  wadi: 'facet',
+  fulk: 'folk',
+  falaq: 'cyan',
+  rabwah: 'shapes',
+  saba: 'miniature',
 };
 const FPS = 30;
 const here = import.meta.dirname;
