@@ -29,5 +29,5 @@ it('every ayah a told scene names is on the page, with its number when its last 
 it('every word meaning of a told story explains a word its scene shows, in the words of the book it opens', () => {
   const shown = toldSlugs().flatMap(slug => toldStory(slug)!.scenes.flatMap(({ ayat }) => storyMeanings(ayat, ayahMushafWords)));
   expect([...new Set(shown.map(({ key, word }) => `${key}/${word}`))].sort()).toEqual(Object.entries(STORY_MEANINGS).flatMap(([key, list]) => list.map(({ word }) => `${key}/${word}`)).sort());
-  for (const { key, word, phrase } of shown) expect(ayahMushafWords(key).slice(word).join(' ').startsWith(phrase), `${key}: ${phrase}`).toBe(true);
+  for (const { key, word, phrase } of shown) expect(phrase.split(' '), `${key}/${word}`).toHaveLength(STORY_MEANINGS[key].find(each => each.word === word)!.count ?? 1);
 });

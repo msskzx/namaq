@@ -509,7 +509,7 @@ test('a prophet found by an ayah of his story opens as scenes with the book\'s w
   await page.getByLabel('ابحث في قصص الأنبياء').fill('اركبوا فيها');
   await page.getByRole('link', { name: /^نوح عليه السلام/ }).click();
   await page.getByRole('link', { name: /ٱرۡكَبُواْ فِيهَا/ }).click();
-  await expect(page).toHaveURL(/\/scene\?id=nuh&at=5/);
+  await expect(page).toHaveURL(/\/scene\?prophet=nuh&at=5/);
   await page.getByRole('button', { name: 'شرح ابن كثير' }).click();
   await expect(page.getByText(drawn('ابْتِدَاءُ سَيْرِهَا'), { exact: false })).toBeVisible();
   await page.goBack();

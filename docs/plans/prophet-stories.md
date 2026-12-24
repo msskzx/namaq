@@ -34,6 +34,8 @@ is a scene. It replaces the table of events by surahs, which stays in the code o
 - A scene that Ibn Kathir explains only with a hadith of al-Bukhari quotes al-Bukhari's own text and names him.
 - Full screen, a scene also explains the words that need it, from Ibn Qutaybah or al-Sa'di, as the other scenes do
   (`shared/quran/prophets/meanings.json`).
+  It holds the word's place in its ayah, `count` when the phrase is longer than one word, and the meaning. The words
+  themselves come from the mushaf, never from this file.
 - Weak reports, disputed details and reports from the People of the Book stay in the book.
 
 ## The pictures
