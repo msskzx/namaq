@@ -40,6 +40,16 @@ jobs:
       - run: npm run graph:ingest
       - name: Build the phone database
         run: npm run graph:build -- --target=phone --offline --frozen-lock
+      - id: phone-key
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: node scripts/ci/phoneCacheKey.mjs >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
+        if: steps.phone-key.outcome == 'success'
+        continue-on-error: true
+        with:
+          path: .cache/graph/phone/namaq.db
+          key: ${{ steps.phone-key.outputs.key }}
       - run: npm ci
         working-directory: mobile
       - run: npm run typecheck

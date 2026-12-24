@@ -148,7 +148,22 @@ jobs:
           key: pinned-inputs-${{ hashFiles('data/inputs.lock.json', 'scripts/graph/lock.ts', 'data/build-manifest.json') }}
           restore-keys: pinned-inputs-
       - run: npm run graph:ingest
-      - run: npm run graph:build -- --target=phone --offline --frozen-lock
+      - id: phone-key
+        continue-on-error: true
+        run: node scripts/ci/phoneCacheKey.mjs >> "$GITHUB_OUTPUT"
+      - id: phone-cache
+        if: steps.phone-key.outcome == 'success'
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/graph/phone/namaq.db
+          key: ${{ steps.phone-key.outputs.key }}
+      - name: Verify the cached phone database or build it
+        run: |
+          if [[ "${{ steps.phone-cache.outcome }}" == success && "${{ steps.phone-cache.outputs.cache-hit }}" == true ]] && npm run graph:validate -- --only=phone; then
+            exit 0
+          fi
+          npm run graph:build -- --target=phone --offline --frozen-lock
       - run: npm run graph:test-phone
       - uses: actions/upload-artifact@v4
         with:
