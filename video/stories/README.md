@@ -1,6 +1,6 @@
 # Story and ayat videos
 
-`make.sh` films one hadith story or passage of ayat into a 1080×1920 MP4 with drawn pictures, the book's words and synthesised sound. These are social media videos. The app does not use this folder.
+`make.sh` films one hadith story or passage of ayat into a 1080×1920 MP4 with drawn pictures, the book's words and synthesised sound. These are social media videos. `clip.sh` films the same pictures without words for the app's scenes.
 
 ```bash
 cd video
@@ -48,6 +48,12 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 - `film.js` draws the title, the words and the closing frame, and works out the timing. The closing frame is the app's own (`shared/video/recorder.ts`).
 
 There are two clocks. Every page stays long enough to be read aloud (`READ` in `film.js`), since the owner may put his own voice on a video. The pictures and sounds keep the times written in the story, and `STORY.PIX` stretches those to the length of the pages.
+
+## The app's scenes
+
+`./clip.sh waqiah 3` films the pictures and sounds alone for «مشاهد» in the phone app, with page 3 as the cover. It writes the clip, its sound and the last frame of every page to `mobile/assets/scenes/`, the list of those files to `mobile/src/components/scenes/drawn/<story>.ts`, and the pages, their times and the word meanings to `shared/scenes/drawn/<story>.json`. The app draws the words itself, from its own mushaf and its own copy of the book. Never edit these two by hand. A new scene is then added to `DRAWN_SCENES` in `shared/scenes/drawn/index.ts` and to `DRAWN_ASSETS` in `mobile/src/components/scenes/drawn/index.ts`.
+
+The app plays a film of the picture and doesn't run the drawing code, so the phone shows the pixels the owner reviewed and never holds the drawings in memory (up to 774 MB of canvas for `trench`).
 
 ## Rules
 

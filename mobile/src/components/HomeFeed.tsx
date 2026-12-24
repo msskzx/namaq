@@ -138,7 +138,9 @@ import { placeOf, sahihName, type SahihHadith, type SahihSlug } from '@shared/sa
 import type { BookId } from '@shared/books';
 import { BookCard, Shelf, TUHFA } from '@/components/BookShelf';
 import { DarkSeaActions, DarkSeaCard, darkSeaName, darkSeaSourceList, openDarkSea } from './DarkSea';
+import { DrawnActions, DrawnCard, drawnSourceList, openDrawn } from './DrawnScene';
 import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
+import { DRAWN_SCENES, drawnName, drawnScene } from '@shared/scenes/drawn';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './RahmanScene';
 import { prophetStory } from '@/lib/prophets';
@@ -1246,6 +1248,13 @@ const ScenePost = memo(function ScenePost({ id, palette }: { id: string; palette
       <View style={{ paddingBottom: 12 }}><RahmanCard palette={palette} width={width} bleed onPress={openRahman} /></View>
     </Post>
   );
+  const drawn = drawnScene(id);
+  if (drawn) return (
+    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} title="من المشاهد" sub={drawnName(drawn)} palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
+      open={<DrawnActions scene={drawn} palette={palette} only="open" />} share={<DrawnActions scene={drawn} palette={palette} only="share" />} source={drawnSourceList(drawn)}>
+      <View style={{ paddingBottom: 12 }}><DrawnCard scene={drawn} palette={palette} width={width} bleed onPress={() => openDrawn(drawn)} /></View>
+    </Post>
+  );
   if (id !== DARK_SEA_KEY) return null;
   return (
     <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} title="من المشاهد" sub={darkSeaName()} palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
@@ -1601,7 +1610,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   'note-tafsir': () => noteList('tafsir'), 'note-qiraat': () => noteList('qiraat'), 'note-irab': () => noteList('irab'), 'note-balagha': () => noteList('balagha'),
   term: () => balaghaTerms().map(term => term.name),
   scene: () => [],
-  mashahid: () => [DARK_SEA_KEY, RAHMAN_KEY],
+  mashahid: () => [DARK_SEA_KEY, RAHMAN_KEY, ...DRAWN_SCENES.map(scene => scene.id)],
   hadith: () => feedForty().map(entry => String(entry.n)),
   bukhari: () => sahihNumbers('bukhari'),
   muslim: () => sahihNumbers('muslim'),
