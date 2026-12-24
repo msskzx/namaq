@@ -4072,7 +4072,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 302,
+  "line": 304,
   "owner": "UmarScene",
   "key": "onPress",
   "label": "رجوع",
@@ -4246,7 +4246,7 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneCard.tsx",
-  "line": 33,
+  "line": 32,
   "owner": "SceneCard",
   "key": "onPress",
   "label": null,

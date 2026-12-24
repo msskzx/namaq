@@ -15,7 +15,6 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 
 type Look = { palette: Palette; width: number; bleed: true; onPress: () => void };
 
-
 export function sceneOf(id: string) {
   const caliph = caliphOf(id);
   if (caliph) return { name: caliph.name, sources: sourcesOf(caliphSources(caliph)), card: (look: Look) => <CaliphCard caliph={caliph} {...look} /> };

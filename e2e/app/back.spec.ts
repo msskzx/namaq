@@ -33,6 +33,23 @@ test.describe('going back', () => {
     await expect(page).toHaveURL(/\/scenes$/);
   });
 
+  // The quizzes tab opens its quizzes as one modal at a time, and gave a scene the same: back skipped the first of two (#1906).
+  test('in the quizzes tab a scene opened twice goes back one page at a time', async ({ page }) => {
+    const scene = page.getByRole('link', { name: /^افتح مشهد/ }).filter({ visible: true }).last();
+    const ayah = page.getByRole('link', { name: /^افتح صفحة/ }).filter({ visible: true }).last();
+    await open(page, '/(tabs)/(quizzes)/ayah?key=24:40');
+    await scene.click();
+    await expect(page).toHaveURL(/\/scene\?/);
+    await ayah.click();
+    await expect(page).toHaveURL(/\/ayah\?/);
+    await scene.click();
+    await expect(page).toHaveURL(/\/scene\?/);
+    for (const before of [/\/ayah\?/, /\/scene\?/, /\/ayah\?/]) {
+      await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).last().click();
+      await expect(page).toHaveURL(before);
+    }
+  });
+
   // Owner, 2026-12-03, as iOS does: the open tab's button takes a page above the tab's first page back to it, and on that first page
   // scrolls it to the top.
   test('the open tab\'s button takes a tool back to the hub, and the home button scrolls home to the top', async ({ page }) => {
