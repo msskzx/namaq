@@ -31,7 +31,6 @@ type Property = { id: string; predicate: string; value: string | number | boolea
 type Link = { id: string; kind: string; source: string; target: string; evidence: string[]; qualifiers: Property[] };
 type Reading = { id: string; facts: Property[]; attestations: string[]; links: Link[] };
 
-/** The sources that name and place it. Its attestations also hold what the books say happened there, which places nothing. */
 export const placeSources = (place: Pick<Reading, 'facts'>) => [...new Set(place.facts.flatMap(f => f.evidence))];
 
 export type GraphEvent = Reading & ReturnType<typeof eventIndex>;
