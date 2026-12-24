@@ -8,23 +8,24 @@ One picture for each kind of section, the same for every person: مناقبه a 
 
 ## مصطلحات البلاغة
 
-One picture for each نوع of al-Itqan: 52 a lantern and the shape it throws on the wall, 53 a ship as high as the mountain behind it, 54 a light known through a screen, 55 the one open door in a wall, 56 a short road and a long one to the same house, 57 a sealed letter and a page still being written, 58 one star repeated until it fills an arch.
+One picture for each نوع of al-Itqan: 52 a lantern whose openings are stars, and the stars it throws on the wall, 53 a ship as high as the mountain behind it, 54 a light known through a screen, 55 the one open door in a wall, 56 a short road and a long one to the same door, the long one with trees and water on its way, 57 a sealed letter and a page still being written, 58 one star repeated until it fills an arch.
 
 ## مصطلحات الحديث
 
-Each picture follows what the term's verse in al-Bayquniyya says. The isnad is a chain. Gold, silver and rusted iron belong to الصحيح, الحسن and الضعيف only. Every other chain is green, and a red one is only there to tell two chains apart.
+Each picture follows what the term's verse in al-Bayquniyya says. The isnad is a chain. Gold, silver and rusted iron belong to الصحيح, الحسن and the weak (الضعيف and المتروك) only. Every other chain is green, and a red one, or a red link, is only there to stand out from the green.
 
 | Verse | Term | Picture |
 |---|---|---|
 | 3-4 | الصحيح | a whole gold chain |
 | 5 | الحسن | a whole silver chain |
-| 6 | الضعيف | a rusted chain with an open link |
-| 7, 15 | المرفوع، الموقوف، المقطوع | a chain that reaches the highest, the middle or the lowest of three steps |
-| 8, 9 | المسند، المتصل | a chain with no gap |
+| 6 | الضعيف | a rusted chain, with no break, because a break is only one of its causes |
+| 7, 15 | المرفوع، الموقوف، المقطوع | a chain that reaches the highest, the middle or the lowest of three steps. In المرفوع only the top link is clear, because the verse asks nothing of the rest |
+| 8 | المسند | a whole chain, from its last link up to the highest step |
+| 9 | المتصل | a chain with no gap |
 | 10-11 | المسلسل | the same mark on every link |
 | 12 | العزيز، المشهور | two chains side by side, many chains |
 | 13 | المعنعن، المبهم | «عن» between the links, a link hidden in mist |
-| 14 | العالي، النازل | a chain of few links, a chain of many |
+| 14 | العالي، النازل | the same two ends, joined by few links or by many |
 | 16 | المرسل، الغريب | the link before the highest step is missing, several chains that meet in one link |
 | 17, 18 | المنقطع، المعضل | one link missing, two in a row missing |
 | 18-20 | المدلس | a link under a cloth |
@@ -37,8 +38,8 @@ Each picture follows what the term's verse in al-Bayquniyya says. The isnad is a
 | 27 | المدبج | two rings, each joined to the other |
 | 28 | المتفق والمفترق | the same name on two different cards |
 | 29 | المؤتلف والمختلف | the same letters with different dots |
-| 30 | المنكر | one link that carries too much |
-| 31 | المتروك | a chain left on the ground |
+| 30 | المنكر | one link that opens under a weight it can't carry |
+| 31 | المتروك | a rusted chain, half buried |
 | 32 | الموضوع | a chain made of paper |
 
 The writing in the pictures is strokes, not words, except «عن».
