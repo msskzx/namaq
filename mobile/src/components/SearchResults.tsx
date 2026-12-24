@@ -61,12 +61,12 @@ function Hits({ kind, hits, ...given }: { kind: SearchKind; hits: SearchHit[]; o
   return isSet(kind) ? <HitSet kind={kind} hits={hits} {...given} /> : hits.filter(isRow).map(hit => <HitRow key={hitKey(hit)} hit={hit} {...given} />);
 }
 
-const onlySpan = ([span, ...others]: [number, number][]) => (span && !others.length ? { from: span[0], to: span[1] } : undefined);
+const firstSpan = ([span]: [number, number][]) => (span ? { from: span[0], to: span[1] } : undefined);
 
 function AyahHit({ ayah, typed, onOpen, palette }: { ayah: string; typed: string; onOpen: (word?: WordSpan) => void; palette: Palette }) {
   const { words, lit } = useMemo(() => litAyah(ayah, typed), [ayah, typed]);
   return (
-    <Card palette={palette} pad={0} clip onPress={() => onOpen(onlySpan(lit))} accessibilityRole="link" accessibilityHint="يفتح المصحف" style={{ marginBottom: 8 }}>
+    <Card palette={palette} pad={0} clip onPress={() => onOpen(firstSpan(lit))} accessibilityRole="link" accessibilityHint="يفتح المصحف" style={{ marginBottom: 8 }}>
       <AyahPlace keys={[ayah]} read="cue" pad={12} palette={palette} />
       <View style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
         <LitAyat ayat={[{ key: ayah, words, lit, number: Number(ayah.split(':')[1]) }]} menu={ayah} lines={AYAH_LINES} palette={palette} />
