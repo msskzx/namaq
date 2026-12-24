@@ -3,6 +3,7 @@ const STORY = {
   title: ['سورة ق'],
   sub: 'الآيات ٦ إلى ١١',
   ref: 'سورة ق، الآيات ٦ إلى ١١',
+  meaningsFrom: 'المعاني من «تفسير غريب القرآن» لابن قتيبة',
   hold: 1.8,
   fps: 15,
   shade: '10,18,34',
@@ -235,7 +236,7 @@ const SCENES = {
       M.forEach((m, i) => {
         const k = cl((e - 2.3 - i * 0.75) / 1),
           q = k * k * (3 - 2 * k);
-        if (k > 0) put(x, m, 0, -900 * (1 - q), cl(k * 3));
+        if (k > 0) put(x, m, 0, -150 * (1 - q), ease(k * 1.4));
       });
       sp(G, 0.1);
       sp(G2, 0.4);
@@ -391,7 +392,7 @@ const SCENES = {
     return (x, t, d) => {
       put(x, A);
       const p = ease((t - 0.3) / 4.6),
-        cy = lerp(1330, 0, p);
+        cy = lerp(-960, -150, p);
       x.save();
       x.translate(0, -cy);
       put(x, h, 0, cy * 0.35);
@@ -452,12 +453,7 @@ const SCENES = {
         '#4a3230',
         { sh: 2, fz: 5 },
       ),
-      ...(h > 150
-        ? [
-            felt(ell(a + w * 0.28, b - h * 0.76, 10, 13), '#4a3230', { sh: 2, fz: 4 }),
-            felt(ell(a + w * 0.7, b - h * 0.76, 10, 13), '#4a3230', { sh: 2, fz: 4 }),
-          ]
-        : []),
+      ...(h > 150 ? [felt(ell(a + w * 0.78, b - h * 0.78, 10, 13), '#4a3230', { sh: 2, fz: 4 })] : []),
     ]);
     const r = rng(70),
       K = [];

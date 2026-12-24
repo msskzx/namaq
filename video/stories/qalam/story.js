@@ -5,9 +5,11 @@ const STORY = {
   ts: 190,
   sub: 'سورة القلم، الآيات ١٧ إلى ٣٣',
   ref: 'سورة القلم، الآيات ١٧ إلى ٣٣',
+  meaningsFrom: 'المعاني من «تفسير غريب القرآن» لابن قتيبة',
   hold: 1.4,
   fps: 15,
   flat: 1,
+  shade: '30,16,46',
   colors: { ink: '#fdf5e6', gold: '#ffd79a' },
   pages: {
     0: pg(8, 68, '١٧ و١٨'),
@@ -575,17 +577,17 @@ const UP = {
     bk: '#070913',
   },
   ash: {
-    gr: '#8b8182',
-    dk: '#2b262e',
-    pt: '#a39692',
-    wl: '#b5a69c',
-    in: '#57505a',
-    wt: '#8f8b92',
-    gt: '#655a60',
+    gr: '#5c5257',
+    dk: '#17131a',
+    pt: '#2a242a',
+    wl: '#8a7b76',
+    in: '#1f1a20',
+    wt: '#5e5a63',
+    gt: '#3b333a',
     l1: '#000000',
     l2: '#000000',
     fr: '#000000',
-    bk: '#17141b',
+    bk: '#050406',
   },
 };
 const dusk = (x, c, k = 1) => {
@@ -778,7 +780,7 @@ const SCENES = {
     from(x, 1 + 0.03 * p01(t, d), 540, 1240, -0.05);
     above(x, UP.ash, 0, t, -1);
     x.restore();
-    dusk(x, '#3a3d4e');
+    dusk(x, '#2c2e3c');
   },
   // 21-22: on the ground beside the tools, before sunrise
   tools: () => (x, t, d) => {

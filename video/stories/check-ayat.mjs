@@ -6,9 +6,15 @@ const spaced = (texts) => texts.join(' ').replace(/\s+/g, ' ').trim();
 const mushaf = JSON.parse(read('../../data/quran/hafsData_v18.json'));
 
 for (const [story, [surah, from, to]] of Object.entries(AYAT)) {
-  const pages = new Function(`${read(`${story}/text.js`)}; return TEXT;`)();
+  const [pages, meanings] = new Function(`${read(`${story}/text.js`)}; return [TEXT, MEANINGS];`)();
   const ayat = mushaf.filter((ayah) => ayah.sora === surah && ayah.aya_no >= from && ayah.aya_no <= to);
   const same = spaced(pages) === spaced(ayat.map((ayah) => ayah.aya_text));
   console.log(`${story}: ${same ? 'same words as the mushaf' : 'DIFFERENT from the mushaf'}`);
+  for (const [page, list] of Object.entries(meanings))
+    for (const [word] of list)
+      if (!pages[page].includes(word)) {
+        console.log(`${story}: «${word}» is not on its page`);
+        process.exitCode = 1;
+      }
   if (!same) process.exitCode = 1;
 }

@@ -54,7 +54,6 @@ class Under {
     this.d = cv(this.cw, this.ch, o);
     for (const k of [this.c, this.d]) k.scale(1 / q, 1 / q);
   }
-  // a = direction of the marks (radians), s = drift speed 0..1, f = 1 where small marks are needed
   sh(p, col, { a = 0, s = 0, f = 0, al = 1 } = {}) {
     a = ((a % TAU) + TAU) % TAU;
     for (const [k, st] of [
