@@ -17,7 +17,7 @@ const CHECK_ROOM = (CHECK + GAP) / 2;
 
 export default function Chip({ label, on, onPress, palette, role = 'button', check = false, lit = false, tint, quran = false, dashed = false, small = false, count, onClear, Icon, accessibilityLabel, grow = false, muted = false, band }: {
   label: string; on: boolean; onPress?: () => void; palette: Palette;
-  role?: 'button' | 'radio' | 'checkbox' | 'tab' | 'text';
+  role?: 'button' | 'link' | 'radio' | 'checkbox' | 'tab' | 'text';
   check?: boolean;
   lit?: boolean;
   tint?: string;
@@ -67,7 +67,7 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   );
   return (
     <Tap onPress={onPress} disabled={!onPress} hitSlop={small ? 6 : 4} accessibilityRole={role} accessibilityLabel={accessibilityLabel}
-      accessibilityState={role === 'radio' || role === 'checkbox' ? { checked: on } : role === 'text' ? undefined : { selected: on }} aria-selected={role === 'tab' ? on : undefined} aria-checked={role === 'radio' || role === 'checkbox' ? on : undefined}
+      accessibilityState={role === 'radio' || role === 'checkbox' ? { checked: on } : role === 'text' || role === 'link' ? undefined : { selected: on }} aria-selected={role === 'tab' ? on : undefined} aria-checked={role === 'radio' || role === 'checkbox' ? on : undefined}
       style={({ pressed }) => ({ maxWidth: '100%', ...(grow ? { flexGrow: 1 } : null), opacity: pressed ? 0.6 : 1 })}>
       <Animated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: GAP, flexGrow: 1, ...(grow ? { justifyContent: 'center' as const } : null), ...(small ? { height: SMALL_CHIP } : { minHeight: 36 }), paddingHorizontal: quran ? 14 : 12, borderRadius: 999,
         borderWidth: 1, borderStyle: dashed ? 'dashed' : 'solid' }, shell]}>

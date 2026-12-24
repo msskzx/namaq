@@ -3341,21 +3341,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 62,
-  "owner": "HitRow",
-  "key": "onPress",
-  "label": "‹›:1",
-  "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
-  "on": [
-   "البحث",
-   "القرآن"
-  ]
- },
- {
-  "file": "mobile/src/components/SearchResults.tsx",
-  "line": 69,
+  "line": 70,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3369,21 +3355,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 78,
-  "owner": "HitRow",
-  "key": "onPress",
-  "label": "‹›، ‹› مرة",
-  "how": "goTo",
-  "route": "/word",
-  "opens": "الكلمة",
-  "on": [
-   "البحث",
-   "القرآن"
-  ]
- },
- {
-  "file": "mobile/src/components/SearchResults.tsx",
-  "line": 85,
+  "line": 79,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3397,7 +3369,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 91,
+  "line": 85,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3411,7 +3383,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 98,
+  "line": 91,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3429,76 +3401,6 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "inTab",
-  "route": "/story",
-  "opens": "القصة",
-  "on": [
-   "البحث",
-   "القرآن"
-  ]
- },
- {
-  "file": "mobile/src/components/SearchResults.tsx",
-  "line": 99,
-  "owner": "HitRow",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/story",
-  "opens": "القصة",
-  "on": [
-   "البحث",
-   "القرآن"
-  ]
- },
- {
-  "file": "mobile/src/components/SearchResults.tsx",
-  "line": 99,
-  "owner": "HitRow",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/story-chapter",
-  "opens": "باب من قصص السيرة",
-  "on": [
-   "البحث",
-   "القرآن"
-  ]
- },
- {
-  "file": "mobile/src/components/SearchResults.tsx",
-  "line": 106,
-  "owner": "HitRow",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/person",
-  "opens": "الترجمة",
-  "on": [
-   "البحث",
-   "القرآن"
-  ]
- },
- {
-  "file": "mobile/src/components/SearchResults.tsx",
-  "line": 106,
-  "owner": "HitRow",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "البحث",
-   "القرآن"
-  ]
- },
- {
-  "file": "mobile/src/components/SearchResults.tsx",
-  "line": 114,
-  "owner": "HitRow",
-  "key": "onPress",
-  "label": null,
   "how": "goTo",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
@@ -3509,7 +3411,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 115,
+  "line": 100,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3523,7 +3425,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 115,
+  "line": 100,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3537,7 +3439,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 127,
+  "line": 114,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3551,7 +3453,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 139,
+  "line": 126,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3565,7 +3467,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 145,
+  "line": 132,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3579,7 +3481,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 146,
+  "line": 133,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3593,7 +3495,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 147,
+  "line": 134,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3607,7 +3509,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 148,
+  "line": 135,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3621,7 +3523,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 149,
+  "line": 136,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3635,7 +3537,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 159,
+  "line": 146,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›، ‹›",
@@ -3649,8 +3551,50 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 168,
+  "line": 155,
   "owner": "HitRow",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchSets.tsx",
+  "line": 36,
+  "owner": "Surahs",
+  "key": "onPress",
+  "label": "‹›:1",
+  "how": "inTab",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchSets.tsx",
+  "line": 45,
+  "owner": "Words",
+  "key": "onPress",
+  "label": "‹›، ‹› مرة",
+  "how": "goTo",
+  "route": "/word",
+  "opens": "الكلمة",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchSets.tsx",
+  "line": 54,
+  "owner": "Roots",
   "key": "onPress",
   "label": null,
   "how": "goTo",
@@ -3662,14 +3606,28 @@
   ]
  },
  {
-  "file": "mobile/src/components/SearchResults.tsx",
-  "line": 176,
-  "owner": "HitRow",
+  "file": "mobile/src/components/SearchSets.tsx",
+  "line": 68,
+  "owner": "Battles",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchSets.tsx",
+  "line": 90,
+  "owner": "Stories",
   "key": "onPress",
   "label": null,
   "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
+  "route": "/story",
+  "opens": "القصة",
   "on": [
    "البحث",
    "القرآن"
@@ -3958,7 +3916,7 @@
  },
  {
   "file": "mobile/src/components/stories/ChapterCard.tsx",
-  "line": 11,
+  "line": 12,
   "owner": "ChapterCard",
   "key": "way",
   "label": null,
@@ -3966,12 +3924,14 @@
   "route": "/story",
   "opens": "القصة",
   "on": [
-   "قصص السيرة"
+   "البحث",
+   "قصص السيرة",
+   "القرآن"
   ]
  },
  {
   "file": "mobile/src/components/stories/ChapterCard.tsx",
-  "line": 11,
+  "line": 12,
   "owner": "ChapterCard",
   "key": "way",
   "label": null,
@@ -3979,7 +3939,9 @@
   "route": "/story-chapter",
   "opens": "باب من قصص السيرة",
   "on": [
-   "قصص السيرة"
+   "البحث",
+   "قصص السيرة",
+   "القرآن"
   ]
  },
  {
@@ -4051,11 +4013,13 @@
   "on": [
    "الرئيسية",
    "كل التراجم",
+   "البحث",
    "سؤال من البحث",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
    "الاختبار",
    "العلم",
+   "القرآن",
    "التراجم"
   ]
  },
