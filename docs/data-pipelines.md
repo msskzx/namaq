@@ -482,8 +482,8 @@ and hundreds of elevation tiles, which CI can't do. `npx tsx scripts/battles/bui
 themes (owner, 2026-12-23): the whole picture (`relief-{dark,light}.webp`) and the sharp tiles laid over it for the battle
 region (`tiles/`, owner 2026-12-21), one for every tile `shared/battles/reliefTiles.ts` names. The land's colours are NASA's
 Blue Marble (July 2004), the mountain shadows and sea depth come from the AWS Terrain Tiles, and the coasts, islands and
-lakes from Natural Earth 1:10m. The lakes of modern dams in Egypt, Syria, Iraq and eastern Turkey (`DAM_LAKES`) are filled
-from the land around them, and the river is drawn through from Natural Earth's line. Farther dams, as in Russia, still
+lakes from Natural Earth 1:10m. The large modern dam lakes inside the `DAM_LAKES` boxes (Nasser, Toshka, Tharthar, Assad and eastern Turkey's) are filled
+from the land around them, and the river is drawn through from Natural Earth's line. Other dam lakes, as Haditha in Iraq or those in Russia, still
 show as NASA's picture has them. The sea depth is read at zoom 8, because zoom 9
 has none between Cyprus and Syria. The builder keeps its downloads in
 `.cache/terrain-tiles`, needs Python with `numpy`, `scipy`, `pillow` and `pyshp`, and also writes
