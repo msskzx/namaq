@@ -26,7 +26,7 @@ Umar's scene is made of words alone. The scenes of Abu Bakr, Uthman and Ali add 
 | cave (al-Bukhari 3653) | the cave, the view from it | the dawn, the mountains outside |
 | uhud (3675) | Uhud shakes, then holds still | its colours |
 | doors (466) | doors closed, one left open | five doors, the wall, the palms |
-| nurayn (Siyar 3/149) | the two lights, the marriages | lights as stars, a house whose windows light |
+| nurayn (Siyar 3/149) | the two lights, the marriages | lights as stars, a house whose doorway lights |
 | rumah (2778) | the well dug, water | its shape |
 | gate (3695) | the garden, its gate, three times | the palm-stalk door, the well inside |
 | afaq (4987) | the sheets, the mushaf, a copy to every horizon | five roads, the cover |
