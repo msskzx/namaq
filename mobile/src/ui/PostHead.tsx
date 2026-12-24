@@ -17,7 +17,7 @@ export const UNDER_PICTURE = 6;
 const JOIN = 14;
 const JOIN_STEPS = [0, 0.1, 0.35, 0.65, 0.9, 1];
 
-function Join({ tone }: { tone: string }) {
+function PictureBlend({ tone }: { tone: string }) {
   const id = `join${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
   return (
     <Svg pointerEvents="none" width="100%" height={JOIN} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
@@ -51,7 +51,7 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
     <View style={{ marginHorizontal: -PAGE_GUTTER, marginBottom: UNDER_PICTURE }}>
       <View style={{ minHeight: banner, justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground }}>
         <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: width * HEAD_ART_SHAPE }} />
-        {join ? <Join tone={palette.card} /> : null}
+        {join ? <PictureBlend tone={palette.card} /> : null}
         {beside ? <View style={{ width: width * WORDS_SHARE - PAGE_GUTTER, alignSelf: 'flex-start', marginHorizontal: PAGE_GUTTER, paddingTop: 8, paddingBottom: JOIN }}>{words(ON_PICTURE.ink, ON_PICTURE.ink)}</View> : null}
       </View>
       {beside ? null : <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 8 }}>{words(palette.ink, palette.muted)}</View>}
