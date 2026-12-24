@@ -1,7 +1,7 @@
 import { memo, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Bookmark, EyeOff, Lightbulb, LightbulbOff, NotebookPen, ScrollText, Send, TableOfContents } from 'lucide-react-native';
+import { Bookmark, BookOpenText, EyeOff, Lightbulb, LightbulbOff, NotebookPen, ScrollText, Send, TableOfContents } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -31,13 +31,12 @@ import { plainName } from '@shared/quran/balaghaTerms';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { words } from '@/lib/words';
 import { citeSource, mushafSource } from '@shared/quiz/sources';
-import { eventSources, oathSources, openingSources, quoteSources } from '@shared/drawingCards';
+import { oathSources, openingSources, quoteSources } from '@shared/drawingCards';
 import type { AyahSection } from '@/lib/ayahPage';
 import { useAyahSections } from '@/lib/ayahFeatures';
 import { PREVIEW_MAX, treePiecesOfAyah } from '@/lib/ayahPreview';
 import { BOTH_KINDS_LIST } from '@/lib/branchList';
 import TreePost from '@/components/TreePost';
-import { prophetStory } from '@/lib/prophets';
 import { findPerson, personName, sentenceName } from '@/lib/tarajim';
 import { People } from '@/components/battles/BattleParts';
 import { drawnReport, reportHadith, revealedIn } from '@shared/stories/story';
@@ -46,20 +45,23 @@ import { placeOf } from '@shared/history';
 import { contested } from '@shared/placeTies';
 import { bookState } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
-import { openBookAt, openIntent, openMushaf, openProphetStory, openSahih, openTreesOf, goTo, openPerson, openPlace, openStory } from '@/lib/ways';
+import { openBookAt, openIntent, openMushaf, openProphetScene, openProphetStory, openSahih, openTreesOf, goTo, openPerson, openPlace, openStory } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import LitAyat from '@/components/quran/text/LitAyat';
 import OathWords from '@/components/OathWords';
 import { OathScholarWords, readingOf } from '@/components/OathScholars';
 import { isOathScholar, type OathScholar } from '@shared/quran/oathReadings';
 import SceneLinkCard from '@/components/scenes/SceneLinkCard';
-import StoryMap from '@/components/StoryMap';
+import PictureBand from '@/components/prophets/PictureBand';
+import { scenePicture } from '@/components/prophets/pictures';
+import { Explained, explainName, sceneSources } from '@/components/prophets/SceneText';
 import { OpeningRows } from '@/components/OpeningRows';
 import { savable, SiraBody, storyHead } from '@/components/HomeFeed';
 import SaveButton, { type Saves } from '@/ui/SaveButton';
 import { reportSource } from '@/components/stories/StoryParts';
 import { oathList, openingList } from '@/lib/quranViews';
-import { storyMap } from '@shared/quran/prophets/story';
+import { findProphet, pageName } from '@shared/quran/prophets';
+import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import { CompareBody, TafsirPassage, tafsirSources } from '@/components/AyahPreviewSheet';
 import { BalaghaBody, type BalaghaBook } from '@/components/BalaghaSheet';
 import { WordMeanings, useWordMeanings } from '@/components/GharibSheet';
@@ -154,10 +156,10 @@ function SidewaysSection({ id, children }: { id: AyahSection['id']; children: Re
   return SWIPES_ITSELF.has(id) ? <HoldPagerWhileTouched>{children}</HoldPagerWhileTouched> : children;
 }
 
-function Part({ Icon, title, sub, open, label, more = true, press = false, source, saves, onAt, palette, flush = false, children }: { Icon: Icon; title: string; flush?: boolean; sub?: string; open?: () => void; label: string;
+function Part({ Icon, title, sub, open, label, more = true, press = false, source, saves, onAt, palette, flush = false, what, row, children }: { Icon: Icon; title: string; flush?: boolean; what?: string; row?: React.ReactNode; sub?: string; open?: () => void; label: string;
   more?: boolean; press?: boolean; source?: Source[]; saves?: Saves; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
-  const button = open && <OpenButton label={label} onPress={open} />;
-  const save = saves && savable(saves.kind, saves.item) ? <SaveButton saves={saves} /> : undefined;
+  const button = open && <OpenButton label={label} what={what} onPress={open} />;
+  const save = saves && savable(saves.kind, saves.item) ? <SaveButton saves={saves} /> : row;
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
       <PostHead Icon={Icon} title={title} sub={sub} palette={palette} />
@@ -232,7 +234,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
     case 'oath':
       return <OathPart {...common} section={section} surah={surah} scholar={scholar} />;
     case 'prophet':
-      return <ProphetPart {...common} section={section} surah={surah} />;
+      return <ProphetPart {...common} section={section} />;
     case 'sira': {
       const told = section.ayat;
       const story = section.story.reports[0];
@@ -330,15 +332,14 @@ const ayahName = (key: string) => {
 };
 
 
-function ProphetPart({ section, surah, palette, onAt }: { section: Extract<AyahSection, { id: 'prophet' }>; surah: number; palette: Palette; onAt?: (y: number) => void }) {
-  const story = prophetStory(section.slug);
-  const map = useMemo(() => (story ? storyMap(story.events) : null), [story]);
-  if (!story || !map) return null;
-  const go = (event: number) => openProphetStory(section.slug, event);
+function ProphetPart({ section: { slug, at, scene }, palette, onAt }: { section: Extract<AyahSection, { id: 'prophet' }>; palette: Palette; onAt?: (y: number) => void }) {
+  const title = `قصة ${pageName(findProphet(slug)!)}`;
+  const told = scene.explain.length > 0;
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.prophets} title={story.title} sub={story.story.phases[section.event.phase]} label={`افتح ${section.event.title} في القصة`}
-      open={() => go(section.at)} source={sourcesOf(eventSources(section.event))}>
-      <StoryMap map={map} events={story.events} phases={story.story.phases} at={section.event.phase} picked={{ event: section.at, surah }} palette={palette} onPick={go} onTitle={go} />
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.prophets} title={title} sub={told ? explainName(scene) : undefined} label={`افتح مشهد الآية في ${title}`} what="المشهد" press flush open={() => openProphetScene(slug, at)} source={sceneSources(scene)}
+      row={<IconButton tone="ink" Icon={BookOpenText} name="القصة كاملة" label={`${title} كاملة`} onPress={() => openProphetStory(slug)} />}>
+      {scene.drawn ? <PictureBand picture={scenePicture(slug, scene)} shape={PICTURE_SHAPE} /> : null}
+      {told ? <View style={{ paddingVertical: 10, paddingHorizontal: 14 }}><QuoteBar palette={palette}><Explained scene={scene} palette={palette} /></QuoteBar></View> : null}
     </Part>
   );
 }

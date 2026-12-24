@@ -16,6 +16,9 @@ is a scene. It replaces the table of events by surahs, which stays in the code o
   A scene belongs to a surah when its ayah or one of its `others` is there, so `others` holds every ayah Ibn Kathir quotes
   for the scene. A surah that no scene quotes opens to the mushaf alone.
 - After it comes what al-Bukhari narrates about the prophet.
+- An ayah's page shows each scene that holds the ayah: its picture, Ibn Kathir's words, and the way into the scene (owner,
+  2026-12-24: everything is linked to everything). A moving scene of «مشاهد» whose ayat are all in a story shows on the
+  prophet's page too. The app's search finds a prophet by name or by the words of the scenes.
 - Ibn Kathir tells three pairs together, so each pair has one page under both names: `toldWith` in `PROPHETS` sends
   Ya'qub to Ishaq, Harun to Musa and Yahya to Zakariyya.
 - A long story has the chapters of the book. `headings` cuts each one from its page and lists its scenes. The text page

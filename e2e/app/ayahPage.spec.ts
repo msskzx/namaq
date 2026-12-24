@@ -1,6 +1,5 @@
 import { expect, innerHeight, onScreen, open, scrollersIn, shown, swipePager, test } from './fixtures';
 import { dark, light } from '../../mobile/src/lib/palette';
-import { PROPHET_EVENTS } from '../../mobile/src/lib/later';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { tallCards } from '../longCards.mjs';
 import { num } from '../../shared/quran/arabicNumber';
@@ -154,18 +153,13 @@ test('the i\'rab section switches words in place, and the balagha section shows 
   await expect(page.getByRole('button', { name: /^تعريف / })).toHaveCount(0);
 });
 
-// The prophet-story section shows only where the stories page ships (owner, 2026-12-08, #1518): on main a link to the story
-// from Yusuf 4 would open a page main does not have.
-test('the prophet-story section draws the story\'s map and opens the story, where the stories page ships', async ({ page }) => {
-  await open(page, '/ayah?key=12:4&at=prophet');
-  const event = page.getByText('كيد إخوته', { exact: true });
-  if (!PROPHET_EVENTS) {
-    await expect(page.getByRole('button', { name: `افتح ${S(12)} ٤ في المصحف` })).toBeVisible();
-    await expect(event).toHaveCount(0);
-    return;
-  }
-  await event.click();
-  await expect(page).toHaveURL(/\/prophets\//);
+test('the ayah page shows the scene of the prophet\'s story it belongs to, and opens it', async ({ page }) => {
+  await open(page, '/ayah?key=12:19&at=prophet');
+  await page.getByRole('button', { name: 'افتح مشهد الآية في قصة يوسف عليه السلام', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/scene\?prophet=yusuf&at=\d+/);
+  await open(page, '/ayah?key=12:19&at=prophet');
+  await page.getByRole('button', { name: 'قصة يوسف عليه السلام كاملة', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/prophets\/yusuf/);
 });
 
 // «المقارنة» on the ayah page is the compare page's own card (owner, 2026-12-03: no card of our making).

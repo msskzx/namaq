@@ -31,6 +31,14 @@ export function chapterAt({ scenes, headings = [] }: ToldStory, at: number): { f
 
 export const toldInHadith = (n: number): string[] => toldSlugs().filter(slug => data[slug].hadith.includes(n));
 
+export const inSpan = (surah: number, ayah: number, [own, from, to]: AyatSpan) => own === surah && from <= ayah && ayah <= to;
+
+export function toldOfAyah(key: string): { slug: string; at: number; scene: ToldScene }[] {
+  const [surah, ayah] = key.split(':').map(Number);
+  return toldSlugs().flatMap(slug => data[slug].scenes.map((scene, at) => ({ slug, at, scene }))
+    .filter(({ scene: { ayat, explain, drawn } }) => (drawn || explain.length) && inSpan(surah, ayah, ayat)));
+}
+
 export const spanKeys = ([surah, from, to]: AyatSpan): string[] => Array.from({ length: to - from + 1 }, (_, i) => `${surah}:${from + i}`);
 
 export const sceneName = ({ ayat: [surah, from, , words] }: ToldScene) => `${surah}:${from}${words?.[0] ? `-${words[0]}` : ''}`;

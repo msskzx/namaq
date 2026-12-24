@@ -3669,21 +3669,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 99,
-  "owner": "HitRow",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/prophets/[slug]",
-  "opens": "قصة النبي",
-  "on": [
-   "البحث",
-   "القرآن"
-  ]
- },
- {
-  "file": "mobile/src/components/SearchResults.tsx",
-  "line": 107,
+  "line": 100,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3697,7 +3683,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 108,
+  "line": 101,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3711,7 +3697,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 108,
+  "line": 101,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3725,7 +3711,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 120,
+  "line": 113,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3739,7 +3725,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 132,
+  "line": 125,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3753,7 +3739,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 138,
+  "line": 131,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3767,7 +3753,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 139,
+  "line": 132,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3781,7 +3767,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 140,
+  "line": 133,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3795,7 +3781,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 141,
+  "line": 134,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3809,7 +3795,35 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 142,
+  "line": 135,
+  "owner": "HitRow",
+  "key": "[title, line, open]",
+  "label": null,
+  "how": "inTab",
+  "route": "/prophets/[slug]",
+  "opens": "قصة النبي",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 135,
+  "owner": "HitRow",
+  "key": "[title, line, open]",
+  "label": null,
+  "how": "goTo",
+  "route": "/stories",
+  "opens": "قصص السيرة",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 136,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3823,7 +3837,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 152,
+  "line": 146,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›، ‹›",
@@ -3837,7 +3851,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 161,
+  "line": 155,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -4216,7 +4230,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 29,
+  "line": 31,
   "owner": "Hadith",
   "key": "open",
   "label": "افتح ‹›",
@@ -4229,7 +4243,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 58,
+  "line": 60,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": "شاهد القصة",
@@ -4242,7 +4256,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
-  "line": 59,
+  "line": 61,
   "owner": "ProphetPage",
   "key": "onPress",
   "label": "اقرأ القصة",
@@ -4320,6 +4334,7 @@
    "حديث الأربعين",
    "حديث الصحيح",
    "مدونتي",
+   "قصة النبي",
    "المشهد",
    "المشاهد"
   ]
@@ -4349,7 +4364,8 @@
   "on": [
    "صفحة الآية",
    "حديث الأربعين",
-   "حديث الصحيح"
+   "حديث الصحيح",
+   "قصة النبي"
   ]
  },
  {
@@ -4568,7 +4584,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 84,
+  "line": 86,
   "owner": "AyahScreen",
   "key": "back",
   "label": null,
@@ -4581,7 +4597,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 91,
+  "line": 93,
   "owner": "AyahScreen",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -4594,7 +4610,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 119,
+  "line": 121,
   "owner": "AyahPage",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -4607,7 +4623,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 121,
+  "line": 123,
   "owner": "AyahPage",
   "key": "onPress",
   "label": "سمّع من هذه الآية",
@@ -4620,7 +4636,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 127,
+  "line": 129,
   "owner": "AyahPage",
   "key": "onPress",
   "label": null,
@@ -4633,7 +4649,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 128,
+  "line": 130,
   "owner": "AyahPage",
   "key": "onPress",
   "label": null,
@@ -4646,7 +4662,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 171,
+  "line": 173,
   "owner": "TreesPart",
   "key": "onPress",
   "label": "افتح متشابهات الآية",
@@ -4659,7 +4675,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 192,
+  "line": 194,
   "owner": "SectionPart",
   "key": "open",
   "label": "التفسير في الكتاب",
@@ -4672,7 +4688,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 205,
+  "line": 207,
   "owner": "SectionPart",
   "key": "open",
   "label": "القراءات في صفحتها",
@@ -4685,7 +4701,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 207,
+  "line": 209,
   "owner": "SectionPart",
   "key": "onOpen",
   "label": null,
@@ -4698,7 +4714,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 218,
+  "line": 220,
   "owner": "SectionPart",
   "key": "onPress",
   "label": "كل مقارنات ‹›، ‹›",
@@ -4711,7 +4727,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 226,
+  "line": 228,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
@@ -4724,7 +4740,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 239,
+  "line": 241,
   "owner": "SectionPart",
   "key": "openTold",
   "label": "افتح ‹›",
@@ -4737,7 +4753,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 249,
+  "line": 251,
   "owner": "SectionPart",
   "key": "onPress",
   "label": null,
@@ -4750,7 +4766,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 267,
+  "line": 269,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹›",
@@ -4763,7 +4779,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 285,
+  "line": 287,
   "owner": "SectionPart",
   "key": "open",
   "label": null,
@@ -4776,7 +4792,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 300,
+  "line": 302,
   "owner": "SectionPart",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -4789,7 +4805,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 312,
+  "line": 314,
   "owner": "OathPart",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
@@ -4802,10 +4818,23 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 337,
+  "line": 339,
   "owner": "ProphetPart",
-  "key": "go",
-  "label": null,
+  "key": "open",
+  "label": "افتح مشهد الآية في ‹›",
+  "how": "goTo",
+  "route": "/scene",
+  "opens": "المشهد",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 340,
+  "owner": "ProphetPart",
+  "key": "onPress",
+  "label": "‹› كاملة",
   "how": "inTab",
   "route": "/prophets/[slug]",
   "opens": "قصة النبي",
@@ -4815,7 +4844,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 356,
+  "line": 357,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -4828,7 +4857,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 356,
+  "line": 357,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -4841,7 +4870,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 372,
+  "line": 373,
   "owner": "IrabPart",
   "key": "open",
   "label": "العكبري في الكتاب",
@@ -4854,7 +4883,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 386,
+  "line": 387,
   "owner": "WordsPart",
   "key": "open",
   "label": null,
@@ -5729,7 +5758,7 @@
  },
  {
   "file": "mobile/src/screens/prophets.tsx",
-  "line": 45,
+  "line": 37,
   "owner": "ProphetsScreen",
   "key": "way",
   "label": null,
@@ -5742,7 +5771,7 @@
  },
  {
   "file": "mobile/src/screens/prophets.tsx",
-  "line": 46,
+  "line": 38,
   "owner": "ProphetsScreen",
   "key": "way",
   "label": null,

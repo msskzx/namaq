@@ -7,8 +7,6 @@ export const LATER_CARDS: readonly FeedCardKind[] = ['isnad', 'prophets', 'event
 export const LATER_QUIZZES: readonly QuizTopic[] = ['HADITH_CHAIN'];
 export const LATER_BOOKS: readonly string[] = ['فتح الباري بشرح صحيح البخاري'];
 
-export const PROPHET_EVENTS: boolean = false;
-
 export const nowQuiz = (kind: string) => !(LATER_QUIZZES as readonly string[]).includes(kind);
 
 export const forPhone = (interest: Interest): Interest => ({
