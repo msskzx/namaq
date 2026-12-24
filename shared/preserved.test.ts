@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { gharibData, groupData, sadiText } from './quran/quranData';
 const gharib = gharibData();
 import mufradat from './data/quran/mufradat';
+import { wordBook } from './quran/wordBooks';
 import { bookText, type Passage } from './bookText';
 import { AYAH_NUMBER, gharibMeaning, gharibPassage, mufradatPassage } from './quran/gharib';
 import { raghibOpeningPassage } from './quran/wordFace';
@@ -568,6 +569,8 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       zubayr: () => mutashabihEntries(book<MutashabihBookData>('zubayr')),
       siyar: () => headedEntries(book<SiyarBookData>('siyar')),
       itqan: () => headedEntries(book<ItqanBookData>('itqan')),
+      gharib: () => wordBook('gharib').entries,
+      mufradat: () => wordBook('mufradat').entries,
     };
     expect(Object.keys(entriesOf).sort()).toEqual([...READER_BOOKS].sort());
     for (const id of READER_BOOKS) {

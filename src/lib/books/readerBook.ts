@@ -5,6 +5,7 @@ import { bookPagesOf, type BookEntry, type BookPage, type PageBreak, type Reader
 import { headedEntries, kashshafEntries, mutashabihEntries, ukbariEntries, type ItqanBookData, type MutashabihBookData, type SiyarBookData } from '@shared/readerBooks';
 import type { KashshafData } from '@shared/quran/kashshaf';
 import type { UkbariData } from '@shared/quran/irab';
+import { wordBook } from '@shared/quran/wordBooks';
 import breaks from '@shared/data/quran/bookPages.json';
 
 /** A book the website reader turns (docs/plans/book-reader.md): its passages and printed pages, built once per server. */
@@ -38,6 +39,8 @@ const LOADERS: Record<ReaderBookId, () => Promise<{ entries: BookEntry[]; breaks
   zubayr: mutashabih('mutashabihZubayr.js'),
   siyar: headed<SiyarBookData>('siyar'),
   itqan: headed<ItqanBookData>('itqan'),
+  gharib: async () => wordBook('gharib'),
+  mufradat: async () => wordBook('mufradat'),
 };
 
 const cache = new Map<ReaderBookId, Promise<ReaderBook>>();

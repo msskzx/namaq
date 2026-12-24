@@ -8,7 +8,7 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bookmark, BookOpenText, List, Search, Send } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
-import { entryLabel, entryOfAyah, pageOfPrinted, pageOfSpot, paragraphWords, paragraphsOf, searchBook, spotOnPage, type BookEntry, type BookPage, type ReaderBookId, type Spot } from '@shared/bookReader';
+import { entryLabel, entryOfAyah, opensPassage, pageOfPrinted, pageOfSpot, paragraphWords, paragraphsOf, passageLabel, searchBook, spotOnPage, type BookEntry, type BookPage, type ReaderBookId, type Spot } from '@shared/bookReader';
 import { isReaderBook, pageName } from '@shared/readerBooks';
 import { readFasilas, readSavedParagraphs, serverFasilas, serverSavedParagraphs, setBookFasila, setLastBookSpot, lastBookSpot, subscribeFasilas, subscribeSavedParagraphs, toggleSavedParagraph } from '@shared/readingMarks';
 import { num } from '@shared/quran/arabicNumber';
@@ -269,16 +269,16 @@ const BookPageView = memo(function BookPageView({ book, entries, page, index, pa
       {page.slices.map(slice => {
         const entry = entries[slice.entry];
         const previous = entries[slice.entry - 1];
-        const heads = slice.from === 0 && entry.surah > 0 && !(previous && previous.surah === entry.surah && previous.from === entry.from && book === 'ukbari');
+        const heads = slice.from === 0 && entry.surah > 0 && opensPassage(book, entry, previous);
         const ayah = entry.from || 1;
         const aimsSlice = aim?.entry === slice.entry && aim.at === slice.from;
         return (
           <View key={`${slice.entry}:${slice.from}`} ref={aimsSlice ? aimAt : undefined} onLayout={aimsSlice ? measureAim : undefined}>
             {heads && (
-              <Tap onPress={() => onAyah(entry.surah, ayah)} accessibilityRole="link" accessibilityLabel={`افتح ${entryLabel(entry, surahNames[entry.surah] ?? '')} في المصحف`}
+              <Tap onPress={() => onAyah(entry.surah, ayah)} accessibilityRole="link" accessibilityLabel={`افتح ${passageLabel(book, entry, surahNames[entry.surah] ?? '')} في المصحف`}
                 style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 10, marginBottom: 4, paddingHorizontal: 10, height: 28, borderRadius: 14, borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.card }}>
                 <BookOpenText size={14} color={palette.muted} />
-                <Text style={{ color: palette.ink, fontSize: 14 }}>{entryLabel(entry, surahNames[entry.surah] ?? num(entry.surah))}</Text>
+                <Text style={{ color: palette.ink, fontSize: 14 }}>{passageLabel(book, entry, surahNames[entry.surah] ?? num(entry.surah))}</Text>
               </Tap>
             )}
             {paragraphsOf(entry.text, slice).map(({ at, end }) => {
@@ -291,7 +291,7 @@ const BookPageView = memo(function BookPageView({ book, entries, page, index, pa
                   style={{ marginVertical: 3, borderRadius: 8, paddingHorizontal: 4, marginHorizontal: -4, backgroundColor: on ? washOf(palette, 'ink') : 'transparent' }}>
                   {saved.has(key) && <View style={{ position: 'absolute', right: -MARGIN + 4, top: 6 }}><FasilaRibbon color={palette.root} height={16} width={8} /></View>}
                   <Preserved passage={words} quranOpen={open} quran={palette.quote} selectable={false} onQuran={entry.surah ? () => onAyah(entry.surah, ayah) : undefined}
-                    style={{ color: palette.ink, fontSize: 18, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl' }} />
+                    style={{ color: palette.ink, fontSize: 18, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', ...(at === 0 && entry.text.slice(0, end) === entry.head && { fontWeight: '700' }) }} />
                 </Pressable>
               );
             })}

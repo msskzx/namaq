@@ -20,7 +20,7 @@ export const authorText = (text: string) =>
     .normalize('NFC');
 
 const NUMBERED = /^([٠-٩]+)(?:\s*-\s*([٠-٩]+))?\s*-\s*/;
-const OPENS = /^(?:و\s*)?[﴿(]/;
+export const OPENS = /^(?:و\s*)?[﴿(]/;
 const SURAH = /^سُ?ورة\s/;
 
 export type RawEntry = { surah: number; from: number; to: number; numbered: boolean; page: number; id: number; text: string };
@@ -139,19 +139,21 @@ export function readMufradat(pages: (TurathPage & { id: number })[]): MufradatEn
   const entries: MufradatEntry[] = [];
   let started = false;
   let ended = false;
+  let inArticle = false;
   for (const page of pages) {
     for (const raw of page.text.split('_________')[0].split('\n')) {
       const line = raw.trim();
       const title = line.match(/^(?:<span data-type="title"[^>]*>)+([^<]*)(?:<\/span>)+\s*(?:«[٠-٩]+»)?$/)?.[1].trim();
       const plain = line.replace(/<[^>]+>/g, '').trim().normalize('NFC');
       const heading = title?.normalize('NFC') ?? (/^[ء-ي\u064B-\u0652\u0670]{2,6}$/.test(plain) ? plain : undefined);
+      if (/^الفهارس الفنيّة/.test(plain)) ended = true;
       if (heading) {
-        if (/^كتاب\s/.test(heading)) { started = true; continue; }
-        if (/^مقدّمة للفهارس/.test(heading)) ended = true;
+        if (/^كتاب\s/.test(heading)) { started = true; inArticle = false; continue; }
         if (started && !ended) entries.push([heading, page.page, page.page, page.id, '']);
+        inArticle = started;
         continue;
       }
-      if (!started || ended || !entries.length) continue;
+      if (!inArticle || ended) continue;
       const text = authorText(line.replace(/<[^>]+>/g, '')).replace(/^[٠-٩]+\s*-\s*$/, '').trim();
       if (!text) continue;
       const last = entries.at(-1)!;

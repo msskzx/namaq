@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { pinnedJson, readLock } from '../inputs/pinned';
 import { skeleton } from './irabUkbari';
 import { firstWords, gharibEntry, headingsFor, letters, meaningOf, meaningPicks, placeEntry, quotesOf, readGharib, readMufradat, type MushafWord, type TurathPage } from './gharib';
+import { gharibBook, mufradatBook } from './meaningBooks';
+import type { MeaningBooks } from '../../shared/quran/meaningBooks';
 import type { GharibData, GharibPlace, MufradatData } from '../../shared/quran/gharib';
 
 // see docs/plans/alfaz-al-quran.md
@@ -118,6 +120,16 @@ export function gharibOutputs(): Outputs {
     outputs[`shared/data/quran/${name}.d.ts`] = `// Generated next to this file by \`npm run graph:build -- --artifact=quran:gharib\`.\nimport type { ${type} } from '../../quran/gharib';\ndeclare const data: ${type};\nexport default data;\n`;
   }
 
+  const mushaf = ayat.flatMap(({ key, words }) => {
+    const [surah, ayah] = key.split(':').map(Number);
+    return words.map((text, at): MushafWord => ({ surah, ayah, text, at, skeleton: skeleton(text) }));
+  });
+  const books: MeaningBooks = {
+    gharib: gharibBook(load(BOOKS.gharib), buildMeanings(mushaf, ayat).gharib),
+    mufradat: mufradatBook(load(BOOKS.mufradat), mufradat),
+  };
+  outputs['shared/data/quran/meaningBooks.json'] = `${JSON.stringify(books)}\n`;
+
   const top = (map: Map<string, number>) => [...map].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([root, count]) => `${root} ${count}`).join('، ');
   console.log(`mufradat: ${mufradatEntries.length} articles; ${rooted} page words with one root, ${linked} linked to one article`);
   console.log(`  roots with several headings: ${several.size} (${top(several)})`);
@@ -125,4 +137,4 @@ export function gharibOutputs(): Outputs {
   return outputs;
 }
 
-if (process.argv[1]?.endsWith('buildGharib.ts')) writeBuild('quran:gharib', ['data/quran/quranic-corpus-morphology-0.4.txt'], gharibOutputs);
+if (process.argv[1]?.endsWith('buildGharib.ts')) writeBuild('quran:gharib', ['data/quran/quranic-corpus-morphology-0.4.txt', 'scripts/quran/meaningReview.json'], gharibOutputs);

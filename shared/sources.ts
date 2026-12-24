@@ -522,7 +522,7 @@ export const SOURCES: Source[] = [
     uses: [USE.qiraat, USE.reader, USE.tafsir, USE.topics, USE.irab, USE.qiraatQuiz, USE.qiraatWhoQuiz],
   },
   {
-    id: 'gharib-ibn-qutaybah', group: 'books', files: ['scripts/quran/buildGharib.ts'],
+    id: 'gharib-ibn-qutaybah', group: 'books', files: ['scripts/quran/buildGharib.ts', 'shared/data/quran/meaningBooks.json'],
     title: { ar: 'تفسير غريب القرآن', en: 'Tafsir Gharib al-Quran' }, author: { ar: 'ابن قتيبة الدينوري', en: 'Ibn Qutaybah' },
     edition: 'تحقيق السيد أحمد صقر، دار الكتب العلمية، ١٣٩٨هـ/١٩٧٨م', link: shamela(3259),
     licence: {
@@ -532,7 +532,7 @@ export const SOURCES: Source[] = [
     uses: [USE.meaning, USE.meaningQuiz],
   },
   {
-    id: 'mufradat-raghib', group: 'books', files: ['shared/data/quran/mufradat.js', 'shared/data/quran/mufradat.d.ts'],
+    id: 'mufradat-raghib', group: 'books', files: ['shared/data/quran/mufradat.js', 'shared/data/quran/mufradat.d.ts', 'shared/data/quran/meaningBooks.json'],
     title: { ar: 'المفردات في غريب القرآن', en: 'al-Mufradat fi Gharib al-Quran' }, author: { ar: 'الراغب الأصفهاني', en: 'al-Raghib al-Isfahani' },
     edition: 'تحقيق صفوان عدنان الداودي، دار القلم والدار الشامية، الطبعة الأولى ١٤١٢هـ', link: shamela(23636),
     licence: {

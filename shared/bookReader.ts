@@ -3,7 +3,7 @@ import { namesApart } from './quran/joinedNames';
 import { passage, type Passage } from './bookText';
 
 // see docs/plans/book-reader.md
-export type ReaderBookId = 'sadi' | 'kashshaf' | 'ukbari' | 'kirmani' | 'iskafi' | 'zubayr' | 'siyar' | 'itqan';
+export type ReaderBookId = 'sadi' | 'kashshaf' | 'ukbari' | 'kirmani' | 'iskafi' | 'zubayr' | 'siyar' | 'itqan' | 'gharib' | 'mufradat';
 export type BookEntry = { surah: number; from: number; to: number; text: string; head?: string };
 export type PageBreak = [number, number, number, number];
 export type Slice = { entry: number; from: number; to: number };
@@ -88,6 +88,11 @@ export function runsIn(text: string, from: number, to: number): { text: string; 
 
 export const entryLabel = (entry: Pick<BookEntry, 'from' | 'to'>, surahName: string) =>
   !entry.from ? surahName : `${surahName} ${entry.from === entry.to ? num(entry.from) : `${num(entry.from)}–${num(entry.to)}`}`;
+
+export const opensPassage = (book: ReaderBookId, entry: BookEntry, previous: BookEntry | undefined) =>
+  !previous || previous.surah !== entry.surah || (book !== 'gharib' && !(book === 'ukbari' && previous.from === entry.from));
+
+export const passageLabel = (book: ReaderBookId, entry: BookEntry, surahName: string) => (book === 'gharib' ? surahName : entryLabel(entry, surahName));
 
 export const entryAyah = (entry: Pick<BookEntry, 'surah' | 'from'>): string | null => (entry.surah ? `${entry.surah}:${entry.from || 1}` : null);
 
