@@ -5151,7 +5151,7 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 53,
+  "line": 54,
   "owner": "BattleParts",
   "key": "onPress",
   "label": null,
@@ -5164,7 +5164,7 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 58,
+  "line": 59,
   "owner": "BattleParts",
   "key": "onPress",
   "label": "كل قصص ‹›",
@@ -5177,7 +5177,7 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 58,
+  "line": 59,
   "owner": "BattleParts",
   "key": "onPress",
   "label": "كل قصص ‹›",
@@ -5190,7 +5190,7 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 64,
+  "line": 65,
   "owner": "BattleParts",
   "key": "onPress",
   "label": "كل من استشهد في ‹›",
@@ -5203,7 +5203,7 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 103,
+  "line": 104,
   "owner": "PlaceScreen",
   "key": "way",
   "label": null,
@@ -5216,7 +5216,7 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 109,
+  "line": 110,
   "owner": "PlaceScreen",
   "key": "onPress",
   "label": null,

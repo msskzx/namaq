@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { battleLine, type AppBattle } from '@shared/battles/battle';
 import { placeQuote } from '@shared/battles/places';
+import { bukhariOrder } from '@shared/battles/roster';
 import { BATTLES, PLACES } from '@shared/history';
 import { placeWords } from '@shared/hadith/reportText';
 import { num } from '@shared/quran/arabicNumber';
@@ -22,7 +23,7 @@ import { sourcesOf } from '@/ui/SourceLine';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { PAGE_GUTTER, usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { findPerson } from '@/lib/tarajim';
+import { findPerson, PROPHET } from '@/lib/tarajim';
 import { storyChapterOf } from '@/lib/stories';
 import { back, battleWay, chapterWay, goTo, openBattle, openStory } from '@/lib/ways';
 import BattleMap, { FEED_MAP_ASPECT } from '@/components/battles/BattleMap';
@@ -44,7 +45,7 @@ function Part({ title, children, palette }: { title: string; children: ReactNode
 
 function BattleParts({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   const chapter = storyChapterOf(battleChapter(battle.slug) ?? '');
-  const martyrs = battle.martyrs.flatMap(({ slug }) => findPerson(slug) ?? []);
+  const martyrs = bukhariOrder(battle.martyrs, slug => findPerson(slug)?.nasab?.[0], PROPHET).flatMap(({ slug }) => findPerson(slug) ?? []);
   return (
     <>
       {chapter && (

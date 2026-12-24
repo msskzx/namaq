@@ -579,8 +579,8 @@ export const SOURCES: Source[] = [
   },
   {
     id: 'natural-earth-coast', group: 'data', files: ['mobile/assets/maps/', 'scripts/battles/relief_tiles.py'],
-    title: { ar: 'Natural Earth: السواحل والجزر والبحيرات بمقياس ١:١٠ ملايين', en: 'Natural Earth: 1:10m coasts, islands and lakes' },
-    edition: 'ne_10m_land وne_10m_minor_islands وne_10m_lakes، بلا بحيرات السدود', link: { url: 'https://www.naturalearthdata.com', label: 'naturalearthdata.com' },
+    title: { ar: 'Natural Earth: السواحل والجزر والبحيرات والأنهار بمقياس ١:١٠ ملايين', en: 'Natural Earth: 1:10m coasts, islands, lakes and rivers' },
+    edition: 'ne_10m_land وne_10m_minor_islands وne_10m_lakes وne_10m_rivers_lake_centerlines، بلا بحيرات السدود الحديثة', link: { url: 'https://www.naturalearthdata.com', label: 'naturalearthdata.com' },
     licence: { ar: 'ملك عام.', en: 'Public domain.' }, uses: [USE.battles],
   },
   {

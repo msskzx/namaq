@@ -10,7 +10,7 @@ from multiprocessing import Pool
 import numpy as np
 import shapefile
 from PIL import Image, ImageDraw
-from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
+from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, map_coordinates
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -20,6 +20,20 @@ COLOUR_URL = 'https://assets.science.nasa.gov/content/dam/science/esd/eo/images/
 COLOUR_PARTS = ('C1', 'C2')
 COLOUR_PER_DEGREE = 240
 COLOUR_BOX = (18, -4, 60, 60)
+DAM_LAKES = (
+    (29.8, 21, 33.6, 24.1),
+    (43, 32.4, 44.1, 34.5),
+    (37.7, 35.6, 39.3, 38),
+    (38.1, 38.2, 39.15, 38.7),
+    (38.1, 38.55, 40, 39.1),
+)
+DRAWN_DAM_LAKES = ('Lake Razazah',)
+WATER_RED = 75
+SILT_PIXELS = 120
+SHORE_PIXELS = 4
+FILL_BLUR = 4
+RIVER_COLOUR = (104, 97, 68)
+RIVER_PIXELS = 3
 DOWNLOAD_TRIES = 6
 
 BASE_ZOOM = 5
@@ -34,6 +48,7 @@ SHADE_STRENGTH = 0.75
 METRES_PER_DEGREE = 111320
 
 DEEPEST_SEA = 2500
+SEA_ZOOM = 8
 CASPIAN = (46.4, 36.3)
 CASPIAN_DEPTH = 250
 SEA = {'dark': ((36, 64, 80), (15, 30, 44)), 'light': ((176, 208, 214), (122, 166, 186))}
@@ -101,7 +116,8 @@ def rings(cache, name):
         with zipfile.ZipFile(f'{folder}.zip') as packed:
             packed.extractall(folder)
     for each in shapefile.Reader(f'{folder}/{name}').shapeRecords():
-        if each.record.as_dict().get('featurecla') == 'Reservoir':
+        record = each.record.as_dict()
+        if record.get('featurecla') == 'Reservoir' or record.get('name') in DRAWN_DAM_LAKES:
             continue
         starts = [*each.shape.parts, len(each.shape.points)]
         for start, end in zip(starts, starts[1:]):
@@ -122,6 +138,24 @@ def coverage(cache, box, width, height, names):
     return np.asarray(drawn.resize((width, height), Image.BOX)).astype(np.float32) / 255
 
 
+def drain_dam_lakes(cache, colour):
+    for west, south, east, north in DAM_LAKES:
+        rows = slice(round((COLOUR_BOX[3] - north) * COLOUR_PER_DEGREE), round((COLOUR_BOX[3] - south) * COLOUR_PER_DEGREE))
+        cols = slice(round((west - COLOUR_BOX[0]) * COLOUR_PER_DEGREE), round((east - COLOUR_BOX[0]) * COLOUR_PER_DEGREE))
+        land = colour[rows, cols].astype(np.float32)
+        green = binary_dilation(land[..., 0] < WATER_RED, iterations=SILT_PIXELS, mask=land[..., 1] >= land[..., 0])
+        water = binary_dilation(green, iterations=SHORE_PIXELS)
+        dry = filled(land, ~water)
+        dry = np.stack([gaussian_filter(dry[..., band], FILL_BLUR) for band in range(3)], -1)
+        river = Image.new('L', (water.shape[1], water.shape[0]), 0)
+        for line in rings(cache, 'ne_10m_rivers_lake_centerlines'):
+            points = [((lon - west) * COLOUR_PER_DEGREE, (north - lat) * COLOUR_PER_DEGREE) for lon, lat in line]
+            ImageDraw.Draw(river).line(points, fill=255, width=RIVER_PIXELS)
+        flow = gaussian_filter(np.asarray(river).astype(np.float32) / 255, 1)[..., None]
+        dry = dry * (1 - flow) + np.array(RIVER_COLOUR) * flow
+        colour[rows, cols] = np.where(water[..., None], dry, land).astype(np.uint8)
+
+
 def cut_colour(cache):
     cut = f'{cache}/blue-marble.npy'
     if os.path.exists(cut):
@@ -133,7 +167,9 @@ def cut_colour(cache):
         download(COLOUR_URL.format(part=part), path)
         rows = [(top - lat) * COLOUR_PER_DEGREE for lat in (min(north, top), max(south, top - 90))]
         halves.append(np.asarray(Image.open(path).crop((west * COLOUR_PER_DEGREE, rows[0], east * COLOUR_PER_DEGREE, rows[1])).convert('RGB')))
-    np.save(cut, np.vstack(halves))
+    colour = np.vstack(halves)
+    drain_dam_lakes(cache, colour)
+    np.save(cut, colour)
 
 
 def ground_colour(cache, box, width, height):
@@ -178,7 +214,8 @@ def render(cache, box, width, height, zoom, gain):
     colour = filled(colour, (gaussian_filter(land, 3) > 0.97) & (colour.sum(-1) > 120))
     lons = np.linspace(west, east, width)[None]
     lats = np.linspace(north, south, height)[:, None]
-    floor = np.where(land > 0.5, 0, np.where((lons > CASPIAN[0]) & (lats > CASPIAN[1]), -CASPIAN_DEPTH, ground))
+    seabed = ground if zoom <= SEA_ZOOM else heights(cache, box, width, height, SEA_ZOOM)
+    floor = np.where(land > 0.5, 0, np.where((lons > CASPIAN[0]) & (lats > CASPIAN[1]), -CASPIAN_DEPTH, seabed))
     pictures = {}
     for theme in QUALITY:
         lit = np.clip(toned(colour, theme) * (1 + (light - 1) * SHADE_STRENGTH)[..., None], 0, 255)

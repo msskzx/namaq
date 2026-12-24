@@ -25,6 +25,10 @@ describe('the places on the battle maps', () => {
     shown.forEach(key => expect(() => placeWords(placeQuote(PLACES[key].refs)!), key).not.toThrow());
   });
 
+  it('shows a modern book that says where the place is today before Yaqut, whose words on old Basra speak of al-Khuraybah', () => {
+    expect(placeQuote(PLACES['old-basra'].refs)!.cite).toMatch(/^مجلة لغة العرب/);
+  });
+
   it('takes every pin from GeoNames records it links, never from coordinates of our own', () => {
     shown.forEach(key => {
       const records = PLACES[key].refs.filter(ref => ref.cite.startsWith(GEONAMES));

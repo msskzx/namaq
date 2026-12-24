@@ -34,12 +34,12 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:34](../../mobile/src/components/tarajim/PersonCards.tsx#L34) |
-| `BattleParts` | (onPress) | [القصة](story.md) | [screens/place.tsx:53](../../mobile/src/screens/place.tsx#L53) |
-|  | كل قصص ‹› | [القصة](story.md) | [screens/place.tsx:58](../../mobile/src/screens/place.tsx#L58) |
-|  | كل قصص ‹› | [باب من قصص السيرة](story-chapter.md) | [screens/place.tsx:58](../../mobile/src/screens/place.tsx#L58) |
-|  | كل من استشهد في ‹› | [الغزوة](battle.md) | [screens/place.tsx:64](../../mobile/src/screens/place.tsx#L64) |
-| `PlaceScreen` | (way) | [الغزوة](battle.md) | [screens/place.tsx:103](../../mobile/src/screens/place.tsx#L103) |
-|  | (onPress) | [الغزوة](battle.md) | [screens/place.tsx:109](../../mobile/src/screens/place.tsx#L109) |
+| `BattleParts` | (onPress) | [القصة](story.md) | [screens/place.tsx:54](../../mobile/src/screens/place.tsx#L54) |
+|  | كل قصص ‹› | [القصة](story.md) | [screens/place.tsx:59](../../mobile/src/screens/place.tsx#L59) |
+|  | كل قصص ‹› | [باب من قصص السيرة](story-chapter.md) | [screens/place.tsx:59](../../mobile/src/screens/place.tsx#L59) |
+|  | كل من استشهد في ‹› | [الغزوة](battle.md) | [screens/place.tsx:65](../../mobile/src/screens/place.tsx#L65) |
+| `PlaceScreen` | (way) | [الغزوة](battle.md) | [screens/place.tsx:104](../../mobile/src/screens/place.tsx#L104) |
+|  | (onPress) | [الغزوة](battle.md) | [screens/place.tsx:110](../../mobile/src/screens/place.tsx#L110) |
 
 ## Sheets
 
