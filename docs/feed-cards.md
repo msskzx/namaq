@@ -11,7 +11,7 @@ repository; update it in the PR that adds a feature, a card, a quiz kind or an e
 Continue reading, today's juz, prayer time, books, scenes (من المشاهد: a «مشاهد» scene's card as on the list, its still
 picture, its title from the ayah, the surah and ayah, under التفسير; «افتح» opens the scene full screen; `ScenePost` drawing
 `DarkSeaCard` from `components/DarkSea`, the list's own card; for «الرحمن» its first page and al-Sa'di's line, `RahmanCard`
-from `components/RahmanScene`, sharing that page), saved and forgotten
+from `components/RahmanScene`, sharing that page; for a drawn scene its cover and first ayah, `DrawnCard` from `components/DrawnScene`), saved and forgotten
 ayat, surah openings, a balagha term (من مصطلحات البلاغة: its name, its definition in the scholar's words and one of
 al-Suyuti's examples, opening the term's page in «مصطلحات البلاغة»; `TermPost`), a battle's moment (من غزوة …, opening the battle's page), a sira story (من قصص السيرة, its chapter's picture in the head's circle, its first report with
 the ayat folded under it, opening the story's page), one of al-Nawawi's Forty (من الحديث, his text for an entry he takes whole
@@ -239,6 +239,6 @@ timeline), رتّب, من شهدها؟ / من أمير السرية؟, فيمَ 
 - Party quizzes: played with others, not from the feed.
 - «الآيات» (the list of surahs and their ayat on the Quran tab): an index into the ayah page, which has its own cards («افتح صفحة الآية»).
 - «مشاهد» has no quiz kind yet: what the darknesses stand for differs between the scholars (each shown by name), so a question
-  would ask a disputed point. An order question on the layers is a candidate once more scenes exist. «الرحمن» is still pages
+  would ask a disputed point. An order question on the layers is a candidate once more scenes exist. The drawn scenes (al-Waqi'ah 57 to 74) hold only ayat and word meanings, which the meaning quizzes already ask. «الرحمن» is still pages
   of ayat and hadith that the Quran and hadith quizzes already ask about.
 - Tarajim: the battles have the moment card and the sira stories the story card; the people have «من التراجم», «صلة», «من حياته», «لقب وصاحبه», «كنية وصاحبها», «نسبه», «صلاته», «صلة بينهم», «حياتهما», «ملتقى نسبيهما» and the rings.

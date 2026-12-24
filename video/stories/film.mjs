@@ -32,8 +32,8 @@ const here = import.meta.dirname;
 const fonts = path.join(here, '../../mobile/assets/fonts');
 
 const [story, mode, ...rest] = process.argv.slice(2);
-if (!STYLES[story] || !['stills', 'frames'].includes(mode)) {
-  console.error('node film.mjs <story> stills <seconds,…> <folder> [only]\nnode film.mjs <story> frames <folder> <part> <parts>');
+if (!STYLES[story] || !['stills', 'frames', 'clip'].includes(mode)) {
+  console.error('node film.mjs <story> stills <seconds,…> <folder> [only]\nnode film.mjs <story> frames|clip <folder> <part> <parts>');
   process.exit(1);
 }
 
@@ -84,7 +84,7 @@ try {
     process.exitCode = 1;
   });
   const open = async (only) => {
-    await tab.goto(`http://127.0.0.1:${server.address().port}/${only ? `?only=${only}` : ''}`);
+    await tab.goto(`http://127.0.0.1:${server.address().port}/${only ? `?only=${only}` : mode === 'clip' || process.env.BARE ? '?bare' : ''}`);
     return tab.evaluate(() => window.ready);
   };
   const save = async (seconds, file) => {
@@ -97,8 +97,10 @@ try {
 
   if (mode === 'stills') {
     const [times, folder, only] = rest;
-    const { clock, ...info } = await open(only);
-    console.log(JSON.stringify(info));
+    const info = await open(only);
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(`${folder}.json`, JSON.stringify(info));
+    console.log(info.pages, info.shots);
     fs.mkdirSync(folder, { recursive: true });
     for (const time of times.split(',')) await save(Number(time), path.join(folder, `${time.padStart(6, '0')}.jpg`));
   } else {
@@ -106,7 +108,7 @@ try {
     const info = await open();
     fs.mkdirSync(folder, { recursive: true });
     if (part === '0') fs.writeFileSync(`${folder}.json`, JSON.stringify(info));
-    for (let i = 0; i < Math.round(info.total * FPS); i++) {
+    for (let i = 0; i < Math.round((mode === 'clip' ? info.stops.at(-1).stop : info.total) * FPS); i++) {
       if ((i >> 1) % Number(parts) === Number(part)) await save(i / FPS, path.join(folder, `${String(i).padStart(5, '0')}.jpg`));
     }
   }

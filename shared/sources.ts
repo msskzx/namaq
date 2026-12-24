@@ -40,6 +40,7 @@ const USE = {
   darkSea: { ar: 'مشاهد: ظلمات البحر في تطبيق الهاتف', en: 'scenes: the dark sea, in the phone app' },
   wordBooks: { ar: 'مادة الكلمة في المعجم، في تطبيق الهاتف', en: 'a word’s dictionary entry, in the phone app' },
   rahman: { ar: 'مشاهد: «الرحمن» في تطبيق الهاتف', en: 'scenes: «al-Rahman», in the phone app' },
+  drawn: { ar: 'مشاهد: الآيات المرسومة، في تطبيق الهاتف', en: 'scenes: the drawn ayat, in the phone app' },
   umar: { ar: 'مشاهد: عمر بن الخطاب، في تطبيق الهاتف', en: 'scenes: Umar ibn al-Khattab, in the phone app' },
   galaxy: { ar: 'مشاهد: رسم المجرة في «الرحمن»، في تطبيق الهاتف', en: 'scenes: the galaxy drawing in «al-Rahman», in the phone app' },
   branches: { ar: 'شواهد المتشابه في الفروع', en: 'the cited cases in branches', href: '/quran/branches' },
@@ -455,6 +456,12 @@ export const SOURCES: Source[] = [
     licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.listen, USE.voice],
   },
   {
+    id: 'expo-video', group: 'code',
+    title: { ar: 'expo-video', en: 'expo-video' }, author: { ar: 'Expo', en: 'Expo' },
+    link: { url: 'https://docs.expo.dev/versions/latest/sdk/video/', label: 'docs.expo.dev' },
+    licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.drawn],
+  },
+  {
     id: 'tajweed-v2', group: 'data',
     title: { ar: 'نموذج HisnLabs Tajweed v2 لسماع التلاوة', en: 'HisnLabs Tajweed v2 recitation model' },
     author: { ar: 'HisnLabs', en: 'HisnLabs' },
@@ -529,7 +536,7 @@ export const SOURCES: Source[] = [
       ar: 'توفي المؤلف سنة ٢٧٦هـ، فنصه في الملك العام. نعرض كلامه وحده بلا حواشي المحقق، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع رقم الصفحة ورابطها. كل خيار في اختبار «ما المعنى؟» من كلامه.',
       en: 'The author died in 889, so his text is in the public domain. We show his words alone, without the editor’s notes, from the Shamela copy published by Turath, with the page number and a link. Every choice in the «what does it mean?» quiz is his own wording.',
     },
-    uses: [USE.meaning, USE.meaningQuiz],
+    uses: [USE.meaning, USE.meaningQuiz, USE.drawn],
   },
   {
     id: 'mufradat-raghib', group: 'books', files: ['shared/data/quran/mufradat.js', 'shared/data/quran/mufradat.d.ts', 'shared/data/quran/meaningBooks.json'],
@@ -539,7 +546,7 @@ export const SOURCES: Source[] = [
       ar: 'توفي المؤلف سنة ٥٠٢هـ، فنصه في الملك العام. نعرض مادته كاملة تحت عنوانه، كلامه وحده بلا حواشي المحقق، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع رقم الصفحة ورابطها. وتوصل الكلمة بمادتها من جذرها في المدونة القرآنية العربية.',
       en: 'The author died in 1108, so his text is in the public domain. We show his whole article under his own heading, his words alone without the editor’s notes, from the Shamela copy published by Turath, with the page number and a link. A word is linked to its article by its root in the Quranic Arabic Corpus.',
     },
-    uses: [USE.meaning, USE.darkSea],
+    uses: [USE.meaning, USE.darkSea, USE.drawn],
   },
   {
     id: 'mukhtar-razi', group: 'books', files: ['scripts/lexicon/aliases.json', 'scripts/lexicon/mukhtar.ts'],

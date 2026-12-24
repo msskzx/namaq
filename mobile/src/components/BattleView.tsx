@@ -3,7 +3,7 @@ import { useWindowDimensions, View } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { momentItem } from '@shared/feedItems';
 import { battleLine, type AppBattle, type AppMoment } from '@shared/battles/battle';
-import { momentWords } from '@shared/hadith/reportText';
+import { momentWords, placeWords } from '@shared/hadith/reportText';
 import { num } from '@shared/quran/arabicNumber';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import { battleChapter } from '@shared/stories/chapterBattles';
@@ -69,7 +69,7 @@ function PlaceWords({ battle, palette }: { battle: AppBattle; palette: Palette }
   return (
     <View style={{ paddingHorizontal: PROSE_INSET, gap: 4 }}>
       {place ? <Text style={{ color: palette.muted, fontSize: 17, textAlign: 'right' }}>{place.name}</Text> : null}
-      {place?.quote ? <Text style={{ color: palette.ink, fontSize: 21, lineHeight: 42, textAlign: 'right' }}>{place.quote.text}</Text> : null}
+      {place?.quote ? <Preserved inline passage={placeWords(place.quote)} quran={palette.quote} style={{ color: palette.ink, fontSize: 21, lineHeight: 42, textAlign: 'right' }} /> : null}
       <Refs refs={headRefs(battle)} palette={palette} />
       <Readings values={[kind, year]} palette={palette} />
     </View>

@@ -1,0 +1,131 @@
+{
+ "id": "waqiah",
+ "surah": 56,
+ "pages": [
+  {
+   "from": 57,
+   "to": 59,
+   "start": 2.5,
+   "stop": 19.06,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 60,
+   "to": 62,
+   "start": 20.26,
+   "stop": 48.72,
+   "darkInk": true,
+   "meanings": [
+    {
+     "ayah": 60,
+     "word": 4,
+     "phrase": "وَمَا نَحۡنُ بِمَسۡبُوقِينَ",
+     "meaning": "لسنا مغلوبين"
+    }
+   ]
+  },
+  {
+   "from": 63,
+   "to": 64,
+   "start": 49.92,
+   "stop": 62.35,
+   "darkInk": true,
+   "meanings": [
+    {
+     "ayah": 63,
+     "word": 2,
+     "phrase": "تَحۡرُثُونَ",
+     "meaning": "تزرعون"
+    }
+   ]
+  },
+  {
+   "from": 65,
+   "to": 67,
+   "start": 62.95,
+   "stop": 81.28,
+   "darkInk": true,
+   "meanings": [
+    {
+     "ayah": 65,
+     "word": 5,
+     "phrase": "تَفَكَّهُونَ",
+     "meaning": "تَعجبون مما نزل بكم في زرعكم"
+    },
+    {
+     "ayah": 66,
+     "word": 1,
+     "phrase": "لَمُغۡرَمُونَ",
+     "meaning": "معذَّبون"
+    }
+   ]
+  },
+  {
+   "from": 68,
+   "to": 69,
+   "start": 82.48,
+   "stop": 99.03,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 69,
+     "word": 3,
+     "phrase": "ٱلۡمُزۡنِ",
+     "meaning": "السحابُ"
+    }
+   ]
+  },
+  {
+   "from": 70,
+   "to": 70,
+   "start": 100.23,
+   "stop": 109.52,
+   "darkInk": true,
+   "meanings": [
+    {
+     "ayah": 70,
+     "word": 3,
+     "phrase": "أُجَاجٗا",
+     "meaning": "الشديد المرارة"
+    }
+   ]
+  },
+  {
+   "from": 71,
+   "to": 72,
+   "start": 110.82,
+   "stop": 126.79,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 71,
+     "word": 3,
+     "phrase": "تُورُونَ",
+     "meaning": "تستخرجُونَ من الزُّنود"
+    }
+   ]
+  },
+  {
+   "from": 73,
+   "to": 74,
+   "start": 128.09,
+   "stop": 144.9,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 73,
+     "word": 3,
+     "phrase": "وَمَتَٰعٗا",
+     "meaning": "منفعة"
+    },
+    {
+     "ayah": 73,
+     "word": 4,
+     "phrase": "لِّلۡمُقۡوِينَ",
+     "meaning": "المسافرين"
+    }
+   ]
+  }
+ ]
+}

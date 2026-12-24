@@ -13,6 +13,7 @@ flowchart RL
   in4(["مشاهد"]) --> me
   me -- "رجوع" --> out0["مشاهد"]
   me -- "افتح الحديث كاملًا: ‹›" --> out1["حديث الصحيح"]
+  me -.-> sheet0{{"AyahSheet"}}
 ```
 
 ## Ways in
@@ -27,11 +28,12 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `DarkSea` | رجوع | [مشاهد](scenes.md) | [components/DarkSea.tsx:238](../../mobile/src/components/DarkSea.tsx#L238) |
+| `DarkSea` | رجوع | [مشاهد](scenes.md) | [components/DarkSea.tsx:219](../../mobile/src/components/DarkSea.tsx#L219) |
+| `DrawnScene` | رجوع | [مشاهد](scenes.md) | [components/DrawnScene.tsx:119](../../mobile/src/components/DrawnScene.tsx#L119) |
 | `RahmanScene` | رجوع | [مشاهد](scenes.md) | [components/RahmanScene.tsx:186](../../mobile/src/components/RahmanScene.tsx#L186) |
 | `UmarScene` | رجوع | [مشاهد](scenes.md) | [components/UmarScene.tsx:309](../../mobile/src/components/UmarScene.tsx#L309) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
 
 ## Sheets
 
-None of its own.
+- `AyahSheet`
