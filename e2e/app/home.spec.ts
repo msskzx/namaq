@@ -699,7 +699,7 @@ test.describe('a new user', () => {
 
     test('a story card opens the page of a told prophet', async ({ page }) => {
       await open(page, '/');
-      const card = page.getByRole('button', { name: /^افتح قصة .+ عليه السلام$/ }).first();
+      const card = page.getByRole('button', { name: /^افتح قصة .+ عليه(ما)? السلام$/ }).first();
       await page.mouse.move(380, 500);
       await expect(async () => {
         await page.mouse.wheel(0, 2000);

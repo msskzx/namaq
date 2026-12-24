@@ -9,14 +9,14 @@ import { DARK_SEA_KEY, darkSeaTitle } from '../../shared/quran/scenes/darkSea';
 
 test.beforeAll(async () => { await openContent(); });
 
-// Owner 2026-12-15: the mushaf card names where the reader stopped; «الفهرس» on it
+// Owner 2026-12-15: the mushaf card names where the reader stopped; «الفهرس» under its picture (owner, 2026-12-24)
 // opens the index over the tab, and a surah picked there opens in the mushaf.
 test.describe('the mushaf card', () => {
   test.use({ seed: { 'reading-fasila': { quran: { key: '3:7', page: 50 } } } });
   test('says where the reader stopped, and its index opens a surah', async ({ page }) => {
     await open(page, '/quran');
     const card = page.getByRole('link', { name: 'المصحف', exact: true });
-    for (const text of [S(3), 'الآية ٧', 'الجزء الثالث · ص ٥٠']) await expect(card.getByText(text, { exact: true })).toBeVisible();
+    for (const text of [S(3), 'الآية ٧ · الجزء الثالث · ص ٥٠']) await expect(card.getByText(text, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'فهرس المصحف' }).click();
     await page.getByText(S(18), { exact: true }).first().click();
     await expect.poll(() => readerPage(page)).toBe(293);
@@ -509,7 +509,7 @@ test('a prophet found by an ayah of his story opens as scenes with the book\'s w
   await page.getByLabel('ابحث في قصص الأنبياء').fill('اركبوا فيها');
   await page.getByRole('link', { name: /^نوح عليه السلام/ }).click();
   await page.getByRole('link', { name: /ٱرۡكَبُواْ فِيهَا/ }).click();
-  await expect(page).toHaveURL(/\/scene\?id=nuh&at=5/);
+  await expect(page).toHaveURL(/\/scene\?prophet=nuh&at=5/);
   await page.getByRole('button', { name: 'شرح ابن كثير' }).click();
   await expect(page.getByText(drawn('ابْتِدَاءُ سَيْرِهَا'), { exact: false })).toBeVisible();
   await page.goBack();

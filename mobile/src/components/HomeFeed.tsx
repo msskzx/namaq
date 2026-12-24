@@ -176,10 +176,10 @@ import { qiraatAyat } from '@shared/quran/qiraatData';
 import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { momentItem, nameItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
-import { toldSlugs, toldStory } from '@shared/quran/prophets/told';
-import { findProphet, prophetName } from '@shared/quran/prophets';
+import { toldPage, toldSlugs } from '@shared/quran/prophets/told';
+import { pageName as prophetPageName } from '@shared/quran/prophets';
 import PictureBand from './prophets/PictureBand';
-import { coverPicture, coverScene } from './prophets/pictures';
+import { coverPicture, coverScene, hasCover } from './prophets/pictures';
 import { sceneTitle } from './prophets/SceneText';
 import { check, DEFAULT_LIST, DEFAULT_SOLO, isCompare, isTree, pick, questionState, reveal, startSolo, typeAnswer, type SoloQuestion, type SoloRun } from '@/lib/quiz';
 import { readAyah } from '@/lib/openReader';
@@ -436,7 +436,7 @@ function openAnswer(question: SoloQuestion) {
     return openIntent({ tab: 'compare', lead: Number(a.split(':')[0]), other: Number(b.split(':')[0]), ayat: [a, b] });
   }
   if (question.map) return goTo({ pathname: '/atlas', params: { place: question.correctAnswer, ...askedNow() } });
-  if (question.family === PROPHET_STORY && toldStory(question.correctAnswer)) return openProphetStory(question.correctAnswer);
+  if (question.family === PROPHET_STORY && toldPage(question.correctAnswer)) return openProphetStory(question.correctAnswer);
   const look = question.look;
   switch (look?.view) {
     case 'person': return person(look.slug);
@@ -1093,16 +1093,17 @@ function SavedPost({ item, palette }: { item: SavedItem; palette: Palette }) {
 
 const StoryPost = memo(function StoryPost({ slug, palette: base }: { slug: string; palette: Palette }) {
   const palette = usePictured(base, 'prophets');
-  const prophet = findProphet(slug);
-  const story = toldStory(slug);
-  if (!prophet || !story) return null;
-  const scene = coverScene(slug, story.scenes);
+  const told = toldPage(slug);
+  if (!told) return null;
+  const name = prophetPageName(told.prophet);
+  const scene = coverScene(slug, told.story.scenes);
+  const drawn = hasCover(slug);
   const open = () => openProphetStory(slug);
   return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.prophets} art="prophets" join={false} title="من قصص الأنبياء" sub={prophetName(prophet)} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />}
-      open={<OpenButton label={`افتح قصة ${prophetName(prophet)}`} onPress={open} />} press={{ onPress: open, hint: 'يفتح القصة' }}
+    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.prophets} art="prophets" join={!drawn} title="من قصص الأنبياء" sub={name} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />}
+      open={<OpenButton label={`افتح قصة ${name}`} onPress={open} />} press={{ onPress: open, hint: 'يفتح القصة' }}
       source={mushafOf(`${scene.ayat[0]}:${scene.ayat[1]}`)}>
-      <PictureBand picture={coverPicture(slug)} shape={PICTURE_SHAPE} />
+      {drawn ? <PictureBand picture={coverPicture(slug)} shape={PICTURE_SHAPE} /> : null}
       <View style={{ padding: PAGE_GUTTER }}><QuranWord look={{ color: palette.ink }} place={{ textAlign: 'center' }}>{sceneTitle(scene)}</QuranWord></View>
     </Post>
   );

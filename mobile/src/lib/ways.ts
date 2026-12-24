@@ -124,7 +124,7 @@ export const openMushaf = (at: string, word?: number | WordSpan, through?: strin
   openInTab('/mushaf', { at, ...(word !== undefined ? { word: wordSpanParam(word) } : {}), ...(through && through !== at ? { through } : {}) });
 
 export const prophetWay = (slug: string): Way => ({ pathname: '/prophets/[slug]', params: { slug } });
-export const openProphetScene = (slug: string, at: number) => goTo({ pathname: '/scene', params: { id: slug, at: String(at) } });
+export const openProphetScene = (slug: string, at: number) => goTo({ pathname: '/scene', params: { prophet: slug, at: String(at) } });
 export const openProphetText = (slug: string) => openInTab('/prophet-text', { slug });
 export const openProphetStory = (slug: string, event?: number) =>
   openInTab('/prophets/[slug]', { slug, ...(event !== undefined ? { event: String(event) } : {}) });

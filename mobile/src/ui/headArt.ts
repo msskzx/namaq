@@ -4,10 +4,12 @@ import { onPicture, type Palette, type PICTURE_GROUND } from '@/lib/palette';
 export const HEAD_ART = {
   adhkar: require('../../assets/heads/adhkar.webp') as number,
   atlas: require('../../assets/heads/atlas.webp') as number,
+  ayat: require('../../assets/heads/ayat.webp') as number,
   balagha: require('../../assets/heads/balagha.webp') as number,
   battles: require('../../assets/heads/battles.webp') as number,
   chain: require('../../assets/heads/chain.webp') as number,
   compare: require('../../assets/heads/compare.webp') as number,
+  forgotten: require('../../assets/heads/forgotten.webp') as number,
   hadith: require('../../assets/heads/hadith.webp') as number,
   irab: require('../../assets/heads/irab.webp') as number,
   kahf: require('../../assets/heads/kahf.webp') as number,

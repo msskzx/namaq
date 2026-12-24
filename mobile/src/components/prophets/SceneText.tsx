@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { BookOpen } from 'lucide-react-native';
 import { counted, num } from '@shared/quran/arabicNumber';
 import { MUSHAF_BOOK } from '@shared/quiz/sources';
-import { isHadith, spanKeys, spanWords, storyPassage, storySource, type AyatSpan, type ToldScene } from '@shared/quran/prophets/told';
+import { isHadith, spanKeys, spanWords, storyPassage, storySource, type AyatSpan, type StoryWords, type ToldScene } from '@shared/quran/prophets/told';
 import { placesLabel } from '@shared/quran/branches';
 import { SURAH_NAMES, surahName } from '@shared/quran/surahNames';
 import { Text } from '@/ui/Text';
@@ -36,16 +36,26 @@ export function Explained({ scene, palette }: { scene: ToldScene; palette: Palet
   return <Preserved passage={scene.explain.map(storyPassage)} between=" … " quran={palette.quote} style={{ color: palette.quote, fontSize: 18, lineHeight: 34, textAlign: 'right' }} />;
 }
 
+export const ChapterHeading = ({ words, palette }: { words: StoryWords; palette: Palette }) => (
+  <View accessibilityRole="header"><Preserved passage={storyPassage(words)} quran={palette.ink} style={{ color: palette.ink, fontSize: 21, lineHeight: 36, fontWeight: '700', textAlign: 'right' }} /></View>
+);
+
 export const sceneSources = (scene: ToldScene) => sourcesOf([{ book: MUSHAF_BOOK, at: placeName(scene.ayat) }, ...scene.explain.map(storySource)]);
 
 const Heading = ({ text, palette }: { text: string; palette: Palette }) => (
   <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 19, fontWeight: '700', textAlign: 'right' }}>{text}</Text>
 );
 
-export function OtherAyat({ ayat, palette }: { ayat: AyatSpan[]; palette: Palette }) {
+const SAME_SURAH = 'في السورة نفسها';
+const OTHER_SURAHS = 'في سور أخرى';
+
+const othersOf = ({ ayat: [own], others }: ToldScene) => ({ same: others.filter(([surah]) => surah === own), other: others.filter(([surah]) => surah !== own) });
+
+function OtherAyat({ title, ayat, palette }: { title: string; ayat: AyatSpan[]; palette: Palette }) {
+  if (!ayat.length) return null;
   return (
     <View style={{ gap: 10 }}>
-      <Heading text="في سور أخرى" palette={palette} />
+      <Heading text={title} palette={palette} />
       <SwipeCards data={ayat} keyOf={each => each.slice(0, 3).join(':')} label={placeName} palette={palette}
         head={each => <AyahPlace keys={spanKeys(each)} palette={palette} />}
         body={each => <SceneAyat ayat={each} color={palette.ink} lines={7} />} />
@@ -53,9 +63,13 @@ export function OtherAyat({ ayat, palette }: { ayat: AyatSpan[]; palette: Palett
   );
 }
 
-export const explainName = ({ explain }: ToldScene) => (!explain.length ? 'في سور أخرى' : explain.every(isHadith) ? 'من صحيح البخاري' : 'شرح ابن كثير');
+export function explainName(scene: ToldScene) {
+  if (!scene.explain.length) return othersOf(scene).other.length ? OTHER_SURAHS : SAME_SURAH;
+  return scene.explain.every(isHadith) ? 'من صحيح البخاري' : 'شرح ابن كثير';
+}
 
 export function SceneSheet({ scene, open, only, onClose, palette }: { scene: ToldScene; open: boolean; only?: 'others'; onClose: () => void; palette: Palette }) {
+  const { same, other } = othersOf(scene);
   return (
     <Sheet open={open} onClose={onClose} palette={palette}>
       <View style={{ paddingHorizontal: 16, paddingBottom: 28, gap: 18 }}>
@@ -66,7 +80,8 @@ export function SceneSheet({ scene, open, only, onClose, palette }: { scene: Tol
             <SourceLine sources={sceneSources(scene)} palette={palette} small />
           </View>
         )}
-        {scene.others.length ? <OtherAyat ayat={scene.others} palette={palette} /> : null}
+        <OtherAyat title={SAME_SURAH} ayat={same} palette={palette} />
+        <OtherAyat title={OTHER_SURAHS} ayat={other} palette={palette} />
       </View>
     </Sheet>
   );
@@ -78,13 +93,15 @@ const andNames = (names: string[]) => (names.length > NAMED
   : names.map((name, i) => (i ? `و${name}` : name)).join(' '));
 
 export function SceneInText({ scene, onOthers, palette }: { scene: ToldScene; onOthers: () => void; palette: Palette }) {
-  const names = [...new Set(scene.others.map(([surah]) => surahName(surah)))];
+  const { same, other } = othersOf(scene);
+  const names = [...new Set(other.map(([surah]) => surahName(surah)))];
+  const label = names.length ? `وفي ${andNames(names)}` : same.length ? `و${SAME_SURAH}` : '';
   return (
     <View style={{ gap: 4 }}>
       <SceneAyat ayat={scene.ayat} color={palette.ink} />
       <Explained scene={scene} palette={palette} />
       <SourceLine sources={sceneSources(scene)} palette={palette} small />
-      {names.length ? <View style={{ flexDirection: 'row' }}><Button variant="plain" Icon={BookOpen} label={`وفي ${andNames(names)}`} onPress={onOthers} /></View> : null}
+      {label ? <View style={{ flexDirection: 'row' }}><Button variant="plain" Icon={BookOpen} label={label} onPress={onOthers} /></View> : null}
     </View>
   );
 }

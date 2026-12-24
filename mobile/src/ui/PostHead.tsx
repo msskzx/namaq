@@ -5,7 +5,7 @@ import type { LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
 import { usePageWidth } from '@/ui/column';
-import { HEAD_ART, HEAD_ART_SHAPE, HeadPictures, type PostArt } from '@/ui/headArt';
+import { HEAD_ART, HEAD_ART_SHAPE, HeadPictures, type HeadArt } from '@/ui/headArt';
 import { ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
 
 export const HEAD_CIRCLE = 36;
@@ -34,7 +34,7 @@ export function PostGround({ palette, gap, children }: { palette: Palette; gap?:
   return <View style={[{ gap }, pictures && { marginHorizontal: -PAGE_GUTTER, paddingHorizontal: PAGE_GUTTER, paddingBottom: GROUND_END, backgroundColor: palette.card }]}>{children}</View>;
 }
 
-export default function PostHead({ Icon, art, picture, title, sub, palette, open, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: PostArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
+export default function PostHead({ Icon, art, picture, title, sub, palette, open, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
   join?: boolean;
   open?: { onPress: () => void; label: string } }) {
   const pictures = useContext(HeadPictures);
@@ -52,7 +52,7 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
       <View style={{ minHeight: banner, justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground }}>
         <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: width * HEAD_ART_SHAPE }} />
         {join ? <PictureBlend tone={palette.card} /> : null}
-        {beside ? <View style={{ width: width * WORDS_SHARE - PAGE_GUTTER, alignSelf: 'flex-start', marginHorizontal: PAGE_GUTTER, paddingTop: 8, paddingBottom: JOIN }}>{words(ON_PICTURE.ink, ON_PICTURE.ink)}</View> : null}
+        {beside ? <View style={{ width: width * WORDS_SHARE - PAGE_GUTTER, alignSelf: 'flex-start', marginHorizontal: PAGE_GUTTER, paddingTop: 8, paddingBottom: join ? JOIN : 8 }}>{words(ON_PICTURE.ink, ON_PICTURE.ink)}</View> : null}
       </View>
       {beside ? null : <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 8 }}>{words(palette.ink, palette.muted)}</View>}
     </View>

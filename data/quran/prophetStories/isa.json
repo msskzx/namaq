@@ -1,0 +1,893 @@
+{
+  "style": "impressionist brush",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 3,
+        "from": 36
+      },
+      "title": [
+        14,
+        17
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 419,
+          "first": "أي في خدمة بيت المقدس",
+          "last": "خداما من أولادهم"
+        },
+        {
+          "vol": 2,
+          "page": 419,
+          "first": "قد استجيب لها",
+          "last": "منها نذرها"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 3,
+        "from": 37
+      },
+      "title": [
+        9,
+        17
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 423,
+          "first": "فكان يجد عندها فاكهة",
+          "last": "في الصيف"
+        },
+        {
+          "vol": 2,
+          "page": 423,
+          "first": "أي رزق رزقنيه الله",
+          "last": "رزق رزقنيه الله"
+        }
+      ],
+      "others": [
+        {
+          "surah": 3,
+          "from": 44,
+          "page": 422
+        }
+      ],
+      "picture": {
+        "words": "وجد عندها رزقا",
+        "draws": "fresh fruit on a mat in an empty stone prayer room. Imagined: the shape of the room, the mat, the kinds of fruit, the light"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 3,
+        "from": 45,
+        "to": 46
+      },
+      "title": [
+        4,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 424,
+          "first": "وبشرت بأن يكون نبيا",
+          "last": "حال كهولته"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 16,
+        "to": 17
+      },
+      "title": [
+        4,
+        10
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 439,
+          "first": "أي انفردت وحدها",
+          "last": "جبريل"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "مكانا شرقيا",
+        "draws": "an empty hillside facing the light. Imagined: the shape of the hills and the light"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 21,
+        "words": [
+          0,
+          12
+        ]
+      },
+      "title": [
+        4,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 440,
+          "first": "أي وهذا سهل عليه",
+          "last": "يشاء قدير"
+        },
+        {
+          "vol": 2,
+          "page": 440,
+          "first": "أي ولنجعل خلقه",
+          "last": "ذكر وأنثى"
+        },
+        {
+          "vol": 2,
+          "page": 440,
+          "first": "أي نرحم به العباد",
+          "last": "لا شريك له"
+        }
+      ],
+      "others": [
+        {
+          "surah": 21,
+          "from": 91
+        },
+        {
+          "surah": 66,
+          "from": 12
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 22,
+        "to": 23
+      },
+      "title": [
+        1,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 443,
+          "first": "أي فألجأها واضطرها",
+          "last": "جذع النخلة"
+        },
+        {
+          "vol": 2,
+          "page": 444,
+          "first": "وذلك أنها علمت",
+          "last": "على يدها"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "مكانا قصيا",
+        "draws": "a wide empty valley with one palm far away. Imagined: the shape of the valley and the light"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 24,
+        "to": 26,
+        "words": [
+          0,
+          22
+        ]
+      },
+      "title": [
+        5,
+        10
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 471,
+          "first": "وهو النهر الصغير",
+          "last": "جمهور السلف"
+        }
+      ],
+      "others": [
+        {
+          "surah": 23,
+          "from": 50,
+          "page": 470
+        }
+      ],
+      "picture": {
+        "words": "وهزي إليك بجذع النخلة",
+        "draws": "the palm, fresh dates hanging and fallen at its foot, a small stream running from beneath it. Imagined: the hills and the light"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 27,
+        "to": 29
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 446,
+          "first": "أي أمرا عظيما منكرا",
+          "last": "عظيما منكرا"
+        },
+        {
+          "vol": 2,
+          "page": 448,
+          "first": "أي لست من بيت",
+          "last": "ولا أبوك"
+        },
+        {
+          "vol": 2,
+          "page": 449,
+          "first": "أي خاطبوه وكلموه",
+          "last": "من الكلام لديه"
+        }
+      ],
+      "others": [
+        {
+          "surah": 4,
+          "from": 156,
+          "page": 450
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 30,
+        "to": 33
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 449,
+          "first": "اعترف لربه تعالى",
+          "last": "وابن أمته"
+        },
+        {
+          "vol": 2,
+          "page": 450,
+          "first": "وذلك أنه حيث كان",
+          "last": "لا شريك له"
+        },
+        {
+          "vol": 2,
+          "page": 450,
+          "first": "أي وجعلني برا بوالدتي",
+          "last": "لا والد له سواها"
+        },
+        {
+          "vol": 2,
+          "page": 450,
+          "first": "أي لست بفظ",
+          "last": "أمر الله وطاعته"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 34,
+        "to": 35
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 452,
+          "first": "يعني من أنه عبد مخلوق",
+          "last": "عباد الله"
+        },
+        {
+          "vol": 2,
+          "page": 452,
+          "first": "أي لا يعجزه شيء",
+          "last": "الفعال لما يشاء"
+        }
+      ],
+      "others": [
+        {
+          "surah": 3,
+          "from": 59,
+          "page": 451
+        },
+        {
+          "surah": 36,
+          "from": 82,
+          "page": 452
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 5,
+        "from": 116,
+        "words": [
+          0,
+          26
+        ]
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 462,
+          "first": "يخبر تعالى أنه يسأل",
+          "last": "والتوبيخ لعابديه"
+        },
+        {
+          "vol": 2,
+          "page": 462,
+          "first": "أي تعاليت أن يكون",
+          "last": "معك شريك"
+        },
+        {
+          "vol": 2,
+          "page": 462,
+          "first": "أي ليس هذا يستحقه",
+          "last": "أحد سواك"
+        }
+      ],
+      "others": [
+        {
+          "surah": 4,
+          "from": 171,
+          "to": 173,
+          "page": 455
+        },
+        {
+          "surah": 9,
+          "from": 30,
+          "page": 456
+        },
+        {
+          "surah": 5,
+          "from": 17,
+          "page": 459
+        },
+        {
+          "surah": 5,
+          "from": 72,
+          "to": 75,
+          "page": 459
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 5,
+        "from": 110,
+        "words": [
+          0,
+          46
+        ]
+      },
+      "title": [
+        0,
+        8
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 484,
+          "first": "أي تصوره وتشكله",
+          "last": "له بذلك"
+        },
+        {
+          "vol": 2,
+          "page": 484,
+          "first": "أي بأمري",
+          "last": "لرفع التوهم"
+        },
+        {
+          "vol": 2,
+          "page": 484,
+          "first": "أي من قبورهم أحياء",
+          "last": "أحياء بإذني"
+        }
+      ],
+      "others": [
+        {
+          "surah": 3,
+          "from": 48,
+          "to": 51,
+          "page": 485
+        },
+        {
+          "surah": 5,
+          "from": 46,
+          "words": [
+            0,
+            17
+          ],
+          "page": 519
+        },
+        {
+          "surah": 2,
+          "from": 87,
+          "words": [
+            8,
+            16
+          ],
+          "page": 519
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 3,
+        "from": 52
+      },
+      "title": [
+        6,
+        10
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 487,
+          "first": "فانتدب له من بينهم",
+          "last": "ونصرته ومناصحته",
+          "print": [
+            [
+              "طَائِفَةً صَالِحَةً",
+              "طَائِفَةٌ صَالِحَةٌ"
+            ]
+          ]
+        },
+        {
+          "vol": 2,
+          "page": 489,
+          "first": "أي من يساعدني",
+          "last": "الدعوة إلى الله"
+        }
+      ],
+      "others": [
+        {
+          "surah": 61,
+          "from": 14
+        },
+        {
+          "surah": 5,
+          "from": 111,
+          "page": 485
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 61,
+        "from": 6,
+        "words": [
+          0,
+          24
+        ]
+      },
+      "title": [
+        17,
+        24
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 488,
+          "first": "هو خاتم أنبياء بني إسرائيل",
+          "last": "إذا شاهدوه"
+        }
+      ],
+      "others": [
+        {
+          "surah": 7,
+          "from": 157
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 5,
+        "from": 114
+      },
+      "title": [
+        4,
+        11
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 491,
+          "first": "سألوا من عيسى إنزال",
+          "last": "بذلك قلوبهم"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 4,
+        "from": 157,
+        "to": 158,
+        "words": [
+          9,
+          42
+        ]
+      },
+      "title": [
+        9,
+        13
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 508,
+          "first": "فأخبر تعالى أنه رفعه",
+          "last": "في ذلك الزمان"
+        }
+      ],
+      "others": [
+        {
+          "surah": 3,
+          "from": 54,
+          "to": 55,
+          "page": 507
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 4,
+        "from": 159
+      },
+      "title": [
+        0,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 508,
+          "first": "أي بعد نزوله إلى الأرض",
+          "last": "ولا يقبل إلا الإسلام"
+        }
+      ],
+      "others": [
+        {
+          "surah": 43,
+          "from": 61,
+          "words": [
+            0,
+            3
+          ],
+          "page": 526
+        }
+      ],
+      "picture": null
+    }
+  ],
+  "places": [
+    {
+      "surah": 3,
+      "from": 33,
+      "to": 37,
+      "vol": 2,
+      "page": 416
+    },
+    {
+      "surah": 3,
+      "from": 42,
+      "to": 51,
+      "vol": 2,
+      "page": 423
+    },
+    {
+      "surah": 19,
+      "from": 16,
+      "to": 37,
+      "vol": 2,
+      "page": 437
+    },
+    {
+      "surah": 21,
+      "from": 91,
+      "vol": 2,
+      "page": 438
+    },
+    {
+      "surah": 66,
+      "from": 12,
+      "vol": 2,
+      "page": 440
+    },
+    {
+      "surah": 3,
+      "from": 58,
+      "to": 63,
+      "vol": 2,
+      "page": 451
+    },
+    {
+      "surah": 36,
+      "from": 82,
+      "vol": 2,
+      "page": 452
+    },
+    {
+      "surah": 4,
+      "from": 171,
+      "to": 173,
+      "vol": 2,
+      "page": 455
+    },
+    {
+      "surah": 9,
+      "from": 30,
+      "vol": 2,
+      "page": 456
+    },
+    {
+      "surah": 5,
+      "from": 17,
+      "vol": 2,
+      "page": 459
+    },
+    {
+      "surah": 5,
+      "from": 72,
+      "to": 75,
+      "vol": 2,
+      "page": 459
+    },
+    {
+      "surah": 5,
+      "from": 116,
+      "to": 118,
+      "vol": 2,
+      "page": 461
+    },
+    {
+      "surah": 23,
+      "from": 50,
+      "vol": 2,
+      "page": 470
+    },
+    {
+      "surah": 5,
+      "from": 110,
+      "to": 111,
+      "vol": 2,
+      "page": 483
+    },
+    {
+      "surah": 3,
+      "from": 52,
+      "to": 54,
+      "vol": 2,
+      "page": 485
+    },
+    {
+      "surah": 61,
+      "from": 6,
+      "to": 9,
+      "vol": 2,
+      "page": 487
+    },
+    {
+      "surah": 61,
+      "from": 14,
+      "vol": 2,
+      "page": 488
+    },
+    {
+      "surah": 7,
+      "from": 157,
+      "vol": 2,
+      "page": 488
+    },
+    {
+      "surah": 5,
+      "from": 112,
+      "to": 115,
+      "vol": 2,
+      "page": 491
+    },
+    {
+      "surah": 3,
+      "from": 54,
+      "to": 55,
+      "vol": 2,
+      "page": 507
+    },
+    {
+      "surah": 4,
+      "from": 155,
+      "to": 159,
+      "vol": 2,
+      "page": 507
+    },
+    {
+      "surah": 5,
+      "from": 46,
+      "vol": 2,
+      "page": 519,
+      "words": [
+        0,
+        17
+      ]
+    },
+    {
+      "surah": 2,
+      "from": 87,
+      "vol": 2,
+      "page": 519,
+      "words": [
+        8,
+        16
+      ]
+    },
+    {
+      "surah": 43,
+      "from": 61,
+      "words": [
+        0,
+        3
+      ],
+      "vol": 2,
+      "page": 526
+    }
+  ],
+  "hadith": [
+    {
+      "number": 3431,
+      "page": 164
+    },
+    {
+      "number": 3435,
+      "page": 165
+    },
+    {
+      "number": 3443,
+      "page": 167
+    },
+    {
+      "number": 3444,
+      "page": 167
+    },
+    {
+      "number": 3445,
+      "page": 167
+    },
+    {
+      "number": 3446,
+      "page": 167
+    },
+    {
+      "number": 3448,
+      "page": 168
+    },
+    {
+      "number": 3449,
+      "page": 168
+    }
+  ],
+  "headings": [
+    {
+      "vol": 2,
+      "page": 416,
+      "first": "قصة عيسى",
+      "last": "الصلاة والسلام",
+      "scenes": [
+        1,
+        2,
+        3
+      ],
+      "print": [
+        [
+          "بْنِ مَرْيَمَ",
+          "ابْنِ مَرْيَمَ"
+        ]
+      ]
+    },
+    {
+      "vol": 2,
+      "page": 437,
+      "first": "ذكر ميلاد",
+      "last": "مريم البتول",
+      "scenes": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "print": [
+        [
+          "بْنِ مَرْيَمِ",
+          "ابْنِ مَرْيَمَ"
+        ]
+      ]
+    },
+    {
+      "vol": 2,
+      "page": 454,
+      "first": "باب بيان",
+      "last": "عن الولد",
+      "scenes": [
+        11
+      ]
+    },
+    {
+      "vol": 2,
+      "page": 465,
+      "first": "ذكر منشأ",
+      "last": "الله تعالى",
+      "scenes": [
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "vol": 2,
+      "page": 491,
+      "first": "ذكر خبر",
+      "last": "خبر المائدة",
+      "scenes": [
+        15
+      ]
+    },
+    {
+      "vol": 2,
+      "page": 507,
+      "first": "ذكر رفع",
+      "last": "حفظ الرب",
+      "scenes": [
+        16,
+        17
+      ]
+    }
+  ]
+}

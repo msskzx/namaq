@@ -1,7 +1,7 @@
 import { ScrollView, View } from 'react-native';
 import { BookOpenText, Play } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { prophetName, type Prophet } from '@shared/quran/prophets';
+import { pageName, type Prophet } from '@shared/quran/prophets';
 import type { ToldStory } from '@shared/quran/prophets/told';
 import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import { Text } from '@/ui/Text';
@@ -53,13 +53,13 @@ export default function ProphetPage({ prophet, story }: { prophet: Prophet; stor
       <PictureBand picture={coverPicture(slug)} shape={PICTURE_SHAPE} />
       <View style={{ padding: 16, gap: 28 }}>
         <View style={{ gap: 12 }}>
-          <PageTitle text={prophetName(prophet)} />
+          <PageTitle text={pageName(prophet)} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}><Button variant="primary" big Icon={Play} label="شاهد القصة" onPress={() => openProphetScene(slug, 0)} /></View>
             <View style={{ flex: 1 }}><Button big Icon={BookOpenText} label="اقرأ القصة" onPress={() => openProphetText(slug)} /></View>
           </View>
         </View>
-        <Part title="المشاهد" palette={palette}><SceneCards slug={slug} scenes={story.scenes} /></Part>
+        {story.scenes.some(({ drawn }) => drawn) ? <Part title="المشاهد" palette={palette}><SceneCards slug={slug} scenes={story.scenes} /></Part> : null}
         <Part title="القصة في سور القرآن" palette={palette}><SurahParts slug={slug} story={story} palette={palette} /></Part>
         {story.hadith.length ? <Part title="مما قاله النبي ﷺ عنه" palette={palette}>{story.hadith.map(n => <Hadith key={n} n={n} palette={palette} />)}</Part> : null}
       </View>

@@ -10,9 +10,8 @@ import { firstAyahOfPage, pageData, PAGES } from '@/lib/mushaf';
 import { isNumberIn, isRecord, readJson } from '@/lib/storage';
 import { openIntent } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
-import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
-import Card from '@/ui/Card';
+import PictureLink from '@/ui/PictureLink';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { IndexSheet, type Jump } from '@/components/ReaderSheets';
 
@@ -28,35 +27,20 @@ export default function MushafCard({ palette }: { palette: Palette }) {
   const { page, fasila } = useReadingPlace();
   const key = (fasila && readFasilas().quran?.key) || firstAyahOfPage(page);
   const [surah, ayah] = key.split(':').map(Number);
-  const where = `الجزء ${juzName(pageData(page).juz)} · ص ${num(page)}`;
+  const where = `الجزء ${juzName(pageData(page).juz)} · ص\u00a0${num(page)}`;
   const started = fasila || page > 1;
   const read = () => openIntent({ tab: 'read', page });
   const [indexOpen, setIndexOpen] = useState(false);
   const jump = (to: Jump) => { setIndexOpen(false); openIntent({ tab: 'read', page: to.page, ...(to.mark ? { at: to.key } : {}) }); };
-  const Icon = FEATURE_ICON.mushaf;
+  const reading = started ? 'تابع القراءة' : 'ابدأ القراءة';
   return (
     <View style={{ gap: 4 }}>
-      <View>
-        <Card palette={palette} pad={[14, 18]} gap={4} onPress={read} accessibilityRole="link" accessibilityLabel="المصحف"
-        accessibilityHint={`${started ? 'تابع القراءة' : 'ابدأ القراءة'}: سورة ${surahName(surah)}، الآية ${num(ayah)}، ${where}`}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Icon size={20} color={palette.ink} strokeWidth={1.75} />
-          <Text style={{ color: palette.muted, fontSize: 16 }}>المصحف</Text>
-          <View style={{ flex: 1 }} />
-          <Text style={{ color: palette.muted, fontSize: 15 }}>{where}</Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <Text style={{ flexShrink: 1, color: palette.ink, fontSize: 42, lineHeight: 72 }}>{surahName(surah)}</Text>
-          <Text style={{ color: palette.ink, fontSize: 20 }}>الآية {num(ayah)}</Text>
-        </View>
-        <View style={{ minHeight: 48, justifyContent: 'center' }}>
-          <Text style={{ color: palette.ink, fontSize: 17 }}>{started ? 'تابع القراءة' : 'ابدأ القراءة'}</Text>
-        </View>
-      </Card>
-      <View style={{ position: 'absolute', left: 14, bottom: 14 }}>
-        <Button pill label="الفهرس" Icon={List} accessibilityLabel="فهرس المصحف" onPress={() => setIndexOpen(true)} />
+      <PictureLink Icon={FEATURE_ICON.mushaf} art="mushaf" title={surahName(surah)} sub={`الآية ${num(ayah)} · ${where}`}
+        label="المصحف" hint={`${reading}: سورة ${surahName(surah)}، الآية ${num(ayah)}، ${where}`} onPress={read} palette={palette} />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flex: 1 }}><Button label={reading} onPress={read} /></View>
+        <View style={{ flex: 1 }}><Button label="الفهرس" Icon={List} accessibilityLabel="فهرس المصحف" onPress={() => setIndexOpen(true)} /></View>
       </View>
-    </View>
       <IndexSheet open={indexOpen} onClose={() => setIndexOpen(false)} onJump={jump} palette={palette} page={page} />
     </View>
   );
