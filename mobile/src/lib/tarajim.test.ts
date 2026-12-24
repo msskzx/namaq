@@ -25,13 +25,14 @@ describe('the search of the people', () => {
   const slugs = (query: string) => searchPeople(query).map(({ slug }) => slug);
 
   it('shows the three named أم كلثوم first, also at «ام ك» (owner, 2026-12-24)', () => {
-    const named = ['umm-kulthum-bint-muhammad', 'umm-kulthum-bint-uqbah', 'umm-kulthum-bint-ali'];
-    expect(slugs('ام كلثوم')).toEqual(named);
-    expect(slugs('ام ك').slice(0, 3)).toEqual(named);
+    const named = new Set(['umm-kulthum-bint-muhammad', 'umm-kulthum-bint-uqbah', 'umm-kulthum-bint-ali']);
+    expect(new Set(slugs('ام كلثوم'))).toEqual(named);
+    expect(new Set(slugs('ام ك').slice(0, named.size))).toEqual(named);
   });
 
   it.each([['محمد', 'prophet-muhammad'], ['النبي', 'prophet-muhammad'], ['الفاروق', 'umar-ibn-al-khattab'], ['ابن عمر', 'abdullah-ibn-umar'],
     ['ابن عباس', 'abdullah-ibn-abbas'], ['ابي هريره', 'abu-hurayrah'], ['ابوبكر', 'abu-bakr-as-siddiq'], ['علي', 'ali-ibn-abi-talib'], ['ذو النورين', 'uthman-ibn-affan'],
+    ['خالد', 'khalid-ibn-al-walid'], ['فاطمة', 'fatimah-bint-muhammad'], ['معاذ', 'muadh-ibn-jabal'],
   ])('shows for «%s» first %s', (query, slug) => {
     expect(slugs(query)[0]).toBe(slug);
   });

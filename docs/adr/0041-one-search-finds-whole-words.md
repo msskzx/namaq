@@ -91,13 +91,26 @@ in their documented order. Each rule decides only what the ones before it left e
    these before the full nasab.
 4. Word position. A name that begins with the typed words comes before one that
    holds them later.
-5. Exactness. A finished word comes before a longer one that begins with it.
+5. Exactness. A name that is just what was typed comes first, then a finished
+   word, then a longer one that begins with it. The first of the three is Algolia's
+   [Exact criterion](https://www.algolia.com/doc/api-reference/api-parameters/exactOnSingleWordQuery).
 
 The rule for typos is left out, because one letter makes another name («عمر»,
-«عمرو»). Equal names keep the order of the list.
+«عمرو»). Names still equal go by the item's weight,
+where a list gives one, and then keep the order of the list. Meilisearch calls this a
+[custom ranking rule](https://www.meilisearch.com/docs/capabilities/full_text_search/relevancy/custom_ranking_rules)
+and advises to put it last.
+
+The weight of a person is the number of pages of their entry in the Siyar. The place
+of the rule is documented and the measure is our choice: it is in the data already, and
+nobody has to judge who is better known. So «خالد» shows «خالد بن الوليد» first. It also
+puts «زيد بن ثابت» before «زيد بن حارثة», and we make no exceptions to it.
 
 One thing is ours. The position counts names instead of words, so «عبد الله» is one
 step, and «ابن عباس» brings «عبد الله بن عباس» no later than «معبد بن عباس».
+
+A battle is also searched without the kind before its name, so «بدر» brings «غزوة بدر»
+before «بدر الأولى».
 
 ## Considered options
 

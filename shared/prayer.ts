@@ -1,3 +1,4 @@
+import { namesApart } from './quran/joinedNames';
 import { nameSearch } from './search/names';
 
 // see docs/prayer-times.md
@@ -217,7 +218,7 @@ export const CITIES: Place[] = [
   { name: 'سيدني', lat: -33.8688, lng: 151.2093 },
 ];
 
-const placesNamed = nameSearch<Place>(({ name }) => [name]);
+const placesNamed = nameSearch<Place>(({ name }) => [[name, namesApart(name) ?? '']]);
 export function searchPlaces(query: string, places: Place[] = CITIES) {
   return placesNamed(places, query);
 }

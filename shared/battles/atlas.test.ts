@@ -91,6 +91,8 @@ describe('the atlas', () => {
     expect(searchBattles(BATTLES, 'تبوك').map(battle => battle.slug)).toEqual(['tabuk']);
     expect(searchBattles(BATTLES, 'اليرموك').map(battle => battle.slug)).toContain('yarmuk');
     expect(searchBattles(BATTLES, 'احد').map(battle => battle.slug)).toContain('uhud');
+    expect(searchBattles(BATTLES, 'بدر').map(battle => battle.slug)[0]).toBe('badr');
+    expect(searchBattles(BATTLES, 'القدس').map(battle => battle.name)).toEqual(['فتح بيت المقدس']);
     expect(searchBattles(BATTLES, '  ')).toEqual([]);
   });
 

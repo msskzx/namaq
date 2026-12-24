@@ -97,6 +97,11 @@ describe('the search of the ayat', () => {
     expect(await refs('الرحمن', { limit: 2, offset: 1 })).toEqual((await refs('الرحمن')).slice(1, 3));
   });
 
+  it.each([['القران', '42', '42:7'], ['سال', '12', '12:50']])('finds «%s» in surah %s by its loose letters, though another surah has the word as typed', async (query, parent, ref) => {
+    expect((await refs(query)).some(found => !found.startsWith(`${parent}:`))).toBe(true);
+    expect(await refs(query, { parent })).toContain(ref);
+  });
+
   it('waits for a letter after the first, and after the article', async () => {
     for (const query of ['', 'ق', 'ال', 'ا"ل', '"', 'baqara']) expect(await refs(query)).toEqual([]);
   });

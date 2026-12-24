@@ -3,10 +3,11 @@ import { printedWords } from '../quran/normalize';
 import { askedForms, isAsked, wordForms, type AskedForm } from './words';
 
 type NameWord = { forms: string[]; place: number };
-type Match = { distance: number; field: number; place: number; unfinished: number };
+type Match = { distance: number; field: number; place: number; inexact: number };
 
 const FARTHEST = 8;
-const RULES = ['distance', 'field', 'place', 'unfinished'] as const satisfies readonly (keyof Match)[];
+const INEXACT = { wholeText: 0, wholeWord: 1, unfinishedWord: 2 };
+const RULES = ['distance', 'field', 'place', 'inexact'] as const satisfies readonly (keyof Match)[];
 
 function nameWords(text: string): NameWord[] {
   let name = -1;
@@ -35,17 +36,18 @@ function inText(words: NameWord[], asked: AskedForm[][], field: number): Match |
     });
   }
   const last = asked[asked.length - 1];
-  return best(paths.map(({ at, first, distance }) => ({ distance, field, place: words[first].place, unfinished: isWhole(words[at], last) ? 0 : 1 })));
+  const exact = words.length === asked.length ? INEXACT.wholeText : INEXACT.wholeWord;
+  return best(paths.map(({ at, first, distance }) => ({ distance, field, place: words[first].place, inexact: isWhole(words[at], last) ? exact : INEXACT.unfinishedWord })));
 }
 
 function acrossTexts(texts: { words: NameWord[]; field: number }[], asked: AskedForm[][]): Match | null {
   const each = asked.map(forms => best(texts.flatMap(({ words, field }) => inText(words, [forms], field) ?? [])));
   if (!each.every(found => found !== null)) return null;
-  return { distance: FARTHEST * (asked.length - 1), field: Math.max(...each.map(({ field }) => field)), place: each[0].place, unfinished: each[each.length - 1].unfinished };
+  return { distance: FARTHEST * (asked.length - 1), field: Math.max(...each.map(({ field }) => field)), place: each[0].place, inexact: Math.max(INEXACT.wholeWord, each[each.length - 1].inexact) };
 }
 
 // see docs/adr/0041-one-search-finds-whole-words.md
-export function nameSearch<Item extends object>(textsOf: (item: Item) => readonly (string | readonly string[] | undefined)[]) {
+export function nameSearch<Item extends object>(textsOf: (item: Item) => readonly (string | readonly string[] | undefined)[], weightOf: (item: Item) => number = () => 0) {
   const known = new WeakMap<Item, { words: NameWord[]; field: number }[]>();
   const wordsOf = (item: Item) => {
     let texts = known.get(item);
@@ -60,8 +62,8 @@ export function nameSearch<Item extends object>(textsOf: (item: Item) => readonl
     const ways = [query, namesApart(query)].filter(way => way !== null).map(askedNames);
     if (!ways[0].length) return [...items];
     return items
-      .flatMap(item => { const found = best(ways.flatMap(asked => rank(item, asked) ?? [])); return found ? [{ item, found }] : []; })
-      .sort((a, b) => before(a.found, b.found))
+      .flatMap(item => { const found = best(ways.flatMap(asked => rank(item, asked) ?? [])); return found ? [{ item, found, weight: weightOf(item) }] : []; })
+      .sort((a, b) => before(a.found, b.found) || b.weight - a.weight)
       .map(({ item }) => item);
   };
 }

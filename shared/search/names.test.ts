@@ -33,6 +33,17 @@ describe('the search of a list of names', () => {
     expect(named(list('سهيل بن عمرو', 'عبد الله بن عمر'), 'ابن عمر')).toEqual(['عبد الله بن عمر', 'سهيل بن عمرو']);
   });
 
+  it('puts a name that is just what was typed before a longer one', () => {
+    expect(named(list('بدر الأولى', 'بدر'), 'بدر')).toEqual(['بدر', 'بدر الأولى']);
+  });
+
+  it('parts with the weight only the names that the words leave equal', () => {
+    const weighed = nameSearch<Person & { pages: number }>(({ name }) => [name], ({ pages }) => pages);
+    const people = [{ name: 'خالد بن البكير', pages: 1 }, { name: 'أم خالد', pages: 90 }, { name: 'خالد بن الوليد', pages: 18 }];
+    expect(weighed(people, 'خالد').map(({ name }) => name)).toEqual(['خالد بن الوليد', 'خالد بن البكير', 'أم خالد']);
+    expect(weighed(people, '')).toEqual(people);
+  });
+
   it.each([
     ['أبي هريرة', 'أبو هريرة'], ['ابا هريره', 'أبو هريرة'], ['ابوهريرة', 'أبو هريرة'], ['«أبو هريرة»،', 'أبو هريرة'],
     ['ابن عباس', 'عبد الله بن عباس'], ['عبدالله ابن عباس', 'عبد الله بن عباس'], ['عايشه', 'عائشة بنت أبي بكر'], ['اسماء بنت ابو بكر', 'أسماء بنت أبي بكر'],

@@ -84,10 +84,10 @@ async function insideWords(db: SearchDb, typed: string[]) {
 async function ayatWritten(db: SearchDb, { query, kinds, parent, limit, offset = 0 }: SearchRequest): Promise<SearchGroup[]> {
   const asked = askedAyah(query);
   if (!asked || (kinds && !kinds.includes('ayah'))) return [];
-  const matching = 'SELECT rowid AS id FROM search_ayah WHERE search_ayah MATCH ?';
+  const matching = `SELECT id FROM search_ayah JOIN search_ayah_item ON id = search_ayah.rowid JOIN place WHERE search_ayah MATCH ? AND (everywhere OR parent = surah)`;
   const inside = asked.typed.length === 1 ? await insideWords(db, asked.typed[0]) : NO_MATCH;
   return groupsOf(await db.getAllAsync<HitRow>(`
-    WITH exact AS MATERIALIZED (${matching}), begun AS MATERIALIZED (${matching}), part AS MATERIALIZED (${matching}),
+    WITH place AS (SELECT ? AS everywhere, ? AS surah), exact AS MATERIALIZED (${matching}), begun AS MATERIALIZED (${matching}), part AS MATERIALIZED (${matching}),
     loose_exact AS MATERIALIZED (SELECT id FROM (${matching}) WHERE NOT EXISTS (SELECT 1 FROM exact)),
     loose_begun AS MATERIALIZED (SELECT id FROM (${matching}) WHERE NOT EXISTS (SELECT 1 FROM begun) AND NOT EXISTS (SELECT 1 FROM part)),
     typed AS MATERIALIZED (${matching}), typed_whole AS MATERIALIZED (${matching}),
@@ -95,10 +95,10 @@ async function ayatWritten(db: SearchDb, { query, kinds, parent, limit, offset =
     found AS (SELECT id, id NOT IN whole AS inside, id IN whole AND (? OR id IN typed) AS together,
       (id IN exact OR id IN loose_exact) AND (? OR id IN typed_whole) AS ends FROM (SELECT id FROM whole UNION SELECT id FROM part))
     SELECT kind, ref, part, together, inside, count(*) OVER () AS total FROM found JOIN search_ayah_item USING (id)
-    WHERE ? OR parent = ? ORDER BY inside, together DESC, ends DESC, id LIMIT ? OFFSET ?`,
+    ORDER BY inside, together DESC, ends DESC, id LIMIT ? OFFSET ?`,
+  parent === undefined ? 1 : 0, parent ?? '',
   wordsIn('strict', asked, false), wordsIn('strict', asked, true), inside, wordsIn('loose', asked, false), wordsIn('loose', asked, true),
-  asked.order ?? NO_MATCH, asked.wholeOrder ?? NO_MATCH, asked.order ? 0 : 1, asked.wholeOrder ? 0 : 1,
-  parent === undefined ? 1 : 0, parent ?? '', limit, offset));
+  asked.order ?? NO_MATCH, asked.wholeOrder ?? NO_MATCH, asked.order ? 0 : 1, asked.wholeOrder ? 0 : 1, limit, offset));
 }
 
 export async function searchAyat(db: SearchDb, request: SearchRequest): Promise<SearchGroup[]> {

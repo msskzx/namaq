@@ -64,9 +64,11 @@ export function titleFilters(people: AppPerson[] = allPeople()) {
   return [...seen].map(([key, name]) => ({ key, name }));
 }
 
+const entryPages = ({ entry }: AppPerson) => (entry.toVolume ? Infinity : Number(entry.to) - Number(entry.from) + 1);
+
 const peopleNamed = nameSearch<AppPerson>(person => [
   pageTitle(person), person.kunya.map(({ text }) => text), person.laqab.map(({ text }) => text), person.titles.map(({ name }) => name), person.fullName?.text,
-]);
+], entryPages);
 
 export function searchPeople(query: string, title?: string, people: AppPerson[] = allPeople()) {
   return peopleNamed(title ? people.filter(person => person.titles.some(held => held.title === title)) : people, query);
