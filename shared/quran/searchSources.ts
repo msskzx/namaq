@@ -1,8 +1,6 @@
 import surahRows from '../data/quran/surahs.json';
 import { wordData } from './quranData';
 import poemData from '../tajwid/tuhfat-al-atfal.json';
-import { searchAyat } from './ayahSearch';
-import { corpusIndex as ayahIndex, warmCorpusIndex } from './corpusIndex';
 import { branchInventory, distinctBranchPieces } from './branchInventory';
 import { searchSharedPhrases } from './branchSearch';
 import { curatedFor } from './curatedComparisons';
@@ -18,8 +16,6 @@ const FIND = GROUP_MAX + 1;
 
 const names: Record<number, string> = SURAH_NAMES;
 export const pairName = (a: number, b: number) => (a === b ? `سورة ${names[a]} مع نفسها` : `سورة ${names[a]} وسورة ${names[b]}`);
-
-export const warmSearch = () => warmCorpusIndex();
 
 let lists: { compare: CompareItem[]; events: EventItem[]; tuhfa: TuhfaItem[] } | undefined;
 function staticLists(pairs: { a: number; b: number }[]) {
@@ -38,7 +34,6 @@ export function bundledSources(pairs: { a: number; b: number }[]): SearchSources
   const words = wordData();
   return {
     surahs: surahRows,
-    ayat: query => searchAyat(ayahIndex(), query, FIND).hits.map(hit => ({ kind: 'ayah', key: hit.key, words: hit.words, from: hit.from, to: hit.to })),
     words: query => searchWords(words, query, FIND).map(id => ({ kind: 'word', id, name: words.lemmas[id][0], count: words.lemmas[id][1] })),
     trees: query => {
       const found = distinctBranchPieces(searchSharedPhrases(branchInventory({}, null), query));

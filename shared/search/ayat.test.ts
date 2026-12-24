@@ -35,7 +35,7 @@ describe('the search of the ayat', () => {
 
   it('puts the words together in their typed order first, each part in mushaf order', async () => {
     const { hits } = await find('الصراط المستقيم');
-    expect(hits.slice(0, 2)).toEqual(['1:6', '37:118'].map(ref => ({ ref, part: 0, together: true, inside: false })));
+    expect(hits.slice(0, 2)).toEqual(['1:6', '37:118'].map((ref, order) => ({ ref, part: 0, together: true, inside: false, order })));
     expect(hits[2]).toMatchObject({ together: false, inside: false });
   });
 

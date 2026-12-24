@@ -21,7 +21,7 @@ describe('mushaf text size', () => {
     for (let lines = shown + 1; lines < 20; lines += 1) {
       for (let from = 0; from + long <= lines; from += 1) {
         const to = from + long - 1;
-        const { top, count } = linesAround([from, to], lines, shown);
+        const { top, count } = linesAround([[from, to]], lines, shown);
         const bottom = top + count - 1;
         expect(count).toBeGreaterThanOrEqual(shown);
         expect(count).toBeLessThanOrEqual(Math.max(shown, long + 2));
@@ -30,6 +30,18 @@ describe('mushaf text size', () => {
         expect(top).toBeGreaterThanOrEqual(0);
         expect(bottom).toBeLessThan(lines);
       }
+    }
+  });
+
+  it('fades no line that holds a marked word, however many are marked, and shows no more lines than that takes', () => {
+    const [lines, shown] = [8, 3];
+    for (let marks = 1; marks < 2 ** lines; marks += 1) {
+      const marked = Array.from({ length: lines }, (_, line) => line).filter(line => marks & (1 << line));
+      const { top, count } = linesAround(marked.map(line => [line, line] as const), lines, shown);
+      const bottom = top + count - 1;
+      expect(bottom === lines - 1 || !marked.includes(bottom), `${marked}`).toBe(true);
+      expect(top === 0 || !marked.includes(top), `${marked}`).toBe(true);
+      for (let line = top + shown - 1; line < bottom; line += 1) expect(marked, `${marked}`).toContain(line);
     }
   });
 
