@@ -214,7 +214,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 147,
+  "line": 131,
   "owner": "Ending",
   "key": "onPress",
   "label": null,
@@ -233,7 +233,7 @@
  },
  {
   "file": "mobile/src/components/BattleView.tsx",
-  "line": 170,
+  "line": 154,
   "owner": "BattleView",
   "key": "onPress",
   "label": "صفحة الموضع",
@@ -3448,7 +3448,7 @@
  {
   "file": "mobile/src/components/Sahih.tsx",
   "line": 63,
-  "owner": "SahihHead",
+  "owner": "SahihBab",
   "key": "onPress",
   "label": null,
   "how": "inTab",
@@ -3468,7 +3468,7 @@
  {
   "file": "mobile/src/components/Sahih.tsx",
   "line": 63,
-  "owner": "SahihHead",
+  "owner": "SahihBab",
   "key": "onPress",
   "label": null,
   "how": "inTab",
@@ -3487,7 +3487,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 89,
+  "line": 95,
   "owner": "SahihHadithCard",
   "key": "way",
   "label": null,
@@ -3945,7 +3945,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 42,
+  "line": 46,
   "owner": "StoryView",
   "key": "onPress",
   "label": null,
@@ -3964,7 +3964,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 76,
+  "line": 93,
   "owner": "StoryView",
   "key": "onPress",
   "label": null,
@@ -3983,7 +3983,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 87,
+  "line": 104,
   "owner": "HadithOpen",
   "key": "onPress",
   "label": "افتح ‹›",
