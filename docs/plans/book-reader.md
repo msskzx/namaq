@@ -37,11 +37,12 @@ The balagha paragraphs stay in the app, so the balagha sheet, quizzes and feed c
 
 Ibn Qutaybah's «تفسير غريب القرآن» and al-Raghib's «المفردات» come with the app and open from the library in the reader (agreed 2026-12-18, built 2026-12-24). «غريب القرآن» in the Quran tab stays the list of words.
 
-- The app already holds their entries, for the word sheets and the quiz. `shared/data/quran/meaningBooks.json` (60 KB) holds the rest of each book and where every printed page starts. The rest is the author's introduction, the lines on where a surah was revealed, the entries that fit no word of the mushaf, and al-Raghib's letter titles. `wordBook` in `shared/quran/wordBooks.ts` puts the two together, so no text is stored twice.
+- The app already holds their entries, for the word sheets and the quiz. `shared/data/quran/meaningBooks.json` (60 KB) holds the rest of each book and where every printed page starts. The rest is the author's introduction, the surah titles, the lines on where a surah was revealed, the entries that fit no word of the mushaf, and al-Raghib's letter titles. `wordBook` in `shared/quran/wordBooks.ts` puts the two together, so no text is stored twice.
 - `npm run graph:build -- --artifact=quran:gharib` writes the file. The build stops if an entry is not on the pages, or if a page is out of its place. `scripts/quran/meaningBooks.test.ts` compares every letter and vowel mark with the pinned copies, and with the entries in the phone's database.
-- Ibn Qutaybah's pill names the surah only, once, because his own numbers name the ayat.
+- Ibn Qutaybah's pill names the surah only, once, because his own numbers name the ayat. Under it comes the book's own title, which is sometimes another name («سورة بني إسرائيل»).
+- He has no title for al-Kafirun and al-Nasr, so `surahAfter` in `scripts/quran/gharib.ts` names the two. The build stops if a surah has no quote found in its own ayat.
+- `printedGharib` corrects two slips of Turath's copy: printed page 284 is labelled 234, and the closing line «تم الكتاب بحمد الله تعالى» is in ayah brackets, where Shamela has braces.
 - The editors' introductions, notes, verse numbers and indexes are left out.
-- Turath's copy of Ibn Qutaybah labels printed page 284 as 234. The reader shows 284.
 
 ## Website
 

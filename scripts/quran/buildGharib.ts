@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pinnedJson, readLock } from '../inputs/pinned';
 import { skeleton } from './irabUkbari';
-import { firstWords, gharibEntry, headingsFor, letters, meaningOf, meaningPicks, placeEntry, quotesOf, readGharib, readMufradat, type MushafWord, type TurathPage } from './gharib';
+import { firstWords, gharibEntry, headingsFor, letters, meaningOf, meaningPicks, placeEntry, printedGharib, quotesOf, readGharib, readMufradat, type MushafWord, type TurathPage } from './gharib';
 import { gharibBook, mufradatBook } from './meaningBooks';
 import type { MeaningBooks } from '../../shared/quran/meaningBooks';
 import type { GharibData, GharibPlace, MufradatData } from '../../shared/quran/gharib';
@@ -26,9 +26,7 @@ function load({ id }: { id: number }) {
 export function buildMeanings(mushaf: MushafWord[], ayat: {key:string;roots?: (string|null)[]}[]){
   const first = firstWords(mushaf);
 
-  const raw = readGharib(load(BOOKS.gharib).filter(page => page.id >= GHARIB_FIRST));
-  const surahs = new Set(raw.map(entry => entry.surah));
-  if (surahs.size !== 112 || Math.max(...surahs) !== 112) throw new Error(`gharib: ${surahs.size} surah sections`);
+  const raw = readGharib(printedGharib(load(BOOKS.gharib)).filter(page => page.id >= GHARIB_FIRST));
   const gharib: GharibData = { source: { book: BOOKS.gharib.id, sha: BOOKS.gharib.sha }, entries: [], questions: [], meanings: {} };
   let after = 0;
   let unplaced = 0;
@@ -39,6 +37,11 @@ export function buildMeanings(mushaf: MushafWord[], ayat: {key:string;roots?: (s
     after = Math.max(after, ...places.map(place => place[0]));
     gharib.entries.push(gharibEntry(entry, places));
   }
+  const surahs = new Set(raw.map(entry => entry.surah));
+  const found = new Set(gharib.entries.filter(entry => entry[4].some(place => place[1] >= 0)).map(entry => entry[0]));
+  if (surahs.size !== 112 || Math.max(...surahs) !== 114) throw new Error(`gharib: ${surahs.size} surahs, the last ${Math.max(...surahs)}`);
+  const strange = [...surahs].filter(surah => !found.has(surah));
+  if (strange.length) throw new Error(`gharib: no quote of the surahs ${strange.join(', ')} is in the mushaf there`);
 
   const review = JSON.parse(readFileSync(join(__dirname, 'meaningReview.json'), 'utf8')) as { notMeaning: string[]; apart: [string, string][]; ambiguous: Record<string, string> };
   const keyOf = (at: number) => `${gharib.entries[at][2]}:${quotesOf(gharib.entries[at][3])[0] ?? ''}`;

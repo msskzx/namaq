@@ -6,6 +6,8 @@ import { bookPagesOf, entryOfAyah, opensPassage, pageOfSpot, type BookEntry } fr
 import type { MeaningBooks } from '../../shared/quran/meaningBooks';
 import { wordBook } from '../../shared/quran/wordBooks';
 import { gharibData } from '../../shared/quran/quranData';
+import { normalizeWord, plainName } from '../../shared/quran/normalize';
+import { surahName } from '../../shared/quran/surahNames';
 import { pinnedJson } from '../inputs/pinned';
 import { authorText, type TurathPage } from './gharib';
 import { bookAround, gharibBook, mufradatBook } from './meaningBooks';
@@ -16,7 +18,7 @@ const gharib = wordBook('gharib').entries;
 const articles = wordBook('mufradat').entries;
 const letters = (text: string) => text.replace(/[^\p{L}\p{M}]/gu, '');
 const whole = (entries: BookEntry[]) => letters(entries.map(entry => entry.text).join(''));
-const printed = (pages: TurathPage[]) => letters(pages.map(page => authorText(page.text)).join('\n').replace(/^سُ?ورة\s.*(?:\nﷺ)?$/gm, ''));
+const printed = (pages: TurathPage[]) => letters(pages.map(page => authorText(page.text)).join('\n'));
 
 describe('the two books of word meanings in the reader', () => {
   it('are the ones the pinned copies give around the entries the phone holds', () => {
@@ -42,9 +44,18 @@ describe('the two books of word meanings in the reader', () => {
     }
   });
 
-  it('name each surah once, over the first words Ibn Qutaybah says on it', () => {
-    const heads = gharib.filter((entry, i) => entry.surah > 0 && opensPassage('gharib', entry, gharib[i - 1])).map(entry => entry.surah);
-    expect(heads).toEqual([...new Set(gharibData().entries.map(entry => entry[0]))].sort((a, b) => a - b));
+  it("name each surah once, over the book's own title for it", () => {
+    const OTHER_NAMES: Record<string, number> = { الحمد: 1, 'بني إسرائيل': 17, المؤمن: 40, الدهر: 76, الانشراح: 94, اللهب: 111 };
+    const plain = (text: string) => normalizeWord(plainName(text));
+    const numbers = new Map(Array.from({ length: 114 }, (_, i) => [plain(surahName(i + 1)), i + 1] as const));
+    for (const [name, surah] of Object.entries(OTHER_NAMES)) numbers.set(plain(name), surah);
+    const heads = gharib.filter((entry, i) => entry.surah > 0 && opensPassage('gharib', entry, gharib[i - 1]));
+    expect(heads.map(entry => entry.surah)).toEqual(Array.from({ length: 114 }, (_, i) => i + 1).filter(surah => surah !== 109 && surah !== 110));
+    expect(heads.map(entry => numbers.get(plain(entry.text.split('\n')[0].replace(/^\S+\s/, ''))))).toEqual(heads.map(entry => entry.surah));
+  });
+
+  it('close Ibn Qutaybah with his last line, out of the ayah brackets', () => {
+    expect(gharib.at(-1)!.text).toMatch(/\{تم الكتاب بحمد الله تعالى\}$/);
   });
 
   it('open at the words on an ayah', () => {

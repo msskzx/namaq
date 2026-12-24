@@ -21,7 +21,20 @@ export const authorText = (text: string) =>
 
 const NUMBERED = /^([٠-٩]+)(?:\s*-\s*([٠-٩]+))?\s*-\s*/;
 export const OPENS = /^(?:و\s*)?[﴿(]/;
-const SURAH = /^سُ?ورة\s/;
+export const SURAH_TITLE = /^سُ?ورة\s/;
+const UNTITLED = [109, 110];
+export const surahAfter = (surah: number): number => (UNTITLED.includes(surah + 1) ? surahAfter(surah + 1) : surah + 1);
+
+const CLOSING = 'تم الكتاب بحمد الله تعالى';
+const MISPRINTED = { id: 281, page: 234, printed: 284 };
+export function printedGharib<Page extends TurathPage>(served: readonly Page[]): Page[] {
+  if (served[MISPRINTED.id - 1].page !== MISPRINTED.page) throw new Error(`page ${MISPRINTED.id} is not the misprinted one`);
+  if (!served.at(-1)!.text.includes(`﴿${CLOSING}﴾`)) throw new Error('the closing line is not in ayah brackets');
+  return served.map((page, i) => {
+    if (i === MISPRINTED.id - 1) return { ...page, page: MISPRINTED.printed };
+    return i === served.length - 1 ? { ...page, text: page.text.replace(`﴿${CLOSING}﴾`, `{${CLOSING}}`) } : page;
+  });
+}
 
 export type RawEntry = { surah: number; from: number; to: number; numbered: boolean; page: number; id: number; text: string };
 
@@ -34,7 +47,7 @@ export function readGharib(pages: (TurathPage & { id: number })[]): RawEntry[] {
     for (const raw of authorText(page.text).split('\n')) {
       const line = raw.trim();
       if (!line || /^\*(\s*\*)*$/.test(line)) continue;
-      if (SURAH.test(line)) { surah++; from = to = 0; continue; }
+      if (SURAH_TITLE.test(line)) { surah = surahAfter(surah); from = to = 0; continue; }
       if (!surah) continue;
       const head = line.match(NUMBERED);
       if (head) {

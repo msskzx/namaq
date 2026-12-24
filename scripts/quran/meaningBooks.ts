@@ -1,7 +1,7 @@
 import type { PageBreak } from '../../shared/bookReader';
 import type { GharibData, MufradatData } from '../../shared/quran/gharib';
 import type { AddedEntry, MeaningBook } from '../../shared/quran/meaningBooks';
-import { OPENS, authorText, type TurathPage } from './gharib';
+import { OPENS, SURAH_TITLE, authorText, printedGharib, surahAfter, type TurathPage } from './gharib';
 
 // see docs/plans/book-reader.md
 const letters = (text: string) => text.replace(/[^ء-غف-ي٠-٩]/g, '');
@@ -67,17 +67,13 @@ export function bookAround(pages: readonly TurathPage[], texts: readonly string[
   return { added, breaks };
 }
 
-const MISPRINTED = { served: 281, page: 234, printed: 284 };
-const SURAH_TITLE = /^سُ?ورة\s/;
 const NUMBER = /^([٠-٩]+)/;
 const latin = (text: string) => Number([...text].map(digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit)).join(''));
 
 export function gharibBook(served: readonly TurathPage[], data: Pick<GharibData, 'entries'>): MeaningBook {
-  if (served[MISPRINTED.served - 1].page !== MISPRINTED.page) throw new Error(`page ${MISPRINTED.served} is not the misprinted one`);
-  const pages = served.map((page, i) => (i === MISPRINTED.served - 1 ? { ...page, page: MISPRINTED.printed } : page));
   let surah = 0;
-  return bookAround(pages, data.entries.map(entry => entry[3]), ({ line, held, open }) => {
-    if (SURAH_TITLE.test(line)) { surah++; return 'apart'; }
+  return bookAround(printedGharib(served), data.entries.map(entry => entry[3]), ({ line, held, open }) => {
+    if (SURAH_TITLE.test(line)) { surah = surahAfter(surah); return { surah, ayah: 0, head: '' }; }
     const numbered = line.match(NUMBER);
     const before = data.entries[held - 1];
     if (open && (!surah || (!numbered && !OPENS.test(line)))) return 'joined';
