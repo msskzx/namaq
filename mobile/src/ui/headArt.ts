@@ -1,0 +1,38 @@
+import { createContext } from 'react';
+
+export const HEAD_ART = {
+  adhkar: require('../../assets/heads/adhkar.webp') as number,
+  atlas: require('../../assets/heads/atlas.webp') as number,
+  balagha: require('../../assets/heads/balagha.webp') as number,
+  battles: require('../../assets/heads/battles.webp') as number,
+  chain: require('../../assets/heads/chain.webp') as number,
+  compare: require('../../assets/heads/compare.webp') as number,
+  hadith: require('../../assets/heads/hadith.webp') as number,
+  irab: require('../../assets/heads/irab.webp') as number,
+  kahf: require('../../assets/heads/kahf.webp') as number,
+  lexicon: require('../../assets/heads/lexicon.webp') as number,
+  library: require('../../assets/heads/library.webp') as number,
+  life: require('../../assets/heads/life.webp') as number,
+  mushaf: require('../../assets/heads/mushaf.webp') as number,
+  mustalah: require('../../assets/heads/mustalah.webp') as number,
+  nasab: require('../../assets/heads/nasab.webp') as number,
+  oaths: require('../../assets/heads/oaths.webp') as number,
+  openings: require('../../assets/heads/openings.webp') as number,
+  order: require('../../assets/heads/order.webp') as number,
+  person: require('../../assets/heads/person.webp') as number,
+  prayer: require('../../assets/heads/prayer.webp') as number,
+  prophets: require('../../assets/heads/prophets.webp') as number,
+  qiraat: require('../../assets/heads/qiraat.webp') as number,
+  saved: require('../../assets/heads/saved.webp') as number,
+  scenes: require('../../assets/heads/scenes.webp') as number,
+  stories: require('../../assets/heads/stories.webp') as number,
+  tafsir: require('../../assets/heads/tafsir.webp') as number,
+  ties: require('../../assets/heads/ties.webp') as number,
+  trees: require('../../assets/heads/trees.webp') as number,
+  tuhfa: require('../../assets/heads/tuhfa.webp') as number,
+  words: require('../../assets/heads/words.webp') as number,
+};
+
+export type HeadArt = keyof typeof HEAD_ART;
+
+export const HeadPictures = createContext(false);

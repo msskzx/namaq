@@ -113,6 +113,8 @@ export const SHADE = {
   barShadow: '0 6px 24px rgba(0, 0, 0, 0.3)',
 } as const;
 
+export const ON_PICTURE = { ink: '#fff9f0', ground: '#1f2630' } as const;
+
 export const QIBLA_ART = { kaaba: '#1d1b19', kiswaBand: '#c9a24a' } as const;
 
 export const TINTS = {

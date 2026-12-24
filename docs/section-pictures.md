@@ -1,6 +1,6 @@
 # Section pictures
 
-Pictures that head the sections of three pages (owner, 2026-12-24). All of them are imagined. None shows a person or a named place.
+Pictures that head the sections of three pages and the cards of the home feed (owner, 2026-12-24). All of them are imagined. None shows a person or a named place.
 
 ## A person's page
 
@@ -43,3 +43,42 @@ Each picture follows what the term's verse in al-Bayquniyya says. The isnad is a
 | 32 | الموضوع | a chain made of paper |
 
 The writing in the pictures is strokes, not words, except «عن».
+
+## The home feed
+
+Every card in the feed opens with a picture of its kind, as wide as the screen, with the card's title beside the drawing (owner, 2026-12-24). A question has the picture of the subject it asks about. The same card in the library, on a quiz page or in a shared picture keeps its small icon.
+
+The drawing stays in the left half. The right half is dark enough for the light title at 4.5 to 1 or more, in light and in dark mode, so a new picture needs the same.
+
+| Picture (`mobile/assets/heads`) | What it shows |
+|---|---|
+| mushaf | an open mushaf on its stand |
+| kahf | the way out of a cave, seen from inside |
+| order | doors in a row, each a little smaller than the one before |
+| trees | one branch that parts into three |
+| compare | two tiles alike but for one petal |
+| openings | an open door |
+| oaths | the sun and the moon |
+| tafsir | an open book by a lamp |
+| words | a pearl in its shell |
+| lexicon | a plant and its roots |
+| balagha | a lantern that throws stars |
+| irab | an arch held by its keystone |
+| qiraat | streams from one spring |
+| tuhfa | a pupil's writing board |
+| prophets | a ship on the water at night |
+| hadith | books and an inkwell |
+| chain | a chain |
+| mustalah | scales that weigh a sound link against a broken one |
+| person | a bright star among others |
+| life | one road from morning to night |
+| nasab | a tree |
+| ties | two ropes looped through each other |
+| battles | two banners and a camp |
+| atlas | a map with a marked place |
+| stories | a scroll with a road through palms |
+| scenes | a framed picture |
+| adhkar | morning and evening in one sky |
+| prayer | a mosque at night |
+| library | a shelf of books |
+| saved | a book with a ribbon in it |
