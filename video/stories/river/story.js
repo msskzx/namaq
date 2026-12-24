@@ -198,8 +198,8 @@ const SCENES = {
         const lowA = A.disc === 'low' ? 1 : 0,
           lowB = B.disc === 'low' ? 1 : 0,
           low = lerp(lowA, lowB, go),
-          a = lerp(A.x, B.disc === 'moon' ? 60 : B.x, go),
-          b = lerp(A.y, B.disc === 'moon' ? 1330 : B.y, go);
+          a = lerp(A.x, B.disc === 'moon' ? A.x : B.x, go),
+          b = lerp(A.y, B.disc === 'moon' ? 1450 : B.y, go);
         if (A.disc !== 'moon') {
           show(x, DISC.high, a, b);
           show(x, DISC.low, a, b, low);
