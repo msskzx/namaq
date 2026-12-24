@@ -18,6 +18,8 @@ test('a battle picked on the maps opens its page with the numbers its source giv
   await page.getByRole('button', { name: /^غزوة بدر/ }).click();
   await expect(page).toHaveURL(/\/battle\?slug=badr$/);
   await expect(page.getByLabel(new RegExp(`^في الميدان: المسلمون ${muslims}، المشركون ${others}`))).toBeVisible();
+  // The home tab stays drawn under this page, and its feed shows these reports on some days, so only the shown page counts.
+  await expect(shown(page.getByText('هذا جبريل آخذ برأس فرسه، عليه أداة الحرب', { exact: false }))).toBeVisible();
   // The numbers' one source line opens to the quote they stand on.
   await page.getByRole('button', { name: 'المصدر: سير أعلام النبلاء', exact: true }).first().click();
   await expect(page.getByText(/ثلاثمائة وثلاثة عشر رجلا/)).toBeVisible();
@@ -44,6 +46,8 @@ test('a battle leads to the page of its place, whose cards open every battle tha
   const { slug, place } = placed.find(battle => placed.filter(other => other.place!.name === battle.place!.name).length > 1)!;
   const there = placed.filter(battle => battle.place!.name === place!.name);
   await open(page, `/battle?slug=${slug}`);
+  // The page names the place in words, since most quotes describe it without its name; the map draws the name too.
+  await expect(shown(page.getByText(place!.name, { exact: true }).and(page.locator(':not(svg *)')))).toBeVisible();
   await shown(page.getByRole('button', { name: 'صفحة الموضع' })).click();
   await expect(shown(page.getByRole('heading', { name: place!.name, exact: true }))).toBeVisible();
   await expect(shown(page.getByText(place!.quote!.text))).toBeVisible();
