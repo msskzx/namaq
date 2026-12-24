@@ -48,7 +48,7 @@ const BAR = 88;
 const BUTTONS = 66;
 const ZOOM = 1.2;
 const TURN = 14;
-const WORDS_ROOM = 0.5;
+const WORDS_ROOM = 0.44;
 
 export const openDrawn = (scene: Scene) => pushPage({ pathname: '/scene', params: { id: scene.id } });
 
@@ -179,7 +179,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
               {still ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} />}
               <View style={{ paddingTop: insets.top + BAR, paddingHorizontal: SIDE }}>
                 {ofHadith(scene)
-                  ? <HadithWords key={`${fontScale}/${height}`} scene={scene} page={scene.pages[i]} last={i === last} room={height * WORDS_ROOM} />
+                  ? <HadithWords key={`${fontScale}/${height}`} scene={scene} page={scene.pages[i]} last={i === last} room={height * WORDS_ROOM - insets.top - BAR} />
                   : <AyatWords scene={scene} page={scene.pages[i]} last={i === last} onOpen={setSheet} />}
               </View>
             </Pinned>

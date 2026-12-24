@@ -34,7 +34,7 @@ function floating(pen: Pen, set: Mote[], [, top, , height]: Box, clock: number, 
 
 const STARS = (() => {
   const random = seeded(21);
-  return Array.from({ length: 110 }, () => ({ x: random() * WIDTH, y: random() * 980, size: 0.9 + random() * random() * 2.6, phase: random() * 6 }));
+  return Array.from({ length: 110 }, () => ({ x: random() * WIDTH, y: random() * 980, size: 0.9 + random() * random() * 2.6, phase: random() * 6 })).filter(clearOfWords);
 })();
 
 function outside(pen: Pen, zoom: number, clock: number, wind: number, stars: number) {
@@ -42,7 +42,7 @@ function outside(pen: Pen, zoom: number, clock: number, wind: number, stars: num
   const at = (share: number) => 1 + (zoom - 1) * share;
   through(pen, 'sky', at(0.25), 540, 1330);
   if (stars > 0) for (const { x, y, size, phase } of STARS) {
-    if (clearOfWords({ y })) pen.dot(x, y, size, STAR, stars * (0.45 + 0.4 * Math.sin(clock * 1.1 + phase)) * clamp((1050 - y) / 500));
+    pen.dot(x, y, size, STAR, stars * (0.45 + 0.4 * Math.sin(clock * 1.1 + phase)) * clamp((1050 - y) / 500));
   }
   through(pen, 'hills', at(0.4), 540, 1330);
   through(pen, 'back', at(0.6), 540, 1330);
