@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 import { openPerson } from '@/lib/ways';
-import { stepClause, tieName, turned, type GraphNode, type JoinStep as Step, type StepKind, type Tie } from '@shared/tarajimGraph';
+import { stepClause, type GraphNode, type JoinStep as Step, type Tie } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import Pickable from '@/ui/Pickable';
 import Card from '@/ui/Card';
@@ -11,25 +11,11 @@ import TieSheet from './TieSheet';
 import type { Palette } from '@/lib/theme';
 import { tiesGraph, personName, sentenceName } from '@/lib/tarajim';
 import { useLinked } from '@/lib/linksOff';
-import { arrange, ARROW, edge, mirrored } from '@/lib/tiesLayout';
-import { drawnFrom, MovedPart, TieStroke, TiesFrame, useKept, useTiesTurn, type Box } from './TiesMotion';
+import { DOUBT, kindColor } from '@/lib/tieColours';
+import { draw, layout, LABEL_H, NODE_H, pairOf, WORD_SIZE, type Drawing, type Label } from '@/lib/tiesDrawing';
+import { drawnFrom, MovedPart, TieStroke, TiesFrame, useKept, useTiesTurn } from './TiesMotion';
 
-export const kindColor = (palette: Palette, kind: StepKind) =>
-  ({ parent: palette.ties.lineage, child: palette.ties.lineage, spouse: palette.ties.spouse, sibling: palette.ties.sibling, cousin: palette.ties.cousin, inlaw: palette.ties.inlaw, companion: palette.muted, accompanied: palette.muted })[kind];
-
-const NODE_W = 220;
-const GAP = 8;
-const NODE_H = 44;
-const ROW = 116;
-const LABEL_W = 90;
-const CROWDED = 48;
-const LABEL_H = 28;
-const ROW_FAN = 124;
-const READABLE_W = 120;
-const LOOSE_W = 132;
-const LINK = 150;
 const DIM = 0.25;
-export const DOUBT = 'على خلاف';
 export const DOUBT_DASH = '6 5';
 export const DoubtKey = ({ palette }: { palette: Palette }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
@@ -40,83 +26,6 @@ export const DoubtKey = ({ palette }: { palette: Palette }) => (
 
 const firstName = (node: GraphNode) => sentenceName(node).split(/\s+بنت?\s+/u)[0];
 
-type Place = Box;
-
-function layout(nodes: readonly string[], steps: readonly Step[], first: string, width: number, tall: (slug: string) => number) {
-  const depth = new Map<string, number>([[first, 0]]);
-  for (let changed = true; changed;) {
-    changed = false;
-    for (const step of steps) {
-      for (const [a, b] of [[step.from, step.to], [step.to, step.from]]) {
-        if (depth.has(a) && !depth.has(b)) { depth.set(b, depth.get(a)! + 1); changed = true; }
-      }
-    }
-  }
-  const apart = nodes.some(node => !depth.has(node));
-  const last = Math.max(0, ...depth.values());
-  for (const node of nodes) if (!depth.has(node)) depth.set(node, last + 1);
-  const rows = new Map<number, string[]>();
-  for (const node of nodes) rows.set(depth.get(node)!, [...(rows.get(depth.get(node)!) ?? []), node]);
-  const xs = new Map<string, { x: number; w: number }>();
-  for (const members of rows.values()) {
-    const w = Math.min(NODE_W, (width - GAP * (members.length - 1)) / members.length);
-    members.forEach((node, i) => xs.set(node, { x: width / 2 + (i - (members.length - 1) / 2) * (w + GAP), w }));
-  }
-  const crowded = new Set<number>();
-  const lastRow = Math.max(0, ...rows.keys());
-  for (let row = 0; row < lastRow; row++) {
-    const mids = steps.filter(step => Math.min(depth.get(step.from)!, depth.get(step.to)!) === row && depth.get(step.from) !== depth.get(step.to))
-      .map(step => (xs.get(step.from)!.x + xs.get(step.to)!.x) / 2).sort((a, b) => a - b);
-    if (mids.some((x, i) => i > 0 && x - mids[i - 1] < CROWDED)) crowded.add(row);
-  }
-  const half = (row: number) => Math.max(NODE_H, ...(rows.get(row) ?? []).map(tall)) / 2;
-  const top = new Map<number, number>([[0, half(0) + 8]]);
-  for (let row = 1; row <= lastRow; row++) top.set(row, top.get(row - 1)! + half(row - 1) + half(row) + (crowded.has(row - 1) ? ROW_FAN : ROW) - NODE_H);
-  const place = new Map<string, Place>();
-  for (const node of nodes) place.set(node, { ...xs.get(node)!, y: top.get(depth.get(node)!)!, h: Math.max(NODE_H, tall(node)) });
-  const sideways = steps.some(step => depth.get(step.from) === depth.get(step.to));
-  const fits = !apart && !sideways && [...xs.values()].every(at => at.w >= READABLE_W);
-  const pairs = steps.map(step => ({ a: step.from, b: step.to }));
-  const { at, relaxed } = arrange(nodes, pairs, place, fits, { w: LOOSE_W, h: NODE_H, width, link: LINK });
-  if (relaxed) {
-    const loose = new Map<string, Place>(nodes.map(node => [node, { ...at.get(node)!, w: LOOSE_W, h: Math.max(NODE_H, tall(node)) }]));
-    return { place: loose, height: Math.max(...[...loose.values()].map(p => p.y + p.h / 2)) + 8, upright: false, fanned: () => false };
-  }
-  return { place, height: top.get(lastRow)! + half(lastRow) + 8, upright: true, fanned: (step: Step) => depth.get(step.from) !== depth.get(step.to) && crowded.has(Math.min(depth.get(step.from)!, depth.get(step.to)!)) };
-}
-
-const pairOf = (step: Step) => [step.from, step.to].sort().join('|');
-type Label = { left: number; top: number; width: number; height: number };
-type TieDrawn = { pair: string; step: Step; word: string; doubt: string; who: string; of: string; label: Label };
-type Drawing = { place: ReadonlyMap<string, Place>; height: number; lines: TieDrawn[] };
-
-function draw({ place: placed, height, upright, fanned }: ReturnType<typeof layout>, steps: readonly Step[], width: number, last?: Drawing): Drawing {
-  const place = mirrored(placed, last?.place, { width, height, upright });
-  const lines = steps.map(step => {
-    const { word, doubt, who, of } = tieName(tiesGraph(), step);
-    const p = place.get(who)!;
-    const q = place.get(of)!;
-    const a = edge(p, q, p.w / 2, p.h / 2);
-    const tip = edge(q, p, q.w / 2, q.h / 2);
-    return { pair: pairOf(step), step, word, doubt: step.link.disputed ? '' : doubt, who, of, p, q, mid: { x: (a.x + tip.x) / 2, y: (a.y + tip.y) / 2 } };
-  }).reduce<{ pair: string; step: Step; word: string; doubt: string; who: string; of: string; p: Place; q: Place; mid: { x: number; y: number } }[]>((kept, line) => {
-    const same = kept.find(other => other.pair === line.pair);
-    if (same) same.word = `${same.word} · ${line.who === same.who ? line.word : tieName(tiesGraph(), turned(tiesGraph(), line.step)).word}`;
-    else kept.push(line);
-    return kept;
-  }, []);
-  const label = ({ step, doubt, p, q, mid }: typeof lines[number], i: number): Label => {
-    const high = doubt ? 2 * LABEL_H : LABEL_H;
-    if (fanned(step)) {
-      const lower = p.y > q.y ? p : q;
-      const clear = lower === q ? ARROW + 2 : 2;
-      return { left: lower.x - lower.w / 2, top: lower.y - lower.h / 2 - clear - high, width: lower.w, height: high };
-    }
-    const room = Math.min(LABEL_W, ...lines.filter((_, j) => j !== i).map(other => (Math.abs(other.mid.y - mid.y) < LABEL_H ? Math.abs(other.mid.x - mid.x) - 6 : Infinity)));
-    return { left: Math.max(0, Math.min(width - room, mid.x - room / 2)), top: mid.y - high / 2, width: room, height: high };
-  };
-  return { place, height, lines: lines.map((line, i) => ({ pair: line.pair, step: line.step, word: line.word, doubt: line.doubt, who: line.who, of: line.of, label: label(line, i) })) };
-}
 const middle = (label: Label) => ({ x: label.left + label.width / 2, y: label.top + label.height / 2 });
 
 export default function TiesChain({ nodes, steps, first, picked, width, palette, inCard = false, focus = [], onFocus, still }: {
@@ -157,7 +66,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
       </Svg>
       {lines.map(({ pair, step, word, doubt, label }) => {
         const said = steps.filter(other => pairOf(other) === pair).map(other => stepClause(tiesGraph(), other, firstName)).join('، و');
-        const text = { textAlign: 'center' as const, color: kindColor(palette, step.kind), fontSize: 13, lineHeight: LABEL_H };
+        const text = { textAlign: 'center' as const, color: kindColor(palette, step.kind), fontSize: WORD_SIZE, lineHeight: LABEL_H };
         const words = (
           <>
             <Text numberOfLines={1} style={text}>{word}</Text>
