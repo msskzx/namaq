@@ -622,3 +622,10 @@ test('the map of a person shows the places of the tie you pick, and a place open
   await page.getByRole('button', { name: 'باب كيسان' }).click();
   await expect(page).toHaveURL(/\/place\?name=/);
 });
+
+// A pin that stands for a city and a battle beside it is named after the city, so it opens the city.
+test('a pin on the map of a person opens the place it is named after', async ({ page }) => {
+  await open(page, '/person?slug=bilal-ibn-rabah');
+  await page.getByRole('button', { name: /المدينة، |، المدينة/ }).click();
+  await expect(page).toHaveURL(url => url.pathname === '/place' && url.searchParams.get('name') === 'المدينة');
+});

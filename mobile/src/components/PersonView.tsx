@@ -13,11 +13,12 @@ import Chip from '@/ui/Chip';
 import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Button from '@/ui/Button';
 import BattleMap from '@/components/battles/BattleMap';
+import { mapCities } from '@/components/battles/MapMarks';
 import { openBookPage, goTo, openBattle, openPlace } from '@/lib/ways';
 import { siyarPlace } from '@shared/readerBooks';
 import { placeSources } from '@shared/drawingCards';
 import type { AppBattle } from '@shared/battles/battle';
-import type { LonLat } from '@shared/battles/map';
+import { leadName, type LonLat } from '@shared/battles/map';
 import { placeOf, placeTies } from '@shared/history';
 import { HER_PLACES, PERSON_AT, placesOfPerson } from '@shared/placeTies';
 import IconButton from '@/ui/IconButton';
@@ -346,6 +347,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const life = [...battles, ...person.absentFrom];
   const fought = mapBattles(person, lifeItems);
   const lived = placesOfPerson(placeTies(), person.slug);
+  const [placeKind, setPlaceKind] = useState('all');
   const ayahItems = personAyat(person);
   const openTarjama = () => openBookPage('siyar', siyarPlace(person.entry.volume, Number(person.entry.from)), person.entry.number ? { head: `${person.entry.number} - ` } : {});
   const openVirtues = () => goTo({ pathname: '/virtues', params: { slug: person.slug } });
@@ -397,7 +399,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     {(fought.length > 0 || lived.length > 0) && (
       <Part head={head} big={!!jump} title={f ? 'أماكنها' : 'أماكنه'} uncapped="home" palette={palette} pad={0} gap={0} bleed onSpot={onSpot}
         source={[...lived.flatMap(({ rows }) => rows.flatMap(row => row.refs.map(citeSource))), ...placesSources(fought, person, lifeItems)]}>
-        <Places fought={fought} lived={lived} f={f} linked={linked} palette={palette} />
+        <Places fought={fought} lived={lived} f={f} linked={linked} picked={placeKind} onPick={setPlaceKind} palette={palette} />
       </Part>
     )}
 
@@ -443,8 +445,8 @@ function heroSources(person: AppPerson) {
 
 type Lived = ReturnType<typeof placesOfPerson>;
 
-function Places({ fought, lived, f, linked, palette }: { fought: AppBattle[]; lived: Lived; f: boolean; linked: boolean; palette: Palette }) {
-  const [picked, setPicked] = useState('all');
+function Places({ fought, lived, f, linked: asked, picked, onPick, palette }: { fought: AppBattle[]; lived: Lived; f: boolean; linked: boolean; picked: string; onPick: (kind: string) => void; palette: Palette }) {
+  const linked = useLinked(asked);
   const kinds = [
     { key: 'all', label: 'الكل' },
     ...lived.map(({ kind }) => ({ key: kind as string, label: (f ? HER_PLACES : PERSON_AT)[kind] })),
@@ -456,27 +458,40 @@ function Places({ fought, lived, f, linked, palette }: { fought: AppBattle[]; li
   const shown = told ? [told] : picked === 'battles' ? [] : lived;
   const names = [...new Set(shown.flatMap(({ rows }) => rows.map(({ place }) => placeOf(place)!.name)))];
   const doubted = new Set(told && !told.disputed ? told.rows.filter(row => row.disputed).map(row => placeOf(row.place)!.name) : []);
-  const open = (pinned: string[]) => {
-    if (!linked) return;
-    const battle = battles.find(each => pinned.includes(each.place!.name));
-    if (battle) openBattle(battle.slug); else openPlace(pinned[0]);
+  const open = (pin: string[]) => {
+    const pinned = leadName(pin, mapCities());
+    const battle = !names.includes(pinned) && battles.find(each => each.place!.name === pinned);
+    if (battle) openBattle(battle.slug); else openPlace(pinned);
   };
   const row = { gap: 8, paddingVertical: 10, paddingHorizontal: PAGE_GUTTER, alignItems: 'center' } as const;
+  const chips = <>
+    {told?.disputed && <Chip role="text" label="على خلاف" on={false} small solid muted palette={palette} />}
+    {names.map(name => (
+      <Chip key={name} solid label={doubted.has(name) ? `${name} (على خلاف)` : name} on={false} small palette={palette} onPress={linked ? () => openPlace(name) : undefined} />
+    ))}
+    {battles.map(battle => <Chip key={battle.slug} solid label={battle.name} on={false} small palette={palette} onPress={linked ? () => openBattle(battle.slug) : undefined} />)}
+  </>;
+  const map = all.length > 0 && <BattleMap places={pinsOf(battles, shown)} frame={roomAround(all.map(({ at }) => at))} palette={palette} onPin={linked ? open : undefined} />;
+  if (!linked) return (
+    <View>
+      {map}
+      <View style={{ ...row, flexDirection: 'row', flexWrap: 'wrap' }}>
+        {picked !== 'all' && <Text style={muted(palette)}>{kinds.find(({ key }) => key === picked)?.label}</Text>}
+        {chips}
+      </View>
+    </View>
+  );
   return (
     <View>
-      {all.length > 0 && <BattleMap places={pinsOf(battles, shown)} frame={roomAround(all.map(({ at }) => at))} palette={palette} onPin={open} />}
+      {map}
       {lived.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="ما يظهر من الأماكن" contentContainerStyle={row}
           style={all.length > 0 && { position: 'absolute', top: 0, left: 0, right: 0 }}>
-          {kinds.map(({ key, label }) => <Chip key={key} solid role="radio" label={label} on={key === picked} small palette={palette} onPress={() => setPicked(key)} />)}
+          {kinds.map(({ key, label }) => <Chip key={key} solid role="radio" label={label} on={key === picked} small palette={palette} onPress={() => onPick(key)} />)}
         </ScrollView>
       )}
       <ScrollView key={picked} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={row} style={all.length > 0 && { position: 'absolute', bottom: 0, left: 0, right: 0 }}>
-        {told?.disputed && <Chip role="text" label="على خلاف" on={false} small solid muted palette={palette} />}
-        {names.map(name => (
-          <Chip key={name} solid label={doubted.has(name) ? `${name} (على خلاف)` : name} on={false} small palette={palette} onPress={linked ? () => openPlace(name) : undefined} />
-        ))}
-        {battles.map(battle => <Chip key={battle.slug} solid label={battle.name} on={false} small palette={palette} onPress={linked ? () => openBattle(battle.slug) : undefined} />)}
+        {chips}
       </ScrollView>
     </View>
   );
