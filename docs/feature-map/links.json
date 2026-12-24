@@ -4091,7 +4091,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 300,
+  "line": 302,
   "owner": "UmarScene",
   "key": "onPress",
   "label": "رجوع",

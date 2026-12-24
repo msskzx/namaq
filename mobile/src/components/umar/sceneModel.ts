@@ -7,7 +7,7 @@ import { laterApp, laterFilm, LATER_KEYS, laterMark, umarKeys, type LaterBoxes }
 export const NAMES = nasab();
 export const companion = once(umarHadithWords);
 export const companionIsnad = once(() => umarIsnad('companion'));
-const phraseCount = once(() => umarHadithPhrases(companion()));
+export const companionPhrases = once(() => umarHadithPhrases(companion()));
 export const LAST_NAME = NAMES.length - 1;
 export const LAST_PROPHET = PROPHET_NASAB.length - 1;
 export const ROOTS_ROW = NAMES.findIndex(name => name.text === ROOTS);
@@ -31,7 +31,7 @@ export function filmWhen(): When {
   PROPHET_NASAB.forEach((_, k) => { when[`p${k}`] = when.kSettle + k * PROPHET_STAGGER; });
   when.pEnd = when[`p${LAST_PROPHET}`] + PROPHET_STAGGER;
   TITLE_AT.forEach((at, i) => { when[`t${i}`] = at; });
-  for (let k = 0; k < phraseCount(); k++) when[`h${k}`] = phraseAt(k, phraseCount());
+  for (let k = 0; k < companionPhrases(); k++) when[`h${k}`] = phraseAt(k, companionPhrases());
   laterFilm(when);
   return when;
 }
@@ -59,7 +59,7 @@ export function appWhen(): { when: When; end: number } {
   put(['companion', 't0']); step++;
   for (let i = 1; i < TITLE.length; i++) { put([`t${i}`]); step++; }
   put(['narrator']); step++;
-  for (let k = 0; k < phraseCount(); k++) { put([`h${k}`]); step++; }
+  for (let k = 0; k < companionPhrases(); k++) { put([`h${k}`]); step++; }
   laterApp(when, keys => { put(keys); step++; });
   return { when, end: step - 1 };
 }
@@ -118,9 +118,9 @@ export function frameOf(W: number, H: number, film: boolean, insetTop: number, i
   const big = film ? 50 : 62;
   const areaR = spineX + SHRUNK * (pRight - small * 6.8 - spineX) - 18;
   return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, colW, kMax, big, umarBig: film ? 66 : 80,
-    text: film ? 20 : Math.min(25, Math.sqrt((W - 20 - side) * (bottom - top - 150)) / 19.5), title: film ? 36 : Math.min(52, (W - 20 - side) / 7.6), line: sceneLine(big), small, bigRight, pSpine, pRight,
+    text: film ? 20 : Math.min(25, Math.sqrt((W - 20 - side) * (bottom - top - 215)) / 19.5), title: film ? 36 : Math.min(52, (W - 20 - side) / 7.6), line: sceneLine(big), small, bigRight, pSpine, pRight,
     areaL: grid.left, areaR, mid: snap((top + bottom) / 2), person: film ? 20 : 26, nameSize: film ? 16 : 20, nameRow: film ? 30 : 40,
-    later: film ? { zuhri: 20, rashidun: 15, ashara: 16, mahbub: 18 } : { zuhri: 22, rashidun: 20, ashara: 20, mahbub: 22 }, grid, quick, film, umarKeys: umarKeys(), when: film ? filmTimes() : appTimes().when, end: film ? FILM_END : appTimes().end };
+    grid, quick, film, umarKeys: umarKeys(), when: film ? filmTimes() : appTimes().when, end: film ? FILM_END : appTimes().end };
 }
 
 export const LINE = 2;

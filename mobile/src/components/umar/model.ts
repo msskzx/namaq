@@ -3,7 +3,7 @@ import { WORD_REVEAL } from '@shared/scenes/umar';
 export type When = Record<string, number>;
 export type Frame = { umarKeys: Record<'zuhri' | 'ashara' | 'mahbub', string>; W: number; H: number; top: number; bottom: number; side: number; spineX: number; colRight: number; colTop: number; colBottom: number; colMid: number;
   rowH: number; colW: number; kMax: number; big: number; umarBig: number; text: number; title: number; line: number; small: number; bigRight: number; pSpine: number; pRight: number;
-  areaL: number; areaR: number; mid: number; person: number; nameSize: number; nameRow: number; later: Record<'zuhri' | 'rashidun' | 'ashara' | 'mahbub', number>;
+  areaL: number; areaR: number; mid: number; person: number; nameSize: number; nameRow: number;
   grid: Grid; quick: boolean; film: boolean; when: When; end: number };
 export type Grid = { left: number; right: number; top: number; bottom: number; cols: number; gutter: number; colW: number; row: number; rows: number };
 export type Placed = { x: number; y: number; s: number; o: number; red: number };
