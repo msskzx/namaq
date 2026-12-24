@@ -10,7 +10,7 @@ import { locateSpanRecord, runsOn } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
 import { splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
-import { eventKinds, isAyahTie, isFate, isPlaceTie, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
+import { eventKinds, heldBack, isAyahTie, isFate, isPlaceTie, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
 
 type Placed = ReturnType<typeof locateSpanRecord>;
 const holds = (outer: Placed, inner: Placed) => outer.key === inner.key && outer.start <= inner.start && inner.end <= outer.end;
@@ -431,6 +431,8 @@ function checkUnit(
     for (const id of assertion.restsOn) {
       if (!statementIds.has(id)) fail(`${owner}: unknown statement ${id}`);
     }
+    if (assertion.verification && assertion.status !== 'PROPOSED' && assertion.status !== 'DISPUTED')
+      fail(`${owner}: a ${assertion.status} fact is not marked ${assertion.verification}`);
     if (assertion.rejectedBy) {
       const setAside = assertion.rejectedBy.map((id) => file.statements.find((s) => s.id === id));
       if (assertion.status !== 'DISPUTED') fail(`${owner}: only a DISPUTED reading is set aside by its book`);
@@ -562,10 +564,11 @@ function checkUnit(
           other.predicate === needed &&
           other.subject === assertion.subject &&
           other.status !== 'REJECTED' &&
+          (!heldBack(other) || !!heldBack(assertion)) &&
           other.restsOn.some((id) => assertion.restsOn.includes(id)),
       )
     ) {
-      fail(`${owner}: ${assertion.predicate} needs a ${needed} on the same statement`);
+      fail(`${owner}: ${assertion.predicate} needs a ${needed} on the same statement${assertion.verification === 'CHECKED' ? ', checked too' : ''}`);
     }
   }
 }

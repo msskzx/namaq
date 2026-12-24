@@ -645,6 +645,20 @@ describe('checkModel', () => {
     ).toMatch(/needs a died.year on the same statement/);
   });
 
+  it('takes the reader mark only on a live fact, and wants the year of a checked month checked too', () => {
+    const marked = (month: Pick<UnitFile['assertions'][number], 'verification'>, year: Partial<UnitFile['assertions'][number]>) =>
+      issuesFor((f) => {
+        monthAndYear(f);
+        Object.assign(f.assertions[1], month);
+        Object.assign(f.assertions[2], year);
+      }).join();
+    const [printed, checked] = [{ verification: 'AS_PRINTED' }, { verification: 'CHECKED' }] as const;
+    expect(marked(checked, printed)).toMatch(/needs a died.year on the same statement, checked too/);
+    expect(marked(printed, printed)).toBe('');
+    expect(marked(checked, checked)).toBe('');
+    expect(marked({}, { status: 'LEGACY', ...checked })).toMatch(/a LEGACY fact is not marked CHECKED/);
+  });
+
   it('fails a died.month whose died.year is rejected', () => {
     expect(
       issuesFor((f) => {

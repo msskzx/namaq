@@ -1,7 +1,7 @@
 import { sadiPassages } from '../../../src/lib/knowledge/domains/tafsir';
 import { sahihChapters } from './sahih';
 import { ayatIn } from '../../../src/lib/model/ayat';
-import { isAyahTie,isPlaceTie,ofBattle } from '../../../src/lib/model/types';
+import { heldBack,isAyahTie,isPlaceTie,ofBattle } from '../../../src/lib/model/types';
 import { eventIndex } from './events';
 import { storyIndex } from './stories';
 import { laqabFacts } from '../resolution/laqab';
@@ -170,7 +170,7 @@ export function verify(expected: Graph, snapshot: Graph = expected) {
       if (revision(original)!==hash) throw Error('changed event evidence '+evidence.id);
     }
     if (revision(evidence) !== hash) throw new Error('evidence hash mismatch');
-    if (['LEGACY','REJECTED'].includes(evidence.assertion.status)) throw new Error('unsupported evidence');
+    if (heldBack(evidence.assertion)) throw new Error('unsupported evidence');
     if (actual.target !== 'research') {
       if (!('publication' in record)) throw new Error('missing publication');
       const result = select([evidence],{target:actual.target,publications:[record.publication],reviews:record.review ? [record.review] : []});

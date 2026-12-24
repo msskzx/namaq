@@ -7,6 +7,40 @@ import { corpus } from './corpus';
 import { verify } from './package';
 import { peopleFixture } from '../experiments/pilot';
 
+it('keeps a fact as printed out of the phone database, and takes in one that was checked',async()=>{
+  const {mkdtempSync,rmSync} = await import('node:fs');
+  const {tmpdir} = await import('node:os');
+  const {join} = await import('node:path');
+  const {DatabaseSync} = await import('node:sqlite');
+  const {sqliteWriter} = await import('../writers/sqlite');
+  const {digest,canonical} = await import('./records');
+  const folders = loadModel('.');
+  const file = unitLookup(folders)('siyar-v4-76-bilal')!.file;
+  const [printed,checked,disputed] = file.assertions.filter(a=>a.status==='PROPOSED');
+  printed.verification = 'AS_PRINTED';
+  checked.verification = 'CHECKED';
+  Object.assign(disputed,{status:'DISPUTED',verification:'CHECKED'});
+  const everything = file.assertions.map(a=>a.id);
+  const {graph,excluded} = corpus(folders,[file]);
+  verify(graph);
+  expect(excluded).toEqual([{unit:file.unit.id,assertion:printed.id,reason:'AS_PRINTED'}]);
+  const dir = mkdtempSync(join(tmpdir(),'printed-'));
+  try {
+    const {entities,relations,evidence,...header} = graph;
+    await sqliteWriter.write(dir,header,digest(canonical(graph)),[{kind:'entities',records:entities},{kind:'relations',records:relations},{kind:'evidence',records:evidence}]);
+    const db = new DatabaseSync(join(dir,'content.sqlite'),{readOnly:true});
+    try {
+      const saved = db.prepare("SELECT DISTINCT ref FROM citation WHERE ref LIKE '[\"assertion\"%'").all().map(r=>JSON.parse(String(r.ref))[2]);
+      expect(saved.sort()).toEqual(everything.filter(id=>id!==printed.id).sort());
+      expect(saved).toEqual(expect.arrayContaining([checked.id,disputed.id]));
+    } finally {db.close();}
+  } finally {rmSync(dir,{recursive:true,force:true});}
+  const {evidence} = graph.evidence.find(r=>r.evidence.assertion.id===checked.id)!;
+  evidence.assertion.verification = 'AS_PRINTED';
+  graph.evidence.find(r=>r.evidence===evidence)!.hash = revision(evidence);
+  expect(()=>verify(graph)).toThrow(/unsupported evidence/);
+});
+
 it('shares people across domains and never adds research witnesses to an empty publication',()=>{
   const folders = loadModel('.');
   const pilot = peopleFixture(folders);

@@ -50,6 +50,8 @@ export const chainStates = ['COMPLETE', 'DEFERRED'] as const;
 export const layers = ['MAIN', 'NOTES'] as const;
 export const identificationStatuses = ['PROPOSED', 'DISPUTED', 'REJECTED'] as const;
 export const assertionStatuses = ['LEGACY', 'PROPOSED', 'DISPUTED', 'REJECTED'] as const;
+// docs/adr/0044-a-fact-says-whether-it-was-checked.md
+export const verifications = ['AS_PRINTED', 'CHECKED'] as const;
 
 export type Voice = (typeof voices)[number];
 export type StatementRole = (typeof statementRoles)[number];
@@ -208,6 +210,7 @@ export const AssertionSchema = z.strictObject({
   value: AssertionValueSchema,
   restsOn: ids,
   status: z.enum(assertionStatuses),
+  verification: z.enum(verifications).optional(),
   /** The statements in which the book's author sets this reading aside («وهذا لا يصح»): it stays shown, with his words. */
   rejectedBy: ids.optional(),
 });
@@ -244,6 +247,11 @@ export type Mention = z.infer<typeof MentionSchema>;
 export type Identification = z.infer<typeof IdentificationSchema>;
 export type KinWord = z.infer<typeof KinWordSchema>;
 export type Assertion = z.infer<typeof AssertionSchema>;
+
+/** Why a saved fact stays out of the graph and the phone, or undefined for one that goes in. */
+export const heldBack = ({ status, verification }: Pick<Assertion, 'status' | 'verification'>) =>
+  status === 'LEGACY' || status === 'REJECTED' ? status : verification === 'AS_PRINTED' ? verification : undefined;
+
 export type SharhLink = z.infer<typeof SharhLinkSchema>;
 export type UnitFile = z.infer<typeof UnitFileSchema>;
 
