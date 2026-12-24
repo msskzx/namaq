@@ -41,7 +41,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `habbah` | al-Baqarah 261 | straw inlay |
 | `falak` | Ya-Sin 33 to 40 | quilled paper strips |
 | `wadi` | al-Ra'd 17 | flat coloured triangles |
-| `fulk` | Hud 42 to 44 | folk patterns |
+| `fulk` | Hud 42 to 44 | oil painting |
 | `falaq` | al-An'am 95 to 99 | cyanotype sun print |
 | `rabwah` | al-Baqarah 265 and 266 | geometric shapes |
 | `zill` | al-Furqan 45 to 49 | white plaster relief under a moving sun |
@@ -74,7 +74,7 @@ There are two clocks. Every page stays long enough to be read aloud (`READ` in `
 
 ## The app's scenes
 
-A scene in «مشاهد» draws the picture live on the phone, so it follows the reader's finger. The ayat stories are made for it, all but `fulk` so far. Their `story.js` has only the painted layers (`LAYERS`). How they move is in `shared/scenes/live/<story>.ts`, which the video and the app both run. Each has its own pen (`pen.js` here on a canvas, `mobile/src/components/scenes/drawnPen.ts` in the app with Skia), with the same few actions, listed in `shared/scenes/live/pen.ts`.
+A scene in «مشاهد» draws the picture live on the phone, so it follows the reader's finger. The ayat stories are all made for it. Their `story.js` has only the painted layers (`LAYERS`). How they move is in `shared/scenes/live/<story>.ts`, which the video and the app both run. Each has its own pen (`pen.js` here on a canvas, `mobile/src/components/scenes/drawnPen.ts` in the app with Skia), with the same few actions, listed in `shared/scenes/live/pen.ts`.
 
 A frame gets two clocks. `grown` is how far the page's picture has come, which the finger moves back and forth. `clock` never stops, and moves the wind, the rain and the fire. In a video both are the video's time.
 

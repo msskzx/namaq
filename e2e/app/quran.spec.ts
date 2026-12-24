@@ -127,7 +127,7 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
 });
 
 test('a drawn scene opens from «مشاهد», turns to its pages, and a word\'s meaning opens the ayah\'s sheet', async ({ page }) => {
-  const [scene] = AYAT_SCENES;
+  const scene = AYAT_SCENES.find(({ pages }) => pages.slice(1).some(each => each.meanings.length > 0))!;
   const at = scene.pages.findIndex((each, i) => i > 0 && each.meanings.length > 0);
   const explained = scene.pages[at], name = pageNames(scene)[at];
   await page.emulateMedia({ reducedMotion: 'reduce' });

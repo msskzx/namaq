@@ -5,6 +5,7 @@ import adiyat from './adiyat.json';
 import dimad from './dimad.json';
 import falak from './falak.json';
 import falaq from './falaq.json';
+import fulk from './fulk.json';
 import habbah from './habbah.json';
 import hashr from './hashr.json';
 import hijr from './hijr.json';
@@ -45,7 +46,7 @@ export type DrawnScene = AyatScene | HadithScene;
 
 const SAHIH = { bukhari: { book: 'صحيح البخاري', author: 'البخاري' }, muslim: { book: 'صحيح مسلم', author: 'مسلم' } };
 
-export const AYAT_SCENES: AyatScene[] = [habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat];
+export const AYAT_SCENES: AyatScene[] = [habbah, rabwah, falaq, fulk, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat];
 export const HADITH_SCENES = [dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh] as HadithScene[];
 export const DRAWN_SCENES: DrawnScene[] = [...HADITH_SCENES, ...AYAT_SCENES];
 export const ofHadith = (scene: DrawnScene): scene is HadithScene => 'hadith' in scene;

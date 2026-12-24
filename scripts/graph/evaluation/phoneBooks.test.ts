@@ -43,13 +43,13 @@ it('reads the printed Forty selections, grades and Jibril scenes from the number
     const built = buildForty();
     const { entries } = appForty(built);
     expect(await forty.books()).toEqual(built.books);
-    expect((await forty.entries()).map(e => e.n)).toEqual(entries.filter(e => !e.source).map(e => e.n));
-    for (const entry of entries) expect(await forty.entry(entry.n)).toEqual(entry.source ? undefined : entry);
+    expect((await forty.entries()).map(e => e.n)).toEqual(entries.map(e => e.n));
+    for (const entry of entries) expect(await forty.entry(entry.n)).toEqual(entry);
     for (const chapter of built.ibnRajab) expect(await forty.chapter(chapter.n)).toEqual(chapter);
     const collection = await forty.collection();
-    expect(collection).toEqual(entries.filter(e => !e.source));
+    expect(collection).toEqual(entries);
     const feed = graphRajabFeed(reader);
-    const expected = rajabFeedPassages(built.ibnRajab, collection);
+    const expected = rajabFeedPassages(built.ibnRajab, collection.filter(e => !e.source));
     expect(expected.length).toBeGreaterThan(0);
     const ids = feed.ids();
     expect(ids).toEqual(expected.map(({ chapter, passage }) => rajabItem(chapter.n, chapter.paragraphs.indexOf(passage[0]))));
@@ -69,7 +69,7 @@ it('reads the printed Forty selections, grades and Jibril scenes from the number
         if (record.book !== 'bukhari' && record.book !== 'muslim') continue;
         const links = await forty.forReport(record.book, record.number);
         expect(linked).toContainEqual({ book: record.book, n: record.number });
-        expect(links.some(link => link.n === entry.n)).toBe(!entry.source);
+        expect(links.some(link => link.n === entry.n)).toBe(true);
       }
     }
     for (const { id } of all.units) {

@@ -4,6 +4,7 @@ import { adiyat } from './adiyat';
 import { dimad } from './dimad';
 import { falak } from './falak';
 import { falaq } from './falaq';
+import { fulk } from './fulk';
 import { habbah } from './habbah';
 import { hashr } from './hashr';
 import { hijr } from './hijr';
@@ -36,5 +37,5 @@ import { zawra } from './zawra';
 
 export const DRAWN_ASSETS: Record<string, SceneAssets> = {
   dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh,
-  habbah, rabwah, falaq, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat,
+  habbah, rabwah, falaq, fulk, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat,
 };

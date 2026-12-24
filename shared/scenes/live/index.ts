@@ -4,6 +4,7 @@ import { adiyatShots } from './adiyat';
 import { dimadShots } from './dimad';
 import { falakShots } from './falak';
 import { falaqShots } from './falaq';
+import { fulkShots } from './fulk';
 import { habbahShots } from './habbah';
 import { hashrShots } from './hashr';
 import { hijrShots } from './hijr';
@@ -41,6 +42,7 @@ export * as adiyat from './adiyat';
 export * as dimad from './dimad';
 export * as falak from './falak';
 export * as falaq from './falaq';
+export * as fulk from './fulk';
 export * as habbah from './habbah';
 export * as hashr from './hashr';
 export * as ibrahim from './ibrahim';
@@ -99,6 +101,7 @@ export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
   habbah: habbahShots,
   rabwah: rabwahShots,
   falaq: falaqShots,
+  fulk: fulkShots,
   wadi: wadiShots,
   ibrahim: ibrahimShots,
   sahab: sahabShots,
