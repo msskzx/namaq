@@ -34,13 +34,15 @@ function ScenePage({ slug, scene, books, room, onWord }: { slug: string; scene: 
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [words, setWords] = useState(0);
+  const head = insets.top + HEAD;
   const foot = insets.bottom + FOOT;
   const picture = scenePicture(slug, scene);
   return (
     <View style={{ flex: 1 }}>
       <View style={StyleSheet.absoluteFill}><PictureBand picture={picture} shape={width / height} low /></View>
-      <ScrollView nestedScrollEnabled bounces={false} scrollEnabled={words + foot > room} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: foot }}>
-        <View onLayout={event => setWords(event.nativeEvent.layout.height)} style={{ paddingTop: insets.top + HEAD + 24, paddingBottom: 14 }}>
+      <View style={{ height: head, overflow: 'hidden' }}><Veil tone={picture.tone} palette={dark} /></View>
+      <ScrollView nestedScrollEnabled bounces={false} scrollEnabled={head + words + foot > room} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: foot }}>
+        <View onLayout={event => setWords(event.nativeEvent.layout.height)} style={{ paddingTop: 24, paddingBottom: 14 }}>
           <Veil tone={picture.tone} palette={dark} />
           <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: SIDE, gap: 14 }}>
             <SceneAyat ayat={scene.ayat} color={DRAWN_ART.onDark} center zoom={SCENE_ZOOM} />
@@ -73,9 +75,11 @@ export default function ProphetScenes({ prophet, story, start }: { prophet: Prop
           <StandardButton kind="close" label="إغلاق" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo(prophetWay(slug)))} />
           <Text style={{ color: DRAWN_ART.onDark, fontSize: 16 }}>{pageName(prophet)}</Text>
         </View>
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top, bottom, justifyContent: 'center' }}>
-          <StepDots column backed room={height - top - bottom} names={scenes.slice(from, to).map(sceneTitle)} at={at - from} onPick={step => setAt(from + step)} palette={DOTS} />
-        </View>
+        {to - from > 1 ? (
+          <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top, bottom, justifyContent: 'center' }}>
+            <StepDots column backed room={height - top - bottom} names={scenes.slice(from, to).map(sceneTitle)} at={at - from} onPick={step => setAt(from + step)} palette={DOTS} />
+          </View>
+        ) : null}
         {scenes[at].explain.length || scenes[at].others.length ? (
           <View style={{ position: 'absolute', bottom: insets.bottom + 24, alignSelf: 'center' }}>
             <Button variant="primary" big label={explainName(scenes[at])} onPress={() => setOpen(true)} />
