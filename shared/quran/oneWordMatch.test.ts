@@ -30,7 +30,6 @@ const ALLOWED: Record<string, string> = {
   'shared/quiz/chainPool.ts': 'hadith text',
   'shared/quiz/sahih.ts': 'the Sahihayn\'s kitab and bab headings, not Quran words',
   'shared/quiz/balaghaTermQuiz.ts': 'balagha term names',
-  'shared/prayer.ts': 'city names in the prayer-times search',
   'shared/quiz/hints.ts': 'the letters a quiz hint shows; strips marks of its own and should move into shared/quran',
   'shared/tajwid/questions.ts': 'the tajwid quiz strips marks of its own; should move into shared/quran',
 };

@@ -2,6 +2,7 @@ import data from '../data/hadith/bayquniyya.json';
 import { passage, type Passage } from '../bookText';
 import { normalizeWord } from '../quran/normalize';
 import { holdsTyped } from '../quran/joinedNames';
+import { nameSearch } from '../search/names';
 
 export type BayquniyyaVerse = { n: number; page: number; halves: [string, string] };
 export type BayquniyyaData = { title: string; author: string; edition: string; turath: number; verses: BayquniyyaVerse[] };
@@ -46,11 +47,12 @@ export const versesMatching = (query: string) => {
   return asked ? BAYQUNIYYA.verses.filter(verse => holdsTyped(plain(verse.halves.join(' ')), asked)) : BAYQUNIYYA.verses;
 };
 
+const termsNamed = nameSearch<HadithTerm>(({ name }) => [name]);
+
 export const termsMatching = (query: string) => {
-  const asked = plain(query);
-  if (!asked) return HADITH_TERMS;
+  const named = termsNamed(HADITH_TERMS, query);
   const verses = new Set(versesMatching(query).map(verse => verse.n));
-  return HADITH_TERMS.filter(term => holdsTyped(plain(term.name), asked) || term.verses.some(n => verses.has(n)));
+  return [...named, ...HADITH_TERMS.filter(term => !named.includes(term) && term.verses.some(n => verses.has(n)))];
 };
 
 export const pagesOf = (verses: number[]) => [...new Set(verses.map(n => verseOf(n).page))];

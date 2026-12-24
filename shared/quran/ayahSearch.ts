@@ -1,6 +1,7 @@
 import type { BranchAyah } from './branches';
+import { affixForms } from './normalize';
 import { typedOrApart } from './joinedNames';
-import { findText, firstLevel, searchable, searchQuery, wordKeys, type WordKeys } from './searchText';
+import { findText, searchable, searchQuery, wordKeys, type Level, type SearchQuery, type WordKeys } from './searchText';
 
 export { searchable } from './searchText';
 
@@ -17,14 +18,28 @@ export function indexAyat(ayat: BranchAyah[]): IndexedAyah[] {
   });
 }
 
+const stem = (word: string) => affixForms(word)[0];
+
+const endsWhole = (word: WordKeys, { strict, loose }: SearchQuery, level: Level) => {
+  const [keys, asked] = level === 'strict' ? [[...word.strict, ...word.seat], strict] : [word.loose, loose];
+  return keys.some(key => stem(key) === stem(asked[asked.length - 1]));
+};
+
+function ayatWritten(ayat: IndexedAyah[], query: string): AyahHit[] {
+  const wanted = searchQuery(query);
+  const at = (level: Level) => ayat.flatMap(({ key, page, words, keys, owner }) => {
+    const found = findText(keys, wanted, level);
+    return found ? [{ hit: { key, page, words, from: owner[found.from], to: owner[found.to] }, whole: endsWhole(keys[found.to], wanted, level) }] : [];
+  });
+  const strict = at('strict');
+  if (strict.some(({ whole }) => whole) || wanted.loose.join('').length < 2) return strict.map(({ hit }) => hit);
+  const loose = at('loose').filter(({ whole }) => whole || !strict.length).map(({ hit }) => hit);
+  const shown = new Set(loose.map(({ key }) => key));
+  return [...loose, ...strict.map(({ hit }) => hit).filter(({ key }) => !shown.has(key))];
+}
+
 export function searchAyat(ayat: IndexedAyah[], query: string, limit = 30): AyahSearch {
   if (!searchable(query)) return { total: 0, hits: [] };
-  const hits = typedOrApart(query, typed => {
-    const wanted = searchQuery(typed);
-    return firstLevel(wanted, level => ayat.flatMap(({ key, page, words, keys, owner }) => {
-      const found = findText(keys, wanted, level);
-      return found ? [{ key, page, words, from: owner[found.from], to: owner[found.to] }] : [];
-    }));
-  });
+  const hits = typedOrApart(query, typed => ayatWritten(ayat, typed));
   return { total: hits.length, hits: hits.slice(0, limit) };
 }

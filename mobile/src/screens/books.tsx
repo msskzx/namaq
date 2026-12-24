@@ -2,9 +2,9 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { Check, Pencil } from 'lucide-react-native';
-import { APP_BOOKS } from '@shared/books';
+import { APP_BOOKS, type Book } from '@shared/books';
 import { BOOK_COVERS } from '@shared/covers';
-import { holdsTerms } from '@shared/quran/searchAll';
+import { nameSearch } from '@shared/search/names';
 import Empty from '@/ui/Empty';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -17,6 +17,9 @@ import { BookCard, Shelf, TUHFA, kindTitle } from '@/components/BookShelf';
 
 const WORD_LABELS = 'irab-words';
 
+const booksNamed = nameSearch<Book>(book => [book.title, book.by, kindTitle(book)]);
+const tuhfaNamed = nameSearch<typeof TUHFA>(({ title, by, kind }) => [title, by, kind]);
+
 export default function LibraryScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
@@ -26,9 +29,8 @@ export default function LibraryScreen() {
   useBooks();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [query, setQuery] = useState('');
-  const held = (book: { title: string; by: string; kind: string }) => !query.trim() || holdsTerms(`${book.title} ${book.by} ${book.kind}`, query);
-  const shown = APP_BOOKS.filter(book => (editing || (book.id !== WORD_LABELS && !(book.builtIn && bookState(book.id) === 'off'))) && held({ ...book, kind: kindTitle(book) }));
-  const tuhfa = held(TUHFA);
+  const shown = booksNamed(APP_BOOKS.filter(book => editing || (book.id !== WORD_LABELS && !(book.builtIn && bookState(book.id) === 'off'))), query);
+  const tuhfa = tuhfaNamed([TUHFA], query).length > 0;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في المكتبة', label: 'ابحث في المكتبة' }}>

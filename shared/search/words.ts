@@ -1,4 +1,4 @@
-import { namesApart, waysWritten } from '../quran/joinedNames';
+import { declinedNames, nameForms, namesApart, waysWritten } from '../quran/joinedNames';
 import { printedLetters, printedWords, type PrintedLetter, type PrintedWord } from '../quran/normalize';
 
 const WAITS = /^(?:\p{L}|ال)$/u;
@@ -69,7 +69,8 @@ export type AskedForm = { form: string; begun: boolean };
 export type AskedWord = { word: string; forms: AskedForm[]; apart: string[]; begun: boolean };
 
 export function askedForms({ word, printed }: Pick<PrintedWord, 'word' | 'printed'>, begun: boolean): AskedForm[] {
-  return [{ form: word, begun }, ...bareForms(word, printed).map(form => ({ form, begun: begun && form.length >= SHORTEST_BEGUN_FORM }))];
+  const also = begun ? [] : nameForms(word).filter(form => form !== word).map(form => ({ form, begun }));
+  return [{ form: word, begun }, ...also, ...bareForms(word, printed).map(form => ({ form, begun: begun && form.length >= SHORTEST_BEGUN_FORM }))];
 }
 
 function bareForms(word: string, printed: string): string[] {
@@ -92,7 +93,8 @@ export function askedWords(query: string): AskedWord[] {
 
 export const typedWays = (asked: AskedWord[]) => {
   const typed = asked.map(({ word }) => word).join(' ');
-  return [typed, namesApart(typed)].filter(way => way !== null);
+  const ways = [typed, namesApart(typed)].filter(way => way !== null);
+  return [...new Set([...ways, ...ways.flatMap(declinedNames)])];
 };
 
 function runsOf(words: PrintedWord[], way: string, begun: boolean): PrintedWord[] {

@@ -2,7 +2,7 @@ import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from '
 import { useLocalSearchParams } from 'expo-router';
 import { FlatList, View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { holdsTerms } from '@shared/quran/searchAll';
+import { searchSurahs, westernDigits } from '@shared/quran/surahSearch';
 import Empty from '@/ui/Empty';
 import { ORDER_JUZ, orderInJuz, toggledJuz } from '@shared/quran/surahOrder';
 import HelpSheet from '@/components/HelpSheet';
@@ -38,8 +38,8 @@ export default function OrderScreen() {
   const shown = useMemo(() => {
     const inJuz = orderInJuz(orderSurahList(), juz);
     if (!typed) return inJuz;
-    const number = Number(typed.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)));
-    return inJuz.filter(s => (Number.isInteger(number) ? s.surah === number : holdsTerms(s.name, typed)));
+    const number = Number(westernDigits(typed));
+    return Number.isInteger(number) ? inJuz.filter(s => s.surah === number) : searchSurahs(inJuz.map(shown => ({ number: shown.surah, name: shown.name, shown })), typed).map(({ shown }) => shown);
   }, [juz, typed]);
   const pick = (value: number | null) => { setJuz(value === null ? [] : toggledJuz(juz, value)); scroll.current?.scrollToOffset({ offset: 0, animated: false }); };
   const chip = (label: string, value: number | null) => <Chip key={label} label={label} on={value === null ? !juz.length : juz.includes(value)} onPress={() => pick(value)} palette={palette} />;

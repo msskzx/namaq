@@ -5,11 +5,10 @@ import Svg, { Circle } from 'react-native-svg';
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { atlasStops, atStop, battlesAt, stopBattles, rulerMarks, screenBox, stopPins, type AtlasStop } from '@shared/battles/atlas';
 import { dotKind, yearTitle, type DotKind } from '@shared/battles/timeline';
-import { courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
+import { battlesInPlace, courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
 import { homeView, squeezeOf, worldOf } from '@shared/battles/map';
 import { yearPlaceSources } from '@shared/drawingCards';
 import { num } from '@shared/quran/arabicNumber';
-import { holdsTerms } from '@shared/quran/searchAll';
 import { Text } from '@/ui/Text';
 import TopBar, { FLOAT_DROP, TOP_BAR } from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
@@ -175,10 +174,8 @@ export default function AtlasScreen() {
   const unplaced = stop !== 'undated' && battles.every(battle => !battle.place);
   const matches = useMemo(() => searchBattles(BATTLES, query), [query]);
   const foundPlaces = useMemo(() => {
-    const typed = query.trim();
-    if (!typed) return [];
     const last = new Map<string, AppBattle>();
-    for (const battle of BATTLES) if (battle.place && holdsTerms(battle.place.name, typed)) last.set(battle.place.name, battle);
+    for (const battle of battlesInPlace(BATTLES, query)) if (battle.place) last.set(battle.place.name, battle);
     return [...last.values()];
   }, [query]);
   const foundYear = useMemo(() => {
