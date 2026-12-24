@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "8cbb066f3449218f3699cb3650ad06672edeb63f5ec7e017e03c2bcd4cd10536",
+    "dependenciesHash": "ed597aa76cc8018f1902d79d681a48ca21a6e036077a184a1d4c3e2427ce2c2b",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -72,7 +72,7 @@
       "scripts/graph/extraction": "5b476eede1daa7b3e4a522cab5e207f6dbc98b945119c3b4eedefde71be81175",
       "scripts/graph/resolution": "e7a0f66bdf10d987b4fa13bc4e9680b78ba970473cb608cf48433f35d5c6b914",
       "scripts/graph/writers": "bc6714f461f1e920214e789ca741230844aef2d7437e07f2eba8131d8275250d",
-      "scripts/app": "5587c9f6a9b4ac0515e2ace6b678f9898b9d2ca5a02cc460d7a3f219dd113e2f",
+      "scripts/app": "69adb37de093353f300fcb6a641b167d67fb8c7f0bcdfd2fcb6a36a690c31aae",
       "src/lib/model": "0f6e4786f2ef840c7d01b177c0e6b607d9606b840c7cc3b85c7e64e5944a8015",
       "src/lib/knowledge": "c03f5c7e71b78ac920be93d34261e871b002ce7898ef9b1ac5e053f8418ab74e"
     }
@@ -82,7 +82,7 @@
     "policy": "preview",
     "selection": "202f3a3eeb981d693b2945df295468e8ce0224d47a322fba6d50b33a59a2f805",
     "content": {
-      "schema": "d7b48434322c17dd962ced71577d1ce6fa6936132fb6ab141d326b0822d6069b",
+      "schema": "a55f54961179f6386b5bc453fefc8217e20a91978022e9b6fb6b1dd7adc24f1e",
       "tables": {
         "app_ayah": "a1bd353eb253ad196ec6ef879a97579d711d812d2f3643eded4baa65cfb8ffff",
         "app_biography": "e8d40b29d33ec582890d9fd8d4f3563d04f0ab46c8aaf50ab2bea170be3d3a59",
@@ -115,6 +115,25 @@
         "report_number": "8bc10cb0af90fb92468b7f11222acc7644a56ec1a336bf516e68c80bc38a822c",
         "route_search": "f98344f5a732ae1d9e4f1ab5567e91b588997df7874bc3ffe6f11c503c368711",
         "scene_excerpt": "7c118ff6385109c8895956c3ef3379c7364da4879e33198b834869a0e34b126a",
+        "search_ayah": "e815dbdbae414bf770276a7fd0b4969b05e78eafa2a39cd3558e467969cd783b",
+        "search_ayah_config": "756c92c2cdbdddc20ef0fe8713974731a08470d68ddf1bd4041a187aace0dbe6",
+        "search_ayah_data": "9ef49148c21842ce2670e0330251e2e0f944e4f470ec9f57642a93431ce55b61",
+        "search_ayah_docsize": "954a0cc42351b721b4870f216bae18d225b9182ef401852d1deb45b56c91d07b",
+        "search_ayah_idx": "2e17084346ae9b302209f8e80ff258193c10ddf27407f4a353296b4d68b75b74",
+        "search_ayah_item": "633d348c155b7fdeb876d009f1ba5b9f43376f5abd92a4ae9fe3e1262564348f",
+        "search_ayah_word": "0b3b9476a252a0c96d569d86beb2c3ed3d099d24b964e762cda3d5fc87dd8901",
+        "search_entry": "7f3e9dcd4f793fc5e7bf11fff8052ca5845e3ae368fc7611da711be767d9dba8",
+        "search_entry_config": "756c92c2cdbdddc20ef0fe8713974731a08470d68ddf1bd4041a187aace0dbe6",
+        "search_entry_data": "bec9ece2590f22e2d99bca0c527f93d68c2292e18ff234c354f7d2fe7f710e46",
+        "search_entry_docsize": "4b038d836257f3827738bf4571ea0f5c8ad21af77220e7c4cb344621a62a3cb0",
+        "search_entry_idx": "6817e2e811def5e8d2228c4616d6c6aa7a201d81aeed5d3632cefcb9662ec406",
+        "search_entry_item": "4272bc1ea2471a67baebfdc864af3e58a47b3bb70da559eaee39bbfe5b6a3514",
+        "search_hadith": "c49cca0acd492822f989e73244cbc8574a55bad56a45cf503a19368983783771",
+        "search_hadith_config": "756c92c2cdbdddc20ef0fe8713974731a08470d68ddf1bd4041a187aace0dbe6",
+        "search_hadith_data": "78df7451b598afca045062df4b2a75f5144245ba9a0df416f90bebdfd879dc7b",
+        "search_hadith_docsize": "7f170d0bce210bf6d37c9963cef1ff5868fd7a796bb8684988441b1562f3aebb",
+        "search_hadith_idx": "36a517c1641c434cc6cfce51a568de50cabd7b7307cec8fa8d33743d1364b77d",
+        "search_hadith_item": "88693c752a4a9442f51b1d4afeae94237d1e4bd3780d950ff8c7eda85e7fc18b",
         "siyar_quote": "9149ffc93191937507b90325ce879b328eedffc97ea0d4f7fb6fd187c4bebec4",
         "source_data": "73a2a4569a9db773cc3a998bc61bb0f65d8e2905831c0599f9f5317450721232",
         "story": "77aaddd7aa5f91833b20d7a1d121ba92336c9f78d8d989f3761afcd6593df098"

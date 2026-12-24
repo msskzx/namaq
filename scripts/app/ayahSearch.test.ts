@@ -11,14 +11,17 @@ it('keeps surah filters and rejects a misdirected ayah even when row counts matc
     db.exec(`CREATE TABLE ayah(address TEXT PRIMARY KEY, surah INTEGER);
       INSERT INTO ayah VALUES ('1:2', 1), ('6:1', 6)`);
     writeAyahSearch(db, [
-      { key: '1:2', words: ['الحمد', 'لله', 'رب', 'العالمين'] },
-      { key: '6:1', words: ['الحمد', 'لله', 'الذي', 'خلق'] },
+      { key: '1:2', words: ['كلمة', 'مشتركة', 'أولى'] },
+      { key: '6:1', words: ['كلمة', 'مشتركة', 'ثانية'] },
     ]);
     verifyAyahSearch(db);
-    const [group] = await search(nodeGraphDb(db), 'ayah', { query: 'الحمد لله', parent: '6', limit: 5 });
+    const [group] = await search(nodeGraphDb(db), 'ayah', { query: 'كلمة مشتركة', parent: '6', limit: 5 });
     expect(group.hits.map(hit => hit.ref)).toEqual(['6:1']);
     db.exec("UPDATE search_ayah_item SET parent = '1' WHERE ref = '6:1'");
     expect(() => verifyAyahSearch(db)).toThrow('6:1');
+    db.exec(`UPDATE search_ayah_item SET parent = '6' WHERE ref = '6:1';
+      INSERT INTO search_ayah(search_ayah) VALUES ('delete-all')`);
+    expect(() => verifyAyahSearch(db)).toThrow('Missing ayah');
   } finally {
     db.close();
   }
