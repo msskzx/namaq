@@ -368,7 +368,7 @@ test('the person page jumps to a section from its chips and opens his virtues on
   await open(page, '/person?slug=abu-bakr-as-siddiq');
   const sections = page.getByRole('toolbar', { name: 'أقسام الصفحة' });
   await sections.getByRole('button', { name: 'صلاته', exact: true }).click();
-  await expect(page.getByText('٥ · صلاته', { exact: true })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'صلاته', exact: true })).toBeInViewport();
   await page.getByRole('button', { name: 'افتح مناقبه' }).click();
   await expect(page).toHaveURL(/\/virtues\?slug=abu-bakr-as-siddiq$/);
   await expect(page.getByRole('heading', { name: 'مناقب أبي بكر الصديق' })).toBeVisible();
@@ -378,7 +378,7 @@ test('the person page jumps to a section from its chips and opens his virtues on
 // with «أضف», never the people list or the keyboard by itself.
 test('his life holds his stories in their years and opens his own life page', async ({ page }) => {
   await open(page, '/person?slug=abu-bakr-as-siddiq');
-  await expect(page.getByText(/^\S+ · قصصه$/)).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'قصصه', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'السنة ٦', exact: true }).click();
   await expect(page.getByRole('link', { name: /صلح الحديبية/ })).toBeVisible();
   await page.getByRole('button', { name: 'افتح حياته' }).click();
