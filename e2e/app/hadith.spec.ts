@@ -127,12 +127,12 @@ test('the library opens from home and goes back to it', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'مدونتي', exact: true })).toBeVisible();
 });
 
-test('the bar is Quran, hadith, home, tarajim and quizzes, and the mushaf opens from the Quran hub with the Quran button lit', async ({ page }) => {
+test('the bar is Quran, hadith, home, tarajim and scenes, and the mushaf opens from the Quran hub with the Quran button lit', async ({ page }) => {
   await open(page, '/');
   // Polled: under a full run the bar may not have drawn all its tabs when the page first answers.
   const bar = tab(page, 'الرئيسية').locator('..');
   await expect.poll(() => bar.getByRole('tab').evaluateAll(tabs => tabs.map(item => item.getAttribute('aria-label'))))
-    .toEqual(['القرآن', 'الحديث', 'الرئيسية', 'التراجم', 'الاختبارات']);
+    .toEqual(['القرآن', 'الحديث', 'الرئيسية', 'التراجم', 'المشاهد']);
   await tab(page, 'التراجم').click();
   await expect(page.getByRole('textbox', { name: 'ابحث في التراجم' }).filter({ visible: true })).toBeVisible();
   await tab(page, 'القرآن').click();

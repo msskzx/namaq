@@ -24,6 +24,19 @@ for (const [name, field, typed, found] of [
   });
 }
 
+// Owner, 2026-12-24: the scenes page keeps its design and gains only a search and a filter.
+test('the scenes tab searches and filters together', async ({ page }) => {
+  await open(page, '/');
+  await tab(page, 'المشاهد').click();
+  const scenes = page.getByRole('link', { name: /^افتح مشهد/ });
+  await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('بحر لجي');
+  await expect(scenes).toHaveCount(1);
+  await page.getByRole('radio', { name: 'الأعلام' }).click();
+  await expect(scenes).toHaveCount(0);
+  await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('');
+  await expect(scenes.first()).toBeVisible();
+});
+
 // The Quran tab's search finds its tools by name (owner, 2026-11-23: find a science without opening every page), the
 // alif, hamza and ta marbuta forms forgiven, and the tools not named so leave the page.
 test('the Quran tab finds a tool by its name', async ({ page }) => {

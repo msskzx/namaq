@@ -1,0 +1,37 @@
+import { once } from '@shared/once';
+import { DARK_SEA_KEY, darkSeaTitle } from '@shared/quran/scenes/darkSea';
+import { RAHMAN_KEY, RAHMAN_NAME } from '@shared/quran/scenes/rahman';
+import { plainSpelling } from '@shared/quran/searchText';
+import { CALIPHS, caliphOf } from '@shared/scenes/caliphs';
+import { DRAWN_SCENES, drawnName, pageKeys } from '@shared/scenes/drawn';
+import { UMAR_KEY, UMAR_NAME } from '@shared/scenes/umar';
+import { nameSearch } from '@shared/search/names';
+import { ayahOf, surahNames } from './branches';
+import { allScenes } from './links';
+
+type NamedScene = { id: string; name: string; text: string };
+
+const wordsOf = (keys: string[]) => keys.flatMap(key => ayahOf(key)?.words ?? []).map(plainSpelling).join(' ');
+
+const namedScenes = once((): NamedScene[] => [
+  { id: DARK_SEA_KEY, name: darkSeaTitle(surahNames[Number(DARK_SEA_KEY.split(':')[0])]), text: wordsOf([DARK_SEA_KEY]) },
+  { id: RAHMAN_KEY, name: RAHMAN_NAME, text: RAHMAN_NAME },
+  { id: UMAR_KEY, name: UMAR_NAME, text: UMAR_NAME },
+  ...CALIPHS.map(({ key, name, about }) => ({ id: key, name, text: `${name} ${about}` })),
+  ...DRAWN_SCENES.map(scene => ({ id: scene.id, name: drawnName(scene), text: wordsOf([...new Set(scene.pages.flatMap(page => pageKeys(scene, page)))]) })),
+]);
+
+const scenesNamed = nameSearch<NamedScene>(({ name, text }) => [`مشهد ${name}`, 'مشاهد', text]);
+
+export const scenesFound = (typed: string) => scenesNamed(namedScenes(), typed);
+
+const SECTIONS = [{ id: 'quran', name: 'القرآن' }, { id: 'hadith', name: 'الحديث والسيرة' }, { id: 'people', name: 'الأعلام' }] as const;
+export type SceneSection = (typeof SECTIONS)[number]['id'];
+
+const sections = once(() => new Map(allScenes().map(({ id, links }): [string, SceneSection] =>
+  [id, id === UMAR_KEY || caliphOf(id) ? 'people' : links[0] && !('ayah' in links[0]) ? 'hadith' : 'quran'])));
+
+export const heldSections = once(() => SECTIONS.filter(({ id }) => [...sections().values()].includes(id)));
+
+export const shownScenes = (query: string, section?: SceneSection): string[] =>
+  (query.trim() ? scenesFound(query) : allScenes()).map(({ id }) => id).filter(id => !section || sections().get(id) === section);

@@ -1,6 +1,6 @@
 # المعجم
 
-`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/lexicon.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/lexicon.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

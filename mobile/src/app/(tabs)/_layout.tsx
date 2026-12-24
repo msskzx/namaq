@@ -36,6 +36,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="(home)" />
         <Tabs.Screen name="(read)" />
         <Tabs.Screen name="(quizzes)" />
+        <Tabs.Screen name="(scenes)" />
         <Tabs.Screen name="(hadith)" />
         <Tabs.Screen name="(tarajim)" />
         <Tabs.Screen name="(library)" />

@@ -1,6 +1,6 @@
 # حديث الأربعين
 
-`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-forty.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-forty.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

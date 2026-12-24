@@ -1,6 +1,6 @@
 # حديث الصحيح
 
-`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-sahih.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-sahih.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -35,7 +35,7 @@ flowchart RL
 - [القصة](story.md)
 - [قصة النبي](prophets-slug.md)
 - [صفحة الآية](ayah.md)
-- [مشاهد](scenes.md)
+- [المشاهد](scenes.md)
 - [المشهد](scene.md)
 - [المناقب](virtues.md)
 - [الحديث](hadith.md)

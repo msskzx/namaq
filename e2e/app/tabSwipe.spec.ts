@@ -20,9 +20,9 @@ test('a sideways swipe on a first page moves along the bar, and stops at its end
   await expect(page).toHaveURL(/\/tarajim$/);
   await lit('التراجم');
   await drag(page, 1);
-  await expect(page).toHaveURL(/\/quizzes$/);
+  await expect(page).toHaveURL(/\/scenes$/);
   await drag(page, 1);
-  await expect(page).toHaveURL(/\/quizzes$/);
+  await expect(page).toHaveURL(/\/scenes$/);
   for (const path of ['/tarajim', '/', '/hadith', '/quran']) {
     await drag(page, -1);
     await expect(page).toHaveURL(new RegExp(`${path}$`));
