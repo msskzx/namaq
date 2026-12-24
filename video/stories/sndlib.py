@@ -41,6 +41,24 @@ class Snd:
         for c in (0, 1):
             s.o[:, c] += s.band(lo, hi) * e * s.slow(per, a) * g
 
+    def over(s, first, after, level=1):
+        end = s.P[after] if after < len(s.P) else s.T
+        return [(0, 0 if first else level), (s.P[first] - 0.3, 0 if first else level), (s.P[first] + 0.5, level), (end - 0.5, level), (end + 0.3, 0), (s.T, 0)]
+
+    def wind(s, first, after, low, high, gain):
+        s.bed(low, high, s.over(first, after), gain, 5.7, 0.6)
+
+    def crackle(s, first, after, rate=0.22, gain=0.09):
+        end = s.P[after] if after < len(s.P) else s.T
+        t = s.P[first] + 0.5
+        while t < end - 0.5:
+            s.hit(t, float(s.r.uniform(0.2, 1)) * gain, float(s.r.uniform(700, 2100)), parts=((1, 0.3, 160),), nz=1, nd=320, L=0.08, pan=(float(s.r.uniform(0.5, 1)), float(s.r.uniform(0.5, 1))))
+            t += float(s.r.exponential(rate)) + 0.03
+
+    def creak(s, at, length=1.6, gain=0.05):
+        for i in range(int(length / 0.1)):
+            s.hit(at + i * 0.1, gain, float(s.r.uniform(150, 230)), parts=((1, 1, 26), (3.1, 0.6, 40)), nz=0.4, nd=90, L=0.2)
+
     def hit(s, at, g, f0, parts=((1, 1, 38), (2.3, 0.5, 60), (3.9, 0.3, 95)), nz=0.7, nd=260, L=0.6, pan=(1, 0.85)):
         k = np.arange(int(s.sr * L)) / s.sr
         y = (

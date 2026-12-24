@@ -1,7 +1,7 @@
 import { HEIGHT, lerp, seeded, type Frame, type Pen, type Rgb } from './pen';
-import { overPages, since, startsOf, type Shot } from './shots';
+import { overPages, since, startsOf } from './shots';
+import { onBlack, still, stillPages, strip, VOID } from './strip';
 
-const VOID: Rgb = [6, 7, 10];
 const EMBER: Rgb = [234, 44, 21];
 const PALE: Rgb = [255, 243, 214];
 const GLOW: Rgb = [255, 110, 70];
@@ -24,11 +24,6 @@ const COATS: { colour: Rgb; x: number; wide: number; high: number; lean: number 
 ];
 const flung = seeded(81);
 const SPARKS = Array.from({ length: 46 }, () => ({ x: (flung() - 0.4) * 520, late: flung(), life: 1.4 + flung() * 2.2, high: 420 + flung() * 520, long: 8 + flung() * 26, bold: 2 + flung() * 5, pale: flung() < 0.25 }));
-
-function onBlack(pen: Pen) {
-  'worklet';
-  pen.shade(0, HEIGHT, VOID, VOID, 1, 1);
-}
 
 function fire(pen: Pen, clock: number, wind: number) {
   'worklet';
@@ -79,12 +74,6 @@ const door: Frame = (pen, { grown }) => {
   pen.layer('edges');
 };
 
-const still: Frame = pen => {
-  'worklet';
-  onBlack(pen);
-  pen.layer('still');
-};
-
 const promise: Frame = pen => {
   'worklet';
   onBlack(pen);
@@ -92,23 +81,19 @@ const promise: Frame = pen => {
   pen.shade(0, HEIGHT, NIGHT, NIGHT, 0.1, 0.1);
 };
 
-const STILL = 3;
-const pages = (count: number) => Array.from({ length: count }, () => STILL);
-const strip = (shots: Shot[]): Shot[] => shots.map(shot => ({ ...shot, below: true }));
-
 export const salmanShots = strip([
-  ...overPages(0, hall, ['hall'], pages(3)),
-  ...overPages(1, still, ['estate'], pages(2)),
-  ...overPages(2, still, ['church'], pages(3)),
-  ...overPages(0, hall, ['hall'], pages(2)),
+  ...overPages(0, hall, ['hall'], stillPages(3)),
+  ...overPages(1, still, ['estate'], stillPages(2)),
+  ...overPages(2, still, ['church'], stillPages(3)),
+  ...overPages(0, hall, ['hall'], stillPages(2)),
   ...overPages(3, door, ['door'], DOOR_LENGTHS),
-  ...overPages(4, still, ['sham'], pages(1)),
-  ...overPages(5, still, ['vault'], pages(3)),
-  ...overPages(6, still, ['lamp'], pages(3)),
-  ...overPages(7, still, ['mosul'], pages(2)),
-  ...overPages(8, still, ['nasibin'], pages(1)),
-  ...overPages(9, still, ['ammuriyah'], pages(2)),
-  ...overPages(10, promise, ['promise'], pages(2)),
-  ...overPages(11, still, ['wadi'], pages(2)),
-  ...overPages(12, still, ['promise'], pages(1)),
+  ...overPages(4, still, ['sham'], stillPages(1)),
+  ...overPages(5, still, ['vault'], stillPages(3)),
+  ...overPages(6, still, ['lamp'], stillPages(3)),
+  ...overPages(7, still, ['mosul'], stillPages(2)),
+  ...overPages(8, still, ['nasibin'], stillPages(1)),
+  ...overPages(9, still, ['ammuriyah'], stillPages(2)),
+  ...overPages(10, promise, ['promise'], stillPages(2)),
+  ...overPages(11, still, ['wadi'], stillPages(2)),
+  ...overPages(12, still, ['promise'], stillPages(1)),
 ]);

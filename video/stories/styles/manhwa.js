@@ -303,6 +303,194 @@ const manhwa = (() => {
     }
     for (let i = 0; i < 5; i++) frond(0.35 + i * 0.6 + rr(-0.1, 0.1), reach() * 0.5, dark, mid);
   };
+  const air = (y1, ramped, { s = 3, from = 0.1, to = 0.9, cloud = 0.4, sun = [540, 0], n = 7, across = 260, tall = 64 } = {}) =>
+    field(0, y1, (a, y) => {
+      const w = fbm(a / 300, y / 140, s, 3),
+        c = fbm(a / across + w * 2, y / tall + w, s + 9, 5);
+      return ramped(stepped(cl(from + (y / y1) * (to - from) + (smooth(0.48, 0.56, c) - 0.4) * cloud - Math.pow((a - sun[0]) / 540, 2) * sun[1] + (w - 0.5) * sun[1]), n));
+    });
+  const curve = (points, steps = 14) =>
+    points.slice(1).flatMap((b, i) => {
+      const a = points[i],
+        z = points[i - 1] ?? a,
+        c = points[i + 2] ?? b;
+      return Array.from({ length: steps }, (_, k) => {
+        const t = k / steps;
+        return [0, 1].map((n) => 0.5 * (2 * a[n] + (b[n] - z[n]) * t + (2 * z[n] - 5 * a[n] + 4 * b[n] - c[n]) * t * t + (3 * a[n] - z[n] - 3 * b[n] + c[n]) * t * t * t));
+      });
+    });
+  const courses = (x0, x1, y0, y1, high, wide, colour, gaps = 0.3) => {
+    for (let y = y0, row = 0; y < y1; y += high, row++)
+      for (let a = x0 - (row % 2) * wide * 0.5; a < x1; a += wide) {
+        if (R() < gaps) continue;
+        const c = colour(a + wide / 2, y);
+        pen(a + rr(-5, 5), y + rr(-3, 3), a + wide + rr(-6, 6), y + rr(-4, 4), rr(1.4, 3.4), c, rr(-3, 3));
+        if (R() < 0.7) pen(a, y, a + rr(-4, 4), y + high, rr(1.2, 3), c);
+      }
+  };
+  const house = ([a, y, w, h, d], { front, top, side, line, rim, court, lean = 0, holes = true, door = false }, s) => {
+    seed(s);
+    const face = [[a, y], [a, y - h], [a + w, y - h], [a + w, y]],
+      roof = [[a, y - h], [a - lean, y - h - d], [a + w - lean, y - h - d], [a + w, y - h]],
+      inward = lean < 0 ? a + w : a;
+    poly(face, front);
+    poly(roof, top);
+    if (Math.abs(lean) > 14) poly([[inward, y], [inward, y - h], [inward - lean, y - h - d], [inward - lean, y - d]], side);
+    poly([[a + w * 0.08, y - h - d * 0.12], [a + w * 0.08 - lean * 0.8, y - h - d * 0.86], [a + w * 0.92 - lean * 0.8, y - h - d * 0.86], [a + w * 0.92, y - h - d * 0.12]], court);
+    hatch(roof, 0.05, 11, 60, 2, line, 0.55, 0.4);
+    hatch(face, 1.5, 12, 36, 2.2, line, 0.6, 0.45);
+    if (door) {
+      const p = a + w * rr(0.2, 0.7);
+      poly([[p, y], [p, y - h * 0.62], [p + w * 0.17, y - h * 0.62], [p + w * 0.17, y]], line);
+    }
+    if (holes)
+      for (let i = 0; i < 2; i++) {
+        const p = a + w * rr(0.12, 0.8);
+        poly([[p, y - h * 0.8], [p + w * 0.09, y - h * 0.8], [p + w * 0.09, y - h * 0.62], [p, y - h * 0.62]], line);
+      }
+    ink([...face, face[0]], Math.min(4.5, w * 0.05), line);
+    ink([...roof, roof[0]], Math.min(4, w * 0.045), line);
+    pen(a - lean, y - h - d, a + w - lean, y - h - d, 2.4, rim);
+  };
+  const alley = ({ at: [vx, vy], far, up, down, sky, wall, ground, lit, line, high = 0.3, dark = 0.24, bright = 0.8, s = 6 }) => {
+    const deep = (a) => Math.abs(a - vx),
+      floor = (k) => vy + k * down,
+      top = (k) => vy - k * up,
+      facing = (a, y) => lit(a < vx ? -1 : 1, (y - vy) / Math.max(far, deep(a)), far / Math.max(far, deep(a)));
+    field(0, TALL, (a, y) => {
+      const k = Math.max(far, deep(a)),
+        h = (y - vy) / k,
+        z = 260 / k;
+      if (y < top(k) + (fbm(a / 24, 1, s, 3) - 0.5) * 16) return sky(a, y);
+      if (y > floor(k)) {
+        const q = (y - vy) / down,
+          u = (a - vx) / q;
+        return ground(stepped(cl((lit(0, u, far / q) ? 0.74 : 0.3) + (fbm(u * 3, 900 / q, s + 20, 4) - 0.5) * 0.5), 6));
+      }
+      const n = fbm(z * 5 + (a < vx ? 0 : 30), h * 4, s, 5) - 0.5;
+      return wall(stepped(cl((facing(a, y) ? bright : dark) + n * 0.36 + (fbm(a / 13, y / 13, 9, 3) - 0.5) * 0.09), 6));
+    });
+    seed(s + 40);
+    const wide = Math.max(vx, W - vx) + 40;
+    for (const side of [-1, 1])
+      for (let h = -up; h < down; h += high)
+        for (let k = far; k < wide; ) {
+          const next = k * rr(1.14, 1.3);
+          const c = facing(vx + side * k, vy + h * k) ? line[1] : line[0];
+          if (R() > 0.24) pen(vx + side * k, vy + h * k, vx + side * next, vy + h * next, (1 + k / 170) * rr(0.6, 1.2), c, rr(-2, 2));
+          if (R() > 0.3) pen(vx + side * k, vy + h * k, vx + side * k, vy + Math.min(down, h + high) * k, (1 + k / 170) * rr(0.6, 1.2), c);
+          k = next;
+        }
+    for (const side of [-1, 1]) {
+      ink([[vx + side * far, floor(far)], [vx + side * wide, floor(wide)]], 6, line[0]);
+      ink([[vx + side * far, top(far)], [vx + side * wide, top(wide)]], 6, line[0]);
+      ink([[vx + side * far, floor(far)], [vx + side * far, top(far)]], 5, line[0]);
+    }
+    return (side, k, h) => [vx + side * k, vy + h * k];
+  };
+  const land = ({ from, to = TALL, mid, half, left, right, bed, crease = 0.7, dim = 0.3, s = 51 }) => {
+    const deep = to - from;
+    field(from, to, (a, y) => {
+      const k = (y - from) / deep,
+        m = mid(k),
+        h = half(k),
+        up = Math.abs(a - m) - h,
+        n = fbm(a / (60 + k * 260) + 4, (y - up * 0.35) / (16 + k * 60), s, 5) - 0.5;
+      if (up < 0) return bed(stepped(cl(0.75 - k * 0.35 + (fbm(a / 60, y / 9, 7, 4) - 0.5) * 0.9), 5));
+      const fold = fbm((up + y * 0.4) / 120, (y - up * 0.6) / 200, s + 36, 4) - 0.5,
+        t = stepped(cl(0.7 - k * dim + n * 0.6 + fold * crease - (up < 14 + k * 26 ? 0.3 : 0)), 6);
+      return a < m ? left(t) : right(t);
+    });
+    return (k) => from + k * deep;
+  };
+  const stones = (n, place, big, [dark, light, line]) => {
+    for (let i = 0; i < n; i++) {
+      const [a, y, k] = place((i + R()) / n),
+        r = big(k) * rr(0.5, 1.2);
+      const p = [[a - r, y], [a - r * 0.7, y - r * 0.6], [a - r * 0.1, y - r * 0.95], [a + r * 0.7, y - r * 0.5], [a + r, y]];
+      poly(p, dark);
+      poly([[a - r * 0.1, y - r * 0.95], [a + r * 0.7, y - r * 0.5], [a + r, y], [a + r * 0.2, y - r * 0.2]], light);
+      ink([...p, p[0]], 1.4 + k * 3, line);
+    }
+  };
+  const acacia = (a, y, h, s, [deep, mid, dark, lit, pale, line]) => {
+    seed(s);
+    for (const [dx, dy, w] of [[-0.42, -0.86, 0.022], [0.1, -0.98, 0.026], [0.44, -0.82, 0.02]]) pen(a + h * dx, y + h * dy, a + h * 0.01, y - h * 0.3, h * w, line, h * dx * 0.12);
+    poly([[a - h * 0.022, y - h * 0.42], [a + h * 0.03, y - h * 0.42], [a + h * 0.035, y], [a + h * 0.07, y + h * 0.03], [a - h * 0.07, y + h * 0.03], [a - h * 0.03, y]], line);
+    pen(a - h * 0.008, y - h * 0.4, a - h * 0.012, y, h * 0.008, lit);
+    for (const [dx, dy, rw, rh] of [[0.42, 0.86, 0.4, 0.13], [-0.42, 0.9, 0.38, 0.13], [0.04, 1.03, 0.5, 0.17]]) {
+      const cx = a + h * dx,
+        cy = y - h * dy,
+        rx = h * rw,
+        ry = h * rh,
+        p = [];
+      for (let i = 0; i < 30; i++) {
+        const t = (i / 30) * TAU,
+          r = rr(0.86, 1.1);
+        p.push([cx + Math.cos(t) * rx * r, cy + Math.sin(t) * ry * r * (Math.sin(t) > 0 ? 0.6 : 1)]);
+      }
+      poly(p, deep);
+      dabs(p, h * 0.7, [mid, dark, mid], h * 0.13, 0.9, 0.2);
+      dabs(p.map(([q, v]) => [q - rx * 0.06, cy + (v - cy) * 0.6 - ry * 0.3]), h * 0.5, [lit, lit, pale], h * 0.1, 0.9, 0.1);
+      ink([...p, p[0]], Math.max(1.5, h * 0.012), line);
+    }
+  };
+  const spear = (x0, y0, x1, y1, w, [dark, lit, blade]) => {
+    const l = Math.hypot(x1 - x0, y1 - y0),
+      ux = (x1 - x0) / l,
+      uy = (y1 - y0) / l,
+      q = (t, off) => [x0 + ux * t - uy * off, y0 + uy * t + ux * off];
+    poly([q(0, -w), q(l, -w * 0.7), q(l, w * 0.7), q(0, w)], dark);
+    poly([q(0, -w), q(l, -w * 0.7), q(l, -w * 0.1), q(0, -w * 0.2)], lit);
+    poly([q(l - 6, -w * 1.1), q(l + w * 5, -w * 2.6), q(l + w * 17, 0), q(l + w * 5, w * 2.6), q(l - 6, w * 1.1)], dark);
+    poly([q(l, -w * 0.6), q(l + w * 5, -w * 1.9), q(l + w * 15, 0), q(l, 0)], blade);
+    for (let i = 0; i < 4; i++) pen(...q(l - 14 - i * 9, -w * 1.4), ...q(l - 10 - i * 9, w * 1.4), 5, dark);
+  };
+  const lamp = (a, y, k, [dark, mid]) => {
+    poly([[a - 56 * k, y - 34 * k], [a + 58 * k, y - 38 * k], [a + 34 * k, y], [a - 34 * k, y]], dark);
+    poly([[a - 42 * k, y - 28 * k], [a + 40 * k, y - 30 * k], [a + 24 * k, y - 8 * k], [a - 28 * k, y - 8 * k]], mid);
+  };
+  const flame = (a, y, k, coats) => {
+    coats.forEach((c, i) => {
+      const q = k * [1.12, 1, 0.72, 0.42][i];
+      X.fillStyle = c;
+      X.beginPath();
+      X.moveTo(a, y);
+      X.bezierCurveTo(a - 34 * q, y - 6 - 30 * q, a - 8 * k, y - 64 * q, a - 4 * k, y - 122 * q);
+      X.bezierCurveTo(a + 12 * k, y - 74 * q, a + 36 * q, y - 8 - 36 * q, a, y);
+      X.fill();
+    });
+  };
+  const jar = (a, y, r, clay, light, line) => {
+    const side = curve([[0.4, -1.75], [0.62, -1.55], [1, -0.95], [0.86, -0.35], [0.5, 0], [0.4, 0]], 6),
+      p = [...side.map(([u, v]) => [a + u * r, y + v * r]), ...side.map(([u, v]) => [a - u * r, y + v * r]).reverse()];
+    poly(p, clay);
+    inside(p, () => {
+      poly([[a - r, y - r * 1.8], [a - r * 0.2, y - r * 1.8], [a - r * 0.45, y], [a - r, y]], light);
+      hatch(p, 1.3, 11, 40, 3, line, 0.7, 0.5);
+    });
+    ink(p.filter((_, i) => i % 5 === 0), 6, line);
+    oval(a, y - r * 1.75, r * 0.42, r * 0.13, line);
+  };
+  const tent = (a, y, w, h, s, { cloth, lit, dark, line, inner, rim }) => {
+    seed(s);
+    const top = [[0, 0.1], [0.12, 0.62], [0.24, 0.9], [0.37, 0.72], [0.5, 1], [0.63, 0.72], [0.76, 0.92], [0.88, 0.6], [1, 0.1]].map(([u, v]) => [a + u * w, y - v * h]),
+      p = [...top, [a + w, y], [a, y]];
+    for (const [u, v, o] of [[0.12, 0.62, -0.16], [0.24, 0.9, -0.1], [0.76, 0.92, 0.1], [0.88, 0.6, 0.16]]) pen(a + u * w, y - v * h, a + (u + o * 1.7) * w, y + h * 0.1, Math.max(1.4, w * 0.004), line);
+    poly(p, cloth);
+    inside(p, () => {
+      for (let i = 1; i < top.length - 1; i++) poly([top[i], [top[i][0] + w * 0.075, y - h * 0.3], [top[i][0] + w * 0.05, y], [top[i][0] - w * 0.02, y]], i % 2 ? dark : lit);
+      for (let i = 0; i < w / 5; i++) {
+        const q = a + rr(0, w);
+        pen(q, y - rr(0.3, 1) * h, q + rr(-0.03, 0.03) * w, y - rr(0, 0.3) * h, rr(1, 1 + w * 0.006), line);
+      }
+      poly([[a + w * 0.36, y], [a + w * 0.4, y - h * 0.5], [a + w * 0.6, y - h * 0.5], [a + w * 0.64, y]], inner);
+    });
+    ink(top, Math.max(1.6, w * 0.008), line);
+    ink([...top.slice(4, 8)], Math.max(1.2, w * 0.006), rim);
+    ink([[a, y], [a + w, y]], Math.max(1.6, w * 0.008), line);
+    ink([[a + w * 0.36, y], [a + w * 0.4, y - h * 0.5], [a + w * 0.6, y - h * 0.5], [a + w * 0.64, y]], Math.max(1.4, w * 0.006), line);
+  };
   const upon = (x, y, w, h, paint) => {
     const own = cv(w, h);
     X = own;
@@ -322,5 +510,11 @@ const manhwa = (() => {
     }),
     y: TOP,
   });
-  return { seed, R, rr, L, smooth, fbm, mixed, ramp, field, stepped, pen, path, poly, oval, ink, inside, hatch, dabs, glow, grain, torn, ridge, wall, palm, upon, panel, VOID, TOP, TALL };
+  const piece = (paint, scale = 0.85) => ({ ...upon(0, 0, W, TALL, paint), y: TOP, scale });
+  const tornEdges = ({ top = [70, 150], bottom = [1262, 1180], dust = 60 } = {}) => {
+    seed(dust);
+    torn(...top, 1);
+    torn(...bottom, -1, TALL);
+  };
+  return { seed, R, rr, L, smooth, fbm, mixed, ramp, field, stepped, pen, path, poly, oval, ink, inside, hatch, dabs, glow, grain, torn, ridge, wall, palm, air, curve, courses, house, alley, land, stones, acacia, spear, lamp, flame, jar, tent, upon, panel, piece, tornEdges, VOID, TOP, TALL };
 })();

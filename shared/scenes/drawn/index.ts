@@ -42,6 +42,10 @@ import ghayth from './ghayth.json';
 import river from './river.json';
 import sabeel from './sabeel.json';
 import salman from './salman.json';
+import jiwar from './jiwar.json';
+import sargh from './sargh.json';
+import haya from './haya.json';
+import tasbih from './tasbih.json';
 
 export type DrawnMeaning = { ayah: number; word: number; phrase: string; meaning: string };
 type Shown = { start: number; stop: number; darkInk: boolean; veil: number[] };
@@ -56,7 +60,7 @@ export type DrawnScene = AyatScene | BookScene;
 const SAHIH = { bukhari: { book: 'صحيح البخاري', author: 'البخاري' }, muslim: { book: 'صحيح مسلم', author: 'مسلم' } };
 
 export const AYAT_SCENES: AyatScene[] = [habbah, rabwah, falaq, fulk, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat];
-export const HADITH_SCENES = [dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh, citron, ship, ghayth, river, sabeel] as HadithScene[];
+export const HADITH_SCENES = [dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh, citron, ship, ghayth, river, sabeel, jiwar, sargh, haya, tasbih] as HadithScene[];
 export const BOOK_SCENES = [...HADITH_SCENES, salman as SiyarScene];
 export const DRAWN_SCENES: DrawnScene[] = [...BOOK_SCENES, ...AYAT_SCENES];
 export const ofBook = (scene: DrawnScene): scene is BookScene => 'book' in scene;
