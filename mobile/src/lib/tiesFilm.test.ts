@@ -71,6 +71,18 @@ describe('what a relations video draws', () => {
     expect(filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib', 'uthman-ibn-affan']).film!.band).toEqual(TIES_WHOLE);
   });
 
+  it('keeps every name and word off the buttons beside the lower half, on whichever side the phone\'s language puts them (owner, 2026-12-24)', () => {
+    const { band, steps } = filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'uthman-ibn-affan', 'ruqayyah-bint-muhammad', 'umm-kulthum-bint-muhammad']).film!;
+    const least = 2 * TIES_SIZES.pillSide;
+    for (const { view, place } of steps) {
+      for (const { x, y } of Object.values(place)) {
+        const row = view.y + (y + TIES_SIZES.pill / 2) * view.k > band.beside!.top ? band.beside! : band;
+        expect(view.x + (x - least) * view.k).toBeGreaterThanOrEqual(row.left);
+        expect(view.x + (x + least) * view.k).toBeLessThanOrEqual(row.right);
+      }
+    }
+  });
+
   it('refuses a drawing too tall to read in the whole frame, and films it once the people it added are hidden', () => {
     const family = [PROPHET, AISHA, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib', 'uthman-ibn-affan', ABU_BAKR, UMAR, 'al-hasan-ibn-ali', 'al-husayn-ibn-ali'];
     expect(filmed(family).film).toBeNull();
