@@ -30,6 +30,10 @@ const TOWER = Array.from({ length: 60 }, (_, i) => {
   const along = i / 60, high = Math.pow(blown(), 1.25);
   return { x: 1190 - along * 1010 + (blown() - 0.5) * 150, y: LOW + 60 - high * lerp(940, 190, Math.pow(along, 0.8)), late: blown(), size: 0.42 + Math.pow(blown(), 1.5) * 0.75, turn: blown() * Math.PI * 2, kind: blown() < 0.75 - high * 0.75 ? 2 : Math.floor(blown() * 2) };
 }).sort((a, b) => a.y - b.y);
+const BANK = Array.from({ length: 72 }, (_, i) => {
+  const aside = (i / 71) * 2 - 1, up = blown(), ridge = 0.62 + 0.24 * Math.sin(aside * 2.6 + 0.9) + 0.14 * Math.sin(aside * 7.4);
+  return { aside: aside + (blown() - 0.5) * 0.06, up: up * ridge, size: 0.36 + Math.pow(blown(), 1.5) * 0.62, turn: blown() * Math.PI * 2, kind: up < 0.3 ? 2 : Math.floor(blown() * 2) };
+}).sort((a, b) => b.up - a.up);
 const WAY = [[1240, 900], [980, 960], [690, 1150], [CAMP.x, CAMP.y]];
 const wayAt = (u: number) => {
   const [a, b, c, d] = WAY, v = 1 - u;
@@ -108,11 +112,13 @@ const dawn: Frame = (pen, { grown, clock, wind }) => {
   pen.layer('early');
   pen.layer('day', lit);
   pen.glow(540, 1230, 620, [SUNRISE, SUNRISE], [0.5 * lit, 0], [0, 1]);
-  for (let i = 0; i < 48; i++) {
-    const { aside, up, size, turn, kind } = GRAINS[i], wide = lerp(110, 600, near), lifted = 1 - Math.abs(aside) * 0.7;
-    const x = 540 + aside * wide + Math.sin(clock * 0.4 + turn) * 8 + wind * 120, y = lerp(1328, 1400, near) - up * lifted * lerp(34, 210, near) + Math.sin(clock * 0.6 + turn) * 5;
-    puff(pen, kind, x, y, size * lerp(0.18, 0.8, near) * (0.7 + lifted * 0.4), Math.sin(clock * 0.3 + turn) * 0.18, lerp(0.4, 1, lit));
-  }
+  pen.within(540, 1330, 1.7, 1, 0, () => {
+    for (const { aside, up, size, turn, kind } of BANK) {
+      const x = 540 + aside * lerp(70, 400, near) + Math.sin(clock * 0.4 + turn) * 5 + wind * 80;
+      const y = lerp(1326, 1408, near) - up * lerp(42, 250, near) + Math.sin(clock * 0.6 + turn) * 4;
+      puff(pen, kind, x, y, size * lerp(0.2, 0.9, near), Math.sin(clock * 0.3 + turn) * 0.12, lerp(0.4, 1, lit));
+    }
+  });
   pen.within(540, 1500, closer, closer, 0, () => {
     pen.layer('dim');
     pen.layer('lit', lit * 0.8);

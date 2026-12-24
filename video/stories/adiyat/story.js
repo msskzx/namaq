@@ -111,7 +111,7 @@ const puff = (R, sd, lit, dim, [lx, ly] = [-0.5, -0.72]) => {
 };
 const puffs = (R, sd, lit, dim, light) => ({ puff0: puff(R, sd, lit, dim, light), puff1: puff(R, sd + 1, lit, dim, light), puff2: puff(R, sd + 2, mix(lit, dim, 0.5), mix(dim, BOARD, 0.35), light) });
 const NIGHT = ['#b0a3ae', '#473f58'];
-const DAWNING = ['#f2b488', '#7a5c74'];
+const DAWNING = ['#eeb088', '#96696e'];
 const RISEN = ['#ffe2a8', '#a56f5a'];
 const tents = (x, a, b, s, sd, lit) => {
   const r = rng(sd),
