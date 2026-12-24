@@ -2814,7 +2814,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 44,
+  "line": 45,
   "owner": "LifePeople",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",
@@ -2827,7 +2827,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 68,
+  "line": 69,
   "owner": "ItemRow",
   "key": "onPress",
   "label": null,
@@ -2840,7 +2840,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 68,
+  "line": 69,
   "owner": "ItemRow",
   "key": "onPress",
   "label": null,
@@ -2853,7 +2853,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 85,
+  "line": 87,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2866,7 +2866,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 85,
+  "line": 87,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2879,7 +2879,20 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 85,
+  "line": 87,
+  "owner": "ChapterGroup",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "حياتهم جنبًا إلى جنب"
+  ]
+ },
+ {
+  "file": "mobile/src/components/LivesTogether.tsx",
+  "line": 87,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2892,7 +2905,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 85,
+  "line": 87,
   "owner": "ChapterGroup",
   "key": "way",
   "label": null,
@@ -2905,7 +2918,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 119,
+  "line": 121,
   "owner": "OwnItems",
   "key": "onPress",
   "label": "‹›: ‹›",
@@ -2918,7 +2931,7 @@
  },
  {
   "file": "mobile/src/components/LivesTogether.tsx",
-  "line": 119,
+  "line": 121,
   "owner": "OwnItems",
   "key": "onPress",
   "label": "‹›: ‹›",

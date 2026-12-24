@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { ChevronDown, ChevronLeft, ChevronUp, Plus } from 'lucide-react-native';
 import { lifeLabel, lifeStop, yearsTogether, type LifeItem, type SharedItem } from '@shared/events/lifeTimeline';
 import { num } from '@shared/quran/arabicNumber';
+import { CHAPTER_BATTLE } from '@shared/stories/chapterBattles';
 import { personSeal } from '@shared/titleSeals';
 import { byChapter, personLife } from '@/lib/life';
 import { storyChapterOf } from '@/lib/stories';
@@ -81,8 +82,9 @@ const itemWay = ({ to, slug }: NonNullable<LifeItem['open']>) => (to === 'battle
 function ChapterGroup({ chapter, items, wide, slugs, show, palette }: { chapter: string; items: SharedItem[]; wide: boolean; slugs: readonly string[]; show: Show; palette: Palette }) {
   const named = items.length === 1 ? items[0] : items.find(({ item }) => item.name === chapter);
   const rows = items.filter(each => each !== named);
+  const battle = CHAPTER_BATTLE[chapter];
   return (
-    <PictureCard way={named?.item.open ? itemWay(named.item.open) : chapterWay(storyChapterOf(chapter)!)} picture={<ChapterScene chapter={chapter} />}
+    <PictureCard way={named?.item.open ? itemWay(named.item.open) : battle ? battleWay(battle) : chapterWay(storyChapterOf(chapter)!)} picture={<ChapterScene chapter={chapter} />}
       label={named ? lifeLabel(named.item) : chapter} line={named && aboutPeople(named, slugs)} onHold={named && (() => show(named.item))} palette={palette} width={wide ? '100%' : HALF}>
       {rows.length > 0 && rows.map(each => <ItemRow key={each.item.key} item={each.item} line={aboutPeople(each, slugs)} show={show} palette={palette} />)}
     </PictureCard>
