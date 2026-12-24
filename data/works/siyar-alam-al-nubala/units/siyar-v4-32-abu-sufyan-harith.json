@@ -179,6 +179,14 @@
       "page": "203",
       "layer": "MAIN",
       "exact": "ثُمَّ حَسُنَ إِسْلاَمُهُ، وَلَزِمَ هُوَ وَالعَبَّاسُ رَسُوْلَ اللهِ يَوْمَ حُنَيْنٍ إِذْ فَرَّ النَّاسُ، وَأَخَذَ بِلِجَامِ البَغْلَةِ، وَثَبَتَ مَعَهُ."
+    },
+    {
+      "id": "sp_sf_milk",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "203",
+      "layer": "MAIN",
+      "exact": "وَكَانَ أَخَا النَّبِيِّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- مِنَ الرَّضَاعَةِ، أَرْضَعَتْهُمَا حَلِيْمَةُ"
     }
   ],
   "reports": [
@@ -297,6 +305,14 @@
         "at_sp1"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_sf_milk",
+      "report": "r_sf0",
+      "spans": [
+        "sp_sf_milk"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -397,6 +413,20 @@
       "exact": "يُقَالُ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "m_sf_milk",
+      "parent": "sp_sf_milk",
+      "exact": "أَخَا",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_sf_milk_p",
+      "parent": "sp_sf_milk",
+      "exact": "النَّبِيِّ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -515,6 +545,18 @@
       "basis": [
         {
           "span": "sp_sf_hunayn_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sf_milk",
+      "mention": "m_sf_milk",
+      "agent": "abu-sufyan-ibn-al-harith",
+      "basis": [
+        {
+          "span": "sp_sf_heading",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -687,6 +729,18 @@
       },
       "restsOn": [
         "st_sf_death"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_sf_milk",
+      "subject": "m_sf_milk",
+      "predicate": "MILK_SIBLING_OF",
+      "value": {
+        "object": "m_sf_milk_p"
+      },
+      "restsOn": [
+        "st_sf_milk"
       ],
       "status": "PROPOSED"
     }

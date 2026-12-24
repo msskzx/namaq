@@ -190,6 +190,14 @@
       "layer": "MAIN",
       "exact": "بَيْعَةَ الرّضْوَانِ",
       "prefix": "َوْفَلُ "
+    },
+    {
+      "id": "sp_nf_pact",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "199",
+      "layer": "MAIN",
+      "exact": "وَقِيْلَ: آخَى النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَهُ وَبَيْنَ العَبَّاسِ، وَقَدْ كَانَا شَرِيْكَيْنِ فِي الجَاهِلِيَّةِ، مُتَصَافِيَيْنِ"
     }
   ],
   "reports": [
@@ -227,6 +235,16 @@
       ],
       "origin": {
         "mention": "m_nf_q2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_nf_pact",
+      "unit": "siyar-v4-27-nawfal",
+      "ordinal": 4,
+      "voice": "REPORTED_ANONYMOUS",
+      "origin": {
+        "mention": "m_nf_pact_qila"
       },
       "chainState": "DEFERRED"
     }
@@ -295,6 +313,14 @@
         "at_sp1"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_nf_pact",
+      "report": "r_nf_pact",
+      "spans": [
+        "sp_nf_pact"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -393,6 +419,27 @@
       "id": "at_m3",
       "parent": "sp_nf_ridwan",
       "exact": "بَيْعَةَ الرّضْوَانِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_nf_pact_qila",
+      "parent": "sp_nf_pact",
+      "exact": "وَقِيْلَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_nf_pact",
+      "parent": "sp_nf_pact",
+      "exact": "بَيْنَهُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_nf_pact_abbas",
+      "parent": "sp_nf_pact",
+      "exact": "العَبَّاسِ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -502,6 +549,30 @@
         {
           "span": "at_sp4",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_nf_pact",
+      "mention": "m_nf_pact",
+      "agent": "nawfal-ibn-al-harith",
+      "basis": [
+        {
+          "span": "sp_nf_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_nf_pact_abbas",
+      "mention": "m_nf_pact_abbas",
+      "agent": "al-abbas-ibn-abd-al-muttalib",
+      "basis": [
+        {
+          "span": "siyar-v5-11-abbas#sp_ab_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -696,6 +767,18 @@
       },
       "restsOn": [
         "st_nf_ridwan"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_nf_pact",
+      "subject": "m_nf_pact",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_nf_pact_abbas"
+      },
+      "restsOn": [
+        "st_nf_pact"
       ],
       "status": "PROPOSED"
     }

@@ -217,6 +217,14 @@
       "exact": "بِصِفِّيْنَ",
       "prefix": "أَنَّهُ قُتِلَ ",
       "suffix": " مَعَ عَلِيٍّ"
+    },
+    {
+      "id": "sp_ah_pact",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "190",
+      "layer": "MAIN",
+      "exact": "آخَى رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَهُ وَبَيْنَ عُثْمَانَ بنِ مَظْعُوْنٍ"
     }
   ],
   "reports": [
@@ -368,6 +376,14 @@
         "sp_ah_siffin"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_ah_pact",
+      "report": "r_ah_waqidi",
+      "spans": [
+        "sp_ah_pact"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -454,6 +470,20 @@
       "exact": "صِفِّيْنَ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_ah_pact",
+      "parent": "sp_ah_pact",
+      "exact": "بَيْنَهُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ah_pact_with",
+      "parent": "sp_ah_pact",
+      "exact": "عُثْمَانَ بنِ مَظْعُوْنٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -525,6 +555,30 @@
         {
           "span": "sp_ah_badr_w",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ah_pact",
+      "mention": "m_ah_pact",
+      "agent": "abu-al-haytham-ibn-at-tayyihan",
+      "basis": [
+        {
+          "span": "sp_ah_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ah_pact_with",
+      "mention": "m_ah_pact_with",
+      "agent": "uthman-ibn-mazun",
+      "basis": [
+        {
+          "span": "siyar-v4-9-uthman-ibn-mazun#sp_um_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -644,6 +698,18 @@
         "st_ah_athbat"
       ],
       "status": "DISPUTED"
+    },
+    {
+      "id": "a_ah_pact",
+      "subject": "m_ah_pact",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_ah_pact_with"
+      },
+      "restsOn": [
+        "st_ah_pact"
+      ],
+      "status": "PROPOSED"
     }
   ]
 }

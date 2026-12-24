@@ -50,6 +50,88 @@
       "layer": "MAIN",
       "exact": "امْرَأَةً مِنْ كِنْدَةَ",
       "prefix": "وَسَلَّمَ- "
+    },
+    {
+      "id": "sp_kn_usayd_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "259",
+      "layer": "MAIN",
+      "exact": "عَنْ أَبِي أُسَيْدٍ السَّاعِدِيِّ، قَالَ:"
+    },
+    {
+      "id": "sp_kn_usayd",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "259",
+      "layer": "MAIN",
+      "exact": "تَزَوَّجَ رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- أَسْمَاءَ بِنْتَ النُّعْمَانِ الجَوْنِيَّةَ، فَأَرْسَلَنِي، فَجِئْتُ بِهَا"
+    },
+    {
+      "id": "sp_kn_usayd_wahin",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "259",
+      "layer": "MAIN",
+      "exact": "وَإِسْنَادُهُ وَاهٍ",
+      "suffix": "، وَقَدْ"
+    },
+    {
+      "id": "sp_kn_waqidi_isnad",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "258",
+      "layer": "MAIN",
+      "exact": "وَرَوَى: الوَاقِدِيُّ، حَدَّثَنَا مُحَمَّدُ بنُ يَعْقُوْبَ بنِ عُتْبَةَ، عَنْ عَبْدِ الوَاحِدِ بنِ أَبِي عَوْنٍ:"
+    },
+    {
+      "id": "sp_kn_waqidi",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "258",
+      "layer": "MAIN",
+      "exact": "أَنَّ النُّعْمَانَ بنَ أَبِي الجَوْنِ الكِنْدِيَّ قَدِمَ مُسْلِماً، فَقَالَ: يَا رَسُوْلَ اللهِ، أَلاَ أُزَوِّجُكَ أَجْمَلَ أَيِّمٍ فِي العَرَبِ، وَقَدْ رَغِبَتْ فِيْكَ؟"
+    },
+    {
+      "id": "sp_kn_kalbi_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "260",
+      "layer": "MAIN",
+      "exact": "وَعَنِ الكَلْبِيِّ، قَالَ:"
+    },
+    {
+      "id": "sp_kn_kalbi",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "260",
+      "layer": "MAIN",
+      "exact": "خَلَفَ عَلَى أَسْمَاءَ بِنْتِ النُّعْمَانِ المُهَاجِرُ بنُ أَبِي أُمَيَّةَ، فَهَمَّ عُمَرُ أَنْ يُعَاقِبَهَا"
+    },
+    {
+      "id": "sp_kn_muhajir_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "260",
+      "layer": "MAIN",
+      "exact": "المُهَاجِرُ بنُ أَبِي أُمَيَّةَ"
+    },
+    {
+      "id": "sp_kn_zuhayr_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "260",
+      "layer": "MAIN",
+      "exact": "وَعَنْ زُهَيْرِ بنِ مُعَاوِيَةَ، قَالَ:"
+    },
+    {
+      "id": "sp_kn_zuhayr",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "260",
+      "layer": "MAIN",
+      "exact": "فَمَاتَتْ كَمَداً",
+      "suffix": " (١) ."
     }
   ],
   "reports": [
@@ -76,6 +158,58 @@
         "mention": "m_kn_aqil"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_kn_usayd",
+      "unit": "siyar-v5-36-asma-bint-al-numan-al-kindiyyah",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_kn_usayd_frame"
+      ],
+      "origin": {
+        "mention": "m_kn_usayd"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_kn_waqidi",
+      "unit": "siyar-v5-36-asma-bint-al-numan-al-kindiyyah",
+      "ordinal": 4,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_kn_waqidi_isnad"
+      ],
+      "origin": {
+        "mention": "m_kn_awn"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_kn_kalbi",
+      "unit": "siyar-v5-36-asma-bint-al-numan-al-kindiyyah",
+      "ordinal": 5,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_kn_kalbi_frame"
+      ],
+      "origin": {
+        "mention": "m_kn_kalbi"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_kn_zuhayr",
+      "unit": "siyar-v5-36-asma-bint-al-numan-al-kindiyyah",
+      "ordinal": 6,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_kn_zuhayr_frame"
+      ],
+      "origin": {
+        "mention": "m_kn_zuhayr"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -92,6 +226,46 @@
       "report": "r_kn_aqil",
       "spans": [
         "sp_kn_aqil"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_kn_usayd",
+      "report": "r_kn_usayd",
+      "spans": [
+        "sp_kn_usayd"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_kn_wahin",
+      "report": "r_kn0",
+      "spans": [
+        "sp_kn_usayd_wahin"
+      ],
+      "role": "AUTHOR_SYNTHESIS"
+    },
+    {
+      "id": "st_kn_waqidi",
+      "report": "r_kn_waqidi",
+      "spans": [
+        "sp_kn_waqidi"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_kn_kalbi",
+      "report": "r_kn_kalbi",
+      "spans": [
+        "sp_kn_kalbi"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_kn_zuhayr",
+      "report": "r_kn_zuhayr",
+      "spans": [
+        "sp_kn_zuhayr"
       ],
       "role": "TRANSMITTED"
     }
@@ -124,6 +298,62 @@
       "exact": "رَسُوْلُ اللهِ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_kn_usayd",
+      "parent": "sp_kn_usayd_frame",
+      "exact": "أَبِي أُسَيْدٍ السَّاعِدِيِّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_kn_awn",
+      "parent": "sp_kn_waqidi_isnad",
+      "exact": "عَبْدِ الوَاحِدِ بنِ أَبِي عَوْنٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_kn_kalbi",
+      "parent": "sp_kn_kalbi_frame",
+      "exact": "الكَلْبِيِّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_kn_zuhayr",
+      "parent": "sp_kn_zuhayr_frame",
+      "exact": "زُهَيْرِ بنِ مُعَاوِيَةَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_kn_asma",
+      "parent": "sp_kn_usayd",
+      "exact": "أَسْمَاءَ بِنْتَ النُّعْمَانِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_kn_numan",
+      "parent": "sp_kn_usayd",
+      "exact": "النُّعْمَانِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_kn_asma2",
+      "parent": "sp_kn_kalbi",
+      "exact": "أَسْمَاءَ بِنْتِ النُّعْمَانِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_kn_muhajir",
+      "parent": "sp_kn_kalbi",
+      "exact": "المُهَاجِرُ بنُ أَبِي أُمَيَّةَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -147,6 +377,54 @@
         {
           "span": "sp_kn_heading",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_kn_asma",
+      "mention": "m_kn_asma",
+      "agent": "asma-bint-al-numan-al-kindiyyah",
+      "basis": [
+        {
+          "span": "sp_kn_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_kn_numan",
+      "mention": "m_kn_numan",
+      "agent": "al-numan-ibn-abi-al-jawn-al-kindi",
+      "basis": [
+        {
+          "span": "sp_kn_waqidi",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_kn_asma2",
+      "mention": "m_kn_asma2",
+      "agent": "asma-bint-al-numan-al-kindiyyah",
+      "basis": [
+        {
+          "span": "sp_kn_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_kn_muhajir",
+      "mention": "m_kn_muhajir",
+      "agent": "al-muhajir-ibn-abi-umayyah-al-makhzumi",
+      "basis": [
+        {
+          "span": "sp_kn_muhajir_n",
+          "role": "NASAB"
         }
       ],
       "status": "PROPOSED"
@@ -193,6 +471,35 @@
         "st_kn_aqil"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_kn_father",
+      "subject": "m_kn_asma",
+      "predicate": "CHILD_OF",
+      "value": {
+        "object": "m_kn_numan"
+      },
+      "restsOn": [
+        "st_kn_usayd",
+        "st_kn_waqidi"
+      ],
+      "status": "DISPUTED",
+      "rejectedBy": [
+        "st_kn_wahin"
+      ]
+    },
+    {
+      "id": "a_kn_muhajir",
+      "subject": "m_kn_muhajir",
+      "predicate": "MARRIED",
+      "value": {
+        "object": "m_kn_asma2"
+      },
+      "restsOn": [
+        "st_kn_kalbi",
+        "st_kn_zuhayr"
+      ],
+      "status": "DISPUTED"
     }
   ]
 }

@@ -143,6 +143,82 @@
       "page": "168",
       "layer": "MAIN",
       "exact": "قُلْتُ: إِنَّ فِي المَسْجِدِ لأَحْسَنَ مَنْ سَمِعْتُ صَوْتاً بِالقُرْآنِ. فَأَخَذَ رِدَاءهُ، وَخَرَجَ يَسْمَعُهُ، فَإِذَا هُوَ سَالِمٌ مَوْلَى أَبِي حُذَيْفَةَ. فَقَالَ: (الحَمْدُ لِلِّهِ الَّذِي جَعَلَ فِي أُمَّتِي مِثْلَكَ"
+    },
+    {
+      "id": "sp_sl_pact_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "169",
+      "layer": "MAIN",
+      "exact": "وَرُوِيَ عَنْ مُحَمَّدِ بنِ إِبْرَاهِيْمَ التَّيْمِيِّ، قَالَ:"
+    },
+    {
+      "id": "sp_sl_pact",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "169",
+      "layer": "MAIN",
+      "exact": "وَآخَى النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَ سَالِمٍ مَوْلَى أَبِي حُذَيْفَةَ، وَبَيْنَ أَبِي عُبَيْدَةَ بنِ الجَرَّاحِ"
+    },
+    {
+      "id": "sp_sl_pact_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "169",
+      "layer": "MAIN",
+      "exact": "أَبِي عُبَيْدَةَ بنِ الجَرَّاحِ"
+    },
+    {
+      "id": "sp_sl_pact_munqati",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "169",
+      "layer": "MAIN",
+      "exact": "هَذَا مُنْقَطِعٌ",
+      "prefix": "عُبَيْدَةَ بنِ الجَرَّاحِ. "
+    },
+    {
+      "id": "sp_sl_mawla_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "167",
+      "layer": "MAIN",
+      "exact": "مَوْلَى",
+      "prefix": "١٤ - سَالِمٌ "
+    },
+    {
+      "id": "sp_sl_wala",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "167",
+      "layer": "MAIN",
+      "exact": "وَالَى أَبَا حُذَيْفَةَ، وَإِنَّمَا الَّذِي أَعْتَقَهُ هِيَ ثُبَيْتَةُ بِنْتُ يعَار الأَنْصَارِيَّةُ، زَوْجَةُ أَبِي حُذَيْفَةَ بنِ عُتْبَةَ، وَتَبَنَّاهُ أَبُو حُذَيْفَةَ"
+    },
+    {
+      "id": "sp_sl_wala_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "167",
+      "layer": "MAIN",
+      "exact": "وَالَى",
+      "prefix": "إِصْطَخْرَ، "
+    },
+    {
+      "id": "sp_sl_wala_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "167",
+      "layer": "MAIN",
+      "exact": "أَبِي حُذَيْفَةَ بنِ عُتْبَةَ"
+    },
+    {
+      "id": "sp_sl_wala_kadha",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "167",
+      "layer": "MAIN",
+      "exact": "كَذَا قَالَ",
+      "prefix": "وَتَبَنَّاهُ أَبُو حُذَيْفَةَ، "
     }
   ],
   "reports": [
@@ -191,6 +267,19 @@
         "mention": "m_sl_aisha"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_sl_taymi",
+      "unit": "siyar-v4-14-salim-mawla-abi-hudhayfah",
+      "ordinal": 5,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_sl_pact_frame"
+      ],
+      "origin": {
+        "mention": "m_sl_taymi"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -234,6 +323,38 @@
         "sp_sl_voice"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_sl_pact",
+      "report": "r_sl_taymi",
+      "spans": [
+        "sp_sl_pact"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_sl_pact_munqati",
+      "report": "r_sl0",
+      "spans": [
+        "sp_sl_pact_munqati"
+      ],
+      "role": "AUTHOR_SYNTHESIS"
+    },
+    {
+      "id": "st_sl_wala",
+      "report": "r_sl_musa",
+      "spans": [
+        "sp_sl_wala"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_sl_wala_kadha",
+      "report": "r_sl0",
+      "spans": [
+        "sp_sl_wala_kadha"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -299,6 +420,48 @@
       "exact": "سَالِمٌ مَوْلَى أَبِي حُذَيْفَةَ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_sl_taymi",
+      "parent": "sp_sl_pact_frame",
+      "exact": "مُحَمَّدِ بنِ إِبْرَاهِيْمَ التَّيْمِيِّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_sl_pact",
+      "parent": "sp_sl_pact",
+      "exact": "سَالِمٍ مَوْلَى أَبِي حُذَيْفَةَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_sl_pact_with",
+      "parent": "sp_sl_pact",
+      "exact": "أَبِي عُبَيْدَةَ بنِ الجَرَّاحِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_sl_mawla_of",
+      "parent": "sp_sl1",
+      "exact": "أَبِي حُذَيْفَةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_sl_wala",
+      "parent": "sp_sl_wala",
+      "exact": "وَالَى",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_sl_wala_of",
+      "parent": "sp_sl_wala",
+      "exact": "أَبَا حُذَيْفَةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -381,6 +544,66 @@
       "basis": [
         {
           "span": "sp_sl_badr_word",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sl_pact",
+      "mention": "m_sl_pact",
+      "agent": "salim-mawla-abi-hudhayfah",
+      "basis": [
+        {
+          "span": "sp_sl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sl_pact_with",
+      "mention": "m_sl_pact_with",
+      "agent": "abu-ubaydah-ibn-al-jarrah",
+      "basis": [
+        {
+          "span": "sp_sl_pact_n",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sl_mawla_of",
+      "mention": "m_sl_mawla_of",
+      "agent": "abu-hudhayfah",
+      "basis": [
+        {
+          "span": "sp_sl_wala_n",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sl_wala",
+      "mention": "m_sl_wala",
+      "agent": "salim-mawla-abi-hudhayfah",
+      "basis": [
+        {
+          "span": "sp_sl_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sl_wala_of",
+      "mention": "m_sl_wala_of",
+      "agent": "abu-hudhayfah",
+      "basis": [
+        {
+          "span": "sp_sl_wala_n",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -498,6 +721,48 @@
       },
       "restsOn": [
         "st_sl_voice"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_sl_pact",
+      "subject": "m_sl_pact",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_sl_pact_with"
+      },
+      "restsOn": [
+        "st_sl_pact"
+      ],
+      "status": "DISPUTED",
+      "rejectedBy": [
+        "st_sl_pact_munqati"
+      ]
+    },
+    {
+      "id": "a_sl_mawla",
+      "subject": "m_sl",
+      "predicate": "MAWLA_OF",
+      "value": {
+        "object": "m_sl_mawla_of",
+        "said": "sp_sl_mawla_w"
+      },
+      "restsOn": [
+        "st_sl_name"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_sl_wala",
+      "subject": "m_sl_wala",
+      "predicate": "MAWLA_OF",
+      "value": {
+        "object": "m_sl_wala_of",
+        "said": "sp_sl_wala_w"
+      },
+      "restsOn": [
+        "st_sl_wala",
+        "st_sl_wala_kadha"
       ],
       "status": "PROPOSED"
     }

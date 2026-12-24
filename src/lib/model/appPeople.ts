@@ -149,15 +149,16 @@ export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: Perso
   // The Prophet's ﷺ wives are those his own entry gives as his (the nine he left, Zaynab bint Khuzaymah, Khadijah; Zad
   // al-Ma'ad's eleven). Another woman a book names is not shown as his wife on either page: al-Dhahabi brings them «للتعجب
   // لا للتقرير» (sira 2/495), and Ibn al-Qayyim says the scholars of the sira do not know them (Zad 1/110). Owner
-  // 2026-11-19: what the book doubts is not taught.
+  // 2026-11-19: what the book doubts is not taught. Her page then leaves out her other marriages too, since al-Muhajir
+  // alone (5/260) would read as if the book had said nothing of the Prophet ﷺ.
   const CLOSED_SPOUSES = ['prophet-muhammad'];
   const ownSpouses = new Map(CLOSED_SPOUSES.map((slug) => [slug, new Set((profiles.get(slug) ?? [])
     .filter((entry) => entry.predicate === 'MARRIED' && entry.status !== 'DISPUTED' && entry.object).map((entry) => entry.object!))]));
-  const shownSpouse = (slug: string) => (link: PersonLink) => {
-    const closed = ownSpouses.get(slug) ?? ownSpouses.get(link.slug);
-    const other = ownSpouses.has(slug) ? link.slug : slug;
-    return !closed || closed.has(other);
-  };
+  const leftOut = new Set(CLOSED_SPOUSES.flatMap((slug) => [
+    ...(profiles.get(slug) ?? []).flatMap((entry) => entry.predicate === 'MARRIED' && entry.object ? [entry.object] : []),
+    ...reverse(slug, 'MARRIED').map(({ other }) => other),
+  ].filter((other) => !ownSpouses.get(slug)!.has(other))));
+  const shownSpouse = (slug: string) => (link: PersonLink) => !leftOut.has(slug) && !leftOut.has(link.slug);
 
   const appName = (slug: string) => {
     const identity = identities.get(slug);

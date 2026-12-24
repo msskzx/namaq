@@ -158,6 +158,14 @@
       "page": "105",
       "layer": "MAIN",
       "exact": "زُهَّادُ الأَنْصَارِ ثَلاَثَةٌ: أَبُو الدَّرْدَاءِ، وَشَدَّادُ بنُ أَوْسٍ، وَعُمَيْرُ بنُ سَعْدٍ"
+    },
+    {
+      "id": "sp_um_son_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "105",
+      "layer": "MAIN",
+      "exact": "عَبْدِ الرَّحْمَنِ بنِ عُمَيْرِ"
     }
   ],
   "reports": [
@@ -359,6 +367,13 @@
       "exact": "وَعُمَيْرُ بنُ سَعْدٍ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_um_son",
+      "parent": "sp_um_ibnumar_isnad",
+      "exact": "عَبْدِ الرَّحْمَنِ بنِ عُمَيْرِ بن سَعْدٍ",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -430,6 +445,18 @@
         {
           "span": "sp_um_heading",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_um_son",
+      "mention": "m_um_son",
+      "agent": "abd-al-rahman-ibn-umayr-ibn-saad",
+      "basis": [
+        {
+          "span": "sp_um_son_n",
+          "role": "NASAB"
         }
       ],
       "status": "PROPOSED"
@@ -571,6 +598,18 @@
       },
       "restsOn": [
         "st_um_ghalabi"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_um_son",
+      "subject": "m_um_son",
+      "predicate": "CHILD_OF",
+      "value": {
+        "object": "m_um_abuk"
+      },
+      "restsOn": [
+        "st_um_ibnumar"
       ],
       "status": "PROPOSED"
     }

@@ -104,6 +104,23 @@
       "layer": "MAIN",
       "exact": "وَلَهُ أَرْبَعٌ وَثَلاَثُوْنَ سَنَةً",
       "prefix": "سَنَةَ أَرْبَعٍ، "
+    },
+    {
+      "id": "sp_kb_pact",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "186",
+      "layer": "MAIN",
+      "exact": "آخَى رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَهُ وَبَيْنَ زَيْدِ بنِ الدَّثِنَةِ"
+    },
+    {
+      "id": "sp_kb_pact_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "186",
+      "layer": "MAIN",
+      "exact": "زَيْدِ بنِ الدَّثِنَةِ",
+      "prefix": "بَيْنَهُ وَبَيْنَ "
     }
   ],
   "reports": [
@@ -146,6 +163,14 @@
       "report": "r_kb_saad",
       "spans": [
         "sp_kb_life"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_kb_pact",
+      "report": "r_kb_saad",
+      "spans": [
+        "sp_kb_pact"
       ],
       "role": "TRANSMITTED"
     }
@@ -197,6 +222,20 @@
       "id": "m_kb_raji",
       "parent": "sp_kb_life",
       "exact": "الرَّجِيْعِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_kb_pact",
+      "parent": "sp_kb_pact",
+      "exact": "بَيْنَهُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_kb_pact_with",
+      "parent": "sp_kb_pact",
+      "exact": "زَيْدِ بنِ الدَّثِنَةِ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -258,6 +297,30 @@
         {
           "span": "sp_kb_badr_w",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_kb_pact",
+      "mention": "m_kb_pact",
+      "agent": "khalid-ibn-al-bukayr",
+      "basis": [
+        {
+          "span": "sp_kb_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_kb_pact_with",
+      "mention": "m_kb_pact_with",
+      "agent": "zayd-ibn-al-dathinah",
+      "basis": [
+        {
+          "span": "sp_kb_pact_n",
+          "role": "NASAB"
         }
       ],
       "status": "PROPOSED"
@@ -383,6 +446,18 @@
       },
       "restsOn": [
         "st_kb_life"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_kb_pact",
+      "subject": "m_kb_pact",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_kb_pact_with"
+      },
+      "restsOn": [
+        "st_kb_pact"
       ],
       "status": "PROPOSED"
     }

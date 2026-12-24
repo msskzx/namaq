@@ -4,7 +4,7 @@ import { quizPassages } from './quizPassages';
 import { loadIdentities } from '../../../src/lib/catalog/identity';
 import { keyOf } from '../../../src/lib/knowledge/evidence';
 import { select,selectRevisions,type Policy } from '../../../src/lib/knowledge/publication';
-import { isPlaceTie } from '../../../src/lib/model/types';
+import { isPersonTie,isPlaceTie } from '../../../src/lib/model/types';
 import { canonical,digest,type Graph } from './records';
 
 
@@ -13,7 +13,6 @@ type Stories={
   revisions:{event:string;revision:string}[];
   reader:{stories:{event:string;reports:{witness:string}[]}[]};
 };
-const ties=new Set(['CHILD_OF','MARRIED','SIBLING_OF','PATERNAL_COUSIN','COMPANION_OF']);
 
 export function historyWitnesses(graph:Graph,stories:Stories){
   const sources=new Map(graph.witnesses?.map(w=>[w.id,w]));
@@ -86,7 +85,7 @@ export function historyPublication(graph:Graph,stories:Stories,policy:Policy){
   }));
   const directory=[...people].flatMap(([id,{profile}])=>profile?[{id,...profile}]:[])
     .sort((a,b)=>a.name.localeCompare(b.name,'ar')||a.unit.localeCompare(b.unit));
-  const links=graph.relations.filter(r=>ties.has(r.kind)&&people.has(r.from)&&people.has(r.to)&&
+  const links=graph.relations.filter(r=>isPersonTie(r.kind)&&people.has(r.from)&&people.has(r.to)&&
     r.evidence.every(id=>claims.has(id))&&r.qualifiers.every(q=>q.evidence.every(id=>claims.has(id))));
   for(const r of links)for(const id of r.evidence)attached.add(id);
   const outgoing=Map.groupBy(links,r=>r.from);

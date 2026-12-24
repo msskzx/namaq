@@ -10,7 +10,7 @@ import { locateSpanRecord, runsOn } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
 import { splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
-import { eventKinds, isAyahTie, isFate, isPlaceTie, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
+import { eventKinds, isAyahTie, isPlaceTie, needsWord, officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
 
 type Placed = ReturnType<typeof locateSpanRecord>;
 const holds = (outer: Placed, inner: Placed) => outer.key === inner.key && outer.start <= inner.start && inner.end <= outer.end;
@@ -438,14 +438,13 @@ function checkUnit(
       if (!setAside.some((s) => s?.role === 'AUTHOR_SYNTHESIS')) fail(`${owner}: rejectedBy needs the author's own judgment`);
     }
     const { value } = assertion;
-    if (isFate(assertion.predicate) && !('object' in value && value.said)) fail(`${owner}: ${assertion.predicate} keeps the book's word for it (said)`);
-    if (assertion.predicate === 'ORIGIN' && !('object' in value && value.said)) fail(`${owner}: ORIGIN keeps the book's word for it (said)`);
+    if (needsWord(assertion.predicate) && !('object' in value && value.said)) fail(`${owner}: ${assertion.predicate} keeps the book's word for it (said)`);
     if ('object' in value && value.said !== undefined) {
       needSpan(owner, value.said);
       const [word] = placesOf([value.said]);
       const quoted = placesOf(file.statements.filter((statement) => assertion.restsOn.includes(statement.id)).flatMap((statement) => statement.spans));
-      if (!isFate(assertion.predicate) && !['ABSENT_FROM', 'ORIGIN', 'NEAR'].includes(assertion.predicate))
-        fail(`${owner}: only a fate, an absence, an origin or a distance keeps a word (said)`);
+      if (!needsWord(assertion.predicate) && !['ABSENT_FROM', 'NEAR'].includes(assertion.predicate))
+        fail(`${owner}: only a fate, an absence, an origin, a distance, clientage or a named kinship keeps a word (said)`);
       if (word && !quoted.some((place) => holds(place, word))) fail(`${owner}: its word (said) is not in a statement it rests on`);
       if (word && assertion.predicate === 'KILLED_IN' && !KILLED.test(word.text.replace(HARAKAT, ''))) fail(`${owner}: «${word.text}» does not say he was killed`);
     }

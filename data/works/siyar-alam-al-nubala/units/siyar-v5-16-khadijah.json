@@ -456,6 +456,31 @@
       "page": "112",
       "layer": "MAIN",
       "exact": "عَنْ خَمْسٍ وَسِتِّيْنَ سَنَةً"
+    },
+    {
+      "id": "sp_kh_cousin_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "114",
+      "layer": "MAIN",
+      "exact": "قَالَتْ عَائِشَةُ: أَوَّلُ مَا بُدِئَ بِهِ النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- مِنَ الوَحْيِ الرُّؤْيَا الصَّالِحَةُ"
+    },
+    {
+      "id": "sp_kh_cousin",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "115",
+      "layer": "MAIN",
+      "exact": "وَانْطَلَقَتْ بِهِ إِلَى ابْنِ عَمِّهَا وَرقَةَ بنِ نَوْفَلِ بنِ أَسَدٍ"
+    },
+    {
+      "id": "sp_kh_waraqah_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "115",
+      "layer": "MAIN",
+      "exact": "وَرقَةَ بنِ نَوْفَلِ",
+      "suffix": " بنِ أَسَدٍ،"
     }
   ],
   "reports": [
@@ -640,6 +665,19 @@
       "voice": "REPORTED_ANONYMOUS",
       "origin": {
         "mention": "m_kh_age_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_kh_cousin",
+      "unit": "siyar-v5-16-khadijah",
+      "ordinal": 16,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_kh_cousin_frame"
+      ],
+      "origin": {
+        "mention": "m_kh_cousin_by"
       },
       "chainState": "DEFERRED"
     }
@@ -860,6 +898,14 @@
       "spans": [
         "sp_kh_age",
         "sp_kh_age_1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_kh_cousin",
+      "report": "r_kh_cousin",
+      "spans": [
+        "sp_kh_cousin"
       ],
       "role": "TRANSMITTED"
     }
@@ -1172,6 +1218,27 @@
       "exact": "وَقِيْلَ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "m_kh_cousin_by",
+      "parent": "sp_kh_cousin_frame",
+      "exact": "عَائِشَةُ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_kh_waraqah",
+      "parent": "sp_kh_cousin",
+      "exact": "وَرقَةَ بنِ نَوْفَلِ بنِ أَسَدٍ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_kh_cousin",
+      "parent": "sp_kh_cousin",
+      "exact": "وَانْطَلَقَتْ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -1518,6 +1585,30 @@
       "basis": [
         {
           "span": "sp_kh_kids_b",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_kh_waraqah",
+      "mention": "m_kh_waraqah",
+      "agent": "waraqah-ibn-nawfal",
+      "basis": [
+        {
+          "span": "sp_kh_waraqah_n",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_kh_cousin",
+      "mention": "m_kh_cousin",
+      "agent": "khadijah-bint-khuwaylid",
+      "basis": [
+        {
+          "span": "sp_kh_heading",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -1957,6 +2048,24 @@
       },
       "restsOn": [
         "st_kh_age"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_kh_cousin",
+      "subject": "m_kh_waraqah",
+      "predicate": "PATERNAL_COUSIN",
+      "value": {
+        "object": "m_kh_cousin",
+        "word": {
+          "span": "sp_kh_cousin",
+          "exact": "ابْنِ عَمِّهَا",
+          "of": "subject",
+          "kind": "IBN_AMM"
+        }
+      },
+      "restsOn": [
+        "st_kh_cousin"
       ],
       "status": "PROPOSED"
     }

@@ -155,6 +155,23 @@
       "layer": "MAIN",
       "exact": "سَنَةَ اثْنَتَيْ عَشْرَةَ",
       "prefix": "رَبِيْعٍ الأَوَّلِ، "
+    },
+    {
+      "id": "sp_zk_pact",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "وَكَانَ قَدْ آخَى النَّبِيُّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَهُ وَبَيْنَ مَعْنِ بنِ عَدِيٍّ العَجْلاَنِيِّ"
+    },
+    {
+      "id": "sp_zk_pact_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "298",
+      "layer": "MAIN",
+      "exact": "مَعْنِ بنِ عَدِيٍّ العَجْلاَنِيِّ",
+      "prefix": "وَبَيْنَ "
     }
   ],
   "reports": [
@@ -216,6 +233,14 @@
       "report": "r_zk0",
       "spans": [
         "sp_zk_died"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_zk_pact",
+      "report": "r_zk0",
+      "spans": [
+        "sp_zk_pact"
       ],
       "role": "AUTHOR_REPORT"
     }
@@ -283,6 +308,20 @@
       "exact": "اسْتُشْهِدَ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_zk_pact",
+      "parent": "sp_zk_pact",
+      "exact": "بَيْنَهُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_zk_pact_with",
+      "parent": "sp_zk_pact",
+      "exact": "مَعْنِ بنِ عَدِيٍّ العَجْلاَنِيِّ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -390,6 +429,30 @@
         {
           "span": "sp_zk_day_badr",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_zk_pact",
+      "mention": "m_zk_pact",
+      "agent": "zaid-ibn-al-khattab",
+      "basis": [
+        {
+          "span": "sp_zk_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_zk_pact_with",
+      "mention": "m_zk_pact_with",
+      "agent": "maan-ibn-adi",
+      "basis": [
+        {
+          "span": "sp_zk_pact_n",
+          "role": "NASAB"
         }
       ],
       "status": "PROPOSED"
@@ -558,6 +621,18 @@
       },
       "restsOn": [
         "st_zk_died"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_zk_pact",
+      "subject": "m_zk_pact",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_zk_pact_with"
+      },
+      "restsOn": [
+        "st_zk_pact"
       ],
       "status": "PROPOSED"
     }

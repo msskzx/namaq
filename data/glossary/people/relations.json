@@ -116,13 +116,13 @@
     "kind": "relation",
     "domain": "people",
     "label": "المؤاخاة",
-    "definition": "Two people explicitly paired by a pact of brotherhood",
-    "adr": "0022",
-    "revision": 1,
+    "definition": "Two people the source says were paired in the pact of brotherhood",
+    "adr": "0044",
+    "revision": 2,
     "status": "active",
     "handler": "manual",
     "order": 33,
-    "shape": "reading",
+    "shape": "object",
     "evidence": "statement+endpoints",
     "from": [
       "PERSON"
@@ -138,13 +138,13 @@
     "kind": "relation",
     "domain": "people",
     "label": "الأخوّة من الرضاعة",
-    "definition": "Two people expressly described as milk siblings",
-    "adr": "0022",
-    "revision": 1,
+    "definition": "Two people the source expressly calls siblings by nursing",
+    "adr": "0044",
+    "revision": 2,
     "status": "active",
     "handler": "manual",
     "order": 34,
-    "shape": "reading",
+    "shape": "object",
     "evidence": "statement+endpoints",
     "from": [
       "PERSON"
@@ -160,13 +160,13 @@
     "kind": "relation",
     "domain": "people",
     "label": "الولاء",
-    "definition": "Client to patron in an explicitly directed wala relationship",
-    "adr": "0022",
-    "revision": 1,
+    "definition": "The subject is a client of the object, in the exact word the source uses. The word alone does not say who freed him",
+    "adr": "0044",
+    "revision": 2,
     "status": "active",
     "handler": "manual",
     "order": 35,
-    "shape": "reading",
+    "shape": "object",
     "evidence": "statement+endpoints",
     "from": [
       "PERSON"
@@ -175,7 +175,7 @@
       "PERSON"
     ],
     "qualifiers": [
-      "word"
+      "said"
     ]
   },
   {
@@ -183,13 +183,13 @@
     "kind": "relation",
     "domain": "people",
     "label": "الدعوة إلى الإسلام",
-    "definition": "Caller to the person explicitly invited to Islam",
-    "adr": "0022",
-    "revision": 1,
+    "definition": "The subject called the object to Islam, and the source says he accepted by that call",
+    "adr": "0044",
+    "revision": 2,
     "status": "active",
     "handler": "manual",
     "order": 36,
-    "shape": "reading",
+    "shape": "object",
     "evidence": "statement+endpoints",
     "from": [
       "PERSON"
@@ -197,9 +197,7 @@
     "to": [
       "PERSON"
     ],
-    "qualifiers": [
-      "response"
-    ]
+    "qualifiers": []
   },
   {
     "id": "AFFILIATED_WITH",
@@ -229,13 +227,13 @@
     "kind": "relation",
     "domain": "people",
     "label": "قرابة منصوصة",
-    "definition": "Direct testimony of extended or step kinship outside the dedicated family predicates",
-    "adr": "0022",
-    "revision": 1,
+    "definition": "The source calls the subject this relative of the object, in its exact word. Only a kinship the parents, children and marriages do not already give",
+    "adr": "0044",
+    "revision": 2,
     "status": "active",
     "handler": "manual",
     "order": 38,
-    "shape": "reading",
+    "shape": "object",
     "evidence": "statement+endpoints",
     "from": [
       "PERSON"
@@ -244,9 +242,7 @@
       "PERSON"
     ],
     "qualifiers": [
-      "word",
-      "side",
-      "degree"
+      "said"
     ]
   }
 ]

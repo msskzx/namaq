@@ -5,6 +5,7 @@ import type { WorkFolder } from '../../model/types';
 import { keyOf, type Evidence } from '../evidence';
 import type { Policy } from '../publication';
 import { snapshot } from '../snapshot';
+import { tieQualifiers } from './history';
 import type { Entity, EvidenceRef, Relation } from '../types';
 
 export function peopleRefs(folders: WorkFolder[]): EvidenceRef[] {
@@ -55,7 +56,7 @@ export function peopleRecords<T extends {evidence:Evidence}>(records: T[]) {
     if (definition.kind === 'relation') {
       if (!object) throw new Error('missing object '+id);
       const to = person(object,id);
-      relations.push({id:keyOf('edge',id),kind:predicate,from:from.id,to:to.id,evidence:[id],qualifiers:[]});
+      relations.push({id:keyOf('edge',id),kind:predicate,from:from.id,to:to.id,evidence:[id],qualifiers:tieQualifiers(evidence)});
     } else {
       from.facts.push({id:keyOf('fact',id),predicate,value:propertyValue(evidence),evidence:[id]});
     }

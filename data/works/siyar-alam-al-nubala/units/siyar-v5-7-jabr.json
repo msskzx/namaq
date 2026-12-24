@@ -136,6 +136,55 @@
       "layer": "MAIN",
       "exact": "وَلَهُ أَوْلاَدٌ",
       "suffix": ": عَتِيْكٌ"
+    },
+    {
+      "id": "sp_jb_pact",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "36",
+      "layer": "MAIN",
+      "exact": "آخَى رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَهُ وَبَيْنَ خَبَّابِ بنِ الأَرَتِّ"
+    },
+    {
+      "id": "sp_jb_uncle",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "37",
+      "layer": "MAIN",
+      "exact": "وَعَمُّهُمَا: الحَارِثُ بنُ قَيْسِ بنِ هَيْشَةَ الأَوْسِيُّ"
+    },
+    {
+      "id": "sp_jb_uncle_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "37",
+      "layer": "MAIN",
+      "exact": "وَعَمُّهُمَا",
+      "suffix": ": الحَارِثُ"
+    },
+    {
+      "id": "sp_jb_uncle_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "37",
+      "layer": "MAIN",
+      "exact": "الحَارِثُ بنُ قَيْسِ بنِ هَيْشَةَ الأَوْسِيُّ"
+    },
+    {
+      "id": "sp_jb_nasab2_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "37",
+      "layer": "MAIN",
+      "exact": "بَلْ قَالَ ابْنُ إِسْحَاقَ، وَأَبُو مَعْشَرٍ:"
+    },
+    {
+      "id": "sp_jb_nasab2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "37",
+      "layer": "MAIN",
+      "exact": "جَبْرُ بنُ عَتِيْكِ بنِ الحَارِثِ بنِ قَيْسِ بنِ هَيْشَةَ"
     }
   ],
   "reports": [
@@ -157,6 +206,32 @@
       "voice": "REPORTED_ANONYMOUS",
       "origin": {
         "mention": "m_jb_jabir_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_jb_ishaq",
+      "unit": "siyar-v5-7-jabr",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_jb_nasab2_frame"
+      ],
+      "origin": {
+        "mention": "m_jb_ishaq"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_jb_mashar",
+      "unit": "siyar-v5-7-jabr",
+      "ordinal": 4,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_jb_nasab2_frame"
+      ],
+      "origin": {
+        "mention": "m_jb_mashar"
       },
       "chainState": "DEFERRED"
     }
@@ -218,6 +293,38 @@
         "sp_jb_kids"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_jb_pact",
+      "report": "r_jb0",
+      "spans": [
+        "sp_jb_pact"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_jb_uncle",
+      "report": "r_jb0",
+      "spans": [
+        "sp_jb_uncle"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_jb_ishaq",
+      "report": "r_jb_ishaq",
+      "spans": [
+        "sp_jb_nasab2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_jb_mashar",
+      "report": "r_jb_mashar",
+      "spans": [
+        "sp_jb_nasab2"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -283,6 +390,48 @@
       "exact": "أُمُّ ثَابِتٍ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_jb_pact",
+      "parent": "sp_jb_pact",
+      "exact": "بَيْنَهُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_jb_pact_with",
+      "parent": "sp_jb_pact",
+      "exact": "خَبَّابِ بنِ الأَرَتِّ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_jb_ishaq",
+      "parent": "sp_jb_nasab2_frame",
+      "exact": "ابْنُ إِسْحَاقَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_jb_mashar",
+      "parent": "sp_jb_nasab2_frame",
+      "exact": "أَبُو مَعْشَرٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_jb_uncle",
+      "parent": "sp_jb_uncle",
+      "exact": "الحَارِثُ بنُ قَيْسِ بنِ هَيْشَةَ الأَوْسِيُّ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_jb_uncle_of",
+      "parent": "sp_jb_uncle",
+      "exact": "وَعَمُّهُمَا",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -377,6 +526,54 @@
       "basis": [
         {
           "span": "sp_jb_kids_b",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_jb_pact",
+      "mention": "m_jb_pact",
+      "agent": "jabr-ibn-atik",
+      "basis": [
+        {
+          "span": "sp_jb_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_jb_pact_with",
+      "mention": "m_jb_pact_with",
+      "agent": "khabbab-ibn-al-aratt",
+      "basis": [
+        {
+          "span": "siyar-v5-62-khabbab#sp_kb_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_jb_uncle",
+      "mention": "m_jb_uncle",
+      "agent": "al-harith-ibn-qais-ibn-hayshah-al-awsi",
+      "basis": [
+        {
+          "span": "sp_jb_uncle_n",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_jb_uncle_of",
+      "mention": "m_jb_uncle_of",
+      "agent": "jabr-ibn-atik",
+      "basis": [
+        {
+          "span": "sp_jb_heading",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -541,6 +738,33 @@
         "st_jb_kids"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_jb_pact",
+      "subject": "m_jb_pact",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_jb_pact_with"
+      },
+      "restsOn": [
+        "st_jb_pact"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_jb_uncle",
+      "subject": "m_jb_uncle",
+      "predicate": "KIN_OF",
+      "value": {
+        "object": "m_jb_uncle_of",
+        "said": "sp_jb_uncle_w"
+      },
+      "restsOn": [
+        "st_jb_uncle",
+        "st_jb_ishaq",
+        "st_jb_mashar"
+      ],
+      "status": "DISPUTED"
     }
   ]
 }

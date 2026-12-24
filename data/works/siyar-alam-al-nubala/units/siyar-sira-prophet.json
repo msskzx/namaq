@@ -1057,6 +1057,74 @@
       "layer": "MAIN",
       "exact": "رفاعة بن عبد المنذر",
       "prefix": "ومن بني عمرو بن عوف: "
+    },
+    {
+      "id": "sp_p_amina_f",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "32",
+      "layer": "MAIN",
+      "exact": "وهب بن عبد مناف بن زهرة",
+      "prefix": "بنت "
+    },
+    {
+      "id": "sp_wq_uncle_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "100",
+      "layer": "MAIN",
+      "exact": "وبه، قال ابن إسحاق:"
+    },
+    {
+      "id": "sp_wq_uncle",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "100",
+      "layer": "MAIN",
+      "exact": "وكانت خديجة قد ذكرت لعمها ورقة بن نوفل، وكان قد قرأ الكتب وتنصر، ما حدثها ميسرة من قول الراهب وإظلال الملكين"
+    },
+    {
+      "id": "sp_wq_uncle_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "100",
+      "layer": "MAIN",
+      "exact": "لعمها",
+      "suffix": " ورقة بن"
+    },
+    {
+      "id": "sp_wq_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "100",
+      "layer": "MAIN",
+      "exact": "ورقة بن نوفل",
+      "prefix": "لعمها "
+    },
+    {
+      "id": "sp_wq_cousin_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "زادا يونس بن بكير، عن ابن إسحاق"
+    },
+    {
+      "id": "sp_wq_cousin",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "ثم انطلقت إلى ورقة بن نوفل، وهو ابن عمها، وكان قد تنصر وقرأ الكتب"
+    },
+    {
+      "id": "sp_wq_n2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "ورقة بن نوفل",
+      "suffix": "، وهو"
     }
   ],
   "reports": [
@@ -1533,6 +1601,32 @@
         "workAuthor": true
       },
       "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_wq_uncle",
+      "unit": "siyar-sira-prophet",
+      "ordinal": 39,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_wq_uncle_frame"
+      ],
+      "origin": {
+        "mention": "m_wq_ishaq"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_wq_cousin",
+      "unit": "siyar-sira-prophet",
+      "ordinal": 40,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_wq_cousin_frame"
+      ],
+      "origin": {
+        "mention": "m_wq_ishaq2"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -1962,6 +2056,22 @@
         "nq_rifaah"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_wq_uncle",
+      "report": "r_wq_uncle",
+      "spans": [
+        "sp_wq_uncle"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_wq_cousin",
+      "report": "r_wq_cousin",
+      "spans": [
+        "sp_wq_cousin"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -2720,6 +2830,62 @@
       "exact": "رفاعة بن عبد المنذر",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_p_amina_f",
+      "parent": "sp_p_mother",
+      "exact": "وهب",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_wq_ishaq",
+      "parent": "sp_wq_uncle_frame",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_wq_ishaq2",
+      "parent": "sp_wq_cousin_frame",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_wq_uncle",
+      "parent": "sp_wq_uncle",
+      "exact": "ورقة بن نوفل",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_wq_uncle_of",
+      "parent": "sp_wq_uncle",
+      "exact": "خديجة",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_wq_cousin",
+      "parent": "sp_wq_cousin",
+      "exact": "ورقة بن نوفل",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_wq_cousin_of",
+      "parent": "sp_wq_cousin",
+      "exact": "انطلقت",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_p_grandfather",
+      "parent": "sp_p_name",
+      "exact": "عبد المطلب",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -3654,6 +3820,78 @@
       "basis": [
         {
           "span": "nq_rifaah_n",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_p_amina_f",
+      "mention": "m_p_amina_f",
+      "agent": "wahb-ibn-abd-manaf-al-zuhri",
+      "basis": [
+        {
+          "span": "sp_p_amina_f",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_wq_uncle",
+      "mention": "m_wq_uncle",
+      "agent": "waraqah-ibn-nawfal",
+      "basis": [
+        {
+          "span": "sp_wq_n",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_wq_uncle_of",
+      "mention": "m_wq_uncle_of",
+      "agent": "khadijah-bint-khuwaylid",
+      "basis": [
+        {
+          "span": "siyar-v5-16-khadijah#sp_kh_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_wq_cousin",
+      "mention": "m_wq_cousin",
+      "agent": "waraqah-ibn-nawfal",
+      "basis": [
+        {
+          "span": "sp_wq_n2",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_wq_cousin_of",
+      "mention": "m_wq_cousin_of",
+      "agent": "khadijah-bint-khuwaylid",
+      "basis": [
+        {
+          "span": "sp_wq_uncle",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_p_grandfather",
+      "mention": "m_p_grandfather",
+      "agent": "abd-al-muttalib-ibn-hashim",
+      "basis": [
+        {
+          "span": "sp_p_heading",
           "role": "NASAB"
         }
       ],
@@ -4833,6 +5071,62 @@
         "nq_st_rifaah"
       ],
       "status": "DISPUTED"
+    },
+    {
+      "id": "a_p_amina_f",
+      "subject": "m_p_amina",
+      "predicate": "CHILD_OF",
+      "value": {
+        "object": "m_p_amina_f"
+      },
+      "restsOn": [
+        "st_p_mother"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_wq_uncle",
+      "subject": "m_wq_uncle",
+      "predicate": "KIN_OF",
+      "value": {
+        "object": "m_wq_uncle_of",
+        "said": "sp_wq_uncle_w"
+      },
+      "restsOn": [
+        "st_wq_uncle",
+        "st_wq_cousin"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "a_wq_cousin",
+      "subject": "m_wq_cousin",
+      "predicate": "PATERNAL_COUSIN",
+      "value": {
+        "object": "m_wq_cousin_of",
+        "word": {
+          "span": "sp_wq_cousin",
+          "exact": "ابن عمها",
+          "of": "subject",
+          "kind": "IBN_AMM"
+        }
+      },
+      "restsOn": [
+        "st_wq_cousin"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_p_father_f",
+      "subject": "m_p_father",
+      "predicate": "CHILD_OF",
+      "value": {
+        "object": "m_p_grandfather"
+      },
+      "restsOn": [
+        "st_p_name"
+      ],
+      "status": "PROPOSED"
     }
   ]
 }

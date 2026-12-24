@@ -110,6 +110,23 @@
       "layer": "MAIN",
       "exact": "سَنَةَ اثْنَتَيْنِ وَأَرْبَعِيْنَ",
       "prefix": "تُوُفِّيَ "
+    },
+    {
+      "id": "sp_ab_khal",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "35",
+      "layer": "MAIN",
+      "exact": "وَهُوَ خَالُ البَرَاءِ بنِ عَازِبٍ"
+    },
+    {
+      "id": "sp_ab_khal_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "35",
+      "layer": "MAIN",
+      "exact": "خَالُ",
+      "prefix": "وَهُوَ "
     }
   ],
   "reports": [
@@ -169,6 +186,14 @@
         "sp_ab_d42"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_ab_khal",
+      "report": "r_ab0",
+      "spans": [
+        "sp_ab_khal"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -199,6 +224,20 @@
       "exact": "وَقِيْلَ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "m_ab_khal",
+      "parent": "sp_ab_khal",
+      "exact": "وَهُوَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_ab_baraa",
+      "parent": "sp_ab_khal",
+      "exact": "البَرَاءِ بنِ عَازِبٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -234,6 +273,30 @@
         {
           "span": "sp_ab_badr_b",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ab_khal",
+      "mention": "m_ab_khal",
+      "agent": "abu-bardah-ibn-niyar",
+      "basis": [
+        {
+          "span": "sp_ab_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_ab_baraa",
+      "mention": "m_ab_baraa",
+      "agent": "al-baraa-ibn-azib",
+      "basis": [
+        {
+          "span": "siyar-v6-39-baraa#sp_ba_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -335,6 +398,19 @@
       },
       "restsOn": [
         "st_ab_d42"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_ab_khal",
+      "subject": "m_ab_khal",
+      "predicate": "KIN_OF",
+      "value": {
+        "object": "m_ab_baraa",
+        "said": "sp_ab_khal_w"
+      },
+      "restsOn": [
+        "st_ab_khal"
       ],
       "status": "PROPOSED"
     }

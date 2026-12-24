@@ -758,6 +758,55 @@
       "page": "101",
       "layer": "MAIN",
       "exact": "سَمِعْتُ سَعْداً يَقُوْلُ"
+    },
+    {
+      "id": "sp_sd_khal_isnad",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "110",
+      "layer": "MAIN",
+      "exact": "مُجَالِدٌ: عَنِ الشَّعْبِيِّ، عَنْ جَابِرٍ، قَالَ:"
+    },
+    {
+      "id": "sp_sd_khal_came",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "110",
+      "layer": "MAIN",
+      "exact": "أَقْبَلَ سَعْدُ بنُ مَالِكٍ"
+    },
+    {
+      "id": "sp_sd_khal_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "110",
+      "layer": "MAIN",
+      "exact": "فَقَالَ رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ-: ("
+    },
+    {
+      "id": "sp_sd_khal",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "110",
+      "layer": "MAIN",
+      "exact": "هَذَا خَالِي، فَلْيُرِنِي امْرُؤٌ خَالَهُ"
+    },
+    {
+      "id": "sp_sd_khal_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "110",
+      "layer": "MAIN",
+      "exact": "خَالِي",
+      "prefix": "هَذَا "
+    },
+    {
+      "id": "sp_sd_khal_why",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "110",
+      "layer": "MAIN",
+      "exact": "لأَنَّ أُمَّ النَّبِيِّ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- زُهْرِيَّةٌ، وَهِيَ: آمِنَةُ بِنْتُ وَهْبِ بنِ عَبْدِ مَنَافٍ، ابْنَةُ عَمِّ أَبِي وَقَّاصٍ"
     }
   ],
   "reports": [
@@ -1039,6 +1088,21 @@
         "mention": "at_m7"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_sd_khal",
+      "unit": "siyar-v4-5-saad-ibn-abi-waqqas",
+      "ordinal": 24,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_sd_khal_isnad",
+        "sp_sd_khal_came",
+        "sp_sd_khal_frame"
+      ],
+      "origin": {
+        "mention": "m_sd_khal_p"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -1317,6 +1381,22 @@
         "at_sp15"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_sd_khal",
+      "report": "r_sd_khal",
+      "spans": [
+        "sp_sd_khal"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_sd_khal_why",
+      "report": "r_sd0",
+      "spans": [
+        "sp_sd_khal_why"
+      ],
+      "role": "AUTHOR_SYNTHESIS"
     }
   ],
   "mentions": [
@@ -1683,6 +1763,20 @@
       "exact": "سَعْداً",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_sd_khal_p",
+      "parent": "sp_sd_khal_frame",
+      "exact": "رَسُوْلُ اللهِ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_sd_khal",
+      "parent": "sp_sd_khal",
+      "exact": "هَذَا",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -2089,6 +2183,18 @@
       "basis": [
         {
           "span": "sp_sd_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sd_khal",
+      "mention": "m_sd_khal",
+      "agent": "saad-ibn-abi-waqqas",
+      "basis": [
+        {
+          "span": "sp_sd_khal_came",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -2721,6 +2827,20 @@
       },
       "restsOn": [
         "at_st4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_sd_khal",
+      "subject": "m_sd_khal",
+      "predicate": "KIN_OF",
+      "value": {
+        "object": "m_sd_khal_p",
+        "said": "sp_sd_khal_w"
+      },
+      "restsOn": [
+        "st_sd_khal",
+        "st_sd_khal_why"
       ],
       "status": "PROPOSED"
     }
