@@ -58,3 +58,14 @@ test('leaving the scene stops the sound at once', async () => {
   sound.pause();
   expect(player.playing).toBe(false);
 });
+
+test('a sound that cannot be moved is reported once and tried again on the next page', async () => {
+  const seek = vi.spyOn(player, 'seekTo').mockRejectedValue(new Error('no sound'));
+  sound.show(0);
+  await run(3);
+  expect(seek).toHaveBeenCalledTimes(1);
+  sound.show(1);
+  await run(3);
+  expect(seek).toHaveBeenCalledTimes(2);
+  seek.mockRestore();
+});

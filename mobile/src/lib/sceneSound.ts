@@ -24,6 +24,7 @@ export class SceneSound {
   private timer: ReturnType<typeof setInterval> | null = null;
   private page = 0;
   private heard = -1;
+  private failed = false;
   private seeking = false;
   private loud = false;
   private volume = 0;
@@ -33,6 +34,7 @@ export class SceneSound {
   }
 
   show(page: number) {
+    if (page !== this.page) this.failed = false;
     this.page = page;
     this.timer ??= setInterval(() => this.tick(), TICK);
   }
@@ -63,7 +65,7 @@ export class SceneSound {
     player.volume = this.volume;
     if (this.volume === 0) {
       if (player.playing) player.pause();
-      if (wanted && over) this.seek(player);
+      if (wanted && over && !this.failed) this.seek(player);
       return;
     }
     if (player.playing) return;
@@ -75,7 +77,7 @@ export class SceneSound {
     const { page } = this;
     this.seeking = true;
     Promise.resolve(player.seekTo(this.parts[page].start))
-      .then(() => { this.heard = page; }, error => reportError('scene sound: seek', error))
+      .then(() => { this.heard = page; }, error => { this.failed = page === this.page; reportError('scene sound: seek', error); })
       .finally(() => { this.seeking = false; });
   }
 

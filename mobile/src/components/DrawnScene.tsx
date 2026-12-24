@@ -26,6 +26,7 @@ import { ayahMushafWords } from '@/lib/mushaf';
 import { useSceneSound } from '@/lib/hooks/useSceneSound';
 import { sceneSounds } from '@/lib/settings';
 import { shareCard } from '@/lib/shareImage';
+import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import { dark, DRAWN_ART, ForcePalette, light, PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { goTo, pushPage } from '@/lib/ways';
 import AyahFlow, { AyahWords, QuranWord } from './quran/text/AyahFlow';
@@ -41,7 +42,6 @@ const SIDE = 44;
 const BAR = 88;
 const ZOOM = 1.2;
 const TURN = 14;
-const EDGE = 30;
 
 export const openDrawn = (scene: Scene) => pushPage({ pathname: '/scene', params: { id: scene.id } });
 
@@ -92,7 +92,7 @@ function PageWords({ scene, page, last, onOpen }: { scene: Scene; page: DrawnPag
 
 function Touch({ index, length, width, brush }: { index: number; length: number; width: number; brush: Brush }) {
   const { grown, wind, held } = brush;
-  const pan = Gesture.Pan().activeOffsetX([-TURN, TURN]).failOffsetY([-TURN, TURN]).hitSlop({ left: -EDGE })
+  const pan = Gesture.Pan().activeOffsetX([-TURN, TURN]).failOffsetY([-TURN, TURN]).hitSlop(BACK_EDGE_SLOP)
     .onStart(() => { held.set(true); })
     .onChange(({ changeX, velocityX }) => {
       grown.set(grown.get().map((each, i) => (i === index ? brushed(each, length, changeX / width) : each)));
