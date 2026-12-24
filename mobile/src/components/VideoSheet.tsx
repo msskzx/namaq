@@ -13,6 +13,8 @@ import IconButton, { roundCentre } from '@/ui/IconButton';
 import { reportError } from '@shared/errors';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
+const SHAPE = 9 / 16;
+
 type Video = { data: string; mime: string };
 
 export default function VideoSheet({ input, page, onClose, palette, part, onNext, tools, instead }: { input?: VideoInput | null; page?: ((font: string) => string) | null; onClose: () => void; palette: Palette; part?: string; onNext?: () => void; tools?: ReactNode; instead?: ReactNode }) {
@@ -26,6 +28,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
   const [shareFailed, setShareFailed] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [made, setMade] = useState<{ at: number; total: number } | null>(null);
+  const [wide, setWide] = useState(0);
   const frame = useRef<FrameHandle>(null);
   const request = useRef(0);
   const [own, setOwn] = useState(0);
@@ -61,8 +64,10 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
   return (
     <FullScreen open={open} onClose={onClose} end="إلغاء" title={part ? `مشاركة كفيديو · ${part}` : 'مشاركة كفيديو'} palette={palette}>
       {instead ?? <View style={{ flex: 1 }}>
-        <View style={{ flex: 1, marginHorizontal: 12, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule }}>
-          {filming && font !== null && <VideoFrame ref={frame} key={own} html={page ? page(font) : recorderPage(input!, font)} onMessage={data => message(own, data)} />}
+        <View style={{ flex: 1, marginHorizontal: 12, alignItems: 'center', justifyContent: 'center' }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setWide(Math.min(width, height * SHAPE)); }}>
+          <View style={{ width: wide, height: wide / SHAPE, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule }}>
+            {filming && font !== null && <VideoFrame ref={frame} key={own} html={page ? page(font) : recorderPage(input!, font)} onMessage={data => message(own, data)} />}
+          </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 64, paddingHorizontal: 20 }}>
           {long ? <Text style={{ color: palette.muted }}>هذا السؤال أطول من أن يتّسع له الفيديو.</Text>
