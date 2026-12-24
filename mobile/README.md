@@ -41,6 +41,11 @@ it, so it is not in the phone's app.
 result is not the same, byte for byte. After an `expo-sqlite` update, `src/lib/webSqlite.test.ts` fails when the file
 no longer fits. Change the revision or the compiler at the top of the script, then run it again.
 
+The dictionaries and the hadith scenes are read while a page draws. On the web that read waits for a worker, and
+`expo-sqlite` gives up after a million `Atomics.pause()` calls, about 50 ms in Chrome. On a busy machine the worker
+takes longer, the read throws «Sync operation timeout», and React draws again and reports error 520. `phoneDb.ts`
+removes `Atomics.pause`, so `expo-sqlite` uses its other wait, which lasts seconds. A phone has no worker and no such limit.
+
 ## Tree sizes
 
 A tree opens sideways or top down, whichever fits the screen bigger. The app reads each tree's size both ways from `src/lib/treeSizes.json`, so it never has to draw a tree twice before showing it. A tree a filter cuts down is shown sideways at once, measured both ways out of sight, and its size kept on the phone. After changing how trees are drawn or which trees exist, run `npm run tree-sizes` (needs Playwright); a test fails when a tree has no size.
