@@ -20,9 +20,9 @@ s.bed(
     6.1,
     0.4,
 )
-for i in range(13):
+for i in range(int((P[5] - P[4] - 1.4) / 0.62)):
     s.hit(
-        P[4] + 0.4 + i * 0.53,
+        P[4] + 0.4 + i * 0.62,
         0.03,
         float(r.uniform(70, 92)),
         parts=((1, 1, 28), (1.9, 0.3, 52)),

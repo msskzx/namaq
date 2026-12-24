@@ -28,12 +28,16 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `waqiah` | al-Waqi'ah 57 to 74 | watercolour |
 | `qalam` | al-Qalam 17 to 33 | flat colour |
 | `qaf` | Qaf 6 to 11 | wool felt |
+| `hashr` | al-Hashr 21 | batik |
+| `naba` | al-Naba 6 to 16 | gouache |
+| `adiyat` | al-'Adiyat 1 to 5 | scratchboard |
 
 ## How a video is made
 
 - `styles/` has one file per drawing style. A style knows nothing of any story.
 - `<story>/story.js` has the pictures (`SCENES`), and says when each one shows and how it moves (`STORY`).
 - `<story>/text.js` has the pages of text. For a hadith, `pages.py` cuts it from the printed text at the first words listed in `cuts.txt`, and stops if the joined pages differ from the print.
+- `MEANINGS` in an ayat `text.js` gives word meanings for a page, shown under the ayah after its words. Each word is copied from its page. Each meaning is copied from «تفسير غريب القرآن» of Ibn Qutaybah, or from al-Raghib's «المفردات» in `hashr`, and the last page names the book.
 - `<story>/sound.py` makes the sound with `sndlib.py`. There are no recordings, no recitation and no music.
 - `film.js` draws the title, the words and the closing frame, and works out the timing. The closing frame is the app's own (`shared/video/recorder.ts`).
 
@@ -43,6 +47,7 @@ There are two clocks. Every page stays long enough to be read aloud (`READ` in `
 
 - The words are the book's, whole and in order. The smallest moving piece is a word. Ayat are in the Hafs font.
 - The reference is on the title and on the last page only. The title is one line.
+- Al-Hashr 21 says «لو», so its mountain splits only on the first page and stands whole on the second. No picture shows the seven heavens of al-Naba 12, only the open sky.
 - No people, no animals, no picture of the unseen, and the Prophet ﷺ is never drawn.
 - Each video has its own drawing style.
 - Text stays between y 230 and y 1490 and left of x 888, clear of the social apps' buttons.
