@@ -115,7 +115,7 @@ export function gharibOutputs(): Outputs {
 
   for (const [name, data, type] of [['mufradat', mufradat, 'MufradatData']] as const) {
     outputs[`shared/data/quran/${name}.js`] = `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`;
-    outputs[`shared/data/quran/${name}.d.ts`] = `// Generated next to this file by \`npm run quran:gharib\`.\nimport type { ${type} } from '../../quran/gharib';\ndeclare const data: ${type};\nexport default data;\n`;
+    outputs[`shared/data/quran/${name}.d.ts`] = `// Generated next to this file by \`npm run graph:build -- --artifact=quran:gharib\`.\nimport type { ${type} } from '../../quran/gharib';\ndeclare const data: ${type};\nexport default data;\n`;
   }
 
   const top = (map: Map<string, number>) => [...map].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([root, count]) => `${root} ${count}`).join('، ');

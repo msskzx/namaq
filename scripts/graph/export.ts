@@ -8,7 +8,7 @@ import { canonical, digest, ordered, openPackage, packageGraph, type Writer } fr
 import { checkPilot, peopleFixture } from './experiments/pilot';
 import { writers } from './writers';
 
-async function run(args:string[]) {
+export async function exportGraph(args:string[]) {
   const options = args.filter(a=>a.startsWith('--writer='));
   const buildId=args.find(a=>a.startsWith('--build='))?.slice(8);
   const combined = args.includes('--projection=corpus');
@@ -21,9 +21,12 @@ async function run(args:string[]) {
   if (!selected.length) throw new Error('unknown writer '+name);
   if(buildId){
     const root='.cache/graph/research/pages';
-    for(const writer of selected){
-      const {build}=openPackage(root,writer,'research',buildId);
-      console.log([root,build,writer.name].join('/'));
+    const {graph}=openPackage(root,writers[0],'research',buildId);
+    const destination='.cache/graph/exports';
+    const exported=await packageGraph(destination,graph,selected);
+    for(const writer of selected) {
+      openPackage(destination,writer,'research',exported);
+      console.log([destination,exported,writer.name].join('/'));
     }
     return;
   }
@@ -48,14 +51,12 @@ async function run(args:string[]) {
     console.log(report.summary,root+'/'+build);
     return;
   }
-  if (!existsSync(fixturePath)) throw new Error('missing receipt, run npm run graph:fixture');
+  if (!existsSync(fixturePath)) throw new Error('missing receipt, run npm run graph:build -- --mode=fixture');
   const receipt = JSON.parse(readFileSync(fixturePath, 'utf8'));
   const graph = await validated(peopleFixture);
   checkPilot(graph);
-  if (!receipt?.glossaryHashes || canonical(glossaryHashes) !== canonical(receipt.glossaryHashes) || receipt.graphHash !== digest(canonical(ordered(graph)))) throw new Error('stale receipt, run npm run graph:fixture');
+  if (!receipt?.glossaryHashes || canonical(glossaryHashes) !== canonical(receipt.glossaryHashes) || receipt.graphHash !== digest(canonical(ordered(graph)))) throw new Error('stale receipt, run npm run graph:build -- --mode=fixture');
   const root = '.cache/graph/research/people';
   const build = await packageGraph(root,graph,selected);
   console.log(root+'/'+build);
 }
-
-if (process.argv[1]?.endsWith('/export.ts')) void run(process.argv.slice(2));

@@ -83,11 +83,10 @@ carries two. Checking a paragraph anchor alone cannot catch this. Seven such pag
 found by chance in the batches landed 2026-10-01 (`v4/320`, `v4/321`,
 `v4/324`, `v4/330`, `v4/334` half-filled; `v4/322`, `v4/323` absent).
 
-`npm run history:sweep` compares every stored page (body and `.notes.md`)
+`npm run graph:inspect -- --report=sweep` compares every stored page (body and `.notes.md`)
 with the same volume and printed page of the book's turath.io export, pinned
 in `data/inputs.lock.json`, and writes what it finds to
-`data/history/store-sweep.json` (commit it after a run, so the next run can be
-diffed). Both sides are cut to Arabic letters (tashkeel, digits, punctuation
+`.cache/store-sweep.json`. Compare it with `data/history/store-sweep.json` before updating the tracked report. Both sides are cut to Arabic letters (tashkeel, digits, punctuation
 and footnote markers dropped, the honorific signs of `scripts/quran/signs.ts`
 spelled out) and diffed word by word; a run that differs only in spacing is
 not counted. Digits are not compared, so a page missing only numbers is not
@@ -124,7 +123,7 @@ changed.
 
 ### Extraction
 
-`npm run history:extract -- --book <id> --from <first> --to <last> --source-slug <edition> --volume <number>`
+`npm run graph:ingest -- --shamela --book <id> --from <first> --to <last> --source-slug <edition> --volume <number>`
 reads Shamela pages by digital page ID and writes them to the page store.
 Optional bounds are `--start-anchor`, `--end-anchor`, `--notes-start-marker`
 and `--notes-end-marker`. Check shared pages against the complete edition
@@ -142,7 +141,7 @@ first), the extractor leaves it alone and logs that the two need merging by
 hand rather than overwriting one entry's text with the other's.
 
 Record the source manifest and model the evidence separately. Run
-`npm run model:check`, `npm run data:check` and `npm run catalog:validate`.
+`npm run graph:validate -- --only=model`, `npm run graph:validate -- --only=integrity` and `npm run graph:validate -- --only=catalog`.
 The [extraction checklist](extraction-checklist.md) covers the reading and
 verification steps.
 
@@ -185,7 +184,7 @@ worthless: the values are probably what the book says, and nothing in the
 repository shows where. Their values moved into the catalog as
 `legacy-unreviewed`, and the seeds are gone.
 
-Run `npm run catalog:ledger` to list the values whose evidence is owed.
+Run `npm run graph:inspect -- --report=ledger` to list the values whose evidence is owed.
 Read each legacy value for the subject. Cite it when supported, keep it
 marked `legacy-unreviewed` where the entry is silent, and record conflicting
 readings in the work's `summary.md`.
@@ -266,7 +265,7 @@ printings of the same title can differ.
 
 ## The data check
 
-`npm run data:check` reads the model files (`data/works`) through their schema (`src/lib/model/types.ts`), then loads
+`npm run graph:validate -- --only=integrity` reads the model files (`data/works`) through their schema (`src/lib/model/types.ts`), then loads
 every record into a fresh SQLite database in memory (`src/lib/model/database.ts`, Node's built-in `node:sqlite`, so
 Node 22 or later). The tables give each record kind its key, its allowed values and a foreign key for each link: a
 mention to its span, an identification to its mention and to a person record (`data/entities/people`) or a catalog event,
@@ -279,21 +278,21 @@ of its own, every column), and the missing row; other fields stay out of the lin
 database is thrown away.
 
 Rows that fail today are in `data/known-failures.json`. The check fails on a row that is not in the list, and on a
-listed row that no longer fails, so the list can only shrink: after fixing data, `npm run data:check -- --shrink`
+listed row that no longer fails, so the list can only shrink: after fixing data, `npm run graph:validate -- --only=integrity --shrink`
 takes the fixed rows off. The list started with 420 identifications that name a person with no record yet (388 people
 the books name only in passing, such as kin; see docs/person-identity.md, "Not yet in a record"). Each is fixed by
 adding that person's record, which waits for data work to resume. `src/lib/model/database.test.ts` runs the same
 check in the tests, so CI runs it with `npm test`.
 
-**Values with no source** are listed one by one, per family, in `data/unsourced-values.json` (`npm run data:unsourced`,
+**Values with no source** are listed one by one, per family, in `data/unsourced-values.json` (`npm run graph:inspect -- --report=unsourced`,
 `scripts/data/unsourced.ts`; data plan step 2). The families: catalog battle, event and utterance values still marked
-`legacy-unreviewed` (the same values `npm run catalog:ledger` lists; id = subject and path, a list item named by its
+`legacy-unreviewed` (the same values `npm run graph:inspect -- --report=ledger` lists; id = subject and path, a list item named by its
 person or slug rather than its position), model assertions with status `LEGACY` (unit and assertion id), and person
 records whose sex has no source (slug). The prophet stories' events (our own annotation, no named source yet) are not
 listed: an event has no source field yet; they get a family once an event can carry a source.
 `scripts/data/unsourced.test.ts` fails when a value is not on the list (give it a source instead) and when a listed value
 got a source without being taken off. Listing ids rather than counting means a new unsourced value cannot hide behind
-one that just got a source. After adding sources, `npm run data:unsourced -- --shrink` takes them off; it refuses while
+one that just got a source. After adding sources, `npm run graph:validate -- --only=unsourced --shrink` takes them off; it refuses while
 any new value is unlisted. On 2026-12-19: 114 battle values, 22 event values, 0 utterance values, 1 LEGACY assertion,
 536 person sex values.
 
@@ -394,7 +393,7 @@ For the phone, [presentBiographies](../scripts/app/biographies.ts) collects ties
 The validation database loads each claim key the catalog cites into `claim`. The Siyar reader checks page hashes
 and reads the selected words into `claim_quote` from the stored edition. The selections live in
 `data/graph/readings/catalog-passages.json` and `utterance-context.json`. An ordering can also cite a model
-span directly. `npm run catalog:validate` verifies those references.
+span directly. `npm run graph:validate -- --only=catalog` verifies those references.
 
 A battle entry links to its claims through `event_person_claim`. Al-Bukhari's list keeps the words that name
 each person (`named_in.entry`). The view
@@ -417,9 +416,11 @@ speakers, people, ayat and tags. The graph build reads them from there
 event file does: the order of the stories, an id for each moment and the place words a search uses. A new story, report
 or moment also needs its line or id there, and the build stops without it.
 
-**The phone database** comes from `npm run phone:db`. This builds the graph and selects
+The [phone build guide](../scripts/graph/APP.md) explains when to update `data/graph.lock.json`, how to inspect drift and how CI reproduces the verified generation.
+
+**The phone database** comes from `npm run graph:build -- --target=phone --offline`. This builds the graph and selects
 Preview revisions for [one SQLite file](../scripts/app/buildPhone.ts). When the research package is already current,
-`npm run graph:phone` runs just the selection and phone build. Metro copies `.cache/graph/phone/namaq.db` into
+`npm run graph:export -- --target=phone --writer=sqlite --build=current` runs just the selection and phone build. Metro copies `.cache/graph/phone/namaq.db` into
 the bundle. Restart Metro after a rebuild. The app opens the content database read-only. Personal data lives separately.
 
 The graph writer checks the selected entities, facts, relationships and supporting evidence after reopening
@@ -447,12 +448,12 @@ the builder and fails when the result differs from the committed file by a byte,
 So a code change that leaves the output as it was needs nothing, and a change anywhere the builder reads (code, a
 package, an undeclared file) that does change it is caught. The recorded hashes are the record of which inputs built
 which files; they are not checked on their own, because the rebuild already catches what they would. The rebuild reads
-the pinned inputs from `.cache/inputs`; `npm run inputs:fetch` downloads every input a recorded builder reads. CI runs it
+the pinned inputs from `.cache/inputs`; `npm run graph:ingest` downloads every input a recorded builder reads. CI runs it
 as its own step before the tests, so a download failure is named as one, and keeps that folder between runs, keyed on
 `data/inputs.lock.json`, so the books are fetched again only when the lock changes.
 
-Run `npm run data:build` to rebuild the files in `BUILDERS` in order. Each builder runs in a
-separate process. Run `npm run phone:db` separately for the SQLite database.
+Run `npm run graph:build -- --artifact=manifest` to rebuild the files in `BUILDERS` in order. Each builder runs in a
+separate process. Run `npm run graph:build -- --target=phone --offline` separately for the SQLite database.
 
 `manifest.test.ts` also fails when a builder's code imports a data file (`.json`, or anything
 under `data/` or `shared/data/`) that it does not name, walking its script's imports the way `appFiles.test.ts` walks the
@@ -547,10 +548,10 @@ pinned in the lock. It names no edition and its provenance is unknown (it may
 share an ancestor with Shamela), so a difference with it is only a lead, never
 evidence: the print decides. Two scripts compare against it:
 
-- `npm run hadith:sahihayn-check` matches each route to the witness text that
+- `npm run graph:validate -- --only=sahih` matches each route to the witness text that
   shares most of its four-word runs and fails on a numbering disagreement not
   in `data/hadith/sahihayn-check-known.json`.
-- `npm run hadith:witness-diff [out.json]` diffs each route word by word with
+- `npm run graph:inspect -- --report=witnesses` diffs each route word by word with
   its closest witness text (the one with the hadith's own number when it is
   among the closest) and writes every differing run, and the routes it could
   not compare, to `.cache/hadith-witness-diff.json`. Both sides are cut to
@@ -654,7 +655,7 @@ explains why the reader does not use the page fonts that copy the print exactly.
 the cited cases in `shared/quran/mutashabih/evidence.json` once.
 The [app builder](../scripts/app/quran.ts) saves the reader groups in SQLite.
 Quizzes apply their own selection rules to the same groups.
-Run `npm run phone:db` after changing these inputs.
+Run `npm run graph:build -- --target=phone --offline` after changing these inputs.
 
 [Matching and browsing decisions](plans/quran-mutashabih.md) record the
 owner's grouping and evidence rules.

@@ -9,7 +9,7 @@ export function mutashabihAnswersOutputs(): Outputs {
   const answers = buildAnswers(source.cases, { K: kirmani, I: iskafi, G: zubayr });
   return {
     'shared/data/quran/mutashabihAnswers.js': `export default JSON.parse(${JSON.stringify(JSON.stringify(answers))});\n`,
-    'shared/data/quran/mutashabihAnswers.d.ts': `// Generated next to this file by \`npm run quran:mutashabih-answers\`.\nimport type { AnswersData } from '../../quran/mutashabih/bookAnswer';\ndeclare const data: AnswersData;\nexport default data;\n`,
+    'shared/data/quran/mutashabihAnswers.d.ts': `// Generated next to this file by \`npm run graph:build -- --artifact=quran:mutashabih-answers\`.\nimport type { AnswersData } from '../../quran/mutashabih/bookAnswer';\ndeclare const data: AnswersData;\nexport default data;\n`,
   };
 }
 

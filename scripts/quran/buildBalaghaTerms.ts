@@ -55,7 +55,7 @@ export function balaghaTermsOutputs(): Outputs {
 
   const data: BalaghaTermsData = { terms };
   outputs['shared/data/quran/balaghaTerms.js'] = `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`;
-  outputs['shared/data/quran/balaghaTerms.d.ts'] = `// Generated next to this file by \`npm run quran:balagha-terms\`.\nimport type { BalaghaTermsData } from '../../quran/balaghaTerms';\ndeclare const data: BalaghaTermsData;\nexport default data;\n`;
+  outputs['shared/data/quran/balaghaTerms.d.ts'] = `// Generated next to this file by \`npm run graph:build -- --artifact=quran:balagha-terms\`.\nimport type { BalaghaTermsData } from '../../quran/balaghaTerms';\ndeclare const data: BalaghaTermsData;\nexport default data;\n`;
   console.log(`balagha terms: ${terms.length}, ${terms.filter(term => term.defines).length} defined; Talkhis sha ${talkhisBook.sha}`);
   return outputs;
 }
