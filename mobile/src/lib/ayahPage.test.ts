@@ -15,7 +15,7 @@ import ukbari from '@shared/data/quran/irabUkbari';
 import kashshaf from '@shared/data/quran/kashshaf';
 import { ukbariAt } from '@shared/quran/irab';
 import { kashshafAt } from '@shared/quran/kashshaf';
-import { nowPage } from './later';
+import { PROPHET_EVENTS } from './later';
 
 const gharib = gharibData();
 
@@ -58,7 +58,7 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
   });
 
   it("lists every prophet's story event on each ayah it tells, only on the branch that ships the stories page", () => {
-    const shipped = nowPage('/prophets');
+    const shipped = PROPHET_EVENTS;
     for (const [slug, story] of Object.entries(PROPHET_STORIES)) {
       story.events.forEach((event, at) => {
         for (const { surah, range: [first, last] } of event.segments) {

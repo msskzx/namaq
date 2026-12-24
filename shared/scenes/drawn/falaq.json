@@ -1,0 +1,110 @@
+{
+ "id": "falaq",
+ "surah": 6,
+ "pages": [
+  {
+   "from": 95,
+   "to": 95,
+   "until": 5,
+   "start": 2.5,
+   "stop": 10,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 95,
+   "to": 95,
+   "skip": 5,
+   "start": 11.2,
+   "stop": 24.63,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 96,
+   "to": 96,
+   "start": 25.93,
+   "stop": 44,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 96,
+     "word": 7,
+     "phrase": "حُسۡبَانٗاۚ",
+     "meaning": "الحساب"
+    }
+   ]
+  },
+  {
+   "from": 97,
+   "to": 97,
+   "start": 45.3,
+   "stop": 63.99,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 98,
+   "to": 98,
+   "start": 63.99,
+   "stop": 83.88,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 98,
+     "word": 6,
+     "phrase": "فَمُسۡتَقَرّٞ",
+     "meaning": "في الصلب"
+    },
+    {
+     "ayah": 98,
+     "word": 7,
+     "phrase": "وَمُسۡتَوۡدَعٞۗ",
+     "meaning": "في الرحم"
+    }
+   ]
+  },
+  {
+   "from": 99,
+   "to": 99,
+   "until": 18,
+   "start": 85.18,
+   "stop": 104.45,
+   "darkInk": false,
+   "meanings": []
+  },
+  {
+   "from": 99,
+   "to": 99,
+   "skip": 18,
+   "until": 32,
+   "start": 105.65,
+   "stop": 125.47,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 99,
+     "word": 22,
+     "phrase": "قِنۡوَانٞ",
+     "meaning": "عُذُوقُ النَّخْل"
+    }
+   ]
+  },
+  {
+   "from": 99,
+   "to": 99,
+   "skip": 32,
+   "start": 126.67,
+   "stop": 144.06,
+   "darkInk": false,
+   "meanings": [
+    {
+     "ayah": 99,
+     "word": 37,
+     "phrase": "وَيَنۡعِهِۦٓۚ",
+     "meaning": "إدراكه ونُضْجه"
+    }
+   ]
+  }
+ ]
+}

@@ -35,6 +35,7 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/data/quran/itqanBalagha.*': { built: 'quran:itqan-balagha' },
   'shared/data/quran/meaningBooks.json': { built: 'quran:gharib' },
   'shared/data/quran/mufradat.*': { built: 'quran:gharib' },
+  'shared/data/quran/prophetStories.*': { built: 'quran:prophet-stories' },
   'shared/data/quran/mutashabihAnswers.*': { built: 'quran:mutashabih-answers' },
   'shared/data/quran/mutashabihQuotes.*': { built: 'quran:mutashabih-quotes' },
   'shared/data/quran/recitationSizes.json': { built: 'quran:recitation-sizes' },

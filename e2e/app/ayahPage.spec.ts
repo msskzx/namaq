@@ -1,6 +1,6 @@
 import { expect, innerHeight, onScreen, open, scrollersIn, shown, swipePager, test } from './fixtures';
 import { dark, light } from '../../mobile/src/lib/palette';
-import { nowPage } from '../../mobile/src/lib/later';
+import { PROPHET_EVENTS } from '../../mobile/src/lib/later';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { tallCards } from '../longCards.mjs';
 import { num } from '../../shared/quran/arabicNumber';
@@ -159,7 +159,7 @@ test('the i\'rab section switches words in place, and the balagha section shows 
 test('the prophet-story section draws the story\'s map and opens the story, where the stories page ships', async ({ page }) => {
   await open(page, '/ayah?key=12:4&at=prophet');
   const event = page.getByText('كيد إخوته', { exact: true });
-  if (!nowPage('/prophets')) {
+  if (!PROPHET_EVENTS) {
     await expect(page.getByRole('button', { name: `افتح ${S(12)} ٤ في المصحف` })).toBeVisible();
     await expect(event).toHaveCount(0);
     return;
