@@ -5,7 +5,7 @@ import { ADHKAR_ITEMS, bundledSources, GROUP_MAX } from '@shared/quran/searchSou
 import { battleLine, searchBattles } from '@shared/battles/battle';
 import { searchSahih, type SahihSlug } from '@shared/sahih';
 
-import { searchForty } from '@shared/hadith';
+import { compilerOf, searchForty } from '@shared/hadith';
 import { fortyOpening } from '@shared/hadith/fortyText';
 import { babWords } from '@shared/hadith/reportText';
 import type { Passage } from '@shared/bookText';
@@ -72,8 +72,8 @@ const FIND = GROUP_MAX + 1;
 const SAHIH_SLUGS: SahihSlug[] = ['bukhari', 'muslim'];
 
 function hadithHits(query: string): Extract<AppHit, { kind: 'hadith' }>[] {
-  const forty = (/[ء-ي]/.test(query) ? searchForty(hadithDirectory().forty.entries.filter(entry => !entry.source), query) : [])
-    .map(entry => ({ kind: 'hadith' as const, book: 'forty' as const, n: entry.n, title: fortyOpening(entry), place: `${hadithDirectory().forty.books.nawawi.title}، ${entry.heading}` }));
+  const forty = (/[ء-ي]/.test(query) ? searchForty(hadithDirectory().forty.entries, query) : [])
+    .map(entry => ({ kind: 'hadith' as const, book: 'forty' as const, n: entry.n, title: fortyOpening(entry), place: `${hadithDirectory().forty.books[compilerOf(entry).book].title}، ${entry.heading}` }));
   const babs = SAHIH_SLUGS.flatMap(slug => searchSahih([{ index: hadithDirectory().indexes[slug] }], query, FIND).babs).map(hit => {
     const book = hadithDirectory().indexes[hit.book];
     const kitab = book.kitabs.find(each => each.n === hit.kitab);

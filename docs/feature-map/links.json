@@ -477,7 +477,7 @@
  },
  {
   "file": "mobile/src/components/FortyHadith.tsx",
-  "line": 60,
+  "line": 61,
   "owner": "BookWording",
   "key": "open",
   "label": "افتح ‹›",
@@ -496,7 +496,7 @@
  },
  {
   "file": "mobile/src/components/FortyHadith.tsx",
-  "line": 64,
+  "line": 65,
   "owner": "BookWording",
   "key": "onOpen",
   "label": null,
@@ -4858,7 +4858,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 64,
+  "line": 58,
   "owner": "FortyShape",
   "key": "wayOf",
   "label": null,
@@ -4871,7 +4871,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 72,
+  "line": 77,
   "owner": "BayquniyyaShape",
   "key": "onPress",
   "label": null,
@@ -4884,7 +4884,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 79,
+  "line": 84,
   "owner": "BayquniyyaShape",
   "key": "onPress",
   "label": "المنظومة كاملة",
@@ -4897,7 +4897,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 80,
+  "line": 85,
   "owner": "BayquniyyaShape",
   "key": "onPress",
   "label": "المصطلحات",
@@ -4910,7 +4910,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 101,
+  "line": 106,
   "owner": "Hit",
   "key": "onPress",
   "label": null,
@@ -4923,7 +4923,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 101,
+  "line": 106,
   "owner": "Hit",
   "key": "onPress",
   "label": null,
@@ -4936,7 +4936,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 101,
+  "line": 106,
   "owner": "Hit",
   "key": "onPress",
   "label": null,
@@ -4949,9 +4949,9 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 149,
+  "line": 154,
   "owner": "HadithScreen",
-  "key": "onPress",
+  "key": "onOpen",
   "label": null,
   "how": "goTo",
   "route": "/hadith-forty",
@@ -4962,7 +4962,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 160,
+  "line": 165,
   "owner": "HadithScreen",
   "key": "onOpenBook",
   "label": null,
@@ -4975,7 +4975,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 160,
+  "line": 165,
   "owner": "HadithScreen",
   "key": "onOpenKitab",
   "label": null,
@@ -4988,7 +4988,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 164,
+  "line": 168,
   "owner": "HadithScreen",
   "key": "onOpenBook",
   "label": null,
@@ -5014,20 +5014,7 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 35,
-  "owner": "HadithBookScreen",
-  "key": "onPress",
-  "label": null,
-  "how": "goTo",
-  "route": "/hadith-forty",
-  "opens": "حديث الأربعين",
-  "on": [
-   "كتاب الحديث"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 45,
+  "line": 44,
   "owner": "HadithBookScreen",
   "key": "onOpenKitab",
   "label": null,
@@ -5040,7 +5027,7 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 49,
+  "line": 48,
   "owner": "HadithBookScreen",
   "key": "onOpen",
   "label": null,
@@ -5053,13 +5040,26 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 49,
+  "line": 48,
   "owner": "HadithBookScreen",
   "key": "onOpenBab",
   "label": null,
   "how": "inTab",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
+  "on": [
+   "كتاب الحديث"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/hadithBook.tsx",
+  "line": 54,
+  "owner": "HadithBookScreen",
+  "key": "onOpen",
+  "label": null,
+  "how": "goTo",
+  "route": "/hadith-forty",
+  "opens": "حديث الأربعين",
   "on": [
    "كتاب الحديث"
   ]

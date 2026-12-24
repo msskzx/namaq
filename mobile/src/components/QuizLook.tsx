@@ -53,7 +53,7 @@ import { TuhfaVerses } from '@/components/TuhfaVerse';
 import { TermQuotes } from './BalaghaTerm';
 import LitAyat from './quran/text/LitAyat';
 import { ayahMushafWords, pageOfAyah } from '@/lib/mushaf';
-import { FortyCard } from '@/components/FortyCard';
+import { FortyList } from '@/components/FortyCard';
 import { OrderList, orderSurahList } from './OrderSurah';
 import { orderInJuz } from '@shared/quran/surahOrder';
 import { DhikrCard } from './Adhkar';
@@ -97,7 +97,7 @@ function HadithLook({ mark, palette }: { mark?: number; palette: Palette }) {
     <View style={{ gap: 12 }}>
       <SearchField palette={palette} label="ابحث في الأربعين" placeholder="ابحث بكلمات من الحديث" value={query} onChangeText={setQuery} />
       {found.length
-        ? found.map(item => <FortyCard key={item.n} entry={item} palette={palette} onPress={() => setOpen(item.n)} />)
+        ? <FortyList entries={found} palette={palette} onOpen={setOpen} />
         : <Empty text="لا حديث فيه هذه الكلمات." palette={palette} />}
     </View>
   );
