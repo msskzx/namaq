@@ -1,3 +1,5 @@
+import { plainName } from '@shared/quran/normalize';
+
 export type Spot = { x: number; y: number };
 export type TieWord = { from: Spot; to: Spot; w: number; h: number; fixed?: Spot };
 type Name = Spot & { w: number; h: number };
@@ -7,7 +9,7 @@ const ALONG = [MIDDLE, ...Array.from({ length: 8 }, (_, i) => (i + 1) * 0.04).fl
 const APART = 6;
 const LETTER = 0.6;
 
-export const wordWidth = (words: string, size: number) => words.replace(/\p{M}/gu, '').length * size * LETTER;
+export const wordWidth = (words: string, size: number) => plainName(words).length * size * LETTER;
 export const onLine = ({ from, to }: Pick<TieWord, 'from' | 'to'>, along: number): Spot => ({ x: from.x + (to.x - from.x) * along, y: from.y + (to.y - from.y) * along });
 
 const shared = (at: Spot, a: { w: number; h: number }, b: Name, wide: number) =>
