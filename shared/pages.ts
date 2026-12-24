@@ -25,7 +25,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'recite-start', web: ['quran/read/recite'] },
   { id: 'branches', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/branches.tsx'], web: ['quran/branches'] },
   { id: 'compare', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/compare.tsx'], web: ['quran/compare'] },
-  { id: 'scenes', app: ['(tabs)/(scenes)/scenes.tsx', 'scene.tsx'], web: ['quran/lataif'] },
+  { id: 'scenes', app: ['(tabs)/(scenes)/scenes.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/scene.tsx'], web: ['quran/lataif'] },
   { id: 'oaths', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/oaths.tsx'], web: ['quran/oaths'] },
   { id: 'openings', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/openings.tsx'], web: ['quran/openings'] },
   { id: 'order', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/order.tsx'], web: ['quran/order'] },

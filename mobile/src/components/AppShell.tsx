@@ -11,7 +11,6 @@ import SaveNotice from '@/components/SaveNotice';
 import AyahMenuHost from '@/components/AyahMenuHost';
 import ListenHost from '@/components/ListenHost';
 import { useStackOptions } from '@/lib/stackOptions';
-import { noteRootPage } from '@/lib/ways';
 import { pageShown } from '@/lib/openOnce';
 import { leave } from '@/lib/storage';
 import { reportError } from '@shared/errors';
@@ -42,9 +41,8 @@ export default function AppShell({ onReady }: { onReady: () => void }) {
       <LocaleProvider direction="rtl">
         <View style={{ flex: 1, direction: 'rtl', backgroundColor: palette.paper }}>
           <AyahMenuHost>
-          <Stack screenOptions={stack} screenListeners={({ route }) => ({ focus: () => noteRootPage(route.name) })}>
+          <Stack screenOptions={stack}>
             <Stack.Screen name="(tabs)" options={{ contentStyle: { backgroundColor: palette.paper } }} />
-            <Stack.Screen name="scene" options={{ contentStyle: { backgroundColor: palette.paper } }} />
           </Stack>
           </AyahMenuHost>
           <ListenHost />

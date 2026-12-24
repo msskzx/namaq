@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { BookOpen } from 'lucide-react-native';
 import { counted, num } from '@shared/quran/arabicNumber';
 import { MUSHAF_BOOK } from '@shared/quiz/sources';
-import { isHadith, spanKeys, storyPassage, storySource, type AyatSpan, type ToldScene } from '@shared/quran/prophets/told';
+import { isHadith, spanKeys, spanWords, storyPassage, storySource, type AyatSpan, type ToldScene } from '@shared/quran/prophets/told';
 import { placesLabel } from '@shared/quran/branches';
 import { SURAH_NAMES, surahName } from '@shared/quran/surahNames';
 import { Text } from '@/ui/Text';
@@ -16,27 +16,17 @@ import AyahPlace from '@/components/quran/text/AyahPlace';
 import { ayahMushafWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 
-const wordsAt = (key: string, words: AyatSpan[3]) => {
-  const all = ayahMushafWords(key);
-  const [from, until] = words ?? [0, all.length];
-  return { from, until, whole: until === all.length, words: all.slice(from, until) };
-};
-
 export const placeName = (ayat: AyatSpan) => placesLabel(spanKeys(ayat), SURAH_NAMES);
 
 export const sceneTitle = ({ ayat: [surah, from], title }: ToldScene) => ayahMushafWords(`${surah}:${from}`).slice(...title).join(' ');
 
 export function SceneAyat({ ayat, color, center, zoom, lines }: { ayat: AyatSpan; color: string; center?: boolean; zoom?: number; lines?: number }) {
-  const keys = spanKeys(ayat);
   return (
-    <AyahFlow menu={keys} color={color} center={center} zoom={zoom} lines={lines} fades={!!lines}>
-      {keys.flatMap(key => {
-        const { from, whole, words } = wordsAt(key, ayat[3]);
-        return [
-          ...words.map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: from + i }}>{`${word} `}</AyahWords>),
-          ...(whole ? [<AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>] : []),
-        ];
-      })}
+    <AyahFlow menu={spanKeys(ayat)} color={color} center={center} zoom={zoom} lines={lines} fades={!!lines}>
+      {spanWords(ayat, ayahMushafWords).flatMap(({ key, from, whole, words }) => [
+        ...words.map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: from + i }}>{`${word} `}</AyahWords>),
+        ...(whole ? [<AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>] : []),
+      ])}
     </AyahFlow>
   );
 }
