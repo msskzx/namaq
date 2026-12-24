@@ -1,6 +1,6 @@
 import { RELIEF_EXTENT, type Box, type MapSize, type MapView, type MapWorld } from './map';
 
-export const TILE_PIXELS = 512;
+export const TILE_PIXELS = 1024;
 export const BASE_PER_DEGREE = 45;
 export const DEEPEST = 3;
 export const STRETCH = 1.25;
@@ -53,7 +53,7 @@ export function tilesToDraw(world: MapWorld, view: MapView, size: MapSize, pixel
   const seen = seenBox(world, view, size);
   const tiles: ReliefTile[] = [];
   for (let level = 1; level <= deepest; level++) {
-    const ring = moves && level === deepest ? tileDegrees(level) : 0;
+    const ring = moves && level === deepest ? tileDegrees(level) / 2 : 0;
     const near: Box = [seen[0] - ring, seen[1] - ring, seen[2] + ring, seen[3] + ring];
     tiles.push(...detailTiles(level).filter(tile => meets(tile.box, near)));
   }

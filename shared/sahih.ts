@@ -110,19 +110,6 @@ export function searchSahih(books: { index: SahihIndex; text?: SahihText | null 
   return { babs, hadith };
 }
 
-export function kitabsHolding(index: SahihIndex, query: string): Map<number, number[]> {
-  const words = plainText(query).split(' ').filter(Boolean);
-  const found = new Map<number, number[]>();
-  if (!words.length) return found;
-  for (const kitab of index.kitabs) if (words.every(word => holdsTyped(plainText(kitab.title), word))) found.set(kitab.n, []);
-  for (const hit of searchSahih([{ index }], query).babs) {
-    const babs = found.get(hit.kitab);
-    if (!babs) found.set(hit.kitab, [hit.bab ?? 0]);
-    else if (babs.length) babs.push(hit.bab ?? 0);
-  }
-  return found;
-}
-
 export const bookOf = ({ slug, title, author, died, edition, shamela, headingsBy }: SahihIndex): SahihBook => ({ slug, title, author, died, edition, shamela, headingsBy });
 
 export interface ChainLink { name: string; mode: string }

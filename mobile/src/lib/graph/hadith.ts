@@ -1,5 +1,4 @@
-import { holdsNumber, plainText, type SahihBook, type SahihHadith, type SahihHit, type SahihKitab, type SahihSlug } from '@shared/sahih';
-import { holdsTyped, waysWritten } from '@shared/quran/joinedNames';
+import { holdsNumber, type SahihBook, type SahihHadith, type SahihKitab, type SahihSlug } from '@shared/sahih';
 import type { GraphDb, SyncDb } from './db';
 
 interface HadithReport {
@@ -19,7 +18,6 @@ interface HadithChapter {
 
 type ReportRow = { n: number; ref: string; record: string };
 type ChapterRow = { n: number; record: string };
-type HeadingRow = { kitab: number; title: string; bab: number; heading: string; n: number };
 
 const reportSql = `SELECT r.n, r.ref, e.record
   FROM report_number r JOIN source_record e ON r.ref = e.id`;
@@ -89,33 +87,5 @@ export function graphHadith(db: GraphDb, book: SahihSlug) {
     return { said: chapter.said[bab], hadith: rows.map(row => readReport(row).hadith) };
   }
 
-  async function headings(query: string, limit = Infinity) {
-    const words = plainText(query).split(' ').filter(Boolean);
-    const hits: SahihHit[] = [];
-    if (!words.length || limit <= 0) return hits;
-    const rows = await db.getAllAsync<HeadingRow>(`
-      SELECT k.n AS kitab, json_extract(k.record, '$.kitab.title') AS title,
-        b.key AS bab, json_extract(b.value, '$.title') AS heading, json_extract(b.value, '$.from') AS n
-      FROM kitab k, json_each(k.record, '$.kitab.babs') b WHERE k.book = ? ORDER BY k.n, b.key`, book);
-    for (const { kitab, title, bab, heading, n } of rows) {
-      if (!heading) continue;
-      const text = plainText(title + ' ' + heading);
-      if (words.every(word => holdsTyped(text, word))) hits.push({ book, kitab, bab, n });
-      if (hits.length === limit) break;
-    }
-    return hits;
-  }
-
-  async function search(query: string, limit = -1, offset = 0): Promise<SahihHit[]> {
-    const words = plainText(query).split(' ').filter(Boolean);
-    if (!words.length) return [];
-    return db.getAllAsync<SahihHit>(`
-      SELECT book, kitab, n, bab FROM route_search
-      WHERE book = ? AND NOT EXISTS (SELECT 1 FROM json_each(?) word
-        WHERE NOT EXISTS (SELECT 1 FROM json_each(word.value) WHERE instr(' ' || search, value) > 0))
-      GROUP BY book, kitab, position, n, bab ORDER BY kitab, position LIMIT ? OFFSET ?`,
-    book, JSON.stringify(words.map(waysWritten)), limit, offset);
-  }
-
-  return { index, kitab, kitabs, report, reports, section, headings, search };
+  return { index, kitab, kitabs, report, reports, section };
 }

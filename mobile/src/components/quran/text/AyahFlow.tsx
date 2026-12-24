@@ -99,11 +99,11 @@ const BOLD = new Set<TextStyle['fontWeight']>(['700', 'bold']);
 const piecesOf = (runs: Run[]): Piece<Run>[] => flowPieces<Run>(runs, text => ({ text, lit: false }))
   .map(piece => ({ text: piece.text, bold: piece.runs.some(run => BOLD.has(run.look?.fontWeight)), words: piece.runs, newLine: piece.newLine }));
 
-function firstMarked(pieces: ReturnType<typeof piecesOf>): [number, number] {
-  const isMarked = (piece: typeof pieces[number]) => piece.words.some(run => run.lit || run.mark);
-  const from = Math.max(0, pieces.findIndex(isMarked));
-  const after = pieces.findIndex((piece, at) => at > from && !isMarked(piece));
-  return [from, (after < 0 ? pieces.length : after) - 1];
+function markedRuns(pieces: ReturnType<typeof piecesOf>): [number, number][] {
+  const isMarked = (piece: typeof pieces[number]) => !!piece?.words.some(run => run.lit || run.mark);
+  const starts = pieces.flatMap((piece, at) => (isMarked(piece) && !isMarked(pieces[at - 1]) ? [at] : []));
+  const ends = pieces.flatMap((piece, at) => (isMarked(piece) && !isMarked(pieces[at + 1]) ? [at] : []));
+  return starts.length ? starts.map((from, i) => [from, ends[i]]) : [[0, 0]];
 }
 
 function FlowText({ children, size, color, center, lines, fades, guess, holds, sweep }: { children: ReactNode; size: number; color: string; center: boolean; lines?: number; fades: boolean; guess: number;
@@ -111,7 +111,7 @@ function FlowText({ children, size, color, center, lines, fades, guess, holds, s
   const palette = usePalette();
   const runs = runsOf(children);
   const pieces = piecesOf(runs.map(run => held(run, holds)).map(run => ({ ...run, look: wordLook(palette, run) })));
-  const marked = fades ? firstMarked(piecesOf(runs)) : undefined;
+  const marked = fades ? markedRuns(piecesOf(runs)) : undefined;
   const hold = useContext(HoldWord);
   const pressed = pieces.some(piece => piece.words.some(run => run.onPress));
   const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };

@@ -1,8 +1,8 @@
 import { NAWAWI } from '@/lib/nawawi';
-import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { searchForty, type FortyEntry } from '@shared/hadith';
+import type { FortyEntry } from '@shared/hadith';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { usePalette } from '@/lib/theme';
@@ -14,7 +14,8 @@ import { sahihIndex, isSahihSlug } from '@/lib/sahih';
 import { SahihKitabList, SahihShape } from '@/components/Sahih';
 import Card from '@/ui/Card';
 import Empty from '@/ui/Empty';
-import { kitabsHolding } from '@shared/sahih';
+import { fortyFound, kitabsHolding } from '@/lib/hadithSearch';
+import { useTextSearch } from '@/lib/hooks/useSearch';
 import { FortyCard } from '@/components/FortyCard';
 
 export default function HadithBookScreen() {
@@ -28,9 +29,10 @@ export default function HadithBookScreen() {
   const [query, setQuery] = useState('');
   const [, setSeen] = useState(0);
   useFocusEffect(useCallback(() => { setSeen(was => was + 1); }, []));
-  const typed = useDeferredValue(query.trim());
-  const found = useMemo(() => (sahih && typed ? kitabsHolding(sahih, typed) : undefined), [sahih, typed]);
-  const forty = useMemo(() => (sahih || !typed ? fortyCollection().entries : /[ء-ي]/.test(typed) ? searchForty(fortyCollection().entries, typed) : []), [sahih, typed]);
+  const search = useCallback(async (typed: string) => (isSahihSlug(slug) ? { kitabs: await kitabsHolding(slug, typed) } : { forty: await fortyFound(typed) }), [slug]);
+  const searched = useTextSearch(query, search).found;
+  const found = searched?.kitabs;
+  const forty = searched?.forty ?? fortyCollection().entries;
   const title = sahih?.title ?? fortyCollection().books.nawawi.title;
   const card = (entry: FortyEntry) => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />;
   return (

@@ -82,6 +82,11 @@ function bareForms(word: string, printed: string): string[] {
 
 export const waits = (word: string) => WAITS.test(word);
 
+export function onlyWaits(query: string): boolean {
+  const words = printedWords(query);
+  return words.length > 0 && words.every(({ word }) => waits(word));
+}
+
 export function askedWords(query: string): AskedWord[] {
   const words = printedWords(query).filter(({ word }) => !waits(word));
   return words.map((asked, at) => {
