@@ -12,7 +12,9 @@ import PageTitle from '@/ui/PageTitle';
 import { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { SahihHadithView } from '@/components/Sahih';
+import SceneLinkCard from '@/components/scenes/SceneLinkCard';
 import { useShrinkOnScroll } from '@/lib/chrome';
+import { scenesTelling } from '@/lib/links';
 import { sahihIndex, useLinkedHadith } from '@/lib/sahih';
 import { usePalette, type Palette } from '@/lib/theme';
 import { openProphetScene, openProphetText, openSahih } from '@/lib/ways';
@@ -60,6 +62,7 @@ export default function ProphetPage({ prophet, story }: { prophet: Prophet; stor
           </View>
         </View>
         {story.scenes.some(({ drawn }) => drawn) ? <Part title="المشاهد" palette={palette}><SceneCards slug={slug} scenes={story.scenes} /></Part> : null}
+        {scenesTelling(story.places).map(id => <SceneLinkCard key={id} id={id} palette={palette} />)}
         <Part title="القصة في سور القرآن" palette={palette}><SurahParts slug={slug} story={story} palette={palette} /></Part>
         {story.hadith.length ? <Part title="مما قاله النبي ﷺ عنه" palette={palette}>{story.hadith.map(n => <Hadith key={n} n={n} palette={palette} />)}</Part> : null}
       </View>

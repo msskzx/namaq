@@ -1,6 +1,6 @@
 import { gharibData } from '@shared/quran/quranData';
 import { describe, expect, it, vi } from 'vitest';
-import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
+import { spanKeys, toldSlugs, toldStory } from '@shared/quran/prophets/told';
 import { OATHS } from '@shared/quran/oaths';
 import { OPENING_CARDS } from '@shared/quran/openingKinds';
 import { OATH_ALL, SUYUTI_OATH_CARDS } from '@shared/quran/oathReadings';
@@ -15,7 +15,6 @@ import ukbari from '@shared/data/quran/irabUkbari';
 import kashshaf from '@shared/data/quran/kashshaf';
 import { ukbariAt } from '@shared/quran/irab';
 import { kashshafAt } from '@shared/quran/kashshaf';
-import { PROPHET_EVENTS } from './later';
 
 const gharib = gharibData();
 
@@ -57,14 +56,11 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
     expect(has('1:1', section => section.id === 'opening')).toBe(false);
   });
 
-  it("lists every prophet's story event on each ayah it tells, only on the branch that ships the stories page", () => {
-    const shipped = PROPHET_EVENTS;
-    for (const [slug, story] of Object.entries(PROPHET_STORIES)) {
-      story.events.forEach((event, at) => {
-        for (const { surah, range: [first, last] } of event.segments) {
-          for (let ayah = first; ayah <= last; ayah++) {
-            expect(has(`${surah}:${ayah}`, section => section.id === 'prophet' && section.slug === slug && section.at === at), `${slug} ${surah}:${ayah}`).toBe(shipped);
-          }
+  it("lists each told scene of a prophet's story on every ayah it shows, when it has a picture or an explanation", () => {
+    for (const slug of toldSlugs()) {
+      toldStory(slug)!.scenes.forEach((scene, at) => {
+        for (const key of spanKeys(scene.ayat)) {
+          expect(has(key, section => section.id === 'prophet' && section.slug === slug && section.at === at), `${slug} ${key}`).toBe(!!scene.drawn || scene.explain.length > 0);
         }
       });
     }
