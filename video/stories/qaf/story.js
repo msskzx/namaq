@@ -10,10 +10,10 @@ const STORY = {
   colors: { ink: '#fdf6e6', gold: '#f8d28c' },
   pages: { 0: pg(8.5, 70), 1: pg(9, 68), 2: pg(5, 80), 3: pg(8.5, 70), 4: pg(7, 84), 5: pg(9, 72) },
   shots: [
-    { n: 'earth', shade: 0.6 },
-    { n: 'rain', from: [3, -0.5], fade: 1, shade: 0.75 },
-    { n: 'palms', from: [4, -0.5], fade: 1, shade: 0.7 },
-    { n: 'town', from: [5, -0.5], fade: 1, shade: 0.75 },
+    { n: 'earth', shade: 0 },
+    { n: 'rain', from: [3, -0.5], fade: 1, shade: 0 },
+    { n: 'palms', from: [4, -0.5], fade: 1, shade: 0 },
+    { n: 'town', from: [5, -0.5], fade: 1, shade: 0 },
   ],
 };
 const sky = (C, sd) => {
@@ -43,7 +43,6 @@ const sky = (C, sd) => {
   x.drawImage(p.c, 0, 0);
   return { ...p, c: x.c };
 };
-const settle = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3));
 const mount = (x0, x1, base, amp, sd, c, o = {}) => {
   const P = ridge(x0, x1, base, amp, sd, 44),
     bt = base + 70,
@@ -63,6 +62,20 @@ const mount = (x0, x1, base, amp, sd, c, o = {}) => {
     { dir: 1.1, ...o },
   );
 };
+const gathered = (L) => {
+  const x0 = Math.min(...L.map((p) => p.x)),
+    y0 = Math.min(...L.map((p) => p.y)),
+    x = cv(Math.max(...L.map((p) => p.x + p.w)) - x0, Math.max(...L.map((p) => p.y + p.h)) - y0);
+  x.translate(-x0, -y0);
+  L.forEach((p) => put(x, p));
+  return placed(x.c, x0, y0);
+};
+const whole = (p) => {
+  const x = cv(W, H);
+  put(x, p);
+  return placed(x.c);
+};
+const row = (name, list, make) => Object.fromEntries(list.map((each, i) => [name + i, make(each, i)]));
 function tuft(a, b, s, kind, sd) {
   FS = sd * 13 + 400;
   const r = rng(sd * 7),
@@ -146,18 +159,8 @@ function tuft(a, b, s, kind, sd) {
       );
     }
   }
-  return { a, b, L };
+  return gathered(L);
 }
-const grow = (x, T, k, q = 0) => {
-  if (k <= 0) return;
-  x.save();
-  x.translate(T.a, T.b);
-  x.rotate(q);
-  x.scale(0.5 + 0.5 * k, k);
-  x.translate(-T.a, -T.b);
-  T.L.forEach((p) => put(x, p));
-  x.restore();
-};
 const cloud = (a, b, s, c, sd) => {
   const r = rng(sd * 5),
     L = [];
@@ -173,24 +176,17 @@ const cloud = (a, b, s, c, sd) => {
     [130, 44, 86],
   ])
     L.push(felt(ell(a + u * s, b + v * s, k * s, k * 0.72 * s, 0.12, sd + k), mix(c[0], c[1], r()), { c2: c[2], fz: 26, sh: 12, d: 0.9 }));
-  return L;
+  return gathered(L);
 };
-const SCENES = {
+const { FLOWERS, CROPS, REVIVED, PALMS } = LIVE.qaf;
+const LAYERS = {
   earth() {
-    const A = sky(['#0c1634', '#152450', '#24406e', '#3a5f86'], 3),
-      B = sky(['#17375a', '#2c5f7c', '#6f9aa0', '#e6c79a'], 7),
-      r = rng(12),
-      ST = [];
+    const night = whole(sky(['#0c1634', '#152450', '#24406e', '#3a5f86'], 3)),
+      day = whole(sky(['#17375a', '#2c5f7c', '#6f9aa0', '#e6c79a'], 7));
     FS = 60;
-    const bl = ['#fbe9b8', '#e9eefc', '#f7cf82'].map((c) =>
+    const lights = ['#fbe9b8', '#e9eefc', '#f7cf82'].map((c) =>
       [7, 11, 16].map((k) => felt(ell(0, 0, k, k, 0.12, k), c, { sh: 9, fz: 9, c2: '#ffffff' })),
     );
-    for (let i = 0; i < 74; i++) {
-      const Y = 70 + Math.pow(r(), 0.9) * 1500,
-        X = r() * 1040 + 20;
-      if (Y > 205 && Y < 700 && X > 90 && X < 900) continue;
-      ST.push([X, Y, bl[(r() * 3) | 0][r() < 0.55 ? 0 : r() < 0.7 ? 1 : 2], r()]);
-    }
     FS = 120;
     const far = felt(strip(1300, 16, 4), '#7f8a62', { c2: '#a9ac7a', dir: 0.1 }),
       G = felt(strip(1392, 18, 5), '#b98a54', { c2: '#dcb47c', dir: 0.08 }),
@@ -201,56 +197,20 @@ const SCENES = {
       mount(-160, 470, 1405, 390, 8, '#5a6088', { c2: '#8b92b4' }),
       mount(240, 800, 1420, 250, 33, '#8b6f7f', { c2: '#b99aa2' }),
     ];
-    const T = [
-      [150, 1560, 0.95, 'f', 1],
-      [330, 1610, 1, 'f', 2],
-      [520, 1548, 0.85, 'f', 3],
-      [700, 1625, 1.05, 'f', 4],
-      [890, 1560, 0.95, 'f', 5],
-      [1010, 1650, 1.1, 'f', 6],
-      [230, 1742, 1.2, 'f', 7],
-      [600, 1760, 1.25, 'f', 8],
-      [850, 1752, 1.15, 'f', 9],
-    ].map((a) => tuft(...a));
-    return (x, t, d) => {
-      const p = (i) => STORY.P[i].a,
-        dn = ease((t - p(2) + 0.6) / 4),
-        e = t - p(1);
-      put(x, A);
-      put(x, B, 0, 0, dn);
-      ST.forEach(([X, Y, b, s]) => {
-        const k = settle((t - s * p(0) * 0.6 - (s > 0.25 ? p(0) * 0.4 + s * 4.2 : 0)) / 0.7);
-        if (k > 0) at(x, { ...b, x: b.x + X, y: b.y + Y }, X, Y, 0.4 + 0.6 * k, 0.4 + 0.6 * k, s * 6, k * (1 - dn * 0.9));
-      });
-      const sp = (L, s) => {
-        const k = ease((e - s) / 2.2);
-        if (k <= 0) return;
-        x.save();
-        const edge = lerp(1240, -520, k);
-        x.beginPath();
-        x.moveTo(1300, 1100);
-        for (let y = 1100; y <= H + 60; y += 30)
-          x.lineTo(edge + Math.pow((H + 60 - y) / 900, 1.4) * 420 + Math.sin(y * 0.018 + s * 9) * 16, y);
-        x.lineTo(1300, H + 60);
-        x.closePath();
-        x.clip();
-        put(x, L, 0, 26 * (1 - k));
-        x.restore();
-      };
-      sp(far, -0.2);
-      M.forEach((m, i) => {
-        const k = cl((e - 2.3 - i * 0.75) / 1),
-          q = k * k * (3 - 2 * k);
-        if (k > 0) put(x, m, 0, -150 * (1 - q), ease(k * 1.4));
-      });
-      sp(G, 0.1);
-      sp(G2, 0.4);
-      sp(G3, 0.7);
-      T.forEach((g, i) => grow(x, g, settle((e - 5 - i * 0.22) / 1.3), Math.sin(t * 1.1 + i) * 0.02));
+    return {
+      night,
+      day,
+      ...Object.fromEntries(lights.flatMap((sizes, c) => sizes.map((light, k) => [`star${c}${k}`, light]))),
+      far: seenIn(far, 1240, 1480),
+      land0: seenIn(G, 1330, 1660),
+      land1: seenIn(G2, 1520, 1840),
+      land2: seenIn(G3, 1710, H),
+      ...row('peak', M, (each) => each),
+      ...row('flower', FLOWERS, ({ x, y, size }, i) => tuft(x, y, size, 'f', i + 1)),
     };
   },
   rain() {
-    const A = sky(['#1c3448', '#34566a', '#6b8a92', '#b9c2b4'], 11);
+    const heaven = whole(sky(['#1c3448', '#34566a', '#6b8a92', '#b9c2b4'], 11));
     FS = 200;
     const h = felt(strip(1240, 34, 14), '#5d7f78', { c2: '#86a596', dir: 0.2 }),
       G = felt(strip(1350, 16, 15), '#8a6a48', { c2: '#b08e64', dir: 0.08 }),
@@ -258,84 +218,34 @@ const SCENES = {
       G2 = felt(strip(1560, 18, 16), '#74553d', { c2: '#9a7853', dir: 0.08 }),
       GG2 = felt(strip(1560, 18, 16), '#477345', { c2: '#7ba75c', dir: 0.08 }),
       G3 = felt(strip(1800, 14, 17), '#33513a', { c2: '#557a4e' });
-    const C = [
-        cloud(250, 860, 1.1, ['#8d9aab', '#c3cad2', '#eef0f0'], 1),
-        cloud(830, 830, 1.2, ['#7b8a9e', '#b4bdc8', '#e6eaec'], 2),
-        cloud(540, 960, 0.95, ['#a3aebb', '#d7dcdf', '#ffffff'], 3),
-      ],
-      K = [];
-    const r = rng(40);
-    let n = 0;
-    for (const [y, s, m] of [
-      [1470, 0.62, 8],
-      [1560, 0.8, 7],
-      [1680, 1, 6],
-      [1800, 1.2, 5],
-    ])
-      for (let i = 0; i < m; i++)
-        K.push(tuft(((i + 0.5 + (r() - 0.5) * 0.4) / m) * 1140 - 30, y + (r() - 0.5) * 24, s, (i + n) % 2 ? 'grain' : 'bush', ++n + 20));
-    const D = Array.from({ length: 120 }, () => [r() * 1160 - 30, r(), 0.7 + r() * 0.6, r()]);
-    return (x, t, d) => {
-      put(x, A);
-      const g = ease(t / 2.6);
-      put(x, h);
-      const w = ease((t - 3) / 3);
-      put(x, G);
-      put(x, GG, 0, 0, w);
-      K.forEach((k, i) => {
-        if (k.b < 1545) grow(x, k, settle((t - 3.4 - i * 0.08) / 2.4), Math.sin(t * 1.2 + i) * 0.02);
-      });
-      put(x, G2);
-      put(x, GG2, 0, 0, w);
-      K.forEach((k, i) => {
-        if (k.b >= 1545) grow(x, k, settle((t - 3.4 - i * 0.08) / 2.4), Math.sin(t * 1.2 + i) * 0.02);
-      });
-      put(x, G3);
-      const f = ease((t - 1.6) / 1.4) * (1 - 0.45 * ease((t - 6) / 2));
-      x.lineCap = 'round';
-      for (const [a, u, s, q] of D) {
-        if (q > f) continue;
-        const v = (u + t * s * 0.62) % 1,
-          y = 960 + v * 980,
-          l = 40 * s;
-        x.globalAlpha = Math.min(1, v * 7) * 0.8;
-        x.strokeStyle = 'rgba(8,20,36,.35)';
-        x.lineWidth = 6;
-        x.beginPath();
-        x.moveTo(a + 3, y + 4);
-        x.lineTo(a + 1, y + l + 4);
-        x.stroke();
-        x.strokeStyle = q < 0.5 ? '#dfeaf0' : '#b8d3e2';
-        x.lineWidth = 4.4;
-        x.beginPath();
-        x.moveTo(a, y);
-        x.quadraticCurveTo(a + 4 * Math.sin(q * 9), y + l / 2, a - 2, y + l);
-        x.stroke();
-      }
-      x.globalAlpha = 1;
-      [
-        [-760, 1],
-        [760, 1],
-        [0, 0],
-      ].forEach(([dx], i) =>
-        C[i].forEach((p, j) =>
-          put(
-            x,
-            p,
-            dx * (1 - g) + Math.sin(t * 0.5 + i + j) * 4,
-            (i === 2 ? -90 * (1 - ease((t - 0.8) / 2)) : 0) + Math.sin(t * 0.7 + j) * 3,
-            i === 2 ? ease((t - 0.8) / 1.6) : 1,
-          ),
-        ),
-      );
+    const line = [8, 15, 21];
+    return {
+      sky: heaven,
+      hills: seenIn(h, 1160, 1420),
+      dry0: seenIn(G, 1290, 1630),
+      green0: seenIn(GG, 1290, 1630),
+      dry1: seenIn(G2, 1500, 1860),
+      green1: seenIn(GG2, 1500, 1860),
+      front: seenIn(G3, 1740, H),
+      ...row('cloud', [0, 1, 2], (i) =>
+        [
+          () => cloud(250, 860, 1.1, ['#8d9aab', '#c3cad2', '#eef0f0'], 1),
+          () => cloud(830, 830, 1.2, ['#7b8a9e', '#b4bdc8', '#e6eaec'], 2),
+          () => cloud(540, 960, 0.95, ['#a3aebb', '#d7dcdf', '#ffffff'], 3),
+        ][i](),
+      ),
+      ...row('crop', CROPS, ({ x, y, size }, i) => {
+        const before = line.findLast((end) => end <= i) ?? 0;
+        return tuft(x, y, size, before % 2 ? 'grain' : 'bush', i + 21);
+      }),
     };
   },
   palms() {
-    const A = sky(['#1d4f6b', '#357a8e', '#7fb0ab', '#f2d6a0'], 13);
+    const heaven = whole(sky(['#1d4f6b', '#357a8e', '#7fb0ab', '#f2d6a0'], 13));
     FS = 300;
     const G = felt(strip(3040, 16, 18, 3500), '#4f7a48', { c2: '#86ae60' }),
       h = felt(strip(2900, 40, 19, 3500), '#6d9583', { c2: '#93b59d' });
-    const palm = (a, top, s, sd) => {
+    const palm = ({ x: a, top, size: s }, sd) => {
       const b = 3110,
         L = [],
         F = [];
@@ -384,42 +294,28 @@ const SCENES = {
       for (const e of [-1, 1])
         for (let j = 0; j < 5; j++)
           for (let i = 0; i < 4 - (j > 3 ? 1 : 0); i++)
-            N.push(
+            (N[j] ??= []).push(
               felt(
                 ell(a + e * (46 + i * 25 - j * 4) * s, top + (52 + j * 27 + (i % 2) * 9) * s, 16 * s, 19 * s, 0.08, i + j),
                 j % 2 ? '#e9b34a' : '#f6d58a',
                 { c2: '#fff0c0', sh: 6, fz: 6 },
               ),
             );
-      return { a, top, L, F, N, s };
+      return { trunk: gathered(L), F, N };
     };
-    const PM = [palm(850, 1130, 0.62, 3), palm(170, 1010, 0.72, 2), palm(520, 880, 1, 1)];
-    return (x, t, d) => {
-      put(x, A);
-      const p = ease((t - 0.3) / 4.6),
-        cy = lerp(-960, -150, p);
-      x.save();
-      x.translate(0, -cy);
-      put(x, h, 0, cy * 0.35);
-      put(x, G);
-      PM.forEach((m, j) => {
-        x.save();
-        x.translate(0, j < 2 ? cy * 0.12 : 0);
-        m.L.forEach((q) => put(x, q));
-        m.F.forEach(([f, i]) => at(x, f, m.a, m.top, 1, 1, Math.sin(t * 1 + i * 0.7 + j) * 0.022));
-        m.N.forEach((q, i) => {
-          const k = settle((t - 3.4 - i * 0.035 - j * 0.1) / 0.8);
-          if (k > 0) at(x, q, q.x + q.w / 2, q.y + q.h / 2, k);
-        });
-        x.restore();
-      });
-      put(x, G, 0, 60);
-      x.restore();
+    return {
+      sky: heaven,
+      hills: seenIn(h, 2800, 3300),
+      ground: seenIn(G, 2980, 3500),
+      ...Object.assign({}, ...PALMS.map((each, j) => {
+        const { trunk, F, N } = palm(each, [3, 2, 1][j]);
+        return { [`trunk${j}`]: trunk, ...row(`frond${j}-`, F, ([f]) => f), ...row(`spathe${j}-`, N, gathered) };
+      })),
     };
   },
   town() {
-    const A = sky(['#4a4a58', '#7b7672', '#b3a48e', '#e0cba0'], 17),
-      B = sky(['#1b4a66', '#34778e', '#86b7ae', '#f6dca6'], 18);
+    const grey = whole(sky(['#4a4a58', '#7b7672', '#b3a48e', '#e0cba0'], 17)),
+      clear = whole(sky(['#1b4a66', '#34778e', '#86b7ae', '#f6dca6'], 18));
     FS = 500;
     const D = [
       [strip(1210, 40, 24), '#a7987f', '#6f9a78'],
@@ -460,43 +356,19 @@ const SCENES = {
       ),
       ...(h > 150 ? [felt(ell(a + w * 0.78, b - h * 0.78, 10, 13), '#4a3230', { sh: 2, fz: 4 })] : []),
     ]);
-    const r = rng(70),
-      K = [];
-    let n = 0;
-    for (const [y, s, m] of [
-      [1520, 0.7, 7],
-      [1660, 0.95, 6],
-      [1800, 1.2, 5],
-    ])
-      for (let i = 0; i < m; i++)
-        K.push(
-          tuft(((i + 0.5 + (r() - 0.5) * 0.4) / m) * 1140 - 30, y + (r() - 0.5) * 24, s, ['f', 'bush', 'grain'][(i * 2 + n) % 3], ++n + 60),
-        );
-    return (x, t, d) => {
-      const k = ease((t - 2.6) / 4.2),
-        u = (p, y) => {
-          const X = 1240 - 1460 * ease((t - 2.6 - y * 0.25) / 3.6);
-          x.save();
-          x.beginPath();
-          x.moveTo(1300, -50);
-          for (let b = -50; b <= H + 50; b += 60) x.lineTo(X + Math.sin(b * 0.02 + y) * 46, b);
-          x.lineTo(1300, H + 50);
-          x.closePath();
-          x.clip();
-          put(x, p);
-          x.restore();
-        };
-      put(x, A);
-      put(x, B, 0, 0, k);
-      D.forEach(([a, b], i) => {
-        put(x, a);
-        u(b, i);
-        if (i === 1) hs.forEach((h) => h.forEach((p) => put(x, p)));
-        K.forEach((g, j) => {
-          if ((i === 1 && g.b < 1580) || (i === 2 && g.b >= 1580 && g.b < 1740) || (i === 3 && g.b >= 1740))
-            grow(x, g, settle((t - 3.2 - (1 - g.a / 1140) * 2.8) / 1.5), Math.sin(t * 1.1 + j) * 0.02);
-        });
-      });
+    const LANDS = [[1110, 1430], [1290, 1660], [1520, 1860], [1730, H]],
+      line = [0, 7, 13];
+    return {
+      grey,
+      clear,
+      ...row('dead', D, ([dead], i) => seenIn(dead, ...LANDS[i])),
+      ...row('alive', D, ([, alive], i) => seenIn(alive, ...LANDS[i])),
+      houses: gathered(hs.flat()),
+      ...row('plant', REVIVED, ({ x, y, size }, i) => {
+        const before = line.findLast((start) => start <= i);
+        return tuft(x, y, size, ['f', 'bush', 'grain'][((i - before) * 2 + i) % 3], i + 61);
+      }),
     };
   },
 };
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.qaf);

@@ -32,20 +32,3 @@ const slab = (x, a, b, q, l, w, colour, sd, alpha = 1) => {
   }
   x.restore();
 };
-class Laid {
-  constructor(slabs, height = H) {
-    this.slabs = slabs;
-    this.x = cv(W, height);
-    this.n = 0;
-  }
-  draw(x, k) {
-    const upTo = k * this.slabs.length,
-      whole = Math.floor(upTo);
-    if (whole < this.n) {
-      this.x.clearRect(0, 0, W, this.x.c.height);
-      this.n = 0;
-    }
-    for (; this.n < whole; this.n++) slab(this.x, ...this.slabs[this.n], this.n * 7 + 3);
-    x.drawImage(this.x.c, 0, 0);
-  }
-}
