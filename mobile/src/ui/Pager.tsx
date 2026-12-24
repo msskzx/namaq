@@ -62,7 +62,7 @@ export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, lock
         initialNumToRender={all || 1} maxToRenderPerBatch={all || 2} windowSize={all ? 2 * all + 1 : 3} extraData={size}
         ListFooterComponent={peek ? <View style={{ width: peek }} /> : undefined}
         onMomentumScrollEnd={settle} onScroll={progress ? event => { progress.set(passed(event.nativeEvent) / step); web.scrolled(event); } : web.scrolled} scrollEventThrottle={progress ? 16 : 32} onTouchMove={() => { resized.current = 0; }} onScrollToIndexFailed={() => {}}
-        renderItem={({ item, index: at }) => <View aria-hidden={at !== index} style={{ width, height: size.height, direction: 'rtl' }}>{renderPage(item, { width, height: size.height })}</View>} /></Hold.Provider>}
+        renderItem={({ item, index: at }) => <View collapsable={false} aria-hidden={at !== index} style={{ width, height: size.height, direction: 'rtl' }}>{renderPage(item, { width, height: size.height })}</View>} /></Hold.Provider>}
     </View>
   );
 }

@@ -51,6 +51,9 @@ export default function ProphetScenes({ prophet, story: { scenes }, start }: { p
   const insets = useSafeAreaInsets();
   const [at, setAt] = useState(Math.max(0, Math.min(scenes.length - 1, start)));
   const [open, setOpen] = useState(false);
+  const { height } = useWindowDimensions();
+  const top = insets.top + HEAD;
+  const bottom = insets.bottom + FOOT;
   const { slug } = prophet;
   return (
     <ForcePalette value={dark}>
@@ -60,8 +63,8 @@ export default function ProphetScenes({ prophet, story: { scenes }, start }: { p
           <StandardButton kind="close" label="إغلاق" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo(prophetWay(slug)))} />
           <Text style={{ color: DRAWN_ART.onDark, fontSize: 16 }}>{prophetName(prophet)}</Text>
         </View>
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
-          <StepDots column names={scenes.map(sceneTitle)} at={at} onPick={setAt} palette={DOTS} />
+        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top, bottom, justifyContent: 'center' }}>
+          <StepDots column backed room={height - top - bottom} names={scenes.map(sceneTitle)} at={at} onPick={setAt} palette={DOTS} />
         </View>
         {scenes[at].explain.length || scenes[at].others.length ? (
           <View style={{ position: 'absolute', bottom: insets.bottom + 24, alignSelf: 'center' }}>
