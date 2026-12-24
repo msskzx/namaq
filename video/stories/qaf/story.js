@@ -226,9 +226,14 @@ const SCENES = {
         const k = ease((e - s) / 2.2);
         if (k <= 0) return;
         x.save();
-        x.translate(1140, 0);
-        x.scale(k, 1);
-        x.translate(-1140, 0);
+        const edge = lerp(1240, -520, k);
+        x.beginPath();
+        x.moveTo(1300, 1100);
+        for (let y = 1100; y <= H + 60; y += 30)
+          x.lineTo(edge + Math.pow((H + 60 - y) / 900, 1.4) * 420 + Math.sin(y * 0.018 + s * 9) * 16, y);
+        x.lineTo(1300, H + 60);
+        x.closePath();
+        x.clip();
         put(x, L, 0, 26 * (1 - k));
         x.restore();
       };
