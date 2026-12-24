@@ -24,7 +24,8 @@ The text has about 9,200 words. The readers worked at the same time and saw noth
 - The readers gave the same place for almost every ayah that has one, and nearly the same excepted ayat. These are the safest facts here.
 - Most differences are in how a fact is named, or in whether a reader also wrote a fact that follows from another one.
 - «نزلت بمكة» is kept as a place and never turned into a Makki class. The book itself gives three definitions of Makki, so the two are different claims.
-- Facts only one reader found are kept and marked with that reader. A single reader would have missed them.
+- A fact only one reader found is kept and marked with that reader, unless a kept fact already says the same thing under another name. A single reader would have missed these.
+- I dropped reader B's Makki and Madani classes in 18 where the text only says «نزلت بمكة» or «نزل بالمدينة». The places are kept.
 - Reader B took «فاتحة الكتاب بمكة» (24) as a claim about surat al-Fatihah. The sentence means the opening of any surah, so that fact is dropped.
 
 ## Check against outside data
@@ -35,7 +36,7 @@ I also listed every stretch of 14 words or more that no fact quotes, and read th
 
 ## Settling still needs its own check
 
-One worker compared and settled the readings, and settling went wrong this way in Bilal's entry. The reviewer of this folder should read `settled-facts.txt` against `text.txt`. The holder of each view and the excepted ayat matter most.
+One worker compared and settled the readings. The review on the pull request found two ayah numbers in 136 that both readers had right and the settling wrote over, and one lost disagreement (134 and 135). All are fixed. The settling script should refuse a subject that neither reader wrote.
 
 A quote does not always carry the whole claim. In the poem (40 to 68) and in the long lists, the class or the place is said once, in an earlier line of the same passage. The holder is the first person who tells the view, and "passed on by" is the nearest person after him.
 
@@ -48,6 +49,7 @@ I did not settle the readers' labels or their speaker lines. Both are in the two
 | 18 | It names five ayat at the end of al-Shu'ara, but the ayat it quotes are four in the Hafs count. |
 | 18 | It speaks of two ayat in al-Muzzammil, but the ayah it quotes is one in the Hafs count. |
 | 18 | al-Saff and al-Taghabun appear in both the Makki and the Madani list. Both are kept. |
+| 28, 66 | Ibn al-Hassar counts twelve disputed surahs, and 66 lists eleven. The twelfth is al-Fatihah (37). |
 | 24 | «فاتحة الكتاب بمكة» may be a misprint for «فاتحة سورة بمكة». It needs the printed page. |
 
 Some ranges are not certain, because the text says only «آخرها» or «الآيات». They have a question mark before the ayah, for example `?64:14-18`.
