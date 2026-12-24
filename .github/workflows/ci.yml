@@ -212,6 +212,16 @@ jobs:
         working-directory: mobile
         env:
           EXPO_PUBLIC_PARTY_URL: http://127.0.0.1:8787
+      # Expo refuses an update with more than 1,000 files (https://expo.fyi/eas-update-asset-limits), and then no merge reaches the phone.
+      # The phone's update has about 10 files more than the web export. The rest of the 50 is for pull requests that merge side by side.
+      - name: Check that an app update fits in Expo's 1,000 files
+        run: |
+          files=$(find mobile/dist-e2e/assets -type f | wc -l)
+          echo "$files files in the web export"
+          if (( files > 1000 - 50 )); then
+            echo "::error::The app has $files picture, sound and font files, and Expo takes 1,000 in an update. Put small pictures together in fewer files."
+            exit 1
+          fi
       - run: |
           nohup node e2e/serve.mjs mobile/dist-e2e 8082 > serve.log 2>&1 &
           for i in $(seq 30); do curl -sf http://127.0.0.1:8082 > /dev/null && exit 0; sleep 1; done; cat serve.log; exit 1
