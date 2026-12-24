@@ -3,15 +3,11 @@ import places from './inshiqaq.places.json';
 
 export const inshiqaq: SceneAssets = {
   sound: require('../../../../assets/scenes/inshiqaq.m4a') as number,
-  cover: 2,
-  stills: [
-    require('../../../../assets/scenes/inshiqaq-1.jpg') as number,
-    require('../../../../assets/scenes/inshiqaq-2.jpg') as number,
-    require('../../../../assets/scenes/inshiqaq-3.jpg') as number,
-    require('../../../../assets/scenes/inshiqaq-4.jpg') as number,
-  ],
+  cover: require('../../../../assets/scenes/inshiqaq.jpg') as number,
+  coverPage: 2,
   sheets: {
-    world: require('../../../../assets/scenes/inshiqaq-world.webp') as number,
+    file: require('../../../../assets/scenes/inshiqaq.pack') as number,
+    places: { world: [0, 833688] },
   },
   places: places as unknown as SceneAssets['places'],
 };

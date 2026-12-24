@@ -3,28 +3,11 @@ import places from './qalam.places.json';
 
 export const qalam: SceneAssets = {
   sound: require('../../../../assets/scenes/qalam.m4a') as number,
-  cover: 0,
-  stills: [
-    require('../../../../assets/scenes/qalam-1.jpg') as number,
-    require('../../../../assets/scenes/qalam-2.jpg') as number,
-    require('../../../../assets/scenes/qalam-3.jpg') as number,
-    require('../../../../assets/scenes/qalam-4.jpg') as number,
-    require('../../../../assets/scenes/qalam-5.jpg') as number,
-    require('../../../../assets/scenes/qalam-6.jpg') as number,
-    require('../../../../assets/scenes/qalam-7.jpg') as number,
-    require('../../../../assets/scenes/qalam-8.jpg') as number,
-    require('../../../../assets/scenes/qalam-9.jpg') as number,
-  ],
+  cover: require('../../../../assets/scenes/qalam.jpg') as number,
+  coverPage: 0,
   sheets: {
-    eve: require('../../../../assets/scenes/qalam-eve.webp') as number,
-    night: require('../../../../assets/scenes/qalam-night.webp') as number,
-    morn: require('../../../../assets/scenes/qalam-morn.webp') as number,
-    tools: require('../../../../assets/scenes/qalam-tools.webp') as number,
-    road: require('../../../../assets/scenes/qalam-road.webp') as number,
-    gate: require('../../../../assets/scenes/qalam-gate.webp') as number,
-    grey: require('../../../../assets/scenes/qalam-grey.webp') as number,
-    hope: require('../../../../assets/scenes/qalam-hope.webp') as number,
-    last: require('../../../../assets/scenes/qalam-last.webp') as number,
+    file: require('../../../../assets/scenes/qalam.pack') as number,
+    places: { eve: [0, 75920], night: [75920, 14554], morn: [90474, 18308], tools: [108782, 36734], road: [145516, 10228], gate: [155744, 24236], grey: [179980, 73784], hope: [253764, 45872], last: [299636, 22132] },
   },
   places: places as unknown as SceneAssets['places'],
 };

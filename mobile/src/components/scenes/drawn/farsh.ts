@@ -3,16 +3,11 @@ import places from './farsh.places.json';
 
 export const farsh: SceneAssets = {
   sound: require('../../../../assets/scenes/farsh.m4a') as number,
-  cover: 1,
-  stills: [
-    require('../../../../assets/scenes/farsh-1.jpg') as number,
-    require('../../../../assets/scenes/farsh-2.jpg') as number,
-    require('../../../../assets/scenes/farsh-3.jpg') as number,
-  ],
+  cover: require('../../../../assets/scenes/farsh.jpg') as number,
+  coverPage: 1,
   sheets: {
-    sky: require('../../../../assets/scenes/farsh-sky.webp') as number,
-    plain: require('../../../../assets/scenes/farsh-plain.webp') as number,
-    pairs: require('../../../../assets/scenes/farsh-pairs.webp') as number,
+    file: require('../../../../assets/scenes/farsh.pack') as number,
+    places: { sky: [0, 255600], plain: [255600, 234168], pairs: [489768, 349802] },
   },
   places: places as unknown as SceneAssets['places'],
 };

@@ -3,14 +3,11 @@ import places from './hashr.places.json';
 
 export const hashr: SceneAssets = {
   sound: require('../../../../assets/scenes/hashr.m4a') as number,
-  cover: 0,
-  stills: [
-    require('../../../../assets/scenes/hashr-1.jpg') as number,
-    require('../../../../assets/scenes/hashr-2.jpg') as number,
-  ],
+  cover: require('../../../../assets/scenes/hashr.jpg') as number,
+  coverPage: 0,
   sheets: {
-    near: require('../../../../assets/scenes/hashr-near.webp') as number,
-    far: require('../../../../assets/scenes/hashr-far.webp') as number,
+    file: require('../../../../assets/scenes/hashr.pack') as number,
+    places: { near: [0, 76126], far: [76126, 34632] },
   },
   places: places as unknown as SceneAssets['places'],
 };
