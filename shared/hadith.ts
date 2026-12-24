@@ -1,4 +1,5 @@
 import { normalizeWord } from './quran/normalize';
+import { holdsTyped } from './quran/joinedNames';
 
 export type ChainLink =
   | { gap: true }
@@ -221,7 +222,7 @@ export function searchForty<T extends Pick<FortyEntry, 'heading' | 'companion' |
   if (!words.length) return entries;
   return entries.filter(entry => {
     const hay = plain(`${entry.heading} ${entry.companion} ${entry.text}`);
-    return words.every(word => hay.includes(word));
+    return words.every(word => holdsTyped(hay, word));
   });
 }
 

@@ -71,6 +71,16 @@ describe('the search of the entries', () => {
     expect(refsOf(await search(db, 'entry', { query: 'عمر', kinds: ['person'], limit: 5 }))).toEqual([['person', ['umar', 'abu-hurayra']]]);
   });
 
+  it('finds a name typed as one word, and only where its words stand together', async () => {
+    expect(refsOf(await search(db, 'entry', { query: 'ابوهريرة', limit: 5 }))).toEqual([['person', ['abu-hurayra']]]);
+    const routes = searchDb('hadith', [
+      route('muslim', '1', 'قام أبو حفص وبكر'), route('muslim', '2', 'جَاءَ عُمَرُ وَأَبُو بَكْرٍ'), route('muslim', '3', 'عمر قال: أبو بكر الصديق'), route('muslim', '4', 'قال أبو بكر الصديق'),
+    ]);
+    const [{ hits }] = await search(routes, 'hadith', { query: 'ابوبكر', limit: 5 });
+    expect(new Set(hits.map(({ ref }) => ref))).toEqual(new Set(['2', '3', '4']));
+    expect(refsOf(await search(routes, 'hadith', { query: 'قال ابوبكر', limit: 5 }))).toEqual([['muslim', ['4', '3']]]);
+  });
+
   it('stays inside one parent when asked', async () => {
     expect(refsOf(await search(db, 'entry', { query: 'عمر', parent: '3', limit: 5 }))).toEqual([['bab', ['3/1']]]);
   });

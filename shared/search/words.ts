@@ -1,3 +1,4 @@
+import { namesApart, waysWritten } from '../quran/joinedNames';
 import { printedLetters, printedWords, type PrintedLetter, type PrintedWord } from '../quran/normalize';
 
 const WAITS = /^(?:\p{L}|ال)$/u;
@@ -65,7 +66,7 @@ export function wordForms({ word, printed }: Pick<PrintedWord, 'word' | 'printed
 }
 
 export type AskedForm = { form: string; begun: boolean };
-export type AskedWord = { word: string; forms: AskedForm[]; begun: boolean };
+export type AskedWord = { word: string; forms: AskedForm[]; apart: string[]; begun: boolean };
 
 export function askedForms({ word, printed }: Pick<PrintedWord, 'word' | 'printed'>, begun: boolean): AskedForm[] {
   return [{ form: word, begun }, ...bareForms(word, printed).map(form => ({ form, begun: begun && form.length >= SHORTEST_BEGUN_FORM }))];
@@ -84,11 +85,25 @@ export function askedWords(query: string): AskedWord[] {
   const words = printedWords(query).filter(({ word }) => !waits(word));
   return words.map((asked, at) => {
     const begun = at === words.length - 1;
-    return { word: asked.word, begun, forms: askedForms(asked, begun) };
+    const [, ...apart] = waysWritten(asked.word);
+    return { word: asked.word, begun, forms: askedForms(asked, begun), apart: apart.map(way => way.trim()) };
   });
 }
 
-const isTyped = (word: string, asked: AskedWord) => (asked.begun ? word.startsWith(asked.word) : word === asked.word);
+export const typedWays = (asked: AskedWord[]) => {
+  const typed = asked.map(({ word }) => word).join(' ');
+  return [typed, namesApart(typed)].filter(way => way !== null);
+};
+
+function runsOf(words: PrintedWord[], way: string, begun: boolean): PrintedWord[] {
+  const typed = way.split(' ');
+  return words.flatMap((_, at) => {
+    const run = words.slice(at, at + typed.length);
+    const holds = run.length === typed.length && run.every(({ word }, i) => (begun && i === typed.length - 1 ? word.startsWith(typed[i]) : word === typed[i]));
+    return holds ? run : [];
+  });
+}
+
 export const isAsked = (forms: string[], asked: AskedForm[]) =>
   forms.some(form => asked.some(wanted => (wanted.begun ? form.startsWith(wanted.form) : form === wanted.form)));
 const isFound = (word: PrintedWord, asked: AskedWord) => isAsked([word.word, ...wordForms(word)], asked.forms);
@@ -96,10 +111,8 @@ const isFound = (word: PrintedWord, asked: AskedWord) => isAsked([word.word, ...
 export function matchedWords(printed: string, query: string): Span[] {
   const words = printedWords(printed);
   const asked = askedWords(query);
-  const together = asked.length < 2 ? [] : words.flatMap((_, at) => {
-    const run = words.slice(at, at + asked.length);
-    return run.length === asked.length && run.every(({ word }, i) => isTyped(word, asked[i])) ? run : [];
-  });
-  const found = together.length ? together : words.filter(word => asked.some(each => isFound(word, each)));
+  const together = asked.length < 2 ? [] : typedWays(asked).flatMap(way => runsOf(words, way, true));
+  const apart = new Set(asked.flatMap(each => each.apart.flatMap(way => runsOf(words, way, each.begun))));
+  const found = together.length ? together : words.filter(word => apart.has(word) || asked.some(each => isFound(word, each)));
   return [...new Set(found)].map(({ from, to }) => ({ from, to }));
 }

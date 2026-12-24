@@ -5,6 +5,7 @@ import { ayahContexts, sharedByAll, sharedByPassages, surrounding, treeContexts,
 import type { Likeness } from '@shared/quran/wordMatch';
 import { ownAyatOnly, twoAyat } from '@shared/quran/branchVerdicts';
 import { ayahEnds, ownAyat, ownEnds, twoEnds, uncoveredRows, branchesHref, keys, textHolds, type Branch, type BranchAyah, type Variant } from '@shared/quran/branches';
+import { typedOrApart } from '@shared/quran/joinedNames';
 import { readBookmarks, toggleBookmark } from '@shared/bookmarks';
 import { filteredAyat, unevenPassages } from '@shared/quran/mutashabih/browse';
 import { groupPresentation } from '@shared/quran/mutashabih/presentation';
@@ -237,6 +238,6 @@ export function evidenceOf(piece: BranchPiece): Group | null {
 
 export function searchLit(presentation: Presentation, query: string): string[] {
   if (!query.trim()) return [];
-  const holding = presentation.ayat.filter(ayah => textHolds(ayah.words.join(' '), query)).map(ayah => ayah.key);
+  const holding = typedOrApart(query, typed => presentation.ayat.filter(ayah => textHolds(ayah.words.join(' '), typed))).map(ayah => ayah.key);
   return holding.length < presentation.ayat.length ? holding : [];
 }
