@@ -19,7 +19,7 @@ import { nodeGraphDb } from '../nodeGraphDb';
 export async function comparePhoneBooks(db:DatabaseSync){
   const built=buildForty();
   equal(hadithDirectory().forty.books,built.books);
-  equal(hadithDirectory().forty.entries,appForty(built).entries.filter(entry=>!entry.source));
+  equal(hadithDirectory().forty.entries,appForty(built).entries);
   for(const [id,scene] of Object.entries(SCENE_HADITH_BY_ID))equal(rahmanReading(id),builtHadith(scene));
   const printed=buildUmarTexts();
   for(const key of Object.keys(UMAR_TEXTS) as UmarTextKey[]){

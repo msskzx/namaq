@@ -3,6 +3,7 @@ import { abasaShots } from './abasa';
 import { adiyatShots } from './adiyat';
 import { falakShots } from './falak';
 import { falaqShots } from './falaq';
+import { fulkShots } from './fulk';
 import { habbahShots } from './habbah';
 import { hashrShots } from './hashr';
 import { ibrahimShots } from './ibrahim';
@@ -10,6 +11,7 @@ import { nabaShots } from './naba';
 import { naziatShots } from './naziat';
 import { qafShots } from './qaf';
 import { qalamShots } from './qalam';
+import { qamarShots } from './qamar';
 import { rabwahShots } from './rabwah';
 import { sabaShots } from './saba';
 import { sahabShots } from './sahab';
@@ -29,6 +31,7 @@ export * as abasa from './abasa';
 export * as adiyat from './adiyat';
 export * as falak from './falak';
 export * as falaq from './falaq';
+export * as fulk from './fulk';
 export * as habbah from './habbah';
 export * as hashr from './hashr';
 export * as ibrahim from './ibrahim';
@@ -36,6 +39,7 @@ export * as naba from './naba';
 export * as naziat from './naziat';
 export * as qaf from './qaf';
 export * as qalam from './qalam';
+export * as qamar from './qamar';
 export * as rabwah from './rabwah';
 export * as saba from './saba';
 export * as sahab from './sahab';
@@ -51,6 +55,7 @@ export type { Shot } from './shots';
 export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
   waqiah: waqiahShots.map((shot, i) => ({ ...shot, picture: i, begin: 0 })),
   qaf: qafShots,
+  qamar: qamarShots,
   hashr: hashrShots,
   qalam: qalamShots,
   naba: nabaShots,
@@ -66,6 +71,7 @@ export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
   habbah: habbahShots,
   rabwah: rabwahShots,
   falaq: falaqShots,
+  fulk: fulkShots,
   wadi: wadiShots,
   ibrahim: ibrahimShots,
   sahab: sahabShots,

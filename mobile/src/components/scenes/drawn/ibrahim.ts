@@ -3,18 +3,11 @@ import places from './ibrahim.places.json';
 
 export const ibrahim: SceneAssets = {
   sound: require('../../../../assets/scenes/ibrahim.m4a') as number,
-  cover: 2,
-  stills: [
-    require('../../../../assets/scenes/ibrahim-1.jpg') as number,
-    require('../../../../assets/scenes/ibrahim-2.jpg') as number,
-    require('../../../../assets/scenes/ibrahim-3.jpg') as number,
-    require('../../../../assets/scenes/ibrahim-4.jpg') as number,
-  ],
+  cover: require('../../../../assets/scenes/ibrahim.jpg') as number,
+  coverPage: 2,
   sheets: {
-    palm: require('../../../../assets/scenes/ibrahim-palm.webp') as number,
-    root: require('../../../../assets/scenes/ibrahim-root.webp') as number,
-    fruit: require('../../../../assets/scenes/ibrahim-fruit.webp') as number,
-    cut: require('../../../../assets/scenes/ibrahim-cut.webp') as number,
+    file: require('../../../../assets/scenes/ibrahim.pack') as number,
+    places: { palm: [0, 537700], root: [537700, 641078], fruit: [1178778, 747352], cut: [1926130, 303488] },
   },
   places: places as unknown as SceneAssets['places'],
 };

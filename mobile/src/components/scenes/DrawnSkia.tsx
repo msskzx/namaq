@@ -3,6 +3,7 @@ import { Canvas, createPicture, Picture, Skia, type SkImage } from '@shopify/rea
 import { useIsFocused } from 'expo-router';
 import { useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { calm, grow, shown } from '@shared/scenes/live/growth';
+import type { Pack } from '@shared/pack';
 import type { Shot } from '@shared/scenes/live';
 import { lerp } from '@shared/scenes/live/pen';
 import { useAppActive } from '@/lib/hooks/useAppActive';
@@ -17,13 +18,13 @@ const PAPER = 'paper';
 
 export type Brush = { grown: SharedValue<number[]>; wind: SharedValue<number>; held: SharedValue<boolean> };
 
-function Sheet({ name, source, onChange }: { name: string; source: number; onChange: (name: string, image: SkImage | null) => void }) {
-  useSceneSheet(name, source, onChange);
+function Sheet({ pack, name, onChange }: { pack: Pack; name: string; onChange: (name: string, image: SkImage | null) => void }) {
+  useSceneSheet(pack, name, onChange);
   return null;
 }
 
-export default function DrawnSkia({ assets, shots, at, page, width, height, brush }: { assets: SceneAssets; shots: readonly Shot[]; at: SharedValue<number>; page: number;
-  width: number; height: number; brush: Brush }) {
+export default function DrawnSkia({ assets, shots, at, page, width, height, brush, still }: { assets: SceneAssets; shots: readonly Shot[]; at: SharedValue<number>; page: number;
+  width: number; height: number; brush: Brush; still: boolean }) {
   const focused = useIsFocused();
   const active = useAppActive();
   const { grown, wind, held } = brush;
@@ -34,7 +35,7 @@ export default function DrawnSkia({ assets, shots, at, page, width, height, brus
     const { [name]: _, ...rest } = before;
     return image ? { ...rest, [name]: image } : rest;
   }), []);
-  const grainy = PAPER in assets.sheets;
+  const grainy = PAPER in assets.sheets.places;
   const wanted = [...new Set([...(grainy ? [PAPER] : []), ...shots.slice(Math.max(0, page - 1), page + 2).flatMap(shot => shot.sheets)])];
   const lengths = shots.map(shot => shot.length);
   useFrames(now => {
@@ -47,7 +48,7 @@ export default function DrawnSkia({ assets, shots, at, page, width, height, brus
     clock.set(clock.get() + step);
     wind.set(calm(wind.get(), step));
     grown.set(grown.get().map((each, i) => grow(each, lengths[i], i ? at.get() - i + 1 : 1, step, held.get())));
-  }, focused && active);
+  }, focused && active && !still);
   const picture = useDerivedValue(() => createPicture(canvas => {
     'worklet';
     const paper = sheets[PAPER];
@@ -80,7 +81,7 @@ export default function DrawnSkia({ assets, shots, at, page, width, height, brus
   }, { width, height }));
   return (
     <>
-      {wanted.map(name => <Sheet key={name} name={name} source={assets.sheets[name]} onChange={onSheet} />)}
+      {wanted.map(name => <Sheet key={name} name={name} pack={assets.sheets} onChange={onSheet} />)}
       <Canvas style={{ position: 'absolute', left: 0, top: 0, width, height }} pointerEvents="none"><Picture picture={picture} /></Canvas>
     </>
   );

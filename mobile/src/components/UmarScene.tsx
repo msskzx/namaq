@@ -327,7 +327,7 @@ function UmarCover({ width, height }: { width: number; height: number }) {
   const shrink = tall > room ? room / tall : 1;
   return (
     <View style={{ width, height, backgroundColor: UMAR_ART.ground, padding: COVER_PAD, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      <CoverLand width={width} height={height} />
+      <CoverLand width={width} />
       <View onLayout={event => setTall(event.nativeEvent.layout.height)} style={{ width: '100%', alignItems: 'center', flexShrink: 0, transform: [{ scale: shrink }] }}>
         <Text style={{ fontFamily: UI_FONT, fontSize: huge, lineHeight: sceneLine(huge), color: UMAR_ART.ink, textAlign: 'center', marginBottom: -huge * 0.5 }}>
           {FIRST_NAME}<Text style={{ fontFamily: UI_FONT, fontSize: huge * 0.22, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>

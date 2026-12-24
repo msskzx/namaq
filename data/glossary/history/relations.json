@@ -268,5 +268,219 @@
       "HADITH"
     ],
     "qualifiers": []
+  },
+  {
+    "id": "BORN_AT",
+    "kind": "relation",
+    "domain": "history",
+    "label": "وُلد في",
+    "definition": "The source says the person was born at this place",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 69,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "DIED_AT",
+    "kind": "relation",
+    "domain": "history",
+    "label": "مات في",
+    "definition": "The source says the person died at this place",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 70,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "BURIED_AT",
+    "kind": "relation",
+    "domain": "history",
+    "label": "دُفن في",
+    "definition": "The source puts the grave of the person at this place",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 71,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "LIVED_AT",
+    "kind": "relation",
+    "domain": "history",
+    "label": "سكن",
+    "definition": "The source says the person settled or lived at this place",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 72,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "WENT_TO",
+    "kind": "relation",
+    "domain": "history",
+    "label": "ذهب إلى",
+    "definition": "The source says the person travelled to this place",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 73,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "GOVERNED",
+    "kind": "relation",
+    "domain": "history",
+    "label": "ولي",
+    "definition": "The source says the person was put in charge of this place",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 74,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "ORIGIN",
+    "kind": "relation",
+    "domain": "history",
+    "label": "أصله من",
+    "definition": "The source says the person comes from this place, in the exact word it uses",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 75,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": [
+      "said"
+    ]
+  },
+  {
+    "id": "PART_OF",
+    "kind": "relation",
+    "domain": "history",
+    "label": "يقع ضمن",
+    "definition": "The source says the first place lies inside the second",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 76,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PLACE"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "NEAR",
+    "kind": "relation",
+    "domain": "history",
+    "label": "قرب",
+    "definition": "The source puts the first place beside the second or at a stated distance from it",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 77,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PLACE"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": [
+      "said"
+    ]
+  },
+  {
+    "id": "SAME_PLACE_AS",
+    "kind": "relation",
+    "domain": "history",
+    "label": "هو نفسه",
+    "definition": "A scholar says the first name stands for the second place",
+    "adr": "0042",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 78,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PLACE"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": []
   }
 ]

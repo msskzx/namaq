@@ -374,7 +374,7 @@ describe('checkModel', () => {
     expect(about(issuesFor(fate('INJURED_IN', 'sp1')))).toBe('');
     expect(about(issuesFor(fate('INJURED_IN', 'sp2')))).toMatch(/not in a statement it rests on/);
     expect(about(issuesFor(fate('KILLED_IN', 'sp1')))).toMatch(/does not say he was killed/);
-    expect(about(issuesFor(fate('PARTICIPATED_IN', 'sp1')))).toMatch(/only a fate or an absence/);
+    expect(about(issuesFor(fate('PARTICIPATED_IN', 'sp1')))).toMatch(/only a fate, an absence/);
   });
 
   it('accepts an office of a known kind and fails an unknown or missing kind', () => {
@@ -442,6 +442,66 @@ describe('checkModel', () => {
     expect(run(relation, ['badr']).join()).toMatch(/object of CHILD_OF must be identified as agent, not event/);
     expect(run(participation({ agent: 'badr', event: 'badr' })).join()).toMatch(/more than one of an agent, an event and a place/);
     expect(run(participation({})).join()).toMatch(/no agent, event or place/);
+  });
+
+  describe('ties to a place', () => {
+    const DIED = 'مَاتَ بِالبَصْرَةِ مِنْ أَرْضِ العِرَاقِ';
+    const places = new Set(['basra', 'iraq']);
+    const target = (id: string, mention: string, to: { agent?: string; event?: string; place?: string }): UnitFile['identifications'][number] =>
+      ({ id, mention, basis: [{ span: 'sp2', role: 'SAME_WORK_EXPLICIT' }], status: 'PROPOSED', ...to });
+    function issues(change: (f: UnitFile) => void) {
+      const f = unit();
+      f.spans.push({ id: 'died', edition: 'ed', volume: 4, page: '41', layer: 'MAIN', exact: DIED });
+      f.statements.push({ id: 'st2', report: 'r1', spans: ['died'], role: 'AUTHOR_REPORT' });
+      f.mentions.push(
+        { id: 'basra', parent: 'died', exact: 'البَصْرَةِ', occurrence: 1, role: 'REFERENT' },
+        { id: 'iraq', parent: 'died', exact: 'العِرَاقِ', occurrence: 1, role: 'REFERENT' },
+      );
+      f.identifications.push(target('i2', 'basra', { place: 'basra' }), target('i3', 'iraq', { place: 'iraq' }));
+      f.assertions.push(
+        { id: 'a2', subject: 'm1', predicate: 'DIED_AT', value: { object: 'basra' }, restsOn: ['st2'], status: 'PROPOSED' },
+        { id: 'a3', subject: 'basra', predicate: 'PART_OF', value: { object: 'iraq' }, restsOn: ['st2'], status: 'PROPOSED' },
+      );
+      change(f);
+      write(f);
+      writeFileSync(join(root, 'data/history/sources/wit/v4/41.md'), PAGE + DIED + '\n');
+      return checkModel(loadModel(root), root, new Set(['badr']), places).join('\n');
+    }
+
+    it('accepts a person and a place tied to a place their quote names', () => {
+      expect(issues(() => {})).toBe('');
+    });
+
+    it('fails an end of the wrong kind', () => {
+      expect(issues((f) => (f.identifications[1] = target('i2', 'basra', { event: 'badr' })))).toMatch(/object of DIED_AT must be identified as place, not event/);
+      expect(issues((f) => (f.identifications[1] = target('i2', 'basra', { agent: 'basra' })))).toMatch(/PART_OF needs a subject identified as a place/);
+      expect(issues((f) => f.identifications.splice(1, 1))).toMatch(/a2: its object is not identified as a place/);
+      expect(issues((f) => (f.assertions[1].subject = 'iraq'))).toMatch(/a2: the subject is identified as a place/);
+      expect(issues((f) => (f.assertions[1].value = { spans: ['died'] }))).toMatch(/DIED_AT needs its place as an identified mention/);
+    });
+
+    it('fails a tie resting on words that do not name the place', () => {
+      expect(issues((f) => (f.assertions[1].restsOn = ['st1']))).toMatch(/a2: it rests on st1, which does not say it/);
+      const named = (f: UnitFile) => {
+        f.spans.push({ id: 'later', edition: 'ed', volume: 4, page: '41', layer: 'MAIN', exact: 'مِنْ أَرْضِ العِرَاقِ' });
+        f.statements.push({ id: 'st3', report: 'r1', spans: ['later'], role: 'AUTHOR_REPORT' });
+        f.mentions[2].parent = 'later';
+        f.assertions[2].restsOn = ['st3'];
+      };
+      expect(issues(named)).toMatch(/a3: it rests on st3, which does not name its first place/);
+    });
+
+    it("keeps the book's own word for an origin", () => {
+      expect(issues((f) => (f.assertions[1].predicate = 'ORIGIN'))).toMatch(/ORIGIN keeps the book's word/);
+    });
+
+    it('fails places inside each other, unless the views are disputed', () => {
+      const reverse = (status: 'PROPOSED' | 'DISPUTED') => (f: UnitFile) =>
+        f.assertions.push({ ...f.assertions[2], id: 'a4', subject: 'iraq', value: { object: 'basra' }, status });
+      expect(issues(reverse('PROPOSED'))).toMatch(/PART_OF puts basra inside itself/);
+      expect(issues(reverse('DISPUTED'))).toBe('');
+      expect(issues((f) => (f.assertions[2].value = { object: 'basra' }))).toMatch(/PART_OF ties basra to itself/);
+    });
   });
 
   it('fails a parsed value different from the reader result', () => {
