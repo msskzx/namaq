@@ -1,6 +1,6 @@
 # The scenes of the caliphs
 
-Umar's scene is made of words alone. The scenes of Abu Bakr, Uthman and Ali add a picture to each report. Each has its own style: Abu Bakr on stone, Uthman in wash, Ali in print grain.
+Umar's scene is led by its words, with a night landscape behind each page. The scenes of Abu Bakr, Uthman and Ali add a picture to each report. Each has its own style: Abu Bakr on stone, Uthman in wash, Ali in print grain.
 
 ## How a scene moves
 
@@ -38,5 +38,15 @@ Umar's scene is made of words alone. The scenes of Abu Bakr, Uthman and Ali add 
 | rayah (4210) | the night, the morning, the banner | its dark colour, the fort's shape, the tents, their lamps, the palms |
 | tabuk (4416) | the road out, those left in the town | the lamps |
 | habbah (Muslim 78) | the grain splits, life comes out | the plant's leaves |
+| Umar, lineage | none | Makkah's houses and mountains, which sink as the names rise |
+| Umar, al-Adawi and Abu Hafs | none | the roofs from above, one lit door |
+| Umar, companion (al-Bukhari 3685) | going, entering, leaving | the night town, one lit door, the path that grows from it |
+| Umar, khalifah (Siyar 3/79) | one after another | a slope that descends with the names |
+| Umar, amir (Siyar 3/79) | none | a plain whose towns light up |
+| Umar, the four (al-Tirmidhi 2676) | after the dawn prayer, four | the mosque's four palm trunks, one lights with each name |
+| Umar, the ten (al-Tirmidhi 3748) | ten | ten stars between palm fronds, one for each name |
+| Umar, the most loved (al-Bukhari 3662) | the army sent out | the pass and its road |
+
+Umar's landscapes are in `mobile/assets/umar`, placed on a 440 by 956 page by `mobile/src/components/umar/Land.tsx`. The ten stars leave when the report starts, so no star stands behind a letter.
 
 The layers are WebP files in `mobile/assets/caliphs`. `mobile/src/components/caliphs/art.ts` holds each one's place on a 440 by 528 page.
