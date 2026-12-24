@@ -384,6 +384,48 @@
       "layer": "MAIN",
       "exact": "أُصِيْبَ",
       "prefix": "، كَانَ "
+    },
+    {
+      "id": "sp_aw_pact",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "91",
+      "layer": "MAIN",
+      "exact": "وَلَمَّا هَاجَرَ إِلَى المَدِيْنَةِ كَانَ فَقِيْراً لاَ شَيْءَ لَهُ، فَآخَى رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَهُ وَبَيْنَ سَعْدِ بنِ الرَّبِيْعِ، أَحَدِ النُّقَبَاءِ، فَعَرَضَ عَلَيْهِ أَنْ يُشَاطِرَهُ نِعْمَتَهُ، وَأَنْ يُطَلِّقَ لَهُ أَحْسَنَ زَوْجَتَيْهِ"
+    },
+    {
+      "id": "sp_aw_pact_u_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "عَنْ ثَابِتٍ، عَنْ أَنَسٍ:",
+      "prefix": "عُمَارَةُ بنُ زَاذَانَ، "
+    },
+    {
+      "id": "sp_aw_pact_u",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "أَنَّ عَبْدَ الرَّحْمَنِ بنَ عَوْفٍ لَمَّا هَاجَرَ رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- آخَى بَيْنَهُ وَبَيْنَ عُثْمَانَ"
+    },
+    {
+      "id": "sp_aw_pact_kadha",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "كَذَا هَذَا",
+      "prefix": "بَيْنَهُ وَبَيْنَ عُثْمَانَ، "
+    },
+    {
+      "id": "sp_aw_pact_lin",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "وَأَمَّا الَّذِي قَبْلَهُ، فَتَفَرَّدَ بِهِ: عمَارَةُ، وَفِيْهِ لِيْنٌ"
     }
   ],
   "reports": [
@@ -541,6 +583,19 @@
         "mention": "at_m1"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_aw_anas",
+      "unit": "siyar-v4-4-abdur-rahman-ibn-awf",
+      "ordinal": 14,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_aw_pact_u_frame"
+      ],
+      "origin": {
+        "mention": "m_aw_anas"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -696,6 +751,38 @@
         "at_sp1"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_aw_pact",
+      "report": "r_aw0",
+      "spans": [
+        "sp_aw_pact"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_aw_pact_u",
+      "report": "r_aw_anas",
+      "spans": [
+        "sp_aw_pact_u"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_aw_pact_kadha",
+      "report": "r_aw0",
+      "spans": [
+        "sp_aw_pact_kadha"
+      ],
+      "role": "AUTHOR_SYNTHESIS"
+    },
+    {
+      "id": "st_aw_pact_lin",
+      "report": "r_aw0",
+      "spans": [
+        "sp_aw_pact_lin"
+      ],
+      "role": "AUTHOR_SYNTHESIS"
     }
   ],
   "mentions": [
@@ -929,6 +1016,41 @@
       "exact": "ابْنِ أَبِي أَوْفَى",
       "occurrence": 1,
       "role": "NARRATOR"
+    },
+    {
+      "id": "m_aw_pact",
+      "parent": "sp_aw_pact",
+      "exact": "بَيْنَهُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_aw_pact_saad",
+      "parent": "sp_aw_pact",
+      "exact": "سَعْدِ بنِ الرَّبِيْعِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_aw_anas",
+      "parent": "sp_aw_pact_u_frame",
+      "exact": "أَنَسٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_aw_pact2",
+      "parent": "sp_aw_pact_u",
+      "exact": "بَيْنَهُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_aw_pact_uthman",
+      "parent": "sp_aw_pact_u",
+      "exact": "عُثْمَانَ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -1144,6 +1266,54 @@
         {
           "span": "sp_ev_1",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_aw_pact",
+      "mention": "m_aw_pact",
+      "agent": "abdur-rahman-ibn-awf",
+      "basis": [
+        {
+          "span": "sp_aw_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_aw_pact_saad",
+      "mention": "m_aw_pact_saad",
+      "agent": "saad-ibn-al-rabi",
+      "basis": [
+        {
+          "span": "siyar-v4-63-saad-ibn-al-rabi#sp_sr_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_aw_pact2",
+      "mention": "m_aw_pact2",
+      "agent": "abdur-rahman-ibn-awf",
+      "basis": [
+        {
+          "span": "sp_aw_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_aw_pact_uthman",
+      "mention": "m_aw_pact_uthman",
+      "agent": "uthman-ibn-affan",
+      "basis": [
+        {
+          "span": "siyar-v3-uthman#sp_o_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -1498,6 +1668,34 @@
         "st_aw_app2"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_aw_pact",
+      "subject": "m_aw_pact",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_aw_pact_saad"
+      },
+      "restsOn": [
+        "st_aw_pact"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_aw_pact_uthman",
+      "subject": "m_aw_pact2",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_aw_pact_uthman"
+      },
+      "restsOn": [
+        "st_aw_pact_u"
+      ],
+      "status": "DISPUTED",
+      "rejectedBy": [
+        "st_aw_pact_kadha",
+        "st_aw_pact_lin"
+      ]
     }
   ]
 }

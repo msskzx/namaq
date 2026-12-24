@@ -34,6 +34,12 @@ A wrong word is fixed in that one line, and both pages and the quiz follow it.
 Before the word was kept, the app called every cousin «قريب», which no book says,
 and the quiz asked 17 questions with that answer.
 
+## Ties outside the family
+
+المؤاخاة, الرضاعة, الولاء, the call to Islam and a kinship the book names («خال») are ties too. See
+[ADR 0044](adr/0044-ties-that-are-not-parents-children-or-marriage.md). The phone's database holds them, and the person
+page does not show them yet.
+
 ## Story links and person ties
 
 [links.ts](../mobile/src/lib/links.ts) builds story links in both directions.

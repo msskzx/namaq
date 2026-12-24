@@ -161,6 +161,14 @@
       "layer": "MAIN",
       "exact": "صَفِيَّةُ أُخْتُهُ",
       "prefix": "أَقَبْلَتْ "
+    },
+    {
+      "id": "sp_h_milk",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "172",
+      "layer": "MAIN",
+      "exact": "عَمُّ رَسُوْلِ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- وَأَخُوْهُ مِنَ (١) الرَّضَاعَةِ"
     }
   ],
   "reports": [
@@ -252,6 +260,14 @@
         "sp_h_sister"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_h_milk",
+      "report": "r_h0",
+      "spans": [
+        "sp_h_milk"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -329,6 +345,20 @@
       "id": "m_h_safiyyah",
       "parent": "sp_h_sister",
       "exact": "صَفِيَّةُ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_h_milk",
+      "parent": "sp_h_milk",
+      "exact": "وَأَخُوْهُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_h_milk_p",
+      "parent": "sp_h_milk",
+      "exact": "رَسُوْلِ اللهِ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -425,6 +455,18 @@
       "basis": [
         {
           "span": "sp_h_sister_word",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_h_milk",
+      "mention": "m_h_milk",
+      "agent": "hamzah-ibn-abd-al-muttalib",
+      "basis": [
+        {
+          "span": "sp_h_heading",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -565,6 +607,18 @@
       },
       "restsOn": [
         "st_h_uhud"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_h_milk",
+      "subject": "m_h_milk",
+      "predicate": "MILK_SIBLING_OF",
+      "value": {
+        "object": "m_h_milk_p"
+      },
+      "restsOn": [
+        "st_h_milk"
       ],
       "status": "PROPOSED"
     }

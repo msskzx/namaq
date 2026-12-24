@@ -76,6 +76,14 @@
       "page": "187",
       "layer": "MAIN",
       "exact": "وَاسْتُشْهِدَ عَامِرٌ يَوْمَ اليَمَامَةِ"
+    },
+    {
+      "id": "sp_am_pact",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "187",
+      "layer": "MAIN",
+      "exact": "آخَى رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَهُ وَبَيْنَ ثَابِتِ بنِ قَيْسِ بنِ شَمَّاسٍ"
     }
   ],
   "reports": [
@@ -128,6 +136,14 @@
         "sp_am_badr"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_am_pact",
+      "report": "r_am_saad",
+      "spans": [
+        "sp_am_pact"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -170,6 +186,20 @@
       "id": "m_am_yamamah",
       "parent": "sp_am_yamamah",
       "exact": "اليَمَامَةِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_am_pact",
+      "parent": "sp_am_pact",
+      "exact": "بَيْنَهُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_am_pact_with",
+      "parent": "sp_am_pact",
+      "exact": "ثَابِتِ بنِ قَيْسِ بنِ شَمَّاسٍ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -219,6 +249,30 @@
         {
           "span": "sp_am_badr_w",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_am_pact",
+      "mention": "m_am_pact",
+      "agent": "amir-ibn-al-bukayr",
+      "basis": [
+        {
+          "span": "sp_am_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_am_pact_with",
+      "mention": "m_am_pact_with",
+      "agent": "thabit-ibn-qais",
+      "basis": [
+        {
+          "span": "siyar-v4-61-thabit-ibn-qais#sp_th_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -287,6 +341,18 @@
       },
       "restsOn": [
         "st_am_yamamah"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_am_pact",
+      "subject": "m_am_pact",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_am_pact_with"
+      },
+      "restsOn": [
+        "st_am_pact"
       ],
       "status": "PROPOSED"
     }

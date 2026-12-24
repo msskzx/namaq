@@ -679,6 +679,13 @@
       "exact": "رَسُوْلِ اللهِ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_as_milk",
+      "parent": "sp_as_cousin",
+      "exact": "أَخُو",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -937,6 +944,18 @@
     {
       "id": "i_as_c",
       "mention": "m_as_c",
+      "agent": "abu-salamah",
+      "basis": [
+        {
+          "span": "sp_as_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_as_milk",
+      "mention": "m_as_milk",
       "agent": "abu-salamah",
       "basis": [
         {
@@ -1217,6 +1236,18 @@
       "value": {
         "object": "m_as_prophet",
         "word": { "span": "sp_as_cousin", "exact": "وَابْنُ عَمَّتِهِ", "of": "subject", "kind": "IBN_AMMA" }
+      },
+      "restsOn": [
+        "st_as_cousin"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_as_milk",
+      "subject": "m_as_milk",
+      "predicate": "MILK_SIBLING_OF",
+      "value": {
+        "object": "m_as_prophet"
       },
       "restsOn": [
         "st_as_cousin"

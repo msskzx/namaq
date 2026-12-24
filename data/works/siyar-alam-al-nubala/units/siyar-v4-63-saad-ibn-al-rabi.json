@@ -214,6 +214,20 @@
       "exact": "أُحُدٍ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_sr_pact",
+      "parent": "sp_sr_akha",
+      "exact": "بَيْنَهُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_sr_pact_abd",
+      "parent": "sp_sr_akha",
+      "exact": "عَبْدِ الرَّحْمَنِ (٢) بنِ عَوْفٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -273,6 +287,30 @@
         {
           "span": "sp_sr_day_uhud",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sr_pact",
+      "mention": "m_sr_pact",
+      "agent": "saad-ibn-al-rabi",
+      "basis": [
+        {
+          "span": "sp_sr_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sr_pact_abd",
+      "mention": "m_sr_pact_abd",
+      "agent": "abdur-rahman-ibn-awf",
+      "basis": [
+        {
+          "span": "siyar-v4-4-abdur-rahman-ibn-awf#sp_aw_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -370,6 +408,18 @@
       },
       "restsOn": [
         "st_sr_uhud"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_sr_pact",
+      "subject": "m_sr_pact",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_sr_pact_abd"
+      },
+      "restsOn": [
+        "st_sr_epithets"
       ],
       "status": "PROPOSED"
     }

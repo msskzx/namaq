@@ -10,7 +10,7 @@ it('has attested endpoints for the earlier domain inputs and tribal affiliation'
 it('gives each new reading explicit endpoints, counterexamples', () => {
   const relations = rows.filter(r=>r.kind==='relation').filter(r=>r.shape==='reading');
   expect(relations.map(r=>r.id)).toEqual(expect.arrayContaining([
-    'NARRATED_FROM','NARRATED','PACT_BROTHER','MILK_SIBLING_OF','MAWLA_OF','CALLED_TO_ISLAM',
+    'NARRATED_FROM','NARRATED',
     'INVOLVED_IN','SPOKEN_BY','ABOUT_PERSON','RECITED_IN','AFFILIATED_WITH',
   ]));
   for (const r of relations) {

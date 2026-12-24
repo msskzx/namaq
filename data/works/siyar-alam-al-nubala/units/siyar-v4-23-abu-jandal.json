@@ -110,6 +110,14 @@
       "layer": "MAIN",
       "exact": "الحُدَيْبِيَةِ",
       "prefix": "صُلْحِ "
+    },
+    {
+      "id": "sp_aj_brother",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "193",
+      "layer": "MAIN",
+      "exact": "وَأَخُوْهُ:\n\n٢٤ - عَبْدُ اللهِ بنُ سُهَيْلِ بنِ عَمْرٍو العَامِرِيُّ"
     }
   ],
   "reports": [
@@ -158,6 +166,14 @@
         "at_sp1"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_aj_brother",
+      "report": "r_aj0",
+      "spans": [
+        "sp_aj_brother"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -179,6 +195,20 @@
       "id": "at_m1",
       "parent": "at_sp1",
       "exact": "الحُدَيْبِيَةِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_aj_brother",
+      "parent": "sp_aj_brother",
+      "exact": "عَبْدُ اللهِ بنُ سُهَيْلِ بنِ عَمْرٍو",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_aj_brother_of",
+      "parent": "sp_aj_brother",
+      "exact": "وَأَخُوْهُ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -215,6 +245,30 @@
       "basis": [
         {
           "span": "at_sp2",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_aj_brother",
+      "mention": "m_aj_brother",
+      "agent": "abdullah-ibn-suhail",
+      "basis": [
+        {
+          "span": "siyar-v4-24-abdullah-suhail#sp_as_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_aj_brother_of",
+      "mention": "m_aj_brother_of",
+      "agent": "abu-jandal",
+      "basis": [
+        {
+          "span": "sp_aj_heading",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -330,6 +384,18 @@
       },
       "restsOn": [
         "at_st1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_aj_brother",
+      "subject": "m_aj_brother",
+      "predicate": "SIBLING_OF",
+      "value": {
+        "object": "m_aj_brother_of"
+      },
+      "restsOn": [
+        "st_aj_brother"
       ],
       "status": "PROPOSED"
     }

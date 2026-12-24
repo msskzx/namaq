@@ -224,6 +224,22 @@
       "page": "160",
       "layer": "MAIN",
       "exact": "كَانَ عُثْمَانُ شَدِيْدَ الأُدْمَة، كَبِيْرَ اللِّحْيَة"
+    },
+    {
+      "id": "sp_um_bros_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "158",
+      "layer": "MAIN",
+      "exact": "عَنْ عَائِشَةَ بِنْتِ قُدَامَةَ، قَالَتْ:"
+    },
+    {
+      "id": "sp_um_bros",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "158",
+      "layer": "MAIN",
+      "exact": "نَزَلَ عُثْمَانُ، وَقُدَامَةُ، وَعَبْدُ اللهِ بَنُو مَظْعُوْنٍ، وَمَعْمَرُ بنُ الحَارِثِ - حِيْنَ هَاجَرُوا - عَلَى عَبْدِ اللهِ بنِ سَلَمَةَ العَجْلاَنِيِّ"
     }
   ],
   "reports": [
@@ -310,6 +326,19 @@
         "mention": "m_um_aishaq"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_um_bros",
+      "unit": "siyar-v4-9-uthman-ibn-mazun",
+      "ordinal": 8,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_um_bros_frame"
+      ],
+      "origin": {
+        "mention": "m_um_bros_by"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -383,6 +412,14 @@
       "report": "r_um_app",
       "spans": [
         "sp_um_app"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_um_bros",
+      "report": "r_um_bros",
+      "spans": [
+        "sp_um_bros"
       ],
       "role": "TRANSMITTED"
     }
@@ -499,6 +536,34 @@
       "exact": "عُثْمَانُ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "m_um_bros_by",
+      "parent": "sp_um_bros_frame",
+      "exact": "عَائِشَةَ بِنْتِ قُدَامَةَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_um_bros",
+      "parent": "sp_um_bros",
+      "exact": "عُثْمَانُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_um_qudamah",
+      "parent": "sp_um_bros",
+      "exact": "قُدَامَةُ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_um_abdullah",
+      "parent": "sp_um_bros",
+      "exact": "عَبْدُ اللهِ",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -630,6 +695,42 @@
         {
           "span": "sp_um_aisha_name",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_um_bros",
+      "mention": "m_um_bros",
+      "agent": "uthman-ibn-mazun",
+      "basis": [
+        {
+          "span": "sp_um_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_um_qudamah",
+      "mention": "m_um_qudamah",
+      "agent": "qudamah-ibn-mazun",
+      "basis": [
+        {
+          "span": "siyar-v4-10-qudamah-ibn-mazun#sp_qd_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_um_abdullah",
+      "mention": "m_um_abdullah",
+      "agent": "abdullah-ibn-mazun-al-jumahi",
+      "basis": [
+        {
+          "span": "siyar-v4-11-abdullah-ibn-mazun-al-jumahi#sp_ab_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -845,6 +946,30 @@
       },
       "restsOn": [
         "st_um_app"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_um_qudamah",
+      "subject": "m_um_bros",
+      "predicate": "SIBLING_OF",
+      "value": {
+        "object": "m_um_qudamah"
+      },
+      "restsOn": [
+        "st_um_bros"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_um_abdullah",
+      "subject": "m_um_bros",
+      "predicate": "SIBLING_OF",
+      "value": {
+        "object": "m_um_abdullah"
+      },
+      "restsOn": [
+        "st_um_bros"
       ],
       "status": "PROPOSED"
     }

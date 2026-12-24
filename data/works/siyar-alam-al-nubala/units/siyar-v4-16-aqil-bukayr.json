@@ -152,6 +152,40 @@
       "layer": "MAIN",
       "exact": "قَتَلَهُ",
       "suffix": " مَالِكُ"
+    },
+    {
+      "id": "sp_aq_pact",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "185",
+      "layer": "MAIN",
+      "exact": "وَآخَى رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَ عَاقِلٍ وَبَيْنَ مُبَشّرِ بنِ عَبْدِ المُنْذِرِ، فَقُتِلاَ مَعاً بِبَدْرٍ"
+    },
+    {
+      "id": "sp_aq_pact_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "185",
+      "layer": "MAIN",
+      "exact": "مُبَشّرِ بنِ عَبْدِ المُنْذِرِ",
+      "prefix": "عَاقِلٍ وَبَيْنَ "
+    },
+    {
+      "id": "sp_aq_pact2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "186",
+      "layer": "MAIN",
+      "exact": "وَقِيْلَ: آخَى بَيْنَ عَاقِلٍ وَبَيْنَ مُجَذَّرِ بنِ زِيَادٍ"
+    },
+    {
+      "id": "sp_aq_pact2_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "186",
+      "layer": "MAIN",
+      "exact": "مُجَذَّرِ بنِ زِيَادٍ",
+      "prefix": "عَاقِلٍ وَبَيْنَ "
     }
   ],
   "reports": [
@@ -201,6 +235,16 @@
       ],
       "origin": {
         "mention": "m_aq_saad"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_aq_pact_qila",
+      "unit": "siyar-v4-16-aqil-bukayr",
+      "ordinal": 5,
+      "voice": "REPORTED_ANONYMOUS",
+      "origin": {
+        "mention": "m_aq_pact_qila"
       },
       "chainState": "DEFERRED"
     }
@@ -253,6 +297,22 @@
         "at_sp1"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_aq_pact",
+      "report": "r_aq_saad2",
+      "spans": [
+        "sp_aq_pact"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_aq_pact2",
+      "report": "r_aq_pact_qila",
+      "spans": [
+        "sp_aq_pact2"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -330,6 +390,41 @@
       "id": "m_aq_badr",
       "parent": "sp_aq_badr",
       "exact": "بَدْرٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_aq_pact_qila",
+      "parent": "sp_aq_pact2",
+      "exact": "وَقِيْلَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_aq_pact",
+      "parent": "sp_aq_pact",
+      "exact": "عَاقِلٍ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_aq_pact_with",
+      "parent": "sp_aq_pact",
+      "exact": "مُبَشّرِ بنِ عَبْدِ المُنْذِرِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_aq_pact2",
+      "parent": "sp_aq_pact2",
+      "exact": "عَاقِلٍ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_aq_pact2_with",
+      "parent": "sp_aq_pact2",
+      "exact": "مُجَذَّرِ بنِ زِيَادٍ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -439,6 +534,54 @@
         {
           "span": "sp_aq_day_badr",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_aq_pact",
+      "mention": "m_aq_pact",
+      "agent": "aqil-ibn-al-bukayr",
+      "basis": [
+        {
+          "span": "sp_aq_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_aq_pact_with",
+      "mention": "m_aq_pact_with",
+      "agent": "mubashshir-ibn-abd-al-mundhir",
+      "basis": [
+        {
+          "span": "sp_aq_pact_n",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_aq_pact2",
+      "mention": "m_aq_pact2",
+      "agent": "aqil-ibn-al-bukayr",
+      "basis": [
+        {
+          "span": "sp_aq_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_aq_pact2_with",
+      "mention": "m_aq_pact2_with",
+      "agent": "mujadhdhar-ibn-ziyad",
+      "basis": [
+        {
+          "span": "sp_aq_pact2_n",
+          "role": "NASAB"
         }
       ],
       "status": "PROPOSED"
@@ -612,6 +755,32 @@
         "st_aq_badr"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_aq_pact",
+      "subject": "m_aq_pact",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_aq_pact_with"
+      },
+      "restsOn": [
+        "st_aq_pact",
+        "st_aq_pact2"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "a_aq_pact2",
+      "subject": "m_aq_pact2",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_aq_pact2_with"
+      },
+      "restsOn": [
+        "st_aq_pact2",
+        "st_aq_pact"
+      ],
+      "status": "DISPUTED"
     }
   ]
 }

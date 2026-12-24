@@ -377,6 +377,17 @@ describe('checkModel', () => {
     expect(about(issuesFor(fate('PARTICIPATED_IN', 'sp1')))).toMatch(/only a fate, an absence/);
   });
 
+  it("keeps the book's own word for a client and for a kinsman", () => {
+    const tie = (predicate: 'MAWLA_OF' | 'KIN_OF' | 'PACT_BROTHER', said?: string) => (f: UnitFile) => {
+      f.mentions.push({ id: 'm2', parent: 'sp1', exact: 'العَوَّامِ', occurrence: 1, role: 'REFERENT' });
+      f.assertions.push({ id: 'a2', subject: 'm1', predicate, value: { object: 'm2', said }, restsOn: ['st1'], status: 'PROPOSED' });
+    };
+    expect(issuesFor(tie('MAWLA_OF')).join()).toMatch(/MAWLA_OF keeps the book's word/);
+    expect(issuesFor(tie('KIN_OF')).join()).toMatch(/KIN_OF keeps the book's word/);
+    expect(issuesFor(tie('KIN_OF', 'sp1')).join()).not.toMatch(/said/);
+    expect(issuesFor(tie('PACT_BROTHER', 'sp1')).join()).toMatch(/named kinship keeps a word/);
+  });
+
   it('accepts an office of a known kind and fails an unknown or missing kind', () => {
     const office = (value: object) => (f: UnitFile) => {
       f.assertions.push({

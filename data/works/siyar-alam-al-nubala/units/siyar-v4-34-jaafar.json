@@ -304,6 +304,39 @@
       "layer": "MAIN",
       "exact": "حَتَّى قُتِلَ",
       "prefix": "لنَّاسِ "
+    },
+    {
+      "id": "sp_j_pact_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "213",
+      "layer": "MAIN",
+      "exact": "قَالَ ابْنُ إِسْحَاقَ:",
+      "suffix": " آخَى رَسُوْلُ"
+    },
+    {
+      "id": "sp_j_pact",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "213",
+      "layer": "MAIN",
+      "exact": "آخَى رَسُوْلُ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- بَيْنَ جَعْفَرِ بنِ أَبِي طَالِبٍ، وَمُعَاذِ بنِ جَبَلٍ"
+    },
+    {
+      "id": "sp_j_pact_no_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "213",
+      "layer": "MAIN",
+      "exact": "فَأَنْكَرَ هَذَا الوَاقِدِيُّ، وَقَالَ:"
+    },
+    {
+      "id": "sp_j_pact_no",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "213",
+      "layer": "MAIN",
+      "exact": "إِنَّمَا كَانَتِ المُؤَاخَاةُ قَبْلَ بَدْرٍ، فَنَزَلَتْ آيَةُ المِيْرَاثِ، وَانْقَطَعَتْ المُؤَاخَاةُ، وَجَعْفَرٌ يَوْمَئِذٍ بِالحَبَشَةِ"
     }
   ],
   "reports": [
@@ -408,6 +441,32 @@
         "mention": "at_m1"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_j_pact",
+      "unit": "siyar-v4-34-jaafar",
+      "ordinal": 9,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_j_pact_frame"
+      ],
+      "origin": {
+        "mention": "m_j_pact_ishaq"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_j_pact_no",
+      "unit": "siyar-v4-34-jaafar",
+      "ordinal": 10,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_j_pact_no_frame"
+      ],
+      "origin": {
+        "mention": "m_j_pact_waqidi"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -497,6 +556,22 @@
       "report": "at_r1",
       "spans": [
         "at_sp1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_j_pact",
+      "report": "r_j_pact",
+      "spans": [
+        "sp_j_pact"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_j_pact_no",
+      "report": "r_j_pact_no",
+      "spans": [
+        "sp_j_pact_no"
       ],
       "role": "TRANSMITTED"
     }
@@ -681,6 +756,34 @@
       "id": "at_m2",
       "parent": "at_sp1",
       "exact": "جَعْفَرٌ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_j_pact_ishaq",
+      "parent": "sp_j_pact_frame",
+      "exact": "ابْنُ إِسْحَاقَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_j_pact_waqidi",
+      "parent": "sp_j_pact_no_frame",
+      "exact": "الوَاقِدِيُّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_j_pact",
+      "parent": "sp_j_pact",
+      "exact": "جَعْفَرِ بنِ أَبِي طَالِبٍ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_j_pact_muadh",
+      "parent": "sp_j_pact",
+      "exact": "مُعَاذِ بنِ جَبَلٍ",
       "occurrence": 1,
       "role": "REFERENT"
     }
@@ -910,6 +1013,30 @@
         {
           "span": "sp_j_heading",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_j_pact",
+      "mention": "m_j_pact",
+      "agent": "jaafar-ibn-abi-talib",
+      "basis": [
+        {
+          "span": "sp_j_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_j_pact_muadh",
+      "mention": "m_j_pact_muadh",
+      "agent": "muadh-ibn-jabal",
+      "basis": [
+        {
+          "span": "siyar-v4-86-muadh-ibn-jabal#hd",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -1173,6 +1300,19 @@
         "st_j_mutah"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_j_pact",
+      "subject": "m_j_pact",
+      "predicate": "PACT_BROTHER",
+      "value": {
+        "object": "m_j_pact_muadh"
+      },
+      "restsOn": [
+        "st_j_pact",
+        "st_j_pact_no"
+      ],
+      "status": "DISPUTED"
     }
   ]
 }

@@ -36,6 +36,16 @@ export const isPlaceTie = (predicate: string) => {
   return to.includes('PLACE') && !from.includes('EVENT') && !from.includes('AYAH');
 };
 
+/** A tie between two people. Its two ends are the only thing the glossary asks of it. */
+export const isPersonTie = (predicate: string) => {
+  const definition = definitionOf(predicate);
+  const ends: readonly (readonly string[])[] = [definition?.from ?? [], definition?.to ?? []];
+  return definition?.shape === 'object' && ends.every((end) => end.length === 1 && end[0] === 'PERSON');
+};
+
+/** The predicates that mean nothing without the book's own word for them. */
+export const needsWord = (predicate: string) => isFate(predicate) || ['ORIGIN', 'MAWLA_OF', 'KIN_OF'].includes(predicate);
+
 /** A tie from an ayah a passage quotes to a place or an event the passage names. */
 export const isAyahTie = (predicate: string) => {
   const definition = definitionOf(predicate);
@@ -185,7 +195,8 @@ export const AssertionValueSchema = z.xor(
     /**
      * `with`: on PARTICIPATED_IN, the mention in its own quote of whom he fought beside («مع علي», «مع المشركين»).
      * `said`: the span of the book's own word for what befell him («استشهد» is not «قتل»), for why he stayed away, for
-     * where he is from («من مولدي السراة» is not a birthplace), or for how far one place is from another.
+     * where he is from («من مولدي السراة» is not a birthplace), for how far one place is from another, or for what he is
+     * to another man («مولى», «خال»).
      */
     z.strictObject({ object: z.string(), word: KinWordSchema.optional(), with: z.string().optional(), said: z.string().optional() }),
     /**

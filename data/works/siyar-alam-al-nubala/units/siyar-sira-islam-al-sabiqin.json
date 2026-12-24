@@ -1,0 +1,344 @@
+{
+  "unit": {
+    "id": "siyar-sira-islam-al-sabiqin",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "111",
+        "heading": "[إسلام السابقين الأولين:]"
+      },
+      "to": {
+        "page": "116",
+        "heading": "[فصل: في دعوة النبي صلى الله عليه وسله عشيرته إلى الله وما لقى من قومه]"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_sb_zaid_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "111",
+      "layer": "MAIN",
+      "exact": "قال ابن إسحاق: ذكر بعض أهل العلم"
+    },
+    {
+      "id": "sp_sb_zaid",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "111",
+      "layer": "MAIN",
+      "exact": "ثم أسلم زيد بن حارثة مولى رسول الله صلى الله عليه وسلم، فكان أول ذكر أسلم، وصلى بعد علي، رضي الله عنهما"
+    },
+    {
+      "id": "sp_sb_zaid_w",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "111",
+      "layer": "MAIN",
+      "exact": "مولى",
+      "prefix": "زيد بن حارثة "
+    },
+    {
+      "id": "sp_sb_call_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "112",
+      "layer": "MAIN",
+      "exact": "قال ابن إسحاق:",
+      "suffix": " وكان أبو"
+    },
+    {
+      "id": "sp_sb_call",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "112",
+      "layer": "MAIN",
+      "exact": "وكان أبو بكر رجلا مألفا لقومه محببا سهلا، وكان أنسب قريش لقريش، وكان تاجرا ذا خلق ومعروف، فجعل لما أسلم يدعو إلى الله وإلى الإسلام من وثق به من قومه، ممن يغشاه، ويجلس إليه، فأسلم بدعائه: عثمان، والزبير، وعبد الرحمن بن عوف، وطلحة بن عبيد الله، وسعد بن أبي وقاص"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_sb_zaid",
+      "unit": "siyar-sira-islam-al-sabiqin",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_sb_zaid_frame"
+      ],
+      "origin": {
+        "mention": "m_sb_ishaq"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_sb_call",
+      "unit": "siyar-sira-islam-al-sabiqin",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "sp_sb_call_frame"
+      ],
+      "origin": {
+        "mention": "m_sb_ishaq2"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_sb_zaid",
+      "report": "r_sb_zaid",
+      "spans": [
+        "sp_sb_zaid"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_sb_call",
+      "report": "r_sb_call",
+      "spans": [
+        "sp_sb_call"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_sb_ishaq",
+      "parent": "sp_sb_zaid_frame",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_sb_ishaq2",
+      "parent": "sp_sb_call_frame",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_sb_zaid",
+      "parent": "sp_sb_zaid",
+      "exact": "زيد بن حارثة",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_sb_zaid_p",
+      "parent": "sp_sb_zaid",
+      "exact": "رسول الله",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_sb_abu_bakr",
+      "parent": "sp_sb_call",
+      "exact": "أبو بكر",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_sb_uthman",
+      "parent": "sp_sb_call",
+      "exact": "عثمان",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_sb_zubayr",
+      "parent": "sp_sb_call",
+      "exact": "الزبير",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_sb_abd",
+      "parent": "sp_sb_call",
+      "exact": "عبد الرحمن بن عوف",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_sb_talhah",
+      "parent": "sp_sb_call",
+      "exact": "طلحة بن عبيد الله",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_sb_saad",
+      "parent": "sp_sb_call",
+      "exact": "سعد بن أبي وقاص",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_sb_zaid",
+      "mention": "m_sb_zaid",
+      "agent": "zaid-ibn-harithah",
+      "basis": [
+        {
+          "span": "siyar-v4-36-zaid-harithah#sp_z_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sb_abu_bakr",
+      "mention": "m_sb_abu_bakr",
+      "agent": "abu-bakr-as-siddiq",
+      "basis": [
+        {
+          "span": "siyar-v3-abu-bakr#sp_ab_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sb_uthman",
+      "mention": "m_sb_uthman",
+      "agent": "uthman-ibn-affan",
+      "basis": [
+        {
+          "span": "siyar-v3-uthman#sp_o_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sb_zubayr",
+      "mention": "m_sb_zubayr",
+      "agent": "az-zubayr-ibn-al-awwam",
+      "basis": [
+        {
+          "span": "siyar-v4-3-az-zubayr#sp_zb_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sb_abd",
+      "mention": "m_sb_abd",
+      "agent": "abdur-rahman-ibn-awf",
+      "basis": [
+        {
+          "span": "siyar-v4-4-abdur-rahman-ibn-awf#sp_aw_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sb_talhah",
+      "mention": "m_sb_talhah",
+      "agent": "talhah-ibn-ubaydullah",
+      "basis": [
+        {
+          "span": "siyar-v4-2-talhah#sp_t_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_sb_saad",
+      "mention": "m_sb_saad",
+      "agent": "saad-ibn-abi-waqqas",
+      "basis": [
+        {
+          "span": "siyar-v4-5-saad-ibn-abi-waqqas#sp_sd_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_sb_zaid",
+      "subject": "m_sb_zaid",
+      "predicate": "MAWLA_OF",
+      "value": {
+        "object": "m_sb_zaid_p",
+        "said": "sp_sb_zaid_w"
+      },
+      "restsOn": [
+        "st_sb_zaid"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_sb_uthman",
+      "subject": "m_sb_abu_bakr",
+      "predicate": "CALLED_TO_ISLAM",
+      "value": {
+        "object": "m_sb_uthman"
+      },
+      "restsOn": [
+        "st_sb_call"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_sb_zubayr",
+      "subject": "m_sb_abu_bakr",
+      "predicate": "CALLED_TO_ISLAM",
+      "value": {
+        "object": "m_sb_zubayr"
+      },
+      "restsOn": [
+        "st_sb_call"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_sb_abd",
+      "subject": "m_sb_abu_bakr",
+      "predicate": "CALLED_TO_ISLAM",
+      "value": {
+        "object": "m_sb_abd"
+      },
+      "restsOn": [
+        "st_sb_call"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_sb_talhah",
+      "subject": "m_sb_abu_bakr",
+      "predicate": "CALLED_TO_ISLAM",
+      "value": {
+        "object": "m_sb_talhah"
+      },
+      "restsOn": [
+        "st_sb_call"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_sb_saad",
+      "subject": "m_sb_abu_bakr",
+      "predicate": "CALLED_TO_ISLAM",
+      "value": {
+        "object": "m_sb_saad"
+      },
+      "restsOn": [
+        "st_sb_call"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}
