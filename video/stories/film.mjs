@@ -13,7 +13,7 @@ const STYLES = {
   naba: 'gouache',
   night: 'thread',
   adiyat: 'scratch',
-  hashr: 'batik',
+  hashr: 'poster',
   qaf: 'felt',
   qalam: 'flat',
   rain: 'riso',

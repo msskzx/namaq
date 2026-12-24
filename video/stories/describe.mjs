@@ -36,7 +36,7 @@ const pages = texts.map((text, i) => {
     ...(left && { until }),
     ...stops[i],
     darkInk: darkInk[i],
-    meanings: meanings[i].map(([phrase, meaning]) => ({ ...placeOf(text, phrase, from, skip), phrase, meaning })),
+    meanings: meanings[i].map(([phrase, meaning]) => ({ ...placeOf(text, phrase, from, skip), phrase, meaning: meaning.replace(/^«(.*)»$/, '$1') })),
   };
   from = left ? to : to + 1;
   skip = left ? until : 0;
