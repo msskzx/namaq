@@ -140,6 +140,7 @@ function lay() {
     p.bottom = p.ry + 14;
   }
 }
+const groundOf = (page) => (page.ink ? 'rgba(255,250,238,.62)' : `rgba(${STORY.shade || '6,10,18'},.62)`);
 function text(t) {
   const x = X;
   x.textAlign = 'right';
@@ -177,7 +178,7 @@ function text(t) {
       x.globalAlpha = ex * ease((u - after + 0.3) / 0.6);
       x.beginPath();
       x.roundRect(LEFT - 34, p.box.top, RIGHT - LEFT + 68, p.box.bottom - p.box.top, 30);
-      x.fillStyle = p.ink ? 'rgba(255,250,238,.62)' : `rgba(${STORY.shade || '6,10,18'},.62)`;
+      x.fillStyle = groundOf(p);
       x.fill();
       x.strokeStyle = p.au || CO.gold;
       x.lineWidth = 2;
@@ -196,11 +197,16 @@ function text(t) {
     sh(0, 0);
     if (p !== STORY.P.at(-1)) continue;
     x.globalAlpha = ex * ease((u - 0.5) / 0.5);
-    x.fillStyle = p.au || CO.gold;
     x.font = '40px Am';
+    const lines = [STORY.ref, STORY.meaningsFrom].filter(Boolean),
+      wide = Math.max(...lines.map((line) => x.measureText(line).width));
+    x.beginPath();
+    x.roundRect(RIGHT - wide - 34, p.ry - 50, wide + 68, 74 + (lines.length - 1) * 58, 24);
+    x.fillStyle = groundOf(p);
+    x.fill();
+    x.fillStyle = p.au || CO.gold;
     sh(12, 0.7);
-    x.fillText(STORY.ref, RIGHT, p.ry);
-    if (STORY.meaningsFrom) x.fillText(STORY.meaningsFrom, RIGHT, p.ry + 58);
+    lines.forEach((line, i) => x.fillText(line, RIGHT, p.ry + i * 58));
     sh(0, 0);
     x.globalAlpha = 1;
   }

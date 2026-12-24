@@ -18,6 +18,7 @@ import Card, { useInsideCard } from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
 import Preserved from '@/ui/Preserved';
+import Shade from '@/ui/Shade';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import StepDots from '@/ui/StepDots';
 import TapRow from '@/ui/TapRow';
@@ -72,6 +73,7 @@ function Meaning({ meaning, page, onOpen }: { meaning: PlacedMeaning; page: Draw
 function PageWords({ scene, page, last, onOpen }: { scene: Scene; page: DrawnPage; last: boolean; onOpen: (at: AyahSheetOpen) => void }) {
   const keys = pageKeys(scene, page);
   const soft = page.darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft;
+  const ground = page.darkInk ? DRAWN_ART.boxOnLight : DRAWN_ART.boxOnDark;
   const [mushaf, ...books] = last ? drawnSourceList(scene) : [];
   return (
     <View style={{ gap: 22 }}>
@@ -82,14 +84,14 @@ function PageWords({ scene, page, last, onOpen }: { scene: Scene; page: DrawnPag
         ])}
       </AyahFlow>
       {page.meanings.length ? (
-        <View style={{ backgroundColor: page.darkInk ? DRAWN_ART.boxOnLight : DRAWN_ART.boxOnDark, borderColor: soft, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: 16, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 4 }}>
+        <Shade fill={ground} edge={soft} style={{ gap: 0, paddingBottom: 4 }}>
           <Text style={{ color: soft, fontSize: 14, textAlign: 'right' }}>معاني الكلمات</Text>
           {drawnMeanings(scene, page).map(meaning => (
             <Meaning key={`${meaning.key}/${meaning.word}`} meaning={meaning} page={page} onOpen={() => onOpen({ key: meaning.key, part: 'meaning', word: meaning.word })} />
           ))}
-        </View>
+        </Shade>
       ) : null}
-      {last ? <SourceLine sources={[...books, mushaf]} palette={page.darkInk ? light : dark} /> : null}
+      {last ? <Shade fill={ground} style={{ paddingVertical: 4 }}><SourceLine sources={[...books, mushaf]} palette={page.darkInk ? light : dark} /></Shade> : null}
     </View>
   );
 }
