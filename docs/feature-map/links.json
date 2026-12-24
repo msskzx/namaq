@@ -383,7 +383,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 158,
+  "line": 160,
   "owner": "DrawnScene",
   "key": "onPress",
   "label": "رجوع",
