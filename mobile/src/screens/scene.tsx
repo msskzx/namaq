@@ -12,12 +12,12 @@ import DrawnScene from '@/components/DrawnScene';
 import ProphetScenes from '@/components/prophets/ProphetScenes';
 
 export default function SceneScreen() {
-  const { id, at } = useLocalSearchParams<{ id?: string; at?: string }>();
+  const { id, prophet, at } = useLocalSearchParams<{ id?: string; prophet?: string; at?: string }>();
+  const told = toldPage(prophet);
+  if (told) return <ProphetScenes key={told.prophet.slug} {...told} start={Number(at) || 0} />;
   const caliph = caliphOf(id);
   if (caliph) return <CaliphScene key={caliph.key} caliph={caliph} />;
   const drawn = drawnScene(id);
   if (drawn) return <DrawnScene scene={drawn} />;
-  const told = toldPage(id);
-  if (told) return <ProphetScenes key={told.prophet.slug} {...told} start={Number(at) || 0} />;
   return id === RAHMAN_KEY ? <RahmanScene /> : id === UMAR_KEY ? <UmarScene /> : <DarkSea />;
 }

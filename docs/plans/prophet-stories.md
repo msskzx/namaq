@@ -41,7 +41,7 @@ is a scene. It replaces the table of events by surahs, which stays in the code o
 - A scene that names nothing visible has colour only (`plain`), with no place and no time of day.
 - No people, no animals, nothing of the unseen. Each prophet's story has a style of its own.
 - Files: `mobile/assets/prophets/<slug>-<surah>-<ayah>.webp`, 1080×1920, with a calm dark area at the top for the ayah.
-  When a story tells an ayah in two scenes, the second one's name ends with its first word's number: `yunus-21-87-10.webp`.
+  When a scene starts inside its ayah, the name ends with its first word's number: `yunus-21-87-10.webp`.
   `mobile/src/components/prophets/pictures.ts` gives each one its `focus`, the height a cropped card centres on.
 
 ## Adding a prophet

@@ -1,0 +1,390 @@
+{
+  "style": "dark iron with a little gold, worked in relief and lit from one low side",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 250
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 296,
+          "first": "طلبوا من الله أن يفرغ",
+          "last": "ولا تقلق"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 251,
+        "words": [
+          0,
+          13
+        ]
+      },
+      "title": [
+        3,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 296,
+          "first": "فيه دلالة على شجاعة داود",
+          "last": "وكسر جيشه",
+          "print": [
+            [
+              "وَكَسَّرَ",
+              "وَكَسَرَ"
+            ]
+          ]
+        },
+        {
+          "vol": 2,
+          "page": 300,
+          "first": "وجمع الله له بين",
+          "last": "في داود هذا وهذا"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 34,
+        "from": 10,
+        "to": 11,
+        "words": [
+          9,
+          24
+        ]
+      },
+      "title": [
+        9,
+        12
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 302,
+          "first": "أعانه الله على عمل الدروع",
+          "last": "ولا تغلظه فيفصم"
+        }
+      ],
+      "others": [
+        {
+          "surah": 21,
+          "from": 80
+        }
+      ],
+      "picture": {
+        "words": "وألنا له الحديد",
+        "draws": "a coat of mail made of iron rings, laid over bare rock, its lower edge unfinished, open rings and small nails on the ground, with no fire and no hammer; imagined: the rock, the hills behind, the gold rings of its border and the low light"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 38,
+        "from": 17,
+        "words": [
+          4,
+          11
+        ]
+      },
+      "title": [
+        4,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 303,
+          "first": "يعني ذا قوة في العبادة",
+          "last": "والعمل الصالح",
+          "print": [
+            [
+              "يَعْنِي: ذَا",
+              "يَعْنِي: كَانَ ذَا"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 38,
+        "from": 18,
+        "to": 19
+      },
+      "title": [
+        0,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 304,
+          "first": "أي عند آخر النهار وأوله",
+          "last": "بكرة وعشيا",
+          "print": [
+            [
+              "آخَرِ النَّهَارِ",
+              "آخِرِ النَّهَارِ"
+            ],
+            [
+              "وَيُسَبَّحُ",
+              "وَيُسَبِّحُ"
+            ]
+          ]
+        }
+      ],
+      "others": [
+        {
+          "surah": 34,
+          "from": 10,
+          "page": 302
+        },
+        {
+          "surah": 21,
+          "from": 79,
+          "page": 302
+        }
+      ],
+      "picture": {
+        "words": "بالعشي والإشراق",
+        "draws": "rugged mountains, the left side in warm evening light, the right side in pale sunrise light; imagined: the shape of the mountains and the split between the two lights"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 4,
+        "from": 163,
+        "words": [
+          22,
+          25
+        ]
+      },
+      "title": [
+        22,
+        25
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 307,
+          "first": "والزبور كتاب مشهور",
+          "last": "والزبور كتاب مشهور"
+        },
+        {
+          "vol": 2,
+          "page": 307,
+          "first": "وفيه من المواعظ والحكم",
+          "last": "لمن نظر فيه"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 38,
+        "from": 20
+      },
+      "title": [
+        0,
+        2
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 307,
+          "first": "أي أعطيناه ملكا عظيما",
+          "last": "وحكما نافذا"
+        },
+        {
+          "vol": 2,
+          "page": 308,
+          "first": "وآتيناه الحكمة أي",
+          "last": "النبوة"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 38,
+        "from": 21,
+        "to": 24,
+        "words": [
+          0,
+          68
+        ]
+      },
+      "title": [
+        0,
+        7
+      ],
+      "explain": [],
+      "others": [],
+      "picture": null,
+      "at": {
+        "vol": 2,
+        "page": 309
+      }
+    },
+    {
+      "ayah": {
+        "surah": 38,
+        "from": 24,
+        "to": 25,
+        "words": [
+          23,
+          41
+        ]
+      },
+      "title": [
+        27,
+        32
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 312,
+          "first": "أي وإن له يوم القيامة",
+          "last": "قدسه بسببها",
+          "print": [
+            [
+              "لِزُلْفَى",
+              "لزُلْفَى"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 38,
+        "from": 26,
+        "words": [
+          0,
+          17
+        ]
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 313,
+          "first": "هذا خطاب من الله تعالى",
+          "last": "وحكم بغير ذلك"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 34,
+        "from": 13,
+        "words": [
+          11,
+          19
+        ]
+      },
+      "title": [
+        11,
+        15
+      ],
+      "explain": [
+        {
+          "vol": 2,
+          "page": 313,
+          "first": "وقد كان داود",
+          "last": "ليلا ونهارا"
+        }
+      ],
+      "others": [],
+      "picture": null
+    }
+  ],
+  "places": [
+    {
+      "surah": 2,
+      "from": 246,
+      "to": 251,
+      "vol": 2,
+      "page": 290
+    },
+    {
+      "surah": 34,
+      "from": 10,
+      "to": 11,
+      "vol": 2,
+      "page": 302
+    },
+    {
+      "surah": 21,
+      "from": 78,
+      "to": 80,
+      "vol": 2,
+      "page": 342
+    },
+    {
+      "surah": 38,
+      "from": 17,
+      "to": 26,
+      "vol": 2,
+      "page": 303
+    },
+    {
+      "surah": 4,
+      "from": 163,
+      "vol": 2,
+      "page": 307,
+      "words": [
+        22,
+        25
+      ]
+    },
+    {
+      "surah": 34,
+      "from": 13,
+      "vol": 2,
+      "page": 314
+    }
+  ],
+  "hadith": [
+    {
+      "number": 3417,
+      "page": 160
+    },
+    {
+      "number": 3419,
+      "page": 160
+    },
+    {
+      "number": 3420,
+      "page": 161
+    },
+    {
+      "number": 3421,
+      "page": 161
+    }
+  ]
+}

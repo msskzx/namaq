@@ -1,0 +1,1160 @@
+{
+  "style": "night ink with gold",
+  "scenes": [
+    {
+      "ayah": {
+        "surah": 21,
+        "from": 51
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 326,
+          "first": "فإن الله",
+          "last": "خليلا في كبره"
+        },
+        {
+          "vol": 1,
+          "page": 326,
+          "first": "أي كان أهلا",
+          "last": "لذلك"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 42
+      },
+      "title": [
+        3,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 327,
+          "first": "بين له بطلان",
+          "last": "رزق أو نصر",
+          "print": [
+            [
+              "كَيْفَ تُغْنِي",
+              "فَكَيْفَ تُغْنِي"
+            ]
+          ]
+        }
+      ],
+      "others": [
+        {
+          "surah": 6,
+          "from": 74,
+          "page": 329
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 19,
+        "from": 47
+      },
+      "title": [
+        1,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 328,
+          "first": "أي لا يصلك مني",
+          "last": "سالم من ناحيتي"
+        }
+      ],
+      "others": [
+        {
+          "surah": 9,
+          "from": 114
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 6,
+        "from": 76
+      },
+      "title": [
+        0,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 330,
+          "first": "وهذا المقام مقام مناظرة",
+          "last": "عن هذا العالم"
+        }
+      ],
+      "others": [
+        {
+          "surah": 6,
+          "from": 75
+        }
+      ],
+      "picture": {
+        "words": "رأى كوكبا",
+        "draws": "one star low over dark mountains; the valley, the mountains and the light are imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 6,
+        "from": 77
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 330,
+          "first": "والرب تعالى",
+          "last": "بلا زوال"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "رأى القمر بازغا",
+        "draws": "the moon rising; the mountains are imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 6,
+        "from": 78
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 331,
+          "first": "الشمس التي هي أشد",
+          "last": "مقدرة مربوبة"
+        }
+      ],
+      "others": [
+        {
+          "surah": 41,
+          "from": 37
+        },
+        {
+          "surah": 6,
+          "from": 79,
+          "to": 83,
+          "page": 330
+        }
+      ],
+      "picture": {
+        "words": "رأى الشمس بازغة",
+        "draws": "the sun rising; the mountains are imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 21,
+        "from": 52
+      },
+      "title": [
+        4,
+        11
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 333,
+          "first": "أنكر على قومه",
+          "last": "وتنقصها"
+        }
+      ],
+      "others": [
+        {
+          "surah": 26,
+          "from": 70,
+          "to": 74
+        },
+        {
+          "surah": 37,
+          "from": 85,
+          "to": 87
+        },
+        {
+          "surah": 29,
+          "from": 17,
+          "page": 326
+        },
+        {
+          "surah": 29,
+          "from": 25,
+          "page": 331
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 21,
+        "from": 57,
+        "to": 58
+      },
+      "title": [
+        0,
+        3
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 334,
+          "first": "أقسم ليكيدن",
+          "last": "مدبرين إلى عيدهم"
+        },
+        {
+          "vol": 1,
+          "page": 335,
+          "first": "أي حطاما",
+          "last": "إليه يرجعون"
+        }
+      ],
+      "others": [
+        {
+          "surah": 37,
+          "from": 88,
+          "to": 93
+        }
+      ],
+      "picture": {
+        "words": "جذاذا",
+        "draws": "broken stones on the floor of a great dark hall, no statue and no shape of one; the hall is imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 21,
+        "from": 62,
+        "to": 63
+      },
+      "title": [
+        1,
+        6
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 336,
+          "first": "أراد بقوله هذا",
+          "last": "كسائر الجمادات",
+          "print": [
+            [
+              "أَنَّ هَذِهِ",
+              "بِأَنَّ هَذِهِ"
+            ]
+          ]
+        }
+      ],
+      "others": [
+        {
+          "surah": 37,
+          "from": 95,
+          "to": 96
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 21,
+        "from": 69,
+        "to": 70
+      },
+      "title": [
+        0,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 338,
+          "first": "قال علي بن أبي طالب",
+          "last": "تضريه"
+        },
+        {
+          "vol": 1,
+          "page": 339,
+          "first": "فأرادوا أن ينتصروا",
+          "last": "أن يغلبوا فغلبوا"
+        }
+      ],
+      "others": [
+        {
+          "surah": 37,
+          "from": 97,
+          "to": 98,
+          "page": 337
+        },
+        {
+          "surah": 29,
+          "from": 24,
+          "page": 326
+        },
+        {
+          "surah": 3,
+          "from": 173,
+          "to": 174,
+          "page": 338
+        }
+      ],
+      "picture": {
+        "words": "كوني بردا وسلاما",
+        "draws": "a great fire in a hollow of the ground, its heart cool and calm, no person; the ground, its cool light and the size are imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 258,
+        "words": [
+          23,
+          38
+        ]
+      },
+      "title": [
+        25,
+        31
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 342,
+          "first": "يذكر تعالى مناظرة خليله",
+          "last": "ادعى لنفسه الربوبية",
+          "print": [
+            [
+              "الرُّبُوبِيَّةِ",
+              "الرُّبُوبِيَّةَ"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 344,
+          "first": "هذه الشمس مسخرة",
+          "last": "ومسيرها وقاهرها"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "يأتي بالشمس من المشرق",
+        "draws": "first sun on the edge of the land, the other side still night; the land is imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 29,
+        "from": 26
+      },
+      "title": [
+        3,
+        8
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 346,
+          "first": "ترك بلاده وأهله",
+          "last": "ودعوة الخلق إليه"
+        }
+      ],
+      "others": [
+        {
+          "surah": 21,
+          "from": 71
+        },
+        {
+          "surah": 37,
+          "from": 99,
+          "page": 363
+        }
+      ],
+      "picture": {
+        "words": "وهاجر إلى بلد",
+        "draws": "a road that goes far between rugged mountains to a light behind the edge of the land; the road, the light and the shape are imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 14,
+        "from": 37
+      },
+      "at": {
+        "vol": 1,
+        "page": 357
+      },
+      "title": [
+        1,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 364,
+          "first": "أمر بأن يسكنه",
+          "last": "من حيث لا يحتسبان"
+        }
+      ],
+      "others": [
+        {
+          "surah": 2,
+          "from": 126,
+          "page": 377
+        },
+        {
+          "surah": 29,
+          "from": 67,
+          "page": 380
+        },
+        {
+          "surah": 28,
+          "from": 57,
+          "page": 380
+        }
+      ],
+      "picture": {
+        "words": "بواد غير ذي زرع",
+        "draws": "a dry valley between bare mountains, nothing grows in it, only stones; the mountains and the gold light are imagination, no House and no people"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 37,
+        "from": 102
+      },
+      "title": [
+        4,
+        12
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 363,
+          "first": "أي شب وصار يسعى",
+          "last": "مصالحه كأبيه"
+        },
+        {
+          "vol": 1,
+          "page": 364,
+          "first": "وهذا اختبار من الله",
+          "last": "جاءه على كبر"
+        },
+        {
+          "vol": 1,
+          "page": 364,
+          "first": "وهذا الجواب في غاية",
+          "last": "ولرب العباد"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 37,
+        "from": 103,
+        "to": 107
+      },
+      "title": [
+        0,
+        4
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 365,
+          "first": "أي قد حصل المقصود",
+          "last": "مبذول للضيفان",
+          "print": [
+            [
+              "اخْتِبَارِكِ",
+              "اخْتِبَارِكَ"
+            ]
+          ]
+        },
+        {
+          "vol": 1,
+          "page": 365,
+          "first": "أي الاختبار الظاهر",
+          "last": "البين"
+        },
+        {
+          "vol": 1,
+          "page": 365,
+          "first": "أي وجعلنا فداء",
+          "last": "من العوض عنه"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 69
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 372,
+          "first": "حسبهم أولا أضيافا",
+          "last": "من خيار بقره"
+        }
+      ],
+      "others": [
+        {
+          "surah": 15,
+          "from": 51,
+          "to": 52
+        },
+        {
+          "surah": 51,
+          "from": 24,
+          "to": 27
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 11,
+        "from": 71
+      },
+      "title": [
+        3,
+        9
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 372,
+          "first": "أي بشرتها الملائكة",
+          "last": "بذلك"
+        },
+        {
+          "vol": 1,
+          "page": 374,
+          "first": "أي يولد في حياتهما",
+          "last": "أعينهما به"
+        }
+      ],
+      "others": [
+        {
+          "surah": 15,
+          "from": 53
+        },
+        {
+          "surah": 51,
+          "from": 28
+        },
+        {
+          "surah": 37,
+          "from": 112,
+          "page": 371
+        },
+        {
+          "surah": 6,
+          "from": 84,
+          "page": 374
+        },
+        {
+          "surah": 19,
+          "from": 49,
+          "page": 374
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 127
+      },
+      "title": [
+        0,
+        7
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 380,
+          "first": "فهما في غاية الإخلاص",
+          "last": "والسعي المشكور"
+        }
+      ],
+      "others": [
+        {
+          "surah": 22,
+          "from": 26,
+          "page": 377
+        },
+        {
+          "surah": 3,
+          "from": 96,
+          "page": 379
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 129
+      },
+      "at": {
+        "vol": 1,
+        "page": 377
+      },
+      "title": [
+        0,
+        5
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 380,
+          "first": "وسأل الله أن يبعث",
+          "last": "أنبياءه ورسله"
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 124
+      },
+      "title": [
+        6,
+        11
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 384,
+          "first": "لما وفى ما أمره",
+          "last": "ويأتمون بهديه",
+          "print": [
+            [
+              "بِهِ. وَيَأْتَمُّونَ",
+              "بِهِ وَيَأْتَمُّونَ"
+            ]
+          ]
+        }
+      ],
+      "others": [
+        {
+          "surah": 53,
+          "from": 37,
+          "page": 390
+        },
+        {
+          "surah": 29,
+          "from": 27,
+          "page": 384
+        },
+        {
+          "surah": 6,
+          "from": 84,
+          "to": 87,
+          "page": 384
+        },
+        {
+          "surah": 57,
+          "from": 26,
+          "page": 385
+        }
+      ],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 260,
+        "words": [
+          0,
+          16
+        ]
+      },
+      "title": [
+        3,
+        8
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 387,
+          "first": "وقد كان إبراهيم",
+          "last": "غاية مأموله",
+          "print": [
+            [
+              "يَقِينًا",
+              "يَقِينِيًّا"
+            ],
+            [
+              "عِيَانًا",
+              "عَيَانًا"
+            ]
+          ]
+        }
+      ],
+      "others": [],
+      "picture": null
+    },
+    {
+      "ayah": {
+        "surah": 2,
+        "from": 260,
+        "words": [
+          16,
+          39
+        ]
+      },
+      "title": [
+        17,
+        21
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 386,
+          "first": "ففعل ما أمر به",
+          "last": "على ما كان عليه"
+        }
+      ],
+      "others": [],
+      "picture": {
+        "words": "على كل جبل",
+        "draws": "separate rugged mountains one behind the other, no bird; their shape is imagination"
+      }
+    },
+    {
+      "ayah": {
+        "surah": 4,
+        "from": 125,
+        "words": [
+          13,
+          17
+        ]
+      },
+      "title": [
+        13,
+        17
+      ],
+      "explain": [
+        {
+          "vol": 1,
+          "page": 390,
+          "first": "ولهذا اتخذه الله خليلا",
+          "last": "غاية المحبة"
+        }
+      ],
+      "others": [
+        {
+          "surah": 16,
+          "from": 120,
+          "to": 123,
+          "page": 389
+        },
+        {
+          "surah": 3,
+          "from": 65,
+          "to": 68,
+          "page": 387
+        },
+        {
+          "surah": 2,
+          "from": 130,
+          "to": 140,
+          "page": 387
+        },
+        {
+          "surah": 6,
+          "from": 161,
+          "to": 163,
+          "page": 389
+        }
+      ],
+      "picture": null
+    }
+  ],
+  "places": [
+    {
+      "surah": 29,
+      "from": 16,
+      "to": 27,
+      "vol": 1,
+      "page": 326
+    },
+    {
+      "surah": 19,
+      "from": 41,
+      "to": 48,
+      "vol": 1,
+      "page": 327
+    },
+    {
+      "surah": 9,
+      "from": 114,
+      "vol": 1,
+      "page": 328
+    },
+    {
+      "surah": 6,
+      "from": 74,
+      "vol": 1,
+      "page": 329
+    },
+    {
+      "surah": 6,
+      "from": 75,
+      "to": 83,
+      "vol": 1,
+      "page": 330
+    },
+    {
+      "surah": 41,
+      "from": 37,
+      "vol": 1,
+      "page": 331
+    },
+    {
+      "surah": 21,
+      "from": 51,
+      "to": 70,
+      "vol": 1,
+      "page": 332
+    },
+    {
+      "surah": 26,
+      "from": 69,
+      "to": 83,
+      "vol": 1,
+      "page": 332
+    },
+    {
+      "surah": 37,
+      "from": 83,
+      "to": 98,
+      "vol": 1,
+      "page": 333
+    },
+    {
+      "surah": 2,
+      "from": 258,
+      "vol": 1,
+      "page": 342
+    },
+    {
+      "surah": 21,
+      "from": 71,
+      "to": 73,
+      "vol": 1,
+      "page": 346
+    },
+    {
+      "surah": 37,
+      "from": 99,
+      "to": 113,
+      "vol": 1,
+      "page": 363
+    },
+    {
+      "surah": 11,
+      "from": 69,
+      "to": 73,
+      "vol": 1,
+      "page": 371
+    },
+    {
+      "surah": 15,
+      "from": 51,
+      "to": 56,
+      "vol": 1,
+      "page": 371
+    },
+    {
+      "surah": 51,
+      "from": 24,
+      "to": 30,
+      "vol": 1,
+      "page": 371
+    },
+    {
+      "surah": 19,
+      "from": 49,
+      "vol": 1,
+      "page": 374
+    },
+    {
+      "surah": 14,
+      "from": 35,
+      "to": 41,
+      "vol": 1,
+      "page": 375
+    },
+    {
+      "surah": 22,
+      "from": 26,
+      "to": 27,
+      "vol": 1,
+      "page": 377
+    },
+    {
+      "surah": 3,
+      "from": 96,
+      "to": 97,
+      "vol": 1,
+      "page": 377
+    },
+    {
+      "surah": 2,
+      "from": 124,
+      "to": 129,
+      "vol": 1,
+      "page": 377
+    },
+    {
+      "surah": 29,
+      "from": 67,
+      "vol": 1,
+      "page": 380
+    },
+    {
+      "surah": 28,
+      "from": 57,
+      "vol": 1,
+      "page": 380
+    },
+    {
+      "surah": 6,
+      "from": 84,
+      "to": 87,
+      "vol": 1,
+      "page": 384
+    },
+    {
+      "surah": 57,
+      "from": 26,
+      "vol": 1,
+      "page": 385
+    },
+    {
+      "surah": 2,
+      "from": 260,
+      "vol": 1,
+      "page": 386
+    },
+    {
+      "surah": 3,
+      "from": 65,
+      "to": 68,
+      "vol": 1,
+      "page": 387
+    },
+    {
+      "surah": 2,
+      "from": 130,
+      "to": 140,
+      "vol": 1,
+      "page": 387
+    },
+    {
+      "surah": 6,
+      "from": 161,
+      "to": 163,
+      "vol": 1,
+      "page": 389
+    },
+    {
+      "surah": 16,
+      "from": 120,
+      "to": 123,
+      "vol": 1,
+      "page": 389
+    },
+    {
+      "surah": 4,
+      "from": 125,
+      "vol": 1,
+      "page": 390
+    },
+    {
+      "surah": 53,
+      "from": 37,
+      "vol": 1,
+      "page": 390
+    }
+  ],
+  "hadith": [
+    {
+      "number": 3349,
+      "page": 139
+    },
+    {
+      "number": 3350,
+      "page": 139
+    },
+    {
+      "number": 3352,
+      "page": 139
+    },
+    {
+      "number": 3355,
+      "page": 140
+    },
+    {
+      "number": 3356,
+      "page": 140
+    },
+    {
+      "number": 3357,
+      "page": 140
+    },
+    {
+      "number": 3358,
+      "page": 140
+    },
+    {
+      "number": 3359,
+      "page": 141
+    },
+    {
+      "number": 3367,
+      "page": 146
+    },
+    {
+      "number": 3370,
+      "page": 146
+    },
+    {
+      "number": 3371,
+      "page": 147
+    }
+  ],
+  "headings": [
+    {
+      "vol": 1,
+      "page": 324,
+      "first": "قصة إبراهيم",
+      "last": "الخليل",
+      "scenes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "vol": 1,
+      "page": 342,
+      "first": "ذكر مناظرة إبراهيم",
+      "last": "العبيد الضعفاء",
+      "scenes": [
+        11
+      ]
+    },
+    {
+      "vol": 1,
+      "page": 346,
+      "first": "ذكر هجرة الخليل",
+      "last": "الأرض المقدسة",
+      "print": [
+        [
+          "الْخَلِيلِ إِلَى",
+          "الْخَلِيلِ عَلَيْهِ السَّلَامُ إِلَى"
+        ]
+      ],
+      "scenes": [
+        12
+      ]
+    },
+    {
+      "vol": 1,
+      "page": 357,
+      "first": "ذكر مهاجرة إبراهيم",
+      "last": "البيت العتيق",
+      "scenes": [
+        13
+      ]
+    },
+    {
+      "vol": 1,
+      "page": 363,
+      "first": "قصة الذبيح",
+      "last": "الذبيح",
+      "scenes": [
+        14,
+        15
+      ]
+    },
+    {
+      "vol": 1,
+      "page": 371,
+      "first": "ذكر مولد إسحاق",
+      "last": "إسحاق",
+      "scenes": [
+        16,
+        17
+      ]
+    },
+    {
+      "vol": 1,
+      "page": 377,
+      "first": "ذكر بناء البيت",
+      "last": "العتيق",
+      "scenes": [
+        18,
+        19
+      ]
+    },
+    {
+      "vol": 1,
+      "page": 384,
+      "first": "ذكر ثناء الله",
+      "last": "وخليله إبراهيم",
+      "scenes": [
+        20,
+        21,
+        22,
+        23
+      ]
+    }
+  ]
+}
