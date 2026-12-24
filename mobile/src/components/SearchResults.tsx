@@ -21,7 +21,7 @@ import { openDhikr } from '@/lib/adhkar';
 import { bookState, useBooks } from '@/lib/books';
 import { dhikrById, dhikrSaying } from '@shared/adhkar';
 import { tuhfaHalves, tuhfaVerse } from '@shared/tajwid/tuhfaText';
-import { openIntent as go, openMushaf, openProphetStory, goTo, openSahih, pushPage } from '@/lib/ways';
+import { openIntent as go, openMushaf, openProphetStory, goTo, openSahih, openScene } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useSearch } from '@/lib/hooks/useSearch';
 
@@ -139,7 +139,7 @@ function HitRow({ hit, palette, onPick }: { hit: RowHit; palette: Palette; onPic
         : hit.kind === 'mustalah' ? [hit.name, '', () => goTo({ pathname: '/hadith-terms', params: { term: hit.name } })]
           : hit.kind === 'opening' ? [hit.title, hit.label, () => goTo({ pathname: '/openings', params: { at: hit.id } })]
             : hit.kind === 'oath' ? [hit.place, hit.by, () => goTo({ pathname: '/oaths', params: { at: hit.id } })]
-              : [hit.name, '', () => pushPage({ pathname: '/scene', params: { id: hit.id } })];
+              : [hit.name, '', () => openScene(hit.id)];
       return (
         <TapRow role="link" style={row} onPress={act(open)}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{title}</Text>

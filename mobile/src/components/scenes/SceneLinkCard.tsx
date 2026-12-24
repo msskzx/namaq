@@ -6,7 +6,8 @@ import { CardWithRow } from '@/ui/Card';
 import { usePageWidth } from '@/ui/column';
 import OpenButton from '@/ui/OpenButton';
 import PostHead from '@/ui/PostHead';
-import { openScene, sceneOf } from './SceneCard';
+import { openScene } from '@/lib/ways';
+import { sceneOf } from './SceneCard';
 
 export default function SceneLinkCard({ id, palette, onAt }: { id: string; palette: Palette; onAt?: (y: number) => void }) {
   const width = usePageWidth() - 2 * PAGE_GUTTER;

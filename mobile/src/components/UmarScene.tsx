@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { KUNYA_LABEL, MEETS, NARRATOR, NASAB_LABEL, PICTURE_LEAD, PROPHET_NASAB, RADI, RECORDING_START, SIYAR_PAGES, siyarBooks, TITLE, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import Preserved from '@/ui/Preserved';
 import { at, boxOf, Fade, GridLines, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, Word, type Box, type Frame, sceneLine } from './umar/parts';
 import { appTimes, companionIsnad, ENTER, FILM_END, companion, LAST_PROPHET, MEETS_LINE, MEETS_ROW, MOVE, NAMES, ROOTS_ROW, SALLA, SHRUNK, SMALL_LINE, STEP_PX, UMAR_ROW, bigY, markAt, colsAt, frameOf, junctionY, meetsSize, meetsTall, pageEnd, pageOf, prophetY, rowY, settleOf, shrunkX, shrunkY, stretch, zoomY } from './umar/sceneModel';
 import { CoverLand, Land } from './umar/Land';
+import { useFrames } from '@/lib/hooks/useFrames';
 import { Black, Khalifa, useLaterBoxes, Virtues } from './umar/later';
 import { type LaterBoxes } from './umar/laterModel';
 import { Text } from '@/ui/Text';
@@ -273,14 +274,15 @@ export default function UmarScene() {
   const [height, setHeight] = useState(screen);
   const ref = useAnimatedRef<Animated.ScrollView>();
   const scroll = useScrollOffset(ref);
+  const focused = useIsFocused();
   const life = useSharedValue(0);
   const [page, setPage] = useState(0);
   const later = useLaterBoxes();
   const began = useSharedValue(-1);
-  useFrameCallback(frame => {
+  useFrames(frame => {
     if (began.get() < 0) began.set(frame.timestamp);
     life.set((frame.timestamp - began.get()) / 1000);
-  }, filming || !quick);
+  }, (filming || !quick) && focused);
   const f = useMemo(() => frameOf(width, height, filming, insets.top, insets.bottom, quick), [width, height, filming, insets.top, insets.bottom, quick]);
   const t = useDerivedValue(() => {
     const raw = filming ? Math.min(FILM_END, RECORDING_START + PICTURE_LEAD + life.get()) : Math.min(f.end, Math.max(0, scroll.get()) / STEP_PX);

@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react';
 import { router, useSegments, type Href } from 'expo-router';
 import type { CompareTarget } from './compare';
 import type { SahihSlug } from '@shared/sahih';
@@ -13,19 +12,6 @@ import { wordSpanParam, type WordSpan } from '@shared/quran/selection';
 
 const TAB_OF: Record<Intent['tab'], Href> = { branches: '/branches', compare: '/compare', read: '/read' };
 
-let overTabs = false;
-let rootPage = '(tabs)';
-const rootListeners = new Set<() => void>();
-const subscribeRoot = (listener: () => void) => { rootListeners.add(listener); return () => { rootListeners.delete(listener); }; };
-
-export const noteRootPage = (name: string) => {
-  overTabs = name !== '(tabs)';
-  if (name === rootPage) return;
-  rootPage = name;
-  rootListeners.forEach(listener => listener());
-};
-export const isOverTabs = () => overTabs;
-
 let openTab = '(home)';
 export const noteTab = (name: string) => { openTab = name; };
 
@@ -38,13 +24,11 @@ export const switchesTab = (path: string) => HUBS.has(path) || path.startsWith('
 
 function openInTab(pathname: string, params: Record<string, string> = {}) {
   openOnce({ pathname, params } as Href, () => {
-    if (overTabs && router.canDismiss()) router.dismissAll();
     router.push({ pathname: `/(tabs)/${openTab}${pathname}`, params } as Href);
   });
 }
 
 export const pushPage = (href: Href) => openOnce(href, () => router.push(href));
-export const useRootPage = () => useSyncExternalStore(subscribeRoot, () => rootPage);
 
 export const replaceInTab = (href: { pathname: string; params: Record<string, string> }) =>
   router.replace({ pathname: `/(tabs)/${openTab}${href.pathname}`, params: href.params } as Href);
@@ -60,10 +44,8 @@ export function goTo(href: Href) {
 }
 
 function toTab(href: Href) {
-  const fromOver = overTabs;
   const path = typeof href === 'string' ? href : href.pathname;
-  const resets = RESETS.has(path) && !fromOver && hasPagesAbove(readTabs(), path);
-  if (fromOver && router.canDismiss()) router.dismissAll();
+  const resets = RESETS.has(path) && hasPagesAbove(readTabs(), path);
   router.navigate(href, { withAnchor: true });
   if (resets) router.dismissAll();
 }
@@ -142,7 +124,7 @@ export const openMushaf = (at: string, word?: number | WordSpan, through?: strin
   openInTab('/mushaf', { at, ...(word !== undefined ? { word: wordSpanParam(word) } : {}), ...(through && through !== at ? { through } : {}) });
 
 export const prophetWay = (slug: string): Way => ({ pathname: '/prophets/[slug]', params: { slug } });
-export const openProphetScene = (slug: string, at: number) => pushPage({ pathname: '/scene', params: { id: slug, at: String(at) } });
+export const openProphetScene = (slug: string, at: number) => goTo({ pathname: '/scene', params: { id: slug, at: String(at) } });
 export const openProphetStory = (slug: string, event?: number) =>
   openInTab('/prophets/[slug]', { slug, ...(event !== undefined ? { event: String(event) } : {}) });
 
@@ -153,5 +135,6 @@ export const openSahih = (book: SahihSlug, n: number) => goTo(sahihWay(book, n))
 
 export const openPerson = (slug: string) => goTo(personWay(slug));
 export const openBattle = (slug: string) => goTo(battleWay(slug));
+export const openScene = (id: string) => goTo({ pathname: '/scene', params: { id } });
 export const openPlace = (name: string) => goTo(placeWay(name));
 export const openStory = (slug: string) => goTo(storyWay(slug));

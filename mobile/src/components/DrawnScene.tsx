@@ -31,7 +31,7 @@ import { sceneSounds } from '@/lib/settings';
 import { shareCard } from '@/lib/shareImage';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import { dark, DRAWN_ART, ForcePalette, light, PAGE_GUTTER, veilTone, type Palette } from '@/lib/theme';
-import { goTo, pushPage } from '@/lib/ways';
+import { goTo, openScene } from '@/lib/ways';
 import AyahFlow, { AyahWords, flowLine } from './quran/text/AyahFlow';
 import AyahSheet, { type AyahSheetOpen } from './AyahSheet';
 import { DRAWN_ASSETS } from './scenes/drawn';
@@ -53,7 +53,7 @@ const ZOOM = 1.2;
 const TURN = 14;
 const WORDS_ROOM = 0.44;
 
-export const openDrawn = (scene: Scene) => pushPage({ pathname: '/scene', params: { id: scene.id } });
+export const openDrawn = (scene: Scene) => openScene(scene.id);
 
 export function drawnSourceList(scene: Scene) {
   if (ofHadith(scene)) return sourcesOf([{ ...hadithBook(scene), at: num(scene.hadith) }]).map(source => ({ ...source, fit: [hadithPlace(scene)] }));
