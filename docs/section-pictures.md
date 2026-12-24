@@ -1,0 +1,44 @@
+# Section pictures
+
+Pictures that head the sections of three pages (owner, 2026-12-24). All of them are imagined. None shows a person or a named place.
+
+## A person's page
+
+One picture for each kind of section, the same for every person: مناقبه a summit in the first light, صفته still water that reflects what stands over it, حياته one road from morning to night, صلاته a tree, آيات a closed mushaf on its stand, ترجمته an open book. أماكنه has no picture, because its map is one.
+
+## مصطلحات البلاغة
+
+One picture for each نوع of al-Itqan: 52 a lantern and the shape it throws on the wall, 53 a ship as high as the mountain behind it, 54 a light known through a screen, 55 the one open door in a wall, 56 a short road and a long one to the same house, 57 a sealed letter and a page still being written, 58 one star repeated until it fills an arch.
+
+## مصطلحات الحديث
+
+Each picture follows what the term's verse in al-Bayquniyya says. The isnad is a chain. Gold, silver and rusted iron belong to الصحيح, الحسن and الضعيف only. Every other chain is green, and a red one is only there to tell two chains apart.
+
+| Verse | Term | Picture |
+|---|---|---|
+| 3-4 | الصحيح | a whole gold chain |
+| 5 | الحسن | a whole silver chain |
+| 6 | الضعيف | a rusted chain with an open link |
+| 7, 15 | المرفوع، الموقوف، المقطوع | a chain that reaches the highest, the middle or the lowest of three steps |
+| 8, 9 | المسند، المتصل | a chain with no gap |
+| 10-11 | المسلسل | the same mark on every link |
+| 12 | العزيز، المشهور | two chains side by side, many chains |
+| 13 | المعنعن، المبهم | «عن» between the links, a link hidden in mist |
+| 14 | العالي، النازل | a chain of few links, a chain of many |
+| 16 | المرسل، الغريب | the link before the highest step is missing, several chains that meet in one link |
+| 17, 18 | المنقطع، المعضل | one link missing, two in a row missing |
+| 18-20 | المدلس | a link under a cloth |
+| 21 | الشاذ | one chain leaves the others |
+| 21-22 | المقلوب | two chains that swapped a link |
+| 23 | الفرد | one link alone |
+| 24 | المعلل | a whole chain with a hidden crack |
+| 25 | المضطرب | two chains that wave against each other |
+| 26 | المدرج | other words inside a line of writing |
+| 27 | المدبج | two rings, each joined to the other |
+| 28 | المتفق والمفترق | the same name on two different cards |
+| 29 | المؤتلف والمختلف | the same letters with different dots |
+| 30 | المنكر | one link that carries too much |
+| 31 | المتروك | a chain left on the ground |
+| 32 | الموضوع | a chain made of paper |
+
+The writing in the pictures is strokes, not words, except «عن».

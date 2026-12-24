@@ -9,8 +9,14 @@ import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
 import { back } from '@/lib/ways';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import { TermCard, TermName } from '@/components/Bayquniyya';
+import { TermCard } from '@/components/Bayquniyya';
+import SectionHead from '@/components/SectionHead';
+import { TERM_PICTURES } from '@/components/hadithTermPictures';
 import { termNamed, termsMatching } from '@shared/hadith/bayquniyya';
+
+const TERM_SHAPE = 1 / 0.3;
+const TITLE_SIDE = 0.55;
+const ONE_WORD = 12;
 
 export default function HadithTermsScreen() {
   const palette = usePalette();
@@ -45,12 +51,12 @@ export default function HadithTermsScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في مصطلحات الحديث', label: 'ابحث عن مصطلح' }} />
       <ScrollView ref={scroll} onScroll={shrink} onContentSizeChange={toTerm} scrollEventThrottle={16} keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 8, paddingBottom: bottom, gap: 14 }}>
+        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 8, paddingBottom: bottom, gap: 40 }}>
         {!terms.length && <Empty text="لا مصطلح بهذا الاسم. جرّب كلمة أقصر." palette={palette} />}
         {terms.map(each => (
-          <View key={each.name} style={[{ gap: 6 }, arrived === each.name && [{ paddingVertical: 8 }, here(each.name).style]]} onLayout={event => { tops.current[each.name] = event.nativeEvent.layout.y; toTerm(); }}>
-            <TermName term={each} label={here(each.name).accessibilityLabel} palette={palette} />
-            <TermCard term={each} palette={palette} />
+          <View key={each.name} style={{ gap: 8 }} onLayout={event => { tops.current[each.name] = event.nativeEvent.layout.y; toTerm(); }}>
+            <SectionHead picture={TERM_PICTURES[each.name]} shape={TERM_SHAPE} side={TITLE_SIDE} title={each.name} label={here(each.name).accessibilityLabel} size={each.name.length > ONE_WORD ? 26 : 38} palette={palette} />
+            <View style={arrived === each.name && [{ paddingVertical: 8 }, here(each.name).style]}><TermCard term={each} palette={palette} /></View>
           </View>
         ))}
       </ScrollView>
