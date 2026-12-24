@@ -620,7 +620,6 @@ const SCENES = {
     shrub(190, 1462, 1.1, 0.35, 3);
     rain(t + 3, 0.9, 960, [0.14, 0.02, 0.02]);
   }),
-  // the clouds draw back to the hills around; rain goes on there, not over the middle
   part: scene((t, d) => {
     const o = ease((t - 0.8) / 4.4),
       q = ease((t - at(12, 'part')) / 3);

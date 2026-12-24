@@ -196,6 +196,119 @@ function garden(x, P, life, t, o = {}) {
   ])
     k ? palm(x, a, Y + 30, h, s, P.b, life, S) : tree(x, a, Y + 30, s, a + 3, P.b, life);
 }
+const ROWS = [0.12, 0.2, 0.31, 0.46, 0.68, 1].map((k, i) => ({ k, i, y: lerp(1236, 1850, Math.pow(k, 0.92)), s: 0.3 + 1.75 * k }));
+function inside(x, P, life, t) {
+  x.fillStyle = lg(x, 0, 1260, P.sky);
+  x.fillRect(0, 0, W, H);
+  fl(x, hill(1170, 34, 3, 1.3), P.h[0]);
+  mist(x, 1190, 60, P.m, P.ma);
+  fl(x, hill(1216, 12, 8, 1.5), P.h[1]);
+  x.fillStyle = lg(x, 1220, H, P.g);
+  x.fillRect(0, 1236, W, H);
+  const sway = Math.sin(t * 0.7);
+  fl(
+    x,
+    [
+      [528, 1238],
+      [552, 1238],
+      [612, 1420],
+      [700, 1640],
+      [860, H + 20],
+      [250, H + 20],
+      [402, 1640],
+      [482, 1420],
+    ],
+    mix(P.g[0], P.h[0], 0.45),
+  );
+  fl(
+    x,
+    [
+      [538, 1240],
+      [543, 1240],
+      [566, 1420],
+      [596, 1640],
+      [652, H + 20],
+      [520, H + 20],
+      [530, 1640],
+      [534, 1420],
+    ],
+    P.w,
+  );
+  const r = rng(21);
+  for (let i = 0; i < 70; i++) {
+    const v = Math.pow(r(), 0.7),
+      y = lerp(1250, H, v);
+    x.fillStyle = a2(r() < 0.5 ? P.g[1] : P.h[1], 0.28);
+    x.beginPath();
+    x.ellipse(r() * W, y, 14 + v * 90, 2 + v * 11, 0, 0, TAU);
+    x.fill();
+  }
+  for (const { k, i, y, s } of ROWS) {
+    const far = 1 - k,
+      c = {
+        t: mix(P.b.t, P.h[1], far * 0.62),
+        d: mix(P.b.d, P.h[1], far * 0.55),
+        l: mix(P.b.l, P.h[1], far * 0.5),
+        f: mix(P.b.f, P.h[1], far * 0.5),
+        h: mix(P.b.h, P.h[1], far * 0.5),
+      };
+    for (const side of [-1, 1])
+      for (const step of k < 0.4 ? [0, 1, 2] : k < 0.9 ? [0, 1] : [0]) {
+        const a = 540 + side * (s * 205 + step * s * 250) + (i % 2) * 20 * side;
+        if (a < -240 || a > W + 240) continue;
+        (i + step + (side > 0 ? 1 : 0)) % 2
+          ? palm(x, a, y, 300 * s, s * 0.92, c, life, sway)
+          : tree(x, a, y, s * 0.95, 11 + i * 7 + step * 3 + side, c, life);
+      }
+    mist(x, y - 30 * s, 60 * s, P.m, P.ma * far * 0.5);
+  }
+  if (life) return;
+  x.lineCap = 'round';
+  for (let i = 0; i < 26; i++) {
+    const v = Math.pow(r(), 0.8),
+      a = r() * W,
+      b = lerp(1290, H - 20, v),
+      l = 20 + v * 110;
+    x.strokeStyle = a2('#070509', 0.9);
+    x.lineWidth = 2 + v * 8;
+    x.beginPath();
+    x.moveTo(a, b);
+    x.quadraticCurveTo(a + l * 0.5, b - 14 * v, a + l, b + (r() - 0.5) * 26 * v);
+    x.stroke();
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = [150, 330, 455, 640, 800, 960][i],
+      b = [1700, 1500, 1330, 1350, 1540, 1730][i],
+      h = 260 + i * 30;
+    for (let k = 0; k < 16; k++) {
+      const u = (k / 16 + t * 0.035 + i * 0.13) % 1,
+        R = 16 + u * 62,
+        X = a + Math.sin(u * 5 + i + t * 0.25) * 26 * u,
+        g = x.createRadialGradient(X, b - u * h, 0, X, b - u * h, R);
+      g.addColorStop(0, a2('#8d8890', 0.12 * Math.sin(Math.PI * u)));
+      g.addColorStop(1, a2('#8d8890', 0));
+      x.fillStyle = g;
+      x.fillRect(X - R, b - u * h - R, 2 * R, 2 * R);
+    }
+  }
+}
+const WITHIN = {
+  night: {
+    ...PAL.night,
+    g: ['#1b2541', '#0b1022'],
+    w: '#3a4d78',
+    b: { t: '#0f1328', d: '#1c3140', l: '#2b4650', f: '#6b4152', h: '#8a6470' },
+  },
+  burnt: {
+    sky: ['#2b2d3b', '#454653', '#6d6a72', '#98908e', '#b7aca2'],
+    h: ['#7b757b', '#5b555e'],
+    g: ['#2b262b', '#0d0a0e'],
+    w: '#4d4b55',
+    m: '#a39c9b',
+    ma: 0.4,
+    b: { t: '#09070b', d: '#000000', l: '#000000', f: '#000000', h: '#000000' },
+  },
+};
 function wall(x, P, open = 0, y = Y) {
   const r = rng(5);
   fl(
@@ -318,9 +431,6 @@ function front(x, P) {
   fl(x, hill(1760, 18, 14, 2), a2(P.g[1], 0.6));
   mist(x, Y + 150, 50, P.m, P.ma * 0.5);
 }
-const fr = (x, P) => {
-  fl(x, hill(1812, 22, 22, 2.4), mix(P.g[1], '#000000', 0.25));
-};
 const basket = (x, a, b, s, c) => {
   fl(
     x,
@@ -378,218 +488,7 @@ const stars = (x, n, a = 1) => {
   }
   x.globalAlpha = 1;
 };
-const Z = (x, z) => {
-    x.translate(540, Y + 60);
-    x.scale(z, z);
-    x.translate(-540, -Y - 60);
-  },
-  p01 = (t, d) => ease(t / d);
-const plan = (() => {
-  const r = rng(17),
-    L = [];
-  for (let i = 0; i < 150; i++) {
-    const a = 150 + r() * 780,
-      b = 850 + r() * 760;
-    if (Math.abs(a - 540 - Math.sin(b * 6e-3) * 60) < 50) continue;
-    if (L.some((q) => Math.hypot(q[0] - a, q[1] - b) < 62)) continue;
-    L.push([a, b, 36 + r() * 22, r() < 0.36, r()]);
-  }
-  return L;
-})();
-function above(x, P, life, t, sh) {
-  fl(
-    x,
-    [
-      [-80, -80],
-      [1160, -80],
-      [1160, H + 80],
-      [-80, H + 80],
-    ],
-    P.gr,
-  );
-  const r = rng(4);
-  for (let i = 0; i < 60; i++) {
-    x.fillStyle = a2(P.dk, 0.1);
-    x.beginPath();
-    x.ellipse(r() * 1080, r() * H, 60 + r() * 160, 16 + r() * 30, r() * 0.6 - 0.3, 0, TAU);
-    x.fill();
-  }
-  fl(
-    x,
-    [
-      [500, 1660],
-      [590, 1660],
-      [640, 1800],
-      [560, 2e3],
-      [400, 2e3],
-      [470, 1800],
-    ],
-    P.pt,
-  );
-  fl(
-    x,
-    [
-      [92, 792],
-      [1e3, 770],
-      [1010, 1664],
-      [80, 1676],
-    ],
-    P.wl,
-  );
-  fl(
-    x,
-    [
-      [118, 820],
-      [974, 798],
-      [984, 1636],
-      [106, 1650],
-    ],
-    P.in,
-  );
-  x.lineCap = 'round';
-  x.strokeStyle = P.wt;
-  x.lineWidth = 30;
-  x.beginPath();
-  for (let b = 830; b <= 1640; b += 20) {
-    const a = 540 + Math.sin(b * 6e-3) * 60;
-    b === 830 ? x.moveTo(a, b) : x.lineTo(a, b);
-  }
-  x.stroke();
-  fl(
-    x,
-    [
-      [496, 1628],
-      [594, 1626],
-      [594, 1684],
-      [496, 1686],
-    ],
-    P.gt,
-  );
-  for (const [a, b, R, pm, k] of plan) {
-    x.fillStyle = a2(P.dk, 0.42);
-    if (life) {
-      x.beginPath();
-      x.ellipse(a + sh * 26, b + 22, R * 1.05, R * 0.95, 0, 0, TAU);
-      x.fill();
-    }
-    if (pm) {
-      for (let i = 0; i < 10; i++) {
-        const q = (i / 10) * TAU + k * 3 + Math.sin(t * 0.7 + k * 9) * 0.03,
-          l = R * (life ? 1.35 : 0.95),
-          w = life ? 0.2 : 0.05;
-        x.fillStyle = life ? (i % 2 ? P.l1 : P.l2) : P.bk;
-        x.beginPath();
-        x.moveTo(a, b);
-        x.quadraticCurveTo(a + Math.cos(q - w) * l * 0.7, b + Math.sin(q - w) * l * 0.7, a + Math.cos(q) * l, b + Math.sin(q) * l);
-        x.quadraticCurveTo(a + Math.cos(q + w) * l * 0.7, b + Math.sin(q + w) * l * 0.7, a, b);
-        x.fill();
-        if (!life) {
-          x.strokeStyle = P.bk;
-          x.lineWidth = 3.4;
-          x.beginPath();
-          x.moveTo(a, b);
-          x.lineTo(a + Math.cos(q) * l, b + Math.sin(q) * l);
-          x.stroke();
-        }
-      }
-    } else if (life) {
-      const s = rng((k * 1e4) | 0);
-      for (const [c, m, o] of [
-        [P.l2, 1, 0],
-        [P.l1, 0.78, -6],
-      ]) {
-        x.fillStyle = c;
-        for (let i = 0; i < 7; i++) {
-          const q = (i / 7) * TAU + k * 5;
-          x.beginPath();
-          x.arc(a + Math.cos(q) * R * 0.52 * m + o, b + Math.sin(q) * R * 0.52 * m + o, R * 0.55 * m, 0, TAU);
-          x.fill();
-        }
-      }
-      x.fillStyle = P.fr;
-      for (let i = 0; i < 6; i++) {
-        x.beginPath();
-        x.arc(a + (s() - 0.5) * R * 1.5, b + (s() - 0.5) * R * 1.5, 5.6, 0, TAU);
-        x.fill();
-      }
-    } else {
-      const s = rng((k * 1e4) | 0);
-      x.strokeStyle = P.bk;
-      for (let i = 0; i < 6; i++) {
-        const q = (i / 6) * TAU + k * 5;
-        let u = a,
-          v = b;
-        x.lineWidth = 5.5;
-        x.beginPath();
-        x.moveTo(u, v);
-        for (let j = 0; j < 3; j++) {
-          const z = q + (s() - 0.5) * 1.1;
-          u += Math.cos(z) * R * 0.36;
-          v += Math.sin(z) * R * 0.36;
-          x.lineTo(u, v);
-        }
-        x.stroke();
-      }
-    }
-  }
-  for (const [a, b] of [
-    [92, 792],
-    [1e3, 770],
-    [1010, 1664],
-    [80, 1676],
-  ])
-    fl(
-      x,
-      [
-        [a - 24, b - 24],
-        [a + 24, b - 24],
-        [a + 24, b + 24],
-        [a - 24, b + 24],
-      ],
-      P.gt,
-    );
-}
-const UP = {
-  eve: {
-    gr: '#c78358',
-    dk: '#4a2140',
-    pt: '#e2a872',
-    wl: '#e8b27e',
-    in: '#8a5a45',
-    wt: '#f2c890',
-    gt: '#8a4a48',
-    l1: '#87963f',
-    l2: '#55692f',
-    fr: '#d8432f',
-    bk: '#221822',
-  },
-  night: {
-    gr: '#1b2647',
-    dk: '#050814',
-    pt: '#26335a',
-    wl: '#46557e',
-    in: '#151e3a',
-    wt: '#54699c',
-    gt: '#2b375e',
-    l1: '#2b4350',
-    l2: '#1c2f40',
-    fr: '#5a4258',
-    bk: '#070913',
-  },
-  ash: {
-    gr: '#5c5257',
-    dk: '#17131a',
-    pt: '#2a242a',
-    wl: '#8a7b76',
-    in: '#1f1a20',
-    wt: '#5e5a63',
-    gt: '#3b333a',
-    l1: '#000000',
-    l2: '#000000',
-    fr: '#000000',
-    bk: '#050406',
-  },
-};
+const p01 = (t, d) => ease(t / d);
 const dusk = (x, c, k = 1) => {
   const g = x.createLinearGradient(0, 0, 0, 1e3);
   g.addColorStop(0, a2(c, 0.97 * k));
@@ -721,7 +620,6 @@ function bough(x, c, life, t) {
     }
 }
 const SCENES = {
-  // 17-18: among the fruit, looking out past a heavy bough to the low sun
   eve: () => (x, t, d) => {
     const P = PAL.eve,
       p = p01(t, d);
@@ -756,11 +654,10 @@ const SCENES = {
     bough(x, { t: '#3a2036', d: '#4c5f3a', l: '#7f9148', f: '#d3422f', h: '#ffc09a' }, 1, t);
     x.restore();
   },
-  // 19: from high above, the whole garden asleep, and the darkness crossing it
   night: () => (x, t, d) => {
     x.save();
-    from(x, 1.05 - 0.05 * p01(t, d), 540, 1240, -0.05);
-    above(x, UP.night, 1, t, -1);
+    from(x, 1 + 0.05 * p01(t, d), 540, 1236);
+    inside(x, WITHIN.night, 1, t);
     const u = lerp(1750, -650, p01(t - 0.6, d - 0.4));
     for (let k = 0; k < 6; k++) {
       const a = u + (k - 2.5) * 150,
@@ -774,15 +671,13 @@ const SCENES = {
     x.restore();
     dusk(x, '#0a1026');
   },
-  // 20: the same height, the same garden, in the morning
   morn: () => (x, t, d) => {
     x.save();
-    from(x, 1 + 0.03 * p01(t, d), 540, 1240, -0.05);
-    above(x, UP.ash, 0, t, -1);
+    from(x, 1.05 + 0.03 * p01(t, d), 540, 1236);
+    inside(x, WITHIN.burnt, 0, t);
     x.restore();
     dusk(x, '#2c2e3c');
   },
-  // 21-22: on the ground beside the tools, before sunrise
   tools: () => (x, t, d) => {
     const p = p01(t, d);
     x.fillStyle = lg(x, 0, 1500, ['#2f3757', '#545878', '#9a8592', '#e8b894', '#ffe2b2']);
@@ -801,7 +696,6 @@ const SCENES = {
     x.restore();
     fl(x, hill(1800, 14, 22, 2.4), '#19121d');
   },
-  // 23-25: from the hill, the long way down to a small shut garden far off
   road: () => (x, t, d) => {
     const p = p01(t, d);
     x.fillStyle = lg(x, 0, 1e3, ['#303a5c', '#565a7e', '#a18896', '#eabd9b', '#ffe0b0']);
@@ -880,7 +774,6 @@ const SCENES = {
     x.fill();
     x.restore();
   },
-  // 26-27: standing in the dark gateway, looking in
   gate: () => (x, t, d) => {
     const P = PAL.dawn,
       o = ease((t - 0.4) / 2.4),
@@ -946,7 +839,6 @@ const SCENES = {
     x.closePath();
     x.fill();
   },
-  // 28-29: under one tree, looking up through the bare branches at the sky
   grey: () => (x, t, d) => {
     const p = p01(t, d);
     x.fillStyle = lg(x, 0, H, ['#363d4d', '#4d5361', '#7c7f88', '#b1aca6', '#d6cec0']);
@@ -976,7 +868,6 @@ const SCENES = {
     x.restore();
     dusk(x, '#3a4151', 0.85);
   },
-  // 30-32: down at the soil
   hope: () => (x, t, d) => {
     const k = ease((t - d * 0.45) / (d * 0.38)),
       p = p01(t, d);
@@ -1047,7 +938,6 @@ const SCENES = {
     x.restore();
     fl(x, hill(1830, 12, 22, 2.4), '#1c161f');
   },
-  // 33: almost only sky; the garden is a thin line at the foot
   last: () => (x, t, d) => {
     const P = PAL.night;
     x.fillStyle = lg(x, 0, 1760, P.sky);

@@ -21,7 +21,6 @@ class Brush {
       return { A, fine };
     });
   }
-  // view = [x,y,zoom] : world point at the screen's top left
   draw(x, [vx, vy, z], t, { jit = 1, flow = 1 } = {}) {
     const U = this.U;
     U.read();

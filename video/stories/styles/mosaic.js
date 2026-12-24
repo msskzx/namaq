@@ -30,7 +30,6 @@ class Mosaic {
     }
     this.T = T;
   }
-  // stones keep their place; only their colour changes, and each changes in its own moment (lag)
   draw(x, [vx, vy, z], t, { glint = 0 } = {}) {
     const U = this.U;
     U.read();
