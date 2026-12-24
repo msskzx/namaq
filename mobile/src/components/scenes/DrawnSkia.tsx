@@ -67,7 +67,7 @@ export default function DrawnSkia({ assets, shots, at, page, width, height, brus
       'worklet';
       return shots[i].begin + grown.get()[i];
     };
-    const slid = next < shots.length && shots[next].below ? here - first : 0;
+    const slid = next < shots.length && shots[next].below && shots[next].picture !== shots[first].picture ? here - first : 0;
     if (alpha > 0 && shots[first].picture === shots[next].picture) {
       draw(next, lerp(reached(first), reached(next), alpha));
       return;
