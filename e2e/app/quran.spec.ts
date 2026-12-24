@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { closeSource, expect, mushafAt, onScreen, open, openSource, readerPage, swipePager, tab, test, openCards } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
-import { DRAWN_SCENES, drawnName, pageName } from '../../shared/scenes/drawn';
+import { DRAWN_SCENES, drawnName, pageNames } from '../../shared/scenes/drawn';
 import { DARK_SEA_KEY, darkSeaTitle } from '../../shared/quran/scenes/darkSea';
 
 // Owner 2026-12-15: the mushaf card names where the reader stopped; «الفهرس» on it
@@ -128,13 +128,13 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
 
 test('a drawn scene opens from «مشاهد», turns to its pages, and a word\'s meaning opens the ayah\'s sheet', async ({ page }) => {
   const [scene] = DRAWN_SCENES;
-  const second = scene.pages[1];
+  const second = scene.pages[1], name = pageNames(scene)[1];
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, '/scenes');
   await page.getByRole('link', { name: `افتح مشهد ${drawnName(scene)}` }).click();
   await expect(page).toHaveURL(/\/scene/);
-  await page.getByRole('tab', { name: pageName(second), exact: true }).click();
-  await expect(page.getByRole('tab', { name: pageName(second), exact: true })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name, exact: true }).click();
+  await expect(page.getByRole('tab', { name, exact: true })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('button', { name: second.meanings[0].meaning }).click();
   await expect(page.getByRole('tab', { name: 'المعنى' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tab', { name: 'التفسير' })).toBeVisible();

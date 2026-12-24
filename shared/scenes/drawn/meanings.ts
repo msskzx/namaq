@@ -8,7 +8,8 @@ export type PlacedMeaning = { key: string; word: number; phrase: string; says: P
 export function drawnMeanings(scene: DrawnScene, page: DrawnPage): PlacedMeaning[] {
   return page.meanings.map(({ ayah, word, phrase, meaning }) => {
     const key = `${scene.surah}:${ayah}`;
-    for (const entry of gharibOfWord(gharibOfAyah(key), word)) {
+    const entries = gharibOfAyah(key);
+    for (const entry of [...gharibOfWord(entries, word), ...entries]) {
       if (entry.text.includes(meaning)) return { key, word, phrase, says: passage('gharib', entry.at, meaning, true), page: entry.page, id: entry.id };
     }
     for (const article of mufradatOfAyah(key).filter(each => each.words.includes(word))) {

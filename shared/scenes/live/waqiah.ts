@@ -1,4 +1,5 @@
 import { clamp, ease, HEIGHT, lerp, seeded, WIDTH, type Frame, type Pen, type Rgb } from './pen';
+import { clearOfWords } from './shots';
 
 export const HORIZON = 1290;
 const ROWS = 15;
@@ -16,7 +17,7 @@ const starRandom = seeded(31);
 const STARS = Array.from({ length: 170 }, () => {
   const alpha = 0.35 + starRandom() * 0.6;
   return { alpha, x: starRandom() * WIDTH, y: 60 + starRandom() * HORIZON * 0.837, radius: 0.8 + starRandom() * starRandom() * 2.6 };
-});
+}).filter(clearOfWords);
 
 const LOOKS = 4;
 const rainRandom = seeded(7);
@@ -26,7 +27,7 @@ const DROPS = Array.from({ length: 380 }, () => ({ x: rainRandom() * 1240 - 60, 
 function starlight(pen: Pen, count: number, alpha: number, clock: number) {
   'worklet';
   if (alpha <= 0) return;
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < Math.min(count, STARS.length); i++) {
     const star = STARS[i];
     pen.dot(star.x, star.y, star.radius, STAR, alpha * star.alpha * (0.82 + 0.18 * Math.sin(clock * (0.7 + (i % 7) * 0.23) + i * 1.9)));
   }

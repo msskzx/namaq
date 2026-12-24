@@ -6,11 +6,10 @@ const STORY = {
   meaningsFrom: 'المعاني من «تفسير غريب القرآن» لابن قتيبة',
   hold: 2.4,
   fps: 15,
-  veil: 0.18,
   shade: '16,20,54',
   colors: { ink: '#fff7e6', gold: '#ffd98e' },
   pages: { 0: page(6.5), 1: page(6), 2: page(10), 3: page(7), 4: page(8), 5: page(7), 6: page(6) },
-  shots: [{ n: 'world', shade: 0.6 }],
+  shots: [{ n: 'world', shade: 0 }],
 };
 const heavens = (C, sd) => {
   const x = cv(W, H),
@@ -27,9 +26,23 @@ const heavens = (C, sd) => {
   }
   return x.c;
 };
-const HORIZON = 1330;
-const stream = (u) => [700 - Math.sin(u * 4.4) * 210 * (0.35 + u) - u * 120, HORIZON + 26 + Math.pow(u, 1.35) * 620];
-const SCENES = {
+const { HORIZON, stream, BANDS } = LIVE.naziat;
+const pick3 = (r, list) => list[(r() * list.length) | 0];
+const bands = (name, count, slabs) =>
+  Object.fromEntries(
+    Array.from({ length: count }, (_, i) => {
+      const own = slabs.map((each, n) => [...each, n * 7 + 3]).slice(Math.round((i * slabs.length) / count), Math.round(((i + 1) * slabs.length) / count)),
+        x0 = Math.floor(Math.min(...own.map(([a, , , l]) => a - l * 0.6))),
+        x1 = Math.ceil(Math.max(...own.map(([a, , , l]) => a + l * 0.6))),
+        y0 = Math.floor(Math.min(...own.map(([, b, , l, w]) => b - (l + w) * 0.6))),
+        y1 = Math.ceil(Math.max(...own.map(([, b, , l, w]) => b + (l + w) * 0.6))),
+        x = cv(x1 - x0, y1 - y0);
+      x.translate(-x0, -y0);
+      own.forEach((each) => slab(x, ...each));
+      return [name + i, placed(x.c, x0, y0)];
+    }),
+  );
+const LAYERS = {
   world() {
     const SKY = {
         first: heavens(['#1f3f7c', '#33619e', '#6a93ba', '#c3c0b4', '#e8c79a'], 1),
@@ -82,13 +95,7 @@ const SCENES = {
       own.sort((p, q) => p[6] - q[6] + 0);
       peaks.push(own.map((p) => p.slice(0, 6)));
     }
-    const BARE = new Laid(bare, H + 360),
-      LAND = new Laid(land),
-      WATER = new Laid(water),
-      GREEN = new Laid(green),
-      PEAKS = peaks.map((p) => new Laid(p)),
-      STARS = Array.from({ length: 80 }, () => [r() * W, 20 + r() * 1180, r()]).filter(([, b]) => b < 205 || b > 560),
-      SUN = (() => {
+    const SUN = (() => {
         const x = cv(240, 240);
         for (let i = 0; i < 150; i++) {
           const q = r() * TAU,
@@ -96,54 +103,20 @@ const SCENES = {
           slab(x, 120 + Math.cos(q) * m, 120 + Math.sin(q) * m, q + 1.57, 34, 17, pick3(r, ['#fff0b4', '#ffe08c', '#fff8dc']), 900 + i);
         }
         return x.c;
-      })(),
-      GLINT = Array.from({ length: 60 }, () => [r(), r() - 0.5, r() * TAU]);
-    return (x, t) => {
-      const at = (i, wait, length) => ease((t - STORY.P[i].a - wait) / length),
-        raise = at(1, 0.2, 5),
-        night = at(2, 0, 2.6),
-        noon = at(2, 5.2, 3.6),
-        down = lerp(-330, 0, raise);
-      x.save();
-      x.translate(0, down * 0.45);
-      x.drawImage(SKY.first, 0, 0, W, H, 0, -10 - down * 0.2, W, H + 200);
-      x.restore();
-      if (noon < 1) {
-        x.globalAlpha = night;
-        x.drawImage(SKY.night, 0, 0);
-        STARS.forEach(([a, b, s]) => slab(x, a, b, s * 3, 9 + s * 12, 6 + s * 5, '#ffeebf', (s * 999) | 0, night * (0.6 + 0.4 * s)));
-      }
-      x.globalAlpha = noon;
-      x.drawImage(SKY.noon, 0, 0);
-      x.globalAlpha = noon;
-      x.drawImage(SUN, 130, lerp(1090, 800, noon));
-      x.globalAlpha = 1;
-      PEAKS.forEach((p, i) => p.draw(x, cl(at(5, 0, 6.4) * 1.5 - i * 0.24)));
-      x.save();
-      x.translate(0, down);
-      x.fillStyle = '#54474f';
-      x.fillRect(0, HORIZON + 26, W, 1200);
-      BARE.draw(x, 1);
-      x.restore();
-      LAND.draw(x, at(3, 0, 6));
-      WATER.draw(x, at(4, 0.1, 3.6));
-      const wet = at(4, 3.4, 1.4);
-      if (wet > 0) {
-        GLINT.forEach(([u, v, q]) => {
-          const p = (u + t * 0.035) % 1,
-            [a, b] = stream(p);
-          slab(x, a + v * (14 + p * 130), b, 0.05, 20 + p * 70, 4 + p * 7, '#eaf6f0', (q * 100) | 0, wet * (0.35 + 0.35 * Math.sin(t * 1.4 + q)));
-        });
-      }
-      GREEN.draw(x, at(4, 1.8, 6));
-      const dark = 0.62 * night * (1 - noon);
-      if (dark > 0) {
-        x.fillStyle = `rgba(10,14,50,${dark})`;
-        x.fillRect(0, HORIZON + down, W, H);
-      }
+      })();
+    const ground = cv(W, H + 360);
+    bare.forEach((each, n) => slab(ground, ...each, n * 7 + 3));
+    return {
+      first: placed(SKY.first),
+      night: placed(SKY.night),
+      noon: placed(SKY.noon),
+      sun: placed(SUN, -120, -120),
+      bare: placed(ground.c),
+      ...Object.assign({}, ...peaks.map((own, i) => bands(`peak${i}-`, BANDS.peak, own))),
+      ...bands('land', BANDS.land, land),
+      ...bands('water', BANDS.water, water),
+      ...bands('green', BANDS.green, green),
     };
   },
 };
-function pick3(r, list) {
-  return list[(r() * list.length) | 0];
-}
+const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.naziat);

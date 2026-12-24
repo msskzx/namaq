@@ -33,7 +33,7 @@ export default function PeopleScreen() {
   const found = useMemo(() => searchPeople(query, title), [query, title]);
   const more = useMoreOnScroll(found.length, `${title}|${query}`);
   const group = params.title ? groupName(params.title) : undefined;
-  const all = useMemo(() => (group ? [{ heading: '', people: found }] : byVolume(found)), [group, found]);
+  const all = useMemo(() => (group || query.trim() ? [{ heading: '', people: found }] : byVolume(found)), [group, query, found]);
   const parts = all.map((part, i) => {
     const before = all.slice(0, i).reduce((sum, each) => sum + each.people.length, 0);
     return { ...part, people: part.people.slice(0, Math.max(0, more.shown - before)) };

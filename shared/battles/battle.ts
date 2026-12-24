@@ -1,8 +1,7 @@
 import type { RosterPlace } from './roster';
 import type { LonLat } from './map';
 import { num } from '../quran/arabicNumber';
-import { normalizeWord } from '../quran/normalize';
-import { holdsTyped } from '../quran/joinedNames';
+import { nameSearch } from '../search/names';
 
 export type AppCite = { text: string; cite: string; url?: string };
 export type AppReading = { text: string; refs: AppCite[] };
@@ -54,17 +53,19 @@ export function placeRefs(battle: Pick<AppBattle, 'place'>): AppCite[][] {
   return [...groups.values()];
 }
 
-const bare = (text: string) => normalizeWord(text).replace(/^ال/, '');
+type Named = Pick<AppBattle, 'name' | 'place'>;
 
-export function searchBattles<B extends Pick<AppBattle, 'name' | 'place'>>(battles: readonly B[], query: string): B[] {
-  const words = query.split(/\s+/).filter(bare);
-  if (!words.length) return [];
-  return battles.filter(battle => {
-    const names = [battle.name, battle.place?.name].filter(Boolean).join(' ').split(/\s+/);
-    const [said, hay] = [names.map(bare), names.map(normalizeWord).join(' ')];
-    return words.every(word => said.some(each => each.includes(bare(word))) || holdsTyped(hay, normalizeWord(word)));
-  });
-}
+const KIND_BEFORE_NAME = new RegExp(`^(?:${[...Object.values(KIND_NAMES), 'فتح', 'بعث', 'صلح'].join('|')}) `);
+const ALSO_CALLED: Record<string, string[]> = { 'بيت المقدس': ['القدس'] };
+
+export const battleNames = (name: string) => [...new Set([name.replace(KIND_BEFORE_NAME, ''), name])];
+export const placeNames = (place?: string) => (place ? [place, ...(ALSO_CALLED[place] ?? [])] : []);
+
+const battlesNamed = nameSearch<Named>(({ name, place }) => [battleNames(name), placeNames(place?.name)]);
+const battlesPlaced = nameSearch<Named>(({ place }) => [placeNames(place?.name)]);
+
+export const searchBattles = <B extends Named>(battles: readonly B[], query: string): B[] => (query.trim() ? battlesNamed(battles, query) : []);
+export const battlesInPlace = <B extends Named>(battles: readonly B[], query: string): B[] => (query.trim() ? battlesPlaced(battles, query) : []);
 
 export function courseLine(battle: Pick<AppBattle, 'kind' | 'moments'>): string {
   const n = battle.moments.length;

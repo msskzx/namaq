@@ -1,4 +1,9 @@
 const placed = (c, x = 0, y = 0) => ({ c, x, y });
+const seenIn = ({ c, x, y }, top, bottom, left = 0, right = W) => {
+  const own = cv(right - left, bottom - top);
+  own.drawImage(c, x - left, y - top);
+  return placed(own.c, left, top);
+};
 const canvasPen = (x, L) => {
   const paint = (c, a, fn) => {
     if (a <= 0) return;
@@ -6,6 +11,11 @@ const canvasPen = (x, L) => {
     x.globalAlpha *= a;
     fn(c);
     x.restore();
+  };
+  const outlined = (points) => {
+    x.beginPath();
+    for (let i = 0; i < points.length; i += 2) x.lineTo(points[i], points[i + 1]);
+    x.closePath();
   };
   const css = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;
   return {
@@ -23,6 +33,34 @@ const canvasPen = (x, L) => {
       x.translate(-cx, -cy);
       fn();
       x.restore();
+    },
+    turned(cx, cy, angle, size, fn) {
+      x.save();
+      x.translate(cx, cy);
+      x.rotate(angle);
+      x.scale(size, size);
+      x.translate(-cx, -cy);
+      fn();
+      x.restore();
+    },
+    clipped(points, fn) {
+      x.save();
+      outlined(points);
+      x.clip();
+      fn();
+      x.restore();
+    },
+    shape(points, colour, a) {
+      x.fillStyle = css(colour, a);
+      outlined(points);
+      x.fill();
+    },
+    ring(cx, cy, rx, ry, width, colour, a) {
+      x.lineWidth = width;
+      x.strokeStyle = css(colour, a);
+      x.beginPath();
+      x.ellipse(cx, cy, rx, ry, 0, 0, TAU);
+      x.stroke();
     },
     glow(cx, cy, r, colours, alphas, stops) {
       const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
@@ -66,6 +104,23 @@ const live = (layers, frames) =>
       () => {
         const L = make();
         return (x, t, d, clock) => fin(x, () => frames[name](canvasPen(x, L), { grown: t, length: d, clock, wind: 0 }));
+      },
+    ]),
+  );
+const liveOver = (layers, shots) =>
+  Object.fromEntries(
+    Object.entries(layers).map(([name, make], picture) => [
+      name,
+      () => {
+        const L = make(),
+          pages = shots.flatMap((shot, page) => (shot.picture === picture ? [{ ...shot, page }] : []));
+        return (x, t, d, clock) => {
+          const from = (i) => (i ? STORY.P[pages[i].page].a : clock - t),
+            here = Math.max(0, pages.findLastIndex((_, i) => from(i) <= clock)),
+            to = here + 1 < pages.length ? from(here + 1) : clock - t + d,
+            { frame, begin, length } = pages[here];
+          frame(canvasPen(x, L), { grown: begin + ((clock - from(here)) / (to - from(here))) * length, length, clock, wind: 0 });
+        };
       },
     ]),
   );
