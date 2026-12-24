@@ -8,7 +8,7 @@ import ZoomOpen from '@/ui/ZoomOpen';
 import type { Palette } from '@/lib/theme';
 import type { Way } from '@/lib/ways';
 
-export default function PictureCard({ way, picture, label, line, onPick, onHold, palette, width, children }: { way: Way; picture: ReactNode; label: string; line?: string; onPick?: () => void; onHold?: () => void; palette: Palette; width: DimensionValue; children?: ReactNode }) {
+export default function PictureCard({ way, picture, label, line, onPick, onHold, palette, width, fill = true, children }: { way: Way; picture: ReactNode; label: string; line?: string; onPick?: () => void; onHold?: () => void; palette: Palette; width: DimensionValue; fill?: boolean; children?: ReactNode }) {
   const picked = (open: () => void) => () => { onPick?.(); open(); };
   const face = (
     <>
@@ -27,8 +27,8 @@ export default function PictureCard({ way, picture, label, line, onPick, onHold,
   );
   return (
     <View style={{ width }}>
-      <ZoomOpen way={way} fill>{open => (
-        <Card palette={palette} pad={0} clip onPress={picked(open)} onLongPress={onHold} accessibilityRole="link" style={{ flexGrow: 1 }}>{face}</Card>
+      <ZoomOpen way={way} fill={fill}>{open => (
+        <Card palette={palette} pad={0} clip onPress={picked(open)} onLongPress={onHold} accessibilityRole="link" style={fill && { flexGrow: 1 }}>{face}</Card>
       )}</ZoomOpen>
     </View>
   );

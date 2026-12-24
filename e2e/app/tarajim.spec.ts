@@ -329,6 +329,15 @@ test('his life beside another\'s shows what they shared once, and folds the rest
   await expect(page).toHaveURL(/\/battle\?slug=badr$/);
 });
 
+// Owner's phone, 2026-12-24: beside a card with rows, a card without them ran down over the next year. iOS stretches a card that
+// grows to the height of the whole wrapping row, which the browser doesn't, so this reads the style and not the height.
+test('a card with no rows on the shared lives page keeps its own height', async ({ page }) => {
+  await open(page, '/life');
+  const lone = page.getByRole('link', { name: 'أبو بكر يدفع عقبة عن النبي ﷺ' });
+  await expect(lone).toBeVisible();
+  await expect(lone).toHaveCSS('flex-grow', '0');
+});
+
 test('a disputed event beside another life says so, though it is the only one of its year', async ({ page }) => {
   await open(page, '/life?slugs=aban-ibn-said,abu-masud-al-badri');
   await expect(page.getByRole('link', { name: 'غزوة بدر (على خلاف)' })).toBeVisible();

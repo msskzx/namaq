@@ -23,6 +23,16 @@ test('the stories found of one chapter share its picture, and each opens', async
   await expect(page).toHaveURL(new RegExp(`/story\\?slug=${found[1].slug}$`));
 });
 
+// iOS stretches a card that grows to the height of the whole wrapping row and the browser doesn't (review of #1853), so this reads
+// the style and not the height.
+test('a chapter found with no stories under it keeps its own height', async ({ page }) => {
+  const { name } = stories.find(story => story.name === story.chapter && stories.filter(each => each.chapter === story.chapter).length === 1)!;
+  await search(page, name);
+  const card = page.getByTestId('card').filter({ has: page.getByText(name, { exact: true }) });
+  await expect(card).toHaveRole('link');
+  await expect(card).toHaveCSS('flex-grow', '0');
+});
+
 // Owner, 2026-12-24 (#1824): a long ayah shows a few lines of itself in the results, fading where it goes on, and the
 // words searched for are never in a faded line, even where they break over two lines.
 test('a long ayah is cut short in the results with its marked words in clear lines', async ({ page }) => {
