@@ -440,8 +440,8 @@ describe('checkModel', () => {
       f.assertions[f.assertions.length - 1].predicate = 'CHILD_OF';
     };
     expect(run(relation, ['badr']).join()).toMatch(/object of CHILD_OF must be identified as agent, not event/);
-    expect(run(participation({ agent: 'badr', event: 'badr' })).join()).toMatch(/more than one of an agent, an event and a place/);
-    expect(run(participation({})).join()).toMatch(/no agent, event or place/);
+    expect(run(participation({ agent: 'badr', event: 'badr' })).join()).toMatch(/more than one of an agent, an event, a place and an ayah/);
+    expect(run(participation({})).join()).toMatch(/no agent, event, place or ayah/);
   });
 
   describe('ties to a place', () => {
@@ -501,6 +501,52 @@ describe('checkModel', () => {
       expect(issues(reverse('PROPOSED'))).toMatch(/PART_OF puts basra inside itself/);
       expect(issues(reverse('DISPUTED'))).toBe('');
       expect(issues((f) => (f.assertions[2].value = { object: 'basra' }))).toMatch(/PART_OF ties basra to itself/);
+    });
+  });
+
+  describe('ties from an ayah', () => {
+    const CAME = 'نَزَلَتْ {وَاتَّقُوا يَوْمًا} بِمِنًى يَوْمَ بَدْرٍ';
+    const known = (id: string, mention: string, to: { event?: string; place?: string; ayat?: string }): UnitFile['identifications'][number] =>
+      ({ id, mention, basis: [{ span: 'sp2', role: 'SAME_WORK_EXPLICIT' }], status: 'PROPOSED', ...to });
+    function issues(change: (f: UnitFile) => void) {
+      const f = unit();
+      f.spans.push({ id: 'came', edition: 'ed', volume: 4, page: '41', layer: 'MAIN', exact: CAME });
+      f.statements.push({ id: 'st2', report: 'r1', spans: ['came'], role: 'AUTHOR_REPORT' });
+      f.mentions.push(
+        { id: 'ayah', parent: 'came', exact: 'وَاتَّقُوا يَوْمًا', occurrence: 1, role: 'REFERENT' },
+        { id: 'mina', parent: 'came', exact: 'مِنًى', occurrence: 1, role: 'REFERENT' },
+        { id: 'day', parent: 'came', exact: 'بَدْرٍ', occurrence: 1, role: 'REFERENT' },
+      );
+      f.identifications.push(known('i2', 'ayah', { ayat: '2:281' }), known('i3', 'mina', { place: 'mina' }), known('i4', 'day', { event: 'badr' }));
+      f.assertions.push(
+        { id: 'a2', subject: 'ayah', predicate: 'REVEALED_AT', value: { object: 'mina' }, restsOn: ['st2'], status: 'PROPOSED' },
+        { id: 'a3', subject: 'ayah', predicate: 'REVEALED_DURING', value: { object: 'day' }, restsOn: ['st2'], status: 'PROPOSED' },
+      );
+      change(f);
+      write(f);
+      writeFileSync(join(root, 'data/history/sources/wit/v4/41.md'), PAGE + CAME + '\n');
+      return checkModel(loadModel(root), root, new Set(['badr']), new Set(['mina'])).join('\n');
+    }
+
+    it('accepts an ayah or a run of ayat tied to the place and the event the passage names', () => {
+      expect(issues(() => {})).toBe('');
+      expect(issues((f) => (f.identifications[1].ayat = '2:285-286'))).toBe('');
+    });
+
+    it.each(['2:287', '2:285-287', '2:286-285', '2:0', '115:1', '2', '2:5-5'])('fails %s, which the mushaf does not have', (ayat) => {
+      expect(issues((f) => (f.identifications[1].ayat = ayat))).toMatch(/i2: .* is not in the mushaf/);
+    });
+
+    it('fails an end of the wrong kind', () => {
+      expect(issues((f) => (f.assertions[1].subject = 'm1'))).toMatch(/REVEALED_AT needs a subject identified as an ayah/);
+      expect(issues((f) => (f.assertions[1].predicate = 'DIED_AT'))).toMatch(/a2: the subject is identified as an ayah/);
+      expect(issues((f) => (f.assertions[1].value = { object: 'day' }))).toMatch(/object of REVEALED_AT must be identified as place, not event/);
+      expect(issues((f) => f.identifications.splice(3, 1))).toMatch(/a3: its object is not identified as an event/);
+      expect(issues((f) => (f.assertions[2].value = { spans: ['came'] }))).toMatch(/REVEALED_DURING needs its place or event/);
+    });
+
+    it('fails a tie resting on words that do not quote the ayah or do not name the place', () => {
+      expect(issues((f) => (f.assertions[1].restsOn = ['st1']))).toMatch(/a2: it rests on st1, which does not quote its ayah\n.*a2: it rests on st1, which does not say it/);
     });
   });
 

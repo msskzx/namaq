@@ -10,7 +10,9 @@ const arabicDigits = (text: string) => text.replace(/\d+/g, d => num(Number(d)).
 export const tafsirSadiCredit = (passage: TafsirPassage) =>
   `تيسير الكريم الرحمن للسعدي، ص ${num(passage.pages[0])} · الموسوعة القرآنية، إصدار ${arabicDigits(TAFSIR_SADI_VERSION)}`;
 
-export const tafsirSadiPage = (passage: TafsirPassage) => `https://quranpedia.net/book/3/1/${passage.pages[0]}`;
+export const SADI = { book: 'تيسير الكريم الرحمن', author: 'السعدي' };
+export const sadiPage = (page: number) => `https://quranpedia.net/book/3/1/${page}`;
+export const tafsirSadiPage = (passage: TafsirPassage) => sadiPage(passage.pages[0]);
 
 export function tafsirRuns(text: string, open = false): { text: string; quran: boolean }[] {
   const close = open ? text.indexOf('﴾') + 1 : 0;

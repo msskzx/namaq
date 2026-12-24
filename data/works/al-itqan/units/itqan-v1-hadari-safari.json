@@ -1,0 +1,3708 @@
+{
+  "unit": {
+    "id": "itqan-v1-hadari-safari",
+    "work": "al-itqan",
+    "type": "naw",
+    "numbers": {},
+    "bounds": {
+      "volume": 1,
+      "from": {
+        "page": "73",
+        "heading": "النوع الثاني: في مَعْرِفَةُ الْحَضَرِيِّ وَالسَّفَرِيِّ"
+      },
+      "to": {
+        "page": "81",
+        "heading": "النَّوْعُ الثَّالِثُ: مَعْرِفَةُ النَّهَارِيِّ وَاللَّيْلِيِّ"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "sp_maqam_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "73",
+      "layer": "MAIN",
+      "exact": "﴿وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلّىً﴾"
+    },
+    {
+      "id": "sp_maqam_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "73",
+      "layer": "MAIN",
+      "exact": "وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلّىً"
+    },
+    {
+      "id": "sp_maqam_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "73",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِمَكَّةَ عَامَ حَجَّةِ الْوَدَاعِ"
+    },
+    {
+      "id": "sp_maqam_1_makkah_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "73",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِمَكَّةَ",
+      "prefix": "مُصَلّىً﴾ "
+    },
+    {
+      "id": "sp_maqam_1_hajjat_al_wada_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "73",
+      "layer": "MAIN",
+      "exact": "عَامَ حَجَّةِ الْوَدَاعِ",
+      "prefix": "بِمَكَّةَ "
+    },
+    {
+      "id": "sp_buyut_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "73",
+      "layer": "MAIN",
+      "exact": "﴿وَلَيْسَ الْبِرُّ بِأَنْ تَأْتُوا الْبُيُوتَ مِنْ ظُهُورِهَا﴾"
+    },
+    {
+      "id": "sp_buyut_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "73",
+      "layer": "MAIN",
+      "exact": "وَلَيْسَ الْبِرُّ بِأَنْ تَأْتُوا الْبُيُوتَ مِنْ ظُهُورِهَا"
+    },
+    {
+      "id": "sp_buyut_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "73",
+      "layer": "MAIN",
+      "exact": "رَوَى ابْنُ جَرِيرٍ عَنِ الزُّهْرِيِّ أَنَّهَا نَزَلَتْ فِي عُمْرَةِ الْحُدَيْبِيَةِ"
+    },
+    {
+      "id": "sp_buyut_1_hudaybiyyah_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "73",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ فِي عُمْرَةِ الْحُدَيْبِيَةِ"
+    },
+    {
+      "id": "sp_buyut_c2",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "73",
+      "layer": "MAIN",
+      "exact": "وَعَنِ السُّدِّيِّ أَنَّهَا نَزَلَتْ فِي حَجَّةِ الْوَدَاعِ"
+    },
+    {
+      "id": "sp_buyut_2_hajjat_al_wada_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "73",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ فِي حَجَّةِ الْوَدَاعِ",
+      "prefix": "أَنَّهَا "
+    },
+    {
+      "id": "sp_fidyah_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "﴿فَمَنْ كَانَ مِنْكُمْ مَرِيضًا أَوْ بِهِ أَذىً مِنْ رَأْسِهِ﴾"
+    },
+    {
+      "id": "sp_fidyah_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "فَمَنْ كَانَ مِنْكُمْ مَرِيضًا أَوْ بِهِ أَذىً مِنْ رَأْسِهِ"
+    },
+    {
+      "id": "sp_fidyah_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِالْحُدَيْبِيَةَ كَمَّا أَخْرَجَهُ أَحْمَدُ عَنْ كَعْبِ بْنِ عُجْرَةَ الَّذِي نَزَلَتْ فِيهِ وَالْوَاحِدِيِّ عَنِ ابْنِ عَبَّاسٍ"
+    },
+    {
+      "id": "sp_fidyah_1_hudaybiyyah_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِالْحُدَيْبِيَةَ",
+      "prefix": "الْآيَةَ "
+    },
+    {
+      "id": "sp_turjaun_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "﴿وَاتَّقُوا يَوْمًا تُرْجَعُونَ فِيهِ﴾"
+    },
+    {
+      "id": "sp_turjaun_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "وَاتَّقُوا يَوْمًا تُرْجَعُونَ فِيهِ"
+    },
+    {
+      "id": "sp_turjaun_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِمِنًى عَامَ حَجَّةِ الْوَدَاعِ فِيمَا أَخْرَجَهُ الْبَيْهَقِيُّ فِي الدَّلَائِلِ"
+    },
+    {
+      "id": "sp_turjaun_1_mina_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِمِنًى",
+      "prefix": "الْآيَةَ "
+    },
+    {
+      "id": "sp_turjaun_1_hajjat_al_wada_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "عَامَ حَجَّةِ الْوَدَاعِ",
+      "prefix": "بِمِنًى "
+    },
+    {
+      "id": "sp_istajabu_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "﴿الَّذِينَ اسْتَجَابُوا لِلَّهِ وَالرَّسُولِ﴾"
+    },
+    {
+      "id": "sp_istajabu_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "الَّذِينَ اسْتَجَابُوا لِلَّهِ وَالرَّسُولِ"
+    },
+    {
+      "id": "sp_istajabu_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "أَخْرَجَ الطَّبَرَانِيُّ بِسَنَدٍ صَحِيحٍ عَنِ ابْنِ عَبَّاسٍ أَنَّهَا نَزَلَتْ بِحَمْرَاءَ الْأَسَدِ"
+    },
+    {
+      "id": "sp_istajabu_1_hamra_al_asad_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِحَمْرَاءَ الْأَسَدِ",
+      "prefix": "أَنَّهَا "
+    },
+    {
+      "id": "sp_amanat_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "﴿إِنَّ اللَّهَ يَأْمُرُكُمْ أَنْ تُؤَدُّوا الأَمَانَاتِ إِلَى أَهْلِهَا﴾"
+    },
+    {
+      "id": "sp_amanat_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "إِنَّ اللَّهَ يَأْمُرُكُمْ أَنْ تُؤَدُّوا الأَمَانَاتِ إِلَى أَهْلِهَا"
+    },
+    {
+      "id": "sp_amanat_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ يَوْمَ الْفَتْحِ فِي جَوْفِ الْكَعْبَةِ كَمَا أَخْرَجَهُ سُنَيْدٌ فِي تَفْسِيرِهِ عَنِ ابْنِ جُرَيْجٍ وَأَخْرَجَهُ ابْنُ مَرْدَوَيْهِ عَنِ ابْنِ عَبَّاسٍ"
+    },
+    {
+      "id": "sp_amanat_1_al_kabah_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "فِي جَوْفِ الْكَعْبَةِ",
+      "prefix": "الْفَتْحِ "
+    },
+    {
+      "id": "sp_amanat_1_fath_makkah_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ يَوْمَ الْفَتْحِ",
+      "prefix": "أَهْلِهَا﴾ "
+    },
+    {
+      "id": "sp_khawf_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "﴿وَإِذَا كُنْتَ فِيهِمْ فَأَقَمْتَ لَهُمُ الصَّلاةَ﴾"
+    },
+    {
+      "id": "sp_khawf_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "وَإِذَا كُنْتَ فِيهِمْ فَأَقَمْتَ لَهُمُ الصَّلاةَ"
+    },
+    {
+      "id": "sp_khawf_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِعُسْفَانَ بَيْنَ الظُّهْرِ وَالْعَصْرِ كَمَا أَخْرَجَهُ أَحْمَدُ عَنْ أَبِي عَيَّاشٍ الزُّرَقِيِّ"
+    },
+    {
+      "id": "sp_khawf_1_usfan_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "74",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِعُسْفَانَ",
+      "prefix": "الْآيَةَ "
+    },
+    {
+      "id": "sp_uqud_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "وَمِنْهَا: أَوَّلُ الْمَائِدَةِ",
+      "prefix": "\n"
+    },
+    {
+      "id": "sp_uqud_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "أَوَّلُ الْمَائِدَةِ",
+      "prefix": "وَمِنْهَا: "
+    },
+    {
+      "id": "sp_uqud_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "أَخْرَجَ الْبَيْهَقِيُّ فِي شُعَبِ الْإِيمَانِ عَنْ أَسْمَاءَ بِنْتِ يَزِيدَ أَنَّهَا نَزَلَتْ بِمِنًى"
+    },
+    {
+      "id": "sp_uqud_1_mina_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِمِنًى",
+      "prefix": "أَنَّهَا "
+    },
+    {
+      "id": "sp_akmaltu_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "﴿الْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ﴾"
+    },
+    {
+      "id": "sp_akmaltu_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "الْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ"
+    },
+    {
+      "id": "sp_akmaltu_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "فِي الصَّحِيحِ عَنْ عُمْرَ أَنَّهَا نَزَلَتْ عَشِيَّةَ عَرَفَةَ يَوْمَ الْجُمُعَةِ عَامَ حَجَّةِ الْوَدَاعِ"
+    },
+    {
+      "id": "sp_akmaltu_1_hajjat_al_wada_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "عَامَ حَجَّةِ الْوَدَاعِ",
+      "prefix": "الْجُمُعَةِ "
+    },
+    {
+      "id": "sp_tayammum_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "وَمِنْهَا: آيَةُ التَّيَمُّمِ فِيهَا"
+    },
+    {
+      "id": "sp_tayammum_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "آيَةُ التَّيَمُّمِ فِيهَا",
+      "prefix": "وَمِنْهَا: "
+    },
+    {
+      "id": "sp_tayammum_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "فِي الصَّحِيحِ عَنْ عَائِشَةَ أَنَّهَا نَزَلَتْ بِالْبَيْدَاءِ وَهُمْ دَاخِلُونَ الْمَدِينَةَ"
+    },
+    {
+      "id": "sp_tayammum_1_al_bayda_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِالْبَيْدَاءِ",
+      "prefix": "أَنَّهَا "
+    },
+    {
+      "id": "sp_tayammum_c2",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "قَالَ ابْنُ عَبْدِ الْبَرِّ فِي التَّمْهِيدِ: يُقَالُ إِنَّهُ كَانَ فِي غَزْوَةِ بَنِي الْمُصْطَلِقِ وَجَزَمَ بِهِ فِي الَاسْتِذْكَارِ وَسَبَقَهُ إِلَى ذَلِكَ ابْنُ سَعْدٍ وَابْنُ حِبَّانَ"
+    },
+    {
+      "id": "sp_tayammum_2_banu_al_mustaliq_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "75",
+      "layer": "MAIN",
+      "exact": "إِنَّهُ كَانَ فِي غَزْوَةِ بَنِي الْمُصْطَلِقِ"
+    },
+    {
+      "id": "sp_hamma_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "﴿يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا نِعْمَتَ اللَّهِ عَلَيْكُمْ إِذْ هَمَّ قَوْمٌ﴾"
+    },
+    {
+      "id": "sp_hamma_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا نِعْمَتَ اللَّهِ عَلَيْكُمْ إِذْ هَمَّ قَوْمٌ"
+    },
+    {
+      "id": "sp_hamma_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "أَخْرَجَ ابْنُ جَرِيرٍ عَنْ قَتَادَةَ قَالَ: ذُكِرَ لَنَا أَنَّهَا نَزَلَتْ عَلَى رَسُولِ الِلَّهِ ﷺ وَهُوَ بِبَطْنِ نَخْلٍ"
+    },
+    {
+      "id": "sp_hamma_1_batn_nakhl_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "وَهُوَ بِبَطْنِ نَخْلٍ",
+      "prefix": "ﷺ "
+    },
+    {
+      "id": "sp_anfal_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "وَمِنْهَا: أَوَّلُ الْأَنْفَالِ",
+      "prefix": "\n"
+    },
+    {
+      "id": "sp_anfal_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "أَوَّلُ الْأَنْفَالِ",
+      "prefix": "وَمِنْهَا: "
+    },
+    {
+      "id": "sp_anfal_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِبَدْرٍ عقب الوقعة كَمَا أَخْرَجَهُ أَحْمَدُ عَنْ سَعْدِ بْنِ أَبِي وَقَّاصٍ"
+    },
+    {
+      "id": "sp_anfal_1_badr_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِبَدْرٍ",
+      "prefix": "الْأَنْفَالِ "
+    },
+    {
+      "id": "sp_istighathah_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "﴿إِذْ تَسْتَغِيثُونَ رَبَّكُمْ﴾",
+      "prefix": "وَمِنْهَا: "
+    },
+    {
+      "id": "sp_istighathah_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "إِذْ تَسْتَغِيثُونَ رَبَّكُمْ",
+      "prefix": "﴿"
+    },
+    {
+      "id": "sp_istighathah_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِبَدْرٍ أَيْضًا كَمَا أَخْرَجَهُ التِّرْمِذِيُّ عَنْ عُمَرَ"
+    },
+    {
+      "id": "sp_istighathah_1_badr_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "76",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِبَدْرٍ أَيْضًا",
+      "prefix": "الْآيَةَ "
+    },
+    {
+      "id": "sp_arad_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "﴿لَوْ كَانَ عَرَضًا قَرِيبًا﴾",
+      "prefix": "قَوْلُهُ: "
+    },
+    {
+      "id": "sp_arad_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "لَوْ كَانَ عَرَضًا قَرِيبًا",
+      "prefix": "﴿"
+    },
+    {
+      "id": "sp_arad_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ فِي غَزْوَةِ تَبُوكٍ كَمَا أَخْرَجَهُ ابْنُ جَرِيرٍ عَنِ ابْنِ عَبَّاسٍ"
+    },
+    {
+      "id": "sp_arad_1_tabuk_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ فِي غَزْوَةِ تَبُوكٍ",
+      "prefix": "الْآيَاتِ "
+    },
+    {
+      "id": "sp_nakhudu_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "﴿وَلَئِنْ سَأَلْتَهُمْ لَيَقُولُنَّ إِنَّمَا كُنَّا نَخُوضُ وَنَلْعَبُ﴾"
+    },
+    {
+      "id": "sp_nakhudu_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "وَلَئِنْ سَأَلْتَهُمْ لَيَقُولُنَّ إِنَّمَا كُنَّا نَخُوضُ وَنَلْعَبُ"
+    },
+    {
+      "id": "sp_nakhudu_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "نزلت في غزوة تبوك كما أخرجه ابن أَبِي حَاتِمٍ عَنِ ابْنِ عُمَرَ"
+    },
+    {
+      "id": "sp_nakhudu_1_tabuk_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "نزلت في غزوة تبوك",
+      "prefix": "وَنَلْعَبُ﴾ "
+    },
+    {
+      "id": "sp_nahl_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "وَمِنْهَا: خَاتِمَةُ النَّحْلِ",
+      "prefix": "\n"
+    },
+    {
+      "id": "sp_nahl_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "خَاتِمَةُ النَّحْلِ",
+      "prefix": "وَمِنْهَا: "
+    },
+    {
+      "id": "sp_nahl_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "أَخْرَجَ الْبَيْهَقِيُّ فِي الدَّلَائِلِ وَالْبَزَّارُ عَنْ أَبِي هُرَيْرَةَ أَنَّهَا نَزَلَتْ بِأُحُدٍ وَالنَّبِيُّ ﷺ ﷺ وَاقِفٌ عَلَى حَمْزَةَ حِينَ اسْتُشْهِدَ"
+    },
+    {
+      "id": "sp_nahl_1_uhud_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِأُحُدٍ",
+      "prefix": "أَنَّهَا "
+    },
+    {
+      "id": "sp_nahl_c2",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "وَأَخْرَجَ التِّرْمِذِيُّ وَالْحَاكِمُ عَنْ أُبَيِّ بْنِ كَعْبٍ أَنَّهَا نَزَلَتْ يَوْمَ فَتْحِ مَكَّةَ"
+    },
+    {
+      "id": "sp_nahl_2_fath_makkah_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ يَوْمَ فَتْحِ مَكَّةَ",
+      "prefix": "أَنَّهَا "
+    },
+    {
+      "id": "sp_istifzaz_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "﴿وَإِنْ كَادُوا لَيَسْتَفِزُّونَكَ مِنَ الأَرْضِ لِيُخْرِجُوكَ مِنْهَا﴾"
+    },
+    {
+      "id": "sp_istifzaz_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "وَإِنْ كَادُوا لَيَسْتَفِزُّونَكَ مِنَ الأَرْضِ لِيُخْرِجُوكَ مِنْهَا"
+    },
+    {
+      "id": "sp_istifzaz_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "أَخْرَجَ أَبُو الشَّيْخِ وَالْبَيْهَقِيُّ فِي الدَّلَائِلِ مِنْ طَرِيقِ شَهْرِ بْنِ حَوْشَبٍ عَنْ عَبْدِ الرَّحْمَنِ بْنِ غَنْمٍ أَنَّهَا نَزَلَتْ فِي تَبُوكٍ"
+    },
+    {
+      "id": "sp_istifzaz_1_tabuk_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ فِي تَبُوكٍ",
+      "prefix": "أَنَّهَا "
+    },
+    {
+      "id": "sp_zalzalah_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "وَمِنْهَا: أَوَّلُ الْحَجِّ",
+      "prefix": "\n"
+    },
+    {
+      "id": "sp_zalzalah_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "أَوَّلُ الْحَجِّ",
+      "prefix": "وَمِنْهَا: "
+    },
+    {
+      "id": "sp_zalzalah_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "وَعِنْدَ ابْنِ مَرْدَوَيْهِ مِنْ طريق الكلبي عن أبي صَالِحٍ عَنِ ابْنِ عَبَّاسٍ أَنَّهَا نَزَلَتْ فِي مَسِيرِهِ فِي غَزْوَةِ بَنِي الْمُصْطَلِقِ"
+    },
+    {
+      "id": "sp_zalzalah_1_banu_al_mustaliq_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "77",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ فِي مَسِيرِهِ فِي غَزْوَةِ بَنِي الْمُصْطَلِقِ"
+    },
+    {
+      "id": "sp_khasman_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "﴿هَذَانِ خَصْمَانِ﴾",
+      "prefix": "ومنها: "
+    },
+    {
+      "id": "sp_khasman_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "هَذَانِ خَصْمَانِ",
+      "prefix": "﴿"
+    },
+    {
+      "id": "sp_khasman_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "قَالَ الْقَاضِي جَلَالُ الدِّينِ الْبَلْقِينِيُّ: الظَّاهِرِ أَنَّهَا نَزَلَتْ يَوْمَ بَدْرٍ وَقْتَ الْمُبَارَزَةِ"
+    },
+    {
+      "id": "sp_khasman_1_badr_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ يَوْمَ بَدْرٍ",
+      "prefix": "أَنَّهَا "
+    },
+    {
+      "id": "sp_zill_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "﴿أَلَمْ تَرَ إِلَى رَبِّكَ كَيْفَ مَدَّ الظِّلَّ﴾"
+    },
+    {
+      "id": "sp_zill_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "أَلَمْ تَرَ إِلَى رَبِّكَ كَيْفَ مَدَّ الظِّلَّ"
+    },
+    {
+      "id": "sp_zill_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "قَالَ ابْنُ حَبِيبٍ نَزَلَتْ بِالطَّائِفِ"
+    },
+    {
+      "id": "sp_zill_1_taif_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِالطَّائِفِ",
+      "prefix": "حَبِيبٍ "
+    },
+    {
+      "id": "sp_maad_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "﴿إِنَّ الَّذِي فَرَضَ عَلَيْكَ الْقُرْآنَ﴾"
+    },
+    {
+      "id": "sp_maad_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "إِنَّ الَّذِي فَرَضَ عَلَيْكَ الْقُرْآنَ"
+    },
+    {
+      "id": "sp_maad_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِالْجُحْفَةِ فِي سَفَرِ الْهِجْرَةِ كَمَا أَخْرَجَهُ ابْنُ أَبِي حَاتِمٍ عَنِ الضَّحَّاكِ"
+    },
+    {
+      "id": "sp_maad_1_al_juhfah_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِالْجُحْفَةِ",
+      "prefix": "الْقُرْآنَ﴾ "
+    },
+    {
+      "id": "sp_maad_1_hijra_to_medina_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "فِي سَفَرِ الْهِجْرَةِ",
+      "prefix": "بِالْجُحْفَةِ "
+    },
+    {
+      "id": "sp_rum_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "وَمِنْهَا: أَوَّلُ الرُّومِ",
+      "prefix": "\n"
+    },
+    {
+      "id": "sp_rum_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "أَوَّلُ الرُّومِ",
+      "prefix": "وَمِنْهَا: "
+    },
+    {
+      "id": "sp_rum_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "رَوَى التِّرْمِذِيُّ عَنْ أَبِي سَعِيدٍ قَالَ لَمَّا كَانَ يَوْمُ بَدْرٍ ظَهَرَتِ الرُّومُ عَلَى فَارِسَ فَأَعْجَبَ ذَلِكَ الْمُؤْمِنِينَ فَنَزَلَتْ"
+    },
+    {
+      "id": "sp_rum_1_badr_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "لَمَّا كَانَ يَوْمُ بَدْرٍ",
+      "prefix": "قَالَ "
+    },
+    {
+      "id": "sp_isra_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "﴿وَاسْأَلْ مَنْ أَرْسَلْنَا مِنْ قَبْلِكَ مِنْ رُسُلِنَا﴾"
+    },
+    {
+      "id": "sp_isra_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "وَاسْأَلْ مَنْ أَرْسَلْنَا مِنْ قَبْلِكَ مِنْ رُسُلِنَا"
+    },
+    {
+      "id": "sp_isra_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "قال ابن حبيب: نزلت في بيت الْمَقْدِسِ لَيْلَةَ الْإِسْرَاءِ"
+    },
+    {
+      "id": "sp_isra_1_jerusalem_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "نزلت في بيت الْمَقْدِسِ",
+      "prefix": "حبيب: "
+    },
+    {
+      "id": "sp_isra_1_al_isra_wal_miraj_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "78",
+      "layer": "MAIN",
+      "exact": "الْمَقْدِسِ لَيْلَةَ الْإِسْرَاءِ",
+      "prefix": "بيت "
+    },
+    {
+      "id": "sp_fath_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "سُورَةُ الْفَتْحِ. أخرج الحاكم"
+    },
+    {
+      "id": "sp_fath_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "سُورَةُ الْفَتْحِ",
+      "prefix": "وَمِنْهَا: "
+    },
+    {
+      "id": "sp_fath_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "وَفِي الْمُسْتَدْرَكِ أَيْضًا مِنْ حَدِيثِ مَجْمَعِ بْنِ جَارِيَةَ أَنَّ أَوَّلَهَا نَزَلَ بِكُرَاعِ الْغَمِيمِ"
+    },
+    {
+      "id": "sp_fath_1_kura_al_ghamim_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "نَزَلَ بِكُرَاعِ الْغَمِيمِ",
+      "prefix": "أَوَّلَهَا "
+    },
+    {
+      "id": "sp_shuub_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "﴿يَا أَيُّهَا النَّاسُ إِنَّا خَلَقْنَاكُمْ مِنْ ذَكَرٍ وَأُنْثَى﴾"
+    },
+    {
+      "id": "sp_shuub_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "يَا أَيُّهَا النَّاسُ إِنَّا خَلَقْنَاكُمْ مِنْ ذَكَرٍ وَأُنْثَى"
+    },
+    {
+      "id": "sp_shuub_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "أَخْرَجَ الْوَاحِدِيُّ عَنِ ابْنِ أَبِي مُلَيْكَةَ أَنَّهَا نَزَلَتْ بِمَكَّةَ يَوْمَ الْفَتْحِ"
+    },
+    {
+      "id": "sp_shuub_1_makkah_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِمَكَّةَ",
+      "prefix": "أَنَّهَا "
+    },
+    {
+      "id": "sp_shuub_1_fath_makkah_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "بِمَكَّةَ يَوْمَ الْفَتْحِ",
+      "prefix": "نَزَلَتْ "
+    },
+    {
+      "id": "sp_takdhib_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "﴿وَتَجْعَلُونَ رِزْقَكُمْ أَنَّكُمْ تُكَذِّبُونَ﴾"
+    },
+    {
+      "id": "sp_takdhib_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "وَتَجْعَلُونَ رِزْقَكُمْ أَنَّكُمْ تُكَذِّبُونَ"
+    },
+    {
+      "id": "sp_takdhib_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "أَخْرَجَ ابْنُ أَبِي حَاتِمٍ مِنْ طَرِيقِ يَعْقُوبَ بْنِ مُجَاهِدٍ أَبِي حزرة قَالَ: نَزَلَتْ فِي رَجُلٍ مِنَ الْأَنْصَارِ فِي غَزْوَةِ تَبُوكٍ"
+    },
+    {
+      "id": "sp_takdhib_1_tabuk_e",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "79",
+      "layer": "MAIN",
+      "exact": "فِي غَزْوَةِ تَبُوكٍ",
+      "prefix": "الْأَنْصَارِ "
+    },
+    {
+      "id": "sp_imtihan_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "80",
+      "layer": "MAIN",
+      "exact": "﴿يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا جَاءَكُمُ الْمُؤْمِنَاتُ مُهَاجِرَاتٍ فَامْتَحِنُوهُنَّ﴾"
+    },
+    {
+      "id": "sp_imtihan_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "80",
+      "layer": "MAIN",
+      "exact": "يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا جَاءَكُمُ الْمُؤْمِنَاتُ مُهَاجِرَاتٍ فَامْتَحِنُوهُنَّ"
+    },
+    {
+      "id": "sp_imtihan_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "80",
+      "layer": "MAIN",
+      "exact": "أَخْرَجَ ابْنُ جَرِيرٍ عَنِ الزُّهْرِيِّ أَنَّهَا نَزَلَتْ بِأَسْفَلِ الْحُدَيْبِيَةِ"
+    },
+    {
+      "id": "sp_imtihan_1_hudaybiyyah_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "80",
+      "layer": "MAIN",
+      "exact": "نَزَلَتْ بِأَسْفَلِ الْحُدَيْبِيَةِ",
+      "prefix": "أَنَّهَا "
+    },
+    {
+      "id": "sp_iqra_q",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "80",
+      "layer": "MAIN",
+      "exact": "وَمِنْهَا: أَوَّلُ سُورَةِ اقْرَأْ",
+      "prefix": "\n"
+    },
+    {
+      "id": "sp_iqra_a",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "80",
+      "layer": "MAIN",
+      "exact": "أَوَّلُ سُورَةِ اقْرَأْ",
+      "prefix": "وَمِنْهَا: "
+    },
+    {
+      "id": "sp_iqra_c1",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "80",
+      "layer": "MAIN",
+      "exact": "نَزَلَ بِغَارِ حِرَاءَ كَمَا فِي الصَّحِيحَيْنِ"
+    },
+    {
+      "id": "sp_iqra_1_hira_p",
+      "edition": "itqan-hayah-1394-abu-al-fadl",
+      "volume": 1,
+      "page": "80",
+      "layer": "MAIN",
+      "exact": "نَزَلَ بِغَارِ حِرَاءَ",
+      "prefix": "اقْرَأْ "
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_maqam_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "sp_maqam_c1",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_buyut_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_buyut_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_buyut_2",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_buyut_h2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_fidyah_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 4,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_fidyah_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_fidyah_2",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 5,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_fidyah_h2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_turjaun_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 6,
+      "voice": "AUTHOR",
+      "voiceBasis": "sp_turjaun_c1",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_istajabu_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 7,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_istajabu_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_amanat_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 8,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_amanat_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_amanat_2",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 9,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_amanat_h2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_khawf_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 10,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_khawf_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_uqud_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 11,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_uqud_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_akmaltu_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 12,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_akmaltu_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_tayammum_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 13,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_tayammum_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_tayammum_2",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 14,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_tayammum_h2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_tayammum_3",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 15,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_tayammum_h3"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_tayammum_4",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 16,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_tayammum_h4"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_hamma_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 17,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_hamma_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_anfal_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 18,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_anfal_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_istighathah_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 19,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_istighathah_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_arad_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 20,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_arad_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_nakhudu_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 21,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_nakhudu_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_nahl_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 22,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_nahl_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_nahl_2",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 23,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_nahl_h2"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_istifzaz_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 24,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_istifzaz_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_zalzalah_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 25,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_zalzalah_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_khasman_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 26,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_khasman_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_zill_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 27,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_zill_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_maad_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 28,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_maad_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_rum_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 29,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_rum_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_isra_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 30,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_isra_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_fath_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 31,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_fath_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_shuub_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 32,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_shuub_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_takdhib_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 33,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_takdhib_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_imtihan_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 34,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "m_imtihan_h1"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_iqra_1",
+      "unit": "itqan-v1-hadari-safari",
+      "ordinal": 35,
+      "voice": "AUTHOR",
+      "voiceBasis": "sp_iqra_c1",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_maqam_1",
+      "report": "r_maqam_1",
+      "spans": [
+        "sp_maqam_q",
+        "sp_maqam_c1"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_buyut_1",
+      "report": "r_buyut_1",
+      "spans": [
+        "sp_buyut_q",
+        "sp_buyut_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_buyut_2",
+      "report": "r_buyut_2",
+      "spans": [
+        "sp_buyut_q",
+        "sp_buyut_c2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_fidyah_1",
+      "report": "r_fidyah_1",
+      "spans": [
+        "sp_fidyah_q",
+        "sp_fidyah_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_fidyah_2",
+      "report": "r_fidyah_2",
+      "spans": [
+        "sp_fidyah_q",
+        "sp_fidyah_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_turjaun_1",
+      "report": "r_turjaun_1",
+      "spans": [
+        "sp_turjaun_q",
+        "sp_turjaun_c1"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_istajabu_1",
+      "report": "r_istajabu_1",
+      "spans": [
+        "sp_istajabu_q",
+        "sp_istajabu_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_amanat_1",
+      "report": "r_amanat_1",
+      "spans": [
+        "sp_amanat_q",
+        "sp_amanat_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_amanat_2",
+      "report": "r_amanat_2",
+      "spans": [
+        "sp_amanat_q",
+        "sp_amanat_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_khawf_1",
+      "report": "r_khawf_1",
+      "spans": [
+        "sp_khawf_q",
+        "sp_khawf_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_uqud_1",
+      "report": "r_uqud_1",
+      "spans": [
+        "sp_uqud_q",
+        "sp_uqud_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_akmaltu_1",
+      "report": "r_akmaltu_1",
+      "spans": [
+        "sp_akmaltu_q",
+        "sp_akmaltu_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_tayammum_1",
+      "report": "r_tayammum_1",
+      "spans": [
+        "sp_tayammum_q",
+        "sp_tayammum_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_tayammum_2",
+      "report": "r_tayammum_2",
+      "spans": [
+        "sp_tayammum_q",
+        "sp_tayammum_c2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_tayammum_3",
+      "report": "r_tayammum_3",
+      "spans": [
+        "sp_tayammum_q",
+        "sp_tayammum_c2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_tayammum_4",
+      "report": "r_tayammum_4",
+      "spans": [
+        "sp_tayammum_q",
+        "sp_tayammum_c2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_hamma_1",
+      "report": "r_hamma_1",
+      "spans": [
+        "sp_hamma_q",
+        "sp_hamma_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_anfal_1",
+      "report": "r_anfal_1",
+      "spans": [
+        "sp_anfal_q",
+        "sp_anfal_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_istighathah_1",
+      "report": "r_istighathah_1",
+      "spans": [
+        "sp_istighathah_q",
+        "sp_istighathah_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_arad_1",
+      "report": "r_arad_1",
+      "spans": [
+        "sp_arad_q",
+        "sp_arad_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_nakhudu_1",
+      "report": "r_nakhudu_1",
+      "spans": [
+        "sp_nakhudu_q",
+        "sp_nakhudu_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_nahl_1",
+      "report": "r_nahl_1",
+      "spans": [
+        "sp_nahl_q",
+        "sp_nahl_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_nahl_2",
+      "report": "r_nahl_2",
+      "spans": [
+        "sp_nahl_q",
+        "sp_nahl_c2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_istifzaz_1",
+      "report": "r_istifzaz_1",
+      "spans": [
+        "sp_istifzaz_q",
+        "sp_istifzaz_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_zalzalah_1",
+      "report": "r_zalzalah_1",
+      "spans": [
+        "sp_zalzalah_q",
+        "sp_zalzalah_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_khasman_1",
+      "report": "r_khasman_1",
+      "spans": [
+        "sp_khasman_q",
+        "sp_khasman_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_zill_1",
+      "report": "r_zill_1",
+      "spans": [
+        "sp_zill_q",
+        "sp_zill_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_maad_1",
+      "report": "r_maad_1",
+      "spans": [
+        "sp_maad_q",
+        "sp_maad_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_rum_1",
+      "report": "r_rum_1",
+      "spans": [
+        "sp_rum_q",
+        "sp_rum_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_isra_1",
+      "report": "r_isra_1",
+      "spans": [
+        "sp_isra_q",
+        "sp_isra_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_fath_1",
+      "report": "r_fath_1",
+      "spans": [
+        "sp_fath_q",
+        "sp_fath_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_shuub_1",
+      "report": "r_shuub_1",
+      "spans": [
+        "sp_shuub_q",
+        "sp_shuub_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_takdhib_1",
+      "report": "r_takdhib_1",
+      "spans": [
+        "sp_takdhib_q",
+        "sp_takdhib_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_imtihan_1",
+      "report": "r_imtihan_1",
+      "spans": [
+        "sp_imtihan_q",
+        "sp_imtihan_c1"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_iqra_1",
+      "report": "r_iqra_1",
+      "spans": [
+        "sp_iqra_q",
+        "sp_iqra_c1"
+      ],
+      "role": "AUTHOR_REPORT"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_maqam",
+      "parent": "sp_maqam_q",
+      "exact": "وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلّىً",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_maqam_1_makkah_p",
+      "parent": "sp_maqam_c1",
+      "exact": "مَكَّةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_maqam_1_hajjat_al_wada_e",
+      "parent": "sp_maqam_c1",
+      "exact": "حَجَّةِ الْوَدَاعِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_buyut",
+      "parent": "sp_buyut_q",
+      "exact": "وَلَيْسَ الْبِرُّ بِأَنْ تَأْتُوا الْبُيُوتَ مِنْ ظُهُورِهَا",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_buyut_h1",
+      "parent": "sp_buyut_c1",
+      "exact": "الزُّهْرِيِّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_buyut_1_hudaybiyyah_e",
+      "parent": "sp_buyut_c1",
+      "exact": "عُمْرَةِ الْحُدَيْبِيَةِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_buyut_h2",
+      "parent": "sp_buyut_c2",
+      "exact": "السُّدِّيِّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_buyut_2_hajjat_al_wada_e",
+      "parent": "sp_buyut_c2",
+      "exact": "حَجَّةِ الْوَدَاعِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_fidyah",
+      "parent": "sp_fidyah_q",
+      "exact": "فَمَنْ كَانَ مِنْكُمْ مَرِيضًا أَوْ بِهِ أَذىً مِنْ رَأْسِهِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_fidyah_h1",
+      "parent": "sp_fidyah_c1",
+      "exact": "كَعْبِ بْنِ عُجْرَةَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_fidyah_1_hudaybiyyah_p",
+      "parent": "sp_fidyah_c1",
+      "exact": "الْحُدَيْبِيَةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_fidyah_h2",
+      "parent": "sp_fidyah_c1",
+      "exact": "ابْنِ عَبَّاسٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_turjaun",
+      "parent": "sp_turjaun_q",
+      "exact": "وَاتَّقُوا يَوْمًا تُرْجَعُونَ فِيهِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_turjaun_1_mina_p",
+      "parent": "sp_turjaun_c1",
+      "exact": "مِنًى",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_turjaun_1_hajjat_al_wada_e",
+      "parent": "sp_turjaun_c1",
+      "exact": "حَجَّةِ الْوَدَاعِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_istajabu",
+      "parent": "sp_istajabu_q",
+      "exact": "الَّذِينَ اسْتَجَابُوا لِلَّهِ وَالرَّسُولِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_istajabu_h1",
+      "parent": "sp_istajabu_c1",
+      "exact": "ابْنِ عَبَّاسٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_istajabu_1_hamra_al_asad_p",
+      "parent": "sp_istajabu_c1",
+      "exact": "حَمْرَاءَ الْأَسَدِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_amanat",
+      "parent": "sp_amanat_q",
+      "exact": "إِنَّ اللَّهَ يَأْمُرُكُمْ أَنْ تُؤَدُّوا الأَمَانَاتِ إِلَى أَهْلِهَا",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_amanat_h1",
+      "parent": "sp_amanat_c1",
+      "exact": "ابْنِ جُرَيْجٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_amanat_1_al_kabah_p",
+      "parent": "sp_amanat_c1",
+      "exact": "الْكَعْبَةِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_amanat_1_fath_makkah_e",
+      "parent": "sp_amanat_c1",
+      "exact": "يَوْمَ الْفَتْحِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_amanat_h2",
+      "parent": "sp_amanat_c1",
+      "exact": "ابْنِ عَبَّاسٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_khawf",
+      "parent": "sp_khawf_q",
+      "exact": "وَإِذَا كُنْتَ فِيهِمْ فَأَقَمْتَ لَهُمُ الصَّلاةَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_khawf_h1",
+      "parent": "sp_khawf_c1",
+      "exact": "أَبِي عَيَّاشٍ الزُّرَقِيِّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_khawf_1_usfan_p",
+      "parent": "sp_khawf_c1",
+      "exact": "عُسْفَانَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_uqud",
+      "parent": "sp_uqud_q",
+      "exact": "أَوَّلُ الْمَائِدَةِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_uqud_h1",
+      "parent": "sp_uqud_c1",
+      "exact": "أَسْمَاءَ بِنْتِ يَزِيدَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_uqud_1_mina_p",
+      "parent": "sp_uqud_c1",
+      "exact": "مِنًى",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_akmaltu",
+      "parent": "sp_akmaltu_q",
+      "exact": "الْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_akmaltu_h1",
+      "parent": "sp_akmaltu_c1",
+      "exact": "عُمْرَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_akmaltu_1_hajjat_al_wada_e",
+      "parent": "sp_akmaltu_c1",
+      "exact": "حَجَّةِ الْوَدَاعِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_tayammum",
+      "parent": "sp_tayammum_q",
+      "exact": "آيَةُ التَّيَمُّمِ فِيهَا",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_tayammum_h1",
+      "parent": "sp_tayammum_c1",
+      "exact": "عَائِشَةَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_tayammum_1_al_bayda_p",
+      "parent": "sp_tayammum_c1",
+      "exact": "الْبَيْدَاءِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_tayammum_h2",
+      "parent": "sp_tayammum_c2",
+      "exact": "ابْنُ عَبْدِ الْبَرِّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_tayammum_2_banu_al_mustaliq_e",
+      "parent": "sp_tayammum_c2",
+      "exact": "غَزْوَةِ بَنِي الْمُصْطَلِقِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_tayammum_h3",
+      "parent": "sp_tayammum_c2",
+      "exact": "ابْنُ سَعْدٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_tayammum_h4",
+      "parent": "sp_tayammum_c2",
+      "exact": "ابْنُ حِبَّانَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_hamma",
+      "parent": "sp_hamma_q",
+      "exact": "يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا نِعْمَتَ اللَّهِ عَلَيْكُمْ إِذْ هَمَّ قَوْمٌ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_hamma_h1",
+      "parent": "sp_hamma_c1",
+      "exact": "قَتَادَةَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_hamma_1_batn_nakhl_p",
+      "parent": "sp_hamma_c1",
+      "exact": "بَطْنِ نَخْلٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_anfal",
+      "parent": "sp_anfal_q",
+      "exact": "أَوَّلُ الْأَنْفَالِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_anfal_h1",
+      "parent": "sp_anfal_c1",
+      "exact": "سَعْدِ بْنِ أَبِي وَقَّاصٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_anfal_1_badr_p",
+      "parent": "sp_anfal_c1",
+      "exact": "بَدْرٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_istighathah",
+      "parent": "sp_istighathah_q",
+      "exact": "إِذْ تَسْتَغِيثُونَ رَبَّكُمْ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_istighathah_h1",
+      "parent": "sp_istighathah_c1",
+      "exact": "عُمَرَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_istighathah_1_badr_p",
+      "parent": "sp_istighathah_c1",
+      "exact": "بَدْرٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_arad",
+      "parent": "sp_arad_q",
+      "exact": "لَوْ كَانَ عَرَضًا قَرِيبًا",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_arad_h1",
+      "parent": "sp_arad_c1",
+      "exact": "ابْنِ عَبَّاسٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_arad_1_tabuk_e",
+      "parent": "sp_arad_c1",
+      "exact": "غَزْوَةِ تَبُوكٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_nakhudu",
+      "parent": "sp_nakhudu_q",
+      "exact": "وَلَئِنْ سَأَلْتَهُمْ لَيَقُولُنَّ إِنَّمَا كُنَّا نَخُوضُ وَنَلْعَبُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_nakhudu_h1",
+      "parent": "sp_nakhudu_c1",
+      "exact": "ابْنِ عُمَرَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_nakhudu_1_tabuk_e",
+      "parent": "sp_nakhudu_c1",
+      "exact": "غزوة تبوك",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_nahl",
+      "parent": "sp_nahl_q",
+      "exact": "خَاتِمَةُ النَّحْلِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_nahl_h1",
+      "parent": "sp_nahl_c1",
+      "exact": "أَبِي هُرَيْرَةَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_nahl_1_uhud_p",
+      "parent": "sp_nahl_c1",
+      "exact": "أُحُدٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_nahl_h2",
+      "parent": "sp_nahl_c2",
+      "exact": "أُبَيِّ بْنِ كَعْبٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_nahl_2_fath_makkah_e",
+      "parent": "sp_nahl_c2",
+      "exact": "فَتْحِ مَكَّةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_istifzaz",
+      "parent": "sp_istifzaz_q",
+      "exact": "وَإِنْ كَادُوا لَيَسْتَفِزُّونَكَ مِنَ الأَرْضِ لِيُخْرِجُوكَ مِنْهَا",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_istifzaz_h1",
+      "parent": "sp_istifzaz_c1",
+      "exact": "عَبْدِ الرَّحْمَنِ بْنِ غَنْمٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_istifzaz_1_tabuk_p",
+      "parent": "sp_istifzaz_c1",
+      "exact": "تَبُوكٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_zalzalah",
+      "parent": "sp_zalzalah_q",
+      "exact": "أَوَّلُ الْحَجِّ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_zalzalah_h1",
+      "parent": "sp_zalzalah_c1",
+      "exact": "ابْنِ عَبَّاسٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_zalzalah_1_banu_al_mustaliq_e",
+      "parent": "sp_zalzalah_c1",
+      "exact": "غَزْوَةِ بَنِي الْمُصْطَلِقِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_khasman",
+      "parent": "sp_khasman_q",
+      "exact": "هَذَانِ خَصْمَانِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_khasman_h1",
+      "parent": "sp_khasman_c1",
+      "exact": "الْقَاضِي جَلَالُ الدِّينِ الْبَلْقِينِيُّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_khasman_1_badr_e",
+      "parent": "sp_khasman_c1",
+      "exact": "يَوْمَ بَدْرٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_zill",
+      "parent": "sp_zill_q",
+      "exact": "أَلَمْ تَرَ إِلَى رَبِّكَ كَيْفَ مَدَّ الظِّلَّ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_zill_h1",
+      "parent": "sp_zill_c1",
+      "exact": "ابْنُ حَبِيبٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_zill_1_taif_p",
+      "parent": "sp_zill_c1",
+      "exact": "الطَّائِفِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_maad",
+      "parent": "sp_maad_q",
+      "exact": "إِنَّ الَّذِي فَرَضَ عَلَيْكَ الْقُرْآنَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_maad_h1",
+      "parent": "sp_maad_c1",
+      "exact": "الضَّحَّاكِ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_maad_1_al_juhfah_p",
+      "parent": "sp_maad_c1",
+      "exact": "الْجُحْفَةِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_maad_1_hijra_to_medina_e",
+      "parent": "sp_maad_c1",
+      "exact": "سَفَرِ الْهِجْرَةِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_rum",
+      "parent": "sp_rum_q",
+      "exact": "أَوَّلُ الرُّومِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_rum_h1",
+      "parent": "sp_rum_c1",
+      "exact": "أَبِي سَعِيدٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_rum_1_badr_e",
+      "parent": "sp_rum_c1",
+      "exact": "يَوْمُ بَدْرٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_isra",
+      "parent": "sp_isra_q",
+      "exact": "وَاسْأَلْ مَنْ أَرْسَلْنَا مِنْ قَبْلِكَ مِنْ رُسُلِنَا",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_isra_h1",
+      "parent": "sp_isra_c1",
+      "exact": "ابن حبيب",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_isra_1_jerusalem_p",
+      "parent": "sp_isra_c1",
+      "exact": "بيت الْمَقْدِسِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_isra_1_al_isra_wal_miraj_e",
+      "parent": "sp_isra_c1",
+      "exact": "لَيْلَةَ الْإِسْرَاءِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_fath",
+      "parent": "sp_fath_q",
+      "exact": "سُورَةُ الْفَتْحِ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_fath_h1",
+      "parent": "sp_fath_c1",
+      "exact": "مَجْمَعِ بْنِ جَارِيَةَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_fath_1_kura_al_ghamim_p",
+      "parent": "sp_fath_c1",
+      "exact": "كُرَاعِ الْغَمِيمِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_shuub",
+      "parent": "sp_shuub_q",
+      "exact": "يَا أَيُّهَا النَّاسُ إِنَّا خَلَقْنَاكُمْ مِنْ ذَكَرٍ وَأُنْثَى",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_shuub_h1",
+      "parent": "sp_shuub_c1",
+      "exact": "ابْنِ أَبِي مُلَيْكَةَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_shuub_1_makkah_p",
+      "parent": "sp_shuub_c1",
+      "exact": "مَكَّةَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_shuub_1_fath_makkah_e",
+      "parent": "sp_shuub_c1",
+      "exact": "يَوْمَ الْفَتْحِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_takdhib",
+      "parent": "sp_takdhib_q",
+      "exact": "وَتَجْعَلُونَ رِزْقَكُمْ أَنَّكُمْ تُكَذِّبُونَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_takdhib_h1",
+      "parent": "sp_takdhib_c1",
+      "exact": "يَعْقُوبَ بْنِ مُجَاهِدٍ أَبِي حزرة",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_takdhib_1_tabuk_e",
+      "parent": "sp_takdhib_c1",
+      "exact": "غَزْوَةِ تَبُوكٍ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_imtihan",
+      "parent": "sp_imtihan_q",
+      "exact": "يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا جَاءَكُمُ الْمُؤْمِنَاتُ مُهَاجِرَاتٍ فَامْتَحِنُوهُنَّ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_imtihan_h1",
+      "parent": "sp_imtihan_c1",
+      "exact": "الزُّهْرِيِّ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "m_imtihan_1_hudaybiyyah_p",
+      "parent": "sp_imtihan_c1",
+      "exact": "الْحُدَيْبِيَةِ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_iqra",
+      "parent": "sp_iqra_q",
+      "exact": "أَوَّلُ سُورَةِ اقْرَأْ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "m_iqra_1_hira_p",
+      "parent": "sp_iqra_c1",
+      "exact": "حِرَاءَ",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_maqam",
+      "mention": "m_maqam",
+      "ayat": "2:125",
+      "basis": [
+        {
+          "span": "sp_maqam_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_maqam_1_makkah_p",
+      "mention": "m_maqam_1_makkah_p",
+      "place": "makkah",
+      "basis": [
+        {
+          "span": "sp_maqam_1_makkah_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_maqam_1_hajjat_al_wada_e",
+      "mention": "m_maqam_1_hajjat_al_wada_e",
+      "event": "hajjat-al-wada",
+      "basis": [
+        {
+          "span": "sp_maqam_1_hajjat_al_wada_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_buyut",
+      "mention": "m_buyut",
+      "ayat": "2:189",
+      "basis": [
+        {
+          "span": "sp_buyut_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_buyut_1_hudaybiyyah_e",
+      "mention": "m_buyut_1_hudaybiyyah_e",
+      "event": "hudaybiyyah",
+      "basis": [
+        {
+          "span": "sp_buyut_1_hudaybiyyah_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_buyut_2_hajjat_al_wada_e",
+      "mention": "m_buyut_2_hajjat_al_wada_e",
+      "event": "hajjat-al-wada",
+      "basis": [
+        {
+          "span": "sp_buyut_2_hajjat_al_wada_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_fidyah",
+      "mention": "m_fidyah",
+      "ayat": "2:196",
+      "basis": [
+        {
+          "span": "sp_fidyah_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_fidyah_1_hudaybiyyah_p",
+      "mention": "m_fidyah_1_hudaybiyyah_p",
+      "place": "hudaybiyyah",
+      "basis": [
+        {
+          "span": "sp_fidyah_1_hudaybiyyah_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_turjaun",
+      "mention": "m_turjaun",
+      "ayat": "2:281",
+      "basis": [
+        {
+          "span": "sp_turjaun_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_turjaun_1_mina_p",
+      "mention": "m_turjaun_1_mina_p",
+      "place": "mina",
+      "basis": [
+        {
+          "span": "sp_turjaun_1_mina_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_turjaun_1_hajjat_al_wada_e",
+      "mention": "m_turjaun_1_hajjat_al_wada_e",
+      "event": "hajjat-al-wada",
+      "basis": [
+        {
+          "span": "sp_turjaun_1_hajjat_al_wada_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_istajabu",
+      "mention": "m_istajabu",
+      "ayat": "3:172",
+      "basis": [
+        {
+          "span": "sp_istajabu_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_istajabu_1_hamra_al_asad_p",
+      "mention": "m_istajabu_1_hamra_al_asad_p",
+      "place": "hamra-al-asad",
+      "basis": [
+        {
+          "span": "sp_istajabu_1_hamra_al_asad_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_amanat",
+      "mention": "m_amanat",
+      "ayat": "4:58",
+      "basis": [
+        {
+          "span": "sp_amanat_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_amanat_1_al_kabah_p",
+      "mention": "m_amanat_1_al_kabah_p",
+      "place": "al-kabah",
+      "basis": [
+        {
+          "span": "sp_amanat_1_al_kabah_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_amanat_1_fath_makkah_e",
+      "mention": "m_amanat_1_fath_makkah_e",
+      "event": "fath-makkah",
+      "basis": [
+        {
+          "span": "sp_amanat_1_fath_makkah_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_khawf",
+      "mention": "m_khawf",
+      "ayat": "4:102",
+      "basis": [
+        {
+          "span": "sp_khawf_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_khawf_1_usfan_p",
+      "mention": "m_khawf_1_usfan_p",
+      "place": "usfan",
+      "basis": [
+        {
+          "span": "sp_khawf_1_usfan_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_uqud",
+      "mention": "m_uqud",
+      "ayat": "5:1",
+      "basis": [
+        {
+          "span": "sp_uqud_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_uqud_1_mina_p",
+      "mention": "m_uqud_1_mina_p",
+      "place": "mina",
+      "basis": [
+        {
+          "span": "sp_uqud_1_mina_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_akmaltu",
+      "mention": "m_akmaltu",
+      "ayat": "5:3",
+      "basis": [
+        {
+          "span": "sp_akmaltu_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_akmaltu_1_hajjat_al_wada_e",
+      "mention": "m_akmaltu_1_hajjat_al_wada_e",
+      "event": "hajjat-al-wada",
+      "basis": [
+        {
+          "span": "sp_akmaltu_1_hajjat_al_wada_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_tayammum",
+      "mention": "m_tayammum",
+      "ayat": "5:6",
+      "basis": [
+        {
+          "span": "sp_tayammum_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_tayammum_1_al_bayda_p",
+      "mention": "m_tayammum_1_al_bayda_p",
+      "place": "al-bayda",
+      "basis": [
+        {
+          "span": "sp_tayammum_1_al_bayda_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_tayammum_2_banu_al_mustaliq_e",
+      "mention": "m_tayammum_2_banu_al_mustaliq_e",
+      "event": "banu-al-mustaliq",
+      "basis": [
+        {
+          "span": "sp_tayammum_2_banu_al_mustaliq_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_hamma",
+      "mention": "m_hamma",
+      "ayat": "5:11",
+      "basis": [
+        {
+          "span": "sp_hamma_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_hamma_1_batn_nakhl_p",
+      "mention": "m_hamma_1_batn_nakhl_p",
+      "place": "batn-nakhl",
+      "basis": [
+        {
+          "span": "sp_hamma_1_batn_nakhl_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_anfal",
+      "mention": "m_anfal",
+      "ayat": "8:1",
+      "basis": [
+        {
+          "span": "sp_anfal_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_anfal_1_badr_p",
+      "mention": "m_anfal_1_badr_p",
+      "place": "badr",
+      "basis": [
+        {
+          "span": "sp_anfal_1_badr_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_istighathah",
+      "mention": "m_istighathah",
+      "ayat": "8:9",
+      "basis": [
+        {
+          "span": "sp_istighathah_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_istighathah_1_badr_p",
+      "mention": "m_istighathah_1_badr_p",
+      "place": "badr",
+      "basis": [
+        {
+          "span": "sp_istighathah_1_badr_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_arad",
+      "mention": "m_arad",
+      "ayat": "9:42",
+      "basis": [
+        {
+          "span": "sp_arad_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_arad_1_tabuk_e",
+      "mention": "m_arad_1_tabuk_e",
+      "event": "tabuk",
+      "basis": [
+        {
+          "span": "sp_arad_1_tabuk_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_nakhudu",
+      "mention": "m_nakhudu",
+      "ayat": "9:65",
+      "basis": [
+        {
+          "span": "sp_nakhudu_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_nakhudu_1_tabuk_e",
+      "mention": "m_nakhudu_1_tabuk_e",
+      "event": "tabuk",
+      "basis": [
+        {
+          "span": "sp_nakhudu_1_tabuk_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_nahl",
+      "mention": "m_nahl",
+      "ayat": "16:126-128",
+      "basis": [
+        {
+          "span": "sp_nahl_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_nahl_1_uhud_p",
+      "mention": "m_nahl_1_uhud_p",
+      "place": "uhud",
+      "basis": [
+        {
+          "span": "sp_nahl_1_uhud_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_nahl_2_fath_makkah_e",
+      "mention": "m_nahl_2_fath_makkah_e",
+      "event": "fath-makkah",
+      "basis": [
+        {
+          "span": "sp_nahl_2_fath_makkah_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_istifzaz",
+      "mention": "m_istifzaz",
+      "ayat": "17:76",
+      "basis": [
+        {
+          "span": "sp_istifzaz_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_istifzaz_1_tabuk_p",
+      "mention": "m_istifzaz_1_tabuk_p",
+      "place": "tabuk",
+      "basis": [
+        {
+          "span": "sp_istifzaz_1_tabuk_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_zalzalah",
+      "mention": "m_zalzalah",
+      "ayat": "22:1-2",
+      "basis": [
+        {
+          "span": "sp_zalzalah_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_zalzalah_1_banu_al_mustaliq_e",
+      "mention": "m_zalzalah_1_banu_al_mustaliq_e",
+      "event": "banu-al-mustaliq",
+      "basis": [
+        {
+          "span": "sp_zalzalah_1_banu_al_mustaliq_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_khasman",
+      "mention": "m_khasman",
+      "ayat": "22:19",
+      "basis": [
+        {
+          "span": "sp_khasman_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_khasman_1_badr_e",
+      "mention": "m_khasman_1_badr_e",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "sp_khasman_1_badr_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_zill",
+      "mention": "m_zill",
+      "ayat": "25:45",
+      "basis": [
+        {
+          "span": "sp_zill_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_zill_1_taif_p",
+      "mention": "m_zill_1_taif_p",
+      "place": "taif",
+      "basis": [
+        {
+          "span": "sp_zill_1_taif_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_maad",
+      "mention": "m_maad",
+      "ayat": "28:85",
+      "basis": [
+        {
+          "span": "sp_maad_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_maad_1_al_juhfah_p",
+      "mention": "m_maad_1_al_juhfah_p",
+      "place": "al-juhfah",
+      "basis": [
+        {
+          "span": "sp_maad_1_al_juhfah_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_maad_1_hijra_to_medina_e",
+      "mention": "m_maad_1_hijra_to_medina_e",
+      "event": "hijra-to-medina",
+      "basis": [
+        {
+          "span": "sp_maad_1_hijra_to_medina_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_rum",
+      "mention": "m_rum",
+      "ayat": "30:1-5",
+      "basis": [
+        {
+          "span": "sp_rum_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_rum_1_badr_e",
+      "mention": "m_rum_1_badr_e",
+      "event": "badr",
+      "basis": [
+        {
+          "span": "sp_rum_1_badr_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_isra",
+      "mention": "m_isra",
+      "ayat": "43:45",
+      "basis": [
+        {
+          "span": "sp_isra_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_isra_1_jerusalem_p",
+      "mention": "m_isra_1_jerusalem_p",
+      "place": "jerusalem",
+      "basis": [
+        {
+          "span": "sp_isra_1_jerusalem_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_isra_1_al_isra_wal_miraj_e",
+      "mention": "m_isra_1_al_isra_wal_miraj_e",
+      "event": "al-isra-wal-miraj",
+      "basis": [
+        {
+          "span": "sp_isra_1_al_isra_wal_miraj_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_fath",
+      "mention": "m_fath",
+      "ayat": "48:1",
+      "basis": [
+        {
+          "span": "sp_fath_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_fath_1_kura_al_ghamim_p",
+      "mention": "m_fath_1_kura_al_ghamim_p",
+      "place": "kura-al-ghamim",
+      "basis": [
+        {
+          "span": "sp_fath_1_kura_al_ghamim_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_shuub",
+      "mention": "m_shuub",
+      "ayat": "49:13",
+      "basis": [
+        {
+          "span": "sp_shuub_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_shuub_1_makkah_p",
+      "mention": "m_shuub_1_makkah_p",
+      "place": "makkah",
+      "basis": [
+        {
+          "span": "sp_shuub_1_makkah_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_shuub_1_fath_makkah_e",
+      "mention": "m_shuub_1_fath_makkah_e",
+      "event": "fath-makkah",
+      "basis": [
+        {
+          "span": "sp_shuub_1_fath_makkah_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_takdhib",
+      "mention": "m_takdhib",
+      "ayat": "56:82",
+      "basis": [
+        {
+          "span": "sp_takdhib_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_takdhib_1_tabuk_e",
+      "mention": "m_takdhib_1_tabuk_e",
+      "event": "tabuk",
+      "basis": [
+        {
+          "span": "sp_takdhib_1_tabuk_e",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_imtihan",
+      "mention": "m_imtihan",
+      "ayat": "60:10",
+      "basis": [
+        {
+          "span": "sp_imtihan_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_imtihan_1_hudaybiyyah_p",
+      "mention": "m_imtihan_1_hudaybiyyah_p",
+      "place": "hudaybiyyah",
+      "basis": [
+        {
+          "span": "sp_imtihan_1_hudaybiyyah_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_iqra",
+      "mention": "m_iqra",
+      "ayat": "96:1-5",
+      "basis": [
+        {
+          "span": "sp_iqra_a",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_iqra_1_hira_p",
+      "mention": "m_iqra_1_hira_p",
+      "place": "hira",
+      "basis": [
+        {
+          "span": "sp_iqra_1_hira_p",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_maqam_1_at",
+      "subject": "m_maqam",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_maqam_1_makkah_p"
+      },
+      "restsOn": [
+        "st_maqam_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_maqam_1_during",
+      "subject": "m_maqam",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_maqam_1_hajjat_al_wada_e"
+      },
+      "restsOn": [
+        "st_maqam_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_buyut_1_during",
+      "subject": "m_buyut",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_buyut_1_hudaybiyyah_e"
+      },
+      "restsOn": [
+        "st_buyut_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_buyut_2_during",
+      "subject": "m_buyut",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_buyut_2_hajjat_al_wada_e"
+      },
+      "restsOn": [
+        "st_buyut_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_fidyah_1_at",
+      "subject": "m_fidyah",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_fidyah_1_hudaybiyyah_p"
+      },
+      "restsOn": [
+        "st_fidyah_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_fidyah_2_at",
+      "subject": "m_fidyah",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_fidyah_1_hudaybiyyah_p"
+      },
+      "restsOn": [
+        "st_fidyah_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_turjaun_1_at",
+      "subject": "m_turjaun",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_turjaun_1_mina_p"
+      },
+      "restsOn": [
+        "st_turjaun_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_turjaun_1_during",
+      "subject": "m_turjaun",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_turjaun_1_hajjat_al_wada_e"
+      },
+      "restsOn": [
+        "st_turjaun_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_istajabu_1_at",
+      "subject": "m_istajabu",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_istajabu_1_hamra_al_asad_p"
+      },
+      "restsOn": [
+        "st_istajabu_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_amanat_1_at",
+      "subject": "m_amanat",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_amanat_1_al_kabah_p"
+      },
+      "restsOn": [
+        "st_amanat_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_amanat_1_during",
+      "subject": "m_amanat",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_amanat_1_fath_makkah_e"
+      },
+      "restsOn": [
+        "st_amanat_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_amanat_2_at",
+      "subject": "m_amanat",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_amanat_1_al_kabah_p"
+      },
+      "restsOn": [
+        "st_amanat_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_amanat_2_during",
+      "subject": "m_amanat",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_amanat_1_fath_makkah_e"
+      },
+      "restsOn": [
+        "st_amanat_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_khawf_1_at",
+      "subject": "m_khawf",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_khawf_1_usfan_p"
+      },
+      "restsOn": [
+        "st_khawf_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_uqud_1_at",
+      "subject": "m_uqud",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_uqud_1_mina_p"
+      },
+      "restsOn": [
+        "st_uqud_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_akmaltu_1_during",
+      "subject": "m_akmaltu",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_akmaltu_1_hajjat_al_wada_e"
+      },
+      "restsOn": [
+        "st_akmaltu_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_tayammum_1_at",
+      "subject": "m_tayammum",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_tayammum_1_al_bayda_p"
+      },
+      "restsOn": [
+        "st_tayammum_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_tayammum_2_during",
+      "subject": "m_tayammum",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_tayammum_2_banu_al_mustaliq_e"
+      },
+      "restsOn": [
+        "st_tayammum_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_tayammum_3_during",
+      "subject": "m_tayammum",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_tayammum_2_banu_al_mustaliq_e"
+      },
+      "restsOn": [
+        "st_tayammum_3"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_tayammum_4_during",
+      "subject": "m_tayammum",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_tayammum_2_banu_al_mustaliq_e"
+      },
+      "restsOn": [
+        "st_tayammum_4"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_hamma_1_at",
+      "subject": "m_hamma",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_hamma_1_batn_nakhl_p"
+      },
+      "restsOn": [
+        "st_hamma_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_anfal_1_at",
+      "subject": "m_anfal",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_anfal_1_badr_p"
+      },
+      "restsOn": [
+        "st_anfal_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_istighathah_1_at",
+      "subject": "m_istighathah",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_istighathah_1_badr_p"
+      },
+      "restsOn": [
+        "st_istighathah_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_arad_1_during",
+      "subject": "m_arad",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_arad_1_tabuk_e"
+      },
+      "restsOn": [
+        "st_arad_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_nakhudu_1_during",
+      "subject": "m_nakhudu",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_nakhudu_1_tabuk_e"
+      },
+      "restsOn": [
+        "st_nakhudu_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_nahl_1_at",
+      "subject": "m_nahl",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_nahl_1_uhud_p"
+      },
+      "restsOn": [
+        "st_nahl_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_nahl_2_during",
+      "subject": "m_nahl",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_nahl_2_fath_makkah_e"
+      },
+      "restsOn": [
+        "st_nahl_2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_istifzaz_1_at",
+      "subject": "m_istifzaz",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_istifzaz_1_tabuk_p"
+      },
+      "restsOn": [
+        "st_istifzaz_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_zalzalah_1_during",
+      "subject": "m_zalzalah",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_zalzalah_1_banu_al_mustaliq_e"
+      },
+      "restsOn": [
+        "st_zalzalah_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_khasman_1_during",
+      "subject": "m_khasman",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_khasman_1_badr_e"
+      },
+      "restsOn": [
+        "st_khasman_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_zill_1_at",
+      "subject": "m_zill",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_zill_1_taif_p"
+      },
+      "restsOn": [
+        "st_zill_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_maad_1_at",
+      "subject": "m_maad",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_maad_1_al_juhfah_p"
+      },
+      "restsOn": [
+        "st_maad_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_maad_1_during",
+      "subject": "m_maad",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_maad_1_hijra_to_medina_e"
+      },
+      "restsOn": [
+        "st_maad_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_rum_1_during",
+      "subject": "m_rum",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_rum_1_badr_e"
+      },
+      "restsOn": [
+        "st_rum_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_isra_1_at",
+      "subject": "m_isra",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_isra_1_jerusalem_p"
+      },
+      "restsOn": [
+        "st_isra_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_isra_1_during",
+      "subject": "m_isra",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_isra_1_al_isra_wal_miraj_e"
+      },
+      "restsOn": [
+        "st_isra_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_fath_1_at",
+      "subject": "m_fath",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_fath_1_kura_al_ghamim_p"
+      },
+      "restsOn": [
+        "st_fath_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_shuub_1_at",
+      "subject": "m_shuub",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_shuub_1_makkah_p"
+      },
+      "restsOn": [
+        "st_shuub_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_shuub_1_during",
+      "subject": "m_shuub",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_shuub_1_fath_makkah_e"
+      },
+      "restsOn": [
+        "st_shuub_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_takdhib_1_during",
+      "subject": "m_takdhib",
+      "predicate": "REVEALED_DURING",
+      "value": {
+        "object": "m_takdhib_1_tabuk_e"
+      },
+      "restsOn": [
+        "st_takdhib_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_imtihan_1_at",
+      "subject": "m_imtihan",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_imtihan_1_hudaybiyyah_p"
+      },
+      "restsOn": [
+        "st_imtihan_1"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_iqra_1_at",
+      "subject": "m_iqra",
+      "predicate": "REVEALED_AT",
+      "value": {
+        "object": "m_iqra_1_hira_p"
+      },
+      "restsOn": [
+        "st_iqra_1"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}

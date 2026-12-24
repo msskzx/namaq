@@ -3,6 +3,9 @@ import { unitLookup } from '../../../src/lib/model/review';
 import { predicateMetadata } from '../../../src/lib/glossary/generated';
 import { historyAdapter } from '../../../src/lib/knowledge/domains/history';
 import { peopleAdapter,project,unitScope,type DomainAdapter } from '../../../src/lib/knowledge/domains/registry';
+import { ayatIn } from '../../../src/lib/model/ayat';
+import { isAyahTie,predicates } from '../../../src/lib/model/types';
+import { tieQualifiers } from '../../../src/lib/knowledge/domains/history';
 import { ayahIndex,canonicalAyah } from '../../../src/lib/knowledge/domains/quran';
 import { keyOf,resolveEvidence,UnresolvedMention } from '../../../src/lib/knowledge/evidence';
 import { revision } from '../../../src/lib/knowledge/closure';
@@ -21,21 +24,36 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
   const books = index && bookFixture(index);
   for (const entity of books?.entities??[]) entities.set(entity.id,entity);
   const quran:DomainAdapter = {
-    id:'quran',applies:()=>['ABOUT_AYAH','REVEALED_ABOUT'],
+    id:'quran',applies:()=>predicates.filter(p=>p==='ABOUT_AYAH'||p==='REVEALED_ABOUT'||isAyahTie(p)),
     extract:()=>({suggestions:[],proposals:[],unresolved:[]}),
     *project({records}) {
-      for (const {evidence:e} of records) {
-        const {predicate,value} = e.assertion;
-        if (!index || !books || !('classified' in value) || !(e.subject.standing??e.subject.identification?.agent))
-          throw new Error('unsupported verse endpoint '+e.id);
-        const verse = canonicalAyah(index,value.classified);
+      const ayah = (address:string)=>{
+        if (!index || !books) throw new Error('unsupported verse '+address);
+        const verse = canonicalAyah(index,address);
         if (!entities.has(verse.id)) {
           const id = keyOf('canonical',verse.id);
           books.witnesses.push({id,payload:verse,hash:digest(canonical(verse))});
           entities.set(verse.id,{id:verse.id,kind:'AYAH',attestations:[id],facts:[]});
         }
+        return verse.id;
+      };
+      for (const {evidence:e} of records) {
+        const {predicate,value} = e.assertion;
+        if (isAyahTie(predicate)) {
+          const ayat = ayatIn(e.subject.identification?.ayat??'');
+          const target = e.object?.identification;
+          const kind = target?.place ? 'PLACE' : 'EVENT';
+          if (!ayat || !e.object || !(target?.place??target?.event)) throw new Error('unsupported verse endpoint '+e.id);
+          yield {id:e.object.key,kind,attestations:[e.id],facts:[]} satisfies Entity;
+          for (const address of ayat)
+            yield {id:keyOf('edge',e.id,address),kind:predicate,from:ayah(address),to:e.object.key,evidence:[e.id],qualifiers:tieQualifiers(e)} satisfies Relation;
+          yield e;
+          continue;
+        }
+        if (!('classified' in value) || !(e.subject.standing??e.subject.identification?.agent))
+          throw new Error('unsupported verse endpoint '+e.id);
         yield {id:e.subject.key,kind:'PERSON',attestations:[e.id],facts:[]} satisfies Entity;
-        yield {id:keyOf('edge',e.id),kind:predicate,from:e.subject.key,to:verse.id,evidence:[e.id],qualifiers:[]} satisfies Relation;
+        yield {id:keyOf('edge',e.id),kind:predicate,from:e.subject.key,to:ayah(value.classified),evidence:[e.id],qualifiers:[]} satisfies Relation;
         yield e;
       }
     },

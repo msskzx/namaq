@@ -9,6 +9,11 @@
    "start": 2.5,
    "stop": 14.47,
    "darkInk": false,
+   "veil": [
+    29,
+    42,
+    58
+   ],
    "meanings": [
     {
      "ayah": 17,
@@ -26,6 +31,11 @@
    "start": 15.67,
    "stop": 23.67,
    "darkInk": false,
+   "veil": [
+    33,
+    41,
+    56
+   ],
    "meanings": [
     {
      "ayah": 17,
@@ -43,6 +53,11 @@
    "start": 24.97,
    "stop": 40.18,
    "darkInk": false,
+   "veil": [
+    38,
+    24,
+    30
+   ],
    "meanings": [
     {
      "ayah": 17,
@@ -66,6 +81,11 @@
    "start": 40.18,
    "stop": 47.68,
    "darkInk": false,
+   "veil": [
+    39,
+    39,
+    47
+   ],
    "meanings": []
   },
   {
@@ -76,6 +96,11 @@
    "start": 48.98,
    "stop": 56.94,
    "darkInk": false,
+   "veil": [
+    27,
+    44,
+    53
+   ],
    "meanings": [
     {
      "ayah": 17,
@@ -92,7 +117,25 @@
    "start": 58.34,
    "stop": 73.66,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    20,
+    46,
+    58
+   ],
+   "meanings": [
+    {
+     "ayah": 17,
+     "word": 32,
+     "phrase": "مَا يَنفَعُ ٱلنَّاسَ",
+     "meaning": "من الماء الصافي والحلية الخالصة"
+    },
+    {
+     "ayah": 17,
+     "word": 39,
+     "phrase": "يَضۡرِبُ ٱللَّهُ ٱلۡأَمۡثَالَ",
+     "meaning": "ليتضح الحق من الباطل والهدى والضلال"
+    }
+   ]
   }
  ]
 }

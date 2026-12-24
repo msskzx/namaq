@@ -8,7 +8,19 @@
    "start": 2.5,
    "stop": 19.06,
    "darkInk": false,
-   "meanings": []
+   "veil": [
+    40,
+    40,
+    43
+   ],
+   "meanings": [
+    {
+     "ayah": 57,
+     "word": 2,
+     "phrase": "فَلَوۡلَا تُصَدِّقُونَ",
+     "meaning": "وبخهم على عدم تصديقهم بالبعث"
+    }
+   ]
   },
   {
    "from": 60,
@@ -16,6 +28,11 @@
    "start": 20.26,
    "stop": 48.72,
    "darkInk": true,
+   "veil": [
+    245,
+    240,
+    226
+   ],
    "meanings": [
     {
      "ayah": 60,
@@ -31,6 +48,11 @@
    "start": 49.92,
    "stop": 62.35,
    "darkInk": true,
+   "veil": [
+    243,
+    241,
+    228
+   ],
    "meanings": [
     {
      "ayah": 63,
@@ -46,7 +68,18 @@
    "start": 62.95,
    "stop": 81.28,
    "darkInk": true,
+   "veil": [
+    246,
+    240,
+    227
+   ],
    "meanings": [
+    {
+     "ayah": 65,
+     "word": 3,
+     "phrase": "حُطَٰمٗا",
+     "meaning": "ما يتكسّر من اليبس"
+    },
     {
      "ayah": 65,
      "word": 5,
@@ -67,6 +100,11 @@
    "start": 82.48,
    "stop": 99.03,
    "darkInk": false,
+   "veil": [
+    37,
+    41,
+    43
+   ],
    "meanings": [
     {
      "ayah": 69,
@@ -82,6 +120,11 @@
    "start": 100.23,
    "stop": 109.52,
    "darkInk": true,
+   "veil": [
+    245,
+    240,
+    228
+   ],
    "meanings": [
     {
      "ayah": 70,
@@ -97,12 +140,23 @@
    "start": 110.82,
    "stop": 126.79,
    "darkInk": false,
+   "veil": [
+    27,
+    36,
+    61
+   ],
    "meanings": [
     {
      "ayah": 71,
      "word": 3,
      "phrase": "تُورُونَ",
      "meaning": "تستخرجُونَ من الزُّنود"
+    },
+    {
+     "ayah": 72,
+     "word": 2,
+     "phrase": "شَجَرَتَهَآ",
+     "meaning": "التي تُتخذ منها الزُّنودُ"
     }
    ]
   },
@@ -112,6 +166,11 @@
    "start": 128.09,
    "stop": 144.9,
    "darkInk": false,
+   "veil": [
+    30,
+    40,
+    65
+   ],
    "meanings": [
     {
      "ayah": 73,

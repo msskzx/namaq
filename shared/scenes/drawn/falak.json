@@ -8,7 +8,19 @@
    "start": 2.5,
    "stop": 16.9,
    "darkInk": true,
-   "meanings": []
+   "veil": [
+    249,
+    239,
+    220
+   ],
+   "meanings": [
+    {
+     "ayah": 33,
+     "word": 0,
+     "phrase": "وَءَايَةٞ لَّهُمُ",
+     "meaning": "على البعث والنشور"
+    }
+   ]
   },
   {
    "from": 34,
@@ -16,6 +28,11 @@
    "start": 18.1,
    "stop": 29.64,
    "darkInk": true,
+   "veil": [
+    247,
+    240,
+    222
+   ],
    "meanings": []
   },
   {
@@ -24,7 +41,19 @@
    "start": 30.84,
    "stop": 41.03,
    "darkInk": true,
-   "meanings": []
+   "veil": [
+    247,
+    240,
+    222
+   ],
+   "meanings": [
+    {
+     "ayah": 35,
+     "word": 3,
+     "phrase": "وَمَا عَمِلَتۡهُ أَيۡدِيهِمۡۚ",
+     "meaning": "ولِيأكلوا مما عملتْه أيديهم. ويجوز أن يكون: إنا جعلنا لهم جناتٍ من نخيل وأعناب ولم تعملْه أيديهم"
+    }
+   ]
   },
   {
    "from": 36,
@@ -32,6 +61,11 @@
    "start": 42.23,
    "stop": 58.81,
    "darkInk": true,
+   "veil": [
+    244,
+    240,
+    228
+   ],
    "meanings": [
     {
      "ayah": 36,
@@ -47,7 +81,18 @@
    "start": 60.01,
    "stop": 72.3,
    "darkInk": false,
+   "veil": [
+    40,
+    39,
+    43
+   ],
    "meanings": [
+    {
+     "ayah": 37,
+     "word": 3,
+     "phrase": "نَسۡلَخُ",
+     "meaning": "ننزع"
+    },
     {
      "ayah": 37,
      "word": 8,
@@ -62,6 +107,11 @@
    "start": 73.5,
    "stop": 87.53,
    "darkInk": true,
+   "veil": [
+    247,
+    240,
+    225
+   ],
    "meanings": [
     {
      "ayah": 38,
@@ -77,6 +127,11 @@
    "start": 88.83,
    "stop": 103.75,
    "darkInk": false,
+   "veil": [
+    17,
+    27,
+    62
+   ],
    "meanings": [
     {
      "ayah": 39,
@@ -98,6 +153,11 @@
    "start": 105.05,
    "stop": 124.74,
    "darkInk": false,
+   "veil": [
+    15,
+    25,
+    60
+   ],
    "meanings": [
     {
      "ayah": 40,

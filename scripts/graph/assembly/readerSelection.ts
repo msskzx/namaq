@@ -17,6 +17,7 @@ import { storyLinks } from './storyLinks';
 import { storyPublication } from './storyPublication';
 import { virtueQuiz } from './virtueQuiz';
 import { virtuePublication } from './virtuePublication';
+import { isAyahTie } from '../../../src/lib/model/types';
 import type { Graph } from './records';
 
 export function previewDecisions(graph:Graph){
@@ -80,7 +81,9 @@ export function readerSelection(graph:Graph,policy:Policy){
   const events=eventPublication(graph,stories,people,claims,policy);
   for(const r of events.links)edges.add(r.id);
   const visible=new Set([...endpoints,...references.destinations.keys()]);
+  const revealed=new Set([...reader.places.keys(),...events.events.keys()]);
   for(const edge of graph.relations){
+    if(isAyahTie(edge.kind)&&visible.has(edge.from)&&revealed.has(edge.to)&&edge.evidence.every(ref=>claims.has(ref)))edges.add(edge.id);
     if(edge.kind==='HAS_READING'&&visible.has(edge.from)&&visible.has(edge.to))edges.add(edge.id);
     if((edge.kind==='ABOUT_AYAH'||edge.kind==='REVEALED_ABOUT')&&visible.has(edge.from)&&visible.has(edge.to)&&
       edge.evidence.every(ref=>claims.has(ref))&&edge.qualifiers.every(q=>q.evidence.every(ref=>claims.has(ref))))edges.add(edge.id);

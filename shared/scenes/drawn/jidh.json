@@ -13,7 +13,12 @@
    "isnad": true,
    "start": 2.5,
    "stop": 9.67,
-   "darkInk": false
+   "darkInk": false,
+   "veil": [
+    34,
+    43,
+    39
+   ]
   },
   {
    "words": [
@@ -23,7 +28,12 @@
    "isnad": false,
    "start": 11.29,
    "stop": 18.48,
-   "darkInk": false
+   "darkInk": false,
+   "veil": [
+    23,
+    38,
+    36
+   ]
   },
   {
    "words": [
@@ -33,7 +43,12 @@
    "isnad": false,
    "start": 18.48,
    "stop": 22.42,
-   "darkInk": false
+   "darkInk": false,
+   "veil": [
+    24,
+    35,
+    34
+   ]
   },
   {
    "words": [
@@ -43,7 +58,12 @@
    "isnad": false,
    "start": 22.42,
    "stop": 27.02,
-   "darkInk": false
+   "darkInk": false,
+   "veil": [
+    29,
+    34,
+    30
+   ]
   },
   {
    "words": [
@@ -53,7 +73,12 @@
    "isnad": false,
    "start": 28.02,
    "stop": 33.02,
-   "darkInk": false
+   "darkInk": false,
+   "veil": [
+    33,
+    26,
+    22
+   ]
   },
   {
    "words": [
@@ -63,7 +88,12 @@
    "isnad": false,
    "start": 34.02,
    "stop": 39.42,
-   "darkInk": false
+   "darkInk": false,
+   "veil": [
+    25,
+    26,
+    29
+   ]
   },
   {
    "words": [
@@ -73,7 +103,12 @@
    "isnad": false,
    "start": 39.42,
    "stop": 45.42,
-   "darkInk": false
+   "darkInk": false,
+   "veil": [
+    33,
+    25,
+    20
+   ]
   },
   {
    "words": [
@@ -83,7 +118,12 @@
    "isnad": false,
    "start": 45.42,
    "stop": 51.82,
-   "darkInk": false
+   "darkInk": false,
+   "veil": [
+    35,
+    34,
+    36
+   ]
   },
   {
    "words": [
@@ -93,7 +133,12 @@
    "isnad": false,
    "start": 53.02,
    "stop": 61.42,
-   "darkInk": false
+   "darkInk": false,
+   "veil": [
+    28,
+    36,
+    49
+   ]
   }
  ]
 }

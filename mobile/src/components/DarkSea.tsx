@@ -21,10 +21,13 @@ import { readAyah } from '@/lib/openReader';
 import { goTo as openPage, openScene } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
 import { listen, stopListening, useHeardShare, useListening } from '@/lib/listen';
-import { dark, ForcePalette, PAGE_GUTTER, SEA_ART, type Palette } from '@/lib/theme';
+import { dark, DRAWN_ART, ForcePalette, PAGE_GUTTER, SEA_ART, type Palette } from '@/lib/theme';
+import { usePageWidth } from '@/ui/column';
 import AyahFlow, { AyahWords, type WordLook } from './quran/text/AyahFlow';
 import Pinned from './scenes/Pinned';
+import { besideAyah, besideStyle, SCENE_ZOOM } from './scenes/SceneMeanings';
 import SeaArt from './scenes/SeaArt';
+import Veil from './scenes/Veil';
 import { ambience, LOOK, NIGHT_STEP } from './scenes/seaShots';
 import { useAmbience } from '@/lib/hooks/useAmbience';
 import { sceneSounds } from '@/lib/settings';
@@ -37,12 +40,13 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 
 const PAGES = DARK_SEA_STEPS;
 const LAST = PAGES.length - 1;
+const UNDER = 14;
+const SIDE = 44;
+const LIT = ['sea', 'wave', 'wave2', 'cloud'];
 const NIGHT = PAGES.findIndex(page => page.parts);
 const END = PAGES.findIndex(page => page.layer === 'end');
-const HAND = PAGES.findIndex(page => page.layer === 'hand');
 const LOOKS = PAGES.map(page => LOOK[page.layer]);
-const GLOW: WordLook = { textShadowColor: SEA_ART.goldGlow, textShadowRadius: 14 };
-const SHADOW = { textShadowColor: SEA_ART.shade, textShadowRadius: 10 };
+const SHADOW: WordLook = { textShadowColor: SEA_ART.shade, textShadowRadius: 10 };
 
 export const darkSeaName = () => darkSeaTitle(surahName(Number(DARK_SEA_KEY.split(':')[0])));
 export const darkSeaSourceList = () => sourcesOf(darkSeaSources());
@@ -55,11 +59,11 @@ const attribution = (saying: SceneSaying) => `${saying.by} · ${saying.source.bo
 const recitingHere = (listening: ReturnType<typeof useListening>) =>
   listening?.key === DARK_SEA_KEY && listening.range.from === DARK_SEA_KEY && listening.range.to === DARK_SEA_KEY;
 
-function Quote({ saying, ink }: { saying: SceneSaying; ink: string }) {
+function Quote({ saying }: { saying: SceneSaying }) {
   return (
     <View style={{ alignItems: 'center', gap: 2 }}>
-      <Text style={{ color: ink, fontSize: 20, lineHeight: 34, textAlign: 'center', ...SHADOW }}>{saying.text}</Text>
-      <Text style={{ color: SEA_ART.muted, fontSize: 13, textAlign: 'center', ...SHADOW }}>{attribution(saying)}</Text>
+      <Text style={{ color: SEA_ART.inkDim, ...besideStyle(besideAyah(usePageWidth() - 2 * SIDE)), ...SHADOW }}>{saying.text}</Text>
+      <Text style={{ color: SEA_ART.inkDim, fontSize: 13, textAlign: 'center', ...SHADOW }}>{attribution(saying)}</Text>
     </View>
   );
 }
@@ -68,7 +72,7 @@ function Part({ text, index, count, night }: { text: string; index: number; coun
   const style = useAnimatedStyle(() => ({ opacity: withTiming(night.get() * count >= index + 0.55 ? 1 : 0, { duration: 900 }) }));
   return (
     <Animated.View style={style}>
-      <Text style={{ color: SEA_ART.ink, fontSize: 20, lineHeight: 34, textAlign: 'center', ...SHADOW }}>{text}</Text>
+      <Text style={{ color: SEA_ART.inkDim, ...besideStyle(besideAyah(usePageWidth() - 2 * SIDE)), ...SHADOW }}>{text}</Text>
     </Animated.View>
   );
 }
@@ -77,15 +81,15 @@ function SaidAfter({ night, children }: { night: SharedValue<number>; children: 
   const style = useAnimatedStyle(() => ({ opacity: withTiming(night.get() >= 1 ? 1 : 0, { duration: 900 }) }));
   return (
     <Animated.View style={style}>
-      <Text style={{ color: SEA_ART.muted, fontSize: 13, textAlign: 'center', ...SHADOW }}>{children}</Text>
+      <Text style={{ color: SEA_ART.inkDim, fontSize: 13, textAlign: 'center', ...SHADOW }}>{children}</Text>
     </Animated.View>
   );
 }
 
-function Words({ words, glow }: { words: SceneWord[]; glow: boolean }) {
+function Words({ words }: { words: SceneWord[] }) {
   return (
-    <AyahFlow menu={DARK_SEA_KEY} color={SEA_ART.gold} center style={{ alignSelf: 'stretch' }}>
-      {words.map((word, i) => <AyahWords key={i} look={glow ? GLOW : undefined}>{`${i ? ' ' : ''}${word.text}`}</AyahWords>)}
+    <AyahFlow menu={DARK_SEA_KEY} color={DRAWN_ART.onDark} center zoom={SCENE_ZOOM} style={{ alignSelf: 'stretch' }}>
+      {words.map((word, i) => <AyahWords key={i} look={SHADOW}>{`${i ? ' ' : ''}${word.text}`}</AyahWords>)}
     </AyahFlow>
   );
 }
@@ -94,12 +98,15 @@ function Overview({ words, name, height, filming }: { words: SceneWord[]; name: 
   const listening = useListening();
   const playing = recitingHere(listening) && !!listening?.playing;
   return (
-    <View style={{ flex: 1, paddingTop: height * 0.14, paddingHorizontal: 44, alignItems: 'center', gap: 10 }}>
-      <AyahFlow menu={DARK_SEA_KEY} color={SEA_ART.gold} center style={{ alignSelf: 'stretch' }}>
-        {words.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word.text}`}</AyahWords>)}
-        <AyahWords>{` ${num(Number(DARK_SEA_KEY.split(':')[1]))}`}</AyahWords>
-      </AyahFlow>
-      <Text style={{ color: SEA_ART.ink, fontSize: 16, textAlign: 'center', ...SHADOW }}>{name}</Text>
+    <View style={{ flex: 1, alignItems: 'center', gap: 10 }}>
+      <View style={{ alignSelf: 'stretch', paddingTop: height * 0.14, paddingBottom: UNDER, paddingHorizontal: SIDE, gap: 10 }}>
+        <Veil tone={SEA_ART.veil} palette={dark} />
+        <AyahFlow menu={DARK_SEA_KEY} color={DRAWN_ART.onDark} center zoom={SCENE_ZOOM} style={{ alignSelf: 'stretch' }}>
+          {words.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word.text}`}</AyahWords>)}
+          <AyahWords>{` ${num(Number(DARK_SEA_KEY.split(':')[1]))}`}</AyahWords>
+        </AyahFlow>
+        <Text style={{ color: SEA_ART.ink, fontSize: 16, textAlign: 'center', ...SHADOW }}>{name}</Text>
+      </View>
       {filming ? null : <Button pill label={playing ? 'أوقف' : 'استمع'} Icon={playing ? Pause : Play} accessibilityLabel={playing ? 'أوقف التلاوة' : `استمع إلى ${name}`}
         onPress={() => (playing ? stopListening() : listen(DARK_SEA_KEY, DARK_SEA_KEY))} />}
     </View>
@@ -109,30 +116,39 @@ function Overview({ words, name, height, filming }: { words: SceneWord[]; name: 
 function Stop({ index, words, height, night, end }: { index: number; words: SceneWord[]; height: number; night: SharedValue<number>; end: SharedValue<number> }) {
   const step = PAGES[index];
   const fading = useAnimatedStyle(() => ({ opacity: 1 - 0.9 * end.get() }));
-  const ink = index === HAND ? SEA_ART.inkDim : SEA_ART.ink;
   if (step.layer === 'end') return (
-    <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 44 }}>
-      <Animated.View style={fading}><Words words={words} glow /></Animated.View>
+    <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: SIDE }}>
+      <Animated.View style={fading}><Words words={words} /></Animated.View>
     </View>
   );
   if (step.layer === 'meaning') return (
-    <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 44, gap: 18 }}>
-      {step.sayings.map((saying, i) => <Quote key={i} saying={saying} ink={SEA_ART.ink} />)}
+    <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: SIDE, gap: 18 }}>
+      {step.sayings.map((saying, i) => <Quote key={i} saying={saying} />)}
       {index === LAST ? <SourceLine sources={darkSeaSourceList()} palette={dark} /> : null}
     </View>
   );
+  const open = step.layer === 'sea';
+  const veil = LIT.includes(step.layer) ? <Veil tone={SEA_ART.veil} palette={dark} /> : null;
+  const ayah = (
+    <View style={{ minHeight: height * 0.3, paddingTop: height * 0.15, paddingHorizontal: SIDE, justifyContent: 'center' }}>
+      {open ? null : veil}
+      <Words words={words} />
+    </View>
+  );
   return (
-    <View style={{ flex: 1, paddingHorizontal: 44 }}>
-      <View style={{ height: height * 0.15 }} />
-      <View style={{ minHeight: height * 0.15, justifyContent: 'center' }}><Words words={words} glow /></View>
-      <View style={{ height: height * 0.2 }} />
-      <View style={{ gap: 14 }}>
-        {step.parts
-          ? <View style={{ alignItems: 'center', gap: 2 }}>
-              {step.parts.map((part, i, all) => <Part key={i} text={part} index={i} count={all.length} night={night} />)}
-              <SaidAfter night={night}>{attribution(step.sayings[0])}</SaidAfter>
-            </View>
-          : step.sayings.map((saying, i) => <Quote key={i} saying={saying} ink={ink} />)}
+    <View style={{ flex: 1 }}>
+      <View style={{ paddingBottom: UNDER }}>
+        {open ? veil : null}
+        {ayah}
+        <View style={{ height: height * 0.2 }} />
+        <View style={{ gap: 14, paddingHorizontal: SIDE }}>
+          {step.parts
+            ? <View style={{ alignItems: 'center', gap: 2 }}>
+                {step.parts.map((part, i, all) => <Part key={i} text={part} index={i} count={all.length} night={night} />)}
+                <SaidAfter night={night}>{attribution(step.sayings[0])}</SaidAfter>
+              </View>
+            : step.sayings.map((saying, i) => <Quote key={i} saying={saying} />)}
+        </View>
       </View>
     </View>
   );
