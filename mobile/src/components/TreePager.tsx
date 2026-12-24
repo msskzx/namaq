@@ -143,6 +143,7 @@ type Props = { pieces: BranchPiece[]; list: ListState; palette: Palette; around:
     onLeave?: () => void;
     ayatRoom?: { height: number; set: (height: number) => void };
     onFit?: (overflow: number | null) => boolean;
+    frameless?: boolean;
     extra?: { lead?: React.ReactNode; aside?: React.ReactNode };
   }; };
 
@@ -316,7 +317,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
             return (
             <View key={pieces[at].id} style={{ position: 'absolute', top: 0, left: -at * view.width, width: view.width, height: view.height, backgroundColor: palette.paper }}>
               {atMode === 'matrix'
-                ? <MatrixCard key={String(atAround)} capped={!!embedded} presentation={cardOf(pieces[at], list).presentation} palette={palette} view={view} top={room} bottom={bottom} lane={at === index ? lane : undefined} around={atAround} onTap={tap} onMove={move} footer={footer} pinFooter={!!embedded?.ayatRoom} strip={tools || undefined}
+                ? <MatrixCard key={String(atAround)} capped={!!embedded} frameless={embedded?.frameless} presentation={cardOf(pieces[at], list).presentation} palette={palette} view={view} top={room} bottom={bottom} lane={at === index ? lane : undefined} around={atAround} onTap={tap} onMove={move} footer={footer} pinFooter={!!embedded?.ayatRoom} strip={tools || undefined}
                   onFit={at === index ? embedded?.onFit : undefined}
                   growth={current && growth.studio && growth.kind === 'read' ? { now: growth.now } : undefined}
                   reading={current && growth.studio && growth.kind === 'read'} onScroll={current && !embedded ? shrink : undefined}
@@ -327,7 +328,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                 : embedded
                   ? <TreeCard piece={pieces[at]} list={list} palette={palette} view={view} lane={at === index ? lane : undefined} around={atAround}
                     rotated={rotatedId === pieces[at].id} shareRef={at === index ? shareRef : undefined}
-                    onTap={tap} onMove={move} footer={footer} footHeight={EMBEDDED_FOOT} onFit={at === index ? embedded.onFit : undefined} actions={actions} chips inScroll={embedded.inScroll !== false} fixed={!!embedded.ayatRoom} lit={embedded.lit ? [embedded.lit] : undefined} ayatRoom={embedded.ayatRoom} framed={!!embedded.ayatRoom} strip={tools || undefined} />
+                    onTap={tap} onMove={move} footer={footer} footHeight={EMBEDDED_FOOT} onFit={at === index ? embedded.onFit : undefined} actions={actions} chips inScroll={embedded.inScroll !== false} fixed={!!embedded.ayatRoom} lit={embedded.lit ? [embedded.lit] : undefined} ayatRoom={embedded.ayatRoom} framed={!!embedded.ayatRoom} frameless={embedded.frameless} strip={tools || undefined} />
                   : <View style={{ paddingTop: room }}><ScrollingTree view={{ width: view.width, height: view.height - room - bottom }} studio={at === index && !!treeGrowth}>{(page, ayatRoom, inScroll) => (
                     <TreeCard piece={pieces[at]} list={list} palette={palette} view={page} lane={at === index ? lane : undefined} around={atAround}
                       rotated={rotatedId === pieces[at].id} growth={at === index ? treeGrowth : undefined} sceneRef={at === index ? sceneRef : undefined} shareRef={at === index ? shareRef : undefined}

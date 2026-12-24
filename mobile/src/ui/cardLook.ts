@@ -3,9 +3,10 @@ import { CARD, PAGE_GUTTER, type Palette } from '../lib/theme';
 
 export const CARD_EDGE = 1;
 
-export function cardLook(palette: Palette, { nested, bleed, atTop, pad, gap, spine, picked, dashed, outline, faded, clip }: {
+export function cardLook(palette: Palette, { nested, bleed, frameless = false, atTop, pad, gap, spine, picked, dashed, outline, faded, clip }: {
   nested: boolean;
   bleed: boolean;
+  frameless?: boolean;
   atTop: boolean;
   pad: number | [number, number];
   gap?: number;
@@ -23,15 +24,16 @@ export function cardLook(palette: Palette, { nested, bleed, atTop, pad, gap, spi
     ...(faded ? { borderStyle: 'dashed' as const, backgroundColor: 'transparent' } : null),
     ...padding, ...(clip ? { overflow: 'hidden' as const } : null),
   };
+  const edge = frameless ? palette.card : palette.rule;
   if (bleed) return {
-    marginHorizontal: -PAGE_GUTTER, borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.rule,
+    marginHorizontal: -PAGE_GUTTER, borderTopWidth: 1, borderBottomWidth: 1, borderColor: edge,
     backgroundColor: faded ? palette.paperDeep : palette.card, gap,
     ...(faded || dashed ? { borderStyle: 'dashed' as const } : null),
     paddingVertical: padTop, paddingHorizontal: (typeof pad === 'number' ? pad : pad[1]) > 0 ? PAGE_GUTTER : 0,
     ...(clip ? { overflow: 'hidden' as const } : null),
   };
   return {
-    ...CARD, borderWidth: CARD_EDGE, borderColor: picked ? palette.ink : outline ?? palette.rule,
+    ...CARD, borderWidth: CARD_EDGE, borderColor: picked ? palette.ink : outline ?? edge,
     backgroundColor: outline ? 'transparent' : faded ? palette.paperDeep : palette.card, gap,
     ...padding, ...(spine ? { borderStartWidth: 5 } : null),
     ...(dashed || faded ? { borderStyle: 'dashed' as const } : null),

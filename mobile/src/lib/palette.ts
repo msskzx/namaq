@@ -121,6 +121,57 @@ export const SHADE = {
 
 export const ON_PICTURE = { ink: '#fff9f0', ground: '#1f2630' } as const;
 
+export const PICTURE_GROUND = {
+  adhkar: { dark: '#191d29', light: '#e4e7ef' },
+  atlas: { dark: '#281a17', light: '#efe5e3' },
+  balagha: { dark: '#231a28', light: '#ebe5ef' },
+  battles: { dark: '#2a1820', light: '#f0e4e9' },
+  chain: { dark: '#112022', light: '#dbeaec' },
+  compare: { dark: '#112022', light: '#dbeaec' },
+  hadith: { dark: '#1b1f14', light: '#e5e9dc' },
+  irab: { dark: '#161e25', light: '#e1e8ed' },
+  kahf: { dark: '#1e1c28', light: '#e8e6ef' },
+  lexicon: { dark: '#132018', light: '#dcebe2' },
+  library: { dark: '#271a17', light: '#efe5e3' },
+  life: { dark: '#181d2c', light: '#e4e7f0' },
+  mushaf: { dark: '#151e29', light: '#e1e8f0' },
+  mustalah: { dark: '#1a1c2e', light: '#e5e7f1' },
+  nasab: { dark: '#131f26', light: '#dfe9ef' },
+  oaths: { dark: '#171d2d', light: '#e4e7f1' },
+  openings: { dark: '#1a1c2e', light: '#e5e7f1' },
+  order: { dark: '#161e25', light: '#e1e8ed' },
+  person: { dark: '#161d2b', light: '#e3e7f0' },
+  prayer: { dark: '#171d2d', light: '#e3e7f1' },
+  prophets: { dark: '#1a1c2e', light: '#e5e7f1' },
+  qiraat: { dark: '#181d2c', light: '#e4e7f0' },
+  saved: { dark: '#151e29', light: '#e1e8f0' },
+  scenes: { dark: '#24192a', light: '#ebe5ef' },
+  stories: { dark: '#112022', light: '#dbeaec' },
+  tafsir: { dark: '#281a17', light: '#efe5e3' },
+  ties: { dark: '#241a29', light: '#ebe5ef' },
+  trees: { dark: '#122117', light: '#dbebe0' },
+  tuhfa: { dark: '#231c13', light: '#ede6dd' },
+  words: { dark: '#131f25', light: '#dfe9ee' },
+} as const satisfies Record<string, Record<Palette['scheme'], string>>;
+
+const GROUND_LIFT = 0.06;
+const DEEPER = 0.14;
+const deeper = (palette: Palette) => {
+  const deep = (tone: string) => blend(palette.ink, tone, DEEPER);
+  const { lineage, spouse, sibling, cousin, inlaw } = palette.ties;
+  return { muted: deep(palette.muted), amber: deep(palette.amber), green: deep(palette.green), phases: palette.phases.map(deep),
+    ties: { lineage: deep(lineage), spouse: deep(spouse), sibling: deep(sibling), cousin: deep(cousin), inlaw: deep(inlaw) } };
+};
+const pictured = new WeakMap<Palette, Map<string, Palette>>();
+export function onPicture(palette: Palette, art: keyof typeof PICTURE_GROUND): Palette {
+  const made = pictured.get(palette) ?? new Map<string, Palette>();
+  pictured.set(palette, made);
+  const ground = PICTURE_GROUND[art][palette.scheme];
+  const on = made.get(ground) ?? { ...palette, ...(palette.scheme === 'light' ? deeper(palette) : null), paper: ground, card: ground, paperDeep: blend(palette.ink, ground, GROUND_LIFT) };
+  made.set(ground, on);
+  return on;
+}
+
 export const QIBLA_ART = { kaaba: '#1d1b19', kiswaBand: '#c9a24a' } as const;
 
 export const TINTS = {

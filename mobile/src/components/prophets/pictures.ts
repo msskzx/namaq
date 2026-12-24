@@ -34,3 +34,5 @@ export const sceneName = ({ ayat: [surah, from] }: ToldScene) => `${surah}:${fro
 export const scenePicture = (slug: string, scene: ToldScene): Picture => PROPHET_PICTURES[slug].scenes[sceneName(scene)] ?? PROPHET_PICTURES[slug].plain;
 
 export const coverPicture = (slug: string): Picture => PROPHET_PICTURES[slug].scenes[PROPHET_PICTURES[slug].cover];
+
+export const coverScene = (slug: string, scenes: ToldScene[]): ToldScene => scenes.find(scene => sceneName(scene) === PROPHET_PICTURES[slug].cover) ?? scenes[0];
