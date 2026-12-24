@@ -38,7 +38,6 @@ export function laterFilm(when: When) {
     LATER_AT[i].forEach((time, j) => { when[`${page.key}T${j}`] = time; });
   });
   when.l0 = when.khalifa + 0.27;
-  when.rasul = when.khalifa + 0.2;
   when.l1 = when.khalifaT1 + 0.3;
   when.l2 = when.khalifaT1 + 0.55;
   when.sweep = when.amirT4;
@@ -55,7 +54,7 @@ export function laterFilm(when: When) {
 }
 
 export function laterApp(when: When, step: (keys: string[]) => void) {
-  step(['khalifa', 'khalifaT0', 'rasul']);
+  step(['khalifa', 'khalifaT0']);
   step(['l0']);
   step(['khalifaT1']);
   step(['l1']);
@@ -88,7 +87,7 @@ export const kGeom = (f: Frame) => {
   'worklet';
   const size = kTitle(f);
   const titleTop = centredOnRow(f, f.top + band(f) * 0.12 - sceneLine(size) / 2, sceneLine(size));
-  const rows = [0.42, 0.56, 0.84].map(k => onRow(f, f.top + band(f) * k));
+  const rows = [0.84, 0.62, 0.42].map(k => onRow(f, f.top + band(f) * k));
   return { size, titleTop, start: titleTop + sceneLine(size) / 2 + size * INK_BELOW, rows };
 };
 

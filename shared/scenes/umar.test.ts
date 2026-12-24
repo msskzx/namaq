@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { allPeople } from '../peopleDirectory';
-import { KHALIFA_PERSONS, LATER, LATER_AT, nasab, PICTURE_LEAD, PROPHET_NASAB, RECORDING_START, SIYAR_PAGES, SPOKEN, TEN, UMAR_PAGES } from './umar';
+import { LATER, LATER_AT, nasab, PICTURE_LEAD, PROPHET_NASAB, RECORDING_START, SIYAR_PAGES, SPOKEN, TEN, UMAR_PAGES } from './umar';
 
 describe('the Umar scene follows the recording', () => {
   it('plays every spoken word after the one before it, so no name shows before its turn', () => {
@@ -40,10 +40,9 @@ describe("the Umar scene's names carry al-Dhahabi's vowels or none (owner 2026-1
     for (const word of words) expect(witness.has(stem(word)), word).toBe(true);
   });
 
-  it('gives each of the Ten and the خليفة page its own Siyar line\'s vowels, and none where that line has none', () => {
-    const names = [...TEN.flat(), KHALIFA_PERSONS.abuBakr];
-    for (const name of names) {
-      const slug = TEN_SLUGS[name] ?? TEN_SLUGS[name.split(' ').slice(0, 2).join(' ')];
+  it('gives each of the Ten its own Siyar line\'s vowels, and none where that line has none', () => {
+    for (const name of TEN.flat()) {
+      const slug = TEN_SLUGS[name];
       expect(slug, name).toBeDefined();
       const vowelled = people.get(slug);
       if (vowelled) expect(vowelled.startsWith(name), `${name} ↔ ${vowelled}`).toBe(true);

@@ -6,9 +6,9 @@ import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDer
 import { scheduleOnRN } from 'react-native-worklets';
 import { KUNYA_LABEL, MEETS, NARRATOR, NASAB_LABEL, PICTURE_LEAD, PROPHET_NASAB, RADI, RECORDING_START, SIYAR_PAGES, siyarBooks, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import Preserved from '@/ui/Preserved';
-import { at, boxOf, Fade, GridLines, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, sceneLine } from './umar/parts';
+import { at, boxOf, Fade, GridLines, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, Word, type Box, type Frame, sceneLine } from './umar/parts';
 import { appTimes, companionIsnad, ENTER, FILM_END, companion, LAST_PROPHET, MEETS_LINE, MEETS_ROW, MOVE, NAMES, ROOTS_ROW, SALLA, SHRUNK, SMALL_LINE, STEP_PX, UMAR_ROW, bigY, markAt, colsAt, frameOf, junctionY, meetsSize, meetsTall, pageEnd, pageOf, prophetY, rowY, settleOf, shrunkX, shrunkY, stretch, zoomY } from './umar/sceneModel';
-import { Black, Khalifa, RasulMove, useLaterBoxes, Virtues } from './umar/later';
+import { Black, Khalifa, useLaterBoxes, Virtues } from './umar/later';
 import { type LaterBoxes } from './umar/laterModel';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
@@ -171,11 +171,10 @@ function Kunya({ f, t, kunyaW }: { f: Frame; t: SharedValue<number>; kunyaW: Sha
 const companionTop = (f: Frame) => { 'worklet'; return f.top - (f.film ? 6 : 0); };
 const flowLeft = (_f: Frame) => { 'worklet'; return 0; };
 
-function Companion({ f, t, umar, flow, lifted, rasul }: { f: Frame; t: SharedValue<number>; umar: SharedValue<Box>; flow: SharedValue<{ x: number; y: number }>; lifted: SharedValue<number>;
-  rasul: SharedValue<Box[]> }) {
+function Companion({ f, t, umar, flow, lifted, sahib }: { f: Frame; t: SharedValue<number>; umar: SharedValue<Box>; flow: SharedValue<{ x: number; y: number }>; lifted: SharedValue<number>;
+  sahib: SharedValue<Box> }) {
   const width = f.W - f.areaL - f.side;
   const room = f.bottom - 24 - companionTop(f);
-  const putRasul = useSlots(rasul);
   const [pad, setPad] = useState(0);
   const measured = (event: LayoutChangeEvent) => {
     const next = f.film ? 0 : Math.max(0, Math.round((room - event.nativeEvent.layout.height) / 2));
@@ -187,8 +186,7 @@ function Companion({ f, t, umar, flow, lifted, rasul }: { f: Frame; t: SharedVal
       <View onLayout={measured} style={{ gap: f.film ? 2 : 14 }}>
       <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: f.title * 0.25 }}>
         {TITLE.map((word, i) => (
-          <Rise key={word} t={t} f={f} when={`t${i}`} gone={i ? 'khalifa' : undefined}
-            onLayout={event => putRasul(i, boxOf(event))}>
+          <Rise key={word} t={t} f={f} when={`t${i}`} onLayout={i ? undefined : event => sahib.set(boxOf(event))}>
             <Text style={{ fontFamily: UI_FONT, fontSize: word === TITLE[TITLE.length - 1] ? f.title * SALLA : f.title, lineHeight: sceneLine(f.title), color: i ? UMAR_ART.ink : UMAR_ART.red }}>{word}</Text>
           </Rise>
         ))}
@@ -206,7 +204,7 @@ function Companion({ f, t, umar, flow, lifted, rasul }: { f: Frame; t: SharedVal
 }
 
 function Stage({ f, t, page, later, grid }: { f: Frame; t: SharedValue<number>; page: number; later: LaterBoxes; grid: boolean }) {
-  const rasul = useSharedValue<Box[]>([NO_BOX, NO_BOX, NO_BOX, NO_BOX]);
+  const sahib = useSharedValue<Box>(NO_BOX);
   const kunyaW = useSharedValue(0);
   const umar = useSharedValue<Box>({ x: 0, y: 0, w: 0, h: 0 });
   const flow = useSharedValue({ x: 0, y: 0 });
@@ -221,10 +219,6 @@ function Stage({ f, t, page, later, grid }: { f: Frame; t: SharedValue<number>; 
     const now = t.get();
     return { opacity: on(f, now, 'companion', PUSH) ** 2 * (1 - on(f, now, 'khalifa', LEAVE)), transform: [{ translateY: pushOffset(f, now, 'companion', 'khalifa') }] };
   });
-  const rasulFrom = useDerivedValue(() => {
-    const words = rasul.get();
-    return { right: f.areaL + flowLeft(f) + words[1].x + words[1].w, cy: companionTop(f) + lifted.get() + words[1].y + words[1].h / 2, size: f.title };
-  });
   const third = page === 3;
   const umarBox = useDerivedValue(() => {
     const box = umar.get();
@@ -233,7 +227,7 @@ function Stage({ f, t, page, later, grid }: { f: Frame; t: SharedValue<number>; 
     return { ...box, x: f.areaL + place.x + box.x, y: companionTop(f) + lifted.get() + place.y + box.y + (1 - q) * f.H * 0.3 - on(f, t.get(), 'khalifa', PUSH) * f.H * 0.3 };
   });
   const sahibBox = useDerivedValue(() => {
-    const box = rasul.get()[0];
+    const box = sahib.get();
     const q = on(f, t.get(), 'companion', PUSH);
     return { ...box, x: f.areaL + flowLeft(f) + box.x, y: companionTop(f) + lifted.get() + box.y + (1 - q) * f.H * 0.3 - on(f, t.get(), 'khalifa', PUSH) * f.H * 0.3 };
   });
@@ -256,12 +250,11 @@ function Stage({ f, t, page, later, grid }: { f: Frame; t: SharedValue<number>; 
       </Animated.View>
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }, next]} aria-hidden={!third} accessibilityElementsHidden={!third}
         importantForAccessibility={third ? 'auto' : 'no-hide-descendants'}>
-        <Companion f={f} t={t} umar={umar} flow={flow} lifted={lifted} rasul={rasul} />
+        <Companion f={f} t={t} umar={umar} flow={flow} lifted={lifted} sahib={sahib} />
         <Ref f={f} t={t} text={UMAR_REFS.companion} from="companion" />
       </Animated.View>
       <Khalifa f={f} t={t} boxes={later} shown={page === 4 || page === 5} />
       <Virtues f={f} t={t} boxes={later} shown={page >= 6} />
-      <RasulMove f={f} t={t} boxes={later} from={rasulFrom} />
       <Mark f={f} t={t} kunyaW={kunyaW} umar={umarBox} sahib={sahibBox} adawi={adawi} later={later} />
       <Black f={f} t={t} />
       {grid ? <GridLines f={f} /> : null}

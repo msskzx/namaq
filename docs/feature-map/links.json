@@ -4072,7 +4072,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 309,
+  "line": 302,
   "owner": "UmarScene",
   "key": "onPress",
   "label": "رجوع",
