@@ -24,9 +24,9 @@ test('the stories found of one chapter share its picture, and each opens', async
 });
 
 // Owner, 2026-12-24 (#1824): a long ayah shows a few lines of itself in the results, fading where it goes on, and the
-// word searched for is never in a faded line.
-test('a long ayah is cut short in the results with its marked word in a clear line', async ({ page }) => {
-  await search(page, 'المسجد الحرام');
+// words searched for are never in a faded line, even where they break over two lines.
+test('a long ayah is cut short in the results with its marked words in clear lines', async ({ page }) => {
+  await search(page, 'سبيل الله');
   await page.getByRole('button', { name: 'الآيات: عرض الكل' }).click();
   const cards = page.getByTestId('card').filter({ has: page.getByTestId('ayah-place') });
   await expect(cards.first()).toBeVisible();
@@ -39,7 +39,6 @@ test('a long ayah is cut short in the results with its marked word in a clear li
     const phrase = [first, ...(wraps ? [second] : [])].filter(Boolean);
     return { cut: fades.length > 0, wraps, clear: phrase.length > 0 && phrase.every(band => fades.every(fade => middle(band) < fade.top || middle(band) > fade.bottom)) };
   }), [dark, light].map(palette => rgb(palette.bands.mark)));
-  expect(seen.some(card => card.cut)).toBe(true);
-  expect(seen.some(card => card.wraps)).toBe(true);
+  expect(seen.some(card => card.cut && card.wraps)).toBe(true);
   expect(seen.filter(card => !card.clear)).toEqual([]);
 });
