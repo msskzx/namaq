@@ -56,7 +56,7 @@
   },
   "pools": {
     "compare": 565,
-    "feed.gharib": 1748,
+    "feed.gharib": 1753,
     "feed.lexicon": 1446,
     "hadithChain": 41,
     "kunya": 96,
@@ -71,7 +71,7 @@
     "lexicon.vowel": 363,
     "lexicon.pluralOf": 354,
     "lexicon.definition": 915,
-    "meaning": 2258,
+    "meaning": 2265,
     "nasabFathers": 379,
     "nasabFill": 926,
     "pairs.nasab": 44,
