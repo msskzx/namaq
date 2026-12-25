@@ -49,6 +49,7 @@ is a scene. It replaces the table of events by surahs, which stays in the code o
   the scene. `picture.draws` says what is drawn.
 - A scene that names nothing visible has no drawing of its own. In «شاهد القصة» the last drawing stays behind it, faint,
   so a run of such scenes isn't empty, and a story opens on its cover (owner, 2026-12-25). `filmPicture` chooses it.
+  `plainFrom` names the scene from which a last drawing would mislead, as the palm would behind «وما صلبوه» (4:157).
   Everywhere else, and in a story with no drawing at all, such a scene is its plain colour (`plain`), with no place and no time of day.
 - No people, no animals, nothing of the unseen. Each prophet's story has a style of its own.
 - Files: `mobile/assets/prophets/<slug>-<surah>-<ayah>.webp`, 1080×1920, with a calm dark area at the top for the ayah.
