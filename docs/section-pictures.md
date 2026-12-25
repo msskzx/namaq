@@ -6,6 +6,17 @@ Pictures that head the sections of three pages and the cards of the home feed (o
 
 One picture for each kind of section, the same for every person: مناقبه a summit in the first light, صفته still water that reflects what stands over it, حياته one road from morning to night, صلاته a tree, آيات a closed mushaf on its stand, ترجمته an open book. أماكنه has no picture, because its map is one.
 
+The top of the page has a picture for each group (owner, 2026-12-25). A person in several groups takes the first in this table. Everyone else, a person whose place in a group is disputed, and the Prophet ﷺ keep the star. The choice is in `mobile/src/lib/personArt.ts`.
+
+| Picture (`mobile/assets/heads`) | Group | What it shows |
+|---|---|---|
+| caliphs | الخلفاء الراشدون | a road at night with four lit lamps beside it, from «عليكم بسنتي وسنة الخلفاء الراشدين المهديين» (al-Tirmidhi 2676) |
+| the_ten | العشرة المبشرون بالجنة | ten bright stars over a mountain |
+| mothers | أمهات المؤمنين | a curtain, partly open |
+| daughters | بنات النبي ﷺ | a branch with four flowers |
+| naqibs | النقباء | tents lit at night between mountains |
+| sabiqun | السابقون | a house with its door open and lit, in a town before sunrise |
+
 ## مصطلحات البلاغة
 
 One picture for each نوع of al-Itqan: 52 a lantern whose openings are stars, and the stars it throws on the wall, 53 a ship as high as the mountain behind it, 54 a light known through a screen, 55 the one open door in a wall, 56 a short road and a long one to the same door, the long one with trees and water on its way, 57 a sealed letter and a page still being written, 58 one star repeated until it fills an arch.
