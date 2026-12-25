@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, innerHeight, open, shown, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { stories, openContent } from '../phoneContent';
@@ -203,3 +203,42 @@ for (const slug of ['jarir-and-dhu-amr', 'islam-of-dimad']) {
     await expect(page).toHaveURL(new RegExp(`/hadith-sahih\\?(?=.*book=${book})(?=.*n=${n}(&|$))`));
   });
 }
+
+const firstPlays = async (page: Page) => {
+  const frame = await (await page.locator('iframe').first().elementHandle())?.contentFrame();
+  return frame?.evaluate(() => {
+    const film = window as unknown as { total?: number; pausedAt: number };
+    return Boolean(film.total) && !film.pausedAt;
+  });
+};
+
+test.describe('a story told by its speakers on Home (owner, 2026-12-25)', () => {
+  test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('interest-items', JSON.stringify(['sira']))));
+
+  test('plays while its card is in view, stops when it leaves, and «حوار» brings the conversation back in the same place', async ({ page }) => {
+    await open(page, '/');
+    const talk = page.getByRole('button', { name: 'حوار', exact: true }).first();
+    await expect(talk).toBeAttached({ timeout: 20_000 });
+    await talk.evaluate(button => button.scrollIntoView({ block: 'end' }));
+    await expect.poll(() => firstPlays(page), { timeout: 15_000 }).toBe(true);
+    await talk.evaluate(button => button.scrollIntoView({ block: 'start' }));
+    await expect.poll(() => firstPlays(page)).toBe(false);
+    await talk.evaluate(button => button.scrollIntoView({ block: 'center' }));
+    const place = async (button: Locator) => (await button.boundingBox())!.y;
+    const before = await place(talk);
+    await talk.click();
+    const watch = page.getByRole('button', { name: 'شاهد', exact: true }).first();
+    await expect(watch).toBeVisible();
+    await expect.poll(async () => Math.abs(await place(watch) - before)).toBeLessThan(2);
+  });
+
+  test.describe('with Reduce Motion on', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('opens on the conversation', async ({ page }) => {
+      await open(page, '/');
+      await expect(page.getByRole('button', { name: 'شاهد', exact: true }).first()).toBeAttached({ timeout: 20_000 });
+      await expect(page.locator('iframe')).toHaveCount(0);
+    });
+  });
+});

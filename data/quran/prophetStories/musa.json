@@ -288,7 +288,10 @@
       ],
       "explain": [],
       "others": [],
-      "picture": null,
+      "picture": {
+        "words": "تولى إلى الظل",
+        "draws": "a wide tree and the shade under it on open ground, with nobody there. The tree, the ground and the light are imagined"
+      },
       "at": {
         "vol": 2,
         "page": 46
@@ -415,7 +418,10 @@
           "page": 55
         }
       ],
-      "picture": null
+      "picture": {
+        "words": "بالواد المقدس",
+        "draws": "an empty valley between rugged mountains at night. The fire and any light of it are not drawn. The shape of the valley is imagined"
+      }
     },
     {
       "ayah": {
