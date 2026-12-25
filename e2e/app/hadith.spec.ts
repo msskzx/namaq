@@ -1,4 +1,5 @@
 import { hadithDirectory } from '../../shared/hadith/directory';
+import { bookDirectory } from '../../mobile/src/lib/bookDirectory';
 import { termNamed, verseOf } from '../../shared/hadith/bayquniyya';
 import type { Page } from '@playwright/test';
 import { openContent, stories } from '../phoneContent';
@@ -29,8 +30,8 @@ test('the hadith tab lists the Forty, and one opens with its whole printed chain
   await expect(page.getByRole('tab', { name: 'مسلم ٤٧', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'البخاري ٦٠١٨', exact: true }).click();
   // Owner, 2026-12-02: the chain is never cut and not drawn in release 1; the printed isnad stands whole before the words,
-  // with no «الرسم» tab.
-  await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(0);
+  // with no «شاهد» button.
+  await expect(page.getByRole('button', { name: 'شاهد', exact: true })).toHaveCount(0);
   await expect(page.getByText(fortyChain(15, 6018), { exact: false })).toBeVisible();
   // The hadith button tapped on a hadith goes back to the hadith tab's first page (owner, 2026-12-03, as iOS does).
   await tab(page, 'الحديث').click();
@@ -91,7 +92,11 @@ test('a Sahih\'s page finds kitabs and bab headings by a word', async ({ page })
 // A kitab is the list of its babs, each a link to the bab's own page (owner's choice 2026-11-24, sketch hadith-design/sketch5 «أ»).
 test('a kitab lists its babs, and a bab opens on its own page with the next one a tap away', async ({ page }) => {
   await open(page, '/hadith-kitab?book=bukhari&kitab=2');
-  await expect(page.getByRole('heading', { name: 'كِتَابُ الْإِيمَانِ' }).first()).toBeVisible();
+  const printed = page.getByRole('heading', { name: 'كِتَابُ الْإِيمَانِ' }).filter({ visible: true });
+  await expect(printed).toHaveCount(1);
+  // The book prints the basmala before the kitab's title.
+  const top = async (words: typeof printed) => (await words.boundingBox())!.y;
+  expect(await top(page.getByText(bookDirectory().indexes.bukhari.kitabs[1].opening!, { exact: true }).filter({ visible: true }))).toBeLessThan(await top(printed));
   await page.getByRole('link', { name: 'بَابُ أُمُورِ الْإِيمَانِ', exact: true }).click();
   await expect(page).toHaveURL(/bab=2$/);
   await expect(page.getByRole('heading', { name: 'بَابُ أُمُورِ الْإِيمَانِ' }).first()).toBeVisible();
@@ -108,7 +113,7 @@ test('the hadith of Jibril opens its scenes in al-Bukhari and in Muslim', async 
   await expect(page.getByText(unitChain('bukhari-jibril'), { exact: false })).toBeVisible();
   // The scenes are drawn with the speakers' chips.
   await expect(page.getByText('رسول الله ﷺ', { exact: true }).first()).toBeVisible();
-  await page.getByRole('tab', { name: 'النص', exact: true }).click();
+  await page.getByRole('button', { name: 'النص', exact: true }).filter({ visible: true }).first().click();
   await expect(page.getByText('رسول الله ﷺ', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'رجوع' }).last().click();
   await expect(page).toHaveURL(/\/hadith-forty\?n=2/);
@@ -184,12 +189,15 @@ test('a Sahih hadith lists the books al-Nawawi names, its own row marked', async
 test('a Sahih hadith told in a sira story is drawn with its speakers on its own page', async ({ page }) => {
   await open(page, '/hadith-sahih?book=muslim&n=868');
   await expect(page.getByRole('heading', { name: 'صحيح مسلم ٨٦٨' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText('صاحب السرية', { exact: true }).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/الكوكب الوهاج/).filter({ visible: true }).first()).toBeVisible();
-  await page.getByRole('tab', { name: 'النص' }).click();
+  // «النص» stands again after the hadith (owner, 2026-12-25): the text opens from its start, and «حوار» goes back.
+  await page.getByRole('button', { name: 'النص', exact: true }).filter({ visible: true }).last().click();
+  await expect(page.getByRole('heading', { name: 'صحيح مسلم ٨٦٨' })).toBeInViewport();
   await expect(page.getByText('صاحب السرية', { exact: true }).filter({ visible: true })).toHaveCount(0);
   await expect(page.getByText(/الكوكب الوهاج/).filter({ visible: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'حوار', exact: true }).filter({ visible: true }).first().click();
+  await expect(page.getByText('صاحب السرية', { exact: true }).filter({ visible: true }).first()).toBeVisible();
 });
 
 type FilmWord = { text: string; x: number; width: number; y: number; size: number };

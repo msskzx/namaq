@@ -14,6 +14,7 @@ import { type Palette } from '@/lib/theme';
 import { fortyCollection, useRajabChapter, shamelaPage } from '@/lib/hadith';
 import IbnRajab from '@/components/IbnRajab';
 import HadithBooks, { bookPlace, openRecord } from '@/components/HadithBooks';
+import Parted from '@/ui/Parted';
 import Card from '@/ui/Card';
 import { RAJAB_ADDED } from '@/components/FortyCard';
 import { useLinked } from '@/lib/linksOff';
@@ -88,7 +89,7 @@ function BookWording({ records, boxes, head, over, palette }: Wording & { record
 const COMPILED = 'compiled';
 const NUMBERED_TABS = 3;
 
-function Wordings({ entry, head, palette }: { entry: FortyEntry; head: React.ReactNode; palette: Palette }) {
+function Wordings({ entry, head, parted, palette }: { parted: boolean; entry: FortyEntry; head: React.ReactNode; palette: Palette }) {
   const [picked, setPicked] = useState<string>(COMPILED);
   const boxes = recordedIn(entry);
   const books = bookRecords(entry).map(({ book, records }) => ({ book, records, boxes: boxes.filter(box => box.name === COLLECTOR[book]) }));
@@ -101,10 +102,10 @@ function Wordings({ entry, head, palette }: { entry: FortyEntry; head: React.Rea
     <>
       {shown ? <BookWording key={picked} records={shown.records} boxes={shown.boxes} head={head} over={over} palette={palette} /> : <Compiled entry={entry} head={head} over={over} palette={palette} />}
       {elsewhere.length > 0 && (
-        <>
+        <Parted line={parted} gap={14}>
           <Text accessibilityRole="header" style={sectionHead(palette)}>من أخرجه</Text>
           <Card palette={palette} pad={[4, 14]}><HadithBooks boxes={elsewhere} palette={palette} /></Card>
-        </>
+        </Parted>
       )}
     </>
   );
@@ -156,21 +157,23 @@ function Compiled({ entry, head, over, palette }: Wording & { entry: FortyEntry 
   );
 }
 
-export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; palette: Palette; jibril?: React.ReactNode }) {
+export function FortyHadith({ entry, palette, jibril, headed = false }: { headed?: boolean; entry: FortyEntry; palette: Palette; jibril?: React.ReactNode }) {
   const chapter = useRajabChapter(entry.n);
   const head = <ShareHead title={entry.heading} sub={fromCompanion(entry.companion)} palette={palette} />;
   return <>
-    <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, textAlign: 'right' }}>{entry.heading}</Text>
-    <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginTop: -8 }}>{fromCompanion(entry.companion)}</Text>
-    {entry.source && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: -8 }}>{RAJAB_ADDED}</Text>}
-    <Wordings entry={entry} head={head} palette={palette} />
+    {!headed && <>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, textAlign: 'right' }}>{entry.heading}</Text>
+      <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginTop: -8 }}>{fromCompanion(entry.companion)}</Text>
+    </>}
+    {entry.source && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: headed ? 0 : -8 }}>{RAJAB_ADDED}</Text>}
+    <Wordings parted={headed} entry={entry} head={head} palette={palette} />
     {jibril}
-    {entry.grades && <Grades grades={entry.grades} head={head} palette={palette} />}
+    {entry.grades && <Parted line={headed} gap={14}><Grades grades={entry.grades} head={head} palette={palette} /></Parted>}
     {chapter && (
-      <>
+      <Parted line={headed} gap={14}>
         <Text accessibilityRole="header" style={sectionHead(palette)}>من شرح ابن رجب</Text>
         <SharedCard uncapped="home" palette={palette} gap={8} shareHead={head} shareLabel="شارك شرح ابن رجب"><IbnRajab chapter={chapter} palette={palette} /></SharedCard>
-      </>
+      </Parted>
     )}
   </>;
 }

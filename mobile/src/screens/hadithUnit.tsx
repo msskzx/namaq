@@ -1,14 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, Send } from 'lucide-react-native';
-import { STORY_MODES, type StoryMode } from '@shared/hadith';
+import type { StoryMode } from '@shared/hadith';
 import HadithStudio from '@/components/HadithStudio';
 import { unitSharh, unitWords, type UnitReport, type UnitSharh } from '@shared/hadith/reportText';
 import Preserved from '@/ui/Preserved';
 import { Text } from '@/ui/Text';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import Tabs from '@/ui/Tabs';
+import Parted from '@/ui/Parted';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
+import TopBar from '@/ui/TopBar';
+import HadithModes from '@/components/HadithModes';
 import { DrawnReport, ReportChips, scenePictures } from '@/components/HadithScene';
 import { PictureRefs, ShareHead, SharedCard } from '@/ui/CardShare';
 import { CardWithRow } from '@/ui/Card';
@@ -18,8 +21,7 @@ import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import { sourcesOf } from '@/ui/SourceLine';
 import { unitSource } from '@shared/quiz/hadith';
-import { usePalette, type Palette } from '@/lib/theme';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import type { Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
 import { hadithUnits, hadithUnit } from '@/lib/hadith';
@@ -56,17 +58,19 @@ function UnitWords({ unit, report, palette }: UnitReport & { palette: Palette })
 }
 
 export default function HadithUnitScreen() {
-  const palette = usePalette();
-  const onScroll = useShrinkOnScroll();
+  const { palette, onScroll, atHead } = usePicturePage('hadith');
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const bottom = useTabBarSpace();
-  const topSpace = useTopBarSpace();
   const { unit: id = '' } = useLocalSearchParams<{ unit?: string }>();
   const view = hadithUnit(id);
   const [mode, setMode] = useState<StoryMode>('drawing');
   const hadith = useMemo(() => view?.reports.filter(report => report.voice !== 'AUTHOR') ?? [], [view]);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
-  if (!view) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
+  if (!view) return <PicturePage palette={palette} atHead={false}><TopBar back={back} /></PicturePage>;
   const isSharh = view.explains.length > 0;
+  const drawnReports = isSharh ? 0 : hadith.filter(report => report.scenes.length > 0).length;
+  const toMode = (to: StoryMode) => { setMode(to); scroll.current?.scrollTo({ y: 0, animated: false }); };
+  const modes = drawnReports === 1 && mode !== 'studio' && <><HadithModes mode={mode} onMode={toMode} /><View style={{ flex: 1 }} /></>;
   const sharh = unitSharh(view, unit => hadithUnit(unit)?.book);
   const remarks = view.reports.filter(report => report.voice === 'AUTHOR');
   const open = (unit: string) => goTo({ pathname: '/hadith-unit', params: { unit } });
@@ -81,14 +85,12 @@ export default function HadithUnitScreen() {
     foot: <PictureRefs sources={source} palette={palette} />,
   }) })} />;
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, textAlign: 'right' }}>{view.book}</Text>
+      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 14 }}>
+        <PageHead art="hadith" title={view.book} palette={palette} />
         {view.kitab ? <Text style={{ color: palette.muted, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{view.kitab}، {view.bab}</Text> : null}
-        {!isSharh && hadith.some(report => report.scenes.length > 0) && (
-          <Tabs label="طريقة العرض" options={STORY_MODES} value={mode} onChange={setMode} palette={palette} fill />
-        )}
+        {drawnReports > 0 && <HadithModes mode={mode} onMode={setMode} />}
         {!isSharh && hadith.map(report => {
           const drawing = mode !== 'text' && report.scenes.length > 0;
           const scene = reportSceneItem(hadithUnits(), view.id, report.id);
@@ -98,45 +100,45 @@ export default function HadithUnitScreen() {
             <View key={report.id} style={{ gap: 10 }}>
               {drawing ? <ReportChips report={{ unit: view, report }} palette={palette} /> : null}
               {drawing
-                ? <CardWithRow uncapped="home" palette={palette} gap={10} row={<>{saves && <SaveButton saves={saves} />}{sharePaged(report)}</>} source={source}>{words}</CardWithRow>
-                : <SharedCard uncapped="home" palette={palette} gap={10} source={source} shareHead={head} shareLabel="شارك الحديث" saves={saves}>{words}</SharedCard>}
+                ? <CardWithRow uncapped="home" palette={palette} gap={10} row={<>{modes}{saves && <SaveButton saves={saves} />}{sharePaged(report)}</>} source={source}>{words}</CardWithRow>
+                : <SharedCard uncapped="home" palette={palette} gap={10} row={report.scenes.length > 0 ? modes : undefined} source={source} shareHead={head} shareLabel="شارك الحديث" saves={saves}>{words}</SharedCard>}
             </View>
           );
         })}
         {!isSharh && remarks.map(report => (
-          <Section key={report.id} uncapped="home" title="تعليق المصنف" palette={palette} source={source} share={share}>
+          <Parted key={report.id}><Section uncapped="home" title="تعليق المصنف" palette={palette} source={source} share={share}>
             <UnitWords unit={view} report={report} palette={palette} />
-          </Section>
+          </Section></Parted>
         ))}
-        {sharh.reader.length > 0 && <Section uncapped="home" title="نص الكتاب كما طُبع" palette={palette} source={source}><Pages pages={sharh.reader} palette={palette} /></Section>}
+        {sharh.reader.length > 0 && <Parted><Section uncapped="home" title="نص الكتاب كما طُبع" palette={palette} source={source}><Pages pages={sharh.reader} palette={palette} /></Section></Parted>}
         {sharh.notes.length > 0 && (
-          <Section uncapped="home" title="ما يقوله الشارح عن هذا الحديث" palette={palette} source={source} share={share}>
+          <Parted><Section uncapped="home" title="ما يقوله الشارح عن هذا الحديث" palette={palette} source={source} share={share}>
             {sharh.notes.map((note, i) => (
               <View key={i}>
                 <Preserved passage={note.words} quran={palette.quote} style={body(palette)} />
                 {note.narrator ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>التعليق على الراوي: <Preserved passage={note.narrator} quran={palette.quote} selectable={false} /></Text> : null}
               </View>
             ))}
-          </Section>
+          </Section></Parted>
         )}
         {sharh.explains.map(item => (
-          <Section key={item.unit} title="الحديث الذي يشرحه" palette={palette} source={source} lead={read(item.unit, 'اقرأ الحديث')} share={share} press={{ onPress: () => open(item.unit), hint: 'يقرأ الحديث' }}>
+          <Parted key={item.unit}><Section title="الحديث الذي يشرحه" palette={palette} source={source} lead={read(item.unit, 'اقرأ الحديث')} share={share} press={{ onPress: () => open(item.unit), hint: 'يقرأ الحديث' }}>
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>هذا النص شرحٌ لحديث في {item.book}، ويحدده بما طُبع في أوله:</Text>
             <Preserved passage={item.basis} quran={palette.quote} selectable={false} style={body(palette)} />
-          </Section>
+          </Section></Parted>
         ))}
         {sharh.sameEvent.map(item => (
-          <Section key={item.unit} title={`الواقعة نفسها في ${item.book}`} palette={palette} lead={read(item.unit, `اقرأ الحديث في ${item.book}`)} press={{ onPress: () => open(item.unit), hint: `يقرأ الحديث في ${item.book}` }}>
+          <Parted key={item.unit}><Section title={`الواقعة نفسها في ${item.book}`} palette={palette} lead={read(item.unit, `اقرأ الحديث في ${item.book}`)} press={{ onPress: () => open(item.unit), hint: `يقرأ الحديث في ${item.book}` }}>
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>حسب {item.source}:</Text>
             <Preserved passage={item.basis} quran={palette.quote} selectable={false} style={body(palette)} />
-          </Section>
+          </Section></Parted>
         ))}
         {sharh.explainedBy.map(item => (
-          <Section key={item.unit} title="ما قاله ابن حجر عن هذا الحديث" palette={palette} lead={read(item.unit, 'اقرأ صفحات الشرح')} press={{ onPress: () => open(item.unit), hint: 'يقرأ صفحات الشرح' }}>
+          <Parted key={item.unit}><Section title="ما قاله ابن حجر عن هذا الحديث" palette={palette} lead={read(item.unit, 'اقرأ صفحات الشرح')} press={{ onPress: () => open(item.unit), hint: 'يقرأ صفحات الشرح' }}>
             {item.texts.map((text, i) => <Preserved key={i} passage={text} quran={palette.quote} selectable={false} style={body(palette)} />)}
-          </Section>
+          </Section></Parted>
         ))}
       </ScrollView>
-    </View>
+    </PicturePage>
   );
 }
