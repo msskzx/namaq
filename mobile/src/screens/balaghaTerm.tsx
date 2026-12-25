@@ -1,5 +1,5 @@
 import { useMemo, useRef, type ComponentRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Text } from '@/ui/Text';
 import PageHead from '@/ui/PageHead';
@@ -20,7 +20,7 @@ export default function BalaghaTermScreen() {
   const { name = '' } = useLocalSearchParams<{ name?: string }>();
   const term = balaghaTermNamed(name);
   const examples = useMemo(() => (term ? balaghaExamples(term) : []), [term]);
-  if (!term) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
+  if (!term) return <PicturePage palette={palette} atHead={false}><TopBar back={back} /></PicturePage>;
   const head = <ShareHead title={plainName(term.name)} sub={`${itqanChapter(term.kind)} · الإتقان للسيوطي`} palette={palette} />;
   return (
     <PicturePage palette={palette} atHead={atHead}>

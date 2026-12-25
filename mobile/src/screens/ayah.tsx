@@ -7,7 +7,7 @@ import { CopyWords } from '@/ui/copySlot';
 import { setCompact } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import PageHead from '@/ui/PageHead';
-import PicturePage, { usePicturePage } from '@/ui/PicturePage';
+import PicturePage, { usePageScroll, usePicturePage } from '@/ui/PicturePage';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Pager, { HoldPagerWhileTouched } from '@/ui/Pager';
 import { AYAH_INDEX, AYAH_ORDER } from '@/lib/ayahOrder';
@@ -81,7 +81,7 @@ type Icon = React.ComponentProps<typeof PostHead>['Icon'];
 export default function AyahScreen() {
   const params = useLocalSearchParams<{ key?: string; at?: string; word?: string; scholar?: string }>();
   const key = params.key ?? '1:1';
-  const { palette, scrollOf, atHead } = usePicturePage('mushaf', key);
+  const { palette, pages, atHead } = usePicturePage('mushaf', key);
   const [noting, setNoting] = useState<string | null>(null);
   const [topic, setTopic] = useState<TopicOpen | null>(null);
   return (
@@ -90,7 +90,7 @@ export default function AyahScreen() {
       <Pager data={AYAH_ORDER} index={AYAH_INDEX.get(key) ?? 0} keyOf={each => each}
         onIndex={i => router.setParams({ key: AYAH_ORDER[i], at: undefined, word: undefined, scholar: undefined })}
         renderPage={ayah => (
-          <AyahPage ayah={ayah} at={ayah === key ? params.at : undefined} word={ayah === key ? params.word : undefined} scholar={ayah === key && isOathScholar(params.scholar) ? params.scholar : undefined} palette={palette} scrollOf={scrollOf} onNote={setNoting} onTopic={setTopic} />
+          <AyahPage ayah={ayah} at={ayah === key ? params.at : undefined} word={ayah === key ? params.word : undefined} scholar={ayah === key && isOathScholar(params.scholar) ? params.scholar : undefined} palette={palette} pages={pages} onNote={setNoting} onTopic={setTopic} />
         )} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
       <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, from, to) => openMushaf(`${s}:${from}`, undefined, `${s}:${to}`)} palette={palette} />
@@ -98,9 +98,9 @@ export default function AyahScreen() {
   );
 }
 
-const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, scholar, palette, scrollOf, onNote, onTopic }: { ayah: string; at?: string; word?: string; scholar?: OathScholar; palette: Palette; scrollOf: ReturnType<typeof usePicturePage>['scrollOf'];
+const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, scholar, palette, pages, onNote, onTopic }: { ayah: string; at?: string; word?: string; scholar?: OathScholar; palette: Palette; pages: ReturnType<typeof usePicturePage>['pages'];
   onNote: (ayah: string) => void; onTopic: (open: TopicOpen) => void }) {
-  const onScroll = useMemo(() => scrollOf(key), [scrollOf, key]);
+  const onScroll = usePageScroll(pages, key);
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
   const [surah, number] = key.split(':').map(Number);
