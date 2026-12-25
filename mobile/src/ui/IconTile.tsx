@@ -17,7 +17,7 @@ export default function IconTile({ label, Icon, onPress, palette, wide = false, 
   line?: string;
 }) {
   if (wide) return (
-    <Card palette={palette} onPress={onPress} accessibilityRole="link" accessibilityLabel={line ? undefined : label}
+    <Card tile palette={palette} onPress={onPress} accessibilityRole="link" accessibilityLabel={line ? undefined : label}
       style={{ width: '100%', minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
       <Icon size={30} color={palette.ink} strokeWidth={1.75} />
       <View style={{ flex: 1, gap: 2 }}>
@@ -27,7 +27,7 @@ export default function IconTile({ label, Icon, onPress, palette, wide = false, 
     </Card>
   );
   return (
-    <Card palette={palette} gap={third ? 6 : 10} onPress={onPress} accessibilityRole="link" accessibilityLabel={line ? undefined : label}
+    <Card tile palette={palette} gap={third ? 6 : 10} onPress={onPress} accessibilityRole="link" accessibilityLabel={line ? undefined : label}
       style={{ ...(cell ? { flexGrow: 1 } : third ? TILE_THIRD : TILE_CELL), ...(line ? { minHeight: 132 } : { height: third ? 92 : 112 }), alignItems: 'center', justifyContent: 'center', ...(third ? { paddingHorizontal: 4 } : {}) }}>
       <Icon size={third ? 26 : 30} color={palette.ink} strokeWidth={1.75} />
       <View style={{ gap: 2 }}>

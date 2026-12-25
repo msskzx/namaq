@@ -212,7 +212,7 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   share the Quran only: the recall card its ayah's lines (never what is hidden or whether you remembered), «تابع القراءة»
   its page under the surah's name (not where you stopped). The prayer card shares nothing. A long card shares whole as
   one tall picture.
-- On home a card is one colour from its picture down to the next picture, with no frame (owner, 2026-12-24). The 30 pairs of
+- On home a card is one colour from its picture down to the next picture, with no frame (owner, 2026-12-24). The pairs of
   colours are `PICTURE_GROUND` in `mobile/src/lib/palette.ts`, and `usePictured` gives a card its palette.
   «تابع القراءة» shows three lines from the page where you stopped.
 - The chips over the feed: «لك» and each interest picked; a tap shows that interest's cards alone.

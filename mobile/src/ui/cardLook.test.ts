@@ -37,3 +37,12 @@ describe('a faded card', () => {
     expect(look.borderStyle).toBeUndefined();
   });
 });
+
+describe('a card on a page with the colour of its picture (owner 2026-12-25)', () => {
+  it('loses its frame, and keeps every outline that says something', () => {
+    expect(cardLook(light, { ...plain, open: true })).not.toHaveProperty('borderWidth');
+    for (const said of [{ picked: true }, { outline: light.green }, { dashed: true }, { faded: true }, { spine: true }]) {
+      expect(cardLook(light, { ...plain, ...said, open: true })).toEqual(cardLook(light, { ...plain, ...said }));
+    }
+  });
+});
