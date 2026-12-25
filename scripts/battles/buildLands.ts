@@ -5,6 +5,7 @@ import { pinnedJson } from '../inputs/pinned';
 import { loadStorePage, pageAnchors } from '../../src/lib/history/sourceStore';
 import { readYear, readYearHeading } from '../../src/lib/model/dateReader';
 import { siyar } from '../../mobile/src/lib/graph/historyCites';
+import { siyarPieces } from '../../shared/siyarCites';
 import { sourceById } from '../../shared/sources';
 import type { AppCite } from '../../shared/battles/battle';
 import { STATE_IDS, type AppLands } from '../../shared/battles/states';
@@ -14,8 +15,10 @@ import { num } from '../../shared/quran/arabicNumber';
 const FILE = 'data/entities/lands.json';
 const SIYAR = 'siyar-alam-al-nubala-risalah';
 
+const ANCHOR = z.string().regex(/^\d\/\d+-p\d+$/);
+
 const cite = z.discriminatedUnion('book', [
-  z.object({ book: z.literal('siyar'), at: z.string().regex(/^\d\/\d+-p\d+$/), text: z.string().min(1), under: z.string().optional() }).strict(),
+  z.object({ book: z.literal('siyar'), at: ANCHOR, to: ANCHOR.optional(), text: z.string().min(1), under: z.string().optional() }).strict(),
   z.object({ book: z.literal('futuh-misr'), page: z.number().int(), shamela: z.number().int(), text: z.string().min(1) }).strict(),
   z.object({ book: z.literal('spruner-menke') }).strict(),
 ]);
@@ -45,8 +48,15 @@ function refOf(from: Cite): AppCite {
   }
   if (from.book === 'siyar') {
     const { volume, page, text } = paragraph(from.at);
-    if (!text.includes(from.text)) throw Error(`${from.at} does not say «${from.text}»`);
-    return siyar(volume, page, from.text);
+    const end = from.to ? paragraph(from.to) : undefined;
+    const said = end ? `${text} ${end.text}` : text;
+    let read = 0;
+    for (const piece of siyarPieces(from.text)) {
+      const at = said.indexOf(piece, read);
+      if (at < 0) throw Error(`${from.at} does not say «${piece}»`);
+      read = at + piece.length;
+    }
+    return siyar(volume, page, from.text, end?.page);
   }
   const { pages } = pinnedJson<{ pages: { text: string; page: number }[] }>('turath-11404');
   const printed = pages[from.shamela - 1];
@@ -57,7 +67,7 @@ function refOf(from: Cite): AppCite {
 
 function datedRef(year: number, from: Cite): AppCite {
   if (from.book !== 'siyar') throw Error(`the year ${year} needs a page of the Siyar`);
-  const said = from.under ? readYearHeading(paragraph(from.under).text.split(':')[0]) : readYear(from.text);
+  const said = from.under ? readYearHeading(paragraph(from.under).text.split(':')[0]) : readYear(siyarPieces(from.text).at(-1)!);
   if (said !== year) throw Error(`${from.at} gives the year ${said}, not ${year}`);
   return refOf(from);
 }

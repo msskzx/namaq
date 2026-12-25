@@ -3,7 +3,7 @@ import { Keyboard, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { useIsFocused, useLocalSearchParams, usePreventZoomTransitionDismissal } from 'expo-router';
-import { atlasStops, atStop, battlesAt, stopBattles, rulerMarks, screenBox, stopPins, type AtlasStop } from '@shared/battles/atlas';
+import { atlasStops, atStop, battlesAt, stopBattles, rulerMarks, screenBox, stopPins, yearBox, type AtlasStop } from '@shared/battles/atlas';
 import { battleKind, kindBesideName, yearTitle } from '@shared/battles/timeline';
 import { courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
 import { centreView, homeView, worldOf, zoomApart, type LonLat } from '@shared/battles/map';
@@ -64,6 +64,7 @@ const CARDS = 200;
 const CARD_PEEK = 30;
 const NOTE = 84;
 const YEAR_ROOM = 1.1;
+const LEAST_BAND = 140;
 const ANATOLIA: LonLat = [33.4, 39.6];
 const MOST_ZOOM = 8;
 const NEAR_SPAN = 9.5;
@@ -200,9 +201,15 @@ export default function AtlasScreen() {
   const searching = query.trim() !== '' || listing;
   const cardsTop = size.height - tabBar - CARDS;
   const forYear = year !== undefined;
-  const band = wide ? { top: barsEnd, bottom: size.height - insets.bottom - PIN_ROOM } : { top: panelEnd + GAP, bottom: cardsTop - GAP - PIN_ROOM - (forYear ? NOTE + GAP : 0) };
-  const framed = useMemo(() => (mapW > 0 && band.bottom > band.top ? screenBox([...chosen.flatMap(place => (place.at ? [place.at] : [])), ...(forYear ? [ANATOLIA] : [])], { width: mapW, height: size.height, top: band.top, bottom: band.bottom }, forYear ? YEAR_ROOM : undefined) : undefined),
-    [chosen, forYear, mapW, size.height, band.top, band.bottom]);
+  const yearLit = useMemo(() => (year === undefined ? undefined : stopPins(BATTLES, year).filter(pin => pin.look === 'lit').map(pin => pin.at)), [year]);
+  const tight = !wide && !!yearLit?.length && cardsTop - NOTE - panelEnd - GAP * 2 < LEAST_BAND;
+  const band = wide ? { top: barsEnd, bottom: size.height - insets.bottom - PIN_ROOM } : { top: panelEnd + GAP, bottom: cardsTop - GAP - (forYear && !tight ? NOTE : PIN_ROOM) };
+  const framed = useMemo(() => {
+    if (!mapW || band.bottom <= band.top) return undefined;
+    const screen = { width: mapW, height: size.height, top: band.top, bottom: band.bottom };
+    const points = chosen.flatMap(place => (place.at ? [place.at] : []));
+    return yearLit ? yearBox([...points, ANATOLIA], yearLit, screen, YEAR_ROOM, PIN_ROOM) : screenBox(points, screen);
+  }, [chosen, yearLit, mapW, size.height, band.top, band.bottom]);
   const pageTop = useTopBarSpace();
   const head = pageTop + Math.round(mapW * FEED_MAP_ASPECT);
   const peek = opening ? Math.min(opening, MOST_OPENING) + PAGE_GUTTER + GAP + tabBar : 0;
@@ -359,13 +366,14 @@ export default function AtlasScreen() {
         <View style={{ flex: 1, minWidth: 0 }}><YearRuler marks={marks} picked={stop} onPick={pickStop} titled palette={palette} /></View>
         <IconButton Icon={Layers} name="الطبقات" onPress={() => setKeyOpen(open => !open)} expanded={keyOpen} on={keyOpen} />
       </View>
+      {keyOpen && noted !== undefined && tight && <YearNote year={noted} palette={palette} />}
       {keyOpen && layers}
       {unplaced ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text> : null}
     </>
   );
   const near = useNearCities(pins);
   const cities = choice ? near : NONE;
-  const labelRoom = pageOpen ? { top: pageTop, bottom: head } : bare ? { top: insets.top + 52, bottom: size.height - insets.bottom } : risen ? { top: band.top, bottom: size.height - peek } : wide ? band : cards ? { top: band.top, bottom: band.bottom + PIN_ROOM - GAP } : { top: band.top, bottom: size.height - tabBar - PIN_ROOM };
+  const labelRoom = pageOpen ? { top: pageTop, bottom: head } : bare ? { top: insets.top + 52, bottom: size.height - insets.bottom } : risen ? { top: band.top, bottom: size.height - peek } : wide ? band : cards ? { top: band.top, bottom: band.bottom + PIN_ROOM } : { top: band.top, bottom: size.height - tabBar - PIN_ROOM };
   const settled = pageOpen && pageView ? pageView : view ?? home;
   const mapMarks = useMemo(() => (world && settled ? placeMarks({ places: pins, cities, world, view: settled, width: mapW, height: size.height, room: labelRoom, dots: !choice }) : []),
     [world, settled, pins, cities, choice, mapW, size.height, labelRoom.top, labelRoom.bottom]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -414,7 +422,7 @@ export default function AtlasScreen() {
           )}
           {byBattles && battles.length > 0 && <Pager key={String(stop)} peek={battles.length > 1 ? CARD_PEEK : 0} data={battles} index={Math.min(at, battles.length - 1)} onIndex={setAt} keyOf={battle => battle.slug}
             renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} peeks={battles.length > 1} dated={stop === 'all'} onTall={now => setTall(was => (was[battle.slug] === now ? was : { ...was, [battle.slug]: now }))} palette={palette} />} />}
-          {noted !== undefined && <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, bottom: current ? (tall[current.slug] ?? CARDS - GAP) + GAP : 0 }}>
+          {noted !== undefined && !tight && <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, bottom: current ? (tall[current.slug] ?? CARDS - GAP) + GAP : 0 }}>
             <GlassBar label="العهد" plain panel><YearNote year={noted} palette={palette} /></GlassBar>
           </View>}
         </Animated.View>

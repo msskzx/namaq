@@ -90,6 +90,26 @@ test('a picked year draws the borders of its states above the card, with their s
   await expect(page.getByText('الشام ومصر والعراق وبلاد فارس للمسلمين')).toBeVisible();
 });
 
+// Review of PR 2018: on a phone with a notch the two lines covered the pin of the open card. Year 8 reaches from Mu'tah to al-Ta'if.
+for (const [width, height, top, bottom] of [[375, 667, 20, 0], [393, 852, 62, 34], [440, 956, 62, 34]]) test(`every lit pin of a year is named and stands clear between the ruler and what lies over the map, on ${width} by ${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  const client = await page.context().newCDPSession(page);
+  await client.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom } });
+  await open(page, '/atlas?year=8');
+  const card = page.getByRole('button', { name: /^غزوة الطائف/ });
+  await expect(card).toBeVisible();
+  const note = page.getByText('في حياة رسول الله ﷺ');
+  const over = (await ((await note.count()) ? note : card).boundingBox())!;
+  const ruler = (await pickedStop(page, 'السنة ٨').boundingBox())!;
+  const lit = page.getByRole('img', { name: /^خريطة: / }).locator('circle[fill-opacity]');
+  await expect.poll(async () => {
+    const pins = await lit.evaluateAll(dots => dots.map(dot => dot.nextElementSibling!.getBoundingClientRect()).map(({ top: from, bottom: to }) => [from, to]));
+    return pins.length > 1 && pins.every(([from, to]) => from >= ruler.y + ruler.height && to <= over.y);
+  }).toBe(true);
+  await open(page, '/atlas?year=15');
+  for (const name of ['القادسية', 'اليرموك']) await expect(page.getByRole('img', { name: /^خريطة: / }).locator('text', { hasText: name }).first()).toBeAttached();
+});
+
 // Owner, 2026-12-25 (clip /mnt/project-files/map-opening/a2-page-peeks-dark.mp4): the top of the place's page peeks from the
 // bottom of the map and follows the finger until it is the page; the map above it, tapped, is the way back.
 test('a place rises from the map into its page by a tap or a pull, and goes back down the same ways', async ({ page }) => {

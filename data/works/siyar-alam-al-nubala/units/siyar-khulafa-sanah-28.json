@@ -50,6 +50,30 @@
       "page": "174",
       "layer": "MAIN",
       "exact": "في أولها غزوة قبرس"
+    },
+    {
+      "id": "tabari_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "174",
+      "layer": "MAIN",
+      "exact": "وقال أبو جعفر الطبري: غزا معاوية قبرس فصالح أهلها على الجزية."
+    },
+    {
+      "id": "tabari_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "174",
+      "layer": "MAIN",
+      "exact": "وقال أبو جعفر الطبري"
+    },
+    {
+      "id": "tabari_fath_cyprus",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "174",
+      "layer": "MAIN",
+      "exact": "غزا معاوية قبرس"
     }
   ],
   "reports": [
@@ -76,6 +100,19 @@
         "mention": "m_cyprus_by"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_tabari",
+      "unit": "siyar-khulafa-sanah-28",
+      "ordinal": 3,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "tabari_frame"
+      ],
+      "origin": {
+        "mention": "m_tabari_by"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -94,6 +131,14 @@
         "cyprus_text"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_tabari",
+      "report": "r_tabari",
+      "spans": [
+        "tabari_text"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -110,6 +155,20 @@
       "exact": "غزوة قبرس",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_tabari_by",
+      "parent": "tabari_frame",
+      "exact": "أبو جعفر الطبري",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_tabari_fath_cyprus",
+      "parent": "tabari_fath_cyprus",
+      "exact": "قبرس",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -120,6 +179,18 @@
       "basis": [
         {
           "span": "cyprus_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_tabari_fath_cyprus",
+      "mention": "m_tabari_fath_cyprus",
+      "event": "fath-cyprus",
+      "basis": [
+        {
+          "span": "tabari_text",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -141,6 +212,23 @@
       "restsOn": [
         "st_heading",
         "st_cyprus"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "a_tabari_fath_cyprus_year",
+      "subject": "m_tabari_fath_cyprus",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 28,
+        "spans": [
+          "tabari_text"
+        ],
+        "yearFrom": "heading"
+      },
+      "restsOn": [
+        "st_heading",
+        "st_tabari"
       ],
       "status": "DISPUTED"
     }
