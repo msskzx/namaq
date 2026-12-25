@@ -634,6 +634,12 @@ resume.
 Each difference is settled from the print once data work resumes; until then
 nothing in the text changes.
 
+## The text of «لباب النقول»
+
+The corrections to the turath.io copy are records in `data/books/lubab-al-nuqul/text-decisions.json`,
+read and applied by `scripts/books/lubab.ts`. See
+[the edition we read](data-pass/lubab-al-nuqul-edition.md#the-corrected-copy).
+
 ## The Quran reader
 
 The Quran module supplies the 1441 Madinah page words to trees, the matrix, comparison,
