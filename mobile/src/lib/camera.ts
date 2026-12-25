@@ -45,6 +45,12 @@ export function coverCamera(camera: Camera, content: Size, view: Size, most: num
   return clampCamera(s === camera.s ? camera : scaleAbout(camera, s, fx, fy), content, view);
 }
 
+export function mixCamera(from: Camera, to: Camera, at: number): Camera {
+  'worklet';
+  const mix = (a: number, b: number) => a + (b - a) * at;
+  return { s: mix(from.s, to.s), x: mix(from.x, to.x), y: mix(from.y, to.y) };
+}
+
 export type Fingers = { count: number; scale: number; x: number; y: number };
 
 export function pinchCamera(camera: Camera, was: Fingers, now: Fingers): Camera {

@@ -6,11 +6,12 @@
 flowchart RL
   me["صفحة الموضع"]
   style me stroke-width:3px
-  me -- "…" --> out0["الترجمة"]
-  me -- "كل قصص ‹›" --> out1["القصة"]
-  me -- "كل قصص ‹›" --> out2["باب من قصص السيرة"]
-  me -- "كل من استشهد في ‹›" --> out3["الغزوة"]
-  me -- "…" --> out4["صفحة الآية"]
+  me -- "كل قصص ‹›" --> out0["القصة"]
+  me -- "كل قصص ‹›" --> out1["باب من قصص السيرة"]
+  me -- "كل من استشهد في ‹›" --> out2["الغزوة"]
+  me -- "…" --> out3["صفحة الآية"]
+  me -- "…" --> out4["الترجمة"]
+  me -- "…" --> out5["الغزوات والمعارك"]
 ```
 
 ## Ways in
@@ -30,15 +31,16 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
+| `BattleParts` | (onPress) | [القصة](story.md) | [components/battles/PlaceBody.tsx:53](../../mobile/src/components/battles/PlaceBody.tsx#L53) |
+|  | كل قصص ‹› | [القصة](story.md) | [components/battles/PlaceBody.tsx:58](../../mobile/src/components/battles/PlaceBody.tsx#L58) |
+|  | كل قصص ‹› | [باب من قصص السيرة](story-chapter.md) | [components/battles/PlaceBody.tsx:58](../../mobile/src/components/battles/PlaceBody.tsx#L58) |
+|  | كل من استشهد في ‹› | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:64](../../mobile/src/components/battles/PlaceBody.tsx#L64) |
+| `AyatHereCard` | (onPress) | [صفحة الآية](ayah.md) | [components/battles/PlaceBody.tsx:74](../../mobile/src/components/battles/PlaceBody.tsx#L74) |
+| `PlaceBody` | (onPress) | [الترجمة](person.md) | [components/battles/PlaceBody.tsx:115](../../mobile/src/components/battles/PlaceBody.tsx#L115) |
+|  | (way) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:131](../../mobile/src/components/battles/PlaceBody.tsx#L131) |
+|  | (onPress) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:137](../../mobile/src/components/battles/PlaceBody.tsx#L137) |
 | `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:34](../../mobile/src/components/tarajim/PersonCards.tsx#L34) |
-| `BattleParts` | (onPress) | [القصة](story.md) | [screens/place.tsx:58](../../mobile/src/screens/place.tsx#L58) |
-|  | كل قصص ‹› | [القصة](story.md) | [screens/place.tsx:63](../../mobile/src/screens/place.tsx#L63) |
-|  | كل قصص ‹› | [باب من قصص السيرة](story-chapter.md) | [screens/place.tsx:63](../../mobile/src/screens/place.tsx#L63) |
-|  | كل من استشهد في ‹› | [الغزوة](battle.md) | [screens/place.tsx:69](../../mobile/src/screens/place.tsx#L69) |
-| `AyatHereCard` | (onPress) | [صفحة الآية](ayah.md) | [screens/place.tsx:79](../../mobile/src/screens/place.tsx#L79) |
-| `PlaceScreen` | (onPress) | [الترجمة](person.md) | [screens/place.tsx:129](../../mobile/src/screens/place.tsx#L129) |
-|  | (way) | [الغزوة](battle.md) | [screens/place.tsx:145](../../mobile/src/screens/place.tsx#L145) |
-|  | (onPress) | [الغزوة](battle.md) | [screens/place.tsx:151](../../mobile/src/screens/place.tsx#L151) |
+| `PlaceScreen` | ‹› على الخريطة | [الغزوات والمعارك](atlas.md) | [screens/place.tsx:28](../../mobile/src/screens/place.tsx#L28) |
 
 ## Sheets
 

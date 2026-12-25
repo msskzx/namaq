@@ -8,7 +8,7 @@ import { compareVerdicts, keptPair, verdictFor } from '@/lib/quran/curation/comp
 import { encodeAyat, type CardSide, type MarkKind, type PairCard, type SurahPair } from '@shared/quran/cardCodec';
 import links from '@/lib/quran/curation/compareLinks.json';
 import type {Group} from '@shared/quran/mutashabih/types';
-export function cardBuilder(treeData:{ayat:BranchAyah[]},groups:Group[],pairs:SimilarAyahPair[]){
+export function cardBuilder(treeData:{ayat:BranchAyah[]},groups:Group[],pairs:SimilarAyahPair[],hiddenTrees:Set<string>=new Set()){
   const words = new Map((treeData.ayat as { key: string; words: string[] }[]).map(ayah => [ayah.key, ayah.words]));
   const corpusAyat = new Map((treeData.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah]));
   /** `remove` lists engine links `[a word, b word]` that a reader judged wrong for this pair. */
@@ -254,7 +254,7 @@ export function cardBuilder(treeData:{ayat:BranchAyah[]},groups:Group[],pairs:Si
     const links = new Map<string, number>();
     // A single pair a reader left out shows only in review (`x`); range and one-to-many cards hold kept pairs only.
     const hidden = !card.book && !card.pairs && !compareVerdicts[card.id]?.keep;
-    const base = { p: card.pairs?.map(pair => pair.id) ?? [card.id], ...(card.group ? { g: card.group } : {}), ...(card.book ? { k: card.book, a: card.sides.map(cardSide => cardSide.ayat.map(item => item.number)) } : {}), ...(card.span ? { s: card.span } : {}), ...(hidden ? { x: 1 } : {}) };
+    const base = { p: card.pairs?.map(pair => pair.id) ?? [card.id], ...(card.group && !hiddenTrees.has(card.group) ? { g: card.group } : {}), ...(card.book ? { k: card.book, a: card.sides.map(cardSide => cardSide.ayat.map(item => item.number)) } : {}), ...(card.span ? { s: card.span } : {}), ...(hidden ? { x: 1 } : {}) };
     if (card.many) return { ...base, n: card.many.side, o: card.many.options.map(option => [encodeAyat([option.shared], links), encodeAyat([option.ayah], links)]) };
     return { ...base, m: card.sides.map(side => encodeAyat(side.ayat, links)) };
   }
