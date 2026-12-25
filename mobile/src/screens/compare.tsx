@@ -10,6 +10,7 @@ import { savedAs } from '@shared/compareBookmarks';
 import { num } from '@shared/quran/arabicNumber';
 import TabHint from '@/components/TabHint';
 import BarPicker from '@/ui/BarPicker';
+import PicturePage from '@/ui/PicturePage';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import HelpSheet from '@/components/HelpSheet';
@@ -19,7 +20,7 @@ import CompareSheet from '@/components/CompareSheet';
 import { cardsFor, filteredPairs, landingIndex, pairTitle, visitKey, visitsOf, type PairFilter } from '@/lib/compare';
 import { isBoolean, isNumberIn, isRecord, readJson, writeJson } from '@/lib/storage';
 import { useIntent } from '@/lib/intent';
-import { usePalette } from '@/lib/theme';
+import { onPicture, usePalette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
 const PLACE = 'compare-place';
@@ -33,7 +34,7 @@ const isScope = (value: unknown): value is CompareScope => isRecord(value) && (
 const isFilter = (value: unknown): value is PairFilter => isRecord(value) && (value.scope === undefined || isScope(value.scope)) && (value.savedOnly === undefined || isBoolean(value.savedOnly));
 
 export default function CompareScreen() {
-  const palette = usePalette();
+  const palette = onPicture(usePalette(), 'compare');
   const bottom = useTabBarSpace();
   const [help, setHelp] = useState(false);
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
@@ -88,7 +89,7 @@ export default function CompareScreen() {
   const savedIds = useCallback((id: string) => savedAs(id, bookmarks).length > 0, [bookmarks]);
   const count = visit ? (filter.savedOnly ? cardsFor(visit.lead, visit.other).filter(card => savedIds(card.id)).length : cardsFor(visit.lead, visit.other).length) : 0;
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={false}>
       <TopBar hub center help={() => setHelp(true)}>
         <BarPicker Icon={ArrowLeftRight} text={visit ? pairTitle(visit.lead, visit.other) : 'اختر سورتين'} count={num(count)}
           label={`اختر سورتين: ${visit ? pairTitle(visit.lead, visit.other) : ''}`} onPress={() => setSheet(true)} />
@@ -100,7 +101,7 @@ export default function CompareScreen() {
         lead={visit?.lead ?? 0} other={visit?.other ?? 0} onPick={pick} palette={palette} />
       <HelpSheet topic={help ? 'compare' : null} onClose={() => setHelp(false)} palette={palette} />
       <TabHint id="compare" palette={palette} />
-    </View>
+    </PicturePage>
   );
 }
 

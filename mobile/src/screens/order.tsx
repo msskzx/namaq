@@ -6,10 +6,10 @@ import { searchSurahs, westernDigits } from '@shared/quran/surahSearch';
 import Empty from '@/ui/Empty';
 import { ORDER_JUZ, orderInJuz, toggledJuz } from '@shared/quran/surahOrder';
 import HelpSheet from '@/components/HelpSheet';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
+import TopBar from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { useShrinkOnScroll } from '@/lib/chrome';
-import { usePalette } from '@/lib/theme';
 import Chip from '@/ui/Chip';
 import { SurahSeam, orderSurahList } from '@/components/OrderSurah';
 import type { OrderSurah } from '@shared/quran/surahOrder';
@@ -23,10 +23,8 @@ const Gap = () => <View style={{ height: SURAH_GAP }} />;
 
 // see docs/plans/quran-order-sources.md
 export default function OrderScreen() {
-  const palette = usePalette();
-  const shrink = useShrinkOnScroll();
+  const { palette, onScroll: shrink, atHead } = usePicturePage('order');
   const bottom = useTabBarSpace();
-  const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof FlatList<OrderSurah>>>(null);
   const asked = Number(useLocalSearchParams<{ juz?: string }>().juz);
   const opened = ORDER_JUZ.includes(asked) ? asked : null;
@@ -52,15 +50,15 @@ export default function OrderScreen() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar hub help={() => setHelp(true)}
         search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ترتيب السور', label: 'ابحث في ترتيب السور' }} />
       <FlatList ref={scroll} data={shown} keyExtractor={s => String(s.surah)} initialNumToRender={2} windowSize={5}
         renderItem={({ item }) => <SurahSeam s={item} palette={palette} />} ItemSeparatorComponent={Gap}
-        ListHeaderComponent={juzChips} ListEmptyComponent={<Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
+        ListHeaderComponent={<><PageHead art="order" title="ترتيب السور" palette={palette} />{juzChips}</>} ListEmptyComponent={<Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
         onScroll={shrink} scrollEventThrottle={16}
-        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingTop: topSpace, paddingBottom: bottom }} />
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingBottom: bottom }} />
       <HelpSheet topic={help ? 'order' : null} onClose={() => setHelp(false)} palette={palette} />
-    </View>
+    </PicturePage>
   );
 }

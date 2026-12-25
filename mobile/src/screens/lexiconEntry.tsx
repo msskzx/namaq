@@ -2,12 +2,12 @@ import { useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Text } from '@/ui/Text';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
+import TopBar from '@/ui/TopBar';
 import Chip from '@/ui/Chip';
 import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { useShrinkOnScroll } from '@/lib/chrome';
-import { usePalette } from '@/lib/theme';
 import { back, goTo } from '@/lib/ways';
 import { words } from '@/lib/words';
 import { bookState, useBooks } from '@/lib/books';
@@ -25,10 +25,8 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 
 // see docs/plans/muajam.md
 export default function LexiconEntryScreen() {
-  const palette = usePalette();
-  const onScroll = useShrinkOnScroll();
+  const { palette, onScroll, atHead } = usePicturePage('lexicon');
   const bottom = useTabBarSpace();
-  const topSpace = useTopBarSpace();
   const { at: raw = '' } = useLocalSearchParams<{ at?: string }>();
   useBooks();
   const on = bookState('mukhtar') === 'on';
@@ -43,9 +41,10 @@ export default function LexiconEntryScreen() {
   }, [roots]);
   const described = useMemo(() => [...new Set(shown.flatMap(peopleDescribedWith))], [shown]);
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
+        <PageHead art="lexicon" title="المعجم" palette={palette} />
         {!real && <Empty text={on ? 'لا مادة بهذا الرقم في مختار الصحاح.' : 'مختار الصحاح مخفي. أظهره من المكتبة.'} palette={palette} />}
         {real && (
           <View style={{ gap: 2, paddingHorizontal: 4 }}>
@@ -79,6 +78,6 @@ export default function LexiconEntryScreen() {
           <People people={described} palette={palette} />
         </>}
       </ScrollView>
-    </View>
+    </PicturePage>
   );
 }

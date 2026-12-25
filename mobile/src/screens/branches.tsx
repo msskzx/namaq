@@ -5,6 +5,7 @@ import type { BranchPiece } from '@shared/quran/branchInventory';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { num } from '@shared/quran/arabicNumber';
 import TabHint from '@/components/TabHint';
+import PicturePage from '@/ui/PicturePage';
 import TopBar from '@/ui/TopBar';
 import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -23,7 +24,7 @@ import { useIntent } from '@/lib/intent';
 import { loadPrefs, closeStudio, type Prefs } from '@/lib/growPlayer';
 import { around as aroundSetting, listState } from '@/lib/settings';
 import { isRecord, readJson, writeJson } from '@/lib/storage';
-import { usePalette, type Palette } from '@/lib/theme';
+import { onPicture, usePalette, type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
 import Chip from '@/ui/Chip';
 import Empty from '@/ui/Empty';
@@ -39,7 +40,7 @@ type Opening = { id?: string; query?: string; view?: 'tree' };
 const indexes = (list: ListState) => !list.query && !list.surah && !list.ayah && !list.range && !list.saved;
 
 export default function BranchesScreen() {
-  const palette = usePalette();
+  const palette = onPicture(usePalette(), 'trees');
   const bottom = useTabBarSpace();
   const [topSpace, setUnder] = useUnderBarSpace();
   const [help, setHelp] = useState(false);
@@ -114,7 +115,7 @@ export default function BranchesScreen() {
   const listKey = JSON.stringify([list, start, jumps]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={false}>
       <TopBar hub help={() => setHelp(true)}>
         <BarButton name="ابحث" label="ابحث" onPress={() => setSearching(true)} Icon={Search} palette={palette} dot={!!list.query || isFiltered(list)} />
         <BarButton name="الفهرس" label="فهرس المتشابه بالسور" onPress={openPicker} Icon={List} palette={palette} />
@@ -140,7 +141,7 @@ export default function BranchesScreen() {
       <SurahPickSheet open={picking} counts={pickCounts} picked={shownSurah} onPick={pickSurah} onClose={() => setPicking(false)} palette={palette} />
       <HelpSheet topic={help ? 'branches' : null} onClose={() => setHelp(false)} palette={palette} />
       <TabHint id="branches" palette={palette} hidden={searching || browsing} />
-    </View>
+    </PicturePage>
   );
 }
 
