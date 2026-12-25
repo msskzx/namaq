@@ -32,7 +32,10 @@
           "from": 5
         }
       ],
-      "picture": null
+      "picture": {
+        "words": "مشارق الأرض ومغاربها",
+        "draws": "a green land with a river running through it, reaching from one side of the picture to the other, no building. The land, the river and the shrubs are imagination"
+      }
     },
     {
       "ayah": {
@@ -271,7 +274,10 @@
           "page": 135
         }
       ],
-      "picture": null
+      "picture": {
+        "words": "ليلة",
+        "draws": "a night over empty land with a thin moon low above the mountains. The moon, the mountains and the ground are imagination"
+      }
     },
     {
       "ayah": {
@@ -828,7 +834,10 @@
         }
       ],
       "others": [],
-      "picture": null
+      "picture": {
+        "words": "السفينة",
+        "draws": "the small wooden boat out on the open sea, with nobody in it. Its shape and the light are imagination"
+      }
     },
     {
       "ayah": {

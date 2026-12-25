@@ -6,11 +6,13 @@ import { plainSpelling } from '@shared/quran/searchText';
 import { CALIPHS, caliphOf } from '@shared/scenes/caliphs';
 import { DRAWN_SCENES, drawnName, ofBook, pageKeys } from '@shared/scenes/drawn';
 import { shownText } from '@shared/scenes/drawn/words';
+import { SCENES_NEWEST_FIRST } from '@shared/scenes/added';
 import { UMAR_KEY, UMAR_NAME } from '@shared/scenes/umar';
 import { nameSearch } from '@shared/search/names';
 import { ayahOf, surahNames } from './branches';
 import { drawnText } from './drawnText';
 import { allScenes } from './links';
+import { openedScenes } from './settings';
 
 type NamedScene = { id: string; name: string; text: string; ofSurah?: true };
 
@@ -40,5 +42,15 @@ const sections = once(() => new Map(allScenes().map(({ id, links }): [string, Sc
 
 export const heldSections = once(() => SECTIONS.filter(({ id }) => [...sections().values()].includes(id)));
 
+export function noteSceneOpened(id: string) {
+  const opened = openedScenes.get();
+  if (SCENES_NEWEST_FIRST.includes(id) && !opened.includes(id)) openedScenes.set([...opened, id]);
+}
+
+export const unopenedFirst = (opened: readonly string[]) =>
+  [...SCENES_NEWEST_FIRST.filter(id => !opened.includes(id)), ...SCENES_NEWEST_FIRST.filter(id => opened.includes(id))];
+
+const listed = once(() => unopenedFirst(openedScenes.get()));
+
 export const shownScenes = (query: string, section?: SceneSection): string[] =>
-  (query.trim() ? scenesFound(query) : allScenes()).map(({ id }) => id).filter(id => !section || sections().get(id) === section);
+  (query.trim() ? scenesFound(query).map(({ id }) => id) : listed()).filter(id => !section || sections().get(id) === section);

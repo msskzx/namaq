@@ -25,6 +25,7 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/adhkar/author-excerpts.json': { authored: "copied from each adhkar book's pinned turath file; npm run graph:validate -- --only=adhkar compares it with the second witness" },
   'shared/data/battles/land.json': { built: 'battles:land' },
   'shared/data/battles/lands.json': { built: 'battles:lands' },
+  'shared/data/battles/order.json': { built: 'battles:order' },
   'shared/data/hadith/bayquniyya.json': { built: 'hadith:bayquniyya' },
   'shared/data/quiz/example.json': { authored: 'the one worked example the quiz explainer shows' },
   'shared/data/quran/ayahQuizzes.json': { built: 'quran:ayah-quizzes' },

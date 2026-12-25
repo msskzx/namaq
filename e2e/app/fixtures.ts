@@ -151,6 +151,17 @@ export async function swipePager(page: Page, pages: number) {
 }
 
 /** The middle of an element, to drag something onto it. */
+// A click on a pin while the map glides makes the browser scroll the clipped map to reach it, which no finger can do.
+export async function onceStill(target: Locator) {
+  await expect(async () => {
+    const before = await target.boundingBox();
+    await target.page().waitForTimeout(300);
+    expect(await target.boundingBox()).toEqual(before);
+    expect(before).not.toBeNull();
+  }).toPass();
+  return target;
+}
+
 export const middle = async (target: Locator) => {
   const box = (await target.boundingBox())!;
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };

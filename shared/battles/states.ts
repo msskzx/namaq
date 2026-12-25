@@ -75,7 +75,7 @@ export type NameBox = readonly [left: number, top: number, right: number, bottom
 export const NAME_SPOTS: Record<StateId, readonly LonLat[]> = {
   rome: [[33.4, 38.6], [30.6, 38.8], [36.4, 38.9], [33, 37.6]],
   persia: [[47.4, 37.2], [51.2, 33.2], [51.6, 31.2], [46.4, 38.6], [44.6, 38.4], [50, 30.4]],
-  muslims: [[45.4, 24.6], [44.2, 27], [46.6, 21.2], [48, 23]],
+  muslims: [[45.4, 24.6], [44.2, 27], [46.6, 21.2], [48, 23], [46, 27.5]],
 };
 
 export function freeSpot(state: StateId, onMap: (at: LonLat) => readonly [number, number], taken: readonly NameBox[], room: NameBox, [wide, tall]: readonly [number, number]): LonLat | undefined {
