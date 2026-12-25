@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-story=$1 out=$(realpath -m "${2:-../out/$1.mp4}") parts=${PARTS:-4}
+story=$1 out=$(python3 -c 'import os, sys; print(os.path.abspath(sys.argv[1]))' "${2:-../out/$1.mp4}") parts=${PARTS:-4}
 frames=$PWD/../.work/$story logo=$PWD/../out/logo-sea-tall-social-clear.mov
 [ -f "$logo" ] || node ../logo/film.mjs tall clear --social
 (cd ../.. && npx vitest run --project unit video/stories/text.test.ts)

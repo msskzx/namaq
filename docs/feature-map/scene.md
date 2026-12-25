@@ -11,6 +11,7 @@ flowchart RL
   me -- "افتح الحديث كاملًا: ‹›" --> out2["حديث الصحيح"]
   me -- "…" --> out3["حديث الأربعين"]
   me -- "افتح صفحة ‹› ‹›" --> out4["صفحة الآية"]
+  me -- "افتح صفحة ‹›" --> out5["الترجمة"]
   me -.-> sheet0{{"AyahSheet"}}
   me -.-> sheet1{{"SceneSheet"}}
 ```
@@ -26,6 +27,7 @@ flowchart RL
 - [صفحة الآية](ayah.md)
 - [حديث الأربعين](hadith-forty.md)
 - [حديث الصحيح](hadith-sahih.md)
+- [الترجمة](person.md)
 
 ## What it opens
 
@@ -38,9 +40,10 @@ flowchart RL
 | `UmarScene` | رجوع | [المشاهد](scenes.md) | [components/UmarScene.tsx:304](../../mobile/src/components/UmarScene.tsx#L304) |
 | `ProphetScenes` | إغلاق | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetScenes.tsx:75](../../mobile/src/components/prophets/ProphetScenes.tsx#L75) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
-| `SceneWay` | (hadith) | [حديث الصحيح](hadith-sahih.md) | [components/scenes/SceneWay.tsx:19](../../mobile/src/components/scenes/SceneWay.tsx#L19) |
-|  | (hadith) | [حديث الأربعين](hadith-forty.md) | [components/scenes/SceneWay.tsx:19](../../mobile/src/components/scenes/SceneWay.tsx#L19) |
-|  | افتح صفحة ‹› ‹› | [صفحة الآية](ayah.md) | [components/scenes/SceneWay.tsx:22](../../mobile/src/components/scenes/SceneWay.tsx#L22) |
+| `SceneWay` | (hadith) | [حديث الصحيح](hadith-sahih.md) | [components/scenes/SceneWay.tsx:20](../../mobile/src/components/scenes/SceneWay.tsx#L20) |
+|  | (hadith) | [حديث الأربعين](hadith-forty.md) | [components/scenes/SceneWay.tsx:20](../../mobile/src/components/scenes/SceneWay.tsx#L20) |
+|  | افتح صفحة ‹› ‹› | [صفحة الآية](ayah.md) | [components/scenes/SceneWay.tsx:24](../../mobile/src/components/scenes/SceneWay.tsx#L24) |
+|  | افتح صفحة ‹› | [الترجمة](person.md) | [components/scenes/SceneWay.tsx:26](../../mobile/src/components/scenes/SceneWay.tsx#L26) |
 
 ## Sheets
 

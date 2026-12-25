@@ -1,7 +1,7 @@
 const RIGHT = 888,
   LEFT = 96,
   TOP = 236,
-  COVER = 2.5,
+  COVER = STORY.cover ?? 2.5,
   OUTRO = 2;
 const isIsnad = (i) => i < (STORY.isnad || 0);
 const words = (s) => s.split(' ').length;
@@ -9,15 +9,15 @@ const letters = (s) => s.replace(/[^\u0621-\u064a\u0671]/g, '').length;
 const meanings = (i) => (typeof MEANINGS === 'undefined' ? [] : MEANINGS[i] || []);
 const READ = (s, o, i) =>
   meanings(i).reduce((sum, [, meaning]) => sum + 1.2 + words(meaning) * 0.3, 0) +
-  (o.f === 'Hf' ? 1.4 + letters(s) * 0.27 : 1 + words(s) * (isIsnad(i) ? 0.36 : 0.42));
+  (o.f === 'Hf' ? 1.4 + letters(s) * 0.27 : STORY.beat ?? 1 + words(s) * (isIsnad(i) ? 0.36 : 0.42));
 {
   let t = COVER,
     T = COVER;
   STORY.P = TEXT.map((s, i) => {
     const o = STORY.pages?.[i] || {},
       n = words(s),
-      d0 = o.d ?? Math.max(3.3, isIsnad(i) ? 1.2 + n * 0.17 : (STORY.pace || [1.7, 0.23])[0] + n * (STORY.pace || [1.7, 0.23])[1]);
-    const need = READ(s, o, i),
+      d0 = o.d ?? STORY.beat ?? Math.max(3.3, isIsnad(i) ? 1.2 + n * 0.17 : (STORY.pace || [1.7, 0.23])[0] + n * (STORY.pace || [1.7, 0.23])[1]);
+    const need = STORY.silent ? 0 : READ(s, o, i),
       d = o.f === 'Hf' ? Math.max(d0, need) : d0,
       D = Math.max(d, need);
     const p = {
@@ -104,7 +104,7 @@ function lay() {
       L = q;
     }
     let y = TOP + p.dy;
-    const lh = p.s * (p.f === 'Hf' ? 1.78 : 1.62);
+    const lh = p.s * (p.f === 'Hf' ? 1.78 : (STORY.leading ?? 1.62));
     p.w = [];
     for (const l of L) {
       for (const [k, a] of l) p.w.push({ k, x: RIGHT - a, y: y + lh * 0.62 });
@@ -128,9 +128,10 @@ function lay() {
         p.g.push({ k, f, bright, x, y });
         x -= m + gap;
       };
-      put('﴿', '46px Am', false, 2);
-      word.split(' ').forEach((k, i, all) => put(k, '50px Hf', true, i === all.length - 1 ? 2 : 12));
-      put('﴾', '46px Am');
+      const [opening, closing] = p.f === 'Hf' ? '﴿﴾' : '«»';
+      put(opening, '46px Am', false, 2);
+      word.split(' ').forEach((k, i, all) => put(k, `50px ${p.f}`, true, i === all.length - 1 ? 2 : 12));
+      put(closing, '46px Am');
       meaning.split(' ').forEach((k) => put(k, '46px Am'));
     }
     p.ry = y + (p.m.length ? 92 : 48);
@@ -341,7 +342,7 @@ window.ready = (async () => {
   lay();
   const only = new URLSearchParams(location.search).get('only')?.split(',');
   for (const s of STORY.shots) if (!S[s.n] && (!only || only.includes(s.n))) S[s.n] = SCENES[s.n]();
-  if (!only) for (const page of STORY.P) page.veil = veilOf(page);
+  if (!only) for (const page of STORY.P) page.veil = STORY.veil ?? veilOf(page);
   else for (const page of STORY.P) page.veil = darkInk(page) ? [250, 242, 226] : [14, 22, 34];
   last = -1;
   return {

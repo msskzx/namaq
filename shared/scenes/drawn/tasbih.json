@@ -1,0 +1,144 @@
+{
+ "id": "tasbih",
+ "title": "خير من خادم",
+ "book": "bukhari",
+ "hadith": 3705,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    17
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 8.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    17,
+    27
+   ],
+   "isnad": false,
+   "start": 8.5,
+   "stop": 14.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    27,
+    37
+   ],
+   "isnad": false,
+   "start": 14.7,
+   "stop": 20.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    37,
+    45
+   ],
+   "isnad": false,
+   "start": 20.5,
+   "stop": 26.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    45,
+    54
+   ],
+   "isnad": false,
+   "start": 26.7,
+   "stop": 32.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    54,
+    65
+   ],
+   "isnad": false,
+   "start": 32.5,
+   "stop": 38.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    65,
+    74
+   ],
+   "isnad": false,
+   "start": 38.5,
+   "stop": 44.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    74,
+    83
+   ],
+   "isnad": false,
+   "start": 44.5,
+   "stop": 50.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    83,
+    88
+   ],
+   "isnad": false,
+   "start": 50.5,
+   "stop": 58.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  }
+ ]
+}

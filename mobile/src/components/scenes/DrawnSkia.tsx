@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
-import { Canvas, createPicture, Picture, Skia, type SkImage } from '@shopify/react-native-skia';
+import { Canvas, ClipOp, createPicture, Picture, Skia, type SkImage } from '@shopify/react-native-skia';
 import { useIsFocused } from 'expo-router';
 import { useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { calm, grow, shown } from '@shared/scenes/live/growth';
 import type { Pack } from '@shared/pack';
 import type { Shot } from '@shared/scenes/live';
-import { lerp } from '@shared/scenes/live/pen';
+import { HEIGHT, lerp, WIDTH } from '@shared/scenes/live/pen';
 import { useAppActive } from '@/lib/hooks/useAppActive';
 import { useFrames } from '@/lib/hooks/useFrames';
 import { useSceneSheet } from '@/lib/hooks/useSceneSheet';
@@ -67,8 +67,22 @@ export default function DrawnSkia({ assets, shots, at, page, width, height, brus
       'worklet';
       return shots[i].begin + grown.get()[i];
     };
+    const slid = next < shots.length && shots[next].below && shots[next].picture !== shots[first].picture ? here - first : 0;
     if (alpha > 0 && shots[first].picture === shots[next].picture) {
       draw(next, lerp(reached(first), reached(next), alpha));
+      return;
+    }
+    if (slid > 0) {
+      const moved = (i: number, down: number) => {
+        'worklet';
+        canvas.save();
+        canvas.clipRect(Skia.XYWHRect(0, down, WIDTH, HEIGHT), ClipOp.Intersect, true);
+        canvas.translate(0, down);
+        draw(i, reached(i));
+        canvas.restore();
+      };
+      moved(first, -slid * HEIGHT);
+      moved(next, (1 - slid) * HEIGHT);
       return;
     }
     draw(first, reached(first));

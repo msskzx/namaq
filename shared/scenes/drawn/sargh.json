@@ -1,0 +1,234 @@
+{
+ "id": "sargh",
+ "title": "عمر والوباء",
+ "book": "bukhari",
+ "hadith": 5729,
+ "whole": true,
+ "pages": [
+  {
+   "words": [
+    0,
+    35
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 8.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    35,
+    64
+   ],
+   "isnad": false,
+   "start": 8.5,
+   "stop": 14.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    64,
+    81
+   ],
+   "isnad": false,
+   "start": 14.7,
+   "stop": 20.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    81,
+    92
+   ],
+   "isnad": false,
+   "start": 20.7,
+   "stop": 26.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    92,
+    108
+   ],
+   "isnad": false,
+   "start": 26.5,
+   "stop": 32.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    108,
+    123
+   ],
+   "isnad": false,
+   "start": 32.7,
+   "stop": 38.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    123,
+    140
+   ],
+   "isnad": false,
+   "start": 38.5,
+   "stop": 44.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    140,
+    156
+   ],
+   "isnad": false,
+   "start": 44.5,
+   "stop": 50.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    156,
+    166
+   ],
+   "isnad": false,
+   "start": 50.7,
+   "stop": 56.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    166,
+    191
+   ],
+   "isnad": false,
+   "start": 56.5,
+   "stop": 62.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    191,
+    204
+   ],
+   "isnad": false,
+   "start": 62.7,
+   "stop": 68.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    204,
+    217
+   ],
+   "isnad": false,
+   "start": 68.5,
+   "stop": 74.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    217,
+    234
+   ],
+   "isnad": false,
+   "start": 74.7,
+   "stop": 80.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    234,
+    255
+   ],
+   "isnad": false,
+   "start": 80.5,
+   "stop": 86.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    255,
+    261
+   ],
+   "isnad": false,
+   "start": 86.7,
+   "stop": 94.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  }
+ ]
+}
