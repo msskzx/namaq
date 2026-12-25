@@ -139,6 +139,52 @@ test('the map follows the swiped battle in the order of the book, and the cards 
   }
 });
 
+// Review of PR 2039: both left the map half way between two battles.
+test('a year picked while a card slides goes home, and a finger on the map ends the following', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const spread = () => page.locator('img[src*="maps/relief-"]').first().evaluate(relief => Math.round(relief.getBoundingClientRect().width));
+  const slideTo = (share: number) => page.getByText('غزوة مؤتة', { exact: true }).first().evaluate((from, to) => {
+    let list: HTMLElement | null = from as HTMLElement;
+    while (list && !list.dataset.slid && !getComputedStyle(list).scrollSnapType.startsWith('x')) list = list.parentElement;
+    list!.dataset.slid = 'true';
+    list!.style.scrollSnapType = 'none';
+    const sign = getComputedStyle(list!).direction === 'rtl' ? -1 : 1;
+    list!.scrollLeft = sign * to * list!.firstElementChild!.firstElementChild!.getBoundingClientRect().width;
+  }, share);
+  const slide = async (from: number, to: number) => { for (let step = 1; step <= 8; step++) { await slideTo(from + ((to - from) * step) / 8); await page.waitForTimeout(30); } };
+  const still = async () => { const first = await spread(); await page.waitForTimeout(700); expect(await spread()).toBe(first); return first; };
+
+  await open(page, '/atlas?year=5');
+  await expect(page.getByRole('button', { name: /^غزوة بني المصطلق/ })).toBeVisible();
+  await page.waitForTimeout(900);
+  const home = await still();
+
+  await open(page, '/atlas?year=8');
+  await expect(page.getByRole('button', { name: /^غزوة مؤتة/ })).toBeVisible();
+  await page.waitForTimeout(900);
+  const wide = await spread();
+  await slide(0, 0.8);
+  expect(await spread()).toBeGreaterThan(wide * 1.3);
+  await page.getByRole('button', { name: 'السنة ٥', exact: true }).click();
+  await expect.poll(spread).toBe(home);
+  expect(await still()).toBe(home);
+
+  await open(page, '/atlas?year=8');
+  await expect(page.getByRole('button', { name: /^غزوة مؤتة/ })).toBeVisible();
+  await page.waitForTimeout(900);
+  await slide(0, 0.4);
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.move(width * 0.7, height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(width * 0.7 - 30, height * 0.5 - 20, { steps: 4 });
+  const held = await still();
+  await slide(0.4, 0.95);
+  expect(await spread()).toBe(held);
+  await page.mouse.up();
+  await slide(0.95, 1);
+  expect(await still()).toBe(held);
+});
+
 // Owner, 2026-12-25 (clip /mnt/project-files/map-opening/a2-page-peeks-dark.mp4): the top of the place's page peeks from the
 // bottom of the map and follows the finger until it is the page; the map above it, tapped, is the way back.
 test('a place rises from the map into its page by a tap or a pull, and goes back down the same ways', async ({ page }) => {

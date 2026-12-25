@@ -12,8 +12,8 @@ export default function OrderKey({ year, battles, palette }: { year: number; bat
   const untimed = told.filter(each => each.asTold).flatMap(each => battles.find(battle => battle.slug === each.battle)?.name ?? []);
   return (
     <View>
-      <SourceLine sources={sourcesOf(uniqueSources(told.map(each => citeSource(each.ref))))} label="مصدر ترتيب الغزوات" small palette={palette} />
-      {untimed.length > 0 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`لم نجد في سير أعلام النبلاء الشهر في: ${untimed.join('، ')}. فرتبناها كما جاءت فيه.`}</Text>}
+      <SourceLine sources={sourcesOf(uniqueSources(told.flatMap(each => each.refs.map(citeSource))))} label="مصدر ترتيب الغزوات" small palette={palette} />
+      {untimed.length > 0 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`لم نجد في سير أعلام النبلاء شهرًا محددًا لـ: ${untimed.join('، ')}. فرتبناها كما جاءت فيه.`}</Text>}
     </View>
   );
 }

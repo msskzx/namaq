@@ -9,7 +9,7 @@ const seen = (at: number, [x, y]: readonly [number, number]) => { const camera =
 describe('the journey between the battles of a year', () => {
   it('stands each placed battle in the middle of the open map, and stays put on one with no place', () => {
     spots.forEach((spot, i) => { if (spot) seen(i, spot).forEach((edge, axis) => expect(edge).toBeCloseTo(journey.focus[axis])); });
-    expect(journey.stops[0]).toEqual(start);
+    expect(journey.stops[0]).toEqual({ ...start, stays: true });
     expect(journeyCamera(journey, 3)).toEqual(journeyCamera(journey, 2));
   });
 

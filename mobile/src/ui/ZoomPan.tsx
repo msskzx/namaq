@@ -15,6 +15,11 @@ const GLIDE = { duration: 220 };
 const LANDED = 0.01;
 const TRAVEL = { duration: 500, easing: glide };
 
+const isLanded = (at: number) => {
+  'worklet';
+  return Math.abs(at - Math.round(at)) < LANDED;
+};
+
 export default function ZoomPan({ width, height, content, home, homeTurn, most, onSettle, onTap, spots = [], lead, journey, travels = false, children, over }: {
   width: number; height: number;
   content: Size;
@@ -25,7 +30,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
   onTap?: () => void;
   spots?: readonly (readonly [number, number])[];
   lead?: { to: Camera | undefined; at: DerivedValue<number> };
-  journey?: { route: Journey | undefined; at: SharedValue<number> };
+  journey?: { route: Journey | undefined; at: SharedValue<number>; aim: { turn: number; index: number } };
   travels?: boolean;
   children: ReactNode;
   over?: (camera: DerivedValue<Camera>) => ReactNode;
@@ -56,6 +61,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
   };
   const setOut = useSharedValue<{ from: Camera; at: number } | null>(null);
   const joined = useSharedValue(false);
+  const homeTurns = useSharedValue(0);
   const stopFollowing = () => {
     'worklet';
     setOut.set(null);
@@ -72,6 +78,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
     camera.set(at);
     if (!going) { onSettle(at); return; }
     stopFollowing();
+    homeTurns.set(homeTurns.get() + 1);
     atHome.set(true);
     goingHome.set(true);
     camera.set(withTiming(there, reduced ? { duration: 0 } : travels ? TRAVEL : GLIDE, done => {
@@ -82,15 +89,31 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
   });
   const route = journey?.route;
   const routeAt = journey?.at;
-  useAnimatedReaction(() => routeAt?.get() ?? 0, (at, before) => {
-    if (!route || before === null || at === before) return;
-    if (Math.abs(at - before) >= 1) { stopFollowing(); return; }
-    const landed = Math.abs(at - Math.round(at)) < LANDED;
-    if (reduced && !landed) return;
-    const start = setOut.get() ?? { from: camera.get(), at: before };
+  const glideToStop = (index: number) => {
+    'worklet';
+    if (!route || route.stops[index]?.stays !== false) return;
+    const to = coverCamera(journeyCamera(route, index), content, view, most);
+    leaveHome();
+    stopFollowing();
+    camera.set(withTiming(to, reduced ? { duration: 0 } : TRAVEL, done => { if (done) scheduleOnRN(onSettle, to); }));
+  };
+  const aimedAt = useRef(journey?.aim.turn);
+  useOnChange([journey?.aim.turn], () => {
+    if (!journey || aimedAt.current === journey.aim.turn) return;
+    aimedAt.current = journey.aim.turn;
+    glideToStop(journey.aim.index);
+  });
+  useAnimatedReaction(() => ({ at: routeAt?.get() ?? 0, turn: homeTurns.get() }), ({ at, turn }, before) => {
+    if (!route || !before || at === before.at || turn !== before.turn) return;
+    if (active.get() > 0) { stopFollowing(); return; }
+    const landed = isLanded(at);
+    if (landed && isLanded(before.at) && Math.abs(at - before.at) > 1 - LANDED) { glideToStop(Math.round(at)); return; }
+    if (!setOut.get() && (landed || !isLanded(before.at))) return;
+    const start = setOut.get() ?? { from: camera.get(), at: before.at };
     if (!setOut.get()) { setOut.set(start); leaveHome(); }
+    if (reduced && !landed) return;
     const along = coverCamera(journeyCamera(route, landed ? Math.round(at) : at), content, view, most);
-    const share = joined.get() || reduced ? 1 : Math.min(1, Math.abs(at - start.at));
+    const share = joined.get() ? 1 : Math.min(1, Math.abs(at - start.at));
     if (share > 1 - LANDED) joined.set(true);
     const next = joined.get() ? along : mixCamera(start.from, along, share);
     camera.set(next);

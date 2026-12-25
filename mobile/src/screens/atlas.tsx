@@ -274,15 +274,17 @@ export default function AtlasScreen() {
   const panel = useRef<ComponentRef<typeof ScrollView>>(null);
   const [spot, setSpot] = useState<{ y: number }>();
   useOnChange([spot], () => { if (wide && spot) panel.current?.scrollTo({ y: Math.max(0, spot.y - 12), animated: true }); });
+  const [aim, setAim] = useState({ turn: 0, index: 0 });
+  useOnChange([stop], () => { passed.set(at); });
   const find = (to: AtlasStop, here: AppBattle[]) => {
     clearSearch();
     setChoice('battles');
     clearPlaces();
     setStop(to);
-    goHome();
     setBare(false);
-    const there = stopBattles(BATTLES, to);
-    setAt(Math.max(0, there.findIndex(battle => battle === here[0])));
+    const index = Math.max(0, stopBattles(BATTLES, to).findIndex(battle => battle === here[0]));
+    setAt(index);
+    if (to === stop && !wide) setAim(({ turn }) => ({ turn: turn + 1, index })); else goHome();
     const y = wide && to === stop && here.length ? (here[0] === battles[0] ? 0 : spots.current.get(here[0].slug)) : undefined;
     if (y !== undefined) setSpot({ y });
     setFound({ stop: to, slugs: here.map(battle => battle.slug), places: [...new Set(here.flatMap(battle => (battle.place ? [battle.place.name] : [])))] });
@@ -324,7 +326,8 @@ export default function AtlasScreen() {
   const noted = year !== undefined && (borders || !battles.length) ? year : undefined;
   const cards = crowd.length > 0 || (byBattles && battles.length > 0) || noted !== undefined;
   const topSlide = useSlideAway(barsAway, 'top', panelEnd + GAP);
-  const cardSlide = useSlideAway(barsAway || !cards, 'bottom', CARDS + tabBar);
+  const cardsAway = barsAway || !cards || keyOpen;
+  const cardSlide = useSlideAway(cardsAway, 'bottom', CARDS + tabBar);
   const byYear = (
     <View style={{ gap: 6 }}>
       {stops.filter(each => each !== 'all' && stopBattles(BATTLES, each).length > 0).map(each => (
@@ -393,7 +396,7 @@ export default function AtlasScreen() {
   const pinSpots = useMemo(() => mapMarks.filter(mark => mark.look !== 'city').map(mark => mark.world), [mapMarks]);
   const map = world && home && (
     <MapFrame places={pins}>
-      <ZoomPan width={mapW} height={size.height} content={world} home={home} homeTurn={homeTurn} most={MOST_ZOOM} onSettle={setView} onTap={() => tapMap.current()} spots={pinSpots} journey={{ route, at: passed }} lead={{ to: pageView, at: rise.zoom }} travels={!!target}
+      <ZoomPan width={mapW} height={size.height} content={world} home={home} homeTurn={homeTurn} most={MOST_ZOOM} onSettle={setView} onTap={() => tapMap.current()} spots={pinSpots} journey={{ route, at: passed, aim }} lead={{ to: pageView, at: rise.zoom }} travels={!!target}
         over={camera => <>
           {bordersYear !== undefined && settled && <StateNames year={bordersYear} world={world} view={settled} taken={marksRoom(mapMarks)} room={[0, labelRoom.top, mapW, labelRoom.bottom]} camera={camera} palette={palette} />}
           <MapMarks marks={mapMarks} camera={camera} palette={palette} onPin={names => tapPin.current(names)} places={pins} />
@@ -427,7 +430,7 @@ export default function AtlasScreen() {
           {kindRow(12)}
           {(!choice || byBattles) && <GlassBar label="السنة" plain panel>{yearRow}</GlassBar>}
         </Animated.View>
-        <Animated.View {...hiddenProps(barsAway || !cards, 'box-none')} style={[{ position: 'absolute', left: side, right: side, top: cardsTop, height: CARDS }, cardSlide.content]}>
+        <Animated.View {...hiddenProps(cardsAway, 'box-none')} style={[{ position: 'absolute', left: side, right: side, top: cardsTop, height: CARDS }, cardSlide.content]}>
           {crowd.length > 0 && (
             <Card palette={palette} gap={0} style={{ maxHeight: CARDS - GAP, marginHorizontal: 16, marginTop: 'auto' }}>
               <ScrollView>{known.filter(place => crowd.includes(place.name)).map(place => <PlaceRow key={place.name} place={place} onPick={name => pickPlaces([name])} palette={palette} />)}</ScrollView>
