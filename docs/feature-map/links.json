@@ -5721,7 +5721,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 53,
+  "line": 54,
   "owner": "OathCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
