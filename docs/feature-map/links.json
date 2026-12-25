@@ -3188,7 +3188,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 167,
+  "line": 171,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -3207,7 +3207,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 279,
+  "line": 283,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -3227,7 +3227,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 309,
+  "line": 313,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -3247,7 +3247,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 346,
+  "line": 352,
   "owner": "PersonPage",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3266,7 +3266,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 347,
+  "line": 353,
   "owner": "PersonPage",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -3285,7 +3285,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 348,
+  "line": 354,
   "owner": "PersonPage",
   "key": "openAyat",
   "label": null,
@@ -3304,7 +3304,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 388,
+  "line": 394,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3323,51 +3323,89 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 396,
-  "owner": "PersonPage",
-  "key": "onPin",
-  "label": null,
-  "how": "inTab",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "الرئيسية",
-   "الترجمة",
-   "سؤال من البحث",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/PersonView.tsx",
-  "line": 398,
-  "owner": "PersonPage",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "الرئيسية",
-   "الترجمة",
-   "سؤال من البحث",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/PersonView.tsx",
-  "line": 406,
+  "line": 409,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
   "how": "goTo",
   "route": "/ties",
   "opens": "الصلات",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 464,
+  "owner": "Places",
+  "key": "open",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 464,
+  "owner": "Places",
+  "key": "open",
+  "label": null,
+  "how": "inTab",
+  "route": "/place",
+  "opens": "صفحة الموضع",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 470,
+  "owner": "Places",
+  "key": "onPress",
+  "label": "‹› (على خلاف)",
+  "how": "inTab",
+  "route": "/place",
+  "opens": "صفحة الموضع",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "سؤال من البحث",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 472,
+  "owner": "Places",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
   "on": [
    "الرئيسية",
    "الترجمة",

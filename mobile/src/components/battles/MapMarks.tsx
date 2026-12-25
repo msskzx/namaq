@@ -29,7 +29,7 @@ const LOOK_ORDER: PinLook[] = ['found', 'right', 'wrong', 'lit', 'selected', 'ch
 export type MapPlace = { name: string; at: LonLat; look?: PinLook; kind?: BattleKind };
 
 const radiusOf = (look: PinLook, kind?: BattleKind) => (kind ? KIND_DOT : DOT[look]);
-const known = () => LANDMARKS.map(key => PLACES[key].name);
+export const mapCities = () => LANDMARKS.map(key => PLACES[key].name);
 const named = (look: PinLook) => look === 'found' || look === 'lit' || look === 'right' || look === 'wrong';
 
 type Mark = {
@@ -59,14 +59,14 @@ export function placeMarks({ places, cities, world, view, width, height, room }:
   const shown = clearOfPins(cities.map(city => { const [x, y] = onScreen(view, toWorld(city.at)); return { name: city.name, x, y }; }),
     pins.map(pin => ({ x: pin.x, y: pin.y, r: radiusOf(pin.look, pin.kind) + DOT_EDGE / 2 })), MAP_MARK.city / 2);
   const labels = placeLabels([
-    ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), known()) : '', short: leadName(pin.name.split('، '), known()), size: MAP_MARK.pinName, r: HALO[pin.look] })),
+    ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), mapCities()) : '', short: leadName(pin.name.split('، '), mapCities()), size: MAP_MARK.pinName, r: HALO[pin.look] })),
     ...shown.map(city => ({ x: city.x, y: city.y, text: city.name, size: MAP_MARK.cityName, r: MAP_MARK.city / 2 })),
   ], width, height, room);
   return [
     ...shown.map((city, i): Mark => ({ key: `city:${city.name}`, name: city.name, text: city.name, look: 'city', screen: [city.x, city.y], world: fromWorld([city.x, city.y]), label: labels[pins.length + i] })),
     ...[...pins.keys()].reverse().map((i): Mark => {
       const pin = pins[i];
-      return { key: `${pin.look}:${pin.name}`, name: pin.name, text: pinLabel(pin.name.split('، '), known()), look: pin.look, kind: pin.kind, covered: covered(pin), screen: [pin.x, pin.y], world: fromWorld([pin.x, pin.y]), label: named(pin.look) ? labels[i] : null };
+      return { key: `${pin.look}:${pin.name}`, name: pin.name, text: pinLabel(pin.name.split('، '), mapCities()), look: pin.look, kind: pin.kind, covered: covered(pin), screen: [pin.x, pin.y], world: fromWorld([pin.x, pin.y]), label: named(pin.look) ? labels[i] : null };
     }),
   ];
 }

@@ -613,3 +613,19 @@ test('eight people share as a video, readable and inside the band', async ({ pag
     expect(box.bottom).toBeLessThanOrEqual(safe.bottom);
   }
 });
+
+// Owner, 2026-12-24: a person's places are one map card with a filter on it, not a long list.
+test('the map of a person shows the places of the tie you pick, and a place opens its page', async ({ page }) => {
+  await open(page, '/person?slug=bilal-ibn-rabah');
+  await page.getByRole('radio', { name: 'دُفن في' }).click();
+  await expect(page.getByRole('button', { name: 'السراة' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'باب كيسان' }).click();
+  await expect(page).toHaveURL(/\/place\?name=/);
+});
+
+// A pin that stands for a city and a battle beside it is named after the city, so it opens the city.
+test('a pin on the map of a person opens the place it is named after', async ({ page }) => {
+  await open(page, '/person?slug=bilal-ibn-rabah');
+  await page.getByRole('button', { name: /المدينة، |، المدينة/ }).click();
+  await expect(page).toHaveURL(url => url.pathname === '/place' && url.searchParams.get('name') === 'المدينة');
+});
