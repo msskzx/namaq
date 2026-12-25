@@ -1,0 +1,230 @@
+{
+  "unit": {
+    "id": "siyar-khulafa-sanah-13",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 3,
+      "from": {
+        "page": "64",
+        "heading": "سنة ثلاث عشرة:"
+      },
+      "to": {
+        "page": "97",
+        "heading": "سنة أربع عشرة:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "64",
+      "layer": "MAIN",
+      "exact": "سنة ثلاث عشرة:",
+      "suffix": "\n\nقال ابن إسحا"
+    },
+    {
+      "id": "ajnadayn_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "64",
+      "layer": "MAIN",
+      "exact": "قال ابن إسحاق: ثم ساروا جميعا قبل فلسطين، فالتقوا بأجنادين بين الرملة، وبيت جبرين، والأمراء كل على جنده، وقيل: إن عمرا كان عليهم جميعا، وعلى الروم القيقلان فقتل، وانهزم المشركون يوم السبت لثلاث من جمادى الأولى سنة ثلاث عشرة."
+    },
+    {
+      "id": "ajnadayn_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "64",
+      "layer": "MAIN",
+      "exact": "قال ابن إسحاق: ثم ساروا جميعا"
+    },
+    {
+      "id": "ajnadayn_ajnadayn",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "64",
+      "layer": "MAIN",
+      "exact": "فالتقوا بأجنادين بين الرملة"
+    },
+    {
+      "id": "ajnadayn_ajnadayn_year",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "64",
+      "layer": "MAIN",
+      "exact": "من جمادى الأولى سنة ثلاث عشرة"
+    },
+    {
+      "id": "fihl_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "67",
+      "layer": "MAIN",
+      "exact": "قال ابن لهيعة، عن أبي الأسود، عن عروة، قال: كانت وقعة فحل في ذي القعدة سنة ثلاث عشرة."
+    },
+    {
+      "id": "fihl_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "67",
+      "layer": "MAIN",
+      "exact": "عن عروة، قال: كانت وقعة فحل"
+    },
+    {
+      "id": "fihl_fihl",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "67",
+      "layer": "MAIN",
+      "exact": "كانت وقعة فحل في ذي القعدة"
+    },
+    {
+      "id": "fihl_fihl_year",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "67",
+      "layer": "MAIN",
+      "exact": "في ذي القعدة سنة ثلاث عشرة"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_ajnadayn",
+      "unit": "siyar-khulafa-sanah-13",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "ajnadayn_frame"
+      ],
+      "origin": {
+        "mention": "m_ajnadayn_by"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "r_fihl",
+      "unit": "siyar-khulafa-sanah-13",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "fihl_frame"
+      ],
+      "origin": {
+        "mention": "m_fihl_by"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_ajnadayn",
+      "report": "r_ajnadayn",
+      "spans": [
+        "ajnadayn_text"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_fihl",
+      "report": "r_fihl",
+      "spans": [
+        "fihl_text"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_ajnadayn_by",
+      "parent": "ajnadayn_frame",
+      "exact": "ابن إسحاق",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_ajnadayn_ajnadayn",
+      "parent": "ajnadayn_ajnadayn",
+      "exact": "أجنادين",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_fihl_by",
+      "parent": "fihl_frame",
+      "exact": "عروة",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_fihl_fihl",
+      "parent": "fihl_fihl",
+      "exact": "وقعة فحل",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_ajnadayn_ajnadayn",
+      "mention": "m_ajnadayn_ajnadayn",
+      "event": "ajnadayn",
+      "basis": [
+        {
+          "span": "ajnadayn_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_fihl_fihl",
+      "mention": "m_fihl_fihl",
+      "event": "fihl",
+      "basis": [
+        {
+          "span": "fihl_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_ajnadayn_ajnadayn_year",
+      "subject": "m_ajnadayn_ajnadayn",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 13,
+        "spans": [
+          "ajnadayn_ajnadayn_year"
+        ]
+      },
+      "restsOn": [
+        "st_ajnadayn"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_fihl_fihl_year",
+      "subject": "m_fihl_fihl",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 13,
+        "spans": [
+          "fihl_fihl_year"
+        ]
+      },
+      "restsOn": [
+        "st_fihl"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}

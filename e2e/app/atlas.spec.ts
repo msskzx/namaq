@@ -44,6 +44,8 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('button', { name: /^(?!افتح ).*اليرموك، أنت هنا$/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^المصدر: .*معجم البلدان.*GeoNames/ }).first()).toBeVisible();
   // The panel writes the picked stop's name once, under the ruler, and the last stop's short (owner, 2026-12-22).
+  await expect(pickedStop(page, 'السنة ١٥')).toBeVisible();
+  await page.getByRole('button', { name: 'لم يذكر المصدر سنتها' }).click();
   await expect(pickedStop(page, 'لم يذكر المصدر سنتها')).toHaveText('بلا سنة');
   await expect(page.getByText('لم يذكر المصدر سنتها')).toHaveCount(0);
 
@@ -64,6 +66,48 @@ test('the map opens with nothing chosen, and «الغزوات» shows every batt
   await page.getByRole('button', { name: 'القادسية', exact: true }).click();
   await expect(battles).toBeChecked();
   await expect(page.getByRole('button', { name: /^معركة القادسية.*السنة ١٥ للهجرة/ })).toBeVisible();
+});
+
+// Owner, 2026-12-24 (docs/plans/maps/empires-layer.md): the year picked on the ruler colours the lands of the Romans, the
+// Persians and the Muslims, with two lines above the card, a switch that hides both, and the books the borders come from.
+test('a picked year draws the borders of its states above the card, with their sources and a switch, and reaches the year of the reconciliation', async ({ page }) => {
+  await open(page, '/atlas?year=15');
+  const said = page.getByText('مصر للروم، والمسلمون يفتحون الشام والعراق');
+  const state = page.getByRole('img', { name: /^خريطة: / }).getByText('المسلمون', { exact: true });
+  await expect(said).toBeVisible();
+  await expect(state).toBeVisible();
+  await page.getByRole('button', { name: 'الطبقات' }).click();
+  await page.getByRole('button', { name: 'مصدر الحدود' }).click();
+  await expect(page.getByRole('dialog').getByText('حدود تقريبية')).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('فصالحوا أهل بصرى، فكانت أول ما فتح من مدائن الشام')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('switch', { name: 'حدود الدول' }).click();
+  await expect(said).toHaveCount(0);
+  await expect(state).toHaveCount(0);
+  await page.getByRole('switch', { name: 'حدود الدول' }).click();
+  await page.getByRole('button', { name: 'السنة ٤١' }).click();
+  await expect(page.getByText('الشام ومصر والعراق وبلاد فارس للمسلمين')).toBeVisible();
+});
+
+// Review of PR 2018: on a phone with a notch the two lines covered the pin of the open card. Year 8 reaches from Mu'tah to al-Ta'if.
+for (const [width, height, top, bottom] of [[375, 667, 20, 0], [393, 852, 62, 34], [440, 956, 62, 34]]) test(`every lit pin of a year is named and stands clear between the ruler and what lies over the map, on ${width} by ${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  const client = await page.context().newCDPSession(page);
+  await client.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom } });
+  await open(page, '/atlas?year=8');
+  const card = page.getByRole('button', { name: /^غزوة الطائف/ });
+  await expect(card).toBeVisible();
+  const note = page.getByText('في حياة رسول الله ﷺ');
+  const over = (await ((await note.count()) ? note : card).boundingBox())!;
+  const ruler = (await pickedStop(page, 'السنة ٨').boundingBox())!;
+  const lit = page.getByRole('img', { name: /^خريطة: / }).locator('circle[fill-opacity]');
+  await expect.poll(async () => {
+    const pins = await lit.evaluateAll(dots => dots.map(dot => dot.nextElementSibling!.getBoundingClientRect()).map(({ top: from, bottom: to }) => [from, to]));
+    return pins.length > 1 && pins.every(([from, to]) => from >= ruler.y + ruler.height && to <= over.y);
+  }).toBe(true);
+  await open(page, '/atlas?year=15');
+  for (const name of ['القادسية', 'اليرموك']) await expect(page.getByRole('img', { name: /^خريطة: / }).locator('text', { hasText: name }).first()).toBeAttached();
 });
 
 // Owner, 2026-12-25 (clip /mnt/project-files/map-opening/a2-page-peeks-dark.mp4): the top of the place's page peeks from the
@@ -217,22 +261,22 @@ test('a quick drag moves the map and leaves the bars as they are, shown or hidde
   const [x, y] = [width * 0.7, height * 0.62];
   const pin = page.getByRole('button', { name: 'مؤتة', exact: true });
   const pill = page.getByRole('button', { name: 'السنة ٨، أظهر الأدوات' });
-  const drag = async () => {
+  const drag = async (way: 1 | -1) => {
     const before = (await pin.boundingBox())!;
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x - 40, y - 30, { steps: 3 });
-    await page.mouse.move(x - 90, y - 60, { steps: 3 });
+    await page.mouse.move(x - 40 * way, y - 30 * way, { steps: 3 });
+    await page.mouse.move(x - 90 * way, y - 60 * way, { steps: 3 });
     await page.mouse.up();
-    await expect.poll(async () => (await pin.boundingBox())!.x).toBeLessThan(before.x - 20);
+    await expect.poll(async () => (before.x - (await pin.boundingBox())!.x) * way).toBeGreaterThan(20);
     await page.waitForTimeout(600);
   };
   await untilMapListens(page, x, y);
-  await drag();
+  await drag(1);
   await expect(pill).toHaveCount(0);
   await page.mouse.click(x, y);
   await expect(pill).toBeVisible();
-  await drag();
+  await drag(-1);
   await expect(pill).toBeVisible();
 });
 

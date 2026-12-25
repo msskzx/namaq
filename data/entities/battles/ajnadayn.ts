@@ -1,8 +1,8 @@
 import names from '../battleNames.json';
 import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
-// Carried from the old seed when its rows were retired. The Siyar entry is
-// silent about this battle, so both values are in use with their evidence owed.
+// Carried from the old seed when its rows were retired. Its year comes from
+// the Siyar; the values below are in use with their evidence owed.
 const ajnadayn = {
   kind: 'BATTLE',
   slug: 'ajnadayn',
@@ -10,8 +10,6 @@ const ajnadayn = {
   nameTransliterated: 'Battle of Ajnadayn',
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
-    hijriYear: { value: 13, claims: legacyUnreviewed },
-    // Carried from the retired prisma/battleSeedData.ts entry, uncited.
   },
   participants: [
     { person: 'abu-ubaydah-ibn-al-jarrah', isMuslim: true, claims: legacyUnreviewed },

@@ -3,6 +3,7 @@ import { siyarPage } from '../books/buildSiyarCites';
 import { readHistory } from '../../mobile/src/lib/graph/history';
 import { nodeGraphDb } from '../graph/nodeGraphDb';
 import historyPassages from '../../data/graph/readings/history-passages.json';
+import { LANDS } from '../../shared/battles/lands';
 import { siyarUrl } from '../../shared/siyarPages';
 import type { DatabaseSync } from 'node:sqlite';
 import { bukhariPlaces } from '../../shared/battles/roster';
@@ -121,7 +122,7 @@ export async function writeHistory(db: DatabaseSync, graph: Graph, selection: Re
   const history = await readHistory(nodeGraphDb(db));
   db.exec('CREATE TABLE siyar_quote (page TEXT PRIMARY KEY, passages TEXT NOT NULL CHECK(json_valid(passages)))');
   const save = db.prepare('INSERT INTO siyar_quote VALUES (?, ?)');
-  const quotes = heldQuotes(citesOf(history), siyarPage);
+  const quotes = heldQuotes(citesOf([history, LANDS]), siyarPage);
   for (const [page, passages] of Object.entries(quotes)) save.run(page, JSON.stringify(passages));
   return { history, quotes };
 }

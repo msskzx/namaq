@@ -13,7 +13,7 @@ test('a battle picked on the maps opens its page with the numbers its source giv
   await open(page, '/');
   await tab(page, 'التراجم').click();
   await page.getByRole('link', { name: 'الغزوات والمعارك' }).click();
-  await page.getByRole('button', { name: 'السنة ٢' }).click();
+  await page.getByRole('button', { name: 'السنة ٢', exact: true }).click();
   await page.getByRole('button', { name: 'بدر', exact: true }).click();
   await expect(page.getByLabel(new RegExp(`^المسلمون ${muslims}، المشركون ${others}`))).toBeAttached();
   await page.getByRole('button', { name: /^غزوة بدر/ }).click();

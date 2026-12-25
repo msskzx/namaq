@@ -1,0 +1,120 @@
+{
+  "unit": {
+    "id": "siyar-khulafa-sanah-34",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 3,
+      "from": {
+        "page": "183",
+        "heading": "سنة أربع وثلاثين:"
+      },
+      "to": {
+        "page": "183",
+        "heading": "سنة خمس وثلاثين:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "183",
+      "layer": "MAIN",
+      "exact": "سنة أربع وثلاثين:"
+    },
+    {
+      "id": "sawari_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "183",
+      "layer": "MAIN",
+      "exact": "وفيها: كانت غزوة ذات الصواري في البحر من ناحية الإسكندرية، وأميرها ابن أبي سرح."
+    },
+    {
+      "id": "sawari_zat_as_sawari",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "183",
+      "layer": "MAIN",
+      "exact": "غزوة ذات الصواري في البحر"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_author",
+      "unit": "siyar-khulafa-sanah-34",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "heading",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_heading",
+      "report": "r_author",
+      "spans": [
+        "heading"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_sawari",
+      "report": "r_author",
+      "spans": [
+        "sawari_text"
+      ],
+      "role": "AUTHOR_REPORT"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_sawari_zat_as_sawari",
+      "parent": "sawari_zat_as_sawari",
+      "exact": "غزوة ذات الصواري",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_sawari_zat_as_sawari",
+      "mention": "m_sawari_zat_as_sawari",
+      "event": "zat-as-sawari",
+      "basis": [
+        {
+          "span": "sawari_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_sawari_zat_as_sawari_year",
+      "subject": "m_sawari_zat_as_sawari",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 34,
+        "spans": [
+          "sawari_text"
+        ],
+        "yearFrom": "heading"
+      },
+      "restsOn": [
+        "st_heading",
+        "st_sawari"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}
