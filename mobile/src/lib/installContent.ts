@@ -1,5 +1,7 @@
+import { installTajweed } from '@shared/quran/tajweed';
 import { installPools } from '@shared/quiz/poolReader';
 import { readPools } from './graph/pools';
+import { readTajweed } from './graph/tajweed';
 import { installPeople } from '@shared/peopleDirectory';
 import { timeStartup } from '@shared/startupTiming';
 import { installBookDirectory } from './bookDirectory';
@@ -10,6 +12,7 @@ import type { GraphDb, SyncDb } from './graph/db';
 
 export async function installFirstScreen(db: GraphDb & SyncDb) {
   await timeStartup('read mushaf', () => loadQuranText(db));
+  installTajweed(readTajweed(db));
 }
 
 export async function installRest(db: GraphDb & SyncDb) {

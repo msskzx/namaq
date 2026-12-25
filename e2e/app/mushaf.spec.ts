@@ -18,6 +18,8 @@ const LILLAH = 'لِلَّهِ';
 const ALAMIN = 'ٱلۡعَٰلَمِينَ';
 const RABB = 'رَبِّ';
 
+const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
+
 /** A one-finger swipe up the page, as touch events: the web export's pan gestures follow touches, not the mouse wheel. */
 const swipeUp = async (page: Page) => {
   const cdp = await page.context().newCDPSession(page);
@@ -115,6 +117,17 @@ test('a look picked in the mushaf\'s own settings changes the page under them', 
   const looks = page.getByRole('radiogroup', { name: 'المظهر' }).getByRole('radio');
   await looks.last().click();
   await expect.poll(ink).not.toBe(before);
+});
+
+test('the tajweed switch colours the page under it, and starts off', async ({ page }) => {
+  await open(page, '/read');
+  await page.getByText(IHDINA, { exact: true }).first().click();
+  const madd = page.getByText('\u0627\u0653', { exact: true });
+  await page.getByRole('button', { name: 'إعدادات المصحف' }).click();
+  await page.getByRole('dialog').getByText('ألوان التجويد', { exact: true }).click();
+  await expect(madd).toHaveCount(0);
+  await page.getByRole('switch', { name: 'لوّن أحكام التجويد في الآيات' }).click();
+  await expect(madd.first()).toHaveCSS('color', rgb(light.tajweed.lazim));
 });
 
 // Owner, 2026-12-02: the current item in a list is marked one way app-wide, a soft rose band with an accent edge.
@@ -599,7 +612,7 @@ test.describe('a forgotten ayah after ۞ in recite mode', () => {
     await open(page, '/read');
     const next = page.getByRole('button', { name: 'أظهر الكلمة التالية' });
     await expect(next).toBeVisible();
-    const roses = [light.bands.forgot, dark.bands.forgot].map(hex => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`);
+    const roses = [light.bands.forgot, dark.bands.forgot].map(rgb);
     const roseOnSign = () => page.evaluate(rose => {
       const sign = [...document.querySelectorAll('div, span')].find(node => [...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent?.includes('۞')));
       if (!sign) return null;

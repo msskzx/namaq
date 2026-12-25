@@ -49,6 +49,7 @@ const USE = {
   prophets: { ar: 'ترتيب الأنبياء في قصصهم', en: 'the order of the prophets’ stories', href: '/quran/prophets' },
   qiraat: { ar: 'القراءات', en: 'the readings', href: '/quran/qiraat' },
   reader: { ar: 'المصحف', en: 'the mushaf reader', href: '/quran/read' },
+  tajweed: { ar: 'ألوان التجويد في تطبيق الهاتف', en: 'the tajweed colours in the phone app' },
   tafsir: { ar: 'التفسير في المصحف', en: 'the tafsir in the mushaf reader', href: '/quran/read' },
   topics: { ar: 'موضوعات السور في المصحف', en: 'surah topics in the mushaf reader', href: '/quran/read' },
   irab: { ar: 'إعراب الكلمة في المصحف', en: 'word grammar (i‘rab) in the mushaf reader', href: '/quran/read' },
@@ -446,6 +447,16 @@ export const SOURCES: Source[] = [
       en: 'The Complex allows free use of its mushaf text, unchanged. We took hafsData_v18 from the quran-data-kfgqpc repository on GitHub.',
     },
     uses: [USE.reader],
+  },
+  {
+    id: 'quran-ws-tajweed', group: 'quran', files: ['scripts/quran/buildTajweed.ts', 'scripts/quran/tajweedCorrections.json'],
+    title: { ar: 'علامات التجويد من Quran.ws', en: 'Quran.ws tajweed marks' }, author: { ar: 'مشروع Quran.ws', en: 'The Quran.ws project' },
+    link: { url: 'https://github.com/quran-ws/quran-tajweed', label: 'quran-ws/quran-tajweed' },
+    licence: {
+      ar: 'CC BY 4.0. نأخذ منها موضع كل حكم، والألوان ألواننا. نقابل حروفها بنص المصحف عندنا حرفًا حرفًا، وما خالفت فيه بيانات أخرى رجعنا فيه إلى «مصحف التجويد والتحفيظ» المطبوع في دار المعرفة.',
+      en: 'CC BY 4.0. We take the place of each rule; the colours are ours. Its letters are checked one by one against our mushaf text, and where other data disagreed we followed the tajweed mushaf printed by Dar al-Ma‘rifa.',
+    },
+    uses: [USE.tajweed],
   },
   {
     id: 'quran-com', group: 'quran',

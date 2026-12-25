@@ -230,7 +230,7 @@ One plan across the threads «Keep only facts in the data files» (D) and «Desi
 
 - **Raw snapshots of downloads, before step 11.** Quranpedia re-issues its dumps at the same address (2026-11-14, 11-28, 12-12) with no change note, and we keep only their hash, so we can't see what changed and CI breaks on each re-issue (#1563). Step 11 takes Ibn Kathir's ayah split from a Quranpedia dump, so our own copy of each download is kept before it starts. We use the latest copy and diff it against ours (owner, 2026-12-15).
 - **Surah order quotes become book spans.** They are typed in `shared/quran/surahOrder.ts`; `scripts/quran/verifyOrderQuotes.ts` checks them against the pinned books only when run by hand, and skips Ibn al-Zubayr's «البرهان». The check goes into CI and covers «البرهان», and `npm run adhkar:check` joins CI with it; then the quotes move to spans, and only then can step 9 make the page fast.
-- **Tajweed markings** (R1, owner 2026-12-14) are a new outside input: a pinned source and a manifest entry from the start.
+- **Tajweed markings** (R1, owner 2026-12-14) come from a pinned source, checked letter by letter at build time ([tajweed colours](../../tajweed-colours.md)).
 - **Human review** of whether an assertion reads its sentence right has no owner or method yet: who reviews which assertions, and how often errors are measured on samples.
 - **I'rab on the latest dump** (owner, 2026-12-15, deferred): `quran:irab` refuses the 2026-11-28 morphology dump because it prints raw label keys; rebuilding on the latest copy needs each key named in Arabic or hidden, and a diff against today's output.
 
