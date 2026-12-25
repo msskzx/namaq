@@ -20,26 +20,26 @@ import AyahSheet, { type AyahSheetOpen } from '../AyahSheet';
 import SceneMeanings, { meaningSources, quietInk, SCENE_ZOOM } from '../scenes/SceneMeanings';
 import Veil from '../scenes/Veil';
 import PictureBand from './PictureBand';
-import { scenePicture } from './pictures';
+import { filmPicture } from './pictures';
 import { explainName, placeName, SceneAyat, SceneSheet, sceneTitle } from './SceneText';
 
 const HEAD = 56;
 const SIDE = 44;
 const FOOT = 100;
+const FAINT = 0.4;
 const DOTS = { ...dark, highlight: DRAWN_ART.onDarkSoft };
 
 const meaningsOf = (scene: ToldScene) => storyMeanings(scene.ayat, ayahMushafWords);
 
-function ScenePage({ slug, scene, books, room, onWord }: { slug: string; scene: ToldScene; books: QuizSource[]; room: number; onWord: (at: AyahSheetOpen) => void }) {
+function ScenePage({ film: { picture, faint }, scene, books, room, onWord }: { film: ReturnType<typeof filmPicture>; scene: ToldScene; books: QuizSource[]; room: number; onWord: (at: AyahSheetOpen) => void }) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [words, setWords] = useState(0);
   const head = insets.top + HEAD;
   const foot = insets.bottom + FOOT;
-  const picture = scenePicture(slug, scene);
   return (
-    <View style={{ flex: 1 }}>
-      <View style={StyleSheet.absoluteFill}><PictureBand picture={picture} shape={width / height} low /></View>
+    <View style={{ flex: 1, backgroundColor: picture.tone }}>
+      <View style={[StyleSheet.absoluteFill, { opacity: faint ? FAINT : 1 }]}><PictureBand picture={picture} shape={width / height} low /></View>
       <View style={{ height: head, overflow: 'hidden' }}><Veil tone={picture.tone} palette={dark} /></View>
       <ScrollView nestedScrollEnabled bounces={false} scrollEnabled={head + words + foot > room} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: foot }}>
         <View onLayout={event => setWords(event.nativeEvent.layout.height)} style={{ paddingTop: 24, paddingBottom: 14 }}>
@@ -70,7 +70,7 @@ export default function ProphetScenes({ prophet, story, start }: { prophet: Prop
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: DRAWN_ART.black }}>
-        <Pager vertical data={scenes} index={at} onIndex={setAt} keyOf={sceneName} renderPage={(scene, { height }) => <ScenePage slug={slug} scene={scene} books={scene === scenes.at(-1) ? meaningSources(scenes.flatMap(meaningsOf)) : []} room={height} onWord={setWord} />} />
+        <Pager vertical data={scenes} index={at} onIndex={setAt} keyOf={sceneName} renderPage={(scene, { height }) => <ScenePage film={filmPicture(slug, scenes, scenes.indexOf(scene))} scene={scene} books={scene === scenes.at(-1) ? meaningSources(scenes.flatMap(meaningsOf)) : []} room={height} onWord={setWord} />} />
         <View style={{ position: 'absolute', top: insets.top + 4, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <StandardButton kind="close" label="إغلاق" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo(prophetWay(slug)))} />
           <Text style={{ color: DRAWN_ART.onDark, fontSize: 16 }}>{pageName(prophet)}</Text>

@@ -1,25 +1,27 @@
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
-import Chip from '@/ui/Chip';
-import { FEATURE_ICON } from '@/components/featureIcons';
+import SectionCards, { type SectionLink } from '@/ui/SectionCards';
 import { goTo, openUtility } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 
-const KINDS = [
-  { label: 'السور', Icon: FEATURE_ICON.ayat, open: () => goTo('/ayat') },
-  { label: 'كل التراجم', Icon: FEATURE_ICON.person, open: () => goTo('/people') },
-  { label: 'الغزوات والمعارك', Icon: FEATURE_ICON.battles, open: () => goTo('/atlas') },
-  { label: 'الحديث', Icon: FEATURE_ICON.hadith, open: () => goTo('/hadith') },
-  { label: 'الأذكار', Icon: FEATURE_ICON.adhkar, open: () => openUtility('adhkar') },
+const KINDS: readonly (readonly SectionLink[])[] = [
+  [
+    { label: 'السور', art: 'ayat', open: () => goTo('/ayat') },
+    { label: 'الحديث', art: 'hadith', open: () => goTo('/hadith') },
+    { label: 'كل التراجم', art: 'person', open: () => goTo('/people') },
+  ],
+  [
+    { label: 'الغزوات والمعارك', art: 'battles', open: () => goTo('/atlas') },
+    { label: 'قصص الأنبياء', art: 'prophets', open: () => goTo('/prophets') },
+    { label: 'الأذكار', art: 'adhkar', open: () => openUtility('adhkar') },
+  ],
 ];
 
 export function SearchKinds({ palette }: { palette: Palette }) {
   return (
     <View style={{ gap: 8 }}>
       <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15 }}>تصفّح</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {KINDS.map(kind => <Chip key={kind.label} label={kind.label} Icon={kind.Icon} on={false} palette={palette} onPress={kind.open} />)}
-      </View>
+      <SectionCards rows={KINDS} palette={palette} />
     </View>
   );
 }

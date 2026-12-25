@@ -238,6 +238,13 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
 
 export const scenePicture = (slug: string, scene: ToldScene): Picture => PROPHET_PICTURES[slug].scenes[sceneName(scene)] ?? PROPHET_PICTURES[slug].plain;
 
+export function filmPicture(slug: string, scenes: ToldScene[], at: number): { picture: Picture; faint: boolean } {
+  const { cover, plain, scenes: drawn } = PROPHET_PICTURES[slug];
+  const last = scenes.slice(0, at + 1).findLast(scene => drawn[sceneName(scene)]);
+  const picture = last ? drawn[sceneName(last)] : cover ? drawn[cover] : plain;
+  return { picture, faint: at > 0 && last !== scenes[at] && picture.file !== plain.file };
+}
+
 export function coverPicture(slug: string): Picture {
   const { cover, scenes, plain } = PROPHET_PICTURES[slug];
   return cover ? scenes[cover] : plain;
