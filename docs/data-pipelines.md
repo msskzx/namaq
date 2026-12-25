@@ -687,6 +687,12 @@ the file free of charge but not selling or changing it, so ship the file as it
 is: no subsetting and no conversion. [Quran mushaf fonts](quran-mushaf-fonts.md)
 explains why the reader does not use the page fonts that copy the print exactly.
 
+### Tajweed marks
+
+The [tajweed builder](../scripts/quran/buildTajweed.ts) reads three downloads pinned in `data/inputs.lock.json` and writes one
+string of codes for each ayah to `app_ayah.tajweed`. The build stops if any letter differs from the page.
+[Tajweed colours](tajweed-colours.md) gives the source, the checks against the print and the corrections.
+
 ## Quran comparison groups
 
 [Quran preparation](../scripts/graph/assembly/comparisonPools.ts) combines branches, morphology and

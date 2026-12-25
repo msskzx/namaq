@@ -6,8 +6,9 @@ import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Chip from '@/ui/Chip';
 import Empty from '@/ui/Empty';
-import { PAGE_GUTTER, usePalette } from '@/lib/theme';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
+import { PAGE_GUTTER } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { byVolume, heldGroups, searchPeople, titleFilters } from '@/lib/tarajim';
@@ -18,8 +19,7 @@ import { useMoreOnScroll } from '@/lib/hooks/useMoreOnScroll';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
 export default function PeopleScreen() {
-  const palette = usePalette();
-  const onScroll = useShrinkOnScroll();
+  const { palette, onScroll, atHead } = usePicturePage('person');
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
   const params = useLocalSearchParams<{ title?: string; asked?: string }>();
@@ -33,15 +33,17 @@ export default function PeopleScreen() {
   const found = useMemo(() => searchPeople(query, title), [query, title]);
   const more = useMoreOnScroll(found.length, `${title}|${query}`);
   const group = params.title ? groupName(params.title) : undefined;
+  const headed = !group && !query.trim();
   const all = useMemo(() => (group || query.trim() ? [{ heading: '', people: found }] : byVolume(found)), [group, query, found]);
   const parts = all.map((part, i) => {
     const before = all.slice(0, i).reduce((sum, each) => sum + each.people.length, 0);
     return { ...part, people: part.people.slice(0, Math.max(0, more.shown - before)) };
   }).filter(part => part.people.length > 0);
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={headed && atHead}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: group ? `ابحث في ${insideGroup(group)}` : title ? 'ابحث في هذه المجموعة' : 'ابحث في التراجم', label: 'ابحث في التراجم' }} />
-      <ScrollView onScroll={event => { onScroll(event); more.onScroll(event); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: PAGE_GUTTER, paddingTop: topSpace + PAGE_GUTTER, paddingBottom: bottom, gap: 10 }}>
+      <ScrollView onScroll={event => { onScroll(event); more.onScroll(event); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: PAGE_GUTTER, paddingTop: headed ? 0 : topSpace + PAGE_GUTTER, paddingBottom: bottom, gap: 10 }}>
+        {headed ? <PageHead art="person" title="كل التراجم" palette={palette} /> : null}
         {group && !query.trim() ? <View style={{ aspectRatio: PICTURE_SHAPE, marginHorizontal: -PAGE_GUTTER, marginTop: -PAGE_GUTTER }}><PeoplePicture of={title!} /></View> : null}
         {group ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{group}</Text> : null}
         {!group && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -58,6 +60,6 @@ export default function PeopleScreen() {
           </View>
         ))}
       </ScrollView>
-    </View>
+    </PicturePage>
   );
 }

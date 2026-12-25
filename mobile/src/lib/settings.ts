@@ -34,6 +34,8 @@ export const hintsSeen = setting<HintId[]>(HINTS_SEEN, [], (value): value is Hin
 
 export const mushafSpread = setting('mushaf-spread', true, isBoolean);
 
+export const tajweedColours = setting('tajweed-colours', false, isBoolean);
+
 export const homeSections = setting('home-sections', true, isBoolean);
 
 export const haptics = setting('haptics', true, isBoolean);

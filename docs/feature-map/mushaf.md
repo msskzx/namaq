@@ -7,6 +7,7 @@ flowchart RL
   me["المصحف عند آية"]
   style me stroke-width:3px
   me -- "…" --> out0["صفحة الآية"]
+  me -- "الأحكام في «تحفة الأطفال»" --> out1["تحفة الأطفال"]
   me -.-> sheet0{{"AyahSheet"}}
   me -.-> sheet1{{"FloatingMenu"}}
   me -.-> sheet2{{"IndexSheet"}}
@@ -35,6 +36,7 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:519](../../mobile/src/components/Reader.tsx#L519) |
+| `TajweedSetting` | الأحكام في «تحفة الأطفال» | [تحفة الأطفال](tuhfa.md) | [components/Settings.tsx:128](../../mobile/src/components/Settings.tsx#L128) |
 
 ## Sheets
 

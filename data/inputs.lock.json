@@ -60,6 +60,21 @@
     "tarball": true,
     "what": "quran-qcf4 1.1.0 (npm, MIT data): the 1441 Madinah mushaf's line layout, package/pages/001.json to 604.json"
   },
+  "quran-tajweed-marks": {
+    "url": "https://raw.githubusercontent.com/quran-ws/quran-tajweed/18efc6e299a54d3ac36ec293f09dab634b3a4719/packages/annotations/uthmani-hafs.json",
+    "sha256": "f9a943e90e173dc26883486d0e5d8d751832861cd7bc88dfd6acc00911ba2779",
+    "what": "tajweed rules of every ayah, quran-ws/quran-tajweed"
+  },
+  "quran-tajweed-rules": {
+    "url": "https://raw.githubusercontent.com/quran-ws/quran-tajweed/18efc6e299a54d3ac36ec293f09dab634b3a4719/packages/rules/rules.json",
+    "sha256": "7ff1f37c3e1f75cc23a93792c4f8d4ea0892aa70873cebb22ddedf1960009f15",
+    "what": "the rules the tajweed marks name, quran-ws/quran-tajweed"
+  },
+  "quran-tajweed-text": {
+    "url": "https://raw.githubusercontent.com/quran-ws/quran-tajweed/18efc6e299a54d3ac36ec293f09dab634b3a4719/editions/uthmani-hafs.json",
+    "sha256": "10b8aaefbbfe743f9886b3c46c88ab34f11de37de49bc7ca94d0cd1a87bdf84e",
+    "what": "the Hafs text the tajweed marks count letters in, quran-ws/quran-tajweed"
+  },
   "quranpedia-e3rab-book-309": {
     "url": "https://quranpedia.net/dumps/e3rab-book-309.json.gz",
     "sha256": "daf5e69fb18cd4ec92250013c56c78eeb80d65f2213166bc2ce82b68858f885a",
