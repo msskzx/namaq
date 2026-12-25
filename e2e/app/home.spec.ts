@@ -450,6 +450,21 @@ test.describe('a new user', () => {
     });
   });
 
+  test('the Friday hadith leaves no seen mark, so its kitab in Muslim still gets a turn', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T12:00:00Z') });
+    await open(page, '/');
+    const head = page.getByRole('heading', { name: 'فضل سورة الكهف', exact: true }).first();
+    await expect(async () => {
+      await page.mouse.move(380, 500);
+      await page.mouse.wheel(0, 600);
+      await expect(head).toBeInViewport({ timeout: 500 });
+    }).toPass({ timeout: 30_000 });
+    await head.evaluate(node => node.scrollIntoView({ block: 'start' }));
+    const stored = (key: string) => page.evaluate(name => Object.keys(JSON.parse(localStorage.getItem(name) ?? '{}')), key);
+    await expect.poll(() => stored('feed-shown')).toContain('virtue');
+    expect(await stored('feed-seen')).not.toContain('muslim:809');
+  });
+
   test.describe('with the tafsir picked', () => {
     test.use({ seed: { interests: '["tafsir","hifz"]', 'interests-surprise': '0' } });
 

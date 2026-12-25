@@ -196,7 +196,8 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   Surat al-Kahf with the cave picture (`KAHF_HADITH`). It follows the switches of today's juz and al-Kahf, where these hadith
   were before. It shares its seen marks with the al-Bukhari cards, so neither repeats the other.
 - The cards of the two Sahihs take the kitab that has waited longest, then its first hadith you have not seen (`partsInTurn` in
-  `shared/feedSeen.ts`, owner 2026-12-25). In number order, 98 of 119 days brought a hadith from the kitab of the day before.
+  `shared/feedSeen.ts`, owner 2026-12-25). The day mixes the kitabs that
+  waited equally. The Friday hadith leaves no seen mark, or its kitab in Muslim would never get a turn. In number order, 98 of 119 days brought a hadith from the kitab of the day before.
 - A card never vanishes when the reader acts on it (owner, 2026-11-22). «تذكّرتها» and «نسيتها» on the recall card, and
   «قرأته» in the juz row, light up green or in the mark colour, a second tap takes them back, and the card stays where it is
   until the next visit. A juz marked read is left out for the rest of its day.

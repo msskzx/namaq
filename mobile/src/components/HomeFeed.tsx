@@ -24,7 +24,7 @@ import { pool as quizPool } from '@shared/quiz/poolReader';
 import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, continueAfter, freshPicks, growPicks, partsInTurn, type Seen, savedOfSlot, leftVisit, markFeedSeen, markShown, readFeedSeen, readOpened, readShown, subscribeOpened, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
-import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, hasBooksCard, inMinutes, insertAt, isKahfDay, kindStart, placeLate, type Placed, KAHF_HADITH, QURAN_VIRTUES, prayerSoon } from '@shared/homeFeed';
+import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, hasBooksCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_HADITH, QURAN_VIRTUES, prayerSoon } from '@shared/homeFeed';
 import { feedRounds, RECALL, virtuePlace, type FeedSlot } from '@shared/feedPlan';
 import { dhikrFits, occasionsNow } from '@shared/adhkarTime';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
@@ -1332,7 +1332,7 @@ const kitabNumbers = (slug: SahihSlug) => (inKitabs[slug] ??= numberGroups(slug,
 
 function sahihTurn(slug: SahihSlug, seen: Seen, day: number, visit: number, without?: number): string[] {
   const kitabs = kitabNumbers(slug).filter(([first]) => kitabOf(sahihIndex(slug), first)?.n !== without);
-  return partsInTurn(kitabs, n => hadithId({ book: slug, n }), seen, { start: kindStart(kitabs.length, slug, day), since: visit }).map(String);
+  return partsInTurn(kitabs, n => hadithId({ book: slug, n }), seen, { mix: day, since: visit }).map(String);
 }
 
 function virtueNow(seen: Seen, since: number): HadithId | undefined {
@@ -2028,7 +2028,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   const pushVirtue = () => {
     if (!virtue) return;
     const key = `virtue-${hadithId(virtue)}`;
-    shownCards.set(key, { kind: 'virtue', id: hadithId(virtue) });
+    shownCards.set(key, { kind: 'virtue', id: kahf ? undefined : hadithId(virtue) });
     posts.push(
       <CardMenuContext.Provider key={key} value={{ kind: virtue.book, item: String(virtue.n), interest: 'hadith', savedOnly: true }}>
         <SahihPost slug={virtue.book} id={String(virtue.n)} head={virtueHead(virtue, kahf)} palette={palette} />

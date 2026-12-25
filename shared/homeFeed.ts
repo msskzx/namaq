@@ -62,8 +62,6 @@ export const LIST_KINDS = ['note-tafsir', 'note-qiraat', 'note-irab', 'note-bala
 export type ListKind = (typeof LIST_KINDS)[number];
 export const isListKind = (kind: string): kind is ListKind => (LIST_KINDS as readonly string[]).includes(kind);
 
-export const kindStart = (count: number, kind: ListKind, day: number) => dayStart(count, day, LIST_KINDS.indexOf(kind));
-
 export const listStart = (list: readonly string[], kind: ListKind, day: number, after?: string) =>
-  after !== undefined && list.includes(after) ? list.indexOf(after) + 1 : kindStart(list.length, kind, day);
+  after !== undefined && list.includes(after) ? list.indexOf(after) + 1 : dayStart(list.length, day, LIST_KINDS.indexOf(kind));
 

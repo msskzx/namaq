@@ -8,7 +8,7 @@ export type LastShown = Readonly<Record<string, number>>;
 export type DueQuestion = { kind: string; seed: number };
 export type FeedPlan = { day: number; shown?: LastShown; due?: readonly DueQuestion[]; others?: readonly Interest[]; recall?: boolean };
 
-function shuffled<T>(list: readonly T[], seed: number): T[] {
+export function shuffled<T>(list: readonly T[], seed: number): T[] {
   const out = [...list];
   let state = seed >>> 0;
   for (let i = out.length - 1; i > 0; i--) {

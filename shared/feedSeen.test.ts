@@ -110,7 +110,7 @@ describe('what the feed remembers', () => {
     const shown: string[] = [];
     for (let visit = 1; visit <= books.flat().length; visit++) {
       newVisit(visit * 10);
-      const pick = () => partsInTurn(books, id, readFeedSeen(), { start: visit * 7 })[0];
+      const pick = () => partsInTurn(books, id, readFeedSeen(), { mix: visit })[0];
       const first = pick();
       markFeedSeen([first], visit * 10);
       expect(pick()).toBe(first);
@@ -118,6 +118,14 @@ describe('what the feed remembers', () => {
     }
     expect(new Set(shown.slice(0, books.length).map(item => item[0])).size).toBe(books.length);
     expect([...shown].sort()).toEqual(books.flat().sort());
+  });
+
+  it('mixes the books that waited equally by the day, so neighbours in a Sahih do not follow each other', () => {
+    const books = Array.from({ length: 97 }, (_, at) => [at]);
+    const days = Array.from({ length: 30 }, (_, day) => partsInTurn(books, String, {}, { mix: 20000 + day }).slice(0, 4));
+    const neighbours = days.filter(cards => cards.some((book, i) => i > 0 && Math.abs(book - cards[i - 1]) === 1));
+    expect(new Set(days.map(cards => cards[0])).size).toBeGreaterThan(1);
+    expect(neighbours.length).toBeLessThan(days.length / 3);
   });
 
   it('keeps when each kind was last shown', () => {
