@@ -1,5 +1,4 @@
-/** The words follow the recitation, and each explained word has its meaning under it on the same page. */
-const DIM = 0.32;
+/** The ayah stays white, the word being recited turns gold, and each explained word has its meaning under it on the same page. */
 const titleOnly = text;
 /** Seconds into the recitation at which each meaning comes in, page by page. */
 const MEANING_AT = { 0: [0.9], 3: [28.7, 30.6] };
@@ -32,13 +31,6 @@ const balanced = (words, font, first) => {
   return lines;
 };
 
-const spanOf = (words, phrase) => {
-  const parts = phrase.split(' '),
-    from = words.findIndex((_, i) => parts.every((part, j) => words[i + j] === part));
-  if (from < 0) throw new Error(`not on the page: ${phrase}`);
-  return [from, from + parts.length];
-};
-
 function layPage(page, i) {
   const last = i === TEXT.length - 1;
   let y = page.w.at(-1).y + 24;
@@ -50,7 +42,7 @@ function layPage(page, i) {
     X.font = '54px Hf';
     const from = RIGHT - marks - X.measureText(phrase).width - 16,
       lines = balanced(meaning.split(' '), '50px Am', from),
-      item = { phrase, lines, from, y: y + 84, at: VOICE_AT + MEANING_AT[i][n], span: spanOf(page.w.map(({ k }) => k), phrase) };
+      item = { phrase, lines, from, y: y + 84, at: VOICE_AT + MEANING_AT[i][n] };
     y = item.y + (lines.length - 1) * 80 + 14;
     return item;
   });
@@ -58,7 +50,7 @@ function layPage(page, i) {
 }
 
 text = function (t) {
-  if (t < COVER) return titleOnly(t);
+  if (t < COVER) return titleOnly(0);
   const x = X;
   x.textAlign = 'right';
   x.textBaseline = 'alphabetic';
@@ -66,19 +58,17 @@ text = function (t) {
   const i = STORY.P.findLastIndex((page) => t >= page.A),
     page = STORY.P[i];
   if (!page.explained) layPage(page, i);
-  const shown = Math.min(cl((page.B - t) / 0.22), ease((t - page.A) / 0.3));
+  const shown = Math.min(cl((page.B - t) / 0.12), ease((t - page.A) / 0.15));
   x.globalAlpha = shown;
   layVeil(x, { veil: STORY.P[0].veil, bottom: page.under });
   const come = page.explained.map(({ at }) => ease((t - at) / 0.4));
+  const voice = t - VOICE_AT;
+  x.globalAlpha = shown;
+  x.font = `${page.s}px Hf`;
   page.w.forEach((word, n) => {
-    const voice = t - VOICE_AT + 0.08,
-      again = i === AGAIN.page && voice > AGAIN.from,
-      once = ease((voice - SPOKEN[i][n]) / 0.3),
-      said = again ? Math.max(1 - ease((voice - AGAIN.from) / 0.4), ease((voice - AGAIN.words[n]) / 0.3)) : once;
-    x.globalAlpha = shown * (DIM + (1 - DIM) * said);
-    x.font = `${page.s}px Hf`;
-    x.fillStyle = page.explained.some(({ span }) => n >= span[0] && n < span[1]) ? CO.gold : CO.ink;
-    x.fillText(word.k, word.x, word.y);
+    const spoken = Math.max(0, ...SPOKEN[i].filter(([at]) => at === n).map(([, from, to]) => Math.min(cl((voice - from) / 0.12), cl((to - voice) / 0.12))));
+    x.fillStyle = mix(CO.ink, CO.gold, spoken);
+    write(x, word.k, word.x, word.y);
   });
   if (page.explained.length) {
     x.globalAlpha = 0.6 * shown * come[0];
@@ -91,22 +81,22 @@ text = function (t) {
     let at = RIGHT;
     for (const [k, font] of [['﴿', '50px Am'], [phrase, '54px Hf'], ['﴾', '50px Am']]) {
       x.font = font;
-      x.fillText(k, at, y);
+      write(x, k, at, y);
       at -= x.measureText(k).width;
     }
     x.fillStyle = CO.ink;
     x.font = '50px Am';
-    lines.forEach((line, row) => x.fillText(line, row ? RIGHT : from, y + row * 80));
+    lines.forEach((line, row) => write(x, line, row ? RIGHT : from, y + row * 80));
   });
   if (page.name) {
     x.globalAlpha = shown;
     x.font = '40px Am';
     x.fillStyle = '#d9d5cb';
-    x.fillText(STORY.ref, RIGHT, page.name);
+    write(x, STORY.ref, RIGHT, page.name);
     x.globalAlpha = shown * come[0];
     backing(x, x.measureText(STORY.book).width, 1462, 24, page);
     x.fillStyle = CO.ink;
-    x.fillText(STORY.book, RIGHT, 1462);
+    write(x, STORY.book, RIGHT, 1462);
   }
   x.globalAlpha = 1;
 };

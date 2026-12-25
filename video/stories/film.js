@@ -179,6 +179,19 @@ function backing(x, wide, base, below, page) {
   x.fillStyle = groundOf(page);
   x.fill();
 }
+const WORDS = cv(W, 480),
+  WORDS_BASE = 300;
+/** Joined Arabic letters overlap, so see-through ink shows twice at every join: the words are drawn solid, then faded as one picture. */
+function write(x, words, right, base) {
+  if (x.globalAlpha >= 1) return x.fillText(words, right, base);
+  WORDS.clearRect(0, 0, W, 480);
+  for (const key of ['font', 'fillStyle', 'textAlign', 'textBaseline', 'direction', 'shadowColor', 'shadowBlur']) WORDS[key] = x[key];
+  WORDS.fillText(words, right, WORDS_BASE);
+  x.save();
+  x.shadowColor = 'transparent';
+  x.drawImage(WORDS.c, 0, base - WORDS_BASE);
+  x.restore();
+}
 function text(t) {
   const x = X;
   x.textAlign = 'right';
@@ -210,7 +223,7 @@ function text(t) {
             [6, 0.5],
           ]) {
         sh(b, a);
-        x.fillText(k.k, k.x, k.y + (1 - q) * 16);
+        write(x, k.k, k.x, k.y + (1 - q) * 16);
       }
     });
     const after = d0 + p.w.length * st + 0.5;
@@ -225,14 +238,14 @@ function text(t) {
       x.globalAlpha = ex * q;
       x.font = k.f;
       x.fillStyle = k.bright ? p.ink || CO.ink : quiet(p);
-      x.fillText(k.k, k.x, k.y);
+      write(x, k.k, k.x, k.y);
     });
     sh(0, 0);
     if (p !== STORY.P.at(-1)) continue;
     x.globalAlpha = ex * ease((u - 0.5) / 0.5);
     x.font = '40px Am';
     x.fillStyle = quiet(p);
-    sourceLines().forEach((line, i) => x.fillText(line, RIGHT, p.ry + i * 58));
+    sourceLines().forEach((line, i) => write(x, line, RIGHT, p.ry + i * 58));
     x.globalAlpha = 1;
   }
   if (t < COVER) {
@@ -243,14 +256,14 @@ function text(t) {
     const s = Math.min(190, (100 * (RIGHT - LEFT)) / x.measureText(tt).width);
     x.font = `700 ${s}px Am`;
     sh(30, 0.6);
-    x.fillText(tt, RIGHT, 470);
+    write(x, tt, RIGHT, 470);
     x.font = '40px Am';
     sh(0, 0);
     const under = 470 + s * 0.42 + 82;
     backing(x, x.measureText(STORY.sub).width, under, 24, { ink: STORY.tink });
     x.fillStyle = STORY.tau || CO.gold;
     sh(12, 0.7);
-    x.fillText(STORY.sub, RIGHT, under);
+    write(x, STORY.sub, RIGHT, under);
     sh(0, 0);
     x.globalAlpha = 1;
   }

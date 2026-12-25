@@ -1,15 +1,13 @@
-/** Seconds into the recitation (the owner's voice) at which each word of the ayah begins; the ayah number follows the last word. */
+/** For each page, the word's place on it and the seconds of the recitation (the owner's voice) in which it is heard. He recites the second page twice. */
 const SPOKEN = [
-  [0.1, 0.82, 1.72, 3.32, 4.72, 5.28, 6.26],
-  [6.86, 8, 8.78, 10.26, 10.9],
-  [18.02, 18.36, 18.9, 20.34, 21.4],
-  [22.95, 24.04, 25.14, 25.62, 28.71, 29.6, 30.62, 32.5],
+  [[0, 0.1, 0.82], [1, 0.82, 1.72], [2, 1.72, 3.32], [3, 3.32, 4.72], [4, 4.72, 5.28], [5, 5.28, 6.26], [6, 6.26, 6.95]],
+  [[0, 6.86, 8], [1, 8, 8.78], [2, 8.78, 10.26], [3, 10.26, 10.9], [4, 10.9, 12.05], [0, 13.25, 14.04], [1, 14.04, 14.8], [2, 14.8, 16.28], [3, 16.28, 16.86], [4, 16.86, 18.02]],
+  [[0, 18.02, 18.36], [1, 18.36, 18.9], [2, 18.9, 20.34], [3, 20.34, 21.4], [4, 21.4, 22.15]],
+  [[0, 22.95, 24.04], [1, 24.04, 25.14], [2, 25.14, 25.62], [3, 25.62, 28.05], [4, 28.71, 29.6], [5, 29.6, 30.62], [6, 30.62, 32.8]],
 ];
-/** He stops after the second page and recites it again, so its words dim and light up once more. */
-const AGAIN = { page: 1, from: 12.4, words: [13.25, 14.04, 14.8, 16.28, 16.86] };
-const VOICE_AT = 1.2,
+const VOICE_AT = 0.5,
   RECITED = VOICE_AT + 33.1,
-  PAGE_TURNS = [0, 6.75, 17.85, 22.5].map((at) => VOICE_AT + at),
+  PAGE_TURNS = [0, 6.75, 17.9, 22.5].map((at) => VOICE_AT + at),
   END = RECITED + 2.2;
 const page = (d, s) => ({ d, s, f: 'Hf' });
 const STORY = {
@@ -147,7 +145,7 @@ const LAYERS = {
   },
 };
 /** Each picture finishes growing while its own words are being recited. */
-const PACE = { seed: 1.18, seven: 0.72, hundred: 1.5, field: 0.75 };
+const PACE = { seed: 1.3, seven: 0.72, hundred: 1.5, field: 0.75 };
 const drawn = live(LAYERS, LIVE.habbah.frames);
 const SCENES = Object.fromEntries(
   Object.entries(drawn).map(([name, make]) => [
