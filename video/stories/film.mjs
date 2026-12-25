@@ -66,7 +66,8 @@ if (!STYLES[story] || !['stills', 'frames', 'scene', 'pages'].includes(mode)) {
 const face = (family, file, weight = 400) => `@font-face{font-family:${family};font-weight:${weight};src:url(/fonts/${file})}`;
 const scripts = ['core.js', `styles/${STYLES[story]}.js`, 'live.js', 'pen.js', `${story}/text.js`]
   .concat(fs.existsSync(path.join(here, story, 'lib.js')) ? `${story}/lib.js` : [])
-  .concat(`${story}/story.js`, 'film.js', 'sheets.js');
+  .concat(`${story}/story.js`, 'film.js', 'sheets.js')
+  .concat(fs.existsSync(path.join(here, story, 'words.js')) ? `${story}/words.js` : []);
 const page = `<!doctype html><meta charset="utf-8"><style>
 ${face('Am', 'Amiri-Regular.ttf')}${face('Am', 'Amiri-Bold.ttf', 700)}${face('Hf', 'UthmanicHafs1Ver18.ttf')}
 body{margin:0}canvas{width:405px;display:block}</style><canvas id="c" width="1080" height="1920"></canvas>
