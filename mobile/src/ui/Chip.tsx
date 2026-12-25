@@ -15,7 +15,7 @@ const CHECK = 13;
 const GAP = 5;
 const CHECK_ROOM = (CHECK + GAP) / 2;
 
-export default function Chip({ label, on, onPress, palette, role = 'button', check = false, lit = false, tint, quran = false, dashed = false, small = false, count, onClear, Icon, accessibilityLabel, grow = false, muted = false, band }: {
+export default function Chip({ label, on, onPress, palette, role = 'button', check = false, lit = false, tint, quran = false, dashed = false, small = false, solid = false, count, onClear, Icon, accessibilityLabel, grow = false, muted = false, band }: {
   label: string; on: boolean; onPress?: () => void; palette: Palette;
   role?: 'button' | 'link' | 'radio' | 'checkbox' | 'tab' | 'text';
   check?: boolean;
@@ -24,6 +24,7 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   quran?: boolean;
   dashed?: boolean;
   small?: boolean;
+  solid?: boolean;
   count?: number;
   Icon?: (props: LucideProps) => React.ReactNode;
   onClear?: () => void;
@@ -40,7 +41,7 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   const words = on && !filled && !banded ? palette.ink : color;
   const bgOn = band ?? (lit ? palette.paperDeep : tint ?? palette.accentFill);
   const borderOn = band ?? accent;
-  const bgOff = clear(bgOn);
+  const bgOff = solid ? palette.card : clear(bgOn);
   const borderOff = dashed ? accent : muted ? clear(palette.rule) : palette.rule;
   const wordsOff = muted ? palette.muted : palette.ink;
   const wordsOn = band || lit ? palette.ink : tint ? palette.onTint : palette.onAccent;

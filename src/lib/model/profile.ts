@@ -14,6 +14,7 @@ export interface ProfileEntry {
   text: string;
   spanIds: string[];
   statementIds: string[];
+  rejectedBy?: string[];
   parsed?: number;
   classified?: string;
   object?: string;
@@ -90,6 +91,7 @@ export function profilesFromModel(folders: WorkFolder[], root: string) {
             text: assertion.predicate === 'name.full' ? joinName(parts) : parts.join(' '),
             spanIds,
             statementIds: assertion.restsOn,
+            ...(assertion.rejectedBy && { rejectedBy: assertion.rejectedBy }),
             origins,
             status: assertion.status,
             identification: subject.status,

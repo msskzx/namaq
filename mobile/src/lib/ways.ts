@@ -126,8 +126,7 @@ export const openMushaf = (at: string, word?: number | WordSpan, through?: strin
 export const prophetWay = (slug: string): Way => ({ pathname: '/prophets/[slug]', params: { slug } });
 export const openProphetScene = (slug: string, at: number) => goTo({ pathname: '/scene', params: { prophet: slug, at: String(at) } });
 export const openProphetText = (slug: string) => openInTab('/prophet-text', { slug });
-export const openProphetStory = (slug: string, event?: number) =>
-  openInTab('/prophets/[slug]', { slug, ...(event !== undefined ? { event: String(event) } : {}) });
+export const openProphetStory = (slug: string) => openInTab('/prophets/[slug]', { slug });
 
 export const openBook = (book: SahihSlug | 'forty') => openInTab('/hadith-book', { book });
 export const openKitab = (book: SahihSlug, kitab: number) => openInTab('/hadith-kitab', { book, kitab: String(kitab) });

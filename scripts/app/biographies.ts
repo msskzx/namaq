@@ -5,6 +5,7 @@ import {joinName} from '../../src/lib/model/name';
 import {presentPeople} from '../../src/lib/model/appPeople';
 import type {ProfileEntry} from '../../src/lib/model/profile';
 import type {PersonTie} from '../../src/lib/model/buildDatabase';
+import {TIE_PREDICATES} from '../../src/lib/model/database';
 import type { Graph } from '../graph/assembly/records';
 import type { readerSelection } from '../graph/assembly/readerSelection';
 import {tarjamaOf, type Pages} from '../../src/lib/model/tarjama';
@@ -34,21 +35,22 @@ export async function presentBiographies(graph:Graph,selection:ReturnType<typeof
       return quote.rendered;
     });
     const entry:ProfileEntry={unit:unit.id,assertionId:assertion.id,predicate,parts,
-      text:predicate==='name.full'?joinName(parts):parts.join(' '),spanIds,statementIds:assertion.restsOn,
+      text:predicate==='name.full'?joinName(parts):parts.join(' '),spanIds,statementIds:assertion.restsOn,...assertion.rejectedBy&&{rejectedBy:assertion.rejectedBy},
       status:assertion.status,identification:owner.identification?.status??'PROPOSED',origins:[],
       ...'parsed' in value&&{parsed:value.parsed},...'classified' in value&&{classified:value.classified},
       ...target&&{object:slug(target),objectMention:record.object?.mention.exact},
       ...'word' in value&&{word:value.word}};
     entries.set(ref,{subject:slug(subject),entry});
-    if(target&&(predicate==='CHILD_OF'||predicate==='MARRIED'||predicate==='PATERNAL_COUSIN'||predicate==='SIBLING_OF')){
-      ties.push({unit:unit.id,assertion:assertion.id,predicate,subject:slug(subject),object:slug(target)});
+    const tie=TIE_PREDICATES.find(each=>each===predicate);
+    if(target&&tie){
+      ties.push({unit:unit.id,assertion:assertion.id,predicate:tie,subject:slug(subject),object:slug(target)});
     }
   }
   for(const e of graph.entities)if(e.kind==='PERSON')for(const fact of e.facts)for(const ref of fact.evidence){
     const predicate=claims.get(ref)?.assertion.predicate;
     if(predicate===fact.predicate||predicate==='title'&&fact.predicate==='name.laqab')add(ref,e.id);
   }
-  const shown=new Set(['CHILD_OF','SIBLING_OF','MARRIED','COMPANION_OF','PATERNAL_COUSIN','PARTICIPATED_IN','ABSENT_FROM','REVEALED_ABOUT','ABOUT_AYAH']);
+  const shown=new Set<string>([...TIE_PREDICATES,'COMPANION_OF','PARTICIPATED_IN','ABSENT_FROM','REVEALED_ABOUT','ABOUT_AYAH']);
   for(const edge of graph.relations)if(shown.has(edge.kind))for(const ref of edge.evidence)add(ref,edge.from,edge.to);
   const order=new Map(folders.flatMap(f=>f.units.flatMap(u=>u.assertions.map(a=>u.unit.id+'#'+a.id))).map((id,i)=>[id,i]));
   ties.sort((a,b)=>order.get(a.unit+'#'+a.assertion)!-order.get(b.unit+'#'+b.assertion)!);
@@ -130,7 +132,7 @@ export function writeBiographies(db:DatabaseSync,people:AppPerson[],pages:Pages)
     show(p.virtues,'virtue');
     show(p.islamAge,'islam.age');
     for(const [field,items] of Object.entries(p.died))show(items,'died.'+field);
-    for(const links of [p.parents,p.children,p.siblings,p.spouses,p.cousins,p.companionOf,p.battles,p.absentFrom,p.ayat])show(links);
+    for(const links of [p.parents,p.children,p.siblings,p.spouses,p.cousins,p.pacts,p.milkSiblings,p.companionOf,p.battles,p.absentFrom,p.ayat])show(links);
     if(!fullName)throw Error('missing full name '+id);
     const heading=refOf(fullName);
     const biography=JSON.stringify({position,entry,name,vowelled,nasab,fullName,count:people.length,accounts});

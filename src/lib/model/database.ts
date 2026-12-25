@@ -10,7 +10,7 @@ import { assertionStatuses, basisRoles, fates, genres, identificationStatuses, l
 const among = (column: string, values: readonly string[]) => `CHECK (${column} IN (${values.map((value) => `'${value}'`).join(', ')}))`;
 const inUnit = (column: string, table: string) => `FOREIGN KEY (unit, ${column}) REFERENCES ${table} (unit, id)`;
 
-export const TIE_PREDICATES = ['CHILD_OF', 'SIBLING_OF', 'MARRIED', 'PATERNAL_COUSIN'] as const;
+export const TIE_PREDICATES = ['CHILD_OF', 'SIBLING_OF', 'MARRIED', 'PATERNAL_COUSIN', 'PACT_BROTHER', 'MILK_SIBLING_OF'] as const;
 
 const TABLES = `
 CREATE TABLE agent (slug TEXT PRIMARY KEY);

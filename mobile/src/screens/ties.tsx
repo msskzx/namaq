@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { Tie } from '@shared/tarajimGraph';
+import type { ShownKind, Tie } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -36,7 +36,7 @@ export default function TiesScreen() {
   const [picked, setPicked] = useState<string[]>(() => (findPerson(slug) ? [slug] : openingPeople(slugs ?? '')));
   const [trail, setTrail] = useState<string[]>(() => (picked.length === 1 ? picked : []));
   const [adding, setAdding] = useState(false);
-  const [shown, setShown] = useState<Tie | undefined>();
+  const [shown, setShown] = useState<Tie<ShownKind> | undefined>();
   const at = picked.length === 1 ? picked[0] : undefined;
   const person = at ? findPerson(at) : undefined;
   const groups = useMemo(() => (at ? tiesOf(at) : []), [at]);

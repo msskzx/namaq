@@ -3,8 +3,12 @@ import type { AppPerson, CousinSide, PersonLink } from './tarajim';
 
 export type TieKind = 'parent' | 'child' | 'spouse' | 'sibling' | 'cousin' | 'companion' | 'accompanied';
 export type StepKind = TieKind | 'inlaw';
+export type BondKind = 'pact' | 'milk';
+export type ShownKind = TieKind | BondKind;
 
 export const TIE_KINDS: readonly TieKind[] = ['parent', 'spouse', 'child', 'sibling', 'cousin', 'companion', 'accompanied'];
+
+export const isTieKind = (kind: ShownKind): kind is TieKind => (TIE_KINDS as readonly ShownKind[]).includes(kind);
 
 const COST: Record<StepKind, number> = { parent: 1, child: 1, spouse: 1, sibling: 1, cousin: 2, companion: 3, accompanied: 3, inlaw: 2 };
 
@@ -21,9 +25,9 @@ export interface GraphNode {
   inApp: boolean;
 }
 
-export interface Tie {
+export interface Tie<Kind = TieKind> {
   to: string;
-  kind: TieKind;
+  kind: Kind;
   link: PersonLink;
   reversed?: true;
   kin?: CousinSide;
@@ -34,40 +38,53 @@ const OTHER_SIDE: Record<CousinSide, CousinSide> = { amm: 'amm', amma: 'khal', k
 export interface PeopleGraph {
   nodes: Map<string, GraphNode>;
   ties: Map<string, Tie[]>;
+  bonds: Map<string, Tie<BondKind>[]>;
 }
 
 export function peopleGraph(people: readonly AppPerson[]): PeopleGraph {
   const nodes = new Map<string, GraphNode>();
   const ties = new Map<string, Tie[]>();
+  const bonds = new Map<string, Tie<BondKind>[]>();
   for (const person of people) nodes.set(person.slug, { slug: person.slug, name: person.name, sex: person.sex, inApp: true });
   const add = (from: string, tie: Tie) => {
     const list = ties.get(from) ?? [];
     if (!list.some((t) => t.to === tie.to && t.kind === tie.kind)) list.push(tie);
     ties.set(from, list);
   };
+  const know = (link: PersonLink) => { if (!nodes.has(link.slug)) nodes.set(link.slug, { slug: link.slug, name: link.name, sex: link.sex, inApp: link.inApp }); };
   for (const person of people) {
+    for (const [kind, links] of [['pact', person.pacts], ['milk', person.milkSiblings]] as const) {
+      if (!links.length) continue;
+      links.forEach(know);
+      bonds.set(person.slug, [...(bonds.get(person.slug) ?? []), ...links.map((link) => ({ to: link.slug, kind, link }))]);
+    }
     for (const kind of TIE_KINDS) {
       const field = FIELD[kind];
       if (!field) continue;
       for (const link of person[field]) {
         if (link.slug === person.slug) continue;
-        if (!nodes.has(link.slug)) nodes.set(link.slug, { slug: link.slug, name: link.name, sex: link.sex, inApp: link.inApp });
+        know(link);
         add(person.slug, { to: link.slug, kind, link, ...(link.kin && { kin: link.kin }) });
         add(link.slug, { to: person.slug, kind: REVERSE[kind], link, reversed: true, ...(link.kin && { kin: OTHER_SIDE[link.kin] }) });
       }
     }
   }
-  return { nodes, ties };
+  return { nodes, ties, bonds };
 }
 
-export interface TieGroup {
-  kind: TieKind;
-  ties: Tie[];
+export interface TieGroup<Kind = TieKind> {
+  kind: Kind;
+  ties: Tie<Kind>[];
 }
 
 export function tieGroups(graph: PeopleGraph, slug: string): TieGroup[] {
   const mine = graph.ties.get(slug) ?? [];
   return TIE_KINDS.map((kind) => ({ kind, ties: mine.filter((tie) => tie.kind === kind) })).filter((group) => group.ties.length > 0);
+}
+
+export function bondGroups(graph: PeopleGraph, slug: string): TieGroup<BondKind>[] {
+  const mine = graph.bonds.get(slug) ?? [];
+  return (['pact', 'milk'] as const).map((kind) => ({ kind, ties: mine.filter((tie) => tie.kind === kind) })).filter((group) => group.ties.length > 0);
 }
 
 export interface Step {
@@ -158,7 +175,7 @@ const UNCLE_NAME: Record<CousinSide, string> = { amm: 'عم', amma: 'عمة', kh
 
 export const uncleWord = (toSex: GraphNode['sex'], fromSex: GraphNode['sex']) => `${UNCLE[toSex === 'FEMALE' ? 'amma' : 'amm']}${fromSex === 'FEMALE' ? 'ها' : 'ه'}`;
 
-export function tieWord(kind: StepKind, toSex: GraphNode['sex'], fromSex: GraphNode['sex'], kin?: CousinSide) {
+export function tieWord(kind: StepKind | BondKind, toSex: GraphNode['sex'], fromSex: GraphNode['sex'], kin?: CousinSide) {
   const f = toSex === 'FEMALE';
   const s = fromSex === 'FEMALE' ? 'ها' : 'ه';
   switch (kind) {
@@ -170,17 +187,20 @@ export function tieWord(kind: StepKind, toSex: GraphNode['sex'], fromSex: GraphN
     case 'companion': return f ? `صاحبت${s}` : `صاحب${s}`;
     case 'accompanied': return fromSex === 'FEMALE' ? `صَحِبَت${f ? 'ها' : 'ه'}` : `صَحِب${f ? 'ها' : 'ه'}`;
     case 'inlaw': return `خَتَن${s}`;
+    case 'pact': return `آخا${s}`;
+    case 'milk': return `${f ? 'أخت' : 'أخو'}${s} من الرضاعة`;
   }
 }
 
-export function lineWord(kind: StepKind, toSex: GraphNode['sex'], fromSex: GraphNode['sex'], kin?: CousinSide) {
+export function lineWord(kind: StepKind | BondKind, toSex: GraphNode['sex'], fromSex: GraphNode['sex'], kin?: CousinSide) {
   if (kind === 'companion') return toSex === 'FEMALE' ? 'صحابية' : 'صحابي';
   if (kind === 'accompanied') return fromSex === 'FEMALE' ? 'صحابية' : 'صحابي';
   if (kind === 'inlaw') return 'خَتَن';
+  if (kind === 'milk') return 'من الرضاعة';
   return tieWord(kind, toSex, fromSex, kin);
 }
 
-export function groupWord(kind: StepKind, sex: GraphNode['sex'], count = 2, kins: readonly (CousinSide | undefined)[] = []) {
+export function groupWord(kind: StepKind | BondKind, sex: GraphNode['sex'], count = 2, kins: readonly (CousinSide | undefined)[] = []) {
   const s = sex === 'FEMALE' ? 'ها' : 'ه';
   switch (kind) {
     case 'parent': return `أبوا${s}`;
@@ -191,6 +211,8 @@ export function groupWord(kind: StepKind, sex: GraphNode['sex'], count = 2, kins
     case 'companion': return `صحابت${s}`;
     case 'accompanied': return sex === 'FEMALE' ? 'صحابية' : 'صحابي';
     case 'inlaw': return `أختان${s}`;
+    case 'pact': return 'المؤاخاة';
+    case 'milk': return 'الرضاعة';
   }
 }
 

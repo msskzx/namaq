@@ -79,7 +79,7 @@ import { momentWords } from '@shared/hadith/reportText';
 import { isPictured, PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
-import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
+import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
 import { NasabTree } from '@/components/NasabTree';
 import { OpeningRows } from './OpeningRows';
 import MarkLegend from './MarkLegend';
@@ -92,7 +92,7 @@ import TiesRing, { foldedKinds, personNode, RoundRing, ringName, ringRoom, round
 import LifeColumns from './LifeColumns';
 import { CALIPHS_MEET, groupItems, groupOf, groupSources, kinOf, meetSources, meetTies, ringList, stepSources, type GroupSource, type Ring } from '@shared/peopleCards';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
-import type { Tie } from '@shared/tarajimGraph';
+import type { ShownKind, Tie } from '@shared/tarajimGraph';
 import BattleMap, { FEED_MAP_ASPECT, type MapPlace } from './battles/BattleMap';
 import { PLACES } from '@shared/battles/places';
 import { atlasPins, layerOf } from '@shared/battles/atlas';
@@ -103,9 +103,6 @@ import { forPhone, nowQuiz } from '@/lib/later';
 import { treeList, surahNames as shortNames } from '@/lib/branches';
 import OathWords from './OathWords';
 import { oathPlace } from '@shared/quran/oaths';
-import EventPlaces from './EventPlaces';
-import { placesOf as eventPlaces } from '@shared/quran/prophets/story';
-import { STORIES as STORY_EVENTS } from '@shared/quran/prophets/stories';
 import PairPost from './PairPost';
 import TreePost from './TreePost';
 import { aliasesOf } from '@/lib/branchList';
@@ -149,7 +146,6 @@ import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
 import { drawnScene } from '@shared/scenes/drawn';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './RahmanScene';
-import { prophetStory } from '@/lib/prophets';
 import { gharibPlace, gharibWordsAt, mufradatArticle } from '@shared/quran/wordBooks';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, mukhtarSize } from '@shared/lexicon/mukhtar';
@@ -674,7 +670,7 @@ function NasabPost({ slug, palette: base }: { slug: string; palette: Palette }) 
 function TiesPost({ slug, palette: base }: { slug: string; palette: Palette }) {
   const palette = usePictured(base, 'ties');
   const width = usePageWidth();
-  const [tie, setTie] = useState<Tie | undefined>();
+  const [tie, setTie] = useState<Tie<ShownKind> | undefined>();
   const person = findPerson(slug);
   if (!person) return null;
   const title = herOrHis(slug, 'صلاته', 'صلاتها');
@@ -782,7 +778,7 @@ const ringList_ = () => {
 
 function RingPost({ id, palette: base }: { id: string; palette: Palette }) {
   const width = usePageWidth();
-  const [tie, setTie] = useState<Tie | undefined>();
+  const [tie, setTie] = useState<Tie<ShownKind> | undefined>();
   const [doubtedOpen, setDoubtedOpen] = useState(false);
   const ring = ringList_().find(each => each.id === id);
   const palette = usePictured(base, ring?.by === 'kin' ? 'ties' : 'person');
@@ -1010,27 +1006,6 @@ function SurahTopicsPost({ id, palette: base }: { id: string; palette: Palette }
       source={surahTopicsSource(topics)}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
         <SurahTopics surah={surah} section={-1} surface={palette.card} palette={palette} onJump={(from, to) => openMushaf(`${surah}:${from}`, undefined, `${surah}:${to}`)} />
-      </View>
-    </Post>
-  );
-}
-
-function EventPost({ id, palette: base }: { id: string; palette: Palette }) {
-  const palette = usePictured(base, 'prophets');
-  const found = eventOf(STORY_EVENTS, id);
-  const prophet = found ? prophetStory(found.slug) : undefined;
-  if (!found || !prophet) return null;
-  const event = prophet.events[found.at];
-  const phase = prophet.story.phases[event.phase];
-  const open = () => openProphetStory(found.slug, found.at);
-  return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.prophets} art="prophets" title={prophet.title} sub={phase} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />}
-      open={<OpenButton label={`افتح ${event.title} في القصة`} onPress={open} palette={palette} />}
-      source={sourcesOf(eventSources(found.event))}>
-      <View style={{ paddingVertical: 12 }}>
-        <EventPlaces event={event} places={eventPlaces(event)} phase={phase} readable={false} palette={palette} headed
-          onOpen={open} hint={`يفتح ${event.title} في القصة`}
-          onStep={() => {}} hasPrev={false} hasNext={false} onLayoutPlace={() => {}} />
       </View>
     </Post>
   );
@@ -1702,7 +1677,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   'hadith-scene': () => [...new Set(sceneItems(hadithUnits()).map(wholeReport))],
   opening: () => openingItems(openingList()),
   oath: () => oathItems(oathList()),
-  event: () => eventItems(STORY_EVENTS),
+  event: () => [],
   'surah-aim': aimItems,
   'surah-link': linkItems,
   'surah-topics': () => topicSurahs().filter(surah => (surahTopicsOf(Number(surah))?.sections.length ?? 0) > 1),
@@ -1785,7 +1760,6 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
     case 'hadith-scene': return <HadithScenePost id={item} palette={palette} />;
     case 'opening': return <OpeningCardPost id={item} palette={palette} />;
     case 'oath': return <OathPost id={item} palette={palette} />;
-    case 'event': return <EventPost id={item} palette={palette} />;
     case 'surah-aim': return <SurahAimPost id={item} palette={palette} />;
     case 'surah-link': return <SurahLinkPost id={item} palette={palette} />;
     case 'group': return <GroupPost id={item} palette={palette} />;

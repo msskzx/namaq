@@ -24,7 +24,7 @@ it('reads one cited parent edge both ways and rejects an incomplete directory wh
         fullName:{text:slug,by:[],refs:[{volume:1,page:'1'}],id:slug+'#name'},
         nasab:[],nameVariants:[],kunya:[],laqab:[],titles:[],appearance:[],virtues:[],islamAge:[],
         died:{year:[],month:[],age:[],place:[]},parents:[],children:[],siblings:[],spouses:[],
-        cousins:[],companionOf:[],battles:[],absentFrom:[],ayat:[],
+        cousins: [], pacts: [], milkSiblings: [], companionOf: [],battles:[],absentFrom:[],ayat:[],
       }));
       const link=(other:AppPerson)=>({id:'child#parent',slug:other.slug,name:other.name,inApp:true,text:'ابنه',by:[],refs:[{volume:1,page:'1'}]});
       people[0].children.push(link(people[1]));

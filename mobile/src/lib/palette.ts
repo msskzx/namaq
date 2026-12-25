@@ -28,7 +28,6 @@ export const light = {
   onHighlight: '#16191c',
   markEdge: '#9c6f08',
   bands: { mark: '#f6dc9a', word: '#e6b13e', forgot: '#f3cbcb', playing: '#f6dc9a', saved: '#b1c59f', here: '#dee9ef' },
-  phases: ['#426578', '#86611f', '#783d49', '#506449', '#665177'],
   slots: ['#04618a', '#533700', '#014e37', '#813663', '#9c4300'],
   ties: { lineage: '#994700', spouse: '#1d4ea3', sibling: '#256c54', cousin: '#2d3a09', inlaw: '#80369a' },
   glass: '#f8f6f0b8',
@@ -64,7 +63,6 @@ export const dark: Palette = {
   onHighlight: '#16191c',
   markEdge: '#e6b13e',
   bands: { mark: '#8f6503', word: '#644601', forgot: '#a65c68', playing: '#8f6503', saved: '#4c6046', here: '#25333b' },
-  phases: ['#a9c4d1', '#dcb46e', '#d9a6b0', '#b1c59f', '#c3afd5'],
   slots: ['#8fd4ff', '#ffc860', '#12a97d', '#da85b4', '#ee7729'],
   ties: { lineage: '#dc8258', spouse: '#45a0e6', sibling: '#3ec9ad', cousin: '#84a006', inlaw: '#bb79e0' },
   glass: '#242727b3',
@@ -115,7 +113,7 @@ export const CHAPTER_ART = { sky: '#a4573f', far: '#7d3f3a', mid: '#5b2f37', nea
 export const NIB_MASK = { show: '#fff', hide: '#000' } as const;
 
 export const RAHMAN_PAPER: Palette = { ...light, paper: '#f3ead8', paperDeep: '#eadcc2', card: '#f3ead8', ink: '#2b2620', muted: '#6a6050',
-  rule: '#cdbd9c', accent: '#9e3f2a', accentFill: '#9e3f2a', amber: '#785c36', phases: ['#426578', '#7e5b1d', '#783d49', '#506449', '#665177'] };
+  rule: '#cdbd9c', accent: '#9e3f2a', accentFill: '#9e3f2a', amber: '#785c36' };
 export const RAHMAN_ART = { table: '#2a2724', frame: '#b9a888', title: '#8a5a2e', mark: '#d9ccb2', lit: '#2f6b5e' } as const;
 export const UMAR_ART = { ground: '#0b161e', ink: '#f2f0eb', mute: '#c4c0b8', red: '#ff7360', grid: 'rgba(0,160,220,0.55)', gridFill: 'rgba(0,160,220,0.08)' } as const;
 export const CALIPH_ART = {
@@ -178,7 +176,7 @@ const DEEPER = 0.14;
 const deeper = (palette: Palette) => {
   const deep = (tone: string) => blend(palette.ink, tone, DEEPER);
   const { lineage, spouse, sibling, cousin, inlaw } = palette.ties;
-  return { muted: deep(palette.muted), amber: deep(palette.amber), green: deep(palette.green), phases: palette.phases.map(deep),
+  return { muted: deep(palette.muted), amber: deep(palette.amber), green: deep(palette.green),
     ties: { lineage: deep(lineage), spouse: deep(spouse), sibling: deep(sibling), cousin: deep(cousin), inlaw: deep(inlaw) } };
 };
 const pictured = new WeakMap<Palette, Map<string, Palette>>();
@@ -225,7 +223,7 @@ export type TokenRole = 'surface' | 'text' | 'onTone' | 'fill' | 'onFill' | 'ban
 
 export const ROLE = {
   paper: 'surface', paperDeep: 'surface', card: 'surface', glass: 'surface',
-  ink: 'text', muted: 'text', miss: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', phases: 'text', slots: 'text', ties: 'text',
+  ink: 'text', muted: 'text', miss: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', slots: 'text', ties: 'text',
   onTint: 'onTone',
   accentFill: 'fill', onAccent: 'onFill',
   rightFill: 'fill', onRight: 'onFill',

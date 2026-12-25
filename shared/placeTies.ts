@@ -9,6 +9,9 @@ export type PlaceTies = { ayat: AyahTie[]; people: PersonTie[]; within: { place:
 export const PERSON_AT: Record<PersonAt, string> = {
   BORN_AT: 'وُلد في', ORIGIN: 'أصله من', LIVED_AT: 'نزل في', WENT_TO: 'ذهب إلى', GOVERNED: 'وَلِيَ', DIED_AT: 'مات في', BURIED_AT: 'دُفن في',
 };
+export const HER_PLACES: Record<PersonAt, string> = {
+  BORN_AT: 'وُلدت في', ORIGIN: 'أصلها من', LIVED_AT: 'نزلت في', WENT_TO: 'ذهبت إلى', GOVERNED: 'وَلِيَت', DIED_AT: 'ماتت في', BURIED_AT: 'دُفنت في',
+};
 export const PERSON_AT_ORDER = Object.keys(PERSON_AT) as PersonAt[];
 
 const unique = (refs: AppCite[]) => refs.filter((ref, i) => refs.findIndex(each => each.text === ref.text && each.cite === ref.cite && each.isnad === ref.isnad) === i);
@@ -39,16 +42,23 @@ export function ayatAt(ties: PlaceTies, place: string): AyatHere[] {
   return [...groups.values()];
 }
 
-export function peopleAt(ties: PlaceTies, place: string) {
-  const { people } = ties;
-  return PERSON_AT_ORDER.flatMap(kind => {
-    const slugs = [...new Set(people.filter(tie => tie.place === place && tie.kind === kind).map(tie => tie.person))];
-    const rows = slugs.map(person => {
-      const all = people.filter(tie => tie.person === person && tie.kind === kind);
-      const here = all.filter(tie => tie.place === place);
-      const elsewhere = (kind === 'ORIGIN' || kind === 'DIED_AT' || kind === 'BURIED_AT' || kind === 'BORN_AT') && all.some(tie => tie.place !== place && !isWithin(ties.within, tie.place, place));
-      return { person, disputed: elsewhere || here.some(tie => tie.disputed), refs: unique(here.flatMap(tie => tie.refs)) };
-    });
-    return rows.length ? [{ kind, rows }] : [];
-  });
+const ONE_PLACE: ReadonlySet<PersonAt> = new Set(['ORIGIN', 'BORN_AT', 'DIED_AT', 'BURIED_AT']);
+
+function placed({ people, within }: PlaceTies, person: string, kind: PersonAt, place: string) {
+  const all = people.filter(tie => tie.person === person && tie.kind === kind);
+  const here = all.filter(tie => tie.place === place);
+  const elsewhere = ONE_PLACE.has(kind) && all.some(tie => tie.place !== place && !isWithin(within, tie.place, place) && !isWithin(within, place, tie.place));
+  return { disputed: elsewhere || here.some(tie => tie.disputed), refs: unique(here.flatMap(tie => tie.refs)) };
 }
+
+const byKind = <T>(ties: PersonTie[], rowOf: (tie: PersonTie) => T, idOf: (tie: PersonTie) => string) => PERSON_AT_ORDER.flatMap(kind => {
+  const rows = [...new Map(ties.filter(tie => tie.kind === kind).map(tie => [idOf(tie), tie])).values()].map(rowOf);
+  return rows.length ? [{ kind, rows }] : [];
+});
+
+export const peopleAt = (ties: PlaceTies, place: string) =>
+  byKind(ties.people.filter(tie => tie.place === place), ({ person, kind }) => ({ person, ...placed(ties, person, kind, place) }), tie => tie.person);
+
+export const placesOfPerson = (ties: PlaceTies, person: string) =>
+  byKind(ties.people.filter(tie => tie.person === person), ({ place, kind }) => ({ place, ...placed(ties, person, kind, place) }), tie => tie.place)
+    .map(({ kind, rows }) => ({ kind, rows, disputed: rows.every(row => row.disputed) || (ONE_PLACE.has(kind) && rows.some(row => row.disputed)) }));

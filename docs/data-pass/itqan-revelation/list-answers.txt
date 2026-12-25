@@ -1,0 +1,138 @@
+V | tafsir-center | 10e61f615ab5e6a3
+V | quranpedia | 2026-12-22
+A | tafsir-center | 7 | class | madani | outside | 139 | The book gives no view that the whole surah is Madani.
+A | tafsir-center | 15:90-91 | except | - | outside | - | The book does not mention the ayah.
+A | tafsir-center | 22:11-12 | except | - | outside | 86 | The book says only that ten ayat are left out, without naming them.
+A | tafsir-center | 40:55 | except | - | outside | - | The book does not mention the ayah.
+A | tafsir-center | 76:8 | except | - | outside | - | The book does not mention the ayah.
+A | tafsir-center | 99 | class | makki | have | 116 | The book says there are two views. We have that as "disputed", because it names nobody for Makki.
+A | tafsir-center | 4:102 | about | عبد الرحمن بن عوف | outside | 240 | The book does not say this about the ayah.
+A | quranpedia | 10:12 | about | أبي حذيفة | outside | 146 | The book does not say this about the ayah.
+A | quranpedia | 10:15 | about | مشركي مكة | outside | 146 | The book does not say this about the ayah.
+A | quranpedia | 107:1 | about | عمرو بن عائذ المخزومي | outside | 196 | The book does not say this about the ayah.
+A | quranpedia | 107:1 | about | الوليد بن المغيرة | outside | 196 | The book does not say this about the ayah.
+A | quranpedia | 107:1 | about | العاص بن وائل السهمي | outside | 196 | The book does not say this about the ayah.
+A | quranpedia | 107:1 | about | هبيرة بن أبي وهب المخزومي | outside | 196 | The book does not say this about the ayah.
+A | quranpedia | 108:3 | about | كعب بن الأشرف | outside | 320 | The book does not say this about the ayah.
+A | quranpedia | 11:12 | place | المدينة | outside | 147 | The book leaves the ayah out of the Makki surah and names no place. We have the exception.
+A | quranpedia | 11:12 | about | ابن سلام | outside | 147 | The book does not say this about the ayah.
+A | quranpedia | 11:17 | place | المدينة | outside | 147 | The book leaves the ayah out of the Makki surah and names no place. We have the exception.
+A | quranpedia | 11:17 | about | ابن سلام | outside | 147 | The book does not say this about the ayah.
+A | quranpedia | 11:114 | about | عمرو بن غزية | outside | 147 148 | The book does not say this about the ayah.
+A | quranpedia | 11:114 | about | ابن سلام | outside | 147 148 | The book does not say this about the ayah.
+A | quranpedia | 11:114 | about | أبي مقبل | outside | 147 148 | The book does not say this about the ayah.
+A | quranpedia | 16:43 | about | عبد الله بن سلام | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:43 | about | أبي جهل بن هشام | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:43 | about | الوليد بن المغيرة | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:43 | about | عقبة بن أبي معيط | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:75 | about | أبي الحواجر | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:76 | about | هاشم بن عمرو بن الحارث بن ربيعة القرشي | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:76 | about | عثمان بن عفان | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:95-96 | about | امرئ القيس بن عباس الكندي | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:106 | about | عمار بن ياسر | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:106 | about | عبد الله بن سعد بن أبي سرح القرشي | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:106 | about | جبر | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:110 | about | جبر | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:110 | about | عمار بن ياسر | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:119 | about | جبر | outside | 155 218 | The book does not say this about the ayah.
+A | quranpedia | 16:126 | about | الأنصار | outside | 18 154 155 218 257 | The book does not say this about the ayah.
+A | quranpedia | 17:76 | about | حيي بن أخطب | outside | 156 258 | The book does not say this about the ayah.
+A | quranpedia | 17:76 | about | اليهود | outside | 156 258 | The book does not say this about the ayah.
+A | quranpedia | 17:85 | about | أبي جهل | outside | 156 | The book does not say this about the ayah.
+A | quranpedia | 18:28 | about | أمية بن خلف | outside | 157 | The book does not say this about the ayah.
+A | quranpedia | 18:28 | about | أصحاب الصفة | outside | 157 | The book does not say this about the ayah.
+A | quranpedia | 18:28 | about | سلمان الفارسي | outside | 157 | The book does not say this about the ayah.
+A | quranpedia | 18:28 | about | بلال | outside | 157 | The book does not say this about the ayah.
+A | quranpedia | 18:28 | about | صهيب | outside | 157 | The book does not say this about the ayah.
+A | quranpedia | 18:28 | about | خباب بن الأرت | outside | 157 | The book does not say this about the ayah.
+A | quranpedia | 18:28 | about | سالم | outside | 157 | The book does not say this about the ayah.
+A | quranpedia | 18:110 | about | المشركين | outside | 157 | The book does not say this about the ayah.
+A | quranpedia | 18:110 | about | جندب بن زهير الأزدي | outside | 157 | The book does not say this about the ayah.
+A | quranpedia | 2:109 | event | غزوة أحد | outside | 133 | The book does not say this about the ayah.
+A | quranpedia | 2:144 | about | اليهود | outside | 281 282 283 284 286 | The book does not say this about the ayah.
+A | quranpedia | 2:168 | about | بني ثقيف | outside | 201 | The book does not say this about the ayah.
+A | quranpedia | 2:189 | about | معاذ بن جبل | outside | 232 | The book does not say this about the ayah.
+A | quranpedia | 2:189 | about | ثعلبة بن عنمة | outside | 232 | The book does not say this about the ayah.
+A | quranpedia | 2:217 | about | عمرو بن الحضرمي | outside | 223 | The book does not say this about the ayah.
+A | quranpedia | 2:272 | about | المشركين | outside | 133 | The book does not say this about the ayah.
+A | quranpedia | 2:272 | about | أسماء بنت أبي بكر | outside | 133 | The book does not say this about the ayah.
+A | quranpedia | 2:278 | about | بني عمرو | outside | 223 | The book does not say this about the ayah.
+A | quranpedia | 2:278 | about | العباس بن عبد المطلب | outside | 223 | The book does not say this about the ayah.
+A | quranpedia | 2:278 | about | عثمان بن عفان | outside | 223 | The book does not say this about the ayah.
+A | quranpedia | 23:64 | event | غزوة بدر | misread | - | The report names Badr for the people it is about, not for the time.
+A | quranpedia | 23:77 | event | غزوة بدر | misread | - | The report says the ayah came down before the hijra. Badr is what it warned of.
+A | quranpedia | 24:22 | about | أبي بكر | outside | 314 | The book does not say this about the ayah.
+A | quranpedia | 24:23 | about | عائشة | outside | 314 | The book does not say this about the ayah.
+A | quranpedia | 24:23 | about | مشركي أهل مكة | outside | 314 | The book does not say this about the ayah.
+A | quranpedia | 24:26 | about | عائشة | outside | 314 | The book does not say this about the ayah.
+A | quranpedia | 25:70 | about | المشركين | outside | 163 | The book does not say this about the ayah.
+A | quranpedia | 26:227 | about | عبد الله بن رواحة | outside | 18 164 | The book does not say this about the ayah.
+A | quranpedia | 28:55 | about | عبد الله بن سلام | outside | 165 | The book does not say this about the ayah.
+A | quranpedia | 29:1-2 | about | عمار بن ياسر | outside | 166 | The book does not say this about the ayah.
+A | quranpedia | 29:1-2 | about | مهجع بن عبد الله | outside | 166 | The book does not say this about the ayah.
+A | quranpedia | 29:4 | about | بني عبد شمس | outside | 166 | The book does not say this about the ayah.
+A | quranpedia | 29:8-9 | about | سعد بن مالك | outside | 166 | The book does not say this about the ayah.
+A | quranpedia | 29:8-9 | about | سعد بن أبي وقاص الزهري | outside | 166 | The book does not say this about the ayah.
+A | quranpedia | 3:128 | about | سهيل بن عمرو | outside | 305 | The book does not say this about the ayah.
+A | quranpedia | 3:128 | about | صفوان بن أمية | outside | 305 | The book does not say this about the ayah.
+A | quranpedia | 3:128 | about | الحارث بن هشام | outside | 305 | The book does not say this about the ayah.
+A | quranpedia | 3:128 | event | غزوة أحد | outside | 305 | The book does not say this about the ayah.
+A | quranpedia | 3:195 | about | أم سلمة | outside | 287 | The book does not say this about the ayah.
+A | quranpedia | 3:196-198 | about | مشركي العرب | outside | 287 | The book does not say this about the ayah.
+A | quranpedia | 3:199 | about | أهل نجران | outside | 287 | The book does not say this about the ayah.
+A | quranpedia | 3:199 | about | النجاشي | outside | 287 | The book does not say this about the ayah.
+A | quranpedia | 32:16 | about | الأنصار | outside | 168 | The book does not say this about the ayah.
+A | quranpedia | 32:18-19 | about | علي بن أبي طالب | outside | 18 168 | The book does not say this about the ayah.
+A | quranpedia | 32:18-19 | about | الوليد بن عقبة بن أبي معيط | outside | 18 168 | The book does not say this about the ayah.
+A | quranpedia | 32:18-19 | place | المدينة | outside | 18 | The book leaves these ayat out of the Makki surah and names no place. We have the exception.
+A | quranpedia | 33:23 | about | أنس بن النضر | outside | 315 | The book does not say this about the ayah.
+A | quranpedia | 39:53 | about | مشركي مكة | outside | 18 171 172 | The book does not say this about the ayah.
+A | quranpedia | 4:43 | about | أبي بكر | outside | 238 | The book does not say this about the ayah.
+A | quranpedia | 4:43 | about | عمر | outside | 238 | The book does not say this about the ayah.
+A | quranpedia | 4:43 | about | علي | outside | 238 | The book does not say this about the ayah.
+A | quranpedia | 4:43 | about | عبد الرحمن بن عوف | outside | 238 | The book does not say this about the ayah.
+A | quranpedia | 4:43 | about | سعد | outside | 238 | The book does not say this about the ayah.
+A | quranpedia | 4:43 | about | عائشة | outside | 238 | The book does not say this about the ayah.
+A | quranpedia | 4:58 | about | عثمان بن طلحة بن عبد الله القرشي | outside | 78 217 239 | The book does not say this about the ayah.
+A | quranpedia | 4:97 | about | قيس بن الفاكه بن المغيرة | outside | 223 | The book does not say this about the ayah.
+A | quranpedia | 4:97 | about | الحارث بن زمعة بن الأسود | outside | 223 | The book does not say this about the ayah.
+A | quranpedia | 4:97 | about | قيس بن الوليد بن المغيرة | outside | 223 | The book does not say this about the ayah.
+A | quranpedia | 4:102 | about | عبد الرحمن بن عوف | outside | 240 | The book does not say this about the ayah.
+A | quranpedia | 4:176 | about | جابر بن عبدالله الأنصاري | outside | 241 310 311 312 | The book does not say this about the ayah.
+A | quranpedia | 45:14 | about | عمر بن الخطاب | outside | 176 | The book does not say this about the ayah.
+A | quranpedia | 46:15 | about | أبي بكر | outside | 178 | The book does not say this about the ayah.
+A | quranpedia | 46:15 | about | سعد بن أبي وقاص | outside | 178 | The book does not say this about the ayah.
+A | quranpedia | 46:17 | about | عبد الرحمن بن أبي بكر | outside | 178 | The book does not say this about the ayah.
+A | quranpedia | 46:17 | about | عبد الله بن أبي بكر | outside | 178 | The book does not say this about the ayah.
+A | quranpedia | 46:35 | event | غزوة أحد | outside | 178 | The book does not say this about the ayah.
+A | quranpedia | 49:13 | about | أبي هند | outside | 216 268 | The book does not say this about the ayah.
+A | quranpedia | 49:13 | about | ثابت بن قيس | outside | 216 268 | The book does not say this about the ayah.
+A | quranpedia | 5:11 | about | كعب بن الأشرف | outside | 249 | The book does not say this about the ayah.
+A | quranpedia | 5:67 | about | علي | outside | 250 288 289 317 | The book does not say this about the ayah.
+A | quranpedia | 53:33-34 | about | العاص بن وائل السهمي | outside | 180 | The book does not say this about the ayah.
+A | quranpedia | 53:33-34 | about | الوليد بن المغيرة | outside | 180 | The book does not say this about the ayah.
+A | quranpedia | 53:33-34 | about | عثمان بن عفان | outside | 180 | The book does not say this about the ayah.
+A | quranpedia | 53:33-34 | about | أبي جهل | outside | 180 | The book does not say this about the ayah.
+A | quranpedia | 57:16 | about | المنافقين | outside | 99 | The book does not say this about the ayah.
+A | quranpedia | 6:93 | about | عبد الله بن سعد بن أبي سرح القرشي | outside | 136 | The book does not say this about the ayah.
+A | quranpedia | 6:93 | about | عبد الله بن أبي سرح | outside | 136 | The book does not say this about the ayah.
+A | quranpedia | 61:1-2 | about | الأنصار | outside | 100 | The book does not say this about the ayah.
+A | quranpedia | 61:1-2 | about | المنافقين | outside | 100 | The book does not say this about the ayah.
+A | quranpedia | 64:14-15 | about | عوف بن مالك الأشجعي | outside | 18 102 186 | The book does not say this about the ayah.
+A | quranpedia | 7:170 | about | ابن سلام | outside | 139 | The book does not say this about the ayah.
+A | quranpedia | 73:11 | place | بدر | misread | - | The report names Badr for the people it is about, not for the place.
+A | quranpedia | 73:20 | place | المدينة | outside | 18 | The book leaves the ayah out of the Makki surah and names no place. We have the exception.
+A | quranpedia | 8:1 | about | المهاجرين | outside | 251 | The book does not say this about the ayah.
+A | quranpedia | 8:1 | about | الأنصار | outside | 251 | The book does not say this about the ayah.
+A | quranpedia | 8:32 | about | النضر بن الحارث | outside | 220 | The book does not say this about the ayah.
+A | quranpedia | 8:32 | about | أبي جهل بن هشام | outside | 220 | The book does not say this about the ayah.
+A | quranpedia | 8:64 | about | الأنصار | outside | 141 142 | The book does not say this about the ayah.
+A | quranpedia | 8:64 | place | البيداء | outside | 141 142 | The book does not say this about the ayah.
+A | quranpedia | 8:64 | event | غزوة بدر | outside | 141 142 | The book does not say this about the ayah.
+A | quranpedia | 9:1 | place | تبوك | misread | - | The report names Tabuk for the people it is about, not for the place.
+A | quranpedia | 9:34 | about | أهل الكتاب | outside | 253 | The book does not say this about the ayah.
+A | quranpedia | 9:65 | about | عبد الله بن أبي | outside | 255 | The book does not say this about the ayah.
+A | quranpedia | 9:113-114 | about | أبي طالب | have | 144 | Our fact says it with the Prophet's words to him.
+A | quranpedia | 9:128 | place | مكة | outside | 143 | The book leaves the ayah out of the Madani surah and names no place. We have the exception.
+A | quranpedia | 90:4 | about | الحارث بن عمرو بن نوفل بن عبد مناف القرشي | outside | 193 | The book does not say this about the ayah.
+A | quranpedia | 92:1-2 | about | أبي بكر | outside | 194 | The book does not say this about the ayah.

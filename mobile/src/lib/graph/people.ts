@@ -36,7 +36,7 @@ export async function readDirectory(db: Pick<GraphDb, 'getAllAsync'>): Promise<P
       slug: JSON.parse(id)[1], name, ...vowelled && { vowelled }, sex: JSON.parse(sex), entry, nasab, fullName,
       kunya: [], laqab: [], nameVariants: [], titles: [], appearance: [], virtues: [], islamAge: [],
       died: { year: [], month: [], age: [], place: [] },
-      parents: [], children: [], siblings: [], spouses: [], cousins: [], companionOf: [], battles: [], absentFrom: [], ayat: [],
+      parents: [], children: [], siblings: [], spouses: [], cousins: [], pacts: [], milkSiblings: [], companionOf: [], battles: [], absentFrom: [], ayat: [],
     });
   }
   if (!profiles.size || !rows.length) throw Error('Empty biography directory');
@@ -57,6 +57,8 @@ export async function readDirectory(db: Pick<GraphDb, 'getAllAsync'>): Promise<P
         case 'MARRIED': person.spouses[position] = link; break;
         case 'SIBLING_OF': person.siblings[position] = link; break;
         case 'PATERNAL_COUSIN': person.cousins[position] = link; break;
+        case 'PACT_BROTHER': person.pacts[position] = link; break;
+        case 'MILK_SIBLING_OF': person.milkSiblings[position] = link; break;
         case 'COMPANION_OF': person.companionOf[position] = link; break;
         case 'PARTICIPATED_IN': person.battles[position] = link; break;
         case 'ABSENT_FROM': person.absentFrom[position] = link; break;

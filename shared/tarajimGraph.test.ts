@@ -4,7 +4,7 @@ import { allPeople } from './peopleDirectory';
 const peopleJson = allPeople();
 import { pool } from './quiz/poolReader';
 import { tieItem } from './feedItems';
-import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, stepClause, tieGroups, tieName, tieOf, tieWord, type JoinStep } from './tarajimGraph';
+import { bondGroups, chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, stepClause, tieGroups, tieName, tieOf, tieWord, type JoinStep } from './tarajimGraph';
 
 const people = peopleJson as AppPerson[];
 const graph = peopleGraph(people);
@@ -14,6 +14,24 @@ describe('peopleGraph', () => {
     const zubayr = tieGroups(graph, 'az-zubayr-ibn-al-awwam');
     expect(zubayr.find((g) => g.kind === 'parent')!.ties.map((t) => t.to)).toContain('safiyyah-bint-abd-al-muttalib');
     expect(tieGroups(graph, 'safiyyah-bint-abd-al-muttalib').find((g) => g.kind === 'child')!.ties.map((t) => t.to)).toContain('az-zubayr-ibn-al-awwam');
+  });
+});
+
+describe('المؤاخاة and الرضاعة', () => {
+  const bonds = (slug: string, kind: string) => bondGroups(graph, slug).find((group) => group.kind === kind)?.ties ?? [];
+
+  it('show on both pages, and a doubted pairing keeps the words of al-Dhahabi that doubt it', () => {
+    expect(bonds('abdur-rahman-ibn-awf', 'pact').map((tie) => tie.to)).toEqual(['saad-ibn-al-rabi', 'uthman-ibn-affan']);
+    expect(bonds('saad-ibn-al-rabi', 'pact').map((tie) => tie.to)).toEqual(['abdur-rahman-ibn-awf']);
+    const [doubted] = bonds('uthman-ibn-affan', 'pact');
+    expect(doubted.link).toMatchObject({ disputed: true, by: expect.arrayContaining(['الذهبي']) });
+    expect(doubted.link.text).toContain('لِيْنٌ');
+    expect(bonds('prophet-muhammad', 'milk').map((tie) => tie.to)).toContain('hamzah-ibn-abd-al-muttalib');
+  });
+
+  it('are not steps of a chain that tells how two people are related', () => {
+    const chain = chainBetween(graph, 'abdur-rahman-ibn-awf', 'saad-ibn-al-rabi') ?? [];
+    expect(chain).not.toHaveLength(1);
   });
 });
 
@@ -32,7 +50,7 @@ describe('chainBetween', () => {
   });
 
   it('says so when no chain is stated', () => {
-    const lone = { ...people[0], slug: 'lone', parents: [], children: [], spouses: [], siblings: [], cousins: [], companionOf: [] } as AppPerson;
+    const lone = { ...people[0], slug: 'lone', parents: [], children: [], spouses: [], siblings: [], cousins: [], pacts: [], milkSiblings: [], companionOf: [] } as AppPerson;
     expect(chainBetween(peopleGraph([...people, lone]), 'lone', 'prophet-muhammad')).toBeUndefined();
   });
 });

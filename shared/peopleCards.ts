@@ -2,7 +2,7 @@ import type { AppPersonLink } from './battles/battle';
 import { lifeColumns, type LifeItem } from './events/lifeTimeline';
 import type { QuizSource } from './quiz/sources';
 import { pageSources, type AppPerson } from './tarajim';
-import { joining, tieGroups, type PeopleGraph, type Step, type Tie, type TieKind } from './tarajimGraph';
+import { isTieKind, joining, tieGroups, type PeopleGraph, type ShownKind, type Step, type Tie, type TieKind } from './tarajimGraph';
 import { lineOf, meetingOf } from './tarajimLine';
 
 const FAMILY: readonly TieKind[] = ['parent', 'child', 'spouse', 'sibling', 'cousin'];
@@ -156,8 +156,8 @@ export function kinOf(graph: PeopleGraph, slug: string, kind: TieKind) {
   return { sure: ties.filter(tie => !tie.link.disputed), doubted: ties.filter(tie => tie.link.disputed) };
 }
 
-export function ringList(graph: PeopleGraph, people: readonly AppPerson[], folded: (slug: string) => readonly TieKind[], fits: (people: readonly string[]) => boolean): Ring[] {
-  const kin: Ring[] = people.flatMap(person => folded(person.slug).flatMap(kind => {
+export function ringList(graph: PeopleGraph, people: readonly AppPerson[], folded: (slug: string) => readonly ShownKind[], fits: (people: readonly string[]) => boolean): Ring[] {
+  const kin: Ring[] = people.flatMap(person => folded(person.slug).filter(isTieKind).flatMap(kind => {
     const { sure, doubted } = kinOf(graph, person.slug, kind);
     return sure.length > 1 && fits(sure.map(tie => tie.to))
       ? [{ id: `kin:${person.slug}:${kind}`, by: 'kin' as const, slug: person.slug, kind, people: sure.map(tie => tie.to), doubted,

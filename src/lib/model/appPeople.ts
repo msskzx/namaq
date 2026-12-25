@@ -206,9 +206,15 @@ export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: Perso
         const from = units.get(entry.unit)!;
         return from.reports.find((r) => r.id === from.statements.find((st) => st.id === id)?.report)?.voice === 'REPORTED_ANONYMOUS';
       }) && { anonymous: true as const }),
+      ...(entry.rejectedBy?.length && { answer: answerTo(entry, entry.rejectedBy) }),
       ...(entry.parsed !== undefined && { value: entry.parsed }),
       ...(entry.classified !== undefined && { value: entry.classified }),
     });
+    const answerTo = (entry: ProfileEntry, statementIds: string[]): PersonFact => {
+      const answer: ProfileEntry = { ...entry, statementIds, spanIds: [], status: 'APPROVED', rejectedBy: undefined, parsed: undefined, classified: undefined };
+      const { text, refs, by } = fact({ ...answer, text: sentence(answer) });
+      return { text, refs, by: by.length ? by : [TITLE_SPEAKER_AUTHOR] };
+    };
     // The book's own words that bring a report in («وعن الزهري، قال:», «وقيل:»), as printed from the frame up to the report, in one sentence.
     const leadOf = (entry: ProfileEntry): Pick<PersonFact, 'lead'> => {
       if (entry.statementIds.length !== 1) return {};
@@ -295,6 +301,7 @@ export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: Perso
           refs: [...seen.refs, ...link.refs.filter((ref) => !seen.refs.some((r) => sameRef(r, ref)))],
           by,
           ...((seen.disputed || link.disputed) && { disputed: true as const }),
+          ...((seen.answer ?? link.answer) && { answer: seen.answer ?? link.answer }),
           ...(kinOf(seen, link) && { kin: kinOf(seen, link) }),
         } : link);
       }
@@ -356,6 +363,8 @@ export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: Perso
         if (!link.kin) throw new Error(`${slug} and ${link.slug}: a cousin tie keeps no word (docs/person-ties.md)`);
         return link;
       }),
+      pacts: merge([...links('PACT_BROTHER'), ...back('PACT_BROTHER')]),
+      milkSiblings: merge([...links('MILK_SIBLING_OF'), ...back('MILK_SIBLING_OF')]),
       companionOf: merge(links('COMPANION_OF')),
       ...attendance(merge(links('PARTICIPATED_IN', (entry) => !withTheEnemy(entry), attendanceQuote)),
         merge(of('ABSENT_FROM').flatMap((entry) => entry.object ? [{ ...fact(entry), text: attendanceQuote(entry), slug: entry.object, name: nameOf(entry.object, entry.objectMention), inApp: false }] : []))),
@@ -377,7 +386,7 @@ export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: Perso
   };
   for (const person of all) {
     learn(person.slug, person.sex);
-    for (const link of [...person.parents, ...person.children, ...person.siblings, ...person.spouses, ...person.cousins, ...person.companionOf]) learn(link.slug, link.sex);
+    for (const link of [...person.parents, ...person.children, ...person.siblings, ...person.spouses, ...person.cousins, ...person.pacts, ...person.milkSiblings, ...person.companionOf]) learn(link.slug, link.sex);
   }
   const sexed = (link: PersonLink): PersonLink => (link.sex || !known.has(link.slug) ? link : { ...link, sex: known.get(link.slug) });
   const bySlug = new Map(all.map((person) => [person.slug, person]));
@@ -390,6 +399,8 @@ export function presentPeople(profiles: Map<string, ProfileEntry[]>, ties: Perso
     siblings: person.siblings.map(sexed),
     spouses: person.spouses.map(sexed),
     cousins: person.cousins.map(sexed),
+    pacts: person.pacts.map(sexed),
+    milkSiblings: person.milkSiblings.map(sexed),
     titles: person.titles.map((title) => ((converted.get(title.title) ?? 0) > 1 ? { ...title, shared: true as const } : title)),
   }));
 }

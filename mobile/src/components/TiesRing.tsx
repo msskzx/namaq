@@ -3,7 +3,7 @@ import { Check } from 'lucide-react-native';
 import { View } from 'react-native';
 import Svg, { Line, Polygon } from 'react-native-svg';
 import { settledTies } from '@shared/peopleCards';
-import { groupWord, lineWord, tieGroups, tieWord, type GraphNode, type Tie, type TieGroup, type TieKind } from '@shared/tarajimGraph';
+import { bondGroups, groupWord, lineWord, tieGroups, tieWord, type GraphNode, type ShownKind, type Tie, type TieGroup } from '@shared/tarajimGraph';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Card, { useInsideCard } from '@/ui/Card';
@@ -40,7 +40,7 @@ const nodeName = (node: GraphNode, middle?: string) => nameCut(personName(node),
   return name.replace(/\s+بن\s+.*$/u, (rest) => (rest.length > 18 ? '' : rest));
 });
 
-type Spot = { key: string; x: number; y: number; kind: TieKind } & ({ tie: Tie } | { group: TieKind; count: number });
+type Spot = { key: string; x: number; y: number; kind: ShownKind } & ({ tie: Tie<ShownKind> } | { group: ShownKind; count: number });
 
 const columns = (width: number) => Math.max(2, Math.floor((width + GAP) / (100 + GAP)));
 const nodeWidth = (width: number) => (width - (columns(width) - 1) * GAP) / columns(width);
@@ -61,8 +61,8 @@ function layout(count: number, width: number) {
   return { places: [...row(top, first), ...side, ...row(below, mid + ROW)], middle: mid, middleW, height: mid + NODE_H / 2 + GROW + (below > 0 ? ROW : 0), w };
 }
 
-export function foldedKinds(groups: readonly TieGroup[], room: number): TieKind[] {
-  const folded = new Set<TieKind>();
+export function foldedKinds(groups: readonly TieGroup<ShownKind>[], room: number): ShownKind[] {
+  const folded = new Set<ShownKind>();
   const size = () => groups.reduce((sum, g) => sum + (folded.has(g.kind) ? 1 : g.ties.length), 0);
   for (const g of [...groups].sort((a, b) => b.ties.length - a.ties.length)) {
     if (size() <= room) break;
@@ -142,20 +142,21 @@ export function personNode(slug: string, colour: string, go: ((slug: string) => 
   return { key: slug, label: nodeName(node, middle), colour, inApp, onPress: inApp ? () => go!(slug) : () => show?.(), onLongPress: show };
 }
 
-export function tiesOf(slug: string): TieGroup[] {
+export function tiesOf(slug: string): TieGroup<ShownKind>[] {
   const seen = new Set<string>();
-  return tieGroups(tiesGraph(), slug)
+  const family = tieGroups(tiesGraph(), slug)
     .map(g => ({ ...g, ties: settledTies(slug, g.kind, g.ties).filter(tie => !seen.has(tie.to) && seen.add(tie.to)) }))
     .filter(g => g.ties.length > 0);
+  return [...family, ...bondGroups(tiesGraph(), slug)];
 }
 
 export default function TiesRing({ slug, width, palette, onPick, onShow, marked }: {
   slug: string; width: number; palette: Palette;
   marked?: string;
   onPick?: (slug: string) => void;
-  onShow?: (tie: Tie) => void;
+  onShow?: (tie: Tie<ShownKind>) => void;
 }) {
-  const [opened, setOpen] = useState<{ slug: string; kind: TieKind } | undefined>();
+  const [opened, setOpen] = useState<{ slug: string; kind: ShownKind } | undefined>();
   const ground = useInsideCard() ? palette.card : palette.paper;
   const open = opened?.slug === slug ? opened.kind : undefined;
   const person = findPerson(slug);
@@ -163,9 +164,9 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
   const groups = tiesOf(slug);
   const drawW = width;
   const go = onPick;
-  const setShown = (tie: Tie) => onShow?.(tie);
+  const setShown = (tie: Tie<ShownKind>) => onShow?.(tie);
   const room = capacity(drawW);
-  type Item = { tie: Tie; kind: TieKind } | { group: TieKind; count: number; kind: TieKind };
+  type Item = { tie: Tie<ShownKind>; kind: ShownKind } | { group: ShownKind; count: number; kind: ShownKind };
   const spots = ((): Item[] => {
     if (open) {
       const group = groups.find(g => g.kind === open);

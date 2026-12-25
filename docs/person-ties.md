@@ -37,8 +37,9 @@ and the quiz asked 17 questions with that answer.
 ## Ties outside the family
 
 المؤاخاة, الرضاعة, الولاء, the call to Islam and a kinship the book names («خال») are ties too. See
-[ADR 0045](adr/0045-ties-that-are-not-parents-children-or-marriage.md). The phone's database holds them, and the person
-page does not show them yet.
+[ADR 0045](adr/0045-ties-that-are-not-parents-children-or-marriage.md). The phone's database holds them. The person
+page shows المؤاخاة and الرضاعة under «صلاته». A disputed one opens with the report and al-Dhahabi's words on it. These two
+stay out of the chains and quizzes that ask how two people are related.
 
 ## Story links and person ties
 

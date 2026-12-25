@@ -21,7 +21,7 @@ export function verifyPeople(db: DatabaseSync, people: AppPerson[]) {
     ok(person.name && namesHay(person).length, person.slug);
     equal(entries.get(person.slug), tarjamaOf(person, pages) ?? undefined, person.slug);
     entries.delete(person.slug);
-    for (const field of ['parents', 'children', 'siblings', 'spouses', 'companionOf', 'cousins', 'absentFrom', 'battles'] as const) {
+    for (const field of ['parents', 'children', 'siblings', 'spouses', 'companionOf', 'cousins', 'pacts', 'milkSiblings', 'absentFrom', 'battles'] as const) {
       for (const link of person[field]) {
         ok(link.slug && link.id, person.slug + ' ' + field);
         links++;

@@ -1,6 +1,6 @@
 import { ScrollView, View } from 'react-native';
 import type { Tie } from '@shared/tarajimGraph';
-import { pageLabel, saidBy } from '@shared/tarajim';
+import { pageLabel, saidBy, type PersonFact } from '@shared/tarajim';
 import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import Saying from '@/ui/Saying';
@@ -9,15 +9,25 @@ import { tiesGraph, personName } from '@/lib/tarajim';
 
 type ShownTie = Pick<Tie, 'to' | 'link' | 'reversed'>;
 
-export function TieSaying({ tie, palette }: { tie: ShownTie; palette: Palette }) {
+const eachQuoted = (text: string) => (text.includes('» «') ? `«${text}»` : text);
+
+function Words({ fact, palette, name = '', note = '' }: { fact: Pick<PersonFact, 'text' | 'by' | 'refs' | 'anonymous'>; palette: Palette; name?: string; note?: string }) {
   return (
     <View style={{ gap: 8 }}>
-      <Saying by={tie.link.text ? saidBy(tie.link) : undefined} palette={palette}>
-        <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{tie.link.text || personName(tiesGraph().nodes.get(tie.to) ?? tie.link)}</Text>
+      <Saying by={fact.text ? saidBy(fact) : undefined} palette={palette}>
+        <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{fact.text ? eachQuoted(fact.text) : name}</Text>
       </Saying>
-      <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
-        {tie.link.refs.length ? pageLabel(tie.link.refs) : ''}{tie.reversed ? ' · من ترجمة الآخر' : ''}
-      </Text>
+      <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{fact.refs.length ? pageLabel(fact.refs) : ''}{note}</Text>
+    </View>
+  );
+}
+
+export function TieSaying({ tie, palette }: { tie: ShownTie; palette: Palette }) {
+  const { link, to, reversed } = tie;
+  return (
+    <View style={{ gap: 16 }}>
+      <Words fact={link} name={personName(tiesGraph().nodes.get(to) ?? link)} note={reversed ? ' · من ترجمة الآخر' : ''} palette={palette} />
+      {link.answer && <Words fact={link.answer} palette={palette} />}
     </View>
   );
 }

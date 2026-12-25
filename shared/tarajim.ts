@@ -29,6 +29,7 @@ export interface PersonFact {
   sentences?: string[];
   value?: number | string;
   sahih?: SahihQuote[];
+  answer?: PersonFact;
 }
 
 export interface SahihQuote {
@@ -80,6 +81,8 @@ export interface AppPerson {
   siblings: PersonLink[];
   spouses: PersonLink[];
   cousins: PersonLink[];
+  pacts: PersonLink[];
+  milkSiblings: PersonLink[];
   companionOf: PersonLink[];
   battles: PersonLink[];
   absentFrom: PersonLink[];

@@ -26,3 +26,12 @@ test('a shared oath names its ayah and leaves out «اقرأ»', async ({ page }
   expect(text).toContain(place);
   expect(text).not.toContain('اقرأ');
 });
+
+// A picture cannot be scrolled or filtered: it shows every place of the tie picked on the page, under its name.
+test('a shared map of a person shows all the places of the tie picked, and no filters', async ({ page }) => {
+  await open(page, '/person?slug=bilal-ibn-rabah');
+  await page.getByRole('radio', { name: 'دُفن في' }).click();
+  const text = await sharedText(page, 'شارك أماكنه');
+  for (const word of ['دُفن في', 'باب الأربعين', 'باب الصغير', 'باب كيسان', 'داريا']) expect(text).toContain(word);
+  expect(text).not.toContain('الكل');
+});

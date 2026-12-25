@@ -134,8 +134,6 @@ An item whose own data names no source is left out:
   (University of Sharjah) divides it, drawn by the shared `SurahTopics` view of the ayah page and the mushaf's topic sheet;
   a row opens the mushaf at that section, «افتح» at the surah's start. No quiz kind in release 1 (owner, 2026-12-13: its
   questions wait for release 2).
-- A prophet's event (`EventPost`, under قصص الأنبياء): an event told in more than one surah, its places side by side. The
-  story card draws the map of the whole story; this one draws one event's ayat.
 
 ## Interests: which card comes when
 

@@ -20,12 +20,12 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
-- [قصة النبي](prophets-slug.md)
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
+- [قصة النبي](prophets-slug.md)
 - [صفحة الآية](ayah.md)
 - [الكتاب](book.md)
 - [الأقسام](oaths.md)

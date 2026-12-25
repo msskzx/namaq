@@ -8,7 +8,7 @@ import type { Palette } from '@/lib/theme';
 import { LEGEND_SOURCE, MARK_LEGEND } from '@shared/quran/wordMatch';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 
-export type HelpTopic = 'branches' | 'compare' | 'prophets' | 'order';
+export type HelpTopic = 'branches' | 'compare' | 'order';
 
 function Legend({ palette }: { palette: Palette }) {
   return <>
@@ -26,9 +26,9 @@ function Key({ word, band, text, palette }: { word: string; band?: string; text:
   );
 }
 
-const TITLES: Record<HelpTopic, string> = { branches: 'قواعد المطابقة', compare: 'كيف نقارن؟', prophets: 'كيف تُقرأ القصة؟', order: 'من أين هذا الكلام؟' };
+const TITLES: Record<HelpTopic, string> = { branches: 'قواعد المطابقة', compare: 'كيف نقارن؟', order: 'من أين هذا الكلام؟' };
 
-export default function HelpSheet({ topic, note, onClose, palette }: { topic: HelpTopic | null; note?: string; onClose: () => void; palette: Palette }) {
+export default function HelpSheet({ topic, onClose, palette }: { topic: HelpTopic | null; onClose: () => void; palette: Palette }) {
   const paragraph = { color: palette.ink, fontSize: 15, lineHeight: 25, textAlign: 'right' as const };
   return (
     <Sheet open={!!topic} onClose={onClose} palette={palette}>
@@ -37,10 +37,6 @@ export default function HelpSheet({ topic, note, onClose, palette }: { topic: He
         {topic === 'order' ? <>
           {ORDER_HELP.map((text, i) => <Text key={i} style={i === ORDER_HELP.length - 1 ? [paragraph, { color: palette.muted }] : paragraph}>{text}</Text>)}
           {Object.values(BOOKS).map(book => <ExternalLink key={book.shamela} url={`https://shamela.ws/book/${book.shamela}`} color={palette.muted} size={paragraph.fontSize} style={[paragraph, { color: palette.muted, textDecorationLine: 'underline' }]}>{book.title}</ExternalLink>)}
-        </> : topic === 'prophets' ? <>
-          <Text style={paragraph}>كل سطر حدث، والشريط الملوّن بجانبه يجمع أحداث مجموعته، وكل عمود سورة. حجم الدائرة على قدر آيات السورة في الحدث، واسحب جانبًا لترى بقية السور.</Text>
-          <Text style={paragraph}>اضغط دائرة لتقرأ آياتها مع مواضع الحدث في السور الأخرى، ومن كل موضع تفتحه في المصحف أو تقارنه بسورة أخرى.</Text>
-          {note && <Text style={[paragraph, { color: palette.muted }]}>{note}</Text>}
         </> : topic === 'branches' ? <>
           <Text style={paragraph}>تجمع كل بطاقة آياتٍ تتشابه ألفاظها، فتراها شجرةً أو مصفوفة. ما جمعته كتب المتشابه يبقى كما ورد فيها، وزر المصادر تحت بطاقته يعرض نص كل كتاب وموضعه. الرمز ∅ يعني كلمة محذوفة.</Text>
           <Text style={paragraph}>العبارات الكثيرة التكرار لا تظهر بطاقاتٍ، لكنك تجدها بالبحث. والنص برواية حفص كما في المصحف.</Text>

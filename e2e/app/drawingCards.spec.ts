@@ -65,16 +65,6 @@ test.describe('«الأقسام»', () => {
   });
 });
 
-test.describe('a prophet\'s event', () => {
-  test.use({ seed: saved('event', 'musa-0') });
-  test('draws the event\'s places and opens the story at it', async ({ page }) => {
-    await open(page, '/library');
-    await expect(page.getByRole('heading', { name: 'أم موسى والتابوت في اليم' })).toBeVisible();
-    await page.getByRole('button', { name: 'افتح أم موسى والتابوت في اليم في القصة' }).click();
-    await expect(page).toHaveURL(/\/prophets\/musa\?event=0/);
-  });
-});
-
 // Owner, 2026-11-21 (sketch feed-visuals panels 1-3, 7-9): the people drawings.
 test.describe('the Prophet\'s ﷺ children as a ring', () => {
   test.use({ seed: saved('ring', 'kin:prophet-muhammad:child') });

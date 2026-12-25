@@ -66,7 +66,7 @@ screenshot. No look changes.
 Drift: 74 hand-drawn icon buttons. Icon size 22 (32), 20 (11), 18 (9), 24 (8),
 16 (8), 26, 28, 21, 19, 34, 17. Hit area 4, 6, 8, 10, 12. Box 40, 34, 44, 56,
 52, 48, 42, 30, 38… Worst: `CompareCard.tsx` (15), `TopBar.tsx` (9),
-`screens/book.tsx` (4), `EventPlaces.tsx`, `screens/openings.tsx` (3 each).
+`screens/book.tsx` (4), `screens/openings.tsx` (3).
 **Home:** `IconButton` in `ui/` (one size, one hit area, `active` colours the
 icon per the owner's "no square" rule). Built on `Button variant="plain"`.
 **PRs:** 2a top bars + sheets, 2b cards (CompareCard, MatrixCard, TreeCard,
