@@ -11,13 +11,13 @@ import { ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
 export const HEAD_CIRCLE = 36;
 const ART_SHAPE = 0.24;
 const WORDS_SHARE = 0.45;
-const BESIDE_FROM = 360;
+export const BESIDE_FROM = 360;
 export const UNDER_PICTURE = 6;
 
-const JOIN = 14;
+export const JOIN = 14;
 const JOIN_STEPS = [0, 0.1, 0.35, 0.65, 0.9, 1];
 
-function PictureBlend({ tone }: { tone: string }) {
+export function PictureBlend({ tone }: { tone: string }) {
   const id = `join${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
   return (
     <Svg pointerEvents="none" width="100%" height={JOIN} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>

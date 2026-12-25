@@ -353,9 +353,9 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `WordView` | (open) | [المصحف عند آية](feature-map/mushaf.md) | [components/WordSheet.tsx:107](../mobile/src/components/WordSheet.tsx#L107) |
 | `WordView` | (openEntry) | [مادة المعجم](feature-map/lexicon-entry.md) | [components/WordSheet.tsx:108](../mobile/src/components/WordSheet.tsx#L108) |
 | `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [ui/OpenInBook.tsx:12](../mobile/src/ui/OpenInBook.tsx#L12) |
-| `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:64](../mobile/src/ui/TopBar.tsx#L64) |
-| `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:70](../mobile/src/ui/TopBar.tsx#L70) |
-| `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:71](../mobile/src/ui/TopBar.tsx#L71) |
+| `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:68](../mobile/src/ui/TopBar.tsx#L68) |
+| `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:74](../mobile/src/ui/TopBar.tsx#L74) |
+| `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:75](../mobile/src/ui/TopBar.tsx#L75) |
 | `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:49](../mobile/src/components/AppShell.tsx#L49) |
 | `PartChoice` |  | sheet `FloatingMenu` | [components/AyahMenu.tsx:40](../mobile/src/components/AyahMenu.tsx#L40) |
 | `AyahMenuHost` | الآية ‹› من السورة ‹› | sheet `FloatingMenu` | [components/AyahMenuHost.tsx:89](../mobile/src/components/AyahMenuHost.tsx#L89) |

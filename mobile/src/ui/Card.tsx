@@ -9,7 +9,7 @@ import { SourceSlotContext, type Source } from '@/ui/sourceSlot';
 import SourceLine from '@/ui/SourceLine';
 import Reference from '@/ui/Reference';
 import { CutWindow } from '@/ui/FadeCut';
-import { InCardRow, InsideCard, OuterCardContext, RowSlot, type OuterCard, type Slot } from '@/ui/cardContext';
+import { InCardRow, InsideCard, OpenCards, OuterCardContext, RowSlot, type OuterCard, type Slot } from '@/ui/cardContext';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLiftInto } from '@/lib/hooks/useLiftInto';
 import { useLinked } from '@/lib/linksOff';
@@ -99,7 +99,7 @@ function keyed<T>(now: [string, T][], id: string, value: T | null): [string, T][
 
 export const CARD_PAD = 14;
 
-export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, bleed = false, frameless = false, style, children, testID, uncapped,
+export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, tile = false, bleed = false, frameless = false, style, children, testID, uncapped,
   onPress, onLongPress, onLayout, ref, accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState }: {
   palette: Palette;
   pad?: number | [number, number];
@@ -111,6 +111,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   faded?: boolean;
   clip?: boolean;
   node?: boolean;
+  tile?: boolean;
   bleed?: boolean;
   frameless?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -133,6 +134,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   const [laidOut, setLaidOut] = useState(0);
   const [atTop, setAtTop] = useState(false);
   const nested = inside && !node;
+  const open = useContext(OpenCards) && !tile && !node;
   const measure = () => {
     if (!nested || !outer?.node.current || !own.current) return;
     own.current.measureLayout(outer.node.current, (_x, y) => setAtTop(y <= outer.contentTop + 0.5), () => {});
@@ -145,7 +147,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
     else setLaidOut(count => count + 1);
     onLayout?.(event);
   };
-  const look = cardLook(palette, { nested, bleed, frameless, atTop, pad, gap, spine, picked, dashed, outline, faded, clip });
+  const look = cardLook(palette, { nested, bleed, frameless, open, atTop, pad, gap, spine, picked, dashed, outline, faded, clip });
   const a11y = { accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card'), id: uncapped && `${uncapped}-${id}` };
   const both = (view: ComponentRef<typeof View> | null) => {
     own.current = view;

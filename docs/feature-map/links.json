@@ -6323,7 +6323,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 64,
+  "line": 68,
   "owner": "TopBar",
   "key": "onPress",
   "label": "الصفحة الرئيسية",
@@ -6400,7 +6400,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 70,
+  "line": 74,
   "owner": "TopBar",
   "key": "onPress",
   "label": "أدوات القرآن",
@@ -6477,7 +6477,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 71,
+  "line": 75,
   "owner": "TopBar",
   "key": "onPress",
   "label": "المكتبة",

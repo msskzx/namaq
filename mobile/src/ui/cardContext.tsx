@@ -13,6 +13,8 @@ export const RowSlot = createContext<Slot | null>(null);
 
 export const useCardRow = () => !!useContext(RowSlot);
 
+export const OpenCards = createContext(false);
+
 export const InCardRow = createContext(false);
 
 export function OutsideCard({ children }: { children: React.ReactNode }) {
