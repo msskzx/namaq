@@ -59,7 +59,7 @@ export function ayatOf(subject:string,find:Find,bareSurah = false):string[] {
 
 const OF_SURAH = /^(?:CLASS|REVEALED_AT|REVEALED_DURING|REVEALED_WHEN|NEW: revealed at)$/;
 const TIES_AYAH = /^(?:REVEALED_ABOUT|NEW: quoted of)/;
-const OF_REVELATION = /^(?:CLASS|EXCEPT|REVEALED_\w+)$/;
+const OF_REVELATION = /^(?:CLASS|EXCEPT|REVEALED_\w+|NEW: revealed |NEW: quoted of)/;
 
 export function readFacts(text:string,find:Find):Fact[] {
   return text.split('\n').filter(line => line.startsWith('F | ')).map(line => {
