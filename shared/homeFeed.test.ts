@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayStart, feedBooks, LIST_KINDS, hasBooksCard, hasJuzCard, inMinutes, insertAt, placeLate, prayerSoon, QURAN_VIRTUES, virtueOfDay } from './homeFeed';
+import { dayStart, feedBooks, LIST_KINDS, hasBooksCard, hasJuzCard, inMinutes, insertAt, placeLate, prayerSoon, KAHF_HADITH, QURAN_VIRTUES } from './homeFeed';
 import { sahihVolume } from '../src/lib/knowledge/domains/hadith';
 import { findHadith, type SahihSlug } from './sahih';
 import { FEED_CARD_KINDS } from './interests';
@@ -75,24 +75,16 @@ describe('the feed\'s day', () => {
   });
 });
 
-describe('the Quran virtue on today\'s juz', () => {
-  const found = (book: SahihSlug, n: number) => findHadith(sahihVolume(book).data, n)?.hadith;
-  const plain = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
-
-  it('walks through every virtue, one a day, before any comes back, on days before the epoch too', () => {
-    for (const from of [-QURAN_VIRTUES.length - 2, 0, 20_000]) {
-      const run = Array.from({ length: QURAN_VIRTUES.length }, (_, i) => virtueOfDay(from + i));
-      expect(new Set(run).size).toBe(QURAN_VIRTUES.length);
-    }
-  });
-
-  it('draws each virtue from the ingested Sahih edition, with at least one route', () => {
-    for (const virtue of QURAN_VIRTUES) expect(found(virtue.book, virtue.n)?.routes.length, `${virtue.book} ${virtue.n}`).toBeGreaterThan(0);
-  });
-
-  it('shows no virtue whose text lost «صلى الله» after the Prophet\'s name', () => {
-    for (const virtue of QURAN_VIRTUES) {
-      for (const route of found(virtue.book, virtue.n)?.routes ?? []) expect(plain(route.text), `${virtue.book} ${virtue.n}`).not.toMatch(/رسول الله عليه وسلم/u);
+describe('the daily hadith on the virtues of the Quran', () => {
+  it('has a hadith to draw for every number it walks, none with «صلى الله» lost after the Prophet\'s name', () => {
+    const plain = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
+    const text = (book: SahihSlug) => sahihVolume(book).data;
+    const kitab = text(QURAN_VIRTUES.book).kitabs.find(each => each.n === QURAN_VIRTUES.kitab)!.hadith;
+    const all = [...kitab, findHadith(text(KAHF_HADITH.book), KAHF_HADITH.n)!.hadith];
+    expect(kitab.map(hadith => hadith.n)).toContain(QURAN_VIRTUES.kahf);
+    for (const hadith of all) {
+      expect(hadith.routes.length, String(hadith.n)).toBeGreaterThan(0);
+      for (const route of hadith.routes) expect(plain(route.text), String(hadith.n)).not.toMatch(/رسول الله عليه وسلم/u);
     }
   });
 });

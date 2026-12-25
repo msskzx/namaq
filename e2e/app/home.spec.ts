@@ -219,7 +219,7 @@ test.describe('a new user', () => {
     // measure: scroll only once «ابدأ القراءة» has drawn its mushaf page, then measure once two reads half a second apart agree.
     await expect(page.getByText('ٱلۡحَمۡدُ', { exact: true }).first()).toBeVisible();
     // Home shows its mushaf card first and draws the feed once the rest of the content is read (docs/startup.md).
-    await expect(page.getByRole('heading', { name: 'جزء اليوم', exact: true })).toBeAttached();
+    await expect(page.getByRole('button', { name: 'احفظ البطاقة' }).first()).toBeAttached();
     const settledHeads = async () => {
       let last: string[] = [];
       await expect.poll(async () => {
@@ -296,7 +296,7 @@ test.describe('a new user', () => {
     await expect(page.getByRole('button', { name: 'الأدوات', exact: true })).toBeVisible();
   });
 
-  test('the reading card names the juz of its own page, and today\'s juz is a card that opens the mushaf', async ({ page }) => {
+  test('the reading card names the juz of its own page, and today\'s juz is a row that opens the mushaf', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
     await open(page, '/');
     // The juz on the head's second line beside the surah, and on the reference line with the page (owner, 2026-11-22).
@@ -309,11 +309,11 @@ test.describe('a new user', () => {
     // The stored place starts at page 300, no juz's first page: wait for the juz's page.
     await expect.poll(() => readerPage(page)).not.toBe(300);
     const opened = await readerPage(page);
-    // A tap on the card's page opens the same place as «اقرأ» (owner, 2026-11-23).
+    // The row's open button opens the same place as a tap on the row (owner, 2026-11-23).
     await open(page, '/');
-    const card = page.getByRole('button').filter({ has: page.getByRole('heading', { name: /^الجزء/ }) }).filter({ hasText: /ص [٠-٩]+ – [٠-٩]+/ });
-    await card.scrollIntoViewIfNeeded();
-    await card.click();
+    const button = page.getByRole('button', { name: /^افتح الجزءا?ن? .*، جزء اليوم$/ });
+    await button.scrollIntoViewIfNeeded();
+    await button.click();
     await expect(page).toHaveURL(/\/read/);
     await expect.poll(() => readerPage(page)).toBe(opened);
   });
@@ -450,6 +450,21 @@ test.describe('a new user', () => {
     });
   });
 
+  test('the Friday hadith leaves no seen mark, so its kitab in Muslim still gets a turn', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T12:00:00Z') });
+    await open(page, '/');
+    const head = page.getByRole('heading', { name: 'فضل سورة الكهف', exact: true }).first();
+    await expect(async () => {
+      await page.mouse.move(380, 500);
+      await page.mouse.wheel(0, 600);
+      await expect(head).toBeInViewport({ timeout: 500 });
+    }).toPass({ timeout: 30_000 });
+    await head.evaluate(node => node.scrollIntoView({ block: 'start' }));
+    const stored = (key: string) => page.evaluate(name => Object.keys(JSON.parse(localStorage.getItem(name) ?? '{}')), key);
+    await expect.poll(() => stored('feed-shown')).toContain('virtue');
+    expect(await stored('feed-seen')).not.toContain('muslim:809');
+  });
+
   test.describe('with the tafsir picked', () => {
     test.use({ seed: { interests: '["tafsir","hifz"]', 'interests-surprise': '0' } });
 
@@ -547,7 +562,7 @@ test.describe('a new user', () => {
       const asr = prayerDay(adhan as unknown as Adhan, cairo, new Date(), DEFAULT_PRAYER_SETTINGS).asr;
       await page.clock.setFixedTime(new Date(asr.getTime() - 90 * 60_000));
       await open(page, '/');
-      await expect(page.getByRole('heading', { name: 'جزء اليوم', exact: true })).toBeAttached();
+      await expect(page.getByRole('button', { name: 'احفظ البطاقة' }).first()).toBeAttached();
       await expect(page.getByRole('heading', { name: /^العصر / })).toHaveCount(0);
     });
   });
