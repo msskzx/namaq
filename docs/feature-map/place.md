@@ -23,6 +23,7 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
 - [الترجمة](person.md)
+- [الغزوات والمعارك](atlas.md)
 - [صفحة الآية](ayah.md)
 
 ## What it opens
