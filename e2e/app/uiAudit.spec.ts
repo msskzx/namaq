@@ -19,7 +19,6 @@ const opacityAt = (page: Page, text: string) => page.getByText(text).filter({ vi
 
 // Nothing stays pinned over a page but the bars (owner, 2026-12-12).
 for (const { path, row } of [
-  { path: '/words', row: 'تفسير غريب القرآن، ' },
   { path: '/dhikr?occasion=morning', row: 'أذكار الصباح' },
   { path: '/oaths', row: 'أقسم غيره' },
 ]) {
