@@ -20,6 +20,8 @@ type Props = {
   iconFirst?: boolean;
 };
 
+export const BUTTON_SIDE = 14;
+
 export default function Button({ label, Icon, onPress, variant = 'outline', active, disabled, accessibilityLabel, big, grow, pill = false, tone, iconFirst = false }: Props) {
   const palette = usePalette();
   const green = tone === 'green';
@@ -31,7 +33,7 @@ export default function Button({ label, Icon, onPress, variant = 'outline', acti
       accessibilityState={onPress ? { disabled, selected: active } : undefined} hitSlop={6}
       style={({ pressed }) => ({
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-        minHeight: big ? 50 : BUTTON_HEIGHT, minWidth: label ? undefined : 42, paddingHorizontal: label ? (big ? 20 : grow ? 10 : 14) : 8, borderRadius: pill ? (big ? 25 : 21) : 10, flexGrow: grow ? 1 : 0,
+        minHeight: big ? 50 : BUTTON_HEIGHT, minWidth: label ? undefined : 42, paddingHorizontal: label ? (big ? 20 : grow ? 10 : BUTTON_SIDE) : 8, borderRadius: pill ? (big ? 25 : 21) : 10, flexGrow: grow ? 1 : 0,
         backgroundColor: filled ? palette.accentFill : 'transparent',
         borderWidth: variant === 'plain' ? 0 : 1, borderColor: filled ? palette[FILL_EDGE] : green && active ? palette.green : palette.rule,
         opacity: disabled ? 0.6 : pressed ? 0.7 : 1,

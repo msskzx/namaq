@@ -13,7 +13,7 @@ import Card, { CardWithRow } from '@/ui/Card';
 import type { Source } from '@/ui/sourceSlot';
 import Folded from '@/ui/Folded';
 import Reference from '@/ui/Reference';
-import Button from '@/ui/Button';
+import Button, { BUTTON_SIDE } from '@/ui/Button';
 import TapRow from '@/ui/TapRow';
 import OpenPart from '@/ui/OpenPart';
 import FactCells from '@/ui/FactCells';
@@ -56,8 +56,6 @@ export function SahihWords({ chain, words, touching = false, palette, big, selec
     </Text>
   );
 }
-
-const BUTTON_SIDE = 14;
 
 export function SahihBab({ book, n, palette }: { book: SahihIndex; n: number; palette: Palette }) {
   const place = placeOf(book, n);

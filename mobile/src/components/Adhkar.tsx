@@ -17,7 +17,7 @@ import { CARD_EDGE } from '@/ui/cardLook';
 import CountRing from '@/ui/CountRing';
 import Preserved from '@/ui/Preserved';
 import { PassageSave, PassageShare, SharedCard, ShareHead } from '@/ui/CardShare';
-import Button from '@/ui/Button';
+import Button, { BUTTON_SIDE } from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
@@ -192,7 +192,7 @@ function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; pa
   return (
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 44 }}>
-        <Button variant="plain" iconFirst Icon={ChevronRight} label="الأذكار" onPress={() => showAdhkar(null)} />
+        <View style={{ marginRight: -BUTTON_SIDE }}><Button variant="plain" iconFirst Icon={ChevronRight} label="الأذكار" onPress={() => showAdhkar(null)} /></View>
         {reminder && <IconButton name="ذكّرني" Icon={bell.on ? Bell : BellOff} label={reminder.label} onPress={bell.toggle} on={bell.on} />}
       </View>
       {bell.blocked && <Button variant="plain" Icon={BellOff} label="التنبيهات موقوفة، فاسمح بها من إعدادات الجوال" onPress={openPhoneSettings} />}

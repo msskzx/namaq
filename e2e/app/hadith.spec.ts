@@ -1,4 +1,5 @@
 import { hadithDirectory } from '../../shared/hadith/directory';
+import { bookDirectory } from '../../';
 import { termNamed, verseOf } from '../../shared/hadith/bayquniyya';
 import type { Page } from '@playwright/test';
 import { openContent, stories } from '../phoneContent';
@@ -91,7 +92,11 @@ test('a Sahih\'s page finds kitabs and bab headings by a word', async ({ page })
 // A kitab is the list of its babs, each a link to the bab's own page (owner's choice 2026-11-24, sketch hadith-design/sketch5 «أ»).
 test('a kitab lists its babs, and a bab opens on its own page with the next one a tap away', async ({ page }) => {
   await open(page, '/hadith-kitab?book=bukhari&kitab=2');
-  await expect(page.getByRole('heading', { name: 'كِتَابُ الْإِيمَانِ' }).first()).toBeVisible();
+  const printed = page.getByRole('heading', { name: 'كِتَابُ الْإِيمَانِ' }).filter({ visible: true });
+  await expect(printed).toHaveCount(1);
+  // The book prints the basmala before the kitab's title.
+  const top = async (words: typeof printed) => (await words.boundingBox())!.y;
+  expect(await top(page.getByText(bookDirectory().indexes.bukhari.kitabs[1].opening!, { exact: true }).filter({ visible: true }))).toBeLessThan(await top(printed));
   await page.getByRole('link', { name: 'بَابُ أُمُورِ الْإِيمَانِ', exact: true }).click();
   await expect(page).toHaveURL(/bab=2$/);
   await expect(page.getByRole('heading', { name: 'بَابُ أُمُورِ الْإِيمَانِ' }).first()).toBeVisible();

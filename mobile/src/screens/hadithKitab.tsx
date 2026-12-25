@@ -11,7 +11,7 @@ import TopBar from '@/ui/TopBar';
 import Chip from '@/ui/Chip';
 import Ring from '@/ui/Ring';
 import TapRow from '@/ui/TapRow';
-import Button from '@/ui/Button';
+import Button, { BUTTON_SIDE } from '@/ui/Button';
 import OpenButton from '@/ui/OpenButton';
 import PrevNext from '@/ui/PrevNext';
 import { CardWithRow } from '@/ui/Card';
@@ -23,7 +23,6 @@ import { goTo, openBab, replaceInTab } from '@/lib/ways';
 import { sahihIndex, isSahihSlug, useSahihSection } from '@/lib/sahih';
 import { SahihHadithCard } from '@/components/Sahih';
 
-const BUTTON_SIDE = 14;
 const babNumber = (kitab: SahihKitab, at: number) => kitab.babs.slice(0, at + 1).filter(bab => bab.title).length;
 
 function hadithLine(bab: SahihBab) {
@@ -67,8 +66,9 @@ function KitabIndex({ book, kitab }: { book: SahihIndex; kitab: SahihKitab }) {
         keyExtractor={at => String(at)}
         contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom }}
         ListHeaderComponent={<View style={{ gap: 6, marginBottom: 6 }}>
-          <PageHead art={book.slug} title={kitab.title} sub={`${book.title} · الكتاب ${num(kitab.n)}`} palette={palette} />
+          <PageHead art={book.slug} title={book.title} sub={`الكتاب ${num(kitab.n)}`} palette={palette} />
           {kitab.opening && <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 40, textAlign: 'right' }}>{kitab.opening}</Text>}
+          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, lineHeight: 44, textAlign: 'right' }}>{kitab.title}</Text>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
             {`${num(headed)} ${headed > 10 ? 'بابًا' : headed > 2 ? 'أبواب' : headed === 2 ? 'بابان' : 'باب'}${kitab.from ? ` · الأحاديث ${num(kitab.from)}–${num(kitab.to)}` : ''}`}
           </Text>
