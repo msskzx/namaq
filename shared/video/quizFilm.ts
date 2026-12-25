@@ -2,6 +2,7 @@ import { num } from '../quran/arabicNumber';
 import { plainName } from '../quran/normalize';
 import { recited, ticks, type ChoiceQuestion } from '../quiz/choiceKinds';
 import { sourceEntries, type QuizSource } from '../quiz/sources';
+import { FILM_SAFE, FILM_TOP } from './filmHead';
 
 export type FilmWord = { text: string; quran?: true; muted?: true; marked?: true; br?: true };
 
@@ -16,15 +17,12 @@ export type QuizFilm = {
   tags?: string[];
   gap?: FilmGap;
   source: string[];
-  heading?: boolean;
 };
 
-export const FILM_FIT = { rowLetters: 34, pairLetters: 14, choices: 4, letterWidth: 0.38 };
+export const FILM_FIT = { rowLetters: 34, pairLetters: 12, choices: 4, letterWidth: 0.38 };
 
-export const QUIZ_SAFE = { left: 24, right: 333, top: 86, bottom: 560 };
-
-export const QUIZ_SIZES = { ask: 21, lone: 24, quran: 24, text: 22, smallest: 16, label: 20, labelSmallest: 14, ref: 16, rest: 'وغيرها',
-  askLine: 1.75, quranLine: 2, textLine: 1.9, pad: 14, chip: 48, row: 44, gap: 10, think: 30 };
+export const QUIZ_SIZES = { ask: 21, lone: 24, quran: 28, text: 22, smallest: 16, label: 21, labelSmallest: 14, ref: 15, rest: 'وغيرها',
+  askLine: 1.65, quranLine: 1.86, textLine: 1.8, rule: 10, row: 47, gap: 8, side: 14, foot: 30 };
 
 export const letters = (text: string) => plainName(text).replace(/\s+/g, '').length;
 
@@ -62,8 +60,6 @@ function blank(body: FilmWord[], box: boolean): FilmGap | undefined {
 }
 
 export const sourceNames = (sources: QuizSource[]) => [...new Set(sourceEntries(sources).flatMap(entry => entry.fit ?? [entry.line]))].filter(Boolean);
-
-const HEADED = new Set(['SURAH', 'HADITH_NARRATOR']);
 
 export type FilmRefusal = 'kind' | 'choices' | 'long';
 
@@ -108,7 +104,6 @@ function filmOrRefusal(question: ChoiceQuestion, title: string): QuizFilm | Film
     }),
     ...(gap && { gap }),
     source: sourceNames(question.sources ?? []),
-    ...(HEADED.has(question.family) && body.length && { heading: true }),
   };
   return fits(film) ? film : 'long';
 }
@@ -120,14 +115,13 @@ const lines = (words: FilmWord[], size: number, width: number) =>
 
 export function fits(film: QuizFilm) {
   const z = QUIZ_SIZES;
-  const width = QUIZ_SAFE.right - QUIZ_SAFE.left;
+  const width = FILM_SAFE.beside.right - FILM_SAFE.beside.left;
   const quran = film.body.length > 0 && film.body.every(word => word.quran || word.br);
   const ask = film.body.length ? z.ask : z.lone;
-  const count = film.choices.length;
-  const chips = film.order ? count * z.row + (count - 1) * z.gap : pairs(film) ? Math.ceil(count / 2) * (z.chip + z.gap) - z.gap : count * (z.row + z.gap) - z.gap;
-  const body = film.body.length ? lines(film.body, z.smallest, width - 2 * z.pad) * z.smallest * (quran ? z.quranLine : z.textLine) + 2 * z.pad + 2 * z.gap : 0;
-  const height = lines(film.ask, ask, width) * ask * z.askLine + body + chips + 4 * z.gap + z.think;
-  return height <= QUIZ_SAFE.bottom - QUIZ_SAFE.top;
+  const rows = !film.order && pairs(film) ? Math.ceil(film.choices.length / 2) : film.choices.length;
+  const body = film.body.length ? lines(film.body, z.smallest, width) * z.smallest * (quran ? z.quranLine : z.textLine) + 2 * z.rule : 0;
+  const height = lines(film.ask, ask, width) * ask * z.askLine + body + rows * (z.row + z.gap) + 2 * z.side + z.foot;
+  return height <= FILM_SAFE.bottom - FILM_TOP;
 }
 
 const judged = new WeakMap<ChoiceQuestion, boolean>();

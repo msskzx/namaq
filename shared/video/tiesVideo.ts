@@ -1,18 +1,20 @@
 import { TIES_PACE } from '../tiesPace';
-import { QUIZ_FRAME, QUIZ_POINTS } from './quizVideo';
+import { FILM_SAFE, FILM_TOP, HEAD, pictureScript, type FilmBand, type FilmHead, type HeadLook } from './filmHead';
+import { QUIZ_FRAME, QUIZ_POINTS } from './frame';
 import { QUIZ_SIZES } from './quizFilm';
 import { OUTRO, PAUSE, PROGRESS, READY, RECORD, VIDEO_TYPES } from './recorder';
 
 export type TiesLine = { pair: string; who: string; of: string; word: string; doubt: string; colour: string; dashed: boolean; along: number };
 export type TiesView = { k: number; x: number; y: number };
 export type TiesStep = { view: TiesView; place: Record<string, { x: number; y: number }>; enters: string[]; brings: string[]; lines: TiesLine[] };
-export type TiesBand = { left: number; right: number; top: number; bottom: number; beside?: { top: number; left: number; right: number } };
+export type TiesBand = FilmBand & { pictured?: true };
 export type TiesFilm = { band: TiesBand; names: Record<string, string>; steps: TiesStep[]; source: string[] };
-export type TiesLook = { paper: string; card: string; ink: string; muted: string; rule: string; ui: string; logo: string };
+export type TiesLook = HeadLook & { paper: string; pill: string; ink: string; muted: string; rule: string; ui: string; logo: string };
 
-export const TIES_SAFE: TiesBand = { left: 26, right: 379, top: 84, bottom: 592, beside: { top: 388, left: 67, right: 338 } };
+export const TIES_BARE: TiesBand = FILM_SAFE;
+export const TIES_SAFE: TiesBand = { ...FILM_SAFE, top: FILM_TOP, pictured: true };
 export const TIES_WHOLE: TiesBand = { left: 24, right: QUIZ_POINTS.width - 24, top: 24, bottom: QUIZ_POINTS.height - 24 };
-export const TIES_SIZES = { name: 18, nameLeast: 16, word: 16, ref: 14, pill: 42, pillSide: 13, widest: 150, line: 24, arrow: 9, arrowHalf: 5, foot: 34, largest: 1.5, least: 14 };
+export const TIES_SIZES = { name: 18, nameLeast: 16, word: 16, pill: 42, pillSide: 13, widest: 150, line: 24, arrow: 9, arrowHalf: 5, foot: 34, largest: 1.5, least: 14 };
 const HALVINGS = 8;
 const DROP = 8;
 
@@ -80,12 +82,14 @@ export function tiesTimeline(steps: readonly TiesStep[], speed = 1): { clocks: T
   return { clocks, end, total: end + TIES_HOLD.outro };
 }
 
-export function tiesVideoPage({ film, look, speed, types = VIDEO_TYPES }: { film: TiesFilm; look: TiesLook; speed: number; types?: string[] }) {
-  const data = { film, look, types, frame: QUIZ_FRAME, points: QUIZ_POINTS, safe: film.band, sizes: TIES_SIZES, pace: TIES_PACE, hold: TIES_HOLD, timeline: tiesTimeline(film.steps, speed), rest: QUIZ_SIZES.rest, speed };
-  return (fontFace = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+export function tiesVideoPage({ film, head, look, speed, types = VIDEO_TYPES }: { film: TiesFilm; head: FilmHead; look: TiesLook; speed: number; types?: string[] }) {
+  const data = { film, head, look, types, frame: QUIZ_FRAME, points: QUIZ_POINTS, safe: film.band, sizes: TIES_SIZES, pace: TIES_PACE, hold: TIES_HOLD, timeline: tiesTimeline(film.steps, speed), rest: QUIZ_SIZES.rest, speed };
+  return (fontFace = '', picture = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
 <body><canvas width="${QUIZ_FRAME.width}" height="${QUIZ_FRAME.height}"></canvas><script>
 var INPUT = ${JSON.stringify(data).replace(/</g, '\\u003c')};
+${pictureScript(picture)}
+${HEAD}
 ${READY}
 ${PROGRESS}
 ${RECORD}
@@ -97,7 +101,7 @@ ${PAUSE}
 
 const FILM = String.raw`
 var film = INPUT.film, look = INPUT.look, F = INPUT.frame, SAFE = INPUT.safe, Z = INPUT.sizes, M = INPUT.pace, H = INPUT.hold, T = INPUT.timeline;
-var K = F.width / INPUT.points.width, UI = look.ui, CX = (SAFE.left + SAFE.right) / 2, LOW = SAFE.beside || SAFE, W = LOW.right - LOW.left, FOOT = SAFE.bottom - Z.foot;
+var K = F.width / INPUT.points.width, UI = look.ui, LOW = SAFE.beside || SAFE, W = LOW.right - LOW.left - HEAD.icon - HEAD.iconGap, head = null;
 var canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
 var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
 var lerp = function (a, b, p) { return a + (b - a) * p; };
@@ -132,7 +136,7 @@ function build() {
   views = film.steps.map(function (step) { return step.view; });
   for (var n = film.source.length; n > 0; n--) {
     source = film.source.slice(0, n).join('، ') + (n < film.source.length ? '، ' + INPUT.rest : '');
-    if (wide(source, Z.ref) <= W) break;
+    if (wide(source, HEAD.source) <= W) break;
   }
 }
 
@@ -173,7 +177,7 @@ function drawPill(slug, at, shown, scale) {
   var pill = pills[slug];
   ctx.save(); ctx.translate(at.x, at.y); ctx.scale(scale, scale); ctx.globalAlpha = shown;
   ctx.beginPath(); ctx.roundRect(-pill.w / 2, -pill.h / 2, pill.w, pill.h, Z.pill / 2);
-  ctx.fillStyle = look.card; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = look.rule; ctx.stroke();
+  ctx.fillStyle = look.pill; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = look.rule; ctx.stroke();
   ctx.fillStyle = look.ink; ctx.font = pill.size + 'px ' + UI;
   pill.rows.forEach(function (row, i) { ctx.fillText(row, 0, (i - (pill.rows.length - 1) / 2) * Z.line + 1); });
   ctx.restore();
@@ -212,10 +216,11 @@ function draw(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = look.paper; ctx.fillRect(0, 0, F.width, F.height);
   var closing = glide(part(t, T.end, H.fade));
   if (closing < 1) {
+    if (SAFE.pictured) { drawPicture(ctx, head, K, look); }
     drawTies(t);
     ctx.setTransform(K, 0, 0, K, 0, 0);
     ctx.globalAlpha = part(t, T.clocks[T.clocks.length - 1].end - H.person / INPUT.speed, H.source);
-    ctx.font = Z.ref + 'px ' + UI; ctx.fillStyle = look.muted; ctx.fillText(source, CX, SAFE.bottom - Z.foot / 2 + 4);
+    drawSource(ctx, source, LOW, SAFE.bottom - Z.foot / 2 + 4, look);
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (closing > 0) outro(ctx, logo, { width: F.width, height: F.height, k: F.width / 390, alpha: closing, paper: look.paper, ink: look.ink, muted: look.muted, ui: UI });
@@ -231,7 +236,8 @@ function boxesAt(t) {
 
 var logo = new Image(); logo.src = look.logo;
 record(canvas, INPUT.types, draw, function (go) {
-  ready(logo, [UI], function () {
+  ready([logo, picture], [UI], function () {
+    head = layHead(ctx, INPUT.head, UI);
     build();
     window.filmed = { speed: INPUT.speed, safe: SAFE, source: source, steps: T.clocks.map(function (clock) { return boxesAt(clock.end - 1); }), words: film.steps.map(function (step) { return step.lines.map(function (line) { return wordsOf(line, step.place, line.along); }); }), scales: views.map(function (view) { return view.k; }) };
     draw(0); go(T.total);

@@ -194,7 +194,7 @@ test('a Sahih hadith told in a sira story is drawn with its speakers on its own 
 
 type FilmWord = { text: string; x: number; width: number; y: number; size: number };
 type Chip = { x: number; y: number; size: number };
-type Filmed = { speed: number; firstWord: number; titleLines: number; cast: string[]; words: string[]; drawn: FilmWord[]; cover: Chip[]; safe: { left: number; right: number; bottom: number }; top: number; smallest: number };
+type Filmed = { speed: number; firstWord: number; titleLines: number; cast: string[]; words: string[]; drawn: FilmWord[]; cover: Chip[]; safe: { left: number; right: number; bottom: number }; top: number; size: number };
 
 // A long story draws its share pictures in passing frames first, so the film is whichever frame holds its pages.
 async function filmFrame(page: Page) {
@@ -212,16 +212,16 @@ async function filmed(page: Page): Promise<Filmed> {
   const recorder = await filmFrame(page);
   return recorder.evaluate((): Filmed => {
     type Block = { kind: string; words: string[]; lead?: string[] };
-    const live = window as unknown as { INPUT: { speed: number; safe: Filmed['safe']; layout: { textTop: number; smallest: number }; film: { cast: { label: string }[]; blocks: Block[] } }; pages: { words: FilmWord[] }[]; wordAt: number[][]; cover: { chips: Record<string, Chip>; title: { lines: unknown[] } } };
-    return { speed: live.INPUT.speed, firstWord: live.wordAt[0][0], titleLines: live.cover.title.lines.length, cast: live.INPUT.film.cast.map(one => one.label), words: live.INPUT.film.blocks.flatMap(block => [...(block.lead ?? []), ...block.words]),
-      drawn: live.pages.flatMap(one => one.words), cover: Object.values(live.cover.chips), safe: live.INPUT.safe, top: live.INPUT.layout.textTop, smallest: live.INPUT.layout.smallest };
+    const live = window as unknown as { INPUT: { speed: number; safe: Filmed['safe']; layout: { size: number }; film: { cast: { label: string }[]; blocks: Block[] } }; pages: { words: FilmWord[] }[]; wordAt: number[][]; cover: { chips: Record<string, Chip> }; head: { lines: number }; L: { textTop: number } };
+    return { speed: live.INPUT.speed, firstWord: live.wordAt[0][0], titleLines: live.head.lines, cast: live.INPUT.film.cast.map(one => one.label), words: live.INPUT.film.blocks.flatMap(block => [...(block.lead ?? []), ...block.words]),
+      drawn: live.pages.flatMap(one => one.words), cover: Object.values(live.cover.chips), safe: live.INPUT.safe, top: live.L.textTop, size: live.INPUT.layout.size };
   });
 }
 
 function drawnWell(seen: Filmed) {
   expect(seen.drawn.map(word => word.text)).toEqual(seen.words);
   for (const word of seen.drawn) {
-    expect(word.size).toBeGreaterThanOrEqual(seen.smallest);
+    expect(word.size).toBe(seen.size);
     expect(word.x).toBeLessThanOrEqual(seen.safe.right + 0.5);
     expect(word.x - word.width).toBeGreaterThanOrEqual(seen.safe.left - 0.5);
     expect(word.y).toBeGreaterThanOrEqual(seen.top);
@@ -261,7 +261,7 @@ test('a hadith told with speakers shares as a video: every word once, inside the
 
 // Hudaybiyyah is the longest drawn story: twenty speakers on its cover and passages too long for one page, which carry on
 // to the next page rather than shrink below the smallest size (review of the video, 2026-12-21).
-test('the longest story films with its whole cast inside the frame and no word below the smallest size', async ({ page }) => {
+test('the longest story films with its whole cast inside the frame and every word at one size', async ({ page }) => {
   const story = (stories as AppStory[]).find(one => one.slug === 'treaty-of-hudaybiyyah')!;
   await open(page, `/story?slug=${story.slug}`);
   await page.getByRole('button', { name: `شارك ${story.name}` }).click();

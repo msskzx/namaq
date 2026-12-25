@@ -1,7 +1,7 @@
 import { factSources } from '@shared/tarajim';
 import { joinAll, type JoinOptions, type JoinStep } from '@shared/tarajimGraph';
 import { sourceNames } from '@shared/video/quizFilm';
-import { TIES_READABLE, TIES_SAFE, TIES_SIZES, TIES_WHOLE, tiesView, type TiesBand, type TiesFilm, type TiesStep } from '@shared/video/tiesVideo';
+import { TIES_BARE, TIES_READABLE, TIES_SAFE, TIES_SIZES, TIES_WHOLE, tiesView, type TiesBand, type TiesFilm, type TiesStep } from '@shared/video/tiesVideo';
 import { DOUBT, kindColor } from './tieColours';
 import { personName, PROPHET, tiesGraph } from './tarajim';
 import { draw, layout, NODE_H, type Drawing, type Spacing } from './tiesDrawing';
@@ -71,7 +71,7 @@ export function tiesFilm(asked: readonly string[], options: JoinOptions, palette
   if (order.length < 2) return { film: null, brought };
 
   const nodes = whole.nodes.filter(slug => !whole.apart.includes(slug));
-  for (const band of [TIES_SAFE, TIES_WHOLE]) {
+  for (const band of [TIES_SAFE, TIES_BARE, TIES_WHOLE]) {
     const width = band.right - band.left;
     const scale = (at: Spots) => Math.round(scaleOf(at, band) / SAME_SCALE);
     const viewed = (room: Spacing) => {

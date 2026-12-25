@@ -184,6 +184,7 @@ export function onPicture(palette: Palette, art: keyof typeof PICTURE_GROUND): P
   const made = pictured.get(palette) ?? new Map<string, Palette>();
   pictured.set(palette, made);
   const ground = PICTURE_GROUND[art][palette.scheme];
+  if (palette.paper === ground) return palette;
   const on = made.get(ground) ?? { ...palette, ...(palette.scheme === 'light' ? deeper(palette) : null), paper: ground, card: ground, paperDeep: blend(palette.ink, ground, GROUND_LIFT) };
   made.set(ground, on);
   return on;

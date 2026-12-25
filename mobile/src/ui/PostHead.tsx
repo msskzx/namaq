@@ -2,6 +2,7 @@ import { useContext, useId } from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { LucideProps } from 'lucide-react-native';
+import { PICTURE_JOIN } from '@shared/pictureJoin';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
 import { usePageWidth } from '@/ui/column';
@@ -14,8 +15,7 @@ const WORDS_SHARE = 0.45;
 const BESIDE_FROM = 360;
 export const UNDER_PICTURE = 6;
 
-const JOIN = 14;
-const JOIN_STEPS = [0, 0.1, 0.35, 0.65, 0.9, 1];
+const { height: JOIN, stops: JOIN_STEPS } = PICTURE_JOIN;
 
 function PictureBlend({ tone }: { tone: string }) {
   const id = `join${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;

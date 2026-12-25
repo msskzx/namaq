@@ -1,10 +1,17 @@
 import { Asset } from 'expo-asset';
+import { HEAD_ART, type HeadArt } from '@/ui/headArt';
 import { UI_FONT } from './theme';
 import { QURAN_FAMILY, QURAN_FONT_FILE } from '@/components/quran/text/quranFont';
 import { reportError } from '@shared/errors';
 
+const assetUrl = (module: number) => new URL(Asset.fromModule(module).uri, window.location.href).href;
+
+export async function headPicture(art: HeadArt) {
+  return assetUrl(HEAD_ART[art]);
+}
+
 export async function fontFace() {
-  const face = (family: string, module: number, weight = 'normal') => `@font-face{font-family:"${family}";font-weight:${weight};src:url("${new URL(Asset.fromModule(module).uri, window.location.href).href}") format("truetype");}`;
+  const face = (family: string, module: number, weight = 'normal') => `@font-face{font-family:"${family}";font-weight:${weight};src:url("${assetUrl(module)}") format("truetype");}`;
   return face(QURAN_FAMILY, QURAN_FONT_FILE) + face(UI_FONT, require('../../assets/fonts/Amiri-Regular.ttf'))
     + face(UI_FONT, require('../../assets/fonts/Amiri-Bold.ttf'), 'bold');
 }
