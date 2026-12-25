@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';

@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import { Text } from '@/ui/Text';

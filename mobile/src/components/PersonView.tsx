@@ -298,7 +298,7 @@ export function PersonHero({ person, palette, linked: asked, onOpen, headed = fa
     <SharedCard uncapped="short" palette={palette} pad={0} gap={0} clip bleed={onPage} source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
       saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}
       row={linked && person.fullName && <IconButton name="النسب" Icon={FEATURE_ICON.nasab} label={f ? 'شجرة نسبها، وقارنها بغيرها' : 'شجرة نسبه، وقارنه بغيره'} onPress={tree} />}>
-      <View style={{ paddingVertical: 14, paddingHorizontal: onPage ? PAGE_GUTTER : 14, gap: 10 }}>
+      <View style={{ paddingTop: onPage ? 0 : 14, paddingBottom: 14, paddingHorizontal: onPage ? PAGE_GUTTER : 14, gap: 10 }}>
         {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ترجمة ${sentenceName(person)}`} style={{ gap: 10 }}>
           <PersonNames person={person} palette={palette} headed={headed} />
           {kunya && <Text style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`كنيت${suffixOf(person)} `}</Text>{kunya}</Text>}
