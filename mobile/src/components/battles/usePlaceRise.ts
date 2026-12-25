@@ -36,9 +36,11 @@ export function usePlaceRise({ picked, travel, peek, onPutAway }: { picked: stri
   const timed = (timing: typeof RISE) => (reduced ? { ...timing, duration: 0 } : timing);
   const [zoomIn, zoomOut, risen, fallen, away] = [ZOOM_IN, ZOOM_OUT, RISE, FALL, HIDE].map(timed);
   useOnChange([picked, peek > 0], () => {
-    rise.set(0);
-    zoomed.set(0);
-    up.set(withTiming(picked && peek > 0 ? 1 : 0, picked ? risen : away));
+    const open = stage === 'open';
+    rise.set(open ? 1 : 0);
+    zoomed.set(open ? 1 : 0);
+    if (stage === 'moving') setStage('peek');
+    if (open) up.set(1); else up.set(withTiming(picked && peek > 0 ? 1 : 0, picked ? risen : away));
   });
   const toPage = () => {
     'worklet';
@@ -62,7 +64,8 @@ export function usePlaceRise({ picked, travel, peek, onPutAway }: { picked: stri
     zoomed.set(withTiming(1, zoomIn, done => { if (done) toPage(); }));
   };
   const lower = () => {
-    if (stage !== 'open') return;
+    if (stage === 'peek') return;
+    cancelAnimation(zoomed);
     list.current?.scrollTo({ y: 0, animated: !reduced });
     setStage('moving');
     toPeek();
@@ -96,11 +99,14 @@ export function usePlaceRise({ picked, travel, peek, onPutAway }: { picked: stri
     .failOffsetX([-STEP, STEP])
     .onStart(() => {
       pulling.set(scrolled.get() <= 0);
-      if (pulling.get()) zoomed.set(0);
+      if (!pulling.get()) return;
+      cancelAnimation(rise);
+      from.set(rise.get());
+      zoomed.set(0);
     })
     .onUpdate(({ translationY }) => {
       if (!pulling.get()) return;
-      rise.set(Math.min(1, Math.max(0, 1 - translationY / travel)));
+      rise.set(Math.min(1, Math.max(0, from.get() - translationY / travel)));
       scrollTo(list, 0, 0, false);
     })
     .onEnd(({ velocityY }) => {

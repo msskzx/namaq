@@ -90,6 +90,11 @@ test('a place rises from the map into its page by a tap or a pull, and goes back
   await page.waitForTimeout(600);
   await pull((await peek.boundingBox())!.y + 40, -350);
   await expect(toMap).toBeVisible();
+  // Review of PR 2000: back from a page opened here, this page had dropped to its peek with no way back on the screen.
+  await page.getByRole('button', { name: /غزوة خيبر/ }).or(page.getByRole('link', { name: /غزوة خيبر/ })).first().click();
+  await expect(page).toHaveURL(/\/battle\?slug=khaybar/);
+  await page.goBack();
+  await expect(toMap).toBeInViewport();
   await pull(500, 350);
   await expect(peek).toBeVisible();
   await expect(kinds).toBeInViewport();

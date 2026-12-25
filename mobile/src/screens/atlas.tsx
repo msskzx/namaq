@@ -6,7 +6,7 @@ import { useIsFocused, useLocalSearchParams, usePreventZoomTransitionDismissal }
 import { atlasStops, atStop, battlesAt, stopBattles, rulerMarks, screenBox, stopPins, type AtlasStop } from '@shared/battles/atlas';
 import { battleKind, kindBesideName, yearTitle } from '@shared/battles/timeline';
 import { courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
-import { centreView, frameView, homeView, squeezeOf, worldOf, zoomApart, type LonLat } from '@shared/battles/map';
+import { centreView, homeView, squeezeOf, worldOf, zoomApart, type LonLat } from '@shared/battles/map';
 import { knownPlaces, placesOfKind, searchPlaces, type MapChoice } from '@shared/mapPlaces';
 import { yearPlaceSources } from '@shared/drawingCards';
 import { num } from '@shared/quran/arabicNumber';
@@ -25,6 +25,7 @@ import ZoomPan from '@/ui/ZoomPan';
 import IconButton from '@/ui/IconButton';
 import { Layers } from 'lucide-react-native';
 import { coverCamera, type Camera } from '@/lib/camera';
+import { headCamera } from '@/lib/placeRise';
 import { CutWindow } from '@/ui/FadeCut';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
 import Animated from 'react-native-reanimated';
@@ -42,8 +43,8 @@ import { PAGE_GUTTER, usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, openBattle } from '@/lib/ways';
 import { BATTLES, placeOf, placeSlugOf, placeTies } from '@shared/history';
-import { FEED_MAP_ASPECT, MapFrame, placeBox, Relief } from '@/components/battles/BattleMap';
-import MapMarks, { nearCities, placeMarks, useNearCities, type MapPlace } from '@/components/battles/MapMarks';
+import { FEED_MAP_ASPECT, MapFrame, Relief } from '@/components/battles/BattleMap';
+import MapMarks, { placeMarks, useNearCities, type MapPlace } from '@/components/battles/MapMarks';
 import YearRuler, { stopTitle } from '@/components/battles/YearRuler';
 import { ArmyNumbers, isBigBattle } from '@/components/battles/BattleTimeline';
 import { BattleKindIcon, KindLegend } from '@/components/battles/KindIcon';
@@ -212,9 +213,10 @@ export default function AtlasScreen() {
   const goHome = () => { setTarget(undefined); setView(undefined); setHomeTurn(turn => turn + 1); };
   const goNear = (places: LonLat[]) => { setTarget({ at: places, from: view?.s ?? 0 }); setHomeTurn(turn => turn + 1); };
   const sheetAt = sheetPlace?.at;
-  const pageView = useMemo(() => (world && sheetAt
-    ? coverCamera(frameView(world, placeBox([sheetAt, ...nearCities([{ name: rise.name ?? '', at: sheetAt }]).map(city => city.at)], FEED_MAP_ASPECT), mapW, pageTop), world, { width: mapW, height: size.height }, MOST_ZOOM)
-    : undefined), [world, sheetAt, rise.name, mapW, pageTop, size.height]);
+  const headScale = Math.max(aimed?.s ?? 0, view?.s ?? 0);
+  const pageView = useMemo(() => (world && sheetAt && headScale
+    ? headCamera(world, sheetAt, Math.min(MOST_ZOOM, headScale), { width: mapW, height: size.height }, { top: pageTop, bottom: head })
+    : undefined), [world, sheetAt, headScale, mapW, size.height, pageTop, head]);
   const battles = useMemo(() => (stop ? stopBattles(BATTLES, stop) : []), [stop]);
   const current = wide || !byBattles ? undefined : battles[Math.min(at, battles.length - 1)];
   const unplaced = !!stop && stop !== 'undated' && battles.every(battle => !battle.place);
@@ -286,7 +288,7 @@ export default function AtlasScreen() {
     else if (there) findPlaces([there.place!.name]);
     else if (to !== undefined) pickStop(to);
   });
-  useBackButton(searching ? closeList : pageOpen ? rise.lower : back);
+  useBackButton(searching ? closeList : risen && rise.stage !== 'peek' ? rise.lower : back);
   const cards = crowd.length > 0 || (byBattles && battles.length > 0);
   const topSlide = useSlideAway(barsAway, 'top', panelEnd + GAP);
   const cardSlide = useSlideAway(barsAway || !cards, 'bottom', CARDS + tabBar);
@@ -345,7 +347,7 @@ export default function AtlasScreen() {
   );
   const near = useNearCities(pins);
   const cities = choice ? near : NONE;
-  const labelRoom = pageOpen ? { top: pageTop, bottom: head } : bare ? { top: insets.top + 52, bottom: size.height - insets.bottom } : risen ? { top: band.top, bottom: size.height - peek } : band;
+  const labelRoom = pageOpen ? { top: pageTop, bottom: head } : bare ? { top: insets.top + 52, bottom: size.height - insets.bottom } : risen ? { top: band.top, bottom: size.height - peek } : cards || wide ? band : { top: band.top, bottom: size.height - tabBar - PIN_ROOM };
   const settled = pageOpen && pageView ? pageView : view ?? home;
   const mapMarks = useMemo(() => (world && settled ? placeMarks({ places: pins, cities, world, view: settled, width: mapW, height: size.height, room: labelRoom, dots: !choice }) : []),
     [world, settled, pins, cities, choice, mapW, size.height, labelRoom.top, labelRoom.bottom]); // eslint-disable-line react-hooks/exhaustive-deps

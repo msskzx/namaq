@@ -126,12 +126,6 @@ export function homeView(world: MapWorld, frame: Box): MapView {
   return { s: 1, x: -x, y: -y };
 }
 
-export function frameView(world: MapWorld, frame: Box, width: number, top: number): MapView {
-  const [left, north] = world.at([frame[0], frame[3]]);
-  const s = width / (world.at([frame[2], frame[1]])[0] - left);
-  return { s, x: -left * s, y: top - north * s };
-}
-
 export function centreView(world: MapWorld, places: readonly LonLat[], s: number, [x, y]: readonly [number, number]): MapView {
   const points = places.map(world.at);
   const middle = (axis: 0 | 1) => (Math.min(...points.map(point => point[axis])) + Math.max(...points.map(point => point[axis]))) / 2;

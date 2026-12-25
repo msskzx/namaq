@@ -38,13 +38,13 @@ type Mark = {
   world: [number, number]; screen: [number, number]; label: PlacedLabel | null;
 };
 
-export function nearCities(places: readonly MapPlace[]) {
-  const near = (city: { at: LonLat }) => places.some(place => Math.hypot(place.at[0] - city.at[0], place.at[1] - city.at[1]) < NEAR);
-  const pinned = (city: { name: string }) => places.some(place => place.name === city.name && place.look !== 'quiet');
-  return LANDMARKS.map(key => PLACES[key]).filter(city => !pinned(city) && near(city));
+export function useNearCities(places: readonly MapPlace[]) {
+  return useMemo(() => {
+    const near = (city: { at: LonLat }) => places.some(place => Math.hypot(place.at[0] - city.at[0], place.at[1] - city.at[1]) < NEAR);
+    const pinned = (city: { name: string }) => places.some(place => place.name === city.name && place.look !== 'quiet');
+    return LANDMARKS.map(key => PLACES[key]).filter(city => !pinned(city) && near(city));
+  }, [places]);
 }
-
-export const useNearCities = (places: readonly MapPlace[]) => useMemo(() => nearCities(places), [places]);
 
 export function placeMarks({ places, cities, world, view, width, height, room, dots = false }: {
   dots?: boolean; places: readonly MapPlace[]; cities: readonly { name: string; at: LonLat }[]; world: MapWorld; view: MapView;
