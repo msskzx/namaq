@@ -2,7 +2,7 @@ import { PROPHET_VEIL } from '@/lib/palette';
 import { sceneName, type ToldScene } from '@shared/quran/prophets/told';
 
 type Picture = { file: number; focus: number; tone: string };
-type Pictures = { cover?: string; plainFrom?: string; plain: Picture; scenes: Record<string, Picture> };
+type Pictures = { cover?: string; plainAt?: string[]; plain: Picture; scenes: Record<string, Picture> };
 
 // see docs/plans/prophet-stories.md
 export const PROPHET_PICTURES: Record<string, Pictures> = {
@@ -56,6 +56,7 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
   },
   adam: {
     cover: '15:28',
+    plainAt: ['2:31', '2:33', '2:35', '20:120', '7:22', '7:23'],
     plain: { file: require('../../../assets/prophets/adam-plain.webp'), focus: 0.5, tone: PROPHET_VEIL.adam.plain },
     scenes: {
       '2:30': { file: require('../../../assets/prophets/adam-2-30.webp'), focus: 0.57, tone: PROPHET_VEIL.adam['2:30'] },
@@ -129,6 +130,7 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
   },
   ibrahim: {
     cover: '6:76',
+    plainAt: ['19:42', '19:47', '11:69', '11:71'],
     plain: { file: require('../../../assets/prophets/ibrahim-plain.webp'), focus: 0.5, tone: PROPHET_VEIL.ibrahim.plain },
     scenes: {
       '6:76': { file: require('../../../assets/prophets/ibrahim-6-76.webp'), focus: 0.55, tone: PROPHET_VEIL.ibrahim['6:76'] },
@@ -166,6 +168,7 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
   },
   musa: {
     cover: '26:63',
+    plainAt: ['7:133', '7:137', '7:142', '7:155', '7:157', '2:67', '2:73', '33:69'],
     plain: { file: require('../../../assets/prophets/musa-plain.webp'), focus: 0.5, tone: PROPHET_VEIL.musa.plain },
     scenes: {
       '28:7': { file: require('../../../assets/prophets/musa-28-7.webp'), focus: 0.7, tone: PROPHET_VEIL.musa['28:7'] },
@@ -211,6 +214,7 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
   },
   sulayman: {
     cover: '27:44',
+    plainAt: ['27:25'],
     plain: { file: require('../../../assets/prophets/sulayman-plain.webp'), focus: 0.5, tone: PROPHET_VEIL.sulayman.plain },
     scenes: {
       '27:17': { file: require('../../../assets/prophets/sulayman-27-17.webp'), focus: 0.75, tone: PROPHET_VEIL.sulayman['27:17'] },
@@ -226,7 +230,7 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
   },
   isa: {
     cover: '19:24',
-    plainFrom: '4:157-9',
+    plainAt: ['5:116', '5:110', '3:52', '61:6', '5:114', '4:157-9', '4:159'],
     plain: { file: require('../../../assets/prophets/isa-plain.webp'), focus: 0.5, tone: PROPHET_VEIL.isa.plain },
     scenes: {
       '3:37': { file: require('../../../assets/prophets/isa-3-37.webp'), focus: 0.74, tone: PROPHET_VEIL.isa['3:37'] },
@@ -240,8 +244,8 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
 export const scenePicture = (slug: string, scene: ToldScene): Picture => PROPHET_PICTURES[slug].scenes[sceneName(scene)] ?? PROPHET_PICTURES[slug].plain;
 
 export function filmPicture(slug: string, scenes: ToldScene[], at: number): { picture: Picture; faint: boolean } {
-  const { cover, plain, plainFrom, scenes: drawn } = PROPHET_PICTURES[slug];
-  if (scenes.slice(0, at + 1).some(scene => sceneName(scene) === plainFrom)) return { picture: plain, faint: false };
+  const { cover, plain, plainAt, scenes: drawn } = PROPHET_PICTURES[slug];
+  if (plainAt?.includes(sceneName(scenes[at]))) return { picture: plain, faint: false };
   const last = scenes.slice(0, at + 1).findLast(scene => drawn[sceneName(scene)]);
   const picture = last ? drawn[sceneName(last)] : cover ? drawn[cover] : plain;
   return { picture, faint: at > 0 && last !== scenes[at] && picture.file !== plain.file };
