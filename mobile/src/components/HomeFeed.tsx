@@ -98,7 +98,7 @@ import { PLACES } from '@shared/battles/places';
 import { atlasPins, layerOf } from '@shared/battles/atlas';
 import { battleOf } from '@/lib/battles';
 import { DrawnReport } from './HadithScene';
-import HadithPlays, { FeedWindowContext, useHadithPlays } from './HadithPlays';
+import HadithPlays, { FeedWindowContext, FilmPlace, useHadithPlays } from './HadithPlays';
 import IsnadText from '@/ui/IsnadText';
 import { forPhone, nowQuiz } from '@/lib/later';
 import { treeList, surahNames as shortNames } from '@/lib/branches';
@@ -920,7 +920,7 @@ function HadithScenePost({ id, palette: base }: { id: string; palette: Palette }
     <Post palette={palette} way={way} picture={{ head, body: drawing }} press={{ onPress: open, hint: `يفتح الحديث في ${unit.book}` }} head={head}
       open={<OpenButton label={`افتح الحديث في ${unit.book}`} onPress={open} palette={palette} />}
       source={sourcesOf(sceneSources(unit))}>
-      {plays ? <HadithPlays told={found} title={unit.bab || unit.book} source={unit.book} open={{ label: `افتح الحديث في ${unit.book}`, onPress: open }} palette={palette} /> : drawing}
+      {plays ? <HadithPlays told={found} title={unit.bab || unit.book} source={unit.book} open={{ label: `افتح الحديث في ${unit.book}`, onPress: open }} palette={palette} /> : way ? <FilmPlace palette={palette}>{drawing}</FilmPlace> : drawing}
     </Post>
   );
 }
@@ -1318,19 +1318,21 @@ function SiraPost({ id, palette: base }: { id: string; palette: Palette }) {
       source={reportSource(report, drawn)}>
       {openIt => (plays && drawn
         ? <HadithPlays told={report} title={story.name} source={report.cite} open={{ label: `افتح ${story.name}`, onPress: openIt }} palette={palette} />
-        : <SiraBody story={story} palette={palette} onOpen={openIt} />)}
+        : way && drawn
+          ? <FilmPlace palette={palette}><SiraBody story={story} palette={palette} hero={false} onOpen={openIt} /></FilmPlace>
+          : <SiraBody story={story} palette={palette} onOpen={openIt} />)}
     </Post>
   );
 }
 
-export function SiraBody({ story, palette, inset = 14, onOpen }: { story: AppStory; palette: Palette; inset?: number; onOpen?: () => void }) {
+export function SiraBody({ story, palette, inset = 14, hero = true, onOpen }: { story: AppStory; palette: Palette; inset?: number; hero?: boolean; onOpen?: () => void }) {
   const report = story.reports[0];
   if (!report) return null;
   const drawn = drawnReport(report);
   const words = drawn ? <ReportScene report={report} palette={palette} selectable={!onOpen} /> : <Report report={report} palette={palette} plain selectable={!onOpen} />;
   return (
     <>
-      <StoryHero slug={story.slug} palette={palette} />
+      {hero && <StoryHero slug={story.slug} palette={palette} />}
       <View style={{ paddingHorizontal: inset, paddingVertical: 12, gap: 12 }}>
         {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ${story.name}`}>{words}</OpenPart> : words}
         {story.ayat.map(ayat => <StoryAyat key={ayat.from} ayat={ayat} palette={palette} folded />)}
