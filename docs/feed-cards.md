@@ -214,6 +214,7 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   one tall picture.
 - On home a card is one colour from its picture down to the next picture, with no frame (owner, 2026-12-24). The pairs of
   colours are `PICTURE_GROUND` in `mobile/src/lib/palette.ts`, and `usePictured` gives a card its palette.
+  In dark the colour is darker than the page, so the words stand out and the picture carries the colour (owner, 2026-12-25).
   «تابع القراءة» shows three lines from the page where you stopped.
 - The chips over the feed: «لك» and each interest picked; a tap shows that interest's cards alone.
 - The website has the same picker (first open, settings, the chip row and its pencil, `src/components/homepage/Interests.tsx`);
