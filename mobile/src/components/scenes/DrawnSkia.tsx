@@ -8,6 +8,7 @@ import type { Shot } from '@shared/scenes/live';
 import { HEIGHT, lerp, WIDTH } from '@shared/scenes/live/pen';
 import { useAppActive } from '@/lib/hooks/useAppActive';
 import { useFrames } from '@/lib/hooks/useFrames';
+import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useSceneSheet } from '@/lib/hooks/useSceneSheet';
 import { drawnPen, grainOver, overWhole } from './drawnPen';
 import type { SceneAssets } from './drawn/assets';
@@ -23,8 +24,8 @@ function Sheet({ pack, name, onChange }: { pack: Pack; name: string; onChange: (
   return null;
 }
 
-export default function DrawnSkia({ assets, shots, at, page, width, height, brush, still }: { assets: SceneAssets; shots: readonly Shot[]; at: SharedValue<number>; page: number;
-  width: number; height: number; brush: Brush; still: boolean }) {
+export default function DrawnSkia({ assets, shots, at, page, width, height, brush, still, onDrawn }: { assets: SceneAssets; shots: readonly Shot[]; at: SharedValue<number>; page: number;
+  width: number; height: number; brush: Brush; still: boolean; onDrawn: () => void }) {
   const focused = useIsFocused();
   const active = useAppActive();
   const { grown, wind, held } = brush;
@@ -37,6 +38,8 @@ export default function DrawnSkia({ assets, shots, at, page, width, height, brus
   }), []);
   const grainy = PAPER in assets.sheets.places;
   const wanted = [...new Set([...(grainy ? [PAPER] : []), ...shots.slice(Math.max(0, page - 1), page + 2).flatMap(shot => shot.sheets)])];
+  const ready = [...(grainy ? [PAPER] : []), ...shots[page].sheets].every(name => sheets[name]);
+  useOnChange([ready], () => { if (ready) onDrawn(); });
   const lengths = shots.map(shot => shot.length);
   useFrames(now => {
     'worklet';

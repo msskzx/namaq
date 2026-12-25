@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue, withDelay, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -18,7 +18,7 @@ import OpenButton from '@/ui/OpenButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { readAyah } from '@/lib/openReader';
-import { goTo as openPage, openScene } from '@/lib/ways';
+import { openScene } from '@/lib/ways';
 import { CopyWords } from '@/ui/copySlot';
 import { CopyPlace } from '@/components/quran/text/CopyAyat';
 import { CopyRefs } from '@/ui/CardShare';
@@ -35,6 +35,8 @@ import { ambience, LOOK, NIGHT_STEP } from './scenes/seaShots';
 import { useAmbience } from '@/lib/hooks/useAmbience';
 import { sceneSounds } from '@/lib/settings';
 import SoundButton from './scenes/SoundButton';
+import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
+import SceneCover from './scenes/SceneCover';
 import SceneWay from './scenes/SceneWay';
 import { DARK_SEA_LINKS } from '@shared/scenes/links';
 import SeaCover, { useSceneWords } from './scenes/SeaCover';
@@ -218,6 +220,7 @@ export default function DarkSea() {
 
   const name = darkSeaName();
   const jump = (k: number) => ref.current?.scrollTo({ y: k * height, animated: !reduced });
+  const leave = useSceneLeave();
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: SEA_ART.black }} accessibilityLabel={`${name}: ${PAGES[page].name}`}>
@@ -237,7 +240,7 @@ export default function DarkSea() {
         </Animated.ScrollView>
         {filming ? null : <>
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : openPage('/scenes'))} />
+            <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />
             <View style={{ flex: 1 }} />
             <SceneWay links={DARK_SEA_LINKS} />
             <SoundButton of="الريح والموج" />
@@ -256,9 +259,10 @@ export function DarkSeaCard({ palette, onPress, bleed = false }: { palette: Pale
   const inside = useInsideCard();
   const title = useSceneWords('sea');
   const cover = <SeaCover place={darkSeaName()} watch={!!onPress} />;
+  const shown = <SceneCover id={DARK_SEA_KEY} opens={!!onPress} picture={{ drawing: cover, ground: SEA_ART.black }}>{cover}</SceneCover>;
   const body = (
     <View style={{ gap: 10 }}>
-      {bleed && inside ? cover : <Card palette={palette} pad={0} clip bleed={bleed}>{cover}</Card>}
+      {bleed && inside ? shown : <Card palette={palette} pad={0} clip bleed={bleed}>{shown}</Card>}
       <View style={{ gap: 4, paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
         <CopyPlace keys={[DARK_SEA_KEY]} />
         <AyahFlow menu={DARK_SEA_KEY} color={palette.ink}>{title.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}</AyahFlow>

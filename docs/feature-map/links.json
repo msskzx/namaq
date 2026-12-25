@@ -79,7 +79,7 @@
  },
  {
   "file": "mobile/src/components/AppShell.tsx",
-  "line": 28,
+  "line": 29,
   "owner": "AppShell",
   "key": null,
   "label": null,
@@ -326,10 +326,10 @@
  },
  {
   "file": "mobile/src/components/CaliphScene.tsx",
-  "line": 111,
+  "line": 99,
   "owner": "CaliphScene",
-  "key": "onPress",
-  "label": "رجوع",
+  "key": "leave",
+  "label": null,
   "how": "goTo",
   "route": "/scenes",
   "opens": "المشاهد",
@@ -361,10 +361,10 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 240,
+  "line": 223,
   "owner": "DarkSea",
-  "key": "onPress",
-  "label": "رجوع",
+  "key": "leave",
+  "label": null,
   "how": "goTo",
   "route": "/scenes",
   "opens": "المشاهد",
@@ -374,7 +374,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 283,
+  "line": 287,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -388,7 +388,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 284,
+  "line": 288,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -402,10 +402,10 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 169,
+  "line": 146,
   "owner": "DrawnScene",
-  "key": "onPress",
-  "label": "رجوع",
+  "key": "leave",
+  "label": null,
   "how": "goTo",
   "route": "/scenes",
   "opens": "المشاهد",
@@ -415,7 +415,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 217,
+  "line": 222,
   "owner": "DrawnActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3412,10 +3412,10 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 189,
+  "line": 160,
   "owner": "RahmanScene",
-  "key": "onPress",
-  "label": "رجوع",
+  "key": "leave",
+  "label": null,
   "how": "goTo",
   "route": "/scenes",
   "opens": "المشاهد",
@@ -3425,7 +3425,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 255,
+  "line": 259,
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -4120,10 +4120,10 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 304,
+  "line": 294,
   "owner": "UmarScene",
-  "key": "onPress",
-  "label": "رجوع",
+  "key": "leave",
+  "label": null,
   "how": "goTo",
   "route": "/scenes",
   "opens": "المشاهد",
@@ -4714,6 +4714,19 @@
   "opens": "الكتاب",
   "on": [
    "المناقب"
+  ]
+ },
+ {
+  "file": "mobile/src/lib/hooks/useSceneLeave.ts",
+  "line": 11,
+  "owner": "useSceneLeave",
+  "key": "leave",
+  "label": null,
+  "how": "goTo",
+  "route": "/scenes",
+  "opens": "المشاهد",
+  "on": [
+   "المشهد"
   ]
  },
  {
