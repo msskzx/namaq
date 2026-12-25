@@ -26,14 +26,15 @@ export function cardLook(palette: Palette, { nested, bleed, frameless = false, o
     ...padding, ...(clip ? { overflow: 'hidden' as const } : null),
   };
   const said = picked || dashed || faded || spine || !!outline;
-  if (open && !bleed && !said) return { gap, paddingVertical: padTop, ...(clip ? { overflow: 'hidden' as const } : null) };
+  const padSide = typeof pad === 'number' ? pad : pad[1];
+  if (open && !bleed && !said) return { gap, paddingVertical: padTop, ...(padSide ? null : { marginHorizontal: -PAGE_GUTTER }), ...(clip ? { overflow: 'hidden' as const } : null) };
   const bare = frameless || (open && !said);
   const edge = frameless ? palette.card : palette.rule;
   if (bleed) return {
     marginHorizontal: -PAGE_GUTTER, borderTopWidth: bare ? 0 : 1, borderBottomWidth: bare ? 0 : 1, borderColor: palette.rule,
     backgroundColor: faded ? palette.paperDeep : palette.card, gap,
     ...(faded || dashed ? { borderStyle: 'dashed' as const } : null),
-    paddingVertical: padTop, paddingHorizontal: (typeof pad === 'number' ? pad : pad[1]) > 0 ? PAGE_GUTTER : 0,
+    paddingVertical: padTop, paddingHorizontal: padSide > 0 ? PAGE_GUTTER : 0,
     ...(clip ? { overflow: 'hidden' as const } : null),
   };
   return {
