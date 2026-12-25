@@ -40,6 +40,10 @@ import { ghaythShots } from './ghayth';
 import { riverShots } from './river';
 import { sabeelShots } from './sabeel';
 import { salmanShots } from './salman';
+import { jiwarShots } from './jiwar';
+import { sarghShots } from './sargh';
+import { hayaShots } from './haya';
+import { tasbihShots } from './tasbih';
 
 export { TINTS } from './pen';
 export { waqiahFrames } from './waqiah';
@@ -82,6 +86,10 @@ export * as ghayth from './ghayth';
 export * as river from './river';
 export * as sabeel from './sabeel';
 export * as salman from './salman';
+export * as jiwar from './jiwar';
+export * as sargh from './sargh';
+export * as haya from './haya';
+export * as tasbih from './tasbih';
 
 export type { Shot } from './shots';
 export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
@@ -101,6 +109,10 @@ export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
   river: riverShots,
   sabeel: sabeelShots,
   salman: salmanShots,
+  jiwar: jiwarShots,
+  sargh: sarghShots,
+  haya: hayaShots,
+  tasbih: tasbihShots,
   waqiah: waqiahShots.map((shot, i) => ({ ...shot, picture: i, begin: 0 })),
   qaf: qafShots,
   qamar: qamarShots,
