@@ -31,6 +31,8 @@ export function referencesOf(keys: string[], range = false): Reference[] {
 
 export const shownBookmarks = (items: Bookmark[]) => items.filter(item => bookmarkKind(item) !== 'tree' || !!keysOfTree(item.id));
 
+const shownCompareCard = (item: Bookmark, lead: number, other: number) => cardsFor(lead, other).find(card => savedAs(card.id, [item]).length);
+
 export function savedCard(item: Bookmark): SavedCard {
   const kind = bookmarkKind(item);
   if (kind === 'card') return { id: item.id, text: item.text, kind, references: [], open: null };
@@ -44,7 +46,7 @@ export function savedCard(item: Bookmark): SavedCard {
     const surahs = keys.map(key => split(key)[0]);
     const other = surahs.find(surah => surah !== surahs[0]) ?? surahs[0];
     const words = keys.length ? ayahOf(keys[0])?.words.slice(0, 6).join(' ') : undefined;
-    return { id: item.id, text: words ? `${words} …` : item.text, kind, references: referencesOf(keys, /\d-\d/.test(item.id)), open: surahs.length ? { tab: 'compare', lead: surahs[0], other, ayat: keys } : null };
+    return { id: item.id, text: words ? `${words} …` : item.text, kind, references: referencesOf(keys, /\d-\d/.test(item.id)), open: surahs.length && shownCompareCard(item, surahs[0], other) ? { tab: 'compare', lead: surahs[0], other, ayat: keys } : null };
   }
   const tree = treeOf(item.id);
   const keys = tree?.keys;
@@ -80,11 +82,12 @@ export function cardWays(item: Bookmark): CardWay[] {
     if (!keys.length) return [];
     const surahs = keys.map(key => split(key)[0]);
     const other = surahs.find(surah => surah !== surahs[0]) ?? surahs[0];
-    const group = cardsFor(surahs[0], other).find(card => savedAs(card.id, [item]).length)?.group;
+    const shown = shownCompareCard(item, surahs[0], other);
+    const group = shown?.group;
     return [
       { to: 'mushaf', at: inMushafOrder(keys)[0] },
       ...(group ? (['tree', 'matrix'] as const).map(to => ({ to, open: null, tree: group })) : []),
-      { to: 'compare', targets: [{ lead: surahs[0], other, ayat: [split(keys[0])[1], split(keys[keys.length - 1])[1]] }] },
+      ...(shown ? [{ to: 'compare' as const, targets: [{ lead: surahs[0], other, ayat: [split(keys[0])[1], split(keys[keys.length - 1])[1]] as [number, number] }] }] : []),
     ];
   }
   const keys = keysOfTree(item.id);
