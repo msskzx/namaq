@@ -7,6 +7,7 @@ import { sahihName } from '@shared/sahih';
 import { kirmaniLines, rahmanHadithWords, rahmanMarks, sadiOpeningWords } from '@shared/quran/scenes/rahmanText';
 import type { Passage } from '@shared/bookText';
 import Preserved from '@/ui/Preserved';
+import { CopyWords } from '@/ui/copySlot';
 import {
   BASMALA_AYAH, MERCY_KEPT, MERCY_PARTS, NO_BASMALA, TIKRAR_RUNS, kirmaniOn, tikrarWords, SCENE_HADITH_BY_ID, basmalasBySurah, surahBars, hadithNumbers, placeCount, rahmanPlaces,
   sceneHadithNumbers, type RahmanBlock,
@@ -94,7 +95,7 @@ function NamedText({ words, lit, before, open = '', close = '' }: { words: Passa
   before?: Passage; open?: string; close?: string }) {
   return (
     <Text style={{ color: paper.ink, fontSize: TEXT_SIZE, lineHeight: TEXT_SIZE * 1.85, textAlign: 'right', writingDirection: 'rtl' }}>
-      {before ? <Text style={{ color: paper.muted }}><Preserved passage={before} quran={paper.muted} selectable={false} />{' '}</Text> : null}
+      {before ? <Text style={{ color: paper.muted }}><Preserved passage={before} quran={paper.muted} selectable={false} /><CopyWords> </CopyWords>{' '}</Text> : null}
       {open}
       <Preserved passage={words} quran={paper.ink} selectable={false} marks={{ runs: rahmanMarks(lit), looks: LOOKS }} />
       {close}

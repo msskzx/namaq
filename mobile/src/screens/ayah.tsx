@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Bookmark, BookOpenText, EyeOff, Lightbulb, LightbulbOff, NotebookPen, ScrollText, Send, TableOfContents } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
+import { CopyWords } from '@/ui/copySlot';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
@@ -247,7 +248,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
         const hadith = ref && reportHadith(ref);
         return (
           <Part {...common} Icon={ScrollText} title="فيمن نزلت" sub={section.story.name} label={`افتح ${section.story.name}`} open={openTold} source={source} saves={saves}>
-            {ref ? <OpenPart onPress={openTold} hint={`يفتح ${section.story.name}`}><Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`«${ref.text}»`}</Text></OpenPart> : null}
+            {ref ? <OpenPart onPress={openTold} hint={`يفتح ${section.story.name}`}><Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`«${ref.text}»`}</Text><CopyWords>{`«${ref.text}»`}</CopyWords></OpenPart> : null}
             {hadith ? <Button variant="plain" Icon={FEATURE_ICON.hadith} label={ref.cite} onPress={() => openSahih(hadith.book, hadith.n)} /> : null}
             <People people={told.about ? [told.about] : section.story.people} palette={palette} />
           </Part>
@@ -269,9 +270,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, sch
           label={`افتح ${sentenceName(person)}`} open={() => openPerson(person.slug)} source={sourcesOf(factSources(facts, true))}
           saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}>
           {facts.map(fact => (
-            <QuoteBar key={fact.text} palette={palette}>
-              <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{fact.text}</Text>
-            </QuoteBar>
+            <QuoteBar key={fact.text} pieces={[{ text: fact.text }]} size={17} palette={palette} />
           ))}
         </Part>
       );

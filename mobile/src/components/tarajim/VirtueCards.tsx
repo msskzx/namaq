@@ -13,6 +13,7 @@ import { SharedCard, ShareHead } from '@/ui/CardShare';
 import OpenButton from '@/ui/OpenButton';
 import OpenPart from '@/ui/OpenPart';
 import QuoteBar from '@/ui/QuoteBar';
+import { CopyTitle } from '@/ui/copySlot';
 import SayingBand from '@/ui/SayingBand';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import Tabs from '@/ui/Tabs';
@@ -60,7 +61,7 @@ function BookCard({ fact, prophet, names, head, palette }: Shown & { fact: Perso
 }
 
 export default function VirtueCards({ person, palette }: { person: AppPerson; palette: Palette }) {
-  const shown = { names: namesOf(person), head: <ShareHead title={`مناقب ${ofName(person)}`} palette={palette} />, palette };
+  const shown = { names: namesOf(person), head: <><CopyTitle>{`مناقب ${ofName(person)}`}</CopyTitle><ShareHead title={`مناقب ${ofName(person)}`} palette={palette} /></>, palette };
   return virtueReports(person.virtues).map(report => (report.versions[0].sahih
     ? <SahihCard key={report.at} report={report} {...shown} />
     : <BookCard key={report.at} fact={report.versions[0]} prophet={report.prophet} {...shown} />));

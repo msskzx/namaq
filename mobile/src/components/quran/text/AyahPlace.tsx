@@ -11,10 +11,12 @@ import { washOf, type Palette } from '@/lib/theme';
 import Ring from '@/ui/Ring';
 import { Tap } from '@/ui/Tap';
 import { Text } from '@/ui/Text';
+import { useCopied } from '@/ui/copySlot';
 
 export const PLACE_HEIGHT = 44;
 
 export function PlaceName({ keys, note, palette }: { keys: string[]; note?: string; palette: Palette }) {
+  useCopied(() => ({ kind: 'place', text: placesLabel(keys, SURAH_NAMES) }));
   return (
     <Text accessibilityRole="header" style={{ flexShrink: 1, color: palette.muted, fontSize: 16, lineHeight: 24, textAlign: 'right' }}>
       {placeRuns(keys).map((place, i) => (

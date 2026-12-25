@@ -86,9 +86,9 @@ export function battlesAt<B extends Pick<AppBattle, 'year' | 'place'>>(battles: 
 
 export type AtlasScreen = { width: number; height: number; top: number; bottom: number };
 
-export function screenBox(battles: readonly AppBattle[], screen: AtlasScreen): Box {
+export function screenBox(points: readonly LonLat[], screen: AtlasScreen): Box {
   const band = Math.max(1, screen.bottom - screen.top);
-  const [west, south, east, north] = frameOf(battles.flatMap(battle => (battle.place ? [battle.place.at] : [])), band / screen.width);
+  const [west, south, east, north] = frameOf(points, band / screen.width);
   const perPoint = (north - south) / band;
   return [west, south - (screen.height - screen.bottom) * perPoint, east, north + screen.top * perPoint];
 }

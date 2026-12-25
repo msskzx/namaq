@@ -5,6 +5,7 @@ import { lastPage, rajabOpening, type RajabChapter, type RajabParagraph } from '
 import { rajabPieces } from '@shared/hadith/fortyText';
 import { Text } from '@/ui/Text';
 import Preserved from '@/ui/Preserved';
+import { CopyWords } from '@/ui/copySlot';
 import Folded from '@/ui/Folded';
 import SizeEase from '@/ui/SizeEase';
 import Reference from '@/ui/Reference';
@@ -24,6 +25,7 @@ function Paragraphs({ paragraphs, palette }: { paragraphs: RajabParagraph[]; pal
           <Text style={body(palette)}>
             {rajabPieces(paragraph).map((piece, j) => (
               <Text key={j}>
+                {j > 0 && <CopyWords> </CopyWords>}
                 {j > 0 && <Text style={{ color: palette.muted, fontSize: 13 }}>{` [${num(paragraph.volume)}/ ${num(piece.page)}] `}</Text>}
                 <Preserved passage={piece.words} quran={palette.quote} selectable={false} />
               </Text>

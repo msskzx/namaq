@@ -6,7 +6,8 @@
 flowchart RL
   me["الغزوات والمعارك"]
   style me stroke-width:3px
-  me -- "افتح ‹›" --> out0["الغزوة"]
+  me -- "…" --> out0["صفحة الموضع"]
+  me -- "افتح ‹›" --> out1["الغزوة"]
 ```
 
 ## Ways in
@@ -26,9 +27,11 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:71](../../mobile/src/screens/atlas.tsx#L71) |
-| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:88](../../mobile/src/screens/atlas.tsx#L88) |
-| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:111](../../mobile/src/screens/atlas.tsx#L111) |
+| `PlaceCard` | (onPress) | [صفحة الموضع](place.md) | [components/battles/PlaceKinds.tsx:39](../../mobile/src/components/battles/PlaceKinds.tsx#L39) |
+| `PlaceRow` | (onPress) | [صفحة الموضع](place.md) | [components/battles/PlaceKinds.tsx:57](../../mobile/src/components/battles/PlaceKinds.tsx#L57) |
+| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:73](../../mobile/src/screens/atlas.tsx#L73) |
+| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:90](../../mobile/src/screens/atlas.tsx#L90) |
+| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:113](../../mobile/src/screens/atlas.tsx#L113) |
 
 ## Sheets
 

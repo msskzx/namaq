@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { ayahText } from '@/lib/mushaf';
 import { shareCard, shareCardLater } from '@/lib/shareImage';
+import { CopyWords } from '@/ui/copySlot';
 import type { Palette } from '@/lib/theme';
 import Card, { CARD_PAD } from '@/ui/Card';
 import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
@@ -15,6 +16,7 @@ export default function AyahShare({ ayahKey, note, palette, width }: { ayahKey: 
         <AyahFlow color={palette.ink} menu={false}><AyahWords>{ayahText(ayahKey)}</AyahWords></AyahFlow>
         {note ? <View style={{ paddingTop: 8, borderTopWidth: 1, borderColor: palette.rule }}>
           <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{note}</Text>
+          <CopyWords>{note}</CopyWords>
         </View> : null}
       </View>
     </Card>

@@ -13,6 +13,7 @@ import type { NodeActions } from './BranchTree';
 import MatrixCard, { MatrixShare } from './MatrixCard';
 import MarkLegend from './MarkLegend';
 import { matrixLikenesses } from '@/lib/marks';
+import CopyAyat from '@/components/quran/text/CopyAyat';
 import { shareCard } from '@/lib/shareImage';
 import VideoSheet from './VideoSheet';
 import PageProgress, { PAGE_PROGRESS } from './PageProgress';
@@ -278,7 +279,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
       return;
     }
     const draw = shareRef.current;
-    if (draw) shareCard({ palette, content: () => draw(), onVideo: embedded ? undefined : () => void openVideo() });
+    if (draw) shareCard({ palette, content: () => <>{draw()}<CopyAyat keys={cardOf(at, list).presentation.ayat.map(ayah => ayah.key)} /></>, onVideo: embedded ? undefined : () => void openVideo() });
   };
 
   const track = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));

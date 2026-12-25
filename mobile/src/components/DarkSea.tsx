@@ -19,6 +19,9 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { readAyah } from '@/lib/openReader';
 import { goTo as openPage, openScene } from '@/lib/ways';
+import { CopyWords } from '@/ui/copySlot';
+import { CopyPlace } from '@/components/quran/text/CopyAyat';
+import { CopyRefs } from '@/ui/CardShare';
 import { shareCard } from '@/lib/shareImage';
 import { listen, stopListening, useHeardShare, useListening } from '@/lib/listen';
 import { dark, DRAWN_ART, ForcePalette, PAGE_GUTTER, SEA_ART, type Palette } from '@/lib/theme';
@@ -257,8 +260,10 @@ export function DarkSeaCard({ palette, onPress, bleed = false }: { palette: Pale
     <View style={{ gap: 10 }}>
       {bleed && inside ? cover : <Card palette={palette} pad={0} clip bleed={bleed}>{cover}</Card>}
       <View style={{ gap: 4, paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
+        <CopyPlace keys={[DARK_SEA_KEY]} />
         <AyahFlow menu={DARK_SEA_KEY} color={palette.ink}>{title.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}</AyahFlow>
         <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{DARK_SEA_TEASER.text}»</Text>
+        <CopyWords>{DARK_SEA_TEASER.text}</CopyWords>
       </View>
     </View>
   );
@@ -268,7 +273,7 @@ export function DarkSeaCard({ palette, onPress, bleed = false }: { palette: Pale
 }
 
 const shareDarkSea = (palette: Palette) => shareCard({ palette, content: width => (
-  <View style={{ width, padding: 16, backgroundColor: palette.paper }}><DarkSeaCard palette={palette} /></View>
+  <View style={{ width, padding: 16, backgroundColor: palette.paper }}><DarkSeaCard palette={palette} /><CopyRefs sources={darkSeaSourceList()} /></View>
 ) });
 
 export function DarkSeaActions({ palette, only, feed = false }: { palette: Palette; only?: 'open' | 'share';

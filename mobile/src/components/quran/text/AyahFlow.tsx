@@ -3,6 +3,7 @@ import { View, type TextStyle, type ViewStyle } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { usePageWidth } from '@/ui/column';
 import { Text } from '@/ui/Text';
+import { useCopied } from '@/ui/copySlot';
 import { QURAN_FONT, usePalette, type Palette } from '@/lib/theme';
 import { markTone, type WordMark } from '@/lib/marks';
 import { CARD_MARGINS, FLOW_LINE, flowFontSize, WORD_GAP, wordFontSize } from '@shared/quran/quranText/flow';
@@ -48,6 +49,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
   const store = useContext(HeldAyahContext);
   const mine = useSyncExternalStore(store?.subscribe ?? unheld, () => { const now = store?.read(); return now?.from === from ? now : null; });
   const holds = mine ? heldIn(mine.key, mine.words, menu) : undefined;
+  useCopied(() => ({ kind: 'ayah', text: row ? rowText(children) : mushafText(runsOf(children).map(run => run.text).join('')) }));
   return (
     <AyahMenuPress menu={menu} from={from} wordAt={wordAt} boxesOf={boxesOf}>
     <View style={style} onLayout={event => setMeasured(event.nativeEvent.layout.width)}>
@@ -201,6 +203,8 @@ export const flat = (children: ReactNode, under = ''): ReactElement[] => Childre
   : [cloneElement(child, { key: `${under}${child.key}` })]));
 
 type WordsProps = Parameters<typeof AyahWords>[0];
+
+const rowText = (children: ReactNode) => mushafText(flat(children).map(child => (child.type === AyahWords ? (child.props as WordsProps).children : '…')).join(' '));
 
 const oneWordEach = (child: ReactElement): ReactElement[] => {
   if (child.type !== AyahWords) return [child];

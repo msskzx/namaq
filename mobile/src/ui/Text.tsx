@@ -5,6 +5,7 @@ import { UI_FONT, UI_FONT_BOLD } from '@/lib/theme';
 import { innerAlign, textDirection } from '@/lib/rtl';
 import { UI_SCALE } from '@shared/quran/compareCardLook';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
+import { CopyLine, useCopying } from '@/ui/copySlot';
 import { inkFor, inkHitSlop, measuresWithoutRoom, textBox, type Ink } from '@/ui/inkRoom';
 
 export { UI_SCALE };
@@ -88,10 +89,13 @@ export function MovingText({ style, children, moving, ...props }: ComponentProps
 export function Text({ style, children, ...props }: ComponentProps<typeof NativeText>) {
   const parent = useContext(Inside);
   const ui = uiStyle(style, parent);
+  const copying = useCopying();
   const text = parent
     ? <NativeText selectable={false} {...props} style={[ui.style, innerAlign(StyleSheet.flatten(style) ?? {}, NATIVE)]}>{inMushafOrder(children)}</NativeText>
     : <RootText {...props} style={ui.style}>{inMushafOrder(children)}</RootText>;
-  return ui.role === parent ? text : <Inside.Provider value={ui.role}>{text}</Inside.Provider>;
+  if (ui.role === parent) return text;
+  const inside = <Inside.Provider value={ui.role}>{text}</Inside.Provider>;
+  return copying && !parent ? <CopyLine>{inside}</CopyLine> : inside;
 }
 
 export function TextInput({ style, ...props }: ComponentProps<typeof NativeTextInput>) {

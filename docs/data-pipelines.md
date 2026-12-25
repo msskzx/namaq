@@ -121,6 +121,14 @@ al-Ma'ad 11): only Siyar has findings, and the seven pages above now match.
 These are findings to settle from the print, not fixes: no store page was
 changed.
 
+Three pages were completed from the print on 2026-12-25: Siyar `v1/376` (the start of
+Banu Qaynuqa), `v1/384` (the end of Qarqarat al-Kudr and the start of Ka'b ibn al-Ashraf)
+and `v1/385` (all but its last line). Shamela lost these lines, and so did the export, so
+the sweep lists them as added text. They come from the scan of the al-Risala print
+(archive.org item `san25`, file `sansera1`, whose picture number is the printed page).
+Like the rest of the volume they are written without vowels, with the honorific spelled out.
+The words still wait for facts: nothing in `data/works/` cites them yet.
+
 ### Extraction
 
 `npm run graph:ingest -- --shamela --book <id> --from <first> --to <last> --source-slug <edition> --volume <number>`
