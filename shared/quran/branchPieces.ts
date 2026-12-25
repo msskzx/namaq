@@ -44,6 +44,12 @@ export function withoutCoveredFamilies(pieces: BranchPiece[]): BranchPiece[] {
   });
 }
 
+export function hiddenTreeIds(trees: BranchPiece[], { droppedBranch, idsOf }: Pick<ReturnType<typeof branchRules>, 'droppedBranch' | 'idsOf'>): Set<string> {
+  const shows = (tree: BranchPiece) => !!tree.group?.citations.length || !!tree.group?.tanasub || !droppedBranch(tree);
+  const shown = new Set(trees.filter(shows).flatMap(tree => idsOf(tree)));
+  return new Set(trees.filter(tree => !shows(tree)).flatMap(tree => idsOf(tree)).filter(id => !shown.has(id)));
+}
+
 export const REVIEW_MAX = 35;
 export const reviewFilters = (filters: GroupFilters): GroupFilters => filters.categories ? filters : { ...filters, categories: ALL_KINDS };
 
