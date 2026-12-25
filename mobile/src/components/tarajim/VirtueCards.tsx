@@ -31,7 +31,7 @@ function SahihCard({ report, names, head, palette }: Shown & { report: VirtueRep
   const many = report.versions.length > 1;
   const route = <Route quote={quote} names={names} palette={palette} size={18} tone={report.prophet ? palette.amber : undefined} selectable={false} />;
   return (
-    <SharedCard palette={palette} pad={0} gap={0} clip bleed lead={many && button} whole={button} shareHead={head} shareLabel={`شارك ${place}`}
+    <SharedCard palette={palette} pad={0} gap={0} clip lead={many && button} whole={button} shareHead={head} shareLabel={`شارك ${place}`}
       saves={{ kind: quote.book, item: String(quote.n), text: place }} source={sourcesOf(sahihSources(fact))}
       sourceLine={(named, all) => <SourceLine named={named} sources={all} label={pageLabel(fact.refs)} palette={palette} />}
       over={many && <View style={{ paddingHorizontal: PAGE_GUTTER, paddingTop: 12 }}><Tabs fill label="رواية الحديث" options={report.versions.map(({ sahih }, i) => ({ key: String(i), label: sahihShort(sahih![0]) }))} value={picked} onChange={setPicked} palette={palette} /></View>}
@@ -52,7 +52,7 @@ function BookCard({ fact, prophet, names, head, palette }: Shown & { fact: Perso
       open={linked && open ? { onPress: open, hint: `يفتح ${place}` } : undefined} />
   );
   return (
-    <SharedCard palette={palette} pad={0} gap={0} clip bleed whole={open && <OpenButton label={`افتح ${place}`} onPress={open} />} shareHead={head} shareLabel={`شارك ${place}`}
+    <SharedCard palette={palette} pad={0} gap={0} clip whole={open && <OpenButton label={`افتح ${place}`} onPress={open} />} shareHead={head} shareLabel={`شارك ${place}`}
       source={sourcesOf(pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }))} sourceLine={() => null}>
       {place ? <PlaceHead label={place} open={open && { onPress: open, label: `افتح ${place}` }} palette={palette} /> : null}
       {prophet ? <SayingBand by={PROPHET_SAYS} tone={palette.amber} palette={palette}>{words}</SayingBand> : <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER }}>{words}</View>}

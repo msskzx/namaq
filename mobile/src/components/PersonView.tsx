@@ -84,12 +84,11 @@ function Part({ title, picture, big = false, palette, children, above, row, sour
   above?: React.ReactNode;
   row?: React.ReactNode;
   source?: QuizSource[] }) {
-  const onPage = useContext(OpenCards);
   return (
     <View style={{ gap: 8 }} ref={onSpot && (view => onSpot(title, view))}>
       <SectionHead picture={big ? picture : undefined} title={title} aside={aside} size={big ? 40 : 22} palette={palette} />
       {above}
-      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed || (onPage && pad === 0)} row={row} {...end} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
+      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} {...end} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
         shareHead={<>{head}<Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
     </View>
   );
@@ -295,7 +294,7 @@ export function PersonHero({ person, palette, linked: asked, onOpen, headed = fa
   const f = person.sex === 'FEMALE';
   const head = <><CopyTitle>{pageTitle(person)}</CopyTitle><ShareHead title={pageTitle(person)} palette={palette} /></>;
   return (
-    <SharedCard uncapped="short" palette={palette} pad={0} gap={0} clip bleed={onPage} source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
+    <SharedCard uncapped="short" palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
       saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}
       row={linked && person.fullName && <IconButton name="النسب" Icon={FEATURE_ICON.nasab} label={f ? 'شجرة نسبها، وقارنها بغيرها' : 'شجرة نسبه، وقارنه بغيره'} onPress={tree} />}>
       <View style={{ paddingTop: onPage ? 0 : 14, paddingBottom: 14, paddingHorizontal: onPage ? PAGE_GUTTER : 14, gap: 10 }}>
