@@ -44,6 +44,14 @@ describe('the battle map', () => {
     expect(coastFrame(places, 1, land as unknown as LonLat[][])).toEqual(frameOf(places, 1));
   });
 
+  it.each([['slides', [[36, 40], [36, 20]]], ['shrinks', [[36, 42], [36, 18]]]] as [string, LonLat[]][])('%s a frame wider than the drawn land onto it, with every place still in it', (_, places) => {
+    expect(frameOf(places, 0.85)[0]).toBeLessThan(RELIEF_EXTENT[0]);
+    const [west, south, east, north] = coastFrame(places, 0.85, land as unknown as LonLat[][]);
+    expect(west).toBeGreaterThanOrEqual(RELIEF_EXTENT[0]);
+    expect(east).toBeLessThanOrEqual(RELIEF_EXTENT[2]);
+    places.forEach(([lon, lat]) => expect(lon > west && lon < east && lat > south && lat < north).toBe(true));
+  });
+
   it('puts north up and east right', () => {
     const { at } = projector(frameOf([PLACES.madinah.at, PLACES.makkah.at], 1), 300);
     expect(at(PLACES.madinah.at)[1]).toBeLessThan(at(PLACES.makkah.at)[1]);

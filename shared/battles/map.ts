@@ -72,6 +72,19 @@ export function landShare(land: readonly (readonly LonLat[])[], [west, south, ea
   return ground / (GRID * GRID);
 }
 
+function insideRelief([west, south, east, north]: Box): Box {
+  const [left, bottom, right, top] = RELIEF_EXTENT;
+  const fit = Math.min(1, (right - left) / (east - west), (top - bottom) / (north - south));
+  const within = (from: number, to: number, least: number, most: number) => {
+    const half = ((to - from) * fit) / 2;
+    const middle = Math.min(most - half, Math.max(least + half, (from + to) / 2));
+    return [middle - half, middle + half];
+  };
+  const [w, e] = within(west, east, left, right);
+  const [s, n] = within(south, north, bottom, top);
+  return [w, s, e, n];
+}
+
 export function coastFrame(places: readonly LonLat[], aspect: number, land: readonly (readonly LonLat[])[], least = 3): Box {
   let span = least;
   let box = frameOf(places, aspect, span);
@@ -79,7 +92,8 @@ export function coastFrame(places: readonly LonLat[], aspect: number, land: read
     span *= WIDEN;
     box = frameOf(places, aspect, span);
   }
-  return box;
+  const [west, south, east, north] = RELIEF_EXTENT;
+  return box[0] < west || box[1] < south || box[2] > east || box[3] > north ? insideRelief(box) : box;
 }
 
 export const squeezeOf = ([, south, , north]: Box) => Math.cos((((south + north) / 2) * Math.PI) / 180);
