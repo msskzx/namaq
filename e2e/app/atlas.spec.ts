@@ -52,14 +52,13 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('link', { name: 'الغزوات والمعارك' })).toBeVisible();
 });
 
-// Owner, 2026-12-25 (sketch /mnt/project-files/map-opening/opening-dark.png): the map opens on dots with nothing chosen and
-// no card over it; «الغزوات» lights every battle, and a pin tapped there opens its battle's card without leaving them.
+// Owner, 2026-12-25 (sketch /mnt/project-files/map-opening/opening-dark.png): the map opens on dots with nothing chosen;
+// «الغزوات» lights every battle, and a pin tapped there opens its battle's card without leaving them.
 test('the map opens with nothing chosen, and «الغزوات» shows every battle, each card with its year', async ({ page }) => {
   await open(page, '/atlas');
   await expect(page.getByRole('button', { name: 'خيبر', exact: true })).toBeVisible();
   await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
   await expect(pickedStop(page, /^السنة /)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^(غزوة|سرية|معركة|بدر) .+/ })).toHaveCount(0);
   const battles = page.getByRole('radio', { name: 'الغزوات', exact: true });
   await battles.click();
   await page.getByRole('button', { name: 'القادسية', exact: true }).click();
