@@ -37,7 +37,7 @@ and the quiz asked 17 questions with that answer.
 ## Ties outside the family
 
 المؤاخاة, الرضاعة, الولاء, the call to Islam and a kinship the book names («خال») are ties too. See
-[ADR 0044](adr/0044-ties-that-are-not-parents-children-or-marriage.md). The phone's database holds them, and the person
+[ADR 0045](adr/0045-ties-that-are-not-parents-children-or-marriage.md). The phone's database holds them, and the person
 page does not show them yet.
 
 ## Story links and person ties

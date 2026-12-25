@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "ccb0959f358d0855630b53477e428c4f9136c201dd7988c27f43655b9810596a",
+    "dependenciesHash": "01480c9a7ef637404b6fd557080365b55b842cc80f22e69e60a494bc22eb1570",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -36,7 +36,7 @@
     "glossary": {
       "display": "a7fcc9c2395a8428b14c94441560be782466edc351ca049dae05d1793e924a40",
       "extraction": "79c76f30f7c493ba4945240440a447af6450d860fb7da0b30994043015fc49a1",
-      "meaning": "0f2a821ba29ed802dc5b047e40c2b19070864478024755b90af64d134dc64b82",
+      "meaning": "1d5d8f1ae41ca9a32b9768ec63e5467ac18c6cec8960841e3b2ea15de763ebfa",
       "values": "d10b3e7dfb8d7b66378c022ad962400a5a39f7f9a3cdd28b9d8deaad25dd1aae",
       "revisions": "4e5b5479d9ab169730195a1d13a71c93ce6d6c032cdb7df8724c3d467b623d44"
     },
@@ -60,7 +60,7 @@
     "graph": {
       "decisions": "538fb173bef30183e19521ba19e460f9fe5c76bcecd53534dfb363387d4bb2cc",
       "holds": "5da12f19397a0db473a060e9736bd888f9aae9a476cce132f663dbe0ca235918",
-      "readings": "dd6b7b08286c2eafbb77a199fdf3bba3cc5886db908962d95f40c3c07e9537ea",
+      "readings": "014d490a22e13f00887adfa1ba6e4cac03c5f9b8f8deb79269b71610f8d81c64",
       "vocabulary": "186d2a025d68cc3a9165468fb416d8fbae214ae38813ca1171818016633fff27"
     },
     "data": {
@@ -78,7 +78,7 @@
       "scripts/graph/writers": "b35fbcefc356785056f7098ace35dc1b664cd8295e53ed0de395b4e35337665e",
       "scripts/app": "aded64bc37652d4391ddd453d04e095f41078a986f2ce0d225121847706053ee",
       "src/lib/model": "708f3924330343ab832de8053eea138815a1c166dcab6b9ded6ef19c0eea114a",
-      "src/lib/knowledge": "3eb780fb3200daffa8540d7b21ed1c7d951b05bebfc3776914aa57bf19b4c258"
+      "src/lib/knowledge": "21c894f54a4770cacff8a52d2b47a297e335c8546b5e042ecb79f1eb88b11472"
     }
   },
   "graph": "a40dd08a533923e2f2748445c8998afb0c73f7dc3ab61b35d14828a6372a4d57",

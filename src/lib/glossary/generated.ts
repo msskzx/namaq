@@ -32,11 +32,11 @@ export const predicateMetadata = {
   "ABOUT_AYAH": {"kind":"relation","shape":"classified","domain":"quran","adr":"0026","from":["PERSON"],"to":["AYAH"],"token":"ABOUT_AYAH"},
   "REVEALED_ABOUT": {"kind":"relation","shape":"classified","domain":"quran","adr":"0026","from":["PERSON"],"to":["AYAH"],"token":"REVEALED_ABOUT"},
   "office": {"kind":"property","shape":"classified","domain":"people","adr":"0025","from":["PERSON"],"to":[],"token":"OFFICE"},
-  "PACT_BROTHER": {"kind":"relation","shape":"object","domain":"people","adr":"0044","from":["PERSON"],"to":["PERSON"],"token":"PACT_BROTHER"},
-  "MILK_SIBLING_OF": {"kind":"relation","shape":"object","domain":"people","adr":"0044","from":["PERSON"],"to":["PERSON"],"token":"MILK_SIBLING_OF"},
-  "MAWLA_OF": {"kind":"relation","shape":"object","domain":"people","adr":"0044","from":["PERSON"],"to":["PERSON"],"token":"MAWLA_OF"},
-  "CALLED_TO_ISLAM": {"kind":"relation","shape":"object","domain":"people","adr":"0044","from":["PERSON"],"to":["PERSON"],"token":"CALLED_TO_ISLAM"},
-  "KIN_OF": {"kind":"relation","shape":"object","domain":"people","adr":"0044","from":["PERSON"],"to":["PERSON"],"token":"KIN_OF"},
+  "PACT_BROTHER": {"kind":"relation","shape":"object","domain":"people","adr":"0045","from":["PERSON"],"to":["PERSON"],"token":"PACT_BROTHER"},
+  "MILK_SIBLING_OF": {"kind":"relation","shape":"object","domain":"people","adr":"0045","from":["PERSON"],"to":["PERSON"],"token":"MILK_SIBLING_OF"},
+  "MAWLA_OF": {"kind":"relation","shape":"object","domain":"people","adr":"0045","from":["PERSON"],"to":["PERSON"],"token":"MAWLA_OF"},
+  "CALLED_TO_ISLAM": {"kind":"relation","shape":"object","domain":"people","adr":"0045","from":["PERSON"],"to":["PERSON"],"token":"CALLED_TO_ISLAM"},
+  "KIN_OF": {"kind":"relation","shape":"object","domain":"people","adr":"0045","from":["PERSON"],"to":["PERSON"],"token":"KIN_OF"},
   "event.year": {"kind":"property","shape":"parsedOrSpans","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_YEAR"},
   "event.month": {"kind":"property","shape":"parsed","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_MONTH"},
   "event.day": {"kind":"property","shape":"parsed","domain":"history","adr":"0029","from":["EVENT"],"to":[],"token":"EVENT_DAY"},
@@ -66,4 +66,4 @@ export const predicateMetadata = {
   "REVEALED_AT": {"kind":"relation","shape":"object","domain":"quran","adr":"0043","from":["AYAH"],"to":["PLACE"],"token":"REVEALED_AT"},
   "REVEALED_DURING": {"kind":"relation","shape":"object","domain":"quran","adr":"0043","from":["AYAH"],"to":["EVENT"],"token":"REVEALED_DURING"},
 } as const;
-export const glossaryHashes = {"display":"a7fcc9c2395a8428b14c94441560be782466edc351ca049dae05d1793e924a40","extraction":"79c76f30f7c493ba4945240440a447af6450d860fb7da0b30994043015fc49a1","meaning":"0f2a821ba29ed802dc5b047e40c2b19070864478024755b90af64d134dc64b82","values":"d10b3e7dfb8d7b66378c022ad962400a5a39f7f9a3cdd28b9d8deaad25dd1aae","revisions":"4e5b5479d9ab169730195a1d13a71c93ce6d6c032cdb7df8724c3d467b623d44"} as const;
+export const glossaryHashes = {"display":"a7fcc9c2395a8428b14c94441560be782466edc351ca049dae05d1793e924a40","extraction":"79c76f30f7c493ba4945240440a447af6450d860fb7da0b30994043015fc49a1","meaning":"1d5d8f1ae41ca9a32b9768ec63e5467ac18c6cec8960841e3b2ea15de763ebfa","values":"d10b3e7dfb8d7b66378c022ad962400a5a39f7f9a3cdd28b9d8deaad25dd1aae","revisions":"4e5b5479d9ab169730195a1d13a71c93ce6d6c032cdb7df8724c3d467b623d44"} as const;
