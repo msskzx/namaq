@@ -45,6 +45,7 @@ export default function PictureGrow() {
     if (run) { later.cancel(); run(); }
   };
   const drop = () => { mounted.current = undefined; setGrowth(undefined); hold(false); };
+  const cleared = () => { if (!busy.current) drop(); };
   const mount = (next: Growth, run: () => void) => {
     if (mounted.current === next) { run(); return; }
     mounted.current = next;
@@ -58,7 +59,7 @@ export default function PictureGrow() {
     if (!busy.current) return;
     later.cancel();
     hold(false);
-    seen.set(withTiming(0, UNCOVER));
+    seen.set(withTiming(0, UNCOVER, finished => { if (finished) scheduleOnRN(cleared); }));
   };
   const opened = (open: () => void) => { open(); later.after(LONGEST_LOAD, uncover); };
   const left = (from: Growth, leave: () => void) => {
