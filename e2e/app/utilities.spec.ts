@@ -1,4 +1,5 @@
-import { dhikrById } from '../../shared/adhkar';
+import { adhkarFor, dhikrById } from '../../shared/adhkar';
+import { num } from '../../shared/quran/arabicNumber';
 import type { Locator, Page } from '@playwright/test';
 import { expect, open, openTool, swipePager, test } from './fixtures';
 
@@ -81,7 +82,9 @@ test('the adhkar: a time, its list, a dhikr open with its count kept for the day
   await ring.click();
   // Said three times, it is kept for today, and the next dhikr comes in; a swipe back shows it done (owner, 2026-12-05: no previous/next row).
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('adhkar-said') ?? 'null')?.counts)).toEqual({ 'morning:morning-evening-name': { n: 3, of: 3 } });
-  await expect(page.getByLabel(/^الذكر .*، قلت ١$/)).toBeVisible();
+  const morning = adhkarFor('morning');
+  const nextOne = num(morning.findIndex(item => item.id === 'morning-evening-name') + 2);
+  await expect(page.getByLabel(`الذكر ${nextOne} من ${num(morning.length)}، قلت ١`, { exact: true })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('button', { name: 'السابق' })).toHaveCount(0);
   await swipePager(page, -1);
   // Done, the card no longer counts: it is not a button any more.

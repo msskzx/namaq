@@ -17,25 +17,30 @@ type Props = {
   grow?: boolean;
   pill?: boolean;
   tone?: 'green';
+  iconFirst?: boolean;
 };
 
-export default function Button({ label, Icon, onPress, variant = 'outline', active, disabled, accessibilityLabel, big, grow, pill = false, tone }: Props) {
+export const BUTTON_SIDE = 14;
+
+export default function Button({ label, Icon, onPress, variant = 'outline', active, disabled, accessibilityLabel, big, grow, pill = false, tone, iconFirst = false }: Props) {
   const palette = usePalette();
   const green = tone === 'green';
   const filled = !disabled && (variant === 'primary' || (active && !green));
   const color = filled ? palette.onAccent : disabled ? palette.muted : green ? palette.green : palette.ink;
+  const icon = Icon && <Icon size={big ? 22 : 20} color={color} />;
   return (
     <Tap onPress={onPress} disabled={disabled || !onPress} accessibilityRole={onPress ? 'button' : 'text'} accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={onPress ? { disabled, selected: active } : undefined} hitSlop={6}
       style={({ pressed }) => ({
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-        minHeight: big ? 50 : BUTTON_HEIGHT, minWidth: label ? undefined : 42, paddingHorizontal: label ? (big ? 20 : grow ? 10 : 14) : 8, borderRadius: pill ? (big ? 25 : 21) : 10, flexGrow: grow ? 1 : 0,
+        minHeight: big ? 50 : BUTTON_HEIGHT, minWidth: label ? undefined : 42, paddingHorizontal: label ? (big ? 20 : grow ? 10 : BUTTON_SIDE) : 8, borderRadius: pill ? (big ? 25 : 21) : 10, flexGrow: grow ? 1 : 0,
         backgroundColor: filled ? palette.accentFill : 'transparent',
         borderWidth: variant === 'plain' ? 0 : 1, borderColor: filled ? palette[FILL_EDGE] : green && active ? palette.green : palette.rule,
         opacity: disabled ? 0.6 : pressed ? 0.7 : 1,
       })}>
+      {iconFirst && icon}
       {label ? <Text style={{ color, fontSize: big ? 18 : 16, fontWeight: variant === 'primary' ? '600' : '400' }}>{label}</Text> : null}
-      {Icon && <Icon size={big ? 22 : 20} color={color} />}
+      {!iconFirst && icon}
     </Tap>
   );
 }

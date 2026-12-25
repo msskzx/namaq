@@ -1,11 +1,12 @@
 import { NAWAWI } from '@/lib/nawawi';
 import { useCallback, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { num } from '@shared/quran/arabicNumber';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { Text } from '@/ui/Text';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import { usePalette } from '@/lib/theme';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import TopBar from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openBab, openKitab } from '@/lib/ways';
 import { fortyCollection } from '@/lib/hadith';
@@ -18,12 +19,11 @@ import { useTextSearch } from '@/lib/hooks/useSearch';
 import { FortyList } from '@/components/FortyCard';
 
 export default function HadithBookScreen() {
-  const palette = usePalette();
-  const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
-  const topSpace = useTopBarSpace();
   const { book: slug = '' } = useLocalSearchParams<{ book?: string }>();
   const sahih = isSahihSlug(slug) ? sahihIndex(slug) : undefined;
+  const art = sahih?.slug ?? 'forty';
+  const { palette, onScroll, atHead } = usePicturePage(art);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   const [query, setQuery] = useState('');
   const [, setSeen] = useState(0);
@@ -34,12 +34,12 @@ export default function HadithBookScreen() {
   const forty = searched?.forty ?? fortyCollection().entries;
   const title = sahih?.title ?? fortyCollection().books.nawawi.title;
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       {sahih
         ? <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: `ابحث في كتب ${sahih.title} وأبوابه`, label: `ابحث في ${sahih.title}` }} />
         : <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأربعين النووية', label: 'ابحث في الأربعين النووية' }} />}
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
-        {!sahih && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, textAlign: 'right' }}>{title}</Text>}
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
+        <PageHead art={art} title={title} sub={sahih ? `${sahih.author} (ت\u00a0${num(sahih.died)}هـ)` : NAWAWI} palette={palette} />
         {sahih ? <>
           {!found && <>
             <Card palette={palette}><SahihShape book={sahih} onOpenKitab={kitab => openKitab(sahih.slug, kitab)} palette={palette} /></Card>
@@ -48,13 +48,8 @@ export default function HadithBookScreen() {
           {found && !found.size && <Empty text="لا كتاب ولا باب فيه هذه الكلمات" palette={palette} />}
           <SahihKitabList book={sahih} found={found} here onOpen={kitab => openKitab(sahih.slug, kitab)} onOpenBab={(kitab, bab) => openBab(sahih.slug, kitab, bab)} palette={palette}
             source={[{ line: sahih.title, quotes: [{ text: `${sahih.title}، ${sahih.edition}` }], links: [{ label: 'الكتاب في المكتبة الشاملة', url: `https://shamela.ws/book/${sahih.shamela}` }] }]} />
-        </> : <>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: -6 }}>
-            {NAWAWI}
-          </Text>
-          {forty.length ? <FortyList entries={forty} palette={palette} onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} /> : <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
-        </>}
+        </> : forty.length ? <FortyList ruled entries={forty} palette={palette} onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} /> : <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
       </ScrollView>
-    </View>
+    </PicturePage>
   );
 }
