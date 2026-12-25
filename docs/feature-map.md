@@ -165,7 +165,7 @@ flowchart TB
   s49["الغزوات والمعارك"]
   s50["النسب"]
   s51["شبكة الصلات"]
-  s52["حياتهم جنبًا إلى جنب"]
+  s52["حياتهم معًا"]
   bars38{{"شريط التبويب: التراجم"}} --> s38
   s38 -- "كل التراجم" --> s39
   s38 -- "‹اسم المجموعة›" --> s39
@@ -307,7 +307,7 @@ flowchart TB
 | [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك<br>الغزوة ← ‹خريطة سنة الغزوة›<br>صفحة الموضع ← ‹الخريطة أعلى الصفحة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/atlas.tsx` |
 | [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/nasab.tsx` |
 | [شبكة الصلات](feature-map/between.md) | `/between` | shown | التراجم ← شبكة الصلات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/between.tsx` |
-| [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` |
+| [حياتهم معًا](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` |
 | [المشاهد](feature-map/scenes.md) | `/scenes` | shown | شريط التبويب: المشاهد | `mobile/src/app/(tabs)/(scenes)/scenes.tsx` |
 | [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | المشاهد ← ‹غلاف المشهد›<br>صفحة الآية ← ‹غلاف المشهد›<br>حديث الصحيح ← ‹غلاف المشهد›<br>قصة النبي ← شاهد القصة<br>قصة النبي ← ‹مشهد من القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/scene.tsx` |
 | [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | الرئيسية ← الاختبارات | `mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` |

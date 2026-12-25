@@ -18,7 +18,7 @@ flowchart RL
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
-- [حياتهم جنبًا إلى جنب](life.md)
+- [حياتهم معًا](life.md)
 - [النسب](nasab.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
@@ -52,7 +52,7 @@ flowchart RL
 | `PersonPage` | افتح ترجمته | [الكتاب](book.md) | [components/PersonView.tsx:361](../../mobile/src/components/PersonView.tsx#L361) |
 |  | افتح مناقبه | [المناقب](virtues.md) | [components/PersonView.tsx:362](../../mobile/src/components/PersonView.tsx#L362) |
 |  | (openAyat) | [آيات في الشخص](person-ayat.md) | [components/PersonView.tsx:363](../../mobile/src/components/PersonView.tsx#L363) |
-|  | افتح حياته | [حياتهم جنبًا إلى جنب](life.md) | [components/PersonView.tsx:403](../../mobile/src/components/PersonView.tsx#L403) |
+|  | افتح حياته | [حياتهم معًا](life.md) | [components/PersonView.tsx:403](../../mobile/src/components/PersonView.tsx#L403) |
 |  | افتح صلاته | [الصلات](ties.md) | [components/PersonView.tsx:418](../../mobile/src/components/PersonView.tsx#L418) |
 | `Places` | (open) | [الغزوة](battle.md) | [components/PersonView.tsx:473](../../mobile/src/components/PersonView.tsx#L473) |
 |  | (open) | [صفحة الموضع](place.md) | [components/PersonView.tsx:473](../../mobile/src/components/PersonView.tsx#L473) |
@@ -63,8 +63,9 @@ flowchart RL
 | `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:15](../../mobile/src/components/scenes/SceneLinkCard.tsx#L15) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
 | `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:24](../../mobile/src/components/tarajim/NameChips.tsx#L24) |
-| `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:25](../../mobile/src/screens/person.tsx#L25) |
-|  | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:33](../../mobile/src/screens/person.tsx#L33) |
+| `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:26](../../mobile/src/screens/person.tsx#L26) |
+|  | (onPress) | [الترجمة](person.md) | [screens/person.tsx:31](../../mobile/src/screens/person.tsx#L31) |
+|  | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:39](../../mobile/src/screens/person.tsx#L39) |
 
 ## Sheets
 

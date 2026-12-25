@@ -38,7 +38,7 @@ export default function LifeScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
-        <PageHead art="life" title={picked.length > 1 ? 'حياتهم جنبًا إلى\u00a0جنب' : findPerson(picked[0] ?? '')?.sex === 'FEMALE' ? 'حياتها' : 'حياته'} palette={palette} />
+        <PageHead art="life" title={picked.length > 1 ? 'حياتهم معًا' : findPerson(picked[0] ?? '')?.sex === 'FEMALE' ? 'حياتها' : 'حياته'} palette={palette} />
         <LifePeople slugs={picked} onAdd={() => setAdding(true)} onRemove={slug => setPicked(picked.filter(p => p !== slug))} palette={palette} />
         {picked.length > 1 && (
           <>

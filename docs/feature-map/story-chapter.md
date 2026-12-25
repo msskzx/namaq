@@ -6,8 +6,8 @@
 flowchart RL
   me["باب من قصص السيرة"]
   style me stroke-width:3px
-  me -- "صفحة الغزوة" --> out0["الغزوة"]
-  me -- "…" --> out1["القصة"]
+  me -- "…" --> out0["القصة"]
+  me -- "صفحة الغزوة" --> out1["الغزوة"]
 ```
 
 ## Ways in
@@ -19,7 +19,7 @@ flowchart RL
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
-- [حياتهم جنبًا إلى جنب](life.md)
+- [حياتهم معًا](life.md)
 - [الغزوات والمعارك](atlas.md)
 - [صفحة الموضع](place.md)
 - [البحث](search.md)
@@ -30,8 +30,10 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `StoryChapterScreen` | صفحة الغزوة | [الغزوة](battle.md) | [screens/storyChapter.tsx:40](../../mobile/src/screens/storyChapter.tsx#L40) |
-|  | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:46](../../mobile/src/screens/storyChapter.tsx#L46) |
+| `StoryChapterScreen` | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:30](../../mobile/src/screens/storyChapter.tsx#L30) |
+|  | (onPress) | [باب من قصص السيرة](story-chapter.md) | [screens/storyChapter.tsx:30](../../mobile/src/screens/storyChapter.tsx#L30) |
+|  | صفحة الغزوة | [الغزوة](battle.md) | [screens/storyChapter.tsx:46](../../mobile/src/screens/storyChapter.tsx#L46) |
+|  | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:53](../../mobile/src/screens/storyChapter.tsx#L53) |
 
 ## Sheets
 

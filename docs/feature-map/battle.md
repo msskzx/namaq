@@ -21,7 +21,7 @@ flowchart RL
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
-- [حياتهم جنبًا إلى جنب](life.md)
+- [حياتهم معًا](life.md)
 - [الترجمة](person.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
