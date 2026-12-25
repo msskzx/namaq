@@ -23,6 +23,7 @@ export const artifacts:Record<string,string> = {
   'hadith:bayquniyya':'scripts/hadith/buildBayquniyya.ts',
   'battles:land':'scripts/battles/buildLand.ts',
   'battles:lands':'scripts/battles/buildLands.ts',
+  'battles:order':'scripts/battles/buildOrder.ts',
 };
 
 export function tool(file:string,args:string[]=[],phone=false) {

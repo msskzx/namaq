@@ -27,10 +27,11 @@ import ZoomPan from '@/ui/ZoomPan';
 import IconButton from '@/ui/IconButton';
 import { Layers } from 'lucide-react-native';
 import { coverCamera, type Camera } from '@/lib/camera';
+import { battleStops } from '@/lib/journey';
 import { headCamera } from '@/lib/placeRise';
 import { CutWindow } from '@/ui/FadeCut';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
-import Animated from 'react-native-reanimated';
+import Animated, { useSharedValue } from 'react-native-reanimated';
 import { HERE_SAID, hereRow } from '@/ui/hereRow';
 import Reference from '@/ui/Reference';
 import { useBackButton } from '@/lib/hooks/useBackButton';
@@ -49,6 +50,7 @@ import { FEED_MAP_ASPECT, MapFrame, Relief } from '@/components/battles/BattleMa
 import MapMarks, { marksRoom, placeMarks, useNearCities, type MapPlace } from '@/components/battles/MapMarks';
 import StatesLayer from '@/components/battles/StatesLayer';
 import StateNames from '@/components/battles/StateNames';
+import OrderKey from '@/components/battles/OrderKey';
 import StatesKey, { YearNote } from '@/components/battles/StatesKey';
 import YearRuler, { stopTitle } from '@/components/battles/YearRuler';
 import { ArmyNumbers, isBigBattle } from '@/components/battles/BattleTimeline';
@@ -67,6 +69,8 @@ const YEAR_ROOM = 1.1;
 const LEAST_BAND = 140;
 const ANATOLIA: LonLat = [33.4, 39.6];
 const MOST_ZOOM = 8;
+const SEEN_TOGETHER = 0.62;
+const PINS_APART = 110;
 const NEAR_SPAN = 9.5;
 const APART = 1.1;
 const MOST_OPENING = 150;
@@ -121,11 +125,11 @@ function AtlasBattle({ battle, here, dated, onSpot, palette }: { battle: AppBatt
   );
 }
 
-function BattleCard({ battle, height, peeks, dated, onTall, palette }: { battle: AppBattle; height: number; peeks: boolean; dated: boolean; onTall: (tall: number) => void; palette: Palette }) {
+function BattleCard({ battle, height, least, peeks, dated, onTall, palette }: { battle: AppBattle; height: number; least?: number; peeks: boolean; dated: boolean; onTall: (tall: number) => void; palette: Palette }) {
   const said = battle.place?.quote;
   return (
-    <Card palette={palette} gap={6} onLayout={event => onTall(Math.round(event.nativeEvent.layout.height))} style={{ maxHeight: height, marginStart: 16, marginEnd: peeks ? 6 : 16, marginTop: 'auto' }}>
-      <View style={{ flexShrink: 1, overflow: 'hidden' }}>
+    <Card palette={palette} gap={6} onLayout={event => onTall(Math.round(event.nativeEvent.layout.height))} style={{ minHeight: least, maxHeight: height, marginStart: 16, marginEnd: peeks ? 6 : 16, marginTop: 'auto' }}>
+      <View style={{ flexShrink: 1, flexGrow: 1, overflow: 'hidden' }}>
         <CutWindow most={height - 92} fade={36} palette={palette} gap={6}>
           <TapRow hint="يفتح المعركة" onPress={() => openBattle(battle.slug)} style={{ flexDirection: 'column', gap: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -238,6 +242,14 @@ export default function AtlasScreen() {
     : undefined), [world, sheetAt, headScale, mapW, size.height, pageTop, head]);
   const battles = useMemo(() => (stop ? stopBattles(BATTLES, stop) : []), [stop]);
   const current = wide || !byBattles ? undefined : battles[Math.min(at, battles.length - 1)];
+  const passed = useSharedValue(0);
+  const route = useMemo(() => {
+    if (!world || !wideHome || wide || !byBattles || !battles.some(battle => battle.place)) return undefined;
+    const focus = [mapW / 2, (band.top + band.bottom) / 2] as const;
+    const near = mapW / (world.at([NEAR_SPAN, 0])[0] - world.at([0, 0])[0]);
+    const start = { x: (focus[0] - wideHome.x) / wideHome.s, y: (focus[1] - wideHome.y) / wideHome.s, s: wideHome.s };
+    return { focus, both: mapW * SEEN_TOGETHER, stops: battleStops(battles.map(battle => battle.place && world.at(battle.place.at)), start, near, MOST_ZOOM, PINS_APART) };
+  }, [world, wideHome, wide, byBattles, battles, mapW, band.top, band.bottom]);
   const unplaced = !!stop && stop !== 'undated' && battles.length > 0 && battles.every(battle => !battle.place);
   const matches = useMemo(() => searchBattles(BATTLES, query), [query]);
   const foundPlaces = useMemo(() => searchPlaces(known, query), [known, query]);
@@ -340,6 +352,7 @@ export default function AtlasScreen() {
   const layers = (
     <>
       <StatesKey on={borders} onChange={setBorders} year={year} palette={palette} />
+      {year !== undefined && <OrderKey year={year} battles={battles} palette={palette} />}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 }}>
         <KindLegend palette={palette} />
         <Legend palette={palette} />
@@ -380,7 +393,7 @@ export default function AtlasScreen() {
   const pinSpots = useMemo(() => mapMarks.filter(mark => mark.look !== 'city').map(mark => mark.world), [mapMarks]);
   const map = world && home && (
     <MapFrame places={pins}>
-      <ZoomPan width={mapW} height={size.height} content={world} home={home} homeTurn={homeTurn} most={MOST_ZOOM} onSettle={setView} onTap={() => tapMap.current()} spots={pinSpots} lead={{ to: pageView, at: rise.zoom }} travels={!!target}
+      <ZoomPan width={mapW} height={size.height} content={world} home={home} homeTurn={homeTurn} most={MOST_ZOOM} onSettle={setView} onTap={() => tapMap.current()} spots={pinSpots} journey={{ route, at: passed }} lead={{ to: pageView, at: rise.zoom }} travels={!!target}
         over={camera => <>
           {bordersYear !== undefined && settled && <StateNames year={bordersYear} world={world} view={settled} taken={marksRoom(mapMarks)} room={[0, labelRoom.top, mapW, labelRoom.bottom]} camera={camera} palette={palette} />}
           <MapMarks marks={mapMarks} camera={camera} palette={palette} onPin={names => tapPin.current(names)} places={pins} />
@@ -420,9 +433,9 @@ export default function AtlasScreen() {
               <ScrollView>{known.filter(place => crowd.includes(place.name)).map(place => <PlaceRow key={place.name} place={place} onPick={name => pickPlaces([name])} palette={palette} />)}</ScrollView>
             </Card>
           )}
-          {byBattles && battles.length > 0 && <Pager key={String(stop)} peek={battles.length > 1 ? CARD_PEEK : 0} data={battles} index={Math.min(at, battles.length - 1)} onIndex={setAt} keyOf={battle => battle.slug}
-            renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} peeks={battles.length > 1} dated={stop === 'all'} onTall={now => setTall(was => (was[battle.slug] === now ? was : { ...was, [battle.slug]: now }))} palette={palette} />} />}
-          {noted !== undefined && !tight && <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, bottom: current ? (tall[current.slug] ?? CARDS - GAP) + GAP : 0 }}>
+          {byBattles && battles.length > 0 && <Pager key={String(stop)} peek={battles.length > 1 ? CARD_PEEK : 0} data={battles} progress={passed} index={Math.min(at, battles.length - 1)} onIndex={setAt} keyOf={battle => battle.slug}
+            renderPage={battle => <BattleCard battle={battle} height={CARDS - GAP} peeks={battles.length > 1} dated={stop === 'all'} least={tall[String(stop)]} onTall={now => setTall(was => (now <= (was[String(stop)] ?? 0) ? was : { ...was, [String(stop)]: now }))} palette={palette} />} />}
+          {noted !== undefined && !tight && <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, bottom: current ? (tall[String(stop)] ?? CARDS - GAP) + GAP : 0 }}>
             <GlassBar label="العهد" plain panel><YearNote year={noted} palette={palette} /></GlassBar>
           </View>}
         </Animated.View>

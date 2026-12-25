@@ -44,9 +44,9 @@ flowchart RL
 | `PlaceCard` | (onPress) | [صفحة الموضع](place.md) | [components/battles/PlaceKinds.tsx:39](../../mobile/src/components/battles/PlaceKinds.tsx#L39) |
 | `PlaceRow` | (onPress) | [صفحة الموضع](place.md) | [components/battles/PlaceKinds.tsx:57](../../mobile/src/components/battles/PlaceKinds.tsx#L57) |
 | `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:34](../../mobile/src/components/tarajim/PersonCards.tsx#L34) |
-| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:90](../../mobile/src/screens/atlas.tsx#L90) |
-| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:107](../../mobile/src/screens/atlas.tsx#L107) |
-| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:130](../../mobile/src/screens/atlas.tsx#L130) |
+| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:94](../../mobile/src/screens/atlas.tsx#L94) |
+| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:111](../../mobile/src/screens/atlas.tsx#L111) |
+| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:134](../../mobile/src/screens/atlas.tsx#L134) |
 
 ## Sheets
 

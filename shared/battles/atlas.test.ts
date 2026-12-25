@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BATTLES } from '../history';
 import { atlasStops, atStop, stopBattles, NARROWEST_MAP, battlesAt, layerBox, layerOf, lonePlaces, rulerMarks, screenBox, stopPins, yearBox } from './atlas';
 import { searchBattles } from './battle';
+import { orderIn } from './order';
 import { battleKind, MADINAH_YEARS } from './timeline';
 import { PIN_JOIN, projector, RELIEF_EXTENT, type LonLat } from './map';
 import land from '../data/battles/land.json';
@@ -19,6 +20,14 @@ describe('the atlas', () => {
   it('pins only places a book gives: every pin is some battle\'s sourced place', () => {
     const sourced = new Map(BATTLES.flatMap(battle => (battle.place?.refs.some(ref => ref.text) ? [[battle.place.name, battle.place.at] as const] : [])));
     for (const stop of atlasStops(BATTLES)) stopPins(BATTLES, stop).forEach(pin => expect(sourced.get(pin.name)).toEqual(pin.at));
+  });
+
+  it('gives the battles of a year in the order of the Siyar, and leaves none of them out', () => {
+    for (const year of atlasStops(BATTLES).filter(stop => typeof stop === 'number')) {
+      const here = stopBattles(BATTLES, year).map(battle => battle.slug);
+      if (here.length > 1) expect(orderIn(year).map(each => each.battle), String(year)).toEqual(here);
+    }
+    expect(stopBattles(BATTLES, 8).map(battle => battle.slug)).toEqual(['mutah', 'fath-makkah', 'hunayn', 'taif']);
   });
 
   it('puts every battle on exactly one year stop of the one timeline, the years in order and the undated last', () => {

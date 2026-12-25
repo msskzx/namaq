@@ -30,12 +30,12 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await page.getByRole('button', { name: 'الطبقات' }).click();
   await expect(page.getByText('مواضع السنة المختارة')).toBeVisible();
   await page.getByRole('button', { name: 'السنة ١٥' }).click();
-  await expect(page.getByRole('button', { name: /^معركة القادسية/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^معركة اليرموك/ })).toBeVisible();
 
   // A search covers the map with its results, as in a maps app, and a pick goes back to the map (owner, 2026-12-20).
   await page.getByLabel('ابحث في الخريطة').fill('اليرموك');
   await expect(page.getByRole('heading', { name: 'الغزوات والمعارك' })).toBeVisible();
-  await page.getByRole('button', { name: 'معركة اليرموك' }).click();
+  await page.getByRole('button', { name: 'معركة اليرموك', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'الغزوات والمعارك' })).toHaveCount(0);
   // A pick finds its battle in place (owner, 2026-12-04): no second sheet; its year opens on its card and its pin is ringed.
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -96,7 +96,7 @@ for (const [width, height, top, bottom] of [[375, 667, 20, 0], [393, 852, 62, 34
   const client = await page.context().newCDPSession(page);
   await client.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom } });
   await open(page, '/atlas?year=8');
-  const card = page.getByRole('button', { name: /^غزوة الطائف/ });
+  const card = page.getByRole('button', { name: /^غزوة مؤتة/ });
   await expect(card).toBeVisible();
   const note = page.getByText('في حياة رسول الله ﷺ');
   const over = (await ((await note.count()) ? note : card).boundingBox())!;
@@ -108,6 +108,35 @@ for (const [width, height, top, bottom] of [[375, 667, 20, 0], [393, 852, 62, 34
   }).toBe(true);
   await open(page, '/atlas?year=15');
   for (const name of ['القادسية', 'اليرموك']) await expect(page.getByRole('img', { name: /^خريطة: / }).locator('text', { hasText: name }).first()).toBeAttached();
+});
+
+// Owner, 2026-12-25: «The map should follow the card», and the cards of a year must not change size as they are swiped.
+test('the map follows the swiped battle in the order of the book, and the cards of a year have one height', async ({ page }) => {
+  await open(page, '/atlas?year=8');
+  const cards = ['غزوة مؤتة', 'فتح مكة', 'غزوة حنين', 'غزوة الطائف'];
+  await expect(page.getByRole('button', { name: cards[0] }).first()).toBeVisible();
+  const list = page.locator('div').filter({ hasText: cards[0] }).filter({ hasText: cards[3] }).last();
+  const tall = await list.evaluate((from, names) => {
+    const within = [...from.querySelectorAll('*')];
+    return names.map(name => {
+      let at = within.find(each => each.children.length === 0 && each.textContent === name) ?? null;
+      while (at && getComputedStyle(at).borderTopWidth === '0px') at = at.parentElement;
+      return Math.round(at?.getBoundingClientRect().height ?? 0);
+    });
+  }, cards);
+  expect(tall[0]).toBeGreaterThan(100);
+  expect(new Set(tall).size).toBe(1);
+  const found = page.getByRole('img', { name: /^خريطة: / }).locator('circle[fill-opacity]');
+  const across = async () => (await found.evaluateAll(dots => dots.map(dot => { const { left, width } = dot.nextElementSibling!.getBoundingClientRect(); return { width, middle: left + width / 2 }; }))).sort((a, b) => b.width - a.width)[0].middle;
+  const middle = page.viewportSize()!.width / 2;
+  for (const step of [1, 2]) {
+    await list.evaluate((from, to) => {
+      const pages = [...from.querySelectorAll('*'), from, from.parentElement!, from.parentElement!.parentElement!].find(each => getComputedStyle(each).scrollSnapType.startsWith('x'))!;
+      pages.scrollBy({ left: Math.sign(to) * pages.firstElementChild!.firstElementChild!.getBoundingClientRect().width, behavior: 'smooth' });
+    }, step);
+    await expect(page.getByText(cards[step]).first()).toBeInViewport();
+    await expect.poll(async () => Math.abs(await across() - middle)).toBeLessThan(12);
+  }
 });
 
 // Owner, 2026-12-25 (clip /mnt/project-files/map-opening/a2-page-peeks-dark.mp4): the top of the place's page peeks from the
@@ -259,7 +288,7 @@ test('a quick drag moves the map and leaves the bars as they are, shown or hidde
   await expect(pickedStop(page, 'السنة ٨')).toBeVisible();
   const { width, height } = page.viewportSize()!;
   const [x, y] = [width * 0.7, height * 0.62];
-  const pin = page.getByRole('button', { name: 'مؤتة', exact: true });
+  const pin = page.getByRole('button', { name: /، مكة|مكة، / });
   const pill = page.getByRole('button', { name: 'السنة ٨، أظهر الأدوات' });
   const drag = async (way: 1 | -1) => {
     const before = (await pin.boundingBox())!;
@@ -283,7 +312,7 @@ test('a quick drag moves the map and leaves the bars as they are, shown or hidde
 // PR 1810's CI, 2026-12-23: on a slow run the map's own tap came long after the pin's and hid the card the pin had just opened.
 test('a tap on a pin keeps the bars on a slow phone too', async ({ page }) => {
   await open(page, '/atlas?year=8');
-  await page.getByRole('button', { name: 'مؤتة', exact: true }).click();
+  await page.getByRole('button', { name: /، مكة|مكة، / }).click();
   await page.evaluate(() => { const end = performance.now() + 900; while (performance.now() < end); });
   await page.waitForTimeout(800);
   await expect(page.getByRole('button', { name: /أظهر الأدوات$/ })).toHaveCount(0);
@@ -297,7 +326,7 @@ test.describe('the year card', () => {
     await expect(page.getByRole('img', { name: /^خريطة: .*المدينة/ })).toBeVisible();
     await page.getByRole('button', { name: 'افتح السنة ٥ في الغزوات والمعارك' }).click();
     await expect(page).toHaveURL(/\/atlas\?year=5/);
-    await expect(page.getByRole('button', { name: /^غزوة الخندق/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^غزوة بني المصطلق/ })).toBeVisible();
   });
 
   // Its link carries the time of the press, so two presses are two addresses (docs/plans/links-stay-in-tab.md).
@@ -306,7 +335,7 @@ test.describe('the year card', () => {
     const button = page.getByRole('button', { name: 'افتح السنة ٥ في الغزوات والمعارك' });
     await button.evaluate((each: HTMLElement) => { each.click(); setTimeout(() => each.click(), 80); });
     await expect(page).toHaveURL(/\/atlas\?year=5/);
-    await expect(page.getByRole('button', { name: /^غزوة الخندق/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^غزوة بني المصطلق/ })).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL(/\/library$/);
   });

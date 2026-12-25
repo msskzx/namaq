@@ -1,9 +1,10 @@
 import { useRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming, type DerivedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedReaction, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming, type DerivedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { coverCamera, mixCamera, pinchCamera, scaleAbout, type Camera, type Fingers, type Size } from '@/lib/camera';
+import { journeyCamera, type Journey } from '@/lib/journey';
 import { MIN_TAP } from '@/ui/tapSize';
 import { glide } from '@/ui/motion';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -11,9 +12,10 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 const DOUBLE_TAP_ZOOM = 2;
 const TAP_REACH = 10;
 const GLIDE = { duration: 220 };
+const LANDED = 0.01;
 const TRAVEL = { duration: 500, easing: glide };
 
-export default function ZoomPan({ width, height, content, home, homeTurn, most, onSettle, onTap, spots = [], lead, travels = false, children, over }: {
+export default function ZoomPan({ width, height, content, home, homeTurn, most, onSettle, onTap, spots = [], lead, journey, travels = false, children, over }: {
   width: number; height: number;
   content: Size;
   home: Camera;
@@ -23,6 +25,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
   onTap?: () => void;
   spots?: readonly (readonly [number, number])[];
   lead?: { to: Camera | undefined; at: DerivedValue<number> };
+  journey?: { route: Journey | undefined; at: SharedValue<number> };
   travels?: boolean;
   children: ReactNode;
   over?: (camera: DerivedValue<Camera>) => ReactNode;
@@ -51,6 +54,13 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
     atHome.set(false);
     goingHome.set(false);
   };
+  const setOut = useSharedValue<{ from: Camera; at: number } | null>(null);
+  const joined = useSharedValue(false);
+  const stopFollowing = () => {
+    'worklet';
+    setOut.set(null);
+    joined.set(false);
+  };
   useOnChange([homeTurn, home.s, home.x, home.y, width, height, content.width, content.height], () => {
     const now = camera.get();
     const held = coverCamera({ ...now, s: (now.s * laidOn.current) / content.width }, content, view, most);
@@ -61,6 +71,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
     const at = atHome.get() && !going ? there : held;
     camera.set(at);
     if (!going) { onSettle(at); return; }
+    stopFollowing();
     atHome.set(true);
     goingHome.set(true);
     camera.set(withTiming(there, reduced ? { duration: 0 } : travels ? TRAVEL : GLIDE, done => {
@@ -69,11 +80,28 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
       scheduleOnRN(onSettle, there);
     }));
   });
+  const route = journey?.route;
+  const routeAt = journey?.at;
+  useAnimatedReaction(() => routeAt?.get() ?? 0, (at, before) => {
+    if (!route || before === null || at === before) return;
+    if (Math.abs(at - before) >= 1) { stopFollowing(); return; }
+    const landed = Math.abs(at - Math.round(at)) < LANDED;
+    if (reduced && !landed) return;
+    const start = setOut.get() ?? { from: camera.get(), at: before };
+    if (!setOut.get()) { setOut.set(start); leaveHome(); }
+    const along = coverCamera(journeyCamera(route, landed ? Math.round(at) : at), content, view, most);
+    const share = joined.get() || reduced ? 1 : Math.min(1, Math.abs(at - start.at));
+    if (share > 1 - LANDED) joined.set(true);
+    const next = joined.get() ? along : mixCamera(start.from, along, share);
+    camera.set(next);
+    if (landed) scheduleOnRN(onSettle, next);
+  }, [route, reduced, width, height, content.width, content.height]);
   const begin = () => {
     'worklet';
     moved.set(true);
     active.set(active.get() + 1);
     leaveHome();
+    stopFollowing();
   };
   const finish = () => {
     'worklet';
@@ -116,6 +144,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
       if (active.get() > 0 || moved.get()) return;
       const now = camera.get();
       leaveHome();
+      stopFollowing();
       glideTo(coverCamera(scaleAbout(now, now.s * DOUBLE_TAP_ZOOM, event.x, event.y), content, view, most, event.x, event.y));
     });
   const tap = Gesture.Tap()

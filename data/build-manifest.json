@@ -23,6 +23,18 @@
    "shared/data/battles/lands.json": "5d6ba3c78e4e3a9a00701df929d6b1015c0198bff68009c5a0b6040417b509f5"
   }
  },
+ "battles:order": {
+  "command": "npm run graph:build -- --artifact=battles:order",
+  "pinned": {},
+  "files": {
+   "data/entities/battleOrder.json": "239f9ef7c836fdb6641fce0d16a7efe589abe253b46498ef129b4bb83f31062e",
+   "data/history/sources/siyar-alam-al-nubala-risalah": "e8e93b2057ff3760be02b089f46642933479a31ec2eaa545566fcc9ccec7556f",
+   "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696"
+  },
+  "outputs": {
+   "shared/data/battles/order.json": "931123a5b8a6cd956acf41f5c7998ed3485dbce864ebbb9a41f75c411e54d723"
+  }
+ },
  "hadith:bayquniyya": {
   "command": "npm run graph:build -- --artifact=hadith:bayquniyya",
   "pinned": {
