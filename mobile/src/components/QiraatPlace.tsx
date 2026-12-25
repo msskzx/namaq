@@ -1,7 +1,8 @@
-import { memo, useMemo } from 'react';
+import { memo, useContext, useMemo } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
+import { OpenCards } from '@/ui/cardContext';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import { sourcesOf } from '@/ui/SourceLine';
 import { qiraatSources } from '@shared/quiz/bookSources';
@@ -9,7 +10,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { qiraatOf } from '@shared/quran/qiraatData';
 import { surahName } from '@shared/quran/surahNames';
 import { ayahMushafTokens } from '@/lib/mushaf';
-import { washOf, type Palette } from '@/lib/theme';
+import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
 import LitAyat from './quran/text/LitAyat';
 import AyahPlace from './quran/text/AyahPlace';
 import { CopyWords } from '@/ui/copySlot';
@@ -44,6 +45,8 @@ function QiraatPlace({ ayah, words, mark, bare = false, named = true, palette, o
   mark?: readonly number[];
   bare?: boolean;
   named?: boolean; palette: Palette; onOpen?: () => void; hint?: string }) {
+  const open = useContext(OpenCards) && !bare;
+  const edge = open ? PAGE_GUTTER : EDGE;
   const all = qiraatOf(ayah);
   const shown = (words ?? all.map((_, i) => i)).map(i => all[i]).filter(Boolean);
   const tokens = useMemo(() => ayahMushafTokens(ayah), [ayah]);
@@ -64,13 +67,13 @@ function QiraatPlace({ ayah, words, mark, bare = false, named = true, palette, o
   const text = <LitAyat ayat={[{ key: ayah, words: tokens.filter(word => word !== '۞'), lit, number }]} menu={ayah} palette={palette} />;
   const body = (
     <View style={{ gap: 6, paddingTop: named || bare ? 0 : 10, paddingBottom: bare ? 0 : 10 }}>
-      {named && <AyahPlace keys={[ayah]} edge={EDGE} palette={palette} />}
+      {named && <AyahPlace keys={[ayah]} edge={edge} palette={palette} />}
       {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القراءات'}>{text}</OpenPart> : text}
       {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القراءات'} style={{ gap: 4 }}>{readings}</OpenPart> : readings}
     </View>
   );
   return bare ? <View style={{ paddingHorizontal: EDGE }}>{body}</View> : (
-    <SharedCard uncapped="home" palette={palette} pad={[0, EDGE]} clip source={sourcesOf(qiraatSources(ayah))} shareLabel={`شارك قراءات ${surahName(surah)} ${num(number)}`}
+    <SharedCard uncapped="home" palette={palette} pad={[0, edge]} clip bleed={open} source={sourcesOf(qiraatSources(ayah))} shareLabel={`شارك قراءات ${surahName(surah)} ${num(number)}`}
       shareHead={<ShareHead title="القراءات العشر" palette={palette} />}
       saves={{ kind: 'note-qiraat', item: ayah, text: `القراءات في ${surahName(surah)} ${num(number)}` }}>{body}</SharedCard>
   );

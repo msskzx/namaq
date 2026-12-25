@@ -2,14 +2,14 @@ import { useMemo, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Text } from '@/ui/Text';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
+import TopBar from '@/ui/TopBar';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import { ChevronUp } from 'lucide-react-native';
 import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { useShrinkOnScroll } from '@/lib/chrome';
-import { usePalette } from '@/lib/theme';
 import { back } from '@/lib/ways';
 import { READERS, RIWAYAT, type ReaderId } from '@shared/quran/qiraat';
 import { filterName, filterRawis, qiraatPlaces, riwayatOf, type QiraatFilter } from '@shared/quran/qiraatPlaces';
@@ -21,10 +21,8 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 type Row = { kind: 'surah'; surah: number } | { kind: 'place'; key: string; words: number[] };
 
 export default function QiraatScreen() {
-  const palette = usePalette();
-  const shrink = useShrinkOnScroll();
+  const { palette, onScroll: shrink, atHead } = usePicturePage('qiraat');
   const bottom = useTabBarSpace();
-  const topSpace = useTopBarSpace();
   const list = useRef<FlatList<Row>>(null);
   const { ayah, at } = useLocalSearchParams<{ ayah?: string; at?: string }>();
   const [query, setQuery] = useState('');
@@ -46,6 +44,7 @@ export default function QiraatScreen() {
   const shown = start > 0 ? rows.slice(rows[start - 1].kind === 'surah' ? start - 1 : start) : rows;
   const head = (
     <View style={{ gap: 10, paddingBottom: 4 }}>
+      <PageHead art="qiraat" title="القراءات" palette={palette} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="tablist">
         <Chip role="tab" label="الكل" on={!filter.reader} onPress={() => reader(undefined)} palette={palette} />
         {READERS.map(r => <Chip key={r.id} role="tab" label={r.name} on={filter.reader === r.id} onPress={() => reader(r.id)} palette={palette} />)}
@@ -63,16 +62,16 @@ export default function QiraatScreen() {
     </View>
   );
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} search={{ value: query, onChangeText: text => { setFrom(undefined); setQuery(text); }, placeholder: 'ابحث في القراءات', label: 'ابحث عن كلمة أو سورة' }} />
       <FlatList ref={list} data={shown} onScroll={shrink} scrollEventThrottle={16} keyboardShouldPersistTaps="handled"
         keyExtractor={row => (row.kind === 'surah' ? `s${row.surah}` : row.key)}
-        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 10 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 10 }}
         ListHeaderComponent={head}
         ListEmptyComponent={<Empty text="لا موضع بهذه الكلمة. جرّب كلمة أقصر." palette={palette} />}
         renderItem={({ item }) => (item.kind === 'surah'
           ? <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: 6 }}>{surahName(item.surah)}</Text>
           : <QiraatPlace ayah={item.key} words={item.words} mark={mark} palette={palette} />)} />
-    </View>
+    </PicturePage>
   );
 }

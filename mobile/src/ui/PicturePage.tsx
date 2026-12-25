@@ -3,6 +3,7 @@ import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-n
 import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useShrinkOnScroll } from '@/lib/chrome';
+import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { ForcePalette, onPicture, usePalette, type Palette } from '@/lib/theme';
 import { BarOnPicture } from '@/ui/barOnPicture';
 import { OpenCards } from '@/ui/cardContext';
@@ -22,7 +23,14 @@ export function usePicturePage(art: PostArt, shown = '') {
     setScrolled(now => (!!now[key] === away ? now : { ...now, [key]: away }));
   }, [shrink]);
   const onScroll = useMemo(() => scrollOf(shown), [scrollOf, shown]);
-  return { palette, onScroll, scrollOf, atHead: !scrolled[shown] };
+  const forget = useCallback((key: string) => setScrolled(now => (now[key] ? { ...now, [key]: false } : now)), []);
+  const pages = useMemo(() => ({ scrollOf, forget }), [scrollOf, forget]);
+  return { palette, onScroll, pages, atHead: !scrolled[shown] };
+}
+
+export function usePageScroll({ scrollOf, forget }: ReturnType<typeof usePicturePage>['pages'], key: string) {
+  useOnLeave(() => forget(key));
+  return useMemo(() => scrollOf(key), [scrollOf, key]);
 }
 
 export default function PicturePage({ palette, atHead, children }: { palette: Palette; atHead: boolean; children: ReactNode }) {

@@ -351,8 +351,8 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `PathAyat` | (onPick) | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:80](../mobile/src/components/PathAyat.tsx#L80) |
 | `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:190](../mobile/src/components/TreePager.tsx#L190) |
 | `TreePost` | (open) | [متشابهات القرآن](feature-map/branches.md) | [components/TreePost.tsx:29](../mobile/src/components/TreePost.tsx#L29) |
-| `WordView` | (open) | [المصحف عند آية](feature-map/mushaf.md) | [components/WordSheet.tsx:107](../mobile/src/components/WordSheet.tsx#L107) |
-| `WordView` | (openEntry) | [مادة المعجم](feature-map/lexicon-entry.md) | [components/WordSheet.tsx:108](../mobile/src/components/WordSheet.tsx#L108) |
+| `WordView` | (open) | [المصحف عند آية](feature-map/mushaf.md) | [components/WordSheet.tsx:108](../mobile/src/components/WordSheet.tsx#L108) |
+| `WordView` | (openEntry) | [مادة المعجم](feature-map/lexicon-entry.md) | [components/WordSheet.tsx:109](../mobile/src/components/WordSheet.tsx#L109) |
 | `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [ui/OpenInBook.tsx:12](../mobile/src/ui/OpenInBook.tsx#L12) |
 | `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:68](../mobile/src/ui/TopBar.tsx#L68) |
 | `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:74](../mobile/src/ui/TopBar.tsx#L74) |

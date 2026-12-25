@@ -27,7 +27,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TermExampleCard` | افتح صفحة ‹› | [صفحة الآية](ayah.md) | [components/BalaghaTerm.tsx:79](../../mobile/src/components/BalaghaTerm.tsx#L79) |
+| `TermExampleCard` | افتح صفحة ‹› | [صفحة الآية](ayah.md) | [components/BalaghaTerm.tsx:83](../../mobile/src/components/BalaghaTerm.tsx#L83) |
 
 ## Sheets
 

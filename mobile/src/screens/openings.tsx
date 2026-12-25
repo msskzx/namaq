@@ -7,12 +7,14 @@ import { OATH_SCHOLARS, SUYUTI_OATH_CARDS, oathGroups, scholarName, type OathSch
 import { OathScholarChips } from '@/components/OathScholars';
 import { openingList } from '@/lib/quranViews';
 import { Text } from '@/ui/Text';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { ayahOf, surahNames } from '@/lib/branches';
-import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll } from '@/lib/chrome';
 import { shareCard } from '@/lib/shareImage';
-import { usePalette, type Palette } from '@/lib/theme';
+import type { Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
 import SaveButton from '@/ui/SaveButton';
 import { CARD_PAD, CardWithRow } from '@/ui/Card';
@@ -49,10 +51,10 @@ function Opening({ card, sole, by, palette, onLayout }: { card: OpeningCard; sol
   ) });
   return (
     <View style={{ marginBottom: 20, gap: 2 }} onLayout={onLayout && (e => onLayout(e.nativeEvent.layout.y))}>
-      {!sole && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right', paddingHorizontal: 4, paddingBottom: 4 }}>
+      {!sole && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right', paddingBottom: 4 }}>
         {card.title}{by && card.kind === 'oath' ? <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '400' }}>{` · عند ${scholarName(by)}`}</Text> : null}
       </Text>}
-      <CardWithRow uncapped="home" palette={palette} pad={[0, 16]} clip source={[...kindSource, ...cardSource]}
+      <CardWithRow uncapped="home" palette={palette} pad={[0, 16]} clip bleed source={[...kindSource, ...cardSource]}
         foot={<MarkLegend kinds={marks} palette={palette} />} row={<>
         {openingList().some(each => each.id === card.id) && <SaveButton saves={{ kind: 'opening', item: card.id, text: card.title }} />}
         <IconButton name="شارك" Icon={Send} label={`شارك ${card.title}`} onPress={share} />
@@ -64,8 +66,7 @@ function Opening({ card, sole, by, palette, onLayout }: { card: OpeningCard; sol
 }
 
 export default function OpeningsScreen() {
-  const palette = usePalette();
-  const shrink = useShrinkOnScroll();
+  const { palette, onScroll, atHead } = usePicturePage('openings');
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -90,9 +91,10 @@ export default function OpeningsScreen() {
   };
   const first = new Set(kinds.flatMap(k => shown(k.id)).slice(0, FIRST_CARDS).map(card => card.id));
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في فواتح السور', label: 'ابحث في فواتح السور' }} />
-      <ScrollView ref={scroll} onScroll={shrink} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace + 4, paddingBottom: bottom }}>
+      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom }}>
+        <PageHead art="openings" title="فواتح السور" palette={palette} />
         <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 4, paddingBottom: 8 }}>
           <Chip role="tab" label="الكل" on={!kind} onPress={() => { setKind(null); scroll.current?.scrollTo({ y: 0, animated: false }); }} palette={palette} />
           {OPENING_KINDS.map(k => {
@@ -123,7 +125,7 @@ export default function OpeningsScreen() {
           );
         })}
       </ScrollView>
-    </View>
+    </PicturePage>
   );
 }
 
