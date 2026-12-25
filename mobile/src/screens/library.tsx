@@ -6,12 +6,15 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { NotebookPen } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import BarStrip from '@/ui/BarStrip';
+import PageHead from '@/ui/PageHead';
+import Parted from '@/ui/Parted';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import Tabs from '@/ui/Tabs';
 import { useSwitchIn } from '@/ui/switchIn';
 import Chip from '@/ui/Chip';
 import RowScroll from '@/ui/RowScroll';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll } from '@/lib/chrome';
 import { useCarried } from '@/lib/hooks/useCarried';
 import { openMushaf, goTo } from '@/lib/ways';
 import { markAyah, mostForgotten, readAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
@@ -27,7 +30,7 @@ import { ayahText } from '@/lib/mushaf';
 import { NOTE_LABEL, ShelfCard, ShelfHead, useHomeCards } from '@/components/HomeCards';
 import { ForgottenPost, SavedFeedCard, SavedPairPost, SavedTreePost } from '@/components/HomeFeed';
 import type { SavedCard } from '@/lib/home';
-import { usePalette, type Palette } from '@/lib/theme';
+import { type Palette } from '@/lib/theme';
 import Empty from '@/ui/Empty';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -86,10 +89,9 @@ const SurahHead = ({ surah, palette }: { surah: number; palette: Palette }) => (
 );
 
 export default function LibraryScreen() {
-  const palette = usePalette();
+  const { palette, onScroll, atHead } = usePicturePage('saved');
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
-  const onScroll = useShrinkOnScroll();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(TABS.some(item => item.key === params.tab) ? params.tab as Tab : 'all');
   const [query, setQuery] = useState('');
@@ -159,16 +161,17 @@ export default function LibraryScreen() {
     : 'لا شيء في مدونتك بعد. احفظ آية أو شجرة أو بطاقة مقارنة، أو أي بطاقة في الرئيسية بزر «احفظ» تحتها، لتجدها هنا.';
 
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} search={{ value: query, onChangeText: setQuery, placeholder: SEARCH, label: SEARCH }} />
       <FlatList ref={list} data={rows} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         keyExtractor={row => `${tab}|${row.row === 'entry' ? row.entry.id : row.row === 'surah' ? `surah:${row.surah}` : 'others'}`}
-        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom + 16, gap: 12 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom + 16, gap: 12 }}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
           appScroll(() => list.current?.scrollToOffset({ offset: index * averageItemLength }), true);
           retry.after(300, () => appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0, viewOffset: topSpace }), true));
         }}
         ListHeaderComponent={<View style={{ gap: 14, marginBottom: 4 }}>
+          <PageHead art="saved" title="مدونتي" palette={palette} />
           <Tabs options={TABS} value={tab} onChange={setTab} label="ما يُعرض" palette={palette} fill />
           {groups.length > 1 && (
             <RowScroll>
@@ -178,16 +181,16 @@ export default function LibraryScreen() {
           )}
           {group === 'ayat' && <JuzStrip rows={rows} title={tab === 'forgotten' ? 'أين نسيت في المصحف' : undefined} onJuz={toJuz} palette={palette} />}
         </View>}
-        renderItem={({ item: row }) => <Animated.View entering={switchIn}>{row.row === 'surah'
+        renderItem={({ item: row, index }) => <Animated.View entering={switchIn}>{row.row === 'surah'
           ? <SurahHead surah={row.surah} palette={palette} />
           : row.row === 'others'
           ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, marginTop: 8 }}>خارج المصحف</Text>
-          : <View style={{ gap: 6 }}>
+          : <Parted gap={6} line={index > 0 && rows[index - 1].row === 'entry'}>
             {row.entry.kind !== 'forgotten' && <Text style={{ color: palette.muted, fontSize: 13 }}>{headLine(row.entry, byId.get(row.entry.id)!.group)}</Text>}
             {entryCard(row.entry)}
-          </View>}</Animated.View>}
+          </Parted>}</Animated.View>}
         ListEmptyComponent={<Animated.View key={tab} entering={switchIn}><Empty palette={palette} text={empty} /></Animated.View>} />
       {menus}
-    </View>
+    </PicturePage>
   );
 }

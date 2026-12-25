@@ -2,6 +2,7 @@ import { useMemo, useState, useSyncExternalStore } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import type { Palette } from '@/lib/theme';
+import type { PostArt } from '@/ui/headArt';
 import { feedRun, quizBookOn } from '@/components/HomeFeed';
 import { branchesOf, type TreeBranch } from '@/components/QuizKindTree';
 import { interestOf, type SectionId } from '@shared/interests';
@@ -14,6 +15,8 @@ import { PAGE_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 export type Asked = { kind: FeedQuizKind; seed: number };
 
 const TALL: readonly FeedQuizKind[] = [...PAGE_TOPICS, 'BRANCHES', 'COMPARE', 'ORDER'];
+
+export const SCIENCE_ART: Record<SectionId, PostArt> = { quran: 'mushaf', lisan: 'irab', hadith: 'hadith', history: 'stories' };
 
 export const freshSeed = () => Math.floor(Math.random() * 2 ** 31);
 export const sectionOf = (kind: FeedQuizKind): SectionId => interestOf(kind)?.section ?? 'quran';

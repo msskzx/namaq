@@ -6,7 +6,7 @@ import type { Branch, Variant } from '@shared/quran/branches';
 import { num } from '@shared/quran/arabicNumber';
 import { askedNodes, branchNodes } from '@shared/quiz/branchAnswers';
 import { MatrixInputs, type TreeQuestion } from './QuizTree';
-import { type Palette } from '@/lib/theme';
+import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 
 const tree = example.tree as Branch;
 const prefixes = example.prefixes as Variant[];
@@ -22,7 +22,7 @@ export default function QuizExplainer({ leaves, palette }: { leaves: number; pal
       <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>
         {`تكمل ${num(leaves)} من الآيات المتشابهة، ويُعرض باقيها مكتوبًا. فإن كانت أقل طُلبت كلها.`}
       </Text>
-      <MatrixInputs question={question} values={values} hints={[]} palette={palette} />
+      <View style={{ marginHorizontal: -PAGE_GUTTER }}><MatrixInputs question={question} values={values} hints={[]} palette={palette} /></View>
       {rule('التصحيح: ', 'تكفي من كل طرف كلمتاه الأوليان، ويجب أن تصح كل كلمة تكتبها وبترتيبها. اكتب بالإملاء المعتاد لا برسم المصحف، والهمزة على أي كرسي. لكل طرف صحيح نقطة، ويُصحَّح كل طرف على الآية التي هو فيها.')}
       {rule('الكلمة الملوّنة: ', 'بعد التحقق، كلمة تكتبها الآيات بضبط مختلف، مثل «إِن» و«إِنْ»، تُرسم باللون الحجري كما في متشابهات القرآن. اضغط الآية لتراها في سياقها.')}
       {rule('الكلمة الأولى: ', 'إذا بدأت بعض الآيات بالواو أو الفاء جاءت كل صيغة في صفها.')}
