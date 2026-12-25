@@ -1,29 +1,26 @@
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import { useShrinkOnScroll } from '@/lib/chrome';
-import PageTitle from '@/ui/PageTitle';
-import { usePalette } from '@/lib/theme';
+import TopBar from '@/ui/TopBar';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
 import { findPerson, ofName } from '@/lib/tarajim';
 import VirtueCards from '@/components/tarajim/VirtueCards';
 
 export default function VirtuesScreen() {
-  const palette = usePalette();
+  const { palette, onScroll, atHead } = usePicturePage('person');
   const bottom = useTabBarSpace();
-  const topSpace = useTopBarSpace();
-  const onScroll = useShrinkOnScroll();
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
   const person = findPerson(slug);
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 16 }}>
-        {person && <PageTitle text={`مناقب ${ofName(person)}`} />}
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 28 }}>
+        {person && <PageHead art="person" title={`مناقب ${ofName(person)}`} palette={palette} />}
         {person && <VirtueCards person={person} palette={palette} />}
       </ScrollView>
-    </View>
+    </PicturePage>
   );
 }

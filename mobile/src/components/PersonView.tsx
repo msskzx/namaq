@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { CalendarDays, MapPin } from 'lucide-react-native';
@@ -8,6 +8,7 @@ import { sourceById } from '@shared/sources';
 import { Text } from '@/ui/Text';
 import { CopyTitle, CopyWords } from '@/ui/copySlot';
 import type { CardEnd } from '@/ui/Card';
+import { OpenCards } from '@/ui/cardContext';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
@@ -83,11 +84,12 @@ function Part({ title, picture, big = false, palette, children, above, row, sour
   above?: React.ReactNode;
   row?: React.ReactNode;
   source?: QuizSource[] }) {
+  const onPage = useContext(OpenCards);
   return (
     <View style={{ gap: 8 }} ref={onSpot && (view => onSpot(title, view))}>
       <SectionHead picture={big ? picture : undefined} title={title} aside={aside} size={big ? 40 : 22} palette={palette} />
       {above}
-      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} {...end} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
+      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed || (onPage && pad === 0)} row={row} {...end} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
         shareHead={<>{head}<Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
     </View>
   );
@@ -287,15 +289,16 @@ export function PersonNames({ person, palette, others = true, line: lined = true
 
 export function PersonHero({ person, palette, linked: asked, onOpen, headed = false }: { person: AppPerson; palette: Palette; linked?: boolean; onOpen?: () => void; headed?: boolean }) {
   const linked = useLinked(asked);
+  const onPage = useContext(OpenCards);
   const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug } });
   const kunya = either(person.kunya.map(fact => kunyaName(fact.text)));
   const f = person.sex === 'FEMALE';
   const head = <><CopyTitle>{pageTitle(person)}</CopyTitle><ShareHead title={pageTitle(person)} palette={palette} /></>;
   return (
-    <SharedCard uncapped="short" palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
+    <SharedCard uncapped="short" palette={palette} pad={0} gap={0} clip bleed={onPage} source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
       saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}
       row={linked && person.fullName && <IconButton name="النسب" Icon={FEATURE_ICON.nasab} label={f ? 'شجرة نسبها، وقارنها بغيرها' : 'شجرة نسبه، وقارنه بغيره'} onPress={tree} />}>
-      <View style={{ padding: 14, gap: 10 }}>
+      <View style={{ paddingVertical: 14, paddingHorizontal: onPage ? PAGE_GUTTER : 14, gap: 10 }}>
         {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ترجمة ${sentenceName(person)}`} style={{ gap: 10 }}>
           <PersonNames person={person} palette={palette} headed={headed} />
           {kunya && <Text style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`كنيت${suffixOf(person)} `}</Text>{kunya}</Text>}
@@ -338,7 +341,7 @@ export function PersonLife({ person, palette, linked, marked, onPerson }: { pers
 
 export type PersonMark = { virtue?: number; tie?: string; life?: string };
 
-export function PersonPage({ person, palette, linked: asked, marked, onPerson: asOpen, jump }: { person: AppPerson; palette: Palette; linked?: boolean; marked?: PersonMark;
+export function PersonPage({ person, palette, linked: asked, marked, onPerson: asOpen, jump, headed = false }: { person: AppPerson; palette: Palette; linked?: boolean; marked?: PersonMark; headed?: boolean;
   onPerson?: (slug: string) => void; jump?: (y: number) => void }) {
   const linked = useLinked(asked);
   const onPerson = linked ? asOpen : undefined;
@@ -375,7 +378,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     hasTarjama(person.entry) && (f ? 'ترجمتها' : 'ترجمته'),
   ].filter((title): title is string => !!title);
   return <View ref={page} style={{ gap: jump ? 44 : 18 }}>
-    <PersonHero person={person} palette={palette} linked={linked} />
+    <PersonHero person={person} palette={palette} linked={linked} headed={headed} />
     {jump && parts.length >= PARTS_FOR_INDEX && (
       <View accessibilityRole="toolbar" accessibilityLabel="أقسام الصفحة" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
         {parts.map(title => <Chip key={title} label={title} on={false} small palette={palette} onPress={() => { const to = spots.current.get(title); if (to && page.current) to.measureLayout(page.current, (_x, y) => jump(y), () => {}); }} />)}
