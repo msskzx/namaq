@@ -49,8 +49,8 @@ export function stopBattles<B extends Pick<AppBattle, 'year'>>(battles: readonly
   return stop === 'all' ? here.sort((a, b) => order(a) - order(b)) : here;
 }
 
-export function atlasStops(battles: readonly Pick<AppBattle, 'year'>[]): AtlasStop[] {
-  const years = [...new Set(battles.flatMap(battle => yearOf(battle) ?? []))].sort((a, b) => a - b);
+export function atlasStops(battles: readonly Pick<AppBattle, 'year'>[], also: readonly number[] = []): AtlasStop[] {
+  const years = [...new Set([...battles.flatMap(battle => yearOf(battle) ?? []), ...also])].sort((a, b) => a - b);
   return ['all', ...years, ...(battles.some(battle => yearOf(battle) === undefined) ? ['undated' as const] : [])];
 }
 
@@ -86,9 +86,9 @@ export function battlesAt<B extends Pick<AppBattle, 'year' | 'place'>>(battles: 
 
 export type AtlasScreen = { width: number; height: number; top: number; bottom: number };
 
-export function screenBox(points: readonly LonLat[], screen: AtlasScreen): Box {
+export function screenBox(points: readonly LonLat[], screen: AtlasScreen, room?: number): Box {
   const band = Math.max(1, screen.bottom - screen.top);
-  const [west, south, east, north] = frameOf(points, band / screen.width);
+  const [west, south, east, north] = frameOf(points, band / screen.width, undefined, room);
   const perPoint = (north - south) / band;
   return [west, south - (screen.height - screen.bottom) * perPoint, east, north + screen.top * perPoint];
 }

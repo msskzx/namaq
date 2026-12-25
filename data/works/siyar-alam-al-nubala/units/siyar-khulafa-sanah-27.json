@@ -1,0 +1,120 @@
+{
+  "unit": {
+    "id": "siyar-khulafa-sanah-27",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 3,
+      "from": {
+        "page": "170",
+        "heading": "سنة سبع وعشرين:"
+      },
+      "to": {
+        "page": "174",
+        "heading": "سنة ثمان وعشرين:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "170",
+      "layer": "MAIN",
+      "exact": "سنة سبع وعشرين:"
+    },
+    {
+      "id": "cyprus_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "170",
+      "layer": "MAIN",
+      "exact": "فيها: غزا معاوية قبرس فركب البحر بالجيوش، وكان معه عبادة بن الصامت، وزوجة عبادة أم حرام \"سوى ت\" بنت ملحان الأنصارية خالة أنس، فصرعت عن بغلتها فماتت شهيدة -رحمها الله، وكان النبي صلى الله عليه وسلم يغشاها ويقيل عندها، وبشرها بالشهادة، فقبرها بقبرس يقولون: هذا قبر المرأة الصالحة."
+    },
+    {
+      "id": "cyprus_fath_cyprus",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "170",
+      "layer": "MAIN",
+      "exact": "غزا معاوية قبرس"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_author",
+      "unit": "siyar-khulafa-sanah-27",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "heading",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_heading",
+      "report": "r_author",
+      "spans": [
+        "heading"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_cyprus",
+      "report": "r_author",
+      "spans": [
+        "cyprus_text"
+      ],
+      "role": "AUTHOR_REPORT"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_cyprus_fath_cyprus",
+      "parent": "cyprus_fath_cyprus",
+      "exact": "قبرس",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_cyprus_fath_cyprus",
+      "mention": "m_cyprus_fath_cyprus",
+      "event": "fath-cyprus",
+      "basis": [
+        {
+          "span": "cyprus_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_cyprus_fath_cyprus_year",
+      "subject": "m_cyprus_fath_cyprus",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 27,
+        "spans": [
+          "cyprus_text"
+        ],
+        "yearFrom": "heading"
+      },
+      "restsOn": [
+        "st_heading",
+        "st_cyprus"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}

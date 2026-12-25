@@ -1,0 +1,148 @@
+{
+  "unit": {
+    "id": "siyar-khulafa-sanah-28",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 3,
+      "from": {
+        "page": "174",
+        "heading": "سنة ثمان وعشرين:"
+      },
+      "to": {
+        "page": "175",
+        "heading": "سنة تسع وعشرين:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "174",
+      "layer": "MAIN",
+      "exact": "سنة ثمان وعشرين:"
+    },
+    {
+      "id": "cyprus_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "174",
+      "layer": "MAIN",
+      "exact": "قيل: في أولها غزوة قبرس، وقد مرت"
+    },
+    {
+      "id": "cyprus_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "174",
+      "layer": "MAIN",
+      "exact": "قيل: في أولها غزوة قبرس"
+    },
+    {
+      "id": "cyprus_fath_cyprus",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "174",
+      "layer": "MAIN",
+      "exact": "في أولها غزوة قبرس"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_author",
+      "unit": "siyar-khulafa-sanah-28",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "heading",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_cyprus",
+      "unit": "siyar-khulafa-sanah-28",
+      "ordinal": 2,
+      "voice": "REPORTED_ANONYMOUS",
+      "frame": [
+        "cyprus_frame"
+      ],
+      "origin": {
+        "mention": "m_cyprus_by"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_heading",
+      "report": "r_author",
+      "spans": [
+        "heading"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_cyprus",
+      "report": "r_cyprus",
+      "spans": [
+        "cyprus_text"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_cyprus_by",
+      "parent": "cyprus_frame",
+      "exact": "قيل",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_cyprus_fath_cyprus",
+      "parent": "cyprus_fath_cyprus",
+      "exact": "غزوة قبرس",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_cyprus_fath_cyprus",
+      "mention": "m_cyprus_fath_cyprus",
+      "event": "fath-cyprus",
+      "basis": [
+        {
+          "span": "cyprus_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_cyprus_fath_cyprus_year",
+      "subject": "m_cyprus_fath_cyprus",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 28,
+        "spans": [
+          "cyprus_text"
+        ],
+        "yearFrom": "heading"
+      },
+      "restsOn": [
+        "st_heading",
+        "st_cyprus"
+      ],
+      "status": "DISPUTED"
+    }
+  ]
+}

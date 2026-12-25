@@ -127,6 +127,11 @@
     "sha256": "80f9cd10c22d479048ababaf4c29e7e080e8ee3e39a692c8142839b66f2013a2",
     "what": "Talkhis al-Miftah"
   },
+  "turath-11404": {
+    "url": "https://files.turath.io/books-v3/11404.json",
+    "sha256": "8cd9b5627e5566344e02b6a5ea4d9dc015e0f45796894a46ed82aa83312740b7",
+    "what": "Futuh Misr wa-l-Maghrib, Ibn Abd al-Hakam (Maktabat al-Thaqafa al-Diniyya, 1415), turath digital copy"
+  },
   "turath-11728": {
     "url": "https://files.turath.io/books-v3/11728.json",
     "sha256": "56e52b86c23a0d363a6e51d8fee677eec4f582ceb580e14d2beb8c851400d9f9",

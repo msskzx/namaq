@@ -12,6 +12,7 @@ import { MIN_TAP } from '@/ui/tapSize';
 import { HERE_SAID } from '@/ui/hereRow';
 import { sharedKind } from '@shared/battles/atlas';
 import type { BattleKind } from '@shared/battles/timeline';
+import type { NameBox } from '@shared/battles/states';
 import { KindIcon } from './KindIcon';
 
 const NEAR = 7;
@@ -73,6 +74,11 @@ export function placeMarks({ places, cities, world, view, width, height, room, d
     }),
   ];
 }
+
+export const marksRoom = (marks: readonly Mark[]): NameBox[] => marks.flatMap(({ look, screen: [x, y], label }) => {
+  const reach = look === 'city' ? MAP_MARK.city : HALO[look];
+  return [[x - reach, y - reach, x + reach, y + reach] as const, ...(label ? [label.box] : [])];
+});
 
 function reachOf(look: Mark['look']) {
   return Math.max(MIN_TAP / 2, look === 'city' ? MAP_MARK.city : HALO[look] + DOT_EDGE) + EDGE_ROOM;

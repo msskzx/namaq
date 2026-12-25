@@ -209,3 +209,15 @@ the `office` predicate, which is built and covered by tests on a fixture only.
 
 Footnotes on the cited pages (41, 42, 45, 48, 61, 62, 64) are takhrij and rijal
 notes; they settle no new name and add no assertion.
+
+## Years of the later battles (2026-12-25)
+
+Units `siyar-khulafa-sanah-13`, `-14`, `-15`, `-16`, `-21`, `-27`, `-28`, `-33`, `-34`, `-37`
+and `-38`, and four new assertions in `siyar-umar-futuh`. They hold one thing only, the year of
+twelve battles that stood under "no year". The rest of each chapter is not modeled yet: its
+commanders, treaties and deaths stay in the source pages.
+
+- Fihl (13 by Urwa, 14 by Ibn al-Kalbi), Yarmuk (15, and 13 by a report al-Dhahabi calls a
+  mistake: «وأراه وهما»), Jerusalem (16, and 17 by al-Layth), Alexandria (21, and 22 by
+  al-Layth) and Cyprus (27, 28, and 33 by Ibn Ishaq) hold every year with its speaker.
+- Dhat as-Salasil of the year 12 has no year in the pages we hold, so it keeps none.

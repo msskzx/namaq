@@ -1,0 +1,120 @@
+{
+  "unit": {
+    "id": "siyar-khulafa-sanah-38",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 3,
+      "from": {
+        "page": "278",
+        "heading": "سنة ثمان وثلاثين:"
+      },
+      "to": {
+        "page": "284",
+        "heading": "سنة أربعين:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "278",
+      "layer": "MAIN",
+      "exact": "سنة ثمان وثلاثين:"
+    },
+    {
+      "id": "nahrawan_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "279",
+      "layer": "MAIN",
+      "exact": "وفيها: سارت الخوارج لحرب علي، فكانت بينهم \"وقعة النهروان\"، وكان على الخوارج عبد الله بن وهب السبئي، فهزمهم علي وقتل أكثرهم، وقتل ابن وهب. وقتل من أصحاب علي اثنا عشر رجلا."
+    },
+    {
+      "id": "nahrawan_nahrawan",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "279",
+      "layer": "MAIN",
+      "exact": "فكانت بينهم \"وقعة النهروان\""
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_author",
+      "unit": "siyar-khulafa-sanah-38",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "heading",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_heading",
+      "report": "r_author",
+      "spans": [
+        "heading"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_nahrawan",
+      "report": "r_author",
+      "spans": [
+        "nahrawan_text"
+      ],
+      "role": "AUTHOR_REPORT"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_nahrawan_nahrawan",
+      "parent": "nahrawan_nahrawan",
+      "exact": "وقعة النهروان",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_nahrawan_nahrawan",
+      "mention": "m_nahrawan_nahrawan",
+      "event": "nahrawan",
+      "basis": [
+        {
+          "span": "nahrawan_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_nahrawan_nahrawan_year",
+      "subject": "m_nahrawan_nahrawan",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 38,
+        "spans": [
+          "nahrawan_text"
+        ],
+        "yearFrom": "heading"
+      },
+      "restsOn": [
+        "st_heading",
+        "st_nahrawan"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}
