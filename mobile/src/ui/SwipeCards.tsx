@@ -27,7 +27,7 @@ export default function SwipeCards<T>({ data, keyOf, label, palette, onIndex, on
       <Pager data={data} index={at} onIndex={turn} keyOf={keyOf} peek={SWIPE_PEEK + SWIPE_GAP}
         renderPage={item => (
           <View style={{ flex: 1, paddingLeft: SWIPE_GAP }}>
-            <Card palette={palette} pad={0} clip style={{ flex: tallest ? 1 : undefined }} onPress={onPress && (() => onPress(item))}
+            <Card tile palette={palette} pad={0} clip style={{ flex: tallest ? 1 : undefined }} onPress={onPress && (() => onPress(item))}
               accessibilityRole={onPress ? 'link' : undefined} accessibilityLabel={label(item)}>
               <View onLayout={event => measured(keyOf(item), 'head', event.nativeEvent.layout.height)}>{head(item)}</View>
               <View style={{ flex: tallest ? 1 : undefined, justifyContent: 'center', padding: CARD_PAD }}>

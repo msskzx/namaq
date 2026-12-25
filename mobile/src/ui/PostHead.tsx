@@ -5,6 +5,7 @@ import type { LucideProps } from 'lucide-react-native';
 import { PICTURE_JOIN } from '@shared/pictureJoin';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
+import { InsideCard, OpenCards } from '@/ui/cardContext';
 import { usePageWidth } from '@/ui/column';
 import { HEAD_ART, HEAD_ART_SHAPE, HeadPictures, type HeadArt } from '@/ui/headArt';
 import { ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
@@ -12,12 +13,13 @@ import { ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
 export const HEAD_CIRCLE = 36;
 const ART_SHAPE = 0.24;
 const WORDS_SHARE = 0.45;
-const BESIDE_FROM = 360;
+export const BESIDE_FROM = 360;
 export const UNDER_PICTURE = 6;
 
-const { height: JOIN, stops: JOIN_STEPS } = PICTURE_JOIN;
+export const JOIN = PICTURE_JOIN.height;
+const JOIN_STEPS = PICTURE_JOIN.stops;
 
-function PictureBlend({ tone }: { tone: string }) {
+export function PictureBlend({ tone }: { tone: string }) {
   const id = `join${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
   return (
     <Svg pointerEvents="none" width="100%" height={JOIN} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
@@ -38,6 +40,8 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   join?: boolean;
   open?: { onPress: () => void; label: string } }) {
   const pictures = useContext(HeadPictures);
+  const onCard = useContext(InsideCard);
+  const onGround = useContext(OpenCards) && !onCard;
   const width = usePageWidth();
   const beside = width / useWindowDimensions().fontScale >= BESIDE_FROM;
   const banner = Math.round(width * ART_SHAPE);
@@ -57,7 +61,7 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
       {beside ? null : <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 8 }}>{words(palette.ink, palette.muted)}</View>}
     </View>
   ) : (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: onGround ? 0 : 12, paddingTop: 10, paddingBottom: 6 }}>
       <View style={{ width: HEAD_CIRCLE, height: HEAD_CIRCLE, borderRadius: HEAD_CIRCLE / 2, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.paper, alignItems: 'center', justifyContent: 'center' }}>
         {picture ?? <Icon size={18} color={palette.ink} />}
       </View>

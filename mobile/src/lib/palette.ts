@@ -1,5 +1,6 @@
 import { cardColour, tintSurfaces, type CardMode } from '@shared/cardTint';
 import { markTones, type Likeness, type MarkMode } from '@shared/quran/wordMatch';
+import type { TajweedRule } from '@shared/quran/tajweed';
 import { blend } from '@shared/quran/compareCardLook';
 
 // see docs/palette.md, docs/quality/contrast.md
@@ -30,6 +31,7 @@ export const light = {
   bands: { mark: '#f6dc9a', word: '#e6b13e', forgot: '#f3cbcb', playing: '#f6dc9a', saved: '#b1c59f', here: '#dee9ef' },
   slots: ['#04618a', '#533700', '#014e37', '#813663', '#9c4300'],
   ties: { lineage: '#994700', spouse: '#1d4ea3', sibling: '#256c54', cousin: '#2d3a09', inlaw: '#80369a' },
+  tajweed: { lazim: '#a8123e', joined: '#9c4200', pausal: '#6f5a00', qalqalah: '#0a5c9e', ghunnah: '#1c6b38', silent: '#5e615d' } satisfies Record<TajweedRule, string>,
   glass: '#f8f6f0b8',
   glassEdge: '#202c351f',
   scheme: 'light' as 'light' | 'dark',
@@ -65,6 +67,7 @@ export const dark: Palette = {
   bands: { mark: '#8f6503', word: '#644601', forgot: '#a65c68', playing: '#8f6503', saved: '#4c6046', here: '#25333b' },
   slots: ['#8fd4ff', '#ffc860', '#12a97d', '#da85b4', '#ee7729'],
   ties: { lineage: '#dc8258', spouse: '#45a0e6', sibling: '#3ec9ad', cousin: '#84a006', inlaw: '#bb79e0' },
+  tajweed: { lazim: '#ff7d9c', joined: '#ff9d66', pausal: '#f5cf6b', qalqalah: '#74c3ff', ghunnah: '#7ed69a', silent: '#9b9d99' },
   glass: '#242727b3',
   glassEdge: '#edeae21a',
   scheme: 'dark',
@@ -139,45 +142,51 @@ export const SHADE = {
 export const ON_PICTURE = { ink: '#fff9f0', ground: '#1f2630' } as const;
 
 export const PICTURE_GROUND = {
-  adhkar: { dark: '#191d29', light: '#e4e7ef' },
-  atlas: { dark: '#281a17', light: '#efe5e3' },
-  balagha: { dark: '#231a28', light: '#ebe5ef' },
-  battles: { dark: '#2a1820', light: '#f0e4e9' },
-  chain: { dark: '#112022', light: '#dbeaec' },
-  compare: { dark: '#112022', light: '#dbeaec' },
-  hadith: { dark: '#1b1f14', light: '#e5e9dc' },
-  irab: { dark: '#161e25', light: '#e1e8ed' },
-  kahf: { dark: '#1e1c28', light: '#e8e6ef' },
-  lexicon: { dark: '#132018', light: '#dcebe2' },
-  library: { dark: '#271a17', light: '#efe5e3' },
-  life: { dark: '#181d2c', light: '#e4e7f0' },
-  mushaf: { dark: '#151e29', light: '#e1e8f0' },
-  mustalah: { dark: '#1a1c2e', light: '#e5e7f1' },
-  nasab: { dark: '#131f26', light: '#dfe9ef' },
-  oaths: { dark: '#171d2d', light: '#e4e7f1' },
-  openings: { dark: '#1a1c2e', light: '#e5e7f1' },
-  order: { dark: '#161e25', light: '#e1e8ed' },
-  person: { dark: '#161d2b', light: '#e3e7f0' },
-  prayer: { dark: '#171d2d', light: '#e3e7f1' },
-  prophets: { dark: '#1a1c2e', light: '#e5e7f1' },
-  qiraat: { dark: '#181d2c', light: '#e4e7f0' },
-  saved: { dark: '#151e29', light: '#e1e8f0' },
-  scenes: { dark: '#24192a', light: '#ebe5ef' },
-  stories: { dark: '#112022', light: '#dbeaec' },
-  tafsir: { dark: '#281a17', light: '#efe5e3' },
-  ties: { dark: '#241a29', light: '#ebe5ef' },
-  trees: { dark: '#122117', light: '#dbebe0' },
-  tuhfa: { dark: '#231c13', light: '#ede6dd' },
-  words: { dark: '#131f25', light: '#dfe9ee' },
+  adhkar: { dark: '#0f121b', light: '#e4e7ef' },
+  atlas: { dark: '#1a0f0d', light: '#efe5e3' },
+  ayat: { dark: '#091415', light: '#dbeaec' },
+  balagha: { dark: '#160f1a', light: '#ebe5ef' },
+  battles: { dark: '#1b0e14', light: '#f0e4e9' },
+  bukhari: { dark: '#0d121d', light: '#e3e7f1' },
+  chain: { dark: '#091415', light: '#dbeaec' },
+  compare: { dark: '#091415', light: '#dbeaec' },
+  forty: { dark: '#091415', light: '#dbeaec' },
+  hadith: { dark: '#10130b', light: '#e5e9dc' },
+  irab: { dark: '#0d1318', light: '#e1e8ed' },
+  kahf: { dark: '#12111a', light: '#e8e6ef' },
+  lexicon: { dark: '#0a140e', light: '#dcebe2' },
+  library: { dark: '#19100d', light: '#efe5e3' },
+  life: { dark: '#0e121d', light: '#e4e7f0' },
+  missed: { dark: '#10130b', light: '#e5e9dc' },
+  mushaf: { dark: '#0c121a', light: '#e1e8f0' },
+  muslim: { dark: '#14101c', light: '#ebe5ef' },
+  mustalah: { dark: '#0f111e', light: '#e5e7f1' },
+  nasab: { dark: '#0a1318', light: '#dfe9ef' },
+  oaths: { dark: '#0d121d', light: '#e4e7f1' },
+  openings: { dark: '#0f111e', light: '#e5e7f1' },
+  order: { dark: '#0d1318', light: '#e1e8ed' },
+  party: { dark: '#0f111e', light: '#e5e7f1' },
+  person: { dark: '#0d121c', light: '#e3e7f0' },
+  prayer: { dark: '#0d121d', light: '#e3e7f1' },
+  prophets: { dark: '#0f111e', light: '#e5e7f1' },
+  qiraat: { dark: '#0e121d', light: '#e4e7f0' },
+  saved: { dark: '#0c121a', light: '#e1e8f0' },
+  scenes: { dark: '#170f1b', light: '#ebe5ef' },
+  solo: { dark: '#0d1318', light: '#e1e8ed' },
+  stories: { dark: '#091415', light: '#dbeaec' },
+  tafsir: { dark: '#1a0f0d', light: '#efe5e3' },
+  ties: { dark: '#160f1a', light: '#ebe5ef' },
+  trees: { dark: '#09140d', light: '#dbebe0' },
+  tuhfa: { dark: '#16110a', light: '#ede6dd' },
+  words: { dark: '#0a1317', light: '#dfe9ee' },
 } as const satisfies Record<string, Record<Palette['scheme'], string>>;
 
 const GROUND_LIFT = 0.06;
 const DEEPER = 0.14;
 const deeper = (palette: Palette) => {
   const deep = (tone: string) => blend(palette.ink, tone, DEEPER);
-  const { lineage, spouse, sibling, cousin, inlaw } = palette.ties;
-  return { muted: deep(palette.muted), amber: deep(palette.amber), green: deep(palette.green),
-    ties: { lineage: deep(lineage), spouse: deep(spouse), sibling: deep(sibling), cousin: deep(cousin), inlaw: deep(inlaw) } };
+  const allDeep = <K extends string>(tones: Record<K, string>) => Object.fromEntries(Object.entries<string>(tones).map(([key, tone]) => [key, deep(tone)])) as Record<K, string>;
+  return { muted: deep(palette.muted), amber: deep(palette.amber), green: deep(palette.green), ties: allDeep(palette.ties), tajweed: allDeep(palette.tajweed) };
 };
 const pictured = new WeakMap<Palette, Map<string, Palette>>();
 export function onPicture(palette: Palette, art: keyof typeof PICTURE_GROUND): Palette {
@@ -185,7 +194,7 @@ export function onPicture(palette: Palette, art: keyof typeof PICTURE_GROUND): P
   pictured.set(palette, made);
   const ground = PICTURE_GROUND[art][palette.scheme];
   if (palette.paper === ground) return palette;
-  const on = made.get(ground) ?? { ...palette, ...(palette.scheme === 'light' ? deeper(palette) : null), paper: ground, card: ground, paperDeep: blend(palette.ink, ground, GROUND_LIFT) };
+  const on = made.get(ground) ?? { ...palette, ...(palette.scheme === 'light' ? deeper(palette) : null), paper: ground, card: ground, paperDeep: blend(palette.ink, ground, GROUND_LIFT), glass: `${ground}${palette.glass.slice(-2)}` };
   made.set(ground, on);
   return on;
 }
@@ -224,7 +233,7 @@ export type TokenRole = 'surface' | 'text' | 'onTone' | 'fill' | 'onFill' | 'ban
 
 export const ROLE = {
   paper: 'surface', paperDeep: 'surface', card: 'surface', glass: 'surface',
-  ink: 'text', muted: 'text', miss: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', slots: 'text', ties: 'text',
+  ink: 'text', muted: 'text', miss: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', slots: 'text', ties: 'text', tajweed: 'text',
   onTint: 'onTone',
   accentFill: 'fill', onAccent: 'onFill',
   rightFill: 'fill', onRight: 'onFill',

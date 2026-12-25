@@ -6,6 +6,7 @@ import { wordLemmas } from '../../src/lib/quran/lemmas';
 import type { prepareQuran } from '../graph/assembly/comparisonPools';
 import { wordKey } from '../../src/lib/quran/similar';
 import { spellingForWords } from '../quran/madinaSpelling';
+import { tajweedMarks } from '../quran/buildTajweed';
 
 export function writeQuran(db: DatabaseSync, study: ReturnType<typeof prepareQuran>, gharib: GharibData) {
   const { morphology, locations, corpus: { ayat, trees, subtrees }, groups } = study;
@@ -15,15 +16,17 @@ export function writeQuran(db: DatabaseSync, study: ReturnType<typeof prepareQur
   const spell = spellingForWords(ayat.flatMap(v => v.words));
   const { lemmas, ayat: ids } = wordLemmas(morphology);
   db.exec(`CREATE TABLE app_ayah(address TEXT PRIMARY KEY REFERENCES ayah(address),
-      branch TEXT NOT NULL CHECK(json_valid(branch)), lemma_ids TEXT NOT NULL, word_keys TEXT NOT NULL) STRICT;
+      branch TEXT NOT NULL CHECK(json_valid(branch)), lemma_ids TEXT NOT NULL, word_keys TEXT NOT NULL,
+      tajweed TEXT NOT NULL) STRICT;
     CREATE TABLE quran_item(kind TEXT NOT NULL, ordinal INTEGER NOT NULL,
       record TEXT NOT NULL CHECK(json_valid(record)), PRIMARY KEY(kind, ordinal)) STRICT`);
-  const insertAyah = db.prepare('INSERT INTO app_ayah VALUES (?, ?, ?, ?)');
+  const insertAyah = db.prepare('INSERT INTO app_ayah VALUES (?, ?, ?, ?, ?)');
+  const tajweed = tajweedMarks(ayat);
   const annotations = ayat.map(({ key, page: _page, words: _words, next: _next, ...branch }, i) => {
     const location = locations[i];
     const keys = location.words.map((_, word) => wordKey(location, word) ?? '').join(' ');
     const indices = ids[location.surah - 1][location.ayah - 1];
-    const row = [key, JSON.stringify(branch), indices, keys] as const;
+    const row = [key, JSON.stringify(branch), indices, keys, tajweed.get(key)!] as const;
     insertAyah.run(...row);
     return row;
   });

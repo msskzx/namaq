@@ -20,7 +20,7 @@ export default function PictureCard({ way, picture, label, line, onPick, onHold,
     </>
   );
   if (children) return (
-    <Card palette={palette} pad={0} clip style={{ width }}>
+    <Card tile palette={palette} pad={0} clip style={{ width }}>
       <ZoomOpen way={way}>{open => <Tap onPress={picked(open)} onLongPress={onHold} accessibilityRole="link" style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}>{face}</Tap>}</ZoomOpen>
       {children}
     </Card>
@@ -28,7 +28,7 @@ export default function PictureCard({ way, picture, label, line, onPick, onHold,
   return (
     <View style={{ width }}>
       <ZoomOpen way={way} fill={fill}>{open => (
-        <Card palette={palette} pad={0} clip onPress={picked(open)} onLongPress={onHold} accessibilityRole="link" style={fill && { flexGrow: 1 }}>{face}</Card>
+        <Card tile palette={palette} pad={0} clip onPress={picked(open)} onLongPress={onHold} accessibilityRole="link" style={fill && { flexGrow: 1 }}>{face}</Card>
       )}</ZoomOpen>
     </View>
   );

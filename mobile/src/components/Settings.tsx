@@ -1,6 +1,6 @@
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/Text';
-import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Play, ShieldCheck, Timer, Vibrate, Volume2 } from 'lucide-react-native';
+import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Paintbrush, Play, ShieldCheck, Timer, Vibrate, Volume2 } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
 import Logo from '@/ui/Logo';
 import ThemeTiles, { LookPreview, MarkTiles } from './ThemeTiles';
@@ -10,8 +10,12 @@ import { THEME_TILES, currentTile } from '@shared/cardTint';
 import { MARK_MODE_NAMES } from '@shared/quran/wordMatch';
 import { interestsAsked } from '@shared/interests';
 import { GestureSettings } from './ReaderSheets';
-import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafSpread, penRule, quizSounds, themeChoice } from '@/lib/settings';
+import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafSpread, penRule, quizSounds, tajweedColours, themeChoice } from '@/lib/settings';
 import Toggle from '@/ui/Toggle';
+import Button, { Row } from '@/ui/Button';
+import ColourKey from '@/ui/ColourKey';
+import { TAJWEED_RULES } from '@shared/quran/tajweed';
+import { FEATURE_ICON } from './featureIcons';
 import { isTablet } from '@/ui/column';
 import { MemorizedSetting } from './Memorized';
 import { InterestsSetting } from './Interests';
@@ -27,6 +31,7 @@ export function MushafSettings({ palette }: { palette: Palette }) {
   const [spread] = mushafSpread.use();
   const [beside] = besideLayout.use();
   const [pen] = penRule.use();
+  const [tajweed] = tajweedColours.use();
   const { width, height } = useWindowDimensions();
   const tablet = isTablet(width, height);
   const lookLabel = `${THEME_TILES.find(tile => tile.key === currentTile(theme, tints))?.ar ?? ''} · ${MARK_MODE_NAMES[marks].ar}`;
@@ -46,6 +51,9 @@ export function MushafSettings({ palette }: { palette: Palette }) {
           <BesideSetting palette={palette} />
           {tablet ? <SpreadSetting palette={palette} /> : null}
         </View>
+      </SettingRow>
+      <SettingRow Icon={Paintbrush} title="ألوان التجويد" value={tajweed ? 'ظاهرة' : 'مخفية'} palette={palette}>
+        <TajweedSetting palette={palette} />
       </SettingRow>
       <SettingRow Icon={Hand} title="اللمسات في المصحف" value="القراءة والتسميع" palette={palette}>
         <View style={{ paddingBottom: 8 }}><GestureSettings palette={palette} mode="read" /></View>
@@ -109,6 +117,17 @@ function AroundSetting({ palette }: { palette: Palette }) {
 function BesideSetting({ palette }: { palette: Palette }) {
   const [on, setOn] = besideLayout.use();
   return <Toggle on={on} onChange={setOn} label="المقارنة جنبًا إلى جنب دائمًا، ولو كانت آية بآية" palette={palette} />;
+}
+
+function TajweedSetting({ palette }: { palette: Palette }) {
+  const [on, setOn] = tajweedColours.use();
+  return (
+    <View style={{ gap: 12, paddingBottom: 8 }}>
+      <Toggle on={on} onChange={setOn} label="لوّن أحكام التجويد في الآيات" palette={palette} />
+      <ColourKey items={TAJWEED_RULES.map(({ id, name }) => ({ key: id, label: name, colour: palette.tajweed[id] }))} palette={palette} />
+      <Row><Button label="الأحكام في «تحفة الأطفال»" Icon={FEATURE_ICON.tuhfa} onPress={() => goTo('/tuhfa')} /></Row>
+    </View>
+  );
 }
 
 function SpreadSetting({ palette }: { palette: Palette }) {

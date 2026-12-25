@@ -14,7 +14,7 @@ export type SectionLink = { label: string; art: HeadArt; line?: string } & ({ op
 
 function PictureCard({ label, line, art, open, role, palette }: { label: string; line?: string; art: HeadArt; open: () => void; role: 'button' | 'link'; palette: Palette }) {
   return (
-    <Card palette={palette} pad={0} clip onPress={open} accessibilityRole={role} accessibilityLabel={line ? undefined : label} style={{ flexGrow: 1 }}>
+    <Card tile palette={palette} pad={0} clip onPress={open} accessibilityRole={role} accessibilityLabel={line ? undefined : label} style={{ flexGrow: 1 }}>
       <View style={{ aspectRatio: WINDOW_SHAPE, backgroundColor: ON_PICTURE.ground, overflow: 'hidden' }}>
         <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width: `${100 / DRAWN_PART}%`, height: `${(100 / DRAWN_PART) * HEAD_ART_SHAPE * WINDOW_SHAPE}%` }} />
       </View>

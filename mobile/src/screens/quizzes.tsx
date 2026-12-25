@@ -12,8 +12,7 @@ import QuizKindTree, { branchesOf } from '@/components/QuizKindTree';
 import ZoomOpen from '@/ui/ZoomOpen';
 import PictureLink from '@/ui/PictureLink';
 import SectionCards from '@/ui/SectionCards';
-import type { HeadArt } from '@/ui/headArt';
-import { freshSeed, Heading, sectionOf, shownBranches, useDue } from '@/components/quizSections';
+import { freshSeed, Heading, SCIENCE_ART, sectionOf, shownBranches, useDue } from '@/components/quizSections';
 import { SECTIONS, type SectionId } from '@shared/interests';
 import type { FeedQuizKind } from '@shared/quiz/feedQuiz';
 import { nameSearch } from '@shared/search/names';
@@ -25,8 +24,6 @@ import { quizBookOn } from '@/components/HomeFeed';
 import { ALL_KINDS, QuestionResults } from '@/components/QuestionResults';
 
 const STEP = 30;
-
-const SCIENCE_ART: Record<SectionId, HeadArt> = { quran: 'mushaf', lisan: 'irab', hadith: 'hadith', history: 'stories' };
 
 const openScience = (id: SectionId, kind?: FeedQuizKind) =>
   pushPage({ pathname: '/quiz/science', params: { id, ...(kind && { kind, seed: String(freshSeed()) }) } });

@@ -20,17 +20,18 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
 - [حياتهم جنبًا إلى جنب](life.md)
+- [الغزوات والمعارك](atlas.md)
+- [صفحة الموضع](place.md)
 - [البحث](search.md)
 - [قصص السيرة](stories.md)
 - [القرآن](quran.md)
-- [صفحة الموضع](place.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `StoryChapterScreen` | صفحة الغزوة | [الغزوة](battle.md) | [screens/storyChapter.tsx:42](../../mobile/src/screens/storyChapter.tsx#L42) |
-|  | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:48](../../mobile/src/screens/storyChapter.tsx#L48) |
+| `StoryChapterScreen` | صفحة الغزوة | [الغزوة](battle.md) | [screens/storyChapter.tsx:40](../../mobile/src/screens/storyChapter.tsx#L40) |
+|  | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:46](../../mobile/src/screens/storyChapter.tsx#L46) |
 
 ## Sheets
 

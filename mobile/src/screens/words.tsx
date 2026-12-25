@@ -5,16 +5,16 @@ import { searchWords, WORDS_COUNTING, WORDS_SOURCE } from '@shared/quran/words';
 import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION } from '@shared/quran/gharib';
 import { gharibRows, gharibWordPassage } from '@shared/quran/gharibWordsList';
 import { Text } from '@/ui/Text';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import TopBar from '@/ui/TopBar';
-import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import Preserved from '@/ui/Preserved';
 import TapRow from '@/ui/TapRow';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { useShrinkOnScroll } from '@/lib/chrome';
 import { words } from '@/lib/words';
 import { bookState, useBooks } from '@/lib/books';
 import { surahNames } from '@/lib/branches';
-import { usePalette, type Palette } from '@/lib/theme';
+import { type Palette } from '@/lib/theme';
 import SourceLine from '@/ui/SourceLine';
 import { sourceById } from '@shared/sources';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
@@ -35,10 +35,8 @@ const bookRows = () => gharibRows().flatMap((row, i, list): Row[] => {
 const openWord = (lemma: number) => goTo({ pathname: '/word', params: { ids: String(lemma) } });
 
 export default function WordsScreen() {
-  const palette = usePalette();
-  const shrink = useShrinkOnScroll();
+  const { palette, onScroll: shrink, atHead } = usePicturePage('words');
   const bottom = useTabBarSpace();
-  const [topSpace, setUnder] = useUnderBarSpace();
   const [query, setQuery] = useState('');
   useBooks();
   const gharibOn = bookState('gharib') === 'on';
@@ -51,21 +49,20 @@ export default function WordsScreen() {
   const counts = source ? [{ line: source.title.ar, quotes: WORDS_COUNTING.map(text => ({ text })),
     links: [{ label: source.link.label, url: source.link.url }] }] : [];
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في غريب القرآن', label: 'ابحث عن كلمة في القرآن' }} />
-      <UnderBar onHeight={setUnder} style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-        <View style={{ paddingTop: 8 }}>
-          <SourceLine palette={palette} sources={gharibOn ? [...books.slice(0, 1), ...counts, ...books.slice(1)] : [...counts, ...books]} />
-        </View>
-      </UnderBar>
       <FlatList data={rows} keyExtractor={row => (row.kind === 'surah' ? `s${row.surah}` : `w${row.lemma}`)} initialNumToRender={14} windowSize={7}
         onScroll={shrink} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace, paddingBottom: bottom }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom }}
+        ListHeaderComponent={<>
+          <PageHead art="words" title="غريب القرآن" palette={palette} />
+          <SourceLine palette={palette} sources={gharibOn ? [...books.slice(0, 1), ...counts, ...books.slice(1)] : [...counts, ...books]} />
+        </>}
         ListEmptyComponent={<Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', marginTop: 24 }}>لا كلمة تطابق البحث.</Text>}
         renderItem={({ item }) => (item.kind === 'surah'
           ? <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingTop: 14, paddingBottom: 4, paddingHorizontal: 6, borderBottomWidth: 1, borderColor: palette.rule }}>{`سورة ${surahNames[item.surah] ?? num(item.surah)}`}</Text>
           : <WordRow lemma={item.lemma} at={item.at} palette={palette} />)} />
-    </View>
+    </PicturePage>
   );
 }
 

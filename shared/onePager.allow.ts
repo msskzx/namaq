@@ -29,6 +29,7 @@ export const STAYS: Record<string, Allowed> = {
   'mobile/src/ui/AyahMenuPress.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a long press then a drag selects ayat or words' },
   'mobile/src/ui/BarStrip.tsx': { counts: { onMoveShouldSetResponder: 1, onResponderMove: 1, onResponderRelease: 1 }, reason: 'a slide along the bars picks one bar, not a page turn' },
   'mobile/src/ui/ZoomPan.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'moves a zoomed map with one finger, as in a maps app; not a page turn' },
+  'mobile/src/components/battles/usePlaceRise.ts': { counts: { 'Gesture.Pan(': 3 }, reason: 'a place\'s page rises from the bottom of the map and goes back down under the finger, and a swipe from its edge goes back to the map; not a page turn' },
 };
 
 export const HAND_PAGERS: Record<string, { importers: string[] }> = {

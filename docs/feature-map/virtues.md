@@ -34,7 +34,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `SahihCard` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/tarajim/VirtueCards.tsx:29](../../mobile/src/components/tarajim/VirtueCards.tsx#L29) |
 | `BookCard` | (open) | [الكتاب](book.md) | [components/tarajim/VirtueCards.tsx:49](../../mobile/src/components/tarajim/VirtueCards.tsx#L49) |
-| `VirtuesScreen` | (back) | [التراجم](tarajim.md) | [screens/virtues.tsx:19](../../mobile/src/screens/virtues.tsx#L19) |
+| `VirtuesScreen` | (back) | [التراجم](tarajim.md) | [screens/virtues.tsx:16](../../mobile/src/screens/virtues.tsx#L16) |
 
 ## Sheets
 

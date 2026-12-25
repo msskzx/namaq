@@ -36,7 +36,7 @@ flowchart RL
 |  | (onOpenKitab) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithBook.tsx:45](../../mobile/src/screens/hadithBook.tsx#L45) |
 |  | (onOpen) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithBook.tsx:49](../../mobile/src/screens/hadithBook.tsx#L49) |
 |  | (onOpenBab) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithBook.tsx:49](../../mobile/src/screens/hadithBook.tsx#L49) |
-|  | (onOpen) | [حديث الأربعين](hadith-forty.md) | [screens/hadithBook.tsx:55](../../mobile/src/screens/hadithBook.tsx#L55) |
+|  | (onOpen) | [حديث الأربعين](hadith-forty.md) | [screens/hadithBook.tsx:51](../../mobile/src/screens/hadithBook.tsx#L51) |
 
 ## Sheets
 

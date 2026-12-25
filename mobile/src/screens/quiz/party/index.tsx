@@ -5,23 +5,20 @@ import { router } from 'expo-router';
 import { pushPage } from '@/lib/ways';
 import { ArrowLeft } from 'lucide-react-native';
 import { NAME_MAX } from '@shared/party/rules';
-import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import PageTitle from '@/ui/PageTitle';
+import TopBar from '@/ui/TopBar';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import Button from '@/ui/Button';
 import { Section } from '@/components/QuizForm';
 import { NoPartyServer, playerId, saveName, savedName, startParty } from '@/lib/party';
-import { usePalette } from '@/lib/theme';
 import Field from '@/ui/Field';
 
 const toLatin = (text: string) => text.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, '');
 
 export default function PartyStart() {
-  const palette = usePalette();
-  const onScroll = useShrinkOnScroll();
+  const { palette, onScroll, atHead } = usePicturePage('party');
   const bottom = useTabBarSpace();
-  const topSpace = useTopBarSpace();
   const [name, setName] = useState(savedName);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,31 +41,33 @@ export default function PartyStart() {
     pushPage(`/quiz/party/${code}`);
   };
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <TopBar back={() => router.back()} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, gap: 14, paddingBottom: bottom }} keyboardShouldPersistTaps="handled">
-        <PageTitle text="اختبار جماعي" />
-        <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>
-          يبدأ أحدكم الاختبار ويشارك رقمه، ويدخل الباقون من أجهزتهم. يجيب الجميع السؤال نفسه، وتظهر الإجابة والترتيب بعد أن يجيب الكل.
-        </Text>
-        <Section uncapped="task" title="اسمك" palette={palette}>
-          <Field value={name} onChangeText={setName} maxLength={NAME_MAX} autoComplete="nickname" label="اسمك" placeholder="اكتب اسمك" palette={palette} />
-        </Section>
-        <Section uncapped="task" title="ابدأ اختبارًا" palette={palette}>
-          {error ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right' }}>{error}</Text> : null}
-          {!name.trim() ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>اكتب اسمك أولًا.</Text> : null}
-          <View style={{ alignItems: 'flex-start' }}>
-            <Button variant="primary" Icon={ArrowLeft} label={busy ? 'يبدأ…' : 'ابدأ'} disabled={!name.trim() || busy} onPress={start} />
-          </View>
-        </Section>
-        <Section uncapped="task" title="انضم إلى اختبار" palette={palette}>
-          <Field code value={code} onChangeText={text => setCode(toLatin(text).slice(0, 6))} keyboardType="number-pad" maxLength={6} placeholder="رقم الاختبار" label="رقم الاختبار" palette={palette} />
-          <View style={{ alignItems: 'flex-start' }}>
-            <Button variant="primary" Icon={ArrowLeft} label="انضم" disabled={code.length !== 6} onPress={join} />
-          </View>
-        </Section>
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <PicturePage palette={palette} atHead={atHead}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <TopBar back={() => router.back()} />
+        <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 14, paddingBottom: bottom }} keyboardShouldPersistTaps="handled">
+          <PageHead art="party" title="اختبار جماعي" palette={palette} />
+          <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>
+            يبدأ أحدكم الاختبار ويشارك رقمه، ويدخل الباقون من أجهزتهم. يجيب الجميع السؤال نفسه، وتظهر الإجابة والترتيب بعد أن يجيب الكل.
+          </Text>
+          <Section uncapped="task" title="اسمك" palette={palette}>
+            <Field value={name} onChangeText={setName} maxLength={NAME_MAX} autoComplete="nickname" label="اسمك" placeholder="اكتب اسمك" palette={palette} />
+          </Section>
+          <Section uncapped="task" title="ابدأ اختبارًا" palette={palette}>
+            {error ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right' }}>{error}</Text> : null}
+            {!name.trim() ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>اكتب اسمك أولًا.</Text> : null}
+            <View style={{ alignItems: 'flex-start' }}>
+              <Button variant="primary" Icon={ArrowLeft} label={busy ? 'يبدأ…' : 'ابدأ'} disabled={!name.trim() || busy} onPress={start} />
+            </View>
+          </Section>
+          <Section uncapped="task" title="انضم إلى اختبار" palette={palette}>
+            <Field code value={code} onChangeText={text => setCode(toLatin(text).slice(0, 6))} keyboardType="number-pad" maxLength={6} placeholder="رقم الاختبار" label="رقم الاختبار" palette={palette} />
+            <View style={{ alignItems: 'flex-start' }}>
+              <Button variant="primary" Icon={ArrowLeft} label="انضم" disabled={code.length !== 6} onPress={join} />
+            </View>
+          </Section>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </PicturePage>
   );
 }
 
