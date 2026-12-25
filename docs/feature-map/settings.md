@@ -12,6 +12,7 @@ flowchart RL
   me -- "المصادر والتراخيص" --> out2["المصادر والتراخيص"]
   me -- "سياسة الخصوصية" --> out3["سياسة الخصوصية"]
   me -- "زمن الفتح" --> out4["زمن الفتح"]
+  me -- "الأحكام في «تحفة الأطفال»" --> out5["تحفة الأطفال"]
 ```
 
 ## Ways in
@@ -22,11 +23,12 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SettingsList` | اعرض الترحيب من جديد | [الرئيسية](home.md) | [components/Settings.tsx:71](../../mobile/src/components/Settings.tsx#L71) |
-| `LINKS` | عن نمق | [عن نمق](about.md) | [components/Settings.tsx:63](../../mobile/src/components/Settings.tsx#L63) |
-|  | المصادر والتراخيص | [المصادر والتراخيص](attributions.md) | [components/Settings.tsx:64](../../mobile/src/components/Settings.tsx#L64) |
-|  | سياسة الخصوصية | [سياسة الخصوصية](privacy.md) | [components/Settings.tsx:65](../../mobile/src/components/Settings.tsx#L65) |
-|  | زمن الفتح | [زمن الفتح](startup.md) | [components/Settings.tsx:66](../../mobile/src/components/Settings.tsx#L66) |
+| `SettingsList` | اعرض الترحيب من جديد | [الرئيسية](home.md) | [components/Settings.tsx:79](../../mobile/src/components/Settings.tsx#L79) |
+| `LINKS` | عن نمق | [عن نمق](about.md) | [components/Settings.tsx:71](../../mobile/src/components/Settings.tsx#L71) |
+|  | المصادر والتراخيص | [المصادر والتراخيص](attributions.md) | [components/Settings.tsx:72](../../mobile/src/components/Settings.tsx#L72) |
+|  | سياسة الخصوصية | [سياسة الخصوصية](privacy.md) | [components/Settings.tsx:73](../../mobile/src/components/Settings.tsx#L73) |
+|  | زمن الفتح | [زمن الفتح](startup.md) | [components/Settings.tsx:74](../../mobile/src/components/Settings.tsx#L74) |
+| `TajweedSetting` | الأحكام في «تحفة الأطفال» | [تحفة الأطفال](tuhfa.md) | [components/Settings.tsx:128](../../mobile/src/components/Settings.tsx#L128) |
 | `SettingsScreen` | (back) | [الرئيسية](home.md) | [screens/settings.tsx:18](../../mobile/src/screens/settings.tsx#L18) |
 
 ## Sheets
