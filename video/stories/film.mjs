@@ -48,6 +48,10 @@ const STYLES = {
   farsh: 'dots',
   sabeel: 'aquatint',
   salman: 'manhwa',
+  jiwar: 'manhwa',
+  sargh: 'manhwa',
+  haya: 'manhwa',
+  tasbih: 'manhwa',
 };
 const FPS = 30;
 const here = import.meta.dirname;
