@@ -82,8 +82,8 @@ describe('the atlas', () => {
   });
 
   it('draws each layer inside the land the app carries, so no edge of the map is empty', () => {
-    const points = (land as number[][][]).flat();
-    const [west, south, east, north] = [Math.min(...points.map(p => p[0])), Math.min(...points.map(p => p[1])), Math.max(...points.map(p => p[0])), Math.max(...points.map(p => p[1]))];
+    const coast = (land as number[][][]).flat();
+    const [west, south, east, north] = [Math.min(...coast.map(p => p[0])), Math.min(...coast.map(p => p[1])), Math.max(...coast.map(p => p[0])), Math.max(...coast.map(p => p[1]))];
     for (const layer of ['life', 'after'] as const) {
       const box = layerBox(BATTLES, layer);
       expect(box[0] >= west && box[1] >= south && box[2] <= east && box[3] <= north, layer).toBe(true);
@@ -124,12 +124,13 @@ const VISIBLE_BELOW_PINS = 40;
 
 describe('screenBox', () => {
   const pinned = BATTLES.filter(battle => battle.place);
+  const points = pinned.map(battle => battle.place!.at);
   const screens = [{ width: 440, height: 956, top: 60, bottom: 480 }, { width: 440, height: 956, top: 60, bottom: 760 }, { width: 375, height: 667, top: 60, bottom: 330 }];
 
   it('puts every pinned place inside the open band of the screen, the drawer half up or down', () => {
     expect(pinned.length).toBeGreaterThan(0);
     for (const screen of screens) {
-      const { at, height } = projector(screenBox(BATTLES, screen), screen.width);
+      const { at, height } = projector(screenBox(points, screen), screen.width);
       expect(height).toBeGreaterThanOrEqual(screen.bottom);
       for (const battle of pinned) {
         const [x, y] = at(battle.place!.at);
@@ -142,10 +143,10 @@ describe('screenBox', () => {
   });
 
   it('has land under every part of the map a reader can see, so no straight edge cuts it', () => {
-    const points = (land as number[][][]).flat();
-    const [west, south, east, north] = [Math.min(...points.map(p => p[0])), Math.min(...points.map(p => p[1])), Math.max(...points.map(p => p[0])), Math.max(...points.map(p => p[1]))];
+    const coast = (land as number[][][]).flat();
+    const [west, south, east, north] = [Math.min(...coast.map(p => p[0])), Math.min(...coast.map(p => p[1])), Math.max(...coast.map(p => p[0])), Math.max(...coast.map(p => p[1]))];
     for (const screen of screens) {
-      const box = screenBox(BATTLES, screen);
+      const box = screenBox(points, screen);
       const { height } = projector(box, screen.width);
       const latAt = (y: number) => box[3] - ((box[3] - box[1]) * y) / height;
       expect(box[0] >= west && box[2] <= east && latAt(screen.top) <= north && latAt(screen.bottom + VISIBLE_BELOW_PINS) >= south, JSON.stringify(screen)).toBe(true);

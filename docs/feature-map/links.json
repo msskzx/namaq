@@ -4194,6 +4194,32 @@
   ]
  },
  {
+  "file": "mobile/src/components/battles/PlaceKinds.tsx",
+  "line": 39,
+  "owner": "PlaceCard",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/place",
+  "opens": "صفحة الموضع",
+  "on": [
+   "الغزوات والمعارك"
+  ]
+ },
+ {
+  "file": "mobile/src/components/battles/PlaceKinds.tsx",
+  "line": 57,
+  "owner": "PlaceRow",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/place",
+  "opens": "صفحة الموضع",
+  "on": [
+   "الغزوات والمعارك"
+  ]
+ },
+ {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
   "line": 31,
   "owner": "Hadith",
@@ -4525,7 +4551,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 71,
+  "line": 73,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -4538,7 +4564,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 88,
+  "line": 90,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -4551,7 +4577,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 111,
+  "line": 113,
   "owner": "BattleCard",
   "key": "onPress",
   "label": null,

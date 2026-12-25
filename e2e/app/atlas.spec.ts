@@ -33,7 +33,7 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('button', { name: /^معركة القادسية/ })).toBeVisible();
 
   // A search covers the map with its results, as in a maps app, and a pick goes back to the map (owner, 2026-12-20).
-  await page.getByLabel('ابحث في الغزوات والمعارك').fill('اليرموك');
+  await page.getByLabel('ابحث في الخريطة').fill('اليرموك');
   await expect(page.getByRole('heading', { name: 'الغزوات والمعارك' })).toBeVisible();
   await page.getByRole('button', { name: 'معركة اليرموك' }).click();
   await expect(page.getByRole('heading', { name: 'الغزوات والمعارك' })).toHaveCount(0);
@@ -68,7 +68,7 @@ test('«الكل» at the start of the ruler shows every battle, each card with 
 // empty search field opens them all under their years; «رجوع» closes the list, not the page, and the field opens it again.
 test('a tap on the empty search lists every battle under its year, back closes the list, and a pick opens its card', async ({ page }) => {
   await open(page, '/atlas?year=2');
-  const search = page.getByLabel('ابحث في الغزوات والمعارك');
+  const search = page.getByLabel('ابحث في الخريطة');
   const undated = page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' });
   await expect(pickedStop(page, 'السنة ٢')).toBeVisible();
   await search.click();
@@ -82,6 +82,38 @@ test('a tap on the empty search lists every battle under its year, back closes t
   await page.getByRole('button', { name: unplaced.name, exact: true }).click();
   await expect(pickedStop(page, 'السنة ٣')).toBeVisible();
   await expect(page.getByRole('button', { name: new RegExp(`^${unplaced.name}.+`) })).toBeVisible();
+});
+
+// Owner, 2026-12-23 (sketch /mnt/project-files/map-everything/everything-dark.png, option أ): one map for all that has a place,
+// a row of kinds under the search, the year ruler only with the battles, and a tap on a place shows its card.
+test('a kind keeps its own places on the map, and a tapped place shows a card that opens its page', async ({ page }) => {
+  await open(page, '/atlas?year=2');
+  const kind = (name: string) => page.getByRole('radio', { name, exact: true });
+  const map = page.getByRole('img', { name: /^خريطة: / });
+  await expect(kind('الغزوات')).toBeChecked();
+  await kind('الأشخاص').click();
+  await expect(page.getByRole('button', { name: 'السنة ٢' })).toHaveCount(0);
+  await expect(map).toHaveAccessibleName(/حلب/);
+  await expect(map).not.toHaveAccessibleName(/خيبر/);
+  await kind('الكل').click();
+  await expect(map).toHaveAccessibleName(/خيبر.*حلب/);
+  await kind('الآيات').click();
+  await page.getByRole('button', { name: 'تبوك', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^تبوك، أنت هنا$/ })).toBeVisible();
+  await page.getByRole('button', { name: /^تبوك.+الآيات/ }).click();
+  await expect(page.getByRole('heading', { name: 'آيات نزلت في تبوك' })).toBeVisible();
+});
+
+test('a search on the map finds a place of any kind, and one with no point opens its page', async ({ page }) => {
+  await open(page, '/atlas?year=2');
+  const search = page.getByLabel('ابحث في الخريطة');
+  await search.fill('داريا');
+  await page.getByRole('button', { name: 'داريا', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'الكل', exact: true })).toBeChecked();
+  await expect(page.getByRole('button', { name: /^داريا.+الأشخاص/ })).toBeVisible();
+  await search.fill('عسفان');
+  await page.getByRole('link', { name: 'عسفان', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'آيات نزلت في عسفان' })).toBeVisible();
 });
 
 // Owner, 2026-12-20 (sketch /mnt/project-files/battles-map-redesign/gmaps-dark.png): a tap on the map hides the search,
@@ -98,7 +130,7 @@ test('a tap on the map shows the map alone with its year, and the year pill brin
   await expect(map).toBeVisible();
   await pill.click();
   await expect(pill).toHaveCount(0);
-  await expect(page.getByLabel('ابحث في الغزوات والمعارك')).toBeVisible();
+  await expect(page.getByLabel('ابحث في الخريطة')).toBeVisible();
 });
 
 // Owner, 2026-12-23: a quick drag counted as a tap, so moving the map hid the bars and the next drag brought them back.
@@ -135,7 +167,7 @@ test('a tap on a pin keeps the bars on a slow phone too', async ({ page }) => {
   await page.evaluate(() => { const end = performance.now() + 900; while (performance.now() < end); });
   await page.waitForTimeout(800);
   await expect(page.getByRole('button', { name: /أظهر الأدوات$/ })).toHaveCount(0);
-  await expect(page.getByLabel('ابحث في الغزوات والمعارك')).toBeVisible();
+  await expect(page.getByLabel('ابحث في الخريطة')).toBeVisible();
 });
 
 test.describe('the year card', () => {
