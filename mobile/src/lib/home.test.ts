@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { noteCard, referencesOf, savedCard, shelfText, shownBookmarks } from './home';
+import { cardWays, noteCard, referencesOf, savedCard, shelfText, shownBookmarks } from './home';
 import { treeList } from './branches';
 import { aliasesOf } from './branchList';
 
@@ -30,6 +30,12 @@ describe('the homepage shelf', () => {
       references: [{ surah: 7, ayat: [106, 125], range: true }, { surah: 26, ayat: [31, 50], range: true }],
       open: { tab: 'compare', lead: 7, other: 26 },
     });
+  });
+
+  it('keeps a saved compare card that is no longer shown, with its way to the mushaf only', () => {
+    const hidden = saved('compare:12:40|53:23');
+    expect(savedCard(hidden)).toMatchObject({ kind: 'compare', references: [{ surah: 12, ayat: [40] }, { surah: 53, ayat: [23] }], open: null });
+    expect(cardWays(hidden)).toEqual([{ to: 'mushaf', at: '12:40' }]);
   });
 
   it('opens a saved tree among the saved trees, also under an id the website saved it as', () => {
