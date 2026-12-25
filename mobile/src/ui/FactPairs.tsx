@@ -9,7 +9,7 @@ export default function FactPairs({ facts, ruled = false, palette }: { facts: Pa
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 14, paddingTop: ruled ? 12 : 0, borderTopWidth: ruled ? 1 : 0, borderColor: `${palette.rule}66` }}>
       {facts.map(fact => (
-        <View key={fact.label} style={{ minWidth: '50%', maxWidth: '100%', paddingEnd: 12 }}>
+        <View key={fact.label} style={{ minWidth: '50%', maxWidth: '100%', paddingLeft: 12 }}>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{fact.label}</Text>
           {fact.values.map(value => <Text key={value} style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{value}</Text>)}
         </View>

@@ -394,9 +394,12 @@ test('his life holds his stories in their years and opens his own life page', as
 // Two columns, a label over each value (owner, 2026-12-25; sketch app-card-design/person-facts-a-dark.png).
 test('a person\'s short facts share a row, and a fact too long for half the row stands alone in it', async ({ page }) => {
   await open(page, '/person?slug=umar-ibn-al-khattab');
-  const top = async (label: string) => Math.round((await page.getByText(label, { exact: true }).first().boundingBox())!.y);
+  const box = async (words: string | RegExp) => (await page.getByText(words, { exact: true }).first().boundingBox())!;
+  const top = async (label: string) => Math.round((await box(label)).y);
+  const right = async (words: string | RegExp) => { const { x, width } = await box(words); return Math.round(x + width); };
   expect(await top('أسلم وعمره')).toBe(await top('كنيته'));
   expect(await top('عمره عند وفاته')).toBeGreaterThan(await top('وفاته'));
+  expect(await right('كنيته')).toBe(await right(/^عمر بن الخطاب بن نفيل/));
 });
 
 // The page's new head and sections (owner, 2026-11-23; sketch tarajim-feed-card/sketch/person-dark.png): his age at Islam with
