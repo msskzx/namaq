@@ -234,7 +234,7 @@ function layBody(size, lh, askSize, box) {
   var ask = flow(words, askSize, box, askSize * Z.askLine), hasBody = film.body.length > 0;
   var asked = hasBody ? flow(bodyTokens(false, boxW), size, box, size * lh) : null, answered = hasBody ? flow(bodyTokens(true, boxW), size, box, size * lh) : null;
   var tall = hasBody ? Math.max(asked.height, answered.height) : 0, grid = chipLayout(0);
-  var plan = stack([ask.height, hasBody ? Z.rule : SIDE, tall, hasBody ? Z.rule : 0, grid.height, SIDE, Z.foot]);
+  var plan = stack([film.ask.length ? ask.height : 0, !film.ask.length ? 0 : hasBody ? Z.rule : SIDE, tall, hasBody ? Z.rule : 0, grid.height, SIDE, Z.foot]);
   return { box: box, size: size, boxW: boxW, ask: ask, asked: asked, answered: answered, plan: plan, long: plan.total > SAFE.bottom - TOP };
 }
 
@@ -250,9 +250,8 @@ function build() {
   var y = laid.plan.at, box = laid.box;
   shiftInto(A, laid.ask.pieces, y[0]); shiftInto(B, laid.ask.pieces, y[0]);
   for (var q in A) A[q].ask = B[q].ask = true;
+  if (hasBody && film.ask.length) [A, B].forEach(function (S) { S.line = rect(box.left, y[1] + 2, box.right - box.left, 1, 0, look.rule, null); });
   if (hasBody) {
-    A.line = rect(box.left, y[1] + 2, box.right - box.left, 1, 0, look.rule, null);
-    B.line = rect(box.left, y[1] + 2, box.right - box.left, 1, 0, look.rule, null);
     shiftInto(A, laid.asked.pieces, y[2]); shiftInto(B, laid.answered.pieces, y[2]);
     markBands(A); markBands(B);
     if (film.gap && film.gap.box) {

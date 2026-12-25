@@ -50,6 +50,13 @@ describe('which quiz questions become a video (owner, 2026-12-20)', () => {
     expect(filmable(question)).toBe(true);
   });
 
+  it('does not ask again in words what the title over it already says', () => {
+    const complete = filmed.filter(({ kind }) => ['TARAJIM_NASAB_FILL', 'TUHFA_COMPLETE', 'BAYQUNIYYA_COMPLETE'].includes(kind.id));
+    expect(complete.length).toBeGreaterThan(0);
+    expect(complete.filter(({ film }) => film.ask.length)).toEqual([]);
+    expect(filmed.filter(({ film }) => !film.ask.length && !film.body.length)).toEqual([]);
+  });
+
   it('films most kinds of the feed, the ordering and nasab questions included', () => {
     const kinds = new Set(filmed.map(({ kind }) => kind.id));
     expect(kinds.has('ORDER')).toBe(true);

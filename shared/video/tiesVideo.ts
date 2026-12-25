@@ -1,5 +1,5 @@
 import { TIES_PACE } from '../tiesPace';
-import { FILM_SAFE, FILM_TOP, HEAD, pictureScript, type FilmBand, type FilmHead, type HeadLook } from './filmHead';
+import { FILM_HEAD, FILM_SAFE, FILM_SLIM, FILM_TOP, HEAD, pictureScript, type FilmBand, type FilmHead, type HeadLook } from './filmHead';
 import { QUIZ_FRAME, QUIZ_POINTS } from './frame';
 import { QUIZ_SIZES } from './quizFilm';
 import { OUTRO, PAUSE, PROGRESS, READY, RECORD, VIDEO_TYPES } from './recorder';
@@ -7,12 +7,13 @@ import { OUTRO, PAUSE, PROGRESS, READY, RECORD, VIDEO_TYPES } from './recorder';
 export type TiesLine = { pair: string; who: string; of: string; word: string; doubt: string; colour: string; dashed: boolean; along: number };
 export type TiesView = { k: number; x: number; y: number };
 export type TiesStep = { view: TiesView; place: Record<string, { x: number; y: number }>; enters: string[]; brings: string[]; lines: TiesLine[] };
-export type TiesBand = FilmBand & { pictured?: true };
+export type TiesBand = FilmBand & { picture?: number };
 export type TiesFilm = { band: TiesBand; names: Record<string, string>; steps: TiesStep[]; source: string[] };
 export type TiesLook = HeadLook & { paper: string; pill: string; ink: string; muted: string; rule: string; ui: string; logo: string };
 
 export const TIES_BARE: TiesBand = FILM_SAFE;
-export const TIES_SAFE: TiesBand = { ...FILM_SAFE, top: FILM_TOP, pictured: true };
+export const TIES_SAFE: TiesBand = { ...FILM_SAFE, top: FILM_TOP, picture: FILM_HEAD.height };
+export const TIES_SLIM: TiesBand = { ...FILM_SAFE, top: FILM_SLIM + FILM_HEAD.under, picture: FILM_SLIM };
 export const TIES_WHOLE: TiesBand = { left: 24, right: QUIZ_POINTS.width - 24, top: 24, bottom: QUIZ_POINTS.height - 24 };
 export const TIES_SIZES = { name: 18, nameLeast: 16, word: 16, pill: 42, pillSide: 13, widest: 150, line: 24, arrow: 9, arrowHalf: 5, foot: 34, largest: 1.5, least: 14 };
 const HALVINGS = 8;
@@ -216,7 +217,7 @@ function draw(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = look.paper; ctx.fillRect(0, 0, F.width, F.height);
   var closing = glide(part(t, T.end, H.fade));
   if (closing < 1) {
-    if (SAFE.pictured) { drawPicture(ctx, head, K, look); }
+    if (SAFE.picture) drawPicture(ctx, head, K, look);
     drawTies(t);
     ctx.setTransform(K, 0, 0, K, 0, 0);
     ctx.globalAlpha = part(t, T.clocks[T.clocks.length - 1].end - H.person / INPUT.speed, H.source);
@@ -237,7 +238,7 @@ function boxesAt(t) {
 var logo = new Image(); logo.src = look.logo;
 record(canvas, INPUT.types, draw, function (go) {
   ready([logo, picture], [UI], function () {
-    head = layHead(ctx, INPUT.head, UI);
+    head = layHead(ctx, INPUT.head, UI, SAFE.picture);
     build();
     window.filmed = { speed: INPUT.speed, safe: SAFE, source: source, steps: T.clocks.map(function (clock) { return boxesAt(clock.end - 1); }), words: film.steps.map(function (step) { return step.lines.map(function (line) { return wordsOf(line, step.place, line.along); }); }), scales: views.map(function (view) { return view.k; }) };
     draw(0); go(T.total);

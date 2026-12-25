@@ -1,7 +1,7 @@
 import { factSources } from '@shared/tarajim';
 import { joinAll, type JoinOptions, type JoinStep } from '@shared/tarajimGraph';
 import { sourceNames } from '@shared/video/quizFilm';
-import { TIES_BARE, TIES_READABLE, TIES_SAFE, TIES_SIZES, TIES_WHOLE, tiesView, type TiesBand, type TiesFilm, type TiesStep } from '@shared/video/tiesVideo';
+import { TIES_BARE, TIES_READABLE, TIES_SAFE, TIES_SIZES, TIES_SLIM, TIES_WHOLE, tiesView, type TiesBand, type TiesFilm, type TiesStep } from '@shared/video/tiesVideo';
 import { DOUBT, kindColor } from './tieColours';
 import { personName, PROPHET, tiesGraph } from './tarajim';
 import { draw, layout, NODE_H, type Drawing, type Spacing } from './tiesDrawing';
@@ -23,7 +23,7 @@ export const filmOrder = (picked: readonly string[]) => (picked.includes(PROPHET
 
 const doubtOf = ({ step, doubt }: Drawing['lines'][number]) => (step.link.disputed ? DOUBT : doubt);
 
-function pillOf(slug: string) {
+export function pillOf(slug: string) {
   const { name, pill, pillSide, widest, line } = TIES_SIZES;
   const whole = nameWidth(personName(tiesGraph().nodes.get(slug)!), name) + 2 * pillSide;
   return { w: Math.min(widest, whole), h: whole > widest ? pill + line : pill };
@@ -71,7 +71,7 @@ export function tiesFilm(asked: readonly string[], options: JoinOptions, palette
   if (order.length < 2) return { film: null, brought };
 
   const nodes = whole.nodes.filter(slug => !whole.apart.includes(slug));
-  for (const band of [TIES_SAFE, TIES_BARE, TIES_WHOLE]) {
+  for (const band of [TIES_SAFE, TIES_SLIM, TIES_BARE, TIES_WHOLE]) {
     const width = band.right - band.left;
     const scale = (at: Spots) => Math.round(scaleOf(at, band) / SAME_SCALE);
     const viewed = (room: Spacing) => {

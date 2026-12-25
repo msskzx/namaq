@@ -94,7 +94,7 @@ function filmOrRefusal(question: ChoiceQuestion, title: string): QuizFilm | Film
   if ((question.nasabLine || whole) && !gap) return 'kind';
   const choices = question.choices.map(choice => (question.quranChoices ? split(choice.labelArabic, { quran: true }) : filmWords(choice.labelArabic)));
   const film: QuizFilm = {
-    ask: whole ? filmWords(title) : filmWords(askLine),
+    ask: whole || (body.length && askLine === title) ? [] : filmWords(askLine),
     body,
     choices,
     right: Math.max(right, 0),
@@ -119,7 +119,7 @@ export function fits(film: QuizFilm) {
   const quran = film.body.length > 0 && film.body.every(word => word.quran || word.br);
   const ask = film.body.length ? z.ask : z.lone;
   const rows = !film.order && pairs(film) ? Math.ceil(film.choices.length / 2) : film.choices.length;
-  const body = film.body.length ? lines(film.body, z.smallest, width) * z.smallest * (quran ? z.quranLine : z.textLine) + 2 * z.rule : 0;
+  const body = film.body.length ? lines(film.body, z.smallest, width) * z.smallest * (quran ? z.quranLine : z.textLine) + (film.ask.length ? 2 : 1) * z.rule : 0;
   const height = lines(film.ask, ask, width) * ask * z.askLine + body + rows * (z.row + z.gap) + 2 * z.side + z.foot;
   return height <= FILM_SAFE.bottom - FILM_TOP;
 }
