@@ -23,10 +23,11 @@ flowchart RL
 - [فواتح السور](openings.md)
 - [المصحف عند آية](mushaf.md)
 - [المصحف](read.md)
+- [الغزوات والمعارك](atlas.md)
+- [صفحة الموضع](place.md)
 - [المشهد](scene.md)
 - [آيات في الشخص](person-ayat.md)
 - [حديث الصحيح](hadith-sahih.md)
-- [صفحة الموضع](place.md)
 
 ## What it opens
 

@@ -52,16 +52,55 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('link', { name: 'الغزوات والمعارك' })).toBeVisible();
 });
 
-// Owner, 2026-12-22 (sketch /mnt/project-files/battles-map-redesign/all-stop-dark.png): the page still opens on a year, and
-// «الكل», the ruler's first stop, lights every place; a pin tapped there opens its battle's card without leaving «الكل».
-test('«الكل» at the start of the ruler shows every battle, each card with its year, and a pin keeps it', async ({ page }) => {
+// Owner, 2026-12-25 (sketch /mnt/project-files/map-opening/opening-dark.png): the map opens on dots with nothing chosen and
+// no card over it; «الغزوات» lights every battle, and a pin tapped there opens its battle's card without leaving them.
+test('the map opens with nothing chosen, and «الغزوات» shows every battle, each card with its year', async ({ page }) => {
   await open(page, '/atlas');
-  await expect(pickedStop(page, /^السنة /)).toBeVisible();
-  await page.getByRole('button', { name: 'الكل', exact: true }).click();
-  await expect(pickedStop(page, 'الكل')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'خيبر', exact: true })).toBeVisible();
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
+  await expect(pickedStop(page, /^السنة /)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^(غزوة|سرية|معركة|بدر) .+/ })).toHaveCount(0);
+  const battles = page.getByRole('radio', { name: 'الغزوات', exact: true });
+  await battles.click();
   await page.getByRole('button', { name: 'القادسية', exact: true }).click();
-  await expect(pickedStop(page, 'الكل')).toBeVisible();
+  await expect(battles).toBeChecked();
   await expect(page.getByRole('button', { name: /^معركة القادسية.*السنة ١٥ للهجرة/ })).toBeVisible();
+});
+
+// Owner, 2026-12-25 (clip /mnt/project-files/map-opening/a2-page-peeks-dark.mp4): the top of the place's page peeks from the
+// bottom of the map and follows the finger until it is the page; the map above it, tapped, is the way back.
+test('a place rises from the map into its page by a tap or a pull, and goes back down the same ways', async ({ page }) => {
+  await open(page, '/atlas');
+  await page.getByRole('button', { name: 'خيبر', exact: true }).click();
+  const peek = page.getByRole('button', { name: /^خيبر، الغزوات/ });
+  const toMap = page.getByRole('button', { name: 'ارجع إلى الخريطة' });
+  const kinds = page.getByRole('radio', { name: 'الغزوات', exact: true });
+  const pull = async (y: number, by: number) => {
+    const x = page.viewportSize()!.width / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + by, { steps: 10 });
+    await page.mouse.up();
+  };
+  await peek.click();
+  await expect(toMap).toBeVisible();
+  await expect(kinds).not.toBeInViewport();
+  await toMap.click();
+  await expect(kinds).toBeInViewport();
+  await expect(peek).toBeVisible();
+  await page.waitForTimeout(600);
+  await pull((await peek.boundingBox())!.y + 40, -350);
+  await expect(toMap).toBeVisible();
+  await pull(500, 350);
+  await expect(peek).toBeVisible();
+  await expect(kinds).toBeInViewport();
+});
+
+test('a dot that holds several places zooms in and lists the ones too near to part', async ({ page }) => {
+  await open(page, '/atlas');
+  await page.getByRole('button', { name: /المدينة/ }).click();
+  await page.getByRole('button', { name: 'أحد', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^أحد، الغزوات/ })).toBeVisible();
 });
 
 // Owner, 2026-12-22 (sketch /mnt/project-files/battles-map-redesign/battles-list-dark.png): some battles have no pin, so the
@@ -102,6 +141,11 @@ test('a kind keeps its own places on the map, and a tapped place shows a card th
   await expect(page.getByRole('button', { name: /^تبوك، أنت هنا$/ })).toBeVisible();
   await page.getByRole('button', { name: /^تبوك.+الآيات/ }).click();
   await expect(page.getByRole('heading', { name: 'آيات نزلت في تبوك' })).toBeVisible();
+
+  // Owner, 2026-12-25: the map on a place's own page opens the big map at that place.
+  await open(page, `/place?name=${encodeURIComponent('تبوك')}`);
+  await page.getByRole('link', { name: 'تبوك على الخريطة' }).click();
+  await expect(page.getByRole('button', { name: /^تبوك.+الآيات/ })).toBeVisible();
 });
 
 // Review of PR 1988: the map kept the area it had when the kind changed, and a place's card stayed under the battle cards.
@@ -254,11 +298,14 @@ test('the maps have at least one year with places', () => {
   expect(MAP_YEARS).toEqual([...new Set(BATTLES.flatMap(b => b.place && b.year ? [b.year.value] : []))].sort((a, b) => a - b));
 });
 
-for (const year of [...MAP_YEARS, 'الكل'] as const) test(`no name on the map of ${year === 'الكل' ? year : `year ${year}`} sits on a pin, a city or another name, and every lit pin is named`, async ({ page }) => {
-  if (year === 'الكل') {
+for (const year of [...MAP_YEARS, 'الغزوات', 'nothing'] as const) test(`no name on the map of ${typeof year === 'string' ? year : `year ${year}`} sits on a pin, a city or another name, and every lit pin is named`, async ({ page }) => {
+  if (year === 'nothing') {
     await open(page, '/atlas');
-    await page.getByRole('button', { name: year, exact: true }).click();
-    await expect(pickedStop(page, year)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'خيبر', exact: true })).toBeVisible();
+  } else if (year === 'الغزوات') {
+    await open(page, '/atlas');
+    await page.getByRole('radio', { name: year, exact: true }).click();
+    await expect(page.getByRole('radio', { name: year, exact: true })).toBeChecked();
   } else {
     await open(page, `/atlas?year=${year}`);
     await expect(pickedStop(page, `السنة ${num(year)}`)).toBeVisible();
@@ -312,6 +359,7 @@ for (const year of [...MAP_YEARS, 'الكل'] as const) test(`no name on the map
     };
   }, MAP_MARK);
   expect(clashes, `year ${year}`).toEqual([]);
+  if (year === 'nothing') return;
   expect(lit, `year ${year} lights a pin`).toBeGreaterThan(0);
   expect(named, `year ${year}: every lit pin is named, and a place under the ringed pin keeps its name alone`).toBe(lit + covered);
 });

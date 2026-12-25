@@ -38,6 +38,8 @@ export function MapFrame({ places, children }: { places: readonly MapPlace[]; ch
   return <View accessibilityRole="image" accessibilityLabel={mapLabel(places)} style={{ width: '100%' }}>{children}</View>;
 }
 
+export const placeBox = (places: readonly LonLat[], aspect: number) => coastFrame(places, aspect, land as unknown as LonLat[][]);
+
 export default function BattleMap({ places: given, palette, box: fixed, squeeze, frame, onPin, aspect = MAP_ASPECT }: {
   places: readonly MapPlace[]; palette: Palette; box?: Box; squeeze?: number; frame?: readonly LonLat[]; onPin?: (names: string[]) => void; aspect?: number;
 }) {
@@ -49,7 +51,7 @@ export default function BattleMap({ places: given, palette, box: fixed, squeeze,
   const frameKey = frame?.join('|');
   const drawing = useMemo(() => {
     if (!width) return null;
-    const box = fixed ?? coastFrame(frame ?? [...places.map(place => place.at), ...cities.map(city => city.at)], aspect, land as unknown as LonLat[][]);
+    const box = fixed ?? placeBox(frame ?? [...places.map(place => place.at), ...cities.map(city => city.at)], aspect);
     const world = worldOf(box, width, squeeze);
     const view = homeView(world, box);
     const { height } = projector(box, width, squeeze);
