@@ -187,14 +187,21 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   content stops with a fade and the card's open button opens its page; a card with no page expands in place from its «افتح»
   (owner 2026-12-19, app `CardWithRow` `cap`, website `common/CappedCard`). Every feed card is capped the same way, saved cards and the compare pair included. Nothing scrolls inside a card. Question cards and recall cards
   are never capped: a question shows all its choices, a recall card its whole ayah.
-- Today's juz, the forgotten ayat, books, the prayer card and saved items stay outside the rounds.
-- Today's juz (owner 2026-12-19, hero 2026-12-20): one row with the juz name and, beside it, two muted lines (the surah and ayah it
-  starts at, then its pages), thirty `StepDots` with today's juz lit, its opening ayat (at least three when they are short, cut to
-  three lines with the fade), then one hadith on the virtue of the
-  Quran from al-Bukhari or Muslim in the collector's own wording, a different one each day (`QURAN_VIRTUES`, `virtueOfDay` in
-  `shared/homeFeed.ts`).
+- The reading card, the daily hadith, books, the prayer card and saved items stay outside the rounds.
+- One reading card opens Home (owner, 2026-12-25, after three or four cards in a row were about reading): «تابع القراءة», then
+  a row for Surat al-Kahf on Fridays and a row for today's juz with «قرأته» (`ReadingCard`, `ui/TileRow`). Each keeps its own
+  switch, and the card shows while any of the three is on.
+- «هل تذكرها؟» counts as a question. It takes the first question place in the rounds (`recall` in `shared/feedPlan.ts`), so it
+  never stands beside another question. It comes even when no picked interest has questions.
+- «فضائل القرآن» (owner, 2026-12-25) is one hadith a day from the book of that name in al-Bukhari, with the chapter's name under the
+  title. It comes after the first three places and never beside another hadith card (`virtuePlace`). On Fridays it is Muslim 809 on
+  Surat al-Kahf with the cave picture (`KAHF_HADITH`). It follows the switches of today's juz and al-Kahf, where these hadith
+  were before. It shares its seen marks with the al-Bukhari cards, so neither repeats the other.
+- The cards of the two Sahihs take the kitab that has waited longest, then its first hadith you have not seen (`partsInTurn` in
+  `shared/feedSeen.ts`, owner 2026-12-25). The day mixes the kitabs that
+  waited equally. The Friday hadith leaves no seen mark, or its kitab in Muslim would never get a turn. In number order, 98 of 119 days brought a hadith from the kitab of the day before.
 - A card never vanishes when the reader acts on it (owner, 2026-11-22). «تذكّرتها» and «نسيتها» on the recall card, and
-  «قرأته» on today's juz, light up green or in the mark colour, a second tap takes them back, and the card stays where it is
+  «قرأته» in the juz row, light up green or in the mark colour, a second tap takes them back, and the card stays where it is
   until the next visit. A juz marked read is left out for the rest of its day.
 - Every card has one open button, the same on all of them: «افتح» with the forward arrow (app `ui/OpenButton`), first
   in its row (owner, 2026-11-22). It opens the card's item on its page; a long card with no page opens whole in a sheet

@@ -23,9 +23,9 @@ import InTurn from '@/ui/InTurn';
 import { pool as quizPool } from '@shared/quiz/poolReader';
 import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
-import { backToVisit, continueAfter, growPicks, savedOfSlot, leftVisit, markFeedSeen, markShown, readFeedSeen, readOpened, readShown, subscribeOpened, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
-import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_HADITH, KAHF_SLOT, virtueOfDay, prayerSoon } from '@shared/homeFeed';
-import { feedRounds, type FeedSlot } from '@shared/feedPlan';
+import { backToVisit, continueAfter, freshPicks, growPicks, partsInTurn, type Seen, savedOfSlot, leftVisit, markFeedSeen, markShown, readFeedSeen, readOpened, readShown, subscribeOpened, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
+import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, hasBooksCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_HADITH, QURAN_VIRTUES, prayerSoon } from '@shared/homeFeed';
+import { feedRounds, RECALL, virtuePlace, type FeedSlot } from '@shared/feedPlan';
 import { dhikrFits, occasionsNow } from '@shared/adhkarTime';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/PersonView';
@@ -73,8 +73,7 @@ import { BattleHero, StoryHero } from './Hero';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import FadeCut from '@/ui/FadeCut';
-import StepDots from '@/ui/StepDots';
-import { cardFlowWidth, flowLine, QuranWord } from '@/components/quran/text/AyahFlow';
+import { QuranWord } from '@/components/quran/text/AyahFlow';
 import { momentWords } from '@shared/hadith/reportText';
 import { isPictured, PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import type { AppStory, StoryPage } from '@shared/stories/story';
@@ -115,7 +114,7 @@ import RecitePill from './recite/RecitePill';
 import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import { useRecite } from './recite/useRecite';
 import { usePageTouch } from '@/lib/usePageTouch';
-import AyahLines, { AyatRange, pageWords, PageTop } from './AyahLines';
+import AyahLines, { pageWords, PageTop } from './AyahLines';
 import { shownCut } from '@shared/quran/writeAyah';
 import QiraatPlace from './QiraatPlace';
 import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
@@ -137,8 +136,9 @@ import { penRule, prayerPlace, prayerSettings } from '@/lib/settings';
 import { timesFor, useMinute } from '@/lib/prayer';
 import { bookState, useBooks } from '@/lib/books';
 import { sahihIndex, useLinkedHadith } from '@/lib/sahih';
-import { sahihPage, SahihHadithView, SahihRouteView } from '@/components/Sahih';
-import { placeOf, sahihName, type SahihHadith, type SahihSlug } from '@shared/sahih';
+import { bookDirectory } from '@/lib/bookDirectory';
+import { SahihHadithView } from '@/components/Sahih';
+import { kitabOf, placeOf, type SahihSlug } from '@shared/sahih';
 import type { BookId } from '@shared/books';
 import { BookCard, SHELF_GAP, Shelf, TUHFA, useShelfRow } from '@/components/BookShelf';
 import { DarkSeaActions, DarkSeaCard, darkSeaName, darkSeaSourceList, openDarkSea } from './DarkSea';
@@ -150,6 +150,7 @@ import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './Rahma
 import { gharibPlace, gharibWordsAt, mufradatArticle } from '@shared/quran/wordBooks';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, mukhtarSize } from '@shared/lexicon/mukhtar';
+import TileRow from '@/ui/TileRow';
 import RootLetters from '@/ui/RootLetters';
 import MukhtarCard, { mukhtarSource } from './MukhtarCard';
 import MaqayisCard from './MaqayisCard';
@@ -244,7 +245,7 @@ const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords
 
 const HEAD_GAP = 4;
 
-function Post({ head, place, way, open, opens, press, actions, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, children }: { head: React.ReactNode;
+function Post({ head, place, way, open, opens, press, actions, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, after, children }: { head: React.ReactNode;
   place?: string;
   way?: React.ReactNode;
   open?: React.ReactNode;
@@ -259,6 +260,7 @@ function Post({ head, place, way, open, opens, press, actions, share, picture, v
   whole?: boolean;
   bleed?: boolean;
   foot?: React.ReactNode;
+  after?: React.ReactNode;
   palette: Palette; children: React.ReactNode | ((open: () => void) => React.ReactNode) }) {
   const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, place, head.props.sub].filter(Boolean).join(' · ') : '';
   const [expanded, setExpanded] = useState(false);
@@ -280,6 +282,7 @@ function Post({ head, place, way, open, opens, press, actions, share, picture, v
         return card(<OpenButton label={opens.label} onPress={openIt} />, openIt,
           opens.hint ? { onPress: openIt, hint: opens.hint } : press);
       }}</ZoomOpen> : card(open, press?.onPress ?? (() => {}))}
+      {after}
     </PostGround>
   );
 }
@@ -327,18 +330,62 @@ function useToday() {
 
 const CONTINUE_LINES = 3;
 
-export function ContinueReading({ palette: base }: { palette: Palette }) {
+const JUZ_READ = 'juz-read';
+const juzRead = (day: number) => readJson(JUZ_READ, isNumberIn(0, Infinity)) === day;
+const KAHF_START = '18:1';
+
+function KahfRow({ palette }: { palette: Palette }) {
+  const read = () => openIntent({ tab: 'read', at: KAHF_START });
+  return <TileRow art="kahf" title="سورة الكهف" line={`اليوم الجمعة · ص ${num(pageOfAyah(KAHF_START) ?? 1)}`} label="اقرأ سورة الكهف" onPress={read} palette={palette}
+    actions={<OpenButton label="افتح سورة الكهف" onPress={read} palette={palette} />} />;
+}
+
+function JuzRow({ juz, day, palette }: { juz: number[]; day: number; palette: Palette }) {
+  const [read, setRead] = useState(() => juzRead(day));
+  const start = JUZ_INDEX[juz[0] - 1];
+  const after = JUZ_INDEX[juz[juz.length - 1]];
+  const page = pageOfAyah(`${start.surah}:${start.ayah}`) ?? 1;
+  const last = after ? (pageOfAyah(`${after.surah}:${after.ayah}`) ?? MUSHAF_PAGES + 1) - 1 : MUSHAF_PAGES;
+  const open = () => openJuz(juz[0]);
+  const toggle = () => setRead(on => { writeJson(JUZ_READ, on ? 0 : day); return !on; });
+  return <TileRow mark={juz.map(num).join('–')} title={juz.length > 1 ? `اليوم: ${juzLabel(juz)}` : `جزء اليوم: ${juzName(juz[0])}`}
+    line={`من ${SURAH_NAMES[start.surah]} ${num(start.ayah)} · ص ${num(page)} – ${num(last)}`} label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette}
+    actions={<>
+      <Action Icon={read ? CircleCheck : Check} name="قرأته" label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />
+      <OpenButton label={`افتح ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette} />
+    </>} />;
+}
+
+export function ReadingCard({ palette: base }: { palette: Palette }) {
   const palette = usePictured(base, 'mushaf');
+  const picked = useSyncExternalStore(pickedItems.subscribe, pickedItems.read, pickedItems.server);
+  const visit = useSyncExternalStore(subscribeVisit, visitStart, serverVisit);
+  const { day, date, juz } = useToday();
+  const unread = useMemo(() => !juzRead(day), [visit, day]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
+  const friday = isKahfDay(useMinute());
+  const kahf = friday && dailyOn(picked, 'kahf');
+  const today = dailyOn(picked, 'juz') && unread ? juz : null;
+  const rows = kahf || today ? <View>
+    {kahf && <KahfRow palette={palette} />}
+    {today && <JuzRow key={day} juz={today} day={day} palette={palette} />}
+  </View> : null;
+  if (dailyOn(picked, 'continue')) return <ContinueReading rows={rows} date={date} palette={palette} />;
+  if (!rows) return null;
+  return (
+    <Post palette={palette} share={false} head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" title="قراءة اليوم" sub={date?.replace(/ هـ$/, '')} open={topic('/quran', 'افتح القرآن')} palette={palette} />}>{rows}</Post>
+  );
+}
+
+function ContinueReading({ rows, date, palette }: { rows: React.ReactNode; date: string | null; palette: Palette }) {
   const { page, fasila } = useReadingPlace();
   const { surah } = useMemo(() => pageStart(pageData(page), surahBefore(page)), [page]);
-  const { date } = useToday();
   const juz = pageData(page).juz;
   const read = () => openIntent({ tab: 'read', page });
   const where = [[shortNames[surah], juzLabel([juz])].filter(Boolean).join(' · '), date?.replace(/ هـ$/, '')].filter(Boolean).join('\n');
   return (
     <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" title={fasila || page > 1 ? 'تابع القراءة' : 'ابدأ القراءة'} sub={where} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
       open={<OpenButton label={`افتح المصحف ${fasila ? 'عند فاصلتك' : 'حيث توقفت'}، سورة ${shortNames[surah] ?? ''}`} onPress={read} palette={palette} />} press={{ onPress: read, label: `الصفحة ${num(page)} من المصحف` }}
-      source={sourcesOf([mushafPage(surah, page)])}
+      source={sourcesOf([mushafPage(surah, page)])} after={rows}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={juzLabel([juz])} palette={palette} />,
         body: <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} whole /></View> }}>
       <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} lines={CONTINUE_LINES} /></View>
@@ -1092,105 +1139,6 @@ const StoryPost = memo(function StoryPost({ slug, palette: base }: { slug: strin
   );
 });
 
-const JUZ_READ = 'juz-read';
-const juzRead = (day: number) => readJson(JUZ_READ, isNumberIn(0, Infinity)) === day;
-
-const routeSources = (slug: SahihSlug, hadith: SahihHadith | undefined) => (hadith?.routes ?? []).map(route => ({
-  book: sahihIndex(slug).title, author: slug === 'bukhari' ? 'البخاري' : 'مسلم', edition: sahihIndex(slug).edition, url: sahihPage(sahihIndex(slug), route.shamela),
-  at: `${sahihName(sahihIndex(slug), hadith!.n, num, route.route)}، ج ${num(route.volume)}، ص ${route.pages.map(num).join('-')}`,
-}));
-
-function HadithRoutes({ slug, hadith, palette }: { slug: SahihSlug; hadith: SahihHadith; palette: Palette }) {
-  const book = sahihIndex(slug);
-  return (
-    <OpenPart onPress={() => openSahih(slug, hadith.n)} hint={`يفتح ${book.title} ${num(hadith.n)}`} style={{ borderTopWidth: 1, borderColor: palette.rule, paddingTop: 12, gap: 12 }}>
-      {hadith.routes.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} palette={palette} big={i === 0} selectable={false} />)}
-    </OpenPart>
-  );
-}
-
-const JUZ_OPENING_AYAT = 3;
-const JUZ_OPENING_WORDS = 25;
-const JUZ_AYAH_LINES = 3;
-
-function juzOpeningEnd(surah: number, ayah: number) {
-  let end = ayah;
-  let words = ayahMushafWords(`${surah}:${end}`).length;
-  while (end - ayah + 1 < JUZ_OPENING_AYAT && words < JUZ_OPENING_WORDS && ayahMushafWords(`${surah}:${end + 1}`).length) {
-    end += 1;
-    words += ayahMushafWords(`${surah}:${end}`).length;
-  }
-  return end;
-}
-
-function JuzPost({ palette: base }: { palette: Palette }) {
-  const palette = usePictured(base, 'mushaf');
-  const { day, date, juz } = useToday();
-  const [read, setRead] = useState(() => juzRead(day));
-  const virtue = virtueOfDay(day);
-  const hadith = useLinkedHadith(virtue.book, virtue.n);
-  const screen = usePageWidth();
-  const [ayatWidth, setAyatWidth] = useState(0);
-  if (!juz) return null;
-  const start = JUZ_INDEX[juz[0] - 1];
-  const after = JUZ_INDEX[juz[juz.length - 1]];
-  const page = pageOfAyah(`${start.surah}:${start.ayah}`) ?? 1;
-  const last = after ? (pageOfAyah(`${after.surah}:${after.ayah}`) ?? MUSHAF_PAGES + 1) - 1 : MUSHAF_PAGES;
-  const end = juzOpeningEnd(start.surah, start.ayah);
-  const open = () => openJuz(juz[0]);
-  const toggle = () => setRead(on => { writeJson(JUZ_READ, on ? 0 : day); return !on; });
-  return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mushaf} art="mushaf" title="جزء اليوم" sub={date?.replace(/ هـ$/, '')} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
-      open={<OpenButton label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette} />}
-      actions={<Action Icon={read ? CircleCheck : Check} name="قرأته" label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />}
-      source={sourcesOf([mushafPage(start.surah, page), ...routeSources(virtue.book, hadith)])}>
-      <View style={{ paddingBottom: 12, gap: 12 }}>
-        <OpenPart onPress={open} hint={`يقرأ ${juzLabel(juz)} من الصفحة ${num(page)}`} style={{ paddingHorizontal: 16, paddingTop: 12, gap: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <Text accessibilityRole="header" style={{ flexShrink: 1, color: palette.ink, fontSize: 20, fontWeight: '700', textAlign: 'right' }}>
-              {juz.length > 1 ? juzLabel(juz) : `الجزء ${juzName(juz[0])}`}
-            </Text>
-            <View style={{ alignItems: 'flex-end' }}>
-              <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'left' }}>{`من ${SURAH_NAMES[start.surah]} ${num(start.ayah)}`}</Text>
-              <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'left' }}>{`ص ${num(page)} – ${num(last)}`}</Text>
-            </View>
-          </View>
-          <StepDots names={JUZ_INDEX.map((_, i) => juzLabel([i + 1]))} at={juz[0] - 1} palette={palette} spread label={`${juzLabel(juz)} من ${num(JUZ_INDEX.length)}`} />
-          <FadeCut lines={JUZ_AYAH_LINES} lineHeight={flowLine(ayatWidth || cardFlowWidth(screen))} palette={palette}>
-            <View pointerEvents="none" onLayout={event => setAyatWidth(event.nativeEvent.layout.width)}>
-              <AyatRange from={`${start.surah}:${start.ayah}`} to={`${start.surah}:${end}`} palette={palette} />
-            </View>
-          </FadeCut>
-        </OpenPart>
-        {hadith && <View style={{ paddingHorizontal: 16 }}><HadithRoutes slug={virtue.book} hadith={hadith} palette={palette} /></View>}
-      </View>
-    </Post>
-  );
-}
-
-function KahfPost({ palette: base }: { palette: Palette }) {
-  const palette = usePictured(base, 'kahf');
-  const { date } = useToday();
-  const hadith = useLinkedHadith(KAHF_HADITH.book, KAHF_HADITH.n);
-  const page = pageOfAyah('18:1') ?? 293;
-  const read = () => openIntent({ tab: 'read', at: '18:1' });
-  return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mushaf} art="kahf" title="سورة الكهف" sub={date?.replace(/ هـ$/, '') ?? 'يوم الجمعة'} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
-      open={<OpenButton label="اقرأ سورة الكهف" onPress={read} palette={palette} />} source={sourcesOf([mushafPage(18, page), ...routeSources(KAHF_HADITH.book, hadith)])}>
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
-        <OpenPart onPress={read} hint="يقرأ سورة الكهف" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <Text style={{ flexShrink: 1, color: palette.ink, fontSize: 40, lineHeight: 68, textAlign: 'right' }}>{surahName(18)}</Text>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'left' }}>{`السورة ${num(18)}`}</Text>
-            <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'left' }}>{`الجزء ${juzName(pageData(page).juz)} · ص ${num(page)}`}</Text>
-          </View>
-        </OpenPart>
-        {hadith && <HadithRoutes slug={KAHF_HADITH.book} hadith={hadith} palette={palette} />}
-      </View>
-    </Post>
-  );
-}
-
 function PrayerPost({ prayer, times, palette: base }: { prayer: Exclude<PrayerKey, 'sunrise'>; times: PrayerDay; palette: Palette }) {
   const palette = usePictured(base, 'prayer');
   const now = useMinute();
@@ -1380,8 +1328,35 @@ function HadithPost({ id, palette: base }: { id: string; palette: Palette }) {
 
 const sahihNumbers = (slug: SahihSlug) => sahihIndex(slug).kitabs.flatMap(kitab => (kitab.from ? Array.from({ length: kitab.to - kitab.from + 1 }, (_, i) => String(kitab.from + i)) : []));
 
-function SahihPost({ slug, id, palette: base }: { slug: SahihSlug; id: string; palette: Palette }) {
-  const palette = usePictured(base, 'hadith');
+type HadithId = { book: SahihSlug; n: number };
+type HadithHead = { art: 'hadith' | 'kahf'; title: string; sub: string };
+const hadithId = ({ book, n }: HadithId) => `${book}:${n}`;
+const numberGroups = (slug: SahihSlug, spans: readonly { from: number; to: number }[]) => {
+  const numbers = bookDirectory().indexes[slug].numbers.map(([first]) => first);
+  return spans.map(({ from, to }) => numbers.filter(n => from && n >= from && n <= to)).filter(part => part.length);
+};
+const inKitabs: Partial<Record<SahihSlug, number[][]>> = {};
+const kitabNumbers = (slug: SahihSlug) => (inKitabs[slug] ??= numberGroups(slug, sahihIndex(slug).kitabs));
+
+function sahihTurn(slug: SahihSlug, seen: Seen, day: number, visit: number, without?: number): string[] {
+  const kitabs = kitabNumbers(slug).filter(([first]) => kitabOf(sahihIndex(slug), first)?.n !== without);
+  return partsInTurn(kitabs, n => hadithId({ book: slug, n }), seen, { mix: day, since: visit }).map(String);
+}
+
+function virtueNow(seen: Seen, since: number): HadithId | undefined {
+  const { book, kitab } = QURAN_VIRTUES;
+  const babs = sahihIndex(book).kitabs.find(each => each.n === kitab)?.babs ?? [];
+  const list = partsInTurn(numberGroups(book, babs).map(part => part.map(n => ({ book, n }))), hadithId, seen, { since });
+  return freshPicks(at => list[at], hadithId, seen, 1, { tries: list.length, since })[0];
+}
+
+function virtueHead({ book, n }: HadithId, kahf: boolean): HadithHead {
+  if (kahf) return { art: 'kahf', title: 'فضل سورة الكهف', sub: 'حديث يوم الجمعة' };
+  return { art: n === QURAN_VIRTUES.kahf ? 'kahf' : 'hadith', title: 'فضائل القرآن', sub: placeOf(sahihIndex(book), n)?.bab?.title.replace(/[،:]\s*$/, '') ?? '' };
+}
+
+function SahihPost({ slug, id, head, palette: base }: { slug: SahihSlug; id: string; head?: HadithHead; palette: Palette }) {
+  const palette = usePictured(base, head?.art ?? 'hadith');
   const book = sahihIndex(slug);
   const hadith = useLinkedHadith(slug, Number(id));
   const place = placeOf(book, Number(id));
@@ -1389,7 +1364,7 @@ function SahihPost({ slug, id, palette: base }: { slug: SahihSlug; id: string; p
   const open = () => openSahih(slug, Number(id));
   const where = `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}${book.headingsBy === 'nawawi' && place.bab?.title ? ' (تبويب النووي)' : ''}`;
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.hadith} art="hadith" title={`من ${book.title}`} sub={where} open={topic({ pathname: '/hadith-book', params: { book: slug } }, `افتح ${book.title}`)} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.hadith} art={head?.art ?? 'hadith'} title={head?.title ?? `من ${book.title}`} sub={head?.sub ?? where} open={topic({ pathname: '/hadith-book', params: { book: slug } }, `افتح ${book.title}`)} palette={palette} />}
       open={<OpenButton label={`افتح ${book.title} ${num(Number(id))}`} onPress={open} palette={palette} />}
       source={sourcesOf([{ book: book.title, author: slug === 'bukhari' ? 'البخاري' : 'مسلم' }])}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
@@ -1950,7 +1925,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   only?: string | null;
   shown?: boolean;
   refresh?: number }) {
-  const { day, juz } = useToday();
+  const { day } = useToday();
   const seedDay = day + refresh;
   const now = useMinute();
   const visit = useSyncExternalStore(subscribeVisit, visitStart, serverVisit);
@@ -1987,7 +1962,6 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   const keep = held.visit === visit && held.asked && !!recalledNow(held.asked.ayah);
   const asked = keep ? held.asked : fresh;
   if (!keep && (held.visit !== visit || held.asked?.ayah !== fresh?.ayah || held.asked?.review !== fresh?.review)) setHeld({ visit, asked: fresh });
-  const showJuz = useMemo(() => !juzRead(day), [visit, day]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
   const picked = useSyncExternalStore(pickedItems.subscribe, pickedItems.read, pickedItems.server);
   const surprise = useSyncExternalStore(surpriseMe.subscribe, surpriseMe.read, surpriseMe.server);
   const books = useBooks();
@@ -2008,7 +1982,11 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   const removedKeys = removed.visit === visit ? removed.keys : new Map<string, readonly ItemKind[]>();
   const showing = new Set(narrowedInterests(picked).map(interest => interest.id));
   const daily = (kind: DailyKind) => dailyOn(picked, kind);
-  const allRounds = useMemo(() => feedRounds(active, batches, { day: seedDay, shown: lastShown, due: dueNow, others }), [active, others, batches, seedDay, lastShown, dueNow]);
+  const asks = useMemo(() => !!asked, [visit, memorized]); // eslint-disable-line react-hooks/exhaustive-deps -- a mark made while reading moves no card
+  const recallOn = !only && asks && daily('recall');
+  const kahf = isKahfDay(now) && daily('kahf');
+  const virtue = useMemo(() => (!only && (kahf || daily('juz')) ? (kahf ? KAHF_HADITH : virtueNow(seen, new Date().setHours(0, 0, 0, 0))) : undefined), [only, kahf, picked, seen, day]); // eslint-disable-line react-hooks/exhaustive-deps -- a day's hadith
+  const allRounds = useMemo(() => feedRounds(active, batches, { day: seedDay, shown: lastShown, due: dueNow, others, recall: recallOn }), [active, others, batches, seedDay, lastShown, dueNow, recallOn]);
   const rounds = useMemo(() => (begun ? allRounds : [allRounds[0].slice(0, FIRST_CARDS)]), [begun, allRounds]);
   useOnChange([], () => {
     if (begun) return;
@@ -2035,13 +2013,13 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
     growPicks(previous, [view, seedDay, prefer, memorized], offset => treeOfDay(seedDay, offset), piece => piece.id, seen, counts.tree ?? 0,
       { since: visit, prefer: prefer ? piece => touchesMemorized(piece.keys, memorized) : undefined })).list;
   const opened = useSyncExternalStore(subscribeOpened, readOpened);
-  const items = useCarried([counts, seedDay, seen, view, visit, opened, occasions], (previous?: Partial<Record<ListKind, Picks<string>>>) => {
+  const items = useCarried([counts, seedDay, seen, view, visit, opened, occasions, virtue], (previous?: Partial<Record<ListKind, Picks<string>>>) => {
     const out: Partial<Record<ListKind, Picks<string>>> = { ...previous };
     LIST_KINDS.forEach(kind => {
       const need = counts[kind] ?? 0;
       if (!need) return;
-      const list = itemsOf(kind);
-      const start = listStart(list, kind, seedDay, opened[kind]);
+      const list = kind === 'bukhari' || kind === 'muslim' ? sahihTurn(kind, seen, seedDay, visit, virtue?.book === kind ? kitabOf(sahihIndex(kind), virtue.n)?.n : undefined) : itemsOf(kind);
+      const start = kind === 'bukhari' || kind === 'muslim' ? 0 : listStart(list, kind, seedDay, opened[kind]);
       const fits = (item: string) => kind !== 'adhkar' || dhikrFits(ADHKAR.find(each => each.id === item)!, occasions);
       out[kind] = growPicks(previous?.[kind], [view, seedDay], offset => [list[(start + offset) % list.length]].find(fits), item => `${kind}:${item}`, seen, need,
         { since: visit, tries: list.length });
@@ -2052,13 +2030,26 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   const shownCards = new Map<string, { kind: string; id?: string }>();
   const used: Record<string, number> = {};
   const next = (kind: string) => { const at = used[kind] ?? 0; used[kind] = at + 1; return at; };
+  const askPost = recallOn && asked ? <ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} review={asked.review ? reviewForgotten : undefined} palette={palette} /> : null;
+  if (askPost && !allRounds.some(round => round.some(slot => slot.kind === RECALL))) posts.push(askPost);
+  const virtueAt = virtuePlace(allRounds[0]);
+  const pushVirtue = () => {
+    if (!virtue) return;
+    const key = `virtue-${hadithId(virtue)}`;
+    shownCards.set(key, { kind: 'virtue', id: kahf ? undefined : hadithId(virtue) });
+    posts.push(
+      <CardMenuContext.Provider key={key} value={{ kind: virtue.book, item: String(virtue.n), interest: 'hadith', savedOnly: true }}>
+        <SahihPost slug={virtue.book} id={String(virtue.n)} head={virtueHead(virtue, kahf)} palette={palette} />
+      </CardMenuContext.Provider>,
+    );
+  };
   for (let round = 0; round < rounds.length; round++) {
-    if (round === 0 && !only) {
-      if (asked?.review && daily('recall')) posts.push(<ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} review={reviewForgotten} palette={palette} />);
-      else if (asked && daily('recall')) posts.push(<ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} palette={palette} />);
-      if (hasJuzCard(round) && juz && showJuz && daily('juz')) posts.push(<JuzPost key={`j${day}`} palette={palette} />);
-    }
-    rounds[round].forEach((slot: FeedSlot) => {
+    rounds[round].forEach((slot: FeedSlot, i) => {
+      if (round === 0 && i === virtueAt) pushVirtue();
+      if (slot.kind === RECALL) {
+        if (askPost) posts.push(askPost);
+        return;
+      }
       const at = next(slot.kind);
       let key: string;
       let post: React.ReactNode = null;
@@ -2106,6 +2097,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
         </CardMenuContext.Provider>,
       );
     });
+    if (round === 0 && begun && virtueAt >= rounds[0].length) pushVirtue();
     if (!only && begun && round % step === step - 1) {
       const at = (round + 1) / step - 1;
       const savedItem = savedOfSlot([...saved, ...savedCards], seedDay, at);
@@ -2113,7 +2105,6 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
       if (hasBooksCard(at) && daily('library')) posts.push(<BooksPost key={`k${seedDay}-${at}`} day={seedDay} palette={palette} />);
     }
   }
-  if (!only && isKahfDay(now) && daily('kahf')) posts.splice(Math.min(KAHF_SLOT, posts.length), 0, <KahfPost key={`kahf${day}`} palette={palette} />);
   const prayerSoon = usePrayerSoon();
   const soon = daily('prayer') ? prayerSoon : undefined;
   const wanted: Late[] = soon ? [{ key: `pr${soon.key}`, soon }] : [];

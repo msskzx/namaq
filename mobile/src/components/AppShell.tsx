@@ -8,6 +8,7 @@ import { syncPacks } from '@/lib/listenFiles';
 import { warmScreens } from '@/lib/lazyScreen';
 import ShareSheet from '@/components/ShareSheet';
 import SaveNotice from '@/components/SaveNotice';
+import PictureGrow from '@/ui/PictureGrow';
 import AyahMenuHost from '@/components/AyahMenuHost';
 import ListenHost from '@/components/ListenHost';
 import { useStackOptions } from '@/lib/stackOptions';
@@ -45,6 +46,7 @@ export default function AppShell({ onReady }: { onReady: () => void }) {
             <Stack.Screen name="(tabs)" options={{ contentStyle: { backgroundColor: palette.paper } }} />
           </Stack>
           </AyahMenuHost>
+          <PictureGrow />
           <ListenHost />
           <ShareSheet />
           <SaveNotice />

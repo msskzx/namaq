@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { drawnScene } from '@shared/scenes/drawn';
 import { FEATURE_ICON } from '@/components/featureIcons';
-import { PAGE_GUTTER, type Palette } from '@/lib/theme';
+import type { Palette } from '@/lib/theme';
 import { CardWithRow } from '@/ui/Card';
 import { usePageWidth } from '@/ui/column';
 import OpenButton from '@/ui/OpenButton';
@@ -10,7 +10,7 @@ import { openScene } from '@/lib/ways';
 import { sceneOf } from './SceneCard';
 
 export default function SceneLinkCard({ id, palette, onAt }: { id: string; palette: Palette; onAt?: (y: number) => void }) {
-  const width = usePageWidth() - 2 * PAGE_GUTTER;
+  const width = usePageWidth();
   const { name, sources, card } = sceneOf(id);
   const open = () => openScene(id);
   return (
