@@ -150,8 +150,10 @@ export const PICTURE_GROUND = {
   balagha: { dark: '#160f1a', light: '#ebe5ef' },
   battles: { dark: '#1b0e14', light: '#f0e4e9' },
   bukhari: { dark: '#0d121d', light: '#e3e7f1' },
+  caliphs: { dark: '#0d121c', light: '#e3e7f0' },
   chain: { dark: '#091415', light: '#dbeaec' },
   compare: { dark: '#091415', light: '#dbeaec' },
+  daughters: { dark: '#0a1318', light: '#dfe9ef' },
   forty: { dark: '#091415', light: '#dbeaec' },
   hadith: { dark: '#10130b', light: '#e5e9dc' },
   irab: { dark: '#0d1318', light: '#e1e8ed' },
@@ -160,9 +162,11 @@ export const PICTURE_GROUND = {
   library: { dark: '#19100d', light: '#efe5e3' },
   life: { dark: '#0e121d', light: '#e4e7f0' },
   missed: { dark: '#10130b', light: '#e5e9dc' },
+  mothers: { dark: '#0a140e', light: '#dcebe2' },
   mushaf: { dark: '#0c121a', light: '#e1e8f0' },
   muslim: { dark: '#14101c', light: '#ebe5ef' },
   mustalah: { dark: '#0f111e', light: '#e5e7f1' },
+  naqibs: { dark: '#0f111e', light: '#e5e7f1' },
   nasab: { dark: '#0a1318', light: '#dfe9ef' },
   oaths: { dark: '#0d121d', light: '#e4e7f1' },
   openings: { dark: '#0f111e', light: '#e5e7f1' },
@@ -172,11 +176,13 @@ export const PICTURE_GROUND = {
   prayer: { dark: '#0d121d', light: '#e3e7f1' },
   prophets: { dark: '#0f111e', light: '#e5e7f1' },
   qiraat: { dark: '#0e121d', light: '#e4e7f0' },
+  sabiqun: { dark: '#160f1a', light: '#ebe5ef' },
   saved: { dark: '#0c121a', light: '#e1e8f0' },
   scenes: { dark: '#170f1b', light: '#ebe5ef' },
   solo: { dark: '#0d1318', light: '#e1e8ed' },
   stories: { dark: '#091415', light: '#dbeaec' },
   tafsir: { dark: '#1a0f0d', light: '#efe5e3' },
+  the_ten: { dark: '#091415', light: '#dbeaec' },
   ties: { dark: '#160f1a', light: '#ebe5ef' },
   trees: { dark: '#09140d', light: '#dbebe0' },
   tuhfa: { dark: '#16110a', light: '#ede6dd' },
@@ -195,12 +201,18 @@ export function onPicture(palette: Palette, art: keyof typeof PICTURE_GROUND): P
   const made = pictured.get(palette) ?? new Map<string, Palette>();
   pictured.set(palette, made);
   const ground = PICTURE_GROUND[art][palette.scheme];
+  if (palette.paper === ground) return palette;
   const on = made.get(ground) ?? { ...palette, ...(palette.scheme === 'light' ? deeper(palette) : null), paper: ground, card: ground, paperDeep: blend(palette.ink, ground, GROUND_LIFT), glass: `${ground}${palette.glass.slice(-2)}` };
   made.set(ground, on);
   return on;
 }
 
 export const QIBLA_ART = { kaaba: '#1d1b19', kiswaBand: '#c9a24a' } as const;
+
+export const MUSHAF_FRAME = {
+  light: { ground: '#2b6cab', vine: '#dceaf7', bloom: '#f3a596', heart: '#bf2f27', line: '#1d4a78', pale: '#a9c6e2' },
+  dark: { ground: '#24507b', vine: '#bcd2e8', bloom: '#dd8877', heart: '#8a2c25', line: '#7c9fc2', pale: '#446788' },
+} as const satisfies Record<Palette['scheme'], Record<string, string>>;
 
 export const TINTS = {
   pathLit: ['path', 'paper', 0.07],

@@ -17,7 +17,8 @@ import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { logoUrl } from '@/lib/logo';
 import { personName, PROPHET, tiesGraph } from '@/lib/tarajim';
-import { UI_FONT, type Palette } from '@/lib/theme';
+import { HEAD_LOOK } from '@/lib/filmParts';
+import { onPicture, UI_FONT, type Palette } from '@/lib/theme';
 import { filmOrder, tiesFilm } from '@/lib/tiesFilm';
 import VideoSheet from './VideoSheet';
 
@@ -30,19 +31,20 @@ export default function TiesVideo({ picked, options, onClose, palette }: { picke
   const [hop, setHop] = useState(options.hop);
   const [speed, setSpeed] = useState<Speed>(1);
   const [made, setMade] = useState<Made | null>(null);
+  const ground = onPicture(palette, 'ties');
   const work = useLater();
-  useOnChange([order, options, hop, palette], () => {
+  useOnChange([order, options, hop, ground], () => {
     setMade(null);
     work.afterPaint(() => {
-      const { film, brought } = tiesFilm(order, { ...options, hop }, palette);
-      setMade({ film, hides: hop && !film && brought.length > 0 && !!tiesFilm(order, { ...options, hop: false }, palette).film });
+      const { film, brought } = tiesFilm(order, { ...options, hop }, ground);
+      setMade({ film, hides: hop && !film && brought.length > 0 && !!tiesFilm(order, { ...options, hop: false }, ground).film });
     });
   });
   const film = made?.film ?? null;
   const page = useMemo(() => (film && !ordering ? tiesVideoPage({
-    film, speed,
-    look: { paper: palette.paper, card: palette.card, ink: palette.ink, muted: palette.muted, rule: palette.rule, ui: `"${UI_FONT}"`, logo: logoUrl(palette.ink) },
-  }) : null), [film, ordering, speed, palette]);
+    film, head: { title: 'شبكة الصلات' }, speed,
+    look: { paper: ground.paper, pill: ground.paperDeep, ink: ground.ink, muted: ground.muted, rule: ground.rule, ...HEAD_LOOK, ui: `"${UI_FONT}"`, logo: logoUrl(ground.ink) },
+  }) : null), [film, ordering, speed, ground]);
   const names = useMemo(() => new Map(order.map(slug => [slug, personName(tiesGraph().nodes.get(slug)!)])), [order]);
   const first = order[0] === PROPHET ? 1 : 0;
   const moved = order.slice(first);
@@ -72,7 +74,7 @@ export default function TiesVideo({ picked, options, onClose, palette }: { picke
       <Text style={{ color: palette.muted, fontSize: 15 }}>جارٍ تجهيز الفيديو</Text>
     </View>
   );
-  return <VideoSheet page={page} instead={ordering ? tray : !made ? preparing : film ? undefined : tooMany} onClose={onClose} palette={palette} tools={<>
+  return <VideoSheet page={page} art="ties" instead={ordering ? tray : !made ? preparing : film ? undefined : tooMany} onClose={onClose} palette={palette} tools={<>
     {moved.length > 1 && <IconButton name="الترتيب" Icon={ArrowUpDown} label="رتّب ظهور الأشخاص" onPress={() => setOrdering(true)} tone="ink" />}
     <CycleChip label={`سرعة الفيديو ${num(speed)}×`} text={`${num(speed)}×`} onPress={() => setSpeed(FILM_SPEEDS[(FILM_SPEEDS.indexOf(speed) + 1) % FILM_SPEEDS.length])} palette={palette} />
   </>} />;

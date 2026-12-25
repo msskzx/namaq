@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { joinAll, FAMILY_KINDS, type JoinOptions } from '@shared/tarajimGraph';
-import { TIES_SAFE, TIES_SIZES, TIES_WHOLE } from '@shared/video/tiesVideo';
+import { TIES_SIZES, TIES_SLIM, TIES_WHOLE } from '@shared/video/tiesVideo';
 import { dark } from './palette';
-import { personName, PROPHET, tiesGraph } from './tarajim';
+import { PROPHET, tiesGraph } from './tarajim';
 import { draw, layout, NODE_H, WORD_SIZE } from './tiesDrawing';
 import { behind } from './tiesLayout';
-import { nameWidth, wordWidth } from './tieWords';
-import { filmOrder, tiesFilm } from './tiesFilm';
+import { wordWidth } from './tieWords';
+import { filmOrder, pillOf, tiesFilm } from './tiesFilm';
 
 const AISHA = 'aisha-bint-abi-bakr';
 const ABU_BAKR = 'abu-bakr-as-siddiq';
@@ -66,8 +66,8 @@ describe('what a relations video draws', () => {
     }
   });
 
-  it('keeps the owner\'s eight people clear of the platforms\' buttons, and gives only a larger drawing the whole 9:16 frame (owner, 2026-12-24)', () => {
-    expect(filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'uthman-ibn-affan', 'ruqayyah-bint-muhammad', 'umm-kulthum-bint-muhammad']).film!.band).toEqual(TIES_SAFE);
+  it('keeps the owner\'s eight people under a slim picture, clear of the platforms\' buttons, and gives only a larger drawing the whole 9:16 frame (owner, 2026-12-24)', () => {
+    expect(filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'uthman-ibn-affan', 'ruqayyah-bint-muhammad', 'umm-kulthum-bint-muhammad']).film!.band).toEqual(TIES_SLIM);
     expect(filmed([PROPHET, AISHA, ABU_BAKR, UMAR, HAFSA, 'fatimah-bint-muhammad', 'ali-ibn-abi-talib', 'uthman-ibn-affan']).film!.band).toEqual(TIES_WHOLE);
   });
 
@@ -126,7 +126,7 @@ describe('the line of a tie', () => {
       const { place } = draw(layout(nodes, steps, family[0], 408, () => NODE_H), steps, 408);
       expect(behind(steps.map(step => ({ a: step.from, b: step.to })), place)).toBe(0);
       for (const { place: spots, lines } of filmed(filmOrder(family)).film!.steps) {
-        const pills = new Map(Object.entries(spots).map(([slug, spot]) => [slug, { ...spot, w: nameWidth(personName(tiesGraph().nodes.get(slug)!), TIES_SIZES.name), h: TIES_SIZES.pill }]));
+        const pills = new Map(Object.entries(spots).map(([slug, spot]) => [slug, { ...spot, ...pillOf(slug) }]));
         expect(behind(lines.map(line => ({ a: line.who, b: line.of })), pills)).toBe(0);
       }
     }
