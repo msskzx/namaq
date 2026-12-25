@@ -309,11 +309,11 @@ test.describe('a new user', () => {
     // The stored place starts at page 300, no juz's first page: wait for the juz's page.
     await expect.poll(() => readerPage(page)).not.toBe(300);
     const opened = await readerPage(page);
-    // A tap on the card's page opens the same place as «اقرأ» (owner, 2026-11-23).
+    // The row's open button opens the same place as a tap on the row (owner, 2026-11-23).
     await open(page, '/');
-    const card = page.getByRole('button').filter({ has: page.getByRole('heading', { name: /^الجزء/ }) }).filter({ hasText: /ص [٠-٩]+ – [٠-٩]+/ });
-    await card.scrollIntoViewIfNeeded();
-    await card.click();
+    const button = page.getByRole('button', { name: /^افتح الجزءا?ن? .*، جزء اليوم$/ });
+    await button.scrollIntoViewIfNeeded();
+    await button.click();
     await expect(page).toHaveURL(/\/read/);
     await expect.poll(() => readerPage(page)).toBe(opened);
   });
