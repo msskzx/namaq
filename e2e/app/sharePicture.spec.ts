@@ -58,14 +58,14 @@ test('«انسخ» in the share sheet copies the hadith the page shows, then its
 test('«انسخ» on the virtues of a person copies the reports of the Siyar with the hadiths', async ({ page }) => {
   await open(page, '/person?slug=abu-bakr-as-siddiq');
   const text = await copiedText(page, 'شارك مناقبه');
-  expect(text.startsWith('أبو بكر الصديق:\n')).toBe(true);
+  expect(text.startsWith('أبو بكر الصديق\n\n')).toBe(true);
   for (const words of ['أول من آمن من الرجال', 'أبو بكر سيدنا وخيرنا']) expect(text).toContain(words);
 });
 
 // Two printed pages of a long life stand for it: a copy cut there says so, and cites those two pages alone.
 test('«انسخ» on a life in the Siyar marks where it is cut and cites only the pages copied', async ({ page }) => {
   await open(page, '/person?slug=abu-bakr-as-siddiq');
-  const [words, books] = (await copiedText(page, 'شارك ترجمته')).split('\n\n');
+  const [, words, books] = (await copiedText(page, 'شارك ترجمته')).split('\n\n');
   expect(words.endsWith('…')).toBe(true);
   expect(books).toMatch(/٧–٨$/);
 });

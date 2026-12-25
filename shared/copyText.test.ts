@@ -26,9 +26,9 @@ describe('copyText', () => {
       .toBe(`«قل هو الله أحد»\n\n${mushaf.lines[0]}\n${book.lines[0]}`);
   });
 
-  it('names whom the words are about above them, wherever the card draws the name', () => {
+  it('names whom the words are about above them, apart, so he does not read as their speaker', () => {
     expect(copyText([{ kind: 'words', text: 'أول من آمن من الرجال' }, { kind: 'title', text: 'أبو بكر الصديق' }]))
-      .toBe('أبو بكر الصديق:\nأول من آمن من الرجال');
+      .toBe('أبو بكر الصديق\n\nأول من آمن من الرجال');
   });
 
   it('is empty for a drawing, whose places and references alone are no text', () => {
