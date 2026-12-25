@@ -1,12 +1,25 @@
+"""The recitation alone, with no effects."""
+import os
+import subprocess
 import sys
+import wave
 
-sys.path.insert(0, __file__.rsplit("/", 2)[0])
-from sndlib import Snd
+import numpy as np
 
-s = Snd(float(sys.argv[2]))
-P = s.P
-r = s.r
-s.bed(160, 850, [(0, 0.6), (P[1], 0.8), (P[2], 0.6), (P[3], 1), (s.T, 0.7)], 0.04, 6.1, 0.6)
-s.hit(6.6, 0.05, 150, nz=0.6, nd=60, L=0.35)
-s.bed(1800, 6200, [(0, 0), (P[1], 0), (P[1] + 3, 0.6), (P[2], 0.3), (P[3], 0.4), (P[3] + 4, 1), (s.T, 0.7)], 0.02, 2.7, 0.5)
-s.save(sys.argv[1])
+VOICE_AT, RATE = 2.2, 48000
+here = os.path.dirname(os.path.abspath(__file__))
+voice = subprocess.run(
+    ["ffmpeg", "-v", "error", "-i", os.path.join(here, "voice.m4a"), "-af", "highpass=f=70,loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.05,afade=t=out:st=32.8:d=0.35", "-ac", "2", "-ar", str(RATE), "-f", "f32le", "-"],
+    capture_output=True,
+    check=True,
+).stdout
+voice = np.frombuffer(voice, np.float32).reshape(-1, 2)
+film = np.zeros((int(RATE * float(sys.argv[2])), 2), np.float32)
+at = int(VOICE_AT * RATE)
+film[at : at + len(voice)] = voice
+print("peak", round(float(abs(film).max()), 3))
+with wave.open(sys.argv[1], "wb") as w:
+    w.setnchannels(2)
+    w.setsampwidth(2)
+    w.setframerate(RATE)
+    w.writeframes((np.clip(film, -1, 1) * 32767).astype("<i2").tobytes())
