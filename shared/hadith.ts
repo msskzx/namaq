@@ -104,7 +104,10 @@ export function printedIsnad(report: Pick<ReportView, 'fullText' | 'chain'>): st
   return text.slice(0, end).trim();
 }
 
-export type StoryMode = 'drawing' | 'studio' | 'text';
+export const DRAW_MODES = [{ key: 'drawing', label: 'الرسم' }, { key: 'text', label: 'النص' }] as const;
+export type DrawMode = (typeof DRAW_MODES)[number]['key'];
+export const STORY_MODES = [DRAW_MODES[0], { key: 'studio', label: 'التحريك' }, DRAW_MODES[1]] as const;
+export type StoryMode = (typeof STORY_MODES)[number]['key'];
 
 export const PROPHET_AGENT = 'prophet-muhammad';
 export const PROPHET_LABEL = 'رسول الله ﷺ';
