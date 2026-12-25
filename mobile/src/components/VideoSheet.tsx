@@ -7,7 +7,9 @@ import ProgressBar from '@/ui/ProgressBar';
 import { num } from '@shared/quran/arabicNumber';
 import VideoFrame, { type FrameHandle } from './VideoFrame';
 import { readRecorderMessage, recorderPage, type VideoInput } from '@/lib/scene';
-import { fontFace, shareVideo } from '@/lib/shareVideo';
+import { filmParts, type FilmParts } from '@/lib/filmParts';
+import { shareVideo } from '@/lib/shareVideo';
+import type { HeadArt } from '@/ui/headArt';
 import type { Palette } from '@/lib/theme';
 import IconButton, { roundCentre } from '@/ui/IconButton';
 import { reportError } from '@shared/errors';
@@ -17,10 +19,10 @@ const SHAPE = 9 / 16;
 
 type Video = { data: string; mime: string };
 
-export default function VideoSheet({ input, page, onClose, palette, part, onNext, tools, instead }: { input?: VideoInput | null; page?: ((font: string) => string) | null; onClose: () => void; palette: Palette; part?: string; onNext?: () => void; tools?: ReactNode; instead?: ReactNode }) {
+export default function VideoSheet({ input, page, art, onClose, palette, part, onNext, tools, instead }: { input?: VideoInput | null; page?: ((font: string, picture: string) => string) | null; art?: HeadArt; onClose: () => void; palette: Palette; part?: string; onNext?: () => void; tools?: ReactNode; instead?: ReactNode }) {
   const filming = !!input || !!page;
   const open = filming || !!instead;
-  const [font, setFont] = useState<string | null>(null);
+  const [parts, setParts] = useState<FilmParts | null>(null);
   const [video, setVideo] = useState<Video | null>(null);
   const [failed, setFailed] = useState(false);
   const [long, setLong] = useState(false);
@@ -33,7 +35,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
   const request = useRef(0);
   const [own, setOwn] = useState(0);
   const begin = () => { request.current++; setOwn(request.current); return request.current; };
-  useOnChange([input, page, filming], () => {
+  useOnChange([input, page, art, filming], () => {
     const own = begin();
     setVideo(null);
     setFailed(false);
@@ -41,9 +43,9 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
     setPaused(false);
     setShareFailed(false);
     setMade(null);
-    setFont(null);
+    setParts(null);
     if (!filming) return;
-    fontFace().then(face => { if (request.current === own) setFont(face); }, error => { reportError('video: load font', error); if (request.current === own) setFont(''); });
+    filmParts(art).then(made => { if (request.current === own) setParts(made); });
   });
   const message = useCallback((own: number, data: string) => {
     if (request.current !== own) return;
@@ -66,7 +68,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
       {instead ?? <View style={{ flex: 1 }}>
         <View style={{ flex: 1, marginHorizontal: 12, alignItems: 'center', justifyContent: 'center' }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setWide(Math.min(width, height * SHAPE)); }}>
           <View style={{ width: wide, height: wide / SHAPE, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule }}>
-            {filming && font !== null && <VideoFrame ref={frame} key={own} html={page ? page(font) : recorderPage(input!, font)} onMessage={data => message(own, data)} />}
+            {filming && parts && <VideoFrame ref={frame} key={own} html={page ? page(parts.font, parts.picture) : recorderPage(input!, parts.font)} onMessage={data => message(own, data)} />}
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 64, paddingHorizontal: 20 }}>
@@ -84,7 +86,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
               {shareFailed && <Text style={{ color: palette.miss }}>تعذّرت المشاركة.</Text>}
             </> : <>
               {tools}
-              {font !== null && <IconButton name={paused ? 'تابع' : 'أوقف'} label={paused ? 'متابعة' : 'إيقاف مؤقت'} onPress={toggle} Icon={paused ? Play : Pause} tone="ink" />}
+              {parts && <IconButton name={paused ? 'تابع' : 'أوقف'} label={paused ? 'متابعة' : 'إيقاف مؤقت'} onPress={toggle} Icon={paused ? Play : Pause} tone="ink" />}
               {made && <IconButton name="أعِد" label="ابدأ من جديد" onPress={again} Icon={RotateCcw} tone="ink" />}
               <View style={{ flex: 1, maxWidth: 320, gap: 6 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

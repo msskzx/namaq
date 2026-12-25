@@ -67,10 +67,10 @@ function progress(t, total) {
 `;
 
 export const READY = String.raw`
-function ready(logo, fonts, go) {
-  fonts = [].concat(fonts);
-  var left = 1 + fonts.length, once = function () { if (--left === 0) go(); };
-  if (logo.complete) once(); else { logo.onload = once; logo.onerror = once; }
+function ready(images, fonts, go) {
+  images = [].concat(images); fonts = [].concat(fonts);
+  var left = images.length + fonts.length, once = function () { if (--left === 0) go(); };
+  images.forEach(function (image) { if (image.complete) once(); else { image.onload = once; image.onerror = once; } });
   fonts.forEach(function (font) { if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('40px ' + font), document.fonts.load('bold 40px ' + font)]).then(once, once); else once(); });
 }
 `;

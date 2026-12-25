@@ -649,9 +649,10 @@ test('a quiz card shares as a video drawn on canvas: its words, then the answer,
   expect(first.read.choices).toEqual(first.read.wantChoices);
   for (const state of [first.asked, first.answered]) {
     for (const piece of state) {
-      expect(piece.left).toBeGreaterThanOrEqual(first.safe.left - 0.5);
-      expect(piece.right).toBeLessThanOrEqual(first.safe.right + 0.5);
-      expect(piece.top).toBeGreaterThanOrEqual(first.safe.top - 0.5);
+      const row = piece.bottom > first.safe.beside.top ? first.safe.beside : first.safe;
+      expect(piece.left).toBeGreaterThanOrEqual(row.left - 0.5);
+      expect(piece.right).toBeLessThanOrEqual(row.right + 0.5);
+      expect(piece.top).toBeGreaterThanOrEqual(first.under - 0.5);
       expect(piece.bottom).toBeLessThanOrEqual(first.safe.bottom + 0.5);
     }
   }
@@ -665,7 +666,7 @@ test('a quiz card shares as a video drawn on canvas: its words, then the answer,
 
 type Piece = { left: number; right: number; top: number; bottom: number };
 type Read = { ask: string[]; wantAsk: string[]; choices: string[]; wantChoices: string[]; askedBody: string[]; wantAsked: string[]; answeredBody: string[]; wantAnswered: string[] };
-type QuizFilmed = { speed: number; read: Read; asked: Piece[]; answered: Piece[]; safe: { left: number; right: number; top: number; bottom: number } };
+type QuizFilmed = { speed: number; read: Read; asked: Piece[]; answered: Piece[]; under: number; safe: { left: number; right: number; top: number; bottom: number; beside: { top: number; left: number; right: number } } };
 
 // The words drawn in each state, read right to left and line by line, against the question's own words: the answer fills
 // the blank in its place (review of #1699, as #1698 checks the hadith video).
@@ -677,9 +678,10 @@ async function quizFilmed(page: Page): Promise<QuizFilmed> {
     type Drawn = { kind: string; text?: string; x: number; y: number; w: number; h?: number; size?: number };
     type Word = { text: string; br?: boolean };
     type Film = { ask: Word[]; body: Word[]; choices: Word[][]; right: number; gap?: { at: number; before: string; after: string; box: boolean } };
-    const live = window as unknown as { INPUT: { speed: number; safe: QuizFilmed['safe']; film: Film }; scene: { A: Record<string, Drawn>; B: Record<string, Drawn> } };
+    const live = window as unknown as { TOP: number; INPUT: { speed: number; safe: QuizFilmed['safe']; film: Film }; scene: { A: Record<string, Drawn>; B: Record<string, Drawn> } };
     const { film } = live.INPUT;
     const box = (piece: Drawn): Piece => ({ left: piece.x - piece.w / 2, right: piece.x + piece.w / 2, top: piece.y - (piece.h ?? piece.size ?? 0) / 2, bottom: piece.y + (piece.h ?? piece.size ?? 0) / 2 });
+    const written = (state: Record<string, Drawn>) => Object.values(state).filter(piece => piece.kind === 'text' || piece.kind === 'source').map(box);
     const reading = (state: Record<string, Drawn>, ids: RegExp) => Object.entries(state).filter(([id, piece]) => ids.test(id) && piece.kind === 'text' && piece.text)
       .map(([, piece]) => piece).sort((a, b) => Math.round(a.y) - Math.round(b.y) || b.x - a.x).map(piece => piece.text!);
     const words = (list: Word[]) => list.filter(word => !word.br).map(word => word.text);
@@ -690,14 +692,15 @@ async function quizFilmed(page: Page): Promise<QuizFilmed> {
     const answered = at < 0 ? words(film.body) : [...words(film.body).slice(0, at), ...[film.gap!.before].filter(Boolean), ...answer, ...[film.gap!.after].filter(Boolean), ...words(film.body).slice(at + 1)];
     const choice = (i: number) => (i === film.right ? reading(live.scene.A, /^r\d+$/).join(' ') : live.scene.A[`label${i}`]?.text ?? '');
     return {
-      speed: live.INPUT.speed, safe: live.INPUT.safe,
+      speed: live.INPUT.speed, safe: live.INPUT.safe, under: live.TOP,
       read: {
         ask: reading(live.scene.A, /^q\d+$/), wantAsk: words(film.ask),
         choices: film.choices.map((_, i) => choice(i)), wantChoices: film.choices.map(one => words(one).join(' ')),
         askedBody: reading(live.scene.A, /^(w\d+|gap|slotMark)$/), wantAsked: asked,
         answeredBody: reading(live.scene.B, film.gap ? /^(w\d+|glue[AB]|r\d+)$/ : /^w\d+$/), wantAnswered: answered,
       },
-      asked: Object.values(live.scene.A).map(box), answered: Object.values(live.scene.B).map(box),
+      // The words, not the outlines: a choice's edge may pass beside the platforms' buttons, its text may not.
+      asked: written(live.scene.A), answered: written(live.scene.B),
     };
   });
 }

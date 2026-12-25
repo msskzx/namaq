@@ -38,7 +38,7 @@ describe('where a drawing sits in the frame (owner, 2026-12-24)', () => {
   };
 
   it('uses the free width above the buttons, and narrows only beside them', () => {
-    const tall = 440;
+    const tall = 300;
     const above = seen([{ x: 170, y: 0, w: 330, h: 42 }, { x: 170, y: tall, w: 120, h: 42 }]);
     const below = seen([{ x: 170, y: 0, w: 120, h: 42 }, { x: 170, y: tall, w: 330, h: 42 }]);
     expect(above.k).toBeGreaterThan(below.k);

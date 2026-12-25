@@ -1,29 +1,35 @@
+import { FILM_SAFE, HEAD, pictureScript, type FilmHead, type HeadLook } from './filmHead';
+import { QUIZ_FRAME, QUIZ_POINTS } from './frame';
 import type { HadithFilm } from './hadithFilm';
 import { PAUSE, PROGRESS, READY, RECORD, VIDEO_TYPES } from './recorder';
 
-export type HadithLook = { paper: string; ink: string; muted: string; slots: readonly string[]; ui: string };
+export type HadithLook = HeadLook & { paper: string; ink: string; muted: string; slots: readonly string[]; ui: string };
 
-export const HADITH_FRAME = { width: 1080, height: 1920 };
+export const HADITH_FRAME = QUIZ_FRAME;
 
-const POINT = HADITH_FRAME.width / 405;
+const POINT = HADITH_FRAME.width / QUIZ_POINTS.width;
+const { beside } = FILM_SAFE;
 
-export const HADITH_SAFE = { left: 24 * POINT, right: HADITH_FRAME.width - 72 * POINT, top: 86 * POINT, bottom: 560 * POINT };
+export const HADITH_SAFE = { left: beside.left * POINT, right: beside.right * POINT, top: FILM_SAFE.top * POINT, bottom: FILM_SAFE.bottom * POINT };
+
+const PAGE_EDGE = 16;
+
+export const HADITH_PLAYER = { frame: { width: HADITH_FRAME.width, height: 480 * POINT }, safe: { left: PAGE_EDGE * POINT, right: HADITH_FRAME.width - PAGE_EDGE * POINT, top: 0, bottom: 480 * POINT } };
 
 export const HADITH_LAYOUT = {
-  textTop: 0.2 * HADITH_FRAME.height,
-  stripTop: 0.125 * HADITH_FRAME.height,
-  smallest: 0.062 * HADITH_FRAME.width,
-  largest: 0.1 * HADITH_FRAME.width,
+  point: POINT,
+  strip: 34 * POINT,
+  source: 32 * POINT,
+  size: 26 * POINT,
   line: 1.75,
-  gap: 0.6,
-  pad: { x: 0.6, y: 0.35 },
-  radius: 0.6,
-  border: 8,
-  title: 0.12 * HADITH_FRAME.width,
-  titleSmallest: 0.08 * HADITH_FRAME.width,
-  source: 0.06 * HADITH_FRAME.width,
-  coverName: 0.07 * HADITH_FRAME.width,
-  stripName: 0.042 * HADITH_FRAME.width,
+  gap: 0.45,
+  edge: 14 * POINT,
+  padY: 4 * POINT,
+  radius: 14 * POINT,
+  tip: 4 * POINT,
+  border: 3 * POINT,
+  coverName: 28 * POINT,
+  stripName: 17 * POINT,
 };
 
 export const HADITH_MOTION = {
@@ -31,24 +37,29 @@ export const HADITH_MOTION = {
   shrink: 500,
   lead: 100,
   pageWord: 150,
-  word: { step: 140, fade: 120, punch: 300, from: 1.6 },
-  bubble: { pop: 280, fade: 150, from: 0.6, words: 200 },
+  word: { step: 140, fade: 400 },
+  bubble: { fade: 400, words: 200 },
+  rise: 6 * POINT,
   turnPause: 350,
   pageHold: 1300,
   swipe: 450,
   chips: 450,
 };
 
-const STILL_MOTION = { ...HADITH_MOTION, shrink: 1, word: { ...HADITH_MOTION.word, fade: 1, punch: 1 }, bubble: { ...HADITH_MOTION.bubble, pop: 1, fade: 1 }, swipe: 1, chips: 1 };
+const STILL_MOTION = { ...HADITH_MOTION, shrink: 1, word: { ...HADITH_MOTION.word, fade: 1 }, bubble: { ...HADITH_MOTION.bubble, fade: 1 }, swipe: 1, chips: 1 };
 
 export type HadithVideoInput = { film: HadithFilm; look: HadithLook; speed: number; types?: string[]; live?: boolean; still?: boolean };
 
 export function hadithVideoPage(input: HadithVideoInput) {
-  const data = { film: input.film, look: input.look, speed: input.speed, types: input.types ?? VIDEO_TYPES, frame: HADITH_FRAME, safe: HADITH_SAFE, layout: HADITH_LAYOUT, motion: input.still ? STILL_MOTION : HADITH_MOTION, live: !!input.live, still: !!input.still };
-  return (fontFace = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  const head: FilmHead | null = input.live ? null : { title: input.film.title, sub: input.film.source };
+  const { frame, safe } = input.live ? HADITH_PLAYER : { frame: HADITH_FRAME, safe: HADITH_SAFE };
+  const data = { film: input.film, head, look: input.look, speed: input.speed, types: input.types ?? VIDEO_TYPES, frame, safe, layout: input.live ? { ...HADITH_LAYOUT, source: 0 } : HADITH_LAYOUT, motion: input.still ? STILL_MOTION : HADITH_MOTION, live: !!input.live, still: !!input.still };
+  return (fontFace = '', picture = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${input.look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
-<body><canvas width="${HADITH_FRAME.width}" height="${HADITH_FRAME.height}"></canvas><script>
+<body><canvas width="${frame.width}" height="${frame.height}"></canvas><script>
 var INPUT = ${JSON.stringify(data).replace(/</g, '\\u003c')};
+${pictureScript(picture)}
+${HEAD}
 ${READY}
 ${PROGRESS}
 ${RECORD}
@@ -63,7 +74,7 @@ const FILM = String.raw`
 var film = INPUT.film, look = INPUT.look, F = INPUT.frame, S = INPUT.safe, L = INPUT.layout, M = INPUT.motion, speed = INPUT.speed;
 var canvas = document.querySelector('canvas');
 var ctx = canvas.getContext('2d');
-var W = S.right - S.left, region = S.bottom - L.textTop;
+var W = S.right - S.left, head = null, region = 0, SIZE = L.size;
 var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
 var ease = function (v) { v = clamp(v); return v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
 var back = function (v, s) { v = clamp(v) - 1; return 1 + (s + 1) * v * v * v + s * v * v; };
@@ -90,74 +101,71 @@ function wrap(words, size, width, opened) {
   return lines;
 }
 
-function blockBox(block, size) {
-  var lh = size * L.line;
-  if (block.kind === 'narration') { var lines = wrap(block.words, size, W, block.opened); return { block: block, lines: lines, height: lines.length * lh }; }
-  var lead = block.lead.length ? wrap(block.lead, size, W) : [];
-  var padX = size * L.pad.x, padY = size * L.pad.y;
-  var inner = wrap(block.words, size, W - 2 * padX, block.opened);
+function blockBox(block) {
+  var lh = SIZE * L.line;
+  if (block.kind === 'narration') { var lines = wrap(block.words, SIZE, W, block.opened); return { block: block, lines: lines, height: lines.length * lh }; }
+  var lead = block.lead.length ? wrap(block.lead, SIZE, W) : [];
+  var inner = wrap(block.words, SIZE, W, block.opened);
   var wide = Math.max.apply(null, inner.map(function (l) { return l.width; }));
-  var bubble = { width: wide + 2 * padX, height: inner.length * lh + 2 * padY };
-  return { block: block, lead: lead, lines: inner, bubble: bubble, height: lead.length * lh + (lead.length ? size * L.gap * 0.4 : 0) + bubble.height };
+  var bubble = { width: wide + 2 * L.edge, height: inner.length * lh + 2 * L.padY };
+  return { block: block, lead: lead, lines: inner, bubble: bubble, height: lead.length * lh + bubble.height };
 }
 
-function pageHeight(blocks, size) {
-  return blocks.reduce(function (sum, block, i) { return sum + blockBox(block, size).height + (i ? size * L.gap : 0); }, 0);
+function pageHeight(blocks) {
+  return blocks.reduce(function (sum, block, i) { return sum + blockBox(block).height + (i ? SIZE * L.gap : 0); }, 0);
 }
 
-function piece(block, words, i, opened) {
+function piece(block, words, i, opened, from) {
   var one = Object.assign({}, block, { words: words, opened: opened });
+  if (block.isnad) one.isnad = Math.max(0, block.isnad - from);
   if (i) { delete one.tail; if (one.kind === 'turn') one.lead = []; }
   return one;
 }
 
 function piecesOf(block) {
-  var size = L.smallest;
-  if (blockBox(block, size).height <= region) return [block];
-  var width = block.kind === 'narration' ? W : W - 2 * size * L.pad.x;
-  var lines = wrap(block.words, size, width).map(function (line) { return line.words.map(function (w) { return w.text; }); });
-  var before = function (at) { return [].concat.apply([], lines.slice(0, at)).reduce(function (sum, word) { return sum + quotes(word); }, 0); };
+  if (blockBox(block).height <= region) return [block];
+  var lines = wrap(block.words, SIZE, W).map(function (line) { return line.words.map(function (w) { return w.text; }); });
+  var said = function (at) { return [].concat.apply([], lines.slice(0, at)); };
+  var before = function (at) { return said(at).reduce(function (sum, word) { return sum + quotes(word); }, 0); };
   for (var n = 2; n <= lines.length; n++) {
     var per = Math.ceil(lines.length / n), pieces = [];
-    for (var at = 0; at < lines.length; at += per) pieces.push(piece(block, [].concat.apply([], lines.slice(at, at + per)), pieces.length, before(at)));
-    if (pieces.every(function (one) { return blockBox(one, size).height <= region; })) return pieces;
+    for (var at = 0; at < lines.length; at += per) pieces.push(piece(block, [].concat.apply([], lines.slice(at, at + per)), pieces.length, before(at), said(at).length));
+    if (pieces.every(function (one) { return blockBox(one).height <= region; })) return pieces;
   }
-  return lines.map(function (words, i) { return piece(block, words, i, before(i)); });
+  return lines.map(function (words, i) { return piece(block, words, i, before(i), said(i).length); });
 }
 
 function pack() {
   var pages = [], current = [];
   [].concat.apply([], film.blocks.map(piecesOf)).forEach(function (block) {
-    if (current.length && (block.tail || pageHeight(current.concat([block]), L.smallest) > region)) { pages.push(current); current = []; }
+    if (current.length && (block.tail || pageHeight(current.concat([block])) > region)) { pages.push(current); current = []; }
     current.push(block);
   });
   if (current.length) pages.push(current);
-  return pages.map(function (blocks) {
-    var size = L.largest;
-    while (size > 12 && pageHeight(blocks, size) > region) size -= 1;
-    return place(blocks, size);
-  });
+  return pages.map(place);
 }
 
-function place(blocks, size) {
-  var lh = size * L.line, y = L.textTop + (region - pageHeight(blocks, size)) / 2, words = [], bubbles = [];
-  function setLine(line, right, top, colour) {
-    var x = right, space = measure(' ', size);
-    line.words.forEach(function (word) { words.push({ text: word.text, x: x, width: word.width, y: top + lh / 2, size: size, colour: colour }); x -= word.width + space; });
+function place(blocks) {
+  var lh = SIZE * L.line, y = L.textTop, words = [], bubbles = [];
+  function setLine(line, right, top, isnad) {
+    var x = right, space = measure(' ', SIZE);
+    line.words.forEach(function (word, i) { words.push({ text: word.text, x: x, width: word.width, y: top + lh / 2, size: SIZE, colour: i < isnad ? look.muted : look.ink }); x -= word.width + space; });
   }
   var firsts = [];
   blocks.forEach(function (block, i) {
-    if (i) y += size * L.gap;
+    if (i) y += SIZE * L.gap;
     firsts.push(words.length);
-    var box = blockBox(block, size);
-    if (block.kind === 'narration') { box.lines.forEach(function (line) { setLine(line, S.right, y, look.muted); y += lh; }); return; }
-    box.lead.forEach(function (line) { setLine(line, block.start ? S.right : S.left + line.width, y, look.muted); y += lh; });
-    if (box.lead.length) y += size * L.gap * 0.4;
-    var padX = size * L.pad.x, padY = size * L.pad.y;
-    var right = block.start ? S.right : S.left + box.bubble.width;
-    var bubble = { x: right - box.bubble.width, y: y, width: box.bubble.width, height: box.bubble.height, who: block.who, colour: colourOf(block.who), start: block.start, first: words.length, size: size };
-    var top = y + padY;
-    box.lines.forEach(function (line) { setLine(line, right - padX, top, look.ink); top += lh; });
+    var box = blockBox(block);
+    if (block.kind === 'narration') {
+      var isnad = block.isnad || 0;
+      box.lines.forEach(function (line) { setLine(line, S.right, y, isnad); isnad -= line.words.length; y += lh; });
+      return;
+    }
+    box.lead.forEach(function (line) { setLine(line, block.start ? S.right : S.left + line.width, y, 0); y += lh; });
+    var right = block.start ? S.right + L.edge : S.left - L.edge + box.bubble.width;
+    var bubble = { x: right - box.bubble.width, y: y, width: box.bubble.width, height: box.bubble.height, who: block.who, colour: colourOf(block.who), start: block.start, first: words.length };
+    var top = y + L.padY;
+    box.lines.forEach(function (line) { setLine(line, right - L.edge, top, 0); top += lh; });
     bubble.last = words.length;
     bubbles.push(bubble);
     y += box.bubble.height;
@@ -188,7 +196,7 @@ function chipLines(shown, size, top) {
 }
 
 function chipColumns(shown, size, top) {
-  var room = S.bottom - top, best = { size: 0, columns: 1 };
+  var room = S.bottom - L.source - top, best = { size: 0, columns: 1 };
   for (var k = 1; k <= 4; k++) {
     var rows = Math.ceil(shown.length / k), fit = Math.min(size, room / (rows * 1.6));
     shown.forEach(function (c) { fit = Math.min(fit, (W / k - size * 0.8) * size / chipWidth(c, size)); });
@@ -211,10 +219,12 @@ function drawChip(c, at, alpha, scale) {
   ctx.restore();
 }
 
-var pages, starts = [], wordAt = [], bubbleAt = [], total = 0, cover = { title: { size: 0, lines: [] }, chips: {} }, strips = [];
+var pages, starts = [], wordAt = [], bubbleAt = [], total = 0, cover = { chips: {} }, strips = [];
 var coverHold = M.coverHold / speed;
 
 function schedule() {
+  head = INPUT.head && layHead(ctx, INPUT.head, look.ui);
+  L.stripTop = head ? head.bottom * L.point : 0; L.textTop = L.stripTop + L.strip; region = S.bottom - L.source - L.textTop;
   pages = pack();
   var t = coverHold + M.shrink + M.lead / speed;
   pages.forEach(function (page, p) {
@@ -241,49 +251,19 @@ function schedule() {
   strips = pages.map(function (page) { return chipRow(page.speakers, L.stripName, L.stripTop, false).chips; });
 }
 
-function titleLines(text, size, width) {
-  font(size, true);
-  var space = ctx.measureText(' ').width, lines = [], line = '', used = 0;
-  text.split(/\s+/).forEach(function (word) {
-    var w = ctx.measureText(word).width;
-    if (line && used + space + w > width) { lines.push(line); line = ''; used = 0; }
-    line = line ? line + ' ' + word : word; used += (used ? space : 0) + w;
-  });
-  if (line) lines.push(line);
-  return lines;
-}
-
-function fitTitle() {
-  var size = L.title;
-  while (size > L.titleSmallest && titleLines(film.title, size, W).length > 1) size -= 1;
-  if (titleLines(film.title, size, W).length > 1) size = L.title;
-  var lines = titleLines(film.title, size, W), width = W;
-  while (lines.length > 1 && titleLines(film.title, size, width - 8).length === lines.length) { width -= 8; lines = titleLines(film.title, size, width); }
-  return { size: size, lines: lines };
-}
-
 function layCover() {
-  var title = fitTitle(), y = S.top;
-  cover.title = { size: title.size, lines: title.lines.map(function (text) { var top = y; y += title.size * 1.25; return { text: text, y: top }; }) };
-  cover.source = y + L.source * 0.2; y += L.source * 1.5;
-  cover.rule = y + L.coverName * 0.5; y += L.coverName * 1.2;
-  var cast = chipRow(film.cast.map(function (c) { return c.who; }), L.coverName, y, true);
-  var shift = Math.max(0, (S.bottom - cast.bottom) / 2);
-  cover.title.lines.forEach(function (l) { l.y += shift; });
-  cover.source += shift; cover.rule += shift;
-  Object.keys(cast.chips).forEach(function (who) { cast.chips[who].y += shift; });
-  cover.chips = cast.chips;
+  cover.chips = chipRow(film.cast.map(function (c) { return c.who; }), L.coverName, L.stripTop, true).chips;
 }
+
+function settle(v) { return 1 - Math.pow(1 - clamp(v), 3); }
 
 function drawWords(page, p, t, dx) {
   page.bubbles.forEach(function (b, i) {
     var at = t - bubbleAt[p][i];
     if (at < 0) return;
-    var grow = back(at / M.bubble.pop, 2.2), scale = lerp(M.bubble.from, 1, grow);
-    ctx.save(); ctx.globalAlpha = clamp(at / M.bubble.fade);
-    var ox = (b.start ? b.x + b.width : b.x) + dx, oy = b.y;
-    ctx.translate(ox, oy); ctx.scale(scale, scale); ctx.translate(-ox, -oy);
-    var r = b.size * L.radius, small = b.size * 0.15;
+    var shown = settle(at / M.bubble.fade);
+    ctx.save(); ctx.globalAlpha *= shown; ctx.translate(0, (1 - shown) * M.rise);
+    var r = L.radius, small = L.tip;
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(b.x + dx, b.y, b.width, b.height, b.start ? [r, r, small, r] : [r, r, r, small]); else ctx.rect(b.x + dx, b.y, b.width, b.height);
     ctx.fillStyle = look.paper; ctx.fill();
@@ -294,24 +274,15 @@ function drawWords(page, p, t, dx) {
   page.words.forEach(function (w, i) {
     var at = t - wordAt[p][i];
     if (at < 0) return;
-    var scale = lerp(M.word.from, 1, back(at / M.word.punch, 1.7)), cx = w.x - w.width / 2 + dx;
-    ctx.save(); ctx.globalAlpha = clamp(at / M.word.fade);
-    ctx.translate(cx, w.y); ctx.scale(scale, scale);
-    font(w.size); ctx.fillStyle = w.colour; ctx.fillText(w.text, w.width / 2, 0);
+    var shown = settle(at / M.word.fade);
+    ctx.save(); ctx.globalAlpha *= shown;
+    font(w.size); ctx.fillStyle = w.colour; ctx.fillText(w.text, w.x + dx, w.y + (1 - shown) * M.rise);
     ctx.restore();
   });
 }
 
 function drawHead(t) {
   var shrink = ease((t - coverHold) / M.shrink), fade = 1 - shrink;
-  if (fade > 0) {
-    ctx.save(); ctx.globalAlpha = fade; ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-    font(cover.title.size, true); ctx.fillStyle = look.ink;
-    cover.title.lines.forEach(function (l) { ctx.fillText(l.text, S.right, l.y); });
-    font(L.source); ctx.fillStyle = look.muted; ctx.fillText(film.source, S.right, cover.source);
-    ctx.fillRect(S.right - W * 0.18, cover.rule, W * 0.18, L.border / 4);
-    ctx.restore();
-  }
   var p = current(t), swap = p > 0 ? ease((t - starts[p]) / M.chips) : 1;
   film.cast.forEach(function (c) {
     if (t < coverHold + M.shrink) {
@@ -337,14 +308,17 @@ function draw(t) {
     ctx.save(); ctx.globalAlpha = 1 - 0.7 * v; drawWords(pages[p - 1], p - 1, t, v * F.width * 1.1); ctx.restore();
     drawWords(pages[p], p, t, (v - 1) * F.width * 1.1);
   } else drawWords(pages[p], p, t, 0);
+  if (head) {
+    drawPicture(ctx, head, L.point, look);
+    ctx.save(); ctx.scale(L.point, L.point); drawSource(ctx, film.source, { left: S.left / L.point, right: S.right / L.point }, (S.bottom - L.source / 2) / L.point, look); ctx.restore();
+  }
   drawHead(t);
 }
 
 `;
 
 const START = String.raw`
-var holder = { complete: true };
-(INPUT.live ? play : function (draw, when) { record(canvas, INPUT.types, draw, when); })(draw, function (go) { ready(holder, [look.ui], function () { schedule(); draw(0); go(total); }); });
+(INPUT.live ? play : function (draw, when) { record(canvas, INPUT.types, draw, when); })(draw, function (go) { ready(picture, [look.ui], function () { schedule(); draw(0); go(total); }); });
 `;
 
 const PLAY = String.raw`
