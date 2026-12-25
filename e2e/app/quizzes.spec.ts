@@ -270,7 +270,7 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
   await expect(page.getByText(`١ من ${num(run.length)} أسئلة`, { exact: true })).toBeVisible();
   await expect(page.getByText(/^\S+ من \S+ (طرفًا|أطراف)$/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'ما أخطأت فيه' })).toBeVisible();
-  await page.getByLabel('السؤال ١ - صحيح').click();
+  await page.getByRole('button', { name: /، صحيح$/ }).click();
   await expect(page.getByText(/أطراف$/)).toBeVisible();
   await page.getByRole('button', { name: 'العودة للنتيجة' }).click();
   await expect(page.getByRole('button', { name: 'اختبار جديد' })).toBeVisible();
@@ -420,7 +420,7 @@ test('a compare quiz: the matrix only, a right and a wrong blank, then the resul
   await send.click();
   await page.getByRole('button', { name: 'أرسِل' }).click();
   await expect(page.getByText(/^١ من \S+ أسئلة$/)).toBeVisible();
-  await page.getByLabel('السؤال ١ - صحيح').click();
+  await page.getByRole('button', { name: /، صحيح$/ }).click();
   await expect(page.getByText(/فراغات$/)).toBeVisible();
 });
 
