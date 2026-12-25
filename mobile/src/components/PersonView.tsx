@@ -35,7 +35,8 @@ import { StoryLinkRow } from '@/components/stories/StoryParts';
 import LifeTimeline from '@/components/LifeTimeline';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import Tabs from '@/ui/Tabs';
-import FactCells, { type FactCell } from '@/ui/FactCells';
+import type { FactCell } from '@/ui/FactCells';
+import FactPairs, { type PairedFact } from '@/ui/FactPairs';
 import TitleCells from '@/ui/TitleCells';
 import QuoteBar from '@/ui/QuoteBar';
 import SahihSaying from '@/components/SahihSaying';
@@ -184,17 +185,30 @@ function Looks({ person, palette }: { person: AppPerson; palette: Palette }) {
   </>;
 }
 
-function personCells(person: AppPerson, islam = false): FactCell[] {
+const deathWords = (f: boolean) => ({ year: f ? 'وفاتها' : 'وفاته', month: f ? 'شهر وفاتها' : 'شهر وفاته', place: f ? 'ماتت في' : 'مات في', age: f ? 'عمرها عند وفاتها' : 'عمره عند وفاته' });
+
+function personCells(person: AppPerson): FactCell[] {
+  const says = deathWords(person.sex === 'FEMALE');
+  const { year, place, age } = person.died;
+  return [
+    ...(year.length ? [{ key: 'year', Icon: CalendarDays, label: says.year, readings: [{ value: yearsOf(year) }] }] : []),
+    ...(place.length ? [{ key: 'place', Icon: MapPin, label: says.place, readings: [{ value: placesOf(place) }] }] : []),
+    ...(age.length ? [{ key: 'age', label: says.age, readings: [{ value: agesOf(age) }] }] : []),
+  ];
+}
+
+function personFacts(person: AppPerson): PairedFact[] {
   const f = person.sex === 'FEMALE';
+  const says = deathWords(f);
   const { year, month, place, age } = person.died;
   const months = wordsEither(month);
   return [
-    ...(islam && person.islamAge.length ? [{ key: 'islam', label: f ? 'أسلمت وعمرها' : 'أسلم وعمره', readings: [{ value: agesOf(person.islamAge) }] }] : []),
-    ...(year.length ? [{ key: 'year', Icon: CalendarDays, label: f ? 'وفاتها' : 'وفاته', readings: [{ value: yearsOf(year) }, ...(islam && months ? [{ value: months }] : [])] }] : []),
-    ...(islam && !year.length && months ? [{ key: 'month', label: f ? 'شهر وفاتها' : 'شهر وفاته', readings: [{ value: months }] }] : []),
-    ...(place.length ? [{ key: 'place', Icon: MapPin, label: f ? 'ماتت في' : 'مات في', readings: [{ value: placesOf(place) }] }] : []),
-    ...(age.length ? [{ key: 'age', label: f ? 'عمرها عند وفاتها' : 'عمره عند وفاته', readings: [{ value: agesOf(age) }] }] : []),
-  ];
+    { label: `كنيت${suffixOf(person)}`, values: [either(person.kunya.map(fact => kunyaName(fact.text)))] },
+    { label: f ? 'أسلمت وعمرها' : 'أسلم وعمره', values: [agesOf(person.islamAge)] },
+    { label: year.length ? says.year : says.month, values: [yearsOf(year), months] },
+    { label: says.age, values: [agesOf(age)] },
+    { label: says.place, values: [placesOf(place)] },
+  ].map(fact => ({ ...fact, values: fact.values.filter(Boolean) })).filter(fact => fact.values.length);
 }
 
 export function PersonBrief({ person, palette, onOpen }: { person: AppPerson; palette: Palette; onOpen?: () => void }) {
@@ -271,8 +285,11 @@ function ties(person: AppPerson) {
 
 const BOOK_SAYS = /^و?(?:قيل|يقال)/u;
 
+const otherNamesOf = (person: AppPerson) => [...new Map([...(person.otherNames ?? []), ...person.nameVariants].map(fact => [bareName(fact.text), fact.text])).values()];
+const namesUnder = (person: AppPerson) => [nameLine(person), ...otherNamesOf(person)].filter(Boolean);
+
 export function PersonNames({ person, palette, others = true, line: lined = true, headed = false }: { person: AppPerson; palette: Palette; others?: boolean; line?: boolean; headed?: boolean }) {
-  const otherNames = [...new Map([...(person.otherNames ?? []), ...person.nameVariants].map(fact => [bareName(fact.text), fact.text])).values()];
+  const otherNames = otherNamesOf(person);
   const line = { color: palette.ink, fontSize: 15, lineHeight: 26, textAlign: 'right' } as const;
   if (headed && !(lined && nameLine(person)) && !(others && otherNames.length)) return null;
   return (
@@ -286,29 +303,28 @@ export function PersonNames({ person, palette, others = true, line: lined = true
   );
 }
 
+function HeroBody({ children }: { children: React.ReactNode }) {
+  const onPage = useContext(OpenCards);
+  return <View style={{ paddingTop: onPage ? 0 : 14, paddingBottom: 14, paddingHorizontal: onPage ? PAGE_GUTTER : 14, gap: 14 }}>{children}</View>;
+}
+
 export function PersonHero({ person, palette, linked: asked, onOpen, headed = false }: { person: AppPerson; palette: Palette; linked?: boolean; onOpen?: () => void; headed?: boolean }) {
   const linked = useLinked(asked);
-  const onPage = useContext(OpenCards);
   const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug } });
-  const kunya = either(person.kunya.map(fact => kunyaName(fact.text)));
   const f = person.sex === 'FEMALE';
   const head = <><CopyTitle>{pageTitle(person)}</CopyTitle><ShareHead title={pageTitle(person)} palette={palette} /></>;
+  const about = <>
+    <PersonNames person={person} palette={palette} headed={headed} />
+    <FactPairs facts={personFacts(person)} ruled={!headed || !!namesUnder(person).length} palette={palette} />
+  </>;
   return (
     <SharedCard uncapped="short" palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
       saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}
       row={linked && person.fullName && <IconButton name="النسب" Icon={FEATURE_ICON.nasab} label={f ? 'شجرة نسبها، وقارنها بغيرها' : 'شجرة نسبه، وقارنه بغيره'} onPress={tree} />}>
-      <View style={{ paddingTop: onPage ? 0 : 14, paddingBottom: 14, paddingHorizontal: onPage ? PAGE_GUTTER : 14, gap: 10 }}>
-        {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ترجمة ${sentenceName(person)}`} style={{ gap: 10 }}>
-          <PersonNames person={person} palette={palette} headed={headed} />
-          {kunya && <Text style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`كنيت${suffixOf(person)} `}</Text>{kunya}</Text>}
-        </OpenPart> : <>
-          <PersonNames person={person} palette={palette} headed={headed} />
-          {kunya && <Text style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`كنيت${suffixOf(person)} `}</Text>{kunya}</Text>}
-        </>}
+      <HeroBody>
+        {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ترجمة ${sentenceName(person)}`} style={{ gap: 12 }}>{about}</OpenPart> : about}
         <NameChips person={person} linked={linked} palette={palette} />
-      </View>
-      {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ترجمة ${sentenceName(person)}`}><FactCells cells={personCells(person, true)} palette={palette} bottom={false} /></OpenPart>
-        : <FactCells cells={personCells(person, true)} palette={palette} bottom={false} />}
+      </HeroBody>
     </SharedCard>
   );
 }
