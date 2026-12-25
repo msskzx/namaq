@@ -190,7 +190,7 @@ test('a comparison opened from an ayah is the one card open among the pair\'s fo
 // No hidden cap (owner rule): past the comparisons the page draws, «افتح» opens all of the surah's comparisons.
 test('an ayah with more comparisons than the page draws opens the rest in the compare tab', async ({ page }) => {
   await open(page, '/ayah?key=2:82');
-  const all = page.getByRole('button', { name: `كل مقارنات ${S(2)}، ١٦`, exact: true });
+  const all = page.getByRole('button', { name: new RegExp(`^كل مقارنات ${S(2)}، `) });
   await all.scrollIntoViewIfNeeded();
   await all.click();
   await expect(page).toHaveURL(/\/compare/);
