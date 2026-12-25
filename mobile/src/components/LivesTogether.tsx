@@ -100,7 +100,7 @@ function Shared({ shared, slugs, show, palette }: { shared: SharedItem[]; slugs:
       {groups.map(({ chapter, items }) => chapter
         ? <ChapterGroup key={chapter} chapter={chapter} items={items} wide={pictured === 1} slugs={slugs} show={show} palette={palette} />
         : (
-          <Card key={items[0].item.key} palette={palette} pad={0} style={{ width: '100%' }}>
+          <Card tile key={items[0].item.key} palette={palette} pad={0} style={{ width: '100%' }}>
             <ItemRow first item={items[0].item} line={aboutPeople(items[0], slugs)} show={show} palette={palette} />
           </Card>
         ))}

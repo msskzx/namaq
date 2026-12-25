@@ -4,9 +4,9 @@ import { usePageWidth } from '@/ui/column';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { Tie } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import { useShrinkOnScroll } from '@/lib/chrome';
-import PageTitle from '@/ui/PageTitle';
+import TopBar from '@/ui/TopBar';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import Chip from '@/ui/Chip';
 import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Button from '@/ui/Button';
@@ -15,7 +15,7 @@ import { CardWithRow } from '@/ui/Card';
 import CardShare, { ShareHead } from '@/ui/CardShare';
 import SaveButton from '@/ui/SaveButton';
 import { Milestone, Network, Plus } from 'lucide-react-native';
-import { PAGE_GUTTER, usePalette } from '@/lib/theme';
+import { PAGE_GUTTER } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson, openBattle } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
@@ -27,10 +27,8 @@ import PersonPickerSheet from '@/components/PersonPickerSheet';
 import { TiesBetween, openingPeople } from '@/components/TiesBetween';
 
 export default function TiesScreen() {
-  const palette = usePalette();
+  const { palette, onScroll, atHead } = usePicturePage('ties');
   const bottom = useTabBarSpace();
-  const topSpace = useTopBarSpace();
-  const onScroll = useShrinkOnScroll();
   const width = usePageWidth();
   const { slug = '', slugs } = useLocalSearchParams<{ slug?: string; slugs?: string }>();
   const [picked, setPicked] = useState<string[]>(() => (findPerson(slug) ? [slug] : openingPeople(slugs ?? '')));
@@ -49,10 +47,10 @@ export default function TiesScreen() {
   const battles = person ? [...new Map(person.battles.map(b => [b.slug, b])).values()] : [];
 
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
-        <PageTitle text={picked.length > 1 ? 'شبكة الصلات' : 'الصلات'} />
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
+        <PageHead art="ties" title={picked.length > 1 ? 'شبكة الصلات' : 'الصلات'} palette={palette} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
           {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={picked.length > 1 ? () => pick(picked.filter(p => p !== s)) : undefined} />)}
           <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />
@@ -94,6 +92,6 @@ export default function TiesScreen() {
       </ScrollView>
       <TieSheet tie={shown} onClose={() => setShown(undefined)} palette={palette} />
       <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={s => pick([...picked, s])} palette={palette} />
-    </View>
+    </PicturePage>
   );
 }

@@ -20,7 +20,7 @@ export function PersonCard({ person, group, onPick, palette }: { person: AppPers
   const first = person.slug === PROPHET;
   const linked = useLinked();
   const card = (open?: () => void) => (
-    <Card palette={palette} pad={[8, 10]} onPress={open && (() => { onPick?.(); open(); })} accessibilityRole={open && 'link'} accessibilityLabel={[name, first ? '' : seal?.said, under].filter(Boolean).join('، ')}
+    <Card tile palette={palette} pad={[8, 10]} onPress={open && (() => { onPick?.(); open(); })} accessibilityRole={open && 'link'} accessibilityLabel={[name, first ? '' : seal?.said, under].filter(Boolean).join('، ')}
       style={{ flexGrow: 1, minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: first ? 14 : 8 }}>
       {seal ? <TitleSeal written={seal.written} size={first ? 80 : undefined} palette={palette} /> : null}
       <View style={{ flex: 1 }}>
