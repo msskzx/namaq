@@ -16,7 +16,7 @@ Run `npm run graph:<operation> -- --help` for the accepted options.
 | `approve` | Apply a reviewed revision with `--type`, `--by` and `--revision`. Vocabulary also requires the approvals file and baseline commit. |
 | `build` | Assemble saved readings for research or the [phone](APP.md). Use `--artifact=manifest` to regenerate the declared data files, or name one [builder](../build/artifacts.ts). |
 | `export` | Reopen a verified research package and write the selected formats under `.cache/graph/exports`. The phone target uses SQLite. |
-| `coverage` | Compare a baseline and a build. Use `--model UNIT` for sentence coverage or `--readings --ledger=FILE` for checked reading intervals. |
+| `coverage` | Compare a baseline and a build. Use `--model UNIT` for sentence coverage or `--readings --ledger=FILE` for checked reading intervals. Use `--lists` to [compare a reading with the free lists](../../docs/data-pass/README.md). |
 | `inspect` | Check generation status or run a named report, for example `--report=story SLUG`. |
 
 To regenerate ayah quizzes from the pinned corpus, run `npm run graph:build -- --artifact=quran:ayah-quizzes` after ingestion. Add `--candidates` to write the review list to `.cache/ayah-quiz-candidates.json`. This builder works without an installed phone database.

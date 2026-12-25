@@ -25,7 +25,7 @@ test('every scene shows the words of its ayat or its report once, whole and in o
     expect(shown.length === words.length, scene.id).toBe(scene.whole);
     const [first] = scene.pages[0].words;
     expect(scene.book === 'siyar' ? words[first - 1]?.[0].at(-1) : first, scene.id).toBe(scene.book === 'siyar' ? ':' : 0);
-    expect(shown.at(-1), scene.id).toMatch(/[.»]$/);
+    expect(shown.at(-1), scene.id).toMatch(/[.»،]$/);
   }
 });
 

@@ -79,7 +79,7 @@ import { momentWords } from '@shared/hadith/reportText';
 import { isPictured, PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
-import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
+import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
 import { NasabTree } from '@/components/NasabTree';
 import { OpeningRows } from './OpeningRows';
 import MarkLegend from './MarkLegend';
@@ -103,9 +103,6 @@ import { forPhone, nowQuiz } from '@/lib/later';
 import { treeList, surahNames as shortNames } from '@/lib/branches';
 import OathWords from './OathWords';
 import { oathPlace } from '@shared/quran/oaths';
-import EventPlaces from './EventPlaces';
-import { placesOf as eventPlaces } from '@shared/quran/prophets/story';
-import { STORIES as STORY_EVENTS } from '@shared/quran/prophets/stories';
 import PairPost from './PairPost';
 import TreePost from './TreePost';
 import { aliasesOf } from '@/lib/branchList';
@@ -149,7 +146,6 @@ import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
 import { drawnScene } from '@shared/scenes/drawn';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './RahmanScene';
-import { prophetStory } from '@/lib/prophets';
 import { gharibPlace, gharibWordsAt, mufradatArticle } from '@shared/quran/wordBooks';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, mukhtarSize } from '@shared/lexicon/mukhtar';
@@ -1015,27 +1011,6 @@ function SurahTopicsPost({ id, palette: base }: { id: string; palette: Palette }
   );
 }
 
-function EventPost({ id, palette: base }: { id: string; palette: Palette }) {
-  const palette = usePictured(base, 'prophets');
-  const found = eventOf(STORY_EVENTS, id);
-  const prophet = found ? prophetStory(found.slug) : undefined;
-  if (!found || !prophet) return null;
-  const event = prophet.events[found.at];
-  const phase = prophet.story.phases[event.phase];
-  const open = () => openProphetStory(found.slug, found.at);
-  return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.prophets} art="prophets" title={prophet.title} sub={phase} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />}
-      open={<OpenButton label={`افتح ${event.title} في القصة`} onPress={open} palette={palette} />}
-      source={sourcesOf(eventSources(found.event))}>
-      <View style={{ paddingVertical: 12 }}>
-        <EventPlaces event={event} places={eventPlaces(event)} phase={phase} readable={false} palette={palette} headed
-          onOpen={open} hint={`يفتح ${event.title} في القصة`}
-          onStep={() => {}} hasPrev={false} hasNext={false} onLayoutPlace={() => {}} />
-      </View>
-    </Post>
-  );
-}
-
 const lifePeople = () => allPeople().filter(person => drawsLine(personLife(person))).map(person => person.slug);
 
 const QUIZ_BOOKS: Partial<Record<FeedQuizKind, BookId>> = { TAFSIR: 'sadi', IRAB: 'irab-words' };
@@ -1702,7 +1677,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   'hadith-scene': () => [...new Set(sceneItems(hadithUnits()).map(wholeReport))],
   opening: () => openingItems(openingList()),
   oath: () => oathItems(oathList()),
-  event: () => eventItems(STORY_EVENTS),
+  event: () => [],
   'surah-aim': aimItems,
   'surah-link': linkItems,
   'surah-topics': () => topicSurahs().filter(surah => (surahTopicsOf(Number(surah))?.sections.length ?? 0) > 1),
@@ -1785,7 +1760,6 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
     case 'hadith-scene': return <HadithScenePost id={item} palette={palette} />;
     case 'opening': return <OpeningCardPost id={item} palette={palette} />;
     case 'oath': return <OathPost id={item} palette={palette} />;
-    case 'event': return <EventPost id={item} palette={palette} />;
     case 'surah-aim': return <SurahAimPost id={item} palette={palette} />;
     case 'surah-link': return <SurahLinkPost id={item} palette={palette} />;
     case 'group': return <GroupPost id={item} palette={palette} />;

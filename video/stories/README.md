@@ -59,6 +59,10 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `farsh` | al-Dhariyat 47 to 49 | pointillist dots |
 | `sabeel` | al-Bukhari 6416 | aquatint |
 | `salman` | Siyar 1/506 to 509 | manhwa panels |
+| `jiwar` | al-Bukhari 3905 | manhwa panels |
+| `sargh` | al-Bukhari 5729 | manhwa panels |
+| `haya` | Muslim 2401 | manhwa panels |
+| `tasbih` | al-Bukhari 3705 | manhwa panels, moving |
 
 ## How a video is made
 
@@ -66,6 +70,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 - `<story>/story.js` has the pictures (`SCENES`), and says when each one shows and how it moves (`STORY`).
 - `<story>/text.js` has the pages of text. For a hadith, `pages.py` cuts it from the printed text at the first words listed in `cuts.txt`, and stops if the joined pages differ from the print. `python3 pages.py <book.json> <page indexes> <first words> <story>/cuts.txt <out.js>` reads a JSON list of printed pages, each with its `text`.
 - `MEANINGS` in an ayat `text.js` gives word meanings for a page, shown under the ayah after its words. Each word is copied from its page. Each meaning is copied from «تفسير غريب القرآن» of Ibn Qutaybah, from al-Raghib's «المفردات» where he has none, or from al-Sa'di's tafsir where a word's meaning doesn't make the ayah clear. `shared/scenes/drawn/meanings.ts` looks for it in the three books in that order, and the last page names those used. For some words he adds a second view that the page leaves out: `adiyat` 1, `qalam` 20 and 25, `naba` 14, `waqiah` 65, `mahd` 13 and `saba` 16.
+- `citron` is a hadith with `MEANINGS` (owner, 2026-12-24). Both are cut from «المعجم الوسيط», volume 1, pages [4](https://shamela.ws/book/7028/4) and [202](https://shamela.ws/book/7028/202), which is a modern work, so quote only a short line. Left out are «ذكي الرائحة حامض الماء», since the hadith itself speaks of the citron's scent and taste, and «ولونها», since the colocynth is drawn unripe and green. The hadith's words stand between « » and in Amiri, because ﴿ ﴾ and the Hafs font are for the Quran.
 - All scenes and videos treat text in one way (owner, 2026-12-24). Nothing on the page is brighter than the ayah, and there is no frame and no gold. A veil in the page's own colour lies behind the words and fades out under them. The meanings stand below a short line, smaller and quieter, each word between ﴿ ﴾ as the books print it, so that nobody reads a meaning as part of the ayah. `veilOf` in `film.js` takes the colour from the top of the page's picture, and `palette.test.ts` checks that the words read over it.
 - `<story>/sound.py` makes the sound with `sndlib.py`. There are no recordings, no recitation and no music.
 - `film.js` draws the title and the words, and works out the timing.
@@ -73,7 +78,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 
 `beat` in `STORY` gives every page the same number of seconds. `salman` uses it because its 30 pages, timed for reading aloud, would make a sound file of almost six minutes. A video of it needs its own timing.
 
-There are two clocks. Every page stays long enough to be read aloud (`READ` in `film.js`), since the owner may put his own voice on a video. The pictures and sounds keep the times written in the story, and `STORY.PIX` stretches those to the length of the pages.
+There are two clocks. Every page stays long enough to be read aloud (`READ` in `film.js`), since the owner may put his own voice on a video. A video without his voice sets `silent` in its `STORY`: each page then lasts exactly its `d`, and `cover` shortens the title. `citron` does so, and its hadith starts at 4.2 seconds. `leading` sets the space between the lines of a hadith; at the usual 1.62 the tashkeel of two lines can touch, so `citron` has 2.05. The pictures and sounds keep the times written in the story, and `STORY.PIX` stretches those to the length of the pages.
 
 ## The app's scenes
 
@@ -87,6 +92,8 @@ A frame gets two clocks. `grown` is how far the page's picture has come, which t
 
 A manhwa scene is a strip of still panels (owner, 2026-12-24), so that the owner can compare it with the scenes that move. A shot with `below` lies under the one before it. The app pulls the two up together through the black between them, where other scenes fade. In `salman` only the fire and the door move.
 
+Four stories of the caliphs use the same look (owner, 2026-12-24). In the first three one thing moves: the courtyard lamp in `jiwar`, the grass in `sargh`, the door in `haya`. In `tasbih` everything moves, so that the owner can compare.
+
 A page usually ends with an ayah number. One that does not is carried on by the next page, and `pages.mjs` writes at which word the ayah is cut (`until`, then `skip`).
 
 A pack is files joined end to end (`pack.mjs`). The app reads one of them by its place (`readPacked` in `mobile/src/lib/pack.ts`), so it opens only what a page needs. With Reduce Motion on, the scene draws each page's finished picture and does not move.
@@ -96,7 +103,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 ## Rules
 
 - The words are the book's, whole and in order. `text.test.ts` compares them with the mushaf data and with the app's copies of al-Bukhari, Muslim and the Siyar, and `make.sh` runs it before filming. `texts.mjs` names the source of every story.
-- `suraqah` and `salman` stop early. `salman` opens at Ibn Ishaq, where al-Dhahabi's chains to the report meet, and leaves out the chains before him. It ends where Salman knows Madinah by its description, and the report goes on in the book. `suraqah` tells only Suraqah's own narration, and the «…» that `story.js` adds marks where al-Bukhari 3906 goes on. That hadith opens at Ibn Shihab, because al-Bukhari's chain to him is printed with 3905.
+- `suraqah`, `salman` and `jiwar` stop early. `jiwar` ends where Abu Bakr gives back the protection of Ibn al-Daghinah, and al-Bukhari 3905 goes on to the hijra. `salman` opens at Ibn Ishaq, where al-Dhahabi's chains to the report meet, and leaves out the chains before him. It ends where Salman knows Madinah by its description, and the report goes on in the book. `suraqah` tells only Suraqah's own narration, and the «…» that `story.js` adds marks where al-Bukhari 3906 goes on. That hadith opens at Ibn Shihab, because al-Bukhari's chain to him is printed with 3905.
 - The smallest moving piece is a word. Ayat are in the Hafs font.
 - The reference is on the title and on the last page only. The title is one line.
 - Al-Hashr 21 says «لو», so its mountain splits only on the first page and stands whole on the second. No picture shows the seven heavens of al-Naba 12, only the open sky.
@@ -106,6 +113,9 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - Stars stay away from the ayah, where a small dot reads as a mark on a letter. A live scene filters its stars with `clearOfWords` (`shared/scenes/live/shots.ts`), since the words reach further to the sides in the app than in the video.
 - Ibrahim 24 to 26 draws a date palm and an uprooted colocynth because Ibn Qutaybah names them («يقال: هي النخلة», and the colocynth from Anas ibn Malik). The dam and houses of Saba 15 to 17 are imagined.
 - `salman` shows places and things only. The look of its cities, the church and the fire hall is imagined. The seven jars are the «سبع قلال» of the text. The palms between two lava fields appear dark where they are foretold, and in daylight where he arrives.
+- `jiwar`, `sargh`, `haya` and `tasbih` show places and things only, and how those looked is imagined. The knotted rope in `jiwar` stands for the pact («عقدت له»).
+- `haya` stays outside the door of 'A'ishah's room. The open door shows darkness and nothing of the room. The light changes from one visit to the next, because the narrator says that he doesn't place them on one day.
+- `tasbih` lights 34 grains, then 33, then 33, for the three counts of the hadith.
 - The first two pages of `zill` follow Ibn Qutaybah: the shade spreads from dawn to sunrise, so the land lies in one even shade until the sun rises.
 - Lightning in `sahab` brightens slowly, once in about four seconds, never as a fast flicker.
 - `habbah` draws what the ayah counts: seven ears, and exactly 100 grains (20 rows of 5) in every ear.

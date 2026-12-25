@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ayatAt, contested, peopleAt, tiesOfAyah, type PlaceTies } from './placeTies';
+import { ayatAt, contested, peopleAt, placesOfPerson, tiesOfAyah, type PlaceTies } from './placeTies';
 
 const ref = (text: string) => ({ text, cite: 'الإتقان' });
 
@@ -59,5 +59,18 @@ describe('peopleAt', () => {
   it('marks living in a place as disputed only when its own report is', () => {
     const lived = peopleAt(ties, 'daraya').find(({ kind }) => kind === 'LIVED_AT');
     expect(lived?.rows.map(({ person, disputed }) => [person, disputed])).toEqual([['bilal', true], ['khawlan', false]]);
+  });
+});
+
+describe('placesOfPerson', () => {
+  const rowsOf = (person: PlaceTies['people']) => placesOfPerson({ ...ties, people: person }, 'bilal').map(({ kind, disputed, rows }) => [kind, disputed, rows.map(row => row.place)]);
+  const death = (place: string) => ({ person: 'bilal', place, kind: 'DIED_AT' as const, disputed: false, refs: [ref(place)] });
+
+  it('gathers his places under each tie, and marks the tie when the places told differ', () => {
+    expect(rowsOf(ties.people)).toEqual([['ORIGIN', true, ['hijaz', 'sarat']], ['LIVED_AT', true, ['daraya']], ['DIED_AT', true, ['damascus', 'daraya', 'aleppo']]]);
+  });
+
+  it('does not mark a city and the land around it', () => {
+    expect(rowsOf([death('damascus'), death('al-sham')])).toEqual([['DIED_AT', false, ['damascus', 'al-sham']]]);
   });
 });
