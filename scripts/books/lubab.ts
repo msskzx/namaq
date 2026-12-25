@@ -22,6 +22,7 @@ export type LubabFix = Extract<LubabDecision, { decision: 'fix' }>;
 export type LubabKept = Extract<LubabDecision, { decision: 'kept' }>;
 export interface LubabPage { readonly page: number; readonly text: string }
 
+const AYAH_NUMBER_OF_THE_ONLINE_COPY = / ?\[[^\]]*\]/g;
 const DECISIONS = join(__dirname, '../../data/books/lubab-al-nuqul/text-decisions.json');
 
 export const readLubabDecisions = (): LubabDecision[] => z.array(LubabDecisionSchema).parse(JSON.parse(readFileSync(DECISIONS, 'utf8')));
@@ -47,5 +48,5 @@ export function lubabPages(): LubabPage[] {
   const fixes = Map.groupBy(readLubabDecisions().filter(each => each.decision === 'fix'), fix => fix.page);
   const pages = lubabCopy();
   for (const page of fixes.keys()) if (!pages.some(each => each.page === page)) throw new Error(`Lubab al-Nuqul has no page ${page}`);
-  return pages.map(each => ({ page: each.page, text: correctPage(each, fixes.get(each.page) ?? []) }));
+  return pages.map(each => ({ page: each.page, text: correctPage(each, fixes.get(each.page) ?? []).replace(AYAH_NUMBER_OF_THE_ONLINE_COPY, '') }));
 }

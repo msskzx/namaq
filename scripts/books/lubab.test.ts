@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { correctPage, readLubabDecisions, type LubabFix } from './lubab';
+import { correctPage, lubabCopy, lubabPages, readLubabDecisions, type LubabFix } from './lubab';
 
 const decisions = readLubabDecisions();
 const fixes = decisions.filter((each): each is LubabFix => each.decision === 'fix');
@@ -16,5 +16,11 @@ describe('decisions on the text of Lubab al-Nuqul', () => {
     expect(correctPage({ page: fix.page, text: `أ ${fix.wrong} ب` }, [fix])).toBe(`أ ${fix.right} ب`);
     expect(() => correctPage({ page: fix.page, text: `${fix.wrong} ${fix.wrong}` }, [fix])).toThrow();
     expect(() => correctPage({ page: fix.page, text: 'أ ب' }, [fix])).toThrow();
+  });
+
+  it('every fix still fits the pinned copy, and the corrected pages hold only the words of the book', () => {
+    const pages = lubabPages();
+    expect(pages.map(each => each.page)).toEqual(lubabCopy().map(each => each.page));
+    expect(pages.filter(each => /[[\]]/.test(each.text))).toEqual([]);
   });
 });
