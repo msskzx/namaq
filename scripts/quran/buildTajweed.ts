@@ -19,6 +19,7 @@ const STRENGTH: readonly TajweedRule[] = ['lazim', 'joined', 'pausal', 'qalqalah
 const SHADDA = '\u0651';
 const TATWEEL = '\u0640';
 const BARE_MERGING_LETTER = /^[بتثدذظقل]$/;
+const BARE_NASAL = /^[نم]$/;
 
 type Span = [start: number, end: number, rule: number, focusStart?: number, focusEnd?: number];
 type Marks = { edition: { sha256: string }; ruleIds: string[]; spans: Record<string, Span[]> };
@@ -49,7 +50,9 @@ function markedLetters(text: string, spans: { from: number; to: number; hukum: s
   const spoken = letters.filter(isLetter);
   spoken.forEach((letter, at) => {
     const next = spoken[at + 1]?.text;
-    if (BARE_MERGING_LETTER.test(letter.text) && next?.includes(SHADDA) && next[0] !== letter.text) letter.rule = 'silent';
+    if (!next?.includes(SHADDA)) return;
+    if (BARE_MERGING_LETTER.test(letter.text) && next[0] !== letter.text) letter.rule = 'silent';
+    if (BARE_NASAL.test(letter.text) && next[0] === letter.text) letter.rule = undefined;
   });
   const [opening] = spoken;
   if (opening?.rule === 'ghunnah' && opening.text.includes(SHADDA)) opening.rule = undefined;

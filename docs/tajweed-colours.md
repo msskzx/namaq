@@ -35,7 +35,7 @@ A place where both data sets agree and the letters look usual was not read on th
 ## Corrections
 
 `scripts/quran/tajweedCorrections.json` lists the words we changed, each with the codes the print gives. The build
-fails if a correction no longer fits its word or no longer changes anything. Three rules in the builder replace longer
+fails if a correction no longer fits its word or no longer changes anything. Four rules in the builder replace longer
 lists:
 
 - A doubled letter that opens an ayah stays plain, because the ayah before it ends with a stop (61 ayat, 45 of them read
@@ -43,6 +43,9 @@ lists:
 - A bare letter before a different doubled letter is not read («قَد تَّبَيَّنَ», «قُل رَّبِّ», «نَخۡلُقكُّم»). The source marks
   none of these 73 words. We read 64 of them on the print, and all are grey there. The ط of «أَحَطتُ» and «بَسَطتَ» stays
   plain, in the source and here, since part of it is still heard.
+- A bare noon or meem before the same doubled letter stays plain, and only the second letter takes the ghunnah
+  («لَن نَّصۡبِرَ», «لَكُم مَّا»). The other letters do the same («قُل لَّوۡ»). The source greys the noon (150 places) and
+  gives the first meem a ghunnah (822 places).
 - After a tanween that merges with ghunnah, only the next word's letter takes the colour. The source's mark also covers
   the alif of the tanween («مَرَضٗاۖ وَلَهُمۡ»), which has no ghunnah.
 
@@ -52,7 +55,8 @@ A colour covers a letter with all its marks, because splitting a vowel from its 
 merged tanween stays plain, the dagger alif takes its letter with it («ٱلرَّحۡمَٰنُ» at the end of an ayah), and a stop sign
 takes the colour of the letter under it.
 
-The marks assume a stop at the end of every ayah and nowhere else.
+The marks assume a stop at the end of every ayah and nowhere else. So hamzat al-wasl is grey at the start of any word inside
+an ayah («ٱلۡكِتَٰبُ»). The print greys it only after a prefix («بِٱلۡغَيۡبِ»), because a reader may start at the word.
 
 ## Drawing
 
