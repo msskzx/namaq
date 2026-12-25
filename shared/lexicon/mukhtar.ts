@@ -1,3 +1,4 @@
+import { once } from '../once';
 import { num } from '../quran/arabicNumber';
 import { fold, headingOf } from './entry';
 import { passage, type Passage } from '../bookText';
@@ -68,4 +69,13 @@ export const LETTER_GAP = '\u2003';
 export const spelledHeading = (heading: string) => headingLetters(heading).join(LETTER_GAP);
 
 export const mukhtarSearch = (query: string) => mukhtarDirectory().search(query);
+const CHAPTERS = ['حرف الهمزة', 'باب ال'];
+export const mukhtarLetters = once(() => {
+  const chapters = CHAPTERS.flatMap(mukhtarSearch).filter(isChapter);
+  return chapters.map((from, i) => {
+    let headed = from;
+    while (!mukhtarHeading(headed)) headed++;
+    return { letter: headingLetters(mukhtarHeading(headed)!)[0], from, to: chapters[i + 1] ?? mukhtarSize() };
+  });
+});
 export const mukhtarRootOf = (index: number) => mukhtarDirectory().roots(index);

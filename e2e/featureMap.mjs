@@ -59,7 +59,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/atlas`, name: 'الغزوات والمعارك', section: 'التراجم', from: [['التراجم', 'الغزوات والمعارك'], ['الغزوة', '‹خريطة سنة الغزوة›'], ['صفحة الموضع', '‹الخريطة أعلى الصفحة›']] },
   { file: `${IN_EVERY_TAB}/nasab`, name: 'النسب', section: 'التراجم', from: [['التراجم', 'النسب']] },
   { file: `${IN_EVERY_TAB}/between`, name: 'شبكة الصلات', section: 'التراجم', from: [['التراجم', 'شبكة الصلات']] },
-  { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم جنبًا إلى جنب', section: 'التراجم', from: [['التراجم', 'حياتهم معًا'], ['الترجمة', 'افتح حياته']] },
+  { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم معًا', section: 'التراجم', from: [['التراجم', 'حياتهم معًا'], ['الترجمة', 'افتح حياته']] },
 
   { file: '(tabs)/(scenes)/scenes', name: 'المشاهد', section: 'المشاهد', tabBar: 'المشاهد' },
   { file: `${IN_EVERY_TAB}/scene`, name: 'المشهد', section: 'المشاهد', covers: 'a scene fills the screen', from: [['المشاهد', '‹غلاف المشهد›'], ['صفحة الآية', '‹غلاف المشهد›'], ['حديث الصحيح', '‹غلاف المشهد›'], ['قصة النبي', 'شاهد القصة'], ['قصة النبي', '‹مشهد من القصة›']], sample: '?id=rahman' },

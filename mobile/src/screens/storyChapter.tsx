@@ -7,13 +7,14 @@ import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
 import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import PageTitle from '@/ui/PageTitle';
+import PrevNext from '@/ui/PrevNext';
 import Ring from '@/ui/Ring';
 import TapRow from '@/ui/TapRow';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
-import { storyChapterOf } from '@/lib/stories';
-import { back, openBattle, openStory } from '@/lib/ways';
+import { storyChapterList, storyChapterOf } from '@/lib/stories';
+import { back, chapterWay, openBattle, openStory, replaceInTab } from '@/lib/ways';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import ChapterScene from '@/components/stories/ChapterScene';
 
@@ -24,6 +25,11 @@ export default function StoryChapterScreen() {
   const { name = '' } = useLocalSearchParams<{ name?: string }>();
   const chapter = storyChapterOf(name);
   const battle = CHAPTER_BATTLE[name];
+  const step = (to: number, label: string) => {
+    const other = storyChapterList()[to];
+    return other ? { name: label, label: other.name, onPress: () => replaceInTab(chapterWay(other)) } : undefined;
+  };
+  const place = storyChapterList().findIndex(each => each.name === name);
   return (
     <PicturePage palette={palette} atHead={false}>
       <TopBar back={back} />
@@ -40,6 +46,7 @@ export default function StoryChapterScreen() {
               {battle ? <Button label="صفحة الغزوة" Icon={FEATURE_ICON.battles} onPress={() => openBattle(battle)} /> : null}
             </View>
           </>}
+          ListFooterComponent={<View style={{ paddingHorizontal: 16 }}><PrevNext before={step(place - 1, 'الباب السابق')} after={step(place + 1, 'الباب التالي')} /></View>}
           renderItem={({ item, index }) => {
             const line = storyLine(item, chapter);
             return (

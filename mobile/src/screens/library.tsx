@@ -3,7 +3,7 @@ import { FlatList, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { NotebookPen } from 'lucide-react-native';
+import { House, NotebookPen } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import BarStrip from '@/ui/BarStrip';
 import PageHead from '@/ui/PageHead';
@@ -28,6 +28,7 @@ import { surahName } from '@shared/quran/surahNames';
 import { dayDigits } from '@shared/prayer';
 import { ayahText } from '@/lib/mushaf';
 import { NOTE_LABEL, ShelfCard, ShelfHead, useHomeCards } from '@/components/HomeCards';
+import { FEATURE_ICON } from '@/components/featureIcons';
 import { ForgottenPost, SavedFeedCard, SavedPairPost, SavedTreePost } from '@/components/HomeFeed';
 import type { SavedCard } from '@/lib/home';
 import { type Palette } from '@/lib/theme';
@@ -157,8 +158,9 @@ export default function LibraryScreen() {
     return shelf;
   };
 
-  const empty = query ? 'لا شيء في مدونتك بهذا.' : tab === 'forgotten' ? 'لا آيات منسية.' : tab === 'notes' ? 'لا تأملات بعد. اضغط مطولًا على آية في المصحف لتكتب تأملك.'
+  const empty = query ? 'لا شيء في مدونتك بهذا.' : tab === 'forgotten' ? 'لا آيات منسية. اضغط مطولًا على آية نسيتها في المصحف، ثم «نسيت»، لتجدها هنا.' : tab === 'notes' ? 'لا تأملات بعد. اضغط مطولًا على آية في المصحف لتكتب تأملك.'
     : 'لا شيء في مدونتك بعد. احفظ آية أو شجرة أو بطاقة مقارنة، أو أي بطاقة في الرئيسية بزر «احفظ» تحتها، لتجدها هنا.';
+  const fills = query ? undefined : tab === 'forgotten' || tab === 'notes' ? { label: 'افتح المصحف', Icon: FEATURE_ICON.mushaf, onPress: () => goTo('/read') } : { label: 'تصفّح الرئيسية', Icon: House, onPress: () => goTo('/') };
 
   return (
     <PicturePage palette={palette} atHead={atHead}>
@@ -189,7 +191,7 @@ export default function LibraryScreen() {
             {row.entry.kind !== 'forgotten' && <Text style={{ color: palette.muted, fontSize: 13 }}>{headLine(row.entry, byId.get(row.entry.id)!.group)}</Text>}
             {entryCard(row.entry)}
           </Parted>}</Animated.View>}
-        ListEmptyComponent={<Animated.View key={tab} entering={switchIn}><Empty palette={palette} text={empty} /></Animated.View>} />
+        ListEmptyComponent={<Animated.View key={tab} entering={switchIn}><Empty palette={palette} text={empty} next={fills} /></Animated.View>} />
       {menus}
     </PicturePage>
   );

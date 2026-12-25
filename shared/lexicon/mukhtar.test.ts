@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bookText } from '../bookText';
-import { headingLetters, isChapter, mukhtarEntry, mukhtarHeading, mukhtarHead, mukhtarOfRoot, mukhtarPointsAt, mukhtarRootOf, mukhtarSearch, mukhtarSize } from './mukhtar';
+import { headingLetters, isChapter, mukhtarEntry, mukhtarHeading, mukhtarHead, mukhtarLetters, mukhtarOfRoot, mukhtarPointsAt, mukhtarRootOf, mukhtarSearch, mukhtarSize } from './mukhtar';
 
 const findAt = (start: string) => [...Array(mukhtarSize()).keys()].find(at => mukhtarEntry(at).entry.raw.startsWith(start))!;
 const key = (at: number) => mukhtarEntry(at).entry.heading;
@@ -22,6 +22,13 @@ describe('Mukhtar al-Sihah reader', () => {
   it('follows both places of a cross-reference that names two, even where the host dropped the space before «وَفِي»', () => {
     const bariyya = findAt('بَرِيَّةٌ فِي');
     expect(mukhtarPointsAt(bariyya).map(key)).toEqual(['برء', 'برا']);
+  });
+
+  it('opens each letter of the alphabet once, in order, and leaves no entry out', () => {
+    const letters = mukhtarLetters();
+    expect(letters.map(({ letter }) => letter[0]).join('')).toBe('أبتثجحخدذرزسشصضطظعغفقكلمنهوي');
+    expect(letters.map(({ from }) => from)).toEqual([0, ...letters.slice(0, -1).map(({ to }) => to)]);
+    expect(letters.at(-1)!.to).toBe(mukhtarSize());
   });
 
   it('follows nothing from an entry that explains a word', () => {

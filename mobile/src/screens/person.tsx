@@ -2,12 +2,13 @@ import { useRef, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import { goTo, openPerson } from '@/lib/ways';
+import { goTo, openPerson, personWay, replaceInTab } from '@/lib/ways';
 import PageHead from '@/ui/PageHead';
+import PrevNext from '@/ui/PrevNext';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { personSeal } from '@shared/titleSeals';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { findPerson, pageTitle } from '@/lib/tarajim';
+import { findPerson, pageTitle, personOrder, sentenceName } from '@/lib/tarajim';
 import { scenesOf } from '@/lib/links';
 import { PersonPage } from '@/components/PersonView';
 import SceneLinkCard from '@/components/scenes/SceneLinkCard';
@@ -24,6 +25,11 @@ export default function PersonScreen() {
   const person = findPerson(slug);
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   if (!person) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
+  const place = personOrder().findIndex(each => each.slug === slug);
+  const step = (to: number, name: string) => {
+    const other = personOrder()[to];
+    return other ? { name, label: sentenceName(other), onPress: () => replaceInTab(personWay(other.slug)) } : undefined;
+  };
   return (
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
@@ -33,6 +39,7 @@ export default function PersonScreen() {
           <PersonPage headed person={person} palette={palette} onPerson={open => openPerson(open)} jump={y => scroll.current?.scrollTo({ y: Math.max(0, under.current + y - topSpace - JUMP_ROOM), animated: true })} />
         </View>
         {scenesOf({ person: slug }).map(id => <SceneLinkCard key={id} id={id} palette={palette} />)}
+        <PrevNext before={step(place - 1, 'الترجمة السابقة')} after={step(place + 1, 'الترجمة التالية')} />
       </ScrollView>
     </PicturePage>
   );

@@ -36,7 +36,7 @@ function SahihCard({ report, names, head, palette }: Shown & { report: VirtueRep
       sourceLine={(named, all) => <SourceLine named={named} sources={all} label={pageLabel(fact.refs)} palette={palette} />}
       over={many && <View style={{ paddingHorizontal: PAGE_GUTTER, paddingTop: 12 }}><Tabs fill label="رواية الحديث" options={report.versions.map(({ sahih }, i) => ({ key: String(i), label: sahihShort(sahih![0]) }))} value={picked} onChange={setPicked} palette={palette} /></View>}
       foot={rest.length > 0 && <View style={{ paddingHorizontal: PAGE_GUTTER, paddingBottom: 10 }}><OtherRoutes key={picked} quotes={rest} names={names} palette={palette} /></View>}>
-      {many ? null : <PlaceHead label={place} open={{ onPress: open, label: `افتح ${place}` }} palette={palette} />}
+      {many ? null : <PlaceHead pad={PAGE_GUTTER} label={place} open={{ onPress: open, label: `افتح ${place}` }} palette={palette} />}
       <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER }}>{linked ? <OpenPart onPress={open} hint={`يفتح ${place}`}>{route}</OpenPart> : route}</View>
     </SharedCard>
   );
@@ -54,7 +54,7 @@ function BookCard({ fact, prophet, names, head, palette }: Shown & { fact: Perso
   return (
     <SharedCard palette={palette} pad={0} gap={0} clip whole={open && <OpenButton label={`افتح ${place}`} onPress={open} />} shareHead={head} shareLabel={`شارك ${place}`}
       source={sourcesOf(pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }))} sourceLine={() => null}>
-      {place ? <PlaceHead label={place} open={open && { onPress: open, label: `افتح ${place}` }} palette={palette} /> : null}
+      {place ? <PlaceHead pad={PAGE_GUTTER} label={place} open={open && { onPress: open, label: `افتح ${place}` }} palette={palette} /> : null}
       {prophet ? <SayingBand by={PROPHET_SAYS} tone={palette.amber} palette={palette}>{words}</SayingBand> : <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER }}>{words}</View>}
     </SharedCard>
   );
