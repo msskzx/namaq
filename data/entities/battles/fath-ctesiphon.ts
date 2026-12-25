@@ -12,8 +12,6 @@ const fathCtesiphon = {
   nameTransliterated: 'Conquest of Ctesiphon',
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
-    // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-    hijriYear: { value: 16, claims: legacyUnreviewed },
   },
   participants: [
     // Carried from the old seed when these people left it; no batch places

@@ -4,6 +4,7 @@ import type { SahihSlug } from '@shared/sahih';
 import type { StoryChapter } from '@shared/stories/pages';
 import type { Aim } from '@shared/bookReader';
 import type { CardWay } from './home';
+import { setCompact } from './chrome';
 import { setIntent, type Intent } from './intent';
 import { askedNow, openOnce } from './openOnce';
 import { utilityView, type UtilityView } from './settings';
@@ -30,8 +31,10 @@ function openInTab(pathname: string, params: Record<string, string> = {}) {
 
 export const pushPage = (href: Href) => openOnce(href, () => router.push(href));
 
-export const replaceInTab = (href: { pathname: string; params: Record<string, string> }) =>
+export const replaceInTab = (href: { pathname: string; params: Record<string, string> }) => {
+  setCompact(false);
   router.replace({ pathname: `/(tabs)/${openTab}${href.pathname}`, params: href.params } as Href);
+};
 
 const paramsOf = (query: string) => Object.fromEntries(new URLSearchParams(query));
 

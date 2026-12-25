@@ -232,6 +232,11 @@ export const SOURCES: Source[] = [
     edition: 'دار صادر، بيروت، الطبعة الثانية ١٩٩٥م، ٧ أجزاء؛ من نسخة turath.io، ٢٠٢٦-١١-٢٣', link: shamela(23735), licence: PUBLIC_DOMAIN, uses: [USE.battles],
   },
   {
+    id: 'futuh-misr', group: 'books', files: ['data/entities/lands.json'],
+    title: { ar: 'فتوح مصر والمغرب', en: 'Futuh Misr wa-l-Maghrib' }, author: { ar: 'ابن عبد الحكم', en: 'Ibn ‘Abd al-Hakam' },
+    edition: 'مكتبة الثقافة الدينية، ١٤١٥هـ؛ من نسخة turath.io، ٢٠٢٦-١٢-٢٥', link: shamela(11404), licence: PUBLIC_DOMAIN, uses: [USE.battles],
+  },
+  {
     id: 'ibn-asakir-dimashq', group: 'books', files: ['data/entities/places/'],
     title: { ar: 'تاريخ مدينة دمشق', en: 'Tarikh Madinat Dimashq' }, author: { ar: 'ابن عساكر', en: 'Ibn ‘Asakir' },
     edition: 'تحقيق محب الدين العمروي، دار الفكر، بيروت، ١٤١٥هـ/١٩٩٥م، ٨٠ جزءًا؛ من نسخة turath.io، ٢٠٢٦-١٢-٢٤', link: shamela(71), licence: PUBLIC_DOMAIN, uses: [USE.people],
@@ -590,6 +595,13 @@ export const SOURCES: Source[] = [
       en: 'The author died in 1004, so his text is in the public domain. We show his whole entry under its heading, his words alone without the editor’s notes, from the Shamela copy published by Turath, with volume and page. Readers download the book from the library if they want it; a word is linked to its entry by its root in the Quranic Arabic Corpus.',
     },
     uses: [USE.wordBooks],
+  },
+  {
+    id: 'spruner-menke', group: 'data', files: ['data/entities/lands.json', 'shared/data/battles/lands.json'],
+    title: { ar: 'أطلس شبرونر ومنكه، الخريطة ٧٨: بلاد الإسلام من الهجرة إلى سقوط الأمويين', en: 'Spruner-Menke, Hand-Atlas, map 78: the lands of Islam from the Hijra to the fall of the Umayyads' },
+    author: { ar: 'تيودور منكه', en: 'Theodor Menke' },
+    edition: 'الطبعة الثالثة، غوتا، ١٨٨٠، والخريطة مطبوعة سنة ١٨٧٧', link: { url: 'https://commons.wikimedia.org/wiki/File:Spruner-Menke_Handatlas_1880_Karte_78.jpg', label: 'ويكيميديا كومنز' },
+    licence: { ar: 'ملك عام. نقلنا منها خطوط الحدود، وهي تقريبية.', en: 'Public domain. We traced the border lines from it; they are approximate.' }, uses: [USE.battles],
   },
   {
     id: 'natural-earth', group: 'data', files: ['shared/data/battles/land.json'],

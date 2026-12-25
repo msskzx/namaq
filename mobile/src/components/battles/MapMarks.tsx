@@ -12,6 +12,7 @@ import { MIN_TAP } from '@/ui/tapSize';
 import { HERE_SAID } from '@/ui/hereRow';
 import { sharedKind } from '@shared/battles/atlas';
 import type { BattleKind } from '@shared/battles/timeline';
+import type { NameBox } from '@shared/battles/states';
 import { KindIcon } from './KindIcon';
 
 const NEAR = 7;
@@ -19,6 +20,7 @@ const FOUND_RING = 19;
 const NAMED_FROM = 1.5;
 const LABEL_SLACK = 0.25;
 const EDGE_ROOM = 4;
+const CROWDED = 60;
 
 export type PinLook = 'found' | 'lit' | 'quiet' | 'choice' | 'selected' | 'right' | 'wrong';
 const DOT: Record<PinLook, number> = { found: 7.5, lit: 7.5, right: 8.5, selected: 7.5, wrong: 7.5, choice: 7.5, quiet: 5 };
@@ -59,12 +61,21 @@ export function placeMarks({ places, cities, world, view, width, height, room, d
     .map(place => { const [x, y] = onScreen(view, toWorld(place.at)); return { name: place.name, x, y }; }), PIN_JOIN).map(pin => ({ ...pin, look, kind: kindAt(pin.name, look) })))
     .filter((pin, _, all) => pin.look !== 'quiet' || all.every(other => other.look === 'quiet' || Math.hypot(other.x - pin.x, other.y - pin.y) >= PIN_JOIN));
   const covered = (pin: (typeof pins)[number]) => pin.look !== 'found' && pins.some(other => other.look === 'found' && Math.hypot(other.x - pin.x, other.y - pin.y) < PIN_JOIN);
-  const shown = clearOfPins(cities.map(city => { const [x, y] = onScreen(view, toWorld(city.at)); return { name: city.name, x, y }; }),
+  let shown = clearOfPins(cities.map(city => { const [x, y] = onScreen(view, toWorld(city.at)); return { name: city.name, x, y }; }),
     pins.map(pin => ({ x: pin.x, y: pin.y, r: radiusOf(pin.look, pin.kind) + DOT_EDGE / 2 })), MAP_MARK.city / 2);
-  const labels = placeLabels([
+  const labelled = () => placeLabels([
     ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), mapCities()) : dotNamed(pin) ? lead(pin.name) : '', short: lead(pin.name), size: MAP_MARK.pinName, r: HALO[pin.look] })),
     ...shown.map(city => ({ x: city.x, y: city.y, text: city.name, size: MAP_MARK.cityName, r: MAP_MARK.city / 2 })),
   ], width, height, room);
+  let labels = labelled();
+  for (const [i, pin] of pins.entries()) {
+    const away = (city: { x: number; y: number }) => Math.hypot(city.x - pin.x, city.y - pin.y);
+    while (named(pin.look) && !covered(pin) && !labels[i] && shown.some(city => away(city) < CROWDED)) {
+      const nearest = shown.reduce((a, b) => (away(a) <= away(b) ? a : b));
+      shown = shown.filter(city => city !== nearest);
+      labels = labelled();
+    }
+  }
   return [
     ...shown.map((city, i): Mark => ({ key: `city:${city.name}`, name: city.name, text: city.name, look: 'city', screen: [city.x, city.y], world: fromWorld([city.x, city.y]), label: labels[pins.length + i] })),
     ...[...pins.keys()].reverse().map((i): Mark => {
@@ -73,6 +84,11 @@ export function placeMarks({ places, cities, world, view, width, height, room, d
     }),
   ];
 }
+
+export const marksRoom = (marks: readonly Mark[]): NameBox[] => marks.flatMap(({ look, screen: [x, y], label }) => {
+  const reach = look === 'city' ? MAP_MARK.city : HALO[look];
+  return [[x - reach, y - reach, x + reach, y + reach] as const, ...(label ? [label.box] : [])];
+});
 
 function reachOf(look: Mark['look']) {
   return Math.max(MIN_TAP / 2, look === 'city' ? MAP_MARK.city : HALO[look] + DOT_EDGE) + EDGE_ROOM;

@@ -78,4 +78,6 @@ export const refsOf = (facts: PersonFact[]) => facts.flatMap(fact => fact.refs);
 
 export const heldGroups = () => heldIn(allPeople());
 
+export const personOrder = once(() => byVolume(allPeople()).flatMap(part => part.people));
+
 export { byVolume, personLine, unvowelled };

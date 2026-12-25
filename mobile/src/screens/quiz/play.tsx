@@ -19,6 +19,7 @@ import { QuizFeedback, QuizInputs } from '@/components/QuizTree';
 import { CompareFeedback, CompareInputs } from '@/components/QuizCompare';
 import { surahNames } from '@/lib/branches';
 import { blanksOf, check, cleanSolo, clearAnswers, goTo, hasAnswers, hasTyped, isCompare, isTree, missedOf, pick, questionState, resultLines, retryMissed, reveal, setHints, soloScore, startSolo, submit, typeAnswer, type QuestionState, type SoloRun } from '@/lib/quiz';
+import { quizAbout } from '@/lib/quizAbout';
 import QuizChoice, { QuizPrompt } from '@/components/QuizChoice';
 import { markForgotten } from '@shared/ayahMarks';
 import { FORGOT, recited } from '@shared/quiz/choiceKinds';
@@ -74,38 +75,45 @@ function Results({ run, palette, onOpen }: { run: SoloRun; palette: Palette; onO
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, fontWeight: '700', textAlign: 'right' }}>{lines.questions}</Text>
         {lines.parts.map(line => <Text key={line} style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{line}</Text>)}
       </View>
-      {missed.length > 0 && (
-        <Card palette={palette} pad={0} clip>
-          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right', padding: 14 }}>ما أخطأت فيه</Text>
-          {missed.map(i => <MissedRow key={i} run={run} at={i} palette={palette} onPress={() => setReview(i)} />)}
-        </Card>
-      )}
+      <ResultCard title="ما أخطأت فيه" run={run} rows={missed} palette={palette} onOpen={setReview} />
       <Row>
         {missed.length > 0 && <Button big variant="primary" Icon={RotateCcw} label="أعد ما أخطأت فيه" onPress={() => setRun(retryMissed(run))} />}
         <Button big variant={missed.length ? 'outline' : 'primary'} Icon={missed.length ? undefined : RotateCcw} label="اختبار جديد" onPress={() => setRun(startSolo(cleanSolo(run.settings)))} />
       </Row>
-      <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اضغط سؤالًا لتراجع إجابته.</Text>
-      <QuestionDots states={states} current={-1} onPick={setReview} palette={palette} />
+      <ResultCard title="ما أصبت فيه" run={run} rows={run.questions.flatMap((_, i) => (missed.includes(i) ? [] : [i]))} palette={palette} onOpen={setReview} />
     </ScrollView>
   );
 }
 
 const REFUSED: Record<FilmRefusal, string> = { kind: 'لا يُصنع فيديو لهذا النوع من الأسئلة بعد.', choices: 'الفيديو يتّسع لأربعة اختيارات فقط.', long: 'هذا السؤال أطول من أن يتّسع له الفيديو.' };
 
-const STATE_LINE: Record<Exclude<QuestionState, 'correct'>, string> = { partial: 'صحيح جزئيًا', incorrect: 'خطأ', unanswered: 'بلا إجابة' };
+const STATE_LINE: Record<QuestionState, string> = { correct: 'صحيح', partial: 'صحيح جزئيًا', incorrect: 'خطأ', unanswered: 'بلا إجابة' };
 
-function MissedRow({ run, at, palette, onPress }: { run: SoloRun; at: number; palette: Palette; onPress: () => void }) {
+function ResultCard({ title, run, rows, palette, onOpen }: { title: string; run: SoloRun; rows: number[]; palette: Palette; onOpen: (at: number) => void }) {
+  if (!rows.length) return null;
+  return (
+    <Card palette={palette} pad={0} clip>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right', padding: 14 }}>{title}</Text>
+      {rows.map(i => <ResultRow key={i} run={run} at={i} palette={palette} onPress={() => onOpen(i)} />)}
+    </Card>
+  );
+}
+
+function ResultRow({ run, at, palette, onPress }: { run: SoloRun; at: number; palette: Palette; onPress: () => void }) {
   const question = run.questions[at];
-  const state = questionState(run, at) as Exclude<QuestionState, 'correct'>;
+  const state = questionState(run, at);
   const kind = isTree(question) ? FEED_QUIZ_NAMES.BRANCHES : FEED_QUIZ_NAMES[question.family as keyof typeof FEED_QUIZ_NAMES];
   const point = soloScore(run).points[at];
-  const parts = (isTree(question) || isCompare(question)) && state !== 'unanswered' ? ` · ${num(point.earned)} من ${num(point.total)} ${isTree(question) ? 'أطراف' : 'فراغات'}` : '';
-  const head = `السؤال ${num(at + 1)}${kind ? ` · ${kind}` : ''}`;
+  const parts = (isTree(question) || isCompare(question)) && state === 'partial' ? ` · ${num(point.earned)} من ${num(point.total)} ${isTree(question) ? 'أطراف' : 'فراغات'}` : '';
+  const about = quizAbout(question);
   return (
-    <TapRow onPress={onPress} label={`${head}، ${STATE_LINE[state]}`} hint="يفتح السؤال بجوابه" style={{ borderTopWidth: 1, borderColor: palette.rule, paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center', gap: 10 }}>
+    <TapRow onPress={onPress} label={[about, kind, STATE_LINE[state]].filter(Boolean).join('، ')} hint="يفتح السؤال بجوابه" style={{ borderTopWidth: 1, borderColor: palette.rule, paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center', gap: 10 }}>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{head}</Text>
-        <Text style={{ color: state === 'unanswered' ? palette.muted : palette.miss, fontSize: 14, textAlign: 'right' }}>{`${STATE_LINE[state]}${parts}`}</Text>
+        <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{about || kind}</Text>
+        <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
+          {about ? kind : null}
+          {state === 'correct' ? null : <>{about ? ' · ' : null}<Text style={{ color: state === 'unanswered' ? palette.muted : palette.miss }}>{`${STATE_LINE[state]}${parts}`}</Text></>}
+        </Text>
       </View>
       <ChevronLeft size={20} color={palette.muted} />
     </TapRow>

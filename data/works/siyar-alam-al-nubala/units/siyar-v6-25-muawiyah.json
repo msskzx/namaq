@@ -958,6 +958,21 @@
       "status": "PROPOSED"
     },
     {
+      "id": "a_mw_cyprus_year",
+      "subject": "m_mw61",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 25,
+        "spans": [
+          "sp_mw60"
+        ]
+      },
+      "restsOn": [
+        "st_mw63"
+      ],
+      "status": "DISPUTED"
+    },
+    {
       "id": "a_mw68",
       "subject": "m_mw5",
       "predicate": "office",

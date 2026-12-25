@@ -7,10 +7,11 @@ flowchart RL
   me["قصة النبي"]
   style me stroke-width:3px
   me -- "افتح ‹›" --> out0["حديث الصحيح"]
-  me -- "شاهد القصة" --> out1["المشهد"]
-  me -- "اقرأ القصة" --> out2["نص قصة النبي"]
-  me -- "…" --> out3["المصحف عند آية"]
-  me -- "…" --> out4["قصص الأنبياء"]
+  me -- "…" --> out1["قصص السيرة"]
+  me -- "شاهد القصة" --> out2["المشهد"]
+  me -- "اقرأ القصة" --> out3["نص قصة النبي"]
+  me -- "…" --> out4["المصحف عند آية"]
+  me -- "…" --> out5["قصص الأنبياء"]
 ```
 
 ## Ways in
@@ -31,10 +32,12 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Hadith` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/prophets/ProphetPage.tsx:31](../../mobile/src/components/prophets/ProphetPage.tsx#L31) |
+| `Hadith` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/prophets/ProphetPage.tsx:33](../../mobile/src/components/prophets/ProphetPage.tsx#L33) |
 |  | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
-| `ProphetPage` | شاهد القصة | [المشهد](scene.md) | [components/prophets/ProphetPage.tsx:60](../../mobile/src/components/prophets/ProphetPage.tsx#L60) |
-|  | اقرأ القصة | [نص قصة النبي](prophet-text.md) | [components/prophets/ProphetPage.tsx:61](../../mobile/src/components/prophets/ProphetPage.tsx#L61) |
+| `ProphetPage` | (onPress) | [قصص السيرة](stories.md) | [components/prophets/ProphetPage.tsx:58](../../mobile/src/components/prophets/ProphetPage.tsx#L58) |
+|  | (onPress) | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetPage.tsx:58](../../mobile/src/components/prophets/ProphetPage.tsx#L58) |
+|  | شاهد القصة | [المشهد](scene.md) | [components/prophets/ProphetPage.tsx:67](../../mobile/src/components/prophets/ProphetPage.tsx#L67) |
+|  | اقرأ القصة | [نص قصة النبي](prophet-text.md) | [components/prophets/ProphetPage.tsx:68](../../mobile/src/components/prophets/ProphetPage.tsx#L68) |
 | `SceneCards` | (onPress) | [المشهد](scene.md) | [components/prophets/SceneCards.tsx:15](../../mobile/src/components/prophets/SceneCards.tsx#L15) |
 | `Part` | (onPress) | [المشهد](scene.md) | [components/prophets/SurahParts.tsx:35](../../mobile/src/components/prophets/SurahParts.tsx#L35) |
 |  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/prophets/SurahParts.tsx:42](../../mobile/src/components/prophets/SurahParts.tsx#L42) |

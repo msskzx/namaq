@@ -1,5 +1,6 @@
 import { ScrollView } from 'react-native';
 import { router } from 'expo-router';
+import { CircleQuestionMark } from 'lucide-react-native';
 import TopBar from '@/ui/TopBar';
 import PageHead from '@/ui/PageHead';
 import Parted from '@/ui/Parted';
@@ -28,7 +29,7 @@ export default function MissedScreen() {
             <FeedQuiz kind={item.kind} seed={item.seed} sub={interestOf(item.kind)?.name} home={false} palette={palette} />
           </Parted>
         ))
-          : <Empty text="لا سؤال عاد إليك الآن." palette={palette} />}
+          : <Empty text="لا سؤال عاد إليك الآن. ما تخطئ فيه من أسئلة العلوم والرئيسية يعود إليك بعد يوم." palette={palette} next={{ label: 'اختبر نفسك', Icon: CircleQuestionMark, onPress: () => goTo('/quizzes') }} />}
       </ScrollView>
     </PicturePage>
   );

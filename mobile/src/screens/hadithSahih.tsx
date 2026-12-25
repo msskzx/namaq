@@ -39,6 +39,7 @@ import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import OpenButton from '@/ui/OpenButton';
 import PrevNext, { type Step } from '@/ui/PrevNext';
 import { compilerOf, recordedIn } from '@shared/hadith';
+import { setCompact } from '@/lib/chrome';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
@@ -153,7 +154,7 @@ export default function HadithSahihScreen() {
   const shown = index >= 0 ? index : start;
   const n = all[shown]?.[0];
   const { palette, pages, atHead } = usePicturePage(book?.slug ?? 'hadith', String(n));
-  useOnChange([book, n], () => { if (book && n) rememberOpened(book.slug, n); });
+  useOnChange([book, n], () => { setCompact(false); if (book && n) rememberOpened(book.slug, n); });
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const list = useRef<FlatList<number[]>>(null);
   const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {

@@ -31,13 +31,15 @@ export function clipRing(ring: readonly LonLat[], [west, south, east, north]: Bo
   return points;
 }
 
-export function frameOf(places: readonly LonLat[], aspect: number, least = 3): Box {
+const FRAME_ROOM = 1.35;
+
+export function frameOf(places: readonly LonLat[], aspect: number, least = 3, room = FRAME_ROOM): Box {
   const lons = places.map(p => p[0]);
   const lats = places.map(p => p[1]);
   const middleLat = (Math.min(...lats) + Math.max(...lats)) / 2;
   const squeeze = Math.cos((middleLat * Math.PI) / 180);
-  let wide = Math.max(least, (Math.max(...lons) - Math.min(...lons)) * 1.35) * squeeze;
-  let tall = Math.max(least, (Math.max(...lats) - Math.min(...lats)) * 1.35);
+  let wide = Math.max(least, (Math.max(...lons) - Math.min(...lons)) * room) * squeeze;
+  let tall = Math.max(least, (Math.max(...lats) - Math.min(...lats)) * room);
   if (tall / wide < aspect) tall = wide * aspect;
   else wide = tall / aspect;
   const lon = (Math.min(...lons) + Math.max(...lons)) / 2;

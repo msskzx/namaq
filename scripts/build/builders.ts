@@ -1,4 +1,5 @@
 import { landOutputs } from '../battles/buildLand';
+import { landsOutputs } from '../battles/buildLands';
 import { bayquniyyaOutputs } from '../hadith/buildBayquniyya';
 import { balaghaTermsOutputs } from '../quran/buildBalaghaTerms';
 import { compareCardsOutputs } from '../quran/buildCompareCards';
@@ -27,4 +28,5 @@ export const BUILDERS: Record<string, Builder> = {
   'quran:prophet-stories': prophetStoriesOutputs,
   'hadith:bayquniyya': bayquniyyaOutputs,
   'battles:land': landOutputs,
+  'battles:lands': landsOutputs,
 };

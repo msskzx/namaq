@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BATTLES } from '../history';
-import { atlasStops, atStop, stopBattles, NARROWEST_MAP, battlesAt, layerBox, layerOf, lonePlaces, rulerMarks, screenBox, stopPins } from './atlas';
+import { atlasStops, atStop, stopBattles, NARROWEST_MAP, battlesAt, layerBox, layerOf, lonePlaces, rulerMarks, screenBox, stopPins, yearBox } from './atlas';
 import { searchBattles } from './battle';
 import { battleKind, MADINAH_YEARS } from './timeline';
-import { PIN_JOIN, projector } from './map';
+import { PIN_JOIN, projector, RELIEF_EXTENT, type LonLat } from './map';
 import land from '../data/battles/land.json';
 
 const placeOf = (slug: string) => BATTLES.find(battle => battle.slug === slug)!.place!;
@@ -150,6 +150,22 @@ describe('screenBox', () => {
       const { height } = projector(box, screen.width);
       const latAt = (y: number) => box[3] - ((box[3] - box[1]) * y) / height;
       expect(box[0] >= west && box[2] <= east && latAt(screen.top) <= north && latAt(screen.bottom + VISIBLE_BELOW_PINS) >= south, JSON.stringify(screen)).toBe(true);
+    }
+  });
+
+  it('keeps the lit pins of every year in the open band, and never needs more map than the picture has', () => {
+    const anatolia: LonLat = [33.4, 39.6];
+    const edge = 12;
+    for (const year of atlasStops(BATTLES).filter(stop => typeof stop === 'number')) for (const screen of [{ width: 375, height: 667, top: 226, bottom: 400 }, { width: 393, height: 852, top: 276, bottom: 478 }, { width: 440, height: 956, top: 276, bottom: 582 }]) {
+      const lit = stopPins(BATTLES, year).filter(pin => pin.look === 'lit').map(pin => pin.at);
+      const [west, south, east, north] = yearBox([...points, anatolia], lit, screen, 1.1, edge);
+      const where = `${year} on ${screen.width}`;
+      const spare = 1e-6;
+      expect(west >= RELIEF_EXTENT[0] - spare && south >= RELIEF_EXTENT[1] - spare && east <= RELIEF_EXTENT[2] + spare && north <= RELIEF_EXTENT[3] + spare, where).toBe(true);
+      for (const [lon, lat] of lit) {
+        const [x, y] = [((lon - west) / (east - west)) * screen.width, ((north - lat) / (north - south)) * screen.height];
+        expect(x >= 0 && x <= screen.width && y >= screen.top && y <= screen.bottom + spare, where).toBe(true);
+      }
     }
   });
 });
