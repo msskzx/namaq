@@ -32,6 +32,7 @@ it("accounts for every section of the Sira before chapter six", () => {
     '1/29-p4': 'The title of the part that holds these chapters',
     '1/298-p3': 'A heading over غزوة بواط and غزوة العشيرة',
     '1/375-p2': 'A heading over غزوة ذي أمر and غزوة بحران',
+    '1/384-p1': 'غزوة قرقرة الكدر, read in #1960, its facts wait for #1830',
   };
   expect(gaps.map(i => passages[i].anchor)).toEqual(Object.keys(declined));
 });
@@ -52,5 +53,9 @@ it('cites every poem before chapter six in an utterance, starting with the line 
     open.push(passage.anchor);
   }
   expect(poems.length).toBeGreaterThan(0);
-  expect(poems.filter(poem => !poem.some(anchor => cited.has(anchor)))).toEqual([]);
+  const restored = {
+    '1/385-p1': 'كعب بن الأشرف on the dead of Badr, restored from the print, read in #1960, waits for #1830',
+    '1/385-p8': 'كعب بن الأشرف on Umm al-Fadl, restored from the print, read in #1960, waits for #1830',
+  };
+  expect(poems.filter(poem => !poem.some(anchor => cited.has(anchor))).map(([first]) => first)).toEqual(Object.keys(restored));
 });
