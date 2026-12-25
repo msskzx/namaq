@@ -1588,10 +1588,6 @@
    "view": "matrix",
    "why": "owner 2026-11-16: no run of two words in common, so the tree is two boxes side by side"
   },
-  "7:196|39:1-2": {
-   "view": "matrix",
-   "why": "owner 2026-11-16: no run of two words in common, so the tree is two boxes side by side"
-  },
   "7:196|40:2": {
    "view": "matrix",
    "why": "owner 2026-11-16: no run of two words in common, so the tree is two boxes side by side"
@@ -2732,10 +2728,6 @@
    "view": "matrix",
    "why": "owner 2026-11-16: no run of two words in common, so the tree is two boxes side by side"
   },
-  "18:88|29:7-9": {
-   "view": "matrix",
-   "why": "owner 2026-11-16: no run of two words in common, so the tree is two boxes side by side"
-  },
   "18:94|18:95": {
    "view": "matrix",
    "why": "owner 2026-11-16: no run of two words in common, so the tree is two boxes side by side"
@@ -3068,10 +3060,6 @@
    "view": "matrix",
    "why": "owner 2026-11-16: no run of two words in common, so the tree is two boxes side by side"
   },
-  "22:70|49:16-18": {
-   "view": "matrix",
-   "why": "owner 2026-11-16: too long for a tree (a story part or over 40 words); the matrix reads better"
-  },
   "23:19|43:73": {
    "view": "matrix",
    "why": "owner 2026-11-16: no run of two words in common, so the tree is two boxes side by side"
@@ -3183,10 +3171,6 @@
   "24:57|64:10": {
    "view": "matrix",
    "why": "owner 2026-11-16: no run of two words in common, so the tree is two boxes side by side"
-  },
-  "24:64|49:16-18": {
-   "view": "matrix",
-   "why": "owner 2026-11-16: too long for a tree (a story part or over 40 words); the matrix reads better"
   },
   "24:64|58:6-7": {
    "view": "matrix",

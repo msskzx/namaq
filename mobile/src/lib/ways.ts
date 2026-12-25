@@ -137,4 +137,5 @@ export const openPerson = (slug: string) => goTo(personWay(slug));
 export const openBattle = (slug: string) => goTo(battleWay(slug));
 export const openScene = (id: string) => goTo({ pathname: '/scene', params: { id } });
 export const openPlace = (name: string) => goTo(placeWay(name));
+export const openOnMap = (name: string) => goTo({ pathname: '/atlas', params: { at: name, ...askedNow() } });
 export const openStory = (slug: string) => goTo(storyWay(slug));

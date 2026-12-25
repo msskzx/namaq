@@ -4209,6 +4209,118 @@
   ]
  },
  {
+  "file": "mobile/src/components/battles/PlaceBody.tsx",
+  "line": 53,
+  "owner": "BattleParts",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "الغزوات والمعارك",
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/components/battles/PlaceBody.tsx",
+  "line": 58,
+  "owner": "BattleParts",
+  "key": "onPress",
+  "label": "كل قصص ‹›",
+  "how": "inTab",
+  "route": "/story",
+  "opens": "القصة",
+  "on": [
+   "الغزوات والمعارك",
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/components/battles/PlaceBody.tsx",
+  "line": 58,
+  "owner": "BattleParts",
+  "key": "onPress",
+  "label": "كل قصص ‹›",
+  "how": "inTab",
+  "route": "/story-chapter",
+  "opens": "باب من قصص السيرة",
+  "on": [
+   "الغزوات والمعارك",
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/components/battles/PlaceBody.tsx",
+  "line": 64,
+  "owner": "BattleParts",
+  "key": "onPress",
+  "label": "كل من استشهد في ‹›",
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "الغزوات والمعارك",
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/components/battles/PlaceBody.tsx",
+  "line": 74,
+  "owner": "AyatHereCard",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/ayah",
+  "opens": "صفحة الآية",
+  "on": [
+   "الغزوات والمعارك",
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/components/battles/PlaceBody.tsx",
+  "line": 115,
+  "owner": "PlaceBody",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "الغزوات والمعارك",
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/components/battles/PlaceBody.tsx",
+  "line": 131,
+  "owner": "PlaceBody",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "الغزوات والمعارك",
+   "صفحة الموضع"
+  ]
+ },
+ {
+  "file": "mobile/src/components/battles/PlaceBody.tsx",
+  "line": 137,
+  "owner": "PlaceBody",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "الغزوات والمعارك",
+   "صفحة الموضع"
+  ]
+ },
+ {
   "file": "mobile/src/components/battles/PlaceKinds.tsx",
   "line": 39,
   "owner": "PlaceCard",
@@ -4526,6 +4638,7 @@
   "opens": "الترجمة",
   "on": [
    "الرئيسية",
+   "الغزوات والمعارك",
    "كل التراجم",
    "صفحة الموضع",
    "البحث",
@@ -4566,7 +4679,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 73,
+  "line": 81,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -4579,7 +4692,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 90,
+  "line": 98,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -4592,7 +4705,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 113,
+  "line": 121,
   "owner": "BattleCard",
   "key": "onPress",
   "label": null,
@@ -5675,104 +5788,13 @@
  },
  {
   "file": "mobile/src/screens/place.tsx",
-  "line": 58,
-  "owner": "BattleParts",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/story",
-  "opens": "القصة",
-  "on": [
-   "صفحة الموضع"
-  ]
- },
- {
-  "file": "mobile/src/screens/place.tsx",
-  "line": 63,
-  "owner": "BattleParts",
-  "key": "onPress",
-  "label": "كل قصص ‹›",
-  "how": "inTab",
-  "route": "/story",
-  "opens": "القصة",
-  "on": [
-   "صفحة الموضع"
-  ]
- },
- {
-  "file": "mobile/src/screens/place.tsx",
-  "line": 63,
-  "owner": "BattleParts",
-  "key": "onPress",
-  "label": "كل قصص ‹›",
-  "how": "inTab",
-  "route": "/story-chapter",
-  "opens": "باب من قصص السيرة",
-  "on": [
-   "صفحة الموضع"
-  ]
- },
- {
-  "file": "mobile/src/screens/place.tsx",
-  "line": 69,
-  "owner": "BattleParts",
-  "key": "onPress",
-  "label": "كل من استشهد في ‹›",
-  "how": "inTab",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "صفحة الموضع"
-  ]
- },
- {
-  "file": "mobile/src/screens/place.tsx",
-  "line": 79,
-  "owner": "AyatHereCard",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/ayah",
-  "opens": "صفحة الآية",
-  "on": [
-   "صفحة الموضع"
-  ]
- },
- {
-  "file": "mobile/src/screens/place.tsx",
-  "line": 129,
+  "line": 28,
   "owner": "PlaceScreen",
   "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/person",
-  "opens": "الترجمة",
-  "on": [
-   "صفحة الموضع"
-  ]
- },
- {
-  "file": "mobile/src/screens/place.tsx",
-  "line": 145,
-  "owner": "PlaceScreen",
-  "key": "way",
-  "label": null,
-  "how": "inTab",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "صفحة الموضع"
-  ]
- },
- {
-  "file": "mobile/src/screens/place.tsx",
-  "line": 151,
-  "owner": "PlaceScreen",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/battle",
-  "opens": "الغزوة",
+  "label": "‹› على الخريطة",
+  "how": "goTo",
+  "route": "/atlas",
+  "opens": "الغزوات والمعارك",
   "on": [
    "صفحة الموضع"
   ]
@@ -6338,7 +6360,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 64,
+  "line": 68,
   "owner": "TopBar",
   "key": "onPress",
   "label": "الصفحة الرئيسية",
@@ -6415,7 +6437,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 70,
+  "line": 74,
   "owner": "TopBar",
   "key": "onPress",
   "label": "أدوات القرآن",
@@ -6492,7 +6514,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 71,
+  "line": 75,
   "owner": "TopBar",
   "key": "onPress",
   "label": "المكتبة",

@@ -44,8 +44,8 @@
   },
   "files": {
    "data/quran/quranic-corpus-morphology-0.4.txt": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46",
-   "shared/data/quran/branchVerdicts.json": "80f5d7dd5fbf75d28c075aa1dc716754abebdcbe8a143e35c9da34e62322b2a2",
-   "shared/data/quran/compareViews.json": "fc41af6e1f8a70eb572244e2e307928e985fe25cc16df3556f2beea78825854d",
+   "shared/data/quran/branchVerdicts.json": "4dcb8ac7f5aaa57b398f49167e6518c7afc7935e917baf17ad50195f22c7e84e",
+   "shared/data/quran/compareViews.json": "a7521d45fabadda2574c0b3aea26d1af6dc14b14eba10d0bb3a61bee8be84941",
    "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696",
    "shared/quran/mutashabih/categories.json": "8e607a7f4ed5e38514978d4d94e62c2f4e19eddf56a84401c2c27a86d9de5fba",
    "shared/quran/mutashabih/evidence.json": "2d255966603dab27723da555e870c0a8fe3e536cb5e305a721fd76dfbc6f0bea",
@@ -53,12 +53,12 @@
    "src/lib/quran/compare/passagePairs.json": "c656eb8b70e61099e9c8d22c44e5d053bbbd1a8434c3c37d5d1e6ddaea10221d",
    "src/lib/quran/compare/withinPairs.json": "9196218d54b57e6c9e0cb0c5a1b67728ed6a24c2165bb5d3618ba9739a642206",
    "src/lib/quran/curation/compareLinks.json": "729f9827bf02cb57e56c396e7da49222bbd3aa827377b4c00066d1d3a293a5a8",
-   "src/lib/quran/curation/comparePairs.json": "67c8a0908b170d3424eb8066857ed0774d89fbd2addaa299287cb5e2efccf7c4"
+   "src/lib/quran/curation/comparePairs.json": "36bd97732000a1314ea9f4e934ad821fa6fb57dccfe3d58760c730a51b976930"
   },
   "outputs": {
-   "shared/data/quran/compareCards.js": "2246e95810331f50a5575a7fba8d7589ae6073543af1b68f94da036477c302ae",
+   "shared/data/quran/compareCards.js": "7e35f26a7dedbdfaebe4125689951fa42cdced39fae662060c500f82512b58e7",
    "shared/data/quran/tanasubTrees.json": "790b9d27031596065ff1667723f5f7e19100b1a17b0310a0edefc0136ab4c15e",
-   "shared/data/quran/twinVerdicts.json": "d006d2637265d2e50d9140921b2842715ef37995b5a2a7bb64cbeda771253eff"
+   "shared/data/quran/twinVerdicts.json": "0542b810c59c24880ff6161d6ab92f146d3c0745b10c946c55f894ad4655ecb2"
   }
  },
  "quran:gharib": {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Tap } from '@/ui/Tap';
 import { BlurView } from 'expo-blur';
@@ -9,7 +9,8 @@ import { ChevronRight, LayoutGrid, LibraryBig, Settings, CircleHelp, Feather } f
 import { SearchField, SearchOpener } from '@/ui/Field';
 import IconButton from '@/ui/IconButton';
 import Logo from './Logo';
-import { usePalette } from '@/lib/theme';
+import { ForcePalette, ON_PICTURE, usePalette } from '@/lib/theme';
+import { BarOnPicture } from '@/ui/barOnPicture';
 import { useCompact } from '@/lib/chrome';
 import { usePathname, useSegments } from 'expo-router';
 import { useRun } from '@/lib/soloStore';
@@ -41,6 +42,8 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
   help?: () => void;
 }) {
   const palette = usePalette();
+  const onPicture = useContext(BarOnPicture) && !floating;
+  const tones = onPicture ? { ...palette, ink: ON_PICTURE.ink, muted: ON_PICTURE.ink } : palette;
   const withSettings = !!onSettings;
   const segments: readonly string[] = useSegments();
   const [tab] = useState(() => segments[1]);
@@ -59,13 +62,14 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
   return (
     <Animated.View {...hiddenProps(putAway, 'box-none')} style={[pinned ? { height: insets.top + HEIGHT } : [StyleSheet.absoluteFill, { bottom: undefined, height: insets.top + HEIGHT, zIndex: 2 }], bar.content]}>
       <Animated.View {...hiddenProps(folded)} style={[floating ? { position: 'absolute', top: insets.top + FLOAT_DROP, left: 12, right: 12, height: HEIGHT, borderRadius: HEIGHT / 2, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge } : { position: 'absolute', top: insets.top, left: 0, right: 0, height: HEIGHT }, row.content]}>
-      {glass}
+      {!onPicture && glass}
+      <ForcePalette value={tones}>
       <View style={{ height: HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }}>
         {withSettings && <Tap onPress={() => goTo('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
           <Logo size={34} />
         </Tap>}
         {back && <Tap onPress={back} accessibilityRole="button" accessibilityLabel="رجوع" hitSlop={10} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
-          <ChevronRight size={28} color={palette.ink} />
+          <ChevronRight size={28} color={tones.ink} />
         </Tap>}
         {!back && hub && <IconButton Icon={LayoutGrid} name="الأدوات" label="أدوات القرآن" tone="ink" onPress={toHub} />}
         {!back && shelf && <IconButton Icon={LibraryBig} name="المكتبة" label="المكتبة" tone="ink" onPress={toShelf} />}
@@ -73,11 +77,11 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
         {center && <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: 0, left: side, right: side, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>{children}</View>}
         <View pointerEvents="box-none" style={[{ flexGrow: middle ? 0 : 1, flexShrink: 0, minWidth: 0, flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', gap: 4 },
           search ? { flexGrow: 1, flexShrink: 1, flexBasis: 0 } : null]}>
-          {search && <View style={{ flex: 1, minWidth: 0, maxWidth: TOP_BAR_SEARCH_MAX }}>
+          {search && <ForcePalette value={palette}><View style={{ flex: 1, minWidth: 0, maxWidth: TOP_BAR_SEARCH_MAX }}>
             {typeof search === 'function'
               ? <SearchOpener palette={palette} label="البحث" hint="ابحث في كل شيء" onPress={search} />
               : <SearchField {...search} palette={palette} style={floating ? { height: 40, borderWidth: 0, backgroundColor: 'transparent' } : { height: 40 }} />}
-          </View>}
+          </View></ForcePalette>}
           {center ? null : children}
         </View>
         {end}
@@ -86,8 +90,9 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
         {withSettings && <IconButton name="الإعدادات" Icon={Settings} label="الإعدادات" onPress={onSettings} />}
       </View>
       {below && <View pointerEvents="box-none" style={{ position: 'absolute', top: HEIGHT + 8, left: 0, right: 0, alignItems: 'center' }}>{below}</View>}
+      </ForcePalette>
       </Animated.View>
-      {!floating && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top }}>{glass}</View>}
+      {!floating && !onPicture && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top }}>{glass}</View>}
     </Animated.View>
   );
 }
