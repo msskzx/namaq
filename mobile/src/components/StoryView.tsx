@@ -13,12 +13,12 @@ import { People } from '@/components/battles/BattleParts';
 import PostHead from '@/ui/PostHead';
 import { Layers } from 'lucide-react-native';
 import { Report, ReportScene, reportSource, StoryAyat, StoryAyatOthers, StoryShare } from '@/components/stories/StoryParts';
-import Tabs from '@/ui/Tabs';
 import { drawnReport, reportHadith, reportLines, reportSlots, speakerChip } from '@shared/stories/story';
 import OpenButton from '@/ui/OpenButton';
 import { SahihBab } from '@/components/Sahih';
 import { sahihIndex } from '@/lib/sahih';
-import { STORY_MODES, type StoryMode } from '@shared/hadith';
+import type { StoryMode } from '@shared/hadith';
+import HadithModes from '@/components/HadithModes';
 import HadithStudio from '@/components/HadithStudio';
 import { StoryHero } from '@/components/Hero';
 import PictureTitle from '@/components/stories/PictureTitle';
@@ -26,12 +26,13 @@ import PictureTitle from '@/components/stories/PictureTitle';
 const PICTURE_SHAPE = 2.1;
 const ONE_LINE_TITLE = 22;
 
-export function StoryView({ story, palette, textOnly }: { story: AppStory; palette: Palette; textOnly?: boolean }) {
+export function StoryView({ story, palette, textOnly, toTop }: { story: AppStory; palette: Palette; textOnly?: boolean; toTop?: () => void }) {
   const [main, ...rest] = story.reports;
   const placeRefs = story.place ? story.place.refs.map(citeSource) : [];
   const place = sourcesOf(uniqueSources(placeRefs));
   const drawn = !textOnly && !!main && drawnReport(main);
   const [mode, setMode] = useState<StoryMode>('drawing');
+  const toMode = (to: StoryMode) => { setMode(to); toTop?.(); };
   const lines = drawn ? reportLines(main) : [];
   const slots = reportSlots(lines, palette.slots.length);
   const colour = (speaker: string) => palette.slots[slots.get(speaker) ?? 0];
@@ -46,7 +47,7 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
   const press = opens && !studio ? { onPress: () => openSahih(hadith.book, hadith.n), accessibilityHint: `يفتح ${main.cite}` } : {};
   const saves = { kind: 'sira', item: story.slug, text: story.name } as const;
   const card = main && (drawn ? (
-    <CardWithRow {...press} palette={palette} pad={16} gap={0} uncapped={opens ? undefined : 'home'} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, drawing, placeRefs)} row={<><PassageSave saves={saves} /><StoryShare story={story} report={main} palette={palette} /></>}>
+    <CardWithRow {...press} palette={palette} pad={16} gap={0} uncapped={opens ? undefined : 'home'} lead={opens ? <HadithOpen report={main} /> : undefined} source={reportSource(main, drawing, placeRefs)} row={<>{studio ? null : <><HadithModes mode={mode} onMode={toMode} /><View style={{ flex: 1 }} /></>}<PassageSave saves={saves} /><StoryShare story={story} report={main} palette={palette} /></>}>
       {studio ? <HadithStudio told={main} title={story.name} source={main.cite} palette={palette} /> : drawing ? <ReportScene report={main} slots={slots} palette={palette} selectable={!opens} /> : <Report report={main} palette={palette} plain selectable={!opens} />}
     </CardWithRow>
   ) : (
@@ -65,7 +66,7 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
       </View>
     )}
     {!textOnly ? <StoryHero slug={story.slug} palette={palette} /> : null}
-    {drawn ? <Tabs label="طريقة العرض" options={STORY_MODES} value={mode} onChange={setMode} palette={palette} fill /> : null}
+    {drawn ? <HadithModes mode={mode} onMode={setMode} /> : null}
     {card}
     {people || story.place || hadith ? (
       <View style={{ gap: 6 }}>

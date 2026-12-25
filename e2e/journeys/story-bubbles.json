@@ -1,7 +1,7 @@
 {"steps": [
   ["open","/story?slug=islam-of-dimad"],
   ["tap","النص"],
-  ["tap","الرسم"],
+  ["tap","حوار"],
   ["swipe","up"],
   ["swipe","up"],
   ["swipe","up"]
