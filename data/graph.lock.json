@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "f71bba884409649035bd058dad7b6f91fa5e3acc2f985b8835ae5aafc1d20330",
+    "dependenciesHash": "8ff228c07f46be588da2e0bfafd41d0adf3beaeee65200237d8c310d0c814268",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -12,6 +12,9 @@
       "quran-api-ara-quransoosi": "38a2da3d73e4865f1c8e0fce963bee0fb96d0e8ddb5f0f582f8edacfc2d651be",
       "quran-api-ara-quranwarsh": "bce3bd2ec734e17699ae0ee72e96510103fc5bf640da6f746006719e30b0cf65",
       "quran-qcf4-1.1.0": "59ebe0b551f4948d4143970d88abd1dc05339a766ce76ea669455196efdd1207",
+      "quran-tajweed-marks": "f9a943e90e173dc26883486d0e5d8d751832861cd7bc88dfd6acc00911ba2779",
+      "quran-tajweed-rules": "7ff1f37c3e1f75cc23a93792c4f8d4ea0892aa70873cebb22ddedf1960009f15",
+      "quran-tajweed-text": "10b8aaefbbfe743f9886b3c46c88ab34f11de37de49bc7ca94d0cd1a87bdf84e",
       "quranpedia-qiraat": "66045670ed5cf8f9cef4bb4bf8c6a1fa98fa71c8a6b280e15b6332ef7816c3d2",
       "quranpedia-tafsir-book-3": "75dea6d514ed67ec94f5b340d6440fe1211afbabfd18e0aae5a6d940ef1f3465",
       "turath-1198": "331ddfdee4d24036809d44df943fdce98d048ef99232fd2b8bbd2add954df88c",
@@ -77,7 +80,7 @@
       "scripts/graph/extraction": "5427fc62aea181764b7c2cab7d7a2ab3804ee504e77258548a724ed4f51a2dc7",
       "scripts/graph/resolution": "e7a0f66bdf10d987b4fa13bc4e9680b78ba970473cb608cf48433f35d5c6b914",
       "scripts/graph/writers": "b35fbcefc356785056f7098ace35dc1b664cd8295e53ed0de395b4e35337665e",
-      "scripts/app": "aded64bc37652d4391ddd453d04e095f41078a986f2ce0d225121847706053ee",
+      "scripts/app": "73ba862f7df2753737b873d9b4e03e3c8bd83d3bf6f7bbff9070ad206233c0cb",
       "src/lib/model": "fdac11d83d53ecba6d5af5aa105b7d6c99af2e49205eb3917ecc516ab3ad7e2f",
       "src/lib/knowledge": "9f036cabe0b07f69c9d2697c183bfae6e29a45fa89df6ba2694831432e5427b9"
     }
@@ -87,9 +90,9 @@
     "policy": "preview",
     "selection": "dc2accc44cdf2f8c0b1468b05cad9ff53e9fd2f1076be8e3b923d6746937d8b9",
     "content": {
-      "schema": "dd191a35a8d2f34f414a61b9e48ab7a152f1cf87785be85288f04131a2412fb8",
+      "schema": "e81bdc969fa95052200ff771b4d4a6138d8cd97dd5aeb2510e706f22aa437b1e",
       "tables": {
-        "app_ayah": "a1bd353eb253ad196ec6ef879a97579d711d812d2f3643eded4baa65cfb8ffff",
+        "app_ayah": "9aa8ffc9d48d6e291152b0730c1ed657a3931f4b1c632f5bd1df7ab13789d698",
         "app_biography": "c879ae63662287823474458e2e320f010636d47b2518e0acd8c60ad31848f3d8",
         "app_citation": "ebd32bff2102c08dc53e1c233152c6d2a6ce4f20db1b7fdfb17409330235ca46",
         "ayah": "76bf4c4ae2f7e6fd16304c42903ad5e022afa455a9f7a4ded7c7ec202b4382dc",

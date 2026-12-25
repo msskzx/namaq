@@ -1,3 +1,5 @@
+import { HIZB } from './quranText/ayahWords';
+
 // see docs/data-pipelines.md
 export type ReaderItem = { surah: number } | { line: (string | number)[]; short?: boolean };
 
@@ -64,6 +66,15 @@ export function pageGroups(items: (ReaderItem | MushafItem)[], top?: number): (W
   return lines;
 }
 
+
+export function wordPlaces(lines: readonly (WordGroup[] | null)[]): Map<WordGroup, number> {
+  const next: Record<string, number> = {};
+  return new Map(lines.flatMap(line => (line ?? []).filter(({ word }) => word && word !== HIZB).map(group => {
+    const key = `${group.surah}:${group.ayah}`;
+    next[key] = (next[key] ?? -1) + 1;
+    return [group, next[key]] as const;
+  })));
+}
 
 const pageAyat = new WeakMap<MushafItem[], Map<number | undefined, Map<string, string[]>>>();
 
