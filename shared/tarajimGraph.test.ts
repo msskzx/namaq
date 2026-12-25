@@ -20,12 +20,12 @@ describe('peopleGraph', () => {
 describe('المؤاخاة and الرضاعة', () => {
   const bonds = (slug: string, kind: string) => bondGroups(graph, slug).find((group) => group.kind === kind)?.ties ?? [];
 
-  it('show on both pages, and a doubted pairing keeps the words of al-Dhahabi that doubt it', () => {
+  it('show on both pages, and a doubted pairing keeps the words of al-Dhahabi that doubt it under his own name', () => {
     expect(bonds('abdur-rahman-ibn-awf', 'pact').map((tie) => tie.to)).toEqual(['saad-ibn-al-rabi', 'uthman-ibn-affan']);
     expect(bonds('saad-ibn-al-rabi', 'pact').map((tie) => tie.to)).toEqual(['abdur-rahman-ibn-awf']);
     const [doubted] = bonds('uthman-ibn-affan', 'pact');
-    expect(doubted.link).toMatchObject({ disputed: true, by: expect.arrayContaining(['الذهبي']) });
-    expect(doubted.link.text).toContain('لِيْنٌ');
+    expect(doubted.link).toMatchObject({ disputed: true, by: ['أنس'], answer: { by: ['الذهبي'] } });
+    expect(doubted.link.answer!.text).toContain('لِيْنٌ');
     expect(bonds('prophet-muhammad', 'milk').map((tie) => tie.to)).toContain('hamzah-ibn-abd-al-muttalib');
   });
 

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "94ab39ab5ccddec3af63b059a81d2ca309160b313901984c0dd97a96b111d428",
+    "dependenciesHash": "4449728b7abe162a2a7c4a2f8b08ff8c49a6d93b42348bb2b5435166eb46b3f5",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -76,8 +76,8 @@
       "scripts/graph/extraction": "5427fc62aea181764b7c2cab7d7a2ab3804ee504e77258548a724ed4f51a2dc7",
       "scripts/graph/resolution": "e7a0f66bdf10d987b4fa13bc4e9680b78ba970473cb608cf48433f35d5c6b914",
       "scripts/graph/writers": "b35fbcefc356785056f7098ace35dc1b664cd8295e53ed0de395b4e35337665e",
-      "scripts/app": "33e3702e13aec0601bb667d3d2563feb149f47a548b86fb11ed487c276ced4c9",
-      "src/lib/model": "b4a30e1aa99b5daa744cc6d28d9eb3416f3f894e1ea60069d8483515fbf461db",
+      "scripts/app": "c8887b89b4ed74fb9a70e408a8605adc329d49d24ea10668a4c0919804885360",
+      "src/lib/model": "2d81d622dce366121b62638312a1386b920c31819cfd0f70842df8295c57c84f",
       "src/lib/knowledge": "21c894f54a4770cacff8a52d2b47a297e335c8546b5e042ecb79f1eb88b11472"
     }
   },
@@ -90,7 +90,7 @@
       "tables": {
         "app_ayah": "a1bd353eb253ad196ec6ef879a97579d711d812d2f3643eded4baa65cfb8ffff",
         "app_biography": "e600529a01bf81ad62c89bfd2d4184efbb838afb7193c2574e3f119c630f76f1",
-        "app_citation": "bee6b07bdaf78820b1710bda0bde8b6c12bf7deb2f969b55b220c6fe96a108f9",
+        "app_citation": "6e12a6a7c9e4ad0ae1f55b37a7404e926949a2b08a9c1d64aedc930e0f0932cc",
         "ayah": "76bf4c4ae2f7e6fd16304c42903ad5e022afa455a9f7a4ded7c7ec202b4382dc",
         "citation": "e1fabe7f0ae22c74af18eeb59be9da9e9f47c0bc559e0168de5ae4d56c12abac",
         "dictionary_entry": "a49509356a7442e7f4f1fe0c9f0a07872907136dfc9bc1b532c58e153721a93f",
