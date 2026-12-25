@@ -17,13 +17,15 @@ type Props = {
   grow?: boolean;
   pill?: boolean;
   tone?: 'green';
+  iconFirst?: boolean;
 };
 
-export default function Button({ label, Icon, onPress, variant = 'outline', active, disabled, accessibilityLabel, big, grow, pill = false, tone }: Props) {
+export default function Button({ label, Icon, onPress, variant = 'outline', active, disabled, accessibilityLabel, big, grow, pill = false, tone, iconFirst = false }: Props) {
   const palette = usePalette();
   const green = tone === 'green';
   const filled = !disabled && (variant === 'primary' || (active && !green));
   const color = filled ? palette.onAccent : disabled ? palette.muted : green ? palette.green : palette.ink;
+  const icon = Icon && <Icon size={big ? 22 : 20} color={color} />;
   return (
     <Tap onPress={onPress} disabled={disabled || !onPress} accessibilityRole={onPress ? 'button' : 'text'} accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={onPress ? { disabled, selected: active } : undefined} hitSlop={6}
@@ -34,8 +36,9 @@ export default function Button({ label, Icon, onPress, variant = 'outline', acti
         borderWidth: variant === 'plain' ? 0 : 1, borderColor: filled ? palette[FILL_EDGE] : green && active ? palette.green : palette.rule,
         opacity: disabled ? 0.6 : pressed ? 0.7 : 1,
       })}>
+      {iconFirst && icon}
       {label ? <Text style={{ color, fontSize: big ? 18 : 16, fontWeight: variant === 'primary' ? '600' : '400' }}>{label}</Text> : null}
-      {Icon && <Icon size={big ? 22 : 20} color={color} />}
+      {!iconFirst && icon}
     </Tap>
   );
 }

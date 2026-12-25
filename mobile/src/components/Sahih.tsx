@@ -57,24 +57,19 @@ export function SahihWords({ chain, words, touching = false, palette, big, selec
   );
 }
 
+const BUTTON_SIDE = 14;
+
 export function SahihBab({ book, n, palette }: { book: SahihIndex; n: number; palette: Palette }) {
   const place = placeOf(book, n);
   const bab = place?.bab?.title ? place.bab : undefined;
   const linked = useLinked();
   const where = place && `${place.kitab.title}${bab ? ` › ${bab.title}` : ''}`;
-  return <>
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8 }}>
     {place && (linked
-      ? <View style={{ flexDirection: 'row' }}><Button variant="plain" label={where!} onPress={() => (bab ? openBab(book.slug, place.kitab.n, place.kitab.babs.indexOf(bab)) : openKitab(book.slug, place.kitab.n))} /></View>
+      ? <View style={{ flexDirection: 'row', flexShrink: 1, marginRight: -BUTTON_SIDE }}><Button variant="plain" label={where!} onPress={() => (bab ? openBab(book.slug, place.kitab.n, place.kitab.babs.indexOf(bab)) : openKitab(book.slug, place.kitab.n))} /></View>
       : <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{where}</Text>)}
-    {book.headingsBy === 'nawawi' && bab && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right', marginTop: -10 }}>تبويب النووي</Text>}
-  </>;
-}
-
-export function SahihHead({ book, n, also = [], palette }: { book: SahihIndex; n: number; also?: number[]; palette: Palette }) {
-  return <>
-    <SahihBab book={book} n={n} palette={palette} />
-    <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{`${book.title} ${[n, ...also].map(each => num(each)).join(' - ')}`}</Text>
-  </>;
+    {book.headingsBy === 'nawawi' && bab && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>تبويب النووي</Text>}
+  </View>;
 }
 
 export function SahihHadithView({ book, hadith, palette, onOpen, hint, drawn }: { book: SahihIndex; hadith: SahihHadith; palette: Palette; onOpen?: () => void; hint?: string; drawn?: { route: number; node: ReactNode } }) {
@@ -112,25 +107,17 @@ export function SahihShape({ book, note = true, onOpenBook, onOpenKitab, palette
   const [picked, setPicked] = useState<number | null>(null);
   const last = lastOpened(book.slug);
   const lastKitab = last ? book.kitabs.findIndex(kitab => last >= kitab.from && last <= kitab.to) : -1;
-  const head = (
-    <View style={{ flex: 1, gap: 2 }}>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, textAlign: 'right' }}>{book.title}</Text>
-      <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${book.author} (ت ${num(book.died)}هـ)`}</Text>
-    </View>
-  );
   const name = (i: number) => {
     const kitab = book.kitabs[i];
     return `${kitab.title}${kitab.from ? `، ${num(kitab.from)}–${num(kitab.to)}` : ''}`;
   };
   return (
     <View style={{ gap: 12 }}>
-      {onOpenBook ? <PictureLink Icon={ScrollText} art={book.slug} title={book.title} sub={`${book.author} (ت\u00a0${num(book.died)}هـ)`} onPress={onOpenBook} palette={palette} /> : head}
-      <View style={{ marginHorizontal: onOpenBook ? 0 : -14 }}>
-        <FactCells palette={palette} cells={[
-          { key: 'kitabs', label: 'كتبه', readings: [{ value: num(book.kitabs.length) }] },
-          { key: 'hadith', label: 'أحاديثه', readings: [{ value: num(book.kitabs[book.kitabs.length - 1].to) }] },
-        ]} />
-      </View>
+      {onOpenBook && <PictureLink Icon={ScrollText} art={book.slug} title={book.title} sub={`${book.author} (ت\u00a0${num(book.died)}هـ)`} onPress={onOpenBook} palette={palette} />}
+      <FactCells palette={palette} cells={[
+        { key: 'kitabs', label: 'كتبه', readings: [{ value: num(book.kitabs.length) }] },
+        { key: 'hadith', label: 'أحاديثه', readings: [{ value: num(book.kitabs[book.kitabs.length - 1].to) }] },
+      ]} />
       <View style={{ marginTop: 22 }}>
         <BarStrip counts={book.kitabs.map(sizeOf)} picked={picked} onPick={setPicked} height={64} holdScroll={false}
           mark={lastKitab >= 0 ? lastKitab : undefined} name={name} label={`كتب ${book.title}، المس واسحب`}

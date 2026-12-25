@@ -3,44 +3,51 @@ import { Animated, FlatList, ScrollView, View, type NativeScrollEvent, type Nati
 import { useIsFocused } from 'expo-router';
 import TabHint from '@/components/TabHint';
 import TopBar from '@/ui/TopBar';
-import UnderBar, { useStuckLine, useUnderBarSpace } from '@/ui/UnderBar';
-import { PlaceSheet, UTILITY_VIEWS, UtilityPage, UtilityPicker } from '@/components/Utilities';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
+import { useStuckLine } from '@/ui/UnderBar';
+import { PlaceSheet, UTILITY_ART, UTILITY_VIEWS, UtilityHead, UtilityPage, UtilityPicker } from '@/components/Utilities';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
-import { appScroll, setCompact, useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, setCompact } from '@/lib/chrome';
 import { utilityView, type UtilityView } from '@/lib/settings';
-import { usePalette, type Palette } from '@/lib/theme';
+import { ForcePalette, onPicture, usePalette, type Palette } from '@/lib/theme';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
 type Scroller = ComponentRef<typeof ScrollView>;
 
-function Page({ view, width, height, palette, on, current, top, bottom, onPlace, scrollers, query }: { view: UtilityView; width: number; height: number; palette: Palette; on: boolean; current: boolean; top: number; bottom: number; onPlace: () => void; scrollers: Map<UtilityView, Scroller>; query: string }) {
-  const shrink = useShrinkOnScroll();
+function Page({ view, width, height, palette, on, current, onScroll, progress, bottom, onPlace, scrollers, query }: { onScroll: ReturnType<ReturnType<typeof usePicturePage>['scrollOf']>; progress: Animated.Value; view: UtilityView; width: number; height: number; palette: Palette; on: boolean; current: boolean; bottom: number; onPlace: () => void; scrollers: Map<UtilityView, Scroller>; query: string }) {
   const line = useStuckLine();
+  const [bodyY, setBodyY] = useState(0);
   const [reach, setReach] = useState(height);
   useOnChange([height], () => setReach(seen => Math.max(seen, height)));
   const scrolled = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    shrink(event);
+    onScroll(event);
     const bottom = Math.ceil((event.nativeEvent.contentOffset.y + height) / 50) * 50;
     setReach(seen => (bottom > seen ? bottom : seen));
   };
   return (
-    <ScrollView ref={node => { if (node) scrollers.set(view, node); else scrollers.delete(view); }} onScroll={scrolled} scrollEventThrottle={16}
-      importantForAccessibility={current ? 'auto' : 'no-hide-descendants'} accessibilityElementsHidden={!current}
-      style={{ width, height, direction: 'rtl' }} contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom }}>
-      <UtilityPage view={view} palette={palette} on={on} onPlace={onPlace} reach={reach} query={query} scrollTo={y => appScroll(() => scrollers.get(view)?.scrollTo({ y: Math.max(0, y + top - line), animated: view === 'tools' }), view === 'tools')} />
-    </ScrollView>
+    <ForcePalette value={palette}>
+      <ScrollView ref={node => { if (node) scrollers.set(view, node); else scrollers.delete(view); }} onScroll={scrolled} scrollEventThrottle={16}
+        importantForAccessibility={current ? 'auto' : 'no-hide-descendants'} accessibilityElementsHidden={!current} aria-hidden={!current}
+        style={{ width, height, direction: 'rtl', backgroundColor: palette.paper }} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 16 }}>
+        <UtilityHead view={view} query={query} palette={palette} />
+        <View style={{ alignItems: 'center' }}><UtilityPicker palette={palette} progress={progress} /></View>
+        <View onLayout={event => setBodyY(event.nativeEvent.layout.y)}>
+          <UtilityPage view={view} palette={palette} on={on} onPlace={onPlace} reach={reach - bodyY} query={query} scrollTo={bodyY ? y => appScroll(() => scrollers.get(view)?.scrollTo({ y: Math.max(0, y + bodyY - line), animated: view === 'tools' }), view === 'tools') : undefined} />
+        </View>
+      </ScrollView>
+    </ForcePalette>
   );
 }
 
 export default function UtilitiesTab() {
-  const palette = usePalette();
+  const plain = usePalette();
   const bottom = useTabBarSpace();
-  const [topSpace, setUnder] = useUnderBarSpace();
   const focused = useIsFocused();
   const [view, setView] = utilityView.use();
   const index = Math.max(0, UTILITY_VIEWS.indexOf(view));
+  const { palette, scrollOf, atHead } = usePicturePage(UTILITY_ART[UTILITY_VIEWS[index]], view);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [picking, setPicking] = useState(false);
   const [query, setQuery] = useState('');
@@ -75,13 +82,10 @@ export default function UtilitiesTab() {
     web.scrolled(event);
   }, [web, width, progress]);
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       {view === 'adhkar'
         ? <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأذكار', label: 'ابحث في الأذكار' }} />
         : <TopBar back={back} />}
-      <UnderBar onHeight={setUnder} style={{ alignItems: 'center', paddingTop: 8 }}>
-        <UtilityPicker palette={palette} progress={progress} />
-      </UnderBar>
       <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => {
         const layout = event.nativeEvent.layout;
         if (layout.width === width && layout.height !== height) resized.current = true;
@@ -90,12 +94,12 @@ export default function UtilitiesTab() {
         {width > 0 && (
           <FlatList ref={list} data={UTILITY_VIEWS} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false}
             keyExtractor={id => id} initialScrollIndex={index} getItemLayout={(_, at) => ({ length: width, offset: width * at, index: at })}
-            extraData={{ palette, focused, view, topSpace, bottom, query }} onMomentumScrollEnd={settle} onScroll={scrolled} onTouchMove={() => { resized.current = false; }} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
-            renderItem={({ item }) => <Page view={item} width={width} height={height} palette={palette} on={focused && item === view} current={item === view} top={topSpace} bottom={bottom} onPlace={pick} scrollers={scrollers} query={query} />} />
+            extraData={{ plain, focused, view, bottom, query }} onMomentumScrollEnd={settle} onScroll={scrolled} onTouchMove={() => { resized.current = false; }} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
+            renderItem={({ item }) => <Page view={item} width={width} height={height} palette={onPicture(plain, UTILITY_ART[item])} onScroll={scrollOf(item)} progress={progress} on={focused && item === view} current={item === view} bottom={bottom} onPlace={pick} scrollers={scrollers} query={query} />} />
         )}
       </View>
       <PlaceSheet open={picking} onClose={() => setPicking(false)} palette={palette} />
       <TabHint id="utilities" palette={palette} />
-    </View>
+    </PicturePage>
   );
 }
