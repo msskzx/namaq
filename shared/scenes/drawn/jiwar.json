@@ -1,0 +1,294 @@
+{
+ "id": "jiwar",
+ "title": "أبو بكر وابن الدغنة",
+ "book": "bukhari",
+ "hadith": 3905,
+ "whole": false,
+ "pages": [
+  {
+   "words": [
+    0,
+    24
+   ],
+   "isnad": true,
+   "start": 2.5,
+   "stop": 8.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    24,
+    46
+   ],
+   "isnad": false,
+   "start": 8.5,
+   "stop": 14.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    46,
+    66
+   ],
+   "isnad": false,
+   "start": 14.7,
+   "stop": 20.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    66,
+    84
+   ],
+   "isnad": false,
+   "start": 20.5,
+   "stop": 26.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    84,
+    109
+   ],
+   "isnad": false,
+   "start": 26.7,
+   "stop": 32.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    109,
+    121
+   ],
+   "isnad": false,
+   "start": 32.7,
+   "stop": 38.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    121,
+    152
+   ],
+   "isnad": false,
+   "start": 38.5,
+   "stop": 44.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    152,
+    173
+   ],
+   "isnad": false,
+   "start": 44.7,
+   "stop": 50.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    173,
+    185
+   ],
+   "isnad": false,
+   "start": 50.5,
+   "stop": 56.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    185,
+    207
+   ],
+   "isnad": false,
+   "start": 56.5,
+   "stop": 62.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    207,
+    230
+   ],
+   "isnad": false,
+   "start": 62.7,
+   "stop": 68.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    230,
+    247
+   ],
+   "isnad": false,
+   "start": 68.5,
+   "stop": 74.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    247,
+    266
+   ],
+   "isnad": false,
+   "start": 74.7,
+   "stop": 80.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    266,
+    285
+   ],
+   "isnad": false,
+   "start": 80.5,
+   "stop": 86.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    285,
+    307
+   ],
+   "isnad": false,
+   "start": 86.5,
+   "stop": 92.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    307,
+    317
+   ],
+   "isnad": false,
+   "start": 92.5,
+   "stop": 98.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    317,
+    342
+   ],
+   "isnad": false,
+   "start": 98.7,
+   "stop": 104.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    342,
+    354
+   ],
+   "isnad": false,
+   "start": 104.5,
+   "stop": 110.1,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "words": [
+    354,
+    366
+   ],
+   "isnad": false,
+   "start": 110.7,
+   "stop": 118.5,
+   "darkInk": false,
+   "veil": [
+    6,
+    7,
+    10
+   ]
+  }
+ ]
+}
