@@ -5578,7 +5578,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -5591,7 +5591,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -5604,7 +5604,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -5617,7 +5617,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -5630,7 +5630,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -5643,7 +5643,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 145,
+  "line": 147,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح الآية في المصحف",
@@ -5656,7 +5656,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 163,
+  "line": 165,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -5851,7 +5851,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/missed.tsx",
-  "line": 23,
+  "line": 20,
   "owner": "MissedScreen",
   "key": "back",
   "label": null,
@@ -5864,7 +5864,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/index.tsx",
-  "line": 35,
+  "line": 32,
   "owner": "PartyStart",
   "key": "start",
   "label": "ابدأ",
@@ -5877,7 +5877,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/index.tsx",
-  "line": 44,
+  "line": 41,
   "owner": "PartyStart",
   "key": "join",
   "label": "انضم",
@@ -5916,7 +5916,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 70,
+  "line": 67,
   "owner": "SoloSetup",
   "key": "start",
   "label": null,
@@ -5929,7 +5929,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 87,
+  "line": 84,
   "owner": "SoloSetup",
   "key": "onPress",
   "label": "أكمله",
@@ -5942,7 +5942,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 67,
+  "line": 64,
   "owner": "QuizzesScreen",
   "key": "back",
   "label": null,
@@ -5955,7 +5955,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 74,
+  "line": 71,
   "owner": "QuizzesScreen",
   "key": "onPick",
   "label": null,
@@ -5968,7 +5968,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 81,
+  "line": 78,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار فردي",
@@ -5981,7 +5981,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 82,
+  "line": 79,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار جماعي",
@@ -5994,7 +5994,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 83,
+  "line": 80,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": null,

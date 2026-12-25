@@ -5,10 +5,10 @@ import { router } from 'expo-router';
 import { pushPage } from '@/lib/ways';
 import { ArrowLeft, Play } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import PageTitle from '@/ui/PageTitle';
+import TopBar from '@/ui/TopBar';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
 import QuizExplainer from '@/components/QuizExplainer';
@@ -23,16 +23,13 @@ import { memorizedQuestions, readMemorized, withMemorizedScope } from '@shared/m
 import { availability, cleanSolo, SOLO_KINDS, startSolo, type SoloSettings } from '@/lib/quiz';
 import { PAGE_TOPICS, QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { readSettings, setRun, useRun, writeSettings } from '@/lib/soloStore';
-import { usePalette } from '@/lib/theme';
 import Card from '@/ui/Card';
 import { useReplaceQuiz } from '@/lib/hooks/useReplaceQuiz';
 import { useLater } from '@/lib/hooks/useLater';
 
 export default function SoloSetup() {
-  const palette = usePalette();
-  const onScroll = useShrinkOnScroll();
+  const { palette, onScroll, atHead } = usePicturePage('solo');
   const bottom = useTabBarSpace();
-  const topSpace = useTopBarSpace();
   const [settings, setSettings] = useState<SoloSettings>(() => {
     const saved = readSettings();
     const memorized = readMemorized();
@@ -74,10 +71,10 @@ export default function SoloSetup() {
   const resumable = unfinished && !unfinished.submitted && unfinished.questions.length > 0 ? unfinished : null;
 
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={() => router.back()} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, gap: 14, paddingBottom: bottom }} keyboardShouldPersistTaps="handled">
-        <PageTitle text="اختبار فردي" />
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 14, paddingBottom: bottom }} keyboardShouldPersistTaps="handled">
+        <PageHead art="solo" title="اختبار فردي" palette={palette} />
         {resumable && (
           <Card palette={palette} outline={palette.accent} gap={10}>
             <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>
@@ -125,7 +122,7 @@ export default function SoloSetup() {
         </Section>}
       </ScrollView>
       {replacing.prompt}
-    </View>
+    </PicturePage>
   );
 }
 

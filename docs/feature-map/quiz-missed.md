@@ -88,7 +88,7 @@ flowchart RL
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
 | `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:24](../../mobile/src/components/tarajim/NameChips.tsx#L24) |
 | `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:34](../../mobile/src/components/tarajim/PersonCards.tsx#L34) |
-| `MissedScreen` | (back) | [الاختبارات](quizzes.md) | [screens/quiz/missed.tsx:23](../../mobile/src/screens/quiz/missed.tsx#L23) |
+| `MissedScreen` | (back) | [الاختبارات](quizzes.md) | [screens/quiz/missed.tsx:20](../../mobile/src/screens/quiz/missed.tsx#L20) |
 
 ## Sheets
 
