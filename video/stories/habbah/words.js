@@ -1,8 +1,8 @@
 /** The words follow the recitation, and each explained word has its meaning under it on the same page. */
 const DIM = 0.32;
 const titleOnly = text;
-/** Film seconds at which each meaning comes in, page by page. */
-const MEANING_AT = { 0: [3.1], 3: [30.9, 32.8] };
+/** Seconds into the recitation at which each meaning comes in, page by page. */
+const MEANING_AT = { 0: [0.9], 3: [28.7, 30.6] };
 
 const wrapped = (words, font, first, least = LEFT) => {
   X.font = font;
@@ -50,7 +50,7 @@ function layPage(page, i) {
     X.font = '54px Hf';
     const from = RIGHT - marks - X.measureText(phrase).width - 16,
       lines = balanced(meaning.split(' '), '50px Am', from),
-      item = { phrase, lines, from, y: y + 84, at: MEANING_AT[i][n], span: spanOf(page.w.map(({ k }) => k), phrase) };
+      item = { phrase, lines, from, y: y + 84, at: VOICE_AT + MEANING_AT[i][n], span: spanOf(page.w.map(({ k }) => k), phrase) };
     y = item.y + (lines.length - 1) * 80 + 14;
     return item;
   });

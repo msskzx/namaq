@@ -6,7 +6,7 @@ import wave
 
 import numpy as np
 
-VOICE_AT, RATE = 2.2, 48000
+VOICE_AT, RATE = 1.2, 48000
 here = os.path.dirname(os.path.abspath(__file__))
 voice = subprocess.run(
     ["ffmpeg", "-v", "error", "-i", os.path.join(here, "voice.m4a"), "-af", "highpass=f=70,loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.05,afade=t=out:st=32.8:d=0.35", "-ac", "2", "-ar", str(RATE), "-f", "f32le", "-"],

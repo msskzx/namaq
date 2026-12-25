@@ -7,9 +7,9 @@ const SPOKEN = [
 ];
 /** He stops after the second page and recites it again, so its words dim and light up once more. */
 const AGAIN = { page: 1, from: 12.4, words: [13.25, 14.04, 14.8, 16.28, 16.86] };
-const VOICE_AT = 2.2,
+const VOICE_AT = 1.2,
   RECITED = VOICE_AT + 33.1,
-  PAGE_TURNS = [2.2, 8.95, 20.05, 24.7],
+  PAGE_TURNS = [0, 6.75, 17.85, 22.5].map((at) => VOICE_AT + at),
   END = RECITED + 2.2;
 const page = (d, s) => ({ d, s, f: 'Hf' });
 const STORY = {
@@ -18,11 +18,11 @@ const STORY = {
   ref: 'سورة البقرة، الآية ٢٦١',
   book: 'تيسير الكريم الرحمن للسعدي',
   silent: 1,
-  cover: 2.2,
+  cover: VOICE_AT,
   fps: 30,
   flat: 1,
   colors: { ink: '#fff3d6', gold: '#ffcf7a' },
-  pages: { 0: page(PAGE_TURNS[1] - 2.2, 92), 1: page(PAGE_TURNS[2] - PAGE_TURNS[1], 96), 2: page(PAGE_TURNS[3] - PAGE_TURNS[2], 96), 3: page(END - PAGE_TURNS[3], 92) },
+  pages: { 0: page(PAGE_TURNS[1] - VOICE_AT, 92), 1: page(PAGE_TURNS[2] - PAGE_TURNS[1], 96), 2: page(PAGE_TURNS[3] - PAGE_TURNS[2], 96), 3: page(END - PAGE_TURNS[3], 92) },
   shots: [
     { n: 'seed' },
     { n: 'seven', from: [1, -0.5], fade: 1.3 },
@@ -147,7 +147,7 @@ const LAYERS = {
   },
 };
 /** Each picture finishes growing while its own words are being recited. */
-const PACE = { seed: 1.05, seven: 0.72, hundred: 1.5, field: 0.75 };
+const PACE = { seed: 1.18, seven: 0.72, hundred: 1.5, field: 0.75 };
 const drawn = live(LAYERS, LIVE.habbah.frames);
 const SCENES = Object.fromEntries(
   Object.entries(drawn).map(([name, make]) => [
