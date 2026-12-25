@@ -45,6 +45,8 @@ export const haptics = setting('haptics', true, isBoolean);
 
 export const sceneSounds = setting('scene-sounds', true, isBoolean);
 
+export const openedScenes = setting<string[]>('opened-scenes', [], arrayOf(isString));
+
 export const quizSounds = setting('quiz-sounds', true, isBoolean);
 
 export const quizPageBefore = setting('quiz-page-before', false, isBoolean);
