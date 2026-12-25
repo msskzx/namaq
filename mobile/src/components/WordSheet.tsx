@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Fragment, useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Text } from '@/ui/Text';
 import { num } from '@shared/quran/arabicNumber';
@@ -12,7 +12,7 @@ import { TOP } from '@/lib/scrollShrink';
 import { appScroll } from '@/lib/chrome';
 import { corpusText, words } from '@/lib/words';
 import { washOf, type Palette } from '@/lib/theme';
-import { useTopBarSpace } from '@/ui/TopBar';
+import PageHead from '@/ui/PageHead';
 import { useStuckLine } from '@/ui/UnderBar';
 import AyahFlow, { AyahWords, QuranWord } from './quran/text/AyahFlow';
 import AyahPlace from './quran/text/AyahPlace';
@@ -28,6 +28,7 @@ import MaqayisCard from '@/components/MaqayisCard';
 import Sheet from '@/ui/Sheet';
 import SurahStrip from './SurahStrip';
 import Card from '@/ui/Card';
+import { OpenCards } from '@/ui/cardContext';
 import { NoShare, SharedCard, ShareHead } from '@/ui/CardShare';
 import Chip from '@/ui/Chip';
 import Tabs from '@/ui/Tabs';
@@ -91,7 +92,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const tops = useRef(new Map<string, number>());
   const sectionsAt = useRef(0);
-  const pageTop = useTopBarSpace() + 8;
+  const faceAt = useRef(0);
   const line = useStuckLine();
   const under = full ? line : 0;
   const pending = useRef<string | null>(null);
@@ -131,7 +132,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
   return (
     <View style={{ flexShrink: 1, flexGrow: 1 }}>
       <ScrollView key={id} ref={scroll} onScroll={scrolled} scrollEventThrottle={16} style={{ flexShrink: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: full ? pageTop : 0, gap: 10, paddingBottom: bottom }}>
+        contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: bottom }}>
         {!full && <View style={{ gap: 6 }}>
           {sheetHead}
           {lemmas.length > 1
@@ -144,10 +145,11 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
           {sectionTabs}
           {strip}
         </View>}
-        {full && <View style={{ gap: 18, marginBottom: 8 }}>
+        {full && <PageHead art="words" title="غريب القرآن" palette={palette} />}
+        {full && <View style={{ gap: 18, marginBottom: 8 }} onLayout={event => { faceAt.current = event.nativeEvent.layout.y; }}>
           {lemmas.length > 1 && lemmaTabs}
           <WordFace name={name} root={root || undefined} count={count} ayat={places.length} counts={counts} entries={entries} article={articles[0]}
-            onOpen={open} onWhole={() => { setSection('mufradat'); setShown(PLACES_STEP); jump((full ? pageTop : 0) + sectionsAt.current - under); }} palette={palette} />
+            onOpen={open} onWhole={() => { setSection('mufradat'); setShown(PLACES_STEP); jump(faceAt.current + sectionsAt.current - under); }} palette={palette} />
           <View style={{ gap: 8 }} onLayout={event => { sectionsAt.current = event.nativeEvent.layout.y; }}>
             <PostHead Icon={FEATURE_ICON.mushaf} title="مواضعها" sub={`${num(places.length)} آية`} palette={palette} />
             {sectionTabs}
@@ -162,7 +164,7 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
           const place = `${surahNames[s] ?? num(s)} ${num(number)}`;
           const text = corpusText(ayahOf(key)?.words ?? []);
           return (
-            <Card key={key} palette={palette} pad={0} clip onPress={() => open(key)}
+            <Card key={key} palette={palette} pad={0} clip bleed={full} onPress={() => open(key)}
               onLayout={event => {
                 const y = event.nativeEvent.layout.y;
                 tops.current.set(key, y);
@@ -198,11 +200,12 @@ export function WordView({ lemmas, onOpen, onScroll, reveal, bottom = 16, full =
 }
 
 function GharibCard({ entry, onOpen, head, palette }: { entry: GharibPlaced; onOpen: (key: string) => void; head: React.ReactNode; palette: Palette }) {
+  const open = useContext(OpenCards);
   const [surah, number] = entry.key.split(':').map(Number);
   const place = `${surahNames[surah] ?? num(surah)} ${num(number)}`;
   const ayah = useMemo(() => ayahMushafWords(entry.key), [entry.key]);
   return (
-    <SharedCard uncapped="home" palette={palette} pad={0} clip source={gharibSource(entry)} shareHead={head} shareLabel={`شارك كلام ابن قتيبة في ${place}`}
+    <SharedCard uncapped="home" palette={palette} pad={0} clip bleed={open} source={gharibSource(entry)} shareHead={head} shareLabel={`شارك كلام ابن قتيبة في ${place}`}
       saves={{ kind: 'gharib', item: String(entry.at), text: `ابن قتيبة في ${place}` }}>
       <AyahPlace keys={[entry.key]} onRead={onOpen} label={`افتح ${place} في المصحف`} palette={palette} />
       <OpenPart onPress={() => onOpen(entry.key)} hint={`يفتح ${place} في المصحف`} style={{ paddingHorizontal: 14, paddingVertical: 10 }}>

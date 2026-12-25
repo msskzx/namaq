@@ -8,12 +8,13 @@ import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import SourceLine from '@/ui/SourceLine';
 import BarPicker from '@/ui/BarPicker';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import CardShare, { ShareHead } from '@/ui/CardShare';
 import { ICON_BUTTON } from '@/ui/IconButton';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
-import { usePalette } from '@/lib/theme';
+import { appScroll } from '@/lib/chrome';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { hereRow } from '@/ui/hereRow';
 import { TuhfaVerses } from '@/components/TuhfaVerse';
@@ -21,8 +22,7 @@ import { TuhfaVerses } from '@/components/TuhfaVerse';
 const count = chapters.reduce((sum, chapter) => sum + chapter.verses.length, 0);
 
 export default function TuhfaScreen() {
-  const palette = usePalette();
-  const shrink = useShrinkOnScroll();
+  const { palette, onScroll: shrink, atHead } = usePicturePage('tuhfa');
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -53,7 +53,7 @@ export default function TuhfaScreen() {
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     shrink(event);
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-    const y = contentOffset.y + 40;
+    const y = contentOffset.y + topSpace + 8;
     let at = 0;
     tops.current.forEach((top, i) => { if (top <= y) at = i; });
     if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 2) at = chapters.length - 1;
@@ -65,13 +65,12 @@ export default function TuhfaScreen() {
     appScroll(() => scroll.current?.scrollTo({ y: i === 0 ? 0 : Math.max(0, (tops.current[i] ?? 0) - topSpace), animated: false }), false);
   };
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar hub center>
         <BarPicker text={chapters[chapter].title} label={`اختر بابًا: ${chapters[chapter].title}`} onPress={() => setPicking(true)} />
       </TopBar>
-      <ScrollView ref={scroll} onScroll={onScroll} onContentSizeChange={toVerse} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace + 8, paddingBottom: bottom }}>
-        <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', textAlign: 'center' }}>{poem.title}</Text>
-        <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'center', marginTop: 4 }}>{`${poem.author}، ${num(poem.composed)}هـ، ${num(count)} بيتًا`}</Text>
+      <ScrollView ref={scroll} onScroll={onScroll} onContentSizeChange={toVerse} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom }}>
+        <PageHead art="tuhfa" title={poem.title} sub={`${poem.author}، ${num(poem.composed)}هـ، ${num(count)} بيتًا`} palette={palette} />
         <SourceLine palette={palette} sources={[{ line: poem.title, quotes: [{ text: '', cite: `الضبط: ${poem.edition.name}`, url: poem.edition.url }, { text: '', cite: 'قوبل به كل بيت من نسخة رقمية', url: poem.transcription }] }]} />
         {chapters.map((part, i) => (
           <View key={part.title} onLayout={event => { tops.current[i] = event.nativeEvent.layout.y; toVerse(); }} style={{ marginTop: 18 }}>
@@ -105,6 +104,6 @@ export default function TuhfaScreen() {
           })}
         </ScrollView>
       </Sheet>
-    </View>
+    </PicturePage>
   );
 }

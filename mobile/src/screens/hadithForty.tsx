@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { MessagesSquare } from 'lucide-react-native';
 import PageHead from '@/ui/PageHead';
-import PicturePage, { usePicturePage } from '@/ui/PicturePage';
+import PicturePage, { usePageScroll, usePicturePage } from '@/ui/PicturePage';
 import TopBar from '@/ui/TopBar';
 import Button from '@/ui/Button';
 import Pager from '@/ui/Pager';
@@ -18,7 +18,8 @@ import { scenesOfForty } from '@/lib/links';
 import { FortyHadith } from '@/components/FortyHadith';
 import { fromCompanion, type FortyEntry } from '@shared/hadith';
 
-function FortyPage({ entry, at, onScroll, palette, onStep }: { entry: FortyEntry; at: number; onScroll: ReturnType<ReturnType<typeof usePicturePage>['scrollOf']>; palette: Palette; onStep: (at: number) => void }) {
+function FortyPage({ entry, at, pages, palette, onStep }: { entry: FortyEntry; at: number; pages: ReturnType<typeof usePicturePage>['pages']; palette: Palette; onStep: (at: number) => void }) {
+  const onScroll = usePageScroll(pages, String(at));
   const bottom = useTabBarSpace();
   const unit = (id: string) => goTo({ pathname: '/hadith-unit', params: { unit: id } });
   const step = (to: number, name: string) => {
@@ -44,7 +45,7 @@ export default function HadithFortyScreen() {
   const { n = '' } = useLocalSearchParams<{ n?: string }>();
   const start = fortyCollection().entries.findIndex(entry => entry.n === Number(n));
   const [index, setIndex] = useState(start);
-  const { palette, scrollOf, atHead } = usePicturePage('forty', String(index));
+  const { palette, pages, atHead } = usePicturePage('forty', String(index));
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   const show = (at: number) => { setIndex(at); router.setParams({ n: String(fortyCollection().entries[at].n) }); };
   return (
@@ -54,7 +55,7 @@ export default function HadithFortyScreen() {
         <Pager data={fortyCollection().entries} index={index} onIndex={show} keyOf={entry => String(entry.n)}
           renderPage={entry => {
             const at = fortyCollection().entries.indexOf(entry);
-            return <FortyPage entry={entry} at={at} onScroll={scrollOf(String(at))} palette={palette} onStep={show} />;
+            return <FortyPage entry={entry} at={at} pages={pages} palette={palette} onStep={show} />;
           }} />
       )}
     </PicturePage>

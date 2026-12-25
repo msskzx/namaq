@@ -214,7 +214,7 @@
  },
  {
   "file": "mobile/src/components/BalaghaTerm.tsx",
-  "line": 79,
+  "line": 83,
   "owner": "TermExampleCard",
   "key": "onPress",
   "label": "افتح صفحة ‹›",
@@ -339,7 +339,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 314,
+  "line": 311,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -3543,6 +3543,19 @@
   "line": 10,
   "owner": "KINDS",
   "key": "open",
+  "label": "الحديث",
+  "how": "goTo",
+  "route": "/hadith",
+  "opens": "الحديث",
+  "on": [
+   "البحث"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchKinds.tsx",
+  "line": 11,
+  "owner": "KINDS",
+  "key": "open",
   "label": "كل التراجم",
   "how": "goTo",
   "route": "/people",
@@ -3553,7 +3566,7 @@
  },
  {
   "file": "mobile/src/components/SearchKinds.tsx",
-  "line": 11,
+  "line": 14,
   "owner": "KINDS",
   "key": "open",
   "label": "الغزوات والمعارك",
@@ -3566,20 +3579,20 @@
  },
  {
   "file": "mobile/src/components/SearchKinds.tsx",
-  "line": 12,
+  "line": 15,
   "owner": "KINDS",
   "key": "open",
-  "label": "الحديث",
+  "label": "قصص الأنبياء",
   "how": "goTo",
-  "route": "/hadith",
-  "opens": "الحديث",
+  "route": "/prophets",
+  "opens": "قصص الأنبياء",
   "on": [
    "البحث"
   ]
  },
  {
   "file": "mobile/src/components/SearchKinds.tsx",
-  "line": 13,
+  "line": 16,
   "owner": "KINDS",
   "key": "open",
   "label": "الأذكار",
@@ -4085,7 +4098,7 @@
  },
  {
   "file": "mobile/src/components/TreePager.tsx",
-  "line": 190,
+  "line": 181,
   "owner": "TreePager",
   "key": "openCompare",
   "label": null,
@@ -4146,7 +4159,7 @@
  },
  {
   "file": "mobile/src/components/WordSheet.tsx",
-  "line": 107,
+  "line": 108,
   "owner": "WordView",
   "key": "open",
   "label": null,
@@ -4157,7 +4170,7 @@
  },
  {
   "file": "mobile/src/components/WordSheet.tsx",
-  "line": 108,
+  "line": 109,
   "owner": "WordView",
   "key": "openEntry",
   "label": null,
@@ -4718,7 +4731,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 87,
+  "line": 89,
   "owner": "AyahScreen",
   "key": "back",
   "label": null,
@@ -4731,7 +4744,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 94,
+  "line": 96,
   "owner": "AyahScreen",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -4744,7 +4757,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 122,
+  "line": 125,
   "owner": "AyahPage",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -4757,7 +4770,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 124,
+  "line": 127,
   "owner": "AyahPage",
   "key": "onPress",
   "label": "سمّع من هذه الآية",
@@ -4770,7 +4783,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 130,
+  "line": 133,
   "owner": "AyahPage",
   "key": "onPress",
   "label": null,
@@ -4783,7 +4796,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 131,
+  "line": 134,
   "owner": "AyahPage",
   "key": "onPress",
   "label": null,
@@ -4796,7 +4809,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 174,
+  "line": 176,
   "owner": "TreesPart",
   "key": "onPress",
   "label": "افتح متشابهات الآية",
@@ -4809,7 +4822,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 195,
+  "line": 197,
   "owner": "SectionPart",
   "key": "open",
   "label": "التفسير في الكتاب",
@@ -4822,7 +4835,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 208,
+  "line": 210,
   "owner": "SectionPart",
   "key": "open",
   "label": "القراءات في صفحتها",
@@ -4835,7 +4848,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 210,
+  "line": 212,
   "owner": "SectionPart",
   "key": "onOpen",
   "label": null,
@@ -4848,7 +4861,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 221,
+  "line": 223,
   "owner": "SectionPart",
   "key": "onPress",
   "label": "كل مقارنات ‹›، ‹›",
@@ -4861,7 +4874,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 229,
+  "line": 231,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
@@ -4874,7 +4887,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 242,
+  "line": 244,
   "owner": "SectionPart",
   "key": "openTold",
   "label": "افتح ‹›",
@@ -4887,7 +4900,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 252,
+  "line": 254,
   "owner": "SectionPart",
   "key": "onPress",
   "label": null,
@@ -4900,7 +4913,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 270,
+  "line": 272,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹›",
@@ -4913,7 +4926,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 286,
+  "line": 288,
   "owner": "SectionPart",
   "key": "open",
   "label": null,
@@ -4926,7 +4939,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 301,
+  "line": 303,
   "owner": "SectionPart",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -4939,7 +4952,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 313,
+  "line": 315,
   "owner": "OathPart",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
@@ -4952,7 +4965,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 338,
+  "line": 340,
   "owner": "ProphetPart",
   "key": "open",
   "label": "افتح مشهد الآية في ‹›",
@@ -4965,7 +4978,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 339,
+  "line": 341,
   "owner": "ProphetPart",
   "key": "onPress",
   "label": "‹› كاملة",
@@ -4978,7 +4991,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 356,
+  "line": 358,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -4991,7 +5004,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 356,
+  "line": 358,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -5004,7 +5017,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 372,
+  "line": 374,
   "owner": "IrabPart",
   "key": "open",
   "label": "العكبري في الكتاب",
@@ -5017,7 +5030,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 386,
+  "line": 388,
   "owner": "WordsPart",
   "key": "open",
   "label": null,
@@ -5121,7 +5134,7 @@
  },
  {
   "file": "mobile/src/screens/dhikr.tsx",
-  "line": 52,
+  "line": 53,
   "owner": "DhikrScreen",
   "key": "back",
   "label": null,
@@ -5342,7 +5355,7 @@
  },
  {
   "file": "mobile/src/screens/hadithForty.tsx",
-  "line": 23,
+  "line": 24,
   "owner": "FortyPage",
   "key": "unit",
   "label": null,
@@ -5355,7 +5368,7 @@
  },
  {
   "file": "mobile/src/screens/hadithForty.tsx",
-  "line": 48,
+  "line": 49,
   "owner": "HadithFortyScreen",
   "key": "back",
   "label": null,
@@ -5498,7 +5511,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 165,
+  "line": 166,
   "owner": "HadithSahihScreen",
   "key": "back",
   "label": null,
@@ -5567,7 +5580,7 @@
  },
  {
   "file": "mobile/src/screens/lexicon.tsx",
-  "line": 20,
+  "line": 21,
   "owner": "EntryRow",
   "key": "onPress",
   "label": null,
@@ -5580,7 +5593,7 @@
  },
  {
   "file": "mobile/src/screens/lexiconEntry.tsx",
-  "line": 73,
+  "line": 72,
   "owner": "LexiconEntryScreen",
   "key": "onPress",
   "label": "‹›، ‹› مرة",
@@ -5736,7 +5749,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 53,
+  "line": 54,
   "owner": "OathCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -6325,7 +6338,7 @@
  },
  {
   "file": "mobile/src/screens/words.tsx",
-  "line": 76,
+  "line": 73,
   "owner": "WordRow",
   "key": "onPress",
   "label": "‹›، ‹› مرة",

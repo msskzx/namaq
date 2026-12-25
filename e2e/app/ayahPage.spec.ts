@@ -246,6 +246,30 @@ test('a sideways swipe on the ayah page turns to the next ayah, across the end o
   await expect(page).toHaveURL(/key=2(%3A|:)286(&|$)/);
 });
 
+// The pager unmounts an ayah three pages away, so swiping back to it finds it at its top again, with the picture behind the bar.
+test('an ayah left scrolled opens on its picture again, with the bar clear over it', async ({ page }) => {
+  await open(page, '/ayah?key=112:1');
+  const verse = page.getByLabel(`افتح ${S(112)} ١ في المصحف`);
+  await expect(verse).toBeVisible();
+  const arrow = () => page.getByRole('button', { name: 'رجوع', exact: true }).locator('svg').first().evaluate(svg => getComputedStyle(svg.querySelector('path') ?? svg).stroke);
+  const onPicture = await arrow();
+  await verse.evaluate(node => {
+    let box = node.parentElement!;
+    while (!/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement!;
+    box.scrollTop = 900;
+  });
+  await expect.poll(arrow).not.toBe(onPicture);
+  const swipeTo = async (by: number, key: string) => {
+    await swipePager(page, by);
+    await expect(page).toHaveURL(new RegExp(`key=${key.replace(':', '(%3A|:)')}(&|$)`));
+  };
+  for (const key of ['111:5', '111:4', '111:3']) await swipeTo(-1, key);
+  await expect(verse).toHaveCount(0);
+  for (const key of ['111:4', '111:5', '112:1']) await swipeTo(1, key);
+  await expect(verse).toBeVisible();
+  await expect.poll(arrow).toBe(onPicture);
+});
+
 // «معانيها في القرآن» on the word page (owner, 2026-12-18): Ibn Qutaybah's meanings of the word, one place at a time behind
 // its chip, in a card that stops at 2/3 of the screen; the band over the ayah takes the picked place to the mushaf. «زوج» has the most places.
 test('«معانيها في القرآن» shows one place at a time and stops at the cap', async ({ page }) => {

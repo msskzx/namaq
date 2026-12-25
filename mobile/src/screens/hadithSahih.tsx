@@ -23,7 +23,7 @@ import { PROPHETS, pageName } from '@shared/quran/prophets';
 import { toldInHadith } from '@shared/quran/prophets/told';
 import Parted from '@/ui/Parted';
 import PageHead from '@/ui/PageHead';
-import PicturePage, { usePicturePage } from '@/ui/PicturePage';
+import PicturePage, { usePageScroll, usePicturePage } from '@/ui/PicturePage';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { PictureRefs, SharedCard, ShareHead } from '@/ui/CardShare';
@@ -42,7 +42,7 @@ import { compilerOf, recordedIn } from '@shared/hadith';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-type PageScroll = ReturnType<ReturnType<typeof usePicturePage>['scrollOf']>;
+type PageScroll = ReturnType<typeof usePageScroll>;
 
 function SahihPage({ book, hadith, width, height, steps, onScroll, palette }: { onScroll: PageScroll; book: SahihIndex; hadith: SahihHadith; width: number; height: number; steps?: { before?: Step; after?: Step }; palette: Palette }) {
   const bottom = useTabBarSpace();
@@ -133,9 +133,10 @@ function InHadith({ book, n, palette }: { book: string; n: number; palette: Pale
   );
 }
 
-function NumberedPage({ n, ...props }: Omit<Parameters<typeof SahihPage>[0], 'hadith'> & { n: number }) {
+function NumberedPage({ n, pages, ...props }: Omit<Parameters<typeof SahihPage>[0], 'hadith' | 'onScroll'> & { n: number; pages: ReturnType<typeof usePicturePage>['pages'] }) {
+  const onScroll = usePageScroll(pages, String(n));
   const hadith = useLinkedHadith(props.book.slug, n);
-  return hadith ? <SahihPage {...props} hadith={hadith} /> : (
+  return hadith ? <SahihPage {...props} onScroll={onScroll} hadith={hadith} /> : (
     <View style={{ width: props.width, height: props.height, direction: 'rtl', paddingHorizontal: 16 }}>
       <PageHead art={props.book.slug} title={`${props.book.title} ${num(n)}`} palette={props.palette} />
       <LoadingDots fill />
@@ -151,7 +152,7 @@ export default function HadithSahihScreen() {
   const [index, setIndex] = useState(-1);
   const shown = index >= 0 ? index : start;
   const n = all[shown]?.[0];
-  const { palette, scrollOf, atHead } = usePicturePage(book?.slug ?? 'hadith', String(n));
+  const { palette, pages, atHead } = usePicturePage(book?.slug ?? 'hadith', String(n));
   useOnChange([book, n], () => { if (book && n) rememberOpened(book.slug, n); });
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const list = useRef<FlatList<number[]>>(null);
@@ -178,7 +179,7 @@ export default function HadithSahihScreen() {
             keyExtractor={item => String(item[0])} extraData={height} getItemLayout={layout} initialScrollIndex={start}
             initialNumToRender={1} maxToRenderPerBatch={2} windowSize={3}
             onMomentumScrollEnd={settle} onScroll={web.scrolled} scrollEventThrottle={32} onScrollToIndexFailed={() => {}}
-            renderItem={({ item, index: i }) => <NumberedPage onScroll={scrollOf(String(item[0]))} book={book} n={item[0]} width={width} height={height} steps={{ before: step(i - 1, 'السابق'), after: step(i + 1, 'التالي') }} palette={palette} />} />}
+            renderItem={({ item, index: i }) => <NumberedPage pages={pages} book={book} n={item[0]} width={width} height={height} steps={{ before: step(i - 1, 'السابق'), after: step(i + 1, 'التالي') }} palette={palette} />} />}
         </View>}
     </PicturePage>
   );

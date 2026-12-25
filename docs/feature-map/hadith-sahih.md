@@ -54,7 +54,7 @@ flowchart RL
 |  | افتح ‹› ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:101](../../mobile/src/screens/hadithSahih.tsx#L101) |
 | `InHadith` | ‹› · ‹› | [صفحة الآية](ayah.md) | [screens/hadithSahih.tsx:127](../../mobile/src/screens/hadithSahih.tsx#L127) |
 |  | قصة ‹› | [قصة النبي](prophets-slug.md) | [screens/hadithSahih.tsx:131](../../mobile/src/screens/hadithSahih.tsx#L131) |
-| `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:165](../../mobile/src/screens/hadithSahih.tsx#L165) |
+| `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:166](../../mobile/src/screens/hadithSahih.tsx#L166) |
 
 ## Sheets
 

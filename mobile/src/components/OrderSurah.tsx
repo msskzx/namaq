@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useContext } from 'react';
 import { ScrollView, View, type TextStyle } from 'react-native';
 import { ayatCount, num } from '@shared/quran/arabicNumber';
 import { orderSource, orderSurahs, type Cite, type OrderAyah, type OrderLinkView, type OrderSurah, type QuoteRun } from '@shared/quran/surahOrder';
@@ -6,13 +6,14 @@ import { Text } from '@/ui/Text';
 import SourceLine from '@/ui/SourceLine';
 import Sheet from '@/ui/Sheet';
 import Button from '@/ui/Button';
-import type { Palette } from '@/lib/theme';
+import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
 import { PlaceBand, SurahBand } from '@/components/quran/text/AyahPlace';
 import { CopyPlace } from '@/components/quran/text/CopyAyat';
 import { CopyWords } from '@/ui/copySlot';
 import QuranWords from '@/components/quran/text/QuranWords';
 import { ayahCounts, ayahMushafWords } from '@/lib/mushaf';
+import { OpenCards } from '@/ui/cardContext';
 import Card, { CARD_PAD } from '@/ui/Card';
 import QuoteBar from '@/ui/QuoteBar';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
@@ -117,27 +118,29 @@ function SkippedAyat({ count, palette }: { count: number; palette: Palette }) {
   );
 }
 
-const Beside = ({ children, palette }: { children: string; palette: Palette }) => (
-  <PlaceBand edge={CARD_PAD} palette={palette}><Text style={{ flex: 1, color: palette.muted, fontSize: 15, paddingHorizontal: CARD_PAD, paddingVertical: 8, textAlign: 'right' }}>{children}</Text></PlaceBand>
+const Beside = ({ children, edge, palette }: { children: string; edge: number; palette: Palette }) => (
+  <PlaceBand edge={edge} palette={palette}><Text style={{ flex: 1, color: palette.muted, fontSize: 15, paddingHorizontal: edge, paddingVertical: 8, textAlign: 'right' }}>{children}</Text></PlaceBand>
 );
 
 const keysOf = (surah: number, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, at) => `${surah}:${from + at}`);
 const lastOf = (surah: number) => ayahCounts.get(surah)!;
 
 export function SurahCard({ surah, palette, joined = true, hint = false }: { surah: number; palette: Palette; joined?: boolean; hint?: boolean }) {
+  const open = useContext(OpenCards);
+  const edge = open ? PAGE_GUTTER : CARD_PAD;
   const count = lastOf(surah);
   const opening = orderSurahList()[surah - 1].opening.length;
   const skipped = Math.max(0, count - opening - 1);
   return (
-    <Card uncapped="later" palette={palette} pad={[0, CARD_PAD]} clip gap={6} style={{ paddingBottom: 10 }}>
-      {joined && surah > 1 && (hint ? <Beside palette={palette}>آخر السورة التي قبلها</Beside>
-        : <SurahBand surah={surah - 1} says={`آية ${num(lastOf(surah - 1))}`} edge={CARD_PAD} palette={palette} />)}
+    <Card uncapped="later" palette={palette} pad={[0, edge]} clip bleed={open} gap={6} style={{ paddingBottom: 10 }}>
+      {joined && surah > 1 && (hint ? <Beside edge={edge} palette={palette}>آخر السورة التي قبلها</Beside>
+        : <SurahBand surah={surah - 1} says={`آية ${num(lastOf(surah - 1))}`} edge={edge} palette={palette} />)}
       {joined && surah > 1 && <FlowAyat keys={[`${surah - 1}:${lastOf(surah - 1)}`]} palette={palette} color={palette.muted} />}
-      <SurahBand surah={surah} says={ayatCount(count)} ring={!hint} edge={CARD_PAD} palette={palette} />
+      <SurahBand surah={surah} says={ayatCount(count)} ring={!hint} edge={edge} palette={palette} />
       <FlowAyat keys={keysOf(surah, 1, opening)} palette={palette} />
       {skipped > 0 && <SkippedAyat count={skipped} palette={palette} />}
       {opening < count && <FlowAyat keys={[`${surah}:${count}`]} palette={palette} />}
-      {hint && surah < 114 && <Beside palette={palette}>أول السورة التي بعدها</Beside>}
+      {hint && surah < 114 && <Beside edge={edge} palette={palette}>أول السورة التي بعدها</Beside>}
       {hint && surah < 114 && <FlowAyat keys={[`${surah + 1}:1`]} palette={palette} color={palette.muted} />}
     </Card>
   );

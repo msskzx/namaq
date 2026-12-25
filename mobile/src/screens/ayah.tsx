@@ -4,8 +4,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Bookmark, BookOpenText, EyeOff, Lightbulb, LightbulbOff, NotebookPen, ScrollText, Send, TableOfContents } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { CopyWords } from '@/ui/copySlot';
-import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
+import { setCompact } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePageScroll, usePicturePage } from '@/ui/PicturePage';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Pager, { HoldPagerWhileTouched } from '@/ui/Pager';
 import { AYAH_INDEX, AYAH_ORDER } from '@/lib/ayahOrder';
@@ -47,7 +49,7 @@ import { contested } from '@shared/placeTies';
 import { bookState } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
 import { openBookAt, openIntent, openMushaf, openProphetScene, openProphetStory, openSahih, openTreesOf, goTo, openPerson, openPlace, openStory } from '@/lib/ways';
-import { usePalette, type Palette } from '@/lib/theme';
+import { type Palette } from '@/lib/theme';
 import LitAyat from '@/components/quran/text/LitAyat';
 import OathWords from '@/components/OathWords';
 import { OathScholarWords, readingOf } from '@/components/OathScholars';
@@ -77,28 +79,28 @@ import { shareAyah } from '@/components/AyahShare';
 type Icon = React.ComponentProps<typeof PostHead>['Icon'];
 
 export default function AyahScreen() {
-  const palette = usePalette();
   const params = useLocalSearchParams<{ key?: string; at?: string; word?: string; scholar?: string }>();
   const key = params.key ?? '1:1';
+  const { palette, pages, atHead } = usePicturePage('mushaf', key);
   const [noting, setNoting] = useState<string | null>(null);
   const [topic, setTopic] = useState<TopicOpen | null>(null);
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} />
       <Pager data={AYAH_ORDER} index={AYAH_INDEX.get(key) ?? 0} keyOf={each => each}
         onIndex={i => router.setParams({ key: AYAH_ORDER[i], at: undefined, word: undefined, scholar: undefined })}
         renderPage={ayah => (
-          <AyahPage ayah={ayah} at={ayah === key ? params.at : undefined} word={ayah === key ? params.word : undefined} scholar={ayah === key && isOathScholar(params.scholar) ? params.scholar : undefined} palette={palette} onNote={setNoting} onTopic={setTopic} />
+          <AyahPage ayah={ayah} at={ayah === key ? params.at : undefined} word={ayah === key ? params.word : undefined} scholar={ayah === key && isOathScholar(params.scholar) ? params.scholar : undefined} palette={palette} pages={pages} onNote={setNoting} onTopic={setTopic} />
         )} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
       <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, from, to) => openMushaf(`${s}:${from}`, undefined, `${s}:${to}`)} palette={palette} />
-    </View>
+    </PicturePage>
   );
 }
 
-const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, scholar, palette, onNote, onTopic }: { ayah: string; at?: string; word?: string; scholar?: OathScholar; palette: Palette;
+const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, scholar, palette, pages, onNote, onTopic }: { ayah: string; at?: string; word?: string; scholar?: OathScholar; palette: Palette; pages: ReturnType<typeof usePicturePage>['pages'];
   onNote: (ayah: string) => void; onTopic: (open: TopicOpen) => void }) {
-  const onScroll = useShrinkOnScroll();
+  const onScroll = usePageScroll(pages, key);
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
   const [surah, number] = key.split(':').map(Number);
@@ -117,8 +119,9 @@ const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, schola
     : undefined);
   const title = `${surahName(surah)} ${num(number)}`;
   return (
-    <ScrollView ref={scroller} onScroll={event => { onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 18 }}>
-      <CardWithRow uncapped="home" palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
+    <ScrollView ref={scroller} onScroll={event => { onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 18 }}>
+      <PageHead art="mushaf" title={title} palette={palette} />
+      <CardWithRow uncapped="home" palette={palette} pad={0} gap={0} clip bleed source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
         lead={<IconButton tone="ink" name="في المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${title} في المصحف`} onPress={() => openMushaf(key)} />}
         row={<>
           <IconButton name="سمّع" Icon={EyeOff} label="سمّع من هذه الآية" onPress={() => openIntent({ tab: 'read', at: key, recite: true })} />
@@ -130,8 +133,7 @@ const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, schola
         <OpenPart onPress={() => openMushaf(key)} hint={`يفتح ${title} في المصحف`} style={{ padding: 14 }}><LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [], number, forgot: at => forgotWord(due, key, at), saved }]} menu={key} palette={palette} /></OpenPart>
         <OpenPart onPress={() => openMushaf(key)} hint={`يفتح ${title} في المصحف`}>
           <FactCells palette={palette} bottom={false} cells={[
-            { key: 'surah', label: 'السورة', readings: [{ value: surahName(surah) }] },
-            { key: 'ayah', label: 'الآية', readings: [{ value: num(number), note: `من ${num(ayahCounts.get(surah) ?? number)}` }] },
+            { key: 'ayat', label: 'آيات السورة', readings: [{ value: num(ayahCounts.get(surah) ?? number) }] },
             { key: 'juz', label: 'الجزء', readings: [{ value: num(juzOf(key)) }] },
             { key: 'page', label: 'الصفحة', readings: [{ value: num(pageOfAyah(key) ?? 0) }] },
           ]} />
@@ -164,7 +166,7 @@ function Part({ Icon, title, sub, open, label, more = true, press = false, sourc
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
       <PostHead Icon={Icon} title={title} sub={sub} palette={palette} />
-      <CardWithRow palette={palette} pad={flush ? 0 : [10, 14]} clip={flush} gap={6} uncapped={open ? undefined : 'later'} onPress={press ? open : undefined} accessibilityHint={press ? label : undefined} lead={more ? button : undefined} row={save} whole={button} source={source}>{children}</CardWithRow>
+      <CardWithRow palette={palette} pad={flush ? 0 : [10, 14]} clip={flush} bleed={flush} gap={6} uncapped={open ? undefined : 'later'} onPress={press ? open : undefined} accessibilityHint={press ? label : undefined} lead={more ? button : undefined} row={save} whole={button} source={source}>{children}</CardWithRow>
     </View>
   );
 }

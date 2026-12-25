@@ -1,12 +1,13 @@
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { ArrowLeftRight, Bookmark, GalleryHorizontal, RotateCwSquare, Send, UnfoldHorizontal } from 'lucide-react-native';
 import TreeIcon from './TreeIcon';
 import type { BranchPiece } from '@shared/quran/branchInventory';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
+import { buzz } from '@/lib/haptics';
 import { matrixOnly } from '@shared/quran/branchVerdicts';
 import TreeCard, { type Lane } from './TreeCard';
 import type { NodeActions } from './BranchTree';
@@ -61,26 +62,17 @@ function useSaved(piece: BranchPiece) {
   return isSaved(piece, useSyncExternalStore(subscribeBookmarks, readBookmarks));
 }
 
-function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onShare, onCompare, onRotate, onView, onAround }: { piece: BranchPiece; palette: Palette; pop: number; current: boolean; onVideo?: () => void; onShare: () => void; onCompare: (targets: CompareTarget[]) => void; onRotate?: () => void;
+function Actions({ piece, palette, current, embedded, extra, onVideo, onShare, onCompare, onRotate, onView, onAround }: { piece: BranchPiece; palette: Palette; current: boolean; onVideo?: () => void; onShare: () => void; onCompare: (targets: CompareTarget[]) => void; onRotate?: () => void;
   embedded?: boolean;
   extra?: { lead?: React.ReactNode; aside?: React.ReactNode };
   onView?: { mode: BranchView; toggle: () => void }; onAround: { on: boolean; toggle: () => void } }) {
   const targets = useMemo(() => compareTargetsFor(piece.keys), [piece]);
   const saved = useSaved(piece);
   const studio = useGrowth().studio;
-  const scale = useSharedValue(1);
-  const seen = useRef(pop);
-  useOnChange([pop, current, scale], () => {
-    if (pop === seen.current) return;
-    seen.current = pop;
-    if (current) scale.set(withSequence(withTiming(1.35, { duration: 120 }), withTiming(1, { duration: 160 })));
-  });
-  const popped = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   if (studio && current && !embedded) return <StudioControls palette={palette} onVideo={onVideo} />;
   const save = () => toggleSaved(piece);
   const tone = embedded ? 'muted' : 'ink';
-  const saveButton = <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={save} on={saved} fill tone={tone}
-    render={shown => <Animated.View style={popped}><Bookmark {...shown} /></Animated.View>} />;
+  const saveButton = <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={save} on={saved} fill tone={tone} />;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: embedded ? 0 : 4, paddingHorizontal: embedded ? 0 : 8 }}>
       {extra?.lead}
@@ -167,7 +159,6 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
   const first = start ?? Math.max(0, pieces.findIndex(piece => piece.id === place?.id));
   const [index, setIndex] = useState(first);
   const [view, setView] = useState<Size | null>(null);
-  const [pop, setPop] = useState(0);
   const offset = useSharedValue(0);
   const lastTap = useRef({ at: 0, on: '' });
   const moved = useRef(0);
@@ -254,7 +245,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
     if (now - lastTap.current.at < DOUBLE_TAP && lastTap.current.on === on) {
       lastTap.current = { at: 0, on: '' };
       if (!isSaved(pieces[index])) toggleSaved(pieces[index]);
-      setPop(value => value + 1);
+      buzz();
       return;
     }
     lastTap.current = { at: now, on };
@@ -300,7 +291,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
               <View style={{ direction: 'rtl' }} onStartShouldSetResponder={() => true}>
                 <View style={embedded ? { height: EMBEDDED_FOOT, justifyContent: 'center' } : { height: FOOT }}>
                   {current && !embedded && <StudioProgress palette={palette} />}
-                  <Actions piece={pieces[at]} palette={palette} pop={pop} current={current}
+                  <Actions piece={pieces[at]} palette={palette} current={current}
                     embedded={!!embedded} extra={embedded?.extra} onVideo={atMode === 'tree' && current ? () => void openVideo() : undefined} onShare={() => share(pieces[at])} onCompare={compare}
                     onRotate={atMode === 'tree' ? () => setRotatedId(rotatedId === pieces[at].id ? null : pieces[at].id) : undefined}
                     onView={matrixOnly(pieces[at]) ? undefined : { mode: atMode, toggle: () => switchCard(pieces[at], { mode: atMode === 'tree' ? 'matrix' : 'tree' }) }}

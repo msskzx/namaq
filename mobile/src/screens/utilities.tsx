@@ -3,7 +3,7 @@ import { Animated, FlatList, ScrollView, View, type NativeScrollEvent, type Nati
 import { useIsFocused } from 'expo-router';
 import TabHint from '@/components/TabHint';
 import TopBar from '@/ui/TopBar';
-import PicturePage, { usePicturePage } from '@/ui/PicturePage';
+import PicturePage, { usePageScroll, usePicturePage } from '@/ui/PicturePage';
 import { useStuckLine } from '@/ui/UnderBar';
 import { PlaceSheet, UTILITY_ART, UTILITY_VIEWS, UtilityHead, UtilityPage, UtilityPicker } from '@/components/Utilities';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -16,7 +16,8 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 
 type Scroller = ComponentRef<typeof ScrollView>;
 
-function Page({ view, width, height, palette, on, current, onScroll, progress, bottom, onPlace, scrollers, query }: { onScroll: ReturnType<ReturnType<typeof usePicturePage>['scrollOf']>; progress: Animated.Value; view: UtilityView; width: number; height: number; palette: Palette; on: boolean; current: boolean; bottom: number; onPlace: () => void; scrollers: Map<UtilityView, Scroller>; query: string }) {
+function Page({ view, width, height, palette, on, current, pages, progress, bottom, onPlace, scrollers, query }: { pages: ReturnType<typeof usePicturePage>['pages']; progress: Animated.Value; view: UtilityView; width: number; height: number; palette: Palette; on: boolean; current: boolean; bottom: number; onPlace: () => void; scrollers: Map<UtilityView, Scroller>; query: string }) {
+  const onScroll = usePageScroll(pages, view);
   const line = useStuckLine();
   const [bodyY, setBodyY] = useState(0);
   const [reach, setReach] = useState(height);
@@ -47,7 +48,7 @@ export default function UtilitiesTab() {
   const focused = useIsFocused();
   const [view, setView] = utilityView.use();
   const index = Math.max(0, UTILITY_VIEWS.indexOf(view));
-  const { palette, scrollOf, atHead } = usePicturePage(UTILITY_ART[UTILITY_VIEWS[index]], view);
+  const { palette, pages, atHead } = usePicturePage(UTILITY_ART[UTILITY_VIEWS[index]], view);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [picking, setPicking] = useState(false);
   const [query, setQuery] = useState('');
@@ -95,7 +96,7 @@ export default function UtilitiesTab() {
           <FlatList ref={list} data={UTILITY_VIEWS} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false}
             keyExtractor={id => id} initialScrollIndex={index} getItemLayout={(_, at) => ({ length: width, offset: width * at, index: at })}
             extraData={{ plain, focused, view, bottom, query }} onMomentumScrollEnd={settle} onScroll={scrolled} onTouchMove={() => { resized.current = false; }} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
-            renderItem={({ item }) => <Page view={item} width={width} height={height} palette={onPicture(plain, UTILITY_ART[item])} onScroll={scrollOf(item)} progress={progress} on={focused && item === view} current={item === view} bottom={bottom} onPlace={pick} scrollers={scrollers} query={query} />} />
+            renderItem={({ item }) => <Page view={item} width={width} height={height} palette={onPicture(plain, UTILITY_ART[item])} pages={pages} progress={progress} on={focused && item === view} current={item === view} bottom={bottom} onPlace={pick} scrollers={scrollers} query={query} />} />
         )}
       </View>
       <PlaceSheet open={picking} onClose={() => setPicking(false)} palette={palette} />
