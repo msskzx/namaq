@@ -6,14 +6,11 @@
 flowchart RL
   me["قصة النبي"]
   style me stroke-width:3px
-  me -- "…" --> out0["المصحف عند آية"]
-  me -- "قارن ‹›" --> out1["مقارنة السور"]
-  me -- "افتح ‹›" --> out2["حديث الصحيح"]
-  me -- "شاهد القصة" --> out3["المشهد"]
-  me -- "اقرأ القصة" --> out4["نص قصة النبي"]
-  me -- "…" --> out5["قصص الأنبياء"]
-  me -.-> sheet0{{"CompareTargetsSheet"}}
-  me -.-> sheet1{{"HelpSheet"}}
+  me -- "افتح ‹›" --> out0["حديث الصحيح"]
+  me -- "شاهد القصة" --> out1["المشهد"]
+  me -- "اقرأ القصة" --> out2["نص قصة النبي"]
+  me -- "…" --> out3["المصحف عند آية"]
+  me -- "…" --> out4["قصص الأنبياء"]
 ```
 
 ## Ways in
@@ -34,9 +31,6 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `EventPlaces` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/EventPlaces.tsx:102](../../mobile/src/components/EventPlaces.tsx#L102) |
-|  | (onPick) | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:115](../../mobile/src/components/EventPlaces.tsx#L115) |
-| `CompareButton` | قارن ‹› | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:125](../../mobile/src/components/EventPlaces.tsx#L125) |
 | `Hadith` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/prophets/ProphetPage.tsx:31](../../mobile/src/components/prophets/ProphetPage.tsx#L31) |
 |  | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
 | `ProphetPage` | شاهد القصة | [المشهد](scene.md) | [components/prophets/ProphetPage.tsx:60](../../mobile/src/components/prophets/ProphetPage.tsx#L60) |
@@ -45,9 +39,8 @@ flowchart RL
 | `Part` | (onPress) | [المشهد](scene.md) | [components/prophets/SurahParts.tsx:35](../../mobile/src/components/prophets/SurahParts.tsx#L35) |
 |  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/prophets/SurahParts.tsx:42](../../mobile/src/components/prophets/SurahParts.tsx#L42) |
 | `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:15](../../mobile/src/components/scenes/SceneLinkCard.tsx#L15) |
-| `ProphetScreen` | (back) | [قصص الأنبياء](prophets.md) | [screens/prophets/slug.tsx:13](../../mobile/src/screens/prophets/slug.tsx#L13) |
+| `ProphetScreen` | (back) | [قصص الأنبياء](prophets.md) | [screens/prophets/slug.tsx:17](../../mobile/src/screens/prophets/slug.tsx#L17) |
 
 ## Sheets
 
-- `CompareTargetsSheet`
-- `HelpSheet`
+None of its own.
