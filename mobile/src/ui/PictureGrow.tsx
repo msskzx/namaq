@@ -3,6 +3,7 @@ import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { noteStage, placeNow, type Box, type Growth } from '@/lib/pictureOpen';
+import { useBackHeld } from '@/lib/hooks/useBackHeld';
 import { useLater } from '@/lib/hooks/useLater';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
@@ -35,6 +36,7 @@ export default function PictureGrow() {
   const seen = useSharedValue(0);
   const leaving = useSharedValue(false);
   const [box, setBox] = useState<Box>({ x: 0, y: 0, width, height });
+  useBackHeld(held);
   const holds = (spot: Box) => spot.width > 0 && spot.x >= -1 && spot.x + spot.width <= width + 1 && spot.y < height && spot.y + spot.height > 0;
   const hold = (on: boolean) => { busy.current = on; setHeld(on); };
   const loaded = () => {

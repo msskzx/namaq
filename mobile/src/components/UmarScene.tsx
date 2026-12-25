@@ -348,7 +348,7 @@ export function UmarCard({ palette, width, onPress, bleed = false }: { palette: 
   const inside = useInsideCard();
   const box = useSceneHeight(width);
   const cover = <UmarCover width={width} height={box} />;
-  const shown = <SceneCover id={UMAR_KEY} opens={!!onPress} picture={{ drawing: cover, ground: UMAR_ART.ground }}>{cover}</SceneCover>;
+  const shown = <SceneCover id={UMAR_KEY} width={width} opens={!!onPress} picture={{ drawing: cover, ground: UMAR_ART.ground }}>{cover}</SceneCover>;
   const body = (
     <View style={{ gap: 10 }}>
       {bleed ? (inside ? shown : <Card palette={palette} pad={0} clip bleed>{shown}</Card>) : <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip>{shown}</Card></View>}

@@ -144,7 +144,7 @@ export function CaliphCard({ caliph, palette, width, onPress, bleed = false }: {
   const inside = useInsideCard();
   const height = useSceneHeight(width);
   const cover = <Cover caliph={caliph} width={width} height={height} />;
-  const shown = <SceneCover id={caliph.key} opens picture={{ drawing: cover, ground: CALIPH_ART[caliph.key].ground }}>{cover}</SceneCover>;
+  const shown = <SceneCover id={caliph.key} width={width} opens picture={{ drawing: cover, ground: CALIPH_ART[caliph.key].ground }}>{cover}</SceneCover>;
   return (
     <TapRow onPress={onPress} role="link" label={`افتح مشهد ${caliph.name}`} style={{ flexDirection: 'column' }}>
       <View style={{ gap: 10 }}>

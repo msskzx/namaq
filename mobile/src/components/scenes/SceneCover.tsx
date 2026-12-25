@@ -6,7 +6,7 @@ import { noteCover, type Picture } from '@/lib/pictureOpen';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 
-function Opening({ id, picture, children }: { id: string; picture: Picture; children: ReactElement }) {
+function Opening({ id, picture, width, children }: { id: string; picture: Picture; width?: number; children: ReactElement }) {
   const box = useRef<ComponentRef<typeof View>>(null);
   const latest = useLatest(picture);
   const focused = useIsFocused();
@@ -18,9 +18,9 @@ function Opening({ id, picture, children }: { id: string; picture: Picture; chil
       else done({ x: 0, y: 0, width: 0, height: 0 });
     },
   }) : undefined), [id, focused, reduced]);
-  return <View ref={box} collapsable={false} style={{ alignSelf: 'flex-start' }}>{children}</View>;
+  return <View ref={box} collapsable={false} style={{ width }}>{children}</View>;
 }
 
-export default function SceneCover({ id, opens, picture, children }: { id: string; opens: boolean; picture: Picture; children: ReactElement }) {
-  return opens ? <Opening id={id} picture={picture}>{children}</Opening> : children;
+export default function SceneCover({ id, opens, picture, width, children }: { id: string; opens: boolean; picture: Picture; width?: number; children: ReactElement }) {
+  return opens ? <Opening id={id} picture={picture} width={width}>{children}</Opening> : children;
 }

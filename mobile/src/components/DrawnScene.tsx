@@ -191,7 +191,7 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const assets = DRAWN_ASSETS[scene.id];
   const key = ofBook(scene) ? '' : pageKeys(scene, scene.pages[assets.coverPage])[0];
   const picture = (
-    <SceneCover id={scene.id} opens={!!onPress} picture={{ image: assets.cover, ground: DRAWN_ART.black }}>
+    <SceneCover id={scene.id} width={width} opens={!!onPress} picture={{ image: assets.cover, ground: DRAWN_ART.black }}>
       <View style={{ width, height, overflow: 'hidden', backgroundColor: DRAWN_ART.black }}>
         <Image source={assets.cover} style={{ width, height }} resizeMode="cover" accessible={false} />
       </View>

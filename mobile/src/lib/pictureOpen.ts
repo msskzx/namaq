@@ -54,7 +54,10 @@ export function openFromCover(id: string, open: (from?: string) => void) {
     const growth = { id, key: from, picture: seen.cover.picture(), box: seen.box };
     opened.set(from, growth);
     if (opened.size > KEPT) opened.delete(opened.keys().next().value!);
-    stage.grow(growth, () => open(from));
+    stage.grow(growth, () => {
+      if (covers.get(id)?.size) open(from);
+      else stage?.uncover(growth);
+    });
   });
 }
 

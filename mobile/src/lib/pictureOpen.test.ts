@@ -29,6 +29,19 @@ it('a scene grows from the card on screen, not from the same card on the next pa
   expect(left).toEqual(grown);
 });
 
+it('a scene does not open over another page when its card\'s page is left while the picture grows', () => {
+  const uncover = vi.fn();
+  let grownFull = () => {};
+  noteStage({ busy: () => false, holds: () => true, grow: (_, open) => { grownFull = open; }, uncover, shrink: () => {} });
+  const leavePage = noteCover('rain', cover(at(0)));
+  const open = vi.fn();
+  openFromCover('rain', open);
+  leavePage();
+  grownFull();
+  expect(open).not.toHaveBeenCalled();
+  expect(uncover).toHaveBeenCalledOnce();
+});
+
 it('a scene with no card on screen opens and closes as any page', () => {
   const { grown, left } = stage();
   noteCover('sea', cover(at(-440)));
