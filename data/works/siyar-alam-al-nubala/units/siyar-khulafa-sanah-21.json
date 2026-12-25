@@ -1,0 +1,144 @@
+{
+  "unit": {
+    "id": "siyar-khulafa-sanah-21",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 3,
+      "from": {
+        "page": "125",
+        "heading": "سنة إحدى وعشرين:"
+      },
+      "to": {
+        "page": "130",
+        "heading": "سنة اثنتين وعشرين:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "125",
+      "layer": "MAIN",
+      "exact": "سنة إحدى وعشرين:"
+    },
+    {
+      "id": "alexandria_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "126",
+      "layer": "MAIN",
+      "exact": "عن المفضل بن فضالة، عن عياش بن عباس القتباني، وعن غير واحد أن عمرا سار من فلسطين بالجيش من غير أمر عمر إلى مصر فافتتحها، فعتب عمر عليه إذ لم يعلمه، فكتب يستأذن عمر بمناهضة أهل الإسكندرية، فسار عمرو في سنة إحدى وعشرين، وخلف على الفسطاط خارجة بن حذافة العدوي، فالتقى القبط فهزمهم بعد قتال شديد، ثم التقاهم عند الكريون فقاتلوا قتالا شديدا، ثم انتهى إلى الإسكندرية، فأرسل إليه المقوقس يطلب الصلح"
+    },
+    {
+      "id": "alexandria_taken",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "126",
+      "layer": "MAIN",
+      "exact": "والهدنة منه، فأبى عليه، ثم جد في القتال حتى دخلها بالسيف، وغنم ما فيها من الروم، وجعل فيها عسكرا عليهم عبد الله بن حذافة السهمي، وبعث إلى عمر بالفتح"
+    },
+    {
+      "id": "alexandria_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "126",
+      "layer": "MAIN",
+      "exact": "عن المفضل بن فضالة، عن عياش بن عباس القتباني"
+    },
+    {
+      "id": "alexandria_fath_alexandria",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "126",
+      "layer": "MAIN",
+      "exact": "بمناهضة أهل الإسكندرية"
+    },
+    {
+      "id": "alexandria_fath_alexandria_year",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "126",
+      "layer": "MAIN",
+      "exact": "فسار عمرو في سنة إحدى وعشرين"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_alexandria",
+      "unit": "siyar-khulafa-sanah-21",
+      "ordinal": 1,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "alexandria_frame"
+      ],
+      "origin": {
+        "mention": "m_alexandria_by"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_alexandria",
+      "report": "r_alexandria",
+      "spans": [
+        "alexandria_text",
+        "alexandria_taken"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_alexandria_by",
+      "parent": "alexandria_frame",
+      "exact": "عياش بن عباس القتباني",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_alexandria_fath_alexandria",
+      "parent": "alexandria_fath_alexandria",
+      "exact": "الإسكندرية",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_alexandria_fath_alexandria",
+      "mention": "m_alexandria_fath_alexandria",
+      "event": "fath-alexandria",
+      "basis": [
+        {
+          "span": "alexandria_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_alexandria_fath_alexandria_year",
+      "subject": "m_alexandria_fath_alexandria",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 21,
+        "spans": [
+          "alexandria_fath_alexandria_year"
+        ]
+      },
+      "restsOn": [
+        "st_alexandria"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}

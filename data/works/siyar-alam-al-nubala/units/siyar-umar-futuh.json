@@ -50,6 +50,38 @@
       "page": "88",
       "layer": "MAIN",
       "exact": "وطاعون عمواس سنة ثماني عشرة"
+    },
+    {
+      "id": "yarmuk",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "88",
+      "layer": "MAIN",
+      "exact": "ثم كان اليرموك سنة خمس عشرة"
+    },
+    {
+      "id": "fath_jerusalem",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "88",
+      "layer": "MAIN",
+      "exact": "ثم كانت إيلياء وسرغ لسنة سبع عشرة"
+    },
+    {
+      "id": "nahavand",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "88",
+      "layer": "MAIN",
+      "exact": "وسنة إحدى وعشرين فتحت نهاوند"
+    },
+    {
+      "id": "fath_alexandria",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "88",
+      "layer": "MAIN",
+      "exact": "وفتحت الإسكندرية سنة اثنتين وعشرين"
     }
   ],
   "reports": [
@@ -91,6 +123,34 @@
       "exact": "طاعون عمواس",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "m_yarmuk",
+      "parent": "yarmuk",
+      "exact": "اليرموك",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_fath_jerusalem",
+      "parent": "fath_jerusalem",
+      "exact": "إيلياء",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_nahavand",
+      "parent": "nahavand",
+      "exact": "فتحت نهاوند",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_fath_alexandria",
+      "parent": "fath_alexandria",
+      "exact": "فتحت الإسكندرية",
+      "occurrence": 1,
+      "role": "REFERENT"
     }
   ],
   "identifications": [
@@ -98,6 +158,54 @@
       "id": "i_amwas",
       "mention": "amwas",
       "event": "plague-of-amwas",
+      "basis": [
+        {
+          "span": "account",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_yarmuk",
+      "mention": "m_yarmuk",
+      "event": "yarmuk",
+      "basis": [
+        {
+          "span": "account",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_fath_jerusalem",
+      "mention": "m_fath_jerusalem",
+      "event": "fath-jerusalem",
+      "basis": [
+        {
+          "span": "account",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_nahavand",
+      "mention": "m_nahavand",
+      "event": "nahavand",
+      "basis": [
+        {
+          "span": "account",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_fath_alexandria",
+      "mention": "m_fath_alexandria",
+      "event": "fath-alexandria",
       "basis": [
         {
           "span": "account",
@@ -122,6 +230,66 @@
         "report"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "a_yarmuk_year",
+      "subject": "m_yarmuk",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 15,
+        "spans": [
+          "yarmuk"
+        ]
+      },
+      "restsOn": [
+        "report"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_fath_jerusalem_year",
+      "subject": "m_fath_jerusalem",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 17,
+        "spans": [
+          "fath_jerusalem"
+        ]
+      },
+      "restsOn": [
+        "report"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "a_nahavand_year",
+      "subject": "m_nahavand",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 21,
+        "spans": [
+          "nahavand"
+        ]
+      },
+      "restsOn": [
+        "report"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_fath_alexandria_year",
+      "subject": "m_fath_alexandria",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 22,
+        "spans": [
+          "fath_alexandria"
+        ]
+      },
+      "restsOn": [
+        "report"
+      ],
+      "status": "DISPUTED"
     }
   ]
 }

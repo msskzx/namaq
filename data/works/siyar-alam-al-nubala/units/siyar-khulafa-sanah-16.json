@@ -1,0 +1,209 @@
+{
+  "unit": {
+    "id": "siyar-khulafa-sanah-16",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 3,
+      "from": {
+        "page": "114",
+        "heading": "سنة ست عشرة:"
+      },
+      "to": {
+        "page": "119",
+        "heading": "سنة سبع عشرة:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "114",
+      "layer": "MAIN",
+      "exact": "سنة ست عشرة:",
+      "suffix": "\n\nقيل: كانت وق"
+    },
+    {
+      "id": "madain_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "114",
+      "layer": "MAIN",
+      "exact": "وقال الطبري: فيها دخل المسلمون مدينة بهرشير وافتتحوا المدائن، فهرب منها يزدجرد ابن شهريار."
+    },
+    {
+      "id": "madain_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "114",
+      "layer": "MAIN",
+      "exact": "وقال الطبري: فيها دخل المسلمون"
+    },
+    {
+      "id": "madain_fath_ctesiphon",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "114",
+      "layer": "MAIN",
+      "exact": "وافتتحوا المدائن"
+    },
+    {
+      "id": "jerusalem_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "117",
+      "layer": "MAIN",
+      "exact": "وفيها: سار عمر رضي الله عنه إلى الشام وافتتح البيت المقدس،"
+    },
+    {
+      "id": "jerusalem_fath_jerusalem",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "117",
+      "layer": "MAIN",
+      "exact": "وافتتح البيت المقدس"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_author",
+      "unit": "siyar-khulafa-sanah-16",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "heading",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_madain",
+      "unit": "siyar-khulafa-sanah-16",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "madain_frame"
+      ],
+      "origin": {
+        "mention": "m_madain_by"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_heading",
+      "report": "r_author",
+      "spans": [
+        "heading"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_madain",
+      "report": "r_madain",
+      "spans": [
+        "madain_text"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_jerusalem",
+      "report": "r_author",
+      "spans": [
+        "jerusalem_text"
+      ],
+      "role": "AUTHOR_REPORT"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_madain_by",
+      "parent": "madain_frame",
+      "exact": "الطبري",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_madain_fath_ctesiphon",
+      "parent": "madain_fath_ctesiphon",
+      "exact": "افتتحوا المدائن",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_jerusalem_fath_jerusalem",
+      "parent": "jerusalem_fath_jerusalem",
+      "exact": "افتتح البيت المقدس",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_madain_fath_ctesiphon",
+      "mention": "m_madain_fath_ctesiphon",
+      "event": "fath-ctesiphon",
+      "basis": [
+        {
+          "span": "madain_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_jerusalem_fath_jerusalem",
+      "mention": "m_jerusalem_fath_jerusalem",
+      "event": "fath-jerusalem",
+      "basis": [
+        {
+          "span": "jerusalem_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_madain_fath_ctesiphon_year",
+      "subject": "m_madain_fath_ctesiphon",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 16,
+        "spans": [
+          "madain_text"
+        ],
+        "yearFrom": "heading"
+      },
+      "restsOn": [
+        "st_heading",
+        "st_madain"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_jerusalem_fath_jerusalem_year",
+      "subject": "m_jerusalem_fath_jerusalem",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 16,
+        "spans": [
+          "jerusalem_text"
+        ],
+        "yearFrom": "heading"
+      },
+      "restsOn": [
+        "st_heading",
+        "st_jerusalem"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}

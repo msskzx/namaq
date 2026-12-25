@@ -1,0 +1,120 @@
+{
+  "unit": {
+    "id": "siyar-khulafa-sanah-37",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 3,
+      "from": {
+        "page": "260",
+        "heading": "سنة سبع وثلاثين وقعة صفين:"
+      },
+      "to": {
+        "page": "278",
+        "heading": "سنة ثمان وثلاثين:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "260",
+      "layer": "MAIN",
+      "exact": "سنة سبع وثلاثين وقعة صفين:"
+    },
+    {
+      "id": "siffin_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "261",
+      "layer": "MAIN",
+      "exact": "ثم سار كل منهما يريد الآخر، فالتقوا بصفين لسبع بقين من المحرم، وشبت الحرب بينهم في أول صفر، فاقتتلوا أياما."
+    },
+    {
+      "id": "siffin_siffin",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "261",
+      "layer": "MAIN",
+      "exact": "فالتقوا بصفين"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_author",
+      "unit": "siyar-khulafa-sanah-37",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "heading",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_heading",
+      "report": "r_author",
+      "spans": [
+        "heading"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_siffin",
+      "report": "r_author",
+      "spans": [
+        "siffin_text"
+      ],
+      "role": "AUTHOR_REPORT"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_siffin_siffin",
+      "parent": "siffin_siffin",
+      "exact": "صفين",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_siffin_siffin",
+      "mention": "m_siffin_siffin",
+      "event": "siffin",
+      "basis": [
+        {
+          "span": "siffin_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_siffin_siffin_year",
+      "subject": "m_siffin_siffin",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 37,
+        "spans": [
+          "siffin_text"
+        ],
+        "yearFrom": "heading"
+      },
+      "restsOn": [
+        "st_heading",
+        "st_siffin"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}

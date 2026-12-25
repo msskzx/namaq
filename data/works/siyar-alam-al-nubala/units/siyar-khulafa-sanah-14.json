@@ -1,0 +1,209 @@
+{
+  "unit": {
+    "id": "siyar-khulafa-sanah-14",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 3,
+      "from": {
+        "page": "97",
+        "heading": "سنة أربع عشرة:"
+      },
+      "to": {
+        "page": "106",
+        "heading": "سنة خمس عشرة:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "97",
+      "layer": "MAIN",
+      "exact": "سنة أربع عشرة:",
+      "suffix": "\n\nفيها فتحت دم"
+    },
+    {
+      "id": "damascus_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "97",
+      "layer": "MAIN",
+      "exact": "فيها فتحت دمشق، وحمص، وبعلبك، والبصرة، والأبلة، ووقعة جسر أبي عبيد بأرض نجران، ووقعة فحل بالشام، في قول ابن الكلبي."
+    },
+    {
+      "id": "damascus_fath_damascus",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "97",
+      "layer": "MAIN",
+      "exact": "فيها فتحت دمشق"
+    },
+    {
+      "id": "kalbi_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "97",
+      "layer": "MAIN",
+      "exact": "ووقعة فحل بالشام، في قول ابن الكلبي."
+    },
+    {
+      "id": "kalbi_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "97",
+      "layer": "MAIN",
+      "exact": "ووقعة فحل بالشام، في قول ابن الكلبي"
+    },
+    {
+      "id": "kalbi_fihl",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "97",
+      "layer": "MAIN",
+      "exact": "ووقعة فحل بالشام"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_author",
+      "unit": "siyar-khulafa-sanah-14",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "heading",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_kalbi",
+      "unit": "siyar-khulafa-sanah-14",
+      "ordinal": 2,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "kalbi_frame"
+      ],
+      "origin": {
+        "mention": "m_kalbi_by"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_heading",
+      "report": "r_author",
+      "spans": [
+        "heading"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_damascus",
+      "report": "r_author",
+      "spans": [
+        "damascus_text"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_kalbi",
+      "report": "r_kalbi",
+      "spans": [
+        "kalbi_text"
+      ],
+      "role": "TRANSMITTED"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_damascus_fath_damascus",
+      "parent": "damascus_fath_damascus",
+      "exact": "فتحت دمشق",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_kalbi_by",
+      "parent": "kalbi_frame",
+      "exact": "ابن الكلبي",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    },
+    {
+      "id": "m_kalbi_fihl",
+      "parent": "kalbi_fihl",
+      "exact": "وقعة فحل",
+      "occurrence": 1,
+      "role": "REFERENT"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_damascus_fath_damascus",
+      "mention": "m_damascus_fath_damascus",
+      "event": "fath-damascus",
+      "basis": [
+        {
+          "span": "damascus_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "i_kalbi_fihl",
+      "mention": "m_kalbi_fihl",
+      "event": "fihl",
+      "basis": [
+        {
+          "span": "kalbi_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_damascus_fath_damascus_year",
+      "subject": "m_damascus_fath_damascus",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 14,
+        "spans": [
+          "damascus_text"
+        ],
+        "yearFrom": "heading"
+      },
+      "restsOn": [
+        "st_heading",
+        "st_damascus"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_kalbi_fihl_year",
+      "subject": "m_kalbi_fihl",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 14,
+        "spans": [
+          "kalbi_text"
+        ],
+        "yearFrom": "heading"
+      },
+      "restsOn": [
+        "st_heading",
+        "st_kalbi"
+      ],
+      "status": "DISPUTED"
+    }
+  ]
+}

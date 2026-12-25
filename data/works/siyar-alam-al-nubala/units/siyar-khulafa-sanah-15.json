@@ -1,0 +1,205 @@
+{
+  "unit": {
+    "id": "siyar-khulafa-sanah-15",
+    "work": "siyar-alam-al-nubala",
+    "type": "bab",
+    "numbers": {
+      "printed": ""
+    },
+    "bounds": {
+      "volume": 3,
+      "from": {
+        "page": "106",
+        "heading": "سنة خمس عشرة:"
+      },
+      "to": {
+        "page": "114",
+        "heading": "سنة ست عشرة:"
+      }
+    }
+  },
+  "spans": [
+    {
+      "id": "heading",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "106",
+      "layer": "MAIN",
+      "exact": "سنة خمس عشرة:",
+      "suffix": "\n\nفي أولها افت"
+    },
+    {
+      "id": "yarmuk_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "107",
+      "layer": "MAIN",
+      "exact": "كانت وقعة مشهودة، نزلت الروم اليرموك في رجب سنة خمس عشرة، وقيل: سنة ثلاث عشرة وأراه وهما"
+    },
+    {
+      "id": "yarmuk_yarmuk",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "107",
+      "layer": "MAIN",
+      "exact": "نزلت الروم اليرموك في رجب"
+    },
+    {
+      "id": "yarmuk_yarmuk_year",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "107",
+      "layer": "MAIN",
+      "exact": "في رجب سنة خمس عشرة"
+    },
+    {
+      "id": "qil_text",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "107",
+      "layer": "MAIN",
+      "exact": "وقيل: سنة ثلاث عشرة وأراه وهما"
+    },
+    {
+      "id": "qil_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "107",
+      "layer": "MAIN",
+      "exact": "وقيل: سنة ثلاث عشرة"
+    },
+    {
+      "id": "qil_year",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "107",
+      "layer": "MAIN",
+      "exact": "وقيل: سنة ثلاث عشرة"
+    },
+    {
+      "id": "wahm",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 3,
+      "page": "107",
+      "layer": "MAIN",
+      "exact": "سنة ثلاث عشرة وأراه وهما"
+    }
+  ],
+  "reports": [
+    {
+      "id": "r_author",
+      "unit": "siyar-khulafa-sanah-15",
+      "ordinal": 1,
+      "voice": "AUTHOR",
+      "voiceBasis": "heading",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
+    },
+    {
+      "id": "r_qil",
+      "unit": "siyar-khulafa-sanah-15",
+      "ordinal": 2,
+      "voice": "REPORTED_ANONYMOUS",
+      "frame": [
+        "qil_frame"
+      ],
+      "origin": {
+        "mention": "m_qil_by"
+      },
+      "chainState": "DEFERRED"
+    }
+  ],
+  "statements": [
+    {
+      "id": "st_yarmuk",
+      "report": "r_author",
+      "spans": [
+        "yarmuk_text"
+      ],
+      "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "st_qil",
+      "report": "r_qil",
+      "spans": [
+        "qil_text"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "st_wahm",
+      "report": "r_author",
+      "spans": [
+        "wahm"
+      ],
+      "role": "AUTHOR_SYNTHESIS"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "m_yarmuk_yarmuk",
+      "parent": "yarmuk_yarmuk",
+      "exact": "اليرموك",
+      "occurrence": 1,
+      "role": "REFERENT"
+    },
+    {
+      "id": "m_qil_by",
+      "parent": "qil_frame",
+      "exact": "قيل",
+      "occurrence": 1,
+      "role": "NARRATOR"
+    }
+  ],
+  "identifications": [
+    {
+      "id": "i_yarmuk_yarmuk",
+      "mention": "m_yarmuk_yarmuk",
+      "event": "yarmuk",
+      "basis": [
+        {
+          "span": "yarmuk_text",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a_yarmuk_yarmuk_year",
+      "subject": "m_yarmuk_yarmuk",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 15,
+        "spans": [
+          "yarmuk_yarmuk_year"
+        ]
+      },
+      "restsOn": [
+        "st_yarmuk"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_qil_yarmuk_year",
+      "subject": "m_yarmuk_yarmuk",
+      "predicate": "event.year",
+      "value": {
+        "parsed": 13,
+        "spans": [
+          "qil_year"
+        ]
+      },
+      "restsOn": [
+        "st_qil"
+      ],
+      "status": "DISPUTED",
+      "rejectedBy": [
+        "st_wahm"
+      ]
+    }
+  ]
+}

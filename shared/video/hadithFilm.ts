@@ -4,7 +4,7 @@ import { sceneText, type Told } from '../hadith/reportText';
 import { reportSlots } from '../stories/story';
 
 export type FilmBlock =
-  | { kind: 'narration'; words: string[]; tail?: true }
+  | { kind: 'narration'; words: string[]; isnad?: number; tail?: true }
   | { kind: 'turn'; lead: string[]; words: string[]; who: string; start: boolean; tail?: true };
 
 export type FilmCast = { who: string; label: string; slot: number };
@@ -31,8 +31,8 @@ export function hadithFilm(told: Told, title: string, source: string, slotCount:
   const chain = isnad ? wordsOf(bookText(isnad.text)) : [];
   const [first, ...rest] = film;
   const opened: FilmBlock[] = !chain.length ? film
-    : first?.kind === 'narration' ? [{ ...first, words: [...chain, ...first.words] }, ...rest]
-      : [{ kind: 'narration', words: chain }, ...film];
+    : first?.kind === 'narration' ? [{ ...first, words: [...chain, ...first.words], isnad: chain.length }, ...rest]
+      : [{ kind: 'narration', words: chain, isnad: chain.length }, ...film];
   return { title, source, cast, blocks: opened };
 }
 

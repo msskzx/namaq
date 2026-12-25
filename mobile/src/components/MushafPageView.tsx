@@ -16,7 +16,8 @@ import { breakLines, FLOW_LINE, flowSize } from '@/lib/pageZoom';
 import { WORD_GAP } from '@shared/quran/quranText/flow';
 import { QuranLine } from './quran/text/QuranLines';
 import TajweedLetters from './quran/text/TajweedLetters';
-import { tajweedColours } from '@/lib/settings';
+import { mushafLook, tajweedColours } from '@/lib/settings';
+import { PrintedBadge, PrintedFrame, PrintedTitle } from './PrintedOrnament';
 import MushafBands from './MushafBands';
 import { wordBoxes } from '@/lib/wordBoxes';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -85,6 +86,8 @@ const veilLook = (look: string, text: string, size: number, palette: Palette) =>
 type Body = { width: number; height: number; of?: string };
 
 const smallOf = (width: number) => Math.max(11, width * 0.026);
+const PAGE_MARGIN = 0.02;
+const RULES = 4;
 const HEADER_ABOVE = 0.01;
 const HEADER_BELOW = 0.02;
 const headerOf = (width: number) => Math.ceil(Math.max(20, smallOf(width) * 1.6)) + 4;
@@ -98,11 +101,12 @@ const NO_WORDS: ReadonlySet<string> = new Set();
 const groupText = (word: string, marks: number[]) => `${word}${marks.map(end => `${word ? ' ' : ''}${num(end)}`).join('')}`;
 
 const NUMBER_RING = 0.5;
+const OVAL_TITLE = 2.6;
 
-function SurahNumber({ surah, ring, palette }: { surah: number; ring: number; palette: Palette }) {
+function SurahNumber({ surah, ring, palette, ground }: { surah: number; ring: number; palette: Palette; ground?: string }) {
   return (
     <View accessible={false} importantForAccessibility="no-hide-descendants" pointerEvents="none"
-      style={{ position: 'absolute', right: ring * 0.3, width: ring, height: ring, borderRadius: ring / 2, borderWidth: 1, borderColor: palette.muted, alignItems: 'center', justifyContent: 'center' }}>
+      style={{ position: 'absolute', right: ring * 0.3, width: ring, height: ring, borderRadius: ring / 2, borderWidth: 1, borderColor: palette.muted, backgroundColor: ground, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ color: palette.muted, fontSize: ring * 0.42, lineHeight: ring * 0.9 }}>{num(surah)}</Text>
     </View>
   );
@@ -110,6 +114,8 @@ function SurahNumber({ surah, ring, palette }: { surah: number; ring: number; pa
 
 function MushafPageView({ page, data, model, palette, width, height, top, names, mark, markThrough = null, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, zoom = 1, onHeight, onDrawn, focus, onFocus, slice, anonymous = false }: Props) {
   const flowing = zoom > 1;
+  const printed = mushafLook.use()[0] === 'printed' && !slice;
+  const rule = printed ? 'transparent' : palette.rule;
   // see R0058
   const [bodies, setBodies] = useState<{ page?: Body; flow?: Body }>({});
   const estimate = slice ? { width, height, of: `${width}x${height}` } : bodyOf(width, height);
@@ -140,7 +146,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   const oval = useMemo(() => {
     if (!opening || !body || flowing || slice) return null;
     const count = itemCount - 1;
-    const top = (body.height - oneLine * (count + 2.6)) / 2 + oneLine * 2.6;
+    const top = (body.height - oneLine * (count + OVAL_TITLE)) / 2 + oneLine * OVAL_TITLE;
     const centre = top + (count * oneLine) / 2;
     const ry = (count / 2 + 0.7) * oneLine;
     const rx = body.width / 2 - 2;
@@ -171,6 +177,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   const inBlock = block < (body?.width ?? 0) - 0.5 ? { width: block, alignSelf: 'center' as const } : null;
   const sliceLine = rowHeight * 0.72 * SLICE_LINE;
   const lineHeight = slice ? sliceLine : pageLine;
+  const above = oval ? oval.top - oneLine * OVAL_TITLE : 0;
   const titleLine = flowing ? size * FLOW_LINE : slice ? sliceLine : oneLine;
   const sliceHeight = slice ? data.items.slice(slice.from, slice.to + 1).reduce((sum, item) => sum + ('line' in item ? lineHeight : titleLine), 0) : 0;
 
@@ -279,14 +286,15 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
       {!slice && <View style={{ height: headerOf(width) + width * HEADER_BELOW, flexDirection: 'row', alignItems: 'center', paddingHorizontal: width * 0.05, paddingBottom: 4 + width * HEADER_BELOW, gap: 6 }}>
         <Text style={{ flex: 1, textAlign: 'right', color: palette.muted, fontSize: small }}>{anonymous ? '' : `الجزء ${juzName(data.juz)}`}</Text>
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
-          {!anonymous && badges.map(label => (
-            <Text key={label} style={{ borderWidth: 1, borderColor: label === 'سجدة' ? palette.accent : palette.rule, color: label === 'سجدة' ? palette.ink : palette.muted, borderRadius: 10, paddingHorizontal: 7, fontSize: 11, lineHeight: 18 }}>{label}</Text>
-          ))}
+          {!anonymous && badges.map(label => (printed
+            ? <PrintedBadge key={label} label={label} palette={palette} />
+            : <Text key={label} style={{ borderWidth: 1, borderColor: label === 'سجدة' ? palette.accent : palette.rule, color: label === 'سجدة' ? palette.ink : palette.muted, borderRadius: 10, paddingHorizontal: 7, fontSize: 11, lineHeight: 18 }}>{label}</Text>))}
         </View>
         <Text style={[{ flex: 1, textAlign: 'left', color: palette.muted, fontSize: small }, current && surahHidden(current) ? veiled : null]}>{!anonymous && current && names[current] ? names[current] : ''}</Text>
       </View>}
-      <View style={slice ? undefined : { ...(flowing ? { flexGrow: 1 } : { flex: 1 }), borderWidth: 1, borderColor: palette.rule }}>
-        <View style={slice ? undefined : { ...(flowing ? { flexGrow: 1 } : { flex: 1 }), margin: 2, borderWidth: 1, borderColor: palette.rule, paddingHorizontal: width * 0.0125, paddingTop: width * 0.015 }}>
+      <View style={slice ? undefined : { ...(flowing ? { flexGrow: 1 } : { flex: 1 }), borderWidth: 1, borderColor: rule }}>
+        {printed && <PrintedFrame out={1 + width * PAGE_MARGIN} room={width * PAGE_MARGIN + RULES} palette={palette} />}
+        <View style={slice ? undefined : { ...(flowing ? { flexGrow: 1 } : { flex: 1 }), margin: 2, borderWidth: 1, borderColor: rule, paddingHorizontal: width * 0.0125, paddingTop: width * 0.015 }}>
           <Pressable {...press(null)} style={slice ? { height: sliceHeight, overflow: 'hidden' } : flowing ? { flexGrow: 1 } : { flex: 1, overflow: 'hidden' }} onLayout={event => { const { width: w, height: h } = event.nativeEvent.layout; setBodies(prev => ({ ...prev, [flowing ? 'flow' : 'page']: { width: w, height: h, of: `${width}x${height}` } })); }}>
             {!measured && (
               <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: 0, width: 10000, opacity: 0 }}>
@@ -300,13 +308,13 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                 })}
               </View>
             )}
-            {oval && (
+            {oval && !printed && (
               <Svg pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0 }} width={body!.width} height={body!.height}>
                 <Ellipse cx={body!.width / 2} cy={oval.centre} rx={oval.rx} ry={oval.ry} stroke={palette.rule} strokeWidth={1} fill="none" />
                 <Ellipse cx={body!.width / 2} cy={oval.centre} rx={oval.rx - 3} ry={oval.ry - 3} stroke={palette.rule} strokeWidth={1} fill="none" />
               </Svg>
             )}
-            {oval && <View style={{ height: oval.top - oneLine * 2.6 }} />}
+            {oval && !printed && <View style={{ height: above }} />}
             {size > 0 && rows.map(row => {
               if ('item' in row) {
                 const item = data.items[row.item];
@@ -314,11 +322,12 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                   surahHere = item.surah;
                   const veil = surahHidden(item.surah);
                   return (
-                    <View key={row.id} style={[{ height: titleLine * (oval ? 2.6 : 1), justifyContent: oval ? 'flex-start' : 'center' }, inBlock]}>
-                      <View style={{ height: titleLine * 0.94, borderWidth: 1, borderColor: palette.rule, padding: 2 }}>
-                        <View style={{ flex: 1, borderWidth: 1, borderColor: palette.rule, alignItems: 'center', justifyContent: 'center' }}>
+                    <View key={row.id} style={[{ height: titleLine * (oval ? OVAL_TITLE : 1) + (printed ? above : 0), justifyContent: oval ? 'flex-start' : 'center' }, inBlock]}>
+                      <View style={{ height: titleLine * 0.94, borderWidth: 1, borderColor: rule, padding: 2 }}>
+                        {printed && <PrintedTitle out={1} width={block} height={titleLine * 0.94} ring={titleLine * NUMBER_RING} palette={palette} />}
+                        <View style={{ flex: 1, borderWidth: 1, borderColor: rule, alignItems: 'center', justifyContent: 'center' }}>
                           <Text style={[{ fontFamily: QURAN_FONT, fontSize: Math.min(size * 0.8, titleLine * 0.46), color: palette.ink }, veil ? veiled : null, veil && next === `${item.surah}:1` ? upcoming : null]}>{names[item.surah]}</Text>
-                          {names[item.surah] ? <SurahNumber surah={item.surah} ring={titleLine * NUMBER_RING} palette={palette} /> : null}
+                          {names[item.surah] ? <SurahNumber surah={item.surah} ring={titleLine * NUMBER_RING} palette={palette} ground={printed ? palette.card : undefined} /> : null}
                         </View>
                       </View>
                     </View>

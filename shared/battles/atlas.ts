@@ -1,5 +1,5 @@
 import type { AppBattle } from './battle';
-import { frameOf, PIN_JOIN, projector, type Box, type LonLat } from './map';
+import { frameOf, PIN_JOIN, projector, RELIEF_EXTENT, type Box, type LonLat } from './map';
 import { battleKind, MADINAH_YEARS, type BattleKind } from './timeline';
 
 export type AtlasLayer = 'life' | 'after';
@@ -49,8 +49,8 @@ export function stopBattles<B extends Pick<AppBattle, 'year'>>(battles: readonly
   return stop === 'all' ? here.sort((a, b) => order(a) - order(b)) : here;
 }
 
-export function atlasStops(battles: readonly Pick<AppBattle, 'year'>[]): AtlasStop[] {
-  const years = [...new Set(battles.flatMap(battle => yearOf(battle) ?? []))].sort((a, b) => a - b);
+export function atlasStops(battles: readonly Pick<AppBattle, 'year'>[], also: readonly number[] = []): AtlasStop[] {
+  const years = [...new Set([...battles.flatMap(battle => yearOf(battle) ?? []), ...also])].sort((a, b) => a - b);
   return ['all', ...years, ...(battles.some(battle => yearOf(battle) === undefined) ? ['undated' as const] : [])];
 }
 
@@ -86,9 +86,25 @@ export function battlesAt<B extends Pick<AppBattle, 'year' | 'place'>>(battles: 
 
 export type AtlasScreen = { width: number; height: number; top: number; bottom: number };
 
-export function screenBox(points: readonly LonLat[], screen: AtlasScreen): Box {
+export function yearBox(points: readonly LonLat[], lit: readonly LonLat[], screen: AtlasScreen, room: number, edge: number): Box {
+  const { width, height, top, bottom } = screen;
+  const wide = screenBox(points, screen, room);
+  const [west, south, east, north] = RELIEF_EXTENT;
+  const middle = (top + bottom) / 2;
+  const centre: LonLat = [(wide[0] + wide[2]) / 2, wide[3] - (middle * (wide[3] - wide[1])) / height];
+  const [lons, lats] = [0, 1].map(axis => (lit.length ? lit : [centre]).map(at => at[axis]));
+  const [low, high] = [Math.min(...lats), Math.max(...lats)];
+  const perLon = (width / (wide[2] - wide[0])) / (height / (wide[3] - wide[1]));
+  const perLat = Math.max(height / (wide[3] - wide[1]), height / (north - south), width / (east - west) / perLon, (height - bottom) / (low - south), (top + edge) / (north - high));
+  const [tall, across, side] = [height / perLat, width / perLat / perLon, edge / perLat / perLon];
+  const upper = Math.min(north, low + bottom / perLat, Math.max(centre[1] + middle / perLat, high + (top + edge) / perLat, south + tall));
+  const left = Math.max(west, Math.min(east - across, Math.min(...lons) - side, Math.max(centre[0] - across / 2, Math.max(...lons) + side - across)));
+  return [left, upper - tall, left + across, upper];
+}
+
+export function screenBox(points: readonly LonLat[], screen: AtlasScreen, room?: number): Box {
   const band = Math.max(1, screen.bottom - screen.top);
-  const [west, south, east, north] = frameOf(points, band / screen.width);
+  const [west, south, east, north] = frameOf(points, band / screen.width, undefined, room);
   const perPoint = (north - south) / band;
   return [west, south - (screen.height - screen.bottom) * perPoint, east, north + screen.top * perPoint];
 }

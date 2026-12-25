@@ -3,14 +3,14 @@ import { Text } from '@/ui/Text';
 import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Paintbrush, Play, ShieldCheck, Timer, Vibrate, Volume2 } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
 import Logo from '@/ui/Logo';
-import ThemeTiles, { LookPreview, MarkTiles } from './ThemeTiles';
+import ThemeTiles, { LookPreview, MUSHAF_LOOK_NAMES, MarkTiles, MushafLookTiles } from './ThemeTiles';
 import Card from '@/ui/Card';
 import SettingRow from '@/ui/SettingRow';
 import { THEME_TILES, currentTile } from '@shared/cardTint';
 import { MARK_MODE_NAMES } from '@shared/quran/wordMatch';
 import { interestsAsked } from '@shared/interests';
 import { GestureSettings } from './ReaderSheets';
-import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafSpread, penRule, quizSounds, tajweedColours, themeChoice } from '@/lib/settings';
+import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafLook, mushafSpread, penRule, quizSounds, tajweedColours, themeChoice } from '@/lib/settings';
 import Toggle from '@/ui/Toggle';
 import Button, { Row } from '@/ui/Button';
 import ColourKey from '@/ui/ColourKey';
@@ -32,6 +32,7 @@ export function MushafSettings({ palette }: { palette: Palette }) {
   const [beside] = besideLayout.use();
   const [pen] = penRule.use();
   const [tajweed] = tajweedColours.use();
+  const [look] = mushafLook.use();
   const { width, height } = useWindowDimensions();
   const tablet = isTablet(width, height);
   const lookLabel = `${THEME_TILES.find(tile => tile.key === currentTile(theme, tints))?.ar ?? ''} · ${MARK_MODE_NAMES[marks].ar}`;
@@ -51,6 +52,9 @@ export function MushafSettings({ palette }: { palette: Palette }) {
           <BesideSetting palette={palette} />
           {tablet ? <SpreadSetting palette={palette} /> : null}
         </View>
+      </SettingRow>
+      <SettingRow Icon={BookOpen} title="شكل الصفحة" value={MUSHAF_LOOK_NAMES[look]} palette={palette}>
+        <MushafLookTiles palette={palette} />
       </SettingRow>
       <SettingRow Icon={Paintbrush} title="ألوان التجويد" value={tajweed ? 'ظاهرة' : 'مخفية'} palette={palette}>
         <TajweedSetting palette={palette} />

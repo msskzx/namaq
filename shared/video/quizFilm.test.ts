@@ -50,6 +50,13 @@ describe('which quiz questions become a video (owner, 2026-12-20)', () => {
     expect(filmable(question)).toBe(true);
   });
 
+  it('does not ask again in words what the title over it already says', () => {
+    const complete = filmed.filter(({ kind }) => ['TARAJIM_NASAB_FILL', 'TUHFA_COMPLETE', 'BAYQUNIYYA_COMPLETE'].includes(kind.id));
+    expect(complete.length).toBeGreaterThan(0);
+    expect(complete.filter(({ film }) => film.ask.length)).toEqual([]);
+    expect(filmed.filter(({ film }) => !film.ask.length && !film.body.length)).toEqual([]);
+  });
+
   it('films most kinds of the feed, the ordering and nasab questions included', () => {
     const kinds = new Set(filmed.map(({ kind }) => kind.id));
     expect(kinds.has('ORDER')).toBe(true);
@@ -121,7 +128,7 @@ describe('the video\'s timing', () => {
 describe('the recorder page', () => {
   it('keeps the question inside its script, so no text in it can end the script early', () => {
     const film = filmed[0].film;
-    const html = quizVideoPage({ film: { ...film, ask: [{ text: '</script><b>' }] }, speed: 1, look: { paper: '#000000', card: '#111111', ink: '#ffffff', muted: '#cccccc', rule: '#888888', quote: '#eeeeee', accent: '#ff00ff', right: '#00ff00', onRight: '#ffffff', band: '#ffff00', ui: 'serif', quran: 'serif', logo: '' } })('');
+    const html = quizVideoPage({ film: { ...film, ask: [{ text: '</script><b>' }] }, head: { title: 'x' }, speed: 1, look: { paper: '#000000', green: '#00ff00', lifted: '#111111', headGround: '#222222', onHead: '#ffffff', ink: '#ffffff', muted: '#cccccc', rule: '#888888', quote: '#eeeeee', accent: '#ff00ff', right: '#00ff00', onRight: '#ffffff', band: '#ffff00', ui: 'serif', quran: 'serif', logo: '' } })('');
     expect(html.match(/<\/script>/g)).toHaveLength(1);
   });
 });

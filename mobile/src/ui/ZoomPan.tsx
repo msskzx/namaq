@@ -51,7 +51,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
     atHome.set(false);
     goingHome.set(false);
   };
-  useOnChange([homeTurn, width, height, content.width, content.height], () => {
+  useOnChange([homeTurn, home.s, home.x, home.y, width, height, content.width, content.height], () => {
     const now = camera.get();
     const held = coverCamera({ ...now, s: (now.s * laidOn.current) / content.width }, content, view, most);
     const there = coverCamera(home, content, view, most);
