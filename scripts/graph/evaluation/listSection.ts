@@ -5,10 +5,10 @@ import { ayatIn } from '../../../src/lib/model/ayat';
 import { normalizeWord } from '../../../shared/quran/normalize';
 import { type ayahFinder,quotedAyat } from './listLeads';
 
-export type Fact = {paragraph:number;relation:string;at:string[];value:string;place:string;when:string;all:string};
+export type Fact = {paragraph:number;subject:string;relation:string;at:string[];value:string;place:string;when:string;all:string};
 export type Paragraph = {number:number;pages:string[];text:string;ayat:string[]};
-export type Section = {folder:string;book:string;pages:string;people:string[];paragraphs:Paragraph[];facts:Fact[];elsewhere:Fact[]};
-type Info = {book:string;pages:string;text:string;facts:string;people:string[]};
+export type Section = {folder:string;book:string;pages:string;people:string[];paragraphs:Paragraph[];facts:Fact[];elsewhere:Fact[];unread:string[]};
+type Info = {book:string;pages:string;text:string;facts:string|string[];people:string[]};
 
 const page = (place:string) => {
   const [volume,number] = place.split('/').map(Number);
@@ -39,11 +39,11 @@ const latin = (text:string) => text.replace(/[٠-٩]/gu,digit => String('٠١٢�
 
 type Find = ReturnType<typeof ayahFinder>;
 
-export function ayatOf(subject:string,find:Find):string[] {
+export function ayatOf(subject:string,find:Find,bareSurah = false):string[] {
   const text = latin(subject).replace(/^\?/,'').replace(/ *- */gu,'-');
   if (/^[{﴿]/u.test(text)) return quotedAyat(text,find);
   const [,word,name,ayat] = /^(?:(سورة|آية) )?(\p{L}[\p{L}\p{M} ]*?)(?::? (\d+(?:-\d+)?))?$/u.exec(text)??[];
-  if (name&&(ayat||word==='سورة')) {
+  if (name&&(ayat||word==='سورة'||bareSurah)) {
     const surah = surahWords.indexOf(normalizeWord(name))+1;
     if (!surah) return [];
     return ayat ? ayatIn(`${surah}:${ayat}`)??[] : [`${surah}`];
@@ -57,11 +57,15 @@ export function ayatOf(subject:string,find:Find):string[] {
   });
 }
 
+const OF_SURAH = /^(?:CLASS|REVEALED_AT|REVEALED_DURING|REVEALED_WHEN|NEW: revealed at)$/;
+const TIES_AYAH = /^(?:REVEALED_ABOUT|NEW: quoted of)/;
+const OF_REVELATION = /^(?:CLASS|EXCEPT|REVEALED_\w+|NEW: revealed |NEW: quoted of)/;
+
 export function readFacts(text:string,find:Find):Fact[] {
   return text.split('\n').filter(line => line.startsWith('F | ')).map(line => {
     const [,paragraph,subject,relation,value,place,when] = line.split(' | ') as string[];
-    return {paragraph:Number(paragraph),relation:relation!,value:value!,place:place!,when:when!,all:line,
-      at:[...new Set([...ayatOf(subject!,find),...relation!.startsWith('REVEALED_ABOUT')?ayatOf(value!,find):[]])]};
+    return {paragraph:Number.parseInt(paragraph!,10),subject:subject!,relation:relation!,value:value!,place:place!,when:when!,all:line,
+      at:[...new Set([...ayatOf(subject!,find,OF_SURAH.test(relation!)),...TIES_AYAH.test(relation!)?ayatOf(value!,find):[]])]};
   });
 }
 
@@ -77,8 +81,10 @@ export function loadSections(root:string,book:string,range:string,find:Find):Sec
       .map(paragraph => ({...paragraph,ayat:quotedAyat(paragraph.text,find)}));
     if (!paragraphs.length) return [];
     const kept = new Set(paragraphs.map(({number}) => number));
-    const facts = readFacts(readFileSync(join(folder,info.facts),'utf8'),find);
+    const facts = readFacts([info.facts].flat().map(file => readFileSync(join(folder,file),'utf8')).join('\n'),find);
+    const own = facts.filter(({paragraph}) => kept.has(paragraph));
     return [{folder,book,pages:info.pages,people:info.people,paragraphs,
-      facts:facts.filter(({paragraph}) => kept.has(paragraph)),elsewhere:facts.filter(({paragraph}) => !kept.has(paragraph))}];
+      facts:own,elsewhere:facts.filter(({paragraph}) => !kept.has(paragraph)),
+      unread:own.filter(({relation,at}) => !at.length&&OF_REVELATION.test(relation)).map(({all}) => all.split(' | ').slice(1,5).join(' | '))}];
   });
 }

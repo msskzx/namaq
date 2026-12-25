@@ -157,6 +157,11 @@
     "sha256": "eb9ff364153549ef0ac9c6e37a1551736653937514eec295c98aac38c3306fcb",
     "what": "Sunan al-Tirmidhi (Shakir), turath digital copy"
   },
+  "turath-146": {
+    "url": "https://files.turath.io/books-v3/146.json",
+    "sha256": "ad3120e8afec83fbad6bf431f26cfd653d3992958433defd1d41ddc6841035c3",
+    "what": "Ibn Sa'd, al-Tabaqat al-Kubra, ed. Ali Muhammad Umar (al-Khanji, 1421/2001), turath.io export of Shamela 146; scripts/history/sweepStorePages.ts compares the page store against it"
+  },
   "turath-1673": {
     "url": "https://files.turath.io/books-v3/1673.json",
     "sha256": "f5b70882b4c4fdcfd392c46a048f3c2139c8e7b990c286f151cc7c9ec790c216",
@@ -206,6 +211,11 @@
     "url": "https://files.turath.io/books-v3/21795.json",
     "sha256": "5db1211c5a8c8c72ada3f89e9adfd7f610e5fc725bbbe557477c99cbf973b66d",
     "what": "Musnad al-Darimi, turath digital copy"
+  },
+  "turath-2247": {
+    "url": "https://files.turath.io/books-v3/2247.json",
+    "sha256": "e993cb5054143707e5aa96953bd20292246888e3eab921a6b10d00b5f6e56bdd",
+    "what": "Lubab al-Nuqul, al-Suyuti, turath digital copy"
   },
   "turath-23193": {
     "url": "https://files.turath.io/books-v3/23193.json",
