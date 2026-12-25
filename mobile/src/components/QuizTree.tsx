@@ -190,7 +190,7 @@ function TreeSave({ phrase, piece, text }: { phrase: string; piece: BranchPiece 
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const saved = piece ? isSaved(piece, bookmarks) : bookmarks.some(bookmark => bookmark.id === phrase);
   const save = () => piece ? toggleSaved(piece) : toggleBookmark({ id: phrase, text, href: branchesHref(phrase) });
-  return <IconButton Icon={Bookmark} name={saved ? 'محفوظة' : 'احفظ'} label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={save} tone="ink" on={saved} fill={saved} />;
+  return <IconButton Icon={Bookmark} name={saved ? 'محفوظة' : 'احفظ'} label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={save} tone="ink" on={saved} fill />;
 }
 
 const NO_SHEET = () => {};

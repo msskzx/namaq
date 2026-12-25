@@ -1,11 +1,14 @@
 import { useContext } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { ChevronRight, Search, X, type LucideProps } from 'lucide-react-native';
 import { usePalette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
 import { Text } from '@/ui/Text';
 import { BUTTON_HEIGHT } from '@/ui/Button';
 import { InCardRow } from '@/ui/cardContext';
+import { useMarkIn } from '@/ui/motion';
+import { buzz } from '@/lib/haptics';
 
 type IconType = (props: LucideProps) => React.ReactNode;
 
@@ -43,6 +46,16 @@ type Props = Look & {
   centre?: number;
 };
 
+function FillGlyph({ Icon, on, size, color, tint }: { Icon: IconType; on: boolean; size: number; color: string; tint: string }) {
+  const grown = useMarkIn(on);
+  return (
+    <>
+      <Icon size={size} color={color} fill="none" strokeWidth={on ? 2.25 : 2} />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, grown]}><Icon size={size} color={tint} fill={tint} strokeWidth={2.25} /></Animated.View>
+    </>
+  );
+}
+
 export default function IconButton({ Icon, name, label = name, onPress, size = 'bar', tone: given, on, fill = false, round = false, big = false, disabled, render, dot, expanded, role = 'button', centre = ICON_CENTRE }: Props) {
   const palette = usePalette();
   const inRow = useContext(InCardRow);
@@ -51,12 +64,14 @@ export default function IconButton({ Icon, name, label = name, onPress, size = '
   const off = tone === 'ink' ? palette.ink : tone === 'green' ? palette.green : palette.muted;
   const lit = on ? (tone === 'green' ? palette.green : palette.accent) : off;
   const color = round ? palette.onAccent : lit;
-  const filled = !round && on && fill ? palette.accent : 'none';
   const nameColor = on ? palette.ink : palette.muted;
-  const glyph = render ? render({ size: dims.icon, color, fill: round ? color : filled }) : <Icon size={dims.icon} color={color} fill={round ? color : filled} strokeWidth={on ? 2.25 : 2} />;
+  const glyph = render ? render({ size: dims.icon, color, fill: round ? color : 'none' })
+    : fill && !round ? <FillGlyph Icon={Icon} on={!!on} size={dims.icon} color={color} tint={palette.accent} />
+    : <Icon size={dims.icon} color={color} fill={round ? color : 'none'} strokeWidth={on ? 2.25 : 2} />;
+  const press = fill && !on ? () => { buzz(); onPress(); } : onPress;
   const small = !round && size === 'small';
   return (
-    <Tap onPress={onPress} disabled={disabled} hitSlop={HIT} accessibilityRole={role} accessibilityLabel={label}
+    <Tap onPress={press} disabled={disabled} hitSlop={HIT} accessibilityRole={role} accessibilityLabel={label}
       accessibilityState={{ ...(on === undefined ? {} : { selected: on }), ...(expanded === undefined ? {} : { expanded }), ...(disabled ? { disabled } : {}) }}
       style={({ pressed }) => ({
         minWidth: small ? dims.box : 44, height: small ? dims.box : undefined, minHeight: small ? undefined : NAMED_HEIGHT,

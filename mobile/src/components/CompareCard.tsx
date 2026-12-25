@@ -2,11 +2,11 @@ import { memo, useMemo, useRef, useState, useSyncExternalStore, type ComponentPr
 import OpenButton from '@/ui/OpenButton';
 import { View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/Text';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { Bookmark, ChevronDown, ChevronUp, Clapperboard, Columns2, GalleryHorizontal, Rows2, Pause, UnfoldHorizontal, Play, RotateCcw, Send } from 'lucide-react-native';
 import type { CardAyah, CardSide, PairCard } from '@shared/quran/compareCards';
 import { ayahStarts, isRefrain, type ReadStep } from '@shared/quran/readPlan';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
+import { buzz } from '@/lib/haptics';
 import { num } from '@shared/quran/arabicNumber';
 import { aroundOf, besideRows, opensBeside, partLabel, rowSides, runsLabel, savedIdsOf, shownAyat, sideKeys, sideLabel, silentNote, surahName, toggleCardSaved, type AroundAyah } from '@/lib/compare';
 import { around as aroundSetting, besideLayout, type BranchView } from '@/lib/settings';
@@ -145,8 +145,6 @@ function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped =
   const toggle = (row: number) => setFolded(current => (current.includes(row) ? current.filter(other => other !== row) : [...current, row]));
   const partName = (cardSide: CardSide, row: number) => `${surahName(cardSide.surah)} ${runsLabel(cardSide.rows![row])}`.trim();
 
-  const scale = useSharedValue(1);
-  const popped = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   const inner = { paddingHorizontal: COMPARE_CARD.padding, paddingVertical: 8 };
   const lastTap = useRef(0);
   const tap = () => {
@@ -154,7 +152,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped =
     if (now - lastTap.current < DOUBLE_TAP) {
       lastTap.current = 0;
       if (!saved) toggleCardSaved(card);
-      scale.set(withSequence(withTiming(1.35, { duration: 120 }), withTiming(1, { duration: 160 })));
+      buzz();
     } else lastTap.current = now;
   };
 
@@ -274,8 +272,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped =
   const share = () => shareCard({ palette, content: width => <View style={{ width, gap: 6 }}><NoCopy><View style={cardFrame}>{bodyOf(true)}{quote}</View></NoCopy>
     {sides.map((side, i) => <CopyAyat key={i} keys={sideKeys(side)} />)}{link ? <CopyWords>{link.text}</CopyWords> : null}
     <PictureRefs sources={sources} palette={palette} /></View>, onVideo: record, onPageVideo });
-  const saveButton = <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'إزالة من المحفوظة' : 'حفظ'} onPress={() => toggleCardSaved(card)} on={saved} fill
-    render={icon => <Animated.View style={popped}><Bookmark {...icon} /></Animated.View>} />;
+  const saveButton = <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'إزالة من المحفوظة' : 'حفظ'} onPress={() => toggleCardSaved(card)} on={saved} fill />;
   const tools: { key: string; Icon: ComponentProps<typeof StripHalf>['Icon']; name: string; label: string; on: boolean; onPress: () => void }[] = [
     ...(matrixOnly ? [] : [{ key: 'view', Icon: view === 'tree' ? GalleryHorizontal : TreeIcon, name: view === 'tree' ? 'المصفوفة' : 'الشجرة', label: view === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة', on: false,
       onPress: () => setView(view === 'tree' ? 'matrix' : 'tree') }]),

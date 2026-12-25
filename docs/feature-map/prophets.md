@@ -8,8 +8,9 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
-  in2(["قصة النبي"]) --> me
-  in3(["نص قصة النبي"]) --> me
+  in2(["البحث"]) --> me
+  in3(["قصة النبي"]) --> me
+  in4(["نص قصة النبي"]) --> me
   me -- "…" --> out0["قصص السيرة"]
   me -- "…" --> out1["قصة النبي"]
 ```
@@ -18,6 +19,7 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
+- [البحث](search.md)
 - [قصة النبي](prophets-slug.md)
 - [نص قصة النبي](prophet-text.md)
 
