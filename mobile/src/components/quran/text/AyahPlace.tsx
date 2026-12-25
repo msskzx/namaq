@@ -41,14 +41,14 @@ function BandRow({ pad, onPress, role, label, children }: { pad: number; onPress
   return <Tap onPress={onPress} accessibilityRole={role} accessibilityLabel={label} style={({ pressed }) => ({ ...row, opacity: pressed ? 0.6 : 1 })}>{children}</Tap>;
 }
 
-export function PlaceHead({ label, open, palette }: { label: string; open?: { onPress: () => void; label: string }; palette: Palette }) {
+export function PlaceHead({ label, open, pad = 12, palette }: { label: string; open?: { onPress: () => void; label: string }; pad?: number; palette: Palette }) {
   const linked = useLinked();
   const words = <Text style={{ flex: 1, color: open ? palette.ink : palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>{label}</Text>;
   return (
     <PlaceBand palette={palette}>
       {open && linked
-        ? <BandRow pad={12} onPress={open.onPress} role="link" label={open.label}>{words}<ChevronLeft size={18} color={palette.muted} /></BandRow>
-        : <BandRow pad={12}>{words}</BandRow>}
+        ? <BandRow pad={pad} onPress={open.onPress} role="link" label={open.label}>{words}<ChevronLeft size={18} color={palette.muted} /></BandRow>
+        : <BandRow pad={pad}>{words}</BandRow>}
     </PlaceBand>
   );
 }

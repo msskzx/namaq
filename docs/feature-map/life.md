@@ -1,10 +1,10 @@
-# حياتهم جنبًا إلى جنب
+# حياتهم معًا
 
 `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
-  me["حياتهم جنبًا إلى جنب"]
+  me["حياتهم معًا"]
   style me stroke-width:3px
   me -- "…" --> out0["الغزوة"]
   me -- "…" --> out1["القصة"]

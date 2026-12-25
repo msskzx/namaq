@@ -9,15 +9,17 @@ import Button from '@/ui/Button';
 import { ShareHead, SharedCard } from '@/ui/CardShare';
 import OpenButton from '@/ui/OpenButton';
 import PageTitle from '@/ui/PageTitle';
+import PrevNext from '@/ui/PrevNext';
 import { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { SahihHadithView } from '@/components/Sahih';
 import SceneLinkCard from '@/components/scenes/SceneLinkCard';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { scenesTelling } from '@/lib/links';
+import { LAST_PROPHET, prophetLabel, shownProphets } from '@/lib/prophets';
 import { sahihIndex, useLinkedHadith } from '@/lib/sahih';
 import { usePalette, type Palette } from '@/lib/theme';
-import { openProphetScene, openProphetText, openSahih } from '@/lib/ways';
+import { goTo, openProphetScene, openProphetText, openSahih, prophetWay, replaceInTab } from '@/lib/ways';
 import PictureBand from './PictureBand';
 import { coverPicture } from './pictures';
 import SceneCards from './SceneCards';
@@ -50,6 +52,11 @@ export default function ProphetPage({ prophet, story }: { prophet: Prophet; stor
   const top = useTopBarSpace();
   const bottom = useTabBarSpace();
   const { slug } = prophet;
+  const place = shownProphets.findIndex(each => each.slug === slug);
+  const step = (to: number, name: string) => {
+    const other = shownProphets[to];
+    return other ? { name, label: prophetLabel(other), onPress: () => (other.slug === LAST_PROPHET ? goTo('/stories') : replaceInTab(prophetWay(other.slug))) } : undefined;
+  };
   return (
     <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}>
       <PictureBand picture={coverPicture(slug)} shape={PICTURE_SHAPE} />
@@ -65,6 +72,7 @@ export default function ProphetPage({ prophet, story }: { prophet: Prophet; stor
         {scenesTelling(story.places).map(id => <SceneLinkCard key={id} id={id} palette={palette} />)}
         <Part title="القصة في سور القرآن" palette={palette}><SurahParts slug={slug} story={story} palette={palette} /></Part>
         {story.hadith.length ? <Part title="مما قاله النبي ﷺ عنه" palette={palette}>{story.hadith.map(n => <Hadith key={n} n={n} palette={palette} />)}</Part> : null}
+        <PrevNext before={step(place - 1, 'القصة السابقة')} after={step(place + 1, 'القصة التالية')} />
       </View>
     </ScrollView>
   );

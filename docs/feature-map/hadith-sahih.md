@@ -50,11 +50,11 @@ flowchart RL
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:15](../../mobile/src/components/scenes/SceneLinkCard.tsx#L15) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
-| `SahihPage` | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [screens/hadithSahih.tsx:99](../../mobile/src/screens/hadithSahih.tsx#L99) |
-|  | افتح ‹› ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:101](../../mobile/src/screens/hadithSahih.tsx#L101) |
-| `InHadith` | ‹› · ‹› | [صفحة الآية](ayah.md) | [screens/hadithSahih.tsx:127](../../mobile/src/screens/hadithSahih.tsx#L127) |
-|  | قصة ‹› | [قصة النبي](prophets-slug.md) | [screens/hadithSahih.tsx:131](../../mobile/src/screens/hadithSahih.tsx#L131) |
-| `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:166](../../mobile/src/screens/hadithSahih.tsx#L166) |
+| `SahihPage` | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [screens/hadithSahih.tsx:100](../../mobile/src/screens/hadithSahih.tsx#L100) |
+|  | افتح ‹› ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:102](../../mobile/src/screens/hadithSahih.tsx#L102) |
+| `InHadith` | ‹› · ‹› | [صفحة الآية](ayah.md) | [screens/hadithSahih.tsx:128](../../mobile/src/screens/hadithSahih.tsx#L128) |
+|  | قصة ‹› | [قصة النبي](prophets-slug.md) | [screens/hadithSahih.tsx:132](../../mobile/src/screens/hadithSahih.tsx#L132) |
+| `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:167](../../mobile/src/screens/hadithSahih.tsx#L167) |
 
 ## Sheets
 

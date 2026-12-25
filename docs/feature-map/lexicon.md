@@ -22,7 +22,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `EntryRow` | (onPress) | [مادة المعجم](lexicon-entry.md) | [screens/lexicon.tsx:21](../../mobile/src/screens/lexicon.tsx#L21) |
+| `EntryRow` | (onPress) | [مادة المعجم](lexicon-entry.md) | [screens/lexicon.tsx:24](../../mobile/src/screens/lexicon.tsx#L24) |
+| `LexiconScreen` | (onPress) | [المعجم](lexicon.md) | [screens/lexicon.tsx:49](../../mobile/src/screens/lexicon.tsx#L49) |
+|  | (wayOf) | [المعجم](lexicon.md) | [screens/lexicon.tsx:60](../../mobile/src/screens/lexicon.tsx#L60) |
 
 ## Sheets
 

@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, innerHeight, open, shown, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { stories, openContent } from '../phoneContent';
@@ -7,15 +8,16 @@ import { drawnReport, rangeName } from '../../shared/stories/story';
 
 test.beforeAll(async () => { await openContent(); });
 
+const way = (page: Page, name: 'شاهد' | 'حوار' | 'النص') => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
 const dimad = () => stories.find(story => story.slug === 'islam-of-dimad')!;
 
 test('a page turn keeps the words of a speech bubble and the plain report together', async ({ page }) => {
   await open(page, '/story?slug=islam-of-abu-dharr');
-  for (const tabName of ['الرسم', 'النص']) {
-    await page.getByRole('tab', { name: tabName, exact: true }).click();
+  for (const other of ['النص', 'حوار'] as const) {
     const words = page.getByText(/ممن\s+أنت؟/).first();
     await expect(words).toBeAttached();
     expect(await words.textContent()).toContain('ممن أنت؟');
+    await way(page, other).click();
   }
 });
 
@@ -55,12 +57,11 @@ test('Dimad\'s story is drawn by speaker under its whole chain, and «النص»
   const chain = report.isnad!.slice(0, 30);
   const saying = report.moments.flatMap(moment => moment.turns ?? []).find(turn => turn.speaker?.name === 'ضماد')!.text;
   await open(page, '/story?slug=islam-of-dimad');
-  await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText(chain, { exact: false })).toBeVisible();
   await expect(page.getByText(saying, { exact: true })).toBeVisible();
   // No name ring to tap beside a bubble: the chips are the key, and they are not buttons.
   await expect(page.getByRole('button', { name: 'ضماد', exact: true })).toHaveCount(0);
-  await page.getByRole('tab', { name: 'النص', exact: true }).click();
+  await way(page, 'النص').click();
   await expect(page.getByText(chain, { exact: false })).toBeVisible();
   await expect(page.getByText(saying, { exact: true })).toHaveCount(0);
 });
@@ -71,9 +72,7 @@ test('Dimad\'s story is drawn by speaker under its whole chain, and «النص»
 // picked, a tap on it moves to the next turn, and the bar over it goes to any page.
 test('the studio plays a drawn story, a tap moves to the next turn and the bar to a page', async ({ page }) => {
   await open(page, '/story?slug=islam-of-dimad');
-  // Owner, 2026-12-23: «التحريك» stands between the drawing and the text.
-  await expect(page.getByRole('tab', { name: /^(الرسم|التحريك|النص)$/ })).toHaveText(['الرسم', 'التحريك', 'النص']);
-  await page.getByRole('tab', { name: 'التحريك' }).click();
+  await way(page, 'شاهد').click();
   await expect.poll(() => page.frames().length).toBeGreaterThan(1);
   const film = page.frames().find(frame => frame !== page.mainFrame())!;
   await expect.poll(() => film.evaluate(() => typeof (window as unknown as { pages?: unknown }).pages), { timeout: 20_000 }).toBe('object');
@@ -99,7 +98,7 @@ test.describe('with Reduce Motion on', () => {
   // Review of #1700, 2026-12-21 (Apple HIG, Reduce Motion): the studio shows each page whole, not word by word.
   test('the studio shows each page of the story at once', async ({ page }) => {
     await open(page, '/story?slug=islam-of-dimad');
-    await page.getByRole('tab', { name: 'التحريك' }).click();
+    await way(page, 'شاهد').click();
     await expect.poll(() => page.frames().length).toBeGreaterThan(1);
     const film = page.frames().find(frame => frame !== page.mainFrame())!;
     await expect.poll(() => film.evaluate(() => typeof (window as unknown as { pages?: unknown }).pages), { timeout: 20_000 }).toBe('object');

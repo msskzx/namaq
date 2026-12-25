@@ -10,6 +10,7 @@ import Pager from '@/ui/Pager';
 import PrevNext from '@/ui/PrevNext';
 import type { Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
+import { setCompact } from '@/lib/chrome';
 import { goTo } from '@/lib/ways';
 import { num } from '@shared/quran/arabicNumber';
 import { fortyCollection, JIBRIL } from '@/lib/hadith';
@@ -47,7 +48,7 @@ export default function HadithFortyScreen() {
   const [index, setIndex] = useState(start);
   const { palette, pages, atHead } = usePicturePage('forty', String(index));
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
-  const show = (at: number) => { setIndex(at); router.setParams({ n: String(fortyCollection().entries[at].n) }); };
+  const show = (at: number) => { setCompact(false); setIndex(at); router.setParams({ n: String(fortyCollection().entries[at].n) }); };
   return (
     <PicturePage palette={palette} atHead={atHead && start >= 0}>
       <TopBar back={back} />
