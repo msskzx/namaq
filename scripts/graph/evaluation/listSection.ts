@@ -64,7 +64,7 @@ const OF_REVELATION = /^(?:CLASS|EXCEPT|REVEALED_\w+|NEW: revealed |NEW: quoted 
 export function readFacts(text:string,find:Find):Fact[] {
   return text.split('\n').filter(line => line.startsWith('F | ')).map(line => {
     const [,paragraph,subject,relation,value,place,when] = line.split(' | ') as string[];
-    return {paragraph:Number(paragraph),subject:subject!,relation:relation!,value:value!,place:place!,when:when!,all:line,
+    return {paragraph:Number.parseInt(paragraph!,10),subject:subject!,relation:relation!,value:value!,place:place!,when:when!,all:line,
       at:[...new Set([...ayatOf(subject!,find,OF_SURAH.test(relation!)),...TIES_AYAH.test(relation!)?ayatOf(value!,find):[]])]};
   });
 }

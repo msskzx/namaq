@@ -46,6 +46,10 @@ it('finds the ayah in every way the readers write one, and takes no person’s n
   expect(ayatOf('محمد',find)).toEqual([]);
 });
 
+it('keeps a fact that rests on several sentences, at the first of them',() => {
+  expect(readFacts('F | 169-170 | 2:89 | REVEALED_ABOUT | يهود | - | -',find)).toMatchObject([{paragraph:169,at:['2:89']}]);
+});
+
 const ROOT = 'docs/data-pass';
 const compared = readdirSync(ROOT).filter(folder => existsSync(join(ROOT,folder,'list-answers.txt')));
 
