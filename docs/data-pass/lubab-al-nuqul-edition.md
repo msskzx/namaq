@@ -59,6 +59,26 @@ We took every 22nd page of the online copy, from 10 to 208, and read it against 
 
 A mistake that both online copies share will not show in step 1. The two readers of each section should keep the Mallah scan open.
 
+## The corrected copy
+
+[text-decisions.json](../../data/books/lubab-al-nuqul/text-decisions.json) holds the corrections. The pinned copy (`turath-2247` in `data/inputs.lock.json`) stays as downloaded. [lubab.ts](../../scripts/books/lubab.ts) checks the records and applies them. `lubabPages()` returns the corrected pages, and it stops if the wrong words of a fix don't occur exactly once on their page.
+
+A record has one of two decisions, and names the page of the print that settles it:
+
+- `fix`: `wrong` and `right` with a word or more around them. The witness is the Mallah print in 508 of the 905 fixes. 329 change only a hamza, a final ي or ى, or a final ه or ة, such as «يعلي» for «يعلى». The Mallah print drops many of these marks, so their witness is al-Mahdi's page. We leave the word alone where the Mallah print shows the mark as our copy has it. In 71 the Mallah print has the same mistake, mostly in a name. Those follow al-Mahdi, usually with a second book, and the note says so. Two fixes can share one record, so these counts overlap a little.
+- `kept`: the two typed copies differ here, the print was opened, and our word stays. `after` holds the five words before the place, and `theirs` is al-Mahdi's word.
+
+`npx tsx scripts/books/lubabDifferences.ts` compares the corrected text with the typed copy of al-Mahdi, and writes every difference with no record to `.cache/lubab-differences.json`. It prints 0 today. The first run downloads 920 pages. It leaves out by rule the ayat (runs of four words found in the mushaf), al-Mahdi's surah headings, the honorifics, the sign «ك» and spellings such as الحرث and الحارث.
+
+**What it can't show.** A mistake that both typed copies share is not a difference, so it shows only when someone reads the page against the scan. We did this on 17 pages of the Mallah print, picked by a random seed, about 3,800 words:
+
+| Pages | Mistakes found | What we did |
+| --- | --- | --- |
+| 29, 50, 73, 85, 107, 198, 202, 234, 235, 245 | 1, a missing «قال» (p. 198) that we had kept by mistake | Checked all the kept places again with the scan's machine-read text, and fixed 12 more. The same check showed that pages 258 to 261 had no decisions, so we read them too |
+| 7, 45, 131, 158, 215, 217, 248 | 2: «عاصم بن عمرو» for «عاصم بن عمر» in all the copies (p. 131), and a «أن» that we had wrongly changed (p. 215) | Fixed the name, looked at all 72 changes between «أن» and «إن» in the scan, and took back 15 |
+
+That is about 1 mistake in 1,300 words before the last fixes, against 1 in 100 in the online copy. Expect a few dozen still in the book. Where both typed copies agree and the Mallah print has another good wording, such as «في المعروف» and «بالمعروف» (p. 73), we kept ours and did not count it.
+
 ## What al-Suyuti says about sound and weak reports
 
 His introduction lists six things that set his book apart from al-Wahidi's. The fourth is «تمييز الصحيح من غيره والمقبول من المردود» (p. 6). He does this in some places only. By a script count over the 1,224 numbered reports in al-Mahdi's edition:
