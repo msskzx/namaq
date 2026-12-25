@@ -200,6 +200,11 @@ export function onPicture(palette: Palette, art: keyof typeof PICTURE_GROUND): P
 
 export const QIBLA_ART = { kaaba: '#1d1b19', kiswaBand: '#c9a24a' } as const;
 
+export const MUSHAF_FRAME = {
+  light: { ground: '#2b6cab', vine: '#dceaf7', bloom: '#f3a596', heart: '#bf2f27', line: '#1d4a78', pale: '#a9c6e2' },
+  dark: { ground: '#24507b', vine: '#bcd2e8', bloom: '#dd8877', heart: '#8a2c25', line: '#7c9fc2', pale: '#446788' },
+} as const satisfies Record<Palette['scheme'], Record<string, string>>;
+
 export const TINTS = {
   pathLit: ['path', 'paper', 0.07],
   pathPicked: ['path', 'paper', 0.09],

@@ -2,7 +2,8 @@ import { Pressable, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { Check } from 'lucide-react-native';
 import { MODE_PREVIEW, THEME_TILES, cardColour, currentTile, tintSurfaces, type CardMode } from '@shared/cardTint';
-import { cardTints, markMode, themeChoice } from '@/lib/settings';
+import { PrintedFrame, PrintedTitle } from './PrintedOrnament';
+import { cardTints, markMode, mushafLook, themeChoice, type MushafLook } from '@/lib/settings';
 import { MARK_MODE_NAMES, MARK_MODES, MARK_SETTING_LABEL, type Likeness } from '@shared/quran/wordMatch';
 import { markSampleKinds } from '@shared/markSample';
 import { surahName } from '@shared/quran/surahNames';
@@ -109,5 +110,42 @@ export function LookPreview({ palette }: { palette: Palette }) {
       <MarkedAyah share={0.8} tones={modeTones(palette, mode)} palette={palette} />
       <Text style={{ color: palette.muted, fontSize: 12 }}>{`${surahName(surah)} ${num(ayah)}`}</Text>
     </Card>
+  );
+}
+
+export const MUSHAF_LOOK_NAMES = { printed: 'كالمطبوع', calm: 'هادئ' } satisfies Record<MushafLook, string>;
+const MUSHAF_LOOKS: MushafLook[] = ['printed', 'calm'];
+
+function MiniPage({ look, palette }: { look: MushafLook; palette: Palette }) {
+  const lines = [0, 1, 2].map(at => <View key={at} style={{ height: 1.5, borderRadius: 1, backgroundColor: palette.muted, opacity: 0.7 }} />);
+  if (look === 'printed') {
+    return (
+      <View style={{ width: 90, height: 62, paddingHorizontal: 13, paddingVertical: 12.5, justifyContent: 'space-between' }}>
+        <PrintedFrame room={11} palette={palette} />
+        <View style={{ height: 14 }}><PrintedTitle width={64} height={14} ring={7} palette={palette} /></View>
+        {lines}
+      </View>
+    );
+  }
+  return (
+    <View style={{ width: 84, height: 58, borderWidth: 1, borderColor: palette.rule, padding: 1.5 }}>
+      <View style={{ flex: 1, borderWidth: 1, borderColor: palette.rule, padding: 6, justifyContent: 'space-between' }}>
+        <View style={{ height: 14, borderWidth: 1, borderColor: palette.rule }} />
+        {lines}
+      </View>
+    </View>
+  );
+}
+
+export function MushafLookTiles({ palette }: { palette: Palette }) {
+  const [look, setLook] = mushafLook.use();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel="شكل الصفحة" style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}>
+      {MUSHAF_LOOKS.map(option => (
+        <Tile key={option} name={MUSHAF_LOOK_NAMES[option]} on={look === option} onPress={() => setLook(option)} palette={palette}>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card }}><MiniPage look={option} palette={palette} /></View>
+        </Tile>
+      ))}
+    </View>
   );
 }
