@@ -917,7 +917,7 @@ function HadithScenePost({ id, palette: base }: { id: string; palette: Palette }
   const drawing = <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}><DrawnReport report={found} palette={palette} selectable={false} /></View>;
   const head = <PostHead Icon={FEATURE_ICON.hadith} art="hadith" title={`من ${unit.book}`} sub={unit.kitab} open={topic('/hadith', 'افتح الحديث')} palette={palette} />;
   return (
-    <Post palette={palette} way={way} picture={{ head, body: drawing }} press={{ onPress: open, hint: `يفتح الحديث في ${unit.book}` }} head={head}
+    <Post palette={palette} way={way} picture={{ head, body: drawing }} press={plays ? undefined : { onPress: open, hint: `يفتح الحديث في ${unit.book}` }} head={head}
       open={<OpenButton label={`افتح الحديث في ${unit.book}`} onPress={open} palette={palette} />}
       source={sourcesOf(sceneSources(unit))}>
       {plays ? <HadithPlays told={found} title={unit.bab || unit.book} source={unit.book} open={{ label: `افتح الحديث في ${unit.book}`, onPress: open }} palette={palette} /> : way ? <FilmPlace palette={palette}>{drawing}</FilmPlace> : drawing}
