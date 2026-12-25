@@ -3115,7 +3115,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 177,
+  "line": 178,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -3134,7 +3134,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 290,
+  "line": 292,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -3154,7 +3154,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 320,
+  "line": 322,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -3174,7 +3174,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 359,
+  "line": 361,
   "owner": "PersonPage",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3193,7 +3193,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 360,
+  "line": 362,
   "owner": "PersonPage",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -3212,7 +3212,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 361,
+  "line": 363,
   "owner": "PersonPage",
   "key": "openAyat",
   "label": null,
@@ -3231,7 +3231,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 401,
+  "line": 403,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3250,7 +3250,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 416,
+  "line": 418,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3269,7 +3269,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 471,
+  "line": 473,
   "owner": "Places",
   "key": "open",
   "label": null,
@@ -3288,7 +3288,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 471,
+  "line": 473,
   "owner": "Places",
   "key": "open",
   "label": null,
@@ -3307,7 +3307,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 477,
+  "line": 479,
   "owner": "Places",
   "key": "onPress",
   "label": "‹› (على خلاف)",
@@ -3326,7 +3326,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 479,
+  "line": 481,
   "owner": "Places",
   "key": "onPress",
   "label": null,
@@ -5593,7 +5593,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -5606,7 +5606,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -5619,7 +5619,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -5632,7 +5632,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -5645,7 +5645,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 97,
+  "line": 99,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -5658,7 +5658,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 145,
+  "line": 147,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح الآية في المصحف",
@@ -5671,7 +5671,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 163,
+  "line": 165,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -5684,7 +5684,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 39,
+  "line": 36,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
@@ -5697,7 +5697,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 57,
+  "line": 54,
   "owner": "LifeScreen",
   "key": "onPerson",
   "label": null,
@@ -5710,7 +5710,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 37,
+  "line": 34,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,
@@ -5762,7 +5762,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 31,
+  "line": 33,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,
@@ -5775,7 +5775,7 @@
  },
  {
   "file": "mobile/src/screens/personAyat.tsx",
-  "line": 23,
+  "line": 20,
   "owner": "PersonAyatScreen",
   "key": "back",
   "label": null,
@@ -5866,7 +5866,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/missed.tsx",
-  "line": 23,
+  "line": 20,
   "owner": "MissedScreen",
   "key": "back",
   "label": null,
@@ -5879,7 +5879,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/index.tsx",
-  "line": 35,
+  "line": 32,
   "owner": "PartyStart",
   "key": "start",
   "label": "ابدأ",
@@ -5892,7 +5892,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/index.tsx",
-  "line": 44,
+  "line": 41,
   "owner": "PartyStart",
   "key": "join",
   "label": "انضم",
@@ -5931,7 +5931,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 70,
+  "line": 67,
   "owner": "SoloSetup",
   "key": "start",
   "label": null,
@@ -5944,7 +5944,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 87,
+  "line": 84,
   "owner": "SoloSetup",
   "key": "onPress",
   "label": "أكمله",
@@ -5957,7 +5957,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 67,
+  "line": 64,
   "owner": "QuizzesScreen",
   "key": "back",
   "label": null,
@@ -5970,7 +5970,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 74,
+  "line": 71,
   "owner": "QuizzesScreen",
   "key": "onPick",
   "label": null,
@@ -5983,7 +5983,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 81,
+  "line": 78,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار فردي",
@@ -5996,7 +5996,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 82,
+  "line": 79,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": "اختبار جماعي",
@@ -6009,7 +6009,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 83,
+  "line": 80,
   "owner": "QuizzesScreen",
   "key": "way",
   "label": null,
@@ -6074,7 +6074,7 @@
  },
  {
   "file": "mobile/src/screens/storyChapter.tsx",
-  "line": 42,
+  "line": 40,
   "owner": "StoryChapterScreen",
   "key": "onPress",
   "label": "صفحة الغزوة",
@@ -6087,7 +6087,7 @@
  },
  {
   "file": "mobile/src/screens/storyChapter.tsx",
-  "line": 48,
+  "line": 46,
   "owner": "StoryChapterScreen",
   "key": "onPress",
   "label": null,
@@ -6100,7 +6100,46 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 56,
+  "line": 25,
+  "owner": "TOGETHER",
+  "key": "way",
+  "label": "النسب",
+  "how": "inTab",
+  "route": "/nasab",
+  "opens": "النسب",
+  "on": [
+   "التراجم"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/tarajim.tsx",
+  "line": 26,
+  "owner": "TOGETHER",
+  "key": "way",
+  "label": "شبكة الصلات",
+  "how": "inTab",
+  "route": "/between",
+  "opens": "شبكة الصلات",
+  "on": [
+   "التراجم"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/tarajim.tsx",
+  "line": 27,
+  "owner": "TOGETHER",
+  "key": "way",
+  "label": "حياتهم معًا",
+  "how": "inTab",
+  "route": "/life",
+  "opens": "حياتهم جنبًا إلى جنب",
+  "on": [
+   "التراجم"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/tarajim.tsx",
+  "line": 60,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "قصص السيرة",
@@ -6113,7 +6152,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 57,
+  "line": 61,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "الغزوات والمعارك",
@@ -6126,7 +6165,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 61,
+  "line": 65,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "كل التراجم",
@@ -6139,7 +6178,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 62,
+  "line": 66,
   "owner": "TarajimScreen",
   "key": "way",
   "label": null,
@@ -6151,47 +6190,8 @@
   ]
  },
  {
-  "file": "mobile/src/screens/tarajim.tsx",
-  "line": 66,
-  "owner": "TarajimScreen",
-  "key": "way",
-  "label": "النسب",
-  "how": "inTab",
-  "route": "/nasab",
-  "opens": "النسب",
-  "on": [
-   "التراجم"
-  ]
- },
- {
-  "file": "mobile/src/screens/tarajim.tsx",
-  "line": 67,
-  "owner": "TarajimScreen",
-  "key": "way",
-  "label": "شبكة الصلات",
-  "how": "inTab",
-  "route": "/between",
-  "opens": "شبكة الصلات",
-  "on": [
-   "التراجم"
-  ]
- },
- {
-  "file": "mobile/src/screens/tarajim.tsx",
-  "line": 68,
-  "owner": "TarajimScreen",
-  "key": "way",
-  "label": "حياتهم معًا",
-  "how": "inTab",
-  "route": "/life",
-  "opens": "حياتهم جنبًا إلى جنب",
-  "on": [
-   "التراجم"
-  ]
- },
- {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 45,
+  "line": 43,
   "owner": "TiesScreen",
   "key": "back",
   "label": null,
@@ -6205,7 +6205,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 70,
+  "line": 68,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
@@ -6219,7 +6219,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 71,
+  "line": 69,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
@@ -6233,7 +6233,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 83,
+  "line": 81,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
@@ -6312,7 +6312,7 @@
  },
  {
   "file": "mobile/src/screens/virtues.tsx",
-  "line": 19,
+  "line": 16,
   "owner": "VirtuesScreen",
   "key": "back",
   "label": null,

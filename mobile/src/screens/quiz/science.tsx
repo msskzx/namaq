@@ -3,11 +3,12 @@ import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, Shuffle } from 'lucide-react-native';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import PageTitle from '@/ui/PageTitle';
+import PageHead from '@/ui/PageHead';
+import Parted from '@/ui/Parted';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import Button, { Row } from '@/ui/Button';
 import Empty from '@/ui/Empty';
-import { usePalette } from '@/lib/theme';
-import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useBooks } from '@/lib/books';
 import { goTo, pushPage } from '@/lib/ways';
@@ -16,19 +17,18 @@ import { setRun } from '@/lib/soloStore';
 import { useReplaceQuiz } from '@/lib/hooks/useReplaceQuiz';
 import { FeedQuiz } from '@/components/HomeFeed';
 import QuizKindTree, { branchesOf } from '@/components/QuizKindTree';
-import { firstKind, freshSeed, shownBranches, useQuizList, type Asked } from '@/components/quizSections';
+import { firstKind, freshSeed, SCIENCE_ART, shownBranches, useQuizList, type Asked } from '@/components/quizSections';
 import { interestOf, SECTIONS, type SectionId } from '@shared/interests';
 import { FEED_QUIZ_NAMES, type FeedQuizKind } from '@shared/quiz/feedQuiz';
 import type { QuizTopic } from '@shared/quiz/settings';
 
 export default function ScienceScreen() {
-  const palette = usePalette();
-  const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
   useBooks();
   const params = useLocalSearchParams<{ id?: string; kind?: string; seed?: string }>();
   const section = SECTIONS.find(each => each.id === params.id) ?? SECTIONS[0];
+  const { palette, onScroll, atHead } = usePicturePage(SCIENCE_ART[section.id]);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const cardAt = useRef(0);
   const [asked, setAsked] = useState<Asked | undefined>(() => {
@@ -51,25 +51,25 @@ export default function ScienceScreen() {
   const branches = shownBranches(branchesOf(section.id));
   const back = () => (router.canGoBack() ? router.back() : goTo('/quizzes'));
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16}
-        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 16 }}>
-        <PageTitle text={section.name} />
+        contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 16 }}>
+        <PageHead art={SCIENCE_ART[section.id]} title={section.name} palette={palette} />
         {branches.length ? <>
           <QuizKindTree branches={branches} picked={asked?.kind} onPick={kind => show({ kind, seed: freshSeed() })} palette={palette} />
           {asked && (
-            <View onLayout={event => { cardAt.current = event.nativeEvent.layout.y; }} style={{ gap: 8 }}>
+            <View onLayout={event => { cardAt.current = event.nativeEvent.layout.y; }}><Parted gap={8}>
               <FeedQuiz key={`${asked.kind}:${asked.seed}`} kind={asked.kind} seed={asked.seed} sub={interestOf(asked.kind)?.name} home={false} palette={palette} />
               <Row>
                 <Button pill Icon={Shuffle} label="سؤال آخر" onPress={() => show({ kind: asked.kind, seed: freshSeed() })} />
                 <Button pill Icon={ArrowLeft} label="خمسة أسئلة منه" onPress={five.ask} />
               </Row>
-            </View>
+            </Parted></View>
           )}
         </> : <Empty text="أسئلة هذا العلم من كتب ليست في مكتبتك. أضفها من «المكتبة» في الرئيسية." palette={palette} />}
       </ScrollView>
       {five.prompt}
-    </View>
+    </PicturePage>
   );
 }

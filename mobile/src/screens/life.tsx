@@ -1,14 +1,13 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import { Text } from '@/ui/Text';
 import { CardWithRow } from '@/ui/Card';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import { useShrinkOnScroll } from '@/lib/chrome';
-import PageTitle from '@/ui/PageTitle';
-import { usePalette } from '@/lib/theme';
+import TopBar from '@/ui/TopBar';
+import PageHead from '@/ui/PageHead';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson } from '@/lib/ways';
 import { findPerson, ofName, PROPHET } from '@/lib/tarajim';
@@ -27,10 +26,8 @@ function openingPeople(slugs: string) {
 }
 
 export default function LifeScreen() {
-  const palette = usePalette();
+  const { palette, onScroll, atHead } = usePicturePage('life');
   const bottom = useTabBarSpace();
-  const topSpace = useTopBarSpace();
-  const onScroll = useShrinkOnScroll();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
   const [picked, setPicked] = useState(() => openingPeople(slugs));
@@ -38,10 +35,10 @@ export default function LifeScreen() {
   const [shown, setShown] = useState<LifeItem | undefined>();
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
-      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
-        <PageTitle text={picked.length > 1 ? 'حياتهم جنبًا إلى جنب' : findPerson(picked[0] ?? '')?.sex === 'FEMALE' ? 'حياتها' : 'حياته'} />
+      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 12 }}>
+        <PageHead art="life" title={picked.length > 1 ? 'حياتهم جنبًا إلى\u00a0جنب' : findPerson(picked[0] ?? '')?.sex === 'FEMALE' ? 'حياتها' : 'حياته'} palette={palette} />
         <LifePeople slugs={picked} onAdd={() => setAdding(true)} onRemove={slug => setPicked(picked.filter(p => p !== slug))} palette={palette} />
         {picked.length > 1 && (
           <>
@@ -61,6 +58,6 @@ export default function LifeScreen() {
       </ScrollView>
       <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked([...picked, slug])} palette={palette} />
       <LifeSheet item={shown} onClose={() => setShown(undefined)} palette={palette} />
-    </View>
+    </PicturePage>
   );
 }

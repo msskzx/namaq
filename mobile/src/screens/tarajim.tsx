@@ -17,11 +17,15 @@ import { storyChapterList } from '@/lib/stories';
 import ChapterScene from '@/components/stories/ChapterScene';
 import ReliefPicture from '@/components/battles/ReliefPicture';
 import PictureCard from '@/ui/PictureCard';
-import { ZoomTile } from '@/ui/IconTile';
-import { FEATURE_ICON } from '@/components/featureIcons';
+import SectionCards, { type SectionLink } from '@/ui/SectionCards';
 
 const GRID = { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 } as const;
 const HALF = '48.5%';
+const TOGETHER: readonly (readonly SectionLink[])[] = [[
+  { label: 'النسب', art: 'nasab', way: pageWay('/nasab') },
+  { label: 'شبكة الصلات', art: 'ties', way: pageWay('/between') },
+  { label: 'حياتهم معًا', art: 'life', way: pageWay('/life') },
+]];
 
 function HubHeading({ text, palette }: { text: string; palette: Palette }) {
   return <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16, textAlign: 'right', marginTop: 8 }}>{text}</Text>;
@@ -62,11 +66,7 @@ export default function TarajimScreen() {
               {PICTURED_GROUPS.map(({ key, name }) => <PictureCard key={key} way={groupWay(key)} picture={<PeoplePicture of={key} />} label={name} palette={palette} width={HALF} />)}
             </View>
             <HubHeading text="الصلات بينهم" palette={palette} />
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-              <ZoomTile way={pageWay('/nasab')} third label="النسب" Icon={FEATURE_ICON.nasab} palette={palette} />
-              <ZoomTile way={pageWay('/between')} third label="شبكة الصلات" Icon={FEATURE_ICON.ties} palette={palette} />
-              <ZoomTile way={pageWay('/life')} third label="حياتهم معًا" Icon={FEATURE_ICON.life} palette={palette} />
-            </View>
+            <SectionCards rows={TOGETHER} palette={palette} />
           </>
         )}
       </ScrollView>

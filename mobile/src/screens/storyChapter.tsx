@@ -11,23 +11,21 @@ import Ring from '@/ui/Ring';
 import TapRow from '@/ui/TapRow';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { usePalette } from '@/lib/theme';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import { storyChapterOf } from '@/lib/stories';
 import { back, openBattle, openStory } from '@/lib/ways';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import ChapterScene from '@/components/stories/ChapterScene';
 
 export default function StoryChapterScreen() {
-  const palette = usePalette();
-  const onScroll = useShrinkOnScroll();
+  const { palette, onScroll } = usePicturePage('stories');
   const bottom = useTabBarSpace();
   const top = useTopBarSpace();
   const { name = '' } = useLocalSearchParams<{ name?: string }>();
   const chapter = storyChapterOf(name);
   const battle = CHAPTER_BATTLE[name];
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+    <PicturePage palette={palette} atHead={false}>
       <TopBar back={back} />
       {chapter && (
         <FlatList data={chapter.stories} keyExtractor={story => story.slug} onScroll={onScroll} scrollEventThrottle={16}
@@ -55,6 +53,6 @@ export default function StoryChapterScreen() {
             );
           }} />
       )}
-    </View>
+    </PicturePage>
   );
 }

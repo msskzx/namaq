@@ -19,7 +19,7 @@ import { ayahRuns } from '@shared/quran/ayahRuns';
 import { storyAyatOf } from '@/lib/links';
 import { openAyahPage } from '@/lib/ways';
 import { personName } from '@/lib/tarajim';
-import { washOf, type Palette } from '@/lib/theme';
+import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
 
 type Told = ReturnType<typeof storyAyatOf>[number];
 export type PersonAyahItem = AyahGroup & { told?: Told };
@@ -80,9 +80,9 @@ export function AyatCards({ items, palette, revealedMark, onIndex, onOpen }: { i
 export function AyahCard({ item, names, palette, linked, mark }: { item: PersonAyahItem; names: string[]; palette: Palette; linked: boolean; mark?: string }) {
   const place = [ayatName(item.keys), mark].filter(Boolean).join(' · ');
   return (
-    <SharedCard uncapped="home" palette={palette} pad={[0, CARD_PAD]} clip source={sourcesOf(itemSources(item))} shareLabel={`شارك ${place}`}>
+    <SharedCard uncapped="home" palette={palette} pad={[0, PAGE_GUTTER]} clip bleed source={sourcesOf(itemSources(item))} shareLabel={`شارك ${place}`}>
       <View style={{ gap: 12, paddingBottom: CARD_PAD }}>
-      <LitAyat named read={linked ? 'tap' : 'none'} note={mark} edge={CARD_PAD} onOpen={linked ? { onPress: () => openAyahPage(item.keys[0]), hint: 'يفتح صفحة الآية' } : undefined}
+      <LitAyat named read={linked ? 'tap' : 'none'} note={mark} edge={PAGE_GUTTER} onOpen={linked ? { onPress: () => openAyahPage(item.keys[0]), hint: 'يفتح صفحة الآية' } : undefined}
         ayat={item.keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={item.keys} palette={palette} />
       <View accessibilityElementsHidden importantForAccessibility="no" style={{ height: 1, backgroundColor: palette.rule, marginVertical: 2 }} />
       {item.told && <StoryLinkRow story={item.told.story} palette={palette} first />}

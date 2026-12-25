@@ -30,8 +30,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `StoryChapterScreen` | صفحة الغزوة | [الغزوة](battle.md) | [screens/storyChapter.tsx:42](../../mobile/src/screens/storyChapter.tsx#L42) |
-|  | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:48](../../mobile/src/screens/storyChapter.tsx#L48) |
+| `StoryChapterScreen` | صفحة الغزوة | [الغزوة](battle.md) | [screens/storyChapter.tsx:40](../../mobile/src/screens/storyChapter.tsx#L40) |
+|  | (onPress) | [القصة](story.md) | [screens/storyChapter.tsx:46](../../mobile/src/screens/storyChapter.tsx#L46) |
 
 ## Sheets
 

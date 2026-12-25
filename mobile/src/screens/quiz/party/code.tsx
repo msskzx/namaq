@@ -107,7 +107,7 @@ function Countdown({ deadline, total, offset, palette, big }: { deadline: number
   const fill = urgent ? palette.accentFill : 'transparent';
   const ink = urgent ? palette.onAccent : palette.ink;
   return (
-    <View accessibilityRole="timer" accessibilityLabel="الوقت المتبقي" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, width: big ? 220 : 128, height: big ? 76 : 40, borderRadius: 40, borderWidth: 2, borderColor: palette.accent, backgroundColor: fill, overflow: 'hidden' }}>
+    <View accessibilityRole="timer" accessibilityLabel="الوقت المتبقي" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, width: big ? 220 : 128, height: big ? 76 : 40, borderRadius: 40, borderWidth: 2, borderColor: urgent ? palette.accent : palette.rule, backgroundColor: fill, overflow: 'hidden' }}>
       <SandGlass left={share} size={big ? 28 : 18} color={ink} />
       <Text style={{ color: ink, fontSize: big ? 40 : 22, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{`${num(Math.floor(left / 60))}:${num(left % 60).padStart(2, '٠')}`}</Text>
       <View style={{ position: 'absolute', bottom: 0, start: 0, height: 4, width: `${share * 100}%`, backgroundColor: urgent ? palette.onAccent : palette.accent }} />
