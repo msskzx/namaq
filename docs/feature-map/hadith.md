@@ -34,9 +34,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `AdhkarBook` | (onPress) | [القبلة والأذكار](utilities.md) | [components/Adhkar.tsx:92](../../mobile/src/components/Adhkar.tsx#L92) |
-|  | أذكار ‹› | [القبلة والأذكار](utilities.md) | [components/Adhkar.tsx:94](../../mobile/src/components/Adhkar.tsx#L94) |
-|  | الأذكار كلها | [القبلة والأذكار](utilities.md) | [components/Adhkar.tsx:95](../../mobile/src/components/Adhkar.tsx#L95) |
+| `AdhkarBook` | (onPress) | [القبلة والأذكار](utilities.md) | [components/Adhkar.tsx:95](../../mobile/src/components/Adhkar.tsx#L95) |
+|  | أذكار ‹› | [القبلة والأذكار](utilities.md) | [components/Adhkar.tsx:97](../../mobile/src/components/Adhkar.tsx#L97) |
+|  | الأذكار كلها | [القبلة والأذكار](utilities.md) | [components/Adhkar.tsx:98](../../mobile/src/components/Adhkar.tsx#L98) |
 | `ContinueCard` | (way) | [حديث الصحيح](hadith-sahih.md) | [screens/hadith.tsx:46](../../mobile/src/screens/hadith.tsx#L46) |
 | `FortyShape` | (wayOf) | [حديث الأربعين](hadith-forty.md) | [screens/hadith.tsx:60](../../mobile/src/screens/hadith.tsx#L60) |
 | `BayquniyyaShape` | (onPress) | [منظومة البيقوني](bayquniyya.md) | [screens/hadith.tsx:70](../../mobile/src/screens/hadith.tsx#L70) |

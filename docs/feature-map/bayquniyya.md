@@ -26,7 +26,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BayquniyyaScreen` | (onPress) | [مصطلحات الحديث](hadith-terms.md) | [screens/bayquniyya.tsx:37](../../mobile/src/screens/bayquniyya.tsx#L37) |
+| `BayquniyyaScreen` | (onPress) | [مصطلحات الحديث](hadith-terms.md) | [screens/bayquniyya.tsx:31](../../mobile/src/screens/bayquniyya.tsx#L31) |
 
 ## Sheets
 
