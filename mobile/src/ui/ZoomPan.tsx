@@ -1,18 +1,19 @@
 import { useRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming, type DerivedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { coverCamera, pinchCamera, scaleAbout, type Camera, type Fingers, type Size } from '@/lib/camera';
+import { coverCamera, mixCamera, pinchCamera, scaleAbout, type Camera, type Fingers, type Size } from '@/lib/camera';
 import { MIN_TAP } from '@/ui/tapSize';
+import { glide } from '@/ui/motion';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 
 const DOUBLE_TAP_ZOOM = 2;
 const TAP_REACH = 10;
 const GLIDE = { duration: 220 };
+const TRAVEL = { duration: 500, easing: glide };
 
-export default function ZoomPan({ width, height, content, home, homeTurn, most, onSettle, onTap, spots = [], children, over }: {
+export default function ZoomPan({ width, height, content, home, homeTurn, most, onSettle, onTap, spots = [], lead, travels = false, children, over }: {
   width: number; height: number;
   content: Size;
   home: Camera;
@@ -21,8 +22,10 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
   onSettle: (camera: Camera) => void;
   onTap?: () => void;
   spots?: readonly (readonly [number, number])[];
+  lead?: { to: Camera | undefined; at: DerivedValue<number> };
+  travels?: boolean;
   children: ReactNode;
-  over?: (camera: SharedValue<Camera>) => ReactNode;
+  over?: (camera: DerivedValue<Camera>) => ReactNode;
 }) {
   const view = { width, height };
   const camera = useSharedValue<Camera>(coverCamera(home, content, view, most));
@@ -31,6 +34,10 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
   const active = useSharedValue(0);
   const moved = useSharedValue(false);
   const onSpot = useSharedValue(false);
+  const reduced = useReducedMotion();
+  const led = lead?.to && coverCamera(lead.to, content, view, most);
+  const leadAt = lead?.at;
+  const seen = useDerivedValue(() => (led && leadAt ? mixCamera(camera.get(), led, leadAt.get()) : camera.get()));
   const glideTo = (to: Camera) => {
     'worklet';
     camera.set(withTiming(to, GLIDE, done => { if (done) scheduleOnRN(onSettle, to); }));
@@ -56,7 +63,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
     if (!going) { onSettle(at); return; }
     atHome.set(true);
     goingHome.set(true);
-    camera.set(withTiming(there, GLIDE, done => {
+    camera.set(withTiming(there, reduced ? { duration: 0 } : travels ? TRAVEL : GLIDE, done => {
       if (!done) return;
       goingHome.set(false);
       scheduleOnRN(onSettle, there);
@@ -89,7 +96,6 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
       finish();
     });
   const pan = Gesture.Pan()
-    .hitSlop(BACK_EDGE_SLOP)
     .maxPointers(1)
     .onStart(event => {
       begin();
@@ -121,14 +127,14 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
     })
     .onEnd(() => { if (onTap && !moved.get() && !onSpot.get()) scheduleOnRN(onTap); });
   const style = useAnimatedStyle(() => {
-    const now = camera.get();
+    const now = seen.get();
     return { transform: [{ translateX: now.x }, { translateY: now.y }, { scale: now.s }] };
   });
   return (
     <GestureDetector gesture={Gesture.Simultaneous(pinch, pan, Gesture.Exclusive(doubleTap, tap))}>
       <View style={{ width, height, overflow: 'hidden', direction: 'ltr' }}>
         <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: content.width, height: content.height, transformOrigin: 'left top' }, style]}>{children}</Animated.View>
-        {over?.(camera)}
+        {over?.(seen)}
       </View>
     </GestureDetector>
   );
