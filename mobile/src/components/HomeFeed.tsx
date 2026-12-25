@@ -98,6 +98,7 @@ import { PLACES } from '@shared/battles/places';
 import { atlasPins, layerOf } from '@shared/battles/atlas';
 import { battleOf } from '@/lib/battles';
 import { DrawnReport } from './HadithScene';
+import HadithPlays, { FeedWindowContext, useHadithPlays } from './HadithPlays';
 import IsnadText from '@/ui/IsnadText';
 import { forPhone, nowQuiz } from '@/lib/later';
 import { treeList, surahNames as shortNames } from '@/lib/branches';
@@ -243,8 +244,9 @@ const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords
 
 const HEAD_GAP = 4;
 
-function Post({ head, place, open, opens, press, actions, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, children }: { head: React.ReactNode;
+function Post({ head, place, way, open, opens, press, actions, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, children }: { head: React.ReactNode;
   place?: string;
+  way?: React.ReactNode;
   open?: React.ReactNode;
   opens?: { label: string; way: Way; first?: () => void; hint?: string };
   press?: { onPress: () => void; label?: string; hint?: string };
@@ -266,7 +268,7 @@ function Post({ head, place, open, opens, press, actions, share, picture, video,
   const card = (lead: React.ReactNode, openIt: () => void, cardPress = press) => (
       <CardWithRow palette={palette} pad={0} clip bleed={bleed} frameless={pictures} uncapped={whole ? 'task' : expanded ? 'opened' : undefined} onPress={cardPress?.onPress} accessibilityLabel={cardPress?.label} accessibilityHint={cardPress?.hint}
         whole={<OpenButton label="افتحها كاملة" onPress={() => setExpanded(true)} />}
-        lead={lead} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
+        lead={way ? <>{way}{lead}</> : lead} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
           ? <CardShare head={picture?.head ?? head} sources={source} bleed={bleed} palette={palette} onVideo={video}>{picture?.body ?? body(() => {})}</CardShare>
           : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{body(openIt)}</CardWithRow>
   );
@@ -907,17 +909,18 @@ const savedItem = (kind: string, item: string) => (kind === 'hadith-scene' ? who
 
 function HadithScenePost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'hadith');
-  const found = sceneOf(hadithUnits(), id);
+  const { plays, way } = useHadithPlays();
+  const found = useMemo(() => sceneOf(hadithUnits(), id), [id]);
   if (!found) return null;
-  const { unit, report } = found;
+  const { unit } = found;
   const open = () => goTo({ pathname: '/hadith-unit', params: { unit: unit.id } });
+  const drawing = <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}><DrawnReport report={found} palette={palette} selectable={false} /></View>;
+  const head = <PostHead Icon={FEATURE_ICON.hadith} art="hadith" title={`من ${unit.book}`} sub={unit.kitab} open={topic('/hadith', 'افتح الحديث')} palette={palette} />;
   return (
-    <Post palette={palette} press={{ onPress: open, hint: `يفتح الحديث في ${unit.book}` }} head={<PostHead Icon={FEATURE_ICON.hadith} art="hadith" title={`من ${unit.book}`} sub={unit.kitab} open={topic('/hadith', 'افتح الحديث')} palette={palette} />}
+    <Post palette={palette} way={way} picture={{ head, body: drawing }} press={{ onPress: open, hint: `يفتح الحديث في ${unit.book}` }} head={head}
       open={<OpenButton label={`افتح الحديث في ${unit.book}`} onPress={open} palette={palette} />}
       source={sourcesOf(sceneSources(unit))}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}>
-        <DrawnReport report={{ unit, report }} palette={palette} selectable={false} />
-      </View>
+      {plays ? <HadithPlays told={found} title={unit.bab || unit.book} source={unit.book} open={{ label: `افتح الحديث في ${unit.book}`, onPress: open }} palette={palette} /> : drawing}
     </Post>
   );
 }
@@ -1303,16 +1306,19 @@ const ScenePost = memo(function ScenePost({ id, palette: base }: { id: string; p
 
 function SiraPost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'stories');
+  const { plays, way } = useHadithPlays();
   const story = allStories().find(each => each.slug === id);
   if (!story?.reports[0]) return null;
   const report = story.reports[0];
   const drawn = drawnReport(report);
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.stories} art="stories" picture={isPictured(story.chapter) ? <ChapterAvatar chapter={story.chapter} size={HEAD_CIRCLE} /> : undefined} title="من قصص السيرة" sub={storyHead(story)} open={topic('/stories', 'افتح قصص السيرة')} palette={palette} />}
+    <Post palette={palette} way={drawn ? way : undefined} head={<PostHead Icon={FEATURE_ICON.stories} art="stories" picture={isPictured(story.chapter) ? <ChapterAvatar chapter={story.chapter} size={HEAD_CIRCLE} /> : undefined} title="من قصص السيرة" sub={storyHead(story)} open={topic('/stories', 'افتح قصص السيرة')} palette={palette} />}
       opens={{ label: `افتح ${story.name}`, way: storyWay(story.slug), first: () => continueAfter('sira', id) }}
       share={drawn ? <StoryShare story={story} report={report} palette={palette} /> : undefined}
       source={reportSource(report, drawn)}>
-      {openIt => <SiraBody story={story} palette={palette} onOpen={openIt} />}
+      {openIt => (plays && drawn
+        ? <HadithPlays told={report} title={story.name} source={report.cite} open={{ label: `افتح ${story.name}`, onPress: openIt }} palette={palette} />
+        : <SiraBody story={story} palette={palette} onOpen={openIt} />)}
     </Post>
   );
 }
@@ -2112,6 +2118,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
   const wantedKey = wanted.map(card => card.key).join('\n');
   const [late, setLate] = useState<{ visit: number; cards: Placed<Late>[] }>(() => ({ visit, cards: soon ? [{ key: `pr${soon.key}`, soon, after: null }] : [] }));
   if (late.visit !== visit) setLate({ visit, cards: soon ? [{ key: `pr${soon.key}`, soon, after: null }] : [] });
+  const feedWindow = useMemo(() => ({ moved, top: topSpace, bottom: bottomSpace, shown }), [moved, topSpace, bottomSpace, shown]);
   const top = useRef(0);
   const marked = useRef(new Set<string>());
   const tops = useRef(new Map<string, number>());
@@ -2150,11 +2157,11 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, moved, 
     return <InTurn key={keys[i]} now={i < FIRST_CARDS} group={turns}>{post}</InTurn>;
   };
   return (
-    <FeedMemorized.Provider value={memorized}>
+    <FeedMemorized.Provider value={memorized}><FeedWindowContext.Provider value={feedWindow}>
       <View ref={cardList} collapsable={false} onLayout={event => { top.current = event.nativeEvent.layout.y; markOnce('home feed laid out'); }}>
         {posts.map((_post, i) => placed(i))}
       </View>
-    </FeedMemorized.Provider>
+    </FeedWindowContext.Provider></FeedMemorized.Provider>
   );
 });
 
