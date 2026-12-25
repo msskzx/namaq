@@ -8,13 +8,27 @@ import { UMAR_KEY } from '@shared/scenes/umar';
 import { ayahOf } from './branches';
 import { drawnText } from './drawnText';
 import { allScenes } from './links';
-import { heldSections, shownScenes } from './scenes';
+import { heldSections, noteSceneOpened, shownScenes, unopenedFirst } from './scenes';
+import { openedScenes } from './settings';
 
 describe('the search and filter of «المشاهد»', () => {
   it('puts every scene the page lists in one section, and shows them all with no filter', () => {
     const all = allScenes().map(({ id }) => id);
-    expect(shownScenes('')).toEqual(all);
+    expect([...shownScenes('')].sort()).toEqual([...all].sort());
     expect(heldSections().flatMap(({ id }) => shownScenes('', id)).sort()).toEqual([...all].sort());
+  });
+
+  it('lists the scenes not opened yet first, and keeps the order while the app is open', () => {
+    const before = shownScenes('');
+    const [newest, second] = before;
+    noteSceneOpened(newest);
+    noteSceneOpened(newest);
+    noteSceneOpened('no such scene');
+    expect(openedScenes.get()).toEqual([newest]);
+    expect(shownScenes('')).toEqual(before);
+    const next = unopenedFirst(openedScenes.get());
+    expect(next[0]).toBe(second);
+    expect(next.at(-1)).toBe(newest);
   });
 
   it('can find every scene the page lists, so a new scene is not left out of the search', () => {

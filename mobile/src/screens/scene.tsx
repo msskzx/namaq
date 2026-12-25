@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import DarkSea from '@/components/DarkSea';
@@ -8,11 +9,13 @@ import { caliphOf } from '@shared/scenes/caliphs';
 import { UMAR_KEY } from '@shared/scenes/umar';
 import { toldPage } from '@shared/quran/prophets/told';
 import { drawnScene } from '@shared/scenes/drawn';
+import { noteSceneOpened } from '@/lib/scenes';
 import DrawnScene from '@/components/DrawnScene';
 import ProphetScenes from '@/components/prophets/ProphetScenes';
 
 export default function SceneScreen() {
   const { id, prophet, at } = useLocalSearchParams<{ id?: string; prophet?: string; at?: string }>();
+  useEffect(() => { if (id) noteSceneOpened(id); }, [id]);
   const told = toldPage(prophet);
   if (told) return <ProphetScenes key={told.prophet.slug} {...told} start={Number(at) || 0} />;
   const caliph = caliphOf(id);
