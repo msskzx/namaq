@@ -1,4 +1,4 @@
-import { expect, open, shown, tab, test } from './fixtures';
+import { expect, onceStill, open, shown, tab, test } from './fixtures';
 import { BATTLES, openContent } from '../phoneContent';
 import { num } from '../../shared/quran/arabicNumber';
 
@@ -14,7 +14,7 @@ test('a battle picked on the maps opens its page with the numbers its source giv
   await tab(page, 'التراجم').click();
   await page.getByRole('link', { name: 'الغزوات والمعارك' }).click();
   await page.getByRole('button', { name: 'السنة ٢', exact: true }).click();
-  await page.getByRole('button', { name: 'بدر', exact: true }).click();
+  await (await onceStill(page.getByRole('button', { name: 'بدر', exact: true }))).click();
   await expect(page.getByLabel(new RegExp(`^المسلمون ${muslims}، المشركون ${others}`))).toBeAttached();
   await page.getByRole('button', { name: /^غزوة بدر/ }).click();
   await expect(page).toHaveURL(/\/battle\?slug=badr$/);

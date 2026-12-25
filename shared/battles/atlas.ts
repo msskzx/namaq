@@ -1,5 +1,6 @@
 import type { AppBattle } from './battle';
 import { frameOf, PIN_JOIN, projector, RELIEF_EXTENT, type Box, type LonLat } from './map';
+import { orderIn } from './order';
 import { battleKind, MADINAH_YEARS, type BattleKind } from './timeline';
 
 export type AtlasLayer = 'life' | 'after';
@@ -43,10 +44,12 @@ const yearOf = (battle: Pick<AppBattle, 'year'>) => (typeof battle.year?.value =
 
 export const atStop = (battle: Pick<AppBattle, 'year'>, stop: AtlasStop) => (stop === 'all' ? true : stop === 'undated' ? yearOf(battle) === undefined : yearOf(battle) === stop);
 
-export function stopBattles<B extends Pick<AppBattle, 'year'>>(battles: readonly B[], stop: AtlasStop): B[] {
-  const here = battles.filter(battle => atStop(battle, stop));
-  const order = (battle: B) => yearOf(battle) ?? Number.MAX_SAFE_INTEGER;
-  return stop === 'all' ? here.sort((a, b) => order(a) - order(b)) : here;
+export function stopBattles<B extends Pick<AppBattle, 'slug' | 'year'>>(battles: readonly B[], stop: AtlasStop): B[] {
+  const inOrder = (battle: B) => {
+    const year = yearOf(battle);
+    return { battle, year: year ?? Number.MAX_SAFE_INTEGER, turn: year === undefined ? 0 : orderIn(year).findIndex(each => each.battle === battle.slug) };
+  };
+  return battles.filter(battle => atStop(battle, stop)).map(inOrder).sort((a, b) => a.year - b.year || a.turn - b.turn).map(({ battle }) => battle);
 }
 
 export function atlasStops(battles: readonly Pick<AppBattle, 'year'>[], also: readonly number[] = []): AtlasStop[] {
@@ -79,7 +82,7 @@ export function stopPins(battles: readonly AppBattle[], stop: AtlasStop): StopPi
   return [...pins.values()];
 }
 
-export function battlesAt<B extends Pick<AppBattle, 'year' | 'place'>>(battles: readonly B[], names: readonly string[], stop: AtlasStop): B[] {
+export function battlesAt<B extends Pick<AppBattle, 'slug' | 'year' | 'place'>>(battles: readonly B[], names: readonly string[], stop: AtlasStop): B[] {
   const first = (battle: B) => (stop !== 'all' && atStop(battle, stop) ? 0 : 1);
   return stopBattles(battles, 'all').filter(battle => battle.place && names.includes(battle.place.name)).sort((a, b) => first(a) - first(b));
 }
