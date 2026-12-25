@@ -5840,7 +5840,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 26,
+  "line": 28,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
@@ -5853,7 +5853,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 31,
+  "line": 33,
   "owner": "PersonScreen",
   "key": "onPress",
   "label": null,
@@ -5866,7 +5866,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 39,
+  "line": 41,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,

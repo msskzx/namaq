@@ -63,9 +63,9 @@ flowchart RL
 | `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:15](../../mobile/src/components/scenes/SceneLinkCard.tsx#L15) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
 | `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:24](../../mobile/src/components/tarajim/NameChips.tsx#L24) |
-| `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:26](../../mobile/src/screens/person.tsx#L26) |
-|  | (onPress) | [الترجمة](person.md) | [screens/person.tsx:31](../../mobile/src/screens/person.tsx#L31) |
-|  | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:39](../../mobile/src/screens/person.tsx#L39) |
+| `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:28](../../mobile/src/screens/person.tsx#L28) |
+|  | (onPress) | [الترجمة](person.md) | [screens/person.tsx:33](../../mobile/src/screens/person.tsx#L33) |
+|  | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:41](../../mobile/src/screens/person.tsx#L41) |
 
 ## Sheets
 
