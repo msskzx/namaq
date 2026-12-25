@@ -153,10 +153,10 @@ describe('the throwaway database', () => {
 });
 
 describe('the battle roster view', () => {
-  const attended = (status: 'PROPOSED' | 'DISPUTED') => folder(file => {
+  const attended = (status: 'PROPOSED' | 'DISPUTED', verification?: 'AS_PRINTED' | 'CHECKED') => folder(file => {
     file.mentions.push({ id: 'm2', parent: 's1', exact: 'بدر', occurrence: 1, role: 'REFERENT' });
     file.identifications.push({ id: 'i2', mention: 'm2', event: 'badr', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' });
-    file.assertions.push({ id: 'a2', subject: 'm1', predicate: 'PARTICIPATED_IN', value: { object: 'm2' }, restsOn: ['st1'], status });
+    file.assertions.push({ id: 'a2', subject: 'm1', predicate: 'PARTICIPATED_IN', value: { object: 'm2' }, restsOn: ['st1'], status, verification });
   });
   const roster = (folders: WorkFolder[], entities: Partial<Entities> = {}) => {
     const { db, problems } = openDatabase(folders, { ...none, agents: [{ slug: 'umar' }, { slug: 'ali' }, { slug: 'uthman' }], events: ['badr'], ...entities });
@@ -172,6 +172,11 @@ describe('the battle roster view', () => {
       eventPeople: [{ event: 'badr', agent: 'ali', role: 'PARTICIPATED_IN', claims: ['c'] }, { event: 'badr', agent: 'uthman', role: 'PARTICIPATED_IN', claims: [] }],
     })).toEqual(['ali', 'umar']);
     expect(roster(folder(), { namedIn: [{ event: 'badr', agent: 'uthman', source: 'list', entry: 'عثمان بن عفان' }] })).toEqual(['uthman']);
+  });
+
+  it('names no one on a sentence nobody has checked yet', () => {
+    expect(roster(attended('PROPOSED', 'AS_PRINTED'))).toEqual([]);
+    expect(roster(attended('PROPOSED', 'CHECKED'))).toEqual(['umar']);
   });
 
   it('shows a disputed sentence, or a report against a cited absence, as «على خلاف»', () => {

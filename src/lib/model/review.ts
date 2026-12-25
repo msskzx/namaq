@@ -6,7 +6,7 @@ import type { Inference } from './inference';
 import { standingAgent } from './referents';
 import { splitRef } from './refs';
 import { renderSpanRecord } from './render';
-import type { Assertion, Chain, SharhLink, SpanRecord, UnitFile, WorkFolder } from './types';
+import { heldBack, type Assertion, type Chain, type SharhLink, type SpanRecord, type UnitFile, type WorkFolder } from './types';
 
 export type UnitLookup = (unit: string) => { folder: WorkFolder; file: UnitFile } | undefined;
 
@@ -251,8 +251,7 @@ export function selectForProd(
       units: folder.units.flatMap((file) => {
         const kept = file.assertions.filter(
           (a) =>
-            a.status !== 'LEGACY' &&
-            a.status !== 'REJECTED' &&
+            !heldBack(a) &&
             reviewed.get(a.id)?.has(revisionOf(folder, file, a, root, inferences, lookup)),
         );
         if (kept.length === 0) return [];

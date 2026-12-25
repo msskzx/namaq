@@ -5,7 +5,8 @@ import { loadModel } from '../model/load';
 import { unitLookup } from '../model/review';
 import { predicateMetadata } from '../glossary/generated';
 import { keyOf, resolveEvidence, UnresolvedMention, type Evidence } from './evidence';
-import { select, type Exclusion, type Policy } from './publication';
+import { heldBack } from '../model/types';
+import { heldReasons, select, type Exclusion, type Policy } from './publication';
 import type { EvidenceRef } from './types';
 
 export async function validated<T>(project: (records: ReturnType<typeof loadModel>,db:import("node:sqlite").DatabaseSync) => T, inputs?:{events:Set<string>;places:Set<string>;titles:Iterable<string>}) {
@@ -29,8 +30,9 @@ export function snapshot(folders: ReturnType<typeof loadModel>, refs: EvidenceRe
     const file = lookup(ref.unit)?.file;
     const assertion = file?.assertions.find(a => a.id === ref.assertion);
     if (!file || !assertion || assertion.predicate !== ref.predicate) throw new Error('invalid assertion reference '+id);
-    if (assertion.status === 'REJECTED' || assertion.status === 'LEGACY') {
-      excluded.push({id,reason:assertion.status === 'REJECTED' ? 'rejected' : 'legacy'});
+    const held = heldBack(assertion);
+    if (held) {
+      excluded.push({id,reason:heldReasons[held]});
       continue;
     }
     if (predicateMetadata[assertion.predicate].shape === 'reserved') {

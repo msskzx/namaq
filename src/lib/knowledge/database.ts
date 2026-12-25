@@ -1,7 +1,7 @@
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import surahs from '@shared/data/quran/surahs.json';
 import { splitRef } from '../model/refs';
-import { assertionStatuses, basisRoles, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, voices, type Chain, type WorkFolder } from '../model/types';
+import { assertionStatuses, basisRoles, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, verifications, voices, type Chain, type WorkFolder } from '../model/types';
 
 const among = (column: string, values: readonly string[]) => `CHECK (${column} IN (${values.map((value) => `'${value}'`).join(', ')}))`;
 const inUnit = (column: string, table: string) => `FOREIGN KEY (unit, ${column}) REFERENCES ${table} (unit, id)`;
@@ -39,7 +39,7 @@ CREATE TABLE identification_basis (unit TEXT NOT NULL, identification TEXT NOT N
   role TEXT NOT NULL ${among('role', basisRoles)}, ${inUnit('identification', 'identification')},
   FOREIGN KEY (span_unit, span) REFERENCES span (unit, id));
 CREATE TABLE assertion (unit TEXT NOT NULL, id TEXT NOT NULL, subject TEXT NOT NULL, predicate TEXT NOT NULL ${among('predicate', predicates)},
-  object TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
+  object TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, verification TEXT ${among('verification', verifications)}, PRIMARY KEY (unit, id),
   ${inUnit('subject', 'mention')}, ${inUnit('object', 'mention')});
 CREATE TABLE ayah (address TEXT PRIMARY KEY);
 CREATE TABLE ayah_link (unit TEXT NOT NULL, assertion TEXT NOT NULL, ayah TEXT NOT NULL REFERENCES ayah,
@@ -127,8 +127,8 @@ function rowsOf(folders: WorkFolder[], { agents, events, places, titles }: Entit
         }
       }
       for (const assertion of file.assertions) {
-        const { id, subject, predicate, value, status } = assertion;
-        add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, status });
+        const { id, subject, predicate, value, status, verification } = assertion;
+        add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, status, verification });
         const spans = 'spans' in value ? [...value.spans, ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : []), ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : [])] : value.word ? [value.word.span] : [];
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
         for (const statement of assertion.rejectedBy ?? []) add('rejected_by', { unit, assertion: id, statement });

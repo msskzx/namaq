@@ -318,6 +318,10 @@ not have fails `npm run graph:validate -- --only=integrity`. Later ties (Ibn Kat
 among its people (role `STORY`). The integrity check rejects missing place and person records.
 The key on `identification.event` rejects a participation that names no known battle or event.
 
+**A fact that nobody has checked yet** has `verification: AS_PRINTED` and stays out of the app
+([ADR 0044](adr/0044-a-fact-says-whether-it-was-checked.md)). The views `model_event_tie`, `event_fact` and `person_tie`
+leave it out too, so the integrity check judges only what the app can show.
+
 **A fact about a battle or event** (step 6b) is a model assertion on the words of a book: `event.year`, `event.month`,
 `event.day`, `event.kind`, `event.place`, `event.force.*`, `event.killed.*` and `event.captives.others`, each resting on
 statements that name who said it. The model checks the following rules.

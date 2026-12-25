@@ -4,7 +4,7 @@ import { predicateMetadata } from '../../../src/lib/glossary/generated';
 import { historyAdapter } from '../../../src/lib/knowledge/domains/history';
 import { peopleAdapter,project,unitScope,type DomainAdapter } from '../../../src/lib/knowledge/domains/registry';
 import { ayatIn } from '../../../src/lib/model/ayat';
-import { isAyahTie,predicates } from '../../../src/lib/model/types';
+import { heldBack,isAyahTie,predicates } from '../../../src/lib/model/types';
 import { tieQualifiers } from '../../../src/lib/knowledge/domains/history';
 import { ayahIndex,canonicalAyah } from '../../../src/lib/knowledge/domains/quran';
 import { keyOf,resolveEvidence,UnresolvedMention } from '../../../src/lib/knowledge/evidence';
@@ -62,7 +62,8 @@ export function corpus(folders:WorkFolder[],files:UnitFile[],policy?:Policy) {
     const unit = file.unit.id;
     const records = file.assertions.flatMap(a=>{
       const skip = (reason:string)=>{excluded.push({unit,assertion:a.id,reason});return [];};
-      if (a.status==='LEGACY' || a.status==='REJECTED') return skip(a.status);
+      const held = heldBack(a);
+      if (held) return skip(held);
       const definition = predicateMetadata[a.predicate];
       if (definition.shape==='reserved') return skip('reserved');
       if (policy && definition.domain==='quran') return skip('canonical witness research only');

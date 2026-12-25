@@ -62,3 +62,15 @@ When a work unit replaces a saved reading, compare the person, event, wording, a
 Use `npm run graph:extract -- --discover` to find candidates and `npm run graph:extract` to prepare reading material. Replay uses the saved selections. Distinguish a fresh reading from a reused extraction in the review notes.
 
 Two readers independently check the passage and its context in the same edition. Each records the wording, locator, identity, role, direction and any uncertainty. Compare both readings with the passage. Preserve competing accounts with their own references and hold unresolved differences for review.
+
+### Mark a checked fact
+
+Every fact from a new reading has a `verification` ([ADR 0044](../../docs/adr/0044-a-fact-says-whether-it-was-checked.md)). A fact saved before 24 December 2026 has none and needs none.
+
+1. Whoever compares the two readings and settles the facts saves each one as `AS_PRINTED`. That person never writes `CHECKED`.
+2. A checker who took no part in the reading or the settling opens the printed page for each important fact. These are the events, places, family ties, virtues and the ayat that came down.
+3. The checker compares the quote, the person or place behind each name, the direction of the relation, the speaker, the number and the status with the page. If all of them agree, the checker changes the mark to `CHECKED`. If one is wrong, it is corrected and another person checks it.
+4. The other facts stay `AS_PRINTED`. That includes chains, teachers and students in release 1.
+5. Anyone who changes a checked fact later, for example after a comparison with an outside list, sets it back to `AS_PRINTED` until it is checked again.
+
+The pull request says how many facts have each mark and who checked them. Its reviewer looks for new facts with no mark, because the app shows those. After a mark changes, rebuild the phone database with `--update-lock` and update `data/phone-contents.json`.

@@ -5,7 +5,7 @@ import { STATUSES_BY_RELATION } from '../catalog/types';
 import { battleViews } from './battleViews';
 import { standingAgent } from './referents';
 import { splitRef } from './refs';
-import { assertionStatuses, basisRoles, fates, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, voices, type Chain, type WorkFolder } from './types';
+import { assertionStatuses, basisRoles, fates, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, verifications, voices, type Chain, type WorkFolder } from './types';
 
 const among = (column: string, values: readonly string[]) => `CHECK (${column} IN (${values.map((value) => `'${value}'`).join(', ')}))`;
 const inUnit = (column: string, table: string) => `FOREIGN KEY (unit, ${column}) REFERENCES ${table} (unit, id)`;
@@ -61,7 +61,7 @@ CREATE TABLE identification_basis (unit TEXT NOT NULL, identification TEXT NOT N
   role TEXT NOT NULL ${among('role', basisRoles)}, ${inUnit('identification', 'identification')},
   FOREIGN KEY (span_unit, span) REFERENCES span (unit, id));
 CREATE TABLE assertion (unit TEXT NOT NULL, id TEXT NOT NULL, subject TEXT NOT NULL, predicate TEXT NOT NULL ${among('predicate', predicates)},
-  object TEXT, beside TEXT, number INTEGER, kind TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
+  object TEXT, beside TEXT, number INTEGER, kind TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, verification TEXT ${among('verification', verifications)}, PRIMARY KEY (unit, id),
   ${inUnit('subject', 'mention')}, ${inUnit('object', 'mention')}, ${inUnit('beside', 'mention')});
 CREATE TABLE assertion_ayah (unit TEXT NOT NULL, assertion TEXT NOT NULL, ayah TEXT NOT NULL REFERENCES ayah, ${inUnit('assertion', 'assertion')});
 CREATE TABLE title_holding (unit TEXT NOT NULL, assertion TEXT NOT NULL, title TEXT NOT NULL REFERENCES title, ${inUnit('assertion', 'assertion')});
@@ -82,7 +82,7 @@ CREATE UNIQUE INDEX one_reading ON identification (unit, mention) WHERE status <
 CREATE VIEW model_event_tie AS SELECT DISTINCT a.predicate, a.status, event_id.event, agent_id.agent, a.unit, a.id AS assertion FROM assertion a
   JOIN identification agent_id ON agent_id.unit = a.unit AND agent_id.mention = a.subject AND agent_id.status <> 'REJECTED' AND agent_id.agent IS NOT NULL
   JOIN identification event_id ON event_id.unit = a.unit AND event_id.mention = a.object AND event_id.status <> 'REJECTED' AND event_id.event IS NOT NULL
-  WHERE a.predicate IN ('PARTICIPATED_IN', 'ABSENT_FROM', ${fates.map((fate) => `'${fate}'`).join(', ')}) AND a.status <> 'REJECTED';
+  WHERE a.predicate IN ('PARTICIPATED_IN', 'ABSENT_FROM', ${fates.map((fate) => `'${fate}'`).join(', ')}) AND a.status <> 'REJECTED' AND a.verification IS NOT 'AS_PRINTED';
 ${battleViews}
 CREATE VIEW roster_quote AS SELECT s.event, s.agent, a.predicate = 'PARTICIPATED_IN' AS n, r.rowid AS ord, r.unit, r.statement FROM roster_source s
   JOIN assertion a ON a.unit || '#' || a.id = s.ref AND s.kind IN ('assertion', 'disputed') JOIN rests_on r ON r.unit = a.unit AND r.assertion = a.id;
@@ -90,7 +90,7 @@ CREATE VIEW event_fact AS SELECT a.rowid AS n, a.unit, a.id AS assertion, subjec
     (a.unit, a.id) IN (SELECT unit, assertion FROM set_aside) AS set_aside FROM assertion a
   JOIN identification subject ON subject.unit = a.unit AND subject.mention = a.subject AND subject.status <> 'REJECTED' AND subject.event IS NOT NULL
   LEFT JOIN identification object ON object.unit = a.unit AND object.mention = a.object AND object.status <> 'REJECTED'
-  WHERE a.predicate GLOB 'event.*' AND a.status <> 'REJECTED';
+  WHERE a.predicate GLOB 'event.*' AND a.status <> 'REJECTED' AND a.verification IS NOT 'AS_PRINTED';
 CREATE VIEW event_fact_quote AS
   SELECT f.n, r.rowid AS ord, f.unit, r.statement FROM event_fact f JOIN rests_on r ON r.unit = f.unit AND r.assertion = f.assertion
   UNION ALL SELECT f.n, 1000000000 + s.rowid, f.unit, s.statement FROM event_fact f JOIN set_aside s ON s.unit = f.unit AND s.assertion = f.assertion;
@@ -102,7 +102,7 @@ CREATE VIEW mention_agent AS
 CREATE VIEW person_tie AS SELECT a.rowid AS n, a.unit, a.id AS assertion, a.predicate, subject.agent AS subject, object.agent AS object FROM assertion a
   JOIN mention_agent subject ON subject.unit = a.unit AND subject.mention = a.subject
   JOIN mention_agent object ON object.unit = a.unit AND object.mention = a.object
-  WHERE a.predicate IN (${TIE_PREDICATES.map((p) => `'${p}'`).join(', ')}) AND a.status <> 'REJECTED';
+  WHERE a.predicate IN (${TIE_PREDICATES.map((p) => `'${p}'`).join(', ')}) AND a.status <> 'REJECTED' AND a.verification IS NOT 'AS_PRINTED';
 CREATE VIEW assertion_quote AS
   SELECT unit, assertion, span FROM assertion_span
   UNION SELECT r.unit, r.assertion, ss.span FROM rests_on r JOIN statement_span ss ON ss.unit = r.unit AND ss.statement = r.statement;
@@ -219,8 +219,8 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
         }
       }
       for (const assertion of file.assertions) {
-        const { id, subject, predicate, value, status } = assertion;
-        add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, beside: 'object' in value ? value.with : undefined, number: 'parsed' in value ? value.parsed : undefined, kind: predicate === 'event.kind' && 'classified' in value ? value.classified : undefined, status });
+        const { id, subject, predicate, value, status, verification } = assertion;
+        add('assertion', { unit, id, subject, predicate, object: 'object' in value ? value.object : undefined, beside: 'object' in value ? value.with : undefined, number: 'parsed' in value ? value.parsed : undefined, kind: predicate === 'event.kind' && 'classified' in value ? value.classified : undefined, status, verification });
         const spans = 'spans' in value ? [...value.spans, ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : []), ...('yearFrom' in value && value.yearFrom ? [value.yearFrom] : [])] : [value.word?.span, value.said].filter((span) => span !== undefined);
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
