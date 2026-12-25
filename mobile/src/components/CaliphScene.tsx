@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
-import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -9,6 +9,8 @@ import { caliphTimeline, type CaliphTimeline } from '@shared/scenes/caliphText';
 import { RADI } from '@shared/scenes/umar';
 import Card, { useInsideCard } from '@/ui/Card';
 import { StandardButton } from '@/ui/IconButton';
+import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
+import SceneCover from './scenes/SceneCover';
 import SceneWay from './scenes/SceneWay';
 import { caliphPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
@@ -16,7 +18,6 @@ import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import { useFrames } from '@/lib/hooks/useFrames';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
-import { goTo } from '@/lib/ways';
 import { CALIPH_ART, dark, ForcePalette, PAGE_GUTTER, UI_FONT, type Palette } from '@/lib/theme';
 import { caliphFrame, type CaliphFrame } from './caliphs/frame';
 import { Nasab } from './caliphs/Nasab';
@@ -95,6 +96,7 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
   const offsets = useMemo(() => Array.from({ length: stops + 1 }, (_, i) => i * stride), [stops, stride]);
   const at = times.sheets.findLastIndex(sheet => step >= sheet.start - 1);
   const { ground } = CALIPH_ART[caliph.key];
+  const leave = useSceneLeave();
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: ground }} accessibilityLabel={at < 0 ? caliph.name : `${caliph.name}: ${caliph.pages[at].title.replace('\n', ' ')}`}
@@ -108,7 +110,7 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
         </Animated.ScrollView>
         {filming ? null : (
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center' }}>
-            <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
+            <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />
             <View style={{ flex: 1 }} />
             {at < 0 ? null : <SceneWay links={caliphPageLinks(caliph.pages[at])} />}
           </View>
@@ -142,10 +144,11 @@ export function CaliphCard({ caliph, palette, width, onPress, bleed = false }: {
   const inside = useInsideCard();
   const height = useSceneHeight(width);
   const cover = <Cover caliph={caliph} width={width} height={height} />;
+  const shown = <SceneCover id={caliph.key} width={width} opens picture={{ drawing: cover, ground: CALIPH_ART[caliph.key].ground }}>{cover}</SceneCover>;
   return (
     <TapRow onPress={onPress} role="link" label={`افتح مشهد ${caliph.name}`} style={{ flexDirection: 'column' }}>
       <View style={{ gap: 10 }}>
-        {bleed && inside ? cover : <Card palette={palette} pad={0} clip bleed={bleed}>{cover}</Card>}
+        {bleed && inside ? shown : <Card palette={palette} pad={0} clip bleed={bleed}>{shown}</Card>}
         <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>{`${caliph.name} ${RADI}: ${caliph.about}`}</Text>
       </View>
     </TapRow>

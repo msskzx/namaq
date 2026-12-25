@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedReaction, useAnimatedRef, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue } from 'react-native-reanimated';
@@ -32,7 +31,7 @@ import { sceneSounds } from '@/lib/settings';
 import { shareCard } from '@/lib/shareImage';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import { dark, DRAWN_ART, ForcePalette, light, PAGE_GUTTER, veilTone, type Palette } from '@/lib/theme';
-import { goTo, openScene } from '@/lib/ways';
+import { openScene } from '@/lib/ways';
 import AyahFlow, { AyahWords, flowLine } from './quran/text/AyahFlow';
 import AyahSheet, { type AyahSheetOpen } from './AyahSheet';
 import { DRAWN_ASSETS } from './scenes/drawn';
@@ -41,6 +40,8 @@ import type { Brush } from './scenes/DrawnSkia';
 import Pinned from './scenes/Pinned';
 import SoundButton from './scenes/SoundButton';
 import SceneMeanings, { meaningSources, quietInk, SCENE_ZOOM } from './scenes/SceneMeanings';
+import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
+import SceneCover from './scenes/SceneCover';
 import SceneWay from './scenes/SceneWay';
 import Veil from './scenes/Veil';
 import { drawnPageLinks } from '@shared/scenes/links';
@@ -125,6 +126,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   const [height, setHeight] = useState(screen);
   const [page, setPage] = useState(0);
   const [sheet, setSheet] = useState<AyahSheetOpen | null>(null);
+  const [drawn, setDrawn] = useState(false);
   const ref = useAnimatedRef<Animated.ScrollView>();
   const scroll = useScrollOffset(ref);
   const assets = DRAWN_ASSETS[scene.id];
@@ -141,10 +143,11 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   const names = pageNames(scene);
   const dotsTop = insets.top + BUTTONS;
   const palette = pages[page].darkInk ? light : dark;
+  const leave = useSceneLeave(drawn);
   return (
     <ForcePalette value={palette}>
       <View style={{ flex: 1, backgroundColor: pages[page].darkInk ? DRAWN_ART.cream : DRAWN_ART.black }} accessibilityLabel={`${name}: ${names[page]}`}>
-        <DrawnArt assets={assets} shots={shots} at={at} page={page} width={width} height={height} brush={brush} still={still} />
+        <DrawnArt assets={assets} shots={shots} at={at} page={page} width={width} height={height} brush={brush} still={still} onDrawn={() => setDrawn(true)} />
         {still ? null : <Sounding scene={scene} page={page} />}
         <Animated.ScrollView ref={ref} style={{ flex: 1 }} showsVerticalScrollIndicator={false} decelerationRate="fast"
           snapToOffsets={pages.map((_, i) => i * height)} snapToEnd={false}
@@ -166,7 +169,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
             palette={{ ...palette, highlight: pages[page].darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft }} />
         </View>
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
+          <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />
           <View style={{ flex: 1 }} />
           <SceneWay links={drawnPageLinks(scene, page)} />
           {still ? null : <SoundButton of="المشهد" />}
@@ -188,9 +191,11 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const assets = DRAWN_ASSETS[scene.id];
   const key = ofBook(scene) ? '' : pageKeys(scene, scene.pages[assets.coverPage])[0];
   const picture = (
-    <View style={{ width, height, overflow: 'hidden', backgroundColor: DRAWN_ART.black }}>
-      <Image source={assets.cover} style={{ width, height }} resizeMode="cover" accessible={false} />
-    </View>
+    <SceneCover id={scene.id} width={width} opens={!!onPress} picture={{ image: assets.cover, ground: DRAWN_ART.black }}>
+      <View style={{ width, height, overflow: 'hidden', backgroundColor: DRAWN_ART.black }}>
+        <Image source={assets.cover} style={{ width, height }} resizeMode="cover" accessible={false} />
+      </View>
+    </SceneCover>
   );
   const body = (
     <View style={{ gap: 10 }}>
