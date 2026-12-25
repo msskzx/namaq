@@ -1,5 +1,5 @@
-import { pageSources, type PageRef } from '../tarajim';
-import { bareName, boxName, lineOf, sameName, type Lineage, type LineName } from '../tarajimLine';
+import { factSources, pageSources, type PageRef } from '../tarajim';
+import { addedFacts, bareName, boxName, lineOf, sameName, type Lineage, type LineName } from '../tarajimLine';
 import { nameOf } from './personName';
 import { uniqueSources } from './sources';
 
@@ -64,11 +64,11 @@ export function fillOf(person: LineSubject, people: LineSubject[], fathers: Fath
   if (line.length < FEWEST) return null;
   const shown = nameOf(person);
   const names = line.map((father, i) => (i === 0 ? ownName(shown) : boxName(father.name)));
-  const asked = names.flatMap((name, k) => (k > 0 && !told(shown, name) && !names.some((other, i) => i !== k && same(bareName(other), bareName(name))) ? [k] : []));
-  const sources = uniqueSources([...new Set(line.map(father => father.from))].flatMap(slug => {
+  const asked = names.flatMap((name, k) => (k > 0 && !line[k].added && !told(shown, name) && !names.some((other, i) => i !== k && same(bareName(other), bareName(name))) ? [k] : []));
+  const sources = uniqueSources([...[...new Set(line.map(father => father.from))].flatMap(slug => {
     const entry = bySlug.get(slug)?.fullName;
     return entry ? pageSources(entry.refs, { text: entry.text }) : [];
-  }));
+  }), ...factSources(addedFacts(line), true)]);
   if (sources.length === 0) return null;
   const whole = full.map(father => bareName(boxName(father.name)));
   const shownWords = new Set(bareName(boxName(shown)).split(' '));

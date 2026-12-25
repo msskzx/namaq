@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "0cc78e1e41783f42285a89a5e5844632f91f6802b39e680b0fc60974f929d5a5",
+    "dependenciesHash": "d8b4033be1fb7662bffce8cb66af5ac302087e232e8b3e1eea35e95545b39354",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -48,6 +48,7 @@
       "sahih-al-bukhari": "080713a3dea6ca0d4cb60dec18019f9b1eed5fd96bca7566a93f94c86444a392",
       "siyar-alam-al-nubala-risalah": "531d44a618bbcf59f4c77170d411fafa5a392bbec47cfcb5c5ad1a9e3a92d52e",
       "sunan-al-tirmidhi-shakir": "9c21d460f4bde8c7139d32512b99e352308534563338c2b850ce4fbe167a7213",
+      "tabaqat-ibn-sad-khanji": "eb7f03b884cb7471d4dfc77a87532ee726c9f87bb87d80216b1c3242ce559eb9",
       "zad-al-maad-risalah": "b814cc6fffc459b21e02ce6fe08a684e3a0cd062464149fa9528fc6614c042ea"
     },
     "works": {
@@ -68,7 +69,7 @@
       "data/entities": "66ca9878b3592dbeddd7781ee7cd8c5eb9823aae7eebcf9f4c82d9016cd94e87",
       "data/hadith": "00387a7b1c5deec491dab2823fb34fd56c7a67c78883cf5ce84a0543c6889250",
       "data/quran": "afc1f3fbc16abbb3ce7165df9afbc9f0e74b83371480d560389ab62bfd498724",
-      "shared/data": "ffeb62dd2796880594c47001c89c1d3eb81540b5d1678d599b152e70e09f0529"
+      "shared/data": "8ef2a8e31b16f9bbb189d67a74a56aa238f284364f81db3d4cfc60b7152ed7c9"
     },
     "tools": {
       "scripts/graph/assembly": "9c9c113058087b44fb2cebbd0306ab84ac9f8529688ca0b9f3e570b9645d9381",
@@ -111,7 +112,7 @@
         "metadata": "5416357e31ec9d3b2b3f87e37370c3e2d63a9610fa6547b804bb57a150b3a212",
         "mushaf_page": "0afe71a2f416db8377d9a7aeb4f040d3b8485bcb985b4b80c09eb94b093575ab",
         "passage": "5b32678e1cc505a3a59e67fef96f361fdddeb8120ffd98a39577144f6e8fc2b0",
-        "quiz_pool": "57314a9b58c467b0827c189ebcdc9f1f5485bd4f8a3c04bb48c9f01aa7d61fe1",
+        "quiz_pool": "652ab4b5b94a85f4c75366e50d4f861022a796d2e38d190167f128913b4b9261",
         "quran_item": "1f1908fcd42e4d8bfbb8c81ca2f72cb621f5eb3f568840aa246fb69afd403354",
         "rajab_chapter": "4c9c1295699e2ac23e42ba389200bd1ad226593d90d4599ff2d40848dc12ebd8",
         "rajab_passage": "1ad5aa7400592ae4796104e5ed12e1a71cfd6fd642f89bdcee4e744b58601a01",

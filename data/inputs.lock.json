@@ -157,6 +157,11 @@
     "sha256": "eb9ff364153549ef0ac9c6e37a1551736653937514eec295c98aac38c3306fcb",
     "what": "Sunan al-Tirmidhi (Shakir), turath digital copy"
   },
+  "turath-146": {
+    "url": "https://files.turath.io/books-v3/146.json",
+    "sha256": "ad3120e8afec83fbad6bf431f26cfd653d3992958433defd1d41ddc6841035c3",
+    "what": "Ibn Sa'd, al-Tabaqat al-Kubra, ed. Ali Muhammad Umar (al-Khanji, 1421/2001), turath.io export of Shamela 146; scripts/history/sweepStorePages.ts compares the page store against it"
+  },
   "turath-1673": {
     "url": "https://files.turath.io/books-v3/1673.json",
     "sha256": "f5b70882b4c4fdcfd392c46a048f3c2139c8e7b990c286f151cc7c9ec790c216",

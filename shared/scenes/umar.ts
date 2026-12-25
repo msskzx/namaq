@@ -95,7 +95,7 @@ export const siyarLine = (pages: readonly SiyarPage[]) => siyarBooks(pages).map(
 export const SIYAR_PAGES = { nasab: [[1, 29], [4, 124], [4, 5], [4, 297], [6, 332]], kunya: [[3, 71]], khalifa: [[3, 79]] } as const satisfies Record<string, readonly SiyarPage[]>;
 
 export const UMAR_REFS = {
-  nasab: `${siyarLine(SIYAR_PAGES.nasab)} · زاد المعاد ١/١٠٤`,
+  nasab: `${siyarLine(SIYAR_PAGES.nasab)} · الطبقات الكبرى ٣/٢٤٥`,
   kunya: siyarLine(SIYAR_PAGES.kunya),
   companion: 'صحيح البخاري ٣٦٨٥',
 } as const;
