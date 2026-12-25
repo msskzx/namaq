@@ -30,7 +30,7 @@ function leafChips<K extends string>(leaves: readonly TreeLeaf<K>[], { picked, o
 
 const branchRows = <K extends string>(branches: readonly TreeBranch<K>[], picking: Picking<K>): TrunkRow[] => branches.map(branch => ({
   key: branch.id, mark: 'branch',
-  head: <Chip role="text" label={branch.name} Icon={branch.Icon} on band={picking.palette.paperDeep} palette={picking.palette} />,
+  head: <Chip role="text" label={branch.name} Icon={branch.Icon} on lit band={picking.palette.paperDeep} palette={picking.palette} />,
   body: leafChips(branch.leaves, picking),
 }));
 
