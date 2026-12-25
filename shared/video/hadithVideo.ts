@@ -12,6 +12,10 @@ const { beside } = FILM_SAFE;
 
 export const HADITH_SAFE = { left: beside.left * POINT, right: beside.right * POINT, top: FILM_SAFE.top * POINT, bottom: FILM_SAFE.bottom * POINT };
 
+const PAGE_EDGE = 16;
+
+export const HADITH_PLAYER = { frame: { width: HADITH_FRAME.width, height: 480 * POINT }, safe: { left: PAGE_EDGE * POINT, right: HADITH_FRAME.width - PAGE_EDGE * POINT, top: 0, bottom: 480 * POINT } };
+
 export const HADITH_LAYOUT = {
   point: POINT,
   strip: 34 * POINT,
@@ -47,11 +51,12 @@ const STILL_MOTION = { ...HADITH_MOTION, shrink: 1, word: { ...HADITH_MOTION.wor
 export type HadithVideoInput = { film: HadithFilm; look: HadithLook; speed: number; types?: string[]; live?: boolean; still?: boolean };
 
 export function hadithVideoPage(input: HadithVideoInput) {
-  const head: FilmHead = { title: input.film.title, sub: input.film.source };
-  const data = { film: input.film, head, look: input.look, speed: input.speed, types: input.types ?? VIDEO_TYPES, frame: HADITH_FRAME, safe: HADITH_SAFE, layout: HADITH_LAYOUT, motion: input.still ? STILL_MOTION : HADITH_MOTION, live: !!input.live, still: !!input.still };
+  const head: FilmHead | null = input.live ? null : { title: input.film.title, sub: input.film.source };
+  const { frame, safe } = input.live ? HADITH_PLAYER : { frame: HADITH_FRAME, safe: HADITH_SAFE };
+  const data = { film: input.film, head, look: input.look, speed: input.speed, types: input.types ?? VIDEO_TYPES, frame, safe, layout: input.live ? { ...HADITH_LAYOUT, source: 0 } : HADITH_LAYOUT, motion: input.still ? STILL_MOTION : HADITH_MOTION, live: !!input.live, still: !!input.still };
   return (fontFace = '', picture = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${input.look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
-<body><canvas width="${HADITH_FRAME.width}" height="${HADITH_FRAME.height}"></canvas><script>
+<body><canvas width="${frame.width}" height="${frame.height}"></canvas><script>
 var INPUT = ${JSON.stringify(data).replace(/</g, '\\u003c')};
 ${pictureScript(picture)}
 ${HEAD}
@@ -218,8 +223,8 @@ var pages, starts = [], wordAt = [], bubbleAt = [], total = 0, cover = { chips: 
 var coverHold = M.coverHold / speed;
 
 function schedule() {
-  head = layHead(ctx, INPUT.head, look.ui);
-  L.stripTop = head.bottom * L.point; L.textTop = L.stripTop + L.strip; region = S.bottom - L.source - L.textTop;
+  head = INPUT.head && layHead(ctx, INPUT.head, look.ui);
+  L.stripTop = head ? head.bottom * L.point : 0; L.textTop = L.stripTop + L.strip; region = S.bottom - L.source - L.textTop;
   pages = pack();
   var t = coverHold + M.shrink + M.lead / speed;
   pages.forEach(function (page, p) {
@@ -303,8 +308,10 @@ function draw(t) {
     ctx.save(); ctx.globalAlpha = 1 - 0.7 * v; drawWords(pages[p - 1], p - 1, t, v * F.width * 1.1); ctx.restore();
     drawWords(pages[p], p, t, (v - 1) * F.width * 1.1);
   } else drawWords(pages[p], p, t, 0);
-  drawPicture(ctx, head, L.point, look);
-  ctx.save(); ctx.scale(L.point, L.point); drawSource(ctx, film.source, { left: S.left / L.point, right: S.right / L.point }, (S.bottom - L.source / 2) / L.point, look); ctx.restore();
+  if (head) {
+    drawPicture(ctx, head, L.point, look);
+    ctx.save(); ctx.scale(L.point, L.point); drawSource(ctx, film.source, { left: S.left / L.point, right: S.right / L.point }, (S.bottom - L.source / 2) / L.point, look); ctx.restore();
+  }
   drawHead(t);
 }
 

@@ -4,7 +4,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { FILM_SPEEDS, hadithFilm } from '@shared/video/hadithFilm';
 import { hadithVideoPage } from '@shared/video/hadithVideo';
 import CycleChip from '@/ui/CycleChip';
-import { HADITH_ART, hadithLook } from '@/lib/hadithVideo';
+import { HADITH_ART, hadithFilmLook } from '@/lib/hadithVideo';
 import type { Palette } from '@/lib/theme';
 import VideoSheet from './VideoSheet';
 
@@ -14,7 +14,7 @@ export default function HadithVideo({ told, title, source, open, onClose, palett
   const [speed, setSpeed] = useState<Speed>(from);
   const page = useMemo(() => (!open ? null : hadithVideoPage({
     film: hadithFilm(told, title, source, palette.slots.length),
-    look: hadithLook(palette),
+    look: hadithFilmLook(palette),
     speed,
   })), [open, told, title, source, palette, speed]);
   return <VideoSheet page={page} art={HADITH_ART} onClose={onClose} palette={palette}

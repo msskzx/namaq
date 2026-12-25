@@ -5,10 +5,10 @@ import { Pause, Play, RotateCcw, Send } from 'lucide-react-native';
 import type { Told } from '@shared/hadith/reportText';
 import { num } from '@shared/quran/arabicNumber';
 import { FILM_SPEEDS, hadithFilm } from '@shared/video/hadithFilm';
-import { HADITH_FRAME, hadithVideoPage, readStudioMessage } from '@shared/video/hadithVideo';
+import { HADITH_PLAYER, hadithVideoPage, readStudioMessage } from '@shared/video/hadithVideo';
 import { filmParts, type FilmParts } from '@/lib/filmParts';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import { HADITH_ART, hadithLook } from '@/lib/hadithVideo';
+import { hadithLook } from '@/lib/hadithVideo';
 import type { Palette } from '@/lib/theme';
 import CycleChip from '@/ui/CycleChip';
 import IconButton from '@/ui/IconButton';
@@ -29,14 +29,14 @@ export default function HadithStudio({ told, title, source, palette }: { told: T
   const [filming, setFilming] = useState(false);
   const frame = useRef<FrameHandle>(null);
   const still = useReducedMotion();
-  useOnChange([], () => { filmParts(HADITH_ART).then(setParts); });
+  useOnChange([], () => { filmParts().then(setParts); });
   const html = useMemo(() => (!parts ? null : hadithVideoPage({
     film: hadithFilm(told, title, source, palette.slots.length),
     look: hadithLook(palette),
     speed,
     live: true,
     still,
-  })(parts.font, parts.picture)), [parts, told, title, source, palette, speed, still]);
+  })(parts.font)), [parts, told, title, source, palette, speed, still]);
   const send = (message: object) => frame.current?.send(message);
   const heard = (text: string) => {
     const said = readStudioMessage(text);
@@ -54,7 +54,7 @@ export default function HadithStudio({ told, title, source, palette }: { told: T
     <View style={{ gap: 8 }}>
       {page.count > 1 && <StepBar count={page.count} at={page.at} done={i => i <= page.at} onStep={i => { send({ type: 'page', at: i }); setDone(false); }}
         label={i => `الصفحة ${num(i + 1)} من ${num(page.count)}`} palette={palette} />}
-      <View style={{ aspectRatio: HADITH_FRAME.width / HADITH_FRAME.height }}>
+      <View style={{ aspectRatio: HADITH_PLAYER.frame.width / HADITH_PLAYER.frame.height }}>
         {html !== null && <VideoFrame key={speed} ref={frame} html={html} onMessage={heard} />}
         <TapLayer label="الدور التالي" onPress={() => send({ type: 'next' })} />
       </View>
