@@ -72,6 +72,7 @@ async function main() {
     }
     for (const difference of (options.all?differences:open).sort((a,b) => Number(b.seen)-Number(a.seen))) console.log(show(difference));
     console.log(`${agreed} entries agree with a fact, ${untouched} are on ayat the section does not mention, ${differences.length} differences, ${open.length} without an answer`);
+    if (section.unread.length) console.log(`${section.unread.length} facts on revelation name no ayah the command can read:\n${section.unread.join('\n')}`);
     console.log(`${confirmed.length} of the ${comparable} facts on revelation are also in a list`);
     console.log(ANSWERS.map(name => `${name} ${saved.answers.filter(({answer}) => answer===name).length}`).join(', '));
     if (options.save) {

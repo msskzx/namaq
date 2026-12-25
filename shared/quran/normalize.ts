@@ -110,7 +110,7 @@ export const printedWords = (text: string): PrintedWord[] => [...text.matchAll(P
   .map(match => ({ word: withoutHamzaSeats(normalizeWord(match[0])).replace(NOT_IN_A_WORD, '').toLowerCase(), printed: match[0], from: match.index, to: match.index + match[0].length }))
   .filter(({ word }) => word);
 
-const LETTER_WITH_MARKS = /([^ـ\P{L}]|\p{N})([\p{M}ـ]*)/gu;
+const LETTER_WITH_MARKS = /((?!ـ)\p{L}|\p{N})([\p{M}ـ]*)/gu;
 const HAMZA_ON_ALIF = /[أإآ]|ا.*[\u0653-\u0655]/u;
 const SUKUN = 'ْ';
 const SHADDA = 'ّ';

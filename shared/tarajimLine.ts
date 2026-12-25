@@ -6,13 +6,18 @@ export type Lineage = {
 };
 import { holdsTyped } from './quran/joinedNames';
 import slipsJson from './data/tarajim/nasabSlips.json';
+import type { PageRef, PersonFact } from './tarajim';
+
+export type AddedFather = { name: string; after: string; before: string; by: string; ref: PageRef; quote: string; say: string };
 
 const SLIPS: Record<string, { at: string; note: string }> = slipsJson.slips;
+const ADDED: AddedFather[] = slipsJson.added;
 
 export interface LineName {
   name: string;
   bare: string;
   from: string;
+  added?: AddedFather;
 }
 
 export function bareName(name: string) {
@@ -64,6 +69,10 @@ function ownLine(person: Lineage): LineName[] {
   if (slip) {
     const at = line.findIndex((n, i) => i > 0 && n.bare === bareName(slip.at));
     if (at > 0) line.splice(at);
+  }
+  for (const added of ADDED) {
+    const at = line.findIndex((n, i) => i > 0 && n.bare === bareName(added.before) && line[i - 1].bare === bareName(added.after));
+    if (at > 0) line.splice(at, 0, { ...link(added.name, person.slug), added });
   }
   if (line.length === 0) line.push(link(person.name, person.slug));
   if (line.length === 1 && father) line.push(link(firstName(father.name), person.slug));
@@ -263,4 +272,8 @@ export function straightRun<T extends { children: T[] }>(node: T, picked: (node:
   return run;
 }
 
-export const NASAB_NOTE = 'الأسماء كما في نسب كل علَم في سير أعلام النبلاء؛ وإذا وقف نسبه عند جدٍّ أكمله نسبُ علَمٍ آخر يذكر الآباء أنفسهم.';
+const NASAB_NOTE = 'الأسماء كما في نسب كل علَم في سير أعلام النبلاء؛ وإذا وقف نسبه عند جدٍّ أكمله نسبُ علَمٍ آخر يذكر الآباء أنفسهم.';
+
+const addedIn = (line: readonly LineName[]) => [...new Set(line.flatMap((n) => n.added ?? []))];
+export const addedFacts = (line: readonly LineName[]): PersonFact[] => addedIn(line).map(({ quote, ref, by }) => ({ text: quote, refs: [ref], by: [by] }));
+export const nasabNote = (line: readonly LineName[]) => [NASAB_NOTE, ...addedIn(line).map(({ say }) => say)].join(' ');

@@ -199,7 +199,7 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import CardShare from '@/ui/CardShare';
 import type { Source } from '@/ui/sourceSlot';
 import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, withNote, type QuizSource } from '@shared/quiz/sources';
-import { NASAB_NOTE } from '@shared/tarajimLine';
+import { lineOf, nasabNote } from '@shared/tarajimLine';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
 import { SURAH_NAMES, surahName } from '@shared/quran/surahNames';
 import { juzName } from '@shared/quran/mushafMarks';
@@ -664,7 +664,7 @@ function NasabPost({ slug, palette: base }: { slug: string; palette: Palette }) 
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} art="nasab" title={herOrHis(slug, 'نسبه', 'نسبها')} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
       open={<OpenButton label={`افتح نسب ${ofName(person)}`} onPress={open} palette={palette} />}
-      source={withNote(sourcesOf(nasabSources(person, allPeople())), NASAB_NOTE)} bleed>
+      source={withNote(sourcesOf(nasabSources(person, allPeople())), nasabNote(lineOf(person, allPeople())))} bleed>
       <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER, gap: 10 }}><NasabTree slugs={[slug]} palette={palette} meetings={false} text={false} inCard /></View>
     </Post>
   );
@@ -759,7 +759,7 @@ function MeetPost({ id, palette: base }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} art="nasab" title={caliphs ? 'ملتقى نسبه ﷺ بأنساب الخلفاء الأربعة' : 'ملتقى نسبيهما'}
       sub={sub} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label="افتح النسب" onPress={open} palette={palette} />}
-      source={withNote(sourcesOf(uniqueSources([...stepSources(ties), ...meetSources(allPeople(), slugs)])), NASAB_NOTE)} bleed>
+      source={withNote(sourcesOf(uniqueSources([...stepSources(ties), ...meetSources(allPeople(), slugs)])), nasabNote(slugs.flatMap(slug => lineOf(findPerson(slug)!, allPeople()))))} bleed>
       <View style={{ paddingVertical: MEET_PAD, paddingHorizontal: PAGE_GUTTER, gap: MEET_GAP }}>
         {ties.length > 0 && <OpenPart onPress={open} hint="يفتح النسب"><TieLine ties={ties} palette={palette} onLayout={event => setTieRow(event.nativeEvent.layout.height)} /></OpenPart>}
         <NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard

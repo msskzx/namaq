@@ -3,14 +3,14 @@ import { join } from 'node:path';
 import { describe,expect,it } from 'vitest';
 import { ANSWERS,answerLine,compareLists,readAnswers,unanswered } from './listComparison';
 import { type Ayah,ayahFinder,reportLeads,surahLeads } from './listLeads';
-import { loadSections,readFacts,readParagraphs } from './listSection';
+import { ayatOf,loadSections,readFacts,readParagraphs } from './listSection';
 
 const find = ayahFinder(JSON.parse(readFileSync('data/quran/hafsData_v18.json','utf8')) as Ayah[]);
 const paragraphs = readParagraphs('[1] (1/10) نزلت ﴿تبت يدا أبي لهب﴾ في أبي لهب\n[2] (1/10-1/11) ﴿إنا أعطيناك الكوثر﴾ نزلت في العاص بن وائل بمكة')
   .map(paragraph => ({...paragraph,ayat:[...paragraph.text.matchAll(/﴿([^﴾]+)﴾/gu)].flatMap(([,quote]) => find(quote!))}));
 const section = {folder:'',book:'',pages:'',people:[],paragraphs,
   facts:readFacts('F | 1 | 111:1 | REVEALED_ABOUT | أبو لهب | - | - | المؤلف | - | - | في أبي لهب | both',find),
-  elsewhere:readFacts('F | 9 | سورة الكوثر: ١ | REVEALED_ABOUT | عقبة بن أبي معيط | - | - | المؤلف | - | - | في عقبة | both',find)};
+  unread:[],elsewhere:readFacts('F | 9 | سورة الكوثر: ١ | REVEALED_ABOUT | عقبة بن أبي معيط | - | - | المؤلف | - | - | في عقبة | both',find)};
 const leadsOf = reportLeads({places:['مكة','المدينة'],events:['غزوة بدر'],people:['العاص بن وائل','أبو لهب','عقبة بن أبي معيط']});
 const report = (at:string,text:string) => leadsOf({list:'quranpedia',at:[at],text,record:at});
 
@@ -36,6 +36,18 @@ describe('comparing a reading with a list',() => {
       text:'1 - أنها مكية إلا قوله تعالى: {هَذَانِ خَصْمَانِ اخْتَصَمُوا فِي رَبِّهِمْ} [19 - 21]\nقال: {أُذِنَ لِلَّذِينَ يُقَاتَلُونَ} لا يدل إلا على أنها مدنية'});
     expect(leads.filter(({kind}) => kind==='except').map(({at}) => at)).toEqual([['22:19','22:20','22:21']]);
   });
+});
+
+it('finds the ayah in every way the readers write one, and takes no person’s name for a surah',() => {
+  for (const subject of ['5:33','المائدة 33','المائدة: ٣٣','آية المائدة ٣٣','{إِنَّمَا جَزَاءُ الَّذِينَ يُحَارِبُونَ اللَّهَ وَرَسُولَهُ}'])
+    expect(ayatOf(subject,find),subject).toEqual(['5:33']);
+  expect(ayatOf('سورة محمد',find)).toEqual(['47']);
+  expect(ayatOf('محمد',find,true)).toEqual(['47']);
+  expect(ayatOf('محمد',find)).toEqual([]);
+});
+
+it('keeps a fact that rests on several sentences, at the first of them',() => {
+  expect(readFacts('F | 169-170 | 2:89 | REVEALED_ABOUT | يهود | - | -',find)).toMatchObject([{paragraph:169,at:['2:89']}]);
 });
 
 const ROOT = 'docs/data-pass';

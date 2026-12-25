@@ -313,7 +313,7 @@ export default function UmarScene() {
 
 export const umarSources = (): QuizSource[] => [
   ...siyarBooks([...SIYAR_PAGES.kunya, ...SIYAR_PAGES.khalifa, ...SIYAR_PAGES.nasab]).map(book => ({ ...book, author: 'الذهبي' })),
-  { book: 'زاد المعاد', author: 'ابن قيم الجوزية', at: '١/١٠٤' },
+  { book: 'الطبقات الكبرى', author: 'ابن سعد', at: '٣/٢٤٥' },
   { book: 'صحيح البخاري', author: 'البخاري', at: '٣٦٦٢، ٣٦٨٥' },
   { book: 'سنن الترمذي', author: 'الترمذي', at: '٢٦٧٦، ٣٧٤٨' },
 ];

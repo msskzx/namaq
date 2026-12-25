@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { nasabSources } from './drawingCards';
 import type { AppPerson } from './tarajim';
-import { bareName, chainOf, foldTop, FOLD_RUN, lineOf, meetingOf, nasabTree, straightRun, type NasabNode } from './tarajimLine';
+import { bareName, chainOf, foldTop, FOLD_RUN, lineOf, meetingOf, nasabNote, nasabTree, straightRun, type NasabNode } from './tarajimLine';
 import { allPeople } from './peopleDirectory';
 const peopleJson = allPeople();
 
@@ -137,6 +139,33 @@ describe('nasab slips', () => {
       expect(p!.nasab.map(bareName)).toContain(bareName(slip.at));
       expect(slip.note.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('a father another book adds to the nasab', () => {
+  it('is in the words of the page he is cited to', async () => {
+    const { added } = (await import('./data/tarajim/nasabSlips.json')).default;
+    for (const { ref, quote, after, name, before } of added) {
+      expect(readFileSync(`data/history/sources/${ref.work}-khanji/v${ref.volume}/${ref.page}.md`, 'utf8')).toContain(quote);
+      expect(bareName(quote)).toContain(bareName(`${after} بن ${name} بن ${before}`));
+    }
+  });
+
+  it('gives Umar and his kin one chain through عبد الله بن قرط, with no رياح left beside قرط (owner, 2026-12-24)', () => {
+    const kin = ['umar-ibn-al-khattab', 'zaid-ibn-al-khattab', 'abdullah-ibn-umar', 'hafsa-bint-umar', 'saeed-ibn-zaid'];
+    const above = kin.map(slug => names(slug).slice(names(slug).indexOf('رياح')));
+    for (const chain of above) expect(chain).toEqual(above[0]);
+    expect(above[0].slice(0, 4)).toEqual(['رياح', 'عبد الله', 'قرط', 'رزاح']);
+    for (const { slug } of people) expect(` ${names(slug).join(' بن ')} `, slug).not.toContain(' رياح بن قرط ');
+    expect(meet('umar-ibn-al-khattab', 'saeed-ibn-zaid')).toBe('نفيل');
+  });
+
+  it('is credited to his book, and to no one whose line lacks him', () => {
+    const books = (slug: string) => nasabSources(person(slug), people).map(source => source.book);
+    expect(books('umar-ibn-al-khattab')).toContain('الطبقات الكبرى');
+    expect(nasabNote(lineOf(person('umar-ibn-al-khattab'), people))).toContain('ابن سعد');
+    expect(books('abu-bakr-as-siddiq')).not.toContain('الطبقات الكبرى');
+    expect(nasabNote(lineOf(person('abu-bakr-as-siddiq'), people))).not.toContain('ابن سعد');
   });
 });
 

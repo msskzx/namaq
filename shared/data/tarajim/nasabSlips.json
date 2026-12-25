@@ -1,5 +1,5 @@
 {
-  "about": "Where the tree and the nasab quiz stop a person's line: a printing slip in the nasab, or a link the book's sources dispute (another line adds or drops a father). The full name stays exactly as printed on the person's page; the line stops before `at` (the name as printed), so it joins no one wrongly and the quiz offers no choice that could be right. Keyed by the person's slug; `note` says what the slip or dispute is and where it is known.",
+  "about": "Where the tree and the nasab quiz stop a person's line: a printing slip in the nasab, or a link the book's sources dispute (another line adds or drops a father). The full name stays exactly as printed on the person's page; the line stops before `at` (the name as printed), so it joins no one wrongly and the quiz offers no choice that could be right. Keyed by the person's slug; `note` says what the slip or dispute is and where it is known. `added` names a father the Siyar's nasab leaves out and another book gives: he is put in every line that goes straight from `after` to `before`, with that book's words and page as his source, and `say` tells the reader whose view it is.",
   "slips": {
     "abd-al-rahman-ibn-samurah": {
       "at": "عَبْدِ شَمْسٍ",
@@ -13,10 +13,6 @@
       "at": "قُصَيِّ",
       "note": "Siyar v6 p390 prints «بن زهرة بن قصي بن كلاب». Zuhrah is the son of Kilab, not of Qusayy: the two are brothers, sons of Kilab, as the Prophet's ﷺ nasab and every Zuhri nasab in the Siyar give it. So «بن قصي» here is a printing slip."
     },
-    "abdullah-ibn-as-saib": {
-      "at": "عُمَرَ",
-      "note": "Siyar v6 p388 prints «صيفي بن عابد بن عمر بن مخزوم», leaving out «عبد الله» between Abid and Umar: Abid is the son of Abdullah ibn Umar ibn Makhzum (al-Isti'ab; Tahdhib al-Kamal), the brother of Hilal (Abu Salamah's line, p406) and of Uthman (Amr ibn Hurayth's line, p417). His line stops at «عابد» so it does not meet them at «عمر»."
-    },
     "abu-rifaah-al-adawi": {
       "at": "عَدِيِّ",
       "note": "Not a slip but a shortened line: the entry (Siyar 6/14) prints «تميم بن أسيد، ابن عدي بن عبد مناة بن أد بن طابخة», which names the tribe he belongs to (Banu Adi ibn Abd Manat) rather than a father-by-father line; the generations between Usayd and Adi are not printed. The line stops before Adi so the tree joins no one through the skipped generations."
@@ -29,5 +25,21 @@
       "at": "الإِسْلاَمِ",
       "note": "Not a slip but a title: Ibn Asakir's «هو سلمان ابن الإسلام» (Siyar v4 p505) calls him a son of Islam; it names no father. The line stops at Salman, so no father «الإسلام» is drawn or asked."
     }
-  }
+  },
+  "added": [
+    {
+      "name": "عبد الله",
+      "after": "رياح",
+      "before": "قرط",
+      "by": "ابن سعد",
+      "ref": {
+        "work": "tabaqat-ibn-sad",
+        "volume": 3,
+        "page": "245"
+      },
+      "quote": "ابن نُفَيل بن عبد العُزّى بن رياح بن عبد الله بن قُرْط بن رَزَاح بن عديّ بن كعب",
+      "say": "«عبد الله» بين رياح وقرط من نسب عمر بن الخطاب عند ابن سعد في الطبقات الكبرى، ولم يذكره الذهبي.",
+      "note": "The Siyar prints «رياح بن قرط» in all three nasabs that pass there (Umar 3/71, Sa'id ibn Zayd 4/124, Abdullah ibn Umar 6/203), so it is al-Dhahabi's own form and not a loss in one entry. Ibn Sa'd gives Abdullah in Umar's own entry (3/245), and in those of Zayd ibn al-Khattab (3/350) and Sa'id ibn Zayd (3/352). The books of nasab agree: Mus'ab al-Zubayri, Nasab Quraysh p347, «فولد عبد الله بن قرط: رياحا», and Ibn Hazm, Jamharat ansab al-Arab p150. So does Ibn al-Qayyim, Zad al-Ma'ad 1/104."
+    }
+  ]
 }
