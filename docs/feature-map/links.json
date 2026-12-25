@@ -3913,7 +3913,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 79,
+  "line": 83,
   "owner": "SettingsList",
   "key": "replay",
   "label": "اعرض الترحيب من جديد",
@@ -3926,7 +3926,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 71,
+  "line": 75,
   "owner": "LINKS",
   "key": null,
   "label": "عن نمق",
@@ -3939,7 +3939,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 72,
+  "line": 76,
   "owner": "LINKS",
   "key": null,
   "label": "المصادر والتراخيص",
@@ -3952,7 +3952,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 73,
+  "line": 77,
   "owner": "LINKS",
   "key": null,
   "label": "سياسة الخصوصية",
@@ -3965,7 +3965,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 74,
+  "line": 78,
   "owner": "LINKS",
   "key": null,
   "label": "زمن الفتح",
@@ -3978,7 +3978,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 128,
+  "line": 132,
   "owner": "TajweedSetting",
   "key": "onPress",
   "label": "الأحكام في «تحفة الأطفال»",

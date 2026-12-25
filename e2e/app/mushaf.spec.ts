@@ -3,7 +3,8 @@ import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage,
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
-import { dark, light } from '../../mobile/src/lib/palette';
+import { dark, light, MUSHAF_FRAME } from '../../mobile/src/lib/palette';
+import { QURAN_FONT } from '../../mobile/src/lib/fonts';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import itqan from '../../shared/data/quran/itqanBalagha';
 import { num } from '../../shared/quran/arabicNumber';
@@ -117,6 +118,33 @@ test('a look picked in the mushaf\'s own settings changes the page under them', 
   const looks = page.getByRole('radiogroup', { name: 'المظهر' }).getByRole('radio');
   await looks.last().click();
   await expect.poll(ink).not.toBe(before);
+});
+
+// Owner, 2026-12-25: the printed frame may take room from outside the text, never from inside it.
+test.describe('the page look', () => {
+  test.use({ seed: { 'reader-place': { page: 293, position: null } } });
+  test('picked in the mushaf\'s settings, changes the frame and moves no word of the page', async ({ page }) => {
+    await open(page, '/read');
+    await page.getByText('قَيِّمٗا', { exact: true }).first().click();
+    const frames = page.locator(`path[fill="${light.card}"][stroke="${MUSHAF_FRAME.light.vine}"]`);
+    const places = () => page.evaluate(font => [...document.querySelectorAll('div, span')]
+      .filter(node => node.childNodes[0]?.nodeType === Node.TEXT_NODE && getComputedStyle(node).fontFamily.includes(font))
+      .map(node => { const { x, y, width, height } = node.getBoundingClientRect(); return [node.textContent, ...[x, y, width, height].map(Math.round)].join(' '); }), QURAN_FONT);
+    const pick = async (name: string) => {
+      await page.getByRole('button', { name: 'إعدادات المصحف' }).click();
+      await page.getByRole('dialog').getByText('شكل الصفحة', { exact: true }).click();
+      await page.getByRole('radiogroup', { name: 'شكل الصفحة' }).getByRole('radio', { name }).click();
+      await tapOutside(page);
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+    };
+    await expect(frames.first()).toBeAttached();
+    const printed = await places();
+    expect(printed.length).toBeGreaterThan(0);
+    await pick('هادئ');
+    await expect(frames).toHaveCount(0);
+    expect(await places()).toEqual(printed);
+    expect(await stored(page, 'mushaf-look')).toBe('calm');
+  });
 });
 
 test('the tajweed switch colours the page under it, and starts off', async ({ page }) => {
