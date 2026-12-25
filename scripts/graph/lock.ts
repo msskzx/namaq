@@ -13,7 +13,7 @@ export const lockPath = 'data/graph.lock.json';
 export const phonePath = '.cache/graph/phone/namaq.db';
 
 export const phonePins = [
-  'kfgqpc-hafs-data-v18','quran-qcf4-1.1.0','quranpedia-qiraat','quranpedia-tafsir-book-3',
+  'kfgqpc-hafs-data-v18','quran-qcf4-1.1.0','quran-tajweed-marks','quran-tajweed-rules','quran-tajweed-text','quranpedia-qiraat','quranpedia-tafsir-book-3',
   ...['bazzi','doori','qaloon','qumbul','shouba','soosi','warsh'].map(id=>'quran-api-ara-quran'+id),
   ...[1198,12836,13170,1435,1681,1699,1726,1727,21710,21795,23193,25794,3259,42,4268,7861,829,9771].map(id=>'turath-'+id),
 ].sort();
