@@ -25,6 +25,7 @@ import PullQuote from '@/ui/PullQuote';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
+import { NoCopy } from '@/ui/copySlot';
 import { usePageWidth } from '@/ui/column';
 
 const PART_GAP = 56;
@@ -137,7 +138,7 @@ function Ending({ battle, palette }: { battle: AppBattle; palette: Palette }) {
       <View style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 8, paddingHorizontal: PROSE_INSET }}>
         <PassageSave saves={{ kind: 'battle', item: battle.slug, text: battle.name }} />
         <PassageShare label={`شارك ${battle.name}`} palette={palette} gap={10} pad={0} sources={sourcesOf(uniqueSources(headRefs(battle).map(citeSource)))}>
-          <Opening battle={battle} bleed={0} palette={palette} />
+          <NoCopy><Opening battle={battle} bleed={0} palette={palette} /></NoCopy>
         </PassageShare>
       </View>
     </View>

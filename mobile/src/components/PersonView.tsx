@@ -6,6 +6,7 @@ import { factSources, kunyaName, namePieces, onePerHadith, pageLabel, pageSource
 import { num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
 import { Text } from '@/ui/Text';
+import { CopyTitle, CopyWords } from '@/ui/copySlot';
 import type { CardEnd } from '@/ui/Card';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import type { Saves } from '@/ui/SaveButton';
@@ -55,7 +56,7 @@ import { settledTies } from '@shared/peopleCards';
 import { Credit } from '@/components/Credit';
 import { useLinked } from '@/lib/linksOff';
 import { hasTarjama } from '@shared/tarjamaText';
-import { TarjamaCard, tarjamaSource } from '@/components/Tarjama';
+import { cardPages, TarjamaCard, tarjamaSource } from '@/components/Tarjama';
 import { AyatCards, itemSources, personAyat } from '@/components/tarajim/PersonAyat';
 import SectionHead from '@/components/SectionHead';
 import NameChips from '@/components/tarajim/NameChips';
@@ -139,6 +140,8 @@ export function Virtues({ person, palette, marked, only = false, open }: { perso
   </>;
 }
 
+const leadText = (fact: PersonFact) => (fact.lead ? `${fact.lead} ${fact.text}` : fact.text);
+
 function Looks({ person, palette }: { person: AppPerson; palette: Palette }) {
   useBooks();
   const words = bookState('mukhtar') === 'on' ? traitWords(person.appearance).flatMap(word => {
@@ -152,8 +155,11 @@ function Looks({ person, palette }: { person: AppPerson; palette: Palette }) {
   return <>
     <View style={{ padding: 16, gap: 14 }}>
       {person.appearance.map((fact, i) => (
+        <CopyWords key={`copy-${i}`}>{leadText(fact)}</CopyWords>
+      ))}
+      {person.appearance.map((fact, i) => (
         <Text key={i} style={{ ...body(palette), fontSize: 18, lineHeight: 34, paddingTop: i ? 14 : 0, borderTopWidth: i ? 1 : 0, borderColor: washOf(palette, 'rule') }}>
-          {namePieces(fact.lead ? `${fact.lead} ${fact.text}` : fact.text, names).map((piece, at) => (piece.name ? <Text key={at} style={{ color: palette.ink, fontWeight: '700' }}>{piece.text}</Text> : piece.text))}
+          {namePieces(leadText(fact), names).map((piece, at) => (piece.name ? <Text key={at} style={{ color: palette.ink, fontWeight: '700' }}>{piece.text}</Text> : piece.text))}
         </Text>
       ))}
       {words.length > 0 && <View style={{ gap: 8, paddingTop: 14, borderTopWidth: 1, borderColor: washOf(palette, 'rule') }}>
@@ -196,6 +202,7 @@ export function PersonBrief({ person, palette, onOpen }: { person: AppPerson; pa
   const hint = `يفتح ترجمة ${sentenceName(person)}`;
   return (
     <View>
+      <CopyTitle>{personName(person)}</CopyTitle>
       {onOpen ? <OpenPart onPress={onOpen} hint={hint}><TitleCells title={personName(person)} line={nameLine(person)} cells={cells} palette={palette} /></OpenPart>
         : <TitleCells title={personName(person)} line={nameLine(person)} cells={cells} palette={palette} />}
       {person.virtues.length > 0 && (
@@ -283,7 +290,7 @@ export function PersonHero({ person, palette, linked: asked, onOpen, headed = fa
   const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug } });
   const kunya = either(person.kunya.map(fact => kunyaName(fact.text)));
   const f = person.sex === 'FEMALE';
-  const head = <ShareHead title={pageTitle(person)} palette={palette} />;
+  const head = <><CopyTitle>{pageTitle(person)}</CopyTitle><ShareHead title={pageTitle(person)} palette={palette} /></>;
   return (
     <SharedCard uncapped="short" palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
       saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}
@@ -354,7 +361,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const openAyat = (at?: string) => goTo({ pathname: '/person-ayat', params: at ? { slug: person.slug, at } : { slug: person.slug } });
   const hasLife = life.length > 0 || lifeItems.length > 0 || undated.length > 0;
   const tieList = ties(person);
-  const head = <ShareHead title={pageTitle(person)} palette={palette} />;
+  const head = <><CopyTitle>{pageTitle(person)}</CopyTitle><ShareHead title={pageTitle(person)} palette={palette} /></>;
   const spots = useRef(new Map<string, PartSpot>());
   const page = useRef<PartSpot>(null);
   const onSpot = jump && ((title: string, view: PartSpot | null) => { if (view) spots.current.set(title, view); });
@@ -422,7 +429,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
       </Part>
     )}
     {hasTarjama(person.entry) && (
-      <Part head={head} big={!!jump} picture={PICTURES.tarjama} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry)]} onSpot={onSpot}
+      <Part head={head} big={!!jump} picture={PICTURES.tarjama} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry, cardPages(person.entry))]} onSpot={onSpot}
         press={{ onPress: openTarjama, hint: f ? 'يفتح ترجمتها في سير أعلام النبلاء' : 'يفتح ترجمته في سير أعلام النبلاء' }}
         lead={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={openTarjama} />}>
         <TarjamaCard slug={person.slug} palette={palette} />

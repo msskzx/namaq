@@ -6,6 +6,7 @@ import { UNIT_WORDS, sideNames, unitFor, type AppBattle, type AppCite, type AppC
 import { num } from '@shared/quran/arabicNumber';
 import { bukhariOrder } from '@shared/battles/roster';
 import { Text } from '@/ui/Text';
+import { CopyWords } from '@/ui/copySlot';
 import Chip from '@/ui/Chip';
 import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Reference from '@/ui/Reference';
@@ -35,6 +36,7 @@ export function Readings({ values, palette }: { values: readonly (AppCited<unkno
       {readings.map(reading => (
         <View key={reading.text} style={{ gap: 2 }}>
           <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{reading.text}</Text>
+          <CopyWords>{reading.text}</CopyWords>
           <Refs refs={reading.refs} palette={palette} />
         </View>
       ))}
