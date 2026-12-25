@@ -67,7 +67,8 @@ rule, and said the second verdict comes either from the books, searched by us, o
 ### Where to look for him
 
 A trial on 2026-12-25 read twelve reports by hand. "Print" is the scan of the al-Risala print (archive.org, item
-`san25`). The other books were read on turath.io.
+`san25`). The other books were read on turath.io. al-Mustadrak is cited by the Dar al-Kutub al-Ilmiyya edition (turath.io 2266);
+the editors' footnotes cite an older one.
 
 | Report | al-Dhahabi | Editor's footnote on the page | Another book |
 |---|---|---|---|
@@ -77,13 +78,21 @@ A trial on 2026-12-25 read twelve reports by hand. "Print" is the scan of the al
 | Abu Hurayrah's mother, 2/593 | «إسناده حسن» | Muslim 2491, «وسنده حسن كما قال المصنف» | Muslim itself |
 | al-Husayn on Umar's minbar, 3/285 | «إسناده صحيح» | Ibn Hajar «صحح إسناده» in al-Isaba 1/333 | not needed |
 | Born in the year of the Elephant, al-Sira 1/33 | «إسناده حسن» | al-Tirmidhi «حسن غريب» | Musnad Ahmad 29/422 «حديث حسن، وهذا إسناد ضعيف» |
-| Zayd and the idol, 1/73 | «حديث حسن» | only why it is hasan | al-Hakim 3/238 «صحيح على شرط مسلم». One more name needed |
+| Zayd and the idol, 1/73 | «حديث حسن» | only why it is hasan | al-Hakim 3/238 «صحيح على شرط مسلم», on a longer wording. Open, see below |
 | The tree that came and went back, 1/105 | «حديث صحيح» | numbers only | Musnad Ahmad 19/165 «إسناده قوي على شرط مسلم» |
 | Bilal «أحد أحد», 1/176 | «حديث صحيح» | nothing | Musnad Ahmad 6/382 «إسناده حسن» |
 | Burial of Abu Talib, 1/193 | «حديث حسن متصل» | disagrees, and names al-Bayhaqi and al-Nawawi as weakening it | not needed, left out |
-| al-Walid hears the Quran, 1/124-125 | no grade here. In his Talkhis, on al-Mustadrak 2/550, «على شرط البخاري» | nothing | al-Albani, Sahih al-Sira p. 159, «وهو كما قالا» |
+| al-Walid hears the Quran, 1/124-125 | no grade here, and he adds that two other routes stop at Ikrimah, «مرسلا». In his Talkhis, on al-Mustadrak 2/550, «على شرط البخاري» | nothing | al-Albani, Sahih al-Sira p. 159, «وهو كما قالا» |
 | Utbah hears Fussilat, 1/126-127 | no grade here. In his Talkhis, on a shorter form in al-Mustadrak 2/278, «صحيح» | a page number only | al-Hakim, same place. al-Albani tells it in Sahih al-Sira p. 159-162 with no verdict in his own words. Open |
 
+Zayd and the idol shows why one grade is not enough. On the short wording in al-Sira 1/73, with the touching of the idol only,
+al-Dhahabi says «حديث حسن». On the longer wording, which adds the slaughtered sheep and the meeting with Zayd ibn Amr, he
+says in Siyar 1/222 «في إسناده: محمد لا يحتج به، وفي بعضه نكارة بينة». The narrator is the same Muhammad ibn Amr. The
+editors' footnote there answers him: Muhammad is «حسن الحديث», al-Dhahabi agreed with al-Hakim in al-Mustadrak, and Ibn Hajar
+answers the objection in Fath al-Bari 7/142-145. It also passes on al-Busiri's words on the long wording, «رواه النسائي أيضا في
+الكبرى بسند رجاله ثقات». We record all of this and decide nothing, so the report waits.
+
+- First search al-Dhahabi's other volumes for the same report. He may grade it differently there.
 - Companions (Siyar volumes 1 to 3 of the print, our `v4` to `v6`): we already hold the footnotes, and they often grade. A search
   for grading words and Sahih references finds them on 927 of the 1,692 pages with notes. Start there.
 - The sira and the caliphs (our `v1` to `v3`): we hold footnotes for 13 pages only, and the print's own footnotes
