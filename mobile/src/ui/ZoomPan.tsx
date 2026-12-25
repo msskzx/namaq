@@ -36,20 +36,37 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
     camera.set(withTiming(to, GLIDE, done => { if (done) scheduleOnRN(onSettle, to); }));
   };
   const laidOn = useRef(content.width);
-  useOnChange([homeTurn], () => {
-    glideTo(coverCamera(home, content, view, most));
-  });
-  useOnChange([width, height, content.width, content.height], () => {
+  const turnedAt = useRef(homeTurn);
+  const atHome = useSharedValue(true);
+  const goingHome = useSharedValue(false);
+  const leaveHome = () => {
+    'worklet';
+    atHome.set(false);
+    goingHome.set(false);
+  };
+  useOnChange([homeTurn, width, height, content.width, content.height], () => {
     const now = camera.get();
     const held = coverCamera({ ...now, s: (now.s * laidOn.current) / content.width }, content, view, most);
+    const there = coverCamera(home, content, view, most);
     laidOn.current = content.width;
-    camera.set(held);
-    onSettle(held);
+    const going = turnedAt.current !== homeTurn || goingHome.get();
+    turnedAt.current = homeTurn;
+    const at = atHome.get() && !going ? there : held;
+    camera.set(at);
+    if (!going) { onSettle(at); return; }
+    atHome.set(true);
+    goingHome.set(true);
+    camera.set(withTiming(there, GLIDE, done => {
+      if (!done) return;
+      goingHome.set(false);
+      scheduleOnRN(onSettle, there);
+    }));
   });
   const begin = () => {
     'worklet';
     moved.set(true);
     active.set(active.get() + 1);
+    leaveHome();
   };
   const finish = () => {
     'worklet';
@@ -92,6 +109,7 @@ export default function ZoomPan({ width, height, content, home, homeTurn, most, 
     .onEnd(event => {
       if (active.get() > 0 || moved.get()) return;
       const now = camera.get();
+      leaveHome();
       glideTo(coverCamera(scaleAbout(now, now.s * DOUBLE_TAP_ZOOM, event.x, event.y), content, view, most, event.x, event.y));
     });
   const tap = Gesture.Tap()

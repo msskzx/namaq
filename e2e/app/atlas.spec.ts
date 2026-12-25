@@ -104,6 +104,33 @@ test('a kind keeps its own places on the map, and a tapped place shows a card th
   await expect(page.getByRole('heading', { name: 'آيات نزلت في تبوك' })).toBeVisible();
 });
 
+// Review of PR 1988: the map kept the area it had when the kind changed, and a place's card stayed under the battle cards.
+test('a picked kind frames its places the same on every way to it, and a battle found by search puts the place card away', async ({ page }) => {
+  await open(page, '/atlas?year=2');
+  const kind = (name: string) => page.getByRole('radio', { name, exact: true });
+  const between = async (north: RegExp, south: RegExp) => {
+    const [top, bottom] = await Promise.all([north, south].map(async name => (await page.getByRole('button', { name }).first().boundingBox())!.y));
+    return bottom - top;
+  };
+  const people = () => between(/^حلب$/, /^المدينة$/);
+  await kind('الأشخاص').click();
+  await expect.poll(people).toBeGreaterThan(page.viewportSize()!.height / 3);
+  await page.waitForTimeout(400);
+  const fromBattles = await people();
+  await kind('الآيات').click();
+  await expect(page.getByRole('button', { name: 'حلب', exact: true })).toHaveCount(0);
+  await kind('الأشخاص').click();
+  await expect.poll(async () => Math.abs(await people() - fromBattles)).toBeLessThan(2);
+
+  await page.getByRole('button', { name: 'حلب', exact: true }).click();
+  const card = page.getByRole('button', { name: /^حلب.+الأشخاص/ });
+  await expect(card).toBeVisible();
+  await page.getByLabel('ابحث في الخريطة').fill('اليرموك');
+  await page.getByRole('button', { name: 'معركة اليرموك', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^معركة اليرموك.+/ })).toBeVisible();
+  await expect(card).toHaveCount(0);
+});
+
 test('a search on the map finds a place of any kind, and one with no point opens its page', async ({ page }) => {
   await open(page, '/atlas?year=2');
   const search = page.getByLabel('ابحث في الخريطة');

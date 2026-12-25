@@ -194,7 +194,7 @@ export default function AtlasScreen() {
   }, [query, stops]);
   const pickChoice = (to: MapChoice) => { setChoice(to); setPicked([]); setAt(0); setFound(undefined); goHome(); };
   const pickPlaces = (names: string[]) => { setPicked(names); setAt(0); setBare(false); setSpot({ y: 0 }); };
-  const pickStop = (to: AtlasStop) => { setChoice('battles'); setStop(to); setAt(0); goHome(); setFound(undefined); };
+  const pickStop = (to: AtlasStop) => { setChoice('battles'); setPicked([]); setStop(to); setAt(0); goHome(); setFound(undefined); };
   const spots = useRef(new Map<string, number>());
   const panel = useRef<ComponentRef<typeof ScrollView>>(null);
   const [spot, setSpot] = useState<{ y: number }>();
@@ -202,6 +202,7 @@ export default function AtlasScreen() {
   const find = (to: AtlasStop, here: AppBattle[]) => {
     clearSearch();
     setChoice('battles');
+    setPicked([]);
     setStop(to);
     goHome();
     setBare(false);
