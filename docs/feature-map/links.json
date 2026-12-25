@@ -3993,7 +3993,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 46,
+  "line": 47,
   "owner": "StoryView",
   "key": "onPress",
   "label": null,
@@ -4012,7 +4012,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 93,
+  "line": 94,
   "owner": "StoryView",
   "key": "onPress",
   "label": null,
@@ -4031,7 +4031,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 104,
+  "line": 105,
   "owner": "HadithOpen",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -5381,7 +5381,7 @@
  },
  {
   "file": "mobile/src/screens/hadithForty.tsx",
-  "line": 24,
+  "line": 25,
   "owner": "FortyPage",
   "key": "unit",
   "label": null,
@@ -5394,7 +5394,7 @@
  },
  {
   "file": "mobile/src/screens/hadithForty.tsx",
-  "line": 49,
+  "line": 50,
   "owner": "HadithFortyScreen",
   "key": "back",
   "label": null,
@@ -5485,7 +5485,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 99,
+  "line": 100,
   "owner": "SahihPage",
   "key": "onOpen",
   "label": null,
@@ -5498,7 +5498,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 101,
+  "line": 102,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "افتح ‹› ‹›",
@@ -5511,7 +5511,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 127,
+  "line": 128,
   "owner": "InHadith",
   "key": "onPress",
   "label": "‹› · ‹›",
@@ -5524,7 +5524,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 131,
+  "line": 132,
   "owner": "InHadith",
   "key": "onPress",
   "label": "قصة ‹›",
@@ -5537,7 +5537,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 166,
+  "line": 167,
   "owner": "HadithSahihScreen",
   "key": "back",
   "label": null,
