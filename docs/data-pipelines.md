@@ -129,6 +129,18 @@ the sweep lists them as added text. They come from the scan of the al-Risala pri
 Like the rest of the volume they are written without vowels, with the honorific spelled out.
 The words still wait for facts: nothing in `data/works/` cites them yet.
 
+Volume 3, the four caliphs (3/7 to 3/290), was compared page by page with the scan of the
+al-Risala print on 2026-12-25 (archive.org item `san25`, file `sankholfa`, whose picture number is
+the printed page). No printed line was missing. About 400 places on 206 pages had a wrong, missing or
+repeated word, such as «عمر بن نفيل» for «عمرو بن نفيل» on 3/88. They now follow the print. The sweep
+lists each one, ours first. Three rules held for these corrections:
+
+- They keep the volume's spelling: no vowels, «مائة» and «عبد الله», where the print has «مئة» and
+  «عبدالله».
+- Our words stay where the print itself has the slip: «بنو حنيفة» and «صالحه» (3/48), «إفريقية»
+  (3/173), «وروي بإسناد» (3/246), «فقطعوا» (3/249), «علي» (3/263) and «[الزخرف: ٥٨]» (3/280).
+- Pages 3/154, 3/155 and 3/197 to 3/199 now break where the print breaks. Our 197 had held all of 198.
+
 ### Extraction
 
 `npm run graph:ingest -- --shamela --book <id> --from <first> --to <last> --source-slug <edition> --volume <number>`
