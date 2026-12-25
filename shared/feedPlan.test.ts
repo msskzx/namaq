@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { forPhone } from '../mobile/src/lib/later';
-import { feedRounds, type FeedSlot } from './feedPlan';
+import { feedRounds, RECALL, virtuePlace, type FeedSlot } from './feedPlan';
 import { DRAWN_KINDS, FIRST_ITEMS, INTERESTS, narrowedInterests, onWebsite, PHONE_ONLY_KINDS, type FeedCardKind, type Interest } from './interests';
 
 const all = INTERESTS;
@@ -100,5 +100,23 @@ describe('the feed\'s rounds', () => {
   it('leave a due question out when its interest is not picked', () => {
     const kind = all.find(interest => !some.includes(interest) && interest.quizzes.length)!.quizzes[0];
     expect(feedRounds(some, 2, { day: 1, due: [{ kind, seed: 77 }] }).flat().some(slot => slot.seed === 77)).toBe(false);
+  });
+
+  it('ask the forgotten ayah once, right after the first card, and never beside another question', () => {
+    const cardsAndQuizzes = all.filter(interest => interest.cards.length);
+    for (const day of days) for (const list of [all, firstPicks, some, ...cardsAndQuizzes.map(interest => [interest])]) {
+      const slots = feedRounds(list, 4, { day, recall: true }).flat();
+      expect(slots.flatMap((slot, at) => (slot.kind === RECALL ? [at] : []))).toEqual([1]);
+      if (list.length > 1) slots.slice(1).forEach((slot, i) => expect(slot.quiz && slots[i].quiz).toBe(false));
+    }
+  });
+
+  it('keep the daily hadith away from the other hadith cards', () => {
+    for (const day of days) {
+      const round = feedRounds(all, 1, { day, recall: true })[0];
+      const at = virtuePlace(round);
+      expect(at).toBeGreaterThan(1);
+      expect([round[at - 1]?.interest, round[at]?.interest]).not.toContain('hadith');
+    }
   });
 });

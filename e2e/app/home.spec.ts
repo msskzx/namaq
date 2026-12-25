@@ -219,7 +219,7 @@ test.describe('a new user', () => {
     // measure: scroll only once «ابدأ القراءة» has drawn its mushaf page, then measure once two reads half a second apart agree.
     await expect(page.getByText('ٱلۡحَمۡدُ', { exact: true }).first()).toBeVisible();
     // Home shows its mushaf card first and draws the feed once the rest of the content is read (docs/startup.md).
-    await expect(page.getByRole('heading', { name: 'جزء اليوم', exact: true })).toBeAttached();
+    await expect(page.getByRole('button', { name: 'احفظ البطاقة' }).first()).toBeAttached();
     const settledHeads = async () => {
       let last: string[] = [];
       await expect.poll(async () => {
@@ -296,7 +296,7 @@ test.describe('a new user', () => {
     await expect(page.getByRole('button', { name: 'الأدوات', exact: true })).toBeVisible();
   });
 
-  test('the reading card names the juz of its own page, and today\'s juz is a card that opens the mushaf', async ({ page }) => {
+  test('the reading card names the juz of its own page, and today\'s juz is a row that opens the mushaf', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
     await open(page, '/');
     // The juz on the head's second line beside the surah, and on the reference line with the page (owner, 2026-11-22).
@@ -547,7 +547,7 @@ test.describe('a new user', () => {
       const asr = prayerDay(adhan as unknown as Adhan, cairo, new Date(), DEFAULT_PRAYER_SETTINGS).asr;
       await page.clock.setFixedTime(new Date(asr.getTime() - 90 * 60_000));
       await open(page, '/');
-      await expect(page.getByRole('heading', { name: 'جزء اليوم', exact: true })).toBeAttached();
+      await expect(page.getByRole('button', { name: 'احفظ البطاقة' }).first()).toBeAttached();
       await expect(page.getByRole('heading', { name: /^العصر / })).toHaveCount(0);
     });
   });

@@ -7,14 +7,13 @@ import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import WhenRead from '@/components/WhenRead';
 import Welcome from '@/components/Welcome';
-import { ContinueReading, Feed, homeGate } from '@/components/HomeFeed';
+import { Feed, ReadingCard, homeGate } from '@/components/HomeFeed';
 import { HeadPictures } from '@/ui/headArt';
 import HomeSections, { SectionsChip } from '@/components/HomeSections';
 import { MemorizedPrompt } from '@/components/Memorized';
 import { InterestChips, onlyOf, usePicked } from '@/components/Interests';
 import { goTo } from '@/lib/ways';
 import { markOnce } from '@shared/startupTiming';
-import { dailyOn } from '@shared/interests';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
@@ -83,7 +82,7 @@ export default function HomeScreen() {
         <InterestChips lead={<SectionsChip palette={palette} />} only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
         {kept.filter(view => onlyOf(view, picked) === view).map(view => (
           <View key={view ?? ''} style={view === only ? undefined : { display: 'none' }}>
-            {!view && dailyOn(picked, 'continue') && <ContinueReading palette={palette} />}
+            {!view && <ReadingCard palette={palette} />}
             {!view && <MemorizedPrompt palette={palette} />}
             <WhenRead draw={() => <Feed palette={palette} nearEnd={nearEnd[view ?? ''] ?? 0} only={view} shown={view === only} refresh={refreshes}
               screenBottom={screenBottom} moved={moved} topSpace={topSpace} bottomSpace={bottom} />} />

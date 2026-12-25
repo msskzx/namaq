@@ -1,11 +1,12 @@
 import { DRAWN_KINDS, type FeedCardKind, type Interest } from './interests';
 import type { FeedQuizKind } from './quiz/feedQuiz';
 
-export type SlotKind = FeedCardKind | FeedQuizKind;
+export const RECALL = 'recall';
+export type SlotKind = FeedCardKind | FeedQuizKind | typeof RECALL;
 export type FeedSlot = { interest: string; kind: SlotKind; quiz: boolean; seed?: number; surprise?: true };
 export type LastShown = Readonly<Record<string, number>>;
 export type DueQuestion = { kind: string; seed: number };
-export type FeedPlan = { day: number; shown?: LastShown; due?: readonly DueQuestion[]; others?: readonly Interest[] };
+export type FeedPlan = { day: number; shown?: LastShown; due?: readonly DueQuestion[]; others?: readonly Interest[]; recall?: boolean };
 
 function shuffled<T>(list: readonly T[], seed: number): T[] {
   const out = [...list];
@@ -18,7 +19,7 @@ function shuffled<T>(list: readonly T[], seed: number): T[] {
   return out;
 }
 
-export function feedRounds(interests: readonly Interest[], count: number, { day, shown = {}, due = [], others = [] }: FeedPlan): FeedSlot[][] {
+export function feedRounds(interests: readonly Interest[], count: number, { day, shown = {}, due = [], others = [], recall = false }: FeedPlan): FeedSlot[][] {
   const last = new Map<string, number>(Object.entries(shown));
   let turn = Math.max(0, ...last.values());
   const lastOf = (kinds: readonly string[]) => Math.max(-1, ...kinds.map(kind => last.get(kind) ?? -1));
@@ -47,6 +48,7 @@ export function feedRounds(interests: readonly Interest[], count: number, { day,
   };
 
   let before: FeedSlot | undefined;
+  let recallWaits = recall;
   return Array.from({ length: count }, () => {
     const round: FeedSlot[] = [];
     let waiting = mine;
@@ -62,7 +64,10 @@ export function feedRounds(interests: readonly Interest[], count: number, { day,
 
       const placeable = (interest: Interest) => interest.cards.length > 0 || (!before?.quiz && askable(waiting));
       const ready = quizNow ? queue.find(question => apart(question.interest) && askable(without(question.interest))) : undefined;
-      if (ready) {
+      if (recallWaits && quizNow && askable(waiting)) {
+        recallWaits = false;
+        put(round, { interest: RECALL, kind: RECALL, quiz: true });
+      } else if (ready) {
         queue.splice(queue.indexOf(ready), 1);
         waiting = without(ready.interest);
         put(round, { interest: ready.interest.id, kind: ready.kind, quiz: true, seed: ready.seed });
@@ -86,4 +91,11 @@ export function feedRounds(interests: readonly Interest[], count: number, { day,
     }
     return round;
   });
+}
+
+export const VIRTUE_AFTER = 3;
+
+export function virtuePlace(round: readonly Pick<FeedSlot, 'interest'>[]): number {
+  for (let at = VIRTUE_AFTER; at < round.length; at++) if (round[at - 1].interest !== 'hadith' && round[at].interest !== 'hadith') return at;
+  return round.length;
 }

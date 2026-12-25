@@ -7,12 +7,8 @@ export const hasBooksCard = (slot: number) => slot % 4 === 1;
 
 export const isKahfDay = (now: Date) => now.getDay() === 5;
 export const KAHF_SLOT = 1;
+export const QURAN_VIRTUES = { book: 'bukhari', kitab: 66, kahf: 5011 } as const;
 export const KAHF_HADITH = { book: 'muslim', n: 809 } as const;
-export const QURAN_VIRTUES = [
-  { book: 'bukhari', n: 5027 }, { book: 'bukhari', n: 5020 }, { book: 'bukhari', n: 5025 },
-  { book: 'bukhari', n: 4937 }, { book: 'muslim', n: 803 },
-] as const;
-export const virtueOfDay = (day: number) => QURAN_VIRTUES[((day % QURAN_VIRTUES.length) + QURAN_VIRTUES.length) % QURAN_VIRTUES.length];
 
 export const CARD_CAP_SHARE = 2 / 3;
 
@@ -66,6 +62,8 @@ export const LIST_KINDS = ['note-tafsir', 'note-qiraat', 'note-irab', 'note-bala
 export type ListKind = (typeof LIST_KINDS)[number];
 export const isListKind = (kind: string): kind is ListKind => (LIST_KINDS as readonly string[]).includes(kind);
 
+export const kindStart = (count: number, kind: ListKind, day: number) => dayStart(count, day, LIST_KINDS.indexOf(kind));
+
 export const listStart = (list: readonly string[], kind: ListKind, day: number, after?: string) =>
-  after !== undefined && list.includes(after) ? list.indexOf(after) + 1 : dayStart(list.length, day, LIST_KINDS.indexOf(kind));
+  after !== undefined && list.includes(after) ? list.indexOf(after) + 1 : kindStart(list.length, kind, day);
 
