@@ -45,18 +45,18 @@ flowchart RL
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:90](../../mobile/src/components/LifeTimeline.tsx#L90) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:130](../../mobile/src/components/LifeTimeline.tsx#L130) |
-| `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [components/PersonView.tsx:171](../../mobile/src/components/PersonView.tsx#L171) |
-| `PersonHero` | شجرة نسبه، وقارنه بغيره | [النسب](nasab.md) | [components/PersonView.tsx:283](../../mobile/src/components/PersonView.tsx#L283) |
-| `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:313](../../mobile/src/components/PersonView.tsx#L313) |
-| `PersonPage` | افتح ترجمته | [الكتاب](book.md) | [components/PersonView.tsx:352](../../mobile/src/components/PersonView.tsx#L352) |
-|  | افتح مناقبه | [المناقب](virtues.md) | [components/PersonView.tsx:353](../../mobile/src/components/PersonView.tsx#L353) |
-|  | (openAyat) | [آيات في الشخص](person-ayat.md) | [components/PersonView.tsx:354](../../mobile/src/components/PersonView.tsx#L354) |
-|  | افتح حياته | [حياتهم جنبًا إلى جنب](life.md) | [components/PersonView.tsx:394](../../mobile/src/components/PersonView.tsx#L394) |
-|  | افتح صلاته | [الصلات](ties.md) | [components/PersonView.tsx:409](../../mobile/src/components/PersonView.tsx#L409) |
-| `Places` | (open) | [الغزوة](battle.md) | [components/PersonView.tsx:464](../../mobile/src/components/PersonView.tsx#L464) |
-|  | (open) | [صفحة الموضع](place.md) | [components/PersonView.tsx:464](../../mobile/src/components/PersonView.tsx#L464) |
-|  | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/PersonView.tsx:470](../../mobile/src/components/PersonView.tsx#L470) |
-|  | (onPress) | [الغزوة](battle.md) | [components/PersonView.tsx:472](../../mobile/src/components/PersonView.tsx#L472) |
+| `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [components/PersonView.tsx:177](../../mobile/src/components/PersonView.tsx#L177) |
+| `PersonHero` | شجرة نسبه، وقارنه بغيره | [النسب](nasab.md) | [components/PersonView.tsx:290](../../mobile/src/components/PersonView.tsx#L290) |
+| `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:320](../../mobile/src/components/PersonView.tsx#L320) |
+| `PersonPage` | افتح ترجمته | [الكتاب](book.md) | [components/PersonView.tsx:359](../../mobile/src/components/PersonView.tsx#L359) |
+|  | افتح مناقبه | [المناقب](virtues.md) | [components/PersonView.tsx:360](../../mobile/src/components/PersonView.tsx#L360) |
+|  | (openAyat) | [آيات في الشخص](person-ayat.md) | [components/PersonView.tsx:361](../../mobile/src/components/PersonView.tsx#L361) |
+|  | افتح حياته | [حياتهم جنبًا إلى جنب](life.md) | [components/PersonView.tsx:401](../../mobile/src/components/PersonView.tsx#L401) |
+|  | افتح صلاته | [الصلات](ties.md) | [components/PersonView.tsx:416](../../mobile/src/components/PersonView.tsx#L416) |
+| `Places` | (open) | [الغزوة](battle.md) | [components/PersonView.tsx:471](../../mobile/src/components/PersonView.tsx#L471) |
+|  | (open) | [صفحة الموضع](place.md) | [components/PersonView.tsx:471](../../mobile/src/components/PersonView.tsx#L471) |
+|  | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/PersonView.tsx:477](../../mobile/src/components/PersonView.tsx#L477) |
+|  | (onPress) | [الغزوة](battle.md) | [components/PersonView.tsx:479](../../mobile/src/components/PersonView.tsx#L479) |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:49](../../mobile/src/components/SahihSaying.tsx#L49) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:15](../../mobile/src/components/scenes/SceneLinkCard.tsx#L15) |

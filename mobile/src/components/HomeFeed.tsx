@@ -865,7 +865,7 @@ function BattleYearPost({ id, palette: base }: { id: string; palette: Palette })
             onPress={() => openBattle(battle.slug)}>
             <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{battle.name}</Text>
             <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{battleLine(battle)}</Text>
-            <Readings values={[battle.year]} palette={palette} />
+            <NoCopy><Readings values={[battle.year]} palette={palette} /></NoCopy>
           </TapRow>
         ))}
       </View>
@@ -892,6 +892,7 @@ function ArmiesPost({ id, palette: base }: { id: string; palette: Palette }) {
             <TapRow key={battle.slug} role="link" label={`افتح ${battle.name}`} style={{ flexDirection: 'column', justifyContent: 'center' }}
               onPress={() => openBattle(battle.slug)}>
               <CountRow label={[battle.name, battle.year && yearTitle(battle.year.value)].filter(Boolean).join(' · ')} ours={ours?.value} theirs={theirs?.value} palette={palette} />
+              {ours?.others?.length || theirs?.others?.length ? <CopyWords>{`${battle.name}:`}</CopyWords> : null}
               <Readings values={[ours, theirs]} palette={palette} />
             </TapRow>
           );

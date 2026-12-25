@@ -10,7 +10,7 @@ import { CLOSE_MS, FullScreen } from '@/ui/Sheet';
 import { MODAL_GAP, closeShare, useShareRequest } from '@/lib/shareImage';
 import { CAPTURE_RESULT, saveImageFiles, shareImageFile } from '@/lib/shareFile';
 import { copyText, type CopyPiece } from '@shared/copyText';
-import { CopySlot } from '@/ui/copySlot';
+import { CopySlot, Settling } from '@/ui/copySlot';
 import { LinksOff } from '@/lib/linksOff';
 import SharePages, { ShareBrand, type Shot } from './SharePages';
 import { num } from '@shared/quran/arabicNumber';
@@ -38,6 +38,8 @@ function Fit({ width, children, onReady }: { width: number; children: ReactNode;
   );
 }
 
+const SETTLE_TRIES = 20;
+
 export default function ShareSheet() {
   const request = useShareRequest();
   const palette = usePalette();
@@ -54,6 +56,8 @@ export default function ShareSheet() {
   const [pageWidth, setPageWidth] = useState(0);
   const [pieces] = useState(() => new Map<string, CopyPiece>());
   const slot = useMemo(() => ({ set: (id: string, piece: CopyPiece | null) => { if (piece) pieces.set(id, piece); else pieces.delete(id); } }), [pieces]);
+  const [settling] = useState(() => new Map<string, true>());
+  const settlingSlot = useMemo(() => ({ set: (id: string, busy: true | null) => { if (busy) settling.set(id, busy); else settling.delete(id); } }), [settling]);
   const [words, setWords] = useState('');
   const [copied, setCopied] = useState<'copied' | 'failed' | null>(null);
   useOnChange([request], () => { setShot(null); setShots(null); setShown(0); setSaved(null); setWords(''); setCopied(null); setFailed(false); setDrawn(false); });
@@ -64,13 +68,15 @@ export default function ShareSheet() {
   useOnChange([drawn], () => {
     const live = begin();
     if (!drawn) { capture.cancel(); return; }
-    capture.after(120, () => {
+    const take = (waits: number) => capture.after(120, () => {
       if (!frame.current) return;
+      if (settling.size && waits) { take(waits - 1); return; }
       setWords(copyText([...pieces.values()]));
       captureRef(frame.current, { format: 'png', result: CAPTURE_RESULT })
         .then(uri => new Promise<Shot>((resolve, reject) => Image.getSize(uri, (w, h) => resolve({ uri, width: w, height: h }), reject)))
         .then(next => { if (live()) setShot(next); }, () => { if (live()) setFailed(true); });
     });
+    take(SETTLE_TRIES);
   });
   const ground = request?.palette ?? palette;
   const frameWidth = request?.paged ? PAGED_FRAME : Math.min(FRAME, width - 24);
@@ -103,7 +109,7 @@ export default function ShareSheet() {
     <FullScreen open={!!request} onClose={closeShare} onDismiss={dismissed} title="مشاركة" end="إلغاء" palette={palette}>
       <View style={{ flex: 1 }}>
         <LinksOff.Provider value>
-          <CopySlot.Provider value={slot}>
+          <CopySlot.Provider value={slot}><Settling.Provider value={settlingSlot}>
           {pictures && !shots && !failed && (
             <SharePages paged={pictures} width={frameWidth} palette={palette} onShots={gotShots} onFail={failedShots} />
           )}
@@ -115,7 +121,7 @@ export default function ShareSheet() {
               </View>
             </View>
           )}
-          </CopySlot.Provider>
+          </Settling.Provider></CopySlot.Provider>
         </LinksOff.Provider>
         <View onLayout={event => setBox({ width: event.nativeEvent.layout.width - 24, height: event.nativeEvent.layout.height - 24 })}
           style={{ flex: 1, marginHorizontal: 12, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.paperDeep, alignItems: 'center', justifyContent: 'center' }}>

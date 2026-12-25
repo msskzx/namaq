@@ -2,7 +2,8 @@ import { num } from '@shared/quran/arabicNumber';
 import { volumeLabel } from '@shared/tarajim';
 import { sourceById } from '@shared/sources';
 import type { QuizSource } from '@shared/quiz/sources';
-import Preserved from '@/ui/Preserved';
+import Preserved, { CopyPassages } from '@/ui/Preserved';
+import { NoCopy } from '@/ui/copySlot';
 import { useTarjama } from '@/lib/tarjama';
 import type { Palette } from '@/lib/theme';
 
@@ -19,8 +20,14 @@ export function tarjamaSource(entry: { volume: number; from: string; to: string 
   return { book, author: 'الذهبي', at, url: siyar.link.url, ...(siyar.edition && { edition: siyar.edition }) };
 }
 
+export const cardPages = (entry: { from: string; to: string }) => Math.min(Number(entry.from) + CARD_PAGES - 1, Number(entry.to));
+
 export function TarjamaCard({ slug, palette }: { slug: string; palette: Palette }) {
   const pages = useTarjama(slug);
   if (!pages) return null;
-  return <Preserved passage={pages.slice(0, CARD_PAGES).map(page => page.words)} quran={palette.quote} lines={CARD_LINES} style={words(palette)} />;
+  const shown = pages.slice(0, CARD_PAGES).map(page => page.words);
+  return <>
+    <NoCopy><Preserved passage={shown} quran={palette.quote} lines={CARD_LINES} style={words(palette)} /></NoCopy>
+    <CopyPassages passages={shown} cut={pages.length > CARD_PAGES} />
+  </>;
 }

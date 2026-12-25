@@ -1,6 +1,6 @@
 import { MUSHAF_BOOK } from './quiz/sources';
 
-export type CopyPiece = { kind: 'words' | 'ayah' | 'place'; text: string; line?: string } | { kind: 'refs'; lines: readonly string[] };
+export type CopyPiece = { kind: 'title' | 'words' | 'ayah' | 'place'; text: string; line?: string } | { kind: 'refs'; lines: readonly string[] };
 
 const ownNumber = /^([^٠-٩]+?)\s*[٠-٩]+$/;
 const ayahWords = (text: string) => {
@@ -10,6 +10,7 @@ const ayahWords = (text: string) => {
 
 export function copyText(pieces: readonly CopyPiece[]): string {
   const blocks: string[] = [];
+  const titles: string[] = [];
   const refs: string[] = [];
   let place = '';
   let line: string | undefined;
@@ -21,6 +22,7 @@ export function copyText(pieces: readonly CopyPiece[]): string {
   };
   for (const piece of pieces) {
     if (piece.kind === 'refs') { refs.push(...piece.lines); continue; }
+    if (piece.kind === 'title') { titles.push(`${piece.text}:`); continue; }
     if (!piece.text.trim()) {
       if (piece.line && piece.line === line) blocks[blocks.length - 1] += piece.text;
       continue;
@@ -37,5 +39,5 @@ export function copyText(pieces: readonly CopyPiece[]): string {
   closePlace();
   if (!holds) return '';
   const cited = [...new Set(refs)].filter(ref => !(placed && ref.startsWith(MUSHAF_BOOK)));
-  return [blocks.map(block => block.trim()).join('\n'), cited.join('\n')].filter(Boolean).join('\n\n');
+  return [[...titles, ...blocks].map(block => block.trim()).join('\n'), cited.join('\n')].filter(Boolean).join('\n\n');
 }

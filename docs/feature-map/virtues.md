@@ -32,8 +32,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SahihCard` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/tarajim/VirtueCards.tsx:28](../../mobile/src/components/tarajim/VirtueCards.tsx#L28) |
-| `BookCard` | (open) | [الكتاب](book.md) | [components/tarajim/VirtueCards.tsx:48](../../mobile/src/components/tarajim/VirtueCards.tsx#L48) |
+| `SahihCard` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/tarajim/VirtueCards.tsx:29](../../mobile/src/components/tarajim/VirtueCards.tsx#L29) |
+| `BookCard` | (open) | [الكتاب](book.md) | [components/tarajim/VirtueCards.tsx:49](../../mobile/src/components/tarajim/VirtueCards.tsx#L49) |
 | `VirtuesScreen` | (back) | [التراجم](tarajim.md) | [screens/virtues.tsx:19](../../mobile/src/screens/virtues.tsx#L19) |
 
 ## Sheets

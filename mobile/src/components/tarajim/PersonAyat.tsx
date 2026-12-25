@@ -9,6 +9,7 @@ import SwipeCards from '@/ui/SwipeCards';
 import { CARD_PAD } from '@/ui/Card';
 import QuoteBar from '@/ui/QuoteBar';
 import { SharedCard } from '@/ui/CardShare';
+import { CopyTitle } from '@/ui/copySlot';
 import { sourcesOf } from '@/ui/SourceLine';
 import SahihSaying from '@/components/SahihSaying';
 import { PlaceName } from '@/components/quran/text/AyahPlace';
@@ -81,6 +82,7 @@ export function AyahCard({ item, names, palette, linked, mark }: { item: PersonA
   const place = [ayatName(item.keys), mark].filter(Boolean).join(' · ');
   return (
     <SharedCard uncapped="home" palette={palette} pad={[0, CARD_PAD]} clip source={sourcesOf(itemSources(item))} shareLabel={`شارك ${place}`}>
+      <CopyTitle>{names[0]}</CopyTitle>
       <View style={{ gap: 12, paddingBottom: CARD_PAD }}>
       <LitAyat named read={linked ? 'tap' : 'none'} note={mark} edge={CARD_PAD} onOpen={linked ? { onPress: () => openAyahPage(item.keys[0]), hint: 'يفتح صفحة الآية' } : undefined}
         ayat={item.keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={item.keys} palette={palette} />

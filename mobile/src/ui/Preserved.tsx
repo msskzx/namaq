@@ -4,7 +4,7 @@ import { bookText, type Passage } from '@shared/bookText';
 import { litRuns } from '@shared/litRuns';
 import { inlineQuote, keepRuns, textRuns, wordCount, type Run } from '@shared/wholeWords';
 import { Text } from '@/ui/Text';
-import { useCopied } from '@/ui/copySlot';
+import { useCopied, useSettling } from '@/ui/copySlot';
 import QuranWords from '@/components/quran/text/QuranWords';
 
 const MORE = ' …';
@@ -40,8 +40,8 @@ export default function Preserved({ passage, inline, quran, style, lines, lit = 
   return <WholeLines texts={texts} open={quranOpen} lines={lines} style={style} selectable={selectable} body={body} />;
 }
 
-export function CopyPassages({ passages }: { passages: readonly Passage[] }) {
-  useCopied(() => ({ kind: 'words', text: passages.map(piece => bookText(piece.text)).join(' ') }));
+export function CopyPassages({ passages, cut = false }: { passages: readonly Passage[]; cut?: boolean }) {
+  useCopied(() => ({ kind: 'words', text: `${passages.map(piece => bookText(piece.text)).join(' ')}${cut ? MORE : ''}` }));
   return null;
 }
 
@@ -55,6 +55,7 @@ function WholeLines({ texts, open, lines, style, selectable, body }: { texts: re
   const now = current(kept);
   const ready = now.width > 0 && now.cap > 0;
   const settled = ready && now.over === now.fits + 1;
+  useSettling(!settled);
   const trying = now.over === total + 1 ? total : Math.floor((now.fits + now.over) / 2);
   const shown = Math.max(1, now.fits);
   const text = { ...style, flex: undefined };
