@@ -7,8 +7,8 @@ import Animated, { useAnimatedReaction, useAnimatedRef, useDerivedValue, useRedu
 import { scheduleOnRN } from 'react-native-worklets';
 import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { drawnName, drawnRange, hadithBook, hadithPlace, ofHadith, pageAyat, pageKeys, pageNames, type AyatScene, type DrawnPage, type DrawnScene as Scene, type HadithPage, type HadithScene } from '@shared/scenes/drawn';
-import { hadithPassage } from '@shared/scenes/drawn/hadith';
+import { bookPlace, bookSource, drawnName, drawnRange, ofBook, pageAyat, pageKeys, pageNames, type AyatScene, type DrawnPage, type DrawnScene as Scene, type BookPage, type BookScene } from '@shared/scenes/drawn';
+import { scenePassage } from '@shared/scenes/drawn/words';
 import { drawnMeanings } from '@shared/scenes/drawn/meanings';
 import { LIVE_SHOTS } from '@shared/scenes/live';
 import { brushed, gust } from '@shared/scenes/live/growth';
@@ -23,7 +23,7 @@ import StepDots from '@/ui/StepDots';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import { ayahMushafWords } from '@/lib/mushaf';
-import { hadithRoutes } from '@/lib/drawnHadith';
+import { drawnText } from '@/lib/drawnText';
 import { useSceneSound } from '@/lib/hooks/useSceneSound';
 import { sceneSounds } from '@/lib/settings';
 import { shareCard } from '@/lib/shareImage';
@@ -53,7 +53,7 @@ const WORDS_ROOM = 0.44;
 export const openDrawn = (scene: Scene) => openScene(scene.id);
 
 export function drawnSourceList(scene: Scene) {
-  if (ofHadith(scene)) return sourcesOf([{ ...hadithBook(scene), at: num(scene.hadith) }]).map(source => ({ ...source, fit: [hadithPlace(scene)] }));
+  if (ofBook(scene)) return sourcesOf([bookSource(scene)]).map(source => ({ ...source, fit: [bookPlace(scene)] }));
   return sourcesOf([
     { book: MUSHAF_BOOK, at: `${surahName(scene.surah)} ${drawnRange(scene)}` },
     ...meaningSources(scene.pages.flatMap(page => drawnMeanings(scene, page))),
@@ -81,16 +81,16 @@ function AyatWords({ scene, page, last, onOpen }: { scene: AyatScene; page: Draw
   );
 }
 
-function HadithWords({ scene, page, last, room }: { scene: HadithScene; page: HadithPage; last: boolean; room: number }) {
+function BookWords({ scene, page, last, room }: { scene: BookScene; page: BookPage; last: boolean; room: number }) {
   const [size, setSize] = useState(page.isnad ? 22 : 27);
   const ink = page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark;
   return (
     <View style={{ gap: 14 }}>
       <View onLayout={({ nativeEvent: { layout } }) => { if (layout.height > room) setSize(size * Math.sqrt(room / layout.height) * 0.98); }}>
-        <Preserved passage={hadithPassage(scene, page, hadithRoutes)} quran={ink} selectable={false} style={{ color: ink, fontSize: size, lineHeight: size * 1.8, textAlign: 'right', writingDirection: 'rtl' }} />
+        <Preserved passage={scenePassage(scene, page, drawnText)} quran={ink} selectable={false} style={{ color: ink, fontSize: size, lineHeight: size * 1.8, textAlign: 'right', writingDirection: 'rtl' }} />
         {last && !scene.whole ? <Text accessible={false} style={{ color: ink, fontSize: size, textAlign: 'right' }}>…</Text> : null}
       </View>
-      {last ? <Sources sources={drawnSourceList(scene)} label={hadithPlace(scene)} darkInk={page.darkInk} /> : null}
+      {last ? <Sources sources={drawnSourceList(scene)} label={bookPlace(scene)} darkInk={page.darkInk} /> : null}
     </View>
   );
 }
@@ -151,8 +151,8 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
               {still ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} />}
               <View style={{ paddingTop: insets.top + BAR, paddingHorizontal: SIDE, paddingBottom: UNDER }}>
                 <Veil tone={veilTone(pages[i])} palette={palette} />
-                {ofHadith(scene)
-                  ? <HadithWords key={`${fontScale}/${height}`} scene={scene} page={scene.pages[i]} last={i === last} room={height * WORDS_ROOM - insets.top - BAR} />
+                {ofBook(scene)
+                  ? <BookWords key={`${fontScale}/${height}`} scene={scene} page={scene.pages[i]} last={i === last} room={height * WORDS_ROOM - insets.top - BAR} />
                   : <AyatWords scene={scene} page={scene.pages[i]} last={i === last} onOpen={setSheet} />}
               </View>
             </Pinned>
@@ -183,7 +183,7 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const height = useSceneHeight(width, AYAH_LINES);
   const name = drawnName(scene);
   const assets = DRAWN_ASSETS[scene.id];
-  const key = ofHadith(scene) ? '' : pageKeys(scene, scene.pages[assets.coverPage])[0];
+  const key = ofBook(scene) ? '' : pageKeys(scene, scene.pages[assets.coverPage])[0];
   const picture = (
     <View style={{ width, height, overflow: 'hidden', backgroundColor: DRAWN_ART.black }}>
       <Image source={assets.cover} style={{ width, height }} resizeMode="cover" accessible={false} />
@@ -192,8 +192,8 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const body = (
     <View style={{ gap: 10 }}>
       {bleed && inside ? picture : <Card palette={palette} pad={0} clip bleed={bleed}>{picture}</Card>}
-      <View style={{ minHeight: sources || inside || ofHadith(scene) ? undefined : AYAH_LINES * flowLine(width), paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
-        {ofHadith(scene) ? <Text style={{ color: palette.ink, fontSize: 20, textAlign: 'right' }}>{name}</Text>
+      <View style={{ minHeight: sources || inside || ofBook(scene) ? undefined : AYAH_LINES * flowLine(width), paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
+        {ofBook(scene) ? <Text style={{ color: palette.ink, fontSize: 20, textAlign: 'right' }}>{name}</Text>
           : <AyahFlow menu={key} color={palette.ink} lines={sources ? undefined : AYAH_LINES} fades={!sources} ground={inside ? palette.card : palette.paper}>{ayahMushafWords(key).map((word, i) => <AyahWords key={i}>{`${word} `}</AyahWords>)}</AyahFlow>}
       </View>
     </View>

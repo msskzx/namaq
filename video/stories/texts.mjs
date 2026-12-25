@@ -44,4 +44,8 @@ export const HADITH = {
   sabeel: ['bukhari', 6416],
 };
 
-export const STOPS_EARLY = ['suraqah'];
+export const SIYAR = {
+  salman: { person: 'salman-al-farisi', volume: 4, printed: [506, 509], first: 157 },
+};
+
+export const STOPS_EARLY = ['suraqah', 'salman'];
