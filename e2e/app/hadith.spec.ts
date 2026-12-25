@@ -1,5 +1,5 @@
 import { hadithDirectory } from '../../shared/hadith/directory';
-import { bookDirectory } from '../../';
+import { bookDirectory } from '../../mobile/src/lib/bookDirectory';
 import { termNamed, verseOf } from '../../shared/hadith/bayquniyya';
 import type { Page } from '@playwright/test';
 import { openContent, stories } from '../phoneContent';

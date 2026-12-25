@@ -3453,7 +3453,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 69,
+  "line": 67,
   "owner": "SahihBab",
   "key": "onPress",
   "label": null,
@@ -3473,7 +3473,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 69,
+  "line": 67,
   "owner": "SahihBab",
   "key": "onPress",
   "label": null,
@@ -3493,7 +3493,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 94,
+  "line": 92,
   "owner": "SahihHadithCard",
   "key": "way",
   "label": null,
@@ -5368,7 +5368,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 40,
+  "line": 39,
   "owner": "BabRow",
   "key": "onPress",
   "label": null,
@@ -5381,7 +5381,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 61,
+  "line": 60,
   "owner": "KitabIndex",
   "key": "back",
   "label": null,
