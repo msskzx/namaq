@@ -38,7 +38,7 @@ New move (arc, page turn): build once, owner sees it, then add one line here.
 Safe band: right ≥72, top ≥86, nothing below 560 (of 405×720). Logo only on the closing frame. No recitation until the owner records it; the scene's own sounds are fine.
 
 ## App UI timing
-Show 260ms ease-out, hide 200ms ease-in, stagger ~80ms, exits faster than entrances. Nothing auto-plays. Reduce Motion: show the final state at once.
+Show 260ms ease-out, hide 200ms ease-in, stagger ~80ms, exits faster than entrances. Nothing auto-plays, except a hadith told by its speakers on Home, while its card is in view (owner, 2026-12-25). Reduce Motion: show the final state at once.
 
 ## Scenes
 - One design, two tempos: reader-paced in the app, fixed clock in the video.

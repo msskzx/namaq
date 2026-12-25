@@ -10,11 +10,16 @@ const WAYS = [
   { key: 'text', label: 'النص', Icon: TextAlignEnd },
 ] as const satisfies readonly { key: StoryMode; label: string; Icon: unknown }[];
 
+export function ModeButton({ mode, onMode }: { mode: StoryMode; onMode: (mode: StoryMode) => void }) {
+  const { label, Icon } = WAYS.find(way => way.key === mode)!;
+  return <Button pill iconFirst variant={mode === 'studio' ? 'primary' : 'outline'} label={label} Icon={Icon} onPress={() => onMode(mode)} />;
+}
+
 export default function HadithModes({ mode, onMode }: { mode: StoryMode; onMode: (mode: StoryMode) => void }) {
   return (
     <Row>
-      {WAYS.filter(way => way.key !== mode).map(({ key, label, Icon }) => (
-        <Button key={key} pill iconFirst variant={key === 'studio' ? 'primary' : 'outline'} label={label} Icon={Icon} onPress={() => onMode(key)} />
+      {WAYS.filter(way => way.key !== mode).map(({ key }) => (
+        <ModeButton key={key} mode={key} onMode={onMode} />
       ))}
     </Row>
   );
