@@ -1,5 +1,6 @@
 import { cardColour, tintSurfaces, type CardMode } from '@shared/cardTint';
 import { markTones, type Likeness, type MarkMode } from '@shared/quran/wordMatch';
+import type { TajweedRule } from '@shared/quran/tajweed';
 import { blend } from '@shared/quran/compareCardLook';
 
 // see docs/palette.md, docs/quality/contrast.md
@@ -30,6 +31,7 @@ export const light = {
   bands: { mark: '#f6dc9a', word: '#e6b13e', forgot: '#f3cbcb', playing: '#f6dc9a', saved: '#b1c59f', here: '#dee9ef' },
   slots: ['#04618a', '#533700', '#014e37', '#813663', '#9c4300'],
   ties: { lineage: '#994700', spouse: '#1d4ea3', sibling: '#256c54', cousin: '#2d3a09', inlaw: '#80369a' },
+  tajweed: { lazim: '#a8123e', joined: '#9c4200', pausal: '#6f5a00', qalqalah: '#0a5c9e', ghunnah: '#1c6b38', silent: '#5e615d' } satisfies Record<TajweedRule, string>,
   glass: '#f8f6f0b8',
   glassEdge: '#202c351f',
   scheme: 'light' as 'light' | 'dark',
@@ -65,6 +67,7 @@ export const dark: Palette = {
   bands: { mark: '#8f6503', word: '#644601', forgot: '#a65c68', playing: '#8f6503', saved: '#4c6046', here: '#25333b' },
   slots: ['#8fd4ff', '#ffc860', '#12a97d', '#da85b4', '#ee7729'],
   ties: { lineage: '#dc8258', spouse: '#45a0e6', sibling: '#3ec9ad', cousin: '#84a006', inlaw: '#bb79e0' },
+  tajweed: { lazim: '#ff7d9c', joined: '#ff9d66', pausal: '#f5cf6b', qalqalah: '#74c3ff', ghunnah: '#7ed69a', silent: '#9b9d99' },
   glass: '#242727b3',
   glassEdge: '#edeae21a',
   scheme: 'dark',
@@ -182,9 +185,8 @@ const GROUND_LIFT = 0.06;
 const DEEPER = 0.14;
 const deeper = (palette: Palette) => {
   const deep = (tone: string) => blend(palette.ink, tone, DEEPER);
-  const { lineage, spouse, sibling, cousin, inlaw } = palette.ties;
-  return { muted: deep(palette.muted), amber: deep(palette.amber), green: deep(palette.green),
-    ties: { lineage: deep(lineage), spouse: deep(spouse), sibling: deep(sibling), cousin: deep(cousin), inlaw: deep(inlaw) } };
+  const allDeep = <K extends string>(tones: Record<K, string>) => Object.fromEntries(Object.entries<string>(tones).map(([key, tone]) => [key, deep(tone)])) as Record<K, string>;
+  return { muted: deep(palette.muted), amber: deep(palette.amber), green: deep(palette.green), ties: allDeep(palette.ties), tajweed: allDeep(palette.tajweed) };
 };
 const pictured = new WeakMap<Palette, Map<string, Palette>>();
 export function onPicture(palette: Palette, art: keyof typeof PICTURE_GROUND): Palette {
@@ -230,7 +232,7 @@ export type TokenRole = 'surface' | 'text' | 'onTone' | 'fill' | 'onFill' | 'ban
 
 export const ROLE = {
   paper: 'surface', paperDeep: 'surface', card: 'surface', glass: 'surface',
-  ink: 'text', muted: 'text', miss: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', slots: 'text', ties: 'text',
+  ink: 'text', muted: 'text', miss: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', slots: 'text', ties: 'text', tajweed: 'text',
   onTint: 'onTone',
   accentFill: 'fill', onAccent: 'onFill',
   rightFill: 'fill', onRight: 'onFill',

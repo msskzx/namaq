@@ -4,7 +4,7 @@ import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 
 import Svg, { Ellipse } from 'react-native-svg';
 import { Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import { Text } from '@/ui/Text';
-import type { MushafPage, WordGroup } from '@shared/quran/readerPage';
+import { wordPlaces, type MushafPage, type WordGroup } from '@shared/quran/readerPage';
 import { hizbLabel, isSajda, juzName } from '@shared/quran/mushafMarks';
 import { num } from '@shared/quran/arabicNumber';
 import { heldLines, inAyahRun, wordAtPoint, type HeldLines } from '@shared/quran/selection';
@@ -15,6 +15,8 @@ import { QURAN_FONT, type Palette } from '@/lib/theme';
 import { breakLines, FLOW_LINE, flowSize } from '@/lib/pageZoom';
 import { WORD_GAP } from '@shared/quran/quranText/flow';
 import { QuranLine } from './quran/text/QuranLines';
+import TajweedLetters from './quran/text/TajweedLetters';
+import { tajweedColours } from '@/lib/settings';
 import MushafBands from './MushafBands';
 import { wordBoxes } from '@/lib/wordBoxes';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -259,6 +261,8 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   });
 
   const [boxes] = useState(wordBoxes);
+  const [tajweed] = tajweedColours.use();
+  const places = useMemo(() => wordPlaces(model.lines), [model]);
   const place = (line: string, at: number) => (event: LayoutChangeEvent) => {
     const { x, y, width: w, height: h } = event.nativeEvent.layout;
     boxes.place(line, at, { x, y, w, h });
@@ -266,7 +270,6 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
 
   const counts: Record<string, number> = {};
   titled?.forEach((steps, surah) => { counts[`${surah}:1`] = steps - 1; });
-  const plain: Record<string, number> = {};
   let surahHere = top;
 
   return (
@@ -337,7 +340,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                 const key = `${group.surah}:${group.ayah}`;
                 const word = group.word ? (counts[key] = (counts[key] ?? -1) + 1) : 0;
                 const wordHidden = !!hidden?.(key, word);
-                const at = group.word && group.word !== '۞' ? (plain[key] = (plain[key] ?? -1) + 1) : undefined;
+                const at = places.get(group);
                 const rel = word - (group.ayah === 1 && group.surah !== undefined ? titled?.get(group.surah) ?? 0 : 0);
                 const lit = mark === key && !!markWords && at !== undefined && at >= markWords.from && at <= markWords.to;
                 const graded = checked?.key === key && (checked.right.includes(rel) || checked.wrong.includes(rel));
@@ -370,7 +373,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                           : wordHidden && group.word ? <Veil text={kept.word} size={size} palette={palette} faint={writing} next={veilNext} /> : null}
                         {mistyped ? <Mistyped text={mistyped} size={size} palette={palette} /> : null}
                         <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: graded ?? palette.ink }}>
-                          {wordHidden ? kept.sign : group.word}
+                          {wordHidden ? kept.sign : tajweed && wordAt !== undefined && !band && !graded ? <TajweedLetters text={group.word} place={{ key, word: wordAt }} palette={palette} /> : group.word}
                           {group.marks.map(end => (
                             <Text key={end}>
                               {group.word ? ' ' : ''}

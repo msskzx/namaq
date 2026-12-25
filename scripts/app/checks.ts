@@ -42,9 +42,9 @@ export function poolChecksums(pools: PhonePools) {
 
 export function checkAppData(db: DatabaseSync, expected: Pick<PhoneChecks, 'annotations' | 'items' | 'quotes' | 'pools'>) {
   const { annotations, pools } = expected;
-  const rows = db.prepare(`SELECT address, branch, lemma_ids, word_keys
+  const rows = db.prepare(`SELECT address, branch, lemma_ids, word_keys, tajweed
     FROM ayah JOIN app_ayah USING(address) ORDER BY surah, verse`).all();
-  equal(checksum(rows.map(row => [row.address, row.branch, row.lemma_ids, row.word_keys])), annotations, 'Ayah study data');
+  equal(checksum(rows.map(row => [row.address, row.branch, row.lemma_ids, row.word_keys, row.tajweed])), annotations, 'Ayah study data');
   const items: Record<string, unknown[]> = Object.create(null);
   for (const { kind, ordinal, record } of db.prepare('SELECT kind, ordinal, record FROM quran_item ORDER BY kind, ordinal').iterate()) {
     const records = items[String(kind)] ??= [];

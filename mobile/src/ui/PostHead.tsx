@@ -4,6 +4,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
+import { InsideCard, OpenCards } from '@/ui/cardContext';
 import { usePageWidth } from '@/ui/column';
 import { HEAD_ART, HEAD_ART_SHAPE, HeadPictures, type HeadArt } from '@/ui/headArt';
 import { ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
@@ -38,6 +39,8 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   join?: boolean;
   open?: { onPress: () => void; label: string } }) {
   const pictures = useContext(HeadPictures);
+  const onCard = useContext(InsideCard);
+  const onGround = useContext(OpenCards) && !onCard;
   const width = usePageWidth();
   const beside = width / useWindowDimensions().fontScale >= BESIDE_FROM;
   const banner = Math.round(width * ART_SHAPE);
@@ -57,7 +60,7 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
       {beside ? null : <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 8 }}>{words(palette.ink, palette.muted)}</View>}
     </View>
   ) : (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: onGround ? 0 : 12, paddingTop: 10, paddingBottom: 6 }}>
       <View style={{ width: HEAD_CIRCLE, height: HEAD_CIRCLE, borderRadius: HEAD_CIRCLE / 2, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.paper, alignItems: 'center', justifyContent: 'center' }}>
         {picture ?? <Icon size={18} color={palette.ink} />}
       </View>

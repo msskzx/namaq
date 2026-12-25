@@ -12,7 +12,7 @@ it('publishes a first build and preserves it through failed enrichment or invali
   try {
     await publishPhone(root, async dir => writeFileSync(join(dir, 'content.sqlite'), 'previous'));
     const expected = {
-      annotations: checksum([['1:1', '{}', 'a', 'b']]),
+      annotations: checksum([['1:1', '{}', 'a', 'b', '0']]),
       items: checksum({ group: ['first', 'second'], verdict: [true] }),
       quotes: checksum({ page: ['quote'] }),
       pools: { feed: checksum([1]) },
@@ -35,8 +35,8 @@ it('publishes a first build and preserves it through failed enrichment or invali
         try {
           db.exec(`CREATE TABLE ayah(address, surah, verse);
             INSERT INTO ayah VALUES ('1:1',1,1);
-            CREATE TABLE app_ayah(address, branch, lemma_ids, word_keys);
-            INSERT INTO app_ayah VALUES ('1:1','{}','a','b');
+            CREATE TABLE app_ayah(address, branch, lemma_ids, word_keys, tajweed);
+            INSERT INTO app_ayah VALUES ('1:1','{}','a','b','0');
             CREATE TABLE quran_item(kind, ordinal, record);
             INSERT INTO quran_item VALUES ('group',1,'"second"'), ('group',0,'"first"'), ('verdict',0,'true');
             CREATE TABLE siyar_quote(page, passages);

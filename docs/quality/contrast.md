@@ -47,6 +47,12 @@ one colour for things you can tap and not to give one colour several meanings, s
 - Headings are ink; their size and weight mark them.
 - Quran words quoted inside a book's text use `quote`: cream in dark mode, a warm brown in light mode.
 
+## Tajweed letters are the one coloured text in an ayah
+
+Owner, 2026-12-25. With the tajweed switch on, single letters take a colour of `palette.tajweed`, each at least 4.5:1 on
+every surface. Colour is the only sign here, as in printed tajweed mushafs, so the switch is off by default and the settings
+hold the key. A word on a band goes back to ink. See [tajweed-colours.md](../tajweed-colours.md).
+
 ## Marked words are bands
 
 A word is never told apart by its text colour (WCAG technique G183 asks for a second sign, and no colour can be
