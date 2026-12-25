@@ -19,7 +19,7 @@ const opacityAt = (page: Page, text: string) => page.getByText(text).filter({ vi
 
 // Nothing stays pinned over a page but the bars (owner, 2026-12-12).
 for (const { path, row } of [
-  { path: '/dhikr?occasion=morning', row: 'أذكار الصباح' },
+  { path: '/stories', row: 'قبل الهجرة' },
 ]) {
   test(`the row under the bar leaves ${path} as it scrolls`, async ({ page }) => {
     await open(page, path);

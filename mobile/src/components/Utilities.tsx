@@ -5,6 +5,7 @@ import Svg, { Circle, G, Line, Polygon, Rect, Text as SvgText } from 'react-nati
 import { Bell, BellOff, CalendarDays, Check, HandHeart, ChevronDown, ChevronLeft, ChevronRight, Compass, Infinity as InfinityIcon, List, LocateFixed, MapPin, type LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
+import type { PostArt } from '@/ui/headArt';
 import { hijriDate, todaysJuz } from '@shared/hijri';
 import { readQiblaAsks, subscribeQiblaAsks, takeQiblaAsk } from '@/lib/ways';
 import { juzLabel, openJuz } from '@/lib/juz';
@@ -21,7 +22,9 @@ import IconButton from '@/ui/IconButton';
 import Card from '@/ui/Card';
 import { SearchField } from '@/ui/Field';
 import Empty from '@/ui/Empty';
-import Adhkar from './Adhkar';
+import Parted from '@/ui/Parted';
+import PageHead from '@/ui/PageHead';
+import Adhkar, { AdhkarHead } from './Adhkar';
 import Tabs from '@/ui/Tabs';
 import { DayDial, DayLine, MonthMoons, TimeCells } from './DayView';
 import { Tap } from '@/ui/Tap';
@@ -75,7 +78,13 @@ export function UtilityPicker({ palette, progress }: { palette: Palette; progres
   );
 }
 
+export const UTILITY_ART = { tools: 'prayer', adhkar: 'adhkar' } as const satisfies Record<UtilityView, PostArt>;
+
 export const UTILITY_VIEWS = VIEWS.map(view => view.id);
+
+export function UtilityHead({ view, query, palette }: { view: UtilityView; query: string; palette: Palette }) {
+  return view === 'adhkar' ? <AdhkarHead query={query} palette={palette} /> : <PageHead art={UTILITY_ART.tools} title="القبلة والصلاة" palette={palette} />;
+}
 
 export function UtilityPage({ view, palette, on = true, onPlace, scrollTo, reach = Infinity, query }: { view: UtilityView; palette: Palette; on?: boolean; onPlace: () => void; scrollTo?: (y: number) => void; reach?: number; query?: string }) {
   return view === 'adhkar' ? <Adhkar query={query} palette={palette} onPlace={onPlace} />
@@ -90,7 +99,7 @@ function Tools({ palette, on, onPlace, scrollTo, reach }: { palette: Palette; on
   useOnChange([asks, place, qiblaY, scrollTo, focused], () => {
     if (!focused) return;
     if (!place) takeQiblaAsk();
-    else if (qiblaY && takeQiblaAsk()) scrollTo?.(qiblaY - 8);
+    else if (qiblaY && scrollTo && takeQiblaAsk()) scrollTo(qiblaY - 8);
   });
   const reached = qiblaY > 0 && qiblaY + 80 <= reach;
   return (
@@ -98,16 +107,16 @@ function Tools({ palette, on, onPlace, scrollTo, reach }: { palette: Palette; on
       <Today palette={palette} />
       {!place ? <FirstUse palette={palette} onPick={onPlace} /> : (
         <>
-          <Times place={place} palette={palette} onPlace={onPlace} />
+          <Parted><Times place={place} palette={palette} onPlace={onPlace} /></Parted>
           <View onLayout={event => setQiblaY(event.nativeEvent.layout.y)}>
-            <Card palette={palette} pad={[18, 14]}>
+            <Parted><Card palette={palette} pad={[18, 14]}>
               <Qibla place={place} palette={palette} on={on && reached} />
               <Text style={{ color: palette.muted, fontSize: 13, borderTopWidth: 1, borderColor: `${palette.rule}55`, paddingTop: 8, marginTop: 12 }}>القبلة على الدائرة العظمى من {place.name} إلى الكعبة</Text>
-            </Card>
+            </Card></Parted>
           </View>
         </>
       )}
-      <Month palette={palette} />
+      <Parted><Month palette={palette} /></Parted>
     </View>
   );
 }

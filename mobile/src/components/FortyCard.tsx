@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { sayingStart, type FortyEntry } from '@shared/hadith';
 import { Text } from '@/ui/Text';
+import Parted from '@/ui/Parted';
 import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
 import { fortyCollection } from '@/lib/hadith';
@@ -23,8 +24,12 @@ function FortyCard({ entry, palette, onPress }: { entry: FortyEntry; palette: Pa
 
 export const RAJAB_ADDED = 'ما زاده ابن رجب على الأربعين';
 
-export function FortyList({ entries, palette, onOpen }: { entries: FortyEntry[]; palette: Palette; onOpen: (n: number) => void }) {
-  const card = (entry: FortyEntry) => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => onOpen(entry.n)} />;
+export function FortyList({ entries, palette, onOpen, ruled = false }: { entries: FortyEntry[]; ruled?: boolean; palette: Palette; onOpen: (n: number) => void }) {
+  const card = (entry: FortyEntry, i: number) => (
+    <Parted key={entry.n} line={ruled && i > 0}>
+      <FortyCard entry={entry} palette={palette} onPress={() => onOpen(entry.n)} />
+    </Parted>
+  );
   const added = entries.filter(entry => entry.source);
   return <>
     {entries.filter(entry => !entry.source).map(card)}
