@@ -12,6 +12,7 @@ import { ayahMushafTokens } from '@/lib/mushaf';
 import { washOf, type Palette } from '@/lib/theme';
 import LitAyat from './quran/text/LitAyat';
 import AyahPlace from './quran/text/AyahPlace';
+import { CopyWords } from '@/ui/copySlot';
 import OpenPart from '@/ui/OpenPart';
 import { QuranWord } from './quran/text/AyahFlow';
 import { whoReads, type WordDifference } from '@shared/quran/qiraat';
@@ -27,6 +28,7 @@ export function QiraatWord({ word, palette, bare = false, inset = 14, mark, aske
     return (
       <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: palette.rule,
         ...(marked ? { backgroundColor: washOf(palette, 'accent'), paddingHorizontal: 8, marginHorizontal: -8 } : null) }}>
+        {unnamed ? null : <CopyWords>{`${reading.text}: ${whoReads(reading, word.readings)}`}</CopyWords>}
         <QuranWord look={{ color: i ? palette.quote : palette.ink }} place={{ minWidth: 104, maxWidth: '62%', flexShrink: 1, textAlign: 'right' }}>{reading.text}</QuranWord>
         <Text style={{ flex: 1, fontSize: 14, lineHeight: 22, textAlign: 'right', color: marked ? palette.ink : palette.muted }}>{unnamed ? BOX_ASKED : whoReads(reading, word.readings)}</Text>
       </View>

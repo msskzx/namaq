@@ -2,12 +2,15 @@ import { useCallback, useMemo, useRef, useState, type ComponentRef, type ReactNo
 import { Image, Platform, ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { captureRef } from 'react-native-view-shot';
-import { Clapperboard, ImageDown, ListVideo, Send } from 'lucide-react-native';
+import * as Clipboard from 'expo-clipboard';
+import { Clapperboard, Copy, ImageDown, ListVideo, Send } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import LoadingDots from '@/ui/LoadingDots';
 import { CLOSE_MS, FullScreen } from '@/ui/Sheet';
 import { MODAL_GAP, closeShare, useShareRequest } from '@/lib/shareImage';
 import { CAPTURE_RESULT, saveImageFiles, shareImageFile } from '@/lib/shareFile';
+import { copyText, type CopyPiece } from '@shared/copyText';
+import { CopySlot } from '@/ui/copySlot';
 import { LinksOff } from '@/lib/linksOff';
 import SharePages, { ShareBrand, type Shot } from './SharePages';
 import { num } from '@shared/quran/arabicNumber';
@@ -49,9 +52,13 @@ export default function ShareSheet() {
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [saved, setSaved] = useState<'saving' | 'saved' | 'denied' | 'failed' | null>(null);
   const [pageWidth, setPageWidth] = useState(0);
-  useOnChange([request], () => { setShot(null); setShots(null); setShown(0); setSaved(null); setFailed(false); setDrawn(false); });
-  const gotShots = useCallback((next: Shot[]) => { setShots(next); setShot(next[0]); }, []);
-  const failedShots = useCallback(() => setFailed(true), []);
+  const [pieces] = useState(() => new Map<string, CopyPiece>());
+  const slot = useMemo(() => ({ set: (id: string, piece: CopyPiece | null) => { if (piece) pieces.set(id, piece); else pieces.delete(id); } }), [pieces]);
+  const [words, setWords] = useState('');
+  const [copied, setCopied] = useState<'copied' | 'failed' | null>(null);
+  useOnChange([request], () => { setShot(null); setShots(null); setShown(0); setSaved(null); setWords(''); setCopied(null); setFailed(false); setDrawn(false); });
+  const gotShots = useCallback((next: Shot[]) => { setWords(copyText([...pieces.values()])); setShots(next); setShot(next[0]); }, [pieces]);
+  const failedShots = useCallback(() => { setWords(copyText([...pieces.values()])); setFailed(true); }, [pieces]);
   const capture = useLater();
   const begin = useLatestRun();
   useOnChange([drawn], () => {
@@ -59,6 +66,7 @@ export default function ShareSheet() {
     if (!drawn) { capture.cancel(); return; }
     capture.after(120, () => {
       if (!frame.current) return;
+      setWords(copyText([...pieces.values()]));
       captureRef(frame.current, { format: 'png', result: CAPTURE_RESULT })
         .then(uri => new Promise<Shot>((resolve, reject) => Image.getSize(uri, (w, h) => resolve({ uri, width: w, height: h }), reject)))
         .then(next => { if (live()) setShot(next); }, () => { if (live()) setFailed(true); });
@@ -83,13 +91,19 @@ export default function ShareSheet() {
   const shownShot = shots ? shots[shown] : shot;
   const saveAll = () => {
     if (!shots || saved === 'saving') return;
+    setCopied(null);
     setSaved('saving');
     void saveImageFiles(shots.map(each => each.uri)).then(ok => setSaved(ok ? 'saved' : 'denied'), () => setSaved('failed'));
+  };
+  const copy = () => {
+    if (saved !== 'saving') setSaved(null);
+    void Clipboard.setStringAsync(words).then(() => setCopied('copied'), () => setCopied('failed'));
   };
   return (
     <FullScreen open={!!request} onClose={closeShare} onDismiss={dismissed} title="مشاركة" end="إلغاء" palette={palette}>
       <View style={{ flex: 1 }}>
         <LinksOff.Provider value>
+          <CopySlot.Provider value={slot}>
           {pictures && !shots && !failed && (
             <SharePages paged={pictures} width={frameWidth} palette={palette} onShots={gotShots} onFail={failedShots} />
           )}
@@ -101,6 +115,7 @@ export default function ShareSheet() {
               </View>
             </View>
           )}
+          </CopySlot.Provider>
         </LinksOff.Provider>
         <View onLayout={event => setBox({ width: event.nativeEvent.layout.width - 24, height: event.nativeEvent.layout.height - 24 })}
           style={{ flex: 1, marginHorizontal: 12, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.paperDeep, alignItems: 'center', justifyContent: 'center' }}>
@@ -127,8 +142,14 @@ export default function ShareSheet() {
             {saved === 'saving' ? 'جارٍ حفظ الصور' : saved === 'saved' ? `حُفظت الصور في الجهاز (${num(shots?.length ?? 0)})` : saved === 'denied' ? 'لم يُسمح بحفظ الصور.' : 'تعذّر حفظ الصور.'}
           </Text>
         ) : null}
+        {copied ? (
+          <Text accessibilityLiveRegion="polite" style={{ color: copied === 'copied' ? palette.muted : palette.ink, fontSize: 15, textAlign: 'center', paddingTop: 8 }}>
+            {copied === 'copied' ? 'نُسخ النص' : 'تعذّر نسخ النص.'}
+          </Text>
+        ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 12, minHeight: 72, backgroundColor: palette.paper }}>
           <IconButton name="شارك" Icon={Send} label={shots ? 'شارك هذه الصورة' : 'شارك كصورة'} onPress={() => shownShot && void shareImageFile(shownShot.uri)} round big disabled={!shownShot} />
+          {words ? <IconButton centre={roundCentre(true)} name="انسخ" Icon={Copy} label="انسخ النص" onPress={copy} tone="ink" /> : null}
           {paged && <IconButton centre={roundCentre(true)} name="احفظ" Icon={ImageDown} label="احفظ الصور في الجهاز" onPress={saveAll} tone="ink" disabled={!shots || saved === 'saving'} />}
           {request?.onVideo && <IconButton centre={roundCentre(true)} name="فيديو" label="شارك كفيديو" onPress={() => video(request.onVideo)} Icon={Clapperboard} tone="ink" />}
           {request?.onPageVideo && <IconButton centre={roundCentre(true)} name="فيديو الصفحة" label="شارك الصفحة كفيديو" onPress={() => video(request.onPageVideo)} Icon={ListVideo} tone="ink" />}

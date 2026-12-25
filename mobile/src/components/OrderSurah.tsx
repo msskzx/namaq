@@ -9,6 +9,8 @@ import Button from '@/ui/Button';
 import type { Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
 import { PlaceBand, SurahBand } from '@/components/quran/text/AyahPlace';
+import { CopyPlace } from '@/components/quran/text/CopyAyat';
+import { CopyWords } from '@/ui/copySlot';
 import QuranWords from '@/components/quran/text/QuranWords';
 import { ayahCounts, ayahMushafWords } from '@/lib/mushaf';
 import Card, { CARD_PAD } from '@/ui/Card';
@@ -30,10 +32,13 @@ function Source({ cite, palette }: { cite: Cite; palette: Palette }) {
 
 const quote = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right' as const, writingDirection: 'rtl' as const });
 
+const runWords = (run: QuoteRun) => ('quran' in run
+  ? `﴿${run.quran.map(a => `${a.words.join(' ')}${a.end ? ` ${num(Number(a.key.split(':')[1]))} ` : ''}`).join('').trim()}﴾` : run.text);
+
 export function BookWords({ runs, palette, style, lines }: { runs: QuoteRun[]; palette: Palette; style?: TextStyle; lines?: number }) {
   return (
     <Text numberOfLines={lines} style={[quote(palette), style]}>
-      «{runs.map((run, i) => ('quran' in run
+      <CopyWords>{runs.map(runWords).join('')}</CopyWords>«{runs.map((run, i) => ('quran' in run
         ? <QuranWords key={i}>{'﴿'}{run.quran.map(a => (
           <Fragment key={a.key}>{a.words.join(' ')}{a.end && <Text style={{ color: palette.amber }}>{` ${num(Number(a.key.split(':')[1]))} `}</Text>}</Fragment>))}{'﴾'}</QuranWords>
         : run.text))}»
@@ -45,6 +50,7 @@ function PairAyah({ ayah, palette }: { ayah: OrderAyah; palette: Palette }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
       <Text style={{ color: palette.muted, fontSize: 13, minWidth: 64 }}>{ayah.place}</Text>
+      <CopyPlace keys={[ayah.key]} />
       <AyahFlow color={palette.ink} screen menu={ayah.key} style={{ flex: 1 }}>
         {ayah.words.map((w, i) => <AyahWords key={i} place={{ key: ayah.key, word: i }} lit={!!w.shared}>{`${w.text} `}</AyahWords>)}
       </AyahFlow>
@@ -90,14 +96,15 @@ export function SurahSheet({ surah, onClose, palette, top, hint = false, index =
 }
 
 function FlowAyat({ keys, palette, color = palette.ink }: { keys: string[]; palette: Palette; color?: string }) {
-  return (
+  return (<>
+    <CopyPlace keys={keys} />
     <AyahFlow color={color} screen menu={keys}>
       {keys.map(key => [
         ...ayahMushafWords(key).map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: i }}>{`${word} `}</AyahWords>),
         <AyahWords key={`${key}-n`} look={{ color: palette.amber }}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>,
       ])}
     </AyahFlow>
-  );
+  </>);
 }
 
 function SkippedAyat({ count, palette }: { count: number; palette: Palette }) {

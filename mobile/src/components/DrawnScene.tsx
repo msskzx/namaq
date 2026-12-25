@@ -17,7 +17,10 @@ import { MUSHAF_BOOK } from '@shared/quiz/sources';
 import Card, { useInsideCard } from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
-import Preserved from '@/ui/Preserved';
+import Preserved, { CopyPassages } from '@/ui/Preserved';
+import { CopyRefs } from '@/ui/CardShare';
+import { NoCopy } from '@/ui/copySlot';
+import CopyAyat from '@/components/quran/text/CopyAyat';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import StepDots from '@/ui/StepDots';
 import TapRow from '@/ui/TapRow';
@@ -203,7 +206,10 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
 }
 
 const shareDrawn = (scene: Scene, palette: Palette) => shareCard({ palette, content: width => (
-  <View style={{ width, padding: 16, backgroundColor: palette.paper }}><DrawnCard scene={scene} palette={palette} width={width - 32} sources /></View>
+  <View style={{ width, padding: 16, backgroundColor: palette.paper }}><NoCopy><DrawnCard scene={scene} palette={palette} width={width - 32} sources /></NoCopy>
+    {ofBook(scene) ? <CopyPassages passages={scene.pages.map(page => scenePassage(scene, page, drawnText))} /> : <CopyAyat keys={[...new Set(scene.pages.flatMap(page => pageKeys(scene, page)))]} />}
+    <CopyRefs sources={ofBook(scene) ? [{ line: bookPlace(scene), quotes: [] }] : drawnSourceList(scene)} />
+  </View>
 ) });
 
 export function DrawnActions({ scene, palette, only }: { scene: Scene; palette: Palette; only: 'open' | 'share' }) {

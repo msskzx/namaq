@@ -4,6 +4,7 @@ import { bookText, type Passage } from '@shared/bookText';
 import { litRuns } from '@shared/litRuns';
 import { inlineQuote, keepRuns, textRuns, wordCount, type Run } from '@shared/wholeWords';
 import { Text } from '@/ui/Text';
+import { useCopied } from '@/ui/copySlot';
 import QuranWords from '@/components/quran/text/QuranWords';
 
 const MORE = ' …';
@@ -25,6 +26,7 @@ export default function Preserved({ passage, inline, quran, style, lines, lit = 
     return runs.map((run, k) => <Text key={k} style={run.mark ? marks.looks[run.mark] : undefined}>{run.text}</Text>);
   };
   const texts = pieces.map(piece => inline ? inlineQuote(bookText(piece.text)) : bookText(piece.text));
+  useCopied(() => ({ kind: 'words', text: texts.join(between) }));
   const body = (shown: readonly (readonly Run[])[], cut: boolean) => shown.map((runs, at) => (
     <Text key={at}>
       {at > 0 ? between : ''}
@@ -36,6 +38,11 @@ export default function Preserved({ passage, inline, quran, style, lines, lit = 
   ));
   if (!lines) return <Text selectable={selectable} style={style}>{body(textRuns(texts, quranOpen), false)}</Text>;
   return <WholeLines texts={texts} open={quranOpen} lines={lines} style={style} selectable={selectable} body={body} />;
+}
+
+export function CopyPassages({ passages }: { passages: readonly Passage[] }) {
+  useCopied(() => ({ kind: 'words', text: passages.map(piece => bookText(piece.text)).join(' ') }));
+  return null;
 }
 
 function WholeLines({ texts, open, lines, style, selectable, body }: { texts: readonly string[]; open: boolean; lines: number; style?: TextStyle; selectable: boolean;

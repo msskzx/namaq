@@ -7,6 +7,7 @@ import OpenInBook from '@/ui/OpenInBook';
 import { num } from '@shared/quran/arabicNumber';
 import { IRAB_SOURCES, ukbariCredit, ukbariOf, ukbariPage, ukbariPassage, type BookPassage, type UkbariData } from '@shared/quran/irab';
 import Preserved from '@/ui/Preserved';
+import { CopyWords } from '@/ui/copySlot';
 import { irabWordsAt } from '@shared/quran/irabData';
 import { corpusWords } from '@shared/quran/words';
 import { bookState, readBook, useBooks } from '@/lib/books';
@@ -51,6 +52,7 @@ export function IrabBody({ target, palette, onClose, inline = false, onPick, chi
       {!none && chips && <WordChips words={words} picked={picked} onPick={setPicked} dashed={headChip} palette={palette} />}
       {shortOn && (
         <Card palette={palette} pad={[10, 14]} gap={4}>
+          <CopyWords>{[words[picked], ...corpus.flatMap(i => (lines[i] ? [lines[i].role, lines[i].morph] : []))].filter(Boolean).join('\n')}</CopyWords>
           <QuranWord look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{words[picked]}</QuranWord>
           {corpus.map(i => lines[i] && (
             <View key={i} style={{ gap: 2 }}>

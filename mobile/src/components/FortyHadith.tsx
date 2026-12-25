@@ -17,6 +17,7 @@ import HadithBooks, { bookPlace, openRecord } from '@/components/HadithBooks';
 import Card from '@/ui/Card';
 import { RAJAB_ADDED } from '@/components/FortyCard';
 import { useLinked } from '@/lib/linksOff';
+import { CopyWords } from '@/ui/copySlot';
 import OpenPart from '@/ui/OpenPart';
 import OpenButton from '@/ui/OpenButton';
 import { isSahihSlug } from '@/lib/sahih';
@@ -125,6 +126,7 @@ function Grade({ grade, palette }: { grade: FortyGrade; palette: Palette }) {
   return (
     <View style={{ gap: 4, borderStartWidth: 2, borderColor: palette.rule, paddingStart: 10 }}>
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{grade.by}</Text>
+      <CopyWords>{`${grade.by}:`}</CopyWords>
       <Preserved passage={gradeWords(grade)} quran={palette.quote} lines={long && !open ? GRADE_LINES : undefined} style={body(palette)} />
       {long && <View style={{ flexDirection: 'row' }}><Button variant="plain" label={open ? 'أقل' : 'المزيد'} onPress={() => setOpen(was => !was)} accessibilityLabel={open ? 'اطو الكلام' : `اقرأ كلام ${grade.by} كاملًا`} /></View>}
       <Cite book={grade.book} place={gradePlace(grade)} url={shamelaPage(grade.book, grade.shamela)} palette={palette} />

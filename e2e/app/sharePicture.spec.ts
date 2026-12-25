@@ -35,3 +35,16 @@ test('a shared map of a person shows all the places of the tie picked, and no fi
   for (const word of ['دُفن في', 'باب الأربعين', 'باب الصغير', 'باب كيسان', 'داريا']) expect(text).toContain(word);
   expect(text).not.toContain('الكل');
 });
+
+// The owner could not copy a hadith from its share sheet: what is copied is the hadith as its page shows it, then its book.
+test('«انسخ» in the share sheet copies the hadith the page shows, then its book', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await open(page, '/hadith-sahih?book=bukhari&n=1');
+  await page.getByRole('button', { name: 'شارك صحيح البخاري ١', exact: true }).click();
+  await page.getByRole('button', { name: 'انسخ النص', exact: true }).click();
+  await expect(page.getByText('نُسخ النص')).toBeVisible();
+  const [words, ...books] = (await page.evaluate(() => navigator.clipboard.readText())).split('\n\n');
+  await page.getByRole('button', { name: 'إلغاء' }).click();
+  await expect(page.getByText(words, { exact: true }).first()).toBeVisible();
+  expect(books.join()).toContain('صحيح البخاري، رقم ١');
+});

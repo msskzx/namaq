@@ -7,6 +7,7 @@ import { num } from '@shared/quran/arabicNumber';
 import type { Passage } from '@shared/bookText';
 import { babWords, routeWords } from '@shared/hadith/reportText';
 import Preserved from '@/ui/Preserved';
+import { CopyWords } from '@/ui/copySlot';
 import { Text } from '@/ui/Text';
 import Card, { CardWithRow } from '@/ui/Card';
 import type { Source } from '@/ui/sourceSlot';
@@ -50,7 +51,7 @@ export function SahihWords({ chain, words, touching = false, palette, big, selec
   return (
     <Text style={body(palette, big)}>
       {chain ? <Preserved inline passage={chain} quran={palette.quote} selectable={selectable} style={{ color: palette.muted }} /> : null}
-      {chain && !touching ? ' ' : null}
+      {chain && !touching ? <><CopyWords> </CopyWords>{' '}</> : null}
       <Preserved inline passage={words} quran={palette.quote} selectable={selectable} />
     </Text>
   );

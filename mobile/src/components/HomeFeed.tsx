@@ -156,9 +156,11 @@ import { useMaqayisEntry } from '@/lib/maqayis';
 import { MAQAYIS_BOOK } from '@shared/lexicon/maqayis';
 import { isPageKind, type PageKind, type SaveKind } from '@shared/savedIds';
 import Preserved from '@/ui/Preserved';
+import { CopyWords, NoCopy } from '@/ui/copySlot';
 import { words as wordCounts } from '@/lib/words';
 import { gharibSource, Mufradat } from './GharibSheet';
 import { MUFRADAT_BOOK } from '@shared/quran/gharib';
+import { CopyPlace } from '@/components/quran/text/CopyAyat';
 import AyahPlace from './quran/text/AyahPlace';
 import LitAyat from './quran/text/LitAyat';
 import { TUHFA_PASSAGES, tuhfaPassage } from '@shared/tajwid/passages';
@@ -522,7 +524,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette: base, sub, home =
       video={film ? () => setFilming(true) : undefined}
       open={answered ? <OpenButton label="افتح ما يشرح الجواب" onPress={() => openAnswer(question)} palette={palette} />
         : undefined}>
-      {isCompare(question)
+      <NoCopy>{isCompare(question)
         ? <View style={{ height: roomHeight }}>
           {checked
             ? <CompareFeedback onFit={onFit} question={question} typed={run.typed[0]} palette={palette} header={prompt} hints={run.hints?.[0]} />
@@ -541,7 +543,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette: base, sub, home =
           {checked
             ? <QuizFeedback onFit={onFit} question={question} typed={run.typed[0]} palette={palette} names={shortNames} header={prompt} hints={run.hints?.[0]} />
             : <QuizInputs onFit={onFit} onCheck={() => { const next = check(run); answerFeedback(questionState(next, 0) === 'correct'); setRun(next); }} question={question} typed={run.typed[0]} onType={(node, text) => setRun(now => now && typeAnswer(now, node, text))} palette={palette} header={prompt} />}
-        </View>}
+        </View>}</NoCopy>
     </Post>
     </>
   );
@@ -623,6 +625,7 @@ function NamePost({ kind, id, palette: base }: { kind: 'laqab' | 'kunya'; id: st
         ) : <OpenPart onPress={openIt} hint={`يفتح ترجمة ${who}`} style={{ flexDirection: 'row' }}><Chip label={name} on role="text" palette={palette} /></OpenPart>}
         {passages.length > 0 && (
           <OpenPart onPress={openIt} hint={`يفتح ترجمة ${who}`} style={{ borderTopWidth: 1, borderColor: `${palette.rule}55`, paddingTop: 12, gap: 10 }}>
+            <CopyWords>{`${name}: ${who}`}</CopyWords>
             {passages.map((said, at) => (
               <Preserved key={at} passage={said} quran={palette.quote} selectable={false}
                 style={{ color: palette.ink, fontSize: 19, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
@@ -1079,6 +1082,7 @@ const StoryPost = memo(function StoryPost({ slug, palette: base }: { slug: strin
       open={<OpenButton label={`افتح قصة ${name}`} onPress={open} />} press={{ onPress: open, hint: 'يفتح القصة' }}
       source={mushafOf(`${scene.ayat[0]}:${scene.ayat[1]}`)}>
       {drawn ? <PictureBand picture={coverPicture(slug)} shape={PICTURE_SHAPE} /> : null}
+      <CopyPlace keys={[`${scene.ayat[0]}:${scene.ayat[1]}`]} /><CopyWords ayah>{sceneTitle(scene)}</CopyWords>
       <View style={{ padding: PAGE_GUTTER }}><QuranWord look={{ color: palette.ink }} place={{ textAlign: 'center' }}>{sceneTitle(scene)}</QuranWord></View>
     </Post>
   );
@@ -1359,6 +1363,7 @@ function HadithPost({ id, palette: base }: { id: string; palette: Palette }) {
       source={sourcesOf([compiledSource(entry)])}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
         <Text style={{ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right' }}>{entry.text}</Text>
+        <CopyWords>{entry.text}</CopyWords>
       </View>
     </Post>
   );
