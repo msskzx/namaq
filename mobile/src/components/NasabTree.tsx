@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { FadeEdge } from '@/ui/FadeCut';
-import { chainOf, foldTop, lineOf, meetingOf, NASAB_NOTE, nasabTree, type NasabNode } from '@shared/tarajimLine';
+import { addedFacts, chainOf, foldTop, lineOf, meetingOf, nasabNote, nasabTree, type NasabNode } from '@shared/tarajimLine';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { Text } from '@/ui/Text';
 import Card, { CARD_FADE, CardWithRow, useInsideCard } from '@/ui/Card';
@@ -143,7 +143,8 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
     return { a: first, b: other, at };
   }) : [];
   const chain = (slug: string, line: Parameters<typeof chainOf>[1], to: number) => chainOf(findPerson(slug)!, line, to);
-  const sources = [...new Set(lines.flatMap(({ line }) => line.map(n => n.from)))].map(s => findPerson(s)?.fullName).filter(f => !!f);
+  const names = lines.flatMap(({ line }) => line);
+  const sources = [...[...new Set(names.map(n => n.from))].map(s => findPerson(s)?.fullName).filter(f => !!f), ...addedFacts(names)];
   const tree = (scale: number, root: NasabNode): Tree => { const rise = rises.get(root); return { palette, linked, scale, lights: rise && { at, turn, ...rise, color: palette.ties.lineage } }; };
   const bodyText = { color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const };
   const bodyOf = (own: boolean) => <>
@@ -182,7 +183,7 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
         {lines.map(({ slug, line }) => <Text key={slug} style={bodyText}>{chain(slug, line, line.length - 1)}</Text>)}
       </Card>)
     )}
-    {!inCard && <Credit facts={sources} first={credit} note={NASAB_NOTE} palette={palette} />}
+    {!inCard && <Credit facts={sources} first={credit} note={nasabNote(names)} palette={palette} />}
   </>;
   const body = bodyOf(true);
   return <>

@@ -1,0 +1,19 @@
+{
+  "slug": "tabaqat-ibn-sad-khanji",
+  "title": "الطبقات الكبرى",
+  "author": "ابن سعد",
+  "editor": "علي محمد عمر",
+  "publisher": "مكتبة الخانجي، القاهرة",
+  "publicationYear": "1421/2001",
+  "edition": "الطبعة الأولى، وعنوانها «كتاب الطبقات الكبير»",
+  "digitalHost": "turath.io (المكتبة الشاملة 146)",
+  "url": "https://shamela.ws/book/146",
+  "notes": "Pages are the author's text only, from the pinned turath.io export of Shamela 146 (turath-146 in data/inputs.lock.json), with the HTML tags, the editor's footnotes and their marks taken out and one blank line between paragraphs. Only the pages something cites are stored.",
+  "volumes": [
+    {
+      "number": 3,
+      "firstPrintedPage": 245,
+      "lastPrintedPage": 245
+    }
+  ]
+}

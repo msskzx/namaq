@@ -11,6 +11,7 @@ export interface PageRef {
 
 export const OTHER_WORKS: Record<string, { book: string; author: string; source: string }> = {
   'zad-al-maad': { book: 'زاد المعاد', author: 'ابن القيم', source: 'zad-al-maad' },
+  'tabaqat-ibn-sad': { book: 'الطبقات الكبرى', author: 'ابن سعد', source: 'tabaqat-ibn-sad' },
   'sunan-al-tirmidhi': { book: 'سنن الترمذي', author: 'الترمذي', source: 'sunan-tirmidhi' },
 };
 

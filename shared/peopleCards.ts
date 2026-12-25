@@ -1,9 +1,9 @@
 import type { AppPersonLink } from './battles/battle';
 import { lifeColumns, type LifeItem } from './events/lifeTimeline';
 import type { QuizSource } from './quiz/sources';
-import { pageSources, type AppPerson } from './tarajim';
+import { factSources, pageSources, type AppPerson } from './tarajim';
 import { joining, tieGroups, type PeopleGraph, type Step, type Tie, type TieKind } from './tarajimGraph';
-import { lineOf, meetingOf } from './tarajimLine';
+import { addedFacts, lineOf, meetingOf } from './tarajimLine';
 
 const FAMILY: readonly TieKind[] = ['parent', 'child', 'spouse', 'sibling', 'cousin'];
 
@@ -117,7 +117,10 @@ export function meetItems(people: readonly AppPerson[], asked: readonly (readonl
 }
 
 export const meetSources = (people: readonly AppPerson[], slugs: readonly string[]) =>
-  slugs.flatMap(slug => { const person = people.find(each => each.slug === slug); return person?.fullName ? pageSources(person.fullName.refs) : []; });
+  slugs.flatMap(slug => {
+    const person = people.find(each => each.slug === slug);
+    return person?.fullName ? [...pageSources(person.fullName.refs), ...factSources(addedFacts(lineOf(person, people)))] : [];
+  });
 
 export type Ring = { id: string; people: string[]; doubted: Tie[]; sources: QuizSource[]; note?: RingNote } & (
   | { by: 'kin'; slug: string; kind: TieKind }
