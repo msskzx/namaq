@@ -41,7 +41,7 @@ lists:
 - A doubled letter that opens an ayah stays plain, because the ayah before it ends with a stop (61 ayat, 45 of them read
   on the print).
 - A bare letter before a different doubled letter is not read («قَد تَّبَيَّنَ», «قُل رَّبِّ», «نَخۡلُقكُّم»). The source marks
-  almost none of these 73. The print greys them. It leaves the ط of «أَحَطتُ» and «بَسَطتَ» plain, since part of it is still
+  none of these 73 words. We read 64 of them on the print, and all are grey there. It leaves the ط of «أَحَطتُ» and «بَسَطتَ» plain, since part of it is still
   heard, and so do we.
 - After a tanween that merges with ghunnah, only the next word's letter takes the colour. The source's mark also covers
   the alif of the tanween («مَرَضٗاۖ وَلَهُمۡ»), which has no ghunnah.
