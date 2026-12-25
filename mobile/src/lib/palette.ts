@@ -32,6 +32,7 @@ export const light = {
   slots: ['#04618a', '#533700', '#014e37', '#813663', '#9c4300'],
   ties: { lineage: '#994700', spouse: '#1d4ea3', sibling: '#256c54', cousin: '#2d3a09', inlaw: '#80369a' },
   tajweed: { lazim: '#a8123e', joined: '#9c4200', pausal: '#6f5a00', qalqalah: '#0a5c9e', ghunnah: '#1c6b38', silent: '#5e615d' } satisfies Record<TajweedRule, string>,
+  states: { rome: '#5d4590', persia: '#8a4a00', muslims: '#2c6b3c' },
   glass: '#f8f6f0b8',
   glassEdge: '#202c351f',
   scheme: 'light' as 'light' | 'dark',
@@ -68,6 +69,7 @@ export const dark: Palette = {
   slots: ['#8fd4ff', '#ffc860', '#12a97d', '#da85b4', '#ee7729'],
   ties: { lineage: '#dc8258', spouse: '#45a0e6', sibling: '#3ec9ad', cousin: '#84a006', inlaw: '#bb79e0' },
   tajweed: { lazim: '#ff7d9c', joined: '#ff9d66', pausal: '#f5cf6b', qalqalah: '#74c3ff', ghunnah: '#7ed69a', silent: '#9b9d99' },
+  states: { rome: '#c9b0f2', persia: '#f2b45f', muslims: '#8fd39a' },
   glass: '#242727b3',
   glassEdge: '#edeae21a',
   scheme: 'dark',
@@ -237,7 +239,7 @@ export type TokenRole = 'surface' | 'text' | 'onTone' | 'fill' | 'onFill' | 'ban
 
 export const ROLE = {
   paper: 'surface', paperDeep: 'surface', card: 'surface', glass: 'surface',
-  ink: 'text', muted: 'text', miss: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', slots: 'text', ties: 'text', tajweed: 'text',
+  ink: 'text', muted: 'text', miss: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', slots: 'text', ties: 'text', states: 'text', tajweed: 'text',
   onTint: 'onTone',
   accentFill: 'fill', onAccent: 'onFill',
   rightFill: 'fill', onRight: 'onFill',

@@ -36,9 +36,9 @@ al-Dhahabi's graded reports as second tellings.
 |---|---|---|---|
 | 1 | Sahih al-Bukhari: kitabs 63 مناقب الأنصار (3776–3948), 64 المغازي (3949–4473), and the story hadith in 61 and 62 | The book itself | Main story text |
 | 1 | Sahih Muslim: kitabs 33 الجهاد والسير (1730–1817), 44 الفضائل, 45 فضائل الصحابة, and story hadith elsewhere (for example 832, 121) | The book itself | Main story text |
-| 2 | al-Dhahabi, al-Sira (Siyar, volumes 1–2, already stored) | His own words: «أخرجه البخاري/مسلم»، «متفق عليه»، «إسناده صحيح» | Second telling, or a story the Sahihs lack |
+| 2 | al-Dhahabi, al-Sira (Siyar, volumes 1–2, already stored) | His own words: «أخرجه البخاري/مسلم»، «متفق عليه», checked in the Sahih itself. A grade of his own, such as «إسناده صحيح», also needs a second named scholar (see "The second scholar") | Second telling, or a story the Sahihs lack |
 | 3 | Zad al-Ma'ad (Ibn al-Qayyim) | Mostly no chains | Order and dates of events only, not story text, unless he names a Sahih |
-| 4 | Graded by a later scholar: al-Sira al-Nabawiyya al-Sahiha (Akram al-Umari), Ibn Kathir's grading in al-Bidaya | Their stated verdict | Only if the owner agrees (question 2) |
+| 4 | Graded by a later scholar: al-Sira al-Nabawiyya al-Sahiha (Akram al-Umari), Ibn Kathir's grading in al-Bidaya | Their stated verdict | Not a source of story text. A verdict can be the second scholar's (see "The second scholar") |
 
 Not used for story text: Ibn Ishaq, al-Waqidi or anyone else without a connected chain, unless a
 rank 1 or 2 source places that very report.
@@ -50,6 +50,64 @@ rank 1 or 2 source places that very report.
    report on the page. No grading words of ours, ever.
 3. A report whose source says nothing, or says weak (ضعيف، منكر، مرسل), is not used.
 4. The reviewer opens the page or hadith and confirms the grade before the story is accepted.
+
+## The second scholar (agreed 2026-12-25)
+
+The owner asked how we can rely on al-Dhahabi's grade when our copy lacks the editors' work on it. He agreed to this
+rule, and said the second verdict comes either from the books, searched by us, or from the editors' footnotes.
+
+1. A report from one of the two Sahihs is taken from the Sahih itself, in its own words. It needs no second grade.
+2. Any other report needs al-Dhahabi's grade and a second scholar, named with his book and page, who accepts the same
+   report. «صحيح» from one and «حسن» from the other is agreement that it is accepted. Each man's word is stored as he said it.
+3. If the second scholar weakens it, both views are written down under their names and the story is left out. We don't
+   decide between them.
+4. «صححه الحاكم ووافقه الذهبي» names one scholar beside al-Dhahabi, al-Hakim. Ibn al-Salah calls al-Hakim
+   «متساهل في القضاء به» (Muqaddima, ed. Itr, p. 22), so we look for another name.
+
+### Where to look for him
+
+A trial on 2026-12-25 read twelve reports by hand. "Print" is the scan of the al-Risala print (archive.org, item
+`san25`). The other books were read on turath.io. al-Mustadrak is cited by the Dar al-Kutub al-Ilmiyya edition (turath.io 2266);
+the editors' footnotes cite an older one.
+
+| Report | al-Dhahabi | Editor's footnote on the page | Another book |
+|---|---|---|---|
+| Salim's recitation, Siyar 1/168 | «إسناده جيد» | «رجاله ثقات، وإسناده صحيح» | not needed |
+| Zayd's jariyah in Paradise, 1/230 | «إسناده حسن» | «إسناده حسن» | not needed |
+| Ibn Mas'ud «غليم معلم», 1/465 | «صحيح الإسناد» | «بل حسن» | not needed |
+| Abu Hurayrah's mother, 2/593 | «إسناده حسن» | Muslim 2491, «وسنده حسن كما قال المصنف» | Muslim itself |
+| al-Husayn on Umar's minbar, 3/285 | «إسناده صحيح» | Ibn Hajar «صحح إسناده» in al-Isaba 1/333 | not needed |
+| Born in the year of the Elephant, al-Sira 1/33 | «إسناده حسن» | al-Tirmidhi «حسن غريب» | Musnad Ahmad 29/422 «حديث حسن، وهذا إسناد ضعيف» |
+| Zayd and the idol, 1/73 | «حديث حسن» | only why it is hasan | al-Hakim 3/238 «صحيح على شرط مسلم», on a longer wording. Open, see below |
+| The tree that came and went back, 1/105 | «حديث صحيح» | numbers only | Musnad Ahmad 19/165 «إسناده قوي على شرط مسلم» |
+| Bilal «أحد أحد», 1/176 | «حديث صحيح» | nothing | Musnad Ahmad 6/382 «إسناده حسن» |
+| Burial of Abu Talib, 1/193 | «حديث حسن متصل» | disagrees, and names al-Bayhaqi and al-Nawawi as weakening it | not needed, left out |
+| al-Walid hears the Quran, 1/124-125 | no grade here, and he adds that two other routes stop at Ikrimah, «مرسلا». In his Talkhis, on al-Mustadrak 2/550, «على شرط البخاري» | nothing | al-Albani, Sahih al-Sira p. 159, «وهو كما قالا» |
+| Utbah hears Fussilat, 1/126-127 | no grade here. In his Talkhis, on a shorter form in al-Mustadrak 2/278, «صحيح» | a page number only | al-Hakim, same place. al-Albani tells it in Sahih al-Sira p. 159-162 with no verdict in his own words. Open |
+
+Zayd and the idol shows why one grade is not enough. On the short wording in al-Sira 1/73, with the touching of the idol only,
+al-Dhahabi says «حديث حسن». On the longer wording, which adds the slaughtered sheep and the meeting with Zayd ibn Amr, he
+says in Siyar 1/222 «في إسناده: محمد لا يحتج به، وفي بعضه نكارة بينة». The narrator is the same Muhammad ibn Amr. The
+editors' footnote there answers him: Muhammad is «حسن الحديث», al-Dhahabi agreed with al-Hakim in al-Mustadrak, and Ibn Hajar
+answers the objection in Fath al-Bari 7/142-145. It also passes on al-Busiri's words on the long wording, «رواه النسائي أيضا في
+الكبرى بسند رجاله ثقات». We record all of this and decide nothing, so the report waits.
+
+- First search al-Dhahabi's other volumes for the same report. He may grade it differently there.
+- Companions (Siyar volumes 1 to 3 of the print, our `v4` to `v6`): we already hold the footnotes, and they often grade. A search
+  for grading words and Sahih references finds them on 927 of the 1,692 pages with notes. Start there.
+- The sira and the caliphs (our `v1` to `v3`): we hold footnotes for 13 pages only, and the print's own footnotes
+  rarely grade. A search of the scan's rough text (al-Sira 1 and the caliphs, 829 pages) found
+  grading words on 13 pages, and it can miss some. Reading the whole scan for grades is not worth it.
+- When the footnote is silent, look first in Musnad Ahmad, the al-Risala edition (turath.io 25794). Its editors, led by Shu'ayb
+  al-Arna'ut, grade the reports in their footnotes. After it come al-Albani's Sahih al-Sira al-Nabawiyya (turath.io 592)
+  and Ibn Kathir's own words in al-Bidaya.
+- Name the right editor. The sira and caliphs volumes were edited by Bashshar Awwad Ma'ruf (1417/1996), not by the editors
+  of the companions' volumes. `source.json` names Husayn al-Asad for the whole book, which has to be corrected before an
+  editor's verdict is shown.
+
+Existing stories to bring under the rule when the data work resumes: `the-jinn-hear-the-quran` moves to the Sahih's
+wording. `al-walid-hears-the-quran` has both scholars above. `utbah-offers-and-hears-fussilat` still needs a second name:
+Ibn Kathir says its narrator al-Ajlah «ضُعِّفَ بعض الشيء» (Tafsir, ed. al-Salama, 7/162).
 
 ## Where reports differ
 
@@ -98,7 +156,8 @@ the website.
 ## Owner's answers (2026-11-22)
 
 1. «حسن» is enough when the source itself grades it so, for example al-Dhahabi's «إسناده حسن» or
-   al-Tirmidhi's «حسن صحيح». The card shows the grader's own words.
+   al-Tirmidhi's «حسن صحيح». The card shows the grader's own words. Since 2026-12-25 al-Dhahabi's own grade
+   also needs a second named scholar who agrees.
 2. A later scholar's verdict does not make a report teachable, not for now. The Sahihs and al-Dhahabi come first.
    Salman's long story waits.
 3. Long stories (the Ifk, Ka'b ibn Malik, Salamah at Dhu Qarad) are told whole. Their feed card shows one
