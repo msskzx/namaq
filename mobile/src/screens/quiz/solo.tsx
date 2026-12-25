@@ -76,7 +76,7 @@ export default function SoloSetup() {
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 14, paddingBottom: bottom }} keyboardShouldPersistTaps="handled">
         <PageHead art="solo" title="اختبار فردي" palette={palette} />
         {resumable && (
-          <Card palette={palette} outline={palette.accent} gap={10}>
+          <Card palette={palette} outline={palette.rule} gap={10}>
             <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>
               {`لديك اختبار لم تُنهه، وصلت فيه إلى السؤال ${num(resumable.current + 1)} من ${num(resumable.questions.length)}.`}
             </Text>
