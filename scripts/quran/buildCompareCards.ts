@@ -10,7 +10,7 @@ import { groupText } from '../../shared/quran/mutashabih/groupText';
 import { canonicalGroups } from '../../shared/quran/mutashabih/identity';
 import { categorizedGroups } from '../../shared/quran/mutashabih/categories';
 import { branchRules } from '../../shared/quran/branchRules';
-import { pieceInventory, reviewFilters } from '../../shared/quran/branchPieces';
+import { hiddenTreeIds, pieceInventory, reviewFilters } from '../../shared/quran/branchPieces';
 import { cardReader, type StoredCards } from '../../shared/quran/cardCodec';
 import { studyCorpus } from './studyCorpus';
 import { type Outputs, writeBuild } from '../build/manifest';
@@ -24,11 +24,13 @@ export function compareCardsOutputs(): Outputs {
   const words = new Map(corpus.ayat.map(a => [a.key, a.words]));
   const comparisons = canonicalGroups(categorizedGroups(groupText(groups, words)));
   const inventory = pieceInventory(corpus, () => comparisons, branchRules({}).droppedBranch);
-  const twins = twinRules(inventory(reviewFilters({}), null, true));
+  const trees = inventory(reviewFilters({}), null, true);
+  const twins = twinRules(trees);
+  const rules = branchRules(twins);
   const pairs = [...data.pairs, ...passage.pairs, ...within.pairs] as SimilarAyahPair[];
-  const { buildCompareCards, tanasubTrees } = cardBuilder(corpus, comparisons, pairs);
+  const { buildCompareCards, tanasubTrees } = cardBuilder(corpus, comparisons, pairs, hiddenTreeIds(trees, rules));
   const cards = buildCompareCards() as StoredCards;
-  const { decodeCards } = cardReader(branchRules(twins).droppedBranch);
+  const { decodeCards } = cardReader(rules.droppedBranch);
   const { storyCards } = storyBuilder(corpus, cards, decodeCards, () => compareVerdicts);
   const stories = storyCards(cards);
   return {

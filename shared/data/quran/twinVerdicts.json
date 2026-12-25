@@ -13,8 +13,8 @@
   },
   "cmp:00gtefh0r5avoh": {
    "pair": "23:26|23:39",
-   "keep": true,
-   "why": "Same refrain, word for word"
+   "keep": false,
+   "why": "A repeat: the two identical ayat are in the three-row card of my Lord, help me (with 29:30)."
   },
   "cmp:00la6xb0b6spbj": {
    "pair": "16:28|16:32",
@@ -30,7 +30,8 @@
   "cmp:00w0sqi08drgm0": {
    "pair": "3:10|3:116",
    "keep": true,
-   "why": "Same verdict: wealth and children avail nothing"
+   "why": "The same sentence that wealth and children will not help the deniers against God, in two places of one surah, ending differently: fuel of the Fire in one, companions of the Fire abiding forever in the other. A classic memorizer pair.",
+   "checked": true
   },
   "cmp:00xw7oj0gnfpt3": {
    "pair": "10:109|33:2",
@@ -195,13 +196,13 @@
   },
   "cmp:04ablrr1r6s245": {
    "pair": "6:15|39:13",
-   "keep": true,
-   "why": "Identical: say, I fear, if I disobey my Lord, the punishment of a great day."
+   "keep": false,
+   "why": "A repeat: the two identical ayat are in the three-row card of the same sentence (with 10:15)."
   },
   "cmp:04cd9aj0de7n0z": {
    "pair": "32:9|67:23",
-   "keep": true,
-   "why": "Same sentence: He gave you hearing, sight and hearts; little do you give thanks."
+   "keep": false,
+   "why": "A repeat: cmp:0gd2fhz0hywp77 sets both these ayat together with 23:78, which ends in the same words."
   },
   "cmp:04mmjfq0ed3a9i": {
    "pair": "39:15|42:45",
@@ -227,8 +228,8 @@
   },
   "cmp:04wzdd70qghka3": {
    "pair": "12:40|53:23",
-   "keep": true,
-   "why": "Same sentence: names you have named, you and your fathers, for which Allah sent down no authority."
+   "keep": false,
+   "why": "Both ayat are in the three-row card proposed under the 7:71 and 12:40 pair, which also holds Hud's use of the same clause."
   },
   "cmp:051109b0j0w9r7": {
    "pair": "3:73|5:54",
@@ -554,8 +555,8 @@
   },
   "cmp:0c6i73l0yrfv5r": {
    "pair": "30:45|34:4",
-   "keep": true,
-   "why": "Same statement: that He may reward those who believe and do righteous deeds."
+   "keep": false,
+   "why": "A repeat: the word tree tree:1uuqtdv179wxh1 sets these two ayat together with 10:4, where the same purpose of the resurrection, to reward those who believe and do good, also appears."
   },
   "cmp:0casohx0zb9m5h": {
    "pair": "2:116|10:68",
@@ -602,7 +603,8 @@
   "cmp:0d967g6147e7n0": {
    "pair": "3:22|3:56",
    "keep": true,
-   "why": "Same end: no helpers in this world and the hereafter"
+   "why": "The same closing that the deniers have no helpers in this world or the next, after their deeds are made void (3:22) and after they are punished severely (3:56). A memorizer pair in one surah with one lesson: nothing saves them in either life.",
+   "checked": true
   },
   "cmp:0d9j6wh1q9krhl": {
    "pair": "64:9|65:11",
@@ -643,8 +645,8 @@
   },
   "cmp:0e2z7ou1orebzg": {
    "pair": "5:85|9:89",
-   "keep": true,
-   "why": "Same reward: gardens beneath which rivers flow, abiding in them."
+   "keep": false,
+   "why": "The card rests on the generic reward formula of gardens with rivers beneath, abiding; the subjects differ."
   },
   "cmp:0e5gx3d0487w2h": {
    "pair": "20:10|27:7",
@@ -768,8 +770,8 @@
   },
   "cmp:0gpx2521neqpji": {
    "pair": "13:18|39:47",
-   "keep": true,
-   "why": "Same image: had they all that is on earth and as much again, they would ransom themselves with it."
+   "keep": false,
+   "why": "A repeat: both ayat are in the three-row card of the ransom of all that is on earth (with 5:36)."
   },
   "cmp:0gvlb710tb5f0j": {
    "pair": "4:131|4:170",
@@ -779,8 +781,9 @@
   },
   "cmp:0gyfaml17084nt": {
    "pair": "3:29|3:189",
-   "keep": true,
-   "why": "Allah's dominion over the heavens and earth and His power"
+   "keep": false,
+   "why": "Only the stock closing about God's power over all things is shared. One is about God knowing what is in hearts, the other about His dominion over the heavens and the earth; the rows run on into unrelated ayat.",
+   "ask": "owner: discuss"
   },
   "cmp:0h210sr1owtrjj": {
    "pair": "8:2|22:35",
@@ -832,8 +835,8 @@
   },
   "cmp:0icaqmp0ug0vml": {
    "pair": "6:11|30:42",
-   "keep": true,
-   "why": "Travel in the land and see how was the end."
+   "keep": false,
+   "why": "A repeat: both ayat are in the fuller card of the travel-in-the-land command (6:11, 27:69, 29:20, 30:42)."
   },
   "cmp:0iecote0karp8q": {
    "pair": "21:84|38:43",
@@ -914,8 +917,8 @@
   },
   "cmp:0ka6w5g0tmma64": {
    "pair": "4:61|5:104",
-   "keep": true,
-   "why": "Same sentence: when it is said to them, come to what Allah has revealed and to the Messenger …"
+   "keep": false,
+   "why": "A repeat: both ayat are in the three-row card of the same call (4:61, 5:104, 63:5), which shows how the hypocrites and the imitators of their fathers each refuse it."
   },
   "cmp:0kah4jf05rg0c9": {
    "pair": "41:8|84:25",
@@ -959,8 +962,8 @@
   },
   "cmp:0lcrrfa1myysam": {
    "pair": "6:10|21:41",
-   "keep": true,
-   "why": "Identical: messengers before you were mocked, and what they mocked encompassed them."
+   "keep": false,
+   "why": "The two identical ayat are already in the three-row card of the same opening (with 13:32), which also shows the third variant. The pair adds nothing beyond it."
   },
   "cmp:0ldv7jp0ioqv1d": {
    "pair": "27:87|39:68",
@@ -1162,8 +1165,8 @@
   },
   "cmp:0pa83wt111bhrr": {
    "pair": "16:125|68:7",
-   "keep": true,
-   "why": "Same sentence: your Lord knows best who strays from His way and who is guided."
+   "keep": false,
+   "why": "A repeat: both ayat are in the card of your Lord knows best who strays from His path."
   },
   "cmp:0pbdq0e0th3hlo": {
    "pair": "9:116|57:2",
@@ -1199,8 +1202,8 @@
   },
   "cmp:0pt0dmh0xujq4b": {
    "pair": "11:110|41:45",
-   "keep": true,
-   "why": "Same words: We gave Musa the Book, it was disputed; but for a prior word it would have been judged."
+   "keep": false,
+   "why": "A repeat: the two identical ayat are in the three-row card of the word that preceded from your Lord (with 10:19)."
   },
   "cmp:0q22ffu08at540": {
    "pair": "52:41|68:47",
@@ -1358,8 +1361,8 @@
   },
   "cmp:0trp1tt1kuoiud": {
    "pair": "11:96|40:23",
-   "keep": true,
-   "why": "The same ayah: We sent Musa with Our signs and a clear authority."
+   "keep": false,
+   "why": "A repeat: the two identical ayat are in the four-row card of the sending of Moses with Our signs."
   },
   "cmp:0txiyea0gir41y": {
    "pair": "10:55|28:13",
@@ -1374,8 +1377,8 @@
   },
   "cmp:0u77teq0oir2ss": {
    "pair": "18:31|22:23",
-   "keep": true,
-   "why": "Same reward description: gardens with rivers, bracelets of gold and silk garments.",
+   "keep": false,
+   "why": "A repeat: both ayat are in the three-row card of the bracelets of gold (with 35:33).",
    "view": "matrix"
   },
   "cmp:0udz98k19p3p1c": {
@@ -1386,8 +1389,8 @@
   },
   "cmp:0ufkljj0xt8hun": {
    "pair": "16:97|40:40",
-   "keep": true,
-   "why": "Same words: whoever does good, male or female, while a believer, is rewarded."
+   "keep": false,
+   "why": "A repeat: both ayat are in the three-row card of whoever does good, male or female, while a believer (with 4:124)."
   },
   "cmp:0uh1efm1wu855a": {
    "pair": "11:119|32:13",
@@ -1752,8 +1755,8 @@
   },
   "cmp:10m03wv19wtten": {
    "pair": "6:37|10:20",
-   "keep": true,
-   "why": "Same demand: why has a sign not been sent down to him from his Lord? Say …"
+   "keep": false,
+   "why": "A partial card of the demand for a sign from his Lord; both ayat belong in the fuller card proposed under the 6:37 and 13:27 pair."
   },
   "cmp:10ok48m07ac8xm": {
    "pair": "17:49|17:98",
@@ -1777,13 +1780,13 @@
   },
   "cmp:10zw3ry191giqw": {
    "pair": "28:62|28:74",
-   "keep": true,
-   "why": "Same refrain, word for word"
+   "keep": false,
+   "why": "A repeat: both rows are in cmp:1e64cdz0zcd0yj, which also shows the middle question in 28:65."
   },
   "cmp:11beqlj1k07uid": {
    "pair": "10:108|17:15",
-   "keep": true,
-   "why": "Same sentence: whoever is guided is guided for himself, whoever strays strays against himself."
+   "keep": false,
+   "why": "A repeat: both ayat are in the card of whoever is guided is guided for himself."
   },
   "cmp:11birtk1ykejf6": {
    "pair": "21:36|25:41",
@@ -1850,8 +1853,8 @@
   },
   "cmp:12dijhp1u6olx7": {
    "pair": "28:82|29:62",
-   "keep": true,
-   "why": "Same statement: Allah extends provision for whom He wills of His servants and restricts it."
+   "keep": false,
+   "why": "A repeat: both ayat are in cmp:1gj5etj1gbh6bl."
   },
   "cmp:12ep2ev1l3hcd7": {
    "pair": "2:116|30:26",
@@ -2007,13 +2010,13 @@
   },
   "cmp:14zhjgh1d264bl": {
    "pair": "7:54|10:3",
-   "keep": true,
-   "why": "Same sentence: your Lord is Allah who created the heavens and the earth in six days, then rose over the Throne."
+   "keep": false,
+   "why": "A repeat: both ayat are in the five-row card of the same phrase, where their different continuations are shown."
   },
   "cmp:154pflk1ksee0e": {
    "pair": "20:76|98:8",
-   "keep": true,
-   "why": "Same reward description: gardens of Eden beneath which rivers flow, abiding therein."
+   "keep": false,
+   "why": "A repeat: both ayat are in the large gardens card, which shows the gardens of Eden branch."
   },
   "cmp:15a5byp0eec5ov": {
    "pair": "9:39|11:57",
@@ -2088,8 +2091,8 @@
   },
   "cmp:16qlo010vw4twh": {
    "pair": "4:13|48:17",
-   "keep": true,
-   "why": "Same sentence: whoever obeys Allah and His Messenger, He admits him to gardens beneath which rivers flow."
+   "keep": false,
+   "why": "Both ayat are in the four-row card of the same conditional promise (4:13, 48:17, 64:9, 65:11), which shows this pair's difference beside the other two. The pair adds nothing."
   },
   "cmp:16rqqq214t9ycs": {
    "pair": "12:104|26:145",
@@ -2162,8 +2165,8 @@
   },
   "cmp:17sdt5r18q2xn7": {
    "pair": "5:85|20:76",
-   "keep": true,
-   "why": "Gardens under which rivers flow, abiding forever: that is the reward of ..."
+   "keep": false,
+   "why": "A repeat: both ayat are in the large gardens card, which shows the branch of that is the reward of the doers of good and of whoever purifies himself."
   },
   "cmp:17uc3r70x33vu9": {
    "pair": "2:281|3:161",
@@ -2255,8 +2258,8 @@
   },
   "cmp:19bipo80sh5y6y": {
    "pair": "30:50|42:9",
-   "keep": true,
-   "why": "Same statement: He gives life to the dead and He is able over all things."
+   "keep": false,
+   "why": "They share only the closing that He gives life to the dead and has power over all things. One is about rain reviving the earth, the other about God as the only protector. Different subjects and a common closing."
   },
   "cmp:19ebeij1v280fp": {
    "pair": "21:16|38:27",
@@ -2358,8 +2361,8 @@
   },
   "cmp:1b3ve4w0benx96": {
    "pair": "22:23|35:33",
-   "keep": true,
-   "why": "Same reward description, word for word: bracelets of gold and pearl, garments of silk."
+   "keep": false,
+   "why": "A repeat: both ayat are in the three-row card of the bracelets of gold (with 18:31)."
   },
   "cmp:1b41cwj0prq6lj": {
    "pair": "19:37|43:65",
@@ -2374,8 +2377,8 @@
   },
   "cmp:1bap2ip195qyib": {
    "pair": "4:124|40:40",
-   "keep": true,
-   "why": "Whoever does righteous deeds, male or female, while a believer: they enter Paradise."
+   "keep": false,
+   "why": "A repeat: both ayat are in the three-row card of the same promise (4:124, 16:97, 40:40), which shows this pair's difference beside the third."
   },
   "cmp:1beuo071gz8pv5": {
    "pair": "18:6|26:3",
@@ -2558,8 +2561,8 @@
   },
   "cmp:1fbk4b00sdtb64": {
    "pair": "5:8|59:18",
-   "keep": true,
-   "why": "O you who believe, fear Allah; Allah is Aware of what you do."
+   "keep": false,
+   "why": "Only the stock closing, fear God, God is aware of what you do, is shared. One ayah commands justice even toward enemies, the other to look at what one has sent ahead for tomorrow; different subjects."
   },
   "cmp:1fcdrok011rkt6": {
    "pair": "6:37|13:27",
@@ -2599,8 +2602,8 @@
   },
   "cmp:1gucjp91vjww5x": {
    "pair": "15:11|36:30",
-   "keep": true,
-   "why": "Same sentence: no messenger came to them but they mocked him."
+   "keep": false,
+   "why": "A repeat: both ayat are in the seven-row card of no messenger or sign comes to them but they mock or turn away."
   },
   "cmp:1gw66nk1gr9zoe": {
    "pair": "2:38|20:123",
@@ -2678,8 +2681,8 @@
   },
   "cmp:1hxit0f16mqqa1": {
    "pair": "9:70|30:9",
-   "keep": true,
-   "why": "Same warning: their messengers came with clear proofs; Allah did not wrong them, they wronged themselves.",
+   "keep": false,
+   "why": "A repeat: both ayat are in the three-row card of the same closing (with 29:40).",
    "view": "matrix"
   },
   "cmp:1hyrihe192fa5c": {
@@ -2773,8 +2776,8 @@
   },
   "cmp:1jz5rii0r7cqfe": {
    "pair": "4:122|22:23",
-   "keep": true,
-   "why": "Believers admitted into gardens under which rivers flow."
+   "keep": false,
+   "why": "The card rests on the generic reward formula of gardens with rivers beneath, abiding; the ayat have different subjects and endings, so it teaches little beyond the formula."
   },
   "cmp:1k2clo70bxi1c5": {
    "pair": "7:188|10:49",
@@ -2805,20 +2808,20 @@
   },
   "cmp:1kgs4fh13ep53f": {
    "pair": "7:71|53:23",
-   "keep": true,
-   "why": "Same words: names you have named, you and your fathers, for which Allah sent down no authority.",
+   "keep": false,
+   "why": "A partial card of the names-you-named clause; both ayat belong in the three-row card proposed under the 7:71 and 12:40 pair.",
    "view": "matrix"
   },
   "cmp:1kkvb6i0d0h726": {
    "pair": "61:12|66:8",
-   "keep": true,
-   "why": "Same promise in the same order: sins removed, then 'and admit you to gardens'.",
+   "keep": false,
+   "why": "Only the reward formula of forgiven sins and gardens beneath which rivers flow is shared. Different settings; per the owner's rulings this generic formula leans drop.",
    "view": "matrix"
   },
   "cmp:1kohibl0comb3r": {
    "pair": "15:85|46:3",
-   "keep": true,
-   "why": "Same sentence: We created the heavens and the earth and what is between them only in truth."
+   "keep": false,
+   "why": "A repeat: both ayat are in the two three-row cards of the same sentence."
   },
   "cmp:1kpbreg10yeaqm": {
    "pair": "7:8|23:102",
@@ -3000,8 +3003,8 @@
   },
   "cmp:1o7i7071i4huy7": {
    "pair": "27:3|31:4",
-   "keep": true,
-   "why": "Same words: those who establish prayer, give zakat and are certain of the Hereafter."
+   "keep": false,
+   "why": "A repeat: both ayat sit inside cmp:01im3jr0g3y2ab, which already shows this description of the believers in full."
   },
   "cmp:1o9738b1uskb1j": {
    "pair": "10:31|30:19",
@@ -3200,8 +3203,8 @@
   },
   "cmp:1rboc9n0wy3uor": {
    "pair": "16:43|21:7",
-   "keep": true,
-   "why": "Near-identical: We sent only men before you; ask the people of the reminder."
+   "keep": false,
+   "why": "A repeat: both ayat are in the three-row card of We sent before you only men (with 12:109)."
   },
   "cmp:1ri9x5f0zxfeth": {
    "pair": "39:72|40:76",
@@ -3232,8 +3235,8 @@
   },
   "cmp:1rz0c4s096i7l6": {
    "pair": "10:55|24:64",
-   "keep": true,
-   "why": "Same statement: indeed to Allah belongs what is in the heavens and the earth, and He knows."
+   "keep": false,
+   "why": "A repeat: both ayat are in the three-row card of the same opening (with 10:66) and in the card with 4:170."
   },
   "cmp:1rzuzqq1ji11t4": {
    "pair": "3:129|48:14",
@@ -3243,8 +3246,8 @@
   },
   "cmp:1s09e370tblb9d": {
    "pair": "4:13|5:85",
-   "keep": true,
-   "why": "Same reward: gardens beneath which rivers flow, abiding in them; that is …"
+   "keep": false,
+   "why": "A repeat: both ayat are already in the large gardens card and its branches, where their different tails are shown. The pair adds nothing."
   },
   "cmp:1saekjm0uw4ffw": {
    "pair": "24:10|24:20",
@@ -3284,8 +3287,8 @@
   },
   "cmp:1t2fmsb0el1yd5": {
    "pair": "4:57|22:23",
-   "keep": true,
-   "why": "Believers admitted into gardens under which rivers flow."
+   "keep": false,
+   "why": "The card rests on the generic reward formula of gardens with rivers beneath, abiding; the ayat have different subjects and endings, so it teaches little beyond the formula."
   },
   "cmp:1tbyhh10i64osb": {
    "pair": "2:77|16:23",
@@ -4083,7 +4086,8 @@
   "tree:0etjcr21eeeofy": {
    "pair": "3:32|3:132",
    "keep": true,
-   "why": "Same command: obey Allah and the Messenger"
+   "why": "Obey God and the Messenger: if they turn away God does not love the disbelievers (3:32), and that you may receive mercy (3:132). Same command in one surah, a memorizer pair.",
+   "checked": true
   },
   "tree:0eu7i5p1yj8emf": {
    "pair": "26:152|27:48",
@@ -4443,7 +4447,8 @@
   "tree:0n5xpjj108kixf": {
    "pair": "3:40|3:47",
    "keep": true,
-   "why": "Same question «رب أنى يكون لي» and answer «كذلك الله»: Zakariyya and Maryam",
+   "why": "The same question and answer for Zakariyya and Maryam: yaf'alu set against yakhluqu.",
+   "checked": true,
    "view": "matrix"
   },
   "tree:0n8ahur1ox7sz3": {
@@ -5909,8 +5914,8 @@
   },
   "tree:1lub0f904nnr5v": {
    "pair": "30:26|55:29",
-   "keep": true,
-   "why": "Same point: everyone in the heavens and the earth depends on Him."
+   "keep": false,
+   "why": "The last shared word is a different word in each: all are obedient to Him in 30:26, every day He is at work in 55:29. Beyond that only the common phrase of those in the heavens and earth is shared."
   },
   "tree:1m1dfwj17ys14x": {
    "pair": "18:10|18:16",

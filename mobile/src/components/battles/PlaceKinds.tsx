@@ -19,9 +19,9 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 const KIND_ICON = { battles: FEATURE_ICON.battles, ayat: FEATURE_ICON.mushaf, people: FEATURE_ICON.person } as const;
 const KINDS = Object.keys(MAP_KINDS) as MapKind[];
 
-export const choiceName = (choice: MapChoice) => (choice === 'all' ? 'كل المواضع' : MAP_KINDS[choice]);
+export const choiceName = (choice: MapChoice | undefined) => (!choice ? 'الخريطة' : choice === 'all' ? 'كل المواضع' : MAP_KINDS[choice]);
 
-export function KindRow({ picked, onPick, inset, palette }: { picked: MapChoice; onPick: (choice: MapChoice) => void; inset: number; palette: Palette }) {
+export function KindRow({ picked, onPick, inset, palette }: { picked: MapChoice | undefined; onPick: (choice: MapChoice) => void; inset: number; palette: Palette }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" accessibilityRole="radiogroup" accessibilityLabel="ما يظهر على الخريطة"
       style={{ flexGrow: 0, marginHorizontal: -inset }} contentContainerStyle={{ gap: 8, paddingHorizontal: inset }}>
@@ -31,7 +31,7 @@ export function KindRow({ picked, onPick, inset, palette }: { picked: MapChoice;
   );
 }
 
-const kindsLine = (place: KnownPlace) => place.kinds.map(kind => MAP_KINDS[kind]).join(' · ');
+export const kindsLine = (place: KnownPlace) => place.kinds.map(kind => MAP_KINDS[kind]).join(' · ');
 
 export function PlaceCard({ place, height, peeks, palette }: { place: KnownPlace; height?: number; peeks: boolean; palette: Palette }) {
   const quote = placeQuote(place.refs);

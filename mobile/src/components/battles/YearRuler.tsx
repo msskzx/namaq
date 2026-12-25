@@ -48,7 +48,7 @@ const label = (text: string, picked: boolean, palette: Palette) => (
   <Text numberOfLines={1} style={{ color: picked ? palette.ink : palette.muted, fontSize: picked ? 16 : 13, fontWeight: picked ? '700' : '400', textAlign: 'center' }}>{text}</Text>
 );
 
-export default function YearRuler<S extends RulerStop>({ marks, picked, onPick, titled = false, palette }: { marks: RulerMark<S>[]; picked: S; onPick: (stop: S) => void; titled?: boolean; palette: Palette }) {
+export default function YearRuler<S extends RulerStop>({ marks, picked, onPick, titled = false, palette }: { marks: RulerMark<S>[]; picked: S | undefined; onPick: (stop: S) => void; titled?: boolean; palette: Palette }) {
   const at = marks.findIndex(mark => 'stop' in mark && mark.stop === picked);
   const keep = at < 0 ? undefined : { from: marks.slice(0, at).reduce((sum, mark) => sum + widthOf(mark), 0), width: widthOf(marks[at]) };
   return (
