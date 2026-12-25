@@ -252,3 +252,21 @@ test.describe('quick presses', () => {
     await expect(page).toHaveURL(from);
   });
 });
+
+// Review of #2009, 2026-12-25: the step at the end of a long page opened the next one with the top bar still hidden, so no «رجوع».
+for (const [route, next] of [
+  ['/hadith-sahih?book=muslim&n=868', 'صحيح مسلم ٨٦٩'],
+  ['/hadith-forty?n=2', 'الحديث الثالث'],
+]) {
+  test(`the step at the end of ${route} opens the next page with «رجوع» on it`, async ({ page }) => {
+    await open(page, route);
+    const back = page.getByRole('button', { name: 'رجوع', exact: true }).filter({ visible: true });
+    await expect(back).toBeInViewport();
+    const step = page.getByRole('button', { name: next, exact: true });
+    await step.scrollIntoViewIfNeeded();
+    await expect(back).not.toBeInViewport();
+    await step.click();
+    await expect(page.getByRole('heading', { name: next, exact: true })).toBeInViewport();
+    await expect(back).toBeInViewport();
+  });
+}
