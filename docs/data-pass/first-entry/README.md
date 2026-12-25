@@ -9,6 +9,7 @@ This is a test of the reading method on one whole entry, from the first word to 
 - `a/reading.txt` and `b/reading.txt` are the two readings, made apart from each other.
 - `settled-facts.txt` has the facts after the two readings were compared.
 - `matches.md` ties the names and places to our records.
+- `list-answers.txt` has the answers from comparing the entry with the free lists, as [the guide](../README.md) explains.
 
 ## Time
 

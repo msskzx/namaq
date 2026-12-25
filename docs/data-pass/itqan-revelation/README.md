@@ -34,6 +34,8 @@ I compared the result with the Tafsir Center's notes on each surah (`quran.db`, 
 
 I also listed every stretch of 14 words or more that no fact quotes, and read the list. They are chains, the openings of reports, and surah names inside the long lists, whose facts are recorded.
 
+On 24 December 2026 a script compared the facts with that list and with Quranpedia's reports. The answers are in `list-answers.txt`, and the numbers are in [the guide](../README.md). It found nothing we had missed.
+
 ## Settling still needs its own check
 
 One worker compared and settled the readings. The review on the pull request found two ayah numbers in 136 that both readers had right and the settling wrote over, and one lost disagreement (134 and 135). All are fixed. The settling script should refuse a subject that neither reader wrote.
