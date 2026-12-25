@@ -34,12 +34,12 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `CaliphScene` | رجوع | [المشاهد](scenes.md) | [components/CaliphScene.tsx:111](../../mobile/src/components/CaliphScene.tsx#L111) |
-| `DarkSea` | رجوع | [المشاهد](scenes.md) | [components/DarkSea.tsx:237](../../mobile/src/components/DarkSea.tsx#L237) |
-| `DrawnScene` | رجوع | [المشاهد](scenes.md) | [components/DrawnScene.tsx:166](../../mobile/src/components/DrawnScene.tsx#L166) |
+| `DarkSea` | رجوع | [المشاهد](scenes.md) | [components/DarkSea.tsx:240](../../mobile/src/components/DarkSea.tsx#L240) |
+| `DrawnScene` | رجوع | [المشاهد](scenes.md) | [components/DrawnScene.tsx:169](../../mobile/src/components/DrawnScene.tsx#L169) |
 | `RahmanScene` | رجوع | [المشاهد](scenes.md) | [components/RahmanScene.tsx:189](../../mobile/src/components/RahmanScene.tsx#L189) |
 | `UmarScene` | رجوع | [المشاهد](scenes.md) | [components/UmarScene.tsx:304](../../mobile/src/components/UmarScene.tsx#L304) |
 | `ProphetScenes` | إغلاق | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetScenes.tsx:75](../../mobile/src/components/prophets/ProphetScenes.tsx#L75) |
-| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
+| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `SceneWay` | (hadith) | [حديث الصحيح](hadith-sahih.md) | [components/scenes/SceneWay.tsx:20](../../mobile/src/components/scenes/SceneWay.tsx#L20) |
 |  | (hadith) | [حديث الأربعين](hadith-forty.md) | [components/scenes/SceneWay.tsx:20](../../mobile/src/components/scenes/SceneWay.tsx#L20) |
 |  | افتح صفحة ‹› ‹› | [صفحة الآية](ayah.md) | [components/scenes/SceneWay.tsx:24](../../mobile/src/components/scenes/SceneWay.tsx#L24) |

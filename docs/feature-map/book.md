@@ -30,8 +30,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:155](../../mobile/src/screens/book.tsx#L155) |
-| `BookPageView` | افتح صفحة ‹› | [الترجمة](person.md) | [screens/book.tsx:295](../../mobile/src/screens/book.tsx#L295) |
+| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:156](../../mobile/src/screens/book.tsx#L156) |
+| `BookPageView` | افتح صفحة ‹› | [الترجمة](person.md) | [screens/book.tsx:298](../../mobile/src/screens/book.tsx#L298) |
 
 ## Sheets
 

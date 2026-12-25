@@ -7,6 +7,7 @@ import IconButton from '@/ui/IconButton';
 import MoreMenu from '@/ui/MoreMenu';
 import SaveButton, { useSave, type Saves } from '@/ui/SaveButton';
 import { Text } from '@/ui/Text';
+import { useCopied } from '@/ui/copySlot';
 import { RowSlot, type Slot } from '@/ui/cardContext';
 import { SourceSlotContext } from '@/ui/sourceSlot';
 import type { Source } from '@/ui/sourceSlot';
@@ -41,28 +42,40 @@ export function CardPicture({ head, sources, width, palette, pad = 0, gap, bleed
   );
 }
 
-export function PictureRefs({ sources, palette }: { sources: Source[]; palette: Palette }) {
+const bookOf = (line: string) => line.split(' · ')[0];
+const unnamed = (place: string, book: string) => (place.startsWith(`${book}، `) ? place.slice(book.length + 2)
+  : /^ [٠-٩]/.test(place.slice(book.length)) && place.startsWith(book) ? `رقم${place.slice(book.length)}`
+  : /^[٠-٩، ]+$/.test(place) ? `ص ${place}` : place);
+const lineOf = (book: Source) => [book.line, ...(book.places ?? []).map(place => unnamed(place, bookOf(book.line)))].join('، ');
+
+function citedBooks(sources: Source[]): Source[] {
   const merged = mergeSources(sources);
-  const bookOf = (line: string) => line.split(' · ')[0];
-  const unnamed = (place: string, book: string) => (place.startsWith(`${book}، `) ? place.slice(book.length + 2)
-    : /^ [٠-٩]/.test(place.slice(book.length)) && place.startsWith(book) ? `رقم${place.slice(book.length)}`
-    : /^[٠-٩، ]+$/.test(place) ? `ص ${place}` : place);
-  const printing = (edition: string, book: string) => unnamed(edition, book).split(/\. (?=النص|الفقرة|المادة)|؛ (?=من نسخة)/)[0];
   const placed = new Set(merged.filter(book => book.places?.length).map(book => bookOf(book.line)));
   const dropped = merged.filter(book => !book.places?.length && placed.has(bookOf(book.line)));
-  const books = merged.filter(book => !dropped.includes(book)).map(book => {
+  return merged.filter(book => !dropped.includes(book)).map(book => {
     const more = dropped.filter(other => bookOf(other.line) === bookOf(book.line)).flatMap(other => other.editions ?? []);
     return more.length ? { ...book, editions: [...new Set([...(book.editions ?? []), ...more])] } : book;
   });
+}
+
+export function CopyRefs({ sources }: { sources: Source[] }) {
+  useCopied(() => ({ kind: 'refs', lines: citedBooks(sources).map(lineOf) }));
+  return null;
+}
+
+export function PictureRefs({ sources, palette }: { sources: Source[]; palette: Palette }) {
+  const books = citedBooks(sources);
+  const printing = (edition: string, book: string) => unnamed(edition, book).split(/\. (?=النص|الفقرة|المادة)|؛ (?=من نسخة)/)[0];
   if (!books.length) return null;
   return (
     <View style={{ gap: 6, paddingHorizontal: 8 }}>
+      <CopyRefs sources={sources} />
       {books.map(book => (
         <View key={book.line} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
           <BookMarked size={14} color={palette.muted} style={{ marginTop: 3 }} />
           <View style={{ flex: 1, gap: 1 }}>
             <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 21, textAlign: 'right' }}>
-              {[book.line, ...(book.places ?? []).map(place => unnamed(place, bookOf(book.line)))].join('، ')}
+              {lineOf(book)}
             </Text>
             {[...new Set((book.editions ?? []).map(edition => printing(edition, bookOf(book.line))))].map(edition => (
               <Text key={edition} style={{ color: palette.muted, fontSize: 11, lineHeight: 18, textAlign: 'right' }}>{edition}</Text>

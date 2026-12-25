@@ -6,7 +6,8 @@ import Animated from 'react-native-reanimated';
 import { useSwitchIn } from '@/ui/switchIn';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bookmark, BookOpenText, List, Search, Send } from 'lucide-react-native';
+import * as Clipboard from 'expo-clipboard';
+import { Bookmark, BookOpenText, Copy, List, Search, Send } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
 import { entryLabel, entryOfAyah, opensPassage, pageOfPrinted, pageOfSpot, paragraphWords, paragraphsOf, passageLabel, searchBook, spotOnPage, type BookEntry, type BookPage, type ReaderBookId, type Spot } from '@shared/bookReader';
 import { isReaderBook, pageName } from '@shared/readerBooks';
@@ -172,6 +173,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
     return text.slice(spot.at, end < 0 ? text.length : end).trim();
   };
   const where = (spot: Spot) => { const p = pages[pageOfSpot(pages, spot)]; return { part: p.part, page: p.page }; };
+  const citedParagraph = (spot: Spot) => `${paragraphText(spot)}\n\n${bookOf(id).title}، ${pageName(id, where(spot).part, where(spot).page)}`;
   const height = size ? size.height - insets.top : 0;
   const shownPages = spread ? [spreadStart(page), spreadStart(page) + 1].filter(at => at < pages.length) : [page];
   const pagerHeight = Math.max(height, ...shownPages.map(at => heights[at + 1] ?? 0));
@@ -234,8 +236,9 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
             onPress={() => { toggleSavedParagraph({ book: id, ...spot, ...where(spot), text: paragraphText(spot).slice(0, 160) }); setActions(null); setLit(null); }} />
           {entries[spot.entry].surah > 0 && <ActButton Icon={BookOpenText} label="افتح الآية في المصحف" name="المصحف" palette={palette}
             onPress={() => { const { surah, from } = entries[spot.entry]; setActions(null); openAyah(surah, from || 1); }} />}
+          <ActButton Icon={Copy} label="انسخ الفقرة" name="انسخ" palette={palette} onPress={() => { const text = citedParagraph(spot); setActions(null); void Clipboard.setStringAsync(text); }} />
           <ActButton Icon={Send} label="شارك" name="شارك" palette={palette}
-            onPress={() => { const text = paragraphText(spot); setActions(null); void Share.share({ message: `${text}\n\n${bookOf(id).title}، ${pageName(id, where(spot).part, where(spot).page)}` }); }} />
+            onPress={() => { const message = citedParagraph(spot); setActions(null); void Share.share({ message }); }} />
         </FloatingMenu>
       )}
       <BookSheet open={sheet} onTab={setSheet} onClose={() => setSheet(null)} id={id} entries={entries} pages={pages} page={page} palette={palette}

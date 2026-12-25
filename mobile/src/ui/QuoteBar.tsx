@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import EdgeBar from '@/ui/EdgeBar';
 import OpenPart from '@/ui/OpenPart';
 import { Text } from '@/ui/Text';
+import { CopyWords } from '@/ui/copySlot';
 import { washOf, type Palette } from '@/lib/theme';
 import type { Sayer } from '@shared/tarajim';
 
@@ -21,9 +22,12 @@ export default function QuoteBar({ pieces = [], by, isnad, tone, palette, size =
       : piece.mark ? <Text key={i} style={{ backgroundColor: washOf(palette, 'accentStrong') }}>{piece.text}</Text> : piece.text))}
     {quoted ? <Text style={{ color: tone ?? palette.ink }}> »</Text> : null}
   </Text>;
+  const said = pieces.map(piece => piece.text).join('');
   const tappable = (part: ReactNode) => (open ? <OpenPart {...open}>{part}</OpenPart> : part);
   const body = <>
     {by ? <Text style={{ color: tone ?? palette.muted, fontSize: 14, textAlign: 'right' }}>{by}</Text> : null}
+    {isnad ? <CopyWords>{isnad}</CopyWords> : null}
+    {children ? null : <CopyWords>{quoted ? `«${said}»` : said}</CopyWords>}
     {isnad ? (
       <Fold long={isnad.length > FOLD_OVER} palette={palette}>
         {lines => tappable(<Text numberOfLines={lines} style={{ color: palette.muted, fontSize: 15, lineHeight: 27, textAlign: 'right' }}>{isnad}</Text>)}
