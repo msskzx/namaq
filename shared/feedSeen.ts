@@ -1,3 +1,4 @@
+import { shuffled } from './feedPlan';
 import { keyStore } from './storage';
 
 export type Seen = Record<string, number>;
@@ -97,6 +98,28 @@ export function freshPicks<T>(pick: (offset: number) => T | undefined, idOf: (it
   }
   old.sort((a, b) => seen[idOf(a)] - seen[idOf(b)]);
   return [...keep, ...[...liked, ...fresh, ...old].slice(0, need)];
+}
+
+export function partsInTurn<T>(parts: readonly (readonly T[])[], idOf: (item: T) => string, seen: Seen, { mix, since = visitStart() }: { mix?: number; since?: number } = {}): T[] {
+  const old: T[] = [];
+  const turn = parts.map(part => {
+    const fresh: T[] = [];
+    let last = -1;
+    for (const item of part) {
+      const when = seen[idOf(item)];
+      if (when === undefined || when >= since) fresh.push(item);
+      else {
+        old.push(item);
+        last = Math.max(last, when);
+      }
+    }
+    return { last, fresh };
+  });
+  const order = (mix === undefined ? turn : shuffled(turn, mix)).sort((a, b) => a.last - b.last);
+  const longest = order.reduce((most, { fresh }) => Math.max(most, fresh.length), 0);
+  const list: T[] = [];
+  for (let i = 0; i < longest; i++) for (const { fresh } of order) if (i < fresh.length) list.push(fresh[i]);
+  return list.concat(old);
 }
 
 export type Picks<T> = { reset?: readonly unknown[]; list: T[] };

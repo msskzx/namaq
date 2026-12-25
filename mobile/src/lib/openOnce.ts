@@ -16,7 +16,7 @@ export const askedNow = () => ({ asked: String(Date.now()) });
 
 function pageOf(href: Href) {
   if (typeof href === 'string') return href;
-  const { seed: _seed, asked: _asked, ...params } = (href.params ?? {}) as Record<string, unknown>;
+  const { seed: _seed, asked: _asked, cover: _cover, ...params } = (href.params ?? {}) as Record<string, unknown>;
   return JSON.stringify([href.pathname, params]);
 }
 

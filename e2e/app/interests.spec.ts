@@ -59,10 +59,10 @@ test.describe('with balagha and the sira picked', () => {
     await open(page, '/');
     await page.getByRole('radio', { name: 'البلاغة', exact: true }).click();
     await expect(page.getByRole('radio', { name: 'البلاغة', exact: true })).toBeChecked();
-    await expect(page.getByRole('heading', { name: 'جزء اليوم', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^اقرأ .*، جزء اليوم$/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'احفظ البطاقة' }).first()).toBeAttached();
     await page.getByRole('radio', { name: 'لك', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'جزء اليوم', exact: true })).toBeAttached();
+    await expect(page.getByRole('button', { name: /^اقرأ .*، جزء اليوم$/ })).toBeAttached();
   });
 
   test('the buttons under a card save it and take an interest out, with undo', async ({ page }) => {

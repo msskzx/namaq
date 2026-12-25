@@ -1,6 +1,6 @@
 import { memo, useCallback, useRef, useState } from 'react';
 import { FlatList, ScrollView, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { List, Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
@@ -12,6 +12,8 @@ import { GALAXY_PAPERS } from '@shared/scenes/galaxy';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { tafsirSadiPage } from '@shared/quran/tafsirSadi';
 import { MUSHAF_BOOK, type QuizSource } from '@shared/quiz/sources';
+import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
+import SceneCover from './scenes/SceneCover';
 import SceneWay from './scenes/SceneWay';
 import { rahmanBlockLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
@@ -25,7 +27,7 @@ import LoadingDots from '@/ui/LoadingDots';
 import Sheet from '@/ui/Sheet';
 import { ThreadList, ThreadRow } from '@/ui/ThreadList';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
-import { goTo, openScene } from '@/lib/ways';
+import { openScene } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
 import { ForcePalette, PAGE_GUTTER, RAHMAN_PAPER, type Palette } from '@/lib/theme';
 import { BLOCK_GAP, BLOCK_W, hadithRef, PAGE_H, PAGE_ROOM, PAGE_W, rahmanAyat, RahmanBlockView, RahmanPage, ScaledPage } from './scenes/RahmanPage';
@@ -155,6 +157,7 @@ export default function RahmanScene() {
     if (!pictures.length) return;
     shareCard({ content: () => null, paged: () => ({ head: null, blocks: [], pictures, ratio: PAGE_H / PAGE_W }) });
   };
+  const leave = useSceneLeave(!!pages);
   return (
     <ForcePalette value={RAHMAN_PAPER}>
       <View testID={pages?.some(page => page.fit < 1) ? 'rahman-shrunk' : 'rahman-fits'} style={{ flex: 1, backgroundColor: RAHMAN_PAPER.paper }}>
@@ -186,7 +189,7 @@ export default function RahmanScene() {
         )}
         {bars || !pages ? (
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
+            <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />
             <View style={{ flex: 1 }} />
             {here ? <SceneWay links={here.blocks.flatMap(i => rahmanBlockLinks(SECTIONS()[here.section].blocks[i]))} /> : null}
             <IconButton name="الفهرس" Icon={List} label={`فهرس مشهد ${RAHMAN_NAME}`} onPress={() => setContents(true)} disabled={!pages} />
@@ -221,9 +224,10 @@ export function RahmanCard({ palette, width, onPress, bleed = false }: { palette
       </View>
     </ForcePalette>
   );
+  const shown = <SceneCover id={RAHMAN_KEY} width={width} opens={!!onPress} picture={{ drawing: cover, ground: RAHMAN_PAPER.paper }}>{cover}</SceneCover>;
   const body = (
     <View style={{ gap: 10 }}>
-      {bleed ? (inside ? cover : <Card palette={palette} pad={0} clip bleed>{cover}</Card>) : <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip>{cover}</Card></View>}
+      {bleed ? (inside ? shown : <Card palette={palette} pad={0} clip bleed>{shown}</Card>) : <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip>{shown}</Card></View>}
       {teaser ? (
         <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
           «<Preserved passage={teaser} quran={palette.quote} selectable={false} />»

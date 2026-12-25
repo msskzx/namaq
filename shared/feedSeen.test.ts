@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { continueAfter, markFeedSeen, markShown, readFeedSeen, readOpened, readShown, hasSavedCard, savedOfSlot, backToVisit, freshPicks, growPicks, growingPicks, isFresh, leftVisit, newVisit, visitStart } from './feedSeen';
+import { continueAfter, markFeedSeen, markShown, readFeedSeen, readOpened, readShown, hasSavedCard, savedOfSlot, backToVisit, freshPicks, growPicks, growingPicks, isFresh, leftVisit, newVisit, partsInTurn, visitStart } from './feedSeen';
 
 describe('feed seen', () => {
   const items = ['a', 'b', 'c', 'd', 'e'];
@@ -102,6 +102,30 @@ describe('what the feed remembers', () => {
       return first;
     };
     expect([10, 20, 30, 40, 50, 60].map(firstOf)).toEqual(['a', 'b', 'c', 'a', 'b', 'c']);
+  });
+
+  it('brings a hadith of every book of a Sahih before a second one of any, and nothing twice until all have been seen', () => {
+    const books = [['a1', 'a2', 'a3', 'a4', 'a5'], ['b1'], ['c1', 'c2']];
+    const id = (item: string) => item;
+    const shown: string[] = [];
+    for (let visit = 1; visit <= books.flat().length; visit++) {
+      newVisit(visit * 10);
+      const pick = () => partsInTurn(books, id, readFeedSeen(), { mix: visit })[0];
+      const first = pick();
+      markFeedSeen([first], visit * 10);
+      expect(pick()).toBe(first);
+      shown.push(first);
+    }
+    expect(new Set(shown.slice(0, books.length).map(item => item[0])).size).toBe(books.length);
+    expect([...shown].sort()).toEqual(books.flat().sort());
+  });
+
+  it('mixes the books that waited equally by the day, so neighbours in a Sahih do not follow each other', () => {
+    const books = Array.from({ length: 97 }, (_, at) => [at]);
+    const days = Array.from({ length: 30 }, (_, day) => partsInTurn(books, String, {}, { mix: 20000 + day }).slice(0, 4));
+    const neighbours = days.filter(cards => cards.some((book, i) => i > 0 && Math.abs(book - cards[i - 1]) === 1));
+    expect(new Set(days.map(cards => cards[0])).size).toBeGreaterThan(1);
+    expect(neighbours.length).toBeLessThan(days.length / 3);
   });
 
   it('keeps when each kind was last shown', () => {

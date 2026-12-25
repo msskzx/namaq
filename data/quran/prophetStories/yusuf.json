@@ -89,7 +89,10 @@
         }
       ],
       "others": [],
-      "picture": null
+      "picture": {
+        "words": "على قميصه بدم كذب",
+        "draws": "a shirt lying flat on the ground with blood on it. It is whole, not torn. Its cut, the ground and the light are imagination"
+      }
     },
     {
       "ayah": {
@@ -210,7 +213,10 @@
         }
       ],
       "others": [],
-      "picture": null
+      "picture": {
+        "words": "السجن",
+        "draws": "the door of a prison, small, barred and shut, in a wall of great stones. The wall, the paved court and the light are imagination"
+      }
     },
     {
       "ayah": {
@@ -294,7 +300,10 @@
         }
       ],
       "others": [],
-      "picture": null
+      "picture": {
+        "words": "أن لا يخرج",
+        "draws": "the prison door open, with daylight on the floor and nobody going out. The room, the land outside and the light are imagination"
+      }
     },
     {
       "ayah": {
@@ -445,7 +454,10 @@
         }
       ],
       "others": [],
-      "picture": null
+      "picture": {
+        "words": "ألقاه على وجهه فارتد بصيرا",
+        "draws": "the shirt folded on the sill of a window open on a bright green land. The window, the land and the light are imagination"
+      }
     },
     {
       "ayah": {
@@ -469,7 +481,10 @@
         }
       ],
       "others": [],
-      "picture": null
+      "picture": {
+        "words": "العرش",
+        "draws": "a high throne, empty, at the top of its steps. Its shape, the hall and the light are imagination. Nobody is drawn, and nothing is drawn bowing"
+      }
     },
     {
       "ayah": {
@@ -499,7 +514,10 @@
         }
       ],
       "others": [],
-      "picture": null
+      "picture": {
+        "words": "فاطر السماوات والأرض",
+        "draws": "the wide sky over the earth at the end of the day, with a river going out to the horizon. The river, the hills and the hour are imagination"
+      }
     }
   ],
   "places": [
