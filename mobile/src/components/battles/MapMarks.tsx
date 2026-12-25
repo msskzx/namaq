@@ -16,6 +16,7 @@ import { KindIcon } from './KindIcon';
 
 const NEAR = 7;
 const FOUND_RING = 19;
+const NAMED_FROM = 1.5;
 const LABEL_SLACK = 0.25;
 const EDGE_ROOM = 4;
 
@@ -45,11 +46,13 @@ export function useNearCities(places: readonly MapPlace[]) {
   }, [places]);
 }
 
-export function placeMarks({ places, cities, world, view, width, height, room }: {
-  places: readonly MapPlace[]; cities: readonly { name: string; at: LonLat }[]; world: MapWorld; view: MapView;
+export function placeMarks({ places, cities, world, view, width, height, room, dots = false }: {
+  dots?: boolean; places: readonly MapPlace[]; cities: readonly { name: string; at: LonLat }[]; world: MapWorld; view: MapView;
   width: number; height: number; room?: { top: number; bottom: number };
 }): Mark[] {
   const toWorld = (at: LonLat) => world.at(at);
+  const lead = (names: string) => leadName(names.split('، '), mapCities());
+  const dotNamed = (pin: { name: string; look: PinLook }) => dots && pin.look === 'quiet' && (view.s >= NAMED_FROM || mapCities().includes(lead(pin.name)));
   const kindAt = (names: string, look: PinLook) => sharedKind(places.filter(place => (place.look ?? 'lit') === look && names.split('، ').includes(place.name)).map(place => place.kind));
   const fromWorld = ([x, y]: readonly [number, number]): [number, number] => [(x - view.x) / view.s, (y - view.y) / view.s];
   const pins = LOOK_ORDER.flatMap(look => pinsOf(places.filter(place => (place.look ?? 'lit') === look)
@@ -59,14 +62,14 @@ export function placeMarks({ places, cities, world, view, width, height, room }:
   const shown = clearOfPins(cities.map(city => { const [x, y] = onScreen(view, toWorld(city.at)); return { name: city.name, x, y }; }),
     pins.map(pin => ({ x: pin.x, y: pin.y, r: radiusOf(pin.look, pin.kind) + DOT_EDGE / 2 })), MAP_MARK.city / 2);
   const labels = placeLabels([
-    ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), mapCities()) : '', short: leadName(pin.name.split('، '), mapCities()), size: MAP_MARK.pinName, r: HALO[pin.look] })),
+    ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), mapCities()) : dotNamed(pin) ? lead(pin.name) : '', short: lead(pin.name), size: MAP_MARK.pinName, r: HALO[pin.look] })),
     ...shown.map(city => ({ x: city.x, y: city.y, text: city.name, size: MAP_MARK.cityName, r: MAP_MARK.city / 2 })),
   ], width, height, room);
   return [
     ...shown.map((city, i): Mark => ({ key: `city:${city.name}`, name: city.name, text: city.name, look: 'city', screen: [city.x, city.y], world: fromWorld([city.x, city.y]), label: labels[pins.length + i] })),
     ...[...pins.keys()].reverse().map((i): Mark => {
       const pin = pins[i];
-      return { key: `${pin.look}:${pin.name}`, name: pin.name, text: pinLabel(pin.name.split('، '), mapCities()), look: pin.look, kind: pin.kind, covered: covered(pin), screen: [pin.x, pin.y], world: fromWorld([pin.x, pin.y]), label: named(pin.look) ? labels[i] : null };
+      return { key: `${pin.look}:${pin.name}`, name: pin.name, text: pinLabel(pin.name.split('، '), mapCities()), look: pin.look, kind: pin.kind, covered: covered(pin), screen: [pin.x, pin.y], world: fromWorld([pin.x, pin.y]), label: named(pin.look) || dotNamed(pin) ? labels[i] : null };
     }),
   ];
 }
