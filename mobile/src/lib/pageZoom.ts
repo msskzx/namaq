@@ -11,6 +11,15 @@ export const flowSize = (bodyWidth: number, zoom: number) => flowFontSize(bodyWi
 
 export { FLOW_LINE };
 
+const TALL_PAGE = 1.85;
+
+export const fitsWidth = (width: number, height: number) => width > height;
+
+const OPENING_SHARE = 0.7;
+
+export const pageHeight = (width: number, height: number, opening = false) =>
+  (fitsWidth(width, height) ? Math.max(height, Math.round(width * TALL_PAGE * (opening ? OPENING_SHARE : 1))) : height);
+
 export function breakLines(widths: number[], width: number, gap: number) {
   const starts: number[] = [];
   let used = Infinity;

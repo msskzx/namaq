@@ -21,7 +21,7 @@ import TabHint from './TabHint';
 import TopBar, { TOP_BAR } from '@/ui/TopBar';
 import { LISTEN_BAR, tabBarBottom, tabBarTop } from '@/ui/tabBarSpace';
 import ReaderPager from './ReaderPager';
-import MushafPageView, { type Touch, type Write } from './MushafPageView';
+import MushafPageView, { isOpening, type Touch, type Write } from './MushafPageView';
 import { IndexSheet, type Jump } from './ReaderSheets';
 import BulbPop, { type Pop } from '@/ui/BulbPop';
 import GlassPill from '@/ui/GlassPill';
@@ -55,7 +55,7 @@ import { holdImmersive } from '@/lib/chrome';
 import { buzz } from '@/lib/haptics';
 import { useKeyboardHeight } from '@/lib/keyboard';
 import { usePageTouch } from '@/lib/usePageTouch';
-import { settleZoom } from '@/lib/pageZoom';
+import { fitsWidth, pageHeight, settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
 import { usePalette } from '@/lib/theme';
 import { hintsSeen, mushafSpread, penRule } from '@/lib/settings';
@@ -200,7 +200,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const scrollY = useRef(place?.y ?? 0);
   const scrolled = useRef(0);
   const [scrollTop, setScrollTop] = useState(0);
-  const keep = () => own && writeJson(PLACE, { page, position, reviewing, ...(reviewFrom ? { reviewFrom } : {}), ...(reviewScope.kind !== 'all' ? { reviewScope } : {}), y: flowing ? Math.round(scrollY.current) : 0 } satisfies Place);
+  const keep = () => own && writeJson(PLACE, { page, position, reviewing, ...(reviewFrom ? { reviewFrom } : {}), ...(reviewScope.kind !== 'all' ? { reviewScope } : {}), y: flowing || fitsWidth(size.width, size.height) ? Math.round(scrollY.current) : 0 } satisfies Place);
   useOnChange([page, position, reviewing, reviewFrom, reviewScope], () => {
     if (!own) return;
     keep();
@@ -323,6 +323,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
   const [spreadOn] = mushafSpread.use();
   const spread = spreadOn && showsSpread(size.width, size.height) && !flowing && !reciting;
+  const pageWidth = size.width - insets.left - insets.right;
   const markFor = (gesture: Touching, key: string | null, word?: number) =>
     setMark(current => (key && !(gesture === 'tap' && current?.key === key) ? { key, page: pageOfAyah(key) ?? page, ...(gesture === 'long' && word !== undefined ? { words: { from: word, to: word } } : {}) } : null));
   const touches = usePageTouch((gesture, key, x, y, word, lines) => {
@@ -360,6 +361,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const pageInsets = { top: insets.top, bottom: Platform.OS === 'ios' ? Math.max(0, insets.bottom - INDICATOR) : insets.bottom };
   const barClear = { top: insets.top + (tools ? TOP_BAR : 0) + 8, bottom: keyboard ? keyboard + 8 : tools ? tabBarTop(insets.bottom) + 8 : tabBarBottom(insets.bottom) };
   const height = size.height - pageInsets.top - pageInsets.bottom;
+  const printedOf = (at: number) => (spread || flowing ? height : pageHeight(pageWidth, height, isOpening(at)));
+  const printedHeight = printedOf(page);
+  const scrolls = flowing || printedHeight > height;
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrollGesture = useMemo(() => Gesture.Native(), []);
   const [pinching, setPinching] = useState(false);
@@ -370,9 +374,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     wakeBars();
   }, [wakeBars]);
   const scrollTo = (y: number) => { scroller.current?.scrollTo({ y, animated: false }); scrolled.current = y; scrollY.current = y; };
-  useOnChange([keyboard, flowing], () => { if (!keyboard && !flowing) { scrollTo(0); setScrollTop(0); } });
-  const pagerHeight = flowing ? Math.max(height, heights[page] ?? 0) : height;
-  const restoring = useRef(flowing && !!place?.y);
+  useOnChange([keyboard, scrolls], () => { if (!keyboard && !scrolls) { scrollTo(0); setScrollTop(0); } });
+  const pagerHeight = flowing ? Math.max(height, heights[page] ?? 0) : printedHeight;
+  const restoring = useRef(scrolls && !!place?.y);
   const shownPage = useRef(page);
   useBeforePaint([page], () => {
     if (shownPage.current === page) return;
@@ -390,10 +394,10 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     if (restoring.current && drawnHeight > height + 1) {
       restoring.current = false;
       y = Math.min(place?.y ?? 0, drawnHeight - height);
-    } else if (anchor.current && (!flowing || drawnHeight !== anchor.current.from)) {
+    } else if (anchor.current && (!scrolls || drawnHeight !== anchor.current.from)) {
       const { share, screen } = anchor.current;
       anchor.current = null;
-      y = flowing ? Math.max(0, Math.min(drawnHeight - height, share * drawnHeight - screen)) : 0;
+      y = scrolls ? Math.max(0, Math.min(drawnHeight - height, share * drawnHeight - screen)) : 0;
     }
     if (y === null) return;
     scrollLater.nextFrame(() => { scrollTo(y); setScrollTop(y); });
@@ -407,10 +411,11 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     writeJson(ZOOM, next);
   }, [pagerHeight, heights, page, wakeBars]);
   const followFocus = (y: number, h: number) => {
-    if (!keyboard && (!flowing || Date.now() < quietUntil.current)) return;
+    if (!keyboard && (!scrolls || Date.now() < quietUntil.current)) return;
     const top = pageInsets.top + 8;
-    const bottom = keyboard ? size.height - keyboard - RECITE_BAR - 16 : size.height - pageInsets.bottom - 8;
-    if (y + h > bottom) scroller.current?.scrollTo({ y: scrolled.current + y + h - bottom + 24, animated: true });
+    const bottom = keyboard ? size.height - keyboard - RECITE_BAR - 16 : size.height - (position ? barClear.bottom + RECITE_BAR : pageInsets.bottom) - 8;
+    const opensHere = !keyboard && !flowing && !position;
+    if (y + h > bottom) scroller.current?.scrollTo({ y: scrolled.current + y + (opensHere ? -top - h : h - bottom + 24), animated: true });
     else if (y < top) scroller.current?.scrollTo({ y: Math.max(0, scrolled.current - (top - y) - 24), animated: true });
   };
   const followRef = useLatest(followFocus);
@@ -435,7 +440,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     const to = pageOfAyah(key) ?? 1;
     jump({ page: to, key, mark: true, ...(last !== ayah ? { through: `${surah}:${last}` } : {}) });
   }, [jump]);
-  const focus = flowing ? (position ? view?.upcoming ?? null : mark?.page === page ? mark.key : null) : null;
+  const focus = scrolls ? (position ? view?.upcoming ?? null : mark?.page === page ? mark.key : null) : null;
   const selected = position ? (actions ? { key: actions.key, page: pageOfAyah(actions.key) ?? page, words: actions.words } : null) : mark;
   const through = selected && 'through' in selected ? selected.through ?? null : null;
   const markRun = selected ? { key: selected.key, through, first: selected.page, last: through ? pageOfAyah(through) ?? selected.page : selected.page } : null;
@@ -443,7 +448,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const pageView = (at: number, width: number) => {
     const atModel = modelOf(at);
     return (
-      <MushafPageView page={at} data={pageData(at)} model={atModel} palette={palette} width={width} height={height}
+      <MushafPageView page={at} data={pageData(at)} model={atModel} palette={palette} width={width} height={printedOf(at)} wide={scrolls && !flowing}
         zoom={zoom} onHeight={onHeight} onDrawn={onDrawn} focus={at === page ? focus : null} onFocus={onFocus}
         top={surahBefore(at)} names={SURAH_TITLES} mark={markOn(at)?.key ?? null} markThrough={markOn(at)?.through ?? null} markWords={selected?.page === at ? selected.words ?? null : null}
         recite={position ? reciteView(atModel, position) : null} playing={listening?.key ?? null} forgot={forgot} saved={saved} savedWords={savedWords} onTouch={onTouch} onSelect={onSelect}
@@ -452,7 +457,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   };
   const render = (at: number) => {
     const { width } = size;
-    if (!spread) return pageView(at, width);
+    if (!spread) return <View style={{ paddingLeft: insets.left, paddingRight: insets.right }}>{pageView(at, pageWidth)}</View>;
     return (
       <View style={{ flexDirection: 'row', width, height }}>
         {spreadOf(at * 2 - 1).map(one => <View key={one} style={{ width: width / 2 }}>{pageView(one, width / 2)}</View>)}
@@ -486,13 +491,13 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   return (
     <View ref={root} style={{ flex: 1, backgroundColor: palette.card }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setSize(was => (was.width === width && was.height === height ? was : { width, height })); root.current?.measureInWindow((_x: number, y: number) => { origin.current = y; }); }}>
       <GestureDetector gesture={scrollGesture}>
-      <ScrollView ref={scroller} scrollEnabled={!pinching && !actions?.holding && (!!keyboard || flowing)} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always" scrollEventThrottle={32}
+      <ScrollView ref={scroller} scrollEnabled={!pinching && !actions?.holding && (!!keyboard || scrolls)} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always" scrollEventThrottle={32}
         onScroll={event => { scrolled.current = event.nativeEvent.contentOffset.y; scrollY.current = scrolled.current; }}
         onScrollBeginDrag={() => { moved.current = Date.now(); touches.cancel(); }}
         onScrollEndDrag={() => { setScrollTop(scrolled.current); keep(); }} onMomentumScrollEnd={() => { setScrollTop(scrolled.current); keep(); }}
         style={{ flex: 1 }} contentContainerStyle={{ paddingTop: pageInsets.top, paddingBottom: keyboard ? keyboard + RECITE_BAR + 24 : pageInsets.bottom }}>
         {height > 0 && (
-          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} ready={at => (spread ? spreadOf(at * 2 - 1) : [at]).every(one => drawn.has(one))} onPull={keyboard ? undefined : openIndex} onLift={keyboard || reciting ? undefined : lift} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
+          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} ready={at => (spread ? spreadOf(at * 2 - 1) : [at]).every(one => drawn.has(one))} onPull={keyboard || scrolls ? undefined : openIndex} onLift={keyboard || reciting || scrolls ? undefined : lift} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
             scroll={scrollGesture} onPinch={onPinch} hold={!!actions?.holding} />
         )}
       </ScrollView>

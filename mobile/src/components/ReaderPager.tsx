@@ -139,7 +139,7 @@ export default function ReaderPager({ page, count, width, height, onPage, onMove
   });
   const shown = [page - 1, page, page + 1].filter(at => at >= 1 && at <= count && (at === page || ready(page) || ready(at)));
   return (
-    <GestureDetector gesture={Gesture.Simultaneous(pinch, Gesture.Race(pan, pull, lift))}>
+    <GestureDetector gesture={Gesture.Simultaneous(pinch, Gesture.Race(pan, pull, lift))} touchAction={onPull || onLift ? 'none' : 'pan-y'}>
       <View style={{ width, height, overflow: 'hidden' }}>
         <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width, height, direction: 'ltr' }, track]}>
           {shown.map(at => (
