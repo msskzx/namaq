@@ -23,6 +23,7 @@ import { FadeEdge } from '@/ui/FadeCut';
 
 type Props = {
   capped?: boolean;
+  scrolls?: boolean;
   frameless?: boolean;
   onFit?: OnFit;
   presentation: Presentation; palette: Palette; view: Size; lane?: Lane; around: boolean; onTap: (ayahKeys: string[] | null) => void; onMove: () => void;
@@ -132,7 +133,7 @@ export function MatrixShare({ presentation, palette, width }: { presentation: Pr
   );
 }
 
-export default function MatrixCard({ capped = false, frameless = false, onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, growth, reading, onColumn, alongside, note, badge, below, strip, head, after, onScroll, top = 0, bottom = 0 }: Props) {
+export default function MatrixCard({ capped = false, scrolls = !capped, frameless = false, onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, growth, reading, onColumn, alongside, note, badge, below, strip, head, after, onScroll, top = 0, bottom = 0 }: Props) {
   const matrix = useMemo(() => matrixOf(presentation, around, capped), [presentation, around, capped]);
   const count = matrix.columns.length;
   const inside = useInsideCard();
@@ -219,7 +220,7 @@ export default function MatrixCard({ capped = false, frameless = false, onFit, p
       <View collapsable={false} style={{ width: view.width, height: view.height, overflow: 'hidden', direction: 'ltr' }}>
         <View style={pinFooter && !inside ? { flex: 1, backgroundColor: palette.card, borderWidth: 1, borderColor: frameless ? palette.card : palette.rule, overflow: 'hidden', ...CARD } : { flex: 1 }}>
         <View style={{ flex: 1 }}>
-        <ScrollView {...sized} scrollEnabled={!capped} nestedScrollEnabled={!capped} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
+        <ScrollView {...sized} scrollEnabled={scrolls} nestedScrollEnabled={scrolls} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
           {head}
           <Animated.View collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD }, framed && { overflow: 'hidden',  backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
             {matrix.rows.map((row, r) => (

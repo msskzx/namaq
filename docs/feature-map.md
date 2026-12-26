@@ -129,11 +129,11 @@ flowchart TB
   s36["مدونتي"]
   s37["المكتبة"]
   s38["الكتاب"]
-  s65["الإعدادات"]
-  s66["عن نمق"]
-  s67["سياسة الخصوصية"]
-  s68["المصادر والتراخيص"]
-  s69["زمن الفتح"]
+  s66["الإعدادات"]
+  s67["عن نمق"]
+  s68["سياسة الخصوصية"]
+  s69["المصادر والتراخيص"]
+  s70["زمن الفتح"]
   bars31{{"شريط التبويب: الرئيسية"}} --> s31
   s31 -- "البحث" --> s32
   s31 -- "الأدوات" --> s33
@@ -148,11 +148,11 @@ flowchart TB
   s33 -- "المكتبة" --> s37
   s37 -- "‹اسم الكتاب›" --> s38
   s31 -- "افتح تفسير السعدي" --> s38
-  s31 -- "الإعدادات" --> s65
-  s65 -- "عن نمق" --> s66
-  s65 -- "سياسة الخصوصية" --> s67
-  s65 -- "المصادر والتراخيص" --> s68
-  s65 -- "زمن الفتح" --> s69
+  s31 -- "الإعدادات" --> s66
+  s66 -- "عن نمق" --> s67
+  s66 -- "سياسة الخصوصية" --> s68
+  s66 -- "المصادر والتراخيص" --> s69
+  s66 -- "زمن الفتح" --> s70
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -235,21 +235,23 @@ flowchart TB
   s58["العلم"]
   s59["عادت إليك"]
   s60["سؤال من البحث"]
-  s61["اختبار فردي"]
-  s62["الاختبار"]
-  s63["اختبار جماعي"]
-  s64["غرفة الاختبار الجماعي"]
+  s61["جواب السؤال"]
+  s62["اختبار فردي"]
+  s63["الاختبار"]
+  s64["اختبار جماعي"]
+  s65["غرفة الاختبار الجماعي"]
   s31(["الرئيسية"])
   class s31 elsewhere
   s31 -- "الاختبارات" --> s57
   s57 -- "‹اسم العلم›" --> s58
   s57 -- "عادت إليك" --> s59
   s57 -- "ابحث في الاختبارات ← ‹سؤال›" --> s60
-  s57 -- "اختبار فردي" --> s61
-  s61 -- "ابدأ الاختبار" --> s62
-  s57 -- "اختبار جماعي" --> s63
-  s63 -- "ابدأ" --> s64
-  s63 -- "انضم" --> s64
+  s31 -- "‹سؤال أجبته› ← افتح الجواب كاملًا" --> s61
+  s57 -- "اختبار فردي" --> s62
+  s62 -- "ابدأ الاختبار" --> s63
+  s57 -- "اختبار جماعي" --> s64
+  s64 -- "ابدأ" --> s65
+  s64 -- "انضم" --> s65
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -257,8 +259,8 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s70["صفحة غير موجودة"]
-  s71["مقاسات الأشجار"]
+  s71["صفحة غير موجودة"]
+  s72["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -327,6 +329,7 @@ flowchart TB
 | [العلم](feature-map/quiz-science.md) | `/quiz/science?id=history` | shown | الاختبارات ← ‹اسم العلم› | `mobile/src/app/(tabs)/(quizzes)/quiz/science.tsx` |
 | [عادت إليك](feature-map/quiz-missed.md) | `/quiz/missed` | shown | الاختبارات ← عادت إليك | `mobile/src/app/(tabs)/(quizzes)/quiz/missed.tsx` |
 | [سؤال من البحث](feature-map/quiz-found.md) | `/quiz/found?kind=TARAJIM_KUNYA&at=0` | shown | الاختبارات ← ابحث في الاختبارات ← ‹سؤال› | `mobile/src/app/(tabs)/(quizzes)/quiz/found.tsx` |
+| [جواب السؤال](feature-map/quiz-answer.md) | `/quiz-answer` | shown | الرئيسية ← ‹سؤال أجبته› ← افتح الجواب كاملًا | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/quiz-answer.tsx` |
 | [اختبار فردي](feature-map/quiz-solo.md) | `/quiz/solo` | shown | الاختبارات ← اختبار فردي | `mobile/src/app/(tabs)/(quizzes)/quiz/solo.tsx` |
 | [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered: a quiz in progress is left only on purpose | اختبار فردي ← ابدأ الاختبار | `mobile/src/app/(tabs)/(quizzes)/quiz/play.tsx` |
 | [اختبار جماعي](feature-map/quiz-party.md) | `/quiz/party` | shown | الاختبارات ← اختبار جماعي | `mobile/src/app/(tabs)/(quizzes)/quiz/party/index.tsx` |

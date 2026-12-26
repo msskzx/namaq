@@ -18,6 +18,8 @@ export function gradedTree(question: ScoredQuestion, typed: string[]): Correctio
   });
 }
 
+export const untouched = (rows: Correction[]) => rows.every(row => !row.typed);
+
 export const slotOf = (rows: Correction[], key: string) =>
   rows.find(row => row.node.children.length === 0 && row.node.ayat.includes(key));
 

@@ -1,13 +1,12 @@
 import { Fragment, useMemo, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
-import { useFitReport, type OnFit } from '@/lib/useFit';
-import { Text } from '@/ui/Text';
+import { useFitHeight } from '@/lib/useFit';
 import { Bookmark, BookSearch, Send, UnfoldHorizontal, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
 import { branchesHref, keys, keysBetween, shownAyat, type Branch, type Variant } from '@shared/quran/branches';
 import { num } from '@shared/quran/arabicNumber';
 import { branchNodes, givenAnswer, leadingSigns } from '@shared/quiz/branchAnswers';
-import { correctionOf, gradedTree, slotOf, verdict, type Correction } from '@shared/quiz/feedback';
+import { correctionOf, gradedTree, slotOf, untouched } from '@shared/quiz/feedback';
 import { emptyBranchAnswers, isAsked, type ScoredQuestion } from '@shared/quiz/score';
 import { addHint, hintsOf, type Hints } from '@shared/quiz/hints';
 import QuizAyah, { QuizAyat } from './quran/text/QuizAyah';
@@ -27,6 +26,7 @@ import OpenButton from '@/ui/OpenButton';
 import { BlankBoxes } from './quran/text/WriteBoxes';
 import { useWriteBlanks, type WriteBlanks } from './recite/useRecite';
 import { writeBlank, type WriteBlank } from '@shared/quiz/writeBlanks';
+import QuizResult, { BlankBadge, BlankMark } from './QuizResult';
 import QuizSources from './QuizSources';
 import type { QuizSource } from '@shared/quiz/sources';
 import { useLater } from '@/lib/hooks/useLater';
@@ -101,14 +101,13 @@ export function MatrixInputs({ question, values, hints, write, palette }: { ques
   );
 }
 
-export function QuizInputs({ question, typed, onType, palette, header, hints: kept, onHints, onFit, onCheck, checkAs, row }: { question: TreeQuestion; typed: string[]; onType: (node: number, text: string) => void; palette: Palette; header?: React.ReactNode;
+export function QuizInputs({ question, typed, onType, palette, header, hints: kept, onHints, onCheck, checkAs, row, scroll = true }: { question: TreeQuestion; typed: string[]; onType: (node: number, text: string) => void; palette: Palette; header?: React.ReactNode;
   hints?: Hints; onHints?: (hints: Hints) => void;
   onCheck?: () => void;
   checkAs?: React.ComponentProps<typeof QuizStrip>['check'];
   row?: React.ReactNode;
-  onFit?: OnFit;
+  scroll?: boolean;
 }) {
-  const fit = useFitReport(onFit);
   const values = emptyBranchAnswers(question).map((given, index) => isAsked(question, index) ? typed[index] ?? '' : given);
   const [own, setOwn] = useState<Hints>({});
   const hints = kept ?? own;
@@ -121,53 +120,21 @@ export function QuizInputs({ question, typed, onType, palette, header, hints: ke
   if (row !== undefined) return (
     <View style={{ flex: 1 }}>
       {write.field}
-      <ScrollView {...fit} style={{ flex: 1 }} contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
         <CardWithRow uncapped="task" palette={palette} pad={0} clip row={row}>{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} />{strip}</CardWithRow>
       </ScrollView>
     </View>
   );
+  if (!scroll) return <View>{write.field}{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} />{strip}</View>;
   return (
     <View style={{ flex: 1 }}>
       {write.field}
-      <ScrollView {...fit} style={{ flex: 1 }} keyboardShouldPersistTaps="handled">{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} />
+      <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} />
         {!typing && !onCheck && <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>
           <Bar name="تلميح" label="تلميح: حرف آخر من كل طرف فارغ" onPress={hint} Icon={BookSearch} palette={palette} />
         </View></UnderCard>}
       </ScrollView>
       {strip}
-    </View>
-  );
-}
-
-function Badge({ row, palette }: { row: Correction; palette: Palette }) {
-  return (
-    <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: row.correct ? palette.green : palette.miss }}>
-      <Text style={{ fontSize: 13, fontWeight: '700', color: row.correct ? palette.green : palette.miss }}>{num(row.number)}</Text>
-    </View>
-  );
-}
-
-function Typed({ row, palette }: { row: Correction; palette: Palette }) {
-  const typed = row.typed ? row.typed.split(/\s+/) : [];
-  return (
-    <Text style={{ fontSize: 15, color: palette.muted, textAlign: 'right' }}>
-      {'كتبتَ: '}
-      {typed.length === 0 ? 'لا شيء' : <Text style={{ fontSize: 17 }}>{typed.map((word, i) => (
-        <Text key={i} style={row.marks[i] ? { color: palette.green } : { color: palette.miss, textDecorationLine: 'line-through' }}>{i > 0 ? ' ' : ''}{word}</Text>
-      ))}</Text>}
-    </Text>
-  );
-}
-
-function MatrixMark({ row, palette, hinted }: { row: Correction; palette: Palette; hinted?: boolean }) {
-  return (
-    <View style={{ direction: 'rtl', gap: 2, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderColor: palette.rule }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Badge row={row} palette={palette} />
-        <Text style={{ fontSize: 14, fontWeight: '600', color: palette.ink }}>{verdict(row, true)}</Text>
-        {hinted && <BookSearch size={15} color={palette.muted} accessibilityLabel="بتلميح" />}
-      </View>
-      {!row.correct && <Typed row={row} palette={palette} />}
     </View>
   );
 }
@@ -194,10 +161,11 @@ function TreeSave({ phrase, piece, text }: { phrase: string; piece: BranchPiece 
 }
 
 const NO_SHEET = () => {};
+const ANSWER_HEIGHT = 380;
 
-export function QuizFeedback({ question, typed, palette, names: _names, header, hints, onFit }: { question: TreeQuestion; typed: string[]; palette: Palette; names: Record<number, string>; header?: React.ReactNode;
+export function QuizFeedback({ question, typed, palette, names: _names, header, hints, scroll = true }: { question: TreeQuestion; typed: string[]; palette: Palette; names: Record<number, string>; header?: React.ReactNode;
   hints?: Hints;
-  onFit?: OnFit;
+  scroll?: boolean;
 }) {
   const snapshot = JSON.stringify({ question, typed });
   const { rows, presentation, drawn } = useMemo(() => {
@@ -209,12 +177,15 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
   }, [snapshot]);
   const [around, setAround] = useState(aroundSetting.get);
   const [size, setSize] = useState<Size | null>(null);
+  const [natural, onFit] = useFitHeight(ANSWER_HEIGHT, Infinity);
+  const empty = untouched(rows);
   const hosted = useCardRow();
   const piece = useTreePiece(question.phrase);
   const text = question.tree.words.join(' ');
   const share = () => shareCard({ content: width => <MatrixShare presentation={presentation} palette={palette} width={width} /> });
   const foot = (
     <View style={{ direction: 'rtl' }}>
+      {scroll && empty && <View style={{ paddingHorizontal: 12, paddingTop: 8 }}><QuizResult rows={rows} palette={palette} /></View>}
       {!!question.sources?.length && <View style={{ paddingHorizontal: 12, paddingTop: 8 }}><QuizSources sources={question.sources} palette={palette} /></View>}
       <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 2 }}>
         {!hosted && piece && <OpenButton label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: piece.id } })} />}
@@ -225,11 +196,14 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
     </View>
   );
   return (
-    <View style={{ flex: 1 }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
-      {size && <MatrixCard presentation={presentation} palette={palette} view={size} around={around} onTap={NO_SHEET} onMove={() => {}} onFit={onFit}
+    <View style={scroll ? { flex: 1 } : { height: natural }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
+      {size && <MatrixCard presentation={presentation} palette={palette} view={size} around={around} onTap={NO_SHEET} onMove={() => {}} onFit={scroll ? undefined : onFit} scrolls={scroll}
         head={header ? <View style={{ direction: 'rtl' }}>{header}</View> : undefined} footer={foot}
-        note={key => { const row = correctionOf(rows, key, drawn); return row ? <MatrixMark row={row} palette={palette} hinted={!!hints?.[row.index]} /> : null; }}
-        badge={key => { const row = slotOf(rows, key); return row ? <Badge row={row} palette={palette} /> : null; }} />}
+        note={scroll && !empty ? key => {
+          const row = correctionOf(rows, key, drawn);
+          return row ? <View style={{ marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderColor: palette.rule }}><BlankMark row={row} palette={palette} hinted={!!hints?.[row.index]} /></View> : null;
+        } : undefined}
+        badge={key => { const row = slotOf(rows, key); return row ? <BlankBadge row={row} palette={palette} /> : null; }} />}
     </View>
   );
 }

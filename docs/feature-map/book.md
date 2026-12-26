@@ -18,6 +18,7 @@ flowchart RL
 - [المكتبة](books.md)
 - [مدونتي](library.md)
 - [الترجمة](person.md)
+- [جواب السؤال](quiz-answer.md)
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
