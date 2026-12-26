@@ -12,8 +12,6 @@ import PlaceBody from './PlaceBody';
 import { kindsLine } from './PlaceKinds';
 import type { PlaceRise } from './usePlaceRise';
 
-const CORNER = 18;
-
 export default function PlaceSheet({ shown, place, rise, head, height, peek, side, bottom, onOpening, palette }: {
   shown: boolean; place: KnownPlace; rise: PlaceRise; head: number; height: number; peek: number; side: number; bottom: number; onOpening: (height: number) => void; palette: Palette;
 }) {
@@ -28,9 +26,9 @@ export default function PlaceSheet({ shown, place, rise, head, height, peek, sid
           <Animated.ScrollView ref={list} {...hiddenProps(!open)} bounces={false} overScrollMode="never" scrollEventThrottle={16} showsVerticalScrollIndicator={open}
             onScroll={event => { scrolled.set(event.nativeEvent.contentOffset.y); onScroll(event); }}>
             <View style={{ height: head }}><TapLayer label="ارجع إلى الخريطة" onPress={lower} /></View>
-            <View style={{ minHeight: height - head, paddingHorizontal: side, paddingBottom: bottom, backgroundColor: palette.paper, borderTopLeftRadius: open ? 0 : CORNER, borderTopRightRadius: open ? 0 : CORNER }}>
+            <Animated.View style={[{ minHeight: height - head, paddingHorizontal: side, paddingBottom: bottom, backgroundColor: palette.paper }, rise.corners]}>
               <PlaceBody key={place.name} name={place.name} onOpening={onOpening} palette={palette} />
-            </View>
+            </Animated.View>
           </Animated.ScrollView>
         </GestureDetector>
         {shown && !open && (
