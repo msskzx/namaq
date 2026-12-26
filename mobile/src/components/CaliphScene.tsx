@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { calledBy, type Caliph } from '@shared/scenes/caliphs';
 import { caliphTimeline, type CaliphTimeline } from '@shared/scenes/caliphText';
@@ -20,7 +20,7 @@ import { caliphPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
-import { useFrames } from '@/lib/hooks/useFrames';
+import { useFramesRunning } from '@/lib/hooks/useFramesRunning';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
 import { CALIPH_ART, dark, ForcePalette, UI_FONT, type Palette } from '@/lib/theme';
 import { caliphFrame, type CaliphFrame } from './caliphs/frame';
@@ -85,10 +85,11 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
   const times = useMemo(() => caliphTimeline(caliph), [caliph]);
   const { rests, seconds, end } = times;
   const f = useMemo(() => caliphFrame(width, height, filming, insets.top, insets.bottom), [width, height, filming, insets.top, insets.bottom]);
-  useFrames(frame => {
+  const frames = useFrameCallback(frame => {
     if (began.get() < 0) began.set(frame.timestamp);
     life.set((frame.timestamp - began.get()) / 1000);
-  }, !quick && focused);
+  }, false);
+  useFramesRunning(frames, !quick && focused);
   const stride = quick ? height : STEP_PX;
   const stops = quick ? rests.length - 1 : end;
   const t = useDerivedValue(() => {

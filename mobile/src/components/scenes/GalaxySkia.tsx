@@ -1,12 +1,12 @@
 import { Canvas, Fill, Points, PointMode, Shader, Skia, StrokeCap } from '@shopify/react-native-skia';
 import { Image, PixelRatio, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
-import { useDerivedValue, useReducedMotion, useSharedValue } from 'react-native-reanimated';
+import { useDerivedValue, useFrameCallback, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { reportError } from '@shared/errors';
 import { bulgeAt, bulgeStars } from '@shared/scenes/galaxy';
 import { RAHMAN_ART } from '@/lib/theme';
 import { useAppActive } from '@/lib/hooks/useAppActive';
-import { useFrames } from '@/lib/hooks/useFrames';
+import { useFramesRunning } from '@/lib/hooks/useFramesRunning';
 import { GALAXY_SKSL } from './galaxyShader';
 import { BULGE_DOTS, TIME_SCALE, galaxyRadius, galaxyUniforms } from './galaxyLook';
 
@@ -60,14 +60,15 @@ function Live({ width, height }: { width: number; height: number }) {
   const clock = useSharedValue(0);
   const last = useSharedValue(0);
   const px = 1 / PixelRatio.get();
-  useFrames(now => {
+  const frames = useFrameCallback(now => {
     'worklet';
     const before = last.get();
     if (before && now.timestamp - before < FRAME * 1000 - SLACK_MS) return;
     last.set(now.timestamp);
     if (!before) return;
     clock.set(clock.get() + Math.min(0.1, (now.timestamp - before) / 1000) * TIME_SCALE);
-  }, !reduced && focused && active);
+  }, false);
+  useFramesRunning(frames, !reduced && focused && active);
   const fixed = galaxyUniforms(width, height, 0, px);
   const uniforms = useDerivedValue(() => ({ ...fixed, time: clock.get() }));
   const radius = galaxyRadius(width, height);
