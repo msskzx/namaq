@@ -24,7 +24,8 @@ const REACH = { x: 170, y: 120 };
 const FALLS_IN = 78;
 const GRAB = 110;
 const SLOW = 2600;
-const RAIN = { x: 80, y: 262, width: 280, tile: 500, height: 560 };
+const CLOUD = { x: 55, y: 96, below: 72, width: 330, height: 200 };
+const RAIN = { x: 80, under: 166, width: 280, tile: 500, end: 822 };
 const REST: Partial<Record<StageId, number>> = { rain: 3200, sprout: 1800, palm: 1800 };
 const BUNCH = [{ x: 100, y: 452 }, { x: 161, y: 480 }, { x: 222, y: 502 }, { x: 283, y: 480 }, { x: 344, y: 452 }];
 const LYING = { x: 84, y: 780, step: 68 };
@@ -38,14 +39,14 @@ function Ground({ picture, shown }: { picture: number; shown?: SharedValue<numbe
   return <Animated.View style={[StyleSheet.absoluteFill, style]}><Image source={picture} fadeDuration={0} accessible={false} style={{ width: '100%', height: '100%' }} /></Animated.View>;
 }
 
-function Rain({ shown }: { shown: SharedValue<number> }) {
+function Rain({ shown, from }: { shown: SharedValue<number>; from: number }) {
   const fall = useSharedValue(0);
   useOnChange([fall], () => fall.set(withRepeat(withTiming(1, { duration: 900, easing: Easing.linear }), -1)));
   useOnLeave(() => cancelAnimation(fall));
   const seen = useAnimatedStyle(() => ({ opacity: shown.get() }));
   const falling = useAnimatedStyle(() => ({ transform: [{ translateY: (fall.get() - 1) * RAIN.tile }] }));
   return (
-    <Animated.View style={[{ position: 'absolute', left: RAIN.x, top: RAIN.y, width: RAIN.width, height: RAIN.height, overflow: 'hidden' }, seen]}>
+    <Animated.View style={[{ position: 'absolute', left: RAIN.x, top: from, width: RAIN.width, height: RAIN.end - from, overflow: 'hidden' }, seen]}>
       <Animated.View style={falling}>
         {[0, 1, 2].map(tile => <Image key={tile} source={GARDEN.rain} fadeDuration={0} accessible={false} style={{ width: RAIN.width, height: RAIN.tile }} />)}
       </Animated.View>
@@ -74,6 +75,7 @@ export default function PlantGame() {
   const scale = Math.max(width / DRAWN.width, height / DRAWN.height);
   const left = (width - DRAWN.width * scale) / 2;
   const top = height - DRAWN.height * scale;
+  const cloudAt = Math.max(CLOUD.y, CLOUD.below - top / scale);
   const [at, setAt] = useState(0);
   const [picked, setPicked] = useState<readonly number[]>([]);
   const say = useVoice();
@@ -189,8 +191,8 @@ export default function PlantGame() {
             <Animated.View style={[{ position: 'absolute', left: HOLE.x - 120, top: HOLE.y - 200, transformOrigin: 'bottom' }, sproutUp]}><Image source={GARDEN.sprout} fadeDuration={0} accessible={false} style={{ width: 240, height: 220 }} /></Animated.View>
             <Animated.View style={[{ position: 'absolute', left: HOLE.x - 205, top: HOLE.y - 616, transformOrigin: 'bottom' }, palmUp]}><Image source={GARDEN.tree} fadeDuration={0} accessible={false} style={{ width: 440, height: 640 }} /></Animated.View>
             {at >= stageAt('palm') ? BUNCH.map((_, date) => <Fruit key={date} at={date} grown={palm} ripe={id === 'pick'} picked={picked.includes(date)} pick={() => pick(date)} />) : null}
-            {id === 'rain' || id === 'sprout' ? <Rain shown={rain} /> : null}
-            <Animated.View style={[{ position: 'absolute', left: 55, top: 96 }, cloud]}><Image source={GARDEN.cloud} fadeDuration={0} accessible={false} style={{ width: 330, height: 200 }} /></Animated.View>
+            {id === 'rain' || id === 'sprout' ? <Rain shown={rain} from={cloudAt + RAIN.under} /> : null}
+            <Animated.View style={[{ position: 'absolute', left: CLOUD.x, top: cloudAt }, cloud]}><Image source={GARDEN.cloud} fadeDuration={0} accessible={false} style={{ width: CLOUD.width, height: CLOUD.height }} /></Animated.View>
           </View>
         </View>
       </GestureDetector>
