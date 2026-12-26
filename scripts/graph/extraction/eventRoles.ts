@@ -22,7 +22,7 @@ type Review={mention?:string;criterion?:typeof criteria[number];event:string;per
 
 export function readRoles():Review[] {
   const bytes=readFileSync('data/graph/decisions/event-roles.json');
-  if(digest(bytes)!=='f614b08cc40e25aa04b20c6b4da600436d06fb6376eb5fb24ec2a9114f040aa5') throw Error('role review changed');
+  if(digest(bytes)!=='5f4d8dd234bc13f2af9e9dd5ba29fae3d876a6eb080d95f9d399b2301ab47fe5') throw Error('role review changed');
   return JSON.parse(bytes.toString());
 }
 

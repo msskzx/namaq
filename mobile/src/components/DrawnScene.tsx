@@ -24,7 +24,7 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import StepDots from '@/ui/StepDots';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TapRow from '@/ui/TapRow';
-import { Text } from '@/ui/Text';
+import { Text, UI_SCALE } from '@/ui/Text';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { drawnText } from '@/lib/drawnText';
 import { useKeptPage } from '@/lib/hooks/useKeptPage';
@@ -48,7 +48,7 @@ import DrawnArt from './scenes/DrawnArt';
 import type { Brush } from './scenes/DrawnSkia';
 import Pinned from './scenes/Pinned';
 import SoundButton from './scenes/SoundButton';
-import SceneMeanings, { meaningSources, quietInk, SCENE_ZOOM } from './scenes/SceneMeanings';
+import SceneMeanings, { meaningSources, quietInk, SCENE_ZOOM, SMALLEST } from './scenes/SceneMeanings';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
 import { useSceneSize } from './scenes/SceneFrame';
@@ -91,8 +91,8 @@ export function drawnSourceList(scene: Scene) {
 
 const explainsAyat = (page: Scene['pages'][number]) => 'explains' in page && page.explains !== undefined;
 
-function Sources({ sources, label, darkInk }: { sources: ReturnType<typeof sourcesOf>; label?: string; darkInk: boolean }) {
-  return <SourceLine sources={sources} label={label} palette={{ ...(darkInk ? light : dark), muted: quietInk(darkInk) }} />;
+function Sources({ sources, darkInk }: { sources: ReturnType<typeof sourcesOf>; darkInk: boolean }) {
+  return <SourceLine sources={sources} palette={{ ...(darkInk ? light : dark), muted: quietInk(darkInk) }} />;
 }
 
 function AyatWords({ scene, page, last, onOpen }: { scene: AyatScene; page: DrawnPage; last: boolean; onOpen: (at: AyahSheetOpen) => void }) {
@@ -139,10 +139,10 @@ function BookWords({ scene, page, last, room }: { scene: BookScene; page: BookPa
     <View style={{ gap: 14 }}>
       <View onLayout={({ nativeEvent: { layout } }) => { if (layout.height > room) setSize(size * Math.sqrt(room / layout.height) * 0.98); }}>
         <Preserved passage={scenePassage(scene, page, drawnText)} quran={ink} selectable={false} style={{ color: ink, fontSize: size, lineHeight: size * 1.8, textAlign: 'right', writingDirection: 'rtl' }} />
-        <BookMeanings scene={scene} page={page} size={size * OF_REPORT} />
+        <BookMeanings scene={scene} page={page} size={Math.max(SMALLEST / UI_SCALE, size * OF_REPORT)} />
         {last && !scene.whole ? <Text accessible={false} style={{ color: ink, fontSize: size, textAlign: 'right' }}>…</Text> : null}
       </View>
-      {last ? <Sources sources={drawnSourceList(scene)} label={bookPlace(scene)} darkInk={page.darkInk} /> : null}
+      {last ? <Sources sources={drawnSourceList(scene)} darkInk={page.darkInk} /> : null}
     </View>
   );
 }

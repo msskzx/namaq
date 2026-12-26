@@ -17,7 +17,8 @@ import type { AyahSheetOpen } from '../AyahSheet';
 export const SCENE_ZOOM = 1.2;
 const OF_AYAH = 0.75;
 const WORD = 0.86;
-const [SMALLEST, LARGEST] = [16, 30];
+export const SMALLEST = 16;
+const LARGEST = 30;
 const LINE = 1.75;
 
 export const quietInk = (darkInk: boolean) => (darkInk ? DRAWN_ART.onLightQuiet : DRAWN_ART.onDarkQuiet);

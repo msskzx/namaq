@@ -264,6 +264,11 @@ function fixText(built: Built) {
     const times = routes.reduce((sum, each) => sum + each.text.split(fix.wrong).length - 1, 0);
     const route = routes.find(each => each.text.includes(fix.wrong));
     if (!route || times !== 1) throw new Error(`${fix.book} ${fix.n}: «${fix.wrong}» occurs ${times} times in its text, so the fix cannot say which one it corrects`);
+    const at = route.text.indexOf(fix.wrong);
+    if (route.isnadEnd !== undefined && at < route.isnadEnd) {
+      if (at + fix.wrong.length > route.isnadEnd) throw new Error(`${fix.book} ${fix.n}: «${fix.wrong}» runs across the end of the isnad`);
+      route.isnadEnd += fix.right.length - fix.wrong.length;
+    }
     route.text = route.text.replace(fix.wrong, fix.right);
   }
 }
