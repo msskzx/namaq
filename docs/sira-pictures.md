@@ -32,3 +32,4 @@ They follow the same rules and are 1200 by 672 WebP too, in `mobile/assets/taraj
 
 - «العشرة المبشرون بالجنة» is ten stars over a mountain, and «كل التراجم» is a sky of many stars. The words behind the stars are Sahih Muslim 2531, «النجوم أمنة للسماء». Never cite «أصحابي كالنجوم» for them, because hadith scholars reject it.
 - «النقباء» uses the picture of the chapter «بيعة العقبة», so a new version of that picture shows in both places.
+- «الغزوات والمعارك» is a map in cut paper, `battles.webp`, 1600 by 896 (owner, 2026-12-26). Its coasts come from the app's own relief picture, and Bahrain is added by hand because that relief lacks it. The dots, without names, are Makkah and al-Madinah (large), then Badr, Khaybar and Tabuk. Green is kept to the Nile, lower Iraq and the southern heights. The map page itself keeps its relief.

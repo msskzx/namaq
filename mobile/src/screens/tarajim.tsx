@@ -16,7 +16,7 @@ import PersonCards, { ProphetCard } from '@/components/tarajim/PersonCards';
 import PeoplePicture from '@/components/tarajim/PeoplePicture';
 import { storyChapterList } from '@/lib/stories';
 import ChapterScene from '@/components/stories/ChapterScene';
-import ReliefPicture from '@/components/battles/ReliefPicture';
+import BattlesPicture from '@/components/battles/BattlesPicture';
 import PictureCard from '@/ui/PictureCard';
 import SectionCards, { type SectionLink } from '@/ui/SectionCards';
 
@@ -61,7 +61,7 @@ export default function TarajimScreen() {
             <ProphetCard palette={palette} />
             <View style={GRID}>
               <PictureCard way={pageWay('/stories')} picture={<ChapterScene chapter={storyChapterList()[0].name} />} label="قصص السيرة" palette={palette} width={HALF} />
-              <PictureCard way={pageWay('/atlas')} picture={<ReliefPicture palette={palette} />} label="الغزوات والمعارك" palette={palette} width={HALF} />
+              <PictureCard way={pageWay('/atlas')} picture={<BattlesPicture />} label="الغزوات والمعارك" palette={palette} width={HALF} />
             </View>
             <HubHeading text="الأعلام" palette={palette} />
             <View style={GRID}>

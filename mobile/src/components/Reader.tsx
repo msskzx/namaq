@@ -327,7 +327,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [spreadOn] = mushafSpread.use();
   const spread = spreadOn && showsSpread(size.width, size.height) && !flowing && !reciting;
   const [look] = mushafLook.use();
-  const sides = cameraRoom(insets, facing, look === 'printed' || flowing);
+  const sides = cameraRoom(insets, facing, flowing ? 'flowing' : look);
   const watchesTurn = focused && Platform.OS === 'ios' && !Platform.isPad && fitsWidth(size.width, size.height);
   const pageWidth = size.width - sides.left - sides.right;
   const markFor = (gesture: Touching, key: string | null, word?: number) =>
