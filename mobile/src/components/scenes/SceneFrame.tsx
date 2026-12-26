@@ -2,7 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { HEIGHT, WIDTH } from '@shared/scenes/live/pen';
 import { dark } from '@/lib/theme';
-import { COLUMN, PageWidthProvider } from '@/ui/column';
+import { COLUMN, isTablet, PageWidthProvider } from '@/ui/column';
 
 const SceneWidth = createContext<number | null>(null);
 
@@ -12,9 +12,9 @@ export function useSceneSize() {
   return { width: framed ?? width, height };
 }
 
-export default function SceneFrame({ children }: { children: ReactNode }) {
+export default function SceneFrame({ children, phoneShaped = false }: { children: ReactNode; phoneShaped?: boolean }) {
   const { width: screen, height } = useWindowDimensions();
-  const width = screen > height ? Math.round(height * WIDTH / HEIGHT) : screen;
+  const width = screen > height || (phoneShaped && isTablet(screen, height)) ? Math.round(height * WIDTH / HEIGHT) : screen;
   return (
     <View style={{ flex: 1, alignItems: 'center', backgroundColor: dark.paper }}>
       <View style={{ flex: 1, width, overflow: 'hidden' }}>
