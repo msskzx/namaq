@@ -181,7 +181,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   const leave = useSceneLeave(drawn);
   const links = drawnPageLinks(scene, page);
   const keys = linkedAyat(links);
-  const recited = useSceneListen(keys, page, page < last ? linkedAyat(drawnPageLinks(scene, page + 1)) : []);
+  const recited = useSceneListen(keys, page, page < last && !ofSurah(scene) ? linkedAyat(drawnPageLinks(scene, page + 1)) : []);
   const overBars = useTabBarSpace();
   const goTo = (k: number) => ref.current?.scrollTo({ y: k * height, animated: !still });
   return (

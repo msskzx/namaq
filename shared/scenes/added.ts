@@ -12,6 +12,7 @@ const OLDEST_FIRST: readonly string[] = [
   'citron', 'ship', 'ghayth', 'river', 'sabeel',
   'salman', 'jiwar', 'sargh', 'haya', 'tasbih',
   'fatiha',
+  'ikhlas',
   'subh',
 ];
 
