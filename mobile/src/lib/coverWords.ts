@@ -27,7 +27,7 @@ const MEANINGS: Record<string, Meant> = {
   naba: meant('أَلۡفَافًا', 'ألفافًا'),
   nas: meant('ٱلۡجِنَّةِ', 'الجِنّة'),
   naziat: meant('دَحَىٰهَآ', 'دحاها'),
-  qaf: meant('زَوۡجِۭ بَهِيجٖ', 'زوج بهيج'),
+  qaf: meant('زَوۡجِۭ بَهِيجٖ', 'زوجٍ بهيجٍ'),
   qalam: meant('لَيَصۡرِمُنَّهَا', 'ليصرمنها'),
   qamar: meant('مُّنۡهَمِرٖ', 'منهمر'),
   rabwah: meant('وَابِلٞ', 'وابل'),

@@ -7,16 +7,15 @@ import { useInsideCard } from '@/ui/cardContext';
 const TALL = 550;
 const WIDE = 440;
 const TOP = 14;
-const UNDER_HEAD = 66;
-const VEIL_SOLID = 0.4;
-const VEIL_END = 0.64;
+const UNDER_HEAD = 100;
+const VEIL_FADE = 0.18;
 const VEIL = 0.8;
 const BIGGEST = 86;
 const BIGGEST_OF_TWO = 58;
 const LONG = 11;
 const LETTER = 0.5;
 
-const hasMarks = (name: string) => /\p{M}/u.test(name);
+const roomOver = (name: string) => (/\u0651\u064f|\u064f\u0651/.test(name) ? 30 : /\p{M}/u.test(name) ? 18 : -8);
 
 export function nameLines(name: string): string[] {
   const words = name.split(' ');
@@ -42,13 +41,13 @@ export default function CoverName({ words: { over, name, main, small }, title, l
   return (
     <View>
       <View pointerEvents="none" accessible accessibilityRole="header" accessibilityLabel={title}
-        style={{ position: 'absolute', top: 0, left: side, right: side, zIndex: 1, paddingHorizontal: PAGE_GUTTER, paddingTop: (underHead ? UNDER_HEAD : TOP) * k, alignItems: 'center' }}>
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: height * VEIL_END, opacity: VEIL }}>
-          <View style={{ height: height * VEIL_SOLID, backgroundColor: tone }} />
-          <View style={{ height: height * (VEIL_END - VEIL_SOLID) }}><FadeEdge height={height * (VEIL_END - VEIL_SOLID)} side="top" tone={tone} palette={palette} /></View>
+        style={{ position: 'absolute', top: 0, left: side, right: side, zIndex: 1, paddingHorizontal: PAGE_GUTTER, paddingTop: underHead ? UNDER_HEAD : TOP * k, paddingBottom: 6 * k, alignItems: 'center' }}>
+        <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, opacity: VEIL }}>
+          <View style={{ height: '100%', backgroundColor: tone }} />
+          <View style={{ height: height * VEIL_FADE }}><FadeEdge height={height * VEIL_FADE} side="top" tone={tone} palette={palette} /></View>
         </View>
         {over ? words(over, 22) : null}
-        <View style={{ marginTop: over ? (hasMarks(name) ? 18 : -8) * k : 0 }}>
+        <View style={{ marginTop: over ? roomOver(name) * k : 0 }}>
           {lines.map(each => <Text key={each} allowFontScaling={false} style={{ color, fontSize: size, lineHeight: size * (lines.length > 1 ? 1.4 : 1.6), textAlign: 'center' }}>{each}</Text>)}
         </View>
         {main || small ? <View style={{ width: 48 * k, height: 2, backgroundColor: line, marginBottom: 8 * k }} /> : null}
