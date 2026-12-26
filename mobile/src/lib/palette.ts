@@ -114,7 +114,7 @@ export const PROPHET_VEIL = {
   isa: { plain: '#15223b', '3:37': '#18253d', '19:16': '#182941', '19:22': '#182740', '19:24': '#182941' },
 } as const;
 
-export const PLAY_ART = { ground: '#12161c', shade: 'rgba(18,22,28,0.62)' } as const;
+export const PLAY_ART = { ground: '#12161c', shade: 'rgba(18,22,28,0.62)', dim: 'rgba(16,20,28,0.72)', letter: '#fff7e2', panels: ['#33454f', '#6f452b'] } as const;
 
 export const CHAPTER_ART = { sky: '#a4573f', far: '#7d3f3a', mid: '#5b2f37', near: '#33202b', sun: '#ffd9a0' } as const;
 

@@ -1,5 +1,6 @@
 import type { GameId } from '@shared/play/games';
 import type { ThingId } from '@shared/play/hear';
+import type { LetterId } from '@shared/play/letters';
 
 export const DRAWN = { width: 440, height: 956, middle: 330 };
 
@@ -26,4 +27,13 @@ export const GARDEN = {
   mound: require('../../../assets/play/mound.webp') as number,
 };
 
-export const GAME_COVER: Record<GameId, number> = { hear: THING_PICTURE.moon, plant: THING_PICTURE.palm };
+export const LETTER_PICTURE: Record<LetterId, number> = {
+  أ: require('../../../assets/play/land.webp'),
+  ب: THING_PICTURE.sea,
+  م: require('../../../assets/play/rainy.webp'),
+  ن: THING_PICTURE.palm,
+  ق: THING_PICTURE.moon,
+  ش: THING_PICTURE.sun,
+};
+
+export const GAME_COVER: Record<GameId, number> = { hear: THING_PICTURE.moon, plant: THING_PICTURE.palm, letters: LETTER_PICTURE.م };
