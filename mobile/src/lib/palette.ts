@@ -133,7 +133,6 @@ export const CHAPTER_VEIL: Record<string, string> = {
   'قصص أخرى': '#302f22',
 };
 export const SEAL_ON_RAIN = { ink: '#f3dfba', ground: 'rgba(12,24,32,0.62)' } as const;
-export const HEAD_VEIL = { atlas: '#3d291b', life: '#4a2c3c', the_ten: '#143437', mothers: '#1d2d20', daughters: '#293030', naqibs: '#211b23', sabiqun: '#3c2938' } as const;
 export const veilTone = ({ veil }: { veil: number[] }) => `rgb(${veil.join(',')})`;
 export const PROPHET_VEIL = {
   nuh: { plain: '#23232c', '71:5': '#1d2b37', '11:38': '#24292e', '11:41': '#202a31', '11:42': '#202a32', '11:44': '#222a2e', '11:48': '#202b2d' },

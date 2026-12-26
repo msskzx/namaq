@@ -77,7 +77,7 @@ export default function QuizzesScreen() {
           <SectionCards palette={palette} rows={[[
             { label: 'اختبار فردي', line: 'تختار الأنواع والعدد والصعوبة', art: 'solo', way: pageWay('/quiz/solo') },
             { label: 'اختبار جماعي', line: 'مع أصحابك: ابدأ أو انضم برمزه', art: 'party', way: pageWay('/quiz/party') }]]} />
-          {due.length > 0 && <ZoomOpen way={pageWay('/quiz/missed')}>{go => <PictureLink Icon={History} art="missed" title="عادت إليك" sub="أسئلة أخطأتها، حان وقت مراجعتها" onPress={go} palette={palette} />}</ZoomOpen>}
+          {due.length > 0 && <ZoomOpen way={pageWay('/quiz/missed')} bleed>{go => <PictureLink Icon={History} art="missed" title="عادت إليك" sub="أسئلة أخطأتها، حان وقت مراجعتها" onPress={go} palette={palette} />}</ZoomOpen>}
           <Heading title="العلوم" palette={palette} />
           <SectionCards palette={palette} rows={[SECTIONS.slice(0, 2), SECTIONS.slice(2)].map(row => row.map(each => ({ label: each.name,
             line: shownBranches(branchesOf(each.id)).map(branch => branch.name).join('، '), art: SCIENCE_ART[each.id], way: { pathname: '/quiz/science', params: { id: each.id } } })))} />

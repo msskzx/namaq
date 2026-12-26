@@ -2,12 +2,8 @@ import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { groupWay, pageWay, type Way } from '@/lib/ways';
 import { groupArt } from '@/lib/personArt';
-import { FEATURE_ICON } from '@/components/featureIcons';
 import PictureDoor, { DOOR_GAP } from '@/ui/PictureDoor';
-import PictureLink from '@/ui/PictureLink';
-import ZoomOpen from '@/ui/ZoomOpen';
-import { HEAD_VEIL } from '@/lib/palette';
-import { HEAD_ART, type HeadArt } from '@/ui/headArt';
+import type { HeadArt } from '@/ui/headArt';
 import { PICTURED_GROUPS } from '@shared/tarajimGroups';
 import { counted } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
@@ -20,27 +16,33 @@ import { useTabRetap } from '@/lib/tabRetap';
 import { searchPeople } from '@/lib/tarajim';
 import PersonCards, { ProphetCard } from '@/components/tarajim/PersonCards';
 
-type DoorLink = { label: string; art: HeadArt; picture?: number; way: Way };
+type DoorLink = { label: string; picture: number; way: Way };
 
-const BATTLES_MAP = require('../../assets/tarajim/battles.webp') as number;
+const GROUP_PICTURE: Partial<Record<HeadArt, number>> = {
+  the_ten: require('../../assets/doors/the_ten.webp'),
+  mothers: require('../../assets/doors/mothers.webp'),
+  daughters: require('../../assets/doors/daughters.webp'),
+  sabiqun: require('../../assets/doors/sabiqun.webp'),
+  naqibs: require('../../assets/doors/naqibs.webp'),
+};
 
 const FIRST: readonly DoorLink[] = [
-  { label: 'قصص السيرة', art: 'stories', way: pageWay('/stories') },
-  { label: 'الغزوات والمعارك', art: 'atlas', picture: BATTLES_MAP, way: pageWay('/atlas') },
+  { label: 'قصص السيرة', picture: require('../../assets/doors/stories.webp'), way: pageWay('/stories') },
+  { label: 'الغزوات والمعارك', picture: require('../../assets/doors/battles.webp'), way: pageWay('/atlas') },
 ];
 const PEOPLE: readonly DoorLink[] = [
-  { label: 'كل التراجم', art: 'person', way: pageWay('/people') },
-  ...PICTURED_GROUPS.map(({ key, name }) => ({ label: name, art: groupArt(key), way: groupWay(key) })),
+  { label: 'كل التراجم', picture: require('../../assets/doors/people.webp'), way: pageWay('/people') },
+  ...PICTURED_GROUPS.map(({ key, name }) => ({ label: name, picture: GROUP_PICTURE[groupArt(key)]!, way: groupWay(key) })),
 ];
 const TOGETHER: readonly DoorLink[] = [
-  { label: 'النسب', art: 'nasab', way: pageWay('/nasab') },
-  { label: 'شبكة الصلات', art: 'ties', way: pageWay('/between') },
-  { label: 'حياتهم معًا', art: 'life', way: pageWay('/life') },
+  { label: 'النسب', picture: require('../../assets/doors/nasab.webp'), way: pageWay('/nasab') },
+  { label: 'شبكة الصلات', picture: require('../../assets/doors/ties.webp'), way: pageWay('/between') },
+  { label: 'حياتهم معًا', picture: require('../../assets/doors/life.webp'), way: pageWay('/life') },
 ];
 
-const Doors = ({ links, palette }: { links: readonly DoorLink[]; palette: Palette }) => (
+const Doors = ({ links }: { links: readonly DoorLink[] }) => (
   <View style={{ gap: DOOR_GAP }}>
-    {links.map(({ label, art, picture = HEAD_ART[art], way }) => (art in HEAD_VEIL ? <PictureDoor key={label} way={way} picture={picture} tone={HEAD_VEIL[art as keyof typeof HEAD_VEIL]} name={label} /> : <ZoomOpen key={label} way={way}>{open => <PictureLink door Icon={FEATURE_ICON.stories} art={art} title={label} onPress={open} palette={palette} />}</ZoomOpen>))}
+    {links.map(({ label, picture, way }) => <PictureDoor key={label} way={way} picture={picture} name={label} />)}
   </View>
 );
 
@@ -72,11 +74,11 @@ export default function TarajimScreen() {
         ) : (
           <>
             <ProphetCard palette={palette} />
-            <Doors links={FIRST} palette={palette} />
+            <Doors links={FIRST} />
             <HubHeading text="الأعلام" palette={palette} />
-            <Doors links={PEOPLE} palette={palette} />
+            <Doors links={PEOPLE} />
             <HubHeading text="الصلات بينهم" palette={palette} />
-            <Doors links={TOGETHER} palette={palette} />
+            <Doors links={TOGETHER} />
           </>
         )}
       </ScrollView>
