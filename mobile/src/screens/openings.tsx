@@ -22,6 +22,7 @@ import { CardPicture } from '@/ui/CardShare';
 import type { Quote, Source } from '@/ui/sourceSlot';
 import { editionsOf } from '@shared/quiz/sources';
 import { FEATURE_ICON } from '@/components/featureIcons';
+import SectionBar from '@/ui/SectionBar';
 import SectionHead from '@/ui/SectionHead';
 import type { HeadArt } from '@/ui/headArt';
 import Chip from '@/ui/Chip';
@@ -34,6 +35,7 @@ import { likenessesIn } from '@shared/quran/wordMatch';
 
 const KIND_ART: Record<OpeningKindId, HeadArt> = { praise: 'praise', letters: 'letters', call: 'call', statement: 'statement', oath: 'oaths', condition: 'condition', command: 'command', question: 'question', prayer: 'prayer_against', reason: 'reason' };
 const FIRST_CARDS = 3;
+const ALL = 'الكل';
 
 const quoted = (quotes: readonly Quote[]): Source[] => quotes.map(quote => ({ line: quote.cite ?? '', quotes: [quote], editions: editionsOf([quote]) }));
 
@@ -95,12 +97,9 @@ export default function OpeningsScreen() {
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في فواتح السور', label: 'ابحث في فواتح السور' }} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom }}>
         <PageHead art="openings" title="فواتح السور" palette={palette} />
-        <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 4, paddingBottom: 8 }}>
-          <Chip role="tab" label="الكل" on={!kind} onPress={() => { setKind(null); scroll.current?.scrollTo({ y: 0, animated: false }); }} palette={palette} />
-          {OPENING_KINDS.map(k => {
-            const on = kind === k.id;
-            return <Chip key={k.id} role="tab" label={k.label} on={on} onPress={() => { setKind(on ? null : k.id); scroll.current?.scrollTo({ y: 0, animated: false }); }} palette={palette} />;
-          })}
+        <View style={{ paddingTop: 4, paddingBottom: 8 }}>
+          <SectionBar titles={[ALL, ...OPENING_KINDS.map(k => k.label)]} on={OPENING_KINDS.find(k => k.id === kind)?.label ?? ALL} label="أنواع الفواتح" palette={palette}
+            onPress={title => { setKind(OPENING_KINDS.find(k => k.label === title)?.id ?? null); scroll.current?.scrollTo({ y: 0, animated: false }); }} />
         </View>
         {!kinds.length && <Empty text="لا سورة بهذا الاسم ولا فاتحة فيها هذه الكلمة" palette={palette} />}
         {kinds.map(k => {

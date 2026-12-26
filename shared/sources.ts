@@ -153,7 +153,7 @@ export const SOURCES: Source[] = [
     title: { ar: 'فتح الباري بشرح صحيح البخاري', en: 'Fath al-Bari, a commentary on Sahih al-Bukhari' },
     author: { ar: 'أحمد بن علي بن حجر العسقلاني', en: 'Ibn Hajar al-Asqalani' },
     edition: 'ترقيم محمد فؤاد عبد الباقي، إخراج محب الدين الخطيب، المكتبة السلفية، مصر ١٣٨٠–١٣٩٠هـ، وصوّرتها دور منها دار المعرفة ببيروت، بصفحاتها؛ من نسخة turath.io، ٢٠٢٦-١١-٢٢', link: shamela(1673),
-    licence: PUBLIC_DOMAIN, uses: [USE.stories],
+    licence: PUBLIC_DOMAIN, uses: [USE.stories, USE.drawn],
   },
   {
     id: 'sunan-tirmidhi', group: 'books', files: ['shared/scenes/umar.ts'],

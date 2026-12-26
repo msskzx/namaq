@@ -19,7 +19,7 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `HearGame` | (leave) | [المشاهد](scenes.md) | [components/play/HearGame.tsx:56](../../mobile/src/components/play/HearGame.tsx#L56) |
-| `PlantGame` | (leave) | [المشاهد](scenes.md) | [components/play/PlantGame.tsx:80](../../mobile/src/components/play/PlantGame.tsx#L80) |
+| `PlantGame` | (leave) | [المشاهد](scenes.md) | [components/play/PlantGame.tsx:82](../../mobile/src/components/play/PlantGame.tsx#L82) |
 | `useSceneLeave` | (leave) | [المشاهد](scenes.md) | [lib/hooks/useSceneLeave.ts:11](../../mobile/src/lib/hooks/useSceneLeave.ts#L11) |
 
 ## Sheets
