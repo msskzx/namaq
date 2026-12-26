@@ -10,7 +10,7 @@
     0,
     28
    ],
-   "isnad": true,
+   "isnad": 28,
    "start": 2.5,
    "stop": 13.58,
    "darkInk": true,
@@ -25,7 +25,7 @@
     28,
     42
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 13.58,
    "stop": 20.89,
    "darkInk": true,
@@ -40,7 +40,7 @@
     42,
     51
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 22.48,
    "stop": 28.38,
    "darkInk": false,
@@ -55,7 +55,7 @@
     51,
     56
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 29.98,
    "stop": 34.88,
    "darkInk": true,
@@ -70,7 +70,7 @@
     56,
     60
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 36.28,
    "stop": 41.38,
    "darkInk": true,
@@ -85,7 +85,7 @@
     60,
     63
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 43.18,
    "stop": 51.98,
    "darkInk": false,

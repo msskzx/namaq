@@ -34,5 +34,24 @@ They follow the same rules and are 1200 by 672 WebP too, in `mobile/assets/taraj
 
 - «العشرة المبشرون بالجنة» is ten stars over a mountain, and «كل التراجم» is a sky of many stars. The words behind the stars are Sahih Muslim 2531, «النجوم أمنة للسماء». Never cite «أصحابي كالنجوم» for them, because hadith scholars reject it.
 - «النقباء» uses the picture of the chapter «بيعة العقبة», so a new version of that picture shows in both places.
-- «الغزوات والمعارك» is a map in cut paper, `battles.webp`, 1600 by 896 (owner, 2026-12-26). Its coasts come from the app's own relief picture, and Bahrain is added by hand because that relief lacks it. The dots, without names, are Makkah and al-Madinah (large), then Badr, Khaybar and Tabuk. Green is kept to the Nile, lower Iraq and the southern heights. The map page itself keeps its relief.
 - The seal of the Prophet ﷺ stands on `prophet.webp`, 1600 by 896: a night meadow where the rain is leaving, with a river under the moon. The strokes are fine and quiet, because the owner found thick strokes playful, and the grass bows over instead of standing in spikes (2026-12-26). It shows no known place and stands for no text.
+
+### The cards of the التراجم hub
+
+Each card has a wide picture of its own in `mobile/assets/doors/`, 1600 by 504 WebP. The owner disliked a picture on the left with a blur or a flat colour beside it, so one scene runs across the whole card (2026-12-26). The main thing stands in the left 45%. The right side carries the same scene on, quiet and dark, for the cream name. Keep stars and other bright points out from behind the name, because they read as dots of its letters.
+
+A group's card shows something from the group's own story, not a general scene.
+
+| Card | Picture | From |
+|---|---|---|
+| «قصص السيرة» | a pale road through palms and hills | no text; the land that was painted on the section's scroll |
+| «الغزوات والمعارك» | the map in cut paper, in dark colours | the coasts come from the app's own relief picture. The marks, without names, are Makkah and al-Madinah (large), then Badr and Khaybar |
+| «كل التراجم» | a night sky with a crescent and fine stars | «النجوم أمنة للسماء», Sahih Muslim 2531 |
+| «العشرة المبشرون بالجنة» | ten stars over a mountain | the same hadith |
+| «أمهات المؤمنين» | the sheets of the Quran, wrapped, on a shelf | «ثم عند حفصة بنت عمر», Sahih al-Bukhari 4986. No writing shows. The shelf, the cloth and the leather are imagined |
+| «بنات النبي ﷺ» | four flowers on one branch | no text; four daughters |
+| «السابقون» | the lit house by al-Safa | as in the older picture |
+| «النقباء» | sleeping tents, a path, a tree under a moon almost full | «فلما استثقل الناس من النوم تسللنا من فرشنا … حتى اجتمعنا بالعقبة», «أوسط أيام التشريق» (Siyar 1/251), «عند العقبة تحت الشجرة» (Siyar 1/248). The shapes of the mountain and the tents are imagined |
+| «النسب» | an old tree whose limbs part again and again | no text |
+| «شبكة الصلات» | two ropes tied together | no text; the section's own picture |
+| «حياتهم معًا» | two lines of steps that meet and go on together | no text |

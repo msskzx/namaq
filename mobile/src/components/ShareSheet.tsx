@@ -16,7 +16,7 @@ import { SharedPicture } from '@/ui/cardContext';
 import SharePages, { ShareBrand, type Shot } from './SharePages';
 import { num } from '@shared/quran/arabicNumber';
 import { PAGE_GUTTER, usePalette } from '@/lib/theme';
-import IconButton, { roundCentre } from '@/ui/IconButton';
+import IconButton from '@/ui/IconButton';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLatestRun } from '@/lib/hooks/useLatestRun';
@@ -154,12 +154,12 @@ export default function ShareSheet() {
             {copied === 'copied' ? 'نُسخ النص' : 'تعذّر نسخ النص.'}
           </Text>
         ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 12, minHeight: 72, backgroundColor: palette.paper }}>
-          <IconButton name="شارك" Icon={Send} label={shots ? 'شارك هذه الصورة' : 'شارك كصورة'} onPress={() => shownShot && void shareImageFile(shownShot.uri)} round big disabled={!shownShot} />
-          {words ? <IconButton centre={roundCentre(true)} name="انسخ" Icon={Copy} label="انسخ النص" onPress={copy} tone="ink" /> : null}
-          {paged && <IconButton centre={roundCentre(true)} name="احفظ" Icon={ImageDown} label="احفظ الصور في الجهاز" onPress={saveAll} tone="ink" disabled={!shots || saved === 'saving'} />}
-          {request?.onVideo && <IconButton centre={roundCentre(true)} name="فيديو" label="شارك كفيديو" onPress={() => video(request.onVideo)} Icon={Clapperboard} tone="ink" />}
-          {request?.onPageVideo && <IconButton centre={roundCentre(true)} name="فيديو الصفحة" label="شارك الصفحة كفيديو" onPress={() => video(request.onPageVideo)} Icon={ListVideo} tone="ink" />}
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 20, paddingTop: 14, minHeight: 78, backgroundColor: palette.paper }}>
+          <IconButton name="شارك" Icon={Send} label={shots ? 'شارك هذه الصورة' : 'شارك كصورة'} onPress={() => shownShot && void shareImageFile(shownShot.uri)} tone="ink" disabled={!shownShot} />
+          {words ? <IconButton name="انسخ" Icon={Copy} label="انسخ النص" onPress={copy} tone="ink" /> : null}
+          {paged && <IconButton name="احفظ" Icon={ImageDown} label="احفظ الصور في الجهاز" onPress={saveAll} tone="ink" disabled={!shots || saved === 'saving'} />}
+          {request?.onVideo && <IconButton name="فيديو" label="شارك كفيديو" onPress={() => video(request.onVideo)} Icon={Clapperboard} tone="ink" />}
+          {request?.onPageVideo && <IconButton name="فيديو الصفحة" label="شارك الصفحة كفيديو" onPress={() => video(request.onPageVideo)} Icon={ListVideo} tone="ink" />}
         </View>
       </View>
     </FullScreen>

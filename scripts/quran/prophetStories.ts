@@ -7,7 +7,7 @@ import type { AyatSpan, StoryWords, ToldData, ToldStory } from '../../shared/qur
 type Ayat = { surah: number; from: number; to?: number; words?: [number, number]; page?: number };
 type Place = { vol: number; page: number };
 type Span = { first: string; last: string; page: number; vol?: number; book?: 'bukhari'; number?: number; print?: [ours: string, printed: string][] };
-type Scene = { ayah: Ayat; at?: Place; title: [number, number]; explain: Span[]; others: Ayat[]; picture: { words: string; draws: string } | null };
+type Scene = { ayah: Ayat; at?: Place; title: [number, number]; explain: Span[]; beside?: true; others: Ayat[]; picture: { words: string; draws: string } | null };
 export type StoryFile = { style: string; scenes: Scene[]; places: (Ayat & Place)[]; hadith: { number: number; page: number }[]; headings?: (Span & { scenes: number[] })[] };
 
 export type Books = { bidaya: (vol: number, page: number) => string; bukhari: (vol: number, page: number) => string; ayah: (key: string) => readonly string[] | undefined };
@@ -101,7 +101,7 @@ export function tellStory(file: StoryFile, books: Books): ToldStory {
       const said = bones([words.join(' '), ...explain.map(each => each[2])].join(' ')).join(' ');
       if (!said.includes(bones(scene.picture.words).join(' '))) throw new Error(`${name}: the picture's words «${scene.picture.words}» are not in the scene`);
     }
-    return { ayat: span(scene.ayah), title: scene.title, explain, others: scene.others.map(span), ...(scene.picture ? { drawn: true as const } : {}) };
+    return { ayat: span(scene.ayah), title: scene.title, explain, others: scene.others.map(span), ...(scene.beside ? { beside: true as const } : {}), ...(scene.picture ? { drawn: true as const } : {}) };
   });
   for (const place of file.places) checkQuoted(place, place, books);
   for (const { number, page } of file.hadith) {

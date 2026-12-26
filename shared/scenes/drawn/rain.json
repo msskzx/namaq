@@ -10,7 +10,7 @@
     0,
     24
    ],
-   "isnad": true,
+   "isnad": 24,
    "start": 2.5,
    "stop": 11.58,
    "darkInk": true,
@@ -25,7 +25,7 @@
     24,
     39
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 12.66,
    "stop": 19.02,
    "darkInk": false,
@@ -40,7 +40,7 @@
     39,
     55
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 19.87,
    "stop": 26.75,
    "darkInk": true,
@@ -55,7 +55,7 @@
     55,
     68
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 27.56,
    "stop": 33.62,
    "darkInk": true,
@@ -70,7 +70,7 @@
     68,
     82
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 33.62,
    "stop": 40.5,
    "darkInk": true,
@@ -85,7 +85,7 @@
     82,
     90
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 40.5,
    "stop": 44.86,
    "darkInk": true,
@@ -100,7 +100,7 @@
     90,
     97
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 44.86,
    "stop": 49.66,
    "darkInk": true,
@@ -115,7 +115,7 @@
     97,
     103
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 49.66,
    "stop": 55.26,
    "darkInk": true,
@@ -130,7 +130,7 @@
     103,
     109
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 56.15,
    "stop": 60.51,
    "darkInk": false,
@@ -145,7 +145,7 @@
     109,
     123
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 61.23,
    "stop": 67.33,
    "darkInk": false,
@@ -160,7 +160,7 @@
     123,
     136
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 68.14,
    "stop": 73.83,
    "darkInk": false,
@@ -175,7 +175,7 @@
     136,
     148
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 74.69,
    "stop": 80.24,
    "darkInk": false,
@@ -190,7 +190,7 @@
     148,
     157
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 80.24,
    "stop": 85.24,
    "darkInk": false,
@@ -205,7 +205,7 @@
     157,
     163
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 86.24,
    "stop": 90.64,
    "darkInk": true,
@@ -220,7 +220,7 @@
     163,
     173
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 90.64,
    "stop": 97.04,
    "darkInk": true,

@@ -331,8 +331,7 @@ const inside = (x) =>
         block(-2.2, 2.2, -0.14, 0.3, 4.1, 4.6, WOOD),
         ...battlement(-12, 12, 1, 1.6, 6.6, 0.75, 0.95),
         ...doorLeaf([-1.7, 0.7], 1.7, 4.2, 0, 1),
-        ...doorLeaf([1.7, 0.7], 1.7, 4.2, 0, -1),
-        slab([0, 0.42, 2], [[0, 0, 1], [0, 1, 0], [1, 0, 0]], [0.13, 0.1, 1.9], WOOD),
+        ...doorLeaf([1.7, 0.7], 1.7, 4.2, 1.15, -1),
         block(3, 5.2, -1.3, 0, 0, 0.9, STONE),
         block(-8.6, -4.6, -2.4, 2, 0, 8.8, STONE, 0.62),
         ...battlement(-8.6, -4.6, -2.5, -1.9, 8.8, 0.65, 0.95),
@@ -394,15 +393,11 @@ const wall = (x) =>
 const dawnBands = hatch.bands(['#1b2430', '#33414e', '#5d6a70', '#a98f7c', '#e0b78c', '#f6dfb8'], [0.14, 0.28, 0.44, 0.62, 0.86]);
 
 const road = (x) => {
-  const bend = (py) => -0.4 + Math.sin(py * 0.11) * 2.6,
-    dykes = Array.from({ length: 9 }, (_, i) => [-4 + i * 3.4, -1.2 + i * 3.4]);
+  const bend = (py) => -0.4 + Math.sin(py * 0.11) * 2.6;
   hatch.onto(
     x,
     hatch.draw(
-      [
-        block(-200, 200, -20, 160, -1, 0, EARTH),
-        ...dykes.flatMap(([a, b]) => [block(bend(a) - 3, bend(a) - 2.55, a, b, 0, 0.62 + 0.1 * random(a, 1, 5), STONE, 0.8), block(bend(a) + 2.3, bend(a) + 2.75, a, b, 0, 0.55 + 0.12 * random(a, 2, 5), STONE, 0.8)]),
-      ],
+      [block(-200, 200, -20, 160, -1, 0, EARTH)],
       {
         eye: [-0.6, -9, 2.3],
         at: [0.5, 8, 1.75],
@@ -417,7 +412,7 @@ const road = (x) => {
         dense: 1.1,
         rim: 0.6,
         scratches: 0.02,
-        through: ([a, b, z]) => (z > 0.01 ? 1 : smooth(1.5, 1.2, Math.abs(a - bend(b)) + (fbm(a, b, 61, 3) - 0.5) * 0.9)),
+        through: ([a, b, z]) => (z > 0.01 ? 1 : smooth(1.5, 1.2, Math.abs(a - bend(b)) + (fbm(a, b, 61, 3) - 0.5) * 0.9) * 0.55 + 0.3),
         shade: (p, n) => (n[2] > 0.5 ? 0.42 : 0.3),
         sky: land((a, y) => dawnBands(0.24 + y / 620 + (fbm(a / 320, y / 46, 27, 5) - 0.5) * 0.6), [
           { at: 640, high: 200, wide: 300, colour: '#44525c', scratch: '#1b2430', s: 8 },

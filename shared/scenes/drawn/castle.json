@@ -10,7 +10,7 @@
     0,
     34
    ],
-   "isnad": true,
+   "isnad": 17,
    "start": 2.5,
    "stop": 8.5,
    "darkInk": false,
@@ -25,7 +25,7 @@
     34,
     49
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 8.5,
    "stop": 14.03,
    "darkInk": false,
@@ -40,7 +40,7 @@
     49,
     71
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 14.75,
    "stop": 23.2,
    "darkInk": false,
@@ -64,7 +64,7 @@
     71,
     102
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 23.2,
    "stop": 32.99,
    "darkInk": false,
@@ -95,7 +95,7 @@
     102,
     114
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 34.06,
    "stop": 44.5,
    "darkInk": false,
@@ -126,7 +126,7 @@
     114,
     121
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 44.5,
    "stop": 52.28,
    "darkInk": false,
@@ -150,7 +150,7 @@
     121,
     137
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 53.22,
    "stop": 63.08,
    "darkInk": false,
@@ -169,10 +169,10 @@
     },
     {
      "phrase": "عَلَالِيَّ",
-     "meaning": "الْغُرْفَةُ وَالْجَمْعُ (الْعَلَالِيُّ)",
-     "book": "mukhtar",
-     "at": "ص ٢١٦",
-     "url": "https://shamela.ws/book/23193/2274"
+     "meaning": "جَمْعُ عَلِّيَّةٍ بِتَشْدِيدِ التَّحْتَانِيَّةِ وَهِيَ الْغُرْفَةُ",
+     "book": "fath",
+     "at": "٧/٣٤٤",
+     "url": "https://shamela.ws/book/1673/4172"
     }
    ]
   },
@@ -181,7 +181,7 @@
     137,
     155
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 64,
    "stop": 70.75,
    "darkInk": false,
@@ -205,7 +205,7 @@
     155,
     170
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 71.42,
    "stop": 77.2,
    "darkInk": false,
@@ -220,7 +220,7 @@
     170,
     188
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 77.2,
    "stop": 88.9,
    "darkInk": false,
@@ -258,7 +258,7 @@
     188,
     215
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 88.9,
    "stop": 94.9,
    "darkInk": false,
@@ -273,7 +273,7 @@
     215,
     234
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 94.9,
    "stop": 103.92,
    "darkInk": false,
@@ -304,7 +304,7 @@
     234,
     257
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 104.78,
    "stop": 111.55,
    "darkInk": false,
@@ -328,7 +328,7 @@
     257,
     274
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 112.22,
    "stop": 117.55,
    "darkInk": false,
@@ -343,7 +343,7 @@
     274,
     288
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 118.24,
    "stop": 125.57,
    "darkInk": false,
@@ -367,7 +367,7 @@
     288,
     298
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 126.36,
    "stop": 133.6,
    "darkInk": false,
@@ -391,7 +391,7 @@
     298,
     313
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 133.6,
    "stop": 141.6,
    "darkInk": false,

@@ -9,7 +9,7 @@ const STORY = {
   shade: '6,7,10',
   veil: [6, 7, 10],
   colors: { ink: '#fbf6ea', gold: '#f0cf8c' },
-  pages: {},
+  pages: { 0: { chain: 17 } },
   shots: [
     ['far', 0],
     ['gate', 2],

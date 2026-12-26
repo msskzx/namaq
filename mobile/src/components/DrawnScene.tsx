@@ -7,7 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { bookPlace, bookSource, drawnName, ofBook, ofSurah, pageAyat, pageKeys, pageNames, sceneKeys, shownRange, topicOf, type AyatScene, type DrawnPage, type DrawnScene as Scene, type BookPage, type BookScene } from '@shared/scenes/drawn';
-import { bookMeanings, bookMeaningSources, scenePassage } from '@shared/scenes/drawn/words';
+import { bookMeanings, bookMeaningSources, scenePassage, toldPassages } from '@shared/scenes/drawn/words';
 import { drawnMeanings, drawnTafsir } from '@shared/scenes/drawn/meanings';
 import { LIVE_SHOTS } from '@shared/scenes/live';
 import { brushed, gust } from '@shared/scenes/live/growth';
@@ -134,11 +134,16 @@ function BookMeanings({ scene, page, size }: { scene: BookScene; page: BookPage;
 
 function BookWords({ scene, page, last, room }: { scene: BookScene; page: BookPage; last: boolean; room: number }) {
   const [size, setSize] = useState(page.isnad ? 22 : 27);
-  const ink = page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark;
+  const ink = page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark, quiet = quietInk(page.darkInk);
+  const { isnad, words } = toldPassages(scene, page, drawnText);
   return (
     <View style={{ gap: 14 }}>
       <View onLayout={({ nativeEvent: { layout } }) => { if (layout.height > room) setSize(size * Math.sqrt(room / layout.height) * 0.98); }}>
-        <Preserved passage={scenePassage(scene, page, drawnText)} quran={ink} selectable={false} style={{ color: ink, fontSize: size, lineHeight: size * 1.8, textAlign: 'right', writingDirection: 'rtl' }} />
+        <Text style={{ color: ink, fontSize: size, lineHeight: size * 1.8, textAlign: 'right', writingDirection: 'rtl' }}>
+          {isnad ? <Preserved passage={isnad} quran={quiet} selectable={false} style={{ color: quiet }} /> : null}
+          {isnad && words ? ' ' : null}
+          {words ? <Preserved passage={words} quran={ink} selectable={false} /> : null}
+        </Text>
         <BookMeanings scene={scene} page={page} size={Math.max(SMALLEST / UI_SCALE, size * OF_REPORT)} />
         {last && !scene.whole ? <Text accessible={false} style={{ color: ink, fontSize: size, textAlign: 'right' }}>…</Text> : null}
       </View>

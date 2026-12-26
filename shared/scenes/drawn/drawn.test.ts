@@ -11,7 +11,7 @@ import { gharibOfAyah } from '../../quran/wordBooks';
 import { sadiPassages } from '../../quran/tafsirSadiData';
 import { AYAT_SCENES, BOOK_SCENES, drawnName, drawnScene, pageAyat, pageKeys, sceneKeys, SURAH_SCENES, topicOf, type AyatScene } from './index';
 import { sahihWords, surahKeys, surahMeanings } from './surah';
-import { scenePassage, sceneWords, shownText } from './words';
+import { scenePassage, sceneWords, shownText, toldPassages } from './words';
 import { drawnMeanings, drawnTafsir } from './meanings';
 
 const wordsOf = (key: string) => {
@@ -37,6 +37,21 @@ test('every scene shows the words of its ayat or its report once, whole and in o
   }
 });
 
+test('the soft ink covers the names that carry a report, and stops where its story begins', () => {
+  for (const scene of BOOK_SCENES) {
+    const pages = scene.pages.map(page => toldPassages(scene, page, drawnText));
+    for (const [i, { isnad, words }] of pages.entries()) {
+      const both = [isnad, words].flatMap(part => (part ? [bookText(part.text)] : [])).join(' ');
+      expect(both.split(/\s+/), scene.id).toEqual(bookText(scenePassage(scene, scene.pages[i], drawnText).text).split(/\s+/));
+    }
+    const told = pages.findIndex(({ words }) => words);
+    expect(pages.slice(0, told + 1).some(({ isnad }) => isnad), scene.id).toBe(true);
+    expect(pages.slice(told + 1).some(({ isnad }) => isnad), scene.id).toBe(false);
+  }
+  const [opening] = BOOK_SCENES.filter(({ id }) => id === 'dimad').map(scene => toldPassages(scene, scene.pages[0], drawnText));
+  expect(bookText(opening.words!.text).replace(/\p{M}/gu, '')).toMatch(/^أن ضمادا /);
+});
+
 test('every word meaning explains a word of its own page, in the words of the book it opens', () => {
   for (const scene of AYAT_SCENES) for (const page of scene.pages) for (const { key, word, phrase, says } of drawnMeanings(scene, page)) {
     expect(pageKeys(scene, page), scene.id).toContain(key);
@@ -51,7 +66,7 @@ test('a word of a report is explained on its own page, in the words of the comme
   for (const scene of BOOK_SCENES) for (const page of scene.pages) for (const { phrase, meaning, book, at, url } of page.meanings ?? []) {
     expect(bookText(scenePassage(scene, page, drawnText).text), scene.id).toContain(phrase);
     if (book === 'mukhtar') {
-      const entries = Array.from({ length: mukhtarSize() }, (_, i) => mukhtarEntry(i).entry).filter(entry => mukhtarPage(entry) === url && mukhtarPlace(entry).startsWith(at));
+      const entries = Array.from({ length: mukhtarSize() }, (_, i) => mukhtarEntry(i).entry).filter(entry => mukhtarPage(entry) === url && mukhtarPlace(entry) === at);
       expect(entries.map(({ raw }) => raw).join('\n'), `${scene.id}: ${phrase}`).toContain(meaning);
       continue;
     }
