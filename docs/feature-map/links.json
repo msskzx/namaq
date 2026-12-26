@@ -4476,9 +4476,9 @@
   ]
  },
  {
-  "file": "mobile/src/components/stories/ChapterDoor.tsx",
-  "line": 12,
-  "owner": "ChapterDoor",
+  "file": "mobile/src/components/stories/ChapterTile.tsx",
+  "line": 10,
+  "owner": "ChapterTile",
   "key": "way",
   "label": null,
   "how": "inTab",
@@ -4489,9 +4489,9 @@
   ]
  },
  {
-  "file": "mobile/src/components/stories/ChapterDoor.tsx",
-  "line": 12,
-  "owner": "ChapterDoor",
+  "file": "mobile/src/components/stories/ChapterTile.tsx",
+  "line": 10,
+  "owner": "ChapterTile",
   "key": "way",
   "label": null,
   "how": "inTab",
@@ -5863,7 +5863,7 @@
  },
  {
   "file": "mobile/src/screens/prophets.tsx",
-  "line": 35,
+  "line": 37,
   "owner": "ProphetsScreen",
   "key": "way",
   "label": null,
@@ -5876,7 +5876,7 @@
  },
  {
   "file": "mobile/src/screens/prophets.tsx",
-  "line": 37,
+  "line": 42,
   "owner": "ProphetsScreen",
   "key": "way",
   "label": null,
@@ -6123,7 +6123,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 32,
+  "line": 33,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -6136,7 +6136,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 41,
+  "line": 42,
   "owner": "BattleLink",
   "key": "onPress",
   "label": "صفحة الغزوة",

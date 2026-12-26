@@ -22,8 +22,9 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, openBattle, openStory } from '@/lib/ways';
 import { allStories } from '@shared/history';
 import { storyChapterList, storyTabList } from '@/lib/stories';
-import ChapterDoor from '@/components/stories/ChapterDoor';
+import ChapterTile from '@/components/stories/ChapterTile';
 import { DOOR_GAP } from '@/ui/PictureDoor';
+import { inRows, TileRow, useTileColumns } from '@/ui/PictureTile';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 
@@ -73,10 +74,13 @@ function FoldedChapterCard({ chapter, palette, onLeave }: { chapter: StoryChapte
   );
 }
 
+const ChapterRow = ({ chapters }: { chapters: StoryChapter[] }) => <TileRow>{chapters.map(chapter => <ChapterTile key={chapter.name} chapter={chapter} />)}</TileRow>;
+
 function YearPage({ page, width, height, top, bottom, palette }: { page: StoriesPage; width: number; height: number; top: number; bottom: number; palette: Palette }) {
   const shrink = useShrinkOnScroll();
+  const columns = useTileColumns();
   return (
-    <FlatList data={page.chapters} keyExtractor={chapter => chapter.name} onScroll={shrink} scrollEventThrottle={16} style={{ width, height, direction: 'rtl' }}
+    <FlatList data={inRows(page.chapters, columns)} keyExtractor={([{ name }]) => name} onScroll={shrink} scrollEventThrottle={16} style={{ width, height, direction: 'rtl' }}
       contentContainerStyle={{ padding: 16, paddingTop: page.key === 'all' ? top : top + 16, paddingBottom: bottom, gap: DOOR_GAP }}
       ListHeaderComponent={page.key === 'all' ? undefined : (
         <View style={{ gap: 2 }}>
@@ -84,7 +88,7 @@ function YearPage({ page, width, height, top, bottom, palette }: { page: Stories
           {page.refs.length ? <Reference sources={[{ line: 'مصدر السنة', quotes: page.refs }]} palette={palette} /> : null}
         </View>
       )}
-      renderItem={({ item }) => <ChapterDoor chapter={item} />} />
+      renderItem={({ item }) => <ChapterRow chapters={item} />} />
   );
 }
 
@@ -105,13 +109,14 @@ function Contents({ open, onClose, palette }: { open: boolean; onClose: () => vo
 const chaptersNamed = nameSearch<StoryChapter>(({ name }) => [name]);
 
 function Found({ query, palette }: { query: string; palette: Palette }) {
+  const columns = useTileColumns();
   const chapters = chaptersNamed(storyChapterList(), query);
   const stories = searchStories(allStories(), query);
   if (!chapters.length && !stories.length) return <Empty text="لا قصة ولا باب فيه هذه الكلمات" palette={palette} />;
   return (
     <>
       <View style={{ gap: DOOR_GAP }}>
-        {chapters.map(chapter => <ChapterDoor key={chapter.name} chapter={chapter} />)}
+        {inRows(chapters, columns).map(row => <ChapterRow key={row[0].name} chapters={row} />)}
       </View>
       {stories.length > 0 && <Card palette={palette} pad={[4, 14]} gap={0}>
         {stories.map((story, i) => <StoryRow key={story.slug} name={story.name} slug={story.slug} palette={palette} top={i > 0} />)}
