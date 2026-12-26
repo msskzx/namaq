@@ -10,7 +10,7 @@
     0,
     24
    ],
-   "isnad": true,
+   "isnad": 24,
    "start": 2.5,
    "stop": 11.37,
    "darkInk": true,
@@ -25,7 +25,7 @@
     24,
     37
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 12.97,
    "stop": 20.65,
    "darkInk": false,
@@ -40,7 +40,7 @@
     37,
     46
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 21.94,
    "stop": 28.14,
    "darkInk": true,
@@ -55,7 +55,7 @@
     46,
     58
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 29.34,
    "stop": 37.14,
    "darkInk": true,
@@ -70,7 +70,7 @@
     58,
     71
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 38.34,
    "stop": 46.14,
    "darkInk": true,
@@ -85,7 +85,7 @@
     71,
     85
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 47.34,
    "stop": 54.64,
    "darkInk": true,
@@ -100,7 +100,7 @@
     85,
     98
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 55.84,
    "stop": 63.14,
    "darkInk": true,
@@ -115,7 +115,7 @@
     98,
     109
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 64.34,
    "stop": 71.14,
    "darkInk": true,
@@ -130,7 +130,7 @@
     109,
     116
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 71.14,
    "stop": 80.14,
    "darkInk": true,

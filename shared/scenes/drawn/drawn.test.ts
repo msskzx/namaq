@@ -10,7 +10,7 @@ import { gharibOfAyah } from '../../quran/wordBooks';
 import { sadiPassages } from '../../quran/tafsirSadiData';
 import { AYAT_SCENES, BOOK_SCENES, drawnName, drawnScene, pageAyat, pageKeys, sceneKeys, SURAH_SCENES, topicOf, type AyatScene } from './index';
 import { sahihWords, surahKeys, surahMeanings } from './surah';
-import { scenePassage, sceneWords, shownText } from './words';
+import { scenePassage, sceneWords, shownText, toldPassages } from './words';
 import { drawnMeanings, drawnTafsir } from './meanings';
 
 const wordsOf = (key: string) => {
@@ -34,6 +34,21 @@ test('every scene shows the words of its ayat or its report once, whole and in o
     expect(scene.book === 'siyar' ? words[first - 1]?.[0].at(-1) : first, scene.id).toBe(scene.book === 'siyar' ? ':' : 0);
     expect(shown.at(-1), scene.id).toMatch(/[.»،]$/);
   }
+});
+
+test('the soft ink covers the names that carry a report, and stops where its story begins', () => {
+  for (const scene of BOOK_SCENES) {
+    const pages = scene.pages.map(page => toldPassages(scene, page, drawnText));
+    for (const [i, { isnad, words }] of pages.entries()) {
+      const both = [isnad, words].flatMap(part => (part ? [bookText(part.text)] : [])).join(' ');
+      expect(both.split(/\s+/), scene.id).toEqual(bookText(scenePassage(scene, scene.pages[i], drawnText).text).split(/\s+/));
+    }
+    const told = pages.findIndex(({ words }) => words);
+    expect(pages.slice(0, told + 1).some(({ isnad }) => isnad), scene.id).toBe(true);
+    expect(pages.slice(told + 1).some(({ isnad }) => isnad), scene.id).toBe(false);
+  }
+  const [opening] = BOOK_SCENES.filter(({ id }) => id === 'dimad').map(scene => toldPassages(scene, scene.pages[0], drawnText));
+  expect(bookText(opening.words!.text).replace(/\p{M}/gu, '')).toMatch(/^أن ضمادا /);
 });
 
 test('every word meaning explains a word of its own page, in the words of the book it opens', () => {

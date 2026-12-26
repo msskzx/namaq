@@ -357,7 +357,7 @@ window.ready = (async () => {
     old: STORY.TOTAL,
     stops: stops(),
     title: STORY.title.join(' '),
-    isnad: STORY.isnad || 0,
+    isnad: STORY.P.map((p, i) => (isIsnad(i) ? p.chain || p.w.length : 0)),
     texts: TEXT,
     meanings: STORY.P.map((p) => p.m),
     darkInk: STORY.P.map(darkInk),
