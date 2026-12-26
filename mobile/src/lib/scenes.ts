@@ -12,6 +12,7 @@ import { nameSearch } from '@shared/search/names';
 import { ayahOf, surahNames } from './branches';
 import { drawnText } from './drawnText';
 import { allScenes } from './links';
+import { prophetsNamed, shownProphets, isTold } from './prophets';
 import { openedScenes } from './settings';
 
 type NamedScene = { id: string; name: string; text: string; ofSurah?: true };
@@ -34,13 +35,13 @@ const scenesNamed = nameSearch<NamedScene>(({ name, text, ofSurah }) => [`مشه
 
 export const scenesFound = (typed: string) => scenesNamed(namedScenes(), plainSpelling(typed).replace(/\d+/g, digits => num(Number(digits))));
 
-const SECTIONS = [{ id: 'quran', name: 'القرآن' }, { id: 'hadith', name: 'الحديث والسيرة' }, { id: 'people', name: 'الأعلام' }] as const;
+const SECTIONS = [{ id: 'quran', name: 'القرآن' }, { id: 'hadith', name: 'الحديث والسيرة' }, { id: 'people', name: 'الأعلام' }, { id: 'prophets', name: 'قصص الأنبياء' }] as const;
 export type SceneSection = (typeof SECTIONS)[number]['id'];
 
 const sections = once(() => new Map(allScenes().map(({ id, links }): [string, SceneSection] =>
   [id, id === UMAR_KEY || caliphOf(id) || links.some(link => 'person' in link) ? 'people' : links[0] && !('ayah' in links[0]) ? 'hadith' : 'quran'])));
 
-export const heldSections = once(() => SECTIONS.filter(({ id }) => [...sections().values()].includes(id)));
+export const heldSections = once(() => SECTIONS.filter(({ id }) => id === 'prophets' || [...sections().values()].includes(id)));
 
 export function noteSceneOpened(id: string) {
   const opened = openedScenes.get();
@@ -54,3 +55,20 @@ const listed = once(() => unopenedFirst(openedScenes.get()));
 
 export const shownScenes = (query: string, section?: SceneSection): string[] =>
   (query.trim() ? scenesFound(query).map(({ id }) => id) : listed()).filter(id => !section || sections().get(id) === section);
+
+export type SceneItem = { scene: string } | { prophet: string };
+
+const SCENES_BETWEEN = 2;
+
+const storiesShown = (query: string) => (query.trim() ? prophetsNamed(query) : shownProphets).filter(isTold).map(({ slug }): SceneItem => ({ prophet: slug }));
+
+export function shownItems(query: string, section?: SceneSection): SceneItem[] {
+  const scenes = shownScenes(query, section).map((scene): SceneItem => ({ scene }));
+  if (section && section !== 'prophets') return scenes;
+  const stories = storiesShown(query);
+  const placed = Math.ceil(scenes.length / SCENES_BETWEEN);
+  return [
+    ...Array.from({ length: placed }, (_, at) => [...scenes.slice(at * SCENES_BETWEEN, (at + 1) * SCENES_BETWEEN), ...stories.slice(at, at + 1)]).flat(),
+    ...stories.slice(placed),
+  ];
+}

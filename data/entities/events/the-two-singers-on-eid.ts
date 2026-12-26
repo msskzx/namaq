@@ -10,7 +10,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const theTwoSingersOnEid = {
   kind: 'EVENT',
   slug: 'the-two-singers-on-eid',
-  name: "القينتان يوم العيد",
+  name: "القَيْنتان يوم العيد",
   nameTransliterated: "The two singing girls on the day of Eid",
   type: 'OTHER',
   fields: {},

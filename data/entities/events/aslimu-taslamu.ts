@@ -10,7 +10,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const aslimuTaslamu = {
   kind: 'EVENT',
   slug: 'aslimu-taslamu',
-  name: "أسلموا تسلموا",
+  name: "أَسلِموا تَسلَموا",
   nameTransliterated: "Accept islam and be safe",
   type: 'OTHER',
   fields: {},

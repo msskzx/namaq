@@ -134,3 +134,12 @@ test('/stories finds a story by its name, and none for words no story holds', as
   await expect(page.getByText('لا قصة ولا باب فيه هذه الكلمات').filter({ visible: true })).toBeVisible();
   await expect(page.getByRole('link').filter({ visible: true })).toHaveCount(0);
 });
+
+test('the scenes page lists the prophets\' stories, and a story opens in full screen', async ({ page }) => {
+  await page.goto('/scenes');
+  await page.getByRole('radio', { name: 'قصص الأنبياء' }).click();
+  await expect(page.getByRole('link', { name: /^شاهد قصة / }).first()).toHaveAccessibleName('شاهد قصة آدم عليه السلام');
+  await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('يونس');
+  await page.getByRole('link', { name: 'شاهد قصة يونس عليه السلام' }).click();
+  await expect(page).toHaveURL(/scene\?prophet=yunus/);
+});
