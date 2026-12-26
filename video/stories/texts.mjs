@@ -16,7 +16,6 @@ export const AYAT = {
   sahab: [24, 43, 43],
   habbah: [2, 261, 261],
   falak: [36, 33, 40],
-  wadi: [13, 17, 17],
   fulk: [11, 42, 44],
   falaq: [6, 95, 99],
   rabwah: [2, 265, 266],

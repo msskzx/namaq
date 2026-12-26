@@ -40,7 +40,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `sahab` | al-Nur 43 | block print with fading colours |
 | `habbah` | al-Baqarah 261 | straw inlay |
 | `falak` | Ya-Sin 33 to 40 | quilled paper strips |
-| `wadi` | al-Ra'd 17 | flat coloured triangles |
+| `wadi` | al-Ra'd 16 and 17 | one valley in brush strokes, for the app only |
 | `fulk` | Hud 42 to 44 | oil painting |
 | `falaq` | al-An'am 95 to 99 | cyanotype sun print |
 | `rabwah` | al-Baqarah 265 and 266 | geometric shapes |
@@ -125,7 +125,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - Lightning in `sahab` brightens slowly, once in about four seconds, never as a fast flicker.
 - `habbah` draws what the ayah counts: seven ears, and exactly 100 grains (20 rows of 5) in every ear.
 - `falak` says what Ibn Qutaybah says of the old «عرجون»: a date stalk a year old that has bent and grown thin, drawn beside the last moon. The rings of its last page stand for «فلك» and are no map of the sky.
-- `wadi` follows Ibn Qutaybah: a wide and a narrow valley each fill to their own size, the foam rides above the water, and it ends on the two banks («ما رمى به الوادي إلى جنباته»).
+- `wadi` follows Ibn Qutaybah: a wide and a narrow valley each fill to their own size, the foam rides above the water, and it ends on the two banks («ما رمى به الوادي إلى جنباته»). Its valley keeps one place and size on every page (owner, 2026-12-26), and only the light, the water, the foam and the fire change. It opens with ayah 16 and four places of it in al-Sa'di's words, because ﴿أَنزَلَ﴾ names no doer, and the scene stays about ayah 17 (`topic`). Its last three pages hold all that al-Sa'di says of ayah 17, a paragraph a page (`explains`). It has no film: `wadi/scene.sh` paints it (`paint.py`), makes its sound and writes the app's files. The words of its pages are in `shared/scenes/drawn/wadi.json`, and the two beds, which the painting and the moving water share, are in `shared/scenes/live/wadiRivers.json`.
 - `fulk` shows the ship, the waves and the mountains only, and nobody in or near them. The shape of the ship is imagined.
 - `falaq` draws nothing for al-An'am 98, on the creation of man: the night sky of ayah 97 stays.
 - `rabwah` draws the garden and the fire only, never the old man or his children. Its whirlwind is a column because Ibn Qutaybah describes it so («كأنه عمود»).
