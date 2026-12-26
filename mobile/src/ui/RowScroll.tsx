@@ -1,4 +1,4 @@
-import { useRef, type ComponentRef, type ReactNode } from 'react';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { HoldTabSwipe } from '@/ui/TabSwipe';
@@ -13,6 +13,12 @@ export default function RowScroll({ children, gap = 8, bleed = 16, contentStyle,
   const row = useRef<ComponentRef<typeof ScrollView>>(null);
   const moved = useRef(false);
   const sizes = useRef({ content: 0, view: 0 });
+  const [runsOver, setRunsOver] = useState(false);
+  const measure = (size: Partial<typeof sizes.current>) => {
+    Object.assign(sizes.current, size);
+    const { content, view } = sizes.current;
+    setRunsOver(view > 0 && content - view > 1);
+  };
   const show = (animated: boolean) => {
     const { content, view } = sizes.current;
     if (!keep || !content || !view) return;
@@ -21,11 +27,11 @@ export default function RowScroll({ children, gap = 8, bleed = 16, contentStyle,
   };
   useOnChange([keep?.from, keep?.width], () => { moved.current = false; show(true); });
   return (
-    <View style={{ direction: 'ltr', marginHorizontal: -bleed }} onLayout={e => { sizes.current.view = e.nativeEvent.layout.width; if (!moved.current) show(false); }}>
-      <HoldTabSwipe>
-        <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} onScrollBeginDrag={() => { moved.current = true; }}
+    <View style={{ direction: 'ltr', marginHorizontal: -bleed }} onLayout={e => { measure({ view: e.nativeEvent.layout.width }); if (!moved.current) show(false); }}>
+      <HoldTabSwipe on={runsOver}>
+        <ScrollView ref={row} horizontal alwaysBounceHorizontal={runsOver} showsHorizontalScrollIndicator={false} onScrollBeginDrag={() => { moved.current = true; }}
           onContentSizeChange={width => {
-            sizes.current.content = width;
+            measure({ content: width });
             if (moved.current) return;
             if (keep) show(false);
             else row.current?.scrollToEnd({ animated: false });
