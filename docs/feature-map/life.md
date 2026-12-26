@@ -46,8 +46,8 @@ flowchart RL
 |  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/LivesTogether.tsx:88](../../mobile/src/components/LivesTogether.tsx#L88) |
 | `OwnItems` | ‹›: ‹› | [الغزوة](battle.md) | [components/LivesTogether.tsx:122](../../mobile/src/components/LivesTogether.tsx#L122) |
 |  | ‹›: ‹› | [القصة](story.md) | [components/LivesTogether.tsx:122](../../mobile/src/components/LivesTogether.tsx#L122) |
-| `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:345](../../mobile/src/components/PersonView.tsx#L345) |
-| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:104](../../mobile/src/components/stories/StoryParts.tsx#L104) |
+| `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:338](../../mobile/src/components/PersonView.tsx#L338) |
+| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:105](../../mobile/src/components/stories/StoryParts.tsx#L105) |
 | `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:36](../../mobile/src/screens/life.tsx#L36) |
 |  | (onPerson) | [الترجمة](person.md) | [screens/life.tsx:54](../../mobile/src/screens/life.tsx#L54) |
 

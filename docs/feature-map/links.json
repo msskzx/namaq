@@ -4619,7 +4619,7 @@
  },
  {
   "file": "mobile/src/components/stories/StoryParts.tsx",
-  "line": 104,
+  "line": 105,
   "owner": "StoryLinkRow",
   "key": "onPress",
   "label": null,
@@ -5571,8 +5571,8 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 122,
-  "owner": "InHadith",
+  "line": 123,
+  "owner": "StoryOfHadith",
   "key": "onPress",
   "label": "‹› · ‹›",
   "how": "inTab",
@@ -5584,8 +5584,8 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 126,
-  "owner": "InHadith",
+  "line": 128,
+  "owner": "StoryOfHadith",
   "key": "onPress",
   "label": "قصة ‹›",
   "how": "inTab",
@@ -5597,7 +5597,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 161,
+  "line": 163,
   "owner": "HadithSahihScreen",
   "key": "back",
   "label": null,
