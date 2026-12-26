@@ -1,7 +1,6 @@
-import PictureLink from '@/ui/PictureLink';
 import { useCallback, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { Check, ScrollText } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import { placeOf, sahihName, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import type { Passage } from '@shared/bookText';
@@ -101,7 +100,7 @@ const babsName = (n: number) => (n === 1 ? 'باب واحد' : n === 2 ? 'باب
 
 const sizeOf = (kitab: SahihIndex['kitabs'][number]) => (kitab.from ? kitab.to - kitab.from + 1 : 0);
 
-export function SahihShape({ book, note = true, onOpenBook, onOpenKitab, palette }: { book: SahihIndex; note?: boolean; onOpenBook?: () => void; onOpenKitab: (kitab: number) => void; palette: Palette }) {
+export function SahihShape({ book, onOpenKitab, palette }: { book: SahihIndex; onOpenKitab: (kitab: number) => void; palette: Palette }) {
   const [picked, setPicked] = useState<number | null>(null);
   const last = lastOpened(book.slug);
   const lastKitab = last ? book.kitabs.findIndex(kitab => last >= kitab.from && last <= kitab.to) : -1;
@@ -111,7 +110,6 @@ export function SahihShape({ book, note = true, onOpenBook, onOpenKitab, palette
   };
   return (
     <View style={{ gap: 12 }}>
-      {onOpenBook && <PictureLink Icon={ScrollText} art={book.slug} title={book.title} sub={`${book.author} (ت\u00a0${num(book.died)}هـ)`} onPress={onOpenBook} palette={palette} />}
       <FactCells palette={palette} cells={[
         { key: 'kitabs', label: 'كتبه', readings: [{ value: num(book.kitabs.length) }] },
         { key: 'hadith', label: 'أحاديثه', readings: [{ value: num(book.kitabs[book.kitabs.length - 1].to) }] },
@@ -122,9 +120,9 @@ export function SahihShape({ book, note = true, onOpenBook, onOpenKitab, palette
           ends={[book.kitabs[0].title, book.kitabs[book.kitabs.length - 1].title]}
           onLift={i => { setPicked(null); onOpenKitab(book.kitabs[i].n); }} palette={palette} />
       </View>
-      {(note || lastKitab >= 0) && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>
-        {`${note ? 'كل خطّ كتابٌ من كتبه، طوله على قدر أحاديثه. المسه واسحب تر اسمه، وارفع إصبعك يُفتح.' : ''}${lastKitab >= 0 ? `${note ? ' ' : ''}المؤشر حيث وقفت.` : ''}`}
-      </Text>}
+      <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>
+        {`كل خطّ كتابٌ من كتبه، طوله على قدر أحاديثه. المسه واسحب تر اسمه، وارفع إصبعك يُفتح.${lastKitab >= 0 ? ' المؤشر حيث وقفت.' : ''}`}
+      </Text>
     </View>
   );
 }

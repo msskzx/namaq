@@ -1,10 +1,10 @@
-import { NAWAWI } from '@/lib/nawawi';
+import { NAWAWI_NAME } from '@/lib/nawawi';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSwitchIn } from '@/ui/switchIn';
 import { useFocusEffect } from 'expo-router';
-import { fortyWay, openBab, openBook, openKitab, openSahih, goTo, sahihWay } from '@/lib/ways';
+import { openBab, openBook, openSahih, goTo, sahihWay } from '@/lib/ways';
 import { placeOf } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
@@ -21,20 +21,16 @@ import { fortyCollection } from '@/lib/hadith';
 import { sahihIndex, SAHIH_SLUGS, lastRead, useLinkedHadith, type LastRead } from '@/lib/sahih';
 import { hadithFound, type BabHit, type ReportHit } from '@/lib/hadithSearch';
 import { useTextSearch } from '@/lib/hooks/useSearch';
-import { SahihShape } from '@/components/Sahih';
 import { babWords, openingWords } from '@shared/hadith/reportText';
 import type { Passage } from '@shared/bookText';
 import Preserved from '@/ui/Preserved';
 import OpenButton from '@/ui/OpenButton';
 import ZoomOpen from '@/ui/ZoomOpen';
 import QuoteBar from '@/ui/QuoteBar';
-import NumberGrid from '@/ui/NumberGrid';
-import { FortyList, RAJAB_ADDED } from '@/components/FortyCard';
-import { AdhkarBook } from '@/components/Adhkar';
-import Button from '@/ui/Button';
-import { Library, ScrollText } from 'lucide-react-native';
+import { FortyList } from '@/components/FortyCard';
+import { openAdhkar } from '@/lib/adhkar';
+import { List, ScrollText } from 'lucide-react-native';
 import PictureLink from '@/ui/PictureLink';
-import SectionHead from '@/ui/SectionHead';
 import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
 
 function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
@@ -53,25 +49,14 @@ function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
   );
 }
 
-function FortyShape({ onOpenBook, palette }: { onOpenBook: () => void; palette: Palette }) {
-  const { books, entries } = fortyCollection();
-  const { title } = books.nawawi;
-  const own = entries.filter(entry => !entry.source);
-  const grid = (shown: typeof entries) => <NumberGrid numbers={shown.map(entry => entry.n)} label={n => shown.find(entry => entry.n === n)?.heading ?? num(n)} palette={palette} wayOf={fortyWay} />;
-  return <>
-    <View><PictureLink Icon={ScrollText} art="forty" title={title} sub={`${NAWAWI}، ${num(own.length)}\u00a0حديثًا`} onPress={onOpenBook} palette={palette} />{grid(own)}</View>
-    <View><SectionHead Icon={ScrollText} art="rajab" title={RAJAB_ADDED} sub={books.ibnrajab.title} palette={palette} />{grid(entries.filter(entry => entry.source))}</View>
-  </>;
-}
-
-function BayquniyyaShape({ palette }: { palette: Palette }) {
+function Books({ palette }: { palette: Palette }) {
+  const forty = fortyCollection().books.nawawi;
   return (
-    <View style={{ gap: 4 }}>
-      <PictureLink Icon={ScrollText} art="mustalah" title={BAYQUNIYYA.title} sub={`${BAYQUNIYYA.author}، ${num(BAYQUNIYYA.verses.length)}\u00a0بيتًا`} onPress={() => goTo('/bayquniyya')} palette={palette} />
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Button grow pill Icon={ScrollText} label="المنظومة كاملة" onPress={() => goTo('/bayquniyya')} />
-        <Button grow pill Icon={Library} label="المصطلحات" onPress={() => goTo('/hadith-terms')} />
-      </View>
+    <View style={{ gap: 8 }}>
+      {SAHIH_SLUGS.map(slug => { const { title, author } = sahihIndex(slug); return <PictureLink key={slug} door Icon={ScrollText} art={slug} title={title} sub={author} onPress={() => openBook(slug)} palette={palette} />; })}
+      <PictureLink door Icon={ScrollText} art="forty" title={forty.title} sub={NAWAWI_NAME} onPress={() => openBook('forty')} palette={palette} />
+      <PictureLink door Icon={List} art="adhkar" title="الأذكار" sub={NAWAWI_NAME} onPress={() => openAdhkar(null)} palette={palette} />
+      <PictureLink door Icon={ScrollText} art="mustalah" title={BAYQUNIYYA.title} sub={BAYQUNIYYA.author} onPress={() => goTo('/bayquniyya')} palette={palette} />
     </View>
   );
 }
@@ -145,14 +130,7 @@ export default function HadithScreen() {
           </Animated.View>
         </> : waiting ? <LoadingDots label="يبحث في الصحيحين" /> : <>
           {read && <ContinueCard read={read} palette={palette} />}
-          {SAHIH_SLUGS.map((slug, i) => (
-            <View key={slug}>
-              <SahihShape book={sahihIndex(slug)} note={i === 0} onOpenBook={() => openBook(slug)} onOpenKitab={kitab => openKitab(slug, kitab)} palette={palette} />
-            </View>
-          ))}
-          <FortyShape onOpenBook={() => openBook('forty')} palette={palette} />
-          <AdhkarBook palette={palette} />
-          <BayquniyyaShape palette={palette} />
+          <Books palette={palette} />
         </>}
       </ScrollView>
     </View>

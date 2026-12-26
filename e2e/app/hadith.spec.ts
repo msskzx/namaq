@@ -40,12 +40,13 @@ test('the hadith tab lists the Forty, and one opens with its whole printed chain
 
 // Owner, 2026-12-24: Ibn Rajab's eight (43–50) are in the app as his additions, and a grade names the book it is read in:
 // Ibn Rajab quotes al-Tirmidhi's «حسن» on no. 47 where al-Tirmidhi's own book has «حسن صحيح».
-test('the eight Ibn Rajab added open from the hadith tab, each grade under the book it comes from', async ({ page }) => {
+test('the eight Ibn Rajab added open from the Forty\'s page, each grade under the book it comes from', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'الحديث').click();
-  await expect(page.getByRole('link', { name: 'الأربعون النووية', exact: true }).first()).toBeVisible();
+  await page.getByRole('link', { name: 'الأربعون النووية', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'ما زاده ابن رجب على الأربعين' })).toBeAttached();
   const added = hadithDirectory().forty.entries.find(entry => entry.source && new Set(entry.grades?.map(grade => grade.quote)).size > 1)!;
-  await page.getByRole('link', { name: added.heading, exact: true }).click();
+  await page.getByRole('link', { name: new RegExp(`^${added.heading}`) }).click();
   await expect(page).toHaveURL(new RegExp(`/hadith-forty\\?n=${added.n}$`));
   for (const grade of added.grades!) await expect(page.getByText(grade.quote, { exact: true })).toBeVisible();
 });
@@ -60,10 +61,10 @@ test('a book\'s tab on a Forty page lists his other places, and a book with no t
   await expect(page).toHaveURL(/hadith-sahih\?book=bukhari&n=54/);
 });
 
-// Each Sahih's shape on the tab (owner, 2026-11-23: sketch hadith-design): one bar per kitab; a finger slid along it names
+// Each Sahih's shape on its own page (owner, 2026-11-23: sketch hadith-design; off the tab, 2026-12-26): one bar per kitab; a finger slid along it names
 // the kitab under it, and lifting it opens that kitab, the first on the right.
 test('sliding along al-Bukhari\'s bars names a kitab, and lifting the finger opens it', async ({ page }) => {
-  await open(page, '/hadith');
+  await open(page, '/hadith-book?book=bukhari');
   const strip = page.getByLabel('كتب صحيح البخاري، المس واسحب').filter({ visible: true });
   const box = (await strip.boundingBox())!;
   const y = box.y + box.height - 8;
@@ -349,7 +350,7 @@ test.describe('the «من أخرجه» card', () => {
 test('a verse of the Bayquniyya opens the terms cards at its term, and the terms search finds one', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'الحديث').click();
-  await page.getByRole('button', { name: 'المنظومة كاملة' }).click();
+  await page.getByRole('link', { name: 'منظومة البيقوني', exact: true }).click();
   await expect(page).toHaveURL(/\/bayquniyya$/);
   const muadal = verseOf(termNamed('المعضل')!.verses[0]);
   await page.getByRole('link').filter({ hasText: muadal.halves[0] }).click();
