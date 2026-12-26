@@ -34,10 +34,10 @@ const nearing = (name: string, from: number, to: number, x: number, y: number, p
 
 const lane: Frame = (pen, { grown, clock, wind }) => {
   'worklet';
-  const z = lerp(1.02, 1.12, ease(grown / (PAGE * 3)));
-  pen.within(470, 1250, z, z, 0, () => {
+  const z = lerp(1.02, 1.12, ease(grown / (PAGE * 2)));
+  pen.within(470, 1395, z, z, 0, () => {
     pen.layer('lane');
-    pen.within(170, 1100, 1 + Math.sin(clock * 0.9) * 0.03 + Math.abs(wind) * 0.6, 1 + Math.sin(clock * 1.3 + 1) * 0.012, Math.sin(clock * 1.1) * 0.035 + wind * 1.4, () => pen.layer('cloth'));
+    pen.within(131, 1200, 1 + Math.sin(clock * 0.9) * 0.03 + Math.abs(wind) * 0.6, 1 + Math.sin(clock * 1.3 + 1) * 0.012, Math.sin(clock * 1.1) * 0.035 + wind * 1.4, () => pen.layer('cloth'));
   });
 };
 
@@ -79,7 +79,7 @@ const deep: Frame = (pen, { grown, clock, wind }) => {
 
 const sunrise: Frame = (pen, { grown, clock }) => {
   'worklet';
-  const risen = ease(grown / (PAGE * 2)), z = lerp(1.1, 1, risen);
+  const risen = ease(grown / PAGE), z = lerp(1.1, 1, risen);
   pen.within(540, 1090, z, z, 0, () => {
     pen.layer('sky');
     pen.layer('sun', 1, 0, lerp(115, 0, risen));
@@ -98,13 +98,12 @@ const door: Frame = (pen, { grown }) => {
 };
 
 export const dimadShots = shaded([
-  ...overPages(0, nearing('windy', 1, 1.12, 540, 1300, 2), ['wind'], [PAGE, PAGE]),
-  ...overPages(1, lane, ['lane'], [PAGE, PAGE, PAGE]),
+  ...overPages(0, nearing('windy', 1, 1.12, 540, 1300, 1), ['wind'], [PAGE]),
+  ...overPages(1, lane, ['lane'], [PAGE, PAGE]),
   ...overPages(2, nearing('still', 1.12, 1.02, 540, 1300, 2), ['calm'], [PAGE, PAGE]),
   ...overPages(3, shore, ['shore'], [PAGE]),
   ...overPages(4, deep, ['deep'], [PAGE, PAGE]),
-  ...overPages(5, sunrise, ['sunrise'], [PAGE, PAGE]),
+  ...overPages(5, sunrise, ['sunrise'], [PAGE]),
   ...overPages(6, nearing('terraces', 1.12, 1, 600, 1400, 1), ['sarat'], [PAGE]),
-  ...overPages(7, nearing('packs', 1, 1.1, 620, 1450, 1), ['packs'], [PAGE]),
-  ...overPages(8, door, ['door'], [PAGE]),
+  ...overPages(7, door, ['door'], [PAGE]),
 ], [6, 10, 18], 1);

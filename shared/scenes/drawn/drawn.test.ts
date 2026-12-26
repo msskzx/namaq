@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { drawnText, sahihText } from '../../../mobile/src/lib/drawnText';
 import { expect, test } from 'vitest';
 import hafs from '../../../data/quran/hafsData_v18.json';
@@ -40,6 +41,14 @@ test('every word meaning explains a word of its own page, in the words of the bo
     expect(pageKeys(scene, page), scene.id).toContain(key);
     expect(wordsOf(key).slice(word).join(' ').startsWith(phrase), `${scene.id}: ${phrase}`).toBe(true);
     expect(bookText(says.text), `${scene.id}: ${phrase}`).not.toBe('');
+  }
+});
+
+test('a word of a report is explained on its own page, in the words of the commentary it names', () => {
+  for (const scene of BOOK_SCENES) for (const page of scene.pages) for (const { phrase, meaning, at } of page.meanings ?? []) {
+    expect(bookText(scenePassage(scene, page, drawnText).text), scene.id).toContain(phrase);
+    const [volume, printed] = at.split('/').map(part => part.replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))));
+    expect(fs.readFileSync(`data/history/sources/kawkab-wahhaj/v${volume}/${printed}.md`, 'utf8'), `${scene.id}: ${phrase}`).toContain(meaning);
   }
 });
 

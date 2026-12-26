@@ -29,9 +29,7 @@ class Brush {
     x.save();
     x.imageSmoothingEnabled = true;
     x.setTransform(z, 0, 0, z, -vx * z, -vy * z);
-    x.filter = 'blur(3px)';
     x.drawImage(U.c.c, 0, 0, U.cw, U.ch, 0, 0, U.cw * U.q, U.ch * U.q);
-    x.filter = 'none';
     x.lineCap = 'round';
     const x1 = vx + W / z + 60,
       y1 = vy + H / z + 60;

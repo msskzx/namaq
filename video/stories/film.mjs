@@ -47,7 +47,7 @@ try {
     process.exitCode = 1;
   });
   const open = async (only) => {
-    await tab.goto(`http://127.0.0.1:${server.address().port}/${only ? `?only=${only}` : mode === 'scene' || process.env.BARE ? '?bare' : ''}`);
+    await tab.goto(`http://127.0.0.1:${server.address().port}/?${only ? `only=${only}&` : ''}${mode === 'scene' || process.env.BARE ? 'bare&' : ''}${mode === 'stills' || mode === 'frames' ? 'film' : ''}`);
     return tab.evaluate(() => window.ready);
   };
   const save = async (seconds, file) => {

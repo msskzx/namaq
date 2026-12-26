@@ -53,12 +53,17 @@ function ayat([surah, first]) {
   return { surah, pages };
 }
 
+const explained = (list) => {
+  const placed = list.filter(([, , source]) => source).map(([phrase, meaning, source]) => ({ phrase, meaning, ...source }));
+  return placed.length ? { meanings: placed } : {};
+};
+
 function told({ first = 0, ...source }) {
   const early = STOPS_EARLY.includes(story);
   let from = first;
   const pages = texts.map((text, i) => {
     const until = from + (early && i === texts.length - 1 ? text.replace(/\s*…»$/, '') : text).split(/\s+/).filter(Boolean).length;
-    const page = { words: [from, until], isnad: i < isnad, ...timed[i], darkInk: darkInk[i], veil: veils[i] };
+    const page = { words: [from, until], isnad: i < isnad, ...timed[i], darkInk: darkInk[i], veil: veils[i], ...explained(meanings[i]) };
     from = until;
     return page;
   });

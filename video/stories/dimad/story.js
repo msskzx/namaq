@@ -3,19 +3,35 @@ const STORY = {
   ts: 190,
   sub: 'صحيح مسلم ٨٦٨',
   ref: 'صحيح مسلم ٨٦٨',
+  meaningsFrom: 'المعنيان من «الكوكب الوهاج» للهرري',
   isnad: 1,
-  hold: 1,
-  pages: { 0: { d: 5.2, s: 60 }, 7: { d: 7.2 }, 9: { d: 6.2, s: 112, gold: /ناعوس|البحر/ }, 14: { s: 96 } },
+  silent: 1,
+  cover: 0.8,
+  leading: 1.95,
+  hold: 0.4,
+  pages: {
+    0: { d: 9.2, s: 56 },
+    1: { d: 7.5, s: 76 },
+    2: { d: 7.2, s: 76 },
+    3: { d: 7.5, s: 76 },
+    4: { d: 6.1, s: 76 },
+    5: { d: 5.1, s: 76 },
+    6: { d: 5.8, s: 76 },
+    7: { d: 4.6, s: 112, gold: /ناعوس|البحر/ },
+    8: { d: 6.8, s: 76 },
+    9: { d: 6.8 },
+    10: { d: 5.6 },
+  },
+  film: { pages: [5.4, 4.7, 4.5, 4.7, 3.8, 3.2, 3.6, 2.8, 4.1] },
   shots: [
     { n: 'wind', shade: 0 },
-    { n: 'lane', from: [2, -0.5], fade: 1, shade: 0 },
-    { n: 'calm', from: [5, -0.6], fade: 1.4, shade: 0 },
-    { n: 'shore', from: [7, -0.5], fade: 1.2, shade: 0 },
-    { n: 'deep', from: [8, -0.5], fade: 1, shade: 0 },
-    { n: 'sunrise', from: [10, -0.6], fade: 1.4, shade: 0 },
-    { n: 'sarat', from: [12, -0.5], fade: 1.1, shade: 0 },
-    { n: 'packs', from: [13, -0.5], fade: 1, shade: 0 },
-    { n: 'door', from: [14, -0.3], fade: 1.2, shade: 0 },
+    { n: 'lane', from: [1, -0.5], fade: 1, shade: 0 },
+    { n: 'calm', from: [3, -0.6], fade: 1.4, shade: 0 },
+    { n: 'shore', from: [5, -0.5], fade: 1.2, shade: 0 },
+    { n: 'deep', from: [6, -0.5], fade: 1, shade: 0 },
+    { n: 'sunrise', from: [8, -0.6], fade: 1.4, shade: 0 },
+    { n: 'sarat', from: [9, -0.5], fade: 1.1, shade: 0 },
+    { n: 'door', from: [10, -0.5], fade: 1.2, shade: 0 },
   ],
 };
 const painted = (B, top = 0, height = H) => {
@@ -32,9 +48,12 @@ const cut = (c, path) => {
   return x.c;
 };
 const { DEPTH, KELP } = LIVE.dimad;
+const closer = (U, near, x, y) => {
+  for (const k of [U.c, U.d]) k.transform(near, 0, 0, near, x, y);
+};
 function valley(P, name) {
   return () => {
-    const U = new Under(W),
+    const U = new Under(W, H, 1),
       B = new Brush(U, { seed: 3 }),
       r0 = ridge(-40, 1120, 1010, 170, 11),
       r1 = ridge(-40, 620, 1150, 330, 23),
@@ -76,6 +95,7 @@ function valley(P, name) {
       U.glow(540, 1050, 560, P.sun, 0.75);
       U.glow(540, 1050, 200, '#fff0cd', 0.7);
     }
+    closer(U, 1.35, -190, -470);
     mountain(U, r0, 1300, P.m[0], P.m[1], { seed: 4 });
     mountain(U, r1, 1480, P.m[2], P.m[3], { seed: 7 });
     mountain(U, r2, 1500, P.m[4], P.m[5], { seed: 9 });
@@ -124,13 +144,13 @@ function valley(P, name) {
   };
 }
 const lane = () => {
-  const U = new Under(W),
+  const U = new Under(W, H, 1),
     B = new Brush(U, { seed: 8 }),
     r0 = ridge(300, 800, 1130, 190, 41);
   const w = 1;
   U.grad(
     0,
-    1200,
+    1500,
     [
       [0, '#2c4350'],
       [0.45, '#6a7a72'],
@@ -155,6 +175,7 @@ const lane = () => {
       { a: 0.12, al: 0.4 },
     );
   }
+  closer(U, 1.3, -90, -230);
   mountain(U, r0, 1330, '#8c6552', '#b98a63', { seed: 3 });
   U.sh(
     [
@@ -175,6 +196,7 @@ const lane = () => {
       [0.6, 0.7, 0.14, 0.24],
     ],
   });
+  closer(U, 1, -60, 0);
   U.sh(
     [
       [1090, 760],
@@ -220,6 +242,7 @@ const lane = () => {
       '#2c1a18',
       { a: 1.57, f: 1 },
     );
+  closer(U, 1, 60, 0);
   U.sh(
     [
       [-10, 690],
@@ -293,7 +316,7 @@ const lane = () => {
     });
   }
   Rt.reverse();
-  const cloth = cut(painted(B), (q) => [...Lf, ...Rt].forEach((point) => q.lineTo(...point)));
+  const cloth = cut(painted(B), (q) => [...Lf, ...Rt].forEach(([x, y]) => q.lineTo(1.3 * x - 90, 1.3 * y - 230)));
   return { lane: placed(bare), cloth: placed(cloth) };
 };
 function sea(U, y0, y1, c, s = 0.35) {
@@ -322,7 +345,7 @@ function sea(U, y0, y1, c, s = 0.35) {
   }
 }
 const shore = () => {
-  const U = new Under(W, H + 60),
+  const U = new Under(W, H + 60, 1),
     B = new Brush(U, { seed: 21 });
   U.grad(
     0,
@@ -416,7 +439,7 @@ const shore = () => {
   return { shore: placed(calm), wave: placed(wave), foam: placed(foam), sand: placed(sand) };
 };
 const deep = () => {
-  const U = new Under(W, DEPTH, 5),
+  const U = new Under(W, DEPTH, 2),
     B = new Brush(U, { seed: 33 }),
     floor = ridge(-40, 1120, DEPTH - 250, 170, 61),
     front = ridge(-40, 1120, DEPTH - 120, 90, 67),
@@ -544,7 +567,7 @@ const deep = () => {
   };
 };
 const sunrise = () => {
-  const U = new Under(W),
+  const U = new Under(W, H, 1),
     B = new Brush(U, { seed: 51 });
   const sy = 960;
   U.grad(
@@ -581,7 +604,7 @@ const sunrise = () => {
   return { sky: seenIn(placed(sky), 0, 1140), sun: seenIn(placed(x.canvas), 520, 1400, 110, 970), sea: placed(water) };
 };
 const sarat = () => {
-  const U = new Under(W),
+  const U = new Under(W, H, 1),
     B = new Brush(U, { seed: 61 }),
     R = [
       [1120, 190, 71, '#6f8c9c', '#9ab2b4'],
@@ -715,93 +738,8 @@ function vessel(U, cx, cy, s, g = 0) {
   U.sh([P(-32, -164), P(32, -164), P(30, -146), P(-30, -146)], C[2], { a: 0, f: 1 });
   U.sh([P(-94, -34), P(94, -34), P(96, -22), P(-96, -22)], C[3], { a: 0, f: 1 });
 }
-const packs = () => {
-  const U = new Under(W, H, 3),
-    B = new Brush(U, { seed: 71, k: 0.92 }),
-    r0 = ridge(-40, 1120, 1120, 120, 83);
-  U.grad(
-    0,
-    1160,
-    [
-      [0, '#3a4a63'],
-      [0.5, '#8a8796'],
-      [0.8, '#d9ab8c'],
-      [1, '#f3cd9b'],
-    ],
-    { a: 0.03, s: 0.12 },
-  );
-  mountain(U, r0, 1260, '#5f7a78', '#8fa28c', { seed: 2 });
-  U.sh(
-    [
-      [-10, 1200],
-      [1090, 1180],
-      [1090, H],
-      [-10, H],
-    ],
-    '#b99a68',
-    { a: 0.04 },
-  );
-  U.sh(
-    (q) => {
-      q.moveTo(-10, 1420);
-      q.bezierCurveTo(400, 1370, 700, 1440, 1090, 1380);
-      q.lineTo(1090, H);
-      q.lineTo(-10, H);
-    },
-    '#a5824f',
-    { a: 0.05 },
-  );
-  U.sh(
-    (q) => {
-      q.moveTo(-10, 1660);
-      q.bezierCurveTo(400, 1600, 700, 1690, 1090, 1620);
-      q.lineTo(1090, H);
-      q.lineTo(-10, H);
-    },
-    '#7f603c',
-    { a: 0.05 },
-  );
-  U.sh((q) => q.ellipse(540, 1600, 420, 34, 0, 0, 7), '#5d452f', { a: 0, al: 0.7 });
-  U.sh(
-    (q) => {
-      q.moveTo(130, 1580);
-      q.bezierCurveTo(90, 1400, 170, 1250, 290, 1240);
-      q.bezierCurveTo(430, 1230, 480, 1400, 470, 1590);
-    },
-    '#5b3440',
-    { a: 1.4, f: 1 },
-  );
-  for (let i = 0; i < 4; i++)
-    U.sh(
-      (q) => {
-        const y = 1310 + i * 70;
-        q.moveTo(112 + (i < 1 ? 30 : 4), y);
-        q.bezierCurveTo(220, y + 34, 380, y + 34, 474 - (i < 1 ? 34 : 0), y);
-        q.lineTo(474, y + 22);
-        q.bezierCurveTo(380, y + 56, 220, y + 56, 108, y + 22);
-      },
-      i % 2 ? '#d8b67c' : '#a24a43',
-      { a: 0.1, f: 1 },
-    );
-  U.sh(
-    [
-      [250, 1246],
-      [330, 1240],
-      [318, 1204],
-      [262, 1206],
-    ],
-    '#7c4a4f',
-    { a: 1.5, f: 1 },
-  );
-  U.sh((q) => q.ellipse(870, 1560, 96, 34, 0, 0, 7), '#c7a468', { a: 0.1, f: 1 });
-  U.sh((q) => q.ellipse(870, 1546, 92, 30, 0, 0, 7), '#8b6b3d', { a: 0.1, f: 1 });
-  U.sh((q) => q.ellipse(870, 1534, 88, 28, 0, 0, 7), '#d3b377', { a: 0.1, f: 1 });
-  U.sh((q) => q.ellipse(870, 1532, 48, 13, 0, 0, 7), '#6b5230', { a: 0.1, f: 1 });
-  vessel(U, 640, 1560, 1.25, 0.2);
-  return { packs: placed(painted(B)) };
-};
 const door = () => {
-  const U = new Under(W, H, 3),
+  const U = new Under(W, H, 1),
     B = new Brush(U, { seed: 81, k: 0.92 }),
     st = [];
   {
@@ -970,5 +908,15 @@ const CALM = {
   h: ['#77606f', '#a98484', '#433b55', '#eab795', '#1f1a2e'],
   dir: -1,
 };
-const LAYERS = { wind: valley(WIND, 'windy'), lane, calm: valley(CALM, 'still'), shore, deep, sunrise, sarat, packs, door };
+const whole = (make) => () => Object.fromEntries(Object.entries(make()).map(([name, layer]) => [name, { ...layer, scale: 1 }]));
+const LAYERS = {
+  wind: whole(valley(WIND, 'windy')),
+  lane: whole(lane),
+  calm: whole(valley(CALM, 'still')),
+  shore: whole(shore),
+  deep,
+  sunrise: whole(sunrise),
+  sarat: whole(sarat),
+  door: whole(door),
+};
 const SCENES = liveOver(LAYERS, LIVE.LIVE_SHOTS.dimad);

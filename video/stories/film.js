@@ -10,6 +10,13 @@ const meanings = (i) => (typeof MEANINGS === 'undefined' ? [] : MEANINGS[i] || [
 const READ = (s, o, i) =>
   meanings(i).reduce((sum, [, meaning]) => sum + 1.2 + words(meaning) * 0.3, 0) +
   (o.f === 'Hf' ? 1.4 + letters(s) * 0.27 : STORY.beat ?? 1 + words(s) * (isIsnad(i) ? 0.36 : 0.42));
+const FILM = new URLSearchParams(location.search).has('film') && STORY.film;
+if (FILM) {
+  TEXT.length = FILM.pages.length;
+  TEXT.push(`${TEXT.pop()} …`);
+  STORY.pages = TEXT.map((_, i) => ({ ...STORY.pages[i], d: FILM.pages[i] }));
+  STORY.shots = STORY.shots.filter(({ from }) => !from || from[0] < TEXT.length);
+}
 {
   let t = COVER,
     T = COVER;
