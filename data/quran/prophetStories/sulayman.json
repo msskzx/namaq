@@ -650,7 +650,10 @@
       ],
       "explain": [],
       "others": [],
-      "picture": null,
+      "picture": {
+        "words": "منسأته",
+        "draws": "the staff on the floor, eaten through near its end. The one who ate it is not drawn. Its shape and the floor are imagined"
+      },
       "at": {
         "vol": 2,
         "page": 352
