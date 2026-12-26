@@ -160,3 +160,7 @@ The title takes at most 45% of the width, so it never reaches the drawing. A lon
 The section cards at the top of Home and the cards of the tools page use the same files, cut to the drawing at the left, so both of them must read at about 130 points wide.
 
 A thing that stands must rest on what is under it, and a mushaf rests on its stand (owner, 2026-12-24).
+
+## The chapters' tall pictures
+
+`mobile/assets/chapters/tall/` holds each picture of `mobile/assets/chapters/` again as a 3:4 picture for the cards of «قصص السيرة». The drawing is untouched; only its sky, wall or cloth goes on upward, so that the chapter's name has room without a veil (owner, 2026-12-26). «الإسراء والمعراج» has no added sky: it is cut from below the light at its top. A new chapter picture needs its tall one, and its line in `chapterTallFiles.ts` says if the ground under the name is `light` or `dark`.

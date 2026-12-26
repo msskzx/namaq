@@ -4477,7 +4477,7 @@
  },
  {
   "file": "mobile/src/components/stories/ChapterTile.tsx",
-  "line": 10,
+  "line": 15,
   "owner": "ChapterTile",
   "key": "way",
   "label": null,
@@ -4490,7 +4490,7 @@
  },
  {
   "file": "mobile/src/components/stories/ChapterTile.tsx",
-  "line": 10,
+  "line": 15,
   "owner": "ChapterTile",
   "key": "way",
   "label": null,

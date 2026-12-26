@@ -17,7 +17,8 @@ const ART_WIDEST = 640;
 export const DOOR = { shape: 0.314, words: 0.52, name: 0.073, largest: 32 };
 const GROUND_SHARE = 0.22;
 const WORDS_SHARE = 0.45;
-export const BESIDE_FROM = 360;
+const BESIDE_FROM = 360;
+export const useBeside = () => usePageWidth() / useWindowDimensions().fontScale >= BESIDE_FROM;
 export const UNDER_PICTURE = 6;
 
 export const JOIN = PICTURE_JOIN.height;
@@ -67,7 +68,7 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   const onCard = useContext(InsideCard);
   const onGround = useContext(OpenCards) && !onCard;
   const width = usePageWidth();
-  const beside = width / useWindowDimensions().fontScale >= BESIDE_FROM;
+  const beside = useBeside();
   const drawn = Math.min(width, ART_WIDEST);
   const banner = Math.round(drawn * (door ? DOOR.shape : ART_SHAPE));
   const name = door ? Math.min(DOOR.largest, Math.round(width * DOOR.name)) : 24;
