@@ -45,6 +45,7 @@ import { sarghShots } from './sargh';
 import { hayaShots } from './haya';
 import { tasbihShots } from './tasbih';
 import { fatihaShots } from './fatiha';
+import { ikhlasShots } from './ikhlas';
 
 export { TINTS } from './pen';
 export { waqiahFrames } from './waqiah';
@@ -92,6 +93,7 @@ export * as sargh from './sargh';
 export * as haya from './haya';
 export * as tasbih from './tasbih';
 export * as fatiha from './fatiha';
+export * as ikhlas from './ikhlas';
 
 export type { Shot } from './shots';
 export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
@@ -116,6 +118,7 @@ export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
   haya: hayaShots,
   tasbih: tasbihShots,
   fatiha: fatihaShots,
+  ikhlas: ikhlasShots,
   waqiah: waqiahShots.map((shot, i) => ({ ...shot, picture: i, begin: 0 })),
   qaf: qafShots,
   qamar: qamarShots,

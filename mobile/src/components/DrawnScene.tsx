@@ -165,7 +165,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
     hint.drop();
     if (swiped) gestureDone('sceneUp');
     if (!drawn) return;
-    if (page > 0) { if (!still) hint.ask('sceneTouch', { wait: shots[page].length * 1000 + AFTER_DRAWN }); }
+    if (page > 0) { if (!still && shots[page].length) hint.ask('sceneTouch', { wait: shots[page].length * 1000 + AFTER_DRAWN }); }
     else if (last > 0) hint.ask('sceneUp');
   });
   const { beat } = hint;
@@ -181,7 +181,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   const leave = useSceneLeave(drawn);
   const links = drawnPageLinks(scene, page);
   const keys = linkedAyat(links);
-  const recited = useSceneListen(keys, page, page < last ? linkedAyat(drawnPageLinks(scene, page + 1)) : []);
+  const recited = useSceneListen(keys, page, page < last && !ofSurah(scene) ? linkedAyat(drawnPageLinks(scene, page + 1)) : []);
   const overBars = useTabBarSpace();
   const goTo = (k: number) => ref.current?.scrollTo({ y: k * height, animated: !still });
   return (
@@ -195,7 +195,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
           onLayout={onLayout}>
           {names.map((each, i) => (
             <Pinned key={each} index={i} last={last} here={i === page} scroll={scroll} height={height}>
-              {still ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} onBrush={moveDrawing} />}
+              {still || !shots[i].length ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} onBrush={moveDrawing} />}
               <View style={{ paddingTop: insets.top + BAR, paddingHorizontal: SIDE, paddingBottom: UNDER }}>
                 <Veil tone={veilTone(pages[i])} palette={palette} />
                 {ofBook(scene)
