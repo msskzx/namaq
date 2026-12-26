@@ -409,6 +409,8 @@ test.describe('a new user', () => {
 
     // A card that is there to read opens what its «افتح» opens from anywhere on it (owner, 2026-12-04, Apple HIG).
     test('a tap anywhere on a Forty card opens the hadith', async ({ page }) => {
+      // The feed's cards change by the day, and on some days no Forty card is near the top, so the test fixes a day that has one.
+      await page.clock.setFixedTime(new Date('2026-12-26T12:00:00Z'));
       await open(page, '/');
       await page.mouse.move(380, 500);
       const head = page.getByRole('heading', { name: 'من الأربعين النووية', exact: true }).first();
