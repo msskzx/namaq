@@ -51,6 +51,7 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/data/tarajim/virtueQuizSkip.json': { authored: 'virtues the quiz leaves out, each with its reason' },
   'shared/quran/mutashabih/categories.json': { authored: 'the rules that sort compare cards into categories' },
   'shared/quran/mutashabih/evidence.json': { authored: 'the cases the mutashabih books discuss, each with its book place; quran:mutashabih and quran:mutashabih-answers read it' },
+  'shared/play/letterShapes.json': { authored: "the outlines of six letters of Amiri Bold (mobile/assets/fonts/Amiri-Bold.ttf), and the line a child's finger follows along each, drawn by hand over them" },
   'shared/scenes/drawn/*.json': { authored: "a drawn scene's pages, times and explained words; video/stories/scene.sh writes them" },
   'shared/scenes/live/wadiRivers.json': { authored: "the middle and width of the two river beds of the ar-Ra'd scene, row by row, drawn by hand; its painting (video/stories/wadi/paint.py) and its moving water both read them" },
   'mobile/src/components/scenes/drawn/*.places.json': { authored: "where each painted layer of a drawn scene lies in its sheet; video/stories/scene.sh writes them with the sheets" },

@@ -1,50 +1,25 @@
 import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { HEAR_SAYS, hearRound, type Step, type Thing } from '@shared/play/hear';
-import { useSceneSize } from '@/components/scenes/SceneFrame';
 import { buzz } from '@/lib/haptics';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import { useVoice } from '@/lib/hooks/useVoice';
 import { PLAY_ART } from '@/lib/theme';
-import TapLayer from '@/ui/TapLayer';
+import Choice from './Choice';
 import { GameBar, GameEnd, GameWord } from './GameBar';
-import { DRAWN, THING_PICTURE } from './pictures';
+import { THING_PICTURE } from './pictures';
 
-const SEAM = 4;
-const GROW = 520;
 const LOOK_ON = 1400;
 
-type Place = 'whole' | 'top' | 'low';
-
-function Picture({ thing, place, grown, onPress }: { thing: Thing; place: Place; grown: boolean; onPress: () => void }) {
-  const { width, height } = useSceneSize();
-  const scale = Math.max(width / DRAWN.width, height / DRAWN.height);
-  const tall = DRAWN.height * scale;
-  const share = useSharedValue(place === 'whole' ? 1 : 0);
-  useOnChange([grown], () => { if (grown) share.set(withTiming(1, { duration: GROW, easing: Easing.out(Easing.cubic) })); });
-  const half = height / 2 - SEAM / 2;
-  const from = place === 'low' ? height / 2 + SEAM / 2 : 0;
-  const box = useAnimatedStyle(() => ({ top: from * (1 - share.get()), height: half + (height - half) * share.get() }));
-  const inHalf = half / 2 - DRAWN.middle * scale;
-  const inWhole = (height - tall) / 2;
-  const drawn = useAnimatedStyle(() => ({ transform: [{ translateY: inHalf + (inWhole - inHalf) * share.get() }] }));
-  return (
-    <Animated.View style={[{ position: 'absolute', left: 0, right: 0, overflow: 'hidden', zIndex: grown ? 1 : 0 }, box]}>
-      <Animated.View style={[{ position: 'absolute', top: 0, left: (width - DRAWN.width * scale) / 2, width: DRAWN.width * scale, height: tall }, drawn]}>
-        <Image source={THING_PICTURE[thing.id]} fadeDuration={0} accessible={false} style={{ width: '100%', height: '100%' }} />
-      </Animated.View>
-      <TapLayer label={thing.name} onPress={onPress} />
-    </Animated.View>
-  );
-}
+const picture = ({ id }: Thing) => <Image source={THING_PICTURE[id]} fadeDuration={0} accessible={false} style={{ width: '100%', height: '100%' }} />;
 
 function Pictures({ step, told, touch }: { step: Step; told: boolean; touch: (thing: Thing) => void }) {
-  if (step.kind === 'meet') return <Picture thing={step.thing} place="whole" grown={false} onPress={() => touch(step.thing)} />;
+  if (step.kind === 'meet') return <Choice label={step.thing.name} place="whole" grown={false} onPress={() => touch(step.thing)}>{picture(step.thing)}</Choice>;
   const shown = step.onTop ? [step.thing, step.other] : [step.other, step.thing];
   return shown.map((thing, at) => (
-    <Picture key={thing.id} thing={thing} place={at === 0 ? 'top' : 'low'} grown={told && thing.id === step.thing.id} onPress={() => touch(thing)} />
+    <Choice key={thing.id} label={thing.name} place={at === 0 ? 'top' : 'low'} grown={told && thing.id === step.thing.id} onPress={() => touch(thing)}>{picture(thing)}</Choice>
   ));
 }
 

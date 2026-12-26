@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Volume2 } from 'lucide-react-native';
+import { ChevronsLeft, Volume2 } from 'lucide-react-native';
 import Button from '@/ui/Button';
 import { StandardButton } from '@/ui/IconButton';
 import RoundBack from '@/ui/RoundBack';
@@ -10,12 +10,15 @@ import { ON_PICTURE } from '@/lib/theme';
 
 const WORD = 60;
 
-export function GameBar({ leave, again }: { leave: () => void; again?: () => void }) {
+export function GameBar({ leave, again, skip }: { leave: () => void; again?: () => void; skip?: () => void }) {
   const { top } = useSafeAreaInsets();
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', top: top + 6, left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between' }}>
       <RoundBack><StandardButton kind="close" label="أغلق اللعبة" tone="ink" onPress={leave} /></RoundBack>
-      {again ? <RoundBack><Button Icon={Volume2} variant="plain" accessibilityLabel="أعد الصوت" onPress={again} pill /></RoundBack> : null}
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {skip ? <RoundBack><Button Icon={ChevronsLeft} variant="plain" accessibilityLabel="تخطَّ الحرف" onPress={skip} pill /></RoundBack> : null}
+        {again ? <RoundBack><Button Icon={Volume2} variant="plain" accessibilityLabel="أعد الصوت" onPress={again} pill /></RoundBack> : null}
+      </View>
     </View>
   );
 }

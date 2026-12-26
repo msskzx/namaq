@@ -3,6 +3,7 @@ import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { GAMES } from '@shared/play/games';
 import { THINGS } from '@shared/play/hear';
+import { LETTERS } from '@shared/play/letters';
 import { plainSpelling } from '@shared/quran/searchText';
 import { normalizeWord } from '@shared/quran/normalize';
 import { BOOK_SCENES } from '@shared/scenes/drawn';
@@ -83,6 +84,7 @@ describe('the search and filter of «المشاهد»', () => {
   });
 
   it('names in the games only things that the ayah shown with them mentions', () => {
-    for (const { name, ayah } of THINGS) expect(ayahOf(ayah)!.words.map(normalizeWord).some(word => word.endsWith(normalizeWord(name))), name).toBe(true);
+    const named = [...THINGS, ...LETTERS.map(({ word, ayah }) => ({ name: word, ayah }))];
+    for (const { name, ayah } of named) expect(ayahOf(ayah)!.words.map(normalizeWord).some(word => word.endsWith(normalizeWord(name))), name).toBe(true);
   });
 });
