@@ -34,8 +34,41 @@ const tokensIn = (node, object) => {
   return Object.entries(node).filter(([key]) => key !== 'parent').flatMap(([, child]) => (Array.isArray(child) ? child.flatMap(each => tokensIn(each, object)) : tokensIn(child, object)));
 };
 
+const negatesInsideClass = pattern => {
+  let inClass = false;
+  for (let i = 0; i < pattern.length; i++) {
+    if (pattern[i] === '\\') {
+      if (inClass && pattern.startsWith('P{', i + 1)) return true;
+      i++;
+    } else if (pattern[i] === '[') inClass = true;
+    else if (pattern[i] === ']') inClass = false;
+  }
+  return false;
+};
+
 const quality = {
   rules: {
+    'no-negated-property-in-class': {
+      meta: {
+        type: 'problem',
+        messages: {
+          negated: 'The iPhone engine (Hermes) reads \\P{…} inside [ ] wrongly, while Node and the browser read it right: every search in the app crashed on it (#1983). Say what is allowed instead, as (?!ـ)\\p{L} for [^ـ\\P{L}]. [^\\p{L}] is fine.',
+        },
+      },
+      create(context) {
+        const check = (node, pattern) => { if (negatesInsideClass(pattern)) context.report({ node, messageId: 'negated' }); };
+        return {
+          Literal(node) {
+            if (node.regex) check(node, node.regex.pattern);
+            else if (typeof node.value === 'string') check(node, node.value);
+          },
+          TemplateLiteral(node) {
+            const raw = node.parent.type === 'TaggedTemplateExpression';
+            check(node, node.quasis.map(({ value }) => (raw ? value.raw : value.cooked)).join(''));
+          },
+        };
+      },
+    },
     'no-comments': {
       meta: {
         type: 'suggestion',
