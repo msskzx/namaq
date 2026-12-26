@@ -1,5 +1,6 @@
 import { FILM_SAFE, HEAD, pictureScript, type FilmHead, type HeadLook } from './filmHead';
 import { QUIZ_FRAME, QUIZ_POINTS } from './frame';
+import { isFilmParts, type FilmParts } from './filmBar';
 import type { HadithFilm } from './hadithFilm';
 import { PAUSE, PROGRESS, READY, RECORD, VIDEO_TYPES } from './recorder';
 
@@ -14,7 +15,11 @@ export const HADITH_SAFE = { left: beside.left * POINT, right: beside.right * PO
 
 const PAGE_EDGE = 16;
 
-export const HADITH_PLAYER = { frame: { width: HADITH_FRAME.width, height: 480 * POINT }, safe: { left: PAGE_EDGE * POINT, right: HADITH_FRAME.width - PAGE_EDGE * POINT, top: 0, bottom: 480 * POINT } };
+const player = (height: number) => ({ frame: { width: HADITH_FRAME.width, height }, safe: { left: PAGE_EDGE * POINT, right: HADITH_FRAME.width - PAGE_EDGE * POINT, top: 0, bottom: height } });
+
+export const HADITH_PLAYER = player(480 * POINT);
+
+const fitted = ({ width, height }: { width: number; height: number }) => player(Math.round(HADITH_FRAME.width * Math.max(1, height / width)));
 
 export const HADITH_LAYOUT = {
   point: POINT,
@@ -48,11 +53,11 @@ export const HADITH_MOTION = {
 
 const STILL_MOTION = { ...HADITH_MOTION, shrink: 1, word: { ...HADITH_MOTION.word, fade: 1 }, bubble: { ...HADITH_MOTION.bubble, fade: 1 }, swipe: 1, chips: 1 };
 
-export type HadithVideoInput = { film: HadithFilm; look: HadithLook; speed: number; types?: string[]; live?: boolean; still?: boolean };
+export type HadithVideoInput = { film: HadithFilm; look: HadithLook; speed: number; types?: string[]; live?: boolean | { width: number; height: number }; still?: boolean };
 
 export function hadithVideoPage(input: HadithVideoInput) {
   const head: FilmHead | null = input.live ? null : { title: input.film.title, sub: input.film.source };
-  const { frame, safe } = input.live ? HADITH_PLAYER : { frame: HADITH_FRAME, safe: HADITH_SAFE };
+  const { frame, safe } = input.live ? (input.live === true ? HADITH_PLAYER : fitted(input.live)) : { frame: HADITH_FRAME, safe: HADITH_SAFE };
   const data = { film: input.film, head, look: input.look, speed: input.speed, types: input.types ?? VIDEO_TYPES, frame, safe, layout: input.live ? { ...HADITH_LAYOUT, source: 0 } : HADITH_LAYOUT, motion: input.still ? STILL_MOTION : HADITH_MOTION, live: !!input.live, still: !!input.still };
   return (fontFace = '', picture = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${input.look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
@@ -151,10 +156,8 @@ function place(blocks) {
     var x = right, space = measure(' ', SIZE);
     line.words.forEach(function (word, i) { words.push({ text: word.text, x: x, width: word.width, y: top + lh / 2, size: SIZE, colour: i < isnad ? look.muted : look.ink }); x -= word.width + space; });
   }
-  var firsts = [];
   blocks.forEach(function (block, i) {
     if (i) y += SIZE * L.gap;
-    firsts.push(words.length);
     var box = blockBox(block);
     if (block.kind === 'narration') {
       var isnad = block.isnad || 0;
@@ -171,7 +174,7 @@ function place(blocks) {
     y += box.bubble.height;
   });
   var speakers = blocks.filter(function (b) { return b.kind === 'turn'; }).map(function (b) { return b.who; });
-  return { words: words, bubbles: bubbles, firsts: firsts, speakers: film.cast.map(function (c) { return c.who; }).filter(function (s) { return speakers.indexOf(s) >= 0; }) };
+  return { words: words, bubbles: bubbles, speakers: film.cast.map(function (c) { return c.who; }).filter(function (s) { return speakers.indexOf(s) >= 0; }) };
 }
 
 function chipWidth(c, size) { font(size); return size * 0.94 + ctx.measureText(c.label).width; }
@@ -322,19 +325,14 @@ const START = String.raw`
 `;
 
 const PLAY = String.raw`
-function stops() {
-  var all = [];
-  pages.forEach(function (page, p) {
-    all.push(starts[p]);
-    page.firsts.forEach(function (i) { if (wordAt[p][i] !== undefined) all.push(wordAt[p][i]); });
-    bubbleAt[p].forEach(function (t) { all.push(t); });
-  });
-  return all.sort(function (a, b) { return a - b; });
-}
+var pace = 1, LONGEST_STEP = 100;
 function seek(to) { var now = performance.now(); start = now - Math.max(0, Math.min(to, total)); if (pausedAt) pausedAt = now; }
 function play(draw, when) {
-  var page = -1, ended = false;
+  var page = -1, ended = false, last = 0;
   function frame() {
+    var now = performance.now();
+    if (!pausedAt) start -= Math.min(now - last, LONGEST_STEP) * (pace - 1);
+    last = now;
     var t = Math.min((pausedAt || performance.now()) - start, total), p = current(t);
     draw(t);
     progress(t, total);
@@ -345,17 +343,16 @@ function play(draw, when) {
   }
   function steer(event) {
     var data; try { data = JSON.parse(event.data); } catch (e) { return; }
-    var t = Math.min((pausedAt || performance.now()) - start, total);
     if (data.type === 'restart') { seek(0); go(); }
-    if (data.type === 'page' && typeof data.at === 'number' && starts[data.at] !== undefined) seek(starts[data.at] + (data.at ? M.swipe : 0));
-    if (data.type === 'next') { var later = stops().filter(function (s) { return s > t + 60; })[0]; seek(later === undefined ? total : later); }
+    if (data.type === 'seek' && typeof data.at === 'number') seek(data.at * 1000);
+    if (data.type === 'pace' && data.rate > 0) pace = data.rate;
   }
   window.addEventListener('message', steer); document.addEventListener('message', steer);
-  when(function (length) { total = length; start = performance.now(); started(); requestAnimationFrame(frame); });
+  when(function (length) { total = length; start = last = performance.now(); send({ type: 'parts', starts: starts.map(function (s) { return s / 1000; }), total: total / 1000 }); started(); requestAnimationFrame(frame); });
 }
 `;
 
-export type StudioMessage = { type: 'progress'; at: number; total: number } | { type: 'page'; at: number; count: number } | { type: 'done' };
+export type StudioMessage = { type: 'progress'; at: number; total: number } | { type: 'page'; at: number; count: number } | ({ type: 'parts' } & FilmParts) | { type: 'done' };
 
 export function readStudioMessage(text: string): StudioMessage | null {
   let parsed: unknown;
@@ -363,6 +360,7 @@ export function readStudioMessage(text: string): StudioMessage | null {
   if (!parsed || typeof parsed !== 'object') return null;
   const { type, at, total, count } = parsed as { type?: unknown; at?: unknown; total?: unknown; count?: unknown };
   if (type === 'done') return { type };
+  if (type === 'parts' && isFilmParts(parsed)) return { type, starts: parsed.starts, total: parsed.total };
   if (type === 'progress' && typeof at === 'number' && typeof total === 'number' && total > 0) return { type, at: Math.min(at, total), total };
   if (type === 'page' && typeof at === 'number' && typeof count === 'number' && count > 0 && at >= 0 && at < count) return { type, at, count };
   return null;

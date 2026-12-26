@@ -44,12 +44,12 @@ export const storiesOfHadith = (book: string, n: number): AppStory[] =>
 
 export const storiesOfAyah = (key: string): AppStory[] => [...references().verses.get(key) ?? []];
 
-export function drawnTelling(book: string, hadith: { n: number; routes: readonly { text: string }[] }): { route: number; report: AppReport; story: AppStory } | undefined {
+export function drawnTelling(book: string, hadith: { n: number; routes: readonly { text: string }[] }): { route: number; report: AppReport; at: number; story: AppStory } | undefined {
   for (const story of storiesOfHadith(book, hadith.n)) {
-    for (const report of story.reports) {
+    for (const [at, report] of story.reports.entries()) {
       const cited = reportHadith(report);
       const route = cited?.book === book && cited.n === hadith.n ? drawnRoute(report, hadith.routes) : -1;
-      if (route >= 0) return { route, report, story };
+      if (route >= 0) return { route, report, at, story };
     }
   }
   return undefined;

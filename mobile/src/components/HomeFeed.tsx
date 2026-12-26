@@ -121,7 +121,7 @@ import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys } from '@/lib/compare';
 import { ayahMushafWords, PAGES as MUSHAF_PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
-import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openScene, openStory, openSahih, openMushaf, personWay, ayahWay, battleWay, storyWay, type Way } from '@/lib/ways';
+import { openIntent, openTreesOf, openTitleHolders, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openScene, openStory, openSahih, openMushaf, personWay, ayahWay, battleWay, storyWay, watchStory, watchUnit, type Way } from '@/lib/ways';
 import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
@@ -967,7 +967,7 @@ function HadithScenePost({ id, palette: base }: { id: string; palette: Palette }
     <Post palette={palette} way={way} picture={{ head, body: drawing }} press={plays ? undefined : { onPress: open, hint: `يفتح الحديث في ${unit.book}` }} head={head}
       open={<OpenButton label={`افتح الحديث في ${unit.book}`} onPress={open} palette={palette} />}
       source={sourcesOf(sceneSources(unit))}>
-      {plays ? <HadithPlays told={found} title={unit.bab || unit.book} source={unit.book} open={{ label: `افتح الحديث في ${unit.book}`, onPress: open }} palette={palette} /> : way ? <FilmPlace palette={palette}>{drawing}</FilmPlace> : drawing}
+      {plays ? <HadithPlays told={found} title={unit.bab || unit.book} source={unit.book} onWatch={() => watchUnit(unit.id, found.report.id)} palette={palette} /> : way ? <FilmPlace palette={palette}>{drawing}</FilmPlace> : drawing}
     </Post>
   );
 }
@@ -1265,7 +1265,7 @@ function SiraPost({ id, palette: base }: { id: string; palette: Palette }) {
       share={drawn ? <StoryShare story={story} report={report} palette={palette} /> : undefined}
       source={reportSource(report, drawn)}>
       {openIt => (plays && drawn
-        ? <HadithPlays told={report} title={story.name} source={report.cite} open={{ label: `افتح ${story.name}`, onPress: openIt }} palette={palette} />
+        ? <HadithPlays told={report} title={story.name} source={report.cite} onWatch={() => watchStory(story.slug)} palette={palette} />
         : way && drawn
           ? <FilmPlace palette={palette}><SiraBody story={story} palette={palette} hero={false} onOpen={openIt} /></FilmPlace>
           : <SiraBody story={story} palette={palette} onOpen={openIt} />)}

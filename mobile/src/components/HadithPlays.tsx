@@ -16,7 +16,7 @@ import { CARD_FADE } from '@/ui/Card';
 import { usePageWidth } from '@/ui/column';
 import { CutWindow } from '@/ui/FadeCut';
 import TapLayer from '@/ui/TapLayer';
-import { ModeButton } from './HadithModes';
+import { WayButton } from './HadithModes';
 import VideoFrame, { type FrameHandle } from './VideoFrame';
 
 const SHAPE = HADITH_PLAYER.frame.width / HADITH_PLAYER.frame.height;
@@ -30,10 +30,10 @@ export function useHadithPlays() {
   const inFeed = useContext(FeedWindowContext) !== null;
   const calm = useReducedMotion();
   const reader = useScreenReader();
-  const [picked, setPicked] = useState<'studio' | 'drawing'>();
-  const mode = picked ?? (calm || reader ? 'drawing' : 'studio');
-  const other = mode === 'studio' ? 'drawing' : 'studio';
-  return { plays: inFeed && mode === 'studio', way: inFeed ? <ModeButton mode={other} onMode={() => setPicked(other)} /> : undefined };
+  const [picked, setPicked] = useState<'watch' | 'drawing'>();
+  const mode = picked ?? (calm || reader ? 'drawing' : 'watch');
+  const other = mode === 'watch' ? 'drawing' : 'watch';
+  return { plays: inFeed && mode === 'watch', way: inFeed ? <WayButton way={other} onPress={() => setPicked(other)} /> : undefined };
 }
 
 export function FilmPlace({ palette, children }: { palette: Palette; children: React.ReactNode }) {
@@ -45,7 +45,7 @@ export function FilmPlace({ palette, children }: { palette: Palette; children: R
   );
 }
 
-export default function HadithPlays({ told, title, source, open, palette }: { told: Told; title: string; source: string; open: { label: string; onPress: () => void }; palette: Palette }) {
+export default function HadithPlays({ told, title, source, onWatch, palette }: { told: Told; title: string; source: string; onWatch: () => void; palette: Palette }) {
   const feed = useContext(FeedWindowContext)!;
   const { box, onMove, sight } = useInView(feed);
   const [font, setFont] = useState<string>();
@@ -75,7 +75,7 @@ export default function HadithPlays({ told, title, source, open, palette }: { to
   return (
     <View ref={box} collapsable={false} onLayout={onMove} style={{ aspectRatio: SHAPE }}>
       {html !== null && <VideoFrame ref={frame} html={html} onMessage={heard} />}
-      <TapLayer label={open.label} onPress={open.onPress} />
+      <TapLayer label="شاهد على الشاشة كاملة" onPress={onWatch} />
     </View>
   );
 }

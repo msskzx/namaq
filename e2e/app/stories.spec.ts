@@ -68,40 +68,55 @@ test('Dimad\'s story is drawn by speaker under its whole chain, and «النص»
 
 // Owner, 2026-11-21: a drawn story is shared as several pictures of one size (an Instagram post of several), not one tall
 // image; the preview steps through them and the button saves them all.
-// Owner, 2026-12-21: the hadith film plays in the story itself, as a third way to read it; it runs on its own at the pace
-// picked, a tap on it moves to the next turn, and the bar over it goes to any page.
-test('the studio plays a drawn story, a tap moves to the next turn and the bar to a page', async ({ page }) => {
+const filmOn = async (page: Page) => {
+  await expect.poll(() => page.frames().length).toBeGreaterThan(1);
+  const film = page.frames().at(-1)!;
+  await expect.poll(() => film.evaluate(() => (window as unknown as { total?: number }).total ?? 0), { timeout: 20_000 }).toBeGreaterThan(0);
+  const now = () => film.evaluate(() => { const live = window as unknown as { pausedAt: number; start: number; total: number }; return Math.min((live.pausedAt || performance.now()) - live.start, live.total); });
+  return { film, now };
+};
+
+// Owner, 2026-12-26: like reels. The hadith fills the screen, a tap stops it and shows the bar at the bottom, a slide along the
+// bar goes back or forward, and holding either side doubles the pace until the finger lifts.
+test('«شاهد» plays the hadith full screen: a tap stops it, the bar moves it, a held side doubles its pace', async ({ page }) => {
   await open(page, '/story?slug=islam-of-dimad');
   await way(page, 'شاهد').click();
-  await expect.poll(() => page.frames().length).toBeGreaterThan(1);
-  const film = page.frames().find(frame => frame !== page.mainFrame())!;
-  await expect.poll(() => film.evaluate(() => typeof (window as unknown as { pages?: unknown }).pages), { timeout: 20_000 }).toBe('object');
-  const now = () => film.evaluate(() => { const live = window as unknown as { pausedAt: number; start: number; total: number }; return Math.min((live.pausedAt || performance.now()) - live.start, live.total); });
-  await page.getByRole('button', { name: 'إيقاف مؤقت' }).click();
+  await expect(page).toHaveURL(/\/watch\?/);
+  const { film, now } = await filmOn(page);
+  const pace = () => film.evaluate(() => (window as unknown as { pace: number }).pace);
+  const bar = page.getByLabel('صفحات الحديث');
+  await expect(bar).toHaveCount(0);
+  const { width, height } = page.viewportSize()!;
+  for (const x of [width * 0.1, width * 0.9]) {
+    await page.mouse.move(x, height / 2);
+    await page.mouse.down();
+    await expect.poll(pace).toBe(2);
+    await page.mouse.up();
+    await expect.poll(pace).toBe(1);
+  }
+  await page.mouse.click(width / 2, height / 2);
+  await expect(bar).toBeVisible();
   const held = await now();
-  await expect.poll(now).toBe(held);
-  await page.getByRole('button', { name: 'الدور التالي' }).click();
-  await expect.poll(now).toBeGreaterThan(held);
-  const pages = page.getByRole('button', { name: /^الصفحة / });
-  const count = await pages.count();
-  expect(count).toBeGreaterThan(1);
-  await pages.last().click();
-  const last = await film.evaluate(() => (window as unknown as { starts: number[] }).starts.at(-1)!);
-  await expect.poll(now).toBeGreaterThanOrEqual(last);
-  await page.getByRole('button', { name: 'ابدأ من جديد' }).click();
-  await expect.poll(now).toBeLessThan(last);
+  expect(await now()).toBe(held);
+  const box = (await bar.boundingBox())!;
+  const starts = await film.evaluate(() => (window as unknown as { starts: number[] }).starts);
+  expect(starts.length).toBeGreaterThan(1);
+  await page.mouse.click(box.x + 2, box.y + box.height / 2);
+  await expect.poll(now).toBeGreaterThan(starts.at(-1)!);
+  await page.mouse.click(box.x + box.width - 2, box.y + box.height / 2);
+  await expect.poll(now).toBeLessThan(starts[1]);
+  await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).last().click();
+  await expect(page).toHaveURL(/\/story\?slug=islam-of-dimad/);
 });
 
 test.describe('with Reduce Motion on', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  // Review of #1700, 2026-12-21 (Apple HIG, Reduce Motion): the studio shows each page whole, not word by word.
-  test('the studio shows each page of the story at once', async ({ page }) => {
+  // Review of #1700, 2026-12-21 (Apple HIG, Reduce Motion): the film shows each page whole, not word by word.
+  test('the film shows each page of the story at once', async ({ page }) => {
     await open(page, '/story?slug=islam-of-dimad');
     await way(page, 'شاهد').click();
-    await expect.poll(() => page.frames().length).toBeGreaterThan(1);
-    const film = page.frames().find(frame => frame !== page.mainFrame())!;
-    await expect.poll(() => film.evaluate(() => typeof (window as unknown as { pages?: unknown }).pages), { timeout: 20_000 }).toBe('object');
+    const { film } = await filmOn(page);
     const times = await film.evaluate(() => (window as unknown as { wordAt: number[][] }).wordAt.map(page => new Set(page).size));
     expect(times.length).toBeGreaterThan(1);
     for (const kinds of times) expect(kinds).toBe(1);
@@ -230,6 +245,9 @@ test.describe('a story told by its speakers on Home (owner, 2026-12-25)', () => 
     const watch = page.getByRole('button', { name: 'شاهد', exact: true }).first();
     await expect(watch).toBeVisible();
     await expect.poll(async () => Math.abs(await place(watch) - before)).toBeLessThan(2);
+    await watch.click();
+    await page.getByRole('button', { name: 'شاهد على الشاشة كاملة' }).filter({ visible: true }).first().click();
+    await expect(page).toHaveURL(/\/watch\?/);
   });
 
   test.describe('with Reduce Motion on', () => {
