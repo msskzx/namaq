@@ -125,7 +125,7 @@ import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
 import { allScenes } from '@/lib/links';
-import { sceneOf as listedScene } from './scenes/SceneCard';
+import { ScenePicture, sceneOf as listedScene } from './scenes/SceneCard';
 import { SharedStory, StoryCover } from './prophets/StoryCard';
 import { SCENES_NEWEST_FIRST } from '@shared/scenes/added';
 import { FEATURE_ICON, QUIZ_FEATURE, QUIZ_ICON } from './featureIcons';
@@ -169,7 +169,7 @@ import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran
 import { momentItem, nameItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
 import { toldPage, toldSlugs } from '@shared/quran/prophets/told';
-import { prophetLabel, storyName } from '@/lib/prophets';
+import { storyName } from '@/lib/prophets';
 import { coverScene } from './prophets/pictures';
 import { check, DEFAULT_LIST, DEFAULT_SOLO, isCompare, isTree, pick, questionState, reveal, startSolo, typeAnswer, type SoloQuestion, type SoloRun } from '@/lib/quiz';
 import { readAyah } from '@/lib/openReader';
@@ -1119,15 +1119,14 @@ const StoryPost = memo(function StoryPost({ slug, palette: base }: { slug: strin
   const width = usePageWidth();
   const told = toldPage(slug);
   if (!told) return null;
-  const name = prophetLabel(told.prophet);
   const scene = coverScene(slug, told.story.scenes);
   const open = () => openProphetStory(slug);
-  const head = <PostHead Icon={FEATURE_ICON.prophets} over title="من قصص الأنبياء" sub={name} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />;
+  const head = <PostHead Icon={FEATURE_ICON.prophets} over title="من قصص الأنبياء" open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />;
   return (
     <Post palette={palette} bleed head={head} picture={{ head, body: <SharedStory slug={slug} palette={palette} /> }}
       open={<OpenButton label={`افتح ${storyName(told.prophet)}`} onPress={open} />} press={{ onPress: open, hint: 'يفتح القصة' }}
       source={mushafOf(`${scene.ayat[0]}:${scene.ayat[1]}`)}>
-      <View style={{ paddingBottom: 12 }}><StoryCover slug={slug} width={width} /></View>
+      <View style={{ paddingBottom: 12 }}><StoryCover slug={slug} width={width} underHead /></View>
     </Post>
   );
 });
@@ -1213,12 +1212,12 @@ const ScenePost = memo(function ScenePost({ id, palette: base }: { id: string; p
   const palette = usePictured(base, 'scenes');
   const width = usePageWidth();
   if (!SCENES_NEWEST_FIRST.includes(id)) return null;
-  const { name, title, sources, share, card } = listedScene(id);
+  const { name, sources, share } = listedScene(id);
   const show = () => openScene(id);
   return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} over title="من المشاهد" sub={title} palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
+    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} over title="من المشاهد" palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
       open={<OpenButton label={`افتح مشهد ${name}`} onPress={show} />} share={share?.(palette) ?? false} source={sources}>
-      <View style={{ paddingBottom: 12 }}>{card({ palette, width, bleed: true, onPress: show })}</View>
+      <View style={{ paddingBottom: 12 }}><ScenePicture id={id} palette={palette} width={width} underHead onPress={show} /></View>
     </Post>
   );
 });
