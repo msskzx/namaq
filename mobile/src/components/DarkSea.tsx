@@ -33,6 +33,7 @@ import { sceneSounds } from '@/lib/settings';
 import SoundButton from './scenes/SoundButton';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
+import SwipeHint, { useSwiped } from './scenes/SwipeHint';
 import { useSceneSize } from './scenes/SceneFrame';
 import SceneWay from './scenes/SceneWay';
 import { ListenButton, ToolsButton } from './scenes/SceneAyah';
@@ -216,6 +217,7 @@ export default function DarkSea() {
   const name = darkSeaName();
   const jump = (k: number) => ref.current?.scrollTo({ y: k * height, animated: !reduced });
   const leave = useSceneLeave();
+  const swiped = useSwiped(scroll);
   const recited = useSceneListen(SEA_AYAH);
   return (
     <ForcePalette value={dark}>
@@ -235,6 +237,7 @@ export default function DarkSea() {
           })}
         </Animated.ScrollView>
         {filming ? null : <>
+          <SwipeHint swiped={swiped} />
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />
             <View style={{ flex: 1 }} />

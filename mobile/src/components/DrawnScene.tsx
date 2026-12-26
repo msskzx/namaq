@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedReaction, useAnimatedRef, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
@@ -33,6 +33,14 @@ import { shareCard } from '@/lib/shareImage';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import { dark, DRAWN_ART, ForcePalette, light, veilTone, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
+import MoveHint, { useHintShown } from './MoveHint';
+import { useSwiped } from './scenes/SwipeHint';
+import { useMoveHint } from '@/lib/hooks/useMoveHint';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useListening } from '@/lib/listen';
+import { gestureDone } from '@/lib/moveHints';
+import { lifted, rewound } from '@/ui/gestureMoves';
+import { HIDE } from '@/ui/motion';
 import AyahSheet, { type AyahSheetOpen } from './AyahSheet';
 import { DRAWN_ASSETS } from './scenes/drawn';
 import DrawnArt from './scenes/DrawnArt';
@@ -56,7 +64,9 @@ const BAR = 88;
 const BUTTONS = 66;
 const TURN = 14;
 const WORDS_ROOM = 0.44;
-
+const AFTER_DRAWN = 900;
+const PEEK = 28;
+const REWIND = 0.5;
 
 export function drawnSourceList(scene: Scene) {
   if (ofBook(scene)) return sourcesOf([bookSource(scene)]).map(source => ({ ...source, fit: [bookPlace(scene)] }));
@@ -101,10 +111,10 @@ function BookWords({ scene, page, last, room }: { scene: BookScene; page: BookPa
   );
 }
 
-function Touch({ index, length, width, brush }: { index: number; length: number; width: number; brush: Brush }) {
+function Touch({ index, length, width, brush, onBrush }: { index: number; length: number; width: number; brush: Brush; onBrush: () => void }) {
   const { grown, wind, held } = brush;
   const pan = Gesture.Pan().activeOffsetX([-TURN, TURN]).failOffsetY([-TURN, TURN]).hitSlop(BACK_EDGE_SLOP)
-    .onStart(() => { held.set(true); })
+    .onStart(() => { held.set(true); scheduleOnRN(onBrush); })
     .onChange(({ changeX, velocityX }) => {
       grown.set(grown.get().map((each, i) => (i === index ? brushed(each, length, changeX / width) : each)));
       wind.set(gust(velocityX));
@@ -118,6 +128,8 @@ function Sounding({ scene, page }: { scene: Scene; page: number }) {
   useSceneSound(DRAWN_ASSETS[scene.id].sound, scene.pages, page, loud);
   return null;
 }
+
+const moveDrawing = () => gestureDone('sceneTouch');
 
 export default function DrawnScene({ scene }: { scene: Scene }) {
   const { pages } = scene;
@@ -142,6 +154,24 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   useAnimatedReaction(() => Math.round(at.get()), (now, before) => {
     if (now !== before) scheduleOnRN(setPage, now);
   });
+  const swiped = useSwiped(scroll);
+  const hint = useMoveHint();
+  const listening = useListening();
+  const hidden = !drawn || !!sheet || !!listening;
+  const move = useHintShown(hint, hidden)?.id;
+  useOnChange([page, swiped, drawn], () => {
+    hint.drop();
+    if (swiped) gestureDone('sceneUp');
+    if (!drawn) return;
+    if (page > 0) { if (!still) hint.ask('sceneTouch', { wait: shots[page].length * 1000 + AFTER_DRAWN }); }
+    else if (last > 0) hint.ask('sceneUp');
+  });
+  const { beat } = hint;
+  const lift = useAnimatedStyle(() => ({ transform: [{ translateY: move === 'sceneUp' && !still ? -PEEK * lifted(beat.get()) : withTiming(0, HIDE) }] }));
+  useAnimatedReaction(() => beat.get(), now => {
+    if (move !== 'sceneTouch') return;
+    grown.set(grown.get().map((each, i) => (i === page ? shots[i].length * (1 - REWIND * rewound(now)) : each)));
+  });
   const name = drawnName(scene);
   const names = pageNames(scene);
   const dotsTop = insets.top + BUTTONS;
@@ -157,12 +187,13 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
       <View style={{ flex: 1, backgroundColor: pages[page].darkInk ? DRAWN_ART.cream : DRAWN_ART.black }} accessibilityLabel={`${name}: ${names[page]}`}>
         <DrawnArt assets={assets} shots={shots} at={at} page={page} width={width} height={height} brush={brush} still={still} onDrawn={() => setDrawn(true)} />
         {still ? null : <Sounding scene={scene} page={page} />}
+        <Animated.View style={[{ flex: 1 }, lift]}>
         <Animated.ScrollView ref={ref} style={{ flex: 1 }} showsVerticalScrollIndicator={false} decelerationRate="fast"
           snapToOffsets={pages.map((_, i) => i * height)} snapToEnd={false}
           onLayout={onLayout}>
           {names.map((each, i) => (
             <Pinned key={each} index={i} last={last} here={i === page} scroll={scroll} height={height}>
-              {still ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} />}
+              {still ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} onBrush={moveDrawing} />}
               <View style={{ paddingTop: insets.top + BAR, paddingHorizontal: SIDE, paddingBottom: UNDER }}>
                 <Veil tone={veilTone(pages[i])} palette={palette} />
                 {ofBook(scene)
@@ -172,6 +203,8 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
             </Pinned>
           ))}
         </Animated.ScrollView>
+        </Animated.View>
+        <MoveHint hint={hint} hidden={hidden} />
         <View style={{ position: 'absolute', left: 0, top: dotsTop, bottom: insets.bottom, justifyContent: 'center' }}>
           <StepDots column room={height - dotsTop - insets.bottom} names={names} at={page} onPick={goTo}
             palette={{ ...palette, highlight: pages[page].darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft }} />

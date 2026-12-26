@@ -18,6 +18,7 @@ import Card, { useInsideCard } from '@/ui/Card';
 import { StandardButton } from '@/ui/IconButton';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
+import SwipeHint, { useSwiped } from './scenes/SwipeHint';
 import { useSceneSize } from './scenes/SceneFrame';
 import SceneWay from './scenes/SceneWay';
 import { umarPageLinks } from '@shared/scenes/links';
@@ -293,6 +294,7 @@ export default function UmarScene() {
   useAnimatedReaction(() => pageOf(f, t.get()), (now, before) => { if (now !== before) scheduleOnRN(setPage, now); });
   const steps = useMemo(() => Array.from({ length: appTimes().end + 1 }, (_, k) => k * STEP_PX), []);
   const leave = useSceneLeave();
+  const swiped = useSwiped(scroll);
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: UMAR_ART.ground }} accessibilityLabel={`${UMAR_NAME}: ${UMAR_PAGES[page].name}`}
@@ -302,6 +304,7 @@ export default function UmarScene() {
           <Stage f={f} t={t} life={life} page={page} later={later} grid={grid === '1'} />
           <View style={{ height: appTimes().end * STEP_PX }} />
         </Animated.ScrollView>
+        {filming ? null : <SwipeHint swiped={swiped} />}
         {filming ? null : (
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center' }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />

@@ -1,3 +1,4 @@
+import SwipeHint from '@/components/scenes/SwipeHint';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
@@ -61,6 +62,7 @@ export default function ProphetScenes({ prophet, story, start }: { prophet: Prop
   const { scenes } = story;
   const insets = useSafeAreaInsets();
   const [at, setAt] = useState(Math.max(0, Math.min(scenes.length - 1, start)));
+  const [first] = useState(at);
   const [open, setOpen] = useState(false);
   const [word, setWord] = useState<AyahSheetOpen | null>(null);
   const { height } = useSceneSize();
@@ -72,6 +74,7 @@ export default function ProphetScenes({ prophet, story, start }: { prophet: Prop
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: DRAWN_ART.black }}>
         <Pager vertical data={scenes} index={at} onIndex={setAt} keyOf={sceneName} renderPage={(scene, { height }) => <ScenePage film={filmPicture(slug, scenes, scenes.indexOf(scene))} scene={scene} books={scene === scenes.at(-1) ? meaningSources(scenes.flatMap(meaningsOf)) : []} room={height} onWord={setWord} />} />
+        <SwipeHint swiped={at !== first} hidden={open || !!word || first === scenes.length - 1} />
         <View style={{ position: 'absolute', top: insets.top + 4, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <StandardButton kind="close" label="إغلاق" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo(prophetWay(slug)))} />
           <Text style={{ color: DRAWN_ART.onDark, fontSize: 16 }}>{pageName(prophet)}</Text>
