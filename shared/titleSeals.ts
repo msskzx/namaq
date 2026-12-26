@@ -43,7 +43,7 @@ export const TITLE_SEALS: readonly Seal[] = [
   laqab('الكامل', 'الكَامِلُ'),
   laqab('المرقال', 'المِرْقَالُ'),
   title('first-wife', 'أَوَّلُ زَوْجَاتِ', 'النَّبِيِّ ﷺ'),
-  title('the-ten-promised-paradise', 'مِنَ', 'العَشَرَةِ'),
+  { ...title('the-ten-promised-paradise', 'مِنَ', 'العَشَرَةِ'), said: 'من العشرة المبشرين بالجنة' },
   title('mother-of-believers', 'أُمُّ', 'المُؤْمِنِيْنَ'),
   title('daughter-of-prophet', 'بِنْتُ', 'النَّبِيِّ ﷺ'),
   title('naqib', 'مِنَ', 'النُّقَبَاءِ'),
