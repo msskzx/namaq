@@ -114,13 +114,15 @@ const cardsOf = (list: Locator) => list.filter({ visible: true }).evaluateAll(ca
   return { name: (label || words.trim().split('\n')[0]).replace(/^مقصود سورة /, '').trim(), words: `${label} ${words}` };
 }));
 
+const chapterCards = (page: Page) => page.getByRole('link').filter({ hasText: /قصة واحدة|قصتان|قصص|[٠-٩] قصة/ });
+
 for (const [route, field, list] of [
   ['/hadith-book?book=forty', 'ابحث في الأربعين النووية', page => page.getByRole('link')],
   ['/books', 'ابحث في المكتبة', page => page.locator('[aria-label]:is([role="link"], [role="img"])')],
   // A surah's aim, one for each: its ayat cards also quote the surah before it, under that surah's name.
   ['/order', 'ابحث في ترتيب السور', page => page.getByRole('heading', { name: /^مقصود سورة / })],
-  // A chapter's card; the stories a search finds are rows, which carry a label.
-  ['/stories', 'ابحث في قصص السيرة', page => page.locator('[role="link"]:not([aria-label])')],
+  // A chapter's card, whose name is one of its lines; the stories a search finds are rows with nothing but a story's name.
+  ['/stories', 'ابحث في قصص السيرة', page => chapterCards(page)],
 ] as [string, string, (page: Page) => Locator][]) {
   test(`${route} searches its list from the top bar`, async ({ page }) => {
     await open(page, route);
@@ -143,13 +145,13 @@ for (const [route, field, list] of [
 // The stories page opens on chapters, and its search finds the stories inside them too, and only those that hold the words.
 test('/stories finds a story by its name, and none for words no story holds', async ({ page }) => {
   await open(page, '/stories');
-  await page.locator('[role="link"]:not([aria-label])').filter({ visible: true, hasText: 'قصص' }).first().click();
+  await chapterCards(page).filter({ visible: true, hasText: 'قصص' }).first().click();
   await expect(page).toHaveURL(/\/story-chapter\?name=/);
   // A story's row there: its number, then its name.
   const [, story] = (await page.getByRole('link').filter({ visible: true }).first().innerText()).split('\n').filter(line => line.trim());
   await open(page, '/stories');
   const row = page.getByRole('link', { name: story, exact: true }).filter({ visible: true });
-  await expect(page.locator('[role="link"]:not([aria-label])').filter({ visible: true }).first()).toBeVisible();
+  await expect(chapterCards(page).filter({ visible: true }).first()).toBeVisible();
   await expect(row).toHaveCount(0);
   const search = page.getByRole('textbox', { name: 'ابحث في قصص السيرة' }).filter({ visible: true });
   await search.fill(story);

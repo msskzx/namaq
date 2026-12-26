@@ -17,7 +17,7 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import MushafCard from '@/components/MushafCard';
 import PictureLink from '@/ui/PictureLink';
-import SectionCards from '@/ui/SectionCards';
+import { DOOR_GAP } from '@/ui/PictureDoor';
 import ZoomOpen from '@/ui/ZoomOpen';
 import type { HeadArt } from '@/ui/headArt';
 
@@ -25,7 +25,10 @@ type QuranTile = { route: string; label: string; Icon: (props: LucideProps) => R
 
 const tile = (route: string, label: string, Icon: QuranTile['Icon'], art: HeadArt, params?: Record<string, string>): QuranTile => ({ route, label, Icon, art, ...(params ? { params } : {}) });
 
-export const QURAN_SECTIONS: { title: string; tiles: QuranTile[] }[] = [
+export const QURAN_SECTIONS: { title?: string; tiles: QuranTile[] }[] = [
+  { tiles: [
+    tile('/prophets', 'قصص الأنبياء', FEATURE_ICON.prophets, 'prophets'),
+  ] },
   { title: 'القراءة والحفظ', tiles: [
     tile('/qiraat', 'القراءات', FEATURE_ICON.qiraat, 'qiraat'),
     tile('/ayat', 'الآيات', FEATURE_ICON.ayat, 'ayat'),
@@ -33,9 +36,6 @@ export const QURAN_SECTIONS: { title: string; tiles: QuranTile[] }[] = [
     tile('/branches', 'متشابهات القرآن', FEATURE_ICON.trees, 'trees'),
     tile('/compare', 'مقارنة السور', FEATURE_ICON.compare, 'compare'),
     tile('/tuhfa', 'تحفة الأطفال', FEATURE_ICON.tuhfa, 'tuhfa'),
-  ] },
-  { title: 'القصص', tiles: [
-    tile('/prophets', 'قصص الأنبياء', FEATURE_ICON.prophets, 'prophets'),
   ] },
   { title: 'نظم السور', tiles: [
     tile('/order', 'ترتيب السور', FEATURE_ICON.order, 'order'),
@@ -58,14 +58,11 @@ const ToolTile = ({ tile, palette }: { tile: QuranTile; palette: Palette }) =>
     ? <IconTile label={tile.label} Icon={tile.Icon} palette={palette} onPress={() => goTo(tile.route as Parameters<typeof goTo>[0])} />
     : <ZoomTile way={tileWay(tile)} label={tile.label} Icon={tile.Icon} palette={palette} />;
 
-const IN_ROW = 3;
-
-function SectionDoors({ tiles, palette }: { tiles: QuranTile[]; palette: Palette }) {
-  const [only] = tiles;
-  if (tiles.length === 1) return <ZoomOpen way={tileWay(only)}>{open => <PictureLink Icon={only.Icon} art={only.art} title={only.label} onPress={open} palette={palette} />}</ZoomOpen>;
-  const rows = Array.from({ length: Math.ceil(tiles.length / IN_ROW) }, (_, row) => tiles.slice(row * IN_ROW, (row + 1) * IN_ROW));
-  return <SectionCards rows={rows.map(row => row.map(tile => ({ label: tile.label, art: tile.art, way: tileWay(tile) })))} palette={palette} />;
-}
+const SectionDoors = ({ tiles, palette }: { tiles: QuranTile[]; palette: Palette }) => (
+  <View style={{ gap: DOOR_GAP }}>
+    {tiles.map(tile => <ZoomOpen key={tile.route} way={tileWay(tile)}>{open => <PictureLink door Icon={tile.Icon} art={tile.art} title={tile.label} onPress={open} palette={palette} />}</ZoomOpen>)}
+  </View>
+);
 
 const SectionHead = ({ title, palette }: { title: string; palette: Palette }) => (
   <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, marginTop: 4 }}>{title}</Text>
@@ -115,8 +112,8 @@ export default function QuranHub() {
           <View style={{ gap: 10 }}>
             <MushafCard palette={palette} />
             {QURAN_SECTIONS.map(section => (
-              <View key={section.title} style={{ gap: 10 }}>
-                <SectionHead title={section.title} palette={palette} />
+              <View key={section.tiles[0].route} style={{ gap: 10 }}>
+                {section.title ? <SectionHead title={section.title} palette={palette} /> : null}
                 <SectionDoors tiles={section.tiles} palette={palette} />
               </View>
             ))}

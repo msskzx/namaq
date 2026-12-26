@@ -18,6 +18,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { logoUrl } from '@/lib/logo';
 import { personName, PROPHET, tiesGraph } from '@/lib/tarajim';
 import { HEAD_LOOK } from '@/lib/filmParts';
+import { nameTone } from '@/lib/palette';
 import { onPicture, UI_FONT, type Palette } from '@/lib/theme';
 import { filmOrder, tiesFilm } from '@/lib/tiesFilm';
 import VideoSheet from './VideoSheet';
@@ -43,7 +44,7 @@ export default function TiesVideo({ picked, options, onClose, palette }: { picke
   const film = made?.film ?? null;
   const page = useMemo(() => (film && !ordering ? tiesVideoPage({
     film, head: { title: 'شبكة الصلات' }, speed,
-    look: { paper: ground.paper, pill: ground.paperDeep, ink: ground.ink, muted: ground.muted, rule: ground.rule, ...HEAD_LOOK, ui: `"${UI_FONT}"`, logo: logoUrl(ground.ink) },
+    look: { paper: ground.paper, pill: nameTone(ground, 'nameTap'), ink: ground.ink, muted: ground.muted, ...HEAD_LOOK, ui: `"${UI_FONT}"`, logo: logoUrl(ground.ink) },
   }) : null), [film, ordering, speed, ground]);
   const names = useMemo(() => new Map(order.map(slug => [slug, personName(tiesGraph().nodes.get(slug)!)])), [order]);
   const first = order[0] === PROPHET ? 1 : 0;

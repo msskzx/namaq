@@ -21,7 +21,7 @@ for (const [way, viewport] of [['lying down', { width: 1180, height: 820 }], ['s
   test.describe(`an iPad ${way}`, () => {
     test.use({ viewport });
     test('shows a playing hadith whole, from its title to its buttons', async ({ page }) => {
-      // The day picks the hadiths of the feed, and on this one the hadith from Muslim is told by its speakers near the top.
+      // The feed's cards change by the day, so the test fixes a day that has a hadith of Muslim.
       await page.clock.setFixedTime(new Date('2026-12-26T12:00:00Z'));
       await open(page, '/');
       const title = page.getByRole('heading', { name: 'من صحيح مسلم' }).first();

@@ -14,6 +14,7 @@ const RISE = { duration: 420, easing: settle };
 const FALL = { duration: 320, easing: settle };
 const TOP_FROM = 0.55;
 const PEEK_KEPT = 0.7;
+const CORNER = 18;
 
 export type RiseStage = 'peek' | 'moving' | 'open';
 
@@ -120,8 +121,12 @@ export function usePlaceRise({ picked, travel, peek, onPutAway }: { picked: stri
     .activeOffsetX(-STEP)
     .onEnd(({ translationX, velocityX }) => { if (translationX < -EDGE * 2 || velocityX < -500) scheduleOnRN(lower); });
   const sheet = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - rise.get()) * travel + (1 - up.get()) * peek }] }));
+  const corners = useAnimatedStyle(() => {
+    const round = CORNER * (1 - rise.get());
+    return { borderTopLeftRadius: round, borderTopRightRadius: round };
+  });
   const top = useAnimatedStyle(() => ({ opacity: part(rise.get(), TOP_FROM, 1 - TOP_FROM) }));
-  return { name, stage, open, lower, list, zoom, scrolled, lift, pull, edge, sheet, top };
+  return { name, stage, open, lower, list, zoom, scrolled, lift, pull, edge, sheet, corners, top };
 }
 
 export type PlaceRise = ReturnType<typeof usePlaceRise>;

@@ -102,11 +102,11 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
     },
   },
   'dhul-kifl': {
-    plain: { file: require('../../../assets/prophets/dhul-kifl-plain.webp'), focus: 0.5, tone: PROPHET_VEIL['dhul-kifl'].plain },
+    plain: { file: require('../../../assets/prophets/dhul-kifl-plain.webp'), focus: 0.66, tone: PROPHET_VEIL['dhul-kifl'].plain },
     scenes: {},
   },
   alyasa: {
-    plain: { file: require('../../../assets/prophets/alyasa-plain.webp'), focus: 0.5, tone: PROPHET_VEIL.alyasa.plain },
+    plain: { file: require('../../../assets/prophets/alyasa-plain.webp'), focus: 0.72, tone: PROPHET_VEIL.alyasa.plain },
     scenes: {},
   },
   salih: {

@@ -143,7 +143,7 @@ The title takes at most 45% of the width, so it never reaches the drawing. A lon
 | chain | a golden chain (owner, 2026-12-24), so that it stands out from the blue. It is no grade, unlike the gold in the table above |
 | mustalah | scales that weigh a sound link against a broken one |
 | person | a bright star among others |
-| life | one road from morning to night |
+| life | two lines of footprints that meet and go on together toward the sun |
 | nasab | a tree |
 | ties | two ropes looped through each other |
 | battles | a camp, a black banner and a white one, as in Jami al-Tirmidhi 1681 (his raya was black and his liwa white) |
@@ -160,3 +160,7 @@ The title takes at most 45% of the width, so it never reaches the drawing. A lon
 The section cards at the top of Home and the cards of the tools page use the same files, cut to the drawing at the left, so both of them must read at about 130 points wide.
 
 A thing that stands must rest on what is under it, and a mushaf rests on its stand (owner, 2026-12-24).
+
+## The chapters' tall pictures
+
+`mobile/assets/chapters/tall/` holds each chapter's picture again as a 3:4 picture for the cards of «قصص السيرة». It is the same drawing, drawn with more sky, wall or cloth above it, so that the chapter's name has room without a veil (owner, 2026-12-26). Never stretch or continue a finished picture: the owner saw the join and the second light at once. A new chapter picture needs its tall one, cut from the same large drawing ([sira-pictures.md](sira-pictures.md)), and its line in `chapterTallFiles.ts` says if the ground under the name is `light` or `dark`. The name needs a contrast of at least 4.5:1 there.

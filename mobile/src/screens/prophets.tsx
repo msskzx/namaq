@@ -1,41 +1,47 @@
 import { useDeferredValue, useState } from 'react';
 import { FlatList, View } from 'react-native';
-import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
-import ChapterScene from '@/components/stories/ChapterScene';
+import { CHAPTER_PICTURE_FILES } from '@/components/stories/chapterPictureFiles';
 import PictureBand from '@/components/prophets/PictureBand';
 import { coverPicture } from '@/components/prophets/pictures';
 import Empty from '@/ui/Empty';
-import PictureCard from '@/ui/PictureCard';
+import PictureDoor, { DOOR_GAP } from '@/ui/PictureDoor';
+import PictureTile, { inRows, TILE_SHAPE, TileRow, useTileColumns } from '@/ui/PictureTile';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { usePageWidth } from '@/ui/column';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { usePalette } from '@/lib/theme';
+import { PAGE_GUTTER, usePalette } from '@/lib/theme';
+import { CHAPTER_VEIL } from '@/lib/palette';
+import { storyCover } from '@/lib/coverWords';
 import { LAST_PROPHET, prophetsNamed, shownProphets, storyLabel } from '@/lib/prophets';
 import { pageWay, prophetWay } from '@/lib/ways';
 
 const SEARCH = 'ابحث في قصص الأنبياء';
 const REVELATION = 'مبعثه ﷺ';
-const GAP = 12;
 
 export default function ProphetsScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const top = useTopBarSpace();
   const bottom = useTabBarSpace();
-  const width = (usePageWidth() - 32 - GAP) / 2;
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
   const found = typed ? prophetsNamed(typed) : shownProphets;
+  const columns = useTileColumns();
+  const last = found.find(({ slug }) => slug === LAST_PROPHET);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: SEARCH, label: SEARCH }} />
-      <FlatList data={found} numColumns={2} keyExtractor={prophet => prophet.slug} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom, gap: GAP }} columnWrapperStyle={{ gap: GAP }}
-        ListEmptyComponent={<Empty text="لا قصة فيها هذه الكلمات" palette={palette} />}
-        renderItem={({ item: prophet }) => (prophet.slug === LAST_PROPHET
-          ? <PictureCard way={pageWay('/stories')} picture={<ChapterScene chapter={REVELATION} />} label={storyLabel(prophet)} line="قصص السيرة" palette={palette} width={width} />
-          : <PictureCard way={prophetWay(prophet.slug)} picture={<PictureBand picture={coverPicture(prophet.slug)} shape={PICTURE_SHAPE} />} label={storyLabel(prophet)} palette={palette} width={width} />)} />
+      <FlatList data={inRows(found.filter(prophet => prophet !== last), columns)} keyExtractor={([{ slug }]) => slug} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingHorizontal: PAGE_GUTTER, paddingTop: top, paddingBottom: bottom, gap: DOOR_GAP }}
+        ListEmptyComponent={last ? undefined : <Empty text="لا قصة فيها هذه الكلمات" palette={palette} />}
+        ListFooterComponent={last ? <PictureDoor way={pageWay('/stories')} tone={CHAPTER_VEIL[REVELATION]} picture={CHAPTER_PICTURE_FILES[REVELATION]} name={storyLabel(last)} line="قصص السيرة" /> : undefined}
+        renderItem={({ item }) => (
+          <TileRow>{item.map(prophet => {
+            const { over, name, main } = storyCover(prophet);
+            const picture = coverPicture(prophet.slug);
+            return <PictureTile key={prophet.slug} way={prophetWay(prophet.slug)} tone={picture.tone} picture={<PictureBand picture={picture} shape={TILE_SHAPE} low />} over={over} name={name} line={main} label={storyLabel(prophet)} />;
+          })}</TileRow>
+        )} />
     </View>
   );
 }

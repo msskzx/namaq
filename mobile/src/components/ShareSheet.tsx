@@ -12,6 +12,7 @@ import { CAPTURE_RESULT, saveImageFiles, shareImageFile } from '@/lib/shareFile'
 import { copyText, type CopyPiece } from '@shared/copyText';
 import { CopySlot, Settling } from '@/ui/copySlot';
 import { LinksOff } from '@/lib/linksOff';
+import { SharedPicture } from '@/ui/cardContext';
 import SharePages, { ShareBrand, type Shot } from './SharePages';
 import { num } from '@shared/quran/arabicNumber';
 import { PAGE_GUTTER, usePalette } from '@/lib/theme';
@@ -108,7 +109,7 @@ export default function ShareSheet() {
   return (
     <FullScreen open={!!request} onClose={closeShare} onDismiss={dismissed} title="مشاركة" end="إلغاء" palette={palette}>
       <View style={{ flex: 1 }}>
-        <LinksOff.Provider value>
+        <LinksOff.Provider value><SharedPicture.Provider value>
           <CopySlot.Provider value={slot}><Settling.Provider value={settlingSlot}>
           {pictures && !shots && !failed && (
             <SharePages paged={pictures} width={frameWidth} palette={palette} onShots={gotShots} onFail={failedShots} />
@@ -122,9 +123,9 @@ export default function ShareSheet() {
             </View>
           )}
           </Settling.Provider></CopySlot.Provider>
-        </LinksOff.Provider>
+        </SharedPicture.Provider></LinksOff.Provider>
         <View onLayout={event => setBox({ width: event.nativeEvent.layout.width - 24, height: event.nativeEvent.layout.height - 24 })}
-          style={{ flex: 1, marginHorizontal: 12, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.paperDeep, alignItems: 'center', justifyContent: 'center' }}>
+          style={{ flex: 1, marginHorizontal: 12, borderRadius: 12, overflow: 'hidden', backgroundColor: palette.paperDeep, alignItems: 'center', justifyContent: 'center' }}>
           {shots && fit && box ? (
             <ScrollView ref={pager} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ alignSelf: 'stretch', direction: 'ltr' }}
               onLayout={event => setPageWidth(event.nativeEvent.layout.width)} scrollEventThrottle={32}

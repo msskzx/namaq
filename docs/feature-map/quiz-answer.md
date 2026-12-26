@@ -95,7 +95,7 @@ flowchart RL
 | `Names` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:183](../../mobile/src/components/battles/BattleParts.tsx#L183) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:105](../../mobile/src/components/stories/StoryParts.tsx#L105) |
 | `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:24](../../mobile/src/components/tarajim/NameChips.tsx#L24) |
-| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:35](../../mobile/src/components/tarajim/PersonCards.tsx#L35) |
+| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:36](../../mobile/src/components/tarajim/PersonCards.tsx#L36) |
 | `QuizAnswerScreen` | (back) | [الاختبارات](quizzes.md) | [screens/quizAnswer.tsx:21](../../mobile/src/screens/quizAnswer.tsx#L21) |
 |  | اختبر نفسك | [الاختبارات](quizzes.md) | [screens/quizAnswer.tsx:25](../../mobile/src/screens/quizAnswer.tsx#L25) |
 
