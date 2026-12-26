@@ -147,6 +147,7 @@ function Cover({ caliph, width, height }: { caliph: Caliph; width: number; heigh
       <View style={{ position: 'absolute', left: 16, right: 16, bottom: 8, alignItems: 'center' }}>
         <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: sceneLine(size) * 0.8, color: ink, textAlign: 'center' }}>{first}<Text style={{ fontSize: size * 0.4 }}>{` ${RADI}`}</Text></Text>
         <Text style={{ fontFamily: UI_FONT, fontSize: 20, lineHeight: 40, color: lit, textAlign: 'center' }}>{caliph.name.slice(first.length + 1)}</Text>
+        <Text maxFontSizeMultiplier={1.15} style={{ fontSize: 17, lineHeight: 26, color: ink, textAlign: 'center' }}>{caliph.about}</Text>
       </View>
     </View>
   );

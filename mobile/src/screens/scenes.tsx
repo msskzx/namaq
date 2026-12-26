@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import Chip from '@/ui/Chip';
+import SectionBar from '@/ui/SectionBar';
 import Empty from '@/ui/Empty';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -12,6 +12,8 @@ import GameCard from '@/components/play/GameCard';
 import SceneCard from '@/components/scenes/SceneCard';
 import { heldSections, shownItems, type SceneSection } from '@/lib/scenes';
 import { usePageWidth } from '@/ui/column';
+
+const ALL = 'الكل';
 
 export default function ScenesScreen() {
   const palette = usePalette();
@@ -29,10 +31,8 @@ export default function ScenesScreen() {
       <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في المشاهد', label: 'ابحث في المشاهد' }} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace + 16, paddingBottom: bottom + 16, gap: 24 }}>
-        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Chip role="radio" label="الكل" on={!section} onPress={() => setSection(undefined)} palette={palette} />
-          {heldSections().map(({ id, name }) => <Chip key={id} role="radio" label={name} on={section === id} onPress={() => setSection(id)} palette={palette} />)}
-        </View>
+        <SectionBar titles={[ALL, ...heldSections().map(({ name }) => name)]} on={heldSections().find(({ id }) => id === section)?.name ?? ALL} label="أقسام المشاهد" palette={palette}
+          onPress={title => setSection(heldSections().find(({ name }) => name === title)?.id)} />
         {shown.length === 0 && <Empty text="لا مشهد بهذه الكلمات" palette={palette} />}
         {shown.map(item => ('scene' in item ? <SceneCard key={item.scene} id={item.scene} palette={palette} width={width} />
           : 'game' in item ? <GameCard key={`game-${item.game}`} id={item.game} palette={palette} width={width} />

@@ -36,7 +36,7 @@ const scenesNamed = nameSearch<NamedScene>(({ name, text, ofSurah }) => [`مشه
 
 export const scenesFound = (typed: string) => scenesNamed(namedScenes(), plainSpelling(typed).replace(/\d+/g, digits => num(Number(digits))));
 
-const SECTIONS = [{ id: 'quran', name: 'القرآن' }, { id: 'hadith', name: 'الحديث والسيرة' }, { id: 'people', name: 'الأعلام' }, { id: 'prophets', name: 'قصص الأنبياء' }, { id: 'kids', name: 'للأطفال' }] as const;
+const SECTIONS = [{ id: 'quran', name: 'القرآن' }, { id: 'hadith', name: 'الحديث والسيرة' }, { id: 'people', name: 'الأعلام' }, { id: 'prophets', name: 'الأنبياء' }, { id: 'kids', name: 'للأطفال' }] as const;
 export type SceneSection = (typeof SECTIONS)[number]['id'];
 
 const sections = once(() => new Map(allScenes().map(({ id, links }): [string, SceneSection] =>
