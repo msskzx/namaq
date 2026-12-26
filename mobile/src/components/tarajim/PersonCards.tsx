@@ -1,5 +1,4 @@
 import { Image, useWindowDimensions, View } from 'react-native';
-import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import type { AppPerson } from '@shared/tarajim';
 import { personSeal } from '@shared/titleSeals';
 import { Text } from '@/ui/Text';
@@ -40,24 +39,27 @@ export function PersonCard({ person, group, onPick, palette }: { person: AppPers
 
 const RAIN = require('../../../assets/tarajim/prophet.webp');
 const PHONE_PICTURE_SHAPE = 2.7;
+const PAD_PICTURE_SHAPE = 3.4;
+const LYING_PICTURE_SHAPE = 4.4;
 
 export function ProphetCard({ palette }: { palette: Palette }) {
   const { width, height } = useWindowDimensions();
-  const beside = isTablet(width, height);
+  const pad = isTablet(width, height);
+  const shape = !pad ? PHONE_PICTURE_SHAPE : width > height ? LYING_PICTURE_SHAPE : PAD_PICTURE_SHAPE;
   const person = findPerson(PROPHET)!;
   const { seal, line } = personSeal(person);
   const name = pageTitle(person);
   return (
     <ZoomOpen way={personWay(PROPHET)}>{open => (
-      <Card tile palette={palette} pad={0} clip onPress={open} accessibilityRole="link" accessibilityLabel={`${name}، ${line}`} style={{ flexDirection: beside ? 'row' : 'column-reverse' }}>
-        <View style={{ flex: beside ? 1 : undefined, flexDirection: 'row', alignItems: 'center', gap: 14, padding: beside ? 20 : 12 }}>
-          <TitleSeal written={seal.written} size={beside ? 96 : 80} palette={palette} />
+      <Card tile palette={palette} pad={0} clip onPress={open} accessibilityRole="link" accessibilityLabel={`${name}، ${line}`} style={{ flexDirection: 'column-reverse' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: pad ? 16 : 12 }}>
+          <TitleSeal written={seal.written} size={pad ? 88 : 80} palette={palette} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.ink, fontSize: 22, textAlign: 'right' }}>{name}</Text>
             <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{line}</Text>
           </View>
         </View>
-        <View style={{ width: beside ? '50%' : '100%', aspectRatio: beside ? PICTURE_SHAPE : PHONE_PICTURE_SHAPE }}>
+        <View style={{ width: '100%', aspectRatio: shape }}>
           <Image source={RAIN} resizeMode="cover" fadeDuration={0} accessible={false} style={{ width: '100%', height: '100%' }} />
         </View>
       </Card>

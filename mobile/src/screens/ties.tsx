@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { usePageWidth } from '@/ui/column';
+import { useDrawingWidth } from '@/ui/column';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { Tie } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
@@ -29,7 +29,7 @@ import { TiesBetween, openingPeople } from '@/components/TiesBetween';
 export default function TiesScreen() {
   const { palette, onScroll, atHead } = usePicturePage('ties');
   const bottom = useTabBarSpace();
-  const width = usePageWidth();
+  const width = useDrawingWidth();
   const { slug = '', slugs } = useLocalSearchParams<{ slug?: string; slugs?: string }>();
   const [picked, setPicked] = useState<string[]>(() => (findPerson(slug) ? [slug] : openingPeople(slugs ?? '')));
   const [trail, setTrail] = useState<string[]>(() => (picked.length === 1 ? picked : []));

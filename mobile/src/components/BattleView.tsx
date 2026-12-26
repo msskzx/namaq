@@ -26,7 +26,7 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import { NoCopy } from '@/ui/copySlot';
-import { usePageWidth } from '@/ui/column';
+import { useMapAspect, usePageWidth } from '@/ui/column';
 
 const PART_GAP = 56;
 const PICTURE_SHAPE = 1.1;
@@ -35,10 +35,11 @@ const SCENE_SHARE = 0.85;
 
 const headRefs = (battle: AppBattle) => [battle.kind, battle.year, battle.place].flatMap(value => value?.refs ?? []);
 
-function useMapAspect() {
+function useStripAspect() {
   const { width, height } = useWindowDimensions();
   const page = usePageWidth();
-  return width > height ? Math.min(MAP_ASPECT, (height * LYING_STRIP) / page) : MAP_ASPECT;
+  const aspect = useMapAspect(MAP_ASPECT);
+  return width > height ? Math.min(aspect, (height * LYING_STRIP) / page) : aspect;
 }
 
 function Title({ battle, palette }: { battle: AppBattle; palette: Palette }) {
@@ -63,7 +64,7 @@ function PlaceWords({ battle, palette }: { battle: AppBattle; palette: Palette }
 }
 
 function Opening({ battle, bleed, palette }: { battle: AppBattle; bleed: number; palette: Palette }) {
-  const aspect = useMapAspect();
+  const aspect = useStripAspect();
   const chapter = battleChapter(battle.slug);
   const map = battle.place ? <View style={{ marginHorizontal: -bleed, aspectRatio: 1 / aspect }}><BattleMap places={[battle.place]} palette={palette} aspect={aspect} /></View> : null;
   if (!chapter) return <>{map}<Title battle={battle} palette={palette} /><PlaceWords battle={battle} palette={palette} /></>;

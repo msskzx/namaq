@@ -1,7 +1,7 @@
 import { once } from '@shared/once';
 import { createContext, isValidElement, memo, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
-import { feedColumn, usePageWidth } from '@/ui/column';
+import { AppState, Dimensions, View } from 'react-native';
+import { drawingWidth, pageRoom, useCardCap, useDrawingWidth, useMapAspect, usePageWidth } from '@/ui/column';
 import type { Href } from 'expo-router';
 import { useReadingPlace } from '@/components/MushafCard';
 import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, Scale, TextAlignEnd, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
@@ -24,7 +24,7 @@ import { pool as quizPool } from '@shared/quiz/poolReader';
 import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, continueAfter, freshPicks, growPicks, partsInTurn, type Seen, savedOfSlot, leftVisit, markFeedSeen, markShown, readFeedSeen, readOpened, readShown, subscribeOpened, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
-import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, hasBooksCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_HADITH, QURAN_VIRTUES, prayerSoon } from '@shared/homeFeed';
+import { allVirtues, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, hasBooksCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_HADITH, QURAN_VIRTUES, prayerSoon } from '@shared/homeFeed';
 import { feedRounds, RECALL, virtuePlace, type FeedSlot } from '@shared/feedPlan';
 import { dhikrFits, occasionsNow } from '@shared/adhkarTime';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
@@ -367,6 +367,7 @@ export function ReadingCard({ palette: base }: { palette: Palette }) {
   );
 }
 
+
 function ContinueReading({ rows, date, palette }: { rows: React.ReactNode; date: string | null; palette: Palette }) {
   const { page, fasila } = useReadingPlace();
   const { surah } = useMemo(() => pageStart(pageData(page), surahBefore(page)), [page]);
@@ -613,7 +614,7 @@ function TarajimPost({ id, palette: base }: { id: string; palette: Palette }) {
 
 function TiePost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'ties');
-  const width = usePageWidth();
+  const width = useDrawingWidth();
   const [shown, setShown] = useState<DrawingOrText>('drawing');
   const pair = useMemo(() => tiePair(id), [id]);
   if (!pair) return null;
@@ -712,7 +713,7 @@ function NasabPost({ slug, palette: base }: { slug: string; palette: Palette }) 
 
 function TiesPost({ slug, palette: base }: { slug: string; palette: Palette }) {
   const palette = usePictured(base, 'ties');
-  const width = usePageWidth();
+  const width = useDrawingWidth();
   const [tie, setTie] = useState<Tie | undefined>();
   const person = findPerson(slug);
   if (!person) return null;
@@ -735,7 +736,7 @@ const groupList = () => (groups ??= groupSources(allStories(), BATTLES));
 
 function GroupPost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'ties');
-  const width = usePageWidth();
+  const width = useDrawingWidth();
   const [shown, setShown] = useState<DrawingOrText>('drawing');
   const group = useMemo(() => groupOf(tiesGraph(), groupList(), id), [id]);
   if (!group) return null;
@@ -786,7 +787,7 @@ const MEET_PAD = 14;
 const MEET_GAP = 10;
 function MeetPost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'nasab');
-  const { height: screen } = useWindowDimensions();
+  const cap = useCardCap();
   const [tieRow, setTieRow] = useState(0);
   const slugs = id.split(',');
   if (!slugs.every(slug => findPerson(slug))) return null;
@@ -803,7 +804,7 @@ function MeetPost({ id, palette: base }: { id: string; palette: Palette }) {
       <View style={{ paddingVertical: MEET_PAD, paddingHorizontal: PAGE_GUTTER, gap: MEET_GAP }}>
         {ties.length > 0 && <OpenPart onPress={open} hint="يفتح النسب"><TieLine ties={ties} palette={palette} onLayout={event => setTieRow(event.nativeEvent.layout.height)} /></OpenPart>}
         <NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard
-          tallest={Math.round(screen * CARD_CAP_SHARE) - 2 * MEET_PAD - (ties.length > 0 ? tieRow + MEET_GAP : 0)} />
+          tallest={cap - 2 * MEET_PAD - (ties.length > 0 ? tieRow + MEET_GAP : 0)} />
       </View>
     </Post>
   );
@@ -812,7 +813,7 @@ function MeetPost({ id, palette: base }: { id: string; palette: Palette }) {
 let rings: { width: number; list: Ring[] } | undefined;
 const ringList_ = () => {
   const window = Dimensions.get('window');
-  const width = feedColumn(window.width, window.height) - 2 * PAGE_GUTTER;
+  const width = drawingWidth(window.width, window.height, pageRoom(window.width, window.height)) - 2 * PAGE_GUTTER;
   if (rings?.width !== width) {
     rings = { width, list: ringList(tiesGraph(), allPeople(), slug => foldedKinds(tiesOf(slug), ringRoom(width)), slugs => roundLayout(slugs.map(slug => ringName(slug)), width) !== null) };
   }
@@ -820,7 +821,7 @@ const ringList_ = () => {
 };
 
 function RingPost({ id, palette: base }: { id: string; palette: Palette }) {
-  const width = usePageWidth();
+  const width = useDrawingWidth();
   const [tie, setTie] = useState<Tie | undefined>();
   const [doubtedOpen, setDoubtedOpen] = useState(false);
   const ring = ringList_().find(each => each.id === id);
@@ -881,9 +882,11 @@ const yearFrame = (places: readonly MapPlace[], life: boolean) => {
   return [...(lit.length ? lit : places).map(place => place.at), ...(life ? [PLACES.madinah.at] : [])];
 };
 
+const BEFORE_MAP = 190;
 function BattleYearPost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'battles');
   const width = usePageWidth();
+  const mapAspect = useMapAspect(FEED_MAP_ASPECT, BEFORE_MAP);
   const year = Number(id);
   const slice = battleYearSlice(BATTLES, year);
   if (!slice) return null;
@@ -898,7 +901,7 @@ function BattleYearPost({ id, palette: base }: { id: string; palette: Palette })
       <View style={{ paddingTop: 14, paddingHorizontal: PAGE_GUTTER }}>
         <BattleYears columns={slice.columns} lit={year} width={width - 2 * PAGE_GUTTER} palette={palette} onYear={toYear} />
       </View>
-      {places.length ? <OpenPart onPress={() => toYear(year)} hint={`يفتح ${yearTitle(year)} في الغزوات والمعارك`}><BattleMap places={places} frame={yearFrame(places, layer === 'life')} aspect={FEED_MAP_ASPECT} palette={palette} /></OpenPart> : null}
+      {places.length ? <OpenPart onPress={() => toYear(year)} hint={`يفتح ${yearTitle(year)} في الغزوات والمعارك`}><BattleMap places={places} frame={yearFrame(places, layer === 'life')} aspect={mapAspect} palette={palette} /></OpenPart> : null}
       <View style={{ paddingBottom: 14, paddingHorizontal: PAGE_GUTTER, gap: 6 }}>
         {slice.battles.map(battle => (
           <TapRow key={battle.slug} role="link" label={`افتح ${battle.name}`} style={{ flexDirection: 'column', justifyContent: 'center' }}

@@ -1,6 +1,6 @@
 import { useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import { usePageWidth } from '@/ui/column';
+import { useDrawingWidth } from '@/ui/column';
 import { BookOpen, CalendarDays, MapPin } from 'lucide-react-native';
 import { factSources, kunyaName, namePieces, onePerHadith, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
 import { num } from '@shared/quran/arabicNumber';
@@ -362,7 +362,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   onPerson?: (slug: string) => void; jump?: (y: number) => void }) {
   const linked = useLinked(asked);
   const onPerson = linked ? asOpen : undefined;
-  const width = usePageWidth();
+  const width = useDrawingWidth();
   const [tie, setTie] = useState<Pick<Tie, 'to' | 'link' | 'reversed'> | undefined>();
   const showLink = (link: PersonLink) => setTie({ to: link.slug, link });
   const [tiesView, setTiesView] = useState<DrawingOrText>('drawing');

@@ -22,7 +22,7 @@ const WARM_AFTER_MS = 1500;
 
 export default function AppShell({ onReady }: { onReady: () => void }) {
   const palette = usePalette();
-  const stack = useStackOptions();
+  const stack = useStackOptions(false);
   const navigation = useNavigationContainerRef();
   useWhileOpen(() => {
     onReady();

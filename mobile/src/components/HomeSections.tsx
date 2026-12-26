@@ -1,8 +1,10 @@
+import { useWindowDimensions } from 'react-native';
 import { LayoutGrid } from 'lucide-react-native';
 import Chip from '@/ui/Chip';
 import SectionCards, { type SectionLink } from '@/ui/SectionCards';
 import { goTo } from '@/lib/ways';
 import { homeSections } from '@/lib/settings';
+import { isTablet } from '@/ui/column';
 import type { Palette } from '@/lib/theme';
 
 const SECTIONS: readonly (readonly SectionLink[])[] = [
@@ -20,7 +22,8 @@ const SECTIONS: readonly (readonly SectionLink[])[] = [
 
 export default function HomeSections({ palette }: { palette: Palette }) {
   const [open] = homeSections.use();
-  return open ? <SectionCards rows={SECTIONS} palette={palette} /> : null;
+  const { width, height } = useWindowDimensions();
+  return open ? <SectionCards rows={isTablet(width, height) ? [SECTIONS.flat()] : SECTIONS} palette={palette} /> : null;
 }
 
 export function SectionsChip({ palette }: { palette: Palette }) {

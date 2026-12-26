@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasPagesAbove, noteOpenTab, openPage, TAB_HOME, tabFor, tapOnOpen } from './tabGroups';
+import { hasPagesAbove, noteOpenTab, openPage, sideRowOf, TAB_HOME, tabFor, tapOnOpen } from './tabGroups';
 
 describe('tab groups', () => {
   it('names the open tab and the page on top of it', () => {
@@ -27,6 +27,17 @@ describe('tab groups', () => {
     expect(tapOnOpen('(quran)', 'branches')).toBe('root');
     expect(tapOnOpen('(home)', 'search')).toBe('root');
     expect(tapOnOpen('(hadith)', 'prophets/[slug]')).toBe('root');
+  });
+});
+
+describe('the side list of a tablet lying down', () => {
+  it('lights the section of the page open, quizzes and tools too', () => {
+    expect(sideRowOf('(home)', 'index')).toBe('index');
+    expect(sideRowOf('(home)', 'tools')).toBe('tools');
+    expect(sideRowOf('(quizzes)', 'quizzes')).toBe('quizzes');
+    expect(sideRowOf('(library)', 'books')).toBe('tools');
+    expect(sideRowOf('(read)', 'read')).toBe('quran');
+    expect(sideRowOf('(hadith)', 'prophets/[slug]')).toBe('hadith');
   });
 });
 

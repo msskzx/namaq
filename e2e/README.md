@@ -56,6 +56,7 @@ export DATABASE_URL=... DATABASE_URL_UNPOOLED=...
 - `app/quizzes.spec.ts`: the quizzes page, opened from home, a solo quiz (right, wrong and shown answers, reload, result) with seeded random questions, and recite mode.
 - `app/party.spec.ts`: a host and a guest play a whole party quiz against `app/partyServer.ts`, which runs the worker's rules from `shared/party/rules.ts` in the test.
 - `app/utilities.spec.ts`: prayer times for a picked city, the qibla and the Hijri month.
+- `app/tablet.spec.ts`: an iPad's side list of sections, and a playing hadith that fits the screen both ways.
 - `app/journeys.spec.ts`: every walk saved in `journeys/` with `npm run phone -- save`.
 - `app/featureCrawl.spec.ts`: every screen of the feature map, its names of people, battles and stories tapped: each opens its page (docs/feature-map.md, "Rules"). The same walk measures the cards: none is taller than the card cap unless it says why (`longCards.mjs`). One test per screen, 3 to 16 seconds each; on its own (`E2E_ONLY=app npm run test:ui -- featureCrawl`) about 2.5 minutes in a cloud container, export included, and about 1.5 minutes of that is the walk.
 - `web/pages.spec.ts`: the same areas on the website, a smoke test per page.

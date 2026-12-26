@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Platform } from 'react-native';
-import { feedColumn, isWide, showsSpread, spreadPairs, spreadStart } from './column';
+import { cardCap, COLUMN, isWide, pageRoom, SIDE_LIST, showsSpread, spreadPairs, spreadStart } from './column';
 
 vi.mock('react-native', () => ({ Platform: { OS: 'ios', isPad: true }, useWindowDimensions: () => ({ width: 0, height: 0 }) }));
 
@@ -20,10 +20,21 @@ describe('wide landscape', () => {
     Object.assign(Platform, { isPad: true });
   });
 
-  it('keeps the feed column at 680 standing and narrows it lying down', () => {
-    expect(feedColumn(820, 1180)).toBe(680);
-    expect(feedColumn(1180, 820)).toBe(592);
-    expect(feedColumn(390, 844)).toBe(390);
+  it('fills a tablet: the whole width standing, all of it beside the list lying down (owner, 2026-12-26)', () => {
+    expect(pageRoom(820, 1180)).toBe(820);
+    expect(pageRoom(1180, 820)).toBe(1180 - SIDE_LIST);
+    Object.assign(Platform, { isPad: false });
+    expect(pageRoom(440, 956)).toBe(440);
+    expect(pageRoom(956, 440)).toBe(COLUMN);
+    Object.assign(Platform, { isPad: true });
+  });
+
+  it('leaves a card room for its head and its buttons on every iPad, both ways (owner, 2026-12-26)', () => {
+    const around = 330;
+    for (const [short, long] of [[744, 1133], [820, 1180], [1032, 1376]]) {
+      expect(cardCap(long, short) + around).toBeLessThan(short);
+      expect(cardCap(short, long) + around).toBeLessThan(long);
+    }
   });
 
   it('pairs pages from the first, leaving a lone last page single', () => {

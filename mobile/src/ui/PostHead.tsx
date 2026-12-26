@@ -13,6 +13,8 @@ import { ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
 
 export const HEAD_CIRCLE = 36;
 const ART_SHAPE = 0.24;
+const ART_WIDEST = 640;
+const GROUND_SHARE = 0.22;
 const WORDS_SHARE = 0.45;
 export const BESIDE_FROM = 360;
 export const UNDER_PICTURE = 6;
@@ -27,6 +29,24 @@ export function PictureBlend({ tone }: { tone: string }) {
       <Defs><LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">{JOIN_STEPS.map((opacity, at) => <Stop key={at} offset={at / (JOIN_STEPS.length - 1)} stopColor={tone} stopOpacity={opacity} />)}</LinearGradient></Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
     </Svg>
+  );
+}
+
+function HeadPicture({ art, width, room }: { art: HeadArt; width: number; room: number }) {
+  const height = width * HEAD_ART_SHAPE;
+  const ground = Math.round(width * GROUND_SHARE);
+  const picture = (left: number, turned = false) => (
+    <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left, width, height, transform: turned ? [{ scaleX: -1 }] : undefined }} />
+  );
+  return (
+    <>
+      {picture(0)}
+      {Array.from({ length: Math.ceil((room - width) / ground) }, (_, at) => (
+        <View key={at} style={{ position: 'absolute', bottom: 0, left: width + at * ground - 1, width: ground + 1, height, overflow: 'hidden' }}>
+          {at % 2 ? picture(ground - width, false) : picture(0, true)}
+        </View>
+      ))}
+    </>
   );
 }
 
@@ -46,7 +66,8 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   const onGround = useContext(OpenCards) && !onCard;
   const width = usePageWidth();
   const beside = width / useWindowDimensions().fontScale >= BESIDE_FROM;
-  const banner = Math.round(width * ART_SHAPE);
+  const drawn = Math.min(width, ART_WIDEST);
+  const banner = Math.round(drawn * ART_SHAPE);
   const words = (color: string, subColor: string, large = false) => (
     <>
       <Text accessibilityRole="header" style={{ color, fontSize: 24, lineHeight: 34, fontWeight: '700', textAlign: 'right' }}>{title}</Text>
@@ -57,7 +78,7 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   const head = pictures && art ? (
     <View style={{ marginHorizontal: -PAGE_GUTTER, marginBottom: UNDER_PICTURE }}>
       <View style={{ minHeight: banner, justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground }}>
-        <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width, height: width * HEAD_ART_SHAPE }} />
+        <HeadPicture art={art} width={drawn} room={width} />
         {join ? <PictureBlend tone={palette.card} /> : null}
         {beside ? <View style={{ width: width * WORDS_SHARE - PAGE_GUTTER, alignSelf: 'flex-start', marginHorizontal: PAGE_GUTTER, paddingTop: 8, paddingBottom: join ? JOIN : 8 }}>{words(ON_PICTURE.ink, ON_PICTURE.ink)}</View> : null}
       </View>

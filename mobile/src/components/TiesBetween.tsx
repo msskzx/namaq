@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { usePageWidth } from '@/ui/column';
+import { useDrawingWidth } from '@/ui/column';
 import { Milestone, SlidersHorizontal } from 'lucide-react-native';
 import { genitive, joinAll, stepClause, type StepKind } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
@@ -45,7 +45,7 @@ const forName = (named: string) => (named.startsWith('ال') ? `لل${named.slic
 
 export function TiesBetween({ picked }: { picked: string[] }) {
   const palette = usePalette();
-  const width = usePageWidth();
+  const width = useDrawingWidth();
   const [shown, setShown] = useState<DrawingOrText>('drawing');
   const [turnedAway, setTurnedAway] = useState(false);
   const [on, setOn] = useState<string[]>(FAMILY);

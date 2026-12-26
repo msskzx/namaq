@@ -59,7 +59,7 @@ import { usePageTouch } from '@/lib/usePageTouch';
 import { fitsWidth, pageHeight, settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
 import { usePalette } from '@/lib/theme';
-import { hintsSeen, mushafSpread, penRule } from '@/lib/settings';
+import { hintsSeen, mushafLook, mushafSpread, penRule } from '@/lib/settings';
 import { gestureDone, hintDue } from '@/lib/moveHints';
 import { useMoveHint } from '@/lib/hooks/useMoveHint';
 import { showsSpread } from '@/ui/column';
@@ -348,7 +348,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
   const [spreadOn] = mushafSpread.use();
   const spread = spreadOn && showsSpread(size.width, size.height) && !flowing && !reciting;
-  const sides = cameraRoom(insets, facing);
+  const [look] = mushafLook.use();
+  const sides = cameraRoom(insets, facing, flowing ? 'flowing' : look);
   const watchesTurn = focused && Platform.OS === 'ios' && !Platform.isPad && fitsWidth(size.width, size.height);
   const pageWidth = size.width - sides.left - sides.right;
   const markFor = (gesture: Touching, key: string | null, word?: number) =>

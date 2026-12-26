@@ -43,11 +43,11 @@ export function useHidden(hidden: boolean): SharedValue<number> {
   return away;
 }
 
-export function useSlideAway(hidden: boolean, edge: 'top' | 'bottom', size: number) {
+export function useSlideAway(hidden: boolean, edge: 'top' | 'bottom' | 'right', size: number) {
   const away = useHidden(hidden);
   const reduced = useReducedMotion();
   const content = useAnimatedStyle(() => ({
-    transform: [{ translateY: reduced ? 0 : interpolate(away.get(), [0, 1], [0, edge === 'top' ? -size : size]) }],
+    transform: [{ [edge === 'right' ? 'translateX' : 'translateY']: reduced ? 0 : interpolate(away.get(), [0, 1], [0, edge === 'top' ? -size : size]) } as { translateX: number } | { translateY: number }],
     opacity: away.get() < 1 ? 1 : 0,
   }));
   const frame = useAnimatedStyle(() => ({ height: reduced ? (away.get() < 1 ? size : 0) : interpolate(away.get(), [0, 1], [size, 0]) }));

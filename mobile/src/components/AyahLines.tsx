@@ -11,6 +11,7 @@ import { SURAH_TITLES } from '@shared/quran/surahNames';
 import { AyahMenuPress, type AyahMenuKeys } from '@/ui/AyahMenuPress';
 
 const PAGE_TEXT_RATIO = 1.5;
+const LINES_ROOM = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 const NONE: Readonly<Record<string, unknown>> = {};
 const NO_SAVES: ReadonlySet<string> = new Set();
 const noTouch = () => {};
@@ -44,7 +45,7 @@ function AyahLines({ ayah, menu, palette, write, checked, shown, words = 0, whol
   const height = width * PAGE_TEXT_RATIO;
   return (
     <AyahMenuPress menu={menu}>
-    <View onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+    <View style={LINES_ROOM} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
       {shown && <CopyAyat keys={[ayah]} />}
       {width > 0 && parts.previous && (
         <MushafPageView page={parts.previous.page} data={parts.previous.data} model={parts.previous.model} palette={palette} width={width} height={height}
@@ -70,7 +71,7 @@ export const PageTop = memo(function PageTop({ page, palette, lines = READING_LI
     return { data, model: pageModel(data, surahBefore(page)), slice: pageTop(data.items, lines) };
   }, [page, lines]);
   return (
-    <View onLayout={event => setWidth(event.nativeEvent.layout.width)} pointerEvents="none">
+    <View style={LINES_ROOM} onLayout={event => setWidth(event.nativeEvent.layout.width)} pointerEvents="none">
       {whole && <CopyAyat keys={[...new Set(parts.model.lines.flatMap(line => line?.filter(group => group.word).map(group => `${group.surah}:${group.ayah}`) ?? []))]} />}
       {width > 0 && <MushafPageView page={page} data={parts.data} model={parts.model} palette={palette} width={width} height={width * PAGE_TEXT_RATIO}
         top={surahBefore(page)} names={SURAH_TITLES} mark={mark} forgot={NONE} saved={NO_SAVES} onTouch={noTouch} slice={whole ? undefined : parts.slice} />}
