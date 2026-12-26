@@ -1,16 +1,20 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { COVER_LINES } from '../../shared/covers';
-import { SEAL_LINES } from '../../shared/titleSeals';
+import { allPeople } from '../../shared/peopleDirectory';
+import { sealLines } from '../../shared/titleSeals';
+import { openContent, phoneDb } from '../graph/openContent';
 
 const FONT = path.join(__dirname, 'Gulzar-Regular.ttf');
-const DRAWINGS = { coverTitles: COVER_LINES, titleSeals: SEAL_LINES };
 const EM = 1000;
 const DOTS_ON_A_STEM = [{ at: 'زيل', right: 360, up: 130 }];
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
 async function main() {
+  await openContent();
+  const drawings = { coverTitles: COVER_LINES, titleSeals: sealLines(allPeople()) };
+  phoneDb.close();
   const hb = await import('harfbuzzjs');
   const face = new hb.Face(new hb.Blob(new Uint8Array(readFileSync(FONT)).buffer));
   const font = new hb.Font(face);
@@ -45,7 +49,7 @@ async function main() {
     return { outline, box: [box.left, box.top, box.right - box.left, box.bottom - box.top] };
   };
 
-  for (const [file, lines] of Object.entries(DRAWINGS)) {
+  for (const [file, lines] of Object.entries(drawings)) {
     const drawn = lines.map(line => `  ${JSON.stringify(line)}: ${JSON.stringify(draw(line))}`);
     writeFileSync(path.join(__dirname, `../../mobile/src/lib/${file}.json`), `{\n${drawn.join(',\n')}\n}\n`);
     console.log(`${file}: ${lines.length} lines drawn`);

@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
-import { expect, longPress, open, openCards, openTool, test } from './fixtures';
+import { expect, longPress, loose, open, openCards, openTool, test } from './fixtures';
 
 // The home and Quran buttons hold page stacks, so the back arrow (and the swipe from the right edge on a phone) goes one page back.
 // A Quran tool's grid goes straight to the Quran hub (owner, 2026-11-15).
@@ -145,7 +145,7 @@ test('a person found from home opens in the home tab, and back returns to the se
   await open(page, '/');
   await page.getByRole('button', { name: 'البحث' }).click();
   await page.getByLabel('ابحث في كل شيء').fill('أبو بكر الصديق');
-  await page.getByRole('link', { name: /^أبو بكر الصديق/ }).first().click();
+  await page.getByRole('link', { name: loose(/^أبو بكر الصديق/) }).first().click();
   await expect(page).toHaveURL(/\/person\?slug=/);
   await expect(page.getByRole('tab', { name: 'الرئيسية' })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('button', { name: 'رجوع' }).last().click();
