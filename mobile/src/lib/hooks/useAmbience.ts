@@ -20,8 +20,9 @@ export function useAmbience(source: number, level: SharedValue<number>, { on, hu
     if (now !== before) scheduleOnRN(onHear, now);
   });
   const focused = useIsFocused();
-  const wanted = useLatest(on && !hushed && focused ? loudest : 0);
+  const wanted = useLatest(on && !hushed ? loudest : 0);
   useEffect(() => {
+    if (!focused) return;
     let player: AudioPlayer | null = null;
     try {
       player = createAudioPlayer(source, { keepAudioSessionActive: true });
@@ -45,5 +46,5 @@ export function useAmbience(source: number, level: SharedValue<number>, { on, hu
       if (volume === 0 && player.playing) player.pause();
     }, TICK);
     return () => { clearInterval(timer); state.remove(); hush(); player?.remove(); player = null; };
-  }, [source, loudest, wanted]);
+  }, [source, loudest, wanted, focused]);
 }

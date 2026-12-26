@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { SceneSound } from './sceneSound';
 
-const phone = { recitation: false, ambient: 0 };
-const player = { volume: 0, playing: false, currentTime: 0, play() { this.playing = true; }, pause() { this.playing = false; }, async seekTo(at: number) { this.currentTime = at; }, remove() {} };
-vi.mock('expo-audio', () => ({ createAudioPlayer: () => player }));
+const phone = { recitation: false, ambient: 0, players: 0 };
+const player = { volume: 0, playing: false, currentTime: 0, play() { this.playing = true; }, pause() { this.playing = false; }, async seekTo(at: number) { this.currentTime = at; }, remove() { phone.players--; } };
+vi.mock('expo-audio', () => ({ createAudioPlayer: () => { phone.players++; return player; } }));
 vi.mock('./listen', () => ({ reciting: () => phone.recitation, setAmbientAudioMode: () => { phone.ambient++; } }));
 
 const parts = [{ start: 2, stop: 10 }, { start: 11, stop: 20 }];
@@ -15,7 +15,7 @@ const run = async (seconds: number, each = () => {}) => {
     each();
   }
 };
-beforeEach(() => { vi.useFakeTimers(); Object.assign(player, { volume: 0, playing: false, currentTime: 0 }); Object.assign(phone, { recitation: false, ambient: 0 }); sound = new SceneSound(1, parts); sound.hear(true); });
+beforeEach(() => { vi.useFakeTimers(); Object.assign(player, { volume: 0, playing: false, currentTime: 0 }); Object.assign(phone, { recitation: false, ambient: 0, players: 0 }); sound = new SceneSound(1, parts); sound.hear(true); });
 afterEach(() => { sound.release(); vi.useRealTimers(); });
 
 test('a page plays its own part of the sound over and over, as long as the reader stays', async () => {
@@ -57,6 +57,17 @@ test('leaving the scene stops the sound at once', async () => {
   await run(3);
   sound.pause();
   expect(player.playing).toBe(false);
+});
+
+test('leaving the scene lets its player go, and coming back plays again', async () => {
+  sound.show(0);
+  await run(3);
+  sound.release();
+  expect(phone.players).toBe(0);
+  sound.show(0);
+  await run(3);
+  expect(phone.players).toBe(1);
+  expect(player.playing).toBe(true);
 });
 
 test('a sound that cannot be moved is reported once and tried again on the next page', async () => {

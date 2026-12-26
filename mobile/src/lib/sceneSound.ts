@@ -20,22 +20,25 @@ function loadSound(source: number): AudioPlayer | null {
 }
 
 export class SceneSound {
-  private readonly player: AudioPlayer | null;
+  private player: AudioPlayer | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private page = 0;
   private heard = -1;
   private failed = false;
   private seeking = false;
+  private open = false;
   private loud = false;
   private volume = 0;
 
-  constructor(source: number, private readonly parts: readonly SoundPart[]) {
-    this.player = loadSound(source);
-  }
+  constructor(private readonly source: number, private readonly parts: readonly SoundPart[]) {}
 
   show(page: number) {
     if (page !== this.page) this.failed = false;
     this.page = page;
+    if (!this.open) {
+      this.open = true;
+      this.player = loadSound(this.source);
+    }
     this.timer ??= setInterval(() => this.tick(), TICK);
   }
 
@@ -54,6 +57,11 @@ export class SceneSound {
   release() {
     this.pause();
     this.player?.remove();
+    this.player = null;
+    this.open = false;
+    this.heard = -1;
+    this.failed = false;
+    this.seeking = false;
   }
 
   private tick() {
@@ -76,9 +84,10 @@ export class SceneSound {
   private seek(player: AudioPlayer) {
     const { page } = this;
     this.seeking = true;
+    const current = () => player === this.player;
     Promise.resolve(player.seekTo(this.parts[page].start))
-      .then(() => { this.heard = page; }, error => { this.failed = page === this.page; reportError('scene sound: seek', error); })
-      .finally(() => { this.seeking = false; });
+      .then(() => { if (current()) this.heard = page; }, error => { if (current()) { this.failed = page === this.page; reportError('scene sound: seek', error); } })
+      .finally(() => { if (current()) this.seeking = false; });
   }
 
   private stopTimer() {
