@@ -67,7 +67,7 @@ export const ofBook = (scene: DrawnScene): scene is BookScene => 'book' in scene
 export const drawnScene = (id?: string) => DRAWN_SCENES.find(scene => scene.id === id);
 
 const range = (from: number, to: number) => (from === to ? num(from) : `${num(from)} إلى ${num(to)}`);
-export const drawnRange = ({ topic, pages }: AyatScene) => range(topic ?? pages[0].from, pages[pages.length - 1].to);
+export const topicOf = (scene: AyatScene): AyatScene => ({ ...scene, pages: scene.pages.filter(({ from }) => from >= (scene.topic ?? 0)) });
 export const shownRange = ({ pages }: AyatScene) => range(pages[0].from, pages[pages.length - 1].to);
 export function bookSource(scene: BookScene): { book: string; author: string; at: string } {
   if (scene.book !== 'siyar') return { ...SAHIH[scene.book], at: num(scene.hadith) };
@@ -78,7 +78,7 @@ export const bookPlace = (scene: BookScene) => {
   const { book, at } = bookSource(scene);
   return `${book} ${at}`;
 };
-export const drawnName = (scene: DrawnScene) => (ofBook(scene) ? scene.title : `${surahName(scene.surah)} ${drawnRange(scene)}`);
+export const drawnName = (scene: DrawnScene) => (ofBook(scene) ? scene.title : `${surahName(scene.surah)} ${shownRange(topicOf(scene))}`);
 const ayatName = ({ from, to, explains }: DrawnPage) => {
   const ayat = from === to ? `الآية ${num(from)}` : `الآيات ${range(from, to)}`;
   if (explains === undefined) return ayat;

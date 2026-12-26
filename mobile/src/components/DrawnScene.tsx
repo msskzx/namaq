@@ -6,7 +6,7 @@ import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDer
 import { scheduleOnRN } from 'react-native-worklets';
 import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { bookPlace, bookSource, drawnName, ofBook, pageAyat, pageKeys, pageNames, shownRange, type AyatScene, type DrawnPage, type DrawnScene as Scene, type BookPage, type BookScene } from '@shared/scenes/drawn';
+import { bookPlace, bookSource, drawnName, ofBook, pageAyat, pageKeys, pageNames, shownRange, topicOf, type AyatScene, type DrawnPage, type DrawnScene as Scene, type BookPage, type BookScene } from '@shared/scenes/drawn';
 import { scenePassage } from '@shared/scenes/drawn/words';
 import { drawnMeanings, drawnTafsir } from '@shared/scenes/drawn/meanings';
 import { LIVE_SHOTS } from '@shared/scenes/live';
@@ -75,6 +75,8 @@ const explainedFrom = (scene: AyatScene, page: DrawnPage) => {
   const tafsir = drawnTafsir(scene, page);
   return [...meaningSources(drawnMeanings(scene, page)), ...(tafsir ? [{ ...SADI, at: `ص ${num(tafsir.page)}`, url: sadiPage(tafsir.page) }] : [])];
 };
+
+const shared = (scene: Scene) => (ofBook(scene) ? scene : topicOf(scene));
 
 export function drawnSourceList(scene: Scene) {
   if (ofBook(scene)) return sourcesOf([bookSource(scene)]).map(source => ({ ...source, fit: [bookPlace(scene)] }));
@@ -262,13 +264,13 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
     </View>
   );
   const card = onPress ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${name}`} style={{ flexDirection: 'column' }}>{body}</TapRow> : body;
-  return sources ? <View style={{ gap: 6 }}>{card}<SourceLine sources={drawnSourceList(scene)} palette={palette} /></View> : card;
+  return sources ? <View style={{ gap: 6 }}>{card}<SourceLine sources={drawnSourceList(shared(scene))} palette={palette} /></View> : card;
 }
 
 const shareDrawn = (scene: Scene, palette: Palette) => shareCard({ palette, content: width => (
   <View style={{ width, padding: 16, backgroundColor: palette.paper }}><NoCopy><DrawnCard scene={scene} palette={palette} width={width - 32} sources /></NoCopy>
-    {ofBook(scene) ? <CopyPassages passages={scene.pages.map(page => scenePassage(scene, page, drawnText))} /> : <CopyAyat keys={[...new Set(scene.pages.flatMap(page => pageKeys(scene, page)))]} />}
-    <CopyRefs sources={ofBook(scene) ? [{ line: bookPlace(scene), quotes: [] }] : drawnSourceList(scene)} />
+    {ofBook(scene) ? <CopyPassages passages={scene.pages.map(page => scenePassage(scene, page, drawnText))} /> : <CopyAyat keys={[...new Set(topicOf(scene).pages.flatMap(page => pageKeys(scene, page)))]} />}
+    <CopyRefs sources={ofBook(scene) ? [{ line: bookPlace(scene), quotes: [] }] : drawnSourceList(topicOf(scene))} />
   </View>
 ) });
 

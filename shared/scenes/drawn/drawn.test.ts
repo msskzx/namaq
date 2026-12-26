@@ -2,8 +2,10 @@ import { drawnText } from '../../../mobile/src/lib/drawnText';
 import { expect, test } from 'vitest';
 import hafs from '../../../data/quran/hafsData_v18.json';
 import { bookText } from '../../bookText';
+import { num } from '../../quran/arabicNumber';
+import { surahName } from '../../quran/surahNames';
 import { sadiPassages } from '../../quran/tafsirSadiData';
-import { AYAT_SCENES, BOOK_SCENES, pageAyat, pageKeys } from './index';
+import { AYAT_SCENES, BOOK_SCENES, drawnName, drawnScene, pageAyat, pageKeys, topicOf, type AyatScene } from './index';
 import { scenePassage, sceneWords, shownText } from './words';
 import { drawnMeanings, drawnTafsir } from './meanings';
 
@@ -47,4 +49,11 @@ test('a scene that shows the tafsir of an ayah shows all of it, paragraph after 
     expect(ayah, scene.id).toMatch(/^﴿[^﴾]*﴾\.?$/);
     expect(told, scene.id).toEqual(paragraphs);
   }
+});
+
+test("the ar-Ra'd scene opens with ayah 16, but its name and its shared picture are about ayah 17 alone", () => {
+  const wadi = drawnScene('wadi') as AyatScene;
+  expect(pageKeys(wadi, wadi.pages[0])).toEqual(['13:16']);
+  expect(drawnName(wadi)).toBe(`${surahName(13)} ${num(17)}`);
+  expect([...new Set(topicOf(wadi).pages.flatMap(page => pageKeys(wadi, page)))]).toEqual(['13:17']);
 });
