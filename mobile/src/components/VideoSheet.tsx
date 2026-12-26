@@ -11,7 +11,7 @@ import { filmParts, type FilmParts } from '@/lib/filmParts';
 import { shareVideo } from '@/lib/shareVideo';
 import type { HeadArt } from '@/ui/headArt';
 import type { Palette } from '@/lib/theme';
-import IconButton, { roundCentre } from '@/ui/IconButton';
+import IconButton from '@/ui/IconButton';
 import { reportError } from '@shared/errors';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
@@ -76,8 +76,8 @@ export default function VideoSheet({ input, page, art, onClose, palette, part, o
             : failed ? <Text style={{ color: palette.miss }}>لا يمكن تسجيل الفيديو على هذا الجهاز.</Text>
             : video ? <>
               {tools}
-              <IconButton centre={roundCentre(true)} name="أعِد" label="إعادة" onPress={again} Icon={RotateCcw} tone="ink" />
-              <IconButton name="شارك" Icon={Send} label="شارك الفيديو" onPress={() => { if (!sharing) share(video); }} round big />
+              <IconButton name="أعِد" label="إعادة" onPress={again} Icon={RotateCcw} tone="ink" />
+              <IconButton name="شارك" Icon={Send} label="شارك الفيديو" onPress={() => { if (!sharing) share(video); }} tone="ink" />
               {onNext && <Pressable onPress={onNext} accessibilityRole="button" accessibilityLabel="الجزء التالي"
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 48, paddingHorizontal: 12, borderRadius: 24, borderWidth: 1, borderColor: palette.rule }}>
                 <Text style={{ color: palette.ink, fontSize: 15 }}>الجزء التالي</Text>
