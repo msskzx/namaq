@@ -187,7 +187,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       menuOpened.current = false;
       if (!own || !hintDue('settings') || !hintsSeen.get().includes('hold')) return;
       setTools(true);
-      gear.current?.measureInWindow((x, _, width) => ask('settings', { at: { x: x + width / 2, y: insets.top + TOP_BAR / 2 }, follows: true }));
+      gear.current?.measureInWindow((x, _, width) => ask('settings', { at: { x: x + width / 2, y: insets.top + TOP_BAR * 0.8 }, follows: true }));
     }
   });
   const jump = useCallback((to: Jump, recite?: 'review') => {

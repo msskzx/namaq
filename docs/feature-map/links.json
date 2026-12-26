@@ -3000,6 +3000,21 @@
   ]
  },
  {
+  "file": "mobile/src/components/MoveList.tsx",
+  "line": 25,
+  "owner": "MoveList",
+  "key": "onPress",
+  "label": "‹›: ‹›",
+  "how": "goTo",
+  "route": "/read",
+  "opens": "المصحف",
+  "on": [
+   "المصحف عند آية",
+   "الإعدادات",
+   "المصحف"
+  ]
+ },
+ {
   "file": "mobile/src/components/MushafCard.tsx",
   "line": 27,
   "owner": "MushafCard",
@@ -3415,7 +3430,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 555,
+  "line": 554,
   "owner": "Reader",
   "key": "page",
   "label": null,
@@ -3889,7 +3904,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 84,
+  "line": 88,
   "owner": "SettingsList",
   "key": "replay",
   "label": "اعرض الترحيب من جديد",
@@ -3902,7 +3917,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 76,
+  "line": 80,
   "owner": "LINKS",
   "key": null,
   "label": "عن نمق",
@@ -3915,7 +3930,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 77,
+  "line": 81,
   "owner": "LINKS",
   "key": null,
   "label": "المصادر والتراخيص",
@@ -3928,7 +3943,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 78,
+  "line": 82,
   "owner": "LINKS",
   "key": null,
   "label": "سياسة الخصوصية",
@@ -3941,7 +3956,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 79,
+  "line": 83,
   "owner": "LINKS",
   "key": null,
   "label": "زمن الفتح",
@@ -3954,7 +3969,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 133,
+  "line": 137,
   "owner": "TajweedSetting",
   "key": "onPress",
   "label": "الأحكام في «تحفة الأطفال»",
