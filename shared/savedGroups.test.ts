@@ -13,6 +13,7 @@ describe('the kind chips of «مدونتي» (owner 2026-12-12, option أ)', () 
     expect(groupOf(feedSaveId('bukhari', '54'))).toBe('hadith');
     expect(groupOf(feedSaveId('tarajim', 'abu-bakr-0'))).toBe('people');
     expect(groupOf(feedSaveId('life', 'umar'))).toBe('people');
+    expect(groupOf(feedSaveId('mashahid', 'uthman'))).toBe('scenes');
     expect(groupOf(feedSaveId('sira', 'islam-of-dimad'))).toBe('stories');
     expect(groupOf(feedSaveId('moment', 'badr-3'))).toBe('battles');
     expect(groupOf(feedSaveId('adhkar', 'morning-1'))).toBe('adhkar');

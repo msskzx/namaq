@@ -3,7 +3,6 @@ import { passage, type Passage } from '../../bookText';
 import { tafsirSadiOf } from '../tafsirSadiData';
 import { kirmaniOn, nameRuns, SADI_OPENING, sadiOpening } from './rahman';
 
-
 export const rahmanMarks = (lit?: string) => (text: string) =>
   nameRuns(text, lit).map(run => ({ text: run.text, ...(run.name ? { mark: 'name' } : run.lit ? { mark: 'lit' } : {}) }));
 
