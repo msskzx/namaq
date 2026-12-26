@@ -39,7 +39,7 @@ function Block({ scene, block, darkInk, scale, onOpen }: { scene: SurahScene; bl
   const style = (size: number, color: string, textAlign: 'center' | 'right') => ({ color, fontSize: size * ownScale, lineHeight: size * ownScale * LINE, textAlign, writingDirection: 'rtl' as const });
   if (block.kind === 'heading') return <Text style={style(SIZE.heading, quiet, 'center')}>{block.text}</Text>;
   if (block.kind === 'meanings') return <SceneMeanings meanings={drawnMeanings(scene, block)} darkInk={darkInk} scale={scale} onOpen={onOpen} />;
-  if (block.kind === 'words') return <Preserved passage={wordsOf(block)} between={BETWEEN} quran={ink} selectable={false} style={style(block.hadith ? SIZE.hadith : SIZE.words, ink, block.hadith ? 'center' : 'right')} />;
+  if (block.kind === 'words') return <Preserved passage={wordsOf(block)} between={BETWEEN} cut={block.cut} quran={ink} selectable={false} style={style(block.hadith ? SIZE.hadith : SIZE.words, ink, block.hadith ? 'center' : 'right')} />;
   if (block.kind === 'sahih') {
     const { isnad, words } = sahihWords(block, sahihText);
     const color = block.answer && !darkInk ? DRAWN_ART.onDarkAnswer : ink;

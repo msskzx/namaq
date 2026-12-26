@@ -2,7 +2,7 @@ import type { Frame } from './pen';
 import { overPages, since } from './shots';
 
 export const RIBBONS = ['ahkam', 'akhbar', 'tawhid'] as const;
-export const SPREAD = { at: [710, 540, 370], top: 1610, end: 1792 };
+export const SPREAD = { at: [710, 540, 370], top: 1490, end: 1637 };
 const PAGES = 12;
 const NAMED = 8;
 const STILL = 0;

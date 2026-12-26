@@ -17,10 +17,10 @@ const NAMES = ['أحكام', 'أخبار', 'توحيد'];
 const LAYERS = {
   shelf() {
     const room = cv(W, H);
-    plaster(room, [[0, [15, 20, 31]], [1004, [24, 29, 40]], [1506, [42, 44, 52]], [H, [22, 23, 29]]], 4);
-    board(room, 1628, 1670, 1700, 6);
-    mushaf(room, { left: 238, right: 842, back: 1476, front: 1548, foot: 1642, slant: 58 });
-    const strands = Object.fromEntries(RIBBONS.map((name, i) => [name, { ...placed(ribbon(COLOURS[i], { from: SPREAD.top, foot: 1642, edge: 1670, to: SPREAD.end, sway: i }), SPREAD.at[i] - 40, SPREAD.top), scale: 1 }]));
+    plaster(room, [[0, [15, 20, 31]], [884, [24, 29, 40]], [1386, [42, 44, 52]], [H, [22, 23, 29]]], 4);
+    board(room, 1508, 1550, 1580, 6);
+    mushaf(room, { left: 238, right: 842, back: 1356, front: 1428, foot: 1522, slant: 58 });
+    const strands = Object.fromEntries(RIBBONS.map((name, i) => [name, { ...placed(ribbon(COLOURS[i], { from: SPREAD.top, foot: 1522, edge: 1550, to: SPREAD.end, sway: i }), SPREAD.at[i] - 40, SPREAD.top), scale: 1 }]));
     const words = Object.fromEntries(RIBBONS.map((name, i) => [`${name}Name`, { ...placed(named(NAMES[i], i === 2 ? '#f0c878' : '#b9b6ae'), SPREAD.at[i] - 90, SPREAD.end + 14), scale: 1 }]));
     return { room: { ...placed(room.c), scale: 0.8 }, ...strands, ...words };
   },
