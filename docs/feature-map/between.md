@@ -34,9 +34,9 @@ flowchart RL
 | `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:91](../../mobile/src/components/TiesChain.tsx#L91) |
 | `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:24](../../mobile/src/components/tarajim/NameChips.tsx#L24) |
 | `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:43](../../mobile/src/screens/ties.tsx#L43) |
-|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:68](../../mobile/src/screens/ties.tsx#L68) |
-|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:69](../../mobile/src/screens/ties.tsx#L69) |
-|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:81](../../mobile/src/screens/ties.tsx#L81) |
+|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:69](../../mobile/src/screens/ties.tsx#L69) |
+|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:70](../../mobile/src/screens/ties.tsx#L70) |
+|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:82](../../mobile/src/screens/ties.tsx#L82) |
 
 ## Sheets
 

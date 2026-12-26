@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react-native';
-import { View } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 import Svg, { Line, Polygon } from 'react-native-svg';
 import { settledTies } from '@shared/peopleCards';
 import { groupName, stepClause, tieGroups, tieName, tieWord, type GraphNode, type JoinStep, type Tie, type TieGroup, type TieKind } from '@shared/tarajimGraph';
@@ -14,6 +14,7 @@ import type { Palette } from '@/lib/theme';
 import { findPerson, tiesGraph, nameCut, personName, PROPHET } from '@/lib/tarajim';
 import { unvowelled } from '@shared/tarajimGroups';
 import { DOUBT_DASH, DoubtKey } from './TiesChain';
+import { nameTone } from '@/lib/palette';
 import { DOUBT, kindColor } from '@/lib/tieColours';
 import { arrowHead, edge } from '@/lib/tiesLayout';
 
@@ -49,6 +50,10 @@ function drawnTie(slug: string, tie: Tie) {
 }
 
 const groupLabel = (slug: string, group: TieGroup) => groupName(tiesGraph(), group.ties.map(tie => stepTo(slug, tie)));
+
+function NameBox({ palette, marked = false, style, ...card }: Omit<React.ComponentProps<typeof Card>, 'node' | 'outline' | 'picked' | 'style'> & { marked?: boolean; style?: ViewStyle }) {
+  return <Card {...card} palette={palette} node outline={marked ? palette.green : 'transparent'} style={[{ backgroundColor: nameTone(palette, 'nameTap') }, style]} />;
+}
 
 type Spot = { key: string; x: number; y: number; kind: TieKind } & ({ tie: Tie } | { group: TieGroup });
 
@@ -127,16 +132,16 @@ export function RoundRing({ middle, nodes, width, palette }: { middle: string; n
           })}
         </Svg>
         <View style={{ position: 'absolute', left: centre.x - middleW / 2, top: centre.y - MIDDLE_H / 2, width: middleW, height: MIDDLE_H, justifyContent: 'center' }}>
-          <Card palette={palette} node pad={[8, 10]} picked accessibilityRole="header" accessibilityLabel={middle}>
-            <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 15, lineHeight: 20, textAlign: 'center' }}>{middle}</Text>
-          </Card>
+          <NameBox palette={palette} pad={[8, 10]} accessibilityRole="header" accessibilityLabel={middle}>
+            <Text numberOfLines={3} style={{ color: palette.ink, fontWeight: '700', fontSize: 15, lineHeight: 20, textAlign: 'center' }}>{middle}</Text>
+          </NameBox>
         </View>
         {nodes.map((node, i) => (
           <View key={node.key} style={{ position: 'absolute', left: places[i].x - ws[i] / 2, top: places[i].y - h / 2, width: ws[i], height: h, justifyContent: 'center' }}>
-            <Card palette={palette} node pad={[4, 6]} accessibilityRole={node.inApp ? 'link' : 'button'} accessibilityLabel={node.dashed ? `${node.label} ${DOUBT}` : node.label}
+            <NameBox palette={palette} pad={[4, 6]} accessibilityRole={node.inApp ? 'link' : 'button'} accessibilityLabel={node.dashed ? `${node.label} ${DOUBT}` : node.label}
               onPress={node.onPress} onLongPress={node.onLongPress} style={{ minHeight: h, justifyContent: 'center' }}>
               <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{node.label}</Text>
-            </Card>
+            </NameBox>
           </View>
         ))}
       </View>
@@ -239,9 +244,9 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
             );
           })}
           <View style={{ position: 'absolute', left: drawW / 2 - middleW / 2, top: middle - (NODE_H + GROW) / 2, height: NODE_H + GROW, width: middleW, justifyContent: 'center' }}>
-            <Card palette={palette} node pad={[8, 10]} picked accessibilityRole="header" accessibilityLabel={personName(person)}>
-              <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 17, textAlign: 'center' }}>{personName(person)}</Text>
-            </Card>
+            <NameBox palette={palette} pad={[8, 10]} accessibilityRole="header" accessibilityLabel={personName(person)}>
+              <Text numberOfLines={2} style={{ color: palette.ink, fontWeight: '700', fontSize: 17, textAlign: 'center' }}>{personName(person)}</Text>
+            </NameBox>
           </View>
           {placed.map(spot => {
             const grows = spot.y < middle ? 'flex-end' as const : spot.y > middle ? 'flex-start' as const : 'center' as const;
@@ -253,10 +258,10 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
               const label = `${groupLabel(slug, spot.group)} ${num(spot.group.ties.length)}`;
               return (
                 <View key={spot.key} style={style}>
-                  <Card palette={palette} node pad={[6, 8]} outline={spot.group.ties.some(tie => tie.to === marked) ? palette.green : kindColor(palette, spot.kind)} accessibilityRole="button" accessibilityLabel={label}
+                  <NameBox palette={palette} pad={[6, 8]} marked={spot.group.ties.some(tie => tie.to === marked)} accessibilityRole="button" accessibilityLabel={label}
                     onPress={() => setOpen({ slug, kind: spot.kind })}>
-                    <Text style={{ color: kindColor(palette, spot.kind), fontSize: 15, textAlign: 'center' }}>{label}</Text>
-                  </Card>
+                    <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'center' }}>{label}</Text>
+                  </NameBox>
                 </View>
               );
             }
@@ -265,26 +270,16 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
             const label = `${said}${spot.tie.link.disputed ? ` ${DOUBT}` : ''}`;
             return (
               <View key={spot.key} style={style}>
-                <Card palette={palette} node pad={[6, 8]} outline={node.slug === marked ? palette.green : undefined} accessibilityRole={go && node.inApp ? 'link' : 'button'} accessibilityLabel={label}
+                <NameBox palette={palette} pad={[6, 8]} marked={node.slug === marked} accessibilityRole={go && node.inApp ? 'link' : 'button'} accessibilityLabel={label}
                   onPress={go && node.inApp ? () => go(node.slug) : () => setShown(spot.tie)} onLongPress={() => setShown(spot.tie)}>
                   <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{nodeName(node, slug)}</Text>
-                </Card>
+                </NameBox>
               </View>
             );
           })}
         </View>
         )}
-        {open === undefined && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 4 }}>
-            {groups.map(g => (
-              <View key={g.kind} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Svg width={14} height={4}><Line x1={0} y1={2} x2={14} y2={2} stroke={kindColor(palette, g.kind)} strokeWidth={3} strokeLinecap="round" /></Svg>
-                <Text style={{ color: palette.muted, fontSize: 13 }}>{groupLabel(slug, g)}</Text>
-              </View>
-            ))}
-            {placed.some(spot => 'tie' in spot && spot.tie.link.disputed) && <DoubtKey palette={palette} />}
-          </View>
-        )}
+        {placed.some(spot => 'tie' in spot && spot.tie.link.disputed) && <DoubtKey palette={palette} />}
         {listed.length > 0 && (
           <Card palette={palette} pad={[4, 14]}>
             {listed.map(tie => {
