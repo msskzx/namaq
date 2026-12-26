@@ -133,6 +133,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - `mahd` shows only the ship for al-Zukhruf 12, since no animals are drawn.
 - `duha` takes the meaning of «ضَآلّٗا» from al-Raghib, who explains this very ayah, because Ibn Qutaybah has no entry for it. Its last page names both books.
 - `subh` keeps one mountain pass at one size on every page, and only its light changes. Its first word is «الصبح», as Ibn Qutaybah explains «الفلق». Nothing is drawn for the knots or the envier: those pages stay in the dark of the night. The moon stands only over the hadith that names it.
+- `nas` draws wooded hills at night with the small lights of far-off homes, for «الناس». The homes are all alike and none is near, so no single thing takes the eye from the words. The view moves along the same land from page to page. Nothing is drawn for the whisperer.
 - No people, no animals, no picture of the unseen, and the Prophet ﷺ is never drawn.
 - Each video has its own drawing style.
 - Text stays between y 230 and y 1490 and left of x 888, clear of the social apps' buttons.
