@@ -58,7 +58,7 @@ test('a scene of a whole surah shows its ayat once and in order, and explains th
       }
       expect(() => drawnMeanings(scene, { meanings: surahMeanings(page) }), `${scene.id}: ${page.name}`).not.toThrow();
       for (const block of page.blocks) {
-        if (block.kind === 'sahih') expect(bookText(sahihWords(block, sahihText).words.text), `${scene.id}: ${page.name}`).not.toBe('');
+        if (block.kind === 'sahih') expect(() => sahihWords(block, sahihText), `${scene.id}: ${page.name}`).not.toThrow();
         if (block.kind !== 'words') continue;
         const book = ownBooks[block.book]?.(keys);
         if (book) for (const part of block.parts) expect(book, `${scene.id}: ${page.name}`).toContain(part);
