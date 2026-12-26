@@ -10,8 +10,13 @@
     {
      "kind": "ayat",
      "from": 1,
-     "to": 3,
+     "to": 1,
      "basmala": true
+    },
+    {
+     "kind": "ayat",
+     "from": 2,
+     "to": 3
     },
     {
      "kind": "meanings",
