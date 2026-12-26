@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "8db0c3d910700d8937913e64dacffa5b4f84b21b5ce81c3516baf89ea2ab865d",
+    "dependenciesHash": "5e03e1bd250550f01aedf5f02b5596dc6b3508da23b1c3c0436c668aec659d77",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",

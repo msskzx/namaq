@@ -52,6 +52,7 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/quran/mutashabih/categories.json': { authored: 'the rules that sort compare cards into categories' },
   'shared/quran/mutashabih/evidence.json': { authored: 'the cases the mutashabih books discuss, each with its book place; quran:mutashabih and quran:mutashabih-answers read it' },
   'shared/scenes/drawn/*.json': { authored: "a drawn scene's pages, times and explained words; video/stories/scene.sh writes them" },
+  'shared/scenes/live/wadiRivers.json': { authored: "the middle and width of the two river beds of the ar-Ra'd scene, row by row, drawn by hand; its painting (video/stories/wadi/paint.py) and its moving water both read them" },
   'mobile/src/components/scenes/drawn/*.places.json': { authored: "where each painted layer of a drawn scene lies in its sheet; video/stories/scene.sh writes them with the sheets" },
   'shared/quran/prophets/meanings.json': { authored: "the words explained on the prophets' scenes, each copied from the book it names; storyMeanings refuses one its book doesn't have" },
   'mobile/src/components/caliphs/places.json': { authored: "where each layer of the caliph scenes lies in its pack; video/stories/layers.mjs writes it with the packs" },

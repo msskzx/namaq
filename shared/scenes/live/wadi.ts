@@ -1,122 +1,167 @@
-import { ease, seeded, type Frame, type Pen } from './pen';
+import shape from './wadiRivers.json';
+import { ease, HEIGHT, lerp, seeded, type Frame, type Pen } from './pen';
 import { overPages } from './shots';
 
-export const CUTS = 7;
-export const FOAMS = [
-  [120, 1300, 0.8, 3],
-  [420, 1390, 1.15, 5],
-  [760, 1320, 0.9, 7],
-  [1010, 1450, 1.3, 9],
-  [240, 1510, 1.35, 11],
-  [640, 1560, 1.5, 13],
-  [1290, 1330, 0.95, 15],
-] as const;
-const ASHORE = [80, 250, 420, 620, 690, 880, 1010];
-export const POT = [540, 1330] as const;
-export const FLAMES = [[222, 1800, 170, 470], [858, 1800, 170, 500], [380, 1810, 230, 300], [700, 1810, 230, 300], [545, 1815, 200, 210]] as const;
-export const SLAG = Array.from({ length: 11 }, (_, i) => {
-  const a = i * 2.4, s = 0.24 * Math.sqrt(i + 0.4);
-  return [POT[0] + Math.cos(a) * s * 300, POT[1] + Math.sin(a) * s * 74, 44 + ((i * 17) % 20), a];
-});
-const TREES = [['t2', 690, 1370], ['t0', 150, 1440], ['t1', 905, 1430]] as const;
-const SKIMMED = 14.9;
-const falling = seeded(29);
-const DROPS = Array.from({ length: 260 }, () => [falling(), falling(), 0.8 + falling() * 0.5, falling()]);
+const { horizon: HORIZON, rivers: RIVERS } = shape;
+const KNOTS = RIVERS[0].centre.length - 1;
+const MIDDLE = 540;
+const BANKS = 1.5;
+const TONGUE = 16;
+const FIRE = [452, 1590] as const;
+const FOAM_REACH = 0.06;
+const FOAM_SPEED = 0.11;
+const random = seeded(29);
+const DROPS = Array.from({ length: 220 }, () => ({ across: random(), phase: random(), speed: 0.8 + random() * 0.5, first: random() }));
+const THREADS = RIVERS.flatMap((_, river) => Array.from({ length: river ? 46 : 16 }, () => ({ river, across: random() * 1.7 - 0.85, phase: random(), speed: 0.8 + random() * 0.4 })));
+const EMBERS = Array.from({ length: 14 }, () => ({ side: random() * 60 - 30, phase: random(), speed: 0.7 + random() * 0.6 }));
 
-function shimmer(pen: Pen, clock: number) {
+const rowOf = (depth: number) => {
   'worklet';
-  pen.layer('a');
-  pen.layer('b', 0.5 + 0.5 * Math.sin(clock * 0.9));
+  return HORIZON + depth * (HEIGHT - HORIZON);
+};
+
+function placeOn(river: number, depth: number, across: number) {
+  'worklet';
+  const { centre, width } = RIVERS[river], at = Math.min(KNOTS - 1, Math.floor(depth * KNOTS)), part = depth * KNOTS - at;
+  return lerp(centre[at], centre[at + 1], part) + (across * lerp(width[at], width[at + 1], part)) / 2;
+}
+
+function tongue(river: number, reach: number, across: number) {
+  'worklet';
+  const edge: number[] = [];
+  for (let i = 1; i < TONGUE; i++) {
+    const at = (2 * i) / TONGUE - 1, depth = Math.min(1, reach + reach * (0.2 * (1 - at * at) + 0.035 * Math.sin(at * 11 + river * 2)));
+    edge.push(placeOn(river, depth, at * across), rowOf(depth));
+  }
+  return edge;
+}
+
+function along(pen: Pen, reach: number, across: number, paint: () => void) {
+  'worklet';
+  if (reach <= 0) return;
+  for (let river = 0; river < RIVERS.length; river++) {
+    const left: number[] = [], right: number[] = [];
+    for (let i = 0; i <= KNOTS; i++) {
+      const depth = Math.min(reach, i / KNOTS), y = rowOf(depth);
+      left.push(placeOn(river, depth, -across), y);
+      right.unshift(placeOn(river, depth, across), y);
+      if (depth === reach) break;
+    }
+    pen.clipped([...left, ...(reach < 1 ? tongue(river, reach, across) : []), ...right], paint);
+  }
+}
+
+function flow(pen: Pen, clock: number, alpha: number) {
+  'worklet';
+  const far: number[] = [], near: number[] = [];
+  for (const { river, across, phase, speed } of THREADS) {
+    const run = (phase + clock * speed * 0.09) % 1, from = run ** 1.7, to = Math.min(1, from + 0.012 + from * 0.05);
+    (from < 0.35 ? far : near).push(placeOn(river, from, across), rowOf(from), placeOn(river, to, across), rowOf(to));
+  }
+  pen.streaks(far, 1.6, [214, 226, 222], alpha);
+  pen.streaks(near, 3.4, [204, 222, 222], alpha * 0.8);
 }
 
 function rainfall(pen: Pen, clock: number, wind: number, amount: number) {
   'worklet';
   const ends: number[] = [];
-  for (const [u, phase, speed, first] of DROPS) {
+  for (const { across, phase, speed, first } of DROPS) {
     if (first > amount) continue;
-    const down = (phase + clock * speed * 0.6) % 1, x = u * 1240 - 60 - down * (90 - wind * 700), y = 880 + down * 1040;
-    ends.push(x, y, x - 6 + wind * 60, y + 62);
+    const down = (phase + clock * speed * 0.6) % 1, x = across * 1240 - 60 - down * (90 - wind * 700), y = 1060 + down * 860;
+    ends.push(x, y, x - 5 + wind * 60, y + 46);
   }
-  pen.streaks(ends, 2.6, [226, 236, 238], 0.5);
+  pen.streaks(ends, 2, [196, 208, 212], 0.34);
 }
 
-const valleys: Frame = (pen, { clock, grown, wind }) => {
+function floating(pen: Pen, name: string, clock: number, reach: number, alpha: number) {
   'worklet';
-  pen.layer('sky');
-  pen.layer('land');
-  for (let i = 0; i < CUTS; i++) {
-    const come = ease((grown - 2 - i * 0.7) / 1.6),
-      lap = 0.94 + 0.06 * Math.sin(clock * 1.3 - i);
-    pen.layer(`b${i}`, come * lap);
-    pen.layer(`s${i}`, come * lap);
-  }
+  along(pen, reach, 1, () => {
+    for (const half of [0, 0.5]) {
+      const run = (clock * FOAM_SPEED + half) % 1, size = 1 + FOAM_REACH * run;
+      pen.within(MIDDLE, HORIZON, size, size, 0, () => pen.layer(name, alpha * Math.min(1, 2 - Math.abs(4 * run - 2))));
+    }
+  });
+}
+
+const dry: Frame = pen => {
+  'worklet';
+  pen.layer('dry');
+};
+
+const filling: Frame = (pen, { clock, grown, wind }) => {
+  'worklet';
+  const come = ease((grown - 0.6) / 4.4);
+  pen.layer('dry');
+  along(pen, come, BANKS, () => pen.layer('storm'));
+  pen.layer('storm', ease((grown - 2) / 3.4));
+  flow(pen, clock, 0.24 * ease((grown - 4) / 2));
   rainfall(pen, clock, wind, ease(grown / 2.5));
 };
 
-const torrent: Frame = (pen, { clock, wind }) => {
+const raining: Frame = (pen, { clock, wind }) => {
   'worklet';
-  pen.layer('sky');
-  shimmer(pen, clock);
-  pen.layer('back');
-  FOAMS.forEach(([a, , s], i) => {
-    const at = ((a + 360 + clock * (38 + s * 22) + wind * 300) % 1800) - 360;
-    pen.layer(`f${i}`, 1, at - a, Math.sin(clock * 0.9 + i * 1.7) * 7);
-  });
-  pen.layer('front');
-  rainfall(pen, clock, wind, 0.55);
+  pen.layer('storm');
+  flow(pen, clock, 0.24);
+  rainfall(pen, clock, wind, 1);
 };
 
-const furnace: Frame = (pen, { clock, grown, wind }) => {
+const torrent: Frame = (pen, { clock, grown }) => {
   'worklet';
-  pen.layer('sky');
-  pen.glow(540, 1640, 760, [[255, 170, 70], [220, 90, 40], [120, 40, 30]], [0.5 + 0.06 * Math.sin(clock * 1.4), 0.2, 0], [0, 0.45, 1]);
-  pen.layer('floor');
-  FLAMES.forEach(([cx, foot], i) => pen.within(cx, foot, 1, 0.92 + 0.12 * Math.sin(clock * 1.5 + i * 2), Math.sin(clock * 1.1 + i) * 0.05 - wind, () => pen.layer(`l${i}`)));
-  pen.layer('pot');
-  pen.layer('melt');
-  pen.layer('melt2', 0.5 + 0.5 * Math.sin(clock * 0.8));
-  const aside = ease((grown - SKIMMED) / 5);
-  SLAG.forEach(([a, b, , q], i) => {
-    const rise = ease((grown - 1.5 - i * 0.35) / 1.6),
-      tx = POT[0] + Math.cos(q) * 262,
-      ty = POT[1] + Math.sin(q) * 62;
-    pen.layer(`d${i}`, rise, (tx - a) * aside + Math.sin(clock * 0.5 + i) * 5, (ty - b) * aside + Math.sin(clock * 0.8 + i * 1.6) * 2.5);
-  });
+  pen.layer('day');
+  flow(pen, clock, 0.2);
+  floating(pen, 'foam', clock, ease((grown + 0.5) / 3.2), ease((grown + 0.4) / 4.8));
+};
+
+const furnace: Frame = (pen, { clock, grown }) => {
+  'worklet';
+  const lit = ease((grown + 0.5) / 2.5), flicker = 0.05 * Math.sin(clock * 6.1) + 0.04 * Math.sin(clock * 9.7);
+  pen.layer('dusk');
+  pen.layer('fire');
+  pen.glow(FIRE[0], FIRE[1], 230, [[255, 176, 84], [214, 98, 40], [120, 40, 20]], [lit * (0.3 + flicker), lit * (0.12 + flicker / 2), 0], [0, 0.4, 1]);
+  for (const { side, phase, speed } of EMBERS) {
+    const up = (phase + clock * speed * 0.22) % 1;
+    pen.dot(FIRE[0] + side + Math.sin(clock + phase * 9) * 10 * up, FIRE[1] + 26 - up * 150, 2.4 * (1 - up) + 0.8, [240, 160, 80], lit * 0.75 * (1 - up));
+  }
+};
+
+const mixed: Frame = (pen, { clock }) => {
+  'worklet';
+  pen.layer('day');
+  flow(pen, clock, 0.22);
+  floating(pen, 'part', clock, 1, 1);
 };
 
 const cast: Frame = (pen, { clock, grown }) => {
   'worklet';
-  const out = ease((grown - 0.6) / 6);
-  pen.layer('sky');
-  shimmer(pen, clock);
-  pen.layer('back');
-  const thrown = (up: number) =>
-    FOAMS.forEach(([a, b, s], i) => {
-      if (i % 2 !== up) return;
-      const to = up ? 1262 - s * 24 : 1742 + s * 22,
-        along = ASHORE[i];
-      pen.within(along, to, 1 - out * 0.35, 1 - out * 0.45, 0, () => pen.layer(`f${i}`, 1 - 0.12 * out, (along - a) * (0.35 + 0.65 * out), (to - b) * out + Math.sin(clock * 0.9 + i) * 6 * (1 - out)));
-    });
-  thrown(1);
-  pen.layer('front');
-  thrown(0);
+  const out = ease((grown - 0.5) / 4.5);
+  pen.layer('day');
+  flow(pen, clock, 0.22);
+  floating(pen, 'part', clock, 1, 1 - out);
+  pen.layer('shore', out);
 };
 
-const stays: Frame = (pen, { clock, wind }) => {
+const greening: Frame = (pen, { clock, grown }) => {
   'worklet';
-  pen.layer('sky');
-  pen.layer('back');
-  shimmer(pen, clock);
-  const sway = Math.sin(clock * 0.6) * 0.012 - wind * 0.3;
-  TREES.forEach(([name, a, b]) => pen.within(a, b, 1, 1, sway, () => pen.layer(name)));
-  pen.layer('front');
+  pen.layer('day');
+  pen.layer('green', ease((grown - 0.3) / 4.6));
+  flow(pen, clock, 0.26);
 };
 
-export const frames = { valleys, torrent, furnace, cast, stays };
+const clear: Frame = (pen, { clock }) => {
+  'worklet';
+  pen.layer('green');
+  flow(pen, clock, 0.26);
+};
+
 export const wadiShots = [
-  ...overPages(0, valleys, ['valleys'], [8]),
-  ...overPages(1, torrent, ['torrent'], [1]),
-  ...overPages(2, furnace, ['furnace'], [16.5, 8]),
-  ...overPages(3, cast, ['cast'], [7]),
-  ...overPages(4, stays, ['stays'], [1]),
+  ...overPages(0, dry, ['dry'], [0, 0]),
+  ...overPages(1, filling, ['dry', 'storm'], [6]),
+  ...overPages(2, torrent, ['day', 'foam'], [4.5]),
+  ...overPages(3, furnace, ['dusk', 'fire'], [3]),
+  ...overPages(4, mixed, ['day', 'part'], [0]),
+  ...overPages(5, cast, ['day', 'part', 'shore'], [5.5]),
+  ...overPages(6, greening, ['day', 'green'], [5]),
+  ...overPages(7, raining, ['storm'], [0]),
+  { ...overPages(2, torrent, ['day', 'foam'], [0])[0], begin: 4.5 },
+  ...overPages(8, clear, ['green'], [0]),
 ];

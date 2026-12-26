@@ -1,19 +1,64 @@
 {
  "id": "wadi",
  "surah": 13,
+ "topic": 17,
  "pages": [
+  {
+   "from": 16,
+   "to": 16,
+   "meanings": [],
+   "start": 0.5,
+   "stop": 7.5,
+   "darkInk": false,
+   "veil": [
+    28,
+    40,
+    53
+   ]
+  },
+  {
+   "from": 16,
+   "to": 16,
+   "explains": "meanings",
+   "meanings": [
+    {
+     "ayah": 16,
+     "word": 11,
+     "phrase": "أَوۡلِيَآءَ",
+     "meaning": "تتولونهم بالعبادة وليسوا بأهل لذلك"
+    },
+    {
+     "ayah": 16,
+     "word": 19,
+     "phrase": "هَلۡ يَسۡتَوِي ٱلۡأَعۡمَىٰ وَٱلۡبَصِيرُ",
+     "meaning": "فما تستوي عبادة الله وحده، وعبادة المشركين به، كما لا يستوي الأعمى والبصير، وكما لا تستوي الظلمات والنور."
+    },
+    {
+     "ayah": 16,
+     "word": 39,
+     "phrase": "خَٰلِقُ كُلِّ شَيۡءٖ",
+     "meaning": "فإنه من المحال أن يخلق شيء من الأشياء نفسه. ومن المحال أيضا أن يوجد من دون خالق، فتعين أن لها إلها خالقا لا شريك له في خلقه"
+    },
+    {
+     "ayah": 16,
+     "word": 43,
+     "phrase": "ٱلۡوَٰحِدُ ٱلۡقَهَّٰرُ",
+     "meaning": "فإنه لا توجد الوحدة والقهر إلا لله وحده"
+    }
+   ],
+   "start": 0.5,
+   "stop": 7.5,
+   "darkInk": false,
+   "veil": [
+    28,
+    40,
+    53
+   ]
+  },
   {
    "from": 17,
    "to": 17,
    "until": 7,
-   "start": 2.5,
-   "stop": 14.47,
-   "darkInk": false,
-   "veil": [
-    29,
-    42,
-    58
-   ],
    "meanings": [
     {
      "ayah": 17,
@@ -21,6 +66,14 @@
      "phrase": "بِقَدَرِهَا",
      "meaning": "على قدرها في الصغر والكبر"
     }
+   ],
+   "start": 8.5,
+   "stop": 15.5,
+   "darkInk": false,
+   "veil": [
+    26,
+    38,
+    52
    ]
   },
   {
@@ -28,14 +81,6 @@
    "to": 17,
    "skip": 7,
    "until": 11,
-   "start": 15.67,
-   "stop": 23.67,
-   "darkInk": false,
-   "veil": [
-    33,
-    41,
-    56
-   ],
    "meanings": [
     {
      "ayah": 17,
@@ -43,6 +88,14 @@
      "phrase": "زَبَدٗا رَّابِيٗاۖ",
      "meaning": "زبدًا عاليًا على الماء"
     }
+   ],
+   "start": 16.5,
+   "stop": 23.5,
+   "darkInk": false,
+   "veil": [
+    28,
+    43,
+    56
    ]
   },
   {
@@ -50,14 +103,6 @@
    "to": 17,
    "skip": 11,
    "until": 22,
-   "start": 24.97,
-   "stop": 40.18,
-   "darkInk": false,
-   "veil": [
-    38,
-    24,
-    30
-   ],
    "meanings": [
     {
      "ayah": 17,
@@ -71,6 +116,14 @@
      "phrase": "مَتَٰعٖ",
      "meaning": "آنية"
     }
+   ],
+   "start": 24.5,
+   "stop": 31.5,
+   "darkInk": false,
+   "veil": [
+    22,
+    28,
+    39
    ]
   },
   {
@@ -78,29 +131,21 @@
    "to": 17,
    "skip": 22,
    "until": 27,
-   "start": 40.18,
-   "stop": 47.68,
+   "meanings": [],
+   "start": 32.5,
+   "stop": 39.5,
    "darkInk": false,
    "veil": [
-    39,
-    39,
-    47
-   ],
-   "meanings": []
+    28,
+    43,
+    56
+   ]
   },
   {
    "from": 17,
    "to": 17,
    "skip": 27,
    "until": 31,
-   "start": 48.98,
-   "stop": 56.94,
-   "darkInk": false,
-   "veil": [
-    27,
-    44,
-    53
-   ],
    "meanings": [
     {
      "ayah": 17,
@@ -108,20 +153,20 @@
      "phrase": "جُفَآءٗۖ",
      "meaning": "ما رَمَى به الوادي إلى جَنَبَاتِهِ"
     }
+   ],
+   "start": 40.5,
+   "stop": 47.5,
+   "darkInk": false,
+   "veil": [
+    28,
+    43,
+    56
    ]
   },
   {
    "from": 17,
    "to": 17,
    "skip": 31,
-   "start": 58.34,
-   "stop": 73.66,
-   "darkInk": false,
-   "veil": [
-    20,
-    46,
-    58
-   ],
    "meanings": [
     {
      "ayah": 17,
@@ -135,6 +180,62 @@
      "phrase": "يَضۡرِبُ ٱللَّهُ ٱلۡأَمۡثَالَ",
      "meaning": "ليتضح الحق من الباطل والهدى والضلال"
     }
+   ],
+   "start": 48.5,
+   "stop": 55.5,
+   "darkInk": false,
+   "veil": [
+    27,
+    44,
+    57
+   ]
+  },
+  {
+   "from": 17,
+   "to": 17,
+   "skip": 4,
+   "until": 7,
+   "explains": 1,
+   "meanings": [],
+   "start": 8.5,
+   "stop": 15.5,
+   "darkInk": false,
+   "veil": [
+    26,
+    38,
+    52
+   ]
+  },
+  {
+   "from": 17,
+   "to": 17,
+   "skip": 7,
+   "until": 11,
+   "explains": 2,
+   "meanings": [],
+   "start": 16.5,
+   "stop": 23.5,
+   "darkInk": false,
+   "veil": [
+    28,
+    43,
+    56
+   ]
+  },
+  {
+   "from": 17,
+   "to": 17,
+   "skip": 31,
+   "until": 38,
+   "explains": 3,
+   "meanings": [],
+   "start": 48.5,
+   "stop": 55.5,
+   "darkInk": false,
+   "veil": [
+    27,
+    44,
+    57
    ]
   }
  ]

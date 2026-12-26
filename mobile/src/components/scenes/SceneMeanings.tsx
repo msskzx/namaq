@@ -38,7 +38,7 @@ export function meaningSources(meanings: PlacedMeaning[]): QuizSource[] {
   ];
 }
 
-export default function SceneMeanings({ meanings, darkInk, scale = 1, onOpen }: { meanings: PlacedMeaning[]; darkInk: boolean; scale?: number; onOpen: (at: AyahSheetOpen) => void }) {
+export default function SceneMeanings({ meanings, darkInk, scale = 1, alone = false, onOpen }: { meanings: PlacedMeaning[]; darkInk: boolean; scale?: number; alone?: boolean; onOpen: (at: AyahSheetOpen) => void }) {
   const screen = usePageWidth();
   const wordSize = useWordSize();
   const [measured, setMeasured] = useState(0);
@@ -47,8 +47,8 @@ export default function SceneMeanings({ meanings, darkInk, scale = 1, onOpen }: 
   if (!meanings.length) return null;
   const size = besideAyah(measured || screen - CARD_MARGINS) * scale;
   return (
-    <View onLayout={event => setMeasured(event.nativeEvent.layout.width)}>
-      <View style={{ width: 44, height: 1, alignSelf: 'center', marginBottom: 8, backgroundColor: quiet, opacity: 0.6 }} />
+    <View style={{ gap: alone ? 10 : 0 }} onLayout={event => setMeasured(event.nativeEvent.layout.width)}>
+      {alone ? null : <View style={{ width: 44, height: 1, alignSelf: 'center', marginBottom: 8, backgroundColor: quiet, opacity: 0.6 }} />}
       {meanings.map(({ key, word, phrase, says }) => (
         <TapRow key={`${key}/${word}`} onPress={() => onOpen({ key, part: says.book === 'sadi' ? 'tafsir' : 'meaning', word })} hint="يفتح معنى الكلمة وتفسير الآية"
           style={{ alignItems: 'center', justifyContent: 'center' }}>
