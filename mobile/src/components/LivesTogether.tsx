@@ -4,7 +4,7 @@ import { ChevronDown, ChevronLeft, ChevronUp, Plus } from 'lucide-react-native';
 import { lifeLabel, lifeStop, yearsTogether, type LifeItem, type SharedItem } from '@shared/events/lifeTimeline';
 import { counted, num } from '@shared/quran/arabicNumber';
 import { CHAPTER_BATTLE } from '@shared/stories/chapterBattles';
-import { personSeal } from '@shared/titleSeals';
+import { holdsTitle, personSeal } from '@shared/titleSeals';
 import { byChapter, personLife } from '@/lib/life';
 import { storyChapterOf } from '@/lib/stories';
 import { findPerson, ofName, personName } from '@/lib/tarajim';
@@ -12,7 +12,7 @@ import type { Palette } from '@/lib/theme';
 import { DOUBT } from '@/lib/tieColours';
 import { battleWay, chapterWay, openPerson, storyWay } from '@/lib/ways';
 import Card from '@/ui/Card';
-import IconButton, { ICON_BUTTON, StandardButton } from '@/ui/IconButton';
+import IconButton, { StandardButton } from '@/ui/IconButton';
 import PictureCard from '@/ui/PictureCard';
 import SizeEase from '@/ui/SizeEase';
 import TapRow from '@/ui/TapRow';
@@ -35,7 +35,7 @@ const doubted = (words: string, disputed = false) => (disputed ? `${words} (${DO
 
 function Seal({ slug, size, palette }: { slug: string; size: number; palette: Palette }) {
   const { seal } = personSeal(findPerson(slug)!);
-  return seal ? <TitleSeal written={seal.written} size={size} palette={palette} /> : null;
+  return <TitleSeal written={seal.written} size={size} palette={palette} />;
 }
 
 export function LifePeople({ slugs, onAdd, onRemove, palette }: { slugs: readonly string[]; onAdd: () => void; onRemove: (slug: string) => void; palette: Palette }) {
@@ -44,7 +44,7 @@ export function LifePeople({ slugs, onAdd, onRemove, palette }: { slugs: readonl
       {slugs.map(slug => (
         <View key={slug} style={{ flexGrow: 1, flexBasis: '28%' }}>
           <TapRow role="link" label={`افتح ترجمة ${ofName(findPerson(slug)!)}`} onPress={() => openPerson(slug)}
-            style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 4, paddingHorizontal: 4, paddingTop: personSeal(findPerson(slug)!).seal ? 0 : ICON_BUTTON.small.box }}>
+            style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 4, paddingHorizontal: 4 }}>
             <Seal slug={slug} size={HEAD_SEAL} palette={palette} />
             <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'center' }}>{nameOf(slug)}</Text>
           </TapRow>
@@ -113,7 +113,7 @@ function OwnItems({ slug, items, show, palette }: { slug: string; items: LifeIte
   if (!items.length) return null;
   const only = items.length === 1 ? items[0] : undefined;
   const name = nameOf(slug);
-  const sealed = !!personSeal(findPerson(slug)!).seal;
+  const titled = holdsTitle(personSeal(findPerson(slug)!).seal);
   const Arrow = only ? ChevronLeft : open ? ChevronUp : ChevronDown;
   const words = items.map(item => doubted(lifeLabel(item), item.disputed)).join('، ');
   return (
@@ -122,7 +122,7 @@ function OwnItems({ slug, items, show, palette }: { slug: string; items: LifeIte
         onPress={() => (only ? openItem(only, show) : setOpen(was => !was))} onLongPress={only && (() => show(only))} style={{ alignItems: 'center', gap: 10, minHeight: 52 }}>
         <Seal slug={slug} size={ROW_SEAL} palette={palette} />
         <Text numberOfLines={only ? undefined : 1} style={{ ...NAME, flex: 1, fontSize: 16, color: palette.muted }}>
-          {sealed && !open ? null : <Text style={{ color: palette.ink }}>{open ? name : `${name}  `}</Text>}
+          {titled && !open ? null : <Text style={{ color: palette.ink }}>{open ? name : `${name}  `}</Text>}
           {open ? null : words}
         </Text>
         {only ? null : <Text style={{ color: palette.muted, fontSize: 16 }}>{num(items.length)}</Text>}

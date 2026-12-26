@@ -7,6 +7,7 @@ import type { QuizDrawing as Drawing } from '@shared/quiz/choiceKinds';
 import { labelRows, yearLine } from '@shared/quiz/yearLine';
 import { laqabKey } from '@shared/tarajimNames';
 import { tieWord } from '@shared/tarajimGraph';
+import { bareName } from '@shared/tarajimLine';
 import { personSeal, TITLE_SEALS } from '@shared/titleSeals';
 import { bandTone } from '@/lib/marks';
 import { findPerson, personName, tiesGraph } from '@/lib/tarajim';
@@ -51,11 +52,10 @@ function SealedName({ slug, palette }: { slug: string; palette: Palette }) {
   const shown = useMarkIn(true);
   const seal = sealOf(slug);
   const name = personName(findPerson(slug)!);
-  if (!seal) return <Name slug={slug} palette={palette} />;
   return (
     <Animated.View style={[{ flexShrink: 1, alignItems: 'center' }, shown]}>
       <TitleSeal written={seal.written} size={SEAL} palette={palette} />
-      <View style={{ minHeight: SEAL_NAME, justifyContent: 'center' }}>{seal.said === name ? null : <Text style={{ color: palette.ink, fontSize: 14, lineHeight: 24, textAlign: 'center' }}>{name}</Text>}</View>
+      <View style={{ minHeight: SEAL_NAME, justifyContent: 'center' }}>{bareName(seal.said) === bareName(name) ? null : <Text style={{ color: palette.ink, fontSize: 14, lineHeight: 24, textAlign: 'center' }}>{name}</Text>}</View>
     </Animated.View>
   );
 }
@@ -74,7 +74,7 @@ function Tie({ people: [a, b], answer, palette }: Shown & { people: [string, str
   const color = answer === undefined ? undefined : tie ? kindColor(palette, tie.kind) : palette.green;
   const Person = answer === undefined ? Name : SealedName;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: sealOf(a) || sealOf(b) ? SEAL + SEAL_NAME : undefined }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: SEAL + SEAL_NAME }}>
       <Person slug={a} palette={palette} />
       <Thread solid={color} palette={palette} />
       {answer === undefined ? <Asked size={ASKED} palette={palette} /> : <Answer says={answer} color={color!} palette={palette} />}

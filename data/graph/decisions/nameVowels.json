@@ -1,0 +1,392 @@
+{
+ "about": "Names al-Dhahabi vowels somewhere other than the line that opens the person's own entry: the caliphs' volume is printed without vowels in our edition, and some people are known by a name their heading does not open with. Each part is his wording about that person, or about the father they share with the person named there, on that printed page; the parts joined are the name. The vowels inside a word are always his. Where the page has the word in another case, `printed` keeps his form and `text` is the nominative, so that ending is set by us.",
+ "names": {
+  "abu-bakr-as-siddiq": [
+   {
+    "text": "أَبُو بَكْرٍ الصِّدِّيْقُ",
+    "volume": 5,
+    "page": "629"
+   }
+  ],
+  "umar-ibn-al-khattab": [
+   {
+    "text": "عُمَرُ بنُ الخَطَّابِ",
+    "volume": 5,
+    "page": "427"
+   }
+  ],
+  "uthman-ibn-affan": [
+   {
+    "text": "عُثْمَانُ بنُ عَفَّانَ",
+    "volume": 4,
+    "page": "386"
+   }
+  ],
+  "ali-ibn-abi-talib": [
+   {
+    "text": "عَلِيُّ بنُ أَبِي طَالِبٍ",
+    "volume": 5,
+    "page": "314"
+   }
+  ],
+  "abdullah-ibn-mazun-al-jumahi": [
+   {
+    "text": "عَبْدُ اللهِ بنُ مَظْعُوْنٍ الجُمَحِيُّ",
+    "volume": 4,
+    "page": "163"
+   }
+  ],
+  "abu-dujanah-al-ansari": [
+   {
+    "text": "أَبُو دُجَانَةَ الأَنْصَارِيُّ",
+    "volume": 4,
+    "page": "243"
+   }
+  ],
+  "al-ala-ibn-al-hadrami": [
+   {
+    "text": "العَلاَءُ بنُ الحَضْرَمِيِّ",
+    "volume": 4,
+    "page": "262"
+   }
+  ],
+  "ibn-umm-maktum": [
+   {
+    "text": "ابْنُ أُمِّ مَكْتُوْمٍ",
+    "volume": 4,
+    "page": "365"
+   }
+  ],
+  "an-najashi": [
+   {
+    "text": "النَّجَاشِيُّ",
+    "volume": 5,
+    "page": "220"
+   }
+  ],
+  "salman-al-farisi": [
+   {
+    "text": "سَلْمَانُ الفَارِسِيُّ",
+    "volume": 4,
+    "page": "532"
+   }
+  ],
+  "abu-talha-al-ansari": [
+   {
+    "text": "أَبُو طَلْحَةَ الأَنْصَارِيُّ",
+    "volume": 5,
+    "page": "27"
+   }
+  ],
+  "abu-bardah-ibn-niyar": [
+   {
+    "text": "أَبُو بُرْدَةَ بنُ نِيَارٍ",
+    "volume": 4,
+    "page": "189"
+   }
+  ],
+  "abu-dharr-al-ghifari": [
+   {
+    "text": "أَبُو ذَرٍّ الغِفَارِيُّ",
+    "volume": 5,
+    "page": "457"
+   }
+  ],
+  "abu-sufyan-ibn-harb": [
+   {
+    "text": "أَبُو سُفْيَانَ بنُ حَرْبٍ",
+    "volume": 5,
+    "page": "80"
+   }
+  ],
+  "khadijah-bint-khuwaylid": [
+   {
+    "text": "خَدِيْجَةُ بِنْتُ خُوَيْلِدٍ",
+    "volume": 5,
+    "page": "126"
+   }
+  ],
+  "aisha-bint-abi-bakr": [
+   {
+    "text": "عَائِشَةُ بِنْتُ أَبِي بَكْرٍ",
+    "volume": 5,
+    "page": "167"
+   }
+  ],
+  "al-kilabiyyah": [
+   {
+    "text": "الكِلاَبِيَّةُ",
+    "volume": 5,
+    "page": "257"
+   }
+  ],
+  "asma-bint-al-numan-al-kindiyyah": [
+   {
+    "text": "أَسْمَاءُ بِنْتُ النُّعْمَانِ",
+    "volume": 5,
+    "page": "255"
+   }
+  ],
+  "muawwidh-ibn-afra": [
+   {
+    "text": "مُعَوِّذُ بنُ عَفْرَاءَ",
+    "volume": 4,
+    "page": "251"
+   }
+  ],
+  "abu-musa-al-ashari": [
+   {
+    "text": "أَبُو مُوْسَى الأَشْعَرِيُّ",
+    "volume": 5,
+    "page": "381"
+   }
+  ],
+  "abu-ayyub-al-ansari": [
+   {
+    "text": "أَبُو أَيُّوْبَ الأَنْصَارِيُّ",
+    "volume": 5,
+    "page": "402"
+   }
+  ],
+  "tamim-al-dari": [
+   {
+    "text": "تَمِيْمٌ الدَّارِيُّ",
+    "volume": 5,
+    "page": "447"
+   }
+  ],
+  "abu-qatadah-al-ansari": [
+   {
+    "text": "أَبُو قَتَادَةَ الأَنْصَارِيُّ",
+    "volume": 5,
+    "page": "449"
+   }
+  ],
+  "abu-masud-al-badri": [
+   {
+    "text": "أَبُو مَسْعُوْدٍ البَدْرِيُّ",
+    "volume": 5,
+    "page": "493"
+   }
+  ],
+  "abu-al-yusr-al-ansari": [
+   {
+    "text": "أَبُو اليَسَرِ كَعْبُ بنُ عَمْرٍو الأَنْصَارِيُّ",
+    "volume": 5,
+    "page": "537"
+   }
+  ],
+  "abu-usayd-al-saidi": [
+   {
+    "text": "أَبُو أُسَيْدٍ السَّاعِدِيُّ",
+    "volume": 5,
+    "page": "538"
+   }
+  ],
+  "abu-al-ghadiyah": [
+   {
+    "text": "أَبُو الغَادِيَةِ الصَّحَابِيُّ",
+    "volume": 5,
+    "page": "544"
+   }
+  ],
+  "dihyah-al-kalbi": [
+   {
+    "text": "دِحْيَةُ الكَلْبِيُّ",
+    "volume": 5,
+    "page": "276"
+   }
+  ],
+  "abu-waqid-al-laythi": [
+   {
+    "text": "أَبُو وَاقِدٍ اللَّيْثِيُّ",
+    "volume": 5,
+    "page": "576"
+   }
+  ],
+  "abu-bakrah-al-thaqafi": [
+   {
+    "text": "أَبُو بَكْرَةَ الثَّقَفِيُّ",
+    "volume": 6,
+    "page": "5"
+   }
+  ],
+  "abu-rifaah-al-adawi": [
+   {
+    "text": "أَبُو رِفَاعَةَ العَدَوِيُّ",
+    "volume": 6,
+    "page": "14"
+   }
+  ],
+  "abu-barzah-al-aslami": [
+   {
+    "text": "أَبُو بَرْزَةَ الأَسْلَمِيُّ",
+    "volume": 6,
+    "page": "309"
+   }
+  ],
+  "abu-mahdhurah-al-jumahi": [
+   {
+    "text": "أَبُو مَحْذُوْرَةَ الجُمَحِيُّ",
+    "volume": 6,
+    "page": "117"
+   }
+  ],
+  "abu-said-al-khudri": [
+   {
+    "text": "أَبُو سَعِيْدٍ الخُدْرِيُّ",
+    "volume": 6,
+    "page": "294"
+   }
+  ],
+  "abu-al-haytham-ibn-at-tayyihan": [
+   {
+    "text": "أَبُو الهَيْثَمِ بنُ التَّيِّهَانِ",
+    "volume": 4,
+    "page": "257"
+   }
+  ],
+  "umm-khalid-bint-khalid": [
+   {
+    "text": "أُمُّ خَالِدٍ بِنْتُ خَالِدِ بنِ سَعِيْدٍ",
+    "volume": 4,
+    "page": "64"
+   }
+  ],
+  "arwa-bint-abd-al-muttalib": [
+   {
+    "text": "أَرْوَى",
+    "volume": 5,
+    "page": "272"
+   },
+   {
+    "text": "بِنْتُ عَبْدِ المُطَّلِبِ",
+    "volume": 5,
+    "page": "211"
+   }
+  ],
+  "al-bayda-bint-abd-al-muttalib": [
+   {
+    "text": "البَيْضَاءُ بِنْتُ عَبْدِ المُطَّلِبِ",
+    "volume": 6,
+    "page": "18",
+    "printed": "البَيْضَاءِ بِنْتِ عَبْدِ المُطَّلِبِ"
+   }
+  ],
+  "at-tufayl-ibn-amr-ad-dawsi": [
+   {
+    "text": "الطُّفَيْلُ بنُ",
+    "volume": 4,
+    "page": "344"
+   },
+   {
+    "text": "عَمْرٍو",
+    "volume": 4,
+    "page": "345"
+   },
+   {
+    "text": "الدَّوْسِيُّ",
+    "volume": 4,
+    "page": "344"
+   }
+  ],
+  "al-abbas-ibn-abd-al-muttalib": [
+   {
+    "text": "العَبَّاسُ بنُ عَبْدِ المُطَّلِبِ",
+    "volume": 5,
+    "page": "100",
+    "printed": "العَبَّاسَ بنَ عَبْدِ المُطَّلِبِ"
+   }
+  ],
+  "umm-kulthum-bint-muhammad": [
+   {
+    "text": "أُمُّ كُلْثُوْمٍ بِنْتُ",
+    "volume": 5,
+    "page": "252"
+   },
+   {
+    "text": "مُحَمَّدٍ",
+    "volume": 5,
+    "page": "126"
+   }
+  ],
+  "jaafar-ibn-abi-sufyan-al-hashimi": [
+   {
+    "text": "جَعْفَرُ بنُ أَبِي سُفْيَانَ",
+    "volume": 4,
+    "page": "205",
+    "printed": "جَعْفَرِ بنِ أَبِي سُفْيَانَ"
+   }
+  ],
+  "jundub-al-azdi": [
+   {
+    "text": "جُنْدُبٌ الأَزْدِيُّ",
+    "volume": 6,
+    "page": "175",
+    "printed": "جُنْدُبٍ الأَزْدِيِّ"
+   }
+  ],
+  "ruqayyah-bint-muhammad": [
+   {
+    "text": "رُقَيَّةُ بِنْتُ",
+    "volume": 5,
+    "page": "250"
+   },
+   {
+    "text": "مُحَمَّدٍ",
+    "volume": 5,
+    "page": "126"
+   }
+  ],
+  "zaynab-bint-muhammad": [
+   {
+    "text": "زَيْنَبُ بِنْتُ",
+    "volume": 5,
+    "page": "246"
+   },
+   {
+    "text": "مُحَمَّدٍ",
+    "volume": 5,
+    "page": "126"
+   }
+  ],
+  "abdullah-ibn-zayd-al-najjari": [
+   {
+    "text": "عَبْدُ اللهِ بنُ زَيْدٍ",
+    "volume": 5,
+    "page": "282"
+   },
+   {
+    "text": "النَّجَّارِيُّ",
+    "volume": 5,
+    "page": "377"
+   }
+  ],
+  "amr-ibn-said-al-umawi": [
+   {
+    "text": "عَمْرُو بنُ سَعِيْدٍ",
+    "volume": 4,
+    "page": "261",
+    "printed": "عَمْرُو بنُ سَعِيْدِ"
+   },
+   {
+    "text": "الأُمَوِيُّ",
+    "volume": 4,
+    "page": "261"
+   }
+  ],
+  "awf-ibn-afra": [
+   {
+    "text": "عَوْفُ",
+    "volume": 4,
+    "page": "170",
+    "printed": "عَوْفٌ"
+   },
+   {
+    "text": "بنُ عَفْرَاءَ",
+    "volume": 4,
+    "page": "170"
+   }
+  ]
+ }
+}

@@ -25,7 +25,6 @@ flowchart RL
 - [المصحف](read.md)
 - [الغزوات والمعارك](atlas.md)
 - [صفحة الموضع](place.md)
-- [المشهد](scene.md)
 - [آيات في الشخص](person-ayat.md)
 - [حديث الصحيح](hadith-sahih.md)
 
