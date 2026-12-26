@@ -12,14 +12,15 @@ const BOOKS = {
   ibnkathir: { book: 'تفسير القرآن العظيم', author: 'ابن كثير', edition: 'ت. سامي سلامة، دار طيبة' },
   itqan: { book: 'الإتقان في علوم القرآن', author: 'السيوطي', edition: 'ت. محمد أبو الفضل إبراهيم' },
   fath: { book: 'فتح الباري', author: 'ابن حجر', edition: 'المكتبة السلفية' },
-  badai: { book: 'بدائع الفوائد', author: 'ابن القيم', edition: 'ت. علي العمران، دار عالم الفوائد' },
+  badai: { book: 'بدائع الفوائد', author: 'ابن القيم', edition: 'ت. علي العمران، دار عطاءات العلم' },
   gharib: { book: GHARIB_BOOK, author: 'ابن قتيبة', edition: 'ت. أحمد صقر' },
-  tirmidhi: { book: 'سنن الترمذي', author: 'الترمذي', edition: 'ت. بشار عواد' },
+  tirmidhi: { book: 'سنن الترمذي', author: 'الترمذي', edition: 'ت. أحمد شاكر' },
 } as const;
 const SAHIH = { bukhari: { book: 'صحيح البخاري', author: 'البخاري' }, muslim: { book: 'صحيح مسلم', author: 'مسلم' } } as const;
 
 export type SceneBook = keyof typeof BOOKS;
-export type SahihCut = { book: keyof typeof SAHIH; hadith: number; opens: string; ends: string };
+type Cut = { opens: string; ends: string };
+export type SahihCut = Cut & { book: keyof typeof SAHIH; hadith: number; then?: Cut[] };
 export type SurahBlock =
   | { kind: 'ayat'; from: number; to: number; basmala?: boolean }
   | { kind: 'meanings'; meanings: DrawnMeaning[] }
@@ -37,11 +38,16 @@ export type SahihText = (book: SahihCut['book'], hadith: number) => string;
 export const BETWEEN = ' … ';
 export const wordsOf = ({ book, parts }: WordsBlock): Passage[] => parts.map(part => passage(book, -1, part, true));
 
-export function sahihWords({ book, hadith, opens, ends, isnad }: SahihBlock, textOf: SahihText): { isnad?: Passage; words: Passage } {
+export function sahihWords({ book, hadith, opens, ends, then = [], isnad }: SahihBlock, textOf: SahihText): { isnad?: Passage; words: Passage[] } {
   const text = textOf(book, hadith);
-  const cut = (from: string, to: string, at = 0) => cutBetween(text, from, to, at);
-  const told = cut(opens, ends);
-  const words = passage(book, hadith, told.text, told.text !== text);
+  const told = cutBetween(text, opens, ends);
+  let reached = told.from + told.text.length;
+  const later = then.map(next => {
+    const cut = cutBetween(text, next.opens, next.ends, reached);
+    reached = cut.from + cut.text.length;
+    return cut;
+  });
+  const words = [told, ...later].map(cut => passage(book, hadith, cut.text, cut.text !== text));
   if (!isnad) return { words };
   const chain = text.slice(cutBetween(text, isnad, isnad).from, told.from).trim();
   if (!chain) throw new Error(`${book} ${hadith}: «${isnad}» does not come before «${opens}»`);

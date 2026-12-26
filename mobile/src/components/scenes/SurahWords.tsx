@@ -44,7 +44,7 @@ function Block({ scene, block, darkInk, scale, onOpen }: { scene: SurahScene; bl
     return (
       <View>
         {isnad ? <Preserved passage={isnad} quran={quiet} selectable={false} style={style(SIZE.words, quiet, 'center')} /> : null}
-        <Preserved passage={words} quran={color} selectable={false} style={style(block.answer ? SIZE.answer : SIZE.hadith, color, 'center')} />
+        <Preserved passage={words} between={BETWEEN} quran={color} selectable={false} style={style(block.answer ? SIZE.answer : SIZE.hadith, color, 'center')} />
       </View>
     );
   }
