@@ -4,7 +4,7 @@ import { allPeople } from './peopleDirectory';
 const peopleJson = allPeople();
 import { pool } from './quiz/poolReader';
 import { tieItem } from './feedItems';
-import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, stepClause, tieGroups, tieName, tieOf, tieWord, type JoinStep } from './tarajimGraph';
+import { chainBetween, chainSentence, FAMILY_KINDS, genitive, groupName, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, stepClause, tieGroups, tieName, tieOf, tieWord, type JoinStep } from './tarajimGraph';
 
 const people = peopleJson as AppPerson[];
 const graph = peopleGraph(people);
@@ -164,6 +164,13 @@ describe('which way a tie is named (owner, 2026-12-05)', () => {
     expect(his.length).toBeGreaterThan(0);
     for (const tie of his) expect(tie.of).toBe('prophet-muhammad');
     expect(named.find((tie) => tie.who === 'hafsa-bint-umar' && tie.of === 'prophet-muhammad')?.word).toBe('زوجة');
+  });
+
+  it('heads a group that holds only the Prophet ﷺ with what the person is to him, never «زوجها» (owner, 2026-12-26)', () => {
+    const heading = (slug: string, kind: 'spouse' | 'cousin') =>
+      groupName(graph, tieGroups(graph, slug).find((group) => group.kind === kind)!.ties.filter((tie) => tie.to === 'prophet-muhammad').map((tie) => ({ from: slug, ...tie })));
+    expect(heading('aisha-bint-abi-bakr', 'spouse')).toBe('زوجة');
+    expect(heading('aqil-ibn-abi-talib', 'cousin')).toBe('ابن عم');
   });
 
   it('names a father and his daughter the same way in one drawing, from the child', () => {
