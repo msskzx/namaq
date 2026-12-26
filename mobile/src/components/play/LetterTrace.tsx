@@ -4,6 +4,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { cancelAnimation, Easing, interpolate, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
+import type { ClipId } from '@shared/play/clips';
 import { LETTER_SAYS, moved, shapeOf, touched, UNTRACED, type Letter } from '@shared/play/letters';
 import { useSceneSize } from '@/components/scenes/SceneFrame';
 import { buzz } from '@/lib/haptics';
@@ -20,7 +21,7 @@ const DOT_REACH = 72;
 const HEAD = 34;
 const SHOW_WAY = 2600;
 
-export default function LetterTrace({ letter, finished, say, done }: { letter: Letter; finished: boolean; say: (text: string) => void; done: () => void }) {
+export default function LetterTrace({ letter, finished, say, done }: { letter: Letter; finished: boolean; say: (clips: readonly ClipId[]) => void; done: () => void }) {
   const { width, height } = useSceneSize();
   const scale = Math.max(width / DRAWN.width, height / DRAWN.height);
   const left = (width - DRAWN.width * scale) / 2;

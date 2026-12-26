@@ -32,7 +32,7 @@ export default function HearGame() {
   const over = at === steps.length;
   const step = steps[Math.min(at, steps.length - 1)];
   const next = () => { setAt(now => now + 1); setTold(false); };
-  const name = () => say(step.thing.name, next, LOOK_ON);
+  const name = () => say(HEAR_SAYS.name(step.thing), next, LOOK_ON);
   const ask = () => {
     if (over) say(HEAR_SAYS.end);
     else if (told) name();

@@ -3,6 +3,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { clipsText } from '@shared/play/clips';
 import { afterHand, afterWait, DATES, LAST_STAGE, stageAt, STAGES, type StageId } from '@shared/play/plant';
 import { useSceneSize } from '@/components/scenes/SceneFrame';
 import { buzz } from '@/lib/haptics';
@@ -143,7 +144,7 @@ export default function PlantGame() {
     const now = [...picked, date];
     setPicked(now);
     if (now.length === DATES) handDone('pick');
-    else say('تَمْرَة');
+    else say(['date']);
   };
 
   const hole = useAnimatedStyle(() => ({ opacity: 1 - clamp((filled.get() - 0.5) * 2), transform: [{ scale: 0.3 + 0.8 * dug.get() }] }));
@@ -162,7 +163,7 @@ export default function PlantGame() {
   return (
     <View style={{ flex: 1, backgroundColor: PLAY_ART.ground }}>
       <GestureDetector gesture={finger}>
-        <View collapsable={false} style={StyleSheet.absoluteFill} accessible={byHand} accessibilityRole={byHand ? 'button' : undefined} accessibilityLabel={byHand ? says : undefined}
+        <View collapsable={false} style={StyleSheet.absoluteFill} accessible={byHand} accessibilityRole={byHand ? 'button' : undefined} accessibilityLabel={byHand ? clipsText(says) : undefined}
           accessibilityActions={byHand ? [{ name: 'activate' }] : []} onAccessibilityAction={finishByVoice}>
           <View style={{ position: 'absolute', left, top, width: DRAWN.width, height: DRAWN.height, transform: [{ scale }], transformOrigin: 'top left' }}>
             <Ground picture={GARDEN.dry} />

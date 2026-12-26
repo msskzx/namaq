@@ -1,17 +1,18 @@
 import { shuffle, type Random } from '../quiz/random';
+import type { ClipId } from './clips';
 import shapes from './letterShapes.json';
 
 export type LetterId = 'أ' | 'ب' | 'م' | 'ن' | 'ق' | 'ش';
-export type Letter = { id: LetterId; name: string; the: string; sound: string; word: string; ayah: string; likes?: LetterId };
+export type Letter = { id: LetterId; file: 'alif' | 'ba' | 'mim' | 'nun' | 'qaf' | 'shin'; name: string; the: string; sound: string; word: string; ayah: string; likes?: LetterId };
 export type LetterShape = { body: string; dots: { outline: string; x: number; y: number }[]; stroke: string; width: number; length: number; points: number[][] };
 
 export const LETTERS: readonly Letter[] = [
-  { id: 'أ', name: 'أَلِف', the: 'الأَلِف', sound: 'أَ', word: 'أَرْض', ayah: '36:33' },
-  { id: 'ب', name: 'بَاء', the: 'البَاء', sound: 'بَ', word: 'بَحْر', ayah: '55:24', likes: 'ن' },
-  { id: 'م', name: 'مِيم', the: 'المِيم', sound: 'مَ', word: 'مَطَر', ayah: '4:102' },
-  { id: 'ن', name: 'نُون', the: 'النُّون', sound: 'نَ', word: 'نَخْلَة', ayah: '19:23', likes: 'ب' },
-  { id: 'ق', name: 'قَاف', the: 'القَاف', sound: 'قَ', word: 'قَمَر', ayah: '36:40' },
-  { id: 'ش', name: 'شِين', the: 'الشِّين', sound: 'شَ', word: 'شَمْس', ayah: '36:40' },
+  { id: 'أ', file: 'alif', name: 'أَلِف', the: 'الأَلِف', sound: 'أَ', word: 'أَرْض', ayah: '36:33' },
+  { id: 'ب', file: 'ba', name: 'بَاء', the: 'البَاء', sound: 'بَ', word: 'بَحْر', ayah: '55:24', likes: 'ن' },
+  { id: 'م', file: 'mim', name: 'مِيم', the: 'المِيم', sound: 'مَ', word: 'مَطَر', ayah: '4:102' },
+  { id: 'ن', file: 'nun', name: 'نُون', the: 'النُّون', sound: 'نَ', word: 'نَخْلَة', ayah: '19:23', likes: 'ب' },
+  { id: 'ق', file: 'qaf', name: 'قَاف', the: 'القَاف', sound: 'قَ', word: 'قَمَر', ayah: '36:40' },
+  { id: 'ش', file: 'shin', name: 'شِين', the: 'الشِّين', sound: 'شَ', word: 'شَمْس', ayah: '36:40' },
 ];
 
 export const shapeOf = (id: LetterId) => (shapes as Record<LetterId, LetterShape>)[id];
@@ -54,11 +55,16 @@ export function moved(points: readonly number[][], trace: Trace, x: number, y: n
   return { at, owed: owed - (at - trace.at), x, y };
 }
 
-export const LETTER_SAYS = {
-  start: 'امْشِ بِإِصْبَعِكَ عَلَى الحَرْف',
-  rest: ({ id }: Letter) => id === 'أ' ? 'المِسِ الهَمْزَة' : shapeOf(id).dots.length === 1 && id !== 'ق' ? 'المِسِ النُّقْطَة' : 'المِسِ النُّقَط',
-  told: ({ name, sound, word }: Letter) => `${name}. ${sound}. ${word}`,
-  find: ({ the }: Letter) => `أَيْنَ ${the}؟`,
-  missed: (touched: Letter, asked: Letter) => `هَذِهِ ${touched.name}. أَيْنَ ${asked.the}؟`,
-  end: 'انْتَهَتِ اللُّعْبَة',
+const dotsClip = ({ id }: Letter): ClipId => {
+  if (id === 'أ') return 'touch-hamza';
+  return shapeOf(id).dots.length === 1 && id !== 'ق' ? 'touch-dot' : 'touch-dots';
 };
+
+export const LETTER_SAYS = {
+  start: ['follow-letter'],
+  rest: (letter: Letter): ClipId[] => [dotsClip(letter)],
+  told: ({ file }: Letter): ClipId[] => [`letter-${file}`],
+  find: ({ file }: Letter): ClipId[] => [`where-letter-${file}`],
+  missed: (touched: Letter, asked: Letter): ClipId[] => [`this-letter-${touched.file}`, `where-letter-${asked.file}`],
+  end: ['game-over'],
+} satisfies Record<string, ClipId[] | ((...letters: Letter[]) => ClipId[])>;
