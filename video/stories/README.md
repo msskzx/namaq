@@ -63,8 +63,9 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `sargh` | al-Bukhari 5729 | manhwa panels |
 | `haya` | Muslim 2401 | manhwa panels |
 | `tasbih` | al-Bukhari 3705 | manhwa panels, moving |
+| `fatiha` | al-Fatihah, whole | gouache, for the app only |
 
-`subh` (Surah al-Falaq, broad brush dabs) is a scene of the app only and has no video.
+`subh` (Surah al-Falaq) and `nas` (Surah al-Nas), both in broad brush dabs, are scenes of the app only and have no video.
 
 ## How a video is made
 
@@ -100,6 +101,8 @@ Four stories of the caliphs use the same look (owner, 2026-12-24). In the first 
 
 A page usually ends with an ayah number. One that does not is carried on by the next page, and `pages.mjs` writes at which word the ayah is cut (`until`, then `skip`).
 
+`fatiha` is a scene of a whole surah and has no video. Its pages also show hadith and the words of named scholars, so `shared/scenes/drawn/fatiha.json` holds them by hand as blocks, in the shape of `shared/scenes/drawn/surah.ts`. The hadith is read from the app's copy of the Sahih. `drawn.test.ts` finds the words of al-Sa'di and al-Itqan in the app's texts. The words of al-Tabari and Ibn Kathir have no copy in the app, so compare them with the linked page after any change. `fatiha/scene.sh` paints the valley in Python (numpy, scipy and Pillow) at the four lights of `lights.json`, and writes the app's three files, the places, and the sound times and veil colours in that JSON.
+
 A pack is files joined end to end (`pack.mjs`). The app reads one of them by its place (`readPacked` in `mobile/src/lib/pack.ts`), so it opens only what a page needs. With Reduce Motion on, the scene draws each page's finished picture and does not move.
 
 The app holds the sheets of the page being read and its two neighbours only, at most 51 MB by their pixel sizes. A layer that fills the canvas is packed at half size, and the rest at three quarters. A layer can ask for another size with `scale`, as `duha` does for its fine relief. So cut a sky to the canvas, and cut land that the next strip hides, both with `seenIn` (`pen.js`). A scene is 2 to 4 MB on disk with its sound.
@@ -132,6 +135,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - `farsh` doesn't show the sky growing at al-Dhariyat 47, because Ibn Qutaybah explains «لموسعون» as «قادرون». Its sweet dates and sour lemons at 49 come from his «وحلْوًا وحامضًا».
 - `mahd` shows only the ship for al-Zukhruf 12, since no animals are drawn.
 - `duha` takes the meaning of «ضَآلّٗا» from al-Raghib, who explains this very ayah, because Ibn Qutaybah has no entry for it. Its last page names both books.
+- `fatiha` keeps its land, mountains and road at one place and size on every page (owner, 2026-12-26), and long words go on to another page. The road appears at «ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ» and passes out of sight with no light at its end, because al-Sa'di says that it leads to Allah and to His Paradise, and neither is drawn. The valley is green, so that nobody takes it for the land of the Last Day behind «مَٰلِكِ يَوۡمِ ٱلدِّينِ».
 - `subh` keeps one mountain pass at one size on every page, and only its light changes. Its first word is «الصبح», as Ibn Qutaybah explains «الفلق». Nothing is drawn for the knots or the envier: those pages stay in the dark of the night. The moon stands only over the hadith that names it.
 - `nas` draws wooded hills at night with the small lights of far-off homes, for «الناس». The homes are all alike and none is near, so no single thing takes the eye from the words. The view moves along the same land from page to page. Nothing is drawn for the whisperer.
 - No people, no animals, no picture of the unseen, and the Prophet ﷺ is never drawn.
