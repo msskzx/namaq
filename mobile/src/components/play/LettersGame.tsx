@@ -16,7 +16,7 @@ import { DRAWN, LETTER_PICTURE } from './pictures';
 import Rain from './Rain';
 
 const LOOK_ON = 1800;
-const RAIN_FROM = 292;
+const RAIN_FROM = 264;
 const LETTER_TALL = 400;
 const ROOM = 48;
 
