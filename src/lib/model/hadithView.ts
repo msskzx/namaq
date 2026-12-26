@@ -91,6 +91,7 @@ function sceneLines(
   const lines: SceneLine[] = [];
   let cursor = from;
   scene.turns.forEach((turn, i) => {
+    if (turn.mixed) return;
     const { start, end } = spans[i];
     let before = body.slice(cursor, start);
     const lead = before.match(LEAD);

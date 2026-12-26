@@ -114,6 +114,7 @@ export const TurnSchema = z.strictObject({
   speaker: z.string().optional(),
   derivedBy: z.string().optional(),
   addressee: z.string().optional(),
+  mixed: z.literal(true).optional(),
   spans: ids,
 });
 

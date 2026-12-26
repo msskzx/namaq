@@ -395,6 +395,22 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     }
   });
 
+  it("puts no narrator's doubt or explanation in a speaker's bubble: that saying is drawn as text (owner, 2026-12-26)", () => {
+    const NARRATOR = /(?<![ء-ي])(أو (قال|قالت|كما قال)(?![ء-ي])|ثم قال:|الشاك|[يت]عني|وذكر من)|[(-]\s*يريد/;
+    const told = [
+      ...bookDirectory().units.flatMap(unit => unit.reports.map(report => ({ name: unit.id, scene: sceneText({ unit, report }) }))),
+      ...(stories as unknown as AppStory[]).flatMap(story => story.reports.filter(drawnReport).map(report => ({ name: story.slug, scene: sceneText(report) }))),
+    ];
+    const said = told.flatMap(({ name, scene }) => scene.blocks.filter(block => block.kind === 'turn').map(block => `${name}: ${bookText(block.text.text).replace(/[\u064b-\u0652\u0670]/g, '')}`));
+    expect(said.length).toBeGreaterThan(0);
+    expect(said.filter(text => NARRATOR.test(text))).toEqual([]);
+    const cutInTwo = told.flatMap(({ name, scene: { lines } }) => lines.flatMap((line, i) => {
+      const before = lines[i - 1];
+      return line.kind === 'turn' && !line.lead && before?.kind === 'narration' && !before.text.trim().endsWith(':') ? [`${name}: ${line.text}`] : [];
+    }));
+    expect(cutInTwo).toEqual([]);
+  });
+
   it("draws a battle's moment from al-Dhahabi as he wrote it: the Prophet's ﷺ saying set apart drops only its quote marks, the marks after them drawn after it as printed", () => {
     const told = (moments as unknown as AppMomentBattle[]).flatMap(battle => battle.moments);
     expect(told.length).toBeGreaterThan(0);

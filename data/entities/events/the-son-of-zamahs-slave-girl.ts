@@ -47,7 +47,7 @@ const theSonOfZamahsSlaveGirl = {
           people: ['prophet-muhammad', 'sawdah-bint-zamah'],
           turns: [
             { text: sahih('bukhari', 4303, 806, 920) },
-            { text: sahih('bukhari', 4303, 921, 1039), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('bukhari', 4303, 921, 945) },
+            { text: sahih('bukhari', 4303, 921, 1039) },
             { text: sahih('bukhari', 4303, 1040, 1095), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('bukhari', 4303, 1040, 1064) },
             { text: sahih('bukhari', 4303, 1096, 1149) },
             { text: sahih('bukhari', 4303, 1150, 1259), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('bukhari', 4303, 1150, 1212) },

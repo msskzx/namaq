@@ -23,9 +23,9 @@ const theSevenOfTheAnsarAtUhud = {
         { title: "«من يردهم عنا وله الجنة»", text: sahih('muslim', 1789, 132, 573), people: ['prophet-muhammad'],
           turns: [
             { text: sahih('muslim', 1789, 132, 247) },
-            { text: sahih('muslim', 1789, 248, 333), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('muslim', 1789, 248, 253), witness: { source: "kawkab-wahhaj", volume: 19, volumeLabel: "19", page: 308, quote: "(قال) رسول الله ﷺ: (من يردهم)", url: "https://shamela.ws/book/18268/7983" } },
+            { text: sahih('muslim', 1789, 248, 333) },
             { text: sahih('muslim', 1789, 334, 421) },
-            { text: sahih('muslim', 1789, 422, 509), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('muslim', 1789, 422, 429), witness: { source: "kawkab-wahhaj", volume: 19, volumeLabel: "19", page: 309, quote: "(فقال) رسول الله ﷺ: (من يردهم عنا", url: "https://shamela.ws/book/18268/7984" } },
+            { text: sahih('muslim', 1789, 422, 509) },
             { text: sahih('muslim', 1789, 510, 573) },
           ] },
         { title: "«ما أنصفنا أصحابنا»", text: sahih('muslim', 1789, 574, 685), people: ['prophet-muhammad'],

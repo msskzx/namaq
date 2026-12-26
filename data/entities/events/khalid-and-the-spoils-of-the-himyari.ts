@@ -32,7 +32,7 @@ const khalidAndTheSpoilsOfTheHimyari = {
           turns: [
             { text: sahih('muslim', 1753, 550, 595) },
             { text: sahih('muslim', 1753, 596, 671), speaker: { person: "awf-ibn-malik-al-ashjai", name: "عوف" }, lead: sahih('muslim', 1753, 596, 608), witness: { source: "kawkab-wahhaj", volume: 19, volumeLabel: "19", page: 150, quote: "(ثم قال) عوف لخالد: هل أنجزت", url: "https://shamela.ws/book/18268/7825" } },
-            { text: sahih('muslim', 1753, 672, 1055), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('muslim', 1753, 672, 723) },
+            { text: sahih('muslim', 1753, 672, 1055) },
           ] },
       ],
     },

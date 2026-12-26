@@ -380,6 +380,7 @@
               "id": "o1",
               "ordinal": 1,
               "speaker": "m_yahya",
+              "mixed": true,
               "spans": [
                 "sp_o1a",
                 "sp_o1b"

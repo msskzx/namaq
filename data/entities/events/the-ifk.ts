@@ -160,7 +160,7 @@ const theIfk = {
           ] },
         { title: "«أحمي سمعي وبصري»", text: sahih('bukhari', 4141, 11495, 11924), people: ['prophet-muhammad', 'zaynab-bint-jahsh', 'aisha-bint-abi-bakr'],
           turns: [
-            { text: sahih('bukhari', 4141, 11495, 11634), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('bukhari', 4141, 11495, 11601) },
+            { text: sahih('bukhari', 4141, 11495, 11634) },
             { text: sahih('bukhari', 4141, 11635, 11924) },
           ] },
         { title: "«ما كشفت من كنف أنثى قط»", text: sahih('bukhari', 4141, 11925, 12251), people: ['aisha-bint-abi-bakr', 'safwan-ibn-al-muattal'],

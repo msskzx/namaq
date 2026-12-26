@@ -44,26 +44,16 @@ const theShroudOfMusabIbnUmayr = {
           title: "«لم يأكل من أجره شيئا»",
           text: sahih('bukhari', 4047, 128, 287),
           people: ['khabbab-ibn-al-aratt', 'prophet-muhammad'],
-          turns: [
-            { text: sahih('bukhari', 4047, 128, 287) },
-          ],
         },
         {
           title: "«غطوا بها رأسه»",
           text: sahih('bukhari', 4047, 288, 631),
           people: ['musab-ibn-umayr', 'prophet-muhammad'],
-          turns: [
-            { text: sahih('bukhari', 4047, 288, 487) },
-            { text: sahih('bukhari', 4047, 488, 631), speaker: { person: "prophet-muhammad", name: "النبي ﷺ" }, lead: sahih('bukhari', 4047, 488, 515) },
-          ],
         },
         {
           title: "«ومنا من أينعت له ثمرته»",
           text: sahih('bukhari', 4047, 632, 699),
           people: ['khabbab-ibn-al-aratt'],
-          turns: [
-            { text: sahih('bukhari', 4047, 632, 699) },
-          ],
         },
       ],
     },
@@ -75,26 +65,16 @@ const theShroudOfMusabIbnUmayr = {
           title: "«لم يأكل من أجره شيئا»",
           text: sahih('bukhari', 4082, 128, 293),
           people: ['khabbab-ibn-al-aratt', 'prophet-muhammad'],
-          turns: [
-            { text: sahih('bukhari', 4082, 128, 293) },
-          ],
         },
         {
           title: "«غطوا بها رأسه»",
           text: sahih('bukhari', 4082, 294, 644),
           people: ['musab-ibn-umayr', 'prophet-muhammad'],
-          turns: [
-            { text: sahih('bukhari', 4082, 294, 496) },
-            { text: sahih('bukhari', 4082, 497, 644), speaker: { person: "prophet-muhammad", name: "النبي ﷺ" }, lead: sahih('bukhari', 4082, 497, 524) },
-          ],
         },
         {
           title: "«ومنا من أينعت له ثمرته»",
           text: sahih('bukhari', 4082, 645, 706),
           people: ['khabbab-ibn-al-aratt'],
-          turns: [
-            { text: sahih('bukhari', 4082, 645, 706) },
-          ],
         },
       ],
     },

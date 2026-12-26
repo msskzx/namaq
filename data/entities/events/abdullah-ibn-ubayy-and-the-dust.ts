@@ -43,7 +43,7 @@ const abdullahIbnUbayyAndTheDust = {
           ] },
         { title: "«اعف عنه يا رسول الله واصفح»", text: sahih('muslim', 1798, 1425, 1938), people: ['prophet-muhammad', 'saad-ibn-ubadah', 'abdullah-ibn-ubayy'],
           turns: [
-            { text: sahih('muslim', 1798, 1425, 1619), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('muslim', 1798, 1425, 1499), witness: { source: "kawkab-wahhaj", volume: 19, volumeLabel: "19", page: 335, quote: "(حتى دخل على سعد بن عبادة فقال) رسول الله ﷺ لسعد: (أي سعد)", url: "https://shamela.ws/book/18268/8010" } },
+            { text: sahih('muslim', 1798, 1425, 1619) },
             { text: sahih('muslim', 1798, 1620, 1914), speaker: { person: "saad-ibn-ubadah", name: "سعد" }, lead: sahih('muslim', 1798, 1620, 1626), witness: { source: "kawkab-wahhaj", volume: 19, volumeLabel: "19", page: 335, quote: "(قال) سعد لرسول الله ﷺ (اعف عنه)", url: "https://shamela.ws/book/18268/8010" } },
             { text: sahih('muslim', 1798, 1915, 1938) },
           ] },
