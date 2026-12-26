@@ -8,7 +8,8 @@ import { UMAR_KEY } from '@shared/scenes/umar';
 import { ayahOf } from './branches';
 import { drawnText } from './drawnText';
 import { allScenes } from './links';
-import { heldSections, noteSceneOpened, shownScenes, unopenedFirst } from './scenes';
+import { isTold, shownProphets } from './prophets';
+import { heldSections, noteSceneOpened, shownItems, shownScenes, unopenedFirst } from './scenes';
 import { openedScenes } from './settings';
 
 describe('the search and filter of «المشاهد»', () => {
@@ -59,5 +60,15 @@ describe('the search and filter of «المشاهد»', () => {
     expect(shownScenes('عمر بن الخطاب', 'people')).toEqual([UMAR_KEY]);
     expect(shownScenes('عمر', 'quran')).toEqual([]);
     expect(shownScenes('بحر لجي', 'quran')).toEqual([DARK_SEA_KEY]);
+  });
+
+  it('tells every prophet\'s story once among the scenes, and alone in order under its own section', () => {
+    const stories = shownProphets.filter(isTold).map(({ slug }) => ({ prophet: slug }));
+    const all = shownItems('');
+    expect(all.filter(item => 'prophet' in item)).toEqual(stories);
+    expect(all.flatMap(item => ('scene' in item ? [item.scene] : []))).toEqual(shownScenes(''));
+    expect(shownItems('', 'prophets')).toEqual(stories);
+    expect(shownItems('', 'hadith')).toEqual(shownScenes('', 'hadith').map(scene => ({ scene })));
+    expect(shownItems('يونس عليه السلام', 'prophets')).toContainEqual({ prophet: 'yunus' });
   });
 });

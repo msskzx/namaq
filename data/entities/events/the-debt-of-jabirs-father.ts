@@ -9,7 +9,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const theDebtOfJabirsFather = {
   kind: 'EVENT',
   slug: 'the-debt-of-jabirs-father',
-  name: "دين أبي جابر",
+  name: "دَيْن أبي جابر",
   nameTransliterated: "The debt of Jabir's father",
   type: 'OTHER',
   fields: {},

@@ -10,7 +10,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const hamzahAndAlisTwoCamels = {
   kind: 'EVENT',
   slug: 'hamzah-and-alis-two-camels',
-  name: "شارفا علي",
+  name: "شارِفا عليّ",
   nameTransliterated: "Ali's two old she-camels",
   type: 'OTHER',
   fields: {},

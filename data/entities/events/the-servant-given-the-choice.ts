@@ -10,7 +10,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const theServantGivenTheChoice = {
   kind: 'EVENT',
   slug: 'the-servant-given-the-choice',
-  name: "عبد خيره الله",
+  name: "عبدٌ خَيَّرَه الله",
   nameTransliterated: "The servant whom Allah gave the choice",
   type: 'OTHER',
   fields: {},
@@ -21,7 +21,7 @@ const theServantGivenTheChoice = {
       isnad: sahih('bukhari', 3904, 0, 212),
       source: { slug: 'sahih-al-bukhari', hadith: 3904, url: 'https://sunnah.com/bukhari:3904' },
       moments: [
-        { title: "«عبد خيره الله»", text: sahih('bukhari', 3904, 213, 405), people: ['prophet-muhammad'] },
+        { title: "«عبدٌ خَيَّرَه الله»", text: sahih('bukhari', 3904, 213, 405), people: ['prophet-muhammad'] },
         { title: "«فديناك بآبائنا وأمهاتنا»", text: sahih('bukhari', 3904, 406, 726), people: ['abu-bakr-as-siddiq', 'abu-said-al-khudri'] },
         { title: "كان أبو بكر أعلمنا به", text: sahih('bukhari', 3904, 727, 813), people: ['prophet-muhammad', 'abu-bakr-as-siddiq', 'abu-said-al-khudri'] },
         { title: "«إلا خوخة أبي بكر»", text: sahih('bukhari', 3904, 814, 1089), people: ['prophet-muhammad', 'abu-bakr-as-siddiq'] },

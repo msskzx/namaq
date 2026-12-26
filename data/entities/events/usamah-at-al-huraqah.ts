@@ -10,7 +10,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const usamahAtAlHuraqah = {
   kind: 'EVENT',
   slug: 'usamah-at-al-huraqah',
-  name: "أسامة يوم الحرقة",
+  name: "أسامة يوم الحُرَقة",
   nameTransliterated: "Usamah at al-Huraqah",
   type: 'OTHER',
   fields: {},
