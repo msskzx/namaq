@@ -5,7 +5,7 @@ import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useAnimatedReaction, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { reportError } from '@shared/errors';
-import { reciting, setAmbientAudioMode } from '../listen';
+import { onReciting, reciting, setAmbientAudioMode } from '../listen';
 import { useLatest } from './useLatest';
 
 const TICK = 50;
@@ -36,6 +36,7 @@ export function useAmbience(source: number, level: SharedValue<number>, { on, hu
     let active = AppState.currentState === 'active';
     const hush = () => { volume = 0; if (player) { player.volume = 0; player.pause(); } };
     const state = AppState.addEventListener('change', next => { active = next === 'active'; if (!active) hush(); });
+    const unhear = onReciting(hush);
     const timer = setInterval(() => {
       if (!player || !active) return;
       const target = reciting() ? 0 : wanted.current * heard.current;
@@ -45,6 +46,6 @@ export function useAmbience(source: number, level: SharedValue<number>, { on, hu
       if (volume > 0 && !player.playing) { setAmbientAudioMode(); player.play(); }
       if (volume === 0 && player.playing) player.pause();
     }, TICK);
-    return () => { clearInterval(timer); state.remove(); hush(); player?.remove(); player = null; };
+    return () => { clearInterval(timer); state.remove(); unhear(); hush(); player?.remove(); player = null; };
   }, [source, loudest, wanted, focused]);
 }

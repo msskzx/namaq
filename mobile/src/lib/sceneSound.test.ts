@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { SceneSound } from './sceneSound';
 
-const phone = { recitation: false, ambient: 0, players: 0 };
+const phone = { recitation: false, ambient: 0, players: 0, hush: () => {} };
 const player = { volume: 0, playing: false, currentTime: 0, play() { this.playing = true; }, pause() { this.playing = false; }, async seekTo(at: number) { this.currentTime = at; }, remove() { phone.players--; } };
 vi.mock('expo-audio', () => ({ createAudioPlayer: () => { phone.players++; return player; } }));
-vi.mock('./listen', () => ({ reciting: () => phone.recitation, setAmbientAudioMode: () => { phone.ambient++; } }));
+vi.mock('./listen', () => ({ reciting: () => phone.recitation, onReciting: (hush: () => void) => { phone.hush = hush; return () => {}; }, setAmbientAudioMode: () => { phone.ambient++; } }));
 
 const parts = [{ start: 2, stop: 10 }, { start: 11, stop: 20 }];
 let sound: SceneSound;
@@ -57,6 +57,15 @@ test('leaving the scene stops the sound at once', async () => {
   await run(3);
   sound.pause();
   expect(player.playing).toBe(false);
+});
+
+test('the sound is off the moment an ayah starts, with no fade under its first word', async () => {
+  sound.show(0);
+  await run(3);
+  phone.recitation = true;
+  phone.hush();
+  expect(player.playing).toBe(false);
+  await run(3, () => expect(player.playing).toBe(false));
 });
 
 test('leaving the scene lets its player go, and coming back plays again', async () => {

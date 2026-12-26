@@ -1,6 +1,6 @@
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { reportError } from '@shared/errors';
-import { reciting, setAmbientAudioMode } from './listen';
+import { onReciting, reciting, setAmbientAudioMode } from './listen';
 
 const TICK = 100;
 const FADE = 0.12;
@@ -27,6 +27,7 @@ export class SceneSound {
   private failed = false;
   private seeking = false;
   private open = false;
+  private unhear = () => {};
   private loud = false;
   private volume = 0;
 
@@ -38,6 +39,7 @@ export class SceneSound {
     if (!this.open) {
       this.open = true;
       this.player = loadSound(this.source);
+      this.unhear = onReciting(() => this.hush());
     }
     this.timer ??= setInterval(() => this.tick(), TICK);
   }
@@ -48,6 +50,10 @@ export class SceneSound {
 
   pause() {
     this.stopTimer();
+    this.hush();
+  }
+
+  private hush() {
     this.volume = 0;
     if (!this.player) return;
     this.player.volume = 0;
@@ -56,6 +62,7 @@ export class SceneSound {
 
   release() {
     this.pause();
+    this.unhear();
     this.player?.remove();
     this.player = null;
     this.open = false;

@@ -49,6 +49,8 @@ export function reciting() {
   return state?.playing === true;
 }
 
+export const onReciting = (hush: () => void) => subscribe(() => { if (reciting()) hush(); });
+
 export function setAppAudioMode() {
   Promise.resolve(setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix', allowsRecording: false })).catch(error => reportError('listen: audio mode', error));
 }
@@ -113,6 +115,7 @@ function onStatus(status: AudioStatus) {
 
 function go(step: Step, playing = true, tries = 0) {
   if (!state) return;
+  if (playing && !state.playing) emit({ ...state, playing, loading: true, failed: false });
   if (quietTimer) { clearTimeout(quietTimer); quietTimer = null; }
   clearLoad();
   clearRetry();
@@ -133,7 +136,7 @@ export function listen(from: string, to?: string) {
   const range = { from, to: to ?? surahEnd(from, ayahCounts) };
   const keys = ayatOf(range, ayahCounts);
   if (!keys.length) return;
-  state = { range, keys, step: FIRST, key: keys[0], playing: true, quiet: false, reciter: readReciter(), loading: true, failed: false };
+  emit({ range, keys, step: FIRST, key: keys[0], playing: true, quiet: false, reciter: readReciter(), loading: true, failed: false });
   go(FIRST);
 }
 
@@ -151,8 +154,9 @@ export function togglePlaying() {
   } else if (state.failed || !current?.heard) {
     go(state.step);
   } else {
-    player.play();
     emit({ ...state, playing: true });
+    setAppAudioMode();
+    player.play();
   }
 }
 
