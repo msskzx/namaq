@@ -38,14 +38,14 @@ export function meaningSources(meanings: PlacedMeaning[]): QuizSource[] {
   ];
 }
 
-export default function SceneMeanings({ meanings, darkInk, onOpen }: { meanings: PlacedMeaning[]; darkInk: boolean; onOpen: (at: AyahSheetOpen) => void }) {
+export default function SceneMeanings({ meanings, darkInk, scale = 1, onOpen }: { meanings: PlacedMeaning[]; darkInk: boolean; scale?: number; onOpen: (at: AyahSheetOpen) => void }) {
   const screen = usePageWidth();
   const wordSize = useWordSize();
   const [measured, setMeasured] = useState(0);
   const ink = darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark;
   const quiet = quietInk(darkInk);
   if (!meanings.length) return null;
-  const size = besideAyah(measured || screen - CARD_MARGINS);
+  const size = besideAyah(measured || screen - CARD_MARGINS) * scale;
   return (
     <View onLayout={event => setMeasured(event.nativeEvent.layout.width)}>
       <View style={{ width: 44, height: 1, alignSelf: 'center', marginBottom: 8, backgroundColor: quiet, opacity: 0.6 }} />
