@@ -2980,7 +2980,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 179,
+  "line": 174,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2999,7 +2999,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 320,
+  "line": 315,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -3019,7 +3019,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 345,
+  "line": 340,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -3039,7 +3039,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 384,
+  "line": 379,
   "owner": "PersonPage",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3058,7 +3058,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 385,
+  "line": 380,
   "owner": "PersonPage",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -3077,7 +3077,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 386,
+  "line": 381,
   "owner": "PersonPage",
   "key": "openAyat",
   "label": null,
@@ -3096,7 +3096,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 425,
+  "line": 420,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3115,7 +3115,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 440,
+  "line": 435,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3134,7 +3134,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 495,
+  "line": 490,
   "owner": "Places",
   "key": "open",
   "label": null,
@@ -3153,7 +3153,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 495,
+  "line": 490,
   "owner": "Places",
   "key": "open",
   "label": null,
@@ -3172,7 +3172,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 501,
+  "line": 496,
   "owner": "Places",
   "key": "onPress",
   "label": "‹› (على خلاف)",
@@ -3191,7 +3191,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 503,
+  "line": 498,
   "owner": "Places",
   "key": "onPress",
   "label": null,
