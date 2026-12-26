@@ -18,7 +18,8 @@ import { reportSource, StoryLinkRow, witnessSources } from '@/components/stories
 import { rangeName, reportHadith } from '@shared/stories/story';
 import { placeOf, type SahihHadith, type SahihIndex } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
-import { PROPHETS, storyName } from '@shared/quran/prophets';
+import { PROPHETS } from '@shared/quran/prophets';
+import { storyName } from '@/lib/prophets';
 import { toldInHadith } from '@shared/quran/prophets/told';
 import Parted from '@/ui/Parted';
 import PageHead from '@/ui/PageHead';

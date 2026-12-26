@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { pageName, storyName } from '@shared/quran/prophets';
+import { pageName } from '@shared/quran/prophets';
 import { toldPage } from '@shared/quran/prophets/told';
 import { surahName } from '@shared/quran/surahNames';
 import { storyItem } from '@shared/feedItems';
@@ -12,6 +12,7 @@ import { CopyPlace } from '@/components/quran/text/CopyAyat';
 import PictureName from '@/components/scenes/PictureName';
 import { useSceneHeight } from '@/components/scenes/sceneHeight';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
+import { storyName } from '@/lib/prophets';
 import { openProphetScene } from '@/lib/ways';
 import Card from '@/ui/Card';
 import CardShare from '@/ui/CardShare';

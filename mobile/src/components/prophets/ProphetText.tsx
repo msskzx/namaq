@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { ScrollView } from 'react-native';
-import { storyName, type Prophet } from '@shared/quran/prophets';
+import type { Prophet } from '@shared/quran/prophets';
+import { storyName } from '@/lib/prophets';
 import { sceneName, type ToldScene, type ToldStory } from '@shared/quran/prophets/told';
 import PageTitle from '@/ui/PageTitle';
 import { useTopBarSpace } from '@/ui/TopBar';

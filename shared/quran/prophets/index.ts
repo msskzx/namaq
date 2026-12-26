@@ -35,8 +35,6 @@ export const pageName = (prophet: Prophet) => {
   return names.length > 1 ? `${names.join(' و')} عليهما السلام` : prophetName(prophet);
 };
 
-export const storyName = (prophet: Prophet) => `قصة ${pageName({ ...prophet, name: prophet.of ?? prophet.name }).replace(' السلام', '\u00a0السلام')}`;
-
 export const findProphet = (slug: string) => PROPHETS.find(p => p.slug === slug);
 
 export const storyTitle = (prophet: Prophet) => prophet.title ?? `قصة ${prophet.of ?? prophet.name} عليه السلام في القرآن`;

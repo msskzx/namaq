@@ -169,7 +169,7 @@ import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran
 import { momentItem, nameItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
 import { toldPage, toldSlugs } from '@shared/quran/prophets/told';
-import { pageName as prophetPageName, storyName } from '@shared/quran/prophets';
+import { prophetLabel, storyName } from '@/lib/prophets';
 import { coverScene } from './prophets/pictures';
 import { check, DEFAULT_LIST, DEFAULT_SOLO, isCompare, isTree, pick, questionState, reveal, startSolo, typeAnswer, type SoloQuestion, type SoloRun } from '@/lib/quiz';
 import { readAyah } from '@/lib/openReader';
@@ -1119,7 +1119,7 @@ const StoryPost = memo(function StoryPost({ slug, palette: base }: { slug: strin
   const width = usePageWidth();
   const told = toldPage(slug);
   if (!told) return null;
-  const name = prophetPageName(told.prophet);
+  const name = prophetLabel(told.prophet);
   const scene = coverScene(slug, told.story.scenes);
   const open = () => openProphetStory(slug);
   const head = <PostHead Icon={FEATURE_ICON.prophets} over title="من قصص الأنبياء" sub={name} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />;
