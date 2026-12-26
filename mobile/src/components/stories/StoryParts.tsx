@@ -90,9 +90,10 @@ export function StoryShare({ story, report, palette }: { story: AppStory; report
   );
 }
 
-export function StoryLinkRow({ story, palette, first = false }: { story: AppStory; palette: Palette;
-  first?: boolean }) {
-  const line = [whenName(story), story.reports[0]?.cite].filter(Boolean).join(' · ');
+export function StoryLinkRow({ story, palette, first = false, cited = true }: { story: AppStory; palette: Palette;
+  first?: boolean;
+  cited?: boolean }) {
+  const line = [whenName(story), cited && story.reports[0]?.cite].filter(Boolean).join(' · ');
   const linked = useLinked();
   if (!linked) return (
     <View style={{ gap: 2, paddingVertical: 8, ...(first ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}70` }) }}>

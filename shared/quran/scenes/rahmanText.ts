@@ -3,8 +3,6 @@ import { passage, type Passage } from '../../bookText';
 import { tafsirSadiOf } from '../tafsirSadiData';
 import { kirmaniOn, nameRuns, SADI_OPENING, sadiOpening } from './rahman';
 
-const TEASER = { from: 'افتتحها', to: 'سعة رحمته' };
-
 export const rahmanMarks = (lit?: string) => (text: string) =>
   nameRuns(text, lit).map(run => ({ text: run.text, ...(run.name ? { mark: 'name' } : run.lit ? { mark: 'lit' } : {}) }));
 
@@ -34,16 +32,6 @@ export const sadiOpeningQuote = (): string | null => {
   const found = tafsirSadiOf(SADI_OPENING.key);
   return found ? sadiOpening(found.text) : null;
 };
-
-export function rahmanTeaserWords(): { words: Passage; page: number } | null {
-  const found = tafsirSadiOf(SADI_OPENING.key);
-  if (!found) return null;
-  const opening = sadiOpening(found.text);
-  const from = opening.indexOf(TEASER.from);
-  const to = opening.indexOf(TEASER.to);
-  if (from < 0 || to < 0) throw new Error('al-Sa\'di\'s line under the cover is not in his passage');
-  return { words: passage('sadi', found.pages[0], opening.slice(from, to + TEASER.to.length), true), page: found.pages[0] };
-}
 
 export const kirmaniLines = (key: string): Passage[] => {
   const { quote, locator } = kirmaniOn(key);

@@ -132,8 +132,8 @@ test.describe('the page look', () => {
       .map(node => { const { x, y, width, height } = node.getBoundingClientRect(); return [node.textContent, ...[x, y, width, height].map(Math.round)].join(' '); }), QURAN_FONT);
     const pick = async (name: string) => {
       await page.getByRole('button', { name: 'إعدادات المصحف' }).click();
-      await page.getByRole('dialog').getByText('شكل الصفحة', { exact: true }).click();
-      await page.getByRole('radiogroup', { name: 'شكل الصفحة' }).getByRole('radio', { name }).click();
+      await page.getByRole('dialog').getByText('المظهر', { exact: true }).click();
+      await page.getByRole('radiogroup', { name: 'شكل صفحة المصحف' }).getByRole('radio', { name }).click();
       await tapOutside(page);
       await expect(page.getByRole('dialog')).toHaveCount(0);
     };
@@ -150,7 +150,7 @@ test.describe('the page look', () => {
 test('the tajweed switch colours the page under it, and starts off', async ({ page }) => {
   await open(page, '/read');
   await page.getByText(IHDINA, { exact: true }).first().click();
-  const madd = page.getByText('\u0627\u0653', { exact: true });
+  const madd = page.getByText('\u0627\u0653', { exact: true }).and(page.locator(':not([role="dialog"] *)'));
   await page.getByRole('button', { name: 'إعدادات المصحف' }).click();
   await page.getByRole('dialog').getByText('ألوان التجويد', { exact: true }).click();
   await expect(madd).toHaveCount(0);
@@ -540,6 +540,18 @@ test('«انسخ» copies the whole ayah with its place, even with a word lit', 
   await pressWord(page, HAMD);
   await page.getByRole('button', { name: 'انسخ الآية', exact: true }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(`«${HAMD} ${LILLAH} ${RABB} ${ALAMIN}»\n${S(1)} ٢`);
+});
+
+test('the first tap on an ayah shows a hand holding it, and holding the ayah puts the hand away for good', async ({ page }) => {
+  await open(page, '/read');
+  const word = page.getByText(HAMD, { exact: true }).first();
+  const hand = page.getByLabel('أطِل الضغط على الآية لتظهر أزرارها.');
+  await expect(word).toBeVisible();
+  await word.click();
+  await expect(hand).toBeVisible();
+  await longPress(page, word);
+  await expect.poll(() => stored(page, 'hints-seen')).toContain('hold');
+  await expect(hand).toHaveCount(0);
 });
 
 test('dragging after a long press selects several words, and «نسيت» marks each one', async ({ page }) => {

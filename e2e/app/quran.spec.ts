@@ -67,15 +67,16 @@ test('the surah order narrows to a juz and cites its books', async ({ page }) =>
   await expect(page.getByRole('button', { name: /^المصدر: البقاعي، نظم الدرر/ }).first()).toBeVisible();
 });
 
-// The list (owner, 2026-11-24): a tall cover from the scene itself, and under it the ayah's opening and one scholar's line with its book.
+// The list (owner, 2026-12-26, replacing 2026-11-24): a tall cover with the scene's name on it and only its buttons and books under it;
+// the ayah and what the scholars said are read inside the scene.
 // The scene (owner, 2026-12-11): a scroll down through one stop per part of the ayah; each saying alone with «who · book page»
 // under it, never «قال فلان» over it, and never «قيل»; no «شغّل» and no «ما هذه الظلمات؟» heading.
-test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it opens full screen and scrolls down an-Nur 40, each saying with who said it under it', async ({ page }) => {
+test('«مشاهد» lists the sea scene with its name and its book alone; it opens full screen and scrolls down an-Nur 40, each saying with who said it under it', async ({ page }) => {
   // The scene walks every stop of the ayah, as the «الرحمن» test below walks its scene, so it gets the same budget.
   test.setTimeout(90_000);
   await open(page, '/scenes');
-  await expect(page.getByText('«وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ»')).toBeVisible();
   await expect(page.getByText(/^جامع البيان · الطبري/).first()).toBeVisible();
+  await expect(page.getByText('«وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ»')).toHaveCount(0);
   await page.getByRole('link', { name: `افتح مشهد ${darkSeaTitle(S(Number(DARK_SEA_KEY.split(':')[0])))}` }).click();
   await expect(page).toHaveURL(/\/scene/);
   await expect(page.getByRole('button', { name: /^استمع إلى/ })).toBeVisible();

@@ -1,6 +1,6 @@
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/Text';
-import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Paintbrush, Play, ShieldCheck, Timer, Vibrate, Volume2 } from 'lucide-react-native';
+import { ArrowLeftRight, BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Paintbrush, Play, Pointer, ShieldCheck, Timer, Vibrate, Volume2 } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
 import Logo from '@/ui/Logo';
 import ThemeTiles, { LookPreview, MUSHAF_LOOK_NAMES, MarkTiles, MushafLookTiles } from './ThemeTiles';
@@ -9,13 +9,19 @@ import SettingRow from '@/ui/SettingRow';
 import { THEME_TILES, currentTile } from '@shared/cardTint';
 import { MARK_MODE_NAMES } from '@shared/quran/wordMatch';
 import { interestsAsked } from '@shared/interests';
+import MoveList from './MoveList';
+import { AROUND_NAMES, AroundTiles, BESIDE_NAMES, BesideTiles } from './ViewTiles';
+import { MiniQuran } from './quran/text/AyahFlow';
+import TajweedLetters from './quran/text/TajweedLetters';
+import { ayahMushafWords } from '@/lib/mushaf';
+import { surahName } from '@shared/quran/surahNames';
+import { num } from '@shared/quran/arabicNumber';
 import { GestureSettings } from './ReaderSheets';
-import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafLook, mushafSpread, penRule, quizSounds, tajweedColours, themeChoice } from '@/lib/settings';
+import { replayHints } from '@/lib/moveHints';
+import { around, besideLayout, cardTints, haptics, markMode, mushafLook, mushafSpread, penRule, quizSounds, tajweedColours, themeChoice } from '@/lib/settings';
 import Toggle from '@/ui/Toggle';
-import Button, { Row } from '@/ui/Button';
 import ColourKey from '@/ui/ColourKey';
 import { TAJWEED_RULES } from '@shared/quran/tajweed';
-import { FEATURE_ICON } from './featureIcons';
 import { isTablet } from '@/ui/column';
 import { MemorizedSetting } from './Memorized';
 import { InterestsSetting } from './Interests';
@@ -28,36 +34,37 @@ export function MushafSettings({ palette }: { palette: Palette }) {
   const [theme] = themeChoice.use();
   const [tints] = cardTints.use();
   const [marks] = markMode.use();
-  const [spread] = mushafSpread.use();
+  const [surround] = around.use();
   const [beside] = besideLayout.use();
   const [pen] = penRule.use();
   const [tajweed] = tajweedColours.use();
   const [look] = mushafLook.use();
   const { width, height } = useWindowDimensions();
   const tablet = isTablet(width, height);
-  const lookLabel = `${THEME_TILES.find(tile => tile.key === currentTile(theme, tints))?.ar ?? ''} · ${MARK_MODE_NAMES[marks].ar}`;
-  const mushafLabel = [...(tablet ? [spread ? 'صفحتان حين يُمال الجهاز' : 'صفحة واحدة'] : []), beside ? 'المقارنة جنبًا إلى جنب دائمًا' : 'المقارنة بحسب طولها'].join(' · ');
+  const lookLabel = `${MUSHAF_LOOK_NAMES[look]} · ${THEME_TILES.find(tile => tile.key === currentTile(theme, tints))?.ar ?? ''} · ${MARK_MODE_NAMES[marks].ar}`;
+  const viewLabel = `${AROUND_NAMES[surround ? 'on' : 'off']} · ${BESIDE_NAMES[beside ? 'on' : 'off']}`;
   return (
     <>
       <SettingRow Icon={PaletteIcon} title="المظهر" value={lookLabel} palette={palette}>
         <View style={{ gap: 16, paddingBottom: 8 }}>
           <LookPreview palette={palette} />
           <ThemeTiles palette={palette} />
+          <MushafLookTiles palette={palette} />
+          {tablet ? <SpreadSetting palette={palette} /> : null}
           <MarkTiles palette={palette} />
         </View>
       </SettingRow>
-      <SettingRow Icon={BookOpen} title="المصحف والآيات" value={mushafLabel} palette={palette}>
-        <View style={{ gap: 12, paddingBottom: 8 }}>
-          <AroundSetting palette={palette} />
-          <BesideSetting palette={palette} />
-          {tablet ? <SpreadSetting palette={palette} /> : null}
+      <SettingRow Icon={ArrowLeftRight} title="المتشابهات والمقارنة" value={viewLabel} palette={palette}>
+        <View style={{ gap: 18, paddingBottom: 8 }}>
+          <AroundTiles palette={palette} />
+          <BesideTiles palette={palette} />
         </View>
-      </SettingRow>
-      <SettingRow Icon={BookOpen} title="شكل الصفحة" value={MUSHAF_LOOK_NAMES[look]} palette={palette}>
-        <MushafLookTiles palette={palette} />
       </SettingRow>
       <SettingRow Icon={Paintbrush} title="ألوان التجويد" value={tajweed ? 'ظاهرة' : 'مخفية'} palette={palette}>
         <TajweedSetting palette={palette} />
+      </SettingRow>
+      <SettingRow Icon={Pointer} title="طريقة استخدام المصحف" value="اضغط سطرًا لترى شرحه على الصفحة" palette={palette}>
+        <MoveList palette={palette} />
       </SettingRow>
       <SettingRow Icon={Hand} title="اللمسات في المصحف" value="القراءة والتسميع" palette={palette}>
         <View style={{ paddingBottom: 8 }}><GestureSettings palette={palette} mode="read" /></View>
@@ -80,7 +87,7 @@ const LINKS = [
 const SHOWN_LINKS = LINKS.filter(link => link.href !== '/startup' || !STORE_BUILD);
 
 export default function SettingsList({ palette }: { palette: Palette }) {
-  const replay = () => { goTo('/'); runWhenIdle([() => { hintsSeen.set([]); interestsAsked.again(); }], REPLAY_AFTER, 'settings: show the welcome again'); };
+  const replay = () => { goTo('/'); runWhenIdle([() => { replayHints(); interestsAsked.again(); }], REPLAY_AFTER, 'settings: show the welcome again'); };
   return (
     <>
       <Card palette={palette} pad={[6, 14]} gap={6}>
@@ -113,23 +120,27 @@ export default function SettingsList({ palette }: { palette: Palette }) {
   );
 }
 
-function AroundSetting({ palette }: { palette: Palette }) {
-  const [on, setOn] = around.use();
-  return <Toggle on={on} onChange={setOn} label="إظهار الآيات المحيطة افتراضيًا" palette={palette} />;
-}
+const TAJWEED_SAMPLE = '15:56';
 
-function BesideSetting({ palette }: { palette: Palette }) {
-  const [on, setOn] = besideLayout.use();
-  return <Toggle on={on} onChange={setOn} label="المقارنة جنبًا إلى جنب دائمًا، ولو كانت آية بآية" palette={palette} />;
+function TajweedSample({ palette }: { palette: Palette }) {
+  const [surah, ayah] = TAJWEED_SAMPLE.split(':').map(Number);
+  return (
+    <Card palette={palette} pad={[10, 14]} gap={4} node>
+      <MiniQuran share={0.8} look={{ color: palette.ink }}>
+        {ayahMushafWords(TAJWEED_SAMPLE).map((text, word) => <Text key={word}>{word ? ' ' : ''}<TajweedLetters text={text} place={{ key: TAJWEED_SAMPLE, word }} palette={palette} /></Text>)}
+      </MiniQuran>
+      <Text style={{ color: palette.muted, fontSize: 12 }}>{`${surahName(surah)} ${num(ayah)}`}</Text>
+    </Card>
+  );
 }
 
 function TajweedSetting({ palette }: { palette: Palette }) {
   const [on, setOn] = tajweedColours.use();
   return (
     <View style={{ gap: 12, paddingBottom: 8 }}>
+      <TajweedSample palette={palette} />
       <Toggle on={on} onChange={setOn} label="لوّن أحكام التجويد في الآيات" palette={palette} />
       <ColourKey items={TAJWEED_RULES.map(({ id, name }) => ({ key: id, label: name, colour: palette.tajweed[id] }))} palette={palette} />
-      <Row><Button label="الأحكام في «تحفة الأطفال»" Icon={FEATURE_ICON.tuhfa} onPress={() => goTo('/tuhfa')} /></Row>
     </View>
   );
 }

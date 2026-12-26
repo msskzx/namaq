@@ -29,7 +29,7 @@ function Mini({ mode, tint, small }: { mode: CardMode; tint: string; small?: boo
   );
 }
 
-function Tile({ name, on, onPress, palette, children }: { name: string; on: boolean; onPress: () => void; palette: Palette; children: React.ReactNode }) {
+export function Tile({ name, on, onPress, palette, children }: { name: string; on: boolean; onPress: () => void; palette: Palette; children: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={name}
       style={({ pressed }) => ({ width: '31%', gap: 5, alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
@@ -140,12 +140,15 @@ function MiniPage({ look, palette }: { look: MushafLook; palette: Palette }) {
 export function MushafLookTiles({ palette }: { palette: Palette }) {
   const [look, setLook] = mushafLook.use();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="شكل الصفحة" style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}>
+    <View style={{ gap: 8 }}>
+      <Text style={{ color: palette.muted, fontSize: 14 }}>شكل صفحة المصحف</Text>
+      <View accessibilityRole="radiogroup" accessibilityLabel="شكل صفحة المصحف" style={{ flexDirection: 'row', gap: 10 }}>
       {MUSHAF_LOOKS.map(option => (
         <Tile key={option} name={MUSHAF_LOOK_NAMES[option]} on={look === option} onPress={() => setLook(option)} palette={palette}>
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card }}><MiniPage look={option} palette={palette} /></View>
         </Tile>
       ))}
+      </View>
     </View>
   );
 }

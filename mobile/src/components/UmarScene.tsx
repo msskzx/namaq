@@ -18,13 +18,14 @@ import Card, { useInsideCard } from '@/ui/Card';
 import { StandardButton } from '@/ui/IconButton';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
+import SwipeHint, { useSwiped } from './scenes/SwipeHint';
 import { useSceneSize } from './scenes/SceneFrame';
 import SceneWay from './scenes/SceneWay';
 import { umarPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
 import type { QuizSource } from '@shared/quiz/sources';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
-import { dark, ForcePalette, PAGE_GUTTER, UI_FONT, UMAR_ART, type Palette } from '@/lib/theme';
+import { dark, ForcePalette, UI_FONT, UMAR_ART, type Palette } from '@/lib/theme';
 
 function Name({ index, f, t }: { index: number; f: Frame; t: SharedValue<number> }) {
   const name = NAMES[index];
@@ -293,6 +294,7 @@ export default function UmarScene() {
   useAnimatedReaction(() => pageOf(f, t.get()), (now, before) => { if (now !== before) scheduleOnRN(setPage, now); });
   const steps = useMemo(() => Array.from({ length: appTimes().end + 1 }, (_, k) => k * STEP_PX), []);
   const leave = useSceneLeave();
+  const swiped = useSwiped(scroll);
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: UMAR_ART.ground }} accessibilityLabel={`${UMAR_NAME}: ${UMAR_PAGES[page].name}`}
@@ -302,6 +304,7 @@ export default function UmarScene() {
           <Stage f={f} t={t} life={life} page={page} later={later} grid={grid === '1'} />
           <View style={{ height: appTimes().end * STEP_PX }} />
         </Animated.ScrollView>
+        {filming ? null : <SwipeHint swiped={swiped} />}
         {filming ? null : (
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center' }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />
@@ -353,7 +356,6 @@ export function UmarCard({ palette, width, onPress, bleed = false }: { palette: 
   const body = (
     <View style={{ gap: 10 }}>
       {bleed ? (inside ? shown : <Card palette={palette} pad={0} clip bleed>{shown}</Card>) : <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip>{shown}</Card></View>}
-      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>{`${UMAR_NAME} ${RADI}: نَسَبُهُ، وكُنْيَتُهُ، وصُحْبَتُهُ`}</Text>
     </View>
   );
   return onPress ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${UMAR_NAME}`} style={{ flexDirection: 'column' }}>{body}</TapRow> : body;

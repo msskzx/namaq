@@ -29,14 +29,13 @@ for (const { path, row } of [
 }
 
 test('a first-visit hint leaves with the first scroll, and does not come back', async ({ page }) => {
-  await open(page, '/utilities');
-  await page.getByRole('radio', { name: 'الأذكار' }).click();
+  await open(page, '/compare');
   const hint = page.getByRole('button', { name: /اضغط لإخفاء التلميح/ });
   await expect(hint).toBeVisible();
   await scrollDown(page);
   await expect(hint).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('radio', { name: 'الأذكار' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^اختر سورتين/ })).toBeVisible();
   await expect(hint).toHaveCount(0);
 });
 

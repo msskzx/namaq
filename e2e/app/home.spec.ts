@@ -331,6 +331,17 @@ test.describe('a new user', () => {
       await expect(page.getByRole('button', { name: /^افتح (المتشابهات|المقارنة|التفسير)/ }).filter({ visible: true })).toHaveCount(0);
     });
 
+    test('the name on a scene opens the section, the drawing under it opens the scene', async ({ page }) => {
+      await open(page, '/');
+      await page.getByRole('radio', { name: 'المشاهد', exact: true }).click();
+      await page.getByRole('button', { name: 'افتح المشاهد' }).filter({ visible: true }).first().click();
+      await expect(page).toHaveURL(/\/scenes$/);
+      await page.goBack();
+      await page.getByRole('link', { name: /^افتح مشهد/ }).filter({ visible: true }).first().click();
+      await expect(page).toHaveURL(/\/scene/);
+      await expect(page).not.toHaveURL(/\/scenes$/);
+    });
+
     test('a scene from «مشاهد» and a few books with their authors come up in the feed', async ({ page }) => {
       await open(page, '/');
       await page.mouse.move(380, 500);

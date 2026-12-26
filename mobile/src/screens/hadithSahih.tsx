@@ -77,7 +77,7 @@ function SahihPage({ book, hadith, width, height, steps, onScroll, palette }: { 
           <SahihHadithView book={book} hadith={hadith} palette={palette} />
         </SharedCard>
       )}
-      <InHadith book={book.slug} n={hadith.n} palette={palette} />
+      <StoryOfHadith book={book.slug} n={hadith.n} palette={palette} />
       {praised.length > 0 && (
         <Parted gap={8}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>في مناقب</Text>
@@ -103,26 +103,28 @@ function SahihPage({ book, hadith, width, height, steps, onScroll, palette }: { 
   );
 }
 
-function InHadith({ book, n, palette }: { book: string; n: number; palette: Palette }) {
+function StoryOfHadith({ book, n, palette }: { book: string; n: number; palette: Palette }) {
   const stories = storiesOfHadith(book, n);
   const told = book === 'bukhari' ? toldInHadith(n) : [];
   const prophets = PROPHETS.filter(prophet => told.includes(prophet.slug));
   if (!stories.length && !prophets.length) return null;
   return (
     <Parted gap={8}>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>في هذا الحديث</Text>
-      {stories.map(story => (
-        <CardWithRow uncapped="short" key={story.slug} palette={palette} pad={[10, 14]} gap={8} source={sourcesOf(uniqueSources([
-          ...story.reports.filter(report => reportHadith(report)?.n === n && reportHadith(report)?.book === book).map(report => citeSource({ text: '', cite: report.cite, url: report.url })),
-          ...story.ayat.flatMap(ayat => ayat.refs).map(citeSource)]))}>
-          <People people={story.people} palette={palette} />
-          <StoryLinkRow story={story} palette={palette} />
-          {story.ayat.map(ayat => (
-            <Button key={ayat.from + ayat.label} variant="plain" Icon={ChevronLeft} label={`${rangeName(ayat.from, ayat.to)} · ${ayat.label}`}
-              onPress={() => openAyahPage(ayat.from)} />
-          ))}
-        </CardWithRow>
-      ))}
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>{stories.length + prophets.length > 1 ? 'قصص هذا الحديث' : 'قصة هذا الحديث'}</Text>
+      {stories.map(story => {
+        const refs = story.ayat.flatMap(ayat => ayat.refs).map(citeSource);
+        const from = story.reports[0] && reportHadith(story.reports[0]);
+        return (
+          <CardWithRow uncapped="short" key={story.slug} palette={palette} pad={[10, 14]} gap={8} source={refs.length ? sourcesOf(uniqueSources(refs)) : undefined}>
+            <StoryLinkRow first story={story} cited={from?.book !== book || from.n !== n} palette={palette} />
+            <People people={story.people} palette={palette} />
+            {story.ayat.map(ayat => (
+              <Button key={ayat.from + ayat.label} variant="plain" Icon={ChevronLeft} label={`${rangeName(ayat.from, ayat.to)} · ${ayat.label}`}
+                onPress={() => openAyahPage(ayat.from)} />
+            ))}
+          </CardWithRow>
+        );
+      })}
       {prophets.length ? <Row>{prophets.map(prophet => <Button key={prophet.slug} Icon={ChevronLeft} label={`قصة ${pageName(prophet)}`} onPress={() => openProphetStory(prophet.slug)} />)}</Row> : null}
     </Parted>
   );

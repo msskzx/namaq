@@ -1,3 +1,6 @@
+import MoveHint from '@/components/MoveHint';
+import { useMoveHint } from '@/lib/hooks/useMoveHint';
+import { gestureDone } from '@/lib/moveHints';
 import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import Preserved from '@/ui/Preserved';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
@@ -142,7 +145,17 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
     if (aimedAt.current === null) scroller.current?.scrollTo({ y: 0, animated: false });
   });
 
-  const turnTo = useCallback((next: number) => { setPage(next - 1); setActions(null); aimedAt.current = null; setAim(null); }, []);
+  const hint = useMoveHint();
+  const { ask } = hint;
+  const turns = useRef(0);
+  const turnTo = useCallback((next: number) => {
+    setPage(next - 1);
+    setActions(null);
+    aimedAt.current = null;
+    setAim(null);
+    turns.current += 1;
+    if (turns.current >= TURNS_BEFORE_HINT) ask('paragraph');
+  }, [ask]);
   const onMove = useCallback(() => { moved.current = Date.now(); }, []);
   const goTo = (spot: Spot, light: boolean) => {
     setPage(pageOfSpot(pages, spot));
@@ -158,6 +171,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
   const onLong = useCallback((spot: Spot, y: number) => {
     if (Date.now() - moved.current < 350) return;
     buzz();
+    gestureDone('paragraph');
     setLit(spot);
     setActions({ spot, y });
   }, []);
@@ -241,6 +255,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
             onPress={() => { const message = citedParagraph(spot); setActions(null); void Share.share({ message }); }} />
         </FloatingMenu>
       )}
+      <MoveHint hint={hint} hidden={!!sheet || !!actions} />
       <BookSheet open={sheet} onTab={setSheet} onClose={() => setSheet(null)} id={id} entries={entries} pages={pages} page={page} palette={palette}
         saved={savedList.filter(item => item.book === id)} onGo={goTo} />
     </View>
@@ -249,6 +264,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
 
 const MARGIN = 20;
 const AIM_ROOM = 72;
+const TURNS_BEFORE_HINT = 2;
 
 function BookName({ id }: { id: ReaderBookId }) {
   const palette = usePalette();

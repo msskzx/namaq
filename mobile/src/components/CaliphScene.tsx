@@ -11,6 +11,7 @@ import Card, { useInsideCard } from '@/ui/Card';
 import { StandardButton } from '@/ui/IconButton';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
+import SwipeHint, { useSwiped } from './scenes/SwipeHint';
 import { useSceneSize } from './scenes/SceneFrame';
 import SceneWay from './scenes/SceneWay';
 import { linkedAyat, ListenButton, ToolsButton } from './scenes/SceneAyah';
@@ -21,7 +22,7 @@ import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import { useFrames } from '@/lib/hooks/useFrames';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
-import { CALIPH_ART, dark, ForcePalette, PAGE_GUTTER, UI_FONT, type Palette } from '@/lib/theme';
+import { CALIPH_ART, dark, ForcePalette, UI_FONT, type Palette } from '@/lib/theme';
 import { caliphFrame, type CaliphFrame } from './caliphs/frame';
 import { Nasab } from './caliphs/Nasab';
 import { COVERS } from './caliphs/packs';
@@ -100,6 +101,7 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
   const at = times.sheets.findLastIndex(sheet => step >= sheet.start - 1);
   const { ground } = CALIPH_ART[caliph.key];
   const leave = useSceneLeave();
+  const swiped = useSwiped(scroll);
   const links = at < 0 ? [] : caliphPageLinks(caliph.pages[at]);
   const keys = linkedAyat(links);
   const recited = useSceneListen(keys);
@@ -114,6 +116,7 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
           </View>
           <View style={{ height: stops * stride }} />
         </Animated.ScrollView>
+        {filming ? null : <SwipeHint swiped={swiped} />}
         {filming ? null : (
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center' }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />
@@ -157,7 +160,6 @@ export function CaliphCard({ caliph, palette, width, onPress, bleed = false }: {
     <TapRow onPress={onPress} role="link" label={`افتح مشهد ${caliph.name}`} style={{ flexDirection: 'column' }}>
       <View style={{ gap: 10 }}>
         {bleed && inside ? shown : <Card palette={palette} pad={0} clip bleed={bleed}>{shown}</Card>}
-        <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>{`${caliph.name} ${RADI}: ${caliph.about}`}</Text>
       </View>
     </TapRow>
   );

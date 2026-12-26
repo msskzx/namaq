@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import { openContent, stories } from '../phoneContent';
 import { speakerLabel } from '../../shared/hadith';
 import type { AppStory } from '../../shared/stories/story';
-import { expect, innerHeight, open, openTool, tab, test } from './fixtures';
+import { expect, innerHeight, named, open, openTool, tab, test } from './fixtures';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 import { num } from '../../shared/quran/arabicNumber';
 
@@ -181,6 +181,15 @@ test('a Sahih hadith lists the books al-Nawawi names, its own row marked', async
   await page.goBack();
   await page.getByRole('button', { name: 'افتح الأربعين النووية ١' }).click();
   await expect(page).toHaveURL(/hadith-forty\?n=1/);
+});
+
+// Owner, 2026-12-26: «قصة هذا الحديث», the story's name before its people, and the hadith's own reference not said again.
+test("a hadith's story comes under its own title, without the hadith's reference again", async ({ page }) => {
+  await open(page, '/hadith-sahih?book=bukhari&n=3904');
+  await expect(page.getByRole('heading', { name: 'قصة هذا الحديث' }).first()).toBeAttached();
+  await expect(page.getByText('صحيح البخاري، رقم ٣٩٠٤')).toHaveCount(0);
+  await page.getByRole('link', { name: named('عبد خيره الله') }).click();
+  await expect(page).toHaveURL(/\/story\?/);
 });
 
 // Owner, 2026-12-21: Dimad's story drew Muslim 868 as speaker bubbles while the hadith's own page showed only text. The
