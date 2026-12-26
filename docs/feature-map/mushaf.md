@@ -8,7 +8,6 @@ flowchart RL
   style me stroke-width:3px
   me -- "…" --> out0["المصحف"]
   me -- "…" --> out1["صفحة الآية"]
-  me -- "الأحكام في «تحفة الأطفال»" --> out2["تحفة الأطفال"]
   me -.-> sheet0{{"AyahSheet"}}
   me -.-> sheet1{{"FloatingMenu"}}
   me -.-> sheet2{{"IndexSheet"}}
@@ -38,7 +37,6 @@ flowchart RL
 | --- | --- | --- | --- |
 | `MoveList` | ‹›: ‹› | [المصحف](read.md) | [components/MoveList.tsx:25](../../mobile/src/components/MoveList.tsx#L25) |
 | `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:554](../../mobile/src/components/Reader.tsx#L554) |
-| `TajweedSetting` | الأحكام في «تحفة الأطفال» | [تحفة الأطفال](tuhfa.md) | [components/Settings.tsx:137](../../mobile/src/components/Settings.tsx#L137) |
 
 ## Sheets
 

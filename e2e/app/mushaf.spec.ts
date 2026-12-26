@@ -132,8 +132,8 @@ test.describe('the page look', () => {
       .map(node => { const { x, y, width, height } = node.getBoundingClientRect(); return [node.textContent, ...[x, y, width, height].map(Math.round)].join(' '); }), QURAN_FONT);
     const pick = async (name: string) => {
       await page.getByRole('button', { name: 'إعدادات المصحف' }).click();
-      await page.getByRole('dialog').getByText('شكل الصفحة', { exact: true }).click();
-      await page.getByRole('radiogroup', { name: 'شكل الصفحة' }).getByRole('radio', { name }).click();
+      await page.getByRole('dialog').getByText('المظهر', { exact: true }).click();
+      await page.getByRole('radiogroup', { name: 'شكل صفحة المصحف' }).getByRole('radio', { name }).click();
       await tapOutside(page);
       await expect(page.getByRole('dialog')).toHaveCount(0);
     };
@@ -150,7 +150,7 @@ test.describe('the page look', () => {
 test('the tajweed switch colours the page under it, and starts off', async ({ page }) => {
   await open(page, '/read');
   await page.getByText(IHDINA, { exact: true }).first().click();
-  const madd = page.getByText('\u0627\u0653', { exact: true });
+  const madd = page.getByText('\u0627\u0653', { exact: true }).and(page.locator(':not([role="dialog"] *)'));
   await page.getByRole('button', { name: 'إعدادات المصحف' }).click();
   await page.getByRole('dialog').getByText('ألوان التجويد', { exact: true }).click();
   await expect(madd).toHaveCount(0);

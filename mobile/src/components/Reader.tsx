@@ -615,7 +615,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       )}
       <ListenSheet open={listenOpen} start={listenFrom} onClose={() => setListenOpen(false)} palette={palette} />
       {boxes.field}
-      <MoveHint hint={hint} hidden={!own || !!undo || !!listening || barsBusy} />
+      <MoveHint hint={hint} hidden={barsBusy || (!hint.now?.played && (!own || !!undo || !!listening))} />
       <Sheet open={sheet === 'settings'} onClose={() => setSheet(null)} title="إعدادات المصحف" palette={palette}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}><MushafSettings palette={palette} /></ScrollView>
       </Sheet>

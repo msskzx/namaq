@@ -3904,7 +3904,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 88,
+  "line": 90,
   "owner": "SettingsList",
   "key": "replay",
   "label": "اعرض الترحيب من جديد",
@@ -3917,7 +3917,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 80,
+  "line": 82,
   "owner": "LINKS",
   "key": null,
   "label": "عن نمق",
@@ -3930,7 +3930,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 81,
+  "line": 83,
   "owner": "LINKS",
   "key": null,
   "label": "المصادر والتراخيص",
@@ -3943,7 +3943,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 82,
+  "line": 84,
   "owner": "LINKS",
   "key": null,
   "label": "سياسة الخصوصية",
@@ -3956,7 +3956,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 83,
+  "line": 85,
   "owner": "LINKS",
   "key": null,
   "label": "زمن الفتح",
@@ -3965,21 +3965,6 @@
   "opens": "زمن الفتح",
   "on": [
    "الإعدادات"
-  ]
- },
- {
-  "file": "mobile/src/components/Settings.tsx",
-  "line": 137,
-  "owner": "TajweedSetting",
-  "key": "onPress",
-  "label": "الأحكام في «تحفة الأطفال»",
-  "how": "goTo",
-  "route": "/tuhfa",
-  "opens": "تحفة الأطفال",
-  "on": [
-   "المصحف عند آية",
-   "الإعدادات",
-   "المصحف"
   ]
  },
  {

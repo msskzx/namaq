@@ -27,5 +27,7 @@ function Shown({ hint, at }: { hint: MoveHintState; at: NonNullable<MoveHintStat
 
 export default function MoveHint({ hint, hidden = false }: { hint: MoveHintState; hidden?: boolean }) {
   const shown = useHintShown(hint, hidden);
+  const { now, drop } = hint;
+  useOnChange([now, hidden], () => { if (now && hidden && !now.played) drop(); });
   return shown && <Shown key={shown.id} hint={hint} at={shown} />;
 }
