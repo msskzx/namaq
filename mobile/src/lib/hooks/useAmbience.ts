@@ -24,7 +24,7 @@ export function useAmbience(source: number, level: SharedValue<number>, { on, hu
   useEffect(() => {
     let player: AudioPlayer | null = null;
     try {
-      player = createAudioPlayer(source);
+      player = createAudioPlayer(source, { keepAudioSessionActive: true });
       player.loop = true;
       player.volume = 0;
     } catch (error) {

@@ -26,6 +26,7 @@ import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { drawnText } from '@/lib/drawnText';
+import { useKeptPage } from '@/lib/hooks/useKeptPage';
 import { useSceneSound } from '@/lib/hooks/useSceneSound';
 import { sceneSounds } from '@/lib/settings';
 import { shareCard } from '@/lib/shareImage';
@@ -123,11 +124,11 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
   const { width, height: screen, fontScale } = useWindowDimensions();
-  const [height, setHeight] = useState(screen);
   const [page, setPage] = useState(0);
   const [sheet, setSheet] = useState<AyahSheetOpen | null>(null);
   const [drawn, setDrawn] = useState(false);
   const ref = useAnimatedRef<Animated.ScrollView>();
+  const { height, onLayout } = useKeptPage(ref, page, screen);
   const scroll = useScrollOffset(ref);
   const assets = DRAWN_ASSETS[scene.id];
   const shots = LIVE_SHOTS[scene.id];
@@ -151,7 +152,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
         {still ? null : <Sounding scene={scene} page={page} />}
         <Animated.ScrollView ref={ref} style={{ flex: 1 }} showsVerticalScrollIndicator={false} decelerationRate="fast"
           snapToOffsets={pages.map((_, i) => i * height)} snapToEnd={false}
-          onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }}>
+          onLayout={onLayout}>
           {names.map((each, i) => (
             <Pinned key={each} index={i} last={last} here={i === page} scroll={scroll} height={height}>
               {still ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} />}

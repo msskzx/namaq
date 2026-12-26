@@ -10,7 +10,7 @@ export type SoundPart = { start: number; stop: number };
 
 function loadSound(source: number): AudioPlayer | null {
   try {
-    const player = createAudioPlayer(source);
+    const player = createAudioPlayer(source, { keepAudioSessionActive: true });
     player.volume = 0;
     return player;
   } catch (error) {
