@@ -38,7 +38,6 @@ const STYLES = {
   sahab: 'print',
   habbah: 'straw',
   falak: 'quill',
-  wadi: 'facet',
   fulk: 'oil',
   falaq: 'cyan',
   rabwah: 'shapes',

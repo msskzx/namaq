@@ -27,3 +27,12 @@ export function placedMeanings(key: string, meanings: WordMeaning[]): PlacedMean
 }
 
 export const drawnMeanings = (scene: AyatScene, page: DrawnPage) => page.meanings.flatMap(({ ayah, ...meaning }) => placedMeanings(`${scene.surah}:${ayah}`, [meaning]));
+
+export function drawnTafsir(scene: AyatScene, { from, explains }: DrawnPage): { words: Passage; page: number } | null {
+  if (typeof explains !== 'number') return null;
+  const [{ at }] = sadiPassages(`${scene.surah}:${from}`);
+  const { text, first } = sadiText()[at];
+  const words = text.split('\n')[explains];
+  if (!words) throw new Error(`al-Sa'di has no paragraph ${explains} on ${scene.surah}:${from}`);
+  return { words: passage('sadi', at, words, true), page: first };
+}
