@@ -196,11 +196,11 @@
    "turath-4445": "dbd532384dca770acb5fd8e431e35f33b8b52b2eb1025b9dfb485eb58e3c72f6"
   },
   "files": {
-   "data/quran/prophetStories": "637725c9a2a8801236518b97da1373b4235331f92eb5bd01d71bbbab8db05f3e"
+   "data/quran/prophetStories": "704ff36cabb5cbe463b91fba8171b60b01317d535733d0da8c4be1349a0e9dae"
   },
   "outputs": {
    "shared/data/quran/prophetStories.d.ts": "31ea274c56d3dd92351a731dfe2afe6c18550836a6f59f1bb2a8e0d6dd4a1d8a",
-   "shared/data/quran/prophetStories.js": "a2b8201b544c297aefa35a76cac6c9265a998af65018b638a663d007a67084af"
+   "shared/data/quran/prophetStories.js": "a5eb884e08d723705c72c47eeda3f9230cac6dcfb61acffcea400899867f9dd1"
   }
  },
  "quran:topics": {
