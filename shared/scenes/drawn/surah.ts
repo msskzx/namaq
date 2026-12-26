@@ -26,7 +26,7 @@ export type SurahBlock =
   | { kind: 'ayat'; from: number; to: number; basmala?: boolean; zoom?: number }
   | { kind: 'meanings'; meanings: DrawnMeaning[] }
   | { kind: 'heading'; text: string }
-  | { kind: 'words'; book: SceneBook; at: string; url: string; parts: string[]; hadith?: boolean }
+  | { kind: 'words'; book: SceneBook; at: string; url: string; parts: string[]; hadith?: boolean; cut?: boolean }
   | SahihCut & { kind: 'sahih'; isnad?: string; answer?: boolean };
 export type SurahPage = Shown & { name: string; blocks: SurahBlock[] };
 export type SurahScene = { kind: 'surah'; id: string; surah: number; wordsEnd: number; pages: SurahPage[] };

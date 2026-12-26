@@ -1,8 +1,8 @@
 import { type Frame, type Rgb } from './pen';
 import { overPages, since, startsOf } from './shots';
 
-const STEP = 150;
-const LENGTHS = [1, 5, 5, 5, 5, 5, 5, 5, 5];
+const LENGTHS = [1, ...Array<number>(14).fill(5)];
+const STEP = 1200 / (LENGTHS.length - 1);
 const STARTS = startsOf(LENGTHS);
 const NIGHT: Rgb = [12, 18, 43];
 

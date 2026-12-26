@@ -1,4 +1,4 @@
-const WIDE = W + 8 * 150,
+const WIDE = W + 1200,
   FROM = 1000,
   NIGHT = [12, 18, 43],
   LOW = [56, 66, 118],
