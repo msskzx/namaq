@@ -20,25 +20,38 @@ export type LetterStep = { kind: 'trace'; letter: Letter } | { kind: 'find'; let
 
 const IN_A_ROUND = 3;
 
-export function letterRound(random: Random): LetterStep[] {
+export function lettersToFill(random: Random): Letter[] {
   const picked = new Set(shuffle(LETTERS, random).slice(0, IN_A_ROUND));
-  const group = LETTERS.filter(letter => picked.has(letter));
-  return [
-    ...group.map((letter): LetterStep => ({ kind: 'trace', letter })),
-    ...shuffle(group, random).map((letter): LetterStep => ({
-      kind: 'find', letter, other: shuffle(group.filter(other => other.id !== letter.id && other.id !== letter.likes), random)[0], onTop: random() < 0.5,
-    })),
-  ];
+  return LETTERS.filter(letter => picked.has(letter));
 }
 
-const REACH = 62;
-const AHEAD = 5;
+export function lettersToFind(filled: readonly Letter[], random: Random): LetterStep[] {
+  return shuffle(filled, random).flatMap((letter): LetterStep[] => {
+    const others = shuffle(filled.filter(other => other.id !== letter.id && other.id !== letter.likes), random);
+    return others.length ? [{ kind: 'find', letter, other: others[0], onTop: random() < 0.5 }] : [];
+  });
+}
 
-export function traced(points: readonly number[][], at: number, x: number, y: number) {
+export type Trace = { at: number; owed: number; x: number; y: number };
+
+export const UNTRACED: Trace = { at: 0, owed: 0, x: 0, y: 0 };
+
+const REACH = 62;
+const APART = 9;
+const LEAD = 1.4;
+const MOST = 10;
+
+export function touched(trace: Trace, x: number, y: number): Trace {
   'worklet';
-  let now = at;
-  for (let i = at; i <= Math.min(points.length - 1, now + AHEAD); i++) if (Math.hypot(points[i][0] - x, points[i][1] - y) < REACH) now = i;
-  return now;
+  return { at: trace.at, owed: 0, x, y };
+}
+
+export function moved(points: readonly number[][], trace: Trace, x: number, y: number): Trace {
+  'worklet';
+  const owed = Math.min(MOST, trace.owed + LEAD * Math.hypot(x - trace.x, y - trace.y) / APART);
+  let at = trace.at;
+  for (let i = trace.at + 1; i <= Math.min(points.length - 1, trace.at + Math.floor(owed)); i++) if (Math.hypot(points[i][0] - x, points[i][1] - y) < REACH) at = i;
+  return { at, owed: owed - (at - trace.at), x, y };
 }
 
 export const LETTER_SAYS = {

@@ -4242,7 +4242,7 @@
  },
  {
   "file": "mobile/src/components/play/LettersGame.tsx",
-  "line": 55,
+  "line": 57,
   "owner": "LettersGame",
   "key": "leave",
   "label": null,

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { LETTER_SAYS, letterRound, type Letter, type LetterStep } from '@shared/play/letters';
+import { LETTER_SAYS, lettersToFill, lettersToFind, type Letter, type LetterStep } from '@shared/play/letters';
 import { useSceneSize } from '@/components/scenes/SceneFrame';
 import { buzz } from '@/lib/haptics';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -48,42 +48,54 @@ function Letters({ step, told, touch }: { step: Extract<LetterStep, { kind: 'fin
 }
 
 export default function LettersGame() {
-  const [steps] = useState(() => letterRound(Math.random));
+  const [letters] = useState(() => lettersToFill(Math.random));
+  const [filled, setFilled] = useState<readonly Letter[]>([]);
+  const [finds, setFinds] = useState<readonly LetterStep[]>([]);
   const [at, setAt] = useState(0);
   const [told, setTold] = useState(false);
   const say = useVoice();
   const leave = useSceneLeave();
+  const steps: LetterStep[] = [...letters.map((letter): LetterStep => ({ kind: 'trace', letter })), ...finds];
   const over = at === steps.length;
   const now = Math.min(at, steps.length - 1);
   const step = steps[now];
-  const next = () => { setAt(before => before + 1); setTold(false); };
-  const name = () => say(LETTER_SAYS.told(step.letter), next, LOOK_ON);
+  const next = (known: readonly Letter[]) => {
+    if (at === letters.length - 1) setFinds(lettersToFind(known, Math.random));
+    setAt(at + 1);
+    setTold(false);
+  };
+  const name = (known: readonly Letter[]) => say(LETTER_SAYS.told(step.letter), () => next(known), LOOK_ON);
   const ask = () => {
     if (over) say(LETTER_SAYS.end);
-    else if (told) name();
+    else if (told) name(filled);
     else if (step.kind === 'find') say(LETTER_SAYS.find(step.letter));
     else say(LETTER_SAYS.start);
   };
   useOnChange([at], ask);
-  const finish = () => { setTold(true); name(); };
+  const finish = () => {
+    const known = step.kind === 'trace' ? [...filled, step.letter] : filled;
+    setFilled(known);
+    setTold(true);
+    name(known);
+  };
   const touch = (letter: Letter) => {
     if (over) return;
     buzz();
     if (letter.id === step.letter.id) finish();
     else if (step.kind === 'find' && !told) say(LETTER_SAYS.missed(letter, step.letter));
   };
-  const tracing = step.kind === 'trace' && !told;
+  const tracing = step.kind === 'trace' && !told && !over;
   return (
     <View style={{ flex: 1, backgroundColor: PLAY_ART.ground }}>
       <Animated.View key={now} entering={FadeIn.duration(420)} style={StyleSheet.absoluteFill}>
         {step.kind === 'find' ? <Letters step={step} told={told || over} touch={touch} /> : <>
           <WordPicture letter={step.letter} />
-          <LetterTrace letter={step.letter} finished={told} say={say} done={finish} />
+          <LetterTrace letter={step.letter} finished={told || over} say={say} done={finish} />
         </>}
       </Animated.View>
       {told ? <GameWord text={step.letter.word} /> : null}
       {over ? <GameEnd leave={leave} /> : null}
-      <GameBar leave={leave} again={ask} skip={tracing ? next : undefined} />
+      <GameBar leave={leave} again={ask} skip={tracing ? () => next(filled) : undefined} />
     </View>
   );
 }
