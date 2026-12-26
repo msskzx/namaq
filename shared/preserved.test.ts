@@ -404,6 +404,11 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     const said = told.flatMap(({ name, scene }) => scene.blocks.filter(block => block.kind === 'turn').map(block => `${name}: ${bookText(block.text.text).replace(/[\u064b-\u0652\u0670]/g, '')}`));
     expect(said.length).toBeGreaterThan(0);
     expect(said.filter(text => NARRATOR.test(text))).toEqual([]);
+    const cutInTwo = told.flatMap(({ name, scene: { lines } }) => lines.flatMap((line, i) => {
+      const before = lines[i - 1];
+      return line.kind === 'turn' && !line.lead && before?.kind === 'narration' && !before.text.trim().endsWith(':') ? [`${name}: ${line.text}`] : [];
+    }));
+    expect(cutInTwo).toEqual([]);
   });
 
   it("draws a battle's moment from al-Dhahabi as he wrote it: the Prophet's ﷺ saying set apart drops only its quote marks, the marks after them drawn after it as printed", () => {

@@ -79,9 +79,7 @@ const islamOfAmrIbnAbsah = {
           ] },
         { title: "«ما بي حاجة أن أكذب على الله»", text: sahih('muslim', 832, 3801, 4169), people: ['amr-ibn-absah', 'prophet-muhammad'],
           turns: [
-            { text: sahih('muslim', 832, 3801, 4066), speaker: { person: "amr-ibn-absah", name: "عمرو" }, lead: sahih('muslim', 832, 3801, 3817) },
-            { text: sahih('muslim', 832, 4067, 4097) },
-            { text: sahih('muslim', 832, 4098, 4169), speaker: { person: "amr-ibn-absah", name: "عمرو" }, witness: { source: "kawkab-wahhaj", volume: 10, volumeLabel: "10", page: 232, quote: "(فقال عمرو) بن عبسة لأبي أمامة … (حتى عد) وذكر من الأعداد (سبع مرات) لي (ما حدثت به)", url: "https://shamela.ws/book/18268/4031" } },
+            { text: sahih('muslim', 832, 3801, 4169) },
           ] },
       ],
     },
