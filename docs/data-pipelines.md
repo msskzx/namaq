@@ -507,14 +507,17 @@ The i'rab files and the downloadable books have separate builders. The compariso
 builders also run separately. The compare card builder records their files as inputs.
 
 The map's pictures (`mobile/assets/maps/`) are not on the list, because the builder downloads about 120 MB of colours
-and hundreds of elevation tiles, which CI can't do. `npx tsx scripts/battles/buildReliefTiles.ts` draws them all in both
+and about a hundred elevation tiles, which CI can't do. `npx tsx scripts/battles/buildReliefTiles.ts` draws them all in both
 themes (owner, 2026-12-23): the whole picture (`relief-{dark,light}.webp`) and the sharp tiles laid over it for the battle
-region (`tiles/`, owner 2026-12-21), one for every tile `shared/battles/reliefTiles.ts` names. The land's colours are NASA's
-Blue Marble (July 2004), the mountain shadows and sea depth come from the AWS Terrain Tiles, and the coasts, islands and
-lakes from Natural Earth 1:10m. The large modern dam lakes inside the `DAM_LAKES` boxes (Nasser, Toshka, Tharthar, Assad and eastern Turkey's) are filled
-from the land around them, and the river is drawn through from Natural Earth's line. Other dam lakes, as Haditha in Iraq or those in Russia, still
-show as NASA's picture has them. The sea depth is read at zoom 8, because zoom 9
-has none between Cyprus and Syria. The builder keeps its downloads in
+region (`tiles/`, owner 2026-12-21), one for every tile `shared/battles/reliefTiles.ts` names. The map is drawn as sheets of
+cut paper, to match the app's other pictures (owner, 2026-12-26). What each part comes from:
+
+- The coasts, islands, lakes and rivers are Natural Earth 1:10m. The canals in `CANALS` and the reservoirs are left out, because they are modern. Natural Earth doesn't name the canal in `UNNAMED_CANALS`: it runs from the Rosetta branch to the west of Alexandria.
+- The brown sheets are hills: how much the height changes around a point, from the AWS Terrain Tiles.
+- The sand and green sheets come from NASA's Blue Marble (July 2004). The large modern dam lakes inside the `DAM_LAKES` boxes (Nasser, Toshka, Tharthar, Assad and eastern Turkey's) are filled from the land around them first.
+- The steps of blue in the sea show the distance from the shore, not the depth.
+
+The sheets are measured once over the whole map (`measure`), so every tile cuts the same shapes and neighbours meet. The builder keeps its downloads in
 `.cache/terrain-tiles`, needs Python with `numpy`, `scipy`, `pillow` and `pyshp`, and also writes
 `mobile/src/components/battles/reliefTileFiles.ts`. `shared/battles/map.test.ts` checks that the whole picture's size
 matches the box the map draws it in, and `shared/battles/reliefTiles.test.ts` that every tile is there.
