@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pageName, type Prophet } from '@shared/quran/prophets';
@@ -18,6 +18,7 @@ import { ayahMushafWords } from '@/lib/mushaf';
 import { prophetWay, goTo } from '@/lib/ways';
 import AyahSheet, { type AyahSheetOpen } from '../AyahSheet';
 import SceneMeanings, { meaningSources, quietInk, SCENE_ZOOM } from '../scenes/SceneMeanings';
+import { useSceneSize } from '../scenes/SceneFrame';
 import Veil from '../scenes/Veil';
 import PictureBand from './PictureBand';
 import { filmPicture } from './pictures';
@@ -33,7 +34,7 @@ const meaningsOf = (scene: ToldScene) => storyMeanings(scene.ayat, ayahMushafWor
 
 function ScenePage({ film: { picture, faint }, scene, books, room, onWord }: { film: ReturnType<typeof filmPicture>; scene: ToldScene; books: QuizSource[]; room: number; onWord: (at: AyahSheetOpen) => void }) {
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useSceneSize();
   const [words, setWords] = useState(0);
   const head = insets.top + HEAD;
   const foot = insets.bottom + FOOT;
@@ -62,7 +63,7 @@ export default function ProphetScenes({ prophet, story, start }: { prophet: Prop
   const [at, setAt] = useState(Math.max(0, Math.min(scenes.length - 1, start)));
   const [open, setOpen] = useState(false);
   const [word, setWord] = useState<AyahSheetOpen | null>(null);
-  const { height } = useWindowDimensions();
+  const { height } = useSceneSize();
   const top = insets.top + HEAD;
   const bottom = insets.bottom + FOOT;
   const { slug } = prophet;

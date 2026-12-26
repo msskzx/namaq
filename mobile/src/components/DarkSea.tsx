@@ -1,17 +1,16 @@
 import { useMemo, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue, withDelay, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Pause, Play, Send } from 'lucide-react-native';
+import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
 import { DARK_SEA_KEY, DARK_SEA_STEPS, DARK_SEA_TEASER, darkSeaSources, darkSeaTitle, darkSeaWords, type SceneSaying, type SceneWord } from '@shared/quran/scenes/darkSea';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card, { useInsideCard } from '@/ui/Card';
-import Button from '@/ui/Button';
 import StepDots from '@/ui/StepDots';
 import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
@@ -23,7 +22,7 @@ import { CopyWords } from '@/ui/copySlot';
 import { CopyPlace } from '@/components/quran/text/CopyAyat';
 import { CopyRefs } from '@/ui/CardShare';
 import { shareCard } from '@/lib/shareImage';
-import { listen, stopListening, useHeardShare, useListening } from '@/lib/listen';
+import { useHeardShare, useListening } from '@/lib/listen';
 import { dark, DRAWN_ART, ForcePalette, PAGE_GUTTER, SEA_ART, type Palette } from '@/lib/theme';
 import { usePageWidth } from '@/ui/column';
 import AyahFlow, { AyahWords, type WordLook } from './quran/text/AyahFlow';
@@ -37,7 +36,10 @@ import { sceneSounds } from '@/lib/settings';
 import SoundButton from './scenes/SoundButton';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
+import { useSceneSize } from './scenes/SceneFrame';
 import SceneWay from './scenes/SceneWay';
+import { ListenButton, ToolsButton } from './scenes/SceneAyah';
+import { useSceneListen } from '@/lib/hooks/useSceneListen';
 import { DARK_SEA_LINKS } from '@shared/scenes/links';
 import SeaCover, { useSceneWords } from './scenes/SeaCover';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -47,6 +49,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 const PAGES = DARK_SEA_STEPS;
 const LAST = PAGES.length - 1;
 const UNDER = 14;
+const SEA_AYAH = [DARK_SEA_KEY];
 const SIDE = 44;
 const LIT = ['sea', 'wave', 'wave2', 'cloud'];
 const NIGHT = PAGES.findIndex(page => page.parts);
@@ -100,9 +103,7 @@ function Words({ words }: { words: SceneWord[] }) {
   );
 }
 
-function Overview({ words, name, height, filming }: { words: SceneWord[]; name: string; height: number; filming: boolean }) {
-  const listening = useListening();
-  const playing = recitingHere(listening) && !!listening?.playing;
+function Overview({ words, name, height }: { words: SceneWord[]; name: string; height: number }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', gap: 10 }}>
       <View style={{ alignSelf: 'stretch', paddingTop: height * 0.14, paddingBottom: UNDER, paddingHorizontal: SIDE, gap: 10 }}>
@@ -113,8 +114,6 @@ function Overview({ words, name, height, filming }: { words: SceneWord[]; name: 
         </AyahFlow>
         <Text style={{ color: SEA_ART.ink, fontSize: 16, textAlign: 'center', ...SHADOW }}>{name}</Text>
       </View>
-      {filming ? null : <Button pill label={playing ? 'أوقف' : 'استمع'} Icon={playing ? Pause : Play} accessibilityLabel={playing ? 'أوقف التلاوة' : `استمع إلى ${name}`}
-        onPress={() => (playing ? stopListening() : listen(DARK_SEA_KEY, DARK_SEA_KEY))} />}
     </View>
   );
 }
@@ -191,7 +190,7 @@ export default function DarkSea() {
   const filming = film === '1';
   const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
-  const { width, height: screen } = useWindowDimensions();
+  const { width, height: screen } = useSceneSize();
   const ref = useAnimatedRef<Animated.ScrollView>();
   const [page, setPage] = useState(0);
   const { height, onLayout } = useKeptPage(ref, page, screen);
@@ -222,6 +221,7 @@ export default function DarkSea() {
   const name = darkSeaName();
   const jump = (k: number) => ref.current?.scrollTo({ y: k * height, animated: !reduced });
   const leave = useSceneLeave();
+  const recited = useSceneListen(SEA_AYAH);
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: SEA_ART.black }} accessibilityLabel={`${name}: ${PAGES[page].name}`}>
@@ -234,7 +234,7 @@ export default function DarkSea() {
             const own = step.phrase ? words.filter(word => word.step === i) : [];
             return (
               <Pinned key={i} index={i} last={LAST} here={i === page} scroll={scroll} height={height}>
-                {i === 0 ? <Overview words={words} name={name} height={height} filming={filming} /> : <Stop index={i} words={own} height={height} night={night} end={end} />}
+                {i === 0 ? <Overview words={words} name={name} height={height} /> : <Stop index={i} words={own} height={height} night={night} end={end} />}
               </Pinned>
             );
           })}
@@ -243,11 +243,13 @@ export default function DarkSea() {
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />
             <View style={{ flex: 1 }} />
+            <ListenButton listen={recited} />
             <SceneWay links={DARK_SEA_LINKS} />
             <SoundButton of="الريح والموج" />
             <IconButton name="شارك" Icon={Send} label={`شارك ${name}`} onPress={() => shareDarkSea(palette)} />
+            <ToolsButton keys={SEA_AYAH} />
           </View>
-          <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
+          <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
             <StepDots column names={PAGES.map(each => each.name)} at={page} onPick={jump} palette={{ ...palette, highlight: SEA_ART.gold, muted: SEA_ART.muted, rule: SEA_ART.dotRule }} />
           </View>
         </>}
