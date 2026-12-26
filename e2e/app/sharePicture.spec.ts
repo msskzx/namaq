@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, open, test } from './fixtures';
+import { expect, named, open, test } from './fixtures';
 
 // The picture is drawn off the page only until it is captured, so its words are kept as they appear.
 async function sharedText(page: Page, label: string) {
@@ -58,7 +58,7 @@ test('«انسخ» in the share sheet copies the hadith the page shows, then its
 test('«انسخ» on the virtues of a person copies the reports of the Siyar with the hadiths', async ({ page }) => {
   await open(page, '/person?slug=abu-bakr-as-siddiq');
   const text = await copiedText(page, 'شارك مناقبه');
-  expect(text.startsWith('أبو بكر الصديق\n\n')).toBe(true);
+  expect(text.split('\n\n')[0]).toMatch(named('أبو بكر الصديق'));
   for (const words of ['أول من آمن من الرجال', 'أبو بكر سيدنا وخيرنا']) expect(text).toContain(words);
 });
 

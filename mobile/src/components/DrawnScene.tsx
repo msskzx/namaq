@@ -22,6 +22,7 @@ import { NoCopy } from '@/ui/copySlot';
 import CopyAyat from '@/components/quran/text/CopyAyat';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import StepDots from '@/ui/StepDots';
+import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import { ayahMushafWords } from '@/lib/mushaf';
@@ -51,7 +52,10 @@ import SoundButton from './scenes/SoundButton';
 import SceneMeanings, { meaningSources, quietInk, SCENE_ZOOM } from './scenes/SceneMeanings';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
+import { useSceneSize } from './scenes/SceneFrame';
 import SceneWay from './scenes/SceneWay';
+import { linkedAyat, ListenButton, RestOfAyah, ToolsButton } from './scenes/SceneAyah';
+import { useSceneListen } from '@/lib/hooks/useSceneListen';
 import Veil from './scenes/Veil';
 import { drawnPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
@@ -136,7 +140,8 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   const last = pages.length - 1;
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
-  const { width, height: screen, fontScale } = useWindowDimensions();
+  const { width, height: screen } = useSceneSize();
+  const { fontScale } = useWindowDimensions();
   const [page, setPage] = useState(0);
   const [sheet, setSheet] = useState<AyahSheetOpen | null>(null);
   const [drawn, setDrawn] = useState(false);
@@ -176,6 +181,11 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   const dotsTop = insets.top + BUTTONS;
   const palette = pages[page].darkInk ? light : dark;
   const leave = useSceneLeave(drawn);
+  const links = drawnPageLinks(scene, page);
+  const keys = linkedAyat(links);
+  const recited = useSceneListen(keys, page, page < last ? linkedAyat(drawnPageLinks(scene, page + 1)) : []);
+  const overBars = useTabBarSpace();
+  const goTo = (k: number) => ref.current?.scrollTo({ y: k * height, animated: !still });
   return (
     <ForcePalette value={palette}>
       <View style={{ flex: 1, backgroundColor: pages[page].darkInk ? DRAWN_ART.cream : DRAWN_ART.black }} accessibilityLabel={`${name}: ${names[page]}`}>
@@ -200,16 +210,21 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
         </Animated.View>
         <MoveHint hint={hint} hidden={hidden} />
         <View style={{ position: 'absolute', left: 0, top: dotsTop, bottom: insets.bottom, justifyContent: 'center' }}>
-          <StepDots column room={height - dotsTop - insets.bottom} names={names} at={page} onPick={k => ref.current?.scrollTo({ y: k * height, animated: !still })}
+          <StepDots column room={height - dotsTop - insets.bottom} names={names} at={page} onPick={goTo}
             palette={{ ...palette, highlight: pages[page].darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft }} />
         </View>
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />
           <View style={{ flex: 1 }} />
-          <SceneWay links={drawnPageLinks(scene, page)} />
+          <ListenButton listen={recited} />
+          <SceneWay links={links} />
           {still ? null : <SoundButton of="المشهد" />}
           <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${name}`} onPress={() => shareDrawn(scene, palette)} />
+          <ToolsButton keys={keys} />
         </View>
+        {recited.pointsOn ? (
+          <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: overBars + 8, alignItems: 'center' }}><RestOfAyah onPress={() => goTo(page + 1)} /></View>
+        ) : null}
         <AyahSheet open={sheet} onClose={() => setSheet(null)} palette={dark} />
       </View>
     </ForcePalette>

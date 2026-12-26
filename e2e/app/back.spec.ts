@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
-import { expect, longPress, open, openCards, openTool, test } from './fixtures';
+import { expect, longPress, loose, open, openCards, openTool, test } from './fixtures';
 
 // The home and Quran buttons hold page stacks, so the back arrow (and the swipe from the right edge on a phone) goes one page back.
 // A Quran tool's grid goes straight to the Quran hub (owner, 2026-11-15).
@@ -26,7 +26,8 @@ test.describe('going back', () => {
     // `cover` says the scene grew from its picture: the dark sea's card once had no width, and opened without it (#2032).
     await expect(page).toHaveURL(/\/scene\?.*cover=/);
     const scene = page.url();
-    await page.getByRole('link', { name: /^افتح صفحة/ }).filter({ visible: true }).first().click();
+    await page.getByRole('button', { name: 'أدوات الآية' }).filter({ visible: true }).click();
+    await page.getByRole('button', { name: 'صفحة الآية' }).click();
     await expect(page).toHaveURL(/\/ayah\?/);
     await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).last().click();
     await expect(page).toHaveURL(scene);
@@ -37,11 +38,11 @@ test.describe('going back', () => {
   // The quizzes tab opens its quizzes as one modal at a time, and gave a scene the same: back skipped the first of two (#1906).
   test('in the quizzes tab a scene opened twice goes back one page at a time', async ({ page }) => {
     const scene = page.getByRole('link', { name: /^افتح مشهد/ }).filter({ visible: true }).last();
-    const ayah = page.getByRole('link', { name: /^افتح صفحة/ }).filter({ visible: true }).last();
     await open(page, '/(tabs)/(quizzes)/ayah?key=24:40');
     await scene.click();
     await expect(page).toHaveURL(/\/scene\?/);
-    await ayah.click();
+    await page.getByRole('button', { name: 'أدوات الآية' }).filter({ visible: true }).last().click();
+    await page.getByRole('button', { name: 'صفحة الآية' }).click();
     await expect(page).toHaveURL(/\/ayah\?/);
     await scene.click();
     await expect(page).toHaveURL(/\/scene\?/);
@@ -144,7 +145,7 @@ test('a person found from home opens in the home tab, and back returns to the se
   await open(page, '/');
   await page.getByRole('button', { name: 'البحث' }).click();
   await page.getByLabel('ابحث في كل شيء').fill('أبو بكر الصديق');
-  await page.getByRole('link', { name: /^أبو بكر الصديق/ }).first().click();
+  await page.getByRole('link', { name: loose(/^أبو بكر الصديق/) }).first().click();
   await expect(page).toHaveURL(/\/person\?slug=/);
   await expect(page.getByRole('tab', { name: 'الرئيسية' })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('button', { name: 'رجوع' }).last().click();

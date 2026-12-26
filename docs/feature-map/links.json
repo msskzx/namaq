@@ -326,7 +326,7 @@
  },
  {
   "file": "mobile/src/components/CaliphScene.tsx",
-  "line": 100,
+  "line": 103,
   "owner": "CaliphScene",
   "key": "leave",
   "label": null,
@@ -361,7 +361,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 225,
+  "line": 224,
   "owner": "DarkSea",
   "key": "leave",
   "label": null,
@@ -374,7 +374,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 291,
+  "line": 293,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -388,7 +388,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 292,
+  "line": 294,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -402,7 +402,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 178,
+  "line": 183,
   "owner": "DrawnScene",
   "key": "leave",
   "label": null,
@@ -415,7 +415,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 257,
+  "line": 272,
   "owner": "DrawnActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3403,7 +3403,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 161,
+  "line": 163,
   "owner": "RahmanScene",
   "key": "leave",
   "label": null,
@@ -3416,7 +3416,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 261,
+  "line": 268,
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -4115,7 +4115,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 295,
+  "line": 296,
   "owner": "UmarScene",
   "key": "leave",
   "label": null,
@@ -4421,7 +4421,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetScenes.tsx",
-  "line": 78,
+  "line": 79,
   "owner": "ProphetScenes",
   "key": "onPress",
   "label": "إغلاق",
@@ -4537,7 +4537,7 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 20,
+  "line": 18,
   "owner": "SceneWay",
   "key": "hadith",
   "label": null,
@@ -4550,7 +4550,7 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 20,
+  "line": 18,
   "owner": "SceneWay",
   "key": "hadith",
   "label": null,
@@ -4563,20 +4563,7 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 24,
-  "owner": "SceneWay",
-  "key": "onPress",
-  "label": "افتح صفحة ‹› ‹›",
-  "how": "inTab",
-  "route": "/ayah",
-  "opens": "صفحة الآية",
-  "on": [
-   "المشهد"
-  ]
- },
- {
-  "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 26,
+  "line": 22,
   "owner": "SceneWay",
   "key": "onPress",
   "label": "افتح صفحة ‹›",
@@ -4676,7 +4663,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonCards.tsx",
-  "line": 34,
+  "line": 36,
   "owner": "PersonCard",
   "key": "way",
   "label": null,
@@ -4695,6 +4682,19 @@
    "الاختبار",
    "العلم",
    "القرآن",
+   "التراجم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/tarajim/PersonCards.tsx",
+  "line": 51,
+  "owner": "ProphetCard",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
    "التراجم"
   ]
  },
@@ -6368,7 +6368,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 60,
+  "line": 59,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "قصص السيرة",
@@ -6381,7 +6381,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 61,
+  "line": 60,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "الغزوات والمعارك",
@@ -6394,7 +6394,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 65,
+  "line": 64,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "كل التراجم",
@@ -6407,7 +6407,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 66,
+  "line": 65,
   "owner": "TarajimScreen",
   "key": "way",
   "label": null,
