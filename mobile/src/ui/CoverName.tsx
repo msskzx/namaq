@@ -2,6 +2,8 @@ import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { FadeEdge } from '@/ui/FadeCut';
 import { DRAWN_ART, PAGE_GUTTER, usePalette } from '@/lib/theme';
+import { marksOver } from '@shared/quran/nameMarks';
+import { plainName } from '@shared/quran/normalize';
 import { useInsideCard } from '@/ui/cardContext';
 
 const TALL = 550;
@@ -15,7 +17,7 @@ const BIGGEST_OF_TWO = 58;
 const LONG = 11;
 const LETTER = 0.5;
 
-const roomOver = (name: string) => (/\u0651\u064f|\u064f\u0651/.test(name) ? 30 : /\p{M}/u.test(name) ? 18 : -8);
+const ROOM_OVER = { stacked: 30, one: 18, none: -8 };
 
 export function nameLines(name: string): string[] {
   const words = name.split(' ');
@@ -33,7 +35,7 @@ export default function CoverName({ words: { over, name, main, small }, title, l
   const side = useInsideCard() ? 0 : -PAGE_GUTTER;
   const k = Math.min(1, height / TALL, width / WIDE);
   const lines = nameLines(name);
-  const letters = Math.max(...lines.map(line => line.replace(/\p{M}/gu, '').length));
+  const letters = Math.max(...lines.map(line => plainName(line).length));
   const size = Math.min((lines.length > 1 ? BIGGEST_OF_TWO : BIGGEST) * k, (width - PAGE_GUTTER * 2) / (letters * LETTER));
   const color = darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark;
   const line = darkInk ? DRAWN_ART.onLightSoft : DRAWN_ART.onDarkSoft;
@@ -47,7 +49,7 @@ export default function CoverName({ words: { over, name, main, small }, title, l
           <View style={{ height: height * VEIL_FADE }}><FadeEdge height={height * VEIL_FADE} side="top" tone={tone} palette={palette} /></View>
         </View>
         {over ? words(over, 22) : null}
-        <View style={{ marginTop: over ? roomOver(name) * k : 0 }}>
+        <View style={{ marginTop: over ? ROOM_OVER[marksOver(name)] * k : 0 }}>
           {lines.map(each => <Text key={each} allowFontScaling={false} style={{ color, fontSize: size, lineHeight: size * (lines.length > 1 ? 1.4 : 1.6), textAlign: 'center' }}>{each}</Text>)}
         </View>
         {main || small ? <View style={{ width: 48 * k, height: 2, backgroundColor: line, marginBottom: 8 * k }} /> : null}
