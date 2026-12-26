@@ -9,7 +9,8 @@ export type NameFact<P = AppPerson, F = PersonFact> = { person: P; name: string;
 
 const PROPHET = 'prophet-muhammad';
 const SKIP: Record<string, string> = namesSkip.skip;
-export const inName = (person: { name: string }, name: string) => ` ${bareName(person.name)} `.includes(` ${bareName(name)} `);
+const plainWords = (text: string) => ` ${text.split(/\s+/u).map(bareName).join(' ')} `;
+export const inName = (person: { name: string }, name: string) => plainWords(person.name).includes(plainWords(name));
 export const agreed = (fact: Pick<Reading, 'anonymous' | 'disputed'>) => !fact.anonymous && !fact.disputed;
 const settled = (fact: Reading) => agreed(fact) && !(fact.id && SKIP[fact.id]);
 

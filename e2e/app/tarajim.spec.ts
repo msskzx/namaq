@@ -21,7 +21,7 @@ test('the tarajim tab names no person but the Prophet ﷺ, and a group opens on 
   await page.getByRole('link', { name: named('العشرة المبشرون بالجنة') }).click();
   await expect(page.getByRole('heading', { name: named('العشرة المبشرون بالجنة') })).toBeVisible();
   await expect(page.getByRole('link', { name: loose(/^عمر بن الخطاب، الفاروق/) })).toBeVisible();
-  await expect(page.getByRole('link', { name: /من العشرة/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: loose(/من العشرة/) })).toHaveCount(0);
   await expect(page.getByRole('link', { name: loose(/^حمزة بن عبد المطلب/) })).toHaveCount(0);
 });
 
@@ -133,11 +133,11 @@ test('the ties page adds a person and draws the chain between them', async ({ pa
   await open(page, '/ties?slug=abu-bakr-as-siddiq');
   await page.getByRole('button', { name: 'أضف' }).click();
   await expect(page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' })).not.toBeFocused();
-  await page.getByRole('dialog').getByRole('button', { name: /^عمر بن الخطاب/ }).click();
-  await expect(page.getByRole('button', { name: 'إزالة عمر بن الخطاب' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: loose(/^عمر بن الخطاب/) }).click();
+  await expect(page.getByRole('button', { name: named('إزالة عمر بن الخطاب') })).toBeVisible();
   await expect(page.getByRole('button', { name: loose(/^أبوه: عثمان/) })).toHaveCount(0);
   await expect(page.getByRole('button', { name: loose(/^أم كلثوم زوجةُ عمر/) })).toBeVisible();
-  await page.getByRole('button', { name: 'إزالة عمر بن الخطاب' }).click();
+  await page.getByRole('button', { name: named('إزالة عمر بن الخطاب') }).click();
   await expect(page.getByRole('button', { name: loose(/^أبوه: عثمان/) })).toBeVisible();
 });
 
@@ -238,7 +238,7 @@ test('between filters the kinds of tie it draws', async ({ page }) => {
 // small graphs must read well). Umar married Ali's daughter, so «خَتَن» joins them side by side.
 test('between leaves room for the word of a tie between two people side by side', async ({ page }) => {
   await open(page, '/between?slugs=prophet-muhammad,abu-bakr-as-siddiq,umar-ibn-al-khattab,ali-ibn-abi-talib');
-  const box = async (name: string) => (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+  const box = async (name: string) => (await page.getByRole('button', { name: named(name) }).boundingBox())!;
   const [umar, ali] = [await box('عمر بن الخطاب'), await box('علي بن أبي طالب')];
   const apart = (a: typeof umar, b: typeof umar) => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
   for (const word of await page.getByText('خَتَن', { exact: true }).all()) {
@@ -257,8 +257,8 @@ test('between two people shows the chain that joins them, with its pages', async
   await page.getByRole('tab', { name: 'الرسم' }).click();
   await page.getByRole('button', { name: 'أضف' }).click();
   await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('العباس');
-  await page.getByRole('dialog').getByRole('button', { name: /^العباس/ }).first().click();
-  await expect(page.getByRole('button', { name: /^العباس بن / })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: loose(/^العباس/) }).first().click();
+  await expect(page.getByRole('button', { name: loose(/^العباس بن /) })).toBeVisible();
 });
 
 // The person page draws what we have of him (owner, 2026-11-19): «نسبه» as the book's text (2026-11-23), «حياته» on the timeline

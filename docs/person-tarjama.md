@@ -61,3 +61,22 @@ A virtue's span runs to the end of its sentence when the sentence's meaning need
 ## A report in the Sahih's words
 
 The owner ruled on 2026-12-13 that when the editor's note gives a report's number in al-Bukhari or Muslim, the report is shown in the Sahih's text, with no check that the wording matches. So for a report told with its chain (`report.isnadSpan`), `sahihOfFact` opens the note's best route with no minimum share. Al-Dhahabi's own statements still need most of their words found, because a note after his summary often cites a whole story. Notes sometimes misprint a number: Hatib's slave report is noted as Muslim 2195, but the report is 2495. `virtueSahih.json` is read first. Its `sayings` correct such numbers or name the hadith for a report whose note gives the wrong one. Abu Hurayrah's spread cloak, for example, is al-Bukhari 7354, which holds his oath word for word. Its `siyar` list keeps a report in al-Dhahabi's words when no Sahih holds it. Its `byNote` list pins every chained report that opens its note's hadith below the usual share: a report not on the list keeps al-Dhahabi's words. So a note that adds «وأخرجه البخاري … من حديث فلان», another companion's hadith, cannot open unseen. A test checks that each listed report shows that hadith.
+
+## How a name is vowelled
+
+A name shows al-Dhahabi's vowels, never ours (owner, 2026-12-06). `vowelledName` takes the words that open one of the person's own lines when they are the name itself and stand in the nominative. A line in the genitive or accusative («جَعْفَرِ بنِ …») is no heading.
+
+That left 48 names bare, and the owner asked for them on 2026-12-26. Our edition prints the caliphs' volume without vowels, and some people are known by a name their heading does not open with («أبو هريرة»). `data/graph/decisions/nameVowels.json` lists where al-Dhahabi vowels these names elsewhere in the Siyar, with the volume and the page. When no page has the whole name in the nominative, the entry gives it in parts, each part copied from a page. A test reads every page listed. Only «رسول الله ﷺ» is written without vowels.
+
+## The ring beside a name
+
+Every person has a ring (owner, 2026-12-26). `shared/titleSeals.ts` fills it with the first of these:
+
+1. A title the sources give them without a dispute (`TITLE_SEALS`).
+2. Their kunya, if the name shown does not already hold it.
+3. Their tribe, from the end of their full name. «القرشي» and «الأنصاري» come last, because most people share them. City names such as «المدني» are left out.
+4. Their first name.
+
+Titles are vowelled as the Siyar vowels their words. «ذو النورين» is bare because no source we hold vowels it. Rabi'ah ibn Abdullah ibn al-Hudayr's tribe is printed «التميمي» in our copy, although he is from Taym of Quraysh («التيمي»), so his ring says «القرشي» until the page is checked against a scan.
+
+The lines are drawn ahead of time in the Gulzar font. Run `npm run covers` after a change to people or titles; `mobile/src/lib/titleSeals.test.ts` fails when a line has no drawing.

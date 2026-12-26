@@ -36,7 +36,7 @@ export default function PersonScreen() {
     <PicturePage palette={palette} atHead={atHead}>
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 18 }}>
-        <PageHead art={art} title={pageTitle(person)} seal={personSeal(person).seal?.written} palette={palette} />
+        <PageHead art={art} title={pageTitle(person)} seal={personSeal(person).seal.written} palette={palette} />
         <View onLayout={event => { under.current = event.nativeEvent.layout.y; }}>
           <PersonPage headed person={person} palette={palette} onPerson={open => openPerson(open)} jump={y => scroll.current?.scrollTo({ y: Math.max(0, under.current + y - topSpace - JUMP_ROOM), animated: true })} />
         </View>

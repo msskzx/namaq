@@ -38,9 +38,10 @@ function attendance(battles: PersonLink[], absentFrom: PersonLink[]) {
 /** The same page of the same book. */
 const sameRef = (a: PageRef, b: PageRef) => a.volume === b.volume && a.page === b.page && a.work === b.work;
 
-// The name as al-Dhahabi vowels it (owner, 2026-12-06: names follow the book's vowelling): the words that open his own
-// line, or another of his names, when they are the name itself. A line in the genitive or accusative («جَعْفَرِ بنِ …»,
-// read after a word before it) is no heading, and a name the book never opens a line with stays as it is.
+export const NAME_VOWELS_FILE = 'data/graph/decisions/nameVowels.json';
+export const NAME_VOWELS = (JSON.parse(readFileSync(NAME_VOWELS_FILE, 'utf8')) as { names: Record<string, { text: string; volume: number; page: string }[]> }).names;
+
+// see docs/person-tarjama.md
 export function vowelledName(person: AppPerson): Pick<AppPerson, 'vowelled'> | Record<string, never> {
   const name = bareName(person.name).split(' ');
   for (const fact of [person.fullName, ...(person.otherNames ?? []), ...person.kunya, ...person.laqab, ...person.nameVariants]) {
@@ -48,9 +49,11 @@ export function vowelledName(person: AppPerson): Pick<AppPerson, 'vowelled'> | R
     if (words.length < name.length || bareName(words.slice(0, name.length).join(' ')) !== name.join(' ')) continue;
     if (/[ًٌٍَِ]$/u.test(words[0]) && !/[ٌُ]$/u.test(words[0])) continue;
     const vowelled = words.slice(0, name.length).join(' ').replace(/[،,.]$/u, '');
-    return /[ً-ْ]/u.test(vowelled) ? { vowelled } : {};
+    if (/[ً-ْ]/u.test(vowelled)) return { vowelled };
+    break;
   }
-  return {};
+  const elsewhere = NAME_VOWELS[person.slug];
+  return elsewhere ? { vowelled: elsewhere.map(({ text }) => text).join(' ') } : {};
 }
 
 export const VIRTUE_SAHIH_FILE = 'data/graph/decisions/virtueSahih.json';

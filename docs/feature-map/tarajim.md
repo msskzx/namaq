@@ -32,14 +32,15 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:34](../../mobile/src/components/tarajim/PersonCards.tsx#L34) |
+| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:36](../../mobile/src/components/tarajim/PersonCards.tsx#L36) |
+| `ProphetCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:51](../../mobile/src/components/tarajim/PersonCards.tsx#L51) |
 | `TOGETHER` | النسب | [النسب](nasab.md) | [screens/tarajim.tsx:25](../../mobile/src/screens/tarajim.tsx#L25) |
 |  | شبكة الصلات | [شبكة الصلات](between.md) | [screens/tarajim.tsx:26](../../mobile/src/screens/tarajim.tsx#L26) |
 |  | حياتهم معًا | [حياتهم معًا](life.md) | [screens/tarajim.tsx:27](../../mobile/src/screens/tarajim.tsx#L27) |
-| `TarajimScreen` | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:60](../../mobile/src/screens/tarajim.tsx#L60) |
-|  | الغزوات والمعارك | [الغزوات والمعارك](atlas.md) | [screens/tarajim.tsx:61](../../mobile/src/screens/tarajim.tsx#L61) |
-|  | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:65](../../mobile/src/screens/tarajim.tsx#L65) |
-|  | (way) | [كل التراجم](people.md) | [screens/tarajim.tsx:66](../../mobile/src/screens/tarajim.tsx#L66) |
+| `TarajimScreen` | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:59](../../mobile/src/screens/tarajim.tsx#L59) |
+|  | الغزوات والمعارك | [الغزوات والمعارك](atlas.md) | [screens/tarajim.tsx:60](../../mobile/src/screens/tarajim.tsx#L60) |
+|  | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:64](../../mobile/src/screens/tarajim.tsx#L64) |
+|  | (way) | [كل التراجم](people.md) | [screens/tarajim.tsx:65](../../mobile/src/screens/tarajim.tsx#L65) |
 
 ## Sheets
 

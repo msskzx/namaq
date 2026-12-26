@@ -18,3 +18,21 @@ export function placeLines(art: Readonly<Record<string, Drawn>>, lines: readonly
     return { outline, place };
   });
 }
+
+const SHRINK = 0.97;
+
+export function placeInRing(art: Readonly<Record<string, Drawn>>, lines: readonly string[], ring: { middle: number; radius: number; largest: number; gap: number }) {
+  const boxes = lines.map(line => art[line].box);
+  const fits = (size: number) => {
+    const height = boxes.reduce((sum, box) => sum + box[3] * size, ring.gap * (lines.length - 1));
+    let y = -height / 2;
+    return boxes.every(([, , across, down]) => {
+      const far = Math.max(Math.abs(y), Math.abs(y + down * size));
+      y += down * size + ring.gap;
+      return Math.hypot(across * size / 2, far) <= ring.radius;
+    });
+  };
+  let largest = ring.largest;
+  while (lines.length > 0 && !fits(largest / EM)) largest *= SHRINK;
+  return placeLines(art, lines, { top: ring.middle - ring.radius, width: 2 * ring.radius, height: 2 * ring.radius, largest, gap: ring.gap }, ring.middle);
+}

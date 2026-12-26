@@ -4663,7 +4663,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonCards.tsx",
-  "line": 34,
+  "line": 36,
   "owner": "PersonCard",
   "key": "way",
   "label": null,
@@ -4682,6 +4682,19 @@
    "الاختبار",
    "العلم",
    "القرآن",
+   "التراجم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/tarajim/PersonCards.tsx",
+  "line": 51,
+  "owner": "ProphetCard",
+  "key": "way",
+  "label": null,
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
    "التراجم"
   ]
  },
@@ -6355,7 +6368,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 60,
+  "line": 59,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "قصص السيرة",
@@ -6368,7 +6381,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 61,
+  "line": 60,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "الغزوات والمعارك",
@@ -6381,7 +6394,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 65,
+  "line": 64,
   "owner": "TarajimScreen",
   "key": "way",
   "label": "كل التراجم",
@@ -6394,7 +6407,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 66,
+  "line": 65,
   "owner": "TarajimScreen",
   "key": "way",
   "label": null,
