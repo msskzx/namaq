@@ -24,6 +24,13 @@ function endAfter(source: string, words: string, start: number): number {
   return i;
 }
 
+export function cutBetween(source: string, opens: string, ends: string, after = 0): { from: number; text: string } {
+  const from = find(source, opens, after);
+  const to = from < 0 ? -1 : endAfter(source, ends, from);
+  if (to < 0) throw new Error(`no «${opens}» … «${ends}» in the text`);
+  return { from, text: source.slice(from, to) };
+}
+
 const NUMBERED = /^[٠-٩]+ - /;
 const ISNAD_OPENINGS = ['حدثنا', 'حدثني', 'وقال عبدان أخبرني'];
 
