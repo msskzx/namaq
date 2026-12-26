@@ -26,7 +26,7 @@ export default function SectionBar({ titles, on, label, palette, onPress }: { ti
               style={({ pressed }) => ({ flexGrow: 1, minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center', opacity: pressed && !open ? 0.6 : 1 })}>
               {open && <View style={{ position: 'absolute', top: INSET, bottom: INSET, left: INSET, right: INSET, borderRadius: CARD.borderRadius - INSET, ...fillStyle(palette, true) }} />}
               {i > 0 && !open && i - 1 !== at && <View style={{ position: 'absolute', right: 0, top: 13, bottom: 13, width: 1, backgroundColor: palette.rule, opacity: 0.6 }} />}
-              <Text style={{ color: open ? palette.onAccent : palette.ink, fontSize: picks ? 15 : 14, paddingHorizontal: picks ? 13 : 5 }}>{title}</Text>
+              <Text style={{ color: open ? palette.onAccent : palette.ink, fontSize: picks ? 15 : 14, paddingHorizontal: picks ? 11 : 5 }}>{title}</Text>
             </Tap>
           );
         })}

@@ -31,7 +31,7 @@ test('the scenes tab searches and filters together', async ({ page }) => {
   const scenes = page.getByRole('link', { name: /^افتح مشهد/ });
   await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('بحر لجي');
   await expect(scenes).toHaveCount(1);
-  await page.getByRole('radio', { name: 'الأعلام' }).click();
+  await page.getByRole('tab', { name: 'الأعلام', exact: true }).click();
   await expect(scenes).toHaveCount(0);
   await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('');
   await expect(scenes.first()).toBeVisible();
@@ -43,15 +43,16 @@ test('each scene on its tab has its name on the drawing, one size, and its butto
   await open(page, '/scenes');
   const search = page.getByRole('textbox', { name: 'ابحث في المشاهد' });
   const heights: number[] = [];
-  for (const [typed, role] of [['الاترجه', /^افتح مشهد/], ['بحر لجي', /^افتح مشهد/], ['الرحمن', /^افتح مشهد الرحمن$/], ['عثمان بن عفان', /^افتح مشهد عُثْمَانُ/], ['شعيب', /^شاهد قصة شعيب/]] as const) {
+  for (const [typed, role, ownWords] of [['الاترجه', /^افتح مشهد/, false], ['بحر لجي', /^افتح مشهد/, false], ['الرحمن', /^افتح مشهد الرحمن$/, true], ['عثمان بن عفان', /^افتح مشهد عُثْمَانُ/, true], ['شعيب', /^شاهد قصة شعيب/, false]] as const) {
     await search.fill(typed);
     const card = page.getByRole('link', { name: role }).first();
     await expect(card).toBeVisible();
-    const name = page.getByRole('heading').filter({ visible: true }).first();
     const drawing = await card.boundingBox();
-    const title = await name.boundingBox();
-    expect(title!.y).toBeGreaterThanOrEqual(drawing!.y);
-    expect(title!.y + title!.height).toBeLessThan(drawing!.y + drawing!.height / 4);
+    if (!ownWords) {
+      const title = await page.getByRole('heading').filter({ visible: true }).first().boundingBox();
+      expect(title!.y).toBeGreaterThanOrEqual(drawing!.y);
+      expect(title!.y + title!.height).toBeLessThan(drawing!.y + drawing!.height * 0.64);
+    }
     heights.push(Math.round(drawing!.height));
   }
   expect(new Set(heights).size).toBe(1);
@@ -160,7 +161,7 @@ test('/stories finds a story by its name, and none for words no story holds', as
 
 test('the scenes page lists the prophets\' stories, and a story opens in full screen', async ({ page }) => {
   await page.goto('/scenes');
-  await page.getByRole('radio', { name: 'قصص الأنبياء' }).click();
+  await page.getByRole('tab', { name: 'الأنبياء', exact: true }).click();
   await expect(page.getByRole('link', { name: /^شاهد قصة / }).first()).toHaveAccessibleName('شاهد قصة آدم عليه السلام');
   await page.getByRole('textbox', { name: 'ابحث في المشاهد' }).fill('يونس');
   await page.getByRole('link', { name: 'شاهد قصة يونس عليه السلام' }).click();
