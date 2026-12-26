@@ -10,9 +10,9 @@ export function openPage(segments: readonly string[]): { tab: string; page: stri
   return { tab, page: segments.slice(2).join('/') || ROOT_OF[tab] || tab };
 }
 
-export const FULL_PAGES = new Set(['read', 'mushaf', 'atlas', 'book', 'scene', 'watch', 'quiz/play', 'quiz/party/[code]']);
+export const FULL_PAGES = new Set(['read', 'mushaf', 'atlas', 'book', 'scene', 'watch', 'play', 'quiz/play', 'quiz/party/[code]']);
 
-export const HIDES_BAR = new Set(['scene', 'watch', 'quiz/play', 'quiz/party/[code]']);
+export const HIDES_BAR = new Set(['scene', 'watch', 'play', 'quiz/play', 'quiz/party/[code]']);
 
 export const TAB_HOME = { '(home)': '/', '(quran)': '/quran', '(hadith)': '/hadith', '(tarajim)': '/tarajim', '(scenes)': '/scenes' } as const;
 export type BarTab = keyof typeof TAB_HOME;

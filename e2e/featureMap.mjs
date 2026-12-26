@@ -64,6 +64,7 @@ export const SCREENS = [
 
   { file: '(tabs)/(scenes)/scenes', name: 'المشاهد', section: 'المشاهد', tabBar: 'المشاهد' },
   { file: `${IN_EVERY_TAB}/scene`, name: 'المشهد', section: 'المشاهد', covers: 'a scene fills the screen', from: [['المشاهد', '‹غلاف المشهد›'], ['صفحة الآية', '‹غلاف المشهد›'], ['حديث الصحيح', '‹غلاف المشهد›'], ['قصة النبي', 'شاهد القصة'], ['قصة النبي', '‹مشهد من القصة›']], sample: '?id=rahman' },
+  { file: `${IN_EVERY_TAB}/play`, name: 'لعبة الأطفال', section: 'المشاهد', covers: 'a child plays it on the whole screen', from: [['المشاهد', '‹غلاف اللعبة›']], sample: '?game=hear' },
 
   { file: '(tabs)/(quizzes)/quizzes', name: 'الاختبارات', section: 'الاختبارات', from: [['الرئيسية', 'الاختبارات']] },
   { file: '(tabs)/(quizzes)/quiz/science', name: 'العلم', section: 'الاختبارات', from: [['الاختبارات', '‹اسم العلم›']], sample: '?id=history' },

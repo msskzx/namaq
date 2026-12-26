@@ -130,11 +130,11 @@ flowchart TB
   s36["مدونتي"]
   s37["المكتبة"]
   s38["الكتاب"]
-  s64["الإعدادات"]
-  s65["عن نمق"]
-  s66["سياسة الخصوصية"]
-  s67["المصادر والتراخيص"]
-  s68["زمن الفتح"]
+  s65["الإعدادات"]
+  s66["عن نمق"]
+  s67["سياسة الخصوصية"]
+  s68["المصادر والتراخيص"]
+  s69["زمن الفتح"]
   bars31{{"شريط التبويب: الرئيسية"}} --> s31
   s31 -- "البحث" --> s32
   s31 -- "الأدوات" --> s33
@@ -146,11 +146,11 @@ flowchart TB
   s33 -- "المكتبة" --> s37
   s37 -- "‹اسم الكتاب›" --> s38
   s31 -- "افتح تفسير السعدي" --> s38
-  s31 -- "الإعدادات" --> s64
-  s64 -- "عن نمق" --> s65
-  s64 -- "سياسة الخصوصية" --> s66
-  s64 -- "المصادر والتراخيص" --> s67
-  s64 -- "زمن الفتح" --> s68
+  s31 -- "الإعدادات" --> s65
+  s65 -- "عن نمق" --> s66
+  s65 -- "سياسة الخصوصية" --> s67
+  s65 -- "المصادر والتراخيص" --> s68
+  s65 -- "زمن الفتح" --> s69
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -208,6 +208,7 @@ flowchart TB
 flowchart TB
   s54["المشاهد"]
   s55["المشهد"]
+  s56["لعبة الأطفال"]
   bars54{{"شريط التبويب: المشاهد"}} --> s54
   s54 -- "‹غلاف المشهد›" --> s55
   s5(["صفحة الآية"])
@@ -220,6 +221,7 @@ flowchart TB
   class s9 elsewhere
   s9 -- "شاهد القصة" --> s55
   s9 -- "‹مشهد من القصة›" --> s55
+  s54 -- "‹غلاف اللعبة›" --> s56
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -227,25 +229,25 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s56["الاختبارات"]
-  s57["العلم"]
-  s58["عادت إليك"]
-  s59["سؤال من البحث"]
-  s60["اختبار فردي"]
-  s61["الاختبار"]
-  s62["اختبار جماعي"]
-  s63["غرفة الاختبار الجماعي"]
+  s57["الاختبارات"]
+  s58["العلم"]
+  s59["عادت إليك"]
+  s60["سؤال من البحث"]
+  s61["اختبار فردي"]
+  s62["الاختبار"]
+  s63["اختبار جماعي"]
+  s64["غرفة الاختبار الجماعي"]
   s31(["الرئيسية"])
   class s31 elsewhere
-  s31 -- "الاختبارات" --> s56
-  s56 -- "‹اسم العلم›" --> s57
-  s56 -- "عادت إليك" --> s58
-  s56 -- "ابحث في الاختبارات ← ‹سؤال›" --> s59
-  s56 -- "اختبار فردي" --> s60
-  s60 -- "ابدأ الاختبار" --> s61
-  s56 -- "اختبار جماعي" --> s62
-  s62 -- "ابدأ" --> s63
-  s62 -- "انضم" --> s63
+  s31 -- "الاختبارات" --> s57
+  s57 -- "‹اسم العلم›" --> s58
+  s57 -- "عادت إليك" --> s59
+  s57 -- "ابحث في الاختبارات ← ‹سؤال›" --> s60
+  s57 -- "اختبار فردي" --> s61
+  s61 -- "ابدأ الاختبار" --> s62
+  s57 -- "اختبار جماعي" --> s63
+  s63 -- "ابدأ" --> s64
+  s63 -- "انضم" --> s64
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -253,8 +255,8 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s69["صفحة غير موجودة"]
-  s70["مقاسات الأشجار"]
+  s70["صفحة غير موجودة"]
+  s71["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -318,6 +320,7 @@ flowchart TB
 | [حياتهم معًا](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم معًا<br>الترجمة ← افتح حياته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/life.tsx` |
 | [المشاهد](feature-map/scenes.md) | `/scenes` | shown | شريط التبويب: المشاهد | `mobile/src/app/(tabs)/(scenes)/scenes.tsx` |
 | [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | المشاهد ← ‹غلاف المشهد›<br>صفحة الآية ← ‹غلاف المشهد›<br>حديث الصحيح ← ‹غلاف المشهد›<br>قصة النبي ← شاهد القصة<br>قصة النبي ← ‹مشهد من القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/scene.tsx` |
+| [لعبة الأطفال](feature-map/play.md) | `/play?game=hear` | covered: a child plays it on the whole screen | المشاهد ← ‹غلاف اللعبة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/play.tsx` |
 | [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | الرئيسية ← الاختبارات | `mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` |
 | [العلم](feature-map/quiz-science.md) | `/quiz/science?id=history` | shown | الاختبارات ← ‹اسم العلم› | `mobile/src/app/(tabs)/(quizzes)/quiz/science.tsx` |
 | [عادت إليك](feature-map/quiz-missed.md) | `/quiz/missed` | shown | الاختبارات ← عادت إليك | `mobile/src/app/(tabs)/(quizzes)/quiz/missed.tsx` |

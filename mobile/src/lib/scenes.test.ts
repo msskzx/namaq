@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
+import { GAMES } from '@shared/play/games';
+import { THINGS } from '@shared/play/hear';
 import { plainSpelling } from '@shared/quran/searchText';
+import { normalizeWord } from '@shared/quran/normalize';
 import { BOOK_SCENES } from '@shared/scenes/drawn';
 import { shownText } from '@shared/scenes/drawn/words';
 import { UMAR_KEY } from '@shared/scenes/umar';
@@ -70,5 +73,16 @@ describe('the search and filter of «المشاهد»', () => {
     expect(shownItems('', 'prophets')).toEqual(stories);
     expect(shownItems('', 'hadith')).toEqual(shownScenes('', 'hadith').map(scene => ({ scene })));
     expect(shownItems('يونس عليه السلام', 'prophets')).toContainEqual({ prophet: 'yunus' });
+  });
+
+  it('shows the children\'s games last among all, alone under «للأطفال», and finds each by its name', () => {
+    const games = GAMES.map(({ id }) => ({ game: id }));
+    expect(shownItems('', 'kids')).toEqual(games);
+    expect(shownItems('').slice(-games.length)).toEqual(games);
+    for (const { id, name } of GAMES) expect(shownItems(name)).toContainEqual({ game: id });
+  });
+
+  it('names in the games only things that the ayah shown with them mentions', () => {
+    for (const { name, ayah } of THINGS) expect(ayahOf(ayah)!.words.map(normalizeWord).some(word => word.endsWith(normalizeWord(name))), name).toBe(true);
   });
 });
