@@ -73,9 +73,8 @@ import { BattleHero, StoryHero } from './Hero';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import FadeCut from '@/ui/FadeCut';
-import { QuranWord } from '@/components/quran/text/AyahFlow';
 import { momentWords } from '@shared/hadith/reportText';
-import { isPictured, PICTURE_SHAPE } from '@shared/stories/chapterPictures';
+import { isPictured } from '@shared/stories/chapterPictures';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
 import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
@@ -126,9 +125,9 @@ import { askedNow } from '@/lib/openOnce';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
 import { allScenes } from '@/lib/links';
-import { UMAR_KEY } from '@shared/scenes/umar';
-import { caliphOf } from '@shared/scenes/caliphs';
 import { sceneOf as listedScene } from './scenes/SceneCard';
+import { SharedStory, StoryCover } from './prophets/StoryCard';
+import { SCENES_NEWEST_FIRST } from '@shared/scenes/added';
 import { FEATURE_ICON, QUIZ_FEATURE, QUIZ_ICON } from './featureIcons';
 import { HeadPictures, usePictured, type PostArt } from '@/ui/headArt';
 import { juzLabel, openJuz } from '@/lib/juz';
@@ -141,12 +140,6 @@ import { SahihHadithView } from '@/components/Sahih';
 import { kitabOf, placeOf, type SahihSlug } from '@shared/sahih';
 import type { BookId } from '@shared/books';
 import { BookCard, SHELF_GAP, Shelf, TUHFA, useShelfRow } from '@/components/BookShelf';
-import { DarkSeaActions, DarkSeaCard, darkSeaName, darkSeaSourceList, openDarkSea } from './DarkSea';
-import { DrawnActions, DrawnCard, drawnSourceList, openDrawn } from './DrawnScene';
-import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
-import { drawnScene } from '@shared/scenes/drawn';
-import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
-import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './RahmanScene';
 import { gharibPlace, gharibWordsAt, mufradatArticle } from '@shared/quran/wordBooks';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, mukhtarSize } from '@shared/lexicon/mukhtar';
@@ -162,7 +155,6 @@ import { CopyWords, NoCopy } from '@/ui/copySlot';
 import { words as wordCounts } from '@/lib/words';
 import { gharibSource, Mufradat } from './GharibSheet';
 import { MUFRADAT_BOOK } from '@shared/quran/gharib';
-import { CopyPlace } from '@/components/quran/text/CopyAyat';
 import AyahPlace from './quran/text/AyahPlace';
 import LitAyat from './quran/text/LitAyat';
 import { TUHFA_PASSAGES, tuhfaPassage } from '@shared/tajwid/passages';
@@ -178,9 +170,7 @@ import { momentItem, nameItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
 import { toldPage, toldSlugs } from '@shared/quran/prophets/told';
 import { pageName as prophetPageName } from '@shared/quran/prophets';
-import PictureBand from './prophets/PictureBand';
-import { coverPicture, coverScene, hasCover } from './prophets/pictures';
-import { sceneTitle } from './prophets/SceneText';
+import { coverScene } from './prophets/pictures';
 import { check, DEFAULT_LIST, DEFAULT_SOLO, isCompare, isTree, pick, questionState, reveal, startSolo, typeAnswer, type SoloQuestion, type SoloRun } from '@/lib/quiz';
 import { readAyah } from '@/lib/openReader';
 import QuizChoice, { QuizPrompt } from './QuizChoice';
@@ -262,6 +252,7 @@ function Post({ head, place, way, open, opens, press, actions, share, picture, v
   foot?: React.ReactNode;
   after?: React.ReactNode;
   palette: Palette; children: React.ReactNode | ((open: () => void) => React.ReactNode) }) {
+  const over = isValidElement<{ over?: boolean }>(head) && !!head.props.over;
   const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, place, head.props.sub].filter(Boolean).join(' · ') : '';
   const [expanded, setExpanded] = useState(false);
   const menu = useNotMine();
@@ -274,14 +265,14 @@ function Post({ head, place, way, open, opens, press, actions, share, picture, v
           ? <CardShare head={picture?.head ?? head} sources={source} bleed={bleed} palette={palette} onVideo={video}>{picture?.body ?? body(() => {})}</CardShare>
           : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{body(openIt)}</CardWithRow>
   );
+  const shown = opens ? <ZoomOpen way={opens.way}>{go => {
+      const openIt = () => { opens.first?.(); go(); };
+      return card(<OpenButton label={opens.label} onPress={openIt} />, openIt,
+        opens.hint ? { onPress: openIt, hint: opens.hint } : press);
+    }}</ZoomOpen> : card(open, press?.onPress ?? (() => {}));
   return (
     <PostGround gap={HEAD_GAP} palette={palette}>
-      {pictures && bleed ? <View style={{ marginBottom: -HEAD_GAP - UNDER_PICTURE }}>{head}</View> : head}
-      {opens ? <ZoomOpen way={opens.way}>{go => {
-        const openIt = () => { opens.first?.(); go(); };
-        return card(<OpenButton label={opens.label} onPress={openIt} />, openIt,
-          opens.hint ? { onPress: openIt, hint: opens.hint } : press);
-      }}</ZoomOpen> : card(open, press?.onPress ?? (() => {}))}
+      {pictures && over ? <View>{head}{shown}</View> : <>{pictures && bleed ? <View style={{ marginBottom: -HEAD_GAP - UNDER_PICTURE }}>{head}</View> : head}{shown}</>}
       {after}
     </PostGround>
   );
@@ -1122,19 +1113,18 @@ function SavedPost({ item, palette }: { item: SavedItem; palette: Palette }) {
 
 const StoryPost = memo(function StoryPost({ slug, palette: base }: { slug: string; palette: Palette }) {
   const palette = usePictured(base, 'prophets');
+  const width = usePageWidth();
   const told = toldPage(slug);
   if (!told) return null;
   const name = prophetPageName(told.prophet);
   const scene = coverScene(slug, told.story.scenes);
-  const drawn = hasCover(slug);
   const open = () => openProphetStory(slug);
+  const head = <PostHead Icon={FEATURE_ICON.prophets} over title="من قصص الأنبياء" sub={name} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />;
   return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.prophets} art="prophets" join={!drawn} title="من قصص الأنبياء" sub={name} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />}
+    <Post palette={palette} bleed head={head} picture={{ head, body: <SharedStory slug={slug} palette={palette} /> }}
       open={<OpenButton label={`افتح قصة ${name}`} onPress={open} />} press={{ onPress: open, hint: 'يفتح القصة' }}
       source={mushafOf(`${scene.ayat[0]}:${scene.ayat[1]}`)}>
-      {drawn ? <PictureBand picture={coverPicture(slug)} shape={PICTURE_SHAPE} /> : null}
-      <CopyPlace keys={[`${scene.ayat[0]}:${scene.ayat[1]}`]} /><CopyWords ayah>{sceneTitle(scene)}</CopyWords>
-      <View style={{ padding: PAGE_GUTTER }}><QuranWord look={{ color: palette.ink }} place={{ textAlign: 'center' }}>{sceneTitle(scene)}</QuranWord></View>
+      <View style={{ paddingBottom: 12 }}><StoryCover slug={slug} width={width} /></View>
     </Post>
   );
 });
@@ -1219,35 +1209,13 @@ function BooksPost({ day, palette: base }: { day: number; palette: Palette }) {
 const ScenePost = memo(function ScenePost({ id, palette: base }: { id: string; palette: Palette }) {
   const palette = usePictured(base, 'scenes');
   const width = usePageWidth();
-  if (id === RAHMAN_KEY) return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} art="scenes" title="من المشاهد" sub="الرحمن" palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
-      open={<RahmanActions only="open" />} share={<RahmanActions only="share" />} source={rahmanSourceList()}>
-      <View style={{ paddingBottom: 12 }}><RahmanCard palette={palette} width={width} bleed onPress={openRahman} /></View>
-    </Post>
-  );
-  const drawn = drawnScene(id);
-  if (drawn) return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} art="scenes" title="من المشاهد" palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
-      open={<DrawnActions scene={drawn} palette={palette} only="open" />} share={<DrawnActions scene={drawn} palette={palette} only="share" />} source={drawnSourceList(drawn)}>
-      <View style={{ paddingBottom: 12 }}><DrawnCard scene={drawn} palette={palette} width={width} bleed onPress={() => openDrawn(drawn)} /></View>
-    </Post>
-  );
-  if (id === UMAR_KEY || caliphOf(id)) {
-    const { name, sources, card } = listedScene(id);
-    const show = () => openScene(id);
-    return (
-      <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} art="scenes" title="من المشاهد" palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
-        open={<OpenButton label={`افتح مشهد ${name}`} onPress={show} />} share={false} source={sources}>
-        <View style={{ paddingBottom: 12 }}>{card({ palette, width, bleed: true, onPress: show })}</View>
-      </Post>
-    );
-  }
-  if (id !== DARK_SEA_KEY) return null;
+  if (!SCENES_NEWEST_FIRST.includes(id)) return null;
+  const { name, title, sources, share, card } = listedScene(id);
+  const show = () => openScene(id);
   return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} art="scenes" title="من المشاهد" sub={darkSeaName()} palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
-      open={<DarkSeaActions palette={palette} only="open" feed />} share={<DarkSeaActions palette={palette} only="share" />}
-      source={darkSeaSourceList()}>
-      <View style={{ paddingBottom: 12 }}><DarkSeaCard palette={palette} bleed onPress={openDarkSea} /></View>
+    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.scenes} over title="من المشاهد" sub={title} palette={palette} open={{ onPress: () => goTo('/scenes'), label: 'افتح المشاهد' }} />}
+      open={<OpenButton label={`افتح مشهد ${name}`} onPress={show} />} share={share?.(palette) ?? false} source={sources}>
+      <View style={{ paddingBottom: 12 }}>{card({ palette, width, bleed: true, onPress: show })}</View>
     </Post>
   );
 });

@@ -23,7 +23,7 @@ import { umarPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
 import type { QuizSource } from '@shared/quiz/sources';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
-import { dark, ForcePalette, PAGE_GUTTER, UI_FONT, UMAR_ART, type Palette } from '@/lib/theme';
+import { dark, ForcePalette, UI_FONT, UMAR_ART, type Palette } from '@/lib/theme';
 
 function Name({ index, f, t }: { index: number; f: Frame; t: SharedValue<number> }) {
   const name = NAMES[index];
@@ -352,7 +352,6 @@ export function UmarCard({ palette, width, onPress, bleed = false }: { palette: 
   const body = (
     <View style={{ gap: 10 }}>
       {bleed ? (inside ? shown : <Card palette={palette} pad={0} clip bleed>{shown}</Card>) : <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip>{shown}</Card></View>}
-      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>{`${UMAR_NAME} ${RADI}: نَسَبُهُ، وكُنْيَتُهُ، وصُحْبَتُهُ`}</Text>
     </View>
   );
   return onPress ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${UMAR_NAME}`} style={{ flexDirection: 'column' }}>{body}</TapRow> : body;

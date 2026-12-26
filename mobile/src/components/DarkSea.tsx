@@ -14,17 +14,14 @@ import Card, { useInsideCard } from '@/ui/Card';
 import Button from '@/ui/Button';
 import StepDots from '@/ui/StepDots';
 import IconButton, { StandardButton } from '@/ui/IconButton';
-import OpenButton from '@/ui/OpenButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { ayahMushafWords } from '@/lib/mushaf';
-import { readAyah } from '@/lib/openReader';
-import { openScene } from '@/lib/ways';
 import { CopyWords } from '@/ui/copySlot';
 import { CopyPlace } from '@/components/quran/text/CopyAyat';
 import { CopyRefs } from '@/ui/CardShare';
 import { shareCard } from '@/lib/shareImage';
 import { listen, stopListening, useHeardShare, useListening } from '@/lib/listen';
-import { dark, DRAWN_ART, ForcePalette, PAGE_GUTTER, SEA_ART, type Palette } from '@/lib/theme';
+import { dark, DRAWN_ART, ForcePalette, SEA_ART, type Palette } from '@/lib/theme';
 import { usePageWidth } from '@/ui/column';
 import AyahFlow, { AyahWords, type WordLook } from './quran/text/AyahFlow';
 import Pinned from './scenes/Pinned';
@@ -40,7 +37,6 @@ import SceneCover from './scenes/SceneCover';
 import SceneWay from './scenes/SceneWay';
 import { DARK_SEA_LINKS } from '@shared/scenes/links';
 import SeaCover, { useSceneWords } from './scenes/SeaCover';
-import { FEATURE_ICON } from '@/components/featureIcons';
 import { useKeptPage } from '@/lib/hooks/useKeptPage';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
@@ -56,7 +52,6 @@ const SHADOW: WordLook = { textShadowColor: SEA_ART.shade, textShadowRadius: 10 
 
 export const darkSeaName = () => darkSeaTitle(surahName(Number(DARK_SEA_KEY.split(':')[0])));
 export const darkSeaSourceList = () => sourcesOf(darkSeaSources());
-export const openDarkSea = () => openScene(DARK_SEA_KEY);
 
 const clamp = (v: number) => { 'worklet'; return Math.max(0, Math.min(1, v)); };
 const lookAt = (i: number, night: number) => { 'worklet'; return i === NIGHT ? LOOKS[i] + night * NIGHT_STEP : LOOKS[i]; };
@@ -259,17 +254,17 @@ export default function DarkSea() {
 export function DarkSeaCard({ palette, onPress, bleed = false }: { palette: Palette; onPress?: () => void; bleed?: boolean }) {
   const inside = useInsideCard();
   const title = useSceneWords('sea');
-  const cover = <SeaCover place={darkSeaName()} watch={!!onPress} />;
+  const cover = <SeaCover place={onPress ? undefined : darkSeaName()} />;
   const shown = <SceneCover id={DARK_SEA_KEY} opens={!!onPress} picture={{ drawing: cover, ground: SEA_ART.black }}>{cover}</SceneCover>;
   const body = (
     <View style={{ gap: 10 }}>
       {bleed && inside ? shown : <Card palette={palette} pad={0} clip bleed={bleed}>{shown}</Card>}
-      <View style={{ gap: 4, paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
+      {onPress ? null : <View style={{ gap: 4 }}>
         <CopyPlace keys={[DARK_SEA_KEY]} />
         <AyahFlow menu={DARK_SEA_KEY} color={palette.ink}>{title.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}</AyahFlow>
         <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{DARK_SEA_TEASER.text}»</Text>
         <CopyWords>{DARK_SEA_TEASER.text}</CopyWords>
-      </View>
+      </View>}
     </View>
   );
   return onPress
@@ -281,12 +276,6 @@ const shareDarkSea = (palette: Palette) => shareCard({ palette, content: width =
   <View style={{ width, padding: 16, backgroundColor: palette.paper }}><DarkSeaCard palette={palette} /><CopyRefs sources={darkSeaSourceList()} /></View>
 ) });
 
-export function DarkSeaActions({ palette, only, feed = false }: { palette: Palette; only?: 'open' | 'share';
-  feed?: boolean }) {
-  const name = darkSeaName();
-  return <>
-    {only !== 'share' && (feed ? <OpenButton label={`افتح مشهد ${name}`} onPress={openDarkSea} />
-      : <IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${name} في المصحف`} onPress={() => readAyah(DARK_SEA_KEY)} />)}
-    {only !== 'open' && <IconButton name="شارك" Icon={Send} label={`شارك ${name}`} onPress={() => shareDarkSea(palette)} />}
-  </>;
+export function DarkSeaShare({ palette }: { palette: Palette }) {
+  return <IconButton name="شارك" Icon={Send} label={`شارك ${darkSeaName()}`} onPress={() => shareDarkSea(palette)} />;
 }

@@ -15,7 +15,6 @@ import { surahName } from '@shared/quran/surahNames';
 import { MUSHAF_BOOK } from '@shared/quiz/sources';
 import Card, { useInsideCard } from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
-import OpenButton from '@/ui/OpenButton';
 import Preserved, { CopyPassages } from '@/ui/Preserved';
 import { CopyRefs } from '@/ui/CardShare';
 import { NoCopy } from '@/ui/copySlot';
@@ -31,9 +30,8 @@ import { useSceneSound } from '@/lib/hooks/useSceneSound';
 import { sceneSounds } from '@/lib/settings';
 import { shareCard } from '@/lib/shareImage';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
-import { dark, DRAWN_ART, ForcePalette, light, PAGE_GUTTER, veilTone, type Palette } from '@/lib/theme';
-import { openScene } from '@/lib/ways';
-import AyahFlow, { AyahWords, flowLine } from './quran/text/AyahFlow';
+import { dark, DRAWN_ART, ForcePalette, light, veilTone, type Palette } from '@/lib/theme';
+import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import AyahSheet, { type AyahSheetOpen } from './AyahSheet';
 import { DRAWN_ASSETS } from './scenes/drawn';
 import DrawnArt from './scenes/DrawnArt';
@@ -55,7 +53,6 @@ const BUTTONS = 66;
 const TURN = 14;
 const WORDS_ROOM = 0.44;
 
-export const openDrawn = (scene: Scene) => openScene(scene.id);
 
 export function drawnSourceList(scene: Scene) {
   if (ofBook(scene)) return sourcesOf([bookSource(scene)]).map(source => ({ ...source, fit: [bookPlace(scene)] }));
@@ -182,12 +179,10 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   );
 }
 
-const AYAH_LINES = 2;
-
 export function DrawnCard({ scene, palette, width, onPress, sources = false, bleed = false }: { scene: Scene; palette: Palette; width: number; onPress?: () => void;
   sources?: boolean; bleed?: boolean }) {
   const inside = useInsideCard();
-  const height = useSceneHeight(width, AYAH_LINES);
+  const height = useSceneHeight(width);
   const name = drawnName(scene);
   const assets = DRAWN_ASSETS[scene.id];
   const key = ofBook(scene) ? '' : pageKeys(scene, scene.pages[assets.coverPage])[0];
@@ -201,10 +196,8 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const body = (
     <View style={{ gap: 10 }}>
       {bleed && inside ? picture : <Card palette={palette} pad={0} clip bleed={bleed}>{picture}</Card>}
-      <View style={{ minHeight: sources || inside || ofBook(scene) ? undefined : AYAH_LINES * flowLine(width), paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
-        {ofBook(scene) ? <Text style={{ color: palette.ink, fontSize: 20, textAlign: 'right' }}>{name}</Text>
-          : <AyahFlow menu={key} color={palette.ink} lines={sources ? undefined : AYAH_LINES} fades={!sources} ground={inside ? palette.card : palette.paper}>{ayahMushafWords(key).map((word, i) => <AyahWords key={i}>{`${word} `}</AyahWords>)}</AyahFlow>}
-      </View>
+      {!sources ? null : ofBook(scene) ? <Text style={{ color: palette.ink, fontSize: 20, textAlign: 'right' }}>{name}</Text>
+        : <AyahFlow menu={key} color={palette.ink}>{ayahMushafWords(key).map((word, i) => <AyahWords key={i}>{`${word} `}</AyahWords>)}</AyahFlow>}
     </View>
   );
   const card = onPress ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${name}`} style={{ flexDirection: 'column' }}>{body}</TapRow> : body;
@@ -218,8 +211,6 @@ const shareDrawn = (scene: Scene, palette: Palette) => shareCard({ palette, cont
   </View>
 ) });
 
-export function DrawnActions({ scene, palette, only }: { scene: Scene; palette: Palette; only: 'open' | 'share' }) {
-  const name = drawnName(scene);
-  return only === 'open' ? <OpenButton label={`افتح مشهد ${name}`} onPress={() => openDrawn(scene)} />
-    : <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${name}`} onPress={() => shareDrawn(scene, palette)} />;
+export function DrawnShare({ scene, palette }: { scene: Scene; palette: Palette }) {
+  return <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${drawnName(scene)}`} onPress={() => shareDrawn(scene, palette)} />;
 }

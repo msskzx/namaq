@@ -37,6 +37,29 @@ test('the scenes tab searches and filters together', async ({ page }) => {
   await expect(scenes.first()).toBeVisible();
 });
 
+// Owner, 2026-12-26: a scene's name sits on its drawing with no words under it, every scene has the same size, and each can be saved and shared
+// from its page as from Home.
+test('each scene on its tab has its name on the drawing, one size, and its buttons', async ({ page }) => {
+  await open(page, '/scenes');
+  const search = page.getByRole('textbox', { name: 'ابحث في المشاهد' });
+  const heights: number[] = [];
+  for (const [typed, role] of [['الاترجه', /^افتح مشهد/], ['بحر لجي', /^افتح مشهد/], ['الرحمن', /^افتح مشهد الرحمن$/], ['عثمان بن عفان', /^افتح مشهد عُثْمَانُ/], ['شعيب', /^شاهد قصة شعيب/]] as const) {
+    await search.fill(typed);
+    const card = page.getByRole('link', { name: role }).first();
+    await expect(card).toBeVisible();
+    const name = page.getByRole('heading').filter({ visible: true }).first();
+    const drawing = await card.boundingBox();
+    const title = await name.boundingBox();
+    expect(title!.y).toBeGreaterThanOrEqual(drawing!.y);
+    expect(title!.y + title!.height).toBeLessThan(drawing!.y + drawing!.height / 4);
+    heights.push(Math.round(drawing!.height));
+  }
+  expect(new Set(heights).size).toBe(1);
+  await expect(page.getByRole('button', { name: /^شارك قصة شعيب/ })).toBeVisible();
+  await page.getByRole('button', { name: 'احفظ البطاقة' }).first().click();
+  await expect(page.getByRole('button', { name: 'أزلها من المحفوظات' })).toBeVisible();
+});
+
 // The Quran tab's search finds its tools by name (owner, 2026-11-23: find a science without opening every page), the
 // alif, hamza and ta marbuta forms forgiven, and the tools not named so leave the page.
 test('the Quran tab finds a tool by its name', async ({ page }) => {

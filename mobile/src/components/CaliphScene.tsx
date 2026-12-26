@@ -18,7 +18,7 @@ import TapRow from '@/ui/TapRow';
 import { Text } from '@/ui/Text';
 import { useFrames } from '@/lib/hooks/useFrames';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
-import { CALIPH_ART, dark, ForcePalette, PAGE_GUTTER, UI_FONT, type Palette } from '@/lib/theme';
+import { CALIPH_ART, dark, ForcePalette, UI_FONT, type Palette } from '@/lib/theme';
 import { caliphFrame, type CaliphFrame } from './caliphs/frame';
 import { Nasab } from './caliphs/Nasab';
 import { COVERS } from './caliphs/packs';
@@ -149,7 +149,6 @@ export function CaliphCard({ caliph, palette, width, onPress, bleed = false }: {
     <TapRow onPress={onPress} role="link" label={`افتح مشهد ${caliph.name}`} style={{ flexDirection: 'column' }}>
       <View style={{ gap: 10 }}>
         {bleed && inside ? shown : <Card palette={palette} pad={0} clip bleed={bleed}>{shown}</Card>}
-        <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>{`${caliph.name} ${RADI}: ${caliph.about}`}</Text>
       </View>
     </TapRow>
   );

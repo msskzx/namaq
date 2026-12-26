@@ -5,6 +5,7 @@ import type { LucideProps } from 'lucide-react-native';
 import { PICTURE_JOIN } from '@shared/pictureJoin';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
+import OverPicture from '@/ui/OverPicture';
 import { InsideCard, OpenCards } from '@/ui/cardContext';
 import { usePageWidth } from '@/ui/column';
 import { HEAD_ART, HEAD_ART_SHAPE, HeadPictures, type HeadArt } from '@/ui/headArt';
@@ -36,8 +37,9 @@ export function PostGround({ palette, gap, children }: { palette: Palette; gap?:
   return <View style={[{ gap }, pictures && { marginHorizontal: -PAGE_GUTTER, paddingHorizontal: PAGE_GUTTER, paddingBottom: GROUND_END, backgroundColor: palette.card }]}>{children}</View>;
 }
 
-export default function PostHead({ Icon, art, picture, title, sub, palette, open, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
+export default function PostHead({ Icon, art, picture, title, sub, palette, open, over = false, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
   join?: boolean;
+  over?: boolean;
   open?: { onPress: () => void; label: string } }) {
   const pictures = useContext(HeadPictures);
   const onCard = useContext(InsideCard);
@@ -45,12 +47,13 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   const width = usePageWidth();
   const beside = width / useWindowDimensions().fontScale >= BESIDE_FROM;
   const banner = Math.round(width * ART_SHAPE);
-  const words = (color: string, subColor: string) => (
+  const words = (color: string, subColor: string, large = false) => (
     <>
       <Text accessibilityRole="header" style={{ color, fontSize: 24, lineHeight: 34, fontWeight: '700', textAlign: 'right' }}>{title}</Text>
-      {sub ? <Text numberOfLines={2} style={{ color: subColor, fontSize: 14, lineHeight: 21, textAlign: 'right' }}>{sub}</Text> : null}
+      {sub ? <Text numberOfLines={2} style={{ color: subColor, fontSize: large ? 20 : 14, lineHeight: large ? 30 : 21, textAlign: 'right' }}>{sub}</Text> : null}
     </>
   );
+  if (pictures && over) return <OverPicture open={open}>{color => words(color, color, true)}</OverPicture>;
   const head = pictures && art ? (
     <View style={{ marginHorizontal: -PAGE_GUTTER, marginBottom: UNDER_PICTURE }}>
       <View style={{ minHeight: banner, justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground }}>
