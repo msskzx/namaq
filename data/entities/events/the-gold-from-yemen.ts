@@ -11,7 +11,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const theGoldFromYemen = {
   kind: 'EVENT',
   slug: 'the-gold-from-yemen',
-  name: "الذهيبة من اليمن",
+  name: "الذُّهَيبة من اليمن",
   nameTransliterated: "The gold from Yemen",
   type: 'OTHER',
   fields: {},

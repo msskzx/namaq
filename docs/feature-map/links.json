@@ -3025,7 +3025,7 @@
  },
  {
   "file": "mobile/src/components/NasabTree.tsx",
-  "line": 39,
+  "line": 64,
   "owner": "Box",
   "key": "onPress",
   "label": null,
@@ -4443,6 +4443,19 @@
   "opens": "المشهد",
   "on": [
    "قصة النبي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/prophets/StoryCard.tsx",
+  "line": 30,
+  "owner": "StoryCard",
+  "key": "onPress",
+  "label": "شاهد قصة ‹›",
+  "how": "goTo",
+  "route": "/scene",
+  "opens": "المشهد",
+  "on": [
+   "المشاهد"
   ]
  },
  {
@@ -5874,7 +5887,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 34,
+  "line": 31,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,

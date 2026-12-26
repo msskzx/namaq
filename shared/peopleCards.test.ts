@@ -38,9 +38,9 @@ describe('the «صلة بينهم» cards', () => {
     expect(sources.find(source => source.id === 'present:badr')!.slugs.filter(slug => disputed.includes(slug))).toEqual([]);
   });
 
-  it("name a story's group by the story's own name, never «من» before it, which would break its case («من القينتان يوم العيد»)", () => {
-    const qaynatan = sources.find(source => source.id === 'story:' + (storiesJson as { slug: string; name: string }[]).find(story => story.name === 'القينتان يوم العيد')!.slug)!;
-    expect(qaynatan.name).toBe('القينتان يوم العيد');
+  it("name a story's group by the story's own name, never «من» before it, which would break its case («من القَيْنتان يوم العيد»)", () => {
+    const qaynatan = sources.find(source => source.id === 'story:' + (storiesJson as { slug: string; name: string }[]).find(story => story.name === 'القَيْنتان يوم العيد')!.slug)!;
+    expect(qaynatan.name).toBe('القَيْنتان يوم العيد');
   });
 
   it('give «أصهاره» only for a man, each wife followed by her father, two fathers or more (one father of two wives is a pair)', () => {

@@ -12,7 +12,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const theArmyOfAlKhabat = {
   kind: 'EVENT',
   slug: 'the-army-of-al-khabat',
-  name: "جيش الخبط",
+  name: "جيش الخَبَط",
   nameTransliterated: "The army of al-Khabat",
   type: 'OTHER',
   fields: {},

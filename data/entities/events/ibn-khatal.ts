@@ -10,7 +10,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const ibnKhatal = {
   kind: 'EVENT',
   slug: 'ibn-khatal',
-  name: "ابن خطل",
+  name: "ابن خَطَل",
   nameTransliterated: "Ibn Khatal",
   type: 'OTHER',
   fields: {},

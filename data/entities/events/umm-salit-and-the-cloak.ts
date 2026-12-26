@@ -9,7 +9,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const ummSalitAndTheCloak = {
   kind: 'EVENT',
   slug: 'umm-salit-and-the-cloak',
-  name: "أم سليط والمرط",
+  name: "أم سليط والمِرْط",
   nameTransliterated: "Umm Salit and the cloak",
   type: 'OTHER',
   fields: {},
