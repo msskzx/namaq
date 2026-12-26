@@ -248,6 +248,8 @@ timeline), رتّب, من شهدها؟ / من أمير السرية؟, فيمَ 
 - Qibla: already on the prayer card.
 - «قصص الأنبياء»: a story card opens a prophet's page under his cover picture and the words of its ayah. Only told prophets have one
   (`toldSlugs`), and the rest join as their stories are told. The cards of events wait (`LATER_CARDS`), because they draw events we named ourselves.
+- The children's games («للأطفال» in «المشاهد», owner 2026-12-26): a parent opens one and hands the phone over, so they wait on their
+  own list instead of the parent's feed. They ask by voice inside the game, so no quiz kind.
 - Search, share and videos, settings, «ألوان التجويد», «ما أحفظه», «اهتماماتي»: tools, not content.
 - Party quizzes: played with others, not from the feed.
 - «الآيات» (the list of surahs and their ayat on the Quran tab): an index into the ayah page, which has its own cards («افتح صفحة الآية»).

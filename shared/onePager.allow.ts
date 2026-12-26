@@ -27,6 +27,7 @@ export const STAYS: Record<string, Allowed> = {
   'mobile/src/ui/FloatingBar.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a floating bar to where the reader wants it' },
   'mobile/src/ui/OrderTray.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a surah to its place in the list' },
   'mobile/src/ui/AyahMenuPress.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a long press then a drag selects ayat or words' },
+  'mobile/src/components/play/PlantGame.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a child digs, drags the date stone and covers it with a finger; not a page turn' },
   'mobile/src/ui/BarStrip.tsx': { counts: { onMoveShouldSetResponder: 1, onResponderMove: 1, onResponderRelease: 1 }, reason: 'a slide along the bars picks one bar, not a page turn' },
   'mobile/src/ui/FilmBar.tsx': { counts: { onMoveShouldSetResponder: 1, onResponderMove: 1 }, reason: 'a slide along the bar moves the film back and forth, as in a video player; not a page turn' },
   'mobile/src/ui/ZoomPan.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'moves a zoomed map with one finger, as in a maps app; not a page turn' },

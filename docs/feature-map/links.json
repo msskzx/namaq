@@ -4215,6 +4215,45 @@
   ]
  },
  {
+  "file": "mobile/src/components/play/GameCard.tsx",
+  "line": 27,
+  "owner": "GameCard",
+  "key": "onPress",
+  "label": "افتح لعبة ‹›",
+  "how": "goTo",
+  "route": "/play",
+  "opens": "لعبة الأطفال",
+  "on": [
+   "المشاهد"
+  ]
+ },
+ {
+  "file": "mobile/src/components/play/HearGame.tsx",
+  "line": 56,
+  "owner": "HearGame",
+  "key": "leave",
+  "label": null,
+  "how": "goTo",
+  "route": "/scenes",
+  "opens": "المشاهد",
+  "on": [
+   "لعبة الأطفال"
+  ]
+ },
+ {
+  "file": "mobile/src/components/play/PlantGame.tsx",
+  "line": 82,
+  "owner": "PlantGame",
+  "key": "leave",
+  "label": null,
+  "how": "goTo",
+  "route": "/scenes",
+  "opens": "المشاهد",
+  "on": [
+   "لعبة الأطفال"
+  ]
+ },
+ {
   "file": "mobile/src/components/prophets/ProphetPage.tsx",
   "line": 33,
   "owner": "Hadith",
@@ -4594,6 +4633,7 @@
   "route": "/scenes",
   "opens": "المشاهد",
   "on": [
+   "لعبة الأطفال",
    "المشهد"
   ]
  },

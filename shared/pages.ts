@@ -28,6 +28,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'compare', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/compare.tsx'], web: ['quran/compare'] },
   { id: 'scenes', app: ['(tabs)/(scenes)/scenes.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/scene.tsx'], web: ['quran/lataif'] },
   { id: 'watch', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/watch.tsx'], only: { side: 'app', why: 'other-form', note: 'a hadith told by its speakers plays full screen on the phone (owner, 2026-12-26); the website shows its conversation in place' } },
+  { id: 'play', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/play.tsx'], only: { side: 'app', why: 'other-form', note: 'games a small child plays with a finger, full screen on the phone (owner, 2026-12-26); the website is frozen until release 2' } },
   { id: 'oaths', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/oaths.tsx'], web: ['quran/oaths'] },
   { id: 'openings', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/openings.tsx'], web: ['quran/openings'] },
   { id: 'order', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/order.tsx'], web: ['quran/order'] },

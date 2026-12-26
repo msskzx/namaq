@@ -8,6 +8,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { usePalette } from '@/lib/theme';
 import { useTabRetap } from '@/lib/tabRetap';
 import StoryCard from '@/components/prophets/StoryCard';
+import GameCard from '@/components/play/GameCard';
 import SceneCard from '@/components/scenes/SceneCard';
 import { heldSections, shownItems, type SceneSection } from '@/lib/scenes';
 import { usePageWidth } from '@/ui/column';
@@ -34,6 +35,7 @@ export default function ScenesScreen() {
         </View>
         {shown.length === 0 && <Empty text="لا مشهد بهذه الكلمات" palette={palette} />}
         {shown.map(item => ('scene' in item ? <SceneCard key={item.scene} id={item.scene} palette={palette} width={width} />
+          : 'game' in item ? <GameCard key={`game-${item.game}`} id={item.game} palette={palette} width={width} />
           : <StoryCard key={`prophet-${item.prophet}`} slug={item.prophet} palette={palette} width={width} />))}
       </ScrollView>
     </View>

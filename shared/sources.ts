@@ -77,6 +77,7 @@ const USE = {
   forty: { ar: 'الأربعون النووية ورواياتها في كتب الحديث، في تطبيق الهاتف', en: 'al-Nawawi’s Forty and their records in the hadith books, in the phone app' },
   sahih: { ar: 'الصحيحان كاملين: الكتب والأبواب والأحاديث', en: 'the two Sahihs whole: their kitabs, babs and hadith', href: '/hadith' },
   voice: { ar: 'التسميع بالصوت في تطبيق الهاتف', en: 'voice recite mode in the phone app' },
+  play: { ar: 'ألعاب الأطفال في تطبيق الهاتف', en: 'the children’s games in the phone app' },
   everywhere: { ar: 'كل الصفحات', en: 'every page' },
 } satisfies Record<string, SourceUse>;
 
@@ -498,6 +499,12 @@ export const SOURCES: Source[] = [
     title: { ar: 'expo-audio', en: 'expo-audio' }, author: { ar: 'Expo', en: 'Expo' },
     link: { url: 'https://docs.expo.dev/versions/latest/sdk/audio/', label: 'docs.expo.dev' },
     licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.listen, USE.voice],
+  },
+  {
+    id: 'expo-speech', group: 'code',
+    title: { ar: 'expo-speech', en: 'expo-speech' }, author: { ar: 'Expo', en: 'Expo' },
+    link: { url: 'https://docs.expo.dev/versions/latest/sdk/speech/', label: 'docs.expo.dev' },
+    licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.play],
   },
   {
     id: 'tajweed-v2', group: 'data',

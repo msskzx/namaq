@@ -1,5 +1,6 @@
 import { router, useSegments, type Href } from 'expo-router';
 import type { CompareTarget } from './compare';
+import type { GameId } from '@shared/play/games';
 import type { SahihSlug } from '@shared/sahih';
 import type { StoryChapter } from '@shared/stories/pages';
 import type { Aim } from '@shared/bookReader';
@@ -140,6 +141,8 @@ export const openSahih = (book: SahihSlug, n: number) => goTo(sahihWay(book, n))
 export const openPerson = (slug: string) => goTo(personWay(slug));
 export const openBattle = (slug: string) => goTo(battleWay(slug));
 export const openScene = (id: string) => openFromCover(id, from => goTo({ pathname: '/scene', params: { id, ...(from ? { cover: from } : {}) } }));
+export const gameCover = (id: GameId) => `game-${id}`;
+export const openGame = (id: GameId) => openFromCover(gameCover(id), from => goTo({ pathname: '/play', params: { game: id, ...(from ? { cover: from } : {}) } }));
 export const watchStory = (slug: string, report = 0) => goTo({ pathname: '/watch', params: { story: slug, report: String(report) } });
 export const watchUnit = (unit: string, report: string) => goTo({ pathname: '/watch', params: { unit, report } });
 export const openPlace = (name: string) => goTo(placeWay(name));
