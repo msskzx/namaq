@@ -6,7 +6,7 @@ import { CARD_TINTS } from '@shared/cardTint';
 import { MARK_MODES } from '@shared/quran/wordMatch';
 import { contrastRatio, over, parseHex } from './contrast';
 import { hereTones } from './marks';
-import { COVER_ART, DRAWN_ART, ON_FILL, FILL_EDGE, onPicture, paletteOf, PICTURE_GROUND, PROPHET_VEIL, RAHMAN_PAPER, ROLE, SEA_ART, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
+import { COVER_ART, DRAWN_ART, ON_FILL, FILL_EDGE, nameMiddle, onPicture, paletteOf, PICTURE_GROUND, PROPHET_VEIL, RAHMAN_PAPER, ROLE, SEA_ART, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
 
 const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
 const WCAG_1_4_11_NON_TEXT_MINIMUM = 3;
@@ -57,6 +57,7 @@ function pairsOf({ palette }: Named) {
   const onSurfaces = surfaces.flatMap(back => text.map(front => ({ front, back })));
   const opaque = surfacesOf(palette).filter(surface => surface.name !== 'glass');
   const ink = { name: 'ink', colour: palette.ink };
+  const onMiddle = { front: ink, back: { name: 'nameMiddle', colour: nameMiddle(palette) } };
   const onBands = tokensWith('band').flatMap(token => tonesOf(palette, token)).flatMap(band => (parseHex(band.colour).a === 1 ? [band]
     : opaque.map(surface => ({ name: `${band.name} on ${surface.name}`, colour: over(band.colour, surface.colour) }))))
     .map(back => ({ front: ink, back }));
@@ -65,7 +66,7 @@ function pairsOf({ palette }: Named) {
   const onFills = (Object.entries(ON_FILL) as [keyof Palette, keyof Palette][])
     .flatMap(([fill, on]) => tonesOf(palette, on).flatMap(front => tonesOf(palette, fill).map(back => ({ front, back }))));
   const onWashes = onWashesOf(palette);
-  return [...onSurfaces, ...onBands, ...onWashes, ...onTones, ...onFills];
+  return [onMiddle, ...onSurfaces, ...onBands, ...onWashes, ...onTones, ...onFills];
 }
 
 const failing = (named: Named) => pairsOf(named)

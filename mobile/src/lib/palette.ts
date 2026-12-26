@@ -227,6 +227,7 @@ export const tintOf = (palette: Palette, tint: Tint) => {
 };
 
 export const nameTone = (palette: Palette, wash: 'nameTap' | 'nameRest') => over(washOf(palette, wash), palette.paper);
+export const nameMiddle = (palette: Palette) => (palette.scheme === 'dark' ? blend('#000000', palette.paper, 0.55) : blend(palette.accent, palette.paper, 0.5));
 export const nameLine = (palette: Palette) => blend(palette.accent, palette.paper, 0.75);
 
 export const WASHES = {

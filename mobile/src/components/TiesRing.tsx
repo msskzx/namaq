@@ -128,7 +128,7 @@ export function RoundRing({ middle, nodes, width, palette }: { middle: string; n
           })}
         </Svg>
         <View style={{ position: 'absolute', left: centre.x - middleW / 2, top: centre.y - MIDDLE_H / 2, width: middleW, height: MIDDLE_H, justifyContent: 'center' }}>
-          <NameBox palette={palette} pad={[8, 10]} accessibilityRole="header" accessibilityLabel={middle}>
+          <NameBox palette={palette} middle pad={[8, 10]} accessibilityRole="header" accessibilityLabel={middle}>
             <Text numberOfLines={3} style={{ color: palette.ink, fontWeight: '700', fontSize: 15, lineHeight: 20, textAlign: 'center' }}>{middle}</Text>
           </NameBox>
         </View>
@@ -240,7 +240,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
             );
           })}
           <View style={{ position: 'absolute', left: drawW / 2 - middleW / 2, top: middle - (NODE_H + GROW) / 2, height: NODE_H + GROW, width: middleW, justifyContent: 'center' }}>
-            <NameBox palette={palette} pad={[8, 10]} accessibilityRole="header" accessibilityLabel={personName(person)}>
+            <NameBox palette={palette} middle pad={[8, 10]} accessibilityRole="header" accessibilityLabel={personName(person)}>
               <Text numberOfLines={2} style={{ color: palette.ink, fontWeight: '700', fontSize: 17, textAlign: 'center' }}>{personName(person)}</Text>
             </NameBox>
           </View>
