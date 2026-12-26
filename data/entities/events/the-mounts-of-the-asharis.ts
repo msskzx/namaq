@@ -12,7 +12,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const theMountsOfTheAsharis = {
   kind: 'EVENT',
   slug: 'the-mounts-of-the-asharis',
-  name: "حملان الأشعريين",
+  name: "حُمْلان الأشعريين",
   nameTransliterated: "Mounts for the Ash'aris",
   type: 'OTHER',
   fields: {},

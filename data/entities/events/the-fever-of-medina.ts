@@ -10,7 +10,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const theFeverOfMedina = {
   kind: 'EVENT',
   slug: 'the-fever-of-medina',
-  name: "حمى المدينة",
+  name: "حُمّى المدينة",
   nameTransliterated: "The fever of Medina",
   type: 'OTHER',
   fields: {},

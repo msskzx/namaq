@@ -10,7 +10,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const khalidAndTheSpoilsOfTheHimyari = {
   kind: 'EVENT',
   slug: 'khalid-and-the-spoils-of-the-himyari',
-  name: "خالد وسلب الحميري",
+  name: "خالد وسَلَب الحميري",
   nameTransliterated: "Khalid and the Himyari's spoils",
   type: 'OTHER',
   fields: {},

@@ -15,7 +15,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const kaabIbnMalikAndTheThreeWhoStayedBehind = {
   kind: 'EVENT',
   slug: 'kaab-ibn-malik-and-the-three-who-stayed-behind',
-  name: "كعب بن مالك والثلاثة الذين خلفوا",
+  name: "كعب بن مالك والثلاثة الذين خُلِّفوا",
   nameTransliterated: "Ka'b ibn Malik and the three who stayed behind",
   type: 'OTHER',
   fields: {},

@@ -10,7 +10,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const theMenOfUklAndUraynah = {
   kind: 'EVENT',
   slug: 'the-men-of-ukl-and-uraynah',
-  name: "العرنيون",
+  name: "العُرَنيون",
   nameTransliterated: "The men of Ukl and Uraynah",
   type: 'OTHER',
   fields: {},

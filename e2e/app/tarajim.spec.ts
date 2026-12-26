@@ -51,13 +51,17 @@ test('the tarajim tab opens the list of converted people, filters by title, and 
 test('the nasab tree shows where two lines meet', async ({ page }) => {
   await open(page, '/nasab?slug=al-abbas-ibn-abd-al-muttalib');
   // One person's line is his nasab as text, never drawn (owner, 2026-11-23); the tree comes with a second.
-  await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^(النص|الرسم|إزالة .*)$/ })).toHaveCount(0);
   await expect(page.getByText(loose(/^العباس بن عبد المطلب بن هاشم/))).toBeVisible();
   await page.getByRole('button', { name: 'أضف' }).click();
   await page.getByRole('button', { name: 'رسول الله ﷺ' }).click();
   // The drawing first (owner, 2026-11-20); where they meet is the text.
   await expect(page.getByRole('link', { name: 'رسول الله ﷺ' })).toBeVisible();
-  await page.getByRole('tab', { name: 'النص' }).click();
+  await page.getByRole('button', { name: 'أظهر بقية النسب' }).click();
+  await expect(page.getByText('هاشم', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'أخفِ بقية النسب' }).click();
+  await expect(page.getByText('هاشم', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'النص' }).click();
   await expect(page.getByText('يلتقيان في: عبد المطلب')).toBeVisible();
   // How the names were gathered is said in the sources, not under the drawing (owner, 2026-12-05).
   const note = page.getByText(loose(/^الأسماء كما في نسب كل علَم في سير أعلام النبلاء/));
@@ -79,8 +83,8 @@ test('the tarajim hub opens the nasab on the Prophet ﷺ, Abu Bakr and Umar, and
   // A box stands alone, so it names Abu Bakr's father in the nominative: «أبو قحافة», never «أبي قحافة».
   await expect(shown(page.getByText(/^أبو قحافة/))).toBeVisible();
   await expect(shown(page.getByText(/^الخطاب/)).first()).toBeVisible();
-  // Each of them carries the name he is known by under his own (owner, 2026-12-04; every person, 2026-12-06).
-  for (const known of ['(رسول الله ﷺ)', '(أبو بكر الصديق)', '(عمر بن الخطاب)']) await expect(shown(page.getByText(known, { exact: true }))).toBeVisible();
+  // Each box names him as he is known, with his own name under it only when it differs (owner, 2026-12-26).
+  for (const known of ['رسول الله ﷺ، محمد ﷺ', 'أبو بكر الصديق، عبد الله', 'عمر بن الخطاب']) await expect(shown(page.getByRole('link', { name: known, exact: true }))).toBeVisible();
   await page.getByRole('button', { name: 'أضف' }).click();
   // The hub under it keeps its own top-bar search of the same name; the picker's is in the sheet.
   await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('عثمان');
@@ -95,10 +99,12 @@ test('the nasab page offers a drawn person\'s ties, and a tap draws that pair in
   await expect(page.getByRole('button', { name: /^ارسم نسب أبو بكر/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'ارسم نسب رسول الله ﷺ والزبير بن العوام' }).click();
   await expect(page).toHaveURL(/\/nasab/);
-  await expect(page.getByText('الصلة', { exact: true })).toBeVisible();
   await expect(page.getByText(/^الزبير بن العوام ابنُ عمةِ رسول الله ﷺ/)).toBeVisible();
   await expect(page.getByText(/^أبو قحافة/)).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^ارسم نسب الزبير بن العوام وأسماء بنت أبي بكر/ })).toBeVisible();
+  // People leave the drawing by the × on their own box (owner, 2026-12-26).
+  await page.getByRole('button', { name: 'إزالة رسول الله ﷺ' }).click();
+  await expect(page.getByRole('button', { name: /^إزالة/ })).toHaveCount(0);
 });
 
 // A relative the entry names who has no page looks like everyone else (owner, 2026-11-22): a tap opens the sentence

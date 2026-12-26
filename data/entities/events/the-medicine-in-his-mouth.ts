@@ -11,7 +11,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const theMedicineInHisMouth = {
   kind: 'EVENT',
   slug: 'the-medicine-in-his-mouth',
-  name: "اللدود في مرضه ﷺ",
+  name: "اللَّدود في مرضه ﷺ",
   nameTransliterated: "The medicine put in his mouth",
   type: 'OTHER',
   fields: {},
