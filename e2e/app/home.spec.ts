@@ -399,8 +399,10 @@ test.describe('a new user', () => {
       await card.scrollIntoViewIfNeeded();
       expect(await innerHeight(card)).toBeLessThanOrEqual(Math.round(page.viewportSize()!.height * CARD_CAP_SHARE));
       const row = card.getByRole('link', { name: /^افتح / }).first();
-      const [box, rowBox] = [(await card.boundingBox())!, (await row.boundingBox())!];
-      expect(rowBox.y + rowBox.height).toBeLessThanOrEqual(box.y + box.height);
+      // A long account may fade out at the cap, as in every card (the year 21, on 2027-01-01), so the battle's name is what must be whole.
+      const name = row.getByText((await row.getAttribute('aria-label'))!.replace(/^افتح /, ''), { exact: true }).first();
+      const [box, nameBox] = [(await card.boundingBox())!, (await name.boundingBox())!];
+      expect(nameBox.y + nameBox.height).toBeLessThanOrEqual(box.y + box.height);
     });
   });
 
