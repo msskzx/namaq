@@ -22,10 +22,10 @@ export type SceneBook = keyof typeof BOOKS;
 type Cut = { opens: string; ends: string };
 export type SahihCut = Cut & { book: keyof typeof SAHIH; hadith: number; then?: Cut[] };
 export type SurahBlock =
-  | { kind: 'ayat'; from: number; to: number; basmala?: boolean }
+  | { kind: 'ayat'; from: number; to: number; basmala?: boolean; zoom?: number }
   | { kind: 'meanings'; meanings: DrawnMeaning[] }
   | { kind: 'heading'; text: string }
-  | { kind: 'words'; book: SceneBook; at: string; url: string; parts: string[]; hadith?: boolean }
+  | { kind: 'words'; book: SceneBook; at: string; url: string; parts: string[]; hadith?: boolean; cut?: boolean }
   | SahihCut & { kind: 'sahih'; isnad?: string; answer?: boolean };
 export type SurahPage = Shown & { name: string; blocks: SurahBlock[] };
 export type SurahScene = { kind: 'surah'; id: string; surah: number; wordsEnd: number; pages: SurahPage[] };
