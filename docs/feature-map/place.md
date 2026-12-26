@@ -39,7 +39,7 @@ flowchart RL
 | `PlaceBody` | (onPress) | [الترجمة](person.md) | [components/battles/PlaceBody.tsx:115](../../mobile/src/components/battles/PlaceBody.tsx#L115) |
 |  | (way) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:131](../../mobile/src/components/battles/PlaceBody.tsx#L131) |
 |  | (onPress) | [الغزوة](battle.md) | [components/battles/PlaceBody.tsx:137](../../mobile/src/components/battles/PlaceBody.tsx#L137) |
-| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:37](../../mobile/src/components/tarajim/PersonCards.tsx#L37) |
+| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:36](../../mobile/src/components/tarajim/PersonCards.tsx#L36) |
 | `PlaceScreen` | ‹› على الخريطة | [الغزوات والمعارك](atlas.md) | [screens/place.tsx:30](../../mobile/src/screens/place.tsx#L30) |
 
 ## Sheets

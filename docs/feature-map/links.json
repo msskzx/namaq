@@ -4560,7 +4560,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonCards.tsx",
-  "line": 37,
+  "line": 36,
   "owner": "PersonCard",
   "key": "way",
   "label": null,
@@ -4584,10 +4584,10 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonCards.tsx",
-  "line": 54,
+  "line": 48,
   "owner": "ProphetCard",
   "key": "way",
-  "label": null,
+  "label": "‹›، ‹›",
   "how": "inTab",
   "route": "/person",
   "opens": "الترجمة",

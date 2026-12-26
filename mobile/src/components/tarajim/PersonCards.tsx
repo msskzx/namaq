@@ -1,14 +1,13 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import type { AppPerson } from '@shared/tarajim';
 import { personSeal } from '@shared/titleSeals';
 import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
 import TitleSeal from '@/ui/TitleSeal';
 import ZoomOpen from '@/ui/ZoomOpen';
-import { Tap } from '@/ui/Tap';
-import { usePageWidth } from '@/ui/column';
+import PictureBanner from '@/ui/PictureBanner';
 import { SEAL_ON_RAIN } from '@/lib/palette';
-import { PAGE_GUTTER, type Palette } from '@/lib/theme';
+import type { Palette } from '@/lib/theme';
 import { useLinked } from '@/lib/linksOff';
 import { personWay } from '@/lib/ways';
 import { PROPHET, findPerson, inDispute, pageTitle } from '@/lib/tarajim';
@@ -40,23 +39,15 @@ export function PersonCard({ person, group, onPick, palette }: { person: AppPers
 }
 
 const RAIN = require('../../../assets/tarajim/prophet.webp');
-const RAIN_SHAPE = 25 / 14;
-const TALLEST = 360;
 const SEAL_SHARE = 0.62;
 
 export function ProphetCard({ palette }: { palette: Palette }) {
-  const width = usePageWidth();
-  const height = Math.round(Math.min(width / RAIN_SHAPE, TALLEST));
   const person = findPerson(PROPHET)!;
   const { seal, line } = personSeal(person);
-  const name = pageTitle(person);
   return (
-    <ZoomOpen way={personWay(PROPHET)}>{open => (
-      <Tap onPress={open} accessibilityRole="link" accessibilityLabel={`${name}، ${line}`} style={({ pressed }) => ({ marginHorizontal: -PAGE_GUTTER, height, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', opacity: pressed ? 0.7 : 1 })}>
-        <Image source={RAIN} resizeMode="cover" fadeDuration={0} accessible={false} style={{ position: 'absolute', width: '100%', height: '100%' }} />
-        <View style={{ borderRadius: height, backgroundColor: SEAL_ON_RAIN.ground }}><TitleSeal written={seal.written} size={Math.round(height * SEAL_SHARE)} palette={{ ...palette, amber: SEAL_ON_RAIN.ink }} /></View>
-      </Tap>
-    )}</ZoomOpen>
+    <PictureBanner way={personWay(PROPHET)} picture={RAIN} label={`${pageTitle(person)}، ${line}`}>{height => (
+      <View style={{ borderRadius: height, backgroundColor: SEAL_ON_RAIN.ground }}><TitleSeal written={seal.written} size={Math.round(height * SEAL_SHARE)} palette={{ ...palette, amber: SEAL_ON_RAIN.ink }} /></View>
+    )}</PictureBanner>
   );
 }
 

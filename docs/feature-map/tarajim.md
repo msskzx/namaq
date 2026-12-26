@@ -32,8 +32,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:37](../../mobile/src/components/tarajim/PersonCards.tsx#L37) |
-| `ProphetCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:54](../../mobile/src/components/tarajim/PersonCards.tsx#L54) |
+| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:36](../../mobile/src/components/tarajim/PersonCards.tsx#L36) |
+| `ProphetCard` | ‹›، ‹› | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:48](../../mobile/src/components/tarajim/PersonCards.tsx#L48) |
 | `FIRST` | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:28](../../mobile/src/screens/tarajim.tsx#L28) |
 |  | الغزوات والمعارك | [الغزوات والمعارك](atlas.md) | [screens/tarajim.tsx:29](../../mobile/src/screens/tarajim.tsx#L29) |
 | `PEOPLE` | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:32](../../mobile/src/screens/tarajim.tsx#L32) |
