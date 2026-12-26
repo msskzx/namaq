@@ -10,7 +10,7 @@
     0,
     35
    ],
-   "isnad": true,
+   "isnad": 35,
    "start": 2.5,
    "stop": 8.5,
    "darkInk": false,
@@ -25,7 +25,7 @@
     35,
     64
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 8.5,
    "stop": 14.1,
    "darkInk": false,
@@ -40,7 +40,7 @@
     64,
     81
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 14.7,
    "stop": 20.1,
    "darkInk": false,
@@ -55,7 +55,7 @@
     81,
     92
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 20.7,
    "stop": 26.5,
    "darkInk": false,
@@ -70,7 +70,7 @@
     92,
     108
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 26.5,
    "stop": 32.1,
    "darkInk": false,
@@ -85,7 +85,7 @@
     108,
     123
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 32.7,
    "stop": 38.5,
    "darkInk": false,
@@ -100,7 +100,7 @@
     123,
     140
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 38.5,
    "stop": 44.5,
    "darkInk": false,
@@ -115,7 +115,7 @@
     140,
     156
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 44.5,
    "stop": 50.1,
    "darkInk": false,
@@ -130,7 +130,7 @@
     156,
     166
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 50.7,
    "stop": 56.5,
    "darkInk": false,
@@ -145,7 +145,7 @@
     166,
     191
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 56.5,
    "stop": 62.1,
    "darkInk": false,
@@ -160,7 +160,7 @@
     191,
     204
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 62.7,
    "stop": 68.5,
    "darkInk": false,
@@ -175,7 +175,7 @@
     204,
     217
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 68.5,
    "stop": 74.1,
    "darkInk": false,
@@ -190,7 +190,7 @@
     217,
     234
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 74.7,
    "stop": 80.5,
    "darkInk": false,
@@ -205,7 +205,7 @@
     234,
     255
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 80.5,
    "stop": 86.1,
    "darkInk": false,
@@ -220,7 +220,7 @@
     255,
     261
    ],
-   "isnad": false,
+   "isnad": 0,
    "start": 86.7,
    "stop": 94.5,
    "darkInk": false,

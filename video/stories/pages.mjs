@@ -63,7 +63,7 @@ function told({ first = 0, ...source }) {
   let from = first;
   const pages = texts.map((text, i) => {
     const until = from + (early && i === texts.length - 1 ? text.replace(/\s*…»$/, '') : text).split(/\s+/).filter(Boolean).length;
-    const page = { words: [from, until], isnad: i < isnad, ...timed[i], darkInk: darkInk[i], veil: veils[i], ...explained(meanings[i]) };
+    const page = { words: [from, until], isnad: isnad[i], ...timed[i], darkInk: darkInk[i], veil: veils[i], ...explained(meanings[i]) };
     from = until;
     return page;
   });

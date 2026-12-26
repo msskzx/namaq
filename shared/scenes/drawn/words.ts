@@ -15,9 +15,16 @@ export function sceneWords(scene: BookScene, textOf: Text) {
   return read;
 }
 
-export function scenePassage(scene: BookScene, { words: [from, until] }: BookPage, textOf: Text): Passage {
+function cutWords(scene: BookScene, from: number, until: number, textOf: Text): Passage {
   const { text, words } = sceneWords(scene, textOf), last = words[until - 1];
   return passage(scene.book, scene.book === 'siyar' ? scene.printed[0] : scene.hadith, text.slice(words[from].index, last.index + last[0].length), true);
+}
+
+export const scenePassage = (scene: BookScene, { words: [from, until] }: BookPage, textOf: Text) => cutWords(scene, from, until, textOf);
+
+export function toldPassages(scene: BookScene, { words: [from, until], isnad }: BookPage, textOf: Text): { isnad?: Passage; words?: Passage } {
+  const told = from + isnad;
+  return { ...(isnad ? { isnad: cutWords(scene, from, told, textOf) } : {}), ...(told < until ? { words: cutWords(scene, told, until, textOf) } : {}) };
 }
 
 const WAHHAJ = { book: 'الكوكب الوهاج للهرري', edition: 'دار المنهاج' };
