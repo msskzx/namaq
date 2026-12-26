@@ -71,7 +71,7 @@ its page; the head opens the person's page.
 من حياته (`LifePost`): a converted person's «حياته» timeline as his page draws it (the strip of years, the kinds as
 chips), the rail a year a line; the head opens his page. Only people whose strip has two years or more (`drawsLine`).
 
-A sira story or hadith told by its speakers opens on its film (`HadithPlays`, owner 2026-12-25): it plays at 1.5× without sound while at least half of it is in view, and stops when it leaves. «حوار» under the card brings the conversation back. With Reduce Motion or VoiceOver on, the card opens on the conversation.
+A sira story or hadith told by its speakers opens on its film (`HadithPlays`, owner 2026-12-25): it plays at 1.5× without sound while at least half of it is in view, and stops when it leaves. A tap on it opens it full screen (`/watch`, owner 2026-12-26). «حوار» under the card brings the conversation back. With Reduce Motion or VoiceOver on, the card opens on the conversation.
 
 The people drawings (owner, 2026-11-21; sketch `/mnt/project-files/feed-visuals/sketch-dark.png`, panels 1-3 and 7-9),
 phone only (`PHONE_ONLY_KINDS`), lists and rules in `shared/peopleCards.ts`:

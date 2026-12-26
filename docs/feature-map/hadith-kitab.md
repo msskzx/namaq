@@ -30,12 +30,12 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `SahihHadithCard` | (way) | [حديث الصحيح](hadith-sahih.md) | [components/Sahih.tsx:92](../../mobile/src/components/Sahih.tsx#L92) |
-| `BabRow` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithKitab.tsx:39](../../mobile/src/screens/hadithKitab.tsx#L39) |
-| `KitabIndex` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:60](../../mobile/src/screens/hadithKitab.tsx#L60) |
-| `BabPage` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:93](../../mobile/src/screens/hadithKitab.tsx#L93) |
-|  | (go) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithKitab.tsx:94](../../mobile/src/screens/hadithKitab.tsx#L94) |
-|  | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithKitab.tsx:105](../../mobile/src/screens/hadithKitab.tsx#L105) |
-| `HadithKitabScreen` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:137](../../mobile/src/screens/hadithKitab.tsx#L137) |
+| `BabRow` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithKitab.tsx:40](../../mobile/src/screens/hadithKitab.tsx#L40) |
+| `KitabIndex` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:61](../../mobile/src/screens/hadithKitab.tsx#L61) |
+| `BabPage` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:99](../../mobile/src/screens/hadithKitab.tsx#L99) |
+|  | (go) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithKitab.tsx:100](../../mobile/src/screens/hadithKitab.tsx#L100) |
+|  | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithKitab.tsx:111](../../mobile/src/screens/hadithKitab.tsx#L111) |
+| `HadithKitabScreen` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:145](../../mobile/src/screens/hadithKitab.tsx#L145) |
 
 ## Sheets
 

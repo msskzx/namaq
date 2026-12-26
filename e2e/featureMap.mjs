@@ -35,6 +35,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/bayquniyya`, name: 'منظومة البيقوني', section: 'الحديث', from: [['الحديث', 'المنظومة كاملة']] },
   { file: `${IN_EVERY_TAB}/hadith-terms`, name: 'مصطلحات الحديث', section: 'الحديث', from: [['الحديث', 'المصطلحات'], ['منظومة البيقوني', '‹بيت›'], ['الرئيسية', '‹بطاقة مصطلح›']] },
   { file: `${IN_EVERY_TAB}/hadith-unit`, name: 'رواية الصحيح', section: 'الحديث', from: [['حديث الأربعين', 'المشاهد في صحيح مسلم']], sample: '?unit=muslim-jibril' },
+  { file: `${IN_EVERY_TAB}/watch`, name: 'مشاهدة الحديث', section: 'الحديث', covers: 'the hadith plays on the whole screen', from: [['حديث الصحيح', 'شاهد'], ['رواية الصحيح', 'شاهد'], ['القصة', 'شاهد'], ['الرئيسية', 'شاهد على الشاشة كاملة']], sample: '?story=islam-of-dimad&report=0' },
 
   { file: '(tabs)/(home)/index', name: 'الرئيسية', section: 'الرئيسية', tabBar: 'الرئيسية' },
   { file: `${IN_EVERY_TAB}/search`, name: 'البحث', section: 'الرئيسية', from: [['الرئيسية', 'البحث']] },

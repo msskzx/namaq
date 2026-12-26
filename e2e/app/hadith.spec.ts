@@ -372,3 +372,19 @@ test('Muslim\'s wording on a Forty page is capped and opens Muslim\'s own page',
   await go.click();
   await expect(page).toHaveURL(/\/hadith-sahih\?book=muslim&n=8/);
 });
+
+// Owner, 2026-12-26: «افتح» under al-Bukhari's words stood there with nothing hidden, and a press only made it go. Vowel marks
+// had counted as length; now it follows what is really cut.
+test('«افتح» under the bab\'s words shows only when some are hidden, and shows them all', async ({ page }) => {
+  const whole = page.getByRole('button', { name: 'ترجمة البخاري للباب كاملة' });
+  const card = page.getByTestId('feed-card').first();
+  await open(page, '/hadith-kitab?book=bukhari&kitab=63&bab=44');
+  await expect(card).toBeVisible();
+  await expect(whole).toHaveCount(0);
+  await open(page, '/hadith-kitab?book=bukhari&kitab=91&bab=8');
+  await expect(whole).toBeVisible();
+  const cut = (await card.boundingBox())!.height;
+  await whole.click();
+  await expect(whole).toHaveCount(0);
+  await expect.poll(async () => (await card.boundingBox())!.height).toBeGreaterThan(cut * 2);
+});

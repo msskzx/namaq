@@ -2,8 +2,7 @@ import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, Send } from 'lucide-react-native';
-import type { StoryMode } from '@shared/hadith';
-import HadithStudio from '@/components/HadithStudio';
+import type { DrawMode } from '@shared/hadith';
 import { unitSharh, unitWords, type UnitReport, type UnitSharh } from '@shared/hadith/reportText';
 import Preserved from '@/ui/Preserved';
 import { Text } from '@/ui/Text';
@@ -23,7 +22,7 @@ import { sourcesOf } from '@/ui/SourceLine';
 import { unitSource } from '@shared/quiz/hadith';
 import type { Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { goTo } from '@/lib/ways';
+import { goTo, watchUnit } from '@/lib/ways';
 import { hadithUnits, hadithUnit } from '@/lib/hadith';
 import { reportSceneItem } from '@shared/drawingCards';
 import SaveButton from '@/ui/SaveButton';
@@ -63,14 +62,14 @@ export default function HadithUnitScreen() {
   const bottom = useTabBarSpace();
   const { unit: id = '' } = useLocalSearchParams<{ unit?: string }>();
   const view = hadithUnit(id);
-  const [mode, setMode] = useState<StoryMode>('drawing');
+  const [mode, setMode] = useState<DrawMode>('drawing');
   const hadith = useMemo(() => view?.reports.filter(report => report.voice !== 'AUTHOR') ?? [], [view]);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   if (!view) return <PicturePage palette={palette} atHead={false}><TopBar back={back} /></PicturePage>;
   const isSharh = view.explains.length > 0;
-  const drawnReports = isSharh ? 0 : hadith.filter(report => report.scenes.length > 0).length;
-  const toMode = (to: StoryMode) => { setMode(to); scroll.current?.scrollTo({ y: 0, animated: false }); };
-  const modes = drawnReports === 1 && mode !== 'studio' && <><HadithModes mode={mode} onMode={toMode} /><View style={{ flex: 1 }} /></>;
+  const drawnReports = isSharh ? [] : hadith.filter(report => report.scenes.length > 0);
+  const toMode = (to: DrawMode) => { setMode(to); scroll.current?.scrollTo({ y: 0, animated: false }); };
+  const modes = (report: (typeof hadith)[number]) => drawnReports.length === 1 && <><HadithModes mode={mode} onMode={toMode} onWatch={() => watchUnit(view.id, report.id)} /><View style={{ flex: 1 }} /></>;
   const sharh = unitSharh(view, unit => hadithUnit(unit)?.book);
   const remarks = view.reports.filter(report => report.voice === 'AUTHOR');
   const open = (unit: string) => goTo({ pathname: '/hadith-unit', params: { unit } });
@@ -90,18 +89,18 @@ export default function HadithUnitScreen() {
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 14 }}>
         <PageHead art="hadith" title={view.book} palette={palette} />
         {view.kitab ? <Text style={{ color: palette.muted, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{view.kitab}، {view.bab}</Text> : null}
-        {drawnReports > 0 && <HadithModes mode={mode} onMode={setMode} />}
+        {drawnReports.length > 0 && <HadithModes mode={mode} onMode={setMode} onWatch={() => watchUnit(view.id, drawnReports[0].id)} />}
         {!isSharh && hadith.map(report => {
           const drawing = mode !== 'text' && report.scenes.length > 0;
           const scene = reportSceneItem(hadithUnits(), view.id, report.id);
           const saves = scene ? { kind: 'hadith-scene' as const, item: scene, text: `${view.book}: ${view.bab ?? view.kitab ?? ''}` } : undefined;
-          const words = drawing && mode === 'studio' ? <HadithStudio told={{ unit: view, report }} title={view.bab || view.book} source={view.book} palette={palette} /> : drawing ? <DrawnReport report={{ unit: view, report }} chips={false} palette={palette} /> : <UnitWords unit={view} report={report} palette={palette} />;
+          const words = drawing ? <DrawnReport report={{ unit: view, report }} chips={false} palette={palette} /> : <UnitWords unit={view} report={report} palette={palette} />;
           return (
             <View key={report.id} style={{ gap: 10 }}>
               {drawing ? <ReportChips report={{ unit: view, report }} palette={palette} /> : null}
               {drawing
-                ? <CardWithRow uncapped="home" palette={palette} gap={10} row={<>{modes}{saves && <SaveButton saves={saves} />}{sharePaged(report)}</>} source={source}>{words}</CardWithRow>
-                : <SharedCard uncapped="home" palette={palette} gap={10} row={report.scenes.length > 0 ? modes : undefined} source={source} shareHead={head} shareLabel="شارك الحديث" saves={saves}>{words}</SharedCard>}
+                ? <CardWithRow uncapped="home" palette={palette} gap={10} row={<>{modes(report)}{saves && <SaveButton saves={saves} />}{sharePaged(report)}</>} source={source}>{words}</CardWithRow>
+                : <SharedCard uncapped="home" palette={palette} gap={10} row={report.scenes.length > 0 ? modes(report) : undefined} source={source} shareHead={head} shareLabel="شارك الحديث" saves={saves}>{words}</SharedCard>}
             </View>
           );
         })}

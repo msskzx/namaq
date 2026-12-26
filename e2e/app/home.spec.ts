@@ -444,7 +444,7 @@ test.describe('a new user', () => {
         // The row's open button is the card's one control for it (owner, 2026-11-20).
         await page.getByRole('button', { name: `افتح صفحة الآية، ${button}`, exact: true }).first().click();
         await expect(page.getByRole('heading', { name: section, exact: true }).filter({ visible: true })).toBeInViewport();
-        await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).click();
+        await page.getByRole('button', { name: 'رجوع', exact: true }).filter({ visible: true }).click();
         await expect(head).toBeAttached();
       }
     });
@@ -857,7 +857,8 @@ test.describe('a returning user', () => {
     const card = page.getByTestId('feed-card').filter({ has: page.getByRole('toolbar', { name: 'أدوات التسميع' }) }).first();
     await expect(card).toBeVisible();
     await expect(page.getByRole('button', { name: 'تذكّرتها' })).toHaveCount(0);
-    const open_ = (await page.getByRole('button', { name: 'افتح صفحة الآية' }).first().boundingBox())!;
+    const post = card.locator('xpath=ancestor::div[.//*[@role="heading"]][1]');
+    const open_ = (await post.getByRole('button', { name: 'افتح صفحة الآية' }).first().boundingBox())!;
     const cardBox = (await card.boundingBox())!;
     expect(open_.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
     await card.getByRole('button', { name: 'أظهر الآية التالية' }).click();
