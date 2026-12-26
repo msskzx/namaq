@@ -24,6 +24,7 @@ export const HEAD_ART = {
   lexicon: require('../../assets/heads/lexicon.webp') as number,
   library: require('../../assets/heads/library.webp') as number,
   life: require('../../assets/heads/life.webp') as number,
+  looks: require('../../assets/heads/looks.webp') as number,
   missed: require('../../assets/heads/missed.webp') as number,
   mothers: require('../../assets/heads/mothers.webp') as number,
   mushaf: require('../../assets/heads/mushaf.webp') as number,
