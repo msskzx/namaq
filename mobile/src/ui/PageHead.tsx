@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Image, useWindowDimensions, View } from 'react-native';
+import { Image, View } from 'react-native';
 import { dark, ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { usePageWidth } from '@/ui/column';
 import { HEAD_ART, HEAD_ART_SHAPE, type PostArt } from '@/ui/headArt';
-import { BESIDE_FROM, JOIN, PictureBlend } from '@/ui/PostHead';
+import { JOIN, PictureBlend, useBeside } from '@/ui/PostHead';
 import { Text } from '@/ui/Text';
 import TitleSeal from '@/ui/TitleSeal';
 import { useTopBarSpace } from '@/ui/TopBar';
@@ -19,7 +19,7 @@ const SEAL_FOOT = JOIN + 6;
 export default function PageHead({ art, title, sub, seal, palette }: { art: PostArt; title: string; sub?: string; seal?: readonly string[]; palette: Palette }) {
   const width = usePageWidth();
   const top = useTopBarSpace();
-  const beside = width / useWindowDimensions().fontScale >= BESIDE_FROM;
+  const beside = useBeside();
   const [tall, setTall] = useState(0);
   const drawn = Math.max(width * HEAD_ART_SHAPE, tall);
   const words = (ink: string, quiet: string) => (

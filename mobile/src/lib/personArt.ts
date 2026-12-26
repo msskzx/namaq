@@ -11,6 +11,8 @@ const GROUP_ART: readonly (readonly [string, PostArt])[] = [
   ['al-sabiqoon', 'sabiqun'],
 ];
 
+export const groupArt = (key: string): PostArt => GROUP_ART.find(([group]) => group === key)?.[1] ?? 'person';
+
 export function personArt(person: AppPerson): PostArt {
   if (CALIPHS.some(slug => slug === person.slug)) return 'caliphs';
   const held = GROUP_ART.find(([group]) => person.titles.some(({ title }) => title === group) && !inDispute(person, group));

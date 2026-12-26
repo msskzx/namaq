@@ -10,7 +10,7 @@ export const TARAJIM_GROUPS: { key: string; name: string }[] = [
   { key: 'naqib', name: 'النقباء' },
 ];
 
-export const PICTURED_GROUPS = ['the-ten-promised-paradise', 'mother-of-believers', 'daughter-of-prophet', 'naqib', 'al-sabiqoon'].map(key => TARAJIM_GROUPS.find(group => group.key === key)!);
+export const PICTURED_GROUPS = ['the-ten-promised-paradise', 'mother-of-believers', 'daughter-of-prophet', 'al-sabiqoon', 'naqib'].map(key => TARAJIM_GROUPS.find(group => group.key === key)!);
 
 export const groupName = (key: string) => TARAJIM_GROUPS.find(group => group.key === key)?.name;
 

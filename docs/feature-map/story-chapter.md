@@ -24,8 +24,8 @@ flowchart RL
 - [الغزوات والمعارك](atlas.md)
 - [صفحة الموضع](place.md)
 - [البحث](search.md)
-- [قصص السيرة](stories.md)
 - [القرآن](quran.md)
+- [قصص السيرة](stories.md)
 
 ## What it opens
 

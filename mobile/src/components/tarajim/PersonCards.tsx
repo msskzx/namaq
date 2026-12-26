@@ -1,15 +1,16 @@
-import { Image, useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import type { AppPerson } from '@shared/tarajim';
 import { personSeal } from '@shared/titleSeals';
 import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
 import TitleSeal from '@/ui/TitleSeal';
 import ZoomOpen from '@/ui/ZoomOpen';
+import PictureBanner from '@/ui/PictureBanner';
+import { SEAL_ON_RAIN } from '@/lib/palette';
 import type { Palette } from '@/lib/theme';
 import { useLinked } from '@/lib/linksOff';
 import { personWay } from '@/lib/ways';
 import { PROPHET, findPerson, inDispute, pageTitle } from '@/lib/tarajim';
-import { isTablet } from '@/ui/column';
 
 const CELL = { width: '48.5%' } as const;
 const WHOLE_ROW = { width: '100%' } as const;
@@ -38,32 +39,15 @@ export function PersonCard({ person, group, onPick, palette }: { person: AppPers
 }
 
 const RAIN = require('../../../assets/tarajim/prophet.webp');
-const PHONE_PICTURE_SHAPE = 2.7;
-const PAD_PICTURE_SHAPE = 3.4;
-const LYING_PICTURE_SHAPE = 4.4;
+const SEAL_SHARE = 0.62;
 
 export function ProphetCard({ palette }: { palette: Palette }) {
-  const { width, height } = useWindowDimensions();
-  const pad = isTablet(width, height);
-  const shape = !pad ? PHONE_PICTURE_SHAPE : width > height ? LYING_PICTURE_SHAPE : PAD_PICTURE_SHAPE;
   const person = findPerson(PROPHET)!;
   const { seal, line } = personSeal(person);
-  const name = pageTitle(person);
   return (
-    <ZoomOpen way={personWay(PROPHET)}>{open => (
-      <Card tile palette={palette} pad={0} clip onPress={open} accessibilityRole="link" accessibilityLabel={`${name}، ${line}`} style={{ flexDirection: 'column-reverse' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: pad ? 16 : 12 }}>
-          <TitleSeal written={seal.written} size={pad ? 88 : 80} palette={palette} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: palette.ink, fontSize: 22, textAlign: 'right' }}>{name}</Text>
-            <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{line}</Text>
-          </View>
-        </View>
-        <View style={{ width: '100%', aspectRatio: shape }}>
-          <Image source={RAIN} resizeMode="cover" fadeDuration={0} accessible={false} style={{ width: '100%', height: '100%' }} />
-        </View>
-      </Card>
-    )}</ZoomOpen>
+    <PictureBanner way={personWay(PROPHET)} picture={RAIN} label={`${pageTitle(person)}، ${line}`}>{height => (
+      <View style={{ borderRadius: height, backgroundColor: SEAL_ON_RAIN.ground }}><TitleSeal written={seal.written} size={Math.round(height * SEAL_SHARE)} palette={{ ...palette, amber: SEAL_ON_RAIN.ink }} /></View>
+    )}</PictureBanner>
   );
 }
 
