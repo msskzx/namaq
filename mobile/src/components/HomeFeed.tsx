@@ -268,7 +268,7 @@ function Post({ head, place, way, open, opens, press, actions, share, picture, v
           ? <CardShare head={picture?.head ?? head} sources={source} bleed={bleed} palette={palette} onVideo={video}>{picture?.body ?? body(() => {})}</CardShare>
           : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{body(openIt)}</CardWithRow>
   );
-  const shown = opens ? <ZoomOpen way={opens.way}>{go => {
+  const shown = opens ? <ZoomOpen way={opens.way} bleed={bleed}>{go => {
       const openIt = () => { opens.first?.(); go(); };
       return card(<OpenButton label={opens.label} onPress={openIt} />, openIt,
         opens.hint ? { onPress: openIt, hint: opens.hint } : press);

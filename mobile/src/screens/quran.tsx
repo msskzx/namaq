@@ -60,7 +60,7 @@ const ToolTile = ({ tile, palette }: { tile: QuranTile; palette: Palette }) =>
 
 const SectionDoors = ({ tiles, palette }: { tiles: QuranTile[]; palette: Palette }) => (
   <View style={{ gap: DOOR_GAP }}>
-    {tiles.map(tile => <ZoomOpen key={tile.route} way={tileWay(tile)}>{open => <PictureLink door Icon={tile.Icon} art={tile.art} title={tile.label} onPress={open} palette={palette} />}</ZoomOpen>)}
+    {tiles.map(tile => <ZoomOpen key={tile.route} way={tileWay(tile)} bleed>{open => <PictureLink door Icon={tile.Icon} art={tile.art} title={tile.label} onPress={open} palette={palette} />}</ZoomOpen>)}
   </View>
 );
 
