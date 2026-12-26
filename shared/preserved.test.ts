@@ -70,7 +70,7 @@ import { rahmanReading } from './hadith/sceneReadings';
 import { SCENE_HADITH_BY_ID } from './quran/scenes/rahman';
 import { STILL_IMPORT_BOOKS, STILL_QUOTE_STRINGS, STILL_REPORT_READS, STILL_ROUTE_STRINGS, STILL_RUNS, STILL_STRINGS, STILL_TEXT_READS, STILL_UNPLACED_QUOTES } from './preserved.allow';
 import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING } from './quran/scenes/rahman';
-import { kirmaniLines, rahmanHadithParts, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
+import { kirmaniLines, rahmanHadithParts, rahmanHadithWords, rahmanMarks, sadiOpeningWords } from './quran/scenes/rahmanText';
 import { umarIsnad, umarTextWords } from './scenes/umarText';
 import { UMAR_TEXTS, type UmarTextKey } from './scenes/umar';
 import { buildUmarTexts } from '../scripts/scenes/umarScene';
@@ -490,7 +490,6 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     const opening = sadiOpeningWords()!;
     expect(bookText(opening.words.text)).toBe(sadiOpening(sadi.text));
     expect(sadi.text).toContain(bookText(opening.words.text));
-    expect(bookText(opening.words.text)).toContain(bookText(rahmanTeaserWords()!.words.text));
     pieces.push(opening.words);
     const kirmani = rahmanSections([]).flatMap(section => section.blocks).flatMap(block => (block.kind === 'kirmani' ? [block.key] : []));
     expect(kirmani.length).toBeGreaterThan(0);

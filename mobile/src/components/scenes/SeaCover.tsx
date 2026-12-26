@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { CirclePlay } from 'lucide-react-native';
 import { DARK_SEA_KEY, DARK_SEA_STEPS, darkSeaWords } from '@shared/quran/scenes/darkSea';
 import { Text } from '@/ui/Text';
 import { ayahMushafWords } from '@/lib/mushaf';
@@ -21,7 +20,7 @@ export function useSceneWords(layer: string) {
   }, [layer]);
 }
 
-export default function SeaCover({ place, watch }: { place: string; watch: boolean }) {
+export default function SeaCover({ place }: { place?: string }) {
   const words = useSceneWords('night');
   const look = useSharedValue(COVER_LOOK);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -38,18 +37,12 @@ export default function SeaCover({ place, watch }: { place: string; watch: boole
         </Defs>
         <Rect width="100%" height="100%" fill="url(#cover-vig)" />
       </Svg>
-      <AyahFlow menu={DARK_SEA_KEY} color={SEA_ART.gold} style={{ position: 'absolute', right: 16, left: 16, bottom: 44 }}>
-        {words.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}
-      </AyahFlow>
-      <View style={{ position: 'absolute', right: 14, left: 14, bottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {watch ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <CirclePlay size={24} color={SEA_ART.gold} />
-            <Text style={{ color: SEA_ART.ink, fontSize: 15 }}>شاهد</Text>
-          </View>
-        ) : <View />}
-        <Text style={{ color: SEA_ART.ink, fontSize: 14 }}>{place}</Text>
-      </View>
+      {place ? <>
+        <AyahFlow menu={DARK_SEA_KEY} color={SEA_ART.gold} style={{ position: 'absolute', right: 16, left: 16, bottom: 44 }}>
+          {words.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}
+        </AyahFlow>
+        <Text style={{ position: 'absolute', left: 14, bottom: 12, color: SEA_ART.ink, fontSize: 14 }}>{place}</Text>
+      </> : null}
     </View>
   );
 }

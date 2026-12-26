@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { qiraatAyat, qiraatOf } from './qiraatData';
-import { filterName, qiraatPlaces, riwayatOf } from './qiraatPlaces';
+import { filterName, qiraatPlaces, riwayatOf, surahPlaceCounts } from './qiraatPlaces';
 
 const keys = (list: ReturnType<typeof qiraatPlaces>) => list.flatMap(s => s.places.map(p => p.key));
 
@@ -32,5 +32,13 @@ describe('qiraatPlaces: the «القراءات» page', () => {
   it('finds a word without its vowels, and a surah by name', () => {
     expect(keys(qiraatPlaces({}, 'يخادعون'))).toContain('2:9');
     expect(qiraatPlaces({}, 'الفاتحة').map(s => s.surah)).toEqual([1]);
+  });
+
+  it('counts the places of each surah for «الفهرس», and gives 0 to a surah the reader never differs in', () => {
+    const hamza = qiraatPlaces({ reader: 'hamza' });
+    const counts = surahPlaceCounts(hamza);
+    expect(counts).toHaveLength(114);
+    expect(counts.reduce((sum, count) => sum + count)).toBe(keys(hamza).length);
+    expect(counts.every((count, i) => (count > 0) === hamza.some(s => s.surah === i + 1))).toBe(true);
   });
 });
