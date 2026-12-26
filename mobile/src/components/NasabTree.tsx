@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import { Network, Plus, TextAlignEnd } from 'lucide-react-native';
+import { plainSpelling } from '@shared/quran/searchText';
 import { FadeEdge } from '@/ui/FadeCut';
 import { addedFacts, chainOf, foldTop, lineOf, meetingOf, nasabNote, nasabTree, type NasabNode } from '@shared/tarajimLine';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
@@ -7,6 +9,10 @@ import { Text } from '@/ui/Text';
 import Card, { CARD_FADE, CardWithRow, useInsideCard } from '@/ui/Card';
 import CardShare, { ShareHead } from '@/ui/CardShare';
 import Tabs from '@/ui/Tabs';
+import Button from '@/ui/Button';
+import Chip from '@/ui/Chip';
+import { StandardButton } from '@/ui/IconButton';
+import TapRow from '@/ui/TapRow';
 import { type Palette } from '@/lib/theme';
 import { openPerson } from '@/lib/ways';
 import { findPerson, knownAs, allPeople, personName, PROPHET } from '@/lib/tarajim';
@@ -20,6 +26,7 @@ import { useCount, useTurn } from '@/lib/hooks/useTurn';
 import { LONGEST, riseOf, type Rise } from '@/lib/nasabRise';
 
 const LINE = 1.5;
+const MOST_BESIDE = 3;
 const MIN_SCALE = 0.5;
 const WAIT = 350;
 const MEET = 360;
@@ -29,22 +36,38 @@ const BAR = [0.55, 0.25] as const;
 const JOIN = [0.8, 0.2] as const;
 const WHOLE = [0.3, 0.7] as const;
 
-function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palette; linked: boolean; scale: number }) {
+type Removing = (slug: string) => void;
+
+function namesOf(node: NasabNode) {
   const slug = node.people[0];
-  const name = node.name + (slug === PROPHET ? ' ﷺ' : '');
   const known = slug ? knownAs(slug) : undefined;
-  const color = palette.ink;
+  if (slug === PROPHET) return known ? { shown: known, own: `${node.name} ﷺ` } : { shown: `${node.name} ﷺ` };
+  if (!known) return { shown: node.name };
+  const [own, spoken] = [node.name, known].map(plainSpelling);
+  return { shown: known, own: `${spoken} `.startsWith(`${own} `) ? undefined : node.name };
+}
+
+function Box({ node, palette, linked, scale, remove, stacked }: { stacked?: boolean; node: NasabNode; palette: Palette; linked: boolean; scale: number; remove?: Removing }) {
+  const slug = node.people[0];
+  const { shown, own } = namesOf(node);
+  const pad = { paddingVertical: 6 * scale, paddingHorizontal: 12 * scale };
+  const names = <>
+    <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16 * scale, textAlign: 'center' }}>{shown}</Text>
+    {own && <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13 * scale, textAlign: 'center' }}>({own})</Text>}
+  </>;
+  if (!slug && node.children.length < 2) return <View style={pad}>{names}</View>;
+  const opens = slug && linked ? { accessibilityRole: 'link' as const, accessibilityLabel: [shown, own].filter(Boolean).join('، '), onPress: () => openPerson(slug) } : undefined;
+  if (!slug || !remove) return <Card palette={palette} node pad={[pad.paddingVertical, pad.paddingHorizontal]} picked={!!slug} {...opens}>{names}</Card>;
   return (
-    <Card palette={palette} node pad={[6 * scale, 12 * scale]} picked={!!slug} accessibilityRole={slug && linked ? 'link' : undefined} accessibilityLabel={slug ? [name, known].filter(Boolean).join('، ') : undefined}
-      onPress={slug && linked ? () => openPerson(slug) : undefined}>
-      <Text numberOfLines={1} style={{ color, fontSize: 16 * scale, textAlign: 'center' }}>{name}</Text>
-      {known && <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13 * scale, textAlign: 'center' }}>({known})</Text>}
+    <Card palette={palette} node pad={0} picked style={{ flexDirection: stacked ? 'column' : 'row', alignItems: 'center', paddingEnd: stacked ? 0 : 6 }}>
+      <TapRow role="link" label={opens?.accessibilityLabel} disabled={!opens} onPress={() => openPerson(slug)} style={{ ...pad, paddingEnd: stacked ? pad.paddingHorizontal : 2, minHeight: 0, flexDirection: 'column', alignItems: 'center' }}>{names}</TapRow>
+      <StandardButton kind="close" label={`إزالة ${shown}`} onPress={() => remove(slug)} size="small" />
     </Card>
   );
 }
 
 type Lights = Light & Rise & { color: string; meeting: NasabNode };
-type Tree = { palette: Palette; linked: boolean; scale: number; lights?: Lights };
+type Tree = { palette: Palette; linked: boolean; scale: number; lights?: Lights; remove?: Removing; stacked: boolean };
 
 function Lit({ lights, son, father, share: [from, length], grows = 'up' }: { lights?: Lights; son: NasabNode; father: NasabNode; share: readonly [number, number]; grows?: 'up' | 'left' | 'right' }) {
   const start = lights?.reached.get(son);
@@ -67,8 +90,8 @@ function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tre
     <View style={{ alignItems: 'center' }}>
       {run.map((father, i) => (
         <View key={`${i}:${father.key}`} style={{ alignItems: 'center' }}>
-          <LitEdge light={lights} from={reached(father)} color={lights?.color ?? palette.muted} meeting={father === lights?.meeting}>
-            <Box node={father} palette={palette} linked={tree.linked} scale={scale} />
+          <LitEdge light={lights} from={father.people.length || father.children.length > 1 ? reached(father) : undefined} color={lights?.color ?? palette.muted} meeting={father === lights?.meeting}>
+            <Box node={father} palette={palette} linked={tree.linked} scale={scale} remove={tree.remove} stacked={tree.stacked} />
           </LitEdge>
           {father.children.length === 1 && <View style={{ ...stem, height: 2 * stem.height + LINE }}><Lit lights={lights} son={father.children[0]} father={father} share={WHOLE} /></View>}
           {father.children.length > 1 && <View style={stem}><Lit lights={lights} son={first(father)} father={father} share={JOIN} /></View>}
@@ -117,14 +140,16 @@ function Fitted({ tallest, palette, children }: { tallest?: number; palette: Pal
   );
 }
 
-export function NasabTree({ slugs, palette, meetings: showMeetings = true, linked: asked, text: withText = true, start = 'drawing', inCard = false, tallest, credit, lit = inCard }: { slugs: string[]; palette: Palette; meetings?: boolean;
+export function NasabTree({ slugs, palette, meetings: showMeetings = true, linked: asked, text: withText = true, start = 'drawing', inCard = false, tallest, credit, lit = inCard, onAdd, onRemove }: { slugs: string[]; palette: Palette; meetings?: boolean;
   inCard?: boolean;
   lit?: boolean;
   tallest?: number;
   credit?: QuizSource[];
   linked?: boolean;
   text?: boolean;
-  start?: DrawingOrText }) {
+  start?: DrawingOrText;
+  onAdd?: () => void;
+  onRemove?: Removing }) {
   const linked = useLinked(asked);
   const [picked, setShown] = useState<DrawingOrText>(start);
   const single = slugs.length < 2;
@@ -145,23 +170,23 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   const chain = (slug: string, line: Parameters<typeof chainOf>[1], to: number) => chainOf(findPerson(slug)!, line, to);
   const names = lines.flatMap(({ line }) => line);
   const sources = [...[...new Set(names.map(n => n.from))].map(s => findPerson(s)?.fullName).filter(f => !!f), ...addedFacts(names)];
-  const tree = (scale: number, root: NasabNode): Tree => { const rise = rises.get(root); return { palette, linked, scale, lights: rise && { at, turn, ...rise, color: palette.ties.lineage } }; };
+  const tree = (scale: number, root: NasabNode, own: boolean): Tree => { const rise = rises.get(root); return { palette, linked, scale, remove: own ? onRemove : undefined, stacked: lines.length > MOST_BESIDE, lights: rise && { at, turn, ...rise, color: palette.ties.lineage } }; };
   const bodyText = { color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const };
   const bodyOf = (own: boolean) => <>
     {drawing ? roots.map((root, r) => {
-      const { above, start: top } = lines.length > 1 && !opened.includes(root.key) ? foldTop(root) : { above: [], start: root };
+      const { above, start } = lines.length > 1 ? foldTop(root) : { above: [], start: root };
+      const whole = opened.includes(root.key);
+      const top = whole ? root : start;
       const id = `${r}:${root.key}`;
       return (
         <Animated.View key={`${slugs.join(',')}|${id}`} ref={own && r === 0 ? box : undefined} collapsable={false}><Fitted tallest={tallest} palette={palette}>{scale => (
           <View style={{ alignItems: 'center' }}>
             {above.length > 0 && <>
-              <Card palette={palette} node pad={[6 * scale, 12 * scale]} accessibilityRole="button" accessibilityLabel={`أظهر الآباء فوق ${top.name}: ${above.length}`}
-                onPress={() => setOpened([...opened, root.key])}>
-                <Text style={{ color: palette.muted, fontSize: 16 * scale, textAlign: 'center' }}>…</Text>
-              </Card>
-              <View style={{ width: LINE, height: 16 * scale, backgroundColor: palette.muted }} />
+              {own ? <Chip soft on={false} palette={palette} label={whole ? 'أخفِ بقية النسب' : 'أظهر بقية النسب'} onPress={() => setOpened(whole ? opened.filter(key => key !== root.key) : [...opened, root.key])} />
+                : !whole && <Text style={{ color: palette.muted, fontSize: 16 * scale, textAlign: 'center' }}>…</Text>}
+              {!whole && <View style={{ width: LINE, height: 16 * scale, backgroundColor: palette.muted }} />}
             </>}
-            <Branch node={top} path={id} tree={tree(scale, root)} />
+            <Branch node={top} path={id} tree={tree(scale, root, own)} />
           </View>
         )}</Fitted></Animated.View>
       );
@@ -187,10 +212,13 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   </>;
   const body = bodyOf(true);
   return <>
-    {withText && !single && <Tabs palette={palette} label="كيف يُعرض النسب" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} fill />}
+    {inside && withText && !single && <Tabs palette={palette} label="كيف يُعرض النسب" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} fill />}
     {inside ? body : (
-      <CardWithRow uncapped="home" palette={palette} gap={10} bleed={drawing} row={
-        <CardShare label="شارك النسب" head={<ShareHead title={slugs.map(slug => personName(findPerson(slug)!)).join(' و')} sub="النسب" palette={palette} />} palette={palette} gap={10}>{bodyOf(false)}</CardShare>}>
+      <CardWithRow uncapped="home" palette={palette} gap={10} bleed={drawing} row={<>
+        {onAdd && <Button pill iconFirst label="أضف" Icon={Plus} onPress={onAdd} />}
+        {withText && !single && <Button pill iconFirst label={drawing ? 'النص' : 'الرسم'} Icon={drawing ? TextAlignEnd : Network} onPress={() => setShown(drawing ? 'text' : 'drawing')} />}
+        <CardShare label="شارك النسب" head={<ShareHead title={slugs.map(slug => personName(findPerson(slug)!)).join(' و')} sub="النسب" palette={palette} />} palette={palette} gap={10}>{bodyOf(false)}</CardShare>
+      </>}>
         {body}
       </CardWithRow>
     )}

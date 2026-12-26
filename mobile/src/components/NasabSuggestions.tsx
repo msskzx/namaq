@@ -31,7 +31,7 @@ export default function NasabSuggestions({ drawn, palette, onPick }: { drawn: st
               <HoldTabSwipe>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
                   {people.map(each => (
-                    <Chip key={each.to} label={personName(findPerson(each.to)!)} on={false} palette={palette}
+                    <Chip soft key={each.to} label={personName(findPerson(each.to)!)} on={false} palette={palette}
                       accessibilityLabel={`ارسم نسب ${ofName(findPerson(slug)!)} و${ofName(findPerson(each.to)!)}`} onPress={() => onPick([slug, each.to])} />
                   ))}
                 </ScrollView>
