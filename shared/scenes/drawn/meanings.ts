@@ -26,4 +26,4 @@ export function placedMeanings(key: string, meanings: WordMeaning[]): PlacedMean
   });
 }
 
-export const drawnMeanings = (scene: AyatScene, page: DrawnPage) => page.meanings.flatMap(({ ayah, ...meaning }) => placedMeanings(`${scene.surah}:${ayah}`, [meaning]));
+export const drawnMeanings = (scene: Pick<AyatScene, 'surah'>, page: Pick<DrawnPage, 'meanings'>) => page.meanings.flatMap(({ ayah, ...meaning }) => placedMeanings(`${scene.surah}:${ayah}`, [meaning]));
