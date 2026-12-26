@@ -1,4 +1,5 @@
 import type { BookScene } from '@shared/scenes/drawn';
+import type { SahihText } from '@shared/scenes/drawn/surah';
 import { routesText } from '@shared/scenes/drawn/words';
 import type { TarjamaEntry } from '@shared/tarjamaText';
 import { bookDirectory } from './bookDirectory';
@@ -11,9 +12,10 @@ function entryText(person: string, [from, to]: [number, number]) {
   return pages.filter(([page]) => page >= from && page <= to).map(([, text]) => text).join(' ').replace(/\s+/g, ' ');
 }
 
-export function drawnText(scene: BookScene) {
-  if (scene.book === 'siyar') return entryText(scene.person, scene.printed);
-  const report = reportNow(bookDirectory().db, scene.book, scene.hadith);
-  if (!report) throw Error(`Missing scene report ${scene.book} ${scene.hadith}`);
+export const sahihText: SahihText = (book, hadith) => {
+  const report = reportNow(bookDirectory().db, book, hadith);
+  if (!report) throw Error(`Missing scene report ${book} ${hadith}`);
   return routesText(report.hadith.routes);
-}
+};
+
+export const drawnText = (scene: BookScene) => (scene.book === 'siyar' ? entryText(scene.person, scene.printed) : sahihText(scene.book, scene.hadith));

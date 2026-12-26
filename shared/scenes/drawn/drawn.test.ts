@@ -1,8 +1,12 @@
-import { drawnText } from '../../../mobile/src/lib/drawnText';
+import { drawnText, sahihText } from '../../../mobile/src/lib/drawnText';
 import { expect, test } from 'vitest';
 import hafs from '../../../data/quran/hafsData_v18.json';
 import { bookText } from '../../bookText';
-import { AYAT_SCENES, BOOK_SCENES, pageAyat, pageKeys } from './index';
+import itqan from '../../../data/books/itqan.json';
+import { gharibOfAyah } from '../../quran/wordBooks';
+import { sadiPassages } from '../../quran/tafsirSadiData';
+import { AYAT_SCENES, BOOK_SCENES, pageAyat, pageKeys, sceneKeys, SURAH_SCENES } from './index';
+import { sahihWords, surahKeys, surahMeanings } from './surah';
 import { scenePassage, sceneWords, shownText } from './words';
 import { drawnMeanings } from './meanings';
 
@@ -34,5 +38,34 @@ test('every word meaning explains a word of its own page, in the words of the bo
     expect(pageKeys(scene, page), scene.id).toContain(key);
     expect(wordsOf(key).slice(word).join(' ').startsWith(phrase), `${scene.id}: ${phrase}`).toBe(true);
     expect(bookText(says.text), `${scene.id}: ${phrase}`).not.toBe('');
+  }
+});
+
+const COMPARED_BY_EYE = ['tabari', 'ibnkathir', 'fath', 'badai', 'tirmidhi'];
+
+test('a scene of a whole surah shows its ayat once and in order, and explains them in the words of its books', () => {
+  const ownBooks: Partial<Record<string, (keys: string[]) => string>> = {
+    sadi: keys => keys.flatMap(sadiPassages).map(({ text }) => bookText(text)).join('\n'),
+    gharib: keys => keys.flatMap(gharibOfAyah).map(({ text }) => text).join('\n'),
+    itqan: () => (itqan.entries as [number, string, string][]).map(([, , text]) => text).join('\n'),
+  };
+  for (const scene of SURAH_SCENES) {
+    const keys = sceneKeys(scene);
+    expect(keys, scene.id).toEqual((hafs as { sora: number; aya_no: number }[]).filter(({ sora }) => sora === scene.surah).map(({ aya_no }) => `${scene.surah}:${aya_no}`));
+    for (const page of scene.pages) {
+      for (const { ayah, word, phrase } of surahMeanings(page)) {
+        const key = `${scene.surah}:${ayah}`;
+        expect(surahKeys(scene, page), scene.id).toContain(key);
+        expect(wordsOf(key).slice(word).join(' ').startsWith(phrase), `${scene.id}: ${phrase}`).toBe(true);
+      }
+      expect(() => drawnMeanings(scene, { meanings: surahMeanings(page) }), `${scene.id}: ${page.name}`).not.toThrow();
+      for (const block of page.blocks) {
+        if (block.kind === 'sahih') expect(() => sahihWords(block, sahihText), `${scene.id}: ${page.name}`).not.toThrow();
+        if (block.kind !== 'words') continue;
+        const book = ownBooks[block.book]?.(keys);
+        if (!book) expect(COMPARED_BY_EYE, `${scene.id}: ${page.name}`).toContain(block.book);
+        else for (const part of block.parts) expect(book, `${scene.id}: ${page.name}`).toContain(part);
+      }
+    }
   }
 });

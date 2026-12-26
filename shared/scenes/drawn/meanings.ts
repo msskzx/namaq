@@ -20,10 +20,10 @@ export function placedMeanings(key: string, meanings: WordMeaning[]): PlacedMean
     }
     for (const { at } of sadiPassages(key)) {
       const { text, first } = sadiText()[at];
-      if (text.includes(meaning)) return { key, word, phrase, says: passage('sadi', at, meaning, true), page: first, id: at };
+      if (text.includes(meaning)) return { key, word, phrase, says: passage('sadi', at, meaning.replace(/\s+/g, ' '), true), page: first, id: at };
     }
     throw new Error(`«${meaning}» for «${phrase}» (${key}) is in none of the three books`);
   });
 }
 
-export const drawnMeanings = (scene: AyatScene, page: DrawnPage) => page.meanings.flatMap(({ ayah, ...meaning }) => placedMeanings(`${scene.surah}:${ayah}`, [meaning]));
+export const drawnMeanings = (scene: Pick<AyatScene, 'surah'>, page: Pick<DrawnPage, 'meanings'>) => page.meanings.flatMap(({ ayah, ...meaning }) => placedMeanings(`${scene.surah}:${ayah}`, [meaning]));

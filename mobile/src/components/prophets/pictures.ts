@@ -42,6 +42,7 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
     cover: '7:85-18',
     plain: { file: require('../../../assets/prophets/shuayb-plain.webp'), focus: 0.5, tone: PROPHET_VEIL.shuayb.plain },
     scenes: {
+      '7:85': { file: require('../../../assets/prophets/shuayb-7-85.webp'), focus: 0.68, tone: PROPHET_VEIL.shuayb['7:85'] },
       '7:85-18': { file: require('../../../assets/prophets/shuayb-7-85-18.webp'), focus: 0.7, tone: PROPHET_VEIL.shuayb['7:85-18'] },
       '7:86': { file: require('../../../assets/prophets/shuayb-7-86.webp'), focus: 0.72, tone: PROPHET_VEIL.shuayb['7:86'] },
       '7:91': { file: require('../../../assets/prophets/shuayb-7-91.webp'), focus: 0.72, tone: PROPHET_VEIL.shuayb['7:91'] },
@@ -221,6 +222,7 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
     scenes: {
       '34:10-9': { file: require('../../../assets/prophets/dawud-34-10-9.webp'), focus: 0.65, tone: PROPHET_VEIL.dawud['34:10-9'] },
       '38:18': { file: require('../../../assets/prophets/dawud-38-18.webp'), focus: 0.65, tone: PROPHET_VEIL.dawud['38:18'] },
+      '38:21': { file: require('../../../assets/prophets/dawud-38-21.webp'), focus: 0.66, tone: PROPHET_VEIL.dawud['38:21'] },
     },
   },
   sulayman: {
@@ -237,6 +239,7 @@ export const PROPHET_PICTURES: Record<string, Pictures> = {
       '21:78': { file: require('../../../assets/prophets/sulayman-21-78.webp'), focus: 0.7, tone: PROPHET_VEIL.sulayman['21:78'] },
       '38:36': { file: require('../../../assets/prophets/sulayman-38-36.webp'), focus: 0.6, tone: PROPHET_VEIL.sulayman['38:36'] },
       '34:12-6': { file: require('../../../assets/prophets/sulayman-34-12-6.webp'), focus: 0.72, tone: PROPHET_VEIL.sulayman['34:12-6'] },
+      '34:14': { file: require('../../../assets/prophets/sulayman-34-14.webp'), focus: 0.74, tone: PROPHET_VEIL.sulayman['34:14'] },
     },
   },
   isa: {

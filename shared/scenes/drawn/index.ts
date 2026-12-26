@@ -4,6 +4,7 @@ import { volumeLabel } from '../../tarajim';
 import abasa from './abasa.json';
 import adiyat from './adiyat.json';
 import dimad from './dimad.json';
+import fatiha from './fatiha.json';
 import falak from './falak.json';
 import falaq from './falaq.json';
 import fulk from './fulk.json';
@@ -46,24 +47,27 @@ import jiwar from './jiwar.json';
 import sargh from './sargh.json';
 import haya from './haya.json';
 import tasbih from './tasbih.json';
+import { surahKeys, type SurahScene } from './surah';
 
 export type DrawnMeaning = { ayah: number; word: number; phrase: string; meaning: string };
-type Shown = { start: number; stop: number; darkInk: boolean; veil: number[] };
+export type Shown = { start: number; stop: number; darkInk: boolean; veil: number[] };
 export type DrawnPage = Shown & { from: number; to: number; skip?: number; until?: number; meanings: DrawnMeaning[] };
 export type BookPage = Shown & { words: number[]; isnad: boolean };
 export type AyatScene = { id: string; surah: number; pages: DrawnPage[] };
 export type HadithScene = { id: string; title: string; book: 'bukhari' | 'muslim'; hadith: number; whole: boolean; pages: BookPage[] };
 export type SiyarScene = { id: string; title: string; book: 'siyar'; person: string; volume: number; printed: [from: number, to: number]; whole: boolean; pages: BookPage[] };
 export type BookScene = HadithScene | SiyarScene;
-export type DrawnScene = AyatScene | BookScene;
+export type DrawnScene = AyatScene | BookScene | SurahScene;
 
 const SAHIH = { bukhari: { book: 'صحيح البخاري', author: 'البخاري' }, muslim: { book: 'صحيح مسلم', author: 'مسلم' } };
 
 export const AYAT_SCENES: AyatScene[] = [habbah, rabwah, falaq, fulk, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat];
 export const HADITH_SCENES = [dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh, citron, ship, ghayth, river, sabeel, jiwar, sargh, haya, tasbih] as HadithScene[];
 export const BOOK_SCENES = [...HADITH_SCENES, salman as SiyarScene];
-export const DRAWN_SCENES: DrawnScene[] = [...BOOK_SCENES, ...AYAT_SCENES];
+export const SURAH_SCENES = [fatiha] as SurahScene[];
+export const DRAWN_SCENES: DrawnScene[] = [...SURAH_SCENES, ...BOOK_SCENES, ...AYAT_SCENES];
 export const ofBook = (scene: DrawnScene): scene is BookScene => 'book' in scene;
+export const ofSurah = (scene: DrawnScene): scene is SurahScene => 'kind' in scene;
 export const drawnScene = (id?: string) => DRAWN_SCENES.find(scene => scene.id === id);
 
 const range = (from: number, to: number) => (from === to ? num(from) : `${num(from)} إلى ${num(to)}`);
@@ -77,14 +81,20 @@ export const bookPlace = (scene: BookScene) => {
   const { book, at } = bookSource(scene);
   return `${book} ${at}`;
 };
-export const drawnName = (scene: DrawnScene) => (ofBook(scene) ? scene.title : `${surahName(scene.surah)} ${drawnRange(scene)}`);
+export const drawnName = (scene: DrawnScene) => (ofBook(scene) ? scene.title : ofSurah(scene) ? `سورة ${surahName(scene.surah)}` : `${surahName(scene.surah)} ${drawnRange(scene)}`);
 const ayatName = ({ from, to }: DrawnPage) => (from === to ? `الآية ${num(from)}` : `الآيات ${range(from, to)}`);
-export const pageNames = (scene: DrawnScene) => (ofBook(scene) ? scene.pages.map((_, i) => `الصفحة ${num(i + 1)} من ${num(scene.pages.length)}`) : scene.pages.map(page => {
-  const same = scene.pages.filter(each => each.from === page.from && each.to === page.to);
-  return same.length > 1 ? `${ayatName(page)}، ${num(same.indexOf(page) + 1)} من ${num(same.length)}` : ayatName(page);
-}));
-export const pageKeys = (scene: AyatScene, { from, to }: DrawnPage) => Array.from({ length: to - from + 1 }, (_, i) => `${scene.surah}:${from + i}`);
-export const pageAyat = (scene: AyatScene, page: DrawnPage) => pageKeys(scene, page).map((key, i, keys) => {
+const countedNames = <Page>(pages: readonly Page[], nameOf: (page: Page) => string) => {
+  const names = pages.map(nameOf);
+  return names.map((name, i) => {
+    const same = names.filter(each => each === name).length;
+    return same > 1 ? `${name}، ${num(names.slice(0, i + 1).filter(each => each === name).length)} من ${num(same)}` : name;
+  });
+};
+export const pageNames = (scene: DrawnScene) => (ofBook(scene) ? scene.pages.map((_, i) => `الصفحة ${num(i + 1)} من ${num(scene.pages.length)}`)
+  : ofSurah(scene) ? countedNames(scene.pages, page => page.name) : countedNames(scene.pages, ayatName));
+export const sceneKeys = (scene: AyatScene | SurahScene): string[] => [...new Set(ofSurah(scene) ? scene.pages.flatMap(page => surahKeys(scene, page)) : scene.pages.flatMap(page => pageKeys(scene, page)))];
+export const pageKeys = (scene: Pick<AyatScene, 'surah'>, { from, to }: Pick<DrawnPage, 'from' | 'to'>) => Array.from({ length: to - from + 1 }, (_, i) => `${scene.surah}:${from + i}`);
+export const pageAyat = (scene: Pick<AyatScene, 'surah'>, page: Pick<DrawnPage, 'from' | 'to' | 'skip' | 'until'>) => pageKeys(scene, page).map((key, i, keys) => {
   const whole = i < keys.length - 1 || page.until === undefined;
   return { key, skip: i ? 0 : page.skip ?? 0, until: whole ? undefined : page.until, ends: whole };
 });

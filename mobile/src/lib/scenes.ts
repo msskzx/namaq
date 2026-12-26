@@ -4,7 +4,7 @@ import { DARK_SEA_KEY, darkSeaTitle } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY, RAHMAN_NAME } from '@shared/quran/scenes/rahman';
 import { plainSpelling } from '@shared/quran/searchText';
 import { CALIPHS, caliphOf } from '@shared/scenes/caliphs';
-import { DRAWN_SCENES, drawnName, ofBook, pageKeys } from '@shared/scenes/drawn';
+import { DRAWN_SCENES, drawnName, ofBook, ofSurah, sceneKeys } from '@shared/scenes/drawn';
 import { shownText } from '@shared/scenes/drawn/words';
 import { SCENES_NEWEST_FIRST } from '@shared/scenes/added';
 import { UMAR_KEY, UMAR_NAME } from '@shared/scenes/umar';
@@ -29,7 +29,7 @@ const namedScenes = once((): NamedScene[] => [
   ...CALIPHS.map(({ key, name, about }) => ({ id: key, name, text: `${name} ${about}` })),
   ...DRAWN_SCENES.map(scene => (ofBook(scene)
     ? { id: scene.id, name: scene.title, text: plainSpelling(shownText(scene, drawnText)) }
-    : { id: scene.id, name: drawnName(scene), text: wordsOf([...new Set(scene.pages.flatMap(page => pageKeys(scene, page)))]), ofSurah: true as const })),
+    : { id: scene.id, name: drawnName(scene), text: wordsOf(sceneKeys(scene)), ...(ofSurah(scene) ? {} : { ofSurah: true as const }) })),
 ]);
 
 const scenesNamed = nameSearch<NamedScene>(({ name, text, ofSurah }) => [`مشهد ${ofSurah ? 'سورة ' : ''}${name}`, 'مشاهد', text]);
