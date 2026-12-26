@@ -227,15 +227,15 @@ export const tintOf = (palette: Palette, tint: Tint) => {
 };
 
 export const nameTone = (palette: Palette, wash: 'nameTap' | 'nameRest') => over(washOf(palette, wash), palette.paper);
-export const nameMiddle = (palette: Palette) => (palette.scheme === 'dark' ? blend('#000000', palette.paper, 0.55) : blend(palette.accent, palette.paper, 0.5));
+export const nameMiddle = (palette: Palette) => (palette.scheme === 'dark' ? blend('#000000', palette.paper, 0.55) : blend(palette.accent, palette.paper, 0.34));
 export const nameLine = (palette: Palette) => blend(palette.accent, palette.paper, 0.75);
 
 export const WASHES = {
   ink: ['ink', '1a', ['ink', 'accent']],
   accent: ['accent', '1f', ['ink', 'accent']],
   accentStrong: ['accent', '28', ['ink', 'green']],
-  nameTap: ['accent', { light: '52', dark: '2b' }, ['ink']],
-  nameRest: ['accent', { light: '1f', dark: '12' }, ['ink']],
+  nameTap: ['accent', { light: '30', dark: '2b' }, ['ink']],
+  nameRest: ['accent', { light: '16', dark: '12' }, ['ink']],
   pressed: ['paperDeep', '88', ['ink']],
   cardHead: ['ink', { light: '0f', dark: '1a' }, ['ink', 'muted']],
 } as const satisfies Record<string, readonly [keyof Palette, string | Record<Palette['scheme'], string>, readonly (keyof Palette)[]]>;
