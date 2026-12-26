@@ -40,6 +40,8 @@ export const ChapterHeading = ({ words, palette }: { words: StoryWords; palette:
   <View accessibilityRole="header"><Preserved passage={storyPassage(words)} quran={palette.ink} style={{ color: palette.ink, fontSize: 21, lineHeight: 36, fontWeight: '700', textAlign: 'right' }} /></View>
 );
 
+export const explainSources = (scene: ToldScene) => sourcesOf(scene.explain.map(storySource));
+
 export const sceneSources = (scene: ToldScene) => sourcesOf([{ book: MUSHAF_BOOK, at: placeName(scene.ayat) }, ...scene.explain.map(storySource)]);
 
 const Heading = ({ text, palette }: { text: string; palette: Palette }) => (

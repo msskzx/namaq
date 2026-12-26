@@ -23,14 +23,16 @@ import { useSceneSize } from '../scenes/SceneFrame';
 import Veil from '../scenes/Veil';
 import PictureBand from './PictureBand';
 import { filmPicture } from './pictures';
-import { explainName, placeName, SceneAyat, SceneSheet, sceneTitle } from './SceneText';
+import { Explained, explainName, explainSources, placeName, SceneAyat, SceneSheet, sceneTitle } from './SceneText';
 
 const HEAD = 56;
 const SIDE = 44;
 const FOOT = 100;
+const BARE_FOOT = 24;
 const FAINT = 0.4;
 const DOTS = { ...dark, highlight: DRAWN_ART.onDarkSoft };
 
+const hasMore = (scene: ToldScene) => (scene.explain.length > 0 && !scene.beside) || scene.others.length > 0;
 const meaningsOf = (scene: ToldScene) => storyMeanings(scene.ayat, ayahMushafWords);
 
 function ScenePage({ film: { picture, faint }, scene, books, room, onWord }: { film: ReturnType<typeof filmPicture>; scene: ToldScene; books: QuizSource[]; room: number; onWord: (at: AyahSheetOpen) => void }) {
@@ -38,7 +40,7 @@ function ScenePage({ film: { picture, faint }, scene, books, room, onWord }: { f
   const { width, height } = useSceneSize();
   const [words, setWords] = useState(0);
   const head = insets.top + HEAD;
-  const foot = insets.bottom + FOOT;
+  const foot = insets.bottom + (hasMore(scene) ? FOOT : BARE_FOOT);
   return (
     <View style={{ flex: 1, backgroundColor: picture.tone }}>
       <View style={[StyleSheet.absoluteFill, { opacity: faint ? FAINT : 1 }]}><PictureBand picture={picture} shape={width / height} low /></View>
@@ -49,6 +51,12 @@ function ScenePage({ film: { picture, faint }, scene, books, room, onWord }: { f
           <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: SIDE, gap: 14 }}>
             <SceneAyat ayat={scene.ayat} color={DRAWN_ART.onDark} center zoom={SCENE_ZOOM} />
             <Text style={{ color: DRAWN_ART.onDarkQuiet, fontSize: 16, textAlign: 'center' }}>{placeName(scene.ayat)}</Text>
+            {scene.beside ? (
+              <>
+                <Explained scene={scene} palette={{ ...dark, quote: DRAWN_ART.onDark }} />
+                <SourceLine sources={explainSources(scene)} palette={{ ...dark, muted: quietInk(false) }} />
+              </>
+            ) : null}
             <SceneMeanings meanings={meaningsOf(scene)} darkInk={false} onOpen={onWord} />
             <SourceLine sources={sourcesOf(books)} palette={{ ...dark, muted: quietInk(false) }} />
           </View>
@@ -84,7 +92,7 @@ export default function ProphetScenes({ prophet, story, start }: { prophet: Prop
             <StepDots column backed room={height - top - bottom} names={scenes.slice(from, to).map(sceneTitle)} at={at - from} onPick={step => setAt(from + step)} palette={DOTS} />
           </View>
         ) : null}
-        {scenes[at].explain.length || scenes[at].others.length ? (
+        {hasMore(scenes[at]) ? (
           <View style={{ position: 'absolute', bottom: insets.bottom + 24, alignSelf: 'center' }}>
             <Button variant="primary" big label={explainName(scenes[at])} onPress={() => setOpen(true)} />
           </View>

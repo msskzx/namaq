@@ -7,7 +7,7 @@ import { findProphet, type Prophet } from './index';
 // see docs/plans/prophet-stories.md
 export type AyatSpan = [surah: number, from: number, to: number, words?: [from: number, until: number]];
 export type StoryWords = [vol: number, page: number, text: string, bukhari?: number];
-export type ToldScene = { ayat: AyatSpan; title: [from: number, until: number]; explain: StoryWords[]; others: AyatSpan[]; drawn?: true };
+export type ToldScene = { ayat: AyatSpan; title: [from: number, until: number]; explain: StoryWords[]; others: AyatSpan[]; beside?: true; drawn?: true };
 export type ToldStory = { scenes: ToldScene[]; places: AyatSpan[]; hadith: number[]; headings?: ToldHeading[] };
 export type ToldHeading = { words: StoryWords; from: number };
 export type ToldData = Record<string, ToldStory>;

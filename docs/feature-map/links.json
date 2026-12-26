@@ -4372,7 +4372,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetScenes.tsx",
-  "line": 79,
+  "line": 87,
   "owner": "ProphetScenes",
   "key": "onPress",
   "label": "إغلاق",
