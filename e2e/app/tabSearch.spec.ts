@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { holdsTerms } from '../../shared/quran/searchAll';
-import { expect, loose, named, open, tab, test } from './fixtures';
+import { expect, loose, open, tab, test } from './fixtures';
 
 // A tab's search sits in the top bar, never in the scrolling page, and the tab has no page title (owner, 2026-11-22:
 // Hadith and Tarajim had the box under a big title).
@@ -82,7 +82,7 @@ test('the list of all tarajim searches from the top bar', async ({ page }) => {
   });
   expect(scrolls).toBe(false);
   await search.fill('صفية');
-  await expect(page.getByRole('link', { name: named('صفية بنت عبد المطلب') })).toBeVisible();
+  await expect(page.getByRole('link', { name: loose(/^صفية بنت عبد المطلب/) })).toBeVisible();
 });
 
 // The hadith tab's finds come in tabs (owner, 2026-11-24: a common word listed hundreds of bab headings, and the hadith

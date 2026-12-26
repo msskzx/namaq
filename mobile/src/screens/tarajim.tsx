@@ -10,8 +10,8 @@ import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
-import { PROPHET, findPerson, searchPeople } from '@/lib/tarajim';
-import PersonCards, { PersonCard } from '@/components/tarajim/PersonCards';
+import { searchPeople } from '@/lib/tarajim';
+import PersonCards, { ProphetCard } from '@/components/tarajim/PersonCards';
 import PeoplePicture from '@/components/tarajim/PeoplePicture';
 import { storyChapterList } from '@/lib/stories';
 import ChapterScene from '@/components/stories/ChapterScene';
@@ -40,7 +40,6 @@ export default function TarajimScreen() {
   useTabRetap('tarajim', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const [query, setQuery] = useState('');
   const found = useMemo(() => (query.trim() ? searchPeople(query) : []), [query]);
-  const prophet = findPerson(PROPHET);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث باسم أو كنية أو لقب', label: 'ابحث في التراجم' }} />
@@ -55,7 +54,7 @@ export default function TarajimScreen() {
               </>
         ) : (
           <>
-            {prophet && <PersonCard person={prophet} palette={palette} />}
+            <ProphetCard palette={palette} />
             <View style={GRID}>
               <PictureCard way={pageWay('/stories')} picture={<ChapterScene chapter={storyChapterList()[0].name} />} label="قصص السيرة" palette={palette} width={HALF} />
               <PictureCard way={pageWay('/atlas')} picture={<ReliefPicture palette={palette} />} label="الغزوات والمعارك" palette={palette} width={HALF} />
