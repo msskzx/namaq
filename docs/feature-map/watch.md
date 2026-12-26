@@ -13,6 +13,7 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
+- [جواب السؤال](quiz-answer.md)
 - [القصة](story.md)
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)

@@ -13,6 +13,7 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
+- [جواب السؤال](quiz-answer.md)
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)

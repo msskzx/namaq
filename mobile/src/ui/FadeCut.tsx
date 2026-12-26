@@ -26,7 +26,7 @@ export function CutWindow({ most, fade, palette, gap, onTall, children }: { most
   };
   return (
     <View>
-      <ScrollView scrollEnabled={false} showsVerticalScrollIndicator={false} style={{ maxHeight: most, flexGrow: 0 }} contentContainerStyle={{ gap }}
+      <ScrollView scrollEnabled={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ maxHeight: Number.isFinite(most) ? most : undefined, flexGrow: 0 }} contentContainerStyle={{ gap }}
         onContentSizeChange={(_, height) => seen(height)}>
         {children}
       </ScrollView>

@@ -22,6 +22,7 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [حديث الأربعين](hadith-forty.md)
+- [جواب السؤال](quiz-answer.md)
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)

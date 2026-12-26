@@ -131,6 +131,24 @@ test.describe('a new user', () => {
       await expect(row.getByRole('button', { name: /^افتح/ })).toHaveCount(1);
     });
 
+    // Owner, 2026-12-26: an answered card grew tall with a scroll of its own, and the finger could not pass it to the next post.
+    test('a question card on home never scrolls inside itself, before or after the answer', async ({ page }) => {
+      await open(page, '/');
+      for (const name of ['قارن الموضعين', 'أكمل المتشابهات']) {
+        const head = page.getByRole('heading', { name, exact: true }).first();
+        await expect(head).toBeAttached({ timeout: 20_000 });
+        await head.scrollIntoViewIfNeeded();
+        const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+        const scrolls = () => card.evaluate(root => [...root.querySelectorAll('*')].filter(el => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1).length);
+        await expect(card.getByRole('button', { name: 'أظهر الجواب', exact: true })).toBeVisible();
+        expect(await scrolls()).toBe(0);
+        await card.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
+        await expect(card.getByText('بدون إجابة', { exact: true })).toHaveCount(1);
+        await expect(card.getByText('كتبتَ')).toHaveCount(0);
+        await expect.poll(scrolls).toBe(0);
+      }
+    });
+
     test.describe('the mutashabih cards', () => {
       test.use({ seed: { interests: '["mutashabih"]', 'interests-surprise': '0' } });
 
@@ -605,10 +623,10 @@ test.describe('a new user', () => {
       // The hifz questions take turns, so «في أي سورة؟» is among the first three.
       await open(page, '/');
       await expect(page.getByRole('heading', { name: 'في أي سورة؟', exact: true }).first()).toBeAttached({ timeout: 20_000 });
-      const card = page.getByRole('heading', { name: 'في أي سورة؟', exact: true }).first().locator('xpath=ancestor::div[.//*[@aria-label="تحقق" or @aria-label="أظهر الجواب" or @aria-label="افتح ما يشرح الجواب"]][1]');
+      const card = page.getByRole('heading', { name: 'في أي سورة؟', exact: true }).first().locator('xpath=ancestor::div[.//*[@aria-label="تحقق" or @aria-label="أظهر الجواب" or starts-with(@aria-label, "افتح ")]][1]');
       await card.scrollIntoViewIfNeeded();
       await expect(card.getByText(/[٠-٩]+$/).first()).toBeAttached();
-      const openAnswer = card.getByRole('button', { name: 'افتح ما يشرح الجواب' });
+      const openAnswer = card.getByRole('button', { name: /^افتح (ما يشرح الجواب|الجواب كاملًا)$/ });
       // Unanswered, no «افتح»: «تحقق» answers (owner, 2026-11-22).
       const choice = card.getByRole('button').filter({ hasText: /\S/, hasNot: page.getByRole('heading') }).first();
       await expect(openAnswer).toHaveCount(0);
@@ -618,9 +636,12 @@ test.describe('a new user', () => {
       await expect(openAnswer).toHaveCount(0);
       await card.getByRole('button', { name: 'تحقق', exact: true }).click();
       await expect(choice).toBeDisabled();
-      // Answered, «افتح» opens the ayah in the reader, never the quizzes page (owner, 2026-11-22).
+      // Answered, «افتح» opens the ayah in the reader, never the quizzes page (owner, 2026-11-22). A wrong pick may add an
+      // ayah that the card has no room for; then the whole answer opens first, with that button in it (owner, 2026-12-26).
       await expect(openAnswer).toHaveCount(1);
+      const long = await openAnswer.getAttribute('aria-label') === 'افتح الجواب كاملًا';
       await openAnswer.click();
+      if (long) await page.getByRole('button', { name: 'افتح ما يشرح الجواب' }).filter({ visible: true }).last().click();
       await expect(page).toHaveURL(/\/mushaf\?at=/);
     });
   });
@@ -658,6 +679,32 @@ test.describe('a new user', () => {
       await drag(page, rows.nth(0), await middle(rows.last()));
       await expect.poll(names).not.toEqual(before);
       expect((await names()).at(-1)).toBe(before[0]);
+    });
+  });
+
+  test.describe('with the nasab question picked', () => {
+    test.use({ seed: { interests: '["TARAJIM_NASAB"]', 'interests-surprise': '0' } });
+
+    // Owner, 2026-12-26: a long answer opens in a page of its own, and back returns to the answered card.
+    test('a long answer stops at the card and opens whole in its own page', async ({ page }) => {
+      await open(page, '/');
+      const head = page.getByRole('heading', { name: 'أين يلتقي النسبان؟', exact: true }).first();
+      await expect(head).toBeAttached({ timeout: 20_000 });
+      await head.scrollIntoViewIfNeeded();
+      const post = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]');
+      const card = post.getByTestId('feed-card');
+      await card.locator('[role="button"][aria-selected="false"]').first().click();
+      await card.getByRole('button', { name: 'تحقق', exact: true }).click();
+      const whole = post.getByRole('button', { name: 'افتح الجواب كاملًا' });
+      await whole.evaluate(button => button.scrollIntoView({ block: 'center' }));
+      const short = (await card.boundingBox())!.height;
+      await whole.click();
+      await expect(page).toHaveURL(/\/quiz-answer\?/);
+      const opened = page.getByTestId('feed-card').filter({ visible: true }).last();
+      await expect.poll(async () => (await opened.boundingBox())!.height).toBeGreaterThan(short);
+      await page.goBack();
+      await expect(whole).toBeVisible();
+      await expect(whole).toBeInViewport();
     });
   });
 
