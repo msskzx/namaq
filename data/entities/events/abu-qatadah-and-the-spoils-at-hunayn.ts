@@ -12,7 +12,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const abuQatadahAndTheSpoilsAtHunayn = {
   kind: 'EVENT',
   slug: 'abu-qatadah-and-the-spoils-at-hunayn',
-  name: "سلب أبي قتادة يوم حنين",
+  name: "سَلَب أبي قتادة يوم حنين",
   nameTransliterated: "Abu Qatadah and the spoils at Hunayn",
   type: 'OTHER',
   fields: {},

@@ -1,15 +1,12 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Plus } from 'lucide-react-native';
 import TopBar from '@/ui/TopBar';
 import PageHead from '@/ui/PageHead';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
-import Chip from '@/ui/Chip';
-import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, tiesGraph, personName, PROPHET } from '@/lib/tarajim';
+import { findPerson, tiesGraph, PROPHET } from '@/lib/tarajim';
 import { NasabTree } from '@/components/NasabTree';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
 import NasabSuggestions from '@/components/NasabSuggestions';
@@ -37,15 +34,9 @@ export default function NasabScreen() {
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 16 }}>
         <PageHead art="nasab" title="النسب" palette={palette} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
-          {picked.map(s => (
-            <Chip key={s} label={personName(findPerson(s)!)} on palette={palette}
-              onClear={picked.length > 1 ? () => setPicked(picked.filter(p => p !== s)) : undefined} />
-          ))}
-          <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />
-        </View>
-        <TieLine ties={ties} palette={palette} />
-        <NasabTree lit slugs={picked} palette={palette} credit={stepSources(ties)} />
+        <TieLine headline ties={ties} palette={palette} />
+        <NasabTree lit slugs={picked} palette={palette} credit={stepSources(ties)} onAdd={() => setAdding(true)}
+          onRemove={picked.length > 1 ? slug => setPicked(picked.filter(each => each !== slug)) : undefined} />
         <NasabSuggestions drawn={picked} palette={palette} onPick={swap} />
       </ScrollView>
       <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked([...picked, slug])} palette={palette} />

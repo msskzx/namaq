@@ -1,8 +1,8 @@
 import type { NasabNode } from '@shared/tarajimLine';
 
-const PER_FATHER = 150;
+const PER_FATHER = 280;
 const SHORTEST = 700;
-export const LONGEST = 1700;
+export const LONGEST = 2600;
 
 export type Rise = { reached: ReadonlyMap<NasabNode, number>; length: number };
 

@@ -5,7 +5,7 @@ import { cardBookmarkId } from '../../shared/bookmarkKind';
 // The people drawings move once, to show how they came to be (owner, 2026-12-22 and 2026-12-23).
 const five = 'prophet-muhammad,aisha-bint-abi-bakr,hafsa-bint-umar,abu-bakr-as-siddiq,umar-ibn-al-khattab';
 const pair = 'prophet-muhammad,ali-ibn-abi-talib';
-const lit = (page: Page) => page.getByTestId('lit-edge').evaluateAll(edges => edges.map(edge => Number(getComputedStyle(edge).opacity)));
+const shown = (page: Page) => page.getByTestId('grown-node').evaluateAll(nodes => nodes.map(node => Number(getComputedStyle(node).opacity)));
 
 test('a person added to «شبكة الصلات» leaves the Prophet ﷺ above the others, never the drawing upside down (owner, 2026-12-23)', async ({ page }) => {
   await open(page, `/between?slugs=${five}`);
@@ -19,17 +19,17 @@ test('a person added to «شبكة الصلات» leaves the Prophet ﷺ above t
   await expect.poll(async () => await top(/^رسول الله ﷺ$/) < await top(named('عمر بن الخطاب'))).toBe(true);
 });
 
-test('the nasab lights up from the two people to where they meet, and stays lit', async ({ page }) => {
+test('the nasab builds up from the two people to where they meet, and stays', async ({ page }) => {
   await open(page, `/nasab?slug=${pair}`);
-  await expect.poll(async () => { const edges = await lit(page); return edges.length > 0 && edges.every(edge => edge === 1); }).toBe(true);
+  await expect.poll(async () => { const nodes = await shown(page); return nodes.length > 0 && nodes.every(node => node === 1); }).toBe(true);
 });
 
 test.describe('under Reduce Motion', () => {
-  test('the nasab is lit from its first draw', async ({ page }) => {
+  test('the nasab is whole from its first draw', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, `/nasab?slug=${pair}`);
-    await expect(page.getByTestId('lit-edge').first()).toBeVisible();
-    expect((await lit(page)).every(edge => edge === 1)).toBe(true);
+    await expect(page.getByTestId('grown-node').first()).toBeVisible();
+    expect((await shown(page)).every(node => node === 1)).toBe(true);
   });
 });
 
@@ -39,11 +39,11 @@ test.describe('a drawing card below the screen', () => {
   test.use({ seed });
   test('waits for the reader to reach it', async ({ page }) => {
     await open(page, '/library');
-    const edges = page.getByTestId('lit-edge');
-    await expect(edges.first()).toBeAttached();
+    const nodes = page.getByTestId('grown-node');
+    await expect(nodes.first()).toBeAttached();
     await page.waitForTimeout(2500);
-    expect((await lit(page)).every(edge => edge === 0)).toBe(true);
-    await edges.last().scrollIntoViewIfNeeded();
-    await expect.poll(async () => (await lit(page)).every(edge => edge === 1)).toBe(true);
+    expect((await shown(page)).every(node => node === 0)).toBe(true);
+    await nodes.last().scrollIntoViewIfNeeded();
+    await expect.poll(async () => (await shown(page)).every(node => node === 1)).toBe(true);
   });
 });

@@ -361,7 +361,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 223,
+  "line": 224,
   "owner": "DarkSea",
   "key": "leave",
   "label": null,
@@ -374,7 +374,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 287,
+  "line": 288,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -388,7 +388,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 288,
+  "line": 289,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -402,7 +402,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 146,
+  "line": 147,
   "owner": "DrawnScene",
   "key": "leave",
   "label": null,
@@ -415,7 +415,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 222,
+  "line": 223,
   "owner": "DrawnActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3025,7 +3025,7 @@
  },
  {
   "file": "mobile/src/components/NasabTree.tsx",
-  "line": 39,
+  "line": 57,
   "owner": "Box",
   "key": "onPress",
   "label": null,
@@ -3110,7 +3110,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 313,
+  "line": 320,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -3130,7 +3130,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 338,
+  "line": 345,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -3150,7 +3150,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 377,
+  "line": 384,
   "owner": "PersonPage",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3169,7 +3169,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 378,
+  "line": 385,
   "owner": "PersonPage",
   "key": "openVirtues",
   "label": "افتح مناقبه",
@@ -3188,7 +3188,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 379,
+  "line": 386,
   "owner": "PersonPage",
   "key": "openAyat",
   "label": null,
@@ -3207,7 +3207,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 419,
+  "line": 426,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3226,7 +3226,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 434,
+  "line": 441,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3245,7 +3245,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 489,
+  "line": 496,
   "owner": "Places",
   "key": "open",
   "label": null,
@@ -3264,7 +3264,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 489,
+  "line": 496,
   "owner": "Places",
   "key": "open",
   "label": null,
@@ -3283,7 +3283,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 495,
+  "line": 502,
   "owner": "Places",
   "key": "onPress",
   "label": "‹› (على خلاف)",
@@ -3302,7 +3302,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 497,
+  "line": 504,
   "owner": "Places",
   "key": "onPress",
   "label": null,
@@ -4443,6 +4443,19 @@
   "opens": "المشهد",
   "on": [
    "قصة النبي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/prophets/StoryCard.tsx",
+  "line": 30,
+  "owner": "StoryCard",
+  "key": "onPress",
+  "label": "شاهد قصة ‹›",
+  "how": "goTo",
+  "route": "/scene",
+  "opens": "المشهد",
+  "on": [
+   "المشاهد"
   ]
  },
  {
@@ -5887,7 +5900,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 34,
+  "line": 31,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,

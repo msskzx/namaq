@@ -41,6 +41,7 @@ import SceneWay from './scenes/SceneWay';
 import { DARK_SEA_LINKS } from '@shared/scenes/links';
 import SeaCover, { useSceneWords } from './scenes/SeaCover';
 import { FEATURE_ICON } from '@/components/featureIcons';
+import { useKeptPage } from '@/lib/hooks/useKeptPage';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
 const PAGES = DARK_SEA_STEPS;
@@ -191,13 +192,13 @@ export default function DarkSea() {
   const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { width, height: screen } = useWindowDimensions();
-  const [height, setHeight] = useState(screen);
   const ref = useAnimatedRef<Animated.ScrollView>();
+  const [page, setPage] = useState(0);
+  const { height, onLayout } = useKeptPage(ref, page, screen);
   const scroll = useScrollOffset(ref);
   const night = useSharedValue(0);
   const end = useSharedValue(0);
   const overview = useSharedValue(0);
-  const [page, setPage] = useState(0);
   const words = useMemo(() => darkSeaWords(ayahMushafWords), []);
   const pos = useDerivedValue(() => Math.max(0, Math.min(LAST, scroll.get() / height)));
   const look = useDerivedValue(() => {
@@ -227,7 +228,7 @@ export default function DarkSea() {
         <SeaArt look={look} recited={overview} width={width} height={height} full={full === '1' || (filming && full !== '0')} />
         <FollowRecitation overview={overview} />
         {filming ? <SeaSoundForFilm look={look} /> : <SeaSound look={look} />}
-        <Animated.ScrollView ref={ref} style={{ flex: 1 }} onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }} showsVerticalScrollIndicator={false} decelerationRate="fast"
+        <Animated.ScrollView ref={ref} style={{ flex: 1 }} onLayout={onLayout} showsVerticalScrollIndicator={false} decelerationRate="fast"
           snapToOffsets={PAGES.map((_, i) => i * height)} snapToEnd={false}>
           {PAGES.map((step, i) => {
             const own = step.phrase ? words.filter(word => word.step === i) : [];

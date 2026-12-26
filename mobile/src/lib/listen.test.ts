@@ -3,12 +3,13 @@ import type { AudioStatus } from 'expo-audio';
 
 let onStatus: (status: AudioStatus) => void;
 const asked: string[] = [];
+const modes: string[] = [];
 const player = {
   addListener: (_: string, listener: typeof onStatus) => { onStatus = listener; },
   replace: (source: { uri: string } | number) => { asked.push(typeof source === 'number' ? 'silence' : source.uri); },
   play: vi.fn(), pause: vi.fn(), setPlaybackRate() {}, setActiveForLockScreen() {}, clearLockScreenControls() {}, loop: false,
 };
-vi.mock('expo-audio', () => ({ createAudioPlayer: () => player, preload: () => Promise.resolve(), setAudioModeAsync: () => Promise.resolve() }));
+vi.mock('expo-audio', () => ({ createAudioPlayer: () => player, preload: () => Promise.resolve(), setAudioModeAsync: () => { modes.push('mode'); return Promise.resolve(); } }));
 vi.mock('react', () => ({ useSyncExternalStore: () => null }));
 vi.mock('./listenFiles', () => ({ localAyah: () => null, streamUrl: (_: number, key: string) => key }));
 vi.mock('./mushaf', () => ({ ayahCounts: new Map([[1, 7]]), surahNames: [] }));
@@ -22,6 +23,18 @@ beforeEach(async () => { vi.useFakeTimers(); vi.resetModules(); asked.length = 0
 afterEach(() => { listen.stopListening(); vi.useRealTimers(); });
 
 describe('playback', () => {
+  it('tells the other sounds to stop before the phone lets the recitation through, at the start and on resuming', () => {
+    listen.onReciting(() => modes.push('hush'));
+    modes.length = 0;
+    listen.listen('1:1', '1:3');
+    expect(modes.slice(0, 2)).toEqual(['hush', 'mode']);
+    heard();
+    listen.togglePlaying();
+    modes.length = 0;
+    listen.togglePlaying();
+    expect(modes).toEqual(['hush', 'mode']);
+  });
+
   it('moves on when the ayah it asked for ends, once', async () => {
     listen.listen('1:1', '1:3');
     expect(listen.readListening()).toMatchObject({ key: '1:1', loading: true, failed: false });

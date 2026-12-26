@@ -2,6 +2,7 @@ import { cardColour, tintSurfaces, type CardMode } from '@shared/cardTint';
 import { markTones, type Likeness, type MarkMode } from '@shared/quran/wordMatch';
 import type { TajweedRule } from '@shared/quran/tajweed';
 import { blend } from '@shared/quran/compareCardLook';
+import { over } from './contrast';
 
 // see docs/palette.md, docs/quality/contrast.md
 export const light = {
@@ -225,10 +226,14 @@ export const tintOf = (palette: Palette, tint: Tint) => {
   return blend(palette[top], palette[under], weight);
 };
 
+export const nameTone = (palette: Palette, wash: 'accent' | 'nameTap') => over(washOf(palette, wash), palette.paper);
+export const nameLine = (palette: Palette) => blend(palette.accent, palette.paper, 0.75);
+
 export const WASHES = {
   ink: ['ink', '1a', ['ink', 'accent']],
   accent: ['accent', '1f', ['ink', 'accent']],
   accentStrong: ['accent', '28', ['ink', 'green']],
+  nameTap: ['accent', '52', ['ink']],
   pressed: ['paperDeep', '88', ['ink']],
   cardHead: ['ink', { light: '0f', dark: '1a' }, ['ink', 'muted']],
 } as const satisfies Record<string, readonly [keyof Palette, string | Record<Palette['scheme'], string>, readonly (keyof Palette)[]]>;
