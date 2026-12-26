@@ -162,7 +162,7 @@ it('reads the words of every scene page over its veil, whatever the picture does
   const sea = { page: 'sea', tone: SEA_ART.veil, darkInk: false };
   const faint = [...drawn, ...prophets, sea].filter(({ tone, darkInk }) => {
     const ground = over(`${tone}${hex([SCENE_VEIL * 255])}`, darkInk ? '#000000' : '#ffffff');
-    const inks = darkInk ? [DRAWN_ART.onLight, DRAWN_ART.onLightQuiet] : [DRAWN_ART.onDark, DRAWN_ART.onDarkQuiet];
+    const inks = darkInk ? [DRAWN_ART.onLight, DRAWN_ART.onLightQuiet] : [DRAWN_ART.onDark, DRAWN_ART.onDarkQuiet, DRAWN_ART.onDarkAnswer];
     return inks.some(ink => contrastRatio(ink, ground) < WCAG_1_4_3_TEXT_MINIMUM);
   });
   expect(faint.map(({ page }) => page)).toEqual([]);

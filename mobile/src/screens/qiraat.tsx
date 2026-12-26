@@ -5,7 +5,7 @@ import { Text } from '@/ui/Text';
 import PageHead from '@/ui/PageHead';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import TopBar from '@/ui/TopBar';
-import Chip from '@/ui/Chip';
+import SectionBar from '@/ui/SectionBar';
 import Button from '@/ui/Button';
 import { ChevronUp, List } from 'lucide-react-native';
 import Empty from '@/ui/Empty';
@@ -13,27 +13,24 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { READERS, RIWAYAT, type ReaderId } from '@shared/quran/qiraat';
 import { filterName, filterRawis, qiraatPlaces, riwayatOf, surahPlaceCounts, type QiraatFilter } from '@shared/quran/qiraatPlaces';
-import { surahName } from '@shared/quran/surahNames';
 import SurahPickSheet from '@/components/SurahPickSheet';
 import IconButton from '@/ui/IconButton';
 import QiraatPlace from '@/components/QiraatPlace';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-type Row = { kind: 'surah'; surah: number } | { kind: 'place'; key: string; words: number[] };
+const ALL = 'الكل';
 
 export default function QiraatScreen() {
   const { palette, onScroll: shrink, atHead } = usePicturePage('qiraat');
   const bottom = useTabBarSpace();
-  const list = useRef<FlatList<Row>>(null);
   const { ayah, at } = useLocalSearchParams<{ ayah?: string; at?: string }>();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<QiraatFilter>({});
   const [picking, setPicking] = useState(false);
   const surahs = useMemo(() => qiraatPlaces(filter, query), [filter, query]);
-  const rows = useMemo(() => surahs.flatMap((surah): Row[] => [
-    { kind: 'surah', surah: surah.surah }, ...surah.places.map(place => ({ kind: 'place' as const, ...place })),
-  ]), [surahs]);
+  const rows = useMemo(() => surahs.flatMap(surah => surah.places), [surahs]);
+  const list = useRef<FlatList<(typeof rows)[number]>>(null);
   const counts = useMemo(() => surahPlaceCounts(surahs), [surahs]);
   const mark = filterRawis(filter);
   const reader = (id: ReaderId | undefined) => { setFrom(undefined); setFilter(id ? { reader: id } : {}); };
@@ -50,22 +47,17 @@ export default function QiraatScreen() {
     setFrom(surahs.find(each => each.surah === surah)!.places[0].key);
     list.current?.scrollToOffset({ offset: 0, animated: false });
   };
-  const start = from ? rows.findIndex(row => row.kind === 'place' && row.key === from) : -1;
-  const shown = start > 0 ? rows.slice(rows[start - 1].kind === 'surah' ? start - 1 : start) : rows;
+  const start = from ? rows.findIndex(row => row.key === from) : -1;
+  const shown = start > 0 ? rows.slice(start) : rows;
+  const picked = READERS.find(r => r.id === filter.reader);
   const head = (
     <View style={{ gap: 10, paddingBottom: 4 }}>
       <PageHead art="qiraat" title="القراءات" palette={palette} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="tablist">
-        <Chip role="tab" label="الكل" on={!filter.reader} onPress={() => reader(undefined)} palette={palette} />
-        {READERS.map(r => <Chip key={r.id} role="tab" label={r.name} on={filter.reader === r.id} onPress={() => reader(r.id)} palette={palette} />)}
-      </View>
-      {filter.reader && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="tablist">
-          <Chip role="tab" label={READERS.find(r => r.id === filter.reader)!.name} on={!filter.riwaya} onPress={() => { setFrom(undefined); setFilter({ reader: filter.reader }); }} palette={palette} />
-          {riwayatOf(filter.reader).map(n => (
-            <Chip key={n} role="tab" label={RIWAYAT[n - 1].name} on={filter.riwaya === n} onPress={() => { setFrom(undefined); setFilter({ reader: filter.reader, riwaya: n }); }} palette={palette} />
-          ))}
-        </View>
+      <SectionBar titles={[ALL, ...READERS.map(r => r.name)]} on={picked?.name ?? ALL} label="القراء" palette={palette}
+        onPress={name => reader(READERS.find(r => r.name === name)?.id)} />
+      {picked && (
+        <SectionBar titles={[picked.name, ...riwayatOf(picked.id).map(n => RIWAYAT[n - 1].name)]} on={filter.riwaya ? RIWAYAT[filter.riwaya - 1].name : picked.name} label="الروايات" palette={palette}
+          onPress={name => { setFrom(undefined); setFilter({ reader: picked.id, riwaya: riwayatOf(picked.id).find(n => RIWAYAT[n - 1].name === name) }); }} />
       )}
       {filter.reader && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`المواضع التي يقرأ فيها ${filterName(filter)} بغير قراءة حفص`}</Text>}
       {shown !== rows && <Button label="المواضع قبلها" Icon={ChevronUp} onPress={() => setFrom(undefined)} />}
@@ -77,13 +69,11 @@ export default function QiraatScreen() {
         <IconButton name="الفهرس" Icon={List} label="فهرس القراءات بالسور" onPress={() => setPicking(true)} size="bar" />
       </TopBar>
       <FlatList ref={list} data={shown} onScroll={shrink} scrollEventThrottle={16} keyboardShouldPersistTaps="handled"
-        keyExtractor={row => (row.kind === 'surah' ? `s${row.surah}` : row.key)}
+        keyExtractor={row => row.key}
         contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 10 }}
         ListHeaderComponent={head}
         ListEmptyComponent={<Empty text="لا موضع بهذه الكلمة. جرّب كلمة أقصر." palette={palette} />}
-        renderItem={({ item }) => (item.kind === 'surah'
-          ? <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: 6 }}>{surahName(item.surah)}</Text>
-          : <QiraatPlace ayah={item.key} words={item.words} mark={mark} palette={palette} />)} />
+        renderItem={({ item }) => <QiraatPlace ayah={item.key} words={item.words} mark={mark} palette={palette} />} />
       <SurahPickSheet open={picking} counts={counts} picked={from ? Number(from.split(':')[0]) : undefined} onPick={goToSurah} onClose={() => setPicking(false)} palette={palette} />
     </PicturePage>
   );

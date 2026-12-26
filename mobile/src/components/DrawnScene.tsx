@@ -6,12 +6,13 @@ import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDer
 import { scheduleOnRN } from 'react-native-worklets';
 import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { bookPlace, bookSource, drawnName, drawnRange, ofBook, pageAyat, pageKeys, pageNames, type AyatScene, type DrawnPage, type DrawnScene as Scene, type BookPage, type BookScene } from '@shared/scenes/drawn';
+import { bookPlace, bookSource, drawnName, ofBook, ofSurah, pageAyat, pageKeys, pageNames, sceneKeys, shownRange, topicOf, type AyatScene, type DrawnPage, type DrawnScene as Scene, type BookPage, type BookScene } from '@shared/scenes/drawn';
 import { scenePassage } from '@shared/scenes/drawn/words';
-import { drawnMeanings } from '@shared/scenes/drawn/meanings';
+import { drawnMeanings, drawnTafsir } from '@shared/scenes/drawn/meanings';
 import { LIVE_SHOTS } from '@shared/scenes/live';
 import { brushed, gust } from '@shared/scenes/live/growth';
 import { surahName } from '@shared/quran/surahNames';
+import { SADI, sadiPage } from '@shared/quran/tafsirSadi';
 import { MUSHAF_BOOK } from '@shared/quiz/sources';
 import Card, { useInsideCard } from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
@@ -54,6 +55,7 @@ import { useSceneSize } from './scenes/SceneFrame';
 import SceneWay from './scenes/SceneWay';
 import { linkedAyat, ListenButton, RestOfAyah, ToolsButton } from './scenes/SceneAyah';
 import { useSceneListen } from '@/lib/hooks/useSceneListen';
+import SurahWords, { surahSourceList } from './scenes/SurahWords';
 import Veil from './scenes/Veil';
 import { drawnPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
@@ -64,17 +66,29 @@ const BAR = 88;
 const BUTTONS = 66;
 const TURN = 14;
 const WORDS_ROOM = 0.44;
+const TAFSIR = 18;
+const TAFSIR_LINE = 1.95;
 const AFTER_DRAWN = 900;
 const PEEK = 28;
 const REWIND = 0.5;
 
+const explainedFrom = (scene: AyatScene, page: DrawnPage) => {
+  const tafsir = drawnTafsir(scene, page);
+  return [...meaningSources(drawnMeanings(scene, page)), ...(tafsir ? [{ ...SADI, at: `ص ${num(tafsir.page)}`, url: sadiPage(tafsir.page) }] : [])];
+};
+
+const shared = (scene: Scene) => (ofBook(scene) ? scene : topicOf(scene));
+
 export function drawnSourceList(scene: Scene) {
   if (ofBook(scene)) return sourcesOf([bookSource(scene)]).map(source => ({ ...source, fit: [bookPlace(scene)] }));
+  if (ofSurah(scene)) return surahSourceList(scene, scene.pages);
   return sourcesOf([
-    { book: MUSHAF_BOOK, at: `${surahName(scene.surah)} ${drawnRange(scene)}` },
-    ...meaningSources(scene.pages.flatMap(page => drawnMeanings(scene, page))),
+    { book: MUSHAF_BOOK, at: `${surahName(scene.surah)} ${shownRange(scene)}` },
+    ...scene.pages.flatMap(page => explainedFrom(scene, page)),
   ]);
 }
+
+const explainsAyat = (page: Scene['pages'][number]) => 'explains' in page && page.explains !== undefined;
 
 function Sources({ sources, label, darkInk }: { sources: ReturnType<typeof sourcesOf>; label?: string; darkInk: boolean }) {
   return <SourceLine sources={sources} label={label} palette={{ ...(darkInk ? light : dark), muted: quietInk(darkInk) }} />;
@@ -83,16 +97,19 @@ function Sources({ sources, label, darkInk }: { sources: ReturnType<typeof sourc
 function AyatWords({ scene, page, last, onOpen }: { scene: AyatScene; page: DrawnPage; last: boolean; onOpen: (at: AyahSheetOpen) => void }) {
   const keys = pageKeys(scene, page);
   const [mushaf, ...books] = last ? drawnSourceList(scene) : [];
+  const tafsir = drawnTafsir(scene, page);
+  const quiet = quietInk(page.darkInk);
   return (
     <View style={{ gap: 22 }}>
-      <AyahFlow menu={keys} color={page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark} center zoom={SCENE_ZOOM} style={{ alignSelf: 'stretch' }}>
+      {page.explains === 'meanings' ? null : <AyahFlow menu={keys} color={page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark} center zoom={SCENE_ZOOM} style={{ alignSelf: 'stretch' }}>
         {pageAyat(scene, page).flatMap(({ key, skip, until, ends }) => [
           ...ayahMushafWords(key).slice(skip, until).map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: skip + i }}>{`${word} `}</AyahWords>),
           ...(ends ? [<AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>] : []),
         ])}
-      </AyahFlow>
-      <SceneMeanings meanings={drawnMeanings(scene, page)} darkInk={page.darkInk} onOpen={onOpen} />
-      {last ? <Sources sources={[...books, mushaf]} darkInk={page.darkInk} /> : null}
+      </AyahFlow>}
+      {tafsir ? <Preserved passage={tafsir.words} quran={quiet} selectable={false} style={{ color: quiet, fontSize: TAFSIR, lineHeight: TAFSIR * TAFSIR_LINE, textAlign: 'right', writingDirection: 'rtl' }} /> : null}
+      <SceneMeanings meanings={drawnMeanings(scene, page)} darkInk={page.darkInk} alone={page.explains === 'meanings'} onOpen={onOpen} />
+      {last ? <Sources sources={[...books, mushaf]} darkInk={page.darkInk} /> : page.explains === undefined ? null : <Sources sources={sourcesOf(explainedFrom(scene, page))} darkInk={page.darkInk} />}
     </View>
   );
 }
@@ -163,7 +180,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
     hint.drop();
     if (swiped) gestureDone('sceneUp');
     if (!drawn) return;
-    if (page > 0) { if (!still) hint.ask('sceneTouch', { wait: shots[page].length * 1000 + AFTER_DRAWN }); }
+    if (page > 0) { if (!still && shots[page].length) hint.ask('sceneTouch', { wait: shots[page].length * 1000 + AFTER_DRAWN }); }
     else if (last > 0) hint.ask('sceneUp');
   });
   const { beat } = hint;
@@ -179,7 +196,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
   const leave = useSceneLeave(drawn);
   const links = drawnPageLinks(scene, page);
   const keys = linkedAyat(links);
-  const recited = useSceneListen(keys, page, page < last ? linkedAyat(drawnPageLinks(scene, page + 1)) : []);
+  const recited = useSceneListen(keys, page, page < last && !ofSurah(scene) && !explainsAyat(pages[page + 1]) ? linkedAyat(drawnPageLinks(scene, page + 1)) : []);
   const overBars = useTabBarSpace();
   const goTo = (k: number) => ref.current?.scrollTo({ y: k * height, animated: !still });
   return (
@@ -193,11 +210,12 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
           onLayout={onLayout}>
           {names.map((each, i) => (
             <Pinned key={each} index={i} last={last} here={i === page} scroll={scroll} height={height}>
-              {still ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} onBrush={moveDrawing} />}
+              {still || !shots[i].length ? null : <Touch index={i} length={shots[i].length} width={width} brush={brush} onBrush={moveDrawing} />}
               <View style={{ paddingTop: insets.top + BAR, paddingHorizontal: SIDE, paddingBottom: UNDER }}>
                 <Veil tone={veilTone(pages[i])} palette={palette} />
                 {ofBook(scene)
                   ? <BookWords key={`${fontScale}/${height}`} scene={scene} page={scene.pages[i]} last={i === last} room={height * WORDS_ROOM - insets.top - BAR} />
+                  : ofSurah(scene) ? <SurahWords key={`${fontScale}/${height}`} scene={scene} page={scene.pages[i]} room={height * scene.wordsEnd - insets.top - BAR} onOpen={setSheet} />
                   : <AyatWords scene={scene} page={scene.pages[i]} last={i === last} onOpen={setSheet} />}
               </View>
             </Pinned>
@@ -233,7 +251,7 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const height = useSceneHeight(width);
   const name = drawnName(scene);
   const assets = DRAWN_ASSETS[scene.id];
-  const key = ofBook(scene) ? '' : pageKeys(scene, scene.pages[assets.coverPage])[0];
+  const key = ofBook(scene) ? '' : ofSurah(scene) ? sceneKeys(scene)[0] : pageKeys(scene, scene.pages[assets.coverPage])[0];
   const picture = (
     <SceneCover id={scene.id} width={width} opens={!!onPress} picture={{ image: assets.cover, ground: DRAWN_ART.black }}>
       <View style={{ width, height, overflow: 'hidden', backgroundColor: DRAWN_ART.black }}>
@@ -249,13 +267,13 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
     </View>
   );
   const card = onPress ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${name}`} style={{ flexDirection: 'column' }}>{body}</TapRow> : body;
-  return sources ? <View style={{ gap: 6 }}>{card}<SourceLine sources={drawnSourceList(scene)} palette={palette} /></View> : card;
+  return sources ? <View style={{ gap: 6 }}>{card}<SourceLine sources={drawnSourceList(shared(scene))} palette={palette} /></View> : card;
 }
 
 const shareDrawn = (scene: Scene, palette: Palette) => shareCard({ palette, content: width => (
   <View style={{ width, padding: 16, backgroundColor: palette.paper }}><NoCopy><DrawnCard scene={scene} palette={palette} width={width - 32} sources /></NoCopy>
-    {ofBook(scene) ? <CopyPassages passages={scene.pages.map(page => scenePassage(scene, page, drawnText))} /> : <CopyAyat keys={[...new Set(scene.pages.flatMap(page => pageKeys(scene, page)))]} />}
-    <CopyRefs sources={ofBook(scene) ? [{ line: bookPlace(scene), quotes: [] }] : drawnSourceList(scene)} />
+    {ofBook(scene) ? <CopyPassages passages={scene.pages.map(page => scenePassage(scene, page, drawnText))} /> : <CopyAyat keys={sceneKeys(topicOf(scene))} />}
+    <CopyRefs sources={ofBook(scene) ? [{ line: bookPlace(scene), quotes: [] }] : drawnSourceList(topicOf(scene))} />
   </View>
 ) });
 
