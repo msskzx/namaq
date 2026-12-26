@@ -33,6 +33,7 @@ module.exports = defineConfig([
     plugins: { quality },
     rules: {
       'quality/no-comments': 'error',
+      'quality/no-negated-property-in-class': 'error',
       'quality/import-boundaries': ['error', { root: path.resolve(__dirname, '..'), zones: importZones }],
       'no-empty': ['error', { allowEmptyCatch: false }],
       'no-restricted-syntax': ['error',

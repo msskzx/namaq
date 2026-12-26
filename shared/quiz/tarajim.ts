@@ -1,3 +1,4 @@
+import { PROPHET_AGENT } from '../hadith';
 import { allPeople } from '../peopleDirectory';
 import namesSkip from '../data/tarajim/namesQuizSkip.json';
 import { virtueChoices, virtueContent } from './virtueChoices';
@@ -116,7 +117,7 @@ export function tieQuestions(people: AppPerson[] = allPeople()): ChoiceQuestion[
       const other = bySlug.get(to);
       if (!other || other.slug < first.slug) continue;
       const nearest = (from: AppPerson, of: string) => TIE_KINDS.find(kind => (graph.ties.get(from.slug) ?? []).some(t => t.to === of && t.kind === kind));
-      const [a, b] = nearest(first, other.slug) === 'accompanied' ? [first, other] : [other, first];
+      const [a, b] = first.slug !== PROPHET_AGENT && (other.slug === PROPHET_AGENT || nearest(first, other.slug) === 'accompanied') ? [first, other] : [other, first];
       const ties = (graph.ties.get(b.slug) ?? []).filter(t => t.to === a.slug);
       if (ties.length === 0 || ties.some(t => t.link.disputed || t.link.anonymous)) continue;
       const kinds = new Set(ties.map(t => t.kind));

@@ -173,13 +173,6 @@ export function tieWord(kind: StepKind, toSex: GraphNode['sex'], fromSex: GraphN
   }
 }
 
-export function lineWord(kind: StepKind, toSex: GraphNode['sex'], fromSex: GraphNode['sex'], kin?: CousinSide) {
-  if (kind === 'companion') return toSex === 'FEMALE' ? 'صحابية' : 'صحابي';
-  if (kind === 'accompanied') return fromSex === 'FEMALE' ? 'صحابية' : 'صحابي';
-  if (kind === 'inlaw') return 'خَتَن';
-  return tieWord(kind, toSex, fromSex, kin);
-}
-
 export function groupWord(kind: StepKind, sex: GraphNode['sex'], count = 2, kins: readonly (CousinSide | undefined)[] = []) {
   const s = sex === 'FEMALE' ? 'ها' : 'ه';
   switch (kind) {
@@ -236,6 +229,12 @@ export function tieName(graph: PeopleGraph, toward: JoinStep) {
     cousin: `${f ? 'بنت' : 'ابن'} ${UNCLE_NAME[step.kin ?? 'amm']}`, companion: f ? 'صحابية' : 'صحابي', inlaw: 'خَتَن' } as const)[kind];
   const doubt = step.link.disputed ? 'على خلاف' : step.link.anonymous ? 'فيما قيل' : '';
   return { word, doubt, who: who.slug, of: of.slug };
+}
+
+export function groupName(graph: PeopleGraph, steps: readonly JoinStep[]) {
+  const [first] = steps;
+  if (steps.length === 1 && first.to === PROPHET_AGENT) return tieName(graph, first).word;
+  return groupWord(first.kind, graph.nodes.get(first.from)?.sex, steps.length, steps.map((step) => step.kin));
 }
 
 export const genitive = (name: string) => name.replace(/^أب[وا](?= )/u, 'أبي').replace(/^ذو(?= )/u, 'ذي');
