@@ -1015,3 +1015,32 @@ test('only the page in view is read out: the pages either side are hidden from a
   }).length);
   await expect.poll(read).toBe(0);
 });
+
+// Owner, 2026-12-26: on its side the page was drawn whole, small in the middle, with empty space on both sides.
+test.describe('one page on a screen lying down', () => {
+  const linesWidth = (page: Page) => page.evaluate(font => {
+    const boxes = [...document.querySelectorAll('div')]
+      .filter(box => !box.childElementCount && box.textContent && getComputedStyle(box).fontFamily.includes(font))
+      .map(box => box.getBoundingClientRect()).filter(box => box.width && box.left >= 0 && box.right <= innerWidth);
+    return (Math.max(...boxes.map(box => box.right)) - Math.min(...boxes.map(box => box.left))) / innerWidth;
+  }, QURAN_FONT);
+
+  test('on a phone the lines fill the width, the opened ayah shows, and the page scrolls to its foot', async ({ page }) => {
+    await page.setViewportSize({ width: 956, height: 440 });
+    await open(page, '/mushaf?at=65:4');
+    await expect(page.getByText('يَئِسۡنَ', { exact: true })).toBeInViewport({ ratio: 0.99 });
+    expect(await linesWidth(page)).toBeGreaterThan(0.85);
+    await expect(async () => {
+      await swipeUp(page);
+      await expect(page.getByText(num(558), { exact: true })).toBeInViewport({ timeout: 500 });
+    }).toPass();
+  });
+
+  test('on an iPad set to one page the lines fill the width too', async ({ page }) => {
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await page.addInitScript(() => localStorage.setItem('mushaf-spread', 'false'));
+    await open(page, '/mushaf?at=65:4');
+    await expect(page.getByText('يَئِسۡنَ', { exact: true })).toBeInViewport({ ratio: 0.99 });
+    expect(await linesWidth(page)).toBeGreaterThan(0.85);
+  });
+});

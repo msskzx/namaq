@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breakLines, landingPage, linesAround, MAX_ZOOM, settleZoom } from './pageZoom';
+import { breakLines, landingPage, linesAround, MAX_ZOOM, pageHeight, settleZoom } from './pageZoom';
 
 describe('mushaf text size', () => {
   it('snaps a pinch near the printed page back to it and stops at the biggest size', () => {
@@ -7,6 +7,11 @@ describe('mushaf text size', () => {
     expect(settleZoom(1.06)).toBe(1);
     expect(settleZoom(1.8)).toBe(1.8);
     expect(settleZoom(9)).toBe(MAX_ZOOM);
+  });
+
+  it('gives a page lying down more height than the screen, and a standing one the screen itself', () => {
+    expect(pageHeight(440, 900)).toBe(900);
+    expect(pageHeight(956, 440)).toBeGreaterThan(956);
   });
 
   it('wraps whole words onto lines no wider than the page', () => {

@@ -60,6 +60,7 @@ type Props = {
   write?: Write | null;
   checked?: Checked | null;
   zoom?: number;
+  wide?: boolean;
   onHeight?: (page: number, height: number) => void;
   onDrawn?: (page: number) => void;
   focus?: string | null;
@@ -102,6 +103,11 @@ const groupText = (word: string, marks: number[]) => `${word}${marks.map(end => 
 
 const NUMBER_RING = 0.5;
 const OVAL_TITLE = 2.6;
+const WIDE_OVAL_TITLE = 1.75;
+const WIDE_PRINTED_TITLE = 1.25;
+const WIDE_OVAL_ROOM = 1.4;
+
+export const isOpening = (page: number) => page <= 2;
 
 function SurahNumber({ surah, ring, palette, ground }: { surah: number; ring: number; palette: Palette; ground?: string }) {
   return (
@@ -112,7 +118,7 @@ function SurahNumber({ surah, ring, palette, ground }: { surah: number; ring: nu
   );
 }
 
-function MushafPageView({ page, data, model, palette, width, height, top, names, mark, markThrough = null, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, zoom = 1, onHeight, onDrawn, focus, onFocus, slice, anonymous = false }: Props) {
+function MushafPageView({ page, data, model, palette, width, height, top, names, mark, markThrough = null, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, zoom = 1, wide = false, onHeight, onDrawn, focus, onFocus, slice, anonymous = false }: Props) {
   const flowing = zoom > 1;
   const printed = mushafLook.use()[0] === 'printed' && !slice;
   const rule = printed ? 'transparent' : palette.rule;
@@ -139,14 +145,15 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   useOnChange([measured, onDrawn, page], () => { if (measured) onDrawn?.(page); });
 
   const itemCount = data.items.length;
-  const oneLine = body ? body.height / 15 : 0;
+  const ovalTitle = !wide ? OVAL_TITLE : printed ? WIDE_PRINTED_TITLE : WIDE_OVAL_TITLE;
+  const oneLine = body ? body.height / (wide && isOpening(page) ? itemCount - 1 + ovalTitle + WIDE_OVAL_ROOM : 15) : 0;
   const rowHeight = body ? (slice ? oneLine : body.height / itemCount) : 0;
   const pageLine = body && lineAt.length ? (body.height - oneLine * (itemCount - lineAt.length)) / lineAt.length : rowHeight;
-  const opening = page <= 2;
+  const opening = isOpening(page);
   const oval = useMemo(() => {
     if (!opening || !body || flowing || slice) return null;
     const count = itemCount - 1;
-    const top = (body.height - oneLine * (count + OVAL_TITLE)) / 2 + oneLine * OVAL_TITLE;
+    const top = (body.height - oneLine * (count + ovalTitle)) / 2 + oneLine * ovalTitle;
     const centre = top + (count * oneLine) / 2;
     const ry = (count / 2 + 0.7) * oneLine;
     const rx = body.width / 2 - 2;
@@ -158,7 +165,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
       chords[at] = 2 * textRx * Math.sqrt(Math.max(0, 1 - (y / textRy) ** 2));
     });
     return { top, centre, rx, ry, chords };
-  }, [opening, body, itemCount, oneLine, lineAt, flowing, slice]);
+  }, [opening, body, itemCount, oneLine, lineAt, flowing, slice, ovalTitle]);
   const size = useMemo(() => {
     if (!body || !measured) return 0;
     if (flowing) return flowSize(body.width, zoom);
@@ -177,7 +184,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   const inBlock = block < (body?.width ?? 0) - 0.5 ? { width: block, alignSelf: 'center' as const } : null;
   const sliceLine = rowHeight * 0.72 * SLICE_LINE;
   const lineHeight = slice ? sliceLine : pageLine;
-  const above = oval ? oval.top - oneLine * OVAL_TITLE : 0;
+  const above = oval ? oval.top - oneLine * ovalTitle : 0;
   const titleLine = flowing ? size * FLOW_LINE : slice ? sliceLine : oneLine;
   const sliceHeight = slice ? data.items.slice(slice.from, slice.to + 1).reduce((sum, item) => sum + ('line' in item ? lineHeight : titleLine), 0) : 0;
 
@@ -215,8 +222,8 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   const findFocus = useCallback(() => {
     focusRow.current?.measureInWindow((_x: number, y: number, _w: number, h: number) => onFocus?.(y, h));
   }, [onFocus]);
-  useOnChange([flowing, focus, findFocus, rows], () => {
-    if (flowing && focus) findFocus();
+  useOnChange([focus, findFocus, rows], () => {
+    if (focus) findFocus();
   });
 
   const first = data.items[0];
@@ -322,7 +329,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                   surahHere = item.surah;
                   const veil = surahHidden(item.surah);
                   return (
-                    <View key={row.id} style={[{ height: titleLine * (oval ? OVAL_TITLE : 1) + (printed ? above : 0), justifyContent: oval ? 'flex-start' : 'center' }, inBlock]}>
+                    <View key={row.id} style={[{ height: titleLine * (oval ? ovalTitle : 1) + (printed ? above : 0), justifyContent: oval ? 'flex-start' : 'center' }, inBlock]}>
                       <View style={{ height: titleLine * 0.94, borderWidth: 1, borderColor: rule, padding: 2 }}>
                         {printed && <PrintedTitle out={1} width={block} height={titleLine * 0.94} ring={titleLine * NUMBER_RING} palette={palette} />}
                         <View style={{ flex: 1, borderWidth: 1, borderColor: rule, alignItems: 'center', justifyContent: 'center' }}>
@@ -357,7 +364,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                 const band = mushafBand({ hidden: wordHidden || signBeforeHidden, graded, ayah: playing === key ? 'playing' : inAyahRun(mark, markThrough, key) ? 'mark' : null, forgot: forgotWord(forgot, key, at), saved: saved.has(key) || (at !== undefined && savedWords.has(wordMarkKey(key, at))) });
                 return { group, key, wordHidden, rel, at, band, word: band === 'mark' && lit };
               });
-              const holdsFocus = flowing && !!focus && !focused.taken && cells.some(cell => cell.key === focus) && (focused.taken = true);
+              const holdsFocus = !!focus && !focused.taken && cells.some(cell => cell.key === focus) && (focused.taken = true);
               return (
                 <View key={row.id} ref={holdsFocus ? focusRow : undefined} onLayout={holdsFocus ? findFocus : undefined}
                   style={[{ height: flowing ? size * FLOW_LINE : oval ? oneLine : lineHeight, flexDirection: 'row', alignItems: 'center', justifyContent: (centred && !flowing) || oval || (flowing && opening) ? 'center' : 'flex-start' }, inBlock]}>
