@@ -242,7 +242,6 @@ function drawCard(card, step, at, done, dx, scroll) {
   // A card taller than the frame shows through a window between the name on top and the bars below.
   if (frame.height > space) { ctx.save(); ctx.beginPath(); ctx.rect(0, header(), WIDTH, space); ctx.clip(); }
   ctx.fillStyle = look.card; box(left, top, CARD_W, frame.height, M.radius * K); ctx.fill();
-  ctx.strokeStyle = look.rule; ctx.lineWidth = M.border * K; box(left + 0.5 * K, top + 0.5 * K, CARD_W - K, frame.height - K, M.radius * K); ctx.stroke();
   var x0 = left + PAD, right = x0 + INNER, y = top + PAD, size = frame.size;
   frame.rows.forEach(function (row, i) {
     if (i > 0) y += row.top !== undefined ? row.top : M.gap * K;
@@ -308,12 +307,9 @@ function drawAyat(row, x0, y, step, size) {
 function subline() {
   return [INPUT.subtitle, INPUT.part].filter(Boolean).join(' · ');
 }
-// The pair's name in its rounded frame, as at the top of the compare tab; under it the story, the part and which card of how many.
+// The pair's name; under it the story, the part and which card of how many.
 function heading(card) {
-  var size = ui(M.title.size), padX = M.title.padX * K, padY = M.title.padY * K;
-  ctx.font = size + 'px ' + look.ui;
-  var w = Math.min(WIDTH - 2 * PAGE, ctx.measureText(INPUT.title).width + 2 * padX), h = size + 2 * padY;
-  ctx.strokeStyle = look.rule; ctx.lineWidth = 1 * K; box(WIDTH / 2 - w / 2, TOP, w, h, M.title.radius * K); ctx.stroke();
+  var size = ui(M.title.size), h = size + 2 * M.title.padY * K;
   uiText(INPUT.title, WIDTH / 2, TOP + h / 2, size, look.ink);
   var under = [subline(), many && INPUT.counters ? INPUT.counters[card] : ''].filter(Boolean).join(' · ');
   if (under) uiText(under, WIDTH / 2, TOP + h + 40, ui(13), look.muted);

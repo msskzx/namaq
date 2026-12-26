@@ -38,6 +38,17 @@ describe('a faded card', () => {
   });
 });
 
+describe('a card in a shared picture (owner 2026-12-26)', () => {
+  it('has no border, and keeps its colour and every outline that says something', () => {
+    const look = cardLook(light, { ...plain, shared: true });
+    expect(look.borderWidth).toBe(0);
+    expect(look.backgroundColor).toBe(light.card);
+    const bleed = cardLook(light, { ...plain, bleed: true, shared: true });
+    expect([bleed.borderTopWidth, bleed.borderBottomWidth]).toEqual([0, 0]);
+    expect(cardLook(light, { ...plain, picked: true, shared: true })).toEqual(cardLook(light, { ...plain, picked: true }));
+  });
+});
+
 describe('a card on a page with the colour of its picture (owner 2026-12-25)', () => {
   it('loses its frame, and keeps every outline that says something', () => {
     expect(cardLook(light, { ...plain, open: true })).not.toHaveProperty('borderWidth');

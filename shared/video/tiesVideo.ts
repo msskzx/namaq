@@ -9,7 +9,7 @@ export type TiesView = { k: number; x: number; y: number };
 export type TiesStep = { view: TiesView; place: Record<string, { x: number; y: number }>; enters: string[]; brings: string[]; lines: TiesLine[] };
 export type TiesBand = FilmBand & { picture?: number };
 export type TiesFilm = { band: TiesBand; names: Record<string, string>; steps: TiesStep[]; source: string[] };
-export type TiesLook = HeadLook & { paper: string; pill: string; ink: string; muted: string; rule: string; ui: string; logo: string };
+export type TiesLook = HeadLook & { paper: string; pill: string; ink: string; muted: string; ui: string; logo: string };
 
 export const TIES_BARE: TiesBand = FILM_SAFE;
 export const TIES_SAFE: TiesBand = { ...FILM_SAFE, top: FILM_TOP, picture: FILM_HEAD.height };
@@ -178,7 +178,7 @@ function drawPill(slug, at, shown, scale) {
   var pill = pills[slug];
   ctx.save(); ctx.translate(at.x, at.y); ctx.scale(scale, scale); ctx.globalAlpha = shown;
   ctx.beginPath(); ctx.roundRect(-pill.w / 2, -pill.h / 2, pill.w, pill.h, Z.pill / 2);
-  ctx.fillStyle = look.pill; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = look.rule; ctx.stroke();
+  ctx.fillStyle = look.pill; ctx.fill();
   ctx.fillStyle = look.ink; ctx.font = pill.size + 'px ' + UI;
   pill.rows.forEach(function (row, i) { ctx.fillText(row, 0, (i - (pill.rows.length - 1) / 2) * Z.line + 1); });
   ctx.restore();

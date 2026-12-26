@@ -17,6 +17,8 @@ export const OpenCards = createContext(false);
 
 export const InCardRow = createContext(false);
 
+export const SharedPicture = createContext(false);
+
 export function OutsideCard({ children }: { children: React.ReactNode }) {
   return <InsideCard.Provider value={false}><OuterCardContext.Provider value={null}><RowSlot.Provider value={null}>{children}</RowSlot.Provider></OuterCardContext.Provider></InsideCard.Provider>;
 }

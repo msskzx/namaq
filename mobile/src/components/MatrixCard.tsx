@@ -102,7 +102,7 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
     mark={at === 'ayah' ? badge?.(own.key) : undefined} aside={front && tools ? <View style={{ justifyContent: 'center', paddingEnd: PAD }}>{tools}</View> : undefined} pad={PAD} style={stacked ? { marginRight: -(reach?.right ?? 0), marginLeft: -(reach?.left ?? 0) } : undefined} palette={palette} />;
   return (
     // see R0055
-    <View style={stacked ? { width } : { width, opacity: current ? 1 : 0.45, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD, overflow: 'hidden' }}>
+    <View style={stacked ? { width } : { width, opacity: current ? 1 : 0.45, backgroundColor: palette.card, borderWidth: 1, borderColor: still ? palette.card : palette.rule, ...CARD, overflow: 'hidden' }}>
     {front && place}
     <Tap onPress={onPress} accessible={!!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={placesLabel(keys, surahNames)}>
       {!front && place}

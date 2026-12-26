@@ -67,7 +67,7 @@ export default function VideoSheet({ input, page, art, onClose, palette, part, o
     <FullScreen open={open} onClose={onClose} end="إلغاء" title={part ? `مشاركة كفيديو · ${part}` : 'مشاركة كفيديو'} palette={palette}>
       {instead ?? <View style={{ flex: 1 }}>
         <View style={{ flex: 1, marginHorizontal: 12, alignItems: 'center', justifyContent: 'center' }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setWide(Math.min(width, height * SHAPE)); }}>
-          <View style={{ width: wide, height: wide / SHAPE, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule }}>
+          <View style={{ width: wide, height: wide / SHAPE, borderRadius: 12, overflow: 'hidden' }}>
             {filming && parts && <VideoFrame ref={frame} key={own} html={page ? page(parts.font, parts.picture) : recorderPage(input!, parts.font)} onMessage={data => message(own, data)} />}
           </View>
         </View>
