@@ -251,7 +251,10 @@
       ],
       "explain": [],
       "others": [],
-      "picture": null,
+      "picture": {
+        "words": "المحراب",
+        "draws": "the high stone wall of the mihrab, with nobody on it. The stones, the height and the light are imagined"
+      },
       "at": {
         "vol": 2,
         "page": 309
