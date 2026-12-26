@@ -11,7 +11,7 @@ flowchart RL
   in2(["عادت إليك"]) --> me
   in3(["العلم"]) --> me
   in4(["الحديث"]) --> me
-  me -- "…" --> out0["مصطلحات الحديث"]
+  me -- "المصطلحات" --> out0["مصطلحات الحديث"]
 ```
 
 ## Ways in
@@ -26,7 +26,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BayquniyyaScreen` | (onPress) | [مصطلحات الحديث](hadith-terms.md) | [screens/bayquniyya.tsx:31](../../mobile/src/screens/bayquniyya.tsx#L31) |
+| `BayquniyyaScreen` | المصطلحات | [مصطلحات الحديث](hadith-terms.md) | [screens/bayquniyya.tsx:27](../../mobile/src/screens/bayquniyya.tsx#L27) |
+|  | (onPress) | [مصطلحات الحديث](hadith-terms.md) | [screens/bayquniyya.tsx:34](../../mobile/src/screens/bayquniyya.tsx#L34) |
 
 ## Sheets
 

@@ -29,7 +29,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SahihHadithCard` | (way) | [حديث الصحيح](hadith-sahih.md) | [components/Sahih.tsx:92](../../mobile/src/components/Sahih.tsx#L92) |
+| `SahihHadithCard` | (way) | [حديث الصحيح](hadith-sahih.md) | [components/Sahih.tsx:91](../../mobile/src/components/Sahih.tsx#L91) |
 | `BabRow` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithKitab.tsx:40](../../mobile/src/screens/hadithKitab.tsx#L40) |
 | `KitabIndex` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:61](../../mobile/src/screens/hadithKitab.tsx#L61) |
 | `BabPage` | (back) | [الحديث](hadith.md) | [screens/hadithKitab.tsx:99](../../mobile/src/screens/hadithKitab.tsx#L99) |

@@ -4,6 +4,8 @@ import PageHead from '@/ui/PageHead';
 import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import TopBar from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
+import Button from '@/ui/Button';
+import { Library } from 'lucide-react-native';
 import SourceLine from '@/ui/SourceLine';
 import TapRow from '@/ui/TapRow';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -22,6 +24,7 @@ export default function BayquniyyaScreen() {
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 0, paddingBottom: bottom }}>
         <PageHead art="mustalah" title={BAYQUNIYYA.title} sub={BAYQUNIYYA.author} palette={palette} />
         {!query && <SourceLine palette={palette} sources={bayquniyyaSource(BAYQUNIYYA.verses.map(verse => verse.n))} />}
+        {!query && <View style={{ marginTop: 12, alignItems: 'flex-start' }}><Button pill Icon={Library} label="المصطلحات" onPress={() => goTo('/hadith-terms')} /></View>}
         {!verses.length && <Empty text="لا بيت فيه هذه الكلمات" palette={palette} />}
         <View style={{ marginTop: 12 }}>
           {verses.map(verse => {

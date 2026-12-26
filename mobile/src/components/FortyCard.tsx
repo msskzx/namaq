@@ -4,6 +4,8 @@ import { Text } from '@/ui/Text';
 import Parted from '@/ui/Parted';
 import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
+import SectionHead from '@/ui/SectionHead';
+import { ScrollText } from 'lucide-react-native';
 import { fortyCollection } from '@/lib/hadith';
 import type { Palette } from '@/lib/theme';
 
@@ -33,16 +35,7 @@ export function FortyList({ entries, palette, onOpen, ruled = false }: { entries
   const added = entries.filter(entry => entry.source);
   return <>
     {entries.filter(entry => !entry.source).map(card)}
-    {added.length > 0 && <View style={{ marginTop: 8 }}><AddedHead palette={palette} /></View>}
+    {added.length > 0 && <View style={{ marginTop: 8 }}><SectionHead Icon={ScrollText} art="rajab" title={RAJAB_ADDED} sub={fortyCollection().books.ibnrajab.title} palette={palette} /></View>}
     {added.map(card)}
   </>;
-}
-
-function AddedHead({ palette }: { palette: Palette }) {
-  return (
-    <View style={{ gap: 2 }}>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, textAlign: 'right' }}>{RAJAB_ADDED}</Text>
-      <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{fortyCollection().books.ibnrajab.title}</Text>
-    </View>
-  );
 }
