@@ -384,6 +384,11 @@ export const SOURCES: Source[] = [
     edition: 'تحقيق عبد الله بن عبد المحسن التركي، دار هجر، الطبعة الأولى ١٤٢٢هـ/٢٠٠١م، ٢٦ جزءًا', link: shamela(7798), licence: PUBLIC_DOMAIN, uses: [USE.darkSea, USE.drawn],
   },
   {
+    id: 'tafsir-qurtubi', group: 'books',
+    title: { ar: 'الجامع لأحكام القرآن', en: 'al-Jami‘ li-Ahkam al-Quran' }, author: { ar: 'القرطبي', en: 'al-Qurtubi' },
+    edition: 'تحقيق أحمد البردوني وإبراهيم أطفيش، دار الكتب المصرية، القاهرة، الطبعة الثانية ١٣٨٤هـ/١٩٦٤م، ٢٠ جزءًا', link: shamela(20855), licence: PUBLIC_DOMAIN, uses: [USE.drawn],
+  },
+  {
     id: 'amthal-ibn-qayyim', group: 'books',
     title: { ar: 'الأمثال في القرآن (من إعلام الموقعين)', en: 'al-Amthal fi al-Quran (from I‘lam al-Muwaqqi‘in)' }, author: { ar: 'ابن قيم الجوزية', en: 'Ibn al-Qayyim' },
     edition: 'تحقيق أبي حذيفة إبراهيم بن محمد، مكتبة الصحابة، طنطا، الطبعة الأولى ١٤٠٦هـ/١٩٨٦م', link: shamela(928), licence: PUBLIC_DOMAIN, uses: [USE.darkSea],

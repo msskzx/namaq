@@ -61,7 +61,7 @@ test("the ar-Ra'd scene opens with ayah 16, but its name and its shared picture 
   expect(sceneKeys(topicOf(wadi))).toEqual(['13:17']);
 });
 
-const COMPARED_BY_EYE = ['tabari', 'ibnkathir', 'fath', 'badai', 'tirmidhi'];
+const COMPARED_BY_EYE = ['tabari', 'qurtubi', 'ibnkathir', 'fath', 'badai', 'tirmidhi'];
 
 test('a scene of a whole surah shows its ayat once and in order, and explains them in the words of its books', () => {
   const ownBooks: Partial<Record<string, (keys: string[]) => string>> = {

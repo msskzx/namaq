@@ -14,6 +14,7 @@ const OLDEST_FIRST: readonly string[] = [
   'fatiha',
   'ikhlas',
   'subh',
+  'nas',
 ];
 
 export const SCENES_NEWEST_FIRST = [...OLDEST_FIRST].reverse();

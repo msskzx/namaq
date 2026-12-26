@@ -66,7 +66,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `fatiha` | al-Fatihah, whole | gouache, for the app only |
 | `ikhlas` | al-Ikhlas, with tafsir and hadith | leather and ribbons |
 
-`subh` (Surah al-Falaq, broad brush dabs) is a scene of the app only and has no video.
+`subh` (Surah al-Falaq) and `nas` (Surah al-Nas), both in broad brush dabs, are scenes of the app only and have no video.
 
 ## How a video is made
 
@@ -139,6 +139,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - `duha` takes the meaning of «ضَآلّٗا» from al-Raghib, who explains this very ayah, because Ibn Qutaybah has no entry for it. Its last page names both books.
 - `fatiha` keeps its land, mountains and road at one place and size on every page (owner, 2026-12-26), and long words go on to another page. The road appears at «ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ» and passes out of sight with no light at its end, because al-Sa'di says that it leads to Allah and to His Paradise, and neither is drawn. The valley is green, so that nobody takes it for the land of the Last Day behind «مَٰلِكِ يَوۡمِ ٱلدِّينِ».
 - `subh` keeps one mountain pass at one size on every page, and only its light changes. Its first word is «الصبح», as Ibn Qutaybah explains «الفلق». Nothing is drawn for the knots or the envier: those pages stay in the dark of the night. The moon stands only over the hadith that names it.
+- `nas` draws wooded hills at night with the small lights of far-off homes, for «الناس». The homes are all alike and none is near, so no single thing takes the eye from the words. The view moves along the same land from page to page. Nothing is drawn for the whisperer.
 - No people, no animals, no picture of the unseen, and the Prophet ﷺ is never drawn.
 - Each video has its own drawing style.
 - Text stays between y 230 and y 1490 and left of x 888, clear of the social apps' buttons.
