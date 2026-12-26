@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { MUSHAF_BOOK } from '@shared/quiz/sources';
 import { surahName } from '@shared/quran/surahNames';
@@ -18,6 +18,7 @@ import SceneMeanings, { meaningSources, quietInk, SCENE_ZOOM } from './SceneMean
 
 const SIZE = { heading: 20, words: 21.5, hadith: 25, answer: 23 } as const;
 const LINE = 1.85;
+const SIZED_FOR = 440;
 const LEAST = 0.6;
 const SAFE = 0.98;
 const BASMALA = '1:1';
@@ -34,7 +35,8 @@ const ayahWords = (key: string, words = ayahMushafWords(key), from = 0) => words
 
 function Block({ scene, block, darkInk, scale, onOpen }: { scene: SurahScene; block: SurahBlock; darkInk: boolean; scale: number; onOpen: (at: AyahSheetOpen) => void }) {
   const ink = darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark, quiet = quietInk(darkInk);
-  const style = (size: number, color: string, textAlign: 'center' | 'right') => ({ color, fontSize: (size * scale) / UI_SCALE, lineHeight: (size * scale * LINE) / UI_SCALE, textAlign, writingDirection: 'rtl' as const });
+  const ownScale = (scale * Math.min(1, useWindowDimensions().width / SIZED_FOR)) / UI_SCALE;
+  const style = (size: number, color: string, textAlign: 'center' | 'right') => ({ color, fontSize: size * ownScale, lineHeight: size * ownScale * LINE, textAlign, writingDirection: 'rtl' as const });
   if (block.kind === 'heading') return <Text style={style(SIZE.heading, quiet, 'center')}>{block.text}</Text>;
   if (block.kind === 'meanings') return <SceneMeanings meanings={drawnMeanings(scene, block)} darkInk={darkInk} scale={scale} onOpen={onOpen} />;
   if (block.kind === 'words') return <Preserved passage={wordsOf(block)} between={BETWEEN} quran={ink} selectable={false} style={style(block.hadith ? SIZE.hadith : SIZE.words, ink, block.hadith ? 'center' : 'right')} />;
