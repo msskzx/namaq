@@ -21,7 +21,7 @@ export const COMPARE_CARD = {
   pickPad: 8,
   optionsGap: 6,
   bar: { height: 4, radius: 2, gap: 4 },
-  title: { size: 15, radius: 10, padX: 10, padY: 7 },
+  title: { size: 15, padY: 7 },
 } as const;
 
 export const UI_SCALE = 1.12;

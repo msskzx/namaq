@@ -9,7 +9,7 @@ import { SourceSlotContext, type Source } from '@/ui/sourceSlot';
 import SourceLine from '@/ui/SourceLine';
 import Reference from '@/ui/Reference';
 import { CutWindow } from '@/ui/FadeCut';
-import { InCardRow, InsideCard, OpenCards, OuterCardContext, RowSlot, type OuterCard, type Slot } from '@/ui/cardContext';
+import { InCardRow, InsideCard, OpenCards, OuterCardContext, RowSlot, SharedPicture, type OuterCard, type Slot } from '@/ui/cardContext';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLiftInto } from '@/lib/hooks/useLiftInto';
 import { useLinked } from '@/lib/linksOff';
@@ -134,6 +134,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   const [atTop, setAtTop] = useState(false);
   const nested = inside && !node;
   const open = useContext(OpenCards) && !tile && !node;
+  const shared = useContext(SharedPicture) && !node;
   const measure = () => {
     if (!nested || !outer?.node.current || !own.current) return;
     own.current.measureLayout(outer.node.current, (_x, y) => setAtTop(y <= outer.contentTop + 0.5), () => {});
@@ -146,7 +147,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
     else setLaidOut(count => count + 1);
     onLayout?.(event);
   };
-  const look = cardLook(palette, { nested, bleed, frameless, open, atTop, pad, gap, spine, picked, dashed, outline, faded, clip });
+  const look = cardLook(palette, { nested, bleed, frameless, shared, open, atTop, pad, gap, spine, picked, dashed, outline, faded, clip });
   const a11y = { accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card'), id: uncapped && `${uncapped}-${id}` };
   const both = (view: ComponentRef<typeof View> | null) => {
     own.current = view;

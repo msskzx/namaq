@@ -309,8 +309,8 @@ function drawCard(key, t) {
   var ayah = INPUT.ayat.filter(function (item) { return item.key === key; })[0];
   if (!ayah) return;
   var card = cardOf(ayah), x = CARD.x, top = frame.card, width = CARD.width, pad = 13 * K;
-  roundRect(x + K / 2, top + K / 2, width - K, card.height - K, 14 * K);
-  ctx.fillStyle = look.card; ctx.fill(); ctx.strokeStyle = look.rule; ctx.lineWidth = K; ctx.stroke();
+  roundRect(x, top, width, card.height, 14 * K);
+  ctx.fillStyle = look.card; ctx.fill();
   ctx.font = 'bold ' + (NAME * K) + 'px ' + look.ui;
   var name = ctx.measureText(ayah.name), baseline = top + K + 8 * K + (name.fontBoundingBoxAscent || NAME * K);
   ctx.font = (LABEL * K) + 'px ' + look.ui; var labelWidth = ctx.measureText(ayah.label).width;
