@@ -13,7 +13,7 @@ import Button from '@/ui/Button';
 import Chip from '@/ui/Chip';
 import { StandardButton } from '@/ui/IconButton';
 import TapRow from '@/ui/TapRow';
-import { type Palette } from '@/lib/theme';
+import { blend, CARD, type Palette } from '@/lib/theme';
 import { openPerson } from '@/lib/ways';
 import { findPerson, knownAs, allPeople, personName, PROPHET } from '@/lib/tarajim';
 import { Credit } from '@/components/Credit';
@@ -26,6 +26,7 @@ import { useCount, useTurn } from '@/lib/hooks/useTurn';
 import { LONGEST, riseOf, type Rise } from '@/lib/nasabRise';
 
 const LINE = 1.5;
+const SOFT = 0.22;
 const MOST_BESIDE = 3;
 const MIN_SCALE = 0.5;
 const WAIT = 350;
@@ -55,7 +56,7 @@ function Box({ node, palette, linked, scale, remove, stacked }: { stacked?: bool
     <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16 * scale, textAlign: 'center' }}>{shown}</Text>
     {own && <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13 * scale, textAlign: 'center' }}>({own})</Text>}
   </>;
-  if (!slug && node.children.length < 2) return <View style={pad}>{names}</View>;
+  if (!slug && node.children.length < 2) return <View style={{ ...pad, borderRadius: CARD.borderRadius, backgroundColor: blend(palette.ties.lineage, palette.paper, SOFT) }}>{names}</View>;
   const opens = slug && linked ? { accessibilityRole: 'link' as const, accessibilityLabel: [shown, own].filter(Boolean).join('، '), onPress: () => openPerson(slug) } : undefined;
   if (!slug || !remove) return <Card palette={palette} node pad={[pad.paddingVertical, pad.paddingHorizontal]} picked={!!slug} {...opens}>{names}</Card>;
   return (
