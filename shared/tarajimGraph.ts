@@ -173,13 +173,6 @@ export function tieWord(kind: StepKind, toSex: GraphNode['sex'], fromSex: GraphN
   }
 }
 
-export function lineWord(kind: StepKind, toSex: GraphNode['sex'], fromSex: GraphNode['sex'], kin?: CousinSide) {
-  if (kind === 'companion') return toSex === 'FEMALE' ? 'صحابية' : 'صحابي';
-  if (kind === 'accompanied') return fromSex === 'FEMALE' ? 'صحابية' : 'صحابي';
-  if (kind === 'inlaw') return 'خَتَن';
-  return tieWord(kind, toSex, fromSex, kin);
-}
-
 export function groupWord(kind: StepKind, sex: GraphNode['sex'], count = 2, kins: readonly (CousinSide | undefined)[] = []) {
   const s = sex === 'FEMALE' ? 'ها' : 'ه';
   switch (kind) {

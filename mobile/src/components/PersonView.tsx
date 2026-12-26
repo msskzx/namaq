@@ -26,7 +26,7 @@ import { HER_PLACES, PERSON_AT, placesOfPerson } from '@shared/placeTies';
 import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
-import { pageTitle, personName, sentenceName, unvowelled } from '@/lib/tarajim';
+import { pageTitle, personName, PROPHET, sentenceName, tiesGraph, unvowelled } from '@/lib/tarajim';
 import { bareName, disputedFather } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLifeAndStories } from '@/lib/life';
@@ -53,7 +53,7 @@ import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import { citeSource, type QuizSource } from '@shared/quiz/sources';
 import TiesRing, { TieSheet } from '@/components/TiesRing';
-import { groupWord, tieWord, type Tie } from '@shared/tarajimGraph';
+import { groupWord, tieGroups, tieName, tieWord, type Tie } from '@shared/tarajimGraph';
 import { settledTies } from '@shared/peopleCards';
 import { Credit } from '@/components/Credit';
 import { useLinked } from '@/lib/linksOff';
@@ -269,7 +269,7 @@ function ties(person: AppPerson) {
   const spouses = person.spouses;
   const fathers = person.parents.filter(p => p.sex === 'MALE');
   const mothers = person.parents.filter(p => p.sex === 'FEMALE');
-  return [
+  const rows = [
     { label: `أبو${s}`, links: fathers },
     { label: `أم${s}`, links: mothers },
     { label: spouses.length > 1 ? `أزواج${s}` : `زوج${s}`, links: spouses },
@@ -281,6 +281,13 @@ function ties(person: AppPerson) {
     }),
     { label: person.sex === 'FEMALE' ? 'صحبت' : 'صحب', links: person.companionOf },
   ].filter(tie => tie.links.length > 0);
+  const his = tieGroups(tiesGraph(), person.slug).flatMap(group => group.ties).find(tie => tie.to === PROPHET && tie.kind !== 'accompanied');
+  if (!his) return rows;
+  const { word } = tieName(tiesGraph(), { from: person.slug, ...his });
+  return [
+    { label: word, links: rows.flatMap(row => row.links.filter(link => link.slug === PROPHET)).slice(0, 1) },
+    ...rows.map(row => ({ ...row, links: row.links === person.companionOf ? row.links : row.links.filter(link => link.slug !== PROPHET) })),
+  ].filter(row => row.links.length > 0);
 }
 
 const BOOK_SAYS = /^و?(?:قيل|يقال)/u;
