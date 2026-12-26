@@ -77,20 +77,21 @@ export function TabSlide({ tab, open, children }: { tab: string; open: boolean; 
   return <Animated.View {...hiddenProps(!open)} style={[{ flex: 1 }, style]}>{children}</Animated.View>;
 }
 
-export function useTabSwipeHold() {
+export function useTabSwipeHold(on = true) {
   const inTabs = useInTabSwipe();
   return useMemo(() => {
     if (!inTabs) return null;
     return Gesture.Manual()
+      .enabled(on)
       .onTouchesDown(() => { holdTabSwipe(true); })
       .onTouchesUp((event, state) => { if (event.numberOfTouches === 0) state.fail(); })
       .onTouchesCancelled((_, state) => { state.fail(); })
       .onFinalize(() => { holdTabSwipe(false); });
-  }, [inTabs]);
+  }, [inTabs, on]);
 }
 
-export function HoldTabSwipe({ style, children }: { style?: StyleProp<ViewStyle>; children: ReactNode }) {
-  const hold = useTabSwipeHold();
+export function HoldTabSwipe({ on, style, children }: { on?: boolean; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const hold = useTabSwipeHold(on);
   if (!hold) return style ? <View style={style}>{children}</View> : children;
   return <GestureDetector gesture={hold}><View collapsable={false} style={style}>{children}</View></GestureDetector>;
 }

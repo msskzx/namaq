@@ -6,14 +6,6 @@
 flowchart RL
   me["الذكر"]
   style me stroke-width:3px
-  in0(["القبلة والأذكار"]) --> me
-  in1(["الرئيسية"]) --> me
-  in2(["سؤال من البحث"]) --> me
-  in3(["عادت إليك"]) --> me
-  in4(["العلم"]) --> me
-  in5(["مدونتي"]) --> me
-  in6(["البحث"]) --> me
-  in7(["القرآن"]) --> me
   me -- "…" --> out0["القبلة والأذكار"]
 ```
 
@@ -21,6 +13,7 @@ flowchart RL
 
 - [القبلة والأذكار](utilities.md)
 - [الرئيسية](home.md)
+- [جواب السؤال](quiz-answer.md)
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)

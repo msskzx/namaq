@@ -12,6 +12,9 @@ import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgo
 import { readGestures, type GestureAction } from '@shared/readerGestures';
 import { isMemorized, type Memorized, memorizedPrefer, memorizedQuestions, recallOfDay, touchesMemorized, withMemorizedScope } from '@shared/memorized';
 import { FEED_QUIZ_KINDS, FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah, seededRandom, type FeedKind, type FeedQuizKind } from '@shared/quiz/feedQuiz';
+import { openAnswerPage } from '@/lib/answerPage';
+import { gradedTree } from '@shared/quiz/feedback';
+import { compareCorrections } from '@shared/quiz/compareAnswers';
 import { answerFeedback } from '@/lib/hooks/useAnswerFeel';
 import { answeredQuestion, dueQuestions, readMissed } from '@shared/quiz/missedQuestions';
 import { INTERESTS, interestById, interestOf, itemsOfInterest, narrowedInterests, pickedItems, surpriseMe, withItems, withoutItems, dailyOn, type DailyKind, type FeedCardKind, type Interest, type ItemKind } from '@shared/interests';
@@ -72,7 +75,7 @@ import ChapterAvatar from './stories/ChapterAvatar';
 import { BattleHero, StoryHero } from './Hero';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
-import FadeCut from '@/ui/FadeCut';
+import FadeCut, { CutWindow } from '@/ui/FadeCut';
 import { momentWords } from '@shared/hadith/reportText';
 import { isPictured } from '@shared/stories/chapterPictures';
 import type { AppStory, StoryPage } from '@shared/stories/story';
@@ -167,7 +170,6 @@ import { noteBody } from '@shared/quran/ayahNoteBody';
 import { qiraatAyat } from '@shared/quran/qiraatData';
 import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { momentItem, nameItem, storyItem, virtueItem } from '@shared/feedItems';
-import { useFitHeight } from '@/lib/useFit';
 import { toldPage, toldSlugs } from '@shared/quran/prophets/told';
 import { storyName } from '@/lib/prophets';
 import { coverScene } from './prophets/pictures';
@@ -180,12 +182,13 @@ import { orderJuz } from '@shared/quiz/orderAnswer';
 import { aimItems, aimSources, linkItems, linkSources, type OrderSurah } from '@shared/quran/surahOrder';
 import { BookWords as OrderWords, LinkWords, orderSurahList, SurahCard } from '@/components/OrderSurah';
 import { CompareFeedback, CompareInputs } from './QuizCompare';
+import QuizResult from './QuizResult';
 import { QuizFeedback, QuizInputs } from './QuizTree';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
 import SaveButton, { type Saves } from '@/ui/SaveButton';
 import PostHead, { HEAD_CIRCLE, PostGround, UNDER_PICTURE } from '@/ui/PostHead';
-import Card, { CardWithRow } from '@/ui/Card';
+import Card, { CardWithRow, CARD_FADE } from '@/ui/Card';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import CardShare from '@/ui/CardShare';
@@ -506,8 +509,6 @@ function openAnswer(question: SoloQuestion) {
   if (slug && findPerson(slug)) return person(slug);
 }
 
-const QUIZ_TREE_HEIGHT = 380;
-
 const feedRuns = new Map<string, SoloRun | null>();
 export function feedRun(kind: QuizTopic, seed: number, memorized: Memorized | null): SoloRun | null {
   const id = `${kind}|${seed}|${memorized ? JSON.stringify(memorized) : ''}`;
@@ -527,12 +528,16 @@ function useFeedMemorized() {
   return fromFeed === undefined ? settled : fromFeed;
 }
 
-const QuizPost = memo(function QuizPost({ kind, seed, palette: base, sub, home = true, given }: { kind: QuizTopic; seed: number; palette: Palette;
+const QuizPost = memo(function QuizPost({ kind, seed, palette: base, sub, home = true, whole = false, given }: { kind: QuizTopic; seed: number; palette: Palette;
  sub?: string;
  home?: boolean;
+ whole?: boolean;
  given?: SoloRun }) {
   const palette = usePictured(base, QUIZ_FEATURE[kind as FeedKind]);
-  const [roomHeight, onFit] = useFitHeight(QUIZ_TREE_HEIGHT);
+  const cap = useCardCap();
+  const [askedTall, setAskedTall] = useState(0);
+  const [tall, setTall] = useState(0);
+  const [resultTall, setResultTall] = useState(0);
   const memorized = useFeedMemorized();
   const questions = useSyncExternalStore(memorizedQuestions.subscribe, memorizedQuestions.read);
   const asked = given ?? feedRun(kind, seed, memorized && questions ? memorized : null);
@@ -558,33 +563,40 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette: base, sub, home =
   }
   const prompt = question.promptArabic && question.promptArabic !== FEED_QUIZ_NAMES[kind] ? <QuizPrompt question={question} palette={palette} calm={isTree(question)} /> : undefined;
   const film = !isTree(question) && !isCompare(question) && filmable(question) ? question : null;
+  const typed = run.typed[0];
+  const corrections = !checked ? null : isCompare(question) ? compareCorrections(question.compare, typed) : isTree(question) ? gradedTree(question, typed) : null;
+  const result = corrections && <View style={{ paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderColor: palette.rule }}><QuizResult rows={corrections} hints={run.hints?.[0]} palette={palette} /></View>;
+  const most = Math.max(askedTall, cap) - (result ? resultTall : 0);
+  const cut = answered && !whole && tall > most + CARD_FADE;
+  const onCheck = () => { const next = check(run); answerFeedback(questionState(next, 0) === 'correct'); setRun(next); };
+  const onType = (blank: number, text: string) => setRun(now => now && typeAnswer(now, blank, text));
+  const card = (
+    <NoCopy>{isCompare(question)
+      ? checked
+        ? <CompareFeedback scroll={false} question={question} typed={typed} palette={palette} header={prompt} />
+        : <CompareInputs scroll={false} onCheck={onCheck} question={question} typed={typed} onType={onType} palette={palette} header={prompt} />
+      : isTree(question)
+      ? checked
+        ? <QuizFeedback scroll={false} question={question} typed={typed} palette={palette} names={shortNames} header={prompt} />
+        : <QuizInputs scroll={false} onCheck={onCheck} question={question} typed={typed} onType={onType} palette={palette} header={prompt} />
+      : <QuizChoice question={question} picked={typed[0]} shown={!!run.shown?.[0]} palette={palette} header={prompt} scroll={false} opens
+          onReveal={() => setRun(reveal(run))}
+          onPick={value => {
+            if (recited(question) && value === FORGOT && question.ayahKey) markForgotten(question.ayahKey);
+            setRun(pick(run, value));
+          }} />}</NoCopy>
+  );
+  const head = <PostHead Icon={QUIZ_ICON[kind as FeedKind]} art={QUIZ_FEATURE[kind as FeedKind]} title={FEED_QUIZ_NAMES[kind]} sub={sub} open={home ? topic('/quizzes', 'افتح الاختبارات') : undefined} palette={palette} />;
   return (
     <>
     {film && filming && <QuizVideo question={film} open onClose={() => setFilming(false)} palette={palette} />}
-    <Post palette={palette} head={<PostHead Icon={QUIZ_ICON[kind as FeedKind]} art={QUIZ_FEATURE[kind as FeedKind]} title={FEED_QUIZ_NAMES[kind]} sub={sub} open={home ? topic('/quizzes', 'افتح الاختبارات') : undefined} palette={palette} />} whole
+    <Post palette={palette} head={head} whole picture={{ head, body: <>{card}{result}</> }}
       video={film ? () => setFilming(true) : undefined}
-      open={answered ? <OpenButton label="افتح ما يشرح الجواب" onPress={() => openAnswer(question)} palette={palette} />
-        : undefined}>
-      <NoCopy>{isCompare(question)
-        ? <View style={{ height: roomHeight }}>
-          {checked
-            ? <CompareFeedback onFit={onFit} question={question} typed={run.typed[0]} palette={palette} header={prompt} hints={run.hints?.[0]} />
-            : <CompareInputs onFit={onFit} onCheck={() => { const next = check(run); answerFeedback(questionState(next, 0) === 'correct'); setRun(next); }} question={question} typed={run.typed[0]} onType={(blank, text) => setRun(now => now && typeAnswer(now, blank, text))} palette={palette} header={prompt} />}
-        </View>
-        : !isTree(question)
-        ? <View>
-          <QuizChoice question={question} picked={run.typed[0][0]} shown={!!run.shown?.[0]} palette={palette} header={prompt} scroll={false} opens
-            onReveal={() => setRun(reveal(run))}
-            onPick={value => {
-              if (recited(question) && value === FORGOT && question.ayahKey) markForgotten(question.ayahKey);
-              setRun(pick(run, value));
-            }} />
-        </View>
-        : <View style={{ height: roomHeight }}>
-          {checked
-            ? <QuizFeedback onFit={onFit} question={question} typed={run.typed[0]} palette={palette} names={shortNames} header={prompt} hints={run.hints?.[0]} />
-            : <QuizInputs onFit={onFit} onCheck={() => { const next = check(run); answerFeedback(questionState(next, 0) === 'correct'); setRun(next); }} question={question} typed={run.typed[0]} onType={(node, text) => setRun(now => now && typeAnswer(now, node, text))} palette={palette} header={prompt} />}
-        </View>}</NoCopy>
+      open={cut ? <OpenButton what="الجواب" label="افتح الجواب كاملًا" onPress={() => openAnswerPage(kind, run)} />
+        : answered ? <OpenButton label="افتح ما يشرح الجواب" onPress={() => openAnswer(question)} />
+        : undefined}
+      foot={result && <View onLayout={event => setResultTall(event.nativeEvent.layout.height)}>{result}</View>}>
+      <CutWindow most={cut ? most : Infinity} fade={CARD_FADE} palette={palette} onTall={height => { if (!height) return; setTall(height); if (!answered) setAskedTall(height); }}>{card}</CutWindow>
     </Post>
     </>
   );
@@ -1073,6 +1085,8 @@ export function FoundQuiz({ kind, question, palette }: { kind: QuizTopic; questi
   const given = useMemo<SoloRun>(() => ({ settings: { ...DEFAULT_SOLO, kinds: [kind], length: 1 }, questions: [question], typed: [[]], checked: [false], current: 0, submitted: false }), [kind, question]);
   return <QuizPost kind={kind} seed={0} given={given} home={false} palette={palette} />;
 }
+
+export const AnsweredQuiz = ({ kind, run, palette }: { kind: QuizTopic; run: SoloRun; palette: Palette }) => <QuizPost kind={kind} seed={0} given={run} home={false} whole palette={palette} />;
 
 export const quizBookOn = (kind: FeedQuizKind) => { const book = QUIZ_BOOKS[kind]; return !book || bookState(book) === 'on'; };
 

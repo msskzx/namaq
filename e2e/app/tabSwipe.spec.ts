@@ -21,9 +21,14 @@ test('a sideways swipe on a first page moves along the bar, and stops at its end
   await lit('التراجم');
   await drag(page, 1);
   await expect(page).toHaveURL(/\/scenes$/);
-  await drag(page, 1);
+  // The row of sections fits this screen, so there is nothing in it to scroll and a swipe over it moves the tabs.
+  const sections = (await page.getByRole('tablist', { name: 'أقسام المشاهد' }).boundingBox())!;
+  const over = sections.y + sections.height / 2;
+  await drag(page, 1, over);
   await expect(page).toHaveURL(/\/scenes$/);
-  for (const path of ['/tarajim', '/', '/hadith', '/quran']) {
+  await drag(page, -1, over);
+  await expect(page).toHaveURL(/\/tarajim$/);
+  for (const path of ['/', '/hadith', '/quran']) {
     await drag(page, -1);
     await expect(page).toHaveURL(new RegExp(`${path}$`));
   }
@@ -37,4 +42,13 @@ test('an inner page does not swipe between tabs', async ({ page }) => {
   await drag(page, 1);
   await drag(page, -1);
   await expect(page).toHaveURL(/\/nasab/);
+});
+
+test('a swipe over a row that runs past the screen scrolls the row, not the tabs', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await open(page, '/scenes');
+  const sections = (await page.getByRole('tablist', { name: 'أقسام المشاهد' }).boundingBox())!;
+  await drag(page, -1, sections.y + sections.height / 2);
+  await drag(page, -1, sections.y + 200);
+  await expect(page).toHaveURL(/\/tarajim$/);
 });

@@ -7,16 +7,18 @@ flowchart RL
   me["ترتيب السور"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
-  in1(["سؤال من البحث"]) --> me
-  in2(["عادت إليك"]) --> me
-  in3(["العلم"]) --> me
-  in4(["مدونتي"]) --> me
+  in1(["جواب السؤال"]) --> me
+  in2(["سؤال من البحث"]) --> me
+  in3(["عادت إليك"]) --> me
+  in4(["العلم"]) --> me
+  in5(["مدونتي"]) --> me
   me -.-> sheet0{{"HelpSheet"}}
 ```
 
 ## Ways in
 
 - [الرئيسية](home.md)
+- [جواب السؤال](quiz-answer.md)
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)

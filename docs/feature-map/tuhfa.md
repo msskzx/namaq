@@ -6,19 +6,12 @@
 flowchart RL
   me["تحفة الأطفال"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
-  in1(["سؤال من البحث"]) --> me
-  in2(["عادت إليك"]) --> me
-  in3(["العلم"]) --> me
-  in4(["مدونتي"]) --> me
-  in5(["البحث"]) --> me
-  in6(["القرآن"]) --> me
-  in7(["المكتبة"]) --> me
 ```
 
 ## Ways in
 
 - [الرئيسية](home.md)
+- [جواب السؤال](quiz-answer.md)
 - [سؤال من البحث](quiz-found.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
