@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import { Text } from '@/ui/Text';
-import BarStrip from '@/ui/BarStrip';
 import Chip from '@/ui/Chip';
 import TapRow from '@/ui/TapRow';
 import corpus from '@shared/quran/quranText/corpus';
@@ -13,11 +12,8 @@ import { TAGS } from '@shared/quran/mutashabih/types';
 import type { Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import Pager from '@/ui/Pager';
-import UnderBar from '@/ui/UnderBar';
-import { useTopBarSpace } from '@/ui/TopBar';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 
-const STRIP = 70;
 const words = new Map(corpus.ayat.map(ayah => [ayah.key, ayah.words]));
 const placeName = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return `${surahName(surah)} ${num(ayah)}`; };
 const booksLine = (names: string[]) => (names.length > 2 ? `${num(names.length)} كتب` : names.join(' و'));
@@ -68,14 +64,10 @@ export default function MutashabihIndex({ pieces, surah, onSurah, onOpen, palett
   const counts = useMemo(() => surahCounts(pieces), [pieces]);
   const surahs = useMemo(() => counts.flatMap((count, at) => (count ? [at + 1] : [])), [counts]);
   const page = Math.max(0, surahs.indexOf(surah));
-  const under = top - useTopBarSpace();
   return (
     <View style={{ flex: 1 }}>
-      <UnderBar at={under} style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
-        <BarStrip counts={counts} picked={surahs[page] - 1} onPick={at => onSurah(at + 1)} name={at => surahName(at + 1)} pill={false} height={STRIP - 6} label="مواضع المتشابه في كل سورة" palette={palette} />
-      </UnderBar>
       <Pager data={surahs} index={page} onIndex={at => onSurah(surahs[at])} keyOf={String}
-        renderPage={each => <SurahPage pieces={pieces} surah={each} palette={palette} top={top + STRIP} bottom={bottom} onOpen={onOpen} />} />
+        renderPage={each => <SurahPage pieces={pieces} surah={each} palette={palette} top={top} bottom={bottom} onOpen={onOpen} />} />
     </View>
   );
 }
