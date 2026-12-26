@@ -157,7 +157,7 @@ export const SOURCES: Source[] = [
   {
     id: 'sunan-tirmidhi', group: 'books', files: ['shared/scenes/umar.ts'],
     title: { ar: 'سنن الترمذي', en: 'Sunan al-Tirmidhi' }, author: { ar: 'محمد بن عيسى الترمذي', en: 'al-Tirmidhi' },
-    edition: 'تحقيق أحمد محمد شاكر ومحمد فؤاد عبد الباقي وإبراهيم عطوة عوض، مصطفى البابي الحلبي، مصر، الطبعة الثانية ١٣٩٥هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٩', link: shamela(1435), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.people, USE.umar],
+    edition: 'تحقيق أحمد محمد شاكر ومحمد فؤاد عبد الباقي وإبراهيم عطوة عوض، مصطفى البابي الحلبي، مصر، الطبعة الثانية ١٣٩٥هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٩', link: shamela(1435), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.people, USE.umar, USE.drawn],
   },
   {
     id: 'sunan-nasai', group: 'books',
@@ -318,7 +318,7 @@ export const SOURCES: Source[] = [
   {
     id: 'tafsir-ibn-kathir', group: 'books',
     title: { ar: 'تفسير القرآن العظيم', en: 'Tafsir al-Quran al-‘Azim' }, author: { ar: 'ابن كثير', en: 'Ibn Kathir' },
-    edition: 'تحقيق سامي بن محمد سلامة، دار طيبة، الطبعة الثانية ١٤٢٠هـ/١٩٩٩م، ٨ أجزاء', link: shamela(8473), licence: PUBLIC_DOMAIN, uses: [USE.oaths, USE.darkSea],
+    edition: 'تحقيق سامي بن محمد سلامة، دار طيبة، الطبعة الثانية ١٤٢٠هـ/١٩٩٩م، ٨ أجزاء', link: shamela(8473), licence: PUBLIC_DOMAIN, uses: [USE.oaths, USE.darkSea, USE.drawn],
   },
   {
     id: 'irab-nahhas', group: 'books',
@@ -386,6 +386,11 @@ export const SOURCES: Source[] = [
     id: 'amthal-ibn-qayyim', group: 'books',
     title: { ar: 'الأمثال في القرآن (من إعلام الموقعين)', en: 'al-Amthal fi al-Quran (from I‘lam al-Muwaqqi‘in)' }, author: { ar: 'ابن قيم الجوزية', en: 'Ibn al-Qayyim' },
     edition: 'تحقيق أبي حذيفة إبراهيم بن محمد، مكتبة الصحابة، طنطا، الطبعة الأولى ١٤٠٦هـ/١٩٨٦م', link: shamela(928), licence: PUBLIC_DOMAIN, uses: [USE.darkSea],
+  },
+  {
+    id: 'badai-ibn-qayyim', group: 'books',
+    title: { ar: 'بدائع الفوائد', en: 'Bada’i‘ al-Fawa’id' }, author: { ar: 'ابن قيم الجوزية', en: 'Ibn al-Qayyim' },
+    edition: 'تحقيق علي بن محمد العمران، دار عطاءات العلم ودار ابن حزم، الطبعة الخامسة ١٤٤٠هـ/٢٠١٩م', link: shamela(145410), licence: PUBLIC_DOMAIN, uses: [USE.drawn],
   },
   {
     id: 'tafsir-ksu', group: 'books',

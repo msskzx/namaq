@@ -14,7 +14,7 @@ const BOOKS = {
   fath: { book: 'فتح الباري', author: 'ابن حجر', edition: 'المكتبة السلفية' },
   badai: { book: 'بدائع الفوائد', author: 'ابن القيم', edition: 'ت. علي العمران، دار عطاءات العلم' },
   gharib: { book: GHARIB_BOOK, author: 'ابن قتيبة', edition: 'ت. أحمد صقر' },
-  tirmidhi: { book: 'سنن الترمذي', author: 'الترمذي', edition: 'ت. بشار عواد' },
+  tirmidhi: { book: 'سنن الترمذي', author: 'الترمذي', edition: 'ت. أحمد شاكر وآخرين' },
 } as const;
 const SAHIH = { bukhari: { book: 'صحيح البخاري', author: 'البخاري' }, muslim: { book: 'صحيح مسلم', author: 'مسلم' } } as const;
 
