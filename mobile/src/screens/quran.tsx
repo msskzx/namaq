@@ -34,13 +34,13 @@ export const QURAN_SECTIONS: { title: string; tiles: QuranTile[] }[] = [
     tile('/compare', 'مقارنة السور', FEATURE_ICON.compare, 'compare'),
     tile('/tuhfa', 'تحفة الأطفال', FEATURE_ICON.tuhfa, 'tuhfa'),
   ] },
+  { title: 'القصص', tiles: [
+    tile('/prophets', 'قصص الأنبياء', FEATURE_ICON.prophets, 'prophets'),
+  ] },
   { title: 'نظم السور', tiles: [
     tile('/order', 'ترتيب السور', FEATURE_ICON.order, 'order'),
     tile('/openings', 'فواتح السور', FEATURE_ICON.openings, 'openings'),
     tile('/oaths', 'الأقسام', FEATURE_ICON.oaths, 'oaths'),
-  ] },
-  { title: 'القصص', tiles: [
-    tile('/prophets', 'قصص الأنبياء', FEATURE_ICON.prophets, 'prophets'),
   ] },
   { title: 'اللغة والبيان', tiles: [
     tile('/terms', 'مصطلحات البلاغة', FEATURE_ICON.balagha, 'balagha'),

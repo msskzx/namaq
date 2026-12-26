@@ -1,6 +1,6 @@
-export type HintId = 'read' | 'fasila' | 'branches' | 'compare' | 'prophets' | 'utilities';
+export type HintId = 'read' | 'fasila' | 'branches' | 'compare' | 'prophets' | 'utilities' | 'watch';
 
-export const HINT_IDS: HintId[] = ['read', 'fasila', 'branches', 'compare', 'prophets', 'utilities'];
+export const HINT_IDS: HintId[] = ['read', 'fasila', 'branches', 'compare', 'prophets', 'utilities', 'watch'];
 
 export const HINTS_SEEN = 'hints-seen';
 
@@ -11,6 +11,7 @@ export const HINTS: Record<HintId, { ar: string; en: string }> = {
   compare: { ar: 'اضغط كلمة ملوّنة لتضيء نظيرتها.', en: 'Tap a coloured word to light its match.' },
   prophets: { ar: 'اضغط دائرة لتقرأ آياتها في السورة.', en: 'Tap a dot to read its ayat in that surah.' },
   utilities: { ar: 'اسحب جانبًا أو اختر من الأعلى لتنتقل بين الأدوات.', en: 'Swipe sideways, or tap the top, to move between the tools.' },
+  watch: { ar: 'اضغط مطولًا على الجانب للتسريع', en: 'Hold either side to speed up' },
 };
 
 export function hintOfPath(path: string): HintId | null {

@@ -140,6 +140,8 @@ export const openSahih = (book: SahihSlug, n: number) => goTo(sahihWay(book, n))
 export const openPerson = (slug: string) => goTo(personWay(slug));
 export const openBattle = (slug: string) => goTo(battleWay(slug));
 export const openScene = (id: string) => openFromCover(id, from => goTo({ pathname: '/scene', params: { id, ...(from ? { cover: from } : {}) } }));
+export const watchStory = (slug: string, report = 0) => goTo({ pathname: '/watch', params: { story: slug, report: String(report) } });
+export const watchUnit = (unit: string, report: string) => goTo({ pathname: '/watch', params: { unit, report } });
 export const openPlace = (name: string) => goTo(placeWay(name));
 export const openOnMap = (name: string) => goTo({ pathname: '/atlas', params: { at: name, ...askedNow() } });
 export const openStory = (slug: string) => goTo(storyWay(slug));
