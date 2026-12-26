@@ -52,12 +52,12 @@ flowchart RL
 | `PersonPage` | افتح ترجمته | [الكتاب](book.md) | [components/PersonView.tsx:384](../../mobile/src/components/PersonView.tsx#L384) |
 |  | افتح مناقبه | [المناقب](virtues.md) | [components/PersonView.tsx:385](../../mobile/src/components/PersonView.tsx#L385) |
 |  | (openAyat) | [آيات في الشخص](person-ayat.md) | [components/PersonView.tsx:386](../../mobile/src/components/PersonView.tsx#L386) |
-|  | افتح حياته | [حياتهم معًا](life.md) | [components/PersonView.tsx:426](../../mobile/src/components/PersonView.tsx#L426) |
-|  | افتح صلاته | [الصلات](ties.md) | [components/PersonView.tsx:441](../../mobile/src/components/PersonView.tsx#L441) |
-| `Places` | (open) | [الغزوة](battle.md) | [components/PersonView.tsx:496](../../mobile/src/components/PersonView.tsx#L496) |
-|  | (open) | [صفحة الموضع](place.md) | [components/PersonView.tsx:496](../../mobile/src/components/PersonView.tsx#L496) |
-|  | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/PersonView.tsx:502](../../mobile/src/components/PersonView.tsx#L502) |
-|  | (onPress) | [الغزوة](battle.md) | [components/PersonView.tsx:504](../../mobile/src/components/PersonView.tsx#L504) |
+|  | افتح حياته | [حياتهم معًا](life.md) | [components/PersonView.tsx:425](../../mobile/src/components/PersonView.tsx#L425) |
+|  | افتح صلاته | [الصلات](ties.md) | [components/PersonView.tsx:440](../../mobile/src/components/PersonView.tsx#L440) |
+| `Places` | (open) | [الغزوة](battle.md) | [components/PersonView.tsx:495](../../mobile/src/components/PersonView.tsx#L495) |
+|  | (open) | [صفحة الموضع](place.md) | [components/PersonView.tsx:495](../../mobile/src/components/PersonView.tsx#L495) |
+|  | ‹› (على خلاف) | [صفحة الموضع](place.md) | [components/PersonView.tsx:501](../../mobile/src/components/PersonView.tsx#L501) |
+|  | (onPress) | [الغزوة](battle.md) | [components/PersonView.tsx:503](../../mobile/src/components/PersonView.tsx#L503) |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:49](../../mobile/src/components/SahihSaying.tsx#L49) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `SceneLinkCard` | افتح مشهد ‹› | [المشهد](scene.md) | [components/scenes/SceneLinkCard.tsx:15](../../mobile/src/components/scenes/SceneLinkCard.tsx#L15) |

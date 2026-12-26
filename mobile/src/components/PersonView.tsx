@@ -12,7 +12,7 @@ import { OpenCards } from '@/ui/cardContext';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
-import { CHIP_ROW_GAP } from '@/ui/tapSize';
+import SectionBar from '@/ui/SectionBar';
 import Button from '@/ui/Button';
 import BattleMap from '@/components/battles/BattleMap';
 import { mapCities } from '@/components/battles/MapMarks';
@@ -402,9 +402,8 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   return <View ref={page} style={{ gap: jump ? 44 : 18 }}>
     <PersonHero person={person} palette={palette} linked={linked} headed={headed} />
     {jump && parts.length >= PARTS_FOR_INDEX && (
-      <View accessibilityRole="toolbar" accessibilityLabel="أقسام الصفحة" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
-        {parts.map(title => <Chip key={title} label={title} on={false} small palette={palette} onPress={() => { const to = spots.current.get(title); if (to && page.current) to.measureLayout(page.current, (_x, y) => jump(y), () => {}); }} />)}
-      </View>
+      <SectionBar titles={parts} label="أقسام الصفحة" palette={palette}
+        onPress={title => { const to = spots.current.get(title); if (to && page.current) to.measureLayout(page.current, (_x, y) => jump(y), () => {}); }} />
     )}
 
     {person.virtues.length > 0 && (

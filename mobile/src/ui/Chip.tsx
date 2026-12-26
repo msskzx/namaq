@@ -8,7 +8,6 @@ import { Tap } from '@/ui/Tap';
 import { SMALL_CHIP } from '@/ui/tapSize';
 import { useOnProgress } from '@/ui/motion';
 import type { Palette } from '@/lib/theme';
-import { nameTone } from '@/lib/palette';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 
 const clear = (color: string) => (color.length === 7 ? `${color}00` : color);
@@ -16,7 +15,7 @@ const CHECK = 13;
 const GAP = 5;
 const CHECK_ROOM = (CHECK + GAP) / 2;
 
-export default function Chip({ label, on, onPress, palette, role = 'button', check = false, lit = false, tint, quran = false, dashed = false, small = false, soft = false, solid = false, count, onClear, Icon, accessibilityLabel, grow = false, muted = false, band }: {
+export default function Chip({ label, on, onPress, palette, role = 'button', check = false, lit = false, tint, quran = false, dashed = false, small = false, solid = false, count, onClear, Icon, accessibilityLabel, grow = false, muted = false, band }: {
   label: string; on: boolean; onPress?: () => void; palette: Palette;
   role?: 'button' | 'link' | 'radio' | 'checkbox' | 'tab' | 'text';
   check?: boolean;
@@ -25,7 +24,6 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   quran?: boolean;
   dashed?: boolean;
   small?: boolean;
-  soft?: boolean;
   solid?: boolean;
   count?: number;
   Icon?: (props: LucideProps) => React.ReactNode;
@@ -43,8 +41,8 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   const words = on && !filled && !banded ? palette.ink : color;
   const bgOn = band ?? (lit ? palette.paperDeep : tint ?? palette.accentFill);
   const borderOn = band ?? accent;
-  const bgOff = soft ? nameTone(palette, 'nameTap') : solid ? palette.card : clear(bgOn);
-  const borderOff = dashed ? accent : muted || soft ? clear(palette.rule) : palette.rule;
+  const bgOff = solid ? palette.card : clear(bgOn);
+  const borderOff = dashed ? accent : muted ? clear(palette.rule) : palette.rule;
   const wordsOff = muted ? palette.muted : palette.ink;
   const wordsOn = band || lit ? palette.ink : tint ? palette.onTint : palette.onAccent;
   const checkOn = band ? palette.ink : lit ? accent : tint ? palette.onTint : palette.onAccent;
