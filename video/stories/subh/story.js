@@ -8,7 +8,7 @@ const LIGHTS = {
   day: { sky: ['#142c58', '#1b3868', '#274878', '#3f5b88', '#8a7f98', '#f3c795'], glow: '#fff0c4', shine: 1.25, air: '#a992a0', lit: '#f8cd98', cool: '#5c6c94', deep: '#1c2a4c', cloud: '#e8b09a', clouds: 0.8 },
 };
 const HORIZON = 1442;
-const GAP = 600;
+const OPENING = 600;
 const crest = (points, seed, amp, size) => {
   const top = along(points);
   return (x) => top(x) + (grains(x / size, seed) - 0.5) * amp + (grain(x / (size * 0.16), seed + 4) - 0.5) * amp * 0.22;
@@ -26,7 +26,7 @@ const CLOUDS = [[350, 1246, 330, 20], [740, 1216, 300, 17], [570, 1306, 360, 15]
 
 function sky(x, light) {
   const at = (a, b) => {
-    const dx = (a - GAP) / 520;
+    const dx = (a - OPENING) / 520;
     let colour = toned(ramp(light.sky, Math.pow(cl(b / HORIZON), 1.35)), light.glow, light.shine * Math.exp(-dx * dx) * Math.exp(-Math.max(0, HORIZON - b) / 150) * 0.95);
     for (const [cx, cy, w, h] of CLOUDS) {
       const off = ((a - cx) / w) ** 2 + ((b - cy + (light.low ? 330 : 0) - 14 * Math.sin(a / 90)) / (h * (light.low ? 4 : 1))) ** 2;
@@ -81,7 +81,7 @@ function mass(x, light, { top, fall, near, foot, count, size, side }, order) {
       gully = grains((a - under * fall * 0.55) / (46 + 40 * near), b / 260 + order * 9),
       rim = Math.exp(-under / (16 + 26 * near)),
       facing = side ? cl(side * -slope * 0.9 + 0.35) : 0.55,
-      reach = Math.exp(-Math.abs(a - GAP) / (300 - 90 * near));
+      reach = Math.exp(-Math.abs(a - OPENING) / (300 - 90 * near));
     let colour = ramp([light.deep, toned(light.deep, light.cool, 0.6), light.cool], smooth(0.26, 0.74, gully) * (1 - near * 0.35));
     colour = toned(colour, light.air, (1 - near) * (0.62 + (under / (foot - edge)) * 0.3));
     colour = toned(colour, light.lit, smooth(0.5, 0.72, gully) * reach * (0.25 + light.shine * 0.6) * facing + rim * (0.12 + light.shine * 0.42) * facing * (0.4 + reach));
@@ -100,7 +100,7 @@ function pass(name) {
     if (order === 3) floor(x, light);
     mass(x, light, each, order);
   });
-  return placed(x.c);
+  return { ...placed(x.c), scale: 0.6 };
 }
 
 function moon() {

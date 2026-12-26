@@ -12,7 +12,7 @@ const BOOKS = {
   ibnkathir: { book: 'تفسير القرآن العظيم', author: 'ابن كثير', edition: 'ت. سامي سلامة، دار طيبة' },
   itqan: { book: 'الإتقان في علوم القرآن', author: 'السيوطي', edition: 'ت. محمد أبو الفضل إبراهيم' },
   fath: { book: 'فتح الباري', author: 'ابن حجر', edition: 'المكتبة السلفية' },
-  badai: { book: 'بدائع الفوائد', author: 'ابن القيم', edition: 'ت. علي العمران، دار عالم الفوائد' },
+  badai: { book: 'بدائع الفوائد', author: 'ابن القيم', edition: 'ت. علي العمران، دار عطاءات العلم' },
   gharib: { book: GHARIB_BOOK, author: 'ابن قتيبة', edition: 'ت. أحمد صقر' },
   tirmidhi: { book: 'سنن الترمذي', author: 'الترمذي', edition: 'ت. بشار عواد' },
 } as const;
