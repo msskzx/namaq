@@ -1,7 +1,8 @@
 import { DARK_SEA_KEY } from '../quran/scenes/darkSea';
 import { blockAyat, RAHMAN_KEY, rahmanSections, SCENE_HADITH_BY_ID, type HadithRef, type RahmanBlock } from '../quran/scenes/rahman';
 import { CALIPH_TEXTS, CALIPHS, type CaliphPage } from './caliphs';
-import { DRAWN_SCENES, ofBook, pageKeys, type DrawnScene } from './drawn';
+import { DRAWN_SCENES, ofBook, ofSurah, pageKeys, type DrawnScene } from './drawn';
+import { surahHadith, surahKeys } from './drawn/surah';
 import type { SceneSource } from './sceneSlice';
 import { LATER, UMAR_KEY, UMAR_PAGES, UMAR_TEXTS, type UmarTextKey } from './umar';
 
@@ -13,7 +14,7 @@ const report = ({ book, n }: Pick<SceneSource, 'book' | 'n'>): SceneLink[] => (b
 
 export const DARK_SEA_LINKS: SceneLink[] = [ayah(DARK_SEA_KEY)];
 
-export const drawnPageLinks = (scene: DrawnScene, at: number): SceneLink[] => (!ofBook(scene) ? pageKeys(scene, scene.pages[at]).map(ayah) : scene.book === 'siyar' ? [{ person: scene.person }] : [{ book: scene.book, n: scene.hadith }]);
+export const drawnPageLinks = (scene: DrawnScene, at: number): SceneLink[] => (ofSurah(scene) ? [...surahKeys(scene, scene.pages[at]).map(ayah), ...surahHadith(scene.pages[at])] : !ofBook(scene) ? pageKeys(scene, scene.pages[at]).map(ayah) : scene.book === 'siyar' ? [{ person: scene.person }] : [{ book: scene.book, n: scene.hadith }]);
 
 export const rahmanBlockLinks = (block: RahmanBlock): SceneLink[] => {
   if (block.kind !== 'hadith') return blockAyat(block).map(ayah);
