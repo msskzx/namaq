@@ -93,6 +93,7 @@ export * as sargh from './sargh';
 export * as haya from './haya';
 export * as tasbih from './tasbih';
 export * as fatiha from './fatiha';
+export * as subh from './subh';
 
 export type { Shot } from './shots';
 export const LIVE_SHOTS: Record<string, readonly Shot[]> = {
