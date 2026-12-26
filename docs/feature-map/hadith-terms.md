@@ -19,7 +19,6 @@ flowchart RL
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [منظومة البيقوني](bayquniyya.md)
-- [الحديث](hadith.md)
 
 ## What it opens
 

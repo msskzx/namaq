@@ -95,15 +95,14 @@ flowchart TB
   s30["مشاهدة الحديث"]
   bars22{{"شريط التبويب: الحديث"}} --> s22
   s22 -- "‹اسم الكتاب›" --> s23
-  s22 -- "‹كتاب من الصحيح›" --> s24
   s23 -- "‹كتاب من الصحيح›" --> s24
   s24 -- "‹الحديث›" --> s25
   s32(["البحث"])
   class s32 elsewhere
   s32 -- "‹اكتب من نص الحديث› ← ‹الحديث›" --> s25
-  s22 -- "‹رقم الحديث›" --> s26
-  s22 -- "المنظومة كاملة" --> s27
-  s22 -- "المصطلحات" --> s28
+  s23 -- "‹الحديث›" --> s26
+  s22 -- "منظومة البيقوني" --> s27
+  s27 -- "المصطلحات" --> s28
   s27 -- "‹بيت›" --> s28
   s31(["الرئيسية"])
   class s31 elsewhere
@@ -140,6 +139,9 @@ flowchart TB
   s31 -- "الأدوات" --> s33
   s33 -- "القبلة والصلاة" --> s34
   s33 -- "الأذكار" --> s34
+  s22(["الحديث"])
+  class s22 elsewhere
+  s22 -- "الأذكار" --> s34
   s34 -- "‹الذكر›" --> s35
   s31 -- "افتح الذكر في الأذكار" --> s35
   s33 -- "مدونتي" --> s36
@@ -290,17 +292,17 @@ flowchart TB
 | [ترتيب السور](feature-map/order.md) | `/order` | shown | القرآن ← ترتيب السور | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/order.tsx` |
 | [الحديث](feature-map/hadith.md) | `/hadith` | shown | شريط التبويب: الحديث | `mobile/src/app/(tabs)/(hadith)/hadith.tsx` |
 | [كتاب الحديث](feature-map/hadith-book.md) | `/hadith-book?book=bukhari` | shown | الحديث ← ‹اسم الكتاب› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-book.tsx` |
-| [أبواب الكتاب](feature-map/hadith-kitab.md) | `/hadith-kitab?book=bukhari&kitab=2` | shown | الحديث ← ‹كتاب من الصحيح›<br>كتاب الحديث ← ‹كتاب من الصحيح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-kitab.tsx` |
+| [أبواب الكتاب](feature-map/hadith-kitab.md) | `/hadith-kitab?book=bukhari&kitab=2` | shown | كتاب الحديث ← ‹كتاب من الصحيح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-kitab.tsx` |
 | [حديث الصحيح](feature-map/hadith-sahih.md) | `/hadith-sahih?book=bukhari&n=1` | shown | أبواب الكتاب ← ‹الحديث›<br>البحث ← ‹اكتب من نص الحديث› ← ‹الحديث› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-sahih.tsx` |
-| [حديث الأربعين](feature-map/hadith-forty.md) | `/hadith-forty?n=1` | shown | الحديث ← ‹رقم الحديث› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-forty.tsx` |
-| [منظومة البيقوني](feature-map/bayquniyya.md) | `/bayquniyya` | shown | الحديث ← المنظومة كاملة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/bayquniyya.tsx` |
-| [مصطلحات الحديث](feature-map/hadith-terms.md) | `/hadith-terms` | shown | الحديث ← المصطلحات<br>منظومة البيقوني ← ‹بيت›<br>الرئيسية ← ‹بطاقة مصطلح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-terms.tsx` |
+| [حديث الأربعين](feature-map/hadith-forty.md) | `/hadith-forty?n=1` | shown | كتاب الحديث ← ‹الحديث› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-forty.tsx` |
+| [منظومة البيقوني](feature-map/bayquniyya.md) | `/bayquniyya` | shown | الحديث ← منظومة البيقوني | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/bayquniyya.tsx` |
+| [مصطلحات الحديث](feature-map/hadith-terms.md) | `/hadith-terms` | shown | منظومة البيقوني ← المصطلحات<br>منظومة البيقوني ← ‹بيت›<br>الرئيسية ← ‹بطاقة مصطلح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-terms.tsx` |
 | [رواية الصحيح](feature-map/hadith-unit.md) | `/hadith-unit?unit=muslim-jibril` | shown | حديث الأربعين ← المشاهد في صحيح مسلم | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/hadith-unit.tsx` |
 | [مشاهدة الحديث](feature-map/watch.md) | `/watch?story=islam-of-dimad&report=0` | covered: the hadith plays on the whole screen | حديث الصحيح ← شاهد<br>رواية الصحيح ← شاهد<br>القصة ← شاهد<br>الرئيسية ← شاهد على الشاشة كاملة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/watch.tsx` |
 | [الرئيسية](feature-map/home.md) | `/` | shown | شريط التبويب: الرئيسية | `mobile/src/app/(tabs)/(home)/index.tsx` |
 | [البحث](feature-map/search.md) | `/search` | shown | الرئيسية ← البحث | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/search.tsx` |
 | [الأدوات](feature-map/tools.md) | `/tools` | shown | الرئيسية ← الأدوات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/tools.tsx` |
-| [القبلة والأذكار](feature-map/utilities.md) | `/utilities` | shown | الأدوات ← القبلة والصلاة<br>الأدوات ← الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/utilities.tsx` |
+| [القبلة والأذكار](feature-map/utilities.md) | `/utilities` | shown | الأدوات ← القبلة والصلاة<br>الأدوات ← الأذكار<br>الحديث ← الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/utilities.tsx` |
 | [الذكر](feature-map/dhikr.md) | `/dhikr?occasion=waking&id=waking-life` | shown | القبلة والأذكار ← ‹الذكر›<br>الرئيسية ← افتح الذكر في الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/dhikr.tsx` |
 | [مدونتي](feature-map/library.md) | `/library` | shown | الأدوات ← مدونتي | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes,scenes)/library.tsx` |
 | [المكتبة](feature-map/books.md) | `/books` | shown | الأدوات ← المكتبة | `mobile/src/app/(tabs)/(library)/books.tsx` |

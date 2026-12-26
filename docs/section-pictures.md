@@ -95,7 +95,7 @@ One picture for each thing Allah swears to. A section with no named answer keeps
 
 ## The Hadith tab
 
-Each section opens with a picture (owner, 2026-12-24). الأذكار and منظومة البيقوني use `adhkar` and `mustalah` from the home feed.
+The tab is five short picture cards, one for each book, with its name and its author on the picture; everything else is inside the book's page (owner, 2026-12-26). `rajab` stands over Ibn Rajab's additions on the Forty's page. الأذكار and منظومة البيقوني use `adhkar` and `mustalah` from the home feed.
 
 | Picture (`mobile/assets/heads`) | What it shows |
 |---|---|
