@@ -169,7 +169,7 @@ import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran
 import { momentItem, nameItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
 import { toldPage, toldSlugs } from '@shared/quran/prophets/told';
-import { prophetLabel, storyName } from '@/lib/prophets';
+import { storyName } from '@/lib/prophets';
 import { coverScene } from './prophets/pictures';
 import { check, DEFAULT_LIST, DEFAULT_SOLO, isCompare, isTree, pick, questionState, reveal, startSolo, typeAnswer, type SoloQuestion, type SoloRun } from '@/lib/quiz';
 import { readAyah } from '@/lib/openReader';
