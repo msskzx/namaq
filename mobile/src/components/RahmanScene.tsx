@@ -14,6 +14,7 @@ import { tafsirSadiPage } from '@shared/quran/tafsirSadi';
 import { MUSHAF_BOOK, type QuizSource } from '@shared/quiz/sources';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
+import SwipeHint from './scenes/SwipeHint';
 import SceneWay from './scenes/SceneWay';
 import { rahmanBlockLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
@@ -187,6 +188,7 @@ export default function RahmanScene() {
               </TapRow>
             )} />
         )}
+        <SwipeHint swiped={at > 0} hidden={!pages || contents} />
         {bars || !pages ? (
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />

@@ -37,6 +37,7 @@ import { sceneSounds } from '@/lib/settings';
 import SoundButton from './scenes/SoundButton';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
+import SwipeHint, { useSwiped } from './scenes/SwipeHint';
 import SceneWay from './scenes/SceneWay';
 import { DARK_SEA_LINKS } from '@shared/scenes/links';
 import SeaCover, { useSceneWords } from './scenes/SeaCover';
@@ -221,6 +222,7 @@ export default function DarkSea() {
   const name = darkSeaName();
   const jump = (k: number) => ref.current?.scrollTo({ y: k * height, animated: !reduced });
   const leave = useSceneLeave();
+  const swiped = useSwiped(scroll);
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: SEA_ART.black }} accessibilityLabel={`${name}: ${PAGES[page].name}`}>
@@ -239,6 +241,7 @@ export default function DarkSea() {
           })}
         </Animated.ScrollView>
         {filming ? null : <>
+          <SwipeHint swiped={swiped} />
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />
             <View style={{ flex: 1 }} />

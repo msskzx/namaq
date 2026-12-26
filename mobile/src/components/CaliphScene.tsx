@@ -11,6 +11,7 @@ import Card, { useInsideCard } from '@/ui/Card';
 import { StandardButton } from '@/ui/IconButton';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
+import SwipeHint, { useSwiped } from './scenes/SwipeHint';
 import SceneWay from './scenes/SceneWay';
 import { caliphPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
@@ -97,6 +98,7 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
   const at = times.sheets.findLastIndex(sheet => step >= sheet.start - 1);
   const { ground } = CALIPH_ART[caliph.key];
   const leave = useSceneLeave();
+  const swiped = useSwiped(scroll);
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: ground }} accessibilityLabel={at < 0 ? caliph.name : `${caliph.name}: ${caliph.pages[at].title.replace('\n', ' ')}`}
@@ -108,6 +110,7 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
           </View>
           <View style={{ height: stops * stride }} />
         </Animated.ScrollView>
+        {filming ? null : <SwipeHint swiped={swiped} />}
         {filming ? null : (
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center' }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />

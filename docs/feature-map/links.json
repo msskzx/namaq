@@ -326,7 +326,7 @@
  },
  {
   "file": "mobile/src/components/CaliphScene.tsx",
-  "line": 99,
+  "line": 100,
   "owner": "CaliphScene",
   "key": "leave",
   "label": null,
@@ -361,7 +361,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 223,
+  "line": 224,
   "owner": "DarkSea",
   "key": "leave",
   "label": null,
@@ -374,7 +374,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 287,
+  "line": 290,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -388,7 +388,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 288,
+  "line": 291,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -402,7 +402,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 146,
+  "line": 177,
   "owner": "DrawnScene",
   "key": "leave",
   "label": null,
@@ -415,7 +415,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 222,
+  "line": 256,
   "owner": "DrawnActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3388,7 +3388,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 160,
+  "line": 161,
   "owner": "RahmanScene",
   "key": "leave",
   "label": null,
@@ -3401,7 +3401,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 259,
+  "line": 261,
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3415,7 +3415,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 530,
+  "line": 555,
   "owner": "Reader",
   "key": "page",
   "label": null,
@@ -3889,7 +3889,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 83,
+  "line": 84,
   "owner": "SettingsList",
   "key": "replay",
   "label": "اعرض الترحيب من جديد",
@@ -3902,7 +3902,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 75,
+  "line": 76,
   "owner": "LINKS",
   "key": null,
   "label": "عن نمق",
@@ -3915,7 +3915,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 76,
+  "line": 77,
   "owner": "LINKS",
   "key": null,
   "label": "المصادر والتراخيص",
@@ -3928,7 +3928,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 77,
+  "line": 78,
   "owner": "LINKS",
   "key": null,
   "label": "سياسة الخصوصية",
@@ -3941,7 +3941,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 78,
+  "line": 79,
   "owner": "LINKS",
   "key": null,
   "label": "زمن الفتح",
@@ -3954,7 +3954,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 132,
+  "line": 133,
   "owner": "TajweedSetting",
   "key": "onPress",
   "label": "الأحكام في «تحفة الأطفال»",
@@ -4115,7 +4115,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 294,
+  "line": 295,
   "owner": "UmarScene",
   "key": "leave",
   "label": null,
@@ -4421,7 +4421,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetScenes.tsx",
-  "line": 75,
+  "line": 78,
   "owner": "ProphetScenes",
   "key": "onPress",
   "label": "إغلاق",
@@ -5129,7 +5129,7 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 156,
+  "line": 169,
   "owner": "BookReader",
   "key": "openAyah",
   "label": "‹›:‹›",
@@ -5142,7 +5142,7 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 298,
+  "line": 314,
   "owner": "BookPageView",
   "key": "onPress",
   "label": "افتح صفحة ‹›",

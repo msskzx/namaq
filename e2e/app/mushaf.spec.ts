@@ -542,6 +542,18 @@ test('«انسخ» copies the whole ayah with its place, even with a word lit', 
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(`«${HAMD} ${LILLAH} ${RABB} ${ALAMIN}»\n${S(1)} ٢`);
 });
 
+test('the first tap on an ayah shows a hand holding it, and holding the ayah puts the hand away for good', async ({ page }) => {
+  await open(page, '/read');
+  const word = page.getByText(HAMD, { exact: true }).first();
+  const hand = page.getByLabel('أطِل الضغط على الآية لتظهر أزرارها.');
+  await expect(word).toBeVisible();
+  await word.click();
+  await expect(hand).toBeVisible();
+  await longPress(page, word);
+  await expect.poll(() => stored(page, 'hints-seen')).toContain('hold');
+  await expect(hand).toHaveCount(0);
+});
+
 test('dragging after a long press selects several words, and «نسيت» marks each one', async ({ page }) => {
   await open(page, '/read');
   // From the first word to the third, right to left.

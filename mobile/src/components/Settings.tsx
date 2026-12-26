@@ -10,7 +10,8 @@ import { THEME_TILES, currentTile } from '@shared/cardTint';
 import { MARK_MODE_NAMES } from '@shared/quran/wordMatch';
 import { interestsAsked } from '@shared/interests';
 import { GestureSettings } from './ReaderSheets';
-import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafLook, mushafSpread, penRule, quizSounds, tajweedColours, themeChoice } from '@/lib/settings';
+import { replayHints } from '@/lib/moveHints';
+import { around, besideLayout, cardTints, haptics, markMode, mushafLook, mushafSpread, penRule, quizSounds, tajweedColours, themeChoice } from '@/lib/settings';
 import Toggle from '@/ui/Toggle';
 import Button, { Row } from '@/ui/Button';
 import ColourKey from '@/ui/ColourKey';
@@ -80,7 +81,7 @@ const LINKS = [
 const SHOWN_LINKS = LINKS.filter(link => link.href !== '/startup' || !STORE_BUILD);
 
 export default function SettingsList({ palette }: { palette: Palette }) {
-  const replay = () => { goTo('/'); runWhenIdle([() => { hintsSeen.set([]); interestsAsked.again(); }], REPLAY_AFTER, 'settings: show the welcome again'); };
+  const replay = () => { goTo('/'); runWhenIdle([() => { replayHints(); interestsAsked.again(); }], REPLAY_AFTER, 'settings: show the welcome again'); };
   return (
     <>
       <Card palette={palette} pad={[6, 14]} gap={6}>

@@ -33,12 +33,12 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `CaliphScene` | (leave) | [المشاهد](scenes.md) | [components/CaliphScene.tsx:99](../../mobile/src/components/CaliphScene.tsx#L99) |
-| `DarkSea` | (leave) | [المشاهد](scenes.md) | [components/DarkSea.tsx:223](../../mobile/src/components/DarkSea.tsx#L223) |
-| `DrawnScene` | (leave) | [المشاهد](scenes.md) | [components/DrawnScene.tsx:146](../../mobile/src/components/DrawnScene.tsx#L146) |
-| `RahmanScene` | (leave) | [المشاهد](scenes.md) | [components/RahmanScene.tsx:160](../../mobile/src/components/RahmanScene.tsx#L160) |
-| `UmarScene` | (leave) | [المشاهد](scenes.md) | [components/UmarScene.tsx:294](../../mobile/src/components/UmarScene.tsx#L294) |
-| `ProphetScenes` | إغلاق | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetScenes.tsx:75](../../mobile/src/components/prophets/ProphetScenes.tsx#L75) |
+| `CaliphScene` | (leave) | [المشاهد](scenes.md) | [components/CaliphScene.tsx:100](../../mobile/src/components/CaliphScene.tsx#L100) |
+| `DarkSea` | (leave) | [المشاهد](scenes.md) | [components/DarkSea.tsx:224](../../mobile/src/components/DarkSea.tsx#L224) |
+| `DrawnScene` | (leave) | [المشاهد](scenes.md) | [components/DrawnScene.tsx:177](../../mobile/src/components/DrawnScene.tsx#L177) |
+| `RahmanScene` | (leave) | [المشاهد](scenes.md) | [components/RahmanScene.tsx:161](../../mobile/src/components/RahmanScene.tsx#L161) |
+| `UmarScene` | (leave) | [المشاهد](scenes.md) | [components/UmarScene.tsx:295](../../mobile/src/components/UmarScene.tsx#L295) |
+| `ProphetScenes` | إغلاق | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetScenes.tsx:78](../../mobile/src/components/prophets/ProphetScenes.tsx#L78) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `SceneWay` | (hadith) | [حديث الصحيح](hadith-sahih.md) | [components/scenes/SceneWay.tsx:20](../../mobile/src/components/scenes/SceneWay.tsx#L20) |
 |  | (hadith) | [حديث الأربعين](hadith-forty.md) | [components/scenes/SceneWay.tsx:20](../../mobile/src/components/scenes/SceneWay.tsx#L20) |
