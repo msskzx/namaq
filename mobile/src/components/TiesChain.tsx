@@ -5,8 +5,7 @@ import { openPerson } from '@/lib/ways';
 import { stepClause, type GraphNode, type JoinStep as Step, type Tie } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import Pickable from '@/ui/Pickable';
-import Card from '@/ui/Card';
-import Chip from '@/ui/Chip';
+import NameBox from './NameBox';
 import TieSheet from './TieSheet';
 import type { Palette } from '@/lib/theme';
 import { tiesGraph, personName, sentenceName } from '@/lib/tarajim';
@@ -93,13 +92,10 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
           <MovedPart key={slug} {...motion} to={spot} was={was} joins={!!before && !was} strength={dim ? DIM : 1}
             onLayout={e => { const h = Math.round(e.nativeEvent.layout.height); if (h !== spot.h && (h > NODE_H || tall[slug])) setTall(t => ({ ...t, [slug]: h })); }}
             style={{ position: 'absolute', left: spot.x - spot.w / 2, top: spot.y - spot.h / 2, width: spot.w, minHeight: NODE_H, justifyContent: 'center', alignItems: inCard ? 'center' : 'stretch' }}>
-            {inCard
-              ? <Chip label={personName(node)} on={false} role="button" onPress={open} palette={palette} />
-              : (
-                <Card palette={palette} pad={[6, 8]} picked={picked.includes(slug)} accessibilityRole={node.inApp && linked ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}>
-                  <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{personName(node)}</Text>
-                </Card>
-              )}
+            <NameBox palette={palette} pad={inCard ? [6, 12] : [6, 8]} accessibilityRole={!inCard && node.inApp && linked ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}
+              style={{ minHeight: 44, justifyContent: 'center' }}>
+              <Text numberOfLines={inCard ? 1 : 2} style={{ color: palette.ink, fontSize: inCard ? 15 : 14, fontWeight: picked.includes(slug) ? '700' : '400', textAlign: 'center' }}>{personName(node)}</Text>
+            </NameBox>
           </MovedPart>
         );
       })}

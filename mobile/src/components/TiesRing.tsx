@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react-native';
-import { View, type ViewStyle } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Line, Polygon } from 'react-native-svg';
 import { settledTies } from '@shared/peopleCards';
 import { groupName, stepClause, tieGroups, tieName, tieWord, type GraphNode, type JoinStep, type Tie, type TieGroup, type TieKind } from '@shared/tarajimGraph';
@@ -14,7 +14,7 @@ import type { Palette } from '@/lib/theme';
 import { findPerson, tiesGraph, nameCut, personName, PROPHET } from '@/lib/tarajim';
 import { unvowelled } from '@shared/tarajimGroups';
 import { DOUBT_DASH, DoubtKey } from './TiesChain';
-import { nameTone } from '@/lib/palette';
+import NameBox from './NameBox';
 import { DOUBT, kindColor } from '@/lib/tieColours';
 import { arrowHead, edge } from '@/lib/tiesLayout';
 
@@ -50,10 +50,6 @@ function drawnTie(slug: string, tie: Tie) {
 }
 
 const groupLabel = (slug: string, group: TieGroup) => groupName(tiesGraph(), group.ties.map(tie => stepTo(slug, tie)));
-
-function NameBox({ palette, marked = false, style, ...card }: Omit<React.ComponentProps<typeof Card>, 'node' | 'outline' | 'picked' | 'style'> & { marked?: boolean; style?: ViewStyle }) {
-  return <Card {...card} palette={palette} node outline={marked ? palette.green : 'transparent'} style={[{ backgroundColor: nameTone(palette, 'nameTap') }, style]} />;
-}
 
 type Spot = { key: string; x: number; y: number; kind: TieKind } & ({ tie: Tie } | { group: TieGroup });
 
