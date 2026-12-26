@@ -5,12 +5,13 @@ import { useAppActive } from './useAppActive';
 
 export function useSceneSound(source: number, parts: readonly SoundPart[], page: number, loud: boolean) {
   const focused = useIsFocused();
-  const running = useAppActive() && focused;
+  const active = useAppActive();
   const [sound] = useState(() => new SceneSound(source, parts));
   useEffect(() => () => sound.release(), [sound]);
   useEffect(() => sound.hear(loud), [loud, sound]);
   useEffect(() => {
-    if (running) sound.show(page);
+    if (!focused) sound.release();
+    else if (active) sound.show(page);
     else sound.pause();
-  }, [page, running, sound]);
+  }, [page, focused, active, sound]);
 }

@@ -34,8 +34,8 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `CaliphScene` | (leave) | [المشاهد](scenes.md) | [components/CaliphScene.tsx:100](../../mobile/src/components/CaliphScene.tsx#L100) |
-| `DarkSea` | (leave) | [المشاهد](scenes.md) | [components/DarkSea.tsx:224](../../mobile/src/components/DarkSea.tsx#L224) |
-| `DrawnScene` | (leave) | [المشاهد](scenes.md) | [components/DrawnScene.tsx:177](../../mobile/src/components/DrawnScene.tsx#L177) |
+| `DarkSea` | (leave) | [المشاهد](scenes.md) | [components/DarkSea.tsx:225](../../mobile/src/components/DarkSea.tsx#L225) |
+| `DrawnScene` | (leave) | [المشاهد](scenes.md) | [components/DrawnScene.tsx:178](../../mobile/src/components/DrawnScene.tsx#L178) |
 | `RahmanScene` | (leave) | [المشاهد](scenes.md) | [components/RahmanScene.tsx:161](../../mobile/src/components/RahmanScene.tsx#L161) |
 | `UmarScene` | (leave) | [المشاهد](scenes.md) | [components/UmarScene.tsx:295](../../mobile/src/components/UmarScene.tsx#L295) |
 | `ProphetScenes` | إغلاق | [قصة النبي](prophets-slug.md) | [components/prophets/ProphetScenes.tsx:78](../../mobile/src/components/prophets/ProphetScenes.tsx#L78) |

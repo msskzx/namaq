@@ -9,12 +9,14 @@ import { UMAR_KEY } from '@shared/scenes/umar';
 import { toldPage } from '@shared/quran/prophets/told';
 import { drawnScene } from '@shared/scenes/drawn';
 import { noteSceneOpened } from '@/lib/scenes';
+import { useSceneRecitation } from '@/lib/hooks/useSceneRecitation';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import DrawnScene from '@/components/DrawnScene';
 import ProphetScenes from '@/components/prophets/ProphetScenes';
 
 export default function SceneScreen() {
   const { id, prophet, at } = useLocalSearchParams<{ id?: string; prophet?: string; at?: string }>();
+  useSceneRecitation();
   useOnChange([id], () => { if (id) noteSceneOpened(id); });
   const told = toldPage(prophet);
   if (told) return <ProphetScenes key={told.prophet.slug} {...told} start={Number(at) || 0} />;
