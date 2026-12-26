@@ -9,15 +9,18 @@ import { DARK_SEA_KEY, darkSeaTitle } from '../../shared/quran/scenes/darkSea';
 
 test.beforeAll(async () => { await openContent(); });
 
-// Owner 2026-12-15: the mushaf card names where the reader stopped; «الفهرس» under its picture (owner, 2026-12-24)
-// opens the index over the tab, and a surah picked there opens in the mushaf.
+// Owner 2026-12-15: the mushaf card names where the reader stopped. It has no buttons of its own (owner, 2026-12-26): a tap
+// opens the mushaf there, and the mushaf's «الفهرس» goes to any surah.
 test.describe('the mushaf card', () => {
   test.use({ seed: { 'reading-fasila': { quran: { key: '3:7', page: 50 } } } });
-  test('says where the reader stopped, and its index opens a surah', async ({ page }) => {
+  test('says where the reader stopped, opens the mushaf there, and the index is in the mushaf', async ({ page }) => {
     await open(page, '/quran');
     const card = page.getByRole('link', { name: 'المصحف', exact: true });
     for (const text of [S(3), 'الآية ٧ · الجزء ٣ · ص ٥٠']) await expect(card.getByText(text, { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'فهرس المصحف' }).click();
+    await card.click();
+    await expect.poll(() => readerPage(page)).toBe(50);
+    await page.mouse.click(page.viewportSize()!.width / 2, page.viewportSize()!.height / 2);
+    await page.getByRole('button', { name: 'فهرس السور والبحث' }).click();
     await page.getByText(S(18), { exact: true }).first().click();
     await expect.poll(() => readerPage(page)).toBe(293);
   });

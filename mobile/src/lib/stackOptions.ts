@@ -3,7 +3,7 @@ import { usePalette } from './theme';
 import { useColumnSide } from '@/ui/column';
 
 const BACK_ARROW_ONLY = new Set(['atlas']);
-const EDGE_TO_EDGE = new Set(['read', 'mushaf', 'atlas', 'scene']);
+const EDGE_TO_EDGE = new Set(['read', 'mushaf', 'atlas', 'scene', 'watch']);
 
 export function useStackOptions(column?: number) {
   const palette = usePalette();

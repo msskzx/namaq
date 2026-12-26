@@ -15,6 +15,7 @@ import Button, { BUTTON_SIDE } from '@/ui/Button';
 import OpenButton from '@/ui/OpenButton';
 import PrevNext from '@/ui/PrevNext';
 import { CardWithRow } from '@/ui/Card';
+import { CutWindow } from '@/ui/FadeCut';
 import Empty from '@/ui/Empty';
 import LoadingDots from '@/ui/LoadingDots';
 import { usePalette, type Palette } from '@/lib/theme';
@@ -81,11 +82,16 @@ function KitabIndex({ book, kitab }: { book: SahihIndex; kitab: SahihKitab }) {
   );
 }
 
+const SAID_LINES = 6;
+const SAID_LINE = 32;
+
 function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at: number }) {
   const { palette, onScroll, atHead } = usePicturePage(book.slug);
   const bottom = useTabBarSpace();
   const section = useSahihSection(book.slug, kitab.n, at);
   const [whole, setWhole] = useState(false);
+  const [tall, setTall] = useState(0);
+  const cut = tall > SAID_LINES * SAID_LINE + 1;
   const bab = kitab.babs[at];
   const said = section?.said ?? '';
   const hadith = section?.hadith ?? [];
@@ -109,10 +115,12 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
         {book.headingsBy === 'nawawi' && bab.title !== '' && <View style={{ flexDirection: 'row' }}><Chip label="تبويب النووي" on={false} small role="text" palette={palette} /></View>}
         {!section ? <LoadingDots /> : <>
           {said !== '' && (
-            <CardWithRow palette={palette} gap={6} {...(said.length > 260 ? { onPress: () => setWhole(was => !was), accessibilityState: { expanded: whole }, accessibilityLabel: `${saidBy}، ${whole ? 'اطوِها' : 'افتحها كاملة'}` } : {})}
-              lead={said.length > 260 && !whole ? <OpenButton label={`${saidBy} كاملة`} onPress={() => setWhole(true)} /> : undefined}>
+            <CardWithRow uncapped={whole ? 'opened' : 'short'} palette={palette} gap={6} {...(cut ? { onPress: () => setWhole(was => !was), accessibilityState: { expanded: whole }, accessibilityLabel: `${saidBy}، ${whole ? 'اطوِها' : 'افتحها كاملة'}` } : {})}
+              lead={cut && !whole ? <OpenButton label={`${saidBy} كاملة`} onPress={() => setWhole(true)} /> : undefined}>
               <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{saidBy}</Text>
-              <Text numberOfLines={whole ? undefined : 6} style={{ color: palette.muted, fontSize: 17, lineHeight: 32, textAlign: 'right' }}>{said}</Text>
+              <CutWindow most={whole ? tall : SAID_LINES * SAID_LINE} fade={SAID_LINE} palette={palette} onTall={setTall}>
+                <Text style={{ color: palette.muted, fontSize: 17, lineHeight: SAID_LINE, textAlign: 'right' }}>{said}</Text>
+              </CutWindow>
             </CardWithRow>
           )}
           <Parted line={said !== ''}><Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: 4 }}>{hadith.length > 1 ? 'أحاديث الباب' : hadith.length ? 'حديث الباب' : 'لم يسند في هذا الباب حديثًا'}</Text></Parted>

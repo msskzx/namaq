@@ -10,7 +10,7 @@ flowchart RL
   in1(["مدونتي"]) --> me
   in2(["حديث الأربعين"]) --> me
   me -- "…" --> out0["الحديث"]
-  me -.-> sheet0{{"VideoSheet"}}
+  me -- "…" --> out1["مشاهدة الحديث"]
 ```
 
 ## Ways in
@@ -23,9 +23,11 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `HadithUnitScreen` | (back) | [الحديث](hadith.md) | [screens/hadithUnit.tsx:68](../../mobile/src/screens/hadithUnit.tsx#L68) |
-|  | (open) | [رواية الصحيح](hadith-unit.md) | [screens/hadithUnit.tsx:76](../../mobile/src/screens/hadithUnit.tsx#L76) |
+| `HadithUnitScreen` | (back) | [الحديث](hadith.md) | [screens/hadithUnit.tsx:67](../../mobile/src/screens/hadithUnit.tsx#L67) |
+|  | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithUnit.tsx:72](../../mobile/src/screens/hadithUnit.tsx#L72) |
+|  | (open) | [رواية الصحيح](hadith-unit.md) | [screens/hadithUnit.tsx:75](../../mobile/src/screens/hadithUnit.tsx#L75) |
+|  | (onWatch) | [مشاهدة الحديث](watch.md) | [screens/hadithUnit.tsx:92](../../mobile/src/screens/hadithUnit.tsx#L92) |
 
 ## Sheets
 
-- `VideoSheet`
+None of its own.
