@@ -66,6 +66,8 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `fatiha` | al-Fatihah, whole | gouache, for the app only |
 | `ikhlas` | al-Ikhlas, with tafsir and hadith | leather and ribbons |
 
+`subh` (Surah al-Falaq, broad brush dabs) is a scene of the app only and has no video.
+
 ## How a video is made
 
 - `styles/` has one file per drawing style. A style knows nothing of any story.
@@ -91,6 +93,8 @@ A frame gets two clocks. `grown` is how far the page's picture has come, which t
 `overPages` (`shared/scenes/live/shots.ts`) spreads one picture over several pages. `grown` then goes on from page to page, and `since` says how far one thing has come since its page began. Dragging to the next page moves the same picture on, without a fade.
 
 `./scene.sh waqiah 3` prepares the app's files, with page 3 as the cover. It puts the layers of each page on one sheet, without their empty edges, and writes three files to `mobile/assets/scenes/`: the cover, the sound and a pack with all the sheets. An Expo update holds at most 1,000 files, so a scene never adds more (the app passed that number on 2026-12-24). It writes the place of every sheet in the pack and of every layer on its sheet to `mobile/src/components/scenes/drawn/`, and the pages, their sound times, their veil colours and the word meanings to `shared/scenes/drawn/<story>.json`. Never edit those by hand. After a change in `text.js` alone, `node film.mjs qaf pages /tmp/qaf.json && node pages.mjs qaf /tmp/qaf.json` writes only that JSON. It keeps a sound file that is already there, and the page times that go with it; delete the file to make both again. A new scene is then added to `DRAWN_SCENES` in `shared/scenes/drawn/index.ts`, `LIVE_SHOTS` in `shared/scenes/live/index.ts` and `DRAWN_ASSETS` in `mobile/src/components/scenes/drawn/index.ts`. Its id goes at the end of the list in `shared/scenes/added.ts`, which puts it at the top of the scenes page. The app draws the words itself, from its own mushaf and its own copy of the book. A hadith scene reads its words from the app's copy of the Sahih, and its last page names the hadith's number. `salman` reads his entry in the Siyar, from the printed pages in `texts.mjs`, starting at the word `first`, and its `text.js` is cut from the same copy.
+
+A scene of a whole surah mixes ayat, hadith and scholars' words, so it has no `text.js`. Its pages are written by hand in `shared/scenes/drawn/<story>.json`, in the shape of `shared/scenes/drawn/surah.ts`. `CHROMIUM=… node surah.mjs subh 1` then writes its three files, the places of its layers, and each page's sound times and veil colour.
 
 A manhwa scene is a strip of still panels (owner, 2026-12-24), so that the owner can compare it with the scenes that move. A shot with `below` lies under the one before it. The app pulls the two up together through the black between them, where other scenes fade. In `salman` only the fire and the door move.
 
@@ -134,6 +138,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - `mahd` shows only the ship for al-Zukhruf 12, since no animals are drawn.
 - `duha` takes the meaning of «ضَآلّٗا» from al-Raghib, who explains this very ayah, because Ibn Qutaybah has no entry for it. Its last page names both books.
 - `fatiha` keeps its land, mountains and road at one place and size on every page (owner, 2026-12-26), and long words go on to another page. The road appears at «ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ» and passes out of sight with no light at its end, because al-Sa'di says that it leads to Allah and to His Paradise, and neither is drawn. The valley is green, so that nobody takes it for the land of the Last Day behind «مَٰلِكِ يَوۡمِ ٱلدِّينِ».
+- `subh` keeps one mountain pass at one size on every page, and only its light changes. Its first word is «الصبح», as Ibn Qutaybah explains «الفلق». Nothing is drawn for the knots or the envier: those pages stay in the dark of the night. The moon stands only over the hadith that names it.
 - No people, no animals, no picture of the unseen, and the Prophet ﷺ is never drawn.
 - Each video has its own drawing style.
 - Text stays between y 230 and y 1490 and left of x 888, clear of the social apps' buttons.

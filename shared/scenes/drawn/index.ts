@@ -48,6 +48,7 @@ import jiwar from './jiwar.json';
 import sargh from './sargh.json';
 import haya from './haya.json';
 import tasbih from './tasbih.json';
+import subh from './subh.json';
 import { surahKeys, type SurahScene } from './surah';
 
 export type DrawnMeaning = { ayah: number; word: number; phrase: string; meaning: string };
@@ -65,7 +66,7 @@ const SAHIH = { bukhari: { book: 'صحيح البخاري', author: 'البخا�
 export const AYAT_SCENES: AyatScene[] = [habbah, rabwah, falaq, fulk, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat];
 export const HADITH_SCENES = [dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh, citron, ship, ghayth, river, sabeel, jiwar, sargh, haya, tasbih] as HadithScene[];
 export const BOOK_SCENES = [...HADITH_SCENES, salman as SiyarScene];
-export const SURAH_SCENES = [fatiha, ikhlas] as SurahScene[];
+export const SURAH_SCENES = [fatiha, ikhlas, subh] as SurahScene[];
 export const DRAWN_SCENES: DrawnScene[] = [...SURAH_SCENES, ...BOOK_SCENES, ...AYAT_SCENES];
 export const ofBook = (scene: DrawnScene): scene is BookScene => 'book' in scene;
 export const ofSurah = (scene: DrawnScene): scene is SurahScene => 'kind' in scene;

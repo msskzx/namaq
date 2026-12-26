@@ -44,6 +44,7 @@ export const STYLES = {
   haya: 'manhwa',
   tasbih: 'manhwa',
   ikhlas: 'leather',
+  subh: 'dabs',
 };
 
 export const LIVE = {
