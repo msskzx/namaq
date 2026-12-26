@@ -1,10 +1,10 @@
 import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
 import { View } from 'react-native';
 import { useIsFocused } from 'expo-router';
-import { useDerivedValue, useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useDerivedValue, useFrameCallback, useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { reportError } from '@shared/errors';
 import { useAppActive } from '@/lib/hooks/useAppActive';
-import { useFrames } from '@/lib/hooks/useFrames';
+import { useFramesRunning } from '@/lib/hooks/useFramesRunning';
 import { SEA_SKSL } from './seaShader';
 import { CLOUD_START, SEA_COLOURS, cloudSpeed, shotAt } from './seaShots';
 
@@ -24,7 +24,7 @@ export default function SeaSkia({ look, recited, width: W, height: H, still = fa
   const clock = useSharedValue(3);
   const drift = useSharedValue(CLOUD_START);
   const last = useSharedValue(0);
-  useFrames(now => {
+  const frames = useFrameCallback(now => {
     'worklet';
     const before = last.get();
     if (before && now.timestamp - before < frame * 1000) return;
@@ -35,7 +35,8 @@ export default function SeaSkia({ look, recited, width: W, height: H, still = fa
     const step = Math.min(0.1, (now.timestamp - before) / 1000);
     clock.set(clock.get() + step);
     drift.set(drift.get() + cloudSpeed(shot.wind) * step);
-  }, !still && !reduced && focused && active);
+  }, false);
+  useFramesRunning(frames, !still && !reduced && focused && active);
   const uniforms = useDerivedValue(() => ({ res: [W, H], time: clock.get(), drift: drift.get(), detail, ...shotAt(look.get(), recited?.get() ?? 0), ...SEA_COLOURS }));
   if (!SEA) return null;
   return (

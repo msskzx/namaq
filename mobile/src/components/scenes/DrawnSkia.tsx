@@ -1,13 +1,13 @@
 import { useCallback, useState } from 'react';
 import { Canvas, ClipOp, createPicture, Picture, Skia, type SkImage } from '@shopify/react-native-skia';
 import { useIsFocused } from 'expo-router';
-import { useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useDerivedValue, useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { calm, grow, shown } from '@shared/scenes/live/growth';
 import type { Pack } from '@shared/pack';
 import type { Shot } from '@shared/scenes/live';
 import { HEIGHT, lerp, WIDTH } from '@shared/scenes/live/pen';
 import { useAppActive } from '@/lib/hooks/useAppActive';
-import { useFrames } from '@/lib/hooks/useFrames';
+import { useFramesRunning } from '@/lib/hooks/useFramesRunning';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useSceneSheet } from '@/lib/hooks/useSceneSheet';
 import { drawnPen, grainOver, overWhole } from './drawnPen';
@@ -41,7 +41,7 @@ export default function DrawnSkia({ assets, shots, at, page, width, height, brus
   const ready = [...(grainy ? [PAPER] : []), ...shots[page].sheets].every(name => sheets[name]);
   useOnChange([ready], () => { if (ready) onDrawn(); });
   const lengths = shots.map(shot => shot.length);
-  useFrames(now => {
+  const frames = useFrameCallback(now => {
     'worklet';
     const before = last.get();
     if (before && now.timestamp - before < FRAME - SLACK) return;
@@ -51,7 +51,8 @@ export default function DrawnSkia({ assets, shots, at, page, width, height, brus
     clock.set(clock.get() + step);
     wind.set(calm(wind.get(), step));
     grown.set(grown.get().map((each, i) => grow(each, lengths[i], i ? at.get() - i + 1 : 1, step, held.get())));
-  }, focused && active && !still);
+  }, false);
+  useFramesRunning(frames, focused && active && !still);
   const picture = useDerivedValue(() => createPicture(canvas => {
     'worklet';
     const paper = sheets[PAPER];
