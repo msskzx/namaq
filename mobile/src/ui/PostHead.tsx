@@ -14,7 +14,7 @@ import { ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
 export const HEAD_CIRCLE = 36;
 const ART_SHAPE = 0.24;
 const ART_WIDEST = 640;
-const DOOR = { shape: 0.314, words: 0.52, name: 0.073, largest: 32 };
+export const DOOR = { shape: 0.314, words: 0.52, name: 0.073, largest: 32 };
 const GROUND_SHARE = 0.22;
 const WORDS_SHARE = 0.45;
 export const BESIDE_FROM = 360;
@@ -79,7 +79,7 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   );
   if (pictures && over) return <OverPicture open={open}>{color => words(color, color, true)}</OverPicture>;
   const head = pictures && art ? (
-    <View style={{ marginHorizontal: -PAGE_GUTTER, marginBottom: UNDER_PICTURE }}>
+    <View style={{ marginHorizontal: -PAGE_GUTTER, marginBottom: door ? 0 : UNDER_PICTURE }}>
       <View style={{ minHeight: banner, justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground }}>
         <HeadPicture art={art} width={drawn} room={width} />
         {join ? <PictureBlend tone={palette.card} /> : null}

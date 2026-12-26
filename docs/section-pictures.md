@@ -143,7 +143,7 @@ The title takes at most 45% of the width, so it never reaches the drawing. A lon
 | chain | a golden chain (owner, 2026-12-24), so that it stands out from the blue. It is no grade, unlike the gold in the table above |
 | mustalah | scales that weigh a sound link against a broken one |
 | person | a bright star among others |
-| life | one road from morning to night |
+| life | two lines of footprints that meet and go on together toward the sun |
 | nasab | a tree |
 | ties | two ropes looped through each other |
 | battles | a camp, a black banner and a white one, as in Jami al-Tirmidhi 1681 (his raya was black and his liwa white) |

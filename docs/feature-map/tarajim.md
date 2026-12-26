@@ -7,12 +7,12 @@ flowchart RL
   me["التراجم"]
   style me stroke-width:3px
   me -- "…" --> out0["الترجمة"]
-  me -- "النسب" --> out1["النسب"]
-  me -- "شبكة الصلات" --> out2["شبكة الصلات"]
-  me -- "حياتهم معًا" --> out3["حياتهم معًا"]
-  me -- "قصص السيرة" --> out4["قصص السيرة"]
-  me -- "الغزوات والمعارك" --> out5["الغزوات والمعارك"]
-  me -- "كل التراجم" --> out6["كل التراجم"]
+  me -- "قصص السيرة" --> out1["قصص السيرة"]
+  me -- "الغزوات والمعارك" --> out2["الغزوات والمعارك"]
+  me -- "كل التراجم" --> out3["كل التراجم"]
+  me -- "النسب" --> out4["النسب"]
+  me -- "شبكة الصلات" --> out5["شبكة الصلات"]
+  me -- "حياتهم معًا" --> out6["حياتهم معًا"]
 ```
 
 ## Ways in
@@ -32,15 +32,15 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:35](../../mobile/src/components/tarajim/PersonCards.tsx#L35) |
-| `ProphetCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:53](../../mobile/src/components/tarajim/PersonCards.tsx#L53) |
-| `TOGETHER` | النسب | [النسب](nasab.md) | [screens/tarajim.tsx:27](../../mobile/src/screens/tarajim.tsx#L27) |
-|  | شبكة الصلات | [شبكة الصلات](between.md) | [screens/tarajim.tsx:28](../../mobile/src/screens/tarajim.tsx#L28) |
-|  | حياتهم معًا | [حياتهم معًا](life.md) | [screens/tarajim.tsx:29](../../mobile/src/screens/tarajim.tsx#L29) |
-| `TarajimScreen` | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:63](../../mobile/src/screens/tarajim.tsx#L63) |
-|  | الغزوات والمعارك | [الغزوات والمعارك](atlas.md) | [screens/tarajim.tsx:64](../../mobile/src/screens/tarajim.tsx#L64) |
-|  | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:68](../../mobile/src/screens/tarajim.tsx#L68) |
-|  | (way) | [كل التراجم](people.md) | [screens/tarajim.tsx:69](../../mobile/src/screens/tarajim.tsx#L69) |
+| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:37](../../mobile/src/components/tarajim/PersonCards.tsx#L37) |
+| `ProphetCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:54](../../mobile/src/components/tarajim/PersonCards.tsx#L54) |
+| `FIRST` | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:28](../../mobile/src/screens/tarajim.tsx#L28) |
+|  | الغزوات والمعارك | [الغزوات والمعارك](atlas.md) | [screens/tarajim.tsx:29](../../mobile/src/screens/tarajim.tsx#L29) |
+| `PEOPLE` | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:32](../../mobile/src/screens/tarajim.tsx#L32) |
+|  | (way) | [كل التراجم](people.md) | [screens/tarajim.tsx:33](../../mobile/src/screens/tarajim.tsx#L33) |
+| `TOGETHER` | النسب | [النسب](nasab.md) | [screens/tarajim.tsx:36](../../mobile/src/screens/tarajim.tsx#L36) |
+|  | شبكة الصلات | [شبكة الصلات](between.md) | [screens/tarajim.tsx:37](../../mobile/src/screens/tarajim.tsx#L37) |
+|  | حياتهم معًا | [حياتهم معًا](life.md) | [screens/tarajim.tsx:38](../../mobile/src/screens/tarajim.tsx#L38) |
 
 ## Sheets
 

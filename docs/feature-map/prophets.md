@@ -27,8 +27,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `ProphetsScreen` | (way) | [قصص السيرة](stories.md) | [screens/prophets.tsx:37](../../mobile/src/screens/prophets.tsx#L37) |
-|  | (way) | [قصة النبي](prophets-slug.md) | [screens/prophets.tsx:38](../../mobile/src/screens/prophets.tsx#L38) |
+| `ProphetsScreen` | (way) | [قصص السيرة](stories.md) | [screens/prophets.tsx:35](../../mobile/src/screens/prophets.tsx#L35) |
+|  | (way) | [قصة النبي](prophets-slug.md) | [screens/prophets.tsx:37](../../mobile/src/screens/prophets.tsx#L37) |
 
 ## Sheets
 

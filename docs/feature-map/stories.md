@@ -32,10 +32,10 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `ChapterCard` | (way) | [القصة](story.md) | [components/stories/ChapterCard.tsx:12](../../mobile/src/components/stories/ChapterCard.tsx#L12) |
-|  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/stories/ChapterCard.tsx:12](../../mobile/src/components/stories/ChapterCard.tsx#L12) |
-| `StoryRow` | (onPress) | [القصة](story.md) | [screens/stories.tsx:34](../../mobile/src/screens/stories.tsx#L34) |
-| `BattleLink` | صفحة الغزوة | [الغزوة](battle.md) | [screens/stories.tsx:43](../../mobile/src/screens/stories.tsx#L43) |
+| `ChapterDoor` | (way) | [القصة](story.md) | [components/stories/ChapterDoor.tsx:12](../../mobile/src/components/stories/ChapterDoor.tsx#L12) |
+|  | (way) | [باب من قصص السيرة](story-chapter.md) | [components/stories/ChapterDoor.tsx:12](../../mobile/src/components/stories/ChapterDoor.tsx#L12) |
+| `StoryRow` | (onPress) | [القصة](story.md) | [screens/stories.tsx:32](../../mobile/src/screens/stories.tsx#L32) |
+| `BattleLink` | صفحة الغزوة | [الغزوة](battle.md) | [screens/stories.tsx:41](../../mobile/src/screens/stories.tsx#L41) |
 
 ## Sheets
 
