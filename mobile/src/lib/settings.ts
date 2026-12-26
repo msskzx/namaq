@@ -32,6 +32,8 @@ function setting<T>(key: string, fallback: T, valid: (value: unknown) => value i
 export type { HintId };
 export const hintsSeen = setting<HintId[]>(HINTS_SEEN, [], (value): value is HintId[] => Array.isArray(value) && value.every(item => HINT_IDS.includes(item)));
 
+export const restOfAyahShown = setting('rest-of-ayah-shown', false, isBoolean);
+
 export const mushafSpread = setting('mushaf-spread', true, isBoolean);
 
 export type MushafLook = 'printed' | 'calm';

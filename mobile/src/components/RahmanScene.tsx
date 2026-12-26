@@ -14,6 +14,8 @@ import { MUSHAF_BOOK, type QuizSource } from '@shared/quiz/sources';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
 import SceneWay from './scenes/SceneWay';
+import { linkedAyat, ListenButton, ToolsButton } from './scenes/SceneAyah';
+import { useSceneListen } from '@/lib/hooks/useSceneListen';
 import { rahmanBlockLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
 import { sourcesOf } from '@/ui/SourceLine';
@@ -154,6 +156,9 @@ export default function RahmanScene() {
     shareCard({ content: () => null, paged: () => ({ head: null, blocks: [], pictures, ratio: PAGE_H / PAGE_W }) });
   };
   const leave = useSceneLeave(!!pages);
+  const links = here ? here.blocks.flatMap(i => rahmanBlockLinks(SECTIONS()[here.section].blocks[i])) : [];
+  const keys = linkedAyat(links);
+  const recited = useSceneListen(keys);
   return (
     <ForcePalette value={RAHMAN_PAPER}>
       <View testID={pages?.some(page => page.fit < 1) ? 'rahman-shrunk' : 'rahman-fits'} style={{ flex: 1, backgroundColor: RAHMAN_PAPER.paper }}>
@@ -187,9 +192,11 @@ export default function RahmanScene() {
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />
             <View style={{ flex: 1 }} />
-            {here ? <SceneWay links={here.blocks.flatMap(i => rahmanBlockLinks(SECTIONS()[here.section].blocks[i]))} /> : null}
+            <ListenButton listen={recited} />
+            <SceneWay links={links} />
             <IconButton name="الفهرس" Icon={List} label={`فهرس مشهد ${RAHMAN_NAME}`} onPress={() => setContents(true)} disabled={!pages} />
             <IconButton name="شارك" Icon={Send} label="شارك هذه الصفحات" onPress={share} disabled={!pages} />
+            <ToolsButton keys={keys} />
           </View>
         ) : null}
         {pages ? <Contents open={contents} onClose={() => setContents(false)} pages={pages} at={at}

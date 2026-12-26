@@ -326,7 +326,7 @@
  },
  {
   "file": "mobile/src/components/CaliphScene.tsx",
-  "line": 99,
+  "line": 102,
   "owner": "CaliphScene",
   "key": "leave",
   "label": null,
@@ -361,7 +361,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 219,
+  "line": 218,
   "owner": "DarkSea",
   "key": "leave",
   "label": null,
@@ -374,7 +374,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 144,
+  "line": 149,
   "owner": "DrawnScene",
   "key": "leave",
   "label": null,
@@ -3262,7 +3262,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 156,
+  "line": 158,
   "owner": "RahmanScene",
   "key": "leave",
   "label": null,
@@ -3975,7 +3975,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 294,
+  "line": 295,
   "owner": "UmarScene",
   "key": "leave",
   "label": null,
@@ -4281,7 +4281,7 @@
  },
  {
   "file": "mobile/src/components/prophets/ProphetScenes.tsx",
-  "line": 75,
+  "line": 76,
   "owner": "ProphetScenes",
   "key": "onPress",
   "label": "إغلاق",
@@ -4397,7 +4397,7 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 20,
+  "line": 18,
   "owner": "SceneWay",
   "key": "hadith",
   "label": null,
@@ -4410,7 +4410,7 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 20,
+  "line": 18,
   "owner": "SceneWay",
   "key": "hadith",
   "label": null,
@@ -4423,20 +4423,7 @@
  },
  {
   "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 24,
-  "owner": "SceneWay",
-  "key": "onPress",
-  "label": "افتح صفحة ‹› ‹›",
-  "how": "inTab",
-  "route": "/ayah",
-  "opens": "صفحة الآية",
-  "on": [
-   "المشهد"
-  ]
- },
- {
-  "file": "mobile/src/components/scenes/SceneWay.tsx",
-  "line": 26,
+  "line": 22,
   "owner": "SceneWay",
   "key": "onPress",
   "label": "افتح صفحة ‹›",

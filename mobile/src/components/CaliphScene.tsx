@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Image, useWindowDimensions, View } from 'react-native';
+import { Image, View } from 'react-native';
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -11,7 +11,10 @@ import Card, { useInsideCard } from '@/ui/Card';
 import { StandardButton } from '@/ui/IconButton';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
+import { useSceneSize } from './scenes/SceneFrame';
 import SceneWay from './scenes/SceneWay';
+import { linkedAyat, ListenButton, ToolsButton } from './scenes/SceneAyah';
+import { useSceneListen } from '@/lib/hooks/useSceneListen';
 import { caliphPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
 import TapRow from '@/ui/TapRow';
@@ -70,7 +73,7 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
   const reading = useScreenReader();
   const quick = !filming && (reduced || reading);
   const insets = useSafeAreaInsets();
-  const { width, height: screen } = useWindowDimensions();
+  const { width, height: screen } = useSceneSize();
   const [height, setHeight] = useState(screen);
   const ref = useAnimatedRef<Animated.ScrollView>();
   const scroll = useScrollOffset(ref);
@@ -97,6 +100,9 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
   const at = times.sheets.findLastIndex(sheet => step >= sheet.start - 1);
   const { ground } = CALIPH_ART[caliph.key];
   const leave = useSceneLeave();
+  const links = at < 0 ? [] : caliphPageLinks(caliph.pages[at]);
+  const keys = linkedAyat(links);
+  const recited = useSceneListen(keys);
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: ground }} accessibilityLabel={at < 0 ? caliph.name : `${caliph.name}: ${caliph.pages[at].title.replace('\n', ' ')}`}
@@ -112,7 +118,9 @@ export default function CaliphScene({ caliph }: { caliph: Caliph }) {
           <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center' }}>
             <StandardButton kind="back" label="رجوع" tone="ink" onPress={leave} />
             <View style={{ flex: 1 }} />
-            {at < 0 ? null : <SceneWay links={caliphPageLinks(caliph.pages[at])} />}
+            <ListenButton listen={recited} />
+            <SceneWay links={links} />
+            <ToolsButton keys={keys} />
           </View>
         )}
       </View>
