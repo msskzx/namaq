@@ -511,7 +511,7 @@ test.describe('a long story compare', () => {
 test('a prophet found by an ayah of his story opens as scenes with the book\'s words, as text, and at his places in the mushaf', async ({ page }) => {
   await open(page, '/prophets');
   await page.getByLabel('ابحث في قصص الأنبياء').fill('اركبوا فيها');
-  await page.getByRole('link', { name: /^نوح عليه السلام/ }).click();
+  await page.getByRole('link', { name: 'قصة نوح عليه السلام', exact: true }).click();
   await page.getByRole('link', { name: /ٱرۡكَبُواْ فِيهَا/ }).click();
   await expect(page).toHaveURL(/\/scene\?prophet=nuh&at=5/);
   await page.getByRole('button', { name: 'شرح ابن كثير' }).click();

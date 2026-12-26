@@ -13,7 +13,7 @@ flowchart RL
   me -- "…" --> out4["مشاهدة الحديث"]
   me -- "افتح ‹› ‹›" --> out5["حديث الأربعين"]
   me -- "…" --> out6["صفحة الآية"]
-  me -- "قصة ‹›" --> out7["قصة النبي"]
+  me -- "…" --> out7["قصة النبي"]
   me -- "…" --> out8["الحديث"]
   me -.-> sheet0{{"VideoSheet"}}
 ```
@@ -57,7 +57,7 @@ flowchart RL
 |  | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [screens/hadithSahih.tsx:94](../../mobile/src/screens/hadithSahih.tsx#L94) |
 |  | افتح ‹› ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:96](../../mobile/src/screens/hadithSahih.tsx#L96) |
 | `StoryOfHadith` | ‹› · ‹› | [صفحة الآية](ayah.md) | [screens/hadithSahih.tsx:123](../../mobile/src/screens/hadithSahih.tsx#L123) |
-|  | قصة ‹› | [قصة النبي](prophets-slug.md) | [screens/hadithSahih.tsx:128](../../mobile/src/screens/hadithSahih.tsx#L128) |
+|  | (onPress) | [قصة النبي](prophets-slug.md) | [screens/hadithSahih.tsx:128](../../mobile/src/screens/hadithSahih.tsx#L128) |
 | `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:163](../../mobile/src/screens/hadithSahih.tsx#L163) |
 
 ## Sheets

@@ -9,7 +9,7 @@ flowchart RL
   in0(["المشهد"]) --> me
   in1(["الرئيسية"]) --> me
   in2(["مدونتي"]) --> me
-  me -- "شاهد قصة ‹›" --> out0["المشهد"]
+  me -- "شاهد ‹›" --> out0["المشهد"]
   me -- "افتح الحديث كاملًا: ‹›" --> out1["حديث الصحيح"]
 ```
 
@@ -24,7 +24,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `StoryCard` | شاهد قصة ‹› | [المشهد](scene.md) | [components/prophets/StoryCard.tsx:49](../../mobile/src/components/prophets/StoryCard.tsx#L49) |
+| `StoryCard` | شاهد ‹› | [المشهد](scene.md) | [components/prophets/StoryCard.tsx:50](../../mobile/src/components/prophets/StoryCard.tsx#L50) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:117](../../mobile/src/components/scenes/RahmanPage.tsx#L117) |
 | `SceneCard` | (onPress) | [المشهد](scene.md) | [components/scenes/SceneCard.tsx:38](../../mobile/src/components/scenes/SceneCard.tsx#L38) |
 

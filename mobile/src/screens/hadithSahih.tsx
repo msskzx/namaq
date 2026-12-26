@@ -18,7 +18,7 @@ import { reportSource, StoryLinkRow, witnessSources } from '@/components/stories
 import { rangeName, reportHadith } from '@shared/stories/story';
 import { placeOf, type SahihHadith, type SahihIndex } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
-import { PROPHETS, pageName } from '@shared/quran/prophets';
+import { PROPHETS, storyName } from '@shared/quran/prophets';
 import { toldInHadith } from '@shared/quran/prophets/told';
 import Parted from '@/ui/Parted';
 import PageHead from '@/ui/PageHead';
@@ -125,7 +125,7 @@ function StoryOfHadith({ book, n, palette }: { book: string; n: number; palette:
           </CardWithRow>
         );
       })}
-      {prophets.length ? <Row>{prophets.map(prophet => <Button key={prophet.slug} Icon={ChevronLeft} label={`قصة ${pageName(prophet)}`} onPress={() => openProphetStory(prophet.slug)} />)}</Row> : null}
+      {prophets.length ? <Row>{prophets.map(prophet => <Button key={prophet.slug} Icon={ChevronLeft} label={storyName(prophet)} onPress={() => openProphetStory(prophet.slug)} />)}</Row> : null}
     </Parted>
   );
 }
