@@ -1,6 +1,7 @@
 import { useCallback, useState, type ComponentType } from 'react';
 import { View, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { noteTouch } from '@/lib/touches';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -49,7 +50,7 @@ export default function RootLayout() {
   const onReady = useCallback(() => setReady(true), []);
   const onGone = useCallback(() => setLoading(false), []);
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.paper }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.paper }} onTouchStart={noteTouch}>
       <SafeAreaProvider>
         <View style={{ flex: 1, backgroundColor: palette.paper }}>
           {App && <App onReady={onReady} />}
