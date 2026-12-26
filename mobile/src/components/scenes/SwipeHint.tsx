@@ -16,7 +16,7 @@ export function useSwiped(scroll: SharedValue<number>) {
 }
 
 export default function SwipeHint({ swiped, hidden = false }: { swiped: boolean; hidden?: boolean }) {
-  const hint = useMoveHint({ returns: true });
+  const hint = useMoveHint();
   const listening = useListening();
   useOnChange([swiped, hidden], () => {
     hint.drop();

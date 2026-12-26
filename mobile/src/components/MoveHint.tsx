@@ -14,7 +14,7 @@ export function useHintShown({ now }: MoveHintState, hidden: boolean) {
   const [seen] = hintsSeen.use();
   const focused = useIsFocused();
   const welcomed = useSyncExternalStore(interestsAsked.subscribe, interestsAsked.read, interestsAsked.server);
-  return !hidden && focused && welcomed && now && !seen.includes(now.id) ? now : null;
+  return !hidden && focused && welcomed && now && (now.played || !seen.includes(now.id)) ? now : null;
 }
 
 function Shown({ hint, at }: { hint: MoveHintState; at: NonNullable<MoveHintState['now']> }) {

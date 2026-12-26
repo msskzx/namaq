@@ -6,7 +6,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import type { Move } from '@/lib/moveHints';
 import { dark, SHADE } from '@/lib/theme';
-import { BEATS, chevronAt, DRAG, handAt, STILL } from './gestureMoves';
+import { BEATS, chevronAt, DRAG, handAt, RISE, STILL } from './gestureMoves';
 import { HIDE, SHOW } from './motion';
 import { Text } from './Text';
 
@@ -22,6 +22,8 @@ const CHEVRON_STEP = 20;
 const PILL = 50;
 const LOW = 0.7;
 const EDGE = 110;
+const NEAR_EDGE = 30;
+const HIGH = 0.3;
 const ABOVE_HAND = 60;
 
 const RingPath = Animated.createAnimatedComponent(Circle);
@@ -75,8 +77,9 @@ export default function GestureHint({ move, label, spoken, at, beat }: { move: M
     if (!still) beat.set(withRepeat(withTiming(1, { duration: BEATS[move], easing: Easing.linear }), -1));
   });
   useOnLeave(() => cancelAnimation(beat));
-  const x = Math.max(EDGE, Math.min(size.width - EDGE, at?.x ?? size.width / 2));
-  const y = Math.min(size.height - PALM - PILL - EDGE, at?.y ?? size.height * LOW);
+  const edge = move === 'tap' ? NEAR_EDGE : EDGE;
+  const x = Math.max(edge, Math.min(size.width - edge, at?.x ?? size.width / 2));
+  const y = Math.min(size.height - PALM - PILL - EDGE, at?.y ?? size.height * (move === 'down' ? HIGH : LOW));
   return (
     <Animated.View entering={FadeIn.duration(SHOW.duration)} exiting={FadeOut.duration(HIDE.duration)} style={[StyleSheet.absoluteFill, { pointerEvents: 'none', direction: 'ltr' }]}
       onLayout={event => { const { width, height } = event.nativeEvent.layout; setSize({ width, height }); }}>
@@ -84,10 +87,10 @@ export default function GestureHint({ move, label, spoken, at, beat }: { move: M
       {size.height > 0 && <>
         <View style={{ position: 'absolute', left: x, top: y }}>
           {move === 'words' && <Band beat={beat} />}
-          {move === 'up' && <View style={{ position: 'absolute', left: 0, top: -150 - ABOVE_HAND }}>{CHEVRONS.map(index => <Chevron key={index} index={index} beat={beat} still={still} />)}</View>}
+          {(move === 'up' || move === 'down') && <View style={{ position: 'absolute', left: 0, top: move === 'up' ? -RISE - ABOVE_HAND : RISE + PALM + ABOVE_HAND, transform: [{ rotate: move === 'up' ? '0deg' : '180deg' }] }}>{CHEVRONS.map(index => <Chevron key={index} index={index} beat={beat} still={still} />)}</View>}
           <Hand move={move} beat={beat} />
         </View>
-        <View style={{ position: 'absolute', left: 0, right: 0, top: y + PALM, alignItems: 'center' }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: y + PALM + (move === 'down' ? RISE + 2 * ABOVE_HAND : 0), alignItems: 'center' }}>
           <View accessible accessibilityLabel={spoken} style={{ minHeight: PILL, justifyContent: 'center', paddingHorizontal: 22, borderRadius: PILL / 2, borderWidth: 1, borderColor: dark.rule, backgroundColor: dark.paperDeep }}>
             <Text style={{ color: dark.ink, fontSize: 20, fontWeight: '600', textAlign: 'center' }}>{label}</Text>
           </View>

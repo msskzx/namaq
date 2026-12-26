@@ -15,9 +15,9 @@ vi.mock('../settings', () => {
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-function mount(returns: boolean) {
+function mount() {
   const seen = { current: undefined as unknown as MoveHintState };
-  const Probe = () => { seen.current = useMoveHint({ returns }); return null; };
+  const Probe = () => { seen.current = useMoveHint(); return null; };
   const root = createRoot(document.createElement('div'));
   const render = () => act(() => root.render(<Probe />));
   render();
@@ -30,38 +30,34 @@ beforeEach(() => { vi.useFakeTimers(); focus.on = true; replayHints(); });
 afterEach(() => { vi.useRealTimers(); });
 
 describe('useMoveHint', () => {
-  it('comes back after a touch that was not the gesture, three showings at most', () => {
-    const { seen, now } = mount(true);
-    act(() => seen.current.ask('sceneUp'));
-    for (let showing = 0; showing < 3; showing++) {
-      wait(10_000);
-      expect(now()).toBe('sceneUp');
-      act(() => seen.current.touched());
-      expect(now()).toBeNull();
-    }
-    wait(60_000);
-    expect(now()).toBeNull();
-  });
-
-  it('shows one hint a visit in a reader, and another on the next visit', () => {
-    const { seen, render, now } = mount(false);
+  it('shows one hint a visit, so a touch that was not the gesture is not nagged', () => {
+    const { seen, render, now } = mount();
     act(() => seen.current.ask('hold'));
     wait(10_000);
+    expect(now()).toBe('hold');
     act(() => seen.current.touched());
-    act(() => seen.current.ask('words'));
-    wait(10_000);
+    act(() => seen.current.ask('hold'));
+    wait(60_000);
     expect(now()).toBeNull();
     focus.on = false;
     render();
     focus.on = true;
     render();
-    act(() => seen.current.ask('words'));
+    act(() => seen.current.ask('hold'));
     wait(10_000);
-    expect(now()).toBe('words');
+    expect(now()).toBe('hold');
+  });
+
+  it('plays a gesture picked in the settings, though the reader already makes it', () => {
+    const { seen, now } = mount();
+    gestureDone('hold');
+    act(() => seen.current.play('hold'));
+    wait(10_000);
+    expect(now()).toBe('hold');
   });
 
   it('never shows a gesture already made', () => {
-    const { seen, now } = mount(false);
+    const { seen, now } = mount();
     gestureDone('paragraph');
     act(() => seen.current.ask('paragraph'));
     wait(10_000);

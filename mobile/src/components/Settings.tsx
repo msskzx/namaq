@@ -1,6 +1,6 @@
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/Text';
-import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Paintbrush, Play, ShieldCheck, Timer, Vibrate, Volume2 } from 'lucide-react-native';
+import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Paintbrush, Play, Pointer, ShieldCheck, Timer, Vibrate, Volume2 } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
 import Logo from '@/ui/Logo';
 import ThemeTiles, { LookPreview, MUSHAF_LOOK_NAMES, MarkTiles, MushafLookTiles } from './ThemeTiles';
@@ -9,6 +9,7 @@ import SettingRow from '@/ui/SettingRow';
 import { THEME_TILES, currentTile } from '@shared/cardTint';
 import { MARK_MODE_NAMES } from '@shared/quran/wordMatch';
 import { interestsAsked } from '@shared/interests';
+import MoveList from './MoveList';
 import { GestureSettings } from './ReaderSheets';
 import { replayHints } from '@/lib/moveHints';
 import { around, besideLayout, cardTints, haptics, markMode, mushafLook, mushafSpread, penRule, quizSounds, tajweedColours, themeChoice } from '@/lib/settings';
@@ -59,6 +60,9 @@ export function MushafSettings({ palette }: { palette: Palette }) {
       </SettingRow>
       <SettingRow Icon={Paintbrush} title="ألوان التجويد" value={tajweed ? 'ظاهرة' : 'مخفية'} palette={palette}>
         <TajweedSetting palette={palette} />
+      </SettingRow>
+      <SettingRow Icon={Pointer} title="حركات المصحف" value="اضغط حركة لتراها على الصفحة" palette={palette}>
+        <MoveList palette={palette} />
       </SettingRow>
       <SettingRow Icon={Hand} title="اللمسات في المصحف" value="القراءة والتسميع" palette={palette}>
         <View style={{ paddingBottom: 8 }}><GestureSettings palette={palette} mode="read" /></View>

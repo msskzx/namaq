@@ -153,7 +153,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
     if (now !== before) scheduleOnRN(setPage, now);
   });
   const swiped = useSwiped(scroll);
-  const hint = useMoveHint({ returns: true });
+  const hint = useMoveHint();
   const listening = useListening();
   const hidden = !drawn || !!sheet || !!listening;
   const move = useHintShown(hint, hidden)?.id;

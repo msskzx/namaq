@@ -59,8 +59,8 @@ import { usePageTouch } from '@/lib/usePageTouch';
 import { fitsWidth, pageHeight, settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
 import { usePalette } from '@/lib/theme';
-import { mushafSpread, penRule } from '@/lib/settings';
-import { gestureDone } from '@/lib/moveHints';
+import { hintsSeen, mushafSpread, penRule } from '@/lib/settings';
+import { gestureDone, hintDue } from '@/lib/moveHints';
 import { useMoveHint } from '@/lib/hooks/useMoveHint';
 import { showsSpread } from '@/ui/column';
 import { surahName, SURAH_TITLES } from '@shared/quran/surahNames';
@@ -171,21 +171,24 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setActions(null);
   }, []);
   const hint = useMoveHint();
-  const { ask } = hint;
+  const { ask, play } = hint;
   const turns = useRef(0);
-  const fasilaPlaced = useRef(false);
-  const [savedInMenu, setSavedInMenu] = useState(false);
   const menuOpened = useRef(false);
+  const gear = useRef<ComponentRef<typeof View>>(null);
   const turnByHand = useCallback((next: number) => {
     setFollowing(false);
     turnTo(next);
     turns.current += 1;
-    if (fasilaPlaced.current) ask('fasila');
-    else if (turns.current >= TURNS_BEFORE_HINT && readGestures().read.long === 'actions') ask('hold');
+    if (turns.current >= TURNS_BEFORE_HINT && readGestures().read.long === 'actions') ask('hold');
   }, [turnTo, ask]);
   useOnChange([actions], () => {
     if (actions) menuOpened.current = true;
-    else if (menuOpened.current) { menuOpened.current = false; if (readGestures().read.long === 'actions') ask('words'); }
+    else if (menuOpened.current && !reciting) {
+      menuOpened.current = false;
+      if (!own || !hintDue('settings') || !hintsSeen.get().includes('hold')) return;
+      setTools(true);
+      gear.current?.measureInWindow((x, _, width) => ask('settings', { at: { x: x + width / 2, y: insets.top + TOP_BAR / 2 }, follows: true }));
+    }
   });
   const jump = useCallback((to: Jump, recite?: 'review') => {
     setFollowing(false);
@@ -234,6 +237,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setActions(null);
     setTools(false);
     if (intent.setup) { setReciteSheet(intent.setup); return; }
+    if (intent.show) { setSheet(null); setPosition(null); setMark(null); play(intent.show); return; }
     const to = (intent.at && pageOfAyah(intent.at)) || intent.page || page;
     setPage(to);
     setReviewing(false);
@@ -300,7 +304,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     undoLater.cancel();
     setUndo(null);
   };
-  const liftFasila = () => { gestureDone('fasila'); setActions(null); placeFasila({ key: firstAyahOfPage(page), page }); };
+  const liftFasila = () => { setActions(null); placeFasila({ key: firstAyahOfPage(page), page }); };
   const lift = () => {
     const picked = actions ? { key: actions.key, words: actions.words } : mark?.page === page && !mark.through ? { key: mark.key, words: mark.words && selectionOf(mark.key, mark.words.from, mark.words.to) } : null;
     if (!picked) { liftFasila(); return; }
@@ -325,7 +329,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       setActions({ key, x, y, lines, holding: gesture === 'long' && word !== undefined, ...(word === undefined ? { lemmas: [] } : { words: selectionOf(key, word), lemmas: lemmasAtMushafWord(words, key, word) }) });
     }
     else if (key && action === 'forgot') popAt(x, y, 'forgot', toggleForgotten(position?.start === key && position.gaps ? position.gaps.map(word => wordMarkKey(key, word)) : key));
-    else if (key && action === 'save') { if (gesture === 'double') gestureDone('twice'); popAt(x, y, 'save', toggleSaved(key)); }
+    else if (key && action === 'save') popAt(x, y, 'save', toggleSaved(key));
   };
 
   const moved = useRef(0);
@@ -336,7 +340,6 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     const picked = selectionOf(key, anchor, now);
     const dragged = !!current.dragging || picked.to > picked.from;
     const lemmas = picked.to > picked.from ? [] : lemmasAtMushafWord(words, key, picked.from);
-    if (done && picked.to > picked.from) gestureDone('words');
     setActions(done
       ? { ...current, words: picked, lemmas, holding: false, dragging: false, ...(dragged ? { x, y, lines } : {}) }
       : { ...current, words: picked, lemmas, dragging: dragged });
@@ -360,12 +363,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       else run(action, key, x, y, word, gesture);
       return;
     }
-    if (mode === 'read' && gesture === 'tap' && key) {
-      const { double, long } = readGestures().read;
-      const at = { x, y: y - origin.current };
-      if (long === 'actions') ask('hold', { at });
-      if (savedInMenu && double === 'save' && !saved.has(key)) ask('twice', { at });
-    }
+    if (mode === 'read' && gesture === 'tap' && key && readGestures().read.long === 'actions') ask('hold', { at: { x, y: y - origin.current } });
     const touched = key ? pageOfAyah(key) : undefined;
     if (touched && touched !== page && spread) setPage(touched);
     if (mode === 'read' && gesture === 'tap' && !tools) { setTools(true); wakeBars(); return; }
@@ -460,9 +458,10 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     if (press.key === 'ArrowRight') { turnByHand(turn(page, spread, -1)); return true; }
     return false;
   });
-  useOnChange([focused, tools, barsBusy, activity], () => {
+  const pointing = hint.now?.id === 'settings';
+  useOnChange([focused, tools, barsBusy, activity, pointing], () => {
     barsLater.cancel();
-    if (focused && tools && !barsBusy) barsLater.after(BARS_IDLE, () => setTools(false));
+    if (focused && tools && !barsBusy && !pointing) barsLater.after(BARS_IDLE, () => setTools(false));
   });
   const fasilaAway = !position && fasila && fasila.page !== page ? fasila : null;
   const jumpToAyah = useCallback((surah: number, ayah: number, last = ayah) => {
@@ -508,7 +507,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     for (const key of forget) markForgotten(key);
     return forget.length > 0;
   };
-  const chose = (kind: Pop['kind'], on: boolean) => { if (kind === 'save' && on) setSavedInMenu(true); if (actions) { buzz(); popAt(actions.x, actions.y, kind, on); } setActions(null); setMark(null); };
+  const chose = (kind: Pop['kind'], on: boolean) => { if (actions) { buzz(); popAt(actions.x, actions.y, kind, on); } setActions(null); setMark(null); };
   const copyAyah = (key: string) => { setActions(null); void Clipboard.setStringAsync(`«${ayahText(key)}»\n${plainSurah(key)}`); };
   const openBubble = (kind: PartKind) => (box: ButtonBox) => setActions(was => was && { ...was, bubble: was.bubble?.kind === kind ? undefined : { box, kind } });
   const litSaved = !!lit && isPartSaved(lit, marks);
@@ -534,14 +533,14 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       </ScrollView>
       </GestureDetector>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-          <TopBar pinned away={!tools} back={own ? undefined : back} end={<IconButton name="الإعدادات" Icon={Settings} label="إعدادات المصحف" tone="ink" onPress={() => { wakeBars(); setSheet('settings'); }} />} below={fasilaAway && (
+          <TopBar pinned away={!tools} back={own ? undefined : back} end={<View ref={gear} collapsable={false}><IconButton name="الإعدادات" Icon={Settings} label="إعدادات المصحف" tone="ink" onPress={() => { wakeBars(); gestureDone('settings'); setSheet('settings'); }} /></View>} below={fasilaAway && (
             <GlassPill small onPress={() => jump({ page: fasilaAway.page, key: fasilaAway.key, mark: false })} label={`عد إلى فاصلتك، ${plainSurah(fasilaAway.key)}`}
               icon={<FasilaIcon size={16} color={palette.accent} filled />} text={`عُد إلى فاصلتك · ${plainSurah(fasilaAway.key)}`} style={{ position: 'relative' }} />
           )}>
             <IconButton name="الفهرس" Icon={List} label="فهرس السور والبحث" tone="ink" onPress={() => { wakeBars(); setSheet('index'); }} />
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="ink"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
-              onPress={() => { wakeBars(); fasilaPlaced.current = !fasilaHere; placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
+              onPress={() => { wakeBars(); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
             <IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteSheet('page'); }} />
           </TopBar>
       </View>
@@ -616,7 +615,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       )}
       <ListenSheet open={listenOpen} start={listenFrom} onClose={() => setListenOpen(false)} palette={palette} />
       {boxes.field}
-      <MoveHint hint={hint} hidden={!own || !!undo || !!listening || barsBusy || (hint.now?.id === 'fasila' && (scrolls || mark?.page === page || fasila?.page === page))} />
+      <MoveHint hint={hint} hidden={!own || !!undo || !!listening || barsBusy} />
       <Sheet open={sheet === 'settings'} onClose={() => setSheet(null)} title="إعدادات المصحف" palette={palette}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}><MushafSettings palette={palette} /></ScrollView>
       </Sheet>
