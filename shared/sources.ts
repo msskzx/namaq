@@ -152,7 +152,7 @@ export const SOURCES: Source[] = [
     title: { ar: 'فتح الباري بشرح صحيح البخاري', en: 'Fath al-Bari, a commentary on Sahih al-Bukhari' },
     author: { ar: 'أحمد بن علي بن حجر العسقلاني', en: 'Ibn Hajar al-Asqalani' },
     edition: 'ترقيم محمد فؤاد عبد الباقي، إخراج محب الدين الخطيب، المكتبة السلفية، مصر ١٣٨٠–١٣٩٠هـ، وصوّرتها دور منها دار المعرفة ببيروت، بصفحاتها؛ من نسخة turath.io، ٢٠٢٦-١١-٢٢', link: shamela(1673),
-    licence: PUBLIC_DOMAIN, uses: [USE.stories],
+    licence: PUBLIC_DOMAIN, uses: [USE.stories, USE.drawn],
   },
   {
     id: 'sunan-tirmidhi', group: 'books', files: ['shared/scenes/umar.ts'],
@@ -318,7 +318,7 @@ export const SOURCES: Source[] = [
   {
     id: 'tafsir-ibn-kathir', group: 'books',
     title: { ar: 'تفسير القرآن العظيم', en: 'Tafsir al-Quran al-‘Azim' }, author: { ar: 'ابن كثير', en: 'Ibn Kathir' },
-    edition: 'تحقيق سامي بن محمد سلامة، دار طيبة، الطبعة الثانية ١٤٢٠هـ/١٩٩٩م، ٨ أجزاء', link: shamela(8473), licence: PUBLIC_DOMAIN, uses: [USE.oaths, USE.darkSea],
+    edition: 'تحقيق سامي بن محمد سلامة، دار طيبة، الطبعة الثانية ١٤٢٠هـ/١٩٩٩م، ٨ أجزاء', link: shamela(8473), licence: PUBLIC_DOMAIN, uses: [USE.oaths, USE.darkSea, USE.drawn],
   },
   {
     id: 'irab-nahhas', group: 'books',
@@ -380,7 +380,7 @@ export const SOURCES: Source[] = [
   {
     id: 'tafsir-tabari', group: 'books',
     title: { ar: 'جامع البيان عن تأويل آي القرآن', en: 'Jami‘ al-Bayan' }, author: { ar: 'ابن جرير الطبري', en: 'al-Tabari' },
-    edition: 'تحقيق عبد الله بن عبد المحسن التركي، دار هجر، الطبعة الأولى ١٤٢٢هـ/٢٠٠١م، ٢٦ جزءًا', link: shamela(7798), licence: PUBLIC_DOMAIN, uses: [USE.darkSea],
+    edition: 'تحقيق عبد الله بن عبد المحسن التركي، دار هجر، الطبعة الأولى ١٤٢٢هـ/٢٠٠١م، ٢٦ جزءًا', link: shamela(7798), licence: PUBLIC_DOMAIN, uses: [USE.darkSea, USE.drawn],
   },
   {
     id: 'amthal-ibn-qayyim', group: 'books',
@@ -400,7 +400,7 @@ export const SOURCES: Source[] = [
       ar: 'توفي المؤلف سنة ١٣٧٦هـ/١٩٥٦م، فنصه في الملك العام. نعرض نصه وحده دون حواشي المحقق، من ملف الموسوعة القرآنية، مع رقم الصفحة ورابطها. وما انقطع في الملف (سبعة مواضع، منها آل عمران ٩٦-٩٧ ويوسف ١١٠-١١١) أكملناه من نسخة المكتبة الشاملة للطبعة نفسها.',
       en: 'The author died in 1956, so his text is in the public domain. We show his text alone, without the editor’s footnotes, from Quranpedia’s dump, with the page number and a link. Where the dump breaks off (seven passages, among them Al ‘Imran 96–97 and Yusuf 110–111), the rest comes from Shamela’s copy of the same edition.',
     },
-    uses: [USE.tafsir, USE.books, USE.oaths, USE.tafsirQuiz, USE.darkSea, USE.rahman],
+    uses: [USE.tafsir, USE.books, USE.oaths, USE.tafsirQuiz, USE.darkSea, USE.rahman, USE.drawn],
   },
   {
     id: 'tibyan-ukbari', group: 'books', files: ['shared/data/quran/irabUkbari.js', 'shared/data/quran/irabUkbari.d.ts'],

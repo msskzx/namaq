@@ -50,7 +50,7 @@ function Block({ scene, block, darkInk, scale, onOpen }: { scene: SurahScene; bl
   }
   const ayat = pageAyat(scene, block);
   return (
-    <AyahFlow menu={ayat.map(({ key }) => key)} color={ink} center zoom={SCENE_ZOOM * scale} style={{ alignSelf: 'stretch' }}>
+    <AyahFlow menu={ayat.map(({ key }) => key)} color={ink} center zoom={SCENE_ZOOM * (block.zoom ?? 1) * scale} style={{ alignSelf: 'stretch' }}>
       {block.basmala ? ayahWords(BASMALA) : null}
       {ayat.flatMap(({ key }) => [...ayahWords(key), <AyahWords key={key}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>])}
     </AyahFlow>

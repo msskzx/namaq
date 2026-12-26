@@ -63,6 +63,7 @@ In a cloud container set `CHROMIUM=/opt/pw-browsers/chromium`. The sound needs P
 | `sargh` | al-Bukhari 5729 | manhwa panels |
 | `haya` | Muslim 2401 | manhwa panels |
 | `tasbih` | al-Bukhari 3705 | manhwa panels, moving |
+| `ikhlas` | al-Ikhlas, with tafsir and hadith | leather and ribbons |
 
 ## How a video is made
 
@@ -116,6 +117,7 @@ The app holds the sheets of the page being read and its two neighbours only, at 
 - `jiwar`, `sargh`, `haya` and `tasbih` show places and things only, and how those looked is imagined. The knotted rope in `jiwar` stands for the pact («عقدت له»).
 - `haya` stays outside the door of 'A'ishah's room. The open door shows darkness and nothing of the room. The light changes from one visit to the next, because the narrator says that he doesn't place them on one day.
 - `tasbih` lights 34 grains, then 33, then 33, for the three counts of the hadith.
+- `ikhlas` draws nothing for the surah's own meaning, because it describes Allah. Its picture is one closed mushaf. The three ribbons (أحكام، أخبار، توحيد) appear only on the page where Ibn Hajar divides the Quran's meanings into three (Fath al-Bari 9/61). The picture never divides the mushaf by size, since he says there that a third of the written size is not meant.
 - The first two pages of `zill` follow Ibn Qutaybah: the shade spreads from dawn to sunrise, so the land lies in one even shade until the sun rises.
 - Lightning in `sahab` brightens slowly, once in about four seconds, never as a fast flicker.
 - `habbah` draws what the ayah counts: seven ears, and exactly 100 grains (20 rows of 5) in every ear.
