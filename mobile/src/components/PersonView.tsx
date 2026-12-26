@@ -1,7 +1,7 @@
 import { useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
-import { CalendarDays, MapPin } from 'lucide-react-native';
+import { BookOpen, CalendarDays, MapPin } from 'lucide-react-native';
 import { factSources, kunyaName, namePieces, onePerHadith, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
 import { num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
@@ -61,22 +61,17 @@ import { hasTarjama } from '@shared/tarjamaText';
 import { cardPages, TarjamaCard, tarjamaSource } from '@/components/Tarjama';
 import { AyatCards, itemSources, personAyat } from '@/components/tarajim/PersonAyat';
 import SectionHead from '@/components/SectionHead';
+import PictureTitle from '@/ui/SectionHead';
+import type { HeadArt } from '@/ui/headArt';
 import NameChips from '@/components/tarajim/NameChips';
 
-const PICTURES = {
-  virtues: require('../../assets/person/rank.webp'),
-  looks: require('../../assets/person/pool.webp'),
-  life: require('../../assets/person/life.webp'),
-  ties: require('../../assets/person/tree.webp'),
-  ayat: require('../../assets/person/mushaf.webp'),
-  tarjama: require('../../assets/person/book.webp'),
-} as const;
+const PICTURES = { virtues: 'person', looks: 'looks', life: 'life', ties: 'ties', ayat: 'ayat', tarjama: 'tafsir' } as const satisfies Record<string, HeadArt>;
 
 const siyar = sourceById('siyar')!;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
 const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textAlign: 'right' as const });
 
-function Part({ title, picture, big = false, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false, aside, onSpot, press, ...end }: CardEnd & { title: string; picture?: number; big?: boolean; palette: Palette; children: React.ReactNode;
+function Part({ title, picture, big = false, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false, aside, onSpot, press, ...end }: CardEnd & { title: string; picture?: HeadArt; big?: boolean; palette: Palette; children: React.ReactNode;
   aside?: string;
   sourceLine?: React.ComponentProps<typeof SharedCard>['sourceLine'];
   pad?: number; gap?: number; saves?: Saves; bleed?: boolean; onSpot?: (title: string, view: PartSpot | null) => void;
@@ -87,7 +82,7 @@ function Part({ title, picture, big = false, palette, children, above, row, sour
   source?: QuizSource[] }) {
   return (
     <View style={{ gap: 8 }} ref={onSpot && (view => onSpot(title, view))}>
-      <SectionHead picture={big ? picture : undefined} title={title} aside={aside} size={big ? 40 : 22} palette={palette} />
+      {big && picture ? <PictureTitle Icon={BookOpen} art={picture} title={title} sub={aside} palette={palette} /> : <SectionHead title={title} aside={aside} size={big ? 24 : 22} palette={palette} />}
       {above}
       <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} {...end} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
         shareHead={<>{head}<Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
