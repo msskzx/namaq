@@ -50,7 +50,7 @@ function Box({ node, palette, linked, scale, remove, stacked }: { stacked?: bool
     <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16 * scale, fontWeight: node.children.length > 1 ? '700' : '400', textAlign: 'center' }}>{shown}</Text>
     {own && <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 13 * scale, textAlign: 'center' }}>({own})</Text>}
   </>;
-  const fill = { borderRadius: CARD.borderRadius, backgroundColor: nameTone(palette, slug ? 'nameTap' : 'accent'), alignItems: 'center' as const };
+  const fill = { borderRadius: CARD.borderRadius, backgroundColor: nameTone(palette, slug ? 'nameTap' : 'nameRest'), alignItems: 'center' as const };
   if (!slug) return <View style={[fill, pad]}>{names}</View>;
   return (
     <View style={[fill, { flexDirection: stacked ? 'column' : 'row', paddingEnd: remove && !stacked ? 6 : 0 }]}>

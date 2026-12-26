@@ -3096,7 +3096,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 426,
+  "line": 425,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3115,7 +3115,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 441,
+  "line": 440,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3134,7 +3134,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 496,
+  "line": 495,
   "owner": "Places",
   "key": "open",
   "label": null,
@@ -3153,7 +3153,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 496,
+  "line": 495,
   "owner": "Places",
   "key": "open",
   "label": null,
@@ -3172,7 +3172,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 502,
+  "line": 501,
   "owner": "Places",
   "key": "onPress",
   "label": "‹› (على خلاف)",
@@ -3191,7 +3191,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 504,
+  "line": 503,
   "owner": "Places",
   "key": "onPress",
   "label": null,
@@ -3937,7 +3937,7 @@
  },
  {
   "file": "mobile/src/components/TiesChain.tsx",
-  "line": 91,
+  "line": 90,
   "owner": "TiesChain",
   "key": "open",
   "label": null,
@@ -6294,7 +6294,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 68,
+  "line": 69,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
@@ -6308,7 +6308,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 69,
+  "line": 70,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
@@ -6322,7 +6322,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 81,
+  "line": 82,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,

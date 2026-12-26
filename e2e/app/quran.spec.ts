@@ -652,6 +652,15 @@ test("a word's page holds Ibn Qutaybah's note on a phrase that explains it, and 
   await expect(page.getByText('أي طوالا', { exact: false })).toHaveCount(0);
 });
 
+test("a word's tabs stay in place when Ibn Faris's entry loads after them, so a tap on one is not lost", async ({ page }) => {
+  await open(page, '/words');
+  await page.getByLabel('ابحث عن كلمة في القرآن').fill('نخل');
+  await page.getByRole('button', { name: /^نَخۡل، / }).click();
+  const early = await page.getByRole('tab', { name: 'ابن قتيبة' }).elementHandle();
+  await expect(page.getByRole('tab', { name: 'ابن فارس' })).toBeVisible();
+  expect(await early!.evaluate(tab => tab.isConnected)).toBe(true);
+});
+
 test('the balagha terms list finds a term, opens its definition and examples, and an example opens the reader', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'القرآن').click();
