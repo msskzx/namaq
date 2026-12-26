@@ -6,7 +6,7 @@ import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDer
 import { scheduleOnRN } from 'react-native-worklets';
 import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { bookPlace, bookSource, drawnName, ofBook, pageAyat, pageKeys, pageNames, shownRange, topicOf, type AyatScene, type DrawnPage, type DrawnScene as Scene, type BookPage, type BookScene } from '@shared/scenes/drawn';
+import { bookPlace, bookSource, drawnName, ofBook, ofSurah, pageAyat, pageKeys, pageNames, sceneKeys, shownRange, topicOf, type AyatScene, type DrawnPage, type DrawnScene as Scene, type BookPage, type BookScene } from '@shared/scenes/drawn';
 import { scenePassage } from '@shared/scenes/drawn/words';
 import { drawnMeanings, drawnTafsir } from '@shared/scenes/drawn/meanings';
 import { LIVE_SHOTS } from '@shared/scenes/live';
@@ -55,6 +55,7 @@ import { useSceneSize } from './scenes/SceneFrame';
 import SceneWay from './scenes/SceneWay';
 import { linkedAyat, ListenButton, RestOfAyah, ToolsButton } from './scenes/SceneAyah';
 import { useSceneListen } from '@/lib/hooks/useSceneListen';
+import SurahWords, { surahSourceList } from './scenes/SurahWords';
 import Veil from './scenes/Veil';
 import { drawnPageLinks } from '@shared/scenes/links';
 import { useSceneHeight } from './scenes/sceneHeight';
@@ -80,6 +81,7 @@ const shared = (scene: Scene) => (ofBook(scene) ? scene : topicOf(scene));
 
 export function drawnSourceList(scene: Scene) {
   if (ofBook(scene)) return sourcesOf([bookSource(scene)]).map(source => ({ ...source, fit: [bookPlace(scene)] }));
+  if (ofSurah(scene)) return surahSourceList(scene, scene.pages);
   return sourcesOf([
     { book: MUSHAF_BOOK, at: `${surahName(scene.surah)} ${shownRange(scene)}` },
     ...scene.pages.flatMap(page => explainedFrom(scene, page)),
@@ -213,6 +215,7 @@ export default function DrawnScene({ scene }: { scene: Scene }) {
                 <Veil tone={veilTone(pages[i])} palette={palette} />
                 {ofBook(scene)
                   ? <BookWords key={`${fontScale}/${height}`} scene={scene} page={scene.pages[i]} last={i === last} room={height * WORDS_ROOM - insets.top - BAR} />
+                  : ofSurah(scene) ? <SurahWords key={`${fontScale}/${height}`} scene={scene} page={scene.pages[i]} room={height * scene.wordsEnd - insets.top - BAR} onOpen={setSheet} />
                   : <AyatWords scene={scene} page={scene.pages[i]} last={i === last} onOpen={setSheet} />}
               </View>
             </Pinned>
@@ -248,7 +251,7 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
   const height = useSceneHeight(width);
   const name = drawnName(scene);
   const assets = DRAWN_ASSETS[scene.id];
-  const key = ofBook(scene) ? '' : pageKeys(scene, scene.pages[assets.coverPage])[0];
+  const key = ofBook(scene) ? '' : ofSurah(scene) ? sceneKeys(scene)[0] : pageKeys(scene, scene.pages[assets.coverPage])[0];
   const picture = (
     <SceneCover id={scene.id} width={width} opens={!!onPress} picture={{ image: assets.cover, ground: DRAWN_ART.black }}>
       <View style={{ width, height, overflow: 'hidden', backgroundColor: DRAWN_ART.black }}>
@@ -269,7 +272,7 @@ export function DrawnCard({ scene, palette, width, onPress, sources = false, ble
 
 const shareDrawn = (scene: Scene, palette: Palette) => shareCard({ palette, content: width => (
   <View style={{ width, padding: 16, backgroundColor: palette.paper }}><NoCopy><DrawnCard scene={scene} palette={palette} width={width - 32} sources /></NoCopy>
-    {ofBook(scene) ? <CopyPassages passages={scene.pages.map(page => scenePassage(scene, page, drawnText))} /> : <CopyAyat keys={[...new Set(topicOf(scene).pages.flatMap(page => pageKeys(scene, page)))]} />}
+    {ofBook(scene) ? <CopyPassages passages={scene.pages.map(page => scenePassage(scene, page, drawnText))} /> : <CopyAyat keys={sceneKeys(topicOf(scene))} />}
     <CopyRefs sources={ofBook(scene) ? [{ line: bookPlace(scene), quotes: [] }] : drawnSourceList(topicOf(scene))} />
   </View>
 ) });

@@ -374,7 +374,7 @@
  },
  {
   "file": "mobile/src/components/DrawnScene.tsx",
-  "line": 194,
+  "line": 196,
   "owner": "DrawnScene",
   "key": "leave",
   "label": null,
