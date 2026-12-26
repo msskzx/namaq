@@ -266,28 +266,28 @@ const suffixOf = (person: AppPerson) => (person.sex === 'FEMALE' ? 'ها' : 'ه'
 
 function ties(person: AppPerson) {
   const s = suffixOf(person);
-  const spouses = person.spouses;
-  const fathers = person.parents.filter(p => p.sex === 'MALE');
-  const mothers = person.parents.filter(p => p.sex === 'FEMALE');
-  const rows = [
-    { label: `أبو${s}`, links: fathers },
-    { label: `أم${s}`, links: mothers },
+  const family = { parent: person.parents, spouse: person.spouses, child: settledTies(person.slug, 'child', person.children), sibling: person.siblings, cousin: person.cousins };
+  const others = (kind: keyof typeof family) => family[kind].filter(link => link.slug !== PROPHET);
+  const toProphet = tieGroups(tiesGraph(), person.slug).flatMap(({ kind, ties: found }) => {
+    const tie = found.find(each => each.to === PROPHET);
+    if (!tie || !(kind in family)) return [];
+    const links = family[kind as keyof typeof family].filter(link => link.slug === PROPHET);
+    return [{ label: tieName(tiesGraph(), { from: person.slug, ...tie }).word, links }];
+  });
+  const spouses = others('spouse');
+  return [
+    ...toProphet,
+    { label: `أبو${s}`, links: others('parent').filter(p => p.sex === 'MALE') },
+    { label: `أم${s}`, links: others('parent').filter(p => p.sex === 'FEMALE') },
     { label: spouses.length > 1 ? `أزواج${s}` : `زوج${s}`, links: spouses },
-    { label: `أولاد${s}`, links: settledTies(person.slug, 'child', person.children) },
-    { label: `إخوت${s}`, links: person.siblings },
+    { label: `أولاد${s}`, links: others('child') },
+    { label: `إخوت${s}`, links: others('sibling') },
     ...(['amm', 'amma', 'khal'] as const).map(kin => {
-      const links = person.cousins.filter(link => link.kin === kin);
+      const links = others('cousin').filter(link => link.kin === kin);
       return { label: links.length === 1 ? tieWord('cousin', links[0].sex, person.sex, kin) : groupWord('cousin', person.sex, links.length, [kin]), links };
     }),
     { label: person.sex === 'FEMALE' ? 'صحبت' : 'صحب', links: person.companionOf },
   ].filter(tie => tie.links.length > 0);
-  const his = tieGroups(tiesGraph(), person.slug).flatMap(group => group.ties).find(tie => tie.to === PROPHET && tie.kind !== 'accompanied');
-  if (!his) return rows;
-  const { word } = tieName(tiesGraph(), { from: person.slug, ...his });
-  return [
-    { label: word, links: rows.flatMap(row => row.links.filter(link => link.slug === PROPHET)).slice(0, 1) },
-    ...rows.map(row => ({ ...row, links: row.links === person.companionOf ? row.links : row.links.filter(link => link.slug !== PROPHET) })),
-  ].filter(row => row.links.length > 0);
 }
 
 const BOOK_SAYS = /^و?(?:قيل|يقال)/u;

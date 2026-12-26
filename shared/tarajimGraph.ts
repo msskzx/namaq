@@ -231,6 +231,12 @@ export function tieName(graph: PeopleGraph, toward: JoinStep) {
   return { word, doubt, who: who.slug, of: of.slug };
 }
 
+export function groupName(graph: PeopleGraph, steps: readonly JoinStep[]) {
+  const [first] = steps;
+  if (steps.length === 1 && first.to === PROPHET_AGENT) return tieName(graph, first).word;
+  return groupWord(first.kind, graph.nodes.get(first.from)?.sex, steps.length, steps.map((step) => step.kin));
+}
+
 export const genitive = (name: string) => name.replace(/^أب[وا](?= )/u, 'أبي').replace(/^ذو(?= )/u, 'ذي');
 
 export function stepClause(graph: PeopleGraph, toward: JoinStep, nameOf: (node: GraphNode) => string = (n) => n.name) {
