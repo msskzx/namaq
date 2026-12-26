@@ -7,5 +7,5 @@ import { dark, ForcePalette } from '@/lib/theme';
 
 export default function PlayScreen() {
   const { game } = useLocalSearchParams<{ game?: string }>();
-  return <ForcePalette value={dark}><SceneFrame>{gameOf(game)?.id === 'plant' ? <PlantGame /> : <HearGame />}</SceneFrame></ForcePalette>;
+  return <ForcePalette value={dark}><SceneFrame phoneShaped>{gameOf(game)?.id === 'plant' ? <PlantGame /> : <HearGame />}</SceneFrame></ForcePalette>;
 }
