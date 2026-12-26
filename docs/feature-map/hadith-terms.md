@@ -6,6 +6,14 @@
 flowchart RL
   me["مصطلحات الحديث"]
   style me stroke-width:3px
+  in0(["الرئيسية"]) --> me
+  in1(["سؤال من البحث"]) --> me
+  in2(["عادت إليك"]) --> me
+  in3(["العلم"]) --> me
+  in4(["مدونتي"]) --> me
+  in5(["البحث"]) --> me
+  in6(["القرآن"]) --> me
+  in7(["منظومة البيقوني"]) --> me
 ```
 
 ## Ways in
@@ -18,7 +26,6 @@ flowchart RL
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [منظومة البيقوني](bayquniyya.md)
-- [الحديث](hadith.md)
 
 ## What it opens
 

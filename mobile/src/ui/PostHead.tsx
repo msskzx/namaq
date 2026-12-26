@@ -14,6 +14,7 @@ import { ON_PICTURE, PAGE_GUTTER, type Palette } from '@/lib/theme';
 export const HEAD_CIRCLE = 36;
 const ART_SHAPE = 0.24;
 const ART_WIDEST = 640;
+const DOOR = { shape: 0.314, words: 0.52, name: 0.073, largest: 32 };
 const GROUND_SHARE = 0.22;
 const WORDS_SHARE = 0.45;
 export const BESIDE_FROM = 360;
@@ -57,8 +58,9 @@ export function PostGround({ palette, gap, children }: { palette: Palette; gap?:
   return <View style={[{ gap }, pictures && { marginHorizontal: -PAGE_GUTTER, paddingHorizontal: PAGE_GUTTER, paddingBottom: GROUND_END, backgroundColor: palette.card }]}>{children}</View>;
 }
 
-export default function PostHead({ Icon, art, picture, title, sub, palette, open, over = false, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
+export default function PostHead({ Icon, art, picture, title, sub, palette, open, door = false, over = false, join = art !== 'scenes' }: { Icon: (props: LucideProps) => React.ReactNode; art?: HeadArt; picture?: React.ReactNode; title: string; sub?: string; palette: Palette;
   join?: boolean;
+  door?: boolean;
   over?: boolean;
   open?: { onPress: () => void; label: string } }) {
   const pictures = useContext(HeadPictures);
@@ -67,10 +69,11 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
   const width = usePageWidth();
   const beside = width / useWindowDimensions().fontScale >= BESIDE_FROM;
   const drawn = Math.min(width, ART_WIDEST);
-  const banner = Math.round(drawn * ART_SHAPE);
+  const banner = Math.round(drawn * (door ? DOOR.shape : ART_SHAPE));
+  const name = door ? Math.min(DOOR.largest, Math.round(width * DOOR.name)) : 24;
   const words = (color: string, subColor: string, large = false) => (
     <>
-      <Text accessibilityRole="header" style={{ color, fontSize: 24, lineHeight: 34, fontWeight: '700', textAlign: 'right' }}>{title}</Text>
+      <Text accessibilityRole="header" style={{ color, fontSize: name, lineHeight: Math.round(name * 1.42), fontWeight: '700', textAlign: 'right' }}>{title}</Text>
       {sub ? <Text numberOfLines={2} style={{ color: subColor, fontSize: large ? 20 : 14, lineHeight: large ? 30 : 21, textAlign: 'right' }}>{sub}</Text> : null}
     </>
   );
@@ -80,7 +83,7 @@ export default function PostHead({ Icon, art, picture, title, sub, palette, open
       <View style={{ minHeight: banner, justifyContent: 'center', overflow: 'hidden', backgroundColor: ON_PICTURE.ground }}>
         <HeadPicture art={art} width={drawn} room={width} />
         {join ? <PictureBlend tone={palette.card} /> : null}
-        {beside ? <View style={{ width: width * WORDS_SHARE - PAGE_GUTTER, alignSelf: 'flex-start', marginHorizontal: PAGE_GUTTER, paddingTop: 8, paddingBottom: join ? JOIN : 8 }}>{words(ON_PICTURE.ink, ON_PICTURE.ink)}</View> : null}
+        {beside ? <View style={{ width: width * (door ? DOOR.words : WORDS_SHARE) - PAGE_GUTTER, alignSelf: 'flex-start', marginHorizontal: PAGE_GUTTER, paddingTop: 8, paddingBottom: join ? JOIN : 8 }}>{words(ON_PICTURE.ink, ON_PICTURE.ink)}</View> : null}
       </View>
       {beside ? null : <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 8 }}>{words(palette.ink, palette.muted)}</View>}
     </View>

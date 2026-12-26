@@ -27,46 +27,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 95,
-  "owner": "AdhkarBook",
-  "key": "onPress",
-  "label": null,
-  "how": "goTo",
-  "route": "/utilities",
-  "opens": "القبلة والأذكار",
-  "on": [
-   "الحديث"
-  ]
- },
- {
-  "file": "mobile/src/components/Adhkar.tsx",
-  "line": 97,
-  "owner": "AdhkarBook",
-  "key": "onPress",
-  "label": "أذكار ‹›",
-  "how": "goTo",
-  "route": "/utilities",
-  "opens": "القبلة والأذكار",
-  "on": [
-   "الحديث"
-  ]
- },
- {
-  "file": "mobile/src/components/Adhkar.tsx",
-  "line": 98,
-  "owner": "AdhkarBook",
-  "key": "onPress",
-  "label": "الأذكار كلها",
-  "how": "goTo",
-  "route": "/utilities",
-  "opens": "القبلة والأذكار",
-  "on": [
-   "الحديث"
-  ]
- },
- {
-  "file": "mobile/src/components/Adhkar.tsx",
-  "line": 127,
+  "line": 111,
   "owner": "DhikrRow",
   "key": "onPress",
   "label": "‹›‹›",
@@ -3304,7 +3265,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 67,
+  "line": 66,
   "owner": "SahihBab",
   "key": "onPress",
   "label": null,
@@ -3324,7 +3285,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 67,
+  "line": 66,
   "owner": "SahihBab",
   "key": "onPress",
   "label": null,
@@ -3344,7 +3305,7 @@
  },
  {
   "file": "mobile/src/components/Sahih.tsx",
-  "line": 92,
+  "line": 91,
   "owner": "SahihHadithCard",
   "key": "way",
   "label": null,
@@ -5029,7 +4990,20 @@
  },
  {
   "file": "mobile/src/screens/bayquniyya.tsx",
-  "line": 31,
+  "line": 27,
+  "owner": "BayquniyyaScreen",
+  "key": "onPress",
+  "label": "المصطلحات",
+  "how": "goTo",
+  "route": "/hadith-terms",
+  "opens": "مصطلحات الحديث",
+  "on": [
+   "منظومة البيقوني"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/bayquniyya.tsx",
+  "line": 34,
   "owner": "BayquniyyaScreen",
   "key": "onPress",
   "label": null,
@@ -5107,7 +5081,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 46,
+  "line": 42,
   "owner": "ContinueCard",
   "key": "way",
   "label": null,
@@ -5120,21 +5094,47 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 60,
-  "owner": "FortyShape",
-  "key": "wayOf",
+  "line": 56,
+  "owner": "Books",
+  "key": "onPress",
   "label": null,
   "how": "inTab",
-  "route": "/hadith-forty",
-  "opens": "حديث الأربعين",
+  "route": "/hadith-book",
+  "opens": "كتاب الحديث",
   "on": [
    "الحديث"
   ]
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 70,
-  "owner": "BayquniyyaShape",
+  "line": 57,
+  "owner": "Books",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/hadith-book",
+  "opens": "كتاب الحديث",
+  "on": [
+   "الحديث"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/hadith.tsx",
+  "line": 58,
+  "owner": "Books",
+  "key": "onPress",
+  "label": null,
+  "how": "goTo",
+  "route": "/utilities",
+  "opens": "القبلة والأذكار",
+  "on": [
+   "الحديث"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/hadith.tsx",
+  "line": 59,
+  "owner": "Books",
   "key": "onPress",
   "label": null,
   "how": "goTo",
@@ -5146,33 +5146,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 72,
-  "owner": "BayquniyyaShape",
-  "key": "onPress",
-  "label": "المنظومة كاملة",
-  "how": "goTo",
-  "route": "/bayquniyya",
-  "opens": "منظومة البيقوني",
-  "on": [
-   "الحديث"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadith.tsx",
-  "line": 73,
-  "owner": "BayquniyyaShape",
-  "key": "onPress",
-  "label": "المصطلحات",
-  "how": "goTo",
-  "route": "/hadith-terms",
-  "opens": "مصطلحات الحديث",
-  "on": [
-   "الحديث"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadith.tsx",
-  "line": 94,
+  "line": 79,
   "owner": "Hit",
   "key": "onPress",
   "label": null,
@@ -5185,7 +5159,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 94,
+  "line": 79,
   "owner": "Hit",
   "key": "onPress",
   "label": null,
@@ -5198,52 +5172,13 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 140,
+  "line": 125,
   "owner": "HadithScreen",
   "key": "onOpen",
   "label": null,
   "how": "goTo",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
-  "on": [
-   "الحديث"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadith.tsx",
-  "line": 150,
-  "owner": "HadithScreen",
-  "key": "onOpenBook",
-  "label": null,
-  "how": "inTab",
-  "route": "/hadith-book",
-  "opens": "كتاب الحديث",
-  "on": [
-   "الحديث"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadith.tsx",
-  "line": 150,
-  "owner": "HadithScreen",
-  "key": "onOpenKitab",
-  "label": null,
-  "how": "inTab",
-  "route": "/hadith-kitab",
-  "opens": "أبواب الكتاب",
-  "on": [
-   "الحديث"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadith.tsx",
-  "line": 153,
-  "owner": "HadithScreen",
-  "key": "onOpenBook",
-  "label": null,
-  "how": "inTab",
-  "route": "/hadith-book",
-  "opens": "كتاب الحديث",
   "on": [
    "الحديث"
   ]
