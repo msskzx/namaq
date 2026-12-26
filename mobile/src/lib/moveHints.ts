@@ -14,7 +14,7 @@ export const MOVE_HINTS: Record<MoveHintId, { move: Move; label: string; spoken:
   twice: { move: 'twice', label: 'اضغط مرتين للحفظ', spoken: 'اضغط الآية مرتين لحفظها.' },
   fasila: { move: 'up', label: 'اسحب لأعلى لنقل الفاصلة', spoken: 'اسحب الصفحة إلى الأعلى لتنقل الفاصلة إليها.' },
   index: { move: 'down', label: 'اسحب لأسفل', spoken: 'اسحب الصفحة إلى الأسفل ليظهر الفهرس.' },
-  settings: { move: 'tap', label: 'بقية الحركات في الإعدادات', spoken: 'بقية حركات المصحف في إعداداته.' },
+  settings: { move: 'tap', label: 'طريقة استخدام المصحف في الإعدادات', spoken: 'طريقة استخدام المصحف في إعداداته.' },
   paragraph: { move: 'hold', label: 'أطِل الضغط', spoken: 'أطِل الضغط على الفقرة لتظهر أزرارها.' },
 };
 

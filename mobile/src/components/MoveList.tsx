@@ -22,7 +22,7 @@ export default function MoveList({ palette }: { palette: Palette }) {
   return (
     <View style={{ paddingBottom: 8 }}>
       {MOVES.filter(({ needs }) => !needs || works[needs]).map(({ id, move, does }) => (
-        <TapRow key={id} label={`${move}: ${does}`} hint="يعرض الحركة على صفحة المصحف" onPress={() => openIntent({ tab: 'read', show: id })} style={{ alignItems: 'center', gap: 12, paddingVertical: 6 }}>
+        <TapRow key={id} label={`${move}: ${does}`} hint="يعرض شرحها على صفحة المصحف" onPress={() => openIntent({ tab: 'read', show: id })} style={{ alignItems: 'center', gap: 12, paddingVertical: 6 }}>
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.ink, fontSize: 16 }}>{move}</Text>
             <Text style={{ color: palette.muted, fontSize: 14 }}>{does}</Text>

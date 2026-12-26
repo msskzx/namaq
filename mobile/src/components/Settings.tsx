@@ -61,7 +61,7 @@ export function MushafSettings({ palette }: { palette: Palette }) {
       <SettingRow Icon={Paintbrush} title="ألوان التجويد" value={tajweed ? 'ظاهرة' : 'مخفية'} palette={palette}>
         <TajweedSetting palette={palette} />
       </SettingRow>
-      <SettingRow Icon={Pointer} title="حركات المصحف" value="اضغط حركة لتراها على الصفحة" palette={palette}>
+      <SettingRow Icon={Pointer} title="طريقة استخدام المصحف" value="اضغط سطرًا لترى شرحه على الصفحة" palette={palette}>
         <MoveList palette={palette} />
       </SettingRow>
       <SettingRow Icon={Hand} title="اللمسات في المصحف" value="القراءة والتسميع" palette={palette}>
