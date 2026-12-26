@@ -3,8 +3,8 @@ import { overPages, since } from './shots';
 
 export const RIBBONS = ['ahkam', 'akhbar', 'tawhid'] as const;
 export const SPREAD = { at: [710, 540, 370], top: 1490, end: 1637 };
-const PAGES = 12;
-const NAMED = 8;
+const PAGES = 17;
+const NAMED = 11;
 const STILL = 0;
 const UNROLLED = 4.5;
 const HALF = 60;
