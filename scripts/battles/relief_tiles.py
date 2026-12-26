@@ -27,7 +27,7 @@ DAM_LAKES = (
     (38.1, 38.2, 39.15, 38.7),
     (38.1, 38.55, 40, 39.1),
 )
-DRAWN_DAM_LAKES = ('Lake Razazah',)
+DRAWN_DAM_LAKES = ('Lake Razazah', 'Koka Reservoir', 'Masinga Res.')
 WATER_RED = 75
 SILT_PIXELS = 120
 SHORE_PIXELS = 4
@@ -56,7 +56,8 @@ SEA_STEPS = (7, 17, 34)
 NEAR_SHORE = 6
 
 RIVER_WIDTHS = {1: 1, 2: 1, 3: 0.9, 4: 0.9, 6: 0.5, 7: 0.5, 8: 0.36}
-CANALS = ('Suez Canal', 'Ismailiya Canal')
+CANALS = ('Suez Canal', 'Ismailiya Canal', 'Volga-Don Canal')
+UNNAMED_CANALS = (1159124021,)
 RIVER_WIDTH = 3.4
 
 GRAIN = 1024
@@ -249,8 +250,8 @@ def rivers(cache, box, width, height, thickness):
     drawn = Image.new('L', (width * 2, height * 2), 0)
     pen = ImageDraw.Draw(drawn)
     for record, parts in shapes(cache, 'ne_10m_rivers_lake_centerlines'):
-        name = record.get('name_en') or record.get('name') or ''
-        if record['scalerank'] not in RIVER_WIDTHS or name in CANALS:
+        canal = record.get('name') in CANALS or record['ne_id'] in UNNAMED_CANALS
+        if canal or record['scalerank'] not in RIVER_WIDTHS:
             continue
         across = max(1.2, thickness * RIVER_WIDTHS[record['scalerank']]) * 2
         for line in parts:

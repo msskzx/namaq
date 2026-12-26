@@ -512,7 +512,7 @@ themes (owner, 2026-12-23): the whole picture (`relief-{dark,light}.webp`) and t
 region (`tiles/`, owner 2026-12-21), one for every tile `shared/battles/reliefTiles.ts` names. The map is drawn as sheets of
 cut paper, to match the app's other pictures (owner, 2026-12-26). What each part comes from:
 
-- The coasts, islands, lakes and rivers are Natural Earth 1:10m. The canals in `CANALS` and the reservoirs are left out, because they are modern.
+- The coasts, islands, lakes and rivers are Natural Earth 1:10m. The canals in `CANALS` and the reservoirs are left out, because they are modern. Natural Earth doesn't name the canal in `UNNAMED_CANALS`: it runs from the Rosetta branch to the west of Alexandria.
 - The brown sheets are hills: how much the height changes around a point, from the AWS Terrain Tiles.
 - The sand and green sheets come from NASA's Blue Marble (July 2004). The large modern dam lakes inside the `DAM_LAKES` boxes (Nasser, Toshka, Tharthar, Assad and eastern Turkey's) are filled from the land around them first.
 - The steps of blue in the sea show the distance from the shore, not the depth.
