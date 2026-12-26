@@ -6,8 +6,7 @@ import { List, Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { sharePages } from '@shared/sharePages';
 import { RAHMAN_KEY, RAHMAN_NAME, SCENE_HADITH_BY_ID, rahmanSections, SADI_OPENING, type RahmanBlock, type RahmanSection } from '@shared/quran/scenes/rahman';
-import { rahmanHadithParts, rahmanTeaserWords, sadiOpeningQuote } from '@shared/quran/scenes/rahmanText';
-import Preserved from '@/ui/Preserved';
+import { rahmanHadithParts, sadiOpeningQuote } from '@shared/quran/scenes/rahmanText';
 import { GALAXY_PAPERS } from '@shared/scenes/galaxy';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { tafsirSadiPage } from '@shared/quran/tafsirSadi';
@@ -25,21 +24,18 @@ import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card, { useInsideCard } from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
-import OpenButton from '@/ui/OpenButton';
 import LoadingDots from '@/ui/LoadingDots';
 import Sheet from '@/ui/Sheet';
 import { ThreadList, ThreadRow } from '@/ui/ThreadList';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
-import { openScene } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
-import { ForcePalette, PAGE_GUTTER, RAHMAN_PAPER, type Palette } from '@/lib/theme';
+import { ForcePalette, RAHMAN_PAPER, type Palette } from '@/lib/theme';
 import { BLOCK_GAP, BLOCK_W, hadithRef, PAGE_H, PAGE_ROOM, PAGE_W, rahmanAyat, RahmanBlockView, RahmanPage, ScaledPage } from './scenes/RahmanPage';
 import { reportRahmanHeights, shippedRahmanHeights } from '@/lib/rahmanSizes';
 import { showsSpread, spreadPairs, spreadStart } from '@/ui/column';
 
 let sections: RahmanSection[] | null = null;
 const SECTIONS = () => (sections ??= rahmanSections(rahmanAyat(), rahmanHadithParts));
-export const openRahman = () => openScene(RAHMAN_KEY);
 
 type Laid = { section: number; blocks: number[]; fit: number };
 let laidOnce: Laid[] | null = null;
@@ -223,7 +219,6 @@ export function RahmanCover({ width, height, brand = false }: { width: number; h
 }
 
 export function RahmanCard({ palette, width, onPress, bleed = false }: { palette: Palette; width: number; onPress?: () => void; bleed?: boolean }) {
-  const teaser = rahmanTeaserWords()?.words;
   const inside = useInsideCard();
   const box = useSceneHeight(width);
   const cover = (
@@ -237,11 +232,6 @@ export function RahmanCard({ palette, width, onPress, bleed = false }: { palette
   const body = (
     <View style={{ gap: 10 }}>
       {bleed ? (inside ? shown : <Card palette={palette} pad={0} clip bleed>{shown}</Card>) : <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip>{shown}</Card></View>}
-      {teaser ? (
-        <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
-          «<Preserved passage={teaser} quran={palette.quote} selectable={false} />»
-        </Text>
-      ) : null}
     </View>
   );
   return onPress ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${RAHMAN_NAME}`} style={{ flexDirection: 'column' }}>{body}</TapRow> : body;
@@ -263,9 +253,6 @@ export const rahmanSourceList = () => sourcesOf(rahmanSources());
 
 export const shareRahman = () => shareCard({ content: () => null, paged: () => ({ head: null, blocks: [], pictures: [<RahmanCover key={0} width={PAGE_W} brand />], ratio: PAGE_H / PAGE_W }) });
 
-export function RahmanActions({ only }: { only?: 'open' | 'share' }) {
-  return <>
-    {only !== 'share' && <OpenButton label={`افتح مشهد ${RAHMAN_NAME}`} onPress={openRahman} />}
-    {only !== 'open' && <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${RAHMAN_NAME}`} onPress={shareRahman} />}
-  </>;
+export function RahmanShare() {
+  return <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${RAHMAN_NAME}`} onPress={shareRahman} />;
 }

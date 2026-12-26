@@ -7,13 +7,15 @@ import PicturePage, { usePicturePage } from '@/ui/PicturePage';
 import TopBar from '@/ui/TopBar';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
-import { ChevronUp } from 'lucide-react-native';
+import { ChevronUp, List } from 'lucide-react-native';
 import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { READERS, RIWAYAT, type ReaderId } from '@shared/quran/qiraat';
-import { filterName, filterRawis, qiraatPlaces, riwayatOf, type QiraatFilter } from '@shared/quran/qiraatPlaces';
+import { filterName, filterRawis, qiraatPlaces, riwayatOf, surahPlaceCounts, type QiraatFilter } from '@shared/quran/qiraatPlaces';
 import { surahName } from '@shared/quran/surahNames';
+import SurahPickSheet from '@/components/SurahPickSheet';
+import IconButton from '@/ui/IconButton';
 import QiraatPlace from '@/components/QiraatPlace';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -27,9 +29,12 @@ export default function QiraatScreen() {
   const { ayah, at } = useLocalSearchParams<{ ayah?: string; at?: string }>();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<QiraatFilter>({});
-  const rows = useMemo(() => qiraatPlaces(filter, query).flatMap((surah): Row[] => [
+  const [picking, setPicking] = useState(false);
+  const surahs = useMemo(() => qiraatPlaces(filter, query), [filter, query]);
+  const rows = useMemo(() => surahs.flatMap((surah): Row[] => [
     { kind: 'surah', surah: surah.surah }, ...surah.places.map(place => ({ kind: 'place' as const, ...place })),
-  ]), [filter, query]);
+  ]), [surahs]);
+  const counts = useMemo(() => surahPlaceCounts(surahs), [surahs]);
   const mark = filterRawis(filter);
   const reader = (id: ReaderId | undefined) => { setFrom(undefined); setFilter(id ? { reader: id } : {}); };
   const [from, setFrom] = useState<string | undefined>(ayah);
@@ -40,6 +45,11 @@ export default function QiraatScreen() {
     setFrom(ayah);
   });
   useOnChange([ayah, at], () => { if (ayah) list.current?.scrollToOffset({ offset: 0, animated: false }); });
+  const goToSurah = (surah: number) => {
+    setPicking(false);
+    setFrom(surahs.find(each => each.surah === surah)!.places[0].key);
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  };
   const start = from ? rows.findIndex(row => row.kind === 'place' && row.key === from) : -1;
   const shown = start > 0 ? rows.slice(rows[start - 1].kind === 'surah' ? start - 1 : start) : rows;
   const head = (
@@ -63,7 +73,9 @@ export default function QiraatScreen() {
   );
   return (
     <PicturePage palette={palette} atHead={atHead}>
-      <TopBar back={back} search={{ value: query, onChangeText: text => { setFrom(undefined); setQuery(text); }, placeholder: 'ابحث في القراءات', label: 'ابحث عن كلمة أو سورة' }} />
+      <TopBar back={back} search={{ value: query, onChangeText: text => { setFrom(undefined); setQuery(text); }, placeholder: 'ابحث في القراءات', label: 'ابحث عن كلمة أو سورة' }}>
+        <IconButton name="الفهرس" Icon={List} label="فهرس القراءات بالسور" onPress={() => setPicking(true)} size="bar" />
+      </TopBar>
       <FlatList ref={list} data={shown} onScroll={shrink} scrollEventThrottle={16} keyboardShouldPersistTaps="handled"
         keyExtractor={row => (row.kind === 'surah' ? `s${row.surah}` : row.key)}
         contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottom, gap: 10 }}
@@ -72,6 +84,7 @@ export default function QiraatScreen() {
         renderItem={({ item }) => (item.kind === 'surah'
           ? <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: 6 }}>{surahName(item.surah)}</Text>
           : <QiraatPlace ayah={item.key} words={item.words} mark={mark} palette={palette} />)} />
+      <SurahPickSheet open={picking} counts={counts} picked={from ? Number(from.split(':')[0]) : undefined} onPick={goToSurah} onClose={() => setPicking(false)} palette={palette} />
     </PicturePage>
   );
 }

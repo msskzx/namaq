@@ -53,3 +53,9 @@ export function qiraatPlaces(filter: QiraatFilter = {}, query = ''): QiraatSurah
   }
   return out;
 }
+
+export function surahPlaceCounts(surahs: QiraatSurah[]): number[] {
+  const counts = Array<number>(114).fill(0);
+  for (const { surah, places } of surahs) counts[surah - 1] = places.length;
+  return counts;
+}
