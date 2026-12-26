@@ -54,9 +54,10 @@ export const TITLE_SEALS: readonly Seal[] = [
 const PROPHET = 'prophet-muhammad';
 const IN_THE_SEAL = new Set(['title:messenger', 'title:prophet']);
 
-const NOT_A_TRIBE = new Set(['المدني', 'المكي', 'الكوفي', 'البصري', 'الشامي', 'المصري', 'الحجازي', 'القبائي', 'البدري', 'النبوي', 'الصحابي', 'الإسرائيلي']);
+const NOT_A_TRIBE = new Set(['المدني', 'المكي', 'الكوفي', 'البصري', 'الشامي', 'المصري', 'الحجازي', 'القبائي', 'البدري', 'النبوي', 'الصحابي', 'الإسرائيلي', 'الإبراهيمي']);
 const WIDE_TRIBES = new Set(['القرشي', 'القرشية', 'الأنصاري', 'الأنصارية']);
 const MISPRINTED_TRIBE = new Set(['rabiah-ibn-abdullah-ibn-al-hudayr']);
+const NAME_IN_DISPUTE = new Set(['al-kilabiyyah']);
 const words = (text: string) => text.replace(/[،.؛:*()-]/gu, ' ').split(/\s+/u).filter(Boolean);
 
 function kunyaOf(person: AppPerson) {
@@ -75,7 +76,7 @@ function tribeOf(person: AppPerson) {
 }
 
 function firstNameOf(person: AppPerson) {
-  const given = words(person.nasab[0] ?? person.name);
+  const given = words((!NAME_IN_DISPUTE.has(person.slug) && person.nasab[0]) || person.name);
   const own = given.filter(word => !inName(person, word));
   const name = own.length > 0 ? own : given;
   const printed = words(person.vowelled ?? '');

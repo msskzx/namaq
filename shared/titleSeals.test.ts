@@ -8,6 +8,7 @@ import { PICTURED_GROUPS, TARAJIM_GROUPS } from './tarajimGroups';
 import { SEAL_OF_THE_PROPHET, TITLE_SEALS, holdsTitle, personSeal } from './titleSeals';
 
 const SIYAR = 'data/history/sources/siyar-alam-al-nubala-risalah';
+const stem = (word: string) => word.replace(/[\u064B-\u0650\u0652]+$/u, '').replace(/[\u064B-\u0650\u0652]\u0651$|\u0651[\u064B-\u0650]?$/u, '\u0651');
 const people = allPeople();
 const places = [undefined, ...TARAJIM_GROUPS.map(({ key }) => key)];
 
@@ -45,15 +46,32 @@ describe('the title written in a ring on a person\'s card', () => {
     for (const person of untitled) {
       const { key, said } = personSeal(person).seal;
       expect(said, person.slug).toMatch(/[\u064B-\u0652]/u);
-      if (key === 'name') continue;
+      if (key === 'name') {
+        const own = `${person.fullName?.text ?? ''} ${person.vowelled ?? ''}`.split(/[\s،]+/u).map(stem);
+        expect(own, `${person.slug} ${said}`).toEqual(expect.arrayContaining(said.split(' ').map(stem)));
+        continue;
+      }
       const lines = key === 'kunya' ? person.kunya.map(fact => fact.text) : [person.fullName!.text];
       expect(lines.some(line => line.includes(said.replace(/^أَبُو /u, ''))), `${person.slug} ${said}`).toBe(true);
       expect(` ${bareName(person.name)} `, person.slug).not.toContain(` ${bareName(said)} `);
     }
   });
 
+  it.each([
+    ['anas-ibn-malik', 'أبو حمزة', 'الأنصاري'],
+    ['uthman-ibn-talhah', 'العبدري', ''],
+    ['yala-ibn-umayyah', 'التميمي', ''],
+    ['jubayr-ibn-al-huwayrith', 'القرشي', ''],
+    ['rabiah-ibn-abdullah-ibn-al-hudayr', 'القرشي', ''],
+    ['yusuf-ibn-abdullah-ibn-salam', 'أبو يعقوب', ''],
+    ['abu-hurayrah', 'عبد الرحمن', ''],
+    ['al-kilabiyyah', 'الكلابية', ''],
+  ])('keeps the owner\'s order, a tribe that tells people apart, and no disputed name: %s', (slug, ring, under) => {
+    const { seal, line } = personSeal(people.find(person => person.slug === slug)!);
+    expect([seal.said, line].map(bareName)).toEqual([ring, under].map(bareName));
+  });
+
   it('is vowelled only as al-Dhahabi vowels its words, the last letter set to the nominative', () => {
-    const stem = (word: string) => word.replace(/[\u064B-\u0650\u0652]+$/u, '').replace(/[\u064B-\u0650\u0652]\u0651$|\u0651[\u064B-\u0650]?$/u, '\u0651');
     const printed = new Set(readdirSync(SIYAR).filter(name => name.startsWith('v')).flatMap(volume => readdirSync(path.join(SIYAR, volume))
       .flatMap(page => readFileSync(path.join(SIYAR, volume, page), 'utf8').split(/[^\u0621-\u065F\u0670]+/u))).concat(people.flatMap(person => person.laqab.flatMap(fact => fact.text.split(' ')))).map(stem));
     const withThe = (word: string) => `ال${word[0]}${word[1]}\u0651${word.slice(2)}`;

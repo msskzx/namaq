@@ -74,8 +74,8 @@ Every person has a ring (owner, 2026-12-26). `shared/titleSeals.ts` fills it wit
 
 1. A title the sources give them without a dispute (`TITLE_SEALS`).
 2. Their kunya, if the name shown does not already hold it.
-3. Their tribe, from the end of their full name. «القرشي» and «الأنصاري» come last, because most people share them. City names such as «المدني» are left out.
-4. Their first name.
+3. Their tribe, from the end of their full name. «القرشي» and «الأنصاري» come last, because most people share them. City names such as «المدني» are left out, and so is a descent from a prophet («الإسرائيلي»، «الإبراهيمي»).
+4. Their first name. When the sources differ on it, the ring keeps the name on the card («الكلابية»).
 
 Titles are vowelled as the Siyar vowels their words. «ذو النورين» is bare because no source we hold vowels it. Rabi'ah ibn Abdullah ibn al-Hudayr's tribe is printed «التميمي» in our copy, although he is from Taym of Quraysh («التيمي»), so his ring says «القرشي» until the page is checked against a scan.
 
