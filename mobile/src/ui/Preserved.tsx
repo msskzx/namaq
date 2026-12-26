@@ -15,9 +15,9 @@ type Search = { key: string; width: number; cap: number; fits: number; over: num
 // see docs/release-plan.md
 export type Marks = { runs: (text: string) => readonly { text: string; mark?: string }[]; looks: Readonly<Record<string, TextStyle>> };
 
-export default function Preserved({ passage, inline, quran, style, lines, lit = [], band, selectable = !lines, between = ' ', marks, quranOpen = false, onQuran }: { passage: Passage | readonly Passage[]; quran: string;
+export default function Preserved({ passage, inline, quran, style, lines, lit = [], band, selectable = !lines, between = ' ', marks, quranOpen = false, cut = false, onQuran }: { passage: Passage | readonly Passage[]; quran: string;
   inline?: boolean; style?: TextStyle; lines?: number; lit?: readonly string[]; band?: string; selectable?: boolean; between?: string; marks?: Marks;
-  quranOpen?: boolean; onQuran?: () => void }) {
+  quranOpen?: boolean; cut?: boolean; onQuran?: () => void }) {
   const pieces: readonly Passage[] = 'book' in passage ? [passage] : passage;
   const marked = (text: string) => {
     if (!marks) return text;
@@ -26,17 +26,17 @@ export default function Preserved({ passage, inline, quran, style, lines, lit = 
     return runs.map((run, k) => <Text key={k} style={run.mark ? marks.looks[run.mark] : undefined}>{run.text}</Text>);
   };
   const texts = pieces.map(piece => inline ? inlineQuote(bookText(piece.text)) : bookText(piece.text));
-  useCopied(() => ({ kind: 'words', text: texts.join(between) }));
-  const body = (shown: readonly (readonly Run[])[], cut: boolean) => shown.map((runs, at) => (
+  useCopied(() => ({ kind: 'words', text: `${texts.join(between)}${cut ? MORE : ''}` }));
+  const body = (shown: readonly (readonly Run[])[], short: boolean) => shown.map((runs, at) => (
     <Text key={at}>
       {at > 0 ? between : ''}
       {runs.map((run, i) => (run.quran
         ? (onQuran ? <Text key={i} onPress={onQuran}><QuranWords style={{ color: quran }}>{marked(run.text)}</QuranWords></Text> : <QuranWords key={i} style={{ color: quran }}>{marked(run.text)}</QuranWords>)
         : litRuns(run.text, lit).map((part, j) => <Text key={`${i}-${j}`} style={part.lit && band ? { backgroundColor: band } : undefined}>{marked(part.text)}</Text>)))}
-      {cut && at === shown.length - 1 ? MORE : ''}
+      {short && at === shown.length - 1 ? MORE : ''}
     </Text>
   ));
-  if (!lines) return <Text selectable={selectable} style={style}>{body(textRuns(texts, quranOpen), false)}</Text>;
+  if (!lines) return <Text selectable={selectable} style={style}>{body(textRuns(texts, quranOpen), cut)}</Text>;
   return <WholeLines texts={texts} open={quranOpen} lines={lines} style={style} selectable={selectable} body={body} />;
 }
 
