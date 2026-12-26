@@ -41,6 +41,8 @@ is a scene. It replaces the table of events by surahs, which stays in the code o
   (`shared/quran/prophets/meanings.json`).
   It holds the word's place in its ayah, `count` when the phrase is longer than one word, and the meaning. The words
   themselves come from the mushaf, never from this file.
+- Full screen, Ibn Kathir's words open from a button. A scene with `beside` shows them under its ayat instead. Zakariyya's third scene has it
+  (owner, 2026-12-26): Ibn Kathir stops inside the du'a of Maryam to say what moved him to ask, and without that sentence the change of surah has no reason.
 - Weak reports, disputed details and reports from the People of the Book stay in the book.
 
 ## The pictures

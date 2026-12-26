@@ -23,7 +23,7 @@ import { useSceneSize } from '../scenes/SceneFrame';
 import Veil from '../scenes/Veil';
 import PictureBand from './PictureBand';
 import { filmPicture } from './pictures';
-import { explainName, placeName, SceneAyat, SceneSheet, sceneTitle } from './SceneText';
+import { Explained, explainName, explainSources, placeName, SceneAyat, SceneSheet, sceneTitle } from './SceneText';
 
 const HEAD = 56;
 const SIDE = 44;
@@ -49,6 +49,12 @@ function ScenePage({ film: { picture, faint }, scene, books, room, onWord }: { f
           <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: SIDE, gap: 14 }}>
             <SceneAyat ayat={scene.ayat} color={DRAWN_ART.onDark} center zoom={SCENE_ZOOM} />
             <Text style={{ color: DRAWN_ART.onDarkQuiet, fontSize: 16, textAlign: 'center' }}>{placeName(scene.ayat)}</Text>
+            {scene.beside ? (
+              <>
+                <Explained scene={scene} palette={{ ...dark, quote: DRAWN_ART.onDark }} />
+                <SourceLine sources={explainSources(scene)} palette={{ ...dark, muted: quietInk(false) }} />
+              </>
+            ) : null}
             <SceneMeanings meanings={meaningsOf(scene)} darkInk={false} onOpen={onWord} />
             <SourceLine sources={sourcesOf(books)} palette={{ ...dark, muted: quietInk(false) }} />
           </View>
@@ -84,7 +90,7 @@ export default function ProphetScenes({ prophet, story, start }: { prophet: Prop
             <StepDots column backed room={height - top - bottom} names={scenes.slice(from, to).map(sceneTitle)} at={at - from} onPick={step => setAt(from + step)} palette={DOTS} />
           </View>
         ) : null}
-        {scenes[at].explain.length || scenes[at].others.length ? (
+        {(scenes[at].explain.length && !scenes[at].beside) || scenes[at].others.length ? (
           <View style={{ position: 'absolute', bottom: insets.bottom + 24, alignSelf: 'center' }}>
             <Button variant="primary" big label={explainName(scenes[at])} onPress={() => setOpen(true)} />
           </View>
