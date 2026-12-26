@@ -21,7 +21,7 @@ const SAHIH = { bukhari: { book: 'صحيح البخاري', author: 'البخا�
 export type SceneBook = keyof typeof BOOKS;
 export type SahihCut = { book: keyof typeof SAHIH; hadith: number; opens: string; ends: string };
 export type SurahBlock =
-  | { kind: 'ayat'; from: number; to: number; basmala?: boolean }
+  | { kind: 'ayat'; from: number; to: number; basmala?: boolean; zoom?: number }
   | { kind: 'meanings'; meanings: DrawnMeaning[] }
   | { kind: 'heading'; text: string }
   | { kind: 'words'; book: SceneBook; at: string; url: string; parts: string[]; hadith?: boolean }
