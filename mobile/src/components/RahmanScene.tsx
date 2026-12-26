@@ -147,7 +147,7 @@ export default function RahmanScene() {
   const list = useRef<FlatList<Laid[]>>(null);
   const scrolled = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const item = Math.round(event.nativeEvent.contentOffset.y / listHeight);
-    setAt(wide ? item * 2 : item);
+    setAt(before => (!wide ? item : spreadStart(before) === item * 2 ? before : item * 2));
   }, [listHeight, wide]);
   const here = pages?.[at];
   const share = () => {
