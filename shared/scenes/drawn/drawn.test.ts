@@ -41,6 +41,8 @@ test('every word meaning explains a word of its own page, in the words of the bo
   }
 });
 
+const COMPARED_BY_EYE = ['tabari', 'ibnkathir', 'fath', 'badai', 'tirmidhi'];
+
 test('a scene of a whole surah shows its ayat once and in order, and explains them in the words of its books', () => {
   const ownBooks: Partial<Record<string, (keys: string[]) => string>> = {
     sadi: keys => keys.flatMap(sadiPassages).map(({ text }) => bookText(text)).join('\n'),
@@ -61,7 +63,8 @@ test('a scene of a whole surah shows its ayat once and in order, and explains th
         if (block.kind === 'sahih') expect(() => sahihWords(block, sahihText), `${scene.id}: ${page.name}`).not.toThrow();
         if (block.kind !== 'words') continue;
         const book = ownBooks[block.book]?.(keys);
-        if (book) for (const part of block.parts) expect(book, `${scene.id}: ${page.name}`).toContain(part);
+        if (!book) expect(COMPARED_BY_EYE, `${scene.id}: ${page.name}`).toContain(block.book);
+        else for (const part of block.parts) expect(book, `${scene.id}: ${page.name}`).toContain(part);
       }
     }
   }
