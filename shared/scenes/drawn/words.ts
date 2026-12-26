@@ -20,7 +20,7 @@ export function scenePassage(scene: BookScene, { words: [from, until] }: BookPag
   return passage(scene.book, scene.book === 'siyar' ? scene.printed[0] : scene.hadith, text.slice(words[from].index, last.index + last[0].length), true);
 }
 
-const WAHHAJ = { book: 'الكوكب الوهاج شرح صحيح مسلم', author: 'الهرري', edition: 'دار المنهاج' };
+const WAHHAJ = { book: 'الكوكب الوهاج للهرري', edition: 'دار المنهاج' };
 export const bookMeanings = (scene: BookScene, page: BookPage) => (page.meanings ?? []).map(({ phrase, meaning }) => ({
   phrase: passage(scene.book, scene.book === 'siyar' ? scene.printed[0] : scene.hadith, phrase, true), says: passage('wahhaj', -1, meaning, true),
 }));

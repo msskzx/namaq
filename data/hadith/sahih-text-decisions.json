@@ -28,7 +28,7 @@
   "book": "muslim", "n": 868, "route": "٤٦", "decision": "fix",
   "wrong": "عَنْ ابْنِ عَبَّاسٍ", "right": "عَنِ ابْنِ عَبَّاسٍ",
   "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٢/٥٩٣ (shamela.ws/book/1727/1936); scan, archive.org/details/sahih_moslim_abdelbaki; the owner, 2026-12-26",
-  "note": "the export drops the vowels that the print has"
+  "note": "the print has «عَنِ ابْنِ»"
  },
  {
   "book": "muslim", "n": 868, "route": "٤٦", "decision": "fix",
@@ -63,7 +63,7 @@
  {
   "book": "muslim", "n": 868, "route": "٤٦", "decision": "fix",
   "wrong": "هؤلاء قوم ضماد", "right": "هَؤُلَاءِ قَوْمُ ضِمَادٍ",
-  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٢/٥٩٤ (shamela.ws/book/1727/1937); scan, archive.org/details/sahih_moslim_abdelbaki; the owner, 2026-12-26",
+  "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٢/٥٩٤ (shamela.ws/book/1727/1936); scan, archive.org/details/sahih_moslim_abdelbaki; the owner, 2026-12-26",
   "note": "the export drops the vowels that the print has"
  },
  {
@@ -76,6 +76,6 @@
   "book": "muslim", "n": 868, "route": "٤٦", "decision": "fix",
   "wrong": "لَا مُضِلَّ لَهُ وَمَنْ", "right": "لَا مُضِلَّ لَهُ. وَمَنْ",
   "witness": "صحيح مسلم، ت. محمد فؤاد عبد الباقي، ٢/٥٩٣ (shamela.ws/book/1727/1936); scan, archive.org/details/sahih_moslim_abdelbaki; the owner, 2026-12-26",
-  "note": "the export drops the vowels that the print has"
+  "note": "the print has a stop after «لَهُ», and the export has none"
  }
 ]
