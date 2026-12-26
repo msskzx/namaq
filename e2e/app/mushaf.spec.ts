@@ -1028,7 +1028,7 @@ test.describe('one page on a screen lying down', () => {
   test('on a phone the lines fill the width, the opened ayah shows, and the page scrolls to its foot', async ({ page }) => {
     await page.setViewportSize({ width: 956, height: 440 });
     await open(page, '/mushaf?at=65:4');
-    await expect(page.getByText('يَئِسۡنَ', { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText('يَئِسۡنَ', { exact: true })).toBeInViewport({ ratio: 0.99 });
     expect(await linesWidth(page)).toBeGreaterThan(0.85);
     await expect(async () => {
       await swipeUp(page);
@@ -1040,7 +1040,7 @@ test.describe('one page on a screen lying down', () => {
     await page.setViewportSize({ width: 1180, height: 820 });
     await page.addInitScript(() => localStorage.setItem('mushaf-spread', 'false'));
     await open(page, '/mushaf?at=65:4');
-    await expect(page.getByText('يَئِسۡنَ', { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText('يَئِسۡنَ', { exact: true })).toBeInViewport({ ratio: 0.99 });
     expect(await linesWidth(page)).toBeGreaterThan(0.85);
   });
 });

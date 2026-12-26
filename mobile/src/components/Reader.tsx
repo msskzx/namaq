@@ -20,6 +20,7 @@ import ReciteSheet, { type ReciteStart } from './recite/ReciteSheet';
 import TabHint from './TabHint';
 import TopBar, { TOP_BAR } from '@/ui/TopBar';
 import { LISTEN_BAR, tabBarBottom, tabBarTop } from '@/ui/tabBarSpace';
+import TurnWatch from './TurnWatch';
 import ReaderPager from './ReaderPager';
 import MushafPageView, { isOpening, type Touch, type Write } from './MushafPageView';
 import { IndexSheet, type Jump } from './ReaderSheets';
@@ -66,6 +67,7 @@ import { useBeforePaint } from '@/lib/hooks/useBeforePaint';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { useLater } from '@/lib/hooks/useLater';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
+import { cameraRoom } from '@/lib/cameraRoom';
 import { useReaderOrientation } from '@/lib/hooks/useReaderOrientation';
 import { plainKey, useKeys } from '@/lib/hooks/useKeys';
 import { useAwakeWhileFocused } from '@/lib/hooks/useAwakeWhileFocused';
@@ -127,6 +129,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     bubble?: PartBubble } | null>(null);
   const [phrase, setPhrase] = useState<string | null>(null);
   const [size, setSize] = useState(() => { const { width, height } = Dimensions.get('window'); return { width, height }; });
+  const [facing, setFacing] = useState(0);
   const [zoom, setZoom] = useState(() => settleZoom(readJson(ZOOM, isNumberIn(0, Infinity)) ?? 1));
   const flowing = zoom > 1;
   const [heights, setHeights] = useState<Record<number, number>>({});
@@ -323,7 +326,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
   const [spreadOn] = mushafSpread.use();
   const spread = spreadOn && showsSpread(size.width, size.height) && !flowing && !reciting;
-  const pageWidth = size.width - insets.left - insets.right;
+  const sides = cameraRoom(insets, facing);
+  const watchesTurn = focused && Platform.OS === 'ios' && !Platform.isPad && fitsWidth(size.width, size.height);
+  const pageWidth = size.width - sides.left - sides.right;
   const markFor = (gesture: Touching, key: string | null, word?: number) =>
     setMark(current => (key && !(gesture === 'tap' && current?.key === key) ? { key, page: pageOfAyah(key) ?? page, ...(gesture === 'long' && word !== undefined ? { words: { from: word, to: word } } : {}) } : null));
   const touches = usePageTouch((gesture, key, x, y, word, lines) => {
@@ -457,7 +462,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   };
   const render = (at: number) => {
     const { width } = size;
-    if (!spread) return <View style={{ paddingLeft: insets.left, paddingRight: insets.right }}>{pageView(at, pageWidth)}</View>;
+    if (!spread) return <View style={{ paddingLeft: sides.left, paddingRight: sides.right }}>{pageView(at, pageWidth)}</View>;
     return (
       <View style={{ flexDirection: 'row', width, height }}>
         {spreadOf(at * 2 - 1).map(one => <View key={one} style={{ width: width / 2 }}>{pageView(one, width / 2)}</View>)}
@@ -490,6 +495,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const actionsAt = actions && !actions.dragging ? { x: actions.x, y: actions.lines?.top ?? actions.y } : null;
   return (
     <View ref={root} style={{ flex: 1, backgroundColor: palette.card }} onLayout={event => { const { width, height } = event.nativeEvent.layout; setSize(was => (was.width === width && was.height === height ? was : { width, height })); root.current?.measureInWindow((_x: number, y: number) => { origin.current = y; }); }}>
+      {watchesTurn && <TurnWatch onTurn={setFacing} />}
       <GestureDetector gesture={scrollGesture}>
       <ScrollView ref={scroller} scrollEnabled={!pinching && !actions?.holding && (!!keyboard || scrolls)} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always" scrollEventThrottle={32}
         onScroll={event => { scrolled.current = event.nativeEvent.contentOffset.y; scrollY.current = scrolled.current; }}

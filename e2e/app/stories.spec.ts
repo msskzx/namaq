@@ -96,6 +96,7 @@ test('«شاهد» plays the hadith full screen: a tap stops it, the bar moves i
   }
   await page.mouse.click(width / 2, height / 2);
   await expect(bar).toBeVisible();
+  await expect.poll(() => film.evaluate(() => (window as unknown as { pausedAt: number }).pausedAt)).toBeGreaterThan(0);
   const held = await now();
   expect(await now()).toBe(held);
   const box = (await bar.boundingBox())!;
