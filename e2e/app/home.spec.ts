@@ -413,8 +413,7 @@ test.describe('a new user', () => {
       await page.clock.setFixedTime(new Date('2026-12-26T12:00:00Z'));
       await open(page, '/');
       await page.mouse.move(380, 500);
-      // A hadith Ibn Rajab added to the Forty has his book in its title, and on some days it comes first (2026-12-27).
-      const head = page.getByRole('heading', { name: /^من (الأربعين النووية|جامع العلوم والحكم)$/ }).first();
+      const head = page.getByRole('heading', { name: 'من الأربعين النووية', exact: true }).first();
       await expect(async () => {
         await page.mouse.wheel(0, 1500);
         await expect(head).toBeAttached({ timeout: 1000 });
