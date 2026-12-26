@@ -34,7 +34,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:530](../../mobile/src/components/Reader.tsx#L530) |
+| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:531](../../mobile/src/components/Reader.tsx#L531) |
 | `TajweedSetting` | الأحكام في «تحفة الأطفال» | [تحفة الأطفال](tuhfa.md) | [components/Settings.tsx:132](../../mobile/src/components/Settings.tsx#L132) |
 
 ## Sheets
