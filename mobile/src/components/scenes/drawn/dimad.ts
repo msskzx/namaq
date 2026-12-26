@@ -7,7 +7,7 @@ export const dimad: SceneAssets = {
   coverPage: 8,
   sheets: {
     file: require('../../../../assets/scenes/dimad.pack') as number,
-    places: { wind: [0, 73646], lane: [73646, 71610], calm: [145256, 75258], shore: [220514, 192086], deep: [412600, 86824], sunrise: [499424, 227144], sarat: [726568, 85212], door: [811780, 117682] },
+    places: { wind: [0, 73646], lane: [73646, 71610], calm: [145256, 75258], dusk: [220514, 38930], deep: [259444, 83796], sunrise: [343240, 227144], sarat: [570384, 85212], door: [655596, 117682] },
   },
   places: places as unknown as SceneAssets['places'],
 };

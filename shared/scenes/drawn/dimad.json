@@ -21,7 +21,7 @@
    ],
    "meanings": [
     {
-     "phrase": "الرِّيحِ",
+     "phrase": "الرِّيحِ",
      "meaning": "الجنون ومس الجن",
      "at": "١٠/٣٤٣",
      "url": "https://shamela.ws/book/18268/4142"
@@ -84,8 +84,8 @@
    "darkInk": false,
    "veil": [
     37,
-    40,
-    49
+    39,
+    53
    ]
   },
   {
@@ -95,12 +95,12 @@
    ],
    "isnad": false,
    "start": 39,
-   "stop": 42.9,
+   "stop": 43.4,
    "darkInk": false,
    "veil": [
-    36,
-    41,
-    44
+    34,
+    33,
+    50
    ]
   },
   {
@@ -109,13 +109,13 @@
     149
    ],
    "isnad": false,
-   "start": 43.9,
-   "stop": 49.2,
+   "start": 43.4,
+   "stop": 48.7,
    "darkInk": false,
    "veil": [
-    15,
-    47,
-    64
+    37,
+    40,
+    49
    ]
   },
   {
@@ -124,13 +124,13 @@
     153
    ],
    "isnad": false,
-   "start": 49.2,
+   "start": 49.7,
    "stop": 53.2,
    "darkInk": false,
    "veil": [
-    37,
+    35,
     41,
-    46
+    47
    ],
    "meanings": [
     {

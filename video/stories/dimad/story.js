@@ -10,7 +10,7 @@ const STORY = {
   leading: 1.95,
   hold: 0.4,
   pages: {
-    0: { d: 9.2, s: 56 },
+    0: { d: 9.2, s: 56, chain: 33 },
     1: { d: 7.5, s: 76 },
     2: { d: 7.2, s: 76 },
     3: { d: 7.5, s: 76 },
@@ -22,13 +22,13 @@ const STORY = {
     9: { d: 6.8 },
     10: { d: 5.6 },
   },
-  film: { pages: [5.4, 4.7, 4.5, 4.7, 3.8, 3.2, 3.6, 2.8, 4.1] },
+  film: { pages: [5.4, 4.7, 4.5, 4.7, 3.8, 3.2, 4.2, 6, 4.1] },
   shots: [
     { n: 'wind', shade: 0 },
     { n: 'lane', from: [1, -0.5], fade: 1, shade: 0 },
     { n: 'calm', from: [3, -0.6], fade: 1.4, shade: 0 },
-    { n: 'shore', from: [5, -0.5], fade: 1.2, shade: 0 },
-    { n: 'deep', from: [6, -0.5], fade: 1, shade: 0 },
+    { n: 'dusk', from: [5, -0.5], fade: 1.2, shade: 0 },
+    { n: 'deep', from: [7, -0.5], fade: 1, shade: 0 },
     { n: 'sunrise', from: [8, -0.6], fade: 1.4, shade: 0 },
     { n: 'sarat', from: [9, -0.5], fade: 1.1, shade: 0 },
     { n: 'door', from: [10, -0.5], fade: 1.2, shade: 0 },
@@ -344,99 +344,23 @@ function sea(U, y0, y1, c, s = 0.35) {
     );
   }
 }
-const shore = () => {
-  const U = new Under(W, H + 60, 1),
-    B = new Brush(U, { seed: 21 });
-  U.grad(
-    0,
-    1e3,
-    [
-      [0, '#173049'],
-      [0.4, '#345a70'],
-      [0.75, '#7d96a0'],
-      [1, '#e2c39b'],
-    ],
-    { a: 0.03, s: 0.12 },
-  );
-  const r = rng(9);
-  for (let i = 0; i < 10; i++) {
-    const y = 330 + i * 66,
-      L = 300 + r() * 420,
-      X0 = r() * 1e3 - 200;
-    U.sh((q) => q.ellipse(X0, y, L / 2, 8 + r() * 14, 0, 0, 7), ['#b39c93', '#54788a', '#e7cba6'][i % 3], { a: 0, s: 0.1, al: 0.55 });
-  }
-  sea(U, 1e3, 1720, ['#6f9aa5', '#2f7186', '#14506b', '#2f7c86'], 0.3);
-  const calm = painted(B);
-  const crest = 118,
-    y = 1500,
-    edge = (a) => y + Math.sin(a * 6e-3 + 2) * crest * 0.2,
-    E = Array.from({ length: 30 }, (_, i) => [i * 40 - 40, edge(i * 40 - 40)]),
-    back = [...E].reverse(),
-    F = [],
-    G = [];
-  U.sh([...E.map((p) => [p[0], p[1] - crest]), ...back.map((p) => [p[0], p[1] + crest * 0.12])], '#1c6379', { a: 0.02, s: 0.25 });
-  U.sh([...E.map((p) => [p[0], p[1] - crest * 1.02]), ...back.map((p) => [p[0], p[1] - crest * 0.66])], '#6fb7b4', { a: 0.02, s: 0.25 });
-  for (let a = -40; a <= 1120; a += 14) {
-    const n = noise(a * 3.1 + 300, 90, 2),
-      m = noise(a * 7 + 77, 40, 3);
-    F.push([a, edge(a) - crest * (1.03 + 0.08 * m)]);
-    G.push([a, edge(a) - crest * (0.98 - 0.46 * (1 + n * 0.9) * (0.6 + 0.4 * m))]);
-  }
-  const outline = (q) => [...F, ...back.map((p) => [p[0], p[1] + crest * 0.12])].forEach((point) => q.lineTo(...point)),
-    wave = cut(painted(B), outline);
-  U.sh([...F, ...[...G].reverse()], '#f3ead6', { a: 0.05, s: 0.3, f: 1 });
-  const flecks = [],
-    q = rng(41);
-  for (let j = 0; j < 26; j++) {
-    const a = q() * 1080,
-      b = edge(a) - crest * (0.1 + 0.5 * q()),
-      L = 18 + q() * 70,
-      h = 2 + 3 * q();
-    flecks.push([a, b, L, h]);
-    U.sh((z) => z.ellipse(a, b, L, h, 0.05, 0, 7), '#cfe3da', { a: 0, s: 0.2, al: 0.8, f: 1 });
-  }
-  const foam = cut(painted(B), (z) => {
-    [...F, ...[...G].reverse()].forEach((point) => z.lineTo(...point));
-    flecks.forEach(([a, b, L, h]) => (z.moveTo(a + L, b), z.ellipse(a, b, L, h + 2, 0.05, 0, 7)));
-  });
-  const by = 1700;
-  U.sh(
-    (q) => {
-      q.moveTo(-10, by + 10);
-      q.bezierCurveTo(260, by - 34, 700, by + 44, 1090, by - 20);
-      q.lineTo(1090, U.h);
-      q.lineTo(-10, U.h);
-    },
-    '#f1e6cf',
-    { a: 0.04, s: 0.1, f: 1 },
-  );
-  U.sh(
-    (q) => {
-      q.moveTo(-10, by + 30);
-      q.bezierCurveTo(260, by - 10, 700, by + 66, 1090, by + 4);
-      q.lineTo(1090, U.h);
-      q.lineTo(-10, U.h);
-    },
-    '#9c7f63',
-    { a: 0.04 },
-  );
-  U.sh(
-    (q) => {
-      q.moveTo(-10, 1800);
-      q.bezierCurveTo(300, 1760, 700, 1840, 1090, 1770);
-      q.lineTo(1090, U.h);
-      q.lineTo(-10, U.h);
-    },
-    '#c19c70',
-    { a: 0.05 },
-  );
-  const sand = cut(painted(B, 0, U.h), (z) => {
-    z.moveTo(-10, by + 6);
-    z.bezierCurveTo(260, by - 38, 700, by + 40, 1090, by - 24);
-    z.lineTo(1090, U.h);
-    z.lineTo(-10, U.h);
-  });
-  return { shore: placed(calm), wave: placed(wave), foam: placed(foam), sand: placed(sand) };
+const atDusk = (c) => {
+  const x = c.getContext('2d');
+  x.globalCompositeOperation = 'source-atop';
+  x.fillStyle = 'rgba(52,44,104,.3)';
+  x.fillRect(0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'multiply';
+  x.fillStyle = '#a79ad0';
+  const shape = cv(c.width, c.height);
+  shape.drawImage(c, 0, 0);
+  x.fillRect(0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'destination-in';
+  x.drawImage(shape.c, 0, 0);
+  return c;
+};
+const dusk = () => {
+  const { lane: street, cloth } = lane();
+  return { street: placed(atDusk(street.c)), awning: placed(atDusk(cloth.c)) };
 };
 const deep = () => {
   const U = new Under(W, DEPTH, 2),
@@ -913,7 +837,7 @@ const LAYERS = {
   wind: whole(valley(WIND, 'windy')),
   lane: whole(lane),
   calm: whole(valley(CALM, 'still')),
-  shore: whole(shore),
+  dusk: whole(dusk),
   deep,
   sunrise: whole(sunrise),
   sarat: whole(sarat),

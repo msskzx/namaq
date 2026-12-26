@@ -40,6 +40,7 @@ if (FILM) {
       ref: o.ref,
       au: o.au,
       dy: o.dy || 0,
+      chain: o.chain || 0,
       m: meanings(i),
     };
     t += d;
@@ -149,6 +150,8 @@ const darkInk = (page) => {
   const [r, g, b] = (page.ink || CO.ink).match(/[\da-f]{2}/gi).map((part) => parseInt(part, 16));
   return 0.299 * r + 0.587 * g + 0.114 * b < 128;
 };
+const CHAIN_BEAT = 0.02;
+const chained = (page) => (darkInk(page) ? '#5f534d' : '#b5ac9c');
 const quiet = (page) => (darkInk(page) ? '#4a3d38' : '#d9d5cb');
 const sourceLines = () => [STORY.ref, ...(STORY.meaningsFrom || '').split('\n')].filter(Boolean);
 const VEIL = 0.78,
@@ -202,15 +205,16 @@ function text(t) {
     const ex = cl((p.B - t) / 0.28),
       u = t - p.A,
       d0 = 0.35,
-      st = Math.min(0.24, ((p.B - p.A) * 0.5 - d0) / p.w.length);
+      st = Math.min(0.24, ((p.B - p.A) * 0.5 - d0 - p.chain * CHAIN_BEAT) / (p.w.length - p.chain)),
+      comes = (i) => d0 + Math.min(i, p.chain) * CHAIN_BEAT + Math.max(0, i - p.chain) * st;
     x.globalAlpha = ex * ease(u / 0.5);
     layVeil(x, p);
     p.w.forEach((k, i) => {
-      const q = out((u - d0 - i * st) / 0.4);
+      const q = out((u - comes(i)) / 0.4);
       if (q <= 0) return;
       x.globalAlpha = ex * q;
       x.font = `${p.s}px ${p.f}`;
-      x.fillStyle = p.gold?.test(k.k.replace(/[\u064b-\u0670]/g, '')) ? p.au || CO.gold : p.ink || CO.ink;
+      x.fillStyle = p.gold?.test(k.k.replace(/[\u064b-\u0670]/g, '')) ? p.au || CO.gold : i < p.chain ? chained(p) : p.ink || CO.ink;
       for (const [b, a] of STORY.flat
         ? [[0, 0]]
         : [
@@ -221,7 +225,7 @@ function text(t) {
         write(x, k.k, k.x, k.y + (1 - q) * 16);
       }
     });
-    const after = d0 + p.w.length * st + 0.5;
+    const after = comes(p.w.length) + 0.2;
     if (p.rule) {
       x.globalAlpha = 0.6 * ex * ease((u - after + 0.3) / 0.6);
       x.fillStyle = quiet(p);
