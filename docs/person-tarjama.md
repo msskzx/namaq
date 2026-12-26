@@ -64,9 +64,9 @@ The owner ruled on 2026-12-13 that when the editor's note gives a report's numbe
 
 ## How a name is vowelled
 
-A name shows al-Dhahabi's vowels, never ours (owner, 2026-12-06). `vowelledName` takes the words that open one of the person's own lines when they are the name itself and stand in the nominative. A line in the genitive or accusative («جَعْفَرِ بنِ …») is no heading.
+A name shows al-Dhahabi's vowels (owner, 2026-12-06). `vowelledName` takes the words that open one of the person's own lines when they are the name itself and stand in the nominative. A line in the genitive or accusative («جَعْفَرِ بنِ …») is no heading.
 
-That left 48 names bare, and the owner asked for them on 2026-12-26. Our edition prints the caliphs' volume without vowels, and some people are known by a name their heading does not open with («أبو هريرة»). `data/graph/decisions/nameVowels.json` lists where al-Dhahabi vowels these names elsewhere in the Siyar, with the volume and the page. When no page has the whole name in the nominative, the entry gives it in parts, each part copied from a page. A test reads every page listed. Only «رسول الله ﷺ» is written without vowels.
+That left 48 names bare, and the owner asked for them on 2026-12-26. Our edition prints the caliphs' volume without vowels, and some people are known by a name their heading does not open with («أبو هريرة»). `data/graph/decisions/nameVowels.json` lists where al-Dhahabi vowels these names elsewhere in the Siyar, with the volume and the page. Every place cited speaks of that person, or of the father they share with the person named there. When no page has the whole name, the entry gives it in parts. When the page has a word in another case, `printed` keeps al-Dhahabi's form and `text` gives the nominative. The vowels inside a word are his, and that case ending is ours. A test reads every page listed, and checks that the two forms differ only in their endings. Only «رسول الله ﷺ» is written without vowels.
 
 ## The ring beside a name
 

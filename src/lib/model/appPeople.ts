@@ -39,7 +39,7 @@ function attendance(battles: PersonLink[], absentFrom: PersonLink[]) {
 const sameRef = (a: PageRef, b: PageRef) => a.volume === b.volume && a.page === b.page && a.work === b.work;
 
 export const NAME_VOWELS_FILE = 'data/graph/decisions/nameVowels.json';
-export const NAME_VOWELS = (JSON.parse(readFileSync(NAME_VOWELS_FILE, 'utf8')) as { names: Record<string, { text: string; volume: number; page: string }[]> }).names;
+export const NAME_VOWELS = (JSON.parse(readFileSync(NAME_VOWELS_FILE, 'utf8')) as { names: Record<string, { text: string; printed?: string; volume: number; page: string }[]> }).names;
 
 // see docs/person-tarjama.md
 export function vowelledName(person: AppPerson): Pick<AppPerson, 'vowelled'> | Record<string, never> {

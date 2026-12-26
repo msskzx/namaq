@@ -17,7 +17,7 @@ export const TITLE_SEALS: readonly Seal[] = [
   title('amin-al-ummah', 'أَمِيْنُ', 'الأُمَّةِ'),
   title('hawari-al-ummah', 'حَوَارِيُّ', 'الأُمَّةِ'),
   title('sayyidat-nisa-ahl-al-jannah', 'سَيِّدَةُ نِسَاءِ', 'أَهْلِ الجَنَّةِ'),
-  title('siddiqa', 'صِدِّيْقَةُ'),
+  title('siddiqa', 'الصِّدِّيْقَةُ'),
   laqab('الطاهرة', 'الطَّاهِرَةُ'),
   laqab('عتيق', 'عَتِيْقٌ'),
   laqab('أسد الله', 'أَسَدُ اللهِ'),

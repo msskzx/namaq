@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "dependenciesHash": "d8eead67de687703704f44f988a877015457fff20b52d3163e5f44a261287277",
+    "dependenciesHash": "7de1febc617508da599c51878e0e61c566092617f41aad7a669ee07918eff330",
     "pins": {
       "kfgqpc-hafs-data-v18": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
       "quran-api-ara-quranbazzi": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
@@ -62,7 +62,7 @@
       "zad-al-maad": "f888ecb78cce0693bb384628e8ce8647cae18112364bb72996ce20482d35ac57"
     },
     "graph": {
-      "decisions": "eb7c236d0703fc9a79104cdcd6f5377488e4529cc99774dbfa9709430dcbd6ab",
+      "decisions": "09b6a95ec982e4086dd027f916edd0f558a4fc3d8ff884147572bc7766350824",
       "holds": "5da12f19397a0db473a060e9736bd888f9aae9a476cce132f663dbe0ca235918",
       "readings": "bf9fa558493d81927ce2739732a9c2840fb0abd271534ac382c4c6412131fcfd",
       "vocabulary": "186d2a025d68cc3a9165468fb416d8fbae214ae38813ca1171818016633fff27"
@@ -81,7 +81,7 @@
       "scripts/graph/resolution": "e7a0f66bdf10d987b4fa13bc4e9680b78ba970473cb608cf48433f35d5c6b914",
       "scripts/graph/writers": "b35fbcefc356785056f7098ace35dc1b664cd8295e53ed0de395b4e35337665e",
       "scripts/app": "3d3299956b15e7e946fb93a2eb5e810805c3d8d4b63e31b8d1ae013fbe5f9403",
-      "src/lib/model": "c881c93af374d72bfaf4b2c36901471cdd031e56934729970cc7d686748c6759",
+      "src/lib/model": "61da489cfc88274c3cab31cd8aa6e8852d2070c3b5945d34e2aec81a9598aa6a",
       "src/lib/knowledge": "9f036cabe0b07f69c9d2697c183bfae6e29a45fa89df6ba2694831432e5427b9"
     }
   },
@@ -93,7 +93,7 @@
       "schema": "e81bdc969fa95052200ff771b4d4a6138d8cd97dd5aeb2510e706f22aa437b1e",
       "tables": {
         "app_ayah": "8287beca122bcbc9d6e7b0298dba4843bc9ca26d3d755d3fe0672cefc254cf75",
-        "app_biography": "0994a101851e7ec5062f0df6bac3c97fdaa01fd2e55faa005b35a715ad851921",
+        "app_biography": "9dbd38ac5ac9a8b93c46e0e9a822093d9a988e0ad7deca97fa166d73a2e1c576",
         "app_citation": "ebd32bff2102c08dc53e1c233152c6d2a6ce4f20db1b7fdfb17409330235ca46",
         "ayah": "76bf4c4ae2f7e6fd16304c42903ad5e022afa455a9f7a4ded7c7ec202b4382dc",
         "citation": "c4673ad8f338b8f87c23ba340aea48eca51561d7c80a01ae5a282770b6acc1cd",

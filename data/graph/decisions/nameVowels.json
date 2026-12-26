@@ -1,5 +1,5 @@
 {
- "about": "Names al-Dhahabi vowels somewhere other than the line that opens the person's own entry: the caliphs' volume is printed without vowels in our edition, and some people are known by a name their heading does not open with. Each part is his wording on that printed page, unchanged; the parts joined are the name in the nominative. No vowel here is ours.",
+ "about": "Names al-Dhahabi vowels somewhere other than the line that opens the person's own entry: the caliphs' volume is printed without vowels in our edition, and some people are known by a name their heading does not open with. Each part is his wording about that person, or about the father they share with the person named there, on that printed page; the parts joined are the name. The vowels inside a word are always his. Where the page has the word in another case, `printed` keeps his form and `text` is the nominative, so that ending is set by us.",
  "names": {
   "abu-bakr-as-siddiq": [
    {
@@ -80,9 +80,9 @@
   ],
   "abu-bardah-ibn-niyar": [
    {
-    "text": "أَبُو بُرْدَةَ بنُ نِيَارِ",
-    "volume": 5,
-    "page": "35"
+    "text": "أَبُو بُرْدَةَ بنُ نِيَارٍ",
+    "volume": 4,
+    "page": "189"
    }
   ],
   "abu-dharr-al-ghifari": [
@@ -256,8 +256,8 @@
   "arwa-bint-abd-al-muttalib": [
    {
     "text": "أَرْوَى",
-    "volume": 4,
-    "page": "106"
+    "volume": 5,
+    "page": "272"
    },
    {
     "text": "بِنْتُ عَبْدِ المُطَّلِبِ",
@@ -267,14 +267,10 @@
   ],
   "al-bayda-bint-abd-al-muttalib": [
    {
-    "text": "البَيْضَاءُ",
-    "volume": 5,
-    "page": "168"
-   },
-   {
-    "text": "بِنْتُ عَبْدِ المُطَّلِبِ",
-    "volume": 5,
-    "page": "211"
+    "text": "البَيْضَاءُ بِنْتُ عَبْدِ المُطَّلِبِ",
+    "volume": 6,
+    "page": "18",
+    "printed": "البَيْضَاءِ بِنْتِ عَبْدِ المُطَّلِبِ"
    }
   ],
   "at-tufayl-ibn-amr-ad-dawsi": [
@@ -296,14 +292,10 @@
   ],
   "al-abbas-ibn-abd-al-muttalib": [
    {
-    "text": "العَبَّاسُ",
-    "volume": 4,
-    "page": "199"
-   },
-   {
-    "text": "بنُ عَبْدِ المُطَّلِبِ",
-    "volume": 4,
-    "page": "173"
+    "text": "العَبَّاسُ بنُ عَبْدِ المُطَّلِبِ",
+    "volume": 5,
+    "page": "100",
+    "printed": "العَبَّاسَ بنَ عَبْدِ المُطَّلِبِ"
    }
   ],
   "umm-kulthum-bint-muhammad": [
@@ -315,31 +307,23 @@
    {
     "text": "مُحَمَّدٍ",
     "volume": 5,
-    "page": "236"
+    "page": "126"
    }
   ],
   "jaafar-ibn-abi-sufyan-al-hashimi": [
    {
-    "text": "جَعْفَرُ",
+    "text": "جَعْفَرُ بنُ أَبِي سُفْيَانَ",
     "volume": 4,
-    "page": "111"
-   },
-   {
-    "text": "بنُ أَبِي سُفْيَانَ",
-    "volume": 4,
-    "page": "168"
+    "page": "205",
+    "printed": "جَعْفَرِ بنِ أَبِي سُفْيَانَ"
    }
   ],
   "jundub-al-azdi": [
    {
-    "text": "جُنْدُبٌ",
-    "volume": 5,
-    "page": "55"
-   },
-   {
-    "text": "الأَزْدِيُّ",
-    "volume": 5,
-    "page": "47"
+    "text": "جُنْدُبٌ الأَزْدِيُّ",
+    "volume": 6,
+    "page": "175",
+    "printed": "جُنْدُبٍ الأَزْدِيِّ"
    }
   ],
   "ruqayyah-bint-muhammad": [
@@ -351,65 +335,57 @@
    {
     "text": "مُحَمَّدٍ",
     "volume": 5,
-    "page": "236"
+    "page": "126"
    }
   ],
   "zaynab-bint-muhammad": [
    {
     "text": "زَيْنَبُ بِنْتُ",
-    "volume": 4,
-    "page": "329"
+    "volume": 5,
+    "page": "246"
    },
    {
     "text": "مُحَمَّدٍ",
-    "volume": 4,
-    "page": "333"
+    "volume": 5,
+    "page": "126"
    }
   ],
   "abdullah-ibn-zayd-al-najjari": [
    {
-    "text": "عَبْدُ اللهِ بنُ",
-    "volume": 4,
-    "page": "101"
-   },
-   {
-    "text": "زَيْدٍ",
-    "volume": 4,
-    "page": "103"
+    "text": "عَبْدُ اللهِ بنُ زَيْدٍ",
+    "volume": 5,
+    "page": "282"
    },
    {
     "text": "النَّجَّارِيُّ",
-    "volume": 4,
-    "page": "162"
+    "volume": 5,
+    "page": "377"
    }
   ],
   "amr-ibn-said-al-umawi": [
    {
-    "text": "عَمْرُو بنُ",
+    "text": "عَمْرُو بنُ سَعِيْدٍ",
     "volume": 4,
-    "page": "114"
-   },
-   {
-    "text": "سَعِيْدٍ",
-    "volume": 4,
-    "page": "111"
+    "page": "261",
+    "printed": "عَمْرُو بنُ سَعِيْدِ"
    },
    {
     "text": "الأُمَوِيُّ",
     "volume": 4,
-    "page": "259"
+    "page": "261"
    }
   ],
   "awf-ibn-afra": [
    {
-    "text": "عَوْفُ بنُ",
+    "text": "عَوْفُ",
     "volume": 4,
-    "page": "462"
+    "page": "170",
+    "printed": "عَوْفٌ"
    },
    {
-    "text": "عَفْرَاءَ",
+    "text": "بنُ عَفْرَاءَ",
     "volume": 4,
-    "page": "257"
+    "page": "170"
    }
   ]
  }

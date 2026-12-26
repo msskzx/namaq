@@ -9,6 +9,8 @@ import { nasabOf, nominativeName, NAME_VOWELS, VIRTUE_NOT_PRAISE_FILE, VIRTUE_SA
 import { PROPHET_NAME } from '@shared/tarajim';
 import { bareName } from '@shared/tarajimLine';
 
+const withoutEndings = (text: string) => text.replace(/[\u064B-\u0650\u0652]+(?=\u0651?(?: |$))|(?<=\u0651)[\u064B-\u0650](?= |$)/gu, '');
+
 describe('the phone app people', () => {
   it("reads a nasab that stops at the father on in a child's printed line, as al-Dhahabi gives it once for the family", async () => {
     const people = allPeople();
@@ -22,7 +24,7 @@ describe('the phone app people', () => {
     expect(people.find((person) => person.slug === 'al-abbas-ibn-abd-al-muttalib')!.fullName!.text).toContain('عَمُّ رَسُوْلِ اللهِ');
   }, 30_000);
 
-  it("vowels every name as al-Dhahabi does: the opening words of one of his own lines, or words he prints elsewhere, in the nominative, never a vowel of ours", async () => {
+  it("vowels every name as al-Dhahabi does: the opening words of one of his own lines, or words he prints elsewhere, in the nominative, with no vowel of ours but a case ending", async () => {
     const people = allPeople();
     const vowelled = people.filter((person) => person.vowelled);
     expect(people.filter((person) => !person.vowelled).map((person) => person.slug)).toEqual(['prophet-muhammad']);
@@ -31,9 +33,10 @@ describe('the phone app people', () => {
       const borrowed = !person.fullName?.id?.startsWith(`${person.entry.unit}#`);
       const elsewhere = NAME_VOWELS[person.slug];
       if (!elsewhere) expect(borrowed || lines.some((line) => line.startsWith(person.vowelled!)), person.slug).toBe(true);
-      else for (const { text, volume, page } of elsewhere) {
+      else for (const { text, printed: inPrint = text, volume, page } of elsewhere) {
         const printed = loadStorePage('.', 'siyar-alam-al-nubala-risalah', volume, page)!.body.split(/[^\u0621-\u065F\u0670]+/u).join(' ').replace(/ وَ(?=أ)/gu, ' ');
-        expect(` ${printed} `, `${person.slug} ${volume}/${page}`).toContain(` ${text} `);
+        expect(` ${printed} `, `${person.slug} ${volume}/${page}`).toContain(` ${inPrint} `);
+        expect(withoutEndings(text), person.slug).toBe(withoutEndings(inPrint));
       }
       expect(bareName(person.vowelled!), person.slug).toBe(bareName(person.name));
       expect(person.vowelled!.split(' ')[0], person.slug).not.toMatch(/[ًٍَِ]$/u);
