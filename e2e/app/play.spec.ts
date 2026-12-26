@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { clipsText, type ClipId } from '../../shared/play/clips';
 import { LETTER_SAYS, LETTERS, shapeOf } from '../../shared/play/letters';
 import { expect, open, test } from './fixtures';
 
@@ -11,7 +12,7 @@ async function listen(page: Page) {
     window.speechSynthesis.cancel = () => {};
     window.speechSynthesis.speak = spoken => { said.push(spoken.text); setTimeout(() => spoken.onend?.({} as SpeechSynthesisEvent), 300); };
   });
-  return (words: string) => expect.poll(() => page.evaluate(() => (window as unknown as { said: string[] }).said.at(-1)), { timeout: 20_000 }).toBe(words);
+  return (clips: readonly ClipId[]) => expect.poll(() => page.evaluate(() => (window as unknown as { said: string[] }).said.at(-1)), { timeout: 20_000 }).toBe(clipsText(clips));
 }
 
 test('a child digs, drags the stone in and covers it, then the palm grows with no touch and gives its dates', async ({ page }) => {
@@ -23,23 +24,23 @@ test('a child digs, drags the stone in and covers it, then the palm grows with n
     await page.mouse.up();
   };
   await open(page, '/play?game=plant');
-  await heard('احْفِرِ الأَرْض');
+  await heard(['dig']);
   await rub();
-  await heard('ضَعِ النَّوَاةَ فِي الحُفْرَة');
+  await heard(['drop']);
   await page.mouse.move(326, 858);
   await page.mouse.down();
   await page.mouse.move(HOLE.x, HOLE.y, { steps: 8 });
   await page.mouse.up();
-  await heard('غَطِّهَا بِالتُّرَاب');
+  await heard(['cover']);
   await rub();
-  await heard('اقْطِفِ التَّمْر');
+  await heard(['pick']);
   const dates = page.getByRole('button', { name: 'تمرة', exact: true });
   while (await dates.count()) {
     const left = await dates.count();
     await dates.first().click();
     await expect(dates).toHaveCount(left - 1);
   }
-  await heard('الحَمْدُ لِلَّه. انْتَهَتِ اللُّعْبَة');
+  await heard(['praise', 'game-over']);
 });
 
 test('a child fills a letter with a finger, stopping on the way, then hears its name, sound and word', async ({ page }) => {

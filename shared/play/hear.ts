@@ -1,4 +1,5 @@
 import { shuffle, type Random } from '../quiz/random';
+import type { ClipId } from './clips';
 
 export type ThingId = 'moon' | 'sun' | 'sea' | 'ship' | 'mountain' | 'palm';
 export type Thing = { id: ThingId; name: string; that: 'هَذَا' | 'هَذِهِ'; ayah: string; alsoShows?: ThingId };
@@ -28,8 +29,9 @@ export function hearRound(random: Random): Step[] {
 }
 
 export const HEAR_SAYS = {
-  start: 'المِسِ الصُّورَة',
-  find: ({ name }: Thing) => `أَيْنَ ${name}؟`,
-  missed: (touched: Thing, asked: Thing) => `${touched.that} ${touched.name}. أَيْنَ ${asked.name}؟`,
-  end: 'انْتَهَتِ اللُّعْبَة. هَيَّا نَنْظُرْ إِلَى السَّمَاء',
-};
+  start: ['touch-picture'],
+  name: ({ id }: Thing): ClipId[] => [`name-${id}`],
+  find: ({ id }: Thing): ClipId[] => [`where-${id}`],
+  missed: (touched: Thing, asked: Thing): ClipId[] => [`this-${touched.id}`, `where-${asked.id}`],
+  end: ['game-over', 'look-at-sky'],
+} satisfies Record<string, ClipId[] | ((...things: Thing[]) => ClipId[])>;
