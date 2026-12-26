@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { Animated, FlatList, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useIsFocused } from 'expo-router';
-import TabHint from '@/components/TabHint';
 import TopBar from '@/ui/TopBar';
 import PicturePage, { usePageScroll, usePicturePage } from '@/ui/PicturePage';
 import { useStuckLine } from '@/ui/UnderBar';
@@ -100,7 +99,6 @@ export default function UtilitiesTab() {
         )}
       </View>
       <PlaceSheet open={picking} onClose={() => setPicking(false)} palette={palette} />
-      <TabHint id="utilities" palette={palette} />
     </PicturePage>
   );
 }

@@ -31,6 +31,7 @@ function setting<T>(key: string, fallback: T, valid: (value: unknown) => value i
 
 export type { HintId };
 export const hintsSeen = setting<HintId[]>(HINTS_SEEN, [], (value): value is HintId[] => Array.isArray(value) && value.every(item => HINT_IDS.includes(item)));
+export const hintShowings = setting<Record<string, number>>('hint-showings', {}, (value): value is Record<string, number> => isRecord(value) && Object.values(value).every(count => typeof count === 'number'));
 
 export const restOfAyahShown = setting('rest-of-ayah-shown', false, isBoolean);
 

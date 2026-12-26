@@ -1,12 +1,13 @@
-export type HintId = 'read' | 'fasila' | 'branches' | 'compare' | 'prophets' | 'utilities' | 'watch';
+export type TextHintId = 'read' | 'branches' | 'compare' | 'prophets' | 'utilities' | 'watch';
+export type MoveHintId = 'sceneUp' | 'sceneTouch' | 'hold' | 'words' | 'twice' | 'fasila' | 'index' | 'settings' | 'paragraph';
+export type HintId = TextHintId | MoveHintId;
 
-export const HINT_IDS: HintId[] = ['read', 'fasila', 'branches', 'compare', 'prophets', 'utilities', 'watch'];
+export const HINT_IDS: HintId[] = ['read', 'branches', 'compare', 'prophets', 'utilities', 'watch', 'sceneUp', 'sceneTouch', 'hold', 'words', 'twice', 'fasila', 'index', 'settings', 'paragraph'];
 
 export const HINTS_SEEN = 'hints-seen';
 
-export const HINTS: Record<HintId, { ar: string; en: string }> = {
+export const HINTS: Record<TextHintId, { ar: string; en: string }> = {
   read: { ar: 'اضغط آية لتختارها، وأطل الضغط لتظهر أزرارها، واضغطها مرتين لحفظها.', en: 'Tap an ayah to select it, hold it for its buttons, and double-tap to save it.' },
-  fasila: { ar: 'اسحب الصفحة إلى الأعلى لتضع فيها الفاصلة دون إظهار الأزرار.', en: 'Swipe the page up to move your bookmark ribbon to it without showing the buttons.' },
   branches: { ar: 'اضغط فرعًا ليضيء طريقه وتظهر آيته، واضغط الشجرة مرتين لحفظها.', en: 'Tap a branch to light its path and show its ayah; double-tap the tree to save it.' },
   compare: { ar: 'اضغط كلمة ملوّنة لتضيء نظيرتها.', en: 'Tap a coloured word to light its match.' },
   prophets: { ar: 'اضغط دائرة لتقرأ آياتها في السورة.', en: 'Tap a dot to read its ayat in that surah.' },
@@ -14,7 +15,7 @@ export const HINTS: Record<HintId, { ar: string; en: string }> = {
   watch: { ar: 'اضغط مطولًا على الجانب للتسريع', en: 'Hold either side to speed up' },
 };
 
-export function hintOfPath(path: string): HintId | null {
+export function hintOfPath(path: string): TextHintId | null {
   if (path === '/quran/read' || path.startsWith('/quran/read/')) return 'read';
   if (path === '/quran/branches' || path.startsWith('/quran/branches/')) return 'branches';
   if (path === '/quran/compare' || path.startsWith('/quran/compare/')) return 'compare';
