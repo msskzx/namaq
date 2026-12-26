@@ -10,7 +10,7 @@ from multiprocessing import Pool
 import numpy as np
 import shapefile
 from PIL import Image, ImageDraw
-from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, map_coordinates
+from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, gaussian_filter, label, map_coordinates, shift
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -35,24 +35,44 @@ FILL_BLUR = 4
 RIVER_COLOUR = (104, 97, 68)
 RIVER_PIXELS = 3
 DOWNLOAD_TRIES = 6
+LAND = ('ne_10m_land', 'ne_10m_minor_islands')
+LAKES = ('ne_10m_lakes',)
 
-BASE_ZOOM = 5
-BASE_GAIN = 5
-TILE_ZOOM = {1: 8, 2: 9, 3: 9}
-TILE_GAIN = 2.2
+HEIGHT_ZOOM = 6
+RUGGED_REACH = 7
+PLAIN_METRES = 45
+MEASURED_ON = (31, 17.5, 54.8, 31)
+SHEETS = (
+    ('sand', 0.62), ('sand', 0.86),
+    ('hills', 0.62), ('hills', 0.82), ('hills', 0.93),
+)
+GREEN_FROM = 9.5
+DEEP_GREEN_FROM = 17
+VALLEY_GREEN_FROM = 3.5
+SMALLEST_SHEET = 260
+SMALLEST_GREEN = 60
+SMALLEST_HOLE = 200
+SEA_STEPS = (7, 17, 34)
+NEAR_SHORE = 6
+
+RIVER_WIDTHS = {1: 1, 2: 1, 3: 0.9, 4: 0.9, 6: 0.5, 7: 0.5, 8: 0.36}
+CANALS = ('Suez Canal', 'Ismailiya Canal')
+RIVER_WIDTH = 3.4
+
+GRAIN = 1024
 TILE_MARGIN = 1 / 16
-
-SUNS = ((315, 0.6), (270, 0.15), (360, 0.15), (225, 0.1))
-SUN_ALTITUDE = math.radians(42)
-SHADE_STRENGTH = 0.75
-METRES_PER_DEGREE = 111320
-
-DEEPEST_SEA = 2500
-SEA_ZOOM = 8
-CASPIAN = (46.4, 36.3)
-CASPIAN_DEPTH = 250
-SEA = {'dark': ((36, 64, 80), (15, 30, 44)), 'light': ((176, 208, 214), (122, 166, 186))}
-QUALITY = {'light': 62, 'dark': 70}
+SHARPER = 2
+COLOURS = {
+    'dark': {
+        'sea': ('#35606a', '#2a4f5e', '#20404f', '#183241'), 'river': '#4d8c9c', 'edge': 0.16, 'shadow': 0.42,
+        'land': ('#85704f', '#7d6241', '#735135', '#6c533a', '#594030', '#463229', '#4b5632', '#36472a'),
+    },
+    'light': {
+        'sea': ('#7fb0ab', '#5d9599', '#437b86', '#33667a'), 'river': '#5d9da6', 'edge': 0.38, 'shadow': 0.3,
+        'land': ('#e3c48f', '#dcb079', '#d09a63', '#c49a6d', '#a97c5a', '#8a6350', '#8d9a5a', '#66803f'),
+    },
+}
+QUALITY = {'light': 80, 'dark': 80}
 
 
 def download(url, path):
@@ -97,31 +117,22 @@ def heights(cache, box, width, height, zoom):
     return map_coordinates(block, [py - 0.5, px - 0.5], order=1, mode='nearest')
 
 
-def shade(ground, per_degree, latitude, gain):
-    metres = METRES_PER_DEGREE / per_degree
-    dy, dx = np.gradient(ground, metres, metres * math.cos(math.radians(latitude)))
-    slope = np.arctan(gain * np.hypot(dx, dy))
-    aspect = np.arctan2(-dx, dy)
-    light = 0
-    for azimuth, weight in SUNS:
-        lit = math.sin(SUN_ALTITUDE) * np.cos(slope) + math.cos(SUN_ALTITUDE) * np.sin(slope) * np.cos(math.radians(azimuth) - aspect)
-        light = light + weight * np.clip(lit, 0, 1) / math.sin(SUN_ALTITUDE)
-    return light
-
-
-def rings(cache, name):
+def shapes(cache, name):
     folder = f'{cache}/{name}'
     if not os.path.exists(folder):
         download(LAND_URL.format(name=name), f'{folder}.zip')
         with zipfile.ZipFile(f'{folder}.zip') as packed:
             packed.extractall(folder)
     for each in shapefile.Reader(f'{folder}/{name}').shapeRecords():
-        record = each.record.as_dict()
+        starts = [*each.shape.parts, len(each.shape.points)]
+        yield each.record.as_dict(), [each.shape.points[start:end] for start, end in zip(starts, starts[1:])]
+
+
+def rings(cache, name):
+    for record, parts in shapes(cache, name):
         if record.get('featurecla') == 'Reservoir' or record.get('name') in DRAWN_DAM_LAKES:
             continue
-        starts = [*each.shape.parts, len(each.shape.points)]
-        for start, end in zip(starts, starts[1:]):
-            yield each.shape.points[start:end]
+        yield from parts
 
 
 def coverage(cache, box, width, height, names):
@@ -189,38 +200,132 @@ def filled(colour, keep):
     return colour[rows, cols]
 
 
-def toned(colour, theme):
-    if theme == 'dark':
-        grey = colour.mean(-1, keepdims=True)
-        return 155 * (np.clip(grey + (colour - grey) * 0.95, 1, 255) / 255) ** 0.8 * np.array([1, 0.98, 0.96])
-    bright = 255 * (colour / 255) ** 0.72
-    grey = bright.mean(-1, keepdims=True)
-    return grey + (bright - grey) * 0.9
+def noise(shape, reach, seed):
+    grain = gaussian_filter(np.random.default_rng(seed).standard_normal(shape).astype(np.float32), reach, mode='wrap')
+    return grain / grain.std()
 
 
-def sea_colour(floor, theme):
-    depth = (np.clip(-gaussian_filter(floor, 2), 0, DEEPEST_SEA) / DEEPEST_SEA)[..., None] ** 0.45
-    shallow, deep = (np.array(rgb) for rgb in SEA[theme])
-    return shallow * (1 - depth) + deep * depth
+def without_specks(sheet, smallest, smallest_hole):
+    for value, least in ((False, smallest_hole), (True, smallest)):
+        patches, count = label((sheet > 0) == value)
+        small = np.isin(patches, 1 + np.flatnonzero(np.bincount(patches.ravel(), minlength=count + 1)[1:] < least))
+        around = binary_dilation(small, iterations=3) & (small | (patches == 0))
+        sheet = np.where(around, np.minimum(sheet, -0.2) if value else np.maximum(sheet, 0.2), sheet)
+    return gaussian_filter(sheet, 1).astype(np.float32)
 
 
-def render(cache, box, width, height, zoom, gain):
+def measure(cache, extent, per_degree):
+    west, south, east, north = extent
+    width, height = (east - west) * per_degree, (north - south) * per_degree
+    shape = (height, width)
+    land = coverage(cache, extent, width, height, LAND) * (1 - coverage(cache, extent, width, height, LAKES)) > 0.5
+    inland = binary_erosion(land, iterations=2).astype(np.float32)
+    blurred = lambda values, reach: gaussian_filter(values * inland, reach) / (gaussian_filter(inland, reach) + 1e-3)
+    red, green, blue = np.moveaxis(255 * (ground_colour(cache, extent, width, height) / 255) ** 0.72, -1, 0)
+    ground = np.maximum(heights(cache, extent, width, height, HEIGHT_ZOOM), 0)
+    middle = blurred(ground, RUGGED_REACH)
+    rugged = np.sqrt(np.maximum(blurred((ground - middle) ** 2, RUGGED_REACH), 0))
+    leaves = green - (red * 0.62 + blue * 0.38)
+    kinds = {'sand': blurred(red - blue, 10), 'hills': np.log1p(rugged)}
+    x0, x1 = [round((lon - west) * per_degree) for lon in MEASURED_ON[::2]]
+    y0, y1 = [round((north - lat) * per_degree) for lat in (MEASURED_ON[3], MEASURED_ON[1])]
+    sample = np.zeros(shape, bool)
+    sample[y0:y1, x0:x1] = land[y0:y1, x0:x1]
+    sheets = []
+    for seed, (kind, share) in enumerate(SHEETS):
+        spread = kinds[kind][sample].std()
+        torn = kinds[kind] / spread + noise(shape, 6.5, seed) * 0.12
+        sheets.append(without_specks(torn - np.quantile(torn[sample], share), SMALLEST_SHEET, SMALLEST_HOLE))
+    valley = np.where(rugged < PLAIN_METRES, blurred(leaves, 1.6) - VALLEY_GREEN_FROM, -9)
+    wide = blurred(leaves, 2.4)
+    sheets.append(without_specks(np.maximum(wide + noise(shape, 4, 20) * 1.2 - GREEN_FROM, valley), SMALLEST_GREEN, SMALLEST_HOLE))
+    sheets.append(without_specks(wide + noise(shape, 4, 21) * 1.2 - DEEP_GREEN_FROM, SMALLEST_GREEN, SMALLEST_HOLE))
+    offshore = (distance_transform_edt(~land) + noise(shape, 9, 22) * 3).astype(np.float32)
+    return {'sheets': sheets, 'offshore': offshore, 'extent': extent, 'per_degree': per_degree}
+
+
+def rivers(cache, box, width, height, thickness):
     west, south, east, north = box
-    ground = heights(cache, box, width, height, zoom)
-    land = coverage(cache, box, width, height, ('ne_10m_land', 'ne_10m_minor_islands')) * (1 - coverage(cache, box, width, height, ('ne_10m_lakes',)))
-    smooth_near_sea = np.where(gaussian_filter(land, 1.5) > 0.9, ground, gaussian_filter(ground, 3))
-    light = shade(np.maximum(smooth_near_sea, 1), width / (east - west), (south + north) / 2, gain)
-    colour = ground_colour(cache, box, width, height)
-    colour = filled(colour, (gaussian_filter(land, 3) > 0.97) & (colour.sum(-1) > 120))
-    lons = np.linspace(west, east, width)[None]
-    lats = np.linspace(north, south, height)[:, None]
-    seabed = ground if zoom <= SEA_ZOOM else heights(cache, box, width, height, SEA_ZOOM)
-    floor = np.where(land > 0.5, 0, np.where((lons > CASPIAN[0]) & (lats > CASPIAN[1]), -CASPIAN_DEPTH, seabed))
+    drawn = Image.new('L', (width * 2, height * 2), 0)
+    pen = ImageDraw.Draw(drawn)
+    for record, parts in shapes(cache, 'ne_10m_rivers_lake_centerlines'):
+        name = record.get('name_en') or record.get('name') or ''
+        if record['scalerank'] not in RIVER_WIDTHS or name in CANALS:
+            continue
+        across = max(1.2, thickness * RIVER_WIDTHS[record['scalerank']]) * 2
+        for line in parts:
+            points = [((lon - west) / (east - west) * drawn.width, (north - lat) / (north - south) * drawn.height) for lon, lat in line]
+            pen.line(points, fill=255, width=round(across), joint='curve')
+            for x, y in (points[0], points[-1]):
+                pen.ellipse([x - across / 2, y - across / 2, x + across / 2, y + across / 2], fill=255)
+    return np.asarray(drawn.resize((width, height), Image.BOX)).astype(np.float32) / 255
+
+
+def near(field, measured, box, width, height):
+    west, _, _, north = measured['extent']
+    per_degree = measured['per_degree']
+    xs = (box[0] - west + (np.arange(width) + 0.5) * (box[2] - box[0]) / width) * per_degree - 0.5
+    ys = (north - box[3] + (np.arange(height) + 0.5) * (box[3] - box[1]) / height) * per_degree - 0.5
+    x0, y0 = max(0, int(xs[0]) - 3), max(0, int(ys[0]) - 3)
+    cut = field[y0:int(ys[-1]) + 5, x0:int(xs[-1]) + 5]
+    return map_coordinates(cut, np.meshgrid(ys - y0, xs - x0, indexing='ij'), order=3, mode='nearest').astype(np.float32)
+
+
+def moved(mask, down, left):
+    return shift(mask.astype(np.float32), (down, -left), order=1, mode='nearest')
+
+
+def shadow_of(mask, depth):
+    return gaussian_filter(moved(mask, depth, depth * 0.7), depth * 0.7) * (1 - mask)
+
+
+def rgb(colour):
+    return np.array([int(colour[at:at + 2], 16) for at in (1, 3, 5)], np.float32)
+
+
+def paper_grain(width, height, left, top):
+    shape = (GRAIN, GRAIN)
+    grain = noise(shape, 1.2, 30) * 0.018 + noise(shape, 5, 31) * 0.012
+    return 1 + grain[np.ix_((np.arange(height) + top) % GRAIN, (np.arange(width) + left) % GRAIN)]
+
+
+def render(cache, measured, box, width, height):
+    west, south, east, north = box
+    pixel = width / (east - west) / measured['per_degree']
+    zoom = pixel / SHARPER
+    depth = SHARPER * (2.2 if zoom < 1.5 else 3.4)
+    rim = SHARPER
+    ground = coverage(cache, box, width, height, LAND) * (1 - coverage(cache, box, width, height, LAKES))
+    land = ground > 0.5
+    shore = distance_transform_edt(~land) / pixel
+    offshore = near(measured['offshore'], measured, box, width, height)
+    offshore = np.where(shore < NEAR_SHORE, np.minimum(offshore, shore + 3), offshore)
+    sheets = [land] + [(near(sheet, measured, box, width, height) > 0) & land for sheet in measured['sheets']]
+    water = rivers(cache, box, width, height, RIVER_WIDTH * SHARPER * zoom ** 0.55) * land
+    grain = paper_grain(width, height, round((west - measured['extent'][0]) * width / (east - west)), round((measured['extent'][3] - north) * width / (east - west)))
+    drops = [shadow_of(sheet, depth * 1.5 if sheet is land else depth) for sheet in sheets]
+    rims = [np.clip(sheet - moved(sheet, rim, rim * 0.6), 0, 1) for sheet in sheets]
+    lip = gaussian_filter(moved(1 - water, depth * 0.45, depth * 0.3), 0.6 * SHARPER)[..., None]
+    foot = np.clip(moved(water, rim, rim) - water, 0, 1)
     pictures = {}
-    for theme in QUALITY:
-        lit = np.clip(toned(colour, theme) * (1 + (light - 1) * SHADE_STRENGTH)[..., None], 0, 255)
-        drawn = lit * land[..., None] + sea_colour(floor, theme) * (1 - land[..., None])
-        pictures[theme] = Image.fromarray(np.clip(drawn, 0, 255).astype(np.uint8))
+    for theme, look in COLOURS.items():
+        drawn = np.empty((height, width, 3), np.float32)
+        drawn[:] = rgb(look['sea'][0])
+        for step, colour in zip(SEA_STEPS, look['sea'][1:]):
+            drawn[offshore > step] = rgb(colour)
+        shade = np.zeros((height, width), np.float32)
+        light = np.zeros((height, width), np.float32)
+        for sheet, drop, edge, colour in zip(sheets, drops, rims, look['land']):
+            drawn[sheet] = rgb(colour)
+            over = ~land if sheet is land else land
+            strength = look['shadow'] * (1.7 if sheet is land else 1)
+            shade = np.maximum(np.where(sheet, 0, shade), drop * strength * over)
+            light = np.where(sheet, edge, light)
+        shade, light = shade * (1 - water), np.maximum(light * (1 - water), foot * 0.9)
+        drawn *= 1 - shade[..., None]
+        drawn += (255 - drawn) * (light * look['edge'])[..., None]
+        drawn = drawn * (1 - water[..., None]) + rgb(look['river']) * (1 - 0.38 * lip) * water[..., None]
+        pictures[theme] = Image.fromarray(np.clip(drawn * grain[..., None], 0, 255).astype(np.uint8))
     return pictures
 
 
@@ -228,31 +333,32 @@ def save(picture, theme, size, path):
     picture.resize(size, Image.LANCZOS).save(path, quality=QUALITY[theme], method=6)
 
 
-def draw_base(cache, maps, extent, per_degree):
-    west, south, east, north = extent
-    width, height = (east - west) * per_degree, (north - south) * per_degree
-    for theme, picture in render(cache, extent, width * 2, height * 2, BASE_ZOOM, BASE_GAIN).items():
+def draw_base(cache, maps, measured):
+    west, south, east, north = measured['extent']
+    width, height = (east - west) * measured['per_degree'], (north - south) * measured['per_degree']
+    for theme, picture in render(cache, measured, measured['extent'], width * SHARPER, height * SHARPER).items():
         save(picture, theme, (width, height), f'{maps}/relief-{theme}.webp')
 
 
-def draw_tile(cache, maps, size, tile):
+def draw_tile(cache, maps, measured, size, tile):
     west, south, east, north = tile['box']
     margin = (east - west) * TILE_MARGIN
-    drawn, edge = size * 2, int(size * 2 * TILE_MARGIN)
+    drawn, edge = size * SHARPER, int(size * SHARPER * TILE_MARGIN)
     box = (west - margin, south - margin, east + margin, north + margin)
-    for theme, picture in render(cache, box, drawn + edge * 2, drawn + edge * 2, TILE_ZOOM[tile['level']], TILE_GAIN).items():
+    for theme, picture in render(cache, measured, box, drawn + edge * 2, drawn + edge * 2).items():
         save(picture.crop((edge, edge, edge + drawn, edge + drawn)), theme, (size, size), f"{maps}/tiles/{theme}/{tile['key']}.webp")
 
 
 def main(cache, maps, size):
     asked = json.load(sys.stdin)
     os.makedirs(cache, exist_ok=True)
-    for theme in QUALITY:
+    for theme in COLOURS:
         os.makedirs(f'{maps}/tiles/{theme}', exist_ok=True)
     cut_colour(cache)
-    draw_base(cache, maps, asked['extent'], asked['perDegree'])
+    measured = measure(cache, asked['extent'], asked['perDegree'])
+    draw_base(cache, maps, measured)
     with Pool() as pool:
-        pool.starmap(draw_tile, [(cache, maps, size, tile) for tile in asked['tiles']], chunksize=1)
+        pool.starmap(draw_tile, [(cache, maps, measured, size, tile) for tile in asked['tiles']], chunksize=1)
 
 
 if __name__ == '__main__':
