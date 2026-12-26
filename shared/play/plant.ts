@@ -1,15 +1,17 @@
+import type { ClipId } from './clips';
+
 export type StageId = 'dig' | 'drop' | 'cover' | 'rain' | 'sprout' | 'palm' | 'pick' | 'done';
-export type Stage = { id: StageId; says: string; by: 'hand' | 'itself' };
+export type Stage = { id: StageId; says: readonly ClipId[]; by: 'hand' | 'itself' };
 
 export const STAGES: readonly Stage[] = [
-  { id: 'dig', says: 'احْفِرِ الأَرْض', by: 'hand' },
-  { id: 'drop', says: 'ضَعِ النَّوَاةَ فِي الحُفْرَة', by: 'hand' },
-  { id: 'cover', says: 'غَطِّهَا بِالتُّرَاب', by: 'hand' },
-  { id: 'rain', says: 'أَنْزَلَ اللهُ المَطَر', by: 'itself' },
-  { id: 'sprout', says: 'أَنْبَتَهَا الله', by: 'itself' },
-  { id: 'palm', says: 'كَبُرَتِ النَّخْلَة', by: 'itself' },
-  { id: 'pick', says: 'اقْطِفِ التَّمْر', by: 'hand' },
-  { id: 'done', says: 'الحَمْدُ لِلَّه. انْتَهَتِ اللُّعْبَة', by: 'itself' },
+  { id: 'dig', says: ['dig'], by: 'hand' },
+  { id: 'drop', says: ['drop'], by: 'hand' },
+  { id: 'cover', says: ['cover'], by: 'hand' },
+  { id: 'rain', says: ['rain'], by: 'itself' },
+  { id: 'sprout', says: ['sprout'], by: 'itself' },
+  { id: 'palm', says: ['palm-grew'], by: 'itself' },
+  { id: 'pick', says: ['pick'], by: 'hand' },
+  { id: 'done', says: ['praise', 'game-over'], by: 'itself' },
 ];
 
 export const LAST_STAGE = STAGES.length - 1;
