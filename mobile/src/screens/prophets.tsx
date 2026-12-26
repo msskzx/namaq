@@ -5,7 +5,7 @@ import PictureBand from '@/components/prophets/PictureBand';
 import { coverPicture } from '@/components/prophets/pictures';
 import Empty from '@/ui/Empty';
 import PictureDoor, { DOOR_GAP } from '@/ui/PictureDoor';
-import PictureTile, { inRows, TALL_TILE, TileRow, useTileColumns } from '@/ui/PictureTile';
+import PictureTile, { inRows, TILE_SHAPE, TileRow, useTileColumns } from '@/ui/PictureTile';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -39,7 +39,7 @@ export default function ProphetsScreen() {
           <TileRow>{item.map(prophet => {
             const { over, name, main } = storyCover(prophet);
             const picture = coverPicture(prophet.slug);
-            return <PictureTile key={prophet.slug} tall way={prophetWay(prophet.slug)} tone={picture.tone} picture={<PictureBand picture={picture} shape={TALL_TILE} low />} over={over} name={name} line={main} label={storyLabel(prophet)} />;
+            return <PictureTile key={prophet.slug} way={prophetWay(prophet.slug)} tone={picture.tone} picture={<PictureBand picture={picture} shape={TILE_SHAPE} low />} over={over} name={name} line={main} label={storyLabel(prophet)} />;
           })}</TileRow>
         )} />
     </View>

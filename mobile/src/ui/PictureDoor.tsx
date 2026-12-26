@@ -24,7 +24,7 @@ export default function PictureDoor({ way, picture, tone, name, line }: { way: W
     <ZoomOpen way={way}>{open => (
       <Tap onPress={open} accessibilityRole="link" accessibilityLabel={name} style={({ pressed }) => ({ marginHorizontal: -PAGE_GUTTER, minHeight: height, overflow: 'hidden', justifyContent: 'center', backgroundColor: ON_PICTURE.ground, opacity: pressed ? 0.7 : 1 })}>
         <Image source={picture} fadeDuration={0} accessible={false} style={{ position: 'absolute', top: 0, left: 0, width: whole, height: '100%' }} />
-        <View style={{ maxWidth: '58%', minWidth: width - whole + 1, alignSelf: 'flex-start', paddingHorizontal: PAGE_GUTTER, paddingVertical: 8 }}>
+        <View style={{ maxWidth: '64%', minWidth: width - whole + 1, alignSelf: 'flex-start', paddingHorizontal: PAGE_GUTTER, paddingVertical: 8 }}>
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { top: -height, bottom: -height }]}>
             <View style={{ height: '100%', backgroundColor: tone }} />
             <View style={{ position: 'absolute', top: 0, bottom: 0, right: '100%', marginRight: -1, width: fade }}><FadeEdge side="right" height={fade} tone={tone} palette={palette} /></View>
