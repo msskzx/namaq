@@ -1,0 +1,6 @@
+[
+  { "name": "night", "t": 0 },
+  { "name": "early", "t": 0.28 },
+  { "name": "dawn", "t": 0.57 },
+  { "name": "day", "t": 0.85 }
+]
