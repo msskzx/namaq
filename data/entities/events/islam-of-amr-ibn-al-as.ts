@@ -32,7 +32,7 @@ const islamOfAmrIbnAlAs = {
           ] },
         { title: "«ابسط يمينك فلأبايعك»", text: sahih('muslim', 121, 979, 1245), people: ['amr-ibn-al-as', 'prophet-muhammad'],
           turns: [
-            { text: sahih('muslim', 121, 979, 1123), speaker: { person: "amr-ibn-al-as", name: "عمرو" }, witness: { source: "kawkab-wahhaj", volume: 3, volumeLabel: "3", page: 219, quote: "(قال) عمرو بن العاص (إن أفضل ما نعد)", url: "https://shamela.ws/book/18268/1363" } },
+            { text: sahih('muslim', 121, 979, 1123) },
             { text: sahih('muslim', 121, 1124, 1148), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('muslim', 121, 1124, 1127), witness: { source: "kawkab-wahhaj", volume: 3, volumeLabel: "3", page: 220, quote: "فـ (ـقال) لي رسول الله ﷺ (ما لك)", url: "https://shamela.ws/book/18268/1364" } },
             { text: sahih('muslim', 121, 1149, 1188), speaker: { person: "amr-ibn-al-as", name: "عمرو" }, lead: sahih('muslim', 121, 1149, 1162), witness: { source: "kawkab-wahhaj", volume: 3, volumeLabel: "3", page: 220, quote: "(قال) عمرو (قلت) له ﷺ (أردت)", url: "https://shamela.ws/book/18268/1364" } },
             { text: sahih('muslim', 121, 1189, 1218), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('muslim', 121, 1189, 1194), witness: { source: "kawkab-wahhaj", volume: 3, volumeLabel: "3", page: 220, quote: "(قال) لي رسول الله ﷺ (تشترط بماذا)", url: "https://shamela.ws/book/18268/1364" } },

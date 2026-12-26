@@ -52,7 +52,7 @@ const salamahAtDhuQarad = {
           ] },
         { title: "«اللهم أبغني حبيبا هو أحب إلي من نفسي»", text: sahih('muslim', 1807, 1419, 1747), people: ['prophet-muhammad'],
           turns: [
-            { text: sahih('muslim', 1807, 1419, 1506), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('muslim', 1807, 1419, 1434), witness: { source: "kawkab-wahhaj", volume: 19, volumeLabel: "19", page: 377, quote: "(ثم قال لي) رسول الله ﷺ: (يا سلمة أين حجفتك", url: "https://shamela.ws/book/18268/8052" } },
+            { text: sahih('muslim', 1807, 1419, 1506) },
             { text: sahih('muslim', 1807, 1507, 1601), speaker: { name: "سلمة" }, lead: sahih('muslim', 1807, 1507, 1520), teller: true },
             { text: sahih('muslim', 1807, 1602, 1747), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('muslim', 1807, 1602, 1643) },
           ] },
@@ -176,7 +176,7 @@ const salamahAtDhuQarad = {
         { title: "«أنا الذي سمتني أمي حيدره»", text: sahih('muslim', 1807, 11566, 12374), people: ['prophet-muhammad', 'ali-ibn-abi-talib'],
           turns: [
             { text: sahih('muslim', 1807, 11566, 11615) },
-            { text: sahih('muslim', 1807, 11616, 11722), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('muslim', 1807, 11616, 11623), witness: { source: "kawkab-wahhaj", volume: 19, volumeLabel: "19", page: 397, quote: "(فقال) رسول الله ﷺ عندما أرسلني", url: "https://shamela.ws/book/18268/8072" } },
+            { text: sahih('muslim', 1807, 11616, 11722) },
             { text: sahih('muslim', 1807, 11723, 11889) },
             { text: sahih('muslim', 1807, 11890, 12030), speaker: { name: "مرحب" }, lead: sahih('muslim', 1807, 11890, 11916) },
             { text: sahih('muslim', 1807, 12031, 12152), speaker: { person: "ali-ibn-abi-talib", name: "علي" }, lead: sahih('muslim', 1807, 12031, 12047) },

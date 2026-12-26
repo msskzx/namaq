@@ -31,33 +31,21 @@ const theCamelsOffal = {
           title: "سلى الجزور على ظهره",
           text: sahih('bukhari', 3854, 161, 346),
           people: ['prophet-muhammad', 'uqba-ibn-abi-muayt'],
-          turns: [
-            { text: sahih('bukhari', 3854, 161, 346) },
-          ],
         },
         {
           title: "فاطمة تأخذه عن ظهره",
           text: sahih('bukhari', 3854, 347, 434),
           people: ['fatimah-bint-muhammad', 'prophet-muhammad'],
-          turns: [
-            { text: sahih('bukhari', 3854, 347, 434) },
-          ],
         },
         {
           title: "«اللهم عليك الملأ من قريش»",
           text: sahih('bukhari', 3854, 435, 651),
           people: ['prophet-muhammad', 'abu-jahl-ibn-hisham', 'utbah-ibn-rabiah', 'umayyah-ibn-khalaf'],
-          turns: [
-            { text: sahih('bukhari', 3854, 435, 651), speaker: { person: 'prophet-muhammad', name: "النبي ﷺ" }, lead: sahih('bukhari', 3854, 435, 456) },
-          ],
         },
         {
           title: "قُتلوا يوم بدر",
           text: sahih('bukhari', 3854, 652, 798),
           people: ['abdullah-ibn-masud'],
-          turns: [
-            { text: sahih('bukhari', 3854, 652, 798) },
-          ],
         },
       ],
     },

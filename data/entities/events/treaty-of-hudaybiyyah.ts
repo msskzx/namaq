@@ -73,7 +73,7 @@ const treatyOfHudaybiyyah = {
             { text: sahih('bukhari', 2731, 603, 721) },
             { text: sahih('bukhari', 2731, 722, 750), speaker: { name: "الناس" }, lead: sahih('bukhari', 2731, 722, 739) },
             { text: sahih('bukhari', 2731, 751, 820) },
-            { text: sahih('bukhari', 2731, 821, 1069), speaker: { person: "prophet-muhammad", name: "النبي ﷺ" }, lead: sahih('bukhari', 2731, 821, 842) },
+            { text: sahih('bukhari', 2731, 821, 1069) },
             { text: sahih('bukhari', 2731, 1070, 1097) },
           ] },
         { title: "يجيش لهم بالري", text: sahih('bukhari', 2731, 1098, 1465), people: ['prophet-muhammad'],

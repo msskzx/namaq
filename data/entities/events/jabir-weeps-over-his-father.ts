@@ -24,17 +24,11 @@ const jabirWeepsOverHisFather = {
           title: "جعلت أبكي",
           text: sahih('bukhari', 4080, 97, 243),
           people: ['jabir-ibn-abdullah', 'prophet-muhammad'],
-          turns: [
-            { text: sahih('bukhari', 4080, 97, 243) },
-          ],
         },
         {
           title: "«ما زالت الملائكة تظله بأجنحتها»",
           text: sahih('bukhari', 4080, 244, 365),
           people: ['prophet-muhammad'],
-          turns: [
-            { text: sahih('bukhari', 4080, 244, 365), speaker: { person: 'prophet-muhammad', name: "النبي ﷺ" }, lead: sahih('bukhari', 4080, 244, 265) },
-          ],
         },
       ],
     },
