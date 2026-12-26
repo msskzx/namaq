@@ -3,12 +3,14 @@ import { expect, test } from 'vitest';
 import hafs from '../../../data/quran/hafsData_v18.json';
 import { bookText } from '../../bookText';
 import itqan from '../../../data/books/itqan.json';
+import { num } from '../../quran/arabicNumber';
+import { surahName } from '../../quran/surahNames';
 import { gharibOfAyah } from '../../quran/wordBooks';
 import { sadiPassages } from '../../quran/tafsirSadiData';
-import { AYAT_SCENES, BOOK_SCENES, pageAyat, pageKeys, sceneKeys, SURAH_SCENES } from './index';
+import { AYAT_SCENES, BOOK_SCENES, drawnName, drawnScene, pageAyat, pageKeys, sceneKeys, SURAH_SCENES, topicOf, type AyatScene } from './index';
 import { sahihWords, surahKeys, surahMeanings } from './surah';
 import { scenePassage, sceneWords, shownText } from './words';
-import { drawnMeanings } from './meanings';
+import { drawnMeanings, drawnTafsir } from './meanings';
 
 const wordsOf = (key: string) => {
   const [surah, ayah] = key.split(':').map(Number);
@@ -18,7 +20,7 @@ const wordsOf = (key: string) => {
 
 test('every scene shows the words of its ayat or its report once, whole and in order', () => {
   for (const scene of AYAT_SCENES) {
-    const shown = scene.pages.flatMap(page => pageAyat(scene, page)).flatMap(({ key, skip, until, ends }) => [...wordsOf(key).slice(0, -1).slice(skip, until), ...(ends ? [key] : [])]);
+    const shown = scene.pages.filter(({ explains }) => explains === undefined).flatMap(page => pageAyat(scene, page)).flatMap(({ key, skip, until, ends }) => [...wordsOf(key).slice(0, -1).slice(skip, until), ...(ends ? [key] : [])]);
     const ayat = Array.from({ length: scene.pages.at(-1)!.to - scene.pages[0].from + 1 }, (_, i) => `${scene.surah}:${scene.pages[0].from + i}`);
     expect(shown, scene.id).toEqual(ayat.flatMap(key => [...wordsOf(key).slice(0, -1), key]));
   }
@@ -39,6 +41,24 @@ test('every word meaning explains a word of its own page, in the words of the bo
     expect(wordsOf(key).slice(word).join(' ').startsWith(phrase), `${scene.id}: ${phrase}`).toBe(true);
     expect(bookText(says.text), `${scene.id}: ${phrase}`).not.toBe('');
   }
+});
+
+test('a scene that shows the tafsir of an ayah shows all of it, paragraph after paragraph', () => {
+  for (const scene of AYAT_SCENES) {
+    const told = scene.pages.flatMap(page => drawnTafsir(scene, page) ?? []).map(({ words }) => bookText(words.text));
+    if (!told.length) continue;
+    const { from } = scene.pages.find(({ explains }) => typeof explains === 'number')!;
+    const [ayah, ...paragraphs] = bookText(sadiPassages(`${scene.surah}:${from}`)[0].text).split('\n');
+    expect(ayah, scene.id).toMatch(/^﴿[^﴾]*﴾\.?$/);
+    expect(told, scene.id).toEqual(paragraphs);
+  }
+});
+
+test("the ar-Ra'd scene opens with ayah 16, but its name and its shared picture are about ayah 17 alone", () => {
+  const wadi = drawnScene('wadi') as AyatScene;
+  expect(pageKeys(wadi, wadi.pages[0])).toEqual(['13:16']);
+  expect(drawnName(wadi)).toBe(`${surahName(13)} ${num(17)}`);
+  expect(sceneKeys(topicOf(wadi))).toEqual(['13:17']);
 });
 
 const COMPARED_BY_EYE = ['tabari', 'qurtubi', 'ibnkathir', 'fath', 'badai', 'tirmidhi'];

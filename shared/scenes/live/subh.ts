@@ -1,8 +1,8 @@
 import { lerp, seeded, WIDTH, type Frame, type Rgb } from './pen';
 import { overPages, since, startsOf } from './shots';
 
-const LIGHTS = ['dawn', 'dawn', 'dusk', 'night', 'moonlit', 'deep', 'deep', 'deep', 'deep', 'deep', 'starlit', 'day'];
-const LENGTHS = [1, 1, 5, 5, 7, 5, 1, 1, 1, 1, 5, 8];
+const LIGHTS = ['dawn', 'dawn', 'dusk', 'night', 'moonlit', 'moonlit', 'deep', 'deep', 'deep', 'deep', 'deep', 'starlit', 'day'];
+const LENGTHS = [0, 0, 5, 5, 7, 0, 5, 0, 0, 0, 0, 5, 8];
 const STARTS = startsOf(LENGTHS);
 const CHANGES = LIGHTS.flatMap((light, i) => (light !== LIGHTS[i - 1] ? [{ light, start: STARTS[i], length: LENGTHS[i] - 0.4 }] : []));
 const MOON: readonly [number, number] = [430, 1306];
