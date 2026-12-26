@@ -12,6 +12,7 @@ import { CopyPlace } from '@/components/quran/text/CopyAyat';
 import PictureName from '@/components/scenes/PictureName';
 import { useSceneHeight } from '@/components/scenes/sceneHeight';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
+import { storyName } from '@/lib/prophets';
 import { openProphetScene } from '@/lib/ways';
 import Card from '@/ui/Card';
 import CardShare from '@/ui/CardShare';
@@ -41,17 +42,18 @@ export default function StoryCard({ slug, palette, width }: { slug: string; pale
   const told = toldPage(slug);
   if (!told) return null;
   const name = pageName(told.prophet);
+  const story = storyName(told.prophet);
   const [surah, ayah] = coverScene(slug, told.story.scenes).ayat;
   const sources = sourcesOf([{ book: MUSHAF_BOOK, at: `${surahName(surah)} ${num(ayah)}` }]);
   const picture = <StoryCover slug={slug} width={width} />;
   return (
     <View style={{ gap: 6 }}>
-      <PictureName name={name}><TapRow onPress={() => openProphetScene(slug, 0)} role="link" label={`شاهد قصة ${name}`} style={{ flexDirection: 'column' }}>
+      <PictureName name={story}><TapRow onPress={() => openProphetScene(slug, 0)} role="link" label={`شاهد ${story}`} style={{ flexDirection: 'column' }}>
         <Card palette={palette} pad={0} clip bleed>{picture}</Card>
       </TapRow></PictureName>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <SaveButton saves={{ kind: 'prophets', item: storyItem(slug, 0), text: `من قصص الأنبياء · ${name}` }} />
-        <CardShare label={`شارك قصة ${name}`} head={<PostHead Icon={FEATURE_ICON.prophets} title="من قصص الأنبياء" sub={name} palette={palette} />} sources={sources} palette={palette}>
+        <CardShare label={`شارك ${story}`} head={<PostHead Icon={FEATURE_ICON.prophets} title="من قصص الأنبياء" sub={name} palette={palette} />} sources={sources} palette={palette}>
           <SharedStory slug={slug} palette={palette} />
         </CardShare>
       </View>

@@ -63,7 +63,8 @@ import { savable, SiraBody, storyHead } from '@/components/HomeFeed';
 import SaveButton, { type Saves } from '@/ui/SaveButton';
 import { reportSource } from '@/components/stories/StoryParts';
 import { oathList, openingList } from '@/lib/quranViews';
-import { findProphet, pageName } from '@shared/quran/prophets';
+import { findProphet } from '@shared/quran/prophets';
+import { storyName } from '@/lib/prophets';
 import { PICTURE_SHAPE } from '@shared/stories/chapterPictures';
 import { CompareBody, TafsirPassage, tafsirSources } from '@/components/AyahPreviewSheet';
 import { BalaghaBody, type BalaghaBook } from '@/components/BalaghaSheet';
@@ -334,7 +335,7 @@ const ayahName = (key: string) => {
 
 
 function ProphetPart({ section: { slug, at, scene }, palette, onAt }: { section: Extract<AyahSection, { id: 'prophet' }>; palette: Palette; onAt?: (y: number) => void }) {
-  const title = `قصة ${pageName(findProphet(slug)!)}`;
+  const title = storyName(findProphet(slug)!);
   const told = scene.explain.length > 0;
   return (
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.prophets} title={title} sub={told ? explainName(scene) : undefined} label={`افتح مشهد الآية في ${title}`} what="المشهد" press flush open={() => openProphetScene(slug, at)} source={sceneSources(scene)}

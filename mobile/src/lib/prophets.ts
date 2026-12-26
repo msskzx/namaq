@@ -11,5 +11,7 @@ export const sceneTitle = ({ ayat: [surah, from], title }: ToldScene) => ayahMus
 export const isTold = ({ slug }: Prophet) => !!toldStory(slug);
 export const shownProphets = PROPHETS.filter(prophet => prophet.slug === LAST_PROPHET || isTold(prophet));
 export const prophetLabel = (prophet: Prophet) => (prophet.slug === LAST_PROPHET ? HIS_LIFE : pageName(prophet));
-const named = nameSearch<Prophet>(prophet => [prophetLabel(prophet), toldStory(prophet.slug)?.scenes.map(sceneTitle)]);
+export const storyName = (prophet: Prophet) => `قصة ${pageName({ ...prophet, name: prophet.of ?? prophet.name }).replace(' السلام', '\u00a0السلام')}`;
+export const storyLabel = (prophet: Prophet) => (prophet.slug === LAST_PROPHET ? HIS_LIFE : storyName(prophet));
+const named = nameSearch<Prophet>(prophet => [prophetLabel(prophet), storyLabel(prophet), toldStory(prophet.slug)?.scenes.map(sceneTitle)]);
 export const prophetsNamed = (typed: string) => named(shownProphets, typed);

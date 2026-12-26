@@ -169,7 +169,7 @@ import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran
 import { momentItem, nameItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
 import { toldPage, toldSlugs } from '@shared/quran/prophets/told';
-import { pageName as prophetPageName } from '@shared/quran/prophets';
+import { prophetLabel, storyName } from '@/lib/prophets';
 import { coverScene } from './prophets/pictures';
 import { check, DEFAULT_LIST, DEFAULT_SOLO, isCompare, isTree, pick, questionState, reveal, startSolo, typeAnswer, type SoloQuestion, type SoloRun } from '@/lib/quiz';
 import { readAyah } from '@/lib/openReader';
@@ -1119,13 +1119,13 @@ const StoryPost = memo(function StoryPost({ slug, palette: base }: { slug: strin
   const width = usePageWidth();
   const told = toldPage(slug);
   if (!told) return null;
-  const name = prophetPageName(told.prophet);
+  const name = prophetLabel(told.prophet);
   const scene = coverScene(slug, told.story.scenes);
   const open = () => openProphetStory(slug);
   const head = <PostHead Icon={FEATURE_ICON.prophets} over title="من قصص الأنبياء" sub={name} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />;
   return (
     <Post palette={palette} bleed head={head} picture={{ head, body: <SharedStory slug={slug} palette={palette} /> }}
-      open={<OpenButton label={`افتح قصة ${name}`} onPress={open} />} press={{ onPress: open, hint: 'يفتح القصة' }}
+      open={<OpenButton label={`افتح ${storyName(told.prophet)}`} onPress={open} />} press={{ onPress: open, hint: 'يفتح القصة' }}
       source={mushafOf(`${scene.ayat[0]}:${scene.ayat[1]}`)}>
       <View style={{ paddingBottom: 12 }}><StoryCover slug={slug} width={width} /></View>
     </Post>
