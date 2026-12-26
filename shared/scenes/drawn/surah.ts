@@ -9,6 +9,7 @@ import type { DrawnMeaning, Shown } from './index';
 const BOOKS = {
   sadi: { ...SADI, edition: 'مؤسسة الرسالة' },
   tabari: { book: 'جامع البيان', author: 'الطبري', edition: 'ت. التركي، دار هجر' },
+  qurtubi: { book: 'الجامع لأحكام القرآن', author: 'القرطبي', edition: 'ت. أحمد البردوني وإبراهيم أطفيش، دار الكتب المصرية' },
   ibnkathir: { book: 'تفسير القرآن العظيم', author: 'ابن كثير', edition: 'ت. سامي سلامة، دار طيبة' },
   itqan: { book: 'الإتقان في علوم القرآن', author: 'السيوطي', edition: 'ت. محمد أبو الفضل إبراهيم' },
   fath: { book: 'فتح الباري', author: 'ابن حجر', edition: 'المكتبة السلفية' },

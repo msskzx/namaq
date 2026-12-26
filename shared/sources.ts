@@ -152,7 +152,7 @@ export const SOURCES: Source[] = [
     title: { ar: 'فتح الباري بشرح صحيح البخاري', en: 'Fath al-Bari, a commentary on Sahih al-Bukhari' },
     author: { ar: 'أحمد بن علي بن حجر العسقلاني', en: 'Ibn Hajar al-Asqalani' },
     edition: 'ترقيم محمد فؤاد عبد الباقي، إخراج محب الدين الخطيب، المكتبة السلفية، مصر ١٣٨٠–١٣٩٠هـ، وصوّرتها دور منها دار المعرفة ببيروت، بصفحاتها؛ من نسخة turath.io، ٢٠٢٦-١١-٢٢', link: shamela(1673),
-    licence: PUBLIC_DOMAIN, uses: [USE.stories],
+    licence: PUBLIC_DOMAIN, uses: [USE.stories, USE.drawn],
   },
   {
     id: 'sunan-tirmidhi', group: 'books', files: ['shared/scenes/umar.ts'],
@@ -380,7 +380,12 @@ export const SOURCES: Source[] = [
   {
     id: 'tafsir-tabari', group: 'books',
     title: { ar: 'جامع البيان عن تأويل آي القرآن', en: 'Jami‘ al-Bayan' }, author: { ar: 'ابن جرير الطبري', en: 'al-Tabari' },
-    edition: 'تحقيق عبد الله بن عبد المحسن التركي، دار هجر، الطبعة الأولى ١٤٢٢هـ/٢٠٠١م، ٢٦ جزءًا', link: shamela(7798), licence: PUBLIC_DOMAIN, uses: [USE.darkSea],
+    edition: 'تحقيق عبد الله بن عبد المحسن التركي، دار هجر، الطبعة الأولى ١٤٢٢هـ/٢٠٠١م، ٢٦ جزءًا', link: shamela(7798), licence: PUBLIC_DOMAIN, uses: [USE.darkSea, USE.drawn],
+  },
+  {
+    id: 'tafsir-qurtubi', group: 'books',
+    title: { ar: 'الجامع لأحكام القرآن', en: 'al-Jami‘ li-Ahkam al-Quran' }, author: { ar: 'القرطبي', en: 'al-Qurtubi' },
+    edition: 'تحقيق أحمد البردوني وإبراهيم أطفيش، دار الكتب المصرية، القاهرة، الطبعة الثانية ١٣٨٤هـ/١٩٦٤م، ٢٠ جزءًا', link: shamela(20855), licence: PUBLIC_DOMAIN, uses: [USE.drawn],
   },
   {
     id: 'amthal-ibn-qayyim', group: 'books',
