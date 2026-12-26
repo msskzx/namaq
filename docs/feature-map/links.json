@@ -4229,7 +4229,7 @@
  },
  {
   "file": "mobile/src/components/play/HearGame.tsx",
-  "line": 56,
+  "line": 31,
   "owner": "HearGame",
   "key": "leave",
   "label": null,
@@ -4241,8 +4241,21 @@
   ]
  },
  {
+  "file": "mobile/src/components/play/LettersGame.tsx",
+  "line": 55,
+  "owner": "LettersGame",
+  "key": "leave",
+  "label": null,
+  "how": "goTo",
+  "route": "/scenes",
+  "opens": "المشاهد",
+  "on": [
+   "لعبة الأطفال"
+  ]
+ },
+ {
   "file": "mobile/src/components/play/PlantGame.tsx",
-  "line": 82,
+  "line": 67,
   "owner": "PlantGame",
   "key": "leave",
   "label": null,
