@@ -45,6 +45,7 @@ export const HADITH = {
   sargh: ['bukhari', 5729],
   haya: ['muslim', 2401],
   tasbih: ['bukhari', 3705],
+  castle: ['bukhari', 4039],
 };
 
 export const SIYAR = {

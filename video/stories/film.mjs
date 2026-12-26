@@ -18,7 +18,7 @@ if (!STYLES[story] || !['stills', 'frames', 'scene', 'pages'].includes(mode)) {
 }
 
 const face = (family, file, weight = 400) => `@font-face{font-family:${family};font-weight:${weight};src:url(/fonts/${file})}`;
-const scripts = ['core.js', `styles/${STYLES[story]}.js`, 'live.js', 'pen.js', `${story}/text.js`]
+const scripts = ['core.js', ...[STYLES[story]].flat().map((style) => `styles/${style}.js`), 'live.js', 'pen.js', `${story}/text.js`]
   .concat(fs.existsSync(path.join(here, story, 'lib.js')) ? `${story}/lib.js` : [])
   .concat(`${story}/story.js`, 'film.js', 'sheets.js')
   .concat(fs.existsSync(path.join(here, story, 'words.js')) ? `${story}/words.js` : []);

@@ -1,0 +1,331 @@
+const hatch = (() => {
+  const { L, smooth, fbm, TALL } = manhwa;
+  const [STONE, WOOD, IRON, EARTH] = [1, 2, 3, 4];
+  const SIDE = 6;
+  const CAP = 7;
+  const FINE = 1.5;
+  const UP = [0, 0, 1];
+
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const plus = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = (a) => {
+    const l = Math.hypot(...a) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+  };
+  const cloud = (x, y, s) => fbm(x, y, s, 1);
+  const random = (row, column, s) => cloud(Math.floor(row), Math.floor(column), s);
+
+  const slab = (centre, axes, half, material, tone = 1, casts = true) => ({ centre, axes, half, material, tone, casts, radius: 0 });
+  const block = (x0, x1, y0, y1, z0, z1, material, tone, casts) =>
+    slab([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [[1, 0, 0], [0, 1, 0], UP], [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2], material, tone, casts);
+  const rod = (from, to, radius, material, tone = 1) => {
+    const along = unit(plus(to, from, -1)),
+      across = unit(cross(along, Math.abs(along[2]) < 0.9 ? UP : [1, 0, 0]));
+    return { centre: plus(from, plus(to, from, -1), 0.5), axes: [across, cross(along, across), along], half: [radius, radius, Math.hypot(...plus(to, from, -1)) / 2], material, tone, casts: true, radius };
+  };
+
+  function distance({ centre, axes, half, radius }, from, ray) {
+    const o = plus(from, centre, -1);
+    if (!radius) {
+      let near = -Infinity,
+        far = Infinity;
+      for (let i = 0; i < 3; i++) {
+        const at = dot(o, axes[i]),
+          turn = 1 / (dot(ray, axes[i]) || 1e-9),
+          a = (-half[i] - at) * turn,
+          b = (half[i] - at) * turn;
+        near = Math.max(near, Math.min(a, b));
+        far = Math.min(far, Math.max(a, b));
+      }
+      return near > far || near < 1e-4 ? Infinity : near;
+    }
+    const [x, y, z] = [dot(o, axes[0]), dot(o, axes[1]), dot(o, axes[2])],
+      [u, v, w] = [dot(ray, axes[0]), dot(ray, axes[1]), dot(ray, axes[2])],
+      a = u * u + v * v || 1e-9,
+      b = x * u + y * v,
+      under = b * b - a * (x * x + y * y - radius * radius);
+    if (under < 0) return Infinity;
+    const round = (-b - Math.sqrt(under)) / a;
+    if (Math.abs(z + w * round) <= half[2]) return round < 1e-4 ? Infinity : round;
+    const flat = ((w > 0 ? -half[2] : half[2]) - z) / (w || 1e-9);
+    return flat < 1e-4 || Math.hypot(x + u * flat, y + v * flat) > radius ? Infinity : flat;
+  }
+
+  function surface({ centre, axes, half, radius }, point) {
+    const o = plus(point, centre, -1),
+      at = axes.map((axis) => dot(o, axis));
+    if (radius) {
+      const [x, y, z] = at;
+      if (Math.abs(z) < half[2] * 0.9999) return { normal: unit(plus([0, 0, 0].map((_, i) => axes[0][i] * x), axes[1], y)), along: axes[2], u: z, v: Math.atan2(y, x) * radius, edge: 1, face: SIDE };
+      return { normal: axes[2].map((n) => n * Math.sign(z)), along: axes[0], u: x, v: y, edge: radius - Math.hypot(x, y), face: CAP };
+    }
+    const outer = at.map((v, i) => Math.abs(Math.abs(v) - half[i])),
+      n = outer.indexOf(Math.min(...outer)),
+      [i, j] = [n === 0 ? 1 : 0, n === 2 ? 1 : 2];
+    return {
+      normal: axes[n].map((v) => v * Math.sign(at[n])),
+      along: axes[i],
+      u: at[i] + dot(centre, axes[i]),
+      v: at[j] + dot(centre, axes[j]),
+      edge: Math.min(half[i] - Math.abs(at[i]), half[j] - Math.abs(at[j])),
+      face: n * 2 + (at[n] > 0 ? 1 : 0),
+    };
+  }
+
+  function masonry(u, v, [wide, high, joint], pixel, s) {
+    const wave = (fbm((u / wide) * 3, (v / high) * 3, s + 5, 2) - 0.5) * 0.16 * high,
+      row = Math.floor((v + wave) / high),
+      long = wide * (0.75 + 0.6 * random(row, 3, s)),
+      at = u + wave + row * 0.43 * wide,
+      column = Math.floor(at / long),
+      down = (v + wave) / high - row,
+      across = at / long - column,
+      gap = Math.min(Math.min(down, 1 - down) * high, Math.min(across, 1 - across) * long),
+      worn = fbm((u * 5) / wide, (v * 5) / wide, s + 9, 3),
+      width = Math.max(joint * (0.35 + 1.6 * cl((worn - 0.3) * 2)), pixel * 0.7),
+      pit = fbm((u * 14) / wide, (v * 14) / wide, s + 21, 3) > 0.8;
+    return { line: (gap < width && worn > 0.34) || pit, own: random(row, column, s + 11) };
+  }
+
+  function blurred(source, w, h, r) {
+    const pass = (from, count, size, step, jump) => {
+      const to = new Float32Array(from.length);
+      for (let n = 0; n < count; n++) {
+        const base = n * jump,
+          at = (i) => from[base + cl(i, 0, size - 1) * step];
+        let sum = 0;
+        for (let i = -r; i <= r; i++) sum += at(i);
+        for (let i = 0; i < size; i++) {
+          to[base + i * step] = sum / (2 * r + 1);
+          sum += at(i + r + 1) - at(i - r);
+        }
+      }
+      return to;
+    };
+    const twice = (from) => pass(pass(from, h, w, 1, w), w, h, w, 1);
+    return twice(twice(source));
+  }
+
+  function camera({ eye, at, fov, roll = 0 }, w, h) {
+    const ahead = unit(plus(at, eye, -1)),
+      side = unit(cross(ahead, UP)),
+      over = cross(side, ahead),
+      [c, s] = [Math.cos(roll), Math.sin(roll)],
+      right = side.map((v, i) => v * c + over[i] * s),
+      up = over.map((v, i) => v * c - side[i] * s),
+      k = (Math.tan((fov * Math.PI) / 360) * 2) / h;
+    return {
+      k,
+      ray: (x, y) => unit(plus(plus(ahead, right, (x - w / 2) * k), up, -(y - h / 2) * k)),
+      onPage: (point) => {
+        const q = plus(point, eye, -1),
+          z = Math.max(1e-4, dot(q, ahead));
+        return [dot(q, right) / z / k + w / 2, h / 2 - dot(q, up) / z / k];
+      },
+    };
+  }
+
+  const PLAIN = { seed: 1, reach: 5, sun: false, stone: [0.6, 0.32, 0.012], line: 1, dense: 1, feather: 26, rim: 0, scratches: 0.03, black: 0, shade: () => 0.35, through: () => 1 };
+
+  function draw(parts, view) {
+    const { eye, light, palette, sky, seed, reach, sun, stone, line, dense, feather, rim, scratches, black, shade, through } = { ...PLAIN, sky: () => hex(view.palette[0]), ...view };
+    const w = W * FINE,
+      h = TALL * FINE,
+      size = w * h,
+      colours = palette.map(hex),
+      [ink, , , bright] = colours,
+      { k, ray, onPage } = camera(view, w, h);
+    const x = cv(w, h),
+      page = x.createImageData(w, h),
+      { data } = page;
+    const part = new Int32Array(size).fill(-1),
+      lit = new Float32Array(size),
+      tone = new Float32Array(size),
+      deep = new Float32Array(size).fill(1e6),
+      normals = new Float32Array(size * 3),
+      alongs = new Float32Array(size * 3),
+      marks = new Uint8Array(size),
+      worn = new Uint8Array(size),
+      edges = new Uint8Array(size);
+    const put = (i, colour, share = 1) => {
+      for (let c = 0; c < 3; c++) data[i * 4 + c] = L(data[i * 4 + c], colour[c], share);
+    };
+    const three = (from, i) => [from[i * 3], from[i * 3 + 1], from[i * 3 + 2]];
+
+    function traced(i, px, py) {
+      const X = px / FINE,
+        Y = py / FINE,
+        dx = (fbm(X / 46, Y / 46, seed + 50, 3) - 0.5) * 7 + (cloud(X / 9, Y / 9, seed + 60) - 0.5) * 1.5,
+        dy = (fbm(X / 46, Y / 46, seed + 70, 3) - 0.5) * 7 + (cloud(X / 9, Y / 9, seed + 80) - 0.5) * 1.5,
+        look = ray(px + dx * FINE, py + dy * FINE);
+      data[i * 4 + 3] = 255;
+      let far = Infinity,
+        n = -1;
+      parts.forEach((each, j) => {
+        const t = distance(each, eye, look);
+        if (t < far) [far, n] = [t, j];
+      });
+      if (n < 0) return put(i, sky(X, Y));
+      const { material, tone: own, half } = parts[n],
+        point = plus(eye, look, far),
+        { normal, along, u, v, edge, face } = surface(parts[n], point),
+        toLight = sun ? light : plus(light, point, -1),
+        away = sun ? 1e6 : Math.hypot(...toLight),
+        beam = unit(toLight),
+        facing = dot(normal, beam),
+        start = plus(point, normal, 1e-3),
+        shaded = facing <= 0 || parts.some((each) => each.casts && distance(each, start, beam) < away);
+      let shine = shaded ? 0 : cl((0.35 + 0.65 * facing) * (sun ? 1 : 1 / (1 + (away * away) / (reach * reach))) * 1.5) * through(point) * own,
+        own2 = 0,
+        mark = false;
+      const pixel = far * k * FINE;
+      if (material === STONE && face < SIDE) {
+        const block = masonry(u, v, stone, pixel, seed);
+        mark = block.line;
+        shine *= 0.74 + 0.42 * block.own;
+        own2 = (block.own - 0.5) * 0.35;
+      } else if (material === WOOD && face !== CAP) {
+        const upright = face < SIDE && half[2] > Math.max(half[0], half[1]),
+          grain = upright ? fbm(v * 2.2 + 3, u * 46, seed + 31, 3) : fbm(u * 2.2, v * 46, seed + 33, 3);
+        mark = grain > 0.6 && grain < 0.65;
+        shine *= 0.86 + 0.3 * grain;
+      } else if (material === EARTH) {
+        shine *= 0.7 + 0.55 * fbm(u * 3, v * 6, seed + 41, 4);
+        mark = fbm(u * 9, v * 16, seed + 44, 3) > 0.74;
+      }
+      const chip = fbm(u * 18, v * 18, seed + 15, 3),
+        ragged = fbm(X / 7 + Y / 13, Y / 60 - X / 90, seed + 90, 3) - 0.5,
+        dim = cl(shade(point, normal) - black + own2 + ragged * 0.35),
+        level = shine + ragged * 0.34;
+      worn[i] = material !== EARTH && face < SIDE && chip > 0.38 && edge < (material === IRON ? pixel * 1.1 : Math.max(pixel * 2.2, stone[2] * 0.8)) * (0.3 + 1.7 * chip);
+      part[i] = n * 8 + face;
+      deep[i] = far;
+      lit[i] = shine;
+      marks[i] = mark;
+      normals.set(normal, i * 3);
+      alongs.set(along, i * 3);
+      const inLight = shine > 0.02;
+      tone[i] = inLight ? 0.5 + shine * 0.5 : dim * 0.5;
+      return put(i, colours[inLight ? (level > 0.8 ? 4 : level > 0.42 ? 3 : level > 0.2 ? 2 : 1) : dim > 0.62 ? 2 : dim > 0.3 ? 1 : 0]);
+    }
+
+    const OUTLINE = 1;
+    const RIM = 2;
+    function edgeAt(i, px, py) {
+      const wide = FINE * line * (1 + 3.4 * cl((fbm(px / FINE / 40, py / FINE / 40, seed + 99, 2) - 0.32) * 2)),
+        r = Math.ceil(wide);
+      for (let b = -r; b <= r; b++)
+        for (let a = -r; a <= r; a++) {
+          const [ax, ay] = [px + a, py + b];
+          if (a * a + b * b > wide * wide || ax < 0 || ay < 0 || ax >= w || ay >= h) continue;
+          const j = ay * w + ax;
+          if (part[i] === part[j]) continue;
+          if (part[i] < 0 !== part[j] < 0) return part[i] >= 0 && fbm(px / FINE / 26, py / FINE / 26, seed + 140, 3) < rim ? RIM : OUTLINE;
+          if (Math.abs(deep[i] - deep[j]) > 0.012 * deep[i]) return OUTLINE;
+          if (dot(three(normals, i), three(normals, j)) < 0.8) return OUTLINE;
+        }
+      return 0;
+    }
+
+    function stroke(cx, cy, [dx, dy], length, wide, colour, bend, own) {
+      const steps = Math.max(2, Math.floor(length * 1.3));
+      for (let n = 0; n <= steps; n++) {
+        const t = n / steps,
+          r = wide * 0.5 * Math.sin(Math.PI * Math.pow(t, 0.6)),
+          off = bend * 4 * t * (1 - t),
+          along = (t - 0.5) * length;
+        for (let s = -Math.ceil(r) - 1; s <= Math.ceil(r) + 1; s++) {
+          const X = Math.round(cx + dx * along - dy * (off + s)),
+            Y = Math.round(cy + dy * along + dx * (off + s)),
+            share = cl(r - Math.abs(s) + 0.5);
+          if (share > 0 && X >= 0 && Y >= 0 && X < w && Y < h && part[Y * w + X] === own) put(Y * w + X, colour, share);
+        }
+      }
+    }
+
+    function penStrokes() {
+      const near = blurred(Float32Array.from(part, (each, i) => (each < 0 ? 0.7 : lit[i] > 0.02 ? 1 : 0)), w, h, Math.round((feather * FINE) / 2)),
+        random = rng(seed * 77 + 5),
+        between = (a, b) => a + random() * (b - a);
+      for (let n = ((W * TALL) / 9) * dense; n > 0; n--) {
+        const px = Math.floor(random() * w),
+          py = Math.floor(random() * h),
+          i = py * w + px;
+        if (part[i] < 0 || edges[i]) continue;
+        const { material, axes, half, radius } = parts[part[i] >> 3],
+          side = (part[i] & 7) === SIDE,
+          inLight = lit[i] > 0.02,
+          [X, Y] = [px / FINE, py / FINE],
+          patch = fbm(X / 210 + Y / 400, Y / 210, seed + 120, 2),
+          grain = material === WOOD && !radius,
+          along = grain ? axes[half.indexOf(Math.max(...half))] : three(alongs, i),
+          turn = side ? Math.PI / 2 + between(-0.1, 0.1) : material === IRON ? 0.8 : material === WOOD ? between(-0.06, 0.06) : material === EARTH ? between(-0.12, 0.12) : (patch > 0.5 ? 0.95 : inLight ? 0.8 : 2.2) + between(-0.13, 0.13),
+          way = plus(along.map((v) => v * Math.cos(turn)), cross(three(normals, i), along), Math.sin(turn)),
+          point = plus(eye, ray(px, py), deep[i]),
+          from = onPage(point),
+          to = onPage(plus(point, way, deep[i] * 0.01)),
+          moved = Math.hypot(to[0] - from[0], to[1] - from[1]);
+        if (moved < 1e-3 || (material === IRON && random() < 0.45)) continue;
+        const slant = [(to[0] - from[0]) / moved, (to[1] - from[1]) / moved],
+          short = cl((moved * k) / 0.01, 0.25, 1) * FINE;
+        if (inLight) {
+          const chance = cl((0.6 - near[i]) * 1.9) + scratches * smooth(0.52, 0.62, patch) + 0.012;
+          if (random() > chance) continue;
+          stroke(px, py, slant, between(14, 52) * short * (material === EARTH ? 1.6 : 1), between(1.2, 4.2) * FINE * (0.6 + chance * 0.6), ink, between(-3, 3) * FINE, part[i]);
+        } else {
+          const dim = tone[i] * 2;
+          if (random() > 0.04 + 0.62 * cl(dim - 0.1) + cl(near[i] * 1.6) * 0.35) continue;
+          const dark = dim > 0.45 && random() < 0.72;
+          stroke(px, py, slant, between(12, 44) * short, between(0.8, dark ? 3.4 : 1.9) * FINE, dark ? ink : colours[dim > 0.35 || near[i] > 0.12 ? 2 : 1], between(-3, 3) * FINE, part[i]);
+        }
+      }
+    }
+
+    const everyPixel = (f) => {
+      for (let py = 0, i = 0; py < h; py++) for (let px = 0; px < w; px++, i++) f(i, px, py);
+    };
+    const reached = FINE * 4;
+    const besideEdge = (px, py) => {
+      for (let b = -reached; b <= reached; b += 2) for (let a = -reached; a <= reached; a += 2) if (edges[cl(py + b, 0, h - 1) * w + cl(px + a, 0, w - 1)]) return true;
+      return false;
+    };
+    everyPixel(traced);
+    everyPixel((i, px, py) => {
+      edges[i] = edgeAt(i, px, py);
+      if (marks[i]) put(i, lit[i] > 0.02 || tone[i] >= 0.2 ? ink : colours[1]);
+      if (edges[i]) put(i, edges[i] === RIM ? bright : ink);
+    });
+    penStrokes();
+    everyPixel((i, px, py) => {
+      if (edges[i]) return;
+      const inLight = lit[i] > 0.02;
+      if (marks[i] && !inLight && tone[i] >= 0.12 && parts[part[i] >> 3].material === STONE) put(i, ink);
+      if (worn[i] && besideEdge(px, py)) put(i, colours[inLight ? 4 : tone[i] > 0.12 ? 2 : 1]);
+    });
+    x.putImageData(page, 0, 0);
+    return x.c;
+  }
+
+  const onto = (x, canvas) => {
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(canvas, 0, 0, W, TALL);
+  };
+  const sparks = (n, seed, [x0, y0, x1, y1], tall, colours) => {
+    const random = rng(seed),
+      between = (a, b) => a + random() * (b - a);
+    for (let i = 0; i < n; i++) {
+      const [x, y, l] = [between(x0, x1), between(y0, y1), between(0.25, 1) * tall];
+      manhwa.pen(x, y, x + l * 0.7, y - l, between(0.8, 2.6), colours[random() < 0.6 ? 0 : 1]);
+    }
+  };
+  const bands = (colours, at) => {
+    const steps = colours.map(hex);
+    return (value) => {
+      const i = at.findIndex((limit) => value < limit);
+      return steps[i < 0 ? steps.length - 1 : i];
+    };
+  };
+
+  return { STONE, WOOD, IRON, EARTH, plus, cross, unit, dot, cloud, random, slab, block, rod, draw, onto, sparks, bands };
+})();

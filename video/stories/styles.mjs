@@ -43,6 +43,7 @@ export const STYLES = {
   sargh: 'manhwa',
   haya: 'manhwa',
   tasbih: 'manhwa',
+  castle: ['manhwa', 'hatch'],
   ikhlas: 'leather',
   subh: 'dabs',
   nas: 'dabs',

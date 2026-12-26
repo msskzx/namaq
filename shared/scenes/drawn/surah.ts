@@ -6,7 +6,7 @@ import type { QuizSource } from '../../quiz/sources';
 import { cutBetween } from '../sceneSlice';
 import type { DrawnMeaning, Shown } from './index';
 
-const BOOKS = {
+export const BOOKS = {
   sadi: { ...SADI, edition: 'مؤسسة الرسالة' },
   tabari: { book: 'جامع البيان', author: 'الطبري', edition: 'ت. التركي، دار هجر' },
   qurtubi: { book: 'الجامع لأحكام القرآن', author: 'القرطبي', edition: 'ت. أحمد البردوني وإبراهيم أطفيش، دار الكتب المصرية' },
