@@ -44,8 +44,9 @@ import { jiwar } from './jiwar';
 import { sargh } from './sargh';
 import { haya } from './haya';
 import { tasbih } from './tasbih';
+import { ikhlas } from './ikhlas';
 
 export const DRAWN_ASSETS: Record<string, SceneAssets> = {
-  dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh, citron, ship, ghayth, river, sabeel, salman, jiwar, sargh, haya, tasbih,
+  dimad, hudaybiyah, trench, suraqah, rain, night, hijr, zawra, qiblah, jidh, citron, ship, ghayth, river, sabeel, salman, jiwar, sargh, haya, tasbih, ikhlas,
   habbah, rabwah, falaq, fulk, wadi, ibrahim, sahab, zill, saba, falak, mahd, qaf, farsh, qamar, waqiah, hashr, maeen, qalam, naba, naziat, abasa, inshiqaq, shams, duha, adiyat,
 };

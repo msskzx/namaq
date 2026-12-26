@@ -3,57 +3,10 @@ import http from 'node:http';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { build } from 'esbuild';
+import { LIVE, STYLES } from './styles.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const STYLES = {
-  dimad: 'brush',
-  hijr: 'clay',
-  hudaybiyah: 'mosaic',
-  naba: 'gouache',
-  night: 'thread',
-  adiyat: 'scratch',
-  hashr: 'poster',
-  qaf: 'felt',
-  qalam: 'flat',
-  rain: 'riso',
-  suraqah: 'ink',
-  trench: 'paper',
-  waqiah: 'water',
-  qamar: 'wood',
-  shams: 'impress',
-  abasa: 'tile',
-  naziat: 'knife',
-  zawra: 'marble',
-  qiblah: 'gilt',
-  jidh: 'inlay',
-  citron: 'botanical',
-  ship: 'fresco',
-  ghayth: 'weave',
-  river: 'pencil',
-  duha: 'brass',
-  inshiqaq: 'pearl',
-  ibrahim: 'stipple',
-  zill: 'plaster',
-  sahab: 'print',
-  habbah: 'straw',
-  falak: 'quill',
-  wadi: 'facet',
-  fulk: 'oil',
-  falaq: 'cyan',
-  rabwah: 'shapes',
-  saba: 'miniature',
-  maeen: 'sand',
-  mahd: 'quilt',
-  farsh: 'dots',
-  sabeel: 'aquatint',
-  salman: 'manhwa',
-  jiwar: 'manhwa',
-  sargh: 'manhwa',
-  haya: 'manhwa',
-  tasbih: 'manhwa',
-  ikhlas: 'leather',
-};
 const FPS = 30;
 const here = import.meta.dirname;
 const fonts = path.join(here, '../../mobile/assets/fonts');
@@ -72,13 +25,7 @@ const page = `<!doctype html><meta charset="utf-8"><style>
 ${face('Am', 'Amiri-Regular.ttf')}${face('Am', 'Amiri-Bold.ttf', 700)}${face('Hf', 'UthmanicHafs1Ver18.ttf')}
 body{margin:0}canvas{width:405px;display:block}</style><canvas id="c" width="1080" height="1920"></canvas>
 ${scripts.map((src) => `<script src="/${src}"></script>`).join('\n')}`;
-const { outputFiles: live } = await build({
-  entryPoints: [path.join(here, '../../shared/scenes/live/index.ts')],
-  bundle: true,
-  write: false,
-  tsconfigRaw: {},
-  globalName: 'LIVE',
-});
+const { outputFiles: live } = await build(LIVE);
 
 const server = http
   .createServer((request, response) => {

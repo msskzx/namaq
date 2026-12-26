@@ -146,21 +146,9 @@ const quiet = (page) => (darkInk(page) ? '#4a3d38' : '#d9d5cb');
 const sourceLines = () => [STORY.ref, ...(STORY.meaningsFrom || '').split('\n')].filter(Boolean);
 const VEIL = 0.78,
   VEIL_FADE = 190;
-const LIGHTEST = 40,
-  DARKEST = 240,
-  CREAM = [255, 249, 236];
-const light = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
 function veilOf(page) {
   picture(page.b - 1 / 30);
-  const small = cv(16, 16);
-  small.drawImage(PIC.c, 0, 0, W, 1000, 0, 0, 16, 16);
-  const { data } = small.getImageData(0, 0, 16, 16);
-  const mean = [0, 1, 2].map((k) => data.reduce((sum, value, i) => (i % 4 === k ? sum + value : sum), 0) / 256);
-  const level = light(mean);
-  const toned = darkInk(page)
-    ? mean.map((value, k) => lerp(value, CREAM[k], cl((DARKEST - level) / (light(CREAM) - level))))
-    : mean.map((value) => value * Math.min(1, LIGHTEST / level));
-  return toned.map((value) => Math.round(value));
+  return veilUnder(PIC.c, darkInk(page));
 }
 function layVeil(x, page) {
   const colour = (a) => `rgba(${page.veil.join(',')},${a})`;
