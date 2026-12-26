@@ -3,7 +3,7 @@ import path from 'node:path';
 import { expect, it } from 'vitest';
 import { hadithText } from '@/lib/catalog/sahihText';
 import { phoneDb } from '../../scripts/graph/openContent';
-import { AYAT, HADITH, SIYAR, STOPS_EARLY } from './texts.mjs';
+import { AS_PRINTED, AYAT, HADITH, SIYAR, STOPS_EARLY } from './texts.mjs';
 
 const read = (file: string) => fs.readFileSync(path.join(__dirname, file), 'utf8');
 const spaced = (texts: string[]) => texts.join(' ').replace(/\s+/g, ' ').trim();
@@ -24,7 +24,12 @@ it('every video has the words of its ayat or its report, and explains only words
     const { pages, meanings } = textOf(story);
     for (const [page, list] of Object.entries(meanings))
       for (const [phrase] of list) expect(spaced([pages[Number(page)]]), `${story}, page ${page}`).toContain(phrase);
-    const told = spaced(pages), printed = spaced([hadithText(book as 'bukhari' | 'muslim', number)]);
+    let printed = spaced([hadithText(book as 'bukhari' | 'muslim', number)]);
+    for (const [copied, print] of (AS_PRINTED as Record<string, string[][]>)[story] ?? []) {
+      expect(printed.split(copied), `${story}: the app's copy no longer has «${copied}»`).toHaveLength(2);
+      printed = printed.replace(copied, print);
+    }
+    const told = spaced(pages);
     expect(STOPS_EARLY.includes(story) ? printed.slice(0, told.length) : printed, story).toBe(told);
   }
   for (const [story, { person, printed: [from, to], first }] of Object.entries(SIYAR)) {

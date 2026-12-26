@@ -8,61 +8,39 @@
   {
    "words": [
     0,
-    33
-   ],
-   "isnad": true,
-   "start": 2.5,
-   "stop": 15.38,
-   "darkInk": false,
-   "veil": [
-    41,
-    40,
-    37
-   ]
-  },
-  {
-   "words": [
-    33,
     46
    ],
-   "isnad": false,
-   "start": 15.38,
-   "stop": 21.19,
+   "isnad": true,
+   "start": 0.8,
+   "stop": 9.5,
    "darkInk": false,
    "veil": [
-    41,
     40,
-    36
+    40,
+    39
+   ],
+   "meanings": [
+    {
+     "phrase": "الرِّيحِ",
+     "meaning": "الجنون ومس الجن",
+     "at": "١٠/٣٤٣",
+     "url": "https://shamela.ws/book/18268/4142"
+    }
    ]
   },
   {
    "words": [
     46,
-    55
-   ],
-   "isnad": false,
-   "start": 22.49,
-   "stop": 26.62,
-   "darkInk": false,
-   "veil": [
-    41,
-    40,
-    36
-   ]
-  },
-  {
-   "words": [
-    55,
     66
    ],
    "isnad": false,
-   "start": 26.62,
-   "stop": 32.24,
+   "start": 10.5,
+   "stop": 17.5,
    "darkInk": false,
    "veil": [
-    42,
-    40,
-    35
+    39,
+    41,
+    39
    ]
   },
   {
@@ -71,13 +49,13 @@
     85
    ],
    "isnad": false,
-   "start": 32.24,
-   "stop": 40.32,
+   "start": 17.5,
+   "stop": 24.1,
    "darkInk": false,
    "veil": [
-    41,
+    39,
     40,
-    39
+    42
    ]
   },
   {
@@ -86,13 +64,13 @@
     105
    ],
    "isnad": false,
-   "start": 42.41,
-   "stop": 50.62,
+   "start": 25.5,
+   "stop": 32.2,
    "darkInk": false,
    "veil": [
-    40,
+    38,
     39,
-    45
+    51
    ]
   },
   {
@@ -101,13 +79,13 @@
     121
    ],
    "isnad": false,
-   "start": 50.62,
-   "stop": 57.72,
+   "start": 32.2,
+   "stop": 37.8,
    "darkInk": false,
    "veil": [
-    38,
-    40,
-    45
+    37,
+    39,
+    53
    ]
   },
   {
@@ -116,13 +94,13 @@
     134
    ],
    "isnad": false,
-   "start": 59.14,
-   "stop": 64.96,
+   "start": 39,
+   "stop": 43.4,
    "darkInk": false,
    "veil": [
-    36,
-    41,
-    44
+    34,
+    33,
+    50
    ]
   },
   {
@@ -131,13 +109,13 @@
     149
    ],
    "isnad": false,
-   "start": 66.17,
-   "stop": 72.84,
+   "start": 43.4,
+   "stop": 48.7,
    "darkInk": false,
    "veil": [
-    15,
-    47,
-    65
+    37,
+    40,
+    49
    ]
   },
   {
@@ -146,38 +124,31 @@
     153
    ],
    "isnad": false,
-   "start": 72.84,
-   "stop": 78.39,
+   "start": 49.7,
+   "stop": 53.2,
    "darkInk": false,
    "veil": [
-    37,
+    35,
     41,
-    46
+    47
+   ],
+   "meanings": [
+    {
+     "phrase": "نَاعُوسَ الْبَحْرِ",
+     "meaning": "لجته وقعره ووسطه",
+     "at": "١٠/٣٤٤",
+     "url": "https://shamela.ws/book/18268/4143"
+    }
    ]
   },
   {
    "words": [
     153,
-    162
-   ],
-   "isnad": false,
-   "start": 79.98,
-   "stop": 83.82,
-   "darkInk": false,
-   "veil": [
-    42,
-    39,
-    38
-   ]
-  },
-  {
-   "words": [
-    162,
     171
    ],
    "isnad": false,
-   "start": 83.82,
-   "stop": 87.97,
+   "start": 54.6,
+   "stop": 60.1,
    "darkInk": false,
    "veil": [
     40,
@@ -188,41 +159,26 @@
   {
    "words": [
     171,
-    179
+    188
    ],
    "isnad": false,
-   "start": 89.34,
-   "stop": 92.31,
+   "start": 61.2,
+   "stop": 66.9,
    "darkInk": false,
    "veil": [
-    38,
+    36,
     41,
     43
    ]
   },
   {
    "words": [
-    179,
-    195
-   ],
-   "isnad": false,
-   "start": 93.64,
-   "stop": 100.3,
-   "darkInk": false,
-   "veil": [
-    42,
-    39,
-    39
-   ]
-  },
-  {
-   "words": [
-    195,
+    188,
     201
    ],
    "isnad": false,
-   "start": 101.73,
-   "stop": 105.2,
+   "start": 68.1,
+   "stop": 73.4,
    "darkInk": false,
    "veil": [
     38,

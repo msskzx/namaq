@@ -184,7 +184,7 @@
   {"event":"islam-of-amr-ibn-absah","person":"prophet-muhammad","source":"muslim:832","moment":3,"role":"أجاب","criterion":"exchange"},
   {"event":"islam-of-amr-ibn-al-as","person":"amr-ibn-al-as","source":"muslim:121","moment":2,"role":"طلب البيعة","criterion":"exchange"},
   {"event":"islam-of-amr-ibn-al-as","person":"prophet-muhammad","source":"muslim:121","moment":2,"role":"بسط يمينه","criterion":"acted"},
-  {"event":"islam-of-dimad","person":"dimad-al-azdi","source":"muslim:868","moment":2,"role":"بايع","identity":"muslim:868","naming":{"exact":"ضِمَادًا","context":"أَنَّ ضِمَادًا قدم مكة. كان مِنْ أَزْدِ شَنُوءَةَ."},"criterion":"acted"},
+  {"event":"islam-of-dimad","person":"dimad-al-azdi","source":"muslim:868","moment":2,"role":"بايع","identity":"muslim:868","naming":{"exact":"ضِمَادًا","context":"أَنَّ ضِمَادًا قَدِمَ مَكَّةَ. وَكَانَ مِنْ أَزْدِ شَنُوءَةَ."},"criterion":"acted"},
   {"event":"islam-of-dimad","person":"prophet-muhammad","source":"muslim:868","moment":1,"role":"خطب","criterion":"exchange"},
   {"event":"islam-of-saad-ibn-abi-waqqas","person":"saad-ibn-abi-waqqas","source":"bukhari:3858","moment":0,"role":"أسلم","criterion":"acted"},
   {"event":"islam-of-saeed-ibn-zaid","person":"saeed-ibn-zaid","source":"bukhari:3862","moment":0,"role":"أوثق على الإسلام","criterion":"affected"},

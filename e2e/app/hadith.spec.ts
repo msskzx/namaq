@@ -197,15 +197,16 @@ test("a hadith's story comes under its own title, without the hadith's reference
 // Sahih page now draws the same telling from the story's speaker split, with «النص» to read it plain; the commentary
 // that names a speaker is cited under the drawing, as on the story page.
 test('a Sahih hadith told in a sira story is drawn with its speakers on its own page', async ({ page }) => {
+  const speakersNamedBy = page.getByLabel(/^المصدر: الكوكب الوهاج/).filter({ visible: true });
   await open(page, '/hadith-sahih?book=muslim&n=868');
   await expect(page.getByRole('heading', { name: 'صحيح مسلم ٨٦٨' })).toBeVisible();
   await expect(page.getByText('صاحب السرية', { exact: true }).filter({ visible: true }).first()).toBeVisible();
-  await expect(page.getByText(/الكوكب الوهاج/).filter({ visible: true }).first()).toBeVisible();
+  await expect(speakersNamedBy).toBeVisible();
   // «النص» stands again after the hadith (owner, 2026-12-25): the text opens from its start, and «حوار» goes back.
   await page.getByRole('button', { name: 'النص', exact: true }).filter({ visible: true }).last().click();
   await expect(page.getByRole('heading', { name: 'صحيح مسلم ٨٦٨' })).toBeInViewport();
   await expect(page.getByText('صاحب السرية', { exact: true }).filter({ visible: true })).toHaveCount(0);
-  await expect(page.getByText(/الكوكب الوهاج/).filter({ visible: true })).toHaveCount(0);
+  await expect(speakersNamedBy).toHaveCount(0);
   await page.getByRole('button', { name: 'حوار', exact: true }).filter({ visible: true }).first().click();
   await expect(page.getByText('صاحب السرية', { exact: true }).filter({ visible: true }).first()).toBeVisible();
 });

@@ -10,6 +10,8 @@ const meanings = (i) => (typeof MEANINGS === 'undefined' ? [] : MEANINGS[i] || [
 const READ = (s, o, i) =>
   meanings(i).reduce((sum, [, meaning]) => sum + 1.2 + words(meaning) * 0.3, 0) +
   (o.f === 'Hf' ? 1.4 + letters(s) * 0.27 : STORY.beat ?? 1 + words(s) * (isIsnad(i) ? 0.36 : 0.42));
+const FILM = new URLSearchParams(location.search).has('film') && STORY.film;
+if (FILM) STORY.pages = TEXT.map((_, i) => ({ ...STORY.pages[i], d: FILM[i] }));
 {
   let t = COVER,
     T = COVER;
@@ -33,6 +35,7 @@ const READ = (s, o, i) =>
       ref: o.ref,
       au: o.au,
       dy: o.dy || 0,
+      chain: o.chain || 0,
       m: meanings(i),
     };
     t += d;
@@ -142,6 +145,8 @@ const darkInk = (page) => {
   const [r, g, b] = (page.ink || CO.ink).match(/[\da-f]{2}/gi).map((part) => parseInt(part, 16));
   return 0.299 * r + 0.587 * g + 0.114 * b < 128;
 };
+const CHAIN_BEAT = 0.02;
+const chained = (page) => (darkInk(page) ? '#5f534d' : '#b5ac9c');
 const quiet = (page) => (darkInk(page) ? '#4a3d38' : '#d9d5cb');
 const sourceLines = () => [STORY.ref, ...(STORY.meaningsFrom || '').split('\n')].filter(Boolean);
 const VEIL = 0.78,
@@ -167,6 +172,19 @@ function backing(x, wide, base, below, page) {
   x.fillStyle = groundOf(page);
   x.fill();
 }
+const WORDS = cv(W, 480),
+  WORDS_BASE = 300;
+/** Joined Arabic letters overlap, so see-through ink shows twice at every join: the words are drawn solid, then faded as one picture. */
+function write(x, words, right, base) {
+  if (x.globalAlpha >= 1) return x.fillText(words, right, base);
+  WORDS.clearRect(0, 0, W, 480);
+  for (const key of ['font', 'fillStyle', 'textAlign', 'textBaseline', 'direction', 'shadowColor', 'shadowBlur']) WORDS[key] = x[key];
+  WORDS.fillText(words, right, WORDS_BASE);
+  x.save();
+  x.shadowColor = 'transparent';
+  x.drawImage(WORDS.c, 0, base - WORDS_BASE);
+  x.restore();
+}
 function text(t) {
   const x = X;
   x.textAlign = 'right';
@@ -182,15 +200,16 @@ function text(t) {
     const ex = cl((p.B - t) / 0.28),
       u = t - p.A,
       d0 = 0.35,
-      st = Math.min(0.24, ((p.B - p.A) * 0.5 - d0) / p.w.length);
+      st = Math.min(0.24, ((p.B - p.A) * 0.5 - d0 - p.chain * CHAIN_BEAT) / (p.w.length - p.chain)),
+      comes = (i) => d0 + Math.min(i, p.chain) * CHAIN_BEAT + Math.max(0, i - p.chain) * st;
     x.globalAlpha = ex * ease(u / 0.5);
     layVeil(x, p);
     p.w.forEach((k, i) => {
-      const q = out((u - d0 - i * st) / 0.4);
+      const q = out((u - comes(i)) / 0.4);
       if (q <= 0) return;
       x.globalAlpha = ex * q;
       x.font = `${p.s}px ${p.f}`;
-      x.fillStyle = p.gold?.test(k.k.replace(/[\u064b-\u0670]/g, '')) ? p.au || CO.gold : p.ink || CO.ink;
+      x.fillStyle = p.gold?.test(k.k.replace(/[\u064b-\u0670]/g, '')) ? p.au || CO.gold : i < p.chain ? chained(p) : p.ink || CO.ink;
       for (const [b, a] of STORY.flat
         ? [[0, 0]]
         : [
@@ -198,10 +217,10 @@ function text(t) {
             [6, 0.5],
           ]) {
         sh(b, a);
-        x.fillText(k.k, k.x, k.y + (1 - q) * 16);
+        write(x, k.k, k.x, k.y + (1 - q) * 16);
       }
     });
-    const after = d0 + p.w.length * st + 0.5;
+    const after = comes(p.w.length) + 0.2;
     if (p.rule) {
       x.globalAlpha = 0.6 * ex * ease((u - after + 0.3) / 0.6);
       x.fillStyle = quiet(p);
@@ -213,14 +232,14 @@ function text(t) {
       x.globalAlpha = ex * q;
       x.font = k.f;
       x.fillStyle = k.bright ? p.ink || CO.ink : quiet(p);
-      x.fillText(k.k, k.x, k.y);
+      write(x, k.k, k.x, k.y);
     });
     sh(0, 0);
     if (p !== STORY.P.at(-1)) continue;
     x.globalAlpha = ex * ease((u - 0.5) / 0.5);
     x.font = '40px Am';
     x.fillStyle = quiet(p);
-    sourceLines().forEach((line, i) => x.fillText(line, RIGHT, p.ry + i * 58));
+    sourceLines().forEach((line, i) => write(x, line, RIGHT, p.ry + i * 58));
     x.globalAlpha = 1;
   }
   if (t < COVER) {
@@ -231,14 +250,14 @@ function text(t) {
     const s = Math.min(190, (100 * (RIGHT - LEFT)) / x.measureText(tt).width);
     x.font = `700 ${s}px Am`;
     sh(30, 0.6);
-    x.fillText(tt, RIGHT, 470);
+    write(x, tt, RIGHT, 470);
     x.font = '40px Am';
     sh(0, 0);
     const under = 470 + s * 0.42 + 82;
     backing(x, x.measureText(STORY.sub).width, under, 24, { ink: STORY.tink });
     x.fillStyle = STORY.tau || CO.gold;
     sh(12, 0.7);
-    x.fillText(STORY.sub, RIGHT, under);
+    write(x, STORY.sub, RIGHT, under);
     sh(0, 0);
     x.globalAlpha = 1;
   }

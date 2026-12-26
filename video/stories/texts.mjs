@@ -52,3 +52,11 @@ export const SIYAR = {
 };
 
 export const STOPS_EARLY = ['suraqah', 'salman', 'jiwar'];
+
+export const AS_PRINTED = {
+  dimad: [
+    ['ﷺ: "إِنَّ الْحَمْدَ', 'ﷺ «إِنَّ الْحَمْدَ'],
+    ['أَمَّا بَعْدُ"', 'أَمَّا بَعْدُ»'],
+    ['ﷺ: "وَعَلَى قَوْمِكَ". قَالَ', 'ﷺ «وَعَلَى قَوْمِكَ» قَالَ'],
+  ],
+};

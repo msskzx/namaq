@@ -7,7 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { bookPlace, bookSource, drawnName, ofBook, ofSurah, pageAyat, pageKeys, pageNames, sceneKeys, shownRange, topicOf, type AyatScene, type DrawnPage, type DrawnScene as Scene, type BookPage, type BookScene } from '@shared/scenes/drawn';
-import { scenePassage } from '@shared/scenes/drawn/words';
+import { bookMeanings, bookMeaningSources, scenePassage } from '@shared/scenes/drawn/words';
 import { drawnMeanings, drawnTafsir } from '@shared/scenes/drawn/meanings';
 import { LIVE_SHOTS } from '@shared/scenes/live';
 import { brushed, gust } from '@shared/scenes/live/growth';
@@ -24,7 +24,7 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import StepDots from '@/ui/StepDots';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TapRow from '@/ui/TapRow';
-import { Text } from '@/ui/Text';
+import { Text, UI_SCALE } from '@/ui/Text';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { drawnText } from '@/lib/drawnText';
 import { useKeptPage } from '@/lib/hooks/useKeptPage';
@@ -48,7 +48,7 @@ import DrawnArt from './scenes/DrawnArt';
 import type { Brush } from './scenes/DrawnSkia';
 import Pinned from './scenes/Pinned';
 import SoundButton from './scenes/SoundButton';
-import SceneMeanings, { meaningSources, quietInk, SCENE_ZOOM } from './scenes/SceneMeanings';
+import SceneMeanings, { meaningSources, quietInk, SCENE_ZOOM, SMALLEST } from './scenes/SceneMeanings';
 import { useSceneLeave } from '@/lib/hooks/useSceneLeave';
 import SceneCover from './scenes/SceneCover';
 import { useSceneSize } from './scenes/SceneFrame';
@@ -70,6 +70,7 @@ const TAFSIR = 18;
 const TAFSIR_LINE = 1.95;
 const AFTER_DRAWN = 900;
 const PEEK = 28;
+const OF_REPORT = 0.76;
 const REWIND = 0.5;
 
 const explainedFrom = (scene: AyatScene, page: DrawnPage) => {
@@ -80,7 +81,7 @@ const explainedFrom = (scene: AyatScene, page: DrawnPage) => {
 const shared = (scene: Scene) => (ofBook(scene) ? scene : topicOf(scene));
 
 export function drawnSourceList(scene: Scene) {
-  if (ofBook(scene)) return sourcesOf([bookSource(scene)]).map(source => ({ ...source, fit: [bookPlace(scene)] }));
+  if (ofBook(scene)) return [...sourcesOf([bookSource(scene)]).map(source => ({ ...source, fit: [bookPlace(scene)] })), ...sourcesOf(bookMeaningSources(scene))];
   if (ofSurah(scene)) return surahSourceList(scene, scene.pages);
   return sourcesOf([
     { book: MUSHAF_BOOK, at: `${surahName(scene.surah)} ${shownRange(scene)}` },
@@ -90,8 +91,8 @@ export function drawnSourceList(scene: Scene) {
 
 const explainsAyat = (page: Scene['pages'][number]) => 'explains' in page && page.explains !== undefined;
 
-function Sources({ sources, label, darkInk }: { sources: ReturnType<typeof sourcesOf>; label?: string; darkInk: boolean }) {
-  return <SourceLine sources={sources} label={label} palette={{ ...(darkInk ? light : dark), muted: quietInk(darkInk) }} />;
+function Sources({ sources, darkInk }: { sources: ReturnType<typeof sourcesOf>; darkInk: boolean }) {
+  return <SourceLine sources={sources} palette={{ ...(darkInk ? light : dark), muted: quietInk(darkInk) }} />;
 }
 
 function AyatWords({ scene, page, last, onOpen }: { scene: AyatScene; page: DrawnPage; last: boolean; onOpen: (at: AyahSheetOpen) => void }) {
@@ -114,6 +115,23 @@ function AyatWords({ scene, page, last, onOpen }: { scene: AyatScene; page: Draw
   );
 }
 
+function BookMeanings({ scene, page, size }: { scene: BookScene; page: BookPage; size: number }) {
+  const ink = page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark, quiet = quietInk(page.darkInk);
+  const meanings = bookMeanings(scene, page);
+  if (!meanings.length) return null;
+  return (
+    <View style={{ paddingTop: 10 }}>
+      <View style={{ width: 44, height: 1, alignSelf: 'flex-start', marginBottom: 6, backgroundColor: quiet, opacity: 0.6 }} />
+      {meanings.map(({ phrase, says }, i) => (
+        <Text key={i} style={{ color: quiet, fontSize: size, lineHeight: size * 1.8, textAlign: 'right', writingDirection: 'rtl' }}>
+          {'«'}<Preserved passage={phrase} quran={ink} selectable={false} style={{ color: ink }} />{'» '}
+          <Preserved passage={says} quran={quiet} selectable={false} />
+        </Text>
+      ))}
+    </View>
+  );
+}
+
 function BookWords({ scene, page, last, room }: { scene: BookScene; page: BookPage; last: boolean; room: number }) {
   const [size, setSize] = useState(page.isnad ? 22 : 27);
   const ink = page.darkInk ? DRAWN_ART.onLight : DRAWN_ART.onDark;
@@ -121,9 +139,10 @@ function BookWords({ scene, page, last, room }: { scene: BookScene; page: BookPa
     <View style={{ gap: 14 }}>
       <View onLayout={({ nativeEvent: { layout } }) => { if (layout.height > room) setSize(size * Math.sqrt(room / layout.height) * 0.98); }}>
         <Preserved passage={scenePassage(scene, page, drawnText)} quran={ink} selectable={false} style={{ color: ink, fontSize: size, lineHeight: size * 1.8, textAlign: 'right', writingDirection: 'rtl' }} />
+        <BookMeanings scene={scene} page={page} size={Math.max(SMALLEST / UI_SCALE, size * OF_REPORT)} />
         {last && !scene.whole ? <Text accessible={false} style={{ color: ink, fontSize: size, textAlign: 'right' }}>…</Text> : null}
       </View>
-      {last ? <Sources sources={drawnSourceList(scene)} label={bookPlace(scene)} darkInk={page.darkInk} /> : null}
+      {last ? <Sources sources={drawnSourceList(scene)} darkInk={page.darkInk} /> : null}
     </View>
   );
 }
