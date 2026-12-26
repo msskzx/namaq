@@ -35,6 +35,12 @@ const eslintConfig = [
     },
   },
   {
+    files: ["shared/**/*.ts"],
+    ignores: ["shared/**/*.test.ts"],
+    plugins: { quality },
+    rules: { "quality/no-negated-property-in-class": "error" },
+  },
+  {
     ignores: [
       ...(process.env.GRAPH_LINT === "1" ? [] : manualGraphGlobs),
       "src/generated/**/*",

@@ -39,6 +39,7 @@ Rules a test already enforces are listed at the end.
 | 26 | `shared/quran/storyCards.test.ts`: an ayah on a part of a story sits on no other card of its page. 50 places break it today, kept on a shrink-only list |
 | 22 | `shared/pages.ts` + `shared/pages.test.ts`: every app route and website page in one list; a page on one side only says why (review tool, browser-impossible, or other-form: the other side offers it in another shape, e.g. the website's settings in its top bar) or waits on a shrink-only list (today: recite start, events, titles, sources have no app page). The website menu has the app bar's five sections in order |
 | — | `shared/oneScene.test.ts` (2026-12-02, after a skeptic and an idea review): a hadith drawn as bubbles in the app comes only from `DrawnReport` / `scenePictures` in `mobile/src/components/HadithScene.tsx`, so the speaker chips sit above and the full isnad and bubbles read as one run (owner: two layers, never cut a chain). They take the whole report and read its isnad and lines themselves, so no caller can cut either. No other file imports its parts or `ui/Bubble`; only the story page, which names the speakers above the card, leaves the chips out |
+| — | `quality/no-negated-property-in-class` in `shared/lint/quality.mjs` (2026-12-26): no `\P{…}` inside `[ ]` in `shared/` or `mobile/`. The iPhone's engine, Hermes, reads it wrongly while Node and the browser read it right, so tests passed while every search in the app crashed (#1983) |
 
 ## Bugs the review found in today's code
 

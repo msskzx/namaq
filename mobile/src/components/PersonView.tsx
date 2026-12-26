@@ -26,7 +26,7 @@ import { HER_PLACES, PERSON_AT, placesOfPerson } from '@shared/placeTies';
 import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
-import { pageTitle, personName, sentenceName, unvowelled } from '@/lib/tarajim';
+import { pageTitle, personName, PROPHET, sentenceName, tiesGraph, unvowelled } from '@/lib/tarajim';
 import { bareName, disputedFather } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLifeAndStories } from '@/lib/life';
@@ -53,7 +53,7 @@ import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import { citeSource, type QuizSource } from '@shared/quiz/sources';
 import TiesRing, { TieSheet } from '@/components/TiesRing';
-import { groupWord, tieWord, type Tie } from '@shared/tarajimGraph';
+import { groupWord, tieGroups, tieName, tieWord, type Tie } from '@shared/tarajimGraph';
 import { settledTies } from '@shared/peopleCards';
 import { Credit } from '@/components/Credit';
 import { useLinked } from '@/lib/linksOff';
@@ -266,17 +266,24 @@ const suffixOf = (person: AppPerson) => (person.sex === 'FEMALE' ? 'ها' : 'ه'
 
 function ties(person: AppPerson) {
   const s = suffixOf(person);
-  const spouses = person.spouses;
-  const fathers = person.parents.filter(p => p.sex === 'MALE');
-  const mothers = person.parents.filter(p => p.sex === 'FEMALE');
+  const family = { parent: person.parents, spouse: person.spouses, child: settledTies(person.slug, 'child', person.children), sibling: person.siblings, cousin: person.cousins };
+  const others = (kind: keyof typeof family) => family[kind].filter(link => link.slug !== PROPHET);
+  const toProphet = tieGroups(tiesGraph(), person.slug).flatMap(({ kind, ties: found }) => {
+    const tie = found.find(each => each.to === PROPHET);
+    if (!tie || !(kind in family)) return [];
+    const links = family[kind as keyof typeof family].filter(link => link.slug === PROPHET);
+    return [{ label: tieName(tiesGraph(), { from: person.slug, ...tie }).word, links }];
+  });
+  const spouses = others('spouse');
   return [
-    { label: `أبو${s}`, links: fathers },
-    { label: `أم${s}`, links: mothers },
+    ...toProphet,
+    { label: `أبو${s}`, links: others('parent').filter(p => p.sex === 'MALE') },
+    { label: `أم${s}`, links: others('parent').filter(p => p.sex === 'FEMALE') },
     { label: spouses.length > 1 ? `أزواج${s}` : `زوج${s}`, links: spouses },
-    { label: `أولاد${s}`, links: settledTies(person.slug, 'child', person.children) },
-    { label: `إخوت${s}`, links: person.siblings },
+    { label: `أولاد${s}`, links: others('child') },
+    { label: `إخوت${s}`, links: others('sibling') },
     ...(['amm', 'amma', 'khal'] as const).map(kin => {
-      const links = person.cousins.filter(link => link.kin === kin);
+      const links = others('cousin').filter(link => link.kin === kin);
       return { label: links.length === 1 ? tieWord('cousin', links[0].sex, person.sex, kin) : groupWord('cousin', person.sex, links.length, [kin]), links };
     }),
     { label: person.sex === 'FEMALE' ? 'صحبت' : 'صحب', links: person.companionOf },

@@ -3,7 +3,7 @@ import { Check } from 'lucide-react-native';
 import { View } from 'react-native';
 import Svg, { Line, Polygon } from 'react-native-svg';
 import { settledTies } from '@shared/peopleCards';
-import { groupWord, lineWord, tieGroups, tieWord, type GraphNode, type Tie, type TieGroup, type TieKind } from '@shared/tarajimGraph';
+import { groupName, stepClause, tieGroups, tieName, tieWord, type GraphNode, type JoinStep, type Tie, type TieGroup, type TieKind } from '@shared/tarajimGraph';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Card, { useInsideCard } from '@/ui/Card';
@@ -11,7 +11,7 @@ import Chip from '@/ui/Chip';
 import { CHIP_ROW_GAP } from '@/ui/tapSize';
 import Button from '@/ui/Button';
 import type { Palette } from '@/lib/theme';
-import { findPerson, tiesGraph, nameCut, personName } from '@/lib/tarajim';
+import { findPerson, tiesGraph, nameCut, personName, PROPHET } from '@/lib/tarajim';
 import { unvowelled } from '@shared/tarajimGroups';
 import { DOUBT_DASH, DoubtKey } from './TiesChain';
 import { DOUBT, kindColor } from '@/lib/tieColours';
@@ -23,6 +23,7 @@ const GAP = 10;
 const ROW = NODE_H + 46;
 const LABEL_H = 18;
 const LABEL_W = 70;
+const SIDE_GAP = 40;
 const firstName = (name: string) => unvowelled(name.replace(/\s*ﷺ/u, '')).split(/\s+(?:بن|بنت)\s+/u)[0].trim().split(/\s+/u);
 const fatherNames = (slug: string) => {
   const shown = tiesGraph().nodes.get(slug)?.name;
@@ -40,7 +41,16 @@ const nodeName = (node: GraphNode, middle?: string) => nameCut(personName(node),
   return name.replace(/\s+بن\s+.*$/u, (rest) => (rest.length > 18 ? '' : rest));
 });
 
-type Spot = { key: string; x: number; y: number; kind: TieKind } & ({ tie: Tie } | { group: TieKind; count: number });
+const stepTo = (from: string, tie: Tie): JoinStep => ({ from, to: tie.to, kind: tie.kind, link: tie.link, ...(tie.kin && { kin: tie.kin }) });
+
+function drawnTie(slug: string, tie: Tie) {
+  const { word, who } = tieName(tiesGraph(), stepTo(slug, tie));
+  return { word, outward: who === slug };
+}
+
+const groupLabel = (slug: string, group: TieGroup) => groupName(tiesGraph(), group.ties.map(tie => stepTo(slug, tie)));
+
+type Spot = { key: string; x: number; y: number; kind: TieKind } & ({ tie: Tie } | { group: TieGroup });
 
 const columns = (width: number) => Math.max(2, Math.floor((width + GAP) / (100 + GAP)));
 const nodeWidth = (width: number) => (width - (columns(width) - 1) * GAP) / columns(width);
@@ -56,9 +66,10 @@ function layout(count: number, width: number) {
   const row = (n: number, y: number) => Array.from({ length: n }, (_, i) => ({ x: width / 2 + (i - (n - 1) / 2) * (w + GAP), y }));
   const first = GROW + NODE_H / 2;
   const mid = top > 0 ? first + ROW : first;
-  const side = [{ x: width - w / 2, y: mid }, { x: w / 2, y: mid }].slice(0, sides);
-  const middleW = sides > 0 ? Math.min(w * 1.2, width - 2 * (w + GAP)) : Math.min(w * 1.8, width);
-  return { places: [...row(top, first), ...side, ...row(below, mid + ROW)], middle: mid, middleW, height: mid + NODE_H / 2 + GROW + (below > 0 ? ROW : 0), w };
+  const middleW = sides > 0 ? w : Math.min(w * 1.8, width);
+  const sideW = (width - middleW) / 2 - SIDE_GAP;
+  const side = [{ x: width - sideW / 2, y: mid }, { x: sideW / 2, y: mid }].slice(0, sides);
+  return { places: [...row(top, first), ...side, ...row(below, mid + ROW)], middle: mid, middleW, height: mid + NODE_H / 2 + GROW + (below > 0 ? ROW : 0), w, sideW };
 }
 
 export function foldedKinds(groups: readonly TieGroup[], room: number): TieKind[] {
@@ -165,18 +176,19 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
   const go = onPick;
   const setShown = (tie: Tie) => onShow?.(tie);
   const room = capacity(drawW);
-  type Item = { tie: Tie; kind: TieKind } | { group: TieKind; count: number; kind: TieKind };
+  type Item = { tie: Tie; kind: TieKind } | { group: TieGroup; kind: TieKind };
   const spots = ((): Item[] => {
     if (open) {
       const group = groups.find(g => g.kind === open);
       return group && group.ties.length <= room ? group.ties.map(tie => ({ tie, kind: tie.kind })) : [];
     }
     const folded = new Set(foldedKinds(groups, room));
-    return groups.flatMap((g): Item[] => (folded.has(g.kind) ? [{ group: g.kind, count: g.ties.length, kind: g.kind }] : g.ties.map(tie => ({ tie, kind: tie.kind }))));
+    return groups.flatMap((g): Item[] => (folded.has(g.kind) ? [{ group: g, kind: g.kind }] : g.ties.map(tie => ({ tie, kind: tie.kind }))));
   })();
-  const { places, middle, middleW, height: drawH, w: NODE_W } = layout(spots.length, drawW);
+  const { places, middle, middleW, height: drawH, w, sideW } = layout(spots.length, drawW);
+  const widthOf = (spot: { y: number }) => (spot.y === middle ? sideW : w);
   const centre = { x: drawW / 2, y: middle };
-  const placed: Spot[] = spots.map((spot, i) => ({ ...spot, ...places[i], key: 'tie' in spot ? `${spot.kind}:${spot.tie.to}` : `g:${spot.group}` }));
+  const placed: Spot[] = spots.map((spot, i) => ({ ...spot, ...places[i], key: 'tie' in spot ? `${spot.kind}:${spot.tie.to}` : `g:${spot.kind}` }));
   const openGroup = open ? groups.find(g => g.kind === open) : undefined;
   const big = openGroup && openGroup.ties.length > room ? openGroup : undefined;
   const oval = big && roundLayout(big.ties.map(tie => ringName(tie.to, slug)), drawW)
@@ -188,7 +200,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
         {open && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: CHIP_ROW_GAP }}>
             {groups.map(g => (
-              <Chip key={g.kind} small label={`${groupWord(g.kind, person.sex, g.ties.length, g.ties.map(tie => tie.kin))} ${num(g.ties.length)}`} on={g.kind === open} palette={palette}
+              <Chip key={g.kind} small label={`${groupLabel(slug, g)} ${num(g.ties.length)}`} on={g.kind === open} palette={palette}
                 onPress={() => setOpen(g.kind === open ? undefined : { slug, kind: g.kind })} />
             ))}
           </View>
@@ -198,8 +210,8 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
           <Svg width={drawW} height={drawH} style={{ position: 'absolute' }}>
             {placed.map(spot => {
               const inner = edge(centre, spot, middleW / 2, 26);
-              const outer = edge(spot, centre, NODE_W / 2, NODE_H / 2);
-              const [a, tip] = spot.kind === 'accompanied' ? [inner, outer] : [outer, inner];
+              const outer = edge(spot, centre, widthOf(spot) / 2, NODE_H / 2);
+              const [a, tip] = ('tie' in spot ? drawnTie(slug, spot.tie).outward : spot.kind === 'accompanied') ? [inner, outer] : [outer, inner];
               const long = Math.hypot(tip.x - a.x, tip.y - a.y) || 1;
               const { back, head } = arrowHead(tip, { x: (tip.x - a.x) / long, y: (tip.y - a.y) / long });
               const colour = kindColor(palette, spot.kind);
@@ -212,18 +224,17 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
           {placed.map((spot, i) => {
             if (!('tie' in spot)) return null;
             const mid = (at: Spot) => {
-              const a = edge(centre, at, middleW / 2, 26), b = edge(at, centre, NODE_W / 2, NODE_H / 2);
+              const a = edge(centre, at, middleW / 2, 26), b = edge(at, centre, widthOf(at) / 2, NODE_H / 2);
               return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
             };
-            const m = spot.y === middle ? { x: spot.x, y: spot.y - (NODE_H + GROW) / 2 - LABEL_H / 2 + 6 } : mid(spot);
-            const room = Math.min(LABEL_W, ...placed.filter((_, j) => j !== i && placed[j].y !== middle).map(other => {
+            const m = spot.y === middle ? { x: mid(spot).x, y: spot.y - LABEL_H / 2 - 5 } : mid(spot);
+            const room = Math.min(spot.y === middle ? SIDE_GAP : LABEL_W, ...placed.filter((_, j) => j !== i && placed[j].y !== middle).map(other => {
               const o = mid(other);
               return Math.abs(o.y - m.y) < LABEL_H ? Math.abs(o.x - m.x) - 4 : Infinity;
             }));
-            const node = tiesGraph().nodes.get(spot.tie.to)!;
             return (
               <View key={`w${spot.key}`} pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, Math.min(drawW - room, m.x - room / 2)), top: m.y - LABEL_H / 2, width: room, height: LABEL_H, alignItems: 'center' }}>
-                <Text numberOfLines={1} style={{ color: kindColor(palette, spot.kind), fontSize: 12, lineHeight: LABEL_H, paddingHorizontal: 3, backgroundColor: ground }}>{lineWord(spot.kind, node.sex, person.sex, spot.tie.kin)}</Text>
+                <Text numberOfLines={1} style={{ color: kindColor(palette, spot.kind), fontSize: 12, lineHeight: LABEL_H, paddingHorizontal: 3, backgroundColor: ground }}>{drawnTie(slug, spot.tie).word}</Text>
               </View>
             );
           })}
@@ -235,22 +246,23 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
           {placed.map(spot => {
             const grows = spot.y < middle ? 'flex-end' as const : spot.y > middle ? 'flex-start' as const : 'center' as const;
             const style = {
-              position: 'absolute' as const, left: spot.x - NODE_W / 2, width: NODE_W, height: NODE_H + GROW, justifyContent: grows,
+              position: 'absolute' as const, left: spot.x - widthOf(spot) / 2, width: widthOf(spot), height: NODE_H + GROW, justifyContent: grows,
               top: grows === 'flex-end' ? spot.y + NODE_H / 2 - NODE_H - GROW : grows === 'flex-start' ? spot.y - NODE_H / 2 : spot.y - (NODE_H + GROW) / 2,
             };
             if ('group' in spot) {
-              const label = `${groupWord(spot.group, person.sex, spot.count, groups.find(g => g.kind === spot.group)?.ties.map(tie => tie.kin))} ${num(spot.count)}`;
+              const label = `${groupLabel(slug, spot.group)} ${num(spot.group.ties.length)}`;
               return (
                 <View key={spot.key} style={style}>
-                  <Card palette={palette} node pad={[6, 8]} outline={groups.find(g => g.kind === spot.group)?.ties.some(tie => tie.to === marked) ? palette.green : kindColor(palette, spot.kind)} accessibilityRole="button" accessibilityLabel={label}
-                    onPress={() => setOpen({ slug, kind: spot.group })}>
+                  <Card palette={palette} node pad={[6, 8]} outline={spot.group.ties.some(tie => tie.to === marked) ? palette.green : kindColor(palette, spot.kind)} accessibilityRole="button" accessibilityLabel={label}
+                    onPress={() => setOpen({ slug, kind: spot.kind })}>
                     <Text style={{ color: kindColor(palette, spot.kind), fontSize: 15, textAlign: 'center' }}>{label}</Text>
                   </Card>
                 </View>
               );
             }
             const node = tiesGraph().nodes.get(spot.tie.to)!;
-            const label = `${tieWord(spot.kind, node.sex, person.sex, spot.tie.kin)}: ${personName(node)}${spot.tie.link.disputed ? ` ${DOUBT}` : ''}`;
+            const said = node.slug === PROPHET ? stepClause(tiesGraph(), stepTo(slug, spot.tie), personName) : `${tieWord(spot.kind, node.sex, person.sex, spot.tie.kin)}: ${personName(node)}`;
+            const label = `${said}${spot.tie.link.disputed ? ` ${DOUBT}` : ''}`;
             return (
               <View key={spot.key} style={style}>
                 <Card palette={palette} node pad={[6, 8]} outline={node.slug === marked ? palette.green : undefined} accessibilityRole={go && node.inApp ? 'link' : 'button'} accessibilityLabel={label}
@@ -267,7 +279,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
             {groups.map(g => (
               <View key={g.kind} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Svg width={14} height={4}><Line x1={0} y1={2} x2={14} y2={2} stroke={kindColor(palette, g.kind)} strokeWidth={3} strokeLinecap="round" /></Svg>
-                <Text style={{ color: palette.muted, fontSize: 13 }}>{groupWord(g.kind, person.sex, g.ties.length, g.ties.map(tie => tie.kin))}</Text>
+                <Text style={{ color: palette.muted, fontSize: 13 }}>{groupLabel(slug, g)}</Text>
               </View>
             ))}
             {placed.some(spot => 'tie' in spot && spot.tie.link.disputed) && <DoubtKey palette={palette} />}
