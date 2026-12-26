@@ -1,6 +1,6 @@
 import { memo, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
 import OpenButton from '@/ui/OpenButton';
-import { View, useWindowDimensions } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { Bookmark, ChevronDown, ChevronUp, Clapperboard, Columns2, GalleryHorizontal, Rows2, Pause, UnfoldHorizontal, Play, RotateCcw, Send } from 'lucide-react-native';
 import type { CardAyah, CardSide, PairCard } from '@shared/quran/compareCards';
@@ -32,7 +32,7 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { PictureRefs } from '@/ui/CardShare';
 import { TANASUB_KIND, tanasubLink, tanasubSource } from '@shared/quran/tanasubCards';
 import { FEATURE_ICON } from '@/components/featureIcons';
-import { CARD_CAP_SHARE } from '@shared/homeFeed';
+import { useCardCap } from '@/ui/column';
 import { CARD_FADE } from '@/ui/Card';
 import { CutWindow } from '@/ui/FadeCut';
 
@@ -118,7 +118,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped =
   aside?: React.ReactNode;
   capped?: boolean;
   frameless?: boolean }) {
-  const { height: screen } = useWindowDimensions();
+  const cap = useCardCap();
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const saved = savedIdsOf(card, bookmarks).length > 0;
   const read = useReadAlong(card);
@@ -292,7 +292,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, fold, aside, capped =
       <View style={cardFrame}>
         <Tap onPress={tap} accessibilityHint="انقر مرتين للحفظ">
           {capped && !read.studio
-            ? <CutWindow most={Math.round(screen * CARD_CAP_SHARE)} fade={CARD_FADE} palette={palette}>{bodyOf(false)}</CutWindow>
+            ? <CutWindow most={cap} fade={CARD_FADE} palette={palette}>{bodyOf(false)}</CutWindow>
             : bodyOf(false)}
           {quote}
         </Tap>

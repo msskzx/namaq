@@ -9,6 +9,7 @@ import TitleSeal from '@/ui/TitleSeal';
 import { useTopBarSpace } from '@/ui/TopBar';
 
 const DRAWING = 0.25;
+const WIDEST = 720;
 const WORDS_SHARE = 0.47;
 const WORDS_FOOT = JOIN + 12;
 const SEAL = 78;
@@ -30,7 +31,7 @@ export default function PageHead({ art, title, sub, seal, palette }: { art: Post
   return (
     <View style={{ marginHorizontal: -PAGE_GUTTER }}>
       <View onLayout={event => setTall(event.nativeEvent.layout.height)}
-        style={{ minHeight: Math.round(top + width * DRAWING), paddingTop: top, justifyContent: 'flex-end', overflow: 'hidden', backgroundColor: ON_PICTURE.ground }}>
+        style={{ minHeight: Math.round(top + Math.min(width, WIDEST) * DRAWING), paddingTop: top, justifyContent: 'flex-end', overflow: 'hidden', backgroundColor: ON_PICTURE.ground }}>
         <Image source={HEAD_ART[art]} fadeDuration={0} accessible={false} style={{ position: 'absolute', bottom: 0, left: 0, width: drawn / HEAD_ART_SHAPE, height: drawn }} />
         <PictureBlend tone={palette.paper} />
         {beside || seal ? (

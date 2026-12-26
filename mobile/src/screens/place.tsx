@@ -7,6 +7,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { back, openOnMap } from '@/lib/ways';
+import { useMapAspect } from '@/ui/column';
 import BattleMap, { FEED_MAP_ASPECT } from '@/components/battles/BattleMap';
 import PlaceBody from '@/components/battles/PlaceBody';
 
@@ -16,6 +17,7 @@ export default function PlaceScreen() {
   const top = useTopBarSpace();
   const bottom = useTabBarSpace();
   const { name = '' } = useLocalSearchParams<{ name?: string }>();
+  const aspect = useMapAspect(FEED_MAP_ASPECT);
   const place = placeOf(placeSlugOf(name) ?? '');
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
@@ -23,8 +25,8 @@ export default function PlaceScreen() {
       {place && (
         <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}>
           {place.at && (
-            <View style={{ aspectRatio: 1 / FEED_MAP_ASPECT }}>
-              <BattleMap places={[{ ...place, at: place.at }]} palette={palette} aspect={FEED_MAP_ASPECT} />
+            <View style={{ aspectRatio: 1 / aspect }}>
+              <BattleMap places={[{ ...place, at: place.at }]} palette={palette} aspect={aspect} />
               <TapLayer role="link" label={`${name} على الخريطة`} onPress={() => openOnMap(name)} />
             </View>
           )}

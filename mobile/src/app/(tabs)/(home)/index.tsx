@@ -20,7 +20,7 @@ import { usePalette } from '@/lib/theme';
 import { useLater } from '@/lib/hooks/useLater';
 import { signal } from '@/lib/hooks/useSeenOnScreen';
 import { setOpen } from '@/lib/idle';
-import { feedColumn, PageWidthProvider } from '@/ui/column';
+import { showsSideList } from '@/ui/column';
 
 const NEAR_END = 1200;
 const KEPT_FEEDS = 3;
@@ -55,7 +55,7 @@ export default function HomeScreen() {
   };
   const bottom = useTabBarSpace();
   const window = useWindowDimensions();
-  const feedW = feedColumn(window.width, window.height);
+  const listed = showsSideList(window.width, window.height);
   const topSpace = useTopBarSpace();
   const screenBottom = useCallback(() => seenTo.current.y + seenTo.current.height, []);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -75,11 +75,10 @@ export default function HomeScreen() {
         onContentSizeChange={(_w, h) => check(h)} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} progressViewOffset={topSpace} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.card} />}
         contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom }}>
-        <PageWidthProvider value={feedW}>
         <HeadPictures.Provider value>
-        <View style={{ width: '100%', maxWidth: feedW - 32, alignSelf: 'center', gap: 20 }}>
-        <HomeSections palette={palette} />
-        <InterestChips lead={<SectionsChip palette={palette} />} only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
+        <View style={{ gap: 20 }}>
+        {!listed && <HomeSections palette={palette} />}
+        <InterestChips lead={listed ? undefined : <SectionsChip palette={palette} />} only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
         {kept.filter(view => onlyOf(view, picked) === view).map(view => (
           <View key={view ?? ''} style={view === only ? undefined : { display: 'none' }}>
             {!view && <ReadingCard palette={palette} />}
@@ -90,7 +89,6 @@ export default function HomeScreen() {
         ))}
         </View>
         </HeadPictures.Provider>
-        </PageWidthProvider>
       </ScrollView>
       <Welcome palette={palette} />
     </View>

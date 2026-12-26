@@ -32,15 +32,15 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:36](../../mobile/src/components/tarajim/PersonCards.tsx#L36) |
-| `ProphetCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:51](../../mobile/src/components/tarajim/PersonCards.tsx#L51) |
-| `TOGETHER` | النسب | [النسب](nasab.md) | [screens/tarajim.tsx:25](../../mobile/src/screens/tarajim.tsx#L25) |
-|  | شبكة الصلات | [شبكة الصلات](between.md) | [screens/tarajim.tsx:26](../../mobile/src/screens/tarajim.tsx#L26) |
-|  | حياتهم معًا | [حياتهم معًا](life.md) | [screens/tarajim.tsx:27](../../mobile/src/screens/tarajim.tsx#L27) |
-| `TarajimScreen` | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:59](../../mobile/src/screens/tarajim.tsx#L59) |
-|  | الغزوات والمعارك | [الغزوات والمعارك](atlas.md) | [screens/tarajim.tsx:60](../../mobile/src/screens/tarajim.tsx#L60) |
-|  | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:64](../../mobile/src/screens/tarajim.tsx#L64) |
-|  | (way) | [كل التراجم](people.md) | [screens/tarajim.tsx:65](../../mobile/src/screens/tarajim.tsx#L65) |
+| `PersonCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:35](../../mobile/src/components/tarajim/PersonCards.tsx#L35) |
+| `ProphetCard` | (way) | [الترجمة](person.md) | [components/tarajim/PersonCards.tsx:53](../../mobile/src/components/tarajim/PersonCards.tsx#L53) |
+| `TOGETHER` | النسب | [النسب](nasab.md) | [screens/tarajim.tsx:27](../../mobile/src/screens/tarajim.tsx#L27) |
+|  | شبكة الصلات | [شبكة الصلات](between.md) | [screens/tarajim.tsx:28](../../mobile/src/screens/tarajim.tsx#L28) |
+|  | حياتهم معًا | [حياتهم معًا](life.md) | [screens/tarajim.tsx:29](../../mobile/src/screens/tarajim.tsx#L29) |
+| `TarajimScreen` | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:63](../../mobile/src/screens/tarajim.tsx#L63) |
+|  | الغزوات والمعارك | [الغزوات والمعارك](atlas.md) | [screens/tarajim.tsx:64](../../mobile/src/screens/tarajim.tsx#L64) |
+|  | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:68](../../mobile/src/screens/tarajim.tsx#L68) |
+|  | (way) | [كل التراجم](people.md) | [screens/tarajim.tsx:69](../../mobile/src/screens/tarajim.tsx#L69) |
 
 ## Sheets
 

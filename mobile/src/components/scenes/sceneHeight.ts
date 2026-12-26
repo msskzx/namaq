@@ -1,4 +1,4 @@
-import { useCardCap } from '@/ui/Card';
+import { useCardCap } from '@/ui/column';
 import { flowLine } from '../quran/text/AyahFlow';
 
 const SCENE_RATIO = 5 / 4;

@@ -1,6 +1,6 @@
 import { useContext, useId, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { View, useWindowDimensions, type AccessibilityRole, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
-import { CARD_CAP_SHARE } from '@shared/homeFeed';
+import { View, type AccessibilityRole, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { useCardCap } from '@/ui/column';
 import { type Palette } from '@/lib/theme';
 import { cardLook } from '@/ui/cardLook';
 import { Tap } from '@/ui/Tap';
@@ -29,7 +29,6 @@ function useLifted() {
 }
 
 export const CARD_FADE = 72;
-export const useCardCap = () => Math.round(useWindowDimensions().height * CARD_CAP_SHARE);
 
 export type Uncapped = 'home' | 'task' | 'short' | 'opened' | 'later';
 

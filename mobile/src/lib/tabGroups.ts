@@ -10,6 +10,8 @@ export function openPage(segments: readonly string[]): { tab: string; page: stri
   return { tab, page: segments.slice(2).join('/') || ROOT_OF[tab] || tab };
 }
 
+export const FULL_PAGES = new Set(['read', 'mushaf', 'atlas', 'book', 'scene', 'watch', 'quiz/play', 'quiz/party/[code]']);
+
 export const HIDES_BAR = new Set(['scene', 'watch', 'quiz/play', 'quiz/party/[code]']);
 
 export const TAB_HOME = { '(home)': '/', '(quran)': '/quran', '(hadith)': '/hadith', '(tarajim)': '/tarajim', '(scenes)': '/scenes' } as const;
@@ -19,6 +21,20 @@ export const TAB_ROOTS = (Object.keys(TAB_HOME) as BarTab[]).map(tab => ROOT_OF[
 export const tapOnOpen = (tab: string, page: string): 'top' | 'root' => (page === ROOT_OF[tab] ? 'top' : 'root');
 
 export const LIT_BY: Record<string, BarTab> = { '(read)': '(quran)', '(library)': '(home)', '(quizzes)': '(home)' };
+
+export const SIDE_ROWS = [
+  { row: 'index', label: 'الرئيسية', tab: '(home)', way: '/' },
+  { row: 'quran', label: 'القرآن', tab: '(quran)', way: '/quran' },
+  { row: 'hadith', label: 'الحديث', tab: '(hadith)', way: '/hadith' },
+  { row: 'tarajim', label: 'التراجم', tab: '(tarajim)', way: '/tarajim' },
+  { row: 'scenes', label: 'المشاهد', tab: '(scenes)', way: '/scenes' },
+  { row: 'quizzes', label: 'الاختبارات', tab: '(quizzes)', way: '/quizzes' },
+  { row: 'tools', label: 'الأدوات', tab: '(home)', way: '/tools' },
+] as const;
+export type SideRow = (typeof SIDE_ROWS)[number]['row'];
+
+export const sideRowOf = (tab: string, page: string): SideRow =>
+  (page === 'tools' || tab === '(library)' ? 'tools' : (SIDE_ROWS.find(row => row.tab === tab) ?? SIDE_ROWS.find(row => row.tab === LIT_BY[tab]))?.row ?? 'index');
 
 const lastOpen = new Map<string, string>();
 

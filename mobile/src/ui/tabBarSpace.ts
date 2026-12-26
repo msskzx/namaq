@@ -1,5 +1,7 @@
 import { useListening } from '@/lib/listen';
 import { useListenBarOwned } from '@/lib/listenBarOwner';
+import { useContext } from 'react';
+import { BesideList } from '@/ui/column';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const TAB_BAR = { height: 64, side: 20 };
@@ -14,5 +16,6 @@ export function useTabBarSpace() {
   const listening = useListening();
   const owned = useListenBarOwned();
   const listenBar = !!listening && !owned;
-  return tabBarTop(useSafeAreaInsets().bottom) + 8 + (listenBar ? LISTEN_BAR + 8 : 0);
+  const inset = useSafeAreaInsets().bottom;
+  return (useContext(BesideList) ? Math.max(inset, 8) : tabBarTop(inset)) + 8 + (listenBar ? LISTEN_BAR + 8 : 0);
 }

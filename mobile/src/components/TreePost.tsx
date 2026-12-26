@@ -1,5 +1,5 @@
 import { useContext, useMemo, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import type { BranchPiece } from '@shared/quran/branchInventory';
 import { pieceSources } from '@shared/quran/pieceSources';
 import { EMPTY_LIST, type ListState } from '@/lib/branchList';
@@ -11,6 +11,7 @@ import OpenButton from '@/ui/OpenButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { CARD_CAP_SHARE } from '@shared/homeFeed';
 import { HeadPictures } from '@/ui/headArt';
+import { useCardCap } from '@/ui/column';
 import { PostGround } from '@/ui/PostHead';
 import TreePager from './TreePager';
 
@@ -22,8 +23,8 @@ export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave,
   const pictures = useContext(HeadPictures);
   const [room, setRoom] = useState(0);
   const [at, setAt] = useState(0);
-  const { height: screen } = useWindowDimensions();
-  const [height, onFit] = useFitHeight(Math.max(TREE_HEIGHT, Math.round(screen * CARD_CAP_SHARE)), CARD_CAP_SHARE);
+  const cap = useCardCap();
+  const [height, onFit] = useFitHeight(Math.max(TREE_HEIGHT, cap), CARD_CAP_SHARE);
   const shown = pieces[at] ?? pieces[0];
   const embedded = useMemo(() => {
     const open = (piece: BranchPiece) => { onLeave?.(); goTo({ pathname: '/branches', params: { tree: piece.id } }); };
@@ -35,7 +36,7 @@ export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave,
   return (
     <PostGround gap={4} palette={palette}>
       {head}
-      <View testID="tree-card-body" style={{ height: Math.min(height + room, Math.round(screen * CARD_CAP_SHARE)) }}>
+      <View testID="tree-card-body" style={{ height: Math.min(height + room, cap) }}>
         <TreePager pieces={pieces} list={list} palette={palette} around={around} start={0} onIndex={turn} embedded={embedded} />
       </View>
       <SourceLine named={sources} sources={sources} palette={palette} />

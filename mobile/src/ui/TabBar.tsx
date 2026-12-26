@@ -10,10 +10,11 @@ import { TAB_BAR, tabBarBottom } from '@/ui/tabBarSpace';
 import { usePalette, SHADE } from '@/lib/theme';
 import { retapTab } from '@/lib/tabRetap';
 import { setCompact, useCompact, useImmersive } from '@/lib/chrome';
-import { HIDES_BAR, LIT_BY, openPage, tabFor, tapOnOpen, TAB_HOME, type BarTab } from '@/lib/tabGroups';
+import { FULL_PAGES, HIDES_BAR, LIT_BY, openPage, SIDE_ROWS, tabFor, tapOnOpen, TAB_HOME, type BarTab, type SideRow } from '@/lib/tabGroups';
 import { goTo, toTabRoot } from '@/lib/ways';
 import { Tap } from '@/ui/Tap';
-import { useColumnSide } from '@/ui/column';
+import { showsSideList, useColumnSide } from '@/ui/column';
+import SideList from '@/ui/SideList';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { Text, UI_SCALE } from '@/ui/Text';
 import { AWAY_SLOT, nearness, slotOf, tabSlide } from '@/lib/tabSwipe';
@@ -47,9 +48,28 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const row = useAnimatedStyle(() => ({ height: interpolate(shrink.get(), [0, 1], [FULL, SMALL]) }));
   const icon = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(shrink.get(), [0, 1], [1, ICON_SMALL]) }] }));
   const name = useAnimatedStyle(() => ({ height: interpolate(shrink.get(), [0, 1], [LABEL_BOX, 0]), opacity: interpolate(shrink.get(), [0, 0.5], [1, 0], 'clamp') }));
-  const away = (IMMERSIVE_PAGES.has(page) && immersive) || HIDES_BAR.has(page);
+  const { width, height } = useWindowDimensions();
+  const listed = showsSideList(width, height);
+  const beside = listed && !FULL_PAGES.has(page);
+  const away = beside || (IMMERSIVE_PAGES.has(page) && immersive) || HIDES_BAR.has(page);
   const slide = useSlideAway(away, 'bottom', FULL + tabBarBottom(insets.bottom) + 24);
-  return (
+  const pressTab = (key: BarTab) => {
+    if (open === key) {
+      if (tapOnOpen(key, page) === 'top') retapTab(page);
+      else toTabRoot(TAB_HOME[key]);
+      return;
+    }
+    if (LIT_BY[open] === key) { goTo(TAB_HOME[key]); return; }
+    const route = state.routes.find(item => item.name === tabFor(key)) ?? state.routes.find(item => item.name === key);
+    if (route) navigateToTab(route.key);
+  };
+  const pressRow = (row: SideRow) => {
+    const { tab, way } = SIDE_ROWS.find(each => each.row === row)!;
+    if (row === page) retapTab(page);
+    else if (row === 'tools' || tab === '(quizzes)') goTo(way);
+    else pressTab(tab);
+  };
+  const bar = (
     <Animated.View {...hiddenProps(away, 'box-none')} style={[{ position: 'absolute', left: TAB_BAR.side + side, right: TAB_BAR.side + side, bottom: tabBarBottom(insets.bottom),
       borderRadius: 999, boxShadow: SHADE.barShadow }, slide.content]}>
       <Animated.View style={[{ flexDirection: 'row', paddingHorizontal: 6, borderRadius: 999, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge }, row]}>
@@ -58,18 +78,8 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
         {BUTTONS.map(({ key, label, Icon }) => {
           const active = open === key;
           const lit = active || LIT_BY[open] === key;
-          const press = () => {
-            if (active) {
-              if (tapOnOpen(key, page) === 'top') retapTab(page);
-              else toTabRoot(TAB_HOME[key]);
-              return;
-            }
-            if (lit) { goTo(TAB_HOME[key]); return; }
-            const route = state.routes.find(item => item.name === tabFor(key)) ?? state.routes.find(item => item.name === key);
-            if (route) navigateToTab(route.key);
-          };
           return (
-            <Tap key={key} onPress={press} accessibilityRole="tab" accessibilityState={{ selected: lit }} aria-selected={lit} accessibilityLabel={label}
+            <Tap key={key} onPress={() => pressTab(key)} accessibilityRole="tab" accessibilityState={{ selected: lit }} aria-selected={lit} accessibilityLabel={label}
               style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
               <Face Icon={Icon} label={label} lit={false} icon={icon} name={name} />
               <Glow slot={slotOf(key)} lit={lit}>
@@ -81,6 +91,7 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
       </Animated.View>
     </Animated.View>
   );
+  return listed ? <>{bar}<SideList away={!beside} onOpen={pressRow} /></> : bar;
 }
 
 type Shown = React.ComponentProps<typeof Animated.View>['style'];

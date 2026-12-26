@@ -26,7 +26,8 @@ const HoldWord = createContext<ReturnType<typeof useWordViews>['hold'] | null>(n
 
 export const useAyahSize = () => useContext(FlowSize).size;
 
-export const flowLine = (width: number) => flowFontSize(width) * FLOW_LINE;
+const READING_WIDTH = 560;
+export const flowLine = (width: number) => flowFontSize(Math.min(width, READING_WIDTH)) * FLOW_LINE;
 
 export const cardFlowWidth = (screen: number) => screen - CARD_MARGINS;
 
@@ -44,7 +45,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
   const screen = usePageWidth();
   const [measured, setMeasured] = useState(0);
   const width = measured || screen - CARD_MARGINS;
-  const size = flowFontSize(fromScreen ? screen - CARD_MARGINS : width) * zoom;
+  const size = flowFontSize(Math.min(fromScreen ? screen - CARD_MARGINS : width, READING_WIDTH)) * zoom;
   const { hold, wordAt, boxesOf } = useWordViews();
   const palette = usePalette();
   const [coloured] = tajweedColours.use();

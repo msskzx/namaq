@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { groupWay, pageWay } from '@/lib/ways';
 import { PICTURED_GROUPS } from '@shared/tarajimGroups';
 import { counted } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
+import { isTablet } from '@/ui/column';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -21,6 +22,7 @@ import SectionCards, { type SectionLink } from '@/ui/SectionCards';
 
 const GRID = { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 } as const;
 const HALF = '48.5%';
+const THIRD = '32%';
 const TOGETHER: readonly (readonly SectionLink[])[] = [[
   { label: 'النسب', art: 'nasab', way: pageWay('/nasab') },
   { label: 'شبكة الصلات', art: 'ties', way: pageWay('/between') },
@@ -38,6 +40,8 @@ export default function TarajimScreen() {
   const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useTabRetap('tarajim', () => scroll.current?.scrollTo({ y: 0, animated: true }));
+  const { width, height } = useWindowDimensions();
+  const tile = isTablet(width, height) ? THIRD : HALF;
   const [query, setQuery] = useState('');
   const found = useMemo(() => (query.trim() ? searchPeople(query) : []), [query]);
   return (
@@ -61,8 +65,8 @@ export default function TarajimScreen() {
             </View>
             <HubHeading text="الأعلام" palette={palette} />
             <View style={GRID}>
-              <PictureCard way={pageWay('/people')} picture={<PeoplePicture of="all" />} label="كل التراجم" palette={palette} width={HALF} />
-              {PICTURED_GROUPS.map(({ key, name }) => <PictureCard key={key} way={groupWay(key)} picture={<PeoplePicture of={key} />} label={name} palette={palette} width={HALF} />)}
+              <PictureCard way={pageWay('/people')} picture={<PeoplePicture of="all" />} label="كل التراجم" palette={palette} width={tile} />
+              {PICTURED_GROUPS.map(({ key, name }) => <PictureCard key={key} way={groupWay(key)} picture={<PeoplePicture of={key} />} label={name} palette={palette} width={tile} />)}
             </View>
             <HubHeading text="الصلات بينهم" palette={palette} />
             <SectionCards rows={TOGETHER} palette={palette} />

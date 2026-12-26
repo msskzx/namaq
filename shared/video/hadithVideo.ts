@@ -15,11 +15,17 @@ export const HADITH_SAFE = { left: beside.left * POINT, right: beside.right * PO
 
 const PAGE_EDGE = 16;
 
-const player = (height: number) => ({ frame: { width: HADITH_FRAME.width, height }, safe: { left: PAGE_EDGE * POINT, right: HADITH_FRAME.width - PAGE_EDGE * POINT, top: 0, bottom: height } });
+const PLAYER_TALL = 480;
+const LARGEST = 1.25;
 
-export const HADITH_PLAYER = player(480 * POINT);
+const player = (width: number, height: number) => ({ frame: { width, height }, safe: { left: PAGE_EDGE * POINT, right: width - PAGE_EDGE * POINT, top: 0, bottom: height } });
 
-const fitted = ({ width, height }: { width: number; height: number }) => player(Math.round(HADITH_FRAME.width * Math.max(1, height / width)));
+export const HADITH_PLAYER = player(HADITH_FRAME.width, PLAYER_TALL * POINT);
+
+export function fittedPlayer({ width, height }: { width: number; height: number }) {
+  const zoom = Math.min(LARGEST, width / QUIZ_POINTS.width, height / PLAYER_TALL);
+  return player(Math.round((width / zoom) * POINT), Math.round((height / zoom) * POINT));
+}
 
 export const HADITH_LAYOUT = {
   point: POINT,
@@ -53,11 +59,11 @@ export const HADITH_MOTION = {
 
 const STILL_MOTION = { ...HADITH_MOTION, shrink: 1, word: { ...HADITH_MOTION.word, fade: 1 }, bubble: { ...HADITH_MOTION.bubble, fade: 1 }, swipe: 1, chips: 1 };
 
-export type HadithVideoInput = { film: HadithFilm; look: HadithLook; speed: number; types?: string[]; live?: boolean | { width: number; height: number }; still?: boolean };
+export type HadithVideoInput = { film: HadithFilm; look: HadithLook; speed: number; types?: string[]; live?: { width: number; height: number }; still?: boolean };
 
 export function hadithVideoPage(input: HadithVideoInput) {
   const head: FilmHead | null = input.live ? null : { title: input.film.title, sub: input.film.source };
-  const { frame, safe } = input.live ? (input.live === true ? HADITH_PLAYER : fitted(input.live)) : { frame: HADITH_FRAME, safe: HADITH_SAFE };
+  const { frame, safe } = input.live ? fittedPlayer(input.live) : { frame: HADITH_FRAME, safe: HADITH_SAFE };
   const data = { film: input.film, head, look: input.look, speed: input.speed, types: input.types ?? VIDEO_TYPES, frame, safe, layout: input.live ? { ...HADITH_LAYOUT, source: 0 } : HADITH_LAYOUT, motion: input.still ? STILL_MOTION : HADITH_MOTION, live: !!input.live, still: !!input.still };
   return (fontFace = '', picture = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${input.look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
@@ -227,7 +233,7 @@ var coverHold = M.coverHold / speed;
 
 function schedule() {
   head = INPUT.head && layHead(ctx, INPUT.head, look.ui);
-  L.stripTop = head ? head.bottom * L.point : 0; L.textTop = L.stripTop + L.strip; region = S.bottom - L.source - L.textTop;
+  L.stripTop = head ? head.bottom * L.point : L.padY; L.textTop = L.stripTop + L.strip; region = S.bottom - L.source - L.textTop;
   pages = pack();
   var t = coverHold + M.shrink + M.lead / speed;
   pages.forEach(function (page, p) {

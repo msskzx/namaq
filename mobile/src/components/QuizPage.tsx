@@ -1,6 +1,6 @@
 import { memo, useMemo, useState } from 'react';
 import { UnderCard, useCardRow } from '@/ui/Card';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import type { RecitePosition } from '@shared/quran/recite';
 import { pageModel } from '@shared/quran/recitePage';
 import { shownCut, type PageAsk, type PenRule } from '@shared/quran/writeAyah';
@@ -18,6 +18,8 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLatest } from '@/lib/hooks/useLatest';
 
 const PAGE_TEXT_RATIO = 1.5;
+const MOST_OF_SCREEN = 0.84;
+const NARROWEST = 440;
 const NONE: Readonly<Record<string, unknown>> = {};
 const NO_SAVES: ReadonlySet<string> = new Set();
 const noTouch = () => {};
@@ -31,6 +33,7 @@ function QuizPage({ ayah, ask, shown, onWritten, onShown, party, palette }: { ay
   onWritten?: (graded: Graded) => void; onShown?: () => void;
   party?: PartyWrite; palette: Palette }) {
   const [width, setWidth] = useState(0);
+  const widest = Math.max(NARROWEST, Math.round((useWindowDimensions().height * MOST_OF_SCREEN) / PAGE_TEXT_RATIO));
   const inRow = useCardRow();
   const [before] = quizPageBefore.use();
   const quizPen = useQuizPen();
@@ -84,7 +87,7 @@ function QuizPage({ ayah, ask, shown, onWritten, onShown, party, palette }: { ay
   if (!page || !parts) return null;
   return (
     <View style={{ gap: 10 }}>
-      <View onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+      <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={{ width: '100%', maxWidth: widest, alignSelf: 'center' }}>
         {width > 0 && (
           <MushafPageView page={page} data={parts.data} model={parts.model} palette={palette} width={width} height={width * PAGE_TEXT_RATIO} top={surahBefore(page)}
             names={SURAH_TITLES} recite={view} forgot={NONE} saved={NO_SAVES} onTouch={recite.write ? () => recite.boxes.focus() : noTouch} anonymous={!before || nameless}
