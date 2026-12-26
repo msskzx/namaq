@@ -52,6 +52,7 @@ const STYLES = {
   sargh: 'manhwa',
   haya: 'manhwa',
   tasbih: 'manhwa',
+  ikhlas: 'leather',
 };
 const FPS = 30;
 const here = import.meta.dirname;
